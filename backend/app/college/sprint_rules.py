@@ -37,7 +37,7 @@ KINDS = ("aptitude", "coding", "sql", "mock", "course", "interview", "resume")
 TASK_LINKS = frozenset({
     "/me/courses/ag", "/me/courses/aptitude", "/me/courses/da", "/me/courses/dsa", "/me/courses/ge", "/me/courses/js",
     "/me/courses/excel", "/me/courses/pb", "/me/courses/pe", "/me/courses/pm", "/me/courses/py", "/me/courses/sql",
-    "/me/courses/st",
+    "/me/courses/ml", "/me/courses/st",
     "/me/practice/aptitude",
     "/me/practice/aptitude/test", "/me/practice/mock", "/me/practice/coding", "/me/practice/basics",
     "/me/practice/sql", "/me/simple/practice", "/me/jobs", "/me/ats", "/me/resumes",

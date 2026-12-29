@@ -28,8 +28,9 @@ vi.mock('../../../services/http', async (real) => {
   };
 });
 
-const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, pbRows, excelRows, aptitudeRows, START_ROW } = await import('./LessonVideosAdmin');
+const { LiveLessonVideos, fileProblem, sizeText, lessonNumber, rowNumbers, planBulk, runQueue, filesFromDrop, dsaRows, pyRows, jsRows, peRows, geRows, agRows, pmRows, daRows, stRows, mlRows, pbRows, excelRows, aptitudeRows, START_ROW } = await import('./LessonVideosAdmin');
 const APT_VIDEOS = (await import('../../../content/aptitudecourse/videos.txt?raw')).default.split('\n').filter(Boolean);
+const ML_VIDEOS = (await import('../../../content/mlcourse/videos.txt?raw')).default.split('\n').filter(Boolean);
 const { LiveLessons } = await import('./LessonsAdmin');
 const { courseById } = await import('../../../lib/lessons');
 
@@ -357,6 +358,24 @@ describe('Upload many', () => {
     expect(m.get('8.1').id).toBe('st-8-1');
     const p = planBulk([fakeFile('video/mp4', 50 * MB, '0.2 Numbers and categories.mp4'), fakeFile('video/mp4', 50 * MB, '1.1 Mean, median and mode.mp4'), fakeFile('video/mp4', 50 * MB, '8.1 Statistics interview practice.mp4')], rows, {});
     expect(p.uploads.map((u) => u.lesson.id)).toEqual(['st-start-kinds', 'st-1-1', 'st-8-1']);
+  });
+
+  it('Machine learning: 96 video slots, Start here 0.1 to 0.4, then Chapters 1 to 20; every slot is "<number> <title>" of its video file', () => {
+    const rows = mlRows();
+    expect(rows).toHaveLength(96);
+    const m = rowNumbers(rows);
+    expect(m.size).toBe(96);
+    expect(m.get('0.1').id).toBe('ml-start-what');
+    expect(m.get('0.4').id).toBe('ml-start-tools');
+    expect(m.get('3.3').id).toBe('ml-3-3');
+    expect(m.get('20.5').id).toBe('ml-20-5');
+    // the video files are named "<number> <title>.mp4": every slot's number and title is exactly one file's name
+    expect([...m.entries()].map(([n, r]) => `${n} ${r.title}`)).toEqual(ML_VIDEOS);
+    const files = ML_VIDEOS.map((n, k) => fakeFile('video/mp4', (50 + k) * MB, `${n}.mp4`));
+    const p = planBulk(files, rows, {});
+    expect(p.uploads).toHaveLength(96);
+    expect(p.uploads.map((u) => u.lesson.id)).toEqual(rows.map((r) => r.id));
+    expect(p.uploads.find((u) => u.file.name === '3.3 Gradient descent.mp4').lesson.id).toBe('ml-3-3');
   });
 
   it('Power BI: 20 video slots, Start here 0.1 and 0.2, then Chapters 1 to 6, every lesson for Upload many', () => {

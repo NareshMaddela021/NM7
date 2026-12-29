@@ -1,0 +1,1126 @@
+{
+ "lesson": "ml-3-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A ball on a bowl-shaped cost curve takes small steps downhill, each one against the slope, and stops at the bottom where the cost is lowest."
+  },
+  "example": "Ravi guesses a price per square foot for flats in Kaveri Nagar. He checks how wrong his prices are, moves the guess a little in the direction that makes the error smaller, and repeats until it stops getting better.",
+  "name": "Gradient descent",
+  "definition": "Start w and b at a guess, then repeat: work out the slope of the cost and step against it by learning rate times the slope, until the cost stops falling.",
+  "usedIn": "Training most models: regression on large data, the neural networks behind UPI fraud checks, crop yield forecasts and food delivery time estimates. SGDRegressor in scikit-learn."
+ },
+ "questions": [
+  {
+   "id": "ml-3-3-q1",
+   "display": "3.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One step downhill",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 (area in thousands of square feet) and y = price_lakh.\nThe line is price = w * x + b. Start at w = 0 and b = 0 with learning rate 0.1. Work out the two gradients of the cost (the mean squared error):\ndw = 2 * mean((w * x + b - y) * x) and db = 2 * mean(w * x + b - y).\nTake ONE step: w = w - 0.1 * dw and b = b - 0.1 * db. Print two lines: w = <w> and b = <b>, each with exactly 2 decimals (f\"{w:.2f}\").",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n850,2,12,Lake View,52.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "w = 19.67\nb = 14.44",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n850,2,12,Lake View,52.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 35.12\nb = 19.95",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,17,Mango Garden,40.5\n1880,4,13,Lake View,118.0\n1940,3,0,Lake View,126.0\n1790,3,3,Lake View,114.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 21.19\nb = 14.38",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1680,3,6,Mango Garden,110.2\n1670,3,13,Mango Garden,93.6\n600,1,0,Station Road,32.6\n1540,3,24,Kaveri Nagar,96.7\n560,1,22,Mango Garden,21.1\n1880,3,24,Lake View,104.1\n1460,3,13,Station Road,85.8\n660,1,19,Station Road,30.2\n1250,3,23,Mango Garden,72.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 17.97\nb = 15.35",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,7,Lake View,85.1\n1010,2,11,Kaveri Nagar,68.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 15.42\nb = 11.95",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,23,Mango Garden,93.0\n1320,2,17,Station Road,65.7\n710,1,10,Station Road,38.7\n1810,4,15,Mango Garden,104.1\n1570,3,1,Station Road,99.2\n930,1,21,Mango Garden,42.8\n950,2,8,Station Road,53.7\n980,2,5,Station Road,51.9\n1080,2,13,Station Road,50.7\n1120,2,14,Mango Garden,56.6\n630,1,12,Station Road,29.6\n740,1,23,Mango Garden,31.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 32.96\nb = 19.98",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,1,Station Road,96.5\n1610,3,24,Mango Garden,86.8\n1540,3,1,Station Road,94.0\n1580,3,18,Station Road,85.4\n1730,3,5,Lake View,105.3\n1660,3,7,Lake View,115.1\n1770,4,12,Kaveri Nagar,116.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both gradients are negative at w = 0, b = 0 (every prediction is 0, far below the prices), so one step moves w and b up: w = 19.67, b = 14.44."
+    },
+    {
+     "test": 1,
+     "why": "Both gradients are negative at w = 0, b = 0 (every prediction is 0, far below the prices), so one step moves w and b up: w = 35.12, b = 19.95."
+    },
+    {
+     "test": 2,
+     "why": "Both gradients are negative at w = 0, b = 0 (every prediction is 0, far below the prices), so one step moves w and b up: w = 21.19, b = 14.38."
+    }
+   ],
+   "hints": {
+    "idea": "At w = 0 and b = 0 every prediction is 0, so every error w * x + b - y is minus the price. The gradients say how the cost changes when w or b grows.",
+    "approach": "Work out error = w * x + b - y as a numpy array, then dw = 2 * np.mean(error * x) and db = 2 * np.mean(error). Move against the gradient: subtract learning rate times gradient.",
+    "outline": "error = w * x + b - y; dw = 2 * np.mean(error * x); db = 2 * np.mean(error); w = w - lr * dw; b = b - lr * db; print both with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make x (area in thousands of sqft) and y (price) as numpy arrays.",
+     "Set w = 0.0, b = 0.0 and lr = 0.1.",
+     "error = w * x + b - y gives one error per flat.",
+     "dw = 2 * np.mean(error * x) and db = 2 * np.mean(error) are the gradients of the mean squared error.",
+     "Update both with the same old error: w = w - lr * dw, b = b - lr * db, then print them with 2 decimals."
+    ],
+    "why": "One step is the heart of gradient descent: look at the slope of the cost where you stand and move a little downhill. Each step is O(n) time for n flats and O(n) memory for the error array."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b = 0.0, 0.0\nlr = 0.1\nerror = w * x + b - y\ndw = 2 * np.mean(error * x)\ndb = 2 * np.mean(error)\nw = w - lr * dw\nb = b - lr * db\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b = 0.0, 0.0\nlr = 0.1\n# work out the error, dw and db, then take one step\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating w first and then using the new w to work out db.",
+    "why": "Both gradients must come from the same point (the old w and b). Work out dw and db first, then change w and b."
+   }
+  },
+  {
+   "id": "ml-3-3-q2",
+   "display": "3.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which way is downhill?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh.\nThe input is one line: the starting w (a whole number). b is 0. Work out dw = 2 * mean((w * x + b - y) * x) and db = 2 * mean(w * x + b - y).\nPrint three lines: dw = <dw> and db = <db>, each with exactly 2 decimals, then increase w when dw is below 0, otherwise decrease w.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n"
+   },
+   "tests": [
+    {
+     "in": "40\n",
+     "out": "dw = -64.38\ndb = -46.13\nincrease w",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n"
+     }
+    },
+    {
+     "in": "90\n",
+     "out": "dw = 102.58\ndb = 74.53\ndecrease w",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n"
+     }
+    },
+    {
+     "in": "55\n",
+     "out": "dw = -10.96\ndb = -8.76\nincrease w",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,4,Mango Garden,51.9\n1040,2,14,Mango Garden,59.2\n870,2,7,Mango Garden,57.6\n1630,3,2,Station Road,98.7\n1670,4,19,Station Road,99.4\n1550,3,23,Station Road,79.7\n1170,2,11,Mango Garden,67.5\n1630,3,9,Station Road,93.6\n"
+     }
+    },
+    {
+     "in": "70\n",
+     "out": "dw = 59.56\ndb = 38.76\ndecrease w",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,22,Mango Garden,68.8\n1550,3,6,Station Road,88.4\n1450,3,11,Station Road,86.2\n1970,4,7,Station Road,111.2\n1120,2,11,Station Road,65.8\n"
+     }
+    },
+    {
+     "in": "10\n",
+     "out": "dw = -226.96\ndb = -141.20\nincrease w",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,17,Lake View,116.8\n1620,4,11,Station Road,91.7\n750,1,9,Mango Garden,46.4\n"
+     }
+    },
+    {
+     "in": "120\n",
+     "out": "dw = 339.14\ndb = 200.40\ndecrease w",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1900,4,22,Station Road,105.1\n1410,3,20,Lake View,83.3\n1810,4,23,Station Road,91.4\n1690,3,9,Kaveri Nagar,111.8\n1440,3,4,Lake View,103.3\n1880,3,2,Mango Garden,112.9\n1570,3,6,Kaveri Nagar,101.6\n1690,3,11,Mango Garden,97.2\n1690,4,17,Mango Garden,102.8\n1610,3,12,Station Road,91.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The gradient dw is -64.38: below 0, so the cost falls when w grows. Printed: dw = -64.38, db = -46.13, increase w."
+    },
+    {
+     "test": 1,
+     "why": "The gradient dw is 102.58: above 0, so the cost falls when w shrinks. Printed: dw = 102.58, db = 74.53, decrease w."
+    },
+    {
+     "test": 2,
+     "why": "The gradient dw is -10.96: below 0, so the cost falls when w grows. Printed: dw = -10.96, db = -8.76, increase w."
+    }
+   ],
+   "hints": {
+    "idea": "The sign of a gradient tells you which way is uphill. Downhill is the other way.",
+    "approach": "Read w with int(input()). Work out the error array, then dw and db. If dw < 0 the cost goes down as w grows.",
+    "outline": "w = int(input()); b = 0; error = w * x + b - y; dw, db as in the lesson; print both; print increase w if dw < 0 else decrease w."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the starting w from the input and set b = 0.",
+     "Make x and y from flats.csv as in the lesson.",
+     "Work out error = w * x + b - y, then dw and db.",
+     "Print dw and db with 2 decimals.",
+     "A negative dw means the cost goes down when w goes up: print increase w; otherwise print decrease w."
+    ],
+    "why": "Gradient descent never looks at the whole hill, only the slope where it stands. The sign of dw is enough to know the direction. O(n) time and memory."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw = int(input())\nb = 0\nerror = w * x + b - y\ndw = 2 * np.mean(error * x)\ndb = 2 * np.mean(error)\nprint(f\"dw = {dw:.2f}\")\nprint(f\"db = {db:.2f}\")\nif dw < 0:\n    print(\"increase w\")\nelse:\n    print(\"decrease w\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw = int(input())\nb = 0\n# work out dw and db and print them, then the direction\n"
+   },
+   "mistake": {
+    "text": "Printing increase w when dw is above 0.",
+    "why": "A positive gradient means the cost rises as w grows, so the way down is to make w smaller. Always step against the gradient."
+   }
+  },
+  {
+   "id": "ml-3-3-q3",
+   "display": "3.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Watch the cost fall",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh.\nStart at w = 0, b = 0 with learning rate 0.1 and take 5 gradient descent steps (dw = 2 * mean(error * x), db = 2 * mean(error), error = w * x + b - y). After each step, work out the cost, the mean squared error mean((w * x + b - y) ** 2), and print step <k>: cost <cost> with exactly 2 decimals, k from 1 to 5.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,53.3\n1100,2,17,Kaveri Nagar,68.4\n610,1,22,Station Road,22.9\n1920,4,10,Station Road,112.2\n1140,2,20,Mango Garden,57.2\n1960,4,12,Mango Garden,112.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "step 1: cost 1347.83\nstep 2: cost 422.39\nstep 3: cost 238.37\nstep 4: cost 197.98\nstep 5: cost 185.54",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,53.3\n1100,2,17,Kaveri Nagar,68.4\n610,1,22,Station Road,22.9\n1920,4,10,Station Road,112.2\n1140,2,20,Mango Garden,57.2\n1960,4,12,Mango Garden,112.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "step 1: cost 1435.53\nstep 2: cost 341.67\nstep 3: cost 136.59\nstep 4: cost 97.82\nstep 5: cost 90.19",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,24,Station Road,99.1\n700,2,4,Station Road,43.8\n1420,2,3,Kaveri Nagar,89.8\n1350,3,5,Lake View,96.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "step 1: cost 1597.09\nstep 2: cost 641.17\nstep 3: cost 314.34\nstep 4: cost 201.65\nstep 5: cost 161.87",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,18,Lake View,56.4\n820,1,13,Station Road,38.1\n1540,3,7,Kaveri Nagar,101.0\n710,2,20,Kaveri Nagar,47.2\n690,1,3,Station Road,39.4\n850,1,11,Station Road,44.7\n1360,2,16,Kaveri Nagar,83.8\n1010,2,11,Kaveri Nagar,68.6\n1530,3,4,Lake View,95.3\n730,2,10,Kaveri Nagar,50.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "step 1: cost 1240.32\nstep 2: cost 658.41\nstep 3: cost 387.91\nstep 4: cost 261.91\nstep 5: cost 202.96",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,22,Lake View,31.1\n920,2,6,Lake View,63.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "step 1: cost 1339.62\nstep 2: cost 501.76\nstep 3: cost 276.70\nstep 4: cost 213.69\nstep 5: cost 193.62",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,1,Mango Garden,77.4\n710,1,25,Station Road,25.2\n1540,3,23,Mango Garden,82.5\n1980,4,24,Station Road,105.9\n1050,2,12,Station Road,55.9\n570,1,18,Station Road,21.2\n1320,2,16,Mango Garden,76.8\n800,1,4,Station Road,43.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "step 1: cost 457.91\nstep 2: cost 71.95\nstep 3: cost 57.31\nstep 4: cost 56.74\nstep 5: cost 56.71",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,4,1,Mango Garden,120.7\n1750,3,6,Mango Garden,103.8\n1610,3,22,Kaveri Nagar,92.0\n1690,3,13,Lake View,104.4\n1750,3,14,Station Road,92.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each step moves w and b downhill, so the cost goes down every time: 1347.83, 422.39, 238.37, 197.98, 185.54."
+    },
+    {
+     "test": 1,
+     "why": "Each step moves w and b downhill, so the cost goes down every time: 1435.53, 341.67, 136.59, 97.82, 90.19."
+    },
+    {
+     "test": 2,
+     "why": "Each step moves w and b downhill, so the cost goes down every time: 1597.09, 641.17, 314.34, 201.65, 161.87."
+    }
+   ],
+   "hints": {
+    "idea": "Repeat the one step from 3.3.1 five times. Work out the cost after each update.",
+    "approach": "A for loop over range(1, 6). Inside: the error, dw, db, the update, then the new cost with the new w and b.",
+    "outline": "for k in range(1, 6): error = ...; dw = ...; db = ...; w -= lr * dw; b -= lr * db; cost = np.mean((w * x + b - y) ** 2); print(f\"step {k}: cost {cost:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Make x and y, and set w = 0.0, b = 0.0, lr = 0.1.",
+     "Loop k from 1 to 5.",
+     "In the loop: error, dw and db from the current w and b, then update both.",
+     "Work out the cost with the new w and b: np.mean((w * x + b - y) ** 2).",
+     "Print step k and the cost with 2 decimals."
+    ],
+    "why": "Printing the cost after every step is how you check that gradient descent is working: it must keep going down. 5 steps of O(n) each."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b = 0.0, 0.0\nlr = 0.1\nfor k in range(1, 6):\n    error = w * x + b - y\n    dw = 2 * np.mean(error * x)\n    db = 2 * np.mean(error)\n    w = w - lr * dw\n    b = b - lr * db\n    cost = np.mean((w * x + b - y) ** 2)\n    print(f\"step {k}: cost {cost:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b = 0.0, 0.0\nlr = 0.1\nfor k in range(1, 6):\n    cost = np.mean((w * x + b - y) ** 2)\n    print(f\"step {k}: cost {cost:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out the cost before the update and printing that.",
+    "why": "Then step 1 shows the cost at the start (w = 0, b = 0). The task asks for the cost after each step, so update first."
+   }
+  },
+  {
+   "id": "ml-3-3-q4",
+   "display": "3.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Price for a new flat",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh.\nRun gradient descent for 1000 steps from w = 0, b = 0 with learning rate 0.1. The input is one line: the area of a new flat in square feet. Print its predicted price, w * (area / 1000) + b, with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n"
+   },
+   "tests": [
+    {
+     "in": "1100\n",
+     "out": "65.4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n"
+     }
+    },
+    {
+     "in": "700\n",
+     "out": "36.6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,10,Station Road,55.5\n780,1,23,Kaveri Nagar,44.7\n1420,3,21,Kaveri Nagar,85.3\n820,1,21,Kaveri Nagar,44.5\n1180,2,9,Station Road,61.8\n1210,3,18,Station Road,60.9\n"
+     }
+    },
+    {
+     "in": "1850\n",
+     "out": "109.6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,21,Mango Garden,30.1\n1800,4,23,Kaveri Nagar,106.9\n590,1,11,Lake View,33.4\n630,2,4,Kaveri Nagar,51.8\n1140,2,15,Kaveri Nagar,72.0\n1960,4,24,Kaveri Nagar,120.6\n1200,2,15,Kaveri Nagar,73.3\n930,1,16,Mango Garden,49.6\n1240,2,21,Kaveri Nagar,69.9\n810,2,20,Mango Garden,42.8\n1800,4,24,Station Road,102.1\n850,2,21,Station Road,40.1\n"
+     }
+    },
+    {
+     "in": "1000\n",
+     "out": "46.6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,3,3,Kaveri Nagar,113.0\n920,2,25,Station Road,39.5\n1880,3,13,Lake View,114.5\n"
+     }
+    },
+    {
+     "in": "1400\n",
+     "out": "81.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,0,Station Road,121.5\n1240,2,14,Station Road,63.0\n720,1,14,Mango Garden,45.8\n960,2,24,Mango Garden,46.5\n1190,2,4,Station Road,67.4\n1240,2,8,Station Road,67.7\n1740,3,10,Mango Garden,104.5\n1130,3,2,Mango Garden,71.0\n910,2,11,Mango Garden,50.7\n"
+     }
+    },
+    {
+     "in": "650\n",
+     "out": "41.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,19,Mango Garden,93.6\n1120,2,2,Station Road,66.6\n810,2,18,Mango Garden,39.7\n1290,3,24,Kaveri Nagar,80.8\n1810,3,16,Lake View,102.2\n870,2,12,Kaveri Nagar,54.4\n970,2,0,Mango Garden,68.7\n1150,3,3,Station Road,63.6\n690,2,5,Lake View,49.1\n720,2,16,Mango Garden,46.9\n1210,3,2,Kaveri Nagar,82.2\n690,1,15,Station Road,32.9\n1990,4,25,Station Road,112.7\n1560,3,7,Kaveri Nagar,97.1\n1360,2,21,Station Road,74.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After 1000 steps w and b have settled on the best line, and the new flat's price is read off it: 65.4 lakh."
+    },
+    {
+     "test": 1,
+     "why": "After 1000 steps w and b have settled on the best line, and the new flat's price is read off it: 36.6 lakh."
+    },
+    {
+     "test": 2,
+     "why": "After 1000 steps w and b have settled on the best line, and the new flat's price is read off it: 109.6 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Learn w and b first with the loop, then use the line to predict.",
+    "approach": "Run the update 1000 times. Then read the area, divide it by 1000 like the training data, and work out w * x_new + b.",
+    "outline": "for step in range(1000): error, dw, db, update. area = int(input()); print(f\"{w * area / 1000 + b:.1f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Make x and y and set w, b and lr.",
+     "Repeat the gradient descent step 1000 times.",
+     "Read the new flat's area from the input.",
+     "Scale it the same way as the training data: area / 1000.",
+     "Print w * (area / 1000) + b with 1 decimal."
+    ],
+    "why": "A model is only useful when it predicts. The new input must be scaled exactly like the training data, or the line gives nonsense. 1000 steps of O(n): O(1000 n) time."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b = 0.0, 0.0\nlr = 0.1\nfor step in range(1000):\n    error = w * x + b - y\n    dw = 2 * np.mean(error * x)\n    db = 2 * np.mean(error)\n    w = w - lr * dw\n    b = b - lr * db\narea = int(input())\nprint(f\"{w * area / 1000 + b:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b = 0.0, 0.0\nlr = 0.1\n# learn w and b here\narea = int(input())\nprint(f\"{w * area / 1000 + b:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Predicting with w * area + b, the area in square feet.",
+    "why": "w was learned on area in thousands of square feet. Put the new flat in the same units: area / 1000."
+   }
+  },
+  {
+   "id": "ml-3-3-q5",
+   "display": "3.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Is the learning rate too big?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh.\nFor each learning rate 0.01, 0.1, 0.3, 0.5 and 1.0, in this order: start again at w = 0, b = 0 and take 50 gradient descent steps. Compare the cost at the end with the cost at the start (w = 0, b = 0). Print one line per learning rate: the learning rate, then ok if the end cost is lower, or too big if it is not. For example: 0.01 ok",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,9,Lake View,91.3\n1930,3,5,Kaveri Nagar,127.2\n1410,3,3,Station Road,87.5\n910,2,13,Kaveri Nagar,54.8\n1020,2,22,Lake View,60.0\n1590,3,3,Station Road,101.6\n1500,3,23,Lake View,81.5\n1800,4,23,Lake View,113.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "0.01 ok\n0.1 ok\n0.3 ok\n0.5 too big\n1.0 too big",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,9,Lake View,91.3\n1930,3,5,Kaveri Nagar,127.2\n1410,3,3,Station Road,87.5\n910,2,13,Kaveri Nagar,54.8\n1020,2,22,Lake View,60.0\n1590,3,3,Station Road,101.6\n1500,3,23,Lake View,81.5\n1800,4,23,Lake View,113.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.01 ok\n0.1 ok\n0.3 ok\n0.5 ok\n1.0 too big",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,1,23,Mango Garden,31.1\n710,1,3,Station Road,39.5\n800,2,17,Kaveri Nagar,54.5\n650,1,22,Kaveri Nagar,39.8\n780,2,22,Station Road,35.6\n570,1,20,Mango Garden,29.4\n740,2,18,Lake View,47.0\n650,1,0,Mango Garden,42.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.01 ok\n0.1 ok\n0.3 too big\n0.5 too big\n1.0 too big",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,22,Kaveri Nagar,123.7\n1930,4,5,Mango Garden,129.2\n1740,3,3,Mango Garden,105.7\n1750,3,3,Station Road,101.6\n1900,4,22,Mango Garden,115.4\n1650,3,12,Kaveri Nagar,107.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.01 ok\n0.1 ok\n0.3 too big\n0.5 too big\n1.0 too big",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,23,Lake View,89.2\n1980,4,4,Kaveri Nagar,130.9\n1740,3,20,Mango Garden,92.7\n1810,4,18,Mango Garden,105.0\n1460,3,24,Lake View,83.7\n1330,3,8,Station Road,76.5\n1570,3,13,Kaveri Nagar,97.2\n1990,4,2,Station Road,121.3\n1850,4,15,Mango Garden,104.6\n1580,3,11,Lake View,97.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.01 ok\n0.1 ok\n0.3 ok\n0.5 ok\n1.0 too big",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n560,1,5,Station Road,30.2\n600,1,13,Mango Garden,37.6\n560,1,1,Lake View,39.5\n570,1,0,Station Road,29.5\n660,2,18,Lake View,34.5\n610,1,9,Kaveri Nagar,42.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.01 ok\n0.1 ok\n0.3 ok\n0.5 too big\n1.0 too big",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,2,Station Road,118.7\n1730,3,23,Station Road,88.1\n1370,3,11,Station Road,81.6\n1780,3,15,Kaveri Nagar,118.6\n1830,4,2,Mango Garden,118.4\n1630,3,4,Mango Garden,92.1\n1060,2,11,Lake View,70.4\n980,2,10,Mango Garden,57.1\n860,2,24,Kaveri Nagar,56.6\n1570,3,16,Lake View,96.1\n590,1,22,Kaveri Nagar,23.4\n1120,2,22,Lake View,61.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Small rates walk down slowly but surely. A rate that is too big jumps past the bottom and lands higher each time, so the cost grows: 0.01 ok, 0.1 ok, 0.3 ok, 0.5 too big, 1.0 too big."
+    },
+    {
+     "test": 1,
+     "why": "Small rates walk down slowly but surely. A rate that is too big jumps past the bottom and lands higher each time, so the cost grows: 0.01 ok, 0.1 ok, 0.3 ok, 0.5 ok, 1.0 too big."
+    },
+    {
+     "test": 2,
+     "why": "Small rates walk down slowly but surely. A rate that is too big jumps past the bottom and lands higher each time, so the cost grows: 0.01 ok, 0.1 ok, 0.3 too big, 0.5 too big, 1.0 too big."
+    }
+   ],
+   "hints": {
+    "idea": "Write the 50 steps once inside a loop over the learning rates, and start from w = 0, b = 0 every time.",
+    "approach": "start = np.mean(y ** 2) is the cost at w = 0, b = 0. After the 50 steps, compare the cost with start.",
+    "outline": "start = np.mean(y ** 2); for lr in [0.01, 0.1, 0.3, 0.5, 1.0]: w, b = 0.0, 0.0; 50 steps; cost = ...; print(lr, \"ok\" if cost < start else \"too big\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Make x and y. The cost at w = 0, b = 0 is np.mean(y ** 2).",
+     "Loop over the four learning rates.",
+     "Inside, reset w and b to 0, then run the 50 steps with that learning rate.",
+     "Work out the end cost and compare it with the start cost.",
+     "Print the learning rate and ok or too big."
+    ],
+    "why": "A learning rate is too big when each step overshoots the bottom by more than it gains, so the cost climbs. Where that happens depends on the data: with smaller x values a bigger rate is still safe. 4 runs of 50 steps, O(200 n) time."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nstart = np.mean(y ** 2)\nfor lr in [0.01, 0.1, 0.3, 0.5, 1.0]:\n    w, b = 0.0, 0.0\n    for step in range(50):\n        error = w * x + b - y\n        dw = 2 * np.mean(error * x)\n        db = 2 * np.mean(error)\n        w = w - lr * dw\n        b = b - lr * db\n    cost = np.mean((w * x + b - y) ** 2)\n    if cost < start:\n        print(lr, \"ok\")\n    else:\n        print(lr, \"too big\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nstart = np.mean(y ** 2)\nfor lr in [0.01, 0.1, 0.3, 0.5, 1.0]:\n    w, b = 0.0, 0.0\n    # 50 steps with this learning rate, then compare the cost with start\n    print(lr, \"ok\")\n"
+   },
+   "mistake": {
+    "text": "Not putting w and b back to 0 before the next learning rate.",
+    "why": "Then each run starts where the last one ended (maybe far away after a too big rate), and the comparison is not fair."
+   }
+  },
+  {
+   "id": "ml-3-3-q6",
+   "display": "3.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Stop when it settles",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh.\nRun gradient descent from w = 0, b = 0 with learning rate 0.1. Stop as soon as one step lowers the cost (the mean squared error) by less than 0.0001, or after 10000 steps. Print three lines: steps = <how many steps were taken>, then w = <w> and b = <b> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,102.9\n560,1,12,Station Road,25.8\n990,2,19,Station Road,54.1\n1210,2,8,Mango Garden,70.4\n1520,3,15,Lake View,97.0\n610,1,0,Mango Garden,41.6\n1420,3,15,Kaveri Nagar,83.2\n750,2,16,Lake View,47.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "steps = 352\nw = 61.15\nb = -2.06",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,102.9\n560,1,12,Station Road,25.8\n990,2,19,Station Road,54.1\n1210,2,8,Mango Garden,70.4\n1520,3,15,Lake View,97.0\n610,1,0,Mango Garden,41.6\n1420,3,15,Kaveri Nagar,83.2\n750,2,16,Lake View,47.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "steps = 585\nw = 64.65\nb = -6.24",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,31.6\n970,2,9,Kaveri Nagar,60.1\n590,1,10,Station Road,23.6\n640,2,12,Lake View,43.2\n1270,2,8,Station Road,73.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "steps = 513\nw = 64.39\nb = -2.91",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,3,18,Kaveri Nagar,80.4\n1280,2,12,Station Road,69.8\n1340,2,6,Kaveri Nagar,92.7\n1540,3,7,Lake View,97.1\n1380,2,20,Mango Garden,76.4\n1840,4,18,Kaveri Nagar,116.6\n1320,3,0,Lake View,88.3\n830,2,24,Mango Garden,40.7\n1260,2,4,Lake View,84.0\n690,2,14,Lake View,41.3\n710,1,16,Lake View,43.3\n810,2,0,Lake View,58.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "steps = 607\nw = 71.17\nb = -21.83",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1100,2,22,Lake View,55.1\n1000,2,8,Mango Garden,50.4\n1760,3,2,Mango Garden,103.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "steps = 2680\nw = 79.90\nb = -15.69",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n630,1,21,Station Road,23.0\n610,1,15,Kaveri Nagar,34.5\n730,1,10,Station Road,31.7\n750,1,8,Kaveri Nagar,49.3\n810,1,15,Mango Garden,41.5\n590,1,19,Kaveri Nagar,34.4\n720,2,2,Kaveri Nagar,53.7\n610,1,14,Kaveri Nagar,38.6\n880,2,15,Kaveri Nagar,59.2\n580,1,25,Lake View,29.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "steps = 311\nw = 64.63\nb = -9.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,1,13,Station Road,39.5\n1890,4,11,Mango Garden,113.3\n680,2,0,Mango Garden,45.5\n1330,3,25,Mango Garden,76.3\n1060,2,7,Mango Garden,59.3\n690,1,16,Mango Garden,32.8\n580,1,17,Mango Garden,22.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The cost falls a lot at first and less and less after that. The loop stops at the first step that gains under 0.0001: steps = 352, w = 61.15, b = -2.06."
+    },
+    {
+     "test": 1,
+     "why": "The cost falls a lot at first and less and less after that. The loop stops at the first step that gains under 0.0001: steps = 585, w = 64.65, b = -6.24."
+    },
+    {
+     "test": 2,
+     "why": "The cost falls a lot at first and less and less after that. The loop stops at the first step that gains under 0.0001: steps = 513, w = 64.39, b = -2.91."
+    }
+   ],
+   "hints": {
+    "idea": "Keep the cost before each step and compare it with the cost after. A tiny drop means you are at the bottom: this is convergence.",
+    "approach": "A for loop over range(1, 10001) with break. Before the step, cost_before; after it, cost_after; break when cost_before - cost_after < 0.0001.",
+    "outline": "steps = 0; for k in range(1, 10001): before = cost(w, b); update; after = cost(w, b); steps = k; if before - after < 0.0001: break."
+   },
+   "tutorial": {
+    "steps": [
+     "Make x and y; w = 0.0, b = 0.0, lr = 0.1.",
+     "Loop k from 1 to 10000.",
+     "Work out the cost before the step, take the step, work out the cost after.",
+     "Remember k as the number of steps taken.",
+     "Stop with break when the drop is under 0.0001. Then print steps, w and b."
+    ],
+    "why": "A fixed number of steps is a guess: too few and the line is not finished, too many and time is wasted. Stopping when the cost stops falling is what SGDRegressor's tol does. O(k n) time for k steps."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b = 0.0, 0.0\nlr = 0.1\nsteps = 0\nfor k in range(1, 10001):\n    before = np.mean((w * x + b - y) ** 2)\n    error = w * x + b - y\n    dw = 2 * np.mean(error * x)\n    db = 2 * np.mean(error)\n    w = w - lr * dw\n    b = b - lr * db\n    after = np.mean((w * x + b - y) ** 2)\n    steps = k\n    if before - after < 0.0001:\n        break\nprint(\"steps =\", steps)\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b = 0.0, 0.0\nlr = 0.1\nsteps = 0\nfor k in range(1, 10001):\n    error = w * x + b - y\n    w = w - lr * 2 * np.mean(error * x)\n    b = b - lr * 2 * np.mean(error)\n    steps = k\nprint(\"steps =\", steps)\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Stopping when the cost itself is below 0.0001.",
+    "why": "The best line still has some error, so its cost is rarely near 0 and the loop would never stop. Watch the change in the cost, not the cost."
+   }
+  },
+  {
+   "id": "ml-3-3-q7",
+   "display": "3.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Scale first, then walk down",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Standardise the area: z = (area_sqft - mean) / std, with np.mean and np.std (lesson 2.5). y = price_lakh.\nRun 200 gradient descent steps on z from w = 0, b = 0 with learning rate 0.1. Then turn w back into lakh per 100 square feet: w / std * 100. Print three lines with exactly 2 decimals: w = <w>, b = <b>, per 100 sqft = <lakh>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,55.9\n1990,4,8,Station Road,122.0\n1300,2,17,Kaveri Nagar,78.1\n1580,3,22,Mango Garden,85.2\n670,1,22,Mango Garden,33.7\n650,1,11,Kaveri Nagar,44.1\n1630,3,24,Kaveri Nagar,98.9\n990,2,13,Lake View,58.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "w = 27.17\nb = 72.09\nper 100 sqft = 5.83",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,55.9\n1990,4,8,Station Road,122.0\n1300,2,17,Kaveri Nagar,78.1\n1580,3,22,Mango Garden,85.2\n670,1,22,Mango Garden,33.7\n650,1,11,Kaveri Nagar,44.1\n1630,3,24,Kaveri Nagar,98.9\n990,2,13,Lake View,58.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 20.50\nb = 57.82\nper 100 sqft = 6.24",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,5,Mango Garden,35.2\n1400,3,12,Kaveri Nagar,83.8\n650,1,1,Mango Garden,38.8\n910,2,20,Mango Garden,50.5\n1400,3,15,Lake View,80.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 22.16\nb = 70.94\nper 100 sqft = 5.68",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,3,16,Kaveri Nagar,92.8\n860,1,14,Station Road,51.1\n1670,3,21,Mango Garden,87.6\n1860,3,7,Station Road,110.0\n1190,2,9,Kaveri Nagar,75.8\n910,2,17,Station Road,47.5\n1040,2,1,Station Road,63.7\n630,1,16,Kaveri Nagar,42.9\n1420,2,1,Station Road,69.4\n670,1,23,Mango Garden,33.6\n1610,3,2,Mango Garden,103.2\n1430,2,22,Mango Garden,73.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 22.46\nb = 75.10\nper 100 sqft = 5.38",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,2,4,Lake View,64.7\n1780,3,8,Mango Garden,107.9\n960,2,21,Lake View,52.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 23.58\nb = 90.34\nper 100 sqft = 7.06",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1370,2,8,Mango Garden,80.2\n1340,2,23,Mango Garden,72.2\n1090,2,13,Mango Garden,63.5\n1520,3,0,Mango Garden,96.4\n1120,2,25,Mango Garden,54.2\n1630,4,25,Station Road,86.5\n1930,4,23,Mango Garden,106.8\n1990,4,12,Station Road,123.0\n1980,4,4,Mango Garden,130.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 5.06\nb = 115.12\nper 100 sqft = 4.56",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,10,Lake View,103.3\n1740,4,8,Kaveri Nagar,114.2\n1860,4,1,Kaveri Nagar,120.9\n1890,4,11,Mango Garden,120.3\n1900,4,15,Station Road,111.7\n1870,4,4,Station Road,120.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "On the standardised area the cost is a round bowl, so 200 steps are plenty. b ends at the mean price and w is the price change for one standard deviation of area: w = 27.17, b = 72.09, per 100 sqft = 5.83."
+    },
+    {
+     "test": 1,
+     "why": "On the standardised area the cost is a round bowl, so 200 steps are plenty. b ends at the mean price and w is the price change for one standard deviation of area: w = 20.50, b = 57.82, per 100 sqft = 6.24."
+    },
+    {
+     "test": 2,
+     "why": "On the standardised area the cost is a round bowl, so 200 steps are plenty. b ends at the mean price and w is the price change for one standard deviation of area: w = 22.16, b = 70.94, per 100 sqft = 5.68."
+    }
+   ],
+   "hints": {
+    "idea": "Gradient descent works best when the feature is on a small, centred scale. After learning, convert w back to real units.",
+    "approach": "mean = np.mean(area), std = np.std(area), z = (area - mean) / std. Use z as x in the usual loop. One standard deviation of area adds w lakh, so 100 sqft adds w / std * 100.",
+    "outline": "z = (area - mean) / std; 200 steps on z; print w, b and w / std * 100 with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the area and the price as numpy arrays.",
+     "Work out the mean and standard deviation of the area and make z.",
+     "Run 200 steps of gradient descent with z in place of x.",
+     "w is lakh per standard deviation of area; divide by std and times 100 for lakh per 100 sqft.",
+     "Print w, b and the price per 100 sqft with 2 decimals."
+    ],
+    "why": "With a standardised feature, w and b do not pull against each other, so a learning rate of 0.1 settles in a few dozen steps. This is why the scaler from 2.5 comes before gradient descent. O(200 n) time."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\narea = flats[\"area_sqft\"].to_numpy()\ny = flats[\"price_lakh\"].to_numpy()\n\nmean = np.mean(area)\nstd = np.std(area)\nz = (area - mean) / std\nw, b = 0.0, 0.0\nlr = 0.1\nfor step in range(200):\n    error = w * z + b - y\n    dw = 2 * np.mean(error * z)\n    db = 2 * np.mean(error)\n    w = w - lr * dw\n    b = b - lr * db\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\nprint(f\"per 100 sqft = {w / std * 100:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\narea = flats[\"area_sqft\"].to_numpy()\ny = flats[\"price_lakh\"].to_numpy()\n\nmean = np.mean(area)\nstd = np.std(area)\n# make z, run 200 steps on it, then print w, b and the price per 100 sqft\n"
+   },
+   "mistake": {
+    "text": "Printing w as the price per square foot.",
+    "why": "w was learned on z, which is measured in standard deviations. Divide by std to get back to square feet."
+   }
+  },
+  {
+   "id": "ml-3-3-q8",
+   "display": "3.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check against LinearRegression",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh.\nRun 5000 gradient descent steps from w = 0, b = 0 with learning rate 0.1. Then fit LinearRegression (lesson 3.1) on the same x (as one column) and y. Print three lines: gradient descent: w = <w> b = <b>, LinearRegression: w = <w> b = <b> (all with exactly 2 decimals), then same line if both w and both b differ by less than 0.01, else not yet.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,11,Station Road,54.8\n1690,3,16,Lake View,102.0\n1660,3,13,Kaveri Nagar,100.2\n1200,2,12,Station Road,65.6\n1930,4,0,Kaveri Nagar,133.3\n1220,2,6,Lake View,81.7\n1600,3,6,Lake View,103.4\n920,2,22,Lake View,47.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "gradient descent: w = 79.93 b = -26.77\nLinearRegression: w = 79.93 b = -26.77\nsame line",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,11,Station Road,54.8\n1690,3,16,Lake View,102.0\n1660,3,13,Kaveri Nagar,100.2\n1200,2,12,Station Road,65.6\n1930,4,0,Kaveri Nagar,133.3\n1220,2,6,Lake View,81.7\n1600,3,6,Lake View,103.4\n920,2,22,Lake View,47.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gradient descent: w = 61.04 b = -0.84\nLinearRegression: w = 61.04 b = -0.84\nsame line",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,13,Lake View,58.3\n1940,4,17,Station Road,117.3\n740,2,4,Kaveri Nagar,53.9\n1060,2,24,Lake View,62.7\n690,1,16,Station Road,32.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gradient descent: w = 55.86 b = 3.15\nLinearRegression: w = 57.21 b = 2.17\nnot yet",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n650,1,3,Kaveri Nagar,43.1\n770,2,13,Station Road,43.8\n790,1,14,Kaveri Nagar,50.9\n800,1,5,Kaveri Nagar,56.2\n670,1,2,Lake View,42.7\n830,2,22,Lake View,44.6\n760,1,6,Mango Garden,35.7\n680,2,18,Mango Garden,34.2\n600,1,7,Station Road,34.3\n720,2,6,Kaveri Nagar,52.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gradient descent: w = 55.55 b = 5.45\nLinearRegression: w = 55.55 b = 5.45\nsame line",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,21,Kaveri Nagar,35.0\n920,2,13,Lake View,56.4\n970,2,0,Lake View,70.3\n1330,3,18,Mango Garden,70.9\n1910,3,15,Kaveri Nagar,116.5\n1360,3,1,Station Road,86.5\n850,2,3,Mango Garden,46.6\n1000,2,11,Kaveri Nagar,67.0\n1740,3,17,Station Road,92.0\n760,2,17,Lake View,44.0\n960,2,10,Lake View,59.5\n1090,2,2,Kaveri Nagar,71.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gradient descent: w = 63.57 b = -9.54\nLinearRegression: w = 63.71 b = -9.76\nnot yet",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1450,3,19,Lake View,82.1\n1310,2,13,Station Road,74.0\n1620,3,11,Mango Garden,93.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gradient descent: w = 60.22 b = -3.93\nLinearRegression: w = 60.22 b = -3.93\nsame line",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,3,Mango Garden,45.5\n1510,3,13,Station Road,88.5\n1660,3,14,Mango Garden,98.8\n1740,3,5,Mango Garden,107.9\n940,2,2,Station Road,53.5\n1870,4,22,Station Road,101.8\n1490,3,6,Mango Garden,83.9\n1000,2,18,Mango Garden,51.8\n560,1,7,Station Road,32.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Gradient descent walked to the same w and b that LinearRegression works out in one go: gradient descent: w = 79.93 b = -26.77, LinearRegression: w = 79.93 b = -26.77, same line."
+    },
+    {
+     "test": 1,
+     "why": "Gradient descent walked to the same w and b that LinearRegression works out in one go: gradient descent: w = 61.04 b = -0.84, LinearRegression: w = 61.04 b = -0.84, same line."
+    },
+    {
+     "test": 2,
+     "why": "The areas are close together, so the bowl is long and flat and 5000 steps are not enough yet: gradient descent: w = 55.86 b = 3.15, LinearRegression: w = 57.21 b = 2.17, not yet."
+    }
+   ],
+   "hints": {
+    "idea": "LinearRegression finds the lowest point of the same cost directly. Gradient descent should end very near it.",
+    "approach": "model = LinearRegression().fit(x.reshape(-1, 1), y); model.coef_[0] is w and model.intercept_ is b. Compare with abs().",
+    "outline": "5000 steps; model = LinearRegression().fit(x.reshape(-1, 1), y); print both lines; same = abs(w - lw) < 0.01 and abs(b - lb) < 0.01."
+   },
+   "tutorial": {
+    "steps": [
+     "Run the 5000 steps as in the lesson to get w and b.",
+     "Fit LinearRegression on x.reshape(-1, 1): scikit-learn wants a table, one column per feature.",
+     "Read its w from coef_[0] and its b from intercept_.",
+     "Print both pairs with 2 decimals.",
+     "Print same line when both differences are under 0.01, else not yet."
+    ],
+    "why": "Comparing with a known answer is how you test your own training loop. When the areas are bunched together, w and b pull against each other and gradient descent needs many more steps. O(5000 n) time."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\nw, b = 0.0, 0.0\nlr = 0.1\nfor step in range(5000):\n    error = w * x + b - y\n    dw = 2 * np.mean(error * x)\n    db = 2 * np.mean(error)\n    w = w - lr * dw\n    b = b - lr * db\nmodel = LinearRegression().fit(x.reshape(-1, 1), y)\nlw = model.coef_[0]\nlb = model.intercept_\nprint(f\"gradient descent: w = {w:.2f} b = {b:.2f}\")\nprint(f\"LinearRegression: w = {lw:.2f} b = {lb:.2f}\")\nif abs(w - lw) < 0.01 and abs(b - lb) < 0.01:\n    print(\"same line\")\nelse:\n    print(\"not yet\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\nw, b = 0.0, 0.0\nlr = 0.1\n# 5000 steps, then fit LinearRegression and compare\n"
+   },
+   "mistake": {
+    "text": "Calling LinearRegression().fit(x, y) with x as a flat array.",
+    "why": "scikit-learn needs a 2-D table: rows are flats, columns are features. x.reshape(-1, 1) makes one column."
+   }
+  },
+  {
+   "id": "ml-3-3-q9",
+   "display": "3.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "SGDRegressor does the walking",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Build a Pipeline (lesson 2.6) of StandardScaler() and SGDRegressor(random_state=0), and fit it with X = flats[[\"area_sqft\"]] and y = price_lakh.\nThen predict the price of flats of 800, 1200 and 1600 square feet (a DataFrame with the column area_sqft). Print one line each: <area> sqft: <price> lakh, the price with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,20,Lake View,44.9\n1330,2,17,Lake View,80.7\n1460,3,20,Kaveri Nagar,85.1\n1580,3,11,Mango Garden,89.2\n640,1,2,Lake View,43.1\n1120,2,14,Lake View,67.0\n820,2,3,Mango Garden,48.9\n1330,3,2,Station Road,83.1\n1300,2,22,Kaveri Nagar,83.2\n1110,2,12,Mango Garden,62.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "800 sqft: 48.3 lakh\n1200 sqft: 71.2 lakh\n1600 sqft: 94.2 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,20,Lake View,44.9\n1330,2,17,Lake View,80.7\n1460,3,20,Kaveri Nagar,85.1\n1580,3,11,Mango Garden,89.2\n640,1,2,Lake View,43.1\n1120,2,14,Lake View,67.0\n820,2,3,Mango Garden,48.9\n1330,3,2,Station Road,83.1\n1300,2,22,Kaveri Nagar,83.2\n1110,2,12,Mango Garden,62.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "800 sqft: 46.6 lakh\n1200 sqft: 72.4 lakh\n1600 sqft: 98.3 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,4,11,Mango Garden,109.6\n1260,2,0,Mango Garden,81.1\n1200,2,2,Station Road,71.4\n1020,2,1,Lake View,62.2\n1270,2,9,Kaveri Nagar,81.6\n710,2,21,Mango Garden,36.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "800 sqft: 45.6 lakh\n1200 sqft: 71.8 lakh\n1600 sqft: 98.0 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,15,Lake View,88.3\n1510,3,21,Lake View,91.7\n1330,3,16,Kaveri Nagar,89.7\n1140,2,9,Lake View,70.1\n820,1,17,Station Road,41.6\n630,1,15,Station Road,29.2\n1710,4,17,Kaveri Nagar,107.6\n1240,2,2,Station Road,75.1\n840,2,23,Lake View,50.2\n1800,4,0,Kaveri Nagar,115.4\n1230,3,13,Station Road,69.6\n1920,4,13,Mango Garden,109.9\n610,1,10,Station Road,31.8\n680,1,15,Lake View,43.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "800 sqft: 43.6 lakh\n1200 sqft: 67.2 lakh\n1600 sqft: 90.8 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,3,Mango Garden,92.3\n1120,2,7,Mango Garden,57.3\n1960,4,14,Station Road,110.9\n990,2,3,Station Road,62.2\n1960,3,13,Mango Garden,109.0\n640,1,14,Station Road,33.5\n570,1,7,Station Road,27.6\n1610,3,17,Mango Garden,96.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "800 sqft: 49.2 lakh\n1200 sqft: 75.2 lakh\n1600 sqft: 101.1 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,5,Mango Garden,66.7\n1290,2,2,Kaveri Nagar,83.2\n1230,2,7,Station Road,64.2\n1210,2,2,Lake View,83.8\n1390,3,8,Kaveri Nagar,90.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "800 sqft: 46.4 lakh\n1200 sqft: 70.2 lakh\n1600 sqft: 94.0 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n860,2,20,Lake View,51.4\n720,1,2,Lake View,49.8\n1590,3,18,Station Road,79.7\n990,2,24,Kaveri Nagar,58.9\n550,1,24,Lake View,27.6\n1630,3,8,Lake View,103.8\n1320,3,18,Station Road,72.5\n1360,2,18,Lake View,80.0\n920,1,7,Station Road,52.5\n1030,2,2,Station Road,59.7\n1560,3,19,Lake View,92.6\n1900,4,23,Lake View,117.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The pipeline scales the area, then SGDRegressor walks down the cost one flat at a time. Its line gives: 800 sqft: 48.3 lakh, 1200 sqft: 71.2 lakh, 1600 sqft: 94.2 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The pipeline scales the area, then SGDRegressor walks down the cost one flat at a time. Its line gives: 800 sqft: 46.6 lakh, 1200 sqft: 72.4 lakh, 1600 sqft: 98.3 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The pipeline scales the area, then SGDRegressor walks down the cost one flat at a time. Its line gives: 800 sqft: 45.6 lakh, 1200 sqft: 71.8 lakh, 1600 sqft: 98.0 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "SGDRegressor is gradient descent inside scikit-learn. It needs a scaled feature, so put StandardScaler in front of it in a Pipeline.",
+    "approach": "make_pipeline or Pipeline([(\"scale\", StandardScaler()), (\"sgd\", SGDRegressor(random_state=0))]). fit(X, y) with X = flats[[\"area_sqft\"]]. Predict on pd.DataFrame({\"area_sqft\": [800, 1200, 1600]}).",
+    "outline": "model = Pipeline([...]); model.fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"]); new = pd.DataFrame({\"area_sqft\": [800, 1200, 1600]}); for a, p in zip(new[\"area_sqft\"], model.predict(new)): print(f\"{a} sqft: {p:.1f} lakh\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv. X is the table flats[[\"area_sqft\"]] (double brackets), y is flats[\"price_lakh\"].",
+     "Make the pipeline: StandardScaler, then SGDRegressor(random_state=0). random_state fixes the shuffling, so every run gives the same line.",
+     "fit(X, y) scales the area and runs stochastic gradient descent.",
+     "Put the three new areas in a DataFrame with the same column name and call predict.",
+     "Print each area with its price, 1 decimal."
+    ],
+    "why": "In real work you rarely write the loop: SGDRegressor runs it for you, one row at a time, and the Pipeline makes sure new flats are scaled with the training mean and std. Training is O(epochs n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import SGDRegressor\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = Pipeline([\n    (\"scale\", StandardScaler()),\n    (\"sgd\", SGDRegressor(random_state=0)),\n])\nmodel.fit(X, y)\nnew = pd.DataFrame({\"area_sqft\": [800, 1200, 1600]})\nfor area, price in zip(new[\"area_sqft\"], model.predict(new)):\n    print(f\"{area} sqft: {price:.1f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import SGDRegressor\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\n# build the pipeline, fit it, and predict 800, 1200 and 1600 sqft\n"
+   },
+   "mistake": {
+    "text": "SGDRegressor on the raw area_sqft, with no scaler.",
+    "why": "Areas in the thousands make the gradient huge, so the steps overshoot and the line is far off (or the numbers blow up). Scale first."
+   }
+  },
+  {
+   "id": "ml-3-3-q10",
+   "display": "3.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pick the learning rate on test data",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh, and split them with train_test_split(x, y, test_size=0.25, random_state=0) (lesson 1.4).\nFor each learning rate 0.001, 0.01 and 0.1, in this order: start at w = 0, b = 0 and run 300 gradient descent steps on the training rows only. Work out the test MSE, mean((w * x_test + b - y_test) ** 2). Print <rate>: test MSE <mse> with exactly 2 decimals for each, then best: <the rate with the lowest test MSE>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,23,Lake View,77.0\n970,2,21,Kaveri Nagar,58.7\n1680,4,12,Lake View,111.0\n1390,3,8,Lake View,99.0\n1440,3,11,Station Road,93.1\n1620,3,7,Mango Garden,100.3\n1720,3,23,Station Road,91.6\n1800,4,24,Station Road,101.6\n1890,3,24,Kaveri Nagar,114.5\n780,1,7,Kaveri Nagar,52.7\n560,1,19,Station Road,19.9\n870,2,2,Mango Garden,55.0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "0.001: test MSE 160.65\n0.01: test MSE 55.25\n0.1: test MSE 89.60\nbest: 0.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,23,Lake View,77.0\n970,2,21,Kaveri Nagar,58.7\n1680,4,12,Lake View,111.0\n1390,3,8,Lake View,99.0\n1440,3,11,Station Road,93.1\n1620,3,7,Mango Garden,100.3\n1720,3,23,Station Road,91.6\n1800,4,24,Station Road,101.6\n1890,3,24,Kaveri Nagar,114.5\n780,1,7,Kaveri Nagar,52.7\n560,1,19,Station Road,19.9\n870,2,2,Mango Garden,55.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.001: test MSE 47.51\n0.01: test MSE 40.91\n0.1: test MSE 21.74\nbest: 0.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,18,Station Road,80.3\n1720,3,7,Kaveri Nagar,117.5\n1070,2,23,Station Road,56.9\n1030,2,4,Station Road,57.6\n740,1,6,Station Road,33.8\n1730,4,7,Lake View,110.1\n1040,2,14,Lake View,63.0\n690,1,18,Mango Garden,28.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.001: test MSE 832.55\n0.01: test MSE 54.97\n0.1: test MSE 30.85\nbest: 0.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,25,Mango Garden,61.7\n1220,3,12,Station Road,74.9\n1000,2,13,Lake View,62.1\n1430,3,5,Kaveri Nagar,97.6\n1040,2,13,Station Road,57.1\n1460,3,14,Station Road,84.3\n1620,3,8,Station Road,100.3\n720,1,13,Station Road,27.3\n1400,2,12,Lake View,77.9\n1670,3,14,Mango Garden,94.9\n1020,2,3,Kaveri Nagar,74.8\n1350,2,16,Kaveri Nagar,83.4\n1320,2,7,Kaveri Nagar,82.7\n1240,2,9,Mango Garden,69.6\n830,2,23,Lake View,48.7\n610,1,5,Mango Garden,32.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.001: test MSE 199.96\n0.01: test MSE 33.42\n0.1: test MSE 115.81\nbest: 0.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,1,14,Mango Garden,35.2\n1670,3,13,Mango Garden,95.0\n1250,3,23,Mango Garden,67.2\n1960,3,15,Station Road,103.1\n1400,2,3,Station Road,77.3\n800,1,14,Station Road,38.1\n790,1,25,Mango Garden,35.2\n940,2,16,Mango Garden,47.9\n800,2,1,Mango Garden,56.4\n1900,3,21,Station Road,109.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.001: test MSE 91.07\n0.01: test MSE 74.71\n0.1: test MSE 69.05\nbest: 0.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n670,1,4,Kaveri Nagar,47.2\n640,1,9,Lake View,35.9\n1200,3,25,Mango Garden,65.4\n1870,3,10,Mango Garden,113.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.001: test MSE 564.08\n0.01: test MSE 116.49\n0.1: test MSE 92.18\nbest: 0.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n560,1,20,Kaveri Nagar,33.3\n2000,3,16,Kaveri Nagar,121.4\n810,2,6,Lake View,55.6\n620,1,13,Station Road,29.3\n600,1,13,Lake View,29.6\n1160,2,16,Kaveri Nagar,71.5\n1290,3,0,Lake View,85.9\n960,2,10,Lake View,63.1\n690,1,17,Mango Garden,31.3\n1470,3,24,Station Road,77.7\n1310,2,20,Kaveri Nagar,88.1\n1750,3,23,Lake View,103.8\n1830,4,16,Mango Garden,108.2\n1710,3,2,Lake View,111.1\n780,1,24,Lake View,32.7\n1600,3,5,Mango Garden,97.7\n1650,3,6,Mango Garden,99.4\n1210,2,0,Mango Garden,77.9\n1960,3,24,Mango Garden,102.8\n1090,2,12,Lake View,63.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "0.1 fits the training flats best, but the few test flats sit closer to the 0.01 line, so 0.01 wins here: the test score decides: 0.001: test MSE 160.65, 0.01: test MSE 55.25, 0.1: test MSE 89.60, best: 0.01."
+    },
+    {
+     "test": 1,
+     "why": "With only 300 steps, 0.001 and 0.01 have not reached the bottom yet, so 0.1 does best on the test flats: 0.001: test MSE 47.51, 0.01: test MSE 40.91, 0.1: test MSE 21.74, best: 0.1."
+    },
+    {
+     "test": 2,
+     "why": "With only 300 steps, 0.001 and 0.01 have not reached the bottom yet, so 0.1 does best on the test flats: 0.001: test MSE 832.55, 0.01: test MSE 54.97, 0.1: test MSE 30.85, best: 0.1."
+    }
+   ],
+   "hints": {
+    "idea": "Learn on the training rows, judge on the test rows. The learning rate is a setting you choose by its test score.",
+    "approach": "Split once with random_state=0. Loop over the rates, reset w and b, run 300 steps on x_train and y_train, then work out the MSE on x_test and y_test. Keep the rate with the lowest MSE.",
+    "outline": "x_train, x_test, y_train, y_test = train_test_split(...); best, best_mse = None, None; for lr in [...]: steps; mse = ...; print; if best_mse is None or mse < best_mse: best, best_mse = lr, mse; print(\"best:\", best)."
+   },
+   "tutorial": {
+    "steps": [
+     "Make x and y and split them with train_test_split(x, y, test_size=0.25, random_state=0).",
+     "Loop over the three learning rates.",
+     "Reset w and b to 0 and run 300 steps using only x_train and y_train.",
+     "Work out the test MSE with x_test and y_test and print it.",
+     "Keep the rate with the lowest test MSE and print it at the end."
+    ],
+    "why": "The learning rate is a hyperparameter: you pick it by how well the model does on data it did not train on. 3 runs of 300 steps on the training rows: O(900 n) time."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\nx_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.25, random_state=0)\nbest, best_mse = None, None\nfor lr in [0.001, 0.01, 0.1]:\n    w, b = 0.0, 0.0\n    for step in range(300):\n        error = w * x_train + b - y_train\n        dw = 2 * np.mean(error * x_train)\n        db = 2 * np.mean(error)\n        w = w - lr * dw\n        b = b - lr * db\n    mse = np.mean((w * x_test + b - y_test) ** 2)\n    print(f\"{lr}: test MSE {mse:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse = lr, mse\nprint(\"best:\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\nx_train, x_test, y_train, y_test = train_test_split(x, y, test_size=0.25, random_state=0)\n# try each learning rate on the training rows, score it on the test rows\n"
+   },
+   "mistake": {
+    "text": "Running the steps on all the rows and then scoring on the test rows.",
+    "why": "The test rows were seen in training, so the score is too good and does not tell you how the model does on new flats. Train on x_train only."
+   }
+  },
+  {
+   "id": "ml-3-3-q11",
+   "display": "Assignment 3.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two ways to the same line",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some prices are missing: drop those rows first (lesson 2.2). Then split X = flats[[\"area_sqft\"]] and y = price_lakh with train_test_split(X, y, test_size=0.25, random_state=42).\nFit two models on the training rows: LinearRegression(), and a Pipeline of StandardScaler() and SGDRegressor(random_state=0). Work out each model's test MSE with mean_squared_error. Print three lines with exactly 2 decimals: LinearRegression test MSE: <mse>, SGDRegressor test MSE: <mse>, difference: <the absolute difference>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1440,3,22,Station Road,74.2\n770,1,12,Mango Garden,\n900,2,14,Mango Garden,49.8\n1520,3,13,Lake View,93.6\n1230,2,13,Mango Garden,69.5\n1770,4,19,Lake View,109.3\n1390,3,4,Lake View,91.3\n700,2,7,Lake View,46.2\n1370,2,13,Station Road,75.1\n1250,2,12,Station Road,\n1020,2,5,Kaveri Nagar,69.3\n1950,4,12,Lake View,127.8\n570,1,13,Mango Garden,29.8\n810,1,9,Kaveri Nagar,46.0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "LinearRegression test MSE: 92.21\nSGDRegressor test MSE: 91.75\ndifference: 0.46",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1440,3,22,Station Road,74.2\n770,1,12,Mango Garden,\n900,2,14,Mango Garden,49.8\n1520,3,13,Lake View,93.6\n1230,2,13,Mango Garden,69.5\n1770,4,19,Lake View,109.3\n1390,3,4,Lake View,91.3\n700,2,7,Lake View,46.2\n1370,2,13,Station Road,75.1\n1250,2,12,Station Road,\n1020,2,5,Kaveri Nagar,69.3\n1950,4,12,Lake View,127.8\n570,1,13,Mango Garden,29.8\n810,1,9,Kaveri Nagar,46.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "LinearRegression test MSE: 82.38\nSGDRegressor test MSE: 76.85\ndifference: 5.54",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,1,Kaveri Nagar,75.7\n1600,3,19,Station Road,87.7\n1050,2,25,Kaveri Nagar,56.5\n1690,3,0,Kaveri Nagar,106.9\n790,1,13,Mango Garden,45.8\n1770,4,2,Station Road,105.9\n1980,4,8,Mango Garden,123.9\n1600,3,6,Lake View,106.4\n660,1,2,Mango Garden,36.0\n640,1,19,Kaveri Nagar,37.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "LinearRegression test MSE: 53.29\nSGDRegressor test MSE: 52.15\ndifference: 1.14",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1790,3,12,Mango Garden,100.3\n1380,3,12,Mango Garden,81.2\n1560,3,20,Station Road,87.3\n1940,3,11,Mango Garden,118.1\n1760,3,5,Kaveri Nagar,120.3\n690,2,16,Lake View,54.4\n800,1,23,Kaveri Nagar,46.4\n1180,2,4,Station Road,\n610,1,7,Lake View,32.7\n690,1,1,Mango Garden,42.5\n1850,3,4,Kaveri Nagar,121.5\n1440,3,24,Station Road,81.4\n1660,4,15,Station Road,93.4\n580,1,16,Kaveri Nagar,36.2\n1960,4,14,Station Road,116.3\n1760,4,10,Lake View,\n1380,3,25,Lake View,79.6\n900,2,4,Lake View,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "LinearRegression test MSE: 23.29\nSGDRegressor test MSE: 22.44\ndifference: 0.85",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,18,Kaveri Nagar,51.0\n1510,3,19,Lake View,85.2\n830,2,21,Kaveri Nagar,48.2\n850,2,16,Kaveri Nagar,62.2\n580,1,18,Lake View,31.0\n1290,2,23,Station Road,69.3\n1010,2,15,Kaveri Nagar,71.2\n1700,3,6,Mango Garden,101.2\n1610,3,7,Station Road,87.9\n800,1,9,Lake View,52.7\n1240,2,21,Station Road,\n1920,4,18,Station Road,113.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "LinearRegression test MSE: 20.42\nSGDRegressor test MSE: 23.75\ndifference: 3.33",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n830,2,6,Kaveri Nagar,65.1\n830,2,12,Lake View,54.8\n1340,3,4,Lake View,95.8\n1260,3,5,Lake View,81.8\n780,1,21,Station Road,28.9\n980,2,11,Station Road,\n1820,4,8,Kaveri Nagar,119.9\n1480,3,17,Station Road,81.0\n850,2,6,Kaveri Nagar,64.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "LinearRegression test MSE: 79.90\nSGDRegressor test MSE: 76.66\ndifference: 3.24",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,17,Mango Garden,50.5\n1990,4,3,Station Road,\n1210,3,20,Station Road,65.0\n1990,4,3,Station Road,119.7\n1430,3,10,Station Road,80.5\n890,1,12,Lake View,\n830,2,3,Mango Garden,\n750,1,21,Lake View,33.5\n1350,2,23,Kaveri Nagar,75.3\n790,2,2,Lake View,52.7\n1400,3,21,Kaveri Nagar,87.4\n570,1,25,Mango Garden,20.6\n910,1,18,Kaveri Nagar,51.4\n1610,3,22,Mango Garden,95.2\n1630,3,4,Lake View,113.1\n1450,3,6,Station Road,87.5\n950,2,2,Kaveri Nagar,65.9\n1360,3,22,Lake View,80.1\n980,2,3,Lake View,62.2\n1990,4,1,Mango Garden,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After dropping the missing prices, both models learn the same kind of line, one in one go and one by walking downhill, so their test MSEs are close: LinearRegression test MSE: 92.21, SGDRegressor test MSE: 91.75, difference: 0.46."
+    },
+    {
+     "test": 1,
+     "why": "After dropping the missing prices, both models learn the same kind of line, one in one go and one by walking downhill, so their test MSEs are close: LinearRegression test MSE: 82.38, SGDRegressor test MSE: 76.85, difference: 5.54."
+    },
+    {
+     "test": 2,
+     "why": "After dropping the missing prices, both models learn the same kind of line, one in one go and one by walking downhill, so their test MSEs are close: LinearRegression test MSE: 53.29, SGDRegressor test MSE: 52.15, difference: 1.14."
+    }
+   ],
+   "hints": {
+    "idea": "This joins cleaning (2.2), splitting (1.4), pipelines (2.6), LinearRegression (3.1) and gradient descent (3.3).",
+    "approach": "flats = flats.dropna(subset=[\"price_lakh\"]). Split once. Fit both models on X_train, y_train, predict X_test, and use mean_squared_error(y_test, predictions).",
+    "outline": "dropna; split; lin = LinearRegression().fit(...); sgd = Pipeline([...]).fit(...); a = mean_squared_error(y_test, lin.predict(X_test)); b = ...; print three lines; abs(a - b)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and drop the rows with a missing price_lakh.",
+     "X = flats[[\"area_sqft\"]], y = flats[\"price_lakh\"]; split with test_size=0.25 and random_state=42.",
+     "Fit LinearRegression on the training rows.",
+     "Fit the Pipeline of StandardScaler and SGDRegressor(random_state=0) on the same rows.",
+     "Score both on the test rows with mean_squared_error and print the two MSEs and their absolute difference."
+    ],
+    "why": "LinearRegression solves for the best line directly; SGDRegressor gets there by gradient descent, which is what you use when the data is too big for the direct way. Comparing them on the same test rows shows they agree. Both train in O(n) for one feature."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression, SGDRegressor\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nflats = flats.dropna(subset=[\"price_lakh\"])\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nlin = LinearRegression().fit(X_train, y_train)\nsgd = Pipeline([\n    (\"scale\", StandardScaler()),\n    (\"sgd\", SGDRegressor(random_state=0)),\n])\nsgd.fit(X_train, y_train)\nlin_mse = mean_squared_error(y_test, lin.predict(X_test))\nsgd_mse = mean_squared_error(y_test, sgd.predict(X_test))\nprint(f\"LinearRegression test MSE: {lin_mse:.2f}\")\nprint(f\"SGDRegressor test MSE: {sgd_mse:.2f}\")\nprint(f\"difference: {abs(lin_mse - sgd_mse):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression, SGDRegressor\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\n# drop missing prices, split, fit both models and compare their test MSE\n"
+   },
+   "mistake": {
+    "text": "Splitting before dropping the missing prices.",
+    "why": "LinearRegression cannot fit on a missing y and stops with an error. Clean first, then split."
+   }
+  }
+ ]
+}

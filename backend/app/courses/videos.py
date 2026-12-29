@@ -81,6 +81,8 @@ START: dict[str, tuple[str, ...]] = {
     "st": ("st-start-why", "st-start-kinds"),  # the Statistics course's 0.1 and 0.2
     "pb": ("pb-start-what", "pb-start-install"),  # the Power BI course's 0.1 and 0.2
     "excel": ("excel-start-why", "excel-start-screen"),  # the Excel course's 0.1 and 0.2 (PR EXCEL-L)
+    # the Machine learning course's 0.1 to 0.4
+    "ml": ("ml-start-what", "ml-start-learns", "ml-start-india", "ml-start-tools"),
 }
 
 

@@ -1,0 +1,585 @@
+{
+ "id": "ml-3-3",
+ "course": "ml",
+ "chapter": 3,
+ "n": 3,
+ "title": "Gradient descent",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student trains a line by gradient descent with numpy (gradients, learning rate, iterations, stopping), sees why features must be scaled, and uses SGDRegressor in a Pipeline.",
+ "words": [
+  {
+   "te": "వాలు వెంబడి కిందికి దిగడం",
+   "en": "gradient descent",
+   "meaning": "Start w and b at a guess and keep taking small steps downhill on the cost until it stops falling."
+  },
+  {
+   "te": "వాలు",
+   "en": "gradient",
+   "meaning": "How fast the cost changes when w (or b) grows a little; its sign shows which way is uphill."
+  },
+  {
+   "te": "అడుగు పరిమాణం",
+   "en": "learning rate",
+   "meaning": "The number that sets the size of each step: too small is slow, too big jumps past the bottom."
+  },
+  {
+   "te": "ఒక్కో విడత",
+   "en": "iteration",
+   "meaning": "One round of the loop: work out the gradients, then update w and b."
+  },
+  {
+   "te": "కనిష్ఠ బిందువు దగ్గర స్థిరపడటం",
+   "en": "convergence",
+   "meaning": "When the cost has stopped falling and w and b hardly change any more."
+  },
+  {
+   "te": "ఒక్కో వరుసతో వాలు దిగడం",
+   "en": "stochastic gradient descent",
+   "meaning": "Take a step after each row in a shuffled order, not after all rows; SGDRegressor does this."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Lost on a hill in the fog",
+   "text": "Picture yourself on a hill at night in thick fog. You cannot see the valley, but you can feel which way the ground slopes under your feet. Take a small step downhill, feel again, step again, and you reach the bottom. Here the hill is the cost from 3.2: for each slope w (b kept at 0) the mean squared error is one height. The program walks along a few w values. The cost falls, then rises again: somewhere near w = 60 is the bottom, and gradient descent finds it without trying every w.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "for w in [20, 40, 60, 80]:",
+    "    cost = np.mean((w * x - y) ** 2)",
+    "    print(\"w =\", w, \"cost =\", round(cost, 1))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "w = 20 cost = 2138.3",
+    "w = 40 cost = 475.5",
+    "w = 60 cost = 11.7",
+    "w = 80 cost = 746.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "for w in [20, 40, 60, 80]:",
+        "    cost = np.mean((w * x - y) ** 2)",
+        "    print(\"w =\", w, \"cost =\", round(cost, 1))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w = 20 cost = 2138.3",
+        "w = 40 cost = 475.5",
+        "w = 60 cost = 11.7",
+        "w = 80 cost = 746.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The gradient tells the way down",
+   "text": "The gradient is the slope of the cost at the point where you stand. For the mean squared error the two slopes are dw = 2 * mean(error * x) and db = 2 * mean(error), where error = w * x + b - y. A negative dw means the cost goes down as w grows, so increase w. A positive dw means decrease w. At w = 20 the line is too low and dw is negative; at w = 80 it is too high and dw is positive.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "def gradients(w, b):",
+    "    error = w * x + b - y",
+    "    dw = 2 * np.mean(error * x)",
+    "    db = 2 * np.mean(error)",
+    "    return dw, db",
+    "",
+    "for w in [20, 80]:",
+    "    dw, db = gradients(w, 0)",
+    "    print(\"w =\", w, \"dw =\", round(dw, 1), \"db =\", round(db, 1))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "w = 20 dw = -113.1 db = -88.7",
+    "w = 80 dw = 66.7 db = 50.3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "def gradients(w, b):",
+        "    error = w * x + b - y",
+        "    dw = 2 * np.mean(error * x)",
+        "    db = 2 * np.mean(error)",
+        "    return dw, db",
+        "",
+        "for w in [20, 80]:",
+        "    dw, db = gradients(w, 0)",
+        "    print(\"w =\", w, \"dw =\", round(dw, 1), \"db =\", round(db, 1))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w = 20 dw = -113.1 db = -88.7",
+        "w = 80 dw = 66.7 db = 50.3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One step: move against the gradient",
+   "text": "A step changes w and b a little in the downhill direction: w = w - lr * dw and b = b - lr * db. The learning rate lr (here 0.1) sets how big the step is. Both gradients are worked out first, from the same old w and b, and only then are w and b changed. Starting from w = 0 and b = 0, one step already cuts the cost from about 5,000 to about 1,355.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "def cost(w, b):",
+    "    return np.mean((w * x + b - y) ** 2)",
+    "",
+    "w, b, lr = 0.0, 0.0, 0.1",
+    "print(\"before:\", round(cost(w, b), 1))",
+    "error = w * x + b - y",
+    "dw = 2 * np.mean(error * x)",
+    "db = 2 * np.mean(error)",
+    "w = w - lr * dw",
+    "b = b - lr * db",
+    "print(\"after one step: w =\", round(w, 2), \"b =\", round(b, 2))",
+    "print(\"after:\", round(cost(w, b), 1))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "before: 5000.2",
+    "after one step: w = 17.31 b = 13.5",
+    "after: 1354.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "def cost(w, b):",
+        "    return np.mean((w * x + b - y) ** 2)",
+        "",
+        "w, b, lr = 0.0, 0.0, 0.1",
+        "print(\"before:\", round(cost(w, b), 1))",
+        "error = w * x + b - y",
+        "dw = 2 * np.mean(error * x)",
+        "db = 2 * np.mean(error)",
+        "w = w - lr * dw",
+        "b = b - lr * db",
+        "print(\"after one step: w =\", round(w, 2), \"b =\", round(b, 2))",
+        "print(\"after:\", round(cost(w, b), 1))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before: 5000.2",
+        "after one step: w = 17.31 b = 13.5",
+        "after: 1354.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Repeat until the cost stops falling",
+   "text": "Gradient descent is that one step in a loop. Each round is an iteration. Early steps cut the cost a lot; later ones hardly change it, because the ground is almost flat near the bottom: the model has converged. LinearRegression from 3.1 works out the best line in one go, and gradient descent walks to the same w and b.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "w, b, lr = 0.0, 0.0, 0.1",
+    "for step in range(1, 1001):",
+    "    error = w * x + b - y",
+    "    w = w - lr * 2 * np.mean(error * x)",
+    "    b = b - lr * 2 * np.mean(error)",
+    "    if step in (1, 10, 100, 1000):",
+    "        cost = np.mean((w * x + b - y) ** 2)",
+    "        print(step, \"w =\", round(w, 2), \"b =\", round(b, 2), \"cost =\", round(cost, 2))",
+    "",
+    "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+    "print(\"LinearRegression: w =\", round(model.coef_[0], 2), \"b =\", round(model.intercept_, 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "1 w = 17.31 b = 13.5 cost = 1354.88",
+    "10 w = 37.23 b = 25.56 cost = 41.53",
+    "100 w = 48.22 b = 12.04 cost = 4.29",
+    "1000 w = 53.15 b = 5.93 cost = 0.31",
+    "LinearRegression: w = 53.15 b = 5.93"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "w, b, lr = 0.0, 0.0, 0.1",
+        "for step in range(1, 1001):",
+        "    error = w * x + b - y",
+        "    w = w - lr * 2 * np.mean(error * x)",
+        "    b = b - lr * 2 * np.mean(error)",
+        "    if step in (1, 10, 100, 1000):",
+        "        cost = np.mean((w * x + b - y) ** 2)",
+        "        print(step, \"w =\", round(w, 2), \"b =\", round(b, 2), \"cost =\", round(cost, 2))",
+        "",
+        "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+        "print(\"LinearRegression: w =\", round(model.coef_[0], 2), \"b =\", round(model.intercept_, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 w = 17.31 b = 13.5 cost = 1354.88",
+        "10 w = 37.23 b = 25.56 cost = 41.53",
+        "100 w = 48.22 b = 12.04 cost = 4.29",
+        "1000 w = 53.15 b = 5.93 cost = 0.31",
+        "LinearRegression: w = 53.15 b = 5.93"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Small steps or big steps?",
+   "text": "Same data, same start, 100 steps each. One run uses learning rate 0.001, the other 0.1. Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "for lr in [0.001, 0.1]:",
+    "    w, b = 0.0, 0.0",
+    "    for step in range(100):",
+    "        error = w * x + b - y",
+    "        w = w - lr * 2 * np.mean(error * x)",
+    "        b = b - lr * 2 * np.mean(error)",
+    "    cost = np.mean((w * x + b - y) ** 2)",
+    "    print(\"lr\", lr, \"w =\", round(w, 2), \"cost =\", round(cost, 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "lr 0.001 w = 13.77 cost = 1916.13",
+    "lr 0.1 w = 48.22 cost = 4.29"
+   ],
+   "guess": {
+    "question": "After 100 steps, which learning rate is closer to the bottom (the lower cost)?",
+    "options": [
+     "0.001: small steps are safer, so it ends lower",
+     "0.1: bigger steps cover more ground in 100 steps",
+     "Both end at the same cost after 100 steps"
+    ],
+    "answer": 1,
+    "explain": "With 0.001 every step is 100 times smaller, so after 100 steps it has barely left the start (its cost is still above 1,900). 0.1 is still a safe size here and gets close to the bottom. Too small is slow; too big (next step) is worse."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "for lr in [0.001, 0.1]:",
+        "    w, b = 0.0, 0.0",
+        "    for step in range(100):",
+        "        error = w * x + b - y",
+        "        w = w - lr * 2 * np.mean(error * x)",
+        "        b = b - lr * 2 * np.mean(error)",
+        "    cost = np.mean((w * x + b - y) ** 2)",
+        "    print(\"lr\", lr, \"w =\", round(w, 2), \"cost =\", round(cost, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "for lr in [0.001, 0.1]:",
+        "    w, b = 0.0, 0.0",
+        "    for step in range(100):",
+        "        error = w * x + b - y",
+        "        w = w - lr * 2 * np.mean(error * x)",
+        "        b = b - lr * 2 * np.mean(error)",
+        "    cost = np.mean((w * x + b - y) ** 2)",
+        "    print(\"lr\", lr, \"w =\", round(w, 2), \"cost =\", round(cost, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lr 0.001 w = 13.77 cost = 1916.13",
+        "lr 0.1 w = 48.22 cost = 4.29"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: raw square feet",
+   "text": "Kiran uses the area in square feet (650 to 1800) with the same learning rate 0.1. Now x is a thousand times bigger, so the gradient is huge and every step jumps far past the bottom, landing higher on the other side. The cost explodes instead of falling. The fix is to put the feature on a small scale first: divide by 1000, or standardise it with StandardScaler from 2.5, and the same learning rate works.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "area = np.array([650, 800, 1000, 1200, 1500, 1800])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "for name, x in [(\"sqft\", area), (\"scaled\", (area - area.mean()) / area.std())]:",
+    "    w, b = 0.0, 0.0",
+    "    for step in range(4):",
+    "        error = w * x + b - y",
+    "        w = w - 0.1 * 2 * np.mean(error * x)",
+    "        b = b - 0.1 * 2 * np.mean(error)",
+    "    cost = np.mean((w * x + b - y) ** 2)",
+    "    print(name, \"cost after 4 steps:\", f\"{cost:.3g}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "sqft cost after 4 steps: 3.26e+47",
+    "scaled cost after 4 steps: 839"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "area = np.array([650, 800, 1000, 1200, 1500, 1800])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "for name, x in [(\"sqft\", area), (\"scaled\", (area - area.mean()) / area.std())]:",
+        "    w, b = 0.0, 0.0",
+        "    for step in range(4):",
+        "        error = w * x + b - y",
+        "        w = w - 0.1 * 2 * np.mean(error * x)",
+        "        b = b - 0.1 * 2 * np.mean(error)",
+        "    cost = np.mean((w * x + b - y) ** 2)",
+        "    print(name, \"cost after 4 steps:\", f\"{cost:.3g}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sqft cost after 4 steps: 3.26e+47",
+        "scaled cost after 4 steps: 839"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Gradient descent and SGDRegressor",
+   "text": "Gradient descent: start w and b at a guess, then repeat w = w - lr * dw and b = b - lr * db until the cost stops falling. The learning rate sets the step size; scale the features first. scikit-learn's SGDRegressor (stochastic gradient descent) takes a step after each row in a shuffled order instead of after all rows, which is fast on large data. Put StandardScaler in front of it in a Pipeline, and give random_state so the shuffle, and the answer, are the same every run.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression, SGDRegressor",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "sgd = Pipeline([(\"scale\", StandardScaler()), (\"sgd\", SGDRegressor(random_state=0))])",
+    "sgd.fit(X, y)",
+    "lin = LinearRegression().fit(X, y)",
+    "new = pd.DataFrame({\"area_sqft\": [1100]})",
+    "print(\"SGDRegressor:\", round(sgd.predict(new)[0], 1))",
+    "print(\"LinearRegression:\", round(lin.predict(new)[0], 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "SGDRegressor: 64.1",
+    "LinearRegression: 64.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression, SGDRegressor",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "sgd = Pipeline([(\"scale\", StandardScaler()), (\"sgd\", SGDRegressor(random_state=0))])",
+        "sgd.fit(X, y)",
+        "lin = LinearRegression().fit(X, y)",
+        "new = pd.DataFrame({\"area_sqft\": [1100]})",
+        "print(\"SGDRegressor:\", round(sgd.predict(new)[0], 1))",
+        "print(\"LinearRegression:\", round(lin.predict(new)[0], 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "SGDRegressor: 64.1",
+        "LinearRegression: 64.4"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Gradient descent finds the w and b with the lowest cost by walking downhill, one small step at a time.",
+  "For the mean squared error: error = w * x + b - y, dw = 2 * mean(error * x), db = 2 * mean(error).",
+  "Each step: w = w - lr * dw and b = b - lr * db, both from the same old w and b.",
+  "The learning rate sets the step size: too small is slow, too big makes the cost grow.",
+  "Scale the features first (divide, or StandardScaler); SGDRegressor runs stochastic gradient descent for you, with random_state for the same answer every run."
+ ],
+ "recap": [
+  "Gradient descent: start anywhere, step against the gradient, repeat until the cost stops falling.",
+  "Pick a learning rate that makes the cost fall every step, and scale the features so one rate suits them.",
+  "In scikit-learn: Pipeline([StandardScaler(), SGDRegressor(random_state=0)]); it reaches the same line as LinearRegression."
+ ]
+}

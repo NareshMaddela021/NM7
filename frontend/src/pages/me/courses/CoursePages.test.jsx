@@ -100,6 +100,7 @@ describe('Courses page', () => {
     expect(q('cx-card-da').textContent).toContain('Data analysis with Python, step by step'); // and Data analysis
     expect(q('cx-card-st').textContent).toContain('Statistics, step by step'); // and Statistics
     expect(q('cx-card-pb').textContent).toContain('Power BI, step by step'); // and Power BI
+    expect(q('cx-card-ml').textContent).toContain('Machine learning, step by step'); // and Machine learning
   });
   it('Continue points at the first lesson not done', async () => {
     progress.done = { 'sql-1-1': { at: 'x' }, 'sql-1-2': { at: 'x' } };

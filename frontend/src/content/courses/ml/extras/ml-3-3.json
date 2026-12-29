@@ -1,0 +1,103 @@
+{
+ "lesson": "ml-3-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Gradient descent: start at a guess, step against the gradient, repeat until the cost stops falling.",
+   "Mean squared error gradients: error = w * x + b - y; dw = 2 * mean(error * x); db = 2 * mean(error).",
+   "Update: w = w - lr * dw, b = b - lr * db (both gradients from the same old w and b).",
+   "Learning rate: too small is slow, too big makes the cost grow. Watch the cost every few steps.",
+   "Scale features first. SGDRegressor in a Pipeline with StandardScaler does it all; set random_state."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nsize = np.array([0.7, 0.9, 1.4])      # area in 1000 sqft\nrent = np.array([12.0, 15.0, 22.0])  # yearly rent in lakh\nslope, start = 10.0, 0.0\nmiss = slope * size + start - rent\ngrad_slope = 2 * np.mean(miss * size)\ngrad_start = 2 * np.mean(miss)\nprint(round(grad_slope, 2), round(grad_start, 2))\n",
+    "note": "The two gradients of the mean squared error at one point. Negative means the cost falls as that number grows."
+   },
+   {
+    "code": "rate = 0.05\nslope = slope - rate * grad_slope\nstart = start - rate * grad_start\n",
+    "note": "One step: work out both gradients first, then move both numbers against them by rate times the gradient."
+   },
+   {
+    "code": "for i in range(2000):\n    miss = slope * size + start - rent\n    slope -= rate * 2 * np.mean(miss * size)\n    start -= rate * 2 * np.mean(miss)\n    # print np.mean(miss ** 2) now and then: it must keep falling\n",
+    "note": "Gradient descent is the step in a loop. Stop after a fixed count, or when the cost falls by less than a small number."
+   },
+   {
+    "code": "scaled = (size - size.mean()) / size.std()\n# or: StandardScaler().fit_transform(table)\n",
+    "note": "Scale before gradient descent: on raw values like square feet a normal rate makes the cost explode."
+   },
+   {
+    "code": "from sklearn.linear_model import SGDRegressor\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nmodel = Pipeline([\n    (\"scale\", StandardScaler()),\n    (\"sgd\", SGDRegressor(random_state=0)),\n])\n# model.fit(table, target); model.predict(new_table)\n",
+    "note": "scikit-learn's stochastic gradient descent, one row at a time. random_state fixes the shuffle so every run gives the same line."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using a big learning rate, or raw values like area in square feet: the cost grows to huge numbers.",
+    "fix": "Scale the feature (divide, or StandardScaler) and lower the rate until the cost falls every step."
+   },
+   {
+    "mistake": "Changing w first and then working out db with the new w.",
+    "fix": "Work out dw and db from the same w and b, then update both."
+   },
+   {
+    "mistake": "SGDRegressor without random_state, so each run prints a slightly different answer.",
+    "fix": "SGDRegressor(random_state=0): the same shuffle, the same answer."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "At the current w, the gradient dw is -40. Which way should w move to lower the cost?",
+   "options": [
+    "Make w bigger",
+    "Make w smaller",
+    "Leave w as it is"
+   ],
+   "answer": 0,
+   "explain": "A negative gradient means the cost falls as w grows. Gradient descent steps against the gradient: w - lr * (-40) makes w bigger."
+  },
+  {
+   "q": "w = 10, dw = 30 and the learning rate is 0.1. What is w after one step?",
+   "options": [
+    "13",
+    "7",
+    "9.7",
+    "40"
+   ],
+   "answer": 1,
+   "explain": "w - lr * dw = 10 - 0.1 * 30 = 10 - 3 = 7."
+  },
+  {
+   "q": "You run gradient descent and the cost goes 900, 2,500, 41,000, 600,000. What is the most likely cause?",
+   "options": [
+    "Too few steps",
+    "The learning rate is too big (or the feature is not scaled)",
+    "The data has too few rows",
+    "The learning rate is too small"
+   ],
+   "answer": 1,
+   "explain": "A cost that grows every step means each step jumps past the bottom and lands higher. Lower the learning rate and scale the features."
+  },
+  {
+   "q": "Why does a flat price model put StandardScaler before SGDRegressor?",
+   "options": [
+    "To make the prices whole numbers",
+    "To remove the missing values",
+    "So one learning rate suits every feature and the steps stay stable"
+   ],
+   "answer": 2,
+   "explain": "Gradients grow with the size of the feature. Area in square feet gives huge steps; standardised values are small and centred, so the descent is stable."
+  },
+  {
+   "q": "How is SGDRegressor's stochastic gradient descent different from the loop in this lesson?",
+   "options": [
+    "It updates w and b after each row, in a shuffled order",
+    "It never uses a learning rate",
+    "It finds the answer in one step with a formula",
+    "It only works on two rows"
+   ],
+   "answer": 0,
+   "explain": "The lesson's loop uses all rows for each step (batch gradient descent). SGD takes a small step after every row, which is fast on big data; random_state fixes the shuffle."
+  }
+ ]
+}

@@ -15,10 +15,12 @@
 // course id and order as a third argument ({ id, lessonEntry }; this course's by default). The Data analysis course
 // (lib/dacourse/check.js) too, with one more key: "packages": ["pandas"] (loaded before the program runs,
 // lib/coding/engine-coding.js), so its programs may import pandas.
-// The Statistics course (lib/stcourse/check.js) keeps the same rules too.
+// The Statistics course (lib/stcourse/check.js) keeps the same rules too. So does the Machine learning course
+// (lib/mlcourse/check.js): "packages": ["numpy", "pandas", "scikit-learn"] (its programs import numpy, pandas and
+// sklearn) and "tolerance" (a printed number this close to the expected one passes, lib/coding/stdio.js).
 import { lessonEntry } from './order';
 import { framesOf } from './frames';
-import { RUN_PACKAGES } from '../coding/harnessStdio';
+import { PACKAGE_MODULES, RUN_PACKAGES } from '../coding/harnessStdio';
 
 const GE = { id: 'ge', lessonEntry };
 
@@ -82,7 +84,7 @@ export function programProblems(q, ctx) {
   const bad = [];
   const at = (m) => bad.push(`${q?.id || '?'}: ${m}`);
   if (!q || typeof q !== 'object') return ['not an object'];
-  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'ai', 'files', 'packages', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake'];
+  const known = ['id', 'display', 'kind', 'level', 'title', 'prompt', 'type', 'ai', 'files', 'packages', 'tolerance', 'tests', 'examples', 'hints', 'tutorial', 'solution', 'starter', 'mistake'];
   for (const k of Object.keys(q)) if (!known.includes(k)) at(`unknown key ${k}`);
   if (q.kind !== ctx.kind) at(`kind must be ${ctx.kind}`);
   if (ctx.kind === 'practice' && q.level !== LEVELS[ctx.k - 1]) at(`level: problem ${ctx.k} is ${LEVELS[ctx.k - 1]}`);
@@ -95,6 +97,8 @@ export function programProblems(q, ctx) {
   if (q.files !== undefined && !okFiles(q.files)) at('files: { "name.py": "the stub module", "notes.txt": "..." }');
   const pkgs = Array.isArray(q.packages) ? q.packages : [];
   if (q.packages !== undefined && !(pkgs.length > 0 && pkgs.every((x) => RUN_PACKAGES.includes(x)) && new Set(pkgs).size === pkgs.length)) at(`packages: some of ${RUN_PACKAGES.join(', ')}`);
+  if (q.tolerance !== undefined && !(typeof q.tolerance === 'number' && q.tolerance > 0 && q.tolerance <= 1)) at('tolerance: a number above 0, at most 1');
+  const modules = pkgs.map((x) => PACKAGE_MODULES[x] || x);
   const tests = Array.isArray(q.tests) ? q.tests : [];
   if (tests.length < 5 || !tests.every((t) => typeof t?.in === 'string' && typeof t?.out === 'string')) at('tests: at least 5 { in, out } (3 examples and hidden ones)');
   for (const [k, t] of tests.entries()) {
@@ -119,7 +123,7 @@ export function programProblems(q, ctx) {
   const stubs = [q.files, ...tests.map((t) => t?.files)].flatMap((f) => Object.entries(f || {})).filter(([n]) => n.endsWith('.py'));
   for (const [where, code] of [['solution', q.solution?.python], ['starter', q.starter?.python], ...stubs]) {
     if (typeof code !== 'string') continue;
-    const odd = importsOf(code).filter((m) => !STDLIB.has(m) && !mods.has(m) && !pkgs.includes(m));
+    const odd = importsOf(code).filter((m) => !STDLIB.has(m) && !mods.has(m) && !modules.includes(m));
     if (odd.length) at(`${where}: imports ${odd.join(', ')}; only the standard library and the problem's stub files (no LangChain, Streamlit, transformers, FastAPI or other installs)`);
   }
   return bad;

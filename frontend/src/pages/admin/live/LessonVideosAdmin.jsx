@@ -33,6 +33,7 @@ import ST_ORDER from '../../../content/stcourse/order.json';
 import PB_ORDER from '../../../content/pbcourse/order.json';
 import EXCEL_ORDER from '../../../content/excelcourse/order.json';
 import APT_ORDER from '../../../content/aptitudecourse/order.json';
+import ML_ORDER from '../../../content/mlcourse/order.json';
 import '../../../styles/me-kit.css';
 import '../../../styles/admin-jobs.css';
 
@@ -76,8 +77,11 @@ export const pbRows = () => orderRows(PB_ORDER);
 export const excelRows = () => orderRows(EXCEL_ORDER);
 // PR APT-L: the Aptitude course, 120 lessons in 22 chapters, one video each (no Start here)
 export const aptitudeRows = () => orderRows(APT_ORDER);
-const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows, ag: agRows, pm: pmRows, da: daRows, st: stRows, pb: pbRows, excel: excelRows, aptitude: aptitudeRows };
-const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering', ag: 'Agentic AI', pm: 'AI product management', da: 'Data analysis', st: 'Statistics', pb: 'Power BI', excel: 'Excel', aptitude: 'Aptitude' };
+/** The Machine learning course's rows: Start here 0.1 to 0.4 (four videos, no quick check), then all 92 lessons of
+ *  Chapters 1 to 20: 96 video slots. Files are named "<number> <title>.mp4", like "3.3 Gradient descent.mp4". */
+export const mlRows = () => orderRows(ML_ORDER);
+const COURSE_ROWS = { dsa: dsaRows, py: pyRows, js: jsRows, pe: peRows, ge: geRows, ag: agRows, pm: pmRows, da: daRows, st: stRows, pb: pbRows, excel: excelRows, aptitude: aptitudeRows, ml: mlRows };
+const COURSE_NAME = { sql: 'SQL', dsa: 'DSA', py: 'Python', js: 'JavaScript', pe: 'Prompt engineering', ge: 'GenAI engineering', ag: 'Agentic AI', pm: 'AI product management', da: 'Data analysis', st: 'Statistics', pb: 'Power BI', excel: 'Excel', aptitude: 'Aptitude', ml: 'Machine learning' };
 export const MAX_BYTES = 500 * 1024 * 1024;
 const CORS_HINT = 'The upload was blocked before it reached storage. The bucket’s CORS rule must allow PUT from https://nm7.si (and https://www.nm7.si).';
 
