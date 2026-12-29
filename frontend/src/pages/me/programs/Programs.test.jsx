@@ -55,11 +55,11 @@ describe('the program page', () => {
     expect(d.querySelector('[data-testid="rp-finished"]').textContent).toBe('1 of 8 courses finished');
     expect(d.querySelector('[data-testid="rp-percent"]').textContent).toMatch(/^\d+% of the program done$/);
     expect(d.querySelector('[data-testid="rp-step-py"] .rp-meta').textContent).toBe(`${courseById('py').total} lessons · basics to files, functions and classes`);
-    expect(d.querySelector('[data-testid="rp-step-ml"] .rp-mini')).toBeNull(); // not built: no bar
+    expect(d.querySelector('[data-testid="rp-step-dl"] .rp-mini')).toBeNull(); // not built: no bar
     const cert = d.querySelector('[data-testid="rp-cert"]').textContent;
     expect(cert).toContain('Data Scientist certificate');
     expect(cert).toContain('Pass each course exam (85%) and the final project. Your certificate goes on your nm7 resume.');
-    expect(cert).toContain('0 of 5 course certificates');
+    expect(cert).toContain('0 of 6 course certificates');
   });
 
   it('the optional course says so', () => {
