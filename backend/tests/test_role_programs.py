@@ -166,7 +166,8 @@ async def test_my_programs_with_statuses_and_no_price(make_client, outbox, db, p
     assert ds["steps"][1]["done"] == 10 and ds["steps"][1]["total"] == 64
     assert ds["price"] is None and ds["buyable"] is False and ds["owned"] is False
     assert ds["pay"] == "5 to 9 LPA" and ds["firstCourse"] == "py" and ds["started"] is True
-    assert ds["certificate"]["earned"] is False and ds["certificate"]["coursesNeeded"] == 5
+    # py, sql, st, da, ml and git are built
+    assert ds["certificate"]["earned"] is False and ds["certificate"]["coursesNeeded"] == 6
     assert one(body, "data-analyst")["finished"] == 1  # Python, finished in the other program too
     # no price: the order is refused
     r = await c.post("/api/orders", json={"planId": "program:data-scientist", "addons": []})
