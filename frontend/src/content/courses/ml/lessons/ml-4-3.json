@@ -1,0 +1,629 @@
+{
+ "id": "ml-4-3",
+ "course": "ml",
+ "chapter": 4,
+ "n": 3,
+ "title": "Lasso regression",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student fits Lasso(alpha) after StandardScaler, sees weights become exactly zero (the soft threshold), reads the kept features, tunes alpha on validation rows and knows its limits with near-copies.",
+ "words": [
+  {
+   "te": "లాసో రిగ్రెషన్",
+   "en": "lasso regression",
+   "meaning": "Linear regression that also lowers alpha times the sum of absolute weights."
+  },
+  {
+   "te": "L1 జరిమానా",
+   "en": "L1 penalty",
+   "meaning": "A penalty on the sum of absolute weights; it can set weights to exactly 0."
+  },
+  {
+   "te": "లక్షణాల ఎంపిక",
+   "en": "feature selection",
+   "meaning": "Keeping only the features that help; Lasso does it by zeroing weights."
+  },
+  {
+   "te": "మృదువైన కోత",
+   "en": "soft threshold",
+   "meaning": "Move a number towards 0 by alpha and stop at 0: sign(z) * max(abs(z) - alpha, 0)."
+  },
+  {
+   "te": "సున్నా బరువు",
+   "en": "zero weight",
+   "meaning": "A weight of exactly 0: the model does not use that feature."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Weights that switch off",
+   "text": "Twelve flats with six columns: area, bedrooms, age and three locality columns. Each output row is one Lasso model with a bigger alpha. Unlike Ridge in 4.2, weights do not just shrink: one after another they become exactly 0 and the feature is switched off. At alpha 3 only area, bedrooms and age are left; at alpha 10 only two. Lasso chooses features while it fits. (+ 0.0 only turns -0.0 into 0.0 for printing.)",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import Lasso",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+    "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+    "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+    "})",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+    "y = flats[\"price_lakh\"]",
+    "print(list(X.columns))",
+    "for alpha in [0.1, 1, 3, 10]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=alpha))]).fit(X, y)",
+    "    print(\"alpha\", alpha, np.round(m.named_steps[\"lasso\"].coef_, 2) + 0.0)"
+   ],
+   "newLine": 17,
+   "answer": [
+    "['area_sqft', 'bedrooms', 'age_years', 'locality_Lake View', 'locality_Mango Garden', 'locality_Station Road']",
+    "alpha 0.1 [16.37  1.41 -4.51 -0.58 -2.88 -4.31]",
+    "alpha 1 [16.82  0.56 -6.03  0.   -0.44 -1.69]",
+    "alpha 3 [13.04  3.15 -4.96  0.    0.    0.  ]",
+    "alpha 10 [4.12 6.34 0.   0.   0.   0.  ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import Lasso",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+        "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+        "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+        "})",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+        "y = flats[\"price_lakh\"]",
+        "print(list(X.columns))",
+        "for alpha in [0.1, 1, 3, 10]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=alpha))]).fit(X, y)",
+        "    print(\"alpha\", alpha, np.round(m.named_steps[\"lasso\"].coef_, 2) + 0.0)"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['area_sqft', 'bedrooms', 'age_years', 'locality_Lake View', 'locality_Mango Garden', 'locality_Station Road']",
+        "alpha 0.1 [16.37  1.41 -4.51 -0.58 -2.88 -4.31]",
+        "alpha 1 [16.82  0.56 -6.03  0.   -0.44 -1.69]",
+        "alpha 3 [13.04  3.15 -4.96  0.    0.    0.  ]",
+        "alpha 10 [4.12 6.34 0.   0.   0.   0.  ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Lasso in scikit-learn",
+   "text": "లాసో రిగ్రెషన్ (lasso regression) lowers (1 / (2n)) * sum of squared errors + alpha * sum(abs(w)): the L1 size of 4.1 as the penalty. Line by line: scale in a Pipeline, Lasso(alpha=1) fits, coef_ holds the weights, and the list keeps the columns whose weight is not 0. Why it is needed: a short list is easier to explain. Where: a lending app's credit scorecard, or which of fifty weather readings matter for a district's crop yield model.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import Lasso",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+    "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+    "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+    "})",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+    "y = flats[\"price_lakh\"]",
+    "m = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=1))]).fit(X, y)",
+    "w = m.named_steps[\"lasso\"].coef_",
+    "kept = [col for col, wi in zip(X.columns, w) if wi != 0]",
+    "dropped = [col for col, wi in zip(X.columns, w) if wi == 0]",
+    "print(\"kept:\", kept)",
+    "print(\"dropped:\", dropped)"
+   ],
+   "newLine": 16,
+   "answer": [
+    "kept: ['area_sqft', 'bedrooms', 'age_years', 'locality_Mango Garden', 'locality_Station Road']",
+    "dropped: ['locality_Lake View']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import Lasso",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+        "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+        "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+        "})",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+        "y = flats[\"price_lakh\"]",
+        "m = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=1))]).fit(X, y)",
+        "w = m.named_steps[\"lasso\"].coef_",
+        "kept = [col for col, wi in zip(X.columns, w) if wi != 0]",
+        "dropped = [col for col, wi in zip(X.columns, w) if wi == 0]",
+        "print(\"kept:\", kept)",
+        "print(\"dropped:\", dropped)"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "kept: ['area_sqft', 'bedrooms', 'age_years', 'locality_Mango Garden', 'locality_Station Road']",
+        "dropped: ['locality_Lake View']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why exactly zero: the soft threshold",
+   "text": "How it works, for one standardised feature x: z = mean(x * (y - mean y)) is the plain slope. Lasso's weight is z moved towards 0 by alpha, and 0 if it would cross: sign(z) * max(abs(z) - alpha, 0). Ridge divides (a percent shrink, never 0); Lasso subtracts (a fixed shrink that stops at 0). So any feature whose plain slope is smaller than alpha is dropped. The program checks the formula against Lasso for three alphas.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import Lasso",
+    "",
+    "area = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+    "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+    "x = (area - area.mean()) / area.std()",
+    "z = np.mean(x * (y - y.mean()))",
+    "print(\"plain slope z:\", round(z, 2))",
+    "for alpha in [5, 20, 30]:",
+    "    hand = np.sign(z) * max(abs(z) - alpha, 0)",
+    "    las = Lasso(alpha=alpha).fit(x.reshape(-1, 1), y).coef_[0]",
+    "    print(\"alpha\", alpha, \"hand\", round(hand, 2), \"Lasso\", round(las, 2) + 0.0)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "plain slope z: 24.72",
+    "alpha 5 hand 19.72 Lasso 19.72",
+    "alpha 20 hand 4.72 Lasso 4.72",
+    "alpha 30 hand 0.0 Lasso 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import Lasso",
+        "",
+        "area = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+        "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+        "x = (area - area.mean()) / area.std()",
+        "z = np.mean(x * (y - y.mean()))",
+        "print(\"plain slope z:\", round(z, 2))",
+        "for alpha in [5, 20, 30]:",
+        "    hand = np.sign(z) * max(abs(z) - alpha, 0)",
+        "    las = Lasso(alpha=alpha).fit(x.reshape(-1, 1), y).coef_[0]",
+        "    print(\"alpha\", alpha, \"hand\", round(hand, 2), \"Lasso\", round(las, 2) + 0.0)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plain slope z: 24.72",
+        "alpha 5 hand 19.72 Lasso 19.72",
+        "alpha 20 hand 4.72 Lasso 4.72",
+        "alpha 30 hand 0.0 Lasso 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: tune alpha, read the short list",
+   "text": "Worked example. alpha decides how much to shrink and how many features to keep, so it is chosen on validation rows (1.4), like Ridge's. For each alpha the program fits on the training rows, prints the validation MSE and how many features the model keeps. Pick the lowest validation MSE; the kept columns are the model's short list of price drivers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import Lasso",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+    "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+    "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+    "})",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+    "y = flats[\"price_lakh\"]",
+    "X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.33, random_state=0)",
+    "for alpha in [0.1, 1, 3, 10]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=alpha))]).fit(X_tr, y_tr)",
+    "    mse = np.mean((m.predict(X_val) - y_val) ** 2)",
+    "    kept = int(np.sum(m.named_steps[\"lasso\"].coef_ != 0))",
+    "    print(\"alpha\", alpha, \"validation MSE\", round(mse, 1), \"kept\", kept)"
+   ],
+   "newLine": 18,
+   "answer": [
+    "alpha 0.1 validation MSE 12.6 kept 5",
+    "alpha 1 validation MSE 14.4 kept 4",
+    "alpha 3 validation MSE 31.6 kept 2",
+    "alpha 10 validation MSE 160.8 kept 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import Lasso",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+        "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+        "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+        "})",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+        "y = flats[\"price_lakh\"]",
+        "X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.33, random_state=0)",
+        "for alpha in [0.1, 1, 3, 10]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=alpha))]).fit(X_tr, y_tr)",
+        "    mse = np.mean((m.predict(X_val) - y_val) ** 2)",
+        "    kept = int(np.sum(m.named_steps[\"lasso\"].coef_ != 0))",
+        "    print(\"alpha\", alpha, \"validation MSE\", round(mse, 1), \"kept\", kept)"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "alpha 0.1 validation MSE 12.6 kept 5",
+        "alpha 1 validation MSE 14.4 kept 4",
+        "alpha 3 validation MSE 31.6 kept 2",
+        "alpha 10 validation MSE 160.8 kept 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Two copies of the same feature",
+   "text": "Area in square feet and in square metres carry the same information. Ridge (4.2) shared the effect, about 9.7 each. Now Lasso(alpha=1) gets both. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import Lasso",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+    "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+    "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+    "X = StandardScaler().fit_transform(np.column_stack([area, sqm]))",
+    "print(\"lasso:\", np.round(Lasso(alpha=1).fit(X, y).coef_, 2) + 0.0)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "lasso: [19.09  0.  ]"
+   ],
+   "guess": {
+    "question": "What does Lasso do with the two copies of the area?",
+    "options": [
+     "Shares the weight evenly, like Ridge",
+     "Keeps one copy and sets the other to exactly 0",
+     "Drops both"
+    ],
+    "answer": 1,
+    "explain": "One weight of 19 costs alpha * 19 in the L1 penalty, and so do two of 9.5: no gain from sharing, and the solver keeps one. So a Lasso zero does not prove that a feature is useless: here square metres matter as much as square feet."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import Lasso",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+        "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+        "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+        "X = StandardScaler().fit_transform(np.column_stack([area, sqm]))",
+        "print(\"lasso:\", np.round(Lasso(alpha=1).fit(X, y).coef_, 2) + 0.0)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import Lasso",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+        "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+        "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+        "X = StandardScaler().fit_transform(np.column_stack([area, sqm]))",
+        "print(\"lasso:\", np.round(Lasso(alpha=1).fit(X, y).coef_, 2) + 0.0)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lasso: [19.09  0.  ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: Lasso on raw columns",
+   "text": "Kiran fits Lasso(alpha=1) on the raw table. Area is in square feet, so its weight is tiny (0.06) and cheap to keep; the 0/1 locality columns and bedrooms need bigger weights and are dropped, though the scaled model below keeps Station Road and Mango Garden. The unit, not the data, decided. The fix: StandardScaler before Lasso, always, in a Pipeline.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import Lasso",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+    "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+    "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+    "})",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+    "y = flats[\"price_lakh\"]",
+    "raw = Lasso(alpha=1).fit(X, y).coef_",
+    "scaled = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=1))]).fit(X, y)",
+    "print(\"raw kept:\", [c for c, w in zip(X.columns, raw) if w != 0])",
+    "print(\"scaled kept:\", [c for c, w in zip(X.columns, scaled.named_steps[\"lasso\"].coef_) if w != 0])"
+   ],
+   "newLine": 16,
+   "answer": [
+    "raw kept: ['area_sqft', 'age_years']",
+    "scaled kept: ['area_sqft', 'bedrooms', 'age_years', 'locality_Mango Garden', 'locality_Station Road']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import Lasso",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+        "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+        "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+        "})",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+        "y = flats[\"price_lakh\"]",
+        "raw = Lasso(alpha=1).fit(X, y).coef_",
+        "scaled = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=1))]).fit(X, y)",
+        "print(\"raw kept:\", [c for c, w in zip(X.columns, raw) if w != 0])",
+        "print(\"scaled kept:\", [c for c, w in zip(X.columns, scaled.named_steps[\"lasso\"].coef_) if w != 0])"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw kept: ['area_sqft', 'age_years']",
+        "scaled kept: ['area_sqft', 'bedrooms', 'age_years', 'locality_Mango Garden', 'locality_Station Road']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Lasso regression",
+   "text": "Lasso regression: least squares plus alpha * sum(abs(w)) (scikit-learn: (1 / (2n)) times the sum of squared errors). It shrinks by subtracting, so weak features get exactly 0: built-in feature selection. Scale first, tune alpha on validation rows; max_iter gives the solver more rounds, a small tol (1e-6) makes it finish exactly. With near-copies it keeps one at random; Elastic Net (4.4) fixes that by mixing in Ridge. Here: kept columns of a scaled Lasso as a Pipeline step.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import Lasso",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+    "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+    "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+    "})",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+    "y = flats[\"price_lakh\"]",
+    "m = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=3, max_iter=10000))]).fit(X, y)",
+    "for col, w in zip(X.columns, m.named_steps[\"lasso\"].coef_):",
+    "    print(col, \"kept\" if w != 0 else \"dropped\")"
+   ],
+   "newLine": 16,
+   "answer": [
+    "area_sqft kept",
+    "bedrooms kept",
+    "age_years kept",
+    "locality_Lake View dropped",
+    "locality_Mango Garden dropped",
+    "locality_Station Road dropped"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import Lasso",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+        "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+        "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+        "})",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+        "y = flats[\"price_lakh\"]",
+        "m = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=3, max_iter=10000))]).fit(X, y)",
+        "for col, w in zip(X.columns, m.named_steps[\"lasso\"].coef_):",
+        "    print(col, \"kept\" if w != 0 else \"dropped\")"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "area_sqft kept",
+        "bedrooms kept",
+        "age_years kept",
+        "locality_Lake View dropped",
+        "locality_Mango Garden dropped",
+        "locality_Station Road dropped"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Lasso lowers (1 / (2n)) * sum of squared errors + alpha * sum(abs(w)).",
+  "It shrinks by subtracting alpha (soft threshold), so weak features get a weight of exactly 0.",
+  "The non-zero weights are a short list of features: selection and fitting in one step.",
+  "Scale first, tune alpha on validation rows, raise max_iter if it warns it did not converge.",
+  "With near-copy features Lasso keeps one at random: a zero weight does not prove a feature is useless."
+ ],
+ "recap": [
+  "Lasso is least squares with an L1 penalty that sets weak weights to exactly zero.",
+  "Bigger alpha, fewer features; choose alpha on validation rows.",
+  "Read the kept features as the model's short list, but remember near-copies; Elastic Net is next."
+ ]
+}

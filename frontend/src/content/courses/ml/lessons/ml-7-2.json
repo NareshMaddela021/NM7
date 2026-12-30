@@ -1,0 +1,553 @@
+{
+ "id": "ml-7-2",
+ "course": "ml",
+ "chapter": 7,
+ "n": 2,
+ "title": "Choosing k and distance",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees small k overfit and large k underfit, chooses k, the distance metric and the weights on validation rows, and uses an odd k for two classes.",
+ "words": [
+  {
+   "te": "అతి-పరామితి",
+   "en": "hyperparameter",
+   "meaning": "A setting chosen before fitting, like k or the distance metric; fit does not learn it."
+  },
+  {
+   "te": "నగర వీధుల దూరం",
+   "en": "Manhattan distance",
+   "meaning": "The sum of the absolute differences of the features, like walking along a city grid."
+  },
+  {
+   "te": "దూరాన్ని బట్టి బరువులు",
+   "en": "distance weights",
+   "meaning": "weights=\"distance\": each neighbour counts 1 / its distance, so closer ones count more."
+  },
+  {
+   "te": "సమాన ఓట్లు",
+   "en": "tie",
+   "meaning": "A vote with as many neighbours in each class; an odd k avoids it for two classes."
+  },
+  {
+   "te": "ధ్రువీకరణ వరుసలు",
+   "en": "validation rows",
+   "meaning": "Held-out rows used to choose settings like k, kept apart from the final test rows."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "k is a dial",
+   "text": "KNN has one big setting: k, how many neighbours vote. Turn the dial to 1 and the model copies every training row, noise included: perfect on the rows it stored, worse on new ones (overfitting, 1.5). Turn it to all the rows and every customer gets the majority class: it ignores the features (underfitting). The program fits 120 made-up customers with k = 1, 9 and 84 (all the training rows) and prints the accuracy on training rows and on validation rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "# 120 made-up customers: scaled tenure and complaints, churned or not",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (120, 2))",
+    "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.8, 120) > 0).astype(int)",
+    "X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "for k in [1, 9, 84]:",
+    "    knn = KNeighborsClassifier(n_neighbors=k).fit(X_train, y_train)",
+    "    print(\"k =\", k, \"train\", round(knn.score(X_train, y_train), 2), \"validation\", round(knn.score(X_val, y_val), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "k = 1 train 1.0 validation 0.75",
+    "k = 9 train 0.83 validation 0.83",
+    "k = 84 train 0.54 validation 0.53"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "# 120 made-up customers: scaled tenure and complaints, churned or not",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (120, 2))",
+        "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.8, 120) > 0).astype(int)",
+        "X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "for k in [1, 9, 84]:",
+        "    knn = KNeighborsClassifier(n_neighbors=k).fit(X_train, y_train)",
+        "    print(\"k =\", k, \"train\", round(knn.score(X_train, y_train), 2), \"validation\", round(knn.score(X_val, y_val), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 1 train 1.0 validation 0.75",
+        "k = 9 train 0.83 validation 0.83",
+        "k = 84 train 0.54 validation 0.53"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Choose k on validation rows",
+   "text": "Why not just pick k = 5 every time? Because the best k depends on the data: noisy data needs more voters. So k is chosen like the degree in 3.5: try several values, score each on validation rows, keep the best. Line by line: the loop tries odd k (an odd k cannot tie between two classes); each model is fitted on the training rows only; score on X_val gives the accuracy; the best is kept. Never choose k on the test rows: they are for one final, honest score.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "# 120 made-up customers: scaled tenure and complaints, churned or not",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (120, 2))",
+    "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.8, 120) > 0).astype(int)",
+    "X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "scores = {}",
+    "for k in [1, 3, 5, 7, 9, 11, 15, 21]:",
+    "    knn = KNeighborsClassifier(n_neighbors=k).fit(X_train, y_train)",
+    "    scores[k] = knn.score(X_val, y_val)",
+    "    print(\"k =\", k, \"validation accuracy\", round(scores[k], 2))",
+    "print(\"best k:\", max(scores, key=scores.get))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "k = 1 validation accuracy 0.75",
+    "k = 3 validation accuracy 0.81",
+    "k = 5 validation accuracy 0.86",
+    "k = 7 validation accuracy 0.86",
+    "k = 9 validation accuracy 0.83",
+    "k = 11 validation accuracy 0.83",
+    "k = 15 validation accuracy 0.83",
+    "k = 21 validation accuracy 0.83",
+    "best k: 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "# 120 made-up customers: scaled tenure and complaints, churned or not",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (120, 2))",
+        "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.8, 120) > 0).astype(int)",
+        "X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "scores = {}",
+        "for k in [1, 3, 5, 7, 9, 11, 15, 21]:",
+        "    knn = KNeighborsClassifier(n_neighbors=k).fit(X_train, y_train)",
+        "    scores[k] = knn.score(X_val, y_val)",
+        "    print(\"k =\", k, \"validation accuracy\", round(scores[k], 2))",
+        "print(\"best k:\", max(scores, key=scores.get))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 1 validation accuracy 0.75",
+        "k = 3 validation accuracy 0.81",
+        "k = 5 validation accuracy 0.86",
+        "k = 7 validation accuracy 0.86",
+        "k = 9 validation accuracy 0.83",
+        "k = 11 validation accuracy 0.83",
+        "k = 15 validation accuracy 0.83",
+        "k = 21 validation accuracy 0.83",
+        "best k: 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Two ways to measure distance",
+   "text": "The distance is a choice too. Euclidean distance (the default) is the straight line: square the gaps, add, square root. Manhattan distance adds the absolute gaps, like walking along the streets of a city grid. Here two customers differ by 3 in one scaled feature and 4 in the other: Euclidean says 5, Manhattan says 7. In scikit-learn: KNeighborsClassifier(metric=\"manhattan\"). The two can disagree: from [0, 0] the straight line says row 0, [2, 2], is nearest (2.83 against 3.5), city blocks say row 1, [3.5, 0] (3.5 against 4). Manhattan is less pulled by one huge gap, because it does not square it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "a = np.array([1.0, 2.0])",
+    "b = np.array([4.0, 6.0])",
+    "gap = a - b",
+    "print(\"euclidean:\", np.sqrt(np.sum(gap ** 2)))",
+    "print(\"manhattan:\", np.sum(np.abs(gap)))",
+    "",
+    "points = np.array([[2, 2], [3.5, 0], [6, 6]])",
+    "labels = np.array([1, 0, 1])",
+    "new = np.array([[0, 0]])",
+    "for m in [\"euclidean\", \"manhattan\"]:",
+    "    knn = KNeighborsClassifier(n_neighbors=1, metric=m).fit(points, labels)",
+    "    print(m, \"nearest row:\", knn.kneighbors(new)[1][0][0])"
+   ],
+   "newLine": 12,
+   "answer": [
+    "euclidean: 5.0",
+    "manhattan: 7.0",
+    "euclidean nearest row: 0",
+    "manhattan nearest row: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "a = np.array([1.0, 2.0])",
+        "b = np.array([4.0, 6.0])",
+        "gap = a - b",
+        "print(\"euclidean:\", np.sqrt(np.sum(gap ** 2)))",
+        "print(\"manhattan:\", np.sum(np.abs(gap)))",
+        "",
+        "points = np.array([[2, 2], [3.5, 0], [6, 6]])",
+        "labels = np.array([1, 0, 1])",
+        "new = np.array([[0, 0]])",
+        "for m in [\"euclidean\", \"manhattan\"]:",
+        "    knn = KNeighborsClassifier(n_neighbors=1, metric=m).fit(points, labels)",
+        "    print(m, \"nearest row:\", knn.kneighbors(new)[1][0][0])"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "euclidean: 5.0",
+        "manhattan: 7.0",
+        "euclidean nearest row: 0",
+        "manhattan nearest row: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: closer neighbours count more",
+   "text": "With weights=\"uniform\" (the default) all k neighbours count the same, even a far one. With weights=\"distance\" each neighbour counts 1 / distance, so a very close flat pulls the price towards its own. Here a 1,010 sqft flat has a near twin at 1,000 sqft (60 lakh) and three far flats. Uniform averages all four; distance-weighting trusts the twin. Distance weights also make the answer less touchy about k. A valuation tool for a city's flats would try both on validation rows.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.neighbors import KNeighborsRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [700, 1000, 1300, 1400, 1900],",
+    "    \"price_lakh\": [40, 60, 80, 85, 115],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "new = pd.DataFrame({\"area_sqft\": [1010]})",
+    "for w in [\"uniform\", \"distance\"]:",
+    "    knn = KNeighborsRegressor(n_neighbors=4, weights=w).fit(X, y)",
+    "    print(w, round(knn.predict(new)[0], 1), \"lakh\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "uniform 66.2 lakh",
+    "distance 60.6 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.neighbors import KNeighborsRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [700, 1000, 1300, 1400, 1900],",
+        "    \"price_lakh\": [40, 60, 80, 85, 115],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "new = pd.DataFrame({\"area_sqft\": [1010]})",
+        "for w in [\"uniform\", \"distance\"]:",
+        "    knn = KNeighborsRegressor(n_neighbors=4, weights=w).fit(X, y)",
+        "    print(w, round(knn.predict(new)[0], 1), \"lakh\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "uniform 66.2 lakh",
+        "distance 60.6 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What does k = all rows predict?",
+   "text": "Ten training customers, 7 stayed (0) and 3 left (1). The model uses k = 10, so every one of them votes for every new customer. Two very different new customers are predicted. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "X = np.array([[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]])",
+    "y = np.array([1, 1, 1, 0, 0, 0, 0, 0, 0, 0])",
+    "knn = KNeighborsClassifier(n_neighbors=10).fit(X, y)",
+    "new = np.array([[0], [10]])",
+    "print(\"predictions:\", knn.predict(new).tolist())",
+    "print(\"share who left:\", knn.predict_proba(new)[:, 1].tolist())"
+   ],
+   "newLine": 5,
+   "answer": [
+    "predictions: [0, 0]",
+    "share who left: [0.3, 0.3]"
+   ],
+   "guess": {
+    "question": "The first new customer sits right next to the three who left. What do the two predictions come out as?",
+    "options": [
+     "[1, 0]: each follows its own side",
+     "[0, 0]: both get the majority class",
+     "[1, 1]: the leavers are closest to both"
+    ],
+    "answer": 1,
+    "explain": "With k = all rows the neighbours are always the same ten customers, so the vote is always 7 to 3 for staying. Both shares are 0.3. That is the most-common-class baseline: total underfitting."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "X = np.array([[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]])",
+        "y = np.array([1, 1, 1, 0, 0, 0, 0, 0, 0, 0])",
+        "knn = KNeighborsClassifier(n_neighbors=10).fit(X, y)",
+        "new = np.array([[0], [10]])",
+        "print(\"predictions:\", knn.predict(new).tolist())",
+        "print(\"share who left:\", knn.predict_proba(new)[:, 1].tolist())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "X = np.array([[1], [2], [3], [4], [5], [6], [7], [8], [9], [10]])",
+        "y = np.array([1, 1, 1, 0, 0, 0, 0, 0, 0, 0])",
+        "knn = KNeighborsClassifier(n_neighbors=10).fit(X, y)",
+        "new = np.array([[0], [10]])",
+        "print(\"predictions:\", knn.predict(new).tolist())",
+        "print(\"share who left:\", knn.predict_proba(new)[:, 1].tolist())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predictions: [0, 0]",
+        "share who left: [0.3, 0.3]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: an even k for two classes",
+   "text": "Arjun picks k = 4 for a yes or no question. For an applicant with 2 defaulters and 2 good payers among the neighbours, the vote is a tie. scikit-learn does not toss a coin: it takes the class that comes first in sorted order, 0, every time. predict_proba shows the tie as 0.5. So the answer depends on how the labels are named, not on the data. The fix: use an odd k (3, 5, 7, ...) for two classes, or weights=\"distance\" so the closer neighbours break the tie.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "X = np.array([[1.0], [2.0], [4.0], [5.0], [9.0]])",
+    "y = np.array([1, 0, 1, 0, 0])",
+    "new = np.array([[3.0]])",
+    "for k in [4, 3]:",
+    "    knn = KNeighborsClassifier(n_neighbors=k).fit(X, y)",
+    "    print(\"k =\", k, \"shares\", knn.predict_proba(new)[0].round(2).tolist(), \"prediction\", knn.predict(new)[0])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "k = 4 shares [0.5, 0.5] prediction 0",
+    "k = 3 shares [0.33, 0.67] prediction 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "X = np.array([[1.0], [2.0], [4.0], [5.0], [9.0]])",
+        "y = np.array([1, 0, 1, 0, 0])",
+        "new = np.array([[3.0]])",
+        "for k in [4, 3]:",
+        "    knn = KNeighborsClassifier(n_neighbors=k).fit(X, y)",
+        "    print(\"k =\", k, \"shares\", knn.predict_proba(new)[0].round(2).tolist(), \"prediction\", knn.predict(new)[0])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 4 shares [0.5, 0.5] prediction 0",
+        "k = 3 shares [0.33, 0.67] prediction 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Choosing k and distance",
+   "text": "Choosing k and distance: k, the metric (Euclidean or Manhattan) and the weights (uniform or distance) are hyperparameters, settings you pick before fitting. Small k overfits, large k underfits. Use an odd k for two classes, scale the features, try the settings on validation rows and keep the best, then score the winner once on the test rows. Chapter 11 does this search for you with cross-validation and grid search.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "# 120 made-up customers: scaled tenure and complaints, churned or not",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (120, 2))",
+    "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.8, 120) > 0).astype(int)",
+    "X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "best = None",
+    "for k in [3, 7, 11]:",
+    "    for w in [\"uniform\", \"distance\"]:",
+    "        acc = KNeighborsClassifier(n_neighbors=k, weights=w).fit(X_train, y_train).score(X_val, y_val)",
+    "        if best is None or acc > best[0]:",
+    "            best = (acc, k, w)",
+    "print(\"best validation accuracy\", round(best[0], 2), \"with k =\", best[1], \"and weights =\", best[2])"
+   ],
+   "newLine": 10,
+   "answer": [
+    "best validation accuracy 0.86 with k = 3 and weights = distance"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "# 120 made-up customers: scaled tenure and complaints, churned or not",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (120, 2))",
+        "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.8, 120) > 0).astype(int)",
+        "X_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "best = None",
+        "for k in [3, 7, 11]:",
+        "    for w in [\"uniform\", \"distance\"]:",
+        "        acc = KNeighborsClassifier(n_neighbors=k, weights=w).fit(X_train, y_train).score(X_val, y_val)",
+        "        if best is None or acc > best[0]:",
+        "            best = (acc, k, w)",
+        "print(\"best validation accuracy\", round(best[0], 2), \"with k =\", best[1], \"and weights =\", best[2])"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best validation accuracy 0.86 with k = 3 and weights = distance"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "k = 1 copies every training row (perfect training accuracy, overfitting); k = all rows always predicts the majority class (underfitting).",
+  "Choose k on validation rows: loop over several values, fit on the training rows, keep the best; test once at the end.",
+  "Use an odd k for two classes so the vote cannot tie; for a number target any k works.",
+  "metric=\"euclidean\" (default) squares the gaps; metric=\"manhattan\" adds absolute gaps.",
+  "weights=\"distance\" lets closer neighbours count more (1 / distance); scale the features whatever you choose."
+ ],
+ "recap": [
+  "k, the distance and the weights are KNN's settings; fit does not learn them.",
+  "Try them on validation rows and keep the best; the test rows give one honest score at the end.",
+  "Small k overfits, large k underfits; odd k for two classes; always scale."
+ ]
+}

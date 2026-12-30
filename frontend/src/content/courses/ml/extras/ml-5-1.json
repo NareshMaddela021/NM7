@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-5-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Sigmoid: 1 / (1 + e^(-z)). Big z gives near 1, very negative z near 0, z = 0 gives 0.5.",
+   "Logistic regression: z = w1 * x1 + ... + b, then probability = sigmoid(z).",
+   "predict_proba returns one column per class in the order of classes_; column 1 is class 1.",
+   "predict returns the label: 1 when the probability is at least 0.5.",
+   "Odds = p / (1 - p). One more unit of a feature multiplies the odds by e^w."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nmarks_gap = np.array([-3.0, 0.0, 1.5])   # line values for three students\npass_chance = 1 / (1 + np.exp(-marks_gap))\n",
+    "note": "The sigmoid on numpy arrays: one probability per value, all between 0 and 1."
+   },
+   {
+    "code": "from sklearn.linear_model import LogisticRegression\n\nclf = LogisticRegression()\n# clf.fit(features_table, labels_0_or_1)\n# clf.predict_proba(new_table)[:, 1]: chance of class 1\n# clf.predict(new_table): 0 or 1\n",
+    "note": "Fit like any scikit-learn model. Column 1 of predict_proba is the class 1 chance."
+   },
+   {
+    "code": "# clf.coef_[0]: one weight per feature\n# clf.intercept_[0]: b\n# clf.classes_: order of the predict_proba columns\n",
+    "note": "Reading the fitted line. A positive weight pushes the chance of class 1 up."
+   },
+   {
+    "code": "chance = 0.75\nodds = chance / (1 - chance)    # 3.0, three to one\n# np.exp(weight): how one more unit multiplies the odds\n",
+    "note": "Odds and the odds ratio."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using LinearRegression for a 0/1 target and reading its output as a chance.",
+    "fix": "Its output can go below 0 or above 1. Use LogisticRegression and predict_proba."
+   },
+   {
+    "mistake": "Taking predict_proba(...)[:, 0] as the chance of class 1.",
+    "fix": "Column 0 is class 0. Use [:, 1], and check classes_."
+   },
+   {
+    "mistake": "Feeding unscaled features with very different ranges.",
+    "fix": "Put StandardScaler before LogisticRegression in a Pipeline, as for gradient descent in 3.3."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is the sigmoid of z = 0?",
+   "options": [
+    "0",
+    "0.5",
+    "1",
+    "It depends on w"
+   ],
+   "answer": 1,
+   "explain": "1 / (1 + e^0) = 1 / (1 + 1) = 0.5. z = 0 is the point where both classes are equally likely."
+  },
+  {
+   "q": "A model's line gives z = 4 for one applicant. What is the probability of default, roughly?",
+   "options": [
+    "About 0.02",
+    "About 0.50",
+    "About 0.98"
+   ],
+   "answer": 2,
+   "explain": "1 / (1 + e^-4) = 1 / (1 + 0.018) is about 0.98. A large positive z means class 1 is very likely."
+  },
+  {
+   "q": "Why not use LinearRegression to predict whether a customer churns?",
+   "options": [
+    "It is too slow",
+    "Its outputs can be below 0 or above 1, so they are not probabilities",
+    "It cannot read 0/1 labels",
+    "It needs text features"
+   ],
+   "answer": 1,
+   "explain": "A straight line has no floor or ceiling. The sigmoid in logistic regression keeps every output between 0 and 1."
+  },
+  {
+   "q": "model.classes_ is [0, 1]. Which code gives the chance of class 1 for every row?",
+   "options": [
+    "model.predict(X)",
+    "model.predict_proba(X)[:, 0]",
+    "model.coef_[0]",
+    "model.predict_proba(X)[:, 1]"
+   ],
+   "answer": 3,
+   "explain": "predict_proba has one column per class in the order of classes_, so column 1 is class 1. predict gives only 0 or 1."
+  },
+  {
+   "q": "In a churn model the weight for complaints is 0.7. What does one more complaint do?",
+   "options": [
+    "Multiplies the odds of churning by e^0.7, about 2",
+    "Adds 0.7 to the probability",
+    "Lowers the chance of churning"
+   ],
+   "answer": 0,
+   "explain": "The weight is added to z, not to p. On the odds scale one more complaint multiplies the odds by e^0.7, about 2.01."
+  }
+ ]
+}

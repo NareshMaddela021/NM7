@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-5-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Boundary: z = 0, probability 0.5. One feature: x = -b / w. Two features: a line.",
+   "Side of the boundary: z >= 0 is the class 1 side.",
+   "Threshold t: label = 1 when predict_proba(...)[:, 1] >= t. predict uses t = 0.5.",
+   "Lower t: more caught, more false alarms. Higher t: fewer of both.",
+   "Pick t from costs on validation rows; report on test rows."
+  ],
+  "syntax": [
+   {
+    "code": "# one feature: the cut-off value\ncut = -clf.intercept_[0] / clf.coef_[0][0]\n",
+    "note": "The boundary for a one-feature model: where the line is 0."
+   },
+   {
+    "code": "risk = clf.predict_proba(table)[:, 1]\nlabels = (risk >= 0.35).astype(int)   # a threshold of your choice\n",
+    "note": "Your own threshold: compare the probabilities, not predict."
+   },
+   {
+    "code": "import numpy as np\n\nrisk = np.array([0.1, 0.4, 0.7])\ntruth = np.array([0, 1, 1])\nflag = risk >= 0.5\nmissed = (~flag & (truth == 1)).sum()\nwrong_flags = (flag & (truth == 0)).sum()\n",
+    "note": "Counting the two kinds of error at one threshold with numpy masks."
+   },
+   {
+    "code": "for k in range(1, 10):\n    t = round(k / 10, 1)\n    # cost(t) = price_of_miss * missed + price_of_alarm * false alarms\n",
+    "note": "Try a grid of thresholds and keep the cheapest, on validation rows."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing model.predict(X) >= 0.3.",
+    "fix": "predict is already 0 or 1. Compare predict_proba(X)[:, 1] with the threshold."
+   },
+   {
+    "mistake": "Choosing the threshold on the test rows.",
+    "fix": "The threshold is a setting: choose it on validation rows, then report once on test rows."
+   },
+   {
+    "mistake": "Comparing z (the line's value) with 0.5.",
+    "fix": "For z the boundary is 0; for the probability it is 0.5."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A one-feature model has w = -0.05 and b = 35. Where is the decision boundary?",
+   "options": [
+    "At 700",
+    "At -700",
+    "At 0.5",
+    "At 35"
+   ],
+   "answer": 0,
+   "explain": "Solve -0.05 * x + 35 = 0: x = 35 / 0.05 = 700."
+  },
+  {
+   "q": "What does model.predict(X) do in a logistic regression?",
+   "options": [
+    "Returns the probabilities",
+    "Returns 1 where the probability is at least 0.5, else 0",
+    "Returns z"
+   ],
+   "answer": 1,
+   "explain": "predict uses the default threshold 0.5 on predict_proba. For another threshold compare the probabilities yourself."
+  },
+  {
+   "q": "A fraud team lowers its threshold from 0.5 to 0.2. What is most likely?",
+   "options": [
+    "Fewer frauds caught",
+    "Nothing changes",
+    "Fewer false alarms",
+    "More frauds caught and more false alarms"
+   ],
+   "answer": 3,
+   "explain": "More payments pass the lower bar: more real frauds are caught, but more honest payments are stopped too."
+  },
+  {
+   "q": "A missed defaulter costs a lender 10 times a false alarm. Which threshold is most likely to be best?",
+   "options": [
+    "Below 0.5",
+    "Exactly 0.5",
+    "Above 0.5"
+   ],
+   "answer": 0,
+   "explain": "Misses are the expensive error, so the lender flags more applicants: the threshold goes down."
+  },
+  {
+   "q": "Where should you choose the threshold?",
+   "options": [
+    "On the test rows, to get the best test score",
+    "On validation rows, then report on the test rows",
+    "On the training rows only, always 0.5",
+    "Anywhere; it does not matter"
+   ],
+   "answer": 1,
+   "explain": "The threshold is a setting like a polynomial degree: choose on validation rows so the test rows stay an honest final check."
+  }
+ ]
+}

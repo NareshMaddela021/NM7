@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-5-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Multi-class: three or more classes (BHK count, locality, crop disease). Classes can be numbers or text.",
+   "Softmax: probabilities = np.exp(scores) / np.exp(scores).sum(); they add up to 1. LogisticRegression uses it for many classes.",
+   "One-vs-rest: one yes/no model per class, pick the most sure. OneVsRestClassifier(any_classifier) does it.",
+   "predict_proba has one column per class, in the order of model.classes_ (sorted). predict picks the biggest.",
+   "Score with accuracy against the most-common-class baseline; split with stratify=y."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nplan_scores = np.array([1.2, 0.3, -0.5])   # basic, standard, premium\nshares = np.exp(plan_scores) / np.exp(plan_scores).sum()\nprint(shares.round(3), shares.sum())\n",
+    "note": "Softmax by hand: exp makes every score positive, dividing by the total makes them add up to 1."
+   },
+   {
+    "code": "from sklearn.linear_model import LogisticRegression\n\nclf = LogisticRegression()\n# clf.fit(table, labels)            labels with 3+ classes: softmax\n# clf.classes_                       sorted class names\n# clf.predict_proba(rows)            one column per class\n# clf.decision_function(rows)        one score per class\n",
+    "note": "LogisticRegression handles many classes on its own; pair predict_proba's columns with classes_."
+   },
+   {
+    "code": "from sklearn.multiclass import OneVsRestClassifier\n\novr = OneVsRestClassifier(LogisticRegression())\n# ovr.fit(table, labels): one yes/no model per class inside\n",
+    "note": "One-vs-rest wraps any yes/no classifier for many classes."
+   },
+   {
+    "code": "row = np.array([0.15, 0.55, 0.30])\nbest_two = np.argsort(row)[::-1][:2]\nprint(best_two)\n",
+    "note": "argsort sorts from small to big; reverse with [::-1] to rank the most likely classes first."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Numbering classes 0, 1, 2, 3 and fitting LinearRegression.",
+    "fix": "Keep them as labels and use a classifier; a regression predicts in-between numbers that are no class."
+   },
+   {
+    "mistake": "Assuming predict_proba's first column is a fixed class.",
+    "fix": "Read the order from model.classes_; it changes when a class is missing from the data."
+   },
+   {
+    "mistake": "Splitting without stratify when a class is rare.",
+    "fix": "train_test_split(..., stratify=y) keeps every class in both parts."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A model must say whether a leaf photo shows blight, rust, leaf spot or a healthy leaf. What kind of problem is this?",
+   "options": [
+    "Regression",
+    "Binary classification",
+    "Multi-class classification",
+    "Clustering"
+   ],
+   "answer": 2,
+   "explain": "There are four classes and every photo has a known label: multi-class classification."
+  },
+  {
+   "q": "Softmax turns the scores 2, 1 and 0 into probabilities. Which is true?",
+   "options": [
+    "They are 2/3, 1/3 and 0",
+    "They add up to 1, and the class with score 2 gets the biggest",
+    "They are all equal because softmax ignores the scores"
+   ],
+   "answer": 1,
+   "explain": "exp(2), exp(1), exp(0) divided by their total: about 0.67, 0.24, 0.09. They add up to 1; a bigger score gives a bigger probability."
+  },
+  {
+   "q": "With 4 classes, how many yes/no models does one-vs-rest fit?",
+   "options": [
+    "4",
+    "1",
+    "6",
+    "2"
+   ],
+   "answer": 0,
+   "explain": "One per class: this class or not. It then picks the class whose model is most sure."
+  },
+  {
+   "q": "model.classes_ is ['Kaveri Nagar', 'Lake View', 'Mango Garden', 'Station Road'] and one row of predict_proba is [0.1, 0.6, 0.2, 0.1]. What does predict return?",
+   "options": [
+    "Kaveri Nagar",
+    "Mango Garden",
+    "0.6",
+    "Lake View"
+   ],
+   "answer": 3,
+   "explain": "predict picks the column with the biggest probability, 0.6, which is the second class in classes_: Lake View."
+  },
+  {
+   "q": "In a BHK dataset 45 percent of flats are 2 BHK. Your 4-class model has 50 percent test accuracy. What should you say?",
+   "options": [
+    "It is good: half right with four classes",
+    "It barely beats always guessing 2 BHK (45 percent)",
+    "It is worse than random guessing"
+   ],
+   "answer": 1,
+   "explain": "Compare with the most-common-class baseline. 50 against 45 percent is a small gain."
+  }
+ ]
+}

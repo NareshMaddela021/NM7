@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-6-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Accuracy = (TP + TN) / (TP + TN + FP + FN).",
+   "Precision = TP / (TP + FP): trust in a flag. Recall = TP / (TP + FN): share of positives caught.",
+   "Specificity = TN / (TN + FP): the recall of the negative class.",
+   "Compare accuracy with the always-majority baseline; on rare events look at precision and recall.",
+   "A higher threshold: fewer flags, usually higher precision, lower recall."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nspam = np.array([1, 0, 1, 1, 0, 0])      # 1 = really spam\nblocked = np.array([1, 0, 0, 1, 1, 0])   # 1 = the filter blocked it\nhit = np.sum((blocked == 1) & (spam == 1))\nprint(hit / np.sum(blocked == 1), hit / np.sum(spam == 1))\n",
+    "note": "Precision (hits over blocked) and recall (hits over real spam) by hand for a spam filter."
+   },
+   {
+    "code": "from sklearn.metrics import accuracy_score, precision_score, recall_score\n# accuracy_score(true_labels, predicted_labels)\n# precision_score(true_labels, predicted_labels)\n# recall_score(true_labels, predicted_labels)\n",
+    "note": "scikit-learn's ready-made metrics. True labels always first."
+   },
+   {
+    "code": "# per_class = recall_score(true_labels, predicted_labels, average=None)\n# per_class[0] is class 0 (specificity), per_class[1] is class 1\n",
+    "note": "One value per class, in sorted class order."
+   },
+   {
+    "code": "# flags = (chance >= cut).astype(int)    # chance from predict_proba(...)[:, 1]\n",
+    "note": "Your own threshold instead of predict's fixed 0.5."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Judging a model on rare events by accuracy alone.",
+    "fix": "Print precision and recall too, and the accuracy of always predicting the majority class."
+   },
+   {
+    "mistake": "Swapping the arguments: precision_score(predicted, true).",
+    "fix": "True labels first; swapped, precision and recall trade places."
+   },
+   {
+    "mistake": "Choosing the threshold on the test rows.",
+    "fix": "Choose it on validation rows; use the test rows once, at the end."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A model flags 20 transactions as fraud; 15 of them really are fraud. Of all 25 fraud transactions, how is precision worked out?",
+   "options": [
+    "15 / 25",
+    "15 / 20",
+    "20 / 25",
+    "5 / 20"
+   ],
+   "answer": 1,
+   "explain": "Precision = TP / (TP + FP) = right flags / all flags = 15 / 20 = 0.75. 15 / 25 is the recall."
+  },
+  {
+   "q": "Only 2 percent of loans default. A model predicts 'no default' for everyone. Which is true?",
+   "options": [
+    "Accuracy 0.98, recall 0",
+    "Accuracy 0.02, recall 1",
+    "Accuracy 0.98, recall 0.98"
+   ],
+   "answer": 0,
+   "explain": "It is right on the 98 percent who pay, so accuracy is 0.98, but it catches no defaulter: recall 0."
+  },
+  {
+   "q": "A health camp screens for a disease; missing a sick person is much worse than a false alarm. Which metric matters most?",
+   "options": [
+    "Precision",
+    "Accuracy",
+    "Recall",
+    "Specificity"
+   ],
+   "answer": 2,
+   "explain": "Recall is the share of the sick people found. A false alarm only means one more test."
+  },
+  {
+   "q": "You raise the threshold from 0.5 to 0.8. What usually happens?",
+   "options": [
+    "Recall rises, precision falls",
+    "Precision rises, recall falls",
+    "Both rise",
+    "Nothing changes"
+   ],
+   "answer": 1,
+   "explain": "Fewer, surer flags: precision usually rises, while more positives are missed, so recall falls."
+  },
+  {
+   "q": "What is specificity?",
+   "options": [
+    "TP / (TP + FP)",
+    "TP / (TP + FN)",
+    "(TP + TN) / all",
+    "TN / (TN + FP)"
+   ],
+   "answer": 3,
+   "explain": "Specificity is the recall of the negative class: of the real negatives, the share the model left alone."
+  }
+ ]
+}

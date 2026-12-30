@@ -1,0 +1,95 @@
+{
+ "lesson": "ml-4-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "ElasticNet(alpha=..., l1_ratio=...): alpha is the strength, l1_ratio the Lasso share.",
+   "Penalty = alpha * l1_ratio * sum(abs(w)) + 0.5 * alpha * (1 - l1_ratio) * sum(w ** 2).",
+   "l1_ratio = 1 is exactly Lasso; small l1_ratio behaves like Ridge.",
+   "Keeps near-copy features together (grouping effect) while still dropping weak ones.",
+   "Scale first; tune both settings as pairs on validation rows; alpha on Lasso's scale."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.linear_model import ElasticNet\n\nmix = ElasticNet(alpha=0.3, l1_ratio=0.7, max_iter=5000, tol=1e-6)\n# mix.fit(table, target); mix.coef_ (exact zeros possible), mix.intercept_\n",
+    "note": "Same interface as Ridge and Lasso, with two settings."
+   },
+   {
+    "code": "import numpy as np\n\nv = np.array([2.0, 0.0, -1.5])\nstrength, share = 0.3, 0.7\npen = strength * share * np.sum(np.abs(v)) + 0.5 * strength * (1 - share) * np.sum(v ** 2)\n",
+    "note": "The two-part penalty for a weight vector v."
+   },
+   {
+    "code": "for strength in [0.05, 0.5]:\n    for share in [0.3, 0.9]:\n        pass  # fit on training rows, score on validation rows, keep the best pair\n",
+    "note": "Two settings: try them as pairs."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Copying Ridge's alpha into Elastic Net.",
+    "fix": "Elastic Net's alpha is on Lasso's (1 / (2n)) scale; tune it separately, usually smaller."
+   },
+   {
+    "mistake": "Thinking l1_ratio sets how strong the penalty is.",
+    "fix": "alpha sets the strength; l1_ratio only splits it between the L1 and L2 parts."
+   },
+   {
+    "mistake": "Tuning alpha and l1_ratio one after the other.",
+    "fix": "They work together: try pairs on validation rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does l1_ratio = 1 make Elastic Net?",
+   "options": [
+    "Ridge",
+    "Plain least squares",
+    "Exactly Lasso"
+   ],
+   "answer": 2,
+   "explain": "The L2 part is multiplied by 1 - l1_ratio = 0, so only the Lasso penalty is left."
+  },
+  {
+   "q": "Two features are near-copies. Which model is most likely to keep both with similar weights and still drop a useless third feature?",
+   "options": [
+    "Elastic Net",
+    "Lasso",
+    "Ridge",
+    "Plain least squares"
+   ],
+   "answer": 0,
+   "explain": "The L2 part makes sharing between copies cheaper (grouping); the L1 part can still zero a weak feature. Ridge keeps everything; Lasso keeps one copy."
+  },
+  {
+   "q": "alpha = 2, l1_ratio = 0.5 and the weights are 3 and -1. What is the L1 part of the penalty?",
+   "options": [
+    "2",
+    "4",
+    "8",
+    "10"
+   ],
+   "answer": 1,
+   "explain": "alpha * l1_ratio * sum(abs(w)) = 2 * 0.5 * (3 + 1) = 4. The L2 part would be 0.5 * 2 * 0.5 * (9 + 1) = 5."
+  },
+  {
+   "q": "Ridge(alpha=10) worked well. Why is ElasticNet(alpha=10, l1_ratio=0.5) not a fair copy?",
+   "options": [
+    "Elastic Net needs no alpha",
+    "Elastic Net's alpha goes with (1 / (2n)) times the squared errors, so 10 is far stronger",
+    "Elastic Net ignores alpha when l1_ratio is 0.5"
+   ],
+   "answer": 1,
+   "explain": "Ridge's alpha is weighed against the sum of squared errors, Elastic Net's against a per-row average. Tune Elastic Net's own alpha."
+  },
+  {
+   "q": "How should alpha and l1_ratio be chosen?",
+   "options": [
+    "Fix l1_ratio at 0.5 always",
+    "By the training MSE",
+    "As pairs, by the lowest validation MSE",
+    "By the test MSE"
+   ],
+   "answer": 2,
+   "explain": "The two settings interact, so try pairs on validation rows (grid search, 11.2, automates it). The test rows stay for the end."
+  }
+ ]
+}

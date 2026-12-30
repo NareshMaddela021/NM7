@@ -72,9 +72,10 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("ml")["titles"]["ml-ch3"] == "Linear regression"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 20
     assert course_module("ml") is G and G.RUN_LANGS == ("python",)
-    # Chapters 1 to 3 are live (3.3 was the sample), the other 71 lessons are coming soon
-    assert C.LESSONS["ml"] == tuple(f"ml-{c}-{k}" for c in (1, 2, 3) for k in range(1, 8))
-    assert C.QUIZZES["ml"] == {f"ml-ch{n}": f"ml-q{n}" for n in (1, 2, 3)}  # named once their files are written
+    # Chapters 1 to 7 are live (3.3 was the sample), the other 54 lessons are coming soon
+    sizes = {1: 7, 2: 7, 3: 7, 4: 4, 5: 5, 6: 5, 7: 4}
+    assert C.LESSONS["ml"] == tuple(f"ml-{c}-{k}" for c, n in sizes.items() for k in range(1, n + 1))
+    assert C.QUIZZES["ml"] == {f"ml-ch{n}": f"ml-q{n}" for n in sizes}  # named once their files are written
     for lesson, k in C.code_keys("ml")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson

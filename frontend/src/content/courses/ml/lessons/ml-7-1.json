@@ -1,0 +1,570 @@
+{
+ "id": "ml-7-1",
+ "course": "ml",
+ "chapter": 7,
+ "n": 1,
+ "title": "K-nearest neighbours",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student predicts by the k nearest rows (distance by hand with numpy, then KNeighborsClassifier and KNeighborsRegressor), reads predict_proba and kneighbors, and scales the features first in a Pipeline.",
+ "words": [
+  {
+   "te": "దగ్గరి పొరుగువారు",
+   "en": "nearest neighbours",
+   "meaning": "The stored rows closest to a new row; KNN predicts from them."
+  },
+  {
+   "te": "దూరం",
+   "en": "distance",
+   "meaning": "One number for how different two rows are; small distance means similar rows."
+  },
+  {
+   "te": "సరళ రేఖ దూరం",
+   "en": "Euclidean distance",
+   "meaning": "The straight-line distance: the square root of the sum of squared differences of the features."
+  },
+  {
+   "te": "మెజారిటీ ఓటు",
+   "en": "majority vote",
+   "meaning": "The class most of the k neighbours have; the KNN classifier's prediction."
+  },
+  {
+   "te": "బద్ధకపు అభ్యాసి",
+   "en": "lazy learner",
+   "meaning": "A model that only stores the rows when fitted and does the work when it predicts, like KNN."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Ask the neighbours",
+   "text": "How does a broker price a flat? He does not write a formula. He thinks of the flats most like it that sold recently and says the price is about what they sold for. That is k-nearest neighbours (KNN). Asha's flat is 1,200 sqft. The program measures how far each sold flat is from it, the distance = the size difference, and lists them nearest first. The 3 nearest sold for 72, 66 and 71 lakh, so her flat is worth about their average, 69.7 lakh.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six sold flats in Kaveri Nagar: area in sqft, price in lakh",
+    "area = np.array([650, 900, 1120, 1250, 1300, 1800])",
+    "price = np.array([38, 52, 66, 72, 71, 104])",
+    "new_area = 1200",
+    "",
+    "dist = np.abs(area - new_area)",
+    "order = np.argsort(dist)",
+    "for i in order:",
+    "    print(area[i], \"sqft, distance\", dist[i], \"price\", price[i])",
+    "near = order[:3]",
+    "print(\"predicted:\", round(price[near].mean(), 1), \"lakh\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "1250 sqft, distance 50 price 72",
+    "1120 sqft, distance 80 price 66",
+    "1300 sqft, distance 100 price 71",
+    "900 sqft, distance 300 price 52",
+    "650 sqft, distance 550 price 38",
+    "1800 sqft, distance 600 price 104",
+    "predicted: 69.7 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six sold flats in Kaveri Nagar: area in sqft, price in lakh",
+        "area = np.array([650, 900, 1120, 1250, 1300, 1800])",
+        "price = np.array([38, 52, 66, 72, 71, 104])",
+        "new_area = 1200",
+        "",
+        "dist = np.abs(area - new_area)",
+        "order = np.argsort(dist)",
+        "for i in order:",
+        "    print(area[i], \"sqft, distance\", dist[i], \"price\", price[i])",
+        "near = order[:3]",
+        "print(\"predicted:\", round(price[near].mean(), 1), \"lakh\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1250 sqft, distance 50 price 72",
+        "1120 sqft, distance 80 price 66",
+        "1300 sqft, distance 100 price 71",
+        "900 sqft, distance 300 price 52",
+        "650 sqft, distance 550 price 38",
+        "1800 sqft, distance 600 price 104",
+        "predicted: 69.7 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Distance with two features, then a vote",
+   "text": "With two features each row is a point, and the distance is the straight line between points: sqrt of the sum of squared differences (Euclidean distance). Line by line: points - new subtracts the applicant from every row; ** 2 squares; np.sum(..., axis=1) adds along each row; np.sqrt gives one distance per row. np.argsort(dist)[:3] keeps the 3 nearest. For a class target they vote: here 2 of the 3 defaulted, so the prediction is default. Lending apps use this idea: an applicant like past defaulters is risky.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# applicants: credit score and income, both already on a small scale",
+    "points = np.array([[6.0, 0.8], [6.3, 1.2], [7.9, 1.5], [8.2, 2.0], [5.9, 1.9], [7.4, 0.6]])",
+    "defaulted = np.array([1, 1, 0, 0, 0, 1])",
+    "new = np.array([6.2, 1.0])",
+    "",
+    "dist = np.sqrt(np.sum((points - new) ** 2, axis=1))",
+    "print(\"distances:\", np.round(dist, 2))",
+    "near = np.argsort(dist)[:3]",
+    "print(\"3 nearest rows:\", near, \"their labels:\", defaulted[near])",
+    "votes = defaulted[near].sum()",
+    "print(\"prediction:\", \"default\" if votes > 3 / 2 else \"repay\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "distances: [0.28 0.22 1.77 2.24 0.95 1.26]",
+    "3 nearest rows: [1 0 4] their labels: [1 1 0]",
+    "prediction: default"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# applicants: credit score and income, both already on a small scale",
+        "points = np.array([[6.0, 0.8], [6.3, 1.2], [7.9, 1.5], [8.2, 2.0], [5.9, 1.9], [7.4, 0.6]])",
+        "defaulted = np.array([1, 1, 0, 0, 0, 1])",
+        "new = np.array([6.2, 1.0])",
+        "",
+        "dist = np.sqrt(np.sum((points - new) ** 2, axis=1))",
+        "print(\"distances:\", np.round(dist, 2))",
+        "near = np.argsort(dist)[:3]",
+        "print(\"3 nearest rows:\", near, \"their labels:\", defaulted[near])",
+        "votes = defaulted[near].sum()",
+        "print(\"prediction:\", \"default\" if votes > 3 / 2 else \"repay\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "distances: [0.28 0.22 1.77 2.24 0.95 1.26]",
+        "3 nearest rows: [1 0 4] their labels: [1 1 0]",
+        "prediction: default"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "KNeighborsClassifier does the same",
+   "text": "scikit-learn has it ready: KNeighborsClassifier(n_neighbors=3). fit does almost nothing: it stores the rows. KNN is called a lazy learner, because the work happens at predict time, when it measures the distance to every stored row. predict gives the vote, and predict_proba gives the share of the k neighbours in each class: 2 of 3 defaulted, so [0.33, 0.67]. That share is a rough probability, like the one from logistic regression in Chapter 5.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "points = np.array([[6.0, 0.8], [6.3, 1.2], [7.9, 1.5], [8.2, 2.0], [5.9, 1.9], [7.4, 0.6]])",
+    "defaulted = np.array([1, 1, 0, 0, 0, 1])",
+    "",
+    "knn = KNeighborsClassifier(n_neighbors=3)",
+    "knn.fit(points, defaulted)",
+    "new = np.array([[6.2, 1.0]])",
+    "print(\"prediction:\", knn.predict(new)[0])",
+    "print(\"shares [repay, default]:\", np.round(knn.predict_proba(new)[0], 2))",
+    "dist, idx = knn.kneighbors(new)",
+    "print(\"nearest rows:\", idx[0], \"distances:\", np.round(dist[0], 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "prediction: 1",
+    "shares [repay, default]: [0.33 0.67]",
+    "nearest rows: [1 0 4] distances: [0.22 0.28 0.95]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "points = np.array([[6.0, 0.8], [6.3, 1.2], [7.9, 1.5], [8.2, 2.0], [5.9, 1.9], [7.4, 0.6]])",
+        "defaulted = np.array([1, 1, 0, 0, 0, 1])",
+        "",
+        "knn = KNeighborsClassifier(n_neighbors=3)",
+        "knn.fit(points, defaulted)",
+        "new = np.array([[6.2, 1.0]])",
+        "print(\"prediction:\", knn.predict(new)[0])",
+        "print(\"shares [repay, default]:\", np.round(knn.predict_proba(new)[0], 2))",
+        "dist, idx = knn.kneighbors(new)",
+        "print(\"nearest rows:\", idx[0], \"distances:\", np.round(dist[0], 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "prediction: 1",
+        "shares [repay, default]: [0.33 0.67]",
+        "nearest rows: [1 0 4] distances: [0.22 0.28 0.95]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: flat prices with KNeighborsRegressor",
+   "text": "For a number target, KNeighborsRegressor predicts the mean target of the k nearest rows. Area and age are on very different scales (hundreds of sqft against years), so a StandardScaler goes first in a Pipeline (2.5, 2.6): it turns every column into z values, and both count fairly in the distance. The pipeline is fitted on eight Lake View flats and prices two new ones. Same idea in a food delivery app: the time for a new order is about the time of the most similar past orders.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.neighbors import KNeighborsRegressor",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1850],",
+    "    \"age_years\": [20, 3, 15, 8, 2, 18, 5, 10],",
+    "    \"price_lakh\": [33, 49, 48, 64, 75, 70, 93, 103],",
+    "})",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "model = Pipeline([",
+    "    (\"scale\", StandardScaler()),",
+    "    (\"knn\", KNeighborsRegressor(n_neighbors=3)),",
+    "])",
+    "model.fit(X, y)",
+    "new = pd.DataFrame({\"area_sqft\": [1000, 1500], \"age_years\": [4, 16]})",
+    "for (a, g), p in zip(new.to_numpy(), model.predict(new)):",
+    "    print(a, \"sqft,\", g, \"years:\", round(p, 1), \"lakh\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "1000 sqft, 4 years: 62.7 lakh",
+    "1500 sqft, 16 years: 73.7 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.neighbors import KNeighborsRegressor",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1850],",
+        "    \"age_years\": [20, 3, 15, 8, 2, 18, 5, 10],",
+        "    \"price_lakh\": [33, 49, 48, 64, 75, 70, 93, 103],",
+        "})",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "model = Pipeline([",
+        "    (\"scale\", StandardScaler()),",
+        "    (\"knn\", KNeighborsRegressor(n_neighbors=3)),",
+        "])",
+        "model.fit(X, y)",
+        "new = pd.DataFrame({\"area_sqft\": [1000, 1500], \"age_years\": [4, 16]})",
+        "for (a, g), p in zip(new.to_numpy(), model.predict(new)):",
+        "    print(a, \"sqft,\", g, \"years:\", round(p, 1), \"lakh\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1000 sqft, 4 years: 62.7 lakh",
+        "1500 sqft, 16 years: 73.7 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "One neighbour or five?",
+   "text": "Ten past borrowers on one line of credit scores (already scaled). One of them, at 6.5, defaulted even though everyone around him paid back: an odd one out. The new applicant sits at 6.45, right next to him. Read the code and guess before you see what it prints.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "score = np.array([[3.0], [3.5], [4.0], [5.5], [6.0], [6.5], [7.0], [7.5], [8.0], [8.5]])",
+    "defaulted = np.array([1, 1, 1, 0, 0, 1, 0, 0, 0, 0])",
+    "new = np.array([[6.45]])",
+    "for k in [1, 5]:",
+    "    knn = KNeighborsClassifier(n_neighbors=k).fit(score, defaulted)",
+    "    print(\"k =\", k, \"prediction:\", knn.predict(new)[0])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "k = 1 prediction: 1",
+    "k = 5 prediction: 0"
+   ],
+   "guess": {
+    "question": "What do k = 1 and k = 5 predict for the new applicant (1 = default)?",
+    "options": [
+     "Both predict 1",
+     "k = 1 predicts 1, k = 5 predicts 0",
+     "k = 1 predicts 0, k = 5 predicts 1",
+     "Both predict 0"
+    ],
+    "answer": 1,
+    "explain": "With k = 1 the only voter is the odd defaulter at 6.5, so it says 1. With k = 5 the neighbours are 6.5, 6.0, 7.0, 5.5 and 7.5: four paid back, so it says 0. A tiny k copies noise; choosing k is the next lesson."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "score = np.array([[3.0], [3.5], [4.0], [5.5], [6.0], [6.5], [7.0], [7.5], [8.0], [8.5]])",
+        "defaulted = np.array([1, 1, 1, 0, 0, 1, 0, 0, 0, 0])",
+        "new = np.array([[6.45]])",
+        "for k in [1, 5]:",
+        "    knn = KNeighborsClassifier(n_neighbors=k).fit(score, defaulted)",
+        "    print(\"k =\", k, \"prediction:\", knn.predict(new)[0])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "score = np.array([[3.0], [3.5], [4.0], [5.5], [6.0], [6.5], [7.0], [7.5], [8.0], [8.5]])",
+        "defaulted = np.array([1, 1, 1, 0, 0, 1, 0, 0, 0, 0])",
+        "new = np.array([[6.45]])",
+        "for k in [1, 5]:",
+        "    knn = KNeighborsClassifier(n_neighbors=k).fit(score, defaulted)",
+        "    print(\"k =\", k, \"prediction:\", knn.predict(new)[0])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 1 prediction: 1",
+        "k = 5 prediction: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: distance on raw columns",
+   "text": "Kiran feeds credit_score (550 to 850) and income_lakh (3 to 25) straight into KNN. A 40 point score gap is a big number, while a 15 lakh income gap is a small one, so the neighbours are chosen almost by credit score alone. The program shows the nearest borrower to an applicant with a low income: without scaling it is a high-income person with a score 5 points away; with StandardScaler it is a low-income person 35 points away, a much better match. The fix: always scale before KNN, inside a Pipeline.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [640, 680, 700, 720, 780, 800],",
+    "    \"income_lakh\": [22.0, 4.0, 5.0, 20.0, 6.0, 24.0],",
+    "    \"defaulted\": [0, 1, 1, 0, 0, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\", \"income_lakh\"]], loans[\"defaulted\"]",
+    "new = pd.DataFrame({\"credit_score\": [645], \"income_lakh\": [4.5]})",
+    "raw = KNeighborsClassifier(n_neighbors=1).fit(X, y)",
+    "print(\"raw nearest:\", X.iloc[raw.kneighbors(new)[1][0][0]].tolist())",
+    "scaled = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=1))]).fit(X, y)",
+    "z = scaled.named_steps[\"scale\"].transform(new)",
+    "print(\"scaled nearest:\", X.iloc[scaled.named_steps[\"knn\"].kneighbors(z)[1][0][0]].tolist())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "raw nearest: [640.0, 22.0]",
+    "scaled nearest: [680.0, 4.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [640, 680, 700, 720, 780, 800],",
+        "    \"income_lakh\": [22.0, 4.0, 5.0, 20.0, 6.0, 24.0],",
+        "    \"defaulted\": [0, 1, 1, 0, 0, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\", \"income_lakh\"]], loans[\"defaulted\"]",
+        "new = pd.DataFrame({\"credit_score\": [645], \"income_lakh\": [4.5]})",
+        "raw = KNeighborsClassifier(n_neighbors=1).fit(X, y)",
+        "print(\"raw nearest:\", X.iloc[raw.kneighbors(new)[1][0][0]].tolist())",
+        "scaled = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=1))]).fit(X, y)",
+        "z = scaled.named_steps[\"scale\"].transform(new)",
+        "print(\"scaled nearest:\", X.iloc[scaled.named_steps[\"knn\"].kneighbors(z)[1][0][0]].tolist())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw nearest: [640.0, 22.0]",
+        "scaled nearest: [680.0, 4.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "K-nearest neighbours",
+   "text": "K-nearest neighbours (KNN) keeps every training row. To predict a new row it measures the distance to each stored row, takes the k nearest, and returns their majority class (KNeighborsClassifier) or the mean of their targets (KNeighborsRegressor). k is a number you choose. There are no weights to learn, so fitting is instant and predicting is the slow part. Scale the features first (StandardScaler in a Pipeline) and one-hot encode text columns, because everything goes into one distance.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [2, 5, 40, 60, 8, 50, 3, 45],",
+    "    \"complaints\": [3, 2, 0, 1, 2, 0, 1, 0],",
+    "    \"churned\": [1, 1, 0, 0, 1, 0, 1, 0],",
+    "})",
+    "X, y = churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"]",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=3))])",
+    "model.fit(X, y)",
+    "new = pd.DataFrame({\"tenure_months\": [6, 55], \"complaints\": [2, 0]})",
+    "print(\"predictions:\", model.predict(new).tolist())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "predictions: [1, 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [2, 5, 40, 60, 8, 50, 3, 45],",
+        "    \"complaints\": [3, 2, 0, 1, 2, 0, 1, 0],",
+        "    \"churned\": [1, 1, 0, 0, 1, 0, 1, 0],",
+        "})",
+        "X, y = churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"]",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=3))])",
+        "model.fit(X, y)",
+        "new = pd.DataFrame({\"tenure_months\": [6, 55], \"complaints\": [2, 0]})",
+        "print(\"predictions:\", model.predict(new).tolist())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predictions: [1, 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "KNN predicts a new row from the k stored rows nearest to it: a majority vote for classes, the mean target for numbers.",
+  "The Euclidean distance is np.sqrt(np.sum((points - new) ** 2, axis=1)); np.argsort(dist)[:k] gives the k nearest rows.",
+  "KNeighborsClassifier(n_neighbors=k) and KNeighborsRegressor(n_neighbors=k); predict_proba is the share of the k neighbours in each class.",
+  "kneighbors(new) returns the distances and row numbers of the neighbours, so you can show why a prediction was made.",
+  "Scale the features (StandardScaler in a Pipeline) and one-hot encode text columns; otherwise the column with the biggest numbers picks the neighbours."
+ ],
+ "recap": [
+  "K-nearest neighbours: find the k most similar stored rows and let them vote or average.",
+  "Fitting only stores the rows; predicting measures the distance to every one of them.",
+  "Always scale first: Pipeline([StandardScaler(), KNeighborsClassifier(n_neighbors=k)])."
+ ]
+}

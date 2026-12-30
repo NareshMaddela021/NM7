@@ -1,0 +1,1125 @@
+{
+ "lesson": "ml-4-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two curves through the same eight flats: a wild one with huge weights that hits every point, and a calm one with small weights that a penalty kept in check."
+  },
+  "example": "Priya's price model for Lake View learnt from only twelve flats; its weights grew huge and it priced new flats badly. Charging the model for big weights fixed it.",
+  "name": "Regularisation",
+  "definition": "Adding a penalty for big weights to the cost, so training prefers simpler models that work better on new data.",
+  "usedIn": "Flat price and crop yield models with many features, credit scoring for loan approval, telecom churn models and demand forecasts for food delivery."
+ },
+ "questions": [
+  {
+   "id": "ml-4-1-q1",
+   "display": "4.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How big are the weights?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Make X with three columns: area_k = area_sqft / 1000, bedrooms and age_years, and y = price_lakh. Fit LinearRegression() on all rows.\nThe size of the weights (coef_, not the intercept) can be measured two ways: the L2 size is the sum of the squared weights, the L1 size is the sum of their absolute values. Print L2 size: <l2> and L1 size: <l1>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n850,2,12,Lake View,52.3\n1670,3,0,Kaveri Nagar,112.4\n1190,3,3,Station Road,71.1\n1280,2,23,Lake View,61.1\n1130,2,6,Station Road,61.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "L2 size: 3689.35\nL1 size: 63.98",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n850,2,12,Lake View,52.3\n1670,3,0,Kaveri Nagar,112.4\n1190,3,3,Station Road,71.1\n1280,2,23,Lake View,61.1\n1130,2,6,Station Road,61.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L2 size: 2999.60\nL1 size: 59.34",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,17,Mango Garden,40.5\n1880,4,13,Lake View,118.0\n1940,3,0,Lake View,126.0\n1790,3,3,Lake View,114.5\n1350,3,18,Mango Garden,79.2\n580,1,16,Kaveri Nagar,33.5\n1570,3,24,Station Road,87.4\n1570,3,11,Kaveri Nagar,97.2\n1970,4,4,Lake View,129.9\n1140,2,6,Lake View,74.8\n1990,4,20,Station Road,107.8\n1090,2,9,Lake View,58.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L2 size: 1731.16\nL1 size: 53.61",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1680,3,6,Mango Garden,110.2\n1670,3,13,Mango Garden,93.6\n600,1,0,Station Road,32.6\n1540,3,24,Mango Garden,88.7\n560,1,22,Mango Garden,21.1\n1880,3,24,Station Road,96.1\n1460,3,13,Station Road,85.8\n660,1,19,Station Road,30.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L2 size: 3220.78\nL1 size: 59.90",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,7,Lake View,85.1\n1010,2,11,Kaveri Nagar,70.8\n1720,3,10,Kaveri Nagar,120.4\n1660,3,17,Station Road,86.4\n990,2,21,Mango Garden,60.0\n810,1,10,Lake View,58.9\n670,1,25,Station Road,32.7\n1140,3,21,Lake View,76.2\n830,1,25,Mango Garden,33.4\n1010,2,5,Kaveri Nagar,67.9\n1220,3,3,Lake View,78.6\n740,1,3,Kaveri Nagar,46.7\n910,1,21,Kaveri Nagar,58.7\n1030,2,3,Mango Garden,69.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L2 size: 6369.38\nL1 size: 85.54",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,23,Kaveri Nagar,101.0\n1320,2,17,Lake View,73.7\n710,1,10,Station Road,38.7\n1810,4,15,Mango Garden,104.1\n1570,3,1,Station Road,99.2\n930,1,21,Mango Garden,42.8\n950,2,8,Station Road,53.7\n980,2,5,Station Road,51.9\n1080,2,13,Station Road,50.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L2 size: 3934.31\nL1 size: 65.27",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,2,1,Station Road,38.2\n870,2,24,Mango Garden,33.0\n650,2,1,Station Road,32.2\n780,1,18,Station Road,28.9\n1220,2,5,Lake View,56.2\n1010,2,7,Lake View,54.9\n1340,3,12,Kaveri Nagar,68.9\n630,1,1,Kaveri Nagar,34.0\n1230,2,14,Station Road,55.8\n750,2,1,Lake View,40.0\n890,1,16,Kaveri Nagar,36.1\n1630,3,1,Lake View,94.7\n1590,3,23,Lake View,86.2\n1740,3,5,Lake View,105.4\n940,2,12,Station Road,37.3\n1620,3,5,Lake View,87.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The area weight (per 1000 sqft) is by far the biggest, so it decides both sizes; squaring makes it count even more in the L2 size: L2 size: 3689.35, L1 size: 63.98."
+    },
+    {
+     "test": 1,
+     "why": "The area weight (per 1000 sqft) is by far the biggest, so it decides both sizes; squaring makes it count even more in the L2 size: L2 size: 2999.60, L1 size: 59.34."
+    },
+    {
+     "test": 2,
+     "why": "The area weight (per 1000 sqft) is by far the biggest, so it decides both sizes; squaring makes it count even more in the L2 size: L2 size: 1731.16, L1 size: 53.61."
+    }
+   ],
+   "hints": {
+    "idea": "A penalty needs one number for how big the weights are. Two common ones: add up the squares (L2), or add up the sizes (L1).",
+    "approach": "w = model.coef_ is a numpy array. np.sum(w ** 2) and np.sum(np.abs(w)). Leave the intercept out.",
+    "outline": "w = model.coef_; l2 = np.sum(w ** 2); l1 = np.sum(np.abs(w)); print both with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and build X with area_k, bedrooms and age_years (a DataFrame), y the prices.",
+     "Fit LinearRegression on all rows.",
+     "w = model.coef_ holds the three weights.",
+     "L2 size: np.sum(w ** 2). L1 size: np.sum(np.abs(w)).",
+     "Print both with 2 decimals."
+    ],
+    "why": "Regularisation adds the size of the weights to the cost, so you must be able to measure that size. Ridge uses the L2 size (4.2), Lasso the L1 size (4.3). The intercept is never counted: it only moves the line up or down. O(p) for p weights."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.DataFrame({\n    \"area_k\": flats[\"area_sqft\"] / 1000,\n    \"bedrooms\": flats[\"bedrooms\"],\n    \"age_years\": flats[\"age_years\"],\n})\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nw = model.coef_\nl2 = np.sum(w ** 2)\nl1 = np.sum(np.abs(w))\nprint(f\"L2 size: {l2:.2f}\")\nprint(f\"L1 size: {l1:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.DataFrame({\n    \"area_k\": flats[\"area_sqft\"] / 1000,\n    \"bedrooms\": flats[\"bedrooms\"],\n    \"age_years\": flats[\"age_years\"],\n})\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nw = model.coef_\n# work out the L2 size and the L1 size of w\n"
+   },
+   "mistake": {
+    "text": "Adding the intercept into the size of the weights.",
+    "why": "The intercept only shifts every price by the same amount; it does not make the model wiggle. Penalties leave it out."
+   }
+  },
+  {
+   "id": "ml-4-1-q2",
+   "display": "4.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cost plus a penalty",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh. Take the line price = w * x + b with w = 50 and b = 8 (fixed, nothing is fitted).\nThe penalised cost is the mean squared error plus lam times w squared, with lam = 0.5 (b is not penalised). Print three lines with exactly 2 decimals: MSE: <mse>, penalty: <penalty> and total: <mse + penalty>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n790,1,11,Lake View,53.3\n1130,2,25,Kaveri Nagar,66.7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "MSE: 39.73\npenalty: 1250.00\ntotal: 1289.73",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n790,1,11,Lake View,53.3\n1130,2,25,Kaveri Nagar,66.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MSE: 70.66\npenalty: 1250.00\ntotal: 1320.66",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,4,Mango Garden,51.9\n1040,2,14,Kaveri Nagar,67.2\n870,2,7,Mango Garden,57.6\n1630,3,2,Lake View,106.7\n1670,4,19,Station Road,99.4\n1550,3,23,Lake View,87.7\n1170,2,11,Kaveri Nagar,75.5\n1630,3,9,Lake View,101.6\n1250,2,19,Kaveri Nagar,74.9\n690,1,15,Kaveri Nagar,40.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MSE: 33.78\npenalty: 1250.00\ntotal: 1283.78",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,22,Mango Garden,68.8\n1550,3,6,Station Road,88.4\n1450,3,11,Station Road,86.2\n1970,4,7,Station Road,111.2\n1120,2,11,Station Road,65.8\n1760,3,10,Mango Garden,106.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MSE: 95.32\npenalty: 1250.00\ntotal: 1345.32",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,17,Lake View,116.8\n1620,4,11,Station Road,91.7\n750,1,9,Mango Garden,46.4\n1860,4,12,Station Road,105.7\n1250,2,6,Lake View,70.5\n1370,3,3,Kaveri Nagar,91.4\n1050,2,3,Kaveri Nagar,74.5\n650,1,21,Mango Garden,28.5\n1040,2,0,Kaveri Nagar,77.6\n930,2,3,Station Road,51.6\n1400,3,9,Station Road,83.2\n1780,3,1,Mango Garden,105.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MSE: 182.34\npenalty: 1250.00\ntotal: 1432.34",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1810,4,22,Station Road,98.8\n930,2,20,Lake View,51.6\n1650,4,23,Station Road,73.0\n1430,3,9,Kaveri Nagar,100.8\n990,2,4,Lake View,83.6\n1780,3,2,Mango Garden,105.8\n1210,2,6,Kaveri Nagar,76.1\n1430,3,11,Mango Garden,80.7\n1440,3,17,Mango Garden,87.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "MSE: 203.84\npenalty: 1250.00\ntotal: 1453.84",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,1,Mango Garden,46.9\n820,1,23,Station Road,31.1\n1620,3,24,Lake View,81.0\n1650,3,24,Mango Garden,87.5\n1950,4,16,Mango Garden,126.8\n1330,3,3,Kaveri Nagar,69.2\n1960,4,20,Kaveri Nagar,126.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The MSE depends on the rows; the penalty is 0.5 * 50 * 50 = 1250 whatever the rows; the total adds them: MSE: 39.73, penalty: 1250.00, total: 1289.73."
+    },
+    {
+     "test": 1,
+     "why": "The MSE depends on the rows; the penalty is 0.5 * 50 * 50 = 1250 whatever the rows; the total adds them: MSE: 70.66, penalty: 1250.00, total: 1320.66."
+    },
+    {
+     "test": 2,
+     "why": "The MSE depends on the rows; the penalty is 0.5 * 50 * 50 = 1250 whatever the rows; the total adds them: MSE: 33.78, penalty: 1250.00, total: 1283.78."
+    }
+   ],
+   "hints": {
+    "idea": "Regularisation changes what training lowers: not only how wrong the line is, but how wrong plus how big its weight is.",
+    "approach": "mse = np.mean((w * x + b - y) ** 2); penalty = lam * w ** 2; total = mse + penalty.",
+    "outline": "w, b, lam = 50, 8, 0.5; work out the three numbers; print them with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; x is the area in thousands of sqft, y the price.",
+     "Set w = 50, b = 8 and lam = 0.5.",
+     "MSE: np.mean((w * x + b - y) ** 2), as in 3.2.",
+     "Penalty: lam * w ** 2 (only w, not b).",
+     "Print MSE, penalty and their sum."
+    ],
+    "why": "The penalised cost is the heart of regularisation: a line with a smaller weight can win even if its MSE is a little higher. lam says how much a big weight costs. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b, lam = 50, 8, 0.5\nmse = np.mean((w * x + b - y) ** 2)\npenalty = lam * w ** 2\nprint(f\"MSE: {mse:.2f}\")\nprint(f\"penalty: {penalty:.2f}\")\nprint(f\"total: {mse + penalty:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nw, b, lam = 50, 8, 0.5\n# work out the MSE, the penalty and the total\n"
+   },
+   "mistake": {
+    "text": "Penalising b too: lam * (w ** 2 + b ** 2).",
+    "why": "The intercept only lifts the whole line; shrinking it towards 0 just makes every price too low. Only the weights are penalised."
+   }
+  },
+  {
+   "id": "ml-4-1-q3",
+   "display": "4.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Train and test gap of a wiggly curve",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] / 1000 (a table, area in thousands of sqft) and y = price_lakh. Split with train_test_split(X, y, test_size=0.3, random_state=0).\nFit a Pipeline of PolynomialFeatures(degree=5, include_bias=False), StandardScaler() and LinearRegression() on the training rows. Print train MSE: <mse> and test MSE: <mse>, each with exactly 2 decimals (MSE = np.mean((pred - y) ** 2)).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,39.5\n1100,2,17,Kaveri Nagar,51.2\n610,1,22,Station Road,24.0\n1920,4,10,Station Road,115.9\n1140,2,20,Mango Garden,45.8\n1960,4,12,Mango Garden,118.7\n1550,3,0,Lake View,84.4\n890,2,8,Station Road,38.4\n680,1,9,Kaveri Nagar,32.4\n1440,3,9,Kaveri Nagar,79.1\n590,1,11,Mango Garden,26.0\n680,2,21,Station Road,31.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "train MSE: 1.51\ntest MSE: 19.37",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,39.5\n1100,2,17,Kaveri Nagar,51.2\n610,1,22,Station Road,24.0\n1920,4,10,Station Road,115.9\n1140,2,20,Mango Garden,45.8\n1960,4,12,Mango Garden,118.7\n1550,3,0,Lake View,84.4\n890,2,8,Station Road,38.4\n680,1,9,Kaveri Nagar,32.4\n1440,3,9,Kaveri Nagar,79.1\n590,1,11,Mango Garden,26.0\n680,2,21,Station Road,31.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train MSE: 14.83\ntest MSE: 134.17",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,24,Station Road,102.0\n700,2,4,Station Road,33.9\n1420,2,3,Kaveri Nagar,73.3\n1350,3,5,Lake View,75.0\n620,1,11,Kaveri Nagar,32.7\n1210,3,9,Mango Garden,59.1\n730,2,10,Station Road,31.3\n880,2,15,Station Road,37.9\n1460,3,11,Lake View,76.1\n1500,3,25,Mango Garden,79.7\n1310,2,19,Station Road,57.3\n560,1,1,Kaveri Nagar,38.6\n1430,3,6,Mango Garden,69.4\n1310,2,25,Lake View,61.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train MSE: 0.17\ntest MSE: 224.63",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,18,Lake View,45.4\n820,1,13,Station Road,29.3\n1540,3,7,Kaveri Nagar,88.9\n710,2,20,Kaveri Nagar,40.6\n690,1,3,Station Road,32.1\n850,1,11,Station Road,35.8\n1360,2,16,Kaveri Nagar,72.9\n1010,2,11,Kaveri Nagar,54.9\n1530,3,4,Lake View,81.2\n730,2,10,Kaveri Nagar,40.8\n790,2,21,Mango Garden,40.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train MSE: 5.49\ntest MSE: 42.95",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,22,Lake View,28.1\n920,2,6,Lake View,45.4\n570,1,5,Kaveri Nagar,28.9\n1910,4,10,Lake View,115.2\n1120,2,13,Kaveri Nagar,51.8\n1150,2,6,Kaveri Nagar,59.1\n570,1,11,Lake View,29.5\n1920,4,12,Station Road,118.0\n1980,4,6,Station Road,130.0\n1780,3,4,Mango Garden,100.3\n600,1,1,Lake View,37.1\n1650,3,2,Station Road,92.0\n770,1,11,Station Road,33.0\n890,2,13,Lake View,49.4\n1750,3,21,Mango Garden,98.7\n1910,4,24,Mango Garden,115.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train MSE: 41.44\ntest MSE: 70.57",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,1,Kaveri Nagar,85.4\n710,1,25,Station Road,25.2\n1540,3,23,Kaveri Nagar,90.5\n1980,4,24,Station Road,105.9\n1050,2,12,Lake View,63.9\n570,1,18,Lake View,29.2\n1320,2,16,Mango Garden,76.8\n800,1,4,Station Road,43.0\n1970,4,13,Kaveri Nagar,128.8\n990,2,4,Mango Garden,55.3\n750,1,9,Kaveri Nagar,43.8\n1710,3,14,Mango Garden,96.3\n1900,4,22,Kaveri Nagar,114.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train MSE: 16.85\ntest MSE: 104.96",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,1,Mango Garden,90.6\n1080,2,6,Mango Garden,46.3\n600,2,22,Kaveri Nagar,26.5\n890,1,13,Lake View,43.2\n1090,2,14,Station Road,35.4\n1520,3,10,Mango Garden,77.5\n1020,2,18,Mango Garden,45.7\n900,2,20,Kaveri Nagar,58.0\n1050,2,25,Kaveri Nagar,37.1\n1480,3,15,Mango Garden,72.6\n1060,2,23,Lake View,40.4\n1820,3,16,Lake View,98.0\n1540,3,7,Lake View,88.4\n1590,3,12,Kaveri Nagar,90.3\n660,1,24,Station Road,26.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With five power columns and only a handful of training flats, the curve bends to fit the training noise, so the test MSE is usually well above the train MSE: train MSE: 1.51, test MSE: 19.37."
+    },
+    {
+     "test": 1,
+     "why": "With five power columns and only a handful of training flats, the curve bends to fit the training noise, so the test MSE is usually well above the train MSE: train MSE: 14.83, test MSE: 134.17."
+    },
+    {
+     "test": 2,
+     "why": "With five power columns and only a handful of training flats, the curve bends to fit the training noise, so the test MSE is usually well above the train MSE: train MSE: 0.17, test MSE: 224.63."
+    }
+   ],
+   "hints": {
+    "idea": "A flexible model on few rows fits the training flats closely and misses new ones: a gap between train and test MSE is the sign of overfitting (1.5).",
+    "approach": "Build the Pipeline, fit on X_train, y_train, then predict both X_train and X_test and work out each MSE.",
+    "outline": "model = Pipeline([(\"poly\", ...), (\"scale\", StandardScaler()), (\"lin\", LinearRegression())]); model.fit(X_train, y_train); train = np.mean((model.predict(X_train) - y_train) ** 2); same for test."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, make X (area in thousands, as a table) and y.",
+     "Split with test_size=0.3 and random_state=0.",
+     "Build the Pipeline: PolynomialFeatures(degree=5, include_bias=False), StandardScaler(), LinearRegression().",
+     "Fit on the training rows and predict the training and the test rows.",
+     "Print both MSEs with 2 decimals."
+    ],
+    "why": "This is the problem regularisation solves: many weights and few rows let the model chase noise. Measuring the gap tells you whether you need it. O(n * d) for d power columns."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nmodel = Pipeline([\n    (\"poly\", PolynomialFeatures(degree=5, include_bias=False)),\n    (\"scale\", StandardScaler()),\n    (\"lin\", LinearRegression()),\n])\nmodel.fit(X_train, y_train)\ntrain_mse = np.mean((model.predict(X_train) - y_train) ** 2)\ntest_mse = np.mean((model.predict(X_test) - y_test) ** 2)\nprint(f\"train MSE: {train_mse:.2f}\")\nprint(f\"test MSE: {test_mse:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n# build the degree 5 Pipeline, fit on the training rows, print both MSEs\n"
+   },
+   "mistake": {
+    "text": "Judging the curve only by its train MSE.",
+    "why": "More power columns always lower the train MSE. Only the test MSE says whether the curve works on new flats."
+   }
+  },
+  {
+   "id": "ml-4-1-q4",
+   "display": "4.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "lam = 0 is plain regression",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh, and fit LinearRegression() on x (as a table, x.reshape(-1, 1)). Take its weight w and intercept b.\nFor lam in 0, 1 and 10 (in this order) work out the penalised cost of that line: np.mean((w * x + b - y) ** 2) + lam * w ** 2. Print one line per lam: lam <lam>: <cost> with exactly 2 decimals (lam as 0, 1, 10).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lam 0: 80.45\nlam 1: 3385.18\nlam 10: 33127.78",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 41.76\nlam 1: 3810.51\nlam 10: 37729.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,10,Station Road,55.5\n780,1,23,Kaveri Nagar,44.7\n1420,3,21,Kaveri Nagar,85.3\n820,1,21,Kaveri Nagar,44.5\n1180,2,9,Station Road,61.8\n1210,3,18,Station Road,60.9\n1300,3,2,Kaveri Nagar,85.9\n640,2,13,Lake View,43.2\n1110,2,1,Station Road,68.7\n1430,3,2,Lake View,90.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 31.63\nlam 1: 3490.13\nlam 10: 34616.63",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,21,Mango Garden,30.1\n1800,4,23,Mango Garden,98.9\n590,1,11,Station Road,25.4\n630,2,4,Mango Garden,43.8\n1140,2,15,Mango Garden,64.0\n1960,4,24,Mango Garden,112.6\n1200,2,15,Mango Garden,65.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 53.77\nlam 1: 5580.49\nlam 10: 55320.91",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,3,3,Kaveri Nagar,110.7\n920,2,25,Station Road,35.9\n1880,3,13,Lake View,115.1\n800,1,21,Station Road,45.9\n1830,4,18,Kaveri Nagar,112.2\n1790,4,18,Mango Garden,99.4\n1770,3,12,Mango Garden,102.6\n1500,3,4,Mango Garden,80.0\n680,1,23,Lake View,14.3\n1120,3,21,Lake View,70.7\n1720,3,8,Lake View,106.8\n1260,2,8,Mango Garden,66.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 32.90\nlam 1: 3670.66\nlam 10: 36410.48",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,0,Station Road,121.5\n1240,2,14,Lake View,71.0\n720,1,14,Kaveri Nagar,53.8\n960,2,24,Mango Garden,46.5\n1190,2,4,Lake View,75.4\n1240,2,8,Lake View,75.7\n1740,3,10,Mango Garden,104.5\n1130,3,2,Mango Garden,71.0\n910,2,11,Mango Garden,50.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 24.70\nlam 1: 3614.52\nlam 10: 35922.87",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,19,Mango Garden,90.2\n1120,2,2,Station Road,51.0\n810,2,18,Mango Garden,30.7\n1290,3,24,Kaveri Nagar,63.1\n1810,3,16,Lake View,101.9\n870,2,12,Kaveri Nagar,38.7\n970,2,0,Mango Garden,50.1\n1150,3,3,Station Road,47.4\n690,2,5,Lake View,36.1\n720,2,16,Mango Garden,36.7\n1210,3,2,Kaveri Nagar,59.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With lam 0 the cost is just the MSE of the best line; each bigger lam adds lam * w squared, so the same line now looks far more costly: lam 0: 80.45, lam 1: 3385.18, lam 10: 33127.78."
+    },
+    {
+     "test": 1,
+     "why": "With lam 0 the cost is just the MSE of the best line; each bigger lam adds lam * w squared, so the same line now looks far more costly: lam 0: 41.76, lam 1: 3810.51, lam 10: 37729.30."
+    },
+    {
+     "test": 2,
+     "why": "With lam 0 the cost is just the MSE of the best line; each bigger lam adds lam * w squared, so the same line now looks far more costly: lam 0: 31.63, lam 1: 3490.13, lam 10: 34616.63."
+    }
+   ],
+   "hints": {
+    "idea": "lam (lambda) is the price of a big weight. At lam = 0 nothing is added, so the penalised cost is the plain MSE of 3.2.",
+    "approach": "Fit once. Then loop over [0, 1, 10] and add lam * w ** 2 to the same MSE.",
+    "outline": "mse = np.mean((w * x + b - y) ** 2); for lam in [0, 1, 10]: print(f\"lam {lam}: {mse + lam * w ** 2:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; x in thousands of sqft, y the prices.",
+     "Fit LinearRegression on x.reshape(-1, 1) and keep w and b.",
+     "Work out the MSE of that line once.",
+     "Loop over lam = 0, 1, 10 and print MSE + lam * w ** 2."
+    ],
+    "why": "lam turns the penalty up or down: 0 switches it off (plain regression), bigger values make big weights expensive, so training will prefer a smaller w. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\nmodel = LinearRegression().fit(x.reshape(-1, 1), y)\nw, b = model.coef_[0], model.intercept_\nmse = np.mean((w * x + b - y) ** 2)\nfor lam in [0, 1, 10]:\n    print(f\"lam {lam}: {mse + lam * w ** 2:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\nmodel = LinearRegression().fit(x.reshape(-1, 1), y)\nw, b = model.coef_[0], model.intercept_\n# for lam in 0, 1, 10 print the penalised cost of this line\n"
+   },
+   "mistake": {
+    "text": "Thinking lam = 0 is a broken setting.",
+    "why": "lam = 0 simply switches the penalty off: you get ordinary least squares back. That is a useful check."
+   }
+  },
+  {
+   "id": "ml-4-1-q5",
+   "display": "4.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Weight decay in gradient descent",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh. Run gradient descent (3.3) on the penalised cost np.mean((w * x + b - y) ** 2) + lam * w ** 2: start at w = 0, b = 0, learning rate 0.1, 2000 steps, with\ndw = 2 * np.mean(error * x) + 2 * lam * w and db = 2 * np.mean(error), where error = w * x + b - y.\nDo it for lam = 0 and lam = 1 (in this order). Print one line each: lam <lam>: w = <w> b = <b> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,9,Lake View,91.3\n1930,3,5,Kaveri Nagar,127.2\n1410,3,3,Station Road,87.5\n910,2,13,Kaveri Nagar,54.8\n1020,2,22,Lake View,60.0\n1590,3,3,Station Road,101.6\n1500,3,23,Lake View,81.5\n1800,4,23,Lake View,113.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lam 0: w = 69.33 b = -11.60\nlam 1: w = 6.72 b = 79.89",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,9,Lake View,91.3\n1930,3,5,Kaveri Nagar,127.2\n1410,3,3,Station Road,87.5\n910,2,13,Kaveri Nagar,54.8\n1020,2,22,Lake View,60.0\n1590,3,3,Station Road,101.6\n1500,3,23,Lake View,81.5\n1800,4,23,Lake View,113.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: w = 64.22 b = -9.16\nlam 1: w = 9.10 b = 66.69",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,23,Mango Garden,93.0\n1450,2,3,Station Road,84.2\n1970,4,17,Kaveri Nagar,126.9\n1160,2,22,Kaveri Nagar,71.8\n1890,4,22,Station Road,104.6\n690,1,20,Mango Garden,36.0\n1630,3,18,Lake View,99.9\n1120,2,0,Mango Garden,72.0\n1200,3,17,Lake View,63.3\n910,2,25,Station Road,40.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: w = 65.04 b = -6.74\nlam 1: w = 8.24 b = 71.56",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,22,Mango Garden,102.9\n1750,3,5,Mango Garden,115.3\n1050,2,3,Mango Garden,63.8\n1090,2,3,Station Road,61.3\n1630,3,22,Mango Garden,96.6\n740,1,12,Mango Garden,41.7\n1610,3,0,Station Road,98.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: w = 65.76 b = -12.25\nlam 1: w = 9.15 b = 67.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1160,2,23,Lake View,63.2\n1950,4,4,Kaveri Nagar,129.3\n1520,3,20,Mango Garden,75.5\n1660,3,18,Mango Garden,91.2\n1020,2,24,Lake View,53.9\n790,2,8,Station Road,41.2\n1220,2,13,Kaveri Nagar,71.2\n1990,4,2,Station Road,121.1\n1730,3,15,Mango Garden,88.3\n1240,2,11,Lake View,73.4\n860,1,24,Station Road,47.8\n1820,4,20,Mango Garden,112.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: w = 58.87 b = 2.12\nlam 1: w = 4.46 b = 56.65",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,2,5,Station Road,41.3\n1000,2,13,Mango Garden,63.6\n620,1,1,Lake View,42.8\n770,1,0,Station Road,40.5\n1640,4,18,Lake View,96.4\n1120,2,9,Kaveri Nagar,74.5\n1130,2,21,Lake View,68.2\n1060,2,18,Kaveri Nagar,68.2\n990,2,18,Mango Garden,54.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: w = 63.10 b = -4.12\nlam 1: w = 2.66 b = 75.05",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,2,Station Road,93.3\n1470,3,23,Station Road,73.8\n1300,3,11,Station Road,77.7\n1490,3,15,Kaveri Nagar,102.6\n1520,3,2,Mango Garden,97.4\n1420,3,4,Mango Garden,80.6\n1150,2,11,Lake View,75.4\n1110,3,10,Mango Garden,68.2\n1050,2,24,Kaveri Nagar,67.1\n1390,2,16,Lake View,82.2\n920,2,22,Kaveri Nagar,45.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The extra 2 * lam * w in dw pulls w towards 0 on every step, so with lam 1 the weight ends smaller and b grows to keep prices near the middle: lam 0: w = 69.33 b = -11.60 ; lam 1: w = 6.72 b = 79.89."
+    },
+    {
+     "test": 1,
+     "why": "The extra 2 * lam * w in dw pulls w towards 0 on every step, so with lam 1 the weight ends smaller and b grows to keep prices near the middle: lam 0: w = 64.22 b = -9.16 ; lam 1: w = 9.10 b = 66.69."
+    },
+    {
+     "test": 2,
+     "why": "The extra 2 * lam * w in dw pulls w towards 0 on every step, so with lam 1 the weight ends smaller and b grows to keep prices near the middle: lam 0: w = 65.04 b = -6.74 ; lam 1: w = 8.24 b = 71.56."
+    }
+   ],
+   "hints": {
+    "idea": "The penalty lam * w ** 2 has the gradient 2 * lam * w. Adding it to dw keeps pulling the weight towards 0: weight decay.",
+    "approach": "Write a function descend(lam) with the 3.3 loop, the extra term in dw only. Call it for 0 and 1.",
+    "outline": "def descend(lam): w, b = 0.0, 0.0; for _ in range(2000): error = w * x + b - y; dw = 2 * np.mean(error * x) + 2 * lam * w; db = 2 * np.mean(error); w -= 0.1 * dw; b -= 0.1 * db; return w, b."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; x in thousands of sqft, y the prices.",
+     "Write the 3.3 loop as a function of lam.",
+     "Inside: error, then dw with the extra 2 * lam * w, db as before (b is not penalised).",
+     "Update w and b from the same old values, 2000 times.",
+     "Print w and b for lam 0 and lam 1."
+    ],
+    "why": "Every penalised model is trained this way underneath: the cost has one extra term, so the gradient has one extra term. With lam 0 you get the plain line of 3.3. O(steps * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\n\ndef descend(lam):\n    w, b = 0.0, 0.0\n    for _ in range(2000):\n        error = w * x + b - y\n        dw = 2 * np.mean(error * x) + 2 * lam * w\n        db = 2 * np.mean(error)\n        w = w - 0.1 * dw\n        b = b - 0.1 * db\n    return w, b\n\n\nfor lam in [0, 1]:\n    w, b = descend(lam)\n    print(f\"lam {lam}: w = {w:.2f} b = {b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\n\ndef descend(lam):\n    w, b = 0.0, 0.0\n    # 2000 steps of gradient descent on the penalised cost\n    return w, b\n\n\nfor lam in [0, 1]:\n    w, b = descend(lam)\n    print(f\"lam {lam}: w = {w:.2f} b = {b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding the penalty to db as well.",
+    "why": "b is not penalised, so its gradient stays 2 * np.mean(error). Only the weight gets the extra 2 * lam * w."
+   }
+  },
+  {
+   "id": "ml-4-1-q6",
+   "display": "4.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The best weight with and without a penalty",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh, and a line through zero: price = w * x (no b).\nTry every w in np.arange(0, 90.5, 0.5) (0, 0.5, ... 90). For lam = 0 and lam = 2 (in this order) find the w with the lowest penalised cost np.mean((w * x - y) ** 2) + lam * w ** 2. Print one line each: lam <lam>: best w = <w> with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,102.9\n560,1,12,Station Road,25.8\n990,2,19,Station Road,54.1\n1210,2,8,Mango Garden,70.4\n1520,3,15,Lake View,97.0\n610,1,0,Mango Garden,41.6\n1420,3,15,Kaveri Nagar,83.2\n750,2,16,Lake View,47.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lam 0: best w = 59.5\nlam 2: best w = 24.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,102.9\n560,1,12,Station Road,25.8\n990,2,19,Station Road,54.1\n1210,2,8,Mango Garden,70.4\n1520,3,15,Lake View,97.0\n610,1,0,Mango Garden,41.6\n1420,3,15,Kaveri Nagar,83.2\n750,2,16,Lake View,47.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: best w = 58.5\nlam 2: best w = 20.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,31.6\n970,2,9,Kaveri Nagar,60.1\n590,1,10,Station Road,23.6\n640,2,12,Lake View,43.2\n1270,2,8,Station Road,73.4\n1250,2,19,Lake View,68.9\n770,1,3,Kaveri Nagar,56.1\n1100,2,8,Kaveri Nagar,76.8\n910,2,20,Station Road,40.8\n1580,3,4,Mango Garden,89.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: best w = 58.0\nlam 2: best w = 29.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,3,18,Mango Garden,72.4\n1280,2,12,Station Road,69.8\n1340,2,6,Mango Garden,84.7\n1540,3,7,Station Road,89.1\n1380,2,20,Mango Garden,76.4\n1840,4,18,Mango Garden,108.6\n1320,3,0,Station Road,80.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: best w = 57.0\nlam 2: best w = 26.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1100,2,22,Lake View,47.7\n1000,2,8,Mango Garden,41.7\n1760,3,2,Mango Garden,99.5\n1950,4,10,Lake View,124.7\n1490,3,18,Lake View,89.1\n860,2,3,Station Road,47.7\n920,2,7,Kaveri Nagar,58.8\n1840,4,22,Lake View,107.3\n580,1,9,Mango Garden,16.4\n1380,3,4,Lake View,80.0\n910,1,0,Lake View,37.1\n1020,2,15,Kaveri Nagar,74.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: best w = 61.0\nlam 2: best w = 33.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1370,2,21,Station Road,67.7\n1330,3,15,Kaveri Nagar,82.1\n1610,3,10,Station Road,88.1\n1650,3,8,Kaveri Nagar,106.8\n1790,3,15,Mango Garden,103.4\n1290,2,19,Kaveri Nagar,76.9\n1580,3,2,Kaveri Nagar,105.0\n1340,3,14,Kaveri Nagar,86.8\n1960,4,15,Kaveri Nagar,126.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: best w = 53.5\nlam 2: best w = 11.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,13,Station Road,31.2\n960,2,11,Mango Garden,54.2\n590,1,0,Mango Garden,36.6\n790,2,25,Kaveri Nagar,50.6\n710,1,7,Mango Garden,36.1\n590,1,16,Kaveri Nagar,35.3\n560,1,17,Mango Garden,21.5\n740,1,1,Station Road,37.5\n630,1,9,Mango Garden,27.6\n800,1,20,Mango Garden,40.9\n870,2,24,Station Road,47.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The penalty adds 2 * w squared, which grows fast for big w, so the bottom of the cost moves to a smaller weight: lam 0: best w = 59.5 ; lam 2: best w = 24.5."
+    },
+    {
+     "test": 1,
+     "why": "The penalty adds 2 * w squared, which grows fast for big w, so the bottom of the cost moves to a smaller weight: lam 0: best w = 58.5 ; lam 2: best w = 20.0."
+    },
+    {
+     "test": 2,
+     "why": "The penalty adds 2 * w squared, which grows fast for big w, so the bottom of the cost moves to a smaller weight: lam 0: best w = 58.0 ; lam 2: best w = 29.5."
+    }
+   ],
+   "hints": {
+    "idea": "The penalty bends the cost bowl of 3.2 so that its bottom sits closer to w = 0.",
+    "approach": "For each lam, work out the cost of every w in the list and keep the w with the smallest cost (np.argmin).",
+    "outline": "ws = np.arange(0, 90.5, 0.5); for lam in [0, 2]: costs = [np.mean((w * x - y) ** 2) + lam * w ** 2 for w in ws]; best = ws[np.argmin(costs)]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; x in thousands of sqft, y the prices.",
+     "ws = np.arange(0, 90.5, 0.5) lists the weights to try.",
+     "For each lam, make the list of penalised costs, one per w.",
+     "np.argmin gives the position of the smallest cost; ws at that position is the best w.",
+     "Print it with 1 decimal for lam 0 and lam 2."
+    ],
+    "why": "Trying every w shows the idea without any calculus: the penalty moves the lowest point of the cost towards 0. That is shrinkage. O(n * k) for k weights tried."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\nws = np.arange(0, 90.5, 0.5)\nfor lam in [0, 2]:\n    costs = [np.mean((w * x - y) ** 2) + lam * w ** 2 for w in ws]\n    best = ws[np.argmin(costs)]\n    print(f\"lam {lam}: best w = {best:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\nws = np.arange(0, 90.5, 0.5)\nfor lam in [0, 2]:\n    best = 0.0\n    # find the w with the lowest penalised cost\n    print(f\"lam {lam}: best w = {best:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the smallest cost itself instead of the w where it happens.",
+    "why": "The question is which weight wins. np.argmin gives the position; ws[position] is that weight."
+   }
+  },
+  {
+   "id": "ml-4-1-q7",
+   "display": "4.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Too many features for the rows",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Make X from every column except price_lakh, with locality turned into 0/1 columns by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Split with train_test_split(X, y, test_size=0.4, random_state=0) and fit LinearRegression() on the training rows.\nPrint four lines: features: <number of columns of X>, training rows: <number>, train MSE: <mse> and test MSE: <mse> (the MSEs with exactly 2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,57.2\n1990,4,8,Station Road,123.8\n1300,2,17,Kaveri Nagar,77.7\n1580,3,22,Mango Garden,83.8\n670,1,22,Mango Garden,35.6\n650,1,11,Kaveri Nagar,45.1\n1630,3,24,Kaveri Nagar,99.5\n990,2,13,Lake View,57.8\n1450,2,3,Mango Garden,84.6\n1870,4,0,Lake View,129.2\n1230,2,14,Kaveri Nagar,75.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "features: 6\ntraining rows: 6\ntrain MSE: 0.00\ntest MSE: 80.93",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,57.2\n1990,4,8,Station Road,123.8\n1300,2,17,Kaveri Nagar,77.7\n1580,3,22,Mango Garden,83.8\n670,1,22,Mango Garden,35.6\n650,1,11,Kaveri Nagar,45.1\n1630,3,24,Kaveri Nagar,99.5\n990,2,13,Lake View,57.8\n1450,2,3,Mango Garden,84.6\n1870,4,0,Lake View,129.2\n1230,2,14,Kaveri Nagar,75.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "features: 6\ntraining rows: 7\ntrain MSE: 0.00\ntest MSE: 94.87",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,5,Mango Garden,32.8\n1400,3,12,Kaveri Nagar,80.3\n650,1,1,Mango Garden,38.6\n910,2,20,Mango Garden,51.7\n1400,3,15,Lake View,77.9\n790,2,19,Lake View,55.4\n1510,3,7,Kaveri Nagar,99.1\n1570,3,17,Mango Garden,86.2\n1490,3,10,Mango Garden,90.5\n610,1,12,Station Road,26.7\n1750,3,11,Lake View,109.4\n1700,3,1,Mango Garden,101.5\n1610,3,21,Mango Garden,85.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "features: 5\ntraining rows: 6\ntrain MSE: 2.87\ntest MSE: 526.26",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,3,16,Kaveri Nagar,92.2\n860,1,14,Station Road,60.9\n1670,3,21,Mango Garden,81.8\n1860,3,7,Station Road,112.1\n1190,2,9,Kaveri Nagar,74.6\n910,2,17,Station Road,48.4\n1040,2,1,Station Road,65.8\n630,1,16,Kaveri Nagar,47.1\n1420,2,1,Station Road,56.1\n670,1,23,Mango Garden,37.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "features: 6\ntraining rows: 9\ntrain MSE: 6.31\ntest MSE: 168.73",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,2,4,Lake View,68.4\n1780,3,8,Mango Garden,109.0\n960,2,21,Lake View,51.4\n1120,2,14,Lake View,62.7\n1440,3,2,Lake View,95.4\n1690,3,25,Station Road,86.5\n1130,2,13,Lake View,66.3\n1420,2,21,Mango Garden,68.9\n1570,3,16,Lake View,113.7\n1390,3,17,Kaveri Nagar,81.6\n630,1,25,Lake View,33.2\n1930,4,13,Lake View,118.9\n1250,3,15,Station Road,77.5\n1490,2,4,Kaveri Nagar,101.1\n1110,2,3,Kaveri Nagar,71.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "features: 4\ntraining rows: 7\ntrain MSE: 1.06\ntest MSE: 383.97",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1370,2,8,Mango Garden,81.0\n1340,2,23,Mango Garden,74.1\n1090,2,13,Mango Garden,65.5\n1520,3,0,Mango Garden,97.2\n1120,2,25,Mango Garden,51.3\n1630,4,25,Station Road,82.9\n1930,4,23,Mango Garden,102.9\n1990,4,12,Station Road,129.5\n1980,4,4,Mango Garden,137.7\n1440,3,11,Mango Garden,81.5\n1720,3,17,Station Road,87.6\n570,1,13,Station Road,21.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "features: 6\ntraining rows: 8\ntrain MSE: 6.19\ntest MSE: 108.60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,10,Lake View,68.8\n1370,3,8,Kaveri Nagar,89.1\n1650,3,1,Kaveri Nagar,103.0\n1740,4,11,Mango Garden,114.9\n1760,3,15,Station Road,100.8\n1680,3,4,Station Road,109.1\n1530,3,20,Kaveri Nagar,93.6\n960,2,20,Lake View,61.0\n1590,3,24,Station Road,81.2\n1540,3,10,Station Road,89.0\n1280,2,2,Lake View,86.8\n1310,2,4,Mango Garden,72.3\n1930,3,4,Station Road,112.7\n1540,3,20,Kaveri Nagar,96.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Six or so weights learned from only a few more rows: the line can almost pass through every training flat, so the train MSE is small and the test MSE much bigger: features: 6, training rows: 6, train MSE: 0.00, test MSE: 80.93."
+    },
+    {
+     "test": 1,
+     "why": "Six or so weights learned from only a few more rows: the line can almost pass through every training flat, so the train MSE is small and the test MSE much bigger: features: 6, training rows: 7, train MSE: 0.00, test MSE: 94.87."
+    },
+    {
+     "test": 2,
+     "why": "Six or so weights learned from only a few more rows: the line can almost pass through every training flat, so the train MSE is small and the test MSE much bigger: features: 5, training rows: 6, train MSE: 2.87, test MSE: 526.26."
+    }
+   ],
+   "hints": {
+    "idea": "When the number of features is close to the number of training rows, a model can fit those rows almost exactly, noise included.",
+    "approach": "X.shape[1] is the number of features, len(X_train) the training rows. Then the two MSEs as in 1.5.",
+    "outline": "print(\"features:\", X.shape[1]); print(\"training rows:\", len(X_train)); fit; print both MSEs with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and one-hot encode locality with get_dummies (drop_first=True).",
+     "Split with test_size=0.4 and random_state=0.",
+     "Print the number of columns and the number of training rows.",
+     "Fit LinearRegression on the training rows.",
+     "Print train and test MSE with 2 decimals."
+    ],
+    "why": "Few rows per feature is the classic place where regularisation pays: the weights have too much freedom. Counting features against rows is the first check. O(n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=0)\nprint(\"features:\", X.shape[1])\nprint(\"training rows:\", len(X_train))\nmodel = LinearRegression().fit(X_train, y_train)\ntrain_mse = np.mean((model.predict(X_train) - y_train) ** 2)\ntest_mse = np.mean((model.predict(X_test) - y_test) ** 2)\nprint(f\"train MSE: {train_mse:.2f}\")\nprint(f\"test MSE: {test_mse:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=0)\n# print the counts, fit, then print the train and test MSE\n"
+   },
+   "mistake": {
+    "text": "Counting the rows of the whole table instead of the training rows.",
+    "why": "The model only learns from the training rows; it is their number, next to the number of features, that decides how free the weights are."
+   }
+  },
+  {
+   "id": "ml-4-1-q8",
+   "display": "4.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Scale before you penalise",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"age_years\"]] and y = price_lakh.\nFit LinearRegression() on the raw columns, and a Pipeline of StandardScaler() and LinearRegression() (2.5, 2.6). Print raw: <area weight> <age weight> and scaled: <area weight> <age weight>, each weight with exactly 3 decimals, then raw penalty share of area: <percent> percent with exactly 1 decimal: the area weight squared as a percent of the sum of both squared raw weights.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,11,Station Road,54.8\n1690,3,16,Lake View,102.0\n1660,3,13,Kaveri Nagar,100.2\n1200,2,12,Station Road,65.6\n1930,4,0,Kaveri Nagar,133.3\n1220,2,6,Lake View,81.7\n1600,3,6,Lake View,103.4\n920,2,22,Lake View,47.3\n1590,3,24,Kaveri Nagar,93.2\n1050,2,6,Kaveri Nagar,65.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "raw: 0.072 -0.676\nscaled: 23.371 -4.840\nraw penalty share of area: 1.1 percent",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,11,Station Road,54.8\n1690,3,16,Lake View,102.0\n1660,3,13,Kaveri Nagar,100.2\n1200,2,12,Station Road,65.6\n1930,4,0,Kaveri Nagar,133.3\n1220,2,6,Lake View,81.7\n1600,3,6,Lake View,103.4\n920,2,22,Lake View,47.3\n1590,3,24,Kaveri Nagar,93.2\n1050,2,6,Kaveri Nagar,65.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: 0.066 -0.619\nscaled: 22.975 -3.907\nraw penalty share of area: 1.1 percent",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,13,Lake View,58.3\n1940,4,17,Station Road,117.3\n740,2,4,Kaveri Nagar,53.9\n1060,2,24,Lake View,62.7\n690,1,16,Station Road,32.0\n970,2,6,Kaveri Nagar,70.4\n1190,2,4,Lake View,80.5\n1080,2,14,Lake View,62.9\n740,2,8,Mango Garden,43.7\n740,2,12,Lake View,46.0\n570,1,9,Lake View,32.6\n790,1,1,Mango Garden,47.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: 0.057 -0.352\nscaled: 23.046 -2.440\nraw penalty share of area: 2.5 percent",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n920,2,0,Mango Garden,61.0\n1070,2,16,Station Road,57.9\n960,2,18,Mango Garden,51.3\n1760,3,5,Station Road,101.3\n1150,2,2,Mango Garden,65.9\n770,2,11,Station Road,45.6\n690,1,15,Mango Garden,38.8\n1140,3,9,Station Road,63.2\n1970,4,21,Mango Garden,111.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: 0.057 -0.652\nscaled: 20.139 -4.487\nraw penalty share of area: 0.8 percent",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,21,Kaveri Nagar,34.7\n920,2,13,Lake View,56.0\n970,2,0,Lake View,72.3\n1330,3,18,Mango Garden,68.2\n1910,3,15,Kaveri Nagar,116.0\n1360,3,1,Station Road,88.1\n850,2,3,Mango Garden,43.2\n1000,2,11,Kaveri Nagar,67.8\n1740,3,17,Station Road,89.9\n760,2,17,Lake View,42.8\n960,2,10,Lake View,58.9\n1090,2,2,Kaveri Nagar,69.2\n1260,2,18,Mango Garden,72.6\n930,1,14,Station Road,45.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: 0.053 -0.849\nscaled: 21.258 -5.109\nraw penalty share of area: 0.4 percent",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1450,3,19,Lake View,82.1\n1310,2,13,Station Road,74.0\n1620,3,11,Mango Garden,93.7\n1830,3,9,Lake View,107.5\n960,2,19,Mango Garden,51.2\n1550,3,4,Station Road,91.9\n1590,3,18,Station Road,82.5\n550,1,9,Kaveri Nagar,41.4\n620,1,0,Lake View,47.3\n1460,3,7,Mango Garden,96.4\n1150,3,16,Mango Garden,61.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: 0.070 -0.389\nscaled: 30.689 -2.895\nraw penalty share of area: 3.2 percent",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,3,Kaveri Nagar,39.1\n1510,3,13,Station Road,77.8\n1660,3,14,Kaveri Nagar,95.8\n1740,3,5,Kaveri Nagar,105.9\n940,2,2,Lake View,43.6\n1870,4,22,Lake View,110.2\n1490,3,6,Mango Garden,71.9\n1000,2,18,Mango Garden,39.8\n560,1,7,Station Road,30.1\n1270,3,6,Kaveri Nagar,64.6\n820,1,7,Mango Garden,39.1\n1050,2,25,Mango Garden,38.9\n1990,4,20,Mango Garden,117.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "In square feet the area weight is tiny, so an L2 penalty would hardly touch it and would squeeze the age weight instead; after scaling both weights are in the same unit: raw penalty share of area: 1.1 percent."
+    },
+    {
+     "test": 1,
+     "why": "In square feet the area weight is tiny, so an L2 penalty would hardly touch it and would squeeze the age weight instead; after scaling both weights are in the same unit: raw penalty share of area: 1.1 percent."
+    },
+    {
+     "test": 2,
+     "why": "In square feet the area weight is tiny, so an L2 penalty would hardly touch it and would squeeze the age weight instead; after scaling both weights are in the same unit: raw penalty share of area: 2.5 percent."
+    }
+   ],
+   "hints": {
+    "idea": "A penalty on the weights only makes sense when the weights are comparable. A weight per square foot is tiny just because square feet are small units.",
+    "approach": "Fit both models; the Pipeline's weights are in named_steps[\"lin\"].coef_. share = w_area ** 2 / (w_area ** 2 + w_age ** 2) * 100 on the raw weights.",
+    "outline": "raw = LinearRegression().fit(X, y).coef_; scaled = Pipeline([...]).fit(X, y).named_steps[\"lin\"].coef_; print with :.3f; share with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X has area_sqft and age_years.",
+     "Fit LinearRegression on the raw columns and keep coef_.",
+     "Fit the StandardScaler + LinearRegression Pipeline and keep named_steps[\"lin\"].coef_.",
+     "Print both pairs of weights with 3 decimals.",
+     "Work out the area's share of the raw L2 size and print it with 1 decimal."
+    ],
+    "why": "The penalty treats every weight the same, so the features must be on the same scale first, or the unit you picked decides which weight gets squeezed. Always put StandardScaler before a penalised model. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nraw = LinearRegression().fit(X, y).coef_\nscaled_model = Pipeline([(\"scale\", StandardScaler()), (\"lin\", LinearRegression())]).fit(X, y)\nscaled = scaled_model.named_steps[\"lin\"].coef_\nprint(f\"raw: {raw[0]:.3f} {raw[1]:.3f}\")\nprint(f\"scaled: {scaled[0]:.3f} {scaled[1]:.3f}\")\nshare = raw[0] ** 2 / (raw[0] ** 2 + raw[1] ** 2) * 100\nprint(f\"raw penalty share of area: {share:.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# fit the raw model and the scaled Pipeline, print the weights and the share\n"
+   },
+   "mistake": {
+    "text": "Comparing or penalising weights of features measured in different units.",
+    "why": "The size of a weight depends on the unit: area in sqft gets a tiny weight, area in thousands a big one. Standardise first."
+   }
+  },
+  {
+   "id": "ml-4-1-q9",
+   "display": "4.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Weight decay on three features",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Standardise area_sqft, bedrooms and age_years with StandardScaler().fit_transform (all rows): X is a numpy table with 3 columns; y = price_lakh.\nRun gradient descent on np.mean((X @ w + b - y) ** 2) + lam * np.sum(w ** 2), starting at w = np.zeros(3), b = 0, learning rate 0.05, 3000 steps:\nerror = X @ w + b - y; dw = 2 * X.T @ error / len(y) + 2 * lam * w; db = 2 * np.mean(error).\nDo it for lam = 0 and lam = 0.5 (in this order). Print one line each: lam <lam>: <w0> <w1> <w2>, the three weights (area, bedrooms, age) with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,20,Lake View,44.9\n1330,2,17,Lake View,80.7\n1460,3,20,Kaveri Nagar,85.1\n1580,3,11,Mango Garden,89.2\n640,1,2,Lake View,43.1\n1120,2,14,Lake View,67.0\n820,2,3,Mango Garden,48.9\n1330,3,2,Station Road,83.1\n1300,2,22,Kaveri Nagar,83.2\n1110,2,12,Mango Garden,62.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lam 0: 19.08 -2.05 -1.79\nlam 0.5: 7.59 5.27 1.88",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,20,Lake View,44.9\n1330,2,17,Lake View,80.7\n1460,3,20,Kaveri Nagar,85.1\n1580,3,11,Mango Garden,89.2\n640,1,2,Lake View,43.1\n1120,2,14,Lake View,67.0\n820,2,3,Mango Garden,48.9\n1330,3,2,Station Road,83.1\n1300,2,22,Kaveri Nagar,83.2\n1110,2,12,Mango Garden,62.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 23.14 -1.81 -2.34\nlam 0.5: 10.66 5.54 -4.44",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,4,11,Mango Garden,109.6\n1260,2,0,Mango Garden,81.1\n1200,2,2,Station Road,71.4\n1020,2,1,Lake View,62.2\n1270,2,9,Kaveri Nagar,81.6\n710,2,21,Mango Garden,36.5\n1350,2,2,Lake View,91.4\n1140,2,13,Mango Garden,63.3\n650,1,15,Lake View,35.4\n1100,2,18,Kaveri Nagar,71.9\n1810,3,0,Mango Garden,114.2\n1340,2,16,Station Road,74.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 18.18 4.11 -2.67\nlam 0.5: 9.66 8.05 -2.50",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,15,Station Road,80.3\n1510,3,21,Station Road,83.7\n1330,3,16,Mango Garden,81.7\n1140,2,9,Station Road,62.1\n820,1,17,Station Road,41.6\n630,1,15,Station Road,29.2\n1710,4,17,Mango Garden,99.6\n1240,2,2,Station Road,75.1\n840,2,23,Station Road,42.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 27.57 0.94 -0.91\nlam 0.5: 12.23 9.96 0.52",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,3,Mango Garden,89.5\n1120,2,7,Kaveri Nagar,60.9\n1960,4,14,Lake View,117.5\n990,2,3,Station Road,64.3\n1960,3,13,Mango Garden,106.9\n640,1,14,Lake View,43.6\n570,1,7,Station Road,27.0\n1610,3,17,Kaveri Nagar,106.8\n760,1,1,Kaveri Nagar,56.2\n940,2,13,Station Road,48.2\n990,2,22,Station Road,53.8\n1450,3,24,Mango Garden,80.4\n1470,3,22,Mango Garden,84.7\n1990,4,23,Kaveri Nagar,124.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 16.88 1.52 -4.42\nlam 0.5: 8.31 6.16 -4.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n880,1,5,Mango Garden,53.9\n1480,3,2,Kaveri Nagar,97.7\n1340,3,7,Station Road,74.2\n1310,3,2,Lake View,93.3\n1740,4,8,Kaveri Nagar,113.4\n1480,3,5,Station Road,91.2\n930,2,22,Lake View,52.2\n1060,2,16,Station Road,58.3\n1400,2,7,Lake View,88.8\n1430,3,19,Mango Garden,80.4\n730,1,20,Kaveri Nagar,43.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: 26.90 -1.44 -0.08\nlam 0.5: 12.14 8.06 -0.08",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n860,2,20,Lake View,38.3\n720,1,2,Lake View,37.9\n1590,3,18,Station Road,75.4\n990,2,24,Kaveri Nagar,43.8\n550,1,24,Lake View,27.1\n1630,3,8,Lake View,92.1\n1320,3,18,Station Road,59.8\n1360,2,18,Lake View,66.6\n920,1,7,Station Road,41.5\n1030,2,2,Station Road,44.8\n1560,3,19,Lake View,81.8\n1900,4,23,Lake View,118.3\n1640,3,18,Station Road,82.9\n870,2,1,Mango Garden,36.3\n1460,3,0,Lake View,77.1\n1770,3,7,Kaveri Nagar,104.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With lam 0.5 the big area weight is pulled down hard; bedrooms rise with area, so part of its effect moves to bedrooms. The total size of the weights still falls: lam 0: 19.08 -2.05 -1.79 ; lam 0.5: 7.59 5.27 1.88."
+    },
+    {
+     "test": 1,
+     "why": "With lam 0.5 the big area weight is pulled down hard; bedrooms rise with area, so part of its effect moves to bedrooms. The total size of the weights still falls: lam 0: 23.14 -1.81 -2.34 ; lam 0.5: 10.66 5.54 -4.44."
+    },
+    {
+     "test": 2,
+     "why": "With lam 0.5 the big area weight is pulled down hard; bedrooms rise with area, so part of its effect moves to bedrooms. The total size of the weights still falls: lam 0: 18.18 4.11 -2.67 ; lam 0.5: 9.66 8.05 -2.50."
+    }
+   ],
+   "hints": {
+    "idea": "X @ w gives every row's weighted sum at once; X.T @ error / n gives mean(error * column) for every column at once. The penalty adds 2 * lam * w to all weights together.",
+    "approach": "A function descend(lam) with w = np.zeros(3), b = 0.0 and the loop. Return w.",
+    "outline": "for _ in range(3000): error = X @ w + b - y; dw = 2 * X.T @ error / len(y) + 2 * lam * w; db = 2 * np.mean(error); w = w - 0.05 * dw; b = b - 0.05 * db."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and standardise the three feature columns.",
+     "Write descend(lam) starting from w = np.zeros(3), b = 0.0.",
+     "Each step: error = X @ w + b - y, then dw (with + 2 * lam * w) and db.",
+     "Update w and b, 3000 times, and return w.",
+     "Print the weights for lam 0 and lam 0.5 with 2 decimals."
+    ],
+    "why": "This is the 4.1 penalty on many features at once, the same loop as 3.3 written with matrix products. Ridge (4.2) finds the same kind of shrunk weights directly. O(steps * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = StandardScaler().fit_transform(flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]])\ny = flats[\"price_lakh\"].to_numpy()\n\n\ndef descend(lam):\n    w, b = np.zeros(3), 0.0\n    for _ in range(3000):\n        error = X @ w + b - y\n        dw = 2 * X.T @ error / len(y) + 2 * lam * w\n        db = 2 * np.mean(error)\n        w = w - 0.05 * dw\n        b = b - 0.05 * db\n    return w\n\n\nfor lam in [0, 0.5]:\n    w = descend(lam)\n    print(f\"lam {lam}: {w[0]:.2f} {w[1]:.2f} {w[2]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = StandardScaler().fit_transform(flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]])\ny = flats[\"price_lakh\"].to_numpy()\n\n\ndef descend(lam):\n    w, b = np.zeros(3), 0.0\n    # 3000 steps of penalised gradient descent\n    return w\n\n\nfor lam in [0, 0.5]:\n    w = descend(lam)\n    print(f\"lam {lam}: {w[0]:.2f} {w[1]:.2f} {w[2]:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing dw = 2 * np.mean(error * X) for a table X.",
+    "why": "That averages over every cell and gives one number. X.T @ error / len(y) gives one gradient per column."
+   }
+  },
+  {
+   "id": "ml-4-1-q10",
+   "display": "4.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Choose lam on validation rows",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, locality one-hot encoded with pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True); y = price_lakh as a numpy array. Split with train_test_split(X, y, test_size=0.3, random_state=1) into training and validation rows. Fit StandardScaler on the training rows only and transform both.\nFor lam in 0, 0.05, 0.2, 1 (in this order) run penalised gradient descent on the training rows: w = zeros, b = 0, learning rate 0.05, 3000 steps, dw = 2 * X.T @ error / n + 2 * lam * w, db = 2 * np.mean(error). Print lam <lam>: validation MSE <mse> (2 decimals) for each, then best lam: <lam> (the lowest validation MSE).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,14,Station Road,50.2\n830,1,13,Lake View,47.8\n1440,3,12,Mango Garden,85.9\n1390,3,12,Lake View,86.8\n1980,4,1,Lake View,136.5\n870,2,21,Station Road,32.5\n1550,3,18,Station Road,88.8\n1740,3,5,Mango Garden,96.6\n1870,4,8,Mango Garden,120.5\n710,1,20,Kaveri Nagar,39.5\n580,1,5,Mango Garden,35.3\n1180,3,24,Kaveri Nagar,63.4\n1160,2,18,Kaveri Nagar,79.7\n1610,3,1,Lake View,107.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lam 0: validation MSE 175.29\nlam 0.05: validation MSE 178.90\nlam 0.2: validation MSE 227.47\nlam 1: validation MSE 292.58\nbest lam: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,14,Station Road,50.2\n830,1,13,Lake View,47.8\n1440,3,12,Mango Garden,85.9\n1390,3,12,Lake View,86.8\n1980,4,1,Lake View,136.5\n870,2,21,Station Road,32.5\n1550,3,18,Station Road,88.8\n1740,3,5,Mango Garden,96.6\n1870,4,8,Mango Garden,120.5\n710,1,20,Kaveri Nagar,39.5\n580,1,5,Mango Garden,35.3\n1180,3,24,Kaveri Nagar,63.4\n1160,2,18,Kaveri Nagar,79.7\n1610,3,1,Lake View,107.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: validation MSE 194.68\nlam 0.05: validation MSE 111.53\nlam 0.2: validation MSE 213.85\nlam 1: validation MSE 334.76\nbest lam: 0.05",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,24,Kaveri Nagar,33.4\n1160,2,8,Mango Garden,70.2\n1720,3,21,Mango Garden,101.9\n1550,3,0,Station Road,107.1\n610,1,25,Mango Garden,28.0\n1050,2,22,Kaveri Nagar,59.0\n1860,3,21,Station Road,106.3\n570,1,25,Lake View,30.3\n1970,4,3,Kaveri Nagar,119.9\n1870,3,8,Station Road,116.2\n1770,3,17,Lake View,93.3\n840,1,11,Mango Garden,33.4\n1840,4,10,Station Road,108.1\n1320,3,13,Station Road,72.1\n1090,2,12,Kaveri Nagar,62.6\n1310,2,25,Station Road,69.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: validation MSE 122.06\nlam 0.05: validation MSE 132.86\nlam 0.2: validation MSE 173.43\nlam 1: validation MSE 344.41\nbest lam: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,12,Mango Garden,90.3\n1330,2,11,Station Road,74.2\n1640,3,13,Mango Garden,87.7\n1200,2,16,Mango Garden,62.8\n1190,2,7,Lake View,66.5\n1870,4,2,Kaveri Nagar,121.8\n1370,3,4,Lake View,96.0\n1070,2,20,Kaveri Nagar,68.0\n1820,3,8,Station Road,103.3\n780,2,14,Kaveri Nagar,55.0\n570,1,15,Station Road,21.6\n1020,2,16,Station Road,68.3\n1270,2,8,Mango Garden,73.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: validation MSE 78.86\nlam 0.05: validation MSE 76.20\nlam 0.2: validation MSE 69.40\nlam 1: validation MSE 117.68\nbest lam: 0.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,15,Station Road,28.1\n670,1,8,Kaveri Nagar,51.4\n1440,3,23,Kaveri Nagar,81.8\n1900,4,19,Lake View,109.1\n1870,4,1,Kaveri Nagar,124.0\n1670,3,25,Station Road,77.4\n1860,3,9,Mango Garden,112.5\n1430,3,7,Mango Garden,84.4\n1160,2,2,Station Road,60.6\n630,1,12,Station Road,36.2\n1620,3,24,Mango Garden,94.6\n1420,3,16,Kaveri Nagar,76.8\n1160,2,9,Kaveri Nagar,76.8\n1660,3,16,Station Road,92.0\n1270,2,9,Kaveri Nagar,78.2\n630,1,4,Kaveri Nagar,55.7\n1190,2,16,Kaveri Nagar,67.2\n1330,3,13,Station Road,76.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: validation MSE 191.80\nlam 0.05: validation MSE 164.22\nlam 0.2: validation MSE 111.01\nlam 1: validation MSE 48.05\nbest lam: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,23,Kaveri Nagar,88.9\n860,1,1,Lake View,58.6\n1820,4,25,Mango Garden,93.4\n1250,3,25,Lake View,81.5\n1830,4,10,Kaveri Nagar,128.9\n1910,4,9,Lake View,123.9\n1890,3,25,Kaveri Nagar,113.4\n1400,3,5,Lake View,88.1\n1140,2,1,Kaveri Nagar,72.8\n930,2,13,Mango Garden,51.1\n1030,2,19,Station Road,63.9\n1560,3,7,Kaveri Nagar,114.9\n1490,3,9,Station Road,76.8\n1820,3,17,Mango Garden,100.0\n880,1,18,Lake View,43.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: validation MSE 33.11\nlam 0.05: validation MSE 83.38\nlam 0.2: validation MSE 197.04\nlam 1: validation MSE 556.32\nbest lam: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,9,Mango Garden,99.6\n1240,3,0,Kaveri Nagar,82.4\n1790,3,8,Station Road,104.9\n930,2,6,Kaveri Nagar,60.8\n1030,2,6,Mango Garden,61.7\n1700,3,22,Station Road,89.6\n910,1,16,Station Road,42.5\n1070,2,7,Station Road,47.7\n1890,3,18,Station Road,102.6\n900,1,0,Lake View,61.9\n2000,4,10,Kaveri Nagar,128.1\n1190,3,22,Station Road,60.6\n600,1,2,Kaveri Nagar,40.0\n630,1,22,Station Road,12\n1860,3,2,Station Road,101.2\n630,1,3,Lake View,43.7\n950,1,23,Station Road,41.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "lam is chosen like the degree in 3.5: on rows the model did not learn from. Too small lets the weights chase noise, too big squeezes out real effects: best lam: 0."
+    },
+    {
+     "test": 1,
+     "why": "lam is chosen like the degree in 3.5: on rows the model did not learn from. Too small lets the weights chase noise, too big squeezes out real effects: best lam: 0.05."
+    },
+    {
+     "test": 2,
+     "why": "lam is chosen like the degree in 3.5: on rows the model did not learn from. Too small lets the weights chase noise, too big squeezes out real effects: best lam: 0."
+    }
+   ],
+   "hints": {
+    "idea": "lam is not learned by gradient descent; you choose it. Train once per lam and keep the one that does best on validation rows (1.4).",
+    "approach": "Scale with a StandardScaler fitted on X_train. A function descend(lam) returns w and b; score each on the validation rows.",
+    "outline": "sc = StandardScaler().fit(X_train); A = sc.transform(X_train); V = sc.transform(X_val); for lam in [0, 0.05, 0.2, 1]: w, b = descend(lam); mse = np.mean((V @ w + b - y_val) ** 2); keep the best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, one-hot encode locality, split with random_state=1.",
+     "Fit StandardScaler on the training rows; transform training and validation rows.",
+     "Write descend(lam) as in problem 9, for any number of columns (np.zeros(A.shape[1])).",
+     "For each lam: train, then work out the validation MSE and print it.",
+     "Print the lam with the lowest validation MSE."
+    ],
+    "why": "The penalty strength is a setting you tune, never something you set by looking at the test rows. Validation rows keep the test rows clean. O(k * steps * n * p) for k values of lam."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"].to_numpy()\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=1)\nscaler = StandardScaler().fit(X_train)\nA = scaler.transform(X_train)\nV = scaler.transform(X_val)\n\n\ndef descend(lam):\n    w, b = np.zeros(A.shape[1]), 0.0\n    for _ in range(3000):\n        error = A @ w + b - y_train\n        w = w - 0.05 * (2 * A.T @ error / len(y_train) + 2 * lam * w)\n        b = b - 0.05 * 2 * np.mean(error)\n    return w, b\n\n\nbest, best_mse = None, None\nfor lam in [0, 0.05, 0.2, 1]:\n    w, b = descend(lam)\n    mse = np.mean((V @ w + b - y_val) ** 2)\n    print(f\"lam {lam}: validation MSE {mse:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse = lam, mse\nprint(\"best lam:\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"].to_numpy()\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=1)\n# scale, then train once per lam and score each on the validation rows\n"
+   },
+   "mistake": {
+    "text": "Fitting the StandardScaler on all rows before the split.",
+    "why": "Then the validation rows' mean and spread leak into training (2.7). Fit the scaler on the training rows only."
+   }
+  },
+  {
+   "id": "ml-4-1-q11",
+   "display": "Assignment 4.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Does a penalty help these flats?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some prices are missing: drop those rows first (2.2). X is every other column, locality one-hot encoded with pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True); y = price_lakh as a numpy array. Split with train_test_split(X, y, test_size=0.3, random_state=42); fit StandardScaler on the training rows and transform both.\nTrain by penalised gradient descent (w = zeros, b = 0, learning rate 0.05, 3000 steps, dw = 2 * X.T @ error / n + 2 * lam * w, db = 2 * np.mean(error)) with lam = 0 and lam = 0.1. For each print lam <lam>: test MSE <mse> L2 size <sum of w squared> (both with exactly 2 decimals), then a last line: penalty helps if the lam 0.1 test MSE is lower, else penalty does not help.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,114.2\n1300,2,2,Kaveri Nagar,83.2\n640,1,7,Lake View,45.8\n830,1,6,Station Road,45.5\n1290,2,10,Lake View,78.5\n840,2,0,Mango Garden,\n1570,3,4,Lake View,113.0\n670,2,25,Kaveri Nagar,32.8\n620,1,22,Kaveri Nagar,31.0\n1250,2,11,Mango Garden,73.7\n1130,2,10,Station Road,59.3\n1160,2,22,Mango Garden,62.8\n1010,2,9,Station Road,54.0\n590,1,17,Mango Garden,26.9\n1650,3,23,Kaveri Nagar,\n1560,3,5,Kaveri Nagar,108.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lam 0: test MSE 40.00 L2 size 340.41\nlam 0.1: test MSE 67.30 L2 size 269.62\npenalty does not help",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,114.2\n1300,2,2,Kaveri Nagar,83.2\n640,1,7,Lake View,45.8\n830,1,6,Station Road,45.5\n1290,2,10,Lake View,78.5\n840,2,0,Mango Garden,\n1570,3,4,Lake View,113.0\n670,2,25,Kaveri Nagar,32.8\n620,1,22,Kaveri Nagar,31.0\n1250,2,11,Mango Garden,73.7\n1130,2,10,Station Road,59.3\n1160,2,22,Mango Garden,62.8\n1010,2,9,Station Road,54.0\n590,1,17,Mango Garden,26.9\n1650,3,23,Kaveri Nagar,\n1560,3,5,Kaveri Nagar,108.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: test MSE 58.20 L2 size 440.13\nlam 0.1: test MSE 31.20 L2 size 315.59\npenalty helps",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,15,Station Road,57.5\n1040,2,11,Kaveri Nagar,69.7\n1330,3,23,Station Road,65.1\n1680,3,14,Kaveri Nagar,105.9\n980,2,10,Kaveri Nagar,60.3\n1720,3,12,Lake View,98.4\n1760,3,14,Kaveri Nagar,117.1\n1680,3,22,Station Road,100.6\n1380,2,8,Kaveri Nagar,84.9\n800,2,11,Kaveri Nagar,52.1\n1290,2,1,Kaveri Nagar,84.6\n670,1,13,Mango Garden,39.0\n1470,3,6,Station Road,80.2\n580,1,9,Kaveri Nagar,\n1640,4,4,Kaveri Nagar,106.7\n1750,4,10,Mango Garden,115.2\n980,2,10,Kaveri Nagar,65.6\n1450,3,22,Mango Garden,89.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: test MSE 109.61 L2 size 765.70\nlam 0.1: test MSE 30.43 L2 size 352.61\npenalty helps",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,2,1,Kaveri Nagar,64.9\n1200,2,13,Lake View,71.8\n1650,3,3,Lake View,97.6\n1000,2,23,Mango Garden,45.5\n1190,2,12,Mango Garden,79.6\n1090,2,4,Station Road,74.2\n640,2,17,Kaveri Nagar,49.1\n580,1,0,Mango Garden,32.2\n610,1,12,Lake View,27.4\n930,2,7,Station Road,\n1320,2,18,Mango Garden,\n660,1,24,Kaveri Nagar,34.4\n1990,4,1,Kaveri Nagar,131.5\n1280,2,11,Station Road,72.8\n1330,3,8,Lake View,84.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: test MSE 103.95 L2 size 1161.62\nlam 0.1: test MSE 33.37 L2 size 512.78\npenalty helps",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1360,3,10,Station Road,84.3\n1350,3,25,Station Road,67.6\n1160,2,11,Station Road,54.2\n1470,2,24,Mango Garden,\n690,1,23,Mango Garden,\n1070,2,18,Kaveri Nagar,66.7\n1200,2,2,Lake View,79.1\n940,2,12,Station Road,49.2\n1490,3,23,Mango Garden,84.9\n1910,4,17,Mango Garden,111.2\n770,2,7,Mango Garden,53.8\n910,2,16,Lake View,54.1\n1470,3,22,Lake View,89.5\n1860,3,22,Kaveri Nagar,109.6\n1860,3,11,Kaveri Nagar,129.2\n550,1,1,Kaveri Nagar,47.5\n1440,3,6,Station Road,73.3\n760,2,14,Kaveri Nagar,42.2\n1020,2,23,Lake View,71.5\n630,1,1,Station Road,34.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: test MSE 138.47 L2 size 347.15\nlam 0.1: test MSE 104.74 L2 size 223.35\npenalty helps",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,23,Kaveri Nagar,75.4\n1000,2,16,Mango Garden,52.1\n810,1,6,Kaveri Nagar,47.8\n1680,3,13,Station Road,101.9\n930,1,8,Lake View,40.0\n1130,2,20,Lake View,59.3\n800,2,2,Station Road,\n850,1,17,Station Road,39.0\n1350,3,9,Lake View,87.4\n1040,2,19,Lake View,56.3\n1090,2,18,Station Road,40.9\n1610,3,12,Station Road,\n1420,2,4,Lake View,82.3\n1960,4,1,Lake View,\n1380,3,4,Mango Garden,86.7\n1810,3,17,Station Road,109.3\n1000,2,0,Kaveri Nagar,65.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lam 0: test MSE 6.85 L2 size 532.29\nlam 0.1: test MSE 19.11 L2 size 307.97\npenalty does not help",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,2,2,Station Road,74.4\n1110,2,23,Lake View,63.9\n1770,3,4,Lake View,\n1870,4,15,Lake View,116.0\n900,2,18,Kaveri Nagar,55.5\n830,2,5,Mango Garden,53.9\n1140,2,7,Lake View,72.0\n1600,3,15,Lake View,\n1730,4,5,Station Road,107.2\n560,1,23,Kaveri Nagar,33.4\n960,2,24,Station Road,44.8\n1670,3,19,Lake View,98.8\n1670,3,1,Mango Garden,104.9\n1120,2,3,Station Road,63.8\n1890,4,8,Mango Garden,116.0\n880,2,6,Kaveri Nagar,65.0\n640,1,8,Lake View,40.6\n910,2,12,Station Road,45.1\n1550,3,3,Mango Garden,91.7\n1560,3,17,Station Road,85.6\n1370,2,6,Station Road,80.5\n1150,2,16,Station Road,62.7\n850,1,23,Station Road,36.2\n1560,3,12,Station Road,92.7\n1670,3,8,Kaveri Nagar,106.9\n870,1,21,Lake View,42.8\n830,2,20,Lake View,51.2\n1690,3,1,Station Road,103.0\n1430,3,16,Lake View,85.1\n1890,4,3,Mango Garden,116.6\n770,2,19,Lake View,49.4\n800,1,8,Station Road,42.1\n890,2,20,Lake View,55.3\n1430,3,11,Station Road,76.5\n1560,3,19,Station Road,87.6\n1610,3,1,Kaveri Nagar,108.7\n670,1,8,Kaveri Nagar,42.4\n1080,2,25,Lake View,57.0\n700,1,21,Mango Garden,33.2\n1440,3,25,Station Road,70.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The penalised weights are always smaller (a lower L2 size); whether that helps depends on how much noise the plain weights had learned: penalty does not help."
+    },
+    {
+     "test": 1,
+     "why": "The penalised weights are always smaller (a lower L2 size); whether that helps depends on how much noise the plain weights had learned: penalty helps."
+    },
+    {
+     "test": 2,
+     "why": "The penalised weights are always smaller (a lower L2 size); whether that helps depends on how much noise the plain weights had learned: penalty helps."
+    }
+   ],
+   "hints": {
+    "idea": "This joins cleaning (2.2), encoding (2.4), scaling on training rows (2.5), gradient descent (3.3) and this lesson's penalty, then judges it on test rows.",
+    "approach": "dropna(subset=[\"price_lakh\"]), get_dummies, split, scale. One function trains for a given lam; score both lam values on the test rows and compare.",
+    "outline": "for lam in [0, 0.1]: w, b = descend(lam); mse = np.mean((T @ w + b - y_test) ** 2); print(f\"lam {lam}: test MSE {mse:.2f} L2 size {np.sum(w ** 2):.2f}\"); then compare the two MSEs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and drop rows with a missing price.",
+     "One-hot encode locality, make y a numpy array, split with random_state=42.",
+     "Fit StandardScaler on the training rows; transform training and test rows.",
+     "Train with lam 0 and lam 0.1; print each test MSE and L2 size.",
+     "Print penalty helps or penalty does not help."
+    ],
+    "why": "Regularisation is a trade: a little more training error for steadier weights. Only unseen rows can say whether the trade paid off for this data. O(steps * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nflats = flats.dropna(subset=[\"price_lakh\"])\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"].to_numpy()\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)\nscaler = StandardScaler().fit(X_train)\nA = scaler.transform(X_train)\nT = scaler.transform(X_test)\n\n\ndef descend(lam):\n    w, b = np.zeros(A.shape[1]), 0.0\n    for _ in range(3000):\n        error = A @ w + b - y_train\n        w = w - 0.05 * (2 * A.T @ error / len(y_train) + 2 * lam * w)\n        b = b - 0.05 * 2 * np.mean(error)\n    return w, b\n\n\nmses = []\nfor lam in [0, 0.1]:\n    w, b = descend(lam)\n    mse = np.mean((T @ w + b - y_test) ** 2)\n    mses.append(mse)\n    print(f\"lam {lam}: test MSE {mse:.2f} L2 size {np.sum(w ** 2):.2f}\")\nprint(\"penalty helps\" if mses[1] < mses[0] else \"penalty does not help\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\n# drop missing prices, encode, split, scale, train with lam 0 and 0.1, compare on the test rows\n"
+   },
+   "mistake": {
+    "text": "Expecting the penalty to lower the training MSE.",
+    "why": "It never does: the penalty trades a little training fit for smaller, steadier weights. Judge it on test rows."
+   }
+  }
+ ]
+}

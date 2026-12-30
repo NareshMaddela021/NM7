@@ -1,0 +1,1118 @@
+{
+ "lesson": "ml-4-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A dial between Ridge and Lasso: at one end every weight is shrunk and kept, at the other weak ones drop to zero; Elastic Net sits in between."
+  },
+  "example": "Arjun's flat model has area in square feet and in square metres. Lasso keeps one at random; Elastic Net keeps both, shares the weight, and still drops a useless column.",
+  "name": "Elastic Net",
+  "definition": "Linear regression with a mix of the Lasso (L1) and Ridge (L2) penalties: alpha sets the strength, l1_ratio the mix.",
+  "usedIn": "Models with groups of related features: weather readings for crop yields, monthly and yearly bills for telecom churn, credit history fields for loan approval."
+ },
+ "questions": [
+  {
+   "id": "ml-4-4-q1",
+   "display": "4.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Your first Elastic Net",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh. Fit a Pipeline of StandardScaler() and ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6) (steps \"scale\" and \"net\") on all rows.\nPrint one line per feature in X's column order: <column>: <weight>, then intercept: <intercept>, all with exactly 2 decimals (a weight of exactly 0 prints as 0.00).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n850,2,12,Lake View,52.3\n1670,3,0,Kaveri Nagar,112.4\n1190,3,3,Station Road,71.1\n1280,2,23,Lake View,61.1\n1130,2,6,Station Road,61.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: 10.92\nbedrooms: 6.06\nage_years: -4.10\nintercept: 73.97",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n850,2,12,Lake View,52.3\n1670,3,0,Kaveri Nagar,112.4\n1190,3,3,Station Road,71.1\n1280,2,23,Lake View,61.1\n1130,2,6,Station Road,61.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 12.71\nbedrooms: 9.75\nage_years: -6.18\nintercept: 88.97",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,17,Mango Garden,40.5\n1880,4,13,Lake View,118.0\n1940,3,0,Lake View,126.0\n1790,3,3,Lake View,114.5\n1350,3,18,Mango Garden,79.2\n580,1,16,Kaveri Nagar,33.5\n1570,3,24,Station Road,87.4\n1570,3,11,Kaveri Nagar,97.2\n1970,4,4,Lake View,129.9\n1140,2,6,Lake View,74.8\n1990,4,20,Station Road,107.8\n1090,2,9,Lake View,58.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 13.11\nbedrooms: 12.94\nage_years: -2.09\nintercept: 69.79",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1680,3,6,Mango Garden,110.2\n1670,3,13,Mango Garden,93.6\n600,1,0,Station Road,32.6\n1540,3,24,Mango Garden,88.7\n560,1,22,Mango Garden,21.1\n1880,3,24,Station Road,96.1\n1460,3,13,Station Road,85.8\n660,1,19,Station Road,30.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 9.13\nbedrooms: 6.05\nage_years: -3.20\nintercept: 67.51",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,7,Lake View,85.1\n1010,2,11,Kaveri Nagar,70.8\n1720,3,10,Kaveri Nagar,120.4\n1660,3,17,Station Road,86.4\n990,2,21,Mango Garden,60.0\n810,1,10,Lake View,58.9\n670,1,25,Station Road,32.7\n1140,3,21,Lake View,76.2\n830,1,25,Mango Garden,33.4\n1010,2,5,Kaveri Nagar,67.9\n1220,3,3,Lake View,78.6\n740,1,3,Kaveri Nagar,46.7\n910,1,21,Kaveri Nagar,58.7\n1030,2,3,Mango Garden,69.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 10.96\nbedrooms: 8.34\nage_years: 0.00\nintercept: 68.42",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,23,Kaveri Nagar,101.0\n1320,2,17,Lake View,73.7\n710,1,10,Station Road,38.7\n1810,4,15,Mango Garden,104.1\n1570,3,1,Station Road,99.2\n930,1,21,Mango Garden,42.8\n950,2,8,Station Road,53.7\n980,2,5,Station Road,51.9\n1080,2,13,Station Road,50.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 11.69\nbedrooms: 6.99\nage_years: -1.46\nintercept: 55.61",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,2,1,Station Road,38.2\n870,2,24,Mango Garden,33.0\n650,2,1,Station Road,32.2\n780,1,18,Station Road,28.9\n1220,2,5,Lake View,56.2\n1010,2,7,Lake View,54.9\n1340,3,12,Kaveri Nagar,68.9\n630,1,1,Kaveri Nagar,34.0\n1230,2,14,Station Road,55.8\n750,2,1,Lake View,40.0\n890,1,16,Kaveri Nagar,36.1\n1630,3,1,Lake View,94.7\n1590,3,23,Lake View,86.2\n1740,3,5,Lake View,105.4\n940,2,12,Station Road,37.3\n1620,3,5,Lake View,87.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Half of the penalty is Lasso's (it subtracts) and half Ridge's (it shrinks by a share), so the weights are smaller than plain regression's and area and bedrooms share the effect: area_sqft: 10.92, bedrooms: 6.06, age_years: -4.10, intercept: 73.97."
+    },
+    {
+     "test": 1,
+     "why": "Half of the penalty is Lasso's (it subtracts) and half Ridge's (it shrinks by a share), so the weights are smaller than plain regression's and area and bedrooms share the effect: area_sqft: 12.71, bedrooms: 9.75, age_years: -6.18, intercept: 88.97."
+    },
+    {
+     "test": 2,
+     "why": "Half of the penalty is Lasso's (it subtracts) and half Ridge's (it shrinks by a share), so the weights are smaller than plain regression's and area and bedrooms share the effect: area_sqft: 13.11, bedrooms: 12.94, age_years: -2.09, intercept: 69.79."
+    }
+   ],
+   "hints": {
+    "idea": "ElasticNet is used like Ridge and Lasso, with one more setting: l1_ratio, the share of the penalty that is Lasso's.",
+    "approach": "model = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6))]).fit(X, y); net = model.named_steps[\"net\"].",
+    "outline": "for col, w in zip(X.columns, net.coef_): print(f\"{col}: {w + 0.0:.2f}\"); print(f\"intercept: {net.intercept_:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make X (three columns) and y.",
+     "Build the Pipeline with StandardScaler and ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6) and fit on all rows.",
+     "Print each weight with its column name.",
+     "Print the intercept."
+    ],
+    "why": "Elastic Net has the same interface as every regressor so far. As with Lasso, tol=1e-6 makes the solver finish exactly; + 0.0 turns -0.0 into 0.0 for printing. O(iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6))])\nmodel.fit(X, y)\nnet = model.named_steps[\"net\"]\nfor col, w in zip(X.columns, net.coef_):\n    print(f\"{col}: {w + 0.0:.2f}\")\nprint(f\"intercept: {net.intercept_:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# fit StandardScaler + ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6) and print each weight and the intercept\n"
+   },
+   "mistake": {
+    "text": "Writing ElasticNet(1, 0.5) and hoping the second number is l1_ratio.",
+    "why": "Name the settings: ElasticNet(alpha=1, l1_ratio=0.5). Named arguments say what each number means."
+   }
+  },
+  {
+   "id": "ml-4-4-q2",
+   "display": "4.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "l1_ratio = 1 is Lasso",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Fit two Pipelines on all rows, each StandardScaler() then ElasticNet(alpha=2, l1_ratio=1.0, tol=1e-6) or Lasso(alpha=2, tol=1e-6).\nPrint net: <weights> and lasso: <weights> (every weight in X's column order with exactly 2 decimals, separated by spaces), then same: yes if every pair of weights differs by less than 0.001, else same: no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n790,1,11,Lake View,53.3\n1130,2,25,Kaveri Nagar,66.7\n670,2,16,Station Road,39.3\n860,2,8,Mango Garden,53.7\n1160,2,25,Mango Garden,63.2\n1100,2,11,Mango Garden,59.0\n960,2,4,Mango Garden,60.2\n1160,2,19,Lake View,63.6\n1550,3,2,Mango Garden,100.7\n1570,3,15,Lake View,95.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "net: 18.08 1.94 -0.39 0.12 0.00 0.00\nlasso: 18.08 1.94 -0.39 0.12 0.00 0.00\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n790,1,11,Lake View,53.3\n1130,2,25,Kaveri Nagar,66.7\n670,2,16,Station Road,39.3\n860,2,8,Mango Garden,53.7\n1160,2,25,Mango Garden,63.2\n1100,2,11,Mango Garden,59.0\n960,2,4,Mango Garden,60.2\n1160,2,19,Lake View,63.6\n1550,3,2,Mango Garden,100.7\n1570,3,15,Lake View,95.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 19.75 0.00 -0.76 0.00 0.00 0.00\nlasso: 19.75 0.00 -0.76 0.00 0.00 0.00\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,4,Mango Garden,51.9\n1040,2,14,Kaveri Nagar,67.2\n870,2,7,Mango Garden,57.6\n1630,3,2,Lake View,106.7\n1670,4,19,Station Road,99.4\n1550,3,23,Lake View,87.7\n1170,2,11,Kaveri Nagar,75.5\n1630,3,9,Lake View,101.6\n1250,2,19,Kaveri Nagar,74.9\n690,1,15,Kaveri Nagar,40.1\n1780,3,21,Kaveri Nagar,101.8\n1680,3,10,Mango Garden,98.9\n1970,4,13,Lake View,123.4\n1000,2,17,Lake View,54.5\n1580,3,19,Lake View,91.5\n1790,3,24,Station Road,97.7\n1930,4,4,Station Road,113.4\n1370,2,6,Kaveri Nagar,90.3\n1280,3,10,Mango Garden,69.2\n1840,3,11,Station Road,105.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 23.60 0.90 -2.06 0.00 0.00 -2.12\nlasso: 23.60 0.90 -2.06 0.00 0.00 -2.12\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,22,Kaveri Nagar,74.9\n1550,3,6,Station Road,86.9\n1450,3,11,Lake View,95.7\n1970,4,7,Station Road,107.9\n1120,2,11,Station Road,68.1\n1760,3,10,Kaveri Nagar,116.4\n1820,3,13,Kaveri Nagar,102.2\n1660,3,0,Mango Garden,101.6\n1230,2,14,Station Road,64.0\n760,1,21,Lake View,43.6\n550,1,8,Lake View,37.2\n590,1,24,Station Road,17.7\n1680,4,3,Station Road,103.0\n1190,2,21,Station Road,68.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 23.67 0.00 -2.85 0.00 0.00 -0.62\nlasso: 23.67 0.00 -2.85 0.00 0.00 -0.62\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,17,Lake View,116.8\n1620,4,11,Station Road,91.7\n750,1,9,Mango Garden,46.4\n1860,4,12,Station Road,105.7\n1250,2,6,Lake View,70.5\n1370,3,3,Kaveri Nagar,91.4\n1050,2,3,Kaveri Nagar,74.5\n650,1,21,Mango Garden,28.5\n1040,2,0,Kaveri Nagar,77.6\n930,2,3,Station Road,51.6\n1400,3,9,Station Road,83.2\n1780,3,1,Mango Garden,105.2\n2000,4,0,Mango Garden,131.9\n1460,3,10,Kaveri Nagar,93.9\n1180,2,20,Kaveri Nagar,71.0\n700,1,11,Kaveri Nagar,42.8\n1500,3,5,Mango Garden,90.7\n1510,3,3,Kaveri Nagar,104.0\n820,1,7,Kaveri Nagar,55.5\n1920,3,17,Mango Garden,108.3\n960,2,1,Mango Garden,56.4\n1770,3,17,Mango Garden,102.9\n1540,3,20,Lake View,85.9\n750,2,24,Station Road,35.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 17.53 0.00 -1.29 0.00 0.00 -2.25\nlasso: 17.53 0.00 -1.29 0.00 0.00 -2.25\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1810,4,22,Station Road,100.9\n930,2,20,Lake View,53.5\n1650,4,23,Station Road,87.4\n1430,3,9,Kaveri Nagar,95.8\n990,2,4,Lake View,70.0\n1780,3,2,Mango Garden,108.1\n1210,2,6,Kaveri Nagar,78.7\n1430,3,11,Mango Garden,84.0\n1440,3,17,Mango Garden,83.9\n1290,3,12,Station Road,73.9\n1520,3,5,Lake View,98.2\n1800,4,13,Kaveri Nagar,116.7\n1540,3,15,Kaveri Nagar,100.3\n1150,2,5,Mango Garden,70.2\n1580,3,23,Station Road,80.3\n1870,4,19,Lake View,112.4\n590,1,8,Kaveri Nagar,41.1\n1670,3,4,Kaveri Nagar,109.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 9.03 16.75 0.00 -0.52\nlasso: 9.03 16.75 0.00 -0.52\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,1,Mango Garden,64.1\n820,1,23,Station Road,35.8\n1620,3,24,Station Road,79.0\n1650,3,24,Mango Garden,92.0\n1950,4,16,Mango Garden,123.9\n1330,3,3,Mango Garden,82.8\n1960,4,20,Mango Garden,116.9\n1640,3,6,Station Road,89.8\n1840,4,12,Mango Garden,106.6\n730,1,25,Mango Garden,35.4\n1360,3,13,Station Road,78.0\n1890,4,0,Station Road,116.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With l1_ratio = 1 the whole penalty is the L1 part, alpha * sum(abs(w)), which is exactly Lasso's cost, so the weights match: net: 18.08 1.94 -0.39 0.12 0.00 0.00."
+    },
+    {
+     "test": 1,
+     "why": "With l1_ratio = 1 the whole penalty is the L1 part, alpha * sum(abs(w)), which is exactly Lasso's cost, so the weights match: net: 19.75 0.00 -0.76 0.00 0.00 0.00."
+    },
+    {
+     "test": 2,
+     "why": "With l1_ratio = 1 the whole penalty is the L1 part, alpha * sum(abs(w)), which is exactly Lasso's cost, so the weights match: net: 23.60 0.90 -2.06 0.00 0.00 -2.12."
+    }
+   ],
+   "hints": {
+    "idea": "l1_ratio slides the penalty from Ridge's (0) to Lasso's (1). At 1 Elastic Net is Lasso.",
+    "approach": "A function weights(model) for the Pipeline; then np.all(np.abs(a - b) < 0.001).",
+    "outline": "print(\"net:\", \" \".join(f\"{w + 0.0:.2f}\" for w in net)); same for lasso; print(\"same:\", \"yes\" if np.all(np.abs(net - las) < 0.001) else \"no\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and one-hot encode locality.",
+     "Fit StandardScaler + ElasticNet(alpha=2, l1_ratio=1.0, tol=1e-6).",
+     "Fit StandardScaler + Lasso(alpha=2, tol=1e-6).",
+     "Print both rows of weights and whether they match."
+    ],
+    "why": "Checking the edge case shows what l1_ratio means: Elastic Net is a family that contains Lasso at one end and Ridge-like models near the other. O(iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet, Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\n\n\ndef weights(model):\n    return Pipeline([(\"scale\", StandardScaler()), (\"m\", model)]).fit(X, y).named_steps[\"m\"].coef_\n\n\nnet = weights(ElasticNet(alpha=2, l1_ratio=1.0, tol=1e-6))\nlas = weights(Lasso(alpha=2, tol=1e-6))\nprint(\"net:\", \" \".join(f\"{w + 0.0:.2f}\" for w in net))\nprint(\"lasso:\", \" \".join(f\"{w + 0.0:.2f}\" for w in las))\nprint(\"same:\", \"yes\" if np.all(np.abs(net - las) < 0.001) else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet, Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\n# fit ElasticNet(alpha=2, l1_ratio=1.0, tol=1e-6) and Lasso(alpha=2, tol=1e-6) after scaling, print both and compare\n"
+   },
+   "mistake": {
+    "text": "Thinking l1_ratio = 1 means \"all Ridge\".",
+    "why": "l1_ratio is the L1 (Lasso) share. 1 is pure Lasso; towards 0 it becomes Ridge-like."
+   }
+  },
+  {
+   "id": "ml-4-4-q3",
+   "display": "4.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The Elastic Net penalty by hand",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh. Fit a Pipeline of StandardScaler() and ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6) on all rows and take its weights w.\nElastic Net's penalty has two parts: L1 part = alpha * l1_ratio * sum(abs(w)) and L2 part = 0.5 * alpha * (1 - l1_ratio) * sum(w ** 2). Print L1 part: <value>, L2 part: <value> and penalty: <their sum>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,53.3\n1100,2,17,Kaveri Nagar,68.4\n610,1,22,Station Road,22.9\n1920,4,10,Station Road,112.2\n1140,2,20,Mango Garden,57.2\n1960,4,12,Mango Garden,112.8\n1550,3,0,Lake View,99.9\n890,2,8,Station Road,51.0\n680,1,9,Kaveri Nagar,41.7\n1440,3,9,Kaveri Nagar,98.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "L1 part: 12.69\nL2 part: 65.11\npenalty: 77.80",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,53.3\n1100,2,17,Kaveri Nagar,68.4\n610,1,22,Station Road,22.9\n1920,4,10,Station Road,112.2\n1140,2,20,Mango Garden,57.2\n1960,4,12,Mango Garden,112.8\n1550,3,0,Lake View,99.9\n890,2,8,Station Road,51.0\n680,1,9,Kaveri Nagar,41.7\n1440,3,9,Kaveri Nagar,98.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L1 part: 8.86\nL2 part: 39.69\npenalty: 48.54",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,24,Station Road,99.1\n700,2,4,Station Road,43.8\n1420,2,3,Kaveri Nagar,89.8\n1350,3,5,Lake View,96.5\n620,1,11,Kaveri Nagar,40.2\n1210,3,9,Mango Garden,77.7\n730,2,10,Station Road,39.9\n880,2,15,Station Road,49.1\n1460,3,11,Lake View,91.8\n1500,3,25,Mango Garden,90.7\n1310,2,19,Station Road,66.7\n560,1,1,Kaveri Nagar,48.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L1 part: 8.23\nL2 part: 29.13\npenalty: 37.36",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,18,Station Road,48.4\n820,1,13,Station Road,38.1\n1540,3,7,Mango Garden,93.0\n710,2,20,Mango Garden,39.2\n690,1,3,Station Road,39.4\n850,1,11,Station Road,44.7\n1360,2,16,Mango Garden,75.8\n1010,2,11,Mango Garden,60.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L1 part: 13.69\nL2 part: 78.32\npenalty: 92.02",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,22,Lake View,30.6\n920,2,6,Lake View,66.1\n570,1,5,Kaveri Nagar,28.8\n1910,4,10,Lake View,108.7\n1120,2,13,Kaveri Nagar,67.9\n1150,2,6,Kaveri Nagar,83.2\n570,1,11,Lake View,32.4\n1920,4,12,Station Road,116.7\n1980,4,6,Station Road,133.2\n1780,3,4,Mango Garden,97.6\n600,1,1,Lake View,51.1\n1650,3,2,Station Road,102.5\n770,1,11,Station Road,41.8\n890,2,13,Lake View,79.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L1 part: 14.90\nL2 part: 86.88\npenalty: 101.78",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,1,Kaveri Nagar,85.4\n710,1,25,Station Road,25.2\n1540,3,23,Kaveri Nagar,90.5\n1980,4,24,Station Road,105.9\n1050,2,12,Lake View,63.9\n570,1,18,Lake View,29.2\n1320,2,16,Mango Garden,76.8\n800,1,4,Station Road,43.0\n1970,4,13,Kaveri Nagar,128.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "L1 part: 10.51\nL2 part: 41.88\npenalty: 52.39",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,1,Mango Garden,89.6\n1080,2,6,Mango Garden,47.4\n600,2,22,Kaveri Nagar,26.6\n890,1,13,Lake View,40.1\n1090,2,14,Station Road,41.2\n1520,3,10,Mango Garden,78.1\n1020,2,18,Mango Garden,44.1\n900,2,20,Kaveri Nagar,47.3\n1050,2,25,Kaveri Nagar,39.6\n1480,3,15,Mango Garden,73.4\n1060,2,23,Lake View,41.8\n1820,3,16,Lake View,101.6\n1540,3,7,Lake View,84.7\n1590,3,12,Kaveri Nagar,87.2\n660,1,24,Station Road,26.3\n1670,3,8,Kaveri Nagar,95.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With alpha 1 and l1_ratio 0.5 the L1 part is half the sum of sizes and the L2 part a quarter of the sum of squares: L1 part: 12.69, L2 part: 65.11, penalty: 77.80."
+    },
+    {
+     "test": 1,
+     "why": "With alpha 1 and l1_ratio 0.5 the L1 part is half the sum of sizes and the L2 part a quarter of the sum of squares: L1 part: 8.86, L2 part: 39.69, penalty: 48.54."
+    },
+    {
+     "test": 2,
+     "why": "With alpha 1 and l1_ratio 0.5 the L1 part is half the sum of sizes and the L2 part a quarter of the sum of squares: L1 part: 8.23, L2 part: 29.13, penalty: 37.36."
+    }
+   ],
+   "hints": {
+    "idea": "Elastic Net charges both sizes of 4.1: the L1 size (Lasso's) and the L2 size (Ridge's), mixed by l1_ratio.",
+    "approach": "alpha, ratio = 1, 0.5; l1 = alpha * ratio * np.sum(np.abs(w)); l2 = 0.5 * alpha * (1 - ratio) * np.sum(w ** 2).",
+    "outline": "print(f\"L1 part: {l1:.2f}\"); print(f\"L2 part: {l2:.2f}\"); print(f\"penalty: {l1 + l2:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; fit StandardScaler + ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6).",
+     "Take w = named_steps[...].coef_.",
+     "Work out the L1 part and the L2 part with the formulas.",
+     "Print both and their sum with 2 decimals."
+    ],
+    "why": "Writing the penalty out shows exactly what l1_ratio mixes. The 0.5 in front of the L2 part is scikit-learn's convention, the same one that makes Lasso's cost start with 1 / (2n). O(p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6))]).fit(X, y)\nw = model.named_steps[\"net\"].coef_\nalpha, ratio = 1, 0.5\nl1 = alpha * ratio * np.sum(np.abs(w))\nl2 = 0.5 * alpha * (1 - ratio) * np.sum(w ** 2)\nprint(f\"L1 part: {l1:.2f}\")\nprint(f\"L2 part: {l2:.2f}\")\nprint(f\"penalty: {l1 + l2:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6))]).fit(X, y)\nw = model.named_steps[\"net\"].coef_\n# work out the L1 part, the L2 part and the penalty\n"
+   },
+   "mistake": {
+    "text": "Forgetting the 0.5 in front of the L2 part.",
+    "why": "scikit-learn writes the squared part as 0.5 * alpha * (1 - l1_ratio) * sum(w ** 2); without the 0.5 the number is twice too big."
+   }
+  },
+  {
+   "id": "ml-4-4-q4",
+   "display": "4.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Zeros as l1_ratio grows",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. For l1_ratio in 0.1, 0.5 and 1.0 (in this order) fit a Pipeline of StandardScaler() and ElasticNet(alpha=2, l1_ratio=l1_ratio, tol=1e-6) on all rows. Print one line each: l1_ratio <l1_ratio>: <number of weights that are not 0> of <number of columns> kept.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n1390,3,1,Kaveri Nagar,93.4\n1600,3,4,Kaveri Nagar,101.3\n900,2,16,Station Road,47.3\n1860,4,8,Mango Garden,107.1\n960,2,16,Station Road,51.6\n1540,3,24,Kaveri Nagar,93.4\n1730,4,0,Kaveri Nagar,115.9\n1100,2,25,Lake View,57.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "l1_ratio 0.1: 6 of 6 kept\nl1_ratio 0.5: 6 of 6 kept\nl1_ratio 1.0: 6 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n1390,3,1,Kaveri Nagar,93.4\n1600,3,4,Kaveri Nagar,101.3\n900,2,16,Station Road,47.3\n1860,4,8,Mango Garden,107.1\n960,2,16,Station Road,51.6\n1540,3,24,Kaveri Nagar,93.4\n1730,4,0,Kaveri Nagar,115.9\n1100,2,25,Lake View,57.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "l1_ratio 0.1: 5 of 5 kept\nl1_ratio 0.5: 5 of 5 kept\nl1_ratio 1.0: 4 of 5 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,10,Station Road,55.5\n780,1,23,Kaveri Nagar,44.7\n1420,3,21,Kaveri Nagar,85.3\n820,1,21,Kaveri Nagar,44.5\n1180,2,9,Station Road,61.8\n1210,3,18,Station Road,60.9\n1300,3,2,Kaveri Nagar,85.9\n640,2,13,Lake View,43.2\n1110,2,1,Station Road,68.7\n1430,3,2,Lake View,90.2\n1120,2,3,Lake View,67.6\n1370,2,17,Lake View,78.4\n1200,2,3,Lake View,73.9\n1380,3,7,Kaveri Nagar,97.2\n1110,2,20,Station Road,50.7\n1340,2,14,Kaveri Nagar,79.2\n660,2,23,Kaveri Nagar,43.1\n1610,3,4,Lake View,107.1\n1070,2,6,Kaveri Nagar,65.8\n640,1,23,Kaveri Nagar,40.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "l1_ratio 0.1: 6 of 6 kept\nl1_ratio 0.5: 5 of 6 kept\nl1_ratio 1.0: 4 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,21,Mango Garden,28.5\n1800,4,23,Kaveri Nagar,104.6\n590,1,11,Lake View,32.2\n630,2,4,Kaveri Nagar,53.3\n1140,2,15,Kaveri Nagar,72.4\n1960,4,24,Kaveri Nagar,121.0\n1200,2,15,Kaveri Nagar,72.7\n930,1,16,Mango Garden,50.8\n1240,2,21,Kaveri Nagar,67.9\n810,2,20,Mango Garden,42.9\n1800,4,24,Station Road,103.2\n850,2,21,Station Road,39.5\n1620,3,10,Lake View,107.2\n620,1,17,Station Road,14.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "l1_ratio 0.1: 6 of 6 kept\nl1_ratio 0.5: 5 of 6 kept\nl1_ratio 1.0: 4 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,3,3,Kaveri Nagar,113.0\n920,2,25,Station Road,39.5\n1880,3,13,Lake View,114.5\n800,1,21,Station Road,40.2\n1830,4,18,Kaveri Nagar,113.9\n1790,4,18,Mango Garden,102.4\n1770,3,12,Mango Garden,103.0\n1500,3,4,Mango Garden,86.3\n680,1,23,Lake View,24.6\n1120,3,21,Lake View,69.4\n1720,3,8,Lake View,107.2\n1260,2,8,Mango Garden,69.7\n1980,4,25,Station Road,109.6\n1540,3,4,Mango Garden,95.7\n1350,3,8,Kaveri Nagar,89.5\n1900,4,14,Lake View,119.4\n880,1,12,Station Road,47.6\n1520,3,6,Mango Garden,95.3\n910,2,5,Station Road,50.7\n730,2,18,Kaveri Nagar,49.5\n830,2,7,Mango Garden,48.6\n760,1,10,Station Road,39.9\n1620,3,22,Mango Garden,86.3\n550,1,24,Station Road,21.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "l1_ratio 0.1: 5 of 6 kept\nl1_ratio 0.5: 5 of 6 kept\nl1_ratio 1.0: 2 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,0,Station Road,121.7\n1240,2,14,Lake View,72.6\n720,1,14,Kaveri Nagar,49.2\n960,2,24,Mango Garden,47.6\n1190,2,4,Lake View,75.9\n1240,2,8,Lake View,76.4\n1740,3,10,Mango Garden,103.6\n1130,3,2,Mango Garden,72.1\n910,2,11,Mango Garden,51.6\n1600,3,0,Kaveri Nagar,107.4\n1200,2,23,Kaveri Nagar,68.1\n910,2,25,Kaveri Nagar,55.2\n1340,3,25,Mango Garden,74.2\n1450,3,9,Station Road,86.2\n660,2,6,Station Road,39.4\n1270,3,23,Kaveri Nagar,76.1\n1430,3,10,Station Road,82.5\n1770,3,11,Lake View,107.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "l1_ratio 0.1: 4 of 4 kept\nl1_ratio 0.5: 4 of 4 kept\nl1_ratio 1.0: 4 of 4 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n710,2,8,Station Road,45.4\n1710,3,23,Mango Garden,90.7\n1570,3,23,Station Road,87.8\n1020,2,2,Mango Garden,57.6\n940,2,20,Station Road,48.2\n560,1,19,Station Road,20.1\n1350,3,24,Station Road,71.8\n980,1,19,Station Road,40.2\n1920,4,11,Mango Garden,117.8\n1340,2,1,Mango Garden,72.4\n1070,2,24,Station Road,53.8\n760,1,18,Mango Garden,36.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The bigger the Lasso share, the more weights are pushed to exactly 0; with a small share the model keeps nearly everything, like Ridge: l1_ratio 0.1: 6 of 6 kept, l1_ratio 0.5: 6 of 6 kept, l1_ratio 1.0: 6 of 6 kept."
+    },
+    {
+     "test": 1,
+     "why": "The bigger the Lasso share, the more weights are pushed to exactly 0; with a small share the model keeps nearly everything, like Ridge: l1_ratio 0.1: 5 of 5 kept, l1_ratio 0.5: 5 of 5 kept, l1_ratio 1.0: 4 of 5 kept."
+    },
+    {
+     "test": 2,
+     "why": "The bigger the Lasso share, the more weights are pushed to exactly 0; with a small share the model keeps nearly everything, like Ridge: l1_ratio 0.1: 6 of 6 kept, l1_ratio 0.5: 5 of 6 kept, l1_ratio 1.0: 4 of 6 kept."
+    }
+   ],
+   "hints": {
+    "idea": "l1_ratio is a dial between Ridge-like (keeps all, shrinks) and Lasso (drops).",
+    "approach": "Loop over the ratios, fit a fresh Pipeline, count np.sum(w != 0).",
+    "outline": "for r in [0.1, 0.5, 1.0]: w = ...coef_; print(f\"l1_ratio {r}: {int(np.sum(w != 0))} of {X.shape[1]} kept\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and one-hot encode locality.",
+     "Loop over l1_ratio = 0.1, 0.5, 1.0.",
+     "Fit StandardScaler + ElasticNet(alpha=2, l1_ratio=..., tol=1e-6).",
+     "Count and print the weights that are not 0."
+    ],
+    "why": "The count of kept features as l1_ratio grows shows the mix at work: more L1, more exact zeros. O(k * iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nfor ratio in [0.1, 0.5, 1.0]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=2, l1_ratio=ratio, tol=1e-6))]).fit(X, y)\n    w = model.named_steps[\"net\"].coef_\n    print(f\"l1_ratio {ratio}: {int(np.sum(w != 0))} of {X.shape[1]} kept\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nfor ratio in [0.1, 0.5, 1.0]:\n    kept = 0\n    # fit StandardScaler + ElasticNet(alpha=2, l1_ratio=ratio, tol=1e-6) and count the weights that are not 0\n    print(f\"l1_ratio {ratio}: {kept} of {X.shape[1]} kept\")\n"
+   },
+   "mistake": {
+    "text": "Expecting l1_ratio to change how strong the penalty is overall.",
+    "why": "alpha sets the strength; l1_ratio only splits it between the L1 and the L2 part."
+   }
+  },
+  {
+   "id": "ml-4-4-q5",
+   "display": "4.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Near-copies: Lasso against Elastic Net",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Make X with three columns: area_sqft, area_sqm = (area_sqft * 0.0929).round() (a near-copy in square metres) and age_years; y = price_lakh. Fit two Pipelines on all rows, each StandardScaler() then Lasso(alpha=1, tol=1e-6) or ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6).\nPrint lasso: <three weights> and net: <three weights> (2 decimals, X's column order, a weight of exactly 0 as 0.00), then lasso zeros: <count> and net zeros: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n920,2,0,Kaveri Nagar,69.0\n1070,2,16,Lake View,65.9\n960,2,18,Kaveri Nagar,59.3\n1760,3,5,Lake View,109.3\n1150,2,2,Mango Garden,65.9\n770,2,11,Station Road,45.6\n690,1,15,Kaveri Nagar,46.8\n1140,3,9,Lake View,71.2\n1970,4,21,Mango Garden,111.0\n1540,3,11,Lake View,91.4\n550,1,23,Lake View,30.3\n850,2,14,Mango Garden,53.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lasso: 22.07 0.00 -2.07\nnet: 9.04 9.01 -2.03\nlasso zeros: 1\nnet zeros: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n920,2,0,Kaveri Nagar,69.0\n1070,2,16,Lake View,65.9\n960,2,18,Kaveri Nagar,59.3\n1760,3,5,Lake View,109.3\n1150,2,2,Mango Garden,65.9\n770,2,11,Station Road,45.6\n690,1,15,Kaveri Nagar,46.8\n1140,3,9,Lake View,71.2\n1970,4,21,Mango Garden,111.0\n1540,3,11,Lake View,91.4\n550,1,23,Lake View,30.3\n850,2,14,Mango Garden,53.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 0.00 17.43 -3.14\nnet: 7.06 7.12 -3.52\nlasso zeros: 1\nnet zeros: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n880,1,5,Mango Garden,53.9\n1480,3,2,Kaveri Nagar,97.7\n1340,3,7,Station Road,74.2\n1310,3,2,Lake View,93.3\n1740,4,8,Kaveri Nagar,113.4\n1480,3,5,Station Road,91.2\n930,2,22,Lake View,52.2\n1060,2,16,Station Road,58.3\n1400,2,7,Lake View,88.8\n1430,3,19,Mango Garden,80.4\n730,1,20,Kaveri Nagar,43.0\n1390,3,11,Kaveri Nagar,90.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 21.76 0.00 -3.03\nnet: 8.91 8.84 -2.20\nlasso zeros: 1\nnet zeros: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,21,Kaveri Nagar,35.0\n920,2,13,Lake View,56.4\n970,2,0,Lake View,70.3\n1330,3,18,Mango Garden,70.9\n1910,3,15,Kaveri Nagar,116.5\n1360,3,1,Station Road,86.5\n850,2,3,Mango Garden,46.6\n1000,2,11,Kaveri Nagar,67.0\n1740,3,17,Station Road,92.0\n760,2,17,Lake View,44.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 25.44 0.00 -5.85\nnet: 10.41 10.40 -5.71\nlasso zeros: 1\nnet zeros: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1490,3,10,Kaveri Nagar,98.2\n1590,3,2,Lake View,105.9\n800,2,25,Station Road,36.3\n1820,3,14,Kaveri Nagar,117.9\n1390,2,0,Lake View,93.7\n600,1,21,Station Road,18.1\n880,2,19,Lake View,57.9\n1490,3,16,Mango Garden,78.6\n1150,3,2,Kaveri Nagar,85.8\n1220,2,22,Mango Garden,73.5\n1440,3,14,Station Road,76.6\n1850,3,6,Lake View,112.2\n570,1,16,Mango Garden,23.8\n920,2,7,Mango Garden,58.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 23.56 0.00 -1.51\nnet: 9.60 9.57 -0.91\nlasso zeros: 1\nnet zeros: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,6,Mango Garden,99.5\n1900,3,8,Station Road,113.7\n1190,2,23,Lake View,62.2\n900,2,8,Kaveri Nagar,61.7\n1620,3,25,Kaveri Nagar,103.0\n900,2,10,Mango Garden,56.6\n770,1,4,Station Road,36.2\n1500,3,18,Mango Garden,80.8\n1930,4,6,Mango Garden,118.0\n1150,3,6,Kaveri Nagar,80.6\n1220,2,16,Kaveri Nagar,76.9\n1560,3,5,Station Road,88.2\n1450,3,20,Station Road,80.0\n1710,3,20,Kaveri Nagar,105.4\n880,2,22,Station Road,40.9\n620,1,6,Kaveri Nagar,40.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 22.12 0.00 -1.38\nnet: 8.76 8.75 -2.82\nlasso zeros: 1\nnet zeros: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,4,11,Mango Garden,109.6\n1260,2,0,Mango Garden,81.1\n1200,2,2,Station Road,71.4\n1020,2,1,Lake View,62.2\n1270,2,9,Kaveri Nagar,81.6\n710,2,21,Mango Garden,36.5\n1350,2,2,Lake View,91.4\n1140,2,13,Mango Garden,63.3\n650,1,15,Lake View,35.4\n1100,2,18,Kaveri Nagar,71.9\n1810,3,0,Mango Garden,114.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lasso keeps one copy of the area and drops the other; the Ridge part of Elastic Net makes sharing cheaper, so it keeps both copies with similar weights: lasso: 22.07 0.00 -2.07, net: 9.04 9.01 -2.03."
+    },
+    {
+     "test": 1,
+     "why": "Lasso keeps one copy of the area and drops the other; the Ridge part of Elastic Net makes sharing cheaper, so it keeps both copies with similar weights: lasso: 0.00 17.43 -3.14, net: 7.06 7.12 -3.52."
+    },
+    {
+     "test": 2,
+     "why": "Lasso keeps one copy of the area and drops the other; the Ridge part of Elastic Net makes sharing cheaper, so it keeps both copies with similar weights: lasso: 21.76 0.00 -3.03, net: 8.91 8.84 -2.20."
+    }
+   ],
+   "hints": {
+    "idea": "This is why Elastic Net exists: Lasso's selection, but near-copies are kept together (the grouping effect).",
+    "approach": "A function weights(model) for the Pipeline; print both rows; count == 0 in each.",
+    "outline": "las = weights(Lasso(alpha=1, tol=1e-6)); net = weights(ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6)); print rows with + 0.0; print(\"lasso zeros:\", int(np.sum(las == 0)))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make X with area_sqft, area_sqm and age_years.",
+     "Fit StandardScaler + Lasso(alpha=1, tol=1e-6) and take the weights.",
+     "Fit StandardScaler + ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6) and take the weights.",
+     "Print both rows and both zero counts."
+    ],
+    "why": "When related features come in groups (two units of area, monthly and yearly bills), Elastic Net keeps or drops the group together, which is steadier than Lasso picking one at random. O(iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet, Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.DataFrame({\n    \"area_sqft\": flats[\"area_sqft\"],\n    \"area_sqm\": (flats[\"area_sqft\"] * 0.0929).round(),\n    \"age_years\": flats[\"age_years\"],\n})\ny = flats[\"price_lakh\"]\n\n\ndef weights(model):\n    return Pipeline([(\"scale\", StandardScaler()), (\"m\", model)]).fit(X, y).named_steps[\"m\"].coef_\n\n\nlas = weights(Lasso(alpha=1, tol=1e-6))\nnet = weights(ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6))\nprint(\"lasso:\", \" \".join(f\"{w + 0.0:.2f}\" for w in las))\nprint(\"net:\", \" \".join(f\"{w + 0.0:.2f}\" for w in net))\nprint(\"lasso zeros:\", int(np.sum(las == 0)))\nprint(\"net zeros:\", int(np.sum(net == 0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet, Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.DataFrame({\n    \"area_sqft\": flats[\"area_sqft\"],\n    \"area_sqm\": (flats[\"area_sqft\"] * 0.0929).round(),\n    \"age_years\": flats[\"age_years\"],\n})\ny = flats[\"price_lakh\"]\n# fit Lasso(alpha=1, tol=1e-6) and ElasticNet(alpha=1, l1_ratio=0.5, tol=1e-6) after scaling, print both and count zeros\n"
+   },
+   "mistake": {
+    "text": "Concluding from Lasso alone that square metres do not matter.",
+    "why": "Lasso dropped one of two copies. Elastic Net shows that both carry the same, real effect."
+   }
+  },
+  {
+   "id": "ml-4-4-q6",
+   "display": "4.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Tune alpha and l1_ratio together",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Split with train_test_split(X, y, test_size=0.3, random_state=0) into training and validation rows.\nFor alpha in 0.1 and 1, and inside that for l1_ratio in 0.2 and 0.8 (four pairs, in this order), fit a Pipeline of StandardScaler() and ElasticNet(alpha=alpha, l1_ratio=l1_ratio, tol=1e-6) on the training rows and print alpha <alpha> l1_ratio <l1_ratio>: validation MSE <mse> (2 decimals). Then print best: alpha <alpha> l1_ratio <l1_ratio> for the lowest validation MSE.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,104.0\n560,1,12,Station Road,25.8\n990,2,19,Station Road,56.2\n1210,2,8,Mango Garden,70.3\n1520,3,15,Lake View,98.9\n610,1,0,Mango Garden,43.6\n1420,3,15,Kaveri Nagar,79.5\n750,2,16,Lake View,47.7\n1870,4,3,Station Road,112.2\n1200,2,11,Station Road,60.6\n1610,3,13,Lake View,103.7\n1240,2,0,Station Road,67.1\n1480,2,8,Kaveri Nagar,88.1\n1250,2,12,Kaveri Nagar,73.3\n690,1,15,Kaveri Nagar,40.1\n1950,3,7,Mango Garden,110.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "alpha 0.1 l1_ratio 0.2: validation MSE 49.76\nalpha 0.1 l1_ratio 0.8: validation MSE 38.54\nalpha 1 l1_ratio 0.2: validation MSE 86.99\nalpha 1 l1_ratio 0.8: validation MSE 51.34\nbest: alpha 0.1 l1_ratio 0.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,104.0\n560,1,12,Station Road,25.8\n990,2,19,Station Road,56.2\n1210,2,8,Mango Garden,70.3\n1520,3,15,Lake View,98.9\n610,1,0,Mango Garden,43.6\n1420,3,15,Kaveri Nagar,79.5\n750,2,16,Lake View,47.7\n1870,4,3,Station Road,112.2\n1200,2,11,Station Road,60.6\n1610,3,13,Lake View,103.7\n1240,2,0,Station Road,67.1\n1480,2,8,Kaveri Nagar,88.1\n1250,2,12,Kaveri Nagar,73.3\n690,1,15,Kaveri Nagar,40.1\n1950,3,7,Mango Garden,110.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1 l1_ratio 0.2: validation MSE 60.80\nalpha 0.1 l1_ratio 0.8: validation MSE 48.65\nalpha 1 l1_ratio 0.2: validation MSE 99.40\nalpha 1 l1_ratio 0.8: validation MSE 69.81\nbest: alpha 0.1 l1_ratio 0.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,35.2\n970,2,9,Kaveri Nagar,57.7\n590,1,10,Station Road,21.2\n640,2,12,Lake View,43.7\n1270,2,8,Station Road,74.7\n1250,2,19,Lake View,67.2\n770,1,3,Kaveri Nagar,57.7\n1100,2,8,Kaveri Nagar,78.9\n910,2,20,Station Road,38.7\n1580,3,4,Mango Garden,85.2\n810,2,4,Station Road,51.2\n1780,3,3,Mango Garden,113.8\n1260,3,9,Station Road,74.4\n1340,2,17,Lake View,91.0\n1070,2,8,Kaveri Nagar,72.4\n1810,3,2,Mango Garden,120.0\n1290,2,2,Kaveri Nagar,80.4\n1870,4,25,Kaveri Nagar,119.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1 l1_ratio 0.2: validation MSE 46.10\nalpha 0.1 l1_ratio 0.8: validation MSE 26.86\nalpha 1 l1_ratio 0.2: validation MSE 163.43\nalpha 1 l1_ratio 0.8: validation MSE 75.66\nbest: alpha 0.1 l1_ratio 0.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,3,18,Kaveri Nagar,75.6\n1280,2,12,Station Road,70.1\n1340,2,6,Kaveri Nagar,98.8\n1540,3,7,Lake View,96.1\n1380,2,20,Mango Garden,78.9\n1840,4,18,Kaveri Nagar,117.1\n1320,3,0,Lake View,86.9\n830,2,24,Mango Garden,39.8\n1260,2,4,Lake View,87.6\n690,2,14,Lake View,38.7\n710,1,16,Lake View,46.5\n810,2,0,Lake View,59.1\n1360,3,15,Station Road,64.2\n1330,3,22,Lake View,92.5\n1870,4,17,Kaveri Nagar,120.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1 l1_ratio 0.2: validation MSE 91.61\nalpha 0.1 l1_ratio 0.8: validation MSE 44.85\nalpha 1 l1_ratio 0.2: validation MSE 357.40\nalpha 1 l1_ratio 0.8: validation MSE 171.51\nbest: alpha 0.1 l1_ratio 0.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1100,2,22,Lake View,51.4\n1000,2,8,Mango Garden,46.0\n1760,3,2,Mango Garden,101.6\n1950,4,10,Lake View,124.3\n1490,3,18,Lake View,89.3\n860,2,3,Station Road,48.5\n920,2,7,Kaveri Nagar,59.9\n1840,4,22,Lake View,108.3\n580,1,9,Mango Garden,20.1\n1380,3,4,Lake View,82.7\n910,1,0,Lake View,42.6\n1020,2,15,Kaveri Nagar,72.3\n1050,2,5,Lake View,68.5\n870,2,3,Station Road,48.8\n1440,3,8,Lake View,91.0\n1770,3,25,Kaveri Nagar,111.9\n1030,2,4,Lake View,63.9\n710,1,1,Lake View,48.9\n1940,3,20,Mango Garden,111.3\n1580,3,14,Station Road,89.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1 l1_ratio 0.2: validation MSE 219.69\nalpha 0.1 l1_ratio 0.8: validation MSE 311.46\nalpha 1 l1_ratio 0.2: validation MSE 116.98\nalpha 1 l1_ratio 0.8: validation MSE 94.90\nbest: alpha 1 l1_ratio 0.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n930,1,10,Kaveri Nagar,60.2\n980,2,12,Station Road,45.8\n1570,3,11,Station Road,94.9\n1930,4,23,Mango Garden,136.0\n840,1,23,Station Road,51.1\n970,2,16,Kaveri Nagar,63.7\n1670,3,21,Station Road,91.7\n1720,3,20,Mango Garden,109.8\n1290,3,2,Mango Garden,82.9\n1070,2,1,Station Road,63.3\n1030,2,10,Station Road,49.1\n1570,3,14,Mango Garden,109.2\n580,1,4,Station Road,45.8\n1780,3,22,Lake View,109.9\n1190,2,24,Mango Garden,63.0\n1980,3,10,Mango Garden,116.1\n1890,4,14,Kaveri Nagar,122.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1 l1_ratio 0.2: validation MSE 5.82\nalpha 0.1 l1_ratio 0.8: validation MSE 6.22\nalpha 1 l1_ratio 0.2: validation MSE 92.16\nalpha 1 l1_ratio 0.8: validation MSE 21.81\nbest: alpha 0.1 l1_ratio 0.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,7,Lake View,85.8\n1110,2,8,Lake View,69.5\n1600,3,23,Mango Garden,85.0\n1320,3,7,Mango Garden,80.8\n570,1,2,Mango Garden,36.4\n890,2,12,Kaveri Nagar,51.8\n1060,2,23,Station Road,51.0\n1870,3,23,Station Road,98.3\n1400,2,14,Lake View,75.8\n1130,2,5,Mango Garden,67.2\n1190,2,2,Station Road,68.0\n1320,3,10,Kaveri Nagar,90.3\n610,1,17,Lake View,37.0\n1140,2,14,Kaveri Nagar,63.9\n2000,4,4,Kaveri Nagar,135.0\n820,2,1,Station Road,47.3\n1490,2,22,Kaveri Nagar,85.7\n1120,2,20,Mango Garden,58.7\n1930,4,5,Kaveri Nagar,124.2\n1700,3,20,Mango Garden,97.7\n1950,4,9,Kaveri Nagar,124.5\n1560,3,0,Station Road,93.5\n1830,4,3,Lake View,120.3\n690,1,9,Station Road,34.1\n810,2,5,Station Road,48.8\n1810,4,11,Mango Garden,107.1\n1210,2,3,Lake View,79.5\n1660,3,6,Mango Garden,98.5\n1610,3,15,Station Road,88.9\n940,2,14,Station Road,51.8\n1680,3,21,Kaveri Nagar,103.3\n1670,3,16,Kaveri Nagar,103.7\n1240,3,21,Lake View,75.8\n980,2,12,Lake View,58.2\n1730,4,12,Station Road,104.3\n720,1,22,Lake View,37.9\n1150,2,20,Mango Garden,65.3\n1590,3,8,Station Road,96.1\n960,2,21,Station Road,51.9\n1460,3,2,Mango Garden,91.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Elastic Net has two settings, so you try pairs; the validation rows pick the pair that generalises best: best: alpha 0.1 l1_ratio 0.8."
+    },
+    {
+     "test": 1,
+     "why": "Elastic Net has two settings, so you try pairs; the validation rows pick the pair that generalises best: best: alpha 0.1 l1_ratio 0.8."
+    },
+    {
+     "test": 2,
+     "why": "Elastic Net has two settings, so you try pairs; the validation rows pick the pair that generalises best: best: alpha 0.1 l1_ratio 0.8."
+    }
+   ],
+   "hints": {
+    "idea": "Two settings means a small grid: every alpha with every l1_ratio. Chapter 11 automates this with GridSearchCV.",
+    "approach": "Two nested loops; inside fit on X_train, score on X_val; remember the best pair.",
+    "outline": "for alpha in [0.1, 1]: for ratio in [0.2, 0.8]: model = ...; mse = ...; print(f\"alpha {alpha} l1_ratio {ratio}: validation MSE {mse:.2f}\"); keep the best (alpha, ratio)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, one-hot encode locality, split with random_state=0.",
+     "Loop over alpha, and inside over l1_ratio.",
+     "Fit StandardScaler + ElasticNet on the training rows; work out the validation MSE and print it.",
+     "Keep the pair with the lowest validation MSE and print it."
+    ],
+    "why": "Both settings are chosen on validation rows. A small grid like this is the hand-made version of grid search (11.2). O(pairs * iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0)\nbest, best_mse = None, None\nfor alpha in [0.1, 1]:\n    for ratio in [0.2, 0.8]:\n        model = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=alpha, l1_ratio=ratio, tol=1e-6))])\n        model.fit(X_train, y_train)\n        mse = np.mean((model.predict(X_val) - y_val) ** 2)\n        print(f\"alpha {alpha} l1_ratio {ratio}: validation MSE {mse:.2f}\")\n        if best_mse is None or mse < best_mse:\n            best, best_mse = (alpha, ratio), mse\nprint(f\"best: alpha {best[0]} l1_ratio {best[1]}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0)\n# try the four (alpha, l1_ratio) pairs on the validation rows and report the best\n"
+   },
+   "mistake": {
+    "text": "Tuning alpha first with l1_ratio fixed, then l1_ratio with that alpha.",
+    "why": "The two settings work together; the best alpha depends on the mix. Try the pairs."
+   }
+  },
+  {
+   "id": "ml-4-4-q7",
+   "display": "4.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Elastic Net with localities",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh; y = price_lakh. Build a Pipeline of a ColumnTransformer named \"prep\" (StandardScaler() on area_sqft, bedrooms and age_years; OneHotEncoder(handle_unknown=\"ignore\") on locality) and ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6) named \"net\". Fit on all rows.\nPrint the prices of two new flats, 950 sqft, 2 bedrooms, 12 years in Mango Garden and 1600 sqft, 3 bedrooms, 3 years in Kaveri Nagar, as flat 1: <price> and flat 2: <price> (2 decimals), then kept: <non-zero weights> of <number of columns after prep>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,55.9\n1990,4,8,Station Road,122.0\n1300,2,17,Kaveri Nagar,78.1\n1580,3,22,Mango Garden,85.2\n670,1,22,Mango Garden,33.7\n650,1,11,Kaveri Nagar,44.1\n1630,3,24,Kaveri Nagar,98.9\n990,2,13,Lake View,58.8\n1450,2,3,Mango Garden,85.2\n1870,4,0,Lake View,127.4\n1230,2,14,Kaveri Nagar,76.0\n750,2,24,Lake View,41.5\n760,1,8,Mango Garden,42.1\n920,2,2,Station Road,51.3\n1440,3,8,Station Road,79.3\n1100,2,17,Mango Garden,58.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "flat 1: 59.84\nflat 2: 99.38\nkept: 6 of 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,55.9\n1990,4,8,Station Road,122.0\n1300,2,17,Kaveri Nagar,78.1\n1580,3,22,Mango Garden,85.2\n670,1,22,Mango Garden,33.7\n650,1,11,Kaveri Nagar,44.1\n1630,3,24,Kaveri Nagar,98.9\n990,2,13,Lake View,58.8\n1450,2,3,Mango Garden,85.2\n1870,4,0,Lake View,127.4\n1230,2,14,Kaveri Nagar,76.0\n750,2,24,Lake View,41.5\n760,1,8,Mango Garden,42.1\n920,2,2,Station Road,51.3\n1440,3,8,Station Road,79.3\n1100,2,17,Mango Garden,58.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flat 1: 58.34\nflat 2: 94.09\nkept: 6 of 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,5,Mango Garden,35.2\n1400,3,12,Kaveri Nagar,83.8\n650,1,1,Mango Garden,38.8\n910,2,20,Mango Garden,50.5\n1400,3,15,Lake View,80.8\n790,2,19,Lake View,52.6\n1510,3,7,Kaveri Nagar,99.2\n1570,3,17,Mango Garden,87.4\n1490,3,10,Mango Garden,90.0\n610,1,12,Station Road,27.3\n1750,3,11,Lake View,108.9\n1700,3,1,Mango Garden,102.6\n1610,3,21,Mango Garden,87.0\n620,1,13,Station Road,26.6\n1420,3,13,Lake View,86.9\n1160,3,13,Kaveri Nagar,75.6\n1490,3,13,Mango Garden,88.4\n1450,3,6,Station Road,82.4\n1610,3,10,Station Road,92.2\n1750,4,13,Lake View,107.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flat 1: 64.46\nflat 2: 97.74\nkept: 7 of 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,3,16,Kaveri Nagar,92.5\n860,1,14,Station Road,56.0\n1670,3,21,Mango Garden,84.7\n1860,3,7,Station Road,111.0\n1190,2,9,Kaveri Nagar,75.2\n910,2,17,Station Road,47.9\n1040,2,1,Station Road,64.8\n630,1,16,Kaveri Nagar,45.0\n1420,2,1,Station Road,62.7\n670,1,23,Mango Garden,35.7\n1610,3,2,Mango Garden,105.0\n1430,2,22,Mango Garden,72.7\n1400,3,17,Lake View,86.2\n1950,3,4,Lake View,118.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flat 1: 64.89\nflat 2: 104.12\nkept: 6 of 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,2,4,Lake View,64.7\n1780,3,8,Mango Garden,107.9\n960,2,21,Lake View,52.7\n1120,2,14,Lake View,64.3\n1440,3,2,Lake View,95.3\n1690,3,25,Station Road,87.5\n1130,2,13,Lake View,67.1\n1420,2,21,Mango Garden,71.1\n1570,3,16,Lake View,107.6\n1390,3,17,Kaveri Nagar,83.7\n630,1,25,Lake View,32.5\n1930,4,13,Lake View,119.5\n1250,3,15,Station Road,75.1\n1490,2,4,Kaveri Nagar,99.4\n1110,2,3,Kaveri Nagar,72.7\n790,1,20,Mango Garden,38.4\n1900,3,24,Kaveri Nagar,116.7\n1840,4,13,Kaveri Nagar,113.1\n1640,3,13,Lake View,96.7\n700,1,10,Lake View,54.1\n1690,3,4,Station Road,98.4\n1900,3,2,Kaveri Nagar,129.1\n1330,3,10,Lake View,84.4\n1980,4,12,Station Road,120.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flat 1: 59.27\nflat 2: 104.04\nkept: 7 of 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1370,2,8,Kaveri Nagar,89.0\n1340,2,23,Mango Garden,74.1\n1090,2,13,Mango Garden,65.5\n1520,3,0,Kaveri Nagar,105.2\n1120,2,25,Mango Garden,51.3\n1630,4,25,Lake View,90.9\n1930,4,23,Kaveri Nagar,110.9\n1990,4,12,Lake View,137.5\n1980,4,4,Mango Garden,137.7\n1440,3,11,Mango Garden,81.5\n1720,3,17,Station Road,87.6\n570,1,13,Lake View,29.5\n1230,3,20,Mango Garden,70.8\n1480,3,2,Mango Garden,97.3\n1940,4,4,Lake View,138.5\n1410,3,20,Station Road,75.9\n1240,2,0,Mango Garden,69.4\n1570,3,15,Mango Garden,87.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flat 1: 61.83\nflat 2: 97.82\nkept: 6 of 6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,10,Kaveri Nagar,69.8\n1370,3,8,Lake View,86.8\n1650,3,1,Lake View,102.4\n1740,4,11,Mango Garden,112.0\n1760,3,15,Lake View,107.4\n860,2,18,Mango Garden,48.3\n1810,4,13,Kaveri Nagar,119.0\n710,1,25,Kaveri Nagar,37.5\n1310,3,5,Mango Garden,85.2\n1360,2,24,Mango Garden,72.0\n1420,3,9,Lake View,87.4\n880,2,5,Kaveri Nagar,59.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The Pipeline scales and encodes the new flats like the training rows; the kept count shows how many of the scaled and one-hot columns Elastic Net still uses: flat 1: 59.84, flat 2: 99.38, kept: 6 of 7."
+    },
+    {
+     "test": 1,
+     "why": "The Pipeline scales and encodes the new flats like the training rows; the kept count shows how many of the scaled and one-hot columns Elastic Net still uses: flat 1: 58.34, flat 2: 94.09, kept: 6 of 7."
+    },
+    {
+     "test": 2,
+     "why": "The Pipeline scales and encodes the new flats like the training rows; the kept count shows how many of the scaled and one-hot columns Elastic Net still uses: flat 1: 64.46, flat 2: 97.74, kept: 7 of 7."
+    }
+   ],
+   "hints": {
+    "idea": "Elastic Net slots into the same ColumnTransformer Pipeline as Ridge and Lasso.",
+    "approach": "After fitting, model.predict(new) prices the flats; model.named_steps[\"net\"].coef_ has one weight per column of the prep output.",
+    "outline": "p = model.predict(new); w = model.named_steps[\"net\"].coef_; print(f\"kept: {int(np.sum(w != 0))} of {len(w)}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X is every column but the price.",
+     "Build the ColumnTransformer and the Pipeline with ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6); fit on all rows.",
+     "Predict the two new flats and print both prices.",
+     "Count the non-zero weights and print kept: k of n."
+    ],
+    "why": "A real flat model mixes numbers and localities; Elastic Net can both price new flats and tell you how many inputs it needed. O(iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats.drop(columns=\"price_lakh\")\ny = flats[\"price_lakh\"]\nnew = pd.DataFrame({\n    \"area_sqft\": [950, 1600],\n    \"bedrooms\": [2, 3],\n    \"age_years\": [12, 3],\n    \"locality\": [\"Mango Garden\", \"Kaveri Nagar\"],\n})\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]),\n    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n])\nmodel = Pipeline([(\"prep\", prep), (\"net\", ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6))])\nmodel.fit(X, y)\np = model.predict(new)\nprint(f\"flat 1: {p[0]:.2f}\")\nprint(f\"flat 2: {p[1]:.2f}\")\nw = model.named_steps[\"net\"].coef_\nprint(f\"kept: {int(np.sum(w != 0))} of {len(w)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats.drop(columns=\"price_lakh\")\ny = flats[\"price_lakh\"]\nnew = pd.DataFrame({\n    \"area_sqft\": [950, 1600],\n    \"bedrooms\": [2, 3],\n    \"age_years\": [12, 3],\n    \"locality\": [\"Mango Garden\", \"Kaveri Nagar\"],\n})\n# build the ColumnTransformer + ElasticNet Pipeline, price the two flats, count the kept weights\n"
+   },
+   "mistake": {
+    "text": "Counting the columns of X (4) instead of the columns after the ColumnTransformer.",
+    "why": "The model sees the prep output: three scaled numbers plus one column per locality. That is what its weights belong to."
+   }
+  },
+  {
+   "id": "ml-4-4-q8",
+   "display": "4.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Ridge, Lasso or Elastic Net?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Split with train_test_split(X, y, test_size=0.3, random_state=0).\nFit three Pipelines on the training rows, each StandardScaler() then ridge: Ridge(alpha=10), lasso: Lasso(alpha=1, tol=1e-6), net: ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6). Print <name>: test MSE <mse> for ridge, lasso and net in this order (2 decimals), then winner: <name with the lowest test MSE>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,2,10,Station Road,72.9\n1910,4,24,Kaveri Nagar,115.4\n1920,3,22,Station Road,105.9\n670,1,25,Station Road,24.1\n1990,4,8,Kaveri Nagar,135.6\n1460,3,12,Mango Garden,76.7\n740,1,10,Mango Garden,48.9\n1890,4,20,Lake View,110.2\n620,1,4,Lake View,41.8\n1960,4,22,Kaveri Nagar,122.6\n1680,3,7,Station Road,99.7\n720,1,10,Station Road,24.8\n1650,3,8,Kaveri Nagar,102.1\n1450,2,12,Lake View,84.3\n1440,3,18,Lake View,87.6\n1670,3,2,Lake View,112.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "ridge: test MSE 86.35\nlasso: test MSE 86.86\nnet: test MSE 71.74\nwinner: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,2,10,Station Road,72.9\n1910,4,24,Kaveri Nagar,115.4\n1920,3,22,Station Road,105.9\n670,1,25,Station Road,24.1\n1990,4,8,Kaveri Nagar,135.6\n1460,3,12,Mango Garden,76.7\n740,1,10,Mango Garden,48.9\n1890,4,20,Lake View,110.2\n620,1,4,Lake View,41.8\n1960,4,22,Kaveri Nagar,122.6\n1680,3,7,Station Road,99.7\n720,1,10,Station Road,24.8\n1650,3,8,Kaveri Nagar,102.1\n1450,2,12,Lake View,84.3\n1440,3,18,Lake View,87.6\n1670,3,2,Lake View,112.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge: test MSE 128.14\nlasso: test MSE 35.14\nnet: test MSE 81.69\nwinner: lasso",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,6,Lake View,87.6\n1420,3,1,Lake View,93.4\n1110,3,8,Kaveri Nagar,73.7\n1920,4,22,Lake View,125.5\n1320,3,24,Lake View,71.0\n1240,2,18,Mango Garden,62.2\n1520,3,8,Kaveri Nagar,105.7\n1240,3,21,Lake View,78.7\n1700,4,8,Station Road,100.8\n1400,3,1,Lake View,96.4\n1990,4,18,Kaveri Nagar,126.0\n1980,4,5,Mango Garden,117.6\n1170,2,7,Kaveri Nagar,80.9\n730,1,13,Mango Garden,35.0\n1650,3,10,Lake View,113.9\n1230,2,1,Mango Garden,77.3\n630,1,15,Mango Garden,32.3\n1910,3,12,Kaveri Nagar,120.6\n1240,2,14,Kaveri Nagar,84.3\n960,2,17,Kaveri Nagar,58.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge: test MSE 377.54\nlasso: test MSE 521.29\nnet: test MSE 413.96\nwinner: ridge",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,2,9,Mango Garden,52.0\n1070,2,6,Lake View,60.2\n1510,3,2,Kaveri Nagar,112.7\n800,1,5,Mango Garden,57.4\n1670,4,24,Lake View,86.4\n1030,2,20,Mango Garden,81.3\n1360,3,21,Station Road,73.3\n1300,3,8,Kaveri Nagar,87.9\n1050,2,17,Station Road,40.0\n890,2,13,Lake View,52.5\n810,2,8,Lake View,36.6\n820,1,16,Kaveri Nagar,52.0\n1530,3,4,Lake View,84.4\n590,1,10,Kaveri Nagar,40.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge: test MSE 112.71\nlasso: test MSE 46.86\nnet: test MSE 104.76\nwinner: lasso",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,1,5,Station Road,46.8\n1150,3,17,Lake View,75.2\n1770,4,4,Station Road,102.9\n750,2,19,Mango Garden,42.9\n1850,4,13,Station Road,110.5\n1900,4,2,Mango Garden,109.6\n1780,3,0,Station Road,107.5\n1440,3,13,Station Road,76.0\n1770,3,24,Lake View,111.1\n660,1,24,Station Road,30.3\n1790,3,7,Lake View,108.0\n1820,3,6,Station Road,102.1\n1440,3,6,Station Road,72.3\n1610,3,10,Mango Garden,94.5\n1540,3,7,Mango Garden,95.7\n980,2,2,Mango Garden,58.8\n1450,3,11,Kaveri Nagar,93.7\n1990,4,25,Mango Garden,116.5\n1990,4,7,Kaveri Nagar,132.1\n1130,2,10,Station Road,64.2\n1010,2,22,Kaveri Nagar,72.5\n1930,4,2,Lake View,132.9\n1720,3,11,Station Road,107.6\n1580,3,10,Lake View,92.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge: test MSE 201.26\nlasso: test MSE 144.91\nnet: test MSE 120.35\nwinner: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n590,1,0,Lake View,25.9\n780,2,14,Station Road,35.1\n1510,3,9,Mango Garden,86.7\n780,2,11,Station Road,28.4\n1910,4,9,Station Road,122.8\n890,1,23,Kaveri Nagar,54.1\n1240,2,4,Lake View,74.3\n1410,3,14,Station Road,86.8\n700,1,7,Station Road,46.4\n590,1,11,Lake View,36.9\n930,2,21,Kaveri Nagar,61.1\n890,2,11,Kaveri Nagar,62.3\n1190,2,0,Lake View,85.7\n680,1,24,Station Road,28.0\n1700,3,2,Lake View,88.7\n1640,3,9,Mango Garden,97.7\n1280,2,9,Mango Garden,79.6\n760,2,8,Kaveri Nagar,51.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge: test MSE 36.74\nlasso: test MSE 56.56\nnet: test MSE 34.78\nwinner: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n800,2,23,Mango Garden,44.8\n920,2,13,Station Road,48.8\n710,1,10,Lake View,49.0\n1640,3,9,Lake View,101.0\n1460,3,18,Station Road,85.2\n1060,2,1,Station Road,60.5\n1150,2,3,Station Road,67.2\n670,1,3,Mango Garden,44.8\n1720,3,10,Mango Garden,103.5\n1300,2,17,Mango Garden,64.9\n1470,3,1,Station Road,88.1\n1930,4,4,Lake View,125.8\n1770,3,5,Lake View,117.8\n710,2,10,Kaveri Nagar,62.0\n1450,3,12,Lake View,97.7\n1390,3,6,Mango Garden,84.2\n920,2,1,Station Road,59.0\n1680,4,12,Station Road,103.2\n1460,3,14,Kaveri Nagar,97.9\n1810,3,6,Lake View,111.5\n1290,3,23,Station Road,74.4\n910,2,21,Kaveri Nagar,53.9\n590,1,12,Lake View,31.5\n1190,2,22,Lake View,68.1\n1920,4,21,Station Road,106.7\n920,2,25,Station Road,52.0\n1850,3,14,Mango Garden,109.3\n1500,3,11,Station Road,83.5\n840,2,4,Mango Garden,48.8\n1500,3,5,Station Road,93.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No penalty wins everywhere: it depends on how many features really matter and how related they are, so you compare on rows the models did not see: winner: net."
+    },
+    {
+     "test": 1,
+     "why": "No penalty wins everywhere: it depends on how many features really matter and how related they are, so you compare on rows the models did not see: winner: lasso."
+    },
+    {
+     "test": 2,
+     "why": "No penalty wins everywhere: it depends on how many features really matter and how related they are, so you compare on rows the models did not see: winner: ridge."
+    }
+   ],
+   "hints": {
+    "idea": "Same split, same scaling, three penalties: a fair contest decided on unseen rows.",
+    "approach": "A list of (name, model) pairs; loop, fit, score, keep the lowest.",
+    "outline": "for name, model in [(\"ridge\", Ridge(alpha=10)), (\"lasso\", Lasso(alpha=1, tol=1e-6)), (\"net\", ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6))]: ...; print(\"winner:\", best)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, one-hot encode locality, split with random_state=0.",
+     "List the three named models.",
+     "For each, fit StandardScaler + model on the training rows and work out the test MSE.",
+     "Print the three lines and the winner."
+    ],
+    "why": "Choosing between penalties is a model choice like any other: same rows, same metric, clear rule. In a real project the settings would be tuned on validation rows first. O(n * p ** 2)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet, Lasso, Ridge\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nbest, best_mse = None, None\nfor name, model in [(\"ridge\", Ridge(alpha=10)), (\"lasso\", Lasso(alpha=1, tol=1e-6)), (\"net\", ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6))]:\n    pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", model)]).fit(X_train, y_train)\n    mse = np.mean((pipe.predict(X_test) - y_test) ** 2)\n    print(f\"{name}: test MSE {mse:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse = name, mse\nprint(\"winner:\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet, Lasso, Ridge\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n# fit Ridge(alpha=10), Lasso(alpha=1, tol=1e-6) and ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6), compare test MSE\n"
+   },
+   "mistake": {
+    "text": "Using the same alpha number for all three and calling it fair.",
+    "why": "Ridge's alpha goes with the sum of squared errors, Lasso's and Elastic Net's with (1 / (2n)) times it. The same number means very different strengths."
+   }
+  },
+  {
+   "id": "ml-4-4-q9",
+   "display": "4.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Elastic Net's cost by hand",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Standardise area_sqft, bedrooms and age_years with StandardScaler().fit_transform (all rows); y = price_lakh as a numpy array; alpha = 1.0 and l1_ratio = 0.5.\nElastic Net lowers cost(w, b) = np.sum((X @ w + b - y) ** 2) / (2 * n) + alpha * l1_ratio * np.sum(np.abs(w)) + 0.5 * alpha * (1 - l1_ratio) * np.sum(w ** 2). Fit ElasticNet(alpha=1.0, l1_ratio=0.5, tol=1e-6) and LinearRegression() on X, y. Print the cost at four points, each as <name>: <cost> with exactly 3 decimals: net (the Elastic Net weights and intercept), smaller (net's weights times 0.9, same intercept), bigger (times 1.1, same intercept) and plain (LinearRegression's weights and intercept). Then print lowest: <name of the lowest cost>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,20,Lake View,44.9\n1330,2,17,Lake View,80.7\n1460,3,20,Kaveri Nagar,85.1\n1580,3,11,Mango Garden,89.2\n640,1,2,Lake View,43.1\n1120,2,14,Lake View,67.0\n820,2,3,Mango Garden,48.9\n1330,3,2,Station Road,83.1\n1300,2,22,Kaveri Nagar,83.2\n1110,2,12,Mango Garden,62.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "net: 46.147\nsmaller: 47.138\nbigger: 47.138\nplain: 110.579\nlowest: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,20,Lake View,44.9\n1330,2,17,Lake View,80.7\n1460,3,20,Kaveri Nagar,85.1\n1580,3,11,Mango Garden,89.2\n640,1,2,Lake View,43.1\n1120,2,14,Lake View,67.0\n820,2,3,Mango Garden,48.9\n1330,3,2,Station Road,83.1\n1300,2,22,Kaveri Nagar,83.2\n1110,2,12,Mango Garden,62.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 80.280\nsmaller: 82.166\nbigger: 82.166\nplain: 158.084\nlowest: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,4,11,Mango Garden,109.6\n1260,2,0,Mango Garden,81.1\n1200,2,2,Station Road,71.4\n1020,2,1,Lake View,62.2\n1270,2,9,Kaveri Nagar,81.6\n710,2,21,Mango Garden,36.5\n1350,2,2,Lake View,91.4\n1140,2,13,Mango Garden,63.3\n650,1,15,Lake View,35.4\n1100,2,18,Kaveri Nagar,71.9\n1810,3,0,Mango Garden,114.2\n1340,2,16,Station Road,74.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 66.502\nsmaller: 68.341\nbigger: 68.341\nplain: 103.861\nlowest: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,15,Station Road,80.3\n1510,3,21,Station Road,83.7\n1330,3,16,Mango Garden,81.7\n1140,2,9,Station Road,62.1\n820,1,17,Station Road,41.6\n630,1,15,Station Road,29.2\n1710,4,17,Mango Garden,99.6\n1240,2,2,Station Road,75.1\n840,2,23,Station Road,42.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 121.022\nsmaller: 123.997\nbigger: 123.997\nplain: 228.489\nlowest: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,3,Mango Garden,89.5\n1120,2,7,Kaveri Nagar,60.9\n1960,4,14,Lake View,117.5\n990,2,3,Station Road,64.3\n1960,3,13,Mango Garden,106.9\n640,1,14,Lake View,43.6\n570,1,7,Station Road,27.0\n1610,3,17,Kaveri Nagar,106.8\n760,1,1,Kaveri Nagar,56.2\n940,2,13,Station Road,48.2\n990,2,22,Station Road,53.8\n1450,3,24,Mango Garden,80.4\n1470,3,22,Mango Garden,84.7\n1990,4,23,Kaveri Nagar,124.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 63.294\nsmaller: 64.949\nbigger: 64.949\nplain: 99.278\nlowest: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n880,1,5,Mango Garden,53.9\n1480,3,2,Kaveri Nagar,97.7\n1340,3,7,Station Road,74.2\n1310,3,2,Lake View,93.3\n1740,4,8,Kaveri Nagar,113.4\n1480,3,5,Station Road,91.2\n930,2,22,Lake View,52.2\n1060,2,16,Station Road,58.3\n1400,2,7,Lake View,88.8\n1430,3,19,Mango Garden,80.4\n730,1,20,Kaveri Nagar,43.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "net: 108.559\nsmaller: 110.944\nbigger: 110.944\nplain: 215.515\nlowest: net",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n860,2,20,Lake View,38.3\n720,1,2,Lake View,37.9\n1590,3,18,Station Road,75.4\n990,2,24,Kaveri Nagar,43.8\n550,1,24,Lake View,27.1\n1630,3,8,Lake View,92.1\n1320,3,18,Station Road,59.8\n1360,2,18,Lake View,66.6\n920,1,7,Station Road,41.5\n1030,2,2,Station Road,44.8\n1560,3,19,Lake View,81.8\n1900,4,23,Lake View,118.3\n1640,3,18,Station Road,82.9\n870,2,1,Mango Garden,36.3\n1460,3,0,Lake View,77.1\n1770,3,7,Kaveri Nagar,104.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Moving the weights either way from Elastic Net's answer raises the cost, and the plain weights fit better but pay a bigger penalty, so net is the lowest: net: 46.147, smaller: 47.138, bigger: 47.138, plain: 110.579, lowest: net."
+    },
+    {
+     "test": 1,
+     "why": "Moving the weights either way from Elastic Net's answer raises the cost, and the plain weights fit better but pay a bigger penalty, so net is the lowest: net: 80.280, smaller: 82.166, bigger: 82.166, plain: 158.084, lowest: net."
+    },
+    {
+     "test": 2,
+     "why": "Moving the weights either way from Elastic Net's answer raises the cost, and the plain weights fit better but pay a bigger penalty, so net is the lowest: net: 66.502, smaller: 68.341, bigger: 68.341, plain: 103.861, lowest: net."
+    }
+   ],
+   "hints": {
+    "idea": "A fitted model is the lowest point of its cost. Check it by working the cost out by hand and nudging the weights.",
+    "approach": "def cost(w, b): the formula with X @ w. Call it with net.coef_, net.intercept_; with 0.9 * and 1.1 * the weights; with the plain model's.",
+    "outline": "points = [(\"net\", w, b), (\"smaller\", 0.9 * w, b), (\"bigger\", 1.1 * w, b), (\"plain\", lin.coef_, lin.intercept_)]; print each; print(\"lowest:\", min(...))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and standardise the three features; y as an array.",
+     "Write cost(w, b) with the Elastic Net formula.",
+     "Fit ElasticNet(alpha=1.0, l1_ratio=0.5, tol=1e-6) and LinearRegression().",
+     "Work out and print the cost at the four points with 3 decimals.",
+     "Print the name with the lowest cost."
+    ],
+    "why": "Writing the cost by hand shows exactly what scikit-learn lowers, including the 1 / (2n) and the 0.5. The plain weights win on fit but lose once the penalty is added. O(n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = StandardScaler().fit_transform(flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]])\ny = flats[\"price_lakh\"].to_numpy()\nalpha, ratio = 1.0, 0.5\n\n\ndef cost(w, b):\n    fit = np.sum((X @ w + b - y) ** 2) / (2 * len(y))\n    return fit + alpha * ratio * np.sum(np.abs(w)) + 0.5 * alpha * (1 - ratio) * np.sum(w ** 2)\n\n\nnet = ElasticNet(alpha=alpha, l1_ratio=ratio, tol=1e-6).fit(X, y)\nlin = LinearRegression().fit(X, y)\npoints = [\n    (\"net\", net.coef_, net.intercept_),\n    (\"smaller\", 0.9 * net.coef_, net.intercept_),\n    (\"bigger\", 1.1 * net.coef_, net.intercept_),\n    (\"plain\", lin.coef_, lin.intercept_),\n]\ncosts = [(cost(w, b), name) for name, w, b in points]\nfor c, name in costs:\n    print(f\"{name}: {c:.3f}\")\nprint(\"lowest:\", min(costs)[1])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet, LinearRegression\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = StandardScaler().fit_transform(flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]])\ny = flats[\"price_lakh\"].to_numpy()\nalpha, ratio = 1.0, 0.5\n\n\ndef cost(w, b):\n    # the Elastic Net cost\n    return 0.0\n\n\n# fit both models, print the cost at the four points and the lowest\n"
+   },
+   "mistake": {
+    "text": "Dividing the squared errors by n instead of 2 * n.",
+    "why": "scikit-learn's Elastic Net and Lasso costs start with 1 / (2n) times the sum of squared errors. With 1 / n the fitted weights are no longer the lowest point."
+   }
+  },
+  {
+   "id": "ml-4-4-q10",
+   "display": "4.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Elastic Net on power features",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"age_years\"]] and y = price_lakh. Split with train_test_split(X, y, test_size=0.3, random_state=0), then split the training rows again (test_size=0.3, random_state=0) into fit and validation rows.\nModel: a Pipeline of PolynomialFeatures(degree=3, include_bias=False), StandardScaler() and ElasticNet(alpha=0.5, l1_ratio=r, max_iter=100000, tol=1e-6) (named \"net\"). For r in 0.2, 0.5, 0.9 fit on the fit rows and keep the r with the lowest validation MSE. Refit that model on all training rows.\nPrint best l1_ratio: <r>, kept: <non-zero weights> of <number of power columns> and test MSE: <mse> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,13,Station Road,75.1\n1240,2,7,Kaveri Nagar,61.3\n1990,4,17,Lake View,125.2\n1510,3,5,Kaveri Nagar,82.7\n740,1,17,Station Road,24.6\n1620,3,19,Mango Garden,85.0\n760,1,24,Station Road,24.7\n1880,4,9,Lake View,118.5\n1010,2,6,Kaveri Nagar,53.1\n1800,3,5,Mango Garden,102.6\n940,2,18,Mango Garden,37.9\n1020,2,17,Mango Garden,44.3\n1980,4,19,Kaveri Nagar,128.2\n1240,3,15,Kaveri Nagar,61.9\n700,2,7,Lake View,34.2\n640,1,20,Mango Garden,27.7\n750,1,3,Station Road,30.7\n1170,2,9,Kaveri Nagar,56.6\n1240,2,8,Station Road,56.3\n1790,3,17,Kaveri Nagar,110.3\n730,1,22,Station Road,29.3\n1480,3,5,Station Road,71.7\n1340,3,13,Station Road,64.8\n1870,4,1,Lake View,117.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "best l1_ratio: 0.9\nkept: 6 of 9\ntest MSE: 13.32",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,13,Station Road,75.1\n1240,2,7,Kaveri Nagar,61.3\n1990,4,17,Lake View,125.2\n1510,3,5,Kaveri Nagar,82.7\n740,1,17,Station Road,24.6\n1620,3,19,Mango Garden,85.0\n760,1,24,Station Road,24.7\n1880,4,9,Lake View,118.5\n1010,2,6,Kaveri Nagar,53.1\n1800,3,5,Mango Garden,102.6\n940,2,18,Mango Garden,37.9\n1020,2,17,Mango Garden,44.3\n1980,4,19,Kaveri Nagar,128.2\n1240,3,15,Kaveri Nagar,61.9\n700,2,7,Lake View,34.2\n640,1,20,Mango Garden,27.7\n750,1,3,Station Road,30.7\n1170,2,9,Kaveri Nagar,56.6\n1240,2,8,Station Road,56.3\n1790,3,17,Kaveri Nagar,110.3\n730,1,22,Station Road,29.3\n1480,3,5,Station Road,71.7\n1340,3,13,Station Road,64.8\n1870,4,1,Lake View,117.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best l1_ratio: 0.9\nkept: 6 of 9\ntest MSE: 40.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,24,Kaveri Nagar,29.2\n1160,2,8,Mango Garden,53.7\n1720,3,21,Mango Garden,96.8\n1550,3,0,Station Road,88.6\n610,1,25,Mango Garden,26.7\n1050,2,22,Kaveri Nagar,45.1\n1860,3,21,Station Road,109.4\n570,1,25,Lake View,28.1\n1970,4,3,Kaveri Nagar,124.3\n1870,3,8,Station Road,115.2\n1770,3,17,Lake View,96.1\n840,1,11,Mango Garden,29.8\n1840,4,10,Station Road,107.8\n1320,3,13,Station Road,59.6\n1090,2,12,Kaveri Nagar,47.9\n1310,2,25,Station Road,58.7\n1290,2,3,Lake View,69.3\n1800,4,25,Lake View,103.1\n1040,2,21,Lake View,44.9\n720,1,4,Lake View,42.0\n1220,2,13,Kaveri Nagar,59.5\n1220,2,9,Lake View,57.9\n1160,2,10,Station Road,51.5\n1880,3,15,Station Road,106.2\n740,2,4,Lake View,32.6\n610,1,23,Station Road,27.0\n1530,3,6,Station Road,84.4\n1950,4,16,Mango Garden,121.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best l1_ratio: 0.5\nkept: 7 of 9\ntest MSE: 62.94",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,12,Mango Garden,74.6\n1330,2,11,Station Road,60.9\n1640,3,13,Mango Garden,82.7\n1200,2,16,Mango Garden,50.7\n1190,2,7,Lake View,53.6\n1870,4,2,Kaveri Nagar,120.1\n1370,3,4,Lake View,77.4\n1070,2,20,Kaveri Nagar,54.8\n1820,3,8,Station Road,102.9\n780,2,14,Kaveri Nagar,43.8\n570,1,15,Station Road,21.6\n1020,2,16,Station Road,50.9\n1270,2,8,Mango Garden,58.8\n1320,2,24,Lake View,64.8\n580,1,4,Lake View,27.5\n1820,4,1,Mango Garden,104.0\n1710,3,9,Kaveri Nagar,103.6\n1620,3,8,Mango Garden,89.3\n1850,4,10,Station Road,108.6\n1290,2,23,Mango Garden,61.6\n1430,2,21,Station Road,61.1\n1040,2,14,Lake View,53.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best l1_ratio: 0.9\nkept: 6 of 9\ntest MSE: 9.86",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,15,Station Road,26.7\n670,1,8,Kaveri Nagar,38.1\n1440,3,23,Kaveri Nagar,70.0\n1900,4,19,Lake View,113.0\n1870,4,1,Kaveri Nagar,118.1\n1670,3,25,Station Road,81.2\n1860,3,9,Mango Garden,112.5\n1430,3,7,Mango Garden,70.8\n1160,2,2,Station Road,48.9\n630,1,12,Station Road,30.7\n1620,3,24,Mango Garden,86.6\n1420,3,16,Kaveri Nagar,66.5\n1160,2,9,Kaveri Nagar,57.0\n1660,3,16,Station Road,87.8\n1270,2,9,Kaveri Nagar,61.6\n630,1,4,Kaveri Nagar,40.4\n1190,2,16,Kaveri Nagar,53.2\n1330,3,13,Station Road,62.3\n1660,3,10,Mango Garden,95.3\n1810,3,11,Kaveri Nagar,109.8\n1660,3,20,Mango Garden,86.4\n1720,3,7,Lake View,96.9\n1620,3,7,Kaveri Nagar,92.0\n1850,3,3,Kaveri Nagar,119.9\n570,1,21,Lake View,27.2\n1300,3,5,Mango Garden,61.7\n1530,3,6,Kaveri Nagar,82.6\n1960,4,12,Mango Garden,122.1\n1840,4,19,Kaveri Nagar,109.3\n1990,3,20,Kaveri Nagar,126.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best l1_ratio: 0.9\nkept: 5 of 9\ntest MSE: 80.82",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,23,Kaveri Nagar,90.2\n860,1,1,Lake View,57.2\n1820,4,25,Mango Garden,98.5\n1250,3,25,Lake View,77.4\n1830,4,10,Kaveri Nagar,124.3\n1910,4,9,Lake View,122.7\n1890,3,25,Kaveri Nagar,112.4\n1400,3,5,Lake View,89.8\n1140,2,1,Kaveri Nagar,75.5\n930,2,13,Mango Garden,51.9\n1030,2,19,Station Road,58.0\n1560,3,7,Kaveri Nagar,108.6\n1490,3,9,Station Road,81.6\n1820,3,17,Mango Garden,101.8\n880,1,18,Lake View,46.1\n740,1,5,Lake View,53.6\n960,2,25,Kaveri Nagar,57.9\n1410,3,7,Lake View,99.1\n1340,3,16,Lake View,90.7\n1270,2,22,Station Road,63.2\n1040,2,15,Mango Garden,60.5\n1110,2,11,Station Road,67.6\n1980,4,13,Lake View,125.9\n1180,3,7,Lake View,77.6\n730,2,15,Kaveri Nagar,46.2\n1090,2,8,Lake View,70.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best l1_ratio: 0.9\nkept: 6 of 9\ntest MSE: 21.07",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,9,Mango Garden,89.3\n1240,3,0,Kaveri Nagar,66.5\n1790,3,8,Station Road,101.6\n930,2,6,Kaveri Nagar,48.2\n1030,2,6,Mango Garden,46.0\n1700,3,22,Station Road,88.1\n910,1,16,Station Road,33.8\n1070,2,7,Station Road,40.6\n1890,3,18,Station Road,108.7\n900,1,0,Lake View,46.7\n2000,4,10,Kaveri Nagar,135.2\n1190,3,22,Station Road,47.9\n600,1,2,Kaveri Nagar,37.4\n630,1,22,Station Road,19.0\n1860,3,2,Station Road,106.9\n630,1,3,Lake View,36.7\n950,1,23,Station Road,33.8\n1630,3,3,Kaveri Nagar,98.9\n1470,3,9,Station Road,73.5\n1820,3,21,Mango Garden,102.3\n580,1,18,Station Road,25.5\n560,1,24,Mango Garden,26.5\n1450,3,25,Lake View,73.5\n1510,3,4,Mango Garden,76.5\n650,1,10,Kaveri Nagar,40.0\n1100,2,21,Lake View,50.4\n570,1,19,Lake View,28.8\n1010,2,21,Station Road,38.2\n570,1,5,Mango Garden,34.0\n1810,4,15,Mango Garden,104.9\n830,1,1,Station Road,35.9\n1770,3,22,Kaveri Nagar,110.5\n1270,2,25,Mango Garden,57.4\n1520,3,4,Station Road,75.3\n580,1,13,Kaveri Nagar,35.4\n1360,3,25,Station Road,63.0\n1600,3,19,Lake View,86.9\n1070,2,8,Station Road,46.2\n610,1,14,Station Road,24.7\n980,2,14,Station Road,37.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nine power and product columns are made; the validation rows pick the mix, and the refitted model keeps only some of the columns: best l1_ratio: 0.9, kept: 6 of 9, test MSE: 13.32."
+    },
+    {
+     "test": 1,
+     "why": "Nine power and product columns are made; the validation rows pick the mix, and the refitted model keeps only some of the columns: best l1_ratio: 0.9, kept: 6 of 9, test MSE: 40.92."
+    },
+    {
+     "test": 2,
+     "why": "Nine power and product columns are made; the validation rows pick the mix, and the refitted model keeps only some of the columns: best l1_ratio: 0.5, kept: 7 of 9, test MSE: 62.94."
+    }
+   ],
+   "hints": {
+    "idea": "Many correlated power columns are where Elastic Net shines: it drops some (L1) and shares among the rest (L2).",
+    "approach": "make(r) returns the three-step Pipeline. Tune r on X_fit / X_val, refit make(best) on X_train, score X_test.",
+    "outline": "final = make(best).fit(X_train, y_train); w = final.named_steps[\"net\"].coef_; print(f\"kept: {int(np.sum(w != 0))} of {len(w)}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X has area_sqft and age_years.",
+     "Split into training and test rows, then the training rows into fit and validation rows (random_state=0 both).",
+     "For each l1_ratio fit make(r) on the fit rows and work out the validation MSE; keep the best.",
+     "Refit the best on all training rows.",
+     "Print the best ratio, the kept count and the test MSE."
+    ],
+    "why": "This is the full regularisation workflow on a flexible model: make many features, let the penalty tame them, tune on validation rows, report once on test rows. O(k * iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nX_fit, X_val, y_fit, y_val = train_test_split(X_train, y_train, test_size=0.3, random_state=0)\n\n\ndef make(r):\n    return Pipeline([\n        (\"poly\", PolynomialFeatures(degree=3, include_bias=False)),\n        (\"scale\", StandardScaler()),\n        (\"net\", ElasticNet(alpha=0.5, l1_ratio=r, max_iter=100000, tol=1e-6)),\n    ])\n\n\nbest, best_mse = None, None\nfor r in [0.2, 0.5, 0.9]:\n    mse = np.mean((make(r).fit(X_fit, y_fit).predict(X_val) - y_val) ** 2)\n    if best_mse is None or mse < best_mse:\n        best, best_mse = r, mse\nfinal = make(best).fit(X_train, y_train)\nw = final.named_steps[\"net\"].coef_\nprint(\"best l1_ratio:\", best)\nprint(f\"kept: {int(np.sum(w != 0))} of {len(w)}\")\nprint(f\"test MSE: {np.mean((final.predict(X_test) - y_test) ** 2):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import ElasticNet\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nX_fit, X_val, y_fit, y_val = train_test_split(X_train, y_train, test_size=0.3, random_state=0)\n# tune l1_ratio on the validation rows, refit on the training rows, report kept columns and test MSE\n"
+   },
+   "mistake": {
+    "text": "Making the power columns and then forgetting StandardScaler.",
+    "why": "x cubed is in the billions for square feet; the penalty would ignore its tiny weight. Scale after PolynomialFeatures."
+   }
+  },
+  {
+   "id": "ml-4-4-q11",
+   "display": "Assignment 4.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The Chapter 4 model contest",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some prices are missing and some rows are repeated: drop rows with a missing price, then duplicates. X is every other column, y = price_lakh. Split with train_test_split(X, y, test_size=0.25, random_state=42), then the training rows again (test_size=0.25, random_state=42) into fit and validation rows.\nEvery model is a Pipeline of a ColumnTransformer (StandardScaler() on area_sqft, bedrooms, age_years; OneHotEncoder(handle_unknown=\"ignore\") on locality) and one of six: linear LinearRegression(), ridge 1 Ridge(alpha=1), ridge 10 Ridge(alpha=10), lasso 0.1 Lasso(alpha=0.1, tol=1e-6), lasso 1 Lasso(alpha=1, tol=1e-6), net 0.5 ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6).\nFit each on the fit rows and print <name>: validation MSE <mse> (2 decimals) in this order. Then print best: <name>, refit it on all training rows and print test RMSE: <rmse> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,114.2\n1300,2,2,Kaveri Nagar,83.2\n1300,2,2,Kaveri Nagar,83.2\n640,1,7,Lake View,45.8\n830,1,6,Station Road,45.5\n1290,2,10,Lake View,78.5\n840,2,0,Mango Garden,52.8\n1570,3,4,Lake View,113.0\n670,2,25,Kaveri Nagar,32.8\n620,1,22,Kaveri Nagar,31.0\n1250,2,11,Mango Garden,73.7\n1130,2,10,Station Road,59.3\n1160,2,22,Mango Garden,62.8\n1010,2,9,Station Road,54.0\n590,1,17,Mango Garden,26.9\n1650,3,23,Kaveri Nagar,90.0\n1560,3,5,Kaveri Nagar,108.6\n1670,3,17,Lake View,\n1340,2,6,Lake View,82.4\n1390,3,17,Kaveri Nagar,84.2\n1700,4,8,Kaveri Nagar,118.0\n1860,4,14,Kaveri Nagar,126.2\n1070,2,24,Mango Garden,54.2\n1390,3,25,Kaveri Nagar,87.9\n1450,3,23,Kaveri Nagar,84.6\n1480,2,18,Mango Garden,78.9\n1120,2,10,Kaveri Nagar,71.8\n1440,3,23,Lake View,86.6\n870,2,23,Mango Garden,49.5\n1870,3,7,Lake View,112.0\n780,1,3,Mango Garden,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "linear: validation MSE 14.67\nridge 1: validation MSE 16.08\nridge 10: validation MSE 24.10\nlasso 0.1: validation MSE 18.17\nlasso 1: validation MSE 19.54\nnet 0.5: validation MSE 20.43\nbest: linear\ntest RMSE: 4.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,114.2\n1300,2,2,Kaveri Nagar,83.2\n1300,2,2,Kaveri Nagar,83.2\n640,1,7,Lake View,45.8\n830,1,6,Station Road,45.5\n1290,2,10,Lake View,78.5\n840,2,0,Mango Garden,52.8\n1570,3,4,Lake View,113.0\n670,2,25,Kaveri Nagar,32.8\n620,1,22,Kaveri Nagar,31.0\n1250,2,11,Mango Garden,73.7\n1130,2,10,Station Road,59.3\n1160,2,22,Mango Garden,62.8\n1010,2,9,Station Road,54.0\n590,1,17,Mango Garden,26.9\n1650,3,23,Kaveri Nagar,90.0\n1560,3,5,Kaveri Nagar,108.6\n1670,3,17,Lake View,\n1340,2,6,Lake View,82.4\n1390,3,17,Kaveri Nagar,84.2\n1700,4,8,Kaveri Nagar,118.0\n1860,4,14,Kaveri Nagar,126.2\n1070,2,24,Mango Garden,54.2\n1390,3,25,Kaveri Nagar,87.9\n1450,3,23,Kaveri Nagar,84.6\n1480,2,18,Mango Garden,78.9\n1120,2,10,Kaveri Nagar,71.8\n1440,3,23,Lake View,86.6\n870,2,23,Mango Garden,49.5\n1870,3,7,Lake View,112.0\n780,1,3,Mango Garden,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: validation MSE 98.91\nridge 1: validation MSE 65.35\nridge 10: validation MSE 147.87\nlasso 0.1: validation MSE 88.23\nlasso 1: validation MSE 73.48\nnet 0.5: validation MSE 89.67\nbest: ridge 1\ntest RMSE: 7.31",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,15,Station Road,59.4\n1040,2,11,Kaveri Nagar,70.4\n1040,2,11,Kaveri Nagar,70.4\n1330,3,23,Station Road,63.3\n1680,3,14,Kaveri Nagar,106.1\n980,2,10,Kaveri Nagar,58.8\n1720,3,12,Lake View,96.0\n1760,3,14,Kaveri Nagar,\n1680,3,22,Station Road,104.0\n1380,2,8,Kaveri Nagar,83.9\n800,2,11,Kaveri Nagar,51.2\n1290,2,1,Kaveri Nagar,84.0\n670,1,13,Mango Garden,40.5\n1470,3,6,Station Road,78.0\n580,1,9,Kaveri Nagar,36.6\n1640,4,4,Kaveri Nagar,104.9\n1750,4,10,Mango Garden,117.8\n980,2,10,Kaveri Nagar,65.8\n1450,3,22,Mango Garden,93.0\n980,2,6,Station Road,54.3\n1760,4,21,Mango Garden,102.3\n920,2,13,Kaveri Nagar,61.9\n560,1,21,Station Road,32.4\n1010,2,19,Lake View,58.4\n1740,4,25,Station Road,91.1\n930,2,20,Mango Garden,52.4\n1820,3,9,Kaveri Nagar,124.8\n1670,4,2,Mango Garden,101.5\n1100,2,2,Kaveri Nagar,86.6\n1190,2,25,Station Road,53.1\n1830,4,2,Kaveri Nagar,128.6\n930,2,16,Station Road,59.0\n840,2,1,Lake View,57.0\n1010,2,15,Mango Garden,46.3\n1760,3,10,Kaveri Nagar,108.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: validation MSE 39.78\nridge 1: validation MSE 40.04\nridge 10: validation MSE 61.94\nlasso 0.1: validation MSE 28.45\nlasso 1: validation MSE 6.53\nnet 0.5: validation MSE 47.85\nbest: lasso 1\ntest RMSE: 5.87",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,2,1,Kaveri Nagar,62.8\n1200,2,13,Lake View,72.0\n1200,2,13,Lake View,72.0\n1650,3,3,Lake View,99.8\n1000,2,23,Mango Garden,47.0\n1190,2,12,Mango Garden,76.6\n1090,2,4,Station Road,71.4\n640,2,17,Kaveri Nagar,47.5\n580,1,0,Mango Garden,\n610,1,12,Lake View,29.7\n930,2,7,Station Road,52.8\n1320,2,18,Mango Garden,76.9\n660,1,24,Kaveri Nagar,34.8\n1990,4,1,Kaveri Nagar,131.9\n1280,2,11,Station Road,72.1\n1330,3,8,Lake View,84.5\n2000,4,5,Station Road,129.9\n1090,2,14,Kaveri Nagar,70.2\n980,2,0,Lake View,65.2\n1140,2,14,Lake View,73.7\n1250,3,12,Lake View,78.6\n1540,3,8,Station Road,89.7\n960,2,9,Lake View,67.2\n1060,2,10,Mango Garden,\n840,2,13,Station Road,48.0\n1860,3,12,Kaveri Nagar,128.3\n1290,3,10,Kaveri Nagar,82.7\n1740,4,14,Station Road,104.6\n1830,3,18,Kaveri Nagar,113.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: validation MSE 15.05\nridge 1: validation MSE 18.90\nridge 10: validation MSE 76.27\nlasso 0.1: validation MSE 12.26\nlasso 1: validation MSE 50.73\nnet 0.5: validation MSE 48.13\nbest: lasso 0.1\ntest RMSE: 8.40",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1360,3,10,Station Road,84.3\n1350,3,25,Station Road,67.6\n1350,3,25,Station Road,67.6\n1160,2,11,Station Road,54.2\n1470,2,24,Mango Garden,73.2\n690,1,23,Mango Garden,26.1\n1070,2,18,Kaveri Nagar,66.7\n1200,2,2,Lake View,79.1\n940,2,12,Station Road,49.2\n1490,3,23,Mango Garden,84.9\n1910,4,17,Mango Garden,111.2\n770,2,7,Mango Garden,53.8\n910,2,16,Lake View,54.1\n1470,3,22,Lake View,89.5\n1860,3,22,Kaveri Nagar,109.6\n1860,3,11,Kaveri Nagar,\n550,1,1,Kaveri Nagar,47.5\n1440,3,6,Station Road,73.3\n760,2,14,Kaveri Nagar,42.2\n1020,2,23,Lake View,71.5\n630,1,1,Station Road,34.4\n1900,3,0,Kaveri Nagar,130.3\n1210,2,24,Lake View,67.0\n1570,3,13,Lake View,91.9\n590,1,0,Station Road,30.7\n1280,2,17,Kaveri Nagar,74.7\n850,2,9,Kaveri Nagar,49.6\n910,2,22,Station Road,40.9\n730,2,3,Lake View,54.1\n1500,3,25,Lake View,89.9\n610,1,7,Kaveri Nagar,57.9\n800,2,14,Station Road,42.4\n600,1,25,Kaveri Nagar,36.6\n840,1,3,Kaveri Nagar,54.5\n1870,4,19,Kaveri Nagar,113.5\n630,1,0,Kaveri Nagar,48.5\n790,1,17,Lake View,\n1780,3,21,Kaveri Nagar,\n1740,4,4,Lake View,124.2\n1660,3,16,Kaveri Nagar,104.0\n1590,3,1,Kaveri Nagar,111.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: validation MSE 81.60\nridge 1: validation MSE 79.68\nridge 10: validation MSE 87.46\nlasso 0.1: validation MSE 67.33\nlasso 1: validation MSE 32.81\nnet 0.5: validation MSE 66.59\nbest: lasso 1\ntest RMSE: 10.39",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,23,Kaveri Nagar,75.4\n1000,2,16,Mango Garden,52.1\n1000,2,16,Mango Garden,52.1\n810,1,6,Kaveri Nagar,47.8\n1680,3,13,Station Road,101.9\n930,1,8,Lake View,40.0\n1130,2,20,Lake View,\n800,2,2,Station Road,41.7\n850,1,17,Station Road,39.0\n1350,3,9,Lake View,87.4\n1040,2,19,Lake View,56.3\n1090,2,18,Station Road,40.9\n1610,3,12,Station Road,106.1\n1420,2,4,Lake View,\n1960,4,1,Lake View,121.9\n1380,3,4,Mango Garden,86.7\n1810,3,17,Station Road,109.3\n1000,2,0,Kaveri Nagar,65.8\n1210,2,21,Station Road,59.1\n1160,2,3,Lake View,77.1\n1940,4,10,Station Road,127.8\n730,1,16,Lake View,39.0\n1980,4,17,Mango Garden,121.9\n1980,4,21,Station Road,115.9\n1950,4,4,Station Road,117.3\n1200,3,0,Mango Garden,72.5\n1740,3,1,Mango Garden,105.1\n640,1,3,Lake View,49.6\n1270,2,11,Kaveri Nagar,82.1\n1510,3,11,Kaveri Nagar,96.3\n970,2,11,Kaveri Nagar,60.1\n1320,2,24,Kaveri Nagar,79.5\n980,2,4,Station Road,67.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: validation MSE 30.81\nridge 1: validation MSE 9.95\nridge 10: validation MSE 41.88\nlasso 0.1: validation MSE 27.87\nlasso 1: validation MSE 37.31\nnet 0.5: validation MSE 23.16\nbest: ridge 1\ntest RMSE: 5.23",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,2,2,Station Road,75.2\n1110,2,23,Lake View,64.8\n1110,2,23,Lake View,64.8\n1770,3,4,Lake View,109.9\n1870,4,15,Lake View,115.7\n900,2,18,Kaveri Nagar,54.9\n830,2,5,Mango Garden,55.7\n1140,2,7,Lake View,71.9\n1600,3,15,Lake View,94.2\n1730,4,5,Station Road,108.3\n560,1,23,Kaveri Nagar,34.8\n960,2,24,Station Road,44.1\n1670,3,19,Lake View,\n1670,3,1,Mango Garden,106.0\n1120,2,3,Station Road,63.0\n1890,4,8,Mango Garden,116.0\n880,2,6,Kaveri Nagar,67.4\n640,1,8,Lake View,40.8\n910,2,12,Station Road,42.5\n1550,3,3,Mango Garden,89.1\n1560,3,17,Station Road,85.1\n1370,2,6,Station Road,82.6\n1150,2,16,Station Road,64.3\n850,1,23,Station Road,\n1560,3,12,Station Road,95.3\n1670,3,8,Kaveri Nagar,106.3\n870,1,21,Lake View,40.4\n830,2,20,Lake View,52.9\n1690,3,1,Station Road,104.0\n1430,3,16,Lake View,83.4\n1890,4,3,Mango Garden,115.4\n770,2,19,Lake View,51.8\n800,1,8,Station Road,42.9\n890,2,20,Lake View,57.5\n1430,3,11,Station Road,72.8\n1560,3,19,Station Road,89.2\n1610,3,1,Kaveri Nagar,109.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Six candidates, one set of validation rows, one rule; the test rows are only used for the winner, once: best: linear, test RMSE: 4.92."
+    },
+    {
+     "test": 1,
+     "why": "Six candidates, one set of validation rows, one rule; the test rows are only used for the winner, once: best: ridge 1, test RMSE: 7.31."
+    },
+    {
+     "test": 2,
+     "why": "Six candidates, one set of validation rows, one rule; the test rows are only used for the winner, once: best: lasso 1, test RMSE: 5.87."
+    }
+   ],
+   "hints": {
+    "idea": "This joins the whole chapter with cleaning (2.2, 2.7), the three-way split (1.4), the ColumnTransformer Pipeline (2.6) and RMSE (3.7).",
+    "approach": "A list of (name, model) pairs and a make(model) function that wraps a model in the Pipeline. Loop on fit/validation rows, keep the best name and model, refit it on X_train.",
+    "outline": "for name, model in candidates: mse = ...; print(f\"{name}: validation MSE {mse:.2f}\"); keep the best; print(\"best:\", best_name); final = make(best_model).fit(X_train, y_train); print the test RMSE."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, drop missing prices, then duplicate rows.",
+     "Split off the test rows, then the fit and validation rows (random_state=42 both).",
+     "For each of the six models fit the Pipeline on the fit rows and print the validation MSE.",
+     "Print the best name, refit that model on all training rows.",
+     "Print the test RMSE."
+    ],
+    "why": "This is the chapter in one task: plain against three kinds of penalty, settings fixed in advance, a fair contest on validation rows and one honest test score. Refitting a fresh copy keeps the fit-row model from leaking into the final one. O(k * iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nflats = flats.dropna(subset=[\"price_lakh\"]).drop_duplicates()\nX = flats.drop(columns=\"price_lakh\")\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nX_fit, X_val, y_fit, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42)\n\n\ndef make(model):\n    prep = ColumnTransformer([\n        (\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]),\n        (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n    ])\n    return Pipeline([(\"prep\", prep), (\"model\", model)])\n\n\ncandidates = [\n    (\"linear\", LinearRegression),\n    (\"ridge 1\", lambda: Ridge(alpha=1)),\n    (\"ridge 10\", lambda: Ridge(alpha=10)),\n    (\"lasso 0.1\", lambda: Lasso(alpha=0.1, tol=1e-6)),\n    (\"lasso 1\", lambda: Lasso(alpha=1, tol=1e-6)),\n    (\"net 0.5\", lambda: ElasticNet(alpha=0.5, l1_ratio=0.5, tol=1e-6)),\n]\nbest, best_mse = None, None\nfor name, new_model in candidates:\n    mse = np.mean((make(new_model()).fit(X_fit, y_fit).predict(X_val) - y_val) ** 2)\n    print(f\"{name}: validation MSE {mse:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse = (name, new_model), mse\nprint(\"best:\", best[0])\nfinal = make(best[1]()).fit(X_train, y_train)\nrmse = np.sqrt(np.mean((final.predict(X_test) - y_test) ** 2))\nprint(f\"test RMSE: {rmse:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import ElasticNet, Lasso, LinearRegression, Ridge\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\n# clean, split three ways, compare the six models on the validation rows, refit the best, report the test RMSE\n"
+   },
+   "mistake": {
+    "text": "Picking the winner by test RMSE after trying all six on the test rows.",
+    "why": "Then the test rows chose the model and the reported RMSE is too optimistic. Choose on validation rows; test once."
+   }
+  }
+ ]
+}

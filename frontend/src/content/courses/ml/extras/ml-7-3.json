@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-7-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Prior P(class) = share of rows in the class. P(word | class) = share of the class's messages with the word.",
+   "Bayes' rule turns P(word | class) into P(class | word).",
+   "Naive: multiply the chances of all features within a class; the bigger score wins.",
+   "Laplace smoothing: (count + 1) / (class size + 2) for present or absent; alpha in scikit-learn.",
+   "MultinomialNB for word counts, GaussianNB for numbers; neither needs scaling."
+  ],
+  "syntax": [
+   {
+    "code": "p_fraud = 0.02                 # prior: 2 of 100 payments are fraud\np_night_if_fraud = 0.60        # 60% of fraud happens at night\np_night_if_ok = 0.10\ntop = p_night_if_fraud * p_fraud\nprint(round(top / (top + p_night_if_ok * (1 - p_fraud)), 3))  # P(fraud | night)\n",
+    "note": "Bayes' rule with numbers: even a strong sign gives a small chance when the class is rare."
+   },
+   {
+    "code": "seen, size = 0, 12              # the word never appeared in 12 messages of a class\nraw = seen / size                # 0: wipes out the product\nsmooth = (seen + 1) / (size + 2) # Laplace: small but not 0\n",
+    "note": "Why smoothing: one unseen word must not make a class impossible."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\n\ncv = CountVectorizer()\n# table = cv.fit_transform(train_text)   one string per row: a column, not a DataFrame\n# clf = MultinomialNB().fit(table, train_labels)\n# clf.predict(cv.transform(new_text))\n",
+    "note": "Text: fit the vectorizer on training text, transform new text with the same one."
+   },
+   {
+    "code": "from sklearn.naive_bayes import GaussianNB\n\ngnb = GaussianNB()\n# gnb.fit(numbers, labels)\n# gnb.class_prior_, gnb.theta_ (means), gnb.var_ (variances)\n",
+    "note": "Numbers: one bell curve per column per class."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading P(word | spam) as the chance a message with the word is spam.",
+    "fix": "That is P(spam | word); get it with Bayes' rule, which also uses the ham messages and the prior."
+   },
+   {
+    "mistake": "Calling fit_transform on new messages.",
+    "fix": "Use transform with the vectorizer fitted on the training text, so the columns match."
+   },
+   {
+    "mistake": "Turning smoothing off (alpha near 0).",
+    "fix": "Keep alpha=1.0 or choose it on validation rows; 0 lets one unseen word decide."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In 100 SMS, 20 are spam. The word prize is in 10 spam and 2 ham messages. What is P(prize | spam)?",
+   "options": [
+    "0.10",
+    "0.50",
+    "0.83",
+    "0.20"
+   ],
+   "answer": 1,
+   "explain": "Given spam means look only at the 20 spam messages: 10 of 20 contain prize, so 0.5."
+  },
+  {
+   "q": "With the same numbers, what is P(spam | prize)?",
+   "options": [
+    "0.50",
+    "0.20",
+    "0.83",
+    "0.10"
+   ],
+   "answer": 2,
+   "explain": "12 messages contain prize and 10 of them are spam: 10 / 12 = 0.83. Bayes' rule gives the same."
+  },
+  {
+   "q": "Why is Naive Bayes called naive?",
+   "options": [
+    "It only works on small data",
+    "It treats the features as independent within a class",
+    "It ignores the prior",
+    "It cannot give probabilities"
+   ],
+   "answer": 1,
+   "explain": "It multiplies the feature chances as if the words had nothing to do with each other, which is rarely true but works well."
+  },
+  {
+   "q": "What does Laplace smoothing prevent?",
+   "options": [
+    "A word never seen in a class making that class's score 0",
+    "Overfitting on long messages",
+    "Words with capital letters being counted twice"
+   ],
+   "answer": 0,
+   "explain": "Adding 1 to every count keeps every chance above 0, so one unseen word cannot rule a class out."
+  },
+  {
+   "q": "Which Naive Bayes fits credit scores and incomes?",
+   "options": [
+    "MultinomialNB",
+    "CountVectorizer",
+    "GaussianNB"
+   ],
+   "answer": 2,
+   "explain": "GaussianNB models measured numbers with a bell curve per class; MultinomialNB is for counts like word counts."
+  }
+ ]
+}

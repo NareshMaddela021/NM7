@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-5-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Row loss: -log(p) when y = 1, -log(1 - p) when y = 0. Log loss is their mean.",
+   "0 is perfect. Everyone at 0.5 gives log 2 = 0.693. Lower is better.",
+   "Baseline: give every row the training share of class 1; a model must beat its log loss.",
+   "log_loss(y_true, probabilities) from sklearn.metrics, with predict_proba(...)[:, 1].",
+   "Gradients for gradient descent: dw = mean((p - y) * x), db = mean(p - y)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\npassed = np.array([1, 0, 1])\nchance = np.array([0.9, 0.2, 0.4])\neach = -(passed * np.log(chance) + (1 - passed) * np.log(1 - chance))\nprint(each.mean())\n",
+    "note": "Log loss by hand for a pass/fail model: row losses, then their mean."
+   },
+   {
+    "code": "from sklearn.metrics import log_loss\n# log_loss(true_labels, clf.predict_proba(table)[:, 1])\n",
+    "note": "scikit-learn's version. Probabilities, never 0/1 labels."
+   },
+   {
+    "code": "share = train_labels.mean()\n# log_loss(test_labels, np.full(len(test_labels), share))\n",
+    "note": "The base-rate baseline, learned from the training rows only."
+   },
+   {
+    "code": "chance = np.clip(chance, 1e-15, 1 - 1e-15)\n",
+    "note": "Clip before np.log so a probability of exactly 0 or 1 never gives minus infinity."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Passing model.predict(X) (labels) to log_loss.",
+    "fix": "Pass predict_proba(X)[:, 1]. Labels make every mistake look 100 percent sure."
+   },
+   {
+    "mistake": "Taking np.log of probabilities that can be exactly 0 or 1.",
+    "fix": "np.clip them first, or let the model give probabilities (the sigmoid never reaches 0 or 1)."
+   },
+   {
+    "mistake": "Judging a classifier by accuracy alone.",
+    "fix": "Two models with the same accuracy can have very different log loss. Report both, with the baseline."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A customer churned (y = 1) and the model gave p = 0.5. What is this row's log loss?",
+   "options": [
+    "0",
+    "0.5",
+    "About 0.693",
+    "1"
+   ],
+   "answer": 2,
+   "explain": "-log(0.5) = log 2, about 0.693: the cost of a coin-flip answer."
+  },
+  {
+   "q": "For a row with y = 0, which probability gives the biggest log loss?",
+   "options": [
+    "p = 0.1",
+    "p = 0.5",
+    "p = 0.95"
+   ],
+   "answer": 2,
+   "explain": "For y = 0 the loss is -log(1 - p). With p = 0.95 that is -log(0.05), about 3.0: a confident mistake."
+  },
+  {
+   "q": "30 percent of the training applicants defaulted. What does the log loss baseline predict for every test applicant?",
+   "options": [
+    "0.3",
+    "0.5",
+    "0",
+    "1"
+   ],
+   "answer": 0,
+   "explain": "The baseline gives everyone the training base rate, 0.3. A model must get a lower log loss than this."
+  },
+  {
+   "q": "Two models have the same accuracy, but model B has a much higher log loss. What is the likely reason?",
+   "options": [
+    "B has fewer features",
+    "B makes some very confident mistakes",
+    "B uses a different threshold",
+    "B was trained on more rows"
+   ],
+   "answer": 1,
+   "explain": "Accuracy counts only right and wrong labels. Log loss grows fast when the truth got a tiny probability, so confident mistakes raise it."
+  },
+  {
+   "q": "In gradient descent for logistic regression, what is dw for one feature x?",
+   "options": [
+    "2 * mean(error * x) with error = w * x + b - y",
+    "mean((p - y) * x) with p the sigmoid output",
+    "mean(p - y)",
+    "mean(log(p))"
+   ],
+   "answer": 1,
+   "explain": "With the sigmoid and the log loss the gradient for w is mean((p - y) * x); mean(p - y) is the gradient for b. The 2 * mean(error * x) form is for the MSE of a line."
+  }
+ ]
+}

@@ -1,0 +1,661 @@
+{
+ "id": "ml-5-5",
+ "course": "ml",
+ "chapter": 5,
+ "n": 5,
+ "title": "Imbalanced classes",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student spots imbalanced data, sees why accuracy misleads against the lazy model, counts the rare class caught, and fixes it with stratify, class_weight=\"balanced\" and a lower threshold.",
+ "words": [
+  {
+   "te": "అసమతుల్య తరగతులు",
+   "en": "imbalanced classes",
+   "meaning": "One class is much rarer than the other, like 1 defaulter in 10 borrowers."
+  },
+  {
+   "te": "అరుదైన తరగతి",
+   "en": "minority class",
+   "meaning": "The rare class, usually the one we care about: fraud, default, churn."
+  },
+  {
+   "te": "సోమరి నమూనా",
+   "en": "lazy baseline",
+   "meaning": "A model that always predicts the common class; its accuracy is the common class's share."
+  },
+  {
+   "te": "తరగతి బరువు",
+   "en": "class weight",
+   "meaning": "A number each row's loss is multiplied by; 'balanced' makes the rare class count more."
+  },
+  {
+   "te": "తప్పుడు హెచ్చరిక",
+   "en": "false alarm",
+   "meaning": "A row flagged as the rare class that really is not, like a payer flagged as a defaulter."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One class is rare",
+   "text": "In most real yes/no problems the interesting class is rare: few UPI payments are fraud, few borrowers default, few customers leave each month. The program makes 400 made-up loan applicants (the same columns as loans.csv) and counts them. Only about 1 in 10 defaults. This is imbalanced data. A lazy model that says 'pays' for everyone is right for every payer, so its accuracy equals the payers' share, and it catches no defaulter.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "})",
+    "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+    "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "print(\"payers:\", int((y == 0).sum()), \" defaulters:\", int(y.sum()))",
+    "print(\"default share:\", round(y.mean(), 3))",
+    "print(\"lazy accuracy:\", round(np.mean(y == 0), 3))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "payers: 353  defaulters: 47",
+    "default share: 0.118",
+    "lazy accuracy: 0.882"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "})",
+        "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+        "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "print(\"payers:\", int((y == 0).sum()), \" defaulters:\", int(y.sum()))",
+        "print(\"default share:\", round(y.mean(), 3))",
+        "print(\"lazy accuracy:\", round(np.mean(y == 0), 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "payers: 353  defaulters: 47",
+        "default share: 0.118",
+        "lazy accuracy: 0.882"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Accuracy hides the misses",
+   "text": "Fit a normal logistic regression. Lines: split with stratify=y; fit; predict. Its accuracy looks fine, a little above the lazy model's, but count the defaulters it catches: predicted 1 AND really 1. Half of the defaulters slip through. Why? The cost (log loss, 5.3) is an average over all rows; payers are nine in ten, so the cheapest model mostly learns 'pays' and keeps the probability of default low for nearly everyone.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "})",
+    "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+    "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "real = y_test.to_numpy() == 1",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])",
+    "pred = model.fit(X_train, y_train).predict(X_test) == 1",
+    "print(\"model accuracy:\", round(np.mean(pred == real), 3))",
+    "print(\"lazy accuracy:\", round(np.mean(~real), 3))",
+    "print(\"caught:\", int((pred & real).sum()), \"of\", int(real.sum()), \"defaulters\")"
+   ],
+   "newLine": 18,
+   "answer": [
+    "model accuracy: 0.9",
+    "lazy accuracy: 0.883",
+    "caught: 7 of 14 defaulters"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "})",
+        "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+        "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "real = y_test.to_numpy() == 1",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])",
+        "pred = model.fit(X_train, y_train).predict(X_test) == 1",
+        "print(\"model accuracy:\", round(np.mean(pred == real), 3))",
+        "print(\"lazy accuracy:\", round(np.mean(~real), 3))",
+        "print(\"caught:\", int((pred & real).sum()), \"of\", int(real.sum()), \"defaulters\")"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "model accuracy: 0.9",
+        "lazy accuracy: 0.883",
+        "caught: 7 of 14 defaulters"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Fix 1: weight the rare class",
+   "text": "class_weight=\"balanced\" multiplies each row's loss by rows / (2 * rows in its class). A defaulter then counts about seven times as much as a payer, so ignoring defaulters is no longer cheap. The first lines work out the weights by hand. The weighted model catches many more defaulters; it also flags some payers by mistake (false alarms), so its accuracy can drop. For a lender that is usually a good trade.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "})",
+    "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+    "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "real = y_test.to_numpy() == 1",
+    "n0, n1 = (y_train == 0).sum(), (y_train == 1).sum()",
+    "print(\"weights:\", round(len(y_train) / (2 * n0), 2), round(len(y_train) / (2 * n1), 2))",
+    "for w in [None, \"balanced\"]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression(class_weight=w))])",
+    "    pred = m.fit(X_train, y_train).predict(X_test) == 1",
+    "    print(w, \"accuracy\", round(np.mean(pred == real), 2), \"caught\", int((pred & real).sum()),",
+    "          \"false alarms\", int((pred & ~real).sum()))"
+   ],
+   "newLine": 19,
+   "answer": [
+    "weights: 0.57 4.24",
+    "None accuracy 0.9 caught 7 false alarms 5",
+    "balanced accuracy 0.75 caught 13 false alarms 29"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "})",
+        "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+        "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "real = y_test.to_numpy() == 1",
+        "n0, n1 = (y_train == 0).sum(), (y_train == 1).sum()",
+        "print(\"weights:\", round(len(y_train) / (2 * n0), 2), round(len(y_train) / (2 * n1), 2))",
+        "for w in [None, \"balanced\"]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression(class_weight=w))])",
+        "    pred = m.fit(X_train, y_train).predict(X_test) == 1",
+        "    print(w, \"accuracy\", round(np.mean(pred == real), 2), \"caught\", int((pred & real).sum()),",
+        "          \"false alarms\", int((pred & ~real).sum()))"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: 0.57 4.24",
+        "None accuracy 0.9 caught 7 false alarms 5",
+        "balanced accuracy 0.75 caught 13 false alarms 29"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Fix 2: lower the threshold",
+   "text": "The plain model gives defaulters low probabilities, often 0.2 or 0.3, so the usual 0.5 threshold (5.2) flags only a few. Keep the model and move the dial: flag everyone with p >= 0.2. More borrowers are flagged, more defaulters are caught. Weights change the model; the threshold changes only the decision. Both are ways to trade false alarms for catches, and the business picks the trade.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "})",
+    "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+    "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "real = y_test.to_numpy() == 1",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])",
+    "p = model.fit(X_train, y_train).predict_proba(X_test)[:, 1]",
+    "for t in [0.5, 0.2]:",
+    "    flag = p >= t",
+    "    print(\"threshold\", t, \"flagged\", int(flag.sum()), \"caught\", int((flag & real).sum()), \"of\", int(real.sum()))"
+   ],
+   "newLine": 19,
+   "answer": [
+    "threshold 0.5 flagged 12 caught 7 of 14",
+    "threshold 0.2 flagged 31 caught 12 of 14"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "})",
+        "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+        "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "real = y_test.to_numpy() == 1",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])",
+        "p = model.fit(X_train, y_train).predict_proba(X_test)[:, 1]",
+        "for t in [0.5, 0.2]:",
+        "    flag = p >= t",
+        "    print(\"threshold\", t, \"flagged\", int(flag.sum()), \"caught\", int((flag & real).sum()), \"of\", int(real.sum()))"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.5 flagged 12 caught 7 of 14",
+        "threshold 0.2 flagged 31 caught 12 of 14"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which model is more accurate?",
+   "text": "Same split, two models: plain and class_weight=\"balanced\". Before running, guess which has the higher test accuracy, and which catches more defaulters.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "})",
+    "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+    "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "real = y_test.to_numpy() == 1",
+    "for w in [None, \"balanced\"]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression(class_weight=w))])",
+    "    pred = m.fit(X_train, y_train).predict(X_test) == 1",
+    "    print(w, \"accuracy\", round(np.mean(pred == real), 3), \"caught\", int((pred & real).sum()))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "None accuracy 0.9 caught 7",
+    "balanced accuracy 0.75 caught 13"
+   ],
+   "guess": {
+    "question": "Which model has the higher test accuracy?",
+    "options": [
+     "The balanced one, because it catches more defaulters",
+     "The plain one, even though it catches fewer defaulters",
+     "They always have the same accuracy"
+    ],
+    "answer": 1,
+    "explain": "The balanced model flags many payers too, and each false alarm costs accuracy. The plain one says 'pays' to almost everyone, which is right nine times in ten. Higher accuracy, worse at the actual job."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "})",
+        "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+        "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "real = y_test.to_numpy() == 1",
+        "for w in [None, \"balanced\"]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression(class_weight=w))])",
+        "    pred = m.fit(X_train, y_train).predict(X_test) == 1",
+        "    print(w, \"accuracy\", round(np.mean(pred == real), 3), \"caught\", int((pred & real).sum()))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "})",
+        "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+        "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "real = y_test.to_numpy() == 1",
+        "for w in [None, \"balanced\"]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression(class_weight=w))])",
+        "    pred = m.fit(X_train, y_train).predict(X_test) == 1",
+        "    print(w, \"accuracy\", round(np.mean(pred == real), 3), \"caught\", int((pred & real).sum()))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "None accuracy 0.9 caught 7",
+        "balanced accuracy 0.75 caught 13"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a plain split on rare data",
+   "text": "Meena splits 60 applicants with 6 defaulters into a 12-row test part without stratify. By chance the test part can hold 2 defaulters, 1 or even 0, and then 'caught 0 of 0' or 'caught 1 of 1' tells you nothing. The fix is stratify=y (1.4): the test part gets the same default share as the whole file, here 1 of the 12 rows every time. On imbalanced data always stratify, and keep the test part big enough to hold several of the rare class.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "y = pd.Series([1] * 6 + [0] * 54)",
+    "X = pd.DataFrame({\"row\": range(60)})",
+    "for seed in [0, 1, 2, 3]:",
+    "    plain = train_test_split(X, y, test_size=12, random_state=seed)[3]",
+    "    strat = train_test_split(X, y, test_size=12, random_state=seed, stratify=y)[3]",
+    "    print(\"seed\", seed, \"plain test defaulters:\", int(plain.sum()), \" stratified:\", int(strat.sum()))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "seed 0 plain test defaulters: 2  stratified: 1",
+    "seed 1 plain test defaulters: 1  stratified: 1",
+    "seed 2 plain test defaulters: 2  stratified: 1",
+    "seed 3 plain test defaulters: 0  stratified: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "y = pd.Series([1] * 6 + [0] * 54)",
+        "X = pd.DataFrame({\"row\": range(60)})",
+        "for seed in [0, 1, 2, 3]:",
+        "    plain = train_test_split(X, y, test_size=12, random_state=seed)[3]",
+        "    strat = train_test_split(X, y, test_size=12, random_state=seed, stratify=y)[3]",
+        "    print(\"seed\", seed, \"plain test defaulters:\", int(plain.sum()), \" stratified:\", int(strat.sum()))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "seed 0 plain test defaulters: 2  stratified: 1",
+        "seed 1 plain test defaulters: 1  stratified: 1",
+        "seed 2 plain test defaulters: 2  stratified: 1",
+        "seed 3 plain test defaulters: 0  stratified: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Imbalanced classes",
+   "text": "Imbalanced classes: one class is much rarer. Accuracy misleads, so compare with the lazy model and count the rare class caught (6.1 to 6.3 give these counts their names). Split with stratify=y. Then weight the rare class with class_weight=\"balanced\" (scikit-learn's compute_class_weight gives the same numbers as the formula), or lower the threshold. Resampling the rows (12.3) is a third fix.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.utils.class_weight import compute_class_weight",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "})",
+    "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+    "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "w = compute_class_weight(\"balanced\", classes=np.array([0, 1]), y=y)",
+    "print(\"scikit-learn weights:\", np.round(w, 3))",
+    "print(\"by hand:\", round(len(y) / (2 * (y == 0).sum()), 3), round(len(y) / (2 * (y == 1).sum()), 3))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "scikit-learn weights: [0.567 4.255]",
+    "by hand: 0.567 4.255"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.utils.class_weight import compute_class_weight",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "})",
+        "z = -4.5 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+        "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "w = compute_class_weight(\"balanced\", classes=np.array([0, 1]), y=y)",
+        "print(\"scikit-learn weights:\", np.round(w, 3))",
+        "print(\"by hand:\", round(len(y) / (2 * (y == 0).sum()), 3), round(len(y) / (2 * (y == 1).sum()), 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "scikit-learn weights: [0.567 4.255]",
+        "by hand: 0.567 4.255"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Imbalanced data: one class is rare (fraud, default, churn). Check the class shares first.",
+  "The lazy model's accuracy equals the common class's share; a real model must beat it and catch the rare class.",
+  "Count caught (predicted 1 and really 1) and false alarms (predicted 1 but really 0) next to accuracy.",
+  "Split with stratify=y so the test part has its fair share of the rare class.",
+  "Fixes: class_weight=\"balanced\" (weight = rows / (2 x rows in the class)) or a lower threshold on predict_proba."
+ ],
+ "recap": [
+  "On imbalanced data, high accuracy can mean nothing: compare with the lazy model and count the rare class caught.",
+  "Weight the rare class or lower the threshold: both catch more of it for some false alarms.",
+  "Always stratify the split; resampling (12.3) is another fix later."
+ ]
+}

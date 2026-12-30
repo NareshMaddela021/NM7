@@ -1,0 +1,549 @@
+{
+ "id": "ml-5-1",
+ "course": "ml",
+ "chapter": 5,
+ "n": 1,
+ "title": "From line to probability",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why a straight line cannot give probabilities, squashes a line with the sigmoid, fits LogisticRegression, reads predict_proba (column 1), coef_ and intercept_, and reads a weight as an odds ratio.",
+ "words": [
+  {
+   "te": "లాజిస్టిక్ రిగ్రెషన్",
+   "en": "logistic regression",
+   "meaning": "A classifier: a line through the features, then the sigmoid, gives the probability of class 1."
+  },
+  {
+   "te": "ఎస్ ఆకార వక్రం",
+   "en": "sigmoid",
+   "meaning": "1 / (1 + e^(-z)): squeezes any number into 0 to 1; z = 0 gives 0.5."
+  },
+  {
+   "te": "సంభావ్యత",
+   "en": "probability",
+   "meaning": "A chance between 0 and 1: 0.2 means 2 in 10 such applicants default."
+  },
+  {
+   "te": "అవకాశాల నిష్పత్తి",
+   "en": "odds",
+   "meaning": "p / (1 - p): the chance of yes over the chance of no; p = 0.8 gives odds 4."
+  },
+  {
+   "te": "తరగతి వారీ సంభావ్యతలు",
+   "en": "predict_proba",
+   "meaning": "scikit-learn's method that returns one probability column per class, in the order of classes_."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Why a straight line fails for yes or no",
+   "text": "A lending app wants the chance that an applicant stops paying (defaults). The answer is 0 or 1, but we want a chance in between. Line by line: the eight applicants are two arrays; LinearRegression from 3.1 draws the straight line through the 0s and 1s; we predict for three scores. For 520 the line says 1.3 and for 900 it says -0.49. A chance of 130 percent or minus 49 percent makes no sense. A line has no floor and no ceiling, so we need something that bends.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# eight applicants: credit score and whether they defaulted (1) or paid (0)",
+    "score = np.array([580, 610, 640, 660, 700, 730, 780, 820])",
+    "defaulted = np.array([1, 1, 1, 0, 1, 0, 0, 0])",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "line = LinearRegression().fit(score.reshape(-1, 1), defaulted)",
+    "for s in [520, 700, 900]:",
+    "    print(s, round(line.predict([[s]])[0], 2))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "520 1.3",
+    "700 0.45",
+    "900 -0.49"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# eight applicants: credit score and whether they defaulted (1) or paid (0)",
+        "score = np.array([580, 610, 640, 660, 700, 730, 780, 820])",
+        "defaulted = np.array([1, 1, 1, 0, 1, 0, 0, 0])",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "line = LinearRegression().fit(score.reshape(-1, 1), defaulted)",
+        "for s in [520, 700, 900]:",
+        "    print(s, round(line.predict([[s]])[0], 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "520 1.3",
+        "700 0.45",
+        "900 -0.49"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The sigmoid squeezes any number into 0 to 1",
+   "text": "The fix is the sigmoid (S-curve): sigmoid(z) = 1 / (1 + e^(-z)). Line by line: np.exp(-z) is e to the minus z; one over one plus it gives the probability. A big positive z gives nearly 1, a big negative z nearly 0, and z = 0 gives exactly 0.5. However large the line's value, the output stays between 0 and 1, so it can be read as a probability.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def sigmoid(z):",
+    "    return 1 / (1 + np.exp(-z))",
+    "",
+    "for z in [-6, -2, 0, 2, 6]:",
+    "    print(\"z =\", z, \"probability =\", round(sigmoid(z), 3))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "z = -6 probability = 0.002",
+    "z = -2 probability = 0.119",
+    "z = 0 probability = 0.5",
+    "z = 2 probability = 0.881",
+    "z = 6 probability = 0.998"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def sigmoid(z):",
+        "    return 1 / (1 + np.exp(-z))",
+        "",
+        "for z in [-6, -2, 0, 2, 6]:",
+        "    print(\"z =\", z, \"probability =\", round(sigmoid(z), 3))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "z = -6 probability = 0.002",
+        "z = -2 probability = 0.119",
+        "z = 0 probability = 0.5",
+        "z = 2 probability = 0.881",
+        "z = 6 probability = 0.998"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example 1: a line inside a sigmoid",
+   "text": "Logistic regression is two steps: first a line z = w * x + b, then the sigmoid. Here x is the credit score scaled to (score - 700) / 100, w = -2.5 and b = -0.4 (a model will learn these). Line by line: x for each applicant, z from the line, p from the sigmoid. Low scores give a positive z and a high chance of default; 820 gives a negative z and a chance near 0.03. A negative w means a higher score, lower risk.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# eight applicants: credit score and whether they defaulted (1) or paid (0)",
+    "score = np.array([580, 610, 640, 660, 700, 730, 780, 820])",
+    "defaulted = np.array([1, 1, 1, 0, 1, 0, 0, 0])",
+    "",
+    "x = (score - 700) / 100",
+    "w, b = -2.5, -0.4",
+    "z = w * x + b",
+    "p = 1 / (1 + np.exp(-z))",
+    "for s, zi, pi in zip(score, z, p):",
+    "    print(s, \"z =\", round(zi, 2), \"p =\", round(pi, 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "580 z = 2.6 p = 0.931",
+    "610 z = 1.85 p = 0.864",
+    "640 z = 1.1 p = 0.75",
+    "660 z = 0.6 p = 0.646",
+    "700 z = -0.4 p = 0.401",
+    "730 z = -1.15 p = 0.24",
+    "780 z = -2.4 p = 0.083",
+    "820 z = -3.4 p = 0.032"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# eight applicants: credit score and whether they defaulted (1) or paid (0)",
+        "score = np.array([580, 610, 640, 660, 700, 730, 780, 820])",
+        "defaulted = np.array([1, 1, 1, 0, 1, 0, 0, 0])",
+        "",
+        "x = (score - 700) / 100",
+        "w, b = -2.5, -0.4",
+        "z = w * x + b",
+        "p = 1 / (1 + np.exp(-z))",
+        "for s, zi, pi in zip(score, z, p):",
+        "    print(s, \"z =\", round(zi, 2), \"p =\", round(pi, 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "580 z = 2.6 p = 0.931",
+        "610 z = 1.85 p = 0.864",
+        "640 z = 1.1 p = 0.75",
+        "660 z = 0.6 p = 0.646",
+        "700 z = -0.4 p = 0.401",
+        "730 z = -1.15 p = 0.24",
+        "780 z = -2.4 p = 0.083",
+        "820 z = -3.4 p = 0.032"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 2: LogisticRegression learns w and b",
+   "text": "scikit-learn finds w and b for you. Line by line: LogisticRegression().fit(X, y) works like LinearRegression (X a table); coef_[0][0] is w and intercept_[0] is b; predict_proba(new) gives two columns, the chance of 0 and the chance of 1, and [:, 1] is the chance of default. The last line checks that the sigmoid of w * 650 + b is the same number. Used for: loan approval, telecom churn, UPI fraud alerts.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0],",
+    "})",
+    "model = LogisticRegression().fit(loans[[\"credit_score\"]], loans[\"defaulted\"])",
+    "w, b = model.coef_[0][0], model.intercept_[0]",
+    "print(\"w =\", round(w, 4), \"b =\", round(b, 2))",
+    "new = pd.DataFrame({\"credit_score\": [650, 800]})",
+    "print(\"P(default):\", model.predict_proba(new)[:, 1].round(3))",
+    "print(\"by hand for 650:\", round(1 / (1 + np.exp(-(w * 650 + b))), 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "w = -0.0354 b = 24.19",
+    "P(default): [0.769 0.016]",
+    "by hand for 650: 0.769"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0],",
+        "})",
+        "model = LogisticRegression().fit(loans[[\"credit_score\"]], loans[\"defaulted\"])",
+        "w, b = model.coef_[0][0], model.intercept_[0]",
+        "print(\"w =\", round(w, 4), \"b =\", round(b, 2))",
+        "new = pd.DataFrame({\"credit_score\": [650, 800]})",
+        "print(\"P(default):\", model.predict_proba(new)[:, 1].round(3))",
+        "print(\"by hand for 650:\", round(1 / (1 + np.exp(-(w * 650 + b))), 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w = -0.0354 b = 24.19",
+        "P(default): [0.769 0.016]",
+        "by hand for 650: 0.769"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which column is the chance of churning?",
+   "text": "Sneha fits a churn model on complaints and calls predict_proba for a customer with 4 complaints. The answer has two numbers. Read the code and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"complaints\": [0, 0, 1, 1, 2, 3, 3, 4, 5, 0],",
+    "    \"churned\": [0, 0, 0, 1, 0, 1, 1, 1, 1, 0],",
+    "})",
+    "model = LogisticRegression().fit(churn[[\"complaints\"]], churn[\"churned\"])",
+    "probs = model.predict_proba(pd.DataFrame({\"complaints\": [4]}))",
+    "print(\"classes:\", [int(c) for c in model.classes_])",
+    "print(\"both columns:\", probs[0].round(3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "classes: [0, 1]",
+    "both columns: [0.086 0.914]"
+   ],
+   "guess": {
+    "question": "The customer has 4 complaints. Which of the two numbers is the chance of churning?",
+    "options": [
+     "The first one, column 0",
+     "The second one, column 1",
+     "Neither: predict_proba gives 0 or 1"
+    ],
+    "answer": 1,
+    "explain": "The columns follow model.classes_, which is [0, 1]. Column 0 is the chance of staying, column 1 the chance of churning; the two add up to 1. So use predict_proba(...)[:, 1]."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"complaints\": [0, 0, 1, 1, 2, 3, 3, 4, 5, 0],",
+        "    \"churned\": [0, 0, 0, 1, 0, 1, 1, 1, 1, 0],",
+        "})",
+        "model = LogisticRegression().fit(churn[[\"complaints\"]], churn[\"churned\"])",
+        "probs = model.predict_proba(pd.DataFrame({\"complaints\": [4]}))",
+        "print(\"classes:\", [int(c) for c in model.classes_])",
+        "print(\"both columns:\", probs[0].round(3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"complaints\": [0, 0, 1, 1, 2, 3, 3, 4, 5, 0],",
+        "    \"churned\": [0, 0, 0, 1, 0, 1, 1, 1, 1, 0],",
+        "})",
+        "model = LogisticRegression().fit(churn[[\"complaints\"]], churn[\"churned\"])",
+        "probs = model.predict_proba(pd.DataFrame({\"complaints\": [4]}))",
+        "print(\"classes:\", [int(c) for c in model.classes_])",
+        "print(\"both columns:\", probs[0].round(3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "classes: [0, 1]",
+        "both columns: [0.086 0.914]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: reading column 0",
+   "text": "Kiran writes predict_proba(X)[:, 0] and reports it as the chance of default. Column 0 is the chance of class 0 (paid back), so his riskiest applicant looks the safest: the numbers are 1 minus the real risk. The fix: take column 1 for class 1, and check model.classes_ when the classes are words. Also remember: predict gives the label (1 when the chance is at least 0.5), predict_proba gives the chance.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0],",
+    "})",
+    "model = LogisticRegression().fit(loans[[\"credit_score\"]], loans[\"defaulted\"])",
+    "new = pd.DataFrame({\"credit_score\": [590]})",
+    "print(\"wrong, column 0:\", round(model.predict_proba(new)[0, 0], 3))",
+    "print(\"right, column 1:\", round(model.predict_proba(new)[0, 1], 3))",
+    "print(\"predict says:\", model.predict(new)[0])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "wrong, column 0: 0.035",
+    "right, column 1: 0.965",
+    "predict says: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0],",
+        "})",
+        "model = LogisticRegression().fit(loans[[\"credit_score\"]], loans[\"defaulted\"])",
+        "new = pd.DataFrame({\"credit_score\": [590]})",
+        "print(\"wrong, column 0:\", round(model.predict_proba(new)[0, 0], 3))",
+        "print(\"right, column 1:\", round(model.predict_proba(new)[0, 1], 3))",
+        "print(\"predict says:\", model.predict(new)[0])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong, column 0: 0.035",
+        "right, column 1: 0.965",
+        "predict says: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Logistic regression",
+   "text": "Logistic regression: a line z = w1 * x1 + w2 * x2 + ... + b, then the sigmoid, gives the probability of class 1. Despite the name it is a classifier. Worked example 3 on many features: scale them first (2.5) in a Pipeline, as gradient descent (3.3) prefers; one weight per feature, positive weights push the chance up. Odds = p / (1 - p); one more unit of a feature multiplies the odds by e^w.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 760],",
+    "    \"loan_lakh\": [12, 20, 8, 15, 18, 5, 10, 6, 4, 22],",
+    "    \"defaulted\": [1, 1, 0, 1, 1, 0, 0, 0, 0, 1],",
+    "})",
+    "X, y = loans[[\"credit_score\", \"loan_lakh\"]], loans[\"defaulted\"]",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])",
+    "model.fit(X, y)",
+    "print(\"weights:\", model.named_steps[\"logreg\"].coef_[0].round(2))",
+    "new = pd.DataFrame({\"credit_score\": [690], \"loan_lakh\": [16]})",
+    "print(\"P(default):\", round(model.predict_proba(new)[0, 1], 3))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "weights: [-0.53  1.47]",
+    "P(default): 0.72"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 760],",
+        "    \"loan_lakh\": [12, 20, 8, 15, 18, 5, 10, 6, 4, 22],",
+        "    \"defaulted\": [1, 1, 0, 1, 1, 0, 0, 0, 0, 1],",
+        "})",
+        "X, y = loans[[\"credit_score\", \"loan_lakh\"]], loans[\"defaulted\"]",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])",
+        "model.fit(X, y)",
+        "print(\"weights:\", model.named_steps[\"logreg\"].coef_[0].round(2))",
+        "new = pd.DataFrame({\"credit_score\": [690], \"loan_lakh\": [16]})",
+        "print(\"P(default):\", round(model.predict_proba(new)[0, 1], 3))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: [-0.53  1.47]",
+        "P(default): 0.72"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A straight line on a 0/1 target gives values below 0 and above 1, which cannot be chances.",
+  "The sigmoid 1 / (1 + e^(-z)) squeezes any z into 0 to 1; z = 0 gives 0.5.",
+  "Logistic regression = a line z = w * x + b, then the sigmoid: the probability of class 1.",
+  "LogisticRegression().fit(X, y); predict_proba(X)[:, 1] is the chance of class 1; predict gives the label.",
+  "coef_[0] holds one weight per feature and intercept_[0] the b; e^w is how much one more unit multiplies the odds."
+ ],
+ "recap": [
+  "For yes or no questions we want a probability, and a straight line cannot give one.",
+  "Logistic regression passes a line through the sigmoid, so every output is between 0 and 1.",
+  "In scikit-learn: LogisticRegression (in a Pipeline with StandardScaler), predict_proba(...)[:, 1], coef_, intercept_."
+ ]
+}

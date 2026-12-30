@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-4-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Overfitting sign: train error far below test error, and huge weights that cancel each other.",
+   "L2 size = sum of squared weights; L1 size = sum of absolute weights. Never count the intercept.",
+   "Penalised cost = MSE + lam * sum(w ** 2). lam = 0 gives plain least squares.",
+   "Gradient with the penalty: dw gets + 2 * lam * w; the intercept's gradient is unchanged.",
+   "Scale features before penalising; pick lam on validation rows. scikit-learn calls it alpha."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nk = np.array([3.0, -0.5, 12.0])   # weights of a rent model\nprint(np.sum(k ** 2), np.sum(np.abs(k)))\n",
+    "note": "The L2 and L1 size of a weight vector."
+   },
+   {
+    "code": "strength = 0.3\nfit_part = np.mean((slope * size + start - rent) ** 2)\ncharged = fit_part + strength * slope ** 2\n",
+    "note": "A penalised cost for a one-feature rent line: the fit part plus strength times the squared slope (start is not charged)."
+   },
+   {
+    "code": "grad_slope = 2 * np.mean(miss * size) + 2 * strength * slope\ngrad_start = 2 * np.mean(miss)\n",
+    "note": "Weight decay: only the slope's gradient gets the extra pull towards 0."
+   },
+   {
+    "code": "# many columns at once (T is a scaled table, v the weights)\n# T @ v            gives every row's weighted sum\n# T.T @ miss / n   gives one gradient per column\n",
+    "note": "Matrix products do the same sums for every column in one line."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Penalising features in their raw units (square feet next to years).",
+    "fix": "Standardise first so every weight is per standard deviation."
+   },
+   {
+    "mistake": "Penalising the intercept too.",
+    "fix": "Only the weights are charged; the intercept keeps its plain gradient."
+   },
+   {
+    "mistake": "Choosing the penalty strength by the test score.",
+    "fix": "Tune it on validation rows; score the test rows once at the end."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A degree 8 curve fitted on 10 flats has train MSE 2 and test MSE 95, and weights in the thousands. What is the best description?",
+   "options": [
+    "Underfitting: the model is too simple",
+    "Overfitting: the weights grew to chase noise",
+    "A good model: low train error",
+    "The data has no noise"
+   ],
+   "answer": 1,
+   "explain": "A big gap between train and test error with huge weights is overfitting. A penalty on the weights is one cure."
+  },
+  {
+   "q": "The weights are 3, -4 and 0. What is the L2 size (sum of squares)?",
+   "options": [
+    "7",
+    "1",
+    "25"
+   ],
+   "answer": 2,
+   "explain": "3 squared + (-4) squared + 0 = 9 + 16 = 25. The L1 size would be 3 + 4 + 0 = 7."
+  },
+  {
+   "q": "What happens when lam (the penalty strength) is 0?",
+   "options": [
+    "The weights become 0",
+    "You get plain least squares regression",
+    "Training cannot run"
+   ],
+   "answer": 1,
+   "explain": "lam = 0 adds nothing to the cost, so the penalised model is the ordinary one."
+  },
+  {
+   "q": "With penalty lam * w ** 2, which gradient changes in gradient descent?",
+   "options": [
+    "Only db, which gets + 2 * lam * b",
+    "Both get + 2 * lam",
+    "Only dw, which gets + 2 * lam * w",
+    "Neither"
+   ],
+   "answer": 2,
+   "explain": "The penalty depends on w only, so dw gets its gradient 2 * lam * w. The intercept b is not penalised."
+  },
+  {
+   "q": "Why standardise features before adding a penalty?",
+   "options": [
+    "So the penalty treats every weight fairly, whatever unit its feature is in",
+    "So the model trains without an intercept",
+    "Because penalties only work on whole numbers",
+    "To remove outliers"
+   ],
+   "answer": 0,
+   "explain": "A weight's size depends on the feature's unit. After standardising, each weight is per standard deviation, so the penalty compares like with like."
+  }
+ ]
+}

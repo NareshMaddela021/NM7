@@ -1,0 +1,447 @@
+{
+ "id": "ml-6-3",
+ "course": "ml",
+ "chapter": 6,
+ "n": 3,
+ "title": "F1 and picking the metric",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out F1 and F-beta, reads macro and weighted averages, and picks a metric or a threshold from what each kind of mistake costs, choosing on validation rows and reporting on test rows.",
+ "words": [
+  {
+   "te": "హరాత్మక సగటు",
+   "en": "harmonic mean",
+   "meaning": "2 * a * b / (a + b): an average that stays close to the smaller of two numbers."
+  },
+  {
+   "te": "ఎఫ్1 స్కోరు",
+   "en": "F1 score",
+   "meaning": "The harmonic mean of precision and recall; high only when both are high."
+  },
+  {
+   "te": "ఒకవైపు మొగ్గే ఎఫ్ స్కోరు",
+   "en": "F-beta score",
+   "meaning": "Like F1, but beta above 1 weighs recall more and beta below 1 weighs precision more."
+  },
+  {
+   "te": "తరగతుల సమాన సగటు",
+   "en": "macro average",
+   "meaning": "The plain mean of a metric over the classes, each class counting the same."
+  },
+  {
+   "te": "పొరపాటు ఖర్చు",
+   "en": "cost of errors",
+   "meaning": "FP times the cost of a false alarm plus FN times the cost of a miss, in rupees."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One number from two",
+   "text": "Precision and recall (6.2) pull against each other, and a team often wants one number to compare models. The plain mean is a bad choice. Model A flags only its surest cases: precision 0.9, recall 0.1, so it catches almost no fraud. Model B: 0.5 and 0.5. The plain mean calls both 0.5. F1, the harmonic mean, gives A 0.18 and B 0.5: it stays near the smaller number, so a model must be good at both to score well.",
+   "program": true,
+   "prompt": [
+    "models = {\"A\": (0.9, 0.1), \"B\": (0.5, 0.5)}",
+    "for name, (p, r) in models.items():",
+    "    plain = (p + r) / 2",
+    "    f1 = 2 * p * r / (p + r)",
+    "    print(name, \"plain mean\", round(plain, 2), \"F1\", round(f1, 2))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "A plain mean 0.5 F1 0.18",
+    "B plain mean 0.5 F1 0.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "models = {\"A\": (0.9, 0.1), \"B\": (0.5, 0.5)}",
+        "for name, (p, r) in models.items():",
+        "    plain = (p + r) / 2",
+        "    f1 = 2 * p * r / (p + r)",
+        "    print(name, \"plain mean\", round(plain, 2), \"F1\", round(f1, 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A plain mean 0.5 F1 0.18",
+        "B plain mean 0.5 F1 0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "F1 with counts and with scikit-learn",
+   "text": "Line by line. Count TP, FP and FN as in 6.1. F1 = 2 * p * r / (p + r), which is the same as 2 * TP / (2 * TP + FP + FN): the true negatives do not appear at all, so a pile of easy 'stays' cannot make F1 look good. f1_score(y_true, y_pred) gives the same number. Used for: comparing churn models, spam filters and fraud alerts when both kinds of mistakes matter.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import f1_score",
+    "",
+    "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+    "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+    "tp = np.sum((pred == 1) & (y == 1))",
+    "fp = np.sum((pred == 1) & (y == 0))",
+    "fn = np.sum((pred == 0) & (y == 1))",
+    "p, r = tp / (tp + fp), tp / (tp + fn)",
+    "print(\"by formula:\", round(2 * p * r / (p + r), 3))",
+    "print(\"by counts:\", round(2 * tp / (2 * tp + fp + fn), 3))",
+    "print(\"f1_score:\", round(f1_score(y, pred), 3))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "by formula: 0.667",
+    "by counts: 0.667",
+    "f1_score: 0.667"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import f1_score",
+        "",
+        "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+        "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+        "tp = np.sum((pred == 1) & (y == 1))",
+        "fp = np.sum((pred == 1) & (y == 0))",
+        "fn = np.sum((pred == 0) & (y == 1))",
+        "p, r = tp / (tp + fp), tp / (tp + fn)",
+        "print(\"by formula:\", round(2 * p * r / (p + r), 3))",
+        "print(\"by counts:\", round(2 * tp / (2 * tp + fp + fn), 3))",
+        "print(\"f1_score:\", round(f1_score(y, pred), 3))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "by formula: 0.667",
+        "by counts: 0.667",
+        "f1_score: 0.667"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: pick the threshold by cost",
+   "text": "Worked example, the cost idea of 5.2 and 6.1 again. A lender knows a missed defaulter (FN) costs 50,000 rupees and a wrongly refused borrower (FP) 5,000. The code tries three thresholds on ten probabilities and adds up the money. F1 treats both mistakes alike; the cost does not, so the cheapest threshold is the low one, 0.3, even though it flags more good borrowers. When the costs are known, minimise the cost; when they are not, F1 (or F-beta) is the stand-in.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import f1_score",
+    "",
+    "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+    "prob = np.array([0.9, 0.7, 0.6, 0.45, 0.4, 0.35, 0.25, 0.2, 0.1, 0.05])",
+    "for t in [0.3, 0.5, 0.7]:",
+    "    pred = (prob >= t).astype(int)",
+    "    fp = np.sum((pred == 1) & (y == 0))",
+    "    fn = np.sum((pred == 0) & (y == 1))",
+    "    cost = fp * 5000 + fn * 50000",
+    "    print(\"threshold\", t, \"FP\", fp, \"FN\", fn, \"cost\", cost, \"F1\", round(f1_score(y, pred), 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "threshold 0.3 FP 2 FN 0 cost 10000 F1 0.8",
+    "threshold 0.5 FP 1 FN 2 cost 105000 F1 0.57",
+    "threshold 0.7 FP 0 FN 2 cost 100000 F1 0.67"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import f1_score",
+        "",
+        "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+        "prob = np.array([0.9, 0.7, 0.6, 0.45, 0.4, 0.35, 0.25, 0.2, 0.1, 0.05])",
+        "for t in [0.3, 0.5, 0.7]:",
+        "    pred = (prob >= t).astype(int)",
+        "    fp = np.sum((pred == 1) & (y == 0))",
+        "    fn = np.sum((pred == 0) & (y == 1))",
+        "    cost = fp * 5000 + fn * 50000",
+        "    print(\"threshold\", t, \"FP\", fp, \"FN\", fn, \"cost\", cost, \"F1\", round(f1_score(y, pred), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.3 FP 2 FN 0 cost 10000 F1 0.8",
+        "threshold 0.5 FP 1 FN 2 cost 105000 F1 0.57",
+        "threshold 0.7 FP 0 FN 2 cost 100000 F1 0.67"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which metric for a spam filter?",
+   "text": "An SMS spam filter moves messages it flags to a hidden folder. If it hides a real message from your college about a placement interview, that is a disaster; one spam message reaching the inbox is a small annoyance. The code shows two filters. Read it and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import fbeta_score, precision_score, recall_score",
+    "",
+    "spam   = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])",
+    "strict = np.array([1, 1, 0, 0, 0, 0, 0, 0, 0, 0])",
+    "eager  = np.array([1, 1, 1, 1, 1, 1, 0, 0, 0, 0])",
+    "for name, pred in [(\"strict\", strict), (\"eager\", eager)]:",
+    "    p = precision_score(spam, pred)",
+    "    r = recall_score(spam, pred)",
+    "    f05 = fbeta_score(spam, pred, beta=0.5)",
+    "    print(name, \"precision\", round(p, 2), \"recall\", round(r, 2), \"F0.5\", round(f05, 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "strict precision 1.0 recall 0.5 F0.5 0.83",
+    "eager precision 0.67 recall 1.0 F0.5 0.71"
+   ],
+   "guess": {
+    "question": "Which metric should choose the spam filter, and which filter wins?",
+    "options": [
+     "Recall, so eager wins",
+     "Precision (or F0.5), so strict wins",
+     "Accuracy, so they tie"
+    ],
+    "answer": 1,
+    "explain": "A hidden real message (FP) is the costly mistake, so trust in a flag matters: precision, or F0.5 which leans to precision. Strict never hides a real message. A disease screen is the opposite: recall or F2."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import fbeta_score, precision_score, recall_score",
+        "",
+        "spam   = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])",
+        "strict = np.array([1, 1, 0, 0, 0, 0, 0, 0, 0, 0])",
+        "eager  = np.array([1, 1, 1, 1, 1, 1, 0, 0, 0, 0])",
+        "for name, pred in [(\"strict\", strict), (\"eager\", eager)]:",
+        "    p = precision_score(spam, pred)",
+        "    r = recall_score(spam, pred)",
+        "    f05 = fbeta_score(spam, pred, beta=0.5)",
+        "    print(name, \"precision\", round(p, 2), \"recall\", round(r, 2), \"F0.5\", round(f05, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import fbeta_score, precision_score, recall_score",
+        "",
+        "spam   = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])",
+        "strict = np.array([1, 1, 0, 0, 0, 0, 0, 0, 0, 0])",
+        "eager  = np.array([1, 1, 1, 1, 1, 1, 0, 0, 0, 0])",
+        "for name, pred in [(\"strict\", strict), (\"eager\", eager)]:",
+        "    p = precision_score(spam, pred)",
+        "    r = recall_score(spam, pred)",
+        "    f05 = fbeta_score(spam, pred, beta=0.5)",
+        "    print(name, \"precision\", round(p, 2), \"recall\", round(r, 2), \"F0.5\", round(f05, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "strict precision 1.0 recall 0.5 F0.5 0.83",
+        "eager precision 0.67 recall 1.0 F0.5 0.71"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: weighted F1 on rare events",
+   "text": "Meena reports a weighted F1 of 0.9 for her churn model and calls it great. But weighted F1 averages each class's F1 by its size, and 90 percent of customers stay, so the easy class 0 fills the number. The F1 of the leavers, the class she cares about, is only 0.5. The fix: report the rare class's F1 (the default of f1_score) or the macro F1, which gives each class an equal say.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import f1_score",
+    "",
+    "y    = np.array([0] * 18 + [1, 1])",
+    "pred = np.array([0] * 17 + [1] + [1, 0])",
+    "print(\"F1 of class 1:\", round(f1_score(y, pred), 3))",
+    "print(\"macro F1:\", round(f1_score(y, pred, average=\"macro\"), 3))",
+    "print(\"weighted F1:\", round(f1_score(y, pred, average=\"weighted\"), 3))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "F1 of class 1: 0.5",
+    "macro F1: 0.722",
+    "weighted F1: 0.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import f1_score",
+        "",
+        "y    = np.array([0] * 18 + [1, 1])",
+        "pred = np.array([0] * 17 + [1] + [1, 0])",
+        "print(\"F1 of class 1:\", round(f1_score(y, pred), 3))",
+        "print(\"macro F1:\", round(f1_score(y, pred, average=\"macro\"), 3))",
+        "print(\"weighted F1:\", round(f1_score(y, pred, average=\"weighted\"), 3))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "F1 of class 1: 0.5",
+        "macro F1: 0.722",
+        "weighted F1: 0.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "F1 and picking the metric",
+   "text": "F1 = 2 * precision * recall / (precision + recall): one number, high only when both are. F-beta leans: beta 2 to recall, beta 0.5 to precision. Pick before you look at results: costly misses (fraud, disease, defaults) call for recall or F2; costly false alarms (spam, field visits) for precision or F0.5; both, F1; known rupee costs, the total cost. classification_report prints precision, recall and F1 for each class, with macro and weighted averages.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import classification_report",
+    "",
+    "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+    "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+    "print(classification_report(y, pred, digits=2))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "              precision    recall  f1-score   support",
+    "",
+    "           0       0.86      0.75      0.80         8",
+    "           1       0.60      0.75      0.67         4",
+    "",
+    "    accuracy                           0.75        12",
+    "   macro avg       0.73      0.75      0.73        12",
+    "weighted avg       0.77      0.75      0.76        12"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import classification_report",
+        "",
+        "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+        "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+        "print(classification_report(y, pred, digits=2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "              precision    recall  f1-score   support",
+        "",
+        "           0       0.86      0.75      0.80         8",
+        "           1       0.60      0.75      0.67         4",
+        "",
+        "    accuracy                           0.75        12",
+        "   macro avg       0.73      0.75      0.73        12",
+        "weighted avg       0.77      0.75      0.76        12"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "F1 = 2 * p * r / (p + r) = 2 * TP / (2 * TP + FP + FN); it ignores true negatives.",
+  "F-beta: beta = 2 leans to recall, beta = 0.5 to precision.",
+  "Macro F1 counts each class the same; weighted F1 leans on the big class.",
+  "Choose the metric from the cost of each mistake; with known costs, minimise the total cost.",
+  "Choose thresholds on validation rows and report on the test rows once."
+ ],
+ "recap": [
+  "F1 joins precision and recall into one honest number.",
+  "The metric is a business decision: what does a false alarm cost, what does a miss cost?",
+  "f1_score, fbeta_score and classification_report do the sums; the threshold is chosen on validation rows."
+ ]
+}

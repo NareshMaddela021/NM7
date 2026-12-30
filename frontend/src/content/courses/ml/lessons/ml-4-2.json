@@ -1,0 +1,591 @@
+{
+ "id": "ml-4-2",
+ "course": "ml",
+ "chapter": 4,
+ "n": 2,
+ "title": "Ridge regression",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student fits Ridge(alpha) after StandardScaler, reads how the weights shrink as alpha grows, links alpha to the 4.1 penalty (alpha = n * lam) and tunes alpha on validation rows.",
+ "words": [
+  {
+   "te": "రిడ్జ్ రిగ్రెషన్",
+   "en": "ridge regression",
+   "meaning": "Linear regression that also lowers alpha times the sum of squared weights."
+  },
+  {
+   "te": "L2 జరిమానా",
+   "en": "L2 penalty",
+   "meaning": "A penalty on the sum of squared weights; it shrinks all weights smoothly."
+  },
+  {
+   "te": "ఆల్ఫా (జరిమానా బలం)",
+   "en": "alpha",
+   "meaning": "scikit-learn's name for the penalty strength; bigger alpha, smaller weights."
+  },
+  {
+   "te": "రిడ్జ్ మార్గం",
+   "en": "ridge path",
+   "meaning": "How each weight changes as alpha grows from tiny to huge."
+  },
+  {
+   "te": "దాదాపు ఒకేలాంటి లక్షణాలు",
+   "en": "multicollinearity",
+   "meaning": "Features that are near copies of each other, like area in sqft and in square metres."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Turning the penalty up",
+   "text": "Ten flats in Mango Garden with three features. Each row of the output is one Ridge model with a different alpha (scikit-learn's name for the penalty strength lam of 4.1). Read down a column: as alpha grows, every weight moves towards 0, smoothly. With a tiny alpha the weights are almost those of plain regression; with a huge alpha the model hardly uses the features and predicts close to the mean price for every flat. This picture is called the Ridge path.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression, Ridge",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+    "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+    "})",
+    "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+    "for alpha in [0.01, 1, 10, 100, 1000]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"ridge\", Ridge(alpha=alpha))]).fit(X, y)",
+    "    print(\"alpha\", alpha, np.round(m.named_steps[\"ridge\"].coef_, 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "alpha 0.01 [17.85  1.72 -3.83]",
+    "alpha 1 [12.51  6.32 -2.93]",
+    "alpha 10 [ 7.03  6.15 -2.1 ]",
+    "alpha 100 [ 1.68  1.61 -0.6 ]",
+    "alpha 1000 [ 0.2   0.19 -0.07]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression, Ridge",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+        "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+        "})",
+        "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+        "for alpha in [0.01, 1, 10, 100, 1000]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"ridge\", Ridge(alpha=alpha))]).fit(X, y)",
+        "    print(\"alpha\", alpha, np.round(m.named_steps[\"ridge\"].coef_, 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "alpha 0.01 [17.85  1.72 -3.83]",
+        "alpha 1 [12.51  6.32 -2.93]",
+        "alpha 10 [ 7.03  6.15 -2.1 ]",
+        "alpha 100 [ 1.68  1.61 -0.6 ]",
+        "alpha 1000 [ 0.2   0.19 -0.07]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Ridge in scikit-learn",
+   "text": "రిడ్జ్ రిగ్రెషన్ (ridge regression) is LinearRegression plus the L2 penalty. Line by line: the Pipeline scales the features first (the penalty must be fair, 4.1), then Ridge(alpha=1) fits. coef_ and intercept_ work as in 3.1, through named_steps. predict takes a DataFrame with the same columns. Next to the plain model the Ridge weights are smaller and the area and bedrooms weights are shared more evenly. Used in a lending app's credit model, where steady weights are easier to explain.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression, Ridge",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+    "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+    "})",
+    "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+    "for name, model in [(\"plain\", LinearRegression()), (\"ridge\", Ridge(alpha=1))]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"model\", model)]).fit(X, y)",
+    "    w = m.named_steps[\"model\"].coef_",
+    "    new = pd.DataFrame({\"area_sqft\": [1100], \"bedrooms\": [2], \"age_years\": [6]})",
+    "    print(name, np.round(w, 2), \"price\", round(m.predict(new)[0], 1))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "plain [17.98  1.59 -3.86] price 65.2",
+    "ridge [12.51  6.32 -2.93] price 63.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression, Ridge",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+        "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+        "})",
+        "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+        "for name, model in [(\"plain\", LinearRegression()), (\"ridge\", Ridge(alpha=1))]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"model\", model)]).fit(X, y)",
+        "    w = m.named_steps[\"model\"].coef_",
+        "    new = pd.DataFrame({\"area_sqft\": [1100], \"bedrooms\": [2], \"age_years\": [6]})",
+        "    print(name, np.round(w, 2), \"price\", round(m.predict(new)[0], 1))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plain [17.98  1.59 -3.86] price 65.2",
+        "ridge [12.51  6.32 -2.93] price 63.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "What Ridge really lowers",
+   "text": "How it works: Ridge lowers sum((pred - y) ** 2) + alpha * sum(w ** 2). It uses the sum of squared errors, not the mean, so alpha = n * lam, where lam is the 4.1 penalty on the MSE. Line by line: the program standardises one feature, fits Ridge(alpha=4) on 8 rows, then runs the 4.1 penalised gradient descent with lam = 4 / 8. Both land on the same weight. Ridge just solves it exactly in one go, with no learning rate.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import Ridge",
+    "",
+    "area = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+    "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+    "x = (area - area.mean()) / area.std()",
+    "ridge = Ridge(alpha=4).fit(x.reshape(-1, 1), y)",
+    "print(\"Ridge: w\", round(ridge.coef_[0], 3), \"b\", round(ridge.intercept_, 3))",
+    "lam, w, b = 4 / len(y), 0.0, 0.0",
+    "for step in range(3000):",
+    "    error = w * x + b - y",
+    "    w = w - 0.1 * (2 * np.mean(error * x) + 2 * lam * w)",
+    "    b = b - 0.1 * 2 * np.mean(error)",
+    "print(\"descent: w\", round(w, 3), \"b\", round(b, 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Ridge: w 16.483 b 69.375",
+    "descent: w 16.483 b 69.375"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import Ridge",
+        "",
+        "area = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+        "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+        "x = (area - area.mean()) / area.std()",
+        "ridge = Ridge(alpha=4).fit(x.reshape(-1, 1), y)",
+        "print(\"Ridge: w\", round(ridge.coef_[0], 3), \"b\", round(ridge.intercept_, 3))",
+        "lam, w, b = 4 / len(y), 0.0, 0.0",
+        "for step in range(3000):",
+        "    error = w * x + b - y",
+        "    w = w - 0.1 * (2 * np.mean(error * x) + 2 * lam * w)",
+        "    b = b - 0.1 * 2 * np.mean(error)",
+        "print(\"descent: w\", round(w, 3), \"b\", round(b, 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Ridge: w 16.483 b 69.375",
+        "descent: w 16.483 b 69.375"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: choose alpha on validation rows",
+   "text": "Worked example. alpha is a setting you choose, like the degree in 3.5. Split the flats into training and validation rows (1.4), fit one Ridge per alpha on the training rows, and keep the alpha with the lowest validation MSE. Here a degree 6 curve on twelve flats: a tiny alpha overfits, a huge one underfits, and a middle value wins. The test rows stay untouched until the very end.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import Ridge",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import PolynomialFeatures, StandardScaler",
+    "",
+    "x = np.array([0.55, 0.62, 0.70, 0.78, 0.90, 1.00, 1.15, 1.30, 1.45, 1.60, 1.80, 1.95])",
+    "y = np.array([28, 24, 27, 33, 39, 45, 51, 70, 72, 87, 103, 118])",
+    "X_tr, X_val, y_tr, y_val = train_test_split(x.reshape(-1, 1), y, test_size=0.33, random_state=0)",
+    "for alpha in [0.001, 0.1, 10, 1000]:",
+    "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=6, include_bias=False)),",
+    "                  (\"scale\", StandardScaler()), (\"ridge\", Ridge(alpha=alpha))])",
+    "    m.fit(X_tr, y_tr)",
+    "    print(\"alpha\", alpha, \"validation MSE\", round(np.mean((m.predict(X_val) - y_val) ** 2), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "alpha 0.001 validation MSE 137.13",
+    "alpha 0.1 validation MSE 22.18",
+    "alpha 10 validation MSE 149.61",
+    "alpha 1000 validation MSE 1714.91"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import Ridge",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures, StandardScaler",
+        "",
+        "x = np.array([0.55, 0.62, 0.70, 0.78, 0.90, 1.00, 1.15, 1.30, 1.45, 1.60, 1.80, 1.95])",
+        "y = np.array([28, 24, 27, 33, 39, 45, 51, 70, 72, 87, 103, 118])",
+        "X_tr, X_val, y_tr, y_val = train_test_split(x.reshape(-1, 1), y, test_size=0.33, random_state=0)",
+        "for alpha in [0.001, 0.1, 10, 1000]:",
+        "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=6, include_bias=False)),",
+        "                  (\"scale\", StandardScaler()), (\"ridge\", Ridge(alpha=alpha))])",
+        "    m.fit(X_tr, y_tr)",
+        "    print(\"alpha\", alpha, \"validation MSE\", round(np.mean((m.predict(X_val) - y_val) ** 2), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "alpha 0.001 validation MSE 137.13",
+        "alpha 0.1 validation MSE 22.18",
+        "alpha 10 validation MSE 149.61",
+        "alpha 1000 validation MSE 1714.91"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A giant alpha",
+   "text": "Same ten flats. alpha = 1,000,000 makes any weight enormously expensive. The program prices a small old flat and a big new one. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression, Ridge",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+    "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+    "})",
+    "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+    "m = Pipeline([(\"scale\", StandardScaler()), (\"ridge\", Ridge(alpha=1000000))]).fit(X, y)",
+    "new = pd.DataFrame({\"area_sqft\": [700, 1900], \"bedrooms\": [1, 4], \"age_years\": [25, 1]})",
+    "print(\"prices:\", np.round(m.predict(new), 1))",
+    "print(\"mean price:\", y.mean())"
+   ],
+   "newLine": 13,
+   "answer": [
+    "prices: [68.4 68.4]",
+    "mean price: 68.4"
+   ],
+   "guess": {
+    "question": "What does Ridge with alpha = 1,000,000 predict for the two flats?",
+    "options": [
+     "Prices near 0 for both",
+     "About the mean price for both",
+     "The same prices as plain regression"
+    ],
+    "answer": 1,
+    "explain": "The weights are squeezed almost to 0, but the intercept is not penalised, so it stays at the mean price. The model predicts about 68.4 lakh for every flat: underfitting."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression, Ridge",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+        "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+        "})",
+        "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+        "m = Pipeline([(\"scale\", StandardScaler()), (\"ridge\", Ridge(alpha=1000000))]).fit(X, y)",
+        "new = pd.DataFrame({\"area_sqft\": [700, 1900], \"bedrooms\": [1, 4], \"age_years\": [25, 1]})",
+        "print(\"prices:\", np.round(m.predict(new), 1))",
+        "print(\"mean price:\", y.mean())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression, Ridge",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+        "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+        "})",
+        "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+        "m = Pipeline([(\"scale\", StandardScaler()), (\"ridge\", Ridge(alpha=1000000))]).fit(X, y)",
+        "new = pd.DataFrame({\"area_sqft\": [700, 1900], \"bedrooms\": [1, 4], \"age_years\": [25, 1]})",
+        "print(\"prices:\", np.round(m.predict(new), 1))",
+        "print(\"mean price:\", y.mean())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "prices: [68.4 68.4]",
+        "mean price: 68.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: Ridge on raw units",
+   "text": "Arjun fits Ridge(alpha=10) on the raw columns. The area weight is per square foot, so it is tiny and the penalty on its square is almost nothing: Ridge leaves it as it was. The bedrooms weight, per bedroom, is big, so the penalty crushes it to a fraction. The shrinkage follows the units, not what matters. The fix: put StandardScaler in front of Ridge in a Pipeline, every time, so every weight is per standard deviation.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression, Ridge",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+    "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+    "})",
+    "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+    "plain = LinearRegression().fit(X, y).coef_",
+    "ridge = Ridge(alpha=10).fit(X, y).coef_",
+    "for col, p, r in zip(X.columns, plain, ridge):",
+    "    print(col, \"plain\", round(p, 3), \"ridge\", round(r, 3))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "area_sqft plain 0.053 ridge 0.056",
+    "bedrooms plain 1.968 ridge 0.151",
+    "age_years plain -0.651 ridge -0.675"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression, Ridge",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+        "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+        "})",
+        "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+        "plain = LinearRegression().fit(X, y).coef_",
+        "ridge = Ridge(alpha=10).fit(X, y).coef_",
+        "for col, p, r in zip(X.columns, plain, ridge):",
+        "    print(col, \"plain\", round(p, 3), \"ridge\", round(r, 3))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "area_sqft plain 0.053 ridge 0.056",
+        "bedrooms plain 1.968 ridge 0.151",
+        "age_years plain -0.651 ridge -0.675"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Ridge regression",
+   "text": "Ridge regression: least squares plus alpha * sum(w ** 2). Every weight shrinks smoothly towards 0 and none becomes exactly 0. It shines when features are near copies (multicollinearity, 3.6): here area in sqft and in square metres. Plain regression gives them a huge positive and a huge negative weight; Ridge shares the effect calmly. Recipe: Pipeline([StandardScaler(), Ridge(alpha=...)]), alpha chosen on validation rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression, Ridge",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+    "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+    "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+    "X = StandardScaler().fit_transform(np.column_stack([area, sqm]))",
+    "print(\"plain:\", np.round(LinearRegression().fit(X, y).coef_, 1))",
+    "print(\"ridge:\", np.round(Ridge(alpha=1).fit(X, y).coef_, 1))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "plain: [ 84.1 -64. ]",
+    "ridge: [9.7 9.5]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression, Ridge",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+        "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+        "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+        "X = StandardScaler().fit_transform(np.column_stack([area, sqm]))",
+        "print(\"plain:\", np.round(LinearRegression().fit(X, y).coef_, 1))",
+        "print(\"ridge:\", np.round(Ridge(alpha=1).fit(X, y).coef_, 1))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plain: [ 84.1 -64. ]",
+        "ridge: [9.7 9.5]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Ridge lowers sum of squared errors + alpha * sum(w ** 2); alpha = n * lam of 4.1.",
+  "Bigger alpha, smaller weights; no weight becomes exactly 0, and the intercept is not penalised.",
+  "A huge alpha predicts about the mean price (underfitting); a tiny alpha is almost LinearRegression.",
+  "Always Pipeline([StandardScaler(), Ridge(alpha=...)]) so the penalty is fair to every feature.",
+  "Ridge keeps near-copy features steady and tames flexible models; choose alpha on validation rows."
+ ],
+ "recap": [
+  "Ridge regression is least squares with an L2 penalty that shrinks every weight towards zero.",
+  "Scale first, tune alpha on validation rows, report on test rows once.",
+  "Use it when features are many or related; Lasso (4.3) goes further and drops features."
+ ]
+}

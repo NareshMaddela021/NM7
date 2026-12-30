@@ -1,0 +1,98 @@
+{
+ "lesson": "ml-7-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "KNN stores the training rows; a prediction comes from the k nearest of them.",
+   "Classification: majority vote of the k neighbours. Regression: mean of their targets.",
+   "Euclidean distance: square the differences, add them, take the square root.",
+   "predict_proba gives the share of the neighbours in each class; kneighbors gives their distances and row numbers.",
+   "Scale the number columns and one-hot encode the text columns before KNN."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrooms = np.array([[2, 0.9], [3, 1.4], [1, 0.5]])   # bedrooms, area in 1000 sqft\ntarget = np.array([2, 1.1])\ngaps = np.sqrt(((rooms - target) ** 2).sum(axis=1))\n# np.argsort(gaps)[:2] gives the 2 closest rows\n",
+    "note": "Euclidean distance from one point to every row at once."
+   },
+   {
+    "code": "from sklearn.neighbors import KNeighborsClassifier\n\nvoter = KNeighborsClassifier(n_neighbors=7)\n# voter.fit(table, labels)\n# voter.predict(new_rows)        gives the majority class\n# voter.predict_proba(new_rows)  gives the share of neighbours per class\n",
+    "note": "The classifier: an odd k avoids ties between two classes."
+   },
+   {
+    "code": "from sklearn.neighbors import KNeighborsRegressor\n\nrent_model = KNeighborsRegressor(n_neighbors=4)\n# rent_model.fit(table, rent)\n# dist, rows = rent_model.kneighbors(new_rows)\n",
+    "note": "The regressor averages the k targets; kneighbors shows which rows were used."
+   },
+   {
+    "code": "from sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nsteps = [(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=7))]\nmodel = Pipeline(steps)\n",
+    "note": "Scale inside a Pipeline, so the scaler learns from the training rows only and new rows are scaled the same way."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Running KNN on raw columns like monthly_bill (hundreds) next to complaints (0 to 5).",
+    "fix": "Put StandardScaler before KNN in a Pipeline so every column counts fairly in the distance."
+   },
+   {
+    "mistake": "Writing KNeighborsClassifier(k=5).",
+    "fix": "The parameter is n_neighbors: KNeighborsClassifier(n_neighbors=5)."
+   },
+   {
+    "mistake": "Thinking fit learns weights, so predicting must be fast.",
+    "fix": "KNN only stores rows in fit; every prediction scans the stored rows, so it is slow on very large data."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A KNN classifier with k = 5 finds that 3 of the 5 nearest applicants defaulted. What does it predict, and what is predict_proba for class 1?",
+   "options": [
+    "Default, 0.6",
+    "Repay, 0.4",
+    "Default, 1.0",
+    "Repay, 0.6"
+   ],
+   "answer": 0,
+   "explain": "The majority (3 of 5) defaulted, so it predicts default, and the share of neighbours in class 1 is 3 / 5 = 0.6."
+  },
+  {
+   "q": "What does KNeighborsRegressor(n_neighbors=4) predict for a new flat?",
+   "options": [
+    "The price of the single nearest flat",
+    "The price on a straight line through the 4 nearest flats",
+    "The mean price of the 4 nearest flats"
+   ],
+   "answer": 2,
+   "explain": "For a number target KNN averages the targets of the k nearest rows."
+  },
+  {
+   "q": "Why do we put StandardScaler before KNN?",
+   "options": [
+    "KNN cannot read negative numbers",
+    "So a column with big numbers does not decide the distance on its own",
+    "So that fit runs faster"
+   ],
+   "answer": 1,
+   "explain": "The distance adds squared differences. Without scaling, a column like monthly_bill (hundreds) swamps one like complaints (0 to 5)."
+  },
+  {
+   "q": "What happens when you call fit on a KNeighborsClassifier?",
+   "options": [
+    "It learns one weight per column",
+    "It finds the best k",
+    "It runs gradient descent",
+    "It stores the training rows for later"
+   ],
+   "answer": 3,
+   "explain": "KNN is a lazy learner: fit stores the rows, and the distances are measured at predict time."
+  },
+  {
+   "q": "Rows are [1, 1], [4, 5] and [2, 3]. Which is nearest to the new point [2, 2] by Euclidean distance?",
+   "options": [
+    "[1, 1]",
+    "[4, 5]",
+    "[2, 3]"
+   ],
+   "answer": 2,
+   "explain": "Distances: [1, 1] is sqrt(1 + 1) = 1.41, [4, 5] is sqrt(4 + 9) = 3.61, [2, 3] is sqrt(0 + 1) = 1. The nearest is [2, 3]."
+  }
+ ]
+}

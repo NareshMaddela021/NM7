@@ -1,0 +1,508 @@
+{
+ "id": "ml-6-1",
+ "course": "ml",
+ "chapter": 6,
+ "n": 1,
+ "title": "Confusion matrix",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds and reads a confusion matrix (TN, FP, FN, TP) by hand and with confusion_matrix, prices the two kinds of mistake, sees thresholds move rows between boxes, and reads multi-class and normalised matrices.",
+ "words": [
+  {
+   "te": "గందరగోళ పట్టిక",
+   "en": "confusion matrix",
+   "meaning": "A table counting each pair of true class (row) and predicted class (column)."
+  },
+  {
+   "te": "నిజమైన పాజిటివ్",
+   "en": "true positive (TP)",
+   "meaning": "The model said yes (default) and the answer really was yes."
+  },
+  {
+   "te": "తప్పుడు పాజిటివ్",
+   "en": "false positive (FP)",
+   "meaning": "The model said yes but the answer was no: a false alarm."
+  },
+  {
+   "te": "తప్పుడు నెగెటివ్",
+   "en": "false negative (FN)",
+   "meaning": "The model said no but the answer was yes: a miss."
+  },
+  {
+   "te": "నిజమైన నెగెటివ్",
+   "en": "true negative (TN)",
+   "meaning": "The model said no and the answer really was no."
+  },
+  {
+   "te": "కర్ణం",
+   "en": "diagonal",
+   "meaning": "The boxes where the true and predicted class are the same: the right answers."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Four kinds of answer",
+   "text": "In 5.2 and 5.5 you counted caught defaulters and false alarms; here every box gets its name. A yes/no model can be right in two ways and wrong in two ways. Call default the positive class. TP (true positive): said default, really defaulted. TN (true negative): said pays, really paid. FP (false positive, a false alarm): said default, but paid. FN (false negative, a miss): said pays, but defaulted. The program sorts ten borrowers into the four boxes with masks. Every borrower lands in exactly one box.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "real = np.array([0, 0, 1, 0, 1, 0, 0, 1, 0, 0])   # 1 = defaulted",
+    "pred = np.array([0, 1, 1, 0, 0, 0, 0, 1, 0, 1])   # 1 = model says default",
+    "r, p = real == 1, pred == 1",
+    "print(\"TP:\", (p & r).sum(), \" FN:\", (~p & r).sum())",
+    "print(\"FP:\", (p & ~r).sum(), \" TN:\", (~p & ~r).sum())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "TP: 2  FN: 1",
+    "FP: 2  TN: 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "real = np.array([0, 0, 1, 0, 1, 0, 0, 1, 0, 0])   # 1 = defaulted",
+        "pred = np.array([0, 1, 1, 0, 0, 0, 0, 1, 0, 1])   # 1 = model says default",
+        "r, p = real == 1, pred == 1",
+        "print(\"TP:\", (p & r).sum(), \" FN:\", (~p & r).sum())",
+        "print(\"FP:\", (p & ~r).sum(), \" TN:\", (~p & ~r).sum())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "TP: 2  FN: 1",
+        "FP: 2  TN: 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The table: confusion_matrix",
+   "text": "Put the four counts in a 2 x 2 table and you have the confusion matrix. Rows are the truth (0 then 1), columns the prediction (0 then 1): [[TN, FP], [FN, TP]]. The diagonal holds the right answers. confusion_matrix(y_true, y_pred) from sklearn.metrics builds it; labels=[0, 1] fixes the order. .ravel() reads it row by row, so tn, fp, fn, tp = cm.ravel() names the four counts.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import confusion_matrix",
+    "",
+    "real = np.array([0, 0, 1, 0, 1, 0, 0, 1, 0, 0])   # 1 = defaulted",
+    "pred = np.array([0, 1, 1, 0, 0, 0, 0, 1, 0, 1])   # 1 = model says default",
+    "cm = confusion_matrix(real, pred, labels=[0, 1])",
+    "print(cm)",
+    "tn, fp, fn, tp = cm.ravel()",
+    "print(\"tn\", tn, \"fp\", fp, \"fn\", fn, \"tp\", tp)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "[[5 2]",
+    " [1 2]]",
+    "tn 5 fp 2 fn 1 tp 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import confusion_matrix",
+        "",
+        "real = np.array([0, 0, 1, 0, 1, 0, 0, 1, 0, 0])   # 1 = defaulted",
+        "pred = np.array([0, 1, 1, 0, 0, 0, 0, 1, 0, 1])   # 1 = model says default",
+        "cm = confusion_matrix(real, pred, labels=[0, 1])",
+        "print(cm)",
+        "tn, fp, fn, tp = cm.ravel()",
+        "print(\"tn\", tn, \"fp\", fp, \"fn\", fn, \"tp\", tp)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[5 2]",
+        " [1 2]]",
+        "tn 5 fp 2 fn 1 tp 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Same accuracy, different mistakes",
+   "text": "Accuracy is the diagonal over everything: (tn + tp) / n. Two models for the same 100 borrowers both reach 90 percent. Model A misses 8 of the 10 defaulters; model B misses none but raises 10 false alarms. A lender who loses 4 lakh per missed defaulter and 0.5 lakh per refused good borrower pays 33.0 lakh with A and 5.0 lakh with B. The matrix, not the accuracy, shows the difference.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "models = {\"A\": [[88, 2], [8, 2]], \"B\": [[80, 10], [0, 10]]}",
+    "for name, cm in models.items():",
+    "    (tn, fp), (fn, tp) = cm",
+    "    acc = (tn + tp) / (tn + fp + fn + tp)",
+    "    cost = 4.0 * fn + 0.5 * fp",
+    "    print(name, \"accuracy\", acc, \"missed\", fn, \"false alarms\", fp, \"cost\", cost, \"lakh\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "A accuracy 0.9 missed 8 false alarms 2 cost 33.0 lakh",
+    "B accuracy 0.9 missed 0 false alarms 10 cost 5.0 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "models = {\"A\": [[88, 2], [8, 2]], \"B\": [[80, 10], [0, 10]]}",
+        "for name, cm in models.items():",
+        "    (tn, fp), (fn, tp) = cm",
+        "    acc = (tn + tp) / (tn + fp + fn + tp)",
+        "    cost = 4.0 * fn + 0.5 * fp",
+        "    print(name, \"accuracy\", acc, \"missed\", fn, \"false alarms\", fp, \"cost\", cost, \"lakh\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A accuracy 0.9 missed 8 false alarms 2 cost 33.0 lakh",
+        "B accuracy 0.9 missed 0 false alarms 10 cost 5.0 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A threshold moves rows between boxes",
+   "text": "A real model on 400 made-up applicants (loans.csv columns). Fit on the training rows, take the test probabilities, and build one matrix per threshold. Lowering the threshold from 0.5 to 0.3 moves borrowers from the 'pays' column to the 'default' column: FN falls and TP rises, while FP rises and TN falls. Every threshold has its own matrix; you choose the one whose mistakes you can live with.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.metrics import confusion_matrix",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "})",
+    "z = -3.0 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+    "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])",
+    "p = model.fit(X_train, y_train).predict_proba(X_test)[:, 1]",
+    "for t in [0.5, 0.3]:",
+    "    cm = confusion_matrix(y_test, (p >= t).astype(int), labels=[0, 1])",
+    "    print(\"threshold\", t, \":\", cm.ravel(), \"(tn fp fn tp)\")"
+   ],
+   "newLine": 22,
+   "answer": [
+    "threshold 0.5 : [83  9 13 15] (tn fp fn tp)",
+    "threshold 0.3 : [73 19  9 19] (tn fp fn tp)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.metrics import confusion_matrix",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "})",
+        "z = -3.0 + 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 45",
+        "loans[\"defaulted\"] = (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])",
+        "p = model.fit(X_train, y_train).predict_proba(X_test)[:, 1]",
+        "for t in [0.5, 0.3]:",
+        "    cm = confusion_matrix(y_test, (p >= t).astype(int), labels=[0, 1])",
+        "    print(\"threshold\", t, \":\", cm.ravel(), \"(tn fp fn tp)\")"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.5 : [83  9 13 15] (tn fp fn tp)",
+        "threshold 0.3 : [73 19  9 19] (tn fp fn tp)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which model is cheaper?",
+   "text": "Sitara Telecom sends a 300 rupee offer to every customer the model flags (an FP wastes it), and a churner it misses (FN) costs 2,000 rupees of lost bills. Model C: FN 12, FP 20. Model D: FN 4, FP 70. Guess which costs less before you run.",
+   "program": true,
+   "prompt": [
+    "models = {\"C\": (12, 20), \"D\": (4, 70)}   # (fn, fp)",
+    "for name, (fn, fp) in models.items():",
+    "    print(name, \"cost:\", 2000 * fn + 300 * fp, \"rupees\")"
+   ],
+   "newLine": 0,
+   "answer": [
+    "C cost: 30000 rupees",
+    "D cost: 29000 rupees"
+   ],
+   "guess": {
+    "question": "Which model costs less?",
+    "options": [
+     "C, because it raises far fewer false alarms",
+     "D, because each miss costs much more than an offer",
+     "They cost the same"
+    ],
+    "answer": 1,
+    "explain": "C: 12 x 2,000 + 20 x 300 = 30,000. D: 4 x 2,000 + 70 x 300 = 29,000. D is a little cheaper even with 50 more false alarms, because a miss is almost 7 times as costly."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "models = {\"C\": (12, 20), \"D\": (4, 70)}   # (fn, fp)",
+        "for name, (fn, fp) in models.items():",
+        "    print(name, \"cost:\", 2000 * fn + 300 * fp, \"rupees\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "models = {\"C\": (12, 20), \"D\": (4, 70)}   # (fn, fp)",
+        "for name, (fn, fp) in models.items():",
+        "    print(name, \"cost:\", 2000 * fn + 300 * fp, \"rupees\")"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "C cost: 30000 rupees",
+        "D cost: 29000 rupees"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the arguments swapped",
+   "text": "Arjun writes confusion_matrix(pred, real). The function does not complain: it simply treats pred as the truth, so the table is flipped around its diagonal and FP and FN swap places. He then reports 2 missed defaulters and 1 false alarm, when it was really 1 miss and 2 false alarms. The fix: always the truth first, the prediction second, confusion_matrix(y_true, y_pred), and pass labels=[0, 1] so the order of rows is fixed.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import confusion_matrix",
+    "",
+    "real = np.array([0, 0, 1, 0, 1, 0, 0, 1, 0, 0])   # 1 = defaulted",
+    "pred = np.array([0, 1, 1, 0, 0, 0, 0, 1, 0, 1])   # 1 = model says default",
+    "tn, fp, fn, tp = confusion_matrix(pred, real).ravel()",
+    "print(\"swapped: fn =\", fn, \"fp =\", fp)",
+    "tn, fp, fn, tp = confusion_matrix(real, pred, labels=[0, 1]).ravel()",
+    "print(\"right:   fn =\", fn, \"fp =\", fp)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "swapped: fn = 2 fp = 1",
+    "right:   fn = 1 fp = 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import confusion_matrix",
+        "",
+        "real = np.array([0, 0, 1, 0, 1, 0, 0, 1, 0, 0])   # 1 = defaulted",
+        "pred = np.array([0, 1, 1, 0, 0, 0, 0, 1, 0, 1])   # 1 = model says default",
+        "tn, fp, fn, tp = confusion_matrix(pred, real).ravel()",
+        "print(\"swapped: fn =\", fn, \"fp =\", fp)",
+        "tn, fp, fn, tp = confusion_matrix(real, pred, labels=[0, 1]).ravel()",
+        "print(\"right:   fn =\", fn, \"fp =\", fp)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "swapped: fn = 2 fp = 1",
+        "right:   fn = 1 fp = 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The confusion matrix",
+   "text": "The confusion matrix counts every pair of true class and predicted class: rows are the truth, columns the prediction. For yes/no it is [[TN, FP], [FN, TP]]. It works for any number of classes (here 1, 2, 3 BHK): the diagonal is right, the rest shows which classes get mixed up. normalize=\"true\" turns each row into shares. Accuracy, and the metrics of 6.2 and 6.3, are all built from these counts.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import confusion_matrix",
+    "",
+    "true_bhk = np.array([1, 1, 2, 2, 2, 2, 3, 3, 3, 3])",
+    "pred_bhk = np.array([1, 2, 2, 2, 1, 2, 3, 2, 3, 3])",
+    "cm = confusion_matrix(true_bhk, pred_bhk, labels=[1, 2, 3])",
+    "print(cm)",
+    "print(\"right:\", np.trace(cm), \"of\", cm.sum())",
+    "print(np.round(confusion_matrix(true_bhk, pred_bhk, labels=[1, 2, 3], normalize=\"true\"), 2))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "[[1 1 0]",
+    " [1 3 0]",
+    " [0 1 3]]",
+    "right: 7 of 10",
+    "[[0.5  0.5  0.  ]",
+    " [0.25 0.75 0.  ]",
+    " [0.   0.25 0.75]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import confusion_matrix",
+        "",
+        "true_bhk = np.array([1, 1, 2, 2, 2, 2, 3, 3, 3, 3])",
+        "pred_bhk = np.array([1, 2, 2, 2, 1, 2, 3, 2, 3, 3])",
+        "cm = confusion_matrix(true_bhk, pred_bhk, labels=[1, 2, 3])",
+        "print(cm)",
+        "print(\"right:\", np.trace(cm), \"of\", cm.sum())",
+        "print(np.round(confusion_matrix(true_bhk, pred_bhk, labels=[1, 2, 3], normalize=\"true\"), 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[1 1 0]",
+        " [1 3 0]",
+        " [0 1 3]]",
+        "right: 7 of 10",
+        "[[0.5  0.5  0.  ]",
+        " [0.25 0.75 0.  ]",
+        " [0.   0.25 0.75]]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Four boxes for yes/no: TP, TN (right), FP (false alarm), FN (miss). Positive = the class you look for.",
+  "confusion_matrix(y_true, y_pred, labels=[0, 1]) gives [[TN, FP], [FN, TP]]; tn, fp, fn, tp = cm.ravel().",
+  "Accuracy = (TN + TP) / all; two models with the same accuracy can make very different mistakes.",
+  "Price the mistakes (cost = cost_fn x FN + cost_fp x FP) and pick the threshold whose matrix costs least.",
+  "Multi-class: a k x k table, the diagonal is right; normalize=\"true\" shows each true class's row as shares."
+ ],
+ "recap": [
+  "The confusion matrix shows WHICH mistakes a model makes, which accuracy hides.",
+  "Truth first, prediction second; rows are the truth, columns the prediction.",
+  "Every threshold gives its own matrix; the next lessons turn these counts into precision, recall and F1."
+ ]
+}
