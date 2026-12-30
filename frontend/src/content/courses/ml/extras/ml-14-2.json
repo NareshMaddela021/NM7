@@ -1,0 +1,103 @@
+{
+ "lesson": "ml-14-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "PCA: new axes along the biggest spread; PC1 first, each one uncorrelated with the others.",
+   "Always standardise before PCA when the columns are in different units.",
+   "fit_transform gives scores, components_ the weights (biggest-size weight made positive), transform places new rows.",
+   "By hand: eigenvectors of the covariance table, sorted by eigenvalue (np.linalg.eigh sorts small to big).",
+   "inverse_transform rebuilds the columns; the mean squared difference is the rebuild error."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.decomposition import PCA\nfrom sklearn.preprocessing import StandardScaler\n\nscaled = StandardScaler().fit_transform(usage)   # usage: a table of number columns\nreducer = PCA(n_components=3)\nfew = reducer.fit_transform(scaled)               # one row per row, 3 columns\n",
+    "note": "Scale, then reduce. n_components is how many new axes to keep."
+   },
+   {
+    "code": "reducer.components_        # one row of weights per component\nreducer.components_[1]     # the weights of PC2, one per column\nreducer.mean_              # the column means PCA subtracted\n",
+    "note": "Read the weights to name an axis: big in size means that column matters for it."
+   },
+   {
+    "code": "cov = np.cov(scaled, rowvar=False)\nlam, dirs = np.linalg.eigh(cov)\norder = np.argsort(lam)[::-1]\ndirs = dirs[:, order]          # columns: PC1, PC2, ...\n",
+    "note": "PCA by hand. Flip a direction's sign if you need the same signs as scikit-learn."
+   },
+   {
+    "code": "back = reducer.inverse_transform(few)\nloss = np.mean((scaled - back) ** 2)\n",
+    "note": "Rebuild the scaled columns from the kept scores; the loss shrinks as you keep more components."
+   },
+   {
+    "code": "steps = Pipeline([(\"scale\", StandardScaler()), (\"reduce\", PCA(n_components=3)), (\"clf\", LogisticRegression())])\n# steps.fit(train_table, train_target); steps.score(test_table, test_target)\n",
+    "note": "PCA inside a Pipeline learns from the training rows only, like the scaler."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "PCA on raw columns with different units (rupees next to counts).",
+    "fix": "StandardScaler first, or the biggest unit takes over PC1."
+   },
+   {
+    "mistake": "fit_transform on the test rows or on one new row.",
+    "fix": "Fit on the training rows, then only transform new rows (a Pipeline does this)."
+   },
+   {
+    "mistake": "Reading a weight of -0.6 as unimportant.",
+    "fix": "Size matters (np.abs): the column moves strongly with the axis, in the other direction."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does PC1 of a PCA describe?",
+   "options": [
+    "The column with the most missing values",
+    "The direction in which the scaled rows spread the most",
+    "The label the model should predict",
+    "The first column of the table"
+   ],
+   "answer": 1,
+   "explain": "PCA orders its new axes by spread: PC1 is the direction with the biggest variance, PC2 the biggest among directions at right angles to PC1, and so on."
+  },
+  {
+   "q": "A loans table has credit_score (550 to 850) and income_lakh (3 to 25). PCA on the raw columns gives PC1 weights of almost 1 for credit_score. Why?",
+   "options": [
+    "credit_score is the most important column for defaults",
+    "PCA always picks the fourth column",
+    "credit_score has the biggest spread only because of its units; scale first"
+   ],
+   "answer": 2,
+   "explain": "PCA looks for raw spread. A column in hundreds has a huge variance next to one in single digits. StandardScaler gives every column variance 1."
+  },
+  {
+   "q": "pca = PCA(n_components=2).fit(Z). What is pca.components_[0]?",
+   "options": [
+    "The weights of PC1, one per column",
+    "The scores of the first row",
+    "The share of spread PC1 holds",
+    "The mean of each column"
+   ],
+   "answer": 0,
+   "explain": "components_ has one row per component and one weight per column. The scores come from transform; the share of spread is the next lesson's explained_variance_ratio_."
+  },
+  {
+   "q": "You keep all four components of a four-column table and fit LinearRegression on the scores. Compared with LinearRegression on the scaled columns, the test predictions are:",
+   "options": [
+    "Always better",
+    "Always worse",
+    "The same: the axes are only turned"
+   ],
+   "answer": 2,
+   "explain": "With every component kept no information is lost, and a linear model can undo the turn. PCA changes results only when you drop components."
+  },
+  {
+   "q": "Two runs of PCA by hand give PC1 = [0.6, 0.8] and [-0.6, -0.8]. What is true?",
+   "options": [
+    "One run has a bug",
+    "Both are the same axis; only the direction is flipped",
+    "The second axis has less spread",
+    "The data changed between runs"
+   ],
+   "answer": 1,
+   "explain": "A direction and its opposite are the same line. scikit-learn fixes the sign by making the biggest-size weight positive, so its output is always the same."
+  }
+ ]
+}

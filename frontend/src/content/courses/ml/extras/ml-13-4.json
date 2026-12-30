@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-13-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Core point: at least min_samples points within eps (itself included). Border: near a core point. Noise: the rest, label -1.",
+   "DBSCAN(eps=..., min_samples=...).fit(X): labels_, core_sample_indices_. No k, no random_state needed.",
+   "Number of clusters = distinct labels minus one when -1 is present.",
+   "Scale first. min_samples about 2 x columns; eps from the sorted k-distances (NearestNeighbors).",
+   "Small eps: everything noise. Big eps: one cluster. Silhouette on the non-noise rows only."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.cluster import DBSCAN\n\nfit = DBSCAN(eps=0.6, min_samples=4).fit(Z)   # Z: scaled table\ngroup = fit.labels_            # -1 = noise\nprint(sorted(set(group)))\n",
+    "note": "Fit and read the labels. Clusters are numbered 0, 1, ... in the order they are found."
+   },
+   {
+    "code": "loners = (group == -1).sum()\nhow_many = len(set(group)) - (1 if -1 in group else 0)\n",
+    "note": "Count the noise and the real clusters; -1 is not a cluster."
+   },
+   {
+    "code": "from sklearn.neighbors import NearestNeighbors\n\nd, _ = NearestNeighbors(n_neighbors=4).fit(Z).kneighbors(Z)\nkd = np.sort(d[:, -1])         # 4th-neighbour distance, itself counted first\n# eps: just before the jump at the end of kd\n",
+    "note": "The k-distance curve for min_samples = 4: low and flat for crowded points, a sharp rise for loners."
+   },
+   {
+    "code": "core_mask = np.zeros(len(Z), dtype=bool)\ncore_mask[fit.core_sample_indices_] = True\nedge = (group != -1) & ~core_mask\n",
+    "note": "Core points from core_sample_indices_; border points have a cluster but are not core."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Running DBSCAN on raw columns with very different ranges.",
+    "fix": "StandardScaler first, then pick eps on the scaled data."
+   },
+   {
+    "mistake": "Counting -1 as a cluster, or scoring it with silhouette_score.",
+    "fix": "Leave the noise rows out: keep = labels != -1."
+   },
+   {
+    "mistake": "Choosing eps to get the most clusters.",
+    "fix": "Look at the k-distance jump and the noise share; a tiny eps just breaks groups into crumbs."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "With eps = 0.5 and min_samples = 5, a customer has 3 customers within 0.5 (itself included), and one of them is a core point. What is the customer?",
+   "options": [
+    "A core point",
+    "A border point",
+    "Noise",
+    "A new cluster of its own"
+   ],
+   "answer": 1,
+   "explain": "3 is fewer than 5, so it is not core. But it is within eps of a core point, so it joins that cluster as a border point."
+  },
+  {
+   "q": "DBSCAN's labels_ are [0, 0, 1, -1, 1, 0, -1]. How many clusters and noise points are there?",
+   "options": [
+    "3 clusters, 0 noise",
+    "2 clusters, 2 noise",
+    "3 clusters, 2 noise"
+   ],
+   "answer": 1,
+   "explain": "The labels are 0, 1 and -1. -1 marks noise, so there are 2 clusters (0 and 1) and two points labelled -1."
+  },
+  {
+   "q": "You raise eps from 0.3 to 3.0 on scaled data. What usually happens?",
+   "options": [
+    "More clusters and more noise",
+    "Nothing, eps only changes the speed",
+    "Fewer noise points, and groups merge until there is one big cluster",
+    "Every point becomes noise"
+   ],
+   "answer": 2,
+   "explain": "A bigger eps gives every point more neighbours, so loners join and separate crowds connect. At a big enough eps everything is one cluster."
+  },
+  {
+   "q": "Why can DBSCAN find two crescent-shaped groups that KMeans splits wrongly?",
+   "options": [
+    "DBSCAN follows chains of close points, KMeans cuts space into round pieces around centres",
+    "DBSCAN uses more random restarts",
+    "KMeans cannot handle two clusters"
+   ],
+   "answer": 0,
+   "explain": "DBSCAN joins points that are close to each other, step by step, so a cluster can bend. KMeans gives each point to its nearest centre, which makes round regions."
+  },
+  {
+   "q": "How do you usually choose eps?",
+   "options": [
+    "Always 0.5",
+    "The eps that gives the most clusters",
+    "The largest distance between any two points",
+    "Sort each point's distance to its min_samples-th nearest point and pick eps near the jump"
+   ],
+   "answer": 3,
+   "explain": "The sorted k-distances are flat for crowded points and rise sharply for loners. An eps just before the rise makes most points core and leaves the loners as noise."
+  }
+ ]
+}

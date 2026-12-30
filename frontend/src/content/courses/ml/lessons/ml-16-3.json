@@ -1,0 +1,658 @@
+{
+ "id": "ml-16-3",
+ "course": "ml",
+ "chapter": 16,
+ "n": 3,
+ "title": "ARIMA basics",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student makes a series stationary with diff and diff(12), fits AR(p) by hand with shift and LinearRegression, forecasts recursively, undoes the differences, and reads ARIMA and SARIMA code in statsmodels.",
+ "words": [
+  {
+   "te": "స్థిర శ్రేణి",
+   "en": "stationary series",
+   "meaning": "A series whose average and spread do not drift over time; differencing makes one."
+  },
+  {
+   "te": "తేడా తీయడం",
+   "en": "differencing",
+   "meaning": "Replacing each value by its change: diff() from last month, diff(12) from the same month last year."
+  },
+  {
+   "te": "స్వీయ ఆధారం",
+   "en": "autoregression (AR)",
+   "meaning": "Predicting a value from the same series' own last p values: d_t = c + phi * d_(t-1) for AR(1)."
+  },
+  {
+   "te": "కదిలే సగటు భాగం",
+   "en": "moving average part (MA)",
+   "meaning": "In ARIMA, using the last q forecast errors as inputs (not the same as a rolling mean)."
+  },
+  {
+   "te": "ఏరిమా",
+   "en": "ARIMA",
+   "meaning": "AR + I (differencing) + MA: the classical model order (p, d, q); SARIMA adds a seasonal part."
+  },
+  {
+   "te": "పునరావృత అంచనా",
+   "en": "recursive forecast",
+   "meaning": "Forecasting several steps by feeding each forecast back in as the previous value."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A series that stays put",
+   "text": "ARIMA is the classical forecasting family, older than most ML. It needs a స్థిర శ్రేణి (stationary series): one whose average and spread do not drift over time. Sales are not stationary: the trend lifts them and the season swings them. Differencing fixes that. y.diff(12), this month minus the same month last year, removes the season, and the trend becomes a steady yearly growth. The code compares the first and second half of each version: the raw means differ a lot, the differenced ones hardly.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(32)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+    "",
+    "for name, s in [(\"raw\", y), (\"diff(1)\", y.diff()), (\"diff(12)\", y.diff(12))]:",
+    "    s = s.dropna()",
+    "    h = len(s) // 2",
+    "    print(name, \"first half\", round(s.iloc[:h].mean(), 2), \"second half\", round(s.iloc[h:].mean(), 2), \"std\", round(s.std(), 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "raw first half 24.58 second half 30.88 std 4.77",
+    "diff(1) first half -0.06 second half 0.36 std 3.8",
+    "diff(12) first half 2.7 second half 2.62 std 1.62"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(32)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+        "",
+        "for name, s in [(\"raw\", y), (\"diff(1)\", y.diff()), (\"diff(12)\", y.diff(12))]:",
+        "    s = s.dropna()",
+        "    h = len(s) // 2",
+        "    print(name, \"first half\", round(s.iloc[:h].mean(), 2), \"second half\", round(s.iloc[h:].mean(), 2), \"std\", round(s.std(), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw first half 24.58 second half 30.88 std 4.77",
+        "diff(1) first half -0.06 second half 0.36 std 3.8",
+        "diff(12) first half 2.7 second half 2.62 std 1.62"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why ARIMA, and its three letters",
+   "text": "Why learn it? Shops, power companies and market yards forecast with ARIMA because it needs only the series itself and gives sensible short forecasts. Its name has three parts. AR, స్వీయ ఆధారం (autoregressive): predict from the series' own last p values. I, integrated: difference d times first. MA, moving average: also use the last q forecast errors. A good or bad month for the shop lingers: here the yearly change d correlates with itself one month back much more than three months back. That memory is what AR uses. The strong negative lag 12 is a side effect of diff(12), which SARIMA's seasonal MA term handles.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(32)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+    "",
+    "d = y.diff(12)",
+    "for k in [1, 2, 3, 12]:",
+    "    print(\"lag\", k, \"autocorr\", round(d.autocorr(lag=k), 3))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "lag 1 autocorr 0.684",
+    "lag 2 autocorr 0.286",
+    "lag 3 autocorr -0.038",
+    "lag 12 autocorr -0.742"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(32)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+        "",
+        "d = y.diff(12)",
+        "for k in [1, 2, 3, 12]:",
+        "    print(\"lag\", k, \"autocorr\", round(d.autocorr(lag=k), 3))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lag 1 autocorr 0.684",
+        "lag 2 autocorr 0.286",
+        "lag 3 autocorr -0.038",
+        "lag 12 autocorr -0.742"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: AR(1) with LinearRegression",
+   "text": "AR(1) says d_t = c + phi * d_(t-1): a straight line from last month's value to this month's. So build a table of pairs with shift(1), drop the empty rows, and fit LinearRegression from prev to d. Line by line: table holds (d, prev) pairs; coef_[0] is phi, intercept_ is c. phi near 0.7 matches how the data was made. Far ahead, the forecast settles to c / (1 - phi), the average yearly change: 2.69, close to 12 months of growth at 0.25 lakh (3 lakh).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(32)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "d = y.diff(12)",
+    "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+    "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+    "phi, c = ar.coef_[0], ar.intercept_",
+    "print(\"rows:\", len(table))",
+    "print(\"phi:\", round(phi, 3), \"c:\", round(c, 3))",
+    "print(\"long run:\", round(c / (1 - phi), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "rows: 47",
+    "phi: 0.706 c: 0.793",
+    "long run: 2.69"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(32)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "d = y.diff(12)",
+        "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+        "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+        "phi, c = ar.coef_[0], ar.intercept_",
+        "print(\"rows:\", len(table))",
+        "print(\"phi:\", round(phi, 3), \"c:\", round(c, 3))",
+        "print(\"long run:\", round(c / (1 - phi), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows: 47",
+        "phi: 0.706 c: 0.793",
+        "long run: 2.69"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example: forecast, then undo the difference",
+   "text": "To forecast 3 months: start from the last known d. Each step, prev = c + phi * prev: the forecast change feeds the next step (a recursive forecast). Then undo the difference: a month's sales = the same month last year + its forecast d. Line by line: y.iloc[len(y) - 12 + j - 1] is the sales 12 months before forecast month j. Because last year's January is in that sum, the Sankranti jump comes back by itself.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(32)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "d = y.diff(12)",
+    "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+    "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+    "phi, c = ar.coef_[0], ar.intercept_",
+    "prev = d.iloc[-1]",
+    "print(\"last d:\", round(prev, 2))",
+    "for j in range(1, 4):",
+    "    prev = c + phi * prev",
+    "    sales = y.iloc[len(y) - 12 + j - 1] + prev",
+    "    print(\"month +\" + str(j), \"d\", round(prev, 2), \"sales\", round(sales, 2))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "last d: 5.9",
+    "month +1 d 4.96 sales 40.96",
+    "month +2 d 4.29 sales 34.39",
+    "month +3 d 3.82 sales 36.12"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(32)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "d = y.diff(12)",
+        "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+        "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+        "phi, c = ar.coef_[0], ar.intercept_",
+        "prev = d.iloc[-1]",
+        "print(\"last d:\", round(prev, 2))",
+        "for j in range(1, 4):",
+        "    prev = c + phi * prev",
+        "    sales = y.iloc[len(y) - 12 + j - 1] + prev",
+        "    print(\"month +\" + str(j), \"d\", round(prev, 2), \"sales\", round(sales, 2))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "last d: 5.9",
+        "month +1 d 4.96 sales 40.96",
+        "month +2 d 4.29 sales 34.39",
+        "month +3 d 3.82 sales 36.12"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Where does a long forecast go?",
+   "text": "Same AR(1) model, now forecasting the yearly change d 24 months ahead, step by step. Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(32)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "d = y.diff(12)",
+    "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+    "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+    "phi, c = ar.coef_[0], ar.intercept_",
+    "prev = d.iloc[-1]",
+    "for j in range(1, 25):",
+    "    prev = c + phi * prev",
+    "    if j in (1, 3, 6, 12, 24):",
+    "        print(\"step\", j, \"d\", round(prev, 3))",
+    "print(\"c / (1 - phi):\", round(c / (1 - phi), 3))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "step 1 d 4.956",
+    "step 3 d 3.819",
+    "step 6 d 3.088",
+    "step 12 d 2.741",
+    "step 24 d 2.693",
+    "c / (1 - phi): 2.693"
+   ],
+   "guess": {
+    "question": "What happens to the forecast yearly change after many steps?",
+    "options": [
+     "It keeps growing without end",
+     "It settles at c / (1 - phi), the average",
+     "It drops to 0",
+     "It swings up and down forever"
+    ],
+    "answer": 1,
+    "explain": "With phi below 1, each step keeps only phi of the distance from the average, so the forecast fades to c / (1 - phi). An AR model has a short memory; far ahead it just forecasts the average growth."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(32)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "d = y.diff(12)",
+        "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+        "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+        "phi, c = ar.coef_[0], ar.intercept_",
+        "prev = d.iloc[-1]",
+        "for j in range(1, 25):",
+        "    prev = c + phi * prev",
+        "    if j in (1, 3, 6, 12, 24):",
+        "        print(\"step\", j, \"d\", round(prev, 3))",
+        "print(\"c / (1 - phi):\", round(c / (1 - phi), 3))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(32)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "d = y.diff(12)",
+        "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+        "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+        "phi, c = ar.coef_[0], ar.intercept_",
+        "prev = d.iloc[-1]",
+        "for j in range(1, 25):",
+        "    prev = c + phi * prev",
+        "    if j in (1, 3, 6, 12, 24):",
+        "        print(\"step\", j, \"d\", round(prev, 3))",
+        "print(\"c / (1 - phi):\", round(c / (1 - phi), 3))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step 1 d 4.956",
+        "step 3 d 3.819",
+        "step 6 d 3.088",
+        "step 12 d 2.741",
+        "step 24 d 2.693",
+        "c / (1 - phi): 2.693"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting to undo the difference",
+   "text": "Arjun fits the AR model on d and prints its forecast as next month's sales: about 5 lakh, for a shop that sells 35 to 41 lakh a month. The model forecast the yearly change, not the sales. Every model trained on a differenced series gives differences back; you must add back what the difference took away (here the same month last year). The same holds for diff(1): add the forecast change to last month's sales, with a running sum for several months.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(32)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "d = y.diff(12)",
+    "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+    "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+    "next_d = ar.intercept_ + ar.coef_[0] * d.iloc[-1]",
+    "print(\"wrong, the forecast d itself:\", round(next_d, 2))",
+    "print(\"right, last year's month + d:\", round(y.iloc[-12] + next_d, 2))",
+    "print(\"last year's month was:\", y.iloc[-12])"
+   ],
+   "newLine": 15,
+   "answer": [
+    "wrong, the forecast d itself: 4.96",
+    "right, last year's month + d: 40.96",
+    "last year's month was: 36.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(32)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "d = y.diff(12)",
+        "table = pd.DataFrame({\"d\": d, \"prev\": d.shift(1)}).dropna()",
+        "ar = LinearRegression().fit(table[[\"prev\"]], table[\"d\"])",
+        "next_d = ar.intercept_ + ar.coef_[0] * d.iloc[-1]",
+        "print(\"wrong, the forecast d itself:\", round(next_d, 2))",
+        "print(\"right, last year's month + d:\", round(y.iloc[-12] + next_d, 2))",
+        "print(\"last year's month was:\", y.iloc[-12])"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong, the forecast d itself: 4.96",
+        "right, last year's month + d: 40.96",
+        "last year's month was: 36.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "ARIMA(p, d, q) and SARIMA",
+   "text": "ARIMA(p, d, q): difference d times, then AR on the last p values plus MA on the last q errors; SARIMA adds a seasonal part (P, D, Q, 12), where D = 1 is our diff(12). In real projects statsmodels fits it (not in the browser): ARIMA(y, order=(1, 0, 0), seasonal_order=(0, 1, 0, 12)).fit(), then forecast(steps=3); AIC compares orders. Our by-hand AR on y.diff(12) is that same model, fitted by least squares. Here an AR(2) is fitted with np.linalg.lstsq, the formula LinearRegression uses inside.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(32)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+    "",
+    "# from statsmodels.tsa.arima.model import ARIMA",
+    "# fit = ARIMA(y, order=(2, 0, 0), seasonal_order=(0, 1, 0, 12), trend=\"c\").fit()",
+    "# fit.forecast(steps=3)",
+    "d = y.diff(12)",
+    "t = pd.DataFrame({\"d\": d, \"lag1\": d.shift(1), \"lag2\": d.shift(2)}).dropna()",
+    "A = np.column_stack([np.ones(len(t)), t[\"lag1\"], t[\"lag2\"]])",
+    "coef = np.linalg.lstsq(A, t[\"d\"], rcond=None)[0]",
+    "print(\"c, phi1, phi2:\", np.round(coef, 3).tolist())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "c, phi1, phi2: [1.085, 0.843, -0.27]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(32)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.25 * np.arange(60) + np.tile(season, 5) + e).round(1))",
+        "",
+        "# from statsmodels.tsa.arima.model import ARIMA",
+        "# fit = ARIMA(y, order=(2, 0, 0), seasonal_order=(0, 1, 0, 12), trend=\"c\").fit()",
+        "# fit.forecast(steps=3)",
+        "d = y.diff(12)",
+        "t = pd.DataFrame({\"d\": d, \"lag1\": d.shift(1), \"lag2\": d.shift(2)}).dropna()",
+        "A = np.column_stack([np.ones(len(t)), t[\"lag1\"], t[\"lag2\"]])",
+        "coef = np.linalg.lstsq(A, t[\"d\"], rcond=None)[0]",
+        "print(\"c, phi1, phi2:\", np.round(coef, 3).tolist())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "c, phi1, phi2: [1.085, 0.843, -0.27]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "ARIMA needs a stationary series: difference once for a trend (diff()), at lag 12 for a yearly season (diff(12)).",
+  "AR(p) predicts a value from its own last p values; build lags with shift and fit LinearRegression.",
+  "Forecast recursively (each forecast becomes the next lag), then undo the difference (add last month, or the same month last year).",
+  "Choose p (and how much to difference) on held-out newest months; far-ahead AR forecasts fade to c / (1 - phi).",
+  "statsmodels: ARIMA(y, order=(p, d, q), seasonal_order=(P, D, Q, 12)).fit().forecast(steps); not in the browser."
+ ],
+ "recap": [
+  "Make it steady (difference), model what is left from its own past (AR, MA), then add back what differencing took away.",
+  "Our by-hand AR on y.diff(12) is a seasonal ARIMA; statsmodels fits the same family with MA terms and AIC.",
+  "Always compare against seasonal naive on the newest months before trusting the model."
+ ]
+}

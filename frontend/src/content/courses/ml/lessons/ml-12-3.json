@@ -1,0 +1,633 @@
+{
+ "id": "ml-12-3",
+ "course": "ml",
+ "chapter": 12,
+ "n": 3,
+ "title": "Fixing imbalance with resampling",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student balances training rows by oversampling (sklearn.utils.resample), undersampling (sample) and SMOTE points by hand, resamples only training rows (inside each fold) and compares with class_weight.",
+ "words": [
+  {
+   "te": "అసమతుల్య తరగతులు",
+   "en": "class imbalance",
+   "meaning": "One class has far fewer rows than the other, like fraud among payments."
+  },
+  {
+   "te": "మళ్ళీ నమూనా తీయడం",
+   "en": "resampling",
+   "meaning": "Changing the training rows (adding or dropping rows) so the classes are closer in size."
+  },
+  {
+   "te": "అధిక నమూనా",
+   "en": "oversampling",
+   "meaning": "Drawing rare rows with replacement until the rare class is bigger."
+  },
+  {
+   "te": "తక్కువ నమూనా",
+   "en": "undersampling",
+   "meaning": "Keeping only a random part of the common class."
+  },
+  {
+   "te": "కృత్రిమ నమూనాలు",
+   "en": "SMOTE",
+   "meaning": "Making new rare rows on the line between a rare row and a nearby rare row: a + u * (b - a)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "When one class is rare",
+   "text": "Look at 400 made-up UPI payments: about 1 in 12 is fraud. This is class imbalance (అసమతుల్య తరగతులు, 5.5). A plain logistic regression learns that saying 'not fraud' is almost always right. Its accuracy looks fine, yet it catches few or no frauds. In 5.5 you fixed this with class_weight and a lower threshold. This lesson adds a third way: change the training rows themselves, called resampling (మళ్ళీ నమూనా తీయడం).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 400 made-up UPI payments, about 1 in 12 is fraud",
+    "r = np.random.RandomState(3)",
+    "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+    "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+    "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+    "model = LogisticRegression().fit(train[[\"amount_k\", \"night\"]], train[\"fraud\"])",
+    "pred = model.predict(test[[\"amount_k\", \"night\"]])",
+    "print(\"frauds in training rows:\", train[\"fraud\"].sum(), \"of\", len(train))",
+    "print(\"accuracy:\", round(np.mean(pred == test[\"fraud\"]), 2))",
+    "print(\"frauds caught:\", int(np.sum((pred == 1) & (test[\"fraud\"] == 1))), \"of\", test[\"fraud\"].sum())"
+   ],
+   "newLine": 11,
+   "answer": [
+    "frauds in training rows: 25 of 280",
+    "accuracy: 0.92",
+    "frauds caught: 3 of 10"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 400 made-up UPI payments, about 1 in 12 is fraud",
+        "r = np.random.RandomState(3)",
+        "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+        "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+        "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+        "model = LogisticRegression().fit(train[[\"amount_k\", \"night\"]], train[\"fraud\"])",
+        "pred = model.predict(test[[\"amount_k\", \"night\"]])",
+        "print(\"frauds in training rows:\", train[\"fraud\"].sum(), \"of\", len(train))",
+        "print(\"accuracy:\", round(np.mean(pred == test[\"fraud\"]), 2))",
+        "print(\"frauds caught:\", int(np.sum((pred == 1) & (test[\"fraud\"] == 1))), \"of\", test[\"fraud\"].sum())"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "frauds in training rows: 25 of 280",
+        "accuracy: 0.92",
+        "frauds caught: 3 of 10"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Copy the rare rows, or trim the common ones",
+   "text": "Line by line. The rare rows are split off. Oversampling (అధిక నమూనా, oversampling) draws rare rows with replacement until there are as many as common rows: resample(rare, replace=True, n_samples=len(common), random_state=0) from sklearn.utils. Undersampling (తక్కువ నమూనా, undersampling) keeps every rare row and draws only as many common rows: common.sample(n=len(rare), random_state=0). Oversampling repeats rows, so it can overfit to them; undersampling throws real rows away. Both touch the training rows only.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 400 made-up UPI payments, about 1 in 12 is fraud",
+    "r = np.random.RandomState(3)",
+    "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+    "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+    "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+    "from sklearn.utils import resample",
+    "",
+    "common = train[train[\"fraud\"] == 0]",
+    "rare = train[train[\"fraud\"] == 1]",
+    "up = pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)])",
+    "down = pd.concat([common.sample(n=len(rare), random_state=0), rare])",
+    "print(\"oversampled:\", up[\"fraud\"].value_counts().to_dict())",
+    "print(\"undersampled:\", down[\"fraud\"].value_counts().to_dict())",
+    "print(\"most copies of one fraud:\", up[up[\"fraud\"] == 1].index.value_counts().max())"
+   ],
+   "newLine": 15,
+   "answer": [
+    "oversampled: {0: 255, 1: 255}",
+    "undersampled: {0: 25, 1: 25}",
+    "most copies of one fraud: 19"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 400 made-up UPI payments, about 1 in 12 is fraud",
+        "r = np.random.RandomState(3)",
+        "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+        "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+        "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+        "from sklearn.utils import resample",
+        "",
+        "common = train[train[\"fraud\"] == 0]",
+        "rare = train[train[\"fraud\"] == 1]",
+        "up = pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)])",
+        "down = pd.concat([common.sample(n=len(rare), random_state=0), rare])",
+        "print(\"oversampled:\", up[\"fraud\"].value_counts().to_dict())",
+        "print(\"undersampled:\", down[\"fraud\"].value_counts().to_dict())",
+        "print(\"most copies of one fraud:\", up[up[\"fraud\"] == 1].index.value_counts().max())"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "oversampled: {0: 255, 1: 255}",
+        "undersampled: {0: 25, 1: 25}",
+        "most copies of one fraud: 19"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: SMOTE, by hand and as code to read",
+   "text": "SMOTE (కృత్రిమ నమూనాలు, synthetic oversampling) makes new rare rows instead of copies: take a rare row a, find one of its nearest rare neighbours b, draw u between 0 and 1, and add a + u * (b - a), a point on the line between them. Line by line: the loop does that with the single nearest neighbour. The library imbalanced-learn does it in one call, shown in the comments; it is not in the browser, so read it, do not run it. Real SMOTE needs scaled columns, because it uses distances.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# five rare rows (two scaled columns)",
+    "rare = np.array([[1.0, 2.0], [1.5, 2.4], [3.0, 1.0], [2.8, 1.4], [1.2, 2.6]])",
+    "rng = np.random.RandomState(0)",
+    "for _ in range(3):",
+    "    i = rng.randint(len(rare))",
+    "    dist = np.sqrt(np.sum((rare - rare[i]) ** 2, axis=1))",
+    "    dist[i] = np.inf",
+    "    j = np.argmin(dist)",
+    "    u = rng.rand()",
+    "    print(\"between\", rare[i], \"and\", rare[j], \"u =\", round(u, 2), \"new:\", np.round(rare[i] + u * (rare[j] - rare[i]), 2))",
+    "",
+    "# code to read (imbalanced-learn, not in the browser):",
+    "# from imblearn.over_sampling import SMOTE",
+    "# X_res, y_res = SMOTE(k_neighbors=5, random_state=0).fit_resample(X_train, y_train)",
+    "# from imblearn.pipeline import Pipeline   # resamples inside each CV fold",
+    "# pipe = Pipeline([(\"smote\", SMOTE(random_state=0)), (\"model\", LogisticRegression())])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "between [1.2 2.6] and [1.5 2.4] u = 0.59 new: [1.38 2.48]",
+    "between [1. 2.] and [1.2 2.6] u = 0.6 new: [1.12 2.36]",
+    "between [2.8 1.4] and [3. 1.] u = 0.85 new: [2.97 1.06]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# five rare rows (two scaled columns)",
+        "rare = np.array([[1.0, 2.0], [1.5, 2.4], [3.0, 1.0], [2.8, 1.4], [1.2, 2.6]])",
+        "rng = np.random.RandomState(0)",
+        "for _ in range(3):",
+        "    i = rng.randint(len(rare))",
+        "    dist = np.sqrt(np.sum((rare - rare[i]) ** 2, axis=1))",
+        "    dist[i] = np.inf",
+        "    j = np.argmin(dist)",
+        "    u = rng.rand()",
+        "    print(\"between\", rare[i], \"and\", rare[j], \"u =\", round(u, 2), \"new:\", np.round(rare[i] + u * (rare[j] - rare[i]), 2))",
+        "",
+        "# code to read (imbalanced-learn, not in the browser):",
+        "# from imblearn.over_sampling import SMOTE",
+        "# X_res, y_res = SMOTE(k_neighbors=5, random_state=0).fit_resample(X_train, y_train)",
+        "# from imblearn.pipeline import Pipeline   # resamples inside each CV fold",
+        "# pipe = Pipeline([(\"smote\", SMOTE(random_state=0)), (\"model\", LogisticRegression())])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "between [1.2 2.6] and [1.5 2.4] u = 0.59 new: [1.38 2.48]",
+        "between [1. 2.] and [1.2 2.6] u = 0.6 new: [1.12 2.36]",
+        "between [2.8 1.4] and [3. 1.] u = 0.85 new: [2.97 1.06]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: recall goes up, precision comes down",
+   "text": "The same payments, three training tables: plain, oversampled and undersampled. Line by line: a fresh model is fitted on each table and every one is scored on the same untouched test rows, which keep the real 1-in-12 share. Resampling makes the model say 'fraud' more often: it catches more frauds (recall up) and raises more false alarms (precision down). Which trade is right depends on the costs: a missed fraud costs a customer money, a false alarm costs a phone call.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 400 made-up UPI payments, about 1 in 12 is fraud",
+    "r = np.random.RandomState(3)",
+    "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+    "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+    "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+    "from sklearn.metrics import precision_score, recall_score",
+    "from sklearn.utils import resample",
+    "common, rare = train[train[\"fraud\"] == 0], train[train[\"fraud\"] == 1]",
+    "tables = {\"plain\": train,",
+    "          \"oversampled\": pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)]),",
+    "          \"undersampled\": pd.concat([common.sample(n=len(rare), random_state=0), rare])}",
+    "for name, t in tables.items():",
+    "    m = LogisticRegression().fit(t[[\"amount_k\", \"night\"]], t[\"fraud\"])",
+    "    pred = m.predict(test[[\"amount_k\", \"night\"]])",
+    "    print(name, \"recall\", round(recall_score(test[\"fraud\"], pred), 2), \"precision\", round(precision_score(test[\"fraud\"], pred, zero_division=0), 2))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "plain recall 0.3 precision 0.6",
+    "oversampled recall 0.7 precision 0.25",
+    "undersampled recall 0.7 precision 0.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 400 made-up UPI payments, about 1 in 12 is fraud",
+        "r = np.random.RandomState(3)",
+        "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+        "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+        "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+        "from sklearn.metrics import precision_score, recall_score",
+        "from sklearn.utils import resample",
+        "common, rare = train[train[\"fraud\"] == 0], train[train[\"fraud\"] == 1]",
+        "tables = {\"plain\": train,",
+        "          \"oversampled\": pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)]),",
+        "          \"undersampled\": pd.concat([common.sample(n=len(rare), random_state=0), rare])}",
+        "for name, t in tables.items():",
+        "    m = LogisticRegression().fit(t[[\"amount_k\", \"night\"]], t[\"fraud\"])",
+        "    pred = m.predict(test[[\"amount_k\", \"night\"]])",
+        "    print(name, \"recall\", round(recall_score(test[\"fraud\"], pred), 2), \"precision\", round(precision_score(test[\"fraud\"], pred, zero_division=0), 2))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plain recall 0.3 precision 0.6",
+        "oversampled recall 0.7 precision 0.25",
+        "undersampled recall 0.7 precision 0.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Does the ranking change?",
+   "text": "Priya compares the plain model and the oversampled model by AUC on the test rows. AUC (6.4) only asks whether frauds get higher scores than normal payments, not where the line is. Guess what she sees.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 400 made-up UPI payments, about 1 in 12 is fraud",
+    "r = np.random.RandomState(3)",
+    "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+    "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+    "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+    "from sklearn.metrics import roc_auc_score",
+    "from sklearn.utils import resample",
+    "common, rare = train[train[\"fraud\"] == 0], train[train[\"fraud\"] == 1]",
+    "up = pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)])",
+    "for name, t in [(\"plain\", train), (\"oversampled\", up)]:",
+    "    m = LogisticRegression().fit(t[[\"amount_k\", \"night\"]], t[\"fraud\"])",
+    "    print(name, \"AUC\", round(roc_auc_score(test[\"fraud\"], m.predict_proba(test[[\"amount_k\", \"night\"]])[:, 1]), 3))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "plain AUC 0.837",
+    "oversampled AUC 0.84"
+   ],
+   "guess": {
+    "question": "How do the two AUCs compare?",
+    "options": [
+     "The oversampled AUC is far higher",
+     "They are almost the same",
+     "The oversampled AUC drops to 0.5"
+    ],
+    "answer": 1,
+    "explain": "Resampling mostly moves the model's threshold, like class_weight in 6.5: it changes predict, not the order of the scores. So recall and precision move a lot, AUC hardly at all."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 400 made-up UPI payments, about 1 in 12 is fraud",
+        "r = np.random.RandomState(3)",
+        "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+        "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+        "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+        "from sklearn.metrics import roc_auc_score",
+        "from sklearn.utils import resample",
+        "common, rare = train[train[\"fraud\"] == 0], train[train[\"fraud\"] == 1]",
+        "up = pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)])",
+        "for name, t in [(\"plain\", train), (\"oversampled\", up)]:",
+        "    m = LogisticRegression().fit(t[[\"amount_k\", \"night\"]], t[\"fraud\"])",
+        "    print(name, \"AUC\", round(roc_auc_score(test[\"fraud\"], m.predict_proba(test[[\"amount_k\", \"night\"]])[:, 1]), 3))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 400 made-up UPI payments, about 1 in 12 is fraud",
+        "r = np.random.RandomState(3)",
+        "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+        "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+        "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+        "from sklearn.metrics import roc_auc_score",
+        "from sklearn.utils import resample",
+        "common, rare = train[train[\"fraud\"] == 0], train[train[\"fraud\"] == 1]",
+        "up = pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)])",
+        "for name, t in [(\"plain\", train), (\"oversampled\", up)]:",
+        "    m = LogisticRegression().fit(t[[\"amount_k\", \"night\"]], t[\"fraud\"])",
+        "    print(name, \"AUC\", round(roc_auc_score(test[\"fraud\"], m.predict_proba(test[[\"amount_k\", \"night\"]])[:, 1]), 3))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plain AUC 0.837",
+        "oversampled AUC 0.84"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: resampling before the split",
+   "text": "Kiran oversamples the whole table first and then splits it. Copies of the same fraud land in both the training and the test rows, so the model is tested on payments it has already seen, and the test rows are half fraud instead of 1 in 12. His recall looks wonderful and means nothing. The fix: split first, resample only the training rows (inside each fold for cross-validation), and score on untouched rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 400 made-up UPI payments, about 1 in 12 is fraud",
+    "r = np.random.RandomState(3)",
+    "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+    "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+    "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+    "from sklearn.metrics import recall_score",
+    "from sklearn.utils import resample",
+    "common, rare = pay[pay[\"fraud\"] == 0], pay[pay[\"fraud\"] == 1]",
+    "up_all = pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)])",
+    "tr, te = train_test_split(up_all, test_size=0.3, random_state=0, stratify=up_all[\"fraud\"])",
+    "m = LogisticRegression().fit(tr[[\"amount_k\", \"night\"]], tr[\"fraud\"])",
+    "print(\"wrong: fraud share in test\", round(te[\"fraud\"].mean(), 2), \"recall\", round(recall_score(te[\"fraud\"], m.predict(te[[\"amount_k\", \"night\"]])), 2))",
+    "print(\"copies of training frauds inside the test rows:\", int(te.index.isin(tr.index).sum()))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "wrong: fraud share in test 0.5 recall 0.7",
+    "copies of training frauds inside the test rows: 109"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 400 made-up UPI payments, about 1 in 12 is fraud",
+        "r = np.random.RandomState(3)",
+        "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+        "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+        "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+        "from sklearn.metrics import recall_score",
+        "from sklearn.utils import resample",
+        "common, rare = pay[pay[\"fraud\"] == 0], pay[pay[\"fraud\"] == 1]",
+        "up_all = pd.concat([common, resample(rare, replace=True, n_samples=len(common), random_state=0)])",
+        "tr, te = train_test_split(up_all, test_size=0.3, random_state=0, stratify=up_all[\"fraud\"])",
+        "m = LogisticRegression().fit(tr[[\"amount_k\", \"night\"]], tr[\"fraud\"])",
+        "print(\"wrong: fraud share in test\", round(te[\"fraud\"].mean(), 2), \"recall\", round(recall_score(te[\"fraud\"], m.predict(te[[\"amount_k\", \"night\"]])), 2))",
+        "print(\"copies of training frauds inside the test rows:\", int(te.index.isin(tr.index).sum()))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: fraud share in test 0.5 recall 0.7",
+        "copies of training frauds inside the test rows: 109"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Fixing imbalance with resampling",
+   "text": "Fixing imbalance with resampling: change the training rows so the rare class is not drowned out. Oversample (resample with replace=True, or SMOTE's new points between rare neighbours), undersample (sample the common class down), or a ratio in between, chosen on validation rows. Never resample the test or validation rows, and resample inside each fold. class_weight does the same job without copies; resampling moves the threshold, so judge it by recall, precision and F1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 400 made-up UPI payments, about 1 in 12 is fraud",
+    "r = np.random.RandomState(3)",
+    "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+    "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+    "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+    "from sklearn.metrics import f1_score",
+    "from sklearn.utils import resample",
+    "common, rare = train[train[\"fraud\"] == 0], train[train[\"fraud\"] == 1]",
+    "up = pd.concat([common, resample(rare, replace=True, n_samples=len(common) // 2, random_state=0)])",
+    "m = LogisticRegression().fit(up[[\"amount_k\", \"night\"]], up[\"fraud\"])",
+    "print(\"half-way oversampling, test F1:\", round(f1_score(test[\"fraud\"], m.predict(test[[\"amount_k\", \"night\"]])), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "half-way oversampling, test F1: 0.48"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 400 made-up UPI payments, about 1 in 12 is fraud",
+        "r = np.random.RandomState(3)",
+        "pay = pd.DataFrame({\"amount_k\": r.exponential(3, 400), \"night\": r.randint(0, 2, 400)})",
+        "z = -4.2 + 0.35 * pay[\"amount_k\"] + 1.0 * pay[\"night\"]",
+        "pay[\"fraud\"] = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "train, test = train_test_split(pay, test_size=0.3, random_state=0, stratify=pay[\"fraud\"])",
+        "from sklearn.metrics import f1_score",
+        "from sklearn.utils import resample",
+        "common, rare = train[train[\"fraud\"] == 0], train[train[\"fraud\"] == 1]",
+        "up = pd.concat([common, resample(rare, replace=True, n_samples=len(common) // 2, random_state=0)])",
+        "m = LogisticRegression().fit(up[[\"amount_k\", \"night\"]], up[\"fraud\"])",
+        "print(\"half-way oversampling, test F1:\", round(f1_score(test[\"fraud\"], m.predict(test[[\"amount_k\", \"night\"]])), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "half-way oversampling, test F1: 0.48"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Oversampling: resample(rare, replace=True, n_samples=..., random_state=0) and pd.concat with the common rows.",
+  "Undersampling: common.sample(n=len(rare), random_state=0) keeps every rare row and drops common ones.",
+  "SMOTE makes new points a + u * (b - a) between rare neighbours; imbalanced-learn has it (code to read).",
+  "Split first; resample only the training rows, and inside each fold for cross-validation.",
+  "Resampling moves the threshold: recall up, precision down, AUC about the same; class_weight is a simpler alternative.",
+  "How much to resample is a setting: choose it on validation rows, test once."
+ ],
+ "recap": [
+  "Resampling makes the rare class count more by copying, creating or dropping training rows.",
+  "Only training rows are resampled; validation and test rows keep the real share.",
+  "Judge it with recall, precision and F1, and compare with class_weight."
+ ]
+}

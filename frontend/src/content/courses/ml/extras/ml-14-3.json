@@ -1,0 +1,103 @@
+{
+ "lesson": "ml-14-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "explained_variance_: spread per component (eigenvalues). explained_variance_ratio_: share per component, sums to 1.",
+   "Running total with np.cumsum; the first position reaching the target, plus 1, is k.",
+   "PCA(n_components=0.95) keeps the fewest components for 95 percent; n_components_ is the count.",
+   "Eigenvalue-1 rule on scaled data; elbow of the scree chart; cross-validation when a model uses the scores.",
+   "Shares on raw columns mostly measure units: scale first."
+  ],
+  "syntax": [
+   {
+    "code": "reducer = PCA().fit(scaled_usage)\nreducer.explained_variance_         # spread of each component\nreducer.explained_variance_ratio_   # share of each, biggest first\n",
+    "note": "Fit with no n_components to see every component's share."
+   },
+   {
+    "code": "total = np.cumsum(reducer.explained_variance_ratio_)\nneed = int(np.argmax(total >= 0.8)) + 1   # smallest count reaching 80 percent\n",
+    "note": "argmax of a True/False array is the first True; +1 turns a position into a count."
+   },
+   {
+    "code": "auto = PCA(n_components=0.8).fit(scaled_usage)\nprint(auto.n_components_)\n",
+    "note": "A share between 0 and 1 lets PCA choose k; a whole number fixes k."
+   },
+   {
+    "code": "strong = int((reducer.explained_variance_ > 1).sum())   # eigenvalue-1 rule\n",
+    "note": "Only meaningful on standardised columns, where each column has variance 1."
+   },
+   {
+    "code": "options = {\"reduce__n_components\": [2, 4, 6]}\n# GridSearchCV(Pipeline([(\"scale\", ...), (\"reduce\", PCA()), (\"clf\", ...)]), options, cv=...)\n",
+    "note": "When the scores feed a model, let cross-validation pick the number of components."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading one component's share as what the first k keep.",
+    "fix": "Use the running total: np.cumsum of the shares."
+   },
+   {
+    "mistake": "Writing PCA(n_components=90) for 90 percent.",
+    "fix": "A share is written 0.9; a whole number is a count of components."
+   },
+   {
+    "mistake": "Trusting a 99 percent PC1 share on raw columns.",
+    "fix": "Standardise first; on raw data the share follows the biggest unit."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "explained_variance_ratio_ is [0.55, 0.30, 0.10, 0.05]. How much of the spread do the first two components keep?",
+   "options": [
+    "0.30",
+    "0.55",
+    "0.85",
+    "0.95"
+   ],
+   "answer": 2,
+   "explain": "Add the first two shares: 0.55 + 0.30 = 0.85. The running total np.cumsum gives this for every k at once."
+  },
+  {
+   "q": "With the shares above, what is the smallest k that keeps at least 90 percent?",
+   "options": [
+    "3",
+    "2",
+    "4"
+   ],
+   "answer": 0,
+   "explain": "The running total is 0.55, 0.85, 0.95, 1.00. It first reaches 0.9 at the third component, so k = 3."
+  },
+  {
+   "q": "What does PCA(n_components=0.95) do?",
+   "options": [
+    "Keeps 95 components",
+    "Keeps the fewest components whose shares add up to at least 0.95",
+    "Drops 95 percent of the rows",
+    "Scales the columns to 0.95"
+   ],
+   "answer": 1,
+   "explain": "A number between 0 and 1 is read as a share of the spread. After fit, n_components_ says how many components that took."
+  },
+  {
+   "q": "A table of 10 unrelated sensor readings gives shares of about 0.1 each. What does that tell you?",
+   "options": [
+    "PCA failed to run",
+    "One component is enough",
+    "The readings are not linked, so PCA cannot compress them much"
+   ],
+   "answer": 2,
+   "explain": "PCA compresses shared movement. When every column moves on its own, each component holds about one column's worth and you need almost all of them."
+  },
+  {
+   "q": "A loan model uses PCA scores. The 90 percent rule says k = 3, but cross-validation scores best with k = 5. Which k should the model use?",
+   "options": [
+    "k = 5, because the model's score is what matters for prediction",
+    "k = 3, because the rule is always right",
+    "k = 1, to be safe",
+    "Whichever is smaller"
+   ],
+   "answer": 0,
+   "explain": "The variance rule ignores the label; a low-spread component can carry the signal (like credit_score on its own). For a model, choose k by its CV score on the training rows."
+  }
+ ]
+}

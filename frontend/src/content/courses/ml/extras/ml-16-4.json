@@ -1,0 +1,97 @@
+{
+ "lesson": "ml-16-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Lag features: series.shift(k). Rolling features: series.shift(1).rolling(w).mean(). Calendar: .dt.month, holidays, festivals.",
+   "dropna after building lags; split by time; tune with TimeSeriesSplit.",
+   "Seasonal naive = the lag-one-season column; every model must beat it.",
+   "Tree models: predict the change from last season (label - lag) and add the lag back.",
+   "Recursive forecast: append each forecast to the history and rebuild the next row's lags from it."
+  ],
+  "syntax": [
+   {
+    "code": "units = power[\"units\"]\ngrid = pd.DataFrame({\n    \"prev_day\": units.shift(1),\n    \"prev_week\": units.shift(7),\n    \"avg_3\": units.shift(1).rolling(3).mean(),\n    \"target\": units,\n}).dropna()\n",
+    "note": "A daily series as a table: yesterday, the same day last week, and a safe 3-day mean."
+   },
+   {
+    "code": "gap_label = grid[\"target\"] - grid[\"prev_week\"]\n# fit a tree model on gap_label, then forecast = prev_week + prediction\n",
+    "note": "A label that does not grow, so trees can follow a trend."
+   },
+   {
+    "code": "past = list(units)\nfor ahead in range(1, 4):\n    row = pd.DataFrame([[past[-1], past[-7], np.mean(past[-3:])]], columns=[\"prev_day\", \"prev_week\", \"avg_3\"])\n    # guess = fitted.predict(row)[0]; past.append(guess)\n",
+    "note": "Recursive: each step's features come from the history plus earlier forecasts."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "A rolling or lag feature that includes the row's own value (rolling without shift, or shift(-1)).",
+    "fix": "Shift by a positive number first so only earlier rows are used."
+   },
+   {
+    "mistake": "A random forest on raw sales of a growing business: flat forecasts.",
+    "fix": "Predict the change from a lag and add the lag back."
+   },
+   {
+    "mistake": "Off-by-one lags for the next period (using y.iloc[-12] as next month's lag12).",
+    "fix": "Next month's lag k is y.iloc[-k + 1]: lag1 = y.iloc[-1], lag12 = y.iloc[-11]."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In a lag table for monthly sales, what does y.shift(12) give each row?",
+   "options": [
+    "The sales 12 months later",
+    "The average of the last 12 months",
+    "The sales of the same month one year earlier",
+    "The month number"
+   ],
+   "answer": 2,
+   "explain": "shift(12) moves values 12 rows down, so each row sees the value from 12 months before: the same month last year."
+  },
+  {
+   "q": "Which of these is a safe feature for forecasting next month's sales, decided at the start of this month?",
+   "options": [
+    "Next month's rainfall",
+    "Whether Diwali falls next month",
+    "Next month's number of customers",
+    "Next month's sales rank"
+   ],
+   "answer": 1,
+   "explain": "The festival calendar is known in advance. The others are only known after the month."
+  },
+  {
+   "q": "A random forest trained on raw sales of a shop that grows every year forecasts too low. Why?",
+   "options": [
+    "Forests need scaling",
+    "It has too few trees",
+    "random_state is missing",
+    "Its leaves average training sales, so it cannot go above them"
+   ],
+   "answer": 3,
+   "explain": "A tree predicts averages of training labels. Train it on the change (y - lag12) and add lag12 back."
+  },
+  {
+   "q": "You forecast 3 months ahead with one model that uses lag1. For month +2, what is lag1?",
+   "options": [
+    "Your forecast for month +1",
+    "The last real month",
+    "0",
+    "The average of all months"
+   ],
+   "answer": 0,
+   "explain": "Month +1's real sales are not known yet, so the recursive strategy uses its forecast."
+  },
+  {
+   "q": "The last row of data is December 2024. What is the lag12 feature of January 2025?",
+   "options": [
+    "December 2023 sales: y.iloc[-12]",
+    "January 2024 sales: y.iloc[-12]",
+    "January 2024 sales: y.iloc[-11]",
+    "December 2024 sales: y.iloc[-1]"
+   ],
+   "answer": 2,
+   "explain": "January 2024 is 11 rows before December 2024, so it is y.iloc[-11], 12 months before January 2025."
+  }
+ ]
+}

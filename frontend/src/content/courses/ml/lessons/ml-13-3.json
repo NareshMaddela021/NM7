@@ -1,0 +1,525 @@
+{
+ "id": "ml-13-3",
+ "course": "ml",
+ "chapter": 13,
+ "n": 3,
+ "title": "Hierarchical clustering",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student builds an agglomerative tree by hand, compares linkages, uses AgglomerativeClustering (n_clusters or distance_threshold, children_, distances_), cuts at the biggest jump and places new rows by nearest centre.",
+ "words": [
+  {
+   "te": "అంచెల గుంపులు",
+   "en": "hierarchical clustering",
+   "meaning": "Groups inside groups: a tree from single rows up to one group holding everyone."
+  },
+  {
+   "te": "కింది నుంచి పైకి కలపడం",
+   "en": "agglomerative",
+   "meaning": "Start with every row alone and keep joining the two closest groups."
+  },
+  {
+   "te": "కలిపే విధానం",
+   "en": "linkage",
+   "meaning": "How the distance between two groups is measured: single, complete, average or ward."
+  },
+  {
+   "te": "వంశవృక్ష చిత్రం",
+   "en": "dendrogram",
+   "meaning": "The drawing of the merge tree; the height of each join is the merge distance."
+  },
+  {
+   "te": "చెట్టును కోయడం",
+   "en": "cutting the tree",
+   "meaning": "Choosing a height (or a number of groups); every branch crossed below it is one group."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A family tree of customers",
+   "text": "K-means needs k first. Hierarchical clustering does not: it builds a whole family tree. Agglomerative (bottom-up) clustering starts with every customer as a group of one and keeps joining the two closest groups until one group is left. The tree of merges is drawn as a dendrogram, and cutting it at a height gives groups. The program prints the distance between every pair of five customers; Priya and Kiran (4.5 apart) are the closest pair, so they join first. Where is it used? Grouping products, villages by crop data, or bank branches.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# five customers: income (lakh), spend score",
+    "ids = [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Meena\"]",
+    "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55]])",
+    "for i in range(5):",
+    "    row = [np.sqrt(np.sum((pts[i] - pts[j]) ** 2)) for j in range(5)]",
+    "    print(ids[i].ljust(6), \" \".join(f\"{d:5.1f}\" for d in row))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Asha     0.0   5.1  58.9  63.3  31.6",
+    "Ravi     5.1   0.0  53.9  58.3  26.6",
+    "Priya   58.9  53.9   0.0   4.5  27.3",
+    "Kiran   63.3  58.3   4.5   0.0  31.8",
+    "Meena   31.6  26.6  27.3  31.8   0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# five customers: income (lakh), spend score",
+        "ids = [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Meena\"]",
+        "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55]])",
+        "for i in range(5):",
+        "    row = [np.sqrt(np.sum((pts[i] - pts[j]) ** 2)) for j in range(5)]",
+        "    print(ids[i].ljust(6), \" \".join(f\"{d:5.1f}\" for d in row))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Asha     0.0   5.1  58.9  63.3  31.6",
+        "Ravi     5.1   0.0  53.9  58.3  26.6",
+        "Priya   58.9  53.9   0.0   4.5  27.3",
+        "Kiran   63.3  58.3   4.5   0.0  31.8",
+        "Meena   31.6  26.6  27.3  31.8   0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 1: merging step by step",
+   "text": "Line by line: groups starts as five groups of one. gap(g, h) is the distance between two groups: here the closest pair of members (single linkage). Each round checks every pair of groups, joins the closest two and prints the merge and its height. Priya and Kiran join at 4.5, Asha and Ravi at 5.1. Then the height leaps to 26.6, when Meena joins the young pair, and 27.3 joins everyone. That leap from 5.1 to 26.6 says the two pairs are real groups.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# five customers: income (lakh), spend score",
+    "ids = [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Meena\"]",
+    "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55]])",
+    "def gap(g, h):",
+    "    return min(np.sqrt(np.sum((pts[i] - pts[j]) ** 2)) for i in g for j in h)",
+    "",
+    "groups = [[0], [1], [2], [3], [4]]",
+    "while len(groups) > 1:",
+    "    pairs = [(gap(groups[a], groups[b]), a, b) for a in range(len(groups)) for b in range(a + 1, len(groups))]",
+    "    d, a, b = min(pairs)",
+    "    print(\"join\", [ids[i] for i in groups[a]], \"and\", [ids[i] for i in groups[b]], \"at\", round(d, 1))",
+    "    groups[a] = groups[a] + groups[b]",
+    "    del groups[b]"
+   ],
+   "newLine": 9,
+   "answer": [
+    "join ['Priya'] and ['Kiran'] at 4.5",
+    "join ['Asha'] and ['Ravi'] at 5.1",
+    "join ['Asha', 'Ravi'] and ['Meena'] at 26.6",
+    "join ['Asha', 'Ravi', 'Meena'] and ['Priya', 'Kiran'] at 27.3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# five customers: income (lakh), spend score",
+        "ids = [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Meena\"]",
+        "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55]])",
+        "def gap(g, h):",
+        "    return min(np.sqrt(np.sum((pts[i] - pts[j]) ** 2)) for i in g for j in h)",
+        "",
+        "groups = [[0], [1], [2], [3], [4]]",
+        "while len(groups) > 1:",
+        "    pairs = [(gap(groups[a], groups[b]), a, b) for a in range(len(groups)) for b in range(a + 1, len(groups))]",
+        "    d, a, b = min(pairs)",
+        "    print(\"join\", [ids[i] for i in groups[a]], \"and\", [ids[i] for i in groups[b]], \"at\", round(d, 1))",
+        "    groups[a] = groups[a] + groups[b]",
+        "    del groups[b]"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "join ['Priya'] and ['Kiran'] at 4.5",
+        "join ['Asha'] and ['Ravi'] at 5.1",
+        "join ['Asha', 'Ravi'] and ['Meena'] at 26.6",
+        "join ['Asha', 'Ravi', 'Meena'] and ['Priya', 'Kiran'] at 27.3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Linkage: how far apart are two groups?",
+   "text": "Two single customers are measured with the Euclidean distance. For two groups there are choices, called linkage. single: the closest pair of members. complete: the farthest pair. average: the mean over all pairs. ward: how much the total squared distance to the group means grows if they join, the quantity k-means lowers. Line by line: d holds all 2 x 2 member distances between the young pair and the rich pair, and each linkage reads it differently.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# five customers: income (lakh), spend score",
+    "ids = [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Meena\"]",
+    "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55]])",
+    "young, rich = pts[[0, 1]], pts[[2, 3]]",
+    "d = np.sqrt(((young[:, None, :] - rich[None, :, :]) ** 2).sum(axis=2))",
+    "print(\"single:\", round(d.min(), 1))",
+    "print(\"complete:\", round(d.max(), 1))",
+    "print(\"average:\", round(d.mean(), 1))",
+    "both = np.vstack([young, rich])",
+    "sse = lambda g: np.sum((g - g.mean(axis=0)) ** 2)",
+    "print(\"ward growth:\", round(sse(both) - sse(young) - sse(rich), 1))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "single: 53.9",
+    "complete: 63.3",
+    "average: 58.6",
+    "ward growth: 3432.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# five customers: income (lakh), spend score",
+        "ids = [\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Meena\"]",
+        "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55]])",
+        "young, rich = pts[[0, 1]], pts[[2, 3]]",
+        "d = np.sqrt(((young[:, None, :] - rich[None, :, :]) ** 2).sum(axis=2))",
+        "print(\"single:\", round(d.min(), 1))",
+        "print(\"complete:\", round(d.max(), 1))",
+        "print(\"average:\", round(d.mean(), 1))",
+        "both = np.vstack([young, rich])",
+        "sse = lambda g: np.sum((g - g.mean(axis=0)) ** 2)",
+        "print(\"ward growth:\", round(sse(both) - sse(young) - sse(rich), 1))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "single: 53.9",
+        "complete: 63.3",
+        "average: 58.6",
+        "ward growth: 3432.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 2: AgglomerativeClustering",
+   "text": "AgglomerativeClustering(n_clusters=2) stops when 2 groups are left; linkage=\"ward\" is the default. labels_ gives each row's group. compute_distances=True keeps the tree: children_ has one row per merge (numbers below 5 are customers, 5 + i is the group made by merge i) and distances_ the heights. No random_state: nothing is random. (Outside the browser, scipy's dendrogram draws this tree.) A shop uses it to see customer groups at every level, from pairs to the whole crowd.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import AgglomerativeClustering",
+    "",
+    "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55]])",
+    "model = AgglomerativeClustering(n_clusters=2, compute_distances=True).fit(pts)",
+    "print(\"labels:\", model.labels_)",
+    "print(\"merges:\", model.children_.tolist())",
+    "print(\"heights:\", model.distances_.round(1).tolist())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "labels: [0 0 1 1 0]",
+    "merges: [[2, 3], [0, 1], [4, 6], [5, 7]]",
+    "heights: [4.5, 5.1, 33.6, 75.8]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import AgglomerativeClustering",
+        "",
+        "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55]])",
+        "model = AgglomerativeClustering(n_clusters=2, compute_distances=True).fit(pts)",
+        "print(\"labels:\", model.labels_)",
+        "print(\"merges:\", model.children_.tolist())",
+        "print(\"heights:\", model.distances_.round(1).tolist())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "labels: [0 0 1 1 0]",
+        "merges: [[2, 3], [0, 1], [4, 6], [5, 7]]",
+        "heights: [4.5, 5.1, 33.6, 75.8]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which linkage makes one giant group?",
+   "text": "Twenty customers lie along a line, one step apart, and two more sit a little way off. Both linkages are asked for 2 groups. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import AgglomerativeClustering",
+    "",
+    "line = np.array([[i * 1.0, 0.0] for i in range(20)])",
+    "far = np.array([[25.0, 8.0], [26.0, 8.0]])",
+    "X = np.vstack([line, far])",
+    "for linkage in [\"single\", \"ward\"]:",
+    "    labels = AgglomerativeClustering(n_clusters=2, linkage=linkage).fit_predict(X)",
+    "    print(linkage, \"sizes:\", sorted(np.bincount(labels).tolist(), reverse=True))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "single sizes: [20, 2]",
+    "ward sizes: [14, 8]"
+   ],
+   "guess": {
+    "question": "Which linkage keeps the whole chain of 20 together and leaves the 2 other customers apart?",
+    "options": [
+     "ward",
+     "single",
+     "both give the same split"
+    ],
+    "answer": 1,
+    "explain": "Single linkage only needs one close pair to join groups, so it follows the chain step by step: 20 and 2. Ward dislikes long, spread-out groups and cuts the chain instead (14 and 8). This chaining is why single linkage is rarely used for customer groups."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import AgglomerativeClustering",
+        "",
+        "line = np.array([[i * 1.0, 0.0] for i in range(20)])",
+        "far = np.array([[25.0, 8.0], [26.0, 8.0]])",
+        "X = np.vstack([line, far])",
+        "for linkage in [\"single\", \"ward\"]:",
+        "    labels = AgglomerativeClustering(n_clusters=2, linkage=linkage).fit_predict(X)",
+        "    print(linkage, \"sizes:\", sorted(np.bincount(labels).tolist(), reverse=True))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import AgglomerativeClustering",
+        "",
+        "line = np.array([[i * 1.0, 0.0] for i in range(20)])",
+        "far = np.array([[25.0, 8.0], [26.0, 8.0]])",
+        "X = np.vstack([line, far])",
+        "for linkage in [\"single\", \"ward\"]:",
+        "    labels = AgglomerativeClustering(n_clusters=2, linkage=linkage).fit_predict(X)",
+        "    print(linkage, \"sizes:\", sorted(np.bincount(labels).tolist(), reverse=True))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "single sizes: [20, 2]",
+        "ward sizes: [14, 8]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: calling predict",
+   "text": "Arjun fits AgglomerativeClustering and calls predict for a new customer. There is no predict: the tree only labels the rows it was built from. The fix is the nearest-centre rule: work out each group's mean and give the new customer to the nearest mean, measured on the same scale as the groups. The program checks for predict, then does the fix.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import AgglomerativeClustering",
+    "",
+    "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55], [5, 78]])",
+    "model = AgglomerativeClustering(n_clusters=2).fit(pts)",
+    "print(\"has predict:\", hasattr(model, \"predict\"))",
+    "centres = np.array([pts[model.labels_ == g].mean(axis=0) for g in range(2)])",
+    "new = np.array([22, 35])",
+    "g = np.argmin(np.sqrt(np.sum((centres - new) ** 2, axis=1)))",
+    "print(\"new customer joins the group with centre\", centres[g].round(1).tolist())"
+   ],
+   "newLine": 5,
+   "answer": [
+    "has predict: False",
+    "new customer joins the group with centre [25.0, 28.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import AgglomerativeClustering",
+        "",
+        "pts = np.array([[3, 85], [4, 80], [24, 30], [26, 26], [13, 55], [5, 78]])",
+        "model = AgglomerativeClustering(n_clusters=2).fit(pts)",
+        "print(\"has predict:\", hasattr(model, \"predict\"))",
+        "centres = np.array([pts[model.labels_ == g].mean(axis=0) for g in range(2)])",
+        "new = np.array([22, 35])",
+        "g = np.argmin(np.sqrt(np.sum((centres - new) ** 2, axis=1)))",
+        "print(\"new customer joins the group with centre\", centres[g].round(1).tolist())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "has predict: False",
+        "new customer joins the group with centre [25.0, 28.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Hierarchical clustering",
+   "text": "Hierarchical (agglomerative) clustering (worked example 3): scale, then let AgglomerativeClustering join the closest groups until the end; choose a linkage (ward by default). Cut the tree with n_clusters=k, or with n_clusters=None and distance_threshold=t; a good height sits inside the biggest jump between merge heights. Read labels_, children_, distances_, n_clusters_. No predict and about n squared memory: right for hundreds or thousands of rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import AgglomerativeClustering",
+    "",
+    "r = np.random.RandomState(1)",
+    "X = np.vstack([c + r.normal(0, 0.4, (8, 2)) for c in ([0, 0], [4, 0], [2, 4])])",
+    "tree = AgglomerativeClustering(n_clusters=None, distance_threshold=0).fit(X)",
+    "h = tree.distances_[-5:]",
+    "print(\"last heights:\", h.round(2).tolist())",
+    "print(\"ratios:\", (h[1:] / h[:-1]).round(2).tolist())",
+    "cut = AgglomerativeClustering(n_clusters=None, distance_threshold=3).fit(X)",
+    "print(\"cut at 3:\", cut.n_clusters_, \"groups, sizes\", np.bincount(cut.labels_).tolist())"
+   ],
+   "newLine": 9,
+   "answer": [
+    "last heights: [1.13, 1.35, 1.65, 10.42, 14.18]",
+    "ratios: [1.19, 1.23, 6.3, 1.36]",
+    "cut at 3: 3 groups, sizes [8, 8, 8]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import AgglomerativeClustering",
+        "",
+        "r = np.random.RandomState(1)",
+        "X = np.vstack([c + r.normal(0, 0.4, (8, 2)) for c in ([0, 0], [4, 0], [2, 4])])",
+        "tree = AgglomerativeClustering(n_clusters=None, distance_threshold=0).fit(X)",
+        "h = tree.distances_[-5:]",
+        "print(\"last heights:\", h.round(2).tolist())",
+        "print(\"ratios:\", (h[1:] / h[:-1]).round(2).tolist())",
+        "cut = AgglomerativeClustering(n_clusters=None, distance_threshold=3).fit(X)",
+        "print(\"cut at 3:\", cut.n_clusters_, \"groups, sizes\", np.bincount(cut.labels_).tolist())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "last heights: [1.13, 1.35, 1.65, 10.42, 14.18]",
+        "ratios: [1.19, 1.23, 6.3, 1.36]",
+        "cut at 3: 3 groups, sizes [8, 8, 8]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Agglomerative clustering: every row starts alone; repeatedly join the two closest groups until one is left.",
+  "Linkage measures group distance: single (closest pair, chains), complete (farthest pair), average (all pairs), ward (growth in squared error, the default).",
+  "AgglomerativeClustering(n_clusters=k) or (n_clusters=None, distance_threshold=t); labels_, n_clusters_, children_, distances_ (compute_distances=True).",
+  "Cut the tree just below a merge that is many times higher than the one before (the biggest jump); scale the columns first.",
+  "No random_state (nothing random) and no predict: place new rows at the nearest group mean. Memory grows with n squared."
+ ],
+ "recap": [
+  "Hierarchical clustering builds a tree of merges instead of needing k first.",
+  "Ward linkage gives compact groups like k-means; single linkage chains.",
+  "Cut the tree where the merge height jumps, then read the groups in raw units."
+ ]
+}

@@ -1,0 +1,1116 @@
+{
+ "lesson": "ml-16-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A timeline of months cut once: everything left of the cut trains the model, the months right of it test it, and the cut then moves forward fold by fold."
+  },
+  "example": "Ravi tests a sales forecast for Godavari Stores on the last 12 months, training only on the months before them, because next year's sales will never be in his training data.",
+  "name": "Splitting by time",
+  "definition": "For a time series, train on the past and test on the months after it: cut by date, never shuffle, and walk the cut forward with TimeSeriesSplit.",
+  "usedIn": "Testing forecasts of shop sales, power demand, ATM cash needs, train bookings and crop prices before anyone plans with them."
+ },
+ "questions": [
+  {
+   "id": "ml-16-2-q1",
+   "display": "16.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Hold out the last months",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order. The input is a whole number k.\nSplit by time: train = the first rows, test = the last k rows (sales.iloc[:-k] and sales.iloc[-k:]). Never shuffle a time series.\nPrint two lines: train: <first month> to <last month> <number of months> months mean <mean sales> and test: <first month> to <last month> <number of months> months mean <mean sales>, means with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,23.0,0\n2021-02,19.7,0\n2021-03,20.2,0\n2021-04,21.7,0\n2021-05,22.4,0\n2021-06,15.5,0\n2021-07,15.0,0\n2021-08,18.9,0\n2021-09,21.2,0\n2021-10,26.0,0\n2021-11,28.5,1\n2021-12,22.8,0\n2022-01,27.5,0\n2022-02,21.9,0\n2022-03,23.8,0\n2022-04,25.0,0\n2022-05,24.9,0\n2022-06,21.0,0\n2022-07,19.8,0\n2022-08,23.0,0\n2022-09,23.2,0\n2022-10,30.5,1\n2022-11,28.0,0\n2022-12,24.7,0\n2023-01,30.9,0\n2023-02,24.5,0\n2023-03,26.4,0\n2023-04,28.5,0\n2023-05,30.3,0\n2023-06,23.9,0\n2023-07,23.4,0\n2023-08,25.0,0\n2023-09,27.3,0\n2023-10,31.0,0\n2023-11,32.6,1\n2023-12,26.8,0\n2024-01,33.8,0\n2024-02,27.8,0\n2024-03,29.8,0\n2024-04,32.1,0\n2024-05,32.9,0\n2024-06,25.7,0\n2024-07,25.2,0\n2024-08,27.6,0\n2024-09,29.8,0\n2024-10,38.5,1\n2024-11,34.8,0\n2024-12,29.9,0\n"
+   },
+   "tests": [
+    {
+     "in": "12\n",
+     "out": "train: 2021-01 to 2023-12 36 months mean 24.41\ntest: 2024-01 to 2024-12 12 months mean 30.66",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,23.0,0\n2021-02,19.7,0\n2021-03,20.2,0\n2021-04,21.7,0\n2021-05,22.4,0\n2021-06,15.5,0\n2021-07,15.0,0\n2021-08,18.9,0\n2021-09,21.2,0\n2021-10,26.0,0\n2021-11,28.5,1\n2021-12,22.8,0\n2022-01,27.5,0\n2022-02,21.9,0\n2022-03,23.8,0\n2022-04,25.0,0\n2022-05,24.9,0\n2022-06,21.0,0\n2022-07,19.8,0\n2022-08,23.0,0\n2022-09,23.2,0\n2022-10,30.5,1\n2022-11,28.0,0\n2022-12,24.7,0\n2023-01,30.9,0\n2023-02,24.5,0\n2023-03,26.4,0\n2023-04,28.5,0\n2023-05,30.3,0\n2023-06,23.9,0\n2023-07,23.4,0\n2023-08,25.0,0\n2023-09,27.3,0\n2023-10,31.0,0\n2023-11,32.6,1\n2023-12,26.8,0\n2024-01,33.8,0\n2024-02,27.8,0\n2024-03,29.8,0\n2024-04,32.1,0\n2024-05,32.9,0\n2024-06,25.7,0\n2024-07,25.2,0\n2024-08,27.6,0\n2024-09,29.8,0\n2024-10,38.5,1\n2024-11,34.8,0\n2024-12,29.9,0\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "train: 2020-01 to 2022-06 30 months mean 24.28\ntest: 2022-07 to 2022-12 6 months mean 26.98",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-01,25.7,0\n2020-02,20.1,0\n2020-03,21.5,0\n2020-04,23.4,0\n2020-05,23.1,0\n2020-06,18.1,0\n2020-07,17.8,0\n2020-08,20.3,0\n2020-09,21.6,0\n2020-10,25.0,0\n2020-11,26.7,1\n2020-12,20.0,0\n2021-01,27.4,0\n2021-02,21.6,0\n2021-03,22.7,0\n2021-04,25.6,0\n2021-05,26.2,0\n2021-06,20.9,0\n2021-07,20.3,0\n2021-08,23.1,0\n2021-09,25.6,0\n2021-10,29.8,0\n2021-11,31.8,1\n2021-12,24.4,0\n2022-01,31.6,0\n2022-02,26.4,0\n2022-03,26.3,0\n2022-04,28.1,0\n2022-05,29.1,0\n2022-06,24.1,0\n2022-07,22.3,0\n2022-08,23.8,0\n2022-09,26.0,0\n2022-10,33.8,1\n2022-11,29.4,0\n2022-12,26.6,0\n"
+     }
+    },
+    {
+     "in": "12\n",
+     "out": "train: 2019-04 to 2023-03 48 months mean 25.97\ntest: 2023-04 to 2024-03 12 months mean 33.11",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-04,22.8,0\n2019-05,23.0,0\n2019-06,16.6,0\n2019-07,15.0,0\n2019-08,18.9,0\n2019-09,20.9,0\n2019-10,27.5,1\n2019-11,23.2,0\n2019-12,19.7,0\n2020-01,27.2,0\n2020-02,20.1,0\n2020-03,21.4,0\n2020-04,23.1,0\n2020-05,24.6,0\n2020-06,19.2,0\n2020-07,18.5,0\n2020-08,18.9,0\n2020-09,23.3,0\n2020-10,28.3,0\n2020-11,30.5,1\n2020-12,24.9,0\n2021-01,31.4,0\n2021-02,23.9,0\n2021-03,24.7,0\n2021-04,26.0,0\n2021-05,27.9,0\n2021-06,21.7,0\n2021-07,20.8,0\n2021-08,24.7,0\n2021-09,26.9,0\n2021-10,31.1,0\n2021-11,33.2,1\n2021-12,25.6,0\n2022-01,32.8,0\n2022-02,28.4,0\n2022-03,29.6,0\n2022-04,29.6,0\n2022-05,31.0,0\n2022-06,23.8,0\n2022-07,24.0,0\n2022-08,26.7,0\n2022-09,29.5,0\n2022-10,37.8,1\n2022-11,34.4,0\n2022-12,31.0,0\n2023-01,38.7,0\n2023-02,31.5,0\n2023-03,32.1,0\n2023-04,33.0,0\n2023-05,34.7,0\n2023-06,27.9,0\n2023-07,26.9,0\n2023-08,29.9,0\n2023-09,30.3,0\n2023-10,36.6,0\n2023-11,38.8,1\n2023-12,32.9,0\n2024-01,39.8,0\n2024-02,32.3,0\n2024-03,34.2,0\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "train: 2021-01 to 2024-09 45 months mean 25.41\ntest: 2024-10 to 2024-12 3 months mean 34.40",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,23.0,0\n2021-02,19.7,0\n2021-03,20.2,0\n2021-04,21.7,0\n2021-05,22.4,0\n2021-06,15.5,0\n2021-07,15.0,0\n2021-08,18.9,0\n2021-09,21.2,0\n2021-10,26.0,0\n2021-11,28.5,1\n2021-12,22.8,0\n2022-01,27.5,0\n2022-02,21.9,0\n2022-03,23.8,0\n2022-04,25.0,0\n2022-05,24.9,0\n2022-06,21.0,0\n2022-07,19.8,0\n2022-08,23.0,0\n2022-09,23.2,0\n2022-10,30.5,1\n2022-11,28.0,0\n2022-12,24.7,0\n2023-01,30.9,0\n2023-02,24.5,0\n2023-03,26.4,0\n2023-04,28.5,0\n2023-05,30.3,0\n2023-06,23.9,0\n2023-07,23.4,0\n2023-08,25.0,0\n2023-09,27.3,0\n2023-10,31.0,0\n2023-11,32.6,1\n2023-12,26.8,0\n2024-01,33.8,0\n2024-02,27.8,0\n2024-03,29.8,0\n2024-04,32.1,0\n2024-05,32.9,0\n2024-06,25.7,0\n2024-07,25.2,0\n2024-08,27.6,0\n2024-09,29.8,0\n2024-10,38.5,1\n2024-11,34.8,0\n2024-12,29.9,0\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "train: 2021-06 to 2024-01 32 months mean 18.05\ntest: 2024-02 to 2024-09 8 months mean 15.06",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-06,15.8,0\n2021-07,15.1,0\n2021-08,16.6,0\n2021-09,17.3,0\n2021-10,22.3,0\n2021-11,23.6,1\n2021-12,18.6,0\n2022-01,23.2,0\n2022-02,15.5,0\n2022-03,17.6,0\n2022-04,19.5,0\n2022-05,21.1,0\n2022-06,14.3,0\n2022-07,13.2,0\n2022-08,15.8,0\n2022-09,17.7,0\n2022-10,24.4,1\n2022-11,21.1,0\n2022-12,16.4,0\n2023-01,23.9,0\n2023-02,16.3,0\n2023-03,16.8,0\n2023-04,19.6,0\n2023-05,19.2,0\n2023-06,13.3,0\n2023-07,12.0,0\n2023-08,14.5,0\n2023-09,16.5,0\n2023-10,20.3,0\n2023-11,21.6,1\n2023-12,14.9,0\n2024-01,19.6,0\n2024-02,15.8,0\n2024-03,16.5,0\n2024-04,18.5,0\n2024-05,18.8,0\n2024-06,12.3,0\n2024-07,10.4,0\n2024-08,13.0,0\n2024-09,15.2,0\n"
+     }
+    },
+    {
+     "in": "24\n",
+     "out": "train: 2018-01 to 2021-12 48 months mean 26.36\ntest: 2022-01 to 2023-12 24 months mean 34.98",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2018-01,25.7,0\n2018-02,19.3,0\n2018-03,21.6,0\n2018-04,24.4,0\n2018-05,24.8,0\n2018-06,18.5,0\n2018-07,16.0,0\n2018-08,20.0,0\n2018-09,21.8,0\n2018-10,25.5,0\n2018-11,28.9,1\n2018-12,22.3,0\n2019-01,27.9,0\n2019-02,21.9,0\n2019-03,23.6,0\n2019-04,24.4,0\n2019-05,25.3,0\n2019-06,20.0,0\n2019-07,18.8,0\n2019-08,21.5,0\n2019-09,23.7,0\n2019-10,31.9,1\n2019-11,27.6,0\n2019-12,23.7,0\n2020-01,31.7,0\n2020-02,25.4,0\n2020-03,26.9,0\n2020-04,28.2,0\n2020-05,27.5,0\n2020-06,21.3,0\n2020-07,22.2,0\n2020-08,26.1,0\n2020-09,27.9,0\n2020-10,32.8,0\n2020-11,36.8,1\n2020-12,28.5,0\n2021-01,34.0,0\n2021-02,28.2,0\n2021-03,30.0,0\n2021-04,31.6,0\n2021-05,31.5,0\n2021-06,25.7,0\n2021-07,25.8,0\n2021-08,28.0,0\n2021-09,31.9,0\n2021-10,35.0,0\n2021-11,37.7,1\n2021-12,31.6,0\n2022-01,37.3,0\n2022-02,30.4,0\n2022-03,31.3,0\n2022-04,34.3,0\n2022-05,34.1,0\n2022-06,27.3,0\n2022-07,29.0,0\n2022-08,32.2,0\n2022-09,33.5,0\n2022-10,40.6,1\n2022-11,36.2,0\n2022-12,33.4,0\n2023-01,39.8,0\n2023-02,33.7,0\n2023-03,35.2,0\n2023-04,36.3,0\n2023-05,38.3,0\n2023-06,32.8,0\n2023-07,30.8,0\n2023-08,35.3,0\n2023-09,36.4,0\n2023-10,41.4,0\n2023-11,43.4,1\n2023-12,36.6,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The test months are the newest ones, exactly what the model will face in real use; on a growing shop their mean is higher: train: 2021-01 to 2023-12 36 months mean 24.41, test: 2024-01 to 2024-12 12 months mean 30.66."
+    },
+    {
+     "test": 1,
+     "why": "The test months are the newest ones, exactly what the model will face in real use; on a growing shop their mean is higher: train: 2020-01 to 2022-06 30 months mean 24.28, test: 2022-07 to 2022-12 6 months mean 26.98."
+    },
+    {
+     "test": 2,
+     "why": "The test months are the newest ones, exactly what the model will face in real use; on a growing shop their mean is higher: train: 2019-04 to 2023-03 48 months mean 25.97, test: 2023-04 to 2024-03 12 months mean 33.11."
+    }
+   ],
+   "hints": {
+    "idea": "A forecast is always made from the past for the future. So the test rows must be the latest months, and all training rows must come before them.",
+    "approach": "train = sales.iloc[:-k]; test = sales.iloc[-k:]. The month column's iloc[0] and iloc[-1] give the first and last month of each part.",
+    "outline": "split; for name, part in [(\"train\", train), (\"test\", test)]: print the name, first and last month, len(part) and the mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and k.",
+     "train = sales.iloc[:-k] keeps every row but the last k; test = sales.iloc[-k:] keeps the last k.",
+     "For each part take the first and last month, the count and the mean of sales_lakh.",
+     "Print the two lines."
+    ],
+    "why": "This is the time version of 1.4's train/test split: same idea, but the cut is a date, not a shuffle. train_test_split(X, y, test_size=k, shuffle=False) gives the same two parts."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nk = int(input())\ntrain = sales.iloc[:-k]\ntest = sales.iloc[-k:]\nfor name, part in [(\"train\", train), (\"test\", test)]:\n    m = part[\"month\"]\n    print(f\"{name}: {m.iloc[0]} to {m.iloc[-1]} {len(part)} months mean {part['sales_lakh'].mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\nk = int(input())\n# train = all but the last k rows, test = the last k rows; print both lines\n"
+   },
+   "mistake": {
+    "text": "Using train_test_split with its default shuffle.",
+    "why": "Shuffling puts future months in the training rows, so the model is tested on months it has neighbours of on both sides. Cut by time (iloc or shuffle=False)."
+   }
+  },
+  {
+   "id": "ml-16-2-q2",
+   "display": "16.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The naive forecast",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order. Hold out the last 6 months as the test part.\nThe naive forecast says every test month will sell what the last training month sold. Print forecast: <the last training value> (1 decimal) and MAE: <mean absolute error over the 6 test months> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,26.0,0\n2021-02,18.4,0\n2021-03,19.4,0\n2021-04,21.9,0\n2021-05,22.6,0\n2021-06,15.9,0\n2021-07,15.9,0\n2021-08,19.8,0\n2021-09,19.8,0\n2021-10,26.1,0\n2021-11,28.2,1\n2021-12,21.8,0\n2022-01,28.0,0\n2022-02,22.1,0\n2022-03,24.1,0\n2022-04,24.4,0\n2022-05,26.6,0\n2022-06,20.1,0\n2022-07,20.2,0\n2022-08,22.3,0\n2022-09,25.5,0\n2022-10,30.8,1\n2022-11,28.5,0\n2022-12,24.5,0\n2023-01,31.4,0\n2023-02,24.9,0\n2023-03,26.6,0\n2023-04,27.7,0\n2023-05,30.4,0\n2023-06,23.6,0\n2023-07,22.8,0\n2023-08,25.4,0\n2023-09,26.3,0\n2023-10,30.5,0\n2023-11,33.3,1\n2023-12,28.0,0\n2024-01,33.0,0\n2024-02,27.3,0\n2024-03,29.2,0\n2024-04,32.0,0\n2024-05,32.5,0\n2024-06,28.0,0\n2024-07,27.3,0\n2024-08,28.7,0\n2024-09,30.5,0\n2024-10,38.2,1\n2024-11,33.4,0\n2024-12,30.8,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "forecast: 28.0\nMAE: 3.72",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,26.0,0\n2021-02,18.4,0\n2021-03,19.4,0\n2021-04,21.9,0\n2021-05,22.6,0\n2021-06,15.9,0\n2021-07,15.9,0\n2021-08,19.8,0\n2021-09,19.8,0\n2021-10,26.1,0\n2021-11,28.2,1\n2021-12,21.8,0\n2022-01,28.0,0\n2022-02,22.1,0\n2022-03,24.1,0\n2022-04,24.4,0\n2022-05,26.6,0\n2022-06,20.1,0\n2022-07,20.2,0\n2022-08,22.3,0\n2022-09,25.5,0\n2022-10,30.8,1\n2022-11,28.5,0\n2022-12,24.5,0\n2023-01,31.4,0\n2023-02,24.9,0\n2023-03,26.6,0\n2023-04,27.7,0\n2023-05,30.4,0\n2023-06,23.6,0\n2023-07,22.8,0\n2023-08,25.4,0\n2023-09,26.3,0\n2023-10,30.5,0\n2023-11,33.3,1\n2023-12,28.0,0\n2024-01,33.0,0\n2024-02,27.3,0\n2024-03,29.2,0\n2024-04,32.0,0\n2024-05,32.5,0\n2024-06,28.0,0\n2024-07,27.3,0\n2024-08,28.7,0\n2024-09,30.5,0\n2024-10,38.2,1\n2024-11,33.4,0\n2024-12,30.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "forecast: 23.7\nMAE: 4.40",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-01,25.1,0\n2020-02,19.4,0\n2020-03,19.7,0\n2020-04,21.0,0\n2020-05,24.0,0\n2020-06,18.2,0\n2020-07,16.6,0\n2020-08,18.2,0\n2020-09,20.4,0\n2020-10,25.8,0\n2020-11,27.1,1\n2020-12,21.9,0\n2021-01,28.7,0\n2021-02,21.2,0\n2021-03,23.1,0\n2021-04,26.0,0\n2021-05,26.3,0\n2021-06,18.6,0\n2021-07,18.4,0\n2021-08,22.1,0\n2021-09,24.7,0\n2021-10,29.6,0\n2021-11,31.4,1\n2021-12,26.3,0\n2022-01,32.1,0\n2022-02,24.6,0\n2022-03,25.6,0\n2022-04,28.0,0\n2022-05,29.4,0\n2022-06,23.7,0\n2022-07,22.1,0\n2022-08,25.1,0\n2022-09,26.3,0\n2022-10,34.7,1\n2022-11,30.3,0\n2022-12,26.9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "forecast: 39.6\nMAE: 5.83",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-04,20.5,0\n2019-05,22.5,0\n2019-06,17.3,0\n2019-07,16.2,0\n2019-08,20.6,0\n2019-09,22.0,0\n2019-10,30.3,1\n2019-11,24.4,0\n2019-12,20.9,0\n2020-01,28.1,0\n2020-02,23.2,0\n2020-03,25.8,0\n2020-04,27.9,0\n2020-05,28.2,0\n2020-06,22.8,0\n2020-07,21.7,0\n2020-08,24.0,0\n2020-09,25.4,0\n2020-10,31.4,0\n2020-11,32.0,1\n2020-12,26.1,0\n2021-01,33.6,0\n2021-02,27.3,0\n2021-03,30.1,0\n2021-04,32.8,0\n2021-05,32.4,0\n2021-06,25.3,0\n2021-07,24.0,0\n2021-08,28.5,0\n2021-09,30.0,0\n2021-10,34.3,0\n2021-11,36.6,1\n2021-12,31.4,0\n2022-01,37.7,0\n2022-02,32.3,0\n2022-03,35.4,0\n2022-04,36.5,0\n2022-05,36.4,0\n2022-06,30.4,0\n2022-07,30.2,0\n2022-08,32.1,0\n2022-09,34.5,0\n2022-10,41.5,1\n2022-11,36.8,0\n2022-12,34.9,0\n2023-01,42.3,0\n2023-02,36.3,0\n2023-03,37.8,0\n2023-04,41.2,0\n2023-05,43.4,0\n2023-06,37.3,0\n2023-07,36.1,0\n2023-08,39.1,0\n2023-09,39.6,0\n2023-10,46.7,0\n2023-11,49.8,1\n2023-12,42.0,0\n2024-01,47.6,0\n2024-02,42.3,0\n2024-03,44.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "forecast: 16.5\nMAE: 3.52",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2022-03,20.2,0\n2022-04,20.8,0\n2022-05,20.6,0\n2022-06,13.7,0\n2022-07,14.5,0\n2022-08,18.2,0\n2022-09,19.0,0\n2022-10,25.7,1\n2022-11,20.2,0\n2022-12,17.7,0\n2023-01,24.0,0\n2023-02,17.1,0\n2023-03,17.8,0\n2023-04,18.7,0\n2023-05,19.7,0\n2023-06,15.0,0\n2023-07,13.0,0\n2023-08,15.1,0\n2023-09,18.0,0\n2023-10,21.9,0\n2023-11,23.6,1\n2023-12,16.4,0\n2024-01,22.8,0\n2024-02,16.5,0\n2024-03,18.8,0\n2024-04,20.8,0\n2024-05,20.5,0\n2024-06,12.7,0\n2024-07,11.9,0\n2024-08,14.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "forecast: 27.8\nMAE: 4.88",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-07,13.0,0\n2020-08,16.6,0\n2020-09,19.5,0\n2020-10,25.6,0\n2020-11,27.7,1\n2020-12,20.9,0\n2021-01,29.4,0\n2021-02,18.7,0\n2021-03,22.2,0\n2021-04,23.7,0\n2021-05,25.3,0\n2021-06,16.2,0\n2021-07,14.8,0\n2021-08,19.8,0\n2021-09,21.4,0\n2021-10,28.2,0\n2021-11,30.9,1\n2021-12,22.9,0\n2022-01,31.8,0\n2022-02,22.5,0\n2022-03,26.9,0\n2022-04,30.0,0\n2022-05,30.2,0\n2022-06,20.5,0\n2022-07,18.8,0\n2022-08,23.3,0\n2022-09,25.3,0\n2022-10,33.9,1\n2022-11,28.4,0\n2022-12,24.4,0\n2023-01,33.9,0\n2023-02,25.4,0\n2023-03,28.7,0\n2023-04,31.4,0\n2023-05,33.4,0\n2023-06,22.5,0\n2023-07,21.2,0\n2023-08,26.2,0\n2023-09,27.8,0\n2023-10,34.8,0\n2023-11,37.0,1\n2023-12,28.2,0\n2024-01,37.0,0\n2024-02,28.1,0\n2024-03,31.0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "forecast: 28.0\nMAE: 5.45",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-11,22.9,0\n2019-12,21.6,0\n2020-01,26.3,0\n2020-02,20.6,0\n2020-03,21.3,0\n2020-04,23.3,0\n2020-05,27.7,0\n2020-06,19.7,0\n2020-07,16.4,0\n2020-08,20.1,0\n2020-09,25.8,0\n2020-10,28.8,0\n2020-11,27.9,1\n2020-12,20.5,0\n2021-01,26.1,0\n2021-02,21.1,0\n2021-03,24.3,0\n2021-04,28.6,0\n2021-05,27.2,0\n2021-06,20.7,0\n2021-07,20.0,0\n2021-08,21.5,0\n2021-09,21.7,0\n2021-10,28.2,0\n2021-11,32.8,1\n2021-12,25.7,0\n2022-01,29.9,0\n2022-02,27.7,0\n2022-03,28.3,0\n2022-04,32.4,0\n2022-05,32.3,0\n2022-06,24.7,0\n2022-07,23.2,0\n2022-08,27.5,0\n2022-09,29.6,0\n2022-10,38.1,1\n2022-11,32.5,0\n2022-12,29.4,0\n2023-01,35.1,0\n2023-02,26.7,0\n2023-03,30.6,0\n2023-04,35.1,0\n2023-05,35.1,0\n2023-06,27.4,0\n2023-07,26.8,0\n2023-08,28.0,0\n2023-09,30.8,0\n2023-10,35.1,0\n2023-11,35.6,1\n2023-12,31.5,0\n2024-01,38.1,0\n2024-02,29.6,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every test month gets the same guess, the last value the shop saw; the MAE is the average miss: forecast: 28.0, MAE: 3.72."
+    },
+    {
+     "test": 1,
+     "why": "Every test month gets the same guess, the last value the shop saw; the MAE is the average miss: forecast: 23.7, MAE: 4.40."
+    },
+    {
+     "test": 2,
+     "why": "Every test month gets the same guess, the last value the shop saw; the MAE is the average miss: forecast: 39.6, MAE: 5.83."
+    }
+   ],
+   "hints": {
+    "idea": "The simplest forecast of all: tomorrow is like today. Every forecasting model must beat it, the way 1.3's mean baseline had to be beaten.",
+    "approach": "last = train.iloc[-1]; the error of each test month is test - last; MAE = np.mean(np.abs(test - last)).",
+    "outline": "last = train.iloc[-1]; mae = np.mean(np.abs(test - last)); print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Split: the first rows are train, the last 6 are test.",
+     "last = train.iloc[-1] is the forecast for every test month.",
+     "MAE = np.mean(np.abs(test - last)).",
+     "Print the forecast and the MAE."
+    ],
+    "why": "A naive forecast costs nothing and is surprisingly hard to beat for the next month. It does badly further ahead on a growing or seasonal series, which is what the better methods in this chapter fix."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\ntrain, test = y.iloc[:-6], y.iloc[-6:]\nlast = train.iloc[-1]\nmae = np.mean(np.abs(test - last))\nprint(f\"forecast: {last:.1f}\")\nprint(f\"MAE: {mae:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\ntrain, test = y.iloc[:-6], y.iloc[-6:]\n# forecast every test month with the last training value and print the MAE\n"
+   },
+   "mistake": {
+    "text": "Using the mean of all training months as the forecast.",
+    "why": "On a growing shop the mean is dragged down by old months. The naive forecast uses the newest value, which is closer to what comes next."
+   }
+  },
+  {
+   "id": "ml-16-2-q3",
+   "display": "16.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Same month last year as the forecast",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order. Hold out the last 12 months as the test part.\nCompare two forecasts for the test months: naive = the last training value for every month, and seasonal naive = the sales of the same month one year earlier (y.shift(12) on the test rows).\nPrint naive MAE: <mae> and seasonal naive MAE: <mae> (2 decimals), then better: naive or better: seasonal naive (the smaller MAE).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,25.3,0\n2021-02,18.8,0\n2021-03,21.0,0\n2021-04,22.7,0\n2021-05,23.4,0\n2021-06,18.1,0\n2021-07,16.5,0\n2021-08,20.7,0\n2021-09,22.5,0\n2021-10,25.4,0\n2021-11,26.6,1\n2021-12,20.5,0\n2022-01,27.2,0\n2022-02,20.2,0\n2022-03,23.7,0\n2022-04,25.3,0\n2022-05,27.0,0\n2022-06,20.4,0\n2022-07,21.1,0\n2022-08,23.6,0\n2022-09,23.7,0\n2022-10,31.1,1\n2022-11,27.0,0\n2022-12,25.2,0\n2023-01,31.8,0\n2023-02,25.8,0\n2023-03,24.9,0\n2023-04,27.2,0\n2023-05,28.3,0\n2023-06,22.9,0\n2023-07,22.0,0\n2023-08,25.5,0\n2023-09,25.5,0\n2023-10,31.8,0\n2023-11,34.8,1\n2023-12,28.8,0\n2024-01,35.3,0\n2024-02,27.4,0\n2024-03,28.3,0\n2024-04,30.3,0\n2024-05,31.6,0\n2024-06,25.4,0\n2024-07,24.1,0\n2024-08,27.9,0\n2024-09,30.7,0\n2024-10,37.7,1\n2024-11,33.6,0\n2024-12,31.2,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "naive MAE: 3.31\nseasonal naive MAE: 3.05\nbetter: seasonal naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,25.3,0\n2021-02,18.8,0\n2021-03,21.0,0\n2021-04,22.7,0\n2021-05,23.4,0\n2021-06,18.1,0\n2021-07,16.5,0\n2021-08,20.7,0\n2021-09,22.5,0\n2021-10,25.4,0\n2021-11,26.6,1\n2021-12,20.5,0\n2022-01,27.2,0\n2022-02,20.2,0\n2022-03,23.7,0\n2022-04,25.3,0\n2022-05,27.0,0\n2022-06,20.4,0\n2022-07,21.1,0\n2022-08,23.6,0\n2022-09,23.7,0\n2022-10,31.1,1\n2022-11,27.0,0\n2022-12,25.2,0\n2023-01,31.8,0\n2023-02,25.8,0\n2023-03,24.9,0\n2023-04,27.2,0\n2023-05,28.3,0\n2023-06,22.9,0\n2023-07,22.0,0\n2023-08,25.5,0\n2023-09,25.5,0\n2023-10,31.8,0\n2023-11,34.8,1\n2023-12,28.8,0\n2024-01,35.3,0\n2024-02,27.4,0\n2024-03,28.3,0\n2024-04,30.3,0\n2024-05,31.6,0\n2024-06,25.4,0\n2024-07,24.1,0\n2024-08,27.9,0\n2024-09,30.7,0\n2024-10,37.7,1\n2024-11,33.6,0\n2024-12,31.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "naive MAE: 0.91\nseasonal naive MAE: 1.97\nbetter: naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,21.6,0\n2021-02,21.8,0\n2021-03,22.1,0\n2021-04,22.5,0\n2021-05,21.9,0\n2021-06,20.0,0\n2021-07,20.5,0\n2021-08,21.3,0\n2021-09,20.7,0\n2021-10,22.6,0\n2021-11,23.2,1\n2021-12,21.4,0\n2022-01,21.3,0\n2022-02,21.0,0\n2022-03,21.5,0\n2022-04,21.6,0\n2022-05,22.7,0\n2022-06,22.1,0\n2022-07,20.4,0\n2022-08,21.1,0\n2022-09,22.9,0\n2022-10,23.6,1\n2022-11,23.9,0\n2022-12,23.3,0\n2023-01,24.4,0\n2023-02,23.8,0\n2023-03,24.3,0\n2023-04,24.8,0\n2023-05,25.8,0\n2023-06,23.4,0\n2023-07,21.1,0\n2023-08,22.2,0\n2023-09,21.1,0\n2023-10,20.9,0\n2023-11,22.9,1\n2023-12,22.0,0\n2024-01,23.0,0\n2024-02,20.9,0\n2024-03,22.0,0\n2024-04,21.6,0\n2024-05,21.9,0\n2024-06,19.8,0\n2024-07,20.1,0\n2024-08,21.6,0\n2024-09,20.8,0\n2024-10,21.9,1\n2024-11,20.6,0\n2024-12,20.9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "naive MAE: 5.05\nseasonal naive MAE: 3.69\nbetter: seasonal naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-01,26.9,0\n2019-02,18.2,0\n2019-03,22.0,0\n2019-04,23.8,0\n2019-05,24.4,0\n2019-06,15.1,0\n2019-07,13.7,0\n2019-08,18.7,0\n2019-09,20.3,0\n2019-10,30.2,1\n2019-11,26.8,0\n2019-12,20.9,0\n2020-01,31.1,0\n2020-02,20.9,0\n2020-03,24.1,0\n2020-04,25.6,0\n2020-05,26.5,0\n2020-06,19.0,0\n2020-07,17.6,0\n2020-08,20.2,0\n2020-09,23.1,0\n2020-10,30.1,0\n2020-11,32.6,1\n2020-12,24.5,0\n2021-01,33.3,0\n2021-02,23.5,0\n2021-03,26.6,0\n2021-04,29.9,0\n2021-05,30.1,0\n2021-06,21.7,0\n2021-07,19.9,0\n2021-08,23.5,0\n2021-09,27.0,0\n2021-10,34.0,0\n2021-11,34.5,1\n2021-12,27.0,0\n2022-01,36.8,0\n2022-02,27.8,0\n2022-03,29.9,0\n2022-04,29.4,0\n2022-05,31.3,0\n2022-06,23.9,0\n2022-07,22.9,0\n2022-08,26.2,0\n2022-09,28.3,0\n2022-10,37.9,1\n2022-11,35.3,0\n2022-12,29.6,0\n2023-01,38.7,0\n2023-02,30.4,0\n2023-03,33.2,0\n2023-04,35.6,0\n2023-05,37.2,0\n2023-06,27.6,0\n2023-07,25.7,0\n2023-08,29.4,0\n2023-09,32.5,0\n2023-10,39.9,0\n2023-11,41.0,1\n2023-12,32.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "naive MAE: 3.83\nseasonal naive MAE: 5.62\nbetter: naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-04,21.0,0\n2021-05,23.5,0\n2021-06,17.5,0\n2021-07,17.5,0\n2021-08,19.0,0\n2021-09,21.1,0\n2021-10,26.4,0\n2021-11,29.2,1\n2021-12,21.7,0\n2022-01,30.0,0\n2022-02,21.8,0\n2022-03,23.9,0\n2022-04,24.9,0\n2022-05,27.1,0\n2022-06,21.2,0\n2022-07,20.5,0\n2022-08,22.0,0\n2022-09,23.5,0\n2022-10,31.1,1\n2022-11,29.0,0\n2022-12,26.7,0\n2023-01,32.6,0\n2023-02,27.5,0\n2023-03,29.5,0\n2023-04,30.4,0\n2023-05,31.4,0\n2023-06,25.2,0\n2023-07,25.9,0\n2023-08,28.9,0\n2023-09,30.4,0\n2023-10,34.7,0\n2023-11,38.4,1\n2023-12,32.8,0\n2024-01,38.7,0\n2024-02,31.9,0\n2024-03,34.3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "naive MAE: 2.19\nseasonal naive MAE: 2.92\nbetter: naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,18.0,0\n2021-02,16.8,0\n2021-03,16.7,0\n2021-04,18.2,0\n2021-05,16.1,0\n2021-06,16.3,0\n2021-07,17.6,0\n2021-08,19.7,0\n2021-09,19.2,0\n2021-10,19.2,0\n2021-11,17.8,1\n2021-12,18.0,0\n2022-01,18.7,0\n2022-02,19.0,0\n2022-03,18.9,0\n2022-04,19.7,0\n2022-05,20.3,0\n2022-06,21.3,0\n2022-07,23.2,0\n2022-08,22.7,0\n2022-09,23.5,0\n2022-10,25.4,1\n2022-11,23.4,0\n2022-12,22.0,0\n2023-01,21.0,0\n2023-02,20.7,0\n2023-03,20.5,0\n2023-04,21.9,0\n2023-05,21.2,0\n2023-06,18.9,0\n2023-07,17.8,0\n2023-08,17.2,0\n2023-09,18.5,0\n2023-10,19.9,0\n2023-11,19.4,1\n2023-12,19.3,0\n2024-01,21.2,0\n2024-02,21.2,0\n2024-03,21.7,0\n2024-04,20.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "naive MAE: 3.84\nseasonal naive MAE: 3.62\nbetter: seasonal naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-07,15.5,0\n2019-08,16.7,0\n2019-09,18.3,0\n2019-10,27.5,1\n2019-11,22.9,0\n2019-12,21.0,0\n2020-01,27.5,0\n2020-02,18.6,0\n2020-03,21.3,0\n2020-04,23.2,0\n2020-05,25.1,0\n2020-06,18.7,0\n2020-07,18.6,0\n2020-08,22.8,0\n2020-09,23.5,0\n2020-10,27.2,0\n2020-11,29.5,1\n2020-12,22.5,0\n2021-01,28.8,0\n2021-02,22.2,0\n2021-03,25.2,0\n2021-04,27.1,0\n2021-05,28.8,0\n2021-06,23.4,0\n2021-07,21.9,0\n2021-08,24.1,0\n2021-09,26.2,0\n2021-10,30.7,0\n2021-11,33.1,1\n2021-12,26.0,0\n2022-01,33.1,0\n2022-02,26.0,0\n2022-03,27.3,0\n2022-04,31.0,0\n2022-05,31.7,0\n2022-06,26.1,0\n2022-07,25.2,0\n2022-08,25.5,0\n2022-09,27.8,0\n2022-10,35.3,1\n2022-11,31.6,0\n2022-12,29.3,0\n2023-01,35.8,0\n2023-02,30.9,0\n2023-03,33.1,0\n2023-04,34.3,0\n2023-05,34.5,0\n2023-06,28.4,0\n2023-07,28.0,0\n2023-08,29.4,0\n2023-09,31.9,0\n2023-10,37.1,0\n2023-11,38.3,1\n2023-12,31.6,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The seasonal naive forecast copies last year's festival peaks and monsoon dips, so on a seasonal series it misses less: naive MAE: 3.31, seasonal naive MAE: 3.05, better: seasonal naive."
+    },
+    {
+     "test": 1,
+     "why": "The seasonal naive forecast copies last year's festival peaks and monsoon dips, so on a seasonal series it misses less: naive MAE: 0.91, seasonal naive MAE: 1.97, better: naive."
+    },
+    {
+     "test": 2,
+     "why": "The seasonal naive forecast copies last year's festival peaks and monsoon dips, so on a seasonal series it misses less: naive MAE: 5.05, seasonal naive MAE: 3.69, better: seasonal naive."
+    }
+   ],
+   "hints": {
+    "idea": "When sales repeat every year, last year's same month is a better guess than last month.",
+    "approach": "test = y.iloc[-12:]; naive = y.iloc[-13] (the last training value); seasonal = y.shift(12).iloc[-12:] (all from training months).",
+    "outline": "a = np.mean(np.abs(test - naive)); b = np.mean(np.abs(test - seasonal)); print both and the smaller."
+   },
+   "tutorial": {
+    "steps": [
+     "test = y.iloc[-12:].",
+     "naive: y.iloc[-13], the last month before the test part.",
+     "seasonal naive: y.shift(12).iloc[-12:]; with 12 test months every one of these values is a training month.",
+     "Work out both MAEs and print the better one."
+    ],
+    "why": "Seasonal naive is the baseline every monthly forecast is judged against. If a model cannot beat \"same as last year\", it is not worth running. The two baselines also tell you which pattern the data has."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\ntest = y.iloc[-12:]\nnaive = y.iloc[-13]\nseasonal = y.shift(12).iloc[-12:]\na = np.mean(np.abs(test - naive))\nb = np.mean(np.abs(test - seasonal))\nprint(f\"naive MAE: {a:.2f}\")\nprint(f\"seasonal naive MAE: {b:.2f}\")\nprint(\"better: naive\" if a < b else \"better: seasonal naive\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\ntest = y.iloc[-12:]\n# naive = the last training value; seasonal naive = y.shift(12) on the test rows\n"
+   },
+   "mistake": {
+    "text": "Using shift(12) with more than 12 test months.",
+    "why": "Then some forecasts come from test months, which you would not know yet. With 12 test months every \"last year\" value is a training month."
+   }
+  },
+  {
+   "id": "ml-16-2-q4",
+   "display": "16.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Folds that respect time",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order. The input is a whole number n.\nMake tss = TimeSeriesSplit(n_splits=n, test_size=6) (from sklearn.model_selection; it never shuffles, so it needs no random_state). For each fold from tss.split(sales), print one line: fold <i>: train <number of training months> months to <last training month> test <first test month> to <last test month>, folds numbered from 1.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,23.7,0\n2021-02,18.9,0\n2021-03,20.3,0\n2021-04,21.5,0\n2021-05,22.8,0\n2021-06,17.4,0\n2021-07,15.1,0\n2021-08,19.5,0\n2021-09,21.0,0\n2021-10,26.0,0\n2021-11,28.5,1\n2021-12,22.5,0\n2022-01,28.5,0\n2022-02,22.1,0\n2022-03,22.6,0\n2022-04,23.7,0\n2022-05,25.7,0\n2022-06,19.5,0\n2022-07,19.2,0\n2022-08,22.3,0\n2022-09,25.0,0\n2022-10,32.6,1\n2022-11,28.9,0\n2022-12,24.6,0\n2023-01,31.2,0\n2023-02,24.6,0\n2023-03,25.4,0\n2023-04,28.8,0\n2023-05,28.2,0\n2023-06,23.8,0\n2023-07,22.0,0\n2023-08,24.7,0\n2023-09,26.9,0\n2023-10,30.7,0\n2023-11,33.7,1\n2023-12,28.4,0\n2024-01,35.6,0\n2024-02,27.9,0\n2024-03,30.1,0\n2024-04,31.5,0\n2024-05,33.2,0\n2024-06,27.4,0\n2024-07,25.1,0\n2024-08,27.4,0\n2024-09,30.2,0\n2024-10,37.7,1\n2024-11,33.7,0\n2024-12,30.1,0\n"
+   },
+   "tests": [
+    {
+     "in": "4\n",
+     "out": "fold 1: train 24 months to 2022-12 test 2023-01 to 2023-06\nfold 2: train 30 months to 2023-06 test 2023-07 to 2023-12\nfold 3: train 36 months to 2023-12 test 2024-01 to 2024-06\nfold 4: train 42 months to 2024-06 test 2024-07 to 2024-12",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,23.7,0\n2021-02,18.9,0\n2021-03,20.3,0\n2021-04,21.5,0\n2021-05,22.8,0\n2021-06,17.4,0\n2021-07,15.1,0\n2021-08,19.5,0\n2021-09,21.0,0\n2021-10,26.0,0\n2021-11,28.5,1\n2021-12,22.5,0\n2022-01,28.5,0\n2022-02,22.1,0\n2022-03,22.6,0\n2022-04,23.7,0\n2022-05,25.7,0\n2022-06,19.5,0\n2022-07,19.2,0\n2022-08,22.3,0\n2022-09,25.0,0\n2022-10,32.6,1\n2022-11,28.9,0\n2022-12,24.6,0\n2023-01,31.2,0\n2023-02,24.6,0\n2023-03,25.4,0\n2023-04,28.8,0\n2023-05,28.2,0\n2023-06,23.8,0\n2023-07,22.0,0\n2023-08,24.7,0\n2023-09,26.9,0\n2023-10,30.7,0\n2023-11,33.7,1\n2023-12,28.4,0\n2024-01,35.6,0\n2024-02,27.9,0\n2024-03,30.1,0\n2024-04,31.5,0\n2024-05,33.2,0\n2024-06,27.4,0\n2024-07,25.1,0\n2024-08,27.4,0\n2024-09,30.2,0\n2024-10,37.7,1\n2024-11,33.7,0\n2024-12,30.1,0\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "fold 1: train 18 months to 2021-06 test 2021-07 to 2021-12\nfold 2: train 24 months to 2021-12 test 2022-01 to 2022-06\nfold 3: train 30 months to 2022-06 test 2022-07 to 2022-12",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-01,24.3,0\n2020-02,19.9,0\n2020-03,21.0,0\n2020-04,22.6,0\n2020-05,24.0,0\n2020-06,17.7,0\n2020-07,16.2,0\n2020-08,18.4,0\n2020-09,21.0,0\n2020-10,25.6,0\n2020-11,27.2,1\n2020-12,21.1,0\n2021-01,27.5,0\n2021-02,21.7,0\n2021-03,23.7,0\n2021-04,25.9,0\n2021-05,25.2,0\n2021-06,19.4,0\n2021-07,18.4,0\n2021-08,23.3,0\n2021-09,23.9,0\n2021-10,28.0,0\n2021-11,31.8,1\n2021-12,25.5,0\n2022-01,31.4,0\n2022-02,24.9,0\n2022-03,27.0,0\n2022-04,29.7,0\n2022-05,31.1,0\n2022-06,24.1,0\n2022-07,21.7,0\n2022-08,25.1,0\n2022-09,26.0,0\n2022-10,34.4,1\n2022-11,30.8,0\n2022-12,27.3,0\n"
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "fold 1: train 30 months to 2021-09 test 2021-10 to 2022-03\nfold 2: train 36 months to 2022-03 test 2022-04 to 2022-09\nfold 3: train 42 months to 2022-09 test 2022-10 to 2023-03\nfold 4: train 48 months to 2023-03 test 2023-04 to 2023-09\nfold 5: train 54 months to 2023-09 test 2023-10 to 2024-03",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-04,20.6,0\n2019-05,21.4,0\n2019-06,15.8,0\n2019-07,12.6,0\n2019-08,17.8,0\n2019-09,21.5,0\n2019-10,28.5,1\n2019-11,23.2,0\n2019-12,19.6,0\n2020-01,26.1,0\n2020-02,20.0,0\n2020-03,23.3,0\n2020-04,24.0,0\n2020-05,26.1,0\n2020-06,18.8,0\n2020-07,19.4,0\n2020-08,21.5,0\n2020-09,23.0,0\n2020-10,27.6,0\n2020-11,31.0,1\n2020-12,25.0,0\n2021-01,31.0,0\n2021-02,25.4,0\n2021-03,26.4,0\n2021-04,28.1,0\n2021-05,29.0,0\n2021-06,21.5,0\n2021-07,22.6,0\n2021-08,25.3,0\n2021-09,25.7,0\n2021-10,31.9,0\n2021-11,33.2,1\n2021-12,26.5,0\n2022-01,34.4,0\n2022-02,27.8,0\n2022-03,28.6,0\n2022-04,30.7,0\n2022-05,30.8,0\n2022-06,26.2,0\n2022-07,25.0,0\n2022-08,28.8,0\n2022-09,29.9,0\n2022-10,36.7,1\n2022-11,32.6,0\n2022-12,29.3,0\n2023-01,35.5,0\n2023-02,30.8,0\n2023-03,33.0,0\n2023-04,34.7,0\n2023-05,35.9,0\n2023-06,27.2,0\n2023-07,27.2,0\n2023-08,29.7,0\n2023-09,32.3,0\n2023-10,36.8,0\n2023-11,39.0,1\n2023-12,33.2,0\n2024-01,38.8,0\n2024-02,32.3,0\n2024-03,34.8,0\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "fold 1: train 36 months to 2023-12 test 2024-01 to 2024-06\nfold 2: train 42 months to 2024-06 test 2024-07 to 2024-12",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,23.7,0\n2021-02,18.9,0\n2021-03,20.3,0\n2021-04,21.5,0\n2021-05,22.8,0\n2021-06,17.4,0\n2021-07,15.1,0\n2021-08,19.5,0\n2021-09,21.0,0\n2021-10,26.0,0\n2021-11,28.5,1\n2021-12,22.5,0\n2022-01,28.5,0\n2022-02,22.1,0\n2022-03,22.6,0\n2022-04,23.7,0\n2022-05,25.7,0\n2022-06,19.5,0\n2022-07,19.2,0\n2022-08,22.3,0\n2022-09,25.0,0\n2022-10,32.6,1\n2022-11,28.9,0\n2022-12,24.6,0\n2023-01,31.2,0\n2023-02,24.6,0\n2023-03,25.4,0\n2023-04,28.8,0\n2023-05,28.2,0\n2023-06,23.8,0\n2023-07,22.0,0\n2023-08,24.7,0\n2023-09,26.9,0\n2023-10,30.7,0\n2023-11,33.7,1\n2023-12,28.4,0\n2024-01,35.6,0\n2024-02,27.9,0\n2024-03,30.1,0\n2024-04,31.5,0\n2024-05,33.2,0\n2024-06,27.4,0\n2024-07,25.1,0\n2024-08,27.4,0\n2024-09,30.2,0\n2024-10,37.7,1\n2024-11,33.7,0\n2024-12,30.1,0\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "fold 1: train 16 months to 2022-09 test 2022-10 to 2023-03\nfold 2: train 22 months to 2023-03 test 2023-04 to 2023-09\nfold 3: train 28 months to 2023-09 test 2023-10 to 2024-03\nfold 4: train 34 months to 2024-03 test 2024-04 to 2024-09",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-06,16.2,0\n2021-07,14.5,0\n2021-08,16.8,0\n2021-09,17.9,0\n2021-10,24.3,0\n2021-11,26.6,1\n2021-12,21.0,0\n2022-01,26.7,0\n2022-02,21.2,0\n2022-03,24.1,0\n2022-04,24.9,0\n2022-05,24.5,0\n2022-06,18.5,0\n2022-07,16.2,0\n2022-08,21.8,0\n2022-09,22.9,0\n2022-10,31.4,1\n2022-11,26.9,0\n2022-12,23.1,0\n2023-01,29.7,0\n2023-02,22.2,0\n2023-03,23.8,0\n2023-04,26.9,0\n2023-05,26.8,0\n2023-06,20.6,0\n2023-07,20.3,0\n2023-08,22.6,0\n2023-09,24.4,0\n2023-10,30.2,0\n2023-11,33.7,1\n2023-12,28.2,0\n2024-01,32.6,0\n2024-02,26.6,0\n2024-03,28.7,0\n2024-04,30.6,0\n2024-05,32.1,0\n2024-06,26.6,0\n2024-07,24.6,0\n2024-08,27.1,0\n2024-09,28.8,0\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "fold 1: train 36 months to 2020-12 test 2021-01 to 2021-06\nfold 2: train 42 months to 2021-06 test 2021-07 to 2021-12\nfold 3: train 48 months to 2021-12 test 2022-01 to 2022-06\nfold 4: train 54 months to 2022-06 test 2022-07 to 2022-12\nfold 5: train 60 months to 2022-12 test 2023-01 to 2023-06\nfold 6: train 66 months to 2023-06 test 2023-07 to 2023-12",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2018-01,24.7,0\n2018-02,19.4,0\n2018-03,19.6,0\n2018-04,20.5,0\n2018-05,23.0,0\n2018-06,19.0,0\n2018-07,16.8,0\n2018-08,19.3,0\n2018-09,21.4,0\n2018-10,25.5,0\n2018-11,29.1,1\n2018-12,21.9,0\n2019-01,26.7,0\n2019-02,21.8,0\n2019-03,22.9,0\n2019-04,24.5,0\n2019-05,27.1,0\n2019-06,20.5,0\n2019-07,19.8,0\n2019-08,22.2,0\n2019-09,22.9,0\n2019-10,30.9,1\n2019-11,28.0,0\n2019-12,25.1,0\n2020-01,31.4,0\n2020-02,25.6,0\n2020-03,26.4,0\n2020-04,29.1,0\n2020-05,29.3,0\n2020-06,23.6,0\n2020-07,22.9,0\n2020-08,25.7,0\n2020-09,27.2,0\n2020-10,30.8,0\n2020-11,34.2,1\n2020-12,29.2,0\n2021-01,34.9,0\n2021-02,26.5,0\n2021-03,27.5,0\n2021-04,31.5,0\n2021-05,31.6,0\n2021-06,24.9,0\n2021-07,24.4,0\n2021-08,27.5,0\n2021-09,29.9,0\n2021-10,35.2,0\n2021-11,36.9,1\n2021-12,30.5,0\n2022-01,37.4,0\n2022-02,31.0,0\n2022-03,33.1,0\n2022-04,35.2,0\n2022-05,35.5,0\n2022-06,29.3,0\n2022-07,28.4,0\n2022-08,31.4,0\n2022-09,32.5,0\n2022-10,41.7,1\n2022-11,37.0,0\n2022-12,32.9,0\n2023-01,39.7,0\n2023-02,33.4,0\n2023-03,35.2,0\n2023-04,37.4,0\n2023-05,38.9,0\n2023-06,32.2,0\n2023-07,30.7,0\n2023-08,33.4,0\n2023-09,36.0,0\n2023-10,39.9,0\n2023-11,42.1,1\n2023-12,36.1,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each fold trains on everything up to a cut and tests the next 6 months; the training part grows fold by fold: fold 1: train 24 months to 2022-12 test 2023-01 to 2023-06 ... fold 4: train 42 months to 2024-06 test 2024-07 to 2024-12."
+    },
+    {
+     "test": 1,
+     "why": "Each fold trains on everything up to a cut and tests the next 6 months; the training part grows fold by fold: fold 1: train 18 months to 2021-06 test 2021-07 to 2021-12 ... fold 3: train 30 months to 2022-06 test 2022-07 to 2022-12."
+    },
+    {
+     "test": 2,
+     "why": "Each fold trains on everything up to a cut and tests the next 6 months; the training part grows fold by fold: fold 1: train 30 months to 2021-09 test 2021-10 to 2022-03 ... fold 5: train 54 months to 2023-09 test 2023-10 to 2024-03."
+    }
+   ],
+   "hints": {
+    "idea": "Cross-validation for time: every fold trains on the past only and tests on the months right after it, then the cut moves forward.",
+    "approach": "for i, (tr, te) in enumerate(tss.split(sales), start=1): tr and te are row positions; sales[\"month\"].iloc[tr[-1]] is the last training month.",
+    "outline": "tss = TimeSeriesSplit(n_splits=n, test_size=6); loop over split; print the count len(tr), the month at tr[-1], te[0] and te[-1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and n.",
+     "tss = TimeSeriesSplit(n_splits=n, test_size=6).",
+     "Loop over tss.split(sales) with a counter from 1.",
+     "Look up the months at the row positions with iloc and print the line."
+    ],
+    "why": "KFold from 11.1 mixes future and past in every fold. TimeSeriesSplit keeps the order: the folds are like going back in time n times, training on what was known then and testing on the next half year. This is also called walk-forward or rolling-origin evaluation."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import TimeSeriesSplit\n\nsales = pd.read_csv(\"sales.csv\")\nn = int(input())\ntss = TimeSeriesSplit(n_splits=n, test_size=6)\nm = sales[\"month\"]\nfor i, (tr, te) in enumerate(tss.split(sales), start=1):\n    print(f\"fold {i}: train {len(tr)} months to {m.iloc[tr[-1]]} test {m.iloc[te[0]]} to {m.iloc[te[-1]]}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import TimeSeriesSplit\n\nsales = pd.read_csv(\"sales.csv\")\nn = int(input())\n# make TimeSeriesSplit(n_splits=n, test_size=6) and print one line per fold\n"
+   },
+   "mistake": {
+    "text": "Using KFold(shuffle=True) for a time series.",
+    "why": "Shuffled folds train on months after the test months: the model sees the future. TimeSeriesSplit always trains on the past."
+   }
+  },
+  {
+   "id": "ml-16-2-q5",
+   "display": "16.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A shuffled split is too hopeful",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order. Features: X with t (0, 1, 2, ...) and cal (the calendar month 1 to 12); target sales_lakh.\nScore DecisionTreeRegressor(max_depth=5, random_state=0) twice with test_size=0.25: once with train_test_split(X, y, test_size=0.25, random_state=0) (shuffled) and once with train_test_split(X, y, test_size=0.25, shuffle=False) (by time). Fit on each training part and work out the MAE on its test part.\nPrint shuffled MAE: <mae> and time MAE: <mae> (2 decimals), then too hopeful by: <time MAE - shuffled MAE> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,24.7,0\n2021-02,18.9,0\n2021-03,22.2,0\n2021-04,23.8,0\n2021-05,24.4,0\n2021-06,18.3,0\n2021-07,18.5,0\n2021-08,22.4,0\n2021-09,23.7,0\n2021-10,27.4,0\n2021-11,28.7,1\n2021-12,23.0,0\n2022-01,30.1,0\n2022-02,25.1,0\n2022-03,26.0,0\n2022-04,27.7,0\n2022-05,29.3,0\n2022-06,23.3,0\n2022-07,23.5,0\n2022-08,25.8,0\n2022-09,27.4,0\n2022-10,34.8,1\n2022-11,32.5,0\n2022-12,29.4,0\n2023-01,34.5,0\n2023-02,29.4,0\n2023-03,30.2,0\n2023-04,32.0,0\n2023-05,33.5,0\n2023-06,29.2,0\n2023-07,29.3,0\n2023-08,33.0,0\n2023-09,34.2,0\n2023-10,37.2,0\n2023-11,39.3,1\n2023-12,33.7,0\n2024-01,39.7,0\n2024-02,34.8,0\n2024-03,36.2,0\n2024-04,38.6,0\n2024-05,40.3,0\n2024-06,34.7,0\n2024-07,34.3,0\n2024-08,37.7,0\n2024-09,38.4,0\n2024-10,47.5,1\n2024-11,43.1,0\n2024-12,39.9,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "shuffled MAE: 3.00\ntime MAE: 5.07\ntoo hopeful by: 2.07",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,24.7,0\n2021-02,18.9,0\n2021-03,22.2,0\n2021-04,23.8,0\n2021-05,24.4,0\n2021-06,18.3,0\n2021-07,18.5,0\n2021-08,22.4,0\n2021-09,23.7,0\n2021-10,27.4,0\n2021-11,28.7,1\n2021-12,23.0,0\n2022-01,30.1,0\n2022-02,25.1,0\n2022-03,26.0,0\n2022-04,27.7,0\n2022-05,29.3,0\n2022-06,23.3,0\n2022-07,23.5,0\n2022-08,25.8,0\n2022-09,27.4,0\n2022-10,34.8,1\n2022-11,32.5,0\n2022-12,29.4,0\n2023-01,34.5,0\n2023-02,29.4,0\n2023-03,30.2,0\n2023-04,32.0,0\n2023-05,33.5,0\n2023-06,29.2,0\n2023-07,29.3,0\n2023-08,33.0,0\n2023-09,34.2,0\n2023-10,37.2,0\n2023-11,39.3,1\n2023-12,33.7,0\n2024-01,39.7,0\n2024-02,34.8,0\n2024-03,36.2,0\n2024-04,38.6,0\n2024-05,40.3,0\n2024-06,34.7,0\n2024-07,34.3,0\n2024-08,37.7,0\n2024-09,38.4,0\n2024-10,47.5,1\n2024-11,43.1,0\n2024-12,39.9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "shuffled MAE: 3.76\ntime MAE: 4.55\ntoo hopeful by: 0.79",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-01,24.3,0\n2019-02,19.9,0\n2019-03,20.0,0\n2019-04,20.9,0\n2019-05,22.8,0\n2019-06,16.9,0\n2019-07,15.6,0\n2019-08,19.6,0\n2019-09,21.2,0\n2019-10,29.6,1\n2019-11,25.3,0\n2019-12,23.1,0\n2020-01,27.7,0\n2020-02,21.7,0\n2020-03,22.5,0\n2020-04,26.1,0\n2020-05,27.1,0\n2020-06,21.3,0\n2020-07,20.5,0\n2020-08,24.1,0\n2020-09,25.7,0\n2020-10,30.1,0\n2020-11,33.2,1\n2020-12,26.4,0\n2021-01,31.8,0\n2021-02,25.3,0\n2021-03,28.1,0\n2021-04,29.7,0\n2021-05,30.9,0\n2021-06,24.8,0\n2021-07,23.1,0\n2021-08,26.2,0\n2021-09,28.9,0\n2021-10,34.1,0\n2021-11,36.3,1\n2021-12,29.0,0\n2022-01,36.6,0\n2022-02,29.8,0\n2022-03,32.8,0\n2022-04,33.5,0\n2022-05,35.8,0\n2022-06,29.4,0\n2022-07,27.5,0\n2022-08,29.5,0\n2022-09,32.2,0\n2022-10,39.8,1\n2022-11,36.1,0\n2022-12,34.4,0\n2023-01,39.5,0\n2023-02,34.4,0\n2023-03,35.4,0\n2023-04,37.0,0\n2023-05,37.0,0\n2023-06,31.7,0\n2023-07,28.9,0\n2023-08,33.3,0\n2023-09,34.8,0\n2023-10,40.3,0\n2023-11,43.3,1\n2023-12,37.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "shuffled MAE: 3.23\ntime MAE: 5.26\ntoo hopeful by: 2.03",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-03,19.7,0\n2021-04,21.9,0\n2021-05,24.6,0\n2021-06,18.1,0\n2021-07,16.7,0\n2021-08,19.6,0\n2021-09,22.2,0\n2021-10,28.0,0\n2021-11,29.8,1\n2021-12,22.4,0\n2022-01,27.7,0\n2022-02,21.9,0\n2022-03,24.5,0\n2022-04,27.4,0\n2022-05,27.8,0\n2022-06,21.5,0\n2022-07,21.0,0\n2022-08,24.0,0\n2022-09,26.6,0\n2022-10,33.8,1\n2022-11,29.9,0\n2022-12,26.3,0\n2023-01,33.9,0\n2023-02,27.8,0\n2023-03,28.3,0\n2023-04,31.2,0\n2023-05,31.4,0\n2023-06,25.2,0\n2023-07,24.6,0\n2023-08,29.2,0\n2023-09,31.8,0\n2023-10,37.4,0\n2023-11,39.1,1\n2023-12,31.1,0\n2024-01,37.1,0\n2024-02,31.4,0\n2024-03,32.9,0\n2024-04,35.9,0\n2024-05,36.8,0\n2024-06,31.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "shuffled MAE: 2.70\ntime MAE: 6.13\ntoo hopeful by: 3.43",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2018-01,25.3,0\n2018-02,20.0,0\n2018-03,20.0,0\n2018-04,21.0,0\n2018-05,24.6,0\n2018-06,17.3,0\n2018-07,16.6,0\n2018-08,19.8,0\n2018-09,21.1,0\n2018-10,25.5,0\n2018-11,27.5,1\n2018-12,20.4,0\n2019-01,27.5,0\n2019-02,21.7,0\n2019-03,23.1,0\n2019-04,25.8,0\n2019-05,26.9,0\n2019-06,19.9,0\n2019-07,17.1,0\n2019-08,19.2,0\n2019-09,23.2,0\n2019-10,30.4,1\n2019-11,25.8,0\n2019-12,23.0,0\n2020-01,30.4,0\n2020-02,25.0,0\n2020-03,24.3,0\n2020-04,26.0,0\n2020-05,27.4,0\n2020-06,21.4,0\n2020-07,22.4,0\n2020-08,24.6,0\n2020-09,26.0,0\n2020-10,30.6,0\n2020-11,33.8,1\n2020-12,27.2,0\n2021-01,32.2,0\n2021-02,24.5,0\n2021-03,27.8,0\n2021-04,30.4,0\n2021-05,29.5,0\n2021-06,24.2,0\n2021-07,24.9,0\n2021-08,27.7,0\n2021-09,27.3,0\n2021-10,32.8,0\n2021-11,34.6,1\n2021-12,26.4,0\n2022-01,32.8,0\n2022-02,27.9,0\n2022-03,31.0,0\n2022-04,32.6,0\n2022-05,35.1,0\n2022-06,26.7,0\n2022-07,26.2,0\n2022-08,30.2,0\n2022-09,31.0,0\n2022-10,38.3,1\n2022-11,35.3,0\n2022-12,31.3,0\n2023-01,37.3,0\n2023-02,30.5,0\n2023-03,32.4,0\n2023-04,34.1,0\n2023-05,36.3,0\n2023-06,29.6,0\n2023-07,28.2,0\n2023-08,29.7,0\n2023-09,30.7,0\n2023-10,36.6,0\n2023-11,39.3,1\n2023-12,32.3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "shuffled MAE: 3.53\ntime MAE: 4.28\ntoo hopeful by: 0.74",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2022-01,23.7,0\n2022-02,17.9,0\n2022-03,21.3,0\n2022-04,23.2,0\n2022-05,25.9,0\n2022-06,18.8,0\n2022-07,17.7,0\n2022-08,22.7,0\n2022-09,24.4,0\n2022-10,32.3,1\n2022-11,28.9,0\n2022-12,24.4,0\n2023-01,30.8,0\n2023-02,25.9,0\n2023-03,27.9,0\n2023-04,32.5,0\n2023-05,32.4,0\n2023-06,25.2,0\n2023-07,23.9,0\n2023-08,29.1,0\n2023-09,30.5,0\n2023-10,35.2,0\n2023-11,38.1,1\n2023-12,33.2,0\n2024-01,40.9,0\n2024-02,34.7,0\n2024-03,36.2,0\n2024-04,37.7,0\n2024-05,38.9,0\n2024-06,34.0,0\n2024-07,34.9,0\n2024-08,35.5,0\n2024-09,38.4,0\n2024-10,47.9,1\n2024-11,44.0,0\n2024-12,42.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "shuffled MAE: 3.55\ntime MAE: 5.12\ntoo hopeful by: 1.57",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-09,17.7,0\n2019-10,25.0,1\n2019-11,21.9,0\n2019-12,17.8,0\n2020-01,24.6,0\n2020-02,16.6,0\n2020-03,17.0,0\n2020-04,20.1,0\n2020-05,20.3,0\n2020-06,13.2,0\n2020-07,11.9,0\n2020-08,12.4,0\n2020-09,13.4,0\n2020-10,18.5,0\n2020-11,20.1,1\n2020-12,15.7,0\n2021-01,19.7,0\n2021-02,11.6,0\n2021-03,11.8,0\n2021-04,15.1,0\n2021-05,15.0,0\n2021-06,7.8,0\n2021-07,6.7,0\n2021-08,9.8,0\n2021-09,12.1,0\n2021-10,16.0,0\n2021-11,17.0,1\n2021-12,9.5,0\n2022-01,14.8,0\n2022-02,9.0,0\n2022-03,11.4,0\n2022-04,10.0,0\n2022-05,11.5,0\n2022-06,6.0,0\n2022-07,4.2,0\n2022-08,7.7,0\n2022-09,7.5,0\n2022-10,14.2,1\n2022-11,8.9,0\n2022-12,4.2,0\n2023-01,10.6,0\n2023-02,3.4,0\n2023-03,4.8,0\n2023-04,5.5,0\n2023-05,6.2,0\n2023-06,1.0,0\n2023-07,1.0,0\n2023-08,1.0,0\n2023-09,1.8,0\n2023-10,5.5,0\n2023-11,6.6,1\n2023-12,1.0,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Shuffled, every test month has training months just before and after it; by time, the tree must guess months beyond anything it saw: shuffled MAE: 3.00, time MAE: 5.07, too hopeful by: 2.07."
+    },
+    {
+     "test": 1,
+     "why": "Shuffled, every test month has training months just before and after it; by time, the tree must guess months beyond anything it saw: shuffled MAE: 3.76, time MAE: 4.55, too hopeful by: 0.79."
+    },
+    {
+     "test": 2,
+     "why": "Shuffled, every test month has training months just before and after it; by time, the tree must guess months beyond anything it saw: shuffled MAE: 3.23, time MAE: 5.26, too hopeful by: 2.03."
+    }
+   ],
+   "hints": {
+    "idea": "A shuffled split lets the model look up neighbours from the future. In real use the future is never there, so the shuffled score promises more than the model can do.",
+    "approach": "Two train_test_split calls: one with random_state=0, one with shuffle=False. Fit a fresh tree on each training part.",
+    "outline": "for each split: model = DecisionTreeRegressor(max_depth=5, random_state=0).fit(X_tr, y_tr); mae = np.mean(np.abs(y_te - model.predict(X_te))); print both and the gap."
+   },
+   "tutorial": {
+    "steps": [
+     "Build X with t and cal as given.",
+     "Shuffled split with random_state=0; fit the tree and take its test MAE.",
+     "Split again with shuffle=False; fit and take its test MAE.",
+     "Print both and the difference."
+    ],
+    "why": "A tree cannot predict beyond the values it trained on (9.4), and on a growing series every future month is beyond them. The shuffled split hides this completely. Only the time split shows what will happen next year."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\nX = pd.DataFrame({\"t\": np.arange(len(sales)), \"cal\": pd.to_datetime(sales[\"month\"]).dt.month})\nmaes = []\nfor kw in [{\"random_state\": 0}, {\"shuffle\": False}]:\n    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, **kw)\n    model = DecisionTreeRegressor(max_depth=5, random_state=0).fit(X_tr, y_tr)\n    maes.append(np.mean(np.abs(y_te - model.predict(X_te))))\nprint(f\"shuffled MAE: {maes[0]:.2f}\")\nprint(f\"time MAE: {maes[1]:.2f}\")\nprint(f\"too hopeful by: {maes[1] - maes[0]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\nX = pd.DataFrame({\"t\": np.arange(len(sales)), \"cal\": pd.to_datetime(sales[\"month\"]).dt.month})\n# split twice (shuffled with random_state=0, then shuffle=False), fit the tree on each, print both MAEs\n"
+   },
+   "mistake": {
+    "text": "Reporting the shuffled score because it looks better.",
+    "why": "It was earned by peeking at months after the test months. The time-split MAE is what the shop will really see."
+   }
+  },
+  {
+   "id": "ml-16-2-q6",
+   "display": "16.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Walk forward with two baselines",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order.\nUse tss = TimeSeriesSplit(n_splits=5, test_size=3). In each fold compare naive (every test month gets the last training value) and seasonal naive (each test month gets y.shift(12) of that month) by their MAE on the fold's 3 test months.\nPrint fold <i>: naive <mae> seasonal <mae> for each fold (2 decimals), then mean naive: <mean> and mean seasonal: <mean> (2 decimals), then winner: naive or winner: seasonal (smaller mean).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,23.8,0\n2021-02,17.0,0\n2021-03,20.2,0\n2021-04,21.0,0\n2021-05,22.7,0\n2021-06,16.1,0\n2021-07,16.0,0\n2021-08,19.2,0\n2021-09,20.9,0\n2021-10,26.5,0\n2021-11,29.6,1\n2021-12,22.6,0\n2022-01,28.2,0\n2022-02,20.9,0\n2022-03,23.3,0\n2022-04,25.2,0\n2022-05,25.9,0\n2022-06,20.9,0\n2022-07,19.7,0\n2022-08,22.1,0\n2022-09,22.8,0\n2022-10,32.2,1\n2022-11,28.3,0\n2022-12,24.3,0\n2023-01,30.4,0\n2023-02,23.4,0\n2023-03,25.3,0\n2023-04,27.2,0\n2023-05,29.3,0\n2023-06,22.7,0\n2023-07,21.6,0\n2023-08,25.7,0\n2023-09,27.5,0\n2023-10,31.9,0\n2023-11,34.1,1\n2023-12,29.3,0\n2024-01,34.6,0\n2024-02,26.3,0\n2024-03,28.4,0\n2024-04,31.7,0\n2024-05,33.3,0\n2024-06,26.8,0\n2024-07,25.3,0\n2024-08,29.8,0\n2024-09,31.6,0\n2024-10,39.1,1\n2024-11,35.7,0\n2024-12,32.2,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "fold 1: naive 4.27 seasonal 3.70\nfold 2: naive 3.07 seasonal 3.40\nfold 3: naive 3.27 seasonal 4.20\nfold 4: naive 3.10 seasonal 3.97\nfold 5: naive 4.07 seasonal 3.90\nmean naive: 3.55\nmean seasonal: 3.83\nwinner: naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,23.8,0\n2021-02,17.0,0\n2021-03,20.2,0\n2021-04,21.0,0\n2021-05,22.7,0\n2021-06,16.1,0\n2021-07,16.0,0\n2021-08,19.2,0\n2021-09,20.9,0\n2021-10,26.5,0\n2021-11,29.6,1\n2021-12,22.6,0\n2022-01,28.2,0\n2022-02,20.9,0\n2022-03,23.3,0\n2022-04,25.2,0\n2022-05,25.9,0\n2022-06,20.9,0\n2022-07,19.7,0\n2022-08,22.1,0\n2022-09,22.8,0\n2022-10,32.2,1\n2022-11,28.3,0\n2022-12,24.3,0\n2023-01,30.4,0\n2023-02,23.4,0\n2023-03,25.3,0\n2023-04,27.2,0\n2023-05,29.3,0\n2023-06,22.7,0\n2023-07,21.6,0\n2023-08,25.7,0\n2023-09,27.5,0\n2023-10,31.9,0\n2023-11,34.1,1\n2023-12,29.3,0\n2024-01,34.6,0\n2024-02,26.3,0\n2024-03,28.4,0\n2024-04,31.7,0\n2024-05,33.3,0\n2024-06,26.8,0\n2024-07,25.3,0\n2024-08,29.8,0\n2024-09,31.6,0\n2024-10,39.1,1\n2024-11,35.7,0\n2024-12,32.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: naive 1.47 seasonal 1.33\nfold 2: naive 1.70 seasonal 1.50\nfold 3: naive 0.73 seasonal 3.17\nfold 4: naive 1.10 seasonal 1.67\nfold 5: naive 1.43 seasonal 0.83\nmean naive: 1.29\nmean seasonal: 1.70\nwinner: naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,22.4,0\n2021-02,21.4,0\n2021-03,21.8,0\n2021-04,21.0,0\n2021-05,23.3,0\n2021-06,22.6,0\n2021-07,23.1,0\n2021-08,22.2,0\n2021-09,22.9,0\n2021-10,24.0,0\n2021-11,23.4,1\n2021-12,22.2,0\n2022-01,22.6,0\n2022-02,20.7,0\n2022-03,20.7,0\n2022-04,21.6,0\n2022-05,22.5,0\n2022-06,21.1,0\n2022-07,21.3,0\n2022-08,22.1,0\n2022-09,22.3,0\n2022-10,22.7,1\n2022-11,22.1,0\n2022-12,20.7,0\n2023-01,23.2,0\n2023-02,22.4,0\n2023-03,22.5,0\n2023-04,21.8,0\n2023-05,21.9,0\n2023-06,20.4,0\n2023-07,19.8,0\n2023-08,21.8,0\n2023-09,21.7,0\n2023-10,24.2,0\n2023-11,22.8,1\n2023-12,22.5,0\n2024-01,24.1,0\n2024-02,23.5,0\n2024-03,25.0,0\n2024-04,24.8,0\n2024-05,25.4,0\n2024-06,23.4,0\n2024-07,21.9,0\n2024-08,22.3,0\n2024-09,24.1,0\n2024-10,24.8,1\n2024-11,23.4,0\n2024-12,21.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: naive 4.93 seasonal 2.13\nfold 2: naive 4.20 seasonal 0.57\nfold 3: naive 3.63 seasonal 1.70\nfold 4: naive 2.80 seasonal 3.03\nfold 5: naive 5.30 seasonal 3.77\nmean naive: 4.17\nmean seasonal: 2.24\nwinner: seasonal",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-01,28.4,0\n2019-02,19.3,0\n2019-03,21.3,0\n2019-04,22.4,0\n2019-05,26.4,0\n2019-06,17.6,0\n2019-07,16.6,0\n2019-08,18.4,0\n2019-09,21.4,0\n2019-10,31.1,1\n2019-11,26.4,0\n2019-12,21.4,0\n2020-01,29.5,0\n2020-02,20.4,0\n2020-03,22.8,0\n2020-04,26.0,0\n2020-05,28.3,0\n2020-06,19.1,0\n2020-07,18.2,0\n2020-08,22.1,0\n2020-09,24.1,0\n2020-10,30.1,0\n2020-11,31.6,1\n2020-12,23.5,0\n2021-01,33.8,0\n2021-02,25.1,0\n2021-03,27.0,0\n2021-04,28.2,0\n2021-05,30.0,0\n2021-06,21.2,0\n2021-07,19.8,0\n2021-08,25.2,0\n2021-09,26.8,0\n2021-10,34.9,0\n2021-11,34.9,1\n2021-12,27.7,0\n2022-01,36.7,0\n2022-02,28.4,0\n2022-03,31.5,0\n2022-04,32.8,0\n2022-05,34.7,0\n2022-06,24.9,0\n2022-07,22.6,0\n2022-08,26.8,0\n2022-09,30.9,0\n2022-10,39.9,1\n2022-11,34.3,0\n2022-12,28.5,0\n2023-01,38.0,0\n2023-02,28.7,0\n2023-03,31.4,0\n2023-04,34.5,0\n2023-05,35.4,0\n2023-06,27.6,0\n2023-07,26.7,0\n2023-08,30.0,0\n2023-09,32.7,0\n2023-10,40.5,0\n2023-11,40.4,1\n2023-12,33.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: naive 2.80 seasonal 3.50\nfold 2: naive 3.33 seasonal 5.17\nfold 3: naive 2.90 seasonal 5.23\nfold 4: naive 5.60 seasonal 5.17\nfold 5: naive 2.80 seasonal 5.00\nmean naive: 3.49\nmean seasonal: 4.81\nwinner: naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-04,21.3,0\n2021-05,22.3,0\n2021-06,15.4,0\n2021-07,15.4,0\n2021-08,19.0,0\n2021-09,20.7,0\n2021-10,27.1,0\n2021-11,29.1,1\n2021-12,23.3,0\n2022-01,29.6,0\n2022-02,23.7,0\n2022-03,23.8,0\n2022-04,25.8,0\n2022-05,27.0,0\n2022-06,21.6,0\n2022-07,21.3,0\n2022-08,22.9,0\n2022-09,25.3,0\n2022-10,34.1,1\n2022-11,30.1,0\n2022-12,26.8,0\n2023-01,32.5,0\n2023-02,26.2,0\n2023-03,28.9,0\n2023-04,31.9,0\n2023-05,32.5,0\n2023-06,25.5,0\n2023-07,25.7,0\n2023-08,29.6,0\n2023-09,29.9,0\n2023-10,35.4,0\n2023-11,38.5,1\n2023-12,32.6,0\n2024-01,37.6,0\n2024-02,30.8,0\n2024-03,34.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: naive 0.27 seasonal 4.97\nfold 2: naive 1.30 seasonal 5.30\nfold 3: naive 2.30 seasonal 5.00\nfold 4: naive 0.63 seasonal 3.20\nfold 5: naive 1.10 seasonal 1.90\nmean naive: 1.12\nmean seasonal: 4.07\nwinner: naive",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,20.6,0\n2021-02,19.4,0\n2021-03,20.1,0\n2021-04,19.7,0\n2021-05,20.8,0\n2021-06,20.0,0\n2021-07,19.4,0\n2021-08,20.0,0\n2021-09,20.1,0\n2021-10,21.3,0\n2021-11,19.7,1\n2021-12,17.8,0\n2022-01,17.0,0\n2022-02,18.3,0\n2022-03,18.4,0\n2022-04,18.9,0\n2022-05,18.6,0\n2022-06,18.8,0\n2022-07,17.2,0\n2022-08,17.6,0\n2022-09,16.6,0\n2022-10,16.7,1\n2022-11,18.2,0\n2022-12,18.3,0\n2023-01,17.8,0\n2023-02,17.8,0\n2023-03,16.5,0\n2023-04,16.4,0\n2023-05,15.9,0\n2023-06,16.4,0\n2023-07,16.0,0\n2023-08,17.6,0\n2023-09,18.0,0\n2023-10,19.1,0\n2023-11,19.8,1\n2023-12,19.0,0\n2024-01,20.9,0\n2024-02,20.3,0\n2024-03,21.4,0\n2024-04,21.5,0\n2024-05,20.9,0\n2024-06,21.2,0\n2024-07,22.1,0\n2024-08,23.4,0\n2024-09,22.0,0\n2024-10,24.2,1\n2024-11,24.0,0\n2024-12,24.7,0\n2025-01,24.5,0\n2025-02,23.9,0\n2025-03,23.8,0\n2025-04,23.1,0\n2025-05,24.4,0\n2025-06,21.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: naive 7.93 seasonal 5.57\nfold 2: naive 3.80 seasonal 3.60\nfold 3: naive 4.37 seasonal 3.80\nfold 4: naive 3.77 seasonal 3.97\nfold 5: naive 4.87 seasonal 2.80\nmean naive: 4.95\nmean seasonal: 3.95\nwinner: seasonal",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-07,11.9,0\n2020-08,14.6,0\n2020-09,19.3,0\n2020-10,26.1,0\n2020-11,28.3,1\n2020-12,19.5,0\n2021-01,30.1,0\n2021-02,21.0,0\n2021-03,23.0,0\n2021-04,26.3,0\n2021-05,26.4,0\n2021-06,16.2,0\n2021-07,14.5,0\n2021-08,19.0,0\n2021-09,21.5,0\n2021-10,29.8,0\n2021-11,29.9,1\n2021-12,20.9,0\n2022-01,31.5,0\n2022-02,23.0,0\n2022-03,25.1,0\n2022-04,25.6,0\n2022-05,29.4,0\n2022-06,19.3,0\n2022-07,16.6,0\n2022-08,22.0,0\n2022-09,24.5,0\n2022-10,37.8,1\n2022-11,31.7,0\n2022-12,27.8,0\n2023-01,36.4,0\n2023-02,25.6,0\n2023-03,28.4,0\n2023-04,31.4,0\n2023-05,32.2,0\n2023-06,22.1,0\n2023-07,20.8,0\n2023-08,25.9,0\n2023-09,28.3,0\n2023-10,34.7,0\n2023-11,36.3,1\n2023-12,28.5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Five walk-forward folds give five fair head-to-heads; the means decide: mean naive: 3.55, mean seasonal: 3.83, winner: naive."
+    },
+    {
+     "test": 1,
+     "why": "Five walk-forward folds give five fair head-to-heads; the means decide: mean naive: 1.29, mean seasonal: 1.70, winner: naive."
+    },
+    {
+     "test": 2,
+     "why": "Five walk-forward folds give five fair head-to-heads; the means decide: mean naive: 4.17, mean seasonal: 2.24, winner: seasonal."
+    }
+   ],
+   "hints": {
+    "idea": "One test period can be lucky. Walking forward through several periods and averaging gives a steadier verdict, like cross-validation in 11.1.",
+    "approach": "last_year = y.shift(12) once. In each fold: naive error = y.iloc[te] - y.iloc[tr[-1]]; seasonal error = y.iloc[te] - last_year.iloc[te].",
+    "outline": "a, b = [], []; for i, (tr, te) in enumerate(tss.split(sales), 1): append both MAEs, print the fold line; then the means and the winner."
+   },
+   "tutorial": {
+    "steps": [
+     "last_year = y.shift(12).",
+     "Loop over the 5 folds of TimeSeriesSplit(n_splits=5, test_size=3).",
+     "naive MAE = np.mean(np.abs(y.iloc[te] - y.iloc[tr[-1]])); seasonal MAE = np.mean(np.abs(y.iloc[te] - last_year.iloc[te])).",
+     "Print each fold, then both means and the winner."
+    ],
+    "why": "This is backtesting: replaying the forecast as if it were made at five past dates. Planners trust a method that wins most past periods, not one lucky quarter."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import TimeSeriesSplit\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\nlast_year = y.shift(12)\ntss = TimeSeriesSplit(n_splits=5, test_size=3)\nnaive, seasonal = [], []\nfor i, (tr, te) in enumerate(tss.split(sales), start=1):\n    a = np.mean(np.abs(y.iloc[te] - y.iloc[tr[-1]]))\n    b = np.mean(np.abs(y.iloc[te] - last_year.iloc[te]))\n    naive.append(a)\n    seasonal.append(b)\n    print(f\"fold {i}: naive {a:.2f} seasonal {b:.2f}\")\nprint(f\"mean naive: {np.mean(naive):.2f}\")\nprint(f\"mean seasonal: {np.mean(seasonal):.2f}\")\nprint(\"winner: naive\" if np.mean(naive) < np.mean(seasonal) else \"winner: seasonal\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import TimeSeriesSplit\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\nlast_year = y.shift(12)\ntss = TimeSeriesSplit(n_splits=5, test_size=3)\n# in each fold: MAE of naive and of seasonal naive on the 3 test months\n"
+   },
+   "mistake": {
+    "text": "Using the last value of the whole series as the naive forecast in every fold.",
+    "why": "That value comes after the fold's test months. In each fold use y.iloc[tr[-1]], the last month you would have known."
+   }
+  },
+  {
+   "id": "ml-16-2-q7",
+   "display": "16.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "cross_val_score with time folds",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order. Features: X = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True) with cal = pd.to_datetime(sales[\"month\"]).dt.month (11 month columns, as in 2.4), plus a column X[\"t\"] = np.arange(len(sales)) (the month number 0, 1, 2, ...); target y = sales_lakh.\nScore LinearRegression() with cross_val_score(..., scoring=\"neg_mean_absolute_error\") twice: cv=TimeSeriesSplit(n_splits=4, test_size=6) and cv=KFold(n_splits=4, shuffle=True, random_state=0).\nPrint time folds: the four fold MAEs (2 decimals, separated by spaces), then time mean: <mean MAE> and shuffled mean: <mean MAE> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,25.3,0\n2021-02,17.6,0\n2021-03,20.3,0\n2021-04,22.1,0\n2021-05,23.0,0\n2021-06,16.8,0\n2021-07,16.4,0\n2021-08,18.7,0\n2021-09,19.5,0\n2021-10,25.8,0\n2021-11,28.0,1\n2021-12,22.1,0\n2022-01,28.6,0\n2022-02,21.1,0\n2022-03,23.5,0\n2022-04,24.5,0\n2022-05,26.1,0\n2022-06,21.3,0\n2022-07,20.3,0\n2022-08,23.3,0\n2022-09,25.2,0\n2022-10,33.4,1\n2022-11,28.4,0\n2022-12,24.6,0\n2023-01,30.6,0\n2023-02,25.3,0\n2023-03,26.8,0\n2023-04,27.6,0\n2023-05,28.6,0\n2023-06,22.8,0\n2023-07,22.9,0\n2023-08,25.8,0\n2023-09,28.2,0\n2023-10,32.4,0\n2023-11,34.5,1\n2023-12,28.9,0\n2024-01,35.7,0\n2024-02,28.3,0\n2024-03,29.4,0\n2024-04,31.5,0\n2024-05,33.0,0\n2024-06,25.7,0\n2024-07,24.9,0\n2024-08,28.4,0\n2024-09,29.7,0\n2024-10,38.3,1\n2024-11,33.6,0\n2024-12,32.1,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "time folds: 1.28 0.93 0.66 1.38\ntime mean: 1.06\nshuffled mean: 1.09",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,25.3,0\n2021-02,17.6,0\n2021-03,20.3,0\n2021-04,22.1,0\n2021-05,23.0,0\n2021-06,16.8,0\n2021-07,16.4,0\n2021-08,18.7,0\n2021-09,19.5,0\n2021-10,25.8,0\n2021-11,28.0,1\n2021-12,22.1,0\n2022-01,28.6,0\n2022-02,21.1,0\n2022-03,23.5,0\n2022-04,24.5,0\n2022-05,26.1,0\n2022-06,21.3,0\n2022-07,20.3,0\n2022-08,23.3,0\n2022-09,25.2,0\n2022-10,33.4,1\n2022-11,28.4,0\n2022-12,24.6,0\n2023-01,30.6,0\n2023-02,25.3,0\n2023-03,26.8,0\n2023-04,27.6,0\n2023-05,28.6,0\n2023-06,22.8,0\n2023-07,22.9,0\n2023-08,25.8,0\n2023-09,28.2,0\n2023-10,32.4,0\n2023-11,34.5,1\n2023-12,28.9,0\n2024-01,35.7,0\n2024-02,28.3,0\n2024-03,29.4,0\n2024-04,31.5,0\n2024-05,33.0,0\n2024-06,25.7,0\n2024-07,24.9,0\n2024-08,28.4,0\n2024-09,29.7,0\n2024-10,38.3,1\n2024-11,33.6,0\n2024-12,32.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "time folds: 0.99 3.00 0.74 1.88\ntime mean: 1.65\nshuffled mean: 1.56",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-01,25.6,0\n2019-02,18.3,0\n2019-03,18.7,0\n2019-04,21.2,0\n2019-05,23.1,0\n2019-06,19.5,0\n2019-07,18.0,0\n2019-08,20.6,0\n2019-09,21.8,0\n2019-10,28.5,1\n2019-11,24.1,0\n2019-12,21.9,0\n2020-01,30.6,0\n2020-02,22.6,0\n2020-03,21.6,0\n2020-04,24.0,0\n2020-05,26.3,0\n2020-06,19.5,0\n2020-07,20.5,0\n2020-08,23.4,0\n2020-09,22.7,0\n2020-10,29.2,0\n2020-11,30.8,1\n2020-12,26.4,0\n2021-01,29.2,0\n2021-02,23.8,0\n2021-03,26.0,0\n2021-04,29.9,0\n2021-05,31.1,0\n2021-06,23.8,0\n2021-07,25.3,0\n2021-08,28.8,0\n2021-09,29.7,0\n2021-10,33.8,0\n2021-11,36.0,1\n2021-12,28.0,0\n2022-01,35.2,0\n2022-02,29.6,0\n2022-03,28.7,0\n2022-04,29.7,0\n2022-05,33.8,0\n2022-06,26.1,0\n2022-07,22.4,0\n2022-08,26.9,0\n2022-09,30.3,0\n2022-10,39.6,1\n2022-11,34.1,0\n2022-12,30.3,0\n2023-01,38.4,0\n2023-02,31.6,0\n2023-03,33.3,0\n2023-04,34.7,0\n2023-05,36.1,0\n2023-06,29.4,0\n2023-07,28.1,0\n2023-08,30.9,0\n2023-09,31.2,0\n2023-10,38.2,0\n2023-11,38.7,1\n2023-12,31.6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "time folds: 8.78 2.04 1.32 0.92\ntime mean: 3.27\nshuffled mean: 0.92",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,25.3,0\n2021-02,17.7,0\n2021-03,20.6,0\n2021-04,22.5,0\n2021-05,23.6,0\n2021-06,17.5,0\n2021-07,17.3,0\n2021-08,19.8,0\n2021-09,20.7,0\n2021-10,27.1,0\n2021-11,29.5,1\n2021-12,23.8,0\n2022-01,30.4,0\n2022-02,23.1,0\n2022-03,25.6,0\n2022-04,26.7,0\n2022-05,28.5,0\n2022-06,23.9,0\n2022-07,23.0,0\n2022-08,26.2,0\n2022-09,28.2,0\n2022-10,36.6,1\n2022-11,31.7,0\n2022-12,28.1,0\n2023-01,34.2,0\n2023-02,29.1,0\n2023-03,30.7,0\n2023-04,31.6,0\n2023-05,32.8,0\n2023-06,27.1,0\n2023-07,27.4,0\n2023-08,30.5,0\n2023-09,33.0,0\n2023-10,37.4,0\n2023-11,39.6,1\n2023-12,34.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "time folds: 1.41 1.48 1.09 4.11\ntime mean: 2.02\nshuffled mean: 1.43",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-07,14.8,0\n2019-08,18.0,0\n2019-09,18.2,0\n2019-10,26.5,1\n2019-11,23.3,0\n2019-12,19.3,0\n2020-01,25.6,0\n2020-02,18.5,0\n2020-03,22.0,0\n2020-04,23.2,0\n2020-05,24.4,0\n2020-06,19.2,0\n2020-07,16.9,0\n2020-08,20.5,0\n2020-09,23.8,0\n2020-10,27.7,0\n2020-11,30.3,1\n2020-12,23.0,0\n2021-01,29.0,0\n2021-02,22.7,0\n2021-03,25.3,0\n2021-04,26.6,0\n2021-05,28.2,0\n2021-06,20.1,0\n2021-07,20.3,0\n2021-08,22.9,0\n2021-09,25.1,0\n2021-10,30.6,0\n2021-11,33.4,1\n2021-12,26.4,0\n2022-01,33.1,0\n2022-02,28.1,0\n2022-03,29.8,0\n2022-04,30.7,0\n2022-05,31.9,0\n2022-06,26.1,0\n2022-07,24.7,0\n2022-08,26.3,0\n2022-09,27.4,0\n2022-10,35.9,1\n2022-11,31.9,0\n2022-12,29.5,0\n2023-01,34.5,0\n2023-02,28.6,0\n2023-03,31.9,0\n2023-04,33.9,0\n2023-05,36.0,0\n2023-06,30.4,0\n2023-07,31.3,0\n2023-08,33.8,0\n2023-09,35.7,0\n2023-10,39.9,0\n2023-11,44.1,1\n2023-12,38.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "time folds: 1.18 1.44 1.09 1.39\ntime mean: 1.27\nshuffled mean: 1.22",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2018-01,24.4,0\n2018-02,19.1,0\n2018-03,21.0,0\n2018-04,21.6,0\n2018-05,23.9,0\n2018-06,17.5,0\n2018-07,15.8,0\n2018-08,19.0,0\n2018-09,19.4,0\n2018-10,26.1,0\n2018-11,27.9,1\n2018-12,21.3,0\n2019-01,27.9,0\n2019-02,19.6,0\n2019-03,21.1,0\n2019-04,23.0,0\n2019-05,24.5,0\n2019-06,17.5,0\n2019-07,17.6,0\n2019-08,21.8,0\n2019-09,24.7,0\n2019-10,32.7,1\n2019-11,28.1,0\n2019-12,24.9,0\n2020-01,30.6,0\n2020-02,25.1,0\n2020-03,27.6,0\n2020-04,29.3,0\n2020-05,30.4,0\n2020-06,23.9,0\n2020-07,22.6,0\n2020-08,25.9,0\n2020-09,27.6,0\n2020-10,33.3,0\n2020-11,35.9,1\n2020-12,27.5,0\n2021-01,33.8,0\n2021-02,27.6,0\n2021-03,29.4,0\n2021-04,30.8,0\n2021-05,32.4,0\n2021-06,26.0,0\n2021-07,24.6,0\n2021-08,27.7,0\n2021-09,29.4,0\n2021-10,33.7,0\n2021-11,34.9,1\n2021-12,29.6,0\n2022-01,35.2,0\n2022-02,28.6,0\n2022-03,31.8,0\n2022-04,34.5,0\n2022-05,34.6,0\n2022-06,27.3,0\n2022-07,27.4,0\n2022-08,31.5,0\n2022-09,33.8,0\n2022-10,42.8,1\n2022-11,37.8,0\n2022-12,34.6,0\n2023-01,40.1,0\n2023-02,32.8,0\n2023-03,32.8,0\n2023-04,36.3,0\n2023-05,37.5,0\n2023-06,29.6,0\n2023-07,29.7,0\n2023-08,33.0,0\n2023-09,35.1,0\n2023-10,41.3,0\n2023-11,45.0,1\n2023-12,37.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "time folds: 1.33 0.85 3.22 2.97\ntime mean: 2.09\nshuffled mean: 1.82",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-04,20.6,0\n2020-05,23.4,0\n2020-06,17.5,0\n2020-07,15.6,0\n2020-08,17.9,0\n2020-09,19.8,0\n2020-10,23.8,0\n2020-11,26.8,1\n2020-12,20.8,0\n2021-01,26.3,0\n2021-02,20.0,0\n2021-03,22.7,0\n2021-04,24.4,0\n2021-05,24.8,0\n2021-06,19.4,0\n2021-07,18.8,0\n2021-08,21.2,0\n2021-09,23.7,0\n2021-10,28.5,0\n2021-11,30.4,1\n2021-12,24.8,0\n2022-01,31.0,0\n2022-02,25.0,0\n2022-03,26.2,0\n2022-04,29.1,0\n2022-05,30.5,0\n2022-06,23.6,0\n2022-07,21.7,0\n2022-08,24.0,0\n2022-09,26.3,0\n2022-10,35.4,1\n2022-11,30.5,0\n2022-12,26.0,0\n2023-01,32.2,0\n2023-02,23.7,0\n2023-03,25.8,0\n2023-04,27.9,0\n2023-05,28.8,0\n2023-06,22.5,0\n2023-07,23.0,0\n2023-08,25.5,0\n2023-09,25.4,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same model, the same metric; only the folds differ. The time folds score real forecasts of unseen future months: time folds: 1.28 0.93 0.66 1.38, time mean: 1.06, shuffled mean: 1.09."
+    },
+    {
+     "test": 1,
+     "why": "The same model, the same metric; only the folds differ. The time folds score real forecasts of unseen future months: time folds: 0.99 3.00 0.74 1.88, time mean: 1.65, shuffled mean: 1.56."
+    },
+    {
+     "test": 2,
+     "why": "The same model, the same metric; only the folds differ. The time folds score real forecasts of unseen future months: time folds: 8.78 2.04 1.32 0.92, time mean: 3.27, shuffled mean: 0.92."
+    }
+   ],
+   "hints": {
+    "idea": "cross_val_score takes any cv object. Give it TimeSeriesSplit and every fold becomes an honest forecast test.",
+    "approach": "Build X as given. s = cross_val_score(LinearRegression(), X, y, cv=TimeSeriesSplit(n_splits=4, test_size=6), scoring=\"neg_mean_absolute_error\"); the MAEs are -s.",
+    "outline": "time = -cross_val_score(..., cv=TimeSeriesSplit(...)); shuf = -cross_val_score(..., cv=KFold(...)); print the list and both means."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the 11 month columns with get_dummies and add t.",
+     "cross_val_score with cv=TimeSeriesSplit(n_splits=4, test_size=6) and the MAE scoring; flip the sign.",
+     "Again with KFold(n_splits=4, shuffle=True, random_state=0).",
+     "Print the four time-fold MAEs and both means."
+    ],
+    "why": "The month columns carry the season and t the trend, so this is 16.1's decomposition as a regression. The shuffled mean usually looks better or different because it fills gaps between known months instead of forecasting; only the time folds answer the shop's question."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\ncal = pd.to_datetime(sales[\"month\"]).dt.month\nX = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True)\nX[\"t\"] = np.arange(len(sales))\nfrom sklearn.model_selection import KFold, TimeSeriesSplit, cross_val_score\n\ntime = -cross_val_score(LinearRegression(), X, y, cv=TimeSeriesSplit(n_splits=4, test_size=6), scoring=\"neg_mean_absolute_error\")\nshuf = -cross_val_score(LinearRegression(), X, y, cv=KFold(n_splits=4, shuffle=True, random_state=0), scoring=\"neg_mean_absolute_error\")\nprint(\"time folds:\", \" \".join(f\"{v:.2f}\" for v in time))\nprint(f\"time mean: {time.mean():.2f}\")\nprint(f\"shuffled mean: {shuf.mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\ncal = pd.to_datetime(sales[\"month\"]).dt.month\nX = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True)\nX[\"t\"] = np.arange(len(sales))\n# cross_val_score twice: TimeSeriesSplit(n_splits=4, test_size=6) and KFold(n_splits=4, shuffle=True, random_state=0)\n"
+   },
+   "mistake": {
+    "text": "Passing cv=4 for a time series.",
+    "why": "cv=4 makes plain KFold folds (unshuffled but still testing early months with later months in training). Pass a TimeSeriesSplit object."
+   }
+  },
+  {
+   "id": "ml-16-2-q8",
+   "display": "16.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Orders go out two months early",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order. Godavari Stores must order stock two months ahead, so the forecast for a month is made with data that ends two months before it.\nTimeSeriesSplit(..., gap=2) leaves 2 months out between the training and test rows. For gap in 0 and 2, use TimeSeriesSplit(n_splits=4, test_size=3, gap=gap) and the naive forecast (every test month gets the last training value); average the 4 fold MAEs.\nFor gap 2 also print each fold's line: fold <i>: last known <last training month> first forecast <first test month>. Then print gap 0 MAE: <mean> and gap 2 MAE: <mean> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,25.7,0\n2021-02,18.8,0\n2021-03,19.7,0\n2021-04,22.0,0\n2021-05,24.2,0\n2021-06,17.3,0\n2021-07,17.2,0\n2021-08,19.0,0\n2021-09,19.6,0\n2021-10,24.2,0\n2021-11,27.7,1\n2021-12,21.8,0\n2022-01,25.7,0\n2022-02,19.9,0\n2022-03,21.6,0\n2022-04,23.8,0\n2022-05,25.5,0\n2022-06,19.4,0\n2022-07,18.7,0\n2022-08,20.8,0\n2022-09,22.5,0\n2022-10,31.2,1\n2022-11,27.0,0\n2022-12,26.0,0\n2023-01,30.5,0\n2023-02,23.4,0\n2023-03,25.6,0\n2023-04,28.0,0\n2023-05,28.4,0\n2023-06,21.7,0\n2023-07,21.3,0\n2023-08,23.6,0\n2023-09,25.7,0\n2023-10,31.1,0\n2023-11,35.7,1\n2023-12,29.1,0\n2024-01,35.5,0\n2024-02,29.4,0\n2024-03,32.2,0\n2024-04,34.0,0\n2024-05,33.2,0\n2024-06,25.9,0\n2024-07,24.9,0\n2024-08,27.4,0\n2024-09,30.2,0\n2024-10,39.3,1\n2024-11,35.9,0\n2024-12,32.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "fold 1: last known 2023-10 first forecast 2024-01\nfold 2: last known 2024-01 first forecast 2024-04\nfold 3: last known 2024-04 first forecast 2024-07\nfold 4: last known 2024-07 first forecast 2024-10\ngap 0 MAE: 3.58\ngap 2 MAE: 6.11",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,25.7,0\n2021-02,18.8,0\n2021-03,19.7,0\n2021-04,22.0,0\n2021-05,24.2,0\n2021-06,17.3,0\n2021-07,17.2,0\n2021-08,19.0,0\n2021-09,19.6,0\n2021-10,24.2,0\n2021-11,27.7,1\n2021-12,21.8,0\n2022-01,25.7,0\n2022-02,19.9,0\n2022-03,21.6,0\n2022-04,23.8,0\n2022-05,25.5,0\n2022-06,19.4,0\n2022-07,18.7,0\n2022-08,20.8,0\n2022-09,22.5,0\n2022-10,31.2,1\n2022-11,27.0,0\n2022-12,26.0,0\n2023-01,30.5,0\n2023-02,23.4,0\n2023-03,25.6,0\n2023-04,28.0,0\n2023-05,28.4,0\n2023-06,21.7,0\n2023-07,21.3,0\n2023-08,23.6,0\n2023-09,25.7,0\n2023-10,31.1,0\n2023-11,35.7,1\n2023-12,29.1,0\n2024-01,35.5,0\n2024-02,29.4,0\n2024-03,32.2,0\n2024-04,34.0,0\n2024-05,33.2,0\n2024-06,25.9,0\n2024-07,24.9,0\n2024-08,27.4,0\n2024-09,30.2,0\n2024-10,39.3,1\n2024-11,35.9,0\n2024-12,32.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: last known 2021-10 first forecast 2022-01\nfold 2: last known 2022-01 first forecast 2022-04\nfold 3: last known 2022-04 first forecast 2022-07\nfold 4: last known 2022-07 first forecast 2022-10\ngap 0 MAE: 3.92\ngap 2 MAE: 4.51",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-01,24.7,0\n2020-02,18.1,0\n2020-03,21.0,0\n2020-04,22.8,0\n2020-05,22.8,0\n2020-06,18.1,0\n2020-07,16.6,0\n2020-08,20.5,0\n2020-09,22.6,0\n2020-10,27.4,0\n2020-11,28.2,1\n2020-12,21.7,0\n2021-01,29.4,0\n2021-02,21.9,0\n2021-03,23.7,0\n2021-04,25.4,0\n2021-05,27.2,0\n2021-06,22.4,0\n2021-07,22.6,0\n2021-08,26.2,0\n2021-09,27.9,0\n2021-10,30.8,0\n2021-11,32.5,1\n2021-12,26.0,0\n2022-01,33.5,0\n2022-02,27.8,0\n2022-03,28.7,0\n2022-04,31.2,0\n2022-05,33.6,0\n2022-06,26.7,0\n2022-07,26.3,0\n2022-08,30.6,0\n2022-09,31.2,0\n2022-10,38.8,1\n2022-11,37.3,0\n2022-12,34.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: last known 2023-01 first forecast 2023-04\nfold 2: last known 2023-04 first forecast 2023-07\nfold 3: last known 2023-07 first forecast 2023-10\nfold 4: last known 2023-10 first forecast 2024-01\ngap 0 MAE: 3.46\ngap 2 MAE: 5.09",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-04,21.6,0\n2019-05,23.7,0\n2019-06,16.9,0\n2019-07,16.7,0\n2019-08,20.1,0\n2019-09,19.5,0\n2019-10,26.7,1\n2019-11,23.3,0\n2019-12,19.4,0\n2020-01,25.7,0\n2020-02,21.0,0\n2020-03,22.9,0\n2020-04,25.0,0\n2020-05,25.9,0\n2020-06,19.9,0\n2020-07,18.7,0\n2020-08,21.5,0\n2020-09,23.9,0\n2020-10,28.1,0\n2020-11,29.8,1\n2020-12,25.1,0\n2021-01,31.4,0\n2021-02,26.0,0\n2021-03,26.1,0\n2021-04,28.6,0\n2021-05,31.1,0\n2021-06,23.9,0\n2021-07,22.6,0\n2021-08,26.3,0\n2021-09,28.1,0\n2021-10,33.4,0\n2021-11,35.0,1\n2021-12,27.9,0\n2022-01,33.7,0\n2022-02,26.4,0\n2022-03,28.5,0\n2022-04,31.3,0\n2022-05,31.3,0\n2022-06,26.3,0\n2022-07,24.3,0\n2022-08,28.4,0\n2022-09,30.9,0\n2022-10,39.1,1\n2022-11,34.9,0\n2022-12,31.8,0\n2023-01,36.3,0\n2023-02,29.9,0\n2023-03,32.3,0\n2023-04,34.4,0\n2023-05,34.6,0\n2023-06,28.0,0\n2023-07,27.0,0\n2023-08,29.1,0\n2023-09,31.1,0\n2023-10,37.0,0\n2023-11,40.1,1\n2023-12,31.9,0\n2024-01,37.9,0\n2024-02,33.0,0\n2024-03,36.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: last known 2023-07 first forecast 2023-10\nfold 2: last known 2023-10 first forecast 2024-01\nfold 3: last known 2024-01 first forecast 2024-04\nfold 4: last known 2024-04 first forecast 2024-07\ngap 0 MAE: 2.96\ngap 2 MAE: 4.47",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-06,17.2,0\n2021-07,15.7,0\n2021-08,19.5,0\n2021-09,20.4,0\n2021-10,25.5,0\n2021-11,27.4,1\n2021-12,20.3,0\n2022-01,28.1,0\n2022-02,21.0,0\n2022-03,21.6,0\n2022-04,23.7,0\n2022-05,25.7,0\n2022-06,18.0,0\n2022-07,18.4,0\n2022-08,21.7,0\n2022-09,23.2,0\n2022-10,30.7,1\n2022-11,26.2,0\n2022-12,22.8,0\n2023-01,30.6,0\n2023-02,24.6,0\n2023-03,26.2,0\n2023-04,28.2,0\n2023-05,28.7,0\n2023-06,21.8,0\n2023-07,20.8,0\n2023-08,21.7,0\n2023-09,25.5,0\n2023-10,30.5,0\n2023-11,33.2,1\n2023-12,26.1,0\n2024-01,31.3,0\n2024-02,26.3,0\n2024-03,27.5,0\n2024-04,28.8,0\n2024-05,29.8,0\n2024-06,24.1,0\n2024-07,23.6,0\n2024-08,27.1,0\n2024-09,29.0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: last known 2022-04 first forecast 2022-07\nfold 2: last known 2022-07 first forecast 2022-10\nfold 3: last known 2022-10 first forecast 2023-01\nfold 4: last known 2023-01 first forecast 2023-04\ngap 0 MAE: 4.38\ngap 2 MAE: 6.41",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-01,27.4,0\n2019-02,17.5,0\n2019-03,20.1,0\n2019-04,23.5,0\n2019-05,25.7,0\n2019-06,14.7,0\n2019-07,14.3,0\n2019-08,20.0,0\n2019-09,21.4,0\n2019-10,31.9,1\n2019-11,26.8,0\n2019-12,23.0,0\n2020-01,31.4,0\n2020-02,21.3,0\n2020-03,22.3,0\n2020-04,26.4,0\n2020-05,29.5,0\n2020-06,20.4,0\n2020-07,17.7,0\n2020-08,20.9,0\n2020-09,23.0,0\n2020-10,28.4,0\n2020-11,31.1,1\n2020-12,23.4,0\n2021-01,32.2,0\n2021-02,23.1,0\n2021-03,27.2,0\n2021-04,30.6,0\n2021-05,31.6,0\n2021-06,23.1,0\n2021-07,19.9,0\n2021-08,23.2,0\n2021-09,26.1,0\n2021-10,31.0,0\n2021-11,34.0,1\n2021-12,25.6,0\n2022-01,34.0,0\n2022-02,26.3,0\n2022-03,30.0,0\n2022-04,31.4,0\n2022-05,33.2,0\n2022-06,24.4,0\n2022-07,24.1,0\n2022-08,27.9,0\n2022-09,30.5,0\n2022-10,40.2,1\n2022-11,34.8,0\n2022-12,29.0,0\n2023-01,39.2,0\n2023-02,30.2,0\n2023-03,32.7,0\n2023-04,35.3,0\n2023-05,38.4,0\n2023-06,28.9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: last known 2022-08 first forecast 2022-11\nfold 2: last known 2022-11 first forecast 2023-02\nfold 3: last known 2023-02 first forecast 2023-05\nfold 4: last known 2023-05 first forecast 2023-08\ngap 0 MAE: 2.46\ngap 2 MAE: 2.39",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-02,19.3,0\n2020-03,19.6,0\n2020-04,21.8,0\n2020-05,21.7,0\n2020-06,19.4,0\n2020-07,18.7,0\n2020-08,21.1,0\n2020-09,22.6,0\n2020-10,25.7,0\n2020-11,29.1,1\n2020-12,24.7,0\n2021-01,27.8,0\n2021-02,24.6,0\n2021-03,26.1,0\n2021-04,28.0,0\n2021-05,28.6,0\n2021-06,25.5,0\n2021-07,25.4,0\n2021-08,27.6,0\n2021-09,28.9,0\n2021-10,31.1,0\n2021-11,33.5,1\n2021-12,29.7,0\n2022-01,33.5,0\n2022-02,30.4,0\n2022-03,33.2,0\n2022-04,32.3,0\n2022-05,34.2,0\n2022-06,30.2,0\n2022-07,30.7,0\n2022-08,32.9,0\n2022-09,34.9,0\n2022-10,40.8,1\n2022-11,37.6,0\n2022-12,36.3,0\n2023-01,39.0,0\n2023-02,37.1,0\n2023-03,38.5,0\n2023-04,40.3,0\n2023-05,42.0,0\n2023-06,37.3,0\n2023-07,38.5,0\n2023-08,40.6,0\n2023-09,41.1,0\n2023-10,43.6,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With the gap the newest value the forecast may use is two months older, so the naive forecast usually misses more: gap 0 MAE: 3.58, gap 2 MAE: 6.11."
+    },
+    {
+     "test": 1,
+     "why": "With the gap the newest value the forecast may use is two months older, so the naive forecast usually misses more: gap 0 MAE: 3.92, gap 2 MAE: 4.51."
+    },
+    {
+     "test": 2,
+     "why": "With the gap the newest value the forecast may use is two months older, so the naive forecast usually misses more: gap 0 MAE: 3.46, gap 2 MAE: 5.09."
+    }
+   ],
+   "hints": {
+    "idea": "A test must copy real use. If the order is placed two months early, the last two months before the target are not known yet, so the evaluation must leave them out.",
+    "approach": "TimeSeriesSplit(n_splits=4, test_size=3, gap=2) drops the 2 rows after each training part. The naive forecast is still y.iloc[tr[-1]].",
+    "outline": "for gap in (0, 2): loop over the folds, collect MAEs, and for gap 2 print the fold lines; then print both means."
+   },
+   "tutorial": {
+    "steps": [
+     "Loop over gap in (0, 2).",
+     "tss = TimeSeriesSplit(n_splits=4, test_size=3, gap=gap).",
+     "In each fold the forecast is y.iloc[tr[-1]]; the MAE is over the 3 test months. For gap 2 print the last known and first forecast months.",
+     "Print the two mean MAEs."
+    ],
+    "why": "gap is how far ahead you really forecast. Testing one-month-ahead forecasts when the business needs two-months-ahead ones gives a score that is too hopeful."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import TimeSeriesSplit\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\nmeans = {}\nfor gap in (0, 2):\n    tss = TimeSeriesSplit(n_splits=4, test_size=3, gap=gap)\n    maes = []\n    for i, (tr, te) in enumerate(tss.split(sales), start=1):\n        maes.append(np.mean(np.abs(y.iloc[te] - y.iloc[tr[-1]])))\n        if gap == 2:\n            print(f\"fold {i}: last known {sales['month'].iloc[tr[-1]]} first forecast {sales['month'].iloc[te[0]]}\")\n    means[gap] = np.mean(maes)\nprint(f\"gap 0 MAE: {means[0]:.2f}\")\nprint(f\"gap 2 MAE: {means[2]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import TimeSeriesSplit\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\n# for gap in 0 and 2: TimeSeriesSplit(n_splits=4, test_size=3, gap=gap) and the naive forecast\n"
+   },
+   "mistake": {
+    "text": "Testing next-month forecasts when the decision needs a two-month lead.",
+    "why": "The score then uses data the shop will not have when it orders. Set gap to the lead time."
+   }
+  },
+  {
+   "id": "ml-16-2-q9",
+   "display": "16.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "One step at a time",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order. The input is a whole number k.\nFeatures: X = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True) with cal = pd.to_datetime(sales[\"month\"]).dt.month (11 month columns, as in 2.4), plus a column X[\"t\"] = np.arange(len(sales)) (the month number 0, 1, 2, ...); target y = sales_lakh.\nWalk forward one month at a time over the last k months: for each of those rows i, fit a new LinearRegression() on all rows before i (X.iloc[:i], y.iloc[:i]) and predict row i. This is TimeSeriesSplit(n_splits=k, test_size=1).\nPrint one line per month: <month> actual <sales> forecast <forecast> (2 decimals), then MAE: <mean absolute error of the k forecasts> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,24.4,0\n2021-02,19.1,0\n2021-03,19.8,0\n2021-04,22.9,0\n2021-05,23.1,0\n2021-06,16.5,0\n2021-07,16.3,0\n2021-08,19.4,0\n2021-09,21.0,0\n2021-10,25.8,0\n2021-11,27.6,1\n2021-12,20.2,0\n2022-01,26.9,0\n2022-02,21.2,0\n2022-03,23.6,0\n2022-04,25.3,0\n2022-05,25.5,0\n2022-06,19.6,0\n2022-07,18.9,0\n2022-08,22.5,0\n2022-09,23.6,0\n2022-10,32.3,1\n2022-11,28.1,0\n2022-12,24.3,0\n2023-01,31.0,0\n2023-02,24.3,0\n2023-03,26.3,0\n2023-04,27.5,0\n2023-05,28.1,0\n2023-06,21.9,0\n2023-07,21.9,0\n2023-08,25.9,0\n2023-09,25.9,0\n2023-10,32.4,0\n2023-11,34.4,1\n2023-12,27.2,0\n2024-01,34.2,0\n2024-02,27.3,0\n2024-03,29.1,0\n2024-04,31.9,0\n2024-05,32.6,0\n2024-06,25.5,0\n2024-07,26.1,0\n2024-08,29.5,0\n2024-09,30.0,0\n2024-10,37.5,1\n2024-11,34.7,0\n2024-12,30.8,0\n"
+   },
+   "tests": [
+    {
+     "in": "4\n",
+     "out": "2024-09 actual 30.00 forecast 29.71\n2024-10 actual 37.50 forecast 36.39\n2024-11 actual 34.70 forecast 36.32\n2024-12 actual 30.80 forecast 30.10\nMAE: 0.93",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,24.4,0\n2021-02,19.1,0\n2021-03,19.8,0\n2021-04,22.9,0\n2021-05,23.1,0\n2021-06,16.5,0\n2021-07,16.3,0\n2021-08,19.4,0\n2021-09,21.0,0\n2021-10,25.8,0\n2021-11,27.6,1\n2021-12,20.2,0\n2022-01,26.9,0\n2022-02,21.2,0\n2022-03,23.6,0\n2022-04,25.3,0\n2022-05,25.5,0\n2022-06,19.6,0\n2022-07,18.9,0\n2022-08,22.5,0\n2022-09,23.6,0\n2022-10,32.3,1\n2022-11,28.1,0\n2022-12,24.3,0\n2023-01,31.0,0\n2023-02,24.3,0\n2023-03,26.3,0\n2023-04,27.5,0\n2023-05,28.1,0\n2023-06,21.9,0\n2023-07,21.9,0\n2023-08,25.9,0\n2023-09,25.9,0\n2023-10,32.4,0\n2023-11,34.4,1\n2023-12,27.2,0\n2024-01,34.2,0\n2024-02,27.3,0\n2024-03,29.1,0\n2024-04,31.9,0\n2024-05,32.6,0\n2024-06,25.5,0\n2024-07,26.1,0\n2024-08,29.5,0\n2024-09,30.0,0\n2024-10,37.5,1\n2024-11,34.7,0\n2024-12,30.8,0\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "2023-07 actual 27.40 forecast 28.36\n2023-08 actual 31.00 forecast 30.58\n2023-09 actual 33.10 forecast 32.60\n2023-10 actual 38.00 forecast 38.85\n2023-11 actual 42.10 forecast 38.09\n2023-12 actual 34.00 forecast 32.76\nMAE: 1.33",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-01,26.0,0\n2019-02,19.4,0\n2019-03,20.5,0\n2019-04,22.7,0\n2019-05,22.8,0\n2019-06,18.2,0\n2019-07,16.5,0\n2019-08,20.2,0\n2019-09,22.5,0\n2019-10,29.2,1\n2019-11,24.8,0\n2019-12,19.9,0\n2020-01,26.5,0\n2020-02,21.2,0\n2020-03,24.5,0\n2020-04,25.7,0\n2020-05,26.6,0\n2020-06,21.5,0\n2020-07,21.2,0\n2020-08,22.3,0\n2020-09,24.7,0\n2020-10,29.6,0\n2020-11,32.2,1\n2020-12,25.8,0\n2021-01,33.4,0\n2021-02,24.6,0\n2021-03,26.6,0\n2021-04,28.7,0\n2021-05,29.9,0\n2021-06,23.0,0\n2021-07,24.4,0\n2021-08,26.4,0\n2021-09,28.2,0\n2021-10,32.0,0\n2021-11,34.9,1\n2021-12,27.6,0\n2022-01,31.6,0\n2022-02,25.7,0\n2022-03,26.6,0\n2022-04,29.2,0\n2022-05,30.9,0\n2022-06,24.8,0\n2022-07,24.7,0\n2022-08,27.0,0\n2022-09,28.5,0\n2022-10,38.0,1\n2022-11,34.0,0\n2022-12,30.6,0\n2023-01,35.2,0\n2023-02,29.6,0\n2023-03,32.2,0\n2023-04,34.0,0\n2023-05,36.7,0\n2023-06,28.6,0\n2023-07,27.4,0\n2023-08,31.0,0\n2023-09,33.1,0\n2023-10,38.0,0\n2023-11,42.1,1\n2023-12,34.0,0\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "2023-10 actual 37.30 forecast 37.92\n2023-11 actual 39.50 forecast 37.72\n2023-12 actual 32.80 forecast 32.04\nMAE: 1.05",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,25.0,0\n2021-02,17.2,0\n2021-03,20.2,0\n2021-04,22.1,0\n2021-05,24.9,0\n2021-06,19.9,0\n2021-07,17.1,0\n2021-08,21.3,0\n2021-09,23.3,0\n2021-10,27.8,0\n2021-11,30.4,1\n2021-12,24.0,0\n2022-01,29.3,0\n2022-02,23.8,0\n2022-03,24.9,0\n2022-04,26.9,0\n2022-05,29.2,0\n2022-06,23.7,0\n2022-07,21.9,0\n2022-08,25.0,0\n2022-09,26.0,0\n2022-10,34.4,1\n2022-11,31.5,0\n2022-12,26.3,0\n2023-01,35.5,0\n2023-02,30.1,0\n2023-03,30.9,0\n2023-04,30.5,0\n2023-05,33.4,0\n2023-06,27.1,0\n2023-07,25.9,0\n2023-08,30.0,0\n2023-09,31.2,0\n2023-10,37.3,0\n2023-11,39.5,1\n2023-12,32.8,0\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "2024-07 actual 26.10 forecast 25.13\n2024-08 actual 29.50 forecast 28.76\n2024-09 actual 30.00 forecast 29.71\n2024-10 actual 37.50 forecast 36.39\n2024-11 actual 34.70 forecast 36.32\n2024-12 actual 30.80 forecast 30.10\nMAE: 0.90",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,24.4,0\n2021-02,19.1,0\n2021-03,19.8,0\n2021-04,22.9,0\n2021-05,23.1,0\n2021-06,16.5,0\n2021-07,16.3,0\n2021-08,19.4,0\n2021-09,21.0,0\n2021-10,25.8,0\n2021-11,27.6,1\n2021-12,20.2,0\n2022-01,26.9,0\n2022-02,21.2,0\n2022-03,23.6,0\n2022-04,25.3,0\n2022-05,25.5,0\n2022-06,19.6,0\n2022-07,18.9,0\n2022-08,22.5,0\n2022-09,23.6,0\n2022-10,32.3,1\n2022-11,28.1,0\n2022-12,24.3,0\n2023-01,31.0,0\n2023-02,24.3,0\n2023-03,26.3,0\n2023-04,27.5,0\n2023-05,28.1,0\n2023-06,21.9,0\n2023-07,21.9,0\n2023-08,25.9,0\n2023-09,25.9,0\n2023-10,32.4,0\n2023-11,34.4,1\n2023-12,27.2,0\n2024-01,34.2,0\n2024-02,27.3,0\n2024-03,29.1,0\n2024-04,31.9,0\n2024-05,32.6,0\n2024-06,25.5,0\n2024-07,26.1,0\n2024-08,29.5,0\n2024-09,30.0,0\n2024-10,37.5,1\n2024-11,34.7,0\n2024-12,30.8,0\n"
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "2023-08 actual 31.30 forecast 30.06\n2023-09 actual 33.20 forecast 32.13\n2023-10 actual 39.90 forecast 37.60\n2023-11 actual 43.20 forecast 37.82\n2023-12 actual 36.50 forecast 33.43\nMAE: 2.61",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-07,15.0,0\n2019-08,18.7,0\n2019-09,21.3,0\n2019-10,27.3,1\n2019-11,22.8,0\n2019-12,20.3,0\n2020-01,26.2,0\n2020-02,20.6,0\n2020-03,20.7,0\n2020-04,23.2,0\n2020-05,25.0,0\n2020-06,18.9,0\n2020-07,17.4,0\n2020-08,21.0,0\n2020-09,21.4,0\n2020-10,26.8,0\n2020-11,30.4,1\n2020-12,24.8,0\n2021-01,30.8,0\n2021-02,23.4,0\n2021-03,25.1,0\n2021-04,25.9,0\n2021-05,28.0,0\n2021-06,19.9,0\n2021-07,20.3,0\n2021-08,22.6,0\n2021-09,25.0,0\n2021-10,30.0,0\n2021-11,33.9,1\n2021-12,25.9,0\n2022-01,31.5,0\n2022-02,25.8,0\n2022-03,28.3,0\n2022-04,30.1,0\n2022-05,30.6,0\n2022-06,25.4,0\n2022-07,23.5,0\n2022-08,27.6,0\n2022-09,30.1,0\n2022-10,35.3,1\n2022-11,32.6,0\n2022-12,29.9,0\n2023-01,35.4,0\n2023-02,28.4,0\n2023-03,29.5,0\n2023-04,32.4,0\n2023-05,34.3,0\n2023-06,28.7,0\n2023-07,28.3,0\n2023-08,31.3,0\n2023-09,33.2,0\n2023-10,39.9,0\n2023-11,43.2,1\n2023-12,36.5,0\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "2023-06 actual 24.50 forecast 24.22\n2023-07 actual 22.70 forecast 24.05\n2023-08 actual 26.80 forecast 27.30\n2023-09 actual 29.20 forecast 27.76\nMAE: 0.89",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-04,21.3,0\n2020-05,23.4,0\n2020-06,16.3,0\n2020-07,15.9,0\n2020-08,18.9,0\n2020-09,19.9,0\n2020-10,23.9,0\n2020-11,26.3,1\n2020-12,20.1,0\n2021-01,29.5,0\n2021-02,21.0,0\n2021-03,24.0,0\n2021-04,24.5,0\n2021-05,25.1,0\n2021-06,17.8,0\n2021-07,18.9,0\n2021-08,21.7,0\n2021-09,23.4,0\n2021-10,24.7,0\n2021-11,29.9,1\n2021-12,23.1,0\n2022-01,31.1,0\n2022-02,24.0,0\n2022-03,25.8,0\n2022-04,28.5,0\n2022-05,29.3,0\n2022-06,22.2,0\n2022-07,20.9,0\n2022-08,25.2,0\n2022-09,24.0,0\n2022-10,30.3,1\n2022-11,30.2,0\n2022-12,26.5,0\n2023-01,32.8,0\n2023-02,27.2,0\n2023-03,29.2,0\n2023-04,29.9,0\n2023-05,31.5,0\n2023-06,24.5,0\n2023-07,22.7,0\n2023-08,26.8,0\n2023-09,29.2,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each month is forecast by a model that knew only the months before it, just as it would run in the shop: MAE: 0.93."
+    },
+    {
+     "test": 1,
+     "why": "Each month is forecast by a model that knew only the months before it, just as it would run in the shop: MAE: 1.33."
+    },
+    {
+     "test": 2,
+     "why": "Each month is forecast by a model that knew only the months before it, just as it would run in the shop: MAE: 1.05."
+    }
+   ],
+   "hints": {
+    "idea": "In real use the model is refitted every month with the newest month added. Walking forward one step at a time tests exactly that.",
+    "approach": "for i in range(len(sales) - k, len(sales)): model = LinearRegression().fit(X.iloc[:i], y.iloc[:i]); f = model.predict(X.iloc[[i]])[0].",
+    "outline": "loop over the last k positions, fit on the rows before, predict the row, print the line, collect abs errors; print the MAE."
+   },
+   "tutorial": {
+    "steps": [
+     "Build X (month columns and t) and y.",
+     "Loop i over the last k row positions.",
+     "Fit LinearRegression on X.iloc[:i], y.iloc[:i]; predict X.iloc[[i]] (double brackets keep it a table).",
+     "Print month, actual and forecast; collect the absolute error.",
+     "Print the MAE."
+    ],
+    "why": "One-step walk-forward uses every month for training as soon as it is known, so it is the fairest test of a model that is refitted monthly. It is costly for big models (one fit per month), cheap here."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\ncal = pd.to_datetime(sales[\"month\"]).dt.month\nX = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True)\nX[\"t\"] = np.arange(len(sales))\nk = int(input())\nerrors = []\nfor i in range(len(sales) - k, len(sales)):\n    model = LinearRegression().fit(X.iloc[:i], y.iloc[:i])\n    f = model.predict(X.iloc[[i]])[0]\n    errors.append(abs(y.iloc[i] - f))\n    print(f\"{sales['month'].iloc[i]} actual {y.iloc[i]:.2f} forecast {f:.2f}\")\nprint(f\"MAE: {np.mean(errors):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\ncal = pd.to_datetime(sales[\"month\"]).dt.month\nX = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True)\nX[\"t\"] = np.arange(len(sales))\nk = int(input())\n# for each of the last k rows: fit on the rows before it, predict it\n"
+   },
+   "mistake": {
+    "text": "Fitting once on all rows and then \"forecasting\" the last k.",
+    "why": "Those months were in the training rows, so the model already saw the answers. Refit on the rows before each month."
+   }
+  },
+  {
+   "id": "ml-16-2-q10",
+   "display": "16.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A feature that peeks at this month",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are in time order.\nBuild two features in one table d: leaky = y.rolling(3).mean() (the mean of this month and the 2 before: it contains the very month we want to forecast) and honest = y.shift(1).rolling(3).mean() (the 3 months before this one), plus the target y = sales_lakh. Drop rows with an empty value (dropna), then hold out the last 12 rows of d as the test part.\nFor each feature alone, fit LinearRegression() on the training rows and work out the test MAE. Print leaky MAE: <mae> and honest MAE: <mae> (2 decimals), then leak hides: <honest - leaky> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,24.2,0\n2021-02,18.3,0\n2021-03,20.7,0\n2021-04,23.1,0\n2021-05,24.1,0\n2021-06,17.2,0\n2021-07,17.1,0\n2021-08,19.4,0\n2021-09,21.6,0\n2021-10,25.6,0\n2021-11,27.5,1\n2021-12,22.1,0\n2022-01,27.9,0\n2022-02,22.4,0\n2022-03,24.5,0\n2022-04,26.3,0\n2022-05,26.6,0\n2022-06,21.9,0\n2022-07,19.6,0\n2022-08,21.5,0\n2022-09,22.9,0\n2022-10,31.2,1\n2022-11,29.2,0\n2022-12,24.9,0\n2023-01,29.2,0\n2023-02,25.2,0\n2023-03,26.9,0\n2023-04,30.2,0\n2023-05,30.4,0\n2023-06,22.8,0\n2023-07,22.6,0\n2023-08,26.0,0\n2023-09,28.1,0\n2023-10,31.4,0\n2023-11,33.6,1\n2023-12,27.4,0\n2024-01,34.0,0\n2024-02,27.3,0\n2024-03,30.0,0\n2024-04,30.4,0\n2024-05,31.6,0\n2024-06,27.2,0\n2024-07,26.8,0\n2024-08,29.0,0\n2024-09,28.8,0\n2024-10,36.6,1\n2024-11,32.8,0\n2024-12,29.6,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "leaky MAE: 1.83\nhonest MAE: 2.95\nleak hides: 1.13",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,24.2,0\n2021-02,18.3,0\n2021-03,20.7,0\n2021-04,23.1,0\n2021-05,24.1,0\n2021-06,17.2,0\n2021-07,17.1,0\n2021-08,19.4,0\n2021-09,21.6,0\n2021-10,25.6,0\n2021-11,27.5,1\n2021-12,22.1,0\n2022-01,27.9,0\n2022-02,22.4,0\n2022-03,24.5,0\n2022-04,26.3,0\n2022-05,26.6,0\n2022-06,21.9,0\n2022-07,19.6,0\n2022-08,21.5,0\n2022-09,22.9,0\n2022-10,31.2,1\n2022-11,29.2,0\n2022-12,24.9,0\n2023-01,29.2,0\n2023-02,25.2,0\n2023-03,26.9,0\n2023-04,30.2,0\n2023-05,30.4,0\n2023-06,22.8,0\n2023-07,22.6,0\n2023-08,26.0,0\n2023-09,28.1,0\n2023-10,31.4,0\n2023-11,33.6,1\n2023-12,27.4,0\n2024-01,34.0,0\n2024-02,27.3,0\n2024-03,30.0,0\n2024-04,30.4,0\n2024-05,31.6,0\n2024-06,27.2,0\n2024-07,26.8,0\n2024-08,29.0,0\n2024-09,28.8,0\n2024-10,36.6,1\n2024-11,32.8,0\n2024-12,29.6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky MAE: 2.23\nhonest MAE: 3.25\nleak hides: 1.03",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-01,24.6,0\n2019-02,20.2,0\n2019-03,20.9,0\n2019-04,22.8,0\n2019-05,23.9,0\n2019-06,18.1,0\n2019-07,16.9,0\n2019-08,21.0,0\n2019-09,20.2,0\n2019-10,26.6,1\n2019-11,22.7,0\n2019-12,19.9,0\n2020-01,25.4,0\n2020-02,19.5,0\n2020-03,22.0,0\n2020-04,26.3,0\n2020-05,25.3,0\n2020-06,20.9,0\n2020-07,21.2,0\n2020-08,22.3,0\n2020-09,22.9,0\n2020-10,27.5,0\n2020-11,31.7,1\n2020-12,24.0,0\n2021-01,30.2,0\n2021-02,22.8,0\n2021-03,24.3,0\n2021-04,27.0,0\n2021-05,26.6,0\n2021-06,22.5,0\n2021-07,20.5,0\n2021-08,24.2,0\n2021-09,26.9,0\n2021-10,32.7,0\n2021-11,33.0,1\n2021-12,25.7,0\n2022-01,30.9,0\n2022-02,25.7,0\n2022-03,28.9,0\n2022-04,31.6,0\n2022-05,29.7,0\n2022-06,25.1,0\n2022-07,24.8,0\n2022-08,28.5,0\n2022-09,31.3,0\n2022-10,39.7,1\n2022-11,35.2,0\n2022-12,31.3,0\n2023-01,35.4,0\n2023-02,28.8,0\n2023-03,31.6,0\n2023-04,32.8,0\n2023-05,35.2,0\n2023-06,29.6,0\n2023-07,30.4,0\n2023-08,32.0,0\n2023-09,32.6,0\n2023-10,38.4,0\n2023-11,40.1,1\n2023-12,31.9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky MAE: 2.53\nhonest MAE: 3.83\nleak hides: 1.29",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,24.1,0\n2021-02,18.8,0\n2021-03,21.7,0\n2021-04,22.5,0\n2021-05,23.5,0\n2021-06,18.0,0\n2021-07,16.9,0\n2021-08,19.2,0\n2021-09,22.3,0\n2021-10,28.6,0\n2021-11,29.4,1\n2021-12,22.5,0\n2022-01,29.4,0\n2022-02,22.6,0\n2022-03,24.5,0\n2022-04,28.4,0\n2022-05,29.9,0\n2022-06,23.3,0\n2022-07,22.0,0\n2022-08,25.1,0\n2022-09,29.0,0\n2022-10,35.3,1\n2022-11,32.9,0\n2022-12,28.6,0\n2023-01,35.7,0\n2023-02,27.2,0\n2023-03,29.9,0\n2023-04,31.4,0\n2023-05,33.4,0\n2023-06,26.8,0\n2023-07,25.9,0\n2023-08,28.7,0\n2023-09,31.8,0\n2023-10,35.5,0\n2023-11,38.9,1\n2023-12,31.6,0\n2024-01,38.2,0\n2024-02,31.7,0\n2024-03,33.6,0\n2024-04,36.0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky MAE: 2.79\nhonest MAE: 3.73\nleak hides: 0.95",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2018-01,25.9,0\n2018-02,20.1,0\n2018-03,20.7,0\n2018-04,23.8,0\n2018-05,23.9,0\n2018-06,16.9,0\n2018-07,16.5,0\n2018-08,18.7,0\n2018-09,20.6,0\n2018-10,26.0,0\n2018-11,29.3,1\n2018-12,22.2,0\n2019-01,29.7,0\n2019-02,23.5,0\n2019-03,24.4,0\n2019-04,26.3,0\n2019-05,28.2,0\n2019-06,21.4,0\n2019-07,20.1,0\n2019-08,21.1,0\n2019-09,23.3,0\n2019-10,31.6,1\n2019-11,27.7,0\n2019-12,24.3,0\n2020-01,31.2,0\n2020-02,25.0,0\n2020-03,27.7,0\n2020-04,28.2,0\n2020-05,29.6,0\n2020-06,24.3,0\n2020-07,23.6,0\n2020-08,27.4,0\n2020-09,26.2,0\n2020-10,31.9,0\n2020-11,32.3,1\n2020-12,26.3,0\n2021-01,32.9,0\n2021-02,26.7,0\n2021-03,28.0,0\n2021-04,28.6,0\n2021-05,31.3,0\n2021-06,25.8,0\n2021-07,25.7,0\n2021-08,29.1,0\n2021-09,31.3,0\n2021-10,36.1,0\n2021-11,37.3,1\n2021-12,31.0,0\n2022-01,36.7,0\n2022-02,30.1,0\n2022-03,31.5,0\n2022-04,34.4,0\n2022-05,36.3,0\n2022-06,29.1,0\n2022-07,30.0,0\n2022-08,33.3,0\n2022-09,34.9,0\n2022-10,40.5,1\n2022-11,37.7,0\n2022-12,33.9,0\n2023-01,40.6,0\n2023-02,33.5,0\n2023-03,35.4,0\n2023-04,38.0,0\n2023-05,39.2,0\n2023-06,32.4,0\n2023-07,30.8,0\n2023-08,34.9,0\n2023-09,34.4,0\n2023-10,40.4,0\n2023-11,43.8,1\n2023-12,35.9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky MAE: 3.50\nhonest MAE: 5.66\nleak hides: 2.16",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-07,11.7,0\n2021-08,17.3,0\n2021-09,18.4,0\n2021-10,26.1,0\n2021-11,29.0,1\n2021-12,19.8,0\n2022-01,29.3,0\n2022-02,20.8,0\n2022-03,22.7,0\n2022-04,24.6,0\n2022-05,26.6,0\n2022-06,16.7,0\n2022-07,15.7,0\n2022-08,19.0,0\n2022-09,22.8,0\n2022-10,31.9,1\n2022-11,27.9,0\n2022-12,21.2,0\n2023-01,31.3,0\n2023-02,22.5,0\n2023-03,24.6,0\n2023-04,27.0,0\n2023-05,30.1,0\n2023-06,18.6,0\n2023-07,17.1,0\n2023-08,23.8,0\n2023-09,26.0,0\n2023-10,32.6,0\n2023-11,33.5,1\n2023-12,26.9,0\n2024-01,34.6,0\n2024-02,27.0,0\n2024-03,27.8,0\n2024-04,30.3,0\n2024-05,32.3,0\n2024-06,22.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky MAE: 2.06\nhonest MAE: 2.83\nleak hides: 0.77",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-04,24.1,0\n2019-05,24.2,0\n2019-06,17.3,0\n2019-07,17.1,0\n2019-08,18.8,0\n2019-09,19.1,0\n2019-10,25.8,1\n2019-11,22.3,0\n2019-12,19.3,0\n2020-01,26.3,0\n2020-02,20.5,0\n2020-03,24.1,0\n2020-04,24.7,0\n2020-05,24.7,0\n2020-06,19.3,0\n2020-07,18.6,0\n2020-08,23.4,0\n2020-09,25.2,0\n2020-10,30.0,0\n2020-11,32.9,1\n2020-12,24.8,0\n2021-01,31.0,0\n2021-02,23.9,0\n2021-03,25.3,0\n2021-04,27.4,0\n2021-05,28.9,0\n2021-06,23.5,0\n2021-07,23.9,0\n2021-08,26.8,0\n2021-09,28.5,0\n2021-10,32.6,0\n2021-11,34.9,1\n2021-12,29.0,0\n2022-01,35.6,0\n2022-02,29.1,0\n2022-03,31.2,0\n2022-04,34.3,0\n2022-05,34.6,0\n2022-06,28.2,0\n2022-07,25.1,0\n2022-08,26.9,0\n2022-09,28.2,0\n2022-10,35.9,1\n2022-11,32.4,0\n2022-12,29.9,0\n2023-01,36.0,0\n2023-02,29.8,0\n2023-03,31.7,0\n2023-04,32.6,0\n2023-05,33.2,0\n2023-06,28.6,0\n2023-07,27.6,0\n2023-08,29.4,0\n2023-09,31.8,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The leaky feature already contains a third of the answer, so its MAE is far too good; at forecast time this month is not known: leaky MAE: 1.83, honest MAE: 2.95, leak hides: 1.13."
+    },
+    {
+     "test": 1,
+     "why": "The leaky feature already contains a third of the answer, so its MAE is far too good; at forecast time this month is not known: leaky MAE: 2.23, honest MAE: 3.25, leak hides: 1.03."
+    },
+    {
+     "test": 2,
+     "why": "The leaky feature already contains a third of the answer, so its MAE is far too good; at forecast time this month is not known: leaky MAE: 2.53, honest MAE: 3.83, leak hides: 1.29."
+    }
+   ],
+   "hints": {
+    "idea": "A feature may only use what is known before the month you forecast. rolling(3).mean() on row k uses row k itself.",
+    "approach": "honest = y.shift(1).rolling(3).mean(): shift(1) first moves every value one month later, so row k sees rows k - 3 to k - 1.",
+    "outline": "d = pd.DataFrame({\"leaky\": ..., \"honest\": ..., \"y\": y}).dropna(); train, test = d.iloc[:-12], d.iloc[-12:]; for each feature fit and score; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Build d with the leaky and honest features and y; dropna removes the first rows.",
+     "train = d.iloc[:-12], test = d.iloc[-12:].",
+     "For each feature fit LinearRegression on train[[name]] and work out the test MAE.",
+     "Print both and the difference."
+    ],
+    "why": "This is 2.7's target leakage in time-series form. It is the most common bug in forecasting code, and the time split does not catch it: only checking that every feature is shifted does."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\nd = pd.DataFrame({\n    \"leaky\": y.rolling(3).mean(),\n    \"honest\": y.shift(1).rolling(3).mean(),\n    \"y\": y,\n}).dropna()\ntrain, test = d.iloc[:-12], d.iloc[-12:]\nmaes = {}\nfor name in [\"leaky\", \"honest\"]:\n    model = LinearRegression().fit(train[[name]], train[\"y\"])\n    maes[name] = np.mean(np.abs(test[\"y\"] - model.predict(test[[name]])))\nprint(f\"leaky MAE: {maes['leaky']:.2f}\")\nprint(f\"honest MAE: {maes['honest']:.2f}\")\nprint(f\"leak hides: {maes['honest'] - maes['leaky']:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nsales = pd.read_csv(\"sales.csv\")\ny = sales[\"sales_lakh\"]\n# d with leaky = y.rolling(3).mean(), honest = y.shift(1).rolling(3).mean() and y; dropna; last 12 rows are test\n"
+   },
+   "mistake": {
+    "text": "Believing the time split alone stops every leak.",
+    "why": "The split was by time, yet the leaky feature still carried this month's sales. Shift every feature built from the target."
+   }
+  },
+  {
+   "id": "ml-16-2-q11",
+   "display": "Assignment 16.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Choose a forecast by time folds, test it once",
+   "prompt": "sales.csv has one row per month for Godavari Stores: month (\"2021-01\" is January 2021), sales_lakh (that month's sales in lakh rupees) and festival (1 if Diwali fell in that month, else 0). The rows are out of order and some appear twice.\n1. Drop duplicate rows, sort by month, reset the index. Build X = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True) with cal = pd.to_datetime(sales[\"month\"]).dt.month (11 month columns, as in 2.4), plus a column X[\"t\"] = np.arange(len(sales)) (the month number 0, 1, 2, ...) and y = sales_lakh.\n2. Hold out the last 12 months as the test part. On the training part only, with tss = TimeSeriesSplit(n_splits=4, test_size=6), score two methods by mean MAE: seasonal naive (each fold's test months get y_train.shift(12) of those rows) and LinearRegression() (cross_val_score with scoring=\"neg_mean_absolute_error\"). Print seasonal naive CV MAE: <mae> and linear CV MAE: <mae> (2 decimals).\n3. Choose the smaller. Print chosen: seasonal naive or chosen: linear.\n4. Score only the chosen method on the 12 test months (linear: fit on all training rows; seasonal naive: y.shift(12) on the test rows). Print test MAE: <mae> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sales.csv": "month,sales_lakh,festival\n2021-01,23.0,0\n2021-06,15.5,0\n2024-06,25.7,0\n2022-01,27.5,0\n2022-04,25.0,0\n2023-03,26.4,0\n2021-10,26.0,0\n2021-06,15.5,0\n2022-12,24.7,0\n2023-04,28.5,0\n2023-02,24.5,0\n2022-10,30.5,1\n2021-11,28.5,1\n2021-02,19.7,0\n2023-05,30.3,0\n2024-04,32.1,0\n2023-11,32.6,1\n2022-08,23.0,0\n2021-09,21.2,0\n2021-11,28.5,1\n2024-07,25.2,0\n2022-02,21.9,0\n2024-05,32.9,0\n2022-11,28.0,0\n2024-08,27.6,0\n2023-09,27.3,0\n2024-11,34.8,0\n2024-01,33.8,0\n2023-10,31.0,0\n2024-02,27.8,0\n2024-09,29.8,0\n2021-08,18.9,0\n2023-08,25.0,0\n2022-05,24.9,0\n2023-06,23.9,0\n2022-04,25.0,0\n2021-03,20.2,0\n2022-06,21.0,0\n2022-07,19.8,0\n2021-12,22.8,0\n2024-03,29.8,0\n2022-09,23.2,0\n2023-07,23.4,0\n2021-07,15.0,0\n2023-12,26.8,0\n2024-12,29.9,0\n2024-10,38.5,1\n2021-04,21.7,0\n2023-01,30.9,0\n2021-05,22.4,0\n2022-03,23.8,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "seasonal naive CV MAE: 3.20\nlinear CV MAE: 2.21\nchosen: linear\ntest MAE: 0.87",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,23.0,0\n2021-06,15.5,0\n2024-06,25.7,0\n2022-01,27.5,0\n2022-04,25.0,0\n2023-03,26.4,0\n2021-10,26.0,0\n2021-06,15.5,0\n2022-12,24.7,0\n2023-04,28.5,0\n2023-02,24.5,0\n2022-10,30.5,1\n2021-11,28.5,1\n2021-02,19.7,0\n2023-05,30.3,0\n2024-04,32.1,0\n2023-11,32.6,1\n2022-08,23.0,0\n2021-09,21.2,0\n2021-11,28.5,1\n2024-07,25.2,0\n2022-02,21.9,0\n2024-05,32.9,0\n2022-11,28.0,0\n2024-08,27.6,0\n2023-09,27.3,0\n2024-11,34.8,0\n2024-01,33.8,0\n2023-10,31.0,0\n2024-02,27.8,0\n2024-09,29.8,0\n2021-08,18.9,0\n2023-08,25.0,0\n2022-05,24.9,0\n2023-06,23.9,0\n2022-04,25.0,0\n2021-03,20.2,0\n2022-06,21.0,0\n2022-07,19.8,0\n2021-12,22.8,0\n2024-03,29.8,0\n2022-09,23.2,0\n2023-07,23.4,0\n2021-07,15.0,0\n2023-12,26.8,0\n2024-12,29.9,0\n2024-10,38.5,1\n2021-04,21.7,0\n2023-01,30.9,0\n2021-05,22.4,0\n2022-03,23.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seasonal naive CV MAE: 4.54\nlinear CV MAE: 2.20\nchosen: linear\ntest MAE: 6.47",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2021-01,31.6,0\n2019-09,21.6,0\n2020-01,27.4,0\n2021-03,26.3,0\n2020-02,21.6,0\n2022-03,31.7,0\n2019-02,20.1,0\n2021-10,30.8,0\n2019-04,23.4,0\n2020-09,25.6,0\n2020-05,26.2,0\n2023-02,37.7,0\n2023-11,51.6,1\n2020-12,24.4,0\n2022-09,34.6,0\n2023-02,37.7,0\n2021-09,26.0,0\n2023-12,47.1,0\n2023-01,43.1,0\n2021-12,26.6,0\n2023-10,48.8,0\n2020-08,23.1,0\n2022-07,29.5,0\n2020-11,31.8,1\n2022-05,35.7,0\n2022-02,28.4,0\n2023-05,43.7,0\n2019-10,28.0,1\n2023-07,38.4,0\n2019-01,25.7,0\n2023-02,37.7,0\n2019-05,23.1,0\n2020-07,20.3,0\n2020-10,29.8,0\n2022-10,42.5,1\n2023-08,42.7,0\n2019-08,20.3,0\n2019-12,20.0,0\n2020-04,25.6,0\n2019-06,18.1,0\n2021-08,23.8,0\n2021-05,29.1,0\n2023-04,42.8,0\n2022-01,34.6,0\n2022-08,32.1,0\n2021-02,26.4,0\n2020-06,20.9,0\n2023-06,38.4,0\n2021-04,28.1,0\n2020-03,22.7,0\n2021-11,32.4,1\n2019-03,21.5,0\n2022-11,38.4,0\n2019-07,17.8,0\n2023-09,44.4,0\n2021-06,24.1,0\n2022-12,36.7,0\n2023-03,39.4,0\n2022-04,34.7,0\n2019-11,23.7,0\n2022-06,29.5,0\n2021-07,22.3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seasonal naive CV MAE: 3.67\nlinear CV MAE: 2.20\nchosen: linear\ntest MAE: 1.98",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-05,23.5,0\n2023-03,32.6,0\n2023-12,29.1,0\n2021-08,22.4,0\n2019-11,24.2,0\n2021-11,32.9,1\n2019-08,18.2,0\n2020-01,25.7,0\n2022-04,29.1,0\n2020-04,23.7,0\n2023-08,29.7,0\n2022-03,25.8,0\n2019-09,19.6,0\n2022-12,29.6,0\n2021-03,26.5,0\n2022-10,35.0,1\n2020-10,26.8,0\n2023-05,36.5,0\n2022-08,25.5,0\n2023-06,28.3,0\n2023-09,30.5,0\n2021-06,20.1,0\n2023-01,36.8,0\n2019-07,17.0,0\n2022-05,33.3,0\n2021-01,30.0,0\n2023-11,37.5,1\n2021-10,28.7,0\n2023-02,31.1,0\n2020-08,18.8,0\n2020-02,18.6,0\n2021-09,24.2,0\n2021-05,27.9,0\n2020-06,16.5,0\n2022-07,22.6,0\n2021-04,28.7,0\n2022-09,25.8,0\n2019-10,26.0,1\n2022-11,31.2,0\n2020-11,25.3,1\n2021-10,28.7,0\n2020-09,22.0,0\n2023-12,29.1,0\n2021-12,27.4,0\n2021-07,18.6,0\n2020-06,16.5,0\n2022-02,26.2,0\n2022-01,32.6,0\n2021-02,23.7,0\n2023-10,34.8,0\n2021-01,30.0,0\n2020-03,19.8,0\n2022-06,26.2,0\n2020-12,23.3,0\n2023-04,36.8,0\n2019-12,21.3,0\n2023-07,26.2,0\n2020-07,15.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seasonal naive CV MAE: 3.23\nlinear CV MAE: 5.19\nchosen: seasonal naive\ntest MAE: 2.16",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2019-10,31.4,1\n2021-07,27.2,0\n2019-04,22.9,0\n2020-11,36.9,1\n2019-06,16.6,0\n2019-05,23.2,0\n2021-06,27.9,0\n2022-08,26.0,0\n2023-04,29.5,0\n2019-12,24.4,0\n2020-04,28.6,0\n2023-12,25.3,0\n2022-07,24.5,0\n2023-09,25.3,0\n2022-12,28.0,0\n2023-08,24.0,0\n2023-06,23.4,0\n2021-09,31.7,0\n2023-10,30.3,0\n2021-12,28.1,0\n2023-05,29.4,0\n2022-06,26.0,0\n2021-03,32.5,0\n2020-10,35.0,0\n2020-08,27.5,0\n2020-12,31.4,0\n2019-11,27.0,0\n2020-01,31.0,0\n2023-11,32.9,1\n2022-05,31.6,0\n2020-03,28.3,0\n2023-03,27.9,0\n2022-11,31.0,0\n2022-10,34.5,1\n2021-04,33.9,0\n2020-02,26.0,0\n2022-02,27.9,0\n2022-04,31.9,0\n2021-08,30.7,0\n2022-09,26.9,0\n2019-05,23.2,0\n2019-01,24.6,0\n2021-11,37.3,1\n2019-07,17.4,0\n2021-10,35.5,0\n2021-02,31.1,0\n2021-01,38.7,0\n2023-07,22.6,0\n2023-02,26.5,0\n2022-03,29.9,0\n2023-01,33.0,0\n2019-08,21.1,0\n2019-09,24.6,0\n2021-05,34.1,0\n2020-07,25.7,0\n2020-06,24.1,0\n2019-03,22.4,0\n2020-05,30.7,0\n2019-02,18.9,0\n2022-01,34.0,0\n2020-09,29.0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seasonal naive CV MAE: 1.77\nlinear CV MAE: 2.99\nchosen: seasonal naive\ntest MAE: 2.83",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2020-11,24.5,1\n2019-03,21.0,0\n2021-04,18.0,0\n2019-01,26.6,0\n2019-08,17.2,0\n2019-02,19.6,0\n2019-07,15.6,0\n2021-08,16.0,0\n2023-08,17.8,0\n2020-01,21.9,0\n2023-09,19.7,0\n2020-08,15.0,0\n2019-05,23.6,0\n2019-11,21.2,0\n2020-04,18.8,0\n2023-02,21.5,0\n2019-10,26.2,1\n2021-01,21.9,0\n2021-04,18.0,0\n2022-05,19.7,0\n2023-12,19.4,0\n2023-06,15.6,0\n2021-12,19.3,0\n2021-09,16.0,0\n2023-03,22.3,0\n2021-10,21.1,0\n2022-07,14.4,0\n2023-07,15.5,0\n2022-04,19.0,0\n2023-04,23.1,0\n2023-05,24.0,0\n2020-02,15.1,0\n2022-02,17.0,0\n2022-03,17.1,0\n2020-01,21.9,0\n2022-10,30.3,1\n2021-02,15.6,0\n2020-10,23.2,0\n2019-12,16.7,0\n2022-06,14.3,0\n2020-09,17.7,0\n2022-01,23.8,0\n2022-08,18.0,0\n2019-04,21.6,0\n2022-11,26.6,0\n2020-05,16.9,0\n2021-03,16.8,0\n2020-03,17.2,0\n2021-06,14.6,0\n2021-05,20.1,0\n2023-10,25.1,0\n2020-12,17.0,0\n2019-12,16.7,0\n2021-07,13.4,0\n2023-06,15.6,0\n2020-07,12.1,0\n2023-11,26.0,1\n2023-01,27.7,0\n2021-11,25.4,1\n2019-09,17.7,0\n2023-08,17.8,0\n2020-06,12.5,0\n2022-09,20.2,0\n2019-06,17.7,0\n2022-12,22.5,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seasonal naive CV MAE: 4.59\nlinear CV MAE: 1.40\nchosen: linear\ntest MAE: 0.68",
+     "files": {
+      "sales.csv": "month,sales_lakh,festival\n2022-04,32.2,0\n2022-05,33.3,0\n2022-03,30.3,0\n2023-09,36.1,0\n2021-10,30.3,0\n2023-04,36.8,0\n2023-06,32.0,0\n2020-09,20.9,0\n2020-04,22.4,0\n2022-06,26.8,0\n2022-11,36.2,0\n2022-01,33.4,0\n2023-07,30.0,0\n2020-03,20.7,0\n2022-02,26.7,0\n2021-04,26.8,0\n2022-12,33.2,0\n2023-05,38.2,0\n2024-01,44.1,0\n2023-12,37.2,0\n2021-01,29.9,0\n2021-09,25.5,0\n2021-07,20.2,0\n2024-03,39.5,0\n2021-02,23.5,0\n2023-11,45.0,1\n2023-10,40.4,0\n2021-12,27.6,0\n2022-09,30.7,0\n2022-06,26.8,0\n2021-08,24.1,0\n2022-07,24.2,0\n2022-10,39.7,1\n2021-06,21.1,0\n2020-12,22.3,0\n2023-01,41.4,0\n2023-09,36.1,0\n2022-08,27.2,0\n2023-08,33.3,0\n2020-10,27.0,0\n2020-08,20.7,0\n2021-03,24.7,0\n2023-02,33.2,0\n2020-05,24.4,0\n2024-04,40.8,0\n2021-05,28.2,0\n2023-03,34.4,0\n2024-02,38.1,0\n2020-07,17.9,0\n2020-11,29.5,1\n2020-06,19.4,0\n2021-11,33.2,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The choice is made with time folds inside the training months; the test months are used once, at the end: seasonal naive CV MAE: 3.20, linear CV MAE: 2.21, chosen: linear, test MAE: 0.87."
+    },
+    {
+     "test": 1,
+     "why": "The choice is made with time folds inside the training months; the test months are used once, at the end: seasonal naive CV MAE: 4.54, linear CV MAE: 2.20, chosen: linear, test MAE: 6.47."
+    },
+    {
+     "test": 2,
+     "why": "The choice is made with time folds inside the training months; the test months are used once, at the end: seasonal naive CV MAE: 3.67, linear CV MAE: 2.20, chosen: linear, test MAE: 1.98."
+    }
+   ],
+   "hints": {
+    "idea": "Treat the last year as the future: choose the method on earlier months with walk-forward folds, then check the choice once on the held-out year.",
+    "approach": "Clean and sort first. X_train, y_train = X.iloc[:-12], y.iloc[:-12]. Seasonal naive per fold: y_train.shift(12).iloc[te] against y_train.iloc[te].",
+    "outline": "clean; features; split; seasonal CV MAE with a loop; linear CV MAE with cross_val_score; choose; test MAE of the choice; print."
+   },
+   "tutorial": {
+    "steps": [
+     "drop_duplicates, sort_values(\"month\"), reset_index(drop=True); build X and y.",
+     "X_train, y_train = the rows before the last 12; X_test, y_test = the last 12.",
+     "Seasonal naive CV: loop over tss.split(X_train) and average the fold MAEs of y_train.shift(12).",
+     "Linear CV: -cross_val_score(LinearRegression(), X_train, y_train, cv=tss, scoring=\"neg_mean_absolute_error\").mean().",
+     "Choose the smaller, score it on the test months once, print."
+    ],
+    "why": "This is 11.5's rule (choose on the training part, test once) with time folds in place of shuffled ones. When the trend changes, \"same month last year\" can beat a model that assumes steady growth; the folds tell you which, before you face the real future."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import TimeSeriesSplit, cross_val_score\n\nsales = pd.read_csv(\"sales.csv\")\nsales = sales.drop_duplicates().sort_values(\"month\").reset_index(drop=True)\ny = sales[\"sales_lakh\"]\ncal = pd.to_datetime(sales[\"month\"]).dt.month\nX = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True)\nX[\"t\"] = np.arange(len(sales))\n\nX_train, y_train = X.iloc[:-12], y.iloc[:-12]\nX_test, y_test = X.iloc[-12:], y.iloc[-12:]\ntss = TimeSeriesSplit(n_splits=4, test_size=6)\n\nlast_year = y_train.shift(12)\nseasonal = np.mean([np.mean(np.abs(y_train.iloc[te] - last_year.iloc[te])) for tr, te in tss.split(X_train)])\nlinear = -cross_val_score(LinearRegression(), X_train, y_train, cv=tss, scoring=\"neg_mean_absolute_error\").mean()\nprint(f\"seasonal naive CV MAE: {seasonal:.2f}\")\nprint(f\"linear CV MAE: {linear:.2f}\")\n\nif seasonal < linear:\n    print(\"chosen: seasonal naive\")\n    pred = y.shift(12).iloc[-12:]\nelse:\n    print(\"chosen: linear\")\n    pred = LinearRegression().fit(X_train, y_train).predict(X_test)\nprint(f\"test MAE: {np.mean(np.abs(y_test - pred)):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import TimeSeriesSplit, cross_val_score\n\nsales = pd.read_csv(\"sales.csv\")\n# 1. clean, sort, features  2. CV on the training months  3. choose  4. test once\n"
+   },
+   "mistake": {
+    "text": "Comparing the methods on the 12 test months and then reporting the winner's test MAE.",
+    "why": "Then the test months chose the method, and its score is too hopeful. Choose on time folds inside the training months; test once."
+   }
+  }
+ ]
+}

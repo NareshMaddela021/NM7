@@ -1,0 +1,1123 @@
+{
+ "lesson": "ml-13-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Shop customers as dots on an income and spend chart fall into a few clouds; a cross marks the centre of each cloud and every dot is coloured by its nearest cross."
+  },
+  "example": "Priya runs the loyalty cards at Godavari Stores. K-means splits her 400 customers into 4 groups by income and spend, so each group gets its own offer.",
+  "name": "K-means",
+  "definition": "K-means splits rows into k groups: start with k centres, give each row to its nearest centre, move each centre to the mean of its rows, and repeat until nothing changes.",
+  "usedIn": "Customer groups for a supermarket's offers, grouping telecom users by data and calls, delivery zones for a food delivery app, grouping villages by crop yield and rainfall."
+ },
+ "questions": [
+  {
+   "id": "ml-13-1-q1",
+   "display": "13.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Nearest of two centres",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. Use the two columns annual_income_lakh and spend_score as numpy arrays (points = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy()).\nK-means starts with centres. Take the first two customers as the two starting centres (points[0] and points[1]). For every customer work out the distance to each centre (as in 7.1: np.sqrt(np.sum((points - centre) ** 2, axis=1))) and give the customer to the nearer centre.\nPrint two lines: centre 1: <how many customers are nearer the first centre> and centre 2: <how many are nearer the second>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,43,10.0,44,8\nC002,46,23.2,19,3\nC003,38,14.3,32,4\nC004,20,5.4,80,12\nC005,59,26.3,20,4\nC006,33,13.8,45,5\nC007,18,3.2,71,16\nC008,40,12.1,60,7\nC009,40,27.7,33,0\nC010,53,29.0,68,3\nC011,40,8.8,52,4\nC012,49,21.2,66,2\nC013,41,8.8,50,7\nC014,47,27.4,84,4\nC015,18,2.5,68,14\nC016,25,5.4,67,13\nC017,55,29.4,79,7\nC018,19,2.2,87,11\nC019,44,12.0,54,8\nC020,30,13.7,58,6\nC021,44,11.2,60,10\nC022,50,28.4,74,5\nC023,52,23.8,37,4\nC024,61,23.8,75,5\nC025,26,4.0,67,9\nC026,51,24.9,73,7\nC027,35,10.9,56,5\nC028,61,15.1,20,0\nC029,42,10.5,60,9\nC030,58,16.0,32,4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "centre 1: 26\ncentre 2: 4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,43,10.0,44,8\nC002,46,23.2,19,3\nC003,38,14.3,32,4\nC004,20,5.4,80,12\nC005,59,26.3,20,4\nC006,33,13.8,45,5\nC007,18,3.2,71,16\nC008,40,12.1,60,7\nC009,40,27.7,33,0\nC010,53,29.0,68,3\nC011,40,8.8,52,4\nC012,49,21.2,66,2\nC013,41,8.8,50,7\nC014,47,27.4,84,4\nC015,18,2.5,68,14\nC016,25,5.4,67,13\nC017,55,29.4,79,7\nC018,19,2.2,87,11\nC019,44,12.0,54,8\nC020,30,13.7,58,6\nC021,44,11.2,60,10\nC022,50,28.4,74,5\nC023,52,23.8,37,4\nC024,61,23.8,75,5\nC025,26,4.0,67,9\nC026,51,24.9,73,7\nC027,35,10.9,56,5\nC028,61,15.1,20,0\nC029,42,10.5,60,9\nC030,58,16.0,32,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: 16\ncentre 2: 24",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,26.7,74,6\nC002,34,10.3,60,9\nC003,45,10.4,60,7\nC004,18,4.5,69,11\nC005,32,10.0,58,8\nC006,58,22.3,75,6\nC007,57,25.0,29,1\nC008,47,24.2,89,5\nC009,19,3.2,66,11\nC010,50,26.7,74,4\nC011,19,2.2,94,14\nC012,43,20.7,25,1\nC013,46,27.5,83,4\nC014,44,8.3,48,8\nC015,57,24.7,80,3\nC016,46,23.9,88,2\nC017,37,8.0,59,9\nC018,21,3.5,89,15\nC019,38,26.2,29,1\nC020,33,8.3,51,9\nC021,44,9.6,61,5\nC022,38,13.3,51,6\nC023,43,11.1,46,8\nC024,48,25.0,66,5\nC025,24,4.8,71,15\nC026,54,17.7,35,0\nC027,58,21.2,84,4\nC028,23,3.7,91,13\nC029,31,10.9,52,6\nC030,23,3.1,65,14\nC031,33,12.9,59,6\nC032,26,5.0,88,16\nC033,49,24.9,87,5\nC034,53,29.9,82,4\nC035,34,9.9,46,6\nC036,20,3.3,69,13\nC037,28,10.5,59,7\nC038,55,14.2,31,1\nC039,51,27.5,87,3\nC040,42,12.6,48,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: 12\ncentre 2: 13",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,48,18.3,32,4\nC002,25,2.6,89,13\nC003,35,12.0,58,9\nC004,31,9.5,43,7\nC005,58,15.9,37,0\nC006,36,11.6,57,5\nC007,56,29.4,70,5\nC008,39,12.0,47,8\nC009,31,9.4,61,6\nC010,59,23.6,87,3\nC011,31,8.2,49,7\nC012,60,25.0,31,4\nC013,27,2.9,66,11\nC014,24,2.5,76,10\nC015,19,5.4,70,10\nC016,24,2.5,75,10\nC017,25,2.8,65,15\nC018,38,9.9,58,9\nC019,28,2.3,84,12\nC020,52,26.8,70,6\nC021,52,24.6,81,3\nC022,22,3.6,83,10\nC023,59,17.9,32,2\nC024,37,12.4,47,7\nC025,32,11.7,58,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: 10\ncentre 2: 40",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,48,23.9,25,3\nC002,50,18.5,37,0\nC003,53,23.4,72,6\nC004,24,2.3,77,16\nC005,39,12.9,58,8\nC006,38,26.6,23,1\nC007,52,22.9,30,3\nC008,25,3.0,92,13\nC009,18,2.6,82,13\nC010,61,21.8,86,3\nC011,39,13.4,61,6\nC012,36,10.7,46,9\nC013,41,26.7,24,3\nC014,53,14.0,34,1\nC015,42,25.5,40,1\nC016,31,8.4,45,6\nC017,22,3.4,69,16\nC018,48,27.8,37,4\nC019,54,19.6,85,5\nC020,28,12.1,51,9\nC021,48,28.5,83,5\nC022,21,2.5,66,11\nC023,23,2.7,80,13\nC024,39,15.8,22,2\nC025,60,17.5,27,1\nC026,30,8.8,60,7\nC027,59,22.8,23,4\nC028,50,14.6,33,1\nC029,23,4.9,78,16\nC030,39,26.7,26,1\nC031,22,2.4,74,15\nC032,35,8.3,54,8\nC033,41,9.0,48,8\nC034,37,10.4,56,8\nC035,42,13.5,57,6\nC036,27,4.0,87,16\nC037,41,9.0,44,5\nC038,30,14.0,55,8\nC039,40,22.5,84,6\nC040,60,23.9,73,2\nC041,20,5.1,79,14\nC042,46,14.7,35,2\nC043,39,27.1,31,2\nC044,38,20.6,37,0\nC045,36,8.2,51,8\nC046,52,25.5,31,2\nC047,39,26.1,40,4\nC048,36,11.7,43,6\nC049,23,4.1,75,14\nC050,42,12.6,50,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: 7\ncentre 2: 28",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,20.5,24,0\nC002,61,19.3,60,5\nC003,47,11.0,13,2\nC004,22,2.4,94,16\nC005,53,25.9,81,8\nC006,25,2.0,81,8\nC007,18,3.7,62,9\nC008,28,4.0,75,15\nC009,37,18.8,24,1\nC010,36,22.3,82,3\nC011,25,5.5,64,17\nC012,36,7.4,62,9\nC013,49,21.4,80,7\nC014,28,3.9,97,8\nC015,32,14.5,43,6\nC016,22,4.4,64,12\nC017,27,4.8,81,17\nC018,49,13.1,20,3\nC019,49,14.5,47,11\nC020,24,4.8,80,16\nC021,34,15.0,66,10\nC022,22,6.0,99,11\nC023,28,1.5,64,8\nC024,25,4.3,97,12\nC025,28,4.6,94,7\nC026,21,2.7,62,9\nC027,40,26.7,37,2\nC028,54,29.4,69,5\nC029,46,11.2,65,6\nC030,48,26.3,96,4\nC031,40,21.7,96,9\nC032,25,12.0,39,5\nC033,52,16.5,71,1\nC034,34,18.9,27,1\nC035,31,7.5,63,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: 38\ncentre 2: 7",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,30,10.5,51,10\nC002,54,22.1,34,2\nC003,39,12.0,56,8\nC004,21,2.8,94,14\nC005,53,22.9,76,6\nC006,46,27.6,77,2\nC007,54,29.4,83,4\nC008,36,9.4,54,5\nC009,45,27.9,71,4\nC010,22,2.2,88,11\nC011,42,10.6,48,5\nC012,54,27.2,70,4\nC013,62,24.9,77,7\nC014,37,11.6,58,4\nC015,19,5.3,70,12\nC016,45,24.6,34,2\nC017,31,12.1,51,9\nC018,30,13.1,47,9\nC019,31,11.1,52,6\nC020,42,13.2,50,6\nC021,62,23.3,74,3\nC022,36,8.5,54,7\nC023,30,9.1,61,8\nC024,23,4.6,83,15\nC025,55,21.4,35,2\nC026,61,29.0,78,7\nC027,46,20.2,21,1\nC028,24,3.7,75,12\nC029,29,12.6,43,6\nC030,45,17.9,35,3\nC031,27,2.7,86,15\nC032,45,13.8,61,7\nC033,61,22.7,74,5\nC034,19,2.0,94,11\nC035,41,22.9,38,2\nC036,54,19.6,82,3\nC037,19,4.0,94,13\nC038,43,8.5,43,5\nC039,49,26.9,67,8\nC040,41,9.1,59,9\nC041,22,3.9,76,11\nC042,43,11.4,59,7\nC043,23,2.2,86,9\nC044,21,4.0,94,9\nC045,55,21.1,33,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each customer joins the centre that is closer in income and spend score. This is the assignment step of k-means: centre 1: 26, centre 2: 4."
+    },
+    {
+     "test": 1,
+     "why": "Each customer joins the centre that is closer in income and spend score. This is the assignment step of k-means: centre 1: 16, centre 2: 24."
+    },
+    {
+     "test": 2,
+     "why": "Each customer joins the centre that is closer in income and spend score. This is the assignment step of k-means: centre 1: 12, centre 2: 13."
+    }
+   ],
+   "hints": {
+    "idea": "Two distance arrays, one per centre. A customer belongs to centre 1 where its distance is smaller.",
+    "approach": "d1 = np.sqrt(np.sum((points - points[0]) ** 2, axis=1)); d2 the same with points[1]. Count with np.sum(d1 < d2).",
+    "outline": "points = ...; c1, c2 = points[0], points[1]; d1 = ...; d2 = ...; n1 = int(np.sum(d1 < d2)); print n1 and len(points) - n1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read customers.csv and take income and spend score as a numpy array.",
+     "Set the two starting centres to the first two rows.",
+     "Work out every customer's distance to each centre.",
+     "Count the customers nearer centre 1 and nearer centre 2.",
+     "Print both counts."
+    ],
+    "why": "This is the first half of every k-means round: give each point to its nearest centre. It costs one distance per point per centre, O(n * k)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\npoints = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy()\nc1, c2 = points[0], points[1]\nd1 = np.sqrt(np.sum((points - c1) ** 2, axis=1))\nd2 = np.sqrt(np.sum((points - c2) ** 2, axis=1))\nn1 = int(np.sum(d1 < d2))\nprint(\"centre 1:\", n1)\nprint(\"centre 2:\", len(points) - n1)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\npoints = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy()\nc1, c2 = points[0], points[1]\n# distance of every customer to c1 and to c2, then count who is nearer which\n"
+   },
+   "mistake": {
+    "text": "Using customer_id or all columns in the distance.",
+    "why": "customer_id is a name, not a measurement (1.2), and the task asks for income and spend score only. Pick exactly those two columns."
+   }
+  },
+  {
+   "id": "ml-13-1-q2",
+   "display": "13.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Move each centre to its middle",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. points = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy(). Start with the first two customers as centres and give every customer to the nearer centre (Euclidean distance).\nThen do the update step of k-means: each centre moves to the mean of its own customers (points[labels == 0].mean(axis=0)).\nPrint two lines, centre 1 then centre 2: centre 1: income <x> spend <y>, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,53,20.1,35,1\nC002,35,11.8,44,8\nC003,37,12.9,46,7\nC004,19,3.2,82,13\nC005,40,16.0,22,3\nC006,55,20.9,85,2\nC007,26,2.9,87,13\nC008,50,20.1,68,7\nC009,19,3.3,66,14\nC010,42,12.0,60,9\nC011,43,23.2,37,1\nC012,38,11.8,53,7\nC013,54,19.3,23,0\nC014,45,25.3,67,7\nC015,28,4.6,91,10\nC016,21,2.7,66,13\nC017,52,25.5,31,1\nC018,24,2.8,89,12\nC019,49,14.7,39,0\nC020,41,26.0,69,7\nC021,43,13.2,44,9\nC022,58,29.5,74,8\nC023,60,27.5,27,3\nC024,42,12.2,46,7\nC025,55,19.7,72,5\nC026,39,8.1,52,5\nC027,32,11.5,58,9\nC028,23,3.4,69,12\nC029,34,13.3,43,7\nC030,20,4.0,88,14\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "centre 1: income 21.93 spend 29.17\ncentre 2: income 12.08 spend 64.92",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,53,20.1,35,1\nC002,35,11.8,44,8\nC003,37,12.9,46,7\nC004,19,3.2,82,13\nC005,40,16.0,22,3\nC006,55,20.9,85,2\nC007,26,2.9,87,13\nC008,50,20.1,68,7\nC009,19,3.3,66,14\nC010,42,12.0,60,9\nC011,43,23.2,37,1\nC012,38,11.8,53,7\nC013,54,19.3,23,0\nC014,45,25.3,67,7\nC015,28,4.6,91,10\nC016,21,2.7,66,13\nC017,52,25.5,31,1\nC018,24,2.8,89,12\nC019,49,14.7,39,0\nC020,41,26.0,69,7\nC021,43,13.2,44,9\nC022,58,29.5,74,8\nC023,60,27.5,27,3\nC024,42,12.2,46,7\nC025,55,19.7,72,5\nC026,39,8.1,52,5\nC027,32,11.5,58,9\nC028,23,3.4,69,12\nC029,34,13.3,43,7\nC030,20,4.0,88,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: income 15.90 spend 56.80\ncentre 2: income 24.42 spend 22.20",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,45,19.6,35,0\nC002,61,27.7,23,4\nC003,39,20.3,36,3\nC004,29,12.1,53,7\nC005,26,2.2,70,11\nC006,52,18.4,29,0\nC007,34,11.8,58,6\nC008,46,22.9,34,4\nC009,51,27.4,37,2\nC010,41,8.3,60,8\nC011,56,21.7,75,2\nC012,42,23.9,25,0\nC013,61,29.9,74,6\nC014,42,27.3,32,2\nC015,47,14.9,26,2\nC016,52,22.9,66,4\nC017,36,9.5,59,6\nC018,44,13.1,42,5\nC019,34,13.4,59,9\nC020,57,27.3,26,4\nC021,24,4.9,92,11\nC022,43,9.2,56,4\nC023,23,3.1,70,13\nC024,19,2.3,91,11\nC025,59,22.7,85,7\nC026,55,22.3,30,2\nC027,44,20.8,78,3\nC028,37,11.1,54,6\nC029,41,8.0,62,5\nC030,45,9.3,51,9\nC031,54,24.3,69,6\nC032,29,11.6,49,9\nC033,35,9.0,59,9\nC034,46,18.1,19,2\nC035,49,29.8,72,6\nC036,58,26.4,73,7\nC037,46,14.9,32,2\nC038,58,21.4,78,8\nC039,32,9.7,42,7\nC040,55,25.1,18,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: income 14.96 spend 33.20\ncentre 2: income 15.05 spend 76.40",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,61,18.0,27,1\nC002,43,20.1,81,7\nC003,42,10.4,50,5\nC004,32,13.1,55,7\nC005,60,14.5,36,4\nC006,43,14.6,20,2\nC007,46,27.1,89,3\nC008,48,24.9,66,3\nC009,34,11.4,58,7\nC010,40,21.3,88,8\nC011,50,27.8,90,3\nC012,21,3.0,89,15\nC013,59,28.6,81,7\nC014,26,5.4,81,13\nC015,27,2.3,66,15\nC016,19,2.8,75,16\nC017,25,4.1,67,16\nC018,42,9.5,45,5\nC019,53,29.7,80,5\nC020,40,19.6,27,0\nC021,39,8.7,45,7\nC022,61,15.7,25,1\nC023,42,19.3,25,1\nC024,60,19.3,32,3\nC025,26,4.2,80,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: income 17.68 spend 30.60\ncentre 2: income 13.78 spend 75.03",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,61,24.2,19,1\nC002,19,2.5,82,10\nC003,50,19.4,82,6\nC004,44,8.5,45,8\nC005,57,17.4,28,1\nC006,44,11.5,47,6\nC007,48,24.0,67,7\nC008,61,24.2,35,1\nC009,40,13.1,45,9\nC010,22,4.1,91,14\nC011,47,29.2,79,5\nC012,41,28.3,80,6\nC013,22,4.0,72,14\nC014,20,2.4,79,11\nC015,26,4.4,65,10\nC016,51,17.4,35,3\nC017,41,26.7,81,7\nC018,18,4.4,91,13\nC019,57,25.5,67,5\nC020,44,15.5,20,3\nC021,19,4.3,83,10\nC022,53,21.2,84,3\nC023,20,4.0,83,10\nC024,24,4.4,77,12\nC025,25,2.8,75,16\nC026,54,26.4,31,4\nC027,55,26.3,84,6\nC028,40,13.0,52,7\nC029,30,13.8,52,6\nC030,58,22.8,20,4\nC031,48,25.5,79,5\nC032,58,14.2,35,3\nC033,27,2.6,69,10\nC034,29,9.0,51,4\nC035,50,27.6,88,7\nC036,52,14.8,25,3\nC037,43,10.7,50,8\nC038,43,24.8,78,6\nC039,48,25.0,73,3\nC040,47,20.4,23,2\nC041,57,16.1,26,3\nC042,21,5.1,77,11\nC043,26,4.5,91,13\nC044,45,18.7,25,2\nC045,21,5.4,69,13\nC046,34,13.6,59,7\nC047,49,22.3,86,8\nC048,45,10.4,59,10\nC049,21,2.4,81,16\nC050,42,28.8,90,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: income 19.03 spend 55.23\ncentre 2: income 3.38 spend 93.00",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,23.1,89,8\nC002,28,2.7,99,17\nC003,66,27.6,82,8\nC004,52,16.8,75,6\nC005,53,30.6,81,7\nC006,25,5.0,88,18\nC007,41,14.7,41,9\nC008,55,23.1,18,4\nC009,64,27.2,63,8\nC010,32,9.0,45,5\nC011,34,7.6,60,10\nC012,57,30.2,63,1\nC013,59,24.5,37,0\nC014,35,18.1,61,9\nC015,49,10.8,54,3\nC016,45,14.0,47,10\nC017,35,12.9,60,5\nC018,59,26.9,77,6\nC019,45,14.4,40,3\nC020,59,14.2,16,5\nC021,67,32.7,81,4\nC022,30,5.4,74,16\nC023,52,26.3,66,8\nC024,35,26.2,95,7\nC025,47,16.1,44,4\nC026,29,2.9,88,13\nC027,27,12.8,39,7\nC028,20,2.9,97,14\nC029,41,26.3,18,4\nC030,66,21.9,65,8\nC031,67,20.7,43,1\nC032,27,12.2,52,4\nC033,34,7.5,50,3\nC034,50,27.4,36,2\nC035,35,8.7,40,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "centre 1: income 15.36 spend 44.82\ncentre 2: income 21.89 spend 79.94",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,43,10.2,56,7\nC002,50,29.4,70,3\nC003,18,4.3,75,12\nC004,21,3.6,94,12\nC005,43,20.1,29,3\nC006,59,23.1,83,2\nC007,40,28.1,71,6\nC008,27,4.7,92,13\nC009,29,8.9,61,9\nC010,23,5.3,79,12\nC011,60,29.9,89,7\nC012,44,27.4,66,6\nC013,42,27.9,73,6\nC014,48,20.8,38,3\nC015,43,11.9,56,10\nC016,28,8.6,46,7\nC017,45,16.5,28,3\nC018,42,20.9,34,1\nC019,53,21.8,20,2\nC020,31,13.5,51,9\nC021,47,26.2,25,0\nC022,56,25.0,74,5\nC023,22,2.9,92,13\nC024,21,4.3,75,13\nC025,42,22.2,78,3\nC026,61,17.0,40,2\nC027,56,26.0,26,1\nC028,41,11.3,48,9\nC029,47,16.2,30,3\nC030,48,20.5,70,5\nC031,40,12.4,46,9\nC032,58,26.8,34,3\nC033,31,12.6,57,10\nC034,28,12.8,48,6\nC035,62,16.6,34,4\nC036,49,21.9,19,2\nC037,59,22.9,88,2\nC038,59,27.7,87,2\nC039,49,27.7,88,7\nC040,23,4.2,83,13\nC041,46,27.1,38,2\nC042,53,20.7,35,2\nC043,43,28.9,67,4\nC044,53,20.2,77,7\nC045,29,11.2,44,8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After the assignment, each centre jumps to the average income and average spend score of its customers: centre 1: income 21.93 spend 29.17, centre 2: income 12.08 spend 64.92."
+    },
+    {
+     "test": 1,
+     "why": "After the assignment, each centre jumps to the average income and average spend score of its customers: centre 1: income 15.90 spend 56.80, centre 2: income 24.42 spend 22.20."
+    },
+    {
+     "test": 2,
+     "why": "After the assignment, each centre jumps to the average income and average spend score of its customers: centre 1: income 14.96 spend 33.20, centre 2: income 15.05 spend 76.40."
+    }
+   ],
+   "hints": {
+    "idea": "A centre is the mean point of its group: the mean of each column over the group's rows.",
+    "approach": "labels = np.where(d1 < d2, 0, 1); new1 = points[labels == 0].mean(axis=0) gives [income, spend].",
+    "outline": "distances; labels; for j in (0, 1): c = points[labels == j].mean(axis=0); print(f\"centre {j + 1}: income {c[0]:.2f} spend {c[1]:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Take income and spend score as a numpy array.",
+     "Find each customer's nearer centre (first two rows as centres).",
+     "Make labels: 0 for centre 1, 1 for centre 2.",
+     "Take the column means of each group's rows.",
+     "Print the two new centres."
+    ],
+    "why": "Assign, then update: these two steps are all of k-means. The mean is the point with the smallest total squared distance to the group, so this move can only lower the inertia."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\npoints = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy()\nd1 = np.sqrt(np.sum((points - points[0]) ** 2, axis=1))\nd2 = np.sqrt(np.sum((points - points[1]) ** 2, axis=1))\nlabels = np.where(d1 < d2, 0, 1)\nfor j in (0, 1):\n    c = points[labels == j].mean(axis=0)\n    print(f\"centre {j + 1}: income {c[0]:.2f} spend {c[1]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\npoints = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy()\nd1 = np.sqrt(np.sum((points - points[0]) ** 2, axis=1))\nd2 = np.sqrt(np.sum((points - points[1]) ** 2, axis=1))\n# give each customer a label, then move each centre to the mean of its customers\n"
+   },
+   "mistake": {
+    "text": "Taking points.mean(axis=0) of all customers for both centres.",
+    "why": "That is the middle of everyone, so both centres land on the same spot. Each centre is the mean of its own group only: points[labels == j]."
+   }
+  },
+  {
+   "id": "ml-13-1-q3",
+   "display": "13.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "KMeans finds three groups",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. Use X = customers[[\"annual_income_lakh\", \"spend_score\"]].\nFit KMeans(n_clusters=3, n_init=10, random_state=0) on X. Print sizes: <the number of customers in each group, largest first, separated by single spaces> (count model.labels_) and inertia: <model.inertia_, exactly 1 decimal>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,25.2,85,6\nC002,21,2.1,89,13\nC003,50,22.8,79,7\nC004,44,19.4,82,7\nC005,38,14.0,53,5\nC006,48,19.2,20,0\nC007,19,4.3,76,12\nC008,44,9.7,54,6\nC009,26,4.5,76,12\nC010,25,2.2,89,10\nC011,40,14.0,50,8\nC012,39,21.6,40,3\nC013,47,28.1,66,8\nC014,30,13.9,52,8\nC015,22,3.4,90,12\nC016,45,25.1,88,8\nC017,33,11.4,57,4\nC018,43,8.1,56,6\nC019,31,13.5,58,6\nC020,60,28.5,70,5\nC021,46,21.0,18,4\nC022,62,27.7,20,2\nC023,30,13.5,50,4\nC024,48,20.2,74,6\nC025,43,17.4,32,4\nC026,52,23.0,33,1\nC027,39,22.3,30,3\nC028,27,4.0,79,14\nC029,19,2.7,85,13\nC030,23,3.4,81,13\nC031,19,5.5,91,11\nC032,42,23.1,32,4\nC033,36,9.5,49,6\nC034,43,10.3,61,10\nC035,20,2.6,95,14\nC036,20,2.1,91,13\nC037,53,29.8,81,5\nC038,50,23.3,28,0\nC039,54,26.7,19,2\nC040,21,3.8,77,9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "sizes: 18 12 10\ninertia: 3984.4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,25.2,85,6\nC002,21,2.1,89,13\nC003,50,22.8,79,7\nC004,44,19.4,82,7\nC005,38,14.0,53,5\nC006,48,19.2,20,0\nC007,19,4.3,76,12\nC008,44,9.7,54,6\nC009,26,4.5,76,12\nC010,25,2.2,89,10\nC011,40,14.0,50,8\nC012,39,21.6,40,3\nC013,47,28.1,66,8\nC014,30,13.9,52,8\nC015,22,3.4,90,12\nC016,45,25.1,88,8\nC017,33,11.4,57,4\nC018,43,8.1,56,6\nC019,31,13.5,58,6\nC020,60,28.5,70,5\nC021,46,21.0,18,4\nC022,62,27.7,20,2\nC023,30,13.5,50,4\nC024,48,20.2,74,6\nC025,43,17.4,32,4\nC026,52,23.0,33,1\nC027,39,22.3,30,3\nC028,27,4.0,79,14\nC029,19,2.7,85,13\nC030,23,3.4,81,13\nC031,19,5.5,91,11\nC032,42,23.1,32,4\nC033,36,9.5,49,6\nC034,43,10.3,61,10\nC035,20,2.6,95,14\nC036,20,2.1,91,13\nC037,53,29.8,81,5\nC038,50,23.3,28,0\nC039,54,26.7,19,2\nC040,21,3.8,77,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "sizes: 20 16 14\ninertia: 4237.4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,12.4,46,8\nC002,40,10.8,50,9\nC003,45,19.8,65,4\nC004,43,20.4,77,8\nC005,39,24.0,22,2\nC006,51,20.5,27,3\nC007,24,3.0,70,15\nC008,48,16.5,28,3\nC009,26,2.4,76,16\nC010,54,15.5,32,2\nC011,46,24.8,34,1\nC012,41,24.9,27,1\nC013,55,17.9,20,1\nC014,22,5.3,84,12\nC015,35,12.4,49,10\nC016,42,23.9,33,3\nC017,49,25.7,86,5\nC018,60,23.9,71,3\nC019,45,27.3,66,4\nC020,28,8.8,45,4\nC021,45,21.2,89,6\nC022,36,12.5,61,9\nC023,23,3.3,83,14\nC024,43,23.8,25,3\nC025,41,12.2,46,8\nC026,36,9.9,50,7\nC027,38,9.3,50,7\nC028,43,23.8,22,0\nC029,22,4.4,95,15\nC030,39,8.2,57,5\nC031,58,23.4,68,4\nC032,39,27.4,31,3\nC033,47,24.0,70,6\nC034,41,23.6,81,5\nC035,59,14.0,27,2\nC036,33,10.3,49,9\nC037,42,13.5,56,8\nC038,44,29.3,76,6\nC039,41,28.2,79,7\nC040,54,26.7,69,5\nC041,53,20.7,20,1\nC042,45,12.4,48,5\nC043,44,20.1,37,0\nC044,50,20.9,79,6\nC045,30,9.2,57,8\nC046,58,17.4,26,3\nC047,53,23.7,68,5\nC048,21,2.9,78,11\nC049,40,27.9,28,4\nC050,31,13.5,59,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "sizes: 15 14 7\ninertia: 2985.0",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,32,9.3,59,7\nC002,59,27.8,75,4\nC003,57,22.2,31,3\nC004,43,11.3,52,6\nC005,50,25.1,37,4\nC006,32,13.3,50,8\nC007,41,21.1,89,4\nC008,36,13.7,60,10\nC009,39,27.4,27,1\nC010,30,8.5,62,5\nC011,24,2.8,83,14\nC012,44,9.0,61,9\nC013,20,4.9,65,10\nC014,59,19.9,90,6\nC015,42,20.2,19,4\nC016,28,2.7,69,15\nC017,41,23.9,30,1\nC018,49,20.4,31,1\nC019,30,13.1,50,10\nC020,27,4.6,86,9\nC021,41,16.1,27,2\nC022,62,22.3,22,3\nC023,38,21.5,22,1\nC024,54,25.8,66,8\nC025,33,8.8,48,6\nC026,19,2.3,73,13\nC027,29,9.0,44,9\nC028,29,11.6,54,5\nC029,54,15.0,21,1\nC030,20,2.8,78,10\nC031,41,15.7,34,4\nC032,27,3.9,66,14\nC033,47,19.7,19,2\nC034,56,25.0,20,3\nC035,46,24.7,39,2\nC036,42,11.5,57,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "sizes: 24 22 14\ninertia: 5674.3",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,52,22.5,86,8\nC002,43,13.2,57,9\nC003,45,29.6,84,4\nC004,32,13.6,55,8\nC005,45,19.4,36,4\nC006,60,25.6,35,3\nC007,36,12.5,47,5\nC008,28,13.9,59,9\nC009,25,4.6,82,13\nC010,49,23.4,82,4\nC011,24,5.5,77,13\nC012,22,4.8,92,14\nC013,49,26.0,70,5\nC014,28,4.3,71,13\nC015,21,3.7,83,15\nC016,44,22.3,27,3\nC017,25,2.8,94,15\nC018,55,22.7,31,2\nC019,23,4.9,86,11\nC020,26,4.2,88,10\nC021,50,25.2,32,2\nC022,52,25.3,87,3\nC023,30,8.5,45,6\nC024,26,4.3,91,11\nC025,47,18.9,24,3\nC026,19,4.9,81,11\nC027,20,5.1,69,9\nC028,40,27.4,19,3\nC029,58,28.0,82,4\nC030,18,3.7,80,14\nC031,23,4.8,70,16\nC032,28,2.2,71,13\nC033,25,4.9,93,12\nC034,55,23.4,66,5\nC035,54,27.7,90,8\nC036,51,25.1,86,8\nC037,34,11.3,58,7\nC038,26,5.0,68,10\nC039,39,24.8,22,2\nC040,37,9.4,53,6\nC041,21,2.3,81,13\nC042,29,10.9,55,10\nC043,19,2.0,80,10\nC044,19,2.2,79,11\nC045,43,14.8,24,3\nC046,41,19.8,21,2\nC047,34,12.2,56,5\nC048,43,16.3,34,1\nC049,42,9.5,60,7\nC050,59,24.3,27,2\nC051,29,12.7,55,5\nC052,26,3.9,86,10\nC053,38,18.8,24,2\nC054,41,9.7,45,10\nC055,39,18.8,27,0\nC056,33,10.1,60,9\nC057,21,3.2,71,12\nC058,37,8.5,60,7\nC059,29,8.2,60,5\nC060,37,13.4,59,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "sizes: 16 15 14\ninertia: 5690.0",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,65,26.0,28,2\nC002,46,11.3,65,8\nC003,56,19.6,36,1\nC004,40,29.7,44,2\nC005,20,5.5,59,15\nC006,28,14.4,41,9\nC007,20,2.8,61,9\nC008,47,28.3,94,8\nC009,43,22.9,64,6\nC010,26,3.2,81,10\nC011,30,3.1,85,10\nC012,42,7.0,53,8\nC013,21,2.8,87,16\nC014,44,21.4,67,5\nC015,55,22.3,42,2\nC016,36,11.6,51,8\nC017,43,24.0,92,6\nC018,61,27.8,90,8\nC019,24,5.8,66,16\nC020,44,28.3,28,4\nC021,27,2.0,92,14\nC022,24,3.7,63,15\nC023,47,7.1,64,3\nC024,35,11.2,28,4\nC025,45,17.4,29,4\nC026,24,3.6,68,9\nC027,48,8.3,38,4\nC028,56,28.7,17,2\nC029,36,18.2,84,5\nC030,19,1.8,94,12\nC031,55,28.3,38,2\nC032,40,18.7,79,2\nC033,56,22.3,60,2\nC034,20,5.0,77,8\nC035,25,12.9,52,11\nC036,64,23.7,88,5\nC037,25,2.3,96,8\nC038,36,17.8,23,3\nC039,52,30.4,36,4\nC040,29,1.5,89,10\nC041,44,11.2,59,9\nC042,39,23.9,37,2\nC043,40,31.2,72,2\nC044,37,28.4,94,7\nC045,51,29.2,79,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "sizes: 24 20 11\ninertia: 6058.5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,48,25.6,37,2\nC002,37,9.6,48,6\nC003,19,2.9,80,10\nC004,40,25.5,37,4\nC005,56,27.8,87,7\nC006,57,23.2,85,8\nC007,33,10.1,61,4\nC008,53,28.8,79,5\nC009,27,2.1,73,15\nC010,54,15.3,20,1\nC011,50,21.4,29,1\nC012,19,3.8,93,12\nC013,31,8.7,56,6\nC014,39,11.7,48,8\nC015,44,10.0,55,6\nC016,22,4.1,85,12\nC017,40,10.0,49,5\nC018,43,28.7,68,4\nC019,29,9.7,54,7\nC020,21,3.8,86,10\nC021,25,2.4,91,16\nC022,19,5.0,75,15\nC023,40,17.7,33,2\nC024,57,27.3,78,5\nC025,59,21.1,22,3\nC026,18,4.0,69,16\nC027,56,21.0,67,3\nC028,42,9.1,43,10\nC029,27,4.5,85,12\nC030,30,13.9,60,6\nC031,24,5.0,66,15\nC032,36,8.4,57,5\nC033,55,22.2,28,1\nC034,50,25.5,22,4\nC035,21,3.8,91,12\nC036,43,11.8,49,6\nC037,55,16.2,35,3\nC038,57,24.3,69,7\nC039,24,3.0,91,10\nC040,34,13.5,62,8\nC041,30,8.4,50,10\nC042,22,2.2,81,11\nC043,34,12.6,45,7\nC044,59,25.9,37,3\nC045,49,24.3,82,4\nC046,59,24.7,76,7\nC047,23,2.7,93,15\nC048,37,11.7,51,9\nC049,40,26.7,18,0\nC050,28,11.0,50,4\nC051,57,23.5,84,4\nC052,33,10.3,43,9\nC053,38,8.0,57,7\nC054,28,4.9,93,15\nC055,37,11.1,60,7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "KMeans repeats assign and update from 10 starts and keeps the start with the lowest inertia: sizes: 18 12 10, inertia: 3984.4."
+    },
+    {
+     "test": 1,
+     "why": "KMeans repeats assign and update from 10 starts and keeps the start with the lowest inertia: sizes: 20 16 14, inertia: 4237.4."
+    },
+    {
+     "test": 2,
+     "why": "KMeans repeats assign and update from 10 starts and keeps the start with the lowest inertia: sizes: 15 14 7, inertia: 2985.0."
+    }
+   ],
+   "hints": {
+    "idea": "model.labels_ holds one group number per customer; the group numbers themselves mean nothing, so print the sizes sorted.",
+    "approach": "pd.Series(model.labels_).value_counts() counts each group and lists the biggest first.",
+    "outline": "model = KMeans(...).fit(X); sizes = pd.Series(model.labels_).value_counts(); print(\"sizes:\", \" \".join(str(s) for s in sizes)); print inertia with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and make X with the two columns.",
+     "Fit KMeans with n_clusters=3, n_init=10 and random_state=0.",
+     "Count the customers per label with value_counts.",
+     "Print the sizes and the inertia."
+    ],
+    "why": "random_state fixes the random starting centres, so every run gives the same groups. n_init=10 tries 10 starts and keeps the best. Inertia is the sum of squared distances from each customer to its own centre: smaller means tighter groups."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = customers[[\"annual_income_lakh\", \"spend_score\"]]\nmodel = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)\nsizes = pd.Series(model.labels_).value_counts()\nprint(\"sizes:\", \" \".join(str(s) for s in sizes))\nprint(f\"inertia: {model.inertia_:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = customers[[\"annual_income_lakh\", \"spend_score\"]]\n# fit KMeans with 3 groups, then print the sizes (largest first) and the inertia\n"
+   },
+   "mistake": {
+    "text": "Printing model.labels_ or the group numbers and expecting a meaning.",
+    "why": "Group 0 is not 'better' than group 2; the numbers are just names, and another start could swap them. Describe groups by their size and centre."
+   }
+  },
+  {
+   "id": "ml-13-1-q4",
+   "display": "13.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which group does a new customer join?",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. Use X = customers[[\"annual_income_lakh\", \"spend_score\"]] and fit KMeans(n_clusters=3, n_init=10, random_state=0). The input is one line: a new customer's annual_income_lakh and spend_score.\nPut the new customer in a one-row DataFrame with X's columns and use model.predict. Print centre: income <x> spend <y> (the centre of that group from model.cluster_centers_, each exactly 1 decimal) and group size: <how many of the file's customers are in that group>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,42,10.6,47,10\nC002,52,27.7,83,3\nC003,47,22.3,87,7\nC004,41,25.4,74,3\nC005,58,18.0,22,2\nC006,56,16.5,32,0\nC007,31,8.6,60,4\nC008,44,27.1,22,1\nC009,26,5.4,70,11\nC010,26,3.0,84,11\nC011,49,20.2,83,6\nC012,52,25.8,88,6\nC013,58,22.6,19,2\nC014,28,4.7,91,9\nC015,29,9.9,59,10\nC016,24,2.3,95,11\nC017,32,12.2,52,5\nC018,27,5.1,85,11\nC019,18,4.5,67,15\nC020,49,25.6,74,3\nC021,59,25.5,40,1\nC022,56,17.6,40,0\nC023,47,20.0,79,4\nC024,29,9.3,52,5\nC025,41,22.6,21,0\nC026,27,5.1,93,14\nC027,26,3.5,89,15\nC028,44,27.3,33,2\nC029,51,19.6,69,8\nC030,31,11.8,47,10\nC031,56,19.8,86,8\nC032,56,25.8,72,4\nC033,23,2.6,91,14\nC034,39,12.7,46,5\nC035,55,21.9,18,2\nC036,43,9.2,55,8\nC037,58,19.6,89,6\nC038,54,24.0,37,1\nC039,55,25.5,27,2\nC040,24,3.7,81,14\n"
+   },
+   "tests": [
+    {
+     "in": "3.5 85\n",
+     "out": "centre: income 14.8 spend 83.8\ngroup size: 19",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,42,10.6,47,10\nC002,52,27.7,83,3\nC003,47,22.3,87,7\nC004,41,25.4,74,3\nC005,58,18.0,22,2\nC006,56,16.5,32,0\nC007,31,8.6,60,4\nC008,44,27.1,22,1\nC009,26,5.4,70,11\nC010,26,3.0,84,11\nC011,49,20.2,83,6\nC012,52,25.8,88,6\nC013,58,22.6,19,2\nC014,28,4.7,91,9\nC015,29,9.9,59,10\nC016,24,2.3,95,11\nC017,32,12.2,52,5\nC018,27,5.1,85,11\nC019,18,4.5,67,15\nC020,49,25.6,74,3\nC021,59,25.5,40,1\nC022,56,17.6,40,0\nC023,47,20.0,79,4\nC024,29,9.3,52,5\nC025,41,22.6,21,0\nC026,27,5.1,93,14\nC027,26,3.5,89,15\nC028,44,27.3,33,2\nC029,51,19.6,69,8\nC030,31,11.8,47,10\nC031,56,19.8,86,8\nC032,56,25.8,72,4\nC033,23,2.6,91,14\nC034,39,12.7,46,5\nC035,55,21.9,18,2\nC036,43,9.2,55,8\nC037,58,19.6,89,6\nC038,54,24.0,37,1\nC039,55,25.5,27,2\nC040,24,3.7,81,14\n"
+     }
+    },
+    {
+     "in": "24 30\n",
+     "out": "centre: income 18.8 spend 28.2\ngroup size: 17",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,20.9,79,7\nC002,54,15.8,40,3\nC003,44,10.1,46,6\nC004,61,22.8,24,3\nC005,30,12.0,61,9\nC006,53,14.2,27,2\nC007,43,16.1,25,2\nC008,38,9.0,61,10\nC009,22,3.7,72,12\nC010,39,11.3,51,5\nC011,23,2.3,71,15\nC012,60,24.7,25,0\nC013,44,10.1,54,9\nC014,43,9.4,45,9\nC015,57,27.2,67,3\nC016,20,2.1,68,16\nC017,19,3.0,76,12\nC018,22,4.7,87,13\nC019,44,14.8,23,1\nC020,62,16.0,22,0\nC021,44,13.9,61,6\nC022,54,15.8,30,1\nC023,53,20.1,39,3\nC024,49,26.3,83,8\nC025,22,2.3,88,11\nC026,30,12.6,58,7\nC027,37,8.8,55,9\nC028,61,20.0,36,2\nC029,49,26.2,23,0\nC030,22,3.5,82,12\nC031,20,2.1,71,15\nC032,44,14.9,39,2\nC033,43,11.2,55,8\nC034,39,11.2,46,6\nC035,21,4.4,87,9\nC036,37,10.3,44,7\nC037,26,4.6,85,15\nC038,59,22.6,25,3\nC039,49,24.2,86,7\nC040,27,4.2,89,13\nC041,40,11.8,60,4\nC042,44,13.4,59,7\nC043,54,17.2,23,3\nC044,48,25.1,23,2\nC045,40,20.6,89,5\nC046,44,9.9,61,5\nC047,31,12.5,52,10\nC048,23,2.6,68,12\nC049,54,16.6,19,4\nC050,58,17.2,37,3\n"
+     }
+    },
+    {
+     "in": "22 75\n",
+     "out": "centre: income 17.5 spend 77.2\ngroup size: 18",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,22.6,29,3\nC002,49,16.1,37,4\nC003,56,23.7,25,3\nC004,49,27.3,37,0\nC005,54,23.5,75,7\nC006,43,9.0,44,9\nC007,38,20.4,25,3\nC008,43,23.2,22,0\nC009,59,26.3,39,1\nC010,44,24.4,34,4\nC011,57,14.1,40,1\nC012,49,29.2,74,7\nC013,38,14.3,24,0\nC014,47,25.7,32,3\nC015,41,13.4,57,4\nC016,46,23.9,26,4\nC017,58,30.0,78,6\nC018,22,4.4,84,14\nC019,60,19.6,87,3\nC020,26,2.4,73,14\nC021,52,27.0,28,1\nC022,49,23.1,78,7\nC023,44,9.3,49,6\nC024,29,9.7,54,7\nC025,49,26.9,84,4\nC026,58,21.6,79,3\nC027,61,15.1,34,3\nC028,42,18.5,32,2\nC029,57,14.8,31,3\nC030,43,20.0,38,4\nC031,51,14.7,40,3\nC032,49,27.4,67,7\nC033,53,27.3,85,5\nC034,50,27.2,38,2\nC035,20,2.9,72,14\nC036,23,5.0,76,15\nC037,34,10.9,60,9\nC038,43,13.5,46,7\nC039,61,21.4,66,3\nC040,26,4.1,82,14\nC041,42,10.5,48,10\nC042,57,16.5,24,3\nC043,49,19.3,71,6\nC044,23,4.5,84,9\nC045,46,22.2,75,5\n"
+     }
+    },
+    {
+     "in": "11 55\n",
+     "out": "centre: income 10.5 spend 53.8\ngroup size: 19",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,18.4,18,3\nC002,55,16.9,22,2\nC003,21,4.3,82,16\nC004,45,20.8,31,1\nC005,61,19.3,74,7\nC006,60,22.7,22,1\nC007,34,12.9,56,7\nC008,23,5.2,72,16\nC009,33,8.5,59,8\nC010,23,3.8,94,13\nC011,24,5.3,68,16\nC012,23,2.7,66,12\nC013,56,16.0,30,3\nC014,50,18.1,18,1\nC015,59,28.3,73,3\nC016,53,25.2,83,4\nC017,53,27.8,84,8\nC018,44,28.2,82,7\nC019,36,10.0,42,5\nC020,31,12.8,54,6\nC021,46,22.7,21,3\nC022,46,16.0,33,3\nC023,38,12.9,58,9\nC024,25,3.1,84,10\nC025,39,20.7,25,3\nC026,43,14.0,43,10\nC027,59,25.5,24,3\nC028,20,2.1,95,13\nC029,37,12.2,56,6\nC030,18,5.5,86,15\nC031,51,25.0,34,3\nC032,34,10.4,62,5\nC033,26,5.3,87,9\nC034,27,2.7,73,16\nC035,29,12.3,55,6\nC036,21,3.3,83,12\nC037,53,27.9,82,6\nC038,59,24.1,88,3\nC039,32,9.6,42,5\nC040,36,13.5,44,4\nC041,42,21.5,76,6\nC042,48,24.0,87,2\nC043,61,27.9,83,4\nC044,47,22.2,78,5\nC045,59,27.9,34,3\nC046,28,5.1,78,15\nC047,46,23.1,89,6\nC048,55,19.6,70,3\nC049,21,5.1,92,13\nC050,54,28.4,72,3\nC051,51,14.2,34,2\nC052,42,13.2,53,6\nC053,42,10.6,47,5\nC054,42,23.3,78,4\nC055,19,5.4,67,10\nC056,38,13.0,44,8\nC057,42,12.6,51,9\nC058,56,14.3,33,0\nC059,35,8.4,56,7\nC060,56,25.8,74,2\n"
+     }
+    },
+    {
+     "in": "4 70\n",
+     "out": "centre: income 12.9 spend 84.1\ngroup size: 20",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,26.5,89,6\nC002,39,10.2,46,9\nC003,30,10.2,60,6\nC004,57,18.8,21,1\nC005,18,5.2,82,10\nC006,31,9.9,47,8\nC007,22,2.2,91,11\nC008,33,8.0,46,8\nC009,32,13.7,53,4\nC010,45,12.0,44,7\nC011,39,18.7,40,1\nC012,28,3.9,80,10\nC013,40,8.3,54,5\nC014,52,25.8,69,8\nC015,34,8.7,42,8\nC016,43,10.4,47,6\nC017,59,20.2,34,1\nC018,53,29.8,85,4\nC019,57,21.6,78,2\nC020,59,21.8,65,7\nC021,22,4.9,80,15\nC022,41,25.8,80,8\nC023,39,11.2,43,7\nC024,58,19.3,27,2\nC025,61,19.1,21,2\nC026,36,10.9,61,4\nC027,40,10.6,44,8\nC028,25,3.1,94,15\nC029,22,4.7,90,15\nC030,30,11.7,58,10\nC031,47,24.8,77,8\nC032,21,3.8,88,12\nC033,56,20.6,72,7\nC034,29,11.0,49,9\nC035,46,20.9,31,1\nC036,35,13.6,51,8\nC037,43,11.6,52,10\nC038,62,20.2,83,7\nC039,40,8.3,51,8\nC040,61,18.1,26,3\nC041,24,4.8,90,11\nC042,38,8.8,54,5\nC043,27,2.5,94,15\nC044,32,12.0,50,7\nC045,22,4.4,89,11\nC046,32,12.0,56,6\nC047,41,27.2,30,3\nC048,35,11.8,53,9\nC049,47,16.5,25,2\nC050,32,9.6,47,8\nC051,27,4.2,83,15\nC052,31,10.0,59,4\nC053,41,13.5,50,9\nC054,51,19.6,89,7\nC055,62,26.8,27,4\n"
+     }
+    },
+    {
+     "in": "18 25\n",
+     "out": "centre: income 20.7 spend 28.1\ngroup size: 11",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,29.2,76,6\nC002,52,25.9,19,2\nC003,43,27.0,32,2\nC004,27,5.5,92,12\nC005,25,4.9,68,12\nC006,61,20.0,28,1\nC007,30,13.3,52,4\nC008,54,20.8,84,8\nC009,48,25.9,85,6\nC010,50,27.4,81,3\nC011,38,10.6,52,7\nC012,50,20.8,76,5\nC013,57,21.3,85,3\nC014,22,3.1,74,11\nC015,27,5.3,69,10\nC016,37,12.4,49,5\nC017,27,3.5,76,12\nC018,37,9.6,57,7\nC019,39,11.7,51,9\nC020,23,4.8,69,15\nC021,58,27.7,74,6\nC022,52,14.8,36,3\nC023,51,24.1,21,1\nC024,41,15.4,28,2\nC025,59,23.2,90,6\nC026,25,4.1,84,11\nC027,45,9.7,55,9\nC028,53,14.2,32,1\nC029,30,8.1,48,7\nC030,55,23.7,31,3\nC031,48,24.8,69,2\nC032,32,13.2,47,7\nC033,19,2.7,87,14\nC034,41,10.7,58,5\nC035,47,24.8,78,3\nC036,39,9.8,57,5\nC037,22,5.4,92,12\nC038,52,20.3,87,5\nC039,44,28.3,78,3\nC040,38,21.4,25,2\nC041,45,9.5,58,5\nC042,20,3.7,94,13\nC043,50,22.2,88,5\nC044,55,16.7,30,3\nC045,42,24.5,27,3\nC046,34,10.7,55,10\nC047,26,3.8,66,10\nC048,40,10.2,51,7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "predict gives the new customer to the nearest of the three learned centres: centre: income 14.8 spend 83.8, group size: 19."
+    },
+    {
+     "test": 1,
+     "why": "predict gives the new customer to the nearest of the three learned centres: centre: income 18.8 spend 28.2, group size: 17."
+    },
+    {
+     "test": 2,
+     "why": "predict gives the new customer to the nearest of the three learned centres: centre: income 17.5 spend 77.2, group size: 18."
+    }
+   ],
+   "hints": {
+    "idea": "A fitted KMeans keeps its centres; predict puts any new point with its nearest centre.",
+    "approach": "new = pd.DataFrame({\"annual_income_lakh\": [income], \"spend_score\": [spend]}); g = model.predict(new)[0]; model.cluster_centers_[g].",
+    "outline": "income, spend = map(float, input().split()); fit; g = ...; c = model.cluster_centers_[g]; print centre; print(\"group size:\", int((model.labels_ == g).sum()))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the new customer.",
+     "Fit KMeans on X.",
+     "Build a one-row DataFrame with the same two columns and predict its group.",
+     "Look up that group's centre and count its members.",
+     "Print both."
+    ],
+    "why": "K-means can sort new customers without fitting again: the shop learns the groups once a month and places every new card holder at once. Each prediction costs only k distances."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\n\ncustomers = pd.read_csv(\"customers.csv\")\nincome, spend = map(float, input().split())\nX = customers[[\"annual_income_lakh\", \"spend_score\"]]\nmodel = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X)\nnew = pd.DataFrame({\"annual_income_lakh\": [income], \"spend_score\": [spend]})\ng = model.predict(new)[0]\nc = model.cluster_centers_[g]\nprint(f\"centre: income {c[0]:.1f} spend {c[1]:.1f}\")\nprint(\"group size:\", int((model.labels_ == g).sum()))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\n\ncustomers = pd.read_csv(\"customers.csv\")\nincome, spend = map(float, input().split())\nX = customers[[\"annual_income_lakh\", \"spend_score\"]]\n# fit KMeans, predict the new customer's group, print its centre and size\n"
+   },
+   "mistake": {
+    "text": "Fitting KMeans again with the new customer added.",
+    "why": "That can move every centre and rename the groups. Fit once on the known customers, then predict new ones."
+   }
+  },
+  {
+   "id": "ml-13-1-q5",
+   "display": "13.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Scale before you cluster",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. Use X = the four columns age, annual_income_lakh, spend_score and visits_per_month.\nFit KMeans(n_clusters=4, n_init=10, random_state=0) twice: once on raw X, once as Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))]).\nFor each, print a line with the group sizes largest first: raw sizes: <a b c d> and scaled sizes: <a b c d>. Then print the mean income of each group, smallest first, exactly 1 decimal, separated by single spaces: raw incomes: <...> and scaled incomes: <...> (use customers.groupby(labels)[\"annual_income_lakh\"].mean()).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,25.4,71,9\nC002,57,16.6,15,3\nC003,49,16.2,16,0\nC004,37,28.7,31,2\nC005,22,1.5,85,11\nC006,41,9.8,39,9\nC007,20,5.4,93,13\nC008,22,4.6,98,8\nC009,42,23.5,27,3\nC010,39,13.4,42,4\nC011,19,1.7,95,9\nC012,22,4.3,73,17\nC013,28,5.3,98,10\nC014,36,19.4,27,1\nC015,38,26.9,83,9\nC016,18,5.4,73,12\nC017,37,16.6,72,7\nC018,40,12.3,57,6\nC019,45,11.4,53,11\nC020,30,5.5,70,11\nC021,18,5.6,76,13\nC022,50,28.9,73,5\nC023,40,13.4,52,9\nC024,55,32.4,68,1\nC025,37,20.7,94,6\nC026,45,7.3,51,4\nC027,58,12.3,41,4\nC028,35,11.9,45,3\nC029,26,5.5,63,12\nC030,39,17.6,13,1\nC031,54,24.0,29,3\nC032,44,18.9,95,5\nC033,30,5.0,87,9\nC034,44,25.8,60,4\nC035,67,10.7,34,5\nC036,22,3.1,66,17\nC037,33,12.7,28,4\nC038,18,1.5,89,14\nC039,46,8.9,66,10\nC040,34,11.9,47,4\nC041,41,13.1,50,5\nC042,65,25.9,31,3\nC043,24,1.5,90,11\nC044,39,28.7,16,1\nC045,66,15.8,38,5\nC046,48,10.1,55,9\nC047,45,14.7,54,8\nC048,31,10.9,51,4\nC049,34,15.8,42,1\nC050,27,5.8,91,13\nC051,40,8.5,38,5\nC052,39,21.3,43,0\nC053,50,15.0,29,1\nC054,65,30.4,76,6\nC055,29,1.5,87,14\nC056,40,29.3,93,3\nC057,51,11.0,32,1\nC058,29,4.2,81,17\nC059,28,8.7,57,11\nC060,38,11.0,62,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "raw sizes: 20 16 15 9\nscaled sizes: 18 18 15 9\nraw incomes: 3.9 12.3 18.5 25.5\nscaled incomes: 4.2 11.9 19.1 26.5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,25.4,71,9\nC002,57,16.6,15,3\nC003,49,16.2,16,0\nC004,37,28.7,31,2\nC005,22,1.5,85,11\nC006,41,9.8,39,9\nC007,20,5.4,93,13\nC008,22,4.6,98,8\nC009,42,23.5,27,3\nC010,39,13.4,42,4\nC011,19,1.7,95,9\nC012,22,4.3,73,17\nC013,28,5.3,98,10\nC014,36,19.4,27,1\nC015,38,26.9,83,9\nC016,18,5.4,73,12\nC017,37,16.6,72,7\nC018,40,12.3,57,6\nC019,45,11.4,53,11\nC020,30,5.5,70,11\nC021,18,5.6,76,13\nC022,50,28.9,73,5\nC023,40,13.4,52,9\nC024,55,32.4,68,1\nC025,37,20.7,94,6\nC026,45,7.3,51,4\nC027,58,12.3,41,4\nC028,35,11.9,45,3\nC029,26,5.5,63,12\nC030,39,17.6,13,1\nC031,54,24.0,29,3\nC032,44,18.9,95,5\nC033,30,5.0,87,9\nC034,44,25.8,60,4\nC035,67,10.7,34,5\nC036,22,3.1,66,17\nC037,33,12.7,28,4\nC038,18,1.5,89,14\nC039,46,8.9,66,10\nC040,34,11.9,47,4\nC041,41,13.1,50,5\nC042,65,25.9,31,3\nC043,24,1.5,90,11\nC044,39,28.7,16,1\nC045,66,15.8,38,5\nC046,48,10.1,55,9\nC047,45,14.7,54,8\nC048,31,10.9,51,4\nC049,34,15.8,42,1\nC050,27,5.8,91,13\nC051,40,8.5,38,5\nC052,39,21.3,43,0\nC053,50,15.0,29,1\nC054,65,30.4,76,6\nC055,29,1.5,87,14\nC056,40,29.3,93,3\nC057,51,11.0,32,1\nC058,29,4.2,81,17\nC059,28,8.7,57,11\nC060,38,11.0,62,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw sizes: 25 16 15 14\nscaled sizes: 22 19 17 12\nraw incomes: 3.9 9.2 19.2 23.8\nscaled incomes: 4.3 10.1 19.0 25.5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,45,13.9,56,10\nC002,43,24.0,39,0\nC003,50,29.2,70,3\nC004,57,28.2,21,4\nC005,65,26.7,94,8\nC006,19,3.2,74,18\nC007,39,15.3,65,11\nC008,34,8.4,41,6\nC009,26,5.1,80,10\nC010,25,15.8,44,4\nC011,58,23.3,62,7\nC012,21,6.1,59,13\nC013,66,20.7,67,7\nC014,26,4.0,56,17\nC015,64,30.7,20,5\nC016,55,10.9,19,3\nC017,18,5.9,56,17\nC018,25,8.9,49,10\nC019,33,14.0,50,7\nC020,61,12.4,33,2\nC021,18,3.6,95,13\nC022,29,5.1,59,11\nC023,29,5.2,87,17\nC024,24,11.8,41,3\nC025,24,5.3,69,8\nC026,49,14.0,60,3\nC027,35,10.4,67,10\nC028,56,23.1,58,10\nC029,37,20.2,46,0\nC030,24,5.3,58,13\nC031,27,5.6,88,15\nC032,38,7.2,62,5\nC033,39,21.1,39,0\nC034,45,23.2,16,2\nC035,21,4.5,66,8\nC036,30,6.5,81,13\nC037,25,4.2,100,15\nC038,59,30.9,75,0\nC039,53,10.9,36,0\nC040,52,20.9,24,3\nC041,21,1.5,77,14\nC042,45,31.3,79,7\nC043,36,27.9,97,3\nC044,18,1.5,70,11\nC045,59,12.8,19,0\nC046,18,6.3,57,7\nC047,38,8.5,47,9\nC048,44,13.9,29,1\nC049,19,4.8,93,15\nC050,39,29.0,18,3\nC051,32,24.3,34,5\nC052,33,13.3,53,8\nC053,20,5.9,62,12\nC054,40,25.3,79,9\nC055,30,5.5,69,14\nC056,18,5.3,100,14\nC057,61,25.8,65,0\nC058,32,13.1,29,0\nC059,18,6.3,100,13\nC060,25,2.6,91,13\nC061,39,11.5,52,7\nC062,50,13.3,59,11\nC063,48,12.7,35,5\nC064,27,1.7,95,9\nC065,23,2.3,76,9\nC066,30,11.3,40,3\nC067,19,3.2,85,11\nC068,60,23.1,96,4\nC069,42,18.2,91,5\nC070,23,6.7,48,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw sizes: 29 21 16 14\nscaled sizes: 25 24 17 14\nraw incomes: 4.3 13.6 20.5 23.1\nscaled incomes: 4.3 11.6 21.1 23.4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,65,28.0,88,2\nC002,37,8.8,52,9\nC003,28,3.4,68,15\nC004,44,17.5,90,6\nC005,35,8.7,39,7\nC006,59,17.0,67,9\nC007,27,3.0,92,11\nC008,46,24.6,21,5\nC009,65,27.6,61,8\nC010,46,20.2,44,3\nC011,40,11.4,61,5\nC012,60,18.2,22,2\nC013,54,29.9,33,0\nC014,38,19.8,82,7\nC015,22,3.7,70,14\nC016,23,5.5,95,9\nC017,36,22.3,19,0\nC018,57,29.0,74,2\nC019,46,15.2,34,0\nC020,41,22.9,19,1\nC021,22,4.1,87,9\nC022,24,4.8,75,10\nC023,43,10.3,59,7\nC024,34,13.2,47,6\nC025,39,27.7,62,6\nC026,59,26.0,81,8\nC027,40,15.1,48,4\nC028,45,9.0,48,10\nC029,35,10.7,62,8\nC030,52,21.0,66,1\nC031,40,12.3,62,9\nC032,63,21.4,42,3\nC033,58,12.9,40,3\nC034,50,22.2,15,4\nC035,42,27.6,16,4\nC036,65,18.5,16,4\nC037,63,12.3,25,3\nC038,23,1.7,96,11\nC039,31,14.0,51,9\nC040,39,12.5,54,5\nC041,45,27.9,82,8\nC042,59,17.2,61,5\nC043,40,13.8,44,3\nC044,51,27.3,25,0\nC045,28,12.5,44,3\nC046,64,16.9,17,0\nC047,47,9.0,41,10\nC048,26,15.2,55,5\nC049,27,13.4,45,10\nC050,52,20.6,76,3\nC051,37,14.6,60,8\nC052,47,8.0,39,7\nC053,59,20.3,84,2\nC054,64,21.1,24,1\nC055,43,18.3,75,9\nC056,38,12.7,38,10\nC057,55,23.4,34,2\nC058,43,32.1,62,2\nC059,28,4.6,95,9\nC060,51,26.2,73,5\nC061,25,5.6,67,15\nC062,42,12.5,45,3\nC063,40,14.5,27,0\nC064,19,5.5,77,13\nC065,44,29.3,42,2\nC066,42,19.3,30,0\nC067,29,9.1,59,3\nC068,20,4.1,66,10\nC069,66,21.7,69,6\nC070,34,21.0,16,1\nC071,46,8.3,61,11\nC072,28,12.0,44,8\nC073,27,5.4,90,15\nC074,18,6.2,77,10\nC075,60,24.8,22,4\nC076,24,2.0,97,15\nC077,43,9.7,61,4\nC078,40,25.9,40,3\nC079,27,14.4,53,8\nC080,62,13.5,21,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw sizes: 21 17 15 12\nscaled sizes: 19 17 16 13\nraw incomes: 3.2 8.9 23.2 24.5\nscaled incomes: 3.7 11.5 23.2 26.0",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,1.6,91,7\nC002,29,5.6,96,14\nC003,42,5.8,51,11\nC004,23,1.9,100,7\nC005,42,29.7,49,2\nC006,37,10.7,69,2\nC007,38,17.9,79,3\nC008,34,6.0,54,5\nC009,54,22.6,9,5\nC010,29,8.2,61,7\nC011,64,23.2,89,6\nC012,25,5.8,58,16\nC013,35,25.0,10,2\nC014,47,8.7,54,11\nC015,18,4.3,76,13\nC016,22,8.9,62,6\nC017,24,6.8,55,18\nC018,53,33.9,100,4\nC019,54,19.8,36,5\nC020,39,32.3,18,3\nC021,44,7.1,63,6\nC022,56,26.1,23,0\nC023,64,16.4,70,0\nC024,21,4.0,82,9\nC025,63,14.6,95,0\nC026,26,1.5,99,10\nC027,18,6.1,97,8\nC028,18,1.5,89,17\nC029,39,31.5,77,1\nC030,24,2.3,96,14\nC031,37,13.0,29,5\nC032,54,11.5,15,5\nC033,37,10.9,58,8\nC034,38,12.6,47,7\nC035,18,2.5,63,12\nC036,50,14.6,82,7\nC037,38,15.5,50,3\nC038,51,17.9,85,5\nC039,56,14.7,100,7\nC040,24,5.5,58,15\nC041,41,15.7,55,11\nC042,26,13.9,67,3\nC043,46,26.7,18,0\nC044,27,1.5,100,8\nC045,30,5.9,75,17\nC046,47,16.2,42,5\nC047,26,4.7,61,15\nC048,47,25.1,73,0\nC049,69,29.5,63,9\nC050,50,20.7,93,8\nC051,47,27.9,42,5\nC052,32,21.1,45,4\nC053,44,23.7,40,2\nC054,64,22.3,79,4\nC055,67,29.9,13,2\nC056,51,32.3,45,1\nC057,25,6.6,88,7\nC058,43,9.8,46,9\nC059,36,31.6,85,7\nC060,61,30.9,18,2\nC061,42,24.6,82,4\nC062,54,23.0,90,6\nC063,21,1.5,66,17\nC064,23,1.5,100,7\nC065,60,33.0,76,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw sizes: 24 24 19 8\nscaled sizes: 23 23 21 8\nraw incomes: 3.2 10.6 23.5 24.2\nscaled incomes: 3.2 10.9 24.1 24.6",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,61,26.5,65,2\nC002,28,7.4,64,5\nC003,26,13.8,47,11\nC004,35,12.5,41,2\nC005,43,22.7,75,2\nC006,45,21.6,85,8\nC007,38,8.4,46,10\nC008,34,26.7,13,2\nC009,31,9.0,37,10\nC010,32,23.1,21,2\nC011,67,22.2,28,0\nC012,46,11.2,65,6\nC013,25,11.0,41,11\nC014,66,30.1,62,2\nC015,32,9.9,47,10\nC016,43,6.7,55,5\nC017,18,3.4,72,15\nC018,56,22.9,36,2\nC019,67,28.6,17,1\nC020,43,9.5,66,3\nC021,37,24.2,31,4\nC022,59,16.6,65,7\nC023,33,7.3,65,6\nC024,24,2.7,100,9\nC025,67,30.2,36,0\nC026,37,25.6,88,6\nC027,36,31.3,83,4\nC028,47,24.2,84,5\nC029,50,19.0,70,3\nC030,47,14.5,48,7\nC031,57,27.7,17,3\nC032,48,15.3,60,4\nC033,21,5.1,67,14\nC034,59,10.9,45,0\nC035,48,15.1,54,10\nC036,62,16.8,27,1\nC037,52,24.4,27,3\nC038,46,10.7,32,3\nC039,54,31.1,26,0\nC040,39,27.3,71,8\nC041,30,13.2,46,10\nC042,66,23.2,17,2\nC043,42,10.0,53,9\nC044,50,27.2,85,3\nC045,36,25.8,23,3\nC046,67,29.2,44,0\nC047,63,27.0,95,1\nC048,18,1.8,86,15\nC049,51,12.4,18,3\nC050,46,25.5,23,2\nC051,54,18.0,80,8\nC052,57,23.6,68,8\nC053,38,17.7,84,6\nC054,43,22.4,73,5\nC055,61,11.0,38,5\nC056,57,32.5,88,3\nC057,47,16.3,69,9\nC058,62,20.1,87,6\nC059,20,2.8,80,16\nC060,18,3.6,76,13\nC061,35,29.3,83,8\nC062,53,27.0,76,7\nC063,61,31.4,22,3\nC064,37,22.2,23,2\nC065,36,9.0,52,6\nC066,40,31.4,74,2\nC067,35,13.6,19,0\nC068,37,7.5,55,6\nC069,60,23.5,76,7\nC070,47,23.6,22,2\nC071,65,20.8,59,3\nC072,30,4.6,87,18\nC073,48,27.1,20,4\nC074,46,30.7,14,1\nC075,18,1.9,84,18\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw sizes: 28 25 20 17\nscaled sizes: 29 21 20 20\nraw incomes: 3.9 10.3 21.7 25.8\nscaled incomes: 4.0 10.9 21.7 25.6",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,40,29.8,23,5\nC002,56,29.2,34,3\nC003,38,12.7,51,10\nC004,60,28.8,19,2\nC005,63,21.8,22,0\nC006,33,11.7,41,8\nC007,26,7.5,49,8\nC008,54,13.7,35,4\nC009,53,24.9,43,3\nC010,44,26.2,40,3\nC011,58,31.5,80,9\nC012,52,20.2,42,4\nC013,27,5.9,72,10\nC014,56,21.9,80,5\nC015,26,3.6,93,8\nC016,48,27.2,67,7\nC017,25,3.5,79,14\nC018,46,21.2,78,7\nC019,24,5.8,93,11\nC020,36,14.2,47,5\nC021,19,5.0,95,15\nC022,30,8.4,50,8\nC023,24,3.7,90,13\nC024,54,29.7,74,3\nC025,27,11.9,50,8\nC026,22,2.9,65,9\nC027,60,29.1,84,8\nC028,31,7.4,54,6\nC029,61,26.8,77,3\nC030,51,22.3,34,0\nC031,23,4.9,80,10\nC032,55,24.8,63,3\nC033,45,8.3,49,6\nC034,38,12.7,55,6\nC035,28,2.6,78,13\nC036,46,9.8,59,11\nC037,28,12.4,45,11\nC038,18,2.7,64,13\nC039,55,30.5,71,6\nC040,32,11.3,60,8\nC041,26,5.9,61,14\nC042,40,22.7,85,2\nC043,62,28.0,19,3\nC044,33,7.4,47,6\nC045,18,4.9,92,9\nC046,42,12.3,38,2\nC047,39,19.5,82,2\nC048,49,25.9,69,6\nC049,18,5.8,92,15\nC050,43,17.0,25,3\nC051,40,9.7,63,6\nC052,57,25.5,69,7\nC053,48,19.8,93,2\nC054,55,26.7,83,5\nC055,64,21.2,16,0\nC056,39,21.1,64,3\nC057,22,1.8,86,15\nC058,44,21.3,62,6\nC059,38,13.6,62,9\nC060,58,26.0,83,8\nC061,42,8.5,52,11\nC062,39,24.0,72,4\nC063,46,28.9,90,5\nC064,45,18.6,30,4\nC065,25,6.0,64,12\nC066,41,21.8,28,2\nC067,20,5.1,82,13\nC068,50,30.4,91,8\nC069,41,20.3,30,5\nC070,25,3.9,91,15\nC071,43,23.6,75,1\nC072,47,31.2,76,1\nC073,49,21.0,35,3\nC074,36,12.1,64,6\nC075,57,26.2,76,4\nC076,51,29.4,65,4\nC077,59,26.2,21,4\nC078,56,22.8,63,3\nC079,45,30.8,75,4\nC080,20,4.6,96,16\nC081,23,2.8,98,16\nC082,19,1.6,92,15\nC083,61,23.1,69,2\nC084,35,13.7,58,7\nC085,37,14.6,17,3\nC086,35,13.2,43,10\nC087,44,15.3,33,1\nC088,26,11.9,51,5\nC089,45,21.9,87,2\nC090,22,1.5,95,11\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Raw spend scores and ages are much bigger numbers than incomes, so they decide most distances. After StandardScaler every column counts the same: raw sizes: 20 16 15 9, scaled sizes: 18 18 15 9, raw incomes: 3.9 12.3 18.5 25.5, scaled incomes: 4.2 11.9 19.1 26.5."
+    },
+    {
+     "test": 1,
+     "why": "Raw spend scores and ages are much bigger numbers than incomes, so they decide most distances. After StandardScaler every column counts the same: raw sizes: 25 16 15 14, scaled sizes: 22 19 17 12, raw incomes: 3.9 9.2 19.2 23.8, scaled incomes: 4.3 10.1 19.0 25.5."
+    },
+    {
+     "test": 2,
+     "why": "Raw spend scores and ages are much bigger numbers than incomes, so they decide most distances. After StandardScaler every column counts the same: raw sizes: 29 21 16 14, scaled sizes: 25 24 17 14, raw incomes: 4.3 13.6 20.5 23.1, scaled incomes: 4.3 11.6 21.1 23.4."
+    }
+   ],
+   "hints": {
+    "idea": "K-means uses distances, so a column with big numbers takes over (as in KNN, 7.1). Scale first.",
+    "approach": "raw = KMeans(...).fit(X).labels_; scaled = pipe.fit(X).named_steps[\"kmeans\"].labels_ (or pipe.fit_predict(X)).",
+    "outline": "for name, labels in [(\"raw\", raw), (\"scaled\", scaled)]: sizes with value_counts; then the incomes with groupby(labels).mean().sort_values()."
+   },
+   "tutorial": {
+    "steps": [
+     "Make X with the four number columns.",
+     "Fit plain KMeans and keep its labels.",
+     "Fit the Pipeline with StandardScaler and keep its labels.",
+     "Print both sets of sizes.",
+     "Print the mean income per group for both, smallest first."
+    ],
+    "why": "Spend score runs 1 to 100 but income only about 2 to 30 lakh, so without scaling a 10-point spend gap counts like a 10 lakh income gap. Scaling makes each column's spread 1, so income matters as much as spend."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = customers[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nraw = KMeans(n_clusters=4, n_init=10, random_state=0).fit(X).labels_\npipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))])\nscaled = pipe.fit_predict(X)\nfor name, labels in [(\"raw\", raw), (\"scaled\", scaled)]:\n    sizes = pd.Series(labels).value_counts()\n    print(f\"{name} sizes:\", \" \".join(str(s) for s in sizes))\nfor name, labels in [(\"raw\", raw), (\"scaled\", scaled)]:\n    incomes = customers.groupby(labels)[\"annual_income_lakh\"].mean().sort_values()\n    print(f\"{name} incomes:\", \" \".join(f\"{v:.1f}\" for v in incomes))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = customers[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\n# cluster raw X and scaled X with 4 groups each, then print the sizes and mean incomes of both\n"
+   },
+   "mistake": {
+    "text": "Scaling only some columns, or scaling and then reading the centres as rupees.",
+    "why": "Scale all the columns that go into the distance. Scaled centres are in standard units; describe groups with the raw columns grouped by the labels."
+   }
+  },
+  {
+   "id": "ml-13-1-q6",
+   "display": "13.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Repeat until nothing changes",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. points = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy(). Write k-means by hand with k = 3 and the first three customers as the starting centres.\nRepeat: give each customer to the nearest centre (np.argmin over the three distances); if no customer changed group since the last round, stop; else move each centre to the mean of its customers and count one round.\nPrint rounds: <the number of centre moves>, sizes: <group sizes, largest first, separated by single spaces> and inertia: <the sum over customers of the squared distance to their own centre, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,28.3,79,7\nC002,57,24.4,67,7\nC003,58,22.8,74,8\nC004,54,22.6,77,5\nC005,45,13.1,54,7\nC006,40,9.3,45,10\nC007,54,20.1,84,5\nC008,62,25.5,27,3\nC009,28,11.6,43,5\nC010,41,30.0,89,2\nC011,35,11.5,44,4\nC012,59,26.5,32,1\nC013,20,2.8,92,14\nC014,34,12.3,58,4\nC015,61,26.6,84,5\nC016,25,3.5,77,12\nC017,41,9.7,57,6\nC018,34,12.4,46,8\nC019,61,23.4,77,8\nC020,37,13.9,44,7\nC021,61,14.7,33,3\nC022,46,19.6,84,4\nC023,26,2.3,68,12\nC024,57,20.1,73,6\nC025,56,26.6,86,3\nC026,39,20.9,31,2\nC027,43,22.9,75,4\nC028,47,19.8,74,6\nC029,52,14.5,23,3\nC030,24,4.3,94,11\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "rounds: 4\nsizes: 13 13 4\ninertia: 3002.19",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,28.3,79,7\nC002,57,24.4,67,7\nC003,58,22.8,74,8\nC004,54,22.6,77,5\nC005,45,13.1,54,7\nC006,40,9.3,45,10\nC007,54,20.1,84,5\nC008,62,25.5,27,3\nC009,28,11.6,43,5\nC010,41,30.0,89,2\nC011,35,11.5,44,4\nC012,59,26.5,32,1\nC013,20,2.8,92,14\nC014,34,12.3,58,4\nC015,61,26.6,84,5\nC016,25,3.5,77,12\nC017,41,9.7,57,6\nC018,34,12.4,46,8\nC019,61,23.4,77,8\nC020,37,13.9,44,7\nC021,61,14.7,33,3\nC022,46,19.6,84,4\nC023,26,2.3,68,12\nC024,57,20.1,73,6\nC025,56,26.6,86,3\nC026,39,20.9,31,2\nC027,43,22.9,75,4\nC028,47,19.8,74,6\nC029,52,14.5,23,3\nC030,24,4.3,94,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rounds: 3\nsizes: 19 14 7\ninertia: 3695.11",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,9.9,44,8\nC002,57,18.0,37,3\nC003,37,9.3,55,6\nC004,22,4.7,66,13\nC005,48,29.6,79,6\nC006,47,15.7,27,3\nC007,47,22.1,74,7\nC008,43,20.5,71,3\nC009,48,21.2,88,5\nC010,40,11.7,58,10\nC011,29,9.7,56,9\nC012,22,2.9,79,13\nC013,45,17.3,37,1\nC014,25,4.4,76,14\nC015,32,8.3,44,10\nC016,60,22.7,71,6\nC017,42,28.0,87,3\nC018,39,9.0,59,9\nC019,41,12.6,54,7\nC020,46,23.4,76,6\nC021,41,26.3,84,4\nC022,52,20.7,75,5\nC023,42,11.3,52,5\nC024,51,26.9,72,3\nC025,47,23.7,88,5\nC026,50,27.0,90,6\nC027,35,10.8,52,9\nC028,48,16.0,36,4\nC029,34,12.7,49,6\nC030,23,5.0,81,15\nC031,20,3.2,77,14\nC032,38,14.8,38,1\nC033,35,11.3,50,8\nC034,41,23.6,32,4\nC035,53,28.0,38,2\nC036,28,4.3,85,11\nC037,27,3.7,92,12\nC038,45,28.2,68,2\nC039,42,13.4,46,10\nC040,34,13.2,62,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rounds: 3\nsizes: 14 11 10\ninertia: 3209.46",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,46,28.9,88,3\nC002,58,16.5,34,2\nC003,35,10.7,59,7\nC004,48,25.7,77,6\nC005,25,3.1,77,13\nC006,28,3.0,92,12\nC007,31,10.3,50,6\nC008,59,25.7,78,8\nC009,48,18.4,39,3\nC010,32,11.9,61,9\nC011,52,23.1,20,3\nC012,33,11.3,47,9\nC013,33,9.7,44,6\nC014,25,3.8,76,12\nC015,26,3.9,74,9\nC016,27,3.1,79,10\nC017,35,11.7,49,5\nC018,41,23.5,68,5\nC019,50,19.1,24,1\nC020,59,14.3,31,1\nC021,54,24.4,26,0\nC022,35,10.6,58,6\nC023,21,4.9,81,16\nC024,39,11.1,48,6\nC025,32,13.4,47,5\nC026,47,17.3,33,2\nC027,58,23.7,65,6\nC028,22,2.9,90,13\nC029,57,18.5,26,1\nC030,35,9.6,56,4\nC031,43,9.1,57,6\nC032,41,27.1,37,2\nC033,59,27.1,18,2\nC034,31,12.2,60,4\nC035,54,17.8,22,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rounds: 2\nsizes: 22 15 13\ninertia: 5999.03",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,9.3,62,6\nC002,49,24.9,78,8\nC003,19,2.3,72,12\nC004,51,20.3,83,8\nC005,50,21.1,22,4\nC006,19,3.0,65,14\nC007,23,2.9,94,10\nC008,26,5.2,91,14\nC009,59,26.9,40,3\nC010,39,21.3,22,2\nC011,27,4.6,75,12\nC012,49,21.8,73,3\nC013,45,12.1,47,8\nC014,62,27.3,76,3\nC015,59,21.2,79,2\nC016,59,21.6,67,5\nC017,40,23.0,35,4\nC018,33,8.5,54,5\nC019,44,10.1,46,6\nC020,43,24.2,24,1\nC021,35,13.5,45,7\nC022,52,26.8,88,3\nC023,57,19.3,66,6\nC024,48,20.8,71,3\nC025,19,3.7,91,12\nC026,47,14.0,21,4\nC027,22,3.2,85,9\nC028,27,4.5,77,11\nC029,35,9.5,45,9\nC030,48,22.2,70,5\nC031,27,2.4,83,16\nC032,59,15.5,25,0\nC033,22,2.8,94,10\nC034,36,8.5,44,4\nC035,24,2.6,80,16\nC036,48,28.1,76,3\nC037,50,22.7,40,3\nC038,53,26.4,36,2\nC039,40,10.9,49,8\nC040,19,4.1,82,12\nC041,49,22.2,21,3\nC042,46,27.3,32,2\nC043,43,28.2,77,6\nC044,59,24.4,23,2\nC045,23,3.3,92,15\nC046,57,18.5,19,3\nC047,42,9.7,61,5\nC048,61,23.1,88,3\nC049,61,24.4,32,4\nC050,61,14.1,23,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rounds: 5\nsizes: 17 16 12\ninertia: 5940.50",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,26,9.4,61,7\nC002,46,19.6,71,7\nC003,39,11.7,47,9\nC004,24,8.0,47,3\nC005,42,29.2,87,6\nC006,37,31.9,25,4\nC007,41,15.8,20,4\nC008,24,4.2,97,12\nC009,42,29.7,90,6\nC010,37,22.3,96,7\nC011,25,3.5,98,11\nC012,50,20.7,80,2\nC013,22,2.5,77,18\nC014,62,21.7,64,8\nC015,66,30.4,37,0\nC016,57,12.9,35,1\nC017,20,1.9,71,12\nC018,47,17.5,20,0\nC019,18,1.5,61,8\nC020,35,12.7,47,7\nC021,62,33.0,73,8\nC022,63,17.0,35,3\nC023,19,1.9,81,18\nC024,46,14.9,65,10\nC025,19,1.5,89,8\nC026,55,11.2,17,0\nC027,46,12.8,62,5\nC028,51,28.9,68,4\nC029,48,23.5,41,5\nC030,66,10.3,37,4\nC031,34,14.3,60,7\nC032,34,14.7,35,5\nC033,60,17.0,67,9\nC034,26,6.4,85,14\nC035,33,6.4,59,5\nC036,39,14.9,41,0\nC037,49,10.7,64,10\nC038,34,18.7,76,9\nC039,43,21.1,34,1\nC040,34,17.8,32,3\nC041,65,28.4,58,8\nC042,67,17.9,68,1\nC043,60,19.3,78,1\nC044,22,2.9,57,15\nC045,38,21.9,67,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rounds: 6\nsizes: 30 16 14\ninertia: 5962.41",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,20.6,28,3\nC002,56,23.2,77,7\nC003,56,21.8,79,7\nC004,34,13.9,44,8\nC005,55,22.0,35,0\nC006,18,2.4,74,13\nC007,33,9.8,58,9\nC008,55,23.3,66,4\nC009,25,4.5,73,14\nC010,44,28.1,68,3\nC011,49,21.7,85,5\nC012,43,12.8,54,6\nC013,48,19.6,23,0\nC014,38,9.8,53,6\nC015,23,5.3,85,15\nC016,28,8.2,45,4\nC017,44,29.2,88,6\nC018,43,8.4,58,10\nC019,48,19.1,81,7\nC020,60,22.3,90,7\nC021,53,27.2,28,2\nC022,61,25.3,81,4\nC023,34,12.8,43,7\nC024,57,19.2,25,1\nC025,27,3.6,91,11\nC026,38,8.0,50,5\nC027,18,4.3,81,14\nC028,53,20.1,78,8\nC029,21,5.4,71,11\nC030,39,8.4,61,5\nC031,23,2.9,75,11\nC032,27,3.4,71,13\nC033,62,17.4,35,0\nC034,60,22.7,79,5\nC035,24,3.2,72,12\nC036,61,25.4,26,3\nC037,39,8.4,48,10\nC038,19,3.7,68,10\nC039,59,25.9,87,5\nC040,37,8.5,46,10\nC041,40,8.3,56,4\nC042,60,26.7,21,0\nC043,41,14.7,38,0\nC044,35,12.4,58,7\nC045,57,28.6,80,2\nC046,24,3.2,85,12\nC047,47,27.8,36,1\nC048,27,4.7,73,14\nC049,40,23.1,33,3\nC050,52,30.0,71,7\nC051,44,9.7,55,10\nC052,54,20.3,65,5\nC053,47,15.6,32,0\nC054,19,2.2,78,14\nC055,52,24.0,25,3\nC056,55,14.4,30,4\nC057,58,22.2,36,2\nC058,27,3.1,74,16\nC059,58,22.7,78,4\nC060,47,17.6,26,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The centres move a few times, the groups stop changing, and the loop ends; the inertia is how tight the final groups are: rounds: 4, sizes: 13 13 4, inertia: 3002.19."
+    },
+    {
+     "test": 1,
+     "why": "The centres move a few times, the groups stop changing, and the loop ends; the inertia is how tight the final groups are: rounds: 3, sizes: 19 14 7, inertia: 3695.11."
+    },
+    {
+     "test": 2,
+     "why": "The centres move a few times, the groups stop changing, and the loop ends; the inertia is how tight the final groups are: rounds: 3, sizes: 14 11 10, inertia: 3209.46."
+    }
+   ],
+   "hints": {
+    "idea": "Stop when the labels of a round are the same as the labels of the round before.",
+    "approach": "dist = np.column_stack([np.sqrt(np.sum((points - c) ** 2, axis=1)) for c in centres]); labels = np.argmin(dist, axis=1). Compare with (new == labels).all().",
+    "outline": "centres = points[:3].copy(); labels = None; rounds = 0; while True: new = ...; if labels is not None and (new == labels).all(): break; labels = new; rounds += 1; centres = np.array([points[labels == j].mean(axis=0) for j in range(3)]); inertia = np.sum((points - centres[labels]) ** 2)."
+   },
+   "tutorial": {
+    "steps": [
+     "Take the two columns as a numpy array and the first three rows as centres.",
+     "In a loop, work out the three distances and the nearest centre of every customer.",
+     "Stop when no label changed; else update the centres and count a round.",
+     "Count the group sizes.",
+     "Add up the squared distances to the own centre (centres[labels] picks each customer's centre)."
+    ],
+    "why": "Each round lowers the inertia or keeps it the same, and there are only so many ways to split the customers, so the loop always stops. It may stop at a split that is not the best one: that is why KMeans tries several starts."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\npoints = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy()\ncentres = points[:3].copy()\nlabels = None\nrounds = 0\nwhile True:\n    dist = np.column_stack([np.sqrt(np.sum((points - c) ** 2, axis=1)) for c in centres])\n    new = np.argmin(dist, axis=1)\n    if labels is not None and (new == labels).all():\n        break\n    labels = new\n    rounds += 1\n    centres = np.array([points[labels == j].mean(axis=0) for j in range(3)])\nsizes = pd.Series(labels).value_counts()\ninertia = np.sum((points - centres[labels]) ** 2)\nprint(\"rounds:\", rounds)\nprint(\"sizes:\", \" \".join(str(s) for s in sizes))\nprint(f\"inertia: {inertia:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\npoints = customers[[\"annual_income_lakh\", \"spend_score\"]].to_numpy()\ncentres = points[:3].copy()\nlabels = None\nrounds = 0\n# loop: assign, stop if nothing changed, else update the centres\n"
+   },
+   "mistake": {
+    "text": "Stopping after a fixed number of rounds, like 3.",
+    "why": "The groups may still be changing. Stop when the labels no longer change (or the centres no longer move)."
+   }
+  },
+  {
+   "id": "ml-13-1-q7",
+   "display": "13.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Describe each group",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. X = age, annual_income_lakh, spend_score and visits_per_month. Fit Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))]) and take the labels.\nAdd them as a column group, then work out each group's mean of the four columns and its size. Print one line per group, sorted by mean income from lowest to highest: income <i> spend <s> age <a> visits <v> size <n>, the means with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,19,3.8,79,15\nC002,32,8.5,61,8\nC003,44,22.6,74,8\nC004,25,2.5,83,16\nC005,39,11.6,46,5\nC006,38,10.6,61,7\nC007,29,10.2,49,7\nC008,28,10.2,61,8\nC009,59,17.1,34,0\nC010,43,22.9,27,1\nC011,20,2.3,67,10\nC012,43,13.9,56,10\nC013,39,8.6,52,5\nC014,29,11.0,62,6\nC015,29,13.2,53,5\nC016,42,26.2,36,2\nC017,56,27.8,22,1\nC018,52,27.9,71,4\nC019,55,23.2,84,4\nC020,42,11.0,57,7\nC021,41,9.1,43,8\nC022,19,2.2,82,11\nC023,26,3.2,86,16\nC024,48,27.5,68,8\nC025,36,11.2,52,6\nC026,59,23.7,21,1\nC027,53,26.5,73,6\nC028,54,17.5,33,0\nC029,41,21.8,85,7\nC030,47,29.9,87,8\nC031,20,4.2,93,14\nC032,62,22.7,68,4\nC033,39,11.9,57,5\nC034,61,18.0,30,4\nC035,25,4.9,83,15\nC036,51,29.4,85,3\nC037,54,23.5,37,1\nC038,41,13.9,43,10\nC039,22,3.3,87,15\nC040,42,18.0,25,1\nC041,43,23.9,86,4\nC042,24,3.3,87,15\nC043,59,22.1,70,2\nC044,52,20.9,82,4\nC045,53,24.1,34,1\nC046,40,10.1,49,10\nC047,60,21.6,38,4\nC048,26,5.3,72,9\nC049,36,12.5,60,8\nC050,25,2.6,95,13\nC051,40,13.6,45,8\nC052,47,22.9,88,7\nC053,28,3.2,83,13\nC054,44,20.2,82,8\nC055,42,25.3,34,3\nC056,26,2.3,88,13\nC057,26,5.0,94,14\nC058,42,27.8,84,6\nC059,49,24.6,24,2\nC060,40,13.1,43,9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "income 3.4 spend 84.2 age 23.6 visits 13.5 size 14\nincome 11.3 spend 52.8 age 36.7 visits 7.3 size 18\nincome 22.3 spend 30.4 age 51.8 visits 1.6 size 13\nincome 24.6 spend 79.1 age 49.3 visits 5.5 size 15",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,19,3.8,79,15\nC002,32,8.5,61,8\nC003,44,22.6,74,8\nC004,25,2.5,83,16\nC005,39,11.6,46,5\nC006,38,10.6,61,7\nC007,29,10.2,49,7\nC008,28,10.2,61,8\nC009,59,17.1,34,0\nC010,43,22.9,27,1\nC011,20,2.3,67,10\nC012,43,13.9,56,10\nC013,39,8.6,52,5\nC014,29,11.0,62,6\nC015,29,13.2,53,5\nC016,42,26.2,36,2\nC017,56,27.8,22,1\nC018,52,27.9,71,4\nC019,55,23.2,84,4\nC020,42,11.0,57,7\nC021,41,9.1,43,8\nC022,19,2.2,82,11\nC023,26,3.2,86,16\nC024,48,27.5,68,8\nC025,36,11.2,52,6\nC026,59,23.7,21,1\nC027,53,26.5,73,6\nC028,54,17.5,33,0\nC029,41,21.8,85,7\nC030,47,29.9,87,8\nC031,20,4.2,93,14\nC032,62,22.7,68,4\nC033,39,11.9,57,5\nC034,61,18.0,30,4\nC035,25,4.9,83,15\nC036,51,29.4,85,3\nC037,54,23.5,37,1\nC038,41,13.9,43,10\nC039,22,3.3,87,15\nC040,42,18.0,25,1\nC041,43,23.9,86,4\nC042,24,3.3,87,15\nC043,59,22.1,70,2\nC044,52,20.9,82,4\nC045,53,24.1,34,1\nC046,40,10.1,49,10\nC047,60,21.6,38,4\nC048,26,5.3,72,9\nC049,36,12.5,60,8\nC050,25,2.6,95,13\nC051,40,13.6,45,8\nC052,47,22.9,88,7\nC053,28,3.2,83,13\nC054,44,20.2,82,8\nC055,42,25.3,34,3\nC056,26,2.3,88,13\nC057,26,5.0,94,14\nC058,42,27.8,84,6\nC059,49,24.6,24,2\nC060,40,13.1,43,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income 3.4 spend 81.6 age 22.5 visits 12.9 size 26\nincome 11.1 spend 50.0 age 36.1 visits 7.1 size 16\nincome 21.5 spend 30.1 age 51.1 visits 2.6 size 14\nincome 24.9 spend 75.7 age 49.4 visits 3.9 size 14",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,15.8,37,3\nC002,54,18.9,32,3\nC003,19,2.6,81,11\nC004,57,28.7,83,4\nC005,28,12.9,49,10\nC006,41,13.0,42,9\nC007,57,24.1,40,4\nC008,28,4.8,68,13\nC009,52,16.0,21,2\nC010,26,3.5,74,12\nC011,20,4.4,94,12\nC012,28,5.0,72,15\nC013,42,12.3,55,5\nC014,19,2.7,66,15\nC015,24,2.3,79,13\nC016,19,2.3,94,11\nC017,42,25.9,70,3\nC018,23,2.6,90,9\nC019,34,9.1,50,9\nC020,44,28.0,68,8\nC021,21,2.4,79,14\nC022,40,22.0,67,5\nC023,24,5.2,85,12\nC024,28,11.1,43,7\nC025,41,13.0,57,7\nC026,55,24.1,38,1\nC027,26,2.1,88,16\nC028,61,16.2,20,4\nC029,35,11.1,57,8\nC030,44,23.5,26,4\nC031,30,12.7,55,6\nC032,57,22.9,33,3\nC033,33,12.5,42,6\nC034,20,3.4,79,13\nC035,19,3.9,80,13\nC036,58,24.7,33,0\nC037,49,19.9,36,4\nC038,42,26.7,72,3\nC039,20,4.3,78,10\nC040,55,21.5,75,4\nC041,39,24.9,24,3\nC042,49,17.4,27,3\nC043,25,2.6,73,14\nC044,21,3.2,92,15\nC045,44,20.9,78,4\nC046,57,25.5,73,6\nC047,39,9.0,46,4\nC048,39,10.0,46,7\nC049,59,26.4,70,3\nC050,43,28.4,84,3\nC051,38,10.4,50,4\nC052,40,25.6,36,2\nC053,49,21.7,90,3\nC054,19,2.4,91,13\nC055,27,4.5,87,15\nC056,46,27.5,18,0\nC057,39,11.1,52,6\nC058,45,8.1,55,8\nC059,25,2.8,88,15\nC060,59,27.1,66,3\nC061,21,4.2,88,10\nC062,43,24.9,76,2\nC063,26,2.1,78,11\nC064,22,3.5,76,12\nC065,57,20.3,88,3\nC066,19,3.1,76,14\nC067,27,5.2,92,15\nC068,33,9.6,52,9\nC069,32,11.8,49,9\nC070,18,2.2,73,13\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income 4.0 spend 77.6 age 22.6 visits 12.4 size 16\nincome 10.8 spend 52.4 age 36.5 visits 7.6 size 8\nincome 21.1 spend 27.8 age 52.6 visits 1.7 size 13\nincome 24.5 spend 77.7 age 53.9 visits 4.2 size 13",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,20,3.5,87,10\nC002,55,28.0,72,4\nC003,44,18.4,25,1\nC004,21,5.3,80,12\nC005,61,24.1,34,1\nC006,50,20.8,69,3\nC007,62,14.0,20,4\nC008,25,4.7,76,9\nC009,44,21.3,33,2\nC010,51,21.6,86,4\nC011,56,22.3,29,0\nC012,61,27.6,32,0\nC013,20,3.1,79,11\nC014,44,11.7,51,5\nC015,26,4.1,66,16\nC016,54,29.0,79,8\nC017,60,23.8,88,3\nC018,55,26.8,30,4\nC019,46,29.3,73,3\nC020,44,8.7,46,8\nC021,53,15.1,27,3\nC022,53,24.4,70,2\nC023,58,28.6,78,6\nC024,40,13.1,59,9\nC025,30,13.9,51,7\nC026,21,4.9,66,13\nC027,55,20.9,23,3\nC028,54,17.2,37,1\nC029,20,3.4,84,9\nC030,26,5.2,79,11\nC031,26,4.3,83,14\nC032,19,5.1,82,10\nC033,25,4.3,76,14\nC034,50,21.3,88,4\nC035,27,3.0,67,12\nC036,38,8.3,45,10\nC037,22,2.7,92,14\nC038,47,25.0,89,5\nC039,61,19.7,66,4\nC040,35,8.6,54,9\nC041,30,10.6,51,7\nC042,44,26.1,31,0\nC043,54,25.2,75,6\nC044,22,2.9,68,15\nC045,62,21.5,77,3\nC046,49,21.2,18,3\nC047,46,19.1,23,0\nC048,21,2.7,84,13\nC049,21,5.2,73,16\nC050,31,11.4,62,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income 3.9 spend 80.8 age 22.9 visits 12.0 size 22\nincome 10.6 spend 51.4 age 35.8 visits 7.8 size 15\nincome 20.6 spend 30.9 age 47.8 visits 2.2 size 17\nincome 23.2 spend 79.6 age 50.7 visits 5.1 size 26",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,21,4.3,91,14\nC002,21,4.5,91,14\nC003,26,4.0,93,14\nC004,59,19.0,87,4\nC005,45,25.6,84,3\nC006,23,3.2,87,11\nC007,26,4.6,90,15\nC008,42,21.4,87,7\nC009,49,20.7,69,6\nC010,44,15.8,34,0\nC011,54,19.4,87,3\nC012,40,24.2,72,5\nC013,40,11.5,53,9\nC014,19,2.0,81,10\nC015,43,12.1,50,5\nC016,20,3.7,75,11\nC017,44,25.2,23,3\nC018,41,17.2,40,4\nC019,43,8.2,53,9\nC020,47,23.0,39,1\nC021,46,24.1,76,6\nC022,20,3.7,70,10\nC023,61,24.6,34,1\nC024,19,4.6,67,13\nC025,41,25.7,39,4\nC026,54,29.3,72,5\nC027,25,2.9,71,10\nC028,51,19.5,27,1\nC029,21,5.5,70,10\nC030,60,24.4,77,7\nC031,25,3.0,70,14\nC032,34,9.4,45,10\nC033,44,13.1,49,8\nC034,59,21.7,87,3\nC035,25,3.2,65,11\nC036,56,27.1,86,8\nC037,43,19.7,36,2\nC038,60,20.0,38,2\nC039,38,8.4,56,8\nC040,50,22.1,71,3\nC041,25,5.2,90,15\nC042,50,21.1,39,4\nC043,46,23.1,89,7\nC044,24,3.9,89,9\nC045,32,8.5,49,7\nC046,42,19.3,28,2\nC047,58,24.1,71,3\nC048,53,24.9,83,3\nC049,24,4.6,65,11\nC050,41,10.8,46,9\nC051,44,20.9,66,8\nC052,23,4.4,74,9\nC053,39,19.8,24,3\nC054,30,8.3,57,10\nC055,39,12.6,55,8\nC056,19,4.7,88,11\nC057,46,23.4,67,2\nC058,27,2.9,93,16\nC059,47,20.8,89,6\nC060,51,21.6,86,3\nC061,52,25.9,84,5\nC062,55,26.1,66,7\nC063,28,2.9,69,9\nC064,24,3.3,95,10\nC065,54,23.8,75,5\nC066,19,3.9,93,16\nC067,58,25.2,24,0\nC068,39,16.1,36,3\nC069,29,13.5,58,8\nC070,41,22.9,87,8\nC071,60,19.2,24,3\nC072,43,22.8,19,1\nC073,59,20.1,88,5\nC074,58,26.5,89,3\nC075,50,15.5,21,3\nC076,35,8.9,53,7\nC077,29,12.5,51,8\nC078,31,12.3,43,7\nC079,41,21.3,74,7\nC080,29,9.1,53,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income 4.0 spend 81.4 age 23.0 visits 12.0 size 17\nincome 10.9 spend 51.0 age 36.9 visits 6.4 size 15\nincome 20.7 spend 25.9 age 49.9 visits 2.9 size 15\nincome 24.3 spend 70.9 age 49.9 visits 4.9 size 18",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,9.3,48,4\nC002,46,26.5,63,1\nC003,46,29.1,64,3\nC004,29,3.2,92,10\nC005,46,16.9,14,0\nC006,42,18.2,24,3\nC007,26,5.8,71,17\nC008,47,14.1,43,5\nC009,19,3.2,78,12\nC010,35,14.9,21,4\nC011,23,5.6,70,16\nC012,29,2.4,98,11\nC013,46,13.6,43,6\nC014,48,22.7,44,0\nC015,56,26.2,43,3\nC016,65,28.8,22,5\nC017,55,17.4,67,9\nC018,23,5.2,78,12\nC019,43,24.9,68,1\nC020,36,23.0,70,7\nC021,58,16.2,26,3\nC022,46,7.8,62,3\nC023,63,20.7,23,4\nC024,54,29.0,26,4\nC025,47,29.1,81,9\nC026,48,18.4,21,1\nC027,40,24.9,69,3\nC028,56,27.9,72,1\nC029,18,2.5,71,15\nC030,44,22.9,70,5\nC031,41,22.0,14,4\nC032,29,2.7,94,8\nC033,33,14.7,59,9\nC034,46,24.5,66,3\nC035,40,9.8,61,11\nC036,64,25.3,65,8\nC037,35,7.0,43,9\nC038,55,22.7,66,1\nC039,38,12.2,51,4\nC040,30,7.0,51,4\nC041,44,20.9,67,8\nC042,64,18.8,86,3\nC043,40,10.2,58,10\nC044,47,21.4,75,6\nC045,29,1.5,81,10\nC046,43,14.5,27,1\nC047,48,24.1,14,4\nC048,24,6.1,85,8\nC049,18,6.1,72,13\nC050,21,6.1,93,13\nC051,35,10.0,39,7\nC052,64,26.1,85,7\nC053,29,13.4,48,5\nC054,18,5.2,100,9\nC055,40,12.3,55,7\nC056,62,25.8,80,7\nC057,40,26.1,63,7\nC058,21,3.9,63,12\nC059,48,25.5,26,3\nC060,18,4.2,86,15\nC061,28,1.5,80,13\nC062,41,14.5,47,9\nC063,54,12.0,44,4\nC064,18,3.0,71,10\nC065,25,7.4,57,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income 3.7 spend 78.7 age 23.0 visits 11.9 size 21\nincome 10.7 spend 53.9 age 35.4 visits 7.2 size 22\nincome 21.0 spend 30.3 age 51.1 visits 1.7 size 18\nincome 23.8 spend 78.7 age 49.3 visits 4.9 size 29",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,42,11.7,60,8\nC002,60,23.1,22,4\nC003,29,11.9,49,5\nC004,51,25.5,33,0\nC005,23,4.3,70,11\nC006,28,4.1,65,10\nC007,21,4.0,88,9\nC008,49,20.0,37,0\nC009,54,14.4,25,3\nC010,36,11.3,59,5\nC011,61,20.8,23,1\nC012,36,11.4,57,9\nC013,22,4.3,73,11\nC014,35,10.5,53,8\nC015,23,3.9,68,9\nC016,43,23.0,87,6\nC017,48,27.5,27,0\nC018,60,22.9,37,1\nC019,53,21.6,84,7\nC020,45,29.0,67,3\nC021,58,22.3,78,5\nC022,41,23.5,36,2\nC023,59,23.0,85,7\nC024,38,9.7,46,6\nC025,26,2.9,83,10\nC026,26,4.8,94,15\nC027,58,23.7,28,3\nC028,47,26.9,29,4\nC029,41,24.2,69,6\nC030,53,24.4,72,5\nC031,33,8.1,62,5\nC032,40,23.7,25,3\nC033,47,24.6,75,5\nC034,40,19.1,81,8\nC035,45,20.4,70,6\nC036,48,16.0,28,3\nC037,47,21.0,85,4\nC038,49,23.7,87,4\nC039,54,27.3,83,4\nC040,39,15.0,32,1\nC041,38,11.5,60,7\nC042,60,16.6,29,0\nC043,47,25.9,79,4\nC044,48,28.9,68,6\nC045,20,5.4,77,12\nC046,61,16.0,38,1\nC047,48,20.3,70,3\nC048,30,10.4,58,4\nC049,22,3.8,83,10\nC050,22,4.5,79,11\nC051,32,12.6,62,8\nC052,26,3.7,67,15\nC053,22,2.6,74,12\nC054,43,9.7,52,10\nC055,18,3.8,85,13\nC056,53,25.1,86,3\nC057,22,2.1,80,14\nC058,32,10.2,58,6\nC059,54,25.6,87,4\nC060,34,12.4,49,9\nC061,31,13.4,42,7\nC062,36,10.2,51,8\nC063,39,9.8,50,10\nC064,27,3.3,82,13\nC065,26,2.9,68,15\nC066,53,25.3,83,4\nC067,51,27.7,37,3\nC068,18,5.3,81,12\nC069,29,8.1,54,9\nC070,45,14.1,24,1\nC071,39,10.3,46,7\nC072,43,20.2,86,4\nC073,61,21.8,75,4\nC074,42,23.8,88,5\nC075,51,23.4,66,5\nC076,58,21.6,79,7\nC077,48,20.1,82,4\nC078,40,8.9,56,5\nC079,22,3.6,94,15\nC080,43,13.3,50,8\nC081,26,3.9,86,12\nC082,32,9.6,53,9\nC083,21,3.0,81,11\nC084,42,22.2,89,7\nC085,31,10.8,59,6\nC086,44,27.0,77,5\nC087,56,29.0,74,2\nC088,48,25.6,71,5\nC089,21,2.2,74,10\nC090,46,19.7,36,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Raw means turn group numbers into groups a shop owner can read: income 3.4 spend 84.2 age 23.6 visits 13.5 size 14 | income 11.3 spend 52.8 age 36.7 visits 7.3 size 18 | income 22.3 spend 30.4 age 51.8 visits 1.6 size 13 | income 24.6 spend 79.1 age 49.3 visits 5.5 size 15."
+    },
+    {
+     "test": 1,
+     "why": "Raw means turn group numbers into groups a shop owner can read: income 3.4 spend 81.6 age 22.5 visits 12.9 size 26 | income 11.1 spend 50.0 age 36.1 visits 7.1 size 16 | income 21.5 spend 30.1 age 51.1 visits 2.6 size 14 | income 24.9 spend 75.7 age 49.4 visits 3.9 size 14."
+    },
+    {
+     "test": 2,
+     "why": "Raw means turn group numbers into groups a shop owner can read: income 4.0 spend 77.6 age 22.6 visits 12.4 size 16 | income 10.8 spend 52.4 age 36.5 visits 7.6 size 8 | income 21.1 spend 27.8 age 52.6 visits 1.7 size 13 | income 24.5 spend 77.7 age 53.9 visits 4.2 size 13."
+    }
+   ],
+   "hints": {
+    "idea": "K-means gives only numbers. A person reads and names the groups (1.2) from their means in the original units.",
+    "approach": "customers[\"group\"] = pipe.fit_predict(X); prof = customers.groupby(\"group\")[cols].mean(); prof[\"size\"] = customers[\"group\"].value_counts(); prof.sort_values(\"annual_income_lakh\").",
+    "outline": "fit; add group; groupby mean; size; sort; for _, r in prof.iterrows(): print(f\"income {r['annual_income_lakh']:.1f} spend ... size {int(r['size'])}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Make X from the four columns.",
+     "Fit the scaled KMeans Pipeline and keep the labels as a column.",
+     "Group by the label: means of the four columns and the size.",
+     "Sort the groups by mean income.",
+     "Print one line per group."
+    ],
+    "why": "The clustering is done on scaled numbers, but people think in rupees and visits, so the profile uses the raw columns. Sorting by a mean (not by the group number) makes the output the same however the groups happen to be numbered."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\nX = customers[cols]\npipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))])\ncustomers[\"group\"] = pipe.fit_predict(X)\nprof = customers.groupby(\"group\")[cols].mean()\nprof[\"size\"] = customers[\"group\"].value_counts()\nprof = prof.sort_values(\"annual_income_lakh\")\nfor _, r in prof.iterrows():\n    print(f\"income {r['annual_income_lakh']:.1f} spend {r['spend_score']:.1f} age {r['age']:.1f} visits {r['visits_per_month']:.1f} size {int(r['size'])}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\nX = customers[cols]\n# fit the scaled KMeans pipeline, add the labels, then print each group's means and size sorted by income\n"
+   },
+   "mistake": {
+    "text": "Describing the groups with the scaled centres (numbers like -1.2 and 0.8).",
+    "why": "Nobody can read standard units. Group the raw columns by the labels and report rupees, scores and visits."
+   }
+  },
+  {
+   "id": "ml-13-1-q8",
+   "display": "13.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One start or ten starts?",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. X = customers[[\"annual_income_lakh\", \"spend_score\"]]. K-means can get stuck in a worse split, depending on where the centres start.\nFor random_state 0, 1, 2, 3 and 4, fit KMeans(n_clusters=5, init=\"random\", n_init=1, random_state=seed) and print seed <s>: <inertia_, exactly 1 decimal>. Then fit KMeans(n_clusters=5, init=\"random\", n_init=10, random_state=0) and print ten starts: <inertia, exactly 1 decimal>. Last, print worst single start is <the largest single-start inertia minus the ten-start inertia, exactly 1 decimal> higher.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,2.8,65,8\nC002,45,26.3,82,2\nC003,60,12.4,34,1\nC004,59,30.3,89,8\nC005,29,2.7,82,10\nC006,30,14.1,59,8\nC007,23,2.6,62,9\nC008,35,15.6,27,4\nC009,41,18.0,89,3\nC010,47,25.7,91,6\nC011,44,12.5,65,10\nC012,28,4.0,85,15\nC013,61,24.3,27,0\nC014,40,24.7,90,8\nC015,34,8.8,54,3\nC016,59,17.3,35,3\nC017,35,23.7,42,2\nC018,41,8.3,64,6\nC019,57,24.7,68,5\nC020,40,10.7,63,6\nC021,25,4.0,61,14\nC022,50,24.3,42,4\nC023,49,29.4,82,8\nC024,27,10.4,52,9\nC025,49,27.2,18,1\nC026,29,2.7,62,9\nC027,29,2.7,64,12\nC028,19,5.1,97,9\nC029,29,2.7,64,15\nC030,32,8.1,42,7\nC031,56,31.0,62,2\nC032,43,19.5,30,3\nC033,32,8.2,64,10\nC034,54,23.5,89,5\nC035,41,15.4,23,0\nC036,47,7.5,41,9\nC037,32,11.7,61,6\nC038,18,2.6,89,15\nC039,29,2.3,68,16\nC040,64,22.9,92,2\nC041,46,13.6,28,1\nC042,47,26.2,66,7\nC043,64,26.0,22,0\nC044,18,1.8,85,9\nC045,65,13.0,19,1\nC046,22,3.1,98,14\nC047,60,15.9,24,2\nC048,48,24.2,83,5\nC049,57,14.9,36,2\nC050,39,27.9,15,3\nC051,28,4.7,98,12\nC052,29,14.5,51,5\nC053,47,20.5,67,2\nC054,46,10.8,49,4\nC055,40,9.7,46,11\nC056,65,27.4,15,2\nC057,39,29.4,77,1\nC058,18,4.0,77,9\nC059,50,27.9,93,2\nC060,37,8.4,56,4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "seed 0: 4473.2\nseed 1: 3883.7\nseed 2: 4234.0\nseed 3: 4536.5\nseed 4: 4536.5\nten starts: 3883.7\nworst single start is 652.8 higher",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,2.8,65,8\nC002,45,26.3,82,2\nC003,60,12.4,34,1\nC004,59,30.3,89,8\nC005,29,2.7,82,10\nC006,30,14.1,59,8\nC007,23,2.6,62,9\nC008,35,15.6,27,4\nC009,41,18.0,89,3\nC010,47,25.7,91,6\nC011,44,12.5,65,10\nC012,28,4.0,85,15\nC013,61,24.3,27,0\nC014,40,24.7,90,8\nC015,34,8.8,54,3\nC016,59,17.3,35,3\nC017,35,23.7,42,2\nC018,41,8.3,64,6\nC019,57,24.7,68,5\nC020,40,10.7,63,6\nC021,25,4.0,61,14\nC022,50,24.3,42,4\nC023,49,29.4,82,8\nC024,27,10.4,52,9\nC025,49,27.2,18,1\nC026,29,2.7,62,9\nC027,29,2.7,64,12\nC028,19,5.1,97,9\nC029,29,2.7,64,15\nC030,32,8.1,42,7\nC031,56,31.0,62,2\nC032,43,19.5,30,3\nC033,32,8.2,64,10\nC034,54,23.5,89,5\nC035,41,15.4,23,0\nC036,47,7.5,41,9\nC037,32,11.7,61,6\nC038,18,2.6,89,15\nC039,29,2.3,68,16\nC040,64,22.9,92,2\nC041,46,13.6,28,1\nC042,47,26.2,66,7\nC043,64,26.0,22,0\nC044,18,1.8,85,9\nC045,65,13.0,19,1\nC046,22,3.1,98,14\nC047,60,15.9,24,2\nC048,48,24.2,83,5\nC049,57,14.9,36,2\nC050,39,27.9,15,3\nC051,28,4.7,98,12\nC052,29,14.5,51,5\nC053,47,20.5,67,2\nC054,46,10.8,49,4\nC055,40,9.7,46,11\nC056,65,27.4,15,2\nC057,39,29.4,77,1\nC058,18,4.0,77,9\nC059,50,27.9,93,2\nC060,37,8.4,56,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 5793.6\nseed 1: 4675.9\nseed 2: 5815.7\nseed 3: 4675.9\nseed 4: 5444.4\nten starts: 4675.9\nworst single start is 1139.8 higher",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,56,17.5,69,6\nC002,26,4.8,73,10\nC003,43,18.8,45,2\nC004,46,26.2,38,3\nC005,18,4.7,81,10\nC006,63,23.1,69,7\nC007,38,14.5,63,3\nC008,52,12.6,18,3\nC009,18,2.0,74,17\nC010,50,18.4,45,1\nC011,29,1.5,64,13\nC012,68,19.5,33,2\nC013,34,22.7,43,1\nC014,43,18.2,81,1\nC015,42,8.2,48,3\nC016,19,2.6,90,15\nC017,35,19.0,85,7\nC018,45,10.4,46,3\nC019,48,22.0,19,1\nC020,60,25.5,21,4\nC021,46,29.5,28,5\nC022,43,30.6,68,5\nC023,25,7.9,58,8\nC024,38,7.1,50,6\nC025,64,24.9,85,9\nC026,19,4.3,66,14\nC027,62,22.2,28,5\nC028,27,1.5,94,12\nC029,45,28.5,22,2\nC030,26,2.9,68,17\nC031,68,19.2,32,0\nC032,24,9.0,66,4\nC033,39,9.9,43,5\nC034,24,4.4,90,9\nC035,24,13.4,61,8\nC036,27,8.0,47,4\nC037,59,26.8,35,3\nC038,29,9.4,59,6\nC039,63,24.4,96,7\nC040,48,7.0,54,3\nC041,36,18.7,89,5\nC042,47,6.6,53,9\nC043,45,12.2,41,6\nC044,38,23.5,30,1\nC045,48,20.4,85,5\nC046,48,9.8,59,8\nC047,39,20.4,92,1\nC048,28,15.4,49,7\nC049,30,14.8,57,5\nC050,38,17.3,60,4\nC051,56,29.4,95,6\nC052,30,2.7,75,9\nC053,36,31.2,93,4\nC054,44,13.2,45,1\nC055,47,25.8,62,8\nC056,29,5.0,78,14\nC057,48,30.9,62,7\nC058,18,3.7,98,16\nC059,47,7.0,42,3\nC060,22,2.0,81,13\nC061,27,15.5,38,4\nC062,64,30.2,77,9\nC063,43,29.5,91,7\nC064,50,19.9,65,6\nC065,49,8.8,66,11\nC066,19,2.0,65,11\nC067,41,13.5,39,4\nC068,21,3.4,77,13\nC069,21,2.1,94,10\nC070,59,25.8,33,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 2649.9\nseed 1: 2072.6\nseed 2: 2072.6\nseed 3: 2046.8\nseed 4: 2698.7\nten starts: 2046.8\nworst single start is 651.9 higher",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,5.4,70,14\nC002,62,21.5,88,2\nC003,59,22.4,71,5\nC004,45,9.6,60,6\nC005,36,14.5,47,10\nC006,29,13.1,58,7\nC007,30,9.1,40,5\nC008,43,13.4,53,5\nC009,18,2.0,86,10\nC010,28,9.1,57,4\nC011,37,13.4,22,2\nC012,22,3.0,83,11\nC013,24,5.2,67,13\nC014,18,2.1,72,14\nC015,24,4.8,90,12\nC016,24,3.8,77,15\nC017,54,30.9,70,8\nC018,22,3.8,64,10\nC019,63,23.1,91,6\nC020,52,22.0,67,6\nC021,54,28.0,84,2\nC022,48,30.9,92,8\nC023,19,4.2,78,12\nC024,54,18.8,40,4\nC025,49,30.7,85,7\nC026,33,10.1,51,9\nC027,38,24.0,69,7\nC028,46,10.9,54,4\nC029,19,2.6,70,16\nC030,42,23.6,24,3\nC031,23,4.8,84,14\nC032,49,28.5,89,3\nC033,58,16.9,28,3\nC034,44,14.4,51,11\nC035,29,10.1,55,4\nC036,27,8.8,48,8\nC037,57,28.0,73,8\nC038,42,23.9,86,4\nC039,40,14.1,30,3\nC040,61,19.8,20,0\nC041,55,21.0,75,3\nC042,38,21.9,21,3\nC043,63,22.7,35,2\nC044,18,5.7,82,10\nC045,24,4.9,81,15\nC046,28,10.2,50,7\nC047,28,9.5,61,8\nC048,33,8.6,51,5\nC049,53,24.6,66,6\nC050,26,2.0,70,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 6073.5\nseed 1: 5444.0\nseed 2: 6067.8\nseed 3: 4817.1\nseed 4: 5476.4\nten starts: 4817.1\nworst single start is 1256.5 higher",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,6.1,74,11\nC002,22,4.1,81,16\nC003,58,23.6,22,4\nC004,21,3.5,96,13\nC005,45,23.3,35,0\nC006,53,20.1,41,2\nC007,35,9.9,56,5\nC008,41,19.3,23,1\nC009,44,25.0,71,7\nC010,60,20.4,68,4\nC011,65,28.6,90,6\nC012,24,5.5,78,14\nC013,46,7.9,57,6\nC014,18,4.5,59,16\nC015,63,19.5,87,7\nC016,42,31.5,78,9\nC017,53,21.0,87,7\nC018,49,29.8,23,1\nC019,38,12.8,46,3\nC020,36,18.9,28,3\nC021,18,4.5,62,12\nC022,58,20.9,42,0\nC023,48,27.2,91,8\nC024,35,26.7,43,1\nC025,43,13.3,64,4\nC026,45,8.3,53,4\nC027,38,29.6,23,1\nC028,56,19.3,39,3\nC029,51,26.8,43,3\nC030,31,7.5,54,5\nC031,64,14.2,19,4\nC032,42,17.4,78,6\nC033,31,10.2,50,7\nC034,54,27.9,71,8\nC035,49,17.9,82,1\nC036,20,4.3,98,14\nC037,47,10.2,40,3\nC038,44,9.9,55,7\nC039,56,29.5,80,5\nC040,40,8.8,42,9\nC041,49,17.6,89,7\nC042,52,24.8,65,6\nC043,55,16.2,38,5\nC044,44,8.0,41,7\nC045,60,16.5,30,5\nC046,58,23.5,24,2\nC047,56,25.7,32,2\nC048,26,5.0,89,14\nC049,36,24.9,87,3\nC050,47,7.4,58,7\nC051,41,10.4,49,11\nC052,37,7.9,65,9\nC053,39,19.9,37,2\nC054,26,14.9,65,5\nC055,40,9.4,44,7\nC056,60,17.8,24,0\nC057,18,4.4,91,16\nC058,47,24.8,28,1\nC059,48,17.0,19,3\nC060,37,12.9,48,7\nC061,18,2.8,76,15\nC062,30,10.0,43,8\nC063,60,21.4,72,7\nC064,26,8.9,39,6\nC065,28,5.8,63,16\nC066,66,25.4,89,5\nC067,52,27.8,67,5\nC068,24,2.3,70,8\nC069,63,27.4,77,5\nC070,29,6.0,75,15\nC071,23,2.5,89,12\nC072,47,29.8,31,4\nC073,64,30.7,34,1\nC074,25,4.0,89,16\nC075,19,5.4,89,11\nC076,42,24.3,19,0\nC077,29,5.5,79,15\nC078,23,5.4,84,14\nC079,40,9.6,43,9\nC080,63,27.8,67,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 4781.1\nseed 1: 4138.4\nseed 2: 3986.0\nseed 3: 4781.1\nseed 4: 4781.1\nten starts: 3939.2\nworst single start is 841.8 higher",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,51,11.6,52,8\nC002,31,15.3,68,3\nC003,24,6.1,56,12\nC004,52,13.8,41,7\nC005,47,32.0,55,3\nC006,27,12.9,35,11\nC007,30,9.7,57,2\nC008,30,2.7,62,17\nC009,56,20.5,83,7\nC010,59,25.0,76,3\nC011,26,3.6,75,6\nC012,29,3.1,91,16\nC013,44,7.1,55,10\nC014,50,25.4,90,9\nC015,20,4.8,61,12\nC016,60,19.3,12,5\nC017,64,28.4,93,3\nC018,24,11.9,39,7\nC019,69,23.1,39,2\nC020,54,20.1,92,0\nC021,22,16.0,37,6\nC022,52,21.3,22,0\nC023,23,12.4,59,6\nC024,21,3.0,75,14\nC025,46,8.9,63,5\nC026,30,2.8,74,7\nC027,27,1.5,86,11\nC028,31,15.5,47,8\nC029,36,17.3,87,0\nC030,56,30.6,79,4\nC031,41,33.3,73,2\nC032,46,17.5,37,0\nC033,40,15.6,56,12\nC034,54,13.5,25,0\nC035,67,34.4,92,1\nC036,59,14.4,43,4\nC037,23,2.0,64,18\nC038,28,11.8,55,10\nC039,43,8.2,61,9\nC040,38,8.9,40,1\nC041,50,12.2,50,10\nC042,50,13.0,66,3\nC043,46,28.2,64,4\nC044,34,7.9,54,10\nC045,37,12.9,57,5\nC046,31,4.6,54,10\nC047,57,22.2,19,2\nC048,27,15.1,58,12\nC049,28,12.5,46,11\nC050,29,5.4,67,19\nC051,34,10.4,43,3\nC052,45,5.7,58,5\nC053,48,28.8,23,0\nC054,57,17.3,67,3\nC055,55,32.0,78,7\nC056,50,28.1,78,4\nC057,36,27.9,44,5\nC058,26,10.1,40,8\nC059,45,16.4,64,8\nC060,21,6.6,63,13\nC061,34,13.1,64,5\nC062,32,9.0,56,2\nC063,37,19.0,26,0\nC064,47,11.3,45,5\nC065,42,31.6,70,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 2647.8\nseed 1: 2647.8\nseed 2: 2193.0\nseed 3: 2694.3\nseed 4: 2660.5\nten starts: 2193.0\nworst single start is 501.3 higher",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,50,29.2,88,5\nC002,39,12.6,59,9\nC003,36,13.5,50,4\nC004,43,18.6,32,2\nC005,28,9.3,45,4\nC006,54,22.9,83,7\nC007,24,4.2,76,11\nC008,45,26.3,34,2\nC009,18,2.9,88,15\nC010,21,2.8,75,12\nC011,43,20.8,88,3\nC012,22,3.2,89,14\nC013,47,27.9,29,1\nC014,40,17.2,23,3\nC015,44,21.0,39,0\nC016,24,4.2,68,10\nC017,26,3.7,87,14\nC018,44,13.3,51,9\nC019,28,10.8,61,9\nC020,43,27.6,76,8\nC021,46,23.2,33,1\nC022,53,14.1,27,0\nC023,34,9.0,60,6\nC024,40,12.2,53,6\nC025,31,11.4,50,6\nC026,58,28.2,75,6\nC027,20,3.9,81,14\nC028,31,13.0,53,6\nC029,19,5.3,80,9\nC030,24,2.2,82,14\nC031,26,3.9,83,14\nC032,49,21.0,76,7\nC033,31,8.1,54,6\nC034,22,5.3,70,15\nC035,25,5.4,76,15\nC036,26,3.4,81,14\nC037,39,24.1,31,2\nC038,34,10.4,43,4\nC039,24,3.3,90,10\nC040,21,4.9,84,10\nC041,25,3.4,79,12\nC042,47,19.8,79,3\nC043,43,28.2,87,5\nC044,28,4.3,91,13\nC045,42,11.0,52,5\nC046,33,9.2,56,4\nC047,18,2.8,74,11\nC048,31,11.3,44,9\nC049,31,9.8,51,8\nC050,52,29.4,78,5\nC051,34,11.0,47,7\nC052,26,3.1,72,9\nC053,59,28.3,82,4\nC054,49,22.6,18,3\nC055,30,8.5,48,7\nC056,33,10.1,43,7\nC057,26,5.4,69,11\nC058,20,4.9,67,11\nC059,44,28.5,75,7\nC060,48,28.8,73,6\nC061,21,4.8,80,15\nC062,37,11.0,46,10\nC063,42,10.3,48,6\nC064,20,3.8,72,16\nC065,54,20.5,25,2\nC066,29,11.4,51,9\nC067,40,9.3,53,10\nC068,28,4.9,78,9\nC069,50,30.0,88,5\nC070,40,15.5,37,3\nC071,20,3.8,77,10\nC072,52,29.9,86,2\nC073,42,20.9,26,3\nC074,45,26.1,84,5\nC075,38,10.6,50,9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Single random starts can end in different splits; ten starts keep the lowest inertia: seed 0: 4473.2, seed 1: 3883.7, seed 2: 4234.0, seed 3: 4536.5, seed 4: 4536.5, ten starts: 3883.7, worst single start is 652.8 higher."
+    },
+    {
+     "test": 1,
+     "why": "Single random starts can end in different splits; ten starts keep the lowest inertia: seed 0: 5793.6, seed 1: 4675.9, seed 2: 5815.7, seed 3: 4675.9, seed 4: 5444.4, ten starts: 4675.9, worst single start is 1139.8 higher."
+    },
+    {
+     "test": 2,
+     "why": "Single random starts can end in different splits; ten starts keep the lowest inertia: seed 0: 2649.9, seed 1: 2072.6, seed 2: 2072.6, seed 3: 2046.8, seed 4: 2698.7, ten starts: 2046.8, worst single start is 651.9 higher."
+    }
+   ],
+   "hints": {
+    "idea": "init=\"random\" picks k customers at random as starting centres; n_init is how many starts to try.",
+    "approach": "Keep the five inertias in a list. The ten-start model keeps its best start, so it is never worse than the starts it tried.",
+    "outline": "single = []; for seed in range(5): m = KMeans(...).fit(X); single.append(m.inertia_); print(...); best = KMeans(..., n_init=10, ...).fit(X).inertia_; print ten starts; print(max(single) - best)."
+   },
+   "tutorial": {
+    "steps": [
+     "Make X with the two columns.",
+     "Fit five one-start models with seeds 0 to 4 and print their inertias.",
+     "Fit one ten-start model.",
+     "Print its inertia and how much worse the worst single start was."
+    ],
+    "why": "K-means only goes downhill from where it starts, so a bad start can end in a worse split (a local minimum). Trying several starts and keeping the lowest inertia is cheap insurance. The default init=\"k-means++\" also spreads the first centres apart."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = customers[[\"annual_income_lakh\", \"spend_score\"]]\nsingle = []\nfor seed in range(5):\n    m = KMeans(n_clusters=5, init=\"random\", n_init=1, random_state=seed).fit(X)\n    single.append(m.inertia_)\n    print(f\"seed {seed}: {m.inertia_:.1f}\")\nbest = KMeans(n_clusters=5, init=\"random\", n_init=10, random_state=0).fit(X).inertia_\nprint(f\"ten starts: {best:.1f}\")\nprint(f\"worst single start is {max(single) - best:.1f} higher\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = customers[[\"annual_income_lakh\", \"spend_score\"]]\n# five single random starts, then ten starts, then the gap\n"
+   },
+   "mistake": {
+    "text": "Using n_init=1 and trusting the first answer.",
+    "why": "One start may end in a poor split. Use several starts (n_init=10) and a fixed random_state."
+   }
+  },
+  {
+   "id": "ml-13-1-q9",
+   "display": "13.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Name the groups, then the new customers",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. X = customers[[\"annual_income_lakh\", \"spend_score\"]]. Fit model = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))]).\nBring the centres back to raw units: model.named_steps[\"scale\"].inverse_transform(model.named_steps[\"kmeans\"].cluster_centers_). Name a centre: \"high income\" if its income is at least the mean income of all customers, else \"low income\"; then \"big spender\" if its spend is at least 60, else \"careful spender\".\nPrint the centres sorted by income: income <x> spend <y>: <name>, numbers exactly 1 decimal. The input is a count n and then n new customers, one per line: income and spend score. For each print new <income> <spend>: <the name of its group> (the input numbers as written).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,50,25.9,73,5\nC002,43,24.2,70,4\nC003,60,23.5,66,7\nC004,43,21.6,33,1\nC005,45,27.1,20,2\nC006,41,20.9,79,8\nC007,54,21.0,76,4\nC008,26,2.4,73,12\nC009,37,13.4,42,8\nC010,35,13.7,53,6\nC011,39,11.0,44,8\nC012,62,22.9,23,2\nC013,56,28.4,84,5\nC014,60,23.2,26,1\nC015,54,27.0,75,3\nC016,61,14.6,27,2\nC017,54,17.1,28,0\nC018,28,2.0,91,14\nC019,42,25.5,38,1\nC020,45,21.0,68,8\nC021,54,26.4,70,7\nC022,61,27.5,33,3\nC023,39,13.9,49,4\nC024,47,23.1,81,6\nC025,42,9.6,51,10\nC026,42,18.9,20,2\nC027,46,26.3,32,2\nC028,27,3.1,75,12\nC029,22,2.4,67,9\nC030,21,2.6,67,13\nC031,18,4.5,81,14\nC032,29,10.6,48,7\nC033,53,26.1,66,4\nC034,49,27.0,89,7\nC035,45,27.8,84,5\nC036,35,12.2,42,7\nC037,44,18.1,24,1\nC038,39,8.2,51,9\nC039,46,26.8,67,7\nC040,49,19.6,89,4\nC041,53,26.8,65,6\nC042,41,29.9,76,3\nC043,55,25.6,76,8\nC044,26,4.7,90,16\nC045,19,2.5,68,15\nC046,45,19.4,22,3\nC047,34,13.0,49,9\nC048,40,23.3,73,5\nC049,59,20.5,22,0\nC050,54,20.0,72,8\nC051,59,25.5,76,6\nC052,42,11.7,48,7\nC053,21,4.4,84,9\nC054,52,26.6,78,5\nC055,40,10.4,46,5\nC056,21,2.5,92,12\nC057,59,23.6,68,7\nC058,44,10.4,45,4\nC059,22,3.6,71,9\nC060,33,10.7,56,6\n"
+   },
+   "tests": [
+    {
+     "in": "3\n3.0 88\n25 35\n12 52\n",
+     "out": "income 3.2 spend 78.1: low income big spender\nincome 11.4 spend 48.0: low income careful spender\nincome 21.7 spend 26.8: high income careful spender\nincome 24.8 spend 74.8: high income big spender\nnew 3.0 88: low income big spender\nnew 25 35: high income careful spender\nnew 12 52: low income careful spender",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,50,25.9,73,5\nC002,43,24.2,70,4\nC003,60,23.5,66,7\nC004,43,21.6,33,1\nC005,45,27.1,20,2\nC006,41,20.9,79,8\nC007,54,21.0,76,4\nC008,26,2.4,73,12\nC009,37,13.4,42,8\nC010,35,13.7,53,6\nC011,39,11.0,44,8\nC012,62,22.9,23,2\nC013,56,28.4,84,5\nC014,60,23.2,26,1\nC015,54,27.0,75,3\nC016,61,14.6,27,2\nC017,54,17.1,28,0\nC018,28,2.0,91,14\nC019,42,25.5,38,1\nC020,45,21.0,68,8\nC021,54,26.4,70,7\nC022,61,27.5,33,3\nC023,39,13.9,49,4\nC024,47,23.1,81,6\nC025,42,9.6,51,10\nC026,42,18.9,20,2\nC027,46,26.3,32,2\nC028,27,3.1,75,12\nC029,22,2.4,67,9\nC030,21,2.6,67,13\nC031,18,4.5,81,14\nC032,29,10.6,48,7\nC033,53,26.1,66,4\nC034,49,27.0,89,7\nC035,45,27.8,84,5\nC036,35,12.2,42,7\nC037,44,18.1,24,1\nC038,39,8.2,51,9\nC039,46,26.8,67,7\nC040,49,19.6,89,4\nC041,53,26.8,65,6\nC042,41,29.9,76,3\nC043,55,25.6,76,8\nC044,26,4.7,90,16\nC045,19,2.5,68,15\nC046,45,19.4,22,3\nC047,34,13.0,49,9\nC048,40,23.3,73,5\nC049,59,20.5,22,0\nC050,54,20.0,72,8\nC051,59,25.5,76,6\nC052,42,11.7,48,7\nC053,21,4.4,84,9\nC054,52,26.6,78,5\nC055,40,10.4,46,5\nC056,21,2.5,92,12\nC057,59,23.6,68,7\nC058,44,10.4,45,4\nC059,22,3.6,71,9\nC060,33,10.7,56,6\n"
+     }
+    },
+    {
+     "in": "4\n27 80\n4.5 70\n20 22\n10 60\n",
+     "out": "income 3.9 spend 81.0: low income big spender\nincome 11.2 spend 52.0: low income careful spender\nincome 21.3 spend 32.5: high income careful spender\nincome 23.7 spend 78.8: high income big spender\nnew 27 80: high income big spender\nnew 4.5 70: low income big spender\nnew 20 22: high income careful spender\nnew 10 60: low income careful spender",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,3.9,72,11\nC002,61,26.2,77,8\nC003,61,25.7,80,6\nC004,40,11.4,59,8\nC005,60,20.8,89,6\nC006,39,22.6,30,2\nC007,21,4.6,81,13\nC008,58,23.4,33,2\nC009,44,14.2,18,2\nC010,24,4.0,67,9\nC011,31,9.5,53,6\nC012,60,21.9,79,4\nC013,35,11.9,43,5\nC014,53,23.1,86,8\nC015,23,2.8,90,9\nC016,55,21.1,79,8\nC017,22,4.0,86,16\nC018,40,25.4,39,3\nC019,59,21.4,73,6\nC020,27,5.5,85,13\nC021,41,12.6,56,5\nC022,46,19.9,81,7\nC023,19,5.0,92,14\nC024,58,26.2,32,4\nC025,33,11.3,48,6\nC026,32,10.4,60,9\nC027,33,13.2,50,8\nC028,21,3.6,78,13\nC029,23,3.5,69,16\nC030,45,27.0,67,6\nC031,38,10.4,44,9\nC032,22,3.2,81,11\nC033,35,11.0,44,6\nC034,54,25.3,83,2\nC035,29,13.2,54,6\nC036,18,2.2,80,16\nC037,30,13.5,54,10\nC038,31,8.8,51,8\nC039,35,10.4,53,5\nC040,46,21.2,83,8\nC041,42,16.2,38,1\nC042,51,18.8,37,3\nC043,40,23.8,79,3\nC044,62,24.0,78,5\nC045,26,4.1,69,13\nC046,23,5.2,81,10\nC047,39,11.2,55,8\nC048,42,28.0,82,7\nC049,46,18.0,35,3\nC050,39,26.7,33,0\nC051,25,4.3,88,10\nC052,47,26.0,86,3\nC053,38,9.8,45,6\nC054,47,27.2,73,4\nC055,58,24.1,35,4\nC056,42,19.1,27,1\nC057,55,22.8,71,2\nC058,22,3.7,82,12\nC059,23,3.8,83,11\nC060,40,11.2,56,7\nC061,21,2.9,83,9\nC062,19,4.4,78,14\nC063,33,10.9,42,7\nC064,41,11.9,53,6\nC065,23,4.2,73,10\nC066,57,21.2,73,5\nC067,22,2.4,95,13\nC068,22,4.4,87,14\nC069,35,13.7,61,6\nC070,43,8.6,59,4\n"
+     }
+    },
+    {
+     "in": "2\n16 30\n2.5 92\n",
+     "out": "income 3.2 spend 84.5: low income big spender\nincome 10.8 spend 52.8: low income careful spender\nincome 19.7 spend 29.8: high income careful spender\nincome 24.1 spend 75.7: high income big spender\nnew 16 30: high income careful spender\nnew 2.5 92: low income big spender",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,33,9.0,61,7\nC002,52,17.3,28,3\nC003,21,2.1,86,11\nC004,44,16.5,35,0\nC005,20,3.3,91,13\nC006,47,27.9,85,6\nC007,20,2.4,82,12\nC008,62,16.7,29,1\nC009,24,3.8,83,14\nC010,38,8.9,55,9\nC011,34,11.6,55,4\nC012,49,29.0,66,2\nC013,40,19.5,73,8\nC014,43,8.8,52,9\nC015,40,14.7,20,2\nC016,42,23.8,89,4\nC017,18,3.4,79,12\nC018,55,15.8,35,3\nC019,42,9.7,50,5\nC020,44,20.8,72,7\nC021,45,11.1,60,8\nC022,27,2.9,75,15\nC023,53,24.8,66,3\nC024,22,2.6,76,15\nC025,60,21.5,67,7\nC026,46,29.9,80,6\nC027,25,5.1,93,11\nC028,20,2.5,82,13\nC029,58,20.4,30,1\nC030,36,9.8,54,6\nC031,45,17.5,30,2\nC032,25,4.4,88,14\nC033,56,23.5,81,8\nC034,23,2.6,94,14\nC035,33,13.0,47,7\nC036,54,20.9,24,2\nC037,22,4.8,94,12\nC038,57,23.2,67,7\nC039,45,27.6,23,4\nC040,61,20.5,90,2\nC041,30,13.5,43,6\nC042,35,9.2,52,8\nC043,31,13.8,52,7\nC044,45,21.2,36,4\nC045,26,3.1,88,10\nC046,28,2.6,75,9\nC047,59,27.6,38,2\nC048,20,2.4,81,16\nC049,48,28.5,78,2\nC050,52,20.8,70,2\n"
+     }
+    },
+    {
+     "in": "3\n22 78\n9 48\n26 28\n",
+     "out": "income 3.7 spend 81.9: low income big spender\nincome 11.5 spend 52.1: low income careful spender\nincome 22.7 spend 27.6: high income careful spender\nincome 24.4 spend 74.6: high income big spender\nnew 22 78: high income big spender\nnew 9 48: low income careful spender\nnew 26 28: high income careful spender",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,60,26.7,26,2\nC002,43,10.9,44,6\nC003,58,19.0,34,3\nC004,24,4.5,91,15\nC005,47,21.0,20,1\nC006,44,21.9,67,5\nC007,58,16.9,29,1\nC008,21,3.0,74,15\nC009,52,25.6,18,2\nC010,31,12.4,58,6\nC011,36,11.6,57,7\nC012,22,4.1,93,12\nC013,41,23.9,73,3\nC014,26,3.7,94,11\nC015,37,9.1,56,8\nC016,22,4.2,92,10\nC017,23,4.7,88,10\nC018,24,4.1,86,12\nC019,33,11.4,43,8\nC020,29,12.5,42,5\nC021,60,23.7,30,2\nC022,28,5.2,82,10\nC023,36,11.5,51,9\nC024,58,18.5,29,2\nC025,33,12.5,48,7\nC026,27,3.9,66,9\nC027,31,11.6,43,5\nC028,48,26.9,83,5\nC029,19,2.5,74,11\nC030,31,11.2,59,5\nC031,33,13.2,51,6\nC032,56,23.7,32,1\nC033,43,13.5,61,6\nC034,43,23.8,65,5\nC035,33,13.9,55,5\nC036,60,29.7,78,3\nC037,29,10.8,53,6\nC038,41,24.6,31,4\nC039,43,13.6,59,5\nC040,50,22.1,76,6\nC041,20,4.6,80,15\nC042,50,21.3,85,6\nC043,42,12.6,47,6\nC044,43,19.8,70,7\nC045,20,4.3,78,12\nC046,54,27.3,23,4\nC047,43,9.0,55,4\nC048,51,15.0,20,1\nC049,39,22.5,21,3\nC050,53,21.7,35,3\nC051,21,2.6,82,15\nC052,45,20.9,65,3\nC053,50,25.4,24,0\nC054,45,26.2,29,0\nC055,61,20.8,65,5\nC056,61,26.4,89,6\nC057,25,3.8,78,12\nC058,20,2.5,90,14\nC059,58,23.4,24,3\nC060,27,5.4,65,12\nC061,40,12.5,55,5\nC062,57,20.3,38,1\nC063,19,3.8,92,9\nC064,39,9.5,57,9\nC065,49,23.9,75,5\nC066,36,9.2,46,5\nC067,27,2.4,76,11\nC068,21,2.5,71,12\nC069,41,30.0,82,5\nC070,57,24.0,26,1\nC071,43,29.9,72,5\nC072,45,8.3,51,7\nC073,59,27.1,24,2\nC074,21,3.6,93,9\nC075,27,4.5,76,11\nC076,46,18.1,23,4\nC077,41,25.6,33,1\nC078,50,22.0,38,4\nC079,22,2.3,81,13\nC080,33,12.8,55,7\n"
+     }
+    },
+    {
+     "in": "3\n5 75\n24 85\n18 35\n",
+     "out": "income 4.1 spend 75.9: low income big spender\nincome 10.4 spend 50.6: low income careful spender\nincome 22.3 spend 29.9: high income careful spender\nincome 24.9 spend 75.5: high income big spender\nnew 5 75: low income big spender\nnew 24 85: high income big spender\nnew 18 35: high income careful spender",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,45,29.8,74,6\nC002,22,3.7,68,15\nC003,60,28.8,80,2\nC004,43,21.5,80,4\nC005,31,10.1,43,5\nC006,52,17.4,24,1\nC007,30,9.7,59,8\nC008,20,5.2,82,14\nC009,51,21.9,80,8\nC010,51,15.0,29,4\nC011,57,27.7,70,4\nC012,51,26.7,40,2\nC013,32,11.2,42,8\nC014,38,8.4,50,9\nC015,40,8.7,62,6\nC016,43,8.6,47,5\nC017,62,20.3,81,6\nC018,41,22.8,25,3\nC019,41,13.3,58,7\nC020,45,14.5,38,1\nC021,35,9.1,50,9\nC022,18,5.2,83,13\nC023,23,2.7,81,10\nC024,53,20.1,73,3\nC025,32,11.7,54,6\nC026,21,3.8,85,12\nC027,47,21.6,28,3\nC028,57,25.6,71,8\nC029,43,12.8,61,6\nC030,55,19.1,71,7\nC031,54,27.4,84,7\nC032,56,25.4,78,4\nC033,40,24.7,75,6\nC034,61,25.5,31,3\nC035,24,4.5,89,15\nC036,41,27.8,75,7\nC037,30,8.5,47,6\nC038,45,29.8,77,6\nC039,46,23.6,29,2\nC040,47,25.1,72,3\nC041,35,10.5,49,9\nC042,39,8.3,46,9\nC043,59,21.4,76,4\nC044,46,26.2,65,2\nC045,31,9.4,43,9\nC046,24,4.2,71,15\nC047,21,4.7,77,13\nC048,39,8.1,51,7\nC049,32,9.8,48,10\nC050,41,24.2,32,0\nC051,53,29.3,73,5\nC052,35,13.1,58,4\nC053,51,23.2,73,7\nC054,44,12.7,54,5\nC055,22,3.8,71,15\nC056,39,10.6,54,8\nC057,58,23.5,82,5\nC058,20,4.3,71,10\nC059,21,4.0,66,11\nC060,30,10.1,55,7\nC061,56,25.8,29,4\nC062,39,9.1,45,9\nC063,36,10.8,49,6\nC064,19,3.3,67,14\nC065,52,20.8,32,4\n"
+     }
+    },
+    {
+     "in": "4\n3.8 82\n21 70\n15 25\n12 58\n",
+     "out": "income 3.8 spend 85.4: low income big spender\nincome 10.9 spend 53.7: low income careful spender\nincome 21.1 spend 30.8: high income careful spender\nincome 24.2 spend 77.2: high income big spender\nnew 3.8 82: low income big spender\nnew 21 70: high income big spender\nnew 15 25: high income careful spender\nnew 12 58: low income careful spender",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,25.6,67,6\nC002,40,12.6,62,6\nC003,43,14.4,32,2\nC004,41,17.0,27,2\nC005,33,9.5,47,9\nC006,46,23.2,75,4\nC007,43,21.3,89,3\nC008,60,26.1,33,2\nC009,37,13.2,61,7\nC010,57,21.5,33,1\nC011,27,5.2,91,15\nC012,53,20.9,89,7\nC013,23,3.2,90,15\nC014,61,17.1,23,4\nC015,43,11.9,56,8\nC016,44,12.8,58,5\nC017,60,26.5,68,4\nC018,48,16.2,36,2\nC019,46,23.5,82,8\nC020,56,27.1,35,3\nC021,38,12.2,44,9\nC022,24,4.1,85,13\nC023,37,12.8,54,7\nC024,20,3.8,84,13\nC025,58,20.5,84,6\nC026,61,28.1,80,3\nC027,37,10.3,58,7\nC028,23,2.4,93,14\nC029,22,2.1,83,13\nC030,27,2.4,85,14\nC031,35,12.3,55,6\nC032,50,24.3,71,3\nC033,21,3.4,93,16\nC034,29,8.5,57,5\nC035,27,4.9,93,15\nC036,38,14.0,59,5\nC037,18,2.8,94,14\nC038,21,4.8,94,16\nC039,43,29.2,79,3\nC040,54,20.9,78,2\nC041,25,2.5,76,15\nC042,61,26.8,34,3\nC043,52,29.9,68,4\nC044,21,2.4,76,13\nC045,42,21.6,77,4\nC046,59,21.6,68,4\nC047,22,3.7,94,15\nC048,25,4.9,71,13\nC049,47,24.5,72,3\nC050,36,9.0,56,10\nC051,22,3.7,71,16\nC052,26,4.5,90,10\nC053,40,9.1,49,8\nC054,52,22.6,68,5\nC055,57,27.2,88,5\nC056,37,8.9,46,6\nC057,50,21.2,30,2\nC058,57,21.9,86,7\nC059,37,8.7,60,5\nC060,31,8.6,44,4\nC061,23,4.3,74,14\nC062,58,19.2,66,8\nC063,57,29.6,85,6\nC064,26,5.4,76,13\nC065,24,4.6,90,14\nC066,45,8.8,51,4\nC067,19,3.0,93,14\nC068,53,25.4,70,4\nC069,38,9.5,59,6\nC070,38,8.9,44,4\nC071,57,25.0,88,4\nC072,38,13.8,50,7\nC073,23,5.2,82,10\nC074,30,12.7,58,8\nC075,46,23.9,25,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each raw centre gets a name; a new customer takes the name of the centre predict gives: new 3.0 88: low income big spender | new 25 35: high income careful spender | new 12 52: low income careful spender."
+    },
+    {
+     "test": 1,
+     "why": "Each raw centre gets a name; a new customer takes the name of the centre predict gives: new 4.5 70: low income big spender | new 20 22: high income careful spender | new 10 60: low income careful spender."
+    },
+    {
+     "test": 2,
+     "why": "Each raw centre gets a name; a new customer takes the name of the centre predict gives: income 24.1 spend 75.7: high income big spender | new 16 30: high income careful spender | new 2.5 92: low income big spender."
+    }
+   ],
+   "hints": {
+    "idea": "Fit once, name each centre once, then predict new customers and look up the name of their group.",
+    "approach": "names[j] for each group j from the raw centre; group = model.predict(one-row DataFrame)[0]; print names[group].",
+    "outline": "fit; raw = inverse_transform(centres); mean_inc = X[\"annual_income_lakh\"].mean(); names = [...]; for j in np.argsort(raw[:, 0]): print; n = int(input()); for each line: inc_s, sp_s = input().split(); g = model.predict(pd.DataFrame({...}))[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the scaled KMeans Pipeline on income and spend.",
+     "Turn the centres back into lakh and score with the scaler's inverse_transform.",
+     "Name every centre from its income (against the mean) and spend (against 60).",
+     "Print the centres sorted by income.",
+     "Read each new customer, predict through the Pipeline (it scales the new row for you) and print the name."
+    ],
+    "why": "A shop acts on names, not numbers: big spenders get the premium offer, careful spenders a discount. The Pipeline scales new rows with the training mean and std, so the new customers are measured on the same ruler as the old ones."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nimport numpy as np\n\nX = customers[[\"annual_income_lakh\", \"spend_score\"]]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))])\nmodel.fit(X)\nraw = model.named_steps[\"scale\"].inverse_transform(model.named_steps[\"kmeans\"].cluster_centers_)\nmean_income = X[\"annual_income_lakh\"].mean()\nnames = []\nfor inc, sp in raw:\n    a = \"high income\" if inc >= mean_income else \"low income\"\n    b = \"big spender\" if sp >= 60 else \"careful spender\"\n    names.append(a + \" \" + b)\nfor j in np.argsort(raw[:, 0]):\n    print(f\"income {raw[j, 0]:.1f} spend {raw[j, 1]:.1f}: {names[j]}\")\nn = int(input())\nfor _ in range(n):\n    inc_s, sp_s = input().split()\n    new = pd.DataFrame({\"annual_income_lakh\": [float(inc_s)], \"spend_score\": [float(sp_s)]})\n    g = model.predict(new)[0]\n    print(f\"new {inc_s} {sp_s}: {names[g]}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nimport numpy as np\n\nX = customers[[\"annual_income_lakh\", \"spend_score\"]]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))])\n# fit, name the centres, print them by income, then name each new customer\n"
+   },
+   "mistake": {
+    "text": "Scaling the new customer by hand with its own mean, or predicting with the bare KMeans step on raw numbers.",
+    "why": "The new row must be scaled with the training customers' mean and std. Call predict on the whole Pipeline and it does that."
+   }
+  },
+  {
+   "id": "ml-13-1-q10",
+   "display": "13.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Learn the groups on some customers, test on others",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. X = age, annual_income_lakh, spend_score and visits_per_month. Split the rows: X_train, X_test = train_test_split(X, test_size=0.3, random_state=42) (there is no y).\nFit model = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))]) on X_train only, then predict the groups of X_test.\nFor each group, sorted by the mean spend_score of its training customers (lowest first), print spend <mean training spend, 1 decimal>: train <count> test <count>. Then print train inertia per customer: <inertia_ / len(X_train)> and test inertia per customer: <-model.score(X_test) / len(X_test)> (score gives minus the inertia of new rows), both exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,43,8.5,58,6\nC002,54,22.8,29,0\nC003,27,3.3,80,13\nC004,25,5.2,69,15\nC005,46,25.0,70,7\nC006,34,8.7,62,7\nC007,25,2.7,77,16\nC008,40,9.7,43,7\nC009,53,14.9,37,3\nC010,29,8.6,47,9\nC011,40,10.2,58,9\nC012,31,9.3,51,5\nC013,53,25.2,68,7\nC014,31,13.3,57,6\nC015,38,9.7,60,9\nC016,25,4.7,89,12\nC017,23,2.0,69,13\nC018,44,19.2,30,1\nC019,41,10.9,51,9\nC020,22,4.4,91,13\nC021,52,29.0,83,4\nC022,39,19.3,29,3\nC023,42,9.7,61,6\nC024,61,18.0,26,2\nC025,43,10.3,47,9\nC026,56,26.5,67,4\nC027,21,3.5,84,10\nC028,42,9.6,43,8\nC029,34,9.6,52,10\nC030,39,24.9,32,4\nC031,46,23.4,34,4\nC032,62,18.7,24,3\nC033,58,23.3,77,6\nC034,46,23.1,78,7\nC035,31,14.0,51,4\nC036,52,23.3,23,2\nC037,35,8.7,54,5\nC038,62,20.5,81,6\nC039,19,5.1,92,10\nC040,43,22.1,31,3\nC041,60,14.8,30,2\nC042,25,3.6,65,13\nC043,54,17.6,35,1\nC044,50,26.6,27,3\nC045,59,22.0,23,0\nC046,49,26.5,80,5\nC047,51,28.9,79,3\nC048,35,13.1,58,5\nC049,60,28.2,78,6\nC050,40,17.4,28,4\nC051,18,3.1,90,11\nC052,19,5.5,90,13\nC053,45,16.4,25,1\nC054,39,24.3,28,2\nC055,35,11.6,43,8\nC056,36,13.2,47,9\nC057,35,13.7,60,9\nC058,50,14.7,21,2\nC059,54,24.4,76,7\nC060,41,11.9,59,10\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "spend 43.6: train 19 test 10\nspend 52.5: train 15 test 5\nspend 82.5: train 8 test 3\ntrain inertia per customer: 1.15\ntest inertia per customer: 1.70",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,43,8.5,58,6\nC002,54,22.8,29,0\nC003,27,3.3,80,13\nC004,25,5.2,69,15\nC005,46,25.0,70,7\nC006,34,8.7,62,7\nC007,25,2.7,77,16\nC008,40,9.7,43,7\nC009,53,14.9,37,3\nC010,29,8.6,47,9\nC011,40,10.2,58,9\nC012,31,9.3,51,5\nC013,53,25.2,68,7\nC014,31,13.3,57,6\nC015,38,9.7,60,9\nC016,25,4.7,89,12\nC017,23,2.0,69,13\nC018,44,19.2,30,1\nC019,41,10.9,51,9\nC020,22,4.4,91,13\nC021,52,29.0,83,4\nC022,39,19.3,29,3\nC023,42,9.7,61,6\nC024,61,18.0,26,2\nC025,43,10.3,47,9\nC026,56,26.5,67,4\nC027,21,3.5,84,10\nC028,42,9.6,43,8\nC029,34,9.6,52,10\nC030,39,24.9,32,4\nC031,46,23.4,34,4\nC032,62,18.7,24,3\nC033,58,23.3,77,6\nC034,46,23.1,78,7\nC035,31,14.0,51,4\nC036,52,23.3,23,2\nC037,35,8.7,54,5\nC038,62,20.5,81,6\nC039,19,5.1,92,10\nC040,43,22.1,31,3\nC041,60,14.8,30,2\nC042,25,3.6,65,13\nC043,54,17.6,35,1\nC044,50,26.6,27,3\nC045,59,22.0,23,0\nC046,49,26.5,80,5\nC047,51,28.9,79,3\nC048,35,13.1,58,5\nC049,60,28.2,78,6\nC050,40,17.4,28,4\nC051,18,3.1,90,11\nC052,19,5.5,90,13\nC053,45,16.4,25,1\nC054,39,24.3,28,2\nC055,35,11.6,43,8\nC056,36,13.2,47,9\nC057,35,13.7,60,9\nC058,50,14.7,21,2\nC059,54,24.4,76,7\nC060,41,11.9,59,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "spend 28.8: train 18 test 3\nspend 66.0: train 16 test 13\nspend 76.0: train 15 test 5\ntrain inertia per customer: 1.11\ntest inertia per customer: 1.36",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,18.4,23,2\nC002,51,27.2,70,3\nC003,22,4.3,89,10\nC004,40,20.1,84,5\nC005,23,3.1,68,15\nC006,58,20.2,25,3\nC007,46,16.9,19,4\nC008,31,10.6,49,4\nC009,19,3.9,69,16\nC010,52,27.2,22,2\nC011,26,4.7,78,15\nC012,60,25.8,30,2\nC013,44,26.7,66,7\nC014,52,28.0,65,7\nC015,24,2.6,77,11\nC016,60,27.2,70,8\nC017,34,14.0,53,10\nC018,61,19.0,87,3\nC019,40,8.8,45,9\nC020,47,15.5,29,4\nC021,51,27.5,20,3\nC022,34,9.2,53,9\nC023,22,4.7,67,13\nC024,47,19.9,26,2\nC025,56,26.3,89,2\nC026,38,13.0,60,7\nC027,39,20.8,26,1\nC028,48,23.5,75,4\nC029,28,9.5,48,6\nC030,45,15.6,35,2\nC031,28,10.1,55,7\nC032,22,3.9,73,11\nC033,51,29.6,74,8\nC034,46,29.6,88,3\nC035,59,16.6,25,3\nC036,55,23.8,71,4\nC037,28,10.6,60,8\nC038,41,22.5,75,6\nC039,22,3.6,93,13\nC040,47,28.4,75,3\nC041,52,22.9,87,3\nC042,48,20.7,68,4\nC043,25,3.1,93,12\nC044,56,21.8,33,1\nC045,40,12.3,54,7\nC046,40,9.1,59,6\nC047,40,22.8,75,4\nC048,45,9.0,55,6\nC049,26,4.0,74,10\nC050,39,10.6,59,10\nC051,49,18.7,26,0\nC052,56,25.6,68,3\nC053,21,3.5,92,10\nC054,60,29.8,78,3\nC055,50,22.9,89,5\nC056,40,21.6,37,3\nC057,44,15.8,37,1\nC058,31,11.5,49,5\nC059,32,8.7,59,5\nC060,37,13.7,44,10\nC061,56,26.9,23,1\nC062,29,11.6,44,7\nC063,38,13.8,58,8\nC064,43,24.7,27,2\nC065,39,27.2,38,2\nC066,51,15.7,39,4\nC067,42,23.2,24,3\nC068,43,27.6,69,4\nC069,44,26.7,24,2\nC070,37,9.1,57,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "spend 27.1: train 20 test 9\nspend 67.1: train 21 test 8\nspend 81.1: train 15 test 7\ntrain inertia per customer: 0.82\ntest inertia per customer: 1.14",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,45,16.0,31,3\nC002,48,17.6,28,0\nC003,58,27.3,84,5\nC004,53,27.5,69,6\nC005,28,2.3,84,11\nC006,38,18.7,37,1\nC007,50,26.2,29,0\nC008,45,9.0,58,8\nC009,58,19.0,90,4\nC010,47,24.1,81,3\nC011,58,18.1,22,3\nC012,24,4.0,90,14\nC013,31,10.7,59,7\nC014,28,4.1,73,16\nC015,53,20.0,29,1\nC016,60,22.7,18,4\nC017,44,22.4,21,3\nC018,43,14.7,29,0\nC019,27,3.5,78,10\nC020,20,4.8,90,16\nC021,27,4.3,80,11\nC022,49,19.5,24,1\nC023,53,22.2,28,1\nC024,43,21.9,38,3\nC025,27,4.1,66,13\nC026,45,22.1,24,0\nC027,25,5.5,83,13\nC028,37,11.2,54,9\nC029,45,17.8,23,3\nC030,40,13.5,60,7\nC031,26,3.6,78,12\nC032,53,17.7,28,2\nC033,41,13.9,45,7\nC034,39,8.9,48,6\nC035,20,3.0,76,10\nC036,44,14.3,22,0\nC037,44,20.1,78,7\nC038,50,27.3,66,7\nC039,40,20.3,19,4\nC040,49,29.6,71,7\nC041,43,19.9,38,1\nC042,20,4.2,70,13\nC043,38,11.9,49,4\nC044,24,2.0,86,16\nC045,34,8.9,47,7\nC046,60,16.3,26,1\nC047,43,24.6,79,6\nC048,34,10.0,49,4\nC049,19,5.3,78,12\nC050,49,27.7,73,4\nC051,40,16.9,30,2\nC052,48,17.9,38,3\nC053,44,24.6,18,3\nC054,24,2.4,94,13\nC055,19,3.0,84,13\nC056,18,2.3,74,10\nC057,53,24.7,80,6\nC058,49,26.1,68,2\nC059,54,26.1,67,6\nC060,53,23.3,36,1\nC061,52,21.8,22,3\nC062,33,10.7,62,6\nC063,52,18.2,30,4\nC064,56,18.0,25,3\nC065,26,3.0,93,14\nC066,47,26.9,19,2\nC067,53,21.2,78,4\nC068,48,25.1,68,3\nC069,39,8.8,55,9\nC070,36,11.8,48,6\nC071,23,3.4,71,15\nC072,47,20.1,26,2\nC073,35,8.8,59,8\nC074,30,12.4,49,10\nC075,28,4.3,79,16\nC076,54,27.9,38,2\nC077,46,26.7,77,6\nC078,27,2.4,76,15\nC079,41,22.0,82,2\nC080,25,2.8,91,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "spend 29.3: train 20 test 6\nspend 64.4: train 27 test 13\nspend 72.0: train 16 test 8\ntrain inertia per customer: 1.67\ntest inertia per customer: 2.18",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,52,31.1,63,9\nC002,26,1.7,86,13\nC003,41,10.3,49,6\nC004,57,25.5,61,5\nC005,38,22.6,40,5\nC006,37,28.3,78,1\nC007,34,22.9,16,3\nC008,37,14.6,65,10\nC009,59,24.1,86,1\nC010,65,22.3,16,4\nC011,40,11.2,46,7\nC012,46,6.9,54,9\nC013,21,2.0,62,13\nC014,51,27.3,78,7\nC015,43,23.8,79,8\nC016,41,28.5,31,3\nC017,58,27.1,71,3\nC018,38,15.1,49,5\nC019,36,30.6,36,4\nC020,59,14.2,20,1\nC021,18,5.6,85,13\nC022,27,15.0,44,8\nC023,43,13.4,62,5\nC024,37,28.7,17,4\nC025,39,21.9,66,6\nC026,48,7.7,55,8\nC027,24,5.2,66,10\nC028,56,18.7,74,2\nC029,65,29.9,64,3\nC030,63,24.2,20,5\nC031,55,27.2,69,1\nC032,36,29.9,31,0\nC033,40,14.3,26,0\nC034,59,19.5,39,3\nC035,55,18.9,71,8\nC036,47,22.4,80,8\nC037,67,20.5,35,1\nC038,27,13.6,58,9\nC039,42,19.2,42,4\nC040,21,5.5,74,15\nC041,65,31.7,67,2\nC042,27,5.4,96,11\nC043,29,4.9,94,11\nC044,58,18.3,69,8\nC045,44,13.0,57,10\nC046,34,13.5,54,7\nC047,43,7.8,42,8\nC048,45,21.5,37,0\nC049,36,14.9,64,7\nC050,30,3.9,61,15\nC051,27,4.0,86,8\nC052,44,24.4,75,9\nC053,45,7.4,57,9\nC054,28,11.1,61,6\nC055,46,14.4,44,6\nC056,66,29.4,42,1\nC057,60,22.5,65,2\nC058,56,20.5,29,1\nC059,18,4.7,100,15\nC060,18,2.2,90,9\nC061,47,14.4,61,7\nC062,40,11.6,46,9\nC063,21,2.5,93,9\nC064,33,9.7,60,4\nC065,46,9.9,45,9\nC066,29,1.6,94,14\nC067,39,17.9,74,8\nC068,37,12.0,25,1\nC069,43,9.6,45,3\nC070,35,10.6,64,5\nC071,40,11.2,51,5\nC072,24,1.7,66,13\nC073,28,2.2,78,10\nC074,28,15.0,47,3\nC075,36,10.4,55,10\nC076,37,28.3,70,8\nC077,44,8.2,65,8\nC078,38,8.3,44,9\nC079,61,14.0,18,5\nC080,66,20.5,65,4\nC081,64,22.5,67,5\nC082,38,24.7,24,3\nC083,25,7.8,54,7\nC084,45,26.2,26,4\nC085,41,22.9,29,3\nC086,37,21.9,30,4\nC087,23,2.4,76,14\nC088,38,12.1,52,9\nC089,46,9.2,54,11\nC090,65,20.1,81,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "spend 29.3: train 18 test 6\nspend 65.6: train 22 test 8\nspend 84.3: train 12 test 9\ntrain inertia per customer: 1.04\ntest inertia per customer: 1.05",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,62,28.1,77,3\nC002,41,17.7,31,4\nC003,62,18.1,22,2\nC004,40,19.5,29,2\nC005,44,13.8,45,5\nC006,28,2.5,94,12\nC007,54,24.7,23,3\nC008,41,10.5,61,8\nC009,62,26.8,20,1\nC010,22,4.9,66,13\nC011,21,5.2,88,11\nC012,44,8.1,50,9\nC013,52,21.6,23,2\nC014,43,14.6,37,4\nC015,32,12.9,58,5\nC016,57,25.1,26,1\nC017,58,21.4,66,3\nC018,44,28.4,73,6\nC019,51,27.3,88,5\nC020,47,22.4,30,0\nC021,21,4.9,85,14\nC022,21,3.5,90,11\nC023,56,22.3,33,1\nC024,25,4.1,95,16\nC025,26,4.5,86,9\nC026,48,24.8,69,5\nC027,59,27.1,80,7\nC028,55,25.4,32,4\nC029,54,27.9,26,2\nC030,46,18.1,33,2\nC031,50,24.3,81,3\nC032,23,5.4,67,11\nC033,27,4.9,83,14\nC034,19,2.2,82,15\nC035,52,20.4,24,0\nC036,34,12.3,49,8\nC037,40,22.9,71,6\nC038,59,16.7,37,1\nC039,40,10.4,49,4\nC040,24,4.4,74,10\nC041,24,3.6,71,11\nC042,30,11.8,57,4\nC043,40,23.7,80,6\nC044,20,4.1,71,10\nC045,38,23.0,37,4\nC046,47,27.4,69,4\nC047,53,19.3,36,3\nC048,41,24.5,23,1\nC049,21,3.0,87,13\nC050,41,8.1,54,9\nC051,33,13.8,52,9\nC052,48,18.8,22,1\nC053,51,19.2,29,1\nC054,52,20.2,77,8\nC055,28,2.5,78,11\nC056,27,3.1,94,14\nC057,38,23.4,23,3\nC058,53,27.2,76,6\nC059,45,25.9,67,5\nC060,30,10.8,50,8\nC061,42,11.1,61,8\nC062,45,23.9,39,3\nC063,62,19.8,33,3\nC064,26,4.6,90,11\nC065,19,2.1,67,10\nC066,39,9.6,57,9\nC067,43,9.2,59,4\nC068,45,20.4,68,6\nC069,62,18.9,28,2\nC070,24,2.2,73,12\nC071,56,20.6,88,7\nC072,61,23.3,79,5\nC073,20,4.1,94,16\nC074,38,10.4,50,8\nC075,28,3.9,82,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "spend 43.2: train 39 test 18\nspend 78.8: train 15 test 3\nspend 79.7: train 16 test 9\ntrain inertia per customer: 1.16\ntest inertia per customer: 1.40",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,5.2,81,11\nC002,42,24.9,85,7\nC003,48,16.5,25,3\nC004,32,8.2,59,8\nC005,59,23.7,29,2\nC006,26,5.1,84,14\nC007,37,8.1,48,8\nC008,49,15.9,28,2\nC009,44,24.0,26,3\nC010,54,26.8,32,1\nC011,21,5.4,76,14\nC012,31,13.0,49,7\nC013,25,3.2,92,13\nC014,27,4.1,93,10\nC015,43,8.7,52,7\nC016,54,25.0,22,3\nC017,27,3.2,87,16\nC018,43,20.9,83,4\nC019,39,25.2,31,3\nC020,31,8.4,51,7\nC021,52,15.7,36,3\nC022,24,3.0,78,15\nC023,50,26.2,69,7\nC024,39,12.2,56,7\nC025,50,20.1,24,1\nC026,44,25.7,19,4\nC027,24,2.4,71,14\nC028,21,3.6,66,10\nC029,33,10.6,53,4\nC030,45,27.3,72,7\nC031,46,18.0,31,1\nC032,34,9.5,52,4\nC033,48,21.6,81,6\nC034,36,9.6,60,5\nC035,37,9.1,51,9\nC036,50,25.5,78,6\nC037,51,27.0,74,4\nC038,36,9.1,47,6\nC039,19,5.1,77,11\nC040,39,8.0,53,10\nC041,39,8.2,52,8\nC042,34,12.7,62,4\nC043,57,27.6,83,5\nC044,46,22.2,84,7\nC045,57,23.7,72,7\nC046,37,9.4,60,7\nC047,22,3.5,75,13\nC048,49,24.9,33,4\nC049,39,11.6,53,7\nC050,36,8.5,51,4\nC051,39,11.2,50,8\nC052,24,4.2,78,14\nC053,51,19.4,33,1\nC054,20,4.7,85,9\nC055,60,22.1,29,0\nC056,52,18.0,31,2\nC057,44,23.9,39,2\nC058,36,13.4,60,8\nC059,45,17.1,36,4\nC060,27,4.6,67,12\nC061,41,29.2,89,3\nC062,41,15.6,38,0\nC063,23,2.3,75,14\nC064,28,9.9,54,6\nC065,19,4.8,86,14\nC066,25,3.8,82,16\nC067,40,10.3,58,10\nC068,42,17.1,38,2\nC069,58,21.5,72,4\nC070,22,5.5,82,15\nC071,25,2.1,73,14\nC072,25,3.1,75,12\nC073,41,22.8,38,3\nC074,32,11.9,46,4\nC075,23,2.9,86,15\nC076,37,10.8,61,8\nC077,39,10.5,54,7\nC078,23,4.3,85,11\nC079,43,18.4,21,4\nC080,48,15.2,19,1\nC081,35,13.7,45,6\nC082,19,2.5,89,10\nC083,42,14.0,62,5\nC084,22,3.1,79,10\nC085,38,16.8,33,3\nC086,44,25.8,73,3\nC087,60,25.6,76,7\nC088,48,25.6,83,6\nC089,35,9.4,50,8\nC090,49,25.8,77,7\nC091,32,13.1,57,7\nC092,50,15.7,40,2\nC093,62,24.1,65,5\nC094,38,13.5,46,10\nC095,40,9.0,43,6\nC096,23,2.7,77,12\nC097,38,20.6,34,3\nC098,44,12.2,57,7\nC099,38,13.9,45,8\nC100,41,19.7,90,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Groups learned on 70 percent of the customers also fit the other 30 percent: similar shares per group and a similar inertia per customer: spend 43.6: train 19 test 10 | spend 52.5: train 15 test 5 | spend 82.5: train 8 test 3 | train inertia per customer: 1.15 | test inertia per customer: 1.70."
+    },
+    {
+     "test": 1,
+     "why": "Groups learned on 70 percent of the customers also fit the other 30 percent: similar shares per group and a similar inertia per customer: spend 28.8: train 18 test 3 | spend 66.0: train 16 test 13 | spend 76.0: train 15 test 5 | train inertia per customer: 1.11 | test inertia per customer: 1.36."
+    },
+    {
+     "test": 2,
+     "why": "Groups learned on 70 percent of the customers also fit the other 30 percent: similar shares per group and a similar inertia per customer: spend 27.1: train 20 test 9 | spend 67.1: train 21 test 8 | spend 81.1: train 15 test 7 | train inertia per customer: 0.82 | test inertia per customer: 1.14."
+    }
+   ],
+   "hints": {
+    "idea": "Clustering has no label, but you can still check that groups found on some customers describe customers the model has not seen.",
+    "approach": "train_test_split(X, ...) with only X returns two parts. train_labels = model.named_steps[\"kmeans\"].labels_; test_labels = model.predict(X_test).",
+    "outline": "split; fit; tl = labels_; pl = predict(X_test); spend = X_train[\"spend_score\"].groupby(tl).mean().sort_values(); for g, s in spend.items(): counts; inertias."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the four columns 70/30 with random_state=42.",
+     "Fit the scaled KMeans Pipeline on the training rows.",
+     "Predict the test rows' groups.",
+     "Per group (sorted by training mean spend) print the counts on both sides.",
+     "Print the inertia per customer on both sides."
+    ],
+    "why": "If the test customers were much farther from their centres than the training ones, the groups would be describing quirks of the training customers. Dividing by the number of rows makes the two inertias comparable."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nfrom sklearn.model_selection import train_test_split\n\nX = customers[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nX_train, X_test = train_test_split(X, test_size=0.3, random_state=42)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])\nmodel.fit(X_train)\ntrain_labels = model.named_steps[\"kmeans\"].labels_\ntest_labels = model.predict(X_test)\nspend = X_train[\"spend_score\"].groupby(train_labels).mean().sort_values()\nfor g, s in spend.items():\n    print(f\"spend {s:.1f}: train {int((train_labels == g).sum())} test {int((test_labels == g).sum())}\")\nprint(f\"train inertia per customer: {model.named_steps['kmeans'].inertia_ / len(X_train):.2f}\")\nprint(f\"test inertia per customer: {-model.score(X_test) / len(X_test):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nfrom sklearn.model_selection import train_test_split\n\nX = customers[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\n# split, fit on the training rows, predict the test rows, then compare counts and inertia per customer\n"
+   },
+   "mistake": {
+    "text": "Fitting the Pipeline again on X_test to get its groups.",
+    "why": "That learns new centres (and a new scaler) from the test rows, so nothing is being checked. Fit on the training rows, predict the test rows."
+   }
+  },
+  {
+   "id": "ml-13-1-q11",
+   "display": "Assignment 13.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "type": "program",
+   "title": "Loyalty groups for Godavari Stores",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score (1 to 100) and visits_per_month of Godavari Stores loyalty-card customers. There is no label. Some rows are exact duplicates and some have a missing value.\n1. Drop the duplicates, then the rows with a missing value (lesson 2.2). Print customers: <rows left>.\n2. X = age, annual_income_lakh, spend_score and visits_per_month (customer_id is a name, not a feature). Fit Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))]) and print inertia: <inertia_ of the KMeans step, exactly 2 decimals>.\n3. For each group, sorted by mean spend_score from highest to lowest, print size <n> age <a> income <i> spend <s> visits <v> (means of the raw columns, exactly 1 decimal).\n4. The shop sends a thank-you voucher to the group with the highest mean spend_score. Print vouchers: <its size> customers with mean income <exactly 1 decimal> lakh.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,3.1,75,13\nC002,20,4.1,77,12\nC003,29,9.7,45,7\nC004,60,27.0,89,4\nC005,34,9.0,56,10\nC006,23,2.8,81,14\nC007,44,11.4,47,4\nC008,52,20.6,88,3\nC009,25,5.3,92,13\nC010,60,25.2,24,1\nC011,57,17.2,39,2\nC012,25,4.9,,10\nC013,35,11.8,52,5\nC014,54,15.7,32,3\nC015,46,22.2,68,\nC016,30,10.7,49,6\nC017,55,27.2,31,1\nC018,18,2.8,79,12\nC019,23,3.3,80,10\nC020,46,27.2,77,7\nC021,53,22.9,26,3\nC022,43,28.3,77,5\nC074,22,3.3,83,13\nC023,45,24.5,38,1\nC024,20,2.5,72,15\nC025,48,29.2,74,5\nC026,46,18.2,18,3\nC027,45,8.6,47,5\nC028,42,10.3,56,5\nC029,41,11.9,43,9\nC030,44,15.9,34,2\nC031,,12.4,50,9\nC032,42,14.5,34,3\nC033,50,22.5,76,7\nC034,52,18.6,29,3\nC035,59,22.7,83,6\nC036,53,29.2,78,4\nC037,43,10.9,55,9\nC038,59,21.7,19,0\nC039,32,13.2,61,9\nC040,29,12.9,56,5\nC039,32,13.2,61,9\nC041,26,4.0,86,12\nC042,44,12.2,52,4\nC043,54,28.7,72,7\nC044,31,11.3,50,5\nC045,23,2.8,89,9\nC046,36,9.4,54,8\nC047,21,2.6,90,12\nC048,40,29.1,70,6\nC049,52,15.5,27,1\nC050,25,2.1,73,12\nC051,24,5.2,88,10\nC052,37,12.7,48,6\nC053,48,26.1,84,6\nC054,59,25.0,81,5\nC055,44,17.2,36,2\nC056,52,21.6,70,7\nC057,40,8.7,59,9\nC058,42,28.5,84,3\nC059,40,21.9,65,5\nC060,40,15.8,33,2\nC061,28,13.7,53,5\nC062,53,26.2,78,8\nC063,25,2.6,81,14\nC064,62,23.0,68,2\nC065,53,27.7,27,2\nC066,37,12.4,45,6\nC067,19,4.2,90,11\nC068,48,19.2,39,1\nC069,40,11.1,47,7\nC070,31,13.4,52,5\nC071,58,27.1,70,5\nC072,53,20.0,88,3\nC008,52,20.6,88,3\nC016,30,10.7,49,6\nC073,20,4.5,70,11\nC074,22,3.3,83,13\nC075,50,24.8,85,4\nC076,28,3.7,67,13\nC077,61,19.2,67,7\nC078,61,26.9,37,1\nC079,43,28.3,78,3\nC080,54,25.9,84,3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "customers: 77\ninertia: 42.89\nsize 17 age 22.7 income 3.5 spend 80.8 visits 12.1\nsize 23 age 51.3 income 25.3 spend 77.7 visits 5.0\nsize 20 age 36.4 income 11.3 spend 51.4 visits 6.5\nsize 17 age 50.9 income 20.2 spend 30.8 visits 1.8\nvouchers: 17 customers with mean income 3.5 lakh",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,3.1,75,13\nC002,20,4.1,77,12\nC003,29,9.7,45,7\nC004,60,27.0,89,4\nC005,34,9.0,56,10\nC006,23,2.8,81,14\nC007,44,11.4,47,4\nC008,52,20.6,88,3\nC009,25,5.3,92,13\nC010,60,25.2,24,1\nC011,57,17.2,39,2\nC012,25,4.9,,10\nC013,35,11.8,52,5\nC014,54,15.7,32,3\nC015,46,22.2,68,\nC016,30,10.7,49,6\nC017,55,27.2,31,1\nC018,18,2.8,79,12\nC019,23,3.3,80,10\nC020,46,27.2,77,7\nC021,53,22.9,26,3\nC022,43,28.3,77,5\nC074,22,3.3,83,13\nC023,45,24.5,38,1\nC024,20,2.5,72,15\nC025,48,29.2,74,5\nC026,46,18.2,18,3\nC027,45,8.6,47,5\nC028,42,10.3,56,5\nC029,41,11.9,43,9\nC030,44,15.9,34,2\nC031,,12.4,50,9\nC032,42,14.5,34,3\nC033,50,22.5,76,7\nC034,52,18.6,29,3\nC035,59,22.7,83,6\nC036,53,29.2,78,4\nC037,43,10.9,55,9\nC038,59,21.7,19,0\nC039,32,13.2,61,9\nC040,29,12.9,56,5\nC039,32,13.2,61,9\nC041,26,4.0,86,12\nC042,44,12.2,52,4\nC043,54,28.7,72,7\nC044,31,11.3,50,5\nC045,23,2.8,89,9\nC046,36,9.4,54,8\nC047,21,2.6,90,12\nC048,40,29.1,70,6\nC049,52,15.5,27,1\nC050,25,2.1,73,12\nC051,24,5.2,88,10\nC052,37,12.7,48,6\nC053,48,26.1,84,6\nC054,59,25.0,81,5\nC055,44,17.2,36,2\nC056,52,21.6,70,7\nC057,40,8.7,59,9\nC058,42,28.5,84,3\nC059,40,21.9,65,5\nC060,40,15.8,33,2\nC061,28,13.7,53,5\nC062,53,26.2,78,8\nC063,25,2.6,81,14\nC064,62,23.0,68,2\nC065,53,27.7,27,2\nC066,37,12.4,45,6\nC067,19,4.2,90,11\nC068,48,19.2,39,1\nC069,40,11.1,47,7\nC070,31,13.4,52,5\nC071,58,27.1,70,5\nC072,53,20.0,88,3\nC008,52,20.6,88,3\nC016,30,10.7,49,6\nC073,20,4.5,70,11\nC074,22,3.3,83,13\nC075,50,24.8,85,4\nC076,28,3.7,67,13\nC077,61,19.2,67,7\nC078,61,26.9,37,1\nC079,43,28.3,78,3\nC080,54,25.9,84,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 88\ninertia: 55.27\nsize 16 age 22.9 income 4.0 spend 81.9 visits 12.5\nsize 24 age 49.0 income 24.3 spend 78.3 visits 4.5\nsize 23 age 36.3 income 11.0 spend 50.1 visits 6.7\nsize 25 age 52.2 income 21.5 spend 29.2 visits 1.9\nvouchers: 16 customers with mean income 4.0 lakh",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,31,13.5,57,8\nC002,19,3.7,76,14\nC003,45,21.4,38,2\nC004,34,13.7,54,6\nC005,41,13.0,48,6\nC006,57,25.7,23,3\nC007,29,14.0,44,5\nC008,41,23.5,86,2\nC009,41,28.4,68,3\nC010,59,22.4,76,8\nC011,29,9.3,58,6\nC012,28,4.0,82,11\nC013,39,9.9,46,8\nC014,41,10.7,45,6\nC015,41,12.2,56,10\nC073,36,8.0,46,6\nC031,62,14.0,38,0\nC016,39,22.1,18,3\nC017,48,22.5,65,3\nC018,57,16.9,27,0\nC019,27,3.6,75,14\nC020,61,16.7,24,3\nC021,31,10.7,47,4\nC022,43,21.9,85,3\nC023,60,20.5,66,6\nC024,43,28.2,71,2\nC025,40,23.7,31,2\nC026,31,9.2,45,5\nC027,46,27.7,90,3\nC028,45,10.4,55,7\nC029,46,23.7,21,2\nC030,42,27.2,66,4\nC031,62,14.0,38,0\nC032,18,2.9,86,12\nC033,54,27.1,86,5\nC034,34,8.3,45,9\nC035,40,23.6,66,4\nC036,50,24.8,65,6\nC052,58,15.8,36,1\nC037,58,25.9,35,2\nC038,32,9.3,60,8\nC039,25,4.2,93,11\nC040,45,25.2,26,0\nC041,51,27.6,86,6\nC042,42,21.7,28,3\nC043,57,16.7,29,3\nC044,42,19.6,74,4\nC045,61,21.7,29,1\nC046,22,2.2,84,14\nC047,47,25.4,88,8\nC048,21,4.7,83,13\nC049,46,,23,2\nC050,43,24.4,21,1\nC026,31,9.2,45,5\nC051,40,21.9,79,3\nC052,58,15.8,36,1\nC053,43,8.9,53,7\nC054,55,26.9,86,4\nC055,23,2.3,70,15\nC056,61,20.3,74,4\nC057,46,25.7,37,2\nC025,40,23.7,31,2\nC058,54,24.7,33,0\nC059,55,19.2,81,7\nC060,21,3.4,90,11\nC061,53,24.9,26,2\nC062,45,12.4,44,5\nC063,27,4.6,75,13\nC064,28,4.4,88,13\nC065,62,20.0,32,2\nC066,19,3.5,87,11\nC067,50,27.2,23,4\nC068,55,19.6,82,6\nC069,46,26.8,89,3\nC070,44,12.7,52,7\nC071,57,24.1,32,4\nC072,56,27.7,80,8\nC073,36,8.0,46,6\nC074,25,4.8,78,14\nC075,40,16.1,23,3\nC076,23,4.6,77,14\nC077,28,12.9,56,8\nC078,33,13.4,42,4\nC079,60,14.0,26,3\nC080,22,5.2,82,9\nC081,44,10.0,46,7\nC082,43,8.7,61,9\nC083,61,23.5,40,1\nC084,31,11.1,44,6\nC085,58,29.7,85,4\nC086,51,22.4,34,1\nC087,,4.6,76,11\nC088,30,11.6,49,7\nC089,43,21.8,85,3\nC090,19,5.1,84,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 66\ninertia: 28.09\nsize 17 age 22.1 income 4.1 spend 78.8 visits 13.1\nsize 14 age 46.4 income 24.2 spend 76.3 visits 4.5\nsize 15 age 35.9 income 10.9 spend 50.1 visits 6.7\nsize 20 age 51.6 income 21.2 spend 30.2 visits 2.6\nvouchers: 17 customers with mean income 4.1 lakh",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,45,26.3,67,5\nC002,19,3.0,74,11\nC003,51,21.6,40,3\nC004,21,5.4,75,13\nC005,19,3.5,70,14\nC006,44,8.0,57,6\nC007,55,16.4,34,2\nC008,37,13.5,51,8\nC009,57,16.1,36,2\nC041,46,20.6,76,6\nC010,57,21.3,28,1\nC011,43,27.5,27,3\nC012,35,12.0,46,8\nC013,38,12.0,48,7\nC014,47,25.8,35,3\nC015,30,9.0,52,5\nC064,60,21.4,24,3\nC016,21,4.5,66,14\nC017,60,19.3,,7\nC018,50,18.4,38,3\nC019,24,4.8,91,11\nC020,50,21.0,25,3\nC021,23,3.2,75,15\nC022,43,10.1,44,8\nC023,32,13.6,51,7\nC024,40,26.3,86,4\nC025,47,19.7,79,3\nC026,42,11.5,53,8\nC043,42,19.9,81,5\nC027,24,4.9,87,16\nC028,59,19.4,20,4\nC029,51,24.3,66,4\nC030,20,2.3,72,13\nC031,47,28.3,78,3\nC032,33,9.4,53,7\nC033,22,4.8,86,15\nC034,45,25.3,21,2\nC035,43,12.6,43,4\nC036,44,27.4,83,6\nC037,29,9.6,46,9\nC038,18,2.2,75,12\nC039,31,11.8,47,8\nC040,37,10.6,59,4\nC041,46,20.6,76,6\nC042,59,18.3,20,2\nC043,42,19.9,81,5\nC044,25,3.5,85,16\nC045,56,20.7,36,2\nC046,47,17.8,35,1\nC047,52,24.2,32,3\nC048,50,24.3,75,4\nC049,43,24.5,73,6\nC050,35,10.3,48,4\nC051,29,9.5,54,8\nC052,48,22.5,27,4\nC053,27,,90,12\nC054,27,5.3,83,11\nC055,50,24.8,38,3\nC056,42,22.8,70,6\nC057,25,5.4,74,12\nC058,44,25.7,69,4\nC059,20,2.1,88,12\nC060,58,24.1,76,4\nC061,50,24.1,89,3\nC062,45,19.9,85,\nC063,42,18.5,40,2\nC064,60,21.4,24,3\nC065,42,26.0,28,3\nC066,18,4.7,95,14\nC067,27,4.8,74,11\nC068,62,16.8,21,3\nC069,22,5.2,69,13\nC070,51,20.4,,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 97\ninertia: 52.96\nsize 23 age 52.8 income 23.6 spend 77.4 visits 5.3\nsize 25 age 22.8 income 3.7 spend 76.3 visits 12.8\nsize 23 age 36.7 income 10.3 spend 52.7 visits 7.0\nsize 26 age 48.8 income 20.5 spend 27.5 visits 2.3\nvouchers: 23 customers with mean income 23.6 lakh",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,5.0,67,10\nC002,39,10.3,49,7\nC003,61,22.7,86,5\nC004,48,14.4,20,3\nC005,57,19.0,89,4\nC006,45,21.4,18,3\nC007,34,9.7,57,8\nC008,43,15.0,20,3\nC009,19,4.8,80,13\nC010,21,4.4,74,12\nC011,48,18.3,30,3\nC012,23,4.2,77,16\nC013,55,27.3,72,5\nC014,62,26.8,76,5\nC015,28,2.0,74,10\nC016,49,24.7,20,4\nC017,49,19.6,37,0\nC018,46,20.5,66,5\nC019,58,20.5,81,4\nC020,18,3.8,77,12\nC021,49,27.8,20,3\nC022,52,24.6,30,2\nC023,40,26.5,21,4\nC024,38,12.7,61,7\nC025,45,13.9,46,7\nC026,58,22.7,78,5\nC027,26,2.2,79,14\nC028,43,15.6,31,2\nC029,36,8.8,55,9\nC030,19,3.6,91,13\nC031,47,25.8,73,5\nC032,42,21.6,80,6\nC033,37,10.2,48,9\nC034,60,27.6,31,3\nC035,38,17.6,24,1\nC036,45,22.2,32,0\nC037,52,24.8,87,6\nC038,57,19.6,78,2\nC039,49,14.4,39,4\nC040,18,4.7,94,16\nC041,57,24.2,73,8\nC042,23,5.2,67,14\nC043,59,20.4,66,6\nC044,34,10.3,53,9\nC045,40,25.8,40,3\nC046,29,8.5,43,6\nC047,51,27.8,22,2\nC048,24,3.1,84,14\nC049,51,29.0,67,7\nC050,33,11.2,50,9\nC051,25,2.3,67,12\nC052,44,9.0,48,7\nC053,42,15.8,36,3\nC054,54,21.2,23,1\nC001,23,5.0,67,10\nC055,45,,62,8\nC056,23,2.9,70,10\nC057,24,5.0,87,10\nC058,30,9.3,44,7\nC059,32,11.7,52,6\nC060,47,20.4,83,7\nC061,54,27.5,80,6\nC062,48,26.7,84,6\nC063,46,19.6,66,2\nC064,34,8.2,47,7\nC007,34,9.7,57,8\nC065,56,20.5,24,1\nC068,21,4.1,73,12\nC066,27,3.5,83,10\nC067,60,25.3,26,1\nC068,21,4.1,73,12\nC069,24,2.7,67,12\nC070,20,4.4,81,13\nC071,48,19.7,89,5\nC072,20,3.6,67,11\nC073,38,13.7,60,10\nC074,37,9.9,50,5\nC075,20,2.0,82,12\nC076,49,23.5,20,2\nC077,61,26.7,86,8\nC078,24,4.8,73,16\nC079,51,19.6,82,8\nC080,39,15.5,26,3\nC081,61,16.7,34,1\nC082,43,9.7,51,5\nC083,32,8.2,61,5\nC084,,3.5,74,16\nC085,42,10.5,54,\nC086,41,9.8,58,5\nC087,38,8.5,59,6\nC088,60,18.2,28,2\nC089,52,29.0,70,3\nC083,32,8.2,61,5\nC090,45,28.0,69,4\nC091,40,10.3,61,4\nC092,30,9.7,58,5\nC019,58,20.5,81,4\nC093,52,16.1,39,3\nC094,25,2.9,89,12\nC095,27,3.6,66,15\nC031,47,25.8,73,5\nC096,47,17.8,25,2\nC097,40,11.4,44,10\nC098,41,11.6,57,9\nC099,28,4.5,66,15\nC100,21,2.5,73,15\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 83\ninertia: 73.88\nsize 24 age 22.7 income 3.8 spend 81.0 visits 13.0\nsize 23 age 52.1 income 24.0 spend 73.7 visits 4.6\nsize 23 age 37.2 income 11.2 spend 53.9 visits 8.0\nsize 13 age 49.0 income 18.0 spend 31.6 visits 2.0\nvouchers: 24 customers with mean income 3.8 lakh",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,42,18.7,83,6\nC002,30,5.6,94,9\nC003,33,6.9,62,8\nC004,40,9.2,52,11\nC005,34,7.7,45,8\nC006,30,8.2,39,9\nC007,22,5.3,95,15\nC008,42,13.5,40,4\nC009,45,11.6,57,4\nC010,42,24.1,63,1\nC011,60,26.9,69,8\nC012,58,17.5,78,1\nC013,48,9.6,54,7\nC014,24,2.9,68,12\nC015,50,29.9,78,5\nC016,62,21.7,39,1\nC017,29,5.9,72,17\nC018,42,12.6,65,5\nC040,38,12.6,25,3\nC019,43,8.5,66,8\nC020,45,24.0,30,0\nC021,36,9.7,49,10\nC022,47,11.5,43,2\nC023,61,30.7,64,5\nC024,44,26.7,22,0\nC025,24,2.5,92,12\nC026,42,14.2,56,10\nC027,22,5.1,83,15\nC028,25,2.4,74,16\nC029,46,28.5,63,7\nC030,22,3.7,80,8\nC031,62,22.9,62,5\nC032,35,16.0,24,4\nC033,54,21.1,80,6\nC034,29,9.2,56,10\nC035,27,14.7,62,6\nC036,28,6.1,73,14\nC037,18,1.9,85,14\nC056,37,20.4,29,0\nC038,20,3.5,66,11\nC039,41,13.2,60,6\nC040,38,12.6,25,3\nC041,27,5.9,96,16\nC042,18,5.7,99,13\nC043,,13.4,43,5\nC044,45,19.2,83,4\nC045,52,17.4,86,1\nC046,38,11.7,46,10\nC047,66,17.2,36,4\nC048,36,12.8,40,6\nC049,63,16.9,29,5\nC050,34,12.9,65,9\nC051,59,28.8,74,1\nC052,27,13.4,54,8\nC053,58,20.7,69,3\nC054,45,23.5,75,3\nC055,30,14.6,64,7\nC056,37,20.4,29,0\nC057,21,2.3,89,10\nC058,19,1.8,62,9\nC059,25,4.0,82,13\nC060,18,4.0,82,16\nC061,63,17.1,79,6\nC062,21,1.5,69,15\nC063,18,5.2,93,16\nC064,40,12.4,38,0\nC065,64,26.4,67,2\nC066,41,7.3,41,7\nC067,51,30.0,34,2\nC068,43,28.8,73,2\nC069,20,2.3,98,11\nC070,18,2.7,71,11\nC071,30,3.2,83,12\nC072,21,2.5,72,16\nC073,57,21.6,66,5\nC074,53,25.8,70,7\nC075,39,9.4,51,10\nC076,41,,80,7\nC077,25,5.6,66,11\nC078,37,31.9,81,7\nC079,48,25.0,76,8\nC080,67,11.5,22,1\nC081,44,13.3,45,9\nC082,41,26.2,84,6\nC083,31,12.8,50,5\nC084,45,14.2,60,11\nC085,59,20.4,71,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 91\ninertia: 48.08\nsize 21 age 22.8 income 3.7 spend 85.4 visits 12.3\nsize 28 age 51.9 income 25.1 spend 78.4 visits 5.1\nsize 19 age 34.7 income 11.3 spend 54.8 visits 7.7\nsize 23 age 51.0 income 21.0 spend 30.2 visits 1.9\nvouchers: 21 customers with mean income 3.7 lakh",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,55,25.6,67,3\nC002,,21.6,37,1\nC003,61,25.4,82,7\nC004,25,2.2,84,10\nC005,32,13.0,59,5\nC006,44,25.9,83,7\nC007,30,11.8,59,9\nC008,52,29.4,,3\nC009,61,27.8,20,1\nC010,39,14.1,39,2\nC011,36,10.7,54,4\nC012,26,4.1,85,14\nC013,19,3.3,89,14\nC014,44,23.0,34,1\nC015,51,24.4,31,3\nC016,22,3.4,95,13\nC017,50,20.2,33,3\nC018,36,11.3,52,6\nC019,61,16.7,31,3\nC020,48,21.6,90,6\nC021,53,16.6,38,0\nC022,60,22.5,71,7\nC023,34,12.2,61,7\nC024,20,3.4,69,14\nC025,49,26.9,81,4\nC026,49,21.5,37,3\nC027,41,25.0,84,3\nC028,,9.9,50,8\nC029,20,2.1,94,11\nC030,31,11.4,60,9\nC031,48,15.2,26,0\nC032,19,3.7,77,15\nC033,42,21.4,75,7\nC034,30,13.2,56,9\nC035,46,23.9,36,0\nC036,21,2.7,80,10\nC058,19,2.9,79,13\nC037,33,8.8,61,10\nC038,45,10.6,46,8\nC039,20,3.5,93,11\nC040,60,27.9,66,3\nC041,50,28.1,66,6\nC042,50,25.8,73,3\nC043,55,27.1,79,4\nC044,57,20.6,27,4\nC045,27,3.3,93,13\nC046,23,3.8,93,12\nC047,50,25.4,82,7\nC048,54,26.0,87,6\nC049,51,28.7,85,4\nC050,35,11.6,58,9\nC051,44,17.6,38,1\nC052,39,26.3,28,3\nC053,24,4.8,82,10\nC054,58,15.4,20,1\nC055,62,18.3,22,1\nC014,44,23.0,34,1\nC084,53,26.1,39,2\nC056,20,4.3,81,9\nC057,52,29.9,88,7\nC058,19,2.9,79,13\nC059,25,2.0,70,12\nC060,61,27.3,20,1\nC061,37,12.1,51,10\nC062,60,28.7,73,3\nC063,40,17.3,24,3\nC064,24,5.2,87,16\nC065,29,8.4,62,\nC066,24,5.4,89,12\nC067,57,23.2,24,4\nC068,53,20.3,24,2\nC069,,21.7,39,2\nC070,36,12.5,45,7\nC071,29,10.2,58,9\nC072,60,24.2,65,3\nC073,40,13.8,54,8\nC074,43,19.7,84,4\nC075,29,9.2,49,5\nC076,50,25.3,90,3\nC069,59,21.7,39,2\nC077,61,22.4,81,8\nC078,27,5.4,88,12\nC079,60,21.0,87,8\nC080,41,8.3,59,9\nC081,56,27.6,73,8\nC082,48,19.6,71,3\nC083,44,22.0,76,8\nC084,53,26.1,39,2\nC085,29,12.0,51,6\nC086,45,24.1,78,5\nC087,52,27.2,76,3\nC088,23,5.3,83,13\nC089,52,27.4,82,4\nC090,46,21.1,36,1\nC091,23,2.5,89,15\nC092,40,11.1,53,7\nC093,27,5.2,93,10\nC094,36,10.3,55,9\nC095,42,25.4,28,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clean, scale, cluster, then read the groups in raw units: customers: 77 | inertia: 42.89 | size 17 age 22.7 income 3.5 spend 80.8 visits 12.1 | size 23 age 51.3 income 25.3 spend 77.7 visits 5.0 | size 20 age 36.4 income 11.3 spend 51.4 visits 6.5 | size 17 age 50.9 income 20.2."
+    },
+    {
+     "test": 1,
+     "why": "Clean, scale, cluster, then read the groups in raw units: customers: 88 | inertia: 55.27 | size 16 age 22.9 income 4.0 spend 81.9 visits 12.5 | size 24 age 49.0 income 24.3 spend 78.3 visits 4.5 | size 23 age 36.3 income 11.0 spend 50.1 visits 6.7 | size 25 age 52.2 income 21.5."
+    },
+    {
+     "test": 2,
+     "why": "Clean, scale, cluster, then read the groups in raw units: customers: 66 | inertia: 28.09 | size 17 age 22.1 income 4.1 spend 78.8 visits 13.1 | size 14 age 46.4 income 24.2 spend 76.3 visits 4.5 | size 15 age 35.9 income 10.9 spend 50.1 visits 6.7 | size 20 age 51.6 income 21.2."
+    }
+   ],
+   "hints": {
+    "idea": "This joins cleaning (2.2, 2.7), scaling in a Pipeline (2.5, 2.6) and k-means with a profile of each group.",
+    "approach": "customers = customers.drop_duplicates().dropna(); labels = pipe.fit_predict(X); prof = customers.groupby(labels)[cols].mean(); prof[\"size\"] = pd.Series(labels).value_counts(); sort by spend_score descending.",
+    "outline": "clean; print count; fit; print inertia; profile and sort; loop and print; top = prof.iloc[0]; print the vouchers line."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop duplicates and rows with missing values; print how many are left.",
+     "Build X from the four number columns and fit the scaled KMeans Pipeline.",
+     "Print the inertia of the KMeans step.",
+     "Make the profile: raw means and size per group, sorted by mean spend, highest first.",
+     "Print each group and the voucher line for the top group."
+    ],
+    "why": "Duplicates would pull a centre towards one customer counted twice, and KMeans cannot work with missing values. The profile in raw units is what the marketing team reads. Fitting k-means costs about O(n * k * rounds) per start, so it is fast on shop-sized data."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\ncustomers = customers.drop_duplicates().dropna()\nprint(\"customers:\", len(customers))\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\nX = customers[cols]\npipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=4, n_init=10, random_state=0))])\nlabels = pipe.fit_predict(X)\nprint(f\"inertia: {pipe.named_steps['kmeans'].inertia_:.2f}\")\nprof = X.groupby(labels).mean()\nprof[\"size\"] = pd.Series(labels).value_counts()\nprof = prof.sort_values(\"spend_score\", ascending=False)\nfor _, r in prof.iterrows():\n    print(f\"size {int(r['size'])} age {r['age']:.1f} income {r['annual_income_lakh']:.1f} spend {r['spend_score']:.1f} visits {r['visits_per_month']:.1f}\")\ntop = prof.iloc[0]\nprint(f\"vouchers: {int(top['size'])} customers with mean income {top['annual_income_lakh']:.1f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import KMeans\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\n# 1. clean  2. scale and cluster into 4 groups  3. profile the groups by mean spend  4. the voucher group\n"
+   },
+   "mistake": {
+    "text": "Keeping customer_id in X.",
+    "why": "Card numbers are names, not measurements; as a feature they would make customers with close card numbers look alike. Drop it before clustering."
+   }
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-14-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "2-D map: scale, then PCA(n_components=2).fit_transform; one point per row.",
+   "Colour by a label or by clusters found on the full scaled data; name the axes from components_.",
+   "Say how much the map shows: 100 * sum of explained_variance_ratio_.",
+   "t-SNE: TSNE(n_components=2, perplexity=..., random_state=0) on small samples; read groups, not distances; no transform for new rows.",
+   "Check the picture: trustworthiness(data, map, n_neighbors=...) and nearest neighbours kept."
+  ],
+  "syntax": [
+   {
+    "code": "import matplotlib.pyplot as plt\n\nflat = PCA(n_components=2).fit_transform(scaled_usage)\nplt.scatter(flat[:, 0], flat[:, 1], c=groups)\nplt.xlabel(\"PC1\")\nplt.ylabel(\"PC2\")\nplt.show()\n",
+    "note": "The coloured map. In practice problems print the coordinates or summaries instead of judging a picture."
+   },
+   {
+    "code": "from sklearn.manifold import TSNE\n\nsmall = scaled_usage[:300]\nlayout = TSNE(n_components=2, perplexity=20, random_state=0).fit_transform(small)\n",
+    "note": "t-SNE compares every pair of points, so keep the sample small. perplexity must be below the number of rows."
+   },
+   {
+    "code": "from sklearn.manifold import trustworthiness\n\nscore = trustworthiness(scaled_usage, flat, n_neighbors=10)\n",
+    "note": "1.0 means every map neighbour is a real neighbour; compare maps by this score."
+   },
+   {
+    "code": "from sklearn.neighbors import NearestNeighbors\n\nclosest = NearestNeighbors(n_neighbors=2).fit(flat).kneighbors(flat)[1][:, 1]\n",
+    "note": "Position column 0 is the point itself; column 1 is its nearest other point."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Clustering on the 2-D map and calling them the segments.",
+    "fix": "Cluster on the full scaled data; the map only draws the result."
+   },
+   {
+    "mistake": "Reading gaps between t-SNE clouds as how different the groups are.",
+    "fix": "t-SNE keeps neighbours, not distances. Use PCA or the full data for how far apart groups are."
+   },
+   {
+    "mistake": "Showing a PCA chart without saying how much it shows.",
+    "fix": "Print the share of spread (and trustworthiness) next to it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A churn table has 12 number columns. Why make a PCA map instead of scatter plots of pairs?",
+   "options": [
+    "There are 66 pairs and none shows all the columns at once",
+    "PCA makes the model more accurate",
+    "Scatter plots cannot show churned",
+    "Pairs need more rows"
+   ],
+   "answer": 0,
+   "explain": "12 columns give 12 * 11 / 2 = 66 pairs. A 2-D PCA map mixes all 12 into the two directions with the most spread."
+  },
+  {
+   "q": "A PCA map of loan applicants shows 48 percent of the spread. What should you keep in mind?",
+   "options": [
+    "The map is perfect",
+    "Half of the spread is hidden, so groups that look mixed may still differ in other directions",
+    "48 percent of applicants are missing"
+   ],
+   "answer": 1,
+   "explain": "The map shows only what its two components hold. Differences in the dropped directions do not appear on it."
+  },
+  {
+   "q": "On a t-SNE map segment A is far from B and close to C. What can you safely say?",
+   "options": [
+    "A is more like C than like B",
+    "A is twice as different from B as from C",
+    "Points inside each cloud are near each other in the data; the gaps between clouds mean little"
+   ],
+   "answer": 2,
+   "explain": "t-SNE keeps neighbourhoods, not distances between groups or cloud sizes. Use the full data or PCA for how far apart groups are."
+  },
+  {
+   "q": "You want to place each new loyalty-card customer on last month's map. Which method allows that directly?",
+   "options": [
+    "t-SNE, with fit_transform on the new customer",
+    "PCA in a Pipeline, with transform on the new customer",
+    "Neither",
+    "KMeans"
+   ],
+   "answer": 1,
+   "explain": "A fitted PCA (with its scaler) has transform for new rows. TSNE has no transform: you would have to redraw the whole map."
+  },
+  {
+   "q": "trustworthiness(Z, map_a, n_neighbors=5) is 0.97 and for map_b it is 0.82. What does that mean?",
+   "options": [
+    "map_b shows more spread",
+    "map_a has 97 percent of the rows",
+    "On map_b, more points have neighbours that are not really near them in Z",
+    "map_a used more clusters"
+   ],
+   "answer": 2,
+   "explain": "Trustworthiness falls when the map brings together points that are far apart in the data. map_a keeps the neighbourhoods better."
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-15-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Basket table: rows are baskets, 0/1 columns are items. From a long list: (pd.crosstab(bill, item) > 0).astype(int).",
+   "support(set) = share of baskets with every item of the set (mean of the & of its columns).",
+   "confidence(if A then B) = support(A and B) / support(A). lift = confidence / support(B).",
+   "Apriori: prune rare items first; candidates of size k come only from frequent sets of size k - 1.",
+   "Read rules by lift; high confidence towards a very common item means little."
+  ],
+  "syntax": [
+   {
+    "code": "orders = pd.DataFrame({\"order\": [7, 7, 8, 9, 9], \"dish\": [\"idli\", \"vada\", \"dosa\", \"idli\", \"idli\"]})\ncart = (pd.crosstab(orders[\"order\"], orders[\"dish\"]) > 0).astype(int)\n",
+    "note": "A long list of (order, dish) rows becomes a 0/1 basket table; > 0 turns counts into yes/no."
+   },
+   {
+    "code": "together = (cart[\"idli\"] & cart[\"vada\"]).mean()\nsure = together / cart[\"idli\"].mean()\nboost = sure / cart[\"vada\"].mean()\n",
+    "note": "Support of the pair, confidence of the rule if idli then vada, then lift."
+   },
+   {
+    "code": "from itertools import combinations\n\nshare = cart.mean()\ncommon = sorted(share[share >= 0.3].index)\nfor left, right in combinations(common, 2):\n    pass  # count only these pairs\n",
+    "note": "Apriori pruning: pairs are built from frequent items only."
+   },
+   {
+    "code": "# mlxtend, to read only (not in the browser):\n# from mlxtend.frequent_patterns import apriori, association_rules\n# sets = apriori(cart.astype(bool), min_support=0.3, use_colnames=True)\n# found = association_rules(sets, metric=\"lift\", min_threshold=1.0)\n",
+    "note": "The library way: frequent itemsets first, then rules filtered by lift."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Taking the mean of item counts (2 packets = 2).",
+    "fix": "Turn counts into 0/1 first: (counts > 0).astype(int)."
+   },
+   {
+    "mistake": "Trusting a rule because its confidence is high.",
+    "fix": "Check lift: a rule pointing at a very common item can have high confidence and lift below 1."
+   },
+   {
+    "mistake": "Using | to join the items of a set.",
+    "fix": "A basket holds a set only when it has every item: combine the columns with &."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In 200 bills, 50 have bread, 40 have butter and 30 have both. What is the confidence of the rule if bread then butter?",
+   "options": [
+    "0.15",
+    "0.60",
+    "0.75",
+    "0.25"
+   ],
+   "answer": 1,
+   "explain": "support(both) / support(bread) = (30 / 200) / (50 / 200) = 30 / 50 = 0.6. 0.75 is the rule if butter then bread (30 / 40)."
+  },
+  {
+   "q": "Same bills: butter is on 40 of 200 bills (0.2). What is the lift of the rule if bread then butter?",
+   "options": [
+    "3.0",
+    "0.6",
+    "1.2",
+    "0.12"
+   ],
+   "answer": 0,
+   "explain": "lift = confidence / support(butter) = 0.6 / 0.2 = 3. Bread buyers take butter three times as often as an average customer."
+  },
+  {
+   "q": "The rule if biscuits then milk has confidence 0.8, and milk is on 90 percent of all bills. What does that say?",
+   "options": [
+    "A strong rule: put milk next to biscuits",
+    "Lift is about 0.89, so biscuit buyers take milk a little less often than everyone else",
+    "Nothing: confidence above 0.5 is always good"
+   ],
+   "answer": 1,
+   "explain": "0.8 / 0.9 = 0.89, below 1. Confidence looks high only because milk is everywhere."
+  },
+  {
+   "q": "With min_support = 0.1, the item ghee has support 0.04. What does apriori do with every pair that holds ghee?",
+   "options": [
+    "Counts them all to be safe",
+    "Skips them: a pair is never more common than each of its items",
+    "Keeps them only if their lift is above 1",
+    "Lowers min_support for them"
+   ],
+   "answer": 1,
+   "explain": "The support of ghee + anything is at most 0.04, so it can never reach 0.1. Pruning such sets is what makes apriori fast."
+  },
+  {
+   "q": "Lift of the rule if tea then sugar is 2.4. What is the lift of the rule if sugar then tea?",
+   "options": [
+    "1 / 2.4",
+    "Cannot be known without more numbers",
+    "2.4 as well",
+    "4.8"
+   ],
+   "answer": 2,
+   "explain": "lift = support(both) / (support(tea) * support(sugar)), the same both ways. Confidence is the one that changes with the direction."
+  }
+ ]
+}

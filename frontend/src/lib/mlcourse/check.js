@@ -4,10 +4,11 @@
 // course file (content/mlcourse/lessons/<id>.json: the intro card, 10 Python problems and 1 assignment).
 //
 // Every practice item is a Python program with numpy, pandas and scikit-learn ("packages", loaded in the browser before
-// it runs, lib/coding/engine-coding.js) that reads its data from a CSV file of one of the five course datasets
-// (content/mlcourse/datasets.json: flats.csv, loans.csv, churn.csv, customers.csv, sms.csv), written into its folder
-// before each test: every test has its own file, so the hidden tests change the rows. A problem that prints a number
-// with decimals has a "tolerance" (lib/coding/stdio.js), and a model or split that shuffles gets random_state.
+// it runs, lib/coding/engine-coding.js) that reads its data from a CSV file of one of the six course datasets
+// (content/mlcourse/datasets.json: flats.csv, loans.csv, churn.csv, customers.csv, sms.csv, sales.csv), written into
+// its folder before each test: every test has its own file, so the hidden tests change the rows. A problem that
+// prints a number with decimals has a "tolerance" (lib/coding/stdio.js), and a model or split that shuffles gets
+// random_state.
 import { courseFileProblems as geCourseFile, stepsProblems as geSteps } from '../gecourse/check';
 import DATASETS from '../../content/mlcourse/datasets.json';
 import { lessonEntry } from './order';

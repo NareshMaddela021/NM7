@@ -1,0 +1,576 @@
+{
+ "id": "ml-13-4",
+ "course": "ml",
+ "chapter": 13,
+ "n": 4,
+ "title": "DBSCAN",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student clusters by density with DBSCAN (eps, min_samples, core, border and noise points), chooses eps from k-distances, scales first, reads the clusters and the noise, and compares it with KMeans.",
+ "words": [
+  {
+   "te": "సాంద్రత ఆధారిత గుంపులు",
+   "en": "DBSCAN",
+   "meaning": "Clustering that grows groups from crowded points and leaves points in no crowd out as noise."
+  },
+  {
+   "te": "పొరుగు దూరం",
+   "en": "eps",
+   "meaning": "The distance within which two points count as neighbours."
+  },
+  {
+   "te": "కనీస పొరుగువారు",
+   "en": "min_samples",
+   "meaning": "How many points (itself included) must be within eps for a point to be a core point."
+  },
+  {
+   "te": "కేంద్ర బిందువు",
+   "en": "core point",
+   "meaning": "A point with at least min_samples points within eps; core points build and join clusters."
+  },
+  {
+   "te": "అంచు బిందువు",
+   "en": "border point",
+   "meaning": "A point near a core point that has too few neighbours to be core; it joins the cluster but does not extend it."
+  },
+  {
+   "te": "శబ్దం",
+   "en": "noise",
+   "meaning": "A point that is neither core nor near a core point; DBSCAN labels it -1."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Crowds and loners",
+   "text": "Look at a shop's customers on a chart of income and spend. Some sit in crowds; a few sit alone. DBSCAN (సాంద్రత ఆధారిత గుంపులు) builds clusters from the crowds and leaves the loners out. Its test for a crowd uses two numbers: eps (పొరుగు దూరం), a distance, and min_samples, a count. Line by line: the two columns are scaled (2.5) so both count the same; for each customer we count the customers within eps = 0.5, itself included. The crowded customers have 5 or 6 neighbours, customer 12 has 2, and customers 8 and 9 have only themselves.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 13 Godavari Stores customers: income (lakh), spend score",
+    "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+    "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+    "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+    "dist = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))",
+    "count = (dist <= 0.5).sum(axis=1)",
+    "for i in range(len(X)):",
+    "    print(\"customer\", i, \"income\", income[i], \"spend\", spend[i], \"neighbours\", count[i])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "customer 0 income 3.5 spend 74 neighbours 5",
+    "customer 1 income 4.0 spend 78 neighbours 5",
+    "customer 2 income 4.4 spend 72 neighbours 6",
+    "customer 3 income 3.8 spend 80 neighbours 5",
+    "customer 4 income 18.0 spend 30 neighbours 5",
+    "customer 5 income 17.2 spend 33 neighbours 5",
+    "customer 6 income 18.8 spend 28 neighbours 5",
+    "customer 7 income 17.6 spend 35 neighbours 5",
+    "customer 8 income 10.0 spend 95 neighbours 1",
+    "customer 9 income 30.0 spend 10 neighbours 1",
+    "customer 10 income 4.2 spend 76 neighbours 5",
+    "customer 11 income 18.4 spend 31 neighbours 5",
+    "customer 12 income 7.0 spend 66 neighbours 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 13 Godavari Stores customers: income (lakh), spend score",
+        "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+        "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+        "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+        "dist = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))",
+        "count = (dist <= 0.5).sum(axis=1)",
+        "for i in range(len(X)):",
+        "    print(\"customer\", i, \"income\", income[i], \"spend\", spend[i], \"neighbours\", count[i])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "customer 0 income 3.5 spend 74 neighbours 5",
+        "customer 1 income 4.0 spend 78 neighbours 5",
+        "customer 2 income 4.4 spend 72 neighbours 6",
+        "customer 3 income 3.8 spend 80 neighbours 5",
+        "customer 4 income 18.0 spend 30 neighbours 5",
+        "customer 5 income 17.2 spend 33 neighbours 5",
+        "customer 6 income 18.8 spend 28 neighbours 5",
+        "customer 7 income 17.6 spend 35 neighbours 5",
+        "customer 8 income 10.0 spend 95 neighbours 1",
+        "customer 9 income 30.0 spend 10 neighbours 1",
+        "customer 10 income 4.2 spend 76 neighbours 5",
+        "customer 11 income 18.4 spend 31 neighbours 5",
+        "customer 12 income 7.0 spend 66 neighbours 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Core, border and noise",
+   "text": "With min_samples = 5, every point is one of three kinds. A core point (కేంద్ర బిందువు) has at least 5 points within eps, itself included. A border point has fewer, but lies within eps of a core point. Noise (శబ్దం) is everything else. Clusters grow from core points: a core point takes all its neighbours, and any neighbour that is also core passes the label on. Border points join but never pass it on. Line by line: core comes from the counts; border is near some core point but not core itself; the rest is noise.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 13 Godavari Stores customers: income (lakh), spend score",
+    "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+    "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+    "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+    "near = (np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2)) <= 0.5)",
+    "core = near.sum(axis=1) >= 5",
+    "border = ~core & (near & core).any(axis=1)",
+    "noise = ~core & ~border",
+    "print(\"core:\", np.where(core)[0])",
+    "print(\"border:\", np.where(border)[0])",
+    "print(\"noise:\", np.where(noise)[0])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "core: [ 0  1  2  3  4  5  6  7 10 11]",
+    "border: [12]",
+    "noise: [8 9]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 13 Godavari Stores customers: income (lakh), spend score",
+        "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+        "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+        "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+        "near = (np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2)) <= 0.5)",
+        "core = near.sum(axis=1) >= 5",
+        "border = ~core & (near & core).any(axis=1)",
+        "noise = ~core & ~border",
+        "print(\"core:\", np.where(core)[0])",
+        "print(\"border:\", np.where(border)[0])",
+        "print(\"noise:\", np.where(noise)[0])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "core: [ 0  1  2  3  4  5  6  7 10 11]",
+        "border: [12]",
+        "noise: [8 9]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: DBSCAN in scikit-learn",
+   "text": "scikit-learn does all of it: DBSCAN(eps=0.5, min_samples=5).fit(X). labels_ has one label per customer: 0, 1, ... for the clusters, in the order they were found, and -1 for noise. core_sample_indices_ lists the core points. The number of clusters was never given: it comes out of the data. Note that the number of clusters is len(set(labels)) minus one when -1 is present, because noise is not a cluster. Two groups are found: low income high spenders and well-off low spenders. Customer 12 joins the first as a border point; customers 8 and 9 fit neither.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 13 Godavari Stores customers: income (lakh), spend score",
+    "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+    "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+    "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+    "from sklearn.cluster import DBSCAN",
+    "",
+    "model = DBSCAN(eps=0.5, min_samples=5).fit(X)",
+    "labels = model.labels_",
+    "print(\"labels:\", labels)",
+    "print(\"core points:\", model.core_sample_indices_)",
+    "print(\"clusters:\", len(set(labels)) - (1 if -1 in labels else 0))",
+    "print(\"noise:\", int((labels == -1).sum()))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "labels: [ 0  0  0  0  1  1  1  1 -1 -1  0  1  0]",
+    "core points: [ 0  1  2  3  4  5  6  7 10 11]",
+    "clusters: 2",
+    "noise: 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 13 Godavari Stores customers: income (lakh), spend score",
+        "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+        "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+        "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+        "from sklearn.cluster import DBSCAN",
+        "",
+        "model = DBSCAN(eps=0.5, min_samples=5).fit(X)",
+        "labels = model.labels_",
+        "print(\"labels:\", labels)",
+        "print(\"core points:\", model.core_sample_indices_)",
+        "print(\"clusters:\", len(set(labels)) - (1 if -1 in labels else 0))",
+        "print(\"noise:\", int((labels == -1).sum()))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "labels: [ 0  0  0  0  1  1  1  1 -1 -1  0  1  0]",
+        "core points: [ 0  1  2  3  4  5  6  7 10 11]",
+        "clusters: 2",
+        "noise: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: choosing eps from the data",
+   "text": "How big should eps be? With min_samples = 4, a point is core when its 4th nearest point (itself counted first) is within eps. So find that distance for every customer with NearestNeighbors(n_neighbors=4) and kneighbors (7.1 used the same search). Sorted, these k-distances (k-దూరం) stay low for crowded customers and jump for loners. Pick eps just before the jump, or as a high quantile. Line by line: dist[:, -1] is the 4th-neighbour distance and np.sort orders them. They stay below 0.3 for the crowds, then jump for customer 12 and the two loners, so an eps between 0.3 and 0.5 suits this data.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 13 Godavari Stores customers: income (lakh), spend score",
+    "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+    "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+    "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+    "from sklearn.neighbors import NearestNeighbors",
+    "",
+    "nn = NearestNeighbors(n_neighbors=4).fit(X)",
+    "dist, idx = nn.kneighbors(X)",
+    "kdist = np.sort(dist[:, -1])",
+    "print(\"sorted 4th-neighbour distances:\", np.round(kdist, 2))",
+    "print(\"0.8 quantile:\", round(float(np.quantile(kdist, 0.8)), 2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "sorted 4th-neighbour distances: [0.15 0.16 0.17 0.17 0.17 0.17 0.2  0.23 0.24 0.28 0.53 1.02 1.67]",
+    "0.8 quantile: 0.43"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 13 Godavari Stores customers: income (lakh), spend score",
+        "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+        "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+        "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+        "from sklearn.neighbors import NearestNeighbors",
+        "",
+        "nn = NearestNeighbors(n_neighbors=4).fit(X)",
+        "dist, idx = nn.kneighbors(X)",
+        "kdist = np.sort(dist[:, -1])",
+        "print(\"sorted 4th-neighbour distances:\", np.round(kdist, 2))",
+        "print(\"0.8 quantile:\", round(float(np.quantile(kdist, 0.8)), 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sorted 4th-neighbour distances: [0.15 0.16 0.17 0.17 0.17 0.17 0.2  0.23 0.24 0.28 0.53 1.02 1.67]",
+        "0.8 quantile: 0.43"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Too small, too big",
+   "text": "Same 13 customers, min_samples = 3, three values of eps. Read the code and guess before you see the counts.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 13 Godavari Stores customers: income (lakh), spend score",
+    "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+    "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+    "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+    "from sklearn.cluster import DBSCAN",
+    "",
+    "for eps in [0.1, 0.5, 3.0]:",
+    "    labels = DBSCAN(eps=eps, min_samples=3).fit(X).labels_",
+    "    k = len(set(labels)) - (1 if -1 in labels else 0)",
+    "    print(\"eps\", eps, \"clusters\", k, \"noise\", int((labels == -1).sum()))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "eps 0.1 clusters 1 noise 10",
+    "eps 0.5 clusters 2 noise 2",
+    "eps 3.0 clusters 1 noise 0"
+   ],
+   "guess": {
+    "question": "What happens at eps = 0.1 and at eps = 3.0?",
+    "options": [
+     "0.1 finds the most clusters, 3.0 the fewest noise points, both are good",
+     "0.1 calls almost everyone noise; 3.0 joins everyone into one cluster",
+     "Both give the same two clusters, eps does not matter much"
+    ],
+    "answer": 1,
+    "explain": "With a tiny eps few customers have 3 points nearby: 10 of the 13 are noise and only one small cluster forms. With a huge eps every customer is near every other, so all crowds and loners merge into one cluster. A useful eps sits between, near the jump in the k-distances."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 13 Godavari Stores customers: income (lakh), spend score",
+        "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+        "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+        "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+        "from sklearn.cluster import DBSCAN",
+        "",
+        "for eps in [0.1, 0.5, 3.0]:",
+        "    labels = DBSCAN(eps=eps, min_samples=3).fit(X).labels_",
+        "    k = len(set(labels)) - (1 if -1 in labels else 0)",
+        "    print(\"eps\", eps, \"clusters\", k, \"noise\", int((labels == -1).sum()))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 13 Godavari Stores customers: income (lakh), spend score",
+        "income = [3.5, 4.0, 4.4, 3.8, 18.0, 17.2, 18.8, 17.6, 10.0, 30.0, 4.2, 18.4, 7.0]",
+        "spend = [74, 78, 72, 80, 30, 33, 28, 35, 95, 10, 76, 31, 66]",
+        "X = StandardScaler().fit_transform(np.column_stack([income, spend]))",
+        "from sklearn.cluster import DBSCAN",
+        "",
+        "for eps in [0.1, 0.5, 3.0]:",
+        "    labels = DBSCAN(eps=eps, min_samples=3).fit(X).labels_",
+        "    k = len(set(labels)) - (1 if -1 in labels else 0)",
+        "    print(\"eps\", eps, \"clusters\", k, \"noise\", int((labels == -1).sum()))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "eps 0.1 clusters 1 noise 10",
+        "eps 0.5 clusters 2 noise 2",
+        "eps 3.0 clusters 1 noise 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: raw columns",
+   "text": "Arjun runs DBSCAN on raw age and income without scaling. Age spreads over 27 years and income over about 6 lakh, so a 5 lakh gap in income counts for less than a 6 year gap in age. With eps = 7 everyone is linked to everyone in a chain, and the two income groups vanish into one cluster. The fix: scale first (StandardScaler, 2.5), so both columns have the same spread, then choose eps on the scaled data. On the scaled columns DBSCAN finds the two income groups.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import DBSCAN",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# age in years, income in lakh: two groups by income, mixed ages",
+    "age = [24, 30, 36, 42, 48, 27, 33, 39, 45, 51]",
+    "income = [4.0, 4.5, 3.8, 4.2, 4.4, 9.0, 9.5, 8.8, 9.2, 9.6]",
+    "raw = np.column_stack([age, income])",
+    "for name, data, eps in [(\"raw\", raw, 7.0), (\"scaled\", StandardScaler().fit_transform(raw), 1.0)]:",
+    "    labels = DBSCAN(eps=eps, min_samples=3).fit(data).labels_",
+    "    print(name, \"labels:\", labels)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "raw labels: [0 0 0 0 0 0 0 0 0 0]",
+    "scaled labels: [0 0 0 0 0 1 1 1 1 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import DBSCAN",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# age in years, income in lakh: two groups by income, mixed ages",
+        "age = [24, 30, 36, 42, 48, 27, 33, 39, 45, 51]",
+        "income = [4.0, 4.5, 3.8, 4.2, 4.4, 9.0, 9.5, 8.8, 9.2, 9.6]",
+        "raw = np.column_stack([age, income])",
+        "for name, data, eps in [(\"raw\", raw, 7.0), (\"scaled\", StandardScaler().fit_transform(raw), 1.0)]:",
+        "    labels = DBSCAN(eps=eps, min_samples=3).fit(data).labels_",
+        "    print(name, \"labels:\", labels)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw labels: [0 0 0 0 0 0 0 0 0 0]",
+        "scaled labels: [0 0 0 0 0 1 1 1 1 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "DBSCAN",
+   "text": "DBSCAN (density-based spatial clustering of applications with noise): scale the columns, choose min_samples (about 2 x the number of columns) and eps (from the k-distances), and let it grow clusters from core points. It needs no k, finds clusters of any shape and marks loners as -1. KMeans (13.1) cuts space into round pieces around centres, so on two crescent-shaped groups it splits them wrongly; DBSCAN follows the crescents. Its weak point: one eps for the whole data, so groups of very different density are hard.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import DBSCAN, KMeans",
+    "from sklearn.datasets import make_moons",
+    "",
+    "# two crescent-shaped groups of points, already on a small scale",
+    "X, true = make_moons(n_samples=80, noise=0.05, random_state=0)",
+    "db = DBSCAN(eps=0.3, min_samples=5).fit(X).labels_",
+    "km = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(X)",
+    "for name, lab in [(\"DBSCAN\", db), (\"KMeans\", km)]:",
+    "    match = max(np.mean(lab == true), np.mean(lab == 1 - true))",
+    "    print(name, \"matches the crescents:\", round(match, 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "DBSCAN matches the crescents: 1.0",
+    "KMeans matches the crescents: 0.72"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import DBSCAN, KMeans",
+        "from sklearn.datasets import make_moons",
+        "",
+        "# two crescent-shaped groups of points, already on a small scale",
+        "X, true = make_moons(n_samples=80, noise=0.05, random_state=0)",
+        "db = DBSCAN(eps=0.3, min_samples=5).fit(X).labels_",
+        "km = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(X)",
+        "for name, lab in [(\"DBSCAN\", db), (\"KMeans\", km)]:",
+        "    match = max(np.mean(lab == true), np.mean(lab == 1 - true))",
+        "    print(name, \"matches the crescents:\", round(match, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "DBSCAN matches the crescents: 1.0",
+        "KMeans matches the crescents: 0.72"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "DBSCAN groups points by density: a core point has at least min_samples points (itself included) within eps.",
+  "Clusters grow from core point to core point; border points join, noise points get the label -1.",
+  "It needs no k, finds clusters of any shape and flags the loners; noise is not a cluster when you count.",
+  "Scale the columns first, take min_samples near 2 x the number of columns, and choose eps from the sorted k-distances (NearestNeighbors).",
+  "Too small an eps makes everything noise; too big joins everything into one cluster."
+ ],
+ "recap": [
+  "DBSCAN: crowded points make clusters, lonely points are noise (-1).",
+  "Two settings: eps (how near) and min_samples (how many); choose eps from the k-distances on scaled data.",
+  "Read the clusters in raw units and pass the noise to a person to check."
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-16-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Stationary = steady mean and spread. diff() removes a trend; diff(12) removes a monthly season.",
+   "AR(p): value = c + phi1 * lag1 + ... + phip * lagp. Lags come from shift(1), shift(2), ...",
+   "Recursive forecast: feed each forecast back as lag1 for the next step.",
+   "Undo the difference: add back last value (diff()) or the value one season back (diff(12)); cumsum for many steps.",
+   "statsmodels (outside the browser): ARIMA(series, order=(p, d, q), seasonal_order=(P, D, Q, s)).fit(); .forecast(steps=k); compare orders by AIC or held-out error."
+  ],
+  "syntax": [
+   {
+    "code": "load = power[\"units\"]\nsteady = load.diff(7)          # daily data, weekly season\nprint(steady.autocorr(lag=1))\n",
+    "note": "Difference at the season length, then check the memory with autocorr."
+   },
+   {
+    "code": "pairs = pd.DataFrame({\"now\": steady, \"before\": steady.shift(1)}).dropna()\nfit1 = LinearRegression().fit(pairs[[\"before\"]], pairs[\"now\"])\nrho, k0 = fit1.coef_[0], fit1.intercept_\n",
+    "note": "AR(1) by least squares: slope = phi, intercept = c."
+   },
+   {
+    "code": "step = steady.iloc[-1]\nstep = k0 + rho * step         # repeat for each day ahead\nguess = load.iloc[-7] + step   # undo diff(7)\n",
+    "note": "One step ahead, then back to the real scale with the value one season back."
+   },
+   {
+    "code": "# from statsmodels.tsa.arima.model import ARIMA\n# res = ARIMA(load, order=(1, 1, 1), seasonal_order=(0, 1, 0, 7)).fit()\n# res.forecast(steps=14); res.aic\n",
+    "note": "The library version, to read: it differences, fits AR and MA terms and undoes the differences for you."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fitting AR on a series with a trend or season still in it.",
+    "fix": "Difference first (diff() or diff(12)) until it is stationary."
+   },
+   {
+    "mistake": "Printing the forecast of the differenced series as the sales.",
+    "fix": "Add back the value the difference took away (last month or the same month last year)."
+   },
+   {
+    "mistake": "Choosing p by the fit on the training rows.",
+    "fix": "Hold out the newest months and pick p by their error."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does the I in ARIMA stand for, and what do you do for it?",
+   "options": [
+    "Integrated: difference the series d times",
+    "Interval: split by time",
+    "Index: number the months",
+    "Inverse: undo the forecast"
+   ],
+   "answer": 0,
+   "explain": "Integrated means the series is differenced d times to make it stationary; the forecast is integrated back (summed up) at the end."
+  },
+  {
+   "q": "Monthly sales with a strong yearly pattern. Which difference removes the season?",
+   "options": [
+    "y.diff()",
+    "y.diff(2)",
+    "y.diff(12)"
+   ],
+   "answer": 2,
+   "explain": "diff(12) subtracts the same month last year, so January is compared with January and the season cancels."
+  },
+  {
+   "q": "An AR(1) model on d has c = 1.0 and phi = 0.6. The last d is 4.0. What is the next forecast of d?",
+   "options": [
+    "4.0",
+    "3.4",
+    "2.5",
+    "1.6"
+   ],
+   "answer": 1,
+   "explain": "c + phi * last = 1.0 + 0.6 * 4.0 = 3.4. Far ahead it would settle at c / (1 - phi) = 2.5."
+  },
+  {
+   "q": "You forecast d = y.diff(12) for next month as 2.8. Last month's sales were 33.0 and the same month last year was 30.5. What is the sales forecast?",
+   "options": [
+    "2.8",
+    "35.8",
+    "36.3",
+    "33.3"
+   ],
+   "answer": 3,
+   "explain": "Undo diff(12): the same month last year + d = 30.5 + 2.8 = 33.3. Adding it to last month mixes up the two differences."
+  },
+  {
+   "q": "In statsmodels, ARIMA(y, order=(2, 1, 0)) means what?",
+   "options": [
+    "2 seasonal lags, no differencing",
+    "Difference once, then AR with 2 lags, no MA terms",
+    "2 forecasts, 1 difference",
+    "MA with 2 errors and 1 AR lag"
+   ],
+   "answer": 1,
+   "explain": "order = (p, d, q): p = 2 AR lags, d = 1 difference, q = 0 MA terms."
+  }
+ ]
+}

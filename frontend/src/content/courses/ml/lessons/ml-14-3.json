@@ -1,0 +1,632 @@
+{
+ "id": "ml-14-3",
+ "course": "ml",
+ "chapter": 14,
+ "n": 3,
+ "title": "Explained variance",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student reads explained_variance_ and explained_variance_ratio_, builds the running total, chooses k by a target share, by the eigenvalue-1 rule or by cross-validation, and links the lost share to the rebuild error.",
+ "words": [
+  {
+   "te": "వివరించిన వ్యాప్తి",
+   "en": "explained variance",
+   "meaning": "The spread along one component (explained_variance_); the same as its eigenvalue."
+  },
+  {
+   "te": "వివరించిన వ్యాప్తి వాటా",
+   "en": "explained variance ratio",
+   "meaning": "One component's share of the total spread (explained_variance_ratio_); all shares add up to 1."
+  },
+  {
+   "te": "కూడుతూ వచ్చే మొత్తం",
+   "en": "cumulative sum",
+   "meaning": "np.cumsum: the shares added one by one, so entry k - 1 is what the first k components keep."
+  },
+  {
+   "te": "ఐగెన్ విలువ",
+   "en": "eigenvalue",
+   "meaning": "The spread along an eigenvector of the covariance table; on scaled data, above 1 means more than one column's worth."
+  },
+  {
+   "te": "స్క్రీ చిత్రం",
+   "en": "scree plot",
+   "meaning": "A bar or line chart of the shares, biggest first; the bend (elbow) where it flattens hints at k."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "How much of the story each axis tells",
+   "text": "PCA gives as many components as columns, ordered by spread. Explained variance says how much of the total spread each one holds. For the eight Godavari Stores customers, PC1 (older, richer, fewer visits) holds about 70 percent, PC2 (spend_score) about 25 percent, and the last two almost nothing. The bars are a scree chart: tall bars matter, the flat tail is mostly noise. Without these numbers you cannot know whether 2 components are enough or 20 are needed, whether for a loan model, a telecom usage summary or a crop survey.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"age\": [22, 25, 28, 34, 41, 47, 52, 58],",
+    "    \"annual_income_lakh\": [4.5, 3.0, 8.0, 7.5, 15.0, 12.5, 24.0, 20.0],",
+    "    \"spend_score\": [82, 60, 75, 45, 38, 52, 70, 88],",
+    "    \"visits_per_month\": [12, 14, 9, 10, 4, 6, 3, 5],",
+    "})",
+    "Z = StandardScaler().fit_transform(shop)",
+    "pca = PCA().fit(Z)",
+    "for j, share in enumerate(pca.explained_variance_ratio_, start=1):",
+    "    print(f\"PC{j}\", \"#\" * int(share * 40), round(share, 3))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "PC1 ############################ 0.704",
+    "PC2 ########## 0.257",
+    "PC3 # 0.031",
+    "PC4  0.008"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"age\": [22, 25, 28, 34, 41, 47, 52, 58],",
+        "    \"annual_income_lakh\": [4.5, 3.0, 8.0, 7.5, 15.0, 12.5, 24.0, 20.0],",
+        "    \"spend_score\": [82, 60, 75, 45, 38, 52, 70, 88],",
+        "    \"visits_per_month\": [12, 14, 9, 10, 4, 6, 3, 5],",
+        "})",
+        "Z = StandardScaler().fit_transform(shop)",
+        "pca = PCA().fit(Z)",
+        "for j, share in enumerate(pca.explained_variance_ratio_, start=1):",
+        "    print(f\"PC{j}\", \"#\" * int(share * 40), round(share, 3))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PC1 ############################ 0.704",
+        "PC2 ########## 0.257",
+        "PC3 # 0.031",
+        "PC4  0.008"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Variance and its share",
+   "text": "explained_variance_ is the spread along each component: the variance of its score column (with ddof=1, as np.cov divides by n - 1). These are the eigenvalues of the covariance table from 14.2. Divide each by their sum and you get explained_variance_ratio_, the shares, which always add up to 1 when every component is kept. On standardised columns the eigenvalues add up to about the number of columns, here 4 (4.57 = 4 * 8 / 7 because of the n - 1).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"age\": [22, 25, 28, 34, 41, 47, 52, 58],",
+    "    \"annual_income_lakh\": [4.5, 3.0, 8.0, 7.5, 15.0, 12.5, 24.0, 20.0],",
+    "    \"spend_score\": [82, 60, 75, 45, 38, 52, 70, 88],",
+    "    \"visits_per_month\": [12, 14, 9, 10, 4, 6, 3, 5],",
+    "})",
+    "Z = StandardScaler().fit_transform(shop)",
+    "pca = PCA().fit(Z)",
+    "scores = pca.transform(Z)",
+    "print(\"explained_variance_:\", np.round(pca.explained_variance_, 3).tolist())",
+    "print(\"np.var of scores:   \", np.round(np.var(scores, axis=0, ddof=1), 3).tolist())",
+    "print(\"sum:\", round(pca.explained_variance_.sum(), 2))",
+    "ratio = pca.explained_variance_ / pca.explained_variance_.sum()",
+    "print(\"ratio by hand:\", np.round(ratio, 3).tolist())",
+    "print(\"ratio_:       \", np.round(pca.explained_variance_ratio_, 3).tolist())"
+   ],
+   "newLine": 13,
+   "answer": [
+    "explained_variance_: [3.219, 1.173, 0.142, 0.038]",
+    "np.var of scores:    [3.219, 1.173, 0.142, 0.038]",
+    "sum: 4.57",
+    "ratio by hand: [0.704, 0.257, 0.031, 0.008]",
+    "ratio_:        [0.704, 0.257, 0.031, 0.008]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"age\": [22, 25, 28, 34, 41, 47, 52, 58],",
+        "    \"annual_income_lakh\": [4.5, 3.0, 8.0, 7.5, 15.0, 12.5, 24.0, 20.0],",
+        "    \"spend_score\": [82, 60, 75, 45, 38, 52, 70, 88],",
+        "    \"visits_per_month\": [12, 14, 9, 10, 4, 6, 3, 5],",
+        "})",
+        "Z = StandardScaler().fit_transform(shop)",
+        "pca = PCA().fit(Z)",
+        "scores = pca.transform(Z)",
+        "print(\"explained_variance_:\", np.round(pca.explained_variance_, 3).tolist())",
+        "print(\"np.var of scores:   \", np.round(np.var(scores, axis=0, ddof=1), 3).tolist())",
+        "print(\"sum:\", round(pca.explained_variance_.sum(), 2))",
+        "ratio = pca.explained_variance_ / pca.explained_variance_.sum()",
+        "print(\"ratio by hand:\", np.round(ratio, 3).tolist())",
+        "print(\"ratio_:       \", np.round(pca.explained_variance_ratio_, 3).tolist())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "explained_variance_: [3.219, 1.173, 0.142, 0.038]",
+        "np.var of scores:    [3.219, 1.173, 0.142, 0.038]",
+        "sum: 4.57",
+        "ratio by hand: [0.704, 0.257, 0.031, 0.008]",
+        "ratio_:        [0.704, 0.257, 0.031, 0.008]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Choosing k with the running total",
+   "text": "np.cumsum adds the shares one by one: the running total is what the first k components keep together. The usual rule: keep the smallest k that reaches a target such as 0.9 or 0.95. np.argmax(cum >= t) finds the first position that reaches it; add 1 for a count. PCA can do this itself: PCA(n_components=0.9) keeps just enough components, and n_components_ says how many. Another rule keeps the components with an eigenvalue above 1 (more spread than one scaled column).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"age\": [22, 25, 28, 34, 41, 47, 52, 58],",
+    "    \"annual_income_lakh\": [4.5, 3.0, 8.0, 7.5, 15.0, 12.5, 24.0, 20.0],",
+    "    \"spend_score\": [82, 60, 75, 45, 38, 52, 70, 88],",
+    "    \"visits_per_month\": [12, 14, 9, 10, 4, 6, 3, 5],",
+    "})",
+    "Z = StandardScaler().fit_transform(shop)",
+    "pca = PCA().fit(Z)",
+    "cum = np.cumsum(pca.explained_variance_ratio_)",
+    "print(\"running total:\", np.round(cum, 3).tolist())",
+    "for t in [0.9, 0.99]:",
+    "    k = int(np.argmax(cum >= t)) + 1",
+    "    print(\"target\", t, \"needs k =\", k)",
+    "auto = PCA(n_components=0.9).fit(Z)",
+    "print(\"PCA(n_components=0.9) keeps\", auto.n_components_)",
+    "print(\"eigenvalue above 1:\", int((pca.explained_variance_ > 1).sum()))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "running total: [0.704, 0.961, 0.992, 1.0]",
+    "target 0.9 needs k = 2",
+    "target 0.99 needs k = 3",
+    "PCA(n_components=0.9) keeps 2",
+    "eigenvalue above 1: 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"age\": [22, 25, 28, 34, 41, 47, 52, 58],",
+        "    \"annual_income_lakh\": [4.5, 3.0, 8.0, 7.5, 15.0, 12.5, 24.0, 20.0],",
+        "    \"spend_score\": [82, 60, 75, 45, 38, 52, 70, 88],",
+        "    \"visits_per_month\": [12, 14, 9, 10, 4, 6, 3, 5],",
+        "})",
+        "Z = StandardScaler().fit_transform(shop)",
+        "pca = PCA().fit(Z)",
+        "cum = np.cumsum(pca.explained_variance_ratio_)",
+        "print(\"running total:\", np.round(cum, 3).tolist())",
+        "for t in [0.9, 0.99]:",
+        "    k = int(np.argmax(cum >= t)) + 1",
+        "    print(\"target\", t, \"needs k =\", k)",
+        "auto = PCA(n_components=0.9).fit(Z)",
+        "print(\"PCA(n_components=0.9) keeps\", auto.n_components_)",
+        "print(\"eigenvalue above 1:\", int((pca.explained_variance_ > 1).sum()))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "running total: [0.704, 0.961, 0.992, 1.0]",
+        "target 0.9 needs k = 2",
+        "target 0.99 needs k = 3",
+        "PCA(n_components=0.9) keeps 2",
+        "eigenvalue above 1: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Linked columns or independent columns?",
+   "text": "Two made-up tables of 200 rows and 4 columns. In the first, all four columns follow one hidden number (like age, income and visits). In the second, every column is random on its own (like unrelated readings). The program prints PC1's share and the 90 percent k for each. Guess first.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "r = np.random.RandomState(0)",
+    "hidden = r.normal(size=200)",
+    "linked = np.column_stack([hidden + 0.3 * r.normal(size=200) for _ in range(4)])",
+    "independent = r.normal(size=(200, 4))",
+    "for name, data in [(\"linked\", linked), (\"independent\", independent)]:",
+    "    share = PCA().fit(StandardScaler().fit_transform(data)).explained_variance_ratio_",
+    "    k = int(np.argmax(np.cumsum(share) >= 0.9)) + 1",
+    "    print(name, \"PC1 share\", round(share[0], 2), \"90 percent needs\", k)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "linked PC1 share 0.94 90 percent needs 1",
+    "independent PC1 share 0.29 90 percent needs 4"
+   ],
+   "guess": {
+    "question": "Which table needs more components to keep 90 percent of the spread?",
+    "options": [
+     "The linked one",
+     "The independent one",
+     "Both need the same"
+    ],
+    "answer": 1,
+    "explain": "PCA compresses only what columns share. Linked columns are nearly one number, so PC1 holds over 90 percent. Independent columns each hold their own quarter, so you need almost all of them."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "r = np.random.RandomState(0)",
+        "hidden = r.normal(size=200)",
+        "linked = np.column_stack([hidden + 0.3 * r.normal(size=200) for _ in range(4)])",
+        "independent = r.normal(size=(200, 4))",
+        "for name, data in [(\"linked\", linked), (\"independent\", independent)]:",
+        "    share = PCA().fit(StandardScaler().fit_transform(data)).explained_variance_ratio_",
+        "    k = int(np.argmax(np.cumsum(share) >= 0.9)) + 1",
+        "    print(name, \"PC1 share\", round(share[0], 2), \"90 percent needs\", k)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "r = np.random.RandomState(0)",
+        "hidden = r.normal(size=200)",
+        "linked = np.column_stack([hidden + 0.3 * r.normal(size=200) for _ in range(4)])",
+        "independent = r.normal(size=(200, 4))",
+        "for name, data in [(\"linked\", linked), (\"independent\", independent)]:",
+        "    share = PCA().fit(StandardScaler().fit_transform(data)).explained_variance_ratio_",
+        "    k = int(np.argmax(np.cumsum(share) >= 0.9)) + 1",
+        "    print(name, \"PC1 share\", round(share[0], 2), \"90 percent needs\", k)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linked PC1 share 0.94 90 percent needs 1",
+        "independent PC1 share 0.29 90 percent needs 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: shares from raw columns",
+   "text": "Meena fits PCA on raw loan columns and reads PC1's share: 99 percent, so one component looks enough. But credit_score is in hundreds and income in single digits: PC1 is just credit_score and the high share only says that its numbers are big. After StandardScaler PC1 holds about 65 percent and two components are needed for 90 percent: the honest picture. Read explained_variance_ratio_ only on scaled columns (unless all columns share one unit).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"age\": [25, 31, 38, 44, 52, 29, 47, 35],",
+    "    \"income_lakh\": [9.5, 4.5, 15.5, 6.5, 12.0, 18.0, 8.0, 22.0],",
+    "    \"credit_score\": [610, 720, 680, 790, 650, 560, 830, 700],",
+    "    \"years_employed\": [2, 8, 12, 19, 28, 4, 22, 10],",
+    "})",
+    "raw = PCA().fit(loans).explained_variance_ratio_",
+    "fair = PCA().fit(StandardScaler().fit_transform(loans)).explained_variance_ratio_",
+    "print(\"raw shares:   \", np.round(raw, 3).tolist())",
+    "print(\"scaled shares:\", np.round(fair, 3).tolist())"
+   ],
+   "newLine": 11,
+   "answer": [
+    "raw shares:    [0.982, 0.014, 0.003, 0.0]",
+    "scaled shares: [0.646, 0.255, 0.099, 0.001]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"age\": [25, 31, 38, 44, 52, 29, 47, 35],",
+        "    \"income_lakh\": [9.5, 4.5, 15.5, 6.5, 12.0, 18.0, 8.0, 22.0],",
+        "    \"credit_score\": [610, 720, 680, 790, 650, 560, 830, 700],",
+        "    \"years_employed\": [2, 8, 12, 19, 28, 4, 22, 10],",
+        "})",
+        "raw = PCA().fit(loans).explained_variance_ratio_",
+        "fair = PCA().fit(StandardScaler().fit_transform(loans)).explained_variance_ratio_",
+        "print(\"raw shares:   \", np.round(raw, 3).tolist())",
+        "print(\"scaled shares:\", np.round(fair, 3).tolist())"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw shares:    [0.982, 0.014, 0.003, 0.0]",
+        "scaled shares: [0.646, 0.255, 0.099, 0.001]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Let the model choose k",
+   "text": "The variance rules never look at the label. When PCA feeds a model, k is a setting like any other: put PCA in the Pipeline and let GridSearchCV (11.2) try pca__n_components on the training rows. Here (200 made-up applicants: age, years, income linked; loan and EMI linked; credit_score alone) the 80 percent rule keeps 2 components, but default depends on credit_score, which sits on its own in PC3, so the grid picks 3. Low spread does not mean no signal.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import GridSearchCV",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "r = np.random.RandomState(1)",
+    "age = r.normal(40, 9, 200)",
+    "years = age - 22 + r.normal(0, 2, 200)",
+    "income = 0.4 * age + r.normal(0, 1, 200)",
+    "loan = r.normal(10, 3, 200)",
+    "emi = 0.1 * loan + r.normal(0, 0.05, 200)",
+    "score = r.normal(700, 60, 200)",
+    "X = np.column_stack([age, years, income, loan, emi, score])",
+    "y = (score + r.normal(0, 25, 200) < 690).astype(int)",
+    "cum = np.cumsum(PCA().fit(StandardScaler().fit_transform(X)).explained_variance_ratio_)",
+    "print(\"80 percent rule: k =\", int(np.argmax(cum >= 0.8)) + 1)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"pca\", PCA()), (\"model\", LogisticRegression())])",
+    "search = GridSearchCV(pipe, {\"pca__n_components\": [1, 2, 3, 4]}, cv=5).fit(X, y)",
+    "print(\"grid search: k =\", search.best_params_[\"pca__n_components\"])",
+    "print(\"CV accuracy by k:\", np.round(search.cv_results_[\"mean_test_score\"], 2).tolist())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "80 percent rule: k = 2",
+    "grid search: k = 3",
+    "CV accuracy by k: [0.57, 0.54, 0.83, 0.82]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import GridSearchCV",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "r = np.random.RandomState(1)",
+        "age = r.normal(40, 9, 200)",
+        "years = age - 22 + r.normal(0, 2, 200)",
+        "income = 0.4 * age + r.normal(0, 1, 200)",
+        "loan = r.normal(10, 3, 200)",
+        "emi = 0.1 * loan + r.normal(0, 0.05, 200)",
+        "score = r.normal(700, 60, 200)",
+        "X = np.column_stack([age, years, income, loan, emi, score])",
+        "y = (score + r.normal(0, 25, 200) < 690).astype(int)",
+        "cum = np.cumsum(PCA().fit(StandardScaler().fit_transform(X)).explained_variance_ratio_)",
+        "print(\"80 percent rule: k =\", int(np.argmax(cum >= 0.8)) + 1)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"pca\", PCA()), (\"model\", LogisticRegression())])",
+        "search = GridSearchCV(pipe, {\"pca__n_components\": [1, 2, 3, 4]}, cv=5).fit(X, y)",
+        "print(\"grid search: k =\", search.best_params_[\"pca__n_components\"])",
+        "print(\"CV accuracy by k:\", np.round(search.cv_results_[\"mean_test_score\"], 2).tolist())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "80 percent rule: k = 2",
+        "grid search: k = 3",
+        "CV accuracy by k: [0.57, 0.54, 0.83, 0.82]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Explained variance",
+   "text": "Explained variance: explained_variance_ is the spread along each component (the eigenvalues), explained_variance_ratio_ its share of the total, and np.cumsum gives what the first k keep. Choose k by a target share (0.9 or 0.95, or PCA(n_components=0.95)), by the eigenvalue-above-1 rule, by the elbow of the scree chart, or, when a model uses the scores, by cross-validation. 1 minus the kept share is the share of the data the rebuild misses.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"age\": [22, 25, 28, 34, 41, 47, 52, 58],",
+    "    \"annual_income_lakh\": [4.5, 3.0, 8.0, 7.5, 15.0, 12.5, 24.0, 20.0],",
+    "    \"spend_score\": [82, 60, 75, 45, 38, 52, 70, 88],",
+    "    \"visits_per_month\": [12, 14, 9, 10, 4, 6, 3, 5],",
+    "})",
+    "Z = StandardScaler().fit_transform(shop)",
+    "pca = PCA().fit(Z)",
+    "cum = np.cumsum(pca.explained_variance_ratio_)",
+    "for k in range(1, 5):",
+    "    p = PCA(n_components=k)",
+    "    back = p.inverse_transform(p.fit_transform(Z))",
+    "    miss = np.sum((Z - back) ** 2) / np.sum(Z ** 2)",
+    "    print(\"k =\", k, \"kept\", round(cum[k - 1], 3), \"rebuild miss\", round(miss, 3))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "k = 1 kept 0.704 rebuild miss 0.296",
+    "k = 2 kept 0.961 rebuild miss 0.039",
+    "k = 3 kept 0.992 rebuild miss 0.008",
+    "k = 4 kept 1.0 rebuild miss 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"age\": [22, 25, 28, 34, 41, 47, 52, 58],",
+        "    \"annual_income_lakh\": [4.5, 3.0, 8.0, 7.5, 15.0, 12.5, 24.0, 20.0],",
+        "    \"spend_score\": [82, 60, 75, 45, 38, 52, 70, 88],",
+        "    \"visits_per_month\": [12, 14, 9, 10, 4, 6, 3, 5],",
+        "})",
+        "Z = StandardScaler().fit_transform(shop)",
+        "pca = PCA().fit(Z)",
+        "cum = np.cumsum(pca.explained_variance_ratio_)",
+        "for k in range(1, 5):",
+        "    p = PCA(n_components=k)",
+        "    back = p.inverse_transform(p.fit_transform(Z))",
+        "    miss = np.sum((Z - back) ** 2) / np.sum(Z ** 2)",
+        "    print(\"k =\", k, \"kept\", round(cum[k - 1], 3), \"rebuild miss\", round(miss, 3))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 1 kept 0.704 rebuild miss 0.296",
+        "k = 2 kept 0.961 rebuild miss 0.039",
+        "k = 3 kept 0.992 rebuild miss 0.008",
+        "k = 4 kept 1.0 rebuild miss 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "explained_variance_ is the spread along each component (the eigenvalues); explained_variance_ratio_ is each one's share and adds up to 1.",
+  "np.cumsum(explained_variance_ratio_) shows what the first k components keep; the smallest k reaching 0.9 or 0.95 is the usual choice.",
+  "PCA(n_components=0.95) picks that k itself; n_components_ tells how many it kept.",
+  "Other rules: eigenvalue above 1 on scaled data, or the elbow of the scree chart. When PCA feeds a model, choose k by cross-validation.",
+  "Linked columns compress well (a big PC1 share); independent columns do not. Read the shares only on scaled columns."
+ ],
+ "recap": [
+  "The shares say how much of the spread each component holds; their running total says what k components keep.",
+  "Pick k by a target share, by the eigenvalue-1 rule, or by the model's CV score when the scores feed a model.",
+  "What the kept components miss is exactly the rebuild error from 14.2."
+ ]
+}

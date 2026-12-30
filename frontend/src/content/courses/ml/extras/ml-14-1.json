@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-14-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Curse of dimensionality: more columns, same rows, so points spread thin and distances bunch up.",
+   "Rows per feature = training rows / X.shape[1]; near or below 1 the model memorises.",
+   "Noise columns hurt distance models most (KNN, KMeans, DBSCAN); weighted models cope better.",
+   "Drop constant columns (nunique() == 1) and low-variance ones: VarianceThreshold after MinMaxScaler.",
+   "Near-copies: abs(corr) above about 0.95; keep one. Then select, regularise or use PCA (14.2)."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.feature_selection import VarianceThreshold\n\nunit = MinMaxScaler().fit_transform(table)\nvt = VarianceThreshold(threshold=0.02).fit(unit)\nkeep = table.columns[vt.get_support()]\n",
+    "note": "Scale to 0 to 1, then keep the columns whose variance is above the threshold."
+   },
+   {
+    "code": "same = [c for c in table.columns if table[c].nunique() == 1]\n",
+    "note": "Columns with one value carry no information."
+   },
+   {
+    "code": "r = table.corr().abs()\n# look at pairs above 0.95 and keep one of each\n",
+    "note": "A correlation near 1 means a near-copy."
+   },
+   {
+    "code": "per_feature = len(train_rows) / wide.shape[1]\n",
+    "note": "Rows per feature: the first warning sign of a table that is too wide."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Adding every column you can make and expecting a better model.",
+    "fix": "Check the test or validation score; useless columns usually make it worse."
+   },
+   {
+    "mistake": "Comparing variances of raw columns with different units.",
+    "fix": "Scale to 0 to 1 (MinMaxScaler) before VarianceThreshold."
+   },
+   {
+    "mistake": "Trusting a perfect training score on a wide table.",
+    "fix": "With features near the row count, the fit is memorised; judge on held-out rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "You have 40 training rows and 45 features. LinearRegression gives train MSE 0.0. What does that tell you?",
+   "options": [
+    "The model is perfect",
+    "The model can fit any target exactly with this many features; it says nothing about new rows",
+    "The features are all useful",
+    "The data has no noise"
+   ],
+   "answer": 1,
+   "explain": "With at least as many weights as rows, the line can pass through every training point. Only held-out rows show whether it learned anything."
+  },
+  {
+   "q": "As you add many useless columns, what happens to the ratio nearest distance / farthest distance?",
+   "options": [
+    "It moves towards 1: everything looks about equally far",
+    "It moves towards 0",
+    "It stays the same"
+   ],
+   "answer": 0,
+   "explain": "Every extra column adds a similar random amount to every distance, so the gap between near and far shrinks relative to the distances."
+  },
+  {
+   "q": "Which model is usually hurt most by many useless columns?",
+   "options": [
+    "Logistic regression with a penalty",
+    "Ridge regression",
+    "KNN",
+    "A model that ignores all columns"
+   ],
+   "answer": 2,
+   "explain": "KNN gives every column the same say in the distance and has no weights to turn a useless column down."
+  },
+  {
+   "q": "Why scale the columns before VarianceThreshold?",
+   "options": [
+    "It makes the code faster",
+    "VarianceThreshold needs numbers between -1 and 1",
+    "Without scaling the label leaks",
+    "Raw variances depend on the units, so rupees always look more varied than counts"
+   ],
+   "answer": 3,
+   "explain": "A column in rupees has a huge variance just because of its unit. After MinMaxScaler every column runs from 0 to 1 and the variances can be compared."
+  },
+  {
+   "q": "area_sqft and area_sqm have a correlation of 1.00. What should you do?",
+   "options": [
+    "Keep one of them",
+    "Keep both, more columns help",
+    "Drop both"
+   ],
+   "answer": 0,
+   "explain": "They are the same information in two units. One is enough; the other only doubles its weight in distances and makes linear weights unstable."
+  }
+ ]
+}

@@ -1,0 +1,631 @@
+{
+ "id": "ml-13-5",
+ "course": "ml",
+ "chapter": 13,
+ "n": 5,
+ "title": "Customer segmentation",
+ "minutes": 15,
+ "video": null,
+ "goal": "The student segments shop customers end to end: behaviour columns, a scaler and KMeans in a Pipeline, k by silhouette, profiles in raw units, names and actions, new customers with predict, and odd customers set aside.",
+ "words": [
+  {
+   "te": "వినియోగదారుల విభజన",
+   "en": "customer segmentation",
+   "meaning": "Splitting customers into groups that behave alike, so each group can be treated in its own way."
+  },
+  {
+   "te": "విభాగం",
+   "en": "segment",
+   "meaning": "One group of customers found by clustering."
+  },
+  {
+   "te": "విభాగ వివరణ",
+   "en": "segment profile",
+   "meaning": "A segment's size and the mean of each column in the original units."
+  },
+  {
+   "te": "విభాగానికి పేరు",
+   "en": "segment name",
+   "meaning": "A short label from simple rules, like low income, high spend, that says what the segment is."
+  },
+  {
+   "te": "కేంద్రాన్ని అసలు విలువల్లోకి",
+   "en": "inverse_transform",
+   "meaning": "Turning scaled numbers, like a segment centre, back into years, lakh, score and visits."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One message for everyone does not work",
+   "text": "A shop sends the same discount SMS to every customer. Students with little money ignore a costly offer; busy rich customers ignore a coupon for small savings. Customer segmentation (వినియోగదారుల విభజన) splits customers into segments (విభాగం) that behave alike, so each gets its own message. It is clustering (13.1 to 13.4) with a business goal. Line by line: a Pipeline scales the four columns and runs KMeans with 3 segments; fit_predict gives each customer a segment; value_counts counts them. There is no label: the groups come from the data.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+    "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+    "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+    "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+    "})",
+    "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+    "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+    "print(customers[\"segment\"].value_counts().sort_index().to_dict())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "{0: 4, 1: 5, 2: 3}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+        "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+        "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+        "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+        "})",
+        "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+        "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+        "print(customers[\"segment\"].value_counts().sort_index().to_dict())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{0: 4, 1: 5, 2: 3}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A profile for each segment",
+   "text": "Segment numbers mean nothing until you read them. A segment profile (విభాగ వివరణ) is its size and the mean of each column, in the original units: years, lakh, score, visits. Line by line: groupby(\"segment\")[cols].mean() gives one row per segment; size() counts the customers. Now the segments speak: young, low income, frequent high spenders; middle-aged, well-off, rare low spenders; older, rich, big spenders. KMeans puts each centre at the mean of its customers, so the profile is also the centre in real units (inverse_transform gives the same).",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+    "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+    "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+    "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+    "})",
+    "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+    "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+    "profile = customers.groupby(\"segment\")[cols].mean().round(1)",
+    "profile[\"size\"] = customers.groupby(\"segment\").size()",
+    "print(profile.to_string())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "          age  annual_income_lakh  spend_score  visits_per_month  size",
+    "segment                                                               ",
+    "0        45.5                17.9         29.0               3.0     4",
+    "1        25.2                 4.1         75.2              12.0     5",
+    "2        55.7                25.9         81.3               6.0     3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+        "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+        "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+        "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+        "})",
+        "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+        "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+        "profile = customers.groupby(\"segment\")[cols].mean().round(1)",
+        "profile[\"size\"] = customers.groupby(\"segment\").size()",
+        "print(profile.to_string())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "          age  annual_income_lakh  spend_score  visits_per_month  size",
+        "segment                                                               ",
+        "0        45.5                17.9         29.0               3.0     4",
+        "1        25.2                 4.1         75.2              12.0     5",
+        "2        55.7                25.9         81.3               6.0     3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: choose k, then segment",
+   "text": "How many segments? Use the silhouette (13.2) on the scaled columns and keep the best k, then check that every segment is big enough to act on. Line by line: X is scaled once; the loop scores k = 2 to 5; max with key=scores.get picks the best k. Three segments win here. In real work a manager may still choose a nearby k that is easier to act on, and that is fine as long as the scores are close.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+    "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+    "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+    "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+    "})",
+    "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+    "from sklearn.metrics import silhouette_score",
+    "",
+    "X = StandardScaler().fit_transform(customers[cols])",
+    "scores = {}",
+    "for k in range(2, 6):",
+    "    labels = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)",
+    "    scores[k] = round(silhouette_score(X, labels), 2)",
+    "print(scores)",
+    "print(\"best k:\", max(scores, key=scores.get))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "{2: 0.66, 3: 0.82, 4: 0.68, 5: 0.53}",
+    "best k: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+        "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+        "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+        "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+        "})",
+        "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+        "from sklearn.metrics import silhouette_score",
+        "",
+        "X = StandardScaler().fit_transform(customers[cols])",
+        "scores = {}",
+        "for k in range(2, 6):",
+        "    labels = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)",
+        "    scores[k] = round(silhouette_score(X, labels), 2)",
+        "print(scores)",
+        "print(\"best k:\", max(scores, key=scores.get))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{2: 0.66, 3: 0.82, 4: 0.68, 5: 0.53}",
+        "best k: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: name the segments and act",
+   "text": "A name (విభాగానికి పేరు) turns a segment into a plan. Compare each segment's means with the whole shop's: above or below the average income, above or below the average spend. Line by line: all_mean holds the shop's means; for each segment the two comparisons build the name; a dictionary maps each name to an action. The low income high spenders get small, frequent rewards; the well-off low spenders get a reason to come back; the well-off high spenders get premium offers.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+    "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+    "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+    "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+    "})",
+    "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+    "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+    "prof = customers.groupby(\"segment\")[cols].mean()",
+    "all_mean = customers[cols].mean()",
+    "plan = {\"low income, high spend\": \"weekly reward points\", \"high income, low spend\": \"come-back coupon\",",
+    "        \"high income, high spend\": \"premium early access\", \"low income, low spend\": \"budget packs\"}",
+    "for s in prof.index:",
+    "    inc = \"high income\" if prof.loc[s, \"annual_income_lakh\"] > all_mean[\"annual_income_lakh\"] else \"low income\"",
+    "    sp = \"high spend\" if prof.loc[s, \"spend_score\"] > all_mean[\"spend_score\"] else \"low spend\"",
+    "    print(\"segment\", s, \":\", inc + \", \" + sp, \"- plan:\", plan[inc + \", \" + sp])"
+   ],
+   "newLine": 14,
+   "answer": [
+    "segment 0 : high income, low spend - plan: come-back coupon",
+    "segment 1 : low income, high spend - plan: weekly reward points",
+    "segment 2 : high income, high spend - plan: premium early access"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+        "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+        "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+        "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+        "})",
+        "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+        "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+        "prof = customers.groupby(\"segment\")[cols].mean()",
+        "all_mean = customers[cols].mean()",
+        "plan = {\"low income, high spend\": \"weekly reward points\", \"high income, low spend\": \"come-back coupon\",",
+        "        \"high income, high spend\": \"premium early access\", \"low income, low spend\": \"budget packs\"}",
+        "for s in prof.index:",
+        "    inc = \"high income\" if prof.loc[s, \"annual_income_lakh\"] > all_mean[\"annual_income_lakh\"] else \"low income\"",
+        "    sp = \"high spend\" if prof.loc[s, \"spend_score\"] > all_mean[\"spend_score\"] else \"low spend\"",
+        "    print(\"segment\", s, \":\", inc + \", \" + sp, \"- plan:\", plan[inc + \", \" + sp])"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "segment 0 : high income, low spend - plan: come-back coupon",
+        "segment 1 : low income, high spend - plan: weekly reward points",
+        "segment 2 : high income, high spend - plan: premium early access"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Where does a new customer go?",
+   "text": "Kiran, 27, earns 5 lakh, has a spend score of 74 and visits 12 times a month. He gets a new loyalty card. The fitted Pipeline scales his four numbers with the shop's means and standard deviations, then picks the nearest centre. Guess his segment before you run it.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+    "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+    "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+    "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+    "})",
+    "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+    "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+    "new = pd.DataFrame([[27, 5.0, 74, 12]], columns=cols)",
+    "s = pipe.predict(new)[0]",
+    "print(\"Kiran's segment:\", s)",
+    "print(customers.groupby(\"segment\")[cols].mean().round(1).loc[s].to_dict())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "Kiran's segment: 1",
+    "{'age': 25.2, 'annual_income_lakh': 4.1, 'spend_score': 75.2, 'visits_per_month': 12.0}"
+   ],
+   "guess": {
+    "question": "Which segment does Kiran join?",
+    "options": [
+     "The segment of young, low income, frequent high spenders",
+     "The segment of well-off, rare low spenders",
+     "The segment of older, rich big spenders",
+     "A new segment of his own"
+    ],
+    "answer": 0,
+    "explain": "His numbers are close to the young customers' profile (age about 25, income about 4 lakh, spend about 75, 12 visits). KMeans never makes a new segment at predict time: it picks the nearest existing centre."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+        "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+        "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+        "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+        "})",
+        "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+        "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+        "new = pd.DataFrame([[27, 5.0, 74, 12]], columns=cols)",
+        "s = pipe.predict(new)[0]",
+        "print(\"Kiran's segment:\", s)",
+        "print(customers.groupby(\"segment\")[cols].mean().round(1).loc[s].to_dict())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+        "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+        "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+        "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+        "})",
+        "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+        "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+        "new = pd.DataFrame([[27, 5.0, 74, 12]], columns=cols)",
+        "s = pipe.predict(new)[0]",
+        "print(\"Kiran's segment:\", s)",
+        "print(customers.groupby(\"segment\")[cols].mean().round(1).loc[s].to_dict())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Kiran's segment: 1",
+        "{'age': 25.2, 'annual_income_lakh': 4.1, 'spend_score': 75.2, 'visits_per_month': 12.0}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting the segment numbers",
+   "text": "Meena writes her offer rule as: segment 1 gets weekly reward points. Next month she refits the segments (new rows, or another random_state) and the same groups come back with other numbers, so the points now go to the well-off low spenders. Segment numbers are arbitrary: KMeans numbers the groups in the order its centres happen to come out. The program fits the same customers with random_state 0 and 4: identical groups, swapped numbers. The fix: give each segment a name from its profile and write rules on names, and keep one fitted Pipeline to assign new customers.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+    "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+    "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+    "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+    "})",
+    "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+    "for seed in [0, 4]:",
+    "    pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=seed))])",
+    "    labels = pipe.fit_predict(customers[cols])",
+    "    spend_1 = customers.loc[labels == 1, \"spend_score\"].mean()",
+    "    print(\"random_state\", seed, labels, \"segment 1 mean spend:\", round(spend_1, 1))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "random_state 0 [1 1 1 1 0 0 0 0 2 2 2 1] segment 1 mean spend: 75.2",
+    "random_state 4 [0 0 0 0 1 1 1 1 2 2 2 0] segment 1 mean spend: 29.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+        "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+        "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+        "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+        "})",
+        "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+        "for seed in [0, 4]:",
+        "    pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=seed))])",
+        "    labels = pipe.fit_predict(customers[cols])",
+        "    spend_1 = customers.loc[labels == 1, \"spend_score\"].mean()",
+        "    print(\"random_state\", seed, labels, \"segment 1 mean spend:\", round(spend_1, 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "random_state 0 [1 1 1 1 0 0 0 0 2 2 2 1] segment 1 mean spend: 75.2",
+        "random_state 4 [0 0 0 0 1 1 1 1 2 2 2 0] segment 1 mean spend: 29.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Customer segmentation",
+   "text": "Customer segmentation: choose the behaviour columns (never IDs), scale them and cluster in one Pipeline, choose k with the silhouette, profile each segment in raw units (groupby means and sizes, or inverse_transform of the centres), name the segments with simple written rules, act on each one, and assign new customers with pipe.predict. Odd customers can be set aside with DBSCAN first. Line by line: the centres come back to real units with the scaler's inverse_transform.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "customers = pd.DataFrame({",
+    "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+    "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+    "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+    "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+    "})",
+    "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+    "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+    "centres = pipe.named_steps[\"scale\"].inverse_transform(pipe.named_steps[\"kmeans\"].cluster_centers_)",
+    "print(pd.DataFrame(centres, columns=cols).round(1).to_string())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "    age  annual_income_lakh  spend_score  visits_per_month",
+    "0  45.5                17.9         29.0               3.0",
+    "1  25.2                 4.1         75.2              12.0",
+    "2  55.7                25.9         81.3               6.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "customers = pd.DataFrame({",
+        "    \"age\": [23, 26, 24, 28, 44, 47, 42, 49, 56, 53, 58, 25],",
+        "    \"annual_income_lakh\": [3.8, 4.5, 3.2, 5.0, 17.5, 19.0, 16.8, 18.2, 26.0, 24.5, 27.1, 4.1],",
+        "    \"spend_score\": [78, 72, 81, 70, 28, 33, 30, 25, 82, 77, 85, 75],",
+        "    \"visits_per_month\": [12, 11, 14, 10, 3, 2, 4, 3, 6, 5, 7, 13],",
+        "})",
+        "cols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+        "customers[\"segment\"] = pipe.fit_predict(customers[cols])",
+        "centres = pipe.named_steps[\"scale\"].inverse_transform(pipe.named_steps[\"kmeans\"].cluster_centers_)",
+        "print(pd.DataFrame(centres, columns=cols).round(1).to_string())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "    age  annual_income_lakh  spend_score  visits_per_month",
+        "0  45.5                17.9         29.0               3.0",
+        "1  25.2                 4.1         75.2              12.0",
+        "2  55.7                25.9         81.3               6.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Segmentation is clustering with a business goal: groups of customers that behave alike, each treated its own way.",
+  "Use behaviour columns only (never IDs); put StandardScaler and KMeans (with n_init and random_state) in one Pipeline.",
+  "Choose k with the silhouette, then check that each segment is big enough to act on.",
+  "Profile each segment in raw units (groupby means and sizes, or inverse_transform of the centres) and name it with written rules.",
+  "New customers get a segment from pipe.predict on a DataFrame with the same columns; never refit on them."
+ ],
+ "recap": [
+  "Segment: choose columns, scale and cluster in a Pipeline, choose k.",
+  "Read each segment in rupees and visits, name it, and give it its own action.",
+  "Assign new customers with the fitted Pipeline; set odd customers aside for a person to check."
+ ]
+}

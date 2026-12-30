@@ -1,0 +1,524 @@
+{
+ "id": "ml-14-1",
+ "course": "ml",
+ "chapter": 14,
+ "n": 1,
+ "title": "Too many features",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student sees the curse of dimensionality (empty space, distances that bunch up, more features than rows), measures rows per feature, and cuts a wide table: constant and low-variance columns, near-copies, and a penalty.",
+ "words": [
+  {
+   "te": "కొలతల శాపం",
+   "en": "curse of dimensionality",
+   "meaning": "With many columns the rows spread thin, distances look alike and models memorise."
+  },
+  {
+   "te": "లక్షణాల సంఖ్య",
+   "en": "number of features",
+   "meaning": "How many columns the model learns from (X.shape[1])."
+  },
+  {
+   "te": "వరుసలు ప్రతి లక్షణానికి",
+   "en": "rows per feature",
+   "meaning": "Training rows divided by features; near or below 1 means the model can memorise."
+  },
+  {
+   "te": "శబ్ద నిలువు వరుసలు",
+   "en": "noise columns",
+   "meaning": "Columns that say nothing about the target but still count in distances and fits."
+  },
+  {
+   "te": "వ్యత్యాస పరిమితి",
+   "en": "VarianceThreshold",
+   "meaning": "Drops columns whose variance is not above a threshold; scale the columns first."
+  },
+  {
+   "te": "దాదాపు నకలు నిలువు వరుసలు",
+   "en": "near-copy columns",
+   "meaning": "Two columns with correlation close to 1: the same information counted twice."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Every new column multiplies the space",
+   "text": "Picture 100 customers on one column, income from 0 to 30 lakh. Cut it into 10 slices: about 10 customers per slice, plenty of neighbours. Add a second column and the slices become 10 x 10 = 100 squares: about 1 customer each. A third makes 1,000 cubes, and most are empty. Each new column multiplies the space, so the same rows spread thinner and thinner. This is the curse of dimensionality (కొలతల శాపం). Line by line: cells = 10 ** d, and rows needed keeps about 10 customers in every cell.",
+   "program": true,
+   "prompt": [
+    "rows = 100",
+    "for d in [1, 2, 3, 4, 6]:",
+    "    cells = 10 ** d",
+    "    print(d, \"columns:\", cells, \"cells,\", round(rows / cells, 4), \"customers per cell, need\", 10 * cells, \"rows for 10 each\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "1 columns: 10 cells, 10.0 customers per cell, need 100 rows for 10 each",
+    "2 columns: 100 cells, 1.0 customers per cell, need 1000 rows for 10 each",
+    "3 columns: 1000 cells, 0.1 customers per cell, need 10000 rows for 10 each",
+    "4 columns: 10000 cells, 0.01 customers per cell, need 100000 rows for 10 each",
+    "6 columns: 1000000 cells, 0.0001 customers per cell, need 10000000 rows for 10 each"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "rows = 100",
+        "for d in [1, 2, 3, 4, 6]:",
+        "    cells = 10 ** d",
+        "    print(d, \"columns:\", cells, \"cells,\", round(rows / cells, 4), \"customers per cell, need\", 10 * cells, \"rows for 10 each\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 columns: 10 cells, 10.0 customers per cell, need 100 rows for 10 each",
+        "2 columns: 100 cells, 1.0 customers per cell, need 1000 rows for 10 each",
+        "3 columns: 1000 cells, 0.1 customers per cell, need 10000 rows for 10 each",
+        "4 columns: 10000 cells, 0.01 customers per cell, need 100000 rows for 10 each",
+        "6 columns: 1000000 cells, 0.0001 customers per cell, need 10000000 rows for 10 each"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Near and far look the same",
+   "text": "Distances are what KNN, KMeans and DBSCAN use. Take 200 random points and, for each one, the ratio of its nearest distance to its farthest. With 2 columns the nearest point is far closer than the farthest (a small ratio). With 1,000 columns the ratio is close to 1: every point is about equally far from every other, so 'nearest neighbour' means little. Line by line: r draws points in d columns; dist is the full distance table; np.delete removes each point's distance to itself.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "r = np.random.RandomState(0)",
+    "for d in [2, 10, 100, 1000]:",
+    "    X = r.uniform(0, 1, (200, d))",
+    "    dist = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))",
+    "    ratios = [np.delete(dist[i], i).min() / np.delete(dist[i], i).max() for i in range(200)]",
+    "    print(d, \"columns: mean nearest / farthest =\", round(np.mean(ratios), 2))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "2 columns: mean nearest / farthest = 0.04",
+    "10 columns: mean nearest / farthest = 0.33",
+    "100 columns: mean nearest / farthest = 0.74",
+    "1000 columns: mean nearest / farthest = 0.91"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(0)",
+        "for d in [2, 10, 100, 1000]:",
+        "    X = r.uniform(0, 1, (200, d))",
+        "    dist = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))",
+        "    ratios = [np.delete(dist[i], i).min() / np.delete(dist[i], i).max() for i in range(200)]",
+        "    print(d, \"columns: mean nearest / farthest =\", round(np.mean(ratios), 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 columns: mean nearest / farthest = 0.04",
+        "10 columns: mean nearest / farthest = 0.33",
+        "100 columns: mean nearest / farthest = 0.74",
+        "1000 columns: mean nearest / farthest = 0.91"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: useless columns hurt KNN",
+   "text": "A lending app has 300 applicants with 2 useful scaled columns (think credit score and loan to income) and a default label. We add 0, 10 and 50 noise columns (శబ్ద నిలువు వరుసలు): random numbers that say nothing about default. Line by line: np.hstack puts them next to the real columns; the same split and the same KNN are used each time. Accuracy falls as the noise grows, because each noise column adds a random amount to every distance and the neighbours KNN picks become partly random.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "r = np.random.RandomState(1)",
+    "useful = r.normal(0, 1, (300, 2))",
+    "y = (useful[:, 0] - useful[:, 1] + r.normal(0, 0.5, 300) > 0).astype(int)",
+    "for k in [0, 10, 50]:",
+    "    X = np.hstack([useful, r.normal(0, 1, (300, k))])",
+    "    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0)",
+    "    acc = KNeighborsClassifier(n_neighbors=5).fit(X_tr, y_tr).score(X_te, y_te)",
+    "    print(X.shape[1], \"columns: test accuracy\", round(acc, 2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "2 columns: test accuracy 0.89",
+    "12 columns: test accuracy 0.78",
+    "52 columns: test accuracy 0.64"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "r = np.random.RandomState(1)",
+        "useful = r.normal(0, 1, (300, 2))",
+        "y = (useful[:, 0] - useful[:, 1] + r.normal(0, 0.5, 300) > 0).astype(int)",
+        "for k in [0, 10, 50]:",
+        "    X = np.hstack([useful, r.normal(0, 1, (300, k))])",
+        "    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0)",
+        "    acc = KNeighborsClassifier(n_neighbors=5).fit(X_tr, y_tr).score(X_te, y_te)",
+        "    print(X.shape[1], \"columns: test accuracy\", round(acc, 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 columns: test accuracy 0.89",
+        "12 columns: test accuracy 0.78",
+        "52 columns: test accuracy 0.64"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: more columns than rows",
+   "text": "Now a regression with 12 training flats. We keep the area and add noise columns. The area plus 10 noise columns plus the intercept make 12 numbers to fit from 12 rows: the line can pass through every training flat exactly. The train MSE drops to 0 while the test MSE grows: the model memorised noise (overfitting, 1.5) only because the table got wider. Rows per feature (వరుసలు ప్రతి లక్షణానికి) is the warning sign: keep it well above 1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "r = np.random.RandomState(2)",
+    "area = r.uniform(0.6, 2.0, 24)",
+    "price = 55 * area + 6 + r.normal(0, 4, 24)",
+    "noise = r.normal(0, 1, (24, 10))",
+    "for k in [0, 5, 10]:",
+    "    X = np.column_stack([area, noise[:, :k]])",
+    "    model = LinearRegression().fit(X[:12], price[:12])",
+    "    tr = np.mean((model.predict(X[:12]) - price[:12]) ** 2)",
+    "    te = np.mean((model.predict(X[12:]) - price[12:]) ** 2)",
+    "    print(X.shape[1], \"features, 12 rows: train MSE\", round(tr, 1), \"test MSE\", round(te, 1))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "1 features, 12 rows: train MSE 18.4 test MSE 22.2",
+    "6 features, 12 rows: train MSE 8.8 test MSE 22.3",
+    "11 features, 12 rows: train MSE 0.0 test MSE 2923.3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "r = np.random.RandomState(2)",
+        "area = r.uniform(0.6, 2.0, 24)",
+        "price = 55 * area + 6 + r.normal(0, 4, 24)",
+        "noise = r.normal(0, 1, (24, 10))",
+        "for k in [0, 5, 10]:",
+        "    X = np.column_stack([area, noise[:, :k]])",
+        "    model = LinearRegression().fit(X[:12], price[:12])",
+        "    tr = np.mean((model.predict(X[:12]) - price[:12]) ** 2)",
+        "    te = np.mean((model.predict(X[12:]) - price[12:]) ** 2)",
+        "    print(X.shape[1], \"features, 12 rows: train MSE\", round(tr, 1), \"test MSE\", round(te, 1))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 features, 12 rows: train MSE 18.4 test MSE 22.2",
+        "6 features, 12 rows: train MSE 8.8 test MSE 22.3",
+        "11 features, 12 rows: train MSE 0.0 test MSE 2923.3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How fast do features grow?",
+   "text": "Priya has 4 customer columns and makes all squares, cubes and products with PolynomialFeatures(degree=3, include_bias=False) (3.5). Guess the number of features before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.preprocessing import PolynomialFeatures",
+    "",
+    "X = np.ones((5, 4))",
+    "for d in [1, 2, 3]:",
+    "    print(\"degree\", d, \":\", PolynomialFeatures(degree=d, include_bias=False).fit_transform(X).shape[1], \"features\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "degree 1 : 4 features",
+    "degree 2 : 14 features",
+    "degree 3 : 34 features"
+   ],
+   "guess": {
+    "question": "How many features does degree 3 give from 4 columns?",
+    "options": [
+     "12",
+     "34",
+     "64",
+     "81"
+    ],
+    "answer": 1,
+    "explain": "Degree 3 makes every product of up to 3 columns: 4 single columns, 10 of degree 2 and 20 of degree 3, 34 in all. A few made-up columns quickly outnumber the rows of a small table."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "X = np.ones((5, 4))",
+        "for d in [1, 2, 3]:",
+        "    print(\"degree\", d, \":\", PolynomialFeatures(degree=d, include_bias=False).fit_transform(X).shape[1], \"features\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "X = np.ones((5, 4))",
+        "for d in [1, 2, 3]:",
+        "    print(\"degree\", d, \":\", PolynomialFeatures(degree=d, include_bias=False).fit_transform(X).shape[1], \"features\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "degree 1 : 4 features",
+        "degree 2 : 14 features",
+        "degree 3 : 34 features"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: judging columns on raw units",
+   "text": "Kiran wants to drop low-variance columns with VarianceThreshold (వ్యత్యాస పరిమితి), which keeps only columns whose variance is above a threshold. On raw columns, credit_score has a variance in thousands and income_lakh far less, so a threshold of 100 drops income although income varies a lot. Variance depends on the units. The fix: scale to 0 to 1 with MinMaxScaler (2.5) first, then compare. Now only the truly constant column (branch) goes. Line by line: get_support() says which columns are kept.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_selection import VarianceThreshold",
+    "from sklearn.preprocessing import MinMaxScaler",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": [4.0, 6.5, 12.0, 18.5, 9.0, 25.0],",
+    "    \"credit_score\": [610, 720, 680, 790, 650, 700],",
+    "    \"branch\": [3, 3, 3, 3, 3, 3],",
+    "})",
+    "cols = list(loans.columns)",
+    "raw = VarianceThreshold(threshold=100).fit(loans)",
+    "print(\"raw variances:\", raw.variances_.round(2), \"kept:\", [c for c, k in zip(cols, raw.get_support()) if k])",
+    "scaled = VarianceThreshold(threshold=0.01).fit(MinMaxScaler().fit_transform(loans))",
+    "print(\"scaled variances:\", scaled.variances_.round(2), \"kept:\", [c for c, k in zip(cols, scaled.get_support()) if k])"
+   ],
+   "newLine": 10,
+   "answer": [
+    "raw variances: [  52.17 3180.56    0.  ] kept: ['credit_score']",
+    "scaled variances: [0.12 0.1  0.  ] kept: ['income_lakh', 'credit_score']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_selection import VarianceThreshold",
+        "from sklearn.preprocessing import MinMaxScaler",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": [4.0, 6.5, 12.0, 18.5, 9.0, 25.0],",
+        "    \"credit_score\": [610, 720, 680, 790, 650, 700],",
+        "    \"branch\": [3, 3, 3, 3, 3, 3],",
+        "})",
+        "cols = list(loans.columns)",
+        "raw = VarianceThreshold(threshold=100).fit(loans)",
+        "print(\"raw variances:\", raw.variances_.round(2), \"kept:\", [c for c, k in zip(cols, raw.get_support()) if k])",
+        "scaled = VarianceThreshold(threshold=0.01).fit(MinMaxScaler().fit_transform(loans))",
+        "print(\"scaled variances:\", scaled.variances_.round(2), \"kept:\", [c for c, k in zip(cols, scaled.get_support()) if k])"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw variances: [  52.17 3180.56    0.  ] kept: ['credit_score']",
+        "scaled variances: [0.12 0.1  0.  ] kept: ['income_lakh', 'credit_score']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Too many features",
+   "text": "Too many features (the curse of dimensionality): when columns grow and rows do not, the rows spread thin, distances stop telling near from far, and models memorise the training rows. Check rows per feature first. Then cut: drop constant and nearly constant columns (VarianceThreshold on scaled data), keep one of each near-copy pair (correlation above 0.95), select useful columns (12.2), regularise (Chapter 4), or combine many columns into a few new ones: PCA, the next lesson.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "table = pd.DataFrame({",
+    "    \"area_sqft\": [650, 900, 1200, 1500, 1800, 1100],",
+    "    \"area_sqm\": [60, 84, 112, 139, 167, 102],",
+    "    \"age_years\": [3, 12, 7, 20, 1, 15],",
+    "    \"city_code\": [1, 1, 1, 1, 1, 1],",
+    "})",
+    "const = [c for c in table.columns if table[c].nunique() == 1]",
+    "rest = table.drop(columns=const)",
+    "corr = rest.corr().abs()",
+    "copies = [b for i, a in enumerate(rest.columns) for b in rest.columns[i + 1:] if corr.loc[a, b] > 0.95]",
+    "print(\"rows per feature before:\", round(len(table) / table.shape[1], 1))",
+    "print(\"constant:\", const, \"near-copies:\", copies)",
+    "print(\"kept:\", list(rest.drop(columns=copies).columns))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "rows per feature before: 1.5",
+    "constant: ['city_code'] near-copies: ['area_sqm']",
+    "kept: ['area_sqft', 'age_years']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "table = pd.DataFrame({",
+        "    \"area_sqft\": [650, 900, 1200, 1500, 1800, 1100],",
+        "    \"area_sqm\": [60, 84, 112, 139, 167, 102],",
+        "    \"age_years\": [3, 12, 7, 20, 1, 15],",
+        "    \"city_code\": [1, 1, 1, 1, 1, 1],",
+        "})",
+        "const = [c for c in table.columns if table[c].nunique() == 1]",
+        "rest = table.drop(columns=const)",
+        "corr = rest.corr().abs()",
+        "copies = [b for i, a in enumerate(rest.columns) for b in rest.columns[i + 1:] if corr.loc[a, b] > 0.95]",
+        "print(\"rows per feature before:\", round(len(table) / table.shape[1], 1))",
+        "print(\"constant:\", const, \"near-copies:\", copies)",
+        "print(\"kept:\", list(rest.drop(columns=copies).columns))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows per feature before: 1.5",
+        "constant: ['city_code'] near-copies: ['area_sqm']",
+        "kept: ['area_sqft', 'age_years']"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Each new column multiplies the space, so the same rows spread thinner (the curse of dimensionality).",
+  "In many dimensions the nearest and the farthest point are almost equally far, which hurts KNN, KMeans and DBSCAN.",
+  "With features close to or above the training rows, a model fits the training rows exactly and fails on new rows: check rows per feature.",
+  "Cut cheap things first: constant and low-variance columns (VarianceThreshold after MinMaxScaler) and near-copies (correlation above 0.95).",
+  "Then select (12.2), regularise (Ridge, Lasso) or combine columns into a few (PCA, 14.2)."
+ ],
+ "recap": [
+  "More columns are not always better: they spread the rows thin and blur distances.",
+  "Watch rows per feature; drop constant, nearly constant and copied columns.",
+  "Distance-based models suffer most; models with weights and penalties cope better."
+ ]
+}
