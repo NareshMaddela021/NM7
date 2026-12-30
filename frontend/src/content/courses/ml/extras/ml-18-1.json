@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-18-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Local = why this prediction; global = what the model uses overall.",
+   "Linear: push = coef * (x - mean), or coef * scaled x inside a scaled pipeline; the pushes add up to the prediction.",
+   "Shapley values: fair shares that add up; SHAP computes them (shap.Explainer(model, X_train), waterfall, beeswarm; not in the browser).",
+   "Any model: permutation_importance on test rows, partial_dependence and ICE curves, what-if changes of one feature.",
+   "Explanations show what the model does, not what causes what. Never rank features by raw coefficients."
+  ],
+  "syntax": [
+   {
+    "code": "start = reg.intercept_ + reg.coef_ @ feats.mean()\nshare = reg.coef_ * (feats.iloc[5] - feats.mean())\n",
+    "note": "A linear model's base and per-feature shares for one row; start + share.sum() is the prediction."
+   },
+   {
+    "code": "from sklearn.inspection import partial_dependence\n\nres = partial_dependence(est, feats.astype(float), [\"rooms\"], custom_values={\"rooms\": [1, 2, 3]})\nres[\"average\"][0]      # one average prediction per value\n",
+    "note": "Partial dependence at chosen values; kind=\"individual\" gives the ICE curves."
+   },
+   {
+    "code": "tweak = feats.iloc[[5]].copy()\ntweak[\"rooms\"] = 3\nest.predict(tweak)[0] - est.predict(feats.iloc[[5]])[0]\n",
+    "note": "A what-if: one row, one feature changed, the change in the answer."
+   },
+   {
+    "code": "# SHAP, code to read (not installed in the browser)\nimport shap\nexplainer = shap.Explainer(est, train_feats)\nvals = explainer(test_feats)\nshap.plots.waterfall(vals[0])   # one row\nshap.plots.beeswarm(vals)       # all rows\n",
+    "note": "The SHAP library: Shapley values for every row and feature, with plots."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Ranking features by raw coefficient size.",
+    "fix": "Coefficients carry units. Compare pushes coef * (x - mean), scaled coefficients, or permutation importance."
+   },
+   {
+    "mistake": "Reading partial dependence or a what-if as cause and effect.",
+    "fix": "They show how the model's answer moves. Whether the world moves the same way needs an experiment."
+   },
+   {
+    "mistake": "Permutation importance on the training rows.",
+    "fix": "Use held-out rows, so memorised noise does not look important."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which question does a local explanation answer?",
+   "options": [
+    "Which feature does the model use most overall?",
+    "Why did the model give this applicant this answer?",
+    "How accurate is the model?"
+   ],
+   "answer": 1,
+   "explain": "Local means one prediction. Global tools such as permutation importance answer the first question."
+  },
+  {
+   "q": "A linear price model has coef 0.05 per sqft. The mean area is 1,100 sqft. What is the area's contribution for a 1,500 sqft flat?",
+   "options": [
+    "75 lakh",
+    "55 lakh",
+    "20 lakh",
+    "0.05 lakh"
+   ],
+   "answer": 2,
+   "explain": "coef * (value - mean) = 0.05 * (1,500 - 1,100) = 0.05 * 400 = 20 lakh above the average flat."
+  },
+  {
+   "q": "The base is 60 lakh and a flat's Shapley values are area +18, age -5 and bedrooms +2. What does the model predict for the flat?",
+   "options": [
+    "60",
+    "80",
+    "85",
+    "75"
+   ],
+   "answer": 3,
+   "explain": "Shapley values add up: 60 + 18 - 5 + 2 = 75."
+  },
+  {
+   "q": "What does a partial dependence curve of churn on complaints show?",
+   "options": [
+    "The average predicted churn when every customer is given each number of complaints",
+    "That complaints cause churn",
+    "The churn of one customer",
+    "The correlation of complaints with churn in the data"
+   ],
+   "answer": 0,
+   "explain": "It is an average of what-if predictions over all customers. It describes the model, not cause and effect."
+  },
+  {
+   "q": "Why might a team use SHAP rather than computing Shapley values by hand?",
+   "options": [
+    "By hand the values do not add up",
+    "SHAP does not need a model",
+    "With p features there are 2 ** p sets to try, which is far too slow for many features",
+    "SHAP works only on linear models"
+   ],
+   "answer": 2,
+   "explain": "The exact sum grows as 2 ** p. SHAP uses fast exact methods for trees and good approximations for other models."
+  }
+ ]
+}

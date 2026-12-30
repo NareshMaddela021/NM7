@@ -1,0 +1,572 @@
+{
+ "id": "ml-17-1",
+ "course": "ml",
+ "chapter": 17,
+ "n": 1,
+ "title": "Content-based recommendations",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student turns items into scaled feature vectors (numbers, one-hot, tf-idf), ranks them by cosine similarity, builds a user profile from liked items, removes seen items and checks the list offline.",
+ "words": [
+  {
+   "te": "సిఫార్సు వ్యవస్థ",
+   "en": "recommender system",
+   "meaning": "A program that picks the items a user is most likely to want from a big catalogue."
+  },
+  {
+   "te": "విషయ ఆధారిత సిఫార్సు",
+   "en": "content-based",
+   "meaning": "Recommending items whose own features are like the items the user already liked."
+  },
+  {
+   "te": "కొసైన్ సారూప్యత",
+   "en": "cosine similarity",
+   "meaning": "a @ b / (len(a) * len(b)): 1 same direction, 0 unrelated, -1 opposite. Size does not count."
+  },
+  {
+   "te": "అంశ లక్షణ సదిశ",
+   "en": "item vector",
+   "meaning": "One item as a row of numbers: scaled number columns, one-hot categories or tf-idf word weights."
+  },
+  {
+   "te": "వినియోగదారు అభిరుచి",
+   "en": "user profile",
+   "meaning": "The mean of the vectors of the items a user liked; unseen items are ranked against it."
+  },
+  {
+   "te": "ఒకే రకం బుడగ",
+   "en": "filter bubble",
+   "meaning": "Showing only more of the same; a content-based recommender rarely surprises the user."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Flats like this one",
+   "text": "Ravi is looking at flat A on a property site. Which flats should the site show next? A విషయ ఆధారిత సిఫార్సు (content-based recommender) answers from the items' own details, not from other users. Each flat becomes a vector of its features, scaled so area in hundreds does not swamp bedrooms. Then the flats whose vectors point the same way as A's are the most similar. Line by line: six flats, StandardScaler turns each column into z-scores (2.5), and the rounded table shows each flat as 3 numbers. A is big, new and costly (+, -, +); D has the same pattern; C is the opposite.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1500, 1550, 650, 1400, 900, 1100],",
+    "    \"age_years\": [3, 22, 15, 5, 2, 18],",
+    "    \"price_lakh\": [95, 80, 35, 90, 55, 58],",
+    "}, index=[\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"])",
+    "Z = StandardScaler().fit_transform(flats)",
+    "print(pd.DataFrame(Z, index=flats.index, columns=flats.columns).round(2).to_string())"
+   ],
+   "newLine": 9,
+   "answer": [
+    "   area_sqft  age_years  price_lakh",
+    "A       0.96      -1.00        1.23",
+    "B       1.11       1.43        0.53",
+    "C      -1.62       0.53       -1.59",
+    "D       0.66      -0.75        1.00",
+    "E      -0.86      -1.13       -0.65",
+    "F      -0.25       0.92       -0.51"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1500, 1550, 650, 1400, 900, 1100],",
+        "    \"age_years\": [3, 22, 15, 5, 2, 18],",
+        "    \"price_lakh\": [95, 80, 35, 90, 55, 58],",
+        "}, index=[\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"])",
+        "Z = StandardScaler().fit_transform(flats)",
+        "print(pd.DataFrame(Z, index=flats.index, columns=flats.columns).round(2).to_string())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   area_sqft  age_years  price_lakh",
+        "A       0.96      -1.00        1.23",
+        "B       1.11       1.43        0.53",
+        "C      -1.62       0.53       -1.59",
+        "D       0.66      -0.75        1.00",
+        "E      -0.86      -1.13       -0.65",
+        "F      -0.25       0.92       -0.51"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Cosine similarity: same direction?",
+   "text": "The కొసైన్ సారూప్యత (cosine similarity) of two vectors is a @ b / (len(a) * len(b)), the cosine of the angle between them: 1 means the same direction, 0 unrelated, -1 opposite. Why direction and not size? Look at u and v: v is u doubled, so the cosine is exactly 1 although they are far apart. For ratings and texts that is what we want: a long review that uses the same words as a short one is about the same thing. Line by line: the function is the formula with np.linalg.norm for the lengths; then the scaled flats A and B (big, but B is old: 0.08, unrelated) and A and C (-0.94, opposite).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def cosine(a, b):",
+    "    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))",
+    "",
+    "u = np.array([1.0, 2.0])",
+    "v = np.array([2.0, 4.0])",
+    "print(\"u and v:\", round(cosine(u, v), 2), \"distance\", round(np.linalg.norm(u - v), 2))",
+    "",
+    "A = np.array([0.96, -1.00, 1.23])   # scaled flat A",
+    "B = np.array([1.11, 1.43, 0.53])",
+    "C = np.array([-1.62, 0.53, -1.59])",
+    "print(\"A and B:\", round(cosine(A, B), 2))",
+    "print(\"A and C:\", round(cosine(A, C), 2))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "u and v: 1.0 distance 2.24",
+    "A and B: 0.08",
+    "A and C: -0.94"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def cosine(a, b):",
+        "    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))",
+        "",
+        "u = np.array([1.0, 2.0])",
+        "v = np.array([2.0, 4.0])",
+        "print(\"u and v:\", round(cosine(u, v), 2), \"distance\", round(np.linalg.norm(u - v), 2))",
+        "",
+        "A = np.array([0.96, -1.00, 1.23])   # scaled flat A",
+        "B = np.array([1.11, 1.43, 0.53])",
+        "C = np.array([-1.62, 0.53, -1.59])",
+        "print(\"A and B:\", round(cosine(A, B), 2))",
+        "print(\"A and C:\", round(cosine(A, C), 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "u and v: 1.0 distance 2.24",
+        "A and B: 0.08",
+        "A and C: -0.94"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "All pairs at once, then the top 3",
+   "text": "cosine_similarity from sklearn.metrics.pairwise gives every pair in one n x n table. Row A holds A against every flat, and A against itself is always 1.00. So the recommender copies row A, drops A itself, and sorts the rest from most to least similar. Line by line: Z are the scaled flats, sims the table (printed rounded), then sort_values on row A without A gives the list the site shows: D, then B and E far behind. Where is this used? Similar products on shopping apps, similar dishes on food delivery apps, similar flats on property sites.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.metrics.pairwise import cosine_similarity",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1500, 1550, 650, 1400, 900, 1100],",
+    "    \"age_years\": [3, 22, 15, 5, 2, 18],",
+    "    \"price_lakh\": [95, 80, 35, 90, 55, 58],",
+    "}, index=[\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"])",
+    "Z = StandardScaler().fit_transform(flats)",
+    "sims = pd.DataFrame(cosine_similarity(Z), index=flats.index, columns=flats.index)",
+    "print(sims.round(2).to_string())",
+    "row = sims.loc[\"A\"].drop(\"A\")",
+    "print(\"for A:\", list(row.sort_values(ascending=False).index[:3]))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "      A     B     C     D     E     F",
+    "A  1.00  0.08 -0.94  1.00 -0.17 -0.89",
+    "B  0.08  1.00 -0.43  0.07 -0.99  0.37",
+    "C -0.94 -0.43  1.00 -0.93  0.50  0.68",
+    "D  1.00  0.07 -0.93  1.00 -0.17 -0.89",
+    "E -0.17 -0.99  0.50 -0.17  1.00 -0.29",
+    "F -0.89  0.37  0.68 -0.89 -0.29  1.00",
+    "for A: ['D', 'B', 'E']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.metrics.pairwise import cosine_similarity",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1500, 1550, 650, 1400, 900, 1100],",
+        "    \"age_years\": [3, 22, 15, 5, 2, 18],",
+        "    \"price_lakh\": [95, 80, 35, 90, 55, 58],",
+        "}, index=[\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"])",
+        "Z = StandardScaler().fit_transform(flats)",
+        "sims = pd.DataFrame(cosine_similarity(Z), index=flats.index, columns=flats.index)",
+        "print(sims.round(2).to_string())",
+        "row = sims.loc[\"A\"].drop(\"A\")",
+        "print(\"for A:\", list(row.sort_values(ascending=False).index[:3]))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "      A     B     C     D     E     F",
+        "A  1.00  0.08 -0.94  1.00 -0.17 -0.89",
+        "B  0.08  1.00 -0.43  0.07 -0.99  0.37",
+        "C -0.94 -0.43  1.00 -0.93  0.50  0.68",
+        "D  1.00  0.07 -0.93  1.00 -0.17 -0.89",
+        "E -0.17 -0.99  0.50 -0.17  1.00 -0.29",
+        "F -0.89  0.37  0.68 -0.89 -0.29  1.00",
+        "for A: ['D', 'B', 'E']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A taste profile from several likes",
+   "text": "One viewed flat gives 'more like this'. A user who saved several flats gets a వినియోగదారు అభిరుచి (user profile): the mean of the liked items' vectors, one point that stands for the taste. Every unseen item is scored against the profile and the best ones are recommended. Texts work the same way: TfidfVectorizer (12.4) turns each listing's description into word weights. Line by line: four listings, their tf-idf vectors, Priya liked listings 0 and 2, the profile is their mean (np.asarray turns the sparse mean into a plain row), and the two unseen listings are scored.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.metrics.pairwise import cosine_similarity",
+    "",
+    "ads = [\"2 BHK near metro park view quiet\",",
+    "       \"1 BHK near bus stand busy market\",",
+    "       \"3 BHK park view gated quiet garden\",",
+    "       \"shop space busy market road\"]",
+    "X = TfidfVectorizer().fit_transform(ads)",
+    "liked = [0, 2]",
+    "profile = np.asarray(X[liked].mean(axis=0))",
+    "scores = cosine_similarity(profile, X)[0]",
+    "for j in [1, 3]:",
+    "    print(\"listing\", j, \"score\", round(scores[j], 2), \"-\", ads[j])"
+   ],
+   "newLine": 10,
+   "answer": [
+    "listing 1 score 0.2 - 1 BHK near bus stand busy market",
+    "listing 3 score 0.0 - shop space busy market road"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.metrics.pairwise import cosine_similarity",
+        "",
+        "ads = [\"2 BHK near metro park view quiet\",",
+        "       \"1 BHK near bus stand busy market\",",
+        "       \"3 BHK park view gated quiet garden\",",
+        "       \"shop space busy market road\"]",
+        "X = TfidfVectorizer().fit_transform(ads)",
+        "liked = [0, 2]",
+        "profile = np.asarray(X[liked].mean(axis=0))",
+        "scores = cosine_similarity(profile, X)[0]",
+        "for j in [1, 3]:",
+        "    print(\"listing\", j, \"score\", round(scores[j], 2), \"-\", ads[j])"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "listing 1 score 0.2 - 1 BHK near bus stand busy market",
+        "listing 3 score 0.0 - shop space busy market road"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Nearest by distance or by cosine?",
+   "text": "Two customers of Godavari Stores, already scaled. Customer P is a little above the average in both columns. Q is far above it in both, in the same direction. R is near P but in a slightly different direction. Read the code and guess which customer is most like P by each measure.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics.pairwise import cosine_similarity, euclidean_distances",
+    "",
+    "P = np.array([[0.5, 0.5]])",
+    "others = np.array([[2.0, 2.0],    # Q",
+    "                   [0.6, 0.2]])   # R",
+    "print(\"cosine:  \", cosine_similarity(P, others).round(2))",
+    "print(\"distance:\", euclidean_distances(P, others).round(2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "cosine:   [[1.   0.89]]",
+    "distance: [[2.12 0.32]]"
+   ],
+   "guess": {
+    "question": "Which customer is most like P by cosine, and which by distance?",
+    "options": [
+     "Q by both",
+     "Q by cosine, R by distance",
+     "R by both",
+     "R by cosine, Q by distance"
+    ],
+    "answer": 1,
+    "explain": "Q points exactly the same way as P (cosine 1.0) but is far away (distance 2.12). R is close (0.32) but points a bit differently (cosine 0.89). Cosine ignores size; distance does not. Pick the one that fits what 'alike' means for your items."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics.pairwise import cosine_similarity, euclidean_distances",
+        "",
+        "P = np.array([[0.5, 0.5]])",
+        "others = np.array([[2.0, 2.0],    # Q",
+        "                   [0.6, 0.2]])   # R",
+        "print(\"cosine:  \", cosine_similarity(P, others).round(2))",
+        "print(\"distance:\", euclidean_distances(P, others).round(2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics.pairwise import cosine_similarity, euclidean_distances",
+        "",
+        "P = np.array([[0.5, 0.5]])",
+        "others = np.array([[2.0, 2.0],    # Q",
+        "                   [0.6, 0.2]])   # R",
+        "print(\"cosine:  \", cosine_similarity(P, others).round(2))",
+        "print(\"distance:\", euclidean_distances(P, others).round(2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cosine:   [[1.   0.89]]",
+        "distance: [[2.12 0.32]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: raw columns",
+   "text": "Sneha skips the scaling. Now area_sqft (hundreds) decides almost everything, the price and bedrooms hardly count, and every flat points in nearly the same direction: all the cosines are close to 1 and the list tells nothing. Fix: scale the number columns first (StandardScaler, or a ColumnTransformer with OneHotEncoder for locality), and only then compare. Second fix in the same spirit: always remove the item itself, which has similarity 1.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.metrics.pairwise import cosine_similarity",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1500, 1550, 650, 1400, 900, 1100],",
+    "    \"age_years\": [3, 22, 15, 5, 2, 18],",
+    "    \"price_lakh\": [95, 80, 35, 90, 55, 58],",
+    "}, index=[\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"])",
+    "raw = cosine_similarity(flats)[0]",
+    "scaled = cosine_similarity(StandardScaler().fit_transform(flats))[0]",
+    "print(\"raw:   \", raw.round(3))",
+    "print(\"scaled:\", scaled.round(3))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "raw:    [1. 1. 1. 1. 1. 1.]",
+    "scaled: [ 1.     0.081 -0.936  0.998 -0.17  -0.894]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.metrics.pairwise import cosine_similarity",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1500, 1550, 650, 1400, 900, 1100],",
+        "    \"age_years\": [3, 22, 15, 5, 2, 18],",
+        "    \"price_lakh\": [95, 80, 35, 90, 55, 58],",
+        "}, index=[\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"])",
+        "raw = cosine_similarity(flats)[0]",
+        "scaled = cosine_similarity(StandardScaler().fit_transform(flats))[0]",
+        "print(\"raw:   \", raw.round(3))",
+        "print(\"scaled:\", scaled.round(3))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw:    [1. 1. 1. 1. 1. 1.]",
+        "scaled: [ 1.     0.081 -0.936  0.998 -0.17  -0.894]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Content-based recommendations",
+   "text": "Content-based recommendation: describe every item by its features (scaled numbers, one-hot categories, tf-idf text), compare with cosine similarity, and show the most similar items the user has not seen. It needs no other users, so a brand-new item can be recommended on day one. Its weak points: it only finds more of the same (a filter bubble) and knows nothing about taste that the features miss. 17.2 learns from other users instead. In the practice the items come from the course files: flats, customers and messages.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.metrics.pairwise import cosine_similarity",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1200, 1250, 650, 1800, 1150, 1180],",
+    "    \"price_lakh\": [72, 78, 35, 120, 70, 66],",
+    "    \"locality\": [\"Lake View\", \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Station Road\", \"Lake View\"],",
+    "})",
+    "prep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\", \"price_lakh\"]),",
+    "                         (\"loc\", OneHotEncoder(), [\"locality\"])])",
+    "Z = prep.fit_transform(flats)",
+    "",
+    "def recommend(i, k=2):",
+    "    row = cosine_similarity(Z)[i].copy()",
+    "    row[i] = -1",
+    "    return [int(j) for j in row.argsort()[::-1][:k]]",
+    "",
+    "print(\"like flat 0:\", recommend(0))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "like flat 0: [5, 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.metrics.pairwise import cosine_similarity",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1200, 1250, 650, 1800, 1150, 1180],",
+        "    \"price_lakh\": [72, 78, 35, 120, 70, 66],",
+        "    \"locality\": [\"Lake View\", \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Station Road\", \"Lake View\"],",
+        "})",
+        "prep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\", \"price_lakh\"]),",
+        "                         (\"loc\", OneHotEncoder(), [\"locality\"])])",
+        "Z = prep.fit_transform(flats)",
+        "",
+        "def recommend(i, k=2):",
+        "    row = cosine_similarity(Z)[i].copy()",
+        "    row[i] = -1",
+        "    return [int(j) for j in row.argsort()[::-1][:k]]",
+        "",
+        "print(\"like flat 0:\", recommend(0))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "like flat 0: [5, 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A content-based recommender ranks items by how similar their features are to what the user liked; it needs no other users.",
+  "Make every item a vector: StandardScaler on numbers, OneHotEncoder on categories, TfidfVectorizer on text.",
+  "Cosine similarity = a @ b / (norm(a) * norm(b)); cosine_similarity(Z) gives every pair; it compares direction, not size.",
+  "Remove the item itself (similarity 1) and the items already seen; sort with np.argsort(-row).",
+  "A user profile is the mean of the liked items' vectors; feature weights and offline checks on a held-back column tune the list."
+ ],
+ "recap": [
+  "Items become vectors; similar vectors point the same way; cosine similarity measures it.",
+  "More like this: one item's similarity row. For you: a profile from several likes.",
+  "Strong for new items and clear to explain; weak at surprising the user, which 17.2's collaborative filtering does better."
+ ]
+}

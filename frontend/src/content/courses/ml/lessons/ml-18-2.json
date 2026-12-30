@@ -1,0 +1,650 @@
+{
+ "id": "ml-18-2",
+ "course": "ml",
+ "chapter": 18,
+ "n": 2,
+ "title": "Fairness and bias",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student checks a model for fairness across groups built from course columns: selection rates, the four-fifths ratio, equal opportunity (recall per group), proxies, and group thresholds.",
+ "words": [
+  {
+   "te": "న్యాయబద్ధత",
+   "en": "fairness",
+   "meaning": "A model's decisions and mistakes do not fall unequally on one group of people without a good reason."
+  },
+  {
+   "te": "పక్షపాతం",
+   "en": "bias",
+   "meaning": "Decisions that are worse for one group, usually copied from past data or from how the data was collected."
+  },
+  {
+   "te": "ఎంపిక రేటు",
+   "en": "selection rate",
+   "meaning": "The share of a group that gets the yes (approved, shortlisted, offered). Equal rates are called demographic parity."
+  },
+  {
+   "te": "సమాన అవకాశం",
+   "en": "equal opportunity",
+   "meaning": "Among people who deserve the yes (paid back, would churn), the share who get it is the same in every group: recall per group."
+  },
+  {
+   "te": "ప్రతినిధి లక్షణం",
+   "en": "proxy",
+   "meaning": "A column that gives the group away (years in the job for age), so leaving out the group column does not hide it."
+  },
+  {
+   "te": "సున్నితమైన లక్షణం",
+   "en": "sensitive attribute",
+   "meaning": "A column describing a group that must be treated fairly: age, gender, caste, religion, region."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Same rule, two queues",
+   "text": "Priya's lending app uses a model to approve personal loans. Ten applicants came today: five under 30, five 30 and above. A న్యాయబద్ధత (fairness) check asks one question first: does the model say yes to both groups equally often? The share of a group that gets a yes is its ఎంపిక రేటు (selection rate). Line by line: a small table with each applicant's band and the decision, then groupby(\"band\") and mean() of the True/False column give each band's selection rate. 0.8 against 0.2 is a big difference. It is not proof of unfairness yet, but it is the signal to look closer.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "today = pd.DataFrame({",
+    "    \"band\": [\"under 30\"] * 5 + [\"30 and above\"] * 5,",
+    "    \"approved\": [True, False, False, False, False, True, True, True, False, True],",
+    "})",
+    "rate = today.groupby(\"band\")[\"approved\"].mean()",
+    "for band, r in rate.items():",
+    "    print(band, \"selection rate:\", r)",
+    "print(\"gap:\", round(abs(rate[\"under 30\"] - rate[\"30 and above\"]), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "30 and above selection rate: 0.8",
+    "under 30 selection rate: 0.2",
+    "gap: 0.6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "today = pd.DataFrame({",
+        "    \"band\": [\"under 30\"] * 5 + [\"30 and above\"] * 5,",
+        "    \"approved\": [True, False, False, False, False, True, True, True, False, True],",
+        "})",
+        "rate = today.groupby(\"band\")[\"approved\"].mean()",
+        "for band, r in rate.items():",
+        "    print(band, \"selection rate:\", r)",
+        "print(\"gap:\", round(abs(rate[\"under 30\"] - rate[\"30 and above\"]), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "30 and above selection rate: 0.8",
+        "under 30 selection rate: 0.2",
+        "gap: 0.6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Where the bias comes from",
+   "text": "A model's పక్షపాతం (bias) here means its decisions are worse for one group of people. It usually comes from the data. In this made-up past data the young had shorter jobs and smaller incomes, so more of them defaulted: 0.60 against 0.28. A model trained on it copies that. Fairness matters because these decisions change lives (loans, jobs, insurance claims), laws ask for it, and customers stop trusting an app that treats them unfairly. The last line shows a second problem: years_employed is strongly tied to being young (-0.59), so it can stand in for age. Such a column is a ప్రతినిధి లక్షణం (proxy).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "age = rng.randint(22, 59, n)",
+    "young = age < 30",
+    "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+    "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+    "score = rng.normal(700, 50, n).round()",
+    "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+    "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+    "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+    "",
+    "print(loans.groupby(\"band\")[\"defaulted\"].agg([\"count\", \"mean\"]).round(2))",
+    "print(\"years vs young:\", round(loans[\"years_employed\"].corr(pd.Series(young.astype(int))), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "              count  mean",
+    "band                     ",
+    "30 and above    308  0.28",
+    "under 30         92  0.60",
+    "years vs young: -0.59"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "age = rng.randint(22, 59, n)",
+        "young = age < 30",
+        "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+        "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+        "score = rng.normal(700, 50, n).round()",
+        "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+        "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+        "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+        "",
+        "print(loans.groupby(\"band\")[\"defaulted\"].agg([\"count\", \"mean\"]).round(2))",
+        "print(\"years vs young:\", round(loans[\"years_employed\"].corr(pd.Series(young.astype(int))), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "              count  mean",
+        "band                     ",
+        "30 and above    308  0.28",
+        "under 30         92  0.60",
+        "years vs young: -0.59"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Measure the model: selection rate per band",
+   "text": "Now a real model. X has income, credit score and years in the job; age is not in it. After the split and fit, the test table keeps, for every test row, its band (looked up with loans.loc[X_test.index, \"band\"]), whether it was approved (predicted 0), whether it was a good borrower (defaulted 0) and whether the prediction was right. The selection rate per band is the mean of approved. The four-fifths rule compares them: lower / higher below 0.8 is a warning. Here 0.4 / 0.86 is far below. Fairness is measured on the test rows, like every score.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "age = rng.randint(22, 59, n)",
+    "young = age < 30",
+    "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+    "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+    "score = rng.normal(700, 50, n).round()",
+    "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+    "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+    "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+    "X = loans[[\"income_lakh\", \"credit_score\", \"years_employed\"]]  # no age",
+    "y = loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+    "pred = model.predict(X_test)",
+    "test = pd.DataFrame({\"band\": loans.loc[X_test.index, \"band\"], \"approved\": pred == 0,",
+    "                     \"good\": y_test == 0, \"right\": pred == y_test})",
+    "",
+    "sel = test.groupby(\"band\")[\"approved\"].mean()",
+    "for band, r in sel.items():",
+    "    print(band, \"selection rate:\", round(r, 2))",
+    "print(\"four-fifths ratio:\", round(sel.min() / sel.max(), 2))"
+   ],
+   "newLine": 20,
+   "answer": [
+    "30 and above selection rate: 0.86",
+    "under 30 selection rate: 0.4",
+    "four-fifths ratio: 0.46"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "age = rng.randint(22, 59, n)",
+        "young = age < 30",
+        "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+        "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+        "score = rng.normal(700, 50, n).round()",
+        "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+        "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+        "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+        "X = loans[[\"income_lakh\", \"credit_score\", \"years_employed\"]]  # no age",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "test = pd.DataFrame({\"band\": loans.loc[X_test.index, \"band\"], \"approved\": pred == 0,",
+        "                     \"good\": y_test == 0, \"right\": pred == y_test})",
+        "",
+        "sel = test.groupby(\"band\")[\"approved\"].mean()",
+        "for band, r in sel.items():",
+        "    print(band, \"selection rate:\", round(r, 2))",
+        "print(\"four-fifths ratio:\", round(sel.min() / sel.max(), 2))"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "30 and above selection rate: 0.86",
+        "under 30 selection rate: 0.4",
+        "four-fifths ratio: 0.46"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Equally accurate, equally fair?",
+   "text": "The young applicants did default more often, so maybe a lower selection rate is right. A sharper check is సమాన అవకాశం (equal opportunity): among people who really paid back (good is True), is the approved share the same in each band? That share is the recall of approval for good borrowers. The code prints accuracy per band, then the approved share of good borrowers per band. Guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "age = rng.randint(22, 59, n)",
+    "young = age < 30",
+    "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+    "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+    "score = rng.normal(700, 50, n).round()",
+    "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+    "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+    "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+    "X = loans[[\"income_lakh\", \"credit_score\", \"years_employed\"]]  # no age",
+    "y = loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+    "pred = model.predict(X_test)",
+    "test = pd.DataFrame({\"band\": loans.loc[X_test.index, \"band\"], \"approved\": pred == 0,",
+    "                     \"good\": y_test == 0, \"right\": pred == y_test})",
+    "",
+    "print(\"accuracy:\", test.groupby(\"band\")[\"right\"].mean().round(2).to_dict())",
+    "good = test[test[\"good\"]]",
+    "print(\"good borrowers approved:\", good.groupby(\"band\")[\"approved\"].mean().round(2).to_dict())"
+   ],
+   "newLine": 20,
+   "answer": [
+    "accuracy: {'30 and above': 0.78, 'under 30': 0.76}",
+    "good borrowers approved: {'30 and above': 0.98, 'under 30': 0.75}"
+   ],
+   "guess": {
+    "question": "Accuracy is about the same for both bands. Are good borrowers approved about equally often too?",
+    "options": [
+     "Yes: the same accuracy means the same treatment",
+     "No: good young borrowers are approved clearly less often",
+     "No: good older borrowers are approved less often"
+    ],
+    "answer": 1,
+    "explain": "Accuracy is 0.76 and 0.78, but 98 in 100 good older borrowers get a yes against 75 in 100 good young ones. Overall accuracy per group hides who pays for the mistakes."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "age = rng.randint(22, 59, n)",
+        "young = age < 30",
+        "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+        "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+        "score = rng.normal(700, 50, n).round()",
+        "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+        "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+        "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+        "X = loans[[\"income_lakh\", \"credit_score\", \"years_employed\"]]  # no age",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "test = pd.DataFrame({\"band\": loans.loc[X_test.index, \"band\"], \"approved\": pred == 0,",
+        "                     \"good\": y_test == 0, \"right\": pred == y_test})",
+        "",
+        "print(\"accuracy:\", test.groupby(\"band\")[\"right\"].mean().round(2).to_dict())",
+        "good = test[test[\"good\"]]",
+        "print(\"good borrowers approved:\", good.groupby(\"band\")[\"approved\"].mean().round(2).to_dict())"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "age = rng.randint(22, 59, n)",
+        "young = age < 30",
+        "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+        "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+        "score = rng.normal(700, 50, n).round()",
+        "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+        "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+        "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+        "X = loans[[\"income_lakh\", \"credit_score\", \"years_employed\"]]  # no age",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "test = pd.DataFrame({\"band\": loans.loc[X_test.index, \"band\"], \"approved\": pred == 0,",
+        "                     \"good\": y_test == 0, \"right\": pred == y_test})",
+        "",
+        "print(\"accuracy:\", test.groupby(\"band\")[\"right\"].mean().round(2).to_dict())",
+        "good = test[test[\"good\"]]",
+        "print(\"good borrowers approved:\", good.groupby(\"band\")[\"approved\"].mean().round(2).to_dict())"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "accuracy: {'30 and above': 0.78, 'under 30': 0.76}",
+        "good borrowers approved: {'30 and above': 0.98, 'under 30': 0.75}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: just delete the age column",
+   "text": "Ravi says: the model is fair because age is not a column. Test it: fit the model twice, with age and without it, and print the selection rate per band each time. The gap hardly moves, because years_employed and income carry the age band into the model (the proxy from step 2). Dropping the group column is called fairness through unawareness, and it rarely works. The fix is to keep the group column aside, measure the per-group numbers on the test rows, and then change the data, the features or the decision (for example a threshold per group) and measure again.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "age = rng.randint(22, 59, n)",
+    "young = age < 30",
+    "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+    "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+    "score = rng.normal(700, 50, n).round()",
+    "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+    "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+    "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+    "y = loans[\"defaulted\"]",
+    "for cols in ([\"age\", \"income_lakh\", \"credit_score\", \"years_employed\"], [\"income_lakh\", \"credit_score\", \"years_employed\"]):",
+    "    X = loans[cols]",
+    "    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+    "    model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+    "    approved = pd.Series(model.predict(X_test) == 0, index=X_test.index)",
+    "    sel = approved.groupby(loans.loc[X_test.index, \"band\"]).mean()",
+    "    print(\"with age\" if \"age\" in cols else \"without age\", sel.round(2).to_dict())"
+   ],
+   "newLine": 19,
+   "answer": [
+    "with age {'30 and above': 0.87, 'under 30': 0.36}",
+    "without age {'30 and above': 0.86, 'under 30': 0.4}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "age = rng.randint(22, 59, n)",
+        "young = age < 30",
+        "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+        "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+        "score = rng.normal(700, 50, n).round()",
+        "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+        "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+        "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+        "y = loans[\"defaulted\"]",
+        "for cols in ([\"age\", \"income_lakh\", \"credit_score\", \"years_employed\"], [\"income_lakh\", \"credit_score\", \"years_employed\"]):",
+        "    X = loans[cols]",
+        "    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "    model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "    approved = pd.Series(model.predict(X_test) == 0, index=X_test.index)",
+        "    sel = approved.groupby(loans.loc[X_test.index, \"band\"]).mean()",
+        "    print(\"with age\" if \"age\" in cols else \"without age\", sel.round(2).to_dict())"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "with age {'30 and above': 0.87, 'under 30': 0.36}",
+        "without age {'30 and above': 0.86, 'under 30': 0.4}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Fairness and bias",
+   "text": "Fairness checking: cut the test predictions by a sensitive group and compare selection rate (demographic parity, four-fifths ratio) and recall of the good outcome (equal opportunity). The report function does it for any band column. The fairlearn library does the same, code to read only (not in the browser): MetricFrame(metrics=selection_rate, y_true=y_test, y_pred=pred, sensitive_features=band).by_group and demographic_parity_difference(...). The numbers raise questions; people decide what is fair for the task.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 400",
+    "age = rng.randint(22, 59, n)",
+    "young = age < 30",
+    "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+    "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+    "score = rng.normal(700, 50, n).round()",
+    "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+    "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+    "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+    "X = loans[[\"income_lakh\", \"credit_score\", \"years_employed\"]]  # no age",
+    "y = loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+    "pred = model.predict(X_test)",
+    "test = pd.DataFrame({\"band\": loans.loc[X_test.index, \"band\"], \"approved\": pred == 0,",
+    "                     \"good\": y_test == 0, \"right\": pred == y_test})",
+    "",
+    "def report(t):",
+    "    rows = t.groupby(\"band\").size()",
+    "    sel = t.groupby(\"band\")[\"approved\"].mean()",
+    "    opp = t[t[\"good\"]].groupby(\"band\")[\"approved\"].mean()",
+    "    return pd.DataFrame({\"rows\": rows, \"selection\": sel, \"opportunity\": opp}).round(2)",
+    "",
+    "print(report(test))"
+   ],
+   "newLine": 21,
+   "answer": [
+    "              rows  selection  opportunity",
+    "band                                      ",
+    "30 and above    95       0.86         0.98",
+    "under 30        25       0.40         0.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 400",
+        "age = rng.randint(22, 59, n)",
+        "young = age < 30",
+        "years = np.where(young, rng.randint(0, 6, n), rng.randint(2, 25, n))",
+        "income = np.where(young, rng.normal(10, 3, n), rng.normal(14, 4, n)).round(1)",
+        "score = rng.normal(700, 50, n).round()",
+        "z = -0.4 - (score - 700) / 40 - 0.1 * (years - 6) - 0.1 * (income - 13)",
+        "loans = pd.DataFrame({\"age\": age, \"income_lakh\": income, \"credit_score\": score, \"years_employed\": years,",
+        "                      \"defaulted\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "loans[\"band\"] = np.where(young, \"under 30\", \"30 and above\")",
+        "X = loans[[\"income_lakh\", \"credit_score\", \"years_employed\"]]  # no age",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "test = pd.DataFrame({\"band\": loans.loc[X_test.index, \"band\"], \"approved\": pred == 0,",
+        "                     \"good\": y_test == 0, \"right\": pred == y_test})",
+        "",
+        "def report(t):",
+        "    rows = t.groupby(\"band\").size()",
+        "    sel = t.groupby(\"band\")[\"approved\"].mean()",
+        "    opp = t[t[\"good\"]].groupby(\"band\")[\"approved\"].mean()",
+        "    return pd.DataFrame({\"rows\": rows, \"selection\": sel, \"opportunity\": opp}).round(2)",
+        "",
+        "print(report(test))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "              rows  selection  opportunity",
+        "band                                      ",
+        "30 and above    95       0.86         0.98",
+        "under 30        25       0.40         0.75"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Bias usually comes from the data: past decisions, different base rates, few rows for a group, or proxy columns.",
+  "Selection rate per group = share who get the yes; the four-fifths rule warns when lower / higher is below 0.8.",
+  "Equal opportunity compares only the people who deserve the yes: the approved share of good borrowers (recall) per group.",
+  "Similar accuracy per group can hide very different mistakes; always cut the test predictions by group.",
+  "Dropping the sensitive column does not remove bias when other columns stand in for it; measure, change, measure again."
+ ],
+ "recap": [
+  "Fairness checks cut the test predictions by group and compare selection rates and recall of the good outcome.",
+  "The group column is kept aside for measuring, even when the model does not use it.",
+  "The numbers show a problem; people decide the fix (data, features, thresholds) and its trade-offs."
+ ]
+}

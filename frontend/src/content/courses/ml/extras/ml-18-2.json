@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-18-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Make the group column from the data (np.where or pd.cut on age, a plan column) and keep it aside from X.",
+   "Selection rate per group: mean of the yes decisions in each group. Ratio lower / higher below 0.8 fails the four-fifths rule.",
+   "Equal opportunity: among rows whose real outcome deserves the yes, the yes share per group (recall per group).",
+   "Look up the group of test rows by index: table.loc[X_test.index, column].",
+   "Proxies: a column strongly correlated with the group carries it into the model."
+  ],
+  "syntax": [
+   {
+    "code": "shop = pd.DataFrame({\"city\": [\"A\", \"A\", \"B\", \"B\"], \"offered\": [1, 0, 1, 1]})\nshare = shop.groupby(\"city\")[\"offered\"].mean()\nfour_fifths = share.min() / share.max()\n",
+    "note": "Selection rate per group and the four-fifths ratio, on a tiny table."
+   },
+   {
+    "code": "group_of_test = table.loc[X_part.index, \"region\"].to_numpy()\nyes = model.predict(X_part) == 1\n",
+    "note": "The group of each test row, in the same order as the predictions."
+   },
+   {
+    "code": "deserving = real_part == 1\nfor g in [\"north\", \"south\"]:\n    m = (group_of_test == g) & deserving\n    print(g, yes[m].mean())\n",
+    "note": "Equal opportunity: the yes share among the rows that deserve it, per group."
+   },
+   {
+    "code": "# fairlearn, to read only (not in the browser):\n# from fairlearn.metrics import MetricFrame, selection_rate\n# frame = MetricFrame(metrics=selection_rate, y_true=truth, y_pred=decisions, sensitive_features=groups)\n# frame.by_group\n",
+    "note": "The fairlearn library builds the same per-group tables."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Removing the group column and calling the model fair.",
+    "fix": "Keep the group aside, measure per-group rates on the test rows; proxies carry the group in."
+   },
+   {
+    "mistake": "Comparing only accuracy per group.",
+    "fix": "Also compare selection rate and recall of the good outcome per group."
+   },
+   {
+    "mistake": "Using the group column of the whole file in file order for shuffled test rows.",
+    "fix": "Look it up by index with .loc[X_test.index, column]."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A loan model approves 45 of 60 older applicants and 12 of 30 young ones. What is the four-fifths ratio?",
+   "options": [
+    "0.53",
+    "0.75",
+    "0.40",
+    "1.88"
+   ],
+   "answer": 0,
+   "explain": "Selection rates are 45 / 60 = 0.75 and 12 / 30 = 0.40. Lower / higher = 0.40 / 0.75 = 0.53, below 0.8, so the rule warns."
+  },
+  {
+   "q": "What does equal opportunity compare between groups?",
+   "options": [
+    "The share of each group in the data",
+    "The accuracy of each group",
+    "Among people who deserve the yes, the share who get it"
+   ],
+   "answer": 2,
+   "explain": "It is recall of the good outcome per group: of the borrowers who really paid back, how many were approved, in each group."
+  },
+  {
+   "q": "A model does not use age, yet young applicants are approved far less. What is the most likely reason?",
+   "options": [
+    "The model secretly reads the age column",
+    "Other columns, like years in the job, act as proxies for age",
+    "LogisticRegression always favours older people",
+    "The test split was too small"
+   ],
+   "answer": 1,
+   "explain": "Years in the job is strongly tied to age, so the model can rebuild the age band from it. Dropping a column does not remove the information."
+  },
+  {
+   "q": "Two groups have accuracy 0.78 and 0.76. What can you conclude about fairness?",
+   "options": [
+    "Nothing yet: the kinds of mistakes may still differ a lot by group",
+    "The model is fair",
+    "The model is unfair"
+   ],
+   "answer": 0,
+   "explain": "Similar accuracy can hide one group getting many more false rejections. Check selection rate and recall per group."
+  },
+  {
+   "q": "Where should per-group fairness numbers be measured?",
+   "options": [
+    "On the training rows",
+    "On all rows together",
+    "On the test rows, like every other score",
+    "On the rows of the smaller group only"
+   ],
+   "answer": 2,
+   "explain": "Training numbers are too hopeful. The model's decisions on unseen applicants are what people will meet."
+  }
+ ]
+}

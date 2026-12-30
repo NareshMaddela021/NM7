@@ -1,0 +1,837 @@
+{
+ "id": "ml-20-3",
+ "course": "ml",
+ "chapter": 20,
+ "n": 3,
+ "title": "Project - telecom churn",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a churn model end to end: first look, numbers and plan in one ColumnTransformer, models by CV AUC, class weights, a ranked call list, a threshold from an offer's profit, one test.",
+ "words": [
+  {
+   "te": "వినియోగదారు వెళ్ళిపోవడం",
+   "en": "churn",
+   "meaning": "A customer stops using the service and leaves; churned = 1 in churn.csv."
+  },
+  {
+   "te": "నిలుపుకునే బృందం",
+   "en": "retention team",
+   "meaning": "The people who call customers at risk and offer them a reason to stay."
+  },
+  {
+   "te": "కాల్ చేయాల్సిన జాబితా",
+   "en": "call list",
+   "meaning": "Customers ranked by their chance of leaving, highest first; the team calls from the top."
+  },
+  {
+   "te": "మొదటి K లో ఖచ్చితత్వం",
+   "en": "precision at K",
+   "meaning": "Of the K customers called, the share who were really leaving."
+  },
+  {
+   "te": "ఆఫర్ లాభం",
+   "en": "profit of an offer",
+   "meaning": "Value of the leavers kept minus the cost of every offer given: TP * value - (TP + FP) * cost."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Who will leave Sitara Telecom?",
+   "text": "A customer who leaves (వినియోగదారు వెళ్ళిపోవడం, churn) takes their monthly bill with them, and winning a new customer costs far more than keeping one. Sitara Telecom wants a list of customers likely to leave, so its నిలుపుకునే బృందం (retention team) can call them with an offer. This project builds that model on churn.csv. First look: about a quarter of the customers leave, prepaid customers more than postpaid, and more complaints mean more leaving. Those are the signals the model will learn.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(3)",
+    "n = 400",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+    "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+    "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+    "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+    "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+    "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+    "",
+    "print(\"churn rate:\", round(churn[\"churned\"].mean(), 2))",
+    "print(\"by plan:\", churn.groupby(\"plan\")[\"churned\"].mean().round(2).to_dict())",
+    "print(\"by complaints:\", churn.groupby(\"complaints\")[\"churned\"].mean().round(2).to_dict())",
+    "print(\"blank data_gb:\", int(churn[\"data_gb\"].isna().sum()))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "churn rate: 0.24",
+    "by plan: {'postpaid': 0.17, 'prepaid': 0.28}",
+    "by complaints: {0: 0.12, 1: 0.28, 2: 0.4, 3: 0.58, 4: 0.75, 5: 1.0}",
+    "blank data_gb: 15"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(3)",
+        "n = 400",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+        "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+        "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+        "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+        "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+        "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+        "",
+        "print(\"churn rate:\", round(churn[\"churned\"].mean(), 2))",
+        "print(\"by plan:\", churn.groupby(\"plan\")[\"churned\"].mean().round(2).to_dict())",
+        "print(\"by complaints:\", churn.groupby(\"complaints\")[\"churned\"].mean().round(2).to_dict())",
+        "print(\"blank data_gb:\", int(churn[\"data_gb\"].isna().sum()))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "churn rate: 0.24",
+        "by plan: {'postpaid': 0.17, 'prepaid': 0.28}",
+        "by complaints: {0: 0.12, 1: 0.28, 2: 0.4, 3: 0.58, 4: 0.75, 5: 1.0}",
+        "blank data_gb: 15"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Numbers and the plan in one ColumnTransformer",
+   "text": "churn.csv mixes numbers with a text column, plan. Line by line: nums lists the four number columns; make(model) builds a ColumnTransformer (2.6) that sends the numbers through a median imputer and a scaler, and plan through a OneHotEncoder (2.4), then puts the model after it. One function means every model gets exactly the same preparation, which keeps comparisons fair (11.5). After fitting on the training rows, get_feature_names_out shows what the model sees: four scaled numbers and one 0/1 column per plan.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(3)",
+    "n = 400",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+    "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+    "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+    "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+    "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+    "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+    "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+    "",
+    "def make(model):",
+    "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+    "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+    "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "pipe = make(LogisticRegression()).fit(X_train, y_train)",
+    "print(list(pipe.named_steps[\"prep\"].get_feature_names_out()))",
+    "print(\"test accuracy:\", round(pipe.score(X_test, y_test), 2))"
+   ],
+   "newLine": 27,
+   "answer": [
+    "['num__tenure_months', 'num__monthly_bill', 'num__data_gb', 'num__complaints', 'plan__plan_postpaid', 'plan__plan_prepaid']",
+    "test accuracy: 0.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(3)",
+        "n = 400",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+        "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+        "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+        "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+        "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+        "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+        "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+        "",
+        "def make(model):",
+        "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+        "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+        "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "pipe = make(LogisticRegression()).fit(X_train, y_train)",
+        "print(list(pipe.named_steps[\"prep\"].get_feature_names_out()))",
+        "print(\"test accuracy:\", round(pipe.score(X_test, y_test), 2))"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['num__tenure_months', 'num__monthly_bill', 'num__data_gb', 'num__complaints', 'plan__plan_postpaid', 'plan__plan_prepaid']",
+        "test accuracy: 0.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: line, forest or boosting?",
+   "text": "Three candidates through the same make(): logistic regression, a random forest (10.3) and gradient boosting (10.5). cross_val_score with one StratifiedKFold and scoring=\"roc_auc\" scores each on the training rows only. AUC fits churn work: the team calls customers in order of risk, so the ranking matters more than one cut. The highest mean wins and is then tested once. Boosting and forests can follow bends a line cannot, but with a smooth risk like this the line holds its own; the numbers decide, not habit.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(3)",
+    "n = 400",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+    "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+    "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+    "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+    "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+    "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+    "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+    "",
+    "def make(model):",
+    "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+    "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+    "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+    "",
+    "from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+    "models = {\"logistic\": LogisticRegression(), \"forest\": RandomForestClassifier(n_estimators=50, max_depth=4, random_state=0),",
+    "          \"boosting\": GradientBoostingClassifier(n_estimators=50, max_depth=2, random_state=0)}",
+    "for name, m in models.items():",
+    "    print(name, \"CV AUC:\", round(cross_val_score(make(m), X_train, y_train, cv=cv, scoring=\"roc_auc\").mean(), 3))"
+   ],
+   "newLine": 27,
+   "answer": [
+    "logistic CV AUC: 0.768",
+    "forest CV AUC: 0.694",
+    "boosting CV AUC: 0.71"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(3)",
+        "n = 400",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+        "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+        "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+        "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+        "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+        "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+        "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+        "",
+        "def make(model):",
+        "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+        "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+        "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+        "",
+        "from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+        "models = {\"logistic\": LogisticRegression(), \"forest\": RandomForestClassifier(n_estimators=50, max_depth=4, random_state=0),",
+        "          \"boosting\": GradientBoostingClassifier(n_estimators=50, max_depth=2, random_state=0)}",
+        "for name, m in models.items():",
+        "    print(name, \"CV AUC:\", round(cross_val_score(make(m), X_train, y_train, cv=cv, scoring=\"roc_auc\").mean(), 3))"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "logistic CV AUC: 0.768",
+        "forest CV AUC: 0.694",
+        "boosting CV AUC: 0.71"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: a call list and the profit of an offer",
+   "text": "The team can call 20 customers a day. Line by line: predict_proba gives each test customer a chance of leaving; np.argsort(...)[::-1][:20] keeps the 20 highest (5.4); summing their real labels counts the leavers reached. Calling at random would reach only about the churn rate. Then money: an offer costs 300 rupees, and a leaver kept is worth 2000. profit = TP * 2000 - (TP + FP) * 300 for each threshold. In a real project you choose that threshold on validation rows (as the practice does) and test it once.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(3)",
+    "n = 400",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+    "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+    "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+    "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+    "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+    "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+    "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+    "",
+    "def make(model):",
+    "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+    "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+    "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "pipe = make(LogisticRegression()).fit(X_train, y_train)",
+    "proba = pipe.predict_proba(X_test)[:, 1]",
+    "top = np.argsort(proba)[::-1][:20]",
+    "print(\"leavers in the top 20:\", int(y_test.to_numpy()[top].sum()), \"random 20 would reach about:\", round(20 * y_test.mean(), 1))",
+    "for t in [0.2, 0.4, 0.6]:",
+    "    flag = proba >= t",
+    "    tp = int((flag & (y_test.to_numpy() == 1)).sum())",
+    "    print(\"threshold\", t, \"offers:\", int(flag.sum()), \"profit:\", tp * 2000 - int(flag.sum()) * 300)"
+   ],
+   "newLine": 27,
+   "answer": [
+    "leavers in the top 20: 14 random 20 would reach about: 4.8",
+    "threshold 0.2 offers: 44 profit: 32800",
+    "threshold 0.4 offers: 17 profit: 18900",
+    "threshold 0.6 offers: 2 profit: 3400"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(3)",
+        "n = 400",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+        "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+        "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+        "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+        "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+        "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+        "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+        "",
+        "def make(model):",
+        "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+        "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+        "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "pipe = make(LogisticRegression()).fit(X_train, y_train)",
+        "proba = pipe.predict_proba(X_test)[:, 1]",
+        "top = np.argsort(proba)[::-1][:20]",
+        "print(\"leavers in the top 20:\", int(y_test.to_numpy()[top].sum()), \"random 20 would reach about:\", round(20 * y_test.mean(), 1))",
+        "for t in [0.2, 0.4, 0.6]:",
+        "    flag = proba >= t",
+        "    tp = int((flag & (y_test.to_numpy() == 1)).sum())",
+        "    print(\"threshold\", t, \"offers:\", int(flag.sum()), \"profit:\", tp * 2000 - int(flag.sum()) * 300)"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "leavers in the top 20: 14 random 20 would reach about: 4.8",
+        "threshold 0.2 offers: 44 profit: 32800",
+        "threshold 0.4 offers: 17 profit: 18900",
+        "threshold 0.6 offers: 2 profit: 3400"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What do balanced weights change?",
+   "text": "Leavers are the rarer class here. LogisticRegression(class_weight=\"balanced\") (5.5) makes each missed leaver count more during training. Both models below are scored on the same test customers at the usual 0.5 cut. Guess before you run: what happens to recall and to precision?",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(3)",
+    "n = 400",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+    "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+    "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+    "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+    "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+    "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+    "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+    "",
+    "def make(model):",
+    "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+    "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+    "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+    "",
+    "from sklearn.metrics import precision_score, recall_score",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "for w in [None, \"balanced\"]:",
+    "    pred = make(LogisticRegression(class_weight=w)).fit(X_train, y_train).predict(X_test)",
+    "    print(w, \"precision:\", round(precision_score(y_test, pred), 2), \"recall:\", round(recall_score(y_test, pred), 2))"
+   ],
+   "newLine": 27,
+   "answer": [
+    "None precision: 0.75 recall: 0.25",
+    "balanced precision: 0.57 recall: 0.88"
+   ],
+   "guess": {
+    "question": "Compared with the plain model, the balanced one has...",
+    "options": [
+     "Higher precision and lower recall",
+     "Higher recall and lower precision",
+     "Exactly the same scores"
+    ],
+    "answer": 1,
+    "explain": "Balanced weights push the model to flag more customers as leavers. It catches more of the real leavers (recall up) but more of its warnings are wrong (precision down). Whether that is good depends on the cost of a call and of a lost customer."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(3)",
+        "n = 400",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+        "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+        "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+        "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+        "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+        "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+        "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+        "",
+        "def make(model):",
+        "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+        "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+        "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+        "",
+        "from sklearn.metrics import precision_score, recall_score",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "for w in [None, \"balanced\"]:",
+        "    pred = make(LogisticRegression(class_weight=w)).fit(X_train, y_train).predict(X_test)",
+        "    print(w, \"precision:\", round(precision_score(y_test, pred), 2), \"recall:\", round(recall_score(y_test, pred), 2))"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(3)",
+        "n = 400",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+        "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+        "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+        "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+        "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+        "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+        "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+        "",
+        "def make(model):",
+        "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+        "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+        "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+        "",
+        "from sklearn.metrics import precision_score, recall_score",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "for w in [None, \"balanced\"]:",
+        "    pred = make(LogisticRegression(class_weight=w)).fit(X_train, y_train).predict(X_test)",
+        "    print(w, \"precision:\", round(precision_score(y_test, pred), 2), \"recall:\", round(recall_score(y_test, pred), 2))"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "None precision: 0.75 recall: 0.25",
+        "balanced precision: 0.57 recall: 0.88"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: get_dummies on each part separately",
+   "text": "Sneha one-hot encodes the plan with pd.get_dummies on the training rows, and again on this week's new customers. This week everyone new happens to be prepaid, so the new table has one plan column instead of two, and the model either fails or reads the wrong columns. The fix is the OneHotEncoder inside the Pipeline: it learns the plans from the training rows once, always makes the same columns, and handle_unknown=\"ignore\" turns an unseen plan into zeros instead of an error.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(3)",
+    "n = 400",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+    "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+    "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+    "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+    "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+    "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+    "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+    "",
+    "def make(model):",
+    "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+    "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+    "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "new = X_test[X_test[\"plan\"] == \"prepaid\"].head(3)",
+    "print(\"train columns:\", list(pd.get_dummies(X_train, columns=[\"plan\"]).columns[-2:]))",
+    "print(\"new columns:\", list(pd.get_dummies(new, columns=[\"plan\"]).columns[-1:]))",
+    "pipe = make(LogisticRegression()).fit(X_train, y_train)",
+    "print(\"Pipeline columns for new rows:\", pipe.named_steps[\"prep\"].transform(new).shape[1])"
+   ],
+   "newLine": 27,
+   "answer": [
+    "train columns: ['plan_postpaid', 'plan_prepaid']",
+    "new columns: ['plan_prepaid']",
+    "Pipeline columns for new rows: 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(3)",
+        "n = 400",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+        "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+        "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+        "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+        "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+        "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+        "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+        "",
+        "def make(model):",
+        "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+        "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+        "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "new = X_test[X_test[\"plan\"] == \"prepaid\"].head(3)",
+        "print(\"train columns:\", list(pd.get_dummies(X_train, columns=[\"plan\"]).columns[-2:]))",
+        "print(\"new columns:\", list(pd.get_dummies(new, columns=[\"plan\"]).columns[-1:]))",
+        "pipe = make(LogisticRegression()).fit(X_train, y_train)",
+        "print(\"Pipeline columns for new rows:\", pipe.named_steps[\"prep\"].transform(new).shape[1])"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train columns: ['plan_postpaid', 'plan_prepaid']",
+        "new columns: ['plan_prepaid']",
+        "Pipeline columns for new rows: 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Project: telecom churn",
+   "text": "The whole project: first look (churn rate, by plan, by complaints); drop duplicates; numbers imputed and scaled and the plan one-hot encoded in one ColumnTransformer; models compared by cross-validated AUC with the same preparation; class weights and a threshold chosen on validation rows from the profit of an offer; one honest test; and a ranked call list for the retention team. The program scores three new customers: a new prepaid customer with complaints is at the top of the list.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(3)",
+    "n = 400",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+    "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+    "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+    "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+    "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+    "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+    "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+    "",
+    "def make(model):",
+    "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+    "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+    "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "pipe = make(LogisticRegression(class_weight=\"balanced\")).fit(X_train, y_train)",
+    "new = pd.DataFrame({\"tenure_months\": [3, 40, 12], \"monthly_bill\": [899, 399, 599], \"data_gb\": [10, np.nan, 25],",
+    "                    \"complaints\": [2, 0, 1], \"plan\": [\"prepaid\", \"postpaid\", \"prepaid\"]})",
+    "new[\"chance\"] = pipe.predict_proba(new).round(2)[:, 1]",
+    "print(new.sort_values(\"chance\", ascending=False)[[\"tenure_months\", \"complaints\", \"plan\", \"chance\"]].to_string(index=False))"
+   ],
+   "newLine": 27,
+   "answer": [
+    " tenure_months  complaints     plan  chance",
+    "             3           2  prepaid    0.94",
+    "            12           1  prepaid    0.76",
+    "            40           0 postpaid    0.11"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(3)",
+        "n = 400",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, n), \"monthly_bill\": r.randint(15, 120, n) * 10 - 1,",
+        "                      \"data_gb\": r.randint(1, 61, n).astype(float), \"complaints\": np.minimum(r.poisson(0.8, n), 5),",
+        "                      \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\")})",
+        "z = (-0.7 - churn[\"tenure_months\"] / 20 + 0.9 * churn[\"complaints\"]",
+        "     + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5) + (churn[\"monthly_bill\"] - 600) / 700)",
+        "churn[\"churned\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 15, replace=False), \"data_gb\"] = np.nan   # the usage meter failed",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "nums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]",
+        "X, y = churn[nums + [\"plan\"]], churn[\"churned\"]",
+        "",
+        "def make(model):",
+        "    prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), nums),",
+        "                              (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])",
+        "    return Pipeline([(\"prep\", prep), (\"model\", model)])",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "pipe = make(LogisticRegression(class_weight=\"balanced\")).fit(X_train, y_train)",
+        "new = pd.DataFrame({\"tenure_months\": [3, 40, 12], \"monthly_bill\": [899, 399, 599], \"data_gb\": [10, np.nan, 25],",
+        "                    \"complaints\": [2, 0, 1], \"plan\": [\"prepaid\", \"postpaid\", \"prepaid\"]})",
+        "new[\"chance\"] = pipe.predict_proba(new).round(2)[:, 1]",
+        "print(new.sort_values(\"chance\", ascending=False)[[\"tenure_months\", \"complaints\", \"plan\", \"chance\"]].to_string(index=False))"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        " tenure_months  complaints     plan  chance",
+        "             3           2  prepaid    0.94",
+        "            12           1  prepaid    0.76",
+        "            40           0 postpaid    0.11"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Look at the churn rate by plan and by complaints before modelling: they are the strongest signals.",
+  "Prepare numbers (impute, scale) and the plan (OneHotEncoder) in one ColumnTransformer inside the Pipeline, the same for every model.",
+  "Compare models by cross-validated AUC on the training rows; the call list depends on the ranking.",
+  "A team that can call only K customers needs precision at K, not accuracy.",
+  "Choose class weights and the threshold on validation rows from the money: the value of a kept customer and the cost of an offer."
+ ],
+ "recap": [
+  "A churn project turns customer rows into a ranked call list.",
+  "Same preparation for every model, choices on training or validation rows, one honest test.",
+  "The threshold comes from the profit of the offer, and the model must beat offering to everyone."
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-19-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Request and response are JSON text: json.loads(text) gives a dict, json.dumps(d) gives text with double quotes.",
+   "One row for the model: pd.DataFrame([d])[feature_cols] (the list makes one row; the columns fix the order and drop extras).",
+   "Validate before predicting: missing (d.get(c) is None), type (int or float, not bool), category in the training set.",
+   "Answer 200 with the prediction, 422 with a list of errors; add warnings for values outside the training range.",
+   "On a server: FastAPI + pydantic + uvicorn; load the saved model once at start, add a /health endpoint."
+  ],
+  "syntax": [
+   {
+    "code": "import json\n\nask = json.loads('{\"tenure_months\": 14, \"plan\": \"prepaid\"}')\nprint(ask[\"tenure_months\"] * 2)\nreply = json.dumps({\"risk\": 0.27, \"ok\": True})\nprint(reply)\n",
+    "note": "Text to dict and back. json.dumps writes true, false and null the JSON way."
+   },
+   {
+    "code": "one = pd.DataFrame([ask])[feature_cols]\nscore = pipe.predict_proba(one)[0, 1]\n",
+    "note": "A dict becomes a one-row table with the training columns in the training order."
+   },
+   {
+    "code": "def bad_fields(ask, number_cols):\n    out = []\n    for c in number_cols:\n        v = ask.get(c)\n        if v is None:\n            out.append(f\"missing: {c}\")\n        elif isinstance(v, bool) or not isinstance(v, (int, float)):\n            out.append(f\"not a number: {c}\")\n    return out\n",
+    "note": "A validation helper: an empty list means the request is usable."
+   },
+   {
+    "code": "# server code to read (pip install fastapi uvicorn; not in the browser)\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel\n\napi = FastAPI()\n\nclass Customer(BaseModel):\n    tenure_months: int\n    plan: str\n\n@api.post(\"/score\")\ndef score(c: Customer):\n    return {\"risk\": 0.27}\n# run: uvicorn main:api --reload\n",
+    "note": "FastAPI turns a typed function into an endpoint and answers 422 by itself when a field has the wrong type."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending the model a plain list of values in whatever order the app uses.",
+    "fix": "Build pd.DataFrame([request])[cols] so the columns are matched by name."
+   },
+   {
+    "mistake": "Trusting the request: an unknown or lower-case category gives a quiet wrong answer with handle_unknown=\"ignore\".",
+    "fix": "Check categories against the training data and answer 422 with the known values."
+   },
+   {
+    "mistake": "Training (or loading) the model inside the request function.",
+    "fix": "Load it once when the server starts; each request only calls predict."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does json.loads('{\"bedrooms\": 2}') give?",
+   "options": [
+    "The text unchanged",
+    "A Python dict with the key bedrooms and the number 2",
+    "A one-row DataFrame",
+    "A JSON file on disk"
+   ],
+   "answer": 1,
+   "explain": "json.loads parses JSON text into Python objects: an object becomes a dict, numbers stay numbers. json.dumps goes the other way."
+  },
+  {
+   "q": "A request has bedrooms set to \"two\". Which answer should the API give?",
+   "options": [
+    "200 with a price, treating it as 0",
+    "422 with the error not a number: bedrooms",
+    "500, because the model crashed"
+   ],
+   "answer": 1,
+   "explain": "The request is understood but its content is not usable. Checking types first gives a clear 422 instead of a crash or a made-up value."
+  },
+  {
+   "q": "Why build the model's row with pd.DataFrame([request])[cols]?",
+   "options": [
+    "It is faster than a list",
+    "It rounds the numbers",
+    "Columns are matched by name in the training order, and extra keys are dropped",
+    "It removes missing values"
+   ],
+   "answer": 2,
+   "explain": "A request's keys can come in any order. Selecting cols makes the row exactly like X at training time."
+  },
+  {
+   "q": "Where should the trained model be loaded in a prediction API?",
+   "options": [
+    "Once, when the server starts",
+    "Inside the predict function, for every request",
+    "In the phone app"
+   ],
+   "answer": 0,
+   "explain": "Loading or training per request is slow and can even give different models. Load once, then each request is just a predict call."
+  },
+  {
+   "q": "A request asks about a 3,500 sqft flat; the training flats were 550 to 2,000 sqft. What is a good response?",
+   "options": [
+    "Refuse with 404",
+    "Answer, and add a warning that the area is outside the training range",
+    "Answer as usual with no note",
+    "Change the area to 2,000"
+   ],
+   "answer": 1,
+   "explain": "The model can still answer, but it is stretching beyond what it learnt. A warning lets the person judge the number; refusing real flats is unhelpful."
+  }
+ ]
+}

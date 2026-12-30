@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-20-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Answer in three parts: what it is, why it matters, one example or number from your own project.",
+   "Overfitting: big train-test gap. Bias: too simple. Variance: too sensitive. Choose flexibility on validation rows.",
+   "Leakage: information not available at prediction time; split first, fit every step on training rows.",
+   "Metric from the cost of mistakes; with imbalance use recall, precision, F1 or PR AUC, stratify, class weights, a moved threshold.",
+   "Ridge shrinks, Lasso zeroes; bagging cuts variance, boosting cuts bias; scale before k-means and PCA."
+  ],
+  "syntax": [
+   {
+    "code": "hit = guess_flags & true_flags           # both True\nfalse_alarm = guess_flags & ~true_flags\n",
+    "note": "True/False masks: the building blocks of TP, FP, FN, TN."
+   },
+   {
+    "code": "gaps = np.linalg.norm(points - query, axis=1)\nclosest = np.argsort(gaps)[:3]\n",
+    "note": "All distances at once, then the nearest positions."
+   },
+   {
+    "code": "prob = 1 / (1 + np.exp(-(M @ coef + bias)))\ngrad = M.T @ (prob - target) / len(target)\n",
+    "note": "Vectorised sigmoid and log-loss gradient (no factor 2)."
+   },
+   {
+    "code": "chunks = np.array_split(np.random.RandomState(7).permutation(n_rows), 4)\n",
+    "note": "Shuffled positions cut into folds for cross-validation by hand."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Answering \"accuracy\" for every metric question.",
+    "fix": "Ask what each mistake costs and how rare the positive class is."
+   },
+   {
+    "mistake": "Updating w before working out the gradient for b.",
+    "fix": "Work out every gradient from the old values, then update all."
+   },
+   {
+    "mistake": "Scaling a new row with its own mean in k-NN.",
+    "fix": "Scale it with the mean and std of the rows you compare it with."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Train accuracy 0.99, test accuracy 0.71. What is the best first answer in an interview?",
+   "options": [
+    "The model underfits",
+    "The model overfits: it has high variance; try a simpler model, regularisation or more data",
+    "The test set is wrong",
+    "Use accuracy on the training rows instead"
+   ],
+   "answer": 1,
+   "explain": "A big gap between train and test is the sign of overfitting (high variance)."
+  },
+  {
+   "q": "Which is the clearest example of data leakage?",
+   "options": [
+    "Using StandardScaler inside a Pipeline",
+    "Stratifying the split",
+    "Filling blanks with the mean of all rows, test rows included, before the split",
+    "Using five folds instead of ten"
+   ],
+   "answer": 2,
+   "explain": "The fill value then carries information from the test rows into training."
+  },
+  {
+   "q": "Only 2 percent of loans default. Which metric is most useful?",
+   "options": [
+    "Accuracy",
+    "Recall and precision of the defaulters (or PR AUC)",
+    "Training log loss",
+    "The number of trees"
+   ],
+   "answer": 1,
+   "explain": "A model that says no default for everyone gets 98 percent accuracy and is useless. Recall and precision of the rare class show the truth."
+  },
+  {
+   "q": "Bagging and boosting both combine trees. What is the key difference?",
+   "options": [
+    "Bagging averages independent deep trees (cuts variance); boosting adds small trees that fix earlier errors (cuts bias)",
+    "Bagging needs scaling and boosting does not",
+    "Boosting trains trees in parallel",
+    "They are two names for the same thing"
+   ],
+   "answer": 0,
+   "explain": "Parallel averaging of bootstrap trees versus sequential correction."
+  },
+  {
+   "q": "PCA on raw columns says PC1 keeps 100 percent of the variance. Most likely reason?",
+   "options": [
+    "The data is one-dimensional",
+    "One column (say salary in rupees) has a huge spread and was not scaled",
+    "PCA always gives 100 percent to PC1",
+    "k-means was run first"
+   ],
+   "answer": 1,
+   "explain": "PCA follows variance; an unscaled large-unit column takes all of it. Standardise first."
+  }
+ ]
+}

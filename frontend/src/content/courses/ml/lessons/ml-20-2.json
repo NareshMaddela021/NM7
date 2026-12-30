@@ -1,0 +1,794 @@
+{
+ "id": "ml-20-2",
+ "course": "ml",
+ "chapter": 20,
+ "n": 2,
+ "title": "Project - loan default model",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a loan default model end to end: first look, cleaning before the split, a ratio feature, an imputer Pipeline, model choice by CV AUC, a cost-based threshold, one test, new applicants.",
+ "words": [
+  {
+   "te": "మొదటి నుంచి చివరి వరకు ప్రాజెక్ట్",
+   "en": "end-to-end project",
+   "meaning": "One piece of work that goes from the raw file to decisions on new rows: look, clean, feature, split, model, threshold, test, use."
+  },
+  {
+   "te": "అప్పు చెల్లించకపోవడం",
+   "en": "default",
+   "meaning": "A borrower who does not pay the loan back; the positive class (1) in loans.csv."
+  },
+  {
+   "te": "అప్పు-ఆదాయ నిష్పత్తి",
+   "en": "loan to income ratio",
+   "meaning": "loan_lakh / income_lakh: how heavy the loan is for this person."
+  },
+  {
+   "te": "తప్పుల ఖర్చు",
+   "en": "cost of mistakes",
+   "meaning": "What a false negative and a false positive each cost in money; it decides the threshold."
+  },
+  {
+   "te": "తర్వాత మాత్రమే తెలిసే కాలమ్",
+   "en": "post-outcome column",
+   "meaning": "A column known only after the result (like missed EMIs): using it is target leakage."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A lending app needs a yes or a no",
+   "text": "A lending app gets hundreds of personal loan applications a day. If it lends to someone who never pays back (చెల్లించకపోవడం, a default), it loses the money. If it refuses a good applicant, it loses a customer. This project builds a default model on loans.csv from start to finish, using everything from Chapters 1 to 11. Step one is always a first look (2.1): how many rows, how many copies, how many blanks, and how common defaults are. The program builds 300 made-up applicants with five copied rows and 12 blank years_employed cells, then counts them.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(1)",
+    "n = 300",
+    "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+    "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+    "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+    "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+    "",
+    "print(\"rows:\", len(loans))",
+    "print(\"duplicates:\", int(loans.duplicated().sum()))",
+    "print(\"missing years_employed:\", int(loans[\"years_employed\"].isna().sum()))",
+    "print(\"default rate:\", round(loans.drop_duplicates()[\"defaulted\"].mean(), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "rows: 305",
+    "duplicates: 5",
+    "missing years_employed: 12",
+    "default rate: 0.43"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(1)",
+        "n = 300",
+        "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+        "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+        "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+        "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+        "",
+        "print(\"rows:\", len(loans))",
+        "print(\"duplicates:\", int(loans.duplicated().sum()))",
+        "print(\"missing years_employed:\", int(loans[\"years_employed\"].isna().sum()))",
+        "print(\"default rate:\", round(loans.drop_duplicates()[\"defaulted\"].mean(), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows: 305",
+        "duplicates: 5",
+        "missing years_employed: 12",
+        "default rate: 0.43"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Clean, add a feature, split",
+   "text": "Line by line: drop_duplicates() removes the copies before the split, so no applicant sits in both train and test (2.7). loan_to_income is a new feature (12.1): a 10 lakh loan is heavy on a 4 lakh income and light on 25 lakh. The split keeps 25 percent of the rows for the final test, and stratify=y keeps the default rate the same in both parts (1.4). The defaulters' mean ratio is much higher than the payers', a first sign the new column will help. The blank years_employed cells stay blank: the imputer in the Pipeline fills them later, from the training rows only.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(1)",
+    "n = 300",
+    "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+    "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+    "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+    "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = loans.drop_duplicates()",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+    "X, y = loans[cols], loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "print(\"train rows:\", len(X_train), \"test rows:\", len(X_test))",
+    "print(\"mean ratio by class:\", loans.groupby(\"defaulted\")[\"loan_to_income\"].mean().round(2).to_dict())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "train rows: 225 test rows: 75",
+    "mean ratio by class: {0: 1.05, 1: 2.1}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(1)",
+        "n = 300",
+        "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+        "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+        "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+        "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = loans.drop_duplicates()",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+        "X, y = loans[cols], loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "print(\"train rows:\", len(X_train), \"test rows:\", len(X_test))",
+        "print(\"mean ratio by class:\", loans.groupby(\"defaulted\")[\"loan_to_income\"].mean().round(2).to_dict())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train rows: 225 test rows: 75",
+        "mean ratio by class: {0: 1.05, 1: 2.1}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: choose the model by cross-validation",
+   "text": "Two candidates, both Pipelines that start with SimpleImputer(strategy=\"median\") (2.2, 2.6): a logistic regression after a scaler (Chapter 5) and a random forest (10.3), which needs no scaler. cross_val_score runs 5-fold stratified cross-validation on the training rows only, with AUC as the score because the credit team will set its own threshold later (6.4, 11.1). The model with the higher mean wins; only then is it fitted on all training rows and scored once on the test rows. Here the simple line wins: on small data with a smooth risk, it often does.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(1)",
+    "n = 300",
+    "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+    "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+    "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+    "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = loans.drop_duplicates()",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+    "X, y = loans[cols], loans[\"defaulted\"]",
+    "from sklearn.ensemble import RandomForestClassifier",
+    "from sklearn.metrics import roc_auc_score",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "forest = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"model\", RandomForestClassifier(n_estimators=50, max_depth=4, random_state=0))])",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+    "for name, m in [(\"logistic\", pipe), (\"forest\", forest)]:",
+    "    print(name, \"CV AUC:\", round(cross_val_score(m, X_train, y_train, cv=cv, scoring=\"roc_auc\").mean(), 3))",
+    "pipe.fit(X_train, y_train)",
+    "print(\"test AUC:\", round(roc_auc_score(y_test, pipe.predict_proba(X_test)[:, 1]), 3))"
+   ],
+   "newLine": 22,
+   "answer": [
+    "logistic CV AUC: 0.883",
+    "forest CV AUC: 0.848",
+    "test AUC: 0.828"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(1)",
+        "n = 300",
+        "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+        "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+        "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+        "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = loans.drop_duplicates()",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+        "X, y = loans[cols], loans[\"defaulted\"]",
+        "from sklearn.ensemble import RandomForestClassifier",
+        "from sklearn.metrics import roc_auc_score",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "forest = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"model\", RandomForestClassifier(n_estimators=50, max_depth=4, random_state=0))])",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)",
+        "for name, m in [(\"logistic\", pipe), (\"forest\", forest)]:",
+        "    print(name, \"CV AUC:\", round(cross_val_score(m, X_train, y_train, cv=cv, scoring=\"roc_auc\").mean(), 3))",
+        "pipe.fit(X_train, y_train)",
+        "print(\"test AUC:\", round(roc_auc_score(y_test, pipe.predict_proba(X_test)[:, 1]), 3))"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "logistic CV AUC: 0.883",
+        "forest CV AUC: 0.848",
+        "test AUC: 0.828"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: a threshold from the cost of mistakes",
+   "text": "A missed defaulter (false negative) loses the lender about 5 lakh; a refused good applicant (false positive) loses about 1 lakh of profit. So the cut should not be 0.5 (6.1, 6.3). Line by line: a 60/20/20 split keeps validation rows for choosing; the loop tries thresholds 0.1 to 0.9 on validation rows and adds up FN * 5 + FP * 1; min picks the cheapest. Because a miss costs five times more, the cheapest cut is low: the app refuses more people to avoid defaults. The test rows only report the cost at that cut.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(1)",
+    "n = 300",
+    "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+    "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+    "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+    "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = loans.drop_duplicates()",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+    "X, y = loans[cols], loans[\"defaulted\"]",
+    "from sklearn.metrics import confusion_matrix",
+    "",
+    "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)",
+    "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=42, stratify=y_rest)",
+    "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "pipe.fit(X_train, y_train)",
+    "",
+    "def cost(Xp, yp, t):",
+    "    tn, fp, fn, tp = confusion_matrix(yp, (pipe.predict_proba(Xp)[:, 1] >= t).astype(int), labels=[0, 1]).ravel()",
+    "    return fn * 5 + fp * 1",
+    "",
+    "costs = {t: cost(X_val, y_val, t) for t in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]}",
+    "best = min(costs, key=costs.get)",
+    "print(\"cheapest threshold:\", best, \"validation cost:\", costs[best])",
+    "print(\"test cost at it:\", cost(X_test, y_test, best), \"at 0.5:\", cost(X_test, y_test, 0.5))"
+   ],
+   "newLine": 22,
+   "answer": [
+    "cheapest threshold: 0.2 validation cost: 11",
+    "test cost at it: 29 at 0.5: 47"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(1)",
+        "n = 300",
+        "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+        "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+        "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+        "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = loans.drop_duplicates()",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+        "X, y = loans[cols], loans[\"defaulted\"]",
+        "from sklearn.metrics import confusion_matrix",
+        "",
+        "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)",
+        "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=42, stratify=y_rest)",
+        "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "pipe.fit(X_train, y_train)",
+        "",
+        "def cost(Xp, yp, t):",
+        "    tn, fp, fn, tp = confusion_matrix(yp, (pipe.predict_proba(Xp)[:, 1] >= t).astype(int), labels=[0, 1]).ravel()",
+        "    return fn * 5 + fp * 1",
+        "",
+        "costs = {t: cost(X_val, y_val, t) for t in [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]}",
+        "best = min(costs, key=costs.get)",
+        "print(\"cheapest threshold:\", best, \"validation cost:\", costs[best])",
+        "print(\"test cost at it:\", cost(X_test, y_test, best), \"at 0.5:\", cost(X_test, y_test, 0.5))"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cheapest threshold: 0.2 validation cost: 11",
+        "test cost at it: 29 at 0.5: 47"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How good is the lazy model?",
+   "text": "Before trusting the Pipeline, compare it with DummyClassifier(strategy=\"most_frequent\") (11.5), which ignores every column and says the most common answer for everybody. Read the code and guess what the dummy's accuracy and recall will look like before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(1)",
+    "n = 300",
+    "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+    "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+    "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+    "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = loans.drop_duplicates()",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+    "X, y = loans[cols], loans[\"defaulted\"]",
+    "from sklearn.dummy import DummyClassifier",
+    "from sklearn.metrics import accuracy_score, recall_score",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "for name, m in [(\"dummy\", DummyClassifier(strategy=\"most_frequent\")), (\"pipeline\", pipe)]:",
+    "    pred = m.fit(X_train, y_train).predict(X_test)",
+    "    print(name, \"accuracy:\", round(accuracy_score(y_test, pred), 2), \"recall:\", round(recall_score(y_test, pred, zero_division=0), 2))"
+   ],
+   "newLine": 22,
+   "answer": [
+    "dummy accuracy: 0.57 recall: 0.0",
+    "pipeline accuracy: 0.8 recall: 0.78"
+   ],
+   "guess": {
+    "question": "What does the dummy score on the test rows?",
+    "options": [
+     "A fair accuracy but recall 0: it catches no defaulter",
+     "Accuracy 0 and recall 0",
+     "The same as the Pipeline, because the data is easy"
+    ],
+    "answer": 0,
+    "explain": "Most applicants pay back, so saying 0 for everyone is right on all of them and earns a fair accuracy. It flags nobody, so its recall is 0. That is why a lending project always reports recall and AUC next to accuracy."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(1)",
+        "n = 300",
+        "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+        "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+        "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+        "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = loans.drop_duplicates()",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+        "X, y = loans[cols], loans[\"defaulted\"]",
+        "from sklearn.dummy import DummyClassifier",
+        "from sklearn.metrics import accuracy_score, recall_score",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "for name, m in [(\"dummy\", DummyClassifier(strategy=\"most_frequent\")), (\"pipeline\", pipe)]:",
+        "    pred = m.fit(X_train, y_train).predict(X_test)",
+        "    print(name, \"accuracy:\", round(accuracy_score(y_test, pred), 2), \"recall:\", round(recall_score(y_test, pred, zero_division=0), 2))"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(1)",
+        "n = 300",
+        "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+        "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+        "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+        "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = loans.drop_duplicates()",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+        "X, y = loans[cols], loans[\"defaulted\"]",
+        "from sklearn.dummy import DummyClassifier",
+        "from sklearn.metrics import accuracy_score, recall_score",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "for name, m in [(\"dummy\", DummyClassifier(strategy=\"most_frequent\")), (\"pipeline\", pipe)]:",
+        "    pred = m.fit(X_train, y_train).predict(X_test)",
+        "    print(name, \"accuracy:\", round(accuracy_score(y_test, pred), 2), \"recall:\", round(recall_score(y_test, pred, zero_division=0), 2))"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dummy accuracy: 0.57 recall: 0.0",
+        "pipeline accuracy: 0.8 recall: 0.78"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a column from the future",
+   "text": "Kiran adds missed_emis, the number of EMIs an applicant later missed, and the test AUC jumps to almost 1. It looks like a great model, but missed EMIs are known only months after the loan is given: at the moment of applying the column does not exist. This is target leakage (2.7). The fix: before using any column, ask \"would I know this when the applicant clicks Apply?\". A near-perfect score on a hard problem is a warning, not a win.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(1)",
+    "n = 300",
+    "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+    "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+    "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+    "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = loans.drop_duplicates()",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+    "X, y = loans[cols], loans[\"defaulted\"]",
+    "from sklearn.metrics import roc_auc_score",
+    "",
+    "loans[\"missed_emis\"] = loans[\"defaulted\"] * r.randint(2, 6, len(loans))   # known only later",
+    "for name, use in [(\"honest\", cols), (\"with missed_emis\", cols + [\"missed_emis\"])]:",
+    "    X_train, X_test, y_train, y_test = train_test_split(loans[use], y, test_size=0.25, random_state=42, stratify=y)",
+    "    pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "    pipe.fit(X_train, y_train)",
+    "    print(name, \"test AUC:\", round(roc_auc_score(y_test, pipe.predict_proba(X_test)[:, 1]), 3))"
+   ],
+   "newLine": 21,
+   "answer": [
+    "honest test AUC: 0.828",
+    "with missed_emis test AUC: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(1)",
+        "n = 300",
+        "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+        "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+        "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+        "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = loans.drop_duplicates()",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+        "X, y = loans[cols], loans[\"defaulted\"]",
+        "from sklearn.metrics import roc_auc_score",
+        "",
+        "loans[\"missed_emis\"] = loans[\"defaulted\"] * r.randint(2, 6, len(loans))   # known only later",
+        "for name, use in [(\"honest\", cols), (\"with missed_emis\", cols + [\"missed_emis\"])]:",
+        "    X_train, X_test, y_train, y_test = train_test_split(loans[use], y, test_size=0.25, random_state=42, stratify=y)",
+        "    pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "    pipe.fit(X_train, y_train)",
+        "    print(name, \"test AUC:\", round(roc_auc_score(y_test, pipe.predict_proba(X_test)[:, 1]), 3))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "honest test AUC: 0.828",
+        "with missed_emis test AUC: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Project: loan default model",
+   "text": "The whole project: first look; drop duplicates before the split; add loan_to_income; split with stratify; a Pipeline with an imputer and scaler; choose the model by cross-validated AUC on the training rows; choose the threshold from the cost of each mistake on validation rows; test once; then decide for new applicants with the same Pipeline. The program scores two new applicants. New rows get exactly the same new column, and the Pipeline fills and scales them with what it learned from the training rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "r = np.random.RandomState(1)",
+    "n = 300",
+    "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+    "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+    "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+    "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = loans.drop_duplicates()",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+    "X, y = loans[cols], loans[\"defaulted\"]",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "pipe.fit(X_train, y_train)",
+    "new = pd.DataFrame({\"age\": [29, 45], \"income_lakh\": [5.0, 20.0], \"loan_lakh\": [14.0, 6.0],",
+    "                    \"credit_score\": [610, 790], \"years_employed\": [3, np.nan]})",
+    "new[\"loan_to_income\"] = new[\"loan_lakh\"] / new[\"income_lakh\"]",
+    "for p in pipe.predict_proba(new[cols])[:, 1]:",
+    "    print(\"chance of default:\", round(p, 2), \"refuse\" if p >= 0.3 else \"approve\")"
+   ],
+   "newLine": 22,
+   "answer": [
+    "chance of default: 0.86 refuse",
+    "chance of default: 0.04 approve"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "r = np.random.RandomState(1)",
+        "n = 300",
+        "loans = pd.DataFrame({\"age\": r.randint(22, 59, n), \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "                      \"loan_lakh\": r.uniform(1, 30, n).round(1), \"credit_score\": r.randint(550, 851, n),",
+        "                      \"years_employed\": r.randint(0, 31, n).astype(float)})",
+        "z = 0.9 * loans[\"loan_lakh\"] / loans[\"income_lakh\"] - (loans[\"credit_score\"] - 700) / 60 - 1.8",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "loans.loc[r.choice(n, 12, replace=False), \"years_employed\"] = np.nan",
+        "loans = pd.concat([loans, loans.iloc[:5]])   # five copied rows, as in a real export",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = loans.drop_duplicates()",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "cols = [\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\", \"loan_to_income\"]",
+        "X, y = loans[cols], loans[\"defaulted\"]",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "pipe.fit(X_train, y_train)",
+        "new = pd.DataFrame({\"age\": [29, 45], \"income_lakh\": [5.0, 20.0], \"loan_lakh\": [14.0, 6.0],",
+        "                    \"credit_score\": [610, 790], \"years_employed\": [3, np.nan]})",
+        "new[\"loan_to_income\"] = new[\"loan_lakh\"] / new[\"income_lakh\"]",
+        "for p in pipe.predict_proba(new[cols])[:, 1]:",
+        "    print(\"chance of default:\", round(p, 2), \"refuse\" if p >= 0.3 else \"approve\")"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "chance of default: 0.86 refuse",
+        "chance of default: 0.04 approve"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Start every project with a first look: rows, duplicates, blanks and the default rate.",
+  "Drop duplicates and decide the columns before the split; fill blanks inside the Pipeline from the training rows only.",
+  "A domain feature like loan_to_income often helps more than another raw column.",
+  "Choose the model by cross-validated AUC on the training rows; choose the threshold from the cost of each mistake on validation rows.",
+  "Test once, report recall and precision next to accuracy, and give new applicants exactly the same preparation."
+ ],
+ "recap": [
+  "A loan project is the ML workflow with money attached: every choice (model, threshold) is made on training or validation rows.",
+  "Beat the lazy model first, and distrust a near-perfect score: look for a column from the future.",
+  "The final Pipeline turns a new application into a chance of default and an approve or refuse decision."
+ ]
+}

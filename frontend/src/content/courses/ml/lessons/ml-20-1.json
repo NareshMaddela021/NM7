@@ -1,0 +1,762 @@
+{
+ "id": "ml-20-1",
+ "course": "ml",
+ "chapter": 20,
+ "n": 1,
+ "title": "Project - flat price predictor",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student runs a full regression project on messy flat data: first look, cleaning, baseline, one Pipeline, model comparison with CV, tuning, one test, explanation and error analysis.",
+ "words": [
+  {
+   "te": "ప్రాజెక్ట్",
+   "en": "project",
+   "meaning": "A whole piece of work from a question and a raw file to a tested, explained model that others can use."
+  },
+  {
+   "te": "ప్రాథమిక అంచనా",
+   "en": "baseline",
+   "meaning": "The simplest answer (the mean training price) that every model must beat on the same rows."
+  },
+  {
+   "te": "డేటా శుద్ధి",
+   "en": "data cleaning",
+   "meaning": "Removing repeats, rows without a label and impossible values before the split; gaps are filled later by the Pipeline."
+  },
+  {
+   "te": "తప్పుల విశ్లేషణ",
+   "en": "error analysis",
+   "meaning": "Reading where the model misses most (by group, the worst rows) to find what to fix next."
+  },
+  {
+   "te": "ప్రస్తార ప్రాముఖ్యత",
+   "en": "permutation importance",
+   "meaning": "How much the test error grows when one input column is shuffled: how much the model leans on it."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Ten steps from a messy file to a price",
+   "text": "A ప్రాజెక్ట్ (project) joins everything from Chapters 1 to 11. Meena's team at a property site gets last year's flat sales and must price new listings. The plan: look, clean, beat a ప్రాథమిక అంచనా (baseline), build one Pipeline, compare models by cross-validation, tune, test once, explain, then save and serve (Chapter 19). Step one is a first look. This file has three repeated rows, gaps in age and price, and a largest price far above the median: two prices were typed with an extra digit.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 100",
+    "area = rng.randint(55, 200, n) * 10",
+    "beds = np.clip(np.round(area / 520), 1, 4)",
+    "age = rng.randint(0, 26, n).astype(float)",
+    "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+    "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+    "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+    "flats.loc[[3, 40], \"price_lakh\"] *= 10           # two prices typed with an extra digit",
+    "flats.loc[[5, 17, 60], \"age_years\"] = np.nan      # gaps",
+    "flats.loc[[8], \"price_lakh\"] = np.nan",
+    "flats = pd.concat([flats, flats.iloc[[10, 20, 30]]], ignore_index=True)   # repeats",
+    "print(\"rows:\", len(flats), \" duplicates:\", int(flats.duplicated().sum()))",
+    "print(\"missing:\", flats.isna().sum().to_dict())",
+    "print(\"median price:\", flats[\"price_lakh\"].median(), \" largest:\", flats[\"price_lakh\"].max())"
+   ],
+   "newLine": 15,
+   "answer": [
+    "rows: 103  duplicates: 3",
+    "missing: {'area_sqft': 0, 'bedrooms': 0, 'age_years': 3, 'locality': 0, 'price_lakh': 1}",
+    "median price: 85.2  largest: 941.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 100",
+        "area = rng.randint(55, 200, n) * 10",
+        "beds = np.clip(np.round(area / 520), 1, 4)",
+        "age = rng.randint(0, 26, n).astype(float)",
+        "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+        "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+        "flats.loc[[3, 40], \"price_lakh\"] *= 10           # two prices typed with an extra digit",
+        "flats.loc[[5, 17, 60], \"age_years\"] = np.nan      # gaps",
+        "flats.loc[[8], \"price_lakh\"] = np.nan",
+        "flats = pd.concat([flats, flats.iloc[[10, 20, 30]]], ignore_index=True)   # repeats",
+        "print(\"rows:\", len(flats), \" duplicates:\", int(flats.duplicated().sum()))",
+        "print(\"missing:\", flats.isna().sum().to_dict())",
+        "print(\"median price:\", flats[\"price_lakh\"].median(), \" largest:\", flats[\"price_lakh\"].max())"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows: 103  duplicates: 3",
+        "missing: {'area_sqft': 0, 'bedrooms': 0, 'age_years': 3, 'locality': 0, 'price_lakh': 1}",
+        "median price: 85.2  largest: 941.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Clean what is wrong, keep what can be filled",
+   "text": "Cleaning removes rows that would teach a wrong lesson: repeats (they could land in both train and test, 2.7), flats with no price (no label), and typed-wrong prices. Price alone cannot spot a typo, since big flats are dear, but rupees per sqft can: every flat costs roughly the same per sqft, so a rate above 3 times the median is a typo. Rows that only miss the age stay; the Pipeline's imputer fills them from the training rows. This is the తప్పుల విశ్లేషణ (error analysis) mindset from the start: look at the odd rows, do not just delete.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 100",
+    "area = rng.randint(55, 200, n) * 10",
+    "beds = np.clip(np.round(area / 520), 1, 4)",
+    "age = rng.randint(0, 26, n).astype(float)",
+    "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+    "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+    "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+    "flats.loc[[3, 40], \"price_lakh\"] *= 10           # two prices typed with an extra digit",
+    "flats.loc[[5, 17, 60], \"age_years\"] = np.nan      # gaps",
+    "flats.loc[[8], \"price_lakh\"] = np.nan",
+    "flats = pd.concat([flats, flats.iloc[[10, 20, 30]]], ignore_index=True)   # repeats",
+    "flats = flats.drop_duplicates()",
+    "flats = flats.dropna(subset=[\"price_lakh\"])",
+    "rate = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+    "print(\"median rupees per sqft:\", round(rate.median()))",
+    "print(\"typo rows:\", flats.loc[rate > 3 * rate.median(), [\"area_sqft\", \"price_lakh\"]].values.tolist())",
+    "flats = flats[rate <= 3 * rate.median()]",
+    "print(\"rows left:\", len(flats), \" ages still missing:\", int(flats[\"age_years\"].isna().sum()))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "median rupees per sqft: 6104",
+    "typo rows: [[1580.0, 941.0], [1340.0, 765.0]]",
+    "rows left: 97  ages still missing: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 100",
+        "area = rng.randint(55, 200, n) * 10",
+        "beds = np.clip(np.round(area / 520), 1, 4)",
+        "age = rng.randint(0, 26, n).astype(float)",
+        "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+        "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+        "flats.loc[[3, 40], \"price_lakh\"] *= 10           # two prices typed with an extra digit",
+        "flats.loc[[5, 17, 60], \"age_years\"] = np.nan      # gaps",
+        "flats.loc[[8], \"price_lakh\"] = np.nan",
+        "flats = pd.concat([flats, flats.iloc[[10, 20, 30]]], ignore_index=True)   # repeats",
+        "flats = flats.drop_duplicates()",
+        "flats = flats.dropna(subset=[\"price_lakh\"])",
+        "rate = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+        "print(\"median rupees per sqft:\", round(rate.median()))",
+        "print(\"typo rows:\", flats.loc[rate > 3 * rate.median(), [\"area_sqft\", \"price_lakh\"]].values.tolist())",
+        "flats = flats[rate <= 3 * rate.median()]",
+        "print(\"rows left:\", len(flats), \" ages still missing:\", int(flats[\"age_years\"].isna().sum()))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "median rupees per sqft: 6104",
+        "typo rows: [[1580.0, 941.0], [1340.0, 765.0]]",
+        "rows left: 97  ages still missing: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One Pipeline, several models, the same folds",
+   "text": "All learnt prep goes in one Pipeline: fill and scale the numbers, one-hot the locality. Then a fair comparison changes only the model: the same prep, the same KFold, the same score, on the training rows only (11.5). A DummyRegressor (the mean price) is in the line-up as the baseline. Here the prices grow in a straight line with area, so plain linear regression has the lowest cross-validated MAE; a depth-5 tree cuts the line into steps and misses more.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "from sklearn.dummy import DummyRegressor",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import KFold, cross_val_score, train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 100",
+    "area = rng.randint(55, 200, n) * 10",
+    "beds = np.clip(np.round(area / 520), 1, 4)",
+    "age = rng.randint(0, 26, n).astype(float)",
+    "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+    "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+    "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+    "rate = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+    "flats = flats[rate <= 3 * rate.median()]",
+    "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([",
+    "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+    "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+    "X_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.2, random_state=0)",
+    "cv = KFold(n_splits=5, shuffle=True, random_state=0)",
+    "for name, m in [(\"baseline\", DummyRegressor()), (\"linear\", LinearRegression()), (\"tree\", DecisionTreeRegressor(max_depth=5, random_state=0))]:",
+    "    mae = -cross_val_score(Pipeline([(\"prep\", prep), (\"model\", m)]), X_train, y_train, cv=cv, scoring=\"neg_mean_absolute_error\").mean()",
+    "    print(f\"{name}: CV MAE {mae:.2f}\")"
+   ],
+   "newLine": 27,
+   "answer": [
+    "baseline: CV MAE 25.53",
+    "linear: CV MAE 3.25",
+    "tree: CV MAE 8.06"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "from sklearn.dummy import DummyRegressor",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import KFold, cross_val_score, train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 100",
+        "area = rng.randint(55, 200, n) * 10",
+        "beds = np.clip(np.round(area / 520), 1, 4)",
+        "age = rng.randint(0, 26, n).astype(float)",
+        "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+        "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+        "rate = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+        "flats = flats[rate <= 3 * rate.median()]",
+        "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([",
+        "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+        "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "X_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.2, random_state=0)",
+        "cv = KFold(n_splits=5, shuffle=True, random_state=0)",
+        "for name, m in [(\"baseline\", DummyRegressor()), (\"linear\", LinearRegression()), (\"tree\", DecisionTreeRegressor(max_depth=5, random_state=0))]:",
+        "    mae = -cross_val_score(Pipeline([(\"prep\", prep), (\"model\", m)]), X_train, y_train, cv=cv, scoring=\"neg_mean_absolute_error\").mean()",
+        "    print(f\"{name}: CV MAE {mae:.2f}\")"
+       ],
+       "cur": 27
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "baseline: CV MAE 25.53",
+        "linear: CV MAE 3.25",
+        "tree: CV MAE 8.06"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Tune, then test once",
+   "text": "Tuning sets the chosen family's knobs by cross-validation on the training rows: GridSearchCV with step__setting names (11.2). Only after every choice is made do the test rows come out, once, for the number we report: the final test MAE next to the baseline's. Here Ridge's alpha is tuned; a small alpha wins because the line is already simple. The test MAE is close to the CV MAE, a sign nothing leaked.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "from sklearn.linear_model import Ridge",
+    "from sklearn.metrics import mean_absolute_error",
+    "from sklearn.model_selection import GridSearchCV, KFold, train_test_split",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 100",
+    "area = rng.randint(55, 200, n) * 10",
+    "beds = np.clip(np.round(area / 520), 1, 4)",
+    "age = rng.randint(0, 26, n).astype(float)",
+    "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+    "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+    "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+    "rate = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+    "flats = flats[rate <= 3 * rate.median()]",
+    "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([",
+    "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+    "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+    "X_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.2, random_state=0)",
+    "pipe = Pipeline([(\"prep\", prep), (\"model\", Ridge())])",
+    "search = GridSearchCV(pipe, {\"model__alpha\": [0.1, 1, 10, 100]}, cv=KFold(5, shuffle=True, random_state=0), scoring=\"neg_mean_absolute_error\")",
+    "search.fit(X_train, y_train)",
+    "print(\"best alpha:\", search.best_params_[\"model__alpha\"], \" CV MAE:\", round(-search.best_score_, 2))",
+    "print(\"test MAE:\", round(mean_absolute_error(y_test, search.predict(X_test)), 2))",
+    "print(\"baseline test MAE:\", round(mean_absolute_error(y_test, [y_train.mean()] * len(y_test)), 2))"
+   ],
+   "newLine": 28,
+   "answer": [
+    "best alpha: 0.1  CV MAE: 3.23",
+    "test MAE: 3.31",
+    "baseline test MAE: 20.29"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "from sklearn.linear_model import Ridge",
+        "from sklearn.metrics import mean_absolute_error",
+        "from sklearn.model_selection import GridSearchCV, KFold, train_test_split",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 100",
+        "area = rng.randint(55, 200, n) * 10",
+        "beds = np.clip(np.round(area / 520), 1, 4)",
+        "age = rng.randint(0, 26, n).astype(float)",
+        "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+        "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+        "rate = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+        "flats = flats[rate <= 3 * rate.median()]",
+        "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([",
+        "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+        "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "X_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.2, random_state=0)",
+        "pipe = Pipeline([(\"prep\", prep), (\"model\", Ridge())])",
+        "search = GridSearchCV(pipe, {\"model__alpha\": [0.1, 1, 10, 100]}, cv=KFold(5, shuffle=True, random_state=0), scoring=\"neg_mean_absolute_error\")",
+        "search.fit(X_train, y_train)",
+        "print(\"best alpha:\", search.best_params_[\"model__alpha\"], \" CV MAE:\", round(-search.best_score_, 2))",
+        "print(\"test MAE:\", round(mean_absolute_error(y_test, search.predict(X_test)), 2))",
+        "print(\"baseline test MAE:\", round(mean_absolute_error(y_test, [y_train.mean()] * len(y_test)), 2))"
+       ],
+       "cur": 28
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best alpha: 0.1  CV MAE: 3.23",
+        "test MAE: 3.31",
+        "baseline test MAE: 20.29"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Bigger flats cost more per sqft",
+   "text": "Now the city changes: big flats cost more per square foot (a curve, not a line). Same Pipeline, same folds, linear regression against a random forest. Read the code and guess before you see the scores.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "from sklearn.ensemble import RandomForestRegressor",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import KFold, cross_val_score",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 100",
+    "area = rng.randint(55, 200, n) * 10",
+    "beds = np.clip(np.round(area / 520), 1, 4)",
+    "age = rng.randint(0, 26, n).astype(float)",
+    "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+    "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+    "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+    "flats[\"price_lakh\"] += (60 * (area / 1000 - 1.2) ** 2).round(1)   # the curve",
+    "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([",
+    "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+    "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+    "cv = KFold(n_splits=5, shuffle=True, random_state=0)",
+    "for name, m in [(\"linear\", LinearRegression()), (\"forest\", RandomForestRegressor(n_estimators=50, random_state=0))]:",
+    "    mae = -cross_val_score(Pipeline([(\"prep\", prep), (\"model\", m)]), flats[cols], flats[\"price_lakh\"], cv=cv, scoring=\"neg_mean_absolute_error\").mean()",
+    "    print(f\"{name}: CV MAE {mae:.2f}\")"
+   ],
+   "newLine": 17,
+   "answer": [
+    "linear: CV MAE 8.12",
+    "forest: CV MAE 5.88"
+   ],
+   "guess": {
+    "question": "On the curved prices, which model has the lower CV MAE?",
+    "options": [
+     "Linear regression, as on the straight-line data",
+     "The random forest",
+     "They tie, because the Pipeline is the same"
+    ],
+    "answer": 1,
+    "explain": "A straight line cannot bend with the curve, so it misses the big and the small flats. The forest's steps follow the curve. The winner depends on the data, which is why every project compares models instead of picking one by habit."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "from sklearn.ensemble import RandomForestRegressor",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import KFold, cross_val_score",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 100",
+        "area = rng.randint(55, 200, n) * 10",
+        "beds = np.clip(np.round(area / 520), 1, 4)",
+        "age = rng.randint(0, 26, n).astype(float)",
+        "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+        "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+        "flats[\"price_lakh\"] += (60 * (area / 1000 - 1.2) ** 2).round(1)   # the curve",
+        "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([",
+        "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+        "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "cv = KFold(n_splits=5, shuffle=True, random_state=0)",
+        "for name, m in [(\"linear\", LinearRegression()), (\"forest\", RandomForestRegressor(n_estimators=50, random_state=0))]:",
+        "    mae = -cross_val_score(Pipeline([(\"prep\", prep), (\"model\", m)]), flats[cols], flats[\"price_lakh\"], cv=cv, scoring=\"neg_mean_absolute_error\").mean()",
+        "    print(f\"{name}: CV MAE {mae:.2f}\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "from sklearn.ensemble import RandomForestRegressor",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import KFold, cross_val_score",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 100",
+        "area = rng.randint(55, 200, n) * 10",
+        "beds = np.clip(np.round(area / 520), 1, 4)",
+        "age = rng.randint(0, 26, n).astype(float)",
+        "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+        "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+        "flats[\"price_lakh\"] += (60 * (area / 1000 - 1.2) ** 2).round(1)   # the curve",
+        "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([",
+        "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+        "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "cv = KFold(n_splits=5, shuffle=True, random_state=0)",
+        "for name, m in [(\"linear\", LinearRegression()), (\"forest\", RandomForestRegressor(n_estimators=50, random_state=0))]:",
+        "    mae = -cross_val_score(Pipeline([(\"prep\", prep), (\"model\", m)]), flats[cols], flats[\"price_lakh\"], cv=cv, scoring=\"neg_mean_absolute_error\").mean()",
+        "    print(f\"{name}: CV MAE {mae:.2f}\")"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear: CV MAE 8.12",
+        "forest: CV MAE 5.88"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: repeats left in before the split",
+   "text": "Kiran skips drop_duplicates. His file has every flat listed twice (two property portals). After the split, most test flats have a twin in the training rows, and a deep tree simply remembers the twin's price: the test MAE looks wonderful but it is a leak (2.7). New flats will not have twins. Fix: drop duplicates before the split, then judge the model.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.metrics import mean_absolute_error",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 100",
+    "area = rng.randint(55, 200, n) * 10",
+    "beds = np.clip(np.round(area / 520), 1, 4)",
+    "age = rng.randint(0, 26, n).astype(float)",
+    "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+    "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+    "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+    "twice = pd.concat([flats, flats], ignore_index=True)",
+    "num = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "for name, data in [(\"with repeats\", twice), (\"repeats dropped\", twice.drop_duplicates())]:",
+    "    X_tr, X_te, y_tr, y_te = train_test_split(data[num], data[\"price_lakh\"], test_size=0.2, random_state=0)",
+    "    tree = DecisionTreeRegressor(random_state=0).fit(X_tr, y_tr)",
+    "    print(name, \"test MAE:\", round(mean_absolute_error(y_te, tree.predict(X_te)), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "with repeats test MAE: 2.44",
+    "repeats dropped test MAE: 8.06"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.metrics import mean_absolute_error",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 100",
+        "area = rng.randint(55, 200, n) * 10",
+        "beds = np.clip(np.round(area / 520), 1, 4)",
+        "age = rng.randint(0, 26, n).astype(float)",
+        "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+        "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+        "twice = pd.concat([flats, flats], ignore_index=True)",
+        "num = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "for name, data in [(\"with repeats\", twice), (\"repeats dropped\", twice.drop_duplicates())]:",
+        "    X_tr, X_te, y_tr, y_te = train_test_split(data[num], data[\"price_lakh\"], test_size=0.2, random_state=0)",
+        "    tree = DecisionTreeRegressor(random_state=0).fit(X_tr, y_tr)",
+        "    print(name, \"test MAE:\", round(mean_absolute_error(y_te, tree.predict(X_te)), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "with repeats test MAE: 2.44",
+        "repeats dropped test MAE: 8.06"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Project: flat price predictor",
+   "text": "The flat price project: look at the data, clean what is wrong, set a baseline, put all prep in one Pipeline, compare models with the same cross-validation, tune the winner, test once, then explain it. ప్రస్తార ప్రాముఖ్యత (permutation importance) on the test rows shows which inputs the model leans on; the area matters most. Finally the Pipeline is refitted on all cleaned rows and is ready to save, serve as an API and show in a demo app (Chapter 19).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "from sklearn.inspection import permutation_importance",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(0)",
+    "n = 100",
+    "area = rng.randint(55, 200, n) * 10",
+    "beds = np.clip(np.round(area / 520), 1, 4)",
+    "age = rng.randint(0, 26, n).astype(float)",
+    "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+    "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+    "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+    "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([",
+    "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+    "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+    "X_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.2, random_state=0)",
+    "final = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())]).fit(X_train, y_train)",
+    "imp = permutation_importance(final, X_test, y_test, n_repeats=10, random_state=0, scoring=\"neg_mean_absolute_error\")",
+    "for col, v in sorted(zip(cols, imp.importances_mean), key=lambda cv: cv[1], reverse=True):",
+    "    print(f\"{col}: MAE grows by {v:.2f} lakh when shuffled\")",
+    "final.fit(flats[cols], flats[\"price_lakh\"])",
+    "new = pd.DataFrame([{\"area_sqft\": 1250, \"bedrooms\": 2, \"age_years\": 6, \"locality\": \"Lake View\"}])",
+    "print(f\"new listing: {final.predict(new)[0]:.1f} lakh\")"
+   ],
+   "newLine": 28,
+   "answer": [
+    "area_sqft: MAE grows by 20.43 lakh when shuffled",
+    "locality: MAE grows by 5.46 lakh when shuffled",
+    "age_years: MAE grows by 1.70 lakh when shuffled",
+    "bedrooms: MAE grows by 0.61 lakh when shuffled",
+    "new listing: 83.0 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "from sklearn.inspection import permutation_importance",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(0)",
+        "n = 100",
+        "area = rng.randint(55, 200, n) * 10",
+        "beds = np.clip(np.round(area / 520), 1, 4)",
+        "age = rng.randint(0, 26, n).astype(float)",
+        "loc = rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)",
+        "bonus = pd.Series(loc).map({\"Kaveri Nagar\": 13, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "price = (0.055 * area + 4 * beds - 0.5 * age + bonus + rng.normal(0, 4, n)).round(1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc, \"price_lakh\": price})",
+        "num, cols = [\"area_sqft\", \"bedrooms\", \"age_years\"], [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([",
+        "    (\"num\", Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), num),",
+        "    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "X_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.2, random_state=0)",
+        "final = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())]).fit(X_train, y_train)",
+        "imp = permutation_importance(final, X_test, y_test, n_repeats=10, random_state=0, scoring=\"neg_mean_absolute_error\")",
+        "for col, v in sorted(zip(cols, imp.importances_mean), key=lambda cv: cv[1], reverse=True):",
+        "    print(f\"{col}: MAE grows by {v:.2f} lakh when shuffled\")",
+        "final.fit(flats[cols], flats[\"price_lakh\"])",
+        "new = pd.DataFrame([{\"area_sqft\": 1250, \"bedrooms\": 2, \"age_years\": 6, \"locality\": \"Lake View\"}])",
+        "print(f\"new listing: {final.predict(new)[0]:.1f} lakh\")"
+       ],
+       "cur": 28
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "area_sqft: MAE grows by 20.43 lakh when shuffled",
+        "locality: MAE grows by 5.46 lakh when shuffled",
+        "age_years: MAE grows by 1.70 lakh when shuffled",
+        "bedrooms: MAE grows by 0.61 lakh when shuffled",
+        "new listing: 83.0 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A project follows a fixed order: look, clean, baseline, Pipeline, compare with CV, tune, test once, explain, serve.",
+  "Clean before the split only what is wrong (repeats, missing labels, typos found by rupees per sqft); let the Pipeline's imputers fill missing inputs from training rows.",
+  "Compare models fairly: the same prep, the same KFold, the same scoring, a DummyRegressor baseline, all on the training rows.",
+  "Tune with GridSearchCV on the training rows; use the test rows once and report test MAE, R2 and the baseline's MAE.",
+  "Explain with permutation importance and the weights, and read the errors by group and the worst rows."
+ ],
+ "recap": [
+  "The flat price project uses every tool from Chapters 1 to 11 in one honest order.",
+  "The data decides the model: a line wins on straight-line prices, a forest on curved ones.",
+  "The final Pipeline, refitted on all clean rows, is what Chapter 19 saves and serves."
+ ]
+}

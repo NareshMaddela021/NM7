@@ -1,0 +1,601 @@
+{
+ "id": "ml-18-1",
+ "course": "ml",
+ "chapter": 18,
+ "n": 1,
+ "title": "Explaining predictions",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student explains one prediction (coef times value, Shapley values by hand, what-if changes) and a whole model (permutation importance, partial dependence, ICE), and reads SHAP code.",
+ "words": [
+  {
+   "te": "అంచనా వివరణ",
+   "en": "explainability",
+   "meaning": "Saying why a model gave an answer, in terms of its input features."
+  },
+  {
+   "te": "స్థానిక వివరణ",
+   "en": "local explanation",
+   "meaning": "Why this one prediction: each feature's push for one row. Global explains the model overall."
+  },
+  {
+   "te": "లక్షణ వాటా",
+   "en": "feature contribution",
+   "meaning": "How much one feature moved one prediction away from the base; for a line coef * (value - mean)."
+  },
+  {
+   "te": "షాప్లీ విలువ",
+   "en": "Shapley value",
+   "meaning": "A feature's fair share: its extra effect averaged over all orders; the shares add up to the prediction. SHAP computes them."
+  },
+  {
+   "te": "ఆంశిక ఆధారపడటం",
+   "en": "partial dependence",
+   "meaning": "The average prediction when every row gets the same value of one feature: the shape of its effect."
+  },
+  {
+   "te": "ఒకవేళ అయితే విశ్లేషణ",
+   "en": "what-if (counterfactual)",
+   "meaning": "Change one feature of one case and ask the model again; the smallest change that flips the answer."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Why was Kiran refused?",
+   "text": "A lending app's model refuses Kiran's loan. Kiran asks why, the law asks why, and the team must check the model is not using something wrong. అంచనా వివరణ (explaining a prediction) answers why. A స్థానిక వివరణ (local explanation) explains one answer; a global one explains the whole model. For a scaled logistic model the local answer is easy: each feature pushes z by coef * scaled value. Line by line: ten applicants, a scaled LogisticRegression, then Kiran's probability and the two pushes. His low score pushes the risk up most; his income, a little below average, adds a little more.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 720, 650, 800, 600, 690, 760, 620, 700, 560],",
+    "    \"income_lakh\": [4, 12, 6, 20, 5, 9, 15, 7, 10, 3],",
+    "    \"defaulted\": [1, 0, 1, 0, 1, 0, 0, 1, 0, 1],",
+    "})",
+    "X, y = loans[[\"credit_score\", \"income_lakh\"]], loans[\"defaulted\"]",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X, y)",
+    "kiran = pd.DataFrame({\"credit_score\": [640], \"income_lakh\": [8]})",
+    "z = pipe.named_steps[\"scale\"].transform(kiran)[0]",
+    "push = pipe.named_steps[\"model\"].coef_[0] * z",
+    "print(\"probability of default:\", round(pipe.predict_proba(kiran)[0, 1], 2))",
+    "print(\"credit_score push:\", round(push[0], 2), \" income push:\", round(push[1], 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "probability of default: 0.61",
+    "credit_score push: 0.42  income push: 0.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 720, 650, 800, 600, 690, 760, 620, 700, 560],",
+        "    \"income_lakh\": [4, 12, 6, 20, 5, 9, 15, 7, 10, 3],",
+        "    \"defaulted\": [1, 0, 1, 0, 1, 0, 0, 1, 0, 1],",
+        "})",
+        "X, y = loans[[\"credit_score\", \"income_lakh\"]], loans[\"defaulted\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X, y)",
+        "kiran = pd.DataFrame({\"credit_score\": [640], \"income_lakh\": [8]})",
+        "z = pipe.named_steps[\"scale\"].transform(kiran)[0]",
+        "push = pipe.named_steps[\"model\"].coef_[0] * z",
+        "print(\"probability of default:\", round(pipe.predict_proba(kiran)[0, 1], 2))",
+        "print(\"credit_score push:\", round(push[0], 2), \" income push:\", round(push[1], 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "probability of default: 0.61",
+        "credit_score push: 0.42  income push: 0.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Parts that add up to the prediction",
+   "text": "For a linear model a prediction splits into a base (the prediction for the average row) plus one part per feature: coef * (value - mean). The parts add up exactly to the prediction, so a buyer can read where the price came from. These are the లక్షణ వాటాలు (feature contributions). Line by line: a line fitted on area and age, base = the prediction at the mean row, parts for the flat with 1350 sqft and 15 years, and the check that base plus parts is model.predict.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1350],",
+    "    \"age_years\": [20, 5, 12, 3, 8, 1, 25, 15],",
+    "    \"price_lakh\": [32, 48, 55, 74, 88, 112, 41, 72],",
+    "})",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "model = LinearRegression().fit(X, y)",
+    "base = model.intercept_ + model.coef_ @ X.mean()",
+    "row = X.iloc[7]",
+    "parts = model.coef_ * (row - X.mean())",
+    "print(\"base:\", round(base, 2))",
+    "print(parts.round(2).to_dict())",
+    "print(\"base + parts:\", round(base + parts.sum(), 2))",
+    "print(\"predict:\", round(model.predict(X.iloc[[7]])[0], 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "base: 65.25",
+    "{'area_sqft': 11.71, 'age_years': -2.71}",
+    "base + parts: 74.25",
+    "predict: 74.25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1350],",
+        "    \"age_years\": [20, 5, 12, 3, 8, 1, 25, 15],",
+        "    \"price_lakh\": [32, 48, 55, 74, 88, 112, 41, 72],",
+        "})",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "model = LinearRegression().fit(X, y)",
+        "base = model.intercept_ + model.coef_ @ X.mean()",
+        "row = X.iloc[7]",
+        "parts = model.coef_ * (row - X.mean())",
+        "print(\"base:\", round(base, 2))",
+        "print(parts.round(2).to_dict())",
+        "print(\"base + parts:\", round(base + parts.sum(), 2))",
+        "print(\"predict:\", round(model.predict(X.iloc[[7]])[0], 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "base: 65.25",
+        "{'area_sqft': 11.71, 'age_years': -2.71}",
+        "base + parts: 74.25",
+        "predict: 74.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Global: permutation importance and partial dependence",
+   "text": "For the whole model two tools work on any model, forests too. Permutation importance (9.5) shuffles one column and measures how much worse the model gets. ఆంశిక ఆధారపడటం (partial dependence) gives every row the same value of one feature, predicts, and averages: the shape of the effect. Line by line: a forest on the flats, permutation importance on its rows (small data, so the same rows; on real work use test rows), then partial_dependence from sklearn.inspection at three areas, with float columns as it wants.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.ensemble import RandomForestRegressor",
+    "from sklearn.inspection import partial_dependence, permutation_importance",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1350],",
+    "    \"age_years\": [20, 5, 12, 3, 8, 1, 25, 15],",
+    "    \"price_lakh\": [32, 48, 55, 74, 88, 112, 41, 72],",
+    "})",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]].astype(float), flats[\"price_lakh\"]",
+    "forest = RandomForestRegressor(n_estimators=50, random_state=0).fit(X, y)",
+    "r = permutation_importance(forest, X, y, n_repeats=5, random_state=0)",
+    "print(\"importance:\", {c: round(float(v), 2) for c, v in zip(X.columns, r.importances_mean)})",
+    "pd_r = partial_dependence(forest, X, [\"area_sqft\"], custom_values={\"area_sqft\": [700, 1100, 1500]})",
+    "print(\"average price at 700, 1100, 1500 sqft:\", pd_r[\"average\"][0].round(1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "importance: {'area_sqft': 1.33, 'age_years': 0.13}",
+    "average price at 700, 1100, 1500 sqft: [44.5 59.9 84.2]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.ensemble import RandomForestRegressor",
+        "from sklearn.inspection import partial_dependence, permutation_importance",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1350],",
+        "    \"age_years\": [20, 5, 12, 3, 8, 1, 25, 15],",
+        "    \"price_lakh\": [32, 48, 55, 74, 88, 112, 41, 72],",
+        "})",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]].astype(float), flats[\"price_lakh\"]",
+        "forest = RandomForestRegressor(n_estimators=50, random_state=0).fit(X, y)",
+        "r = permutation_importance(forest, X, y, n_repeats=5, random_state=0)",
+        "print(\"importance:\", {c: round(float(v), 2) for c, v in zip(X.columns, r.importances_mean)})",
+        "pd_r = partial_dependence(forest, X, [\"area_sqft\"], custom_values={\"area_sqft\": [700, 1100, 1500]})",
+        "print(\"average price at 700, 1100, 1500 sqft:\", pd_r[\"average\"][0].round(1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "importance: {'area_sqft': 1.33, 'age_years': 0.13}",
+        "average price at 700, 1100, 1500 sqft: [44.5 59.9 84.2]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "What if? Change one thing",
+   "text": "A what-if (counterfactual) check changes one feature of one case and asks the model again. It needs no weights, so it works for any model. For Kiran: raise his credit score in steps of 10 until the model says yes. 'You would be approved at 680' is advice he can act on. Line by line: the same loan pipeline, a copy of Kiran's row, a loop that raises the score, and a stop at the first score below 0.5. Change only what a person can change; never age or a protected trait (18.2).",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 720, 650, 800, 600, 690, 760, 620, 700, 560],",
+    "    \"income_lakh\": [4, 12, 6, 20, 5, 9, 15, 7, 10, 3],",
+    "    \"defaulted\": [1, 0, 1, 0, 1, 0, 0, 1, 0, 1],",
+    "})",
+    "X, y = loans[[\"credit_score\", \"income_lakh\"]], loans[\"defaulted\"]",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X, y)",
+    "kiran = pd.DataFrame({\"credit_score\": [640], \"income_lakh\": [8]})",
+    "for score in range(640, 851, 10):",
+    "    kiran[\"credit_score\"] = score",
+    "    p = pipe.predict_proba(kiran)[0, 1]",
+    "    if p < 0.5:",
+    "        print(\"approved from score\", score, \"probability\", round(p, 2))",
+    "        break"
+   ],
+   "newLine": 13,
+   "answer": [
+    "approved from score 680 probability 0.47"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 720, 650, 800, 600, 690, 760, 620, 700, 560],",
+        "    \"income_lakh\": [4, 12, 6, 20, 5, 9, 15, 7, 10, 3],",
+        "    \"defaulted\": [1, 0, 1, 0, 1, 0, 0, 1, 0, 1],",
+        "})",
+        "X, y = loans[[\"credit_score\", \"income_lakh\"]], loans[\"defaulted\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X, y)",
+        "kiran = pd.DataFrame({\"credit_score\": [640], \"income_lakh\": [8]})",
+        "for score in range(640, 851, 10):",
+        "    kiran[\"credit_score\"] = score",
+        "    p = pipe.predict_proba(kiran)[0, 1]",
+        "    if p < 0.5:",
+        "        print(\"approved from score\", score, \"probability\", round(p, 2))",
+        "        break"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "approved from score 680 probability 0.47"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Who gets the credit?",
+   "text": "A made-up price rule: a flat earns 30 lakh only when it is both big and new; neither alone adds anything. Shapley values split that 30 between the two features fairly, averaging each feature's extra effect over both orders (big first, or new first). Read the code and guess the split.",
+   "program": true,
+   "prompt": [
+    "def v(big, new):",
+    "    return 30 if (big and new) else 0",
+    "",
+    "# order 1: big first, then new",
+    "big_1 = v(1, 0) - v(0, 0)",
+    "new_1 = v(1, 1) - v(1, 0)",
+    "# order 2: new first, then big",
+    "new_2 = v(0, 1) - v(0, 0)",
+    "big_2 = v(1, 1) - v(0, 1)",
+    "print(\"big:\", (big_1 + big_2) / 2)",
+    "print(\"new:\", (new_1 + new_2) / 2)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "big: 15.0",
+    "new: 15.0"
+   ],
+   "guess": {
+    "question": "How are the 30 lakh split between big and new?",
+    "options": [
+     "30 to big, 0 to new",
+     "15 each",
+     "30 to each",
+     "0 to each: neither works alone"
+    ],
+    "answer": 1,
+    "explain": "In each order the feature added second gets all 30. Averaged over both orders each gets 15, and 15 + 15 = 30, the whole effect. This fair, adding-up split is what Shapley values (and SHAP) give."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def v(big, new):",
+        "    return 30 if (big and new) else 0",
+        "",
+        "# order 1: big first, then new",
+        "big_1 = v(1, 0) - v(0, 0)",
+        "new_1 = v(1, 1) - v(1, 0)",
+        "# order 2: new first, then big",
+        "new_2 = v(0, 1) - v(0, 0)",
+        "big_2 = v(1, 1) - v(0, 1)",
+        "print(\"big:\", (big_1 + big_2) / 2)",
+        "print(\"new:\", (new_1 + new_2) / 2)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def v(big, new):",
+        "    return 30 if (big and new) else 0",
+        "",
+        "# order 1: big first, then new",
+        "big_1 = v(1, 0) - v(0, 0)",
+        "new_1 = v(1, 1) - v(1, 0)",
+        "# order 2: new first, then big",
+        "new_2 = v(0, 1) - v(0, 0)",
+        "big_2 = v(1, 1) - v(0, 1)",
+        "print(\"big:\", (big_1 + big_2) / 2)",
+        "print(\"new:\", (new_1 + new_2) / 2)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "big: 15.0",
+        "new: 15.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: reading raw coefficients",
+   "text": "Priya fits a line on area_sqft and age_years and says age matters more because its coefficient is bigger. But coefficients carry units: per square foot and per year. A square foot is tiny, so its weight is small, yet area moves prices far more. Fix: compare coef * (value - mean), the real push in lakh, or coefficients after StandardScaler; or use permutation importance. Line by line: the raw weights, then the typical push of each feature, mean abs(coef * (x - mean)).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1350],",
+    "    \"age_years\": [20, 5, 12, 3, 8, 1, 25, 15],",
+    "    \"price_lakh\": [32, 48, 55, 74, 88, 112, 41, 72],",
+    "})",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "model = LinearRegression().fit(X, y)",
+    "print(\"raw coefficients:\", {c: round(float(w), 3) for c, w in zip(X.columns, model.coef_)})",
+    "push = np.abs(model.coef_ * (X - X.mean())).mean()",
+    "print(\"typical push in lakh:\", push.round(2).to_dict())"
+   ],
+   "newLine": 11,
+   "answer": [
+    "raw coefficients: {'area_sqft': 0.059, 'age_years': -0.699}",
+    "typical push in lakh: {'area_sqft': 18.29, 'age_years': 4.81}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1350],",
+        "    \"age_years\": [20, 5, 12, 3, 8, 1, 25, 15],",
+        "    \"price_lakh\": [32, 48, 55, 74, 88, 112, 41, 72],",
+        "})",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "model = LinearRegression().fit(X, y)",
+        "print(\"raw coefficients:\", {c: round(float(w), 3) for c, w in zip(X.columns, model.coef_)})",
+        "push = np.abs(model.coef_ * (X - X.mean())).mean()",
+        "print(\"typical push in lakh:\", push.round(2).to_dict())"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw coefficients: {'area_sqft': 0.059, 'age_years': -0.699}",
+        "typical push in lakh: {'area_sqft': 18.29, 'age_years': 4.81}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Explaining predictions and SHAP",
+   "text": "Explaining predictions: local tools (contributions, Shapley values, what-ifs) explain one answer; global ones (permutation importance, partial dependence, mean absolute contributions) explain the model. Shapley values are the fair, adding-up split; the SHAP library (not in the browser) computes them fast, code to read: import shap; explainer = shap.Explainer(model, X_train); sv = explainer(X_test); shap.plots.waterfall(sv[0]) for one row, shap.plots.beeswarm(sv) for all. Explanations describe the model, not the world. The loop below is what SHAP does, by hand.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.ensemble import RandomForestRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1350],",
+    "    \"age_years\": [20, 5, 12, 3, 8, 1, 25, 15],",
+    "    \"price_lakh\": [32, 48, 55, 74, 88, 112, 41, 72],",
+    "})",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "model = RandomForestRegressor(n_estimators=50, random_state=0).fit(X, y)",
+    "x = X.iloc[7]",
+    "",
+    "def v(cols):",
+    "    Z = X.copy()",
+    "    for c in cols:",
+    "        Z[c] = x[c]",
+    "    return model.predict(Z).mean()",
+    "",
+    "base = v([])",
+    "area = (v([\"area_sqft\"]) - v([]) + v([\"area_sqft\", \"age_years\"]) - v([\"age_years\"])) / 2",
+    "age = (v([\"age_years\"]) - v([]) + v([\"area_sqft\", \"age_years\"]) - v([\"area_sqft\"])) / 2",
+    "print(\"base\", round(base, 1), \"area\", round(area, 1), \"age\", round(age, 1))",
+    "print(\"sum\", round(base + area + age, 1), \"prediction\", round(model.predict(X.iloc[[7]])[0], 1))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "base 64.6 area 8.8 age -1.0",
+    "sum 72.4 prediction 72.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.ensemble import RandomForestRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1350],",
+        "    \"age_years\": [20, 5, 12, 3, 8, 1, 25, 15],",
+        "    \"price_lakh\": [32, 48, 55, 74, 88, 112, 41, 72],",
+        "})",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "model = RandomForestRegressor(n_estimators=50, random_state=0).fit(X, y)",
+        "x = X.iloc[7]",
+        "",
+        "def v(cols):",
+        "    Z = X.copy()",
+        "    for c in cols:",
+        "        Z[c] = x[c]",
+        "    return model.predict(Z).mean()",
+        "",
+        "base = v([])",
+        "area = (v([\"area_sqft\"]) - v([]) + v([\"area_sqft\", \"age_years\"]) - v([\"age_years\"])) / 2",
+        "age = (v([\"age_years\"]) - v([]) + v([\"area_sqft\", \"age_years\"]) - v([\"area_sqft\"])) / 2",
+        "print(\"base\", round(base, 1), \"area\", round(area, 1), \"age\", round(age, 1))",
+        "print(\"sum\", round(base + area + age, 1), \"prediction\", round(model.predict(X.iloc[[7]])[0], 1))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "base 64.6 area 8.8 age -1.0",
+        "sum 72.4 prediction 72.4"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Local explanations explain one prediction; global ones explain the whole model.",
+  "Linear models: contribution = coef * (value - mean), or coef * scaled value for a scaled pipeline; base + contributions = prediction.",
+  "Shapley values average a feature's extra effect over all orders and always add up; SHAP (shap.Explainer, waterfall, beeswarm) computes them, code to read.",
+  "Any model: permutation_importance on test rows, partial_dependence (average what-if curve), ICE curves for single rows, and what-if changes of one feature.",
+  "Explanations describe the model, not cause and effect in the world; compare features by their pushes, never by raw coefficients."
+ ],
+ "recap": [
+  "Ask two questions: why this answer (local) and what does the model use (global).",
+  "Contributions and Shapley values split a prediction into parts that add up; what-ifs give advice a person can act on.",
+  "Permutation importance and partial dependence work for any model; SHAP does the Shapley sums fast outside the browser."
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-17-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Input: a user-item table of ratings; 0 or NaN = not rated. Most cells are empty.",
+   "User-based: similar users (cosine of rows) who rated the item; weighted average of their stars.",
+   "Item-based: similar items (cosine of columns); weighted average of the user's own stars.",
+   "Averages and centring skip the 0s: replace(0, np.nan) first.",
+   "Evaluate by hiding known ratings; the item average is the baseline; cold start needs a fallback."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.metrics.pairwise import cosine_similarity\n\nuser_sim = cosine_similarity(plays)      # users x users\nsong_sim = cosine_similarity(plays.T)    # songs x songs\n",
+    "note": "Rows compare users; the turned table compares items."
+   },
+   {
+    "code": "near = user_sim[me, fans]               # fans = users who rated the song\nguess = near @ plays_arr[fans, song] / near.sum()\n",
+    "note": "User-based guess: neighbours' stars weighted by similarity."
+   },
+   {
+    "code": "stars = plays.replace(0, np.nan)\nsong_avg = stars.mean()            # per item, gaps skipped\nuser_avg = stars.mean(axis=1)      # per user\n",
+    "note": "Averages of real ratings only; the baseline and the centring use them."
+   },
+   {
+    "code": "err = np.where(has, M - (base + U @ V.T), 0)\nU, V = U + rate * (err @ V - lam * U), V + rate * (err.T @ U - lam * V)\n",
+    "note": "One step of matrix factorisation on the known cells (both from the old U and V)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Averaging a column with its 0s.",
+    "fix": "replace(0, np.nan).mean(): a missing rating is not a 0-star rating."
+   },
+   {
+    "mistake": "Recommending items the user already rated.",
+    "fix": "Predict and rank only the unrated items."
+   },
+   {
+    "mistake": "Building similarities from the full table, then testing on cells that were in it.",
+    "fix": "Hide the test ratings first, then compute similarities from what is left."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does collaborative filtering need that content-based recommending does not?",
+   "options": [
+    "Item features",
+    "Ratings or clicks from many users",
+    "Text descriptions",
+    "A label column"
+   ],
+   "answer": 1,
+   "explain": "It learns only from who rated what; item features are not used at all."
+  },
+  {
+   "q": "A song came out today and nobody has played it. What can item-based collaborative filtering say about it?",
+   "options": [
+    "Nothing: it has no ratings yet (cold start)",
+    "It is similar to every song",
+    "It gets the average rating of all songs",
+    "It is recommended to everyone"
+   ],
+   "answer": 0,
+   "explain": "With an empty column there is nothing to compare. Content-based features or a 'new' shelf cover the cold start."
+  },
+  {
+   "q": "Neighbours with similarities 0.8 and 0.2 rated an item 5 and 1. What is the similarity-weighted guess?",
+   "options": [
+    "3.0",
+    "4.0",
+    "4.2",
+    "1.8"
+   ],
+   "answer": 2,
+   "explain": "(0.8 * 5 + 0.2 * 1) / (0.8 + 0.2) = 4.2 / 1 = 4.2."
+  },
+  {
+   "q": "Why mean-centre the neighbours' ratings?",
+   "options": [
+    "To make every rating positive",
+    "To remove the 0s",
+    "To speed up cosine_similarity",
+    "Because some people rate everything high and others everything low"
+   ],
+   "answer": 3,
+   "explain": "Comparing each rating with that person's own average turns '4 from a generous rater' and '4 from a strict rater' into what they really mean."
+  },
+  {
+   "q": "How do you check a recommender on ratings you already have?",
+   "options": [
+    "Hide some known ratings, predict them and measure the error",
+    "Count how many items it recommends",
+    "Look at the training error only",
+    "Ask it to predict the ratings it was given"
+   ],
+   "answer": 0,
+   "explain": "Hidden ratings act as a test set; compare the error (MAE or RMSE) with the item-average baseline."
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-20-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Project order: first look, clean (duplicates out before the split), new features, split with stratify, Pipeline, choose by CV, threshold on validation rows, test once, use.",
+   "Fill blanks inside the Pipeline (SimpleImputer) so the fill values come from the training rows only.",
+   "Report AUC for the ranking, and precision and recall at your threshold; accuracy alone hides missed defaulters.",
+   "The threshold is a business choice: lower it when a missed defaulter costs much more than a refused good applicant.",
+   "Every column must be known at the moment of applying; a near-perfect AUC usually means leakage."
+  ],
+  "syntax": [
+   {
+    "code": "apps[\"emi_share\"] = apps[\"emi_rupees\"] / apps[\"salary_rupees\"]\n",
+    "note": "A ratio feature made from the row's own values is safe to add before the split."
+   },
+   {
+    "code": "steps = [(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"clf\", LogisticRegression())]\nclf = Pipeline(steps)\n",
+    "note": "Imputer, scaler and model in one object: fit on training rows, use on any new rows."
+   },
+   {
+    "code": "miss_cost = fn_count * 4 + fp_count * 1\n",
+    "note": "Price the two mistakes; try thresholds on validation rows and keep the cheapest."
+   },
+   {
+    "code": "# would I know this column when the applicant clicks Apply?\n# yes: keep it    no: drop it (target leakage)\n",
+    "note": "Ask this for every column before modelling."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Dropping duplicates after the split.",
+    "fix": "Clean first; a copied applicant in both parts makes the test score too good."
+   },
+   {
+    "mistake": "Choosing the model or the threshold on the test rows.",
+    "fix": "Choose with CV or validation rows; the test rows report once."
+   },
+   {
+    "mistake": "Using a column that is known only after the loan (missed EMIs, collection calls).",
+    "fix": "Keep only what is known at application time."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A default model has test accuracy 0.58 and recall 0.00. What is most likely happening?",
+   "options": [
+    "It predicts no default for everyone",
+    "It is overfitting",
+    "The threshold is too low",
+    "The AUC must be 1"
+   ],
+   "answer": 0,
+   "explain": "Recall 0 means not one defaulter was flagged. With most applicants paying back, saying 0 for everyone still earns a fair accuracy: the lazy model."
+  },
+  {
+   "q": "Where should the median that fills blank years_employed cells come from?",
+   "options": [
+    "All the rows in the file",
+    "The training rows only, through a SimpleImputer in the Pipeline",
+    "The test rows, because they are the newest"
+   ],
+   "answer": 1,
+   "explain": "Anything learned from data (a median, a mean, a scale) must be learned on the training rows, or test information leaks into the model."
+  },
+  {
+   "q": "A missed defaulter costs 5 lakh and a refused good applicant costs 1 lakh. Compared with 0.5, the cheapest threshold will usually be...",
+   "options": [
+    "Higher",
+    "Exactly 0.5",
+    "Lower",
+    "Impossible to say without the AUC"
+   ],
+   "answer": 2,
+   "explain": "Misses are expensive, so the app flags more people to avoid them: the threshold moves down. Check it on validation rows."
+  },
+  {
+   "q": "Which comparison of two models is fair?",
+   "options": [
+    "Each model on its own random split",
+    "Both by test AUC, then keep the better",
+    "Both by the same cross-validation folds and scoring on the training rows",
+    "The forest by CV and the logistic model by training accuracy"
+   ],
+   "answer": 2,
+   "explain": "Same folds, same score, same preparation, on the training rows. The test rows are only for the chosen model's final score."
+  },
+  {
+   "q": "Adding a column makes the test AUC jump from 0.83 to 1.00. What should you do first?",
+   "options": [
+    "Ship the model",
+    "Check whether the column is known at application time",
+    "Add more columns like it",
+    "Lower the threshold"
+   ],
+   "answer": 1,
+   "explain": "A perfect score on a hard problem is a warning sign of target leakage, a column that is only known after the outcome."
+  }
+ ]
+}

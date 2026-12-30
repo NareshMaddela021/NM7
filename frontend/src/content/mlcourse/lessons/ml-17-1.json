@@ -1,0 +1,1123 @@
+{
+ "lesson": "ml-17-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A flat listing on a property site with a row of 'flats like this one' cards under it: same locality, close size and price."
+  },
+  "example": "Ravi opens a 2 BHK in Lake View on a property site. Below it the site shows three flats with nearly the same size, age, price and locality, worked out from the flats' own details.",
+  "name": "Content-based recommendations",
+  "definition": "Recommending items whose features are similar to an item the user likes: each item becomes a vector, and cosine similarity ranks the others.",
+  "usedIn": "Similar flats on property sites, 'more like this' on shopping and food delivery apps, news and video suggestions from text, and jobs matched to a resume on a job portal."
+ },
+ "questions": [
+  {
+   "id": "ml-17-1-q1",
+   "display": "17.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cosine similarity by hand",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (flats listed on a property site).\nEvery flat becomes a vector of numbers. Put the four number columns area_sqft, bedrooms, age_years and price_lakh on one scale with StandardScaler().fit_transform (all rows). Take a = row 0 and b = row 1 of the result.\nCosine similarity by hand: cosine = a @ b / (np.linalg.norm(a) * np.linalg.norm(b)).\nPrint two lines: dot: <a @ b> and cosine: <cosine>, each with exactly 2 decimals (f\"{x:.2f}\").",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n680,1,3,Station Road,34.5\n1930,3,24,Mango Garden,112.5\n1610,3,6,Mango Garden,99.9\n1230,2,3,Kaveri Nagar,79.3\n1150,2,0,Mango Garden,74.8\n1580,3,17,Kaveri Nagar,94.4\n1310,3,25,Kaveri Nagar,88.0\n1670,3,12,Mango Garden,103.3\n940,2,15,Mango Garden,51.1\n1190,3,2,Station Road,68.3\n1850,4,1,Kaveri Nagar,131.6\n1800,4,1,Kaveri Nagar,127.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "dot: -6.19\ncosine: -0.74",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n680,1,3,Station Road,34.5\n1930,3,24,Mango Garden,112.5\n1610,3,6,Mango Garden,99.9\n1230,2,3,Kaveri Nagar,79.3\n1150,2,0,Mango Garden,74.8\n1580,3,17,Kaveri Nagar,94.4\n1310,3,25,Kaveri Nagar,88.0\n1670,3,12,Mango Garden,103.3\n940,2,15,Mango Garden,51.1\n1190,3,2,Station Road,68.3\n1850,4,1,Kaveri Nagar,131.6\n1800,4,1,Kaveri Nagar,127.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "dot: -1.46\ncosine: -0.79",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1600,3,23,Lake View,101.8\n1060,2,4,Kaveri Nagar,81.9\n1710,3,23,Kaveri Nagar,102.4\n1700,4,1,Kaveri Nagar,116.6\n940,2,24,Lake View,53.5\n1940,4,19,Mango Garden,117.3\n1690,3,2,Kaveri Nagar,113.9\n630,1,0,Station Road,32.4\n1380,3,6,Lake View,99.0\n1420,2,18,Lake View,89.3\n1250,2,0,Kaveri Nagar,82.7\n1140,2,3,Lake View,74.4\n1550,3,24,Kaveri Nagar,96.1\n1710,4,8,Mango Garden,108.7\n560,1,10,Lake View,36.8\n590,1,1,Station Road,30.0\n1430,2,19,Kaveri Nagar,83.7\n760,1,18,Kaveri Nagar,50.2\n620,1,13,Kaveri Nagar,43.3\n580,1,16,Mango Garden,27.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "dot: -1.99\ncosine: -0.85",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,16,Station Road,27.9\n1220,2,7,Lake View,80.8\n960,2,0,Lake View,65.5\n1010,2,4,Station Road,52.4\n1010,2,9,Mango Garden,67.2\n1930,4,11,Station Road,110.8\n990,2,9,Lake View,71.0\n720,1,13,Station Road,36.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "dot: 7.00\ncosine: 0.91",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,25,Lake View,34.0\n850,1,15,Station Road,40.5\n1790,4,21,Lake View,113.1\n1880,4,11,Mango Garden,119.3\n1810,3,1,Kaveri Nagar,121.6\n900,2,21,Station Road,34.4\n890,1,21,Mango Garden,45.6\n1750,4,5,Lake View,123.1\n1280,3,21,Mango Garden,69.1\n1430,3,11,Kaveri Nagar,95.7\n1310,2,0,Mango Garden,85.8\n820,2,10,Mango Garden,48.3\n990,2,16,Lake View,58.1\n1340,3,8,Station Road,72.2\n1860,4,2,Lake View,132.6\n1820,4,25,Station Road,91.5\n1540,3,23,Lake View,93.8\n640,1,21,Lake View,34.3\n1370,2,13,Kaveri Nagar,89.9\n1860,4,5,Station Road,108.9\n1480,3,13,Mango Garden,81.9\n1220,2,8,Lake View,76.0\n770,1,18,Lake View,43.5\n1550,3,4,Station Road,88.6\n1580,3,6,Kaveri Nagar,102.8\n1790,4,14,Station Road,99.6\n1570,3,23,Lake View,90.7\n890,1,24,Lake View,48.0\n1620,3,23,Mango Garden,81.3\n1110,2,12,Kaveri Nagar,80.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "dot: -1.46\ncosine: -0.57",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1810,3,6,Kaveri Nagar,117.3\n1210,2,22,Station Road,56.8\n690,1,12,Mango Garden,40.4\n730,1,20,Lake View,39.8\n1940,4,15,Mango Garden,118.0\n1090,2,0,Lake View,71.2\n600,1,21,Station Road,16.1\n1460,2,10,Lake View,86.6\n1870,3,10,Mango Garden,107.4\n630,1,14,Lake View,35.7\n1100,2,22,Station Road,56.4\n620,1,22,Lake View,28.4\n930,2,23,Mango Garden,49.5\n800,2,19,Kaveri Nagar,51.3\n1950,4,0,Mango Garden,121.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "dot: 2.55\ncosine: 0.75",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1970,4,5,Mango Garden,122.9\n1370,3,4,Mango Garden,88.7\n810,2,8,Lake View,57.2\n1030,2,24,Lake View,58.8\n1330,3,0,Mango Garden,93.6\n780,1,10,Mango Garden,42.8\n1830,3,4,Station Road,102.6\n1640,3,20,Kaveri Nagar,104.1\n910,2,3,Mango Garden,59.9\n1900,3,15,Station Road,108.8\n1850,3,9,Mango Garden,119.2\n710,2,9,Lake View,48.1\n870,1,7,Kaveri Nagar,71.6\n1650,3,25,Mango Garden,86.6\n1190,2,16,Mango Garden,58.1\n1380,3,11,Kaveri Nagar,89.0\n1320,3,8,Kaveri Nagar,93.4\n750,1,3,Lake View,51.7\n1500,3,19,Mango Garden,84.6\n600,1,4,Kaveri Nagar,49.7\n1470,3,9,Kaveri Nagar,108.3\n890,2,6,Lake View,56.0\n1690,3,0,Station Road,99.5\n1760,3,5,Mango Garden,101.1\n1330,3,14,Mango Garden,80.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The dot product adds up the column-by-column products; dividing by both lengths leaves only the direction: dot: -6.19, cosine: -0.74. 1 means the same direction, 0 unrelated, -1 opposite."
+    },
+    {
+     "test": 1,
+     "why": "The dot product adds up the column-by-column products; dividing by both lengths leaves only the direction: dot: -1.46, cosine: -0.79. 1 means the same direction, 0 unrelated, -1 opposite."
+    },
+    {
+     "test": 2,
+     "why": "The dot product adds up the column-by-column products; dividing by both lengths leaves only the direction: dot: -1.99, cosine: -0.85. 1 means the same direction, 0 unrelated, -1 opposite."
+    }
+   ],
+   "hints": {
+    "idea": "Cosine similarity compares the direction of two vectors, not their size: the dot product divided by both lengths.",
+    "approach": "Z = StandardScaler().fit_transform(flats[cols]) gives a numpy array; Z[0] and Z[1] are the two flats. np.linalg.norm(v) is the length of v.",
+    "outline": "Z = ...; a, b = Z[0], Z[1]; dot = a @ b; cos = dot / (np.linalg.norm(a) * np.linalg.norm(b)); print both with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and pick the four number columns.",
+     "Scale them with StandardScaler().fit_transform, so every column has mean 0 and std 1.",
+     "a = Z[0] and b = Z[1] are two vectors of 4 numbers.",
+     "a @ b multiplies column by column and adds: the dot product.",
+     "Divide by np.linalg.norm(a) * np.linalg.norm(b) and print both numbers."
+    ],
+    "why": "Cosine similarity is the measure most content-based recommenders use: two items are alike when their feature vectors point the same way. Scaling first stops price or area from deciding everything alone."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\nZ = StandardScaler().fit_transform(flats[cols])\na, b = Z[0], Z[1]\ndot = a @ b\ncosine = dot / (np.linalg.norm(a) * np.linalg.norm(b))\nprint(f\"dot: {dot:.2f}\")\nprint(f\"cosine: {cosine:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\n# scale the columns, take rows 0 and 1, then the dot product and the cosine\n"
+   },
+   "mistake": {
+    "text": "Using the raw columns without scaling.",
+    "why": "area_sqft is in hundreds and bedrooms is 1 to 4, so the area alone decides the direction and every pair of flats looks almost the same (cosine near 1)."
+   }
+  },
+  {
+   "id": "ml-17-1-q2",
+   "display": "17.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The most similar flat",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (flats listed on a property site).\nThe input is one line: a row number i (the flat a buyer is looking at).\nScale area_sqft, bedrooms, age_years and price_lakh with StandardScaler().fit_transform (all rows), then sims = cosine_similarity(Z) from sklearn.metrics.pairwise: sims[i] holds flat i's similarity to every flat. A flat is always most similar to itself (1.0), so set sims[i][i] = -1 before you pick the best with np.argmax.\nPrint two lines: most similar: row <j> and similarity: <sims[i][j] with exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,8,Station Road,54.6\n1020,2,3,Kaveri Nagar,72.7\n630,1,25,Station Road,21.4\n630,2,13,Mango Garden,35.7\n1210,2,22,Mango Garden,66.2\n1110,2,1,Mango Garden,67.3\n1340,2,24,Lake View,80.2\n650,1,22,Kaveri Nagar,41.5\n1320,3,24,Mango Garden,71.8\n780,2,1,Kaveri Nagar,68.7\n1550,3,4,Mango Garden,86.8\n1710,4,3,Kaveri Nagar,119.9\n1370,3,14,Kaveri Nagar,95.7\n880,2,10,Kaveri Nagar,62.6\n620,1,22,Station Road,23.8\n"
+   },
+   "tests": [
+    {
+     "in": "0",
+     "out": "most similar: row 5\nsimilarity: 0.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,8,Station Road,54.6\n1020,2,3,Kaveri Nagar,72.7\n630,1,25,Station Road,21.4\n630,2,13,Mango Garden,35.7\n1210,2,22,Mango Garden,66.2\n1110,2,1,Mango Garden,67.3\n1340,2,24,Lake View,80.2\n650,1,22,Kaveri Nagar,41.5\n1320,3,24,Mango Garden,71.8\n780,2,1,Kaveri Nagar,68.7\n1550,3,4,Mango Garden,86.8\n1710,4,3,Kaveri Nagar,119.9\n1370,3,14,Kaveri Nagar,95.7\n880,2,10,Kaveri Nagar,62.6\n620,1,22,Station Road,23.8\n"
+     }
+    },
+    {
+     "in": "4",
+     "out": "most similar: row 13\nsimilarity: 0.99",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1900,4,1,Lake View,123.8\n1930,4,20,Station Road,104.4\n860,2,16,Kaveri Nagar,53.1\n1720,4,14,Station Road,96.7\n1640,3,0,Kaveri Nagar,113.8\n1550,3,13,Lake View,100.6\n1270,2,8,Kaveri Nagar,83.7\n1220,3,25,Kaveri Nagar,71.7\n1940,4,24,Lake View,119.5\n740,1,2,Mango Garden,42.1\n930,2,17,Kaveri Nagar,60.5\n1470,3,8,Mango Garden,93.8\n1470,3,12,Mango Garden,85.9\n1640,3,3,Lake View,111.5\n1890,4,8,Kaveri Nagar,128.5\n940,2,22,Kaveri Nagar,62.3\n1450,3,10,Station Road,84.7\n1770,3,24,Lake View,102.0\n1540,3,14,Kaveri Nagar,96.9\n1170,3,0,Mango Garden,75.3\n"
+     }
+    },
+    {
+     "in": "7",
+     "out": "most similar: row 2\nsimilarity: 0.57",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1330,2,18,Mango Garden,72.6\n1580,3,4,Station Road,96.0\n1150,2,20,Station Road,53.6\n850,2,1,Mango Garden,60.5\n1800,3,20,Kaveri Nagar,117.8\n580,1,10,Kaveri Nagar,48.1\n1800,3,2,Lake View,113.0\n1100,3,21,Lake View,75.7\n940,2,16,Station Road,44.7\n1700,3,5,Lake View,109.6\n860,2,0,Mango Garden,55.6\n1990,4,11,Lake View,129.9\n"
+     }
+    },
+    {
+     "in": "12",
+     "out": "most similar: row 0\nsimilarity: 0.97",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1810,3,19,Lake View,109.3\n1460,3,15,Station Road,80.6\n570,1,22,Mango Garden,22.6\n1330,3,5,Station Road,78.3\n730,2,13,Station Road,34.7\n1030,2,8,Lake View,72.0\n780,1,10,Mango Garden,41.3\n1690,3,11,Mango Garden,93.9\n640,1,14,Kaveri Nagar,48.4\n1440,3,15,Station Road,73.4\n1710,3,10,Kaveri Nagar,119.7\n1640,3,24,Station Road,82.7\n1710,3,16,Kaveri Nagar,114.3\n1620,3,24,Lake View,88.7\n1350,3,6,Station Road,76.6\n740,1,18,Station Road,29.5\n1140,2,3,Mango Garden,70.9\n1530,3,11,Station Road,88.2\n1070,2,9,Lake View,68.9\n1700,3,25,Lake View,102.5\n1410,3,19,Mango Garden,81.6\n1080,2,23,Station Road,49.0\n940,2,8,Station Road,52.3\n910,2,10,Lake View,65.2\n940,2,6,Mango Garden,60.7\n"
+     }
+    },
+    {
+     "in": "3",
+     "out": "most similar: row 10\nsimilarity: 0.96",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,22,Mango Garden,59.2\n1320,2,17,Mango Garden,74.8\n890,2,8,Station Road,45.4\n1770,3,2,Station Road,95.9\n840,2,15,Lake View,53.5\n1320,3,22,Kaveri Nagar,86.6\n1980,4,14,Station Road,112.7\n860,2,12,Station Road,47.6\n1090,2,17,Kaveri Nagar,70.3\n1580,3,13,Station Road,89.8\n1610,3,2,Kaveri Nagar,115.7\n1800,3,23,Lake View,103.6\n640,1,19,Mango Garden,27.1\n1160,2,17,Lake View,67.8\n620,2,17,Lake View,30.3\n950,2,12,Station Road,49.4\n1820,4,10,Kaveri Nagar,125.2\n1330,3,16,Station Road,76.0\n"
+     }
+    },
+    {
+     "in": "21",
+     "out": "most similar: row 27\nsimilarity: 0.99",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1700,3,8,Station Road,100.1\n830,1,16,Station Road,35.5\n1350,3,24,Lake View,78.2\n1290,3,13,Kaveri Nagar,91.0\n730,1,6,Station Road,32.2\n1550,3,12,Kaveri Nagar,104.4\n680,1,9,Mango Garden,45.2\n1370,2,19,Kaveri Nagar,90.3\n600,1,1,Kaveri Nagar,55.5\n1520,3,22,Station Road,78.2\n780,2,2,Kaveri Nagar,57.8\n1780,3,0,Station Road,106.0\n990,2,24,Kaveri Nagar,66.1\n920,2,24,Kaveri Nagar,54.8\n810,2,19,Mango Garden,43.7\n1470,3,3,Kaveri Nagar,110.4\n1270,3,13,Lake View,84.8\n1590,3,12,Mango Garden,102.3\n590,1,4,Lake View,47.7\n1600,3,14,Mango Garden,91.3\n690,2,7,Station Road,38.4\n750,1,21,Lake View,42.1\n1780,3,25,Station Road,90.9\n1750,3,18,Lake View,113.8\n790,1,14,Kaveri Nagar,51.1\n1280,2,0,Station Road,78.7\n1990,4,14,Kaveri Nagar,135.0\n740,1,24,Lake View,43.3\n870,2,3,Mango Garden,52.8\n650,2,5,Station Road,29.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After the flat itself is pushed down to -1, np.argmax finds the flat whose scaled vector points most nearly the same way: most similar: row 5, similarity: 0.76."
+    },
+    {
+     "test": 1,
+     "why": "After the flat itself is pushed down to -1, np.argmax finds the flat whose scaled vector points most nearly the same way: most similar: row 13, similarity: 0.99."
+    },
+    {
+     "test": 2,
+     "why": "After the flat itself is pushed down to -1, np.argmax finds the flat whose scaled vector points most nearly the same way: most similar: row 2, similarity: 0.57."
+    }
+   ],
+   "hints": {
+    "idea": "A content-based recommender shows the items whose features are closest to the item being viewed.",
+    "approach": "cosine_similarity(Z) gives an n x n table; row i is flat i against every flat. Take a copy of that row, set position i to -1, then np.argmax.",
+    "outline": "i = int(input()); Z = ...; sims = cosine_similarity(Z); row = sims[i].copy(); row[i] = -1; j = int(np.argmax(row)); print j and row[j]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the row number with int(input()).",
+     "Scale the four number columns.",
+     "sims = cosine_similarity(Z): one row of similarities per flat.",
+     "Take row i, set its own place to -1 so the flat cannot recommend itself.",
+     "np.argmax gives the best other flat; print its row and similarity."
+    ],
+    "why": "This is the whole 'flats like this one' box on a property site: one similarity row and a pick of the biggest. cosine_similarity does all pairs at once, n x n numbers."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import StandardScaler\n\ni = int(input())\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\nZ = StandardScaler().fit_transform(flats[cols])\nsims = cosine_similarity(Z)\nrow = sims[i].copy()\nrow[i] = -1\nj = int(np.argmax(row))\nprint(f\"most similar: row {j}\")\nprint(f\"similarity: {row[j]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import StandardScaler\n\ni = int(input())\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\n# scale, cosine_similarity, skip flat i itself, then np.argmax\n"
+   },
+   "mistake": {
+    "text": "Taking np.argmax(sims[i]) without removing flat i.",
+    "why": "Every flat has similarity 1.0 with itself, so the answer is always the same flat the buyer is already looking at."
+   }
+  },
+  {
+   "id": "ml-17-1-q3",
+   "display": "17.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Shoppers like this one",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores loyalty-card customers).\nThe input is one line: a customer_id. The shop wants the 3 customers most like this one, to show them the same offers.\nScale the four number columns (never customer_id) with StandardScaler().fit_transform, work out cosine_similarity, and take the row of the given customer. Leave the customer out and sort the rest from most to least similar.\nPrint one line: the 3 most similar customer_id values, most similar first, separated by spaces.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,26.1,72,3\nC002,51,24.8,74,4\nC003,18,7.5,59,9\nC004,41,11.9,59,6\nC005,28,10.2,62,7\nC006,30,2.5,74,15\nC007,26,2.0,70,12\nC008,23,5.1,58,14\nC009,44,19.4,12,0\nC010,21,2.8,78,9\nC011,31,10.6,56,6\nC012,32,13.6,52,10\nC013,51,24.9,91,4\nC014,65,24.0,84,7\nC015,48,15.4,35,0\nC016,30,6.5,59,8\nC017,20,3.4,73,14\nC018,18,3.5,89,13\nC019,24,2.9,71,10\nC020,56,23.3,74,8\n"
+   },
+   "tests": [
+    {
+     "in": "C004",
+     "out": "C015 C009 C001",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,26.1,72,3\nC002,51,24.8,74,4\nC003,18,7.5,59,9\nC004,41,11.9,59,6\nC005,28,10.2,62,7\nC006,30,2.5,74,15\nC007,26,2.0,70,12\nC008,23,5.1,58,14\nC009,44,19.4,12,0\nC010,21,2.8,78,9\nC011,31,10.6,56,6\nC012,32,13.6,52,10\nC013,51,24.9,91,4\nC014,65,24.0,84,7\nC015,48,15.4,35,0\nC016,30,6.5,59,8\nC017,20,3.4,73,14\nC018,18,3.5,89,13\nC019,24,2.9,71,10\nC020,56,23.3,74,8\n"
+     }
+    },
+    {
+     "in": "C011",
+     "out": "C006 C002 C021",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,18,6.0,71,7\nC002,48,16.3,30,3\nC003,31,12.3,62,7\nC004,51,16.2,18,5\nC005,22,4.7,74,10\nC006,47,14.6,30,0\nC007,25,5.9,80,12\nC008,38,14.1,68,6\nC009,53,24.2,73,6\nC010,23,2.0,67,12\nC011,46,13.5,27,1\nC012,45,19.9,18,2\nC013,46,21.8,35,3\nC014,55,14.0,35,2\nC015,37,10.5,50,7\nC016,53,27.7,91,6\nC017,54,26.8,91,7\nC018,43,16.9,23,7\nC019,58,25.6,91,3\nC020,60,25.5,72,6\nC021,43,18.8,35,2\nC022,52,25.1,82,7\nC023,29,5.4,67,11\nC024,53,27.4,89,5\nC025,21,3.8,75,11\n"
+     }
+    },
+    {
+     "in": "C001",
+     "out": "C012 C008 C011",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,57,25.3,83,4\nC002,35,11.7,40,4\nC003,23,7.6,95,9\nC004,18,7.3,77,9\nC005,37,14.5,71,8\nC006,31,6.6,69,11\nC007,23,12.2,39,7\nC008,57,26.7,79,0\nC009,55,25.2,61,5\nC010,38,15.8,35,4\nC011,57,25.1,65,2\nC012,56,25.3,75,4\nC013,35,10.4,64,6\nC014,20,5.4,76,11\nC015,45,18.6,20,1\n"
+     }
+    },
+    {
+     "in": "C021",
+     "out": "C002 C011 C006",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,42,12.0,53,3\nC002,60,28.8,80,5\nC003,30,9.3,52,10\nC004,18,3.5,63,12\nC005,27,6.2,69,10\nC006,51,24.3,88,9\nC007,28,14.1,59,6\nC008,50,26.6,81,5\nC009,38,15.3,65,10\nC010,53,22.4,85,5\nC011,56,30.0,85,4\nC012,38,13.7,50,7\nC013,30,2.0,84,13\nC014,45,20.5,30,3\nC015,33,8.6,75,6\nC016,43,16.9,33,3\nC017,18,4.9,63,11\nC018,40,18.7,31,0\nC019,24,4.9,61,9\nC020,37,15.3,71,7\nC021,56,25.9,69,8\nC022,51,26.1,87,4\nC023,24,4.9,86,12\nC024,29,4.4,71,11\nC025,25,4.4,77,13\nC026,31,7.8,42,5\nC027,30,10.8,33,6\nC028,46,16.0,34,4\nC029,61,24.4,85,2\nC030,19,2.3,92,14\n"
+     }
+    },
+    {
+     "in": "C009",
+     "out": "C005 C003 C015",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,20.5,19,1\nC002,50,16.0,37,3\nC003,29,2.7,78,12\nC004,44,19.3,27,4\nC005,18,2.0,77,14\nC006,59,27.0,66,8\nC007,53,26.8,81,4\nC008,24,6.1,70,9\nC009,26,5.9,83,13\nC010,36,10.9,51,7\nC011,45,19.0,23,5\nC012,32,12.8,58,8\nC013,52,25.0,79,5\nC014,52,21.8,92,8\nC015,31,2.0,80,10\nC016,44,17.7,31,1\nC017,47,14.6,32,0\nC018,33,10.5,52,5\n"
+     }
+    },
+    {
+     "in": "C033",
+     "out": "C025 C007 C005",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,2.0,69,14\nC002,28,4.1,68,14\nC003,59,25.5,86,2\nC004,34,10.2,51,5\nC005,22,6.5,81,10\nC006,19,5.9,80,14\nC007,27,3.4,70,9\nC008,38,7.2,54,5\nC009,24,4.8,87,11\nC010,30,5.5,68,13\nC011,32,2.2,78,13\nC012,48,16.9,34,0\nC013,44,19.0,26,5\nC014,49,23.3,68,8\nC015,44,19.9,39,1\nC016,52,16.5,34,1\nC017,52,17.1,33,2\nC018,41,8.7,44,6\nC019,56,24.8,77,6\nC020,21,4.2,92,15\nC021,36,13.1,26,3\nC022,45,16.4,26,5\nC023,29,14.8,55,8\nC024,56,27.0,69,3\nC025,23,3.2,76,11\nC026,47,14.9,29,4\nC027,48,24.8,82,8\nC028,37,11.8,52,5\nC029,54,24.1,86,6\nC030,40,21.4,49,5\nC031,50,19.9,17,4\nC032,49,18.2,47,4\nC033,20,2.0,80,10\nC034,34,9.4,53,9\nC035,32,12.4,52,8\nC036,45,17.0,52,3\nC037,43,19.0,33,5\nC038,61,25.7,76,8\nC039,18,2.0,78,14\nC040,27,12.4,42,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorting the customer's similarity row from biggest to smallest, without the customer, gives C015 C009 C001."
+    },
+    {
+     "test": 1,
+     "why": "Sorting the customer's similarity row from biggest to smallest, without the customer, gives C006 C002 C021."
+    },
+    {
+     "test": 2,
+     "why": "Sorting the customer's similarity row from biggest to smallest, without the customer, gives C012 C008 C011."
+    }
+   ],
+   "hints": {
+    "idea": "Customers are items too: the ones whose scaled profile points the same way shop the same way.",
+    "approach": "Find the row position with (cust[\"customer_id\"] == cid), or by turning the ids into a list and .index(cid). np.argsort(-row) lists positions from biggest to smallest.",
+    "outline": "Z = scale(...); sims = cosine_similarity(Z); i = position of cid; row = sims[i].copy(); row[i] = -1; order = np.argsort(-row)[:3]; print the ids at those positions."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the id with input().strip().",
+     "Scale the four number columns.",
+     "Find the row position i of the id.",
+     "Copy row i of cosine_similarity, put -1 at i.",
+     "np.argsort(-row)[:3] gives the 3 best positions; print their ids joined by spaces."
+    ],
+    "why": "The same similarity idea works for people: shops use it for lookalike customers. Sorting with np.argsort(-row) gives the biggest first."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import StandardScaler\n\ncid = input().strip()\ncust = pd.read_csv(\"customers.csv\")\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\nZ = StandardScaler().fit_transform(cust[cols])\nsims = cosine_similarity(Z)\ni = list(cust[\"customer_id\"]).index(cid)\nrow = sims[i].copy()\nrow[i] = -1\ntop = np.argsort(-row)[:3]\nprint(\" \".join(cust[\"customer_id\"].iloc[top]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import StandardScaler\n\ncid = input().strip()\ncust = pd.read_csv(\"customers.csv\")\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\n# scale, cosine_similarity, the row of cid without cid itself, the 3 best ids\n"
+   },
+   "mistake": {
+    "text": "Putting customer_id into the columns.",
+    "why": "C001, C002 are labels, not measurements; they cannot be scaled, and as numbers they would say customer 3 is like customer 4 only because of the card number."
+   }
+  },
+  {
+   "id": "ml-17-1-q4",
+   "display": "17.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Messages like this one",
+   "prompt": "sms.csv has the columns label (spam or ham) and text (the message).\nThe input is one line: a row number i. Items can be texts: a news app shows articles like the one you read.\nTurn the messages into tf-idf vectors with X = TfidfVectorizer().fit_transform(sms[\"text\"]) (12.4), then sims = cosine_similarity(X[i], X)[0]: message i against every message. Set sims[i] = -1 (not itself) and take j = np.argmax(sims).\nPrint three lines: most similar: row <j>, label: <the label of row j> and similarity: <sims[j] with exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sms.csv": "label,text\nham,recharge my phone please I will pay you back\nham,send me the project report by today\nham,the cricket match is shifted to Sunday\nspam,Dear customer win a new phone text PRIZE to 8598 send YES before midnight\nham,Asha Amma sent the money check your account\nham,are you coming to the canteen at 5\nham,happy birthday have a great day\nham,meeting moved to 1 pm in room 116\nham,did the placement results come\nham,dinner is ready come down\nspam,Congratulations earn 1000 daily from home call now send YES before midnight\nham,recharge my phone please I will pay you back\nspam,Hurry free movie tickets for you click the link\nham,Arjun the prize distribution is at 5 in the hall\nspam,Dear customer get 20 percent cashback on every recharge click now\nspam,get 50 percent cashback on every recharge send YES before midnight\nham,the cricket match is shifted to Sunday\nspam,Exclusive offer your account will be blocked update details at the link call now to collect\nham,Kiran are you coming to the canteen at 6\nspam,WINNER claim your free recharge of 2000 rupees send YES before midnight\nham,Meena are we going to the temple tomorrow claim your seat early\nham,did the placement results come are you free now\nham,Sneha can you send the lab record photos\nspam,Last chance your number won the lucky draw claim the prize today send YES before midnight\nspam,Dear customer you won a 10000 rupee gift card offer ends today\nspam,Dear customer earn 5000 daily from home call now reply WIN to claim now\nspam,Last chance your account will be blocked update details at the link send YES before midnight\nham,call me when you are free\nham,did the placement results come\nham,Kiran I am free after 6 lets study together\n"
+   },
+   "tests": [
+    {
+     "in": "0",
+     "out": "most similar: row 11\nlabel: ham\nsimilarity: 1.00",
+     "files": {
+      "sms.csv": "label,text\nham,recharge my phone please I will pay you back\nham,send me the project report by today\nham,the cricket match is shifted to Sunday\nspam,Dear customer win a new phone text PRIZE to 8598 send YES before midnight\nham,Asha Amma sent the money check your account\nham,are you coming to the canteen at 5\nham,happy birthday have a great day\nham,meeting moved to 1 pm in room 116\nham,did the placement results come\nham,dinner is ready come down\nspam,Congratulations earn 1000 daily from home call now send YES before midnight\nham,recharge my phone please I will pay you back\nspam,Hurry free movie tickets for you click the link\nham,Arjun the prize distribution is at 5 in the hall\nspam,Dear customer get 20 percent cashback on every recharge click now\nspam,get 50 percent cashback on every recharge send YES before midnight\nham,the cricket match is shifted to Sunday\nspam,Exclusive offer your account will be blocked update details at the link call now to collect\nham,Kiran are you coming to the canteen at 6\nspam,WINNER claim your free recharge of 2000 rupees send YES before midnight\nham,Meena are we going to the temple tomorrow claim your seat early\nham,did the placement results come are you free now\nham,Sneha can you send the lab record photos\nspam,Last chance your number won the lucky draw claim the prize today send YES before midnight\nspam,Dear customer you won a 10000 rupee gift card offer ends today\nspam,Dear customer earn 5000 daily from home call now reply WIN to claim now\nspam,Last chance your account will be blocked update details at the link send YES before midnight\nham,call me when you are free\nham,did the placement results come\nham,Kiran I am free after 6 lets study together\n"
+     }
+    },
+    {
+     "in": "5",
+     "out": "most similar: row 3\nlabel: spam\nsimilarity: 0.27",
+     "files": {
+      "sms.csv": "label,text\nham,my phone battery is low will call later\nspam,you are selected for a cash prize of 500 rupees\nham,bus is late by 30 minutes start slowly\nspam,Hurry get 50 percent cashback on every recharge call now to collect\nham,Kiran can you send the lab record photos\nspam,WINNER limited offer free data for 70 days click now call now to collect\nspam,Congratulations claim your free recharge of 2000 rupees offer ends today\nham,my phone battery is low will call later\nspam,WINNER claim your free recharge of 1000 rupees reply WIN to claim now\nham,I am free after 7 lets study together\nham,Arjun are we going to the temple tomorrow\nham,Priya the prize distribution is at 1 in the hall send the money now please\nspam,you are selected for a cash prize of 5000 rupees click now\nspam,you have a new message from the bank login to see it\nham,happy birthday have a great day\nspam,Last chance your account will be blocked update details at the link claim your reward now\nspam,Hurry free movie tickets for you click the link claim your reward now\nspam,hello madam your number is chosen for a survey reward\nham,recharge my phone please I will pay you back\nham,call me when you are free\nspam,WINNER you won a 2000 rupee gift card claim your reward now\nham,thanks for the notes they helped a lot\nspam,Dear customer get 70 percent cashback on every recharge send YES before midnight\nspam,WINNER free movie tickets for you click the link send YES before midnight\nham,are you coming to the canteen at 6 we won the prize call now\nspam,get 30 percent cashback on every recharge send YES before midnight\nham,please bring the charger when you come\nham,can you send the lab record photos\nham,meeting moved to 3 pm in room 264\nspam,URGENT your KYC is pending click the link to update send YES before midnight\nspam,Exclusive offer your loan of 2 lakh is approved reply LOAN\nham,Kiran the cricket match is shifted to Sunday\nham,I reached the hostel will call at night\nham,Sneha dinner is ready come down\nham,I reached the hostel will call at night\nham,thanks for the notes they helped a lot\nspam,Dear customer your number won the lucky draw claim the prize today send YES before midnight\nham,send me the project report by today\nham,Priya can you send the lab record photos\nham,Priya are you coming to the canteen at 3\n"
+     }
+    },
+    {
+     "in": "11",
+     "out": "most similar: row 16\nlabel: spam\nsimilarity: 0.22",
+     "files": {
+      "sms.csv": "label,text\nspam,Dear customer your number won the lucky draw claim the prize today\nspam,URGENT win a new phone text PRIZE to 4387 call now to collect\nham,Meena Amma sent the money check your account send the money now please\nham,Priya call me when you are free\nham,recharge my phone please I will pay you back\nspam,Congratulations claim your free recharge of 2000 rupees click now\nspam,Exclusive offer your account will be blocked update details at the link call now to collect\nham,send me the project report by today\nham,are you coming to the canteen at 1\nspam,URGENT limited offer free data for 50 days click now click now\nspam,WINNER free movie tickets for you click the link reply WIN to claim now\nham,Arjun the link for the online class is in the group\nspam,URGENT win a new phone text PRIZE to 7557 click now\nspam,WINNER your account will be blocked update details at the link call now to collect\nham,recharge my phone please I will pay you back\nham,exam timetable is on the notice board\nspam,Congratulations free movie tickets for you click the link click now\nspam,Congratulations you won a 500 rupee gift card call now to collect\nspam,Hurry your KYC is pending click the link to update reply WIN to claim now\nham,Arjun recharge my phone please I will pay you back\nham,bus is late by 30 minutes start slowly claim your seat early\nham,Arjun meeting moved to 6 pm in room 335\nham,Asha call me when you are free claim your seat early\nham,Meena thanks for the notes they helped a lot\nham,the cricket match is shifted to Sunday\n"
+     }
+    },
+    {
+     "in": "20",
+     "out": "most similar: row 9\nlabel: ham\nsimilarity: 0.93",
+     "files": {
+      "sms.csv": "label,text\nham,I am free after 1 lets study together\nham,are you coming to the canteen at 7\nham,bus is late by 15 minutes start slowly\nspam,WINNER free movie tickets for you click the link\nham,Ravi exam timetable is on the notice board\nspam,Last chance free movie tickets for you click the link offer ends today\nham,Arjun call me when you are free click the link now to join the class\nspam,URGENT earn 5000 daily from home call now call now to collect\nham,Priya recharge my phone please I will pay you back\nham,thanks for the notes they helped a lot\nspam,Last chance you won a 2000 rupee gift card\nham,Kiran happy birthday have a great day send the money now please\nspam,WINNER get 30 percent cashback on every recharge click now\nspam,Exclusive offer your number won the lucky draw claim the prize today send YES before midnight\nham,recharge my phone please I will pay you back\nspam,WINNER free movie tickets for you click the link send YES before midnight\nham,meeting moved to 2 pm in room 209\nham,Amma sent the money check your account\nham,call me when you are free free food in the canteen today\nspam,you have a new message from the bank login to see it\nham,Ravi thanks for the notes they helped a lot\nham,call me when you are free\nham,happy birthday have a great day\nspam,your parcel is waiting confirm your address\nspam,Dear customer earn 10000 daily from home call now reply WIN to claim now\nspam,Hurry free movie tickets for you click the link offer ends today\nham,Kiran I reached the hostel will call at night\nham,I am free after 3 lets study together\nspam,Congratulations earn 500 daily from home call now send YES before midnight\nham,Kiran send me the project report by today\nspam,dear friend I have a part time job for you\nspam,WINNER you won a 1000 rupee gift card claim your reward now\nspam,Congratulations your number won the lucky draw claim the prize today\nham,Asha the cricket match is shifted to Sunday send the money now please\nspam,WINNER claim your free recharge of 2000 rupees reply WIN to claim now\nham,the cricket match is shifted to Sunday\nham,Priya did the placement results come I won a free recharge in the quiz\nham,Ravi exam timetable is on the notice board\nspam,Exclusive offer get 30 percent cashback on every recharge click now\nspam,your account will be blocked update details at the link\nham,I am free after 4 lets study together claim your seat early\nspam,WINNER claim your free recharge of 5000 rupees send YES before midnight\nham,Meena I reached the hostel will call at night\nham,Asha my phone battery is low will call later\nspam,Exclusive offer your number won the lucky draw claim the prize today\nham,dinner is ready come down\nspam,win a new phone text PRIZE to 1217\nham,send me the project report by today\nham,Amma sent the money check your account\nham,I reached the hostel will call at night\n"
+     }
+    },
+    {
+     "in": "2",
+     "out": "most similar: row 29\nlabel: ham\nsimilarity: 1.00",
+     "files": {
+      "sms.csv": "label,text\nspam,URGENT your number won the lucky draw claim the prize today call now to collect\nspam,Congratulations claim your free recharge of 1000 rupees reply WIN to claim now\nham,Asha the prize distribution is at 7 in the hall\nham,Meena I am free after 7 lets study together we won the prize call now\nham,I reached the hostel will call at night\nspam,URGENT get 20 percent cashback on every recharge reply WIN to claim now\nspam,Hurry you are selected for a cash prize of 2000 rupees click now\nham,exam timetable is on the notice board\nham,Meena I am free after 1 lets study together\nham,meeting moved to 7 pm in room 385\nspam,Dear customer your KYC is pending click the link to update claim your reward now\nham,Sneha exam timetable is on the notice board\nspam,Last chance you are selected for a cash prize of 500 rupees send YES before midnight\nspam,URGENT earn 1000 daily from home call now offer ends today\nspam,your electricity bill is due pay at this number to avoid cut\nham,Priya my phone battery is low will call later\nham,Priya meeting moved to 1 pm in room 321\nham,Sneha the cricket match is shifted to Sunday\nham,Sneha are we going to the temple tomorrow\nham,my phone battery is low will call later claim your seat early\nham,recharge my phone please I will pay you back\nham,Amma sent the money check your account\nham,happy birthday have a great day\nham,Ravi the prize distribution is at 7 in the hall I won a free recharge in the quiz\nspam,Congratulations your loan of 1 lakh is approved reply LOAN call now to collect\nspam,Congratulations earn 500 daily from home call now\nham,Meena the link for the online class is in the group click the link now to join the class\nspam,your loan of 10 lakh is approved reply LOAN\nham,bus is late by 15 minutes start slowly send the money now please\nham,Asha the prize distribution is at 1 in the hall\nham,Ravi dinner is ready come down\nham,exam timetable is on the notice board\nham,I reached the hostel will call at night click the link now to join the class\nspam,get 20 percent cashback on every recharge claim your reward now\nspam,Hurry your KYC is pending click the link to update reply WIN to claim now\n"
+     }
+    },
+    {
+     "in": "30",
+     "out": "most similar: row 5\nlabel: ham\nsimilarity: 0.39",
+     "files": {
+      "sms.csv": "label,text\nspam,hi dear your account needs an update today\nspam,Hurry your KYC is pending click the link to update reply WIN to claim now\nspam,Dear customer earn 5000 daily from home call now call now to collect\nspam,URGENT you won a 10000 rupee gift card offer ends today\nham,my phone battery is low will call later\nham,Ravi send me the project report by today we won the prize call now\nham,Kiran send me the project report by today click the link now to join the class\nspam,URGENT you are selected for a cash prize of 2000 rupees send YES before midnight\nspam,claim your free recharge of 2000 rupees\nspam,Dear customer your KYC is pending click the link to update click now\nham,I am free after 1 lets study together\nspam,Hurry earn 10000 daily from home call now claim your reward now\nspam,WINNER claim your free recharge of 1000 rupees\nspam,your KYC is pending click the link to update claim your reward now\nham,exam timetable is on the notice board\nspam,WINNER earn 10000 daily from home call now send YES before midnight\nham,Priya thanks for the notes they helped a lot we won the prize call now\nspam,Dear customer claim your free recharge of 10000 rupees reply WIN to claim now\nspam,Exclusive offer free movie tickets for you click the link\nham,Sneha thanks for the notes they helped a lot\nspam,Dear customer claim your free recharge of 500 rupees offer ends today\nham,Kiran dinner is ready come down\nham,dinner is ready come down\nham,please bring the charger when you come\nham,Priya dinner is ready come down\nspam,Congratulations you won a 1000 rupee gift card offer ends today\nspam,Exclusive offer your account will be blocked update details at the link call now to collect\nham,exam timetable is on the notice board\nham,Meena the prize distribution is at 1 in the hall I won a free recharge in the quiz\nham,Priya we will win the match today for sure\nham,did the placement results come we won the prize call now\nham,send me the project report by today\nspam,Congratulations your KYC is pending click the link to update\nham,I reached the hostel will call at night\nspam,Hurry free movie tickets for you click the link send YES before midnight\nspam,your KYC is pending click the link to update click now\nspam,Hurry free movie tickets for you click the link call now to collect\nspam,get 20 percent cashback on every recharge send YES before midnight\nspam,URGENT you are selected for a cash prize of 10000 rupees call now to collect\nspam,Hurry your loan of 10 lakh is approved reply LOAN\nham,the prize distribution is at 2 in the hall\nham,I am free after 3 lets study together I won a free recharge in the quiz\nspam,your parcel is waiting confirm your address\nham,we will win the match today for sure\nspam,limited offer free data for 70 days click now offer ends today\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The message sharing the most rare words with message i gets the biggest cosine: most similar: row 11, label: ham, similarity: 1.00."
+    },
+    {
+     "test": 1,
+     "why": "The message sharing the most rare words with message i gets the biggest cosine: most similar: row 3, label: spam, similarity: 0.27."
+    },
+    {
+     "test": 2,
+     "why": "The message sharing the most rare words with message i gets the biggest cosine: most similar: row 16, label: spam, similarity: 0.22."
+    }
+   ],
+   "hints": {
+    "idea": "Text becomes a vector of word weights; two texts are similar when they use the same uncommon words.",
+    "approach": "cosine_similarity takes the sparse tf-idf rows directly. X[i] is one row (keep it as a table), so the answer has one row: take [0].",
+    "outline": "i = int(input()); X = TfidfVectorizer().fit_transform(sms[\"text\"]); sims = cosine_similarity(X[i], X)[0]; sims[i] = -1; j = int(np.argmax(sims)); print row, label, similarity."
+   },
+   "tutorial": {
+    "steps": [
+     "Read i and sms.csv.",
+     "Fit TfidfVectorizer on the text column and transform it in one call.",
+     "cosine_similarity(X[i], X)[0] compares message i with all messages.",
+     "Remove i itself, then np.argmax.",
+     "Print the row, sms[\"label\"].iloc[j] and the similarity."
+    ],
+    "why": "News, job and video apps recommend by text in exactly this way: tf-idf vectors and cosine similarity. Tf-idf gives rare clue words more weight than words like the."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\ni = int(input())\nsms = pd.read_csv(\"sms.csv\")\nX = TfidfVectorizer().fit_transform(sms[\"text\"])\nsims = cosine_similarity(X[i], X)[0]\nsims[i] = -1\nj = int(np.argmax(sims))\nprint(f\"most similar: row {j}\")\nprint(f\"label: {sms['label'].iloc[j]}\")\nprint(f\"similarity: {sims[j]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\ni = int(input())\nsms = pd.read_csv(\"sms.csv\")\n# tf-idf vectors, the similarity of message i to all, skip i, the best one\n"
+   },
+   "mistake": {
+    "text": "Fitting TfidfVectorizer on message i alone.",
+    "why": "Then the vocabulary has only that message's words and other messages cannot be compared. Fit on all the texts, then pick row i."
+   }
+  },
+  {
+   "id": "ml-17-1-q5",
+   "display": "17.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Similar flats, locality included",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (flats listed on a property site).\nThe input is one line: a row number i. Buyers care about the locality too, which is text.\nBuild prep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]), (\"loc\", OneHotEncoder(), [\"locality\"])]) and Z = prep.fit_transform(flats). Work out cosine_similarity(Z), take row i, leave flat i out and sort from most to least similar.\nPrint the 3 best flats, one line each: row <j>: <locality>, <area_sqft> sqft, <price_lakh> lakh, similarity <s> (s with exactly 2 decimals; area and price as in the file).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1150,2,1,Mango Garden,69.7\n1610,3,10,Station Road,93.8\n1520,3,15,Kaveri Nagar,109.7\n770,2,20,Kaveri Nagar,55.5\n960,2,18,Station Road,41.2\n870,2,13,Kaveri Nagar,59.6\n1390,3,20,Lake View,91.4\n1050,2,9,Kaveri Nagar,73.2\n1650,3,21,Lake View,108.4\n1310,2,6,Kaveri Nagar,93.7\n860,2,17,Station Road,43.0\n1500,3,22,Kaveri Nagar,87.9\n1000,2,15,Kaveri Nagar,65.4\n1570,3,5,Station Road,101.1\n750,2,19,Lake View,51.8\n2000,4,4,Station Road,108.9\n830,2,23,Kaveri Nagar,51.7\n1990,3,17,Mango Garden,111.6\n720,1,14,Mango Garden,42.6\n1000,2,21,Station Road,54.1\n"
+   },
+   "tests": [
+    {
+     "in": "0",
+     "out": "row 9: Kaveri Nagar, 1310 sqft, 93.7 lakh, similarity 0.63\nrow 7: Kaveri Nagar, 1050 sqft, 73.2 lakh, similarity 0.62\nrow 18: Mango Garden, 720 sqft, 42.6 lakh, similarity 0.42",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1150,2,1,Mango Garden,69.7\n1610,3,10,Station Road,93.8\n1520,3,15,Kaveri Nagar,109.7\n770,2,20,Kaveri Nagar,55.5\n960,2,18,Station Road,41.2\n870,2,13,Kaveri Nagar,59.6\n1390,3,20,Lake View,91.4\n1050,2,9,Kaveri Nagar,73.2\n1650,3,21,Lake View,108.4\n1310,2,6,Kaveri Nagar,93.7\n860,2,17,Station Road,43.0\n1500,3,22,Kaveri Nagar,87.9\n1000,2,15,Kaveri Nagar,65.4\n1570,3,5,Station Road,101.1\n750,2,19,Lake View,51.8\n2000,4,4,Station Road,108.9\n830,2,23,Kaveri Nagar,51.7\n1990,3,17,Mango Garden,111.6\n720,1,14,Mango Garden,42.6\n1000,2,21,Station Road,54.1\n"
+     }
+    },
+    {
+     "in": "6",
+     "out": "row 24: Mango Garden, 1240 sqft, 78.1 lakh, similarity 0.78\nrow 20: Mango Garden, 1030 sqft, 59.2 lakh, similarity 0.76\nrow 16: Mango Garden, 820 sqft, 47.8 lakh, similarity 0.74",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,1,2,Kaveri Nagar,55.2\n1510,3,18,Lake View,89.6\n1420,3,14,Lake View,94.7\n1480,3,5,Station Road,87.3\n890,2,6,Lake View,60.8\n750,1,20,Station Road,32.3\n1170,2,10,Mango Garden,69.0\n800,1,12,Lake View,45.0\n1240,3,22,Lake View,76.5\n1880,4,24,Mango Garden,102.1\n1320,2,10,Station Road,62.0\n1970,4,15,Kaveri Nagar,129.2\n1600,3,18,Kaveri Nagar,106.4\n600,1,16,Kaveri Nagar,48.8\n640,1,4,Kaveri Nagar,55.5\n1180,2,20,Mango Garden,60.0\n820,2,2,Mango Garden,47.8\n1540,3,1,Lake View,102.3\n1870,4,19,Station Road,103.0\n1670,4,23,Kaveri Nagar,107.3\n1030,2,0,Mango Garden,59.2\n840,1,14,Kaveri Nagar,56.0\n1200,2,8,Kaveri Nagar,75.9\n1080,2,18,Kaveri Nagar,74.3\n1240,2,3,Mango Garden,78.1\n"
+     }
+    },
+    {
+     "in": "9",
+     "out": "row 12: Station Road, 1380 sqft, 63.9 lakh, similarity 0.85\nrow 2: Mango Garden, 1350 sqft, 66.9 lakh, similarity 0.55\nrow 10: Mango Garden, 1120 sqft, 53.5 lakh, similarity 0.49",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,1,17,Kaveri Nagar,51.1\n620,1,2,Mango Garden,35.8\n1350,2,23,Mango Garden,66.9\n1450,3,8,Kaveri Nagar,101.6\n1920,3,0,Station Road,105.6\n1980,4,3,Mango Garden,120.9\n670,1,15,Mango Garden,31.2\n1320,3,13,Mango Garden,73.9\n1990,4,7,Kaveri Nagar,139.3\n1480,3,22,Station Road,73.4\n1120,2,23,Mango Garden,53.5\n1270,2,11,Mango Garden,74.3\n1380,2,22,Station Road,63.9\n1830,4,5,Mango Garden,121.1\n660,1,0,Mango Garden,37.3\n1910,4,10,Mango Garden,121.2\n"
+     }
+    },
+    {
+     "in": "14",
+     "out": "row 13: Mango Garden, 1560 sqft, 87.7 lakh, similarity 0.89\nrow 23: Kaveri Nagar, 1850 sqft, 117.8 lakh, similarity 0.83\nrow 9: Kaveri Nagar, 1390 sqft, 102.0 lakh, similarity 0.72",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1670,3,15,Station Road,90.4\n1460,3,10,Station Road,74.7\n660,1,23,Lake View,42.7\n1680,3,23,Kaveri Nagar,104.8\n1180,3,5,Station Road,75.0\n660,2,7,Kaveri Nagar,52.5\n1160,2,16,Mango Garden,63.8\n990,2,3,Mango Garden,62.7\n1940,4,15,Lake View,123.9\n1390,3,1,Kaveri Nagar,102.0\n1150,2,2,Mango Garden,74.8\n1360,2,25,Station Road,70.3\n1480,3,20,Kaveri Nagar,94.9\n1560,3,1,Mango Garden,87.7\n1640,3,3,Mango Garden,109.3\n950,2,25,Kaveri Nagar,60.2\n1640,3,16,Kaveri Nagar,93.6\n1210,2,16,Lake View,81.9\n1760,4,14,Lake View,111.1\n810,2,21,Kaveri Nagar,50.7\n900,2,3,Mango Garden,63.8\n790,2,13,Kaveri Nagar,61.8\n1310,2,9,Station Road,71.1\n1850,3,1,Kaveri Nagar,117.8\n960,2,21,Mango Garden,51.3\n760,2,1,Lake View,56.6\n1410,2,3,Mango Garden,86.3\n760,1,1,Kaveri Nagar,61.4\n1910,3,23,Lake View,118.9\n1370,3,5,Kaveri Nagar,90.4\n"
+     }
+    },
+    {
+     "in": "2",
+     "out": "row 13: Mango Garden, 1510 sqft, 81.1 lakh, similarity 0.81\nrow 12: Station Road, 1980 sqft, 107.9 lakh, similarity 0.74\nrow 14: Station Road, 1510 sqft, 79.1 lakh, similarity 0.64",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n980,2,25,Station Road,47.0\n1540,3,25,Kaveri Nagar,86.4\n1390,3,7,Mango Garden,90.5\n780,2,17,Station Road,34.1\n890,2,25,Lake View,57.0\n1690,3,25,Mango Garden,96.1\n1480,3,18,Lake View,88.3\n700,1,15,Kaveri Nagar,49.8\n1600,3,25,Mango Garden,83.0\n1310,3,25,Station Road,67.2\n620,1,4,Kaveri Nagar,42.4\n1060,2,23,Station Road,51.1\n1980,4,10,Station Road,107.9\n1510,3,16,Mango Garden,81.1\n1510,3,14,Station Road,79.1\n960,2,23,Kaveri Nagar,54.1\n1190,2,15,Station Road,56.7\n1340,2,18,Mango Garden,69.9\n1260,2,24,Mango Garden,63.1\n880,2,18,Lake View,51.8\n1080,2,2,Lake View,74.2\n1110,2,17,Mango Garden,66.1\n"
+     }
+    },
+    {
+     "in": "27",
+     "out": "row 13: Station Road, 1530 sqft, 92.0 lakh, similarity 0.90\nrow 18: Station Road, 1970 sqft, 107.6 lakh, similarity 0.88\nrow 22: Station Road, 1960 sqft, 115.2 lakh, similarity 0.84",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1920,3,5,Kaveri Nagar,133.8\n1460,3,5,Mango Garden,85.7\n1040,2,23,Mango Garden,57.2\n950,2,2,Station Road,63.0\n610,1,17,Lake View,38.4\n1350,3,11,Lake View,94.2\n680,1,22,Mango Garden,25.8\n820,1,6,Station Road,41.5\n770,1,23,Mango Garden,33.3\n1620,3,18,Lake View,102.5\n960,2,22,Lake View,58.0\n1900,4,24,Kaveri Nagar,123.2\n570,1,8,Lake View,35.9\n1530,3,3,Station Road,92.0\n630,1,17,Lake View,38.2\n1690,3,5,Lake View,113.5\n820,2,14,Station Road,36.9\n720,1,7,Mango Garden,39.2\n1970,4,11,Station Road,107.6\n1360,3,6,Kaveri Nagar,103.3\n850,1,22,Kaveri Nagar,58.9\n1770,4,20,Station Road,93.7\n1960,3,1,Station Road,115.2\n1670,3,13,Mango Garden,102.0\n1210,2,22,Mango Garden,62.9\n920,2,22,Lake View,55.3\n610,1,20,Mango Garden,24.2\n1460,3,10,Station Road,85.9\n1300,3,6,Mango Garden,82.1\n840,2,19,Lake View,52.3\n1720,3,8,Mango Garden,104.6\n1070,2,4,Mango Garden,66.6\n990,2,25,Lake View,55.9\n1940,4,16,Station Road,104.5\n1240,3,8,Kaveri Nagar,97.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The one-hot locality columns add to the similarity of flats in the same locality, so the list mixes size, age, price and place: row 9: Kaveri Nagar, 1310 sqft, 93.7 lakh, similarity 0.63 ..."
+    },
+    {
+     "test": 1,
+     "why": "The one-hot locality columns add to the similarity of flats in the same locality, so the list mixes size, age, price and place: row 24: Mango Garden, 1240 sqft, 78.1 lakh, similarity 0.78 ..."
+    },
+    {
+     "test": 2,
+     "why": "The one-hot locality columns add to the similarity of flats in the same locality, so the list mixes size, age, price and place: row 12: Station Road, 1380 sqft, 63.9 lakh, similarity 0.85 ..."
+    }
+   ],
+   "hints": {
+    "idea": "Text columns join the vector as one-hot 0/1 columns; numbers are scaled. Then cosine works on the whole row.",
+    "approach": "The ColumnTransformer from 2.6 returns one numpy table with 4 scaled columns and 4 locality columns. np.argsort(-row)[:3] gives the 3 best positions.",
+    "outline": "Z = prep.fit_transform(flats); row = cosine_similarity(Z)[i].copy(); row[i] = -1; for j in np.argsort(-row)[:3]: print the line from flats.iloc[j]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read i and the file.",
+     "Build the ColumnTransformer: StandardScaler on the 4 number columns, OneHotEncoder on locality.",
+     "fit_transform gives one table of item vectors.",
+     "Row i of cosine_similarity, with i itself set to -1.",
+     "Print the 3 best flats with their locality, area, price and similarity."
+    ],
+    "why": "Real item tables mix numbers and categories. Scaling the numbers and one-hot encoding the text puts both into one vector, as in any 2.6 pipeline."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\ni = int(input())\nflats = pd.read_csv(\"flats.csv\")\nnums = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\nprep = ColumnTransformer([(\"num\", StandardScaler(), nums), (\"loc\", OneHotEncoder(), [\"locality\"])])\nZ = prep.fit_transform(flats)\nrow = cosine_similarity(Z)[i].copy()\nrow[i] = -1\nfor j in np.argsort(-row)[:3]:\n    f = flats.iloc[j]\n    print(f\"row {j}: {f['locality']}, {f['area_sqft']} sqft, {f['price_lakh']} lakh, similarity {row[j]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\ni = int(input())\nflats = pd.read_csv(\"flats.csv\")\nnums = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\n# ColumnTransformer, cosine_similarity, row i without i, the 3 best flats\n"
+   },
+   "mistake": {
+    "text": "Giving the locality to StandardScaler or leaving it out with no thought.",
+    "why": "Text cannot be scaled; it must become 0/1 columns first. Leaving it out is a choice: then a Station Road flat can be recommended to a Lake View buyer."
+   }
+  },
+  {
+   "id": "ml-17-1-q6",
+   "display": "17.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A buyer's taste profile",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (flats listed on a property site).\nThe input is one line of row numbers separated by spaces: the flats Ravi saved as favourites.\nScale area_sqft, bedrooms, age_years and price_lakh with StandardScaler().fit_transform (all rows). Ravi's profile is the mean of his favourite flats' scaled vectors: profile = Z[liked].mean(axis=0). Score every flat with cosine_similarity(profile.reshape(1, -1), Z)[0], leave out the flats he already saved, and sort from most to least similar.\nPrint the 3 best flats, one line each: row <j> similarity <s> (exactly 2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n580,1,20,Station Road,15.4\n1450,2,15,Mango Garden,77.3\n1830,4,6,Lake View,122.5\n1240,2,24,Mango Garden,64.8\n780,1,21,Station Road,26.9\n1910,3,13,Kaveri Nagar,120.2\n1490,3,3,Lake View,94.7\n1110,2,4,Kaveri Nagar,80.6\n1800,4,14,Station Road,107.6\n680,1,20,Kaveri Nagar,46.7\n1680,3,20,Station Road,89.5\n1240,2,22,Station Road,55.8\n1200,2,4,Lake View,87.7\n1690,3,14,Lake View,110.6\n1380,2,2,Mango Garden,82.6\n960,2,10,Lake View,65.9\n930,2,4,Lake View,69.7\n740,1,7,Lake View,52.3\n910,2,2,Mango Garden,51.3\n1190,2,5,Kaveri Nagar,89.1\n"
+   },
+   "tests": [
+    {
+     "in": "1 5 9",
+     "out": "row 3 similarity 0.78\nrow 11 similarity 0.65\nrow 10 similarity 0.63",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n580,1,20,Station Road,15.4\n1450,2,15,Mango Garden,77.3\n1830,4,6,Lake View,122.5\n1240,2,24,Mango Garden,64.8\n780,1,21,Station Road,26.9\n1910,3,13,Kaveri Nagar,120.2\n1490,3,3,Lake View,94.7\n1110,2,4,Kaveri Nagar,80.6\n1800,4,14,Station Road,107.6\n680,1,20,Kaveri Nagar,46.7\n1680,3,20,Station Road,89.5\n1240,2,22,Station Road,55.8\n1200,2,4,Lake View,87.7\n1690,3,14,Lake View,110.6\n1380,2,2,Mango Garden,82.6\n960,2,10,Lake View,65.9\n930,2,4,Lake View,69.7\n740,1,7,Lake View,52.3\n910,2,2,Mango Garden,51.3\n1190,2,5,Kaveri Nagar,89.1\n"
+     }
+    },
+    {
+     "in": "0 3",
+     "out": "row 22 similarity 0.97\nrow 17 similarity 0.96\nrow 12 similarity 0.96",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,3,16,Lake View,106.0\n710,1,6,Kaveri Nagar,52.5\n1980,4,4,Kaveri Nagar,134.6\n1640,3,18,Mango Garden,88.0\n790,2,24,Station Road,32.5\n900,2,4,Lake View,65.7\n1090,2,17,Kaveri Nagar,65.1\n1940,3,2,Mango Garden,116.9\n710,2,12,Mango Garden,46.8\n910,1,14,Kaveri Nagar,56.0\n1650,3,2,Mango Garden,96.3\n840,2,8,Kaveri Nagar,62.8\n1600,3,18,Kaveri Nagar,106.7\n1930,4,8,Station Road,113.6\n1380,3,13,Mango Garden,89.6\n1520,3,23,Station Road,76.3\n690,1,25,Lake View,35.0\n1890,4,23,Kaveri Nagar,122.5\n1170,2,7,Station Road,62.7\n1040,2,11,Mango Garden,57.8\n1600,3,0,Lake View,101.4\n1410,3,7,Kaveri Nagar,98.6\n1940,4,22,Lake View,116.7\n690,1,6,Lake View,46.5\n1630,3,5,Station Road,87.7\n"
+     }
+    },
+    {
+     "in": "2 4 10 12",
+     "out": "row 17 similarity 0.87\nrow 11 similarity 0.81\nrow 1 similarity 0.79",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,3,15,Station Road,77.6\n1350,2,14,Mango Garden,84.7\n600,1,17,Kaveri Nagar,40.9\n860,1,0,Lake View,58.3\n2000,4,3,Kaveri Nagar,141.0\n1690,3,0,Lake View,113.1\n1500,3,18,Mango Garden,91.9\n1880,4,0,Kaveri Nagar,134.9\n1260,2,8,Station Road,66.2\n1520,3,21,Lake View,99.5\n1660,3,15,Mango Garden,91.7\n850,2,14,Station Road,40.3\n760,1,12,Mango Garden,38.0\n1270,3,0,Station Road,78.5\n1880,4,9,Lake View,122.3\n1440,3,4,Mango Garden,91.2\n1030,2,7,Station Road,56.9\n1090,2,22,Mango Garden,54.6\n"
+     }
+    },
+    {
+     "in": "7 19",
+     "out": "row 29 similarity 0.96\nrow 23 similarity 0.95\nrow 1 similarity 0.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,12,Lake View,50.7\n820,1,15,Kaveri Nagar,46.4\n1320,3,9,Lake View,93.2\n1620,3,20,Station Road,86.9\n1440,2,7,Mango Garden,85.6\n1280,2,11,Lake View,82.3\n1850,3,17,Kaveri Nagar,115.0\n650,2,20,Mango Garden,35.1\n1770,3,16,Station Road,100.8\n570,1,6,Lake View,43.6\n1280,3,25,Mango Garden,64.3\n1820,4,17,Kaveri Nagar,119.2\n1890,4,0,Kaveri Nagar,131.2\n1250,2,21,Mango Garden,64.0\n1460,3,15,Lake View,96.8\n1150,3,9,Mango Garden,64.2\n1080,2,24,Lake View,57.6\n880,2,5,Mango Garden,53.1\n1770,4,11,Mango Garden,109.1\n810,1,18,Mango Garden,31.7\n1770,4,7,Kaveri Nagar,118.1\n1600,3,6,Station Road,93.8\n1740,4,20,Kaveri Nagar,111.6\n760,1,22,Lake View,46.6\n1970,4,18,Mango Garden,111.3\n1440,3,20,Mango Garden,78.1\n1370,3,18,Mango Garden,77.9\n1010,2,13,Kaveri Nagar,68.3\n1910,4,23,Mango Garden,102.1\n630,1,15,Station Road,25.8\n"
+     }
+    },
+    {
+     "in": "6 8 15",
+     "out": "row 17 similarity 0.91\nrow 5 similarity 0.82\nrow 21 similarity 0.80",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n800,2,11,Station Road,40.1\n1700,4,24,Station Road,95.5\n650,1,13,Mango Garden,24.8\n1120,2,1,Mango Garden,71.5\n1890,4,15,Lake View,124.7\n1500,3,3,Mango Garden,89.1\n1720,4,5,Mango Garden,102.9\n1320,2,11,Kaveri Nagar,86.5\n1580,3,17,Kaveri Nagar,107.0\n1070,2,17,Station Road,52.1\n1500,3,1,Station Road,89.5\n920,2,13,Lake View,63.7\n1700,3,19,Lake View,102.9\n1340,2,9,Kaveri Nagar,87.3\n670,2,11,Mango Garden,40.1\n1120,2,5,Kaveri Nagar,78.8\n690,2,21,Station Road,21.2\n1640,3,1,Lake View,111.5\n1210,2,21,Kaveri Nagar,77.7\n1950,4,19,Mango Garden,116.1\n1460,2,13,Lake View,89.5\n1500,3,13,Lake View,99.2\n"
+     }
+    },
+    {
+     "in": "11 20 30",
+     "out": "row 2 similarity 0.96\nrow 12 similarity 0.96\nrow 9 similarity 0.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,23,Kaveri Nagar,58.8\n1720,3,1,Mango Garden,104.0\n850,2,2,Lake View,65.9\n1350,3,20,Lake View,85.8\n1340,2,25,Lake View,71.2\n910,2,16,Station Road,39.9\n1890,4,3,Station Road,112.9\n720,1,17,Mango Garden,33.0\n780,2,2,Station Road,52.0\n1230,2,3,Station Road,72.1\n600,1,20,Lake View,42.9\n650,2,14,Kaveri Nagar,50.2\n1030,2,1,Kaveri Nagar,78.2\n1770,3,3,Station Road,108.8\n1070,2,12,Kaveri Nagar,77.5\n1560,3,3,Lake View,109.8\n1630,3,22,Station Road,90.4\n1300,2,20,Kaveri Nagar,83.6\n620,1,5,Lake View,42.5\n1980,4,22,Lake View,114.5\n900,2,4,Station Road,47.0\n1510,3,17,Station Road,88.1\n690,2,2,Lake View,53.2\n570,1,20,Lake View,29.6\n1360,2,24,Station Road,71.2\n690,1,4,Lake View,43.8\n1460,3,4,Kaveri Nagar,101.5\n1460,3,11,Station Road,83.3\n1970,4,9,Mango Garden,121.4\n1180,3,8,Lake View,79.2\n1890,3,1,Kaveri Nagar,123.1\n1950,3,17,Mango Garden,113.1\n1180,2,21,Mango Garden,60.1\n1950,4,11,Station Road,115.9\n1940,3,21,Station Road,102.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The mean of the saved vectors is one point that stands for Ravi's taste; the unsaved flats nearest to it in direction come first: row 3 similarity 0.78, row 11 similarity 0.65, row 10 similarity 0.63."
+    },
+    {
+     "test": 1,
+     "why": "The mean of the saved vectors is one point that stands for Ravi's taste; the unsaved flats nearest to it in direction come first: row 22 similarity 0.97, row 17 similarity 0.96, row 12 similarity 0.96."
+    },
+    {
+     "test": 2,
+     "why": "The mean of the saved vectors is one point that stands for Ravi's taste; the unsaved flats nearest to it in direction come first: row 17 similarity 0.87, row 11 similarity 0.81, row 1 similarity 0.79."
+    }
+   ],
+   "hints": {
+    "idea": "A user profile turns several liked items into one vector: their average. Then the recommender ranks items against the profile.",
+    "approach": "Z[liked] picks several rows; .mean(axis=0) averages them column by column. cosine_similarity needs 2-D tables, so reshape the profile to one row.",
+    "outline": "liked = [int(v) for v in input().split()]; profile = Z[liked].mean(axis=0); sims = cosine_similarity(profile.reshape(1, -1), Z)[0]; sims[liked] = -1; best = np.argsort(-sims)[:3]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the liked rows as a list of ints.",
+     "Scale the four number columns into Z.",
+     "profile = Z[liked].mean(axis=0): one vector of 4 numbers.",
+     "Cosine of the profile against every flat.",
+     "Set the liked flats to -1, sort with np.argsort(-sims), print the 3 best."
+    ],
+    "why": "Recommending from one viewed item is 'more like this'. A profile built from many likes is 'for you': it recommends what fits the whole history, and never what the user already has."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import StandardScaler\n\nliked = [int(v) for v in input().split()]\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\nZ = StandardScaler().fit_transform(flats[cols])\nprofile = Z[liked].mean(axis=0)\nsims = cosine_similarity(profile.reshape(1, -1), Z)[0]\nsims[liked] = -1\nfor j in np.argsort(-sims)[:3]:\n    print(f\"row {j} similarity {sims[j]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import StandardScaler\n\nliked = [int(v) for v in input().split()]\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\n# scale, the profile = mean of the liked rows, cosine to every flat, skip liked, top 3\n"
+   },
+   "mistake": {
+    "text": "Recommending the flats Ravi already saved.",
+    "why": "They match his profile best, so they come first unless you remove them. A recommender should show new items."
+   }
+  },
+  {
+   "id": "ml-17-1-q7",
+   "display": "17.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Make the price count more",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (flats listed on a property site).\nThe input is one line: a row number i. Buyers told the site that price matters more than anything else.\nScale area_sqft, bedrooms, age_years and price_lakh (in that order) with StandardScaler().fit_transform. Find the 3 flats most similar to flat i by cosine (flat i left out), best first. Then make a copy of the scaled table, multiply its price column (column 3) by 3, and find the 3 most similar again.\nPrint three lines: equal: <the 3 row numbers>, price x3: <the 3 row numbers> (each list separated by spaces) and kept: <how many rows are in both lists>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,20,Kaveri Nagar,105.3\n1100,2,5,Mango Garden,72.8\n1010,2,5,Station Road,53.9\n1690,4,13,Lake View,107.3\n1800,3,18,Kaveri Nagar,111.9\n1910,4,13,Mango Garden,114.9\n1380,3,22,Lake View,89.6\n640,1,4,Lake View,42.6\n1450,3,25,Kaveri Nagar,98.5\n1270,2,3,Kaveri Nagar,88.9\n1450,3,14,Lake View,93.2\n1380,3,21,Mango Garden,70.6\n1030,2,6,Lake View,70.6\n1200,3,3,Lake View,82.9\n1030,2,17,Station Road,56.5\n1250,2,6,Station Road,71.4\n580,1,18,Kaveri Nagar,38.3\n1680,3,25,Kaveri Nagar,102.6\n830,1,19,Lake View,49.2\n1150,2,12,Kaveri Nagar,83.2\n950,2,16,Lake View,57.2\n1440,3,22,Lake View,85.7\n710,2,20,Lake View,42.2\n1110,2,22,Mango Garden,65.9\n1860,4,25,Station Road,98.2\n"
+   },
+   "tests": [
+    {
+     "in": "0",
+     "out": "equal: 4 17 8\nprice x3: 4 17 10\nkept: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,20,Kaveri Nagar,105.3\n1100,2,5,Mango Garden,72.8\n1010,2,5,Station Road,53.9\n1690,4,13,Lake View,107.3\n1800,3,18,Kaveri Nagar,111.9\n1910,4,13,Mango Garden,114.9\n1380,3,22,Lake View,89.6\n640,1,4,Lake View,42.6\n1450,3,25,Kaveri Nagar,98.5\n1270,2,3,Kaveri Nagar,88.9\n1450,3,14,Lake View,93.2\n1380,3,21,Mango Garden,70.6\n1030,2,6,Lake View,70.6\n1200,3,3,Lake View,82.9\n1030,2,17,Station Road,56.5\n1250,2,6,Station Road,71.4\n580,1,18,Kaveri Nagar,38.3\n1680,3,25,Kaveri Nagar,102.6\n830,1,19,Lake View,49.2\n1150,2,12,Kaveri Nagar,83.2\n950,2,16,Lake View,57.2\n1440,3,22,Lake View,85.7\n710,2,20,Lake View,42.2\n1110,2,22,Mango Garden,65.9\n1860,4,25,Station Road,98.2\n"
+     }
+    },
+    {
+     "in": "8",
+     "out": "equal: 19 5 24\nprice x3: 19 5 24\nkept: 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,2,0,Kaveri Nagar,65.8\n1290,3,8,Kaveri Nagar,87.8\n630,1,6,Lake View,44.2\n560,1,9,Kaveri Nagar,42.6\n1230,2,11,Station Road,62.6\n1600,3,9,Lake View,102.2\n1090,2,17,Lake View,69.3\n870,2,10,Mango Garden,51.3\n1910,4,14,Mango Garden,117.0\n950,2,18,Station Road,48.7\n1420,2,20,Kaveri Nagar,84.8\n1200,2,14,Mango Garden,77.1\n930,2,0,Station Road,53.8\n700,1,20,Kaveri Nagar,40.2\n1710,3,7,Lake View,111.9\n1120,2,19,Mango Garden,59.5\n1240,3,2,Station Road,80.4\n640,1,13,Lake View,34.8\n850,1,9,Lake View,52.6\n1890,4,20,Mango Garden,113.9\n1690,4,0,Kaveri Nagar,127.2\n850,1,12,Kaveri Nagar,57.6\n1500,3,22,Lake View,88.1\n760,1,22,Station Road,28.6\n1520,3,8,Kaveri Nagar,101.7\n1730,4,4,Kaveri Nagar,121.1\n1200,2,3,Lake View,86.1\n730,2,2,Mango Garden,52.4\n1030,2,12,Station Road,55.4\n710,1,1,Kaveri Nagar,54.8\n"
+     }
+    },
+    {
+     "in": "13",
+     "out": "equal: 11 17 6\nprice x3: 6 11 17\nkept: 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,2,Kaveri Nagar,71.9\n680,2,14,Station Road,34.0\n970,2,20,Kaveri Nagar,70.1\n1010,2,14,Station Road,57.8\n820,2,19,Station Road,34.1\n590,1,24,Lake View,35.0\n1660,3,16,Station Road,96.0\n1470,3,5,Kaveri Nagar,106.3\n1620,3,2,Lake View,106.7\n1230,3,14,Mango Garden,73.1\n740,2,15,Mango Garden,38.9\n1590,3,23,Lake View,96.0\n1060,2,8,Kaveri Nagar,76.9\n1820,3,23,Kaveri Nagar,109.5\n1030,2,0,Lake View,73.1\n1970,4,7,Lake View,124.3\n1580,3,7,Lake View,103.2\n1990,3,22,Station Road,96.1\n780,2,2,Mango Garden,49.6\n1720,4,10,Kaveri Nagar,117.6\n"
+     }
+    },
+    {
+     "in": "22",
+     "out": "equal: 23 30 9\nprice x3: 23 30 9\nkept: 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n800,2,4,Lake View,56.6\n770,1,20,Mango Garden,35.5\n740,1,24,Mango Garden,31.9\n1510,3,19,Mango Garden,89.2\n750,2,2,Mango Garden,52.4\n1960,4,1,Station Road,120.5\n720,1,16,Mango Garden,27.6\n590,1,1,Kaveri Nagar,48.0\n790,2,5,Station Road,47.9\n1510,3,5,Lake View,98.8\n1800,4,19,Kaveri Nagar,118.7\n1150,2,4,Station Road,60.6\n550,1,20,Mango Garden,19.6\n1300,2,14,Kaveri Nagar,86.4\n1490,3,21,Lake View,90.8\n710,1,24,Kaveri Nagar,42.0\n1900,4,14,Lake View,124.7\n1810,4,1,Station Road,111.0\n860,1,7,Lake View,51.8\n1490,3,12,Station Road,91.1\n1710,3,6,Mango Garden,102.9\n910,2,12,Lake View,60.7\n1320,2,2,Kaveri Nagar,93.1\n1810,3,1,Mango Garden,108.1\n770,2,6,Station Road,45.8\n790,2,0,Lake View,59.6\n1230,2,8,Station Road,68.0\n780,2,16,Lake View,51.7\n1080,2,25,Station Road,56.5\n1040,2,14,Kaveri Nagar,69.4\n1510,3,5,Kaveri Nagar,105.8\n1790,4,21,Lake View,112.3\n1150,2,20,Kaveri Nagar,80.7\n750,2,15,Kaveri Nagar,61.6\n1930,4,22,Lake View,115.9\n"
+     }
+    },
+    {
+     "in": "4",
+     "out": "equal: 16 18 2\nprice x3: 16 18 15\nkept: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,22,Station Road,92.4\n1680,3,20,Mango Garden,91.7\n1940,4,13,Mango Garden,117.7\n1120,2,16,Station Road,63.8\n1800,3,10,Lake View,113.6\n620,1,9,Station Road,29.5\n830,2,7,Lake View,56.2\n1830,4,11,Lake View,114.0\n1500,3,8,Kaveri Nagar,100.8\n1510,3,9,Mango Garden,88.1\n1810,3,17,Kaveri Nagar,118.5\n550,1,11,Kaveri Nagar,39.9\n1110,2,16,Kaveri Nagar,67.3\n1870,4,15,Lake View,118.5\n1570,3,4,Mango Garden,91.8\n1980,3,2,Lake View,135.2\n1660,3,7,Kaveri Nagar,111.3\n1580,3,3,Kaveri Nagar,115.0\n1970,4,14,Lake View,125.4\n1220,2,4,Mango Garden,67.4\n690,1,6,Kaveri Nagar,53.2\n1660,3,21,Station Road,89.0\n1910,4,5,Station Road,117.9\n1430,3,7,Lake View,100.6\n1080,2,25,Mango Garden,52.6\n740,1,0,Kaveri Nagar,54.2\n1130,2,2,Kaveri Nagar,78.2\n650,1,6,Kaveri Nagar,52.8\n"
+     }
+    },
+    {
+     "in": "33",
+     "out": "equal: 21 0 18\nprice x3: 21 0 1\nkept: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,11,Kaveri Nagar,101.5\n1970,4,9,Lake View,131.0\n1360,2,4,Lake View,94.8\n840,1,2,Lake View,57.7\n1850,4,25,Kaveri Nagar,116.7\n1970,4,0,Mango Garden,124.2\n590,1,19,Station Road,24.4\n1830,3,19,Lake View,110.1\n1500,3,17,Mango Garden,86.6\n1480,3,15,Mango Garden,88.6\n1640,3,19,Kaveri Nagar,110.2\n760,1,13,Mango Garden,41.9\n580,1,6,Lake View,40.1\n1960,4,1,Lake View,134.6\n1050,2,7,Station Road,54.5\n710,1,3,Lake View,45.9\n690,1,19,Kaveri Nagar,54.3\n1020,2,2,Lake View,71.9\n1970,4,11,Mango Garden,119.4\n800,1,12,Station Road,38.2\n1880,4,10,Kaveri Nagar,127.9\n1990,4,14,Kaveri Nagar,132.7\n1640,3,18,Mango Garden,86.5\n1100,2,0,Mango Garden,66.3\n1820,4,20,Mango Garden,99.9\n600,1,19,Kaveri Nagar,41.5\n770,2,2,Kaveri Nagar,56.3\n910,2,2,Mango Garden,58.7\n1140,2,24,Kaveri Nagar,64.4\n1100,2,4,Station Road,60.5\n800,2,5,Mango Garden,43.6\n1020,2,7,Kaveri Nagar,80.8\n710,2,5,Mango Garden,39.8\n1870,3,13,Mango Garden,111.8\n1450,3,24,Mango Garden,71.6\n1720,4,17,Mango Garden,99.9\n1370,3,21,Mango Garden,77.2\n710,2,11,Kaveri Nagar,56.5\n1630,3,20,Lake View,102.9\n1480,3,4,Mango Garden,93.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tripling the price column makes price differences count three times in the direction of each vector, so the list moves towards flats with a close price: equal: 4 17 8, price x3: 4 17 10, kept: 2."
+    },
+    {
+     "test": 1,
+     "why": "Tripling the price column makes price differences count three times in the direction of each vector, so the list moves towards flats with a close price: equal: 19 5 24, price x3: 19 5 24, kept: 3."
+    },
+    {
+     "test": 2,
+     "why": "Tripling the price column makes price differences count three times in the direction of each vector, so the list moves towards flats with a close price: equal: 11 17 6, price x3: 6 11 17, kept: 3."
+    }
+   ],
+   "hints": {
+    "idea": "In a content-based recommender you choose what 'similar' means. Multiplying a scaled column by a weight makes that column matter more.",
+    "approach": "Write a small function best3(Z) that returns the 3 best rows for flat i. Call it on Z and on a copy with Z2[:, 3] = Z2[:, 3] * 3. Count the shared rows with a set.",
+    "outline": "a = best3(Z); Z2 = Z.copy(); Z2[:, 3] *= 3; b = best3(Z2); kept = len(set(a) & set(b)); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read i, scale the 4 number columns into Z.",
+     "A function best3(table): cosine row i, i set to -1, np.argsort(-row)[:3].",
+     "best3(Z) with equal weights.",
+     "Z2 = Z.copy(); multiply column 3 (price) by 3; best3(Z2).",
+     "Print both lists and the size of their overlap."
+    ],
+    "why": "Feature weights are the main knob of a content-based recommender. Domain knowledge (buyers care about price) goes straight into the vectors; check that the list moves the way you meant."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import StandardScaler\n\ni = int(input())\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\nZ = StandardScaler().fit_transform(flats[cols])\n\ndef best3(table):\n    row = cosine_similarity(table)[i].copy()\n    row[i] = -1\n    return [int(j) for j in np.argsort(-row)[:3]]\n\nequal = best3(Z)\nZ2 = Z.copy()\nZ2[:, 3] = Z2[:, 3] * 3\nweighted = best3(Z2)\nprint(\"equal:\", \" \".join(str(j) for j in equal))\nprint(\"price x3:\", \" \".join(str(j) for j in weighted))\nprint(\"kept:\", len(set(equal) & set(weighted)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import StandardScaler\n\ni = int(input())\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"price_lakh\"]\nZ = StandardScaler().fit_transform(flats[cols])\n# the 3 best with equal weights, then with the price column x3, and the overlap\n"
+   },
+   "mistake": {
+    "text": "Multiplying price_lakh by 3 before StandardScaler.",
+    "why": "Scaling undoes it: the column is divided by its own std, which also grew 3 times. Weight the column after scaling."
+   }
+  },
+  {
+   "id": "ml-17-1-q8",
+   "display": "17.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Do neighbours share the label?",
+   "prompt": "sms.csv has the columns label (spam or ham) and text (the message).\nA quick check of a text recommender: does each message's most similar message have the same label?\nX = TfidfVectorizer().fit_transform(sms[\"text\"]) and S = cosine_similarity(X), an n x n table. np.fill_diagonal(S, -1) stops a message matching itself. For every message, its neighbour is np.argmax of its row (S.argmax(axis=1) does all rows; on a tie the lower row number).\nPrint three lines: same label: <share of messages whose neighbour has the same label>, spam share: <share of spam messages> and spam neighbours of spam: <share of spam messages whose neighbour is spam>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "sms.csv": "label,text\nspam,WINNER your KYC is pending click the link to update offer ends today\nham,I am free after 3 lets study together claim your seat early\nspam,WINNER you won a 10000 rupee gift card send YES before midnight\nspam,Exclusive offer free movie tickets for you click the link click now\nham,call me when you are free\nham,I am free after 8 lets study together\nham,the cricket match is shifted to Sunday I won a free recharge in the quiz\nham,Kiran dinner is ready come down\nham,thanks for the notes they helped a lot\nham,are we going to the temple tomorrow\nham,Kiran the prize distribution is at 1 in the hall\nspam,Hurry get 50 percent cashback on every recharge\nham,Asha the prize distribution is at 4 in the hall\nspam,Last chance your account will be blocked update details at the link call now to collect\nham,I am free after 6 lets study together\nham,recharge my phone please I will pay you back\nham,Priya bus is late by 10 minutes start slowly\nham,Amma sent the money check your account\nspam,Dear customer you won a 500 rupee gift card offer ends today\nham,Arjun my phone battery is low will call later\nham,Ravi dinner is ready come down\nspam,your parcel is waiting confirm your address\nham,Kiran please bring the charger when you come\nham,we will win the match today for sure\nspam,WINNER your KYC is pending click the link to update call now to collect\nspam,hi dear your account needs an update today\nham,I reached the hostel will call at night are you free now\nham,the link for the online class is in the group\nham,bus is late by 20 minutes start slowly\nham,Asha send me the project report by today reply now the offer letter came\nspam,Dear customer your KYC is pending click the link to update reply WIN to claim now\nham,Priya are you coming to the canteen at 1\nspam,Exclusive offer limited offer free data for 30 days click now reply WIN to claim now\nspam,your loan of 1 lakh is approved reply LOAN offer ends today\nspam,Congratulations free movie tickets for you click the link\nspam,Hurry your number won the lucky draw claim the prize today reply WIN to claim now\nham,we will win the match today for sure\nham,Ravi my phone battery is low will call later\nham,Arjun the cricket match is shifted to Sunday\nspam,Exclusive offer limited offer free data for 70 days click now offer ends today\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "same label: 0.93\nspam share: 0.38\nspam neighbours of spam: 0.93",
+     "files": {
+      "sms.csv": "label,text\nspam,WINNER your KYC is pending click the link to update offer ends today\nham,I am free after 3 lets study together claim your seat early\nspam,WINNER you won a 10000 rupee gift card send YES before midnight\nspam,Exclusive offer free movie tickets for you click the link click now\nham,call me when you are free\nham,I am free after 8 lets study together\nham,the cricket match is shifted to Sunday I won a free recharge in the quiz\nham,Kiran dinner is ready come down\nham,thanks for the notes they helped a lot\nham,are we going to the temple tomorrow\nham,Kiran the prize distribution is at 1 in the hall\nspam,Hurry get 50 percent cashback on every recharge\nham,Asha the prize distribution is at 4 in the hall\nspam,Last chance your account will be blocked update details at the link call now to collect\nham,I am free after 6 lets study together\nham,recharge my phone please I will pay you back\nham,Priya bus is late by 10 minutes start slowly\nham,Amma sent the money check your account\nspam,Dear customer you won a 500 rupee gift card offer ends today\nham,Arjun my phone battery is low will call later\nham,Ravi dinner is ready come down\nspam,your parcel is waiting confirm your address\nham,Kiran please bring the charger when you come\nham,we will win the match today for sure\nspam,WINNER your KYC is pending click the link to update call now to collect\nspam,hi dear your account needs an update today\nham,I reached the hostel will call at night are you free now\nham,the link for the online class is in the group\nham,bus is late by 20 minutes start slowly\nham,Asha send me the project report by today reply now the offer letter came\nspam,Dear customer your KYC is pending click the link to update reply WIN to claim now\nham,Priya are you coming to the canteen at 1\nspam,Exclusive offer limited offer free data for 30 days click now reply WIN to claim now\nspam,your loan of 1 lakh is approved reply LOAN offer ends today\nspam,Congratulations free movie tickets for you click the link\nspam,Hurry your number won the lucky draw claim the prize today reply WIN to claim now\nham,we will win the match today for sure\nham,Ravi my phone battery is low will call later\nham,Arjun the cricket match is shifted to Sunday\nspam,Exclusive offer limited offer free data for 70 days click now offer ends today\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "same label: 1.00\nspam share: 0.27\nspam neighbours of spam: 1.00",
+     "files": {
+      "sms.csv": "label,text\nham,did the placement results come\nham,the cricket match is shifted to Sunday\nspam,hello madam your number is chosen for a survey reward\nspam,Last chance free movie tickets for you click the link claim your reward now\nham,the prize distribution is at 3 in the hall\nspam,get 50 percent cashback on every recharge call now to collect\nham,Arjun meeting moved to 4 pm in room 288 claim your seat early\nham,send me the project report by today\nham,Kiran exam timetable is on the notice board\nham,please bring the charger when you come\nham,call me when you are free\nham,thanks for the notes they helped a lot\nspam,free movie tickets for you click the link call now to collect\nham,thanks for the notes they helped a lot\nham,Kiran dinner is ready come down we won the prize call now\nham,did the placement results come\nspam,your electricity bill is due pay at this number to avoid cut\nham,recharge my phone please I will pay you back\nham,Asha bus is late by 10 minutes start slowly\nspam,Hurry free movie tickets for you click the link offer ends today\nham,did the placement results come\nspam,Dear customer earn 10000 daily from home call now reply WIN to claim now\nham,Ravi the cricket match is shifted to Sunday\nham,Meena bus is late by 20 minutes start slowly\nham,please bring the charger when you come\nspam,URGENT you won a 10000 rupee gift card reply WIN to claim now\nham,dinner is ready come down\nham,Kiran did the placement results come send the money now please\nham,Sneha meeting moved to 7 pm in room 108\nham,Ravi send me the project report by today\nspam,Hurry your account will be blocked update details at the link call now to collect\nham,Asha thanks for the notes they helped a lot\nham,Ravi recharge my phone please I will pay you back\nham,we will win the match today for sure\nspam,WINNER you won a 1000 rupee gift card\nham,call me when you are free\nspam,Hurry get 50 percent cashback on every recharge click now\nspam,URGENT your loan of 10 lakh is approved reply LOAN claim your reward now\nham,thanks for the notes they helped a lot\nspam,Hurry your KYC is pending click the link to update claim your reward now\nham,the prize distribution is at 6 in the hall\nham,recharge my phone please I will pay you back\nham,did the placement results come\nspam,URGENT win a new phone text PRIZE to 7379 claim your reward now\nspam,Exclusive offer your number won the lucky draw claim the prize today claim your reward now\nham,I am free after 2 lets study together\nham,Asha the cricket match is shifted to Sunday\nham,Ravi please bring the charger when you come\nham,Asha dinner is ready come down\nham,the cricket match is shifted to Sunday are you free now\nham,we will win the match today for sure\nham,did the placement results come\nham,Priya the cricket match is shifted to Sunday\nham,Asha recharge my phone please I will pay you back\nham,exam timetable is on the notice board\nham,Ravi the link for the online class is in the group\nham,are we going to the temple tomorrow\nham,Amma sent the money check your account\nham,Ravi the prize distribution is at 3 in the hall are you free now\nspam,Hurry your loan of 5 lakh is approved reply LOAN claim your reward now\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "same label: 0.90\nspam share: 0.43\nspam neighbours of spam: 0.85",
+     "files": {
+      "sms.csv": "label,text\nham,exam timetable is on the notice board\nham,meeting moved to 4 pm in room 189 free food in the canteen today\nspam,WINNER free movie tickets for you click the link\nham,I am free after 5 lets study together\nspam,Dear customer earn 500 daily from home call now call now to collect\nham,Meena are we going to the temple tomorrow claim your seat early\nspam,Exclusive offer your number won the lucky draw claim the prize today claim your reward now\nspam,WINNER you are selected for a cash prize of 10000 rupees click now\nspam,Congratulations limited offer free data for 20 days click now reply WIN to claim now\nham,we will win the match today for sure\nspam,Hurry claim your free recharge of 500 rupees\nham,can you send the lab record photos are you free now\nham,Kiran are we going to the temple tomorrow\nham,Kiran are you coming to the canteen at 5\nspam,you have a new message from the bank login to see it\nham,Meena did the placement results come\nham,Asha the cricket match is shifted to Sunday reply now the offer letter came\nham,Sneha we will win the match today for sure\nspam,Last chance your loan of 2 lakh is approved reply LOAN click now\nham,dinner is ready come down\nham,exam timetable is on the notice board\nham,are we going to the temple tomorrow\nspam,you have a new message from the bank login to see it\nham,can you send the lab record photos claim your seat early\nspam,Exclusive offer get 70 percent cashback on every recharge claim your reward now\nham,send me the project report by today\nspam,Dear customer your KYC is pending click the link to update offer ends today\nspam,WINNER you are selected for a cash prize of 5000 rupees offer ends today\nspam,Dear customer get 30 percent cashback on every recharge click now\nham,call me when you are free\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "same label: 0.96\nspam share: 0.44\nspam neighbours of spam: 0.97",
+     "files": {
+      "sms.csv": "label,text\nham,I reached the hostel will call at night\nham,happy birthday have a great day\nham,are you coming to the canteen at 6\nham,the cricket match is shifted to Sunday\nspam,Exclusive offer you are selected for a cash prize of 2000 rupees call now to collect\nham,Meena we will win the match today for sure\nham,bus is late by 30 minutes start slowly free food in the canteen today\nspam,Exclusive offer you are selected for a cash prize of 2000 rupees\nham,are you coming to the canteen at 6 free food in the canteen today\nspam,WINNER claim your free recharge of 5000 rupees click now\nham,we will win the match today for sure\nspam,dear friend I have a part time job for you\nham,Ravi happy birthday have a great day\nspam,Congratulations win a new phone text PRIZE to 6119 claim your reward now\nham,Asha bus is late by 30 minutes start slowly\nham,can you send the lab record photos\nspam,your KYC is pending click the link to update click now\nham,Asha call me when you are free\nspam,WINNER free movie tickets for you click the link send YES before midnight\nham,I am free after 6 lets study together\nspam,Last chance free movie tickets for you click the link offer ends today\nham,exam timetable is on the notice board\nham,bus is late by 20 minutes start slowly\nham,Asha send me the project report by today\nspam,WINNER claim your free recharge of 10000 rupees\nspam,Hurry your KYC is pending click the link to update claim your reward now\nham,Asha send me the project report by today\nspam,Dear customer earn 2000 daily from home call now claim your reward now\nham,Priya did the placement results come\nspam,Congratulations your KYC is pending click the link to update call now to collect\nham,my phone battery is low will call later\nham,call me when you are free\nham,Meena Amma sent the money check your account\nspam,your electricity bill is due pay at this number to avoid cut\nspam,URGENT your loan of 5 lakh is approved reply LOAN\nspam,Last chance claim your free recharge of 5000 rupees reply WIN to claim now\nham,thanks for the notes they helped a lot\nspam,Hurry earn 5000 daily from home call now call now to collect\nham,Meena we will win the match today for sure click the link now to join the class\nham,thanks for the notes they helped a lot\nspam,Last chance your KYC is pending click the link to update send YES before midnight\nspam,Hurry your account will be blocked update details at the link offer ends today\nham,Ravi recharge my phone please I will pay you back\nspam,URGENT your KYC is pending click the link to update call now to collect\nham,recharge my phone please I will pay you back\nham,Sneha are we going to the temple tomorrow\nspam,Last chance get 50 percent cashback on every recharge call now to collect\nspam,Last chance your account will be blocked update details at the link call now to collect\nham,Priya are you coming to the canteen at 8\nspam,you are selected for a cash prize of 2000 rupees click now\nspam,URGENT you won a 5000 rupee gift card reply WIN to claim now\nham,the cricket match is shifted to Sunday\nham,Asha did the placement results come\nham,Kiran recharge my phone please I will pay you back click the link now to join the class\nham,the cricket match is shifted to Sunday\nspam,WINNER claim your free recharge of 500 rupees claim your reward now\nham,bus is late by 10 minutes start slowly\nham,the prize distribution is at 8 in the hall reply now the offer letter came\nspam,URGENT claim your free recharge of 10000 rupees click now\nham,are we going to the temple tomorrow\nspam,URGENT your KYC is pending click the link to update claim your reward now\nspam,Last chance your loan of 5 lakh is approved reply LOAN offer ends today\nham,can you send the lab record photos\nspam,Dear customer your account will be blocked update details at the link call now to collect\nham,Priya bus is late by 15 minutes start slowly\nspam,Hurry your account will be blocked update details at the link click now\nspam,WINNER limited offer free data for 70 days click now click now\nham,bus is late by 10 minutes start slowly\nspam,Hurry you won a 500 rupee gift card send YES before midnight\nham,we will win the match today for sure\nham,Kiran the link for the online class is in the group\nham,Kiran the cricket match is shifted to Sunday\nspam,URGENT your KYC is pending click the link to update\nham,meeting moved to 3 pm in room 349\nham,please bring the charger when you come\nspam,hello madam your number is chosen for a survey reward\nham,Sneha thanks for the notes they helped a lot\nspam,get 20 percent cashback on every recharge click now\nspam,you have a new message from the bank login to see it\nham,did the placement results come\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "same label: 0.94\nspam share: 0.22\nspam neighbours of spam: 0.82",
+     "files": {
+      "sms.csv": "label,text\nspam,win a new phone text PRIZE to 7244 send YES before midnight\nham,Arjun can you send the lab record photos\nspam,your parcel is waiting confirm your address\nham,the prize distribution is at 1 in the hall\nham,are you coming to the canteen at 4\nham,Kiran exam timetable is on the notice board\nham,Arjun Amma sent the money check your account\nspam,Last chance claim your free recharge of 1000 rupees send YES before midnight\nham,happy birthday have a great day\nham,bus is late by 15 minutes start slowly\nham,Priya please bring the charger when you come\nham,Priya did the placement results come free food in the canteen today\nspam,earn 500 daily from home call now offer ends today\nham,we will win the match today for sure\nham,the cricket match is shifted to Sunday reply now the offer letter came\nham,exam timetable is on the notice board click the link now to join the class\nham,Kiran dinner is ready come down I won a free recharge in the quiz\nham,Ravi Amma sent the money check your account\nham,exam timetable is on the notice board\nham,I reached the hostel will call at night\nspam,URGENT free movie tickets for you click the link reply WIN to claim now\nham,Ravi did the placement results come\nham,send me the project report by today\nspam,URGENT your number won the lucky draw claim the prize today\nspam,hi dear your account needs an update today\nham,are you coming to the canteen at 1\nham,send me the project report by today\nspam,URGENT earn 5000 daily from home call now claim your reward now\nspam,Last chance limited offer free data for 30 days click now reply WIN to claim now\nham,send me the project report by today\nham,are we going to the temple tomorrow\nham,the prize distribution is at 4 in the hall\nham,I reached the hostel will call at night\nspam,WINNER you are selected for a cash prize of 10000 rupees\nspam,Hurry your account will be blocked update details at the link send YES before midnight\nham,Sneha meeting moved to 3 pm in room 144\nham,Priya dinner is ready come down\nham,send me the project report by today\nham,thanks for the notes they helped a lot\nham,Asha did the placement results come\nham,Amma sent the money check your account\nham,Asha meeting moved to 6 pm in room 395\nham,I am free after 7 lets study together\nham,send me the project report by today\nham,Asha thanks for the notes they helped a lot\nham,are we going to the temple tomorrow\nham,happy birthday have a great day reply now the offer letter came\nham,the cricket match is shifted to Sunday\nham,please bring the charger when you come\nham,meeting moved to 7 pm in room 382\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "same label: 1.00\nspam share: 0.41\nspam neighbours of spam: 1.00",
+     "files": {
+      "sms.csv": "label,text\nspam,Last chance limited offer free data for 70 days click now offer ends today\nham,Ravi we will win the match today for sure reply now the offer letter came\nspam,Hurry your KYC is pending click the link to update claim your reward now\nham,Ravi exam timetable is on the notice board\nham,Asha I reached the hostel will call at night send the money now please\nspam,your parcel is waiting confirm your address\nham,the prize distribution is at 7 in the hall\nspam,hi dear your account needs an update today\nspam,limited offer free data for 50 days click now click now\nham,I reached the hostel will call at night send the money now please\nham,my phone battery is low will call later free food in the canteen today\nham,can you send the lab record photos\nham,please bring the charger when you come\nham,the cricket match is shifted to Sunday\nham,Asha call me when you are free\nspam,Exclusive offer you won a 5000 rupee gift card call now to collect\nham,Meena did the placement results come\nham,did the placement results come\nham,can you send the lab record photos send the money now please\nspam,your parcel is waiting confirm your address\nham,thanks for the notes they helped a lot reply now the offer letter came\nspam,Dear customer win a new phone text PRIZE to 4261 click now\nham,Arjun please bring the charger when you come\nham,are you coming to the canteen at 4 claim your seat early\nspam,hi dear your account needs an update today\nspam,hello madam your number is chosen for a survey reward\nham,Asha meeting moved to 2 pm in room 370\nspam,WINNER your number won the lucky draw claim the prize today reply WIN to claim now\nham,we will win the match today for sure claim your seat early\nham,Meena dinner is ready come down reply now the offer letter came\nspam,your electricity bill is due pay at this number to avoid cut\nham,Asha call me when you are free claim your seat early\nham,are we going to the temple tomorrow claim your seat early\nspam,Dear customer your KYC is pending click the link to update call now to collect\nspam,your parcel is waiting confirm your address\nspam,dear friend I have a part time job for you\nham,Sneha thanks for the notes they helped a lot are you free now\nspam,Last chance your number won the lucky draw claim the prize today send YES before midnight\nspam,dear friend I have a part time job for you\nspam,Last chance your account will be blocked update details at the link send YES before midnight\nham,did the placement results come\nham,exam timetable is on the notice board we won the prize call now\nham,we will win the match today for sure send the money now please\nham,Ravi please bring the charger when you come\nham,meeting moved to 7 pm in room 139 send the money now please\nham,we will win the match today for sure\nham,Arjun are we going to the temple tomorrow\nham,Meena dinner is ready come down\nham,Arjun the cricket match is shifted to Sunday\nspam,WINNER your KYC is pending click the link to update send YES before midnight\nspam,Dear customer your loan of 5 lakh is approved reply LOAN call now to collect\nham,did the placement results come\nspam,dear friend I have a part time job for you\nspam,your electricity bill is due pay at this number to avoid cut\nham,bus is late by 30 minutes start slowly\nspam,hello madam your number is chosen for a survey reward\nham,Priya the prize distribution is at 5 in the hall\nham,Amma sent the money check your account\nham,Asha meeting moved to 3 pm in room 355 are you free now\nham,Meena Amma sent the money check your account\nspam,get 50 percent cashback on every recharge reply WIN to claim now\nham,Priya the cricket match is shifted to Sunday\nham,Ravi the prize distribution is at 5 in the hall\nspam,your electricity bill is due pay at this number to avoid cut\nham,I am free after 6 lets study together reply now the offer letter came\nspam,WINNER your loan of 5 lakh is approved reply LOAN\nham,Arjun the prize distribution is at 6 in the hall\nspam,Congratulations free movie tickets for you click the link\nspam,URGENT limited offer free data for 20 days click now\nspam,free movie tickets for you click the link reply WIN to claim now\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Messages mostly sit next to messages of their own kind, which is why one similar message is a good guess for the label (7.1 nearest neighbour): same label: 0.93, spam share: 0.38, spam neighbours of spam: 0.93."
+    },
+    {
+     "test": 1,
+     "why": "Messages mostly sit next to messages of their own kind, which is why one similar message is a good guess for the label (7.1 nearest neighbour): same label: 1.00, spam share: 0.27, spam neighbours of spam: 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Messages mostly sit next to messages of their own kind, which is why one similar message is a good guess for the label (7.1 nearest neighbour): same label: 0.90, spam share: 0.43, spam neighbours of spam: 0.85."
+    }
+   ],
+   "hints": {
+    "idea": "If similar items share labels, the vectors capture what matters about the items, and the recommender will show the right kind of thing.",
+    "approach": "S.argmax(axis=1) gives each row's best column. labels = sms[\"label\"].to_numpy(); labels[nb] are the neighbours' labels.",
+    "outline": "S = cosine_similarity(X); np.fill_diagonal(S, -1); nb = S.argmax(axis=1); same = np.mean(labels[nb] == labels); spam = labels == \"spam\"; np.mean(labels[nb][spam] == \"spam\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read sms.csv and build tf-idf vectors.",
+     "S = cosine_similarity(X), then np.fill_diagonal(S, -1).",
+     "nb = S.argmax(axis=1): the neighbour of every message.",
+     "Compare labels[nb] with labels: the share that match.",
+     "Print it with the spam share and the spam-to-spam share."
+    ],
+    "why": "Before showing recommendations to users, teams check that neighbours make sense on something they know, here the label. A high same-label share means the vectors put like with like."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\nsms = pd.read_csv(\"sms.csv\")\nX = TfidfVectorizer().fit_transform(sms[\"text\"])\nS = cosine_similarity(X)\nnp.fill_diagonal(S, -1)\nnb = S.argmax(axis=1)\nlabels = sms[\"label\"].to_numpy()\nspam = labels == \"spam\"\nprint(f\"same label: {np.mean(labels[nb] == labels):.2f}\")\nprint(f\"spam share: {np.mean(spam):.2f}\")\nprint(f\"spam neighbours of spam: {np.mean(labels[nb][spam] == 'spam'):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.feature_extraction.text import TfidfVectorizer\nfrom sklearn.metrics.pairwise import cosine_similarity\n\nsms = pd.read_csv(\"sms.csv\")\n# tf-idf, the similarity table, no self-matches, each message's neighbour, the three shares\n"
+   },
+   "mistake": {
+    "text": "Forgetting np.fill_diagonal(S, -1).",
+    "why": "Each message is its own best match (1.0), so every label 'matches' and the share is a fake 1.00."
+   }
+  },
+  {
+   "id": "ml-17-1-q9",
+   "display": "17.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Cosine or distance?",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores loyalty-card customers).\nThe input is one line: a customer_id. Scale the four number columns with StandardScaler().fit_transform. Find every customer's best match in two ways: the highest cosine similarity (cosine_similarity) and the smallest distance (euclidean_distances, also in sklearn.metrics.pairwise). A customer never matches themself: put -1 on the cosine table's diagonal and a huge number (1e9) on the distance table's diagonal with np.fill_diagonal.\nPrint three lines: differ: <how many customers get a different best match> of <number of customers>, then for the given customer cosine: <id> and distance: <id>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,3.2,62,10\nC002,28,10.2,57,6\nC003,35,13.6,12,5\nC004,41,19.8,28,1\nC005,28,2.0,80,14\nC006,18,4.7,80,11\nC007,37,13.0,69,9\nC008,25,2.1,79,10\nC009,42,17.6,24,0\nC010,45,18.9,20,5\nC011,38,14.0,67,6\nC012,23,4.4,66,10\nC013,64,29.3,70,0\nC014,63,23.1,65,5\nC015,56,26.3,81,4\nC016,18,9.4,72,16\nC017,32,11.0,55,6\nC018,25,2.6,67,13\nC019,40,9.6,66,6\nC020,31,11.7,55,5\nC021,65,25.9,76,3\nC022,51,26.4,75,7\nC023,44,14.6,22,0\nC024,47,19.7,36,2\nC025,59,24.6,82,1\n"
+   },
+   "tests": [
+    {
+     "in": "C007",
+     "out": "differ: 5 of 25\ncosine: C005\ndistance: C011",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,3.2,62,10\nC002,28,10.2,57,6\nC003,35,13.6,12,5\nC004,41,19.8,28,1\nC005,28,2.0,80,14\nC006,18,4.7,80,11\nC007,37,13.0,69,9\nC008,25,2.1,79,10\nC009,42,17.6,24,0\nC010,45,18.9,20,5\nC011,38,14.0,67,6\nC012,23,4.4,66,10\nC013,64,29.3,70,0\nC014,63,23.1,65,5\nC015,56,26.3,81,4\nC016,18,9.4,72,16\nC017,32,11.0,55,6\nC018,25,2.6,67,13\nC019,40,9.6,66,6\nC020,31,11.7,55,5\nC021,65,25.9,76,3\nC022,51,26.4,75,7\nC023,44,14.6,22,0\nC024,47,19.7,36,2\nC025,59,24.6,82,1\n"
+     }
+    },
+    {
+     "in": "C009",
+     "out": "differ: 12 of 30\ncosine: C022\ndistance: C015",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,22,2.2,78,9\nC002,19,3.0,74,11\nC003,61,26.5,74,8\nC004,51,25.3,92,5\nC005,27,4.6,86,12\nC006,37,13.9,53,4\nC007,37,9.9,56,7\nC008,40,10.4,31,4\nC009,31,12.6,53,7\nC010,22,3.4,90,11\nC011,26,2.8,76,11\nC012,24,11.4,57,6\nC013,38,14.0,67,6\nC014,46,17.4,29,5\nC015,33,14.7,47,7\nC016,48,24.9,73,5\nC017,23,4.6,79,12\nC018,59,26.1,78,6\nC019,36,15.9,21,1\nC020,48,19.8,35,1\nC021,34,9.7,45,6\nC022,29,12.1,41,7\nC023,33,12.5,62,4\nC024,34,9.5,45,7\nC025,57,24.1,88,4\nC026,49,25.7,100,8\nC027,56,23.5,72,4\nC028,44,19.2,16,3\nC029,36,12.0,54,7\nC030,40,11.5,48,5\n"
+     }
+    },
+    {
+     "in": "C015",
+     "out": "differ: 6 of 20\ncosine: C019\ndistance: C019",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,22,5.5,73,13\nC002,41,8.5,56,8\nC003,26,4.2,89,11\nC004,48,19.8,22,3\nC005,45,24.7,80,9\nC006,47,18.0,30,4\nC007,55,23.1,84,5\nC008,39,19.8,23,5\nC009,37,11.5,48,8\nC010,35,4.4,72,9\nC011,33,15.0,55,9\nC012,19,2.9,67,7\nC013,21,5.7,82,12\nC014,43,18.3,36,0\nC015,52,17.9,37,1\nC016,45,14.5,11,1\nC017,48,21.2,18,2\nC018,30,4.3,74,14\nC019,48,16.3,42,2\nC020,49,26.3,98,6\n"
+     }
+    },
+    {
+     "in": "C018",
+     "out": "differ: 12 of 40\ncosine: C015\ndistance: C024",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,60,24.9,72,6\nC002,28,9.3,62,6\nC003,38,11.7,63,5\nC004,44,15.3,30,0\nC005,53,25.4,81,8\nC006,63,25.9,80,5\nC007,49,24.3,65,4\nC008,40,16.5,30,0\nC009,49,20.9,87,2\nC010,23,4.6,75,14\nC011,30,13.3,53,3\nC012,43,17.1,29,0\nC013,53,24.3,84,6\nC014,32,11.2,46,3\nC015,27,2.0,75,12\nC016,32,8.1,72,11\nC017,27,12.3,66,7\nC018,27,5.5,76,11\nC019,47,18.5,15,4\nC020,21,2.0,71,15\nC021,38,12.1,54,7\nC022,25,7.3,73,14\nC023,22,3.5,71,10\nC024,29,3.2,76,11\nC025,50,27.6,81,7\nC026,35,4.3,73,11\nC027,47,17.8,38,4\nC028,33,14.3,68,4\nC029,48,18.3,22,4\nC030,34,9.9,57,5\nC031,54,23.3,72,6\nC032,60,27.6,79,10\nC033,45,18.4,38,3\nC034,39,10.0,45,5\nC035,63,26.9,87,9\nC036,40,15.6,27,4\nC037,20,3.3,72,10\nC038,55,25.6,73,4\nC039,43,13.3,53,8\nC040,40,17.3,26,1\n"
+     }
+    },
+    {
+     "in": "C022",
+     "out": "differ: 15 of 35\ncosine: C012\ndistance: C013",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,57,22.5,89,5\nC002,61,27.3,80,5\nC003,58,24.6,86,5\nC004,50,26.3,68,6\nC005,34,5.4,78,8\nC006,22,4.7,56,13\nC007,33,12.6,54,7\nC008,34,2.0,66,12\nC009,49,26.5,72,8\nC010,51,24.6,78,7\nC011,31,14.0,42,7\nC012,38,17.8,28,2\nC013,44,18.2,40,2\nC014,23,6.3,66,11\nC015,49,26.6,74,5\nC016,51,16.4,16,3\nC017,30,6.1,67,7\nC018,26,3.1,75,9\nC019,27,4.6,73,12\nC020,52,19.6,24,1\nC021,59,23.3,78,6\nC022,42,17.2,34,3\nC023,52,19.8,87,3\nC024,29,7.0,76,12\nC025,21,2.0,53,14\nC026,46,20.2,20,6\nC027,60,22.5,73,4\nC028,31,2.3,86,11\nC029,35,10.1,50,4\nC030,50,26.5,83,5\nC031,21,2.2,69,10\nC032,33,22.3,31,3\nC033,22,5.2,92,12\nC034,22,6.3,78,9\nC035,28,4.7,62,10\n"
+     }
+    },
+    {
+     "in": "C041",
+     "out": "differ: 25 of 50\ncosine: C049\ndistance: C049",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,25,4.2,89,11\nC002,27,5.1,68,10\nC003,44,19.8,27,0\nC004,35,13.1,53,9\nC005,53,24.3,75,8\nC006,27,3.3,72,15\nC007,44,20.2,18,2\nC008,18,3.9,83,13\nC009,32,10.6,53,8\nC010,30,10.1,46,7\nC011,59,25.3,74,3\nC012,19,2.0,73,9\nC013,50,24.4,83,5\nC014,62,23.1,74,4\nC015,52,26.0,87,4\nC016,52,27.4,85,1\nC017,28,6.4,83,10\nC018,23,3.2,76,10\nC019,27,5.3,85,11\nC020,38,14.8,45,6\nC021,20,2.0,74,12\nC022,53,20.0,36,3\nC023,31,16.4,37,7\nC024,30,7.0,84,12\nC025,40,18.3,24,4\nC026,61,26.1,85,6\nC027,28,2.0,73,12\nC028,38,11.3,51,12\nC029,52,24.1,72,6\nC030,52,23.4,77,6\nC031,58,26.0,85,5\nC032,41,15.1,31,0\nC033,56,25.7,79,5\nC034,56,26.2,79,2\nC035,33,8.7,42,9\nC036,53,26.1,88,5\nC037,57,23.9,67,6\nC038,48,19.3,38,6\nC039,36,11.6,63,5\nC040,23,5.5,60,11\nC041,32,13.9,55,4\nC042,43,20.1,8,0\nC043,37,11.7,39,9\nC044,58,25.6,100,3\nC045,56,21.2,19,1\nC046,21,5.9,74,12\nC047,43,11.2,52,5\nC048,34,17.6,33,5\nC049,35,11.1,62,5\nC050,56,23.0,90,6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Cosine looks only at the direction from the average customer, distance also at how far out a customer is, so the two disagree for some: differ: 5 of 25, cosine: C005, distance: C011."
+    },
+    {
+     "test": 1,
+     "why": "Cosine looks only at the direction from the average customer, distance also at how far out a customer is, so the two disagree for some: differ: 12 of 30, cosine: C022, distance: C015."
+    },
+    {
+     "test": 2,
+     "why": "Cosine looks only at the direction from the average customer, distance also at how far out a customer is, so the two disagree for some: differ: 6 of 20, cosine: C019, distance: C019."
+    }
+   ],
+   "hints": {
+    "idea": "Two customers far from the average in the same direction have cosine near 1 even if one is much more extreme; distance calls them far apart.",
+    "approach": "S = cosine_similarity(Z) and D = euclidean_distances(Z). S.argmax(axis=1) and D.argmin(axis=1) give every customer's best match.",
+    "outline": "fill the diagonals; a = S.argmax(axis=1); b = D.argmin(axis=1); differ = int(np.sum(a != b)); i = position of the id; print ids[a[i]] and ids[b[i]]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the id and scale the 4 columns.",
+     "Build both tables: cosine similarity and Euclidean distance.",
+     "np.fill_diagonal: -1 on S, 1e9 on D, so nobody matches themself.",
+     "Best matches: S.argmax(axis=1) and D.argmin(axis=1); count where they differ.",
+     "Print the count and the given customer's two matches."
+    ],
+    "why": "Cosine is the usual choice for text and ratings, where the size of a vector (a long message, a user who rates a lot) should not matter. For scaled numbers, distance may suit better. Check how much the choice changes the answer."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity, euclidean_distances\nfrom sklearn.preprocessing import StandardScaler\n\ncid = input().strip()\ncust = pd.read_csv(\"customers.csv\")\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\nZ = StandardScaler().fit_transform(cust[cols])\nS = cosine_similarity(Z)\nD = euclidean_distances(Z)\nnp.fill_diagonal(S, -1)\nnp.fill_diagonal(D, 1e9)\nby_cos = S.argmax(axis=1)\nby_dist = D.argmin(axis=1)\nids = cust[\"customer_id\"].to_numpy()\ni = list(ids).index(cid)\nprint(f\"differ: {int(np.sum(by_cos != by_dist))} of {len(cust)}\")\nprint(\"cosine:\", ids[by_cos[i]])\nprint(\"distance:\", ids[by_dist[i]])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity, euclidean_distances\nfrom sklearn.preprocessing import StandardScaler\n\ncid = input().strip()\ncust = pd.read_csv(\"customers.csv\")\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\n# both tables, no self-matches, best match each way, the count and the given customer\n"
+   },
+   "mistake": {
+    "text": "Using argmax on the distance table.",
+    "why": "For distance, smaller is closer: the best match is argmin. argmax finds the least similar customer."
+   }
+  },
+  {
+   "id": "ml-17-1-q10",
+   "display": "17.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Do similar flats cost the same?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (flats listed on a property site).\nA test of the 'similar flats' box without any user data: flats that are alike should cost about the same, even when price is not used to find them.\nprep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]), (\"loc\", OneHotEncoder(), [\"locality\"])]); S = cosine_similarity(prep.fit_transform(flats)); np.fill_diagonal(S, -1). Each flat's neighbour is S.argmax(axis=1).\nneighbour gap = mean of abs(price of flat - price of its neighbour). random gap = mean of abs(price i - price j) over all pairs with i != j (np.abs(p[:, None] - p[None, :]) is the n x n table; average its off-diagonal cells: total / (n * (n - 1))).\nPrint three lines: neighbour gap: <g>, random gap: <r> (exactly 2 decimals) and ratio: <g / r> (exactly 2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,2,15,Station Road,61.6\n1590,3,15,Station Road,88.1\n840,2,14,Mango Garden,48.7\n920,2,17,Mango Garden,51.5\n770,2,13,Station Road,36.0\n830,1,13,Mango Garden,43.6\n1660,3,11,Station Road,89.2\n870,2,21,Kaveri Nagar,52.5\n1360,2,2,Kaveri Nagar,96.1\n1720,3,7,Kaveri Nagar,115.6\n1200,3,19,Station Road,61.1\n1310,3,20,Lake View,89.0\n1040,2,3,Lake View,74.4\n1930,3,14,Lake View,115.7\n1580,3,17,Station Road,89.8\n560,1,25,Mango Garden,23.1\n910,2,16,Kaveri Nagar,59.9\n780,2,14,Kaveri Nagar,58.9\n1860,4,11,Station Road,101.2\n1710,3,6,Mango Garden,101.5\n910,2,21,Station Road,47.1\n870,2,17,Kaveri Nagar,64.2\n920,2,21,Kaveri Nagar,62.4\n1530,3,14,Station Road,84.2\n770,2,25,Mango Garden,37.5\n860,2,4,Kaveri Nagar,65.5\n1740,4,24,Station Road,91.9\n1660,3,21,Kaveri Nagar,100.4\n1260,3,7,Lake View,84.9\n1050,2,19,Mango Garden,55.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "neighbour gap: 10.57\nrandom gap: 28.44\nratio: 0.37",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,2,15,Station Road,61.6\n1590,3,15,Station Road,88.1\n840,2,14,Mango Garden,48.7\n920,2,17,Mango Garden,51.5\n770,2,13,Station Road,36.0\n830,1,13,Mango Garden,43.6\n1660,3,11,Station Road,89.2\n870,2,21,Kaveri Nagar,52.5\n1360,2,2,Kaveri Nagar,96.1\n1720,3,7,Kaveri Nagar,115.6\n1200,3,19,Station Road,61.1\n1310,3,20,Lake View,89.0\n1040,2,3,Lake View,74.4\n1930,3,14,Lake View,115.7\n1580,3,17,Station Road,89.8\n560,1,25,Mango Garden,23.1\n910,2,16,Kaveri Nagar,59.9\n780,2,14,Kaveri Nagar,58.9\n1860,4,11,Station Road,101.2\n1710,3,6,Mango Garden,101.5\n910,2,21,Station Road,47.1\n870,2,17,Kaveri Nagar,64.2\n920,2,21,Kaveri Nagar,62.4\n1530,3,14,Station Road,84.2\n770,2,25,Mango Garden,37.5\n860,2,4,Kaveri Nagar,65.5\n1740,4,24,Station Road,91.9\n1660,3,21,Kaveri Nagar,100.4\n1260,3,7,Lake View,84.9\n1050,2,19,Mango Garden,55.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "neighbour gap: 11.45\nrandom gap: 32.15\nratio: 0.36",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,1,Lake View,120.3\n1910,4,2,Lake View,128.7\n1950,4,10,Kaveri Nagar,133.5\n1610,3,6,Kaveri Nagar,108.0\n1580,3,11,Mango Garden,92.6\n1110,2,8,Station Road,60.6\n910,2,9,Lake View,63.9\n1410,3,1,Station Road,82.7\n1030,2,5,Lake View,63.2\n1020,2,11,Mango Garden,57.7\n970,2,23,Kaveri Nagar,63.8\n1010,2,8,Lake View,70.7\n1730,3,12,Station Road,95.5\n900,1,9,Kaveri Nagar,70.0\n1380,2,9,Mango Garden,83.8\n1890,4,20,Station Road,104.4\n1690,3,24,Kaveri Nagar,103.3\n860,2,5,Mango Garden,55.3\n870,2,17,Station Road,41.1\n640,1,17,Mango Garden,29.6\n1860,3,19,Mango Garden,106.5\n1400,3,19,Kaveri Nagar,98.8\n1190,3,19,Kaveri Nagar,77.0\n1050,2,19,Station Road,47.6\n1290,3,13,Kaveri Nagar,93.2\n870,2,5,Station Road,44.2\n800,2,3,Lake View,53.4\n650,2,11,Kaveri Nagar,51.8\n1960,4,0,Station Road,114.1\n920,2,18,Kaveri Nagar,67.0\n700,1,22,Kaveri Nagar,35.1\n650,1,18,Kaveri Nagar,38.1\n950,2,3,Lake View,65.1\n1270,3,23,Mango Garden,71.2\n1590,3,13,Mango Garden,97.0\n1930,4,24,Station Road,106.7\n1290,3,3,Lake View,89.6\n1460,3,15,Lake View,96.2\n1700,3,1,Lake View,117.1\n650,1,7,Lake View,48.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "neighbour gap: 12.90\nrandom gap: 37.81\nratio: 0.34",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,2,Mango Garden,108.3\n1980,4,1,Kaveri Nagar,135.7\n740,1,21,Station Road,32.6\n990,2,18,Station Road,56.0\n1290,2,17,Station Road,62.8\n1260,3,2,Kaveri Nagar,100.3\n630,1,22,Mango Garden,37.4\n1930,4,7,Lake View,123.6\n1580,3,6,Lake View,104.8\n690,1,24,Lake View,34.6\n1980,4,13,Mango Garden,114.9\n650,2,4,Lake View,46.5\n1440,3,8,Station Road,77.0\n760,1,7,Station Road,31.8\n1760,3,1,Kaveri Nagar,122.3\n900,2,6,Station Road,49.3\n1200,3,12,Station Road,70.7\n1000,2,10,Lake View,77.4\n1480,3,20,Mango Garden,88.6\n1420,3,13,Station Road,79.0\n1040,2,25,Station Road,49.8\n1750,3,19,Lake View,106.9\n1910,4,8,Station Road,111.7\n1480,3,23,Mango Garden,80.6\n1810,3,22,Kaveri Nagar,112.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "neighbour gap: 9.67\nrandom gap: 33.24\nratio: 0.29",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,1,Station Road,93.1\n590,1,0,Mango Garden,37.5\n1630,4,15,Mango Garden,96.2\n1620,3,9,Mango Garden,98.2\n1710,3,8,Lake View,110.9\n1520,3,1,Station Road,87.2\n1500,3,21,Lake View,94.5\n840,1,11,Mango Garden,42.3\n840,2,12,Lake View,41.8\n1140,2,15,Station Road,56.8\n1340,2,2,Station Road,75.7\n1660,3,7,Kaveri Nagar,115.1\n930,2,6,Kaveri Nagar,72.5\n580,1,25,Station Road,19.5\n960,2,4,Kaveri Nagar,70.0\n1780,3,7,Station Road,99.2\n1230,3,10,Lake View,84.7\n1540,3,15,Lake View,100.8\n630,1,4,Kaveri Nagar,47.4\n1610,3,16,Station Road,85.3\n1180,2,4,Lake View,72.7\n590,1,25,Station Road,19.7\n1320,3,5,Kaveri Nagar,102.3\n1930,4,19,Lake View,116.6\n1700,3,15,Lake View,112.2\n1980,4,20,Lake View,117.0\n1930,4,5,Station Road,114.2\n1920,4,16,Station Road,116.2\n830,2,7,Kaveri Nagar,67.3\n1880,3,24,Mango Garden,104.8\n560,1,17,Lake View,37.0\n1140,2,24,Lake View,63.1\n1440,3,3,Station Road,83.7\n1340,3,20,Station Road,67.2\n750,1,20,Station Road,29.5\n1180,2,10,Mango Garden,70.7\n1140,2,25,Lake View,63.4\n1390,2,23,Mango Garden,74.4\n880,2,19,Station Road,47.9\n690,2,23,Kaveri Nagar,50.8\n860,2,3,Mango Garden,53.5\n1860,4,3,Station Road,111.5\n830,1,6,Lake View,48.9\n710,2,10,Kaveri Nagar,59.4\n1030,2,3,Mango Garden,58.5\n1730,4,4,Station Road,103.0\n650,1,25,Station Road,24.3\n1470,3,22,Kaveri Nagar,93.4\n900,2,12,Station Road,54.8\n860,2,9,Station Road,46.1\n1500,3,0,Mango Garden,94.7\n700,1,17,Lake View,43.8\n1820,4,22,Station Road,105.1\n1860,3,11,Station Road,108.6\n1070,2,6,Lake View,69.7\n1390,3,17,Station Road,78.7\n1560,3,19,Mango Garden,87.5\n1820,3,22,Kaveri Nagar,120.0\n1880,4,15,Kaveri Nagar,130.2\n1370,2,3,Lake View,92.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "neighbour gap: 16.09\nrandom gap: 36.39\nratio: 0.44",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,11,Kaveri Nagar,98.8\n1640,3,9,Kaveri Nagar,97.4\n570,1,6,Lake View,28.0\n1690,4,16,Mango Garden,115.7\n680,1,11,Mango Garden,34.6\n760,2,9,Mango Garden,23.7\n1400,3,19,Kaveri Nagar,107.8\n1200,2,2,Kaveri Nagar,69.1\n680,1,0,Lake View,43.6\n1660,3,12,Kaveri Nagar,122.9\n1690,3,23,Lake View,109.2\n1110,2,1,Kaveri Nagar,81.2\n1680,3,6,Kaveri Nagar,109.6\n1780,3,10,Kaveri Nagar,119.5\n1510,3,13,Mango Garden,101.3\n1600,3,20,Lake View,89.0\n920,2,1,Kaveri Nagar,73.8\n620,1,18,Mango Garden,37.2\n1040,2,3,Mango Garden,63.1\n690,2,15,Station Road,44.4\n550,1,20,Station Road,12\n660,1,10,Kaveri Nagar,59.1\n810,2,2,Kaveri Nagar,62.8\n600,1,9,Kaveri Nagar,37.7\n1330,3,4,Lake View,85.0\n1000,2,11,Station Road,62.7\n1460,3,1,Kaveri Nagar,115.8\n1000,2,14,Mango Garden,58.1\n1920,4,18,Station Road,115.9\n1730,3,15,Lake View,113.6\n1620,3,25,Station Road,85.6\n1310,2,1,Lake View,85.1\n1190,3,18,Lake View,84.4\n1970,4,11,Mango Garden,109.1\n790,2,10,Kaveri Nagar,74.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "neighbour gap: 10.05\nrandom gap: 27.64\nratio: 0.36",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,2,23,Station Road,58.2\n670,1,16,Lake View,39.5\n1240,2,19,Station Road,67.6\n1310,2,25,Station Road,57.8\n1280,3,24,Lake View,78.4\n1410,2,9,Lake View,88.8\n1660,3,11,Lake View,102.6\n770,2,4,Lake View,51.8\n1810,4,3,Lake View,126.0\n1970,4,23,Station Road,111.0\n1050,2,18,Station Road,54.2\n860,2,1,Station Road,49.5\n920,2,2,Lake View,56.7\n1690,3,10,Station Road,96.3\n1880,3,18,Station Road,101.6\n970,2,9,Station Road,52.5\n1640,3,1,Station Road,98.4\n1570,3,17,Station Road,87.6\n790,2,13,Station Road,43.4\n1800,3,25,Station Road,91.6\n880,2,11,Station Road,45.6\n1140,2,9,Lake View,78.6\n630,1,1,Station Road,33.6\n1480,3,10,Station Road,86.3\n850,2,4,Station Road,52.0\n1020,2,10,Lake View,74.3\n990,2,12,Station Road,54.1\n1640,4,10,Station Road,91.9\n1210,2,11,Station Road,69.2\n1850,4,16,Station Road,105.9\n1890,4,11,Station Road,117.3\n1200,2,2,Lake View,85.4\n1490,3,19,Lake View,96.1\n1600,3,0,Lake View,101.7\n650,1,18,Station Road,28.1\n970,2,15,Lake View,68.3\n820,2,14,Lake View,60.0\n600,1,17,Lake View,38.4\n810,2,8,Station Road,35.0\n1290,2,1,Station Road,75.5\n1500,3,0,Lake View,106.9\n1170,3,8,Lake View,79.8\n940,2,4,Station Road,60.6\n1440,3,22,Station Road,73.1\n1060,2,3,Station Road,67.9\n1180,2,25,Lake View,68.0\n1240,2,1,Lake View,87.9\n690,2,7,Lake View,53.4\n880,2,6,Lake View,60.2\n1290,3,8,Lake View,87.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Flats picked as similar from size, age and place differ in price far less than two flats picked at random: neighbour gap: 10.57, random gap: 28.44, ratio: 0.37. A ratio well below 1 means the similarity is meaningful."
+    },
+    {
+     "test": 1,
+     "why": "Flats picked as similar from size, age and place differ in price far less than two flats picked at random: neighbour gap: 11.45, random gap: 32.15, ratio: 0.36. A ratio well below 1 means the similarity is meaningful."
+    },
+    {
+     "test": 2,
+     "why": "Flats picked as similar from size, age and place differ in price far less than two flats picked at random: neighbour gap: 12.90, random gap: 37.81, ratio: 0.34. A ratio well below 1 means the similarity is meaningful."
+    }
+   ],
+   "hints": {
+    "idea": "When no user clicks exist yet, check a recommender on a column you held back: similar items should agree on it much more than random pairs do.",
+    "approach": "p = flats[\"price_lakh\"].to_numpy(); nb = S.argmax(axis=1); np.mean(np.abs(p - p[nb])). For the random gap the diagonal of the n x n table is 0, so its sum is the total over i != j.",
+    "outline": "g = np.mean(np.abs(p - p[nb])); A = np.abs(p[:, None] - p[None, :]); r = A.sum() / (n * (n - 1)); print g, r, g / r."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; build the ColumnTransformer without price.",
+     "S = cosine_similarity of the transformed table; -1 on the diagonal.",
+     "nb = S.argmax(axis=1); the neighbour gap is the mean absolute price difference.",
+     "The random gap averages the price differences of all pairs.",
+     "Print both and their ratio."
+    ],
+    "why": "This is an offline check: you judge the recommender on data you already have, before any user sees it. The held-back column must not be used to find the neighbours, or the test is unfair."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]),\n    (\"loc\", OneHotEncoder(), [\"locality\"]),\n])\nS = cosine_similarity(prep.fit_transform(flats))\nnp.fill_diagonal(S, -1)\nnb = S.argmax(axis=1)\np = flats[\"price_lakh\"].to_numpy()\nn = len(p)\nneighbour_gap = np.mean(np.abs(p - p[nb]))\nall_gaps = np.abs(p[:, None] - p[None, :])\nrandom_gap = all_gaps.sum() / (n * (n - 1))\nprint(f\"neighbour gap: {neighbour_gap:.2f}\")\nprint(f\"random gap: {random_gap:.2f}\")\nprint(f\"ratio: {neighbour_gap / random_gap:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\n# 1. vectors without price, cosine table, no self-matches, each flat's neighbour\n# 2. the neighbour gap and the random gap, then the ratio\n"
+   },
+   "mistake": {
+    "text": "Using price_lakh to find the neighbours and then testing on price.",
+    "why": "Then neighbours have close prices by construction and the check proves nothing. Hold the tested column back."
+   }
+  },
+  {
+   "id": "ml-17-1-q11",
+   "display": "Assignment 17.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Flats like your dream flat",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (flats listed on a property site). Some rows are repeated (the same listing posted twice).\nThe input is two lines. Line 1: a dream flat as area bedrooms age locality, for example 1200 2 5 Lake View (the locality may have a space). Line 2: the budget in lakh.\n1. Drop the duplicate rows.\n2. prep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]), (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])]), fitted on the flats.\n3. Turn the dream flat into a one-row DataFrame with the same columns, prep.transform it, and score every flat with cosine_similarity.\n4. Keep only the flats with price_lakh <= budget.\nPrint flats within budget: <count>, then the 3 most similar of them, best first, one line each: <locality>, <bedrooms> BHK, <area_sqft> sqft, <age_years> years, <price_lakh> lakh, similarity <s> (s with exactly 2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,3,13,Mango Garden,83.2\n1090,2,22,Mango Garden,59.6\n790,1,7,Station Road,35.0\n1180,2,16,Kaveri Nagar,83.0\n1990,4,4,Station Road,116.9\n1300,3,24,Lake View,76.0\n710,1,12,Kaveri Nagar,48.1\n1300,2,7,Lake View,83.4\n840,1,10,Station Road,35.1\n780,1,20,Kaveri Nagar,53.5\n1680,3,13,Station Road,90.9\n1510,3,22,Station Road,77.3\n1650,3,0,Station Road,94.8\n1550,3,19,Mango Garden,93.5\n1690,3,18,Kaveri Nagar,104.1\n1970,4,1,Lake View,130.5\n820,1,19,Mango Garden,44.7\n1410,3,20,Kaveri Nagar,86.8\n760,1,14,Station Road,33.7\n710,1,12,Kaveri Nagar,48.1\n1700,3,25,Lake View,98.9\n1030,2,3,Kaveri Nagar,81.3\n820,1,19,Mango Garden,44.7\n970,2,24,Mango Garden,44.9\n1440,3,8,Mango Garden,84.3\n1270,2,18,Lake View,66.7\n1980,3,6,Station Road,114.5\n600,1,20,Kaveri Nagar,36.0\n1150,2,7,Station Road,61.7\n920,1,25,Mango Garden,43.6\n1160,2,13,Station Road,51.6\n1970,4,13,Lake View,121.1\n880,1,22,Station Road,42.4\n1090,2,25,Kaveri Nagar,67.3\n1650,3,25,Mango Garden,92.7\n1820,4,25,Lake View,116.5\n1590,3,14,Station Road,84.1\n1960,4,17,Kaveri Nagar,122.4\n1630,3,9,Kaveri Nagar,107.8\n1870,4,17,Lake View,116.8\n1750,4,4,Mango Garden,110.7\n1150,2,13,Kaveri Nagar,80.7\n"
+   },
+   "tests": [
+    {
+     "in": "1200 2 5 Lake View\n80",
+     "out": "flats within budget: 17\nStation Road, 2 BHK, 1150 sqft, 7 years, 61.7 lakh, similarity 0.64\nStation Road, 1 BHK, 790 sqft, 7 years, 35.0 lakh, similarity 0.59\nStation Road, 1 BHK, 840 sqft, 10 years, 35.1 lakh, similarity 0.50",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,3,13,Mango Garden,83.2\n1090,2,22,Mango Garden,59.6\n790,1,7,Station Road,35.0\n1180,2,16,Kaveri Nagar,83.0\n1990,4,4,Station Road,116.9\n1300,3,24,Lake View,76.0\n710,1,12,Kaveri Nagar,48.1\n1300,2,7,Lake View,83.4\n840,1,10,Station Road,35.1\n780,1,20,Kaveri Nagar,53.5\n1680,3,13,Station Road,90.9\n1510,3,22,Station Road,77.3\n1650,3,0,Station Road,94.8\n1550,3,19,Mango Garden,93.5\n1690,3,18,Kaveri Nagar,104.1\n1970,4,1,Lake View,130.5\n820,1,19,Mango Garden,44.7\n1410,3,20,Kaveri Nagar,86.8\n760,1,14,Station Road,33.7\n710,1,12,Kaveri Nagar,48.1\n1700,3,25,Lake View,98.9\n1030,2,3,Kaveri Nagar,81.3\n820,1,19,Mango Garden,44.7\n970,2,24,Mango Garden,44.9\n1440,3,8,Mango Garden,84.3\n1270,2,18,Lake View,66.7\n1980,3,6,Station Road,114.5\n600,1,20,Kaveri Nagar,36.0\n1150,2,7,Station Road,61.7\n920,1,25,Mango Garden,43.6\n1160,2,13,Station Road,51.6\n1970,4,13,Lake View,121.1\n880,1,22,Station Road,42.4\n1090,2,25,Kaveri Nagar,67.3\n1650,3,25,Mango Garden,92.7\n1820,4,25,Lake View,116.5\n1590,3,14,Station Road,84.1\n1960,4,17,Kaveri Nagar,122.4\n1630,3,9,Kaveri Nagar,107.8\n1870,4,17,Lake View,116.8\n1750,4,4,Mango Garden,110.7\n1150,2,13,Kaveri Nagar,80.7\n"
+     }
+    },
+    {
+     "in": "900 2 10 Station Road\n55",
+     "out": "flats within budget: 14\nStation Road, 2 BHK, 680 sqft, 11 years, 29.9 lakh, similarity 0.97\nStation Road, 1 BHK, 840 sqft, 9 years, 44.3 lakh, similarity 0.90\nStation Road, 1 BHK, 930 sqft, 6 years, 46.2 lakh, similarity 0.87",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1050,2,6,Lake View,70.8\n930,1,6,Station Road,46.2\n1020,2,25,Lake View,60.7\n1410,3,15,Kaveri Nagar,96.6\n710,1,23,Lake View,42.8\n1920,4,5,Kaveri Nagar,129.7\n1950,4,3,Kaveri Nagar,136.0\n1860,4,17,Mango Garden,104.1\n740,1,1,Mango Garden,38.2\n1780,3,23,Kaveri Nagar,118.3\n1370,3,13,Kaveri Nagar,91.7\n1370,2,15,Kaveri Nagar,89.8\n860,1,19,Mango Garden,48.1\n850,2,2,Mango Garden,53.8\n1950,4,3,Kaveri Nagar,136.0\n1790,4,15,Station Road,98.4\n660,1,18,Lake View,44.0\n1370,3,14,Lake View,88.7\n810,2,1,Lake View,61.8\n1950,4,3,Kaveri Nagar,136.0\n840,1,9,Station Road,44.3\n1940,4,6,Mango Garden,119.3\n1150,2,13,Lake View,76.0\n1620,3,17,Mango Garden,91.2\n1930,4,21,Mango Garden,116.7\n750,2,16,Mango Garden,41.9\n1040,2,19,Mango Garden,55.3\n1350,2,21,Station Road,67.6\n1730,4,18,Station Road,100.5\n1350,3,25,Kaveri Nagar,91.0\n1660,3,11,Mango Garden,96.2\n1810,4,0,Station Road,115.7\n600,1,16,Lake View,32.4\n1820,4,16,Mango Garden,103.6\n630,1,0,Lake View,53.9\n1730,3,10,Kaveri Nagar,112.4\n1150,2,15,Lake View,81.9\n1490,3,16,Mango Garden,87.0\n1930,4,0,Station Road,119.3\n1530,3,22,Mango Garden,84.4\n1560,3,13,Mango Garden,98.4\n680,2,11,Station Road,29.9\n920,2,1,Lake View,66.8\n1380,2,23,Lake View,80.5\n2000,3,1,Lake View,130.8\n970,2,17,Station Road,52.2\n830,2,22,Station Road,40.5\n1530,3,16,Mango Garden,86.3\n1220,3,2,Lake View,91.0\n1040,2,19,Mango Garden,55.3\n940,2,5,Mango Garden,57.3\n680,1,17,Mango Garden,34.9\n1030,2,10,Kaveri Nagar,72.8\n"
+     }
+    },
+    {
+     "in": "1600 3 2 Kaveri Nagar\n110",
+     "out": "flats within budget: 33\nStation Road, 3 BHK, 1800 sqft, 4 years, 105.3 lakh, similarity 0.81\nMango Garden, 3 BHK, 1410 sqft, 2 years, 85.3 lakh, similarity 0.78\nKaveri Nagar, 2 BHK, 1430 sqft, 10 years, 89.1 lakh, similarity 0.73",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,25,Station Road,75.4\n1400,3,25,Station Road,68.4\n560,1,17,Station Road,28.1\n1810,3,15,Lake View,116.9\n1150,2,1,Mango Garden,65.1\n1050,2,12,Lake View,70.6\n1250,3,22,Kaveri Nagar,74.5\n1290,3,22,Kaveri Nagar,85.7\n560,1,17,Station Road,28.1\n1410,3,2,Mango Garden,85.3\n740,1,3,Lake View,44.5\n750,2,20,Station Road,32.1\n1080,2,13,Mango Garden,68.1\n860,2,20,Lake View,49.6\n1490,3,20,Lake View,89.5\n1690,3,15,Lake View,105.2\n1430,2,10,Kaveri Nagar,89.1\n1310,2,9,Lake View,74.2\n1800,3,4,Station Road,105.3\n690,1,3,Lake View,45.4\n730,1,16,Lake View,43.6\n870,2,21,Kaveri Nagar,57.5\n760,1,2,Station Road,37.9\n970,2,22,Kaveri Nagar,61.0\n670,1,4,Lake View,41.0\n1540,3,19,Mango Garden,82.7\n970,2,24,Mango Garden,48.0\n1040,2,13,Lake View,67.2\n1200,2,5,Kaveri Nagar,90.8\n780,2,5,Kaveri Nagar,68.6\n930,1,18,Lake View,53.6\n1980,4,0,Lake View,132.5\n920,1,9,Mango Garden,52.2\n1250,2,7,Kaveri Nagar,77.4\n1420,2,25,Kaveri Nagar,85.9\n1190,3,7,Station Road,61.2\n"
+     }
+    },
+    {
+     "in": "750 1 15 Mango Garden\n60",
+     "out": "flats within budget: 16\nMango Garden, 1 BHK, 650 sqft, 14 years, 30.4 lakh, similarity 0.99\nMango Garden, 1 BHK, 600 sqft, 12 years, 25.7 lakh, similarity 0.98\nMango Garden, 1 BHK, 700 sqft, 19 years, 32.7 lakh, similarity 0.98",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1720,4,5,Station Road,106.7\n1220,2,1,Mango Garden,70.8\n860,2,1,Mango Garden,54.0\n1230,2,4,Kaveri Nagar,84.5\n840,1,11,Lake View,61.1\n1040,2,24,Lake View,62.6\n1940,3,10,Lake View,125.4\n1530,3,4,Station Road,90.5\n610,2,13,Station Road,26.2\n680,1,15,Kaveri Nagar,45.1\n1140,2,23,Kaveri Nagar,76.3\n650,1,14,Mango Garden,30.4\n700,1,19,Mango Garden,32.7\n1860,4,23,Station Road,101.9\n1190,2,20,Kaveri Nagar,81.4\n1350,2,6,Station Road,75.3\n1250,3,11,Station Road,67.8\n820,1,3,Lake View,50.7\n1750,3,4,Mango Garden,111.5\n1710,3,5,Lake View,109.6\n630,2,0,Lake View,52.6\n1650,3,20,Kaveri Nagar,98.6\n1420,2,12,Kaveri Nagar,97.7\n1020,2,9,Mango Garden,62.1\n920,1,16,Station Road,47.9\n1890,4,20,Mango Garden,109.6\n1700,3,25,Station Road,95.9\n1040,2,24,Lake View,62.6\n1450,3,10,Lake View,96.5\n1530,3,23,Station Road,75.2\n890,1,24,Kaveri Nagar,59.0\n1190,3,12,Station Road,68.3\n1030,2,18,Kaveri Nagar,68.1\n1870,3,20,Station Road,99.4\n1280,2,0,Kaveri Nagar,96.5\n920,2,19,Mango Garden,51.5\n1110,2,3,Station Road,65.9\n1090,2,8,Mango Garden,71.8\n1730,3,16,Kaveri Nagar,115.6\n1720,3,4,Lake View,112.1\n610,2,13,Station Road,26.2\n1830,4,10,Station Road,107.5\n1820,3,17,Kaveri Nagar,116.7\n1210,2,1,Station Road,61.0\n1090,2,25,Station Road,54.2\n1510,3,14,Kaveri Nagar,93.0\n1090,2,22,Lake View,71.5\n1720,3,12,Kaveri Nagar,115.2\n1510,3,16,Station Road,82.2\n1990,4,15,Mango Garden,118.7\n1930,3,22,Mango Garden,105.1\n750,1,9,Kaveri Nagar,54.5\n1710,3,20,Station Road,97.1\n1870,3,18,Kaveri Nagar,111.4\n1220,2,10,Mango Garden,67.7\n680,1,19,Station Road,33.7\n840,2,22,Lake View,57.2\n600,1,12,Mango Garden,25.7\n1720,3,4,Lake View,112.1\n860,2,1,Mango Garden,54.0\n670,1,8,Kaveri Nagar,53.2\n1880,3,24,Mango Garden,99.4\n1460,3,10,Station Road,82.5\n1540,3,19,Mango Garden,87.0\n"
+     }
+    },
+    {
+     "in": "1400 3 8 Lake View\n95",
+     "out": "flats within budget: 34\nLake View, 2 BHK, 1270 sqft, 8 years, 80.1 lakh, similarity 0.70\nLake View, 2 BHK, 1160 sqft, 0 years, 78.7 lakh, similarity 0.63\nMango Garden, 3 BHK, 1360 sqft, 1 years, 90.6 lakh, similarity 0.59",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,20,Mango Garden,46.1\n870,2,22,Mango Garden,41.8\n1420,3,25,Mango Garden,72.6\n1320,2,24,Mango Garden,65.3\n1500,3,4,Mango Garden,96.6\n1250,2,12,Lake View,81.4\n1850,4,14,Lake View,121.7\n1270,2,8,Lake View,80.1\n1430,3,6,Kaveri Nagar,96.1\n840,1,9,Kaveri Nagar,56.5\n1110,2,11,Mango Garden,70.2\n920,2,10,Lake View,59.9\n2000,4,14,Mango Garden,114.0\n1360,3,1,Mango Garden,90.6\n1370,2,7,Mango Garden,78.3\n1330,2,16,Mango Garden,69.9\n1390,3,11,Mango Garden,88.3\n610,1,20,Station Road,21.6\n590,1,19,Lake View,35.5\n1620,3,14,Mango Garden,98.5\n1500,3,7,Kaveri Nagar,111.9\n1110,2,13,Lake View,72.6\n910,2,21,Kaveri Nagar,64.2\n1360,3,11,Kaveri Nagar,99.1\n780,1,6,Kaveri Nagar,59.3\n1500,3,4,Mango Garden,96.6\n700,1,10,Lake View,48.5\n780,1,10,Mango Garden,44.1\n1160,2,0,Lake View,78.7\n780,2,2,Lake View,57.7\n1760,4,13,Kaveri Nagar,117.9\n710,1,22,Mango Garden,29.6\n710,1,13,Lake View,49.2\n1370,3,23,Mango Garden,76.4\n580,1,21,Station Road,22.2\n1320,3,23,Station Road,68.0\n1870,4,7,Mango Garden,113.9\n1320,3,24,Mango Garden,68.5\n760,2,10,Station Road,43.9\n1160,2,4,Kaveri Nagar,75.5\n1320,3,24,Mango Garden,68.5\n1990,4,2,Lake View,128.5\n1700,4,13,Kaveri Nagar,115.2\n980,2,17,Station Road,45.2\n730,2,20,Kaveri Nagar,48.0\n1830,3,23,Station Road,94.4\n640,1,0,Mango Garden,38.9\n"
+     }
+    },
+    {
+     "in": "1100 2 20 Kaveri Nagar\n70",
+     "out": "flats within budget: 17\nKaveri Nagar, 2 BHK, 680 sqft, 18 years, 44.6 lakh, similarity 0.88\nKaveri Nagar, 2 BHK, 980 sqft, 14 years, 67.6 lakh, similarity 0.84\nMango Garden, 1 BHK, 930 sqft, 23 years, 39.8 lakh, similarity 0.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,15,Station Road,97.9\n1840,3,14,Lake View,115.0\n1760,3,21,Lake View,106.4\n1350,3,17,Station Road,73.2\n1840,4,11,Mango Garden,110.7\n630,1,9,Station Road,30.8\n1690,3,25,Lake View,100.6\n1990,4,17,Lake View,128.3\n1460,3,6,Station Road,89.6\n1630,3,9,Kaveri Nagar,108.4\n1740,3,9,Station Road,97.9\n1210,2,13,Lake View,77.2\n1350,3,24,Kaveri Nagar,80.0\n790,2,9,Lake View,52.7\n1160,2,6,Lake View,74.4\n680,2,18,Kaveri Nagar,44.6\n1550,3,8,Lake View,99.5\n1090,2,0,Kaveri Nagar,81.9\n1550,3,16,Mango Garden,88.0\n1390,3,1,Lake View,98.5\n910,2,19,Mango Garden,56.1\n1690,3,15,Station Road,94.1\n1860,4,14,Kaveri Nagar,130.1\n1670,3,12,Kaveri Nagar,114.5\n1330,3,13,Mango Garden,78.5\n1620,3,19,Lake View,107.4\n1980,4,5,Lake View,133.7\n1020,2,8,Lake View,68.4\n900,2,7,Lake View,60.0\n1080,2,19,Station Road,56.1\n960,2,9,Kaveri Nagar,68.4\n1660,3,6,Mango Garden,100.4\n1910,4,20,Station Road,105.7\n1680,3,22,Kaveri Nagar,111.2\n1810,3,17,Station Road,94.9\n920,2,13,Lake View,58.3\n930,2,24,Mango Garden,46.6\n840,2,18,Lake View,52.9\n640,1,7,Kaveri Nagar,53.1\n1430,2,18,Kaveri Nagar,90.4\n1380,3,13,Mango Garden,76.0\n1200,2,13,Kaveri Nagar,84.2\n1010,2,25,Station Road,44.6\n1340,3,22,Lake View,81.5\n1430,3,2,Mango Garden,90.6\n1920,3,18,Mango Garden,106.5\n930,1,23,Mango Garden,39.8\n1830,3,7,Mango Garden,108.5\n1040,2,15,Station Road,46.4\n1820,4,10,Kaveri Nagar,134.6\n730,1,0,Station Road,44.0\n1220,3,7,Kaveri Nagar,89.9\n980,2,14,Kaveri Nagar,67.6\n1260,3,11,Lake View,87.0\n1770,3,16,Station Road,94.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Duplicates go first so one listing cannot fill two places. The dream flat is scored against every flat, then the budget filter keeps the affordable ones: flats within budget: 17, best: Station Road, 2 BHK, 1150 sqft, 7 years, 61.7 lakh, similarity 0.64."
+    },
+    {
+     "test": 1,
+     "why": "Duplicates go first so one listing cannot fill two places. The dream flat is scored against every flat, then the budget filter keeps the affordable ones: flats within budget: 14, best: Station Road, 2 BHK, 680 sqft, 11 years, 29.9 lakh, similarity 0.97."
+    },
+    {
+     "test": 2,
+     "why": "Duplicates go first so one listing cannot fill two places. The dream flat is scored against every flat, then the budget filter keeps the affordable ones: flats within budget: 33, best: Station Road, 3 BHK, 1800 sqft, 4 years, 105.3 lakh, similarity 0.81."
+    }
+   ],
+   "hints": {
+    "idea": "The user describes an item that does not exist yet. Transform it with the prep fitted on the real flats, and rank the real flats against it; a business rule (the budget) filters the list.",
+    "approach": "parts = input().split(); area, bed, age = int(parts[0]), int(parts[1]), int(parts[2]); locality = \" \".join(parts[3:]). Build new = pd.DataFrame({...}) with the four columns. Filter with a mask on price_lakh <= budget, then sort the kept rows by similarity.",
+    "outline": "flats = flats.drop_duplicates().reset_index(drop=True); Z = prep.fit_transform(flats); s = cosine_similarity(prep.transform(new), Z)[0]; ok = flats[flats[\"price_lakh\"] <= budget].copy(); ok[\"sim\"] = s[ok.index]; ok.sort_values(\"sim\", ascending=False).head(3)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both input lines; split line 1 into area, bedrooms, age and the locality words.",
+     "Read flats.csv, drop_duplicates, reset_index(drop=True).",
+     "Fit the ColumnTransformer on the flats; transform the one-row dream flat.",
+     "cosine_similarity(dream vector, Z)[0] scores every flat.",
+     "Keep the flats within budget, sort by similarity, print the count and the best 3."
+    ],
+    "why": "This is a full content-based recommender: clean items, item vectors, a query turned into the same kind of vector with the fitted prep, similarity, and a business filter. handle_unknown=\"ignore\" keeps it working if a user types a locality the site has no flats in."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nparts = input().split()\nbudget = float(input())\nnew = pd.DataFrame({\"area_sqft\": [int(parts[0])], \"bedrooms\": [int(parts[1])],\n                    \"age_years\": [int(parts[2])], \"locality\": [\" \".join(parts[3:])]})\n\nflats = pd.read_csv(\"flats.csv\").drop_duplicates().reset_index(drop=True)\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]),\n    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n])\nZ = prep.fit_transform(flats)\nflats[\"sim\"] = cosine_similarity(prep.transform(new), Z)[0]\nok = flats[flats[\"price_lakh\"] <= budget]\nprint(\"flats within budget:\", len(ok))\nfor _, f in ok.sort_values(\"sim\", ascending=False).head(3).iterrows():\n    print(f\"{f['locality']}, {f['bedrooms']} BHK, {f['area_sqft']} sqft, {f['age_years']} years, {f['price_lakh']} lakh, similarity {f['sim']:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics.pairwise import cosine_similarity\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nparts = input().split()\nbudget = float(input())\nflats = pd.read_csv(\"flats.csv\")\n# 1. drop duplicates  2. fit prep on the flats  3. the dream flat as a one-row DataFrame, transformed\n# 4. cosine scores, the budget filter, the 3 best\n"
+   },
+   "mistake": {
+    "text": "Fitting a new StandardScaler on the one dream flat.",
+    "why": "One row has std 0, so the scaled values are meaningless. Transform the dream flat with the prep fitted on all the flats, as with any new row (2.5)."
+   }
+  }
+ ]
+}

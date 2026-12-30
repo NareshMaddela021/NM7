@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-19-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Demo app = widgets + one function that calls the saved Pipeline + a clear answer.",
+   "Widgets from the training data: slider ends = min and max, start = median; dropdown = the known categories.",
+   "Streamlit: st.slider, st.selectbox, st.button, st.write; run with streamlit run app.py; cache the model with @st.cache_resource.",
+   "Gradio: gr.Interface(fn=..., inputs=[...], outputs=...).launch(); one input widget per function argument.",
+   "Show a range (plus or minus the test MAE) and offer what-if views; keep the logic testable as plain Python."
+  ],
+  "syntax": [
+   {
+    "code": "# code to read (pip install streamlit; not in the browser)\nimport streamlit as st\n\n@st.cache_resource\ndef load():\n    return pickle.load(open(\"churn_model.pkl\", \"rb\"))\n\ntenure = st.slider(\"Months with us\", 1, 72, 24)\nplan = st.selectbox(\"Plan\", [\"prepaid\", \"postpaid\"])\nif st.button(\"Check\"):\n    st.write(f\"Risk of leaving: {score(load(), tenure, plan):.0%}\")\n",
+    "note": "A Streamlit page for a churn model: the script reruns on every change, the cached model loads once."
+   },
+   {
+    "code": "# code to read (pip install gradio)\nimport gradio as gr\n\ndemo = gr.Interface(fn=check_customer,\n                    inputs=[gr.Slider(1, 72, step=1), gr.Radio([\"prepaid\", \"postpaid\"])],\n                    outputs=\"text\")\ndemo.launch()\n",
+    "note": "Gradio builds the page from the function's arguments and its returned text."
+   },
+   {
+    "code": "lo, hi = table[\"monthly_bill\"].min(), table[\"monthly_bill\"].max()\nstart = table[\"monthly_bill\"].median()\nbill = min(max(typed_bill, lo), hi)\n",
+    "note": "Widget limits from the training rows, and clipping a typed value to them."
+   },
+   {
+    "code": "for months in [6, 12, 24, 48]:\n    person = dict(customer, tenure_months=months)\n    print(months, round(pipe.predict_proba(pd.DataFrame([person]))[0, 1], 2))\n",
+    "note": "A what-if view: change one input, keep the rest, watch the answer."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Training the model inside a Streamlit script, so it retrains on every slider move.",
+    "fix": "Load the saved model in a function marked @st.cache_resource."
+   },
+   {
+    "mistake": "Slider ends typed by hand, far past the training data.",
+    "fix": "Take min and max from the training rows; trees and lines both go wrong outside them."
+   },
+   {
+    "mistake": "Showing one number with many decimals.",
+    "fix": "One decimal and a likely range from the test MAE."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why should a slider's ends come from the training data's min and max?",
+   "options": [
+    "Sliders cannot show bigger numbers",
+    "So users only ask about inputs like the ones the model learnt",
+    "It makes the app load faster"
+   ],
+   "answer": 1,
+   "explain": "Outside the training range a line extrapolates and a tree stays flat; either way the model is guessing. The data's own limits keep users where the model is trustworthy."
+  },
+  {
+   "q": "A Streamlit app trains its model at the top of the script. What happens when the user moves a slider?",
+   "options": [
+    "Nothing is retrained",
+    "Only the slider's line runs",
+    "The whole script reruns and the model is trained again",
+    "The app crashes"
+   ],
+   "answer": 2,
+   "explain": "Streamlit reruns the script from the top on every change. Put loading in a function with @st.cache_resource so it runs once."
+  },
+  {
+   "q": "The test MAE is 4.1 lakh and the app predicts 80.0 lakh. What should it show?",
+   "options": [
+    "About 80.0 lakh (likely 75.9 to 84.1)",
+    "80.0000 lakh",
+    "Between 0 and 160 lakh",
+    "84.1 lakh to be safe"
+   ],
+   "answer": 0,
+   "explain": "One decimal and a band of plus or minus the typical miss on unseen flats gives an honest picture."
+  },
+  {
+   "q": "What does gr.Interface(fn=estimate, inputs=[...], outputs=\"text\") need from estimate?",
+   "options": [
+    "It must train the model",
+    "One argument per input widget, and it returns what the output shows",
+    "It must print the answer",
+    "It must read a CSV file"
+   ],
+   "answer": 1,
+   "explain": "Gradio calls the function with the widget values in order and shows what it returns."
+  },
+  {
+   "q": "A buyer wants to know how much the locality matters for her flat. Which app view answers that?",
+   "options": [
+    "The average price of each locality in the data",
+    "The model's test MAE",
+    "The same flat priced in every locality",
+    "A slider for the price"
+   ],
+   "answer": 2,
+   "explain": "Changing only the locality, keeping her flat's other values, shows the locality effect. Averages mix in size and age."
+  }
+ ]
+}

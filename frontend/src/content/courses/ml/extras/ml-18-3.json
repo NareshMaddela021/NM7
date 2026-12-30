@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-18-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Sections: model and version, intended use and not-for uses, data, evaluation, per-group scores, limits, change log.",
+   "Data: rows, columns used, missing cells, the label's share, how the rows were split (seed and stratify).",
+   "Evaluation: test scores (several, not only accuracy) next to a DummyClassifier or DummyRegressor baseline; mean and std over folds.",
+   "Per group: the same score for each group's test rows; name the weakest group in the limits.",
+   "Limits: the training range of each column; scores outside it are guesses."
+  ],
+  "syntax": [
+   {
+    "code": "notes = {}\nnotes[\"version\"] = 3\nnotes[\"rows\"] = len(rent_table)\nfor k, v in notes.items():\n    print(f\"{k}: {v}\")\n",
+    "note": "A dict keeps the card's lines in the order you add them; print it with a loop."
+   },
+   {
+    "code": "seen_low = X_fit.min()\nseen_high = X_fit.max()\nodd_rows = ((X_new < seen_low) | (X_new > seen_high)).any(axis=1)\n",
+    "note": "Training ranges per column, and the new rows that fall outside any of them."
+   },
+   {
+    "code": "from sklearn.dummy import DummyRegressor\n\nbase = DummyRegressor().fit(X_fit, rent_fit)\n# put base.score(...) next to the model's score\n",
+    "note": "A baseline for a regression card: always predict the training mean."
+   },
+   {
+    "code": "spread = cross_val_score(estimator, X_all, target, cv=folds, scoring=\"f1\")\nline = f\"f1 {spread.mean():.2f} plus or minus {spread.std():.2f}\"\n",
+    "note": "A card line with the spread across folds."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing the training score on the card.",
+    "fix": "Report test rows or cross-validation, and put the baseline next to it."
+   },
+   {
+    "mistake": "Only overall numbers.",
+    "fix": "Add the same score per group and name the weakest group under limits."
+   },
+   {
+    "mistake": "Typing the numbers into the card by hand.",
+    "fix": "Compute the card with code from the same split and model, so it is redone with every new version."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which number does NOT belong in a model card's evaluation section?",
+   "options": [
+    "Test recall",
+    "Accuracy on the training rows",
+    "Baseline accuracy on the test rows",
+    "Recall per group on the test rows"
+   ],
+   "answer": 1,
+   "explain": "Training scores are too hopeful (the model has seen those rows). A card reports held-out scores."
+  },
+  {
+   "q": "A churn model scores 0.70 accuracy; always saying no churn scores 0.72. What should the card show?",
+   "options": [
+    "0.70 only",
+    "Both numbers, so readers see the model is no better than the baseline",
+    "0.72 only"
+   ],
+   "answer": 1,
+   "explain": "The baseline next to the score tells the reader what the model adds; here it adds nothing on accuracy."
+  },
+  {
+   "q": "The loan model was trained on incomes from 3 to 25 lakh. An applicant earns 60 lakh. Where does the card help?",
+   "options": [
+    "Intended use",
+    "Version",
+    "Limits: the training ranges show this answer is a guess",
+    "Data rows"
+   ],
+   "answer": 2,
+   "explain": "Outside the training range the model extrapolates. Listing the ranges under limits warns the user."
+  },
+  {
+   "q": "Why write the card with code instead of by hand?",
+   "options": [
+    "Code makes the model more accurate",
+    "Cards must be in JSON",
+    "When the model is retrained, the same code rewrites every number from the new model and split"
+   ],
+   "answer": 2,
+   "explain": "Hand-typed numbers go stale. The program that trains the model should also produce its card."
+  },
+  {
+   "q": "Five folds give recalls 0.62, 0.70, 0.66, 0.74 and 0.68. What should the card write?",
+   "options": [
+    "Recall 0.68 with its spread across folds (std about 0.04)",
+    "Recall 0.74",
+    "Recall 0.62",
+    "Recall 0.62 to 0.74 is too uncertain to report"
+   ],
+   "answer": 0,
+   "explain": "The mean is 0.68; the std (about 0.04) tells the reader how much it moves between folds."
+  }
+ ]
+}

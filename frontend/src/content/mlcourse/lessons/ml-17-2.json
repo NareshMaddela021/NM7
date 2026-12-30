@@ -1,0 +1,1124 @@
+{
+ "lesson": "ml-17-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A ratings table of customers and shop sections with many empty cells; two customers with matching stars are linked, and one empty cell is filled from the other's rating."
+  },
+  "example": "Asha and Ravi rate snacks and sweets almost the same. Ravi loved dry fruits, which Asha has never rated, so the shop app shows dry fruits to Asha.",
+  "name": "Collaborative filtering",
+  "definition": "Recommending from many users' ratings: similar users (or items rated alike) fill the gaps in a user-by-item table, with no item features needed.",
+  "usedIn": "'Customers who bought this also bought' in shopping apps, songs on music apps, dishes on food delivery apps, videos on streaming apps, and courses on learning sites."
+ },
+ "questions": [
+  {
+   "id": "ml-17-2-q1",
+   "display": "17.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read the ratings table",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nMost cells of a ratings table are empty: people rate only a few things. Print three lines:\ncustomers: <number of rows of ratings>\nrated share: <the share of cells that are not 0, exactly 2 decimals>\nbest section: <the section with the highest average rating> <that average, exactly 2 decimals>, where the average uses only the real ratings (turn 0 into a gap with ratings.replace(0, np.nan), then .mean(), which skips gaps).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,2.0,64,11\nC002,50,22.8,74,4\nC003,39,9.6,65,7\nC004,29,2.0,77,11\nC005,49,19.4,24,3\nC006,25,2.4,83,14\nC007,25,5.5,86,14\nC008,49,25.5,83,5\nC009,54,25.8,81,6\nC010,49,18.3,40,1\nC011,29,14.2,80,2\nC012,29,12.1,42,5\nC013,49,26.1,97,6\nC014,48,24.8,73,7\nC015,24,4.3,72,8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "customers: 15\nrated share: 0.52\nbest section: dry_fruits 3.50",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,2.0,64,11\nC002,50,22.8,74,4\nC003,39,9.6,65,7\nC004,29,2.0,77,11\nC005,49,19.4,24,3\nC006,25,2.4,83,14\nC007,25,5.5,86,14\nC008,49,25.5,83,5\nC009,54,25.8,81,6\nC010,49,18.3,40,1\nC011,29,14.2,80,2\nC012,29,12.1,42,5\nC013,49,26.1,97,6\nC014,48,24.8,73,7\nC015,24,4.3,72,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 20\nrated share: 0.59\nbest section: dry_fruits 3.67",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,53,23.2,68,7\nC002,45,22.9,71,7\nC003,20,4.6,90,10\nC004,38,17.2,30,0\nC005,36,10.5,53,5\nC006,49,10.7,68,11\nC007,45,19.6,37,2\nC008,35,11.9,49,8\nC009,56,26.3,74,8\nC010,40,11.3,45,5\nC011,26,3.1,67,14\nC012,54,21.3,76,3\nC013,50,17.6,25,0\nC014,32,12.1,60,8\nC015,43,19.0,22,2\nC016,58,24.2,88,5\nC017,34,10.2,51,9\nC018,53,24.1,83,5\nC019,42,20.1,37,5\nC020,35,16.0,25,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 12\nrated share: 0.63\nbest section: snacks 3.60",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,26,4.0,88,12\nC002,28,3.6,81,10\nC003,42,15.6,32,3\nC004,40,11.9,52,8\nC005,28,11.9,46,4\nC006,42,18.7,35,4\nC007,40,16.5,26,1\nC008,26,4.6,62,12\nC009,52,19.5,79,8\nC010,53,25.4,86,4\nC011,52,25.5,80,6\nC012,29,11.4,42,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 30\nrated share: 0.63\nbest section: dairy 3.32",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,40,18.3,38,1\nC002,25,5.4,79,13\nC003,52,22.0,22,4\nC004,45,15.7,20,1\nC005,49,24.9,68,4\nC006,36,12.5,43,4\nC007,35,12.9,48,5\nC008,30,12.3,53,8\nC009,39,19.1,18,1\nC010,53,26.1,86,8\nC011,65,24.7,68,5\nC012,23,3.4,77,15\nC013,26,7.9,51,6\nC014,48,16.3,26,3\nC015,45,13.8,63,4\nC016,54,24.2,79,5\nC017,45,18.5,23,4\nC018,60,25.3,82,5\nC019,43,13.3,48,2\nC020,46,17.5,23,5\nC021,23,5.2,76,9\nC022,62,21.8,76,7\nC023,35,18.9,33,1\nC024,53,25.2,76,5\nC025,31,12.1,41,6\nC026,57,24.5,81,7\nC027,57,28.0,79,7\nC028,30,6.7,68,9\nC029,28,3.0,88,7\nC030,41,20.7,44,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 25\nrated share: 0.61\nbest section: sweets 3.38",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,18.5,11,3\nC002,53,22.4,95,3\nC003,34,5.2,79,10\nC004,65,26.8,79,7\nC005,30,12.1,71,5\nC006,44,21.3,74,3\nC007,58,21.6,88,5\nC008,29,5.4,73,11\nC009,30,12.3,63,5\nC010,47,15.7,31,5\nC011,61,22.3,75,5\nC012,29,6.6,83,14\nC013,55,25.5,71,0\nC014,40,16.8,27,1\nC015,53,20.2,27,2\nC016,23,4.5,80,11\nC017,33,11.0,52,8\nC018,22,11.4,66,5\nC019,49,19.2,32,5\nC020,26,2.0,61,17\nC021,44,25.1,80,4\nC022,52,17.7,36,5\nC023,51,17.4,15,3\nC024,20,2.5,67,15\nC025,41,14.1,63,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 40\nrated share: 0.61\nbest section: sweets 3.14",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,2.7,64,14\nC002,36,13.6,60,8\nC003,53,22.6,76,6\nC004,22,3.0,74,10\nC005,18,2.1,83,9\nC006,35,6.0,64,10\nC007,46,10.7,57,9\nC008,40,16.5,27,0\nC009,29,11.9,58,8\nC010,60,23.9,86,7\nC011,44,19.2,31,1\nC012,24,3.6,79,10\nC013,42,20.7,27,1\nC014,25,3.1,68,12\nC015,48,17.4,27,3\nC016,30,3.8,80,11\nC017,49,14.6,35,2\nC018,50,26.2,94,8\nC019,25,3.5,70,11\nC020,46,17.7,37,5\nC021,26,4.4,66,11\nC022,23,6.4,68,13\nC023,55,23.9,68,4\nC024,35,13.4,50,7\nC025,52,26.0,82,12\nC026,47,21.6,78,3\nC027,37,12.6,56,4\nC028,51,24.3,85,5\nC029,56,24.1,92,5\nC030,60,24.1,85,4\nC031,32,11.8,54,5\nC032,36,11.8,46,3\nC033,36,18.8,37,2\nC034,33,12.9,52,5\nC035,33,14.9,46,8\nC036,21,2.0,70,2\nC037,28,4.5,76,15\nC038,55,27.2,86,6\nC039,29,8.6,86,13\nC040,37,11.2,47,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "(ratings > 0) is True for every real rating, so its mean over all cells is the rated share; the 0s are left out of the section averages: customers: 15, rated share: 0.52, best section: dry_fruits 3.50."
+    },
+    {
+     "test": 1,
+     "why": "(ratings > 0) is True for every real rating, so its mean over all cells is the rated share; the 0s are left out of the section averages: customers: 20, rated share: 0.59, best section: dry_fruits 3.67."
+    },
+    {
+     "test": 2,
+     "why": "(ratings > 0) is True for every real rating, so its mean over all cells is the rated share; the 0s are left out of the section averages: customers: 12, rated share: 0.63, best section: snacks 3.60."
+    }
+   ],
+   "hints": {
+    "idea": "0 means 'not rated', not 'one star below 1'. Counting it as a rating would drag every average down.",
+    "approach": "(ratings > 0).to_numpy().mean() is the share of rated cells. ratings.replace(0, np.nan).mean() averages each column over its real ratings; idxmax() names the best.",
+    "outline": "share = (ratings > 0).to_numpy().mean(); avg = ratings.replace(0, np.nan).mean(); best = avg.idxmax(); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Leave the survey block as it is: it makes ratings.",
+     "len(ratings) is the number of customers.",
+     "(ratings > 0) is a True/False table; the mean of all its cells is the rated share.",
+     "replace(0, np.nan) turns not-rated into gaps; .mean() then averages only real stars.",
+     "Print the best section and its average."
+    ],
+    "why": "Every recommender starts from this table. Knowing how empty it is (the sparsity) tells you how little each user gives you to go on."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\nprint(\"customers:\", len(ratings))\nprint(f\"rated share: {(ratings > 0).to_numpy().mean():.2f}\")\navg = ratings.replace(0, np.nan).mean()\nprint(f\"best section: {avg.idxmax()} {avg.max():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\n# the number of customers, the rated share, the best section by its average of real ratings\n"
+   },
+   "mistake": {
+    "text": "Taking ratings.mean() with the 0s in it.",
+    "why": "A 0 is a missing rating, not a bad one. Sections that few people rated would look much worse than they are."
+   }
+  },
+  {
+   "id": "ml-17-2-q2",
+   "display": "17.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How alike are two customers?",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nThe input is one line: two customer_id values separated by a space. Compare the two customers only on the sections both of them rated (both ratings above 0): these are the co-rated sections. Their similarity is the cosine of their two rating vectors on those sections: a @ b / (np.linalg.norm(a) * np.linalg.norm(b)).\nPrint two lines: co-rated: <the co-rated sections in column order, separated by spaces> and cosine: <exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,20,3.2,66,10\nC002,24,2.0,88,7\nC003,42,13.9,23,2\nC004,53,24.0,72,6\nC005,25,3.9,84,12\nC006,22,6.0,61,9\nC007,45,17.8,23,3\nC008,28,2.0,80,11\nC009,54,26.0,65,7\nC010,35,11.2,58,4\nC011,50,22.9,80,4\nC012,31,10.4,54,7\nC013,40,10.7,42,9\nC014,20,2.0,70,10\nC015,52,19.5,38,0\n"
+   },
+   "tests": [
+    {
+     "in": "C001 C003",
+     "out": "co-rated: snacks sweets veggies dairy\ncosine: 0.87",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,20,3.2,66,10\nC002,24,2.0,88,7\nC003,42,13.9,23,2\nC004,53,24.0,72,6\nC005,25,3.9,84,12\nC006,22,6.0,61,9\nC007,45,17.8,23,3\nC008,28,2.0,80,11\nC009,54,26.0,65,7\nC010,35,11.2,58,4\nC011,50,22.9,80,4\nC012,31,10.4,54,7\nC013,40,10.7,42,9\nC014,20,2.0,70,10\nC015,52,19.5,38,0\n"
+     }
+    },
+    {
+     "in": "C002 C004",
+     "out": "co-rated: snacks veggies dairy\ncosine: 0.96",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,61,21.8,74,5\nC002,59,22.2,69,8\nC003,56,25.2,72,7\nC004,46,14.2,20,2\nC005,40,16.0,29,4\nC006,48,18.1,17,2\nC007,26,5.2,91,10\nC008,31,2.9,64,7\nC009,53,24.2,85,0\nC010,37,9.6,55,2\nC011,26,3.5,83,7\nC012,57,25.6,72,4\nC013,64,28.5,76,5\nC014,32,13.7,46,10\nC015,57,27.7,84,8\nC016,26,13.3,62,6\nC017,37,15.6,37,1\nC018,31,11.3,69,6\nC019,56,16.5,44,0\nC020,64,25.1,100,8\n"
+     }
+    },
+    {
+     "in": "C006 C010",
+     "out": "co-rated: sweets dairy dry_fruits\ncosine: 0.83",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,46,16.5,36,1\nC002,43,18.1,33,6\nC003,52,19.0,33,4\nC004,44,17.9,29,2\nC005,23,2.0,64,10\nC006,20,7.0,89,11\nC007,47,16.8,33,0\nC008,44,16.2,36,4\nC009,25,2.5,67,10\nC010,43,20.7,49,2\nC011,36,11.5,55,5\nC012,38,18.1,16,5\n"
+     }
+    },
+    {
+     "in": "C010 C011",
+     "out": "co-rated: snacks sweets dry_fruits\ncosine: 0.63",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,46,16.8,24,3\nC002,34,10.2,52,8\nC003,45,14.9,30,4\nC004,26,11.5,51,8\nC005,44,19.3,22,4\nC006,58,15.0,34,0\nC007,32,2.0,70,13\nC008,52,25.0,75,10\nC009,62,28.9,69,7\nC010,24,3.0,72,13\nC011,48,24.4,74,8\nC012,35,9.6,66,5\nC013,26,2.6,84,10\nC014,58,22.4,76,4\nC015,39,16.3,20,0\nC016,26,3.7,76,8\nC017,25,2.1,84,13\nC018,41,18.7,20,1\nC019,29,3.7,67,12\nC020,29,12.8,52,7\nC021,18,5.5,77,10\nC022,42,25.3,91,7\nC023,29,12.0,45,8\nC024,36,13.5,59,7\nC025,55,23.5,93,8\nC026,37,18.6,20,0\nC027,28,6.0,85,15\nC028,50,18.7,18,0\nC029,43,15.3,28,1\nC030,44,18.2,42,3\n"
+     }
+    },
+    {
+     "in": "C003 C007",
+     "out": "co-rated: snacks sweets veggies\ncosine: 0.91",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,27,3.6,74,12\nC002,38,11.6,55,6\nC003,61,22.5,60,4\nC004,34,12.4,58,9\nC005,62,25.8,88,3\nC006,43,16.9,33,0\nC007,44,17.0,17,4\nC008,46,12.9,47,8\nC009,56,26.0,87,4\nC010,31,11.0,60,4\nC011,45,18.0,31,0\nC012,41,18.1,29,5\nC013,50,16.3,28,3\nC014,26,2.0,83,12\nC015,34,14.4,41,7\nC016,18,3.5,81,10\nC017,38,10.0,60,3\nC018,36,9.9,53,8\nC019,44,16.3,27,3\nC020,48,20.0,86,9\nC021,56,26.3,68,9\nC022,46,11.8,62,7\nC023,18,5.9,70,10\nC024,41,18.4,30,0\nC025,52,22.6,78,6\n"
+     }
+    },
+    {
+     "in": "C030 C031",
+     "out": "co-rated: veggies dairy dry_fruits\ncosine: 0.67",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,52,18.6,31,3\nC002,41,12.8,46,6\nC003,45,18.6,28,3\nC004,43,18.1,15,4\nC005,56,26.2,82,4\nC006,21,3.4,81,14\nC007,34,10.2,76,4\nC008,33,12.5,59,10\nC009,31,12.2,46,8\nC010,23,2.0,66,9\nC011,25,5.9,78,14\nC012,30,13.7,50,6\nC013,33,11.3,59,7\nC014,32,14.8,33,2\nC015,35,18.1,35,3\nC016,41,12.3,53,8\nC017,18,7.0,72,10\nC018,46,11.9,50,5\nC019,46,18.4,34,6\nC020,36,9.5,67,6\nC021,31,5.2,54,11\nC022,30,9.2,69,11\nC023,23,6.5,76,12\nC024,32,11.9,47,2\nC025,52,21.4,24,6\nC026,32,14.4,45,3\nC027,55,26.5,81,3\nC028,25,14.0,55,5\nC029,44,12.4,49,7\nC030,41,10.8,46,5\nC031,45,19.3,18,0\nC032,24,5.1,67,9\nC033,54,23.8,88,7\nC034,52,24.1,81,7\nC035,32,11.7,55,4\nC036,45,17.3,25,4\nC037,34,10.2,55,9\nC038,50,13.7,32,1\nC039,45,17.1,24,4\nC040,36,15.8,45,6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only sections both of them rated can show agreement; the cosine of those ratings says how alike their tastes are: co-rated: snacks sweets veggies dairy, cosine: 0.87."
+    },
+    {
+     "test": 1,
+     "why": "Only sections both of them rated can show agreement; the cosine of those ratings says how alike their tastes are: co-rated: snacks veggies dairy, cosine: 0.96."
+    },
+    {
+     "test": 2,
+     "why": "Only sections both of them rated can show agreement; the cosine of those ratings says how alike their tastes are: co-rated: sweets dairy dry_fruits, cosine: 0.83."
+    }
+   ],
+   "hints": {
+    "idea": "Two customers agree or disagree only on things they both rated. A section only one of them rated says nothing about the pair.",
+    "approach": "ra, rb = ratings.loc[a], ratings.loc[b]; both = (ra > 0) & (rb > 0); x, y = ra[both].to_numpy(), rb[both].to_numpy().",
+    "outline": "both = ...; cos = x @ y / (np.linalg.norm(x) * np.linalg.norm(y)); print \" \".join(ratings.columns[both]) and the cosine."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two ids with input().split().",
+     "Take both rows of ratings with .loc.",
+     "The mask (ra > 0) & (rb > 0) marks the co-rated sections.",
+     "Keep those cells of both rows and work out the cosine.",
+     "Print the section names and the cosine."
+    ],
+    "why": "User similarity is the heart of user-based collaborative filtering. All star ratings are positive, so the cosine here is between 0 and 1."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\na, b = input().split()\nra, rb = ratings.loc[a], ratings.loc[b]\nboth = (ra > 0) & (rb > 0)\nx, y = ra[both].to_numpy(), rb[both].to_numpy()\ncos = x @ y / (np.linalg.norm(x) * np.linalg.norm(y))\nprint(\"co-rated:\", \" \".join(ratings.columns[both]))\nprint(f\"cosine: {cos:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\na, b = input().split()\n# the co-rated sections of a and b, then the cosine of their ratings there\n"
+   },
+   "mistake": {
+    "text": "Using & on the ratings themselves: ra & rb.",
+    "why": "Compare first: (ra > 0) & (rb > 0) gives True/False per section. & on the star numbers does bit arithmetic and gives nonsense."
+   }
+  },
+  {
+   "id": "ml-17-2-q3",
+   "display": "17.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fill the gaps with section averages",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nThe input is one line: a customer_id. The simplest guess for a missing rating is the section's average over its real ratings (0s left out), the same for everybody. It is the baseline every recommender must beat.\nFor each section this customer has not rated (0), in column order, print one line: <section> <the section's average, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,16.3,23,0\nC002,55,26.7,95,6\nC003,33,2.8,73,13\nC004,30,10.6,44,7\nC005,53,27.6,91,5\nC006,55,18.0,18,0\nC007,38,14.1,25,3\nC008,31,3.1,76,14\nC009,60,24.7,100,8\nC010,39,20.3,17,4\nC011,30,10.4,42,6\nC012,26,6.1,83,14\nC013,54,27.8,87,1\nC014,50,15.6,33,0\nC015,25,8.5,69,8\n"
+   },
+   "tests": [
+    {
+     "in": "C002",
+     "out": "sweets 3.17\ndairy 2.67\ndry_fruits 2.00",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,16.3,23,0\nC002,55,26.7,95,6\nC003,33,2.8,73,13\nC004,30,10.6,44,7\nC005,53,27.6,91,5\nC006,55,18.0,18,0\nC007,38,14.1,25,3\nC008,31,3.1,76,14\nC009,60,24.7,100,8\nC010,39,20.3,17,4\nC011,30,10.4,42,6\nC012,26,6.1,83,14\nC013,54,27.8,87,1\nC014,50,15.6,33,0\nC015,25,8.5,69,8\n"
+     }
+    },
+    {
+     "in": "C007",
+     "out": "sweets 2.56\nveggies 3.07",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,18.4,36,3\nC002,50,18.2,17,5\nC003,45,18.2,14,3\nC004,37,16.8,26,0\nC005,52,24.4,68,2\nC006,47,18.1,29,7\nC007,25,9.8,66,7\nC008,58,23.7,77,8\nC009,61,21.9,95,5\nC010,18,2.2,83,11\nC011,21,3.2,75,10\nC012,38,20.4,21,1\nC013,38,10.6,56,4\nC014,34,14.8,63,7\nC015,33,9.5,51,11\nC016,32,4.9,68,12\nC017,22,3.5,71,12\nC018,24,7.1,71,13\nC019,47,17.5,33,6\nC020,27,9.2,63,7\n"
+     }
+    },
+    {
+     "in": "C011",
+     "out": "snacks 2.80\nveggies 2.88",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,21,2.0,80,10\nC002,21,5.0,76,9\nC003,48,19.6,23,1\nC004,28,2.7,65,10\nC005,25,2.0,73,10\nC006,54,20.0,94,4\nC007,53,25.2,80,8\nC008,26,12.6,55,4\nC009,31,12.4,48,7\nC010,55,22.0,84,9\nC011,37,13.5,51,8\nC012,33,9.7,52,3\n"
+     }
+    },
+    {
+     "in": "C015",
+     "out": "sweets 3.17\nveggies 3.00\ndairy 3.26",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,8.7,76,10\nC002,58,24.9,81,7\nC003,34,6.5,57,11\nC004,54,16.5,26,2\nC005,25,5.4,69,10\nC006,57,23.7,77,10\nC007,60,22.8,87,9\nC008,61,27.0,64,5\nC009,60,26.3,80,4\nC010,32,13.3,49,7\nC011,27,6.3,58,10\nC012,48,20.8,33,4\nC013,33,4.1,67,12\nC014,39,12.9,63,9\nC015,48,19.6,22,0\nC016,34,10.5,68,6\nC017,50,29.1,69,5\nC018,38,21.7,34,2\nC019,58,27.6,73,8\nC020,20,6.6,77,12\nC021,57,26.8,75,5\nC022,43,21.3,7,2\nC023,32,3.2,90,11\nC024,45,11.0,53,6\nC025,46,27.9,80,6\nC026,53,24.0,72,6\nC027,57,27.4,86,5\nC028,61,24.6,83,8\nC029,54,23.9,97,7\nC030,36,17.8,35,3\n"
+     }
+    },
+    {
+     "in": "C024",
+     "out": "snacks 2.93\nsweets 3.12\nveggies 3.00\ndairy 2.46\ndry_fruits 3.50",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,35,20.5,39,4\nC002,49,22.2,84,2\nC003,29,14.7,60,4\nC004,50,28.0,80,8\nC005,35,10.2,48,6\nC006,58,24.8,81,6\nC007,45,22.2,78,6\nC008,53,18.4,38,3\nC009,40,8.6,55,5\nC010,26,11.4,41,3\nC011,47,17.8,27,2\nC012,29,11.2,56,5\nC013,32,12.7,46,8\nC014,55,24.4,93,4\nC015,45,22.1,15,2\nC016,38,10.8,60,7\nC017,20,6.9,79,11\nC018,45,11.7,49,8\nC019,27,7.1,75,10\nC020,44,17.0,31,1\nC021,32,12.8,55,6\nC022,47,16.7,26,4\nC023,27,3.8,74,13\nC024,24,2.7,70,14\nC025,45,20.4,40,0\n"
+     }
+    },
+    {
+     "in": "C001",
+     "out": "snacks 3.14",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,57,24.9,85,8\nC002,26,11.0,46,2\nC003,18,2.0,80,8\nC004,28,3.2,63,12\nC005,25,2.5,79,11\nC006,19,3.0,66,8\nC007,41,11.2,47,7\nC008,34,7.2,69,10\nC009,35,12.7,54,10\nC010,64,25.7,72,6\nC011,47,21.2,32,6\nC012,32,7.3,71,12\nC013,35,10.0,45,6\nC014,52,25.1,78,5\nC015,55,23.8,82,1\nC016,34,11.2,39,5\nC017,43,16.8,35,5\nC018,18,3.6,76,13\nC019,26,4.7,67,9\nC020,35,2.9,75,14\nC021,37,11.9,58,4\nC022,38,11.4,64,4\nC023,60,23.8,91,7\nC024,23,6.3,65,12\nC025,46,14.9,26,4\nC026,26,4.6,72,16\nC027,22,2.0,72,11\nC028,32,12.5,58,7\nC029,34,8.5,63,8\nC030,32,3.7,67,12\nC031,55,16.9,72,6\nC032,23,3.9,73,9\nC033,36,11.5,49,5\nC034,54,20.8,24,2\nC035,42,18.6,26,1\nC036,56,24.3,76,9\nC037,48,15.2,42,3\nC038,22,4.7,82,13\nC039,26,2.9,63,8\nC040,37,3.0,65,11\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each gap gets the section's average of real ratings, the same for every customer: sweets 3.17, dairy 2.67, dry_fruits 2.00."
+    },
+    {
+     "test": 1,
+     "why": "Each gap gets the section's average of real ratings, the same for every customer: sweets 2.56, veggies 3.07."
+    },
+    {
+     "test": 2,
+     "why": "Each gap gets the section's average of real ratings, the same for every customer: snacks 2.80, veggies 2.88."
+    }
+   ],
+   "hints": {
+    "idea": "A baseline ignores who the customer is. Collaborative filtering earns its keep only if it beats it.",
+    "approach": "avg = ratings.replace(0, np.nan).mean(); row = ratings.loc[cid]; loop over the columns where row == 0.",
+    "outline": "for s in ratings.columns: if row[s] == 0: print(f\"{s} {avg[s]:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the id.",
+     "avg = the section averages of real ratings.",
+     "row = ratings.loc[cid].",
+     "For each section with row == 0, print the section and its average."
+    ],
+    "why": "The average baseline is how 'popular items' lists work. It is a fair first guess, and also the fallback for a new customer with no ratings (the cold start)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid = input().strip()\navg = ratings.replace(0, np.nan).mean()\nrow = ratings.loc[cid]\nfor s in ratings.columns:\n    if row[s] == 0:\n        print(f\"{s} {avg[s]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid = input().strip()\n# the section averages of real ratings, printed for the sections cid has not rated\n"
+   },
+   "mistake": {
+    "text": "Averaging with the 0s included.",
+    "why": "Every missing rating would count as 0 stars and push the guesses down. replace(0, np.nan) first."
+   }
+  },
+  {
+   "id": "ml-17-2-q4",
+   "display": "17.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Sections that go together",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nThe input is one line: a section name. Item-to-item similarity compares two sections by who rated them: each section is a column of ratings, one number per customer (0 included, it means not rated). Customers who like one and like the other make the two columns point the same way.\nWork out sims = cosine_similarity(ratings.T) (the table turned so that sections are rows) and find the other section most similar to the given one.\nPrint one line: <the most similar other section> <similarity, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,13.8,22,0\nC002,28,5.3,84,11\nC003,24,2.0,82,12\nC004,28,3.0,66,9\nC005,39,14.0,54,6\nC006,59,24.1,63,5\nC007,45,17.4,36,2\nC008,22,2.1,82,8\nC009,52,26.3,75,4\nC010,20,3.4,78,9\nC011,31,7.2,67,11\nC012,33,12.3,55,6\nC013,58,25.8,77,9\nC014,29,5.0,68,12\nC015,33,6.1,79,9\n"
+   },
+   "tests": [
+    {
+     "in": "snacks",
+     "out": "veggies 0.81",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,13.8,22,0\nC002,28,5.3,84,11\nC003,24,2.0,82,12\nC004,28,3.0,66,9\nC005,39,14.0,54,6\nC006,59,24.1,63,5\nC007,45,17.4,36,2\nC008,22,2.1,82,8\nC009,52,26.3,75,4\nC010,20,3.4,78,9\nC011,31,7.2,67,11\nC012,33,12.3,55,6\nC013,58,25.8,77,9\nC014,29,5.0,68,12\nC015,33,6.1,79,9\n"
+     }
+    },
+    {
+     "in": "dairy",
+     "out": "snacks 0.71",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,18,6.3,70,10\nC002,55,28.1,86,10\nC003,57,24.6,92,5\nC004,57,24.3,89,7\nC005,22,4.8,73,11\nC006,21,2.6,84,9\nC007,57,23.2,94,7\nC008,23,5.8,68,13\nC009,43,18.6,49,0\nC010,56,25.5,74,4\nC011,32,7.8,84,12\nC012,32,9.5,53,8\nC013,39,14.7,48,6\nC014,24,2.2,83,15\nC015,33,14.0,42,3\nC016,56,23.7,86,4\nC017,29,4.2,77,15\nC018,39,8.5,59,4\nC019,34,9.8,46,9\nC020,37,10.7,32,6\n"
+     }
+    },
+    {
+     "in": "sweets",
+     "out": "dairy 0.84",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,36,13.7,50,7\nC002,50,26.4,92,4\nC003,28,2.0,77,11\nC004,24,2.0,75,12\nC005,42,19.9,32,1\nC006,35,12.8,67,3\nC007,62,23.9,85,6\nC008,40,18.1,36,4\nC009,27,3.1,71,8\nC010,58,26.9,90,12\nC011,53,25.9,88,7\nC012,34,13.4,64,8\n"
+     }
+    },
+    {
+     "in": "veggies",
+     "out": "snacks 0.70",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,46,15.9,20,5\nC002,27,2.0,82,12\nC003,55,28.8,82,8\nC004,27,2.0,70,10\nC005,43,15.8,22,4\nC006,39,19.1,36,3\nC007,32,4.5,78,12\nC008,26,5.3,51,13\nC009,20,4.3,79,14\nC010,43,13.6,57,8\nC011,51,27.6,78,5\nC012,34,9.6,47,8\nC013,33,11.6,51,6\nC014,31,2.9,80,9\nC015,53,29.7,96,9\nC016,43,13.7,24,0\nC017,57,24.7,80,3\nC018,33,2.0,73,13\nC019,54,21.5,75,6\nC020,44,17.3,41,2\nC021,48,25.3,88,6\nC022,41,11.8,64,8\nC023,18,2.0,69,10\nC024,31,3.3,88,11\nC025,57,23.8,69,5\nC026,20,3.0,65,12\nC027,54,27.3,89,7\nC028,43,19.4,36,5\nC029,44,16.6,46,2\nC030,25,4.6,87,10\n"
+     }
+    },
+    {
+     "in": "dry_fruits",
+     "out": "sweets 0.77",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,3.6,66,13\nC002,46,15.7,27,3\nC003,29,2.0,77,10\nC004,49,20.0,24,2\nC005,49,18.4,43,3\nC006,31,3.6,78,12\nC007,36,15.4,42,5\nC008,54,25.9,70,5\nC009,25,2.0,87,10\nC010,26,13.3,63,8\nC011,58,26.7,67,5\nC012,49,16.3,32,3\nC013,42,18.4,8,1\nC014,50,20.6,35,2\nC015,53,18.2,32,8\nC016,49,20.2,36,4\nC017,54,25.3,66,7\nC018,48,21.0,39,5\nC019,35,12.8,82,6\nC020,58,22.8,83,6\nC021,20,3.2,79,9\nC022,60,22.2,89,5\nC023,34,15.9,51,7\nC024,49,16.0,30,2\nC025,37,17.2,11,3\n"
+     }
+    },
+    {
+     "in": "snacks",
+     "out": "veggies 0.70",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,32,10.1,58,4\nC002,51,15.8,40,5\nC003,53,16.5,31,4\nC004,24,2.9,84,13\nC005,34,12.6,65,3\nC006,28,3.8,61,13\nC007,56,22.9,68,2\nC008,38,13.7,38,6\nC009,23,4.3,82,11\nC010,18,6.5,84,10\nC011,33,14.9,68,9\nC012,35,13.1,55,6\nC013,29,13.0,56,7\nC014,35,12.6,43,6\nC015,47,14.9,57,6\nC016,26,3.5,88,11\nC017,30,13.4,58,5\nC018,42,13.4,38,6\nC019,59,24.7,88,5\nC020,26,4.2,55,9\nC021,31,10.3,37,7\nC022,54,23.6,100,8\nC023,44,18.1,18,4\nC024,65,26.7,86,3\nC025,57,20.2,80,8\nC026,54,25.0,80,4\nC027,31,12.7,56,6\nC028,40,20.0,26,1\nC029,45,20.8,20,3\nC030,51,17.1,14,0\nC031,41,16.7,26,4\nC032,31,9.9,61,8\nC033,22,2.0,69,13\nC034,45,18.1,23,1\nC035,29,12.0,57,6\nC036,48,18.5,25,2\nC037,58,25.8,83,6\nC038,29,10.6,63,7\nC039,33,4.5,83,10\nC040,32,2.0,71,12\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The section whose column of customer ratings points most nearly the same way: veggies 0.81. This is 'customers who bought this also bought'."
+    },
+    {
+     "test": 1,
+     "why": "The section whose column of customer ratings points most nearly the same way: snacks 0.71. This is 'customers who bought this also bought'."
+    },
+    {
+     "test": 2,
+     "why": "The section whose column of customer ratings points most nearly the same way: dairy 0.84. This is 'customers who bought this also bought'."
+    }
+   ],
+   "hints": {
+    "idea": "Item-based collaborative filtering compares items by the people who rated them, not by the items' features.",
+    "approach": "ratings.T has the sections as rows. cosine_similarity gives a 5 x 5 table; wrap it in a DataFrame with the section names to pick rows by name.",
+    "outline": "sims = pd.DataFrame(cosine_similarity(ratings.T), index=ratings.columns, columns=ratings.columns); row = sims.loc[s].drop(s); print row.idxmax() and row.max()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the section name.",
+     "cosine_similarity(ratings.T): sections compared by their columns.",
+     "Put the names on it as a DataFrame.",
+     "Take the row of the given section and drop the section itself.",
+     "Print the best one with its similarity."
+    ],
+    "why": "Item-to-item tables change slowly (sections, products), so shops work them out once a night and look them up instantly when a customer opens an item."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ns = input().strip()\nsims = pd.DataFrame(cosine_similarity(ratings.T), index=ratings.columns, columns=ratings.columns)\nrow = sims.loc[s].drop(s)\nprint(f\"{row.idxmax()} {row.max():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ns = input().strip()\n# compare the sections by their columns, then the most similar other section\n"
+   },
+   "mistake": {
+    "text": "cosine_similarity(ratings) without .T.",
+    "why": "That compares customers (rows) with customers. Turn the table so the sections are the rows."
+   }
+  },
+  {
+   "id": "ml-17-2-q5",
+   "display": "17.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Predict from similar customers",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nThe input is one line: a customer_id and a section this customer has not rated. User-based collaborative filtering:\n1. sims = cosine_similarity(ratings) gives customer-to-customer similarities (0s included).\n2. Candidates: the other customers who rated the section (rating above 0).\n3. Neighbours: the 3 candidates with the highest similarity to the customer, best first.\n4. Prediction = sum(similarity * rating) / sum(similarity) over the 3 neighbours.\nPrint two lines: neighbours: <their customer_id values, best first, separated by spaces> and prediction: <exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,35,12.1,46,4\nC002,31,18.0,60,6\nC003,28,14.5,51,6\nC004,20,2.0,71,12\nC005,22,4.2,76,12\nC006,24,4.9,73,13\nC007,44,16.5,31,3\nC008,33,4.7,82,5\nC009,43,18.0,52,1\nC010,32,3.3,78,14\nC011,35,10.4,57,8\nC012,54,24.6,74,6\nC013,24,4.2,78,8\nC014,20,2.1,70,9\nC015,34,13.0,67,8\nC016,40,17.7,35,5\nC017,33,10.7,42,5\nC018,21,5.1,88,12\nC019,31,6.1,87,13\nC020,37,10.7,49,7\n"
+   },
+   "tests": [
+    {
+     "in": "C001 sweets",
+     "out": "neighbours: C014 C010 C003\nprediction: 2.49",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,35,12.1,46,4\nC002,31,18.0,60,6\nC003,28,14.5,51,6\nC004,20,2.0,71,12\nC005,22,4.2,76,12\nC006,24,4.9,73,13\nC007,44,16.5,31,3\nC008,33,4.7,82,5\nC009,43,18.0,52,1\nC010,32,3.3,78,14\nC011,35,10.4,57,8\nC012,54,24.6,74,6\nC013,24,4.2,78,8\nC014,20,2.1,70,9\nC015,34,13.0,67,8\nC016,40,17.7,35,5\nC017,33,10.7,42,5\nC018,21,5.1,88,12\nC019,31,6.1,87,13\nC020,37,10.7,49,7\n"
+     }
+    },
+    {
+     "in": "C004 veggies",
+     "out": "neighbours: C007 C021 C020\nprediction: 2.58",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,23.9,69,6\nC002,22,4.5,86,10\nC003,57,25.6,86,0\nC004,21,5.2,72,9\nC005,34,23.5,35,2\nC006,27,3.2,80,7\nC007,37,17.6,29,0\nC008,41,10.7,53,5\nC009,23,5.7,82,7\nC010,39,14.7,15,0\nC011,43,13.2,53,6\nC012,30,10.5,64,6\nC013,39,15.5,27,3\nC014,36,16.7,51,5\nC015,48,18.4,26,0\nC016,51,26.4,80,2\nC017,49,19.7,29,4\nC018,56,23.4,91,10\nC019,52,19.3,29,2\nC020,28,14.1,44,4\nC021,34,15.0,65,8\nC022,48,18.9,32,3\nC023,37,8.6,54,5\nC024,39,13.9,68,7\nC025,49,18.2,22,4\n"
+     }
+    },
+    {
+     "in": "C006 snacks",
+     "out": "neighbours: C002 C010 C014\nprediction: 1.96",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,22,2.0,88,10\nC002,34,10.7,60,8\nC003,28,3.5,69,15\nC004,41,8.6,53,6\nC005,57,22.6,85,4\nC006,53,24.1,77,7\nC007,33,15.7,56,5\nC008,22,2.4,83,9\nC009,23,5.1,78,14\nC010,64,23.9,97,4\nC011,36,4.3,78,12\nC012,26,5.5,74,11\nC013,41,19.8,25,3\nC014,36,11.1,61,9\nC015,57,23.5,70,9\n"
+     }
+    },
+    {
+     "in": "C010 dairy",
+     "out": "neighbours: C030 C014 C021\nprediction: 3.29",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,32,14.2,59,9\nC002,46,26.0,73,5\nC003,38,20.8,31,3\nC004,31,6.6,76,11\nC005,29,13.6,51,10\nC006,25,3.4,76,10\nC007,47,15.8,33,6\nC008,22,3.3,68,13\nC009,27,10.7,50,7\nC010,49,14.8,21,2\nC011,40,11.8,65,8\nC012,29,5.3,68,13\nC013,34,12.6,54,7\nC014,54,29.7,87,5\nC015,32,8.1,51,4\nC016,43,14.6,50,7\nC017,32,17.6,31,0\nC018,37,10.2,51,5\nC019,36,19.9,33,3\nC020,28,5.1,83,9\nC021,51,24.7,73,6\nC022,54,26.1,87,3\nC023,28,11.7,48,6\nC024,57,22.6,86,5\nC025,49,14.1,20,1\nC026,26,2.0,72,11\nC027,29,3.4,80,15\nC028,21,2.0,82,12\nC029,54,26.4,78,4\nC030,49,23.7,80,9\n"
+     }
+    },
+    {
+     "in": "C014 snacks",
+     "out": "neighbours: C020 C013 C022\nprediction: 2.75",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,11.8,60,6\nC002,43,16.2,34,2\nC003,52,25.3,89,4\nC004,58,23.8,83,5\nC005,62,25.3,95,6\nC006,57,24.6,96,4\nC007,21,5.4,57,12\nC008,27,4.2,66,14\nC009,29,7.3,67,10\nC010,22,4.3,77,11\nC011,30,2.3,75,13\nC012,32,10.3,67,4\nC013,28,2.2,70,14\nC014,31,12.0,52,5\nC015,38,9.6,46,8\nC016,33,11.5,46,4\nC017,21,2.7,66,11\nC018,58,29.3,79,5\nC019,37,2.5,68,12\nC020,45,16.4,28,2\nC021,61,26.2,80,5\nC022,33,9.5,54,5\n"
+     }
+    },
+    {
+     "in": "C025 veggies",
+     "out": "neighbours: C032 C008 C017\nprediction: 3.97",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,51,24.5,78,3\nC002,47,25.6,84,6\nC003,37,12.1,52,2\nC004,57,21.9,70,7\nC005,61,29.6,72,4\nC006,42,18.3,35,4\nC007,41,11.2,46,9\nC008,21,4.1,68,11\nC009,31,13.6,45,10\nC010,46,17.0,22,4\nC011,24,7.9,84,10\nC012,52,25.1,81,6\nC013,44,16.3,29,2\nC014,22,2.4,84,9\nC015,40,13.5,66,6\nC016,35,13.2,68,7\nC017,25,4.8,68,13\nC018,23,5.0,96,12\nC019,35,14.1,52,7\nC020,37,12.4,59,5\nC021,29,15.0,45,6\nC022,46,19.2,22,3\nC023,57,28.8,90,5\nC024,59,26.3,74,6\nC025,29,13.6,71,6\nC026,44,23.9,22,2\nC027,30,2.7,82,12\nC028,29,7.9,52,6\nC029,18,2.0,78,11\nC030,35,12.3,47,6\nC031,29,6.6,69,12\nC032,33,12.7,47,6\nC033,49,22.5,44,2\nC034,55,23.8,83,6\nC035,31,12.3,54,7\nC036,31,12.9,55,5\nC037,30,9.0,47,7\nC038,31,22.4,30,2\nC039,24,5.4,79,10\nC040,51,18.2,44,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The three most alike customers who did rate the section vote with their stars, each vote weighted by how alike they are: neighbours: C014 C010 C003, prediction: 2.49."
+    },
+    {
+     "test": 1,
+     "why": "The three most alike customers who did rate the section vote with their stars, each vote weighted by how alike they are: neighbours: C007 C021 C020, prediction: 2.58."
+    },
+    {
+     "test": 2,
+     "why": "The three most alike customers who did rate the section vote with their stars, each vote weighted by how alike they are: neighbours: C002 C010 C014, prediction: 1.96."
+    }
+   ],
+   "hints": {
+    "idea": "People who rated the same things the same way in the past will probably agree again. Ask the most alike customers who know the section.",
+    "approach": "Work with numpy: R = ratings.to_numpy(); u = row position of the customer; j = column position of the section. Candidates are positions v != u with R[v, j] > 0; sort them by -sims[u, v].",
+    "outline": "cand = [v for v in range(len(R)) if v != u and R[v, j] > 0]; top = sorted(cand, key=lambda v: -sims[u, v])[:3]; w = sims[u, top]; pred = w @ R[top, j] / w.sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the id and the section; find their positions u and j.",
+     "sims = cosine_similarity(R) for all customer pairs.",
+     "Keep the other customers who rated section j.",
+     "Sort them by similarity to u and keep 3.",
+     "Weighted average of their ratings of j, weights = similarities; print ids and prediction."
+    ],
+    "why": "This is the classic user-based recommender: 'people like you rated it 4 stars'. Only neighbours who rated the item can help, so the candidates are filtered first."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid, s = input().split()\nR = ratings.to_numpy()\nu = list(ratings.index).index(cid)\nj = list(ratings.columns).index(s)\nsims = cosine_similarity(R)\ncand = [v for v in range(len(R)) if v != u and R[v, j] > 0]\ntop = sorted(cand, key=lambda v: -sims[u, v])[:3]\nw = sims[u, top]\npred = w @ R[top, j] / w.sum()\nprint(\"neighbours:\", \" \".join(ratings.index[top]))\nprint(f\"prediction: {pred:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid, s = input().split()\nR = ratings.to_numpy()\n# similarities, candidates who rated s, the 3 most similar, the weighted average\n"
+   },
+   "mistake": {
+    "text": "Taking the 3 most similar customers before checking who rated the section.",
+    "why": "Some of them may have 0 for it, and a 0 would be averaged in as a rating. Filter to customers who rated the section first."
+   }
+  },
+  {
+   "id": "ml-17-2-q6",
+   "display": "17.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Generous and strict raters",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nThe input is one line: a customer_id and a section this customer has not rated. Some people give 5 stars to everything, others rarely give more than 3. Mean-centring fixes this.\nFind the 3 neighbours as before: sims = cosine_similarity(ratings), candidates = other customers who rated the section, the 3 with the highest similarity.\nplain = sum(sim * rating) / sum(sim).\ncentred = mean of the customer's own real ratings + sum(sim * (rating - neighbour's mean of real ratings)) / sum(sim).\nA mean of real ratings leaves the 0s out: ratings.replace(0, np.nan).mean(axis=1).\nPrint two lines: plain: <p> and centred: <c>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,11.1,47,5\nC002,54,17.5,26,3\nC003,32,2.3,86,8\nC004,36,10.8,69,10\nC005,27,5.9,79,13\nC006,54,14.4,24,1\nC007,28,4.2,73,12\nC008,40,14.7,51,5\nC009,43,12.9,66,6\nC010,59,22.8,89,6\nC011,25,5.1,56,8\nC012,50,20.1,34,3\nC013,49,19.2,23,3\nC014,41,18.7,36,2\nC015,55,25.5,66,10\nC016,40,19.2,36,8\nC017,36,9.3,66,9\nC018,23,4.8,54,12\nC019,23,4.8,85,13\nC020,21,3.9,78,13\n"
+   },
+   "tests": [
+    {
+     "in": "C002 sweets",
+     "out": "plain: 3.33\ncentred: 2.27",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,11.1,47,5\nC002,54,17.5,26,3\nC003,32,2.3,86,8\nC004,36,10.8,69,10\nC005,27,5.9,79,13\nC006,54,14.4,24,1\nC007,28,4.2,73,12\nC008,40,14.7,51,5\nC009,43,12.9,66,6\nC010,59,22.8,89,6\nC011,25,5.1,56,8\nC012,50,20.1,34,3\nC013,49,19.2,23,3\nC014,41,18.7,36,2\nC015,55,25.5,66,10\nC016,40,19.2,36,8\nC017,36,9.3,66,9\nC018,23,4.8,54,12\nC019,23,4.8,85,13\nC020,21,3.9,78,13\n"
+     }
+    },
+    {
+     "in": "C005 sweets",
+     "out": "plain: 2.66\ncentred: 1.41",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,33,2.0,71,13\nC002,31,11.9,61,3\nC003,43,17.6,25,6\nC004,28,11.3,66,6\nC005,45,16.4,33,1\nC006,28,2.0,79,11\nC007,30,10.1,58,6\nC008,18,5.1,73,11\nC009,45,19.2,17,4\nC010,22,10.0,75,14\nC011,27,5.6,71,16\nC012,24,3.7,73,10\nC013,58,23.3,66,6\nC014,44,20.6,37,5\nC015,18,4.5,67,13\nC016,57,25.3,77,6\nC017,53,27.4,75,2\nC018,44,9.7,57,4\nC019,30,14.5,66,8\nC020,51,22.3,69,2\nC021,21,2.0,73,13\nC022,36,7.0,45,9\nC023,33,14.1,54,5\nC024,30,12.0,48,6\nC025,53,25.5,79,5\n"
+     }
+    },
+    {
+     "in": "C004 snacks",
+     "out": "plain: 2.57\ncentred: 4.65",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,45,26.7,81,5\nC002,23,2.7,75,9\nC003,38,10.2,59,6\nC004,54,25.8,87,4\nC005,21,4.5,72,14\nC006,45,16.8,44,5\nC007,56,22.7,80,6\nC008,29,11.6,56,5\nC009,59,24.3,85,6\nC010,50,18.7,31,3\nC011,51,26.2,77,8\nC012,41,18.5,24,5\nC013,26,6.5,70,9\nC014,27,11.5,53,9\nC015,36,10.8,64,8\n"
+     }
+    },
+    {
+     "in": "C012 dry_fruits",
+     "out": "plain: 1.69\ncentred: 3.05",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,56,26.2,82,8\nC002,31,13.1,56,5\nC003,27,2.2,67,14\nC004,53,28.8,81,6\nC005,27,12.6,76,9\nC006,38,16.0,46,9\nC007,38,8.8,58,11\nC008,41,11.9,52,5\nC009,31,8.7,45,6\nC010,31,15.3,52,7\nC011,42,18.9,25,0\nC012,35,3.4,70,14\nC013,36,13.1,55,9\nC014,37,7.4,62,8\nC015,45,17.0,28,2\nC016,41,17.4,34,3\nC017,29,5.9,65,12\nC018,37,11.5,51,9\nC019,38,15.2,49,4\nC020,22,4.9,76,13\nC021,29,12.4,58,8\nC022,25,2.4,84,11\nC023,50,23.4,80,7\nC024,35,13.4,53,11\nC025,48,18.2,25,8\nC026,46,27.0,74,7\nC027,33,14.4,62,7\nC028,24,6.6,67,12\nC029,31,20.2,39,1\nC030,54,26.9,72,8\n"
+     }
+    },
+    {
+     "in": "C019 veggies",
+     "out": "plain: 2.66\ncentred: 3.81",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,37,10.2,53,8\nC002,24,11.5,37,6\nC003,48,20.3,50,0\nC004,24,2.5,81,9\nC005,43,15.8,48,9\nC006,42,17.6,35,2\nC007,21,2.3,73,14\nC008,43,17.2,26,6\nC009,58,21.6,81,9\nC010,39,18.8,34,4\nC011,34,12.6,64,7\nC012,50,23.7,79,2\nC013,37,19.5,44,6\nC014,48,15.9,32,4\nC015,33,12.7,35,6\nC016,30,2.0,74,13\nC017,41,13.0,50,6\nC018,65,26.7,88,4\nC019,44,21.2,44,2\nC020,44,17.0,33,4\nC021,46,25.5,76,5\nC022,34,10.5,54,5\n"
+     }
+    },
+    {
+     "in": "C030 snacks",
+     "out": "plain: 1.34\ncentred: 2.59",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,36,12.4,50,8\nC002,43,7.5,46,6\nC003,57,21.1,75,7\nC004,54,24.9,83,6\nC005,29,9.2,57,5\nC006,35,15.1,31,0\nC007,65,26.1,83,4\nC008,18,3.9,77,10\nC009,33,12.8,48,6\nC010,45,14.4,24,2\nC011,28,9.6,61,7\nC012,47,17.6,45,5\nC013,53,15.9,27,0\nC014,46,17.0,22,3\nC015,42,17.5,27,0\nC016,38,12.6,44,6\nC017,50,27.9,62,7\nC018,23,4.3,86,13\nC019,44,20.3,23,0\nC020,20,2.9,70,12\nC021,58,25.6,76,6\nC022,45,18.9,29,4\nC023,43,19.7,32,4\nC024,23,7.0,52,11\nC025,40,9.5,59,5\nC026,57,13.6,40,2\nC027,43,11.0,47,7\nC028,43,17.9,24,0\nC029,36,12.6,53,9\nC030,40,15.8,44,10\nC031,53,24.5,76,8\nC032,40,7.4,69,5\nC033,46,17.2,26,1\nC034,18,7.6,70,10\nC035,38,19.9,22,5\nC036,37,14.3,51,6\nC037,43,18.3,26,3\nC038,35,9.0,40,9\nC039,40,10.5,43,10\nC040,47,19.0,22,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The centred guess starts from the customer's own usual rating and adds how much the neighbours liked the section more or less than they usually do: plain: 3.33, centred: 2.27."
+    },
+    {
+     "test": 1,
+     "why": "The centred guess starts from the customer's own usual rating and adds how much the neighbours liked the section more or less than they usually do: plain: 2.66, centred: 1.41."
+    },
+    {
+     "test": 2,
+     "why": "The centred guess starts from the customer's own usual rating and adds how much the neighbours liked the section more or less than they usually do: plain: 2.57, centred: 4.65."
+    }
+   ],
+   "hints": {
+    "idea": "A 4 from a strict rater means more than a 4 from someone who gives everyone 5. Compare each rating with that person's own average.",
+    "approach": "means = ratings.replace(0, np.nan).mean(axis=1).to_numpy() gives every customer's average of real stars. The neighbours' deviations are R[top, j] - means[top].",
+    "outline": "top and w as in 17.2.5; plain = w @ R[top, j] / w.sum(); centred = means[u] + w @ (R[top, j] - means[top]) / w.sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Find u, j, the similarities and the 3 neighbours, as in the last problem.",
+     "means: every customer's average of real ratings (axis=1 goes along a row).",
+     "plain: the weighted average of the neighbours' stars.",
+     "centred: the customer's mean plus the weighted average of the neighbours' deviations from their own means.",
+     "Print both."
+    ],
+    "why": "Mean-centring is the usual fix for different rating habits; the centred cosine (Pearson correlation) builds the same idea into the similarity too."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid, s = input().split()\nR = ratings.to_numpy()\nu = list(ratings.index).index(cid)\nj = list(ratings.columns).index(s)\nsims = cosine_similarity(R)\ncand = [v for v in range(len(R)) if v != u and R[v, j] > 0]\ntop = sorted(cand, key=lambda v: -sims[u, v])[:3]\nw = sims[u, top]\nmeans = ratings.replace(0, np.nan).mean(axis=1).to_numpy()\nplain = w @ R[top, j] / w.sum()\ncentred = means[u] + w @ (R[top, j] - means[top]) / w.sum()\nprint(f\"plain: {plain:.2f}\")\nprint(f\"centred: {centred:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid, s = input().split()\nR = ratings.to_numpy()\n# the 3 neighbours, then the plain and the mean-centred predictions\n"
+   },
+   "mistake": {
+    "text": "Working out the customer's mean with the 0s in it.",
+    "why": "The 0s are not ratings; with them the mean is far too low and so is the centred guess. Use replace(0, np.nan) before mean(axis=1)."
+   }
+  },
+  {
+   "id": "ml-17-2-q7",
+   "display": "17.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Predict from similar sections",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nThe input is one line: a customer_id and a section this customer has not rated. Item-based collaborative filtering uses the customer's own ratings:\n1. item_sims = cosine_similarity(ratings.T): section-to-section similarities.\n2. Take the sections this customer rated (above 0).\n3. Prediction = sum(similarity of the target section to each rated section * the customer's rating of it) / sum of those similarities.\nPrint two lines: used: <the rated sections in column order, separated by spaces> and prediction: <exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,27.5,87,6\nC002,28,6.1,78,13\nC003,45,21.4,81,7\nC004,65,25.2,75,6\nC005,42,12.1,69,7\nC006,45,16.9,34,7\nC007,40,25.1,82,4\nC008,61,23.0,82,5\nC009,56,22.9,62,9\nC010,63,23.4,70,8\nC011,24,5.3,69,10\nC012,18,2.9,75,10\nC013,53,21.5,41,2\nC014,53,25.7,80,3\nC015,62,25.1,65,4\nC016,46,16.7,35,0\nC017,21,2.0,75,10\nC018,30,6.3,73,11\nC019,53,21.1,100,5\nC020,55,23.0,75,6\n"
+   },
+   "tests": [
+    {
+     "in": "C001 sweets",
+     "out": "used: snacks veggies dairy\nprediction: 3.95",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,27.5,87,6\nC002,28,6.1,78,13\nC003,45,21.4,81,7\nC004,65,25.2,75,6\nC005,42,12.1,69,7\nC006,45,16.9,34,7\nC007,40,25.1,82,4\nC008,61,23.0,82,5\nC009,56,22.9,62,9\nC010,63,23.4,70,8\nC011,24,5.3,69,10\nC012,18,2.9,75,10\nC013,53,21.5,41,2\nC014,53,25.7,80,3\nC015,62,25.1,65,4\nC016,46,16.7,35,0\nC017,21,2.0,75,10\nC018,30,6.3,73,11\nC019,53,21.1,100,5\nC020,55,23.0,75,6\n"
+     }
+    },
+    {
+     "in": "C003 dry_fruits",
+     "out": "used: snacks sweets veggies dairy\nprediction: 4.26",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,17.6,20,1\nC002,38,10.5,57,6\nC003,32,2.9,82,15\nC004,61,20.6,69,5\nC005,31,11.1,45,7\nC006,52,25.3,86,4\nC007,18,2.0,85,8\nC008,18,4.1,80,14\nC009,19,6.8,84,11\nC010,36,18.4,26,0\nC011,36,17.4,41,1\nC012,52,18.5,17,1\nC013,40,18.5,20,4\nC014,45,17.6,35,8\nC015,54,22.9,77,3\nC016,63,18.9,38,3\nC017,57,21.6,18,7\nC018,42,18.6,31,2\nC019,40,20.2,34,3\nC020,57,24.1,86,7\nC021,24,2.7,81,13\nC022,37,16.0,28,0\nC023,41,21.1,25,5\nC024,21,4.7,78,9\nC025,37,10.9,64,6\n"
+     }
+    },
+    {
+     "in": "C008 sweets",
+     "out": "used: snacks veggies dairy dry_fruits\nprediction: 2.54",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,54,24.9,80,4\nC002,35,5.2,71,11\nC003,51,23.0,79,6\nC004,39,16.6,23,9\nC005,44,16.7,35,3\nC006,43,13.6,63,8\nC007,42,17.8,31,0\nC008,28,13.0,55,4\nC009,40,10.8,62,5\nC010,36,4.2,75,12\nC011,28,4.4,59,11\nC012,35,12.3,58,5\nC013,24,3.9,77,10\nC014,47,18.6,35,2\nC015,51,24.2,70,5\n"
+     }
+    },
+    {
+     "in": "C011 veggies",
+     "out": "used: snacks sweets dairy dry_fruits\nprediction: 3.08",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,36,2.3,82,14\nC002,58,29.7,91,6\nC003,43,17.1,27,2\nC004,30,6.0,77,14\nC005,26,7.8,69,12\nC006,54,18.1,17,2\nC007,18,3.4,72,15\nC008,47,14.4,37,0\nC009,36,19.0,43,4\nC010,27,4.1,83,11\nC011,31,7.1,75,13\nC012,48,18.1,27,1\nC013,33,6.4,68,15\nC014,18,6.8,68,12\nC015,25,2.0,76,11\nC016,46,19.6,40,2\nC017,45,19.3,26,1\nC018,42,16.9,34,2\nC019,41,16.4,22,5\nC020,37,11.2,60,5\nC021,60,22.7,83,4\nC022,48,17.7,36,2\nC023,58,22.3,82,2\nC024,20,4.7,75,11\nC025,33,15.1,67,7\nC026,39,13.5,53,8\nC027,24,6.6,62,12\nC028,38,16.3,30,4\nC029,37,22.1,33,6\nC030,53,17.8,40,3\n"
+     }
+    },
+    {
+     "in": "C021 dry_fruits",
+     "out": "used: snacks sweets veggies dairy\nprediction: 2.70",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,19,10.7,76,12\nC002,30,12.8,50,5\nC003,49,16.4,34,3\nC004,55,23.7,84,8\nC005,39,17.3,22,0\nC006,59,23.5,78,10\nC007,19,2.3,67,9\nC008,34,13.3,52,4\nC009,33,10.4,52,9\nC010,51,22.6,82,8\nC011,53,25.5,68,6\nC012,35,13.0,40,4\nC013,56,29.1,85,4\nC014,36,13.3,52,6\nC015,42,18.3,48,0\nC016,49,21.2,73,6\nC017,47,18.2,28,2\nC018,38,11.5,67,4\nC019,51,17.6,34,3\nC020,29,7.6,81,10\nC021,38,8.5,51,4\nC022,24,2.8,71,11\n"
+     }
+    },
+    {
+     "in": "C036 snacks",
+     "out": "used: sweets veggies dairy dry_fruits\nprediction: 3.22",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,55,22.8,92,12\nC002,54,23.9,82,7\nC003,20,4.3,84,10\nC004,49,16.7,31,1\nC005,32,9.4,57,9\nC006,51,16.2,30,5\nC007,50,21.9,36,3\nC008,29,13.2,52,3\nC009,23,5.4,75,11\nC010,27,3.0,77,9\nC011,44,17.3,17,6\nC012,37,14.0,63,7\nC013,18,3.1,96,11\nC014,40,14.0,75,7\nC015,57,27.1,88,6\nC016,30,4.1,74,8\nC017,56,22.8,81,5\nC018,52,24.1,87,3\nC019,22,5.2,87,14\nC020,39,25.8,90,6\nC021,48,18.6,34,3\nC022,28,13.0,39,3\nC023,56,25.5,92,6\nC024,36,11.4,49,5\nC025,18,4.0,65,12\nC026,34,7.3,53,7\nC027,41,11.9,59,7\nC028,62,24.8,65,7\nC029,18,7.1,76,14\nC030,43,24.8,84,0\nC031,58,15.4,39,3\nC032,29,4.9,74,10\nC033,50,26.5,85,8\nC034,28,2.6,72,10\nC035,24,5.9,79,11\nC036,56,24.2,82,2\nC037,20,3.1,64,11\nC038,40,22.2,24,0\nC039,45,17.7,29,2\nC040,33,3.9,79,12\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The customer's own stars on the other sections vote, each weighted by how close that section is to the target section: used: snacks veggies dairy, prediction: 3.95."
+    },
+    {
+     "test": 1,
+     "why": "The customer's own stars on the other sections vote, each weighted by how close that section is to the target section: used: snacks sweets veggies dairy, prediction: 4.26."
+    },
+    {
+     "test": 2,
+     "why": "The customer's own stars on the other sections vote, each weighted by how close that section is to the target section: used: snacks veggies dairy dry_fruits, prediction: 2.54."
+    }
+   ],
+   "hints": {
+    "idea": "If a customer loved the sections that people usually like together with the target, they will probably like the target too.",
+    "approach": "I = cosine_similarity(R.T) with R = ratings.to_numpy(); rated = np.where(R[u] > 0)[0]; w = I[j, rated].",
+    "outline": "pred = w @ R[u, rated] / w.sum(); print \" \".join(ratings.columns[rated]) and the prediction."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the positions u (customer) and j (section).",
+     "I = cosine_similarity(R.T): 5 x 5 section similarities.",
+     "rated = the columns where the customer's row is above 0.",
+     "Weights = I[j, rated]; the prediction is the weighted average of R[u, rated].",
+     "Print the used sections and the prediction."
+    ],
+    "why": "Item-based filtering powers 'customers who bought this also bought'. With many customers and few items, item similarities are steadier than user similarities and can be stored in advance."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid, s = input().split()\nR = ratings.to_numpy()\nu = list(ratings.index).index(cid)\nj = list(ratings.columns).index(s)\nI = cosine_similarity(R.T)\nrated = np.where(R[u] > 0)[0]\nw = I[j, rated]\npred = w @ R[u, rated] / w.sum()\nprint(\"used:\", \" \".join(ratings.columns[rated]))\nprint(f\"prediction: {pred:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid, s = input().split()\nR = ratings.to_numpy()\n# section similarities, the sections cid rated, the weighted average\n"
+   },
+   "mistake": {
+    "text": "Using every section's rating, the 0s too.",
+    "why": "A 0 is not a rating: it would pull the guess down by as much as the section is similar. Use only the rated sections."
+   }
+  },
+  {
+   "id": "ml-17-2-q8",
+   "display": "17.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The top 2 for a customer",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nThe input is one line: a customer_id. Recommend the 2 sections this customer has not rated that item-based collaborative filtering predicts highest.\nitem_sims = cosine_similarity(ratings.T). For every section the customer has not rated: prediction = sum(similarity to each rated section * the customer's rating of it) / sum of those similarities.\nPrint two lines, best first: <section> <prediction, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,34,12.5,62,4\nC002,25,6.4,84,11\nC003,32,8.3,46,10\nC004,37,20.5,32,1\nC005,51,26.7,85,6\nC006,53,24.0,82,7\nC007,45,15.6,27,1\nC008,36,9.4,51,6\nC009,40,16.9,37,3\nC010,42,19.2,31,3\nC011,33,20.8,30,2\nC012,44,15.1,64,5\nC013,30,6.7,73,10\nC014,59,24.1,82,8\nC015,50,16.8,16,3\nC016,29,13.3,53,9\nC017,36,14.7,67,7\nC018,40,16.1,19,5\nC019,44,20.9,29,6\nC020,37,11.4,52,7\n"
+   },
+   "tests": [
+    {
+     "in": "C009",
+     "out": "sweets 2.17\ndry_fruits 2.07",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,34,12.5,62,4\nC002,25,6.4,84,11\nC003,32,8.3,46,10\nC004,37,20.5,32,1\nC005,51,26.7,85,6\nC006,53,24.0,82,7\nC007,45,15.6,27,1\nC008,36,9.4,51,6\nC009,40,16.9,37,3\nC010,42,19.2,31,3\nC011,33,20.8,30,2\nC012,44,15.1,64,5\nC013,30,6.7,73,10\nC014,59,24.1,82,8\nC015,50,16.8,16,3\nC016,29,13.3,53,9\nC017,36,14.7,67,7\nC018,40,16.1,19,5\nC019,44,20.9,29,6\nC020,37,11.4,52,7\n"
+     }
+    },
+    {
+     "in": "C013",
+     "out": "snacks 2.33\nsweets 2.11",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,38,21.2,41,3\nC002,41,9.3,46,7\nC003,49,22.3,66,7\nC004,28,4.2,83,12\nC005,45,18.6,27,3\nC006,51,20.1,35,0\nC007,47,17.0,26,0\nC008,24,3.2,84,12\nC009,31,13.0,51,8\nC010,38,12.0,47,5\nC011,60,23.2,86,6\nC012,41,18.7,32,0\nC013,19,3.5,85,11\nC014,42,8.4,45,8\nC015,39,13.6,47,7\nC016,30,5.3,86,12\nC017,35,15.8,51,3\nC018,30,14.6,52,9\nC019,27,2.0,83,11\nC020,25,2.4,76,9\nC021,30,4.7,76,13\nC022,34,12.0,35,5\nC023,51,25.9,79,4\nC024,42,14.6,52,6\nC025,49,17.3,31,1\n"
+     }
+    },
+    {
+     "in": "C005",
+     "out": "dry_fruits 2.63\nsnacks 2.38",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,22,2.6,59,11\nC002,31,13.2,68,4\nC003,23,3.3,83,11\nC004,55,23.6,76,7\nC005,26,10.1,34,5\nC006,42,20.9,38,0\nC007,36,8.4,46,10\nC008,37,21.0,36,3\nC009,54,22.5,84,5\nC010,50,18.4,29,1\nC011,42,15.4,23,3\nC012,19,7.4,63,11\nC013,18,6.2,71,10\nC014,18,4.6,65,11\nC015,18,3.4,90,15\n"
+     }
+    },
+    {
+     "in": "C007",
+     "out": "dry_fruits 2.57\ndairy 2.54",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,40,21.8,29,6\nC002,37,13.3,62,7\nC003,51,24.1,70,2\nC004,55,24.8,84,7\nC005,28,4.4,77,6\nC006,51,28.5,68,5\nC007,45,25.2,75,6\nC008,26,3.0,80,11\nC009,21,2.1,77,9\nC010,55,24.5,76,6\nC011,18,4.0,74,9\nC012,43,17.2,33,0\nC013,53,21.9,83,5\nC014,29,4.1,77,13\nC015,26,2.0,65,12\nC016,18,4.2,71,11\nC017,24,3.7,71,11\nC018,29,10.4,52,8\nC019,32,13.3,36,10\nC020,56,25.7,71,4\nC021,32,4.6,75,9\nC022,47,22.3,78,4\nC023,52,16.9,24,5\nC024,43,17.0,18,2\nC025,23,2.4,72,10\nC026,19,3.5,70,10\nC027,40,21.1,30,5\nC028,45,21.3,6,6\nC029,25,3.4,66,12\nC030,39,18.9,42,5\n"
+     }
+    },
+    {
+     "in": "C015",
+     "out": "dairy 3.54\nsnacks 3.33",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,37,12.6,46,5\nC002,57,24.2,87,8\nC003,24,3.2,62,13\nC004,51,20.4,74,6\nC005,32,6.6,65,15\nC006,55,22.9,79,6\nC007,22,9.1,80,4\nC008,50,22.3,78,5\nC009,53,23.8,79,7\nC010,63,25.1,74,6\nC011,23,4.5,71,11\nC012,18,2.0,78,10\nC013,20,6.5,72,14\nC014,57,24.5,92,7\nC015,28,4.9,71,12\nC016,42,18.4,20,3\nC017,52,26.6,70,8\nC018,52,24.6,81,5\nC019,43,17.6,29,4\nC020,18,3.2,72,10\nC021,29,5.3,81,10\nC022,24,2.6,84,10\n"
+     }
+    },
+    {
+     "in": "C033",
+     "out": "veggies 2.57\nsweets 2.47",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,22,6.6,73,11\nC002,60,24.5,80,6\nC003,59,16.2,23,1\nC004,43,19.4,26,1\nC005,61,23.7,77,7\nC006,30,9.7,42,5\nC007,32,13.9,68,8\nC008,51,24.6,70,9\nC009,21,3.1,81,12\nC010,22,7.8,40,2\nC011,32,10.8,45,5\nC012,62,26.1,84,3\nC013,56,19.5,29,1\nC014,25,7.0,74,12\nC015,26,6.3,84,14\nC016,34,11.2,62,8\nC017,23,2.0,86,15\nC018,18,5.9,68,13\nC019,55,23.6,70,3\nC020,47,26.0,76,5\nC021,60,28.4,76,3\nC022,25,7.5,61,10\nC023,51,17.5,41,0\nC024,38,16.9,44,9\nC025,27,13.8,55,7\nC026,53,26.9,88,7\nC027,45,17.8,29,5\nC028,53,27.7,90,3\nC029,41,11.8,60,7\nC030,23,5.3,79,13\nC031,32,2.3,73,12\nC032,44,15.0,53,7\nC033,34,9.8,49,5\nC034,29,5.4,81,15\nC035,48,17.1,18,5\nC036,44,18.7,28,0\nC037,20,5.7,71,7\nC038,22,2.0,66,9\nC039,24,2.9,78,13\nC040,40,12.6,43,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every unrated section gets a predicted rating from the customer's own stars; the two highest are the recommendations: sweets 2.17, dry_fruits 2.07."
+    },
+    {
+     "test": 1,
+     "why": "Every unrated section gets a predicted rating from the customer's own stars; the two highest are the recommendations: snacks 2.33, sweets 2.11."
+    },
+    {
+     "test": 2,
+     "why": "Every unrated section gets a predicted rating from the customer's own stars; the two highest are the recommendations: dry_fruits 2.63, snacks 2.38."
+    }
+   ],
+   "hints": {
+    "idea": "A recommender predicts a rating for every unseen item, then shows the top of that list.",
+    "approach": "Write a function predict(j) from the last problem; collect (prediction, section) for every column j where R[u, j] == 0; sort with the biggest first.",
+    "outline": "preds = {ratings.columns[j]: predict(j) for j in range(5) if R[u, j] == 0}; best = sorted(preds.items(), key=lambda kv: -kv[1])[:2]."
+   },
+   "tutorial": {
+    "steps": [
+     "Find the customer's row u.",
+     "I = cosine_similarity(R.T) and the rated sections.",
+     "For each unrated section, the weighted average of the customer's own stars.",
+     "Sort the predictions, biggest first.",
+     "Print the best two."
+    ],
+    "why": "Predicting then ranking is how a 'recommended for you' row is filled. Only items the customer has not rated are candidates."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid = input().strip()\nR = ratings.to_numpy()\nu = list(ratings.index).index(cid)\nI = cosine_similarity(R.T)\nrated = np.where(R[u] > 0)[0]\n\ndef predict(j):\n    w = I[j, rated]\n    return w @ R[u, rated] / w.sum()\n\npreds = {ratings.columns[j]: predict(j) for j in range(R.shape[1]) if R[u, j] == 0}\nfor s, p in sorted(preds.items(), key=lambda kv: -kv[1])[:2]:\n    print(f\"{s} {p:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid = input().strip()\nR = ratings.to_numpy()\n# predict every unrated section, then print the best two\n"
+   },
+   "mistake": {
+    "text": "Ranking all five sections, the rated ones too.",
+    "why": "The customer already knows those; a recommendation must be something new. Predict only where the rating is 0."
+   }
+  },
+  {
+   "id": "ml-17-2-q9",
+   "display": "17.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hide a rating and check",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nTest on hidden stars. For every customer with at least 3 ratings, in row order: j = the last rated section (rightmost above 0), keep = the other rated sections. H = R.astype(float).copy(); H[u, j] = 0. Use only H:\n- means = each section's average of real ratings (above 0); average guess = means[j].\n- plain guess: w = cosine_similarity(H.T)[j, keep]; w @ H[u, keep] / w.sum().\n- centred guess (adjusted cosine): C = np.where(H > 0, H - means, 0); w2 = cosine_similarity(C.T)[j, keep]; means[j] + w2 @ (H[u, keep] - means[keep]) / np.abs(w2).sum().\nPrint checked: <customers>, then average MAE, plain MAE and centred MAE (mean abs error against the hidden star, exactly 2 decimals each), then best: <average, plain or centred>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,21,4.3,75,11\nC002,18,2.1,79,14\nC003,27,2.0,61,13\nC004,54,21.3,76,6\nC005,45,19.7,24,3\nC006,37,10.7,70,8\nC007,40,11.6,55,8\nC008,41,17.7,27,4\nC009,29,4.1,83,13\nC010,45,17.0,33,3\nC011,32,17.6,56,10\nC012,18,5.6,73,11\nC013,24,3.6,73,13\nC014,46,21.5,71,6\nC015,55,21.0,80,10\nC016,52,24.9,85,4\nC017,47,19.2,32,5\nC018,24,6.1,88,14\nC019,24,9.7,64,12\nC020,63,24.8,81,8\nC021,36,8.1,54,7\nC022,27,4.0,80,15\nC023,65,22.1,84,6\nC024,62,26.2,85,3\nC025,40,10.2,62,5\nC026,41,11.6,61,8\nC027,40,19.8,39,4\nC028,58,27.9,74,7\nC029,36,11.4,43,10\nC030,34,13.5,67,5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "checked: 22\naverage MAE: 1.04\nplain MAE: 1.16\ncentred MAE: 0.93\nbest: centred",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,21,4.3,75,11\nC002,18,2.1,79,14\nC003,27,2.0,61,13\nC004,54,21.3,76,6\nC005,45,19.7,24,3\nC006,37,10.7,70,8\nC007,40,11.6,55,8\nC008,41,17.7,27,4\nC009,29,4.1,83,13\nC010,45,17.0,33,3\nC011,32,17.6,56,10\nC012,18,5.6,73,11\nC013,24,3.6,73,13\nC014,46,21.5,71,6\nC015,55,21.0,80,10\nC016,52,24.9,85,4\nC017,47,19.2,32,5\nC018,24,6.1,88,14\nC019,24,9.7,64,12\nC020,63,24.8,81,8\nC021,36,8.1,54,7\nC022,27,4.0,80,15\nC023,65,22.1,84,6\nC024,62,26.2,85,3\nC025,40,10.2,62,5\nC026,41,11.6,61,8\nC027,40,19.8,39,4\nC028,58,27.9,74,7\nC029,36,11.4,43,10\nC030,34,13.5,67,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "checked: 29\naverage MAE: 1.22\nplain MAE: 1.36\ncentred MAE: 0.85\nbest: centred",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,19,6.2,65,14\nC002,53,23.2,86,5\nC003,58,23.8,76,8\nC004,38,10.4,50,6\nC005,55,26.0,61,9\nC006,33,8.2,44,6\nC007,58,23.5,81,5\nC008,36,11.3,55,7\nC009,36,19.1,26,0\nC010,23,2.7,84,12\nC011,63,24.2,88,5\nC012,35,11.4,50,5\nC013,31,6.0,66,14\nC014,55,20.2,71,5\nC015,37,13.3,65,5\nC016,34,21.3,24,1\nC017,23,4.5,76,13\nC018,62,24.0,76,4\nC019,32,12.9,50,10\nC020,59,27.8,84,5\nC021,49,16.7,29,2\nC022,50,16.4,35,3\nC023,54,25.1,73,7\nC024,32,12.6,61,8\nC025,41,20.6,32,0\nC026,49,22.4,66,6\nC027,38,15.2,33,6\nC028,23,14.5,52,4\nC029,50,21.8,89,6\nC030,38,19.5,32,4\nC031,48,17.9,35,4\nC032,35,15.9,51,9\nC033,36,15.8,68,7\nC034,51,25.3,83,7\nC035,57,26.7,66,8\nC036,53,18.1,32,5\nC037,42,16.1,36,2\nC038,35,18.8,28,1\nC039,41,13.1,59,5\nC040,31,13.1,49,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "checked: 19\naverage MAE: 1.12\nplain MAE: 1.34\ncentred MAE: 0.88\nbest: centred",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,21,3.0,85,12\nC002,32,11.7,43,6\nC003,44,15.1,31,1\nC004,28,10.6,48,5\nC005,48,19.2,42,2\nC006,55,24.3,74,3\nC007,25,6.9,81,11\nC008,24,4.0,85,13\nC009,18,3.7,78,9\nC010,36,9.8,61,8\nC011,37,18.8,42,4\nC012,32,4.3,66,13\nC013,40,14.4,33,2\nC014,50,23.3,84,8\nC015,48,21.6,84,6\nC016,45,21.4,20,3\nC017,28,8.0,42,10\nC018,22,4.2,58,13\nC019,50,16.4,26,3\nC020,35,12.0,56,6\nC021,61,23.6,77,3\nC022,25,5.0,65,13\nC023,19,2.0,79,9\nC024,52,26.0,69,4\nC025,42,14.6,29,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "checked: 41\naverage MAE: 1.13\nplain MAE: 1.50\ncentred MAE: 0.81\nbest: centred",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,26,7.3,89,11\nC002,50,18.6,34,4\nC003,30,10.8,52,7\nC004,49,21.5,80,5\nC005,50,17.0,37,7\nC006,28,8.1,78,12\nC007,53,19.3,37,5\nC008,20,5.2,78,11\nC009,47,19.2,44,1\nC010,26,2.0,81,15\nC011,34,9.3,54,8\nC012,33,4.1,69,9\nC013,37,3.3,72,11\nC014,32,3.8,82,10\nC015,59,28.8,79,8\nC016,47,25.9,69,4\nC017,25,2.8,68,11\nC018,33,11.6,61,4\nC019,46,19.1,26,2\nC020,57,26.6,70,4\nC021,18,5.1,70,10\nC022,25,3.7,79,10\nC023,36,14.1,55,3\nC024,29,12.7,52,7\nC025,30,10.5,46,6\nC026,22,5.1,72,13\nC027,41,18.3,42,2\nC028,18,6.9,79,11\nC029,18,2.0,83,10\nC030,37,9.2,45,8\nC031,39,14.4,68,7\nC032,42,22.3,25,5\nC033,64,24.5,74,4\nC034,33,2.0,72,14\nC035,50,23.6,83,4\nC036,49,25.4,71,4\nC037,35,9.8,62,7\nC038,47,26.6,75,8\nC039,65,23.3,68,8\nC040,26,11.2,69,6\nC041,49,17.2,33,0\nC042,44,21.3,84,4\nC043,55,25.5,78,5\nC044,27,3.6,83,10\nC045,26,3.5,91,10\nC046,63,23.6,87,3\nC047,40,13.6,69,7\nC048,45,17.5,33,1\nC049,59,21.5,68,6\nC050,27,3.7,71,12\nC051,23,4.4,70,12\nC052,43,18.0,31,5\nC053,22,2.4,72,12\nC054,18,2.0,78,10\nC055,54,23.7,77,3\nC056,31,11.8,63,6\nC057,31,10.3,46,8\nC058,52,24.9,73,2\nC059,37,12.9,55,4\nC060,27,3.1,83,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "checked: 27\naverage MAE: 1.40\nplain MAE: 1.65\ncentred MAE: 1.09\nbest: centred",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,25,2.0,84,13\nC002,47,23.9,90,8\nC003,59,23.9,72,5\nC004,25,3.1,81,9\nC005,22,4.3,75,10\nC006,34,13.6,50,8\nC007,30,12.3,69,9\nC008,57,24.4,87,7\nC009,52,21.8,73,3\nC010,33,5.6,80,11\nC011,32,12.3,37,7\nC012,18,2.0,86,9\nC013,35,12.4,53,7\nC014,18,6.1,66,10\nC015,44,17.7,22,1\nC016,19,6.2,64,12\nC017,51,25.2,77,4\nC018,40,14.8,60,7\nC019,31,5.2,62,9\nC020,45,20.8,23,1\nC021,40,14.9,40,4\nC022,41,16.1,35,0\nC023,19,3.9,79,13\nC024,52,24.7,86,7\nC025,51,24.9,78,3\nC026,37,9.2,42,6\nC027,25,6.7,51,14\nC028,54,27.6,72,8\nC029,29,2.6,78,11\nC030,43,18.5,34,5\nC031,51,24.6,85,9\nC032,34,4.6,63,11\nC033,33,12.0,55,10\nC034,58,29.6,79,7\nC035,45,16.4,34,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "checked: 32\naverage MAE: 1.13\nplain MAE: 1.52\ncentred MAE: 0.84\nbest: centred",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,43,13.7,57,8\nC002,24,2.0,88,12\nC003,29,9.6,47,7\nC004,28,12.7,60,8\nC005,55,27.2,67,6\nC006,40,9.3,48,8\nC007,36,9.8,42,5\nC008,47,19.1,25,6\nC009,62,23.1,75,4\nC010,22,4.4,78,14\nC011,28,8.7,65,8\nC012,27,5.4,89,13\nC013,33,3.2,58,13\nC014,24,4.4,77,12\nC015,35,16.5,71,5\nC016,21,3.9,85,13\nC017,21,5.1,69,11\nC018,40,11.1,52,5\nC019,43,17.8,26,1\nC020,31,7.2,37,3\nC021,36,2.1,82,14\nC022,31,10.1,52,10\nC023,60,21.1,73,3\nC024,50,24.0,83,7\nC025,59,23.0,90,9\nC026,27,5.3,82,7\nC027,48,11.6,56,4\nC028,46,17.1,17,3\nC029,48,18.7,23,4\nC030,22,3.2,71,16\nC031,37,11.2,58,6\nC032,43,15.9,26,2\nC033,33,10.4,59,6\nC034,29,3.8,79,13\nC035,18,5.8,79,13\nC036,25,3.5,80,12\nC037,25,12.4,49,7\nC038,30,4.8,79,7\nC039,35,8.8,44,4\nC040,50,19.8,36,2\nC041,20,4.7,76,10\nC042,38,10.7,67,5\nC043,25,8.3,71,11\nC044,24,4.7,79,14\nC045,22,3.2,84,7\nC046,54,17.5,33,0\nC047,40,13.3,55,5\nC048,43,18.9,37,5\nC049,40,20.0,35,0\nC050,53,16.7,31,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Plain cosine on raw stars only sees who rated what and loses to the section average; centring each section first lets the similarities say who likes it more or less than usual: checked: 22, average MAE: 1.04, plain MAE: 1.16, centred MAE: 0.93, best: centred."
+    },
+    {
+     "test": 1,
+     "why": "Plain cosine on raw stars only sees who rated what and loses to the section average; centring each section first lets the similarities say who likes it more or less than usual: checked: 29, average MAE: 1.22, plain MAE: 1.36, centred MAE: 0.85, best: centred."
+    },
+    {
+     "test": 2,
+     "why": "Plain cosine on raw stars only sees who rated what and loses to the section average; centring each section first lets the similarities say who likes it more or less than usual: checked: 19, average MAE: 1.12, plain MAE: 1.34, centred MAE: 0.88, best: centred."
+    }
+   ],
+   "hints": {
+    "idea": "A recommender is judged on stars it did not see, against a simple baseline. Raw stars are all positive, so plain cosine says every section is like every other; centring shows real agreement.",
+    "approach": "Loop over rows; rated = np.where(R[u] > 0)[0]; skip fewer than 3. Rebuild means and both similarity tables from H inside the loop, so the hidden star cannot leak in. Collect three lists of abs errors.",
+    "outline": "for u: H, means, w, C, w2; errors for the three guesses; then np.mean of each list; best = the name with the smallest MAE."
+   },
+   "tutorial": {
+    "steps": [
+     "R = ratings.to_numpy(); three empty error lists.",
+     "For each customer with 3 or more ratings, hide the last rated cell in a float copy H.",
+     "From H: the section means, the plain item similarities, and the similarities of the centred table C.",
+     "Make the three guesses and store their absolute errors.",
+     "Print the count, the three MAEs and the best."
+    ],
+    "why": "This is leave-one-out evaluation (like the hold-out of 1.4). Everything must be rebuilt with the star hidden, or the test sees the answer (leakage, 2.7). It shows why real systems centre the ratings (adjusted cosine, Pearson) before comparing."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\nR = ratings.to_numpy()\nerrors = {\"average\": [], \"plain\": [], \"centred\": []}\nfor u in range(len(R)):\n    rated = np.where(R[u] > 0)[0]\n    if len(rated) < 3:\n        continue\n    j, keep = rated[-1], rated[:-1]\n    H = R.astype(float).copy()\n    H[u, j] = 0\n    means = np.array([H[:, c][H[:, c] > 0].mean() for c in range(H.shape[1])])\n    w = cosine_similarity(H.T)[j, keep]\n    C = np.where(H > 0, H - means, 0)\n    w2 = cosine_similarity(C.T)[j, keep]\n    true = R[u, j]\n    errors[\"average\"].append(abs(means[j] - true))\n    errors[\"plain\"].append(abs(w @ H[u, keep] / w.sum() - true))\n    errors[\"centred\"].append(abs(means[j] + w2 @ (H[u, keep] - means[keep]) / np.abs(w2).sum() - true))\nmae = {k: np.mean(v) for k, v in errors.items()}\nprint(\"checked:\", len(errors[\"plain\"]))\nfor k, v in mae.items():\n    print(f\"{k} MAE: {v:.2f}\")\nprint(\"best:\", min(mae, key=mae.get))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\nR = ratings.to_numpy()\n# for each customer with 3+ ratings: hide the last one, make three guesses from the hidden table, collect the errors\n"
+   },
+   "mistake": {
+    "text": "Computing the similarities and means once from the full table and then predicting the hidden cells.",
+    "why": "The hidden stars were used to build them, so the test peeks at the answers. Hide first, then compute."
+   }
+  },
+  {
+   "id": "ml-17-2-q10",
+   "display": "17.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hidden tastes: matrix factorisation",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nThe input is one line: a customer_id. Matrix factorisation learns 2 hidden tastes per customer (rows of P) and per section (rows of Q); a guess is mu + P[u] @ Q[j], mu = the mean of all real ratings. Gradient descent (3.3) on known cells:\nR = ratings.to_numpy().astype(float); known = R > 0; init = np.random.RandomState(1); P = init.normal(0, 0.1, (customers, 2)), then Q = init.normal(0, 0.1, (5, 2)).\n800 times: E = np.where(known, R - (mu + P @ Q.T), 0); P, Q = P + 0.02 * (E @ Q - 0.05 * P), Q + 0.02 * (E.T @ P - 0.05 * Q) (both from the old P and Q).\nAfter the loop make a fresh E and print train RMSE: <square root of the mean of E squared over the known cells>, then for each section the customer has not rated, in column order: <section> <guess clipped to 1 to 5 with np.clip>. Exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,8.3,73,7\nC002,53,22.2,88,6\nC003,34,12.2,50,8\nC004,41,10.1,52,3\nC005,57,24.4,89,4\nC006,27,2.7,78,17\nC007,52,19.0,29,6\nC008,24,10.1,55,6\nC009,57,22.8,81,8\nC010,54,25.4,68,4\nC011,39,15.2,40,4\nC012,53,26.9,98,6\nC013,29,2.0,53,13\nC014,43,17.5,19,1\nC015,34,16.2,27,5\nC016,47,25.7,83,4\nC017,59,24.6,100,7\nC018,48,17.4,18,5\nC019,40,15.4,45,6\nC020,31,3.6,71,11\n"
+   },
+   "tests": [
+    {
+     "in": "C001",
+     "out": "train RMSE: 0.20\nsweets 1.62\ndry_fruits 1.00",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,8.3,73,7\nC002,53,22.2,88,6\nC003,34,12.2,50,8\nC004,41,10.1,52,3\nC005,57,24.4,89,4\nC006,27,2.7,78,17\nC007,52,19.0,29,6\nC008,24,10.1,55,6\nC009,57,22.8,81,8\nC010,54,25.4,68,4\nC011,39,15.2,40,4\nC012,53,26.9,98,6\nC013,29,2.0,53,13\nC014,43,17.5,19,1\nC015,34,16.2,27,5\nC016,47,25.7,83,4\nC017,59,24.6,100,7\nC018,48,17.4,18,5\nC019,40,15.4,45,6\nC020,31,3.6,71,11\n"
+     }
+    },
+    {
+     "in": "C005",
+     "out": "train RMSE: 0.39\nsweets 2.08\ndry_fruits 3.74",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,32,12.1,42,6\nC002,33,11.7,50,7\nC003,28,5.1,74,11\nC004,21,7.9,74,10\nC005,45,17.9,24,4\nC006,34,12.9,52,7\nC007,41,12.5,42,7\nC008,45,17.1,18,3\nC009,31,13.9,60,7\nC010,33,10.6,47,7\nC011,48,22.9,61,5\nC012,58,28.7,77,7\nC013,23,5.2,61,14\nC014,44,23.1,81,6\nC015,18,3.7,80,9\nC016,57,26.9,90,7\nC017,33,5.7,67,11\nC018,31,2.0,68,14\nC019,37,10.3,57,9\nC020,63,22.7,76,6\nC021,35,10.5,58,12\nC022,63,22.4,85,8\nC023,35,11.0,58,4\nC024,46,18.1,30,1\nC025,55,27.4,73,5\n"
+     }
+    },
+    {
+     "in": "C009",
+     "out": "train RMSE: 0.21\ndairy 2.23\ndry_fruits 3.94",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,57,24.8,96,7\nC002,47,18.5,23,2\nC003,56,24.2,70,6\nC004,56,25.1,85,6\nC005,57,25.9,71,5\nC006,46,19.8,16,1\nC007,52,16.7,25,2\nC008,37,17.3,35,5\nC009,51,28.3,78,4\nC010,30,5.8,83,10\nC011,48,22.8,93,3\nC012,51,26.5,78,6\nC013,48,21.3,20,0\nC014,45,11.0,50,2\nC015,47,19.2,27,1\n"
+     }
+    },
+    {
+     "in": "C014",
+     "out": "train RMSE: 0.40\nsweets 1.23",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,26,6.8,70,13\nC002,33,10.3,62,3\nC003,37,19.8,27,1\nC004,30,12.5,69,10\nC005,28,2.0,76,9\nC006,30,8.9,80,9\nC007,40,15.7,30,3\nC008,30,5.1,79,9\nC009,28,10.2,54,6\nC010,40,17.2,38,2\nC011,49,24.3,66,7\nC012,42,18.3,28,1\nC013,54,25.2,68,5\nC014,44,18.7,19,0\nC015,47,18.2,7,0\nC016,43,16.0,34,4\nC017,25,13.8,57,5\nC018,52,24.5,80,7\nC019,29,6.7,82,9\nC020,37,14.9,23,5\nC021,29,13.9,49,6\nC022,23,4.6,60,9\nC023,31,11.0,46,5\nC024,53,27.2,86,7\nC025,45,21.0,32,0\nC026,60,25.5,80,9\nC027,23,3.6,71,13\nC028,21,4.5,70,13\nC029,31,15.4,73,7\nC030,24,5.0,67,13\n"
+     }
+    },
+    {
+     "in": "C021",
+     "out": "train RMSE: 0.36\ndry_fruits 1.54",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,55,20.9,81,3\nC002,53,18.0,19,4\nC003,20,5.0,76,13\nC004,57,26.8,83,7\nC005,43,17.2,32,1\nC006,29,10.4,59,4\nC007,35,2.7,84,10\nC008,35,21.0,18,0\nC009,26,4.3,92,14\nC010,57,17.4,32,4\nC011,37,10.0,51,9\nC012,49,26.1,76,3\nC013,23,5.4,79,8\nC014,50,18.1,30,2\nC015,59,23.5,79,7\nC016,53,23.0,73,10\nC017,32,2.8,67,12\nC018,41,10.2,69,6\nC019,41,15.6,39,3\nC020,44,19.6,28,1\nC021,35,11.9,47,6\nC022,26,4.7,70,11\n"
+     }
+    },
+    {
+     "in": "C033",
+     "out": "train RMSE: 0.49\nsweets 4.73\nveggies 3.86\ndairy 2.81",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,32,13.6,56,6\nC002,38,8.8,66,8\nC003,18,5.7,65,11\nC004,56,24.5,64,7\nC005,24,4.0,70,15\nC006,29,10.7,59,2\nC007,38,12.0,64,6\nC008,24,13.6,56,6\nC009,27,5.6,63,14\nC010,60,25.7,72,4\nC011,28,14.9,59,8\nC012,44,16.8,22,3\nC013,28,6.7,56,12\nC014,39,9.3,63,8\nC015,28,4.4,82,14\nC016,60,24.1,62,4\nC017,29,3.1,59,12\nC018,52,24.1,96,6\nC019,46,10.4,47,6\nC020,45,19.3,34,3\nC021,50,23.1,88,7\nC022,41,20.3,30,7\nC023,46,14.9,31,0\nC024,48,22.6,88,5\nC025,43,19.5,30,2\nC026,39,18.7,24,3\nC027,50,23.9,84,8\nC028,50,26.2,75,7\nC029,30,12.9,69,6\nC030,61,29.1,68,7\nC031,43,18.8,22,5\nC032,25,3.8,71,12\nC033,27,2.0,66,10\nC034,26,2.0,75,13\nC035,36,9.1,50,5\nC036,41,14.3,51,4\nC037,29,4.3,75,13\nC038,30,10.6,39,3\nC039,52,25.5,91,6\nC040,37,12.7,45,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Gradient descent finds hidden taste numbers that rebuild the known stars closely; the same numbers fill the gaps: train RMSE: 0.20, sweets 1.62, dry_fruits 1.00."
+    },
+    {
+     "test": 1,
+     "why": "Gradient descent finds hidden taste numbers that rebuild the known stars closely; the same numbers fill the gaps: train RMSE: 0.39, sweets 2.08, dry_fruits 3.74."
+    },
+    {
+     "test": 2,
+     "why": "Gradient descent finds hidden taste numbers that rebuild the known stars closely; the same numbers fill the gaps: train RMSE: 0.21, dairy 2.23, dry_fruits 3.94."
+    }
+   ],
+   "hints": {
+    "idea": "Every rating is explained by a few hidden tastes: how much a customer likes, say, 'treats' and how much a section is a 'treat'. Learn both from the known stars.",
+    "approach": "Only known cells give errors: np.where(known, error, 0) puts 0 elsewhere. E @ Q is the gradient step for P and E.T @ P for Q; 0.05 * P keeps the numbers small (Ridge-like, 4.2).",
+    "outline": "loop 800 times; then E = np.where(known, R - (mu + P @ Q.T), 0); rmse = np.sqrt(np.mean(E[known] ** 2)); pred = np.clip(mu + P @ Q.T, 1, 5); print the customer's unrated cells."
+   },
+   "tutorial": {
+    "steps": [
+     "Build R, known and mu.",
+     "Start P and Q with the given RandomState(1), P first.",
+     "Loop 800 times: the error on known cells, then both updates from the old P and Q.",
+     "After the loop, a fresh E; the train RMSE over the known cells.",
+     "pred = mu + P @ Q.T; print the customer's unrated sections."
+    ],
+    "why": "Matrix factorisation is the method that won the big rating-prediction contests: it finds tastes nobody named. Libraries do the same with more care (the Surprise library's SVD, implicit's ALS), but the core is this loop."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid = input().strip()\nR = ratings.to_numpy().astype(float)\nknown = R > 0\nmu = R[known].mean()\ninit = np.random.RandomState(1)\nP = init.normal(0, 0.1, (R.shape[0], 2))\nQ = init.normal(0, 0.1, (R.shape[1], 2))\nfor epoch in range(800):\n    E = np.where(known, R - (mu + P @ Q.T), 0)\n    P, Q = P + 0.02 * (E @ Q - 0.05 * P), Q + 0.02 * (E.T @ P - 0.05 * Q)\nE = np.where(known, R - (mu + P @ Q.T), 0)\nprint(f\"train RMSE: {np.sqrt(np.mean(E[known] ** 2)):.2f}\")\npred = np.clip(mu + P @ Q.T, 1, 5)\nu = list(ratings.index).index(cid)\nfor j, s in enumerate(ratings.columns):\n    if R[u, j] == 0:\n        print(f\"{s} {pred[u, j]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\ncid = input().strip()\nR = ratings.to_numpy().astype(float)\nknown = R > 0\n# mu, P and Q from RandomState(1), the 800 steps, the RMSE, the predictions for cid\n"
+   },
+   "mistake": {
+    "text": "Updating P first and then using the new P to update Q.",
+    "why": "Both steps must come from the same old P and Q, as in 3.3. Write P, Q = new P, new Q in one line."
+   }
+  },
+  {
+   "id": "ml-17-2-q11",
+   "display": "Assignment 17.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A recommendation for every customer",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (Godavari Stores customers). The starter turns it into ratings: one row per customer_id, one column per section (snacks, sweets, veggies, dairy, dry_fruits), 1 to 5 stars, 0 = not rated. The ratings are a made-up survey built in the starter, not columns of the file; keep that block.\nGive every customer one new section, the way a shop app fills its 'for you' box:\n- 2 or more ratings and at least one unrated section: item-based collaborative filtering. item_sims = cosine_similarity(ratings.T); for each unrated section, prediction = sum(sim to each rated section * the rating) / sum of those sims, rounded to 4 decimals; recommend the highest (on a tie, the first in column order: np.argmax does this).\n- 0 or 1 rating (the cold start): recommend the most popular unrated section, the one with the highest average of real ratings over all customers.\n- Every section rated: nothing new.\nPrint collaborative: <count>, cold start: <count> and nothing new: <count>, then for each section in column order <section> <how many customers get it>, then C001: <its recommendation or none>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,27.6,73,2\nC002,31,14.9,54,4\nC003,28,4.7,73,11\nC004,47,17.4,20,3\nC005,23,2.0,79,15\nC006,23,4.3,71,8\nC007,45,18.5,30,2\nC008,24,3.2,65,10\nC009,48,25.9,70,3\nC010,33,6.0,64,10\nC011,30,2.2,55,11\nC012,27,9.0,72,11\nC013,39,12.0,35,6\nC014,33,9.0,39,5\nC015,54,20.3,86,5\nC016,43,13.1,54,2\nC017,24,5.4,70,10\nC018,31,5.0,79,12\nC019,52,19.5,29,6\nC020,20,2.0,84,12\nC021,47,15.2,40,1\nC022,42,15.2,19,3\nC023,58,26.2,91,9\nC024,44,21.4,32,4\nC025,32,11.9,48,6\nC026,24,5.0,92,15\nC027,56,23.6,67,5\nC028,44,16.0,29,4\nC029,54,17.4,20,2\nC030,28,4.6,66,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "collaborative: 25\ncold start: 2\nnothing new: 3\nsnacks 4\nsweets 5\nveggies 5\ndairy 7\ndry_fruits 6\nC001: sweets",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,27.6,73,2\nC002,31,14.9,54,4\nC003,28,4.7,73,11\nC004,47,17.4,20,3\nC005,23,2.0,79,15\nC006,23,4.3,71,8\nC007,45,18.5,30,2\nC008,24,3.2,65,10\nC009,48,25.9,70,3\nC010,33,6.0,64,10\nC011,30,2.2,55,11\nC012,27,9.0,72,11\nC013,39,12.0,35,6\nC014,33,9.0,39,5\nC015,54,20.3,86,5\nC016,43,13.1,54,2\nC017,24,5.4,70,10\nC018,31,5.0,79,12\nC019,52,19.5,29,6\nC020,20,2.0,84,12\nC021,47,15.2,40,1\nC022,42,15.2,19,3\nC023,58,26.2,91,9\nC024,44,21.4,32,4\nC025,32,11.9,48,6\nC026,24,5.0,92,15\nC027,56,23.6,67,5\nC028,44,16.0,29,4\nC029,54,17.4,20,2\nC030,28,4.6,66,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "collaborative: 33\ncold start: 4\nnothing new: 3\nsnacks 9\nsweets 6\nveggies 9\ndairy 8\ndry_fruits 5\nC001: snacks",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,5.6,55,14\nC002,37,9.8,62,8\nC003,49,25.1,91,7\nC004,51,23.7,80,8\nC005,21,2.0,71,8\nC006,24,6.6,66,10\nC007,51,24.7,79,9\nC008,30,13.5,48,4\nC009,24,4.3,83,7\nC010,60,24.7,83,6\nC011,28,5.2,66,14\nC012,27,2.1,64,14\nC013,37,11.1,62,6\nC014,21,7.9,91,12\nC015,33,10.2,42,5\nC016,24,6.9,78,11\nC017,29,4.8,73,15\nC018,47,27.2,80,5\nC019,44,18.5,26,4\nC020,20,3.5,77,15\nC021,29,12.0,60,8\nC022,29,10.4,63,8\nC023,19,4.0,78,12\nC024,27,4.1,67,12\nC025,18,7.5,82,9\nC026,50,16.7,28,2\nC027,28,10.3,41,8\nC028,18,7.0,76,14\nC029,62,23.3,74,7\nC030,34,10.5,69,5\nC031,29,4.7,63,13\nC032,42,18.2,32,4\nC033,49,26.5,75,6\nC034,32,13.2,55,9\nC035,29,13.1,62,11\nC036,18,6.0,85,13\nC037,27,8.3,81,12\nC038,58,28.2,66,10\nC039,55,25.9,97,5\nC040,43,16.5,33,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "collaborative: 17\ncold start: 4\nnothing new: 4\nsnacks 6\nsweets 7\nveggies 1\ndairy 5\ndry_fruits 2\nC001: snacks",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,17.5,49,4\nC002,35,9.7,57,8\nC003,54,22.5,83,4\nC004,49,25.0,84,7\nC005,39,16.6,27,0\nC006,20,2.0,78,12\nC007,22,4.8,69,11\nC008,29,2.8,81,8\nC009,28,10.7,50,5\nC010,28,2.3,80,13\nC011,55,26.4,92,4\nC012,40,18.7,41,2\nC013,34,2.0,84,12\nC014,18,4.1,76,11\nC015,34,14.1,65,4\nC016,39,18.4,13,2\nC017,59,25.1,72,4\nC018,29,11.6,55,5\nC019,63,24.0,77,7\nC020,32,10.8,52,7\nC021,43,15.6,34,5\nC022,45,19.0,26,2\nC023,43,14.8,37,0\nC024,19,4.9,76,13\nC025,60,24.8,71,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "collaborative: 48\ncold start: 7\nnothing new: 5\nsnacks 12\nsweets 11\nveggies 5\ndairy 7\ndry_fruits 20\nC001: snacks",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,16.3,24,3\nC002,60,23.4,74,8\nC003,49,21.2,20,0\nC004,39,12.1,52,7\nC005,20,4.3,79,11\nC006,43,19.9,25,2\nC007,48,19.3,25,0\nC008,50,21.6,92,2\nC009,47,25.8,77,7\nC010,52,18.4,29,3\nC011,43,14.9,16,3\nC012,49,28.4,88,6\nC013,48,16.3,34,2\nC014,47,21.7,81,4\nC015,36,10.4,59,7\nC016,31,8.7,57,5\nC017,22,3.9,86,7\nC018,18,4.1,68,11\nC019,40,13.5,53,6\nC020,62,23.8,68,6\nC021,50,24.0,85,5\nC022,55,22.6,83,5\nC023,47,24.4,80,5\nC024,20,2.6,63,11\nC025,58,23.3,73,5\nC026,30,12.5,46,4\nC027,23,10.2,57,4\nC028,64,21.0,71,2\nC029,27,5.0,78,10\nC030,34,12.6,65,7\nC031,18,5.7,69,14\nC032,58,24.7,80,8\nC033,28,12.2,66,8\nC034,40,15.1,50,10\nC035,34,10.3,63,8\nC036,49,28.6,86,5\nC037,42,19.0,33,2\nC038,26,7.9,76,12\nC039,33,11.7,52,6\nC040,57,26.9,74,7\nC041,52,20.7,96,5\nC042,47,19.3,40,6\nC043,39,10.8,49,7\nC044,19,7.8,85,8\nC045,43,19.2,24,3\nC046,23,5.2,78,12\nC047,47,18.9,21,7\nC048,41,14.8,27,3\nC049,50,17.8,41,1\nC050,37,10.0,63,8\nC051,55,21.5,84,10\nC052,37,7.5,63,10\nC053,56,26.8,92,3\nC054,20,8.3,73,8\nC055,21,2.0,70,12\nC056,25,4.0,55,15\nC057,21,2.3,76,17\nC058,60,23.8,84,6\nC059,44,9.8,47,7\nC060,41,18.9,32,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "collaborative: 28\ncold start: 4\nnothing new: 3\nsnacks 6\nsweets 8\nveggies 4\ndairy 8\ndry_fruits 6\nC001: sweets",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,60,19.6,71,7\nC002,24,12.3,56,8\nC003,47,18.1,27,2\nC004,29,4.8,75,9\nC005,55,22.3,83,4\nC006,40,11.2,67,7\nC007,28,2.0,71,13\nC008,21,2.0,79,11\nC009,26,3.1,72,7\nC010,25,7.9,66,12\nC011,24,4.1,76,14\nC012,47,20.3,17,5\nC013,60,24.4,85,9\nC014,30,4.5,76,10\nC015,42,9.0,55,9\nC016,46,18.0,35,0\nC017,57,26.2,84,5\nC018,21,2.0,76,9\nC019,47,24.3,82,4\nC020,46,26.4,76,6\nC021,29,11.9,56,11\nC022,54,23.4,82,10\nC023,59,29.0,80,9\nC024,29,9.3,38,3\nC025,56,19.4,85,7\nC026,56,23.1,87,8\nC027,30,2.5,71,12\nC028,47,14.9,32,2\nC029,21,5.1,82,13\nC030,54,16.1,25,3\nC031,53,13.5,25,4\nC032,48,19.3,42,4\nC033,52,17.7,30,3\nC034,43,16.4,44,0\nC035,51,23.0,79,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "collaborative: 43\ncold start: 4\nnothing new: 3\nsnacks 7\nsweets 6\nveggies 9\ndairy 14\ndry_fruits 11\nC001: sweets",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,18.7,34,2\nC002,24,4.5,66,15\nC003,29,12.9,47,13\nC004,38,17.2,38,3\nC005,29,7.7,72,14\nC006,45,17.4,27,0\nC007,33,13.9,45,4\nC008,45,21.7,25,0\nC009,21,2.0,63,10\nC010,35,11.0,59,6\nC011,35,3.5,87,12\nC012,29,2.5,78,12\nC013,52,17.6,33,3\nC014,61,22.0,79,4\nC015,32,21.4,36,0\nC016,39,17.4,36,4\nC017,32,10.8,56,4\nC018,54,21.1,42,3\nC019,18,4.8,66,13\nC020,39,13.0,56,6\nC021,22,4.6,80,12\nC022,52,27.5,90,8\nC023,58,23.7,90,6\nC024,52,17.8,21,2\nC025,38,17.6,20,3\nC026,38,13.8,57,5\nC027,43,16.6,43,5\nC028,40,11.6,61,7\nC029,53,24.0,79,4\nC030,39,17.5,27,8\nC031,41,18.4,33,0\nC032,55,26.1,85,1\nC033,27,2.8,67,10\nC034,18,4.9,78,14\nC035,44,13.9,42,6\nC036,51,17.0,27,2\nC037,23,7.6,72,8\nC038,43,14.4,27,1\nC039,41,21.1,22,2\nC040,48,16.4,15,0\nC041,36,25.0,74,7\nC042,18,3.6,89,10\nC043,52,17.2,31,6\nC044,50,24.3,71,6\nC045,42,21.9,32,4\nC046,41,18.3,35,1\nC047,30,14.5,45,5\nC048,58,26.7,69,6\nC049,21,4.9,80,13\nC050,41,12.7,45,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Customers with enough ratings get item-based predictions; the rest fall back to the popular list: collaborative: 25, cold start: 2, nothing new: 3."
+    },
+    {
+     "test": 1,
+     "why": "Customers with enough ratings get item-based predictions; the rest fall back to the popular list: collaborative: 33, cold start: 4, nothing new: 3."
+    },
+    {
+     "test": 2,
+     "why": "Customers with enough ratings get item-based predictions; the rest fall back to the popular list: collaborative: 17, cold start: 4, nothing new: 4."
+    }
+   ],
+   "hints": {
+    "idea": "Real recommenders mix methods: collaborative filtering when there is history, a popularity list for the cold start.",
+    "approach": "Loop over the rows of R = ratings.to_numpy(). Count the rated cells to choose the branch. Keep each customer's pick in a list, then count the picks per section.",
+    "outline": "avg = ratings.replace(0, np.nan).mean(); for u: rated, unrated; if no unrated: none; elif len(rated) >= 2: best by prediction; else: the unrated section with the biggest avg; then print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "R, item_sims = cosine_similarity(R.T), avg = the section averages of real ratings.",
+     "For each customer find the rated and unrated sections.",
+     "Choose the branch: nothing new, collaborative or cold start.",
+     "Collaborative: predict every unrated section, take the biggest. Cold start: the unrated section with the best average.",
+     "Print the three counts, the count per section and C001's pick."
+    ],
+    "why": "Collaborative filtering cannot say anything about someone with no history; the popularity fallback covers new customers until they have rated a few things. Counting the picks per section shows whether the box only ever pushes one section."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\nR = ratings.to_numpy()\nI = cosine_similarity(R.T)\navg = ratings.replace(0, np.nan).mean().to_numpy()\nsections = list(ratings.columns)\npicks = []\ncounts = {\"collaborative\": 0, \"cold start\": 0, \"nothing new\": 0}\nfor u in range(len(R)):\n    rated = np.where(R[u] > 0)[0]\n    unrated = np.where(R[u] == 0)[0]\n    if len(unrated) == 0:\n        counts[\"nothing new\"] += 1\n        picks.append(\"none\")\n    elif len(rated) >= 2:\n        counts[\"collaborative\"] += 1\n        preds = [round(I[j, rated] @ R[u, rated] / I[j, rated].sum(), 4) for j in unrated]\n        picks.append(sections[unrated[int(np.argmax(preds))]])\n    else:\n        counts[\"cold start\"] += 1\n        picks.append(sections[unrated[int(np.argmax(avg[unrated]))]])\nfor k, v in counts.items():\n    print(f\"{k}: {v}\")\nfor s in sections:\n    print(s, picks.count(s))\nprint(\"C001:\", picks[list(ratings.index).index(\"C001\")])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics.pairwise import cosine_similarity\n\n# The survey ratings are not in customers.csv: this block makes them up from each customer's\n# profile, the same way every run. 1 to 5 stars for five sections; 0 = not rated.\ncust = pd.read_csv(\"customers.csv\")\nprofile = cust[[\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]]\nz = ((profile - profile.mean()) / profile.std()).to_numpy()\nlikes = np.array([[-1.0, -0.3, 0.4, 0.1, 0.4], [-0.2, 0.5, -0.2, 0.1, 1.0],\n                  [0.6, 0.8, -0.1, 0.2, 0.3], [0.2, -0.3, 0.9, 0.8, -0.3]])\nrng = np.random.RandomState(0)\nstars = np.clip(np.round(3 + z @ likes + rng.normal(0, 0.6, (len(cust), 5))), 1, 5)\nrated = rng.rand(len(cust), 5) < 0.6\nratings = pd.DataFrame(np.where(rated, stars, 0).astype(int), index=cust[\"customer_id\"],\n                       columns=[\"snacks\", \"sweets\", \"veggies\", \"dairy\", \"dry_fruits\"])\n\nR = ratings.to_numpy()\n# for every customer: nothing new, collaborative (2+ ratings) or cold start; count and print\n"
+   },
+   "mistake": {
+    "text": "Running collaborative filtering for a customer with no ratings.",
+    "why": "There is nothing to weight: the sum of similarities is 0 and the prediction is 0 / 0. New customers need the popularity fallback."
+   }
+  }
+ ]
+}

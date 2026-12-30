@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-19-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Fit first, then save. A saved file is a snapshot of the object at that moment.",
+   "joblib.dump(obj, name) and joblib.load(name); pickle.dumps(obj) and pickle.loads(data); in the browser pd.to_pickle(obj, place) and pd.read_pickle(place).",
+   "io.BytesIO() is a file in memory: write, then seek(0), then read.",
+   "Save the whole Pipeline, the feature list and sklearn.__version__ together; select new[features] in the app.",
+   "Only load pickle files you trust: loading one can run code."
+  ],
+  "syntax": [
+   {
+    "code": "import joblib\n\njoblib.dump(rent_pipe, \"rent_v3.joblib\")\nrent_pipe = joblib.load(\"rent_v3.joblib\")\n",
+    "note": "The usual way to save and load a scikit-learn model to a file."
+   },
+   {
+    "code": "import pickle\n\nraw = pickle.dumps(rent_pipe)\nsame_pipe = pickle.loads(raw)\n",
+    "note": "Python's built-in pickle: an object to bytes and back."
+   },
+   {
+    "code": "mem = io.BytesIO()\npd.to_pickle(rent_pipe, mem)\nmem.seek(0)\nback = pd.read_pickle(mem)\n",
+    "note": "pandas' pickle functions work with a file name or an in-memory buffer (what the browser practice uses)."
+   },
+   {
+    "code": "pack = {\"pipe\": rent_pipe, \"cols\": rent_cols, \"v\": 3, \"lib\": sklearn.__version__}\n# app: pack[\"pipe\"].predict(incoming[pack[\"cols\"]])\n",
+    "note": "Keep the column list and versions in the same file as the model."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Saving only the final model and refitting a scaler in the app.",
+    "fix": "Save the whole Pipeline; the scaler's mean_ and scale_ come from the training rows."
+   },
+   {
+    "mistake": "Reading an io.BytesIO buffer right after writing it.",
+    "fix": "Call seek(0) first; the position is at the end after writing."
+   },
+   {
+    "mistake": "Giving the loaded model new columns in another order.",
+    "fix": "Save the feature list and select new[features] before predicting."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why save a trained model to a file?",
+   "options": [
+    "To make it more accurate",
+    "So an app can load it and predict without training again",
+    "Because scikit-learn forgets the model after 1 hour"
+   ],
+   "answer": 1,
+   "explain": "Training is slow and needs the training rows; predicting from a loaded model is fast and needs only the file."
+  },
+  {
+   "q": "A Pipeline of StandardScaler and LinearRegression is fitted. What should be saved?",
+   "options": [
+    "Only the LinearRegression",
+    "Only the scaler",
+    "The training rows",
+    "The whole Pipeline"
+   ],
+   "answer": 3,
+   "explain": "The scaler's learnt mean_ and scale_ are needed for every new row; saving the Pipeline keeps them with the weights."
+  },
+  {
+   "q": "After pd.to_pickle(model, buf) with buf = io.BytesIO(), what must come before pd.read_pickle(buf)?",
+   "options": [
+    "buf.seek(0)",
+    "buf.close()",
+    "model.fit again",
+    "Nothing"
+   ],
+   "answer": 0,
+   "explain": "Writing leaves the position at the end. seek(0) moves back to the start so the read finds the bytes."
+  },
+  {
+   "q": "Why store sklearn.__version__ in the saved file?",
+   "options": [
+    "It makes the file smaller",
+    "Version numbers are needed by pickle",
+    "A file from one scikit-learn version may not load or may behave differently in another, so the app can check"
+   ],
+   "answer": 2,
+   "explain": "Models are saved with the library's internals. The app compares the stored version with its own before predicting."
+  },
+  {
+   "q": "Someone emails you a model.pkl file from an unknown address. What is the safe choice?",
+   "options": [
+    "Load it to see what it does",
+    "Do not load it: loading a pickle can run any code",
+    "Load it with joblib instead of pickle",
+    "Rename it to .csv first"
+   ],
+   "answer": 1,
+   "explain": "Loading a pickle (with pickle, joblib or pandas) can run code inside it. Load only files from people and systems you trust."
+  }
+ ]
+}
