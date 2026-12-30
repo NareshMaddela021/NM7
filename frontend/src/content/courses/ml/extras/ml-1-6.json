@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-1-6",
+ "cheatSheet": {
+  "keyPoints": [
+   "Bias: off in the same direction every time, because the model is too simple (underfitting).",
+   "Variance: the answer jumps when the training rows change, because the model is too sensitive (overfitting).",
+   "Measure both by training on several samples and predicting the same row.",
+   "Error = bias squared + variance (plus noise nobody can remove).",
+   "More complexity lowers bias and raises variance: choose the balance with the lowest test error."
+  ],
+  "syntax": [
+   {
+    "code": "rows = homes.sample(frac=0.6, random_state=7)   # a random 60% of the rows\n",
+    "note": "A different random_state gives a different sample. Train the same model on several samples to see how much it changes."
+   },
+   {
+    "code": "import numpy as np\n\nguesses = np.array([21.5, 24.0, 19.8, 23.1])   # one model, four samples, same new home\ntruth = 22.0\noff = guesses.mean() - truth     # bias: + too high, - too low\nspread = np.var(guesses)         # variance: how jumpy\n",
+    "note": "Bias keeps its sign; variance is about the spread only."
+   },
+   {
+    "code": "# np.mean((guesses - truth) ** 2) == off ** 2 + spread\n",
+    "note": "The error of the guesses splits exactly into bias squared plus variance."
+   },
+   {
+    "code": "# high train error            : high bias: more flexible model, better features\n# big gap (test - train)       : high variance: simpler model, more rows\n",
+    "note": "Match the fix to the problem: more rows do not cure bias."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Collecting more rows to fix a model that is too simple.",
+    "fix": "More rows calm variance only. For bias, use a more flexible model or better features."
+   },
+   {
+    "mistake": "Measuring variance with one training run.",
+    "fix": "Train on several samples (different random_state) and compare the answers."
+   },
+   {
+    "mistake": "Dropping the sign of the bias by averaging absolute errors.",
+    "fix": "Bias is average prediction minus truth, with its sign."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Five copies of a model, each trained on different rows, predict the same flat: 70, 71, 69, 70, 70. It really sold for 88. What does this model have?",
+   "options": [
+    "High variance",
+    "High bias",
+    "Low bias and low variance"
+   ],
+   "answer": 1,
+   "explain": "The answers hardly move (low variance) but all are about 18 lakh too low: steadily wrong is high bias."
+  },
+  {
+   "q": "Which model usually has the highest variance?",
+   "options": [
+    "Always predicting the average",
+    "A straight line",
+    "A decision tree with no depth limit",
+    "A tree that asks one question"
+   ],
+   "answer": 2,
+   "explain": "A tree with no limit copies its own training rows, noise included, so another set of rows gives quite another tree."
+  },
+  {
+   "q": "A model has bias 3 and variance 16 for a flat. What is the mean squared error of its predictions for that flat?",
+   "options": [
+    "19",
+    "25",
+    "9",
+    "48"
+   ],
+   "answer": 1,
+   "explain": "MSE = bias squared + variance = 3 * 3 + 16 = 25."
+  },
+  {
+   "q": "Train error 2, test error 90. Which fix is most likely to help?",
+   "options": [
+    "A simpler model or more training rows",
+    "A more complex model",
+    "Removing the test rows"
+   ],
+   "answer": 0,
+   "explain": "A big gap is high variance. Simplify the model (for example limit the depth) or give it more rows."
+  },
+  {
+   "q": "What is the bias-variance trade-off?",
+   "options": [
+    "More rows always lower both",
+    "Bias and variance are the same thing",
+    "Variance only matters for classification",
+    "Making a model more complex lowers bias but raises variance"
+   ],
+   "answer": 3,
+   "explain": "A more flexible model follows the pattern better (less bias) but also follows the noise of its sample (more variance). The best model balances the two."
+  }
+ ]
+}

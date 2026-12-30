@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-3-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "y = w1 * x1 + w2 * x2 + ... + b: one weight per feature, learned together.",
+   "X = df[[\"a\", \"b\", \"c\"]]; after fit, coef_ has one weight per column in that order.",
+   "Each weight: change in y for +1 of that feature, others fixed.",
+   "Scale (StandardScaler in a Pipeline) before comparing weight sizes.",
+   "Categories: OneHotEncoder or pd.get_dummies, then they get weights too."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.linear_model import LinearRegression\n\nfeats = [\"tenure_months\", \"data_gb\"]\nbill_model = LinearRegression().fit(users[feats], users[\"monthly_bill\"])\n",
+    "note": "Several columns in X; here a telecom bill from two usage features."
+   },
+   {
+    "code": "for name, wt in zip(feats, bill_model.coef_):\n    print(name, round(wt, 2))\n",
+    "note": "Pair each column name with its weight; coef_ keeps the column order."
+   },
+   {
+    "code": "from sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nscaled = Pipeline([(\"sc\", StandardScaler()), (\"lr\", LinearRegression())])\n# after fit: scaled.named_steps[\"lr\"].coef_\n",
+    "note": "Weights per standard deviation: now their sizes can be compared."
+   },
+   {
+    "code": "from sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder\n\nprep = ColumnTransformer([(\"cat\", OneHotEncoder(), [\"plan\"])], remainder=\"passthrough\")\n",
+    "note": "A category column becomes 0/1 columns, the number columns pass through; put prep before the model in a Pipeline."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Saying the feature with the biggest raw weight matters most.",
+    "fix": "Weights depend on units; standardise first, then compare absolute sizes."
+   },
+   {
+    "mistake": "Adding features because the training MSE went down.",
+    "fix": "Training MSE never rises with more features; compare test MSE."
+   },
+   {
+    "mistake": "Predicting with a new row whose columns differ from the fit (names or order).",
+    "fix": "Make new rows as a DataFrame with exactly the same column names."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A model is price = 0.06 * area + 2 * bedrooms - 0.5 * age + 4. What does it give a 1,000 sqft, 2 bedroom, 10 year old flat?",
+   "options": [
+    "63",
+    "59",
+    "68",
+    "64"
+   ],
+   "answer": 0,
+   "explain": "0.06 * 1000 + 2 * 2 - 0.5 * 10 + 4 = 60 + 4 - 5 + 4 = 63."
+  },
+  {
+   "q": "In that model the age weight is -0.5. What does it mean?",
+   "options": [
+    "Older flats are always 0.5 lakh cheaper in total",
+    "One more year of age lowers the price by 0.5 lakh, with area and bedrooms the same",
+    "Age explains half of the price"
+   ],
+   "answer": 1,
+   "explain": "A weight is the change for one more unit of its feature while the other features stay fixed."
+  },
+  {
+   "q": "X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]. Which weight is model.coef_[1]?",
+   "options": [
+    "area_sqft",
+    "age_years",
+    "the intercept",
+    "bedrooms"
+   ],
+   "answer": 3,
+   "explain": "coef_ follows the column order of X: [0] area_sqft, [1] bedrooms, [2] age_years. The intercept is intercept_."
+  },
+  {
+   "q": "Raw weights: area 0.06, bedrooms 1.9. Can you say bedrooms matter more?",
+   "options": [
+    "Yes, 1.9 is bigger",
+    "No: area changes in hundreds of sqft and bedrooms by 1, so scale the features first and then compare",
+    "Yes, because bedrooms are whole numbers"
+   ],
+   "answer": 1,
+   "explain": "Weights depend on units. After StandardScaler each weight is per standard deviation and the sizes are comparable."
+  },
+  {
+   "q": "Adding a fourth feature lowers the training MSE from 30 to 29. What should you check before keeping it?",
+   "options": [
+    "Nothing, a lower cost is always better",
+    "That its weight is positive",
+    "Whether the test MSE also goes down",
+    "That the intercept did not change"
+   ],
+   "answer": 2,
+   "explain": "On training rows a new feature never raises the cost, even a useless one. Only the test cost shows whether it helps on new flats."
+  }
+ ]
+}

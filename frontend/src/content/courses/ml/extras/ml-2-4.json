@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-2-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "One-hot: one 0/1 column per category; each row has one 1.",
+   "pd.get_dummies(df, columns=[\"col\"], dtype=int); drop_first=True drops the first category's column.",
+   "OneHotEncoder(sparse_output=False): fit learns categories_, transform makes the columns.",
+   "handle_unknown=\"ignore\": an unseen category becomes all zeros.",
+   "Number codes (1, 2, 3) only for categories with a real order."
+  ],
+  "syntax": [
+   {
+    "code": "crops = pd.DataFrame({\"crop\": [\"rice\", \"cotton\", \"rice\"], \"acres\": [4, 2, 6]})\npd.get_dummies(crops, columns=[\"crop\"], dtype=int)\n",
+    "note": "crop becomes crop_cotton and crop_rice; acres stays as it is."
+   },
+   {
+    "code": "pd.get_dummies(crops, columns=[\"crop\"], drop_first=True, dtype=int)\n",
+    "note": "One column less: the first category (alphabetical) is the all-zero rows."
+   },
+   {
+    "code": "from sklearn.preprocessing import OneHotEncoder\n\nenc = OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False)\nenc.fit(fit_part[[\"crop\"]])\nenc.get_feature_names_out()\n",
+    "note": "Fit on training rows (a 2-D table); get_feature_names_out() names the output columns."
+   },
+   {
+    "code": "enc.transform(pd.DataFrame({\"crop\": [\"maize\"]}))\n",
+    "note": "A crop the encoder never saw: a row of zeros, no error."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Numbering categories with map (1, 2, 3, 4).",
+    "fix": "The model reads them as amounts with an order. Use one-hot columns."
+   },
+   {
+    "mistake": "Running get_dummies separately on train and test.",
+    "fix": "The columns can differ. Fit OneHotEncoder on train and transform both, or reindex the test columns."
+   },
+   {
+    "mistake": "Passing df[\"col\"] (one bracket) to OneHotEncoder.",
+    "fix": "It needs a table: df[[\"col\"]]."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "flats has locality with 4 values. How many columns does pd.get_dummies(flats, columns=[\"locality\"]) make for it?",
+   "options": [
+    "1",
+    "2",
+    "4",
+    "5"
+   ],
+   "answer": 2,
+   "explain": "One dummy column per category: 4 localities give 4 columns (3 with drop_first=True)."
+  },
+  {
+   "q": "Why is mapping Kaveri Nagar 1, Lake View 2, Mango Garden 3, Station Road 4 a bad idea?",
+   "options": [
+    "Because the numbers are too small",
+    "Because the model treats them as amounts with an order that does not exist",
+    "Because map does not work on text"
+   ],
+   "answer": 1,
+   "explain": "The model would think Station Road is 4 times Kaveri Nagar. Localities have no order, so one-hot encoding is right."
+  },
+  {
+   "q": "With drop_first=True and localities Kaveri Nagar, Lake View, Mango Garden, Station Road, how is a Kaveri Nagar flat shown?",
+   "options": [
+    "All three dummy columns are 0",
+    "A 1 in locality_Kaveri Nagar",
+    "It is removed from the data",
+    "A 1 in every column"
+   ],
+   "answer": 0,
+   "explain": "The first category (Kaveri Nagar) gets no column; its rows are the ones with 0 in every remaining column."
+  },
+  {
+   "q": "OneHotEncoder(handle_unknown=\"ignore\") was fitted on plans prepaid and postpaid. A new plan family arrives. What does transform give?",
+   "options": [
+    "An error",
+    "A row of zeros",
+    "A new column",
+    "A row of ones"
+   ],
+   "answer": 1,
+   "explain": "Unknown categories become all zeros with handle_unknown=\"ignore\", so prediction still works."
+  },
+  {
+   "q": "Why do ML programs prefer OneHotEncoder fitted on X_train over get_dummies on each part?",
+   "options": [
+    "It is the only way to make 0/1 columns",
+    "It always gives the same columns for train, test and new data",
+    "It also fills missing values"
+   ],
+   "answer": 1,
+   "explain": "The encoder remembers the training categories, so every later table gets the same columns in the same order. get_dummies only sees the table you give it."
+  }
+ ]
+}

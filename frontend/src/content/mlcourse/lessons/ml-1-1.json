@@ -1,0 +1,1122 @@
+{
+ "lesson": "ml-1-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A table of flats: the columns area, bedrooms, age and locality are shaded as features, the last column, price, is marked as the label, and each row is one example."
+  },
+  "example": "Asha wants to guess the price of a flat in Lake View. What she already knows about it, its area, bedrooms, age and locality, are the features; the price she wants to guess is the label.",
+  "name": "Features and labels",
+  "definition": "Features are the input columns a model looks at; the label (target) is the answer column it learns to predict. Each row is one example.",
+  "usedIn": "Every model that learns from answers: loan approval (income, credit score; label: defaulted), telecom churn, flat prices, UPI fraud checks, crop yield estimates."
+ },
+ "questions": [
+  {
+   "id": "ml-1-1-q1",
+   "display": "1.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the examples and the features",
+   "prompt": "flats.csv is a table of flats. Its label (the answer column the model must learn) is price_lakh; every other column is a feature. Each row is one example.\nRead the file, make X = flats.drop(columns=\"price_lakh\") and y = flats[\"price_lakh\"]. Print two lines: examples: <number of rows> and features: <number of feature columns>.\nThe hidden tests use other files, some with fewer columns, so count them; do not type the numbers.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,23,Lake View,77.0\n970,2,21,Kaveri Nagar,58.7\n1680,4,12,Lake View,111.0\n1390,3,8,Lake View,99.0\n1440,3,11,Station Road,93.1\n1620,3,7,Mango Garden,100.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "examples: 6\nfeatures: 4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,23,Lake View,77.0\n970,2,21,Kaveri Nagar,58.7\n1680,4,12,Lake View,111.0\n1390,3,8,Lake View,99.0\n1440,3,11,Station Road,93.1\n1620,3,7,Mango Garden,100.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 9\nfeatures: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,price_lakh\n1420,3,80.3\n1720,3,117.5\n1070,2,56.9\n1030,2,57.6\n740,1,33.8\n1730,4,110.1\n1040,2,63.0\n690,1,28.2\n870,2,40.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 4\nfeatures: 1",
+     "files": {
+      "flats.csv": "area_sqft,price_lakh\n1180,61.7\n1220,74.9\n1000,62.1\n1430,97.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 12\nfeatures: 4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,1,14,Mango Garden,35.2\n1670,3,13,Kaveri Nagar,103.0\n1250,3,23,Mango Garden,67.2\n1960,3,15,Lake View,111.1\n1400,2,3,Station Road,77.3\n800,1,14,Lake View,46.1\n790,1,25,Mango Garden,35.2\n940,2,16,Mango Garden,47.9\n800,2,1,Mango Garden,56.4\n1900,3,21,Lake View,117.5\n1500,3,11,Lake View,94.1\n1120,2,2,Kaveri Nagar,82.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 7\nfeatures: 3",
+     "files": {
+      "flats.csv": "locality,age_years,area_sqft,price_lakh\nKaveri Nagar,4,670,47.2\nLake View,9,640,35.9\nMango Garden,25,1200,65.4\nMango Garden,10,1870,113.2\nLake View,17,1400,86.8\nStation Road,25,1640,81.1\nMango Garden,21,1970,113.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 3\nfeatures: 1",
+     "files": {
+      "flats.csv": "bedrooms,price_lakh\n1,33.3\n3,121.4\n2,55.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every row is one flat, so the number of rows is the number of examples; every column except price_lakh is a feature: examples: 6, features: 4."
+    },
+    {
+     "test": 1,
+     "why": "Every row is one flat, so the number of rows is the number of examples; every column except price_lakh is a feature: examples: 9, features: 2."
+    },
+    {
+     "test": 2,
+     "why": "Every row is one flat, so the number of rows is the number of examples; every column except price_lakh is a feature: examples: 4, features: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Rows are examples. Columns other than the label are features.",
+    "approach": "Drop the label column to get X. len(X) counts the rows; len(X.columns) counts the feature columns.",
+    "outline": "flats = pd.read_csv(...); X = flats.drop(columns=\"price_lakh\"); print(\"examples:\", len(X)); print(\"features:\", len(X.columns))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv with pd.read_csv.",
+     "X = flats.drop(columns=\"price_lakh\") keeps every column except the label.",
+     "y = flats[\"price_lakh\"] is the label column.",
+     "Print len(X) as the number of examples and len(X.columns) as the number of features."
+    ],
+    "why": "Before any model, know how many examples you have and how many features each one has. X.shape gives both at once: (rows, columns)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats.drop(columns=\"price_lakh\")\ny = flats[\"price_lakh\"]\nprint(\"examples:\", len(X))\nprint(\"features:\", len(X.columns))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\n# make X (every column but price_lakh) and y, then count\nprint(\"examples:\", 0)\nprint(\"features:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting the label as a feature: len(flats.columns).",
+    "why": "The label is the answer, not an input. Drop it first; X has one column fewer than the file."
+   }
+  },
+  {
+   "id": "ml-1-1-q2",
+   "display": "1.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Name the features",
+   "prompt": "loans.csv has one row per loan applicant. The label is defaulted (1 if the borrower stopped paying, else 0). Every other column is a feature.\nPrint the name of each feature column, one per line, in the order they appear in the file. Then print label: defaulted.\nThe hidden tests use files with other columns in another order.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,5.7,9.8,825,9,0\n40,6.3,1.7,818,10,0\n46,23.2,4.0,604,8,1\n34,9.0,14.5,563,13,1\n26,24.7,14.8,720,5,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "age\nincome_lakh\nloan_lakh\ncredit_score\nyears_employed\nlabel: defaulted",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,5.7,9.8,825,9,0\n40,6.3,1.7,818,10,0\n46,23.2,4.0,604,8,1\n34,9.0,14.5,563,13,1\n26,24.7,14.8,720,5,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "credit_score\nincome_lakh\nlabel: defaulted",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n747,18.6,0\n618,8.6,1\n668,20.0,0\n624,3.1,1\n726,11.3,0\n702,15.0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age\nloan_lakh\nlabel: defaulted",
+     "files": {
+      "loans.csv": "defaulted,age,loan_lakh\n1,50,27.0\n0,54,13.6\n0,27,26.6\n1,57,3.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "years_employed\ncredit_score\nage\nlabel: defaulted",
+     "files": {
+      "loans.csv": "years_employed,credit_score,age,defaulted\n9,654,32,1\n0,746,51,1\n13,835,52,0\n28,608,50,1\n23,578,44,0\n19,674,54,0\n10,665,32,1\n12,584,33,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "loan_lakh\nlabel: defaulted",
+     "files": {
+      "loans.csv": "loan_lakh,defaulted\n11.8,1\n17.6,0\n16.6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh\nloan_lakh\ncredit_score\nyears_employed\nlabel: defaulted",
+     "files": {
+      "loans.csv": "income_lakh,loan_lakh,credit_score,years_employed,defaulted\n12.2,12.3,702,3,1\n24.8,7.1,697,13,1\n3.5,12.8,754,11,1\n23.5,12.8,604,26,1\n20.5,6.3,818,1,0\n7.3,17.1,688,12,0\n12.2,5.1,671,14,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The feature names are every column except defaulted, in file order: age, income_lakh, loan_lakh, credit_score, years_employed, label: defaulted."
+    },
+    {
+     "test": 1,
+     "why": "The feature names are every column except defaulted, in file order: credit_score, income_lakh, label: defaulted."
+    },
+    {
+     "test": 2,
+     "why": "The feature names are every column except defaulted, in file order: age, loan_lakh, label: defaulted."
+    }
+   ],
+   "hints": {
+    "idea": "The features are all the columns except the label.",
+    "approach": "X = loans.drop(columns=\"defaulted\") keeps the column order of the file. Loop over X.columns.",
+    "outline": "X = loans.drop(columns=\"defaulted\"); for name in X.columns: print(name); print(\"label: defaulted\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv.",
+     "Drop the label column defaulted to get X.",
+     "Loop over X.columns and print each name.",
+     "Print label: defaulted last."
+    ],
+    "why": "A model only sees the columns you put in X. Listing them is the first check that the label is not hiding among the features."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans.drop(columns=\"defaulted\")\nfor name in X.columns:\n    print(name)\nprint(\"label: defaulted\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\n# print each feature name, then the label\nprint(\"label: defaulted\")\n"
+   },
+   "mistake": {
+    "text": "Typing the column names from the example file.",
+    "why": "Other files have other columns. Read them from X.columns so the program works on any file."
+   }
+  },
+  {
+   "id": "ml-1-1-q3",
+   "display": "1.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The average label",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The label is price_lakh.\nMake y = flats[\"price_lakh\"] (one pair of brackets: a column) and print mean price: <the mean of y> with exactly 2 decimals (f\"{x:.2f}\"). Then print the cheapest and the dearest price as min price: <min> and max price: <max>, also with 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n710,1,20,Lake View,39.2\n1140,2,22,Station Road,55.5\n1420,3,11,Station Road,78.4\n1250,2,20,Mango Garden,69.2\n670,1,10,Station Road,37.2\n1130,2,14,Kaveri Nagar,73.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "mean price: 58.77\nmin price: 37.20\nmax price: 78.40",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n710,1,20,Lake View,39.2\n1140,2,22,Station Road,55.5\n1420,3,11,Station Road,78.4\n1250,2,20,Mango Garden,69.2\n670,1,10,Station Road,37.2\n1130,2,14,Kaveri Nagar,73.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean price: 66.16\nmin price: 36.00\nmax price: 90.10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,2,12,Mango Garden,36.0\n1440,3,10,Lake View,86.5\n820,2,3,Kaveri Nagar,55.8\n1070,2,17,Kaveri Nagar,66.2\n1360,2,6,Kaveri Nagar,88.7\n1190,2,18,Station Road,62.4\n1030,2,11,Mango Garden,61.5\n620,1,20,Kaveri Nagar,42.3\n1460,2,0,Mango Garden,90.1\n1270,2,23,Lake View,72.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean price: 41.08\nmin price: 29.40\nmax price: 51.90",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n790,1,2,Mango Garden,46.2\n820,2,17,Mango Garden,51.9\n600,1,0,Station Road,29.4\n790,2,17,Station Road,36.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean price: 100.74\nmin price: 87.40\nmax price: 120.60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1460,3,2,Lake View,87.4\n1560,3,9,Mango Garden,90.1\n1870,4,9,Lake View,120.6\n1680,3,11,Lake View,103.6\n1840,4,1,Station Road,108.1\n1730,3,10,Lake View,110.0\n1750,3,12,Station Road,98.1\n1550,3,17,Mango Garden,88.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean price: 67.06\nmin price: 23.80\nmax price: 120.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1280,2,3,Mango Garden,77.2\n570,1,21,Mango Garden,23.8\n840,1,18,Kaveri Nagar,50.4\n1310,3,9,Lake View,76.8\n1000,2,14,Lake View,56.0\n930,2,22,Mango Garden,44.0\n1840,4,23,Kaveri Nagar,111.3\n1940,4,14,Station Road,114.1\n1360,2,3,Lake View,82.9\n720,2,25,Station Road,32.5\n950,2,15,Mango Garden,60.0\n830,1,19,Station Road,36.7\n800,1,16,Lake View,45.7\n1280,3,12,Kaveri Nagar,74.2\n1750,3,0,Lake View,120.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean price: 69.07\nmin price: 50.30\nmax price: 89.90",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,3,Kaveri Nagar,50.3\n1110,2,10,Lake View,67.0\n1390,3,10,Kaveri Nagar,89.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "y holds one price per flat; its mean, min and max describe the answers the model must learn to give: mean price: 58.77, min price: 37.20, max price: 78.40."
+    },
+    {
+     "test": 1,
+     "why": "y holds one price per flat; its mean, min and max describe the answers the model must learn to give: mean price: 66.16, min price: 36.00, max price: 90.10."
+    },
+    {
+     "test": 2,
+     "why": "y holds one price per flat; its mean, min and max describe the answers the model must learn to give: mean price: 41.08, min price: 29.40, max price: 51.90."
+    }
+   ],
+   "hints": {
+    "idea": "y is a pandas column (a Series), so it has .mean(), .min() and .max().",
+    "approach": "y = flats[\"price_lakh\"]; then format each number with :.2f.",
+    "outline": "print(f\"mean price: {y.mean():.2f}\"), and the same for min and max."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "y = flats[\"price_lakh\"] is the label column.",
+     "Work out y.mean(), y.min() and y.max().",
+     "Print each with 2 decimals."
+    ],
+    "why": "Looking at the label first tells you what a good prediction looks like: a model that is off by 20 lakh is bad when prices are around 60, fine when they are around 2,000."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\ny = flats[\"price_lakh\"]\nprint(f\"mean price: {y.mean():.2f}\")\nprint(f\"min price: {y.min():.2f}\")\nprint(f\"max price: {y.max():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\ny = flats[\"price_lakh\"]\n# print the mean, min and max of y with 2 decimals\n"
+   },
+   "mistake": {
+    "text": "Taking the mean of the whole table, flats.mean().",
+    "why": "That averages every column (and fails on the text column locality). The label is one column: y = flats[\"price_lakh\"]."
+   }
+  },
+  {
+   "id": "ml-1-1-q4",
+   "display": "1.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How many of each label",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted. The label is defaulted: 1 means the borrower stopped paying, 0 means they paid.\nMake y = loans[\"defaulted\"] and print two lines: defaulted: <how many 1s> and paid: <how many 0s>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,9.1,15.2,757,1,1\n54,18.3,26.4,599,19,1\n53,20.5,7.2,726,26,0\n29,19.2,9.8,613,8,1\n50,19.6,23.1,832,22,0\n22,17.4,29.2,790,1,0\n25,16.7,7.1,749,4,0\n51,5.5,16.3,718,15,1\n31,8.2,5.8,650,9,0\n52,12.8,12.9,774,30,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "defaulted: 4\npaid: 6",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,9.1,15.2,757,1,1\n54,18.3,26.4,599,19,1\n53,20.5,7.2,726,26,0\n29,19.2,9.8,613,8,1\n50,19.6,23.1,832,22,0\n22,17.4,29.2,790,1,0\n25,16.7,7.1,749,4,0\n51,5.5,16.3,718,15,1\n31,8.2,5.8,650,9,0\n52,12.8,12.9,774,30,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulted: 9\npaid: 7",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n43,11.3,4.3,576,13,1\n35,5.8,23.4,666,14,1\n53,18.2,13.8,697,24,1\n31,4.2,20.3,636,10,1\n24,4.7,1.9,631,3,1\n54,24.0,14.8,800,20,0\n37,15.7,6.1,569,16,0\n34,8.2,11.8,801,12,0\n41,24.6,27.8,785,5,0\n40,22.4,30.0,696,8,1\n50,5.3,3.7,586,23,1\n24,14.8,26.8,682,3,0\n55,12.1,16.6,689,12,0\n32,16.2,7.9,602,11,1\n33,19.5,27.4,641,12,1\n44,24.8,13.7,718,11,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulted: 3\npaid: 4",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n36,20.0,27.6,784,15,0\n51,3.2,6.8,699,16,0\n32,3.5,5.3,690,11,1\n51,15.6,10.6,758,30,0\n48,15.4,8.9,676,18,1\n28,21.7,28.7,843,7,0\n29,21.2,25.1,576,8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulted: 13\npaid: 12",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,13.5,6.0,587,17,1\n55,15.4,13.5,832,2,0\n39,20.6,8.7,816,14,0\n24,9.7,10.9,733,3,0\n51,7.7,21.4,645,13,0\n42,17.5,14.7,681,21,1\n37,15.5,7.3,817,14,0\n22,23.4,27.7,648,1,1\n34,21.1,5.2,577,13,1\n29,24.6,5.6,690,8,0\n35,15.4,19.0,794,14,0\n49,11.1,3.5,669,12,1\n38,3.0,14.6,813,7,0\n36,5.4,24.1,652,15,1\n52,20.6,6.0,798,28,0\n54,18.3,11.7,750,27,1\n47,21.2,24.2,629,19,1\n55,11.9,27.0,720,23,1\n27,22.4,2.3,606,6,1\n28,11.9,24.2,727,6,0\n54,11.5,9.8,579,24,1\n38,22.8,25.3,567,17,0\n34,24.5,5.0,699,13,1\n40,21.5,9.8,689,19,1\n38,21.7,9.8,666,13,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulted: 2\npaid: 3",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n44,20.5,13.2,558,21,1\n54,10.2,21.2,579,10,0\n30,12.4,9.4,718,2,0\n44,12.1,14.0,769,3,0\n23,4.7,18.8,700,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulted: 13\npaid: 17",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n49,18.3,21.8,807,4,0\n51,5.0,25.6,768,22,1\n57,9.0,29.7,823,14,0\n58,17.5,5.0,789,29,0\n52,17.5,16.8,680,21,0\n44,20.5,14.6,670,16,0\n54,7.0,29.8,778,18,1\n24,19.1,4.1,736,3,0\n22,20.2,21.2,784,1,0\n49,16.2,27.2,555,28,1\n40,11.6,6.1,788,19,0\n31,9.5,3.1,712,7,0\n54,15.4,27.1,772,29,0\n33,11.0,18.9,568,12,1\n25,14.1,9.2,733,4,0\n26,21.3,19.5,599,3,0\n33,8.4,26.9,761,12,0\n44,10.7,4.4,819,16,0\n34,5.8,6.2,556,13,1\n23,14.8,9.8,687,2,0\n30,22.0,13.8,620,0,1\n24,15.9,1.9,608,3,0\n44,23.8,8.6,662,22,1\n37,5.8,19.4,673,16,1\n40,24.7,13.9,581,14,1\n25,17.8,28.9,551,4,1\n54,9.1,27.7,572,6,1\n55,6.1,21.5,811,13,1\n42,10.0,13.6,648,13,0\n42,17.1,20.1,580,10,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counting the label values shows how many examples of each answer the model can learn from: defaulted: 4, paid: 6."
+    },
+    {
+     "test": 1,
+     "why": "Counting the label values shows how many examples of each answer the model can learn from: defaulted: 9, paid: 7."
+    },
+    {
+     "test": 2,
+     "why": "Counting the label values shows how many examples of each answer the model can learn from: defaulted: 3, paid: 4."
+    }
+   ],
+   "hints": {
+    "idea": "The label of a yes/no question holds only 0s and 1s.",
+    "approach": "(y == 1).sum() counts the 1s; (y == 0).sum() counts the 0s.",
+    "outline": "y = loans[\"defaulted\"]; print(\"defaulted:\", int((y == 1).sum())); print(\"paid:\", int((y == 0).sum()))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv.",
+     "y = loans[\"defaulted\"].",
+     "y == 1 gives True for each defaulter; .sum() counts the Trues.",
+     "Do the same for 0 and print both counts as whole numbers."
+    ],
+    "why": "If almost every example has the same label, a model has little to learn from the other answer. Counting the labels is the first thing to do with any yes/no problem."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\ny = loans[\"defaulted\"]\nprint(\"defaulted:\", int((y == 1).sum()))\nprint(\"paid:\", int((y == 0).sum()))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\ny = loans[\"defaulted\"]\nprint(\"defaulted:\", 0)\nprint(\"paid:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Printing y.sum() for both lines.",
+    "why": "y.sum() adds the 1s only. The 0s add nothing, so count them with (y == 0).sum() or len(y) - y.sum()."
+   }
+  },
+  {
+   "id": "ml-1-1-q5",
+   "display": "1.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Check a feature list",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh; the label is price_lakh. Ravi types a list of feature names to use for X.\nThe input is one line of column names separated by commas. Check it in this order and print one line:\n- if a name is not a column of the file, print missing: <the first such name>\n- else, if price_lakh is in the list, print label inside X\n- else print ok, features: <how many>, then on the next line the mean of y (price_lakh) as mean label: <mean> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,4,4,Lake View,123.4\n1440,3,4,Lake View,93.2\n1590,3,6,Kaveri Nagar,107.1\n1450,3,20,Mango Garden,78.3\n1190,3,2,Station Road,74.7\n780,1,6,Lake View,43.5\n"
+   },
+   "tests": [
+    {
+     "in": "area_sqft,bedrooms\n",
+     "out": "ok, features: 2\nmean label: 86.70",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,4,4,Lake View,123.4\n1440,3,4,Lake View,93.2\n1590,3,6,Kaveri Nagar,107.1\n1450,3,20,Mango Garden,78.3\n1190,3,2,Station Road,74.7\n780,1,6,Lake View,43.5\n"
+     }
+    },
+    {
+     "in": "area_sqft,price_lakh\n",
+     "out": "label inside X",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1020,2,18,Mango Garden,59.1\n1870,4,22,Station Road,107.6\n990,2,22,Kaveri Nagar,63.9\n740,2,18,Mango Garden,37.1\n560,1,17,Mango Garden,30.1\n1840,3,8,Kaveri Nagar,115.9\n"
+     }
+    },
+    {
+     "in": "area_sqft,age_years\n",
+     "out": "missing: age_years",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,price_lakh\n1550,3,96.8\n590,1,32.0\n790,1,40.8\n1690,3,91.7\n1800,3,118.8\n860,2,54.8\n"
+     }
+    },
+    {
+     "in": "area_sqft,bedrooms,age_years\n",
+     "out": "ok, features: 3\nmean label: 65.91",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,17,Station Road,51.9\n1080,2,17,Station Road,60.8\n780,2,11,Station Road,42.0\n1840,4,12,Station Road,110.6\n1140,2,15,Station Road,52.3\n700,2,24,Kaveri Nagar,38.2\n1900,4,16,Kaveri Nagar,116.9\n790,2,2,Lake View,54.6\n"
+     }
+    },
+    {
+     "in": "price_lakh,locality,floor\n",
+     "out": "missing: floor",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,8,Lake View,107.3\n640,2,25,Mango Garden,32.6\n1710,3,4,Mango Garden,109.2\n1960,4,1,Station Road,124.1\n1490,3,23,Lake View,90.3\n"
+     }
+    },
+    {
+     "in": "age_years\n",
+     "out": "ok, features: 1\nmean label: 74.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n980,2,17,Kaveri Nagar,67.9\n1570,3,22,Kaveri Nagar,101.6\n1250,2,6,Lake View,73.3\n1700,3,9,Mango Garden,100.1\n870,1,1,Kaveri Nagar,57.6\n920,2,9,Lake View,65.5\n1000,2,19,Mango Garden,52.8\n"
+     }
+    },
+    {
+     "in": "locality,price_lakh\n",
+     "out": "label inside X",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,3,16,Station Road,102.8\n1750,4,7,Lake View,115.8\n760,1,6,Kaveri Nagar,51.7\n930,2,8,Mango Garden,61.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The list was area_sqft,bedrooms. Every name is a feature of the file: ok, features: 2, mean label: 86.70."
+    },
+    {
+     "test": 1,
+     "why": "The list was area_sqft,price_lakh. The label must never be a feature: label inside X."
+    },
+    {
+     "test": 2,
+     "why": "The list was area_sqft,age_years. A name that is not in the file cannot be used: missing: age_years."
+    }
+   ],
+   "hints": {
+    "idea": "Two things go wrong with a feature list: a name that does not exist, and the label put inside X.",
+    "approach": "Split the input on commas. First loop to find a name not in flats.columns. Then check price_lakh. Only then build X and y.",
+    "outline": "names = input().strip().split(\",\"); bad = [n for n in names if n not in flats.columns]; if bad: missing; elif \"price_lakh\" in names: label inside X; else ok and the mean of y."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and split the input line on commas.",
+     "Find the first name that is not in flats.columns; if there is one, print missing: name.",
+     "Otherwise, if price_lakh is in the list, print label inside X.",
+     "Otherwise make X = flats[names] and y = flats[\"price_lakh\"]; print ok with len(names) and the mean of y."
+    ],
+    "why": "If the label is inside X the model sees the answer while it learns, scores perfectly and is useless on new flats (data leakage, 2.7). Checking the list first stops that."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nnames = input().strip().split(\",\")\nbad = [n for n in names if n not in flats.columns]\nif bad:\n    print(\"missing:\", bad[0])\nelif \"price_lakh\" in names:\n    print(\"label inside X\")\nelse:\n    X = flats[names]\n    y = flats[\"price_lakh\"]\n    print(\"ok, features:\", len(X.columns))\n    print(f\"mean label: {y.mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nnames = input().strip().split(\",\")\n# check the names, then print one of the three answers\nprint(\"ok, features:\", len(names))\n"
+   },
+   "mistake": {
+    "text": "Checking for the label before the missing names.",
+    "why": "The order matters: for price_lakh,locality,floor the right answer is missing: floor, because floor is checked first."
+   }
+  },
+  {
+   "id": "ml-1-1-q6",
+   "display": "1.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The label for each value of a feature",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The label is price_lakh.\nTo see how one feature goes with the label, group the flats by bedrooms and work out the mean price of each group. Print one line per bedrooms value, smallest first: bedrooms <b>: <mean price> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,14,Mango Garden,85.3\n780,2,13,Kaveri Nagar,54.9\n1420,3,24,Station Road,72.0\n890,2,9,Mango Garden,56.9\n1750,3,14,Lake View,104.8\n2000,4,3,Lake View,127.6\n1780,3,20,Lake View,107.0\n1680,3,12,Mango Garden,97.4\n1170,2,4,Mango Garden,83.0\n1230,2,9,Station Road,69.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "bedrooms 2: 66.17\nbedrooms 3: 93.30\nbedrooms 4: 127.60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,14,Mango Garden,85.3\n780,2,13,Kaveri Nagar,54.9\n1420,3,24,Station Road,72.0\n890,2,9,Mango Garden,56.9\n1750,3,14,Lake View,104.8\n2000,4,3,Lake View,127.6\n1780,3,20,Lake View,107.0\n1680,3,12,Mango Garden,97.4\n1170,2,4,Mango Garden,83.0\n1230,2,9,Station Road,69.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bedrooms 1: 43.57\nbedrooms 2: 71.30\nbedrooms 3: 96.42\nbedrooms 4: 117.70",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,1,14,Lake View,48.4\n1830,3,9,Station Road,111.5\n920,2,11,Station Road,47.2\n1530,3,15,Kaveri Nagar,98.5\n660,1,23,Lake View,33.9\n1880,4,21,Station Road,102.9\n800,1,7,Lake View,48.4\n1600,3,24,Station Road,88.8\n1690,3,23,Kaveri Nagar,103.5\n1640,3,15,Lake View,100.0\n1370,2,23,Lake View,81.2\n1910,4,1,Kaveri Nagar,132.5\n1320,2,3,Kaveri Nagar,85.5\n1360,3,25,Lake View,76.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bedrooms 1: 36.15\nbedrooms 2: 63.07\nbedrooms 3: 79.90",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,0,Station Road,42.3\n1120,2,1,Mango Garden,74.7\n610,1,21,Lake View,30.0\n1150,2,23,Kaveri Nagar,61.7\n1130,3,1,Lake View,79.9\n810,2,22,Kaveri Nagar,52.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bedrooms 2: 69.80\nbedrooms 3: 107.97\nbedrooms 4: 116.63",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1460,3,16,Kaveri Nagar,92.6\n1070,2,10,Station Road,53.0\n1890,3,24,Lake View,116.1\n1050,2,23,Kaveri Nagar,62.9\n1950,4,3,Station Road,123.4\n1860,3,11,Kaveri Nagar,115.2\n1350,2,0,Kaveri Nagar,93.5\n1940,4,9,Station Road,111.6\n1930,4,20,Mango Garden,114.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bedrooms 1: 37.56\nbedrooms 2: 64.47\nbedrooms 3: 96.03\nbedrooms 4: 118.87",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1710,3,21,Lake View,100.3\n1940,4,1,Station Road,119.3\n670,1,5,Station Road,31.1\n1080,2,6,Lake View,73.9\n1390,3,14,Mango Garden,81.3\n1780,3,2,Lake View,113.0\n1870,3,22,Kaveri Nagar,109.1\n870,1,18,Kaveri Nagar,50.1\n870,2,19,Station Road,50.6\n1910,4,19,Lake View,123.2\n600,1,1,Station Road,35.3\n1760,4,3,Mango Garden,114.1\n920,1,1,Station Road,47.9\n1390,3,7,Mango Garden,85.0\n1620,3,18,Station Road,88.7\n1650,3,7,Lake View,103.5\n1590,3,8,Lake View,103.3\n1400,3,12,Station Road,80.1\n1120,2,20,Kaveri Nagar,68.9\n560,1,19,Station Road,23.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bedrooms 2: 56.83\nbedrooms 3: 103.50\nbedrooms 4: 110.10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,24,Kaveri Nagar,64.2\n1800,3,11,Station Road,103.5\n1080,2,8,Mango Garden,59.3\n790,2,9,Lake View,47.0\n1900,4,12,Mango Garden,110.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Flats with more bedrooms cost more on average, so bedrooms is a useful feature for the label: bedrooms 2: 66.17, bedrooms 3: 93.30, bedrooms 4: 127.60."
+    },
+    {
+     "test": 1,
+     "why": "Flats with more bedrooms cost more on average, so bedrooms is a useful feature for the label: bedrooms 1: 43.57, bedrooms 2: 71.30, bedrooms 3: 96.42, bedrooms 4: 117.70."
+    },
+    {
+     "test": 2,
+     "why": "Flats with more bedrooms cost more on average, so bedrooms is a useful feature for the label: bedrooms 1: 36.15, bedrooms 2: 63.07, bedrooms 3: 79.90."
+    }
+   ],
+   "hints": {
+    "idea": "groupby (from Data analysis) splits the rows by a feature's value; the mean of the label in each group shows the link.",
+    "approach": "flats.groupby(\"bedrooms\")[\"price_lakh\"].mean() gives one mean per bedrooms value, already sorted.",
+    "outline": "means = flats.groupby(\"bedrooms\")[\"price_lakh\"].mean(); for b, m in means.items(): print(f\"bedrooms {b}: {m:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Group by bedrooms and take the mean of price_lakh.",
+     "The result is sorted by bedrooms; loop over its items.",
+     "Print each as bedrooms b: mean with 2 decimals."
+    ],
+    "why": "A good feature changes together with the label. If the mean price did not change with bedrooms, bedrooms would tell the model little."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nmeans = flats.groupby(\"bedrooms\")[\"price_lakh\"].mean()\nfor b, m in means.items():\n    print(f\"bedrooms {b}: {m:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\n# mean price_lakh for each bedrooms value\n"
+   },
+   "mistake": {
+    "text": "Printing the Series means directly.",
+    "why": "print(means) adds a header and a Name and dtype line. Loop and print each value with an f-string."
+   }
+  },
+  {
+   "id": "ml-1-1-q7",
+   "display": "1.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The feature that moves most with the label",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The label is price_lakh.\nFor each number feature in the file (every column except price_lakh and locality), in file order, work out its correlation with the label (flats[name].corr(y)) and print <name>: <r> with exactly 2 decimals. Then print strongest: <name>, the feature whose correlation is furthest from 0 (largest absolute value).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1310,2,6,Mango Garden,72.1\n780,1,6,Lake View,47.4\n1580,3,9,Station Road,91.2\n1950,4,20,Kaveri Nagar,125.6\n1040,2,21,Station Road,51.5\n1980,4,5,Mango Garden,121.5\n1480,3,23,Mango Garden,80.9\n840,2,8,Lake View,52.4\n780,2,0,Station Road,45.5\n1680,3,21,Kaveri Nagar,101.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: 0.98\nbedrooms: 0.94\nage_years: 0.33\nstrongest: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1310,2,6,Mango Garden,72.1\n780,1,6,Lake View,47.4\n1580,3,9,Station Road,91.2\n1950,4,20,Kaveri Nagar,125.6\n1040,2,21,Station Road,51.5\n1980,4,5,Mango Garden,121.5\n1480,3,23,Mango Garden,80.9\n840,2,8,Lake View,52.4\n780,2,0,Station Road,45.5\n1680,3,21,Kaveri Nagar,101.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: -0.50\nbedrooms: 0.88\nstrongest: bedrooms",
+     "files": {
+      "flats.csv": "age_years,bedrooms,price_lakh\n8,3,110.6\n2,2,72.6\n22,3,77.0\n10,3,84.3\n25,1,28.9\n22,3,83.8\n12,3,83.6\n3,3,84.0\n0,3,86.6\n0,2,71.2\n7,3,93.9\n22,2,57.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: 0.37\nbedrooms: 0.84\nstrongest: bedrooms",
+     "files": {
+      "flats.csv": "age_years,locality,price_lakh,bedrooms\n20,Station Road,94.0,4\n18,Lake View,85.5,3\n3,Station Road,37.6,1\n21,Lake View,25.7,1\n13,Station Road,73.0,2\n24,Kaveri Nagar,118.3,3\n3,Lake View,81.7,2\n25,Kaveri Nagar,83.4,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.99\nbedrooms: 0.95\nage_years: -0.13\nstrongest: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n650,1,3,Station Road,33.4\n640,1,5,Station Road,28.8\n1730,3,1,Station Road,99.5\n1680,3,14,Kaveri Nagar,102.6\n1920,4,9,Kaveri Nagar,126.3\n1440,3,1,Mango Garden,90.5\n1400,3,13,Station Road,84.7\n670,2,9,Mango Garden,42.3\n560,1,25,Lake View,28.3\n1190,2,2,Mango Garden,74.8\n1540,3,23,Kaveri Nagar,90.7\n1090,2,16,Kaveri Nagar,65.6\n1420,3,13,Lake View,89.1\n800,1,19,Kaveri Nagar,47.2\n1280,2,14,Lake View,75.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bedrooms: 0.97\nage_years: 0.07\nstrongest: bedrooms",
+     "files": {
+      "flats.csv": "bedrooms,age_years,price_lakh\n1,14,37.5\n2,4,65.6\n3,21,97.9\n3,3,105.4\n3,4,103.4\n3,5,117.3\n3,13,99.1\n1,0,49.3\n3,13,100.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: -0.07\narea_sqft: 0.96\nstrongest: area_sqft",
+     "files": {
+      "flats.csv": "age_years,area_sqft,price_lakh\n0,1340,82.0\n5,1220,76.8\n21,1870,106.9\n14,1570,96.8\n13,1600,92.6\n15,1300,74.5\n2,1610,105.3\n23,780,46.3\n6,580,42.7\n4,650,55.7\n1,1160,69.0\n19,1250,65.5\n25,1140,58.1\n11,1610,93.1\n16,1470,90.8\n2,620,42.7\n17,870,51.8\n1,930,64.0\n22,600,37.8\n9,1050,52.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A correlation near 1 or -1 means the feature and the label move together; the one furthest from 0 is the strongest: area_sqft: 0.98, bedrooms: 0.94, age_years: 0.33, strongest: area_sqft."
+    },
+    {
+     "test": 1,
+     "why": "A correlation near 1 or -1 means the feature and the label move together; the one furthest from 0 is the strongest: age_years: -0.50, bedrooms: 0.88, strongest: bedrooms."
+    },
+    {
+     "test": 2,
+     "why": "A correlation near 1 or -1 means the feature and the label move together; the one furthest from 0 is the strongest: age_years: 0.37, bedrooms: 0.84, strongest: bedrooms."
+    }
+   ],
+   "hints": {
+    "idea": "Correlation (from Statistics) is between -1 and 1. Its size, not its sign, says how strongly a feature goes with the label.",
+    "approach": "Loop over the number feature names, work out r = flats[name].corr(y), print it, and keep the name with the largest abs(r).",
+    "outline": "best, best_r = None, 0; for name in cols: r = flats[name].corr(y); print(...); if abs(r) > best_r: best, best_r = name, abs(r); print(\"strongest:\", best)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and set y = flats[\"price_lakh\"].",
+     "Make the list of number features (not price_lakh, not locality).",
+     "For each, r = flats[name].corr(y); print it with 2 decimals.",
+     "Keep the name with the largest abs(r) and print it last."
+    ],
+    "why": "A negative correlation is as useful as a positive one: older flats are cheaper, and the model can use that. So compare abs(r)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\ny = flats[\"price_lakh\"]\ncols = [c for c in flats.columns if c not in (\"price_lakh\", \"locality\")]\nbest, best_r = None, -1.0\nfor name in cols:\n    r = flats[name].corr(y)\n    print(f\"{name}: {r:.2f}\")\n    if abs(r) > best_r:\n        best, best_r = name, abs(r)\nprint(\"strongest:\", best)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\ny = flats[\"price_lakh\"]\n# correlation of each number feature with y, then the strongest\nprint(\"strongest:\", \"area_sqft\")\n"
+   },
+   "mistake": {
+    "text": "Picking the largest r, not the largest abs(r).",
+    "why": "age_years often has a negative r: older flats are cheaper. -0.8 is a stronger link than 0.5."
+   }
+  },
+  {
+   "id": "ml-1-1-q8",
+   "display": "1.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Number features and their ranges",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (the hidden tests may have fewer). The label is price_lakh. A simple model can only use number features, so the text column locality must wait (lesson 2.4).\nMake X with the number features only: every column of the file except price_lakh and locality, in file order. For each, print <name>: min <min> max <max> mean <mean>, the mean with exactly 1 decimal (min and max as they are). Then print number features: <how many> and left out: <the columns left out of X, in file order, joined with \", \">.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1670,3,12,Station Road,96.2\n1670,4,7,Station Road,106.7\n1200,2,12,Kaveri Nagar,78.3\n1160,2,14,Lake View,70.2\n690,2,4,Mango Garden,47.4\n610,1,16,Mango Garden,30.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: min 610 max 1670 mean 1166.7\nbedrooms: min 1 max 4 mean 2.3\nage_years: min 4 max 16 mean 10.8\nnumber features: 3\nleft out: locality, price_lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1670,3,12,Station Road,96.2\n1670,4,7,Station Road,106.7\n1200,2,12,Kaveri Nagar,78.3\n1160,2,14,Lake View,70.2\n690,2,4,Mango Garden,47.4\n610,1,16,Mango Garden,30.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: min 630 max 1930 mean 1302.5\nnumber features: 1\nleft out: locality, price_lakh",
+     "files": {
+      "flats.csv": "locality,area_sqft,price_lakh\nKaveri Nagar,1930,124.2\nMango Garden,1690,96.9\nMango Garden,750,44.5\nLake View,1140,67.9\nKaveri Nagar,1470,92.4\nStation Road,1070,66.5\nStation Road,630,26.8\nMango Garden,1740,114.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: min 1 max 22 mean 11.6\nbedrooms: min 1 max 3 mean 1.8\nnumber features: 2\nleft out: locality, price_lakh",
+     "files": {
+      "flats.csv": "age_years,bedrooms,locality,price_lakh\n7,1,Lake View,47.3\n22,3,Kaveri Nagar,100.9\n6,2,Lake View,86.6\n1,2,Mango Garden,72.6\n22,1,Station Road,41.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: min 600 max 1820 mean 1104.0\nbedrooms: min 1 max 4 mean 2.3\nnumber features: 2\nleft out: price_lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,price_lakh\n1290,3,72.1\n1420,3,96.4\n750,2,52.0\n1820,4,108.4\n750,2,41.0\n750,2,52.7\n1380,2,80.1\n600,1,35.8\n1610,3,106.3\n670,1,44.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: min 0 max 11 mean 6.0\nnumber features: 1\nleft out: locality, price_lakh",
+     "files": {
+      "flats.csv": "age_years,locality,price_lakh\n0,Lake View,96.1\n9,Lake View,50.6\n4,Mango Garden,54.8\n11,Station Road,99.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bedrooms: min 1 max 4 mean 2.2\narea_sqft: min 670 max 1940 mean 1196.7\nage_years: min 1 max 24 mean 14.5\nnumber features: 3\nleft out: locality, price_lakh",
+     "files": {
+      "flats.csv": "bedrooms,locality,area_sqft,age_years,price_lakh\n2,Mango Garden,1000,11,66.3\n2,Mango Garden,1070,16,63.3\n2,Lake View,1120,24,65.0\n2,Lake View,700,21,41.3\n2,Lake View,980,17,58.3\n3,Mango Garden,1660,1,109.2\n2,Lake View,1250,21,81.2\n4,Mango Garden,1820,19,109.4\n2,Kaveri Nagar,1080,13,65.3\n3,Station Road,1940,16,110.8\n2,Kaveri Nagar,1070,5,76.2\n1,Kaveri Nagar,670,10,45.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The label and the text column stay out of X; each number feature is described by its range and mean: area_sqft: min 610 max 1670 mean 1166.7, bedrooms: min 1 max 4 mean 2.3, age_years: min 4 max 16 mean 10.8, number features: 3, left out: locality, price_lakh."
+    },
+    {
+     "test": 1,
+     "why": "The label and the text column stay out of X; each number feature is described by its range and mean: area_sqft: min 630 max 1930 mean 1302.5, number features: 1, left out: locality, price_lakh."
+    },
+    {
+     "test": 2,
+     "why": "The label and the text column stay out of X; each number feature is described by its range and mean: age_years: min 1 max 22 mean 11.6, bedrooms: min 1 max 3 mean 1.8, number features: 2, left out: locality, price_lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Features must be numbers for the models we use now. Leave out the label and any text column, and look at each feature's range.",
+    "approach": "Build two lists with one loop over flats.columns: cols (kept) and out (left out). Then loop over cols and use .min(), .max() and .mean().",
+    "outline": "cols, out = [], []; for c in flats.columns: (out if c in (\"price_lakh\", \"locality\") else cols).append(c); X = flats[cols]; for name in cols: print(...); print counts and \", \".join(out)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Loop over flats.columns: price_lakh and locality go to the left-out list, the rest to cols.",
+     "X = flats[cols] (a list inside the brackets gives a table).",
+     "For each feature print its min, max and mean (1 decimal).",
+     "Print the number of features and the left-out columns."
+    ],
+    "why": "scikit-learn models do arithmetic on X, so every feature must be a number. Looking at each feature's range shows how different their sizes are (area in hundreds, bedrooms 1 to 4), which matters for scaling in 2.5."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\ncols = []\nout = []\nfor c in flats.columns:\n    if c in (\"price_lakh\", \"locality\"):\n        out.append(c)\n    else:\n        cols.append(c)\nX = flats[cols]\nfor name in X.columns:\n    print(f\"{name}: min {X[name].min()} max {X[name].max()} mean {X[name].mean():.1f}\")\nprint(\"number features:\", len(cols))\nprint(\"left out:\", \", \".join(out))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\n# keep the number features, describe each, then list what was left out\nprint(\"number features:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Writing X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] from the example file.",
+    "why": "Some files do not have all three columns and that line stops with a KeyError. Build the list from the columns the file really has."
+   }
+  },
+  {
+   "id": "ml-1-1-q9",
+   "display": "1.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The single feature that predicts best",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh (the hidden tests may have fewer). The label is price_lakh.\nFor each number feature in the file (every column except price_lakh and locality), in file order: fit LinearRegression on that one feature, X = flats[[name]] (two pairs of brackets), y = price_lakh; predict the same rows; the average miss is the mean of abs(prediction - price). Print <name>: <average miss> with exactly 2 decimals. Then print best: <the feature with the smallest miss> (the first one if equal).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1650,3,11,Kaveri Nagar,97.8\n800,2,2,Station Road,45.9\n1040,2,21,Lake View,59.1\n1640,3,5,Lake View,104.6\n1640,3,23,Lake View,89.7\n1030,2,13,Station Road,57.7\n1960,4,6,Kaveri Nagar,130.1\n1810,3,14,Lake View,104.2\n1540,3,16,Lake View,94.6\n1780,4,19,Kaveri Nagar,115.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: 4.49\nbedrooms: 5.90\nage_years: 21.49\nbest: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1650,3,11,Kaveri Nagar,97.8\n800,2,2,Station Road,45.9\n1040,2,21,Lake View,59.1\n1640,3,5,Lake View,104.6\n1640,3,23,Lake View,89.7\n1030,2,13,Station Road,57.7\n1960,4,6,Kaveri Nagar,130.1\n1810,3,14,Lake View,104.2\n1540,3,16,Lake View,94.6\n1780,4,19,Kaveri Nagar,115.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: 15.88\nbedrooms: 9.55\nbest: bedrooms",
+     "files": {
+      "flats.csv": "age_years,bedrooms,price_lakh\n25,2,75.4\n23,2,49.5\n12,3,100.0\n25,2,48.2\n12,2,57.8\n4,3,84.9\n2,4,109.5\n24,1,52.9\n22,4,107.7\n25,2,37.1\n13,2,71.0\n23,2,67.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: 20.93\narea_sqft: 6.24\nbest: area_sqft",
+     "files": {
+      "flats.csv": "age_years,locality,price_lakh,area_sqft\n13,Station Road,110.1,1950\n8,Lake View,61.2,960\n18,Mango Garden,73.8,1190\n21,Mango Garden,55.7,1150\n11,Lake View,60.2,1060\n16,Station Road,25.2,640\n19,Lake View,100.1,1610\n4,Lake View,107.5,1700\n17,Lake View,67.0,1270\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 5.04\nbedrooms: 9.06\nage_years: 15.33\nbest: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1840,3,11,Mango Garden,102.2\n1110,3,4,Lake View,78.5\n780,1,12,Kaveri Nagar,54.9\n730,1,3,Lake View,45.0\n870,2,13,Mango Garden,53.3\n1550,3,20,Mango Garden,83.8\n1480,3,15,Mango Garden,88.1\n1000,2,16,Mango Garden,49.0\n1110,2,10,Lake View,70.4\n1820,3,17,Lake View,108.7\n1450,3,13,Lake View,87.5\n1720,3,22,Mango Garden,99.9\n1960,4,18,Kaveri Nagar,122.9\n1620,3,20,Kaveri Nagar,99.6\n780,2,3,Kaveri Nagar,61.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "bedrooms: 4.33\nage_years: 14.12\nbest: bedrooms",
+     "files": {
+      "flats.csv": "bedrooms,age_years,price_lakh\n3,7,93.9\n2,8,69.4\n1,6,39.2\n3,21,105.6\n2,9,60.4\n2,20,61.2\n2,8,71.8\n2,9,66.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: 24.93\narea_sqft: 4.28\nbest: area_sqft",
+     "files": {
+      "flats.csv": "age_years,area_sqft,price_lakh\n14,1810,111.6\n3,950,59.2\n24,960,46.3\n6,1330,85.2\n3,1510,98.2\n22,1980,114.2\n6,630,29.2\n7,590,34.4\n14,920,51.5\n10,1980,119.5\n7,610,40.9\n5,580,33.0\n6,1200,72.1\n9,1420,92.6\n4,1860,115.1\n4,1490,85.9\n23,1400,75.8\n8,1230,71.6\n20,1840,105.5\n15,1530,87.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One model per feature, each judged by how far its prices are from the real ones; the smallest miss wins: area_sqft: 4.49, bedrooms: 5.90, age_years: 21.49, best: area_sqft."
+    },
+    {
+     "test": 1,
+     "why": "One model per feature, each judged by how far its prices are from the real ones; the smallest miss wins: age_years: 15.88, bedrooms: 9.55, best: bedrooms."
+    },
+    {
+     "test": 2,
+     "why": "One model per feature, each judged by how far its prices are from the real ones; the smallest miss wins: age_years: 20.93, area_sqft: 6.24, best: area_sqft."
+    }
+   ],
+   "hints": {
+    "idea": "A feature that carries a lot about the label gives a model that misses by little.",
+    "approach": "Loop over the number feature names. Inside: fit on flats[[name]], predict the same table, miss = np.mean(np.abs(pred - y)). Keep the name with the smallest miss.",
+    "outline": "best, best_m = None, None; for name in cols: model = LinearRegression().fit(flats[[name]], y); m = ...; print; if best is None or m < best_m: best, best_m = name, m; print(\"best:\", best)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and set y = flats[\"price_lakh\"].",
+     "Make the list of number features (not price_lakh, not locality).",
+     "For each, fit LinearRegression on the one-column table flats[[name]].",
+     "Predict the same rows and work out the mean of abs(pred - y); print it.",
+     "Keep the feature with the smallest miss and print it last."
+    ],
+    "why": "This joins features and labels with make, fit, predict: the same three lines work for any feature list. Judging on the rows the model learned from is too kind; 1.4 keeps rows aside for an honest check."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\ny = flats[\"price_lakh\"]\ncols = [c for c in flats.columns if c not in (\"price_lakh\", \"locality\")]\nbest, best_m = None, None\nfor name in cols:\n    model = LinearRegression().fit(flats[[name]], y)\n    m = np.mean(np.abs(model.predict(flats[[name]]) - y))\n    print(f\"{name}: {m:.2f}\")\n    if best is None or m < best_m:\n        best, best_m = name, m\nprint(\"best:\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\ny = flats[\"price_lakh\"]\n# one model per number feature, then the best\nprint(\"best:\", \"area_sqft\")\n"
+   },
+   "mistake": {
+    "text": "Fitting on flats[name] with one pair of brackets.",
+    "why": "That is a column, not a table, and fit stops with a ValueError. Use flats[[name]]."
+   }
+  },
+  {
+   "id": "ml-1-1-q10",
+   "display": "1.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fit on the features, predict a new flat",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nMake X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] (two pairs of brackets: a table) and y = flats[\"price_lakh\"]. Fit a model: model = LinearRegression().fit(X, y) (from sklearn.linear_model; make, fit, predict as in 0.4).\nThe input is one line: area,bedrooms,age of a new flat, for example 1100,2,6. Put it in a one-row table with the same three column names and print predicted price: <price> with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,2,5,Lake View,81.5\n1740,3,20,Station Road,90.5\n1280,2,8,Kaveri Nagar,90.6\n1250,3,5,Kaveri Nagar,88.7\n1040,2,12,Mango Garden,58.8\n630,1,3,Mango Garden,40.2\n710,1,6,Kaveri Nagar,47.0\n1650,3,17,Lake View,104.1\n690,1,19,Kaveri Nagar,38.7\n760,1,6,Station Road,40.3\n"
+   },
+   "tests": [
+    {
+     "in": "1100,2,6\n",
+     "out": "predicted price: 71.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,2,5,Lake View,81.5\n1740,3,20,Station Road,90.5\n1280,2,8,Kaveri Nagar,90.6\n1250,3,5,Kaveri Nagar,88.7\n1040,2,12,Mango Garden,58.8\n630,1,3,Mango Garden,40.2\n710,1,6,Kaveri Nagar,47.0\n1650,3,17,Lake View,104.1\n690,1,19,Kaveri Nagar,38.7\n760,1,6,Station Road,40.3\n"
+     }
+    },
+    {
+     "in": "700,1,15\n",
+     "out": "predicted price: 28.4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1650,3,11,Kaveri Nagar,97.8\n800,2,2,Station Road,45.9\n1040,2,21,Lake View,59.1\n1640,3,5,Lake View,104.6\n1640,3,23,Lake View,89.7\n1030,2,13,Station Road,57.7\n1960,4,6,Kaveri Nagar,130.1\n1810,3,14,Lake View,104.2\n"
+     }
+    },
+    {
+     "in": "1800,4,2\n",
+     "out": "predicted price: 114.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1130,2,25,Kaveri Nagar,75.4\n920,2,23,Mango Garden,49.5\n1510,3,12,Kaveri Nagar,100.0\n970,2,25,Station Road,48.2\n930,2,12,Lake View,57.8\n1370,3,4,Station Road,84.9\n1740,4,2,Station Road,109.5\n870,1,24,Kaveri Nagar,52.9\n1900,4,22,Lake View,107.7\n820,2,25,Station Road,37.1\n1130,2,13,Kaveri Nagar,71.0\n1390,2,23,Mango Garden,67.7\n"
+     }
+    },
+    {
+     "in": "1300,3,10\n",
+     "out": "predicted price: 81.3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1950,4,13,Station Road,110.1\n960,2,8,Lake View,61.2\n1190,3,18,Mango Garden,73.8\n1150,2,21,Mango Garden,55.7\n1060,2,11,Lake View,60.2\n640,1,16,Station Road,25.2\n1610,3,19,Lake View,100.1\n1700,3,4,Lake View,107.5\n1270,2,17,Lake View,67.0\n1410,3,21,Station Road,72.7\n1760,4,16,Mango Garden,106.3\n630,1,2,Station Road,39.8\n1670,3,8,Station Road,97.6\n1740,4,7,Kaveri Nagar,113.1\n1920,4,23,Station Road,112.4\n"
+     }
+    },
+    {
+     "in": "950,2,20\n",
+     "out": "predicted price: 52.4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1840,3,11,Mango Garden,102.2\n1110,3,4,Lake View,78.5\n780,1,12,Kaveri Nagar,54.9\n730,1,3,Lake View,45.0\n870,2,13,Mango Garden,53.3\n1550,3,20,Mango Garden,83.8\n1480,3,15,Mango Garden,88.1\n1000,2,16,Mango Garden,49.0\n1110,2,10,Lake View,70.4\n"
+     }
+    },
+    {
+     "in": "1500,3,0\n",
+     "out": "predicted price: 93.4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,7,Mango Garden,93.9\n1140,2,8,Kaveri Nagar,69.4\n690,1,6,Station Road,39.2\n1690,3,21,Kaveri Nagar,105.6\n970,2,9,Kaveri Nagar,60.4\n1160,2,20,Mango Garden,61.2\n1220,2,8,Station Road,71.8\n1130,2,9,Mango Garden,66.9\n1540,3,16,Lake View,94.0\n560,1,7,Station Road,31.7\n800,2,11,Lake View,54.5\n760,2,12,Lake View,45.3\n1580,3,1,Station Road,97.5\n1230,3,7,Mango Garden,81.8\n730,1,13,Lake View,38.6\n790,2,16,Lake View,42.7\n800,2,13,Station Road,40.7\n1840,4,3,Mango Garden,113.2\n830,1,18,Kaveri Nagar,50.6\n1420,3,18,Kaveri Nagar,91.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The model learned from the rows how price goes with area, bedrooms and age, and gives the new flat (1100,2,6) its price: predicted price: 71.5 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The model learned from the rows how price goes with area, bedrooms and age, and gives the new flat (700,1,15) its price: predicted price: 28.4 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The model learned from the rows how price goes with area, bedrooms and age, and gives the new flat (1800,4,2) its price: predicted price: 114.2 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "A model is fitted on X and y, then predicts from a table with the same feature columns.",
+    "approach": "Fit LinearRegression on X, y. Split the input on commas, turn each part into int, and build pd.DataFrame({\"area_sqft\": [a], \"bedrooms\": [b], \"age_years\": [g]}).",
+    "outline": "model = LinearRegression().fit(X, y); a, b, g = map(int, input().split(\",\")); new = pd.DataFrame({...}); print(f\"predicted price: {model.predict(new)[0]:.1f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X with two brackets (a table), y with one (a column).",
+     "model = LinearRegression().fit(X, y) learns from every row.",
+     "Read the new flat's area, bedrooms and age from the input.",
+     "Make a one-row DataFrame with the same column names as X.",
+     "model.predict(new) gives an array of one price; print [0] with 1 decimal."
+    ],
+    "why": "fit(X, y) learns from examples whose answers we know; predict(new) answers for an example whose answer we do not know. The new row must have the same features, in the same names, as X."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\na, b, g = map(int, input().strip().split(\",\"))\nnew = pd.DataFrame({\"area_sqft\": [a], \"bedrooms\": [b], \"age_years\": [g]})\nprint(f\"predicted price: {model.predict(new)[0]:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\na, b, g = map(int, input().strip().split(\",\"))\n# make X and y, fit the model, predict the new flat\nprint(f\"predicted price: {0:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing X = flats[\"area_sqft\", \"bedrooms\", \"age_years\"] with one pair of brackets.",
+    "why": "That asks pandas for one column with a strange name and fails. A list of columns needs two pairs: flats[[...]]."
+   }
+  },
+  {
+   "id": "ml-1-1-q11",
+   "display": "Assignment 1.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "type": "program",
+   "title": "Know your churn table",
+   "prompt": "Sitara Telecom's churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned. The label is churned (1 = left).\nMake X with the number features (tenure_months, monthly_bill, data_gb, complaints; leave out the text column plan) and y = churned. Print:\nexamples: <rows>\nfeatures: <columns of X>\nchurn rate: <the mean of y, 2 decimals>\nthen one line per feature in that order: <name>: stayed <mean for y == 0> left <mean for y == 1>, both with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n1,709,34,2,prepaid,1\n16,389,27,2,postpaid,1\n38,1079,59,1,postpaid,0\n24,1029,51,3,prepaid,1\n55,229,15,1,prepaid,0\n11,459,11,2,postpaid,1\n25,1089,45,1,postpaid,0\n50,959,1,1,prepaid,0\n1,509,8,1,postpaid,1\n12,749,33,1,postpaid,1\n22,1129,42,1,prepaid,1\n4,359,24,0,prepaid,0\n21,499,12,1,prepaid,1\n5,969,49,1,postpaid,1\n52,1149,57,2,postpaid,1\n8,249,2,1,prepaid,0\n37,499,42,0,prepaid,1\n28,409,4,0,postpaid,0\n38,389,43,1,prepaid,1\n31,329,47,0,prepaid,0\n1,989,41,1,prepaid,1\n48,879,45,0,prepaid,1\n31,919,7,0,prepaid,1\n39,1109,23,0,postpaid,1\n46,1079,29,2,prepaid,0\n41,1119,1,1,prepaid,1\n20,669,44,1,postpaid,1\n20,219,18,0,prepaid,1\n60,509,39,3,postpaid,1\n9,719,40,0,postpaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "examples: 30\nfeatures: 4\nchurn rate: 0.67\ntenure_months: stayed 29.4 left 25.0\nmonthly_bill: stayed 650.0 left 744.5\ndata_gb: stayed 26.6 left 31.4\ncomplaints: stayed 0.7 left 1.1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n1,709,34,2,prepaid,1\n16,389,27,2,postpaid,1\n38,1079,59,1,postpaid,0\n24,1029,51,3,prepaid,1\n55,229,15,1,prepaid,0\n11,459,11,2,postpaid,1\n25,1089,45,1,postpaid,0\n50,959,1,1,prepaid,0\n1,509,8,1,postpaid,1\n12,749,33,1,postpaid,1\n22,1129,42,1,prepaid,1\n4,359,24,0,prepaid,0\n21,499,12,1,prepaid,1\n5,969,49,1,postpaid,1\n52,1149,57,2,postpaid,1\n8,249,2,1,prepaid,0\n37,499,42,0,prepaid,1\n28,409,4,0,postpaid,0\n38,389,43,1,prepaid,1\n31,329,47,0,prepaid,0\n1,989,41,1,prepaid,1\n48,879,45,0,prepaid,1\n31,919,7,0,prepaid,1\n39,1109,23,0,postpaid,1\n46,1079,29,2,prepaid,0\n41,1119,1,1,prepaid,1\n20,669,44,1,postpaid,1\n20,219,18,0,prepaid,1\n60,509,39,3,postpaid,1\n9,719,40,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 24\nfeatures: 4\nchurn rate: 0.42\ntenure_months: stayed 46.3 left 26.3\nmonthly_bill: stayed 651.1 left 711.0\ndata_gb: stayed 28.6 left 21.8\ncomplaints: stayed 0.5 left 1.3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,229,13,4,prepaid,1\n37,559,24,1,prepaid,1\n68,579,4,1,postpaid,0\n10,599,9,1,postpaid,1\n38,549,41,2,postpaid,0\n40,869,46,0,prepaid,0\n54,1019,59,3,postpaid,1\n4,249,7,0,prepaid,1\n52,1149,33,0,prepaid,0\n52,439,43,1,postpaid,0\n54,1109,7,2,prepaid,1\n49,369,2,0,postpaid,0\n55,609,47,0,prepaid,0\n32,919,33,0,postpaid,0\n6,709,10,0,postpaid,1\n36,1189,32,0,prepaid,0\n57,419,36,1,prepaid,0\n15,939,16,1,prepaid,1\n58,599,17,0,postpaid,0\n46,349,53,1,prepaid,0\n44,479,11,0,prepaid,0\n59,1029,37,1,prepaid,1\n21,599,2,1,postpaid,0\n4,669,36,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 40\nfeatures: 4\nchurn rate: 0.33\ntenure_months: stayed 40.0 left 32.6\nmonthly_bill: stayed 587.1 left 766.7\ndata_gb: stayed 25.3 left 24.2\ncomplaints: stayed 0.6 left 1.3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n6,349,9,0,postpaid,0\n49,769,38,1,postpaid,0\n70,529,10,0,prepaid,0\n20,159,26,0,postpaid,0\n2,419,19,3,postpaid,1\n55,899,20,0,prepaid,1\n27,459,7,0,prepaid,0\n47,709,19,0,postpaid,0\n15,909,11,2,prepaid,1\n56,719,36,0,prepaid,0\n40,969,36,1,postpaid,0\n60,639,20,2,postpaid,1\n7,1019,10,0,prepaid,1\n23,549,42,1,prepaid,1\n16,749,36,0,prepaid,0\n34,339,8,1,postpaid,0\n18,1129,12,0,postpaid,1\n33,769,34,2,prepaid,1\n47,389,36,0,prepaid,0\n6,1079,9,2,prepaid,0\n32,299,29,1,prepaid,0\n28,419,38,1,prepaid,0\n37,569,41,0,prepaid,0\n28,679,49,1,postpaid,0\n38,729,14,2,postpaid,0\n47,189,42,1,postpaid,0\n67,389,6,1,prepaid,0\n19,829,12,0,prepaid,1\n58,469,3,0,postpaid,0\n55,609,23,0,postpaid,0\n63,689,40,2,prepaid,1\n34,879,39,1,prepaid,0\n24,709,16,2,postpaid,1\n34,829,25,1,prepaid,1\n44,969,21,1,prepaid,0\n67,989,16,1,prepaid,0\n71,579,54,2,prepaid,1\n52,299,11,0,postpaid,0\n42,429,49,0,postpaid,0\n34,719,32,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 20\nfeatures: 4\nchurn rate: 0.25\ntenure_months: stayed 42.0 left 30.8\nmonthly_bill: stayed 554.3 left 803.0\ndata_gb: stayed 30.3 left 23.8\ncomplaints: stayed 0.7 left 1.8",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n66,839,14,4,postpaid,1\n23,669,40,0,postpaid,0\n60,809,5,1,postpaid,0\n30,479,20,1,postpaid,0\n2,829,11,2,postpaid,1\n15,149,24,0,postpaid,0\n4,1149,36,1,postpaid,1\n60,739,32,0,prepaid,0\n35,1069,37,1,prepaid,0\n58,809,47,2,postpaid,0\n64,149,21,1,prepaid,1\n52,419,44,2,postpaid,0\n52,519,52,1,prepaid,0\n60,289,38,1,prepaid,0\n45,189,4,1,prepaid,0\n52,629,39,0,prepaid,0\n41,189,35,0,prepaid,0\n22,719,21,0,postpaid,0\n25,639,17,0,prepaid,0\n18,1049,37,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 50\nfeatures: 4\nchurn rate: 0.38\ntenure_months: stayed 41.4 left 32.6\nmonthly_bill: stayed 543.2 left 660.1\ndata_gb: stayed 28.2 left 27.8\ncomplaints: stayed 0.8 left 1.3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n67,309,57,3,prepaid,0\n66,479,5,1,postpaid,0\n38,279,50,1,postpaid,0\n16,669,35,3,postpaid,1\n32,239,4,1,postpaid,1\n5,549,26,1,prepaid,0\n39,199,32,1,prepaid,0\n12,479,53,0,postpaid,1\n16,1049,29,2,postpaid,1\n21,409,58,1,postpaid,0\n6,639,22,0,postpaid,0\n42,1099,20,0,postpaid,0\n56,959,19,1,prepaid,0\n27,339,4,1,postpaid,0\n53,369,19,3,prepaid,1\n13,759,9,0,prepaid,1\n60,319,31,1,prepaid,0\n67,819,25,0,postpaid,0\n39,249,26,1,prepaid,0\n45,529,48,1,prepaid,1\n62,839,41,0,postpaid,0\n38,639,57,0,postpaid,0\n22,579,42,0,postpaid,1\n59,609,7,3,postpaid,1\n20,199,12,0,prepaid,0\n68,1149,14,1,prepaid,1\n65,509,5,1,postpaid,0\n69,629,46,2,prepaid,1\n19,1189,43,0,prepaid,1\n23,429,47,1,postpaid,1\n72,829,29,1,prepaid,0\n70,459,11,0,postpaid,0\n63,209,59,3,prepaid,0\n12,389,48,1,postpaid,1\n10,229,41,0,prepaid,0\n16,459,19,2,postpaid,1\n63,359,12,1,prepaid,0\n19,1019,17,0,postpaid,0\n28,319,1,3,postpaid,1\n42,1139,8,2,postpaid,0\n59,639,22,2,postpaid,0\n3,329,25,0,postpaid,0\n17,689,34,0,postpaid,0\n60,1009,2,1,postpaid,1\n46,1029,13,0,prepaid,1\n7,429,21,0,prepaid,0\n10,659,49,0,prepaid,1\n36,1089,32,0,postpaid,0\n65,199,48,1,postpaid,0\n39,389,24,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "examples: 36\nfeatures: 4\nchurn rate: 0.42\ntenure_months: stayed 39.6 left 27.3\nmonthly_bill: stayed 605.7 left 656.3\ndata_gb: stayed 19.7 left 28.9\ncomplaints: stayed 0.7 left 1.0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n22,1199,37,0,prepaid,0\n71,509,23,1,prepaid,0\n21,1089,4,0,prepaid,1\n61,719,1,1,prepaid,0\n63,619,4,1,postpaid,0\n34,859,21,1,prepaid,0\n43,209,6,2,postpaid,0\n48,379,59,2,prepaid,1\n9,389,53,2,postpaid,1\n30,329,18,1,postpaid,0\n45,869,37,0,postpaid,0\n21,409,3,0,prepaid,0\n25,439,1,0,prepaid,0\n37,359,4,1,prepaid,0\n16,159,54,0,postpaid,0\n39,229,36,1,prepaid,1\n60,249,7,1,postpaid,1\n24,949,12,2,postpaid,1\n24,1129,13,1,postpaid,0\n8,1079,26,1,prepaid,1\n50,1159,27,0,postpaid,0\n50,569,7,0,postpaid,0\n16,289,33,0,prepaid,0\n15,489,52,1,postpaid,1\n17,569,23,0,prepaid,1\n15,439,41,0,prepaid,1\n25,789,9,0,prepaid,1\n43,209,26,1,prepaid,0\n35,849,5,1,postpaid,1\n62,859,29,1,prepaid,0\n26,749,55,0,prepaid,0\n32,719,5,3,prepaid,0\n8,959,59,2,postpaid,1\n18,819,12,2,prepaid,1\n60,359,10,0,postpaid,0\n68,569,36,0,postpaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rows, feature columns and the share of 1s in y come first; then each feature's mean for those who stayed and those who left, for example examples: 30, features: 4, churn rate: 0.67, tenure_months: stayed 29.4 left 25.0."
+    },
+    {
+     "test": 1,
+     "why": "Rows, feature columns and the share of 1s in y come first; then each feature's mean for those who stayed and those who left, for example examples: 24, features: 4, churn rate: 0.42, tenure_months: stayed 46.3 left 26.3."
+    },
+    {
+     "test": 2,
+     "why": "Rows, feature columns and the share of 1s in y come first; then each feature's mean for those who stayed and those who left, for example examples: 40, features: 4, churn rate: 0.33, tenure_months: stayed 40.0 left 32.6."
+    }
+   ],
+   "hints": {
+    "idea": "Describe the table as a model would see it: examples, features, the label, and how each feature differs between the two answers.",
+    "approach": "X = churn[[...]]; y = churn[\"churned\"]. X[y == 0] keeps the rows of customers who stayed, X[y == 1] those who left.",
+    "outline": "print examples, features and y.mean(); stayed = X[y == 0]; left = X[y == 1]; for name in X.columns: print(f\"{name}: stayed {stayed[name].mean():.1f} left {left[name].mean():.1f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv; X = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]]; y = churn[\"churned\"].",
+     "Print len(X), len(X.columns) and y.mean() with 2 decimals (the share who left).",
+     "stayed = X[y == 0] and left = X[y == 1] pick the rows by their label.",
+     "For each feature print its mean among those who stayed and those who left."
+    ],
+    "why": "This is the first look every ML project starts with: how many examples, which features, how the answers are spread, and which features differ between the answers. Features that differ a lot help the model most."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]]\ny = churn[\"churned\"]\nprint(\"examples:\", len(X))\nprint(\"features:\", len(X.columns))\nprint(f\"churn rate: {y.mean():.2f}\")\nstayed = X[y == 0]\nleft = X[y == 1]\nfor name in X.columns:\n    print(f\"{name}: stayed {stayed[name].mean():.1f} left {left[name].mean():.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\n# make X and y, then describe them\n"
+   },
+   "mistake": {
+    "text": "Keeping plan in X.",
+    "why": "plan is text (prepaid or postpaid); its mean cannot be worked out and a model cannot use it yet. It is turned into numbers in 2.4."
+   }
+  }
+ ]
+}

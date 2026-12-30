@@ -1,0 +1,98 @@
+{
+ "lesson": "ml-2-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Empty cells are NaN. Count them with df.isna().sum().",
+   "df.dropna() drops rows with any gap; subset=[...] looks only at some columns.",
+   "s.fillna(v) fills a column; assign it back. Median for skewed numbers, mode()[0] for text.",
+   "SimpleImputer(strategy=\"mean\" | \"median\" | \"most_frequent\"): fit learns, transform fills.",
+   "Fit any filler on the training rows only; transform the test rows with it."
+  ],
+  "syntax": [
+   {
+    "code": "marks = pd.DataFrame({\"maths\": [78, None, 91], \"physics\": [None, 66, 70]})\nmarks.isna().sum()\n",
+    "note": "One count of gaps per column."
+   },
+   {
+    "code": "marks.dropna()\nmarks.dropna(subset=[\"maths\"])\n",
+    "note": "Both return a new table; save it if you want to keep it."
+   },
+   {
+    "code": "marks[\"physics\"] = marks[\"physics\"].fillna(marks[\"physics\"].median())\n",
+    "note": "Fill one column with its median and assign it back."
+   },
+   {
+    "code": "from sklearn.impute import SimpleImputer\n\nfiller = SimpleImputer(strategy=\"most_frequent\")\nfiller.fit(train_part)\nready = filler.transform(new_part)\n",
+    "note": "statistics_ keeps the learned values. Fit on training rows, transform any rows."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Filling gaps with 0 because it is quick.",
+    "fix": "A gap means unknown, not zero. Fill with the median or the most frequent value, or drop the row."
+   },
+   {
+    "mistake": "Fitting the imputer on all rows, or on the test rows.",
+    "fix": "fit on X_train only; transform X_train and X_test with it."
+   },
+   {
+    "mistake": "Guessing a missing target value.",
+    "fix": "Drop rows without the target: dropna(subset=[target])."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "loans.isna().sum() prints income_lakh 4 and credit_score 0. What does it mean?",
+   "options": [
+    "4 incomes are empty; no credit score is empty",
+    "4 incomes are zero",
+    "4 rows are duplicates"
+   ],
+   "answer": 0,
+   "explain": "isna() marks empty cells; sum() counts them per column."
+  },
+  {
+   "q": "Monthly incomes are 8, 9, 10, 11 and 90 lakh, and one is missing. Which fill is best?",
+   "options": [
+    "0",
+    "The mean, 25.6",
+    "The median, 10",
+    "The largest value, 90"
+   ],
+   "answer": 2,
+   "explain": "90 pulls the mean far up. The median is not moved by one extreme value, so it looks like a typical applicant."
+  },
+  {
+   "q": "Some rows of churn.csv have an empty churned. What should you do with them?",
+   "options": [
+    "Fill churned with the most frequent value",
+    "Fill churned with 0",
+    "Keep them as they are",
+    "Drop them: dropna(subset=[\"churned\"])"
+   ],
+   "answer": 3,
+   "explain": "The target must never be made up. A row without the answer cannot teach the model, so drop it."
+  },
+  {
+   "q": "Why fit SimpleImputer on X_train and only transform X_test?",
+   "options": [
+    "Because transform is faster",
+    "So no information from the test rows is used while training",
+    "Because SimpleImputer cannot fit on small tables"
+   ],
+   "answer": 1,
+   "explain": "The test rows stand for future data. Their medians must not shape the model; they are filled with values learned from training rows."
+  },
+  {
+   "q": "Which strategy works for the plan column (prepaid or postpaid)?",
+   "options": [
+    "\"most_frequent\"",
+    "\"mean\"",
+    "\"median\""
+   ],
+   "answer": 0,
+   "explain": "Text has no mean or median. most_frequent fills each gap with the most common plan."
+  }
+ ]
+}

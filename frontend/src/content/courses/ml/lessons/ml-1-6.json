@@ -1,0 +1,583 @@
+{
+ "id": "ml-1-6",
+ "course": "ml",
+ "chapter": 1,
+ "n": 6,
+ "title": "Bias and variance",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student measures bias (off on average) and variance (how much a prediction jumps between training samples) over several samples, links them to underfitting and overfitting, and picks the right fix.",
+ "words": [
+  {
+   "te": "పక్షపాతం",
+   "en": "bias",
+   "meaning": "How far the model's average prediction is from the truth, because it is too simple: wrong the same way every time."
+  },
+  {
+   "te": "చంచలత్వం",
+   "en": "variance",
+   "meaning": "How much the model's prediction changes when it is trained on other rows: too sensitive to the data it saw."
+  },
+  {
+   "te": "పక్షపాతం, చంచలత్వం మధ్య సమతుల్యత",
+   "en": "bias-variance trade-off",
+   "meaning": "A more complex model has lower bias but higher variance; the best model balances the two."
+  },
+  {
+   "te": "నమూనా",
+   "en": "sample",
+   "meaning": "Some rows picked at random from the data, for example flats.sample(8, random_state=0)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Two kinds of wrong",
+   "text": "Arjun and Sneha throw five darts each at the centre of a board (0 is the centre). Arjun's darts land close together, but all about 3 cm to the left: he is steady but wrong the same way every time. That is bias (పక్షపాతం). Sneha's darts are centred on average, but scattered all over: she changes a lot from throw to throw. That is variance (చంచలత్వం). The program measures both: the average position says how far off on average (bias), np.var says how scattered (variance). A model's predictions can go wrong in the same two ways.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "arjun = np.array([-3.1, -2.8, -3.0, -3.3, -2.9])   # cm from the centre",
+    "sneha = np.array([2.5, -3.0, 0.4, -1.8, 2.1])",
+    "",
+    "for name, darts in [(\"Arjun\", arjun), (\"Sneha\", sneha)]:",
+    "    print(name, \"average:\", round(np.mean(darts), 2), \"spread (variance):\", round(np.var(darts), 2))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "Arjun average: -3.02 spread (variance): 0.03",
+    "Sneha average: 0.04 spread (variance): 4.61"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "arjun = np.array([-3.1, -2.8, -3.0, -3.3, -2.9])   # cm from the centre",
+        "sneha = np.array([2.5, -3.0, 0.4, -1.8, 2.1])",
+        "",
+        "for name, darts in [(\"Arjun\", arjun), (\"Sneha\", sneha)]:",
+        "    print(name, \"average:\", round(np.mean(darts), 2), \"spread (variance):\", round(np.var(darts), 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Arjun average: -3.02 spread (variance): 0.03",
+        "Sneha average: 0.04 spread (variance): 4.61"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Bias: too simple, wrong the same way",
+   "text": "To see a model's bias and variance, train it several times, each time on a different sample of the data, and predict the same new flat. flats.sample(8, random_state=seed) picks 8 random rows; random_state makes the pick the same every run. The average model ignores the area and says the mean training price. Every sample gives about 70 lakh for a 1530 sqft flat that really sold for 88: steady, but too low every time. A model too simple for the pattern has high bias, and that is underfitting (1.5).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+    "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+    "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+    "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+    "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+    "",
+    "preds = []",
+    "for seed in range(5):",
+    "    part = flats.sample(8, random_state=seed)",
+    "    preds.append(part[\"price_lakh\"].mean())",
+    "preds = np.array(preds)",
+    "print(\"predictions:\", np.round(preds, 1).tolist())",
+    "print(\"bias:\", round(np.mean(preds) - 88, 1), \"variance:\", round(np.var(preds), 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "predictions: [77.2, 70.8, 65.9, 70.5, 73.4]",
+    "bias: -16.5 variance: 14.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+        "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+        "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+        "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+        "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+        "",
+        "preds = []",
+        "for seed in range(5):",
+        "    part = flats.sample(8, random_state=seed)",
+        "    preds.append(part[\"price_lakh\"].mean())",
+        "preds = np.array(preds)",
+        "print(\"predictions:\", np.round(preds, 1).tolist())",
+        "print(\"bias:\", round(np.mean(preds) - 88, 1), \"variance:\", round(np.var(preds), 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predictions: [77.2, 70.8, 65.9, 70.5, 73.4]",
+        "bias: -16.5 variance: 14.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Variance: too sensitive, jumps around",
+   "text": "Now a decision tree with no depth limit, trained on the same five samples. Each tree copies its own 8 flats, noise and all, so the answer for the same new flat jumps between 81 and 100 lakh depending on which rows it happened to see. On average it is close to 88 (low bias), but any one tree can be far off: high variance. That is overfitting (1.5). A crop yield model that changes its forecast a lot whenever a few farms are added has the same problem. (How a tree works is Chapter 9.)",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+    "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+    "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+    "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+    "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "preds = []",
+    "for seed in range(5):",
+    "    part = flats.sample(8, random_state=seed)",
+    "    tree = DecisionTreeRegressor(random_state=0).fit(part[[\"area_sqft\"]], part[\"price_lakh\"])",
+    "    preds.append(tree.predict(new)[0])",
+    "preds = np.array(preds)",
+    "print(\"predictions:\", np.round(preds, 1).tolist())",
+    "print(\"bias:\", round(np.mean(preds) - 88, 1), \"variance:\", round(np.var(preds), 1))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "predictions: [81.0, 100.0, 95.0, 100.0, 81.0]",
+    "bias: 3.4 variance: 75.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+        "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+        "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+        "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+        "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "preds = []",
+        "for seed in range(5):",
+        "    part = flats.sample(8, random_state=seed)",
+        "    tree = DecisionTreeRegressor(random_state=0).fit(part[[\"area_sqft\"]], part[\"price_lakh\"])",
+        "    preds.append(tree.predict(new)[0])",
+        "preds = np.array(preds)",
+        "print(\"predictions:\", np.round(preds, 1).tolist())",
+        "print(\"bias:\", round(np.mean(preds) - 88, 1), \"variance:\", round(np.var(preds), 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predictions: [81.0, 100.0, 95.0, 100.0, 81.0]",
+        "bias: 3.4 variance: 75.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Just right: low bias and low variance",
+   "text": "The straight line sits in between. It can follow the trend (bigger flats cost more), so it is not too simple, and it cannot bend to every point, so one noisy flat moves it only a little. Its average prediction is close to 88 and its predictions stay close together. Error comes from bias and variance together: the mean squared error of the predictions equals bias squared plus variance (the program checks this). The best model keeps the sum small. LinearRegression is the straight-line model from 0.4, used as a black box here; 3.1 shows how it draws its line.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+    "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+    "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+    "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+    "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "preds = []",
+    "for seed in range(5):",
+    "    part = flats.sample(8, random_state=seed)",
+    "    line = LinearRegression().fit(part[[\"area_sqft\"]], part[\"price_lakh\"])",
+    "    preds.append(line.predict(new)[0])",
+    "preds = np.array(preds)",
+    "bias = np.mean(preds) - 88",
+    "print(\"predictions:\", np.round(preds, 1).tolist())",
+    "print(\"bias squared:\", round(bias ** 2, 1), \"variance:\", round(np.var(preds), 1))",
+    "print(\"MSE:\", round(np.mean((preds - 88) ** 2), 1), \"=\", round(bias ** 2 + np.var(preds), 1))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "predictions: [85.2, 90.0, 89.5, 90.7, 86.1]",
+    "bias squared: 0.1 variance: 5.0",
+    "MSE: 5.1 = 5.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+        "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+        "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+        "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+        "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "preds = []",
+        "for seed in range(5):",
+        "    part = flats.sample(8, random_state=seed)",
+        "    line = LinearRegression().fit(part[[\"area_sqft\"]], part[\"price_lakh\"])",
+        "    preds.append(line.predict(new)[0])",
+        "preds = np.array(preds)",
+        "bias = np.mean(preds) - 88",
+        "print(\"predictions:\", np.round(preds, 1).tolist())",
+        "print(\"bias squared:\", round(bias ** 2, 1), \"variance:\", round(np.var(preds), 1))",
+        "print(\"MSE:\", round(np.mean((preds - 88) ** 2), 1), \"=\", round(bias ** 2 + np.var(preds), 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predictions: [85.2, 90.0, 89.5, 90.7, 86.1]",
+        "bias squared: 0.1 variance: 5.0",
+        "MSE: 5.1 = 5.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Does more data calm a jumpy model?",
+   "text": "The same tree with no limit, trained five times on samples of 8 rows, then five times on samples of 18 rows. Guess before you look: what happens to the variance of its predictions for the new flat?",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+    "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+    "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+    "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+    "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "for size in [8, 18]:",
+    "    preds = []",
+    "    for seed in range(5):",
+    "        part = flats.sample(size, random_state=seed)",
+    "        tree = DecisionTreeRegressor(random_state=0).fit(part[[\"area_sqft\"]], part[\"price_lakh\"])",
+    "        preds.append(tree.predict(new)[0])",
+    "    print(size, \"rows: variance\", round(np.var(preds), 1))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "8 rows: variance 75.4",
+    "18 rows: variance 31.4"
+   ],
+   "guess": {
+    "question": "With 18 rows instead of 8, the variance of the tree's predictions...",
+    "options": [
+     "goes down: with more rows, each sample looks more like the others",
+     "goes up: more rows give the tree more to memorise",
+     "stays the same: variance depends only on the model"
+    ],
+    "answer": 0,
+    "explain": "With more rows, the samples overlap more and one odd flat matters less, so the trees agree more. More data is a cure for high variance. It does not cure high bias (next step)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+        "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+        "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+        "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+        "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "for size in [8, 18]:",
+        "    preds = []",
+        "    for seed in range(5):",
+        "        part = flats.sample(size, random_state=seed)",
+        "        tree = DecisionTreeRegressor(random_state=0).fit(part[[\"area_sqft\"]], part[\"price_lakh\"])",
+        "        preds.append(tree.predict(new)[0])",
+        "    print(size, \"rows: variance\", round(np.var(preds), 1))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+        "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+        "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+        "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+        "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "for size in [8, 18]:",
+        "    preds = []",
+        "    for seed in range(5):",
+        "        part = flats.sample(size, random_state=seed)",
+        "        tree = DecisionTreeRegressor(random_state=0).fit(part[[\"area_sqft\"]], part[\"price_lakh\"])",
+        "        preds.append(tree.predict(new)[0])",
+        "    print(size, \"rows: variance\", round(np.var(preds), 1))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "8 rows: variance 75.4",
+        "18 rows: variance 31.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: more data for a too-simple model",
+   "text": "Kiran's average model is too low for big flats, so he trains it on 18 rows instead of 8. The bias hardly moves (from -16.5 to -14.5 lakh for the 1530 sqft flat), because the model still ignores the area. More data helps only high variance. High bias needs a more flexible model or more useful features, such as using the area (the line) or allowing a deeper tree.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+    "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+    "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+    "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+    "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+    "",
+    "for size in [8, 18]:",
+    "    preds = []",
+    "    for seed in range(5):",
+    "        part = flats.sample(size, random_state=seed)",
+    "        preds.append(part[\"price_lakh\"].mean())",
+    "    print(size, \"rows: bias\", round(np.mean(preds) - 88, 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "8 rows: bias -16.5",
+    "18 rows: bias -14.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [620, 670, 700, 790, 860, 960, 1100, 1130, 1160, 1190,",
+        "                  1220, 1270, 1510, 1550, 1570, 1610, 1700, 1720, 1780, 1950],",
+        "    \"price_lakh\": [41, 36, 44, 36, 57, 46, 65, 65, 62, 90,",
+        "                   67, 77, 95, 81, 100, 92, 105, 92, 95, 120]})",
+        "new = pd.DataFrame({\"area_sqft\": [1530]})   # a new flat; it really sold for 88 lakh",
+        "",
+        "for size in [8, 18]:",
+        "    preds = []",
+        "    for seed in range(5):",
+        "        part = flats.sample(size, random_state=seed)",
+        "        preds.append(part[\"price_lakh\"].mean())",
+        "    print(size, \"rows: bias\", round(np.mean(preds) - 88, 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "8 rows: bias -16.5",
+        "18 rows: bias -14.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Bias and variance",
+   "text": "Bias: how far off the model is on average, because it is too simple to follow the pattern; it shows as a high error even on training rows. Variance: how much the model changes when the training rows change, because it is too sensitive; it shows as a big gap between train and test error. Making a model more complex lowers bias and raises variance: this is the bias-variance trade-off (సమతుల్యత). A lending app wants a loan model in the middle: not so simple that it misses risky applicants, not so jumpy that a few new rows change who gets a loan.",
+   "program": true,
+   "prompt": [
+    "def fix(train_error_high, gap_big):",
+    "    if train_error_high:",
+    "        return \"high bias: use a more flexible model or better features\"",
+    "    if gap_big:",
+    "        return \"high variance: simplify the model or get more rows\"",
+    "    return \"balanced: keep it\"",
+    "",
+    "print(fix(True, False))",
+    "print(fix(False, True))",
+    "print(fix(False, False))"
+   ],
+   "newLine": 0,
+   "answer": [
+    "high bias: use a more flexible model or better features",
+    "high variance: simplify the model or get more rows",
+    "balanced: keep it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def fix(train_error_high, gap_big):",
+        "    if train_error_high:",
+        "        return \"high bias: use a more flexible model or better features\"",
+        "    if gap_big:",
+        "        return \"high variance: simplify the model or get more rows\"",
+        "    return \"balanced: keep it\"",
+        "",
+        "print(fix(True, False))",
+        "print(fix(False, True))",
+        "print(fix(False, False))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "high bias: use a more flexible model or better features",
+        "high variance: simplify the model or get more rows",
+        "balanced: keep it"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Bias: the model is off in the same direction every time, because it is too simple (underfitting).",
+  "Variance: the model's answer jumps when the training rows change, because it is too sensitive (overfitting).",
+  "Measure them by training on several samples and predicting the same row: bias = average prediction minus the truth, variance = np.var of the predictions.",
+  "Error = bias squared + variance (plus noise no model can remove).",
+  "High bias: use a more flexible model or better features. High variance: simplify the model or get more rows."
+ ],
+ "recap": [
+  "Bias is being steadily wrong; variance is being unsteady.",
+  "More complexity lowers bias and raises variance: aim for the balance with the lowest test error.",
+  "Read the symptoms: high train error means high bias; a big train-test gap means high variance."
+ ]
+}

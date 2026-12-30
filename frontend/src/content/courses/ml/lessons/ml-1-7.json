@@ -1,0 +1,631 @@
+{
+ "id": "ml-1-7",
+ "course": "ml",
+ "chapter": 1,
+ "n": 7,
+ "title": "The ML workflow",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student runs the whole workflow in one program: load a course CSV, clean it (duplicates, missing rows), split, fit, evaluate on the test rows against a baseline, and predict for new rows.",
+ "words": [
+  {
+   "te": "పని క్రమం",
+   "en": "workflow",
+   "meaning": "The fixed order of steps: question, load, clean, split, fit, evaluate, predict."
+  },
+  {
+   "te": "డేటాను శుభ్రం చేయడం",
+   "en": "cleaning",
+   "meaning": "Fixing the table before training: here, removing repeated rows and rows with missing values."
+  },
+  {
+   "te": "మూల ప్రమాణం",
+   "en": "baseline",
+   "meaning": "The simplest possible model (the average, or the most common answer); a real model must beat it."
+  },
+  {
+   "te": "మూల్యాంకనం",
+   "en": "evaluation",
+   "meaning": "Scoring the fitted model on test rows it never saw."
+  },
+  {
+   "te": "అంచనా వేయడం",
+   "en": "prediction",
+   "meaning": "Using the fitted model on new rows that have the same columns as X."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A recipe with six steps",
+   "text": "Cooking biryani follows a recipe: buy, clean, cut, cook, taste, serve. Skip a step or swap two and it goes wrong. Building a model has a recipe too, the machine learning workflow (పని క్రమం): start from a clear question, then load the data, clean it, split it, fit a model, evaluate it on the test rows, and only then predict for new cases. A lending app asks: will this applicant pay the loan back? This lesson walks that question through every step, on a small loans table.",
+   "program": true,
+   "prompt": [
+    "question = \"Will a loan applicant default (not pay back)?\"",
+    "steps = [\"load\", \"clean\", \"split\", \"fit\", \"evaluate\", \"predict\"]",
+    "",
+    "print(\"question:\", question)",
+    "for number, name in enumerate(steps, start=1):",
+    "    print(number, name)"
+   ],
+   "newLine": 0,
+   "answer": [
+    "question: Will a loan applicant default (not pay back)?",
+    "1 load",
+    "2 clean",
+    "3 split",
+    "4 fit",
+    "5 evaluate",
+    "6 predict"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "question = \"Will a loan applicant default (not pay back)?\"",
+        "steps = [\"load\", \"clean\", \"split\", \"fit\", \"evaluate\", \"predict\"]",
+        "",
+        "print(\"question:\", question)",
+        "for number, name in enumerate(steps, start=1):",
+        "    print(number, name)"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "question: Will a loan applicant default (not pay back)?",
+        "1 load",
+        "2 clean",
+        "3 split",
+        "4 fit",
+        "5 evaluate",
+        "6 predict"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Load and clean",
+   "text": "Load: here the table is built inline; with a file it is pd.read_csv(\"loans.csv\"). Look before you do anything: the program counts rows and missing cells. Clean: drop_duplicates() removes a row that was entered twice (it would count twice in training), and dropna() removes rows with a missing value, which a model cannot use. Chapter 2 shows better ways, such as filling the gaps. 21 rows go in, 19 clean rows come out.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+    "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+    "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+    "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+    "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+    "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+    "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+    "",
+    "print(\"rows:\", len(loans), \"duplicates:\", loans.duplicated().sum(), \"missing cells:\", loans.isna().sum().sum())",
+    "loans = loans.drop_duplicates().dropna()",
+    "print(\"clean rows:\", len(loans))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "rows: 21 duplicates: 1 missing cells: 1",
+    "clean rows: 19"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+        "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+        "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+        "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+        "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+        "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+        "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+        "",
+        "print(\"rows:\", len(loans), \"duplicates:\", loans.duplicated().sum(), \"missing cells:\", loans.isna().sum().sum())",
+        "loans = loans.drop_duplicates().dropna()",
+        "print(\"clean rows:\", len(loans))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows: 21 duplicates: 1 missing cells: 1",
+        "clean rows: 19"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Split, then fit",
+   "text": "Split before any learning, so the test rows stay unseen (1.4): 30% of the clean rows are kept aside with random_state=42. Then fit: the model learns only from X_train and y_train. Here it is a decision tree with max_depth=2, small enough not to overfit 13 rows (1.5). The program prints how many rows each part got and the two answers the tree learnt to give. (How a tree works is Chapter 9.)",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+    "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+    "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+    "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+    "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+    "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+    "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "loans = loans.drop_duplicates().dropna()",
+    "X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+    "print(\"train rows:\", len(X_train), \"test rows:\", len(X_test))",
+    "model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)",
+    "print(\"the model answers:\", model.classes_.tolist())"
+   ],
+   "newLine": 15,
+   "answer": [
+    "train rows: 13 test rows: 6",
+    "the model answers: [0, 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+        "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+        "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+        "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+        "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+        "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+        "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "loans = loans.drop_duplicates().dropna()",
+        "X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "print(\"train rows:\", len(X_train), \"test rows:\", len(X_test))",
+        "model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)",
+        "print(\"the model answers:\", model.classes_.tolist())"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train rows: 13 test rows: 6",
+        "the model answers: [0, 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Evaluate against a baseline",
+   "text": "Evaluate on the test rows: accuracy, the share predicted right. A number alone means little, so compare it with a baseline (మూల ప్రమాణం), the simplest possible model: always say the most common answer of the training rows. If the model does not beat the baseline, it has learnt nothing useful. Here the tree gets 5 of 6 test applicants right; always saying the common answer gets only half.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+    "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+    "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+    "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+    "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+    "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+    "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "loans = loans.drop_duplicates().dropna()",
+    "X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+    "model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)",
+    "",
+    "model_acc = np.mean(model.predict(X_test) == y_test)",
+    "common = y_train.mode()[0]",
+    "baseline_acc = np.mean(y_test == common)",
+    "print(\"model accuracy:\", round(model_acc, 2))",
+    "print(\"baseline (always\", str(common) + \"):\", round(baseline_acc, 2))"
+   ],
+   "newLine": 19,
+   "answer": [
+    "model accuracy: 0.83",
+    "baseline (always 0): 0.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+        "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+        "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+        "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+        "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+        "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+        "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "loans = loans.drop_duplicates().dropna()",
+        "X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)",
+        "",
+        "model_acc = np.mean(model.predict(X_test) == y_test)",
+        "common = y_train.mode()[0]",
+        "baseline_acc = np.mean(y_test == common)",
+        "print(\"model accuracy:\", round(model_acc, 2))",
+        "print(\"baseline (always\", str(common) + \"):\", round(baseline_acc, 2))"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "model accuracy: 0.83",
+        "baseline (always 0): 0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Predict for new applicants",
+   "text": "The last step: predict for people the model has never seen. New rows must have the same columns, in the same order, as X. Two applicants come in: Ravi with credit score 580 and a big loan, Priya with credit score 790 and a small loan. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+    "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+    "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+    "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+    "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+    "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+    "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "loans = loans.drop_duplicates().dropna()",
+    "X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+    "model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)",
+    "",
+    "new = pd.DataFrame({\"credit_score\": [580, 790],",
+    "                    \"income_lakh\": [6.0, 15.0],",
+    "                    \"loan_lakh\": [25.0, 5.0]})",
+    "for name, answer in zip([\"Ravi\", \"Priya\"], model.predict(new)):",
+    "    print(name, \"defaults\" if answer == 1 else \"pays back\")"
+   ],
+   "newLine": 19,
+   "answer": [
+    "Ravi defaults",
+    "Priya pays back"
+   ],
+   "guess": {
+    "question": "What does the model say about Ravi (score 580) and Priya (score 790)?",
+    "options": [
+     "Ravi defaults, Priya pays back",
+     "Both pay back",
+     "Both default"
+    ],
+    "answer": 0,
+    "explain": "In the training rows, low credit scores defaulted far more often, and the tree's questions learnt that. Ravi's score is low, Priya's is high."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+        "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+        "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+        "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+        "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+        "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+        "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "loans = loans.drop_duplicates().dropna()",
+        "X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)",
+        "",
+        "new = pd.DataFrame({\"credit_score\": [580, 790],",
+        "                    \"income_lakh\": [6.0, 15.0],",
+        "                    \"loan_lakh\": [25.0, 5.0]})",
+        "for name, answer in zip([\"Ravi\", \"Priya\"], model.predict(new)):",
+        "    print(name, \"defaults\" if answer == 1 else \"pays back\")"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+        "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+        "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+        "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+        "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+        "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+        "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "loans = loans.drop_duplicates().dropna()",
+        "X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)",
+        "model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_train, y_train)",
+        "",
+        "new = pd.DataFrame({\"credit_score\": [580, 790],",
+        "                    \"income_lakh\": [6.0, 15.0],",
+        "                    \"loan_lakh\": [25.0, 5.0]})",
+        "for name, answer in zip([\"Ravi\", \"Priya\"], model.predict(new)):",
+        "    print(name, \"defaults\" if answer == 1 else \"pays back\")"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Ravi defaults",
+        "Priya pays back"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no baseline",
+   "text": "Sneha builds a churn model and is happy with test accuracy 0.80. But 80% of these Sitara Telecom customers stay anyway, so always saying stays scores 0.80 too: her model has learnt nothing. Without a baseline you cannot tell. The fix: put the baseline next to every score in the evaluate step, and only trust a model that clearly beats it. Line by line: the baseline is the most common training answer, and its accuracy is the share of test rows with that answer.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "y_train = pd.Series([0, 0, 1, 0, 0, 0, 0, 1, 0, 0])",
+    "y_test = pd.Series([0, 0, 0, 1, 0, 0, 0, 1, 0, 0])",
+    "model_pred = np.array([0, 0, 0, 0, 0, 1, 0, 1, 0, 0])",
+    "",
+    "print(\"model accuracy:\", np.mean(model_pred == y_test))",
+    "common = y_train.mode()[0]",
+    "print(\"baseline accuracy:\", np.mean(y_test == common))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "model accuracy: 0.8",
+    "baseline accuracy: 0.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "y_train = pd.Series([0, 0, 1, 0, 0, 0, 0, 1, 0, 0])",
+        "y_test = pd.Series([0, 0, 0, 1, 0, 0, 0, 1, 0, 0])",
+        "model_pred = np.array([0, 0, 0, 0, 0, 1, 0, 1, 0, 0])",
+        "",
+        "print(\"model accuracy:\", np.mean(model_pred == y_test))",
+        "common = y_train.mode()[0]",
+        "print(\"baseline accuracy:\", np.mean(y_test == common))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "model accuracy: 0.8",
+        "baseline accuracy: 0.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The ML workflow",
+   "text": "The machine learning workflow: question, load, clean, split, fit, evaluate (against a baseline), predict. The same order works for flat prices, churn, crop yields or UPI fraud; only the data and the model change. Writing it as one program, top to bottom, means anyone can run it again and get the same answer (random_state everywhere). Later chapters improve single steps: Chapter 2 the cleaning, Chapters 3 to 10 the models, Chapter 11 the evaluation.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+    "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+    "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+    "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+    "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+    "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+    "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "def workflow(table, columns, target):",
+    "    table = table.drop_duplicates().dropna()",
+    "    X_tr, X_te, y_tr, y_te = train_test_split(table[columns], table[target], test_size=0.3, random_state=42)",
+    "    model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_tr, y_tr)",
+    "    return model, np.mean(model.predict(X_te) == y_te)",
+    "",
+    "model, acc = workflow(loans, [\"credit_score\", \"loan_lakh\"], \"defaulted\")",
+    "print(\"test accuracy:\", round(acc, 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "test accuracy: 0.83"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [638, 554, 632, 716, 771, 612, 611, 753, 737, 739, 679,",
+        "                     748, 669, 672, 737, 593, 807, 603, 733, 741, 716],",
+        "    \"income_lakh\": [4.3, 5.2, 3.9, 18.5, None, 12.9, 18.5, 13.8, 10.2, 24.7, 9.4,",
+        "                    14.2, 10.9, 16.7, 18.6, 15.2, 9.3, 8.4, 14.7, 22.4, 18.5],",
+        "    \"loan_lakh\": [13.2, 27.9, 10.1, 18.1, 13.3, 30.0, 22.1, 20.6, 15.3, 15.5, 23.9,",
+        "                  28.4, 1.4, 19.6, 6.8, 13.5, 7.1, 2.2, 22.3, 18.0, 18.1],",
+        "    \"defaulted\": [1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0]})",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "def workflow(table, columns, target):",
+        "    table = table.drop_duplicates().dropna()",
+        "    X_tr, X_te, y_tr, y_te = train_test_split(table[columns], table[target], test_size=0.3, random_state=42)",
+        "    model = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X_tr, y_tr)",
+        "    return model, np.mean(model.predict(X_te) == y_te)",
+        "",
+        "model, acc = workflow(loans, [\"credit_score\", \"loan_lakh\"], \"defaulted\")",
+        "print(\"test accuracy:\", round(acc, 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test accuracy: 0.83"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The workflow: question, load, clean, split, fit, evaluate, predict, always in this order.",
+  "Clean before splitting: drop repeated rows and rows with missing values (Chapter 2 shows more).",
+  "Split before fitting, and fit on the training rows only.",
+  "Evaluate on the test rows and always next to a baseline: the average or the most common answer.",
+  "Predict for new rows with the same columns as X; set random_state so the program gives the same answer every run."
+ ],
+ "recap": [
+  "Every model, from flat prices to churn, follows the same seven steps.",
+  "A score means something only next to a baseline.",
+  "Write the whole workflow as one program you can run again from the top."
+ ]
+}

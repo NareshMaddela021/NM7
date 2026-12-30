@@ -35,23 +35,27 @@ check this by hand, with this table (add a row when you finish a lesson; keep it
 | 0.2 How a model learns | Features, label, cost (how wrong, as one number), training lowers the cost, test data |
 | 0.3 ML around you in India | Where ML is used; no code |
 | 0.4 Your tools | numpy arrays (`np.array`, `np.mean`, `+ - * /` and `** 2` on arrays), pandas, `import sklearn`, fit / predict |
-| 1.1 Features and labels | `X = df[[...]]` (a table), `y = df["..."]` (a column), rows are examples |
-| 1.2 Types of learning | Supervised, unsupervised, reinforcement (words only) |
-| 1.3 Regression vs classification | Number targets vs group targets |
-| 1.4 Train, validation and test split | `train_test_split(X, y, test_size=..., random_state=...)` |
-| 1.5 Overfitting and underfitting | Train score vs test score |
-| 1.6 Bias and variance | Too simple vs too sensitive (words and pictures) |
-| 1.7 The ML workflow | Load, clean, split, fit, evaluate, predict |
-| 2.1 First look at a dataset | `df.shape`, `df.info()`, `df.describe()`, `value_counts()` |
-| 2.2 Missing values | `isna().sum()`, `dropna()`, `fillna()`, `SimpleImputer` |
-| 2.3 Outliers | IQR rule, clipping |
-| 2.4 Encoding categories | `pd.get_dummies`, `OneHotEncoder` |
-| 2.5 Feature scaling | `(x - mean) / std`, `StandardScaler`, `MinMaxScaler`; fit on train only |
-| 2.6 Pipelines | `Pipeline([("scale", StandardScaler()), ("model", ...)])`, `ColumnTransformer` |
-| 2.7 Data leakage | Never let test rows or the answer into training |
-| 3.1 Line of best fit | `price = w * x + b`, `LinearRegression().fit(X, y)`, `coef_`, `intercept_`, `predict` |
-| 3.2 Cost function | Error = prediction - actual; MSE = mean of squared errors (`np.mean((pred - y) ** 2)`), `mean_squared_error` |
+| 1.1 Features and labels | Rows are examples; `X = df[[...]]` (a table) or `df.drop(columns="label")`, `y = df["..."]` (a column); `X.shape`; number features only for now; fit / predict with the same feature columns |
+| 1.2 Types of learning | Supervised (label given), unsupervised (no label; groups read and named by a person), reinforcement (rewards, running average); IDs are not features; a rule learned from labels (midpoint of two class means) |
+| 1.3 Regression vs classification | Number targets vs group targets (0/1 or text is classification); average miss `mean(abs(pred - y))` for regression, share right for classification; baselines: the mean and the most common class |
+| 1.4 Train, validation and test split | `train_test_split(X, y, test_size=..., random_state=..., stratify=y)`; fit on train only; choose on validation (two splits, 60/20/20); test once |
+| 1.5 Overfitting and underfitting | Train score vs test score; train/test MSE with `np.mean((pred - y) ** 2)`; accuracy `np.mean(pred == y)`; underfitting (both errors high) vs overfitting (big gap); baselines `y_train.mean()` / `y_train.mode()[0]`; `DecisionTreeRegressor/Classifier(max_depth=..., random_state=0)` as a complexity knob (how a tree works is Chapter 9) |
+| 1.6 Bias and variance | Bias = average prediction minus truth, variance = `np.var` of predictions over samples (`df.sample(frac=..., random_state=seed)`); MSE = bias squared + variance; more rows cure variance, a more flexible model or better features cure bias; averaging scores over several splits |
+| 1.7 The ML workflow | Question, load, clean (`drop_duplicates()`, `dropna()`), split, fit, evaluate against a baseline, predict new rows built as a DataFrame with X's columns; refit on all clean rows; workflow as a function |
+| 2.1 First look at a dataset | `df.shape`, `head()`, `df.info()` (Dtype, Non-Null Count), `df.describe()` (rows by name, `.loc["min", col]`), `value_counts(normalize=True)`, `count()`, class balance |
+| 2.2 Missing values | `isna().sum()`, `dropna()` / `dropna(subset=[target])`, `fillna()` (median for numbers, `mode()[0]` for text, group median with `groupby().transform("median")`), `SimpleImputer(strategy="mean"/"median"/"most_frequent")` with `statistics_`, fit on train and transform test |
+| 2.3 Outliers | `quantile(0.25/0.75)`, IQR, fences Q1 - 1.5 IQR and Q3 + 1.5 IQR, masks with `|` and `&`, fix, drop or `clip(lower, upper)`, fences learned on train |
+| 2.4 Encoding categories | `pd.get_dummies(df, columns=[...], dtype=int, drop_first=True)`, `reindex(columns=..., fill_value=0)`, `OneHotEncoder(handle_unknown="ignore", sparse_output=False, drop="first")` with `categories_` and `get_feature_names_out()`, `np.hstack` of number and encoded columns; why numbering categories 1, 2, 3 is wrong |
+| 2.5 Feature scaling | `(x - mean) / std` with `np.std`, `StandardScaler` (`mean_`, `scale_`), `MinMaxScaler` (`data_min_`, `data_max_`), fit / transform / `fit_transform`, fit on train only, transform test and new rows |
+| 2.6 Pipelines | `Pipeline([(name, step), ..., ("model", ...)])`, `named_steps`, `ColumnTransformer` (`remainder`, `get_feature_names_out`, `named_transformers_`), `OneHotEncoder(handle_unknown="ignore")`, a Pipeline as a ColumnTransformer step, `select_dtypes` |
+| 2.7 Data leakage | Target leakage (known at prediction time?), a near-perfect correlation as a warning sign, `duplicated()` / `drop_duplicates()` before the split, fit every step on the training rows only (Pipeline), counting test rows also in train with `merge` |
+| 3.1 Line of best fit | `price = w * x + b` (slope, intercept); `LinearRegression().fit(X, y)` with X a table (`df[[...]]` or `reshape(-1, 1)`); `coef_[0]`, `intercept_`; `predict` on a DataFrame with the same columns |
+| 3.2 Cost function | Error = prediction - actual; MSE = `np.mean((pred - y) ** 2)` (no 1/2); `mean_squared_error(y_true, y_pred)`; the cost as a bowl over w; train vs test MSE; a mean-price baseline |
 | 3.3 Gradient descent | Gradients `dw`, `db`; update with a learning rate; iterations; stopping when the cost settles; scaling first; `SGDRegressor(random_state=0)` in a Pipeline |
+| 3.4 Multiple linear regression | several columns in X; `zip(cols, coef_)` (one weight per column, others held fixed); compare weights only after `StandardScaler` (`named_steps`); locality through `pd.get_dummies` or `OneHotEncoder` in a `ColumnTransformer`; choosing features by test MSE |
+| 3.5 Polynomial regression | x squared as a new column (`np.column_stack([x, x ** 2])`), `PolynomialFeatures(degree=d, include_bias=False)`, `get_feature_names_out`, interaction terms, `Pipeline([PolynomialFeatures, LinearRegression])`, choosing the degree on validation/test rows, high degrees overfit and go wild outside the data |
+| 3.6 Assumptions and residuals | Residual = actual - predicted (opposite sign of the 3.2 error); outliers by abs(residual) > 2 * std; the five assumptions (linearity, independent errors, constant spread, roughly normal residuals, no near-copy features); smile/funnel checks; `df[cols].corr()` for multicollinearity; grouping residuals by an unused feature |
+| 3.7 Regression metrics | MAE, MSE, RMSE (`np.sqrt`), R squared (1 - ss_res / ss_tot), adjusted R squared, MAPE; `mean_absolute_error`, `mean_squared_error`, `r2_score`, `mean_absolute_percentage_error`, `model.score`; a mean-price baseline from the training rows; report on test rows |
 
 Conventions every lesson keeps (3.3 depends on them):
 
@@ -59,6 +63,9 @@ Conventions every lesson keeps (3.3 depends on them):
   `dw = 2 * np.mean(error * x)` and `db = 2 * np.mean(error)` with `error = w * x + b - y`. 3.2 must define the cost
   this way.
 - In hand-written examples the area is in thousands of square feet (`x = area_sqft / 1000`) so the numbers stay small.
+- pandas 3 (also in the browser) gives text columns the dtype `str`, not `object`: never test `dtype == object`; use
+  `pd.api.types.is_numeric_dtype`.
+- In a generated `sms.csv`, quote any text that contains a comma, or `pd.read_csv` fails.
 - A model or split that shuffles always gets `random_state` (0 in examples, 42 for `train_test_split` in assignments,
   or what the task says).
 

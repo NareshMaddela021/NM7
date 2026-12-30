@@ -1,0 +1,531 @@
+{
+ "id": "ml-3-7",
+ "course": "ml",
+ "chapter": 3,
+ "n": 7,
+ "title": "Regression metrics",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student measures a regression model with MAE, MSE, RMSE, R squared, adjusted R squared and MAPE, on test rows and next to a baseline, and picks the metric that matches the cost of a miss.",
+ "words": [
+  {
+   "te": "కొలమానం",
+   "en": "metric",
+   "meaning": "One number that sums up how good a model's predictions are."
+  },
+  {
+   "te": "సగటు పరమ దోషం",
+   "en": "mean absolute error (MAE)",
+   "meaning": "The mean of the sizes of the misses, in the target's unit."
+  },
+  {
+   "te": "వర్గ సగటు మూల దోషం",
+   "en": "root mean squared error",
+   "meaning": "RMSE: the square root of the MSE; in the target's unit and big misses count more."
+  },
+  {
+   "te": "నిర్ణయ గుణకం",
+   "en": "R squared",
+   "meaning": "1 - ss_res / ss_tot: the share of the differences in the target that the model explains."
+  },
+  {
+   "te": "పోలిక కోసం సాధారణ అంచనా",
+   "en": "baseline",
+   "meaning": "The simplest guess, like the mean price for every flat, that a model must beat."
+  },
+  {
+   "te": "సగటు శాతం దోషం",
+   "en": "MAPE",
+   "meaning": "Mean absolute percentage error: the typical miss as a percent of the true value."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "How good is the model, in one number?",
+   "text": "A model has been trained; now you must say how good it is. Look at the misses one flat at a time: 3 lakh too high here, 4 too low there. Nobody can compare two models by reading lists of misses, so we sum them up in one number, a metric. Which number depends on the question: how far off on average, how bad are the worst misses, or how much better than a plain guess? This lesson answers each one. The program lists the misses, actual - predicted.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: real price and the model's price, in lakh",
+    "y = np.array([42, 55, 61, 78, 90, 104])",
+    "pred = np.array([45, 52, 63, 74, 92, 103])",
+    "miss = y - pred",
+    "for yi, p, m in zip(y, pred, miss):",
+    "    print(\"actual\", yi, \"predicted\", p, \"miss\", m)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "actual 42 predicted 45 miss -3",
+    "actual 55 predicted 52 miss 3",
+    "actual 61 predicted 63 miss -2",
+    "actual 78 predicted 74 miss 4",
+    "actual 90 predicted 92 miss -2",
+    "actual 104 predicted 103 miss 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: real price and the model's price, in lakh",
+        "y = np.array([42, 55, 61, 78, 90, 104])",
+        "pred = np.array([45, 52, 63, 74, 92, 103])",
+        "miss = y - pred",
+        "for yi, p, m in zip(y, pred, miss):",
+        "    print(\"actual\", yi, \"predicted\", p, \"miss\", m)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "actual 42 predicted 45 miss -3",
+        "actual 55 predicted 52 miss 3",
+        "actual 61 predicted 63 miss -2",
+        "actual 78 predicted 74 miss 4",
+        "actual 90 predicted 92 miss -2",
+        "actual 104 predicted 103 miss 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "MAE, MSE and RMSE",
+   "text": "Line by line. MAE (mean absolute error): np.abs makes each miss a size, np.mean averages: 2.5 lakh off on a typical flat. MSE (3.2): square each miss, then average; its unit is lakh squared, hard to read. RMSE: the square root of MSE, back in lakh. RMSE is never below MAE, because squaring makes the bigger misses count more. Used for: a flat valuation tool says it is off by about 3 lakh.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: real price and the model's price, in lakh",
+    "y = np.array([42, 55, 61, 78, 90, 104])",
+    "pred = np.array([45, 52, 63, 74, 92, 103])",
+    "miss = y - pred",
+    "mae = np.mean(np.abs(miss))",
+    "mse = np.mean(miss ** 2)",
+    "rmse = np.sqrt(mse)",
+    "print(\"MAE:\", round(mae, 2))",
+    "print(\"MSE:\", round(mse, 2))",
+    "print(\"RMSE:\", round(rmse, 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "MAE: 2.5",
+    "MSE: 7.17",
+    "RMSE: 2.68"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: real price and the model's price, in lakh",
+        "y = np.array([42, 55, 61, 78, 90, 104])",
+        "pred = np.array([45, 52, 63, 74, 92, 103])",
+        "miss = y - pred",
+        "mae = np.mean(np.abs(miss))",
+        "mse = np.mean(miss ** 2)",
+        "rmse = np.sqrt(mse)",
+        "print(\"MAE:\", round(mae, 2))",
+        "print(\"MSE:\", round(mse, 2))",
+        "print(\"RMSE:\", round(rmse, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "MAE: 2.5",
+        "MSE: 7.17",
+        "RMSE: 2.68"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "R squared: better than guessing the mean?",
+   "text": "R squared compares the model with the laziest guess: the mean price for every flat. ss_tot is how wrong that guess is (sum of squared misses), ss_res how wrong the model is. R2 = 1 - ss_res / ss_tot is the share of the price differences the model explains: 1 is perfect, 0 is no better than the mean, and on new data it can even go below 0. It has no unit, so it works for prices, yields or bills alike.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: real price and the model's price, in lakh",
+    "y = np.array([42, 55, 61, 78, 90, 104])",
+    "pred = np.array([45, 52, 63, 74, 92, 103])",
+    "ss_res = np.sum((y - pred) ** 2)",
+    "ss_tot = np.sum((y - np.mean(y)) ** 2)",
+    "print(\"ss_res:\", ss_res, \"ss_tot:\", round(ss_tot, 1))",
+    "print(\"R2:\", round(1 - ss_res / ss_tot, 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "ss_res: 43 ss_tot: 2693.3",
+    "R2: 0.984"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: real price and the model's price, in lakh",
+        "y = np.array([42, 55, 61, 78, 90, 104])",
+        "pred = np.array([45, 52, 63, 74, 92, 103])",
+        "ss_res = np.sum((y - pred) ** 2)",
+        "ss_tot = np.sum((y - np.mean(y)) ** 2)",
+        "print(\"ss_res:\", ss_res, \"ss_tot:\", round(ss_tot, 1))",
+        "print(\"R2:\", round(1 - ss_res / ss_tot, 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ss_res: 43 ss_tot: 2693.3",
+        "R2: 0.984"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: scikit-learn's metrics on test rows",
+   "text": "Worked example on a flats table. Split (1.4), fit on the training rows, predict the test rows, and let sklearn.metrics do the sums: mean_absolute_error, mean_squared_error (take np.sqrt for RMSE) and r2_score. Always pass the true values first. model.score(X_test, y_test) gives the same R2. Score on test rows: the model has not seen them, so the numbers say how it will do on new flats in Kaveri Nagar or Station Road.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1850, 1950],",
+    "    \"price_lakh\": [38, 46, 50, 61, 64, 72, 75, 86, 92, 96, 108, 110],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)",
+    "model = LinearRegression().fit(X_train, y_train)",
+    "pred = model.predict(X_test)",
+    "print(\"MAE:\", round(mean_absolute_error(y_test, pred), 2))",
+    "print(\"RMSE:\", round(np.sqrt(mean_squared_error(y_test, pred)), 2))",
+    "print(\"R2:\", round(r2_score(y_test, pred), 3))",
+    "print(\"score:\", round(model.score(X_test, y_test), 3))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "MAE: 2.2",
+    "RMSE: 2.28",
+    "R2: 0.987",
+    "score: 0.987"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1850, 1950],",
+        "    \"price_lakh\": [38, 46, 50, 61, 64, 72, 75, 86, 92, 96, 108, 110],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)",
+        "model = LinearRegression().fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "print(\"MAE:\", round(mean_absolute_error(y_test, pred), 2))",
+        "print(\"RMSE:\", round(np.sqrt(mean_squared_error(y_test, pred)), 2))",
+        "print(\"R2:\", round(r2_score(y_test, pred), 3))",
+        "print(\"score:\", round(model.score(X_test, y_test), 3))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "MAE: 2.2",
+        "RMSE: 2.28",
+        "R2: 0.987",
+        "score: 0.987"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Even misses or one big miss?",
+   "text": "Two models price the same six flats. Model A misses every flat by 4 lakh. Model B gets five flats exactly right and misses one by 20 lakh. Read the code and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "miss_a = np.array([4, -4, 4, -4, 4, -4])",
+    "miss_b = np.array([0, 0, 0, 0, 0, 20])",
+    "for name, m in [(\"A\", miss_a), (\"B\", miss_b)]:",
+    "    mae = np.mean(np.abs(m))",
+    "    rmse = np.sqrt(np.mean(m ** 2))",
+    "    print(name, \"MAE\", round(mae, 2), \"RMSE\", round(rmse, 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "A MAE 4.0 RMSE 4.0",
+    "B MAE 3.33 RMSE 8.16"
+   ],
+   "guess": {
+    "question": "Which model has the lower RMSE?",
+    "options": [
+     "A: its misses are all small",
+     "B: it is exactly right on five flats",
+     "They are the same"
+    ],
+    "answer": 0,
+    "explain": "B has the lower MAE (3.33 against 4), but squaring makes its one 20 lakh miss count 400, so its RMSE is 8.16 against 4. Pick RMSE when one big miss hurts more than many small ones, MAE when every lakh counts the same."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "miss_a = np.array([4, -4, 4, -4, 4, -4])",
+        "miss_b = np.array([0, 0, 0, 0, 0, 20])",
+        "for name, m in [(\"A\", miss_a), (\"B\", miss_b)]:",
+        "    mae = np.mean(np.abs(m))",
+        "    rmse = np.sqrt(np.mean(m ** 2))",
+        "    print(name, \"MAE\", round(mae, 2), \"RMSE\", round(rmse, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "miss_a = np.array([4, -4, 4, -4, 4, -4])",
+        "miss_b = np.array([0, 0, 0, 0, 0, 20])",
+        "for name, m in [(\"A\", miss_a), (\"B\", miss_b)]:",
+        "    mae = np.mean(np.abs(m))",
+        "    rmse = np.sqrt(np.mean(m ** 2))",
+        "    print(name, \"MAE\", round(mae, 2), \"RMSE\", round(rmse, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A MAE 4.0 RMSE 4.0",
+        "B MAE 3.33 RMSE 8.16"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: scoring on the training rows",
+   "text": "Kiran fits a degree 7 curve (3.5) and reports R2 on the rows it learned from: 1.0, a perfect model! On the test rows the same model is far worse, its R2 even below 0, worse than guessing the mean. Training metrics only say how well the model memorised. The fix: always report metrics on test rows (or validation rows while choosing), and compare with the mean-price baseline.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import r2_score",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import PolynomialFeatures",
+    "",
+    "r = np.random.RandomState(0)",
+    "x = np.linspace(0.6, 2.0, 12).reshape(-1, 1)",
+    "y = 30 - 20 * x[:, 0] + 34 * x[:, 0] ** 2 + r.normal(0, 3, 12)",
+    "train, test = np.arange(12) % 3 != 0, np.arange(12) % 3 == 0",
+    "m = Pipeline([(\"poly\", PolynomialFeatures(degree=7, include_bias=False)), (\"lin\", LinearRegression())])",
+    "m.fit(x[train], y[train])",
+    "print(\"train R2:\", round(r2_score(y[train], m.predict(x[train])), 3))",
+    "print(\"test R2:\", round(r2_score(y[test], m.predict(x[test])), 3))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "train R2: 1.0",
+    "test R2: -8.571"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import r2_score",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "r = np.random.RandomState(0)",
+        "x = np.linspace(0.6, 2.0, 12).reshape(-1, 1)",
+        "y = 30 - 20 * x[:, 0] + 34 * x[:, 0] ** 2 + r.normal(0, 3, 12)",
+        "train, test = np.arange(12) % 3 != 0, np.arange(12) % 3 == 0",
+        "m = Pipeline([(\"poly\", PolynomialFeatures(degree=7, include_bias=False)), (\"lin\", LinearRegression())])",
+        "m.fit(x[train], y[train])",
+        "print(\"train R2:\", round(r2_score(y[train], m.predict(x[train])), 3))",
+        "print(\"test R2:\", round(r2_score(y[test], m.predict(x[test])), 3))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train R2: 1.0",
+        "test R2: -8.571"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Regression metrics",
+   "text": "Regression metrics sum up the misses. MAE: typical miss in the target's unit, easy to explain. RMSE: also in that unit, punishes big misses more. MSE: what training lowers. R squared: share of the differences explained, 1 is perfect, 0 is the mean guess. MAPE: the typical miss in percent of the true value (sklearn returns a fraction). Pick the one that matches what a miss costs, report it on test rows, next to a baseline.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import mean_absolute_percentage_error",
+    "",
+    "y = np.array([42, 55, 61, 78, 90, 104])",
+    "pred = np.array([45, 52, 63, 74, 92, 103])",
+    "by_hand = np.mean(np.abs(y - pred) / y) * 100",
+    "print(\"MAPE by hand:\", round(by_hand, 2), \"%\")",
+    "print(\"MAPE sklearn:\", round(mean_absolute_percentage_error(y, pred) * 100, 2), \"%\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "MAPE by hand: 4.03 %",
+    "MAPE sklearn: 4.03 %"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import mean_absolute_percentage_error",
+        "",
+        "y = np.array([42, 55, 61, 78, 90, 104])",
+        "pred = np.array([45, 52, 63, 74, 92, 103])",
+        "by_hand = np.mean(np.abs(y - pred) / y) * 100",
+        "print(\"MAPE by hand:\", round(by_hand, 2), \"%\")",
+        "print(\"MAPE sklearn:\", round(mean_absolute_percentage_error(y, pred) * 100, 2), \"%\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "MAPE by hand: 4.03 %",
+        "MAPE sklearn: 4.03 %"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "MAE = mean of abs(actual - predicted): the typical miss, in lakh.",
+  "MSE = mean of squared misses; RMSE = its square root, back in lakh, and big misses count more.",
+  "R squared = 1 - ss_res / ss_tot: the share explained; 0 means no better than the mean price.",
+  "Adjusted R squared charges for each feature; MAPE gives the miss in percent of the true price.",
+  "Report metrics on test rows, next to a baseline; choose the metric by what a miss costs."
+ ],
+ "recap": [
+  "A metric sums up the misses in one number so models can be compared.",
+  "MAE and RMSE are in the target's unit; R squared and MAPE have no unit.",
+  "In scikit-learn: mean_absolute_error, mean_squared_error, r2_score, mean_absolute_percentage_error; true values first, on test rows."
+ ]
+}

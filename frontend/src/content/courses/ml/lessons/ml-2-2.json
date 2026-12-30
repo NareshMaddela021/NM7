@@ -1,0 +1,490 @@
+{
+ "id": "ml-2-2",
+ "course": "ml",
+ "chapter": 2,
+ "n": 2,
+ "title": "Missing values",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student finds missing values with isna().sum(), drops rows with dropna(), fills gaps with fillna() and with SimpleImputer fitted on training rows only.",
+ "words": [
+  {
+   "te": "ఖాళీ విలువ",
+   "en": "missing value",
+   "meaning": "A cell with no value; pandas shows it as NaN (not a number)."
+  },
+  {
+   "te": "వరుసను తీసివేయడం",
+   "en": "dropping rows",
+   "meaning": "Removing every row that has an empty cell (dropna)."
+  },
+  {
+   "te": "ఖాళీని నింపడం",
+   "en": "imputation",
+   "meaning": "Putting a sensible value, like the median, into each empty cell."
+  },
+  {
+   "te": "మధ్యగతం",
+   "en": "median",
+   "meaning": "The middle value when the values are sorted; one very big value does not move it."
+  },
+  {
+   "te": "అతి సాధారణ విలువ",
+   "en": "most frequent value",
+   "meaning": "The value seen most often (the mode); the usual fill for a text column."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Holes in the table",
+   "text": "Real data has holes. An applicant skips the income field, a form loses a credit score. pandas reads an empty cell as NaN, a missing value. Most scikit-learn models stop with an error when they meet NaN, so gaps must be found first. isna() marks each empty cell True; sum() counts the Trues in each column. Here income_lakh has 2 gaps and credit_score has 1.",
+   "program": true,
+   "newLine": 10,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": [12.5, np.nan, 8.0, 20.2, np.nan, 14.0],",
+    "    \"credit_score\": [720, 650, np.nan, 800, 590, 700],",
+    "    \"defaulted\": [0, 1, 1, 0, 1, 0],",
+    "})",
+    "",
+    "print(loans)",
+    "print(loans.isna().sum())"
+   ],
+   "answer": [
+    "   income_lakh  credit_score  defaulted",
+    "0         12.5         720.0          0",
+    "1          NaN         650.0          1",
+    "2          8.0           NaN          1",
+    "3         20.2         800.0          0",
+    "4          NaN         590.0          1",
+    "5         14.0         700.0          0",
+    "income_lakh     2",
+    "credit_score    1",
+    "defaulted       0",
+    "dtype: int64"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": [12.5, np.nan, 8.0, 20.2, np.nan, 14.0],",
+        "    \"credit_score\": [720, 650, np.nan, 800, 590, 700],",
+        "    \"defaulted\": [0, 1, 1, 0, 1, 0],",
+        "})",
+        "",
+        "print(loans)",
+        "print(loans.isna().sum())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   income_lakh  credit_score  defaulted",
+        "0         12.5         720.0          0",
+        "1          NaN         650.0          1",
+        "2          8.0           NaN          1",
+        "3         20.2         800.0          0",
+        "4          NaN         590.0          1",
+        "5         14.0         700.0          0",
+        "income_lakh     2",
+        "credit_score    1",
+        "defaulted       0",
+        "dtype: int64"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Fix 1: drop the rows",
+   "text": "dropna() removes every row that has at least one empty cell. It is simple, but look at the cost: 6 rows become 3, half the data gone, although each dropped row had only one gap. dropna(subset=[\"defaulted\"]) drops only rows whose target is empty; that is always right, because a row without the answer cannot teach anything. For gaps in features, filling usually keeps more information.",
+   "program": true,
+   "newLine": 9,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": [12.5, np.nan, 8.0, 20.2, np.nan, 14.0],",
+    "    \"credit_score\": [720, 650, np.nan, 800, 590, 700],",
+    "    \"defaulted\": [0, 1, 1, 0, 1, 0],",
+    "})",
+    "",
+    "print(\"rows before:\", loans.shape[0])",
+    "print(\"after dropna():\", loans.dropna().shape[0])",
+    "print(\"after dropna(subset=['defaulted']):\", loans.dropna(subset=[\"defaulted\"]).shape[0])"
+   ],
+   "answer": [
+    "rows before: 6",
+    "after dropna(): 3",
+    "after dropna(subset=['defaulted']): 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": [12.5, np.nan, 8.0, 20.2, np.nan, 14.0],",
+        "    \"credit_score\": [720, 650, np.nan, 800, 590, 700],",
+        "    \"defaulted\": [0, 1, 1, 0, 1, 0],",
+        "})",
+        "",
+        "print(\"rows before:\", loans.shape[0])",
+        "print(\"after dropna():\", loans.dropna().shape[0])",
+        "print(\"after dropna(subset=['defaulted']):\", loans.dropna(subset=[\"defaulted\"]).shape[0])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows before: 6",
+        "after dropna(): 3",
+        "after dropna(subset=['defaulted']): 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Fix 2: fill the gaps",
+   "text": "fillna(value) puts value into every empty cell and returns a new column, so assign it back. Line by line: median() of income skips the gaps and gives 13.25; fillna puts 13.25 into both gaps. For a text column like plan, fill with the most frequent value: mode()[0] is prepaid here. Now no row is lost and no cell is empty.",
+   "program": true,
+   "newLine": 8,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "df = pd.DataFrame({",
+    "    \"income_lakh\": [12.5, np.nan, 8.0, 20.2, np.nan, 14.0],",
+    "    \"plan\": [\"prepaid\", None, \"postpaid\", \"prepaid\", \"prepaid\", None],",
+    "})",
+    "",
+    "median = df[\"income_lakh\"].median()",
+    "df[\"income_lakh\"] = df[\"income_lakh\"].fillna(median)",
+    "common = df[\"plan\"].mode()[0]",
+    "df[\"plan\"] = df[\"plan\"].fillna(common)",
+    "print(\"median:\", median, \"most frequent:\", common)",
+    "print(df)",
+    "print(\"gaps left:\", df.isna().sum().sum())"
+   ],
+   "answer": [
+    "median: 13.25 most frequent: prepaid",
+    "   income_lakh      plan",
+    "0        12.50   prepaid",
+    "1        13.25   prepaid",
+    "2         8.00  postpaid",
+    "3        20.20   prepaid",
+    "4        13.25   prepaid",
+    "5        14.00   prepaid",
+    "gaps left: 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "df = pd.DataFrame({",
+        "    \"income_lakh\": [12.5, np.nan, 8.0, 20.2, np.nan, 14.0],",
+        "    \"plan\": [\"prepaid\", None, \"postpaid\", \"prepaid\", \"prepaid\", None],",
+        "})",
+        "",
+        "median = df[\"income_lakh\"].median()",
+        "df[\"income_lakh\"] = df[\"income_lakh\"].fillna(median)",
+        "common = df[\"plan\"].mode()[0]",
+        "df[\"plan\"] = df[\"plan\"].fillna(common)",
+        "print(\"median:\", median, \"most frequent:\", common)",
+        "print(df)",
+        "print(\"gaps left:\", df.isna().sum().sum())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "median: 13.25 most frequent: prepaid",
+        "   income_lakh      plan",
+        "0        12.50   prepaid",
+        "1        13.25   prepaid",
+        "2         8.00  postpaid",
+        "3        20.20   prepaid",
+        "4        13.25   prepaid",
+        "5        14.00   prepaid",
+        "gaps left: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Mean or median?",
+   "text": "One applicant earns 95 lakh a year; the others earn 8 to 15. One income is missing. Read the code and guess which fill looks like a typical applicant.",
+   "program": true,
+   "newLine": 4,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "income = pd.Series([9.0, 12.0, 8.5, 95.0, 11.0, 14.5, np.nan])",
+    "print(\"mean fill:\", round(income.mean(), 2))",
+    "print(\"median fill:\", income.median())"
+   ],
+   "guess": {
+    "question": "Which value is the better guess for the missing income?",
+    "options": [
+     "The mean, because it uses every income",
+     "The median, because the 95 lakh income does not pull it",
+     "Both are the same here"
+    ],
+    "answer": 1,
+    "explain": "The mean is about 25 lakh, higher than five of the six real incomes, because 95 pulls it up. The median, 11.5, looks like a normal applicant. Skewed money columns are filled with the median."
+   },
+   "answer": [
+    "mean fill: 25.0",
+    "median fill: 11.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "income = pd.Series([9.0, 12.0, 8.5, 95.0, 11.0, 14.5, np.nan])",
+        "print(\"mean fill:\", round(income.mean(), 2))",
+        "print(\"median fill:\", income.median())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "income = pd.Series([9.0, 12.0, 8.5, 95.0, 11.0, 14.5, np.nan])",
+        "print(\"mean fill:\", round(income.mean(), 2))",
+        "print(\"median fill:\", income.median())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean fill: 25.0",
+        "median fill: 11.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: filling with 0",
+   "text": "Meena fills the missing areas with 0 because it is quick. But no flat has 0 square feet: the model now believes some flats are tiny and cheap, and the mean area falls from 1100 to 733. A gap means unknown, not zero. The fix: fill with the median (or drop the row), so the filled value looks like a real flat.",
+   "program": true,
+   "newLine": 5,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "area = pd.Series([900.0, np.nan, 1300.0, 1100.0, np.nan, 1100.0])",
+    "",
+    "print(\"mean with 0 fill:\", round(area.fillna(0).mean(), 1))",
+    "print(\"mean with median fill:\", round(area.fillna(area.median()).mean(), 1))"
+   ],
+   "answer": [
+    "mean with 0 fill: 733.3",
+    "mean with median fill: 1100.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "area = pd.Series([900.0, np.nan, 1300.0, 1100.0, np.nan, 1100.0])",
+        "",
+        "print(\"mean with 0 fill:\", round(area.fillna(0).mean(), 1))",
+        "print(\"mean with median fill:\", round(area.fillna(area.median()).mean(), 1))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean with 0 fill: 733.3",
+        "mean with median fill: 1100.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "SimpleImputer: fit on train, fill both",
+   "text": "SimpleImputer is scikit-learn's filler: strategy=\"mean\", \"median\" or \"most_frequent\". fit learns one value per column and keeps it in statistics_; transform fills the gaps. Learn the values from the training rows only, then fill the test rows with the same values: test rows stand for future data, which you never see while training. transform returns a numpy array with no NaN left.",
+   "program": true,
+   "newLine": 13,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": [12.5, np.nan, 8.0, 20.2, np.nan, 14.0, 9.5, 11.0],",
+    "    \"credit_score\": [720, 650, np.nan, 800, 590, 700, 610, np.nan],",
+    "    \"defaulted\": [0, 1, 1, 0, 1, 0, 1, 0],",
+    "})",
+    "X = loans[[\"income_lakh\", \"credit_score\"]]",
+    "y = loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)",
+    "imputer = SimpleImputer(strategy=\"median\")",
+    "imputer.fit(X_train)",
+    "print(\"learned medians:\", imputer.statistics_)",
+    "print(imputer.transform(X_test))"
+   ],
+   "answer": [
+    "learned medians: [ 13.25 700.  ]",
+    "[[  9.5 610. ]",
+    " [  8.  700. ]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": [12.5, np.nan, 8.0, 20.2, np.nan, 14.0, 9.5, 11.0],",
+        "    \"credit_score\": [720, 650, np.nan, 800, 590, 700, 610, np.nan],",
+        "    \"defaulted\": [0, 1, 1, 0, 1, 0, 1, 0],",
+        "})",
+        "X = loans[[\"income_lakh\", \"credit_score\"]]",
+        "y = loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)",
+        "imputer = SimpleImputer(strategy=\"median\")",
+        "imputer.fit(X_train)",
+        "print(\"learned medians:\", imputer.statistics_)",
+        "print(imputer.transform(X_test))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "learned medians: [ 13.25 700.  ]",
+        "[[  9.5 610. ]",
+        " [  8.  700. ]]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "pandas reads an empty cell as NaN; most scikit-learn models stop on NaN.",
+  "isna().sum() counts the gaps in each column.",
+  "dropna() drops rows with any gap; dropna(subset=[target]) drops only rows without the answer.",
+  "fillna(value) fills gaps: the median for skewed numbers, the most frequent value for text. Never 0 by habit.",
+  "SimpleImputer(strategy=...) learns the fill values with fit on the training rows and fills any rows with transform."
+ ],
+ "recap": [
+  "Find the gaps with isna().sum(), then drop or fill.",
+  "Drop rows missing the target; fill gaps in features with the median or the most frequent value.",
+  "Fit the imputer on training rows only and use transform on the test rows."
+ ]
+}

@@ -1,0 +1,514 @@
+{
+ "id": "ml-2-1",
+ "course": "ml",
+ "chapter": 2,
+ "n": 1,
+ "title": "First look at a dataset",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student looks at a new dataset before modelling: shape, info(), describe() and value_counts(), and reads from them the size, types, gaps, odd values and class balance.",
+ "words": [
+  {
+   "te": "డేటా మొదటి పరిశీలన",
+   "en": "exploratory data analysis",
+   "meaning": "Looking at a dataset's size, types, gaps and values before building any model."
+  },
+  {
+   "te": "ఆకారం",
+   "en": "shape",
+   "meaning": "How big a table is: (number of rows, number of columns)."
+  },
+  {
+   "te": "విలువ రకం",
+   "en": "data type",
+   "meaning": "What kind of values a column holds: whole numbers (int64), decimals (float64) or text (str)."
+  },
+  {
+   "te": "సంఖ్యా సారాంశం",
+   "en": "summary statistics",
+   "meaning": "count, mean, std, min, quartiles and max of a number column, as describe() prints them."
+  },
+  {
+   "te": "తరగతుల సమతుల్యత",
+   "en": "class balance",
+   "meaning": "How many rows each target group has, for example how many loans defaulted and how many were paid back."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Look before you train",
+   "text": "A doctor checks your pulse before any medicine. A data scientist looks at the data before any model. Here Priya has a small table of flats. head() shows the first rows, so she sees what one row looks like: one flat with its area, bedrooms, age, locality and price. shape tells her the size: 8 rows (flats) and 5 columns. Every later decision (how to split, which model, what to clean) starts from this first look, also called exploratory data analysis.",
+   "program": true,
+   "newLine": 10,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 1200, 900, 1500, 1100, 12000, 800, 1350],",
+    "    \"bedrooms\": [1, 2, 2, 3, 2, 3, 1, 3],",
+    "    \"age_years\": [3, 10, 6, 2, 15, 8, 20, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Lake View\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [38.0, 84.5, None, 104.0, 66.0, 92.0, 41.5, 86.0],",
+    "})",
+    "",
+    "print(flats.head(3))",
+    "print(\"shape:\", flats.shape)"
+   ],
+   "answer": [
+    "   area_sqft  bedrooms  age_years      locality  price_lakh",
+    "0        650         1          3  Station Road        38.0",
+    "1       1200         2         10     Lake View        84.5",
+    "2        900         2          6  Mango Garden         NaN",
+    "shape: (8, 5)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 1200, 900, 1500, 1100, 12000, 800, 1350],",
+        "    \"bedrooms\": [1, 2, 2, 3, 2, 3, 1, 3],",
+        "    \"age_years\": [3, 10, 6, 2, 15, 8, 20, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Lake View\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [38.0, 84.5, None, 104.0, 66.0, 92.0, 41.5, 86.0],",
+        "})",
+        "",
+        "print(flats.head(3))",
+        "print(\"shape:\", flats.shape)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   area_sqft  bedrooms  age_years      locality  price_lakh",
+        "0        650         1          3  Station Road        38.0",
+        "1       1200         2         10     Lake View        84.5",
+        "2        900         2          6  Mango Garden         NaN",
+        "shape: (8, 5)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "info(): types and gaps",
+   "text": "info() lists every column with its Non-Null Count (how many cells are filled) and its Dtype (the data type). int64 is whole numbers, float64 decimals, str text. Read it line by line: price_lakh has 7 non-null out of 8 entries, so one price is missing. locality is str, so it is text and a model cannot use it as it is (lesson 2.4). price_lakh is float64 because of the decimals and the empty cell.",
+   "program": true,
+   "newLine": 10,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 1200, 900, 1500, 1100, 12000, 800, 1350],",
+    "    \"bedrooms\": [1, 2, 2, 3, 2, 3, 1, 3],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Lake View\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [38.0, 84.5, None, 104.0, 66.0, 92.0, 41.5, 86.0],",
+    "})",
+    "",
+    "",
+    "flats.info()"
+   ],
+   "answer": [
+    "<class 'pandas.DataFrame'>",
+    "RangeIndex: 8 entries, 0 to 7",
+    "Data columns (total 4 columns):",
+    " #   Column      Non-Null Count  Dtype",
+    "---  ------      --------------  -----",
+    " 0   area_sqft   8 non-null      int64",
+    " 1   bedrooms    8 non-null      int64",
+    " 2   locality    8 non-null      str",
+    " 3   price_lakh  7 non-null      float64",
+    "dtypes: float64(1), int64(2), str(1)",
+    "memory usage: 388.0 bytes"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 1200, 900, 1500, 1100, 12000, 800, 1350],",
+        "    \"bedrooms\": [1, 2, 2, 3, 2, 3, 1, 3],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Lake View\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [38.0, 84.5, None, 104.0, 66.0, 92.0, 41.5, 86.0],",
+        "})",
+        "",
+        "",
+        "flats.info()"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "<class 'pandas.DataFrame'>",
+        "RangeIndex: 8 entries, 0 to 7",
+        "Data columns (total 4 columns):",
+        " #   Column      Non-Null Count  Dtype",
+        "---  ------      --------------  -----",
+        " 0   area_sqft   8 non-null      int64",
+        " 1   bedrooms    8 non-null      int64",
+        " 2   locality    8 non-null      str",
+        " 3   price_lakh  7 non-null      float64",
+        "dtypes: float64(1), int64(2), str(1)",
+        "memory usage: 388.0 bytes"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "describe(): numbers at a glance",
+   "text": "describe() gives summary statistics for every number column: count (filled cells), mean, std (spread), min, the quartiles 25%, 50% (the median) and 75%, and max. round(1) keeps it readable. Look at area_sqft: the median is about 1150 but the max is 12000, ten times a normal flat. That is almost surely 1200 typed with an extra zero. The count row of price_lakh is 7: the gap again. locality is not here: describe() skips text columns.",
+   "program": true,
+   "newLine": 9,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 1200, 900, 1500, 1100, 12000, 800, 1350],",
+    "    \"bedrooms\": [1, 2, 2, 3, 2, 3, 1, 3],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Lake View\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [38.0, 84.5, None, 104.0, 66.0, 92.0, 41.5, 86.0],",
+    "})",
+    "",
+    "print(flats.describe().round(1))"
+   ],
+   "answer": [
+    "       area_sqft  bedrooms  price_lakh",
+    "count        8.0       8.0         7.0",
+    "mean      2437.5       2.1        73.1",
+    "std       3874.2       0.8        25.5",
+    "min        650.0       1.0        38.0",
+    "25%        875.0       1.8        53.8",
+    "50%       1150.0       2.0        84.5",
+    "75%       1387.5       3.0        89.0",
+    "max      12000.0       3.0       104.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 1200, 900, 1500, 1100, 12000, 800, 1350],",
+        "    \"bedrooms\": [1, 2, 2, 3, 2, 3, 1, 3],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Lake View\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [38.0, 84.5, None, 104.0, 66.0, 92.0, 41.5, 86.0],",
+        "})",
+        "",
+        "print(flats.describe().round(1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "       area_sqft  bedrooms  price_lakh",
+        "count        8.0       8.0         7.0",
+        "mean      2437.5       2.1        73.1",
+        "std       3874.2       0.8        25.5",
+        "min        650.0       1.0        38.0",
+        "25%        875.0       1.8        53.8",
+        "50%       1150.0       2.0        84.5",
+        "75%       1387.5       3.0        89.0",
+        "max      12000.0       3.0       104.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How balanced is churn?",
+   "text": "Sitara Telecom wants to predict who will leave (churned = 1). value_counts() counts each value of a column; normalize=True turns the counts into shares. Read the code and guess before you see the output.",
+   "program": true,
+   "newLine": 8,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [48, 15, 69, 20, 35, 2, 36, 31, 51, 10],",
+    "    \"plan\": [\"postpaid\", \"prepaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"prepaid\"],",
+    "    \"churned\": [0, 0, 0, 1, 0, 0, 0, 0, 1, 0],",
+    "})",
+    "",
+    "print(churn[\"plan\"].value_counts())",
+    "print(churn[\"churned\"].value_counts(normalize=True))"
+   ],
+   "guess": {
+    "question": "A lazy model always answers stayed (0). On this table, how often is it right?",
+    "options": [
+     "About 50%, because there are two answers",
+     "80%, because 8 of the 10 customers stayed",
+     "20%, the share that left"
+    ],
+    "answer": 1,
+    "explain": "value_counts(normalize=True) shows 0.8 for 0 and 0.2 for 1. Always saying stayed is right for 8 of 10. That is why the class balance is part of the first look: a high score can mean nothing."
+   },
+   "answer": [
+    "plan",
+    "prepaid     6",
+    "postpaid    4",
+    "Name: count, dtype: int64",
+    "churned",
+    "0    0.8",
+    "1    0.2",
+    "Name: proportion, dtype: float64"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [48, 15, 69, 20, 35, 2, 36, 31, 51, 10],",
+        "    \"plan\": [\"postpaid\", \"prepaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"prepaid\"],",
+        "    \"churned\": [0, 0, 0, 1, 0, 0, 0, 0, 1, 0],",
+        "})",
+        "",
+        "print(churn[\"plan\"].value_counts())",
+        "print(churn[\"churned\"].value_counts(normalize=True))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [48, 15, 69, 20, 35, 2, 36, 31, 51, 10],",
+        "    \"plan\": [\"postpaid\", \"prepaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"prepaid\"],",
+        "    \"churned\": [0, 0, 0, 1, 0, 0, 0, 0, 1, 0],",
+        "})",
+        "",
+        "print(churn[\"plan\"].value_counts())",
+        "print(churn[\"churned\"].value_counts(normalize=True))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plan",
+        "prepaid     6",
+        "postpaid    4",
+        "Name: count, dtype: int64",
+        "churned",
+        "0    0.8",
+        "1    0.2",
+        "Name: proportion, dtype: float64"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting the mean",
+   "text": "Kiran skips describe() and reports the mean area. One typed area of 12000 pulls the mean to about 2440 sqft, bigger than every real flat in the table. The median, the 50% row of describe(), stays near 1150. The fix: always look at describe() first; when the mean and the median are far apart, or the max is far from the 75% row, check those rows before you train (lesson 2.3).",
+   "program": true,
+   "newLine": 4,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "area = pd.Series([650, 1200, 900, 1500, 1100, 12000, 800, 1350])",
+    "",
+    "print(\"mean:\", area.mean())",
+    "print(\"median:\", area.median())",
+    "print(\"75%:\", area.quantile(0.75), \"max:\", area.max())"
+   ],
+   "answer": [
+    "mean: 2437.5",
+    "median: 1150.0",
+    "75%: 1387.5 max: 12000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "area = pd.Series([650, 1200, 900, 1500, 1100, 12000, 800, 1350])",
+        "",
+        "print(\"mean:\", area.mean())",
+        "print(\"median:\", area.median())",
+        "print(\"75%:\", area.quantile(0.75), \"max:\", area.max())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean: 2437.5",
+        "median: 1150.0",
+        "75%: 1387.5 max: 12000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The first look: four calls",
+   "text": "A first look at a dataset is four calls. shape: how many rows and columns. info(): the type of each column and its filled cells. describe(): the range and the middle of every number column. value_counts(): the groups of a category column and of the target. Here on a lending app's loans: 10 rows, all numbers, no gaps, and 30% defaulted. Only after this do you split and train.",
+   "program": true,
+   "newLine": 8,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"age\": [26, 45, 26, 28, 22, 45, 53, 57, 58, 26],",
+    "    \"credit_score\": [653, 768, 550, 702, 588, 807, 621, 642, 769, 735],",
+    "    \"defaulted\": [1, 0, 1, 0, 0, 0, 1, 0, 0, 0],",
+    "})",
+    "",
+    "print(\"shape:\", loans.shape)",
+    "print(\"filled cells:\", loans.count().sum(), \"of\", loans.size)",
+    "print(loans[\"credit_score\"].describe()[[\"min\", \"50%\", \"max\"]])",
+    "print(loans[\"defaulted\"].value_counts(normalize=True))"
+   ],
+   "answer": [
+    "shape: (10, 3)",
+    "filled cells: 30 of 30",
+    "min    550.0",
+    "50%    677.5",
+    "max    807.0",
+    "Name: credit_score, dtype: float64",
+    "defaulted",
+    "0    0.7",
+    "1    0.3",
+    "Name: proportion, dtype: float64"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"age\": [26, 45, 26, 28, 22, 45, 53, 57, 58, 26],",
+        "    \"credit_score\": [653, 768, 550, 702, 588, 807, 621, 642, 769, 735],",
+        "    \"defaulted\": [1, 0, 1, 0, 0, 0, 1, 0, 0, 0],",
+        "})",
+        "",
+        "print(\"shape:\", loans.shape)",
+        "print(\"filled cells:\", loans.count().sum(), \"of\", loans.size)",
+        "print(loans[\"credit_score\"].describe()[[\"min\", \"50%\", \"max\"]])",
+        "print(loans[\"defaulted\"].value_counts(normalize=True))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shape: (10, 3)",
+        "filled cells: 30 of 30",
+        "min    550.0",
+        "50%    677.5",
+        "max    807.0",
+        "Name: credit_score, dtype: float64",
+        "defaulted",
+        "0    0.7",
+        "1    0.3",
+        "Name: proportion, dtype: float64"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Look at the data before any model: size, types, gaps, odd values and the target's balance.",
+  "df.shape is (rows, columns); df.head() shows the first rows.",
+  "df.info() shows each column's Dtype and Non-Null Count: a count below the rows means empty cells.",
+  "df.describe() gives count, mean, std, min, 25%, 50% (median), 75% and max of every number column; text columns are skipped.",
+  "value_counts() counts each value; normalize=True gives shares. Use it on category columns and on the target."
+ ],
+ "recap": [
+  "shape, info(), describe() and value_counts(): the four calls of a first look.",
+  "A max far above the 75% row, or a mean far from the median, points to an odd value.",
+  "Know the class balance before you judge any model's score."
+ ]
+}

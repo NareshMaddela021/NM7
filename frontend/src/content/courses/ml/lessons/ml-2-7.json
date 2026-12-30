@@ -1,0 +1,467 @@
+{
+ "id": "ml-2-7",
+ "course": "ml",
+ "chapter": 2,
+ "n": 7,
+ "title": "Data leakage",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student spots target leakage, copies across the split and preparation fitted before the split, and builds an honest workflow: drop copies, split first, fit every step on the training rows.",
+ "words": [
+  {
+   "te": "సమాచారం లీక్ అవ్వడం",
+   "en": "data leakage",
+   "meaning": "Information from the test rows or from the answer gets into training, so the test score looks better than real life."
+  },
+  {
+   "te": "సమాధానం నుంచి లీక్",
+   "en": "target leakage",
+   "meaning": "A feature that is known only after the answer, or is made from it, like stamp duty for a flat's price."
+  },
+  {
+   "te": "శిక్షణ-పరీక్ష కలగలుపు",
+   "en": "train-test contamination",
+   "meaning": "Test rows shape training: a scaler or imputer fitted on all rows, or copies on both sides of the split."
+  },
+  {
+   "te": "నకలు వరుసలు",
+   "en": "duplicate rows",
+   "meaning": "Rows that are exact copies of each other; drop them before splitting."
+  },
+  {
+   "te": "అంచనా వేసే సమయం",
+   "en": "prediction time",
+   "meaning": "The moment the model is used on a new case; every feature must be known by then."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The answer key under the question paper",
+   "text": "What it is: data leakage is when the answer, or the test rows, sneak into training. Why it matters: the test score looks great and the model fails on real new data. Meena adds stamp duty (line 9), a fee of 7% of the price paid at registration, after the sale. The loop (line 12) trains once on area only, then on area and stamp duty. The second error is 0.0: the column is the price in disguise. For an unsold flat there is no stamp duty yet. LinearRegression is the straight-line model from 0.4, used as a black box here; 3.1 shows how it draws its line.",
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300, 1100, 1600],",
+    "    \"price_lakh\": [36, 52, 61, 75, 84, 115, 50, 82, 64, 98]})",
+    "flats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07",
+    "y = flats[\"price_lakh\"]",
+    "tr, te = train_test_split(flats, test_size=0.3, random_state=0)",
+    "for cols in [[\"area_sqft\"], [\"area_sqft\", \"stamp_duty_lakh\"]]:",
+    "    m = LinearRegression().fit(tr[cols], tr[\"price_lakh\"])",
+    "    err = np.mean(np.abs(m.predict(te[cols]) - te[\"price_lakh\"]))",
+    "    print(cols, \"test error:\", round(err, 1))"
+   ],
+   "newLine": 8,
+   "program": true,
+   "answer": [
+    "['area_sqft'] test error: 4.5",
+    "['area_sqft', 'stamp_duty_lakh'] test error: 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300, 1100, 1600],",
+        "    \"price_lakh\": [36, 52, 61, 75, 84, 115, 50, 82, 64, 98]})",
+        "flats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07",
+        "y = flats[\"price_lakh\"]",
+        "tr, te = train_test_split(flats, test_size=0.3, random_state=0)",
+        "for cols in [[\"area_sqft\"], [\"area_sqft\", \"stamp_duty_lakh\"]]:",
+        "    m = LinearRegression().fit(tr[cols], tr[\"price_lakh\"])",
+        "    err = np.mean(np.abs(m.predict(te[cols]) - te[\"price_lakh\"]))",
+        "    print(cols, \"test error:\", round(err, 1))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['area_sqft'] test error: 4.5",
+        "['area_sqft', 'stamp_duty_lakh'] test error: 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Too good to be true? Check the correlations",
+   "text": "How to spot target leakage. A column made from the answer matches it almost perfectly. Line 9 lists each column's correlation with the price: area is strong (0.99) but stamp duty is exactly 1.0. A near-perfect match is a warning. Then ask the real question for every column: would I know this value at the moment I need the prediction? Area, yes. Stamp duty, no: it is paid after the price is fixed.",
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300, 1100, 1600],",
+    "    \"age_years\": [20, 3, 12, 8, 25, 1, 15, 6, 10, 4],",
+    "    \"price_lakh\": [36, 52, 61, 75, 84, 115, 50, 82, 64, 98]})",
+    "flats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07",
+    "r = flats.corr()[\"price_lakh\"].drop(\"price_lakh\")",
+    "print(r.round(2).to_dict())"
+   ],
+   "newLine": 7,
+   "program": true,
+   "answer": [
+    "{'area_sqft': 0.99, 'age_years': -0.46, 'stamp_duty_lakh': 1.0}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300, 1100, 1600],",
+        "    \"age_years\": [20, 3, 12, 8, 25, 1, 15, 6, 10, 4],",
+        "    \"price_lakh\": [36, 52, 61, 75, 84, 115, 50, 82, 64, 98]})",
+        "flats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07",
+        "r = flats.corr()[\"price_lakh\"].drop(\"price_lakh\")",
+        "print(r.round(2).to_dict())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'area_sqft': 0.99, 'age_years': -0.46, 'stamp_duty_lakh': 1.0}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Twins on both sides of the split",
+   "text": "Worked example 2: train-test contamination by copies. A property site lists the same flat twice. After a random split one copy can be in the training rows and its twin in the test rows (line 9 counts them with merge): the model is tested on a flat it has already seen. Line 12 is the fix: drop_duplicates() before the split, and the count falls to 0.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 800, 1500, 1200, 900],",
+    "    \"price_lakh\": [36, 52, 61, 75, 84, 115, 52, 84, 75, 50]})",
+    "def twins(table):",
+    "    train, test = train_test_split(table, test_size=0.4, random_state=0)",
+    "    return len(test.merge(train.drop_duplicates()))",
+    "print(\"copies:\", int(flats.duplicated().sum()))",
+    "print(\"test rows with a twin in train:\", twins(flats))",
+    "print(\"after drop_duplicates:\", twins(flats.drop_duplicates()))"
+   ],
+   "newLine": 9,
+   "program": true,
+   "answer": [
+    "copies: 3",
+    "test rows with a twin in train: 2",
+    "after drop_duplicates: 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 800, 1500, 1200, 900],",
+        "    \"price_lakh\": [36, 52, 61, 75, 84, 115, 52, 84, 75, 50]})",
+        "def twins(table):",
+        "    train, test = train_test_split(table, test_size=0.4, random_state=0)",
+        "    return len(test.merge(train.drop_duplicates()))",
+        "print(\"copies:\", int(flats.duplicated().sum()))",
+        "print(\"test rows with a twin in train:\", twins(flats))",
+        "print(\"after drop_duplicates:\", twins(flats.drop_duplicates()))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "copies: 3",
+        "test rows with a twin in train: 2",
+        "after drop_duplicates: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which column leaks?",
+   "text": "Worked example 3, a lending app. Each column's correlation with defaulted is printed. recovery_calls counts the calls the recovery team made to the borrower. Read the code and the numbers, and guess which column must be removed before training a model that decides on new loan applications.",
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": [12.0, 6.5, 20.1, 8.2, 15.4, 4.9, 9.8, 18.0],",
+    "    \"credit_score\": [780, 590, 810, 610, 700, 570, 640, 760],",
+    "    \"recovery_calls\": [0, 6, 0, 4, 0, 7, 1, 0],",
+    "    \"defaulted\": [0, 1, 0, 1, 0, 1, 0, 0]})",
+    "r = loans.corr()[\"defaulted\"].drop(\"defaulted\")",
+    "print(r.round(2).to_dict())"
+   ],
+   "newLine": 7,
+   "guess": {
+    "question": "Which column leaks the answer for a new applicant?",
+    "options": [
+     "credit_score: it is strongly linked to default",
+     "recovery_calls: those calls only happen after a borrower stops paying",
+     "income_lakh: it is the weakest column"
+    ],
+    "answer": 1,
+    "explain": "Credit score is known when the person applies, so it is a fair feature even though it is strong. Recovery calls exist only after the default, so a new applicant never has them: that is target leakage."
+   },
+   "program": true,
+   "answer": [
+    "{'income_lakh': -0.8, 'credit_score': -0.82, 'recovery_calls': 0.95}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": [12.0, 6.5, 20.1, 8.2, 15.4, 4.9, 9.8, 18.0],",
+        "    \"credit_score\": [780, 590, 810, 610, 700, 570, 640, 760],",
+        "    \"recovery_calls\": [0, 6, 0, 4, 0, 7, 1, 0],",
+        "    \"defaulted\": [0, 1, 0, 1, 0, 1, 0, 0]})",
+        "r = loans.corr()[\"defaulted\"].drop(\"defaulted\")",
+        "print(r.round(2).to_dict())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": [12.0, 6.5, 20.1, 8.2, 15.4, 4.9, 9.8, 18.0],",
+        "    \"credit_score\": [780, 590, 810, 610, 700, 570, 640, 760],",
+        "    \"recovery_calls\": [0, 6, 0, 4, 0, 7, 1, 0],",
+        "    \"defaulted\": [0, 1, 0, 1, 0, 1, 0, 0]})",
+        "r = loans.corr()[\"defaulted\"].drop(\"defaulted\")",
+        "print(r.round(2).to_dict())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'income_lakh': -0.8, 'credit_score': -0.82, 'recovery_calls': 0.95}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: preparing before splitting",
+   "text": "Arjun scales all rows (line 6) and only then splits. The scaler's mean (1185) already includes the test flats; fitted on the training flats only it is 1178.6, so every test flat is scaled a little differently. Every learnt step (imputer, scaler, encoder) leaks this way when it is fitted before the split. The fix: split first, then fit the preparation on the training rows, easiest with a Pipeline (2.6) whose fit only ever sees X_train.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "X = pd.DataFrame({\"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300, 1100, 1600]})",
+    "leaky = StandardScaler().fit(X)",
+    "X_train, X_test = train_test_split(X, test_size=0.3, random_state=0)",
+    "fair = StandardScaler().fit(X_train)",
+    "print(\"leaky mean:\", leaky.mean_[0], \"fair mean:\", round(fair.mean_[0], 1))",
+    "print(\"test flats, leaky:\", leaky.transform(X_test).round(2).ravel().tolist())",
+    "print(\"test flats, fair:\", fair.transform(X_test).round(2).ravel().tolist())"
+   ],
+   "newLine": 5,
+   "program": true,
+   "answer": [
+    "leaky mean: 1185.0 fair mean: 1178.6",
+    "test flats, leaky: [-0.53, -0.24, 0.9]",
+    "test flats, fair: [-0.45, -0.2, 0.82]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "X = pd.DataFrame({\"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300, 1100, 1600]})",
+        "leaky = StandardScaler().fit(X)",
+        "X_train, X_test = train_test_split(X, test_size=0.3, random_state=0)",
+        "fair = StandardScaler().fit(X_train)",
+        "print(\"leaky mean:\", leaky.mean_[0], \"fair mean:\", round(fair.mean_[0], 1))",
+        "print(\"test flats, leaky:\", leaky.transform(X_test).round(2).ravel().tolist())",
+        "print(\"test flats, fair:\", fair.transform(X_test).round(2).ravel().tolist())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "leaky mean: 1185.0 fair mean: 1178.6",
+        "test flats, leaky: [-0.53, -0.24, 0.9]",
+        "test flats, fair: [-0.45, -0.2, 0.82]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Data leakage",
+   "text": "Data leakage: anything the model could not know at prediction time gets into training, or the test rows shape training. Three guards: (1) drop features known only after the answer (target leakage); (2) drop duplicates, then split first; (3) fit every learnt step on the training rows only, in a Pipeline. With time data, also never train on the future (16.2). If a score looks too good to be true, look for a leak before you celebrate.",
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300, 1100, 1600, 800],",
+    "    \"age_years\": [20, 3, np.nan, 8, 25, 1, 15, np.nan, 10, 4, 3],",
+    "    \"price_lakh\": [36, 52, 61, 75, 84, 115, 50, 82, 64, 98, 52]})",
+    "flats = flats.drop_duplicates()",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+    "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")),",
+    "                 (\"model\", LinearRegression())]).fit(X_train, y_train)",
+    "err = np.mean(np.abs(pipe.predict(X_test) - y_test))",
+    "print(\"rows:\", len(flats), \"honest test error:\", round(err, 1))"
+   ],
+   "newLine": 11,
+   "program": true,
+   "answer": [
+    "rows: 10 honest test error: 1.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300, 1100, 1600, 800],",
+        "    \"age_years\": [20, 3, np.nan, 8, 25, 1, 15, np.nan, 10, 4, 3],",
+        "    \"price_lakh\": [36, 52, 61, 75, 84, 115, 50, 82, 64, 98, 52]})",
+        "flats = flats.drop_duplicates()",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+        "pipe = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")),",
+        "                 (\"model\", LinearRegression())]).fit(X_train, y_train)",
+        "err = np.mean(np.abs(pipe.predict(X_test) - y_test))",
+        "print(\"rows:\", len(flats), \"honest test error:\", round(err, 1))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows: 10 honest test error: 1.7"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Data leakage makes the test score better than the model will ever be on new data.",
+  "Target leakage: a feature known only after the answer (stamp duty, recovery calls). Ask: would I have this at prediction time?",
+  "A near-perfect correlation with the target or a near-zero test error is a warning sign, not a win.",
+  "Drop duplicate rows, then split, before anything learns from the data.",
+  "Fit every imputer, scaler and encoder on the training rows only; a Pipeline fitted on X_train does this for you."
+ ],
+ "recap": [
+  "Leakage is the answer key under the question paper: great marks, nothing learnt.",
+  "Remove features you would not have in time, drop copies, and split first.",
+  "Every learnt step fits on the training rows only; then the test score is honest."
+ ]
+}

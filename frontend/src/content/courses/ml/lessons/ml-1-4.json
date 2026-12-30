@@ -1,0 +1,530 @@
+{
+ "id": "ml-1-4",
+ "course": "ml",
+ "chapter": 1,
+ "n": 4,
+ "title": "Train, validation and test split",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student splits data with train_test_split (test_size, random_state, stratify), fits on the training rows, chooses on a validation part and judges once on the test rows.",
+ "words": [
+  {
+   "te": "శిక్షణ భాగం",
+   "en": "training set",
+   "meaning": "The rows the model learns from with fit."
+  },
+  {
+   "te": "సరిచూసే భాగం",
+   "en": "validation set",
+   "meaning": "Rows kept aside to choose between models or settings; not used for learning."
+  },
+  {
+   "te": "పరీక్ష భాగం",
+   "en": "test set",
+   "meaning": "Rows kept aside until the very end, for one honest score on unseen data."
+  },
+  {
+   "te": "యాదృచ్ఛిక విత్తనం",
+   "en": "random_state",
+   "meaning": "The seed of the shuffle: the same number gives the same split every run."
+  },
+  {
+   "te": "తరగతుల నిష్పత్తి కాపాడే విభజన",
+   "en": "stratified split",
+   "meaning": "A split made class by class, so each part keeps the same share of every class (stratify=y)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A model that memorises is useless",
+   "text": "Imagine a student who learns the answers of last year's paper by heart. On that paper she scores 100; on a new paper she cannot answer. A model can do the same. This tiny model just remembers the price of every flat it saw. On those flats it is perfect; for a new 1,100 sqft flat it has nothing to say. So we never judge a model on the rows it learned from. We keep some rows aside: the పరీక్ష భాగం (test set).",
+   "program": true,
+   "prompt": [
+    "seen = {650: 40, 800: 48, 1000: 60, 1200: 70, 1500: 86}",
+    "",
+    "def memory_model(area):",
+    "    return seen.get(area, \"no idea\")",
+    "",
+    "right = sum(memory_model(a) == p for a, p in seen.items())",
+    "print(\"right on flats it saw:\", right, \"of\", len(seen))",
+    "print(\"new flat of 1100 sqft:\", memory_model(1100))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "right on flats it saw: 5 of 5",
+    "new flat of 1100 sqft: no idea"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "seen = {650: 40, 800: 48, 1000: 60, 1200: 70, 1500: 86}",
+        "",
+        "def memory_model(area):",
+        "    return seen.get(area, \"no idea\")",
+        "",
+        "right = sum(memory_model(a) == p for a, p in seen.items())",
+        "print(\"right on flats it saw:\", right, \"of\", len(seen))",
+        "print(\"new flat of 1100 sqft:\", memory_model(1100))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "right on flats it saw: 5 of 5",
+        "new flat of 1100 sqft: no idea"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "train_test_split cuts the rows",
+   "text": "train_test_split (from sklearn.model_selection) shuffles the rows and cuts them in two: the శిక్షణ భాగం (training set) and the test set. test_size=0.3 keeps 30 percent for testing. random_state=0 is the seed of the shuffle: the same number gives the same rows every run. It returns four things, always in this order: X_train, X_test, y_train, y_test. Each row keeps its index, so you can see which flats went where.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1200, 1350, 1500, 1800],",
+    "    \"price_lakh\": [40, 44, 48, 55, 60, 65, 70, 79, 86, 101],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+    "print(\"train rows:\", sorted(X_train.index.tolist()))",
+    "print(\"test rows:\", sorted(X_test.index.tolist()))",
+    "print(\"shapes:\", X_train.shape, X_test.shape, y_train.shape, y_test.shape)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "train rows: [0, 1, 3, 5, 6, 7, 9]",
+    "test rows: [2, 4, 8]",
+    "shapes: (7, 1) (3, 1) (7,) (3,)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1200, 1350, 1500, 1800],",
+        "    \"price_lakh\": [40, 44, 48, 55, 60, 65, 70, 79, 86, 101],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+        "print(\"train rows:\", sorted(X_train.index.tolist()))",
+        "print(\"test rows:\", sorted(X_test.index.tolist()))",
+        "print(\"shapes:\", X_train.shape, X_test.shape, y_train.shape, y_test.shape)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train rows: [0, 1, 3, 5, 6, 7, 9]",
+        "test rows: [2, 4, 8]",
+        "shapes: (7, 1) (3, 1) (7,) (3,)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Fit on train, judge on test",
+   "text": "Worked example 1. The model learns only from the training rows: fit(X_train, y_train). Then it predicts both parts, and we work out the average miss of each. The test miss is the honest number: those flats played no part in the learning, just like flats that come to a property site tomorrow. Here the line is a little better on the rows it saw, as usual. LinearRegression is the straight-line model from 0.4, used as a black box here; 3.1 shows how it draws its line.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1200, 1350, 1500, 1800],",
+    "    \"price_lakh\": [40, 46, 47, 57, 59, 67, 69, 81, 84, 103],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+    "model = LinearRegression().fit(X_train, y_train)",
+    "train_miss = np.mean(np.abs(model.predict(X_train) - y_train))",
+    "test_miss = np.mean(np.abs(model.predict(X_test) - y_test))",
+    "print(\"train miss:\", round(train_miss, 2))",
+    "print(\"test miss:\", round(test_miss, 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "train miss: 1.37",
+    "test miss: 2.66"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1200, 1350, 1500, 1800],",
+        "    \"price_lakh\": [40, 46, 47, 57, 59, 67, 69, 81, 84, 103],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+        "model = LinearRegression().fit(X_train, y_train)",
+        "train_miss = np.mean(np.abs(model.predict(X_train) - y_train))",
+        "test_miss = np.mean(np.abs(model.predict(X_test) - y_test))",
+        "print(\"train miss:\", round(train_miss, 2))",
+        "print(\"test miss:\", round(test_miss, 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train miss: 1.37",
+        "test miss: 2.66"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A third part for choosing: validation",
+   "text": "Worked example 2. Often you must choose: which features, which model. If you choose by the test score, the test rows have helped build the model and its score is too kind. So cut a third part, the సరిచూసే భాగం (validation set). Split twice: first 20 percent for test, then 25 percent of the rest for validation, giving 60, 20 and 20 percent. Train on train, choose on validation, and open the test set only once at the end.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": list(range(600, 2000, 70)),",
+    "    \"price_lakh\": [round(0.055 * a + 3, 1) for a in range(600, 2000, 70)],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=42)",
+    "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=42)",
+    "print(\"all:\", len(X))",
+    "print(\"train:\", len(X_train), \"validation:\", len(X_val), \"test:\", len(X_test))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "all: 20",
+    "train: 12 validation: 4 test: 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": list(range(600, 2000, 70)),",
+        "    \"price_lakh\": [round(0.055 * a + 3, 1) for a in range(600, 2000, 70)],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=42)",
+        "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=42)",
+        "print(\"all:\", len(X))",
+        "print(\"train:\", len(X_train), \"validation:\", len(X_val), \"test:\", len(X_test))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "all: 20",
+        "train: 12 validation: 4 test: 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Same random_state, same rows?",
+   "text": "The program splits the same ten flats three times: twice with random_state=7 and once with random_state=8. Guess what the test rows look like before you see them.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "flats = pd.DataFrame({\"area_sqft\": range(600, 1600, 100), \"price_lakh\": range(35, 85, 5)})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "for rs in [7, 7, 8]:",
+    "    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=rs)",
+    "    print(\"random_state\", rs, \"test rows:\", sorted(X_test.index.tolist()))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "random_state 7 test rows: [0, 5, 8]",
+    "random_state 7 test rows: [0, 5, 8]",
+    "random_state 8 test rows: [6, 8, 9]"
+   ],
+   "guess": {
+    "question": "What happens to the test rows?",
+    "options": [
+     "All three splits pick different rows: it is random",
+     "Both random_state=7 splits pick the same rows; 8 picks other rows",
+     "All three pick the same rows"
+    ],
+    "answer": 1,
+    "explain": "random_state fixes the shuffle. The same number gives the same split every time; another number gives another split. That is why every split in this course sets it."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({\"area_sqft\": range(600, 1600, 100), \"price_lakh\": range(35, 85, 5)})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "for rs in [7, 7, 8]:",
+        "    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=rs)",
+        "    print(\"random_state\", rs, \"test rows:\", sorted(X_test.index.tolist()))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({\"area_sqft\": range(600, 1600, 100), \"price_lakh\": range(35, 85, 5)})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "for rs in [7, 7, 8]:",
+        "    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=rs)",
+        "    print(\"random_state\", rs, \"test rows:\", sorted(X_test.index.tolist()))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "random_state 7 test rows: [0, 5, 8]",
+        "random_state 7 test rows: [0, 5, 8]",
+        "random_state 8 test rows: [6, 8, 9]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a test set with no defaulters",
+   "text": "Meena splits 20 loans, only 4 of them defaults, with a plain random split. Her 5 test rows happen to hold no defaulter at all, so the test cannot show whether the model catches defaulters. The fix for classification is stratify=y: the split is made class by class, so the test part keeps the same share of 1s as all rows (here 1 of 5). The other common mistake: choosing a model by its test score. Choose on validation; test once.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [720, 760, 705, 610, 780, 640, 735, 800, 690, 745,",
+    "                     770, 710, 600, 625, 790, 750, 700, 815, 730, 765],",
+    "    \"defaulted\": [0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+    "print(\"defaulters in all rows:\", int(y.sum()), \"of\", len(y))",
+    "_, _, _, y_test = train_test_split(X, y, test_size=0.25, random_state=3)",
+    "print(\"plain split, defaulters in test:\", int(y_test.sum()), \"of\", len(y_test))",
+    "_, _, _, y_test = train_test_split(X, y, test_size=0.25, random_state=3, stratify=y)",
+    "print(\"stratified, defaulters in test:\", int(y_test.sum()), \"of\", len(y_test))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "defaulters in all rows: 4 of 20",
+    "plain split, defaulters in test: 0 of 5",
+    "stratified, defaulters in test: 1 of 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [720, 760, 705, 610, 780, 640, 735, 800, 690, 745,",
+        "                     770, 710, 600, 625, 790, 750, 700, 815, 730, 765],",
+        "    \"defaulted\": [0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+        "print(\"defaulters in all rows:\", int(y.sum()), \"of\", len(y))",
+        "_, _, _, y_test = train_test_split(X, y, test_size=0.25, random_state=3)",
+        "print(\"plain split, defaulters in test:\", int(y_test.sum()), \"of\", len(y_test))",
+        "_, _, _, y_test = train_test_split(X, y, test_size=0.25, random_state=3, stratify=y)",
+        "print(\"stratified, defaulters in test:\", int(y_test.sum()), \"of\", len(y_test))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "defaulters in all rows: 4 of 20",
+        "plain split, defaulters in test: 0 of 5",
+        "stratified, defaulters in test: 1 of 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Train, validation and test",
+   "text": "Train, validation and test split: train_test_split(X, y, test_size=..., random_state=...) cuts the rows; the training set teaches the model, the validation set helps you choose, and the test set gives one honest final score on rows the model never saw. Add stratify=y for classification so every part keeps the share of each class. Worked example 3: Sitara Telecom's churn share stays the same in both parts.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [48, 15, 69, 20, 35, 2, 36, 51, 10, 49, 40, 22, 64, 31, 56, 18],",
+    "    \"complaints\": [0, 2, 0, 1, 0, 3, 0, 1, 2, 1, 1, 0, 0, 1, 0, 1],",
+    "    \"churned\": [0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0],",
+    "})",
+    "X, y = churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(",
+    "    X, y, test_size=0.25, random_state=42, stratify=y)",
+    "print(\"churn share all:\", round(y.mean(), 2))",
+    "print(\"train:\", round(y_train.mean(), 2), \"test:\", round(y_test.mean(), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "churn share all: 0.25",
+    "train: 0.25 test: 0.25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [48, 15, 69, 20, 35, 2, 36, 51, 10, 49, 40, 22, 64, 31, 56, 18],",
+        "    \"complaints\": [0, 2, 0, 1, 0, 3, 0, 1, 2, 1, 1, 0, 0, 1, 0, 1],",
+        "    \"churned\": [0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0],",
+        "})",
+        "X, y = churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(",
+        "    X, y, test_size=0.25, random_state=42, stratify=y)",
+        "print(\"churn share all:\", round(y.mean(), 2))",
+        "print(\"train:\", round(y_train.mean(), 2), \"test:\", round(y_test.mean(), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "churn share all: 0.25",
+        "train: 0.25 test: 0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Never judge a model on the rows it learned from; keep a test set aside.",
+  "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42): always this order.",
+  "random_state fixes the shuffle, so the split is the same every run.",
+  "Train teaches, validation chooses, test reports once at the end (two splits give 60, 20, 20).",
+  "For classification add stratify=y so each part keeps the share of each class."
+ ],
+ "recap": [
+  "Split first, then fit only on the training rows.",
+  "Choose features or models on validation; open the test set once.",
+  "Set random_state for repeatable splits, and stratify=y when the label is a class."
+ ]
+}

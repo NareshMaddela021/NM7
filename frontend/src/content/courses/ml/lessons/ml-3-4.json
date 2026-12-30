@@ -1,0 +1,613 @@
+{
+ "id": "ml-3-4",
+ "course": "ml",
+ "chapter": 3,
+ "n": 4,
+ "title": "Multiple linear regression",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student fits LinearRegression on several features, reads one weight per feature (holding the others fixed), compares weights after scaling, adds a category with OneHotEncoder, and checks on test rows whether features help.",
+ "words": [
+  {
+   "te": "బహుళ రేఖీయ ప్రతిగమనం",
+   "en": "multiple linear regression",
+   "meaning": "Linear regression with several features: one weight per feature plus b."
+  },
+  {
+   "te": "భారం",
+   "en": "weight",
+   "meaning": "The number a feature is multiplied by; coef_ holds one per column, in column order."
+  },
+  {
+   "te": "మిగతావి మారకుండా",
+   "en": "holding the others fixed",
+   "meaning": "A weight is the change in y for one more unit of its feature while every other feature stays the same."
+  },
+  {
+   "te": "ప్రమాణీకరించిన భారాలు",
+   "en": "scaled weights",
+   "meaning": "Weights learned after StandardScaler: the change for one standard deviation, so they can be compared."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Same size, different price",
+   "text": "Twelve flats in one locality, Kaveri Nagar; the program prints the ones of 1,600 sqft or more. The 1,860 sqft flat costs 113 lakh, but the slightly smaller 1,850 sqft flat costs 125.9. Look at the age: the first is 25 years old, the other 3. A line on the area alone cannot see that. Real prices depend on many things at once, and so do most things we predict: a loan amount from income, credit score and job years; a crop yield from rain, fertiliser and temperature; a delivery time from distance, rain and the hour.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "# twelve flats in Kaveri Nagar",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+    "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+    "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+    "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+    "})",
+    "big = flats[flats[\"area_sqft\"] >= 1600]",
+    "for a, bed, age, p in zip(big[\"area_sqft\"], big[\"bedrooms\"], big[\"age_years\"], big[\"price_lakh\"]):",
+    "    print(a, \"sqft,\", bed, \"bed,\", age, \"years:\", p, \"lakh\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "1860 sqft, 4 bed, 25 years: 113.0 lakh",
+    "1720 sqft, 4 bed, 3 years: 118.0 lakh",
+    "1850 sqft, 4 bed, 3 years: 125.9 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "# twelve flats in Kaveri Nagar",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+        "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+        "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+        "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+        "})",
+        "big = flats[flats[\"area_sqft\"] >= 1600]",
+        "for a, bed, age, p in zip(big[\"area_sqft\"], big[\"bedrooms\"], big[\"age_years\"], big[\"price_lakh\"]):",
+        "    print(a, \"sqft,\", bed, \"bed,\", age, \"years:\", p, \"lakh\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1860 sqft, 4 bed, 25 years: 113.0 lakh",
+        "1720 sqft, 4 bed, 3 years: 118.0 lakh",
+        "1850 sqft, 4 bed, 3 years: 125.9 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One weight for every feature",
+   "text": "Multiple linear regression gives every feature its own weight: price = w1 * area + w2 * bedrooms + w3 * age + b. Each weight says how much the price changes when that feature grows by 1 and the others stay the same. Here we pick the weights by hand: 0.06 lakh per sqft, 2 lakh per bedroom, -0.6 lakh per year of age, b = 0. Lines 12 and 13 work out the price for every flat at once, one column times one weight, added up. The minus weight on age makes older flats cheaper.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "# twelve flats in Kaveri Nagar",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+    "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+    "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+    "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+    "})",
+    "",
+    "w1, w2, w3, b = 0.06, 2.0, -0.6, 0.0",
+    "flats[\"guess\"] = (w1 * flats[\"area_sqft\"] + w2 * flats[\"bedrooms\"]",
+    "                  + w3 * flats[\"age_years\"] + b)",
+    "print(flats[[\"area_sqft\", \"age_years\", \"guess\", \"price_lakh\"]].head(4))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "   area_sqft  age_years  guess  price_lakh",
+    "0       1860         25  104.6       113.0",
+    "1        570         14   27.8        34.9",
+    "2       1000          1   63.4        68.7",
+    "3        840         18   43.6        46.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "# twelve flats in Kaveri Nagar",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+        "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+        "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+        "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+        "})",
+        "",
+        "w1, w2, w3, b = 0.06, 2.0, -0.6, 0.0",
+        "flats[\"guess\"] = (w1 * flats[\"area_sqft\"] + w2 * flats[\"bedrooms\"]",
+        "                  + w3 * flats[\"age_years\"] + b)",
+        "print(flats[[\"area_sqft\", \"age_years\", \"guess\", \"price_lakh\"]].head(4))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   area_sqft  age_years  guess  price_lakh",
+        "0       1860         25  104.6       113.0",
+        "1        570         14   27.8        34.9",
+        "2       1000          1   63.4        68.7",
+        "3        840         18   43.6        46.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "LinearRegression with several columns",
+   "text": "The same LinearRegression from 3.1 learns all the weights: give X more columns. Line 12 lists the features and line 13 fits on that table. coef_ now has one number per column, in the same order as the columns, so zip(cols, model.coef_) pairs each name with its weight. Each weight is the change in price for one more unit of that feature with the others held fixed. intercept_ is still b. The model chooses the weights with the lowest MSE on the rows (3.2).",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# twelve flats in Kaveri Nagar",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+    "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+    "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+    "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+    "})",
+    "",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+    "for name, w in zip(cols, model.coef_):",
+    "    print(name, round(w, 3))",
+    "print(\"intercept\", round(model.intercept_, 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "area_sqft 0.062",
+    "bedrooms 1.914",
+    "age_years -0.557",
+    "intercept 4.43"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# twelve flats in Kaveri Nagar",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+        "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+        "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+        "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+        "})",
+        "",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+        "for name, w in zip(cols, model.coef_):",
+        "    print(name, round(w, 3))",
+        "print(\"intercept\", round(model.intercept_, 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "area_sqft 0.062",
+        "bedrooms 1.914",
+        "age_years -0.557",
+        "intercept 4.43"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Holding the others fixed",
+   "text": "Two flats with the same area (1,500 sqft) and the same bedrooms (3); one is 5 years old, the other 15. Read the code and guess what the difference between their predicted prices is.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# twelve flats in Kaveri Nagar",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+    "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+    "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+    "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+    "})",
+    "",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+    "two = pd.DataFrame({\"area_sqft\": [1500, 1500], \"bedrooms\": [3, 3], \"age_years\": [5, 15]})",
+    "p = model.predict(two)",
+    "print(\"5 years:\", round(p[0], 2), \"15 years:\", round(p[1], 2))",
+    "print(\"difference:\", round(p[1] - p[0], 2))",
+    "print(\"10 * age weight:\", round(10 * model.coef_[2], 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "5 years: 100.28 15 years: 94.71",
+    "difference: -5.57",
+    "10 * age weight: -5.57"
+   ],
+   "guess": {
+    "question": "The flats differ only in age, by 10 years. What is the difference between their predicted prices?",
+    "options": [
+     "Exactly 10 times the age weight",
+     "It depends on the area and bedrooms too",
+     "The intercept times 10"
+    ],
+    "answer": 0,
+    "explain": "Area and bedrooms are the same, so their parts of the sum are equal and cancel. Only w3 * age changes: 10 more years changes the price by 10 * w3. That is what holding the others fixed means."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# twelve flats in Kaveri Nagar",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+        "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+        "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+        "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+        "})",
+        "",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+        "two = pd.DataFrame({\"area_sqft\": [1500, 1500], \"bedrooms\": [3, 3], \"age_years\": [5, 15]})",
+        "p = model.predict(two)",
+        "print(\"5 years:\", round(p[0], 2), \"15 years:\", round(p[1], 2))",
+        "print(\"difference:\", round(p[1] - p[0], 2))",
+        "print(\"10 * age weight:\", round(10 * model.coef_[2], 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# twelve flats in Kaveri Nagar",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+        "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+        "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+        "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+        "})",
+        "",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+        "two = pd.DataFrame({\"area_sqft\": [1500, 1500], \"bedrooms\": [3, 3], \"age_years\": [5, 15]})",
+        "p = model.predict(two)",
+        "print(\"5 years:\", round(p[0], 2), \"15 years:\", round(p[1], 2))",
+        "print(\"difference:\", round(p[1] - p[0], 2))",
+        "print(\"10 * age weight:\", round(10 * model.coef_[2], 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "5 years: 100.28 15 years: 94.71",
+        "difference: -5.57",
+        "10 * age weight: -5.57"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "More features, lower cost",
+   "text": "Does the extra information help? Fit one model on the area alone and one on all three features, and work out each model's MSE on the same 12 flats. The three-feature model is much less wrong, because it can tell old flats from new ones. Careful: on the training rows a new feature never raises the cost, even a useless one. Whether it really helps is decided on test rows (1.4), which the practice does.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import mean_squared_error",
+    "",
+    "# twelve flats in Kaveri Nagar",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+    "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+    "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+    "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+    "})",
+    "",
+    "y = flats[\"price_lakh\"]",
+    "for cols in [[\"area_sqft\"], [\"area_sqft\", \"bedrooms\", \"age_years\"]]:",
+    "    model = LinearRegression().fit(flats[cols], y)",
+    "    mse = mean_squared_error(y, model.predict(flats[cols]))",
+    "    print(len(cols), \"feature(s): MSE\", round(mse, 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "1 feature(s): MSE 17.45",
+    "3 feature(s): MSE 2.37"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_squared_error",
+        "",
+        "# twelve flats in Kaveri Nagar",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+        "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+        "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+        "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+        "})",
+        "",
+        "y = flats[\"price_lakh\"]",
+        "for cols in [[\"area_sqft\"], [\"area_sqft\", \"bedrooms\", \"age_years\"]]:",
+        "    model = LinearRegression().fit(flats[cols], y)",
+        "    mse = mean_squared_error(y, model.predict(flats[cols]))",
+        "    print(len(cols), \"feature(s): MSE\", round(mse, 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 feature(s): MSE 17.45",
+        "3 feature(s): MSE 2.37"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: comparing raw weights",
+   "text": "Sneha sees area 0.06, bedrooms 1.91 and age -0.56 and says bedrooms matter most. But the weights depend on units: area grows in hundreds of sqft, bedrooms by 1. To compare, put the features on one scale first: StandardScaler (2.5) in a Pipeline (2.6). Now each weight is the price change for one standard deviation of that feature, and area is clearly the strongest, then age. named_steps[\"model\"] reaches the LinearRegression inside the pipeline.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# twelve flats in Kaveri Nagar",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+    "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+    "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+    "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+    "})",
+    "",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+    "print(\"raw:\", [float(round(w, 2)) for w in model.coef_])",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())])",
+    "pipe.fit(flats[cols], flats[\"price_lakh\"])",
+    "print(\"scaled:\", [float(round(w, 2)) for w in pipe.named_steps[\"model\"].coef_])"
+   ],
+   "newLine": 16,
+   "answer": [
+    "raw: [0.06, 1.91, -0.56]",
+    "scaled: [27.22, 1.89, -4.11]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# twelve flats in Kaveri Nagar",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1860, 570, 1000, 840, 1380, 1370, 1590, 1720, 1850, 840, 1350, 660],",
+        "    \"bedrooms\": [4, 1, 2, 2, 3, 3, 4, 4, 4, 2, 3, 2],",
+        "    \"age_years\": [25, 14, 1, 18, 8, 14, 8, 3, 3, 11, 9, 23],",
+        "    \"price_lakh\": [113.0, 34.9, 68.7, 46.8, 91.5, 87.1, 104.2, 118.0, 125.9, 53.6, 90.1, 38.9],",
+        "})",
+        "",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+        "print(\"raw:\", [float(round(w, 2)) for w in model.coef_])",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())])",
+        "pipe.fit(flats[cols], flats[\"price_lakh\"])",
+        "print(\"scaled:\", [float(round(w, 2)) for w in pipe.named_steps[\"model\"].coef_])"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw: [0.06, 1.91, -0.56]",
+        "scaled: [27.22, 1.89, -4.11]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Multiple linear regression",
+   "text": "Multiple linear regression predicts a number from several features: y = w1 * x1 + w2 * x2 + ... + b, one weight per feature, all learned together by LinearRegression to give the lowest MSE. A category such as locality joins through OneHotEncoder (2.4) in a ColumnTransformer (2.6); each locality then gets its own weight. Read a weight as the change for one unit with the others fixed, and compare weights only after scaling. Here the same flat is priced in two localities.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1050, 1590, 1390, 1270, 1660, 1320, 1460, 1530, 650, 1790, 880, 1100],",
+    "    \"bedrooms\": [2, 2, 3, 3, 2, 4, 2, 2, 1, 4, 3, 2],",
+    "    \"age_years\": [12, 12, 2, 17, 25, 7, 15, 20, 13, 16, 0, 2],",
+    "    \"locality\": [\"Lake View\", \"Kaveri Nagar\", \"Mango Garden\", \"Lake View\", \"Mango Garden\", \"Station Road\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\"],",
+    "    \"price_lakh\": [70.7, 102.8, 93.0, 82.6, 92.5, 82.5, 75.8, 88.2, 39.1, 103.8, 67.1, 77.1],",
+    "})",
+    "prep = ColumnTransformer([(\"loc\", OneHotEncoder(), [\"locality\"])], remainder=\"passthrough\")",
+    "model = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])",
+    "X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]]",
+    "model.fit(X, flats[\"price_lakh\"])",
+    "new = pd.DataFrame({\"area_sqft\": [1200, 1200], \"bedrooms\": [2, 2], \"age_years\": [5, 5],",
+    "                    \"locality\": [\"Lake View\", \"Station Road\"]})",
+    "for place, price in zip(new[\"locality\"], model.predict(new)):",
+    "    print(place, round(price, 1), \"lakh\")"
+   ],
+   "newLine": 14,
+   "answer": [
+    "Lake View 82.3 lakh",
+    "Station Road 66.4 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1050, 1590, 1390, 1270, 1660, 1320, 1460, 1530, 650, 1790, 880, 1100],",
+        "    \"bedrooms\": [2, 2, 3, 3, 2, 4, 2, 2, 1, 4, 3, 2],",
+        "    \"age_years\": [12, 12, 2, 17, 25, 7, 15, 20, 13, 16, 0, 2],",
+        "    \"locality\": [\"Lake View\", \"Kaveri Nagar\", \"Mango Garden\", \"Lake View\", \"Mango Garden\", \"Station Road\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\"],",
+        "    \"price_lakh\": [70.7, 102.8, 93.0, 82.6, 92.5, 82.5, 75.8, 88.2, 39.1, 103.8, 67.1, 77.1],",
+        "})",
+        "prep = ColumnTransformer([(\"loc\", OneHotEncoder(), [\"locality\"])], remainder=\"passthrough\")",
+        "model = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])",
+        "X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]]",
+        "model.fit(X, flats[\"price_lakh\"])",
+        "new = pd.DataFrame({\"area_sqft\": [1200, 1200], \"bedrooms\": [2, 2], \"age_years\": [5, 5],",
+        "                    \"locality\": [\"Lake View\", \"Station Road\"]})",
+        "for place, price in zip(new[\"locality\"], model.predict(new)):",
+        "    print(place, round(price, 1), \"lakh\")"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Lake View 82.3 lakh",
+        "Station Road 66.4 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Multiple linear regression: y = w1 * x1 + w2 * x2 + ... + b, one weight per feature.",
+  "LinearRegression does it when X has several columns; coef_ has one weight per column, in column order.",
+  "A weight is the change in y for one more unit of its feature with the other features held fixed.",
+  "Raw weights depend on units; compare them only after StandardScaler.",
+  "Categories such as locality join through one-hot columns; check on test rows whether a feature really helps."
+ ],
+ "recap": [
+  "Give LinearRegression more columns and it learns one weight for each, all together.",
+  "Read zip(columns, coef_): each weight holds the other features fixed; scale before comparing sizes.",
+  "Add locality with OneHotEncoder in a ColumnTransformer, and judge every feature set by its test MSE."
+ ]
+}

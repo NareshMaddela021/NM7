@@ -1,0 +1,486 @@
+{
+ "id": "ml-3-6",
+ "course": "ml",
+ "chapter": 3,
+ "n": 6,
+ "title": "Assumptions and residuals",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out residuals (actual - predicted) and uses them to check the assumptions of linear regression: straight-line shape, constant spread, outliers, and features that move together.",
+ "words": [
+  {
+   "te": "అవశేషం",
+   "en": "residual",
+   "meaning": "Actual minus predicted for one row: how much the model missed, with a sign."
+  },
+  {
+   "te": "అవశేషాల చిత్రం",
+   "en": "residual plot",
+   "meaning": "Residuals drawn against the prediction or a feature; good ones look like random noise around 0."
+  },
+  {
+   "te": "రేఖీయత",
+   "en": "linearity",
+   "meaning": "The assumption that the target changes in a straight line with each feature."
+  },
+  {
+   "te": "సమాన విస్తరణ",
+   "en": "homoscedasticity",
+   "meaning": "Constant spread: the misses are about as big for every kind of row."
+  },
+  {
+   "te": "లక్షణాల మధ్య బలమైన సంబంధం",
+   "en": "multicollinearity",
+   "meaning": "Two or more features move together so closely that their separate weights cannot be trusted."
+  },
+  {
+   "te": "స్వతంత్ర దోషాలు",
+   "en": "independent errors",
+   "meaning": "One row's miss tells nothing about another's; often broken when rows are in time order."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "What the line missed, flat by flat",
+   "text": "A fitted line never goes through every dot. For each flat, the residual is actual - predicted: the gap between the dot and the line. Positive means the real price is above the line (the model said too little); negative means below. Note the sign is the opposite of the error in 3.2 (predicted - actual). The program fits the line and prints each flat's price, the line's price and the residual. Residuals are the raw material for checking whether the model is sound.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# eight flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+    "y = np.array([36, 45, 59, 66, 82, 88, 103, 108])",
+    "",
+    "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+    "pred = model.predict(x.reshape(-1, 1))",
+    "residuals = y - pred",
+    "for a, yi, p, r in zip(x, y, pred, residuals):",
+    "    print(a, \"price\", yi, \"line\", round(p, 1), \"residual\", round(r, 1))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "0.6 price 36 line 36.0 residual 0.0",
+    "0.8 price 45 line 46.7 residual -1.7",
+    "1.0 price 59 line 57.4 residual 1.6",
+    "1.2 price 66 line 68.0 residual -2.0",
+    "1.4 price 82 line 78.7 residual 3.3",
+    "1.6 price 88 line 89.4 residual -1.4",
+    "1.8 price 103 line 100.1 residual 2.9",
+    "2.0 price 108 line 110.8 residual -2.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# eight flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+        "y = np.array([36, 45, 59, 66, 82, 88, 103, 108])",
+        "",
+        "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+        "pred = model.predict(x.reshape(-1, 1))",
+        "residuals = y - pred",
+        "for a, yi, p, r in zip(x, y, pred, residuals):",
+        "    print(a, \"price\", yi, \"line\", round(p, 1), \"residual\", round(r, 1))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.6 price 36 line 36.0 residual 0.0",
+        "0.8 price 45 line 46.7 residual -1.7",
+        "1.0 price 59 line 57.4 residual 1.6",
+        "1.2 price 66 line 68.0 residual -2.0",
+        "1.4 price 82 line 78.7 residual 3.3",
+        "1.6 price 88 line 89.4 residual -1.4",
+        "1.8 price 103 line 100.1 residual 2.9",
+        "2.0 price 108 line 110.8 residual -2.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Assumption 1: the shape is a straight line",
+   "text": "Why check residuals? LinearRegression always gives an answer, even when a line is the wrong shape. Here prices bend upwards. Line by line: fit the line, work out residuals, and print their signs in order of area. The line's signs go + then - then +: a smile, meaning a curve is left. Add x squared (3.5) and the signs mix with no pattern. Rule: good residuals look like random noise. A pattern means the model missed something.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# eight flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+    "y = np.array([30, 33, 40, 47, 57, 70, 84, 100])",
+    "",
+    "def signs(T):",
+    "    r = y - LinearRegression().fit(T, y).predict(T)",
+    "    return \" \".join(\"+\" if v > 0 else \"-\" for v in r)",
+    "",
+    "print(\"line: \", signs(x.reshape(-1, 1)))",
+    "print(\"curve:\", signs(np.column_stack([x, x ** 2])))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "line:  + + - - - - + +",
+    "curve: + - + - - + + -"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# eight flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+        "y = np.array([30, 33, 40, 47, 57, 70, 84, 100])",
+        "",
+        "def signs(T):",
+        "    r = y - LinearRegression().fit(T, y).predict(T)",
+        "    return \" \".join(\"+\" if v > 0 else \"-\" for v in r)",
+        "",
+        "print(\"line: \", signs(x.reshape(-1, 1)))",
+        "print(\"curve:\", signs(np.column_stack([x, x ** 2])))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "line:  + + - - - - + +",
+        "curve: + - + - - + + -"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Assumption 2: the spread stays the same",
+   "text": "Worked example two. The second assumption is constant spread: the misses are about as big for cheap flats as for costly ones. In this data the costly flats are missed by much more, like a funnel opening to the right. The code sorts residuals by predicted price, cuts them in half and compares np.std of each half. A ratio well above 2 says the spread grows. Then the model is too sure about costly flats; modelling the log of price often helps.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+    "y = np.array([34, 46, 54, 69, 70, 103, 88, 126])",
+    "X = x.reshape(-1, 1)",
+    "model = LinearRegression().fit(X, y)",
+    "pred = model.predict(X)",
+    "r = (y - pred)[np.argsort(pred)]",
+    "cheap, costly = np.std(r[:4]), np.std(r[4:])",
+    "print(\"residuals:\", np.round(r, 1).tolist())",
+    "print(\"cheap spread:\", round(cheap, 2), \"costly spread:\", round(costly, 2))",
+    "print(\"ratio:\", round(costly / cheap, 1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "residuals: [2.0, 2.1, -1.9, 1.2, -9.7, 11.4, -15.6, 10.5]",
+    "cheap spread: 1.6 costly spread: 11.97",
+    "ratio: 7.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+        "y = np.array([34, 46, 54, 69, 70, 103, 88, 126])",
+        "X = x.reshape(-1, 1)",
+        "model = LinearRegression().fit(X, y)",
+        "pred = model.predict(X)",
+        "r = (y - pred)[np.argsort(pred)]",
+        "cheap, costly = np.std(r[:4]), np.std(r[4:])",
+        "print(\"residuals:\", np.round(r, 1).tolist())",
+        "print(\"cheap spread:\", round(cheap, 2), \"costly spread:\", round(costly, 2))",
+        "print(\"ratio:\", round(costly / cheap, 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "residuals: [2.0, 2.1, -1.9, 1.2, -9.7, 11.4, -15.6, 10.5]",
+        "cheap spread: 1.6 costly spread: 11.97",
+        "ratio: 7.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Two features that move together",
+   "text": "Another assumption: no two features carry the same information (no multicollinearity). Here bedrooms follow area almost exactly. The program fits price on both, then drops one flat and fits again. Guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "area = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+    "beds = np.array([1, 1.5, 2, 2.4, 2.8, 3.2, 3.6, 4])",
+    "y = np.array([36, 45, 59, 66, 82, 88, 103, 108])",
+    "X = np.column_stack([area, beds])",
+    "for name, keep in [(\"all flats\", slice(None)), (\"one dropped\", slice(1, None))]:",
+    "    m = LinearRegression().fit(X[keep], y[keep])",
+    "    print(name, \"area weight\", round(m.coef_[0], 1), \"bedroom weight\", round(m.coef_[1], 1))",
+    "print(\"correlation:\", round(np.corrcoef(area, beds)[0, 1], 3))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "all flats area weight 32.8 bedroom weight 9.7",
+    "one dropped area weight -11.0 bedroom weight 31.3",
+    "correlation: 0.999"
+   ],
+   "guess": {
+    "question": "Drop one flat and refit. What happens to the two weights?",
+    "options": [
+     "They barely change",
+     "They swing a lot, even in sign",
+     "Both become 0"
+    ],
+    "answer": 1,
+    "explain": "With a correlation near 1, many pairs of weights fit almost equally well, so one flat less moves them a lot. The predictions stay fine, but you cannot read the weights. Keep one of the two features, or combine them."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "area = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+        "beds = np.array([1, 1.5, 2, 2.4, 2.8, 3.2, 3.6, 4])",
+        "y = np.array([36, 45, 59, 66, 82, 88, 103, 108])",
+        "X = np.column_stack([area, beds])",
+        "for name, keep in [(\"all flats\", slice(None)), (\"one dropped\", slice(1, None))]:",
+        "    m = LinearRegression().fit(X[keep], y[keep])",
+        "    print(name, \"area weight\", round(m.coef_[0], 1), \"bedroom weight\", round(m.coef_[1], 1))",
+        "print(\"correlation:\", round(np.corrcoef(area, beds)[0, 1], 3))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "area = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+        "beds = np.array([1, 1.5, 2, 2.4, 2.8, 3.2, 3.6, 4])",
+        "y = np.array([36, 45, 59, 66, 82, 88, 103, 108])",
+        "X = np.column_stack([area, beds])",
+        "for name, keep in [(\"all flats\", slice(None)), (\"one dropped\", slice(1, None))]:",
+        "    m = LinearRegression().fit(X[keep], y[keep])",
+        "    print(name, \"area weight\", round(m.coef_[0], 1), \"bedroom weight\", round(m.coef_[1], 1))",
+        "print(\"correlation:\", round(np.corrcoef(area, beds)[0, 1], 3))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "all flats area weight 32.8 bedroom weight 9.7",
+        "one dropped area weight -11.0 bedroom weight 31.3",
+        "correlation: 0.999"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: reading the sign backwards",
+   "text": "Meena works out pred - y, the error from 3.2, and calls it the residual. For a Lake View flat that sold for 90 lakh when the model said 80, she gets -10 and writes that the model priced it too high. It is the other way round. The residual is actual - predicted = 90 - 80 = +10: the flat is above the line, the model said too little. Always write residual = y - pred, and read positive as priced too low.",
+   "program": true,
+   "prompt": [
+    "actual = 90",
+    "predicted = 80",
+    "",
+    "error = predicted - actual   # the error of lesson 3.2",
+    "residual = actual - predicted",
+    "print(\"error:\", error, \"residual:\", residual)",
+    "if residual > 0:",
+    "    print(\"the model priced this flat too low\")",
+    "else:",
+    "    print(\"the model priced this flat too high\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "error: -10 residual: 10",
+    "the model priced this flat too low"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "actual = 90",
+        "predicted = 80",
+        "",
+        "error = predicted - actual   # the error of lesson 3.2",
+        "residual = actual - predicted",
+        "print(\"error:\", error, \"residual:\", residual)",
+        "if residual > 0:",
+        "    print(\"the model priced this flat too low\")",
+        "else:",
+        "    print(\"the model priced this flat too high\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error: -10 residual: 10",
+        "the model priced this flat too low"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Residuals and the assumptions of linear regression",
+   "text": "Linear regression assumes: 1 the relation is a straight line (no smile in the residuals); 2 the errors are independent (one flat's miss says nothing about the next; watch out for data in time order); 3 constant spread; 4 residuals roughly normal (about 68 percent within one std, 95 percent within two, few far outliers); 5 features are not near copies of each other. Check them with residuals before you trust the model. The code checks assumption 4.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 0.9, 1.5])",
+    "y = np.array([36, 45, 59, 66, 82, 88, 103, 108, 54, 80])",
+    "X = x.reshape(-1, 1)",
+    "r = y - LinearRegression().fit(X, y).predict(X)",
+    "s = np.std(r)",
+    "print(\"residual std:\", round(s, 2))",
+    "print(\"within 1 std:\", int((np.abs(r) <= s).sum()), \"of\", len(r))",
+    "print(\"within 2 std:\", int((np.abs(r) <= 2 * s).sum()), \"of\", len(r))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "residual std: 2.39",
+    "within 1 std: 7 of 10",
+    "within 2 std: 10 of 10"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0, 0.9, 1.5])",
+        "y = np.array([36, 45, 59, 66, 82, 88, 103, 108, 54, 80])",
+        "X = x.reshape(-1, 1)",
+        "r = y - LinearRegression().fit(X, y).predict(X)",
+        "s = np.std(r)",
+        "print(\"residual std:\", round(s, 2))",
+        "print(\"within 1 std:\", int((np.abs(r) <= s).sum()), \"of\", len(r))",
+        "print(\"within 2 std:\", int((np.abs(r) <= 2 * s).sum()), \"of\", len(r))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "residual std: 2.39",
+        "within 1 std: 7 of 10",
+        "within 2 std: 10 of 10"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Residual = actual - predicted. Positive means the model said too little; negative, too much.",
+  "Good residuals look like random noise around 0: no smile, no funnel, no group that is always above or below.",
+  "A smile (+, -, +) by area means the shape bends: add x squared. A funnel means the spread grows with the price.",
+  "Outliers are residuals far outside the rest, for example more than 2 residual std away: check those rows by hand.",
+  "Features that move together (correlation near 1 in size) make the weights swing; keep one of them."
+ ],
+ "recap": [
+  "Residuals show what the model missed; their pattern shows why.",
+  "Check linearity, constant spread, independence, roughly normal residuals and no near-copy features before you trust the weights.",
+  "Group residuals by a feature the model does not use (like locality) to find a missing feature."
+ ]
+}

@@ -1,0 +1,465 @@
+{
+ "id": "ml-2-4",
+ "course": "ml",
+ "chapter": 2,
+ "n": 4,
+ "title": "Encoding categories",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student turns category columns into numbers with one-hot encoding (pd.get_dummies, drop_first, OneHotEncoder with handle_unknown), and knows why numbering categories 1, 2, 3 is wrong.",
+ "words": [
+  {
+   "te": "వర్గ విలువ",
+   "en": "categorical feature",
+   "meaning": "A column whose values are groups or names, like locality or plan, not amounts."
+  },
+  {
+   "te": "ఒక్కటే ఒకటి సంకేతం",
+   "en": "one-hot encoding",
+   "meaning": "One 0/1 column per category; each row has a single 1 under its own category."
+  },
+  {
+   "te": "సూచిక నిలువు వరుస",
+   "en": "dummy column",
+   "meaning": "One of the 0/1 columns made by one-hot encoding, like locality_Lake View."
+  },
+  {
+   "te": "తెలియని వర్గం",
+   "en": "unknown category",
+   "meaning": "A value that was not in the training rows, like a new locality seen only later."
+  },
+  {
+   "te": "క్రమ సంఖ్యల సంకేతం",
+   "en": "label encoding",
+   "meaning": "Giving each category a number 0, 1, 2...; wrong for features with no order."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Models need numbers",
+   "text": "A model learns by multiplying and adding numbers: price = w * area + b. area_sqft is a number, so that works. locality is text: there is no way to multiply Lake View by a weight. dtypes shows it: area_sqft is int64, locality is str. Yet locality matters a lot for a flat's price. A categorical feature like this must be turned into numbers first. That is encoding.",
+   "program": true,
+   "newLine": 6,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1200, 800, 1500, 950, 1100],",
+    "    \"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\"],",
+    "})",
+    "print(flats.dtypes)",
+    "print(list(flats[\"locality\"].unique()))"
+   ],
+   "answer": [
+    "area_sqft    int64",
+    "locality       str",
+    "dtype: object",
+    "['Lake View', 'Station Road', 'Kaveri Nagar', 'Mango Garden']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1200, 800, 1500, 950, 1100],",
+        "    \"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\"],",
+        "})",
+        "print(flats.dtypes)",
+        "print(list(flats[\"locality\"].unique()))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "area_sqft    int64",
+        "locality       str",
+        "dtype: object",
+        "['Lake View', 'Station Road', 'Kaveri Nagar', 'Mango Garden']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One 0/1 column per locality",
+   "text": "One-hot encoding gives every category its own column of 0s and 1s, a dummy column. pd.get_dummies(flats, columns=[\"locality\"], dtype=int) replaces locality with locality_Kaveri Nagar, locality_Lake View and so on, in alphabetical order. Each flat has exactly one 1, under its own locality. dtype=int gives 0 and 1 instead of False and True. area_sqft is a number, so it is left as it is. .T prints the table sideways so it fits: each numbered column is one flat.",
+   "program": true,
+   "newLine": 6,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1200, 800, 1500, 950, 1100],",
+    "    \"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\"],",
+    "})",
+    "encoded = pd.get_dummies(flats, columns=[\"locality\"], dtype=int)",
+    "print(encoded.T)"
+   ],
+   "answer": [
+    "                          0    1     2    3     4",
+    "area_sqft              1200  800  1500  950  1100",
+    "locality_Kaveri Nagar     0    0     1    0     0",
+    "locality_Lake View        1    0     0    1     0",
+    "locality_Mango Garden     0    0     0    0     1",
+    "locality_Station Road     0    1     0    0     0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1200, 800, 1500, 950, 1100],",
+        "    \"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\"],",
+        "})",
+        "encoded = pd.get_dummies(flats, columns=[\"locality\"], dtype=int)",
+        "print(encoded.T)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "                          0    1     2    3     4",
+        "area_sqft              1200  800  1500  950  1100",
+        "locality_Kaveri Nagar     0    0     1    0     0",
+        "locality_Lake View        1    0     0    1     0",
+        "locality_Mango Garden     0    0     0    0     1",
+        "locality_Station Road     0    1     0    0     0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "drop_first: one column less",
+   "text": "With four localities, three columns are enough: if a flat is not Lake View, Mango Garden or Station Road, it must be Kaveri Nagar. drop_first=True leaves out the first category in alphabetical order (here Kaveri Nagar); its flats are the rows with 0 everywhere, like row 2. This removes a repeated column, which matters for plain linear regression (lesson 3.4). No row is lost.",
+   "program": true,
+   "newLine": 6,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1200, 800, 1500, 950, 1100],",
+    "    \"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\"],",
+    "})",
+    "encoded = pd.get_dummies(flats, columns=[\"locality\"], drop_first=True, dtype=int)",
+    "print(encoded)"
+   ],
+   "answer": [
+    "   area_sqft  locality_Lake View  locality_Mango Garden  locality_Station Road",
+    "0       1200                   1                      0                      0",
+    "1        800                   0                      0                      1",
+    "2       1500                   0                      0                      0",
+    "3        950                   1                      0                      0",
+    "4       1100                   0                      1                      0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1200, 800, 1500, 950, 1100],",
+        "    \"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\"],",
+        "})",
+        "encoded = pd.get_dummies(flats, columns=[\"locality\"], drop_first=True, dtype=int)",
+        "print(encoded)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   area_sqft  locality_Lake View  locality_Mango Garden  locality_Station Road",
+        "0       1200                   1                      0                      0",
+        "1        800                   0                      0                      1",
+        "2       1500                   0                      0                      0",
+        "3        950                   1                      0                      0",
+        "4       1100                   0                      1                      0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A locality the encoder never saw",
+   "text": "OneHotEncoder is scikit-learn's one-hot encoder: fit learns the categories, transform makes the columns. Here it is fitted on three localities only, with handle_unknown=\"ignore\". Then a flat from Mango Garden arrives, a locality it never saw. Read the code and guess.",
+   "program": true,
+   "newLine": 8,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "train = pd.DataFrame({\"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\"]})",
+    "encoder = OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False)",
+    "encoder.fit(train)",
+    "print(encoder.get_feature_names_out())",
+    "new = pd.DataFrame({\"locality\": [\"Station Road\", \"Mango Garden\"]})",
+    "print(encoder.transform(new))"
+   ],
+   "guess": {
+    "question": "What row does the Mango Garden flat get?",
+    "options": [
+     "An error: the encoder cannot handle it",
+     "A new fourth column with a 1",
+     "A row of zeros: 0 0 0"
+    ],
+    "answer": 2,
+    "explain": "The encoder only has the three columns it learned. handle_unknown=\"ignore\" turns an unknown category into all zeros instead of stopping with an error, so the model can still predict."
+   },
+   "answer": [
+    "['locality_Kaveri Nagar' 'locality_Lake View' 'locality_Station Road']",
+    "[[0. 0. 1.]",
+    " [0. 0. 0.]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "train = pd.DataFrame({\"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\"]})",
+        "encoder = OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False)",
+        "encoder.fit(train)",
+        "print(encoder.get_feature_names_out())",
+        "new = pd.DataFrame({\"locality\": [\"Station Road\", \"Mango Garden\"]})",
+        "print(encoder.transform(new))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "train = pd.DataFrame({\"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\"]})",
+        "encoder = OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False)",
+        "encoder.fit(train)",
+        "print(encoder.get_feature_names_out())",
+        "new = pd.DataFrame({\"locality\": [\"Station Road\", \"Mango Garden\"]})",
+        "print(encoder.transform(new))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['locality_Kaveri Nagar' 'locality_Lake View' 'locality_Station Road']",
+        "[[0. 0. 1.]",
+        " [0. 0. 0.]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: numbering the localities",
+   "text": "Ravi gives each locality a number with map: Kaveri Nagar 1, Lake View 2, Mango Garden 3, Station Road 4. It looks neat, but a model now reads these as amounts: Station Road counts as 4 times Kaveri Nagar, and the average of Kaveri Nagar and Mango Garden is Lake View. None of that is true. This label encoding is only right when the order is real (like 1 BHK, 2 BHK). The fix: one-hot columns, which carry no order.",
+   "program": true,
+   "newLine": 6,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [1200, 800, 1500, 950, 1100],",
+    "    \"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\"],",
+    "})",
+    "codes = {\"Kaveri Nagar\": 1, \"Lake View\": 2, \"Mango Garden\": 3, \"Station Road\": 4}",
+    "flats[\"locality_code\"] = flats[\"locality\"].map(codes)",
+    "print(flats)",
+    "print(\"mean of Kaveri Nagar (1) and Mango Garden (3):\", (1 + 3) / 2, \"= Lake View?\")"
+   ],
+   "answer": [
+    "   area_sqft      locality  locality_code",
+    "0       1200     Lake View              2",
+    "1        800  Station Road              4",
+    "2       1500  Kaveri Nagar              1",
+    "3        950     Lake View              2",
+    "4       1100  Mango Garden              3",
+    "mean of Kaveri Nagar (1) and Mango Garden (3): 2.0 = Lake View?"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [1200, 800, 1500, 950, 1100],",
+        "    \"locality\": [\"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\"],",
+        "})",
+        "codes = {\"Kaveri Nagar\": 1, \"Lake View\": 2, \"Mango Garden\": 3, \"Station Road\": 4}",
+        "flats[\"locality_code\"] = flats[\"locality\"].map(codes)",
+        "print(flats)",
+        "print(\"mean of Kaveri Nagar (1) and Mango Garden (3):\", (1 + 3) / 2, \"= Lake View?\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   area_sqft      locality  locality_code",
+        "0       1200     Lake View              2",
+        "1        800  Station Road              4",
+        "2       1500  Kaveri Nagar              1",
+        "3        950     Lake View              2",
+        "4       1100  Mango Garden              3",
+        "mean of Kaveri Nagar (1) and Mango Garden (3): 2.0 = Lake View?"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "OneHotEncoder: fit on train, encode both",
+   "text": "One-hot encoding turns a category column into 0/1 columns. In ML code use OneHotEncoder: fit it on the training rows, then transform training rows, test rows and new data, which always get the same columns. handle_unknown=\"ignore\" makes an unseen category a row of zeros. For a two-value column like Sitara Telecom's plan, drop=\"first\" keeps one column: plan_prepaid, 1 for prepaid and 0 for postpaid.",
+   "program": true,
+   "newLine": 7,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"plan\": [\"prepaid\", \"postpaid\", \"prepaid\", \"prepaid\", \"postpaid\"],",
+    "})",
+    "",
+    "encoder = OneHotEncoder(drop=\"first\", sparse_output=False)",
+    "encoder.fit(churn[[\"plan\"]])",
+    "print(encoder.categories_)",
+    "print(encoder.get_feature_names_out())",
+    "print(encoder.transform(churn[[\"plan\"]]).ravel())"
+   ],
+   "answer": [
+    "[array(['postpaid', 'prepaid'], dtype=object)]",
+    "['plan_prepaid']",
+    "[1. 0. 1. 1. 0.]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"plan\": [\"prepaid\", \"postpaid\", \"prepaid\", \"prepaid\", \"postpaid\"],",
+        "})",
+        "",
+        "encoder = OneHotEncoder(drop=\"first\", sparse_output=False)",
+        "encoder.fit(churn[[\"plan\"]])",
+        "print(encoder.categories_)",
+        "print(encoder.get_feature_names_out())",
+        "print(encoder.transform(churn[[\"plan\"]]).ravel())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[array(['postpaid', 'prepaid'], dtype=object)]",
+        "['plan_prepaid']",
+        "[1. 0. 1. 1. 0.]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Models need numbers; text columns like locality and plan must be encoded.",
+  "One-hot encoding: one 0/1 column per category, a single 1 per row.",
+  "pd.get_dummies(df, columns=[...], dtype=int); drop_first=True leaves out one repeated column.",
+  "OneHotEncoder(handle_unknown=\"ignore\", sparse_output=False): fit on train, transform any rows, the same columns every time.",
+  "Do not number categories 1, 2, 3 unless the order is real."
+ ],
+ "recap": [
+  "Encode categories as one-hot columns, not as numbers in a made-up order.",
+  "get_dummies for a quick look; OneHotEncoder fitted on training rows for models.",
+  "handle_unknown=\"ignore\" turns a new category into all zeros instead of an error."
+ ]
+}

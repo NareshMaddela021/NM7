@@ -1,0 +1,1118 @@
+{
+ "lesson": "ml-2-6",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An assembly line: each flat's row enters on the left, passes fill-the-gaps, scale and one-hot counters in a fixed order, and a price comes out on the right."
+  },
+  "example": "At a tiffin centre every plate passes the same counters in the same order: batter, tawa, chutney. Ravi's pipeline sends every flat through the same steps: fill missing ages, scale, encode the locality, predict.",
+  "name": "Pipeline",
+  "definition": "Preparation steps and a model joined in order as one object: fit runs them all on the training rows, predict runs the same steps on new rows.",
+  "usedIn": "Every model that goes to work: a lending app scoring raw applicant rows, a telecom company scoring customers each night, a property site pricing new listings."
+ },
+ "questions": [
+  {
+   "id": "ml-2-6-q1",
+   "display": "2.6.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Your first pipeline",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nBuild Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())]) and fit it on all rows with X = flats[[\"area_sqft\"]] and y = price_lakh. (LinearRegression is the model you met in 0.4; 3.1 shows how it draws its line.)\nPredict flats of 1000 and 1500 sqft (a DataFrame with the column area_sqft) and print one line each: <area> sqft: <price> lakh, the price with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2000,3,7,Mango Garden,118.5\n930,2,17,Lake View,54.9\n740,1,0,Mango Garden,47.1\n1200,2,24,Station Road,54.7\n730,2,13,Lake View,43.3\n1770,4,11,Lake View,119.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1000 sqft: 58.44 lakh\n1500 sqft: 90.47 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2000,3,7,Mango Garden,118.5\n930,2,17,Lake View,54.9\n740,1,0,Mango Garden,47.1\n1200,2,24,Station Road,54.7\n730,2,13,Lake View,43.3\n1770,4,11,Lake View,119.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1000 sqft: 61.61 lakh\n1500 sqft: 92.06 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1150,3,2,Kaveri Nagar,79.8\n1960,4,25,Mango Garden,112.0\n1420,3,13,Kaveri Nagar,92.9\n1180,3,17,Station Road,62.2\n770,1,3,Mango Garden,53.9\n770,1,24,Mango Garden,34.9\n1540,3,15,Kaveri Nagar,102.2\n1100,3,5,Lake View,70.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1000 sqft: 56.99 lakh\n1500 sqft: 83.83 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n570,1,3,Lake View,38.3\n1780,4,21,Station Road,98.8\n940,1,19,Station Road,47.2\n1120,3,19,Station Road,56.5\n1260,3,14,Lake View,80.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1000 sqft: 57.14 lakh\n1500 sqft: 89.86 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1250,3,24,Station Road,59.8\n570,1,7,Mango Garden,33.0\n1800,3,0,Station Road,107.9\n840,1,6,Lake View,59.0\n1930,4,23,Lake View,123.7\n750,2,18,Station Road,32.8\n1210,3,20,Station Road,63.5\n1150,3,5,Kaveri Nagar,73.6\n1990,4,20,Mango Garden,118.9\n1930,4,11,Lake View,123.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1000 sqft: 55.49 lakh\n1500 sqft: 87.98 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1570,3,17,Kaveri Nagar,87.7\n1960,3,17,Lake View,123.7\n1100,2,12,Kaveri Nagar,70.0\n950,2,20,Lake View,56.9\n1550,3,3,Station Road,89.9\n1200,3,4,Station Road,61.6\n1240,3,8,Mango Garden,65.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1000 sqft: 54.74 lakh\n1500 sqft: 86.10 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1370,3,24,Mango Garden,70.6\n790,2,21,Lake View,39.2\n1770,4,18,Kaveri Nagar,106.9\n960,2,4,Station Road,56.5\n680,1,8,Station Road,36.4\n820,2,25,Lake View,45.9\n890,1,23,Station Road,44.6\n1320,2,20,Mango Garden,76.2\n1490,4,4,Station Road,84.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "fit scales the area and fits the model in one call; predict scales the two new areas with the same numbers and predicts: 1000 sqft: 58.44 lakh, 1500 sqft: 90.47 lakh."
+    },
+    {
+     "test": 1,
+     "why": "fit scales the area and fits the model in one call; predict scales the two new areas with the same numbers and predicts: 1000 sqft: 61.61 lakh, 1500 sqft: 92.06 lakh."
+    },
+    {
+     "test": 2,
+     "why": "fit scales the area and fits the model in one call; predict scales the two new areas with the same numbers and predicts: 1000 sqft: 56.99 lakh, 1500 sqft: 83.83 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "A pipeline is a list of (name, step) pairs. The last step is the model; the steps before it change the data.",
+    "approach": "Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())]). pipe.fit(X, y), then pipe.predict(new) on a DataFrame with the same column name.",
+    "outline": "pipe = Pipeline([...]); pipe.fit(X, y); new = pd.DataFrame({\"area_sqft\": [1000, 1500]}); loop over zip(new[\"area_sqft\"], pipe.predict(new))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X is the area as a one-column table, y the price.",
+     "Build the pipeline with a scaler step and a model step.",
+     "pipe.fit(X, y) fits the scaler, transforms, then fits the model.",
+     "Make a DataFrame of the two new areas and print each prediction with 2 decimals."
+    ],
+    "why": "The pipeline is one object: you never have to remember to scale new flats before predicting, because predict does it. Fitting is O(n) here."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\npipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())])\npipe.fit(X, y)\nnew = pd.DataFrame({\"area_sqft\": [1000, 1500]})\nfor area, price in zip(new[\"area_sqft\"], pipe.predict(new)):\n    print(f\"{area} sqft: {price:.2f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\n# build the pipeline, fit it, predict 1000 and 1500 sqft\n"
+   },
+   "mistake": {
+    "text": "Scaling the new flats by hand before pipe.predict.",
+    "why": "The pipeline already scales inside predict; scaling first scales twice. Give predict the raw rows."
+   }
+  },
+  {
+   "id": "ml-2-6-q2",
+   "display": "2.6.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look inside the pipeline",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())]) on all rows with X = flats[[\"area_sqft\", \"age_years\"]] and y = price_lakh. Then reach the fitted scaler with pipe.named_steps[\"scale\"] and print the mean it learnt for each column: area_sqft mean: <mean> and age_years mean: <mean>, with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n580,2,18,Station Road,26.4\n950,2,14,Kaveri Nagar,55.2\n880,2,2,Mango Garden,54.2\n620,1,3,Mango Garden,38.7\n1130,3,22,Mango Garden,67.9\n690,2,2,Kaveri Nagar,44.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft mean: 808.33\nage_years mean: 10.17",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n580,2,18,Station Road,26.4\n950,2,14,Kaveri Nagar,55.2\n880,2,2,Mango Garden,54.2\n620,1,3,Mango Garden,38.7\n1130,3,22,Mango Garden,67.9\n690,2,2,Kaveri Nagar,44.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft mean: 1358.57\nage_years mean: 16.71",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1790,4,19,Kaveri Nagar,115.6\n1600,4,22,Station Road,87.0\n770,1,21,Kaveri Nagar,46.3\n1250,2,10,Lake View,77.9\n920,1,8,Lake View,57.2\n1350,3,24,Lake View,76.3\n1830,4,13,Station Road,112.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft mean: 1337.78\nage_years mean: 11.56",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,2,18,Kaveri Nagar,77.6\n950,2,24,Station Road,41.9\n820,2,3,Station Road,44.9\n1510,3,21,Station Road,74.3\n1620,3,3,Kaveri Nagar,110.2\n1960,4,2,Lake View,119.8\n1860,3,16,Mango Garden,103.2\n1020,3,13,Lake View,62.7\n1040,2,4,Kaveri Nagar,61.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft mean: 1122.00\nage_years mean: 12.20",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,2,8,Kaveri Nagar,57.4\n1030,2,20,Mango Garden,57.6\n1010,2,17,Lake View,69.5\n920,2,5,Station Road,45.7\n1830,4,11,Mango Garden,109.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft mean: 1326.25\nage_years mean: 12.12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1390,3,20,Station Road,70.5\n880,2,6,Lake View,64.5\n1570,3,12,Kaveri Nagar,99.7\n1340,3,8,Station Road,86.1\n1230,3,11,Lake View,77.3\n1970,4,23,Station Road,107.3\n1560,4,3,Station Road,85.6\n670,1,14,Station Road,22.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft mean: 1270.00\nage_years mean: 11.60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1880,3,11,Station Road,113.1\n1260,3,5,Station Road,75.7\n700,1,24,Mango Garden,37.3\n1530,3,0,Kaveri Nagar,101.0\n1540,3,0,Mango Garden,102.4\n770,1,15,Mango Garden,43.6\n650,1,18,Mango Garden,28.2\n1520,4,17,Kaveri Nagar,96.4\n900,1,9,Lake View,60.5\n1950,4,17,Station Road,111.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Fitting the pipeline fitted its scaler too, on the rows it was given. named_steps[\"scale\"] is that fitted scaler: area_sqft mean: 808.33, age_years mean: 10.17."
+    },
+    {
+     "test": 1,
+     "why": "Fitting the pipeline fitted its scaler too, on the rows it was given. named_steps[\"scale\"] is that fitted scaler: area_sqft mean: 1358.57, age_years mean: 16.71."
+    },
+    {
+     "test": 2,
+     "why": "Fitting the pipeline fitted its scaler too, on the rows it was given. named_steps[\"scale\"] is that fitted scaler: area_sqft mean: 1337.78, age_years mean: 11.56."
+    }
+   ],
+   "hints": {
+    "idea": "Each step in a pipeline has the name you gave it. After fit, every step is fitted and can be read.",
+    "approach": "pipe.named_steps[\"scale\"] is the StandardScaler inside; its mean_ has one value per column, in the order of the columns.",
+    "outline": "pipe.fit(flats[cols], y); scaler = pipe.named_steps[\"scale\"]; for col, mean in zip(cols, scaler.mean_): print(...)"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and list the two columns.",
+     "Fit the pipeline on those columns and the price.",
+     "Take the scaler out with named_steps[\"scale\"].",
+     "Print each column's mean_ value with 2 decimals."
+    ],
+    "why": "Looking inside a fitted pipeline is how you check what each step learnt, for example that the scaler saw only training rows. O(n) to fit."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"age_years\"]\npipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())])\npipe.fit(flats[cols], flats[\"price_lakh\"])\nscaler = pipe.named_steps[\"scale\"]\nfor col, mean in zip(cols, scaler.mean_):\n    print(f\"{col} mean: {mean:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"age_years\"]\npipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())])\n# fit the pipeline, then print what its scaler learnt\n"
+   },
+   "mistake": {
+    "text": "Making a new StandardScaler() and reading its mean_.",
+    "why": "A new scaler has learnt nothing (it has no mean_). Use the fitted one inside the pipeline: pipe.named_steps[\"scale\"]."
+   }
+  },
+  {
+   "id": "ml-2-6-q3",
+   "display": "2.6.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fill and scale in one go",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted.\nSome incomes are missing. Build Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]) and call fit_transform on loans[[\"income_lakh\", \"loan_lakh\"]]. Print two lines: median income: <the imputer's median for income_lakh> and first applicant: <scaled income> <scaled loan>, all with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n38,,17.7,833,14,0\n49,11.4,3.2,671,19,1\n57,11.6,17.0,734,24,0\n37,3.6,7.9,552,8,1\n31,,23.1,764,1,1\n29,24.3,27.9,557,9,1\n36,9.1,2.8,602,13,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "median income: 11.40\nfirst applicant: -0.07 0.38",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n38,,17.7,833,14,0\n49,11.4,3.2,671,19,1\n57,11.6,17.0,734,24,0\n37,3.6,7.9,552,8,1\n31,,23.1,764,1,1\n29,24.3,27.9,557,9,1\n36,9.1,2.8,602,13,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income: 9.70\nfirst applicant: -0.45 -0.16",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n34,,13.5,772,14,0\n57,,26.5,808,23,0\n59,9.7,27.2,564,0,1\n37,9.7,2.0,848,16,0\n40,9.7,1.0,578,3,1\n42,24.4,21.4,614,1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income: 13.00\nfirst applicant: -1.08 -0.47",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n25,10.3,12.4,792,5,0\n30,13.0,27.0,576,10,1\n25,17.1,7.4,793,5,0\n35,18.2,7.4,598,2,1\n54,12.6,25.2,827,1,0\n49,,25.7,727,11,1\n56,,9.0,700,6,1\n36,10.4,6.8,695,5,1\n44,23.0,29.5,753,22,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income: 13.05\nfirst applicant: -1.21 0.06",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n31,6.7,14.4,687,11,1\n41,,1.4,680,17,1\n47,14.3,17.3,793,6,0\n33,17.2,3.6,821,10,0\n41,4.0,12.3,558,10,1\n33,19.4,25.1,810,1,0\n50,,26.0,626,10,1\n29,11.8,11.2,821,9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income: 14.55\nfirst applicant: -1.11 -0.41",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n21,9.3,14.9,831,1,0\n22,14.0,26.4,600,2,1\n52,,27.8,593,10,1\n38,15.1,10.4,723,4,0\n43,23.6,11.7,830,14,0\n48,,28.6,648,20,0\n41,17.8,24.8,741,20,1\n59,18.2,24.5,675,2,0\n21,6.0,1.2,643,1,1\n35,11.5,14.6,570,15,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income: 17.40\nfirst applicant: 0.85 -1.58",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,19.8,9.3,598,7,1\n41,,15.6,566,11,1\n54,,20.4,588,20,1\n39,5.8,21.7,649,10,1\n41,17.4,14.5,808,19,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The imputer fills the missing incomes with the median, then the scaler standardises the filled columns, in one fit_transform: median income: 11.40; first applicant: -0.07 0.38."
+    },
+    {
+     "test": 1,
+     "why": "The imputer fills the missing incomes with the median, then the scaler standardises the filled columns, in one fit_transform: median income: 9.70; first applicant: -0.45 -0.16."
+    },
+    {
+     "test": 2,
+     "why": "The imputer fills the missing incomes with the median, then the scaler standardises the filled columns, in one fit_transform: median income: 13.00; first applicant: -1.08 -0.47."
+    }
+   ],
+   "hints": {
+    "idea": "A pipeline does not need a model at the end: a pipeline of preparation steps has fit_transform, like a scaler.",
+    "approach": "Two steps: (\"impute\", SimpleImputer(strategy=\"median\")) then (\"scale\", StandardScaler()). The imputer's medians are in statistics_.",
+    "outline": "prep = Pipeline([...]); ready = prep.fit_transform(loans[[...]]); prep.named_steps[\"impute\"].statistics_[0]; ready[0, 0] and ready[0, 1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv.",
+     "Build the two-step pipeline: impute with the median, then scale.",
+     "fit_transform on the two columns gives a filled, standardised array.",
+     "Print the income median from the imputer and the first row's two values."
+    ],
+    "why": "Order matters: the scaler cannot work on missing values, so the imputer comes first. The pipeline makes that order fixed. O(n log n) for the medians."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nprep = Pipeline([\n    (\"impute\", SimpleImputer(strategy=\"median\")),\n    (\"scale\", StandardScaler()),\n])\nready = prep.fit_transform(loans[[\"income_lakh\", \"loan_lakh\"]])\nmedian = prep.named_steps[\"impute\"].statistics_[0]\nprint(f\"median income: {median:.2f}\")\nprint(f\"first applicant: {ready[0, 0]:.2f} {ready[0, 1]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\n# a pipeline that fills, then scales; fit_transform the two columns\n"
+   },
+   "mistake": {
+    "text": "Putting the scaler before the imputer.",
+    "why": "StandardScaler skips missing values when it learns, but they stay missing; the imputer must come first so every value is a number before scaling."
+   }
+  },
+  {
+   "id": "ml-2-6-q4",
+   "display": "2.6.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Names after the ColumnTransformer",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nBuild ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\"]), (\"cat\", OneHotEncoder(), [\"locality\"])]) and fit it on flats[[\"area_sqft\", \"locality\"]]. Print the names of the columns it makes, one per line, in order (get_feature_names_out()).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1580,3,21,Kaveri Nagar,94.2\n900,2,21,Lake View,51.3\n1480,3,11,Mango Garden,91.2\n1770,3,14,Station Road,99.3\n1750,3,24,Station Road,87.4\n1420,3,6,Lake View,87.0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "num__area_sqft\ncat__locality_Kaveri Nagar\ncat__locality_Lake View\ncat__locality_Mango Garden\ncat__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1580,3,21,Kaveri Nagar,94.2\n900,2,21,Lake View,51.3\n1480,3,11,Mango Garden,91.2\n1770,3,14,Station Road,99.3\n1750,3,24,Station Road,87.4\n1420,3,6,Lake View,87.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "num__area_sqft\ncat__locality_Lake View\ncat__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,15,Lake View,95.2\n1100,3,6,Station Road,65.0\n1300,3,21,Lake View,84.0\n960,2,9,Station Road,51.2\n1470,3,2,Station Road,81.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "num__area_sqft\ncat__locality_Kaveri Nagar\ncat__locality_Mango Garden\ncat__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,13,Kaveri Nagar,108.5\n1760,4,23,Mango Garden,96.1\n1180,3,19,Station Road,63.7\n1920,3,23,Mango Garden,109.1\n700,2,3,Station Road,41.4\n820,1,7,Kaveri Nagar,59.4\n1760,3,5,Kaveri Nagar,113.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "num__area_sqft\ncat__locality_Kaveri Nagar\ncat__locality_Lake View",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,1,10,Kaveri Nagar,55.5\n880,2,11,Lake View,52.6\n1350,2,5,Lake View,86.7\n1060,2,18,Kaveri Nagar,59.1\n960,2,22,Lake View,60.0\n1390,2,15,Kaveri Nagar,82.8\n1990,4,9,Kaveri Nagar,128.2\n790,2,18,Kaveri Nagar,49.5\n1050,3,14,Lake View,69.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "num__area_sqft\ncat__locality_Lake View\ncat__locality_Mango Garden\ncat__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,16,Mango Garden,84.0\n1790,3,9,Lake View,117.3\n1880,3,19,Station Road,100.4\n730,2,7,Lake View,53.9\n1400,3,11,Lake View,86.3\n1800,4,9,Station Road,108.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "num__area_sqft\ncat__locality_Kaveri Nagar\ncat__locality_Lake View\ncat__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,5,Kaveri Nagar,95.8\n730,1,3,Lake View,55.0\n790,2,3,Station Road,45.9\n1250,3,1,Lake View,84.5\n1550,3,6,Kaveri Nagar,96.1\n1090,2,1,Kaveri Nagar,68.8\n1370,3,1,Station Road,74.8\n1680,4,19,Kaveri Nagar,98.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The area keeps one column, named num__area_sqft; the encoder makes one column per locality in the file, in alphabetical order: num__area_sqft, cat__locality_Kaveri Nagar, cat__locality_Lake View, cat__locality_Mango Garden, cat__locality_Station Road."
+    },
+    {
+     "test": 1,
+     "why": "The area keeps one column, named num__area_sqft; the encoder makes one column per locality in the file, in alphabetical order: num__area_sqft, cat__locality_Lake View, cat__locality_Station Road."
+    },
+    {
+     "test": 2,
+     "why": "The area keeps one column, named num__area_sqft; the encoder makes one column per locality in the file, in alphabetical order: num__area_sqft, cat__locality_Kaveri Nagar, cat__locality_Mango Garden, cat__locality_Station Road."
+    }
+   ],
+   "hints": {
+    "idea": "A ColumnTransformer sends each list of columns to its own step and puts the results side by side. Each output name starts with the step's name and two underscores.",
+    "approach": "Give it a list of (name, step, columns). After fit, get_feature_names_out() lists the output columns.",
+    "outline": "prep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\"]), (\"cat\", OneHotEncoder(), [\"locality\"])]); prep.fit(...); for name in prep.get_feature_names_out(): print(name)"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Build the ColumnTransformer with a num part (scale the area) and a cat part (one-hot the locality).",
+     "Fit it on the two columns.",
+     "Loop over get_feature_names_out() and print each name."
+    ],
+    "why": "Numbers and words need different preparation; ColumnTransformer does both in one object and keeps track of the column names. The number of locality columns depends on the data it was fitted on. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), [\"area_sqft\"]),\n    (\"cat\", OneHotEncoder(), [\"locality\"]),\n])\nprep.fit(flats[[\"area_sqft\", \"locality\"]])\nfor name in prep.get_feature_names_out():\n    print(name)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\n# build the ColumnTransformer, fit it, print the output column names\n"
+   },
+   "mistake": {
+    "text": "Expecting four locality columns every time.",
+    "why": "OneHotEncoder makes one column per locality it saw while fitting; a file with two localities gives two columns."
+   }
+  },
+  {
+   "id": "ml-2-6-q5",
+   "display": "2.6.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Drop or keep the rest",
+   "prompt": "flats.csv has locality, price_lakh and some of area_sqft, bedrooms and age_years: which ones, and in which order, changes from file to file. X = every column except price_lakh.\nBuild a ColumnTransformer that only one-hot encodes the locality: [(\"cat\", OneHotEncoder(), [\"locality\"])], twice: once with the default remainder and once with remainder=\"passthrough\". fit_transform X with each.\nPrint three lines: drop: <number of output columns>, passthrough: <number of output columns>, and lost by default: <the columns of X that the default version threw away, in X's order, joined by \", \">.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1390,2,18,Kaveri Nagar,84.2\n1890,4,19,Lake View,119.4\n1960,3,20,Mango Garden,115.6\n550,1,24,Station Road,22.7\n1310,3,21,Mango Garden,76.3\n710,1,20,Station Road,32.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "drop: 4\npassthrough: 7\nlost by default: area_sqft, bedrooms, age_years",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1390,2,18,Kaveri Nagar,84.2\n1890,4,19,Lake View,119.4\n1960,3,20,Mango Garden,115.6\n550,1,24,Station Road,22.7\n1310,3,21,Mango Garden,76.3\n710,1,20,Station Road,32.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "drop: 3\npassthrough: 4\nlost by default: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,locality,price_lakh\n1790,Lake View,113.0\n1040,Mango Garden,55.6\n1560,Station Road,85.3\n1040,Station Road,45.1\n1340,Mango Garden,79.0\n560,Mango Garden,22.8\n1180,Mango Garden,59.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "drop: 2\npassthrough: 4\nlost by default: age_years, bedrooms",
+     "files": {
+      "flats.csv": "age_years,locality,bedrooms,price_lakh\n19,Kaveri Nagar,3,99.2\n2,Station Road,3,83.5\n22,Station Road,4,87.3\n7,Station Road,3,80.7\n13,Station Road,2,44.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "drop: 1\npassthrough: 3\nlost by default: area_sqft, age_years",
+     "files": {
+      "flats.csv": "locality,area_sqft,age_years,price_lakh\nMango Garden,1120,5,69.1\nMango Garden,580,3,43.3\nMango Garden,750,2,42.0\nMango Garden,790,7,46.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "drop: 4\npassthrough: 5\nlost by default: bedrooms",
+     "files": {
+      "flats.csv": "bedrooms,locality,price_lakh\n2,Kaveri Nagar,71.9\n2,Lake View,68.3\n1,Mango Garden,48.5\n1,Station Road,36.5\n2,Lake View,75.4\n3,Mango Garden,104.1\n2,Station Road,76.5\n3,Lake View,77.8\n1,Station Road,26.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "drop: 3\npassthrough: 5\nlost by default: area_sqft, bedrooms",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,locality,price_lakh\n610,1,Kaveri Nagar,41.4\n1540,3,Lake View,92.9\n1970,4,Mango Garden,124.3\n1910,4,Kaveri Nagar,122.9\n1830,4,Kaveri Nagar,105.2\n1970,4,Mango Garden,121.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only locality is listed, so by default every other feature is dropped without a warning; passthrough keeps them. The lost columns depend on the file: drop: 4, passthrough: 7, lost by default: area_sqft, bedrooms, age_years."
+    },
+    {
+     "test": 1,
+     "why": "Only locality is listed, so by default every other feature is dropped without a warning; passthrough keeps them. The lost columns depend on the file: drop: 3, passthrough: 4, lost by default: area_sqft."
+    },
+    {
+     "test": 2,
+     "why": "Only locality is listed, so by default every other feature is dropped without a warning; passthrough keeps them. The lost columns depend on the file: drop: 2, passthrough: 4, lost by default: age_years, bedrooms."
+    }
+   ],
+   "hints": {
+    "idea": "A ColumnTransformer only keeps the columns you listed, unless you tell it what to do with the rest (the remainder).",
+    "approach": "remainder=\"passthrough\" adds the unlisted columns unchanged. .shape[1] of the result is its number of columns. The lost columns are every column of X that is not listed in a step.",
+    "outline": "drop = ColumnTransformer([...]); keep = ColumnTransformer([...], remainder=\"passthrough\"); print both shape[1]; lost = [col for col in X.columns if col != \"locality\"]"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and drop price_lakh to get X.",
+     "Build one ColumnTransformer with the default remainder and one with remainder=\"passthrough\".",
+     "fit_transform X with each and print the number of columns (shape[1]).",
+     "List the columns of X that no step names and print them joined by \", \"."
+    ],
+    "why": "The default remainder=\"drop\" silently throws away every column you forgot to list. Counting the output columns and naming what was lost catches that. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats.drop(columns=\"price_lakh\")\ndrop = ColumnTransformer([(\"cat\", OneHotEncoder(), [\"locality\"])])\nkeep = ColumnTransformer([(\"cat\", OneHotEncoder(), [\"locality\"])], remainder=\"passthrough\")\nprint(\"drop:\", drop.fit_transform(X).shape[1])\nprint(\"passthrough:\", keep.fit_transform(X).shape[1])\nlost = [col for col in X.columns if col != \"locality\"]\nprint(\"lost by default:\", \", \".join(lost))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats.drop(columns=\"price_lakh\")\n# two ColumnTransformers: default remainder, and remainder=\"passthrough\"; then list the lost columns\n"
+   },
+   "mistake": {
+    "text": "Thinking the unlisted columns are kept as they are.",
+    "why": "The default is remainder=\"drop\". Either list every column in some step or set remainder=\"passthrough\"."
+   }
+  },
+  {
+   "id": "ml-2-6-q6",
+   "display": "2.6.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Price the new listings",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nRows with an empty price_lakh are new listings that are not sold yet; some ages are missing too (in sold and new rows). Train on the rows that have a price: Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler()), (\"model\", LinearRegression())]) with X = [\"area_sqft\", \"age_years\"] and y = price_lakh.\nPrint trained on: <number of sold flats>, then age median used: <the imputer's age median, 2 decimals>, then predict every new listing, in file order, and print <area> sqft: <price> lakh, the price with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1190,2,14,Mango Garden,64.7\n570,2,,Kaveri Nagar,31.7\n780,1,21,Kaveri Nagar,45.8\n1090,2,25,Lake View,69.5\n1870,4,2,Kaveri Nagar,123.4\n1550,3,25,Mango Garden,94.2\n1120,2,5,Lake View,79.2\n1990,3,5,Station Road,\n930,2,,Kaveri Nagar,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "trained on: 7\nage median used: 17.50\n1990 sqft: 129.95 lakh\n930 sqft: 56.56 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1190,2,14,Mango Garden,64.7\n570,2,,Kaveri Nagar,31.7\n780,1,21,Kaveri Nagar,45.8\n1090,2,25,Lake View,69.5\n1870,4,2,Kaveri Nagar,123.4\n1550,3,25,Mango Garden,94.2\n1120,2,5,Lake View,79.2\n1990,3,5,Station Road,\n930,2,,Kaveri Nagar,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "trained on: 7\nage median used: 13.50\n1700 sqft: 110.40 lakh\n1720 sqft: 114.44 lakh\n940 sqft: 57.82 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n680,2,,Mango Garden,41.2\n1350,2,10,Kaveri Nagar,87.9\n900,2,7,Lake View,60.5\n1590,3,2,Station Road,93.8\n590,1,22,Lake View,27.3\n1110,2,22,Kaveri Nagar,71.3\n1520,3,17,Lake View,104.0\n1700,4,7,Station Road,\n1720,3,23,Lake View,\n940,2,14,Mango Garden,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "trained on: 6\nage median used: 7.00\n1930 sqft: 104.41 lakh\n1300 sqft: 74.16 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,2,Station Road,106.6\n1440,3,10,Station Road,81.9\n1160,2,7,Station Road,62.0\n1460,3,,Station Road,87.9\n1970,4,19,Station Road,107.1\n1770,4,4,Lake View,118.0\n1930,4,20,Lake View,\n1300,3,,Kaveri Nagar,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "trained on: 9\nage median used: 10.00\n1030 sqft: 58.41 lakh\n1150 sqft: 65.52 lakh\n1620 sqft: 93.97 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,9,Station Road,89.0\n640,1,5,Station Road,33.6\n840,2,,Kaveri Nagar,53.1\n1640,4,20,Station Road,82.0\n1380,3,4,Station Road,82.2\n1720,3,19,Lake View,106.7\n1010,2,16,Mango Garden,60.0\n1800,4,11,Mango Garden,107.7\n850,2,7,Station Road,41.6\n1030,2,9,Kaveri Nagar,\n1150,3,10,Kaveri Nagar,\n1620,3,,Station Road,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "trained on: 9\nage median used: 16.00\n1950 sqft: 121.43 lakh\n1030 sqft: 61.74 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n880,2,14,Station Road,37.9\n1680,3,,Mango Garden,103.1\n1510,2,18,Lake View,92.5\n1310,2,6,Lake View,85.7\n620,1,25,Kaveri Nagar,47.8\n1770,4,8,Lake View,116.1\n710,2,18,Lake View,39.9\n1020,2,22,Mango Garden,52.0\n810,2,0,Lake View,53.5\n1950,4,16,Kaveri Nagar,\n1030,1,17,Station Road,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "trained on: 10\nage median used: 14.00\n1100 sqft: 62.78 lakh\n1150 sqft: 58.35 lakh\n1280 sqft: 74.77 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,23,Lake View,98.1\n1380,2,19,Lake View,85.4\n590,2,1,Station Road,32.1\n1640,4,,Station Road,85.1\n920,2,5,Station Road,44.6\n570,1,6,Kaveri Nagar,35.1\n1150,2,7,Mango Garden,65.3\n1550,3,14,Lake View,93.2\n1990,4,24,Kaveri Nagar,108.7\n990,2,14,Kaveri Nagar,63.6\n1100,2,10,Mango Garden,\n1150,3,5,Station Road,\n1280,2,,Station Road,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the sold flats train the pipeline, so the age median for filling comes from them: trained on: 7, age median used: 17.50. Then the unsold rows are filled and predicted: 1990 sqft: 129.95 lakh, 930 sqft: 56.56 lakh."
+    },
+    {
+     "test": 1,
+     "why": "Only the sold flats train the pipeline, so the age median for filling comes from them: trained on: 7, age median used: 13.50. Then the unsold rows are filled and predicted: 1700 sqft: 110.40 lakh, 1720 sqft: 114.44 lakh, 940 sqft: 57.82 lakh."
+    },
+    {
+     "test": 2,
+     "why": "Only the sold flats train the pipeline, so the age median for filling comes from them: trained on: 6, age median used: 7.00. Then the unsold rows are filled and predicted: 1930 sqft: 104.41 lakh, 1300 sqft: 74.16 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Rows with a price are the training data; rows without one are what you want to predict. A missing age must be filled in both, with the same number learnt from the sold flats.",
+    "approach": "flats[\"price_lakh\"].notna() picks the sold flats, isna() the new ones. The imputer, first in the pipeline, fills ages inside fit and inside predict; named_steps[\"impute\"].statistics_[1] is the age median.",
+    "outline": "sold = ...notna(); new = ...isna(); pipe.fit(sold[cols], sold[\"price_lakh\"]); print len(sold) and statistics_[1]; loop over zip(new[\"area_sqft\"], pipe.predict(new[cols]))"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Split the rows: sold (price known) and new (price missing).",
+     "Build the pipeline: SimpleImputer(strategy=\"median\"), StandardScaler(), LinearRegression().",
+     "Fit on the sold rows; print their count and the age median the imputer learnt.",
+     "Predict the new rows and print each area with its price."
+    ],
+    "why": "This is how a property site would price new listings: one pipeline fills gaps, scales and predicts, and every learnt number comes only from the sold flats. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"age_years\"]\nsold = flats[flats[\"price_lakh\"].notna()]\nnew = flats[flats[\"price_lakh\"].isna()]\npipe = Pipeline([\n    (\"impute\", SimpleImputer(strategy=\"median\")),\n    (\"scale\", StandardScaler()),\n    (\"model\", LinearRegression()),\n])\npipe.fit(sold[cols], sold[\"price_lakh\"])\nprint(\"trained on:\", len(sold))\nprint(f\"age median used: {pipe.named_steps['impute'].statistics_[1]:.2f}\")\nfor area, price in zip(new[\"area_sqft\"], pipe.predict(new[cols])):\n    print(f\"{area} sqft: {price:.2f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"age_years\"]\n# train on the rows with a price, report what the imputer learnt, predict the rows without one\n"
+   },
+   "mistake": {
+    "text": "Dropping every row with a missing value first (dropna()).",
+    "why": "That also drops the new listings (their price is missing) and flats with a missing age. Split by price, and let the imputer fill the ages."
+   }
+  },
+  {
+   "id": "ml-2-6-q7",
+   "display": "2.6.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Numbers and words together",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nX = the four feature columns, y = price_lakh. Split with train_test_split(X, y, test_size=0.25, random_state=42).\nBuild a Pipeline: first (\"prep\", ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]), (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])), then (\"model\", LinearRegression()). Fit it on the training rows, predict the test rows and print average error: <np.mean(np.abs(predictions - y_test))> lakh with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n800,1,25,Kaveri Nagar,37.8\n920,2,18,Lake View,61.4\n1580,3,10,Kaveri Nagar,96.9\n1810,4,22,Station Road,96.2\n1200,3,6,Mango Garden,70.7\n1020,2,25,Station Road,42.6\n710,2,10,Lake View,46.3\n1240,2,12,Kaveri Nagar,77.4\n1410,3,19,Kaveri Nagar,86.6\n1140,2,2,Station Road,71.7\n1600,3,6,Lake View,96.3\n590,1,15,Station Road,31.7\n1160,3,7,Kaveri Nagar,76.4\n1970,4,20,Kaveri Nagar,123.2\n1050,3,6,Station Road,59.5\n1350,3,12,Mango Garden,83.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "average error: 7.85 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n800,1,25,Kaveri Nagar,37.8\n920,2,18,Lake View,61.4\n1580,3,10,Kaveri Nagar,96.9\n1810,4,22,Station Road,96.2\n1200,3,6,Mango Garden,70.7\n1020,2,25,Station Road,42.6\n710,2,10,Lake View,46.3\n1240,2,12,Kaveri Nagar,77.4\n1410,3,19,Kaveri Nagar,86.6\n1140,2,2,Station Road,71.7\n1600,3,6,Lake View,96.3\n590,1,15,Station Road,31.7\n1160,3,7,Kaveri Nagar,76.4\n1970,4,20,Kaveri Nagar,123.2\n1050,3,6,Station Road,59.5\n1350,3,12,Mango Garden,83.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 5.72 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1470,3,13,Mango Garden,87.0\n640,2,24,Station Road,20.3\n1010,2,10,Mango Garden,57.1\n1000,2,7,Lake View,64.1\n760,2,10,Station Road,38.1\n1570,3,7,Kaveri Nagar,98.6\n1190,2,3,Station Road,65.4\n620,1,11,Lake View,49.3\n1390,3,6,Mango Garden,93.9\n1460,3,21,Kaveri Nagar,96.0\n700,1,18,Lake View,39.9\n1300,2,1,Station Road,80.0\n1870,4,12,Mango Garden,110.5\n1720,4,2,Kaveri Nagar,115.4\n1720,4,4,Kaveri Nagar,108.8\n1230,2,7,Station Road,73.4\n1330,3,23,Lake View,74.7\n670,1,11,Kaveri Nagar,45.4\n1370,2,7,Station Road,77.6\n1400,3,20,Station Road,76.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 7.64 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1790,4,7,Lake View,124.8\n1400,4,12,Mango Garden,86.7\n1020,2,10,Mango Garden,53.9\n1690,3,25,Mango Garden,96.1\n710,2,2,Lake View,48.4\n900,2,21,Lake View,51.0\n930,2,22,Lake View,52.7\n1660,3,10,Kaveri Nagar,101.7\n1400,3,1,Station Road,80.6\n1450,3,10,Station Road,77.3\n1610,3,9,Kaveri Nagar,107.2\n630,1,22,Station Road,32.4\n970,2,13,Mango Garden,56.4\n1090,2,23,Lake View,58.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 6.68 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,17,Mango Garden,72.4\n550,1,6,Lake View,36.1\n830,2,0,Mango Garden,46.5\n1880,4,5,Station Road,112.7\n920,2,16,Station Road,53.0\n1680,3,12,Kaveri Nagar,104.4\n1900,3,23,Lake View,115.8\n950,2,5,Station Road,49.4\n1720,3,20,Mango Garden,104.0\n1440,3,12,Station Road,76.4\n1600,3,24,Kaveri Nagar,102.7\n1920,3,10,Mango Garden,121.7\n1240,2,13,Station Road,66.7\n610,1,10,Mango Garden,32.8\n830,2,2,Lake View,62.3\n740,1,11,Mango Garden,42.4\n990,2,18,Station Road,49.5\n950,2,23,Lake View,58.2\n1390,4,21,Station Road,73.0\n1270,1,20,Station Road,65.4\n610,1,15,Mango Garden,32.6\n990,2,18,Kaveri Nagar,61.9\n1950,4,6,Station Road,115.8\n1610,3,24,Mango Garden,87.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 3.04 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1990,4,10,Kaveri Nagar,124.9\n1480,3,8,Lake View,94.6\n1440,3,11,Lake View,93.3\n1960,4,3,Station Road,115.5\n1530,3,12,Kaveri Nagar,101.0\n930,1,10,Kaveri Nagar,57.1\n740,1,19,Kaveri Nagar,44.3\n1620,3,2,Station Road,93.9\n990,2,24,Station Road,44.6\n1260,3,12,Kaveri Nagar,70.3\n820,2,15,Kaveri Nagar,49.5\n1560,3,25,Mango Garden,90.3\n1250,2,8,Lake View,86.7\n770,1,23,Kaveri Nagar,52.4\n840,1,13,Station Road,38.8\n650,2,12,Station Road,33.7\n670,2,7,Kaveri Nagar,45.0\n980,3,6,Kaveri Nagar,64.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 3.14 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,3,21,Station Road,62.0\n1340,3,18,Mango Garden,79.7\n1680,3,25,Station Road,86.8\n1970,4,21,Lake View,119.5\n1820,4,19,Mango Garden,107.5\n1220,3,14,Mango Garden,68.9\n1870,3,0,Kaveri Nagar,123.9\n910,2,23,Kaveri Nagar,50.5\n1990,4,4,Mango Garden,121.9\n1870,3,4,Kaveri Nagar,125.0\n1780,4,11,Kaveri Nagar,118.0\n1160,2,18,Station Road,53.7\n1020,2,11,Station Road,59.7\n1810,3,11,Lake View,115.3\n1460,3,8,Station Road,86.5\n1870,4,23,Kaveri Nagar,114.4\n1460,3,12,Kaveri Nagar,95.2\n1680,4,8,Lake View,109.4\n830,1,15,Kaveri Nagar,49.5\n1240,3,1,Lake View,85.3\n1160,3,3,Lake View,83.9\n1420,3,18,Mango Garden,79.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The numbers are scaled and the locality becomes 0/1 columns, all learnt from the training flats; the model then prices the test flats: average error: 7.85 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The numbers are scaled and the locality becomes 0/1 columns, all learnt from the training flats; the model then prices the test flats: average error: 5.72 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The numbers are scaled and the locality becomes 0/1 columns, all learnt from the training flats; the model then prices the test flats: average error: 7.64 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "A ColumnTransformer can be a step of a Pipeline: it prepares the table, and the model after it learns from the prepared table.",
+    "approach": "Split first. prep = ColumnTransformer([...num..., ...cat...]); pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())]); fit on the training rows only.",
+    "outline": "split; prep = ColumnTransformer([...]); pipe = Pipeline([...]); pipe.fit(X_train, y_train); err = np.mean(np.abs(pipe.predict(X_test) - y_test))"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, take X (four columns) and y, and split with random_state=42.",
+     "Build the ColumnTransformer: StandardScaler on the three numbers, OneHotEncoder(handle_unknown=\"ignore\") on locality.",
+     "Put it and LinearRegression() into a Pipeline.",
+     "Fit on the training rows; predict the test rows; print the average error."
+    ],
+    "why": "One pipeline holds all the preparation and the model, fitted on the training rows only. handle_unknown=\"ignore\" keeps it working if a test flat's locality never appeared in training. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n])\npipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])\npipe.fit(X_train, y_train)\npredictions = pipe.predict(X_test)\nprint(f\"average error: {np.mean(np.abs(predictions - y_test)):.2f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]]\ny = flats[\"price_lakh\"]\n# split, build the ColumnTransformer and the pipeline, fit, score the test rows\n"
+   },
+   "mistake": {
+    "text": "OneHotEncoder() without handle_unknown=\"ignore\".",
+    "why": "If a locality appears only in the test rows, the encoder refuses it with an error. \"ignore\" gives that row all zeros in the locality columns."
+   }
+  },
+  {
+   "id": "ml-2-6-q8",
+   "display": "2.6.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pipeline or by hand?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nSome ages are missing. X = flats[[\"area_sqft\", \"age_years\"]], y = price_lakh; split with train_test_split(X, y, test_size=0.25, random_state=42).\nBy hand: fit SimpleImputer(strategy=\"median\") on the training rows, then a StandardScaler on the filled training rows, then LinearRegression on the result; push the test rows through the imputer and the scaler (transform only) and predict.\nWith a pipeline: the same three steps in one Pipeline.\nPrint by hand: <average error> and pipeline: <average error> (np.mean(np.abs(predictions - y_test)), exactly 2 decimals), then same: yes if they differ by less than 0.001, else same: no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n900,2,14,Station Road,44.0\n1810,4,22,Station Road,97.6\n970,1,22,Lake View,70.1\n620,1,0,Kaveri Nagar,47.3\n810,2,8,Mango Garden,44.8\n720,2,,Kaveri Nagar,43.8\n1700,4,25,Station Road,85.0\n670,2,13,Mango Garden,39.4\n1110,2,5,Lake View,83.3\n1730,4,20,Lake View,110.5\n1450,3,11,Lake View,97.5\n1280,3,3,Kaveri Nagar,79.1\n1640,3,,Station Road,98.4\n900,2,7,Kaveri Nagar,66.3\n1750,4,,Lake View,109.6\n1560,3,18,Kaveri Nagar,102.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "by hand: 7.80\npipeline: 7.80\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n900,2,14,Station Road,44.0\n1810,4,22,Station Road,97.6\n970,1,22,Lake View,70.1\n620,1,0,Kaveri Nagar,47.3\n810,2,8,Mango Garden,44.8\n720,2,,Kaveri Nagar,43.8\n1700,4,25,Station Road,85.0\n670,2,13,Mango Garden,39.4\n1110,2,5,Lake View,83.3\n1730,4,20,Lake View,110.5\n1450,3,11,Lake View,97.5\n1280,3,3,Kaveri Nagar,79.1\n1640,3,,Station Road,98.4\n900,2,7,Kaveri Nagar,66.3\n1750,4,,Lake View,109.6\n1560,3,18,Kaveri Nagar,102.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "by hand: 1.82\npipeline: 1.82\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1360,3,16,Station Road,76.0\n970,2,7,Lake View,59.8\n940,2,20,Kaveri Nagar,54.4\n650,1,11,Lake View,44.4\n900,2,20,Lake View,59.0\n1050,2,23,Mango Garden,55.8\n1990,4,20,Kaveri Nagar,119.4\n860,3,6,Lake View,59.3\n1550,3,,Mango Garden,86.6\n1750,3,4,Station Road,102.1\n1630,3,,Kaveri Nagar,102.2\n1280,3,19,Mango Garden,65.6\n1490,2,21,Station Road,76.5\n1970,3,4,Station Road,113.1\n1850,4,,Station Road,109.8\n1680,3,21,Station Road,95.5\n1130,2,22,Station Road,60.7\n940,2,,Mango Garden,52.2\n840,2,20,Mango Garden,42.3\n1970,4,7,Lake View,125.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "by hand: 7.74\npipeline: 7.74\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,9,Station Road,80.6\n1120,3,11,Mango Garden,66.7\n1390,3,25,Kaveri Nagar,81.0\n1830,3,6,Lake View,121.5\n900,2,25,Kaveri Nagar,53.0\n1030,2,10,Lake View,61.9\n1750,4,,Mango Garden,103.1\n1990,4,24,Kaveri Nagar,119.9\n910,1,12,Lake View,61.0\n1050,2,23,Mango Garden,55.0\n850,1,0,Station Road,51.5\n1700,3,,Mango Garden,105.6\n1170,2,10,Lake View,80.2\n810,2,4,Mango Garden,42.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "by hand: 7.61\npipeline: 7.61\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,19,Lake View,61.9\n1260,3,12,Mango Garden,69.0\n1510,4,7,Kaveri Nagar,95.1\n1790,3,22,Station Road,96.6\n1250,3,25,Kaveri Nagar,74.1\n960,2,12,Lake View,62.3\n620,2,,Station Road,25.3\n1400,3,25,Mango Garden,78.5\n1060,3,13,Station Road,51.5\n1640,3,15,Lake View,99.3\n1430,2,8,Kaveri Nagar,87.6\n1780,4,3,Kaveri Nagar,108.2\n1730,4,15,Station Road,91.7\n1680,3,17,Lake View,112.2\n1680,3,6,Mango Garden,104.6\n560,2,,Kaveri Nagar,33.5\n1190,2,,Lake View,76.9\n1310,3,17,Station Road,66.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "by hand: 9.30\npipeline: 9.30\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,21,Lake View,75.4\n1590,3,20,Station Road,84.9\n760,1,,Lake View,44.4\n1920,4,11,Lake View,121.3\n1170,3,18,Lake View,79.3\n1880,3,22,Station Road,104.1\n1250,3,12,Mango Garden,61.2\n600,1,23,Mango Garden,36.6\n1020,2,18,Station Road,46.5\n1880,4,2,Station Road,110.9\n1830,4,17,Mango Garden,103.5\n1600,3,16,Kaveri Nagar,104.0\n830,2,5,Station Road,44.0\n1270,3,,Lake View,86.4\n1060,2,18,Station Road,55.7\n1210,2,11,Mango Garden,74.2\n1930,4,,Mango Garden,114.7\n1050,2,,Mango Garden,63.0\n1160,2,7,Station Road,65.9\n900,2,6,Station Road,45.5\n1710,4,21,Mango Garden,96.9\n1590,4,13,Station Road,90.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "by hand: 4.69\npipeline: 4.69\nsame: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1220,3,4,Kaveri Nagar,77.2\n1760,4,24,Station Road,91.2\n1090,2,21,Kaveri Nagar,62.0\n1110,2,23,Mango Garden,60.6\n1940,4,,Station Road,112.1\n1180,2,,Lake View,79.3\n660,1,,Station Road,29.3\n1470,3,2,Station Road,83.3\n1560,3,1,Mango Garden,96.8\n1610,3,21,Station Road,91.5\n1820,4,23,Station Road,94.9\n1840,4,,Lake View,123.1\n770,2,6,Mango Garden,48.4\n750,1,7,Station Road,37.7\n1180,3,22,Station Road,56.8\n1600,3,5,Lake View,111.2\n710,1,,Kaveri Nagar,39.2\n1610,4,8,Lake View,103.0\n810,2,1,Mango Garden,49.3\n1930,4,21,Kaveri Nagar,119.0\n1400,3,24,Mango Garden,77.7\n1180,3,15,Kaveri Nagar,68.4\n1780,4,18,Station Road,95.9\n1150,3,14,Station Road,59.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both ways learn the median, the mean and std, and the line from the training flats only and do the same steps in the same order, so they give the same errors: by hand: 7.80, pipeline: 7.80, same: yes."
+    },
+    {
+     "test": 1,
+     "why": "Both ways learn the median, the mean and std, and the line from the training flats only and do the same steps in the same order, so they give the same errors: by hand: 1.82, pipeline: 1.82, same: yes."
+    },
+    {
+     "test": 2,
+     "why": "Both ways learn the median, the mean and std, and the line from the training flats only and do the same steps in the same order, so they give the same errors: by hand: 7.74, pipeline: 7.74, same: yes."
+    }
+   ],
+   "hints": {
+    "idea": "A pipeline is not magic: fit runs fit_transform on each preparation step in order and fit on the model; predict runs transform on each and predict on the model.",
+    "approach": "By hand: imputer.fit(X_train), scaler.fit(filled train), model.fit(...). For the test: scaler.transform(imputer.transform(X_test)). Then build the same three steps as a Pipeline.",
+    "outline": "imputer, scaler, model by hand; hand = np.mean(np.abs(model.predict(test_ready) - y_test)); pipe = Pipeline([...]); piped = ...; print both and same: yes/no."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, take X and y, and split with random_state=42.",
+     "By hand: fit the imputer on X_train, the scaler on the filled rows, the model on the scaled rows.",
+     "Transform X_test with the imputer, then the scaler, then predict; work out the average error.",
+     "Build the Pipeline of the same three steps, fit it on the training rows, predict X_test, work out its error.",
+     "Print both errors and whether they match."
+    ],
+    "why": "Seeing both give the same answer shows what a pipeline does inside. The pipeline version is shorter and cannot forget a step or fit on the test rows by mistake. O(n) per step."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nimputer = SimpleImputer(strategy=\"median\").fit(X_train)\nfilled = imputer.transform(X_train)\nscaler = StandardScaler().fit(filled)\nmodel = LinearRegression().fit(scaler.transform(filled), y_train)\ntest_ready = scaler.transform(imputer.transform(X_test))\nhand = np.mean(np.abs(model.predict(test_ready) - y_test))\n\npipe = Pipeline([\n    (\"impute\", SimpleImputer(strategy=\"median\")),\n    (\"scale\", StandardScaler()),\n    (\"model\", LinearRegression()),\n])\npipe.fit(X_train, y_train)\npiped = np.mean(np.abs(pipe.predict(X_test) - y_test))\n\nprint(f\"by hand: {hand:.2f}\")\nprint(f\"pipeline: {piped:.2f}\")\nprint(\"same:\", \"yes\" if abs(hand - piped) < 0.001 else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# split; do the three steps by hand, then with a Pipeline; compare the test errors\n"
+   },
+   "mistake": {
+    "text": "By hand, calling imputer.fit_transform(X_test) for the test rows.",
+    "why": "That fills the test gaps with the test median, so the two ways no longer match. Test rows only get transform."
+   }
+  },
+  {
+   "id": "ml-2-6-q9",
+   "display": "2.6.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A pipeline that reads the column types",
+   "prompt": "flats.csv has price_lakh, locality and some of area_sqft, bedrooms and age_years: which ones, and in which order, changes from file to file. X = every column except price_lakh, y = price_lakh. Split with train_test_split(X, y, test_size=0.25, random_state=42).\nFind the number columns with X.select_dtypes(\"number\") and the word columns with X.select_dtypes(exclude=\"number\"). Build Pipeline([(\"prep\", ColumnTransformer([(\"num\", StandardScaler(), numbers), (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), words)])), (\"model\", LinearRegression())]) and fit it on the training rows.\nPrint four lines: numbers: <names joined by \", \">, words: <names joined by \", \">, columns after: <columns the fitted prep makes for the training rows>, average error: <np.mean(np.abs(predictions - y_test)), exactly 2 decimals> lakh.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1400,4,17,Kaveri Nagar,83.2\n1010,2,5,Lake View,61.2\n610,1,14,Mango Garden,27.7\n1850,3,16,Station Road,99.4\n720,1,11,Mango Garden,32.4\n690,1,1,Mango Garden,54.6\n610,1,2,Kaveri Nagar,40.6\n830,2,16,Lake View,57.9\n1910,4,15,Kaveri Nagar,117.9\n1840,3,8,Mango Garden,111.8\n1680,4,15,Station Road,98.6\n990,1,4,Station Road,48.5\n620,1,0,Mango Garden,46.0\n970,2,24,Station Road,47.8\n920,1,12,Kaveri Nagar,56.0\n1010,3,16,Lake View,65.4\n1410,3,9,Mango Garden,86.0\n930,3,24,Mango Garden,44.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "numbers: area_sqft, bedrooms, age_years\nwords: locality\ncolumns after: 7\naverage error: 7.31 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1400,4,17,Kaveri Nagar,83.2\n1010,2,5,Lake View,61.2\n610,1,14,Mango Garden,27.7\n1850,3,16,Station Road,99.4\n720,1,11,Mango Garden,32.4\n690,1,1,Mango Garden,54.6\n610,1,2,Kaveri Nagar,40.6\n830,2,16,Lake View,57.9\n1910,4,15,Kaveri Nagar,117.9\n1840,3,8,Mango Garden,111.8\n1680,4,15,Station Road,98.6\n990,1,4,Station Road,48.5\n620,1,0,Mango Garden,46.0\n970,2,24,Station Road,47.8\n920,1,12,Kaveri Nagar,56.0\n1010,3,16,Lake View,65.4\n1410,3,9,Mango Garden,86.0\n930,3,24,Mango Garden,44.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers: area_sqft\nwords: locality\ncolumns after: 5\naverage error: 6.10 lakh",
+     "files": {
+      "flats.csv": "area_sqft,locality,price_lakh\n1550,Kaveri Nagar,93.6\n1690,Lake View,102.9\n1330,Mango Garden,80.7\n1800,Station Road,99.5\n1750,Mango Garden,105.0\n1590,Mango Garden,89.9\n1140,Kaveri Nagar,65.3\n1650,Kaveri Nagar,100.2\n1780,Kaveri Nagar,104.8\n1580,Lake View,101.8\n1340,Mango Garden,82.9\n1820,Station Road,102.0\n1050,Lake View,81.3\n1440,Kaveri Nagar,86.4\n1320,Station Road,77.1\n1370,Mango Garden,90.0\n1400,Mango Garden,76.4\n1020,Lake View,63.8\n1640,Mango Garden,109.9\n1260,Station Road,65.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers: age_years, area_sqft\nwords: locality\ncolumns after: 5\naverage error: 2.43 lakh",
+     "files": {
+      "flats.csv": "age_years,locality,area_sqft,price_lakh\n0,Kaveri Nagar,990,68.0\n4,Lake View,1070,76.2\n23,Mango Garden,1300,72.2\n5,Station Road,1810,104.5\n16,Mango Garden,1310,71.6\n9,Station Road,1230,66.1\n14,Station Road,1800,100.1\n19,Lake View,1710,105.6\n14,Lake View,550,43.3\n25,Lake View,1500,92.6\n17,Lake View,1160,71.1\n9,Lake View,1970,126.3\n24,Lake View,1380,85.7\n4,Station Road,740,42.1\n5,Mango Garden,780,46.5\n6,Station Road,1430,86.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers: area_sqft, bedrooms\nwords: locality\ncolumns after: 6\naverage error: 3.65 lakh",
+     "files": {
+      "flats.csv": "locality,area_sqft,bedrooms,price_lakh\nKaveri Nagar,1720,4,104.5\nLake View,1950,4,122.5\nMango Garden,1680,3,107.3\nStation Road,720,2,31.5\nKaveri Nagar,820,1,53.8\nKaveri Nagar,1700,3,103.1\nStation Road,690,2,36.7\nLake View,610,1,37.8\nMango Garden,1880,4,114.1\nStation Road,1440,3,74.7\nMango Garden,1340,2,79.5\nMango Garden,1020,2,64.0\nStation Road,630,1,32.0\nStation Road,1410,4,78.6\nKaveri Nagar,1370,2,88.0\nKaveri Nagar,1860,4,126.1\nKaveri Nagar,590,1,36.5\nMango Garden,1380,3,81.4\nStation Road,760,1,33.5\nKaveri Nagar,780,2,41.5\nKaveri Nagar,1430,3,88.8\nKaveri Nagar,1510,3,99.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers: bedrooms, age_years, area_sqft\nwords: locality\ncolumns after: 7\naverage error: 5.37 lakh",
+     "files": {
+      "flats.csv": "bedrooms,locality,age_years,area_sqft,price_lakh\n2,Kaveri Nagar,15,1010,61.2\n2,Lake View,0,670,53.9\n2,Mango Garden,25,1340,74.7\n4,Station Road,5,1960,116.1\n4,Kaveri Nagar,10,1870,122.0\n1,Station Road,11,870,43.9\n2,Mango Garden,11,830,44.8\n3,Kaveri Nagar,1,1260,84.0\n2,Kaveri Nagar,1,920,59.2\n4,Station Road,15,2000,116.6\n2,Mango Garden,24,690,31.7\n2,Lake View,18,1210,73.9\n4,Kaveri Nagar,11,1650,103.6\n3,Mango Garden,15,1220,73.0\n2,Kaveri Nagar,22,1150,67.4\n2,Mango Garden,17,560,28.1\n2,Lake View,20,1110,69.9\n4,Station Road,7,1910,106.3\n1,Lake View,5,920,62.0\n2,Mango Garden,0,1280,78.9\n4,Kaveri Nagar,11,1760,103.8\n3,Station Road,4,1150,55.9\n2,Station Road,3,900,53.7\n2,Mango Garden,2,730,37.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers: area_sqft, age_years\nwords: locality\ncolumns after: 6\naverage error: 2.30 lakh",
+     "files": {
+      "flats.csv": "area_sqft,age_years,locality,price_lakh\n1600,18,Kaveri Nagar,99.7\n890,1,Lake View,61.7\n910,12,Mango Garden,58.3\n680,19,Station Road,33.3\n1150,15,Kaveri Nagar,63.8\n670,23,Kaveri Nagar,37.1\n820,2,Station Road,46.1\n1090,20,Kaveri Nagar,65.4\n650,11,Mango Garden,41.0\n1360,12,Kaveri Nagar,90.6\n690,19,Lake View,39.2\n1860,18,Kaveri Nagar,111.3\n1530,20,Mango Garden,89.9\n1570,15,Kaveri Nagar,95.8\n1250,9,Mango Garden,73.9\n1240,20,Mango Garden,71.1\n960,20,Station Road,49.0\n980,3,Station Road,55.9\n1530,11,Mango Garden,92.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The program reads the column types, so the same code prepares and scores any version of the file: numbers: area_sqft, bedrooms, age_years; words: locality; columns after: 7; average error: 7.31 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The program reads the column types, so the same code prepares and scores any version of the file: numbers: area_sqft; words: locality; columns after: 5; average error: 6.10 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The program reads the column types, so the same code prepares and scores any version of the file: numbers: age_years, area_sqft; words: locality; columns after: 5; average error: 2.43 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Do not type the column names: the file changes. Ask pandas which columns hold numbers and which hold words, then build the preparation from those lists.",
+    "approach": "X.select_dtypes(\"number\").columns are the number columns; exclude=\"number\" gives the rest. After pipe.fit, the prep inside is fitted: prep.transform(X_train).shape[1] counts its output columns.",
+    "outline": "split; numbers = list(...); words = list(...); prep = ColumnTransformer([...]); pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())]).fit(X_train, y_train); print the lists, the column count and the average test error."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X is every column but price_lakh; split with random_state=42.",
+     "List the number columns and the word columns with select_dtypes.",
+     "Build the ColumnTransformer from the two lists and put it before LinearRegression in a Pipeline.",
+     "Fit on the training rows; count the prepared columns; work out the average test error.",
+     "Print the four lines."
+    ],
+    "why": "Choosing columns by type makes one pipeline work for tables you have not seen yet, which is how shared pipelines at a company are written. O(n) per fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats.drop(columns=\"price_lakh\")\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nnumbers = list(X.select_dtypes(\"number\").columns)\nwords = list(X.select_dtypes(exclude=\"number\").columns)\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), numbers),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), words),\n])\npipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])\npipe.fit(X_train, y_train)\nerror = np.mean(np.abs(pipe.predict(X_test) - y_test))\nprint(\"numbers:\", \", \".join(numbers))\nprint(\"words:\", \", \".join(words))\nprint(\"columns after:\", prep.transform(X_train).shape[1])\nprint(f\"average error: {error:.2f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats.drop(columns=\"price_lakh\")\ny = flats[\"price_lakh\"]\n# split; find the number and word columns; build and fit the pipeline; print the four lines\n"
+   },
+   "mistake": {
+    "text": "Typing [\"area_sqft\", \"bedrooms\", \"age_years\"] as the number columns.",
+    "why": "Some files do not have all of them, and the ColumnTransformer fails on a missing column. Read the types from X."
+   }
+  },
+  {
+   "id": "ml-2-6-q10",
+   "display": "2.6.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "With or without the locality",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nX = the four feature columns, y = price_lakh. Split once with train_test_split(X, y, test_size=0.25, random_state=42).\nPipeline A, numbers only: Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())]) fitted on the three number columns of the training rows.\nPipeline B, with locality: a ColumnTransformer (StandardScaler on the three numbers, OneHotEncoder(handle_unknown=\"ignore\") on locality) then LinearRegression, fitted on all four columns.\nWork out each test average error, np.mean(np.abs(predictions - y_test)). Print numbers only: <error> lakh, with locality: <error> lakh (exactly 2 decimals), then better: <numbers only or with locality> (the lower error).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1030,1,23,Lake View,69.4\n1700,3,14,Mango Garden,92.4\n1490,3,8,Lake View,94.4\n1100,2,22,Station Road,53.3\n1450,4,18,Kaveri Nagar,79.6\n1980,4,14,Lake View,124.6\n1370,3,12,Lake View,90.1\n790,1,23,Station Road,31.9\n710,2,19,Kaveri Nagar,48.6\n1160,3,3,Lake View,80.8\n1600,3,24,Mango Garden,87.5\n1900,3,0,Station Road,112.9\n1500,3,19,Kaveri Nagar,92.5\n1960,4,1,Kaveri Nagar,132.2\n610,1,4,Lake View,48.5\n1410,3,18,Kaveri Nagar,88.5\n860,2,3,Station Road,36.9\n1560,3,17,Lake View,95.7\n1470,3,25,Lake View,93.1\n1630,3,22,Station Road,77.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "numbers only: 10.73 lakh\nwith locality: 5.18 lakh\nbetter: with locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1030,1,23,Lake View,69.4\n1700,3,14,Mango Garden,92.4\n1490,3,8,Lake View,94.4\n1100,2,22,Station Road,53.3\n1450,4,18,Kaveri Nagar,79.6\n1980,4,14,Lake View,124.6\n1370,3,12,Lake View,90.1\n790,1,23,Station Road,31.9\n710,2,19,Kaveri Nagar,48.6\n1160,3,3,Lake View,80.8\n1600,3,24,Mango Garden,87.5\n1900,3,0,Station Road,112.9\n1500,3,19,Kaveri Nagar,92.5\n1960,4,1,Kaveri Nagar,132.2\n610,1,4,Lake View,48.5\n1410,3,18,Kaveri Nagar,88.5\n860,2,3,Station Road,36.9\n1560,3,17,Lake View,95.7\n1470,3,25,Lake View,93.1\n1630,3,22,Station Road,77.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers only: 5.21 lakh\nwith locality: 2.84 lakh\nbetter: with locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,3,Station Road,70.7\n1450,3,14,Station Road,88.2\n1330,3,19,Mango Garden,74.6\n1890,3,11,Lake View,115.8\n580,1,4,Kaveri Nagar,35.3\n800,1,13,Lake View,53.0\n1360,4,2,Mango Garden,78.5\n880,2,7,Station Road,54.9\n1180,2,12,Kaveri Nagar,74.0\n1660,3,13,Kaveri Nagar,109.3\n1800,3,21,Kaveri Nagar,112.7\n780,2,19,Mango Garden,37.4\n920,2,3,Lake View,65.6\n1870,3,4,Lake View,121.3\n1160,2,8,Lake View,74.0\n620,1,9,Station Road,32.7\n1500,3,0,Kaveri Nagar,93.4\n1680,4,10,Mango Garden,104.6\n690,2,3,Kaveri Nagar,49.4\n920,2,3,Lake View,61.9\n1930,4,14,Station Road,107.0\n810,2,15,Lake View,53.7\n650,1,18,Station Road,25.5\n1970,4,18,Lake View,125.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers only: 4.87 lakh\nwith locality: 6.52 lakh\nbetter: numbers only",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1930,4,1,Mango Garden,124.9\n1390,3,15,Mango Garden,86.5\n750,1,14,Kaveri Nagar,38.8\n1990,4,17,Station Road,110.5\n1800,4,0,Kaveri Nagar,112.9\n2000,4,4,Mango Garden,127.9\n1160,2,6,Lake View,76.3\n930,2,23,Station Road,41.9\n590,1,19,Mango Garden,33.8\n1390,4,0,Kaveri Nagar,98.9\n1120,3,17,Lake View,68.8\n1970,4,20,Station Road,106.0\n730,1,20,Mango Garden,32.3\n1870,4,2,Kaveri Nagar,116.2\n1340,3,18,Mango Garden,71.5\n1030,2,25,Mango Garden,59.2\n750,2,7,Station Road,32.9\n1970,3,12,Kaveri Nagar,122.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers only: 6.27 lakh\nwith locality: 4.54 lakh\nbetter: with locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1020,3,22,Station Road,46.4\n1230,2,16,Kaveri Nagar,75.1\n1520,3,4,Kaveri Nagar,98.6\n1770,4,16,Lake View,113.5\n1350,3,23,Station Road,76.0\n1850,4,7,Lake View,121.2\n1430,3,7,Mango Garden,92.7\n1260,2,22,Station Road,61.1\n1340,3,8,Mango Garden,75.6\n1810,3,8,Station Road,99.9\n1420,3,25,Kaveri Nagar,86.7\n680,1,18,Mango Garden,41.8\n910,3,24,Mango Garden,44.1\n1850,4,15,Mango Garden,102.4\n1580,4,21,Station Road,88.5\n1230,2,23,Station Road,58.6\n860,2,3,Mango Garden,58.8\n1340,3,5,Mango Garden,87.6\n680,2,25,Lake View,36.4\n670,1,17,Mango Garden,30.8\n1450,3,12,Mango Garden,84.5\n1750,3,8,Station Road,104.1\n670,2,20,Mango Garden,30.6\n850,1,14,Mango Garden,46.8\n790,1,7,Station Road,39.5\n1030,2,3,Mango Garden,68.8\n1760,3,13,Mango Garden,107.0\n1020,2,14,Station Road,57.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers only: 3.39 lakh\nwith locality: 6.40 lakh\nbetter: numbers only",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,2,0,Lake View,49.6\n1510,3,5,Lake View,95.0\n1260,2,19,Mango Garden,68.0\n1980,4,24,Mango Garden,111.1\n1710,3,0,Mango Garden,109.6\n1000,1,13,Lake View,59.0\n1910,4,13,Mango Garden,120.1\n1610,3,24,Mango Garden,94.3\n1160,2,4,Kaveri Nagar,80.3\n610,1,24,Mango Garden,26.9\n1380,3,8,Lake View,94.0\n1590,3,4,Mango Garden,102.9\n1760,3,2,Lake View,117.1\n1880,4,16,Lake View,106.6\n1900,3,15,Mango Garden,119.9\n1330,3,21,Kaveri Nagar,73.9\n1700,4,25,Lake View,101.9\n1680,3,16,Kaveri Nagar,101.4\n940,1,21,Mango Garden,53.6\n1860,4,14,Kaveri Nagar,117.3\n830,2,20,Station Road,36.8\n1630,3,25,Kaveri Nagar,98.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "numbers only: 3.18 lakh\nwith locality: 2.39 lakh\nbetter: with locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1700,3,21,Mango Garden,99.3\n1040,3,14,Mango Garden,58.9\n1010,2,9,Lake View,61.3\n700,2,11,Lake View,48.3\n1930,4,10,Lake View,120.1\n1440,3,20,Mango Garden,83.2\n2000,4,10,Station Road,111.3\n720,1,20,Kaveri Nagar,36.7\n1380,3,10,Station Road,79.4\n1600,3,6,Mango Garden,101.1\n800,2,25,Mango Garden,39.6\n1680,2,10,Lake View,103.6\n1690,3,11,Lake View,103.8\n1360,3,14,Lake View,85.2\n610,1,12,Lake View,42.8\n690,1,0,Kaveri Nagar,58.9\n680,2,17,Lake View,42.2\n570,1,23,Station Road,20.3\n1250,2,11,Kaveri Nagar,84.1\n1310,3,8,Station Road,73.3\n1260,3,25,Lake View,75.1\n1700,3,0,Mango Garden,110.6\n1640,3,12,Kaveri Nagar,99.2\n1110,3,13,Lake View,69.0\n1090,3,2,Kaveri Nagar,70.9\n1040,3,17,Mango Garden,64.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both pipelines learn from the same training flats and are scored on the same test flats, so the comparison is fair. numbers only: 10.73 lakh; with locality: 5.18 lakh; so better: with locality."
+    },
+    {
+     "test": 1,
+     "why": "Both pipelines learn from the same training flats and are scored on the same test flats, so the comparison is fair. numbers only: 5.21 lakh; with locality: 2.84 lakh; so better: with locality."
+    },
+    {
+     "test": 2,
+     "why": "Both pipelines learn from the same training flats and are scored on the same test flats, so the comparison is fair. numbers only: 4.87 lakh; with locality: 6.52 lakh; so better: numbers only."
+    }
+   ],
+   "hints": {
+    "idea": "A fair comparison: the same split, the same test rows, and each pipeline learns only from the training rows.",
+    "approach": "Pipeline A gets X_train[numbers]; pipeline B gets all of X_train and has a ColumnTransformer as its first step. Score both on the same X_test.",
+    "outline": "split; a = Pipeline([...]).fit(X_train[numbers], y_train); b = Pipeline([(\"prep\", ColumnTransformer([...])), (\"model\", ...)]).fit(X_train, y_train); compare the two average errors."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, take X and y, and split once with random_state=42.",
+     "Pipeline A: scale the three numbers and fit LinearRegression on X_train[numbers].",
+     "Pipeline B: ColumnTransformer (scale numbers, one-hot locality) then LinearRegression, fitted on X_train.",
+     "Work out both average test errors and print them with 2 decimals.",
+     "Print better: and the name of the pipeline with the lower error."
+    ],
+    "why": "Pipelines make it easy to try a different set of features: change the preparation, keep the rest. Locality usually helps flat prices, but on a small test set it does not always win, so always measure. O(n) per fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nnumbers = [\"area_sqft\", \"bedrooms\", \"age_years\"]\nX = flats[numbers + [\"locality\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\na = Pipeline([(\"scale\", StandardScaler()), (\"model\", LinearRegression())])\na.fit(X_train[numbers], y_train)\nerr_a = np.mean(np.abs(a.predict(X_test[numbers]) - y_test))\n\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), numbers),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n])\nb = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])\nb.fit(X_train, y_train)\nerr_b = np.mean(np.abs(b.predict(X_test) - y_test))\n\nprint(f\"numbers only: {err_a:.2f} lakh\")\nprint(f\"with locality: {err_b:.2f} lakh\")\nprint(\"better:\", \"numbers only\" if err_a < err_b else \"with locality\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nnumbers = [\"area_sqft\", \"bedrooms\", \"age_years\"]\nX = flats[numbers + [\"locality\"]]\ny = flats[\"price_lakh\"]\n# split once; fit pipeline A and pipeline B on the training rows; compare the test errors\n"
+   },
+   "mistake": {
+    "text": "Splitting twice, once for each pipeline.",
+    "why": "Then they are scored on different test flats and the comparison means little. Split once and use the same X_test for both."
+   }
+  },
+  {
+   "id": "ml-2-6-q11",
+   "display": "Assignment 2.6",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Get the churn table ready",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned.\nSome data_gb values are missing. X = every column except churned, y = churned. Split with train_test_split(X, y, test_size=0.25, random_state=42). (The churn model itself comes in Chapter 5; here you build its preparation.)\nBuild prep = ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]), (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])]). Fit it on the training rows; transform the test rows.\nPrint four lines: train: <rows> rows <columns> columns, test: <rows> rows <columns> columns, median data_gb: <the median the imputer learnt, 2 decimals>, test monthly_bill mean: <mean of the scaled test monthly_bill column, 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n24,859,44,0,prepaid,0\n19,1079,57,0,postpaid,0\n35,999,17,1,prepaid,0\n27,979,33,0,postpaid,0\n8,409,11,0,postpaid,1\n29,1149,52,0,prepaid,1\n36,1039,26,1,prepaid,0\n14,1189,12,1,postpaid,1\n32,699,,2,postpaid,0\n54,649,,0,prepaid,0\n21,1169,,0,postpaid,0\n28,959,55,1,postpaid,0\n56,979,36,2,postpaid,1\n39,1149,22,0,prepaid,0\n7,1109,4,1,prepaid,0\n42,1059,6,2,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "train: 12 rows 6 columns\ntest: 4 rows 6 columns\nmedian data_gb: 22.00\ntest monthly_bill mean: 0.48",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n24,859,44,0,prepaid,0\n19,1079,57,0,postpaid,0\n35,999,17,1,prepaid,0\n27,979,33,0,postpaid,0\n8,409,11,0,postpaid,1\n29,1149,52,0,prepaid,1\n36,1039,26,1,prepaid,0\n14,1189,12,1,postpaid,1\n32,699,,2,postpaid,0\n54,649,,0,prepaid,0\n21,1169,,0,postpaid,0\n28,959,55,1,postpaid,0\n56,979,36,2,postpaid,1\n39,1149,22,0,prepaid,0\n7,1109,4,1,prepaid,0\n42,1059,6,2,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train: 15 rows 6 columns\ntest: 5 rows 6 columns\nmedian data_gb: 34.00\ntest monthly_bill mean: 0.50",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,1029,26,1,prepaid,0\n55,1069,5,2,postpaid,0\n20,369,58,0,prepaid,0\n2,979,15,1,prepaid,0\n42,619,,0,postpaid,0\n54,659,37,1,prepaid,0\n27,579,22,0,postpaid,1\n57,459,44,1,postpaid,0\n25,559,19,0,prepaid,0\n19,799,31,0,prepaid,0\n42,859,53,0,prepaid,1\n31,409,,2,prepaid,1\n40,1189,,1,prepaid,0\n55,1189,17,2,prepaid,0\n30,1169,18,0,postpaid,0\n62,1179,39,0,postpaid,0\n29,399,48,0,prepaid,0\n34,669,10,0,prepaid,0\n5,1109,12,1,prepaid,0\n55,479,41,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train: 10 rows 5 columns\ntest: 4 rows 5 columns\nmedian data_gb: 37.00\ntest monthly_bill mean: -0.34",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n37,479,57,0,prepaid,0\n49,629,58,0,prepaid,0\n3,509,19,4,prepaid,1\n4,519,23,0,prepaid,0\n9,649,55,2,prepaid,1\n29,629,16,2,prepaid,0\n32,399,58,1,prepaid,0\n4,1099,,0,prepaid,0\n25,929,23,0,prepaid,0\n2,939,,1,prepaid,0\n5,1099,54,1,prepaid,1\n5,339,56,2,prepaid,1\n30,779,,0,prepaid,0\n1,679,37,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train: 13 rows 6 columns\ntest: 5 rows 6 columns\nmedian data_gb: 44.00\ntest monthly_bill mean: -0.08",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n32,699,23,2,postpaid,1\n64,749,,0,prepaid,0\n21,1039,44,0,prepaid,0\n3,539,11,3,prepaid,1\n68,299,56,0,postpaid,0\n45,979,10,1,prepaid,0\n46,669,20,2,prepaid,0\n26,989,52,2,postpaid,0\n11,1079,20,0,prepaid,0\n44,899,54,0,postpaid,0\n27,699,12,0,prepaid,0\n60,1149,51,0,postpaid,0\n62,409,,2,prepaid,0\n37,1129,,0,postpaid,0\n60,789,21,0,postpaid,0\n17,1159,51,0,postpaid,0\n62,609,19,1,postpaid,0\n13,969,19,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train: 16 rows 6 columns\ntest: 6 rows 6 columns\nmedian data_gb: 20.50\ntest monthly_bill mean: 0.07",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n29,729,17,1,prepaid,1\n28,589,35,1,postpaid,1\n35,669,15,2,prepaid,0\n35,1049,31,1,prepaid,0\n65,1179,,0,prepaid,0\n26,1019,17,2,prepaid,1\n58,439,31,0,postpaid,0\n28,619,10,1,prepaid,0\n63,529,10,0,prepaid,0\n20,709,57,2,postpaid,0\n43,339,18,1,prepaid,1\n4,459,51,0,prepaid,0\n47,479,58,0,postpaid,0\n3,509,14,1,postpaid,0\n2,939,27,1,postpaid,0\n60,989,,0,prepaid,0\n21,539,13,0,prepaid,0\n61,959,7,1,prepaid,0\n59,869,17,1,prepaid,0\n53,839,,1,postpaid,0\n64,779,23,0,postpaid,0\n1,509,3,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train: 18 rows 6 columns\ntest: 6 rows 6 columns\nmedian data_gb: 37.00\ntest monthly_bill mean: -0.36",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,509,16,1,prepaid,1\n33,919,55,1,prepaid,0\n61,639,12,1,prepaid,0\n5,1149,57,0,postpaid,0\n39,759,38,0,prepaid,0\n55,559,,1,prepaid,0\n64,539,55,2,postpaid,0\n21,829,15,0,postpaid,0\n34,829,43,3,postpaid,0\n9,289,18,0,prepaid,0\n50,269,52,0,postpaid,0\n57,269,46,0,prepaid,1\n47,779,49,0,postpaid,0\n56,689,4,2,prepaid,0\n11,989,,0,postpaid,0\n71,259,7,1,postpaid,1\n4,499,57,1,prepaid,0\n53,379,37,2,postpaid,0\n30,1009,34,1,postpaid,0\n41,599,19,2,prepaid,0\n51,1019,26,0,postpaid,0\n69,269,,1,prepaid,0\n11,929,26,0,prepaid,1\n25,399,48,0,postpaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every step learnt from the training customers only: the data_gb median, the scaling and the plan columns. train: 12 rows 6 columns; test: 4 rows 6 columns; median data_gb: 22.00; test monthly_bill mean: 0.48."
+    },
+    {
+     "test": 1,
+     "why": "Every step learnt from the training customers only: the data_gb median, the scaling and the plan columns. train: 15 rows 6 columns; test: 5 rows 6 columns; median data_gb: 34.00; test monthly_bill mean: 0.50."
+    },
+    {
+     "test": 2,
+     "why": "Every step learnt from the training customers only: the data_gb median, the scaling and the plan columns. train: 10 rows 5 columns; test: 4 rows 5 columns; median data_gb: 37.00; test monthly_bill mean: -0.34."
+    }
+   ],
+   "hints": {
+    "idea": "This joins splitting (1.4), missing values (2.2), encoding (2.4), scaling (2.5) and pipelines (2.6). A step of a ColumnTransformer can itself be a Pipeline.",
+    "approach": "The number part is Pipeline([impute, scale]); the plan part is OneHotEncoder. fit_transform on X_train, transform on X_test. Fitted parts: prep.named_transformers_[\"num\"].named_steps[\"impute\"].",
+    "outline": "split; prep = ColumnTransformer([(\"num\", Pipeline([...]), numbers), (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])]); train_ready = prep.fit_transform(X_train); test_ready = prep.transform(X_test); print shapes, statistics_[2], test_ready[:, 1].mean()"
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv; X is every column but churned; split with random_state=42.",
+     "Make the number pipeline: SimpleImputer(strategy=\"median\") then StandardScaler().",
+     "Make the ColumnTransformer: the number pipeline on the four numbers, OneHotEncoder on plan.",
+     "fit_transform the training rows and transform the test rows.",
+     "Print both shapes, the data_gb median (statistics_[2], the third number column) and the mean of test column 1 (monthly_bill)."
+    ],
+    "why": "This is the preparation Sitara Telecom's churn model would use every night: one object that fills, scales and encodes new customers exactly as it did the training customers. O(n log n) for the median."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn.drop(columns=\"churned\")\ny = churn[\"churned\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nnumbers = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]\nnum_steps = Pipeline([\n    (\"impute\", SimpleImputer(strategy=\"median\")),\n    (\"scale\", StandardScaler()),\n])\nprep = ColumnTransformer([\n    (\"num\", num_steps, numbers),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n])\ntrain_ready = prep.fit_transform(X_train)\ntest_ready = prep.transform(X_test)\n\nimputer = prep.named_transformers_[\"num\"].named_steps[\"impute\"]\nprint(\"train:\", train_ready.shape[0], \"rows\", train_ready.shape[1], \"columns\")\nprint(\"test:\", test_ready.shape[0], \"rows\", test_ready.shape[1], \"columns\")\nprint(f\"median data_gb: {imputer.statistics_[2]:.2f}\")\nprint(f\"test monthly_bill mean: {test_ready[:, 1].mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn.drop(columns=\"churned\")\ny = churn[\"churned\"]\n# split; build the ColumnTransformer (a small pipeline for the numbers, one-hot for plan); fit on train\n"
+   },
+   "mistake": {
+    "text": "Reading the median from a new SimpleImputer fitted on the whole churn table.",
+    "why": "That uses the test customers too. Read it from the imputer inside the fitted ColumnTransformer, which saw only the training rows."
+   }
+  }
+ ]
+}

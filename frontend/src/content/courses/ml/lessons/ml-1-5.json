@@ -1,0 +1,583 @@
+{
+ "id": "ml-1-5",
+ "course": "ml",
+ "chapter": 1,
+ "n": 5,
+ "title": "Overfitting and underfitting",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student scores a model on its training rows and on test rows, tells underfitting (both errors high) from overfitting (a big gap) from a good fit, and sees how model complexity (a tree's max_depth) moves between them.",
+ "words": [
+  {
+   "te": "అతిగా నేర్చుకోవడం (బట్టీ పట్టడం)",
+   "en": "overfitting",
+   "meaning": "The model learns the training rows too closely, noise included: low train error, much higher test error."
+  },
+  {
+   "te": "తక్కువగా నేర్చుకోవడం",
+   "en": "underfitting",
+   "meaning": "The model is too simple for the pattern: high error even on the training rows."
+  },
+  {
+   "te": "కొత్త డేటాకు కూడా పనిచేయడం",
+   "en": "generalisation",
+   "meaning": "How well a model works on rows it never saw in training."
+  },
+  {
+   "te": "శిక్షణ దోషం, పరీక్ష దోషం",
+   "en": "training error and test error",
+   "meaning": "The error on the rows the model was fit on, and on held-back rows it never saw."
+  },
+  {
+   "te": "మోడల్ సంక్లిష్టత",
+   "en": "model complexity",
+   "meaning": "How much detail a model can learn, for example a tree's max_depth (how many questions it may ask)."
+  },
+  {
+   "te": "సరైనవాటి వాటా",
+   "en": "accuracy",
+   "meaning": "For groups (classification): the share of rows predicted right, np.mean(pred == y)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Memorising is not learning",
+   "text": "Two students prepare for an exam. Meena learns by rote (బట్టీ): she memorises last year's paper word for word. Ravi learns the idea behind each answer. On last year's paper Meena scores 100. On a new paper she is lost, because she never learnt the rule. A model can do the same. The program is Meena as a model: it keeps a table of the flats it has seen. Every flat it saw gets the exact price back (no error at all), but a new flat of 950 square feet gets no answer. Training error zero does not mean the model learnt anything useful.",
+   "program": true,
+   "prompt": [
+    "seen = {650: 38, 800: 44, 1000: 55, 1250: 69, 1600: 87}",
+    "",
+    "def meena(area):",
+    "    return seen.get(area, \"no idea\")",
+    "",
+    "for area in [800, 1250]:",
+    "    print(area, \"sqft (seen):\", meena(area), \"lakh\")",
+    "print(950, \"sqft (new):\", meena(950))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "800 sqft (seen): 44 lakh",
+    "1250 sqft (seen): 69 lakh",
+    "950 sqft (new): no idea"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "seen = {650: 38, 800: 44, 1000: 55, 1250: 69, 1600: 87}",
+        "",
+        "def meena(area):",
+        "    return seen.get(area, \"no idea\")",
+        "",
+        "for area in [800, 1250]:",
+        "    print(area, \"sqft (seen):\", meena(area), \"lakh\")",
+        "print(950, \"sqft (new):\", meena(950))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "800 sqft (seen): 44 lakh",
+        "1250 sqft (seen): 69 lakh",
+        "950 sqft (new): no idea"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Too simple: underfitting",
+   "text": "The other way to fail is to learn too little. This model ignores the area and always says the average training price. Line by line: y_train.mean() is the one number it knows; np.full makes an array of that number, one per flat; the error is the mean squared error from 0.2, np.mean((pred - y) ** 2). Both errors are big, on the flats it saw and on new ones. When a model is bad even on its own training rows, it is too simple for the pattern: this is underfitting (తక్కువగా నేర్చుకోవడం). A loan model that only looks at age, or a delivery-time model that ignores distance, underfits the same way.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+    "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+    "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+    "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+    "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+    "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+    "",
+    "avg = y_train.mean()",
+    "pred_train = np.full(len(y_train), avg)",
+    "pred_test = np.full(len(y_test), avg)",
+    "print(\"always says:\", avg, \"lakh\")",
+    "print(\"train MSE:\", round(np.mean((pred_train - y_train) ** 2), 1))",
+    "print(\"test MSE:\", round(np.mean((pred_test - y_test) ** 2), 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "always says: 67.9 lakh",
+    "train MSE: 461.1",
+    "test MSE: 455.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+        "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+        "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+        "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+        "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+        "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+        "",
+        "avg = y_train.mean()",
+        "pred_train = np.full(len(y_train), avg)",
+        "pred_test = np.full(len(y_test), avg)",
+        "print(\"always says:\", avg, \"lakh\")",
+        "print(\"train MSE:\", round(np.mean((pred_train - y_train) ** 2), 1))",
+        "print(\"test MSE:\", round(np.mean((pred_test - y_test) ** 2), 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "always says: 67.9 lakh",
+        "train MSE: 461.1",
+        "test MSE: 455.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Just right: a straight line",
+   "text": "Now the straight-line model from 0.4, LinearRegression: bigger flats cost more. We fit it on the training flats only, then score it twice: on the rows it saw (train error) and on the test rows it never saw (test error, from 1.4). Both errors are small and close to each other (the test error can even come out a little lower, by luck of which flats landed in the test rows). That is what we want: the model has learnt the real pattern, so it works on new flats too. This is called generalisation (కొత్త డేటాకు కూడా పనిచేయడం). Compare the numbers with the average model: more than 10 times smaller.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+    "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+    "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+    "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+    "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+    "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "line = LinearRegression().fit(X_train, y_train)",
+    "train_mse = np.mean((line.predict(X_train) - y_train) ** 2)",
+    "test_mse = np.mean((line.predict(X_test) - y_test) ** 2)",
+    "print(\"train MSE:\", round(train_mse, 1))",
+    "print(\"test MSE:\", round(test_mse, 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "train MSE: 35.6",
+    "test MSE: 27.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+        "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+        "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+        "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+        "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+        "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "line = LinearRegression().fit(X_train, y_train)",
+        "train_mse = np.mean((line.predict(X_train) - y_train) ** 2)",
+        "test_mse = np.mean((line.predict(X_test) - y_test) ** 2)",
+        "print(\"train MSE:\", round(train_mse, 1))",
+        "print(\"test MSE:\", round(test_mse, 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train MSE: 35.6",
+        "test MSE: 27.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Too detailed: overfitting",
+   "text": "A decision tree (Chapter 9 shows how it works) predicts by asking yes or no questions such as \"is the area under 1050?\". max_depth is how many questions in a row it may ask: its complexity (సంక్లిష్టత). With more questions the tree fits the training flats better and better, and with no limit it copies every training price exactly: train MSE 0.0. Like Meena, it has memorised the noise, the small random ups and downs of each flat. random_state=0 makes the tree the same every run.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+    "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+    "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+    "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+    "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+    "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "for depth in [1, 2, 3, None]:",
+    "    tree = DecisionTreeRegressor(max_depth=depth, random_state=0)",
+    "    tree.fit(X_train, y_train)",
+    "    train_mse = np.mean((tree.predict(X_train) - y_train) ** 2)",
+    "    print(\"max_depth\", depth, \"train MSE:\", round(train_mse, 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "max_depth 1 train MSE: 130.7",
+    "max_depth 2 train MSE: 32.4",
+    "max_depth 3 train MSE: 5.7",
+    "max_depth None train MSE: 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+        "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+        "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+        "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+        "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+        "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "for depth in [1, 2, 3, None]:",
+        "    tree = DecisionTreeRegressor(max_depth=depth, random_state=0)",
+        "    tree.fit(X_train, y_train)",
+        "    train_mse = np.mean((tree.predict(X_train) - y_train) ** 2)",
+        "    print(\"max_depth\", depth, \"train MSE:\", round(train_mse, 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "max_depth 1 train MSE: 130.7",
+        "max_depth 2 train MSE: 32.4",
+        "max_depth 3 train MSE: 5.7",
+        "max_depth None train MSE: 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which tree does best on new flats?",
+   "text": "The same four trees, now scored on the five test flats. The tree with no limit had the lowest training error. Guess which one has the lowest test error before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+    "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+    "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+    "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+    "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+    "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "for depth in [1, 2, 3, None]:",
+    "    tree = DecisionTreeRegressor(max_depth=depth, random_state=0)",
+    "    tree.fit(X_train, y_train)",
+    "    test_mse = np.mean((tree.predict(X_test) - y_test) ** 2)",
+    "    print(\"max_depth\", depth, \"test MSE:\", round(test_mse, 1))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "max_depth 1 test MSE: 161.3",
+    "max_depth 2 test MSE: 118.6",
+    "max_depth 3 test MSE: 79.3",
+    "max_depth None test MSE: 100.2"
+   ],
+   "guess": {
+    "question": "Which max_depth gives the lowest test MSE?",
+    "options": [
+     "None: it had zero training error, so it is the best",
+     "1: the simplest tree is always safest",
+     "A middle depth, not the deepest one"
+    ],
+    "answer": 2,
+    "explain": "With no limit the tree copied the training noise, so on new flats it is worse than a middle depth. Depth 1 is too simple (underfitting). The best test error sits in the middle: enough detail for the pattern, not so much that it learns the noise."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+        "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+        "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+        "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+        "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+        "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "for depth in [1, 2, 3, None]:",
+        "    tree = DecisionTreeRegressor(max_depth=depth, random_state=0)",
+        "    tree.fit(X_train, y_train)",
+        "    test_mse = np.mean((tree.predict(X_test) - y_test) ** 2)",
+        "    print(\"max_depth\", depth, \"test MSE:\", round(test_mse, 1))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 720, 800, 900, 1000, 1100, 1250, 1400, 1600, 1800],",
+        "                      \"price_lakh\": [38, 52, 44, 60, 55, 74, 69, 90, 87, 110]})",
+        "test = pd.DataFrame({\"area_sqft\": [700, 950, 1200, 1500, 1700],",
+        "                     \"price_lakh\": [46, 51, 77, 82, 103]})",
+        "X_train, y_train = train[[\"area_sqft\"]], train[\"price_lakh\"]",
+        "X_test, y_test = test[[\"area_sqft\"]], test[\"price_lakh\"]",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "for depth in [1, 2, 3, None]:",
+        "    tree = DecisionTreeRegressor(max_depth=depth, random_state=0)",
+        "    tree.fit(X_train, y_train)",
+        "    test_mse = np.mean((tree.predict(X_test) - y_test) ** 2)",
+        "    print(\"max_depth\", depth, \"test MSE:\", round(test_mse, 1))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "max_depth 1 test MSE: 161.3",
+        "max_depth 2 test MSE: 118.6",
+        "max_depth 3 test MSE: 79.3",
+        "max_depth None test MSE: 100.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: scoring on the training rows",
+   "text": "Kiran builds a churn model for Sitara Telecom and checks its accuracy (the share of customers it got right, np.mean(pred == y)) on the same customers he trained on. He sees 1.0, a perfect score, and is ready to use it. On customers the model has not seen it gets only half right. The training score only tells you how well the model remembers. Always judge a model on rows it did not see in training (the test rows from 1.4), and compare the two scores.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "train = pd.DataFrame({\"tenure_months\": [2, 5, 8, 12, 20, 30, 41, 55, 6, 15],",
+    "                      \"complaints\": [3, 1, 2, 0, 2, 0, 1, 0, 0, 3],",
+    "                      \"churned\": [1, 1, 0, 0, 1, 0, 0, 0, 1, 0]})",
+    "test = pd.DataFrame({\"tenure_months\": [3, 10, 25, 48, 7, 18],",
+    "                     \"complaints\": [2, 1, 3, 0, 0, 2],",
+    "                     \"churned\": [1, 1, 0, 0, 0, 1]})",
+    "cols = [\"tenure_months\", \"complaints\"]",
+    "model = DecisionTreeClassifier(random_state=0)",
+    "model.fit(train[cols], train[\"churned\"])",
+    "train_acc = np.mean(model.predict(train[cols]) == train[\"churned\"])",
+    "test_acc = np.mean(model.predict(test[cols]) == test[\"churned\"])",
+    "print(\"train accuracy:\", round(train_acc, 2))",
+    "print(\"test accuracy:\", round(test_acc, 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "train accuracy: 1.0",
+    "test accuracy: 0.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "train = pd.DataFrame({\"tenure_months\": [2, 5, 8, 12, 20, 30, 41, 55, 6, 15],",
+        "                      \"complaints\": [3, 1, 2, 0, 2, 0, 1, 0, 0, 3],",
+        "                      \"churned\": [1, 1, 0, 0, 1, 0, 0, 0, 1, 0]})",
+        "test = pd.DataFrame({\"tenure_months\": [3, 10, 25, 48, 7, 18],",
+        "                     \"complaints\": [2, 1, 3, 0, 0, 2],",
+        "                     \"churned\": [1, 1, 0, 0, 0, 1]})",
+        "cols = [\"tenure_months\", \"complaints\"]",
+        "model = DecisionTreeClassifier(random_state=0)",
+        "model.fit(train[cols], train[\"churned\"])",
+        "train_acc = np.mean(model.predict(train[cols]) == train[\"churned\"])",
+        "test_acc = np.mean(model.predict(test[cols]) == test[\"churned\"])",
+        "print(\"train accuracy:\", round(train_acc, 2))",
+        "print(\"test accuracy:\", round(test_acc, 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train accuracy: 1.0",
+        "test accuracy: 0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Overfitting and underfitting",
+   "text": "Underfitting: the model is too simple; train error and test error are both high. Overfitting: the model is too detailed and learns the noise; train error is very low but test error is much higher. A good fit: both low and close together. Read the two numbers side by side, as the program does: a high train error says underfitting, a big gap says overfitting. A UPI fraud check that flags only the exact frauds it has seen before is overfitting; one that flags nothing is underfitting.",
+   "program": true,
+   "prompt": [
+    "def diagnose(train_mse, test_mse):",
+    "    if train_mse > 40:",
+    "        return \"underfitting\"",
+    "    if test_mse - train_mse > 30:",
+    "        return \"overfitting\"",
+    "    return \"good fit\"",
+    "",
+    "print(\"average model:\", diagnose(461.1, 455.8))",
+    "print(\"straight line:\", diagnose(35.6, 27.2))",
+    "print(\"deep tree:\", diagnose(0.0, 100.2))"
+   ],
+   "newLine": 0,
+   "answer": [
+    "average model: underfitting",
+    "straight line: good fit",
+    "deep tree: overfitting"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def diagnose(train_mse, test_mse):",
+        "    if train_mse > 40:",
+        "        return \"underfitting\"",
+        "    if test_mse - train_mse > 30:",
+        "        return \"overfitting\"",
+        "    return \"good fit\"",
+        "",
+        "print(\"average model:\", diagnose(461.1, 455.8))",
+        "print(\"straight line:\", diagnose(35.6, 27.2))",
+        "print(\"deep tree:\", diagnose(0.0, 100.2))"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "average model: underfitting",
+        "straight line: good fit",
+        "deep tree: overfitting"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Always score a model twice: on the training rows and on test rows it never saw.",
+  "Underfitting: too simple; train error and test error are both high.",
+  "Overfitting: too detailed; train error very low, test error much higher (a big gap).",
+  "A good fit has both errors low and close together: the model generalises.",
+  "More complexity (a deeper tree) always lowers the train error, but the test error falls and then rises again."
+ ],
+ "recap": [
+  "Train error alone can fool you: a model that memorises scores perfectly on rows it has seen.",
+  "High train error means underfitting; a big gap between test and train error means overfitting.",
+  "Pick the complexity where the error on unseen rows is lowest, not where the training error is lowest."
+ ]
+}

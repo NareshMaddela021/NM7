@@ -1,0 +1,1120 @@
+{
+ "lesson": "ml-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two questions about the same flat: a dial showing a price in lakh (how much?) and two boxes marked expensive and not expensive (which one?)."
+  },
+  "example": "A food delivery app asks two questions about each order: how many minutes will it take (a number) and will it be late, yes or no (a group). The first is regression, the second classification.",
+  "name": "Regression vs classification",
+  "definition": "Regression predicts a number (a price, minutes, a yield); classification predicts a group (default or not, spam or ham, will leave or stay).",
+  "usedIn": "Regression: flat prices, delivery times, crop yields. Classification: loan defaults, UPI fraud checks, telecom churn, spam SMS."
+ },
+ "questions": [
+  {
+   "id": "ml-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A number or a group?",
+   "prompt": "The input is one line: a course file name (flats.csv, loans.csv, churn.csv or sms.csv). The label columns are price_lakh (flats.csv), defaulted (loans.csv), churned (churn.csv) and label (sms.csv).\nFind the label column, then decide the task: classification when the label is text or holds only the values 0 and 1 (groups), otherwise regression (a number). Print label: <column> and task: <regression or classification>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,0,Lake View,57.5\n1010,2,0,Lake View,76.7\n900,2,3,Station Road,51.6\n1520,3,17,Lake View,90.8\n820,2,6,Station Road,52.5\n1920,3,1,Lake View,127.1\n"
+   },
+   "tests": [
+    {
+     "in": "flats.csv\n",
+     "out": "label: price_lakh\ntask: regression",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,0,Lake View,57.5\n1010,2,0,Lake View,76.7\n900,2,3,Station Road,51.6\n1520,3,17,Lake View,90.8\n820,2,6,Station Road,52.5\n1920,3,1,Lake View,127.1\n"
+     }
+    },
+    {
+     "in": "loans.csv\n",
+     "out": "label: defaulted\ntask: classification",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,16.3,2.9,767,16,1\n58,15.7,21.4,843,15,1\n23,4.5,5.1,779,2,1\n28,14.3,17.6,601,7,0\n22,20.1,25.9,822,1,0\n53,3.0,18.9,753,4,1\n"
+     }
+    },
+    {
+     "in": "sms.csv\n",
+     "out": "label: label\ntask: classification",
+     "files": {
+      "sms.csv": "label,text\nham,Can you send the lab record photos?\nspam,Your loan of 5 lakh is approved instantly. No documents needed. Reply LOAN\nham,Please bring the charger when you come\nham,Meeting moved to 4 pm in room 204\nspam,You won a free holiday trip! Call now to claim your prize\nspam,Get an instant loan approval today. No documents. Click now\n"
+     }
+    },
+    {
+     "in": "churn.csv\n",
+     "out": "label: churned\ntask: classification",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n8,639,25,0,prepaid,1\n34,979,16,1,prepaid,1\n24,339,38,0,postpaid,1\n64,869,5,1,postpaid,0\n22,1049,13,3,postpaid,0\n56,929,53,0,prepaid,1\n52,469,18,1,prepaid,1\n59,469,28,2,prepaid,0\n"
+     }
+    },
+    {
+     "in": "flats.csv\n",
+     "out": "label: price_lakh\ntask: regression",
+     "files": {
+      "flats.csv": "area_sqft,price_lakh\n1780,98.4\n750,32.9\n1940,123.4\n1380,86.4\n"
+     }
+    },
+    {
+     "in": "sms.csv\n",
+     "out": "label: label\ntask: classification",
+     "files": {
+      "sms.csv": "label,text\nham,Are you coming to the canteen at 1?\nham,\"Amma, I reached the hostel. Will call at night\"\nspam,Free recharge of 299 for you! Send YES to get it before midnight\nspam,You have been selected for a work from home job. Earn 2000 daily. Call now\nspam,Claim your free gift voucher now. Offer ends today\nspam,Get 50 percent cashback on every recharge. Click now\nham,\"Practical exam is on Monday, bring the record\"\nspam,Get an instant loan approval today. No documents. Click now\nspam,\"Congratulations, you have won a lucky draw. Send your details to claim\"\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The price can be any number, so predicting it is regression: label: price_lakh, task: regression."
+    },
+    {
+     "test": 1,
+     "why": "The label names a group (0 or 1, or spam or ham), so predicting it is classification: label: defaulted, task: classification."
+    },
+    {
+     "test": 2,
+     "why": "The label names a group (0 or 1, or spam or ham), so predicting it is classification: label: label, task: classification."
+    }
+   ],
+   "hints": {
+    "idea": "How much? is regression. Which one? is classification. 0 and 1 are numbers, but here they stand for two groups.",
+    "approach": "Find the label by name. Then: is it not a number column (pd.api.types.is_numeric_dtype(y) is False: text), or is set(y.unique()) inside {0, 1}?",
+    "outline": "y = df[label]; if not pd.api.types.is_numeric_dtype(y) or set(y.unique()) <= {0, 1}: task = \"classification\" else: task = \"regression\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file named in the input.",
+     "Find the label among the four names.",
+     "y = df[label]. Text labels are groups; a label with only 0 and 1 is two groups.",
+     "Anything else is a number to predict: regression. Print both lines."
+    ],
+    "why": "The task decides everything after it: which models you may use and how you measure them. Number targets get regression models and an average miss; group targets get classifiers and the share right."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nname = input().strip()\ndf = pd.read_csv(name)\nlabel = None\nfor c in [\"price_lakh\", \"defaulted\", \"churned\", \"label\"]:\n    if c in df.columns:\n        label = c\ny = df[label]\nif not pd.api.types.is_numeric_dtype(y) or set(y.unique()) <= {0, 1}:\n    task = \"classification\"\nelse:\n    task = \"regression\"\nprint(\"label:\", label)\nprint(\"task:\", task)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nname = input().strip()\ndf = pd.read_csv(name)\n# find the label, then decide the task\nprint(\"task:\", \"regression\")\n"
+   },
+   "mistake": {
+    "text": "Calling defaulted regression because 0 and 1 are numbers.",
+    "why": "The numbers are only codes for two groups (paid, defaulted). Nobody asks for a default of 0.4: it is classification."
+   }
+  },
+  {
+   "id": "ml-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The classes and their shares",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned. The label churned has two classes: 0 (stayed) and 1 (left).\nPrint two lines: stayed: <count>, share <share> and left: <count>, share <share>, where share is the count divided by the number of rows, with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n70,999,4,1,prepaid,1\n16,799,58,0,prepaid,1\n41,569,60,1,postpaid,0\n6,479,18,0,prepaid,1\n1,619,14,0,prepaid,0\n34,429,57,0,prepaid,1\n48,429,40,2,prepaid,1\n10,359,34,1,postpaid,1\n36,939,38,1,prepaid,1\n38,289,3,2,postpaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "stayed: 2, share 0.20\nleft: 8, share 0.80",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n70,999,4,1,prepaid,1\n16,799,58,0,prepaid,1\n41,569,60,1,postpaid,0\n6,479,18,0,prepaid,1\n1,619,14,0,prepaid,0\n34,429,57,0,prepaid,1\n48,429,40,2,prepaid,1\n10,359,34,1,postpaid,1\n36,939,38,1,prepaid,1\n38,289,3,2,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stayed: 10, share 0.50\nleft: 10, share 0.50",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n68,589,10,0,prepaid,1\n69,489,7,0,postpaid,0\n14,329,57,0,postpaid,0\n27,289,16,1,prepaid,1\n3,759,5,2,prepaid,1\n52,1099,26,1,prepaid,0\n48,589,7,1,prepaid,1\n40,989,50,2,prepaid,1\n12,679,38,0,prepaid,0\n71,1079,25,0,prepaid,0\n65,929,5,1,postpaid,1\n43,279,24,2,postpaid,0\n25,299,19,0,prepaid,0\n36,749,3,2,prepaid,1\n49,209,3,3,prepaid,1\n63,759,9,2,postpaid,0\n54,1119,49,1,prepaid,1\n53,1019,6,0,prepaid,0\n11,889,49,2,postpaid,1\n46,449,17,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stayed: 4, share 0.50\nleft: 4, share 0.50",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n21,669,30,1,postpaid,1\n59,979,26,2,postpaid,0\n71,1149,58,1,prepaid,0\n43,659,2,1,postpaid,0\n46,849,37,1,prepaid,1\n15,429,56,3,prepaid,1\n67,1029,24,0,prepaid,0\n40,339,45,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stayed: 25, share 0.62\nleft: 15, share 0.38",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n71,389,30,0,prepaid,1\n61,919,47,1,postpaid,0\n18,429,33,3,prepaid,1\n39,449,60,0,prepaid,0\n7,939,20,0,prepaid,0\n58,1179,41,0,prepaid,1\n8,399,21,3,prepaid,1\n34,1069,9,1,prepaid,1\n17,1059,52,1,prepaid,1\n48,869,27,3,postpaid,0\n33,719,18,1,postpaid,1\n37,169,44,1,prepaid,0\n49,289,60,2,postpaid,0\n68,1079,47,1,postpaid,0\n24,599,48,1,postpaid,0\n63,1159,52,1,postpaid,0\n55,1019,24,0,postpaid,0\n68,509,3,0,prepaid,0\n8,379,11,0,prepaid,1\n9,219,14,1,prepaid,1\n32,719,39,1,prepaid,0\n56,399,49,1,prepaid,0\n43,289,36,0,postpaid,0\n39,899,36,0,prepaid,0\n11,1149,5,0,prepaid,1\n46,929,19,1,postpaid,0\n47,719,22,0,postpaid,0\n42,1099,50,0,postpaid,0\n40,319,7,2,postpaid,0\n22,1129,58,0,prepaid,1\n59,639,23,0,prepaid,0\n39,219,38,0,prepaid,0\n62,419,58,0,prepaid,0\n64,479,24,0,prepaid,0\n41,729,4,4,prepaid,1\n56,979,31,1,prepaid,0\n53,459,18,1,prepaid,1\n64,539,43,0,prepaid,0\n53,1159,23,0,prepaid,1\n21,869,38,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stayed: 10, share 0.67\nleft: 5, share 0.33",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n3,719,3,0,postpaid,0\n34,879,36,1,prepaid,0\n63,229,26,0,prepaid,0\n4,369,54,3,prepaid,1\n43,1069,34,0,postpaid,0\n24,849,17,2,prepaid,1\n52,819,25,1,prepaid,0\n38,1129,22,1,postpaid,1\n11,1139,47,1,prepaid,1\n13,989,38,1,prepaid,0\n38,839,30,0,postpaid,0\n2,219,12,0,prepaid,1\n33,639,51,0,prepaid,0\n62,369,54,1,prepaid,0\n17,439,35,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "stayed: 17, share 0.53\nleft: 15, share 0.47",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n60,269,9,2,prepaid,1\n16,539,57,1,prepaid,1\n30,1089,42,1,prepaid,1\n28,469,55,1,prepaid,1\n70,1129,46,1,prepaid,0\n40,679,48,0,prepaid,0\n7,589,41,0,prepaid,1\n66,399,48,0,prepaid,0\n9,169,19,1,prepaid,0\n69,1039,60,1,prepaid,0\n21,639,15,0,postpaid,0\n20,1029,18,1,postpaid,1\n19,719,20,0,postpaid,1\n25,589,21,2,prepaid,1\n20,439,13,1,postpaid,1\n69,749,5,1,prepaid,0\n63,1019,45,1,prepaid,0\n70,409,32,1,postpaid,0\n68,309,50,4,prepaid,1\n70,1129,39,1,postpaid,1\n1,559,24,0,postpaid,0\n24,1049,43,1,prepaid,0\n68,479,30,1,postpaid,0\n7,709,34,1,postpaid,0\n32,989,43,1,prepaid,0\n4,479,5,1,prepaid,1\n3,929,10,1,prepaid,1\n30,309,16,1,prepaid,1\n68,489,47,0,postpaid,0\n50,419,50,1,prepaid,0\n53,189,23,1,prepaid,0\n26,749,36,1,postpaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A classification label is a set of groups; counting each class and its share shows how the answers are spread: stayed: 2, share 0.20, left: 8, share 0.80."
+    },
+    {
+     "test": 1,
+     "why": "A classification label is a set of groups; counting each class and its share shows how the answers are spread: stayed: 10, share 0.50, left: 10, share 0.50."
+    },
+    {
+     "test": 2,
+     "why": "A classification label is a set of groups; counting each class and its share shows how the answers are spread: stayed: 4, share 0.50, left: 4, share 0.50."
+    }
+   ],
+   "hints": {
+    "idea": "In classification, the label's values are classes. Count each.",
+    "approach": "y = churn[\"churned\"]; n0 = (y == 0).sum(); n1 = (y == 1).sum(); share = count / len(y).",
+    "outline": "print(f\"stayed: {n0}, share {n0 / len(y):.2f}\"); the same for left."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv; y = churn[\"churned\"].",
+     "Count the 0s and the 1s.",
+     "Divide each count by len(y) to get its share.",
+     "Print both lines with the share to 2 decimals."
+    ],
+    "why": "If one class is very rare (say 5 percent left), a model can look good by always guessing the common class. Knowing the shares first protects you from that (5.5 and 12.3 deal with it)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"]\nn0 = int((y == 0).sum())\nn1 = int((y == 1).sum())\nprint(f\"stayed: {n0}, share {n0 / len(y):.2f}\")\nprint(f\"left: {n1}, share {n1 / len(y):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"]\n# count each class and its share\n"
+   },
+   "mistake": {
+    "text": "Printing the share as a percent like 62.50.",
+    "why": "The task asks for the share as a fraction between 0 and 1: 0.62."
+   }
+  },
+  {
+   "id": "ml-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The mean as a first guess",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Before any model, the simplest regression guess (a baseline) is the mean price for every flat.\nWork out guess = the mean of price_lakh and the average miss = the mean of abs(price - guess) over all flats. Print guess: <guess> and average miss: <miss>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,24,Station Road,83.3\n1180,2,10,Mango Garden,62.5\n1780,3,10,Kaveri Nagar,107.2\n1080,2,13,Kaveri Nagar,62.9\n1700,3,5,Mango Garden,103.6\n770,2,22,Kaveri Nagar,53.7\n690,1,12,Kaveri Nagar,50.3\n1130,2,18,Station Road,61.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "guess: 73.16\naverage miss: 18.65",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,24,Station Road,83.3\n1180,2,10,Mango Garden,62.5\n1780,3,10,Kaveri Nagar,107.2\n1080,2,13,Kaveri Nagar,62.9\n1700,3,5,Mango Garden,103.6\n770,2,22,Kaveri Nagar,53.7\n690,1,12,Kaveri Nagar,50.3\n1130,2,18,Station Road,61.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 76.53\naverage miss: 27.52",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1140,2,17,Mango Garden,60.4\n1030,2,17,Station Road,48.6\n910,2,2,Kaveri Nagar,67.8\n1510,3,6,Kaveri Nagar,95.6\n890,1,4,Station Road,48.8\n1990,4,0,Kaveri Nagar,129.2\n580,1,16,Station Road,28.8\n1980,4,2,Station Road,121.8\n1450,3,8,Kaveri Nagar,105.1\n1070,2,13,Lake View,66.3\n1030,2,24,Station Road,49.9\n1630,3,22,Mango Garden,96.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 80.58\naverage miss: 14.98",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1840,4,7,Mango Garden,111.8\n1200,2,3,Kaveri Nagar,84.5\n1420,3,21,Lake View,82.9\n1250,3,25,Station Road,69.3\n1080,2,15,Mango Garden,54.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 86.88\naverage miss: 22.86",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n800,1,14,Kaveri Nagar,50.3\n1990,4,8,Lake View,124.7\n1570,3,1,Mango Garden,97.8\n1390,3,25,Kaveri Nagar,83.6\n1630,3,0,Mango Garden,106.8\n1390,3,19,Lake View,82.5\n1810,3,1,Kaveri Nagar,121.2\n1350,2,22,Station Road,72.4\n1890,4,17,Mango Garden,111.8\n1770,3,8,Mango Garden,108.1\n1300,3,12,Mango Garden,78.1\n1430,3,10,Station Road,75.5\n1900,4,7,Lake View,125.3\n950,2,17,Lake View,58.3\n690,1,10,Station Road,33.9\n1570,3,2,Station Road,94.5\n1950,4,14,Lake View,120.3\n900,2,5,Station Road,52.1\n1580,3,12,Station Road,84.7\n1030,2,10,Station Road,55.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 109.97\naverage miss: 6.19",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1680,3,8,Mango Garden,105.3\n1720,3,20,Kaveri Nagar,109.5\n1910,4,22,Station Road,106.5\n1600,3,9,Lake View,100.0\n1840,4,0,Lake View,127.0\n1820,4,25,Lake View,111.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 38.79\naverage miss: 11.09",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n550,1,10,Station Road,18.5\n740,1,17,Kaveri Nagar,41.8\n780,2,22,Lake View,47.4\n700,2,7,Mango Garden,43.2\n570,1,24,Kaveri Nagar,32.3\n880,1,16,Station Road,37.4\n710,2,1,Lake View,50.7\n880,2,5,Kaveri Nagar,66.3\n550,1,18,Station Road,24.3\n710,1,15,Station Road,26.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Guessing the same mean price for every flat misses each by some lakh; their average is the number any real model must beat: guess: 73.16, average miss: 18.65."
+    },
+    {
+     "test": 1,
+     "why": "Guessing the same mean price for every flat misses each by some lakh; their average is the number any real model must beat: guess: 76.53, average miss: 27.52."
+    },
+    {
+     "test": 2,
+     "why": "Guessing the same mean price for every flat misses each by some lakh; their average is the number any real model must beat: guess: 80.58, average miss: 14.98."
+    }
+   ],
+   "hints": {
+    "idea": "A regression baseline is one number for everyone: the mean. Its average miss is how far off it is, in lakh.",
+    "approach": "guess = y.mean(); miss = (y - guess).abs().mean().",
+    "outline": "print(f\"guess: {guess:.2f}\"); print(f\"average miss: {miss:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; y = flats[\"price_lakh\"].",
+     "guess = y.mean().",
+     "(y - guess).abs() is how far each flat is from the guess.",
+     "Its mean is the average miss. Print both with 2 decimals."
+    ],
+    "why": "Regression is judged by how far its numbers are from the truth. A model is only useful if its average miss is clearly below the baseline's."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\ny = flats[\"price_lakh\"]\nguess = y.mean()\nmiss = (y - guess).abs().mean()\nprint(f\"guess: {guess:.2f}\")\nprint(f\"average miss: {miss:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\ny = flats[\"price_lakh\"]\nguess = y.mean()\n# the average miss of this guess\nprint(f\"guess: {guess:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Averaging y - guess without abs().",
+    "why": "Misses above and below cancel out, and the mean of y - y.mean() is always 0. Take abs() first."
+   }
+  },
+  {
+   "id": "ml-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The most common class as a first guess",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted. The simplest classification guess (a baseline) gives every borrower the most common class.\nFind the class (0 or 1) that appears more often in defaulted (0 if they tie). Print guess: <class> and right: <the share of rows whose label equals the guess> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,15.4,2.8,691,7,0\n27,15.0,11.5,596,6,1\n39,19.9,7.4,773,1,0\n56,17.8,24.9,710,7,0\n47,24.8,12.5,640,7,1\n42,17.6,1.3,619,4,0\n40,4.9,2.9,840,1,0\n50,6.9,22.1,565,19,1\n57,9.6,24.7,817,5,0\n37,13.8,18.6,771,16,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "guess: 0\nright: 0.70",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,15.4,2.8,691,7,0\n27,15.0,11.5,596,6,1\n39,19.9,7.4,773,1,0\n56,17.8,24.9,710,7,0\n47,24.8,12.5,640,7,1\n42,17.6,1.3,619,4,0\n40,4.9,2.9,840,1,0\n50,6.9,22.1,565,19,1\n57,9.6,24.7,817,5,0\n37,13.8,18.6,771,16,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 1\nright: 0.56",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n38,19.0,15.8,797,15,0\n25,21.0,9.3,760,2,0\n47,11.3,28.3,573,1,1\n23,18.5,28.8,741,2,0\n50,24.6,15.3,687,27,0\n54,4.3,24.5,659,13,1\n23,8.3,26.4,648,2,1\n28,16.3,20.4,803,7,0\n26,20.4,10.0,677,5,1\n40,9.4,22.5,716,10,0\n50,8.6,9.6,768,20,0\n37,7.0,15.9,637,16,1\n37,13.6,19.2,686,3,1\n43,5.2,26.7,797,21,1\n29,3.5,12.1,827,5,1\n57,13.4,29.2,686,15,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 0\nright: 0.56",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n53,7.4,6.1,556,14,1\n42,8.7,15.4,625,13,1\n46,7.4,11.3,764,14,0\n32,23.6,3.2,782,11,0\n25,11.7,9.6,788,4,0\n46,16.3,20.2,824,3,0\n46,11.8,29.6,783,24,0\n30,5.4,27.3,686,1,1\n46,18.1,13.9,622,0,1\n42,12.7,27.1,684,21,0\n25,12.9,6.0,673,4,1\n22,24.9,17.5,740,1,1\n45,23.5,1.6,700,4,0\n29,12.2,28.3,568,4,1\n51,10.7,27.2,761,26,0\n35,14.4,18.2,775,14,0\n35,7.0,29.3,693,14,1\n22,14.9,25.0,605,1,1\n29,3.9,18.9,848,0,1\n23,16.4,14.4,786,2,0\n30,15.2,10.8,703,4,0\n31,5.3,2.9,834,10,0\n39,19.7,14.7,793,10,0\n31,17.8,22.5,751,10,0\n33,3.1,14.4,713,12,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 0\nright: 0.56",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n51,22.8,10.0,731,20,0\n44,3.6,3.8,695,14,0\n25,21.1,27.4,634,4,1\n53,3.0,8.9,765,29,1\n52,20.9,14.0,745,16,0\n56,3.6,14.7,674,22,1\n32,24.5,10.5,608,11,0\n28,17.4,3.8,824,7,0\n55,6.7,24.9,690,21,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 0\nright: 0.67",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,5.3,17.6,624,3,1\n57,19.4,11.3,561,9,1\n50,15.1,15.2,712,5,1\n46,18.4,23.0,634,23,0\n52,8.1,23.6,774,2,0\n38,4.6,24.8,557,3,1\n37,16.0,2.0,756,16,0\n54,22.7,10.3,672,27,0\n56,15.5,6.4,591,22,0\n54,19.4,26.2,557,27,1\n42,3.0,6.6,687,21,0\n25,19.2,5.3,849,4,0\n38,9.0,9.7,773,17,0\n52,13.2,18.7,675,26,1\n25,24.0,14.1,768,4,0\n33,10.8,20.2,802,9,0\n45,15.1,17.4,745,4,0\n40,8.8,5.9,722,15,0\n40,6.5,23.2,705,12,0\n32,6.4,16.4,820,11,0\n25,23.2,11.3,590,3,1\n29,11.6,25.4,841,8,0\n47,17.2,14.7,839,6,0\n26,18.9,24.2,680,5,1\n33,9.6,18.0,703,12,0\n52,21.2,2.6,562,16,1\n50,23.4,8.7,721,6,0\n36,12.1,20.5,766,2,1\n32,14.9,21.1,737,11,0\n37,12.0,18.8,838,16,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "guess: 0\nright: 0.57",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n23,24.1,29.2,588,2,1\n35,20.7,9.0,701,8,0\n58,13.0,24.8,839,1,0\n43,14.4,2.2,833,22,0\n41,5.0,14.3,614,20,1\n54,22.3,9.8,582,19,1\n56,17.7,6.8,712,7,0\n42,22.6,13.7,621,21,1\n57,23.2,27.9,802,1,0\n47,13.7,14.5,584,1,1\n46,6.2,23.8,776,3,1\n25,10.5,10.0,700,4,0\n46,13.7,26.5,779,20,0\n52,19.8,25.9,604,24,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Guessing the bigger class for everyone is right for exactly that class's rows: guess: 0, right: 0.70."
+    },
+    {
+     "test": 1,
+     "why": "Guessing the bigger class for everyone is right for exactly that class's rows: guess: 1, right: 0.56."
+    },
+    {
+     "test": 2,
+     "why": "Guessing the bigger class for everyone is right for exactly that class's rows: guess: 0, right: 0.56."
+    }
+   ],
+   "hints": {
+    "idea": "For a group target, the baseline is the most common group, and it is judged by the share it gets right.",
+    "approach": "Count the 1s and 0s. guess = 1 if ones > zeros else 0. right = (y == guess).mean().",
+    "outline": "ones = (y == 1).sum(); zeros = (y == 0).sum(); guess = 1 if ones > zeros else 0; print guess and (y == guess).mean()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv; y = loans[\"defaulted\"].",
+     "Count the 1s and the 0s.",
+     "guess = the class with the bigger count (0 on a tie).",
+     "right = (y == guess).mean(); print both."
+    ],
+    "why": "A classifier that is right 70 percent of the time sounds good, but not if always guessing the common class is right 70 percent of the time too. Always compare with this baseline."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\ny = loans[\"defaulted\"]\nones = (y == 1).sum()\nzeros = (y == 0).sum()\nguess = 1 if ones > zeros else 0\nright = (y == guess).mean()\nprint(\"guess:\", guess)\nprint(f\"right: {right:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\ny = loans[\"defaulted\"]\nguess = 0\nprint(\"guess:\", guess)\n# the share of rows the guess gets right\n"
+   },
+   "mistake": {
+    "text": "Using the mean of defaulted as the guess.",
+    "why": "The mean (say 0.43) is not a class. A classification guess must be one of the groups, 0 or 1."
+   }
+  },
+  {
+   "id": "ml-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "From a number to a group, and two baselines",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The same data can ask a regression question (what price?) or a classification question (expensive or not?).\nThe input is one line: a price limit in lakh. Make a new label expensive = 1 when price_lakh is at or above the limit, else 0. Print:\nexpensive: <count of 1s>, not expensive: <count of 0s>\nregression baseline miss: <mean of abs(price - mean price)>, with exactly 2 decimals\nclassification baseline: <the most common class of expensive, 0 on a tie>, right <its share right>, with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,2,0,Mango Garden,92.1\n1460,3,8,Kaveri Nagar,98.7\n1770,3,20,Kaveri Nagar,106.3\n1650,3,20,Mango Garden,96.0\n1940,4,21,Station Road,105.6\n770,1,7,Kaveri Nagar,48.1\n1870,4,5,Station Road,111.4\n600,1,8,Station Road,32.9\n1600,3,2,Station Road,89.4\n1950,4,19,Kaveri Nagar,125.2\n"
+   },
+   "tests": [
+    {
+     "in": "80\n",
+     "out": "expensive: 8, not expensive: 2\nregression baseline miss: 20.26\nclassification baseline: 1, right 0.80",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,2,0,Mango Garden,92.1\n1460,3,8,Kaveri Nagar,98.7\n1770,3,20,Kaveri Nagar,106.3\n1650,3,20,Mango Garden,96.0\n1940,4,21,Station Road,105.6\n770,1,7,Kaveri Nagar,48.1\n1870,4,5,Station Road,111.4\n600,1,8,Station Road,32.9\n1600,3,2,Station Road,89.4\n1950,4,19,Kaveri Nagar,125.2\n"
+     }
+    },
+    {
+     "in": "60\n",
+     "out": "expensive: 7, not expensive: 5\nregression baseline miss: 28.01\nclassification baseline: 1, right 0.58",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n640,1,7,Lake View,38.6\n1680,3,11,Mango Garden,96.2\n890,2,12,Station Road,47.8\n640,1,1,Kaveri Nagar,42.5\n1670,3,18,Mango Garden,90.0\n1150,2,22,Mango Garden,59.7\n1990,4,19,Kaveri Nagar,125.0\n1910,4,11,Mango Garden,121.0\n1600,3,8,Lake View,100.2\n1450,3,19,Lake View,86.9\n1520,3,23,Lake View,89.4\n650,1,24,Lake View,29.5\n"
+     }
+    },
+    {
+     "in": "100\n",
+     "out": "expensive: 3, not expensive: 5\nregression baseline miss: 20.18\nclassification baseline: 0, right 0.62",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1840,3,7,Kaveri Nagar,119.2\n1580,3,18,Mango Garden,92.7\n1560,3,0,Kaveri Nagar,104.6\n1650,3,11,Mango Garden,94.5\n970,2,5,Lake View,62.4\n1940,4,4,Kaveri Nagar,131.1\n820,2,21,Lake View,44.9\n1410,3,5,Station Road,88.8\n"
+     }
+    },
+    {
+     "in": "45\n",
+     "out": "expensive: 12, not expensive: 3\nregression baseline miss: 29.49\nclassification baseline: 1, right 0.80",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,3,Lake View,85.0\n930,1,11,Mango Garden,46.7\n830,1,9,Lake View,47.7\n1410,3,13,Kaveri Nagar,89.7\n950,2,21,Station Road,46.7\n1650,3,24,Mango Garden,94.4\n1840,4,12,Station Road,112.6\n1860,4,7,Station Road,109.8\n680,2,14,Station Road,30.7\n870,2,19,Station Road,37.7\n620,1,21,Lake View,37.3\n1720,3,7,Kaveri Nagar,112.9\n1850,4,12,Kaveri Nagar,120.2\n1260,2,22,Mango Garden,68.8\n1910,4,9,Station Road,110.0\n"
+     }
+    },
+    {
+     "in": "70\n",
+     "out": "expensive: 4, not expensive: 2\nregression baseline miss: 15.80\nclassification baseline: 1, right 0.67",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,4,Lake View,105.5\n760,2,22,Mango Garden,45.8\n1450,3,16,Kaveri Nagar,93.1\n1500,3,25,Station Road,77.5\n1230,3,24,Station Road,71.8\n1020,2,0,Lake View,63.7\n"
+     }
+    },
+    {
+     "in": "90\n",
+     "out": "expensive: 5, not expensive: 15\nregression baseline miss: 23.38\nclassification baseline: 0, right 0.75",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,16,Kaveri Nagar,102.7\n1150,2,25,Kaveri Nagar,67.5\n1240,3,3,Station Road,73.7\n560,1,14,Lake View,34.5\n1020,2,15,Kaveri Nagar,72.6\n840,2,15,Station Road,37.5\n590,1,8,Kaveri Nagar,44.1\n840,2,2,Station Road,50.4\n1220,2,17,Lake View,68.6\n1570,3,0,Lake View,105.4\n1290,3,12,Station Road,75.8\n830,2,4,Mango Garden,57.4\n620,1,7,Lake View,38.0\n840,2,1,Lake View,56.3\n880,2,18,Mango Garden,50.6\n1350,3,6,Lake View,87.5\n1930,3,7,Kaveri Nagar,119.8\n1920,3,20,Mango Garden,113.7\n950,2,25,Mango Garden,43.1\n1970,4,0,Station Road,122.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With the limit at 80 lakh, the prices become two groups; each question gets its own baseline and measure: expensive: 8, not expensive: 2, regression baseline miss: 20.26, classification baseline: 1, right 0.80."
+    },
+    {
+     "test": 1,
+     "why": "With the limit at 60 lakh, the prices become two groups; each question gets its own baseline and measure: expensive: 7, not expensive: 5, regression baseline miss: 28.01, classification baseline: 1, right 0.58."
+    },
+    {
+     "test": 2,
+     "why": "With the limit at 100 lakh, the prices become two groups; each question gets its own baseline and measure: expensive: 3, not expensive: 5, regression baseline miss: 20.18, classification baseline: 0, right 0.62."
+    }
+   ],
+   "hints": {
+    "idea": "Cutting a number at a limit turns a regression label into a classification label, and each kind has its own baseline.",
+    "approach": "expensive = (y >= limit).astype(int). Regression baseline as in 1.3.3, classification baseline as in 1.3.4, on the new label.",
+    "outline": "limit = float(input()); e = (y >= limit).astype(int); ones, zeros; miss = (y - y.mean()).abs().mean(); guess = 1 if ones > zeros else 0; right = (e == guess).mean(); print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and the limit; y = flats[\"price_lakh\"].",
+     "expensive = (y >= limit).astype(int): the new 0/1 label.",
+     "Count both classes.",
+     "Regression baseline: the mean price, and its average miss in lakh.",
+     "Classification baseline: the most common class of expensive, and its share right."
+    ],
+    "why": "The question you ask decides the task and the measure, not the data. A property site predicts the price (judged in lakh); a quick bank check only asks above our limit or not (judged by share right)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nlimit = float(input())\ny = flats[\"price_lakh\"]\nexpensive = (y >= limit).astype(int)\nones = int((expensive == 1).sum())\nzeros = int((expensive == 0).sum())\nprint(f\"expensive: {ones}, not expensive: {zeros}\")\nmiss = (y - y.mean()).abs().mean()\nprint(f\"regression baseline miss: {miss:.2f}\")\nguess = 1 if ones > zeros else 0\nright = (expensive == guess).mean()\nprint(f\"classification baseline: {guess}, right {right:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nlimit = float(input())\n# make the 0/1 label, count it, then the two baselines\n"
+   },
+   "mistake": {
+    "text": "Using > limit.",
+    "why": "The task says at or above, so a flat priced exactly at the limit is expensive: >=."
+   }
+  },
+  {
+   "id": "ml-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "If this column were the label",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (the hidden tests may have fewer). For every column, in file order, decide which task you would have if that column were the label:\n- classification when the column is text, or has at most 2 different values\n- regression otherwise.\nPrint <column>: <task> for each, then a last line regression: <count>, classification: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,1129,33,2,postpaid,1\n56,669,42,0,prepaid,0\n30,449,35,2,prepaid,0\n47,819,19,1,postpaid,0\n60,1069,15,0,prepaid,0\n68,529,60,1,prepaid,0\n72,999,23,0,prepaid,0\n45,729,33,0,prepaid,0\n15,819,45,1,postpaid,1\n49,549,33,2,prepaid,1\n56,339,28,2,prepaid,1\n1,819,54,0,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "tenure_months: regression\nmonthly_bill: regression\ndata_gb: regression\ncomplaints: regression\nplan: classification\nchurned: classification\nregression: 4, classification: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,1129,33,2,postpaid,1\n56,669,42,0,prepaid,0\n30,449,35,2,prepaid,0\n47,819,19,1,postpaid,0\n60,1069,15,0,prepaid,0\n68,529,60,1,prepaid,0\n72,999,23,0,prepaid,0\n45,729,33,0,prepaid,0\n15,819,45,1,postpaid,1\n49,549,33,2,prepaid,1\n56,339,28,2,prepaid,1\n1,819,54,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "plan: classification\ncomplaints: regression\nchurned: classification\nregression: 1, classification: 2",
+     "files": {
+      "churn.csv": "plan,complaints,churned\nprepaid,0,0\nprepaid,1,0\nprepaid,2,0\npostpaid,2,1\npostpaid,0,0\nprepaid,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: regression\nmonthly_bill: regression\ndata_gb: regression\ncomplaints: classification\nplan: classification\nchurned: classification\nregression: 3, classification: 3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n31,729,34,1,prepaid,1\n19,959,25,1,postpaid,0\n37,619,50,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "monthly_bill: regression\nchurned: classification\ndata_gb: regression\nregression: 2, classification: 1",
+     "files": {
+      "churn.csv": "monthly_bill,churned,data_gb\n589,0,53\n559,0,30\n939,0,58\n159,0,31\n329,1,47\n429,1,27\n509,1,58\n879,1,12\n979,1,51\n889,1,60\n849,1,36\n599,0,7\n709,0,57\n389,0,39\n609,0,41\n189,1,54\n1119,0,7\n559,0,20\n629,0,32\n1049,1,39\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "complaints: regression\ntenure_months: regression\nplan: classification\nregression: 2, classification: 1",
+     "files": {
+      "churn.csv": "complaints,tenure_months,plan\n1,5,prepaid\n1,2,prepaid\n0,62,prepaid\n0,37,prepaid\n2,43,postpaid\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: regression\nmonthly_bill: regression\ndata_gb: regression\ncomplaints: regression\nplan: classification\nchurned: classification\nregression: 4, classification: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n34,419,20,2,prepaid,1\n67,289,57,1,prepaid,1\n51,769,14,1,prepaid,1\n52,1019,10,1,prepaid,1\n12,379,12,1,postpaid,0\n31,249,37,1,postpaid,0\n29,889,44,2,prepaid,1\n65,469,29,1,prepaid,0\n27,939,60,1,prepaid,1\n69,819,36,1,prepaid,0\n26,949,54,0,postpaid,0\n10,599,29,1,postpaid,1\n70,589,9,0,postpaid,0\n30,629,29,1,prepaid,0\n62,789,53,0,postpaid,0\n8,399,10,1,postpaid,0\n20,1139,12,0,prepaid,0\n30,169,30,1,postpaid,0\n19,1109,45,4,postpaid,1\n31,619,57,0,prepaid,1\n71,1009,22,1,postpaid,0\n48,729,10,2,prepaid,1\n70,499,36,0,prepaid,0\n68,929,49,0,prepaid,0\n16,679,24,1,postpaid,1\n45,609,28,1,prepaid,0\n35,219,6,0,prepaid,0\n14,909,15,0,prepaid,0\n16,1129,41,0,postpaid,1\n1,539,39,2,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Text and two-value columns name groups; columns with many numbers are quantities: tenure_months: regression, monthly_bill: regression, data_gb: regression, complaints: regression, plan: classification, churned: classification, regression: 4, classification: 2."
+    },
+    {
+     "test": 1,
+     "why": "Text and two-value columns name groups; columns with many numbers are quantities: plan: classification, complaints: regression, churned: classification, regression: 1, classification: 2."
+    },
+    {
+     "test": 2,
+     "why": "Text and two-value columns name groups; columns with many numbers are quantities: tenure_months: regression, monthly_bill: regression, data_gb: regression, complaints: classification, plan: classification, churned: classification, regression: 3, classification: 3."
+    }
+   ],
+   "hints": {
+    "idea": "A text column, or one with just two values, is a set of groups. Many different numbers make a quantity.",
+    "approach": "For each column c: col = churn[c]. Text when pd.api.types.is_numeric_dtype(col) is False. col.nunique() counts the different values.",
+    "outline": "for c in churn.columns: if not pd.api.types.is_numeric_dtype(churn[c]) or churn[c].nunique() <= 2: classification else regression; count both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv.",
+     "Loop over the columns in order.",
+     "Text, or at most 2 different values: classification. Else regression.",
+     "Print each column's task and keep two counters.",
+     "Print the counts last."
+    ],
+    "why": "Whether a number is a quantity or a code for a group is about meaning, not type: churned is stored as numbers but names two groups. The rule here is a quick first check; with very few rows, even complaints may show only 2 values."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nreg = 0\ncls = 0\nfor c in churn.columns:\n    col = churn[c]\n    if not pd.api.types.is_numeric_dtype(col) or col.nunique() <= 2:\n        print(f\"{c}: classification\")\n        cls += 1\n    else:\n        print(f\"{c}: regression\")\n        reg += 1\nprint(f\"regression: {reg}, classification: {cls}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nfor c in churn.columns:\n    print(f\"{c}: regression\")\n"
+   },
+   "mistake": {
+    "text": "Calling every number column regression.",
+    "why": "churned holds numbers, but only 0 and 1: two groups. Count the different values, not just the type."
+   }
+  },
+  {
+   "id": "ml-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Does a rule beat the first guess?",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned. The input is one line: a whole number k.\nRule: predict churned = 1 when complaints >= k, else 0. Baseline: the most common class for everyone (0 on a tie). Work out the share right of both. Print rule right: <share> and baseline right: <share> with exactly 2 decimals, then better: rule, better: baseline, or better: same.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n34,439,39,2,prepaid,1\n65,1189,30,0,postpaid,0\n23,749,45,1,prepaid,1\n51,269,37,0,prepaid,0\n2,1109,55,1,postpaid,1\n58,679,12,0,postpaid,0\n1,239,50,3,postpaid,1\n64,419,37,0,prepaid,0\n46,719,13,1,postpaid,0\n25,779,51,0,prepaid,0\n26,989,25,0,prepaid,0\n59,679,22,4,postpaid,1\n47,589,45,0,prepaid,1\n21,589,10,3,postpaid,1\n54,879,44,0,prepaid,0\n53,679,30,0,prepaid,0\n72,159,23,2,prepaid,0\n63,1179,22,0,prepaid,1\n22,1129,4,1,postpaid,1\n31,629,7,0,prepaid,1\n8,329,33,1,prepaid,1\n18,559,14,0,prepaid,1\n53,519,10,1,prepaid,0\n62,789,33,0,postpaid,0\n34,539,51,2,postpaid,0\n10,169,58,0,prepaid,1\n5,489,7,0,postpaid,1\n15,359,30,0,prepaid,0\n49,429,45,1,postpaid,1\n50,399,24,2,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "2\n",
+     "out": "rule right: 0.57\nbaseline right: 0.53\nbetter: rule",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n34,439,39,2,prepaid,1\n65,1189,30,0,postpaid,0\n23,749,45,1,prepaid,1\n51,269,37,0,prepaid,0\n2,1109,55,1,postpaid,1\n58,679,12,0,postpaid,0\n1,239,50,3,postpaid,1\n64,419,37,0,prepaid,0\n46,719,13,1,postpaid,0\n25,779,51,0,prepaid,0\n26,989,25,0,prepaid,0\n59,679,22,4,postpaid,1\n47,589,45,0,prepaid,1\n21,589,10,3,postpaid,1\n54,879,44,0,prepaid,0\n53,679,30,0,prepaid,0\n72,159,23,2,prepaid,0\n63,1179,22,0,prepaid,1\n22,1129,4,1,postpaid,1\n31,629,7,0,prepaid,1\n8,329,33,1,prepaid,1\n18,559,14,0,prepaid,1\n53,519,10,1,prepaid,0\n62,789,33,0,postpaid,0\n34,539,51,2,postpaid,0\n10,169,58,0,prepaid,1\n5,489,7,0,postpaid,1\n15,359,30,0,prepaid,0\n49,429,45,1,postpaid,1\n50,399,24,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "rule right: 0.60\nbaseline right: 0.50\nbetter: rule",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,629,18,1,prepaid,0\n38,609,57,2,prepaid,1\n5,429,41,1,prepaid,1\n58,1179,31,0,prepaid,0\n62,1109,9,0,postpaid,0\n39,869,37,2,postpaid,0\n21,359,56,3,postpaid,1\n4,459,41,1,prepaid,1\n4,949,55,1,postpaid,0\n56,329,24,2,postpaid,1\n11,579,45,1,prepaid,1\n9,299,3,1,postpaid,1\n62,539,35,0,postpaid,0\n67,659,9,1,prepaid,0\n12,249,47,1,prepaid,1\n62,719,13,1,prepaid,0\n62,269,8,0,prepaid,0\n15,239,36,2,postpaid,0\n56,279,58,0,prepaid,0\n46,589,60,0,prepaid,0\n8,879,51,0,prepaid,1\n25,839,54,1,postpaid,0\n14,449,51,1,prepaid,1\n46,439,53,1,prepaid,0\n58,1089,58,1,prepaid,0\n51,289,20,0,postpaid,0\n40,749,12,0,prepaid,1\n26,229,53,4,postpaid,1\n49,519,48,0,prepaid,0\n25,849,26,3,postpaid,1\n37,429,9,0,postpaid,1\n34,719,4,1,prepaid,1\n72,949,14,1,postpaid,0\n33,779,59,2,postpaid,1\n65,379,60,2,prepaid,1\n62,989,12,0,prepaid,1\n32,779,7,2,prepaid,1\n46,499,7,0,postpaid,1\n48,309,54,0,prepaid,0\n28,269,13,2,prepaid,0\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "rule right: 0.64\nbaseline right: 0.64\nbetter: same",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n33,299,23,0,prepaid,0\n31,749,9,0,postpaid,0\n38,1109,21,2,prepaid,1\n16,999,16,2,postpaid,1\n48,609,56,0,prepaid,0\n56,969,51,0,postpaid,0\n45,419,22,1,prepaid,1\n37,249,4,0,postpaid,0\n40,199,50,0,postpaid,0\n20,849,9,0,postpaid,0\n31,1179,48,2,prepaid,1\n7,719,25,0,prepaid,0\n2,809,56,0,prepaid,1\n65,909,24,1,postpaid,0\n44,649,43,1,prepaid,1\n21,589,10,1,postpaid,0\n41,409,2,0,prepaid,1\n43,759,35,0,postpaid,0\n69,229,22,1,prepaid,0\n49,479,58,0,prepaid,0\n66,859,8,1,prepaid,0\n1,1089,48,1,postpaid,1\n61,1039,42,0,prepaid,1\n50,469,24,2,postpaid,0\n62,639,13,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "rule right: 0.64\nbaseline right: 0.56\nbetter: rule",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n44,1059,28,1,prepaid,1\n29,819,28,0,postpaid,0\n40,739,36,1,postpaid,0\n53,1179,34,1,prepaid,0\n38,499,9,0,prepaid,0\n51,809,34,3,postpaid,1\n29,1159,47,0,prepaid,0\n55,729,58,0,prepaid,0\n45,729,47,1,prepaid,0\n50,1109,24,1,prepaid,1\n32,759,37,0,postpaid,0\n30,859,45,0,prepaid,1\n34,1029,50,0,prepaid,0\n45,159,47,1,postpaid,0\n15,819,9,2,postpaid,1\n6,289,40,1,postpaid,1\n11,369,38,0,postpaid,0\n18,749,59,0,prepaid,0\n28,1129,14,1,postpaid,0\n3,659,55,0,prepaid,1\n4,639,55,2,postpaid,1\n13,159,25,1,prepaid,1\n26,1069,55,0,prepaid,0\n55,209,25,1,prepaid,0\n21,689,31,2,postpaid,0\n67,299,59,1,postpaid,0\n71,679,22,0,prepaid,0\n5,509,25,0,prepaid,1\n23,839,15,0,prepaid,0\n31,739,54,0,prepaid,1\n44,319,8,1,postpaid,0\n66,229,41,0,prepaid,0\n11,659,33,1,postpaid,1\n47,1019,44,2,prepaid,1\n40,649,21,1,postpaid,1\n26,959,26,0,postpaid,0\n71,609,2,0,prepaid,0\n42,549,29,1,prepaid,0\n3,589,15,1,postpaid,1\n17,889,6,0,prepaid,1\n29,1109,43,0,prepaid,1\n4,609,41,1,postpaid,1\n63,1159,43,0,prepaid,1\n9,1159,32,3,postpaid,1\n21,149,27,0,prepaid,0\n34,599,8,0,prepaid,0\n59,469,55,2,prepaid,1\n29,1019,5,1,postpaid,0\n46,999,20,2,prepaid,0\n6,1039,21,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "rule right: 0.50\nbaseline right: 0.70\nbetter: baseline",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n26,499,42,0,postpaid,0\n44,259,13,3,postpaid,0\n12,1139,6,0,prepaid,1\n19,1169,58,1,prepaid,1\n4,719,44,0,postpaid,1\n15,649,51,1,postpaid,0\n54,289,16,0,postpaid,0\n39,929,20,1,postpaid,1\n43,599,60,3,prepaid,1\n59,429,19,0,postpaid,0\n41,289,39,1,postpaid,1\n29,1089,3,0,postpaid,1\n60,259,19,1,prepaid,1\n32,1139,29,0,postpaid,1\n43,779,7,2,postpaid,1\n25,1039,7,0,prepaid,1\n50,179,1,1,prepaid,0\n21,1109,24,0,prepaid,1\n2,799,48,1,prepaid,1\n41,1049,9,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "rule right: 0.42\nbaseline right: 0.56\nbetter: baseline",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,589,21,2,prepaid,1\n29,529,1,0,postpaid,0\n67,1029,50,0,postpaid,0\n14,689,16,0,postpaid,0\n69,469,29,1,postpaid,0\n50,509,50,1,postpaid,1\n25,239,28,2,prepaid,1\n17,849,56,1,prepaid,1\n45,349,41,0,prepaid,1\n7,489,19,0,prepaid,1\n40,229,35,1,prepaid,1\n36,419,17,3,prepaid,1\n9,299,39,2,prepaid,1\n55,299,56,0,postpaid,0\n61,1079,27,0,prepaid,0\n23,889,54,1,postpaid,1\n34,1009,30,2,postpaid,0\n52,1159,53,4,postpaid,0\n67,299,2,0,prepaid,0\n3,909,3,1,postpaid,1\n63,539,15,1,postpaid,0\n23,1189,37,1,prepaid,1\n72,419,29,3,prepaid,1\n58,909,4,0,postpaid,0\n32,489,14,1,prepaid,1\n14,1179,56,0,prepaid,1\n20,1129,24,2,postpaid,1\n53,1169,7,0,postpaid,0\n46,439,33,1,prepaid,0\n14,469,7,1,prepaid,0\n70,1089,33,0,prepaid,0\n36,199,24,2,prepaid,1\n65,449,33,1,postpaid,1\n12,199,27,1,postpaid,0\n16,839,32,0,prepaid,1\n20,829,51,0,postpaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both are judged by the share of customers they get right; with k = 2: rule right: 0.57, baseline right: 0.53, better: rule."
+    },
+    {
+     "test": 1,
+     "why": "Both are judged by the share of customers they get right; with k = 1: rule right: 0.60, baseline right: 0.50, better: rule."
+    },
+    {
+     "test": 2,
+     "why": "Both are judged by the share of customers they get right; with k = 3: rule right: 0.64, baseline right: 0.64, better: same."
+    }
+   ],
+   "hints": {
+    "idea": "A classification rule is only worth using if it gets more right than always guessing the common class.",
+    "approach": "pred = (churn[\"complaints\"] >= k).astype(int). rule = (pred == y).mean(). The baseline as in 1.3.4.",
+    "outline": "k = int(input()); rule = ...; guess = 1 if (y == 1).sum() > (y == 0).sum() else 0; base = (y == guess).mean(); compare."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv and k.",
+     "The rule's answer per row: 1 when complaints >= k.",
+     "Its share right: (pred == y).mean().",
+     "The baseline's share right, from the most common class.",
+     "Print both and which is better (same when they are equal)."
+    ],
+    "why": "This is how every classifier is first judged: does it beat the most common class? A rule that does not is worse than doing nothing clever."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"]\nk = int(input())\npred = (churn[\"complaints\"] >= k).astype(int)\nrule = (pred == y).mean()\nguess = 1 if (y == 1).sum() > (y == 0).sum() else 0\nbase = (y == guess).mean()\nprint(f\"rule right: {rule:.2f}\")\nprint(f\"baseline right: {base:.2f}\")\nif rule > base:\n    print(\"better: rule\")\nelif base > rule:\n    print(\"better: baseline\")\nelse:\n    print(\"better: same\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"]\nk = int(input())\n# the rule's share right and the baseline's\nprint(\"better: rule\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the rule with 0.5 instead of with the baseline.",
+    "why": "If 70 percent stayed, guessing stayed for everyone is already right 0.70 of the time. That is the bar to beat."
+   }
+  },
+  {
+   "id": "ml-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A line against the mean",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Compare two regression guesses on all the flats:\n- the baseline: the mean price for every flat\n- a line: model = LinearRegression().fit(X, y) with X = flats[[\"area_sqft\"]] and y = price_lakh, then model.predict(X).\nFor each, the average miss is the mean of abs(prediction - price). Print baseline miss: <miss>, line miss: <miss> and line is better by: <baseline miss - line miss>, all with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,2,7,Station Road,44.7\n690,1,15,Mango Garden,28.8\n740,1,13,Mango Garden,36.1\n1340,3,24,Mango Garden,75.4\n1430,3,0,Mango Garden,90.2\n720,1,9,Kaveri Nagar,48.7\n1840,3,6,Station Road,108.0\n1900,4,0,Station Road,116.7\n1900,4,9,Mango Garden,115.1\n770,1,23,Mango Garden,35.0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "baseline miss: 31.21\nline miss: 4.82\nline is better by: 26.39",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,2,7,Station Road,44.7\n690,1,15,Mango Garden,28.8\n740,1,13,Mango Garden,36.1\n1340,3,24,Mango Garden,75.4\n1430,3,0,Mango Garden,90.2\n720,1,9,Kaveri Nagar,48.7\n1840,3,6,Station Road,108.0\n1900,4,0,Station Road,116.7\n1900,4,9,Mango Garden,115.1\n770,1,23,Mango Garden,35.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline miss: 19.74\nline miss: 4.62\nline is better by: 15.12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,25,Lake View,103.0\n1650,3,13,Lake View,101.8\n1030,2,9,Lake View,68.3\n1050,2,11,Station Road,61.5\n640,2,21,Lake View,34.2\n1110,2,19,Kaveri Nagar,72.9\n1220,2,19,Lake View,75.5\n660,1,19,Kaveri Nagar,47.1\n1940,4,16,Lake View,119.2\n600,1,20,Kaveri Nagar,40.7\n700,1,13,Mango Garden,41.2\n610,1,10,Kaveri Nagar,46.4\n1040,2,17,Kaveri Nagar,62.5\n1260,2,24,Station Road,64.9\n1560,3,19,Station Road,85.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline miss: 11.07\nline miss: 3.48\nline is better by: 7.59",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,0,Kaveri Nagar,57.6\n1350,2,24,Lake View,79.3\n670,1,17,Lake View,38.6\n1460,3,13,Station Road,79.3\n1040,2,15,Mango Garden,55.0\n1230,2,11,Station Road,69.6\n1260,3,14,Mango Garden,70.7\n1260,2,11,Station Road,71.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline miss: 21.61\nline miss: 7.89\nline is better by: 13.72",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1060,2,7,Station Road,59.8\n1810,3,24,Station Road,97.8\n1610,3,19,Mango Garden,83.7\n600,1,4,Lake View,41.1\n1330,3,1,Mango Garden,78.4\n940,1,20,Kaveri Nagar,53.4\n760,1,12,Station Road,32.6\n1460,3,25,Kaveri Nagar,88.8\n1640,3,24,Mango Garden,87.2\n1110,2,17,Kaveri Nagar,81.2\n920,2,17,Kaveri Nagar,55.4\n1310,2,3,Lake View,84.7\n1490,3,15,Mango Garden,79.1\n1820,3,7,Station Road,98.0\n820,2,13,Mango Garden,45.6\n750,1,18,Lake View,33.6\n1370,3,3,Kaveri Nagar,91.5\n710,2,23,Mango Garden,30.1\n670,1,7,Kaveri Nagar,53.7\n1540,3,2,Kaveri Nagar,105.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline miss: 14.72\nline miss: 6.77\nline is better by: 7.95",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1030,2,19,Kaveri Nagar,58.3\n1270,3,9,Kaveri Nagar,86.5\n890,2,2,Kaveri Nagar,63.9\n1420,3,13,Kaveri Nagar,98.1\n1300,2,9,Kaveri Nagar,79.0\n1510,3,2,Kaveri Nagar,96.6\n1220,2,21,Station Road,62.9\n1590,3,16,Mango Garden,85.2\n990,2,6,Station Road,53.8\n1190,2,18,Kaveri Nagar,68.9\n1120,2,9,Mango Garden,63.3\n850,2,18,Mango Garden,40.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline miss: 26.06\nline miss: 4.94\nline is better by: 21.13",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,2,24,Lake View,45.5\n670,1,9,Kaveri Nagar,43.9\n890,1,21,Mango Garden,45.6\n1490,3,25,Mango Garden,76.0\n1730,4,3,Station Road,106.8\n1040,2,15,Station Road,57.8\n970,2,23,Mango Garden,50.1\n1830,3,13,Mango Garden,104.3\n1470,3,1,Kaveri Nagar,98.5\n810,1,12,Lake View,42.8\n1450,3,18,Station Road,84.9\n630,1,18,Lake View,32.6\n710,2,7,Mango Garden,43.1\n980,2,18,Kaveri Nagar,57.2\n1970,4,20,Mango Garden,117.9\n780,1,10,Lake View,50.5\n860,1,6,Mango Garden,48.6\n1530,3,2,Station Road,90.9\n680,1,22,Mango Garden,33.4\n1090,2,1,Kaveri Nagar,71.8\n880,2,3,Lake View,60.1\n1960,4,14,Lake View,119.7\n1560,3,4,Kaveri Nagar,107.5\n1790,4,23,Station Road,95.5\n1000,2,14,Lake View,60.9\n1990,4,11,Kaveri Nagar,126.6\n1970,4,11,Station Road,117.5\n570,1,12,Lake View,28.9\n1320,2,21,Kaveri Nagar,83.6\n1160,2,25,Mango Garden,63.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Bigger flats cost more, so a line on area misses by much less than one mean price for all: baseline miss: 31.21, line miss: 4.82, line is better by: 26.39."
+    },
+    {
+     "test": 1,
+     "why": "Bigger flats cost more, so a line on area misses by much less than one mean price for all: baseline miss: 19.74, line miss: 4.62, line is better by: 15.12."
+    },
+    {
+     "test": 2,
+     "why": "Bigger flats cost more, so a line on area misses by much less than one mean price for all: baseline miss: 11.07, line miss: 3.48, line is better by: 7.59."
+    }
+   ],
+   "hints": {
+    "idea": "A regression model is judged by its average miss, next to the baseline's.",
+    "approach": "base = (y - y.mean()).abs().mean(). pred = model.predict(X); line = (y - pred).abs().mean().",
+    "outline": "fit; pred = model.predict(X); print three lines with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = flats[[\"area_sqft\"]], y = flats[\"price_lakh\"].",
+     "Baseline miss: the mean of abs(y - y.mean()).",
+     "Fit LinearRegression on X, y and predict X.",
+     "Line miss: the mean of abs(y - pred).",
+     "Print both and their difference."
+    ],
+    "why": "Regression outputs numbers, so it is measured in the label's units: lakh missed on average. Checking on the same rows the line learned from is too kind; 1.4 fixes that."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nbase = (y - y.mean()).abs().mean()\nmodel = LinearRegression().fit(X, y)\npred = model.predict(X)\nline = (y - pred).abs().mean()\nprint(f\"baseline miss: {base:.2f}\")\nprint(f\"line miss: {line:.2f}\")\nprint(f\"line is better by: {base - line:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\n# the baseline miss, the line's miss and the difference\n"
+   },
+   "mistake": {
+    "text": "Comparing the line's predictions with the mean instead of with the real prices.",
+    "why": "A miss is always prediction minus the true label, y."
+   }
+  },
+  {
+   "id": "ml-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The best complaints cut",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned. A rule predicts churned = 1 when complaints >= k, else 0.\nTry every k from 0 to the largest complaints value in the file, in order, and print k=<k>: <share right> with exactly 2 decimals. Then print best k: <the k with the highest share right> (the smallest such k if equal), and finally beats baseline: yes if that best share is higher than the share right of the most common class (0 on a tie), else no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n15,1079,59,1,postpaid,1\n8,429,60,1,postpaid,1\n65,849,6,2,postpaid,0\n65,419,32,1,prepaid,1\n55,239,53,0,postpaid,0\n14,1019,55,0,prepaid,1\n41,529,39,1,postpaid,1\n46,1009,52,1,prepaid,0\n5,1129,36,1,postpaid,0\n6,259,39,0,prepaid,0\n5,529,30,2,postpaid,1\n31,989,30,1,postpaid,1\n14,1119,6,1,postpaid,0\n70,929,26,1,prepaid,0\n56,259,43,1,postpaid,0\n65,199,6,0,prepaid,0\n62,839,11,0,prepaid,0\n2,199,51,0,prepaid,1\n29,449,37,0,postpaid,0\n48,399,18,0,postpaid,0\n39,569,24,1,postpaid,0\n10,809,16,0,prepaid,0\n24,339,20,0,prepaid,1\n17,439,31,1,postpaid,1\n60,299,58,1,postpaid,1\n16,319,59,1,postpaid,1\n5,429,58,1,prepaid,0\n51,959,58,0,postpaid,0\n71,619,54,0,postpaid,0\n53,159,7,1,postpaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "k=0: 0.40\nk=1: 0.60\nk=2: 0.60\nbest k: 1\nbeats baseline: no",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n15,1079,59,1,postpaid,1\n8,429,60,1,postpaid,1\n65,849,6,2,postpaid,0\n65,419,32,1,prepaid,1\n55,239,53,0,postpaid,0\n14,1019,55,0,prepaid,1\n41,529,39,1,postpaid,1\n46,1009,52,1,prepaid,0\n5,1129,36,1,postpaid,0\n6,259,39,0,prepaid,0\n5,529,30,2,postpaid,1\n31,989,30,1,postpaid,1\n14,1119,6,1,postpaid,0\n70,929,26,1,prepaid,0\n56,259,43,1,postpaid,0\n65,199,6,0,prepaid,0\n62,839,11,0,prepaid,0\n2,199,51,0,prepaid,1\n29,449,37,0,postpaid,0\n48,399,18,0,postpaid,0\n39,569,24,1,postpaid,0\n10,809,16,0,prepaid,0\n24,339,20,0,prepaid,1\n17,439,31,1,postpaid,1\n60,299,58,1,postpaid,1\n16,319,59,1,postpaid,1\n5,429,58,1,prepaid,0\n51,959,58,0,postpaid,0\n71,619,54,0,postpaid,0\n53,159,7,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k=0: 0.38\nk=1: 0.62\nk=2: 0.72\nk=3: 0.65\nbest k: 2\nbeats baseline: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n6,329,56,1,postpaid,1\n13,689,21,0,postpaid,0\n4,159,38,1,postpaid,1\n52,809,46,1,postpaid,0\n60,1039,36,1,prepaid,0\n58,1109,34,0,prepaid,0\n71,909,8,1,prepaid,0\n46,879,5,1,postpaid,0\n21,229,12,1,prepaid,1\n66,1169,49,1,postpaid,0\n14,299,8,2,postpaid,0\n47,939,33,0,prepaid,0\n52,1169,14,1,prepaid,0\n36,399,42,2,postpaid,1\n59,279,55,3,postpaid,0\n10,869,7,0,postpaid,0\n71,839,11,2,postpaid,1\n65,1089,47,1,prepaid,0\n18,749,1,3,postpaid,1\n61,789,14,0,prepaid,0\n69,739,53,0,postpaid,0\n22,1049,11,1,postpaid,1\n65,1029,27,0,prepaid,0\n38,1029,34,2,prepaid,1\n21,969,49,1,postpaid,1\n37,1109,48,1,postpaid,0\n66,919,16,1,prepaid,0\n27,1149,53,3,prepaid,1\n32,899,42,1,prepaid,1\n8,399,54,0,postpaid,0\n68,749,51,1,postpaid,0\n66,529,5,0,postpaid,1\n32,659,42,0,prepaid,1\n65,359,35,0,prepaid,0\n66,799,9,0,postpaid,0\n4,599,39,0,prepaid,0\n45,869,19,0,prepaid,0\n28,749,2,0,postpaid,1\n34,929,30,0,prepaid,0\n12,559,5,2,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k=0: 0.40\nk=1: 0.60\nk=2: 0.64\nbest k: 2\nbeats baseline: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n12,1089,51,1,postpaid,0\n22,469,59,0,prepaid,1\n13,709,44,2,prepaid,1\n69,899,40,1,postpaid,0\n22,689,24,0,prepaid,1\n56,1059,21,1,prepaid,0\n1,259,46,0,prepaid,1\n15,499,18,1,postpaid,1\n1,889,21,1,prepaid,1\n70,479,14,0,prepaid,0\n49,859,35,1,prepaid,0\n34,389,60,1,prepaid,1\n28,409,7,0,prepaid,0\n41,1169,13,1,prepaid,0\n44,969,13,0,prepaid,0\n37,199,35,0,prepaid,0\n72,1079,45,0,prepaid,0\n5,419,51,0,postpaid,0\n29,249,39,1,prepaid,1\n31,969,20,1,prepaid,1\n27,159,23,0,postpaid,0\n28,619,27,0,postpaid,0\n22,1169,46,0,postpaid,0\n29,1159,9,1,prepaid,0\n18,199,52,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k=0: 0.44\nk=1: 0.58\nk=2: 0.62\nk=3: 0.60\nk=4: 0.58\nbest k: 2\nbeats baseline: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n28,799,6,1,postpaid,0\n3,399,29,0,prepaid,1\n36,249,7,0,prepaid,1\n69,759,8,2,postpaid,0\n52,939,20,0,prepaid,0\n21,229,3,1,postpaid,0\n71,399,55,1,prepaid,1\n50,969,7,2,postpaid,0\n59,599,60,1,prepaid,1\n63,999,6,2,prepaid,1\n30,1099,54,0,postpaid,0\n41,549,33,0,prepaid,0\n30,839,41,1,prepaid,1\n47,619,11,0,postpaid,0\n29,779,45,2,prepaid,1\n53,469,15,0,postpaid,0\n31,909,5,0,prepaid,0\n65,359,29,1,prepaid,0\n54,759,46,2,prepaid,1\n67,1109,14,2,prepaid,1\n34,859,59,1,prepaid,1\n28,869,31,0,prepaid,1\n68,779,9,2,prepaid,0\n69,1199,58,1,prepaid,0\n46,329,35,3,prepaid,1\n44,379,31,0,prepaid,0\n66,319,17,0,prepaid,0\n60,629,45,1,prepaid,0\n56,1179,39,1,prepaid,0\n32,769,37,1,postpaid,1\n5,969,57,2,postpaid,0\n21,1159,40,0,prepaid,1\n39,179,59,1,postpaid,0\n3,839,21,0,prepaid,1\n38,1149,3,1,prepaid,1\n29,189,29,1,prepaid,1\n6,559,26,4,prepaid,1\n47,229,21,1,prepaid,0\n71,759,34,0,prepaid,0\n34,429,22,1,prepaid,1\n23,319,13,2,prepaid,1\n19,579,57,1,prepaid,0\n72,919,7,0,postpaid,1\n66,959,39,1,prepaid,0\n66,369,60,0,prepaid,0\n47,349,25,0,prepaid,0\n62,249,17,0,prepaid,0\n26,909,43,0,prepaid,0\n2,919,32,0,prepaid,1\n54,519,4,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k=0: 0.45\nk=1: 0.60\nk=2: 0.55\nk=3: 0.60\nbest k: 1\nbeats baseline: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n51,1029,57,0,postpaid,0\n16,759,55,0,postpaid,0\n2,1119,30,1,prepaid,1\n44,1149,17,1,prepaid,1\n45,469,48,2,prepaid,0\n70,619,18,1,postpaid,0\n49,1079,60,0,postpaid,0\n11,529,38,1,postpaid,1\n17,589,35,1,postpaid,0\n8,1009,56,1,postpaid,0\n55,579,5,1,prepaid,0\n66,1069,16,3,prepaid,1\n69,939,12,0,prepaid,0\n45,1029,35,0,prepaid,1\n30,959,42,0,prepaid,1\n22,1179,27,2,postpaid,0\n4,829,38,1,prepaid,1\n4,729,18,1,postpaid,1\n9,979,32,2,postpaid,1\n65,709,25,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k=0: 0.42\nk=1: 0.58\nk=2: 0.67\nk=3: 0.61\nbest k: 2\nbeats baseline: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n59,739,52,0,prepaid,0\n30,219,8,0,postpaid,1\n7,389,14,0,prepaid,1\n59,999,40,3,prepaid,1\n15,929,42,1,postpaid,1\n10,559,8,0,prepaid,1\n10,329,20,0,prepaid,1\n21,1169,14,0,postpaid,0\n30,159,46,0,postpaid,0\n70,989,44,1,prepaid,0\n34,539,2,0,postpaid,0\n57,439,22,0,prepaid,0\n45,259,3,0,postpaid,1\n28,1069,24,0,postpaid,0\n44,799,37,2,prepaid,1\n58,1149,27,2,postpaid,0\n66,159,40,1,prepaid,0\n4,809,39,2,prepaid,1\n32,1089,58,2,prepaid,1\n39,449,16,1,postpaid,0\n72,679,46,2,prepaid,0\n46,1039,32,0,prepaid,0\n56,549,8,1,prepaid,0\n1,1029,21,0,postpaid,1\n71,189,41,0,postpaid,0\n4,849,12,1,prepaid,1\n46,1089,50,1,prepaid,1\n38,299,31,0,postpaid,0\n27,519,29,0,postpaid,0\n31,519,35,0,prepaid,0\n61,459,34,2,postpaid,1\n29,669,58,1,postpaid,0\n55,419,31,0,postpaid,0\n34,279,34,0,prepaid,0\n47,279,55,1,prepaid,0\n2,239,46,0,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each cut gives a different rule; the best one is then compared with always guessing the common class: k=0: 0.40, k=1: 0.60, k=2: 0.60, best k: 1, beats baseline: no."
+    },
+    {
+     "test": 1,
+     "why": "Each cut gives a different rule; the best one is then compared with always guessing the common class: k=0: 0.38, k=1: 0.62, k=2: 0.72, k=3: 0.65, best k: 2, beats baseline: yes."
+    },
+    {
+     "test": 2,
+     "why": "Each cut gives a different rule; the best one is then compared with always guessing the common class: k=0: 0.40, k=1: 0.60, k=2: 0.64, best k: 2, beats baseline: yes."
+    }
+   ],
+   "hints": {
+    "idea": "Choosing a rule's number by trying every value and keeping the best is a first taste of tuning (Chapter 11).",
+    "approach": "for k in range(0, churn[\"complaints\"].max() + 1): share = ((churn[\"complaints\"] >= k).astype(int) == y).mean(). Keep the best with >, so the smallest k wins a tie.",
+    "outline": "best_k, best = None, -1; loop k; print; if share > best: best_k, best = k, share. Baseline as in 1.3.4; print best k and yes or no."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv; y = churn[\"churned\"].",
+     "Loop k from 0 to the largest complaints value.",
+     "For each k: the rule's answers and its share right; print it.",
+     "Keep the k with the highest share (the first one on a tie).",
+     "Work out the baseline's share right and print whether the best rule beats it."
+    ],
+    "why": "k = 0 predicts that everyone leaves and a very big k that nobody does: both are just class guesses. A useful cut must do better than the baseline. Choosing k on the same rows you report is too kind; 1.4 fixes that."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"]\nbest_k, best = None, -1.0\nfor k in range(0, int(churn[\"complaints\"].max()) + 1):\n    share = ((churn[\"complaints\"] >= k).astype(int) == y).mean()\n    print(f\"k={k}: {share:.2f}\")\n    if share > best:\n        best_k, best = k, share\nprint(\"best k:\", best_k)\nguess = 1 if (y == 1).sum() > (y == 0).sum() else 0\nbase = (y == guess).mean()\nprint(\"beats baseline:\", \"yes\" if best > base else \"no\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"]\n# try every cut k, keep the best, compare with the baseline\nprint(\"best k:\", 1)\n"
+   },
+   "mistake": {
+    "text": "Stopping the loop at range(churn[\"complaints\"].max()).",
+    "why": "range stops one short, so the largest value is never tried. Add 1."
+   }
+  },
+  {
+   "id": "ml-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "One table, two questions",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Answer a regression and a classification question with one model.\n1. Regression: fit LinearRegression on X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh; pred = model.predict(X); the average miss is the mean of abs(pred - y).\n2. Classification: m = the median price. The true class is 1 when price_lakh >= m; the predicted class is 1 when pred >= m. right = the share where they match.\nPrint median: <m>, average miss: <miss> and classes right: <share>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1370,2,5,Station Road,72.7\n760,1,10,Station Road,45.0\n730,1,9,Station Road,28.7\n1920,4,24,Station Road,106.8\n1380,3,20,Kaveri Nagar,91.4\n1120,2,25,Station Road,55.7\n1420,2,9,Station Road,74.8\n1350,3,7,Station Road,76.2\n1620,3,5,Lake View,100.2\n1900,4,1,Station Road,121.1\n1140,3,8,Station Road,65.8\n1810,4,8,Station Road,110.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "median: 75.50\naverage miss: 4.86\nclasses right: 0.83",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1370,2,5,Station Road,72.7\n760,1,10,Station Road,45.0\n730,1,9,Station Road,28.7\n1920,4,24,Station Road,106.8\n1380,3,20,Kaveri Nagar,91.4\n1120,2,25,Station Road,55.7\n1420,2,9,Station Road,74.8\n1350,3,7,Station Road,76.2\n1620,3,5,Lake View,100.2\n1900,4,1,Station Road,121.1\n1140,3,8,Station Road,65.8\n1810,4,8,Station Road,110.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 81.45\naverage miss: 4.62\nclasses right: 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,14,Station Road,35.6\n1180,2,16,Station Road,61.5\n1850,4,18,Station Road,105.6\n1670,3,25,Mango Garden,99.8\n1040,2,2,Station Road,63.3\n1510,3,3,Station Road,86.5\n1400,3,23,Kaveri Nagar,87.3\n810,1,8,Mango Garden,42.0\n740,1,9,Mango Garden,32.6\n670,2,16,Lake View,41.9\n1330,3,20,Lake View,76.4\n1150,2,15,Mango Garden,67.1\n1390,3,20,Kaveri Nagar,94.5\n1720,3,10,Mango Garden,101.9\n1820,3,5,Kaveri Nagar,116.8\n780,1,9,Lake View,45.1\n1770,3,5,Lake View,115.8\n1450,3,0,Kaveri Nagar,106.7\n860,1,22,Lake View,40.8\n1740,4,25,Lake View,108.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 108.60\naverage miss: 2.68\nclasses right: 0.89",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,2,16,Kaveri Nagar,45.6\n1680,3,4,Kaveri Nagar,110.3\n1500,3,9,Mango Garden,89.7\n1820,3,6,Kaveri Nagar,118.3\n620,1,24,Lake View,31.8\n920,2,0,Kaveri Nagar,66.7\n1810,4,0,Station Road,108.6\n1850,3,2,Lake View,120.1\n1970,4,17,Mango Garden,115.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 63.90\naverage miss: 4.62\nclasses right: 0.97",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,2,21,Station Road,42.9\n950,2,2,Mango Garden,57.2\n1170,2,25,Station Road,52.9\n760,2,10,Station Road,37.1\n1910,4,17,Station Road,114.7\n780,2,25,Station Road,40.5\n1640,3,23,Lake View,100.2\n2000,4,12,Lake View,127.4\n710,1,6,Lake View,49.2\n570,1,9,Kaveri Nagar,41.3\n1430,3,6,Lake View,88.7\n1080,2,23,Lake View,56.9\n1120,2,3,Lake View,69.6\n690,1,1,Station Road,37.2\n1280,2,10,Kaveri Nagar,78.5\n990,2,21,Kaveri Nagar,62.4\n1470,3,8,Kaveri Nagar,97.1\n1780,3,16,Mango Garden,103.9\n1620,3,11,Lake View,100.3\n670,1,18,Station Road,37.9\n990,2,17,Station Road,58.2\n1240,3,18,Mango Garden,65.4\n1190,2,21,Station Road,56.9\n1540,3,2,Lake View,88.2\n910,2,14,Station Road,48.8\n1160,2,12,Lake View,71.8\n1770,3,25,Station Road,99.2\n1660,3,15,Mango Garden,89.5\n980,2,20,Mango Garden,52.1\n1640,3,23,Lake View,100.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 69.70\naverage miss: 3.36\nclasses right: 0.93",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,2,13,Lake View,79.0\n1050,2,20,Kaveri Nagar,69.7\n1390,3,5,Lake View,85.6\n830,2,3,Kaveri Nagar,64.1\n1820,3,17,Kaveri Nagar,114.0\n960,2,4,Lake View,67.6\n620,1,9,Lake View,35.6\n580,1,21,Kaveri Nagar,31.8\n1190,2,9,Mango Garden,71.7\n1760,3,25,Kaveri Nagar,108.2\n1050,2,7,Kaveri Nagar,68.4\n850,2,24,Station Road,45.8\n1800,3,11,Station Road,110.7\n770,1,14,Lake View,36.6\n1730,3,13,Kaveri Nagar,109.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 75.00\naverage miss: 4.88\nclasses right: 0.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,5,Lake View,50.2\n1780,4,14,Mango Garden,108.8\n1560,3,18,Lake View,100.6\n1330,2,23,Mango Garden,74.4\n1560,3,14,Lake View,102.9\n1200,3,20,Mango Garden,67.6\n1370,2,20,Station Road,67.3\n1660,3,9,Kaveri Nagar,106.2\n1450,3,10,Lake View,89.5\n1130,3,10,Kaveri Nagar,79.3\n1040,2,11,Lake View,64.3\n1860,3,24,Mango Garden,100.6\n1930,4,0,Kaveri Nagar,132.2\n1040,2,8,Station Road,57.7\n1080,2,14,Lake View,69.0\n720,2,9,Lake View,55.4\n1180,2,18,Lake View,71.1\n940,2,8,Station Road,54.2\n1950,3,25,Kaveri Nagar,118.0\n860,2,14,Mango Garden,51.6\n1140,2,14,Station Road,66.0\n1260,2,1,Station Road,75.0\n1760,3,25,Mango Garden,94.0\n1880,4,3,Mango Garden,110.5\n1750,3,6,Mango Garden,108.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same predictions are read two ways: as prices (judged in lakh) and as above or below the median (judged by share right): median: 75.50, average miss: 4.86, classes right: 0.83."
+    },
+    {
+     "test": 1,
+     "why": "The same predictions are read two ways: as prices (judged in lakh) and as above or below the median (judged by share right): median: 81.45, average miss: 4.62, classes right: 1.00."
+    },
+    {
+     "test": 2,
+     "why": "The same predictions are read two ways: as prices (judged in lakh) and as above or below the median (judged by share right): median: 108.60, average miss: 2.68, classes right: 0.89."
+    }
+   ],
+   "hints": {
+    "idea": "A regression's numbers can be cut into groups. The regression is judged by its miss, the classes by their share right.",
+    "approach": "m = y.median(). true = (y >= m).astype(int); guess = (pred >= m).astype(int); right = (true == guess).mean().",
+    "outline": "fit, predict, miss; m; true and guess classes; right; print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; make X with three features and y.",
+     "Fit LinearRegression and predict X; the average miss is the mean of abs(pred - y).",
+     "m = y.median() is the cut between cheaper and dearer flats.",
+     "true = (y >= m).astype(int), guess = (pred >= m).astype(int).",
+     "right = (true == guess).mean(). Print m, the miss and right."
+    ],
+    "why": "Regression and classification are two questions on the same data. Which one you ask decides the measure: lakh missed, or share of groups right."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\npred = model.predict(X)\nmiss = np.mean(np.abs(pred - y))\nm = y.median()\ntrue = (y >= m).astype(int)\nguess = (pred >= m).astype(int)\nright = (true == guess).mean()\nprint(f\"median: {m:.2f}\")\nprint(f\"average miss: {miss:.2f}\")\nprint(f\"classes right: {right:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# regression miss, then the classes above or below the median\n"
+   },
+   "mistake": {
+    "text": "Cutting the predictions at their own median instead of the price median m.",
+    "why": "Both the true classes and the predicted classes must use the same cut, m from the real prices."
+   }
+  },
+  {
+   "id": "ml-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pick the task, beat the first guess",
+   "prompt": "The input is one line: flats.csv, loans.csv or churn.csv. The label columns are price_lakh (flats.csv), defaulted (loans.csv), churned (churn.csv) and label (sms.csv).\nX = every number column except the label (leave out text columns such as locality and plan); y = the label. Fit model = LinearRegression().fit(X, y) and pred = model.predict(X).\n- If y holds only 0 and 1: print task: classification, then baseline right: <share of the most common class, 0 on a tie> and model right: <share where (pred >= 0.5) as 0/1 equals y>.\n- Otherwise: print task: regression, then baseline miss: <mean of abs(y - y.mean())> and model miss: <mean of abs(pred - y)>.\nNumbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,57.8\n910,2,5,Mango Garden,52.3\n1510,3,14,Station Road,84.0\n1730,3,12,Kaveri Nagar,109.3\n710,1,0,Mango Garden,40.6\n760,2,10,Lake View,47.0\n1710,4,25,Station Road,93.1\n900,2,18,Kaveri Nagar,58.4\n2000,4,21,Lake View,112.9\n1280,2,16,Station Road,63.8\n670,1,16,Station Road,31.5\n610,1,18,Mango Garden,25.7\n560,1,22,Station Road,15.8\n1060,2,7,Mango Garden,52.5\n1490,3,11,Mango Garden,85.6\n"
+   },
+   "tests": [
+    {
+     "in": "flats.csv\n",
+     "out": "task: regression\nbaseline miss: 23.54\nmodel miss: 4.68",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,57.8\n910,2,5,Mango Garden,52.3\n1510,3,14,Station Road,84.0\n1730,3,12,Kaveri Nagar,109.3\n710,1,0,Mango Garden,40.6\n760,2,10,Lake View,47.0\n1710,4,25,Station Road,93.1\n900,2,18,Kaveri Nagar,58.4\n2000,4,21,Lake View,112.9\n1280,2,16,Station Road,63.8\n670,1,16,Station Road,31.5\n610,1,18,Mango Garden,25.7\n560,1,22,Station Road,15.8\n1060,2,7,Mango Garden,52.5\n1490,3,11,Mango Garden,85.6\n"
+     }
+    },
+    {
+     "in": "loans.csv\n",
+     "out": "task: classification\nbaseline right: 0.50\nmodel right: 0.90",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n31,21.2,20.6,688,10,1\n40,3.2,12.2,643,8,1\n34,11.9,13.9,698,2,1\n35,21.4,11.1,736,14,1\n53,20.9,20.4,592,26,0\n47,24.3,27.2,716,7,0\n31,7.5,17.2,732,9,0\n40,23.5,22.6,740,8,0\n34,10.0,23.7,638,13,1\n34,18.6,17.2,794,13,0\n47,4.5,11.8,690,22,0\n39,3.7,20.2,613,6,1\n41,10.3,6.6,836,14,0\n50,16.2,26.0,833,27,0\n49,13.4,3.6,554,26,0\n34,24.2,6.6,553,9,1\n29,4.0,27.0,779,8,1\n39,14.6,24.3,643,18,1\n45,15.9,18.3,711,19,0\n41,18.7,14.8,724,20,0\n25,13.5,23.3,560,4,1\n53,11.5,16.5,777,9,0\n34,16.4,21.6,596,9,1\n54,15.1,21.2,777,5,0\n55,5.6,24.4,733,6,1\n53,12.0,28.5,698,6,1\n36,5.9,14.6,850,15,0\n39,14.9,5.1,612,18,0\n54,4.0,7.1,814,29,1\n31,16.9,6.3,640,8,1\n"
+     }
+    },
+    {
+     "in": "churn.csv\n",
+     "out": "task: classification\nbaseline right: 0.57\nmodel right: 0.77",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n32,819,27,0,postpaid,0\n55,659,59,2,prepaid,1\n5,829,19,2,prepaid,1\n2,929,26,1,prepaid,1\n64,589,15,1,postpaid,0\n3,1019,13,0,prepaid,1\n32,479,49,2,postpaid,1\n62,749,35,1,postpaid,0\n59,1089,53,1,postpaid,0\n9,359,1,1,prepaid,1\n2,199,9,2,postpaid,1\n58,339,4,0,prepaid,1\n63,429,44,0,prepaid,0\n22,199,10,0,postpaid,0\n69,329,57,1,prepaid,0\n11,459,41,1,postpaid,0\n34,969,34,0,postpaid,0\n15,599,1,1,postpaid,1\n71,889,38,2,prepaid,1\n17,229,35,0,postpaid,0\n68,579,47,0,prepaid,0\n54,389,2,0,postpaid,0\n23,189,36,0,prepaid,0\n27,339,5,0,prepaid,0\n1,209,26,1,prepaid,0\n22,459,31,2,prepaid,0\n24,619,53,0,postpaid,1\n21,299,33,1,postpaid,0\n9,839,58,1,prepaid,1\n8,199,22,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "flats.csv\n",
+     "out": "task: regression\nbaseline miss: 20.29\nmodel miss: 4.21",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n970,2,9,Lake View,67.2\n1960,4,15,Station Road,115.0\n1000,2,14,Lake View,56.4\n790,1,6,Lake View,52.6\n1670,3,5,Lake View,107.1\n1800,4,25,Lake View,106.0\n1990,4,1,Station Road,122.5\n1190,2,1,Kaveri Nagar,82.4\n1380,3,9,Station Road,74.9\n1630,3,14,Lake View,95.7\n1090,2,14,Lake View,70.8\n550,1,19,Mango Garden,30.5\n1430,3,0,Lake View,84.0\n620,1,2,Station Road,39.1\n1690,4,20,Station Road,97.2\n1770,3,1,Kaveri Nagar,119.8\n690,1,21,Station Road,34.3\n1610,3,7,Station Road,91.3\n1080,2,8,Kaveri Nagar,72.2\n1860,3,24,Station Road,104.3\n1640,3,12,Lake View,95.8\n1510,3,8,Station Road,86.8\n1650,3,22,Lake View,93.0\n1250,2,5,Station Road,70.1\n1490,3,15,Station Road,79.8\n"
+     }
+    },
+    {
+     "in": "loans.csv\n",
+     "out": "task: classification\nbaseline right: 0.57\nmodel right: 0.90",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n32,12.6,27.5,734,1,0\n34,17.6,6.1,561,13,1\n50,12.0,13.5,819,0,0\n57,10.9,29.5,768,30,0\n37,8.0,20.0,837,16,0\n24,4.6,20.6,583,3,1\n33,20.6,24.5,842,12,0\n37,12.5,3.7,696,16,1\n42,21.2,18.5,630,10,1\n40,15.9,3.4,639,11,1\n23,18.4,26.7,572,2,0\n41,10.9,18.0,741,6,0\n30,18.2,18.4,594,2,1\n36,9.2,10.8,593,15,1\n37,23.5,8.7,597,5,1\n42,15.8,19.0,627,12,1\n30,12.3,25.6,821,9,1\n37,21.3,28.9,726,16,0\n44,9.4,23.4,608,9,1\n58,14.6,5.9,650,18,0\n45,4.6,9.6,774,21,0\n47,18.8,14.8,555,6,1\n26,17.3,3.1,643,4,1\n45,15.2,9.4,826,17,0\n22,7.7,3.8,564,1,1\n45,6.9,25.2,625,10,1\n37,22.6,17.8,675,16,0\n51,5.7,21.2,595,5,1\n42,21.5,3.8,833,9,0\n22,3.8,11.9,807,1,1\n48,19.4,23.0,573,14,1\n46,5.0,4.5,659,23,0\n27,4.7,17.3,578,6,1\n31,15.2,28.4,785,4,0\n33,3.7,5.9,571,12,1\n42,19.4,12.5,772,19,0\n43,5.1,13.8,698,8,1\n26,17.0,19.4,791,5,0\n52,12.5,15.2,597,3,1\n25,14.3,15.2,626,4,1\n"
+     }
+    },
+    {
+     "in": "churn.csv\n",
+     "out": "task: classification\nbaseline right: 0.62\nmodel right: 0.73",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n6,759,25,1,postpaid,1\n42,1059,29,0,postpaid,0\n66,709,3,0,postpaid,0\n12,1039,44,1,prepaid,0\n62,799,19,1,postpaid,0\n15,989,36,0,prepaid,1\n24,889,34,1,postpaid,1\n22,1139,29,2,postpaid,1\n56,579,55,0,postpaid,0\n29,909,24,1,postpaid,1\n55,459,29,1,postpaid,0\n43,349,37,0,prepaid,0\n39,629,42,0,postpaid,0\n14,549,47,1,prepaid,0\n15,639,48,0,postpaid,0\n59,219,30,0,postpaid,0\n58,1139,56,2,prepaid,0\n14,969,21,2,prepaid,0\n42,669,37,0,postpaid,0\n48,399,48,0,postpaid,0\n24,249,28,1,prepaid,1\n10,839,53,1,prepaid,1\n63,919,59,1,prepaid,0\n10,779,44,0,prepaid,0\n18,869,60,0,prepaid,1\n15,479,55,0,prepaid,0\n3,719,40,0,postpaid,1\n58,1159,48,0,postpaid,0\n65,969,18,0,prepaid,0\n6,309,40,0,prepaid,1\n3,889,32,0,prepaid,1\n55,899,5,1,postpaid,0\n61,1159,7,0,prepaid,0\n32,589,43,0,postpaid,1\n16,1109,10,1,prepaid,1\n14,199,19,0,postpaid,0\n66,589,35,4,prepaid,1\n52,689,57,0,prepaid,0\n21,1189,36,0,prepaid,1\n23,289,14,0,postpaid,1\n40,219,53,2,prepaid,1\n62,359,7,1,prepaid,0\n39,389,31,0,prepaid,0\n7,619,34,2,postpaid,0\n13,179,11,2,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The label of flats.csv decides the task and so the measure; the model must beat the baseline on that measure: task: regression, baseline miss: 23.54, model miss: 4.68."
+    },
+    {
+     "test": 1,
+     "why": "The label of loans.csv decides the task and so the measure; the model must beat the baseline on that measure: task: classification, baseline right: 0.50, model right: 0.90."
+    },
+    {
+     "test": 2,
+     "why": "The label of churn.csv decides the task and so the measure; the model must beat the baseline on that measure: task: classification, baseline right: 0.57, model right: 0.77."
+    }
+   ],
+   "hints": {
+    "idea": "Same steps for every file, but the task decides the baseline and the measure.",
+    "approach": "Find the label. X = df.drop(columns=label).select_dtypes(\"number\") keeps the number columns. For classification, turn the line's numbers into classes with (pred >= 0.5).astype(int).",
+    "outline": "label; X; y; fit, predict; if set(y.unique()) <= {0, 1}: classification lines else: regression lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and find its label.",
+     "X = the number columns except the label; y = the label.",
+     "Fit LinearRegression and predict X.",
+     "Classification: the baseline is the most common class; the model's class is 1 when pred >= 0.5. Print both shares right.",
+     "Regression: the baseline is the mean; print both average misses."
+    ],
+    "why": "A real project starts by naming the task, picking the matching measure and a baseline, and only then fitting models. A line is not the right tool for 0/1 labels (Chapter 5 brings logistic regression), but cut at 0.5 it already shows the idea."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nname = input().strip()\ndf = pd.read_csv(name)\nlabel = None\nfor c in [\"price_lakh\", \"defaulted\", \"churned\", \"label\"]:\n    if c in df.columns:\n        label = c\nX = df.drop(columns=label).select_dtypes(\"number\")\ny = df[label]\nmodel = LinearRegression().fit(X, y)\npred = model.predict(X)\nif set(y.unique()) <= {0, 1}:\n    guess = 1 if (y == 1).sum() > (y == 0).sum() else 0\n    base = (y == guess).mean()\n    right = ((pred >= 0.5).astype(int) == y).mean()\n    print(\"task: classification\")\n    print(f\"baseline right: {base:.2f}\")\n    print(f\"model right: {right:.2f}\")\nelse:\n    base = np.mean(np.abs(y - y.mean()))\n    miss = np.mean(np.abs(pred - y))\n    print(\"task: regression\")\n    print(f\"baseline miss: {base:.2f}\")\n    print(f\"model miss: {miss:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nname = input().strip()\ndf = pd.read_csv(name)\n# find the label, decide the task, fit, compare with the baseline\n"
+   },
+   "mistake": {
+    "text": "Reporting an average miss for a 0/1 label.",
+    "why": "For groups, a miss of 0.3 means nothing. Turn the predictions into classes and count the share right."
+   }
+  }
+ ]
+}

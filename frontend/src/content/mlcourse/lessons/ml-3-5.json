@@ -1,0 +1,1126 @@
+{
+ "lesson": "ml-3-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Flat prices against area bend upwards: a straight line misses the small and the big flats, a gentle curve through them follows the dots."
+  },
+  "example": "Priya sees that in Lake View a 2,000 sqft flat costs more than twice a 1,000 sqft one. Adding area squared as a feature lets her price model bend upwards with size.",
+  "name": "Polynomial regression",
+  "definition": "Linear regression on extra power columns (x, x squared, ...), so the fitted line can bend; the degree is the highest power.",
+  "usedIn": "Flat prices that rise faster for big flats, crop yield against fertiliser, delivery time against distance, mobile data use against tenure."
+ },
+ "questions": [
+  {
+   "id": "ml-3-5-q1",
+   "display": "3.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Add the squared column by hand",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 (area in thousands of square feet) and y = price_lakh.\nMake a table with two columns, x and x squared (np.column_stack([x, x ** 2])), and fit LinearRegression on it. The curve is price = b + w1 * x + w2 * x ** 2. Print three lines with exactly 2 decimals: b = <intercept>, w1 = <first coefficient>, w2 = <second coefficient>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,29.6\n1250,2,16,Lake View,63.5\n1920,4,4,Mango Garden,119.3\n1470,2,3,Mango Garden,76.0\n1010,2,15,Kaveri Nagar,42.9\n850,2,12,Lake View,38.0\n1670,3,0,Kaveri Nagar,98.8\n1190,3,3,Station Road,53.7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "b = 0.48\nw1 = 21.69\nw2 = 21.22",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,29.6\n1250,2,16,Lake View,63.5\n1920,4,4,Mango Garden,119.3\n1470,2,3,Mango Garden,76.0\n1010,2,15,Kaveri Nagar,42.9\n850,2,12,Lake View,38.0\n1670,3,0,Kaveri Nagar,98.8\n1190,3,3,Station Road,53.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "b = 31.96\nw1 = -28.14\nw2 = 39.25",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,17,Mango Garden,31.5\n1880,4,13,Lake View,115.9\n1940,3,0,Lake View,126.4\n1790,3,3,Lake View,108.3\n1350,3,18,Mango Garden,64.9\n580,1,16,Kaveri Nagar,29.0\n1570,3,24,Station Road,80.9\n1570,3,11,Kaveri Nagar,83.9\n1970,4,4,Lake View,130.0\n1140,2,6,Lake View,56.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "b = -1.91\nw1 = 42.52\nw2 = 8.80",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1680,3,6,Mango Garden,100.5\n1670,3,13,Mango Garden,88.3\n600,1,0,Station Road,28.7\n1540,3,24,Kaveri Nagar,83.8\n560,1,22,Mango Garden,22.9\n1880,3,24,Lake View,108.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "b = 13.08\nw1 = 10.15\nw2 = 22.93",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,7,Lake View,65.3\n1010,2,11,Kaveri Nagar,49.5\n1720,3,10,Kaveri Nagar,104.7\n1660,3,17,Station Road,85.7\n990,2,21,Mango Garden,43.3\n810,1,10,Lake View,41.0\n670,1,25,Station Road,27.9\n1140,3,21,Lake View,54.3\n830,1,25,Mango Garden,30.2\n1010,2,5,Kaveri Nagar,48.8\n1220,3,3,Lake View,59.5\n740,1,3,Kaveri Nagar,36.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "b = 37.35\nw1 = -38.33\nw2 = 41.12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,23,Mango Garden,95.3\n1320,2,17,Station Road,56.6\n710,1,10,Station Road,32.6\n1810,4,15,Mango Garden,102.5\n1570,3,1,Station Road,86.9\n930,1,21,Mango Garden,35.2\n950,2,8,Station Road,40.6\n980,2,5,Station Road,38.9\n1080,2,13,Station Road,39.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "b = -2.94\nw1 = 47.98\nw2 = 15.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,2,1,Station Road,51.8\n870,2,24,Mango Garden,42.1\n650,2,1,Station Road,41.1\n780,1,18,Station Road,33.4\n1220,2,5,Lake View,73.3\n1010,2,7,Lake View,75.3\n1340,3,12,Kaveri Nagar,88.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The second column is x squared, so LinearRegression learns one weight for x and one for x squared; a positive w2 bends the curve upwards for big flats: b = 0.48, w1 = 21.69, w2 = 21.22."
+    },
+    {
+     "test": 1,
+     "why": "The second column is x squared, so LinearRegression learns one weight for x and one for x squared; a positive w2 bends the curve upwards for big flats: b = 31.96, w1 = -28.14, w2 = 39.25."
+    },
+    {
+     "test": 2,
+     "why": "The second column is x squared, so LinearRegression learns one weight for x and one for x squared; a positive w2 bends the curve upwards for big flats: b = -1.91, w1 = 42.52, w2 = 8.80."
+    }
+   ],
+   "hints": {
+    "idea": "Polynomial regression is still linear regression: you only add a new column, x squared, and let LinearRegression find a weight for it.",
+    "approach": "X2 = np.column_stack([x, x ** 2]) makes a table with one row per flat and two columns. Fit LinearRegression on X2 and y, then read intercept_ and coef_.",
+    "outline": "X2 = np.column_stack([x, x ** 2]); model = LinearRegression().fit(X2, y); print b = intercept_, w1 = coef_[0], w2 = coef_[1] with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make x (area in thousands of sqft) and y (price) as numpy arrays.",
+     "np.column_stack([x, x ** 2]) puts x and x squared side by side: a table with two columns.",
+     "Fit LinearRegression on this table and y.",
+     "intercept_ is b; coef_[0] is the weight of x and coef_[1] the weight of x squared.",
+     "Print the three numbers with 2 decimals."
+    ],
+    "why": "Adding x squared as a feature lets a straight-line method draw a curve: the model is still a weighted sum of columns, so LinearRegression fits it exactly as in 3.4. Fitting is fast: O(n) for n flats and two columns."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\nX2 = np.column_stack([x, x ** 2])\nmodel = LinearRegression().fit(X2, y)\nprint(f\"b = {model.intercept_:.2f}\")\nprint(f\"w1 = {model.coef_[0]:.2f}\")\nprint(f\"w2 = {model.coef_[1]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\n# make a table with x and x squared, fit LinearRegression, print b, w1 and w2\n"
+   },
+   "mistake": {
+    "text": "Fitting on x ** 2 alone, without x.",
+    "why": "Then the curve has to pass its lowest point at area 0 and cannot tilt. Keep x and add x squared next to it."
+   }
+  },
+  {
+   "id": "ml-3-5-q2",
+   "display": "3.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "What PolynomialFeatures makes",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input is one line: a degree d (a whole number from 2 to 4).\nTake X = flats[[\"area_sqft\"]] / 1000 (a table with one column, area in thousands of sqft) and turn it into polynomial columns with PolynomialFeatures(degree=d, include_bias=False).fit_transform(X). Print two lines: columns = <how many columns it made>, then the first flat's row, the values separated by single spaces, each with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,31.3\n1510,3,9,Lake View,79.8\n1220,2,4,Mango Garden,53.8\n1950,4,6,Lake View,119.6\n1270,2,12,Mango Garden,56.1\n"
+   },
+   "tests": [
+    {
+     "in": "2\n",
+     "out": "columns = 2\n0.620 0.384",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,31.3\n1510,3,9,Lake View,79.8\n1220,2,4,Mango Garden,53.8\n1950,4,6,Lake View,119.6\n1270,2,12,Mango Garden,56.1\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "columns = 3\n0.850 0.722 0.614",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,4,Mango Garden,37.9\n1040,2,14,Kaveri Nagar,49.2\n870,2,7,Mango Garden,42.5\n1630,3,2,Lake View,93.5\n1670,4,19,Station Road,92.2\n1550,3,23,Lake View,78.2\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "columns = 4\n1.300 1.690 2.197 2.856",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,22,Kaveri Nagar,60.2\n1550,3,6,Station Road,78.5\n1450,3,11,Lake View,77.5\n1970,4,7,Station Road,118.3\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "columns = 2\n1.940 3.764",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,17,Lake View,119.6\n1620,4,11,Station Road,82.9\n750,1,9,Mango Garden,37.1\n1860,4,12,Station Road,107.2\n1250,2,6,Lake View,55.0\n1370,3,3,Kaveri Nagar,70.8\n1050,2,3,Kaveri Nagar,53.4\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "columns = 3\n1.940 3.764 7.301",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,22,Station Road,115.1\n1630,3,20,Lake View,87.3\n1880,4,23,Station Road,102.1\n1800,4,9,Kaveri Nagar,112.4\n1650,3,4,Lake View,100.9\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "columns = 4\n0.630 0.397 0.250 0.158",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n630,1,1,Mango Garden,32.8\n600,1,23,Station Road,24.9\n730,1,24,Lake View,25.7\n740,1,24,Mango Garden,29.8\n790,2,16,Mango Garden,39.9\n680,2,3,Kaveri Nagar,36.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Degree 2 gives x, x squared and so on up to that power, one column each; the first flat's row is its area raised to each power: columns = 2, 0.620 0.384."
+    },
+    {
+     "test": 1,
+     "why": "Degree 3 gives x, x squared and so on up to that power, one column each; the first flat's row is its area raised to each power: columns = 3, 0.850 0.722 0.614."
+    },
+    {
+     "test": 2,
+     "why": "Degree 4 gives x, x squared and so on up to that power, one column each; the first flat's row is its area raised to each power: columns = 4, 1.300 1.690 2.197 2.856."
+    }
+   ],
+   "hints": {
+    "idea": "PolynomialFeatures(degree=d) makes the powers x, x squared, ..., x to the d. include_bias=False leaves out the column of ones (LinearRegression has its own b).",
+    "approach": "P = PolynomialFeatures(degree=d, include_bias=False).fit_transform(X) is a numpy table. P.shape[1] is the number of columns and P[0] the first row.",
+    "outline": "d = int(input()); P = PolynomialFeatures(...).fit_transform(X); print columns = P.shape[1]; print \" \".join(f\"{v:.3f}\" for v in P[0])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the degree with int(input()).",
+     "X = flats[[\"area_sqft\"]] / 1000 keeps a one-column table (double brackets).",
+     "PolynomialFeatures(degree=d, include_bias=False).fit_transform(X) gives a table with d columns: x, x ** 2, ..., x ** d.",
+     "Print the number of columns, P.shape[1].",
+     "Join the first row's values with spaces, each formatted with 3 decimals."
+    ],
+    "why": "Seeing the made columns shows there is no magic: a degree d curve is a straight-line model on d power columns. Making them is O(n * d) time and memory."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.preprocessing import PolynomialFeatures\n\nflats = pd.read_csv(\"flats.csv\")\nd = int(input())\nX = flats[[\"area_sqft\"]] / 1000\nP = PolynomialFeatures(degree=d, include_bias=False).fit_transform(X)\nprint(\"columns =\", P.shape[1])\nprint(\" \".join(f\"{v:.3f}\" for v in P[0]))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.preprocessing import PolynomialFeatures\n\nflats = pd.read_csv(\"flats.csv\")\nd = int(input())\nX = flats[[\"area_sqft\"]] / 1000\n# make the polynomial columns, print how many and the first row\n"
+   },
+   "mistake": {
+    "text": "Leaving include_bias at its default (True).",
+    "why": "Then the first column is all ones and there is one column too many. LinearRegression already learns b, so include_bias=False."
+   }
+  },
+  {
+   "id": "ml-3-5-q3",
+   "display": "3.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Line or curve: which fits better?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] / 1000 and y = price_lakh.\nFit two models on all the rows: LinearRegression() (the line), and a Pipeline of PolynomialFeatures(degree=2, include_bias=False) and LinearRegression() (the curve). Work out each model's MSE on the same rows with mean_squared_error. Print two lines with exactly 2 decimals: line MSE: <mse> and curve MSE: <mse>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,39.5\n1100,2,17,Kaveri Nagar,51.2\n610,1,22,Station Road,24.0\n1920,4,10,Station Road,115.9\n1140,2,20,Mango Garden,45.8\n1960,4,12,Mango Garden,118.7\n1550,3,0,Lake View,84.4\n890,2,8,Station Road,38.4\n680,1,9,Kaveri Nagar,32.4\n1440,3,9,Kaveri Nagar,79.1\n590,1,11,Mango Garden,26.0\n680,2,21,Station Road,31.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "line MSE: 28.95\ncurve MSE: 9.48",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,39.5\n1100,2,17,Kaveri Nagar,51.2\n610,1,22,Station Road,24.0\n1920,4,10,Station Road,115.9\n1140,2,20,Mango Garden,45.8\n1960,4,12,Mango Garden,118.7\n1550,3,0,Lake View,84.4\n890,2,8,Station Road,38.4\n680,1,9,Kaveri Nagar,32.4\n1440,3,9,Kaveri Nagar,79.1\n590,1,11,Mango Garden,26.0\n680,2,21,Station Road,31.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line MSE: 31.76\ncurve MSE: 14.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,24,Station Road,102.0\n700,2,4,Station Road,33.9\n1420,2,3,Kaveri Nagar,73.3\n1350,3,5,Lake View,75.0\n620,1,11,Kaveri Nagar,32.7\n1210,3,9,Mango Garden,59.1\n730,2,10,Station Road,31.3\n880,2,15,Station Road,37.9\n1460,3,11,Lake View,76.1\n1500,3,25,Mango Garden,79.7\n1310,2,19,Station Road,57.3\n560,1,1,Kaveri Nagar,38.6\n1430,3,6,Mango Garden,69.4\n1310,2,25,Lake View,61.1\n690,2,18,Kaveri Nagar,35.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line MSE: 31.78\ncurve MSE: 31.06",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,18,Lake View,56.4\n820,1,13,Station Road,38.1\n1540,3,7,Kaveri Nagar,101.0\n710,2,20,Kaveri Nagar,47.2\n690,1,3,Station Road,39.4\n850,1,11,Station Road,44.7\n1360,2,16,Kaveri Nagar,83.8\n1010,2,11,Kaveri Nagar,68.6\n1530,3,4,Lake View,95.3\n730,2,10,Kaveri Nagar,50.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line MSE: 33.28\ncurve MSE: 14.89",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,22,Lake View,28.1\n920,2,6,Lake View,45.4\n570,1,5,Kaveri Nagar,28.9\n1910,4,10,Lake View,115.2\n1120,2,13,Kaveri Nagar,51.8\n1150,2,6,Kaveri Nagar,59.1\n570,1,11,Lake View,29.5\n1920,4,12,Station Road,118.0\n1980,4,6,Station Road,130.0\n1780,3,4,Mango Garden,100.3\n600,1,1,Lake View,37.1\n1650,3,2,Station Road,92.0\n770,1,11,Station Road,33.0\n890,2,13,Lake View,49.4\n1750,3,21,Mango Garden,98.7\n1910,4,24,Mango Garden,115.0\n1230,3,15,Lake View,59.8\n580,1,16,Station Road,22.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line MSE: 36.36\ncurve MSE: 12.50",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,1,Mango Garden,59.8\n710,1,25,Station Road,24.4\n1540,3,23,Mango Garden,75.0\n1980,4,24,Station Road,117.2\n1050,2,12,Station Road,43.4\n570,1,18,Station Road,23.0\n1320,2,16,Mango Garden,64.0\n800,1,4,Station Road,34.3\n1970,4,13,Mango Garden,125.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line MSE: 43.93\ncurve MSE: 43.74",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,1,Mango Garden,101.3\n1080,2,6,Mango Garden,62.9\n600,2,22,Kaveri Nagar,32.5\n890,1,13,Lake View,52.4\n1090,2,14,Station Road,52.1\n1520,3,10,Mango Garden,89.8\n1020,2,18,Mango Garden,57.3\n900,2,20,Kaveri Nagar,64.4\n1050,2,25,Kaveri Nagar,52.5\n1480,3,15,Mango Garden,84.9\n1060,2,23,Lake View,54.6\n1820,3,16,Lake View,100.9\n1540,3,7,Lake View,99.7\n1590,3,12,Kaveri Nagar,100.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The curve can do everything the line can (w2 = 0 is the line) and more, so on the rows it learned from its MSE is never higher: line MSE: 28.95, curve MSE: 9.48."
+    },
+    {
+     "test": 1,
+     "why": "The curve can do everything the line can (w2 = 0 is the line) and more, so on the rows it learned from its MSE is never higher: line MSE: 31.76, curve MSE: 14.92."
+    },
+    {
+     "test": 2,
+     "why": "The curve can do everything the line can (w2 = 0 is the line) and more, so on the rows it learned from its MSE is never higher: line MSE: 31.78, curve MSE: 31.06."
+    }
+   ],
+   "hints": {
+    "idea": "The curve model is a Pipeline: first make x and x squared, then fit LinearRegression. Score both models with the same MSE.",
+    "approach": "line = LinearRegression().fit(X, y). curve = Pipeline([(\"poly\", PolynomialFeatures(degree=2, include_bias=False)), (\"lin\", LinearRegression())]).fit(X, y). mean_squared_error(y, model.predict(X)).",
+    "outline": "fit line; fit curve; print line MSE and curve MSE with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = flats[[\"area_sqft\"]] / 1000, y = flats[\"price_lakh\"].",
+     "Fit LinearRegression on X and y: the line.",
+     "Build the Pipeline of PolynomialFeatures(degree=2, include_bias=False) and LinearRegression, and fit it: the curve.",
+     "Predict X with each and work out mean_squared_error(y, predictions).",
+     "Print both MSEs with 2 decimals."
+    ],
+    "why": "The pipeline makes the square column inside the model, so fit and predict take the plain area table. On training rows a higher degree never scores worse; whether it helps on new flats is the next question. O(n) each."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nline = LinearRegression().fit(X, y)\ncurve = Pipeline([\n    (\"poly\", PolynomialFeatures(degree=2, include_bias=False)),\n    (\"lin\", LinearRegression()),\n])\ncurve.fit(X, y)\nprint(f\"line MSE: {mean_squared_error(y, line.predict(X)):.2f}\")\nprint(f\"curve MSE: {mean_squared_error(y, curve.predict(X)):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\n# fit the line and the degree 2 curve, print both MSEs\n"
+   },
+   "mistake": {
+    "text": "Squaring y instead of x.",
+    "why": "The curve comes from new feature columns (x squared). The target price stays as it is."
+   }
+  },
+  {
+   "id": "ml-3-5-q4",
+   "display": "3.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Price a flat with the curve",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Fit a Pipeline of PolynomialFeatures(degree=2, include_bias=False) and LinearRegression() on X = flats[[\"area_sqft\"]] (area in square feet) and y = price_lakh.\nThe input is one line: the area of a new flat in square feet. Predict its price with a one-row DataFrame with the column area_sqft and print the price with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,35.7\n1520,3,16,Kaveri Nagar,82.4\n1030,2,24,Station Road,40.1\n900,1,17,Kaveri Nagar,43.5\n1120,2,2,Mango Garden,46.1\n910,2,5,Kaveri Nagar,49.7\n1560,3,22,Mango Garden,77.4\n1340,3,15,Kaveri Nagar,66.8\n1390,3,1,Kaveri Nagar,72.7\n1600,3,4,Kaveri Nagar,87.5\n900,2,16,Station Road,36.7\n1860,4,8,Mango Garden,107.0\n960,2,16,Station Road,40.0\n1540,3,24,Kaveri Nagar,81.3\n1730,4,0,Kaveri Nagar,102.7\n"
+   },
+   "tests": [
+    {
+     "in": "1200\n",
+     "out": "55.9",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,35.7\n1520,3,16,Kaveri Nagar,82.4\n1030,2,24,Station Road,40.1\n900,1,17,Kaveri Nagar,43.5\n1120,2,2,Mango Garden,46.1\n910,2,5,Kaveri Nagar,49.7\n1560,3,22,Mango Garden,77.4\n1340,3,15,Kaveri Nagar,66.8\n1390,3,1,Kaveri Nagar,72.7\n1600,3,4,Kaveri Nagar,87.5\n900,2,16,Station Road,36.7\n1860,4,8,Mango Garden,107.0\n960,2,16,Station Road,40.0\n1540,3,24,Kaveri Nagar,81.3\n1730,4,0,Kaveri Nagar,102.7\n"
+     }
+    },
+    {
+     "in": "1800\n",
+     "out": "104.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,35.7\n1520,3,16,Kaveri Nagar,82.4\n1030,2,24,Station Road,40.1\n900,1,17,Kaveri Nagar,43.5\n1120,2,2,Mango Garden,46.1\n910,2,5,Kaveri Nagar,49.7\n1560,3,22,Mango Garden,77.4\n1340,3,15,Kaveri Nagar,66.8\n1390,3,1,Kaveri Nagar,72.7\n1600,3,4,Kaveri Nagar,87.5\n900,2,16,Station Road,36.7\n1860,4,8,Mango Garden,107.0\n960,2,16,Station Road,40.0\n1540,3,24,Kaveri Nagar,81.3\n1730,4,0,Kaveri Nagar,102.7\n"
+     }
+    },
+    {
+     "in": "900\n",
+     "out": "37.7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,10,Station Road,43.3\n780,1,23,Kaveri Nagar,35.3\n1420,3,21,Kaveri Nagar,70.2\n820,1,21,Kaveri Nagar,34.6\n1180,2,9,Station Road,49.3\n1210,3,18,Station Road,48.3\n1300,3,2,Kaveri Nagar,64.5\n640,2,13,Lake View,33.5\n1110,2,1,Station Road,52.3\n1430,3,2,Lake View,72.6\n1120,2,3,Lake View,49.9\n1370,2,17,Lake View,65.6\n"
+     }
+    },
+    {
+     "in": "1500\n",
+     "out": "79.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,21,Mango Garden,26.7\n1800,4,23,Kaveri Nagar,103.0\n590,1,11,Lake View,28.9\n630,2,4,Kaveri Nagar,38.2\n1140,2,15,Kaveri Nagar,54.3\n1960,4,24,Kaveri Nagar,124.0\n1200,2,15,Kaveri Nagar,56.3\n930,1,16,Mango Garden,39.6\n1240,2,21,Kaveri Nagar,55.3\n810,2,20,Mango Garden,33.3\n1800,4,24,Station Road,102.2\n850,2,21,Station Road,31.9\n1620,3,10,Lake View,92.9\n620,1,17,Station Road,19.9\n850,1,0,Station Road,39.9\n980,2,23,Lake View,37.9\n1000,2,23,Kaveri Nagar,44.3\n1860,4,1,Kaveri Nagar,118.4\n1650,4,5,Kaveri Nagar,95.7\n1170,2,2,Kaveri Nagar,59.8\n"
+     }
+    },
+    {
+     "in": "700\n",
+     "out": "22.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,3,3,Mango Garden,100.6\n920,2,25,Station Road,31.9\n1880,3,13,Station Road,111.3\n800,1,21,Station Road,34.3\n1830,4,18,Mango Garden,105.5\n1790,4,18,Mango Garden,100.4\n1770,3,12,Mango Garden,100.8\n1500,3,4,Mango Garden,73.8\n680,1,23,Station Road,18.1\n1120,3,21,Station Road,47.5\n"
+     }
+    },
+    {
+     "in": "1950\n",
+     "out": "124.6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,0,Station Road,125.9\n1240,2,14,Lake View,56.1\n720,1,14,Kaveri Nagar,41.6\n960,2,24,Mango Garden,36.4\n1190,2,4,Lake View,57.0\n1240,2,8,Lake View,58.8\n1740,3,10,Mango Garden,100.0\n1130,3,2,Mango Garden,51.7\n910,2,11,Mango Garden,37.8\n1600,3,0,Kaveri Nagar,91.1\n1200,2,23,Kaveri Nagar,51.6\n910,2,25,Kaveri Nagar,42.1\n1340,3,25,Mango Garden,62.4\n1450,3,9,Station Road,74.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The pipeline makes area and area squared for the new flat too, and reads its price off the fitted curve: 55.9 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The pipeline makes area and area squared for the new flat too, and reads its price off the fitted curve: 104.8 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The pipeline makes area and area squared for the new flat too, and reads its price off the fitted curve: 37.7 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "A Pipeline remembers every step: predict makes the same polynomial columns for the new flat before the LinearRegression step uses them.",
+    "approach": "Fit the pipeline on X and y. new = pd.DataFrame({\"area_sqft\": [area]}); model.predict(new)[0] is the price.",
+    "outline": "model = Pipeline([...]).fit(X, y); area = int(input()); price = model.predict(pd.DataFrame({\"area_sqft\": [area]}))[0]; print with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = flats[[\"area_sqft\"]], y = flats[\"price_lakh\"].",
+     "Build and fit the Pipeline of PolynomialFeatures(degree=2, include_bias=False) and LinearRegression.",
+     "Read the new area with int(input()).",
+     "Make a one-row DataFrame with the same column name, area_sqft.",
+     "predict gives an array with one price; print it with 1 decimal."
+    ],
+    "why": "Putting PolynomialFeatures inside the Pipeline means you never build x squared for new flats by hand, so training and predicting always make the same columns. Predicting one flat is O(1)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = Pipeline([\n    (\"poly\", PolynomialFeatures(degree=2, include_bias=False)),\n    (\"lin\", LinearRegression()),\n])\nmodel.fit(X, y)\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\nprint(f\"{model.predict(new)[0]:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\narea = int(input())\n# build and fit the pipeline, then predict the new flat\n"
+   },
+   "mistake": {
+    "text": "Making x squared by hand for training but passing only the area when predicting.",
+    "why": "The model was trained on two columns and gets one, so it fails. The Pipeline makes the columns both times."
+   }
+  },
+  {
+   "id": "ml-3-5-q5",
+   "display": "3.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Degree by degree on the training rows",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] / 1000 and y = price_lakh.\nFor each degree 1, 2, 3, 4 and 5, in this order, fit a Pipeline of PolynomialFeatures(degree=d, include_bias=False) and LinearRegression() on all the rows and work out its MSE on the same rows. Print one line per degree: degree <d>: <mse> with exactly 2 decimals. Then print biggest drop: degree <d>, the degree whose MSE fell the most compared with the degree just before it.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,71.0\n1600,3,11,Lake View,86.1\n720,1,24,Mango Garden,28.6\n980,2,12,Station Road,38.7\n1870,3,18,Station Road,106.8\n710,2,21,Lake View,29.6\n1020,2,3,Kaveri Nagar,55.7\n1250,2,23,Kaveri Nagar,59.8\n600,1,20,Kaveri Nagar,28.3\n1680,3,23,Kaveri Nagar,93.5\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,76.7\n1020,2,21,Station Road,41.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "degree 1: 18.66\ndegree 2: 11.91\ndegree 3: 11.24\ndegree 4: 10.88\ndegree 5: 10.62\nbiggest drop: degree 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,71.0\n1600,3,11,Lake View,86.1\n720,1,24,Mango Garden,28.6\n980,2,12,Station Road,38.7\n1870,3,18,Station Road,106.8\n710,2,21,Lake View,29.6\n1020,2,3,Kaveri Nagar,55.7\n1250,2,23,Kaveri Nagar,59.8\n600,1,20,Kaveri Nagar,28.3\n1680,3,23,Kaveri Nagar,93.5\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,76.7\n1020,2,21,Station Road,41.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: 65.11\ndegree 2: 63.65\ndegree 3: 55.08\ndegree 4: 22.80\ndegree 5: 22.39\nbiggest drop: degree 4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,57.8\n910,2,5,Mango Garden,52.3\n1510,3,14,Station Road,84.0\n1730,3,12,Kaveri Nagar,109.3\n710,1,0,Mango Garden,40.6\n760,2,10,Lake View,47.0\n1710,4,25,Station Road,93.1\n900,2,18,Kaveri Nagar,58.4\n2000,4,21,Lake View,112.9\n1280,2,16,Station Road,63.8\n670,1,16,Station Road,31.5\n610,1,18,Mango Garden,25.7\n560,1,22,Station Road,15.8\n1060,2,7,Mango Garden,52.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: 37.71\ndegree 2: 33.92\ndegree 3: 18.03\ndegree 4: 16.60\ndegree 5: 16.42\nbiggest drop: degree 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n640,1,11,Kaveri Nagar,39.7\n1260,3,21,Mango Garden,68.4\n1110,2,6,Kaveri Nagar,73.0\n620,2,12,Station Road,37.5\n900,2,9,Kaveri Nagar,66.7\n1880,4,12,Station Road,113.2\n980,2,2,Kaveri Nagar,64.9\n880,1,2,Kaveri Nagar,56.7\n910,2,7,Lake View,64.3\n1430,3,19,Kaveri Nagar,88.6\n630,1,20,Mango Garden,34.3\n1750,3,14,Mango Garden,101.0\n1850,3,20,Lake View,116.3\n940,2,1,Kaveri Nagar,72.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: 43.58\ndegree 2: 21.21\ndegree 3: 19.72\ndegree 4: 8.67\ndegree 5: 8.23\nbiggest drop: degree 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,42.1\n910,2,5,Mango Garden,38.3\n1510,3,14,Station Road,74.6\n1730,3,12,Kaveri Nagar,101.3\n710,1,0,Mango Garden,32.1\n760,2,10,Lake View,34.4\n1710,4,25,Station Road,90.4\n900,2,18,Kaveri Nagar,42.5\n2000,4,21,Lake View,121.5\n1280,2,16,Station Road,53.9\n670,1,16,Station Road,28.6\n610,1,18,Mango Garden,24.8\n560,1,22,Station Road,19.7\n1060,2,7,Mango Garden,39.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: 37.80\ndegree 2: 32.63\ndegree 3: 32.48\ndegree 4: 30.31\ndegree 5: 22.93\nbiggest drop: degree 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,10,Kaveri Nagar,67.0\n1330,2,24,Station Road,65.0\n1540,3,12,Mango Garden,88.0\n1170,2,20,Lake View,61.0\n960,2,5,Mango Garden,55.2\n1500,3,21,Kaveri Nagar,94.9\n800,1,8,Mango Garden,45.3\n890,2,4,Lake View,61.3\n820,2,6,Station Road,43.6\n1380,2,20,Kaveri Nagar,81.3\n890,2,10,Lake View,58.1\n630,1,11,Kaveri Nagar,43.9\n1940,3,15,Kaveri Nagar,111.3\n1930,4,19,Lake View,120.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: 55.69\ndegree 2: 38.88\ndegree 3: 36.24\ndegree 4: 35.91\ndegree 5: 35.08\nbiggest drop: degree 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,89.1\n1600,3,11,Lake View,97.2\n720,1,24,Mango Garden,32.1\n980,2,12,Station Road,50.5\n1870,3,18,Station Road,100.6\n710,2,21,Lake View,38.1\n1020,2,3,Kaveri Nagar,77.8\n1250,2,23,Kaveri Nagar,75.2\n600,1,20,Kaveri Nagar,32.5\n1680,3,23,Kaveri Nagar,100.7\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,87.6\n1020,2,21,Station Road,52.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each higher degree contains the lower one, so the training MSE never rises; the biggest drop shows the bend that matters most: degree 1: 18.66, degree 2: 11.91, degree 3: 11.24, degree 4: 10.88, degree 5: 10.62, biggest drop: degree 2."
+    },
+    {
+     "test": 1,
+     "why": "Each higher degree contains the lower one, so the training MSE never rises; the biggest drop shows the bend that matters most: degree 1: 65.11, degree 2: 63.65, degree 3: 55.08, degree 4: 22.80, degree 5: 22.39, biggest drop: degree 4."
+    },
+    {
+     "test": 2,
+     "why": "Each higher degree contains the lower one, so the training MSE never rises; the biggest drop shows the bend that matters most: degree 1: 37.71, degree 2: 33.92, degree 3: 18.03, degree 4: 16.60, degree 5: 16.42, biggest drop: degree 3."
+    }
+   ],
+   "hints": {
+    "idea": "A degree 3 curve can copy any degree 2 curve (by setting the x cubed weight to 0), so its training MSE is never higher.",
+    "approach": "Loop over [1, 2, 3, 4, 5], build a new Pipeline for each degree, fit, predict X and keep the MSEs in a list. The drop at degree d is the MSE of d - 1 minus the MSE of d.",
+    "outline": "mses = []; for d in ...: model = Pipeline(...); fit; m = mean_squared_error(y, model.predict(X)); print; mses.append(m). drops = [mses[i - 1] - mses[i] for i in range(1, 5)]; degree = drops.index(max(drops)) + 2."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = flats[[\"area_sqft\"]] / 1000, y = flats[\"price_lakh\"].",
+     "For each degree build a fresh Pipeline of PolynomialFeatures(degree=d, include_bias=False) and LinearRegression.",
+     "Fit on all rows and work out the training MSE; print it.",
+     "Keep the MSEs in a list.",
+     "Work out the drop from each degree to the next; the biggest drop belongs to degree index + 2 (the first drop is degree 2)."
+    ],
+    "why": "This is why the training MSE alone can never choose the degree: it always prefers the biggest one. Five fits of a few columns each: O(5 * n * d) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nmses = []\nfor d in [1, 2, 3, 4, 5]:\n    model = Pipeline([\n        (\"poly\", PolynomialFeatures(degree=d, include_bias=False)),\n        (\"lin\", LinearRegression()),\n    ])\n    model.fit(X, y)\n    mse = mean_squared_error(y, model.predict(X))\n    print(f\"degree {d}: {mse:.2f}\")\n    mses.append(mse)\ndrops = [mses[i - 1] - mses[i] for i in range(1, len(mses))]\nprint(\"biggest drop: degree\", drops.index(max(drops)) + 2)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nfor d in [1, 2, 3, 4, 5]:\n    # fit a degree d curve and print its training MSE\n    pass\n"
+   },
+   "mistake": {
+    "text": "Building one Pipeline before the loop and changing nothing inside it.",
+    "why": "Then every line is the same degree. Make a new PolynomialFeatures(degree=d) for each d."
+   }
+  },
+  {
+   "id": "ml-3-5-q6",
+   "display": "3.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Choose the degree on test rows",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] / 1000 and y = price_lakh, split with train_test_split(X, y, test_size=0.3, random_state=0).\nFor each degree 1, 2 and 3, in this order, fit a Pipeline of PolynomialFeatures(degree=d, include_bias=False) and LinearRegression() on the training rows and work out its MSE on the test rows. Print degree <d>: test MSE <mse> with exactly 2 decimals for each, then best degree: <the degree with the lowest test MSE>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,71.0\n1600,3,11,Lake View,86.1\n720,1,24,Mango Garden,28.6\n980,2,12,Station Road,38.7\n1870,3,18,Station Road,106.8\n710,2,21,Lake View,29.6\n1020,2,3,Kaveri Nagar,55.7\n1250,2,23,Kaveri Nagar,59.8\n600,1,20,Kaveri Nagar,28.3\n1680,3,23,Kaveri Nagar,93.5\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,76.7\n1020,2,21,Station Road,41.8\n1120,2,12,Station Road,44.6\n1650,3,8,Lake View,93.2\n640,1,0,Mango Garden,33.1\n720,2,13,Kaveri Nagar,35.6\n1070,2,11,Mango Garden,45.0\n620,1,24,Kaveri Nagar,33.5\n620,2,6,Kaveri Nagar,33.0\n730,2,6,Kaveri Nagar,37.3\n1770,3,1,Mango Garden,106.5\n920,1,4,Lake View,43.0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "degree 1: test MSE 52.27\ndegree 2: test MSE 19.62\ndegree 3: test MSE 17.92\nbest degree: 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,71.0\n1600,3,11,Lake View,86.1\n720,1,24,Mango Garden,28.6\n980,2,12,Station Road,38.7\n1870,3,18,Station Road,106.8\n710,2,21,Lake View,29.6\n1020,2,3,Kaveri Nagar,55.7\n1250,2,23,Kaveri Nagar,59.8\n600,1,20,Kaveri Nagar,28.3\n1680,3,23,Kaveri Nagar,93.5\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,76.7\n1020,2,21,Station Road,41.8\n1120,2,12,Station Road,44.6\n1650,3,8,Lake View,93.2\n640,1,0,Mango Garden,33.1\n720,2,13,Kaveri Nagar,35.6\n1070,2,11,Mango Garden,45.0\n620,1,24,Kaveri Nagar,33.5\n620,2,6,Kaveri Nagar,33.0\n730,2,6,Kaveri Nagar,37.3\n1770,3,1,Mango Garden,106.5\n920,1,4,Lake View,43.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: test MSE 60.65\ndegree 2: test MSE 9.32\ndegree 3: test MSE 12.04\nbest degree: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,42.1\n910,2,5,Mango Garden,38.3\n1510,3,14,Station Road,74.6\n1730,3,12,Kaveri Nagar,101.3\n710,1,0,Mango Garden,32.1\n760,2,10,Lake View,34.4\n1710,4,25,Station Road,90.4\n900,2,18,Kaveri Nagar,42.5\n2000,4,21,Lake View,121.5\n1280,2,16,Station Road,53.9\n670,1,16,Station Road,28.6\n610,1,18,Mango Garden,24.8\n560,1,22,Station Road,19.7\n1060,2,7,Mango Garden,39.5\n1490,3,11,Mango Garden,73.8\n880,2,10,Mango Garden,39.4\n1980,3,4,Mango Garden,134.9\n750,2,6,Lake View,32.4\n1690,3,12,Mango Garden,90.0\n750,1,22,Mango Garden,29.5\n1430,3,19,Station Road,66.5\n1860,4,10,Station Road,107.6\n1130,2,20,Lake View,51.4\n830,2,2,Lake View,36.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: test MSE 48.22\ndegree 2: test MSE 68.82\ndegree 3: test MSE 63.42\nbest degree: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,89.1\n1600,3,11,Lake View,97.2\n720,1,24,Mango Garden,32.1\n980,2,12,Station Road,50.5\n1870,3,18,Station Road,100.6\n710,2,21,Lake View,38.1\n1020,2,3,Kaveri Nagar,77.8\n1250,2,23,Kaveri Nagar,75.2\n600,1,20,Kaveri Nagar,32.5\n1680,3,23,Kaveri Nagar,100.7\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,87.6\n1020,2,21,Station Road,52.7\n1120,2,12,Station Road,56.4\n1650,3,8,Lake View,103.9\n640,1,0,Mango Garden,40.4\n720,2,13,Kaveri Nagar,48.6\n1070,2,11,Mango Garden,59.0\n620,1,24,Kaveri Nagar,39.2\n620,2,6,Kaveri Nagar,44.2\n730,2,6,Kaveri Nagar,52.2\n1770,3,1,Mango Garden,112.4\n920,1,4,Lake View,57.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: test MSE 46.85\ndegree 2: test MSE 17.35\ndegree 3: test MSE 18.87\nbest degree: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,3,8,Station Road,110.9\n720,1,18,Mango Garden,27.8\n1670,3,12,Station Road,95.3\n1130,2,19,Kaveri Nagar,54.3\n1610,3,11,Lake View,90.3\n760,1,22,Kaveri Nagar,31.6\n840,2,8,Kaveri Nagar,42.5\n1390,2,23,Mango Garden,64.3\n650,1,10,Kaveri Nagar,31.1\n1620,3,23,Station Road,87.5\n1860,4,15,Station Road,105.1\n1910,4,14,Kaveri Nagar,121.6\n920,1,11,Kaveri Nagar,42.9\n1450,3,9,Mango Garden,71.0\n1660,3,4,Mango Garden,96.2\n1440,3,1,Mango Garden,77.4\n1150,2,15,Mango Garden,48.8\n770,1,0,Station Road,33.7\n640,1,19,Mango Garden,30.2\n1790,4,15,Station Road,102.0\n1370,2,10,Kaveri Nagar,66.2\n830,2,6,Mango Garden,38.1\n1310,3,15,Mango Garden,63.3\n1440,3,7,Lake View,72.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: test MSE 191.36\ndegree 2: test MSE 46.85\ndegree 3: test MSE 60.27\nbest degree: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,25,Lake View,41.4\n1090,2,0,Kaveri Nagar,56.5\n1800,4,17,Kaveri Nagar,109.5\n1110,2,0,Station Road,49.5\n1950,4,22,Kaveri Nagar,121.1\n1650,3,23,Mango Garden,85.0\n1040,2,19,Station Road,44.8\n1300,3,20,Kaveri Nagar,67.2\n1570,3,10,Station Road,85.8\n1070,2,21,Mango Garden,46.0\n640,1,21,Kaveri Nagar,38.2\n1370,3,11,Station Road,64.6\n1490,3,10,Lake View,79.8\n890,2,18,Mango Garden,43.9\n1910,4,9,Kaveri Nagar,124.2\n1430,3,21,Station Road,63.8\n1330,3,25,Kaveri Nagar,66.6\n1000,2,8,Station Road,38.0\n980,2,8,Kaveri Nagar,46.5\n880,2,14,Mango Garden,36.1\n1850,4,9,Kaveri Nagar,111.8\n1610,3,18,Kaveri Nagar,88.1\n560,1,10,Kaveri Nagar,29.0\n1460,3,5,Station Road,74.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: test MSE 59.83\ndegree 2: test MSE 87.71\ndegree 3: test MSE 86.23\nbest degree: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,10,Kaveri Nagar,67.0\n1330,2,24,Station Road,65.0\n1540,3,12,Mango Garden,88.0\n1170,2,20,Lake View,61.0\n960,2,5,Mango Garden,55.2\n1500,3,21,Kaveri Nagar,94.9\n800,1,8,Mango Garden,45.3\n890,2,4,Lake View,61.3\n820,2,6,Station Road,43.6\n1380,2,20,Kaveri Nagar,81.3\n890,2,10,Lake View,58.1\n630,1,11,Kaveri Nagar,43.9\n1940,3,15,Kaveri Nagar,111.3\n1930,4,19,Lake View,120.1\n1170,2,6,Station Road,68.1\n1420,3,17,Kaveri Nagar,92.9\n570,1,11,Station Road,21.9\n1470,3,10,Lake View,87.9\n740,1,5,Station Road,46.5\n830,1,9,Lake View,55.1\n1650,3,12,Station Road,93.2\n1760,4,16,Kaveri Nagar,111.5\n1250,2,23,Mango Garden,65.0\n1220,3,24,Mango Garden,69.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the test rows show how each curve does on flats it has not seen; the lowest test MSE wins: degree 1: test MSE 52.27, degree 2: test MSE 19.62, degree 3: test MSE 17.92, best degree: 3."
+    },
+    {
+     "test": 1,
+     "why": "Only the test rows show how each curve does on flats it has not seen; the lowest test MSE wins: degree 1: test MSE 60.65, degree 2: test MSE 9.32, degree 3: test MSE 12.04, best degree: 2."
+    },
+    {
+     "test": 2,
+     "why": "Only the test rows show how each curve does on flats it has not seen; the lowest test MSE wins: degree 1: test MSE 48.22, degree 2: test MSE 68.82, degree 3: test MSE 63.42, best degree: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Training MSE always prefers the higher degree. Fit on the training rows, judge on the test rows.",
+    "approach": "Split once before the loop. In the loop fit on X_train, y_train and work out mean_squared_error(y_test, model.predict(X_test)). Keep the best degree and its MSE.",
+    "outline": "split; best, best_mse = None, None; for d in [1, 2, 3]: fit; mse = ...; print; if best_mse is None or mse < best_mse: best, best_mse = d, mse; print best degree."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make X (area in thousands of sqft, one column) and y.",
+     "Split with test_size=0.3 and random_state=0, once.",
+     "For each degree fit a fresh Pipeline on the training rows only.",
+     "Work out the MSE on the test rows and print it.",
+     "Remember the degree with the lowest test MSE and print it at the end."
+    ],
+    "why": "A degree that only lowers the training error is chasing noise. The test rows act as new flats, so they show which degree really helps. Three small fits: O(n) each."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nbest, best_mse = None, None\nfor d in [1, 2, 3]:\n    model = Pipeline([\n        (\"poly\", PolynomialFeatures(degree=d, include_bias=False)),\n        (\"lin\", LinearRegression()),\n    ])\n    model.fit(X_train, y_train)\n    mse = mean_squared_error(y_test, model.predict(X_test))\n    print(f\"degree {d}: test MSE {mse:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse = d, mse\nprint(\"best degree:\", best)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n# fit degrees 1, 2 and 3 on the training rows, score each on the test rows\n"
+   },
+   "mistake": {
+    "text": "Fitting each degree on all the rows and then scoring on the test rows.",
+    "why": "The test flats were learned, so the highest degree looks best. Fit on X_train only."
+   }
+  },
+  {
+   "id": "ml-3-5-q7",
+   "display": "3.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Is the curve worth it?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] / 1000 and y = price_lakh, all rows.\nFit the line (LinearRegression) and the degree 2 curve (Pipeline of PolynomialFeatures(degree=2, include_bias=False) and LinearRegression), and work out each one's MSE on the same rows. The gain is (line MSE - curve MSE) / line MSE * 100, in percent. Print two lines: gain: <gain>% with exactly 1 decimal (f\"gain: {gain:.1f}%\"), then keep the curve if the gain is more than 10, else keep the line.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,71.0\n1600,3,11,Lake View,86.1\n720,1,24,Mango Garden,28.6\n980,2,12,Station Road,38.7\n1870,3,18,Station Road,106.8\n710,2,21,Lake View,29.6\n1020,2,3,Kaveri Nagar,55.7\n1250,2,23,Kaveri Nagar,59.8\n600,1,20,Kaveri Nagar,28.3\n1680,3,23,Kaveri Nagar,93.5\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,76.7\n1020,2,21,Station Road,41.8\n1120,2,12,Station Road,44.6\n1650,3,8,Lake View,93.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "gain: 40.4%\nkeep the curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,71.0\n1600,3,11,Lake View,86.1\n720,1,24,Mango Garden,28.6\n980,2,12,Station Road,38.7\n1870,3,18,Station Road,106.8\n710,2,21,Lake View,29.6\n1020,2,3,Kaveri Nagar,55.7\n1250,2,23,Kaveri Nagar,59.8\n600,1,20,Kaveri Nagar,28.3\n1680,3,23,Kaveri Nagar,93.5\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,76.7\n1020,2,21,Station Road,41.8\n1120,2,12,Station Road,44.6\n1650,3,8,Lake View,93.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gain: 16.9%\nkeep the curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,89.1\n1600,3,11,Lake View,97.2\n720,1,24,Mango Garden,32.1\n980,2,12,Station Road,50.5\n1870,3,18,Station Road,100.6\n710,2,21,Lake View,38.1\n1020,2,3,Kaveri Nagar,77.8\n1250,2,23,Kaveri Nagar,75.2\n600,1,20,Kaveri Nagar,32.5\n1680,3,23,Kaveri Nagar,100.7\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,87.6\n1020,2,21,Station Road,52.7\n1120,2,12,Station Road,56.4\n1650,3,8,Lake View,103.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gain: 52.5%\nkeep the curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,42.1\n910,2,5,Mango Garden,38.3\n1510,3,14,Station Road,74.6\n1730,3,12,Kaveri Nagar,101.3\n710,1,0,Mango Garden,32.1\n760,2,10,Lake View,34.4\n1710,4,25,Station Road,90.4\n900,2,18,Kaveri Nagar,42.5\n2000,4,21,Lake View,121.5\n1280,2,16,Station Road,53.9\n670,1,16,Station Road,28.6\n610,1,18,Mango Garden,24.8\n560,1,22,Station Road,19.7\n1060,2,7,Mango Garden,39.5\n1490,3,11,Mango Garden,73.8\n880,2,10,Mango Garden,39.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gain: 2.9%\nkeep the line",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,57.8\n910,2,5,Mango Garden,52.3\n1510,3,14,Station Road,84.0\n1730,3,12,Kaveri Nagar,109.3\n710,1,0,Mango Garden,40.6\n760,2,10,Lake View,47.0\n1710,4,25,Station Road,93.1\n900,2,18,Kaveri Nagar,58.4\n2000,4,21,Lake View,112.9\n1280,2,16,Station Road,63.8\n670,1,16,Station Road,31.5\n610,1,18,Mango Garden,25.7\n560,1,22,Station Road,15.8\n1060,2,7,Mango Garden,52.5\n1490,3,11,Mango Garden,85.6\n880,2,10,Mango Garden,53.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gain: 59.4%\nkeep the curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,16,Mango Garden,60.8\n1540,3,16,Kaveri Nagar,85.9\n1290,3,1,Lake View,64.8\n690,2,17,Mango Garden,33.8\n1040,2,17,Lake View,44.9\n950,2,2,Kaveri Nagar,50.2\n1520,3,7,Lake View,84.8\n1130,2,22,Mango Garden,50.6\n550,1,18,Station Road,23.2\n1680,3,24,Lake View,94.1\n670,1,23,Kaveri Nagar,30.2\n650,1,12,Mango Garden,30.8\n1640,3,18,Station Road,85.8\n1030,2,14,Station Road,43.7\n560,1,6,Lake View,33.5\n1830,4,21,Mango Garden,112.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gain: 3.7%\nkeep the line",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,16,Mango Garden,75.6\n1540,3,16,Kaveri Nagar,100.8\n1290,3,1,Lake View,85.9\n690,2,17,Mango Garden,42.4\n1040,2,17,Lake View,59.9\n950,2,2,Kaveri Nagar,71.3\n1520,3,7,Lake View,101.0\n1130,2,22,Mango Garden,63.6\n550,1,18,Station Road,20.8\n1680,3,24,Lake View,100.4\n670,1,23,Kaveri Nagar,36.1\n650,1,12,Mango Garden,35.6\n1640,3,18,Station Road,90.4\n1030,2,14,Station Road,56.2\n560,1,6,Lake View,39.5\n1830,4,21,Mango Garden,114.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The prices bend upwards with area, so x squared removes a big part of the error: gain: 40.4%, keep the curve."
+    },
+    {
+     "test": 1,
+     "why": "The prices bend upwards with area, so x squared removes a big part of the error: gain: 16.9%, keep the curve."
+    },
+    {
+     "test": 2,
+     "why": "The prices bend upwards with area, so x squared removes a big part of the error: gain: 52.5%, keep the curve."
+    }
+   ],
+   "hints": {
+    "idea": "The curve always scores a little better on the rows it learned from. Only a big gain is worth the extra column.",
+    "approach": "Work out both MSEs, then gain = (line_mse - curve_mse) / line_mse * 100. Compare the gain with 10.",
+    "outline": "line_mse = ...; curve_mse = ...; gain = ...; print(f\"gain: {gain:.1f}%\"); print keep the curve if gain > 10 else keep the line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X is area in thousands of sqft (one column), y the price.",
+     "Fit LinearRegression and work out its MSE on all rows.",
+     "Fit the degree 2 Pipeline and work out its MSE on the same rows.",
+     "Work out the gain in percent: how much of the line's MSE the curve removes.",
+     "Print the gain with 1 decimal and the choice."
+    ],
+    "why": "A simpler model is easier to explain and less likely to overfit, so add the curve only when it clearly lowers the error. Two small fits: O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nline = LinearRegression().fit(X, y)\ncurve = Pipeline([\n    (\"poly\", PolynomialFeatures(degree=2, include_bias=False)),\n    (\"lin\", LinearRegression()),\n])\ncurve.fit(X, y)\nline_mse = mean_squared_error(y, line.predict(X))\ncurve_mse = mean_squared_error(y, curve.predict(X))\ngain = (line_mse - curve_mse) / line_mse * 100\nprint(f\"gain: {gain:.1f}%\")\nif gain > 10:\n    print(\"keep the curve\")\nelse:\n    print(\"keep the line\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\n# fit the line and the curve, work out the gain in percent and decide\n"
+   },
+   "mistake": {
+    "text": "Dividing by the curve's MSE instead of the line's.",
+    "why": "The gain is measured against where you start, the line. Dividing by the smaller number makes the gain look bigger than it is."
+   }
+  },
+  {
+   "id": "ml-3-5-q8",
+   "display": "3.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Two features, degree 2",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Take X = flats[[\"area_sqft\", \"age_years\"]] (two columns) and y = price_lakh.\nBuild a Pipeline of PolynomialFeatures(degree=2, include_bias=False) and LinearRegression() and fit it on all rows. Print three lines: the names of the columns PolynomialFeatures made (model[\"poly\"].get_feature_names_out(), joined with \", \"), then columns = <how many>, then training MSE: <mse> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,11,Station Road,42.6\n1690,3,16,Lake View,94.9\n1660,3,13,Kaveri Nagar,90.8\n1200,2,12,Station Road,52.9\n1930,4,0,Kaveri Nagar,128.4\n1220,2,6,Lake View,62.6\n1600,3,6,Lake View,90.1\n920,2,22,Lake View,35.4\n1590,3,24,Kaveri Nagar,83.5\n1050,2,6,Kaveri Nagar,47.2\n1840,3,11,Kaveri Nagar,111.9\n570,1,24,Mango Garden,26.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft, age_years, area_sqft^2, area_sqft age_years, age_years^2\ncolumns = 5\ntraining MSE: 3.28",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,11,Station Road,42.6\n1690,3,16,Lake View,94.9\n1660,3,13,Kaveri Nagar,90.8\n1200,2,12,Station Road,52.9\n1930,4,0,Kaveri Nagar,128.4\n1220,2,6,Lake View,62.6\n1600,3,6,Lake View,90.1\n920,2,22,Lake View,35.4\n1590,3,24,Kaveri Nagar,83.5\n1050,2,6,Kaveri Nagar,47.2\n1840,3,11,Kaveri Nagar,111.9\n570,1,24,Mango Garden,26.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft, age_years, area_sqft^2, area_sqft age_years, age_years^2\ncolumns = 5\ntraining MSE: 4.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,13,Lake View,42.6\n1940,4,17,Station Road,122.0\n740,2,4,Kaveri Nagar,38.2\n1060,2,24,Lake View,48.0\n690,1,16,Station Road,28.7\n970,2,6,Kaveri Nagar,50.1\n1190,2,4,Lake View,60.9\n1080,2,14,Lake View,47.2\n740,2,8,Mango Garden,33.1\n740,2,12,Lake View,34.1\n570,1,9,Lake View,28.5\n790,1,1,Mango Garden,36.9\n650,2,22,Lake View,33.1\n780,2,17,Mango Garden,33.4\n670,1,6,Lake View,31.7\n900,2,9,Mango Garden,45.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft, age_years, area_sqft^2, area_sqft age_years, age_years^2\ncolumns = 5\ntraining MSE: 13.26",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n920,2,0,Kaveri Nagar,69.0\n1070,2,16,Lake View,65.9\n960,2,18,Kaveri Nagar,59.3\n1760,3,5,Lake View,109.3\n1150,2,2,Mango Garden,65.9\n770,2,11,Station Road,45.6\n690,1,15,Kaveri Nagar,46.8\n1140,3,9,Lake View,71.2\n1970,4,21,Mango Garden,111.0\n1540,3,11,Lake View,91.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft, age_years, area_sqft^2, area_sqft age_years, age_years^2\ncolumns = 5\ntraining MSE: 7.88",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,21,Kaveri Nagar,29.9\n920,2,13,Lake View,41.1\n970,2,0,Lake View,50.1\n1330,3,18,Mango Garden,58.1\n1910,3,15,Kaveri Nagar,118.3\n1360,3,1,Station Road,69.4\n850,2,3,Mango Garden,33.8\n1000,2,11,Kaveri Nagar,48.4\n1740,3,17,Station Road,92.2\n760,2,17,Lake View,32.9\n960,2,10,Lake View,43.2\n1090,2,2,Kaveri Nagar,51.2\n1260,2,18,Mango Garden,58.4\n930,1,14,Station Road,37.1\n1720,3,15,Mango Garden,94.1\n820,1,7,Kaveri Nagar,42.8\n1700,4,7,Station Road,94.9\n730,1,7,Kaveri Nagar,37.1\n560,1,11,Lake View,36.5\n960,2,17,Mango Garden,38.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft, age_years, area_sqft^2, area_sqft age_years, age_years^2\ncolumns = 5\ntraining MSE: 6.90",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1450,3,19,Station Road,65.4\n1310,2,13,Station Road,62.0\n1620,3,11,Mango Garden,85.6\n1830,3,9,Station Road,102.3\n960,2,19,Mango Garden,39.3\n1550,3,4,Station Road,80.9\n1590,3,18,Station Road,77.5\n550,1,9,Mango Garden,30.7\n620,1,0,Station Road,33.3\n1460,3,7,Mango Garden,80.3\n1150,3,16,Mango Garden,46.5\n1740,3,0,Station Road,102.6\n1560,3,5,Station Road,82.2\n1540,3,19,Station Road,79.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft, age_years, area_sqft^2, area_sqft age_years, age_years^2\ncolumns = 5\ntraining MSE: 22.94",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,3,Kaveri Nagar,53.5\n1510,3,13,Station Road,88.5\n1660,3,14,Kaveri Nagar,106.8\n1740,3,5,Kaveri Nagar,115.9\n940,2,2,Lake View,61.5\n1870,4,22,Lake View,109.8\n1490,3,6,Mango Garden,83.9\n1000,2,18,Mango Garden,51.8\n560,1,7,Station Road,32.1\n1270,3,6,Kaveri Nagar,86.4\n820,1,7,Mango Garden,50.2\n1050,2,25,Mango Garden,48.7\n1990,4,20,Mango Garden,107.3\n1750,4,24,Lake View,105.3\n1220,2,14,Lake View,76.9\n1980,4,4,Station Road,129.0\n1220,2,9,Station Road,72.5\n1500,3,16,Lake View,90.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With two columns, degree 2 makes each column, each one squared, and the product area_sqft age_years (the two working together): five columns. training MSE: 3.28."
+    },
+    {
+     "test": 1,
+     "why": "With two columns, degree 2 makes each column, each one squared, and the product area_sqft age_years (the two working together): five columns. training MSE: 4.11."
+    },
+    {
+     "test": 2,
+     "why": "With two columns, degree 2 makes each column, each one squared, and the product area_sqft age_years (the two working together): five columns. training MSE: 13.26."
+    }
+   ],
+   "hints": {
+    "idea": "With more than one column, degree 2 adds the squares and also the product of each pair: the interaction.",
+    "approach": "Name the steps (\"poly\", ...) and (\"lin\", ...). After fit, model[\"poly\"].get_feature_names_out() lists the made columns; its length is the count.",
+    "outline": "model = Pipeline([(\"poly\", PolynomialFeatures(degree=2, include_bias=False)), (\"lin\", LinearRegression())]).fit(X, y); names = model[\"poly\"].get_feature_names_out(); print(\", \".join(names)); print columns; print MSE."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = flats[[\"area_sqft\", \"age_years\"]], y = flats[\"price_lakh\"].",
+     "Build the Pipeline with the step names poly and lin, and fit it.",
+     "model[\"poly\"] is the fitted PolynomialFeatures step; get_feature_names_out() gives the made column names.",
+     "Join the names with comma and space, and print how many there are.",
+     "Predict X, work out the training MSE and print it with 2 decimals."
+    ],
+    "why": "The product column lets the model say the price per square foot changes with the age of the building. The count grows fast with more columns and higher degrees, which is one more reason to keep the degree low. O(n * columns)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nmodel = Pipeline([\n    (\"poly\", PolynomialFeatures(degree=2, include_bias=False)),\n    (\"lin\", LinearRegression()),\n])\nmodel.fit(X, y)\nnames = model[\"poly\"].get_feature_names_out()\nprint(\", \".join(names))\nprint(\"columns =\", len(names))\nprint(f\"training MSE: {mean_squared_error(y, model.predict(X)):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# fit the degree 2 pipeline, then print the column names, the count and the training MSE\n"
+   },
+   "mistake": {
+    "text": "Expecting four columns (two features and their two squares).",
+    "why": "Degree 2 also makes the product of the two features, area_sqft age_years. With 2 features that is 5 columns."
+   }
+  },
+  {
+   "id": "ml-3-5-q9",
+   "display": "3.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Where overfitting starts",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] / 1000 and y = price_lakh, split with train_test_split(X, y, test_size=0.3, random_state=42).\nFor each degree from 1 to 6: fit a Pipeline of PolynomialFeatures(degree=d, include_bias=False) and LinearRegression() on the training rows, and work out the MSE on the training rows and on the test rows. Print degree <d>: train <mse> test <mse> with exactly 2 decimals. Then print best degree: <lowest test MSE>, and gap at degree 6: <test MSE - train MSE at degree 6> with 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,16,Mango Garden,60.8\n1540,3,16,Kaveri Nagar,85.9\n1290,3,1,Lake View,64.8\n690,2,17,Mango Garden,33.8\n1040,2,17,Lake View,44.9\n950,2,2,Kaveri Nagar,50.2\n1520,3,7,Lake View,84.8\n1130,2,22,Mango Garden,50.6\n550,1,18,Station Road,23.2\n1680,3,24,Lake View,94.1\n670,1,23,Kaveri Nagar,30.2\n650,1,12,Mango Garden,30.8\n1640,3,18,Station Road,85.8\n1030,2,14,Station Road,43.7\n560,1,6,Lake View,33.5\n1830,4,21,Mango Garden,112.1\n1330,3,21,Lake View,63.9\n1960,4,9,Station Road,123.1\n880,2,19,Station Road,36.1\n1380,3,0,Mango Garden,65.2\n1120,2,5,Lake View,58.7\n1070,2,19,Mango Garden,45.3\n910,2,24,Kaveri Nagar,39.7\n1670,4,5,Lake View,100.4\n950,2,2,Station Road,41.3\n590,1,0,Mango Garden,32.7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "degree 1: train 49.80 test 25.08\ndegree 2: train 15.11 test 12.20\ndegree 3: train 14.51 test 13.76\ndegree 4: train 14.48 test 14.36\ndegree 5: train 13.64 test 19.85\ndegree 6: train 13.64 test 20.17\nbest degree: 2\ngap at degree 6: 6.53",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,16,Mango Garden,60.8\n1540,3,16,Kaveri Nagar,85.9\n1290,3,1,Lake View,64.8\n690,2,17,Mango Garden,33.8\n1040,2,17,Lake View,44.9\n950,2,2,Kaveri Nagar,50.2\n1520,3,7,Lake View,84.8\n1130,2,22,Mango Garden,50.6\n550,1,18,Station Road,23.2\n1680,3,24,Lake View,94.1\n670,1,23,Kaveri Nagar,30.2\n650,1,12,Mango Garden,30.8\n1640,3,18,Station Road,85.8\n1030,2,14,Station Road,43.7\n560,1,6,Lake View,33.5\n1830,4,21,Mango Garden,112.1\n1330,3,21,Lake View,63.9\n1960,4,9,Station Road,123.1\n880,2,19,Station Road,36.1\n1380,3,0,Mango Garden,65.2\n1120,2,5,Lake View,58.7\n1070,2,19,Mango Garden,45.3\n910,2,24,Kaveri Nagar,39.7\n1670,4,5,Lake View,100.4\n950,2,2,Station Road,41.3\n590,1,0,Mango Garden,32.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: train 32.40 test 119.51\ndegree 2: train 12.82 test 30.37\ndegree 3: train 12.29 test 12.03\ndegree 4: train 11.94 test 34.29\ndegree 5: train 10.60 test 700.84\ndegree 6: train 6.86 test 37551.30\nbest degree: 3\ngap at degree 6: 37544.44",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n970,2,9,Lake View,48.9\n1960,4,15,Station Road,121.4\n1000,2,14,Lake View,41.6\n790,1,6,Lake View,39.8\n1670,3,5,Lake View,96.2\n1800,4,25,Lake View,103.3\n1990,4,1,Station Road,127.5\n1190,2,1,Kaveri Nagar,61.2\n1380,3,9,Station Road,62.3\n1630,3,14,Lake View,86.8\n1090,2,14,Lake View,53.2\n550,1,19,Mango Garden,29.9\n1430,3,0,Lake View,67.7\n620,1,2,Station Road,33.5\n1690,4,20,Station Road,91.7\n1770,3,1,Kaveri Nagar,110.1\n690,1,21,Station Road,31.0\n1610,3,7,Station Road,83.6\n1080,2,8,Kaveri Nagar,52.7\n1860,3,24,Station Road,109.7\n1640,3,12,Lake View,87.1\n1510,3,8,Station Road,75.9\n1650,3,22,Lake View,86.7\n1250,2,5,Station Road,56.5\n1490,3,15,Station Road,70.7\n1170,2,12,Kaveri Nagar,58.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: train 30.58 test 69.65\ndegree 2: train 8.71 test 24.36\ndegree 3: train 7.87 test 43.94\ndegree 4: train 7.07 test 18.64\ndegree 5: train 6.41 test 37.15\ndegree 6: train 5.64 test 526.58\nbest degree: 4\ngap at degree 6: 520.94",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,10,Kaveri Nagar,49.0\n1330,2,24,Station Road,57.1\n1540,3,12,Mango Garden,77.8\n1170,2,20,Lake View,47.9\n960,2,5,Mango Garden,40.6\n1500,3,21,Kaveri Nagar,80.4\n800,1,8,Mango Garden,35.7\n890,2,4,Lake View,43.7\n820,2,6,Station Road,32.9\n1380,2,20,Kaveri Nagar,67.7\n890,2,10,Lake View,42.0\n630,1,11,Kaveri Nagar,35.2\n1940,3,15,Kaveri Nagar,116.5\n1930,4,19,Lake View,121.6\n1170,2,6,Station Road,53.5\n1420,3,17,Kaveri Nagar,75.4\n570,1,11,Station Road,22.7\n1470,3,10,Lake View,73.4\n740,1,5,Station Road,37.5\n830,1,9,Lake View,41.8\n1650,3,12,Station Road,87.7\n1760,4,16,Kaveri Nagar,103.1\n1250,2,23,Mango Garden,54.2\n1220,3,24,Mango Garden,55.1\n1130,2,18,Kaveri Nagar,50.0\n720,1,19,Lake View,34.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: train 38.98 test 20.61\ndegree 2: train 14.15 test 27.87\ndegree 3: train 12.12 test 34.12\ndegree 4: train 7.50 test 31.02\ndegree 5: train 7.43 test 32.38\ndegree 6: train 6.37 test 32.53\nbest degree: 1\ngap at degree 6: 26.16",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n900,2,12,Kaveri Nagar,46.2\n1520,3,1,Kaveri Nagar,85.3\n570,1,12,Mango Garden,32.1\n860,2,18,Station Road,26.4\n1400,3,11,Lake View,72.1\n910,2,16,Kaveri Nagar,37.6\n710,1,3,Station Road,28.4\n1720,3,21,Mango Garden,90.2\n1620,3,9,Station Road,84.0\n1920,3,23,Mango Garden,115.3\n1170,2,4,Station Road,54.6\n1070,2,13,Kaveri Nagar,46.6\n560,1,11,Mango Garden,27.8\n1600,3,4,Station Road,82.7\n1630,3,8,Mango Garden,91.2\n880,2,14,Mango Garden,35.7\n1100,2,0,Kaveri Nagar,55.1\n1240,3,13,Lake View,59.3\n610,1,21,Kaveri Nagar,25.0\n1330,3,20,Lake View,62.9\n1670,3,14,Kaveri Nagar,93.8\n1820,4,20,Mango Garden,102.8\n650,2,22,Station Road,25.0\n1920,4,19,Lake View,120.3\n1380,2,20,Kaveri Nagar,71.8\n1420,3,12,Mango Garden,72.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: train 54.65 test 62.49\ndegree 2: train 54.63 test 63.55\ndegree 3: train 50.48 test 77.26\ndegree 4: train 48.68 test 59.02\ndegree 5: train 43.77 test 103.44\ndegree 6: train 43.76 test 102.62\nbest degree: 4\ngap at degree 6: 58.86",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,89.1\n1600,3,11,Lake View,97.2\n720,1,24,Mango Garden,32.1\n980,2,12,Station Road,50.5\n1870,3,18,Station Road,100.6\n710,2,21,Lake View,38.1\n1020,2,3,Kaveri Nagar,77.8\n1250,2,23,Kaveri Nagar,75.2\n600,1,20,Kaveri Nagar,32.5\n1680,3,23,Kaveri Nagar,100.7\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,87.6\n1020,2,21,Station Road,52.7\n1120,2,12,Station Road,56.4\n1650,3,8,Lake View,103.9\n640,1,0,Mango Garden,40.4\n720,2,13,Kaveri Nagar,48.6\n1070,2,11,Mango Garden,59.0\n620,1,24,Kaveri Nagar,39.2\n620,2,6,Kaveri Nagar,44.2\n730,2,6,Kaveri Nagar,52.2\n1770,3,1,Mango Garden,112.4\n920,1,4,Lake View,57.8\n840,2,2,Lake View,64.9\n1270,2,7,Mango Garden,77.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: train 22.49 test 53.63\ndegree 2: train 11.76 test 15.33\ndegree 3: train 11.51 test 17.60\ndegree 4: train 7.32 test 50.28\ndegree 5: train 5.94 test 86.07\ndegree 6: train 4.28 test 27.39\nbest degree: 2\ngap at degree 6: 23.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,3,8,Station Road,110.9\n720,1,18,Mango Garden,27.8\n1670,3,12,Station Road,95.3\n1130,2,19,Kaveri Nagar,54.3\n1610,3,11,Lake View,90.3\n760,1,22,Kaveri Nagar,31.6\n840,2,8,Kaveri Nagar,42.5\n1390,2,23,Mango Garden,64.3\n650,1,10,Kaveri Nagar,31.1\n1620,3,23,Station Road,87.5\n1860,4,15,Station Road,105.1\n1910,4,14,Kaveri Nagar,121.6\n920,1,11,Kaveri Nagar,42.9\n1450,3,9,Mango Garden,71.0\n1660,3,4,Mango Garden,96.2\n1440,3,1,Mango Garden,77.4\n1150,2,15,Mango Garden,48.8\n770,1,0,Station Road,33.7\n640,1,19,Mango Garden,30.2\n1790,4,15,Station Road,102.0\n1370,2,10,Kaveri Nagar,66.2\n830,2,6,Mango Garden,38.1\n1310,3,15,Mango Garden,63.3\n1440,3,7,Lake View,72.5\n840,1,4,Mango Garden,34.3\n1300,2,23,Mango Garden,55.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The training MSE keeps falling with the degree, but the test MSE stops falling and then grows: the high degrees learn the noise. best degree: 2, gap at degree 6: 6.53."
+    },
+    {
+     "test": 1,
+     "why": "The training MSE keeps falling with the degree, but the test MSE stops falling and then grows: the high degrees learn the noise. best degree: 3, gap at degree 6: 37544.44."
+    },
+    {
+     "test": 2,
+     "why": "The training MSE keeps falling with the degree, but the test MSE stops falling and then grows: the high degrees learn the noise. best degree: 4, gap at degree 6: 520.94."
+    }
+   ],
+   "hints": {
+    "idea": "Overfitting shows as a gap: the training MSE is low but the test MSE is high. Watch both as the degree grows.",
+    "approach": "Split once. In a loop over range(1, 7) fit a fresh Pipeline on the training rows and work out both MSEs. Keep the best test degree, and the two MSEs of the last degree.",
+    "outline": "for d in range(1, 7): fit; tr = mse(train); te = mse(test); print; track best; after the loop print best degree and te - tr of degree 6."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = area in thousands of sqft (one column), y = price.",
+     "Split once with test_size=0.3 and random_state=42.",
+     "For each degree 1 to 6 fit a fresh Pipeline on the training rows.",
+     "Work out the training MSE and the test MSE and print them on one line.",
+     "Track the degree with the lowest test MSE, and after the loop print it and the gap at degree 6."
+    ],
+    "why": "The table of training and test error against the degree is the classic picture of underfitting (both high at degree 1) and overfitting (a big gap at high degrees). Six small fits: O(6 * n * d)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)\nbest, best_mse = None, None\nfor d in range(1, 7):\n    model = Pipeline([\n        (\"poly\", PolynomialFeatures(degree=d, include_bias=False)),\n        (\"lin\", LinearRegression()),\n    ])\n    model.fit(X_train, y_train)\n    train_mse = mean_squared_error(y_train, model.predict(X_train))\n    test_mse = mean_squared_error(y_test, model.predict(X_test))\n    print(f\"degree {d}: train {train_mse:.2f} test {test_mse:.2f}\")\n    if best_mse is None or test_mse < best_mse:\n        best, best_mse = d, test_mse\nprint(\"best degree:\", best)\nprint(f\"gap at degree 6: {test_mse - train_mse:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)\n# for degrees 1 to 6: fit on train, print train and test MSE; then the best degree and the gap\n"
+   },
+   "mistake": {
+    "text": "Choosing the degree with the lowest training MSE.",
+    "why": "That is always the highest degree. The test MSE is the one that shows how the curve does on new flats."
+   }
+  },
+  {
+   "id": "ml-3-5-q10",
+   "display": "3.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pick on validation, report on test",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] / 1000 and y = price_lakh. Split in two steps (lesson 1.4): first train_test_split(X, y, test_size=0.2, random_state=0) keeps a test set aside; then split the rest with train_test_split(..., test_size=0.25, random_state=0) into training and validation rows.\nFor each degree 1, 2, 3 and 4 fit a Pipeline of PolynomialFeatures(degree=d, include_bias=False) and LinearRegression() on the training rows and print degree <d>: validation MSE <mse>. Pick the degree with the lowest validation MSE, fit it again on training and validation rows together, and print chosen degree: <d> and test MSE: <mse>. All MSEs with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,71.0\n1600,3,11,Lake View,86.1\n720,1,24,Mango Garden,28.6\n980,2,12,Station Road,38.7\n1870,3,18,Station Road,106.8\n710,2,21,Lake View,29.6\n1020,2,3,Kaveri Nagar,55.7\n1250,2,23,Kaveri Nagar,59.8\n600,1,20,Kaveri Nagar,28.3\n1680,3,23,Kaveri Nagar,93.5\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,76.7\n1020,2,21,Station Road,41.8\n1120,2,12,Station Road,44.6\n1650,3,8,Lake View,93.2\n640,1,0,Mango Garden,33.1\n720,2,13,Kaveri Nagar,35.6\n1070,2,11,Mango Garden,45.0\n620,1,24,Kaveri Nagar,33.5\n620,2,6,Kaveri Nagar,33.0\n730,2,6,Kaveri Nagar,37.3\n1770,3,1,Mango Garden,106.5\n920,1,4,Lake View,43.0\n840,2,2,Lake View,46.2\n1270,2,7,Mango Garden,62.3\n1930,3,0,Mango Garden,122.7\n1370,3,2,Lake View,69.3\n740,1,15,Kaveri Nagar,35.3\n1880,3,4,Station Road,112.5\n1520,3,0,Station Road,80.4\n800,2,24,Mango Garden,35.0\n1650,3,5,Lake View,95.0\n1750,3,13,Lake View,102.2\n650,1,24,Lake View,32.9\n1270,3,14,Station Road,59.1\n750,1,13,Lake View,32.7\n1870,4,8,Station Road,109.1\n1520,3,13,Mango Garden,78.8\n1730,3,16,Kaveri Nagar,100.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "degree 1: validation MSE 17.91\ndegree 2: validation MSE 3.79\ndegree 3: validation MSE 3.78\ndegree 4: validation MSE 3.61\nchosen degree: 4\ntest MSE: 9.93",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,71.0\n1600,3,11,Lake View,86.1\n720,1,24,Mango Garden,28.6\n980,2,12,Station Road,38.7\n1870,3,18,Station Road,106.8\n710,2,21,Lake View,29.6\n1020,2,3,Kaveri Nagar,55.7\n1250,2,23,Kaveri Nagar,59.8\n600,1,20,Kaveri Nagar,28.3\n1680,3,23,Kaveri Nagar,93.5\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,76.7\n1020,2,21,Station Road,41.8\n1120,2,12,Station Road,44.6\n1650,3,8,Lake View,93.2\n640,1,0,Mango Garden,33.1\n720,2,13,Kaveri Nagar,35.6\n1070,2,11,Mango Garden,45.0\n620,1,24,Kaveri Nagar,33.5\n620,2,6,Kaveri Nagar,33.0\n730,2,6,Kaveri Nagar,37.3\n1770,3,1,Mango Garden,106.5\n920,1,4,Lake View,43.0\n840,2,2,Lake View,46.2\n1270,2,7,Mango Garden,62.3\n1930,3,0,Mango Garden,122.7\n1370,3,2,Lake View,69.3\n740,1,15,Kaveri Nagar,35.3\n1880,3,4,Station Road,112.5\n1520,3,0,Station Road,80.4\n800,2,24,Mango Garden,35.0\n1650,3,5,Lake View,95.0\n1750,3,13,Lake View,102.2\n650,1,24,Lake View,32.9\n1270,3,14,Station Road,59.1\n750,1,13,Lake View,32.7\n1870,4,8,Station Road,109.1\n1520,3,13,Mango Garden,78.8\n1730,3,16,Kaveri Nagar,100.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: validation MSE 49.32\ndegree 2: validation MSE 22.81\ndegree 3: validation MSE 34.55\ndegree 4: validation MSE 27.56\nchosen degree: 2\ntest MSE: 8.82",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,42.1\n910,2,5,Mango Garden,38.3\n1510,3,14,Station Road,74.6\n1730,3,12,Kaveri Nagar,101.3\n710,1,0,Mango Garden,32.1\n760,2,10,Lake View,34.4\n1710,4,25,Station Road,90.4\n900,2,18,Kaveri Nagar,42.5\n2000,4,21,Lake View,121.5\n1280,2,16,Station Road,53.9\n670,1,16,Station Road,28.6\n610,1,18,Mango Garden,24.8\n560,1,22,Station Road,19.7\n1060,2,7,Mango Garden,39.5\n1490,3,11,Mango Garden,73.8\n880,2,10,Mango Garden,39.4\n1980,3,4,Mango Garden,134.9\n750,2,6,Lake View,32.4\n1690,3,12,Mango Garden,90.0\n750,1,22,Mango Garden,29.5\n1430,3,19,Station Road,66.5\n1860,4,10,Station Road,107.6\n1130,2,20,Lake View,51.4\n830,2,2,Lake View,36.5\n1640,3,16,Kaveri Nagar,95.1\n1710,3,13,Kaveri Nagar,99.2\n1970,4,23,Mango Garden,122.0\n960,2,11,Mango Garden,39.4\n1610,3,18,Mango Garden,84.2\n1270,3,13,Station Road,57.3\n1950,3,18,Lake View,119.3\n1840,3,11,Kaveri Nagar,118.4\n740,2,2,Station Road,41.5\n1750,3,19,Kaveri Nagar,101.2\n1160,2,17,Lake View,56.9\n1010,2,0,Lake View,52.4\n1560,3,19,Lake View,82.5\n810,2,25,Mango Garden,34.1\n1950,4,16,Lake View,121.6\n1690,3,20,Station Road,89.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: validation MSE 24.96\ndegree 2: validation MSE 24.35\ndegree 3: validation MSE 24.33\ndegree 4: validation MSE 23.03\nchosen degree: 4\ntest MSE: 34.59",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,26.3\n1360,3,15,Lake View,89.1\n1600,3,11,Lake View,97.2\n720,1,24,Mango Garden,32.1\n980,2,12,Station Road,50.5\n1870,3,18,Station Road,100.6\n710,2,21,Lake View,38.1\n1020,2,3,Kaveri Nagar,77.8\n1250,2,23,Kaveri Nagar,75.2\n600,1,20,Kaveri Nagar,32.5\n1680,3,23,Kaveri Nagar,100.7\n1800,4,22,Station Road,101.5\n1500,3,19,Mango Garden,87.6\n1020,2,21,Station Road,52.7\n1120,2,12,Station Road,56.4\n1650,3,8,Lake View,103.9\n640,1,0,Mango Garden,40.4\n720,2,13,Kaveri Nagar,48.6\n1070,2,11,Mango Garden,59.0\n620,1,24,Kaveri Nagar,39.2\n620,2,6,Kaveri Nagar,44.2\n730,2,6,Kaveri Nagar,52.2\n1770,3,1,Mango Garden,112.4\n920,1,4,Lake View,57.8\n840,2,2,Lake View,64.9\n1270,2,7,Mango Garden,77.8\n1930,3,0,Mango Garden,120.3\n1370,3,2,Lake View,88.6\n740,1,15,Kaveri Nagar,45.6\n1880,3,4,Station Road,109.6\n1520,3,0,Station Road,93.6\n800,2,24,Mango Garden,44.3\n1650,3,5,Lake View,106.8\n1750,3,13,Lake View,107.9\n650,1,24,Lake View,38.2\n1270,3,14,Station Road,74.1\n750,1,13,Lake View,41.6\n1870,4,8,Station Road,108.0\n1520,3,13,Mango Garden,90.3\n1730,3,16,Kaveri Nagar,107.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: validation MSE 39.29\ndegree 2: validation MSE 11.89\ndegree 3: validation MSE 9.69\ndegree 4: validation MSE 10.05\nchosen degree: 3\ntest MSE: 23.58",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n970,2,9,Lake View,48.9\n1960,4,15,Station Road,121.4\n1000,2,14,Lake View,41.6\n790,1,6,Lake View,39.8\n1670,3,5,Lake View,96.2\n1800,4,25,Lake View,103.3\n1990,4,1,Station Road,127.5\n1190,2,1,Kaveri Nagar,61.2\n1380,3,9,Station Road,62.3\n1630,3,14,Lake View,86.8\n1090,2,14,Lake View,53.2\n550,1,19,Mango Garden,29.9\n1430,3,0,Lake View,67.7\n620,1,2,Station Road,33.5\n1690,4,20,Station Road,91.7\n1770,3,1,Kaveri Nagar,110.1\n690,1,21,Station Road,31.0\n1610,3,7,Station Road,83.6\n1080,2,8,Kaveri Nagar,52.7\n1860,3,24,Station Road,109.7\n1640,3,12,Lake View,87.1\n1510,3,8,Station Road,75.9\n1650,3,22,Lake View,86.7\n1250,2,5,Station Road,56.5\n1490,3,15,Station Road,70.7\n1170,2,12,Kaveri Nagar,58.8\n1550,3,16,Kaveri Nagar,82.4\n1450,2,19,Kaveri Nagar,74.3\n1270,3,14,Lake View,63.7\n1290,2,5,Station Road,62.0\n670,1,19,Station Road,27.7\n1520,3,0,Station Road,79.6\n1330,3,1,Mango Garden,61.8\n640,1,24,Kaveri Nagar,26.0\n1480,3,11,Kaveri Nagar,77.0\n1780,4,10,Lake View,97.7\n1230,2,24,Lake View,57.0\n780,1,1,Kaveri Nagar,38.9\n620,1,8,Kaveri Nagar,35.5\n1830,3,18,Kaveri Nagar,110.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: validation MSE 45.62\ndegree 2: validation MSE 15.11\ndegree 3: validation MSE 19.20\ndegree 4: validation MSE 17.29\nchosen degree: 2\ntest MSE: 9.24",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,10,Kaveri Nagar,49.0\n1330,2,24,Station Road,57.1\n1540,3,12,Mango Garden,77.8\n1170,2,20,Lake View,47.9\n960,2,5,Mango Garden,40.6\n1500,3,21,Kaveri Nagar,80.4\n800,1,8,Mango Garden,35.7\n890,2,4,Lake View,43.7\n820,2,6,Station Road,32.9\n1380,2,20,Kaveri Nagar,67.7\n890,2,10,Lake View,42.0\n630,1,11,Kaveri Nagar,35.2\n1940,3,15,Kaveri Nagar,116.5\n1930,4,19,Lake View,121.6\n1170,2,6,Station Road,53.5\n1420,3,17,Kaveri Nagar,75.4\n570,1,11,Station Road,22.7\n1470,3,10,Lake View,73.4\n740,1,5,Station Road,37.5\n830,1,9,Lake View,41.8\n1650,3,12,Station Road,87.7\n1760,4,16,Kaveri Nagar,103.1\n1250,2,23,Mango Garden,54.2\n1220,3,24,Mango Garden,55.1\n1130,2,18,Kaveri Nagar,50.0\n720,1,19,Lake View,34.1\n720,1,8,Lake View,34.2\n670,1,4,Lake View,39.8\n1590,3,20,Kaveri Nagar,84.8\n1440,3,21,Mango Garden,70.2\n1790,3,22,Kaveri Nagar,104.2\n800,2,2,Mango Garden,36.9\n1790,3,5,Lake View,104.7\n1740,3,5,Lake View,102.0\n1380,2,5,Mango Garden,70.0\n780,2,23,Station Road,29.0\n1530,3,17,Kaveri Nagar,81.4\n1720,3,21,Lake View,95.3\n1650,3,20,Station Road,89.1\n1950,4,24,Kaveri Nagar,118.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: validation MSE 95.18\ndegree 2: validation MSE 84.47\ndegree 3: validation MSE 103.59\ndegree 4: validation MSE 107.93\nchosen degree: 2\ntest MSE: 95.02",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,16,Mango Garden,75.6\n1540,3,16,Kaveri Nagar,100.8\n1290,3,1,Lake View,85.9\n690,2,17,Mango Garden,42.4\n1040,2,17,Lake View,59.9\n950,2,2,Kaveri Nagar,71.3\n1520,3,7,Lake View,101.0\n1130,2,22,Mango Garden,63.6\n550,1,18,Station Road,20.8\n1680,3,24,Lake View,100.4\n670,1,23,Kaveri Nagar,36.1\n650,1,12,Mango Garden,35.6\n1640,3,18,Station Road,90.4\n1030,2,14,Station Road,56.2\n560,1,6,Lake View,39.5\n1830,4,21,Mango Garden,114.3\n1330,3,21,Lake View,79.7\n1960,4,9,Station Road,118.2\n880,2,19,Station Road,46.0\n1380,3,0,Mango Garden,81.4\n1120,2,5,Lake View,79.0\n1070,2,19,Mango Garden,58.1\n910,2,24,Kaveri Nagar,53.7\n1670,4,5,Lake View,115.4\n950,2,2,Station Road,55.8\n590,1,0,Mango Garden,38.7\n1470,3,9,Kaveri Nagar,101.0\n1560,3,11,Station Road,98.1\n1030,2,20,Station Road,39.3\n650,1,13,Lake View,45.0\n1930,3,6,Mango Garden,113.1\n1230,3,7,Kaveri Nagar,85.6\n1700,3,24,Station Road,90.2\n620,1,21,Station Road,19.0\n630,1,9,Mango Garden,28.1\n1480,3,19,Mango Garden,83.3\n550,1,3,Mango Garden,27.8\n1720,3,16,Mango Garden,104.8\n1340,3,14,Mango Garden,77.0\n1620,3,5,Mango Garden,92.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The validation rows choose the degree, so the test rows stay unseen until the very end and give an honest score: chosen degree: 4, test MSE: 9.93."
+    },
+    {
+     "test": 1,
+     "why": "The validation rows choose the degree, so the test rows stay unseen until the very end and give an honest score: chosen degree: 2, test MSE: 8.82."
+    },
+    {
+     "test": 2,
+     "why": "The validation rows choose the degree, so the test rows stay unseen until the very end and give an honest score: chosen degree: 4, test MSE: 34.59."
+    }
+   ],
+   "hints": {
+    "idea": "If the test rows choose the degree, the test score is no longer a fair score of new flats. Validation rows do the choosing; the test rows are used once.",
+    "approach": "X_rest, X_test, ... = split(X, y, 0.2); X_train, X_val, ... = split(X_rest, y_rest, 0.25). Loop the degrees on train / validation. Then fit the chosen degree on X_rest, y_rest and score X_test.",
+    "outline": "two splits; for d: fit train, mse on val, print, track best; final = Pipeline(best).fit(X_rest, y_rest); print chosen degree and test MSE."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make X and y.",
+     "First split: 20 percent test rows, kept aside; random_state=0.",
+     "Second split of the rest: 25 percent validation rows; random_state=0.",
+     "For degrees 1 to 4 fit on training rows, score on validation rows, print, and remember the best.",
+     "Refit the best degree on training plus validation rows (X_rest), score once on the test rows and print both lines."
+    ],
+    "why": "Train, validation and test each have one job: learn, choose, report. Refitting on train plus validation uses every row you are allowed to use before the final score. Four small fits plus one: O(n * d)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\n\n\ndef curve(d):\n    return Pipeline([\n        (\"poly\", PolynomialFeatures(degree=d, include_bias=False)),\n        (\"lin\", LinearRegression()),\n    ])\n\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\nX_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0)\nX_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0)\nbest, best_mse = None, None\nfor d in [1, 2, 3, 4]:\n    model = curve(d).fit(X_train, y_train)\n    mse = mean_squared_error(y_val, model.predict(X_val))\n    print(f\"degree {d}: validation MSE {mse:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse = d, mse\nfinal = curve(best).fit(X_rest, y_rest)\nprint(\"chosen degree:\", best)\nprint(f\"test MSE: {mean_squared_error(y_test, final.predict(X_test)):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]] / 1000\ny = flats[\"price_lakh\"]\n# split twice, choose the degree on validation rows, report the test MSE once\n"
+   },
+   "mistake": {
+    "text": "Choosing the degree by the test MSE and then reporting that same test MSE.",
+    "why": "The test rows helped choose, so the score is too hopeful. Choose on validation rows; touch the test rows once, at the end."
+   }
+  },
+  {
+   "id": "ml-3-5-q11",
+   "display": "Assignment 3.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Curved prices across localities",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some prices are missing: drop those rows first (lesson 2.2). Use X = flats[[\"area_sqft\", \"locality\"]] and y = price_lakh, split with train_test_split(X, y, test_size=0.25, random_state=42).\nFor degree 1 and then degree 2, build a Pipeline: a ColumnTransformer (lesson 2.6) with (\"poly\", PolynomialFeatures(degree=d, include_bias=False), [\"area_sqft\"]) and (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]), then LinearRegression(). Fit on the training rows and work out the test MSE. Print degree 1 test MSE: <mse> and degree 2 test MSE: <mse> with exactly 2 decimals, then better: line or better: curve.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,1,17,Lake View,38.2\n1370,2,16,Mango Garden,\n1730,3,4,Lake View,106.0\n1200,2,17,Mango Garden,52.5\n1170,2,16,Station Road,49.4\n1670,3,7,Station Road,88.5\n1380,2,9,Station Road,56.9\n1650,3,17,Lake View,97.3\n780,2,22,Mango Garden,28.4\n1870,4,6,Lake View,123.1\n1970,3,20,Kaveri Nagar,132.5\n600,1,7,Station Road,25.9\n1820,4,4,Station Road,112.3\n660,1,19,Kaveri Nagar,39.6\n1110,2,14,Mango Garden,\n1460,3,2,Kaveri Nagar,84.3\n1950,3,16,Station Road,113.8\n1510,3,5,Lake View,86.0\n590,1,21,Lake View,34.8\n1490,3,4,Kaveri Nagar,89.4\n1070,2,22,Lake View,44.6\n750,1,8,Kaveri Nagar,40.8\n1600,3,25,Kaveri Nagar,91.6\n1500,3,20,Station Road,72.7\n1030,2,2,Lake View,51.5\n1210,2,0,Kaveri Nagar,66.9\n1900,4,4,Kaveri Nagar,132.5\n1100,2,11,Kaveri Nagar,64.0\n1960,3,24,Lake View,128.7\n1890,3,1,Station Road,107.8\n890,2,23,Mango Garden,37.8\n1970,4,9,Lake View,132.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "degree 1 test MSE: 47.62\ndegree 2 test MSE: 13.61\nbetter: curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,1,17,Lake View,38.2\n1370,2,16,Mango Garden,\n1730,3,4,Lake View,106.0\n1200,2,17,Mango Garden,52.5\n1170,2,16,Station Road,49.4\n1670,3,7,Station Road,88.5\n1380,2,9,Station Road,56.9\n1650,3,17,Lake View,97.3\n780,2,22,Mango Garden,28.4\n1870,4,6,Lake View,123.1\n1970,3,20,Kaveri Nagar,132.5\n600,1,7,Station Road,25.9\n1820,4,4,Station Road,112.3\n660,1,19,Kaveri Nagar,39.6\n1110,2,14,Mango Garden,\n1460,3,2,Kaveri Nagar,84.3\n1950,3,16,Station Road,113.8\n1510,3,5,Lake View,86.0\n590,1,21,Lake View,34.8\n1490,3,4,Kaveri Nagar,89.4\n1070,2,22,Lake View,44.6\n750,1,8,Kaveri Nagar,40.8\n1600,3,25,Kaveri Nagar,91.6\n1500,3,20,Station Road,72.7\n1030,2,2,Lake View,51.5\n1210,2,0,Kaveri Nagar,66.9\n1900,4,4,Kaveri Nagar,132.5\n1100,2,11,Kaveri Nagar,64.0\n1960,3,24,Lake View,128.7\n1890,3,1,Station Road,107.8\n890,2,23,Mango Garden,37.8\n1970,4,9,Lake View,132.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1 test MSE: 27.98\ndegree 2 test MSE: 35.43\nbetter: line",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,1,17,Lake View,41.9\n1370,2,16,Mango Garden,82.2\n1730,3,4,Lake View,109.3\n1200,2,17,Mango Garden,65.2\n1170,2,16,Station Road,65.0\n1670,3,7,Station Road,97.8\n1380,2,9,Station Road,69.1\n1650,3,17,Lake View,101.3\n780,2,22,Mango Garden,35.6\n1870,4,6,Lake View,123.0\n1970,3,20,Kaveri Nagar,118.3\n600,1,7,Station Road,31.8\n1820,4,4,Station Road,121.2\n660,1,19,Kaveri Nagar,38.4\n1110,2,14,Mango Garden,65.0\n1460,3,2,Kaveri Nagar,94.6\n1950,3,16,Station Road,107.0\n1510,3,5,Lake View,96.8\n590,1,21,Lake View,33.0\n1490,3,4,Kaveri Nagar,99.5\n1070,2,22,Lake View,51.6\n750,1,8,Kaveri Nagar,43.5\n1600,3,25,Kaveri Nagar,92.6\n1500,3,20,Station Road,85.0\n1030,2,2,Lake View,64.7\n1210,2,0,Kaveri Nagar,79.0\n1900,4,4,Kaveri Nagar,130.2\n1100,2,11,Kaveri Nagar,75.9\n1960,3,24,Lake View,116.5\n1890,3,1,Station Road,106.9\n890,2,23,Mango Garden,48.6\n1970,4,9,Lake View,125.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1 test MSE: 41.68\ndegree 2 test MSE: 5.54\nbetter: curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,14,Mango Garden,32.3\n1880,3,2,Station Road,116.3\n1240,2,21,Lake View,\n670,2,0,Kaveri Nagar,46.1\n740,1,8,Station Road,\n1220,2,4,Kaveri Nagar,68.8\n1500,3,15,Kaveri Nagar,88.5\n680,1,6,Mango Garden,28.9\n900,1,2,Kaveri Nagar,55.7\n1700,3,3,Mango Garden,97.9\n1590,3,13,Kaveri Nagar,94.7\n880,2,14,Station Road,32.9\n770,2,2,Station Road,26.4\n720,2,4,Kaveri Nagar,47.1\n1350,3,22,Lake View,66.4\n850,1,21,Station Road,30.0\n1540,3,16,Kaveri Nagar,91.1\n1550,3,7,Lake View,87.9\n1100,3,3,Lake View,55.7\n840,2,25,Lake View,38.2\n1220,2,19,Station Road,51.7\n570,1,15,Station Road,21.4\n1190,2,23,Lake View,60.9\n750,1,8,Kaveri Nagar,45.1\n610,1,10,Station Road,\n1050,2,15,Mango Garden,43.9\n1980,4,4,Station Road,126.4\n1360,2,15,Kaveri Nagar,73.1\n1470,3,17,Kaveri Nagar,84.1\n1910,4,23,Lake View,124.5\n1910,4,2,Lake View,123.1\n820,1,1,Station Road,32.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1 test MSE: 104.15\ndegree 2 test MSE: 16.51\nbetter: curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,1,6,Mango Garden,32.8\n1870,3,21,Lake View,118.3\n1880,4,14,Station Road,109.9\n1530,3,1,Station Road,74.4\n830,2,18,Lake View,41.2\n1910,4,22,Lake View,125.5\n900,2,4,Lake View,45.5\n810,2,20,Mango Garden,31.7\n1270,2,17,Kaveri Nagar,71.4\n1510,3,25,Mango Garden,\n1450,3,24,Kaveri Nagar,85.8\n1400,3,0,Station Road,67.6\n760,2,15,Station Road,29.5\n1120,2,2,Kaveri Nagar,64.7\n1240,2,17,Mango Garden,57.8\n1370,3,20,Mango Garden,64.2\n1250,3,8,Kaveri Nagar,69.3\n560,1,8,Kaveri Nagar,42.8\n740,1,16,Station Road,24.9\n1720,3,5,Lake View,105.6\n1520,3,15,Station Road,\n610,1,13,Mango Garden,30.2\n740,1,10,Station Road,24.4\n930,2,14,Lake View,44.2\n970,2,25,Station Road,30.9\n1790,3,16,Lake View,107.8\n1750,3,9,Station Road,100.7\n1850,4,21,Mango Garden,111.1\n1570,3,19,Lake View,85.9\n930,2,8,Mango Garden,40.9\n570,1,10,Mango Garden,35.5\n1670,3,20,Station Road,80.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1 test MSE: 33.01\ndegree 2 test MSE: 28.69\nbetter: curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,14,Mango Garden,38.6\n1880,3,2,Station Road,119.0\n1240,2,21,Lake View,\n670,2,0,Kaveri Nagar,53.1\n740,1,8,Station Road,40.3\n1220,2,4,Kaveri Nagar,80.5\n1500,3,15,Kaveri Nagar,96.0\n680,1,6,Mango Garden,34.8\n900,1,2,Kaveri Nagar,65.3\n1700,3,3,Mango Garden,105.8\n1590,3,13,Kaveri Nagar,99.4\n880,2,14,Station Road,46.7\n770,2,2,Station Road,39.2\n720,2,4,Kaveri Nagar,54.7\n1350,3,22,Lake View,75.5\n850,1,21,Station Road,38.8\n1540,3,16,Kaveri Nagar,97.0\n1550,3,7,Lake View,96.7\n1100,3,3,Lake View,71.7\n840,2,25,Lake View,43.7\n1220,2,19,Station Road,66.3\n570,1,15,Station Road,23.6\n1190,2,23,Lake View,70.6\n750,1,8,Kaveri Nagar,49.3\n610,1,10,Station Road,\n1050,2,15,Mango Garden,57.1\n1980,4,4,Station Road,125.4\n1360,2,15,Kaveri Nagar,79.5\n1470,3,17,Kaveri Nagar,91.4\n1910,4,23,Lake View,118.4\n1910,4,2,Lake View,120.0\n820,1,1,Station Road,45.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1 test MSE: 37.07\ndegree 2 test MSE: 7.55\nbetter: curve",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,3,23,Lake View,123.7\n1050,2,12,Mango Garden,47.7\n760,1,16,Mango Garden,\n1880,4,8,Mango Garden,115.9\n1920,4,9,Mango Garden,122.4\n1840,3,7,Station Road,111.2\n790,2,2,Lake View,47.3\n1330,2,7,Mango Garden,65.2\n1090,2,19,Kaveri Nagar,60.0\n1740,3,3,Lake View,109.2\n900,1,5,Station Road,35.7\n1130,2,23,Lake View,54.2\n1900,3,16,Kaveri Nagar,122.6\n1280,2,13,Lake View,69.6\n1300,3,18,Mango Garden,60.3\n1540,3,19,Lake View,82.7\n690,2,21,Mango Garden,31.0\n1220,3,3,Lake View,68.3\n1710,4,6,Kaveri Nagar,105.0\n1650,3,17,Station Road,\n1880,4,4,Kaveri Nagar,124.4\n930,2,4,Mango Garden,44.9\n1310,3,2,Lake View,73.7\n1860,4,8,Station Road,111.5\n840,2,16,Lake View,40.2\n1020,2,11,Lake View,49.8\n900,2,9,Mango Garden,40.7\n1450,3,16,Lake View,79.1\n1050,2,14,Station Road,\n590,1,24,Station Road,25.5\n1180,2,14,Mango Garden,54.4\n1740,4,24,Kaveri Nagar,111.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Locality shifts the price up or down and area bends it, so the model needs both; the test MSE decides whether the bend helps: degree 1 test MSE: 47.62, degree 2 test MSE: 13.61, better: curve."
+    },
+    {
+     "test": 1,
+     "why": "Locality shifts the price up or down and area bends it, so the model needs both; the test MSE decides whether the bend helps: degree 1 test MSE: 27.98, degree 2 test MSE: 35.43, better: line."
+    },
+    {
+     "test": 2,
+     "why": "Locality shifts the price up or down and area bends it, so the model needs both; the test MSE decides whether the bend helps: degree 1 test MSE: 41.68, degree 2 test MSE: 5.54, better: curve."
+    }
+   ],
+   "hints": {
+    "idea": "This joins cleaning (2.2), splitting (1.4), encoding (2.4), ColumnTransformer and Pipeline (2.6) and polynomial features (3.5): the curve only for area, one-hot columns for locality.",
+    "approach": "dropna(subset=[\"price_lakh\"]). Split once. Write a small function that builds the Pipeline for a degree. Fit degree 1 and degree 2 on the training rows and score the test rows.",
+    "outline": "def build(d): return Pipeline([(\"prep\", ColumnTransformer([...])), (\"lin\", LinearRegression())]); for d in [1, 2]: mse = mean_squared_error(y_test, build(d).fit(X_train, y_train).predict(X_test)); print; better = curve if mse2 < mse1 else line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and drop rows with a missing price_lakh.",
+     "X = flats[[\"area_sqft\", \"locality\"]], y = flats[\"price_lakh\"]; split with test_size=0.25 and random_state=42.",
+     "Build a ColumnTransformer: PolynomialFeatures on area_sqft only, OneHotEncoder(handle_unknown=\"ignore\") on locality.",
+     "Put it in a Pipeline with LinearRegression, once with degree 1 and once with degree 2; fit each on the training rows.",
+     "Work out both test MSEs, print them, and print better: curve if degree 2 is lower, else better: line."
+    ],
+    "why": "Real price models mix kinds of features: numbers that may need a curve and categories that need encoding. A ColumnTransformer gives each column the right treatment inside one model, so nothing leaks from the test rows. handle_unknown=\"ignore\" keeps it working if a locality appears only in the test rows."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, PolynomialFeatures\n\n\ndef build(d):\n    prep = ColumnTransformer([\n        (\"poly\", PolynomialFeatures(degree=d, include_bias=False), [\"area_sqft\"]),\n        (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n    ])\n    return Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\n\n\nflats = pd.read_csv(\"flats.csv\")\nflats = flats.dropna(subset=[\"price_lakh\"])\nX = flats[[\"area_sqft\", \"locality\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nmses = {}\nfor d in [1, 2]:\n    model = build(d).fit(X_train, y_train)\n    mses[d] = mean_squared_error(y_test, model.predict(X_test))\n    print(f\"degree {d} test MSE: {mses[d]:.2f}\")\nif mses[2] < mses[1]:\n    print(\"better: curve\")\nelse:\n    print(\"better: line\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_squared_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, PolynomialFeatures\n\nflats = pd.read_csv(\"flats.csv\")\n# drop missing prices, split, build degree 1 and degree 2 pipelines, compare their test MSE\n"
+   },
+   "mistake": {
+    "text": "Putting PolynomialFeatures on every column, locality too.",
+    "why": "Locality is text; it must be one-hot encoded, and squaring a 0/1 column gives the same column again. Use a ColumnTransformer so the curve is made for area only."
+   }
+  }
+ ]
+}

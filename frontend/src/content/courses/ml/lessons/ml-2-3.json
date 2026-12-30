@@ -1,0 +1,416 @@
+{
+ "id": "ml-2-3",
+ "course": "ml",
+ "chapter": 2,
+ "n": 3,
+ "title": "Outliers",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student finds outliers with the IQR rule (quartiles, IQR, fences), decides between fixing, dropping and clipping, and learns the fences on training rows only.",
+ "words": [
+  {
+   "te": "అసాధారణ విలువ",
+   "en": "outlier",
+   "meaning": "A value far away from the others, like a 9999 rupee bill among 300 to 800 rupee bills."
+  },
+  {
+   "te": "చతుర్థాంశం",
+   "en": "quartile",
+   "meaning": "Q1 has a quarter of the values below it, Q3 has three quarters below it."
+  },
+  {
+   "te": "మధ్య సగం పరిధి",
+   "en": "interquartile range",
+   "meaning": "IQR = Q3 - Q1, the width of the middle half of the values."
+  },
+  {
+   "te": "హద్దు",
+   "en": "fence",
+   "meaning": "Q1 - 1.5 IQR (lower) and Q3 + 1.5 IQR (upper); values past them are outliers."
+  },
+  {
+   "te": "హద్దు వరకు కత్తిరించడం",
+   "en": "clipping",
+   "meaning": "Replacing a value past a fence by the fence itself, so the row stays (also called capping)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One bill that does not fit",
+   "text": "Ten Sitara Telecom bills: nine between 299 and 799 rupees, and one of 9999. That last one is an outlier, a value far from the rest. It may be a typing mistake (999 with an extra 9) or a real but rare customer. Either way it matters: the mean jumps to about 1464 rupees, more than every normal bill, while the median stays at 524. A model that learns from averages, like the line in Chapter 3, is pulled the same way.",
+   "program": true,
+   "newLine": 4,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+    "",
+    "print(\"mean:\", bill.mean())",
+    "print(\"median:\", bill.median())"
+   ],
+   "answer": [
+    "mean: 1464.0",
+    "median: 524.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+        "",
+        "print(\"mean:\", bill.mean())",
+        "print(\"median:\", bill.median())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean: 1464.0",
+        "median: 524.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Quartiles and the IQR",
+   "text": "To call a value far, we need a ruler that outliers cannot bend. quantile(0.25) is Q1: a quarter of the bills are below it. quantile(0.75) is Q3: three quarters are below it. IQR = Q3 - Q1 is the width of the middle half, the interquartile range. Here Q1 is 411.5, Q3 is 674 and the IQR is 262.5. The 9999 bill hardly changes these numbers, which is why the rule uses them.",
+   "program": true,
+   "newLine": 3,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+    "q1 = bill.quantile(0.25)",
+    "q3 = bill.quantile(0.75)",
+    "iqr = q3 - q1",
+    "print(\"Q1:\", q1, \"Q3:\", q3, \"IQR:\", iqr)"
+   ],
+   "answer": [
+    "Q1: 411.5 Q3: 674.0 IQR: 262.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+        "q1 = bill.quantile(0.25)",
+        "q3 = bill.quantile(0.75)",
+        "iqr = q3 - q1",
+        "print(\"Q1:\", q1, \"Q3:\", q3, \"IQR:\", iqr)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Q1: 411.5 Q3: 674.0 IQR: 262.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The fences find the outlier",
+   "text": "The IQR rule puts a fence 1.5 IQR below Q1 and another 1.5 IQR above Q3. Line by line: lower = 411.5 - 393.75 = 17.75; upper = 674 + 393.75 = 1067.75. The mask (bill < lower) | (bill > upper) is True only where a bill is past a fence; | means or, with brackets around each side. bill[mask] picks those bills: only 9999.",
+   "program": true,
+   "newLine": 7,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+    "q1, q3 = bill.quantile(0.25), bill.quantile(0.75)",
+    "iqr = q3 - q1",
+    "lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+    "print(\"fences:\", lower, upper)",
+    "odd = (bill < lower) | (bill > upper)",
+    "print(\"outliers:\", list(bill[odd]))"
+   ],
+   "answer": [
+    "fences: 17.75 1067.75",
+    "outliers: [9999]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+        "q1, q3 = bill.quantile(0.25), bill.quantile(0.75)",
+        "iqr = q3 - q1",
+        "lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "print(\"fences:\", lower, upper)",
+        "odd = (bill < lower) | (bill > upper)",
+        "print(\"outliers:\", list(bill[odd]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "fences: 17.75 1067.75",
+        "outliers: [9999]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many heavy data users?",
+   "text": "Mobile data used per month by ten customers, in GB. Most use 5 to 22 GB; two use far more. Read the code and guess how many values the IQR rule will flag.",
+   "program": true,
+   "newLine": 6,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "gb = pd.Series([5, 8, 10, 12, 15, 18, 20, 22, 60, 250])",
+    "q1, q3 = gb.quantile(0.25), gb.quantile(0.75)",
+    "iqr = q3 - q1",
+    "lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+    "print(\"upper fence:\", upper)",
+    "print(\"flagged:\", list(gb[(gb < lower) | (gb > upper)]))"
+   ],
+   "guess": {
+    "question": "Which values does the IQR rule flag?",
+    "options": [
+     "Only 250",
+     "60 and 250",
+     "Nothing: data use varies a lot"
+    ],
+    "answer": 1,
+    "explain": "Q1 is 10.5 and Q3 is 21.5, so the IQR is 11 and the upper fence is 38. Both 60 and 250 are past it. 250 does not hide 60, because the quartiles ignore the extremes."
+   },
+   "answer": [
+    "upper fence: 38.0",
+    "flagged: [60, 250]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "gb = pd.Series([5, 8, 10, 12, 15, 18, 20, 22, 60, 250])",
+        "q1, q3 = gb.quantile(0.25), gb.quantile(0.75)",
+        "iqr = q3 - q1",
+        "lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "print(\"upper fence:\", upper)",
+        "print(\"flagged:\", list(gb[(gb < lower) | (gb > upper)]))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "gb = pd.Series([5, 8, 10, 12, 15, 18, 20, 22, 60, 250])",
+        "q1, q3 = gb.quantile(0.25), gb.quantile(0.75)",
+        "iqr = q3 - q1",
+        "lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "print(\"upper fence:\", upper)",
+        "print(\"flagged:\", list(gb[(gb < lower) | (gb > upper)]))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "upper fence: 38.0",
+        "flagged: [60, 250]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting the 1.5 IQR",
+   "text": "Ravi uses Q1 and Q3 themselves as the limits and flags every bill outside them. That marks 6 of 10 bills as outliers: about half of any data lies outside Q1 and Q3, so normal bills get flagged. The fix: the fences are 1.5 IQR beyond the quartiles, so only values really far from the middle half are flagged: just the 9999 bill.",
+   "program": true,
+   "newLine": 5,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+    "q1, q3 = bill.quantile(0.25), bill.quantile(0.75)",
+    "iqr = q3 - q1",
+    "wrong = (bill < q1) | (bill > q3)",
+    "right = (bill < q1 - 1.5 * iqr) | (bill > q3 + 1.5 * iqr)",
+    "print(\"flagged with Q1 and Q3:\", wrong.sum())",
+    "print(\"flagged with the fences:\", right.sum())"
+   ],
+   "answer": [
+    "flagged with Q1 and Q3: 6",
+    "flagged with the fences: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+        "q1, q3 = bill.quantile(0.25), bill.quantile(0.75)",
+        "iqr = q3 - q1",
+        "wrong = (bill < q1) | (bill > q3)",
+        "right = (bill < q1 - 1.5 * iqr) | (bill > q3 + 1.5 * iqr)",
+        "print(\"flagged with Q1 and Q3:\", wrong.sum())",
+        "print(\"flagged with the fences:\", right.sum())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "flagged with Q1 and Q3: 6",
+        "flagged with the fences: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Fix, drop or clip",
+   "text": "After the IQR rule flags an outlier, decide. Fix it when you know the mistake (an extra zero). Drop the row when it is wrong and cannot be fixed: bill[keep] keeps 9 rows. Clip it when the row is real: bill.clip(lower, upper) replaces a value past a fence with the fence, so the customer stays with a large but believable bill of 1067.75. Like an imputer's medians, the fences are learned on the training rows only and reused for test rows.",
+   "program": true,
+   "newLine": 6,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+    "q1, q3 = bill.quantile(0.25), bill.quantile(0.75)",
+    "iqr = q3 - q1",
+    "lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+    "keep = (bill >= lower) & (bill <= upper)",
+    "print(\"dropped:\", len(bill[keep]), \"rows, mean\", round(bill[keep].mean(), 1))",
+    "capped = bill.clip(lower, upper)",
+    "print(\"clipped:\", len(capped), \"rows, mean\", round(capped.mean(), 1), \"max\", capped.max())"
+   ],
+   "answer": [
+    "dropped: 9 rows, mean 515.7",
+    "clipped: 10 rows, mean 570.9 max 1067.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bill = pd.Series([299, 349, 399, 449, 499, 549, 599, 699, 799, 9999])",
+        "q1, q3 = bill.quantile(0.25), bill.quantile(0.75)",
+        "iqr = q3 - q1",
+        "lower, upper = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "keep = (bill >= lower) & (bill <= upper)",
+        "print(\"dropped:\", len(bill[keep]), \"rows, mean\", round(bill[keep].mean(), 1))",
+        "capped = bill.clip(lower, upper)",
+        "print(\"clipped:\", len(capped), \"rows, mean\", round(capped.mean(), 1), \"max\", capped.max())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dropped: 9 rows, mean 515.7",
+        "clipped: 10 rows, mean 570.9 max 1067.75"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An outlier is a value far from the rest: a typing mistake or a rare real case.",
+  "Q1 = quantile(0.25), Q3 = quantile(0.75), IQR = Q3 - Q1.",
+  "Fences: Q1 - 1.5 IQR and Q3 + 1.5 IQR; values past them are outliers.",
+  "Fix clear mistakes, drop wrong rows, clip real extremes with s.clip(lower, upper).",
+  "Learn the fences on the training rows only and use the same fences for test rows."
+ ],
+ "recap": [
+  "Outliers pull the mean and any model that averages; the median and quartiles resist them.",
+  "The IQR rule: fences 1.5 IQR outside Q1 and Q3.",
+  "Look at each outlier, then fix, drop or clip, with fences from the training rows."
+ ]
+}

@@ -1,0 +1,532 @@
+{
+ "id": "ml-2-5",
+ "course": "ml",
+ "chapter": 2,
+ "n": 5,
+ "title": "Feature scaling",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student puts number features on one scale by hand and with StandardScaler and MinMaxScaler, fitting on the training rows only and transforming the test rows.",
+ "words": [
+  {
+   "te": "ఒకే కొలమానానికి తేవడం",
+   "en": "feature scaling",
+   "meaning": "Putting every number column on a similar scale so no column wins just because its numbers are big."
+  },
+  {
+   "te": "ప్రామాణీకరణ",
+   "en": "standardisation",
+   "meaning": "(x - mean) / std for each column: the column gets mean 0 and std 1. StandardScaler does it."
+  },
+  {
+   "te": "ప్రామాణిక విలువ",
+   "en": "z-score",
+   "meaning": "How many standard deviations a value is above (plus) or below (minus) the column's mean."
+  },
+  {
+   "te": "కనిష్ఠ-గరిష్ఠ కుదింపు",
+   "en": "min-max scaling",
+   "meaning": "(x - min) / (max - min): the smallest value becomes 0 and the largest 1. MinMaxScaler does it."
+  },
+  {
+   "te": "నేర్చుకోవడం",
+   "en": "fit",
+   "meaning": "The scaler reads the training rows and remembers their numbers (mean and std, or min and max)."
+  },
+  {
+   "te": "మార్చడం",
+   "en": "transform",
+   "meaning": "Rescale any rows (training, test or new) with the numbers fit remembered."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Rupees and points on one ruler",
+   "text": "What it is: feature scaling puts number columns on a similar scale. Why: many models add up or compare raw numbers. A lending app compares Asha and Ravi on income (12 and 14 lakh) and credit score (780 and 620). The distance between them is about 160, and the score gap gives 99.98% of it: income hardly counts, only because its numbers are small. The same happens at a telecom company with a bill of 899 rupees next to 2 complaints.",
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# two loan applicants: income in lakh, credit score",
+    "asha = np.array([12.0, 780.0])",
+    "ravi = np.array([14.0, 620.0])",
+    "gap = asha - ravi",
+    "distance = np.sqrt(np.sum(gap ** 2))",
+    "print(\"income gap:\", gap[0], \"score gap:\", gap[1])",
+    "print(\"distance:\", round(distance, 1))",
+    "share = gap[1] ** 2 / np.sum(gap ** 2) * 100",
+    "print(\"score's share of it:\", round(share, 2), \"%\")"
+   ],
+   "newLine": 5,
+   "program": true,
+   "answer": [
+    "income gap: -2.0 score gap: 160.0",
+    "distance: 160.0",
+    "score's share of it: 99.98 %"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# two loan applicants: income in lakh, credit score",
+        "asha = np.array([12.0, 780.0])",
+        "ravi = np.array([14.0, 620.0])",
+        "gap = asha - ravi",
+        "distance = np.sqrt(np.sum(gap ** 2))",
+        "print(\"income gap:\", gap[0], \"score gap:\", gap[1])",
+        "print(\"distance:\", round(distance, 1))",
+        "share = gap[1] ** 2 / np.sum(gap ** 2) * 100",
+        "print(\"score's share of it:\", round(share, 2), \"%\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "income gap: -2.0 score gap: 160.0",
+        "distance: 160.0",
+        "score's share of it: 99.98 %"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Standardise: minus the mean, divided by the std",
+   "text": "How it works, by hand. Line 4 and 5: the mean area and numpy's std (np.std divides by n). Line 6: z = (area - mean) / std, for every flat at once. A z value says how many standard deviations a flat is above (plus) or below (minus) the average. After it the column has mean 0 and std 1 whatever its unit was, so area in sqft and age in years can sit side by side.",
+   "prompt": [
+    "import numpy as np",
+    "",
+    "area = np.array([650, 800, 1000, 1200, 1500, 1800])",
+    "mean = np.mean(area)",
+    "std = np.std(area)",
+    "z = (area - mean) / std",
+    "print(\"mean:\", round(mean, 1), \"std:\", round(std, 1))",
+    "print(\"z:\", z.round(2).tolist())",
+    "print(\"z mean:\", abs(round(np.mean(z), 2)), \"z std:\", round(np.std(z), 2))"
+   ],
+   "newLine": 5,
+   "program": true,
+   "answer": [
+    "mean: 1158.3 std: 396.2",
+    "z: [-1.28, -0.9, -0.4, 0.11, 0.86, 1.62]",
+    "z mean: 0.0 z std: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "area = np.array([650, 800, 1000, 1200, 1500, 1800])",
+        "mean = np.mean(area)",
+        "std = np.std(area)",
+        "z = (area - mean) / std",
+        "print(\"mean:\", round(mean, 1), \"std:\", round(std, 1))",
+        "print(\"z:\", z.round(2).tolist())",
+        "print(\"z mean:\", abs(round(np.mean(z), 2)), \"z std:\", round(np.std(z), 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean: 1158.3 std: 396.2",
+        "z: [-1.28, -0.9, -0.4, 0.11, 0.86, 1.62]",
+        "z mean: 0.0 z std: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "StandardScaler does it for every column",
+   "text": "Worked example 1, flats. Line 7 makes the scaler. Line 8, fit_transform, does two jobs: fit (learn each column's mean and std, kept in mean_ and scale_) and transform (apply them). Area and age come out on the same scale: the 1800 sqft flat is +1.62 and the 25-year-old flat is +1.56. The result is a numpy array with one column per feature.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "    \"age_years\": [20, 3, 12, 8, 25, 1]})",
+    "scaler = StandardScaler()",
+    "scaled = scaler.fit_transform(flats)",
+    "print(\"means:\", scaler.mean_.round(1).tolist())",
+    "print(\"stds:\", scaler.scale_.round(1).tolist())",
+    "for row in scaled.round(2).tolist():",
+    "    print(row)"
+   ],
+   "newLine": 7,
+   "program": true,
+   "answer": [
+    "means: [1158.3, 11.5]",
+    "stds: [396.2, 8.7]",
+    "[-1.28, 0.98]",
+    "[-0.9, -0.98]",
+    "[-0.4, 0.06]",
+    "[0.11, -0.4]",
+    "[0.86, 1.56]",
+    "[1.62, -1.21]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"age_years\": [20, 3, 12, 8, 25, 1]})",
+        "scaler = StandardScaler()",
+        "scaled = scaler.fit_transform(flats)",
+        "print(\"means:\", scaler.mean_.round(1).tolist())",
+        "print(\"stds:\", scaler.scale_.round(1).tolist())",
+        "for row in scaled.round(2).tolist():",
+        "    print(row)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "means: [1158.3, 11.5]",
+        "stds: [396.2, 8.7]",
+        "[-1.28, 0.98]",
+        "[-0.9, -0.98]",
+        "[-0.4, 0.06]",
+        "[0.11, -0.4]",
+        "[0.86, 1.56]",
+        "[1.62, -1.21]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "MinMaxScaler: squeeze into 0 to 1",
+   "text": "Worked example 2, Sitara Telecom. Min-max scaling: (x - min) / (max - min). The smallest value becomes 0, the largest 1. Line 8 scales the monthly bill and the complaints together; data_min_ and data_max_ are what fit learnt. It is easy to read, but one wrong huge bill would become the 1 and squash every real bill near 0, so handle outliers (2.3) first.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.preprocessing import MinMaxScaler",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"monthly_bill\": [299, 499, 899, 1199, 649],",
+    "    \"complaints\": [0, 1, 4, 2, 0]})",
+    "scaler = MinMaxScaler()",
+    "scaled = scaler.fit_transform(churn)",
+    "print(\"min:\", scaler.data_min_.tolist(), \"max:\", scaler.data_max_.tolist())",
+    "for row in scaled.round(2).tolist():",
+    "    print(row)"
+   ],
+   "newLine": 7,
+   "program": true,
+   "answer": [
+    "min: [299.0, 0.0] max: [1199.0, 4.0]",
+    "[0.0, 0.0]",
+    "[0.22, 0.25]",
+    "[0.67, 1.0]",
+    "[1.0, 0.5]",
+    "[0.39, 0.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import MinMaxScaler",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"monthly_bill\": [299, 499, 899, 1199, 649],",
+        "    \"complaints\": [0, 1, 4, 2, 0]})",
+        "scaler = MinMaxScaler()",
+        "scaled = scaler.fit_transform(churn)",
+        "print(\"min:\", scaler.data_min_.tolist(), \"max:\", scaler.data_max_.tolist())",
+        "for row in scaled.round(2).tolist():",
+        "    print(row)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "min: [299.0, 0.0] max: [1199.0, 4.0]",
+        "[0.0, 0.0]",
+        "[0.22, 0.25]",
+        "[0.67, 1.0]",
+        "[1.0, 0.5]",
+        "[0.39, 0.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Fit on train, transform test",
+   "text": "The test rows stand for flats you have not seen. So the scaler learns min and max from the training rows only (line 6, fit) and the test rows are only transformed (line 7). Worked example 3: the test flat of 2000 sqft is bigger than every training flat. Read the code and guess before you see the numbers.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.preprocessing import MinMaxScaler",
+    "",
+    "train = pd.DataFrame({\"area_sqft\": [650, 900, 1200, 1500, 1800]})",
+    "test = pd.DataFrame({\"area_sqft\": [1000, 2000]})",
+    "scaler = MinMaxScaler().fit(train)",
+    "print(scaler.transform(test).round(2).tolist())"
+   ],
+   "newLine": 6,
+   "guess": {
+    "question": "What does the 2000 sqft test flat become?",
+    "options": [
+     "1.0, the biggest value MinMaxScaler gives",
+     "A number above 1",
+     "An error, because 2000 was not in training"
+    ],
+    "answer": 1,
+    "explain": "transform uses the training min (650) and max (1800): (2000 - 650) / (1800 - 650) = 1.17. That is fine and honest: new data can go past the training range."
+   },
+   "program": true,
+   "answer": [
+    "[[0.3], [1.17]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import MinMaxScaler",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 900, 1200, 1500, 1800]})",
+        "test = pd.DataFrame({\"area_sqft\": [1000, 2000]})",
+        "scaler = MinMaxScaler().fit(train)",
+        "print(scaler.transform(test).round(2).tolist())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import MinMaxScaler",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 900, 1200, 1500, 1800]})",
+        "test = pd.DataFrame({\"area_sqft\": [1000, 2000]})",
+        "scaler = MinMaxScaler().fit(train)",
+        "print(scaler.transform(test).round(2).tolist())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[0.3], [1.17]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: fit_transform on the test rows",
+   "text": "Kiran calls fit_transform on the test rows too (line 10). Now the test rows get their own mean and std, so the same 1000 sqft flat is -0.58 in training but -1.0 in the test: one flat, two meanings, and the model reads the test rows wrongly. The fix (line 9): fit once, on the training rows, then only transform the test rows with that same scaler.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "train = pd.DataFrame({\"area_sqft\": [650, 1000, 1200, 1500, 1800]})",
+    "test = pd.DataFrame({\"area_sqft\": [1000, 1400]})",
+    "scaler = StandardScaler().fit(train)",
+    "print(\"1000 sqft in train:\", round(scaler.transform(train)[1, 0], 2))",
+    "# right: the training scaler, transform only",
+    "print(\"right test:\", scaler.transform(test).round(2).ravel().tolist())",
+    "wrong = StandardScaler().fit_transform(test)",
+    "print(\"wrong test:\", wrong.round(2).ravel().tolist())"
+   ],
+   "newLine": 9,
+   "program": true,
+   "answer": [
+    "1000 sqft in train: -0.58",
+    "right test: [-0.58, 0.43]",
+    "wrong test: [-1.0, 1.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 1000, 1200, 1500, 1800]})",
+        "test = pd.DataFrame({\"area_sqft\": [1000, 1400]})",
+        "scaler = StandardScaler().fit(train)",
+        "print(\"1000 sqft in train:\", round(scaler.transform(train)[1, 0], 2))",
+        "# right: the training scaler, transform only",
+        "print(\"right test:\", scaler.transform(test).round(2).ravel().tolist())",
+        "wrong = StandardScaler().fit_transform(test)",
+        "print(\"wrong test:\", wrong.round(2).ravel().tolist())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1000 sqft in train: -0.58",
+        "right test: [-0.58, 0.43]",
+        "wrong test: [-1.0, 1.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Feature scaling",
+   "text": "Feature scaling: put number features on one scale before a model compares or adds them. StandardScaler (mean 0, std 1) is the usual choice; MinMaxScaler (0 to 1) when a fixed range helps and there are no outliers. Fit on the training rows, transform the rest. It matters for gradient descent (3.3), regularisation (4), KNN (7), SVM (8), clustering (13) and PCA (14); trees (9) do not need it. Scaled, the score's share of Asha and Ravi's gap drops from 99.98% to about 71%: income counts again.",
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"income_lakh\": [12.0, 14.0, 13.0, 11.0, 15.0],",
+    "    \"credit_score\": [780, 620, 700, 650, 810]})",
+    "scaled = StandardScaler().fit_transform(loans)",
+    "gap = scaled[0] - scaled[1]",
+    "print(\"scaled gap:\", gap.round(2).tolist())",
+    "share = gap[1] ** 2 / np.sum(gap ** 2) * 100",
+    "print(\"score's share now:\", round(share, 1), \"%\")"
+   ],
+   "newLine": 7,
+   "program": true,
+   "answer": [
+    "scaled gap: [-1.41, 2.19]",
+    "score's share now: 70.6 %"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"income_lakh\": [12.0, 14.0, 13.0, 11.0, 15.0],",
+        "    \"credit_score\": [780, 620, 700, 650, 810]})",
+        "scaled = StandardScaler().fit_transform(loans)",
+        "gap = scaled[0] - scaled[1]",
+        "print(\"scaled gap:\", gap.round(2).tolist())",
+        "share = gap[1] ** 2 / np.sum(gap ** 2) * 100",
+        "print(\"score's share now:\", round(share, 1), \"%\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "scaled gap: [-1.41, 2.19]",
+        "score's share now: 70.6 %"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Columns with big numbers (area in sqft, credit score) drown columns with small numbers (bedrooms, income in lakh) in any model that adds or compares raw values.",
+  "Standardisation: z = (x - mean) / std, giving mean 0 and std 1. StandardScaler uses numpy's std (divide by n).",
+  "Min-max scaling: (x - min) / (max - min), giving 0 to 1. MinMaxScaler; very sensitive to outliers, so handle them first.",
+  "Fit the scaler on the training rows only, then transform the test rows and new rows with the same scaler.",
+  "Scale the number features, not the target. Trees do not need scaling; gradient descent, KNN, SVM, clustering and PCA do."
+ ],
+ "recap": [
+  "Feature scaling puts every number column on one scale so the biggest numbers do not decide everything.",
+  "StandardScaler for mean 0 and std 1, MinMaxScaler for 0 to 1; both are fitted on the training rows only.",
+  "Never fit_transform the test rows: transform them with the scaler that learnt from training."
+ ]
+}

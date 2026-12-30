@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-2-6",
+ "cheatSheet": {
+  "keyPoints": [
+   "Pipeline([(\"name\", step), ..., (\"model\", model)]): preparation steps first, the model last.",
+   "fit = fit_transform every step, then fit the model. predict = transform every step, then predict.",
+   "named_steps[\"name\"] reaches a fitted step; named_transformers_[\"name\"] a part of a fitted ColumnTransformer.",
+   "ColumnTransformer([(\"name\", step, [columns]), ...]); unlisted columns are dropped unless remainder=\"passthrough\".",
+   "OneHotEncoder(handle_unknown=\"ignore\") so a category not seen in training does not stop predict."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.pipeline import Pipeline\n\nrent_model = Pipeline([\n    (\"fill\", SimpleImputer(strategy=\"mean\")),\n    (\"zscore\", StandardScaler()),\n    (\"reg\", some_model),\n])\n# rent_model.fit(train_rooms, train_rent); rent_model.predict(new_rooms)\n",
+    "note": "A three-step pipeline for hostel rents. The names are yours; the last step is the model."
+   },
+   {
+    "code": "rent_model.named_steps[\"zscore\"].mean_\n",
+    "note": "After fit, every step is fitted. Read what it learnt through its name."
+   },
+   {
+    "code": "from sklearn.compose import ColumnTransformer\n\nprep = ColumnTransformer([\n    (\"nums\", StandardScaler(), [\"rooms\", \"rent\"]),\n    (\"words\", OneHotEncoder(handle_unknown=\"ignore\"), [\"block\"]),\n], remainder=\"passthrough\")\n",
+    "note": "Each group of columns gets its own step. remainder=\"passthrough\" keeps the columns you did not list."
+   },
+   {
+    "code": "prep.get_feature_names_out()   # nums__rooms, words__block_A, ...\n",
+    "note": "The output column names start with the part's name and two underscores."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Forgetting a column in the ColumnTransformer: it disappears without a warning.",
+    "fix": "List every feature in some part, or set remainder=\"passthrough\"; check the output's column count."
+   },
+   {
+    "mistake": "Preparing the test rows by hand and then calling pipe.predict on them.",
+    "fix": "The pipeline prepares rows itself. Give predict the raw rows."
+   },
+   {
+    "mistake": "Fitting the pipeline on all rows and then splitting.",
+    "fix": "Split first, then fit the pipeline on the training rows only."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In Pipeline([(\"impute\", ...), (\"scale\", ...), (\"model\", ...)]), what does pipe.predict(X_test) do?",
+   "options": [
+    "Fits all three steps again on X_test",
+    "Transforms X_test with the fitted imputer and scaler, then predicts",
+    "Predicts with the model only, skipping the other steps",
+    "Fits only the model on X_test"
+   ],
+   "answer": 1,
+   "explain": "predict uses what fit learnt: each preparation step only transforms, then the model predicts. Nothing is fitted on the test rows."
+  },
+  {
+   "q": "Where must the model go in a Pipeline?",
+   "options": [
+    "First",
+    "Anywhere",
+    "Last"
+   ],
+   "answer": 2,
+   "explain": "Every step but the last must transform data. The model is the last step; it gets the fully prepared table."
+  },
+  {
+   "q": "A ColumnTransformer lists only area_sqft and locality. The table also has bedrooms. With the defaults, what happens to bedrooms?",
+   "options": [
+    "It is dropped",
+    "It is kept unchanged",
+    "It is scaled automatically",
+    "scikit-learn raises an error"
+   ],
+   "answer": 0,
+   "explain": "The default remainder is \"drop\": unlisted columns are thrown away. Use remainder=\"passthrough\" or list the column."
+  },
+  {
+   "q": "Why use OneHotEncoder(handle_unknown=\"ignore\") in a flats pipeline?",
+   "options": [
+    "It makes training faster",
+    "A new flat from a locality not seen in training still gets a prediction",
+    "It removes rare localities from the training data"
+   ],
+   "answer": 1,
+   "explain": "An unseen locality gets 0 in every locality column instead of raising an error at predict time."
+  },
+  {
+   "q": "Which is the safe order?",
+   "options": [
+    "Fit the pipeline on all rows, then split",
+    "Scale all rows, split, then fit the pipeline",
+    "Split, then fit the pipeline on the training rows",
+    "Split, then fit the pipeline on the test rows"
+   ],
+   "answer": 2,
+   "explain": "Split first. Fitting the pipeline on the training rows means every step learns only from them."
+  }
+ ]
+}

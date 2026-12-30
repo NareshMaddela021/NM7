@@ -1,0 +1,1114 @@
+{
+ "lesson": "ml-2-7",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A student writes an exam with the answer key hidden under the question paper: full marks in the hall, but nothing learnt for the real world."
+  },
+  "example": "Meena's flat price model scores almost no error. Then she sees why: one column is the stamp duty, worked out from the sale price. For an unsold flat that column does not exist yet.",
+  "name": "Data leakage",
+  "definition": "Information from the test rows or from the answer itself gets into training, so the test score looks better than the model will ever do on new data.",
+  "usedIn": "Checked in every serious project: loan default models (no data from after the loan), telecom churn (no signals from after leaving), UPI fraud checks, flat price models."
+ },
+ "questions": [
+  {
+   "id": "ml-2-7-q1",
+   "display": "2.7.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Split first, then find the median",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted.\nSome incomes are missing. X = loans[[\"income_lakh\", \"credit_score\"]], y = defaulted. Split with train_test_split(X, y, test_size=0.25, random_state=42).\nPrint the median of income_lakh twice (pandas skips the missing values): all rows: <median of the whole column> and train only: <median of X_train's income_lakh>, both with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n49,19.5,28.1,802,8,1\n21,11.1,5.2,781,1,0\n40,8.3,29.1,746,8,1\n47,17.4,21.9,828,12,0\n40,15.3,28.9,757,7,1\n54,19.1,23.5,783,16,0\n51,,4.4,554,10,1\n40,17.7,12.4,809,15,0\n43,10.8,28.3,803,18,0\n39,22.8,15.0,661,6,1\n38,16.1,21.7,742,18,0\n44,,25.2,598,23,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "all rows: 16.75\ntrain only: 15.30",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n49,19.5,28.1,802,8,1\n21,11.1,5.2,781,1,0\n40,8.3,29.1,746,8,1\n47,17.4,21.9,828,12,0\n40,15.3,28.9,757,7,1\n54,19.1,23.5,783,16,0\n51,,4.4,554,10,1\n40,17.7,12.4,809,15,0\n43,10.8,28.3,803,18,0\n39,22.8,15.0,661,6,1\n38,16.1,21.7,742,18,0\n44,,25.2,598,23,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 13.55\ntrain only: 15.30",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n57,8.7,1.8,764,6,0\n43,10.2,13.7,797,9,0\n42,23.1,13.4,553,19,1\n50,15.2,24.8,640,8,1\n35,,24.1,834,2,0\n41,7.8,19.5,768,9,1\n51,12.9,28.2,762,16,1\n44,19.2,28.9,746,0,0\n46,21.6,26.1,572,17,1\n45,15.4,8.4,701,15,1\n27,14.2,23.9,849,7,0\n21,24.0,21.4,791,1,0\n31,3.5,19.9,757,11,1\n24,12.7,23.0,849,4,0\n46,7.8,9.9,826,17,0\n21,,7.1,585,1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 10.00\ntrain only: 10.60",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,22.0,20.5,725,12,1\n38,,12.6,765,18,0\n22,14.8,5.2,569,2,1\n31,6.0,6.5,789,11,0\n49,3.2,28.6,845,23,1\n32,6.9,5.3,742,12,0\n30,6.4,23.2,613,10,1\n52,23.7,15.7,850,17,0\n51,13.1,25.4,732,18,0\n50,,16.9,566,22,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 12.05\ntrain only: 12.45",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,12.5,29.0,818,0,0\n50,16.5,6.4,582,0,1\n53,9.8,27.3,804,23,0\n22,7.5,3.4,553,1,1\n30,22.2,1.1,749,3,0\n25,6.8,11.9,752,5,0\n39,9.4,17.4,672,19,1\n56,16.6,29.1,735,22,0\n56,11.6,15.0,687,15,0\n28,10.5,10.7,597,4,1\n32,24.0,23.4,650,12,1\n34,,6.0,712,6,0\n40,,16.7,651,18,0\n48,13.3,2.5,780,10,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 10.15\ntrain only: 11.50",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,6.4,14.7,614,24,1\n34,10.3,27.9,756,7,1\n26,18.6,9.5,797,6,0\n41,9.8,12.0,760,21,0\n40,25.0,12.7,594,4,1\n35,,23.6,606,15,0\n34,7.6,26.0,709,14,1\n34,10.3,27.3,806,14,0\n29,8.2,29.5,753,9,1\n35,6.7,27.7,628,6,1\n32,,9.4,820,1,0\n39,13.7,7.8,681,18,0\n52,13.4,21.8,777,9,0\n35,12.7,6.0,768,15,0\n50,24.6,7.0,606,15,1\n34,10.0,20.0,659,14,0\n46,9.7,9.9,552,22,1\n34,8.7,14.8,714,14,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 10.55\ntrain only: 10.00",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,14.7,10.5,798,6,0\n49,9.5,17.5,774,1,0\n22,18.3,11.9,775,2,0\n29,7.8,19.2,754,9,0\n23,,1.5,615,3,1\n55,6.8,7.1,623,21,1\n23,21.5,3.0,611,3,1\n27,6.5,2.1,708,7,0\n27,7.1,9.0,661,7,1\n56,17.2,15.8,742,3,0\n49,5.1,26.3,636,22,1\n58,14.2,4.0,564,2,1\n32,10.0,24.1,597,1,1\n46,13.5,8.1,655,1,0\n33,9.6,7.7,551,8,1\n24,11.1,5.6,807,4,0\n44,10.0,4.8,733,23,1\n57,12.3,7.7,555,1,1\n59,,15.3,663,12,1\n36,18.0,9.7,569,9,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The median of all rows also counts the test applicants' incomes; the training rows alone give a different fill value: all rows: 16.75, train only: 15.30. Only the second is fair to use."
+    },
+    {
+     "test": 1,
+     "why": "The median of all rows also counts the test applicants' incomes; the training rows alone give a different fill value: all rows: 13.55, train only: 15.30. Only the second is fair to use."
+    },
+    {
+     "test": 2,
+     "why": "The median of all rows also counts the test applicants' incomes; the training rows alone give a different fill value: all rows: 10.00, train only: 10.60. Only the second is fair to use."
+    }
+   ],
+   "hints": {
+    "idea": "A fill value is learnt from data. If it is learnt from all rows, the test rows helped make it: a small leak.",
+    "approach": "Split first. X[\"income_lakh\"].median() uses every row; X_train[\"income_lakh\"].median() only the training rows.",
+    "outline": "split; print(f\"all rows: {X['income_lakh'].median():.2f}\"); print(f\"train only: {X_train['income_lakh'].median():.2f}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv, take X and y.",
+     "Split with test_size=0.25 and random_state=42.",
+     "Work out the income median of X and of X_train.",
+     "Print both with 2 decimals."
+    ],
+    "why": "The two medians differ because the test applicants are in the first one. Filling with it lets test data into training. The fair fill value is the training median. O(n log n) for a median."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nprint(f\"all rows: {X['income_lakh'].median():.2f}\")\nprint(f\"train only: {X_train['income_lakh'].median():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"credit_score\"]]\ny = loans[\"defaulted\"]\n# split, then print the median income of all rows and of the training rows\n"
+   },
+   "mistake": {
+    "text": "Filling the missing incomes first (fillna with the median) and splitting afterwards.",
+    "why": "Then the fill value already used the test applicants. Split first, learn the median from X_train."
+   }
+  },
+  {
+   "id": "ml-2-7-q2",
+   "display": "2.7.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the repeated rows",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nSome flats were listed twice: the very same row appears more than once. Print two lines: repeated rows: <how many rows are copies of an earlier row> and rows after dropping: <rows left after drop_duplicates()>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n790,2,12,Station Road,32.6\n1780,4,14,Lake View,112.0\n790,2,12,Station Road,32.6\n1300,3,25,Lake View,74.4\n1020,2,9,Kaveri Nagar,60.7\n1300,3,25,Lake View,74.4\n1140,2,11,Mango Garden,66.2\n600,1,16,Kaveri Nagar,41.2\n1180,2,6,Kaveri Nagar,79.5\n1550,3,23,Kaveri Nagar,92.5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "repeated rows: 2\nrows after dropping: 8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n790,2,12,Station Road,32.6\n1780,4,14,Lake View,112.0\n790,2,12,Station Road,32.6\n1300,3,25,Lake View,74.4\n1020,2,9,Kaveri Nagar,60.7\n1300,3,25,Lake View,74.4\n1140,2,11,Mango Garden,66.2\n600,1,16,Kaveri Nagar,41.2\n1180,2,6,Kaveri Nagar,79.5\n1550,3,23,Kaveri Nagar,92.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "repeated rows: 3\nrows after dropping: 10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n640,1,2,Mango Garden,37.5\n640,1,2,Mango Garden,37.5\n640,1,2,Mango Garden,37.5\n1950,4,12,Lake View,124.2\n930,2,21,Lake View,52.0\n1690,3,17,Kaveri Nagar,106.7\n1940,4,14,Kaveri Nagar,120.0\n1770,3,22,Lake View,104.5\n1130,1,10,Kaveri Nagar,68.3\n930,2,21,Lake View,52.0\n1940,4,3,Mango Garden,125.0\n740,2,12,Kaveri Nagar,52.8\n590,2,23,Mango Garden,28.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "repeated rows: 1\nrows after dropping: 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n730,2,21,Mango Garden,36.9\n1760,4,6,Kaveri Nagar,115.4\n1220,2,4,Mango Garden,70.5\n890,1,18,Lake View,61.7\n1220,3,11,Station Road,66.8\n980,2,16,Mango Garden,52.9\n1440,3,21,Lake View,88.8\n730,2,21,Mango Garden,36.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "repeated rows: 4\nrows after dropping: 12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,4,7,Mango Garden,118.9\n1820,4,12,Kaveri Nagar,113.5\n1590,3,0,Kaveri Nagar,113.6\n1250,2,17,Kaveri Nagar,73.7\n580,1,12,Kaveri Nagar,41.6\n1320,3,3,Mango Garden,86.7\n680,2,21,Mango Garden,30.2\n1690,3,13,Station Road,92.5\n1320,3,3,Mango Garden,86.7\n1250,2,17,Kaveri Nagar,73.7\n1370,2,22,Station Road,76.5\n1250,2,17,Kaveri Nagar,73.7\n1270,3,21,Kaveri Nagar,76.1\n1350,4,20,Lake View,82.2\n1250,2,17,Kaveri Nagar,73.7\n1160,3,12,Mango Garden,64.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "repeated rows: 0\nrows after dropping: 9",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,2,2,Lake View,78.8\n1450,3,19,Station Road,78.1\n610,2,5,Lake View,53.8\n700,2,17,Lake View,42.2\n1290,2,8,Station Road,71.8\n1570,3,25,Kaveri Nagar,96.9\n1240,3,22,Lake View,80.1\n1000,2,0,Kaveri Nagar,59.4\n1450,2,25,Lake View,81.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "repeated rows: 2\nrows after dropping: 11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,16,Mango Garden,61.7\n1200,2,6,Kaveri Nagar,75.2\n1730,4,23,Lake View,108.2\n1020,2,23,Kaveri Nagar,61.2\n640,1,14,Lake View,45.6\n1730,3,23,Mango Garden,100.6\n600,1,22,Station Road,15.0\n750,2,15,Kaveri Nagar,44.2\n1090,2,23,Kaveri Nagar,59.2\n2000,4,13,Mango Garden,114.7\n1020,2,23,Kaveri Nagar,61.2\n1730,3,23,Mango Garden,100.6\n1940,3,18,Kaveri Nagar,118.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "duplicated() marks every row that is an exact copy of an earlier one; drop_duplicates() keeps the first of each: repeated rows: 2, rows after dropping: 8."
+    },
+    {
+     "test": 1,
+     "why": "duplicated() marks every row that is an exact copy of an earlier one; drop_duplicates() keeps the first of each: repeated rows: 3, rows after dropping: 10."
+    },
+    {
+     "test": 2,
+     "why": "duplicated() marks every row that is an exact copy of an earlier one; drop_duplicates() keeps the first of each: repeated rows: 1, rows after dropping: 7."
+    }
+   ],
+   "hints": {
+    "idea": "A repeated row can land in the training rows and its copy in the test rows; then the model is tested on a flat it has already seen.",
+    "approach": "flats.duplicated() is True for each copy of an earlier row; .sum() counts them. drop_duplicates() returns the table without the copies.",
+    "outline": "repeated = int(flats.duplicated().sum()); kept = flats.drop_duplicates(); print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "flats.duplicated().sum() counts the copies.",
+     "flats.drop_duplicates() keeps one of each.",
+     "Print the count and len of the kept table."
+    ],
+    "why": "Removing exact copies before splitting stops the same flat from sitting on both sides of the split. O(n) with hashing."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nrepeated = int(flats.duplicated().sum())\nkept = flats.drop_duplicates()\nprint(\"repeated rows:\", repeated)\nprint(\"rows after dropping:\", len(kept))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\n# count the repeated rows and the rows left after dropping them\n"
+   },
+   "mistake": {
+    "text": "Counting rows with a repeated area_sqft only.",
+    "why": "Two different flats can share an area. A copy is a row where every column matches: use duplicated() on the whole table."
+   }
+  },
+  {
+   "id": "ml-2-7-q3",
+   "display": "2.7.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Where did the scaler learn?",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned.\nSplit X = churn[[\"data_gb\"]] and y = churned with train_test_split(X, y, test_size=0.25, random_state=42). Fit one MinMaxScaler on all of X and another on X_train only. Print what each learnt, as whole numbers: all rows: min <data_min_> max <data_max_> and train only: min <data_min_> max <data_max_>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n2,1099,38,1,prepaid,0\n44,319,2,2,postpaid,0\n26,919,42,0,prepaid,1\n16,879,32,1,prepaid,0\n24,699,27,1,prepaid,0\n12,569,40,2,postpaid,1\n1,919,60,2,postpaid,1\n32,1159,32,1,postpaid,0\n70,559,47,1,postpaid,0\n13,479,38,0,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "all rows: min 2 max 60\ntrain only: min 27 max 60",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n2,1099,38,1,prepaid,0\n44,319,2,2,postpaid,0\n26,919,42,0,prepaid,1\n16,879,32,1,prepaid,0\n24,699,27,1,prepaid,0\n12,569,40,2,postpaid,1\n1,919,60,2,postpaid,1\n32,1159,32,1,postpaid,0\n70,559,47,1,postpaid,0\n13,479,38,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: min 4 max 56\ntrain only: min 4 max 43",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n25,719,47,0,prepaid,0\n61,519,4,0,postpaid,0\n60,629,4,0,prepaid,0\n5,349,43,0,postpaid,0\n37,469,29,0,postpaid,0\n48,659,25,2,postpaid,0\n48,1089,22,1,postpaid,0\n19,899,34,1,prepaid,0\n50,959,25,1,prepaid,0\n44,669,56,1,postpaid,0\n56,569,55,2,prepaid,0\n61,809,8,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: min 6 max 59\ntrain only: min 6 max 59",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n66,699,6,0,prepaid,0\n19,1019,39,0,postpaid,0\n37,549,31,0,postpaid,0\n47,1189,59,0,postpaid,0\n44,819,8,0,postpaid,0\n45,299,47,2,postpaid,1\n51,1059,20,1,prepaid,0\n6,469,46,1,postpaid,1\n38,939,19,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: min 1 max 59\ntrain only: min 1 max 45",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n38,639,21,1,prepaid,0\n26,739,45,2,prepaid,1\n24,489,27,0,postpaid,1\n16,1149,32,1,prepaid,0\n11,389,21,1,postpaid,0\n10,379,37,1,prepaid,1\n47,679,1,0,prepaid,0\n37,329,30,0,prepaid,1\n42,1069,40,2,prepaid,1\n41,889,59,0,postpaid,0\n51,1029,1,0,postpaid,0\n62,489,14,0,prepaid,0\n57,1049,54,1,postpaid,0\n46,449,21,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: min 6 max 55\ntrain only: min 6 max 52",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n41,809,55,1,postpaid,1\n31,1149,42,0,postpaid,0\n43,469,6,3,prepaid,1\n52,309,52,0,prepaid,0\n50,809,37,2,postpaid,0\n49,1069,55,2,postpaid,0\n28,499,6,2,prepaid,0\n17,499,10,0,prepaid,0\n19,659,49,1,prepaid,0\n13,1039,46,2,prepaid,1\n59,1049,39,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: min 1 max 58\ntrain only: min 2 max 58",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n69,709,15,0,prepaid,0\n45,909,1,0,postpaid,0\n30,449,6,0,postpaid,0\n29,619,44,0,prepaid,0\n70,1059,2,2,prepaid,0\n37,419,45,1,prepaid,0\n32,639,29,1,prepaid,0\n45,499,20,5,prepaid,1\n8,349,42,1,postpaid,1\n30,489,16,0,postpaid,0\n28,1099,32,1,prepaid,0\n64,829,6,1,prepaid,0\n22,719,58,0,prepaid,0\n8,319,12,0,prepaid,0\n4,349,19,0,prepaid,1\n2,949,29,2,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Fitted on all rows, the scaler's min and max can come from test customers. Fitted on the training rows, it only knows them: all rows: min 2 max 60; train only: min 27 max 60."
+    },
+    {
+     "test": 1,
+     "why": "Fitted on all rows, the scaler's min and max can come from test customers. Fitted on the training rows, it only knows them: all rows: min 4 max 56; train only: min 4 max 43."
+    },
+    {
+     "test": 2,
+     "why": "Fitted on all rows, the scaler's min and max can come from test customers. Fitted on the training rows, it only knows them: all rows: min 6 max 59; train only: min 6 max 59."
+    }
+   ],
+   "hints": {
+    "idea": "A scaler fitted on all rows has seen the test rows. Compare what it learnt with a scaler that saw only the training rows.",
+    "approach": "Split, then MinMaxScaler().fit(X) and MinMaxScaler().fit(X_train). data_min_[0] and data_max_[0] hold the learnt numbers.",
+    "outline": "leaky = MinMaxScaler().fit(X); fair = MinMaxScaler().fit(X_train); print(\"all rows: min\", int(leaky.data_min_[0]), \"max\", int(leaky.data_max_[0])) and the same for fair."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv, take X (data_gb) and y.",
+     "Split with random_state=42.",
+     "Fit one MinMaxScaler on X and one on X_train.",
+     "Print each scaler's data_min_ and data_max_ as whole numbers."
+    ],
+    "why": "When the smallest or largest customer sits in the test rows, the scaler fitted on all rows used test data. That is train-test contamination, and fitting on X_train avoids it. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import MinMaxScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"data_gb\"]]\ny = churn[\"churned\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nleaky = MinMaxScaler().fit(X)\nfair = MinMaxScaler().fit(X_train)\nprint(\"all rows: min\", int(leaky.data_min_[0]), \"max\", int(leaky.data_max_[0]))\nprint(\"train only: min\", int(fair.data_min_[0]), \"max\", int(fair.data_max_[0]))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import MinMaxScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"data_gb\"]]\ny = churn[\"churned\"]\n# split; fit one scaler on X and one on X_train; print what each learnt\n"
+   },
+   "mistake": {
+    "text": "Thinking it does not matter because only the scaling changed.",
+    "why": "Any number learnt from the test rows lets them shape training. It is small here but the habit causes big leaks elsewhere."
+   }
+  },
+  {
+   "id": "ml-2-7-q4",
+   "display": "2.7.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A fee paid after the sale",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nStamp duty is a fee paid when the sale is registered, 7% of the price. Add it: flats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07. Print the correlation (pandas .corr) of price_lakh with area_sqft and with stamp_duty_lakh: area_sqft: <r> and stamp_duty_lakh: <r>, with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,2,19,Station Road,73.9\n1490,3,25,Station Road,76.0\n1850,3,5,Kaveri Nagar,115.3\n1130,2,5,Station Road,53.7\n1500,3,19,Mango Garden,76.3\n880,2,1,Lake View,61.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: 0.86\nstamp_duty_lakh: 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,2,19,Station Road,73.9\n1490,3,25,Station Road,76.0\n1850,3,5,Kaveri Nagar,115.3\n1130,2,5,Station Road,53.7\n1500,3,19,Mango Garden,76.3\n880,2,1,Lake View,61.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.97\nstamp_duty_lakh: 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,10,Lake View,71.4\n1960,4,11,Kaveri Nagar,118.9\n1000,3,2,Kaveri Nagar,65.7\n1080,2,3,Kaveri Nagar,71.1\n1320,3,7,Station Road,72.7\n880,2,14,Station Road,43.8\n1300,2,7,Kaveri Nagar,81.0\n1870,4,25,Kaveri Nagar,107.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.98\nstamp_duty_lakh: 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,2,0,Mango Garden,46.3\n1920,4,18,Station Road,108.2\n1860,3,13,Lake View,115.6\n1000,2,2,Mango Garden,56.0\n1280,2,9,Mango Garden,65.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.97\nstamp_duty_lakh: 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1490,3,14,Mango Garden,90.9\n850,2,23,Mango Garden,44.0\n680,1,18,Lake View,48.4\n670,2,11,Station Road,36.4\n600,1,13,Station Road,22.4\n1650,3,1,Station Road,101.8\n1010,2,10,Lake View,59.6\n1610,3,20,Mango Garden,95.3\n800,2,18,Station Road,34.7\n1560,3,7,Station Road,82.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.98\nstamp_duty_lakh: 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n730,1,3,Mango Garden,45.9\n750,1,11,Mango Garden,51.5\n980,2,16,Station Road,51.6\n1440,4,17,Lake View,97.5\n1620,3,19,Lake View,97.8\n1740,4,17,Kaveri Nagar,107.5\n1820,3,17,Kaveri Nagar,115.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.95\nstamp_duty_lakh: 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1120,3,4,Lake View,79.5\n1210,3,0,Kaveri Nagar,80.2\n1390,2,21,Station Road,72.9\n1930,4,13,Mango Garden,118.0\n820,1,20,Mango Garden,47.7\n1260,2,19,Lake View,83.3\n860,1,9,Kaveri Nagar,49.7\n1080,2,0,Mango Garden,64.0\n1410,3,14,Kaveri Nagar,88.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Area is strongly linked to the price but not perfectly. Stamp duty is worked out from the price itself, so it matches it exactly: area_sqft: 0.86, stamp_duty_lakh: 1.00. A perfect match is a warning sign of leakage."
+    },
+    {
+     "test": 1,
+     "why": "Area is strongly linked to the price but not perfectly. Stamp duty is worked out from the price itself, so it matches it exactly: area_sqft: 0.97, stamp_duty_lakh: 1.00. A perfect match is a warning sign of leakage."
+    },
+    {
+     "test": 2,
+     "why": "Area is strongly linked to the price but not perfectly. Stamp duty is worked out from the price itself, so it matches it exactly: area_sqft: 0.98, stamp_duty_lakh: 1.00. A perfect match is a warning sign of leakage."
+    }
+   ],
+   "hints": {
+    "idea": "A feature made from the answer always matches the answer. Correlation shows it as 1.00.",
+    "approach": "Make the new column from price_lakh. Series.corr(other_series) gives the correlation of two columns.",
+    "outline": "flats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07; for col in [...]: print(f\"{col}: {flats['price_lakh'].corr(flats[col]):.2f}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Add stamp_duty_lakh as 7% of price_lakh.",
+     "Work out the correlation of price_lakh with area_sqft and with stamp_duty_lakh.",
+     "Print both with 2 decimals."
+    ],
+    "why": "A correlation of 1.00 (or very near) with the target is the classic sign of target leakage. Then ask: would I know this column before the price is set? Stamp duty, no. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nflats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07\nfor col in [\"area_sqft\", \"stamp_duty_lakh\"]:\n    r = flats[\"price_lakh\"].corr(flats[col])\n    print(f\"{col}: {r:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\n# add the stamp duty column, then print both correlations with the price\n"
+   },
+   "mistake": {
+    "text": "Keeping stamp_duty_lakh as a feature because it predicts so well.",
+    "why": "It is only known after the sale, when the price is already known. A seller asking for a price cannot give it to the model."
+   }
+  },
+  {
+   "id": "ml-2-7-q5",
+   "display": "2.7.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Twins across the split",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nSome rows are exact copies. Split the whole table with train_test_split(flats, test_size=0.3, random_state=42) and count the test rows that also appear (every column equal) in the training rows: test.merge(train.drop_duplicates()) keeps exactly those. Then drop the duplicates from flats, split again the same way and count again.\nPrint before: <count> and after: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,0,Mango Garden,126.0\n1630,4,12,Lake View,102.0\n740,2,2,Lake View,49.9\n890,2,25,Kaveri Nagar,51.7\n1800,4,8,Station Road,109.5\n1800,4,8,Station Road,109.5\n890,2,24,Lake View,51.3\n890,2,25,Kaveri Nagar,51.7\n570,1,4,Lake View,47.3\n1180,2,14,Station Road,63.9\n1800,4,8,Station Road,109.5\n890,2,24,Lake View,51.3\n1800,4,5,Lake View,120.7\n1160,3,4,Kaveri Nagar,68.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "before: 2\nafter: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,0,Mango Garden,126.0\n1630,4,12,Lake View,102.0\n740,2,2,Lake View,49.9\n890,2,25,Kaveri Nagar,51.7\n1800,4,8,Station Road,109.5\n1800,4,8,Station Road,109.5\n890,2,24,Lake View,51.3\n890,2,25,Kaveri Nagar,51.7\n570,1,4,Lake View,47.3\n1180,2,14,Station Road,63.9\n1800,4,8,Station Road,109.5\n890,2,24,Lake View,51.3\n1800,4,5,Lake View,120.7\n1160,3,4,Kaveri Nagar,68.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 1\nafter: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1120,2,17,Kaveri Nagar,73.9\n2000,4,12,Lake View,129.9\n1470,3,16,Kaveri Nagar,90.1\n930,2,14,Station Road,42.6\n1560,3,24,Kaveri Nagar,87.8\n1680,3,8,Lake View,108.9\n1170,3,23,Station Road,59.5\n1760,3,4,Kaveri Nagar,122.6\n1170,3,23,Station Road,59.5\n1830,3,24,Station Road,98.0\n1970,4,12,Lake View,119.3\n1020,2,23,Kaveri Nagar,55.6\n1170,3,23,Station Road,59.5\n1080,2,10,Mango Garden,57.3\n1970,4,12,Lake View,119.3\n1170,3,23,Station Road,59.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 3\nafter: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,3,6,Kaveri Nagar,111.2\n1690,4,24,Mango Garden,101.5\n2000,3,9,Kaveri Nagar,123.4\n1640,3,6,Kaveri Nagar,111.2\n1680,3,19,Lake View,101.2\n1830,4,24,Kaveri Nagar,117.0\n1640,3,6,Kaveri Nagar,111.2\n1810,4,14,Station Road,108.3\n1640,3,6,Kaveri Nagar,111.2\n1380,3,15,Mango Garden,76.6\n1980,4,6,Station Road,110.1\n1640,3,6,Kaveri Nagar,111.2\n820,1,23,Mango Garden,44.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 2\nafter: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,14,Station Road,92.6\n1670,3,18,Kaveri Nagar,100.1\n1830,4,22,Station Road,102.6\n630,2,16,Lake View,34.3\n1630,3,12,Mango Garden,97.9\n1950,4,6,Mango Garden,121.8\n1070,2,12,Mango Garden,62.0\n1070,2,12,Mango Garden,62.0\n1490,4,7,Mango Garden,95.6\n1670,3,8,Kaveri Nagar,111.7\n1070,2,12,Mango Garden,62.0\n1690,3,14,Station Road,92.6\n580,2,0,Lake View,40.5\n1290,3,10,Station Road,73.0\n680,1,10,Mango Garden,46.8\n690,1,25,Mango Garden,31.3\n960,2,24,Lake View,58.7\n1950,4,6,Mango Garden,121.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 1\nafter: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1840,4,17,Mango Garden,106.2\n1930,4,9,Station Road,114.7\n1840,4,17,Mango Garden,106.2\n1840,4,17,Mango Garden,106.2\n1130,3,4,Mango Garden,63.6\n1180,2,25,Station Road,57.1\n1840,4,17,Mango Garden,106.2\n1020,2,14,Lake View,67.4\n1840,4,21,Kaveri Nagar,111.7\n1730,3,18,Station Road,94.4\n730,1,19,Station Road,40.8\n1810,4,23,Kaveri Nagar,106.4\n1960,4,16,Station Road,112.4\n1470,2,25,Kaveri Nagar,92.7\n1020,2,14,Lake View,67.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 3\nafter: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,2,8,Kaveri Nagar,95.7\n1940,3,22,Mango Garden,115.0\n1820,4,23,Kaveri Nagar,110.8\n1310,3,10,Station Road,65.0\n950,1,5,Station Road,48.6\n1330,3,6,Kaveri Nagar,85.1\n1710,3,19,Kaveri Nagar,104.4\n1410,3,3,Kaveri Nagar,92.3\n1010,2,5,Kaveri Nagar,69.5\n1330,3,6,Kaveri Nagar,85.1\n1090,2,13,Kaveri Nagar,67.1\n1940,3,22,Mango Garden,115.0\n1940,3,22,Mango Garden,115.0\n1090,2,13,Kaveri Nagar,67.1\n820,1,14,Station Road,33.1\n860,1,12,Kaveri Nagar,53.3\n960,2,19,Lake View,62.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With the copies left in, some test flats have an identical twin in the training rows, so the model is tested on flats it has seen. before: 2; after drop_duplicates() and a new split, after: 0."
+    },
+    {
+     "test": 1,
+     "why": "With the copies left in, some test flats have an identical twin in the training rows, so the model is tested on flats it has seen. before: 1; after drop_duplicates() and a new split, after: 0."
+    },
+    {
+     "test": 2,
+     "why": "With the copies left in, some test flats have an identical twin in the training rows, so the model is tested on flats it has seen. before: 3; after drop_duplicates() and a new split, after: 0."
+    }
+   ],
+   "hints": {
+    "idea": "merge with no on= joins on every shared column, so a test row survives only if an identical row is in train.",
+    "approach": "Write a small function: split the table, return len(test.merge(train.drop_duplicates())). Call it on flats, then on flats.drop_duplicates().",
+    "outline": "def seen_in_train(table): train, test = train_test_split(...); return len(test.merge(train.drop_duplicates())); print(\"before:\", ...); print(\"after:\", ...)"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Split the table with test_size=0.3 and random_state=42.",
+     "Count the test rows that match a training row with test.merge(train.drop_duplicates()).",
+     "Do the same on flats.drop_duplicates() and print both counts."
+    ],
+    "why": "Duplicates are a quiet leak: a property site often has the same flat listed twice. Once the copies are gone, no test flat can have a twin in training. O(n) for the merge."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\n\ndef seen_in_train(table):\n    train, test = train_test_split(table, test_size=0.3, random_state=42)\n    return len(test.merge(train.drop_duplicates()))\n\nprint(\"before:\", seen_in_train(flats))\nprint(\"after:\", seen_in_train(flats.drop_duplicates()))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\n# split, count test rows that are also in train; drop duplicates, split, count again\n"
+   },
+   "mistake": {
+    "text": "Merging with train itself instead of train.drop_duplicates().",
+    "why": "If a test row matches two copies in train, the merge gives it twice and the count is too big."
+   }
+  },
+  {
+   "id": "ml-2-7-q6",
+   "display": "2.7.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Outside the training range",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month.\nSplit the whole table with train_test_split(customers, test_size=0.3, random_state=42). cols = [\"annual_income_lakh\", \"spend_score\"].\nFair: fit a MinMaxScaler on the training customers' two columns only and transform the test customers with it. For each column, count the test customers whose scaled value is below 0 or above 1, and print <column>: <count> outside.\nLeaky: fit another MinMaxScaler on ALL customers, transform the test customers, count the scaled test values (both columns together) below 0 or above 1, and print fitted on all rows: <count> outside.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,51,10.1,52,2\nC002,62,19.1,53,3\nC003,24,5.7,98,11\nC004,18,5.5,63,10\nC005,37,16.8,23,3\nC006,35,21.5,58,4\nC007,57,14.7,56,3\nC008,52,21.4,48,5\nC009,23,5.8,67,10\nC010,63,15.6,66,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "annual_income_lakh: 1 outside\nspend_score: 0 outside\nfitted on all rows: 0 outside",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,51,10.1,52,2\nC002,62,19.1,53,3\nC003,24,5.7,98,11\nC004,18,5.5,63,10\nC005,37,16.8,23,3\nC006,35,21.5,58,4\nC007,57,14.7,56,3\nC008,52,21.4,48,5\nC009,23,5.8,67,10\nC010,63,15.6,66,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "annual_income_lakh: 2 outside\nspend_score: 1 outside\nfitted on all rows: 0 outside",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,35,21.2,65,1\nC002,54,28.2,57,1\nC003,53,24.7,55,2\nC004,61,21.0,53,3\nC005,32,5.5,61,13\nC006,51,27.2,52,5\nC007,23,5.5,55,12\nC008,25,4.4,84,11\nC009,32,5.5,89,10\nC010,22,4.3,77,10\nC011,60,28.9,70,4\nC012,59,17.9,48,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "annual_income_lakh: 0 outside\nspend_score: 1 outside\nfitted on all rows: 0 outside",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,27.0,22,2\nC002,63,17.4,66,5\nC003,29,3.1,97,7\nC004,39,13.5,58,7\nC005,29,4.4,72,11\nC006,36,13.8,66,8\nC007,45,14.3,48,4\nC008,40,25.0,19,4\nC009,29,3.4,69,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "annual_income_lakh: 1 outside\nspend_score: 1 outside\nfitted on all rows: 0 outside",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,22,2.2,99,12\nC002,46,24.5,42,4\nC003,18,2.4,64,12\nC004,19,3.7,95,8\nC005,26,4.1,71,6\nC006,51,18.0,51,2\nC007,31,4.3,69,8\nC008,18,4.2,83,12\nC009,25,5.7,77,10\nC010,25,4.2,62,8\nC011,58,21.6,37,3\nC012,43,15.9,57,4\nC013,22,2.5,68,10\nC014,35,21.7,50,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "annual_income_lakh: 2 outside\nspend_score: 0 outside\nfitted on all rows: 0 outside",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,26,4.2,48,10\nC002,27,2.9,72,13\nC003,29,2.6,76,10\nC004,59,10.9,55,0\nC005,25,4.4,66,12\nC006,45,12.5,69,2\nC007,36,14.4,22,4\nC008,24,4.0,88,13\nC009,26,2.6,74,12\nC010,36,18.8,65,1\nC011,30,2.0,71,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "annual_income_lakh: 1 outside\nspend_score: 2 outside\nfitted on all rows: 0 outside",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,3.1,84,10\nC002,40,28.2,55,3\nC003,63,15.0,51,0\nC004,45,13.2,39,7\nC005,52,21.4,59,1\nC006,24,3.9,48,13\nC007,43,15.9,81,4\nC008,18,4.8,77,9\nC009,23,5.8,76,10\nC010,44,19.0,46,0\nC011,42,14.8,37,6\nC012,48,16.8,30,4\nC013,52,27.5,54,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fair scaler knows only the training customers' ranges, so a test customer beyond them lands outside 0 to 1: annual_income_lakh: 1 outside, spend_score: 0 outside. Fitted on all rows it has seen the test customers, so nothing ever falls outside: fitted on all rows: 0 outside."
+    },
+    {
+     "test": 1,
+     "why": "The fair scaler knows only the training customers' ranges, so a test customer beyond them lands outside 0 to 1: annual_income_lakh: 2 outside, spend_score: 1 outside. Fitted on all rows it has seen the test customers, so nothing ever falls outside: fitted on all rows: 0 outside."
+    },
+    {
+     "test": 2,
+     "why": "The fair scaler knows only the training customers' ranges, so a test customer beyond them lands outside 0 to 1: annual_income_lakh: 0 outside, spend_score: 1 outside. Fitted on all rows it has seen the test customers, so nothing ever falls outside: fitted on all rows: 0 outside."
+    }
+   ],
+   "hints": {
+    "idea": "If no test value ever falls outside 0 to 1, the test rows probably helped set the min and max. Fitted on training rows only, some can fall outside.",
+    "approach": "train_test_split on a whole table gives two tables. Fit on train[cols]; transform test[cols]; column k of the result is cols[k]. Then fit a second scaler on customers[cols] and count again.",
+    "outline": "scaled = fair.transform(test[cols]); for k, col in enumerate(cols): count (scaled[:, k] < 0) | (scaled[:, k] > 1); then the same count on the all-rows scaler's output."
+   },
+   "tutorial": {
+    "steps": [
+     "Read customers.csv and split the whole table (test_size=0.3, random_state=42).",
+     "Fit a MinMaxScaler on the training customers' two columns and transform the test customers.",
+     "Count, per column, the values below 0 or above 1 and print them.",
+     "Fit a second scaler on all customers, transform the test customers, count again and print it."
+    ],
+    "why": "Values outside 0 to 1 are not an error; they show the test rows were kept out of fitting, as new customers would be. The leaky scaler always gives 0, because it already saw every test value. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import MinMaxScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\ncols = [\"annual_income_lakh\", \"spend_score\"]\ntrain, test = train_test_split(customers, test_size=0.3, random_state=42)\n\nfair = MinMaxScaler().fit(train[cols])\nscaled = fair.transform(test[cols])\nfor k, col in enumerate(cols):\n    outside = int(((scaled[:, k] < 0) | (scaled[:, k] > 1)).sum())\n    print(f\"{col}: {outside} outside\")\n\nleaky = MinMaxScaler().fit(customers[cols])\nscaled_all = leaky.transform(test[cols])\noutside_all = int(((scaled_all < 0) | (scaled_all > 1)).sum())\nprint(f\"fitted on all rows: {outside_all} outside\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import MinMaxScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\ncols = [\"annual_income_lakh\", \"spend_score\"]\ntrain, test = train_test_split(customers, test_size=0.3, random_state=42)\n# fair: fit on train, count test values outside 0..1 per column; leaky: fit on all rows, count again\n"
+   },
+   "mistake": {
+    "text": "Fitting the scaler on all customers so every value fits inside 0 to 1.",
+    "why": "That hides the truth and uses test data to prepare it. Fit on the training customers and accept values outside 0 to 1."
+   }
+  },
+  {
+   "id": "ml-2-7-q7",
+   "display": "2.7.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Too good to be true",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nAdd flats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07 (a fee paid after the sale). X = flats[[\"area_sqft\", \"stamp_duty_lakh\"]], y = price_lakh; split with train_test_split(X, y, test_size=0.25, random_state=42).\nFit LinearRegression() twice on the training rows: once on area_sqft only, once on both columns. For each, the average test error is np.mean(np.abs(predictions - y_test)).\nPrint area only: <error> lakh and with stamp duty: <error> lakh (exactly 2 decimals), then leak: yes if the second error is below 0.01, else leak: no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,24,Station Road,79.9\n1770,4,1,Mango Garden,106.9\n1370,3,4,Station Road,82.9\n980,2,3,Station Road,55.5\n600,1,10,Station Road,21.9\n1530,3,18,Station Road,71.8\n980,3,23,Lake View,56.7\n740,2,18,Kaveri Nagar,42.2\n1970,4,6,Station Road,119.1\n1750,4,13,Kaveri Nagar,112.9\n590,2,2,Mango Garden,42.5\n1910,4,16,Lake View,119.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area only: 11.49 lakh\nwith stamp duty: 0.00 lakh\nleak: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,24,Station Road,79.9\n1770,4,1,Mango Garden,106.9\n1370,3,4,Station Road,82.9\n980,2,3,Station Road,55.5\n600,1,10,Station Road,21.9\n1530,3,18,Station Road,71.8\n980,3,23,Lake View,56.7\n740,2,18,Kaveri Nagar,42.2\n1970,4,6,Station Road,119.1\n1750,4,13,Kaveri Nagar,112.9\n590,2,2,Mango Garden,42.5\n1910,4,16,Lake View,119.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only: 6.08 lakh\nwith stamp duty: 0.00 lakh\nleak: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1900,3,4,Kaveri Nagar,125.6\n1120,3,16,Kaveri Nagar,66.9\n1050,2,0,Kaveri Nagar,73.9\n1020,2,16,Station Road,55.6\n1370,3,10,Kaveri Nagar,91.7\n1420,3,3,Mango Garden,89.8\n1430,3,10,Lake View,95.0\n1880,4,25,Station Road,102.5\n920,2,6,Station Road,47.3\n860,2,23,Kaveri Nagar,53.1\n720,2,0,Kaveri Nagar,43.5\n730,1,11,Kaveri Nagar,47.3\n1300,3,16,Lake View,82.9\n730,1,3,Kaveri Nagar,51.6\n1560,3,11,Station Road,88.0\n940,2,4,Lake View,59.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only: 7.20 lakh\nwith stamp duty: 0.00 lakh\nleak: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,15,Mango Garden,91.2\n1250,2,1,Kaveri Nagar,76.4\n1370,3,21,Station Road,70.4\n1870,3,24,Mango Garden,106.7\n860,1,12,Lake View,50.9\n1270,3,19,Station Road,63.7\n760,2,1,Kaveri Nagar,50.1\n1110,3,23,Lake View,71.3\n1340,2,10,Lake View,85.0\n1260,2,23,Mango Garden,69.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only: 6.67 lakh\nwith stamp duty: 0.00 lakh\nleak: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,2,18,Station Road,80.5\n570,1,18,Mango Garden,35.2\n1450,3,21,Mango Garden,84.6\n1990,4,6,Lake View,133.3\n1450,3,19,Kaveri Nagar,84.9\n1180,2,24,Mango Garden,66.7\n860,2,7,Kaveri Nagar,56.5\n1910,4,15,Lake View,125.7\n1180,2,19,Kaveri Nagar,69.6\n1590,3,25,Mango Garden,91.5\n1560,3,2,Lake View,102.9\n680,2,16,Lake View,38.8\n1150,2,4,Lake View,78.2\n1270,2,16,Kaveri Nagar,77.7\n1400,3,11,Lake View,91.6\n1860,4,13,Mango Garden,108.1\n1960,4,1,Lake View,133.3\n1890,4,4,Kaveri Nagar,117.6\n1350,3,7,Lake View,93.7\n1240,2,7,Mango Garden,73.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only: 6.31 lakh\nwith stamp duty: 0.00 lakh\nleak: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,4,Mango Garden,66.5\n1360,3,8,Station Road,78.4\n1670,4,25,Lake View,96.9\n980,3,23,Mango Garden,52.6\n1040,2,12,Lake View,62.5\n1550,3,4,Lake View,103.1\n1020,1,22,Kaveri Nagar,61.3\n1150,2,19,Lake View,72.2\n1110,2,19,Mango Garden,59.2\n830,2,12,Lake View,54.3\n870,2,12,Mango Garden,53.1\n1200,2,2,Kaveri Nagar,79.0\n600,2,24,Mango Garden,26.6\n1380,3,18,Lake View,86.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only: 3.86 lakh\nwith stamp duty: 0.00 lakh\nleak: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1880,4,3,Station Road,116.4\n1730,3,9,Kaveri Nagar,103.9\n1850,4,17,Kaveri Nagar,112.7\n1950,4,23,Lake View,124.3\n1360,3,4,Mango Garden,91.2\n1970,4,20,Lake View,123.8\n890,2,25,Mango Garden,47.2\n760,2,9,Lake View,49.6\n1200,3,15,Kaveri Nagar,81.0\n1060,2,25,Mango Garden,56.7\n1490,3,16,Station Road,77.2\n1450,3,18,Station Road,77.4\n800,1,21,Kaveri Nagar,42.9\n1470,3,12,Kaveri Nagar,89.6\n1010,2,12,Kaveri Nagar,62.7\n1660,4,5,Lake View,110.0\n1710,4,17,Lake View,111.8\n730,1,0,Mango Garden,50.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With stamp duty the model just multiplies it back into the price, so the test error is almost 0. That is not skill: the column carries the answer. area only: 11.49 lakh; with stamp duty: 0.00 lakh; leak: yes."
+    },
+    {
+     "test": 1,
+     "why": "With stamp duty the model just multiplies it back into the price, so the test error is almost 0. That is not skill: the column carries the answer. area only: 6.08 lakh; with stamp duty: 0.00 lakh; leak: yes."
+    },
+    {
+     "test": 2,
+     "why": "With stamp duty the model just multiplies it back into the price, so the test error is almost 0. That is not skill: the column carries the answer. area only: 7.20 lakh; with stamp duty: 0.00 lakh; leak: yes."
+    }
+   ],
+   "hints": {
+    "idea": "A test score that is almost perfect should make you suspicious, not happy. Check whether a feature contains the answer.",
+    "approach": "Split once. Fit one LinearRegression on X_train[[\"area_sqft\"]] and one on X_train. Predict the matching test columns and take the mean absolute difference.",
+    "outline": "honest = LinearRegression().fit(X_train[[\"area_sqft\"]], y_train); leaky = LinearRegression().fit(X_train, y_train); compare their average test errors; leak: yes if the leaky one is below 0.01."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and add stamp_duty_lakh.",
+     "Take X (two columns) and y; split with random_state=42.",
+     "Fit LinearRegression on the area only; work out its average test error.",
+     "Fit LinearRegression on both columns; work out its average test error.",
+     "Print both errors and leak: yes or no."
+    ],
+    "why": "Target leakage gives a beautiful test score that disappears in real use, because the leaky column is not there when a seller asks for a price. O(n) per fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nflats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07\nX = flats[[\"area_sqft\", \"stamp_duty_lakh\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nhonest = LinearRegression().fit(X_train[[\"area_sqft\"]], y_train)\nerr_honest = np.mean(np.abs(honest.predict(X_test[[\"area_sqft\"]]) - y_test))\nleaky = LinearRegression().fit(X_train, y_train)\nerr_leaky = np.mean(np.abs(leaky.predict(X_test) - y_test))\nprint(f\"area only: {err_honest:.2f} lakh\")\nprint(f\"with stamp duty: {err_leaky:.2f} lakh\")\nprint(\"leak:\", \"yes\" if err_leaky < 0.01 else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nflats[\"stamp_duty_lakh\"] = flats[\"price_lakh\"] * 0.07\nX = flats[[\"area_sqft\", \"stamp_duty_lakh\"]]\ny = flats[\"price_lakh\"]\n# split; fit on area only and on both columns; compare the test errors\n"
+   },
+   "mistake": {
+    "text": "Reporting the 0.00 error as the model's quality.",
+    "why": "The model will never have stamp duty for an unsold flat. The honest number is the area-only error."
+   }
+  },
+  {
+   "id": "ml-2-7-q8",
+   "display": "2.7.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Leaky fill, fair fill",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nSome ages are missing. X = flats[[\"area_sqft\", \"age_years\"]], y = price_lakh; split with train_test_split(X, y, test_size=0.25, random_state=42).\nLeaky: fit SimpleImputer(strategy=\"median\") on all of X, transform X_train and X_test with it, then fit LinearRegression on the filled training rows.\nFair: Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"model\", LinearRegression())]) fitted on X_train.\nPrint four lines, all with exactly 2 decimals: leaky median: <age median it used>, fair median: <age median it used>, leaky error: <average test error>, fair error: <average test error> (np.mean(np.abs(predictions - y_test))).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,7,Mango Garden,111.8\n1570,3,,Mango Garden,99.4\n1950,4,2,Kaveri Nagar,124.3\n690,1,15,Station Road,22.1\n930,2,17,Mango Garden,59.5\n580,1,4,Station Road,35.4\n1700,3,8,Lake View,103.9\n1730,3,6,Kaveri Nagar,111.4\n1990,3,,Kaveri Nagar,125.7\n1060,2,16,Lake View,64.1\n600,2,,Station Road,20.3\n720,1,22,Lake View,35.2\n900,2,14,Lake View,49.3\n550,2,11,Station Road,26.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "leaky median: 11.00\nfair median: 8.00\nleaky error: 3.13\nfair error: 2.67",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,7,Mango Garden,111.8\n1570,3,,Mango Garden,99.4\n1950,4,2,Kaveri Nagar,124.3\n690,1,15,Station Road,22.1\n930,2,17,Mango Garden,59.5\n580,1,4,Station Road,35.4\n1700,3,8,Lake View,103.9\n1730,3,6,Kaveri Nagar,111.4\n1990,3,,Kaveri Nagar,125.7\n1060,2,16,Lake View,64.1\n600,2,,Station Road,20.3\n720,1,22,Lake View,35.2\n900,2,14,Lake View,49.3\n550,2,11,Station Road,26.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky median: 11.00\nfair median: 8.00\nleaky error: 2.89\nfair error: 3.02",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1600,3,,Mango Garden,95.7\n560,1,18,Lake View,31.3\n750,2,17,Kaveri Nagar,44.9\n1750,3,22,Lake View,110.7\n590,1,8,Mango Garden,36.3\n1340,2,24,Station Road,71.9\n710,2,8,Mango Garden,42.1\n1020,3,4,Lake View,68.5\n930,1,,Kaveri Nagar,60.5\n1620,4,24,Mango Garden,89.8\n670,1,2,Mango Garden,47.4\n730,1,8,Kaveri Nagar,49.2\n1180,3,8,Mango Garden,81.1\n1440,3,,Mango Garden,83.2\n1070,2,21,Station Road,58.2\n1020,2,11,Station Road,46.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky median: 17.00\nfair median: 14.00\nleaky error: 7.39\nfair error: 7.27",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,24,Lake View,58.1\n800,1,21,Mango Garden,45.5\n1350,3,14,Station Road,65.5\n1260,3,6,Station Road,67.0\n1590,3,1,Kaveri Nagar,101.5\n1970,3,24,Lake View,124.0\n1030,3,,Station Road,50.6\n1790,4,17,Mango Garden,108.1\n1070,2,6,Lake View,64.8\n900,1,20,Mango Garden,44.5\n1790,3,,Lake View,122.8\n1950,4,,Lake View,119.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky median: 14.00\nfair median: 13.00\nleaky error: 5.67\nfair error: 5.89",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1710,3,21,Lake View,102.5\n910,2,25,Station Road,38.9\n640,1,19,Lake View,36.0\n1510,2,1,Lake View,101.4\n900,2,0,Kaveri Nagar,60.5\n1410,2,21,Station Road,66.5\n1590,3,8,Lake View,98.9\n1830,4,13,Kaveri Nagar,111.5\n1490,3,,Kaveri Nagar,85.4\n1770,3,10,Kaveri Nagar,115.6\n1950,4,25,Mango Garden,113.3\n1850,3,,Station Road,100.9\n670,1,24,Kaveri Nagar,40.4\n760,2,25,Station Road,23.0\n640,2,,Kaveri Nagar,36.1\n1100,2,14,Mango Garden,61.8\n1840,4,13,Lake View,121.4\n550,1,6,Kaveri Nagar,39.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky median: 12.00\nfair median: 14.00\nleaky error: 3.55\nfair error: 3.43",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1170,3,,Lake View,70.9\n1120,3,,Mango Garden,65.6\n1440,4,2,Lake View,91.6\n1020,3,11,Kaveri Nagar,61.0\n640,1,6,Lake View,33.9\n2000,4,12,Station Road,112.1\n1190,2,20,Lake View,73.8\n1870,4,14,Kaveri Nagar,116.0\n1210,3,5,Kaveri Nagar,70.3\n1740,4,5,Mango Garden,106.5\n1110,2,16,Kaveri Nagar,70.0\n580,1,24,Station Road,24.6\n1140,3,4,Mango Garden,72.2\n1440,3,21,Lake View,89.7\n1670,3,17,Station Road,89.9\n1950,4,2,Lake View,122.2\n1600,3,17,Kaveri Nagar,99.1\n1990,4,,Station Road,109.8\n1180,2,4,Kaveri Nagar,74.8\n1080,2,15,Mango Garden,56.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky median: 10.50\nfair median: 10.00\nleaky error: 8.77\nfair error: 8.81",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,6,Lake View,38.7\n1160,3,,Station Road,59.7\n1510,3,23,Mango Garden,90.6\n1400,3,18,Station Road,72.9\n1550,3,23,Station Road,78.0\n580,1,5,Mango Garden,33.7\n1120,2,,Mango Garden,64.0\n1780,4,10,Kaveri Nagar,115.3\n1950,4,5,Mango Garden,119.1\n700,1,24,Lake View,43.6\n1860,3,14,Lake View,115.4\n1080,2,11,Mango Garden,68.7\n1220,3,5,Mango Garden,78.6\n570,1,,Kaveri Nagar,31.4\n1810,4,1,Mango Garden,117.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The leaky imputer learnt its median from all flats, test ones included; the fair pipeline learnt it from the training flats: leaky median: 11.00, fair median: 8.00. The errors: leaky error: 3.13, fair error: 2.67."
+    },
+    {
+     "test": 1,
+     "why": "The leaky imputer learnt its median from all flats, test ones included; the fair pipeline learnt it from the training flats: leaky median: 11.00, fair median: 8.00. The errors: leaky error: 2.89, fair error: 3.02."
+    },
+    {
+     "test": 2,
+     "why": "The leaky imputer learnt its median from all flats, test ones included; the fair pipeline learnt it from the training flats: leaky median: 17.00, fair median: 14.00. The errors: leaky error: 7.39, fair error: 7.27."
+    }
+   ],
+   "hints": {
+    "idea": "The only difference between the two is which rows the imputer learns its median from.",
+    "approach": "Leaky: SimpleImputer(strategy=\"median\").fit(X), then transform both sets. Fair: a Pipeline of the imputer and the model, fitted on X_train. statistics_[1] is the age median.",
+    "outline": "imp = SimpleImputer(...).fit(X); leaky = LinearRegression().fit(imp.transform(X_train), y_train); fair = Pipeline([...]).fit(X_train, y_train); print the two medians and the two errors."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, take X and y, split with random_state=42.",
+     "Leaky: fit the imputer on all of X; fill both sets; fit the model; work out the test error.",
+     "Fair: fit the Pipeline (imputer, model) on X_train; work out the test error.",
+     "Print both medians (statistics_[1]) and both errors with 2 decimals."
+    ],
+    "why": "Here the leak is small, but it is real: the test flats' ages helped choose the fill value. On big pipelines with many such steps the leaks add up. A pipeline fitted on X_train makes the fair way the easy way. O(n) per fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nimp = SimpleImputer(strategy=\"median\").fit(X)\nleaky = LinearRegression().fit(imp.transform(X_train), y_train)\nleaky_err = np.mean(np.abs(leaky.predict(imp.transform(X_test)) - y_test))\n\nfair = Pipeline([\n    (\"impute\", SimpleImputer(strategy=\"median\")),\n    (\"model\", LinearRegression()),\n])\nfair.fit(X_train, y_train)\nfair_err = np.mean(np.abs(fair.predict(X_test) - y_test))\n\nprint(f\"leaky median: {imp.statistics_[1]:.2f}\")\nprint(f\"fair median: {fair.named_steps['impute'].statistics_[1]:.2f}\")\nprint(f\"leaky error: {leaky_err:.2f}\")\nprint(f\"fair error: {fair_err:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# split; the leaky way (imputer fitted on all X) and the fair way (a pipeline fitted on X_train)\n"
+   },
+   "mistake": {
+    "text": "Thinking a leak is fine because the two errors are close.",
+    "why": "A leaked score is not a measurement of new data any more. The size of the gap changes from dataset to dataset; the rule does not."
+   }
+  },
+  {
+   "id": "ml-2-7-q9",
+   "display": "2.7.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Leaky or fair, over five splits",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nSome ages are missing. X = flats[[\"area_sqft\", \"age_years\"]], y = price_lakh. Repeat for random_state 0, 1, 2, 3 and 4: split with train_test_split(X, y, test_size=0.25, random_state=<that number>), then score two ways:\nLeaky: fit SimpleImputer(strategy=\"median\") on all of X, transform X_train and X_test, fit LinearRegression on the filled training rows.\nFair: Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"model\", LinearRegression())]) fitted on X_train.\nThe test error is np.mean(np.abs(predictions - y_test)). Print one line per split: split <n>: leaky <error> fair <error>. Then leaky lower in: <count> of 5 and average gap: <mean of (fair - leaky) over the 5 splits>. Decimals: exactly 2.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1710,3,8,Station Road,95.5\n640,1,21,Mango Garden,31.8\n1700,4,0,Lake View,105.7\n1290,2,15,Station Road,77.2\n800,2,24,Kaveri Nagar,47.7\n650,1,12,Kaveri Nagar,38.8\n1520,4,,Station Road,93.7\n1980,4,12,Mango Garden,127.7\n1980,4,4,Station Road,115.5\n1350,3,4,Station Road,75.5\n1490,3,,Kaveri Nagar,98.6\n1860,4,,Lake View,118.1\n1920,4,22,Lake View,119.9\n1900,4,17,Station Road,106.0\n910,2,2,Lake View,63.5\n590,1,6,Lake View,47.7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "split 0: leaky 6.92 fair 6.92\nsplit 1: leaky 4.72 fair 4.31\nsplit 2: leaky 5.62 fair 6.80\nsplit 3: leaky 10.03 fair 8.35\nsplit 4: leaky 4.79 fair 4.72\nleaky lower in: 1 of 5\naverage gap: -0.20",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1710,3,8,Station Road,95.5\n640,1,21,Mango Garden,31.8\n1700,4,0,Lake View,105.7\n1290,2,15,Station Road,77.2\n800,2,24,Kaveri Nagar,47.7\n650,1,12,Kaveri Nagar,38.8\n1520,4,,Station Road,93.7\n1980,4,12,Mango Garden,127.7\n1980,4,4,Station Road,115.5\n1350,3,4,Station Road,75.5\n1490,3,,Kaveri Nagar,98.6\n1860,4,,Lake View,118.1\n1920,4,22,Lake View,119.9\n1900,4,17,Station Road,106.0\n910,2,2,Lake View,63.5\n590,1,6,Lake View,47.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split 0: leaky 8.48 fair 8.48\nsplit 1: leaky 6.83 fair 6.83\nsplit 2: leaky 7.58 fair 7.48\nsplit 3: leaky 6.62 fair 7.34\nsplit 4: leaky 8.39 fair 8.25\nleaky lower in: 1 of 5\naverage gap: 0.10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,3,20,Kaveri Nagar,112.8\n1630,3,3,Kaveri Nagar,107.7\n1040,2,13,Kaveri Nagar,64.9\n1350,2,20,Station Road,69.9\n1520,3,8,Lake View,104.3\n1870,3,,Kaveri Nagar,121.0\n610,1,,Kaveri Nagar,44.8\n1950,4,21,Mango Garden,123.6\n1560,3,20,Mango Garden,88.3\n1750,4,9,Lake View,117.1\n790,1,5,Station Road,34.7\n980,2,23,Station Road,52.0\n620,1,19,Lake View,43.1\n1460,3,,Mango Garden,91.2\n770,2,5,Kaveri Nagar,56.3\n1620,3,8,Mango Garden,103.5\n1820,3,15,Mango Garden,109.5\n1060,2,15,Kaveri Nagar,71.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split 0: leaky 9.82 fair 9.51\nsplit 1: leaky 6.65 fair 6.65\nsplit 2: leaky 5.63 fair 5.59\nsplit 3: leaky 5.07 fair 5.12\nsplit 4: leaky 6.32 fair 6.40\nleaky lower in: 2 of 5\naverage gap: -0.04",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1570,3,8,Station Road,85.2\n1100,2,,Kaveri Nagar,72.1\n1280,2,12,Station Road,78.2\n730,2,25,Lake View,39.7\n1510,4,19,Station Road,85.8\n1150,2,17,Lake View,72.6\n560,1,2,Station Road,27.1\n1510,2,25,Station Road,84.3\n1060,2,,Station Road,55.0\n1750,4,,Station Road,101.2\n980,2,18,Lake View,65.9\n1580,3,16,Lake View,100.5\n1480,3,22,Station Road,80.8\n1350,3,20,Kaveri Nagar,74.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split 0: leaky 4.95 fair 5.38\nsplit 1: leaky 7.62 fair 7.62\nsplit 2: leaky 3.94 fair 3.85\nsplit 3: leaky 5.43 fair 5.43\nsplit 4: leaky 5.00 fair 5.07\nleaky lower in: 2 of 5\naverage gap: 0.08",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2000,4,0,Kaveri Nagar,134.6\n760,1,8,Mango Garden,48.3\n810,2,,Kaveri Nagar,53.1\n690,2,22,Mango Garden,32.6\n1530,3,23,Kaveri Nagar,90.1\n1190,2,23,Mango Garden,60.7\n1230,2,13,Station Road,60.2\n1710,3,16,Station Road,92.7\n1510,3,16,Lake View,93.0\n550,1,25,Station Road,25.0\n1410,2,,Mango Garden,91.3\n1720,3,,Mango Garden,102.3\n1990,4,14,Kaveri Nagar,122.7\n1310,3,18,Kaveri Nagar,81.5\n1210,3,0,Lake View,77.5\n720,1,19,Mango Garden,33.4\n810,1,19,Station Road,36.4\n1130,3,19,Lake View,68.9\n1110,2,6,Lake View,74.3\n1050,2,10,Kaveri Nagar,65.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split 0: leaky 3.62 fair 3.62\nsplit 1: leaky 5.81 fair 5.43\nsplit 2: leaky 4.44 fair 4.09\nsplit 3: leaky 4.07 fair 3.99\nsplit 4: leaky 6.76 fair 6.84\nleaky lower in: 1 of 5\naverage gap: -0.14",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,23,Lake View,45.5\n1960,4,18,Station Road,112.4\n1060,2,24,Lake View,58.6\n580,1,,Lake View,31.1\n1170,3,24,Mango Garden,66.0\n1870,3,21,Station Road,100.3\n1590,3,23,Kaveri Nagar,94.1\n880,2,5,Lake View,59.6\n920,2,12,Mango Garden,52.4\n1140,2,5,Kaveri Nagar,69.6\n570,1,1,Mango Garden,43.1\n1010,2,10,Lake View,77.5\n1790,4,,Kaveri Nagar,107.9\n1410,3,10,Station Road,76.3\n600,2,19,Kaveri Nagar,38.5\n1380,2,4,Lake View,87.7\n1000,2,0,Station Road,61.2\n1100,3,3,Lake View,71.5\n1660,4,23,Station Road,87.9\n1820,4,,Station Road,106.4\n1180,3,18,Kaveri Nagar,73.8\n1130,3,10,Lake View,73.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split 0: leaky 8.51 fair 8.45\nsplit 1: leaky 8.61 fair 8.44\nsplit 2: leaky 9.08 fair 9.13\nsplit 3: leaky 7.18 fair 7.20\nsplit 4: leaky 6.29 fair 6.35\nleaky lower in: 3 of 5\naverage gap: -0.02",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n560,1,10,Station Road,23.2\n1470,3,4,Lake View,101.6\n790,2,0,Station Road,38.6\n680,2,12,Mango Garden,41.6\n860,1,4,Kaveri Nagar,63.8\n1050,3,21,Station Road,47.6\n1480,3,20,Lake View,90.5\n900,1,,Lake View,59.3\n1310,3,15,Station Road,70.2\n1840,4,0,Lake View,122.3\n900,1,14,Lake View,53.0\n580,2,,Lake View,36.2\n750,1,23,Kaveri Nagar,43.8\n1820,4,20,Station Road,96.1\n1920,4,13,Station Road,106.2\n1290,3,7,Kaveri Nagar,84.3\n1780,4,,Station Road,106.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each split gives its own pair of errors, some up, some down; a single split can make the leaky way look better or worse by luck. split 0: leaky 6.92 fair 6.92, split 1: leaky 4.72 fair 4.31; then leaky lower in: 1 of 5, average gap: -0.20."
+    },
+    {
+     "test": 1,
+     "why": "Each split gives its own pair of errors, some up, some down; a single split can make the leaky way look better or worse by luck. split 0: leaky 8.48 fair 8.48, split 1: leaky 6.83 fair 6.83; then leaky lower in: 1 of 5, average gap: 0.10."
+    },
+    {
+     "test": 2,
+     "why": "Each split gives its own pair of errors, some up, some down; a single split can make the leaky way look better or worse by luck. split 0: leaky 9.82 fair 9.51, split 1: leaky 6.65 fair 6.65; then leaky lower in: 2 of 5, average gap: -0.04."
+    }
+   ],
+   "hints": {
+    "idea": "One split is one roll of the dice. Repeating the comparison over several splits shows whether the leak changes the score, and in which direction, more reliably.",
+    "approach": "The leaky imputer is fitted once on all of X. Inside a loop over random_state 0 to 4, split, score both ways, print the line, count when leaky is lower and keep fair - leaky in a list.",
+    "outline": "leaky_imputer = SimpleImputer(...).fit(X); for seed in range(5): split; leaky model on filled rows; fair Pipeline on X_train; print; count; gaps.append(fair_err - leaky_err); then print the count and np.mean(gaps)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, take X and y, and fit the leaky imputer on all of X.",
+     "Loop over random_state 0 to 4 and split each time.",
+     "Leaky: fill both sets with the leaky imputer, fit LinearRegression, work out the test error.",
+     "Fair: fit the imputer-and-model Pipeline on X_train, work out the test error; print the split's line.",
+     "Count the splits where leaky is lower and print the mean of fair - leaky."
+    ],
+    "why": "A leak does not always make one score better, but it means the test rows shaped training, so the score no longer measures new data. Comparing over several splits is the start of cross-validation (11.1). O(n) per fit, five times."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nleaky_imputer = SimpleImputer(strategy=\"median\").fit(X)\n\ngaps = []\nlower = 0\nfor seed in range(5):\n    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=seed)\n    leaky = LinearRegression().fit(leaky_imputer.transform(X_train), y_train)\n    leaky_err = np.mean(np.abs(leaky.predict(leaky_imputer.transform(X_test)) - y_test))\n    fair = Pipeline([\n        (\"impute\", SimpleImputer(strategy=\"median\")),\n        (\"model\", LinearRegression()),\n    ])\n    fair.fit(X_train, y_train)\n    fair_err = np.mean(np.abs(fair.predict(X_test) - y_test))\n    print(f\"split {seed}: leaky {leaky_err:.2f} fair {fair_err:.2f}\")\n    if leaky_err < fair_err:\n        lower += 1\n    gaps.append(fair_err - leaky_err)\nprint(\"leaky lower in:\", lower, \"of 5\")\nprint(f\"average gap: {np.mean(gaps):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# for random_state 0 to 4: split; score the leaky way and the fair way; then the count and the average gap\n"
+   },
+   "mistake": {
+    "text": "Fitting the leaky imputer again inside the loop on X_train.",
+    "why": "Then it is the fair way twice. The leaky version must learn its median from all of X, test rows included."
+   }
+  },
+  {
+   "id": "ml-2-7-q10",
+   "display": "2.7.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "An honest test score",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe file has repeated rows and some missing ages. Do it the honest way:\n1. drop_duplicates();\n2. X = the four feature columns, y = price_lakh; split with train_test_split(X, y, test_size=0.25, random_state=42);\n3. a Pipeline: (\"prep\", ColumnTransformer([(\"num\", Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())]), [\"area_sqft\", \"bedrooms\", \"age_years\"]), (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])) then (\"model\", LinearRegression()), fitted on the training rows.\nPrint rows used: <rows after dropping>, average error: <np.mean(np.abs(predictions - y_test))> lakh, and new flat: <price> lakh for a flat of 1200 sqft, 2 bedrooms, unknown age (np.nan) in Lake View. Both prices with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,1,1,Mango Garden,74.2\n1720,3,5,Mango Garden,110.1\n1390,2,,Station Road,79.6\n1560,3,19,Lake View,94.4\n1350,3,,Mango Garden,68.6\n1260,2,15,Lake View,84.8\n1750,4,4,Kaveri Nagar,115.3\n1420,3,16,Station Road,76.8\n1390,3,16,Lake View,94.8\n1910,3,9,Station Road,118.9\n1760,3,17,Lake View,106.1\n1310,2,17,Kaveri Nagar,76.7\n1710,3,11,Station Road,87.8\n1420,3,16,Station Road,76.8\n1910,4,24,Mango Garden,102.9\n1260,2,15,Lake View,84.8\n1440,2,15,Station Road,75.3\n560,1,22,Kaveri Nagar,25.8\n2000,4,5,Lake View,129.0\n760,2,15,Kaveri Nagar,41.4\n560,1,22,Kaveri Nagar,25.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "rows used: 18\naverage error: 8.40 lakh\nnew flat: 69.69 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,1,1,Mango Garden,74.2\n1720,3,5,Mango Garden,110.1\n1390,2,,Station Road,79.6\n1560,3,19,Lake View,94.4\n1350,3,,Mango Garden,68.6\n1260,2,15,Lake View,84.8\n1750,4,4,Kaveri Nagar,115.3\n1420,3,16,Station Road,76.8\n1390,3,16,Lake View,94.8\n1910,3,9,Station Road,118.9\n1760,3,17,Lake View,106.1\n1310,2,17,Kaveri Nagar,76.7\n1710,3,11,Station Road,87.8\n1420,3,16,Station Road,76.8\n1910,4,24,Mango Garden,102.9\n1260,2,15,Lake View,84.8\n1440,2,15,Station Road,75.3\n560,1,22,Kaveri Nagar,25.8\n2000,4,5,Lake View,129.0\n760,2,15,Kaveri Nagar,41.4\n560,1,22,Kaveri Nagar,25.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows used: 22\naverage error: 3.46 lakh\nnew flat: 75.20 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,6,Mango Garden,45.8\n1890,4,16,Station Road,102.3\n640,1,17,Mango Garden,35.3\n590,1,7,Station Road,32.0\n1760,3,1,Lake View,117.0\n1160,3,11,Lake View,74.8\n1990,3,11,Station Road,114.6\n1840,4,7,Mango Garden,118.0\n760,1,21,Station Road,39.2\n1700,4,20,Kaveri Nagar,103.1\n1260,2,17,Mango Garden,73.6\n610,1,14,Lake View,43.5\n910,2,17,Station Road,44.8\n990,2,10,Station Road,48.1\n1610,3,23,Station Road,87.5\n1880,4,6,Lake View,121.5\n1290,3,,Kaveri Nagar,78.9\n960,2,24,Kaveri Nagar,56.8\n1360,3,,Lake View,79.2\n1890,4,16,Station Road,102.3\n630,1,11,Kaveri Nagar,52.0\n610,1,14,Lake View,43.5\n1810,4,7,Kaveri Nagar,113.4\n900,1,,Kaveri Nagar,57.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows used: 16\naverage error: 1.84 lakh\nnew flat: 71.33 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1580,3,11,Kaveri Nagar,96.9\n930,2,12,Lake View,56.3\n1880,4,9,Kaveri Nagar,124.1\n1980,3,4,Lake View,120.8\n1740,3,19,Lake View,98.5\n1070,2,10,Station Road,55.1\n1580,3,11,Kaveri Nagar,96.9\n1080,2,19,Station Road,50.1\n1580,3,11,Kaveri Nagar,96.9\n760,1,,Kaveri Nagar,47.2\n1080,2,19,Station Road,50.1\n1440,3,24,Mango Garden,79.0\n1700,3,,Lake View,110.6\n690,1,14,Kaveri Nagar,40.9\n820,2,3,Station Road,39.2\n1480,3,9,Lake View,94.8\n1650,3,20,Station Road,92.9\n1650,3,20,Station Road,92.9\n1410,2,4,Station Road,78.0\n670,1,4,Mango Garden,41.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows used: 24\naverage error: 5.55 lakh\nnew flat: 71.78 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n930,2,10,Mango Garden,53.8\n1870,4,12,Station Road,99.1\n1280,3,24,Mango Garden,75.6\n1430,3,16,Lake View,87.6\n1430,3,3,Kaveri Nagar,95.9\n730,1,16,Station Road,33.5\n1120,2,11,Station Road,60.7\n1390,3,9,Station Road,78.7\n1870,4,12,Station Road,99.1\n1290,3,9,Mango Garden,74.0\n1570,4,3,Station Road,88.4\n1100,2,2,Lake View,73.7\n1780,3,,Lake View,114.3\n1390,3,9,Station Road,78.7\n1090,2,15,Lake View,62.0\n1380,3,18,Station Road,74.6\n1600,4,,Mango Garden,94.9\n1070,2,8,Station Road,58.0\n1500,4,,Kaveri Nagar,84.0\n590,2,19,Kaveri Nagar,34.4\n1480,3,25,Station Road,68.1\n1870,4,12,Station Road,99.1\n1950,4,16,Kaveri Nagar,116.1\n1040,2,,Station Road,55.4\n1470,4,24,Kaveri Nagar,83.9\n1280,3,18,Mango Garden,71.2\n620,1,7,Station Road,29.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows used: 20\naverage error: 3.05 lakh\nnew flat: 79.04 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n550,1,,Lake View,41.6\n770,2,1,Lake View,55.3\n650,2,11,Kaveri Nagar,39.5\n1180,2,25,Lake View,69.5\n1190,3,22,Lake View,71.6\n680,2,4,Station Road,30.7\n2000,4,9,Station Road,111.5\n1160,3,3,Kaveri Nagar,73.3\n1450,3,20,Kaveri Nagar,85.7\n1450,3,4,Kaveri Nagar,91.4\n1500,3,,Mango Garden,91.0\n1000,1,,Kaveri Nagar,75.1\n1880,4,19,Mango Garden,110.4\n1190,3,22,Lake View,71.6\n800,2,7,Mango Garden,53.0\n1560,3,6,Station Road,90.5\n970,2,11,Mango Garden,54.0\n680,2,4,Station Road,30.7\n760,2,9,Kaveri Nagar,47.4\n1130,3,10,Mango Garden,65.3\n590,1,7,Mango Garden,29.6\n1910,4,18,Kaveri Nagar,115.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows used: 26\naverage error: 4.30 lakh\nnew flat: 75.74 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,5,Mango Garden,102.1\n920,2,13,Mango Garden,56.9\n1030,2,3,Station Road,56.8\n1540,3,14,Kaveri Nagar,96.7\n1380,3,16,Station Road,78.2\n1640,3,15,Mango Garden,100.9\n1840,4,24,Mango Garden,103.1\n1620,3,14,Station Road,90.8\n1620,3,14,Station Road,90.8\n1290,4,24,Lake View,74.7\n670,1,5,Mango Garden,34.9\n1910,4,11,Station Road,105.6\n1870,4,18,Kaveri Nagar,114.4\n1150,2,7,Mango Garden,71.2\n710,1,13,Kaveri Nagar,51.8\n830,1,2,Mango Garden,56.4\n1680,3,0,Mango Garden,108.3\n1780,4,,Lake View,110.1\n990,2,7,Mango Garden,59.5\n610,1,9,Station Road,31.8\n1050,2,,Lake View,67.0\n690,2,3,Station Road,43.8\n690,2,3,Station Road,43.8\n1520,2,,Station Road,84.8\n1230,2,24,Kaveri Nagar,68.7\n710,1,11,Mango Garden,37.4\n670,1,24,Station Road,25.2\n970,2,14,Kaveri Nagar,56.8\n710,1,11,Mango Garden,37.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The copies go before the split, and the pipeline learns the age median, the scaling and the locality columns from the training flats only, so the score is honest: rows used: 18, average error: 8.40 lakh, new flat: 69.69 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The copies go before the split, and the pipeline learns the age median, the scaling and the locality columns from the training flats only, so the score is honest: rows used: 22, average error: 3.46 lakh, new flat: 75.20 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The copies go before the split, and the pipeline learns the age median, the scaling and the locality columns from the training flats only, so the score is honest: rows used: 16, average error: 1.84 lakh, new flat: 71.33 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Three guards against leakage: no copies across the split, every learnt number from the training rows only, and no feature you would not have for a new flat.",
+    "approach": "Drop duplicates first, then split. The ColumnTransformer's number part is a small Pipeline (impute, then scale). Fit the whole Pipeline on X_train. The new flat is a one-row DataFrame with np.nan for the age.",
+    "outline": "flats = pd.read_csv(...).drop_duplicates(); split; prep = ColumnTransformer([(\"num\", Pipeline([...]), numbers), (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])]); pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())]); fit; score; predict new."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and drop the duplicate rows.",
+     "Take X (four columns) and y; split with random_state=42.",
+     "Build the number pipeline (median imputer, scaler) and the ColumnTransformer with the locality encoder.",
+     "Put it before LinearRegression in a Pipeline and fit on the training rows.",
+     "Print the rows used, the average test error, and the new flat's price (its missing age is filled by the pipeline)."
+    ],
+    "why": "This is the honest recipe in full. Its score is what you can promise for real new listings. O(n) per fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\").drop_duplicates()\nnumbers = [\"area_sqft\", \"bedrooms\", \"age_years\"]\nX = flats[numbers + [\"locality\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nnum_steps = Pipeline([\n    (\"impute\", SimpleImputer(strategy=\"median\")),\n    (\"scale\", StandardScaler()),\n])\nprep = ColumnTransformer([\n    (\"num\", num_steps, numbers),\n    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n])\npipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])\npipe.fit(X_train, y_train)\nerror = np.mean(np.abs(pipe.predict(X_test) - y_test))\n\nnew = pd.DataFrame({\"area_sqft\": [1200], \"bedrooms\": [2], \"age_years\": [np.nan], \"locality\": [\"Lake View\"]})\nprint(\"rows used:\", len(flats))\nprint(f\"average error: {error:.2f} lakh\")\nprint(f\"new flat: {pipe.predict(new)[0]:.2f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\n# drop duplicates; split; build the pipeline; fit on train; score; price the new flat\n"
+   },
+   "mistake": {
+    "text": "Filling the missing ages with flats[\"age_years\"].fillna(flats[\"age_years\"].median()) before the split.",
+    "why": "That median used the test flats. Leave the filling to the imputer inside the pipeline, fitted on the training rows."
+   }
+  },
+  {
+   "id": "ml-2-7-q11",
+   "display": "Assignment 2.7",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Hunt the leaks",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe file has repeated rows and some missing ages. Score the same kind of model two ways.\nLeaky: add stamp_duty_lakh = price_lakh * 0.07; fill the missing ages with the median age of all rows (fillna); X = [\"area_sqft\", \"bedrooms\", \"age_years\", \"stamp_duty_lakh\"]; split with train_test_split(X, y, test_size=0.25, random_state=42); fit LinearRegression on the training rows.\nHonest: drop_duplicates() first; X = [\"area_sqft\", \"bedrooms\", \"age_years\"]; split the same way; fit Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")), (\"model\", LinearRegression())]) on the training rows.\nIn both, y = price_lakh and the test error is np.mean(np.abs(predictions - y_test)). Print leaky test error: <e>, honest test error: <e> and looked better by: <honest minus leaky>, all with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n650,1,19,Station Road,26.3\n1740,4,15,Station Road,94.2\n1930,4,11,Kaveri Nagar,125.5\n1450,4,7,Station Road,86.4\n1700,4,0,Mango Garden,109.8\n1980,3,5,Lake View,133.3\n1510,3,13,Kaveri Nagar,97.2\n640,1,,Lake View,47.7\n1660,4,,Kaveri Nagar,105.1\n930,2,21,Mango Garden,46.5\n1930,4,13,Lake View,125.0\n1710,4,7,Station Road,98.8\n680,1,16,Mango Garden,29.1\n1760,4,6,Kaveri Nagar,110.1\n1000,2,11,Lake View,60.1\n750,1,10,Mango Garden,38.0\n1700,3,,Lake View,115.3\n930,2,21,Mango Garden,46.5\n1450,4,7,Station Road,86.4\n1250,3,15,Mango Garden,64.6\n770,1,18,Kaveri Nagar,41.8\n570,1,18,Kaveri Nagar,36.2\n1760,4,6,Kaveri Nagar,110.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "leaky test error: 0.00\nhonest test error: 8.42\nlooked better by: 8.42",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n650,1,19,Station Road,26.3\n1740,4,15,Station Road,94.2\n1930,4,11,Kaveri Nagar,125.5\n1450,4,7,Station Road,86.4\n1700,4,0,Mango Garden,109.8\n1980,3,5,Lake View,133.3\n1510,3,13,Kaveri Nagar,97.2\n640,1,,Lake View,47.7\n1660,4,,Kaveri Nagar,105.1\n930,2,21,Mango Garden,46.5\n1930,4,13,Lake View,125.0\n1710,4,7,Station Road,98.8\n680,1,16,Mango Garden,29.1\n1760,4,6,Kaveri Nagar,110.1\n1000,2,11,Lake View,60.1\n750,1,10,Mango Garden,38.0\n1700,3,,Lake View,115.3\n930,2,21,Mango Garden,46.5\n1450,4,7,Station Road,86.4\n1250,3,15,Mango Garden,64.6\n770,1,18,Kaveri Nagar,41.8\n570,1,18,Kaveri Nagar,36.2\n1760,4,6,Kaveri Nagar,110.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky test error: 0.00\nhonest test error: 6.66\nlooked better by: 6.66",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,1,6,Lake View,64.0\n1350,3,13,Mango Garden,82.8\n1130,3,11,Kaveri Nagar,73.9\n1980,4,8,Mango Garden,119.2\n1490,3,8,Lake View,102.7\n1260,2,5,Mango Garden,81.3\n1470,3,9,Lake View,94.7\n1650,3,10,Kaveri Nagar,92.2\n960,1,6,Lake View,64.0\n810,2,12,Station Road,39.9\n550,1,20,Station Road,22.6\n1790,3,16,Mango Garden,102.6\n1130,2,2,Station Road,65.4\n700,1,,Mango Garden,31.6\n1500,3,4,Lake View,99.9\n1760,4,23,Mango Garden,100.7\n1960,4,11,Kaveri Nagar,130.5\n1500,4,19,Kaveri Nagar,92.9\n810,1,18,Mango Garden,46.9\n610,1,,Kaveri Nagar,41.9\n1940,4,9,Kaveri Nagar,119.9\n1350,3,13,Mango Garden,82.8\n1260,2,5,Mango Garden,81.3\n680,1,11,Kaveri Nagar,49.3\n1180,2,19,Lake View,72.4\n1260,2,5,Mango Garden,81.3\n1280,2,3,Kaveri Nagar,83.1\n760,1,18,Kaveri Nagar,50.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky test error: 0.00\nhonest test error: 12.11\nlooked better by: 12.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,4,25,Kaveri Nagar,87.9\n1930,4,2,Lake View,122.2\n1430,3,25,Lake View,91.6\n710,2,17,Mango Garden,35.1\n1560,4,23,Lake View,86.4\n1940,4,22,Lake View,118.7\n1250,2,22,Mango Garden,66.6\n1490,3,2,Station Road,80.7\n1570,3,,Lake View,102.2\n1190,2,,Kaveri Nagar,79.2\n610,1,7,Station Road,31.3\n710,2,1,Kaveri Nagar,41.9\n1810,4,16,Station Road,92.6\n1300,2,17,Mango Garden,72.3\n1210,1,,Lake View,75.2\n940,1,11,Station Road,45.5\n1430,3,7,Mango Garden,82.0\n1540,4,25,Kaveri Nagar,87.9\n1840,3,19,Station Road,95.6\n1300,2,17,Mango Garden,72.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky test error: 0.00\nhonest test error: 7.01\nlooked better by: 7.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,4,,Mango Garden,105.8\n1020,3,3,Mango Garden,59.3\n1040,2,17,Kaveri Nagar,57.8\n870,2,16,Kaveri Nagar,50.5\n1850,4,,Station Road,113.6\n650,1,20,Mango Garden,35.1\n1930,3,14,Lake View,118.3\n1970,4,17,Station Road,107.6\n1970,4,17,Station Road,107.6\n570,1,4,Kaveri Nagar,36.5\n1660,3,2,Station Road,108.9\n1140,2,0,Mango Garden,68.2\n1640,4,4,Lake View,116.6\n1400,2,,Kaveri Nagar,87.9\n1270,2,10,Mango Garden,71.4\n1980,4,9,Station Road,115.0\n1810,4,6,Lake View,118.3\n1470,3,8,Lake View,95.3\n1460,3,4,Mango Garden,91.3\n1140,1,10,Mango Garden,65.7\n1800,4,17,Station Road,91.1\n630,1,6,Mango Garden,34.6\n1850,4,,Station Road,113.6\n720,2,,Mango Garden,38.3\n1570,3,7,Mango Garden,96.5\n730,1,2,Mango Garden,45.6\n1740,3,14,Station Road,100.7\n1470,3,8,Lake View,95.3\n1460,3,18,Kaveri Nagar,88.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky test error: 0.00\nhonest test error: 4.34\nlooked better by: 4.34",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n940,2,12,Mango Garden,56.8\n1540,3,10,Station Road,78.0\n1870,3,3,Lake View,127.1\n890,2,23,Station Road,42.7\n1340,3,17,Station Road,77.9\n730,1,19,Mango Garden,34.8\n1730,3,0,Lake View,109.6\n640,1,11,Lake View,38.9\n1510,2,10,Mango Garden,91.6\n710,1,14,Lake View,49.0\n1460,2,10,Lake View,96.1\n1540,3,10,Station Road,78.0\n1230,3,9,Lake View,89.8\n1730,3,0,Lake View,109.6\n1970,4,4,Lake View,127.5\n780,2,,Lake View,45.5\n1360,3,23,Station Road,72.8\n1620,3,25,Station Road,87.8\n1000,2,18,Station Road,53.9\n1160,2,11,Lake View,74.2\n1930,3,22,Station Road,101.9\n1280,2,11,Mango Garden,78.7\n1460,2,10,Lake View,96.1\n670,1,0,Station Road,35.7\n1380,3,,Lake View,85.2\n710,1,14,Lake View,49.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaky test error: 0.00\nhonest test error: 4.38\nlooked better by: 4.38",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,20,Mango Garden,51.6\n1510,3,6,Mango Garden,90.8\n1420,2,4,Lake View,93.1\n1730,3,24,Lake View,105.3\n1420,2,4,Lake View,93.1\n1560,3,22,Lake View,85.0\n830,2,0,Station Road,47.9\n1630,3,5,Kaveri Nagar,101.9\n640,1,12,Kaveri Nagar,34.9\n1910,3,9,Mango Garden,120.4\n1940,4,7,Station Road,109.7\n1110,2,5,Station Road,62.4\n1380,2,21,Station Road,72.3\n820,2,22,Mango Garden,45.7\n1590,3,21,Kaveri Nagar,92.6\n620,1,15,Lake View,44.8\n1340,2,1,Kaveri Nagar,90.8\n1940,4,7,Station Road,109.7\n1250,3,25,Lake View,78.5\n580,1,16,Mango Garden,32.9\n1640,4,13,Lake View,102.5\n1120,3,18,Lake View,62.7\n1190,1,23,Mango Garden,50.2\n1440,3,11,Station Road,85.2\n1140,2,,Station Road,63.0\n930,1,,Kaveri Nagar,59.7\n2000,4,18,Kaveri Nagar,124.0\n580,1,16,Mango Garden,32.9\n1350,3,14,Station Road,77.3\n1210,2,,Lake View,71.8\n1090,2,14,Mango Garden,65.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The leaky version has stamp duty (made from the price), copies on both sides of the split and an age median from all rows, so its score is far too good: leaky test error: 0.00; honest test error: 8.42; looked better by: 8.42."
+    },
+    {
+     "test": 1,
+     "why": "The leaky version has stamp duty (made from the price), copies on both sides of the split and an age median from all rows, so its score is far too good: leaky test error: 0.00; honest test error: 6.66; looked better by: 6.66."
+    },
+    {
+     "test": 2,
+     "why": "The leaky version has stamp duty (made from the price), copies on both sides of the split and an age median from all rows, so its score is far too good: leaky test error: 0.00; honest test error: 12.11; looked better by: 12.11."
+    }
+   ],
+   "hints": {
+    "idea": "This joins missing values (2.2), splitting (1.4), pipelines (2.6) and all three kinds of leak from this lesson: a feature made from the answer, copies across the split, and a fill value from all rows.",
+    "approach": "Work on two tables: a copy for the leaky way (add stamp duty, fillna with the whole column's median) and flats.drop_duplicates() for the honest way. Split each with the same settings.",
+    "outline": "leaky_table = flats.copy(); add stamp duty; fillna(median); split; LinearRegression; error. clean = flats.drop_duplicates(); split; Pipeline(imputer, LinearRegression); error. Print both and honest - leaky."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Leaky: copy the table, add stamp_duty_lakh, fill missing ages with the all-rows median, split, fit LinearRegression, score.",
+     "Honest: drop duplicates, take the three number features, split, fit the imputer-and-model pipeline on the training rows, score.",
+     "Print both errors and how much better the leaky one looked, each with 2 decimals."
+    ],
+    "why": "The gap is how much a leaky workflow would have fooled you. Showing a manager the leaky number would promise accuracy the model can never deliver on unsold flats. O(n) per fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\n\nflats = pd.read_csv(\"flats.csv\")\n\nleaky_table = flats.copy()\nleaky_table[\"stamp_duty_lakh\"] = leaky_table[\"price_lakh\"] * 0.07\nleaky_table[\"age_years\"] = leaky_table[\"age_years\"].fillna(leaky_table[\"age_years\"].median())\nX = leaky_table[[\"area_sqft\", \"bedrooms\", \"age_years\", \"stamp_duty_lakh\"]]\ny = leaky_table[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nmodel = LinearRegression().fit(X_train, y_train)\nleaky = np.mean(np.abs(model.predict(X_test) - y_test))\n\nclean = flats.drop_duplicates()\nX = clean[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = clean[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\npipe = Pipeline([\n    (\"impute\", SimpleImputer(strategy=\"median\")),\n    (\"model\", LinearRegression()),\n])\npipe.fit(X_train, y_train)\nhonest = np.mean(np.abs(pipe.predict(X_test) - y_test))\n\nprint(f\"leaky test error: {leaky:.2f}\")\nprint(f\"honest test error: {honest:.2f}\")\nprint(f\"looked better by: {honest - leaky:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\n\nflats = pd.read_csv(\"flats.csv\")\n# the leaky way: stamp duty, fillna with the all-rows median, no duplicate drop\n# the honest way: drop duplicates, no stamp duty, imputer inside a pipeline fitted on train\n"
+   },
+   "mistake": {
+    "text": "Doing the honest version on the leaky table (with stamp duty and the filled ages).",
+    "why": "Start the honest version again from the raw flats: drop duplicates, leave the ages missing for the pipeline's imputer, and do not add stamp duty."
+   }
+  }
+ ]
+}

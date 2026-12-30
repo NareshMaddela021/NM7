@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-2-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Scale when columns have very different ranges: rupees next to counts, square feet next to years.",
+   "Standardise: (x - mean) / std gives mean 0, std 1. Min-max: (x - min) / (max - min) gives 0 to 1.",
+   "fit learns the numbers (mean_, scale_, data_min_, data_max_); transform applies them; fit_transform does both.",
+   "Fit on the training rows only. Transform the test rows and every new row with that same scaler.",
+   "Deal with outliers before min-max scaling. Do not scale the target."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrent = np.array([9.0, 12.0, 15.0, 24.0])  # monthly rent, thousands\nz_rent = (rent - rent.mean()) / rent.std()\n",
+    "note": "Standardising by hand. numpy's std divides by n, like StandardScaler; pandas' .std() divides by n - 1."
+   },
+   {
+    "code": "from sklearn.preprocessing import StandardScaler\n\nsc = StandardScaler()\nsc.fit(train_table)          # learns sc.mean_ and sc.scale_\ntrain_z = sc.transform(train_table)\n",
+    "note": "fit, then transform. fit_transform(train_table) does both in one call, for the training rows."
+   },
+   {
+    "code": "from sklearn.preprocessing import MinMaxScaler\n\nmm = MinMaxScaler().fit(train_table)   # learns data_min_ and data_max_\nnew_01 = mm.transform(new_table)       # may go below 0 or above 1\n",
+    "note": "Min-max scaling to 0 to 1. Rows outside the training range land outside 0 to 1, which is fine."
+   },
+   {
+    "code": "test_z = sc.transform(test_table)   # right: the training scaler\n# wrong: StandardScaler().fit_transform(test_table)\n",
+    "note": "The test rows are only transformed, never fitted."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling fit_transform on the test rows, so they get their own mean and std.",
+    "fix": "Fit on the training rows once; use transform for the test rows and new rows."
+   },
+   {
+    "mistake": "Min-max scaling a column with a huge wrong value in it: everything else ends up near 0.",
+    "fix": "Fix or clip outliers first (2.3), or use StandardScaler."
+   },
+   {
+    "mistake": "Comparing StandardScaler's numbers with pandas' .std() and getting different answers.",
+    "fix": "pandas divides by n - 1; StandardScaler and np.std divide by n."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A flats table has area_sqft (550 to 2000) and bedrooms (1 to 4). Why scale before a distance-based model?",
+   "options": [
+    "Bedrooms would decide everything",
+    "Area would decide everything because its numbers are much bigger",
+    "Scaling makes the prices more accurate on its own",
+    "scikit-learn refuses unscaled numbers"
+   ],
+   "answer": 1,
+   "explain": "Differences in area are hundreds of sqft, differences in bedrooms are 1 or 2, so on raw numbers area swamps bedrooms. Scaling puts them on one footing."
+  },
+  {
+   "q": "The mean age is 12 years and the std is 4. What is the standardised value of a 20-year-old building?",
+   "options": [
+    "2.0",
+    "8.0",
+    "0.5",
+    "1.67"
+   ],
+   "answer": 0,
+   "explain": "z = (20 - 12) / 4 = 2.0: two standard deviations above the mean."
+  },
+  {
+   "q": "Bills are 300, 500 and 1300 rupees. What does MinMaxScaler turn 500 into?",
+   "options": [
+    "0.38",
+    "0.5",
+    "0.2",
+    "0.25"
+   ],
+   "answer": 2,
+   "explain": "(500 - 300) / (1300 - 300) = 200 / 1000 = 0.2."
+  },
+  {
+   "q": "Which order is right?",
+   "options": [
+    "Scale the whole table, then split",
+    "Split, fit the scaler on the test rows, transform the training rows",
+    "Split, fit the scaler on the training rows, transform both"
+   ],
+   "answer": 2,
+   "explain": "The scaler may learn only from the training rows. The test rows are transformed with those numbers, like new data would be."
+  },
+  {
+   "q": "A training scaler saw areas from 600 to 1800. A new flat has 2100 sqft. What does MinMaxScaler.transform give?",
+   "options": [
+    "Exactly 1.0",
+    "An error",
+    "A number above 1.0",
+    "0, because it is unknown"
+   ],
+   "answer": 2,
+   "explain": "transform applies (2100 - 600) / (1800 - 600) = 1.25. Values outside the training range simply land outside 0 to 1."
+  }
+ ]
+}

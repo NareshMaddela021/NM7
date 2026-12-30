@@ -72,13 +72,16 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("ml")["titles"]["ml-ch3"] == "Linear regression"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 20
     assert course_module("ml") is G and G.RUN_LANGS == ("python",)
-    assert C.LESSONS["ml"] == ("ml-3-3",)  # the sample lesson is live, the other 91 are coming soon
-    assert C.QUIZZES["ml"] == {}  # chapter quizzes are named once their files are written
+    # Chapters 1 to 3 are live (3.3 was the sample), the other 71 lessons are coming soon
+    assert C.LESSONS["ml"] == tuple(f"ml-{c}-{k}" for c in (1, 2, 3) for k in range(1, 8))
+    assert C.QUIZZES["ml"] == {f"ml-ch{n}": f"ml-q{n}" for n in (1, 2, 3)}  # named once their files are written
     for lesson, k in C.code_keys("ml")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson
-    levels = [C.code_keys("ml")["questions"][f"ml-3-3-q{n}"]["level"] for n in range(1, 12)]
-    assert levels == ["Easy"] * 4 + ["Medium"] * 4 + ["Hard"] * 3
+    assert set(C.code_keys("ml")["lessons"]) == set(C.LESSONS["ml"])
+    for lesson in C.LESSONS["ml"]:
+        levels = [C.code_keys("ml")["questions"][f"{lesson}-q{n}"]["level"] for n in range(1, 12)]
+        assert levels[:10] == ["Easy"] * 4 + ["Medium"] * 4 + ["Hard"] * 2 and levels[10] in ("Medium", "Hard"), lesson
 
 
 async def test_no_quick_check_and_nothing_skipped(db):

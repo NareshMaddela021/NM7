@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Error = prediction - actual (one per row).",
+   "MSE = mean of the squared errors; 0 is perfect, lower is better, the unit is squared (lakh squared).",
+   "Square first, then mean: np.mean(err ** 2), never np.mean(err) ** 2.",
+   "mean_squared_error(y_true, y_pred) in sklearn.metrics; the order does not change the answer.",
+   "Compare models by their MSE on the same test rows, and against a simple baseline."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrent = np.array([12.0, 15.0, 22.0])       # real yearly rent, lakh\nguess = np.array([13.0, 14.5, 19.0])      # a model's rent\nmiss = guess - rent\nprint(np.mean(miss ** 2))\n",
+    "note": "Errors, then the mean of their squares, with numpy."
+   },
+   {
+    "code": "from sklearn.metrics import mean_squared_error\n\nmean_squared_error(rent, guess)\n",
+    "note": "The same cost from scikit-learn: the real values first, then the predictions."
+   },
+   {
+    "code": "def cost(slope, start, size, rent):\n    return np.mean((slope * size + start - rent) ** 2)\n",
+    "note": "A cost function of a line: give it w and b, get one number back. Try several to compare lines."
+   },
+   {
+    "code": "lazy = np.full(len(rent), rent.mean())\nmean_squared_error(rent, lazy)\n",
+    "note": "A baseline that predicts the average for everyone. A useful model has a lower MSE than this."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "np.mean(err) ** 2: the errors cancel and the cost looks close to 0.",
+    "fix": "Square each error first: np.mean(err ** 2)."
+   },
+   {
+    "mistake": "Judging a model by its MSE on the rows it trained on.",
+    "fix": "Work out the MSE on test rows it has never seen."
+   },
+   {
+    "mistake": "Comparing MSEs worked out on different rows.",
+    "fix": "Score every model on the same test rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A line predicts 62 lakh for a flat that sold for 58 lakh. What is the error, as this course defines it?",
+   "options": [
+    "-4",
+    "4",
+    "16",
+    "120"
+   ],
+   "answer": 1,
+   "explain": "Error = prediction - actual = 62 - 58 = 4. Positive means the line guessed too high."
+  },
+  {
+   "q": "The errors of a line on three flats are 2, -2 and 4. What is the mean squared error?",
+   "options": [
+    "8",
+    "1.33",
+    "16",
+    "4"
+   ],
+   "answer": 0,
+   "explain": "Squares: 4, 4 and 16. Their mean is 24 / 3 = 8."
+  },
+  {
+   "q": "Why do we square the errors instead of just averaging them?",
+   "options": [
+    "To make the numbers smaller",
+    "So positive and negative errors cannot cancel, and big misses count more",
+    "Because scikit-learn cannot average negative numbers"
+   ],
+   "answer": 1,
+   "explain": "Too-high and too-low errors would cancel in a plain mean, so a bad line could score 0. Squares are never negative and grow fast for big misses."
+  },
+  {
+   "q": "Model A has test MSE 40 and model B has test MSE 25 on the same test flats. Which is better?",
+   "options": [
+    "A, the bigger number",
+    "They are equal",
+    "B, the lower cost",
+    "We cannot tell without the training MSE"
+   ],
+   "answer": 2,
+   "explain": "The MSE measures how wrong a model is, so lower is better when both are scored on the same rows."
+  },
+  {
+   "q": "For fixed b, you print the cost for w = 40, 50, 60, 70: 300, 90, 20, 110. What does this show?",
+   "options": [
+    "The best w is near 60, at the bottom of the bowl",
+    "The best w is 40, the first one",
+    "The cost always falls as w grows",
+    "Every w gives the same cost"
+   ],
+   "answer": 0,
+   "explain": "The cost falls and then rises again: a bowl. The lowest value is at w = 60, so the best w is near there."
+  }
+ ]
+}

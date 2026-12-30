@@ -1,0 +1,1125 @@
+{
+ "lesson": "ml-3-6",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Each flat's dot sits above or below the fitted line; the short vertical gaps are the residuals, and their pattern shows what the line got wrong."
+  },
+  "example": "Ravi's price line for Kaveri Nagar misses some flats by a lot. He lists what it missed, flat by flat, and sees the biggest flats are always priced too low.",
+  "name": "Residuals and assumptions",
+  "definition": "A residual is actual minus predicted for one row; checking their pattern tests the assumptions of linear regression.",
+  "usedIn": "Checking flat price models, crop yield forecasts, electricity bill estimates and delivery time models before a business trusts them."
+ },
+ "questions": [
+  {
+   "id": "ml-3-6-q1",
+   "display": "3.6.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The residual of every flat",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Fit LinearRegression() on X = flats[[\"area_sqft\"]] and y = price_lakh (all rows). The residual of a flat is actual - predicted (y - model.predict(X)): positive means the model priced it too low.\nPrint one line per flat, in the file's order: <area_sqft> sqft: <residual> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "810 sqft: -6.57\n1250 sqft: 7.06\n1920 sqft: -2.87\n1470 sqft: -0.87\n1010 sqft: 3.24",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "770 sqft: -2.46\n1880 sqft: -1.35\n1940 sqft: 2.52\n1790 sqft: 1.34\n1350 sqft: -3.67\n580 sqft: 3.62",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,17,Mango Garden,40.5\n1880,4,13,Lake View,118.0\n1940,3,0,Lake View,126.0\n1790,3,3,Lake View,114.5\n1350,3,18,Mango Garden,79.2\n580,1,16,Kaveri Nagar,33.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1680 sqft: 9.36\n1670 sqft: -6.61\n600 sqft: 0.48\n1540 sqft: -3.23",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1680,3,6,Mango Garden,110.2\n1670,3,13,Mango Garden,93.6\n600,1,0,Station Road,32.6\n1540,3,24,Mango Garden,88.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1300 sqft: 5.41\n1010 sqft: 7.69\n1720 sqft: 7.83\n1660 sqft: -14.15\n990 sqft: -3.40\n810 sqft: 6.08\n670 sqft: -9.46",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,7,Lake View,85.1\n1010,2,11,Kaveri Nagar,68.4\n1720,3,10,Kaveri Nagar,115.0\n1660,3,17,Station Road,89.1\n990,2,21,Mango Garden,56.0\n810,1,10,Lake View,53.7\n670,1,25,Station Road,29.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1780 sqft: 0.86\n1320 sqft: -8.17\n710 sqft: 3.18\n1810 sqft: 2.13\n1570 sqft: 2.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,23,Kaveri Nagar,99.3\n1320,2,17,Lake View,60.6\n710,1,10,Station Road,32.6\n1810,4,15,Mango Garden,102.5\n1570,3,1,Station Road,86.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "870 sqft: -0.76\n870 sqft: -10.46\n650 sqft: 4.06\n780 sqft: -12.81\n1220 sqft: -3.95\n1010 sqft: 12.86\n1340 sqft: 2.78\n630 sqft: 8.27",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,2,1,Station Road,51.8\n870,2,24,Mango Garden,42.1\n650,2,1,Station Road,41.1\n780,1,18,Station Road,33.4\n1220,2,5,Lake View,73.3\n1010,2,7,Lake View,75.3\n1340,3,12,Kaveri Nagar,88.5\n630,1,1,Kaveri Nagar,43.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each residual is the flat's real price minus the line's price; some are above the line (positive), some below (negative): 810 sqft: -6.57, 1250 sqft: 7.06, 1920 sqft: -2.87, ..."
+    },
+    {
+     "test": 1,
+     "why": "Each residual is the flat's real price minus the line's price; some are above the line (positive), some below (negative): 770 sqft: -2.46, 1880 sqft: -1.35, 1940 sqft: 2.52, ..."
+    },
+    {
+     "test": 2,
+     "why": "Each residual is the flat's real price minus the line's price; some are above the line (positive), some below (negative): 1680 sqft: 9.36, 1670 sqft: -6.61, 600 sqft: 0.48, ..."
+    }
+   ],
+   "hints": {
+    "idea": "A residual is what the model missed for one row: the actual price minus the predicted price.",
+    "approach": "Fit the model, then residuals = y - model.predict(X) gives one number per flat. Loop over the areas and residuals together with zip.",
+    "outline": "model = LinearRegression().fit(X, y); res = y - model.predict(X); for a, r in zip(flats[\"area_sqft\"], res): print(f\"{a} sqft: {r:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = flats[[\"area_sqft\"]], y = flats[\"price_lakh\"].",
+     "Fit LinearRegression on all rows.",
+     "residuals = y - model.predict(X): actual minus predicted, one per flat.",
+     "Loop over the areas and the residuals together with zip.",
+     "Print each as <area> sqft: <residual> with 2 decimals."
+    ],
+    "why": "Residuals are the raw material of every check in this lesson: what the model got wrong, flat by flat. Working them out is O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = y - model.predict(X)\nfor area, r in zip(flats[\"area_sqft\"], residuals):\n    print(f\"{area} sqft: {r:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\n# work out the residuals and print one line per flat\n"
+   },
+   "mistake": {
+    "text": "Working out predicted - actual (the error of 3.2).",
+    "why": "That flips every sign. The residual is actual - predicted, so a positive residual means the flat costs more than the model said."
+   }
+  },
+  {
+   "id": "ml-3-6-q2",
+   "display": "3.6.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The flat the model missed most",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Fit LinearRegression() on X = flats[[\"area_sqft\"]] and y = price_lakh (all rows). The residual of a flat is actual - predicted (y - model.predict(X)): positive means the model priced it too low.\nFind the flat with the largest residual in size (the largest absolute value, np.abs). Print two lines: area: <its area_sqft> and residual: <its residual> with exactly 2 decimals (keep the sign).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n790,1,11,Lake View,53.3\n1130,2,25,Kaveri Nagar,66.7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area: 1270\nresidual: -7.03",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n790,1,11,Lake View,53.3\n1130,2,25,Kaveri Nagar,66.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area: 850\nresidual: 35.14",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,4,Mango Garden,98.6\n1040,2,14,Kaveri Nagar,67.2\n870,2,7,Mango Garden,57.6\n1630,3,2,Lake View,106.7\n1670,4,19,Station Road,99.4\n1550,3,23,Lake View,87.7\n1170,2,11,Kaveri Nagar,75.5\n1630,3,9,Lake View,101.6\n1250,2,19,Kaveri Nagar,74.9\n690,1,15,Kaveri Nagar,40.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area: 1760\nresidual: 10.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,22,Kaveri Nagar,76.8\n1550,3,6,Station Road,88.4\n1450,3,11,Lake View,94.2\n1970,4,7,Station Road,111.2\n1120,2,11,Station Road,65.8\n1760,3,10,Kaveri Nagar,114.9\n1820,3,13,Kaveri Nagar,106.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area: 1940\nresidual: 76.96",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,17,Lake View,221.9\n1620,4,11,Station Road,91.7\n750,1,9,Mango Garden,46.4\n1860,4,12,Station Road,105.7\n1250,2,6,Lake View,70.5\n1370,3,3,Kaveri Nagar,91.4\n1050,2,3,Kaveri Nagar,74.5\n650,1,21,Mango Garden,28.5\n1040,2,0,Kaveri Nagar,77.6\n930,2,3,Station Road,51.6\n1400,3,9,Station Road,83.2\n1780,3,1,Mango Garden,105.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area: 1650\nresidual: -9.14",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1810,4,22,Station Road,101.1\n930,2,20,Lake View,39.4\n1650,4,23,Station Road,79.1\n1430,3,9,Kaveri Nagar,78.2\n990,2,4,Lake View,53.8\n1780,3,2,Mango Garden,103.5\n1210,2,6,Kaveri Nagar,58.8\n1430,3,11,Mango Garden,69.5\n1440,3,17,Mango Garden,72.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area: 1620\nresidual: -15.04",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,1,Mango Garden,64.1\n820,1,23,Station Road,35.8\n1620,3,24,Station Road,79.0\n1650,3,24,Mango Garden,92.0\n1950,4,16,Mango Garden,123.9\n1330,3,3,Mango Garden,82.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "np.abs makes every residual a size, so a big miss below the line counts as much as one above; this flat is furthest from the line: area: 1270, residual: -7.03."
+    },
+    {
+     "test": 1,
+     "why": "np.abs makes every residual a size, so a big miss below the line counts as much as one above; this flat is furthest from the line: area: 850, residual: 35.14."
+    },
+    {
+     "test": 2,
+     "why": "np.abs makes every residual a size, so a big miss below the line counts as much as one above; this flat is furthest from the line: area: 1760, residual: 10.01."
+    }
+   ],
+   "hints": {
+    "idea": "A miss of -9 is bigger than a miss of +5. Compare sizes with np.abs, but print the residual with its sign.",
+    "approach": "residuals = (y - model.predict(X)).to_numpy(); k = np.argmax(np.abs(residuals)) is the position of the biggest miss.",
+    "outline": "k = np.argmax(np.abs(residuals)); print(\"area:\", flats[\"area_sqft\"].iloc[k]); print(f\"residual: {residuals[k]:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the model and work out the residuals as a numpy array.",
+     "np.abs(residuals) gives the size of each miss.",
+     "np.argmax gives the position of the largest size.",
+     "Use that position with .iloc to get the flat's area.",
+     "Print the area and the residual, sign kept, with 2 decimals."
+    ],
+    "why": "The biggest residual is the first flat to look at: a typing mistake, a special flat, or a sign the model lacks a feature. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\nk = np.argmax(np.abs(residuals))\nprint(\"area:\", flats[\"area_sqft\"].iloc[k])\nprint(f\"residual: {residuals[k]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\n# find the flat with the largest residual in size\n"
+   },
+   "mistake": {
+    "text": "Using np.argmax(residuals) without np.abs.",
+    "why": "That finds the biggest positive residual and misses a big negative one. Compare sizes."
+   }
+  },
+  {
+   "id": "ml-3-6-q3",
+   "display": "3.6.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Too low or too high?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Fit LinearRegression() on X = flats[[\"area_sqft\"]] and y = price_lakh (all rows). The residual of a flat is actual - predicted (y - model.predict(X)): positive means the model priced it too low.\nCount the flats the model priced too low (residual above 0) and too high (residual below 0). Print two lines: too low: <count> and too high: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,53.3\n1100,2,17,Kaveri Nagar,68.4\n610,1,22,Station Road,22.9\n1920,4,10,Station Road,112.2\n1140,2,20,Mango Garden,57.2\n1960,4,12,Mango Garden,112.8\n1550,3,0,Lake View,99.9\n890,2,8,Station Road,51.0\n680,1,9,Kaveri Nagar,41.7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "too low: 4\ntoo high: 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,53.3\n1100,2,17,Kaveri Nagar,68.4\n610,1,22,Station Road,22.9\n1920,4,10,Station Road,112.2\n1140,2,20,Mango Garden,57.2\n1960,4,12,Mango Garden,112.8\n1550,3,0,Lake View,99.9\n890,2,8,Station Road,51.0\n680,1,9,Kaveri Nagar,41.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "too low: 6\ntoo high: 6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,24,Station Road,99.1\n700,2,4,Station Road,43.8\n1420,2,3,Kaveri Nagar,89.8\n1350,3,5,Lake View,96.5\n620,1,11,Kaveri Nagar,40.2\n1210,3,9,Mango Garden,77.7\n730,2,10,Station Road,39.9\n880,2,15,Station Road,49.1\n1460,3,11,Lake View,91.8\n1500,3,25,Mango Garden,90.7\n1310,2,19,Station Road,66.7\n560,1,1,Kaveri Nagar,48.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "too low: 7\ntoo high: 8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,18,Lake View,41.7\n820,1,13,Station Road,31.6\n1540,3,7,Kaveri Nagar,85.0\n710,2,20,Kaveri Nagar,35.6\n690,1,3,Station Road,32.6\n850,1,11,Station Road,36.1\n1360,2,16,Kaveri Nagar,68.4\n1010,2,11,Kaveri Nagar,49.6\n1530,3,4,Lake View,80.6\n730,2,10,Kaveri Nagar,36.9\n790,2,21,Mango Garden,37.4\n1670,3,7,Lake View,94.6\n750,2,11,Station Road,31.5\n1640,3,9,Kaveri Nagar,93.1\n950,2,10,Kaveri Nagar,45.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "too low: 3\ntoo high: 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,22,Station Road,23.1\n920,2,6,Station Road,55.4\n570,1,5,Mango Garden,26.8\n1910,4,10,Station Road,106.9\n1120,2,13,Mango Garden,61.5\n1150,2,6,Mango Garden,71.7\n570,1,11,Station Road,25.6\n1920,4,12,Station Road,114.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "too low: 11\ntoo high: 9",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,1,Kaveri Nagar,85.4\n710,1,25,Station Road,25.2\n1540,3,23,Kaveri Nagar,90.5\n1980,4,24,Station Road,105.9\n1050,2,12,Lake View,63.9\n570,1,18,Lake View,29.2\n1320,2,16,Mango Garden,76.8\n800,1,4,Station Road,43.0\n1970,4,13,Kaveri Nagar,128.8\n990,2,4,Mango Garden,55.3\n750,1,9,Kaveri Nagar,43.8\n1710,3,14,Mango Garden,96.3\n1900,4,22,Kaveri Nagar,114.6\n770,2,4,Mango Garden,46.9\n1220,3,9,Lake View,75.1\n1530,3,16,Station Road,84.4\n710,2,19,Station Road,25.2\n1210,2,14,Station Road,71.8\n870,2,11,Mango Garden,51.1\n1570,3,21,Kaveri Nagar,89.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "too low: 4\ntoo high: 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,1,Mango Garden,101.3\n1080,2,6,Mango Garden,62.9\n600,2,22,Kaveri Nagar,32.5\n890,1,13,Lake View,52.4\n1090,2,14,Station Road,52.1\n1520,3,10,Mango Garden,170.6\n1020,2,18,Mango Garden,57.3\n900,2,20,Kaveri Nagar,64.4\n1050,2,25,Kaveri Nagar,52.5\n1480,3,15,Mango Garden,84.9\n1060,2,23,Lake View,54.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A fitted line passes through the middle of the dots, so the flats split between above it (too low) and below it (too high): too low: 4, too high: 5."
+    },
+    {
+     "test": 1,
+     "why": "A fitted line passes through the middle of the dots, so the flats split between above it (too low) and below it (too high): too low: 6, too high: 6."
+    },
+    {
+     "test": 2,
+     "why": "A fitted line passes through the middle of the dots, so the flats split between above it (too low) and below it (too high): too low: 7, too high: 8."
+    }
+   ],
+   "hints": {
+    "idea": "The sign of a residual tells the direction of the miss: positive, the real price is above the line.",
+    "approach": "(residuals > 0).sum() counts the positives; (residuals < 0).sum() the negatives.",
+    "outline": "low = int((residuals > 0).sum()); high = int((residuals < 0).sum()); print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the model and work out residuals = y - predicted.",
+     "residuals > 0 is True where the model priced the flat too low.",
+     ".sum() counts the True values.",
+     "Do the same with residuals < 0 for too high.",
+     "Print both counts."
+    ],
+    "why": "If almost every flat is on one side, the model is biased for this data. Counting signs is the quickest check. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\ntoo_low = int((residuals > 0).sum())\ntoo_high = int((residuals < 0).sum())\nprint(\"too low:\", too_low)\nprint(\"too high:\", too_high)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\n# count positive and negative residuals\n"
+   },
+   "mistake": {
+    "text": "Calling a positive residual too high.",
+    "why": "Positive means actual is above predicted: the model said less than the real price, so it priced the flat too low."
+   }
+  },
+  {
+   "id": "ml-3-6-q4",
+   "display": "3.6.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How big is a typical miss?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Fit LinearRegression() on X = flats[[\"area_sqft\"]] and y = price_lakh (all rows). The residual of a flat is actual - predicted (y - model.predict(X)): positive means the model priced it too low.\nWork out the standard deviation of the residuals with np.std. Print two lines: residual std: <std> with exactly 2 decimals, then within one std: <k> of <n>, where k counts the flats whose residual is between -std and +std (np.abs(residual) <= std) and n is the number of flats.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n1390,3,1,Kaveri Nagar,93.4\n1600,3,4,Kaveri Nagar,101.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "residual std: 8.72\nwithin one std: 7 of 10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n1390,3,1,Kaveri Nagar,93.4\n1600,3,4,Kaveri Nagar,101.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "residual std: 6.82\nwithin one std: 8 of 14",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,10,Station Road,55.5\n780,1,23,Kaveri Nagar,44.7\n1420,3,21,Kaveri Nagar,85.3\n820,1,21,Kaveri Nagar,44.5\n1180,2,9,Station Road,61.8\n1210,3,18,Station Road,60.9\n1300,3,2,Kaveri Nagar,85.9\n640,2,13,Lake View,43.2\n1110,2,1,Station Road,68.7\n1430,3,2,Lake View,90.2\n1120,2,3,Lake View,67.6\n1370,2,17,Lake View,78.4\n1200,2,3,Lake View,73.9\n1380,3,7,Kaveri Nagar,97.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "residual std: 18.01\nwithin one std: 11 of 12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,21,Mango Garden,30.1\n1800,4,23,Kaveri Nagar,106.9\n590,1,11,Lake View,33.4\n630,2,4,Kaveri Nagar,51.8\n1140,2,15,Kaveri Nagar,72.0\n1960,4,24,Kaveri Nagar,120.6\n1200,2,15,Kaveri Nagar,73.3\n930,1,16,Mango Garden,49.6\n1240,2,21,Kaveri Nagar,132.8\n810,2,20,Mango Garden,42.8\n1800,4,24,Station Road,102.1\n850,2,21,Station Road,40.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "residual std: 6.40\nwithin one std: 15 of 20",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,3,3,Kaveri Nagar,113.0\n920,2,25,Station Road,39.5\n1880,3,13,Lake View,114.5\n800,1,21,Station Road,40.2\n1830,4,18,Kaveri Nagar,113.9\n1790,4,18,Mango Garden,102.4\n1770,3,12,Mango Garden,103.0\n1500,3,4,Mango Garden,86.3\n680,1,23,Lake View,24.6\n1120,3,21,Lake View,69.4\n1720,3,8,Lake View,107.2\n1260,2,8,Mango Garden,69.7\n1980,4,25,Station Road,109.6\n1540,3,4,Mango Garden,95.7\n1350,3,8,Kaveri Nagar,89.5\n1900,4,14,Lake View,119.4\n880,1,12,Station Road,47.6\n1520,3,6,Mango Garden,95.3\n910,2,5,Station Road,50.7\n730,2,18,Kaveri Nagar,49.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "residual std: 7.25\nwithin one std: 7 of 9",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,0,Station Road,125.9\n1240,2,14,Lake View,56.1\n720,1,14,Kaveri Nagar,41.6\n960,2,24,Mango Garden,36.4\n1190,2,4,Lake View,57.0\n1240,2,8,Lake View,58.8\n1740,3,10,Mango Garden,100.0\n1130,3,2,Mango Garden,51.7\n910,2,11,Mango Garden,37.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "residual std: 13.40\nwithin one std: 12 of 16",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,19,Mango Garden,86.1\n1120,2,2,Station Road,67.6\n810,2,18,Mango Garden,39.6\n1290,3,24,Kaveri Nagar,84.1\n1810,3,16,Lake View,70.9\n870,2,12,Kaveri Nagar,53.8\n970,2,0,Mango Garden,72.4\n1150,3,3,Station Road,55.2\n690,2,5,Lake View,48.9\n720,2,16,Mango Garden,45.2\n1210,3,2,Kaveri Nagar,77.4\n690,1,15,Station Road,32.4\n1990,4,25,Station Road,130.2\n1560,3,7,Kaveri Nagar,80.0\n1360,2,21,Station Road,85.3\n1970,4,18,Station Road,135.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The residual std is the size of a typical miss in lakh; for well-behaved residuals about two thirds of the flats fall within one std: residual std: 8.72, within one std: 7 of 10."
+    },
+    {
+     "test": 1,
+     "why": "The residual std is the size of a typical miss in lakh; for well-behaved residuals about two thirds of the flats fall within one std: residual std: 6.82, within one std: 8 of 14."
+    },
+    {
+     "test": 2,
+     "why": "The residual std is the size of a typical miss in lakh; for well-behaved residuals about two thirds of the flats fall within one std: residual std: 18.01, within one std: 11 of 12."
+    }
+   ],
+   "hints": {
+    "idea": "The residuals of a fitted line have mean close to 0, so their standard deviation is the typical size of a miss.",
+    "approach": "std = np.std(residuals); k = int((np.abs(residuals) <= std).sum()); n = len(residuals).",
+    "outline": "print(f\"residual std: {std:.2f}\"); print(f\"within one std: {k} of {n}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the model and work out the residuals as a numpy array.",
+     "np.std(residuals) is their standard deviation.",
+     "np.abs(residuals) <= std marks the flats inside the band.",
+     "Count them with .sum() and get n with len.",
+     "Print the std with 2 decimals and the count line."
+    ],
+    "why": "If the residuals look like a normal bell curve, about 68 percent sit within one std and 95 percent within two. Far fewer inside, or a few far outside, warns of outliers. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\nstd = np.std(residuals)\nk = int((np.abs(residuals) <= std).sum())\nprint(f\"residual std: {std:.2f}\")\nprint(f\"within one std: {k} of {len(residuals)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\nstd = 0.0\n# work out the std of the residuals and count the flats within one std\nprint(f\"residual std: {std:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the std of the prices instead of the residuals.",
+    "why": "The std of prices says how different the flats are. The std of the residuals says how far the model's prices are from the real ones."
+   }
+  },
+  {
+   "id": "ml-3-6-q5",
+   "display": "3.6.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Flag the outliers",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Fit LinearRegression() on X = flats[[\"area_sqft\"]] and y = price_lakh (all rows). The residual of a flat is actual - predicted (y - model.predict(X)): positive means the model priced it too low.\nA flat is an outlier when the size of its residual is more than 2 times the residual standard deviation (np.std). Print one line per outlier, in the file's order: outlier: <area_sqft> sqft, residual <residual> with exactly 2 decimals. If there is none, print no outliers.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,9,Lake View,91.3\n1930,3,5,Kaveri Nagar,127.2\n1410,3,3,Station Road,87.5\n910,2,13,Kaveri Nagar,104.1\n1020,2,22,Lake View,60.0\n1590,3,3,Station Road,101.6\n1500,3,23,Lake View,81.5\n1800,4,23,Lake View,113.8\n1820,3,3,Mango Garden,111.9\n730,2,24,Mango Garden,34.9\n800,1,19,Lake View,38.1\n1150,2,14,Kaveri Nagar,76.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "outlier: 910 sqft, residual 44.49",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,9,Lake View,91.3\n1930,3,5,Kaveri Nagar,127.2\n1410,3,3,Station Road,87.5\n910,2,13,Kaveri Nagar,104.1\n1020,2,22,Lake View,60.0\n1590,3,3,Station Road,101.6\n1500,3,23,Lake View,81.5\n1800,4,23,Lake View,113.8\n1820,3,3,Mango Garden,111.9\n730,2,24,Mango Garden,34.9\n800,1,19,Lake View,38.1\n1150,2,14,Kaveri Nagar,76.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "no outliers",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,23,Mango Garden,93.0\n1450,2,3,Station Road,84.2\n1970,4,17,Kaveri Nagar,126.9\n1160,2,22,Kaveri Nagar,71.8\n1890,4,22,Station Road,104.6\n690,1,20,Mango Garden,36.0\n1630,3,18,Lake View,99.9\n1120,2,0,Mango Garden,72.0\n1200,3,17,Lake View,63.3\n910,2,25,Station Road,40.4\n1200,2,14,Station Road,62.4\n1860,3,23,Kaveri Nagar,114.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "outlier: 1060 sqft, residual 50.56",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,22,Kaveri Nagar,110.9\n1750,3,5,Mango Garden,115.3\n1050,2,3,Mango Garden,63.8\n1090,2,3,Station Road,61.3\n1630,3,22,Mango Garden,96.6\n740,1,12,Kaveri Nagar,49.7\n1610,3,0,Station Road,98.8\n750,2,8,Kaveri Nagar,54.6\n970,2,11,Lake View,53.1\n1570,3,1,Lake View,102.3\n960,2,6,Station Road,61.9\n1060,2,17,Lake View,119.1\n620,1,21,Lake View,32.0\n1320,2,7,Mango Garden,74.6\n590,1,21,Kaveri Nagar,32.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "no outliers",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,6,Station Road,61.1\n610,1,13,Lake View,30.4\n1990,4,22,Station Road,102.0\n1120,2,5,Lake View,72.5\n590,1,13,Lake View,44.4\n1010,2,24,Lake View,56.4\n1150,3,15,Station Road,62.8\n1600,3,10,Station Road,95.9\n1890,3,7,Kaveri Nagar,122.1\n1240,2,22,Kaveri Nagar,72.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "outlier: 1530 sqft, residual 44.57",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,2,5,Station Road,41.3\n1000,2,13,Mango Garden,63.6\n620,1,1,Lake View,42.8\n770,1,0,Station Road,40.5\n1640,4,18,Lake View,96.4\n1120,2,9,Kaveri Nagar,74.5\n1130,2,21,Lake View,68.2\n1060,2,18,Kaveri Nagar,68.2\n990,2,18,Mango Garden,54.6\n1680,3,22,Station Road,89.6\n1580,3,1,Station Road,97.0\n1440,3,24,Kaveri Nagar,91.3\n940,2,15,Lake View,54.6\n1530,3,20,Lake View,140.6\n1670,3,14,Lake View,101.6\n1820,4,14,Mango Garden,111.4\n1880,4,5,Lake View,125.7\n1900,4,18,Mango Garden,107.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "no outliers",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n680,1,15,Kaveri Nagar,44.4\n1340,3,11,Kaveri Nagar,81.0\n1310,2,2,Kaveri Nagar,86.3\n1390,2,8,Mango Garden,84.0\n1770,3,17,Kaveri Nagar,113.5\n1020,2,23,Lake View,57.4\n650,1,6,Kaveri Nagar,43.8\n1170,2,23,Mango Garden,59.1\n1530,3,25,Station Road,78.8\n1240,2,19,Kaveri Nagar,67.2\n1560,3,9,Station Road,95.1\n1550,3,12,Lake View,99.8\n1880,3,14,Lake View,116.5\n650,2,2,Lake View,51.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One flat sits far above the line, more than two residual standard deviations away: outlier: 910 sqft, residual 44.49."
+    },
+    {
+     "test": 1,
+     "why": "Every residual is within two standard deviations, so no flat stands out: no outliers."
+    },
+    {
+     "test": 2,
+     "why": "One flat sits far above the line, more than two residual standard deviations away: outlier: 1060 sqft, residual 50.56."
+    }
+   ],
+   "hints": {
+    "idea": "Most residuals of a good model are within two standard deviations. One far outside is a flat to check by hand.",
+    "approach": "limit = 2 * np.std(residuals). Loop over the flats with their residuals and print those with abs(r) > limit; count them so you can print no outliers.",
+    "outline": "limit = 2 * np.std(residuals); found = 0; for a, r in zip(flats[\"area_sqft\"], residuals): if abs(r) > limit: print(...); found += 1; if found == 0: print(\"no outliers\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the model and work out the residuals.",
+     "limit = 2 * np.std(residuals).",
+     "Loop over the areas and residuals together.",
+     "Print each flat whose residual size is above the limit.",
+     "If none was printed, print no outliers."
+    ],
+    "why": "A single wrong price (a typing slip, a flat sold to a relative) pulls the whole line towards it. Finding it by its residual is the standard first check. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\nlimit = 2 * np.std(residuals)\nfound = 0\nfor area, r in zip(flats[\"area_sqft\"], residuals):\n    if abs(r) > limit:\n        print(f\"outlier: {area} sqft, residual {r:.2f}\")\n        found += 1\nif found == 0:\n    print(\"no outliers\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\nlimit = 2 * np.std(residuals)\n# print every flat whose residual is outside the limit, or no outliers\n"
+   },
+   "mistake": {
+    "text": "Comparing the residual itself, not its size, with the limit.",
+    "why": "Then a flat far below the line (a big negative residual) is never flagged. Use abs(r)."
+   }
+  },
+  {
+   "id": "ml-3-6-q6",
+   "display": "3.6.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A smile in the residuals",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Sort the flats by area_sqft (sort_values). Fit LinearRegression() on X = flats[[\"area_sqft\"]] and y = price_lakh, and work out the residuals, actual - predicted, in that sorted order. Split them into three nearly equal parts with np.array_split(residuals, 3): small, middle and big flats.\nPrint the mean residual of each part: small: <mean>, middle: <mean>, big: <mean> with exactly 2 decimals. Then print curve left if small and big are both above 0 and middle is below 0, else no clear pattern.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,1,25,Lake View,25.9\n1920,3,17,Lake View,115.0\n1770,4,3,Lake View,107.2\n1080,2,14,Station Road,44.0\n1460,3,10,Kaveri Nagar,78.4\n1550,3,9,Mango Garden,82.1\n1200,2,10,Lake View,60.3\n1160,2,6,Mango Garden,50.4\n1560,3,1,Station Road,86.1\n1550,3,4,Kaveri Nagar,86.0\n1000,2,25,Mango Garden,40.0\n1270,2,0,Kaveri Nagar,59.3\n620,2,20,Lake View,26.2\n1300,2,3,Kaveri Nagar,65.3\n1580,3,7,Station Road,86.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "small: -0.80\nmiddle: -0.41\nbig: 1.21\nno clear pattern",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,1,25,Lake View,25.9\n1920,3,17,Lake View,115.0\n1770,4,3,Lake View,107.2\n1080,2,14,Station Road,44.0\n1460,3,10,Kaveri Nagar,78.4\n1550,3,9,Mango Garden,82.1\n1200,2,10,Lake View,60.3\n1160,2,6,Mango Garden,50.4\n1560,3,1,Station Road,86.1\n1550,3,4,Kaveri Nagar,86.0\n1000,2,25,Mango Garden,40.0\n1270,2,0,Kaveri Nagar,59.3\n620,2,20,Lake View,26.2\n1300,2,3,Kaveri Nagar,65.3\n1580,3,7,Station Road,86.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "small: 0.84\nmiddle: -2.99\nbig: 2.16\ncurve left",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,102.9\n560,1,12,Station Road,25.8\n990,2,19,Station Road,54.1\n1210,2,8,Mango Garden,70.4\n1520,3,15,Lake View,97.0\n610,1,0,Mango Garden,41.6\n1420,3,15,Kaveri Nagar,83.2\n750,2,16,Lake View,47.2\n1870,4,3,Station Road,112.9\n1200,2,11,Station Road,62.2\n1610,3,13,Lake View,102.1\n1240,2,0,Station Road,69.1\n1480,2,8,Kaveri Nagar,89.9\n1250,2,12,Kaveri Nagar,75.1\n690,1,15,Kaveri Nagar,40.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "small: 3.08\nmiddle: -5.68\nbig: 2.60\ncurve left",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,3,18,Kaveri Nagar,63.9\n1280,2,12,Station Road,57.9\n1340,2,6,Kaveri Nagar,73.3\n1540,3,7,Lake View,82.8\n1380,2,20,Mango Garden,66.0\n1840,4,18,Kaveri Nagar,112.1\n1320,3,0,Lake View,67.3\n830,2,24,Mango Garden,32.1\n1260,2,4,Lake View,65.0\n690,2,14,Lake View,31.4\n710,1,16,Lake View,34.8\n810,2,0,Lake View,41.2\n1360,3,15,Station Road,58.9\n1330,3,22,Lake View,68.5\n1870,4,17,Kaveri Nagar,115.9\n1620,3,11,Lake View,93.4\n1970,4,17,Mango Garden,121.4\n610,2,5,Mango Garden,29.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "small: -0.15\nmiddle: 0.63\nbig: -0.47\nno clear pattern",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1100,2,22,Lake View,55.1\n1000,2,8,Mango Garden,50.4\n1760,3,2,Mango Garden,103.7\n1950,4,10,Lake View,124.0\n1490,3,18,Lake View,89.5\n860,2,3,Station Road,49.3\n920,2,7,Kaveri Nagar,60.9\n1840,4,22,Lake View,109.2\n580,1,9,Mango Garden,23.9\n1380,3,4,Lake View,85.5\n910,1,0,Lake View,48.1\n1020,2,15,Kaveri Nagar,69.8\n1050,2,5,Lake View,68.4\n870,2,3,Station Road,49.7\n1440,3,8,Lake View,91.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "small: 3.64\nmiddle: -6.10\nbig: 2.46\ncurve left",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,1,21,Station Road,31.0\n790,2,15,Kaveri Nagar,35.0\n1300,2,10,Station Road,56.1\n1360,3,8,Kaveri Nagar,70.7\n1620,3,15,Mango Garden,86.4\n710,1,19,Kaveri Nagar,32.7\n1250,3,2,Kaveri Nagar,63.9\n800,2,14,Kaveri Nagar,38.3\n1930,4,15,Kaveri Nagar,124.0\n660,1,25,Lake View,29.5\n1830,3,7,Lake View,110.3\n870,1,18,Mango Garden,30.4\n1930,3,22,Mango Garden,116.2\n1670,3,10,Lake View,91.8\n1240,2,18,Mango Garden,56.9\n1310,2,21,Mango Garden,55.5\n1700,3,3,Station Road,97.4\n1050,2,25,Kaveri Nagar,53.2\n1590,3,20,Station Road,85.4\n1060,2,20,Lake View,42.2\n1230,2,16,Station Road,52.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "small: -1.36\nmiddle: 0.02\nbig: 1.34\nno clear pattern",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,1,13,Station Road,39.5\n1890,4,11,Mango Garden,113.3\n680,2,0,Mango Garden,45.5\n1330,3,25,Kaveri Nagar,84.3\n1060,2,7,Mango Garden,59.3\n690,1,16,Kaveri Nagar,40.8\n580,1,17,Mango Garden,22.6\n1150,2,1,Station Road,64.0\n820,1,9,Mango Garden,38.1\n1360,3,20,Mango Garden,79.7\n1590,3,24,Station Road,90.9\n1640,3,24,Kaveri Nagar,103.5\n1950,3,16,Lake View,110.0\n630,1,2,Station Road,37.3\n1020,2,22,Mango Garden,55.5\n950,2,1,Kaveri Nagar,66.7\n820,2,4,Station Road,52.7\n1120,2,23,Mango Garden,53.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The means do not form a smile, so the straight line has caught the shape: small: -0.80, middle: -0.41, big: 1.21, no clear pattern."
+    },
+    {
+     "test": 1,
+     "why": "The line is too low for small and big flats and too high in the middle: a smile, so the real shape bends: small: 0.84, middle: -2.99, big: 2.16, curve left."
+    },
+    {
+     "test": 2,
+     "why": "The line is too low for small and big flats and too high in the middle: a smile, so the real shape bends: small: 3.08, middle: -5.68, big: 2.60, curve left."
+    }
+   ],
+   "hints": {
+    "idea": "If the line has the right shape, the residuals of small, middle and big flats all average near 0. A smile (+, -, +) means a curve is left in the data.",
+    "approach": "flats = flats.sort_values(\"area_sqft\") first, then fit and work out residuals as a numpy array. np.array_split(residuals, 3) gives three parts; take np.mean of each.",
+    "outline": "sort; fit; res = (y - pred).to_numpy(); s, m, b = [np.mean(p) for p in np.array_split(res, 3)]; print three lines; print curve left if s > 0 and b > 0 and m < 0 else no clear pattern."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and sort the rows by area_sqft.",
+     "Fit LinearRegression on the sorted X and y and work out the residuals as an array.",
+     "np.array_split(residuals, 3) cuts them into small, middle and big flats.",
+     "Print the mean of each part with 2 decimals.",
+     "Print curve left for the + - + pattern, else no clear pattern."
+    ],
+    "why": "This is the residual plot in numbers: plotting residuals against area and seeing a smile is the classic sign that the relation is not a straight line (the linearity assumption fails). The fix is a curve (3.5). Sorting is O(n log n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nflats = flats.sort_values(\"area_sqft\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\nsmall, middle, big = [np.mean(part) for part in np.array_split(residuals, 3)]\nprint(f\"small: {small:.2f}\")\nprint(f\"middle: {middle:.2f}\")\nprint(f\"big: {big:.2f}\")\nif small > 0 and big > 0 and middle < 0:\n    print(\"curve left\")\nelse:\n    print(\"no clear pattern\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nresiduals = (y - model.predict(X)).to_numpy()\n# sort by area first, then split the residuals in three and compare their means\n"
+   },
+   "mistake": {
+    "text": "Splitting the residuals in the file's order without sorting by area.",
+    "why": "Then each part has a mix of small and big flats, and the pattern disappears. Sort first."
+   }
+  },
+  {
+   "id": "ml-3-6-q7",
+   "display": "3.6.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Does the spread grow?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Fit LinearRegression() on X = flats[[\"area_sqft\"]] and y = price_lakh (all rows). The residual of a flat is actual - predicted (y - model.predict(X)): positive means the model priced it too low.\nOrder the residuals by the predicted price, smallest first (np.argsort(predicted, kind=\"stable\")). The first half (n // 2 flats) are the cheap flats, the rest the costly ones. Print cheap spread: <std> and costly spread: <std> (np.std of each half's residuals) with exactly 2 decimals, then spread grows if the costly spread is more than 2 times the cheap spread, else spread steady.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,55.9\n1990,4,8,Station Road,144.4\n1300,2,17,Kaveri Nagar,76.5\n1580,3,22,Mango Garden,76.1\n670,1,22,Mango Garden,32.4\n650,1,11,Kaveri Nagar,43.4\n1630,3,24,Kaveri Nagar,103.4\n990,2,13,Lake View,57.7\n1450,2,3,Mango Garden,82.4\n1870,4,0,Lake View,146.4\n1230,2,14,Kaveri Nagar,74.9\n750,2,24,Lake View,41.6\n760,1,8,Mango Garden,42.1\n920,2,2,Station Road,50.2\n1440,3,8,Station Road,66.6\n1100,2,17,Mango Garden,56.4\n650,1,11,Lake View,36.2\n830,1,19,Kaveri Nagar,54.0\n1770,4,14,Lake View,113.1\n1110,2,7,Mango Garden,57.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "cheap spread: 5.83\ncostly spread: 14.43\nspread grows",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,55.9\n1990,4,8,Station Road,144.4\n1300,2,17,Kaveri Nagar,76.5\n1580,3,22,Mango Garden,76.1\n670,1,22,Mango Garden,32.4\n650,1,11,Kaveri Nagar,43.4\n1630,3,24,Kaveri Nagar,103.4\n990,2,13,Lake View,57.7\n1450,2,3,Mango Garden,82.4\n1870,4,0,Lake View,146.4\n1230,2,14,Kaveri Nagar,74.9\n750,2,24,Lake View,41.6\n760,1,8,Mango Garden,42.1\n920,2,2,Station Road,50.2\n1440,3,8,Station Road,66.6\n1100,2,17,Mango Garden,56.4\n650,1,11,Lake View,36.2\n830,1,19,Kaveri Nagar,54.0\n1770,4,14,Lake View,113.1\n1110,2,7,Mango Garden,57.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cheap spread: 4.88\ncostly spread: 5.09\nspread steady",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,5,Mango Garden,35.2\n1400,3,12,Kaveri Nagar,83.8\n650,1,1,Mango Garden,38.8\n910,2,20,Mango Garden,50.5\n1400,3,15,Lake View,80.8\n790,2,19,Lake View,52.6\n1510,3,7,Kaveri Nagar,99.2\n1570,3,17,Mango Garden,87.4\n1490,3,10,Mango Garden,90.0\n610,1,12,Station Road,27.3\n1750,3,11,Lake View,108.9\n1700,3,1,Mango Garden,102.6\n1610,3,21,Mango Garden,87.0\n620,1,13,Station Road,26.6\n1420,3,13,Lake View,86.9\n1160,3,13,Kaveri Nagar,75.6\n1490,3,13,Mango Garden,88.4\n1450,3,6,Station Road,82.4\n1610,3,10,Station Road,92.2\n1750,4,13,Lake View,107.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cheap spread: 7.05\ncostly spread: 24.74\nspread grows",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,3,16,Kaveri Nagar,91.0\n860,1,14,Station Road,52.6\n1670,3,21,Mango Garden,64.8\n1860,3,7,Station Road,121.3\n1190,2,9,Kaveri Nagar,74.2\n910,2,17,Station Road,47.7\n1040,2,1,Station Road,65.3\n630,1,16,Kaveri Nagar,41.1\n1420,2,1,Station Road,36.8\n670,1,23,Mango Garden,32.1\n1610,3,2,Mango Garden,116.1\n1430,2,22,Mango Garden,68.8\n1400,3,17,Lake View,87.0\n1950,3,4,Lake View,105.9\n1850,4,3,Mango Garden,105.5\n920,2,25,Station Road,45.2\n1280,2,6,Kaveri Nagar,94.9\n1630,3,24,Lake View,82.4\n1180,3,18,Kaveri Nagar,75.6\n1070,2,19,Kaveri Nagar,66.6\n1140,2,24,Station Road,62.7\n1110,2,11,Station Road,61.7\n1620,3,18,Lake View,145.7\n1980,4,17,Mango Garden,139.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cheap spread: 6.85\ncostly spread: 9.73\nspread steady",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,2,4,Lake View,64.7\n1780,3,8,Mango Garden,107.9\n960,2,21,Lake View,52.7\n1120,2,14,Lake View,64.3\n1440,3,2,Lake View,95.3\n1690,3,25,Station Road,87.5\n1130,2,13,Lake View,67.1\n1420,2,21,Mango Garden,71.1\n1570,3,16,Lake View,107.6\n1390,3,17,Kaveri Nagar,83.7\n630,1,25,Lake View,32.5\n1930,4,13,Lake View,119.5\n1250,3,15,Station Road,75.1\n1490,2,4,Kaveri Nagar,99.4\n1110,2,3,Kaveri Nagar,72.7\n790,1,20,Mango Garden,38.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cheap spread: 8.26\ncostly spread: 21.94\nspread grows",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1930,4,11,Station Road,89.8\n1370,2,13,Lake View,81.6\n670,1,18,Mango Garden,31.5\n1630,3,22,Station Road,66.6\n980,2,16,Lake View,58.6\n1240,2,21,Kaveri Nagar,83.5\n1780,4,12,Station Road,139.4\n1610,3,4,Mango Garden,97.1\n1320,3,9,Station Road,66.5\n590,1,9,Lake View,36.0\n990,2,20,Station Road,41.5\n1160,2,17,Kaveri Nagar,67.2\n830,1,14,Station Road,35.7\n920,2,14,Kaveri Nagar,60.8\n1190,2,17,Kaveri Nagar,87.7\n1250,2,20,Kaveri Nagar,76.3\n690,1,2,Kaveri Nagar,52.3\n550,1,24,Mango Garden,21.5\n1070,2,8,Lake View,61.0\n680,2,22,Kaveri Nagar,40.0\n1640,3,3,Kaveri Nagar,113.0\n1940,4,17,Station Road,66.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cheap spread: 4.80\ncostly spread: 4.72\nspread steady",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1880,4,11,Lake View,116.3\n1330,2,22,Kaveri Nagar,82.5\n1130,2,10,Station Road,55.5\n960,2,20,Lake View,58.7\n630,1,1,Mango Garden,36.7\n1640,3,5,Station Road,96.0\n1080,2,20,Kaveri Nagar,63.3\n1740,3,17,Mango Garden,98.9\n1480,3,9,Kaveri Nagar,92.9\n1970,4,19,Kaveri Nagar,114.4\n1850,4,14,Station Road,104.7\n1160,3,2,Station Road,70.2\n1180,3,24,Lake View,73.3\n620,1,12,Lake View,33.1\n1400,3,6,Mango Garden,88.5\n1540,3,6,Station Road,89.0\n1210,3,4,Mango Garden,78.5\n710,2,4,Kaveri Nagar,45.1\n1300,3,19,Station Road,70.3\n1930,4,18,Lake View,121.6\n570,1,7,Kaveri Nagar,37.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The misses get much wider for costly flats: the spread is not constant: cheap spread: 5.83, costly spread: 14.43, spread grows."
+    },
+    {
+     "test": 1,
+     "why": "Cheap and costly flats are missed by similar amounts: the spread is steady: cheap spread: 4.88, costly spread: 5.09, spread steady."
+    },
+    {
+     "test": 2,
+     "why": "The misses get much wider for costly flats: the spread is not constant: cheap spread: 7.05, costly spread: 24.74, spread grows."
+    }
+   ],
+   "hints": {
+    "idea": "Linear regression assumes the residuals have the same spread everywhere. If costly flats are missed by much more, that assumption fails.",
+    "approach": "pred = model.predict(X); order = np.argsort(pred, kind=\"stable\"); r = residuals[order]; h = len(r) // 2; compare np.std(r[:h]) with np.std(r[h:]).",
+    "outline": "cheap = np.std(r[:h]); costly = np.std(r[h:]); print both; print spread grows if costly > 2 * cheap else spread steady."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the model; keep pred = model.predict(X) and the residuals as arrays.",
+     "np.argsort(pred, kind=\"stable\") gives the order from cheapest to costliest prediction.",
+     "Reorder the residuals with it.",
+     "h = n // 2: the first h are cheap flats, the rest costly.",
+     "Print the std of each half and compare costly with 2 times cheap."
+    ],
+    "why": "Spread that grows with the price (a funnel in the residual plot) makes the model's error bars wrong: it is too sure about costly flats. A common fix is to model the log of the price. Sorting is O(n log n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\npredicted = model.predict(X)\nresiduals = y.to_numpy() - predicted\nordered = residuals[np.argsort(predicted, kind=\"stable\")]\nh = len(ordered) // 2\ncheap = np.std(ordered[:h])\ncostly = np.std(ordered[h:])\nprint(f\"cheap spread: {cheap:.2f}\")\nprint(f\"costly spread: {costly:.2f}\")\nif costly > 2 * cheap:\n    print(\"spread grows\")\nelse:\n    print(\"spread steady\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\npredicted = model.predict(X)\nresiduals = y.to_numpy() - predicted\n# order the residuals by predicted price and compare the spread of the two halves\n"
+   },
+   "mistake": {
+    "text": "Comparing the mean residual of the halves instead of the spread.",
+    "why": "Both means are close to 0 even when one half is far wider. Spread is np.std."
+   }
+  },
+  {
+   "id": "ml-3-6-q8",
+   "display": "3.6.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Features that move together",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Before fitting price on several features (lesson 3.4), check that no two features carry the same information. Work out the correlation of each pair of area_sqft, bedrooms and age_years (df[cols].corr()). Print three lines, in this order: area_sqft and bedrooms: <r>, area_sqft and age_years: <r>, bedrooms and age_years: <r>, with exactly 2 decimals. Then print too close: <pair> for each pair, in the same order, whose correlation in size is above 0.8, or too close: none.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,11,Station Road,54.8\n1690,3,16,Lake View,102.0\n1660,3,13,Kaveri Nagar,100.2\n1200,2,12,Station Road,65.6\n1930,4,0,Kaveri Nagar,133.3\n1220,2,6,Lake View,81.7\n1600,3,6,Lake View,103.4\n920,2,22,Lake View,47.3\n1590,3,24,Kaveri Nagar,93.2\n1050,2,6,Kaveri Nagar,65.8\n1840,3,11,Kaveri Nagar,114.9\n570,1,24,Mango Garden,26.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft and bedrooms: 0.96\narea_sqft and age_years: -0.43\nbedrooms and age_years: -0.44\ntoo close: area_sqft and bedrooms",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,11,Station Road,54.8\n1690,3,16,Lake View,102.0\n1660,3,13,Kaveri Nagar,100.2\n1200,2,12,Station Road,65.6\n1930,4,0,Kaveri Nagar,133.3\n1220,2,6,Lake View,81.7\n1600,3,6,Lake View,103.4\n920,2,22,Lake View,47.3\n1590,3,24,Kaveri Nagar,93.2\n1050,2,6,Kaveri Nagar,65.8\n1840,3,11,Kaveri Nagar,114.9\n570,1,24,Mango Garden,26.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft and bedrooms: 0.84\narea_sqft and age_years: 0.20\nbedrooms and age_years: 0.35\ntoo close: area_sqft and bedrooms",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,13,Lake View,58.3\n1940,4,17,Station Road,117.3\n740,2,4,Kaveri Nagar,53.9\n1060,2,24,Lake View,62.7\n690,1,16,Station Road,32.0\n970,2,6,Kaveri Nagar,70.4\n1190,2,4,Lake View,80.5\n1080,2,14,Lake View,62.9\n740,2,8,Mango Garden,43.7\n740,2,12,Lake View,46.0\n570,1,9,Lake View,32.6\n790,1,1,Mango Garden,47.9\n650,2,22,Lake View,41.4\n780,2,17,Mango Garden,43.1\n670,1,6,Lake View,39.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft and bedrooms: 0.48\narea_sqft and age_years: 0.18\nbedrooms and age_years: -0.37\ntoo close: none",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1160,3,6,Mango Garden,80.8\n1270,2,8,Station Road,75.0\n1080,2,23,Lake View,56.2\n1000,2,8,Kaveri Nagar,67.2\n1200,2,25,Kaveri Nagar,75.9\n1000,2,10,Mango Garden,62.1\n960,2,4,Station Road,50.7\n1160,2,18,Mango Garden,58.1\n1280,3,6,Mango Garden,78.2\n1060,2,6,Kaveri Nagar,71.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft and bedrooms: 0.87\narea_sqft and age_years: 0.10\nbedrooms and age_years: -0.02\ntoo close: area_sqft and bedrooms",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,21,Kaveri Nagar,35.0\n920,2,13,Lake View,56.4\n970,2,0,Lake View,70.3\n1330,3,18,Mango Garden,70.9\n1910,3,15,Kaveri Nagar,116.5\n1360,3,1,Station Road,86.5\n850,2,3,Mango Garden,46.6\n1000,2,11,Kaveri Nagar,67.0\n1740,3,17,Station Road,92.0\n760,2,17,Lake View,44.0\n960,2,10,Lake View,59.5\n1090,2,2,Kaveri Nagar,71.1\n1260,2,18,Mango Garden,71.2\n930,1,14,Station Road,45.5\n1720,3,15,Mango Garden,97.3\n820,1,7,Kaveri Nagar,57.7\n1700,4,7,Station Road,102.9\n730,1,7,Kaveri Nagar,49.0\n560,1,11,Lake View,42.7\n960,2,17,Mango Garden,49.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft and bedrooms: 0.34\narea_sqft and age_years: -0.10\nbedrooms and age_years: -0.59\ntoo close: none",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1250,2,19,Lake View,67.1\n1210,2,13,Station Road,68.5\n1290,3,11,Mango Garden,75.5\n1350,2,9,Lake View,77.1\n1110,2,19,Mango Garden,59.5\n1280,3,4,Station Road,77.1\n1290,2,18,Station Road,62.0\n1000,2,9,Kaveri Nagar,70.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft and bedrooms: 0.95\narea_sqft and age_years: 0.46\nbedrooms and age_years: 0.52\ntoo close: area_sqft and bedrooms",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,3,Kaveri Nagar,53.5\n1510,3,13,Station Road,88.5\n1660,3,14,Kaveri Nagar,106.8\n1740,3,5,Kaveri Nagar,115.9\n940,2,2,Lake View,61.5\n1870,4,22,Lake View,109.8\n1490,3,6,Mango Garden,83.9\n1000,2,18,Mango Garden,51.8\n560,1,7,Station Road,32.1\n1270,3,6,Kaveri Nagar,86.4\n820,1,7,Mango Garden,50.2\n1050,2,25,Mango Garden,48.7\n1990,4,20,Mango Garden,107.3\n1750,4,24,Lake View,105.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Bigger flats have more bedrooms, so area and bedrooms move together and the model cannot tell their effects apart: area_sqft and bedrooms: 0.96, area_sqft and age_years: -0.43, bedrooms and age_years: -0.44, too close: area_sqft and bedrooms."
+    },
+    {
+     "test": 1,
+     "why": "Bigger flats have more bedrooms, so area and bedrooms move together and the model cannot tell their effects apart: area_sqft and bedrooms: 0.84, area_sqft and age_years: 0.20, bedrooms and age_years: 0.35, too close: area_sqft and bedrooms."
+    },
+    {
+     "test": 2,
+     "why": "No pair moves together strongly here, so each feature brings its own information: area_sqft and bedrooms: 0.48, area_sqft and age_years: 0.18, bedrooms and age_years: -0.37, too close: none."
+    }
+   ],
+   "hints": {
+    "idea": "When two features are strongly correlated (multicollinearity), the model cannot tell which one causes the price change, and their weights jump around.",
+    "approach": "c = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]].corr(); c.loc[\"area_sqft\", \"bedrooms\"] is one pair. Loop over the three pairs in order.",
+    "outline": "pairs = [(\"area_sqft\", \"bedrooms\"), ...]; close = []; for a, b in pairs: r = c.loc[a, b]; print(f\"{a} and {b}: {r:.2f}\"); if abs(r) > 0.8: close.append(...); print too close lines or too close: none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and take the three number columns.",
+     ".corr() gives a table of correlations between every pair.",
+     "Loop over the three pairs in the given order and print each correlation with 2 decimals.",
+     "Keep the pairs whose correlation in size is above 0.8.",
+     "Print too close: <a> and <b> for each kept pair, or too close: none."
+    ],
+    "why": "Linear regression assumes features are not near copies of each other. If they are, keep one, or combine them. A correlation table is O(n) per pair."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nc = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]].corr()\npairs = [(\"area_sqft\", \"bedrooms\"), (\"area_sqft\", \"age_years\"), (\"bedrooms\", \"age_years\")]\nclose = []\nfor a, b in pairs:\n    r = c.loc[a, b]\n    print(f\"{a} and {b}: {r:.2f}\")\n    if abs(r) > 0.8:\n        close.append(f\"{a} and {b}\")\nif close:\n    for pair in close:\n        print(\"too close:\", pair)\nelse:\n    print(\"too close: none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\n# correlations of the three pairs, then the pairs that are too close\n"
+   },
+   "mistake": {
+    "text": "Checking only r > 0.8 and missing a strong negative correlation.",
+    "why": "A correlation of -0.9 ties two features just as tightly. Compare abs(r)."
+   }
+  },
+  {
+   "id": "ml-3-6-q9",
+   "display": "3.6.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Fix the smile with x squared",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Sort the flats by area_sqft and use x = area_sqft / 1000 and y = price_lakh. Fit two models: the line, LinearRegression on x as one column (x.reshape(-1, 1)), and the curve, LinearRegression on np.column_stack([x, x ** 2]) (lesson 3.5).\nFor each model work out the residuals (actual - predicted) and the mean residual of the small, middle and big flats (np.array_split(residuals, 3)). Print line: <m1> <m2> <m3> and curve: <m1> <m2> <m3>, the means separated by spaces, then residual std: line <std> curve <std> (np.std). All numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1030,2,14,Lake View,44.8\n560,1,24,Kaveri Nagar,35.3\n1440,3,18,Station Road,67.1\n1320,3,2,Station Road,61.8\n1740,4,3,Station Road,103.1\n1890,3,20,Station Road,112.6\n750,1,15,Kaveri Nagar,35.2\n1480,3,21,Lake View,76.5\n1450,2,16,Mango Garden,67.0\n1610,3,3,Station Road,88.8\n610,2,23,Station Road,21.4\n1830,4,17,Station Road,108.7\n1550,3,18,Station Road,79.1\n1510,3,5,Station Road,79.7\n720,1,5,Kaveri Nagar,41.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "line: 1.80 -6.31 4.51\ncurve: 0.32 -0.93 0.61\nresidual std: line 7.27 curve 4.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1030,2,14,Lake View,44.8\n560,1,24,Kaveri Nagar,35.3\n1440,3,18,Station Road,67.1\n1320,3,2,Station Road,61.8\n1740,4,3,Station Road,103.1\n1890,3,20,Station Road,112.6\n750,1,15,Kaveri Nagar,35.2\n1480,3,21,Lake View,76.5\n1450,2,16,Mango Garden,67.0\n1610,3,3,Station Road,88.8\n610,2,23,Station Road,21.4\n1830,4,17,Station Road,108.7\n1550,3,18,Station Road,79.1\n1510,3,5,Station Road,79.7\n720,1,5,Kaveri Nagar,41.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line: 2.04 -4.15 2.10\ncurve: -0.23 0.17 0.06\nresidual std: line 5.55 curve 3.46",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,4,11,Mango Garden,107.3\n1260,2,0,Mango Garden,63.6\n1200,2,2,Station Road,56.0\n1020,2,1,Lake View,44.4\n1270,2,9,Kaveri Nagar,63.3\n710,2,21,Mango Garden,29.7\n1350,2,2,Lake View,72.8\n1140,2,13,Mango Garden,49.5\n650,1,15,Lake View,29.8\n1100,2,18,Kaveri Nagar,54.0\n1810,3,0,Mango Garden,110.2\n1340,2,16,Station Road,63.2\n590,1,20,Mango Garden,24.5\n1680,3,3,Mango Garden,97.9\n1670,3,22,Lake View,87.4\n570,1,18,Station Road,24.3\n620,2,4,Kaveri Nagar,33.9\n1380,3,6,Station Road,64.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line: 1.61 -4.55 2.94\ncurve: 0.05 -0.36 0.32\nresidual std: line 5.01 curve 2.67",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,15,Lake View,72.8\n1510,3,21,Lake View,79.2\n1330,3,16,Kaveri Nagar,70.0\n1140,2,9,Lake View,52.8\n820,1,17,Station Road,34.7\n630,1,15,Station Road,27.5\n1710,4,17,Kaveri Nagar,97.5\n1240,2,2,Station Road,59.7\n840,2,23,Lake View,37.9\n1800,4,0,Kaveri Nagar,106.5\n1230,3,13,Station Road,54.7\n1920,4,13,Mango Garden,113.8\n610,1,10,Station Road,29.1\n680,1,15,Lake View,35.3\n1880,3,21,Mango Garden,107.9\n1270,3,0,Station Road,58.9\n1750,3,10,Lake View,103.5\n1690,3,5,Station Road,91.6\n990,2,25,Kaveri Nagar,43.5\n1510,3,0,Station Road,79.7\n1390,2,23,Lake View,64.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line: 3.58 -8.28 4.70\ncurve: 0.72 -1.91 1.19\nresidual std: line 7.43 curve 3.35",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1590,3,3,Mango Garden,82.2\n1120,2,7,Kaveri Nagar,47.9\n1960,4,14,Lake View,122.2\n990,2,3,Station Road,46.5\n1960,3,13,Mango Garden,118.0\n640,1,14,Lake View,34.3\n570,1,7,Station Road,26.5\n1610,3,17,Kaveri Nagar,92.1\n760,1,1,Kaveri Nagar,40.7\n940,2,13,Station Road,37.5\n990,2,22,Station Road,41.2\n1450,3,24,Mango Garden,69.8\n1470,3,22,Mango Garden,73.0\n1990,4,23,Kaveri Nagar,128.3\n1750,3,0,Mango Garden,101.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line: 1.64 -3.73 2.09\ncurve: -0.26 0.29 -0.03\nresidual std: line 5.65 curve 3.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n880,1,5,Mango Garden,41.5\n1480,3,2,Kaveri Nagar,79.3\n1340,3,7,Station Road,60.3\n1310,3,2,Lake View,71.1\n1740,4,8,Kaveri Nagar,102.4\n1480,3,5,Station Road,77.6\n930,2,22,Lake View,39.1\n1060,2,16,Station Road,45.8\n1400,2,7,Lake View,73.1\n1430,3,19,Mango Garden,68.6\n730,1,20,Kaveri Nagar,34.2\n1390,3,11,Kaveri Nagar,71.7\n1560,3,12,Lake View,82.5\n2000,4,13,Station Road,125.6\n1960,4,0,Station Road,118.1\n880,2,1,Mango Garden,42.5\n1710,3,9,Mango Garden,100.4\n750,1,2,Mango Garden,31.3\n1300,3,12,Station Road,57.3\n1900,4,8,Station Road,114.0\n1610,3,21,Lake View,82.2\n780,2,3,Mango Garden,41.5\n1890,4,17,Mango Garden,104.1\n1230,3,12,Mango Garden,57.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line: 3.74 -7.46 3.73\ncurve: -0.27 -0.48 0.75\nresidual std: line 7.97 curve 3.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,25,Lake View,83.7\n670,1,9,Lake View,37.3\n920,2,15,Station Road,43.8\n1240,2,21,Lake View,61.0\n1530,3,18,Station Road,72.6\n1970,4,19,Kaveri Nagar,128.9\n740,1,11,Mango Garden,33.2\n1730,3,3,Kaveri Nagar,106.2\n1420,2,3,Lake View,73.6\n1300,3,17,Lake View,58.9\n1210,2,12,Kaveri Nagar,54.2\n2000,4,3,Station Road,125.6\n1980,4,9,Lake View,130.5\n1580,3,15,Lake View,87.5\n1080,2,4,Mango Garden,50.5\n970,2,20,Station Road,37.3\n750,2,22,Station Road,33.2\n620,1,3,Station Road,27.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The line's residuals smile (+, -, +); with x squared the three means are close to 0 and the residual std shrinks, so the curve took the pattern out: line: 1.80 -6.31 4.51, curve: 0.32 -0.93 0.61, residual std: line 7.27 curve 4.30."
+    },
+    {
+     "test": 1,
+     "why": "The line's residuals smile (+, -, +); with x squared the three means are close to 0 and the residual std shrinks, so the curve took the pattern out: line: 2.04 -4.15 2.10, curve: -0.23 0.17 0.06, residual std: line 5.55 curve 3.46."
+    },
+    {
+     "test": 2,
+     "why": "The line's residuals smile (+, -, +); with x squared the three means are close to 0 and the residual std shrinks, so the curve took the pattern out: line: 1.61 -4.55 2.94, curve: 0.05 -0.36 0.32, residual std: line 5.01 curve 2.67."
+    }
+   ],
+   "hints": {
+    "idea": "A good model leaves residuals with no pattern. If adding x squared flattens the smile, the curve was the missing piece.",
+    "approach": "Write a small function that takes a feature table, fits LinearRegression, and returns the three part means and the residual std. Call it with the line table and the curve table.",
+    "outline": "def check(T): r = y - LinearRegression().fit(T, y).predict(T); return [np.mean(p) for p in np.array_split(r, 3)], np.std(r). Print with \" \".join(f\"{m:.2f}\" for m in means)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, sort by area_sqft, make x (area in 1000 sqft) and y as arrays.",
+     "Line table: x.reshape(-1, 1). Curve table: np.column_stack([x, x ** 2]).",
+     "For each, fit LinearRegression, work out the residuals and their three part means.",
+     "Print the means of each model on its own line, separated by spaces.",
+     "Print both residual stds on the last line."
+    ],
+    "why": "Residual checks are not only for finding problems: they also show whether a fix worked. Here the smile goes away once the model can bend. Two small fits: O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\").sort_values(\"area_sqft\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n\n\ndef check(T):\n    r = y - LinearRegression().fit(T, y).predict(T)\n    return [np.mean(p) for p in np.array_split(r, 3)], np.std(r)\n\n\nline_means, line_std = check(x.reshape(-1, 1))\ncurve_means, curve_std = check(np.column_stack([x, x ** 2]))\nprint(\"line:\", \" \".join(f\"{m:.2f}\" for m in line_means))\nprint(\"curve:\", \" \".join(f\"{m:.2f}\" for m in curve_means))\nprint(f\"residual std: line {line_std:.2f} curve {curve_std:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\").sort_values(\"area_sqft\")\nx = flats[\"area_sqft\"].to_numpy() / 1000\ny = flats[\"price_lakh\"].to_numpy()\n# fit the line and the curve, compare their residual patterns and spreads\n"
+   },
+   "mistake": {
+    "text": "Sorting the flats after fitting and working out the residuals.",
+    "why": "Then the residuals stay in the old order while the areas move. Sort the table first, then fit."
+   }
+  },
+  {
+   "id": "ml-3-6-q10",
+   "display": "3.6.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which locality does the model miss?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Fit LinearRegression() on X = flats[[\"area_sqft\"]] and y = price_lakh (all rows). The residual of a flat is actual - predicted (y - model.predict(X)): positive means the model priced it too low.\nGroup the residuals by locality and take the mean of each group (groupby). Print one line per locality, in alphabetical order: <locality>: <mean residual> with exactly 2 decimals. Then print add locality if any group's mean residual is more than 3 in size, else area is enough.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,23,Lake View,77.0\n970,2,21,Kaveri Nagar,58.7\n1680,4,12,Lake View,111.0\n1390,3,8,Lake View,99.0\n1440,3,11,Station Road,93.1\n1620,3,7,Mango Garden,100.3\n1720,3,23,Station Road,91.6\n1800,4,24,Station Road,101.6\n1890,3,24,Kaveri Nagar,114.5\n780,1,7,Kaveri Nagar,52.7\n560,1,19,Station Road,19.9\n870,2,2,Mango Garden,55.0\n1280,2,10,Lake View,90.5\n1760,4,5,Lake View,114.7\n1470,3,6,Kaveri Nagar,98.4\n1730,3,23,Station Road,90.7\n1170,2,25,Lake View,66.4\n1640,3,21,Mango Garden,100.0\n1550,3,4,Station Road,88.3\n1670,4,24,Station Road,98.5\n950,2,20,Lake View,55.9\n1040,2,15,Mango Garden,59.2\n920,2,8,Station Road,54.8\n1940,4,20,Station Road,119.5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 3.65\nLake View: 5.18\nMango Garden: 0.28\nStation Road: -5.78\nadd locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,23,Lake View,77.0\n970,2,21,Kaveri Nagar,58.7\n1680,4,12,Lake View,111.0\n1390,3,8,Lake View,99.0\n1440,3,11,Station Road,93.1\n1620,3,7,Mango Garden,100.3\n1720,3,23,Station Road,91.6\n1800,4,24,Station Road,101.6\n1890,3,24,Kaveri Nagar,114.5\n780,1,7,Kaveri Nagar,52.7\n560,1,19,Station Road,19.9\n870,2,2,Mango Garden,55.0\n1280,2,10,Lake View,90.5\n1760,4,5,Lake View,114.7\n1470,3,6,Kaveri Nagar,98.4\n1730,3,23,Station Road,90.7\n1170,2,25,Lake View,66.4\n1640,3,21,Mango Garden,100.0\n1550,3,4,Station Road,88.3\n1670,4,24,Station Road,98.5\n950,2,20,Lake View,55.9\n1040,2,15,Mango Garden,59.2\n920,2,8,Station Road,54.8\n1940,4,20,Station Road,119.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 3.70\nLake View: -1.43\nMango Garden: -0.72\nStation Road: -1.61\nadd locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,18,Station Road,83.3\n1720,3,7,Kaveri Nagar,109.5\n1070,2,23,Station Road,59.9\n1030,2,4,Station Road,60.6\n740,1,6,Station Road,36.8\n1730,4,7,Lake View,105.1\n1040,2,14,Lake View,58.0\n690,1,18,Mango Garden,28.2\n870,2,24,Mango Garden,40.2\n1640,3,19,Mango Garden,92.0\n1960,4,20,Station Road,106.3\n640,2,20,Mango Garden,35.1\n1940,3,8,Mango Garden,116.1\n1020,2,23,Kaveri Nagar,55.3\n1450,3,8,Kaveri Nagar,94.0\n990,2,21,Kaveri Nagar,49.1\n590,1,6,Station Road,27.1\n1260,2,4,Station Road,70.1\n740,2,0,Kaveri Nagar,49.1\n1660,3,22,Lake View,87.9\n1110,3,6,Mango Garden,68.3\n710,1,12,Mango Garden,36.2\n1010,2,18,Station Road,49.5\n690,1,17,Kaveri Nagar,32.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lake View: 4.75\nStation Road: -4.75\nadd locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,25,Lake View,66.7\n1220,3,12,Station Road,74.9\n1000,2,13,Station Road,54.1\n1430,3,5,Lake View,94.6\n1040,2,13,Station Road,57.1\n1460,3,14,Station Road,84.3\n1620,3,8,Station Road,100.3\n720,1,13,Station Road,27.3\n1400,2,12,Station Road,69.9\n1670,3,14,Lake View,99.9\n1020,2,3,Lake View,71.8\n1350,2,16,Lake View,80.4\n1320,2,7,Lake View,79.7\n1240,2,9,Lake View,74.6\n830,2,23,Station Road,40.7\n610,1,5,Lake View,37.1\n960,2,3,Lake View,68.3\n1450,3,14,Station Road,77.1\n1880,4,6,Lake View,115.5\n1790,3,14,Station Road,99.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 7.28\nLake View: 1.21\nMango Garden: -3.82\nStation Road: -4.69\nadd locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,1,14,Mango Garden,35.2\n1670,3,13,Kaveri Nagar,103.0\n1250,3,23,Mango Garden,67.2\n1960,3,15,Lake View,111.1\n1400,2,3,Station Road,77.3\n800,1,14,Lake View,46.1\n790,1,25,Mango Garden,35.2\n940,2,16,Mango Garden,47.9\n800,2,1,Mango Garden,56.4\n1900,3,21,Lake View,117.5\n1500,3,11,Lake View,94.1\n1120,2,2,Kaveri Nagar,82.9\n1500,3,25,Mango Garden,82.1\n1220,3,0,Kaveri Nagar,81.4\n780,1,11,Mango Garden,41.5\n690,2,17,Kaveri Nagar,48.7\n1950,3,25,Station Road,106.5\n1890,4,19,Kaveri Nagar,115.9\n1400,3,22,Kaveri Nagar,83.4\n810,1,5,Kaveri Nagar,50.8\n1290,3,7,Station Road,74.2\n1450,3,19,Kaveri Nagar,90.1\n1050,2,22,Lake View,60.0\n1800,4,8,Station Road,103.1\n1540,3,0,Station Road,92.4\n1000,2,20,Station Road,45.9\n670,1,9,Station Road,33.7\n930,2,21,Station Road,47.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 1.10\nLake View: -0.22\nMango Garden: 1.03\nStation Road: -0.46\narea is enough",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,23,Kaveri Nagar,72.2\n1000,2,16,Mango Garden,54.2\n810,1,6,Kaveri Nagar,43.9\n1680,3,13,Station Road,99.9\n930,1,8,Lake View,46.5\n1130,2,20,Lake View,58.5\n800,2,2,Station Road,49.2\n850,1,17,Station Road,42.2\n1350,3,9,Lake View,81.9\n1040,2,19,Lake View,54.4\n1090,2,18,Station Road,54.6\n1610,3,12,Station Road,98.7\n1420,2,4,Lake View,82.2\n1960,4,1,Lake View,121.5\n1380,3,4,Mango Garden,86.1\n1810,3,17,Station Road,105.7\n1000,2,0,Kaveri Nagar,61.5\n1210,2,21,Station Road,63.5\n1160,2,3,Lake View,70.8\n1940,4,10,Station Road,121.4\n730,1,16,Lake View,35.5\n1980,4,17,Mango Garden,118.0\n1980,4,21,Station Road,115.7\n1950,4,4,Station Road,121.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 4.50\nLake View: -0.41\nMango Garden: 1.46\nStation Road: -4.57\nadd locality",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n560,1,20,Kaveri Nagar,29.9\n2000,3,16,Kaveri Nagar,128.5\n810,2,6,Lake View,39.9\n620,1,13,Station Road,27.5\n600,1,13,Lake View,26.1\n1160,2,16,Kaveri Nagar,54.3\n1290,3,0,Lake View,64.7\n960,2,10,Lake View,45.9\n690,1,17,Mango Garden,27.5\n1470,3,24,Station Road,69.5\n1310,2,20,Kaveri Nagar,70.6\n1750,3,23,Lake View,100.4\n1830,4,16,Mango Garden,106.9\n1710,3,2,Lake View,101.0\n780,1,24,Lake View,27.2\n1600,3,5,Mango Garden,86.9\n1650,3,6,Mango Garden,90.8\n1210,2,0,Mango Garden,60.1\n1960,3,24,Mango Garden,114.7\n1090,2,12,Lake View,47.3\n1890,4,9,Mango Garden,118.0\n1490,3,6,Station Road,71.8\n1560,3,17,Station Road,76.7\n1970,3,9,Station Road,119.7\n1010,2,15,Lake View,47.9\n1980,3,20,Mango Garden,122.3\n940,1,7,Station Road,41.0\n1610,3,23,Station Road,84.5\n1930,4,20,Mango Garden,119.0\n830,2,6,Kaveri Nagar,40.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The residuals of one locality sit well above or below 0, so the area alone cannot explain those prices: locality is a missing feature: Kaveri Nagar: 3.65, Lake View: 5.18, Mango Garden: 0.28, Station Road: -5.78, add locality."
+    },
+    {
+     "test": 1,
+     "why": "The residuals of one locality sit well above or below 0, so the area alone cannot explain those prices: locality is a missing feature: Kaveri Nagar: 3.70, Lake View: -1.43, Mango Garden: -0.72, Station Road: -1.61, add locality."
+    },
+    {
+     "test": 2,
+     "why": "The residuals of one locality sit well above or below 0, so the area alone cannot explain those prices: locality is a missing feature: Lake View: 4.75, Station Road: -4.75, add locality."
+    }
+   ],
+   "hints": {
+    "idea": "If the model has no locality, flats in a costly locality are all priced too low (positive residuals). A group mean far from 0 points to a missing feature.",
+    "approach": "flats[\"residual\"] = y - model.predict(X); means = flats.groupby(\"locality\")[\"residual\"].mean() is sorted by locality name.",
+    "outline": "for name, m in means.items(): print(f\"{name}: {m:.2f}\"); print add locality if means.abs().max() > 3 else area is enough."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit LinearRegression on area only.",
+     "Store the residuals as a new column of the table.",
+     "groupby(\"locality\") and take the mean residual of each group; groupby sorts the names.",
+     "Print each locality with its mean residual.",
+     "If the largest mean in size is above 3 lakh, print add locality, else area is enough."
+    ],
+    "why": "Grouping residuals by a feature the model does not use is how you find what is missing. Here it says locality matters; the fix is to one-hot encode it (2.4) and add it to the model. groupby is O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\nflats[\"residual\"] = y - model.predict(X)\nmeans = flats.groupby(\"locality\")[\"residual\"].mean()\nfor name, m in means.items():\n    print(f\"{name}: {m:.2f}\")\nif means.abs().max() > 3:\n    print(\"add locality\")\nelse:\n    print(\"area is enough\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression().fit(X, y)\n# work out the residuals, average them per locality and decide\n"
+   },
+   "mistake": {
+    "text": "Looking only at the overall mean residual.",
+    "why": "It is close to 0 for any fitted line, even when one locality is always too low and another too high. Group first."
+   }
+  },
+  {
+   "id": "ml-3-6-q11",
+   "display": "Assignment 3.6",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A residual check report",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some prices are missing: drop those rows first (lesson 2.2). Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh, split with train_test_split(X, y, test_size=0.25, random_state=42), and fit LinearRegression() on the training rows (lesson 3.4).\nOn the training rows work out the residuals (actual - predicted), their std (np.std), the number of outliers (size above 2 times the std) and the spread ratio: order the residuals by predicted price (np.argsort(..., kind=\"stable\")), h = n // 2, ratio = std of the last part / std of the first h. On the test rows work out the residual std. Print: train residual std: <std>, outliers: <count>, spread ratio: <ratio>, test residual std: <std> (decimals: exactly 2), then verdict: look closer if there is an outlier or the ratio is above 2, else verdict: looks fine.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,2,12,Mango Garden,36.9\n1620,3,8,Lake View,99.0\n730,1,12,Mango Garden,36.6\n900,2,18,Kaveri Nagar,50.4\n1500,3,21,Lake View,94.1\n1900,4,23,Lake View,120.4\n670,1,18,Mango Garden,30.5\n900,2,20,Lake View,54.7\n1700,4,9,Mango Garden,104.1\n1650,3,17,Mango Garden,95.8\n740,1,3,Lake View,51.3\n2000,4,5,Lake View,124.5\n1810,4,11,Kaveri Nagar,117.5\n1050,2,21,Mango Garden,49.3\n1190,2,0,Mango Garden,79.7\n1300,2,15,Mango Garden,65.1\n1520,3,12,Kaveri Nagar,96.6\n1370,3,0,Kaveri Nagar,95.3\n570,1,8,Lake View,26.9\n870,2,6,Kaveri Nagar,61.4\n1560,3,24,Station Road,\n970,2,25,Mango Garden,48.4\n930,2,1,Mango Garden,\n620,1,12,Station Road,33.5\n1680,3,3,Lake View,107.4\n1750,3,4,Station Road,93.7\n1390,2,15,Lake View,80.7\n1030,2,14,Station Road,49.6\n760,2,14,Lake View,45.6\n880,2,7,Station Road,53.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "train residual std: 5.47\noutliers: 1\nspread ratio: 1.35\ntest residual std: 5.33\nverdict: look closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,2,12,Mango Garden,36.9\n1620,3,8,Lake View,99.0\n730,1,12,Mango Garden,36.6\n900,2,18,Kaveri Nagar,50.4\n1500,3,21,Lake View,94.1\n1900,4,23,Lake View,120.4\n670,1,18,Mango Garden,30.5\n900,2,20,Lake View,54.7\n1700,4,9,Mango Garden,104.1\n1650,3,17,Mango Garden,95.8\n740,1,3,Lake View,51.3\n2000,4,5,Lake View,124.5\n1810,4,11,Kaveri Nagar,117.5\n1050,2,21,Mango Garden,49.3\n1190,2,0,Mango Garden,79.7\n1300,2,15,Mango Garden,65.1\n1520,3,12,Kaveri Nagar,96.6\n1370,3,0,Kaveri Nagar,95.3\n570,1,8,Lake View,26.9\n870,2,6,Kaveri Nagar,61.4\n1560,3,24,Station Road,\n970,2,25,Mango Garden,48.4\n930,2,1,Mango Garden,\n620,1,12,Station Road,33.5\n1680,3,3,Lake View,107.4\n1750,3,4,Station Road,93.7\n1390,2,15,Lake View,80.7\n1030,2,14,Station Road,49.6\n760,2,14,Lake View,45.6\n880,2,7,Station Road,53.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train residual std: 14.99\noutliers: 1\nspread ratio: 3.66\ntest residual std: 10.00\nverdict: look closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,1,Kaveri Nagar,75.9\n1600,3,19,Station Road,88.3\n1050,2,25,Kaveri Nagar,52.8\n1690,3,0,Kaveri Nagar,82.1\n790,1,13,Mango Garden,45.5\n1770,4,2,Station Road,90.2\n1980,4,8,Mango Garden,142.8\n1600,3,6,Lake View,121.6\n660,1,2,Mango Garden,\n640,1,19,Kaveri Nagar,37.5\n1720,3,0,Station Road,104.9\n1540,3,16,Station Road,104.9\n570,1,21,Kaveri Nagar,34.2\n1870,3,19,Station Road,88.8\n960,2,5,Station Road,66.5\n1150,2,15,Station Road,60.4\n780,1,0,Station Road,37.0\n1390,3,7,Mango Garden,105.3\n600,1,18,Kaveri Nagar,35.3\n640,1,7,Mango Garden,39.9\n770,1,2,Mango Garden,45.9\n1130,2,17,Mango Garden,75.0\n790,2,21,Station Road,36.1\n850,1,7,Kaveri Nagar,49.4\n670,1,11,Mango Garden,32.7\n660,1,3,Kaveri Nagar,46.4\n1830,4,14,Lake View,68.2\n1360,3,17,Kaveri Nagar,91.4\n760,1,19,Mango Garden,32.4\n1260,2,7,Station Road,61.7\n1420,2,13,Station Road,97.9\n820,2,17,Lake View,49.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train residual std: 4.80\noutliers: 2\nspread ratio: 0.62\ntest residual std: 32.70\nverdict: look closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1790,3,12,Mango Garden,100.3\n1380,3,12,Mango Garden,81.2\n1560,3,20,Station Road,87.3\n1940,3,11,Mango Garden,118.1\n1760,3,5,Kaveri Nagar,120.3\n690,2,16,Lake View,54.4\n800,1,23,Kaveri Nagar,46.4\n1180,2,4,Station Road,66.0\n610,1,7,Lake View,32.7\n690,1,1,Mango Garden,42.5\n1850,3,4,Kaveri Nagar,121.5\n1440,3,24,Station Road,81.4\n1660,4,15,Station Road,93.4\n580,1,16,Kaveri Nagar,36.2\n1960,4,14,Station Road,116.3\n1760,4,10,Lake View,108.7\n1380,3,25,Lake View,79.6\n900,2,4,Lake View,63.1\n1070,2,9,Kaveri Nagar,75.7\n1350,3,3,Lake View,87.7\n1720,3,9,Lake View,108.2\n1320,2,25,Station Road,65.7\n630,1,13,Lake View,39.8\n600,1,3,Kaveri Nagar,46.4\n1710,4,16,Mango Garden,103.4\n1450,3,12,Kaveri Nagar,175.4\n1050,2,17,Mango Garden,60.5\n1000,2,25,Mango Garden,52.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train residual std: 5.27\noutliers: 1\nspread ratio: 0.86\ntest residual std: 7.68\nverdict: look closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,18,Kaveri Nagar,51.0\n1510,3,19,Lake View,85.2\n830,2,21,Kaveri Nagar,48.2\n850,2,16,Kaveri Nagar,62.2\n580,1,18,Lake View,31.0\n1290,2,23,Station Road,\n1010,2,15,Kaveri Nagar,71.2\n1700,3,6,Mango Garden,101.2\n1610,3,7,Station Road,87.9\n800,1,9,Lake View,52.7\n1240,2,21,Station Road,57.5\n1920,4,18,Station Road,113.4\n1810,3,19,Lake View,105.5\n590,1,13,Kaveri Nagar,36.1\n940,2,21,Station Road,44.8\n1900,4,15,Lake View,118.1\n610,1,14,Station Road,24.9\n1040,2,25,Kaveri Nagar,62.3\n920,2,23,Station Road,40.1\n680,1,17,Kaveri Nagar,33.1\n1450,3,11,Station Road,\n1480,3,6,Station Road,\n1110,2,3,Station Road,63.3\n690,2,7,Lake View,43.6\n1590,3,1,Mango Garden,98.2\n1630,3,25,Mango Garden,89.5\n1490,2,22,Lake View,87.3\n1370,3,23,Lake View,75.1\n1850,4,20,Lake View,112.2\n840,1,0,Mango Garden,56.1\n680,1,9,Kaveri Nagar,43.0\n1030,2,4,Kaveri Nagar,65.1\n750,2,23,Mango Garden,40.8\n1000,2,22,Mango Garden,49.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train residual std: 12.39\noutliers: 1\nspread ratio: 1.56\ntest residual std: 11.94\nverdict: look closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n830,2,6,Kaveri Nagar,65.5\n830,2,12,Lake View,55.0\n1340,3,4,Lake View,110.4\n1260,3,5,Lake View,78.6\n780,1,21,Station Road,\n980,2,11,Station Road,45.2\n1820,4,8,Kaveri Nagar,118.8\n1480,3,17,Station Road,78.4\n850,2,6,Kaveri Nagar,65.3\n1750,4,12,Lake View,117.7\n1450,3,12,Lake View,99.1\n1900,3,7,Lake View,101.2\n1750,3,3,Station Road,\n1760,3,11,Lake View,116.4\n1800,3,0,Kaveri Nagar,92.2\n680,1,24,Lake View,36.7\n760,1,20,Kaveri Nagar,38.9\n1410,3,24,Kaveri Nagar,81.4\n1060,2,15,Mango Garden,58.4\n1120,2,13,Kaveri Nagar,75.8\n700,2,15,Station Road,36.4\n1590,3,2,Mango Garden,67.6\n1100,2,14,Kaveri Nagar,50.2\n1290,2,5,Lake View,59.4\n1590,3,6,Kaveri Nagar,103.2\n1730,3,1,Mango Garden,80.7\n1270,3,9,Station Road,59.7\n1760,3,13,Mango Garden,122.4\n1580,3,2,Station Road,91.5\n920,1,7,Mango Garden,49.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train residual std: 5.71\noutliers: 0\nspread ratio: 1.25\ntest residual std: 4.09\nverdict: looks fine",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,17,Mango Garden,50.5\n1990,4,3,Station Road,119.5\n1210,3,20,Station Road,65.0\n1990,4,3,Station Road,119.7\n1430,3,10,Station Road,80.5\n890,1,12,Lake View,54.0\n830,2,3,Mango Garden,49.9\n750,1,21,Lake View,33.5\n1350,2,23,Kaveri Nagar,75.3\n790,2,2,Lake View,52.7\n1400,3,21,Kaveri Nagar,87.4\n570,1,25,Mango Garden,20.6\n910,1,18,Kaveri Nagar,51.4\n1610,3,22,Mango Garden,95.2\n1630,3,4,Lake View,113.1\n1450,3,6,Station Road,87.5\n950,2,2,Kaveri Nagar,65.9\n1360,3,22,Lake View,80.1\n980,2,3,Lake View,62.2\n1990,4,1,Mango Garden,124.5\n1100,2,20,Mango Garden,59.5\n590,1,4,Kaveri Nagar,\n1290,3,10,Station Road,74.1\n1930,4,3,Mango Garden,\n1320,3,14,Kaveri Nagar,83.5\n990,2,24,Mango Garden,43.8\n630,1,4,Station Road,35.6\n1830,4,11,Station Road,110.5\n1090,2,8,Station Road,56.8\n1440,3,25,Station Road,77.7\n690,1,10,Lake View,39.5\n580,1,11,Station Road,25.7\n1790,4,20,Lake View,116.6\n750,2,20,Kaveri Nagar,44.5\n1470,3,24,Lake View,85.5\n1560,3,3,Mango Garden,102.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The report puts the lesson's checks together: typical miss, outliers, spread by price, and the miss on new flats. train residual std: 5.47, outliers: 1, spread ratio: 1.35, test residual std: 5.33, verdict: look closer."
+    },
+    {
+     "test": 1,
+     "why": "The report puts the lesson's checks together: typical miss, outliers, spread by price, and the miss on new flats. train residual std: 14.99, outliers: 1, spread ratio: 3.66, test residual std: 10.00, verdict: look closer."
+    },
+    {
+     "test": 2,
+     "why": "The report puts the lesson's checks together: typical miss, outliers, spread by price, and the miss on new flats. train residual std: 4.80, outliers: 2, spread ratio: 0.62, test residual std: 32.70, verdict: look closer."
+    }
+   ],
+   "hints": {
+    "idea": "This joins cleaning (2.2), splitting (1.4), multiple regression (3.4) and every residual check of this lesson into one short report.",
+    "approach": "Fit on the training rows. pred = model.predict(X_train); r = y_train.to_numpy() - pred. std, outliers and ratio come from r and pred. For the test rows, np.std(y_test.to_numpy() - model.predict(X_test)).",
+    "outline": "dropna; split; fit; r; s = np.std(r); out = int((np.abs(r) > 2 * s).sum()); o = r[np.argsort(pred, kind=\"stable\")]; h = len(o) // 2; ratio = np.std(o[h:]) / np.std(o[:h]); test std; print five lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, drop rows with a missing price, make X (three features) and y.",
+     "Split with test_size=0.25 and random_state=42; fit LinearRegression on the training rows.",
+     "Training residuals: their std, and how many are more than 2 std away.",
+     "Order the training residuals by predicted price and divide the std of the costly half by the std of the cheap half.",
+     "Work out the test residual std, print the four numbers and the verdict."
+    ],
+    "why": "Before you trust a regression model, check what it missed: a few huge misses, a funnel of growing spread, or a test miss much bigger than the training miss each tell you to look closer. All checks are O(n) after an O(n log n) sort."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nflats = flats.dropna(subset=[\"price_lakh\"])\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nmodel = LinearRegression().fit(X_train, y_train)\n\npred = model.predict(X_train)\nr = y_train.to_numpy() - pred\nstd = np.std(r)\noutliers = int((np.abs(r) > 2 * std).sum())\nordered = r[np.argsort(pred, kind=\"stable\")]\nh = len(ordered) // 2\nratio = np.std(ordered[h:]) / np.std(ordered[:h])\ntest_std = np.std(y_test.to_numpy() - model.predict(X_test))\n\nprint(f\"train residual std: {std:.2f}\")\nprint(\"outliers:\", outliers)\nprint(f\"spread ratio: {ratio:.2f}\")\nprint(f\"test residual std: {test_std:.2f}\")\nif outliers > 0 or ratio > 2:\n    print(\"verdict: look closer\")\nelse:\n    print(\"verdict: looks fine\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\n# drop missing prices, split, fit, then check the residuals and print the report\n"
+   },
+   "mistake": {
+    "text": "Working out the outliers and the spread on the test rows.",
+    "why": "The checks of the model's shape use the rows it learned from; the test rows give one honest number, how big the miss is on new flats."
+   }
+  }
+ ]
+}

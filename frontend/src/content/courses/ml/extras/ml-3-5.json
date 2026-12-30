@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-3-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Polynomial regression = LinearRegression on power columns: b + w1 * x + w2 * x ** 2 + ...",
+   "By hand: np.column_stack([x, x ** 2]). With scikit-learn: PolynomialFeatures(degree=d, include_bias=False).",
+   "Degree 2 on two features makes 5 columns: a, b, a squared, a times b, b squared.",
+   "Keep PolynomialFeatures inside a Pipeline so predict makes the same columns for new rows.",
+   "Pick the degree on validation or test rows; training MSE always prefers the highest degree."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nsize = np.array([0.5, 0.9, 1.3])          # room size in 1000 sqft\ntable = np.column_stack([size, size ** 2])  # two columns: size, size squared\n",
+    "note": "The squared column by hand. Fit LinearRegression on table to get a curve."
+   },
+   {
+    "code": "from sklearn.preprocessing import PolynomialFeatures\n\nmaker = PolynomialFeatures(degree=3, include_bias=False)\n# maker.fit_transform(table): size, size ** 2, size ** 3\n# maker.get_feature_names_out(): the names of the made columns\n",
+    "note": "PolynomialFeatures makes the power columns (and products of pairs when there are several columns)."
+   },
+   {
+    "code": "from sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures\n\nbent = Pipeline([\n    (\"powers\", PolynomialFeatures(degree=2, include_bias=False)),\n    (\"fit\", LinearRegression()),\n])\n# bent.fit(rooms, rent); bent.predict(new_rooms)\n",
+    "note": "The usual way: one model that makes the columns and fits the weights; new rows get the same columns."
+   },
+   {
+    "code": "for deg in [1, 2, 3]:\n    # fit a Pipeline with PolynomialFeatures(degree=deg) on the training rows\n    # score it on validation rows; keep the lowest\n    pass\n",
+    "note": "Choose the degree by its error on rows the model did not learn from."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Choosing the highest degree because its training MSE is lowest.",
+    "fix": "Compare degrees on validation or test rows; prefer the lowest degree that does well."
+   },
+   {
+    "mistake": "Forgetting include_bias=False, so a column of ones is added.",
+    "fix": "PolynomialFeatures(degree=d, include_bias=False): LinearRegression has its own intercept."
+   },
+   {
+    "mistake": "Trusting a high degree curve for inputs outside the training range.",
+    "fix": "High powers shoot off past the last point. Keep the degree low and predict inside the range you trained on."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A straight line of price against area is too low for small and big flats and too high in the middle. What should you try?",
+   "options": [
+    "Add area squared as a feature",
+    "Remove the biggest flats",
+    "Use a smaller learning rate",
+    "Predict the mean price"
+   ],
+   "answer": 0,
+   "explain": "Misses that form a smile mean the real shape bends. Adding area squared lets the model follow the bend."
+  },
+  {
+   "q": "Why is polynomial regression still called linear regression?",
+   "options": [
+    "It only works on straight lines",
+    "The prediction is a weighted sum of the columns; it is linear in the weights",
+    "It uses gradient descent"
+   ],
+   "answer": 1,
+   "explain": "x squared is just another column. The model is b + w1 * x + w2 * x ** 2, a weighted sum, so LinearRegression fits it."
+  },
+  {
+   "q": "PolynomialFeatures(degree=2, include_bias=False) on two columns, area and age. How many columns come out?",
+   "options": [
+    "2",
+    "4",
+    "5",
+    "6"
+   ],
+   "answer": 2,
+   "explain": "area, age, area squared, area times age, age squared: 5 columns (6 with the column of ones, which include_bias=False leaves out)."
+  },
+  {
+   "q": "Degrees 1 to 6 have training MSE 40, 15, 14, 13, 12, 11 and test MSE 45, 17, 19, 25, 60, 140. Which degree do you choose?",
+   "options": [
+    "1",
+    "6",
+    "4",
+    "2"
+   ],
+   "answer": 3,
+   "explain": "Degree 2 has the lowest test MSE. The training MSE always falls with the degree, so it cannot choose; the growing test MSE after 2 is overfitting."
+  },
+  {
+   "q": "Why put PolynomialFeatures inside a Pipeline with LinearRegression?",
+   "options": [
+    "So predict makes the same power columns for new flats automatically",
+    "So the model trains faster",
+    "So the degree is learned from the data"
+   ],
+   "answer": 0,
+   "explain": "The Pipeline runs every step on new data too, so the new flats get x and x squared exactly as in training."
+  }
+ ]
+}

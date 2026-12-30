@@ -2,7 +2,7 @@
 // The Machine learning course in the course mode (/me/courses/ml/...), on the DSA course's screens like Statistics
 // (StCourseMode.test.jsx): Start here with its four videos and no quick check (no "No coding before?" note,
 // nothing to skip), Chapters 1 to 20 with Coding Practice in Python (numpy, pandas, scikit-learn) and no Grand
-// Assignment; the sample lesson 3.3 is written and the others are coming soon.
+// Assignment; Chapters 1 to 3 are written (3.3 was the sample) and a lesson not written yet is coming soon.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -92,8 +92,17 @@ describe('the Machine learning course in the course mode', () => {
     expect(host.textContent).not.toContain('Take the quick check');
   });
 
+  it('Chapters 1 to 3 are written: 1.1 lists its problems and 3.7 has its assignment', async () => {
+    await show('/me/courses/ml/ml-1-1?part=practise', 'cm-coding-list');
+    expect(host.textContent).toContain('Coding Practice · 1.1');
+    expect(host.textContent).toContain('Count the examples and the features');
+    await show('/me/courses/ml/ml-3-7?part=assignment', 'cm-asg-card');
+    expect(q('cm-asg-open').textContent).toContain('Open the assignment');
+    expect(q('cm-soon')).toBeNull();
+  });
+
   it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/ml/ml-1-1?part=practise', 'cm-soon');
+    await show('/me/courses/ml/ml-8-1?part=practise', 'cm-soon');
     expect(q('cm-soon').textContent).toContain('coming soon');
     await show('/me/courses/ml/ml-20-5?part=assignment', 'cm-soon');
     expect(q('cm-soon').textContent).toContain('coming soon');
@@ -123,8 +132,8 @@ describe('the Machine learning course in the course mode', () => {
     expect(kit.skipChapter).toBeNull();
     expect(kit.onlyLang).toBe('python');
     expect(kit.pythonOnly).toBe(true);
-    await show('/me/courses/ml/ml-3-2?part=practise', 'cm-soon');
-    expect(host.textContent).toContain('Coding Practice · 3.2');
+    await show('/me/courses/ml/ml-8-2?part=practise', 'cm-soon');
+    expect(host.textContent).toContain('Coding Practice · 8.2');
     expect(checks).toEqual([]);
   });
 });

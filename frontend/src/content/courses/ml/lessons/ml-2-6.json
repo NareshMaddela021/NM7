@@ -1,0 +1,549 @@
+{
+ "id": "ml-2-6",
+ "course": "ml",
+ "chapter": 2,
+ "n": 6,
+ "title": "Pipelines",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student joins filling, scaling, encoding and a model into one Pipeline, uses ColumnTransformer for number and word columns, and fits it all on the training rows only.",
+ "words": [
+  {
+   "te": "దశల వరుస",
+   "en": "pipeline",
+   "meaning": "Preparation steps and a model joined in a fixed order; fit and predict run every step for you."
+  },
+  {
+   "te": "దశ",
+   "en": "step",
+   "meaning": "One named part of a pipeline, written as a pair like (\"scale\", StandardScaler())."
+  },
+  {
+   "te": "నిలువు వరుసల వారీ మార్పిడి",
+   "en": "ColumnTransformer",
+   "meaning": "Runs a different step on each group of columns (scale the numbers, one-hot the words) and joins the results."
+  },
+  {
+   "te": "మిగిలిన నిలువు వరుసలు",
+   "en": "remainder",
+   "meaning": "The columns not listed in a ColumnTransformer: dropped by default, kept with remainder=\"passthrough\"."
+  },
+  {
+   "te": "తెలియని వర్గం",
+   "en": "unknown category",
+   "meaning": "A word value not seen in training; OneHotEncoder(handle_unknown=\"ignore\") gives it all zeros."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Three steps, every time, in order",
+   "text": "Why pipelines are needed. To price flats Ravi fills missing ages (2.2), scales (2.5) and fits the model, each learnt from the training rows (lines 12 to 15). Then every test row and every new flat must go through the same steps in the same order with transform only (line 17). With more steps it is easy to forget one, or to fit on the test rows by mistake. A lending app or a telecom company runs these steps on thousands of new rows a day; they cannot afford that slip.",
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "train = pd.DataFrame({\"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "                      \"age_years\": [20, 3, np.nan, 8, 25, 1]})",
+    "price = [36, 52, 61, 75, 84, 115]",
+    "test = pd.DataFrame({\"area_sqft\": [900, 1400], \"age_years\": [np.nan, 10]})",
+    "",
+    "imputer = SimpleImputer(strategy=\"median\").fit(train)",
+    "filled = imputer.transform(train)",
+    "scaler = StandardScaler().fit(filled)",
+    "model = LinearRegression().fit(scaler.transform(filled), price)",
+    "# the test rows: the same two steps, same order, transform only",
+    "test_ready = scaler.transform(imputer.transform(test))",
+    "print(model.predict(test_ready).round(1).tolist())"
+   ],
+   "newLine": 11,
+   "program": true,
+   "answer": [
+    "[56.1, 85.7]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "                      \"age_years\": [20, 3, np.nan, 8, 25, 1]})",
+        "price = [36, 52, 61, 75, 84, 115]",
+        "test = pd.DataFrame({\"area_sqft\": [900, 1400], \"age_years\": [np.nan, 10]})",
+        "",
+        "imputer = SimpleImputer(strategy=\"median\").fit(train)",
+        "filled = imputer.transform(train)",
+        "scaler = StandardScaler().fit(filled)",
+        "model = LinearRegression().fit(scaler.transform(filled), price)",
+        "# the test rows: the same two steps, same order, transform only",
+        "test_ready = scaler.transform(imputer.transform(test))",
+        "print(model.predict(test_ready).round(1).tolist())"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[56.1, 85.7]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A Pipeline does it in one object",
+   "text": "What it is. Worked example 1: line 12 lists the steps as (name, step) pairs; the model is last. pipe.fit (line 17) runs fit_transform on each preparation step in order and fit on the model, all on the training rows. pipe.predict (line 18) runs transform on each step and predict on the model. Same prices as by hand, and no way to forget a step: the order lives inside the pipeline.",
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "train = pd.DataFrame({\"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "                      \"age_years\": [20, 3, np.nan, 8, 25, 1]})",
+    "price = [36, 52, 61, 75, 84, 115]",
+    "test = pd.DataFrame({\"area_sqft\": [900, 1400], \"age_years\": [np.nan, 10]})",
+    "pipe = Pipeline([",
+    "    (\"impute\", SimpleImputer(strategy=\"median\")),",
+    "    (\"scale\", StandardScaler()),",
+    "    (\"model\", LinearRegression()),",
+    "])",
+    "pipe.fit(train, price)",
+    "print(pipe.predict(test).round(1).tolist())",
+    "print(pipe.named_steps[\"impute\"].statistics_.tolist())"
+   ],
+   "newLine": 11,
+   "program": true,
+   "answer": [
+    "[56.1, 85.7]",
+    "[1100.0, 8.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "train = pd.DataFrame({\"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "                      \"age_years\": [20, 3, np.nan, 8, 25, 1]})",
+        "price = [36, 52, 61, 75, 84, 115]",
+        "test = pd.DataFrame({\"area_sqft\": [900, 1400], \"age_years\": [np.nan, 10]})",
+        "pipe = Pipeline([",
+        "    (\"impute\", SimpleImputer(strategy=\"median\")),",
+        "    (\"scale\", StandardScaler()),",
+        "    (\"model\", LinearRegression()),",
+        "])",
+        "pipe.fit(train, price)",
+        "print(pipe.predict(test).round(1).tolist())",
+        "print(pipe.named_steps[\"impute\"].statistics_.tolist())"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[56.1, 85.7]",
+        "[1100.0, 8.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "ColumnTransformer: numbers one way, words another",
+   "text": "Worked example 2. Area and age need scaling, locality needs one-hot encoding (2.4). ColumnTransformer (line 13) takes (name, step, columns) triples, runs each step on its own columns and puts the results side by side. get_feature_names_out shows them: num__ for the scaled numbers, cat__ for the locality columns. Put it as the first step of a Pipeline and the model gets one ready table.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "    \"age_years\": [20, 3, 12, 8, 25, 1],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Lake View\", \"Kaveri Nagar\"]})",
+    "price = [30, 58, 66, 68, 88, 120]",
+    "prep = ColumnTransformer([",
+    "    (\"num\", StandardScaler(), [\"area_sqft\", \"age_years\"]),",
+    "    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+    "pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])",
+    "pipe.fit(flats, price)",
+    "print(prep.get_feature_names_out().tolist())",
+    "new = pd.DataFrame({\"area_sqft\": [1100], \"age_years\": [5], \"locality\": [\"Lake View\"]})",
+    "print(round(pipe.predict(new)[0], 1))"
+   ],
+   "newLine": 12,
+   "program": true,
+   "answer": [
+    "['num__area_sqft', 'num__age_years', 'cat__locality_Kaveri Nagar', 'cat__locality_Lake View', 'cat__locality_Station Road']",
+    "74.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"age_years\": [20, 3, 12, 8, 25, 1],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Lake View\", \"Kaveri Nagar\"]})",
+        "price = [30, 58, 66, 68, 88, 120]",
+        "prep = ColumnTransformer([",
+        "    (\"num\", StandardScaler(), [\"area_sqft\", \"age_years\"]),",
+        "    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])",
+        "pipe.fit(flats, price)",
+        "print(prep.get_feature_names_out().tolist())",
+        "new = pd.DataFrame({\"area_sqft\": [1100], \"age_years\": [5], \"locality\": [\"Lake View\"]})",
+        "print(round(pipe.predict(new)[0], 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['num__area_sqft', 'num__age_years', 'cat__locality_Kaveri Nagar', 'cat__locality_Lake View', 'cat__locality_Station Road']",
+        "74.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A locality the pipeline never saw",
+   "text": "Worked example 3. The pipeline was fitted on Kaveri Nagar, Lake View and Station Road only. A new listing comes from Mango Garden. The encoder was made with handle_unknown=\"ignore\" (line 13). Read the code and guess what happens before you see the output.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Lake View\", \"Kaveri Nagar\"]})",
+    "price = [30, 58, 66, 68, 88, 120]",
+    "prep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\"]),",
+    "    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+    "pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())]).fit(flats, price)",
+    "new = pd.DataFrame({\"area_sqft\": [1100], \"locality\": [\"Mango Garden\"]})",
+    "print(prep.transform(new).round(2).tolist())",
+    "print(round(pipe.predict(new)[0], 1))"
+   ],
+   "newLine": 14,
+   "guess": {
+    "question": "What does the pipeline do with the Mango Garden flat?",
+    "options": [
+     "It stops with an error: unknown locality",
+     "It predicts, with all three locality columns set to 0",
+     "It treats Mango Garden as the first locality, Kaveri Nagar"
+    ],
+    "answer": 1,
+    "explain": "With handle_unknown=\"ignore\" an unseen value gets 0 in every locality column, so the prediction uses only the area. Without it, OneHotEncoder raises an error on Mango Garden."
+   },
+   "program": true,
+   "answer": [
+    "[[-0.15, 0.0, 0.0, 0.0]]",
+    "68.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Lake View\", \"Kaveri Nagar\"]})",
+        "price = [30, 58, 66, 68, 88, 120]",
+        "prep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\"]),",
+        "    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())]).fit(flats, price)",
+        "new = pd.DataFrame({\"area_sqft\": [1100], \"locality\": [\"Mango Garden\"]})",
+        "print(prep.transform(new).round(2).tolist())",
+        "print(round(pipe.predict(new)[0], 1))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Lake View\", \"Kaveri Nagar\"]})",
+        "price = [30, 58, 66, 68, 88, 120]",
+        "prep = ColumnTransformer([(\"num\", StandardScaler(), [\"area_sqft\"]),",
+        "    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())]).fit(flats, price)",
+        "new = pd.DataFrame({\"area_sqft\": [1100], \"locality\": [\"Mango Garden\"]})",
+        "print(prep.transform(new).round(2).tolist())",
+        "print(round(pipe.predict(new)[0], 1))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[-0.15, 0.0, 0.0, 0.0]]",
+        "68.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgotten columns vanish",
+   "text": "Kiran lists only area_sqft and locality in the ColumnTransformer and forgets bedrooms. By default (remainder=\"drop\") every column not listed is thrown away without a warning: 4 columns come out, not 5, and the model never sees bedrooms. The fix: list every feature in some step, or set remainder=\"passthrough\" to keep the rest unchanged. Check the output's column count.",
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 1000, 1500],",
+    "    \"bedrooms\": [1, 2, 3],",
+    "    \"locality\": [\"Lake View\", \"Kaveri Nagar\", \"Station Road\"]})",
+    "parts = [(\"num\", StandardScaler(), [\"area_sqft\"]),",
+    "         (\"cat\", OneHotEncoder(), [\"locality\"])]",
+    "dropped = ColumnTransformer(parts)",
+    "kept = ColumnTransformer(parts, remainder=\"passthrough\")",
+    "print(\"default:\", dropped.fit_transform(flats).shape[1], \"columns\")",
+    "print(\"passthrough:\", kept.fit_transform(flats).shape[1], \"columns\")",
+    "print(kept.get_feature_names_out().tolist())"
+   ],
+   "newLine": 10,
+   "program": true,
+   "answer": [
+    "default: 4 columns",
+    "passthrough: 5 columns",
+    "['num__area_sqft', 'cat__locality_Kaveri Nagar', 'cat__locality_Lake View', 'cat__locality_Station Road', 'remainder__bedrooms']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 1000, 1500],",
+        "    \"bedrooms\": [1, 2, 3],",
+        "    \"locality\": [\"Lake View\", \"Kaveri Nagar\", \"Station Road\"]})",
+        "parts = [(\"num\", StandardScaler(), [\"area_sqft\"]),",
+        "         (\"cat\", OneHotEncoder(), [\"locality\"])]",
+        "dropped = ColumnTransformer(parts)",
+        "kept = ColumnTransformer(parts, remainder=\"passthrough\")",
+        "print(\"default:\", dropped.fit_transform(flats).shape[1], \"columns\")",
+        "print(\"passthrough:\", kept.fit_transform(flats).shape[1], \"columns\")",
+        "print(kept.get_feature_names_out().tolist())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "default: 4 columns",
+        "passthrough: 5 columns",
+        "['num__area_sqft', 'cat__locality_Kaveri Nagar', 'cat__locality_Lake View', 'cat__locality_Station Road', 'remainder__bedrooms']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Pipeline and ColumnTransformer",
+   "text": "A Pipeline joins preparation steps and a model into one object; a ColumnTransformer gives each group of columns its own steps, and a step can itself be a Pipeline (line 15: fill, then scale). Split first, fit the whole thing on the training rows, then predict anything. Every step learns from training rows only, so the test stays honest (more in 2.7), and the same object can be saved and used in an app later (Chapter 19).",
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.impute import SimpleImputer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300],",
+    "    \"age_years\": [20, 3, np.nan, 8, 25, 1, 15, np.nan],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\",",
+    "                 \"Lake View\", \"Kaveri Nagar\", \"Mango Garden\", \"Mango Garden\"]})",
+    "price = [30, 58, 66, 68, 88, 120, 48, 78]",
+    "numbers = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")),",
+    "                    (\"scale\", StandardScaler())])",
+    "prep = ColumnTransformer([(\"num\", numbers, [\"area_sqft\", \"age_years\"]),",
+    "    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+    "pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])",
+    "pipe.fit(flats, price)",
+    "new = pd.DataFrame({\"area_sqft\": [1100], \"age_years\": [np.nan], \"locality\": [\"Lake View\"]})",
+    "print(round(pipe.predict(new)[0], 1))"
+   ],
+   "newLine": 14,
+   "program": true,
+   "answer": [
+    "71.3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.impute import SimpleImputer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder, StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 900, 1300],",
+        "    \"age_years\": [20, 3, np.nan, 8, 25, 1, 15, np.nan],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\",",
+        "                 \"Lake View\", \"Kaveri Nagar\", \"Mango Garden\", \"Mango Garden\"]})",
+        "price = [30, 58, 66, 68, 88, 120, 48, 78]",
+        "numbers = Pipeline([(\"impute\", SimpleImputer(strategy=\"median\")),",
+        "                    (\"scale\", StandardScaler())])",
+        "prep = ColumnTransformer([(\"num\", numbers, [\"area_sqft\", \"age_years\"]),",
+        "    (\"cat\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])",
+        "pipe = Pipeline([(\"prep\", prep), (\"model\", LinearRegression())])",
+        "pipe.fit(flats, price)",
+        "new = pd.DataFrame({\"area_sqft\": [1100], \"age_years\": [np.nan], \"locality\": [\"Lake View\"]})",
+        "print(round(pipe.predict(new)[0], 1))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "71.3"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A Pipeline is a list of (name, step) pairs; the preparation steps come first and the model is last.",
+  "pipe.fit runs fit_transform on each preparation step and fit on the model; pipe.predict runs transform on each step and predict on the model.",
+  "ColumnTransformer gives each group of columns its own step and joins the results; get_feature_names_out lists them.",
+  "Columns not listed are dropped unless remainder=\"passthrough\"; OneHotEncoder(handle_unknown=\"ignore\") survives unseen categories.",
+  "Split first, then fit the whole pipeline on the training rows only: every step learns from training data alone."
+ ],
+ "recap": [
+  "A pipeline joins filling, scaling, encoding and the model into one object that always runs them in the same order.",
+  "ColumnTransformer prepares number and word columns differently; a step can itself be a pipeline.",
+  "Fit the pipeline on the training rows, then give predict raw rows: it prepares them the same way."
+ ]
+}
