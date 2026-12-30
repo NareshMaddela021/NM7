@@ -1,0 +1,574 @@
+{
+ "id": "ml-8-4",
+ "course": "ml",
+ "chapter": 8,
+ "n": 4,
+ "title": "SVM for regression",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student explains the epsilon tube and its loss, fits SVR with linear and RBF kernels after scaling, and tunes C and epsilon in the target's units, comparing with LinearRegression and a baseline.",
+ "words": [
+  {
+   "te": "సపోర్ట్ వెక్టర్ రిగ్రెషన్",
+   "en": "support vector regression",
+   "meaning": "SVR: fits a line or curve with a tube around it; only rows outside the tube shape it."
+  },
+  {
+   "te": "సహన గొట్టం",
+   "en": "epsilon tube",
+   "meaning": "The band of half-width epsilon around the prediction where errors cost nothing."
+  },
+  {
+   "te": "ఎప్సిలాన్ నష్టం",
+   "en": "epsilon-insensitive loss",
+   "meaning": "max(0, |error| - epsilon): zero inside the tube, growing in a straight line outside."
+  },
+  {
+   "te": "ఎప్సిలాన్",
+   "en": "epsilon",
+   "meaning": "Half the width of the tube, in the units of the target (lakh for prices)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A tube around the line",
+   "text": "A property site prices flats. Being 1 lakh off on an 80 lakh flat is fine; being 15 lakh off is not. Support vector regression (SVR) builds that into the model: it draws a tube of half-width epsilon around the line. Flats inside the tube are close enough and cost nothing. Only flats outside the tube count. The program takes a line, price = 55 * x + 3 with x in thousands of square feet, and an epsilon of 2 lakh, and marks each flat as inside or outside.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+    "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+    "})",
+    "x = flats[\"area_sqft\"] / 1000",
+    "pred = 55 * x + 3",
+    "err = flats[\"price_lakh\"] - pred",
+    "eps = 2",
+    "for a, e in zip(flats[\"area_sqft\"], err):",
+    "    print(a, \"sqft  error\", round(e, 1), \"inside\" if abs(e) <= eps else \"outside\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "650 sqft  error 0.8 inside",
+    "800 sqft  error 0.0 inside",
+    "900 sqft  error 2.0 inside",
+    "1000 sqft  error 0.0 inside",
+    "1100 sqft  error 3.0 outside",
+    "1250 sqft  error 0.2 inside",
+    "1400 sqft  error 2.5 outside",
+    "1500 sqft  error -0.5 inside",
+    "1650 sqft  error 1.8 inside",
+    "1800 sqft  error -1.0 inside"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+        "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+        "})",
+        "x = flats[\"area_sqft\"] / 1000",
+        "pred = 55 * x + 3",
+        "err = flats[\"price_lakh\"] - pred",
+        "eps = 2",
+        "for a, e in zip(flats[\"area_sqft\"], err):",
+        "    print(a, \"sqft  error\", round(e, 1), \"inside\" if abs(e) <= eps else \"outside\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "650 sqft  error 0.8 inside",
+        "800 sqft  error 0.0 inside",
+        "900 sqft  error 2.0 inside",
+        "1000 sqft  error 0.0 inside",
+        "1100 sqft  error 3.0 outside",
+        "1250 sqft  error 0.2 inside",
+        "1400 sqft  error 2.5 outside",
+        "1500 sqft  error -0.5 inside",
+        "1650 sqft  error 1.8 inside",
+        "1800 sqft  error -1.0 inside"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The tube loss against squared error",
+   "text": "Why a new loss? Squared error (3.2) punishes every miss, and a big miss enormously: one price typed wrong can drag the whole line. SVR's epsilon-insensitive loss is max(0, |error| - epsilon): zero inside the tube, then growing in a straight line. Like the hinge loss of 8.2, rows that are good enough cost nothing. Line by line: the same errors, scored both ways. The 10 lakh miss costs 100 in squared error but only 8 in the tube loss.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "err = np.array([0.5, -1.5, 3.0, -4.0, 10.0])",
+    "eps = 2",
+    "print(\"squared:\", (err ** 2).tolist())",
+    "print(\"tube loss:\", np.maximum(0, np.abs(err) - eps).tolist())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "squared: [0.25, 2.25, 9.0, 16.0, 100.0]",
+    "tube loss: [0.0, 0.0, 1.0, 2.0, 8.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "err = np.array([0.5, -1.5, 3.0, -4.0, 10.0])",
+        "eps = 2",
+        "print(\"squared:\", (err ** 2).tolist())",
+        "print(\"tube loss:\", np.maximum(0, np.abs(err) - eps).tolist())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "squared: [0.25, 2.25, 9.0, 16.0, 100.0]",
+        "tube loss: [0.0, 0.0, 1.0, 2.0, 8.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "SVR in scikit-learn",
+   "text": "SVR(kernel=\"linear\", C=..., epsilon=...) fits the flattest line that keeps the flats inside the tube where it can; C is the price of each lakh outside it, as in 8.2. Scale X first in a Pipeline. Careful: C and epsilon are in the units of the target, lakh here, so the defaults (C=1, epsilon=0.1) are far too small for prices; C=100 is used. Line by line: fit with two epsilons; support_ lists the flats on or outside the tube. A wider tube leaves fewer support vectors.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+    "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+    "})",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVR",
+    "X = flats[[\"area_sqft\"]]",
+    "y = flats[\"price_lakh\"]",
+    "for eps in [1, 4]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=eps))]).fit(X, y)",
+    "    new = pd.DataFrame({\"area_sqft\": [1200]})",
+    "    print(\"epsilon\", eps, \"support vectors\", m.named_steps[\"svr\"].support_.tolist(), \"1200 sqft:\", round(m.predict(new)[0], 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "epsilon 1 support vectors [1, 3, 4, 6, 7, 8, 9] 1200 sqft: 69.8",
+    "epsilon 4 support vectors [0, 8] 1200 sqft: 69.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+        "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+        "})",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVR",
+        "X = flats[[\"area_sqft\"]]",
+        "y = flats[\"price_lakh\"]",
+        "for eps in [1, 4]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=eps))]).fit(X, y)",
+        "    new = pd.DataFrame({\"area_sqft\": [1200]})",
+        "    print(\"epsilon\", eps, \"support vectors\", m.named_steps[\"svr\"].support_.tolist(), \"1200 sqft:\", round(m.predict(new)[0], 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epsilon 1 support vectors [1, 3, 4, 6, 7, 8, 9] 1200 sqft: 69.8",
+        "epsilon 4 support vectors [0, 8] 1200 sqft: 69.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: a curved price with the RBF kernel",
+   "text": "Kernels from 8.3 work for regression too. In this made-up city the price per square foot rises for bigger flats, so price is a curve in area. A linear SVR can only draw a straight tube; kernel=\"rbf\" bends it. Line by line: 60 flats, split; fit both SVRs with C=100 and epsilon=1; compare the test MAE (3.7). The same idea predicts crop yields from rainfall, or delivery times from distance, where the effect is not a straight line.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.metrics import mean_absolute_error",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVR",
+    "",
+    "r = np.random.RandomState(1)",
+    "area = r.randint(55, 200, 60) * 10",
+    "x = area / 1000",
+    "price = 30 - 20 * x + 34 * x ** 2 + r.normal(0, 3, 60)     # bigger flats cost more per sqft",
+    "X = pd.DataFrame({\"area_sqft\": area})",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, price, test_size=0.3, random_state=42)",
+    "for kern in [\"linear\", \"rbf\"]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=kern, C=100, epsilon=1))]).fit(X_tr, y_tr)",
+    "    print(kern, \"test MAE:\", round(mean_absolute_error(y_te, m.predict(X_te)), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "linear test MAE: 4.33",
+    "rbf test MAE: 2.02"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.metrics import mean_absolute_error",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVR",
+        "",
+        "r = np.random.RandomState(1)",
+        "area = r.randint(55, 200, 60) * 10",
+        "x = area / 1000",
+        "price = 30 - 20 * x + 34 * x ** 2 + r.normal(0, 3, 60)     # bigger flats cost more per sqft",
+        "X = pd.DataFrame({\"area_sqft\": area})",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, price, test_size=0.3, random_state=42)",
+        "for kern in [\"linear\", \"rbf\"]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=kern, C=100, epsilon=1))]).fit(X_tr, y_tr)",
+        "    print(kern, \"test MAE:\", round(mean_absolute_error(y_te, m.predict(X_te)), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear test MAE: 4.33",
+        "rbf test MAE: 2.02"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A much wider tube",
+   "text": "The ten flats again, linear SVR with C=100. First epsilon = 1, then epsilon = 20. Guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+    "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+    "})",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVR",
+    "X = flats[[\"area_sqft\"]]",
+    "y = flats[\"price_lakh\"]",
+    "for eps in [1, 20]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=eps))]).fit(X, y)",
+    "    slope = m.named_steps[\"svr\"].coef_[0][0] / m.named_steps[\"scale\"].scale_[0] * 1000",
+    "    print(\"epsilon\", eps, \"support vectors\", len(m.named_steps[\"svr\"].support_), \"lakh per 1000 sqft\", round(slope, 1))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "epsilon 1 support vectors 7 lakh per 1000 sqft 54.0",
+    "epsilon 20 support vectors 2 lakh per 1000 sqft 18.7"
+   ],
+   "guess": {
+    "question": "With epsilon = 20, what happens?",
+    "options": [
+     "More support vectors and a steeper line",
+     "Fewer support vectors, and the line goes flatter because a wide tube already holds most flats",
+     "Nothing changes",
+     "The model fails to fit"
+    ],
+    "answer": 1,
+    "explain": "A 20 lakh tube swallows most flats. Inside the tube errors are free, so the SVR prefers the flattest line that still holds them: the price per square foot is underestimated. epsilon must be tuned."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+        "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+        "})",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVR",
+        "X = flats[[\"area_sqft\"]]",
+        "y = flats[\"price_lakh\"]",
+        "for eps in [1, 20]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=eps))]).fit(X, y)",
+        "    slope = m.named_steps[\"svr\"].coef_[0][0] / m.named_steps[\"scale\"].scale_[0] * 1000",
+        "    print(\"epsilon\", eps, \"support vectors\", len(m.named_steps[\"svr\"].support_), \"lakh per 1000 sqft\", round(slope, 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+        "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+        "})",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVR",
+        "X = flats[[\"area_sqft\"]]",
+        "y = flats[\"price_lakh\"]",
+        "for eps in [1, 20]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=eps))]).fit(X, y)",
+        "    slope = m.named_steps[\"svr\"].coef_[0][0] / m.named_steps[\"scale\"].scale_[0] * 1000",
+        "    print(\"epsilon\", eps, \"support vectors\", len(m.named_steps[\"svr\"].support_), \"lakh per 1000 sqft\", round(slope, 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epsilon 1 support vectors 7 lakh per 1000 sqft 54.0",
+        "epsilon 20 support vectors 2 lakh per 1000 sqft 18.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: default C for prices in lakh",
+   "text": "Priya fits SVR() with its defaults on flat prices. C=1 and epsilon=0.1 are made for a target of size about 1; prices are near 80. With such a small C each lakh outside the tube is cheap, so the model keeps a line that is far too flat: the small flat is priced too high and the big one too low. The fix: tune C (and epsilon) in the units of the target, here C=100 or more, or standardise y first and undo it after predicting (problem 10).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+    "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+    "})",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVR",
+    "X = flats[[\"area_sqft\"]]",
+    "y = flats[\"price_lakh\"]",
+    "new = pd.DataFrame({\"area_sqft\": [700, 1200, 1700]})",
+    "default = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\"))]).fit(X, y)",
+    "print(\"default C=1:\", default.predict(new).round(1).tolist())",
+    "tuned = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=2))]).fit(X, y)",
+    "print(\"C=100:\", tuned.predict(new).round(1).tolist())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "default C=1: [57.7, 69.9, 82.0]",
+    "C=100: [43.8, 70.0, 96.2]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+        "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+        "})",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVR",
+        "X = flats[[\"area_sqft\"]]",
+        "y = flats[\"price_lakh\"]",
+        "new = pd.DataFrame({\"area_sqft\": [700, 1200, 1700]})",
+        "default = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\"))]).fit(X, y)",
+        "print(\"default C=1:\", default.predict(new).round(1).tolist())",
+        "tuned = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=2))]).fit(X, y)",
+        "print(\"C=100:\", tuned.predict(new).round(1).tolist())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "default C=1: [57.7, 69.9, 82.0]",
+        "C=100: [43.8, 70.0, 96.2]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "SVM for regression",
+   "text": "Support vector regression (SVR) puts a tube of half-width epsilon around a line or curve. Errors inside the tube cost nothing; outside, the loss is |error| - epsilon, times C. The flats on or outside the tube are the support vectors. It is less pulled by a few wild values than least squares. SVR(kernel=\"linear\" or \"rbf\", C=..., epsilon=...) after StandardScaler; C and epsilon are in the target's units, so tune them on validation rows (or standardise y).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+    "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+    "})",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVR",
+    "X = flats[[\"area_sqft\"]]",
+    "y = flats[\"price_lakh\"]",
+    "m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=2))]).fit(X, y)",
+    "print(\"support vectors:\", len(m.named_steps[\"svr\"].support_), \"of\", len(X))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "support vectors: 2 of 10"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1100, 1250, 1400, 1500, 1650, 1800],",
+        "    \"price_lakh\": [39.5, 47.0, 54.5, 58.0, 66.5, 72.0, 82.5, 85.0, 95.5, 101.0],",
+        "})",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVR",
+        "X = flats[[\"area_sqft\"]]",
+        "y = flats[\"price_lakh\"]",
+        "m = Pipeline([(\"scale\", StandardScaler()), (\"svr\", SVR(kernel=\"linear\", C=100, epsilon=2))]).fit(X, y)",
+        "print(\"support vectors:\", len(m.named_steps[\"svr\"].support_), \"of\", len(X))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "support vectors: 2 of 10"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "SVR draws a tube of half-width epsilon around the prediction; errors inside it cost nothing.",
+  "The loss outside is |error| - epsilon, times C: it grows in a straight line, so a few wild values pull less than in least squares.",
+  "Rows on or outside the tube are the support vectors; a wider tube leaves fewer of them.",
+  "SVR(kernel=\"linear\" or \"rbf\") after StandardScaler; kernels give curved predictions.",
+  "C and epsilon are in the target's units: tune them on validation rows, or standardise y and undo it after predicting."
+ ],
+ "recap": [
+  "SVR: a tube around the line, free inside and linear cost outside.",
+  "Support vectors are the rows that touch or leave the tube.",
+  "Scale X, size C and epsilon for the target, and compare with a baseline."
+ ]
+}

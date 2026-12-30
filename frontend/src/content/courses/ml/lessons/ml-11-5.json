@@ -1,0 +1,562 @@
+{
+ "id": "ml-11-5",
+ "course": "ml",
+ "chapter": 11,
+ "n": 5,
+ "title": "Comparing models fairly",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student compares models on the same folds, metric and preparation, against a Dummy baseline, reads mean, spread and fold-by-fold gaps, repeats folds, uses nested CV for tuned models and tests the winner once.",
+ "words": [
+  {
+   "te": "అడ్డదారి అంచనా",
+   "en": "baseline",
+   "meaning": "The score of a model that uses no feature (DummyClassifier, DummyRegressor); every real model must beat it."
+  },
+  {
+   "te": "అవే ముక్కలు",
+   "en": "same folds",
+   "meaning": "One cv object given to every model, so each fold trains and tests all models on the same rows."
+  },
+  {
+   "te": "జతగా పోల్చడం",
+   "en": "paired comparison",
+   "meaning": "Subtracting two models' scores fold by fold, because each fold is a fair head-to-head."
+  },
+  {
+   "te": "పునరావృత ముక్కల పరీక్ష",
+   "en": "repeated cross-validation",
+   "meaning": "The k-fold split done several times with new shuffles (RepeatedStratifiedKFold), for steadier means."
+  },
+  {
+   "te": "గూడు క్రాస్ వాలిడేషన్",
+   "en": "nested cross-validation",
+   "meaning": "A grid search inside each outer fold, so a tuned model is scored on rows that did not choose its settings."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Same race, same track",
+   "text": "Two runners are only comparable if they run the same track with the same clock. Models too: the same rows in each fold, the same metric, the same preparation. Here one model, logistic regression, is scored three times; only the random_state of the folds changes. The mean moves by itself. If model A were scored on one shuffle and model B on another, part of their gap would be this fold luck, not skill. So make one cv object and give it to every model.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 150 made-up telecom customers: three scaled features, churned or not",
+    "r = np.random.RandomState(3)",
+    "X = r.normal(0, 1, (150, 3))",
+    "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+    "for seed in [0, 1, 2]:",
+    "    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)",
+    "    scores = cross_val_score(LogisticRegression(), X, y, cv=cv)",
+    "    print(\"folds\", seed, \"mean accuracy\", round(scores.mean(), 3))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "folds 0 mean accuracy 0.773",
+    "folds 1 mean accuracy 0.787",
+    "folds 2 mean accuracy 0.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up telecom customers: three scaled features, churned or not",
+        "r = np.random.RandomState(3)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+        "for seed in [0, 1, 2]:",
+        "    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)",
+        "    scores = cross_val_score(LogisticRegression(), X, y, cv=cv)",
+        "    print(\"folds\", seed, \"mean accuracy\", round(scores.mean(), 3))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "folds 0 mean accuracy 0.773",
+        "folds 1 mean accuracy 0.787",
+        "folds 2 mean accuracy 0.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One cv, one metric, and a baseline",
+   "text": "Line by line: cv is made once. DummyClassifier(strategy=\"most_frequent\") (from sklearn.dummy) always predicts the most common class: the 1.3 baseline as a model, so it runs through cross_val_score like the others. Each model gets the same cv and the same scoring. We print the mean and the std of the five fold scores: the std shows how far one score moves between folds. A model that does not clearly beat the baseline has learnt nothing useful.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 150 made-up telecom customers: three scaled features, churned or not",
+    "r = np.random.RandomState(3)",
+    "X = r.normal(0, 1, (150, 3))",
+    "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+    "from sklearn.dummy import DummyClassifier",
+    "",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "models = {",
+    "    \"baseline\": DummyClassifier(strategy=\"most_frequent\"),",
+    "    \"logistic\": LogisticRegression(),",
+    "    \"tree\": DecisionTreeClassifier(max_depth=3, random_state=0),",
+    "}",
+    "for name, model in models.items():",
+    "    s = cross_val_score(model, X, y, cv=cv, scoring=\"accuracy\")",
+    "    print(name, \"mean\", round(s.mean(), 3), \"std\", round(s.std(), 3))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "baseline mean 0.593 std 0.013",
+    "logistic mean 0.773 std 0.071",
+    "tree mean 0.733 std 0.082"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up telecom customers: three scaled features, churned or not",
+        "r = np.random.RandomState(3)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+        "from sklearn.dummy import DummyClassifier",
+        "",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "models = {",
+        "    \"baseline\": DummyClassifier(strategy=\"most_frequent\"),",
+        "    \"logistic\": LogisticRegression(),",
+        "    \"tree\": DecisionTreeClassifier(max_depth=3, random_state=0),",
+        "}",
+        "for name, model in models.items():",
+        "    s = cross_val_score(model, X, y, cv=cv, scoring=\"accuracy\")",
+        "    print(name, \"mean\", round(s.mean(), 3), \"std\", round(s.std(), 3))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "baseline mean 0.593 std 0.013",
+        "logistic mean 0.773 std 0.071",
+        "tree mean 0.733 std 0.082"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Is the winner really better?",
+   "text": "Logistic regression against a deep tree with max_depth=6, on the same five folds. Because the folds are the same, fold 1 of one model and fold 1 of the other trained and tested on the very same rows, so we can subtract them fold by fold. d.mean() is the average gap; d.std() is how much the gap jumps from fold to fold. Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 150 made-up telecom customers: three scaled features, churned or not",
+    "r = np.random.RandomState(3)",
+    "X = r.normal(0, 1, (150, 3))",
+    "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+    "",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "a = cross_val_score(LogisticRegression(), X, y, cv=cv)",
+    "b = cross_val_score(DecisionTreeClassifier(max_depth=6, random_state=0), X, y, cv=cv)",
+    "d = a - b",
+    "print(\"logistic:\", np.round(a, 2).tolist())",
+    "print(\"tree:    \", np.round(b, 2).tolist())",
+    "print(\"logistic wins\", int((d > 0).sum()), \"of 5 folds\")",
+    "print(\"mean gap\", round(d.mean(), 3), \"spread\", round(d.std(), 3))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "logistic: [0.8, 0.8, 0.63, 0.83, 0.8]",
+    "tree:     [0.6, 0.77, 0.57, 0.57, 0.8]",
+    "logistic wins 4 of 5 folds",
+    "mean gap 0.113 spread 0.102"
+   ],
+   "guess": {
+    "question": "Logistic regression and a depth-6 tree on the same folds. Which describes the result?",
+    "options": [
+     "The tree wins: deeper trees are always better",
+     "Logistic wins most folds, by more than the spread",
+     "They tie on every fold"
+    ],
+    "answer": 1,
+    "explain": "The border here is a straight line plus noise, which logistic regression fits well; the depth-6 tree chases noise. Logistic wins 4 of 5 folds and its mean gap is larger than the spread, so the win is real, not fold luck."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up telecom customers: three scaled features, churned or not",
+        "r = np.random.RandomState(3)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+        "",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "a = cross_val_score(LogisticRegression(), X, y, cv=cv)",
+        "b = cross_val_score(DecisionTreeClassifier(max_depth=6, random_state=0), X, y, cv=cv)",
+        "d = a - b",
+        "print(\"logistic:\", np.round(a, 2).tolist())",
+        "print(\"tree:    \", np.round(b, 2).tolist())",
+        "print(\"logistic wins\", int((d > 0).sum()), \"of 5 folds\")",
+        "print(\"mean gap\", round(d.mean(), 3), \"spread\", round(d.std(), 3))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up telecom customers: three scaled features, churned or not",
+        "r = np.random.RandomState(3)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+        "",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "a = cross_val_score(LogisticRegression(), X, y, cv=cv)",
+        "b = cross_val_score(DecisionTreeClassifier(max_depth=6, random_state=0), X, y, cv=cv)",
+        "d = a - b",
+        "print(\"logistic:\", np.round(a, 2).tolist())",
+        "print(\"tree:    \", np.round(b, 2).tolist())",
+        "print(\"logistic wins\", int((d > 0).sum()), \"of 5 folds\")",
+        "print(\"mean gap\", round(d.mean(), 3), \"spread\", round(d.std(), 3))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "logistic: [0.8, 0.8, 0.63, 0.83, 0.8]",
+        "tree:     [0.6, 0.77, 0.57, 0.57, 0.8]",
+        "logistic wins 4 of 5 folds",
+        "mean gap 0.113 spread 0.102"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: repeat the folds",
+   "text": "With 150 rows, one 5-fold run is still a little lucky or unlucky. RepeatedStratifiedKFold(n_splits=5, n_repeats=4, random_state=0) does the 5-fold split four times with new shuffles: 20 scores per model, every row tested four times. The means settle and the std is measured on more pairs. It costs 4 times the fits, so use it on small and medium data, where fold luck is biggest. Here logistic regression leads the depth-3 tree by 0.038, but the gap jumps by 0.058 from split to split: by our rule a tie, so keep the simpler model to run and explain.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 150 made-up telecom customers: three scaled features, churned or not",
+    "r = np.random.RandomState(3)",
+    "X = r.normal(0, 1, (150, 3))",
+    "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+    "from sklearn.model_selection import RepeatedStratifiedKFold",
+    "",
+    "cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=4, random_state=0)",
+    "a = cross_val_score(LogisticRegression(), X, y, cv=cv)",
+    "b = cross_val_score(DecisionTreeClassifier(max_depth=3, random_state=0), X, y, cv=cv)",
+    "d = a - b",
+    "print(\"scores per model:\", len(a))",
+    "print(\"logistic\", round(a.mean(), 3), \"tree\", round(b.mean(), 3))",
+    "print(\"mean gap\", round(d.mean(), 3), \"spread\", round(d.std(), 3))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "scores per model: 20",
+    "logistic 0.79 tree 0.752",
+    "mean gap 0.038 spread 0.058"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up telecom customers: three scaled features, churned or not",
+        "r = np.random.RandomState(3)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+        "from sklearn.model_selection import RepeatedStratifiedKFold",
+        "",
+        "cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=4, random_state=0)",
+        "a = cross_val_score(LogisticRegression(), X, y, cv=cv)",
+        "b = cross_val_score(DecisionTreeClassifier(max_depth=3, random_state=0), X, y, cv=cv)",
+        "d = a - b",
+        "print(\"scores per model:\", len(a))",
+        "print(\"logistic\", round(a.mean(), 3), \"tree\", round(b.mean(), 3))",
+        "print(\"mean gap\", round(d.mean(), 3), \"spread\", round(d.std(), 3))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "scores per model: 20",
+        "logistic 0.79 tree 0.752",
+        "mean gap 0.038 spread 0.058"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: best_score_ against a plain score",
+   "text": "Kiran tunes KNN with GridSearchCV and reports best_score_ next to a plain cross_val_score of logistic regression. But best_score_ is the best of five k values on the same folds that score it, so it is too hopeful. The fair way is nested cross-validation: give a GridSearchCV (with its own inner cv=3) to cross_val_score as if it were a model. In each outer fold the search runs on the training part only, and the outer test part scores the chosen k. Kiran's 0.78 beat logistic's 0.773; the fair 0.76 does not.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 150 made-up telecom customers: three scaled features, churned or not",
+    "from sklearn.model_selection import GridSearchCV",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "r = np.random.RandomState(3)",
+    "X = r.normal(0, 1, (150, 3))",
+    "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+    "",
+    "outer = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "grid = {\"n_neighbors\": [1, 3, 9, 15, 31]}",
+    "search = GridSearchCV(KNeighborsClassifier(), grid, cv=outer).fit(X, y)",
+    "print(\"best_score_ (too hopeful):\", round(search.best_score_, 3))",
+    "inner = GridSearchCV(KNeighborsClassifier(), grid, cv=3)",
+    "nested = cross_val_score(inner, X, y, cv=outer)",
+    "print(\"nested (fair):\", round(nested.mean(), 3))",
+    "print(\"logistic:\", round(cross_val_score(LogisticRegression(), X, y, cv=outer).mean(), 3))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "best_score_ (too hopeful): 0.78",
+    "nested (fair): 0.76",
+    "logistic: 0.773"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up telecom customers: three scaled features, churned or not",
+        "from sklearn.model_selection import GridSearchCV",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "r = np.random.RandomState(3)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.5 * X[:, 2] + r.normal(0, 1.2, 150) > 0.4).astype(int)",
+        "",
+        "outer = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "grid = {\"n_neighbors\": [1, 3, 9, 15, 31]}",
+        "search = GridSearchCV(KNeighborsClassifier(), grid, cv=outer).fit(X, y)",
+        "print(\"best_score_ (too hopeful):\", round(search.best_score_, 3))",
+        "inner = GridSearchCV(KNeighborsClassifier(), grid, cv=3)",
+        "nested = cross_val_score(inner, X, y, cv=outer)",
+        "print(\"nested (fair):\", round(nested.mean(), 3))",
+        "print(\"logistic:\", round(cross_val_score(LogisticRegression(), X, y, cv=outer).mean(), 3))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best_score_ (too hopeful): 0.78",
+        "nested (fair): 0.76",
+        "logistic: 0.773"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Comparing models fairly",
+   "text": "A fair comparison: hold out a test part first; then, on the training part, give every model the same cv object, the same scoring and the same preparation inside a Pipeline; include a Dummy baseline; look at the spread, not just the mean (a gap smaller than the spread is a tie, and the simpler model wins a tie); tune with nested CV; and score only the final choice on the test part, once. The program does the last two steps for a flat price model.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import KFold, cross_val_score, train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "from sklearn.metrics import mean_absolute_error",
+    "",
+    "# 160 made-up flats: area (1000 sqft) and age (years), price in lakh",
+    "r = np.random.RandomState(5)",
+    "X = np.column_stack([r.uniform(0.5, 2.0, 160), r.randint(0, 26, 160)])",
+    "y = 55 * X[:, 0] - 0.5 * X[:, 1] + r.normal(0, 5, 160)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+    "kf = KFold(n_splits=5, shuffle=True, random_state=0)",
+    "models = {\"linear\": LinearRegression(), \"tree\": DecisionTreeRegressor(max_depth=4, random_state=0)}",
+    "maes = {}",
+    "for name, model in models.items():",
+    "    maes[name] = -cross_val_score(model, X_train, y_train, cv=kf, scoring=\"neg_mean_absolute_error\").mean()",
+    "    print(name, \"CV MAE\", round(maes[name], 2))",
+    "chosen = min(maes, key=maes.get)",
+    "final = models[chosen].fit(X_train, y_train)",
+    "print(\"chosen:\", chosen, \"test MAE\", round(mean_absolute_error(y_test, final.predict(X_test)), 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "linear CV MAE 3.78",
+    "tree CV MAE 5.61",
+    "chosen: linear test MAE 4.01"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import KFold, cross_val_score, train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "from sklearn.metrics import mean_absolute_error",
+        "",
+        "# 160 made-up flats: area (1000 sqft) and age (years), price in lakh",
+        "r = np.random.RandomState(5)",
+        "X = np.column_stack([r.uniform(0.5, 2.0, 160), r.randint(0, 26, 160)])",
+        "y = 55 * X[:, 0] - 0.5 * X[:, 1] + r.normal(0, 5, 160)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+        "kf = KFold(n_splits=5, shuffle=True, random_state=0)",
+        "models = {\"linear\": LinearRegression(), \"tree\": DecisionTreeRegressor(max_depth=4, random_state=0)}",
+        "maes = {}",
+        "for name, model in models.items():",
+        "    maes[name] = -cross_val_score(model, X_train, y_train, cv=kf, scoring=\"neg_mean_absolute_error\").mean()",
+        "    print(name, \"CV MAE\", round(maes[name], 2))",
+        "chosen = min(maes, key=maes.get)",
+        "final = models[chosen].fit(X_train, y_train)",
+        "print(\"chosen:\", chosen, \"test MAE\", round(mean_absolute_error(y_test, final.predict(X_test)), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear CV MAE 3.78",
+        "tree CV MAE 5.61",
+        "chosen: linear test MAE 4.01"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Give every model the same cv object, the same scoring and the same preparation (inside a Pipeline).",
+  "Always include a baseline: DummyClassifier(strategy=\"most_frequent\") or DummyRegressor(), scored the same way.",
+  "Report the mean with its std; compare fold by fold (d = a - b) and treat a mean gap smaller than d.std() as a tie, which the simpler model wins.",
+  "RepeatedStratifiedKFold(n_splits=5, n_repeats=..., random_state=0) gives more scores and steadier means on small data.",
+  "A tuned model is scored with nested CV (cross_val_score on a GridSearchCV), never with best_score_; test the final choice once."
+ ],
+ "recap": [
+  "Fair means same folds, same metric, same preparation, and a baseline next to every model.",
+  "Look at the spread and the fold-by-fold gaps before naming a winner; near ties go to the simpler model.",
+  "Tune inside the folds (nested CV), choose on the training part, and use the test part once at the end."
+ ]
+}

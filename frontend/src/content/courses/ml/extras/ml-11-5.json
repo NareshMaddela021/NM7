@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-11-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "One cv object for all models: same rows in every fold, so scores can be compared fold by fold.",
+   "Same scoring and the same preparation (in a Pipeline) for every model.",
+   "Always score a Dummy baseline next to the real models.",
+   "Mean and std; a gap smaller than the spread of the fold differences is a tie, and the simpler model wins it.",
+   "Nested CV for tuned models (cross_val_score on a GridSearchCV); the test part is used once, for the final choice."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.dummy import DummyClassifier, DummyRegressor\n\nfloor_cls = DummyClassifier(strategy=\"most_frequent\")\nfloor_reg = DummyRegressor(strategy=\"median\")\n",
+    "note": "Baselines that ignore the features. Score them with the same cv and scoring as the real models."
+   },
+   {
+    "code": "splits = StratifiedKFold(n_splits=4, shuffle=True, random_state=11)\nfirst = cross_val_score(est_one, feats, target, cv=splits)\nsecond = cross_val_score(est_two, feats, target, cv=splits)\ngaps = first - second\n# a tie when abs(gaps.mean()) < gaps.std()\n",
+    "note": "The same splits object for both, then a fold-by-fold difference."
+   },
+   {
+    "code": "from sklearn.model_selection import RepeatedKFold, RepeatedStratifiedKFold\n\nsteady = RepeatedKFold(n_splits=4, n_repeats=3, random_state=11)\n",
+    "note": "4 folds done 3 times: 12 scores. The Stratified one keeps the class shares in every fold."
+   },
+   {
+    "code": "search = GridSearchCV(est_two, {\"max_depth\": [2, 4]}, cv=3)\nfair = cross_val_score(search, feats, target, cv=splits)\n# not: search.fit(feats, target).best_score_\n",
+    "note": "Nested CV: the search runs inside every outer fold, so the outer score is honest."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Each model with its own KFold or random_state.",
+    "fix": "Make the cv object once and pass it to every model."
+   },
+   {
+    "mistake": "Comparing a tuned model's best_score_ with another model's cross_val_score.",
+    "fix": "Score the tuned model with nested CV, or on a test part the search never saw."
+   },
+   {
+    "mistake": "Choosing between models with the test part, then reporting its score.",
+    "fix": "Choose with cross-validation on the training part; the test part scores only the final model, once."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Model A is scored with KFold(random_state=0) and model B with KFold(random_state=1). What is wrong?",
+   "options": [
+    "Nothing: both use 5 folds",
+    "The folds hold different rows, so part of the gap is fold luck",
+    "KFold cannot be used twice",
+    "random_state must be 42"
+   ],
+   "answer": 1,
+   "explain": "Change only the shuffle and one model's score already moves. Give every model the same cv object."
+  },
+  {
+   "q": "A churn model scores accuracy 0.71. DummyClassifier(strategy=\"most_frequent\") scores 0.70 on the same folds. What does that say?",
+   "options": [
+    "The model is excellent",
+    "The baseline is broken",
+    "The model has learnt almost nothing beyond the majority class"
+   ],
+   "answer": 2,
+   "explain": "Predicting \"stays\" for everyone already gets 0.70. A real model must beat the baseline clearly, and on imbalanced data accuracy is the wrong yardstick anyway."
+  },
+  {
+   "q": "Fold-by-fold differences between two models have mean 0.006 and std 0.030. What should you do?",
+   "options": [
+    "Call it a tie and keep the simpler model",
+    "Pick the one with the higher mean",
+    "Add more features to both"
+   ],
+   "answer": 0,
+   "explain": "The mean gap is far smaller than how much it jumps between folds, so it could be fold luck. In a tie the simpler model is cheaper to run and easier to explain."
+  },
+  {
+   "q": "Why is GridSearchCV's best_score_ too hopeful when compared with another model's plain CV score?",
+   "options": [
+    "It uses fewer rows",
+    "It is computed on the training rows only",
+    "It is measured on the test part",
+    "It is the best of several tries on the same folds that score it"
+   ],
+   "answer": 3,
+   "explain": "Picking the maximum of several noisy scores favours a lucky one. Nested CV scores the chosen setting on rows that did not choose it."
+  },
+  {
+   "q": "What does RepeatedStratifiedKFold(n_splits=5, n_repeats=3, random_state=0) give cross_val_score?",
+   "options": [
+    "15 splits: 5 folds done 3 times with new shuffles",
+    "3 folds",
+    "5 folds with 3 classes",
+    "15 models trained on all rows"
+   ],
+   "answer": 0,
+   "explain": "It repeats the stratified 5-fold split 3 times, so each model gets 15 scores and a steadier mean."
+  }
+ ]
+}

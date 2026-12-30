@@ -1,0 +1,511 @@
+{
+ "id": "ml-10-1",
+ "course": "ml",
+ "chapter": 10,
+ "n": 1,
+ "title": "Wisdom of the crowd",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why averaging and voting many models helps (independent errors cancel), builds hard and soft votes and averages by hand, and knows a crowd needs decent, different members.",
+ "words": [
+  {
+   "te": "సమూహ జ్ఞానం",
+   "en": "wisdom of the crowd",
+   "meaning": "The average of many independent guesses is usually closer to the truth than most single guesses."
+  },
+  {
+   "te": "నమూనాల సమూహం",
+   "en": "ensemble",
+   "meaning": "Several models whose predictions are combined into one."
+  },
+  {
+   "te": "మెజారిటీ ఓటు",
+   "en": "hard voting",
+   "meaning": "Each model votes a class; the class with the most votes wins."
+  },
+  {
+   "te": "సంభావ్యతల సగటు ఓటు",
+   "en": "soft voting",
+   "meaning": "Average the models' probabilities and threshold the average."
+  },
+  {
+   "te": "భిన్నత్వం",
+   "en": "diversity",
+   "meaning": "Members that make different mistakes; without it, a crowd is no better than one member."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Fifty guesses, one good answer",
+   "text": "At an open house in Lake View, fifty buyers each guess a flat's price. The true price is 80 lakh. Each guess is off by a random amount, some too high, some too low. Line by line: the program makes fifty guesses as 80 plus random noise; it prints the typical miss of one buyer (the mean absolute error of the guesses) and the miss of their average. The average is far closer, because the highs and lows cancel. This is the wisdom of the crowd, and in machine learning a crowd of models is called an ensemble.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "r = np.random.RandomState(0)",
+    "true_price = 80",
+    "guesses = true_price + r.normal(0, 10, 50)",
+    "print(\"first five guesses:\", guesses[:5].round(1).tolist())",
+    "print(\"typical miss of one buyer:\", round(np.mean(np.abs(guesses - true_price)), 2))",
+    "print(\"miss of the average:\", round(abs(guesses.mean() - true_price), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "first five guesses: [97.6, 84.0, 89.8, 102.4, 98.7]",
+    "typical miss of one buyer: 9.14",
+    "miss of the average: 1.41"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(0)",
+        "true_price = 80",
+        "guesses = true_price + r.normal(0, 10, 50)",
+        "print(\"first five guesses:\", guesses[:5].round(1).tolist())",
+        "print(\"typical miss of one buyer:\", round(np.mean(np.abs(guesses - true_price)), 2))",
+        "print(\"miss of the average:\", round(abs(guesses.mean() - true_price), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "first five guesses: [97.6, 84.0, 89.8, 102.4, 98.7]",
+        "typical miss of one buyer: 9.14",
+        "miss of the average: 1.41"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why it works: errors cancel",
+   "text": "Why is an ensemble needed? One model's error has two parts: noise it copied from its training rows (variance, 1.6) and a bias. Averaging n members whose errors are independent shrinks the spread of the error by about the square root of n. The program repeats the open house 2,000 times with crowds of 1, 5, 25 and 100 buyers and prints the spread (standard deviation) of the crowd's answer: 10, then about 4.4, 2 and 1. The catch: this only holds if the errors are independent. If every buyer copies the same estate agent, their errors are one error.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "r = np.random.RandomState(1)",
+    "for n in [1, 5, 25, 100]:",
+    "    crowds = 80 + r.normal(0, 10, (2000, n))",
+    "    answers = crowds.mean(axis=1)",
+    "    print(n, \"buyers: spread of the crowd's answer\", round(answers.std(), 2))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "1 buyers: spread of the crowd's answer 10.06",
+    "5 buyers: spread of the crowd's answer 4.4",
+    "25 buyers: spread of the crowd's answer 1.98",
+    "100 buyers: spread of the crowd's answer 1.02"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(1)",
+        "for n in [1, 5, 25, 100]:",
+        "    crowds = 80 + r.normal(0, 10, (2000, n))",
+        "    answers = crowds.mean(axis=1)",
+        "    print(n, \"buyers: spread of the crowd's answer\", round(answers.std(), 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 buyers: spread of the crowd's answer 10.06",
+        "5 buyers: spread of the crowd's answer 4.4",
+        "25 buyers: spread of the crowd's answer 1.98",
+        "100 buyers: spread of the crowd's answer 1.02"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Voting: when does the majority win?",
+   "text": "For classes the crowd votes. Say each voter is right 60 percent of the time, independently. How likely is the majority to be right? Line by line: for n voters, math.comb(n, k) counts the ways k of them can be right; the program adds up the chances for every k above n / 2. One voter: 0.6. Eleven voters: about 0.75. 101 voters: almost 0.98. A UPI fraud check or a loan decision made by many weak but independent models can be far better than each one. If each voter is right only 40 percent of the time, a bigger crowd makes things worse.",
+   "program": true,
+   "prompt": [
+    "from math import comb",
+    "",
+    "def majority_right(n, p):",
+    "    return sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n // 2 + 1, n + 1))",
+    "",
+    "for n in [1, 3, 11, 25, 101]:",
+    "    print(n, \"voters at 0.6:\", round(majority_right(n, 0.6), 3), \" at 0.4:\", round(majority_right(n, 0.4), 3))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "1 voters at 0.6: 0.6  at 0.4: 0.4",
+    "3 voters at 0.6: 0.648  at 0.4: 0.352",
+    "11 voters at 0.6: 0.753  at 0.4: 0.247",
+    "25 voters at 0.6: 0.846  at 0.4: 0.154",
+    "101 voters at 0.6: 0.979  at 0.4: 0.021"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from math import comb",
+        "",
+        "def majority_right(n, p):",
+        "    return sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n // 2 + 1, n + 1))",
+        "",
+        "for n in [1, 3, 11, 25, 101]:",
+        "    print(n, \"voters at 0.6:\", round(majority_right(n, 0.6), 3), \" at 0.4:\", round(majority_right(n, 0.4), 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 voters at 0.6: 0.6  at 0.4: 0.4",
+        "3 voters at 0.6: 0.648  at 0.4: 0.352",
+        "11 voters at 0.6: 0.753  at 0.4: 0.247",
+        "25 voters at 0.6: 0.846  at 0.4: 0.154",
+        "101 voters at 0.6: 0.979  at 0.4: 0.021"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: three models price flats",
+   "text": "Now real models on 150 made-up flats. Three different learners: a line (3.1), KNN with scaling (7.1) and a depth-4 tree (9.4). Each is fitted on the training rows and predicts the test rows. Line by line: preds collects the three prediction arrays; np.mean(preds, axis=0) averages them row by row; MAE is printed for each and for the crowd. The crowd beats the weakest clearly and gets close to the best, though the best single model, here the line, can still win when it is much stronger than the others.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsRegressor",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "r = np.random.RandomState(2)",
+    "area = r.uniform(550, 2000, 150)",
+    "age = r.randint(0, 26, 150)",
+    "price = 0.055 * area - 0.5 * age + 10 * (area > 1400) + r.normal(0, 5, 150)",
+    "X = np.column_stack([area, age])",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, price, test_size=0.3, random_state=0)",
+    "models = {\"line\": LinearRegression(), \"knn\": Pipeline([(\"s\", StandardScaler()), (\"k\", KNeighborsRegressor(5))]), \"tree\": DecisionTreeRegressor(max_depth=4, random_state=0)}",
+    "preds = []",
+    "for name, m in models.items():",
+    "    p = m.fit(X_tr, y_tr).predict(X_te)",
+    "    preds.append(p)",
+    "    print(name, \"MAE\", round(np.mean(np.abs(p - y_te)), 2))",
+    "crowd = np.mean(preds, axis=0)",
+    "print(\"crowd MAE\", round(np.mean(np.abs(crowd - y_te)), 2))"
+   ],
+   "newLine": 20,
+   "answer": [
+    "line MAE 4.85",
+    "knn MAE 6.42",
+    "tree MAE 6.69",
+    "crowd MAE 5.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsRegressor",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "r = np.random.RandomState(2)",
+        "area = r.uniform(550, 2000, 150)",
+        "age = r.randint(0, 26, 150)",
+        "price = 0.055 * area - 0.5 * age + 10 * (area > 1400) + r.normal(0, 5, 150)",
+        "X = np.column_stack([area, age])",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, price, test_size=0.3, random_state=0)",
+        "models = {\"line\": LinearRegression(), \"knn\": Pipeline([(\"s\", StandardScaler()), (\"k\", KNeighborsRegressor(5))]), \"tree\": DecisionTreeRegressor(max_depth=4, random_state=0)}",
+        "preds = []",
+        "for name, m in models.items():",
+        "    p = m.fit(X_tr, y_tr).predict(X_te)",
+        "    preds.append(p)",
+        "    print(name, \"MAE\", round(np.mean(np.abs(p - y_te)), 2))",
+        "crowd = np.mean(preds, axis=0)",
+        "print(\"crowd MAE\", round(np.mean(np.abs(crowd - y_te)), 2))"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "line MAE 4.85",
+        "knn MAE 6.42",
+        "tree MAE 6.69",
+        "crowd MAE 5.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Twenty-five voters who copy one leader",
+   "text": "Same 60-percent voters, but now all twenty-five copy one leader's answer, so their mistakes are the same mistakes. The program simulates 10,000 decisions. Guess the share the majority gets right before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "r = np.random.RandomState(3)",
+    "leader_right = r.rand(10000) < 0.6",
+    "votes = np.repeat(leader_right[:, None], 25, axis=1)",
+    "majority = votes.sum(axis=1) > 12",
+    "print(\"majority right:\", round(majority.mean(), 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "majority right: 0.607"
+   ],
+   "guess": {
+    "question": "Twenty-five voters, each right 60 percent of the time, but all copying one leader. How often is the majority right?",
+    "options": [
+     "About 0.6: no better than one voter",
+     "About 0.92, like 25 independent voters",
+     "About 1.0: twenty-five always win"
+    ],
+    "answer": 0,
+    "explain": "Copies make the same mistakes, so the crowd is one voter in disguise. A crowd helps only when its members err differently: diversity is what ensembles must create."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(3)",
+        "leader_right = r.rand(10000) < 0.6",
+        "votes = np.repeat(leader_right[:, None], 25, axis=1)",
+        "majority = votes.sum(axis=1) > 12",
+        "print(\"majority right:\", round(majority.mean(), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(3)",
+        "leader_right = r.rand(10000) < 0.6",
+        "votes = np.repeat(leader_right[:, None], 25, axis=1)",
+        "majority = votes.sum(axis=1) > 12",
+        "print(\"majority right:\", round(majority.mean(), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "majority right: 0.607"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: adding a bad member",
+   "text": "Kiran adds every model he can find to his crowd with equal weight, including a lazy one that predicts the mean price for every flat. The lazy member is wrong by a lot and always in the same way, so it drags the average with it. Here two good models average to an MAE better than either; adding the lazy one makes the crowd much worse than both. The fix: only add members that are decent on validation rows and different from each other, or let the validation rows choose the weights.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "r = np.random.RandomState(4)",
+    "truth = r.uniform(30, 130, 200)",
+    "good_a = truth + r.normal(0, 6, 200)",
+    "good_b = truth + r.normal(0, 6, 200)",
+    "lazy = np.full(200, truth.mean())",
+    "mae = lambda p: round(np.mean(np.abs(p - truth)), 2)",
+    "print(\"good A\", mae(good_a), \"good B\", mae(good_b), \"lazy\", mae(lazy))",
+    "print(\"A + B crowd:\", mae((good_a + good_b) / 2))",
+    "print(\"A + B + lazy crowd:\", mae((good_a + good_b + lazy) / 3))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "good A 4.87 good B 4.49 lazy 24.89",
+    "A + B crowd: 3.38",
+    "A + B + lazy crowd: 8.51"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(4)",
+        "truth = r.uniform(30, 130, 200)",
+        "good_a = truth + r.normal(0, 6, 200)",
+        "good_b = truth + r.normal(0, 6, 200)",
+        "lazy = np.full(200, truth.mean())",
+        "mae = lambda p: round(np.mean(np.abs(p - truth)), 2)",
+        "print(\"good A\", mae(good_a), \"good B\", mae(good_b), \"lazy\", mae(lazy))",
+        "print(\"A + B crowd:\", mae((good_a + good_b) / 2))",
+        "print(\"A + B + lazy crowd:\", mae((good_a + good_b + lazy) / 3))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "good A 4.87 good B 4.49 lazy 24.89",
+        "A + B crowd: 3.38",
+        "A + B + lazy crowd: 8.51"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Wisdom of the crowd",
+   "text": "Wisdom of the crowd: combine many models by averaging (numbers) or voting (classes), and their independent errors cancel, so the crowd is usually better and steadier than one member. It needs members that are decent and different. Hard voting counts labels; soft voting averages probabilities. The rest of this chapter makes crowds on purpose: bagging and random forests (many trees on random samples), boosting (trees that fix each other's mistakes), and voting and stacking of different models.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "r = np.random.RandomState(5)",
+    "truth = np.array([45.0, 62.0, 80.0, 99.0])",
+    "members = truth + r.normal(0, 8, (9, 4))",
+    "print(\"one member's miss:\", round(np.mean(np.abs(members[0] - truth)), 2))",
+    "print(\"crowd of nine:\", round(np.mean(np.abs(members.mean(axis=0) - truth)), 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "one member's miss: 6.91",
+    "crowd of nine: 2.17"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(5)",
+        "truth = np.array([45.0, 62.0, 80.0, 99.0])",
+        "members = truth + r.normal(0, 8, (9, 4))",
+        "print(\"one member's miss:\", round(np.mean(np.abs(members[0] - truth)), 2))",
+        "print(\"crowd of nine:\", round(np.mean(np.abs(members.mean(axis=0) - truth)), 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one member's miss: 6.91",
+        "crowd of nine: 2.17"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An ensemble combines many models: average their numbers or let them vote on the class.",
+  "Independent errors cancel: the spread of an average of n members shrinks by about the square root of n.",
+  "A majority of many independent voters who are each better than chance is right far more often than one voter.",
+  "Copies of one model make the same mistakes and add nothing; members must be decent and different.",
+  "Hard voting counts labels; soft voting averages probabilities. Choose any weights on validation rows."
+ ],
+ "recap": [
+  "A crowd of different, decent models beats a typical member and is steadier.",
+  "Diversity is the key: copies or one bad member spoil the crowd.",
+  "The rest of Chapter 10 builds crowds on purpose: bagging, forests, boosting, voting and stacking."
+ ]
+}

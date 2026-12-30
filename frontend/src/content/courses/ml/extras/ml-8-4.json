@@ -1,0 +1,97 @@
+{
+ "lesson": "ml-8-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Tube loss of a row = max(0, |error| - epsilon).",
+   "SVR(kernel=..., C=..., epsilon=...): put StandardScaler before it in a Pipeline.",
+   "epsilon and C are in target units: a target in lakh needs a bigger C than the default 1.",
+   "Support vectors are the rows on or outside the tube; support_ lists them.",
+   "A linear SVR's coef_ is per scaled unit: divide by the scaler's scale_ for raw units."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nmiss = np.array([0.4, -3.5, 1.2, 7.0])   # rent misses in thousand rupees\nband = 1.0\nprint(np.maximum(0, np.abs(miss) - band))  # [0.  2.5 0.2 6. ]\n",
+    "note": "The epsilon-insensitive loss: small misses are free."
+   },
+   {
+    "code": "from sklearn.svm import SVR\n\nstraight = SVR(kernel=\"linear\", C=50, epsilon=0.5)\nbendy = SVR(kernel=\"rbf\", C=500, epsilon=1.0, gamma=0.5)\n",
+    "note": "Linear and RBF SVRs; size C and epsilon for your target."
+   },
+   {
+    "code": "# mu, sd = target_train.mean(), target_train.std()\n# reg.fit(features_train, (target_train - mu) / sd)\n# back = reg.predict(features_new) * sd + mu\n",
+    "note": "Standardise the target so the default C and epsilon fit, then undo it."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using SVR's defaults (C=1, epsilon=0.1) on a target in lakh or rupees.",
+    "fix": "Tune C and epsilon for the target's size, or standardise the target."
+   },
+   {
+    "mistake": "Forgetting to scale the features.",
+    "fix": "Put StandardScaler first; SVR's penalty and kernels depend on column sizes."
+   },
+   {
+    "mistake": "Making epsilon as large as possible to get fewer support vectors.",
+    "fix": "Too wide a tube makes errors free and flattens the line. Choose it on validation rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "With epsilon = 2, a flat's prediction is off by 1.5 lakh. What does it add to the SVR loss?",
+   "options": [
+    "1.5",
+    "2.25",
+    "0",
+    "3.5"
+   ],
+   "answer": 2,
+   "explain": "|1.5| is inside the 2 lakh tube, so max(0, 1.5 - 2) = 0."
+  },
+  {
+   "q": "Which flats are the support vectors of an SVR?",
+   "options": [
+    "All the flats",
+    "The flats on the edge of the tube or outside it",
+    "The flats exactly on the line",
+    "The flats in the test part"
+   ],
+   "answer": 1,
+   "explain": "Flats inside the tube cost nothing and do not shape the line; only those on or outside the tube do."
+  },
+  {
+   "q": "Why is SVR less pulled by one price typed ten times too big than LinearRegression?",
+   "options": [
+    "SVR deletes outliers",
+    "Its loss grows like |error| (capped in pull by C), not like error squared",
+    "SVR ignores the target",
+    "Because of StandardScaler"
+   ],
+   "answer": 1,
+   "explain": "Squaring makes a huge error dominate the fit. The tube loss grows in a straight line, so the wrong price pulls far less."
+  },
+  {
+   "q": "You fit SVR() with the defaults on prices from 30 to 130 lakh and every prediction is about 75. What is the likely fix?",
+   "options": [
+    "Lower C to 0.1",
+    "Raise C (and set epsilon) for prices in lakh, or standardise the prices",
+    "Remove StandardScaler",
+    "Use more test rows"
+   ],
+   "answer": 1,
+   "explain": "C=1 is tiny for a target near 80, so the model barely moves from the middle. Size C for the target or scale y."
+  },
+  {
+   "q": "What happens if epsilon is much larger than the usual price errors?",
+   "options": [
+    "Almost every flat is inside the tube, errors become free, and the line can go flat and wrong",
+    "The model becomes perfect",
+    "More support vectors appear",
+    "C stops mattering only for the test rows"
+   ],
+   "answer": 0,
+   "explain": "A tube wider than the noise hides real differences; epsilon must be tuned."
+  }
+ ]
+}

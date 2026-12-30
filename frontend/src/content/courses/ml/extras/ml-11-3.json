@@ -1,0 +1,97 @@
+{
+ "lesson": "ml-11-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Cost: grid = product of list lengths x folds; random = n_iter x folds.",
+   "The space is a dict of lists (or ranges); with only lists, draws never repeat a candidate.",
+   "random_state fixes the draw: same seed, same candidates.",
+   "Spread multiply-scale settings (C, alpha, gamma) as powers of 10.",
+   "Coarse to fine: a wide random search, then a small grid around its winner."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.model_selection import RandomizedSearchCV\n\nbox = {\"forest__max_depth\": list(range(2, 20)), \"forest__min_samples_leaf\": list(range(1, 40))}\nhunt = RandomizedSearchCV(forest_pipe, box, n_iter=20, cv=4, scoring=\"recall\", random_state=1)\n",
+    "note": "20 random pairs from a 702-pair space, 80 fits."
+   },
+   {
+    "code": "hunt.fit(train_features, train_target)\nprint(hunt.best_params_, hunt.best_score_)\n# hunt.cv_results_[\"params\"] lists the tried pairs in draw order\n",
+    "note": "Read it exactly like a grid search."
+   },
+   {
+    "code": "gammas = [0.0001, 0.001, 0.01, 0.1, 1]\n# outside the browser: from scipy.stats import loguniform; loguniform(1e-4, 1)\n",
+    "note": "A log-spread list; scipy's loguniform draws any value in the range."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "No random_state.",
+    "fix": "Pass random_state so the same candidates are drawn every run."
+   },
+   {
+    "mistake": "Evenly spaced values for C or alpha (1, 200, 400, ...).",
+    "fix": "Use powers of 10 so small and large sizes are both tried."
+   },
+   {
+    "mistake": "Comparing a random search with n_iter=50 against a 6-candidate grid.",
+    "fix": "Compare searches at the same number of candidates."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A space has 8 values of max_depth, 10 of min_samples_leaf and 3 of max_features. With cv=5, how many fits does RandomizedSearchCV(n_iter=12) make (not counting the refit)?",
+   "options": [
+    "240",
+    "1,200",
+    "60",
+    "12"
+   ],
+   "answer": 2,
+   "explain": "A random search costs n_iter x folds = 12 x 5 = 60. The full grid would be 8 x 10 x 3 x 5 = 1,200."
+  },
+  {
+   "q": "What does random_state do in RandomizedSearchCV?",
+   "options": [
+    "It shuffles the rows of X",
+    "It fixes which combinations are drawn, so the search can be repeated",
+    "It sets the number of folds",
+    "It makes the search try every combination"
+   ],
+   "answer": 1,
+   "explain": "The seed fixes the draw: same seed, same candidates, same result."
+  },
+  {
+   "q": "Why spread alpha as 0.01, 0.1, 1, 10, 100 rather than 20, 40, 60, 80, 100?",
+   "options": [
+    "alpha acts on a multiply scale, so powers of 10 cover small and large sizes",
+    "Even spacing is not allowed",
+    "Powers of 10 are faster to fit",
+    "Ridge only accepts powers of 10"
+   ],
+   "answer": 0,
+   "explain": "The change from 0.01 to 0.1 matters as much as from 10 to 100; even spacing would test only large values."
+  },
+  {
+   "q": "With the same budget of 9 candidates, why can a random search beat a 3 x 3 grid?",
+   "options": [
+    "It uses more folds",
+    "It tries up to 9 different values of each setting instead of 3",
+    "It refits more often",
+    "It never overfits"
+   ],
+   "answer": 1,
+   "explain": "If one setting matters most, 9 different values of it are better than 3."
+  },
+  {
+   "q": "A space of lists has only 6 combinations and you ask for n_iter=10. What happens?",
+   "options": [
+    "10 candidates, some repeated",
+    "An error",
+    "A warning, and all 6 are tried once",
+    "Only 1 candidate is tried"
+   ],
+   "answer": 2,
+   "explain": "Draws from lists never repeat; scikit-learn warns and tries the 6 there are."
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-9-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Gini = 1 - sum of squared class shares; two classes: 1 - p ** 2 - (1 - p) ** 2.",
+   "Entropy = -sum p * log2(p); 0 for a pure group (skip log2(0)).",
+   "Score of a split = size-weighted impurity of the two sides; lower is better.",
+   "Information gain = parent impurity - weighted children impurity; higher is better.",
+   "criterion=\"gini\" (default) or \"entropy\"; tree_.impurity and tree_.n_node_samples per node."
+  ],
+  "syntax": [
+   {
+    "code": "q = 0.2   # share of one class in a box\nmixed = 1 - q ** 2 - (1 - q) ** 2   # 0.32\n",
+    "note": "Gini impurity of a two-class box from the share of one class."
+   },
+   {
+    "code": "import math\n\nq = 0.2\nsurprise = -(q * math.log2(q) + (1 - q) * math.log2(1 - q))   # 0.722\n",
+    "note": "Entropy of the same box; for q = 0 or 1 use 0."
+   },
+   {
+    "code": "# n_a, n_b: rows on each side; imp_a, imp_b: their impurity\n# split_score = (n_a * imp_a + n_b * imp_b) / (n_a + n_b)\n# gain = parent_imp - split_score\n",
+    "note": "Weight each side by its size; the gain is how much the question lowers the impurity."
+   },
+   {
+    "code": "from sklearn.tree import DecisionTreeClassifier\n\nclf = DecisionTreeClassifier(criterion=\"entropy\", max_depth=4, random_state=0)\n# after fit: clf.tree_.impurity[k], clf.tree_.n_node_samples[k]\n",
+    "note": "Choose the score with criterion; read every node's impurity and size from tree_."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Averaging the two sides' impurity without weights.",
+    "fix": "Weight by rows: a one-row pure side must not count like a big mixed one."
+   },
+   {
+    "mistake": "Using np.log instead of np.log2 for entropy.",
+    "fix": "Tree entropy uses log base 2, so a 50-50 group has entropy 1."
+   },
+   {
+    "mistake": "Getting nan from 0 * log2(0) for a pure group.",
+    "fix": "Return 0 for a pure group before using the formula."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A box has 8 customers who stayed and 2 who left. What is its Gini impurity?",
+   "options": [
+    "0.2",
+    "0.32",
+    "0.5",
+    "0.68"
+   ],
+   "answer": 1,
+   "explain": "p = 0.2: 1 - 0.04 - 0.64 = 0.32."
+  },
+  {
+   "q": "What are the Gini impurity and the entropy of a pure group?",
+   "options": [
+    "0.5 and 1",
+    "1 and 0",
+    "0 and 0",
+    "0 and 1"
+   ],
+   "answer": 2,
+   "explain": "A pure group has no mixing: both scores are 0."
+  },
+  {
+   "q": "A question splits 100 rows into 20 rows with Gini 0 and 80 rows with Gini 0.5. What is the weighted Gini of the split?",
+   "options": [
+    "0.25",
+    "0.4",
+    "0.5",
+    "0.1"
+   ],
+   "answer": 1,
+   "explain": "(20 * 0 + 80 * 0.5) / 100 = 0.4. The plain average 0.25 would wrongly ignore the sizes."
+  },
+  {
+   "q": "The parent's entropy is 0.95 and the weighted entropy of its two sides is 0.60. What is the information gain?",
+   "options": [
+    "1.55",
+    "0.60",
+    "0.35",
+    "0.95"
+   ],
+   "answer": 2,
+   "explain": "Gain = 0.95 - 0.60 = 0.35: how much the question lowered the uncertainty."
+  },
+  {
+   "q": "Two questions leave the same number of mistakes. Why might a tree still prefer one?",
+   "options": [
+    "It picks at random",
+    "One leaves purer groups, so its weighted Gini is lower",
+    "It prefers the feature with bigger numbers",
+    "It prefers the question asked first"
+   ],
+   "answer": 1,
+   "explain": "Gini and entropy reward purity: a split that makes a pure group scores better even with the same mistakes count."
+  }
+ ]
+}

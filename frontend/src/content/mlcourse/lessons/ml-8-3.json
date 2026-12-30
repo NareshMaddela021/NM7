@@ -1,0 +1,1120 @@
+{
+ "lesson": "ml-8-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Defaulters at both ends of the age line; lifted up by a new column, age squared, a flat plane splits them, and back on the page that plane is a curve."
+  },
+  "example": "A lending app finds that both very young and older borrowers need a higher credit score to be safe. No straight line sees that U shape; an SVM with an RBF kernel bends its boundary around it.",
+  "name": "Kernels",
+  "definition": "A kernel measures how similar two rows are; an SVM that works only with these similarities draws curved boundaries, as if it had made many new columns, without building them.",
+  "usedIn": "Credit risk with curved patterns, telecom churn bands, crop disease from leaf photos, handwriting and signature checks, sensor readings in factories: small and medium tables with curved boundaries."
+ },
+ "questions": [
+  {
+   "id": "ml-8-3-q1",
+   "display": "8.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How similar is each borrower?",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"]. The input is one line: a new applicant's age and credit score, and gamma, like 30 690 0.5.\nScale with scaler = StandardScaler().fit(X): z = scaler.transform(X) and zn = scaler.transform(new)[0] (new is built by the starter). The RBF kernel says how similar two rows are: k = exp(-gamma * squared distance) = np.exp(-gamma * ((z - zn) ** 2).sum(axis=1)), 1 for the same point and near 0 for far ones.\nPrint the 3 most similar borrowers, most similar first, one per line: <age> <credit_score> <defaulted> similarity <k, exactly 3 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n29,651,1\n31,736,0\n30,811,0\n22,759,1\n25,752,1\n24,651,1\n49,597,1\n51,654,1\n39,848,0\n48,833,0\n24,699,1\n39,733,0\n44,743,0\n22,619,1\n52,673,1\n48,717,0\n29,720,0\n27,822,0\n27,749,0\n29,559,1\n33,750,0\n58,708,1\n49,797,0\n41,701,0\n43,790,0\n50,597,1\n22,654,1\n53,619,1\n29,783,0\n56,572,1\n"
+   },
+   "tests": [
+    {
+     "in": "30 690 0.5\n",
+     "out": "29 720 0 similarity 0.926\n29 651 1 similarity 0.880\n24 699 1 similarity 0.868",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n29,651,1\n31,736,0\n30,811,0\n22,759,1\n25,752,1\n24,651,1\n49,597,1\n51,654,1\n39,848,0\n48,833,0\n24,699,1\n39,733,0\n44,743,0\n22,619,1\n52,673,1\n48,717,0\n29,720,0\n27,822,0\n27,749,0\n29,559,1\n33,750,0\n58,708,1\n49,797,0\n41,701,0\n43,790,0\n50,597,1\n22,654,1\n53,619,1\n29,783,0\n56,572,1\n"
+     }
+    },
+    {
+     "in": "52 720 2\n",
+     "out": "48 717 0 similarity 0.784\n58 708 1 similarity 0.556\n52 673 1 similarity 0.488",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n29,651,1\n31,736,0\n30,811,0\n22,759,1\n25,752,1\n24,651,1\n49,597,1\n51,654,1\n39,848,0\n48,833,0\n24,699,1\n39,733,0\n44,743,0\n22,619,1\n52,673,1\n48,717,0\n29,720,0\n27,822,0\n27,749,0\n29,559,1\n33,750,0\n58,708,1\n49,797,0\n41,701,0\n43,790,0\n50,597,1\n22,654,1\n53,619,1\n29,783,0\n56,572,1\n"
+     }
+    },
+    {
+     "in": "24 760 1\n",
+     "out": "22 774 1 similarity 0.934\n27 753 0 similarity 0.917\n28 739 0 similarity 0.807",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n27,821,0\n29,771,0\n29,813,0\n45,786,0\n24,827,0\n43,715,0\n42,777,0\n51,799,0\n28,739,0\n33,720,0\n48,827,0\n56,824,0\n46,697,0\n58,691,1\n53,841,0\n51,780,0\n51,692,1\n27,811,0\n33,844,0\n32,628,1\n25,612,1\n29,699,0\n34,732,0\n35,747,0\n48,689,1\n50,830,0\n39,762,0\n34,762,0\n42,602,1\n27,753,0\n31,642,1\n54,565,1\n32,709,0\n51,778,0\n39,633,1\n49,575,1\n22,774,1\n51,712,0\n23,825,0\n53,795,0\n"
+     }
+    },
+    {
+     "in": "40 650 0.2\n",
+     "out": "39 643 0 similarity 0.997\n38 663 0 similarity 0.989\n41 631 1 similarity 0.989",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n38,698,0\n32,838,0\n31,715,0\n56,732,1\n44,721,0\n28,589,1\n47,818,0\n48,743,0\n30,782,0\n56,840,0\n30,764,0\n57,822,0\n23,816,0\n22,553,1\n48,810,0\n50,578,1\n28,712,1\n34,743,0\n23,701,1\n39,643,0\n48,806,0\n43,599,1\n47,712,0\n41,631,1\n54,818,0\n58,577,1\n54,759,0\n56,611,1\n49,604,1\n30,558,1\n38,663,0\n26,647,1\n56,749,1\n40,683,0\n45,783,0\n46,657,1\n"
+     }
+    },
+    {
+     "in": "45 600 1\n",
+     "out": "44 601 1 similarity 0.989\n42 596 1 similarity 0.904\n41 584 1 similarity 0.808",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n37,744,0\n43,753,0\n25,816,0\n34,613,1\n38,835,0\n24,747,1\n42,821,0\n53,762,0\n29,701,0\n41,676,0\n42,744,0\n39,728,0\n41,567,1\n42,596,1\n35,750,0\n29,754,0\n23,833,0\n34,662,1\n31,613,1\n27,681,1\n44,601,1\n55,758,0\n54,611,1\n30,590,1\n37,664,0\n45,792,0\n36,569,1\n57,751,1\n24,629,1\n39,802,0\n27,569,1\n33,702,0\n24,691,1\n23,777,1\n25,718,1\n47,754,0\n33,635,1\n36,638,1\n44,649,0\n29,590,1\n50,702,1\n57,626,1\n35,795,0\n57,789,0\n41,584,1\n29,813,0\n32,564,1\n33,664,1\n31,835,0\n33,668,1\n"
+     }
+    },
+    {
+     "in": "35 800 3\n",
+     "out": "35 828 0 similarity 0.769\n32 775 0 similarity 0.622\n34 837 0 similarity 0.614",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n57,798,0\n23,620,1\n45,550,1\n35,840,0\n26,774,0\n53,701,1\n28,611,1\n32,632,1\n39,713,0\n46,803,0\n53,552,1\n25,614,1\n47,814,0\n45,836,0\n42,597,1\n27,582,1\n27,825,0\n40,718,0\n50,810,0\n28,606,1\n51,711,0\n43,574,1\n37,713,0\n34,837,0\n43,653,0\n37,652,0\n29,653,1\n53,781,0\n46,781,0\n36,640,1\n32,594,1\n48,792,0\n41,725,0\n50,590,1\n33,650,1\n48,699,0\n35,828,0\n25,598,1\n57,561,1\n32,775,0\n24,827,0\n25,825,0\n40,608,1\n56,701,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The kernel turns distance into similarity: the nearest borrowers score close to 1, and a bigger gamma makes the score fall faster: 29 720 0 similarity 0.926, 29 651 1 similarity 0.880, 24 699 1 similarity 0.868."
+    },
+    {
+     "test": 1,
+     "why": "The kernel turns distance into similarity: the nearest borrowers score close to 1, and a bigger gamma makes the score fall faster: 48 717 0 similarity 0.784, 58 708 1 similarity 0.556, 52 673 1 similarity 0.488."
+    },
+    {
+     "test": 2,
+     "why": "The kernel turns distance into similarity: the nearest borrowers score close to 1, and a bigger gamma makes the score fall faster: 22 774 1 similarity 0.934, 27 753 0 similarity 0.917, 28 739 0 similarity 0.807."
+    }
+   ],
+   "hints": {
+    "idea": "An RBF kernel is a similarity: exp of minus gamma times the squared distance. Same as KNN's distance (7.1), squashed into 0 to 1.",
+    "approach": "k = np.exp(-gamma * ((z - zn) ** 2).sum(axis=1)); order = np.argsort(-k)[:3]; loans.iloc[i] gives a row.",
+    "outline": "scale; k; for i in np.argsort(-k)[:3]: row = loans.iloc[i]; print(f\"{int(row['age'])} {int(row['credit_score'])} {int(row['defaulted'])} similarity {k[i]:.3f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit a StandardScaler on X and scale X and the new row.",
+     "Work out the squared distance from the new row to every row.",
+     "Turn it into similarity with np.exp(-gamma * ...).",
+     "Sort from most to least similar and print the top 3."
+    ],
+    "why": "An SVM with the RBF kernel never builds new columns. It only needs these similarities between rows, and it predicts from how similar a new row is to each support vector."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nage, score, gamma = [float(v) for v in input().split()]\nnew = pd.DataFrame([[age, score]], columns=[\"age\", \"credit_score\"])\nscaler = StandardScaler().fit(X)\nz = scaler.transform(X)\nzn = scaler.transform(new)[0]\nk = np.exp(-gamma * ((z - zn) ** 2).sum(axis=1))\nfor i in np.argsort(-k)[:3]:\n    row = loans.iloc[i]\n    print(f\"{int(row['age'])} {int(row['credit_score'])} {int(row['defaulted'])} similarity {k[i]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nage, score, gamma = [float(v) for v in input().split()]\nnew = pd.DataFrame([[age, score]], columns=[\"age\", \"credit_score\"])\n# scale, work out the RBF similarity to every borrower, print the top 3\n"
+   },
+   "mistake": {
+    "text": "Using the raw age and credit score in the distance.",
+    "why": "A 50 point score gap would swamp a 20 year age gap. Scale first, as for KNN and every SVM."
+   }
+  },
+  {
+   "id": "ml-8-3-q2",
+   "display": "8.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A straight line against a curve",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y).\nFit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\"))]) and Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\"))]) (default C=1 and gamma) on the training rows. For each, linear first, print <kernel>: train <train accuracy> test <test accuracy>, exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n50,818,0\n30,642,1\n30,831,0\n24,552,1\n37,704,0\n54,632,1\n47,828,0\n55,741,1\n46,805,0\n24,812,0\n47,634,1\n34,730,0\n30,795,0\n54,729,1\n33,745,0\n23,822,0\n42,575,1\n27,767,0\n37,742,0\n32,732,0\n42,589,1\n49,628,1\n55,770,0\n28,741,0\n55,707,1\n46,676,0\n29,747,0\n30,679,1\n52,656,1\n42,732,0\n31,760,0\n36,620,1\n46,795,0\n23,830,0\n38,834,0\n56,846,0\n44,642,1\n39,722,0\n46,634,1\n51,824,0\n50,713,1\n57,580,1\n36,764,0\n43,657,0\n22,678,1\n40,776,0\n25,586,1\n30,799,0\n53,606,1\n35,797,0\n25,652,1\n49,784,0\n31,803,0\n47,820,0\n54,584,1\n22,680,1\n37,838,0\n55,730,1\n50,652,1\n57,613,1\n38,603,1\n36,797,0\n41,585,1\n26,603,1\n25,579,1\n32,632,1\n56,790,0\n30,662,1\n52,704,1\n49,730,0\n46,732,0\n36,838,0\n26,732,0\n55,847,0\n50,550,1\n41,587,1\n53,728,0\n22,564,1\n47,664,0\n26,627,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "linear: train 0.86 test 0.96\nrbf: train 0.91 test 1.00",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n50,818,0\n30,642,1\n30,831,0\n24,552,1\n37,704,0\n54,632,1\n47,828,0\n55,741,1\n46,805,0\n24,812,0\n47,634,1\n34,730,0\n30,795,0\n54,729,1\n33,745,0\n23,822,0\n42,575,1\n27,767,0\n37,742,0\n32,732,0\n42,589,1\n49,628,1\n55,770,0\n28,741,0\n55,707,1\n46,676,0\n29,747,0\n30,679,1\n52,656,1\n42,732,0\n31,760,0\n36,620,1\n46,795,0\n23,830,0\n38,834,0\n56,846,0\n44,642,1\n39,722,0\n46,634,1\n51,824,0\n50,713,1\n57,580,1\n36,764,0\n43,657,0\n22,678,1\n40,776,0\n25,586,1\n30,799,0\n53,606,1\n35,797,0\n25,652,1\n49,784,0\n31,803,0\n47,820,0\n54,584,1\n22,680,1\n37,838,0\n55,730,1\n50,652,1\n57,613,1\n38,603,1\n36,797,0\n41,585,1\n26,603,1\n25,579,1\n32,632,1\n56,790,0\n30,662,1\n52,704,1\n49,730,0\n46,732,0\n36,838,0\n26,732,0\n55,847,0\n50,550,1\n41,587,1\n53,728,0\n22,564,1\n47,664,0\n26,627,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: train 0.84 test 0.87\nrbf: train 0.97 test 0.97",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n34,823,0\n43,713,0\n44,817,0\n46,796,0\n37,557,1\n28,825,0\n36,673,0\n25,593,1\n56,742,1\n55,816,0\n41,682,0\n37,817,0\n49,600,1\n26,585,1\n24,833,0\n25,784,0\n31,675,0\n24,590,1\n24,756,1\n46,635,1\n43,788,0\n40,831,0\n35,826,0\n26,667,1\n57,680,1\n30,781,0\n45,559,1\n22,721,1\n50,595,1\n50,620,1\n43,715,0\n40,730,0\n50,564,1\n54,737,1\n50,762,0\n32,645,1\n48,825,0\n40,783,0\n41,725,0\n28,552,1\n50,566,1\n26,676,1\n35,719,0\n44,804,0\n37,752,0\n23,704,1\n56,568,1\n53,709,1\n26,733,0\n36,587,1\n25,600,1\n58,783,1\n53,828,0\n39,807,0\n55,552,1\n38,579,1\n34,707,0\n50,738,0\n32,583,1\n43,708,0\n34,587,1\n58,703,1\n31,731,0\n41,652,1\n31,669,1\n58,836,0\n43,583,1\n23,837,0\n26,788,0\n55,796,0\n26,618,1\n48,780,0\n48,675,1\n52,568,1\n30,740,0\n43,681,0\n29,757,0\n25,708,1\n33,755,0\n41,617,1\n39,616,1\n47,835,0\n29,752,0\n58,835,0\n39,780,0\n27,761,0\n39,608,1\n45,584,1\n23,565,1\n46,798,0\n44,686,0\n34,776,0\n51,557,1\n44,662,0\n42,840,0\n39,712,0\n42,788,0\n50,837,0\n43,608,1\n40,637,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: train 0.84 test 0.89\nrbf: train 0.97 test 0.96",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n29,659,1\n40,797,0\n33,605,1\n55,762,0\n48,630,1\n32,626,1\n25,844,0\n56,715,1\n56,663,1\n31,577,1\n56,736,1\n28,667,1\n28,660,1\n54,675,1\n56,751,1\n54,812,0\n35,783,0\n58,568,1\n31,598,1\n38,747,0\n45,733,0\n42,743,0\n53,587,1\n44,707,0\n55,710,1\n56,730,1\n48,606,1\n39,731,0\n55,805,0\n58,701,1\n23,669,1\n22,706,1\n56,655,1\n58,623,1\n27,559,1\n49,580,1\n46,706,0\n39,809,0\n35,660,0\n31,737,0\n38,710,0\n22,576,1\n47,685,0\n32,786,0\n24,675,1\n38,570,1\n22,812,0\n29,724,0\n30,681,1\n31,713,0\n56,839,0\n45,838,0\n24,759,1\n47,740,0\n44,596,1\n37,825,0\n45,783,0\n36,775,0\n50,635,1\n27,812,0\n43,637,0\n53,717,1\n31,760,0\n34,608,1\n37,826,0\n58,659,1\n54,673,1\n26,560,1\n48,691,0\n33,665,0\n22,573,1\n38,777,0\n51,650,1\n48,653,1\n38,619,1\n33,645,1\n42,806,0\n45,715,0\n50,769,0\n36,705,0\n40,801,0\n34,648,1\n23,645,1\n55,743,1\n42,786,0\n44,701,0\n43,752,0\n30,553,1\n49,745,0\n50,815,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: train 0.90 test 0.86\nrbf: train 0.95 test 0.97",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n58,552,1\n53,821,0\n58,788,1\n55,655,1\n41,681,0\n26,666,1\n29,837,0\n45,566,1\n39,595,1\n35,558,1\n40,578,1\n28,805,0\n31,717,0\n36,730,0\n48,775,0\n32,570,1\n40,825,0\n24,818,0\n30,671,1\n43,835,0\n50,702,0\n54,615,1\n51,736,0\n58,628,1\n57,579,1\n56,568,1\n55,634,1\n53,849,0\n55,642,1\n52,661,1\n26,618,1\n44,609,1\n37,604,1\n29,759,0\n42,820,0\n49,621,1\n40,706,0\n53,632,1\n39,633,1\n49,807,0\n25,568,1\n57,695,1\n26,755,0\n38,671,0\n26,774,0\n22,746,1\n24,707,1\n35,561,1\n40,599,1\n57,550,1\n41,609,1\n22,770,1\n28,731,0\n29,620,1\n38,723,0\n32,671,1\n28,670,1\n50,714,0\n37,799,0\n23,710,1\n50,677,1\n38,598,1\n48,574,1\n29,693,1\n56,551,1\n30,624,1\n32,564,1\n44,558,1\n52,643,1\n35,820,0\n32,790,0\n53,775,0\n35,553,1\n51,795,0\n36,584,1\n41,772,0\n23,588,1\n31,627,1\n38,600,1\n44,790,0\n29,603,1\n22,799,0\n34,638,1\n22,661,1\n46,702,0\n28,625,1\n41,642,0\n34,637,1\n26,619,1\n51,781,0\n47,716,0\n38,577,1\n58,561,1\n57,572,1\n51,727,0\n35,741,0\n33,755,0\n53,792,0\n56,710,1\n31,801,0\n38,655,0\n51,673,1\n30,800,0\n42,793,0\n54,619,1\n53,616,1\n40,624,1\n38,781,0\n33,848,0\n25,602,1\n51,688,1\n32,644,1\n24,688,1\n57,831,0\n35,666,0\n39,832,0\n42,685,0\n58,636,1\n35,648,1\n41,586,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: train 0.86 test 1.00\nrbf: train 0.96 test 1.00",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n31,847,0\n49,746,0\n36,620,1\n55,621,1\n30,612,1\n55,581,1\n43,641,0\n43,705,0\n56,722,1\n43,767,0\n58,692,1\n24,563,1\n41,813,0\n23,675,1\n52,625,1\n27,844,0\n49,831,0\n22,561,1\n34,736,0\n27,659,1\n54,638,1\n42,746,0\n25,621,1\n58,576,1\n25,811,0\n29,757,0\n44,684,0\n37,558,1\n34,562,1\n48,688,0\n56,641,1\n41,715,0\n42,595,1\n53,667,1\n53,747,0\n26,705,1\n43,610,1\n41,738,0\n41,584,1\n36,808,0\n52,713,0\n43,577,1\n47,729,0\n38,551,1\n37,744,0\n56,562,1\n25,687,1\n23,820,0\n53,780,0\n44,569,1\n38,761,0\n31,652,1\n57,562,1\n34,657,1\n41,571,1\n39,629,0\n53,622,1\n24,823,0\n39,780,0\n39,598,1\n26,694,1\n41,805,0\n38,749,0\n34,682,0\n31,850,0\n30,764,0\n47,621,1\n53,672,1\n55,598,1\n26,826,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: train 0.90 test 0.82\nrbf: train 0.95 test 0.91",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n34,687,0\n40,728,0\n39,694,0\n51,699,1\n40,643,1\n49,568,1\n22,567,1\n37,723,0\n58,792,1\n44,710,0\n49,670,1\n37,732,0\n46,552,1\n35,747,0\n40,645,0\n23,656,1\n47,655,1\n49,672,1\n29,796,0\n30,763,0\n44,702,0\n42,684,0\n40,825,0\n56,559,1\n35,716,0\n43,665,0\n49,719,0\n23,766,1\n27,627,1\n29,687,1\n49,642,1\n45,718,0\n43,759,0\n47,635,1\n23,685,1\n40,702,0\n33,609,1\n46,795,0\n54,742,1\n49,650,1\n28,600,1\n40,554,1\n26,578,1\n30,813,0\n39,689,0\n49,621,1\n26,767,0\n27,823,0\n57,812,0\n52,645,1\n50,831,0\n51,763,0\n37,730,0\n29,637,1\n27,661,1\n37,841,0\n32,797,0\n41,576,1\n39,625,1\n36,629,1\n29,591,1\n36,673,0\n56,647,1\n55,829,0\n25,628,1\n51,648,1\n48,773,0\n43,832,0\n48,741,0\n32,712,0\n48,806,0\n42,599,1\n55,604,1\n56,659,1\n30,624,1\n41,576,1\n53,848,0\n38,752,0\n41,724,0\n33,733,0\n48,745,0\n30,813,0\n31,554,1\n27,701,0\n44,844,0\n46,794,0\n25,810,0\n32,834,0\n25,697,1\n31,668,1\n34,752,0\n29,725,0\n37,675,0\n47,636,1\n42,833,0\n41,584,1\n41,675,0\n54,666,1\n52,739,0\n26,670,1\n49,681,0\n41,618,1\n44,749,0\n22,635,1\n54,850,0\n48,815,0\n27,814,0\n26,846,0\n22,565,1\n49,778,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A straight line cannot bend around the young and old borrowers; the RBF kernel can, so both its scores are higher: linear: train 0.86 test 0.96, rbf: train 0.91 test 1.00."
+    },
+    {
+     "test": 1,
+     "why": "A straight line cannot bend around the young and old borrowers; the RBF kernel can, so both its scores are higher: linear: train 0.84 test 0.87, rbf: train 0.97 test 0.97."
+    },
+    {
+     "test": 2,
+     "why": "A straight line cannot bend around the young and old borrowers; the RBF kernel can, so both its scores are higher: linear: train 0.84 test 0.89, rbf: train 0.97 test 0.96."
+    }
+   ],
+   "hints": {
+    "idea": "kernel=\"rbf\" lets the SVM draw a curved boundary; everything else in the Pipeline stays the same.",
+    "approach": "for kern in [\"linear\", \"rbf\"]: model = Pipeline([... SVC(kernel=kern) ...]).fit(X_train, y_train).",
+    "outline": "loop; print(f\"{kern}: train {model.score(X_train, y_train):.2f} test {model.score(X_test, y_test):.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Fit a linear-kernel Pipeline and an RBF-kernel Pipeline on the training rows.",
+     "Score each on the training and test rows.",
+     "Print the two lines."
+    ],
+    "why": "When the linear model is poor on both train and test rows it underfits (1.5): the shape is wrong, not the data. A kernel gives it the right shape."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor kern in [\"linear\", \"rbf\"]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=kern))])\n    model.fit(X_train, y_train)\n    print(f\"{kern}: train {model.score(X_train, y_train):.2f} test {model.score(X_test, y_test):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor kern in [\"linear\", \"rbf\"]:\n    # fit the Pipeline with SVC(kernel=kern) and print train and test accuracy\n    pass\n"
+   },
+   "mistake": {
+    "text": "Changing the kernel without scaling the columns.",
+    "why": "The RBF kernel is built on distances, so it needs StandardScaler even more than the linear SVM does."
+   }
+  },
+  {
+   "id": "ml-8-3-q3",
+   "display": "8.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Three kernels, one table",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"]. Fit three Pipelines on all the rows, each StandardScaler then an SVC: SVC(kernel=\"linear\"), SVC(kernel=\"poly\", degree=2, coef0=1) and SVC(kernel=\"rbf\"), in this order.\nFor each print <kernel>: support vectors <count> train accuracy <accuracy, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n45,629,1\n54,726,1\n54,633,1\n35,695,0\n41,763,0\n52,596,1\n32,833,0\n27,724,1\n46,649,1\n51,588,1\n26,748,0\n43,709,0\n23,797,1\n46,781,0\n37,746,0\n27,722,1\n55,798,0\n48,711,0\n23,562,1\n23,552,1\n36,649,1\n45,753,0\n39,753,0\n57,636,1\n35,754,0\n35,673,0\n54,728,0\n39,671,0\n33,746,0\n50,812,0\n30,772,0\n25,842,0\n57,805,0\n34,681,0\n33,649,0\n26,566,1\n27,654,1\n52,811,0\n23,818,0\n48,751,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "linear: support vectors 21 train accuracy 0.80\npoly: support vectors 17 train accuracy 0.88\nrbf: support vectors 23 train accuracy 0.88",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n45,629,1\n54,726,1\n54,633,1\n35,695,0\n41,763,0\n52,596,1\n32,833,0\n27,724,1\n46,649,1\n51,588,1\n26,748,0\n43,709,0\n23,797,1\n46,781,0\n37,746,0\n27,722,1\n55,798,0\n48,711,0\n23,562,1\n23,552,1\n36,649,1\n45,753,0\n39,753,0\n57,636,1\n35,754,0\n35,673,0\n54,728,0\n39,671,0\n33,746,0\n50,812,0\n30,772,0\n25,842,0\n57,805,0\n34,681,0\n33,649,0\n26,566,1\n27,654,1\n52,811,0\n23,818,0\n48,751,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: support vectors 20 train accuracy 0.93\npoly: support vectors 18 train accuracy 0.97\nrbf: support vectors 26 train accuracy 0.95",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n32,670,1\n42,778,0\n56,658,1\n31,705,1\n40,782,0\n46,846,0\n39,551,1\n53,801,0\n44,722,0\n31,568,1\n47,807,0\n24,815,0\n37,636,1\n36,787,0\n39,720,0\n33,551,1\n40,767,0\n52,699,1\n26,652,1\n58,632,1\n42,595,1\n51,738,0\n33,770,0\n23,770,1\n26,675,1\n32,662,1\n49,604,1\n54,816,0\n57,792,0\n49,602,1\n40,714,0\n22,796,0\n25,703,1\n48,777,0\n37,803,0\n48,794,0\n32,659,1\n56,615,1\n42,843,0\n25,777,0\n53,683,1\n54,574,1\n27,772,0\n55,702,1\n26,770,0\n51,718,0\n22,767,1\n24,826,0\n26,756,0\n28,802,0\n32,591,1\n49,585,1\n26,577,1\n25,708,1\n40,647,1\n43,616,1\n46,581,1\n42,756,0\n58,777,1\n41,588,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: support vectors 15 train accuracy 0.94\npoly: support vectors 13 train accuracy 0.96\nrbf: support vectors 20 train accuracy 0.96",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n23,602,1\n56,678,1\n27,740,0\n40,775,0\n56,576,1\n41,760,0\n44,601,1\n43,758,0\n24,688,1\n40,815,0\n36,674,0\n51,716,0\n56,789,0\n24,659,1\n35,732,0\n28,755,0\n26,849,0\n42,565,1\n23,613,1\n25,620,1\n53,570,1\n52,759,0\n55,651,1\n22,570,1\n31,650,1\n23,764,1\n24,741,1\n22,806,0\n45,565,1\n48,781,0\n43,615,1\n37,725,0\n39,587,1\n51,640,1\n28,566,1\n43,698,0\n41,620,1\n47,647,1\n48,642,1\n46,703,0\n30,832,0\n24,814,0\n24,621,1\n49,792,0\n37,612,1\n32,628,1\n49,822,0\n33,552,1\n56,640,1\n31,611,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: support vectors 31 train accuracy 0.84\npoly: support vectors 23 train accuracy 0.96\nrbf: support vectors 32 train accuracy 0.96",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n43,653,0\n25,741,1\n53,821,0\n25,748,0\n38,846,0\n43,586,1\n43,697,0\n36,727,0\n40,745,0\n40,654,0\n24,586,1\n39,735,0\n55,715,1\n55,596,1\n52,603,1\n40,606,1\n24,594,1\n42,739,0\n45,797,0\n46,818,0\n49,775,0\n54,728,1\n41,666,0\n50,764,0\n43,758,0\n26,570,1\n24,655,1\n46,592,1\n29,793,0\n53,609,1\n26,592,1\n44,592,1\n42,657,0\n25,570,1\n58,849,0\n27,767,0\n36,578,1\n45,776,0\n46,758,0\n31,576,1\n30,676,1\n45,731,0\n26,632,1\n47,784,0\n34,837,0\n53,755,0\n53,747,0\n55,557,1\n45,721,0\n36,582,1\n42,676,0\n40,847,0\n50,716,0\n55,614,1\n32,717,0\n56,837,0\n38,817,0\n57,753,1\n36,652,0\n53,649,1\n47,582,1\n39,591,1\n28,672,1\n35,826,0\n46,720,0\n46,783,0\n31,607,1\n35,750,0\n25,651,1\n25,806,0\n42,672,0\n53,700,1\n29,722,0\n45,659,1\n47,650,1\n57,558,1\n46,815,0\n41,684,0\n55,679,1\n48,831,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: support vectors 13 train accuracy 0.92\npoly: support vectors 12 train accuracy 0.97\nrbf: support vectors 18 train accuracy 0.94",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n35,569,1\n42,675,0\n31,663,1\n37,642,1\n26,590,1\n37,848,0\n24,680,1\n52,719,0\n31,727,0\n53,754,0\n30,628,1\n40,763,0\n36,675,0\n25,787,0\n45,667,0\n25,664,1\n46,662,1\n26,552,1\n46,614,1\n41,711,0\n48,666,0\n55,596,1\n51,769,0\n25,633,1\n22,646,1\n44,790,0\n23,654,1\n25,559,1\n30,756,0\n58,657,1\n34,566,1\n36,793,0\n33,650,1\n39,716,0\n48,703,0\n38,552,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear: support vectors 32 train accuracy 0.84\npoly: support vectors 25 train accuracy 0.94\nrbf: support vectors 31 train accuracy 0.94",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n25,724,1\n56,696,1\n37,731,0\n28,674,1\n40,688,0\n51,560,1\n24,678,1\n27,748,0\n23,684,1\n50,554,1\n51,663,1\n34,615,1\n46,733,0\n57,625,1\n23,631,1\n23,645,1\n33,799,0\n39,737,0\n44,690,0\n38,735,0\n36,843,0\n58,579,1\n41,633,1\n52,724,0\n35,703,0\n39,643,0\n39,721,0\n36,644,1\n24,737,1\n38,784,0\n33,703,0\n46,657,0\n32,567,1\n31,654,1\n33,565,1\n42,845,0\n39,806,0\n49,561,1\n38,566,1\n38,668,0\n52,798,0\n45,803,0\n28,654,1\n25,834,0\n39,849,0\n52,719,1\n38,716,0\n56,575,1\n30,714,0\n54,661,1\n46,739,0\n43,643,1\n28,659,1\n41,744,0\n56,747,1\n31,601,1\n53,714,1\n38,693,0\n45,733,0\n31,667,1\n58,562,1\n55,782,0\n54,790,0\n28,605,1\n51,620,1\n40,599,1\n43,631,0\n49,599,1\n32,643,1\n58,594,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The curved kernels fit the bend, so they get more rows right and fewer rows end up inside the street: linear: support vectors 21 train accuracy 0.80, poly: support vectors 17 train accuracy 0.88, rbf: support vectors 23 train accuracy 0.88."
+    },
+    {
+     "test": 1,
+     "why": "The curved kernels fit the bend, so they get more rows right and fewer rows end up inside the street: linear: support vectors 20 train accuracy 0.93, poly: support vectors 18 train accuracy 0.97, rbf: support vectors 26 train accuracy 0.95."
+    },
+    {
+     "test": 2,
+     "why": "The curved kernels fit the bend, so they get more rows right and fewer rows end up inside the street: linear: support vectors 15 train accuracy 0.94, poly: support vectors 13 train accuracy 0.96, rbf: support vectors 20 train accuracy 0.96."
+    }
+   ],
+   "hints": {
+    "idea": "Only the kernel changes; fit, score and support_ work the same for every kernel.",
+    "approach": "Make a list of (name, SVC(...)) pairs and loop; len(model.named_steps[\"svm\"].support_) counts the support vectors.",
+    "outline": "for name, svc in [(\"linear\", SVC(kernel=\"linear\")), (\"poly\", SVC(...)), (\"rbf\", SVC(kernel=\"rbf\"))]: fit; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the data.",
+     "Build the three SVCs.",
+     "Put each after a StandardScaler in a Pipeline and fit on all rows.",
+     "Print its support vectors and training accuracy."
+    ],
+    "why": "coef0=1 adds the plain columns to the squared ones in the poly kernel; without it a degree 2 kernel only sees products of columns and misses the simple slope."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nfor name, svc in [(\"linear\", SVC(kernel=\"linear\")), (\"poly\", SVC(kernel=\"poly\", degree=2, coef0=1)), (\"rbf\", SVC(kernel=\"rbf\"))]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", svc)])\n    model.fit(X, y)\n    print(f\"{name}: support vectors {len(model.named_steps['svm'].support_)} train accuracy {model.score(X, y):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\n# fit the linear, poly and rbf SVCs in turn and print support vectors and train accuracy\n"
+   },
+   "mistake": {
+    "text": "Writing SVC(kernel=\"poly\", degree=2) and forgetting coef0=1.",
+    "why": "With coef0=0 the kernel has only the squared terms and no straight part, and it fits this data badly. coef0=1 keeps both."
+   }
+  },
+  {
+   "id": "ml-8-3-q4",
+   "display": "8.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Score new applicants with a curve",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"] and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", C=10))]) on all the rows.\nThe input is a count n, then n applicants, one per line as age and credit score (the starter reads them into new). For each print <age> <credit score>: <defaults or pays>, both numbers as whole numbers.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n44,654,0\n42,762,0\n43,643,0\n33,614,1\n46,632,1\n50,780,0\n48,814,0\n30,641,1\n23,821,0\n52,795,0\n39,791,0\n27,586,1\n37,795,0\n37,719,0\n56,749,1\n35,556,1\n53,679,1\n28,788,0\n58,783,1\n47,637,1\n41,848,0\n56,709,1\n23,584,1\n50,648,1\n34,849,0\n34,757,0\n31,769,0\n42,817,0\n39,773,0\n24,633,1\n43,684,0\n50,770,0\n26,786,0\n28,594,1\n56,573,1\n28,552,1\n27,754,0\n39,661,0\n52,763,0\n25,579,1\n30,601,1\n45,605,1\n48,845,0\n53,823,0\n29,649,1\n41,816,0\n24,698,1\n23,561,1\n37,598,1\n50,558,1\n24,824,0\n37,734,0\n42,574,1\n29,677,1\n42,593,1\n56,832,0\n27,639,1\n41,748,0\n28,615,1\n31,840,0\n"
+   },
+   "tests": [
+    {
+     "in": "3\n23 700\n40 700\n57 700\n",
+     "out": "23 700: defaults\n40 700: pays\n57 700: defaults",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n44,654,0\n42,762,0\n43,643,0\n33,614,1\n46,632,1\n50,780,0\n48,814,0\n30,641,1\n23,821,0\n52,795,0\n39,791,0\n27,586,1\n37,795,0\n37,719,0\n56,749,1\n35,556,1\n53,679,1\n28,788,0\n58,783,1\n47,637,1\n41,848,0\n56,709,1\n23,584,1\n50,648,1\n34,849,0\n34,757,0\n31,769,0\n42,817,0\n39,773,0\n24,633,1\n43,684,0\n50,770,0\n26,786,0\n28,594,1\n56,573,1\n28,552,1\n27,754,0\n39,661,0\n52,763,0\n25,579,1\n30,601,1\n45,605,1\n48,845,0\n53,823,0\n29,649,1\n41,816,0\n24,698,1\n23,561,1\n37,598,1\n50,558,1\n24,824,0\n37,734,0\n42,574,1\n29,677,1\n42,593,1\n56,832,0\n27,639,1\n41,748,0\n28,615,1\n31,840,0\n"
+     }
+    },
+    {
+     "in": "2\n40 600\n30 820\n",
+     "out": "40 600: defaults\n30 820: pays",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n44,654,0\n42,762,0\n43,643,0\n33,614,1\n46,632,1\n50,780,0\n48,814,0\n30,641,1\n23,821,0\n52,795,0\n39,791,0\n27,586,1\n37,795,0\n37,719,0\n56,749,1\n35,556,1\n53,679,1\n28,788,0\n58,783,1\n47,637,1\n41,848,0\n56,709,1\n23,584,1\n50,648,1\n34,849,0\n34,757,0\n31,769,0\n42,817,0\n39,773,0\n24,633,1\n43,684,0\n50,770,0\n26,786,0\n28,594,1\n56,573,1\n28,552,1\n27,754,0\n39,661,0\n52,763,0\n25,579,1\n30,601,1\n45,605,1\n48,845,0\n53,823,0\n29,649,1\n41,816,0\n24,698,1\n23,561,1\n37,598,1\n50,558,1\n24,824,0\n37,734,0\n42,574,1\n29,677,1\n42,593,1\n56,832,0\n27,639,1\n41,748,0\n28,615,1\n31,840,0\n"
+     }
+    },
+    {
+     "in": "4\n25 650\n35 720\n48 680\n55 800\n",
+     "out": "25 650: defaults\n35 720: pays\n48 680: pays\n55 800: pays",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n28,646,1\n43,558,1\n54,839,0\n41,628,1\n28,598,1\n30,850,0\n51,636,1\n23,742,1\n43,650,0\n58,651,1\n38,668,0\n34,789,0\n29,757,0\n44,719,0\n50,581,1\n35,582,1\n52,847,0\n31,776,0\n44,782,0\n58,711,1\n27,850,0\n50,647,1\n24,686,1\n55,711,1\n56,788,0\n52,751,0\n49,749,0\n51,581,1\n22,592,1\n46,682,0\n30,637,1\n45,730,0\n40,788,0\n34,816,0\n41,766,0\n52,733,0\n32,624,1\n53,623,1\n34,822,0\n26,759,0\n53,754,0\n48,728,0\n22,631,1\n56,698,1\n34,744,0\n52,627,1\n52,842,0\n57,562,1\n46,645,1\n34,771,0\n52,604,1\n33,748,0\n46,764,0\n38,610,1\n45,788,0\n58,651,1\n47,749,0\n47,758,0\n42,798,0\n41,714,0\n34,769,0\n41,714,0\n27,628,1\n55,765,1\n24,804,0\n51,680,1\n29,824,0\n23,749,1\n32,569,1\n36,816,0\n58,768,1\n24,586,1\n32,818,0\n38,692,0\n40,570,1\n29,672,1\n40,720,0\n27,558,1\n31,642,1\n24,681,1\n"
+     }
+    },
+    {
+     "in": "2\n22 790\n45 660\n",
+     "out": "22 790: pays\n45 660: pays",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n52,727,0\n32,762,0\n47,835,0\n57,764,1\n27,833,0\n34,772,0\n56,569,1\n27,659,1\n44,796,0\n38,586,1\n43,784,0\n22,636,1\n32,628,1\n58,716,1\n47,754,0\n28,739,0\n34,688,0\n22,696,1\n22,588,1\n58,553,1\n33,553,1\n34,591,1\n42,707,0\n54,554,1\n38,609,1\n42,575,1\n31,771,0\n46,564,1\n31,572,1\n24,830,0\n32,823,0\n25,703,1\n43,813,0\n23,605,1\n40,590,1\n24,814,0\n52,790,0\n27,778,0\n26,686,1\n41,648,0\n29,781,0\n38,691,0\n55,654,1\n48,807,0\n24,631,1\n53,796,0\n37,694,0\n56,620,1\n29,848,0\n23,650,1\n24,640,1\n45,632,1\n52,724,0\n47,802,0\n32,710,0\n41,728,0\n45,650,1\n58,686,1\n55,635,1\n47,567,1\n41,742,0\n52,743,0\n38,690,0\n28,656,1\n37,739,0\n31,822,0\n31,698,0\n53,662,1\n45,588,1\n26,710,1\n"
+     }
+    },
+    {
+     "in": "3\n58 760\n38 630\n28 700\n",
+     "out": "58 760: defaults\n38 630: defaults\n28 700: pays",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n39,615,1\n55,719,1\n53,633,1\n34,584,1\n51,710,1\n23,713,1\n45,805,0\n37,792,0\n46,600,1\n29,730,0\n40,587,1\n40,755,0\n46,639,1\n37,684,0\n38,699,0\n25,773,0\n53,814,0\n22,575,1\n27,831,0\n52,627,1\n32,684,0\n37,740,0\n57,703,1\n36,828,0\n36,776,0\n56,838,0\n52,563,1\n34,556,1\n33,758,0\n55,639,1\n51,711,0\n39,564,1\n26,829,0\n38,589,1\n45,840,0\n31,707,0\n36,574,1\n56,697,1\n22,584,1\n49,634,1\n46,841,0\n53,774,0\n58,780,1\n24,802,0\n37,691,0\n41,830,0\n55,752,0\n52,719,1\n48,553,1\n53,724,1\n50,637,1\n58,560,1\n38,691,0\n32,597,1\n58,600,1\n23,714,1\n47,614,1\n40,601,1\n26,749,0\n54,725,0\n23,810,0\n46,671,0\n39,828,0\n52,716,0\n42,691,0\n42,680,0\n46,649,1\n54,552,1\n58,771,1\n58,844,0\n50,554,1\n31,573,1\n39,814,0\n30,834,0\n29,773,0\n22,590,1\n58,731,1\n47,819,0\n41,809,0\n49,575,1\n56,686,1\n33,760,0\n58,806,1\n26,845,0\n45,664,0\n38,631,1\n23,665,1\n35,691,0\n53,552,1\n49,796,0\n"
+     }
+    },
+    {
+     "in": "2\n33 690\n50 610\n",
+     "out": "33 690: pays\n50 610: defaults",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n24,641,1\n45,687,0\n52,706,1\n43,594,1\n23,840,0\n29,560,1\n38,761,0\n36,699,0\n40,765,0\n36,660,0\n48,794,0\n26,686,1\n23,751,1\n47,751,0\n53,680,1\n58,582,1\n49,651,1\n24,626,1\n42,804,0\n35,560,1\n38,642,0\n44,615,1\n55,741,1\n40,774,0\n42,609,1\n50,760,0\n28,687,0\n41,789,0\n45,636,1\n24,565,1\n37,804,0\n33,758,0\n54,727,1\n40,571,1\n40,818,0\n58,787,1\n31,573,1\n24,607,1\n51,798,0\n48,700,0\n43,692,0\n54,568,1\n36,725,0\n56,792,0\n31,600,1\n38,688,0\n51,551,1\n46,553,1\n52,634,1\n31,765,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same credit score is safe in middle age and risky for the very young and older borrowers: the curved boundary sees that: 23 700: defaults, 40 700: pays, 57 700: defaults."
+    },
+    {
+     "test": 1,
+     "why": "The same credit score is safe in middle age and risky for the very young and older borrowers: the curved boundary sees that: 40 600: defaults, 30 820: pays."
+    },
+    {
+     "test": 2,
+     "why": "The same credit score is safe in middle age and risky for the very young and older borrowers: the curved boundary sees that: 25 650: defaults, 35 720: pays, 48 680: pays, 55 800: pays."
+    }
+   ],
+   "hints": {
+    "idea": "A kernel SVM predicts like any classifier: model.predict(new) on a table with the training columns.",
+    "approach": "pred = model.predict(new); loop over zip(new.to_numpy(), pred).",
+    "outline": "fit; for (age, score), p in zip(new.to_numpy(), model.predict(new)): print(f\"{int(age)} {int(score)}: {'defaults' if p == 1 else 'pays'}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the RBF Pipeline on all rows.",
+     "The starter reads the applicants.",
+     "Predict all of them at once.",
+     "Print each with defaults or pays."
+    ],
+    "why": "A straight line on age could only say older is riskier or younger is riskier. The curve learns that both ends are riskier, which matches the data."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nn = int(input())\nnew = pd.DataFrame([[float(v) for v in input().split()] for _ in range(n)], columns=[\"age\", \"credit_score\"])\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", C=10))])\nmodel.fit(X, y)\nfor (age, score), p in zip(new.to_numpy(), model.predict(new)):\n    print(f\"{int(age)} {int(score)}: {'defaults' if p == 1 else 'pays'}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nn = int(input())\nnew = pd.DataFrame([[float(v) for v in input().split()] for _ in range(n)], columns=[\"age\", \"credit_score\"])\n# fit the RBF Pipeline and print defaults or pays for every applicant\n"
+   },
+   "mistake": {
+    "text": "Building new with the columns in the other order (credit_score, age).",
+    "why": "The Pipeline matches columns by name and complains, or worse, a plain array is read in the wrong order. Keep the training column order."
+   }
+  },
+  {
+   "id": "ml-8-3-q5",
+   "display": "8.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Squared columns by hand, or a kernel",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y). Fit three models on the training rows:\n- line: Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\"))]),\n- by hand: Pipeline([(\"poly\", PolynomialFeatures(degree=2, include_bias=False)), (\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\"))]),\n- kernel: Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"poly\", degree=2, coef0=1))]).\nPrint columns by hand: <number of columns PolynomialFeatures makes from the training rows>. Then for each model in this order print <name>: test accuracy <accuracy, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n35,606,1\n44,813,0\n47,638,1\n22,634,1\n25,578,1\n33,613,1\n41,751,0\n53,569,1\n22,733,1\n32,652,1\n37,747,0\n52,709,1\n23,553,1\n33,791,0\n47,637,1\n36,713,0\n40,759,0\n33,831,0\n28,738,0\n43,656,0\n52,747,0\n47,783,0\n50,780,0\n51,658,1\n42,664,0\n35,697,0\n27,805,0\n32,724,0\n25,553,1\n37,745,0\n25,796,0\n46,768,0\n50,760,0\n42,603,1\n23,723,1\n43,839,0\n25,721,1\n48,816,0\n24,635,1\n40,737,0\n40,701,0\n34,624,1\n34,735,0\n51,587,1\n38,672,0\n27,709,1\n27,674,1\n50,774,0\n46,750,0\n58,573,1\n31,550,1\n43,728,0\n57,842,0\n47,707,0\n22,603,1\n51,570,1\n33,675,0\n23,779,1\n55,805,0\n31,571,1\n43,710,0\n42,644,0\n37,767,0\n46,550,1\n31,779,0\n29,828,0\n41,582,1\n29,707,1\n22,769,1\n31,613,1\n26,656,1\n25,719,1\n33,819,0\n51,642,1\n50,816,0\n31,615,1\n55,599,1\n36,569,1\n29,694,1\n52,552,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "columns by hand: 5\nline: test accuracy 0.92\nby hand: test accuracy 0.92\nkernel: test accuracy 0.96",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n35,606,1\n44,813,0\n47,638,1\n22,634,1\n25,578,1\n33,613,1\n41,751,0\n53,569,1\n22,733,1\n32,652,1\n37,747,0\n52,709,1\n23,553,1\n33,791,0\n47,637,1\n36,713,0\n40,759,0\n33,831,0\n28,738,0\n43,656,0\n52,747,0\n47,783,0\n50,780,0\n51,658,1\n42,664,0\n35,697,0\n27,805,0\n32,724,0\n25,553,1\n37,745,0\n25,796,0\n46,768,0\n50,760,0\n42,603,1\n23,723,1\n43,839,0\n25,721,1\n48,816,0\n24,635,1\n40,737,0\n40,701,0\n34,624,1\n34,735,0\n51,587,1\n38,672,0\n27,709,1\n27,674,1\n50,774,0\n46,750,0\n58,573,1\n31,550,1\n43,728,0\n57,842,0\n47,707,0\n22,603,1\n51,570,1\n33,675,0\n23,779,1\n55,805,0\n31,571,1\n43,710,0\n42,644,0\n37,767,0\n46,550,1\n31,779,0\n29,828,0\n41,582,1\n29,707,1\n22,769,1\n31,613,1\n26,656,1\n25,719,1\n33,819,0\n51,642,1\n50,816,0\n31,615,1\n55,599,1\n36,569,1\n29,694,1\n52,552,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "columns by hand: 5\nline: test accuracy 0.83\nby hand: test accuracy 0.83\nkernel: test accuracy 1.00",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n56,755,1\n40,777,0\n22,703,1\n43,732,0\n25,846,0\n41,643,0\n55,599,1\n32,777,0\n53,580,1\n51,606,1\n28,625,1\n26,557,1\n37,781,0\n53,608,1\n45,846,0\n48,725,0\n40,680,0\n30,841,0\n54,685,1\n29,612,1\n48,615,1\n48,737,0\n46,585,1\n40,693,0\n47,656,0\n50,641,1\n55,720,1\n26,803,0\n25,587,1\n54,776,0\n41,736,0\n26,575,1\n31,573,1\n53,777,0\n25,582,1\n23,741,1\n48,744,0\n45,550,1\n23,689,1\n54,700,1\n32,753,0\n37,612,1\n54,555,1\n35,619,1\n56,641,1\n46,695,0\n47,815,0\n32,634,1\n47,566,1\n45,756,0\n28,750,0\n23,655,1\n24,822,0\n27,844,0\n55,626,1\n51,636,1\n35,730,0\n33,728,0\n38,711,0\n54,805,0\n22,808,0\n35,798,0\n58,848,0\n53,585,1\n52,778,0\n32,605,1\n36,726,0\n27,706,1\n53,705,1\n42,837,0\n32,558,1\n33,698,0\n25,834,0\n27,779,0\n32,602,1\n56,626,1\n52,651,1\n35,685,0\n41,648,1\n58,628,1\n33,577,1\n48,564,1\n58,777,1\n43,750,0\n25,789,0\n53,743,0\n48,593,1\n54,849,0\n54,772,0\n57,781,1\n38,797,0\n52,772,0\n29,828,0\n34,674,0\n42,738,0\n31,831,0\n46,629,1\n39,794,0\n29,740,0\n57,770,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "columns by hand: 5\nline: test accuracy 0.70\nby hand: test accuracy 0.81\nkernel: test accuracy 0.85",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n47,849,0\n42,720,0\n40,712,0\n38,677,0\n30,793,0\n57,697,1\n30,658,1\n27,633,1\n57,768,1\n29,695,1\n34,825,0\n54,744,0\n47,601,1\n35,705,0\n33,611,1\n49,673,1\n35,653,0\n23,718,1\n53,731,1\n53,829,0\n49,605,1\n27,752,0\n53,837,0\n53,754,0\n26,624,1\n25,660,1\n33,569,1\n25,572,1\n50,678,1\n25,572,1\n40,842,0\n57,653,1\n53,556,1\n41,561,1\n55,706,1\n53,681,1\n34,838,0\n36,565,1\n41,719,0\n26,738,1\n27,555,1\n52,598,1\n28,791,0\n46,656,1\n55,584,1\n26,644,1\n34,768,0\n51,586,1\n41,706,0\n53,578,1\n56,576,1\n30,664,1\n42,634,1\n56,758,1\n45,778,0\n36,625,1\n52,574,1\n34,687,0\n32,593,1\n46,764,0\n44,749,0\n35,829,0\n49,714,0\n52,616,1\n26,813,0\n52,753,0\n58,761,1\n32,849,0\n29,599,1\n48,768,0\n30,762,0\n22,811,0\n38,563,1\n40,821,0\n27,787,0\n53,615,1\n45,808,0\n33,595,1\n32,666,1\n48,656,1\n54,813,0\n48,700,0\n51,560,1\n44,615,1\n28,777,0\n31,555,1\n57,692,1\n56,594,1\n51,586,1\n46,807,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "columns by hand: 5\nline: test accuracy 0.81\nby hand: test accuracy 0.83\nkernel: test accuracy 0.94",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n25,690,1\n32,830,0\n28,809,0\n47,685,0\n35,584,1\n40,576,1\n32,662,1\n22,606,1\n49,751,0\n26,573,1\n25,816,0\n55,593,1\n31,769,0\n57,559,1\n29,753,0\n28,577,1\n42,648,0\n56,700,1\n27,677,1\n33,759,0\n48,616,1\n31,721,0\n53,731,0\n47,732,0\n27,729,0\n43,751,0\n23,654,1\n38,699,0\n25,687,1\n38,786,0\n58,725,1\n55,736,1\n26,849,0\n55,559,1\n38,646,1\n37,611,1\n24,679,1\n23,712,1\n58,835,0\n49,684,0\n36,691,0\n54,654,1\n35,560,1\n50,805,0\n31,598,1\n49,686,0\n49,756,0\n52,627,1\n31,584,1\n58,577,1\n54,757,0\n49,587,1\n31,834,0\n54,612,1\n40,614,1\n46,689,0\n26,589,1\n23,631,1\n35,619,1\n47,704,0\n33,780,0\n36,752,0\n34,624,1\n52,655,1\n50,829,0\n48,609,1\n43,809,0\n37,601,1\n56,752,1\n24,789,0\n35,788,0\n54,737,0\n28,611,1\n22,631,1\n54,610,1\n48,639,1\n46,562,1\n34,772,0\n28,849,0\n31,786,0\n58,625,1\n22,708,1\n57,566,1\n55,717,1\n41,560,1\n37,590,1\n58,587,1\n37,837,0\n51,652,1\n54,773,0\n37,657,1\n47,760,0\n29,669,1\n22,551,1\n33,614,1\n32,695,0\n25,707,1\n38,705,0\n38,763,0\n41,615,1\n42,824,0\n24,745,1\n28,653,1\n35,813,0\n58,698,1\n33,773,0\n44,798,0\n26,806,0\n47,649,1\n51,682,1\n44,626,1\n43,659,1\n33,785,0\n44,821,0\n49,640,1\n25,823,0\n41,788,0\n52,620,1\n51,828,0\n29,584,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "columns by hand: 5\nline: test accuracy 0.90\nby hand: test accuracy 0.90\nkernel: test accuracy 0.95",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n57,802,0\n33,660,0\n42,645,1\n31,570,1\n53,803,0\n54,825,0\n25,567,1\n55,672,1\n48,706,0\n33,616,1\n38,590,1\n54,599,1\n56,645,1\n53,707,1\n38,707,0\n41,595,1\n34,565,1\n25,578,1\n51,730,0\n25,718,1\n30,814,0\n25,732,1\n51,689,1\n45,555,1\n23,676,1\n57,826,0\n41,753,0\n33,576,1\n28,771,0\n31,844,0\n32,643,1\n31,667,1\n54,772,0\n24,825,0\n55,767,0\n58,621,1\n47,566,1\n24,600,1\n36,649,1\n52,644,1\n48,731,0\n25,667,1\n28,555,1\n53,619,1\n25,848,0\n25,661,1\n43,810,0\n44,594,1\n58,649,1\n42,587,1\n22,689,1\n52,840,0\n48,682,0\n50,678,1\n51,719,0\n57,716,1\n55,658,1\n38,604,1\n38,558,1\n34,587,1\n38,601,1\n56,761,0\n42,574,1\n55,569,1\n34,663,1\n52,576,1\n34,686,0\n33,735,0\n45,780,0\n27,581,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "columns by hand: 5\nline: test accuracy 0.79\nby hand: test accuracy 0.82\nkernel: test accuracy 0.94",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n53,774,0\n52,765,0\n51,560,1\n43,703,0\n34,705,0\n52,712,1\n58,802,1\n55,700,1\n46,597,1\n43,737,0\n41,624,1\n54,671,1\n32,752,0\n27,665,1\n24,764,1\n22,773,1\n32,632,1\n45,662,0\n35,632,1\n25,739,1\n58,671,1\n36,784,0\n32,611,1\n28,786,0\n25,564,1\n33,719,0\n41,777,0\n32,632,1\n37,648,0\n26,779,0\n51,678,1\n29,694,1\n32,623,1\n29,612,1\n51,638,1\n45,771,0\n28,598,1\n46,603,1\n36,674,0\n30,808,0\n23,592,1\n36,842,0\n58,702,1\n34,767,0\n49,669,1\n33,646,1\n38,730,0\n44,828,0\n40,562,1\n54,643,1\n35,675,0\n50,832,0\n49,773,0\n23,828,0\n53,649,1\n36,571,1\n37,791,0\n53,661,1\n33,601,1\n34,652,0\n39,567,1\n27,811,0\n31,622,1\n36,673,0\n44,737,0\n29,638,1\n35,802,0\n56,698,1\n40,678,0\n37,692,0\n24,570,1\n33,755,0\n32,678,1\n35,589,1\n38,779,0\n44,581,1\n24,637,1\n44,773,0\n35,669,0\n44,690,0\n29,640,1\n58,686,1\n43,643,1\n35,643,1\n22,668,1\n26,617,1\n44,608,1\n56,725,1\n48,557,1\n49,610,1\n31,603,1\n43,593,1\n43,845,0\n46,614,1\n57,747,1\n32,799,0\n56,785,1\n39,566,1\n52,552,1\n35,615,1\n41,746,0\n53,566,1\n30,587,1\n55,797,0\n23,804,0\n22,583,1\n23,780,0\n25,849,0\n46,581,1\n31,736,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Adding age squared and the other square and product columns lets a straight line in 5 columns bend in 2; the poly kernel gets the same effect without making the columns: columns by hand: 5, line: test accuracy 0.92, by hand: test accuracy 0.92, kernel: test accuracy 0.96."
+    },
+    {
+     "test": 1,
+     "why": "Adding age squared and the other square and product columns lets a straight line in 5 columns bend in 2; the poly kernel gets the same effect without making the columns: columns by hand: 5, line: test accuracy 0.83, by hand: test accuracy 0.83, kernel: test accuracy 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Adding age squared and the other square and product columns lets a straight line in 5 columns bend in 2; the poly kernel gets the same effect without making the columns: columns by hand: 5, line: test accuracy 0.70, by hand: test accuracy 0.81, kernel: test accuracy 0.85."
+    }
+   ],
+   "hints": {
+    "idea": "This is the kernel trick seen from the outside: new columns (3.5) make a curved boundary from a straight one. A kernel works on those columns without ever building them.",
+    "approach": "PolynomialFeatures(degree=2, include_bias=False).fit_transform(X_train).shape[1] counts the columns.",
+    "outline": "print the column count; for name, model in [(\"line\", ...), (\"by hand\", ...), (\"kernel\", ...)]: fit; print the test accuracy."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Count the columns PolynomialFeatures makes: age, score, age squared, age times score, score squared.",
+     "Fit the three models on the training rows.",
+     "Print each one's test accuracy."
+    ],
+    "why": "With degree 2 and 2 columns the extra columns are few, so building them is fine. With degree 5 and 50 columns there would be millions; the kernel never builds them, which is why it scales."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import PolynomialFeatures\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\ncols = PolynomialFeatures(degree=2, include_bias=False).fit_transform(X_train).shape[1]\nprint(\"columns by hand:\", cols)\nmodels = [\n    (\"line\", Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\"))])),\n    (\"by hand\", Pipeline([(\"poly\", PolynomialFeatures(degree=2, include_bias=False)), (\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\"))])),\n    (\"kernel\", Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"poly\", degree=2, coef0=1))])),\n]\nfor name, model in models:\n    model.fit(X_train, y_train)\n    print(f\"{name}: test accuracy {model.score(X_test, y_test):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import PolynomialFeatures\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\n# count the polynomial columns, then fit the three models and print their test accuracy\n"
+   },
+   "mistake": {
+    "text": "Scaling before PolynomialFeatures and not after.",
+    "why": "Squares of raw credit scores are in the hundreds of thousands. Make the new columns first, then scale all of them."
+   }
+  },
+  {
+   "id": "ml-8-3-q6",
+   "display": "8.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Tune gamma",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y); the 30 percent part is the validation rows.\nFor each gamma in 0.01, 0.1, 1, 10, 100 (this order) fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", gamma=gamma))]) on the training rows and print gamma <gamma>: train <accuracy> validation <accuracy> (exactly 2 decimals). Then print best gamma: <the first gamma with the highest validation accuracy>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n53,673,1\n58,823,0\n58,783,0\n22,815,0\n22,634,1\n39,719,0\n41,831,0\n41,632,1\n33,725,0\n44,823,0\n42,607,1\n50,734,0\n44,783,0\n48,809,0\n30,814,0\n50,675,1\n35,792,0\n33,626,1\n34,739,0\n40,732,0\n26,705,1\n36,778,0\n46,711,0\n32,665,0\n48,672,0\n26,756,0\n47,797,0\n57,798,0\n23,567,1\n35,849,0\n42,703,0\n30,602,1\n45,761,0\n30,606,1\n36,820,0\n49,835,0\n47,673,0\n30,675,0\n23,685,1\n50,787,0\n40,682,0\n35,810,0\n41,785,0\n47,738,0\n39,701,0\n35,703,0\n28,834,0\n26,686,1\n36,708,0\n58,660,1\n48,723,0\n30,567,1\n35,784,0\n49,819,0\n42,672,0\n54,571,1\n58,566,1\n26,699,1\n29,571,1\n31,671,1\n36,731,0\n44,785,0\n41,696,0\n44,653,0\n24,582,1\n42,608,1\n47,648,1\n28,739,0\n31,692,0\n48,638,1\n45,699,0\n46,627,1\n56,814,0\n28,645,1\n37,735,0\n55,596,1\n47,801,0\n39,835,0\n44,643,1\n47,553,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "gamma 0.01: train 0.66 validation 0.67\ngamma 0.1: train 0.93 validation 0.92\ngamma 1: train 0.95 validation 0.96\ngamma 10: train 0.98 validation 0.83\ngamma 100: train 1.00 validation 0.75\nbest gamma: 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n53,673,1\n58,823,0\n58,783,0\n22,815,0\n22,634,1\n39,719,0\n41,831,0\n41,632,1\n33,725,0\n44,823,0\n42,607,1\n50,734,0\n44,783,0\n48,809,0\n30,814,0\n50,675,1\n35,792,0\n33,626,1\n34,739,0\n40,732,0\n26,705,1\n36,778,0\n46,711,0\n32,665,0\n48,672,0\n26,756,0\n47,797,0\n57,798,0\n23,567,1\n35,849,0\n42,703,0\n30,602,1\n45,761,0\n30,606,1\n36,820,0\n49,835,0\n47,673,0\n30,675,0\n23,685,1\n50,787,0\n40,682,0\n35,810,0\n41,785,0\n47,738,0\n39,701,0\n35,703,0\n28,834,0\n26,686,1\n36,708,0\n58,660,1\n48,723,0\n30,567,1\n35,784,0\n49,819,0\n42,672,0\n54,571,1\n58,566,1\n26,699,1\n29,571,1\n31,671,1\n36,731,0\n44,785,0\n41,696,0\n44,653,0\n24,582,1\n42,608,1\n47,648,1\n28,739,0\n31,692,0\n48,638,1\n45,699,0\n46,627,1\n56,814,0\n28,645,1\n37,735,0\n55,596,1\n47,801,0\n39,835,0\n44,643,1\n47,553,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gamma 0.01: train 0.84 validation 0.87\ngamma 0.1: train 0.94 validation 0.93\ngamma 1: train 0.99 validation 0.90\ngamma 10: train 1.00 validation 0.90\ngamma 100: train 1.00 validation 0.60\nbest gamma: 0.1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n35,584,1\n33,838,0\n52,632,1\n34,763,0\n22,635,1\n29,588,1\n52,622,1\n55,645,1\n58,783,1\n55,731,1\n37,784,0\n25,605,1\n31,845,0\n28,756,0\n37,816,0\n23,800,1\n26,826,0\n34,603,1\n53,732,0\n39,685,0\n51,844,0\n28,667,1\n41,688,0\n47,709,0\n44,842,0\n36,593,1\n48,590,1\n32,580,1\n35,590,1\n52,679,1\n36,610,1\n22,617,1\n33,736,0\n42,617,1\n43,733,0\n38,797,0\n53,563,1\n28,603,1\n57,671,1\n29,782,0\n47,719,0\n50,689,1\n48,737,0\n55,604,1\n29,845,0\n43,644,0\n31,748,0\n38,629,1\n50,764,0\n37,798,0\n32,776,0\n55,713,1\n57,634,1\n48,786,0\n45,808,0\n26,730,1\n46,767,0\n57,841,0\n55,707,1\n46,795,0\n52,566,1\n34,730,0\n52,685,1\n40,699,0\n55,762,0\n53,814,0\n32,638,1\n23,673,1\n52,568,1\n26,674,1\n22,702,1\n35,567,1\n23,817,0\n33,773,0\n30,622,1\n53,704,1\n23,749,1\n26,565,1\n35,768,0\n53,703,1\n47,670,0\n53,616,1\n27,728,1\n30,574,1\n42,578,1\n27,651,1\n55,676,1\n31,804,0\n31,629,1\n49,573,1\n54,829,0\n36,731,0\n23,720,1\n30,729,0\n49,849,0\n52,651,1\n29,560,1\n31,724,0\n24,738,1\n48,759,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gamma 0.01: train 0.79 validation 0.81\ngamma 0.1: train 0.90 validation 0.89\ngamma 1: train 0.90 validation 0.93\ngamma 10: train 0.98 validation 0.89\ngamma 100: train 1.00 validation 0.74\nbest gamma: 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n56,678,1\n36,844,0\n48,671,1\n53,630,1\n29,784,0\n23,765,1\n22,750,1\n57,688,1\n58,730,1\n25,575,1\n51,661,1\n43,785,0\n33,845,0\n41,816,0\n24,635,1\n26,630,1\n53,626,1\n52,601,1\n41,790,0\n41,664,0\n23,796,1\n54,844,0\n24,762,1\n48,674,0\n47,695,0\n26,730,1\n31,672,1\n53,764,0\n40,745,0\n35,733,0\n29,619,1\n35,579,1\n35,667,0\n42,560,1\n31,557,1\n50,593,1\n26,739,1\n36,847,0\n47,626,1\n31,788,0\n35,847,0\n50,694,0\n51,803,0\n26,620,1\n25,832,0\n38,604,1\n37,704,0\n46,796,0\n53,817,0\n32,629,1\n37,740,0\n56,838,0\n28,793,0\n47,609,1\n48,569,1\n44,647,1\n46,723,0\n56,782,0\n22,744,1\n31,626,1\n32,796,0\n23,709,1\n34,691,0\n30,724,0\n36,652,1\n24,618,1\n23,713,1\n39,651,1\n52,599,1\n24,770,0\n25,693,1\n27,568,1\n33,560,1\n39,714,0\n39,805,0\n32,806,0\n54,734,1\n28,833,0\n26,569,1\n25,738,1\n37,646,1\n46,791,0\n42,586,1\n33,814,0\n25,637,1\n25,796,0\n52,564,1\n49,821,0\n37,573,1\n49,703,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gamma 0.01: train 0.86 validation 0.86\ngamma 0.1: train 0.94 validation 0.89\ngamma 1: train 0.96 validation 0.97\ngamma 10: train 1.00 validation 0.92\ngamma 100: train 1.00 validation 0.64\nbest gamma: 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n48,734,0\n54,739,0\n25,645,1\n35,616,1\n51,766,0\n42,739,0\n46,803,0\n42,574,1\n43,630,1\n33,675,0\n44,649,0\n28,627,1\n47,636,1\n23,610,1\n45,584,1\n35,631,1\n27,800,0\n48,559,1\n50,628,1\n48,696,0\n27,766,0\n53,616,1\n29,840,0\n41,691,0\n50,662,1\n41,578,1\n23,647,1\n55,709,1\n47,702,0\n47,633,1\n37,796,0\n58,633,1\n22,685,1\n48,623,1\n45,682,0\n22,609,1\n34,705,0\n33,708,0\n58,707,1\n25,655,1\n41,590,1\n28,752,0\n42,662,0\n35,840,0\n26,656,1\n28,659,1\n25,579,1\n41,801,0\n51,606,1\n34,774,0\n43,626,1\n44,733,0\n53,778,0\n42,844,0\n57,646,1\n23,716,1\n29,551,1\n25,801,0\n52,701,1\n55,750,0\n48,699,0\n25,742,1\n32,750,0\n39,627,1\n23,673,1\n40,557,1\n34,787,0\n27,687,1\n43,830,0\n55,565,1\n23,756,1\n55,583,1\n23,692,1\n41,737,0\n24,791,0\n48,798,0\n55,821,0\n39,818,0\n44,808,0\n53,700,1\n51,842,0\n38,745,0\n25,823,0\n22,782,1\n37,834,0\n57,788,1\n45,741,0\n56,794,0\n55,756,0\n51,677,1\n32,807,0\n35,643,1\n42,590,1\n37,687,0\n31,750,0\n26,791,0\n56,648,1\n41,779,0\n25,626,1\n40,603,1\n49,661,1\n58,684,1\n32,620,1\n29,631,1\n42,708,0\n45,597,1\n35,732,0\n33,643,1\n49,667,1\n34,550,1\n23,745,1\n56,615,1\n31,773,0\n35,723,0\n37,727,0\n56,810,0\n28,590,1\n30,574,1\n26,671,1\n46,572,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gamma 0.01: train 0.86 validation 0.95\ngamma 0.1: train 0.94 validation 0.90\ngamma 1: train 0.94 validation 1.00\ngamma 10: train 1.00 validation 0.86\ngamma 100: train 1.00 validation 0.62\nbest gamma: 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n43,645,1\n35,605,1\n26,838,0\n30,711,0\n25,792,0\n46,733,0\n44,720,0\n28,735,0\n28,794,0\n27,663,1\n32,825,0\n39,646,1\n53,638,1\n37,647,0\n47,784,0\n38,606,1\n29,844,0\n29,573,1\n27,692,1\n56,748,1\n55,815,0\n44,827,0\n58,667,1\n33,805,0\n33,623,1\n45,689,0\n32,832,0\n55,674,1\n39,792,0\n56,631,1\n37,641,1\n56,585,1\n34,574,1\n48,830,0\n37,826,0\n37,631,1\n56,820,0\n43,795,0\n47,778,0\n23,624,1\n58,723,1\n33,762,0\n35,725,0\n56,633,1\n33,616,1\n51,624,1\n51,821,0\n38,606,1\n32,807,0\n41,796,0\n42,616,1\n45,647,0\n24,783,0\n41,817,0\n49,740,0\n58,652,1\n43,827,0\n53,822,0\n53,707,1\n38,748,0\n51,769,0\n38,555,1\n38,849,0\n53,832,0\n27,807,0\n47,720,0\n54,688,1\n55,784,0\n30,717,0\n55,596,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "gamma 0.01: train 0.96 validation 0.94\ngamma 0.1: train 0.96 validation 0.94\ngamma 1: train 0.97 validation 0.97\ngamma 10: train 0.99 validation 0.97\ngamma 100: train 1.00 validation 0.73\nbest gamma: 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n49,672,1\n50,793,0\n27,654,1\n38,585,1\n57,675,1\n53,660,1\n47,667,1\n37,709,0\n55,810,0\n29,690,1\n47,832,0\n57,676,1\n52,816,0\n47,776,0\n33,702,0\n50,576,1\n22,563,1\n37,571,1\n38,629,1\n55,552,1\n41,742,0\n54,815,0\n53,683,1\n27,684,1\n31,607,1\n34,622,1\n40,561,1\n23,820,0\n25,661,1\n55,552,1\n27,560,1\n26,671,1\n28,804,0\n51,638,1\n44,747,0\n35,715,0\n47,584,1\n45,769,0\n29,640,1\n31,716,0\n36,708,0\n28,648,1\n38,840,0\n54,668,1\n24,811,0\n39,632,1\n45,602,1\n54,660,1\n57,623,1\n24,718,1\n38,567,1\n57,564,1\n40,777,0\n24,841,0\n32,692,0\n38,780,0\n36,841,0\n32,667,1\n33,805,0\n27,572,1\n49,667,1\n45,661,0\n32,780,0\n54,596,1\n57,629,1\n52,743,0\n49,612,1\n39,793,0\n27,844,0\n29,746,0\n51,788,0\n45,751,0\n53,564,1\n31,702,0\n54,738,1\n41,740,0\n49,634,1\n52,796,0\n53,733,0\n55,709,1\n40,585,1\n54,844,0\n45,668,1\n49,832,0\n51,720,0\n52,842,0\n46,635,1\n46,621,1\n31,719,0\n27,797,0\n25,781,0\n24,766,0\n41,841,0\n37,640,1\n55,708,1\n57,563,1\n49,650,1\n48,558,1\n51,584,1\n52,618,1\n35,772,0\n26,773,0\n35,622,1\n28,568,1\n55,773,0\n40,670,0\n35,574,1\n36,712,0\n26,650,1\n40,713,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A tiny gamma makes every borrower look alike (a nearly straight boundary); a huge gamma makes each one an island and memorises the training rows: best gamma: 1."
+    },
+    {
+     "test": 1,
+     "why": "A tiny gamma makes every borrower look alike (a nearly straight boundary); a huge gamma makes each one an island and memorises the training rows: best gamma: 0.1."
+    },
+    {
+     "test": 2,
+     "why": "A tiny gamma makes every borrower look alike (a nearly straight boundary); a huge gamma makes each one an island and memorises the training rows: best gamma: 1."
+    }
+   ],
+   "hints": {
+    "idea": "gamma sets how fast similarity falls with distance. Small gamma: smooth boundary, may underfit. Big gamma: wiggly boundary around single rows, overfits.",
+    "approach": "Keep best_g and best (start -1); update only on a strictly higher validation accuracy.",
+    "outline": "for g in [...]: model = ... SVC(kernel=\"rbf\", gamma=g) ...; fit; tr = ...; va = ...; print; keep the best. print best gamma."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Loop over the five gammas.",
+     "Fit an RBF Pipeline on the training rows.",
+     "Print train and validation accuracy.",
+     "Print the first gamma with the best validation accuracy."
+    ],
+    "why": "Watch the gap: with gamma 100 the training accuracy is near 1 while the validation accuracy drops. That is overfitting (1.5), and validation rows catch it."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nbest_g, best = None, -1\nfor g in [0.01, 0.1, 1, 10, 100]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", gamma=g))])\n    model.fit(X_train, y_train)\n    tr = model.score(X_train, y_train)\n    va = model.score(X_val, y_val)\n    print(f\"gamma {g}: train {tr:.2f} validation {va:.2f}\")\n    if va > best:\n        best_g, best = g, va\nprint(\"best gamma:\", best_g)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor g in [0.01, 0.1, 1, 10, 100]:\n    # fit the RBF Pipeline with gamma=g, print train and validation accuracy, keep the best\n    pass\n"
+   },
+   "mistake": {
+    "text": "Picking the gamma with the best training accuracy.",
+    "why": "The biggest gamma always wins on training rows because it memorises them. Choose on validation rows."
+   }
+  },
+  {
+   "id": "ml-8-3-q7",
+   "display": "8.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "C and gamma together",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y); the 30 percent part is the validation rows.\nTry every pair: C in 0.1, 1, 10 (outer loop) and gamma in 0.1, 1, 10 (inner loop). Fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", C=C, gamma=gamma))]) on the training rows and print C <C> gamma <gamma>: <validation accuracy, exactly 2 decimals>, one line per pair.\nThen print best: C <C> gamma <gamma> (the first pair with the highest validation accuracy).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n54,572,1\n56,627,1\n41,616,1\n51,836,0\n39,773,0\n26,661,1\n31,573,1\n33,787,0\n41,587,1\n30,714,0\n36,620,1\n53,777,0\n25,778,0\n36,614,1\n46,772,0\n49,799,0\n35,745,0\n39,812,0\n58,569,1\n44,610,1\n54,593,1\n27,808,0\n48,662,1\n54,701,1\n50,694,1\n22,839,0\n58,800,0\n26,553,1\n32,608,1\n45,615,1\n53,743,0\n34,818,0\n31,613,1\n40,602,1\n26,658,1\n36,562,1\n41,714,0\n57,603,1\n40,614,1\n42,782,0\n50,782,0\n33,610,1\n45,831,0\n43,840,0\n49,623,1\n47,714,0\n52,649,1\n30,613,1\n51,840,0\n54,798,0\n52,764,0\n49,629,1\n48,792,0\n28,756,0\n52,840,0\n28,557,1\n53,804,0\n22,790,0\n24,690,1\n24,667,1\n24,793,0\n36,820,0\n26,830,0\n27,639,1\n54,781,0\n58,670,1\n43,619,1\n26,764,0\n37,769,0\n47,800,0\n52,570,1\n27,658,1\n43,649,1\n24,756,1\n48,694,0\n41,829,0\n26,735,0\n22,638,1\n57,732,1\n47,693,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "C 0.1 gamma 0.1: 0.92\nC 0.1 gamma 1: 0.92\nC 0.1 gamma 10: 0.62\nC 1 gamma 0.1: 0.92\nC 1 gamma 1: 0.92\nC 1 gamma 10: 0.92\nC 10 gamma 0.1: 0.92\nC 10 gamma 1: 0.96\nC 10 gamma 10: 0.88\nbest: C 10 gamma 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n54,572,1\n56,627,1\n41,616,1\n51,836,0\n39,773,0\n26,661,1\n31,573,1\n33,787,0\n41,587,1\n30,714,0\n36,620,1\n53,777,0\n25,778,0\n36,614,1\n46,772,0\n49,799,0\n35,745,0\n39,812,0\n58,569,1\n44,610,1\n54,593,1\n27,808,0\n48,662,1\n54,701,1\n50,694,1\n22,839,0\n58,800,0\n26,553,1\n32,608,1\n45,615,1\n53,743,0\n34,818,0\n31,613,1\n40,602,1\n26,658,1\n36,562,1\n41,714,0\n57,603,1\n40,614,1\n42,782,0\n50,782,0\n33,610,1\n45,831,0\n43,840,0\n49,623,1\n47,714,0\n52,649,1\n30,613,1\n51,840,0\n54,798,0\n52,764,0\n49,629,1\n48,792,0\n28,756,0\n52,840,0\n28,557,1\n53,804,0\n22,790,0\n24,690,1\n24,667,1\n24,793,0\n36,820,0\n26,830,0\n27,639,1\n54,781,0\n58,670,1\n43,619,1\n26,764,0\n37,769,0\n47,800,0\n52,570,1\n27,658,1\n43,649,1\n24,756,1\n48,694,0\n41,829,0\n26,735,0\n22,638,1\n57,732,1\n47,693,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.1 gamma 0.1: 0.93\nC 0.1 gamma 1: 0.97\nC 0.1 gamma 10: 0.57\nC 1 gamma 0.1: 0.90\nC 1 gamma 1: 1.00\nC 1 gamma 10: 1.00\nC 10 gamma 0.1: 1.00\nC 10 gamma 1: 1.00\nC 10 gamma 10: 1.00\nbest: C 1 gamma 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n22,762,1\n40,792,0\n38,555,1\n47,835,0\n50,672,1\n47,811,0\n34,800,0\n48,641,1\n33,707,0\n34,709,0\n36,682,0\n56,597,1\n50,699,0\n40,797,0\n30,630,1\n43,784,0\n58,668,1\n25,637,1\n49,573,1\n54,682,1\n42,671,0\n55,633,1\n28,798,0\n24,708,1\n30,846,0\n53,837,0\n36,798,0\n49,640,1\n58,830,0\n52,849,0\n44,654,0\n41,703,0\n47,613,1\n40,776,0\n55,647,1\n44,595,1\n57,807,0\n56,829,0\n35,761,0\n37,669,0\n39,630,0\n43,604,1\n33,639,1\n38,661,0\n25,764,0\n58,815,0\n36,632,1\n45,631,1\n28,761,0\n54,717,1\n47,667,0\n58,641,1\n57,772,1\n54,602,1\n34,811,0\n53,737,0\n24,776,1\n38,613,1\n34,816,0\n37,626,0\n36,575,1\n36,810,0\n51,810,0\n47,829,0\n44,610,1\n46,760,0\n48,789,0\n24,631,1\n26,775,0\n48,703,0\n46,788,0\n23,651,1\n33,790,0\n39,824,0\n47,753,0\n35,609,1\n28,577,1\n49,597,1\n31,815,0\n43,820,0\n29,696,1\n38,749,0\n52,793,0\n49,777,0\n33,588,1\n56,647,1\n53,699,1\n55,720,1\n50,730,0\n47,599,1\n45,639,1\n40,579,1\n37,621,1\n30,680,1\n50,763,0\n30,636,1\n43,823,0\n31,783,0\n55,833,0\n27,821,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.1 gamma 0.1: 0.78\nC 0.1 gamma 1: 0.96\nC 0.1 gamma 10: 0.52\nC 1 gamma 0.1: 0.96\nC 1 gamma 1: 1.00\nC 1 gamma 10: 0.93\nC 10 gamma 0.1: 1.00\nC 10 gamma 1: 1.00\nC 10 gamma 10: 0.93\nbest: C 1 gamma 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n38,688,0\n33,624,1\n22,587,1\n52,720,0\n45,780,0\n53,657,1\n47,803,0\n30,687,0\n32,844,0\n57,665,1\n35,837,0\n55,723,1\n43,689,0\n52,715,0\n52,615,1\n40,651,0\n23,725,1\n49,791,0\n32,630,1\n50,763,0\n27,830,0\n31,597,1\n47,739,0\n43,686,0\n24,712,1\n37,626,1\n30,601,1\n32,848,0\n53,595,1\n58,697,1\n44,811,0\n52,594,1\n33,847,0\n50,825,0\n48,743,0\n22,754,1\n50,614,1\n58,653,1\n41,709,0\n32,763,0\n48,741,0\n41,565,1\n36,757,0\n39,583,1\n57,678,1\n33,596,1\n28,654,1\n56,695,1\n42,645,1\n52,693,1\n56,616,1\n24,721,1\n45,563,1\n32,769,0\n51,804,0\n39,806,0\n46,603,1\n56,804,0\n45,849,0\n55,738,1\n41,830,0\n47,599,1\n55,802,0\n41,696,0\n52,723,0\n44,841,0\n49,637,1\n22,595,1\n42,767,0\n22,754,1\n27,575,1\n36,550,1\n32,755,0\n39,758,0\n46,592,1\n32,625,1\n46,614,1\n58,700,1\n54,633,1\n38,744,0\n47,737,0\n32,676,0\n37,647,1\n34,647,1\n24,715,1\n47,663,1\n40,679,0\n52,606,1\n57,636,1\n44,742,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.1 gamma 0.1: 0.83\nC 0.1 gamma 1: 0.83\nC 0.1 gamma 10: 0.53\nC 1 gamma 0.1: 0.89\nC 1 gamma 1: 0.94\nC 1 gamma 10: 0.92\nC 10 gamma 0.1: 0.89\nC 10 gamma 1: 0.97\nC 10 gamma 10: 0.94\nbest: C 10 gamma 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n49,700,0\n36,643,0\n35,792,0\n31,842,0\n51,710,0\n54,603,1\n55,800,0\n31,625,1\n36,779,0\n49,596,1\n54,601,1\n32,735,0\n28,797,0\n43,678,0\n46,649,1\n51,667,1\n47,656,1\n26,833,0\n35,672,0\n23,829,0\n25,765,0\n25,767,0\n23,799,0\n54,771,0\n56,748,1\n57,729,1\n42,792,0\n56,628,1\n38,563,1\n52,846,0\n37,620,1\n31,666,1\n29,659,1\n39,703,0\n31,838,0\n42,689,0\n41,842,0\n35,566,1\n51,758,0\n37,624,1\n47,733,0\n57,763,1\n31,602,1\n33,672,0\n27,741,0\n57,846,0\n35,690,0\n46,821,0\n48,643,1\n30,729,0\n45,788,0\n56,585,1\n25,667,1\n55,691,1\n48,797,0\n45,647,1\n22,722,1\n52,821,0\n48,678,0\n36,612,1\n44,815,0\n49,637,1\n30,628,1\n44,666,0\n53,619,1\n57,717,1\n50,778,0\n35,621,1\n23,773,1\n23,680,1\n45,771,0\n49,825,0\n44,617,1\n26,714,1\n33,601,1\n52,743,0\n39,658,0\n26,614,1\n40,581,1\n37,708,0\n45,675,0\n29,769,0\n43,655,0\n41,760,0\n37,562,1\n37,786,0\n30,583,1\n58,849,0\n49,787,0\n38,620,1\n28,788,0\n40,568,1\n27,614,1\n24,698,1\n58,761,1\n41,785,0\n23,762,1\n51,687,0\n38,605,1\n38,619,1\n22,690,1\n28,619,1\n50,721,0\n26,723,1\n39,578,1\n41,687,0\n26,616,1\n29,708,1\n28,776,0\n39,573,1\n22,848,0\n22,655,1\n30,629,1\n53,764,0\n46,840,0\n47,722,0\n30,777,0\n42,845,0\n47,801,0\n52,782,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.1 gamma 0.1: 0.76\nC 0.1 gamma 1: 0.86\nC 0.1 gamma 10: 0.52\nC 1 gamma 0.1: 1.00\nC 1 gamma 1: 1.00\nC 1 gamma 10: 0.90\nC 10 gamma 0.1: 1.00\nC 10 gamma 1: 1.00\nC 10 gamma 10: 0.95\nbest: C 1 gamma 0.1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n36,589,1\n30,700,1\n45,777,0\n58,733,1\n38,812,0\n53,581,1\n30,622,1\n44,596,1\n49,702,0\n39,698,0\n28,588,1\n22,706,1\n22,555,1\n36,664,0\n35,595,1\n43,643,0\n42,783,0\n45,710,0\n55,828,0\n39,752,0\n46,601,1\n50,828,0\n39,763,0\n29,590,1\n54,650,1\n55,708,1\n49,556,1\n25,608,1\n22,636,1\n50,683,1\n53,628,1\n40,638,1\n49,776,0\n57,827,0\n54,551,1\n27,654,1\n58,716,1\n36,835,0\n54,747,1\n24,564,1\n55,834,0\n51,685,1\n57,674,1\n34,557,1\n47,789,0\n38,789,0\n29,779,0\n24,656,1\n39,589,1\n22,729,1\n58,843,0\n46,625,1\n28,684,1\n38,601,1\n54,589,1\n50,812,0\n56,801,0\n26,664,1\n48,745,0\n39,643,0\n41,739,0\n38,767,0\n45,702,0\n36,784,0\n49,799,0\n55,700,1\n47,731,0\n44,686,0\n30,733,0\n44,747,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.1 gamma 0.1: 0.82\nC 0.1 gamma 1: 0.88\nC 0.1 gamma 10: 0.52\nC 1 gamma 0.1: 0.88\nC 1 gamma 1: 0.91\nC 1 gamma 10: 0.97\nC 10 gamma 0.1: 0.94\nC 10 gamma 1: 0.91\nC 10 gamma 10: 0.97\nbest: C 1 gamma 10",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n32,742,0\n22,590,1\n58,583,1\n49,607,1\n28,617,1\n42,685,0\n24,702,1\n32,722,0\n42,840,0\n42,611,1\n51,829,0\n57,738,1\n53,784,0\n40,583,1\n56,645,1\n38,651,0\n52,608,1\n37,808,0\n36,622,1\n42,775,0\n28,837,0\n42,712,0\n58,754,1\n58,735,1\n38,663,0\n57,567,1\n27,721,1\n39,811,0\n29,665,1\n52,776,0\n33,715,0\n50,772,0\n56,782,0\n52,772,0\n51,633,1\n53,772,0\n44,737,0\n42,617,1\n38,643,0\n58,726,1\n25,629,1\n35,738,0\n23,762,1\n33,792,0\n23,551,1\n36,825,0\n56,625,1\n44,675,0\n36,794,0\n40,849,0\n57,593,1\n47,659,1\n43,781,0\n39,680,0\n40,761,0\n49,704,0\n39,744,0\n22,725,1\n51,692,1\n32,776,0\n26,593,1\n58,558,1\n56,764,0\n40,712,0\n36,622,1\n32,637,1\n34,819,0\n47,725,0\n43,621,1\n52,725,0\n51,671,1\n32,560,1\n47,624,1\n39,685,0\n37,697,0\n38,557,1\n51,676,1\n48,819,0\n27,596,1\n53,836,0\n51,805,0\n40,817,0\n47,805,0\n55,672,1\n40,755,0\n47,600,1\n57,783,0\n55,729,1\n26,592,1\n36,592,1\n41,626,1\n45,648,1\n35,644,1\n30,610,1\n44,695,0\n43,558,1\n27,833,0\n40,610,1\n23,609,1\n29,739,0\n37,785,0\n56,616,1\n23,556,1\n37,647,0\n53,646,1\n38,817,0\n34,565,1\n54,724,0\n22,628,1\n40,649,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "C and gamma both control how closely the curve follows the training rows, so they are tuned together on validation rows: best: C 10 gamma 1."
+    },
+    {
+     "test": 1,
+     "why": "C and gamma both control how closely the curve follows the training rows, so they are tuned together on validation rows: best: C 1 gamma 1."
+    },
+    {
+     "test": 2,
+     "why": "C and gamma both control how closely the curve follows the training rows, so they are tuned together on validation rows: best: C 1 gamma 1."
+    }
+   ],
+   "hints": {
+    "idea": "Two hyperparameters: try every combination (a grid). Chapter 11 does this for you with GridSearchCV; here it is two loops.",
+    "approach": "Nested for loops; keep best_pair and best; update only on a strictly higher score so the first best stays.",
+    "outline": "best_pair, best = None, -1; for C in ...: for g in ...: fit; acc; print; if acc > best: best_pair, best = (C, g), acc. print(\"best: C\", best_pair[0], \"gamma\", best_pair[1])."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Loop over C, and inside it over gamma.",
+     "Fit an RBF Pipeline with the pair on the training rows.",
+     "Print its validation accuracy.",
+     "Print the first pair with the highest accuracy."
+    ],
+    "why": "A big C and a big gamma together overfit the most; small values of both underfit. 9 fits here; a finer grid quickly costs more, which is why Chapter 11 adds smarter searches."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nbest_pair, best = None, -1\nfor C in [0.1, 1, 10]:\n    for g in [0.1, 1, 10]:\n        model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", C=C, gamma=g))])\n        model.fit(X_train, y_train)\n        acc = model.score(X_val, y_val)\n        print(f\"C {C} gamma {g}: {acc:.2f}\")\n        if acc > best:\n            best_pair, best = (C, g), acc\nprint(\"best: C\", best_pair[0], \"gamma\", best_pair[1])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor C in [0.1, 1, 10]:\n    for g in [0.1, 1, 10]:\n        # fit the RBF Pipeline with this C and gamma and print its validation accuracy\n        pass\n"
+   },
+   "mistake": {
+    "text": "Tuning gamma first with C fixed, then C with that gamma, and calling it the best pair.",
+    "why": "The best gamma depends on C. Try the pairs together (a grid) so no combination is missed."
+   }
+  },
+  {
+   "id": "ml-8-3-q8",
+   "display": "8.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which polynomial degree?",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y).\nFor each degree in 1, 2, 3, 4 fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"poly\", degree=degree, coef0=1))]) on the training rows. Print degree <d>: support vectors <count> test accuracy <accuracy, exactly 2 decimals>. Then print best degree: <the first degree with the highest test accuracy>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n43,836,0\n42,697,0\n24,838,0\n49,714,0\n25,796,0\n34,661,0\n28,798,0\n31,589,1\n53,827,0\n26,555,1\n54,809,0\n35,550,1\n49,622,1\n39,683,0\n26,694,1\n55,562,1\n51,779,0\n48,672,0\n53,809,0\n32,698,0\n49,697,0\n30,627,1\n34,597,1\n41,729,0\n27,817,0\n52,714,0\n31,581,1\n42,663,0\n55,785,0\n39,738,0\n48,807,0\n28,601,1\n43,656,0\n56,723,1\n44,559,1\n52,606,1\n22,720,1\n39,636,1\n46,645,1\n38,721,0\n42,812,0\n25,840,0\n28,637,1\n36,563,1\n24,620,1\n40,845,0\n40,552,1\n48,603,1\n28,784,0\n36,677,0\n58,601,1\n24,839,0\n51,790,0\n56,775,1\n45,557,1\n26,650,1\n38,803,0\n51,650,1\n45,746,0\n51,579,1\n31,652,1\n31,686,0\n49,565,1\n48,551,1\n26,647,1\n35,553,1\n55,826,0\n22,822,0\n48,845,0\n53,787,0\n23,799,1\n43,668,0\n57,734,1\n56,608,1\n43,645,0\n39,584,1\n38,674,0\n52,772,0\n50,703,0\n29,631,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "degree 1: support vectors 25 test accuracy 0.75\ndegree 2: support vectors 19 test accuracy 0.92\ndegree 3: support vectors 15 test accuracy 0.92\ndegree 4: support vectors 14 test accuracy 0.88\nbest degree: 2",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n43,836,0\n42,697,0\n24,838,0\n49,714,0\n25,796,0\n34,661,0\n28,798,0\n31,589,1\n53,827,0\n26,555,1\n54,809,0\n35,550,1\n49,622,1\n39,683,0\n26,694,1\n55,562,1\n51,779,0\n48,672,0\n53,809,0\n32,698,0\n49,697,0\n30,627,1\n34,597,1\n41,729,0\n27,817,0\n52,714,0\n31,581,1\n42,663,0\n55,785,0\n39,738,0\n48,807,0\n28,601,1\n43,656,0\n56,723,1\n44,559,1\n52,606,1\n22,720,1\n39,636,1\n46,645,1\n38,721,0\n42,812,0\n25,840,0\n28,637,1\n36,563,1\n24,620,1\n40,845,0\n40,552,1\n48,603,1\n28,784,0\n36,677,0\n58,601,1\n24,839,0\n51,790,0\n56,775,1\n45,557,1\n26,650,1\n38,803,0\n51,650,1\n45,746,0\n51,579,1\n31,652,1\n31,686,0\n49,565,1\n48,551,1\n26,647,1\n35,553,1\n55,826,0\n22,822,0\n48,845,0\n53,787,0\n23,799,1\n43,668,0\n57,734,1\n56,608,1\n43,645,0\n39,584,1\n38,674,0\n52,772,0\n50,703,0\n29,631,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: support vectors 38 test accuracy 0.80\ndegree 2: support vectors 25 test accuracy 0.97\ndegree 3: support vectors 18 test accuracy 1.00\ndegree 4: support vectors 17 test accuracy 1.00\nbest degree: 3",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n40,622,1\n29,767,0\n26,814,0\n38,748,0\n34,758,0\n52,635,1\n35,762,0\n36,608,1\n23,594,1\n32,819,0\n51,756,0\n31,749,0\n24,791,0\n54,724,1\n57,625,1\n55,692,1\n47,583,1\n46,668,0\n57,823,0\n30,566,1\n23,672,1\n32,581,1\n54,841,0\n56,754,1\n51,826,0\n29,659,1\n57,735,1\n51,799,0\n58,757,1\n23,708,1\n24,656,1\n51,650,1\n56,626,1\n27,803,0\n29,723,0\n58,666,1\n47,668,0\n56,675,1\n33,685,0\n50,812,0\n48,633,1\n54,766,0\n44,646,0\n42,658,0\n32,556,1\n32,759,0\n43,561,1\n52,564,1\n48,595,1\n51,690,1\n36,763,0\n26,664,1\n32,716,0\n57,695,1\n45,693,0\n22,726,1\n33,808,0\n57,742,1\n38,617,0\n46,800,0\n26,657,1\n39,732,0\n37,599,1\n25,694,1\n32,698,0\n38,562,1\n34,771,0\n29,700,0\n54,660,1\n52,594,1\n36,723,0\n45,792,0\n39,773,0\n38,796,0\n33,835,0\n43,832,0\n25,810,0\n42,663,0\n57,571,1\n41,584,1\n39,627,1\n39,801,0\n55,830,0\n35,767,0\n40,677,0\n47,690,0\n22,849,0\n32,593,1\n23,844,0\n38,639,0\n25,664,1\n53,619,1\n31,700,0\n39,739,0\n54,769,0\n51,691,0\n30,765,0\n24,692,1\n51,642,1\n23,821,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: support vectors 21 test accuracy 0.74\ndegree 2: support vectors 16 test accuracy 0.89\ndegree 3: support vectors 14 test accuracy 0.85\ndegree 4: support vectors 12 test accuracy 0.89\nbest degree: 2",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n47,728,0\n44,711,0\n30,734,0\n27,660,1\n35,799,0\n45,614,1\n44,750,0\n25,592,1\n44,598,1\n50,760,0\n57,798,0\n37,836,0\n41,581,1\n50,600,1\n55,680,1\n43,587,1\n53,797,0\n25,555,1\n56,840,0\n49,737,0\n27,620,1\n51,800,0\n35,743,0\n58,701,1\n33,781,0\n40,652,0\n49,694,0\n49,844,0\n53,760,0\n26,816,0\n23,675,1\n41,678,0\n50,568,1\n29,730,0\n49,680,1\n35,690,0\n46,684,0\n58,661,1\n49,581,1\n24,722,1\n53,621,1\n29,803,0\n33,655,1\n55,729,1\n45,640,1\n47,715,0\n56,795,0\n49,638,1\n51,776,0\n22,840,0\n29,845,0\n30,835,0\n23,673,1\n26,593,1\n42,801,0\n28,689,1\n43,778,0\n54,700,1\n36,603,1\n29,731,0\n48,614,1\n22,822,0\n36,789,0\n34,681,0\n36,686,0\n45,796,0\n46,770,0\n57,849,0\n43,829,0\n34,713,0\n23,597,1\n41,627,1\n40,565,1\n46,588,1\n28,677,1\n57,848,0\n39,583,1\n24,800,0\n38,623,1\n33,672,1\n41,602,1\n24,732,1\n51,803,0\n50,593,1\n53,587,1\n31,611,1\n54,559,1\n52,558,1\n26,619,1\n25,804,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: support vectors 29 test accuracy 0.89\ndegree 2: support vectors 23 test accuracy 0.97\ndegree 3: support vectors 21 test accuracy 0.97\ndegree 4: support vectors 19 test accuracy 1.00\nbest degree: 4",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n22,722,1\n23,668,1\n28,595,1\n43,642,0\n22,718,1\n46,676,0\n32,665,1\n46,707,0\n41,585,1\n30,613,1\n55,692,1\n26,807,0\n53,684,1\n36,785,0\n43,846,0\n52,611,1\n44,635,1\n54,788,0\n26,588,1\n28,594,1\n44,733,0\n23,799,0\n50,756,0\n25,554,1\n44,811,0\n37,575,1\n41,811,0\n31,808,0\n28,763,0\n55,720,1\n31,601,1\n52,782,0\n39,648,0\n51,550,1\n49,603,1\n50,811,0\n29,650,1\n28,755,0\n38,724,0\n46,599,1\n51,615,1\n24,646,1\n22,782,1\n41,741,0\n38,710,0\n29,601,1\n26,629,1\n42,796,0\n23,682,1\n46,846,0\n58,639,1\n47,812,0\n53,701,1\n38,792,0\n35,651,1\n44,577,1\n29,849,0\n29,727,0\n34,834,0\n36,710,0\n47,581,1\n52,656,1\n52,556,1\n24,747,1\n45,555,1\n31,757,0\n38,652,1\n44,621,1\n55,613,1\n57,664,1\n44,762,0\n46,616,1\n44,739,0\n41,713,0\n24,654,1\n26,556,1\n40,584,1\n34,843,0\n49,551,1\n23,641,1\n52,662,1\n29,630,1\n33,772,0\n51,803,0\n52,828,0\n23,791,1\n33,785,0\n41,563,1\n51,819,0\n41,672,0\n24,796,0\n56,777,0\n37,831,0\n52,632,1\n49,640,1\n49,652,1\n35,768,0\n25,666,1\n38,594,1\n44,577,1\n35,776,0\n35,842,0\n33,625,1\n26,556,1\n39,779,0\n46,645,1\n33,664,1\n28,780,0\n37,764,0\n46,594,1\n37,717,0\n57,675,1\n30,699,0\n27,739,0\n26,564,1\n45,592,1\n24,565,1\n58,812,0\n47,655,0\n49,797,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: support vectors 21 test accuracy 0.90\ndegree 2: support vectors 18 test accuracy 0.90\ndegree 3: support vectors 16 test accuracy 1.00\ndegree 4: support vectors 15 test accuracy 0.95\nbest degree: 3",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n23,677,1\n50,726,0\n39,722,0\n53,814,0\n22,797,1\n49,606,1\n24,848,0\n29,670,1\n48,802,0\n32,594,1\n44,836,0\n52,718,1\n50,676,1\n24,839,0\n26,614,1\n36,623,1\n47,836,0\n27,606,1\n30,604,1\n57,834,0\n22,672,1\n24,706,1\n32,604,1\n28,631,1\n38,681,0\n50,740,0\n30,657,1\n37,621,1\n36,810,0\n36,562,1\n47,669,0\n52,798,0\n31,838,0\n31,838,0\n23,796,0\n36,648,0\n56,832,0\n32,787,0\n46,668,1\n50,646,1\n22,712,1\n41,657,0\n55,634,1\n26,689,1\n53,617,1\n53,613,1\n24,813,0\n43,736,0\n37,650,0\n30,830,0\n38,742,0\n50,819,0\n41,628,1\n47,633,1\n30,642,1\n40,808,0\n23,651,1\n46,555,1\n44,657,0\n23,649,1\n47,612,1\n33,824,0\n44,614,1\n49,771,0\n29,603,1\n30,721,0\n28,692,1\n55,615,1\n37,578,1\n49,768,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "degree 1: support vectors 22 test accuracy 0.94\ndegree 2: support vectors 16 test accuracy 0.94\ndegree 3: support vectors 15 test accuracy 0.91\ndegree 4: support vectors 12 test accuracy 0.88\nbest degree: 1",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n45,698,0\n33,583,1\n50,663,1\n28,637,1\n24,572,1\n48,602,1\n36,667,0\n58,566,1\n43,848,0\n58,689,1\n40,753,0\n32,806,0\n52,814,0\n34,628,1\n40,641,1\n35,686,0\n31,570,1\n55,834,0\n38,623,1\n23,812,0\n34,634,1\n55,821,0\n41,601,1\n31,796,0\n49,569,1\n42,792,0\n38,756,0\n41,652,1\n47,565,1\n48,687,0\n51,590,1\n32,687,1\n39,751,0\n35,699,0\n48,745,0\n33,727,0\n27,566,1\n45,820,0\n35,809,0\n55,764,0\n32,840,0\n28,658,1\n25,773,0\n55,659,1\n30,608,1\n28,787,0\n53,624,1\n38,590,1\n35,711,0\n50,634,1\n23,607,1\n39,632,1\n32,604,1\n52,785,0\n28,686,1\n56,802,0\n58,657,1\n54,597,1\n42,723,0\n55,579,1\n35,626,1\n37,789,0\n45,826,0\n22,835,0\n30,715,0\n58,630,1\n32,732,0\n58,817,0\n50,832,0\n50,553,1\n53,588,1\n53,813,0\n33,835,0\n37,649,1\n35,725,0\n42,611,1\n51,664,1\n29,593,1\n27,841,0\n58,686,1\n49,736,0\n33,572,1\n42,733,0\n33,721,0\n34,605,1\n58,676,1\n45,788,0\n58,763,1\n30,570,1\n38,692,0\n53,781,0\n40,574,1\n53,715,1\n45,602,1\n28,765,0\n47,675,0\n35,806,0\n57,558,1\n48,785,0\n35,556,1\n32,714,0\n47,568,1\n52,551,1\n40,731,0\n57,584,1\n56,650,1\n54,740,0\n29,813,0\n34,843,0\n51,837,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Degree 1 is a straight line; degree 2 can make the U shape the data has; higher degrees add bends the data does not need: best degree: 2."
+    },
+    {
+     "test": 1,
+     "why": "Degree 1 is a straight line; degree 2 can make the U shape the data has; higher degrees add bends the data does not need: best degree: 3."
+    },
+    {
+     "test": 2,
+     "why": "Degree 1 is a straight line; degree 2 can make the U shape the data has; higher degrees add bends the data does not need: best degree: 2."
+    }
+   ],
+   "hints": {
+    "idea": "The poly kernel with degree d acts like PolynomialFeatures(degree=d) plus a linear SVM.",
+    "approach": "SVC(kernel=\"poly\", degree=d, coef0=1); len(model.named_steps[\"svm\"].support_).",
+    "outline": "best_d, best = None, -1; for d in [1, 2, 3, 4]: fit; acc; print; keep the first best; print best degree."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Loop over the degrees.",
+     "Fit the poly-kernel Pipeline on the training rows.",
+     "Print its support vectors and test accuracy.",
+     "Print the first degree with the best test accuracy."
+    ],
+    "why": "The degree is another hyperparameter. A real project chooses it on validation rows; here the test rows are used only to keep the problem short."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nbest_d, best = None, -1\nfor d in [1, 2, 3, 4]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"poly\", degree=d, coef0=1))])\n    model.fit(X_train, y_train)\n    acc = model.score(X_test, y_test)\n    print(f\"degree {d}: support vectors {len(model.named_steps['svm'].support_)} test accuracy {acc:.2f}\")\n    if acc > best:\n        best_d, best = d, acc\nprint(\"best degree:\", best_d)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor d in [1, 2, 3, 4]:\n    # fit the poly-kernel Pipeline with this degree and print support vectors and test accuracy\n    pass\n"
+   },
+   "mistake": {
+    "text": "Expecting a higher degree to be better every time.",
+    "why": "Extra bends fit noise in the training rows (3.5). The right degree matches the shape of the data, here a U: degree 2."
+   }
+  },
+  {
+   "id": "ml-8-3-q9",
+   "display": "8.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Churn that a line cannot split",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 = left Sitara Telecom). Here customers whose bill is far from what their data use is worth tend to leave. The starter splits 60/20/20 into train, validation and test.\nEvery model is Pipeline([(\"prep\", pre), (\"svm\", svc)]) with pre = ColumnTransformer([(\"num\", StandardScaler(), [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]), (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])]).\n1. Try SVC(kernel=\"linear\", C=1), then SVC(kernel=\"rbf\", C=C, gamma=g) for C in 1, 10 (outer) and g in 0.1, 1 (inner). Fit each on the training rows and print <kernel> C <C> gamma <g>: validation F1 <f> (class 1, exactly 2 decimals, zero_division=0); the linear line prints a hyphen in place of <g>.\n2. Print best: <its line text before the colon> for the first highest F1. Fit it on the training rows again and print test F1: <f>, exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n8,709,26,0,prepaid,0\n32,209,43,0,postpaid,1\n71,829,28,0,prepaid,0\n10,939,18,1,postpaid,1\n27,699,24,0,postpaid,0\n18,969,24,0,postpaid,1\n17,519,33,3,postpaid,1\n37,539,16,4,prepaid,0\n63,869,6,1,prepaid,1\n6,569,22,1,postpaid,0\n53,449,23,1,postpaid,0\n14,579,13,2,postpaid,0\n60,659,46,2,prepaid,0\n64,439,37,0,postpaid,0\n43,989,20,1,postpaid,0\n49,529,50,0,prepaid,0\n34,629,27,0,prepaid,0\n62,169,52,0,postpaid,1\n23,1029,18,1,prepaid,1\n57,559,45,0,postpaid,0\n7,639,48,0,postpaid,0\n26,229,19,1,postpaid,1\n27,509,28,0,postpaid,0\n20,969,24,2,postpaid,1\n17,309,20,0,prepaid,0\n17,769,18,0,prepaid,0\n29,1009,49,0,postpaid,0\n66,339,53,1,prepaid,1\n4,359,32,1,postpaid,1\n26,389,27,1,postpaid,0\n48,419,60,1,prepaid,1\n59,669,58,1,prepaid,0\n45,1009,28,0,postpaid,0\n20,1119,4,2,prepaid,1\n69,289,19,1,prepaid,0\n65,179,15,3,postpaid,0\n66,689,23,2,postpaid,0\n35,729,29,0,prepaid,0\n38,619,4,1,postpaid,0\n33,569,6,2,postpaid,0\n42,279,46,0,prepaid,1\n59,409,22,1,prepaid,0\n2,849,16,0,postpaid,1\n64,639,30,0,prepaid,0\n42,1099,46,1,prepaid,0\n1,719,45,1,prepaid,1\n63,389,49,2,prepaid,1\n67,629,2,1,postpaid,0\n14,619,50,0,prepaid,0\n62,1149,2,0,postpaid,1\n54,709,26,1,prepaid,0\n8,1069,21,0,prepaid,1\n69,1139,2,1,postpaid,1\n48,609,22,0,postpaid,0\n10,459,31,0,prepaid,0\n10,539,43,2,postpaid,1\n38,479,30,1,prepaid,0\n14,989,1,2,prepaid,1\n72,559,38,3,prepaid,0\n36,1199,29,1,postpaid,1\n18,829,14,0,prepaid,1\n19,499,48,3,prepaid,1\n50,429,46,2,postpaid,1\n69,549,16,2,postpaid,0\n48,1029,21,1,prepaid,1\n42,499,48,0,postpaid,1\n62,539,60,0,prepaid,1\n60,959,41,3,prepaid,0\n40,249,8,3,prepaid,0\n35,189,19,0,prepaid,0\n20,719,25,0,prepaid,0\n63,659,46,1,prepaid,0\n58,149,39,1,prepaid,1\n58,939,49,0,prepaid,0\n32,589,50,1,prepaid,0\n53,1069,23,0,postpaid,0\n50,779,6,1,postpaid,1\n45,779,53,2,postpaid,0\n40,489,23,0,prepaid,0\n38,469,32,0,prepaid,0\n32,819,33,1,postpaid,0\n12,599,14,4,prepaid,1\n29,709,43,0,postpaid,0\n37,889,58,0,postpaid,0\n71,809,1,1,prepaid,1\n33,859,30,3,prepaid,1\n15,669,45,0,prepaid,0\n3,1059,30,0,prepaid,1\n33,179,49,0,postpaid,1\n19,569,10,0,prepaid,0\n66,699,59,2,prepaid,0\n50,879,7,1,prepaid,0\n45,849,15,2,postpaid,1\n64,849,37,1,postpaid,0\n7,999,56,0,prepaid,0\n11,249,56,0,prepaid,1\n43,769,8,1,prepaid,0\n30,359,5,1,postpaid,0\n71,619,49,1,postpaid,0\n19,459,43,1,prepaid,1\n46,789,6,1,prepaid,1\n1,849,43,2,prepaid,0\n55,379,47,2,prepaid,1\n43,819,12,0,prepaid,0\n63,709,38,0,postpaid,0\n54,849,49,0,postpaid,0\n47,369,30,2,postpaid,0\n20,869,2,0,prepaid,1\n36,719,21,0,postpaid,0\n31,469,28,0,prepaid,0\n32,479,41,0,prepaid,0\n10,899,1,1,prepaid,1\n40,1159,46,1,postpaid,0\n49,1159,24,2,postpaid,1\n41,729,8,0,prepaid,0\n57,1059,6,0,postpaid,1\n15,1169,34,0,prepaid,1\n62,659,5,1,postpaid,1\n38,1189,18,0,prepaid,1\n52,549,2,0,postpaid,0\n36,789,49,1,prepaid,0\n57,709,46,0,prepaid,0\n46,499,33,0,prepaid,0\n57,1149,42,3,prepaid,1\n4,759,1,1,postpaid,1\n20,359,53,2,postpaid,1\n5,1119,3,1,postpaid,1\n16,809,44,3,prepaid,0\n71,859,4,2,prepaid,1\n67,809,43,2,prepaid,0\n14,539,18,1,prepaid,0\n37,459,59,1,prepaid,1\n16,949,2,0,prepaid,1\n13,819,26,1,prepaid,0\n35,499,14,0,postpaid,0\n47,459,47,3,postpaid,1\n15,299,56,0,prepaid,1\n37,799,17,0,prepaid,0\n60,739,24,3,prepaid,0\n21,569,50,0,prepaid,1\n38,159,31,1,postpaid,0\n47,259,12,3,postpaid,0\n51,859,12,1,postpaid,0\n3,779,47,0,prepaid,0\n50,669,6,2,prepaid,1\n7,729,46,0,prepaid,0\n62,489,53,1,postpaid,0\n18,729,41,0,postpaid,0\n34,1139,59,1,postpaid,0\n49,919,50,0,prepaid,0\n29,279,42,1,prepaid,1\n45,469,44,0,postpaid,0\n39,639,54,1,prepaid,1\n57,489,14,1,postpaid,0\n46,909,39,1,prepaid,0\n39,699,12,1,prepaid,1\n38,979,26,0,prepaid,0\n40,449,50,3,prepaid,1\n5,429,19,1,prepaid,0\n20,1089,31,3,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "linear C 1 gamma -: validation F1 0.38\nrbf C 1 gamma 0.1: validation F1 0.76\nrbf C 1 gamma 1: validation F1 0.78\nrbf C 10 gamma 0.1: validation F1 0.75\nrbf C 10 gamma 1: validation F1 0.78\nbest: rbf C 1 gamma 1\ntest F1: 0.27",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n8,709,26,0,prepaid,0\n32,209,43,0,postpaid,1\n71,829,28,0,prepaid,0\n10,939,18,1,postpaid,1\n27,699,24,0,postpaid,0\n18,969,24,0,postpaid,1\n17,519,33,3,postpaid,1\n37,539,16,4,prepaid,0\n63,869,6,1,prepaid,1\n6,569,22,1,postpaid,0\n53,449,23,1,postpaid,0\n14,579,13,2,postpaid,0\n60,659,46,2,prepaid,0\n64,439,37,0,postpaid,0\n43,989,20,1,postpaid,0\n49,529,50,0,prepaid,0\n34,629,27,0,prepaid,0\n62,169,52,0,postpaid,1\n23,1029,18,1,prepaid,1\n57,559,45,0,postpaid,0\n7,639,48,0,postpaid,0\n26,229,19,1,postpaid,1\n27,509,28,0,postpaid,0\n20,969,24,2,postpaid,1\n17,309,20,0,prepaid,0\n17,769,18,0,prepaid,0\n29,1009,49,0,postpaid,0\n66,339,53,1,prepaid,1\n4,359,32,1,postpaid,1\n26,389,27,1,postpaid,0\n48,419,60,1,prepaid,1\n59,669,58,1,prepaid,0\n45,1009,28,0,postpaid,0\n20,1119,4,2,prepaid,1\n69,289,19,1,prepaid,0\n65,179,15,3,postpaid,0\n66,689,23,2,postpaid,0\n35,729,29,0,prepaid,0\n38,619,4,1,postpaid,0\n33,569,6,2,postpaid,0\n42,279,46,0,prepaid,1\n59,409,22,1,prepaid,0\n2,849,16,0,postpaid,1\n64,639,30,0,prepaid,0\n42,1099,46,1,prepaid,0\n1,719,45,1,prepaid,1\n63,389,49,2,prepaid,1\n67,629,2,1,postpaid,0\n14,619,50,0,prepaid,0\n62,1149,2,0,postpaid,1\n54,709,26,1,prepaid,0\n8,1069,21,0,prepaid,1\n69,1139,2,1,postpaid,1\n48,609,22,0,postpaid,0\n10,459,31,0,prepaid,0\n10,539,43,2,postpaid,1\n38,479,30,1,prepaid,0\n14,989,1,2,prepaid,1\n72,559,38,3,prepaid,0\n36,1199,29,1,postpaid,1\n18,829,14,0,prepaid,1\n19,499,48,3,prepaid,1\n50,429,46,2,postpaid,1\n69,549,16,2,postpaid,0\n48,1029,21,1,prepaid,1\n42,499,48,0,postpaid,1\n62,539,60,0,prepaid,1\n60,959,41,3,prepaid,0\n40,249,8,3,prepaid,0\n35,189,19,0,prepaid,0\n20,719,25,0,prepaid,0\n63,659,46,1,prepaid,0\n58,149,39,1,prepaid,1\n58,939,49,0,prepaid,0\n32,589,50,1,prepaid,0\n53,1069,23,0,postpaid,0\n50,779,6,1,postpaid,1\n45,779,53,2,postpaid,0\n40,489,23,0,prepaid,0\n38,469,32,0,prepaid,0\n32,819,33,1,postpaid,0\n12,599,14,4,prepaid,1\n29,709,43,0,postpaid,0\n37,889,58,0,postpaid,0\n71,809,1,1,prepaid,1\n33,859,30,3,prepaid,1\n15,669,45,0,prepaid,0\n3,1059,30,0,prepaid,1\n33,179,49,0,postpaid,1\n19,569,10,0,prepaid,0\n66,699,59,2,prepaid,0\n50,879,7,1,prepaid,0\n45,849,15,2,postpaid,1\n64,849,37,1,postpaid,0\n7,999,56,0,prepaid,0\n11,249,56,0,prepaid,1\n43,769,8,1,prepaid,0\n30,359,5,1,postpaid,0\n71,619,49,1,postpaid,0\n19,459,43,1,prepaid,1\n46,789,6,1,prepaid,1\n1,849,43,2,prepaid,0\n55,379,47,2,prepaid,1\n43,819,12,0,prepaid,0\n63,709,38,0,postpaid,0\n54,849,49,0,postpaid,0\n47,369,30,2,postpaid,0\n20,869,2,0,prepaid,1\n36,719,21,0,postpaid,0\n31,469,28,0,prepaid,0\n32,479,41,0,prepaid,0\n10,899,1,1,prepaid,1\n40,1159,46,1,postpaid,0\n49,1159,24,2,postpaid,1\n41,729,8,0,prepaid,0\n57,1059,6,0,postpaid,1\n15,1169,34,0,prepaid,1\n62,659,5,1,postpaid,1\n38,1189,18,0,prepaid,1\n52,549,2,0,postpaid,0\n36,789,49,1,prepaid,0\n57,709,46,0,prepaid,0\n46,499,33,0,prepaid,0\n57,1149,42,3,prepaid,1\n4,759,1,1,postpaid,1\n20,359,53,2,postpaid,1\n5,1119,3,1,postpaid,1\n16,809,44,3,prepaid,0\n71,859,4,2,prepaid,1\n67,809,43,2,prepaid,0\n14,539,18,1,prepaid,0\n37,459,59,1,prepaid,1\n16,949,2,0,prepaid,1\n13,819,26,1,prepaid,0\n35,499,14,0,postpaid,0\n47,459,47,3,postpaid,1\n15,299,56,0,prepaid,1\n37,799,17,0,prepaid,0\n60,739,24,3,prepaid,0\n21,569,50,0,prepaid,1\n38,159,31,1,postpaid,0\n47,259,12,3,postpaid,0\n51,859,12,1,postpaid,0\n3,779,47,0,prepaid,0\n50,669,6,2,prepaid,1\n7,729,46,0,prepaid,0\n62,489,53,1,postpaid,0\n18,729,41,0,postpaid,0\n34,1139,59,1,postpaid,0\n49,919,50,0,prepaid,0\n29,279,42,1,prepaid,1\n45,469,44,0,postpaid,0\n39,639,54,1,prepaid,1\n57,489,14,1,postpaid,0\n46,909,39,1,prepaid,0\n39,699,12,1,prepaid,1\n38,979,26,0,prepaid,0\n40,449,50,3,prepaid,1\n5,429,19,1,prepaid,0\n20,1089,31,3,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear C 1 gamma -: validation F1 0.00\nrbf C 1 gamma 0.1: validation F1 0.71\nrbf C 1 gamma 1: validation F1 0.64\nrbf C 10 gamma 0.1: validation F1 0.81\nrbf C 10 gamma 1: validation F1 0.69\nbest: rbf C 10 gamma 0.1\ntest F1: 0.56",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n13,829,51,1,postpaid,0\n43,389,47,0,prepaid,1\n37,639,33,2,prepaid,0\n50,519,48,1,postpaid,0\n52,1169,31,1,prepaid,1\n69,469,13,1,postpaid,0\n4,469,59,2,postpaid,1\n23,619,16,0,prepaid,0\n19,429,55,0,postpaid,1\n64,639,19,1,postpaid,0\n34,559,22,1,prepaid,0\n46,819,52,1,prepaid,0\n31,599,27,3,postpaid,0\n39,409,49,0,prepaid,1\n35,979,35,1,postpaid,0\n52,759,53,1,prepaid,0\n33,1129,16,0,prepaid,1\n38,1019,17,0,prepaid,1\n41,1169,14,0,prepaid,1\n44,1169,33,0,prepaid,0\n23,459,14,2,prepaid,0\n68,539,40,1,postpaid,0\n27,799,27,0,prepaid,0\n34,269,46,0,postpaid,1\n52,429,46,2,postpaid,0\n18,259,59,1,postpaid,1\n67,1129,51,1,postpaid,0\n41,659,19,0,prepaid,0\n10,869,20,0,postpaid,1\n72,709,56,3,prepaid,0\n38,309,38,1,postpaid,1\n30,529,1,0,postpaid,0\n23,949,55,1,prepaid,0\n16,689,41,1,prepaid,0\n56,719,2,1,prepaid,0\n53,779,1,2,prepaid,1\n62,539,48,1,prepaid,0\n8,469,34,1,prepaid,0\n29,999,1,2,prepaid,1\n21,749,35,0,prepaid,0\n49,569,29,0,prepaid,0\n29,759,27,2,postpaid,0\n64,809,60,0,postpaid,0\n55,1069,42,0,prepaid,0\n7,249,24,1,prepaid,1\n70,1059,14,3,postpaid,1\n37,269,51,0,postpaid,1\n17,1079,5,0,prepaid,1\n38,999,33,2,postpaid,1\n29,399,57,0,postpaid,1\n5,969,40,0,postpaid,0\n69,1159,21,2,postpaid,1\n57,189,23,1,postpaid,0\n31,219,32,1,prepaid,1\n47,959,11,2,prepaid,1\n26,389,46,3,postpaid,1\n34,239,3,3,prepaid,0\n47,179,6,0,prepaid,0\n55,459,14,1,prepaid,0\n25,1109,30,0,postpaid,1\n64,169,27,0,postpaid,0\n33,869,46,0,prepaid,0\n12,239,23,0,prepaid,0\n37,659,12,2,prepaid,1\n1,699,10,1,postpaid,1\n60,949,8,0,postpaid,1\n58,279,1,4,prepaid,0\n27,759,22,0,prepaid,0\n13,459,4,0,prepaid,0\n61,1099,19,0,prepaid,1\n9,809,17,0,prepaid,1\n17,389,17,1,prepaid,0\n38,209,17,2,prepaid,0\n44,1019,26,3,prepaid,1\n24,669,45,2,prepaid,0\n42,609,32,1,prepaid,0\n3,1099,53,0,prepaid,0\n43,929,56,0,prepaid,0\n48,1169,4,2,postpaid,1\n17,489,50,0,prepaid,1\n64,379,27,0,postpaid,0\n50,449,3,1,prepaid,0\n50,769,26,1,prepaid,0\n13,299,29,0,postpaid,0\n51,369,2,1,postpaid,0\n25,749,57,0,postpaid,0\n14,209,60,0,postpaid,1\n3,779,35,3,prepaid,1\n24,159,4,0,postpaid,0\n49,889,8,2,prepaid,1\n69,969,17,0,prepaid,0\n43,409,40,2,postpaid,1\n37,399,58,1,prepaid,1\n48,889,54,1,prepaid,0\n64,189,42,0,postpaid,0\n42,539,24,1,prepaid,0\n53,1149,44,2,postpaid,0\n30,849,30,1,postpaid,0\n29,229,50,1,prepaid,1\n42,599,33,0,postpaid,0\n64,509,42,2,prepaid,0\n20,749,45,0,prepaid,0\n61,189,36,0,prepaid,0\n11,1129,23,0,postpaid,1\n34,549,32,4,prepaid,1\n53,489,46,1,postpaid,0\n9,629,12,1,postpaid,1\n4,699,23,0,prepaid,0\n17,859,30,1,postpaid,0\n21,799,11,0,prepaid,0\n19,649,60,3,postpaid,1\n66,719,40,2,prepaid,0\n26,329,29,1,prepaid,0\n19,399,17,0,prepaid,0\n72,659,13,2,postpaid,0\n18,1099,15,1,prepaid,1\n22,549,12,1,prepaid,0\n6,1029,21,0,postpaid,1\n10,239,20,0,prepaid,0\n44,289,46,2,prepaid,1\n9,1099,34,0,prepaid,1\n24,819,46,2,prepaid,0\n72,289,51,0,prepaid,1\n34,799,33,1,prepaid,0\n62,699,16,4,postpaid,1\n45,919,36,0,prepaid,0\n45,249,6,1,postpaid,0\n18,619,29,1,postpaid,0\n59,539,39,3,prepaid,0\n39,149,32,0,prepaid,1\n53,419,21,1,prepaid,0\n55,319,47,0,prepaid,0\n8,609,1,1,postpaid,1\n64,179,15,3,prepaid,0\n37,1069,42,0,postpaid,0\n24,609,60,2,prepaid,1\n31,259,2,1,postpaid,0\n61,1039,15,0,postpaid,1\n27,249,12,0,prepaid,0\n45,769,41,1,postpaid,0\n44,1159,22,2,postpaid,1\n7,499,57,0,postpaid,1\n25,219,7,1,postpaid,0\n11,859,5,0,postpaid,1\n46,699,24,1,prepaid,0\n58,949,2,0,postpaid,1\n16,529,43,2,postpaid,1\n56,259,32,1,prepaid,0\n44,449,58,1,postpaid,1\n46,759,47,0,postpaid,0\n45,889,49,1,postpaid,0\n49,849,5,0,postpaid,0\n67,1169,50,0,postpaid,0\n18,379,32,0,postpaid,0\n71,189,52,0,prepaid,1\n7,1169,31,0,prepaid,1\n41,529,37,1,postpaid,0\n27,1059,10,0,prepaid,1\n57,559,49,0,prepaid,0\n70,429,7,2,postpaid,0\n63,529,14,0,postpaid,0\n6,679,7,0,prepaid,0\n38,589,26,0,prepaid,0\n36,509,34,1,postpaid,0\n14,1159,7,1,postpaid,1\n58,919,13,0,prepaid,0\n51,779,59,0,postpaid,0\n5,289,55,1,postpaid,1\n26,169,40,0,prepaid,1\n66,619,45,1,prepaid,0\n30,719,43,1,postpaid,0\n21,949,26,0,postpaid,1\n65,979,29,1,postpaid,0\n39,659,49,1,prepaid,0\n55,869,21,0,postpaid,0\n14,949,59,0,postpaid,0\n24,419,37,3,postpaid,1\n30,159,25,0,prepaid,1\n41,469,53,2,prepaid,1\n26,809,46,1,postpaid,0\n9,439,39,0,postpaid,1\n67,929,60,0,postpaid,0\n20,449,30,1,prepaid,0\n70,889,13,3,prepaid,0\n67,939,16,3,prepaid,1\n27,939,23,0,prepaid,0\n40,769,24,0,postpaid,0\n71,539,35,0,postpaid,0\n1,1049,26,0,prepaid,1\n31,399,29,0,prepaid,0\n60,609,25,0,prepaid,0\n4,199,5,0,prepaid,0\n66,399,36,1,postpaid,0\n21,669,40,1,prepaid,0\n27,549,32,2,prepaid,0\n27,939,52,1,prepaid,0\n15,219,46,0,postpaid,1\n57,289,54,1,postpaid,1\n38,349,58,1,prepaid,1\n12,179,9,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear C 1 gamma -: validation F1 0.22\nrbf C 1 gamma 0.1: validation F1 0.78\nrbf C 1 gamma 1: validation F1 0.82\nrbf C 10 gamma 0.1: validation F1 0.81\nrbf C 10 gamma 1: validation F1 0.82\nbest: rbf C 1 gamma 1\ntest F1: 0.67",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n27,299,4,0,prepaid,0\n55,419,54,0,prepaid,1\n17,1059,23,0,prepaid,1\n53,269,51,2,prepaid,1\n19,379,32,0,prepaid,0\n35,1029,43,1,postpaid,0\n30,339,36,1,prepaid,1\n7,999,47,1,postpaid,0\n33,1019,39,0,prepaid,0\n72,1149,6,1,prepaid,1\n30,449,31,0,postpaid,0\n48,739,60,1,postpaid,0\n62,989,4,1,postpaid,1\n57,999,41,1,postpaid,0\n62,1009,17,1,prepaid,1\n18,899,14,0,postpaid,1\n5,1069,26,1,prepaid,1\n48,529,56,0,postpaid,1\n56,729,53,1,postpaid,0\n36,799,37,1,prepaid,0\n25,669,48,2,prepaid,0\n61,1099,8,0,prepaid,1\n32,999,3,2,prepaid,1\n57,429,26,0,prepaid,0\n40,339,6,5,prepaid,1\n22,579,13,2,postpaid,0\n51,649,46,0,prepaid,0\n5,279,16,0,prepaid,0\n48,719,40,1,prepaid,0\n10,259,26,0,prepaid,1\n2,619,55,0,prepaid,1\n19,669,27,0,prepaid,0\n64,179,35,1,postpaid,1\n51,399,47,2,postpaid,1\n33,1049,7,3,prepaid,1\n55,629,12,1,prepaid,0\n23,1079,51,2,prepaid,0\n61,529,17,1,postpaid,0\n54,889,9,0,postpaid,0\n47,469,54,0,postpaid,1\n60,1169,43,0,prepaid,0\n9,1149,25,1,prepaid,1\n12,929,5,1,prepaid,1\n62,539,5,2,prepaid,0\n47,759,17,2,postpaid,0\n41,1049,43,1,postpaid,0\n26,419,50,1,prepaid,1\n63,639,30,2,prepaid,0\n45,1189,31,3,prepaid,1\n38,529,47,1,prepaid,0\n1,889,16,1,prepaid,1\n35,429,12,0,prepaid,0\n38,1039,22,1,prepaid,1\n12,559,56,0,postpaid,1\n68,189,26,0,prepaid,0\n42,559,17,1,postpaid,0\n45,1029,38,1,prepaid,0\n53,629,58,1,postpaid,1\n39,329,30,0,prepaid,0\n27,239,3,2,postpaid,0\n33,409,60,0,prepaid,1\n6,889,3,1,prepaid,1\n49,1029,36,1,postpaid,0\n28,969,32,1,postpaid,1\n7,699,21,0,postpaid,0\n6,779,49,0,prepaid,0\n71,429,18,0,postpaid,0\n11,149,40,1,postpaid,1\n44,379,6,1,prepaid,0\n31,939,35,2,prepaid,0\n59,659,29,2,postpaid,0\n27,599,8,2,prepaid,1\n41,159,20,4,prepaid,1\n29,439,22,1,prepaid,0\n60,919,14,2,prepaid,1\n4,549,56,0,prepaid,1\n41,559,50,2,prepaid,1\n56,499,2,0,postpaid,0\n50,869,24,0,postpaid,0\n20,279,32,0,postpaid,0\n18,659,17,0,prepaid,0\n64,219,8,0,postpaid,0\n9,159,29,0,prepaid,1\n14,179,22,1,prepaid,1\n22,449,23,1,prepaid,0\n11,759,49,1,postpaid,0\n47,729,60,1,postpaid,1\n10,889,52,2,postpaid,0\n38,729,41,0,postpaid,0\n11,499,41,1,postpaid,1\n68,429,7,0,prepaid,0\n30,1009,52,1,prepaid,0\n18,549,17,0,prepaid,0\n56,579,44,0,postpaid,0\n27,289,26,0,prepaid,0\n35,639,9,1,prepaid,0\n4,499,14,0,prepaid,0\n72,1119,49,1,prepaid,0\n54,669,10,0,postpaid,0\n46,189,30,0,postpaid,0\n13,189,36,0,prepaid,1\n64,339,26,1,postpaid,0\n26,329,40,0,prepaid,1\n9,669,29,1,prepaid,0\n48,969,28,0,postpaid,0\n65,1179,33,0,postpaid,1\n57,579,58,0,prepaid,0\n51,789,15,0,prepaid,0\n49,289,30,1,prepaid,0\n72,249,38,0,prepaid,0\n18,999,48,0,prepaid,0\n31,439,44,0,postpaid,1\n46,959,14,0,prepaid,0\n2,459,26,0,postpaid,0\n28,639,17,4,prepaid,0\n71,259,56,2,prepaid,1\n3,209,9,2,prepaid,0\n34,469,15,0,prepaid,0\n9,539,55,0,prepaid,1\n33,859,39,0,prepaid,0\n70,279,5,1,prepaid,0\n34,439,8,0,prepaid,0\n22,279,3,0,postpaid,0\n61,929,48,0,prepaid,0\n43,629,60,0,prepaid,0\n72,329,50,0,prepaid,0\n28,419,5,0,postpaid,0\n31,269,15,0,prepaid,0\n29,429,58,1,prepaid,1\n51,179,53,0,postpaid,1\n59,819,3,0,postpaid,0\n20,319,9,1,prepaid,0\n70,1019,8,1,postpaid,1\n45,939,56,2,postpaid,0\n6,349,40,1,prepaid,1\n37,219,38,0,prepaid,1\n52,439,18,0,prepaid,0\n63,969,52,0,prepaid,0\n20,209,14,1,prepaid,0\n63,1039,55,1,prepaid,0\n72,589,44,0,prepaid,0\n9,379,11,1,prepaid,0\n12,589,47,1,prepaid,1\n40,909,21,1,postpaid,0\n61,709,28,3,postpaid,0\n28,869,5,1,postpaid,1\n38,699,30,0,prepaid,0\n40,769,6,1,postpaid,1\n18,669,51,0,prepaid,0\n11,809,29,2,prepaid,1\n13,299,38,1,postpaid,1\n39,999,53,0,prepaid,0\n66,649,20,3,postpaid,0\n54,979,33,1,prepaid,0\n49,449,24,0,postpaid,0\n36,789,32,1,prepaid,0\n11,1019,55,1,prepaid,0\n25,1069,26,1,prepaid,1\n32,689,34,0,postpaid,0\n7,289,55,1,prepaid,1\n26,179,47,2,prepaid,1\n61,469,26,0,postpaid,0\n1,979,11,1,prepaid,1\n56,659,31,2,postpaid,0\n44,839,56,0,postpaid,0\n4,609,10,1,prepaid,1\n53,199,51,3,prepaid,1\n9,699,23,1,postpaid,0\n19,559,11,0,prepaid,0\n69,949,8,0,prepaid,1\n57,1109,55,0,postpaid,0\n19,739,24,1,prepaid,0\n41,929,25,1,postpaid,0\n2,609,13,0,prepaid,1\n60,1139,38,1,prepaid,0\n70,319,58,3,postpaid,1\n11,559,43,1,postpaid,0\n15,579,40,0,prepaid,0\n59,199,48,1,prepaid,1\n44,519,23,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear C 1 gamma -: validation F1 0.30\nrbf C 1 gamma 0.1: validation F1 0.74\nrbf C 1 gamma 1: validation F1 0.88\nrbf C 10 gamma 0.1: validation F1 0.88\nrbf C 10 gamma 1: validation F1 0.85\nbest: rbf C 1 gamma 1\ntest F1: 0.71",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n32,929,9,1,postpaid,1\n60,449,45,0,prepaid,0\n45,669,24,2,postpaid,0\n58,1139,9,2,prepaid,1\n40,899,54,0,prepaid,0\n28,669,45,1,postpaid,0\n58,389,9,1,postpaid,0\n14,889,37,0,prepaid,0\n52,619,38,1,postpaid,0\n42,1069,34,0,prepaid,0\n29,619,23,0,postpaid,0\n3,289,45,2,postpaid,1\n59,869,16,0,postpaid,0\n11,1179,57,1,postpaid,0\n11,569,31,1,postpaid,0\n60,869,3,1,postpaid,0\n63,429,25,1,prepaid,0\n43,779,16,0,prepaid,0\n61,779,56,0,postpaid,0\n52,699,8,0,postpaid,0\n61,309,39,1,prepaid,0\n11,799,22,2,prepaid,1\n38,639,41,1,prepaid,0\n48,709,60,1,prepaid,0\n69,1189,51,0,prepaid,0\n55,739,5,1,prepaid,0\n12,239,23,0,prepaid,0\n57,569,20,0,postpaid,0\n7,609,27,1,prepaid,0\n30,629,30,1,prepaid,0\n49,699,56,0,prepaid,0\n65,739,1,2,postpaid,1\n38,279,31,2,postpaid,1\n28,849,34,3,prepaid,1\n23,1169,60,1,prepaid,0\n33,1119,55,0,postpaid,0\n13,789,22,3,prepaid,1\n61,1079,18,2,postpaid,1\n32,889,20,2,prepaid,1\n1,899,50,0,prepaid,0\n61,849,18,2,prepaid,0\n40,469,56,1,prepaid,1\n48,1029,36,1,prepaid,0\n27,839,14,0,prepaid,1\n64,579,26,2,postpaid,0\n47,359,2,0,prepaid,0\n27,939,47,0,postpaid,0\n63,749,48,0,prepaid,0\n38,579,47,0,postpaid,0\n52,1179,31,1,prepaid,1\n51,339,57,1,postpaid,1\n60,349,24,0,prepaid,0\n21,999,58,1,prepaid,0\n19,499,48,0,prepaid,1\n13,1189,45,0,postpaid,0\n36,479,27,0,postpaid,0\n30,599,32,1,postpaid,0\n23,519,51,0,postpaid,1\n55,499,54,1,postpaid,1\n56,709,40,0,prepaid,0\n8,379,2,1,postpaid,0\n25,989,10,0,postpaid,1\n6,749,25,2,prepaid,0\n33,799,4,2,postpaid,1\n21,249,43,1,prepaid,1\n34,1149,46,0,postpaid,0\n40,319,6,1,postpaid,0\n66,229,28,0,prepaid,0\n38,439,35,1,prepaid,0\n27,459,52,2,prepaid,1\n34,659,13,0,postpaid,0\n15,789,7,0,prepaid,1\n45,239,60,1,prepaid,1\n6,269,36,1,postpaid,1\n64,629,30,0,postpaid,0\n43,309,29,0,prepaid,0\n58,229,55,0,postpaid,1\n6,1099,37,1,prepaid,1\n20,719,51,1,prepaid,1\n19,159,48,1,prepaid,1\n56,579,6,0,postpaid,0\n61,429,28,0,postpaid,0\n56,849,23,2,prepaid,1\n32,259,15,1,postpaid,0\n44,889,59,0,postpaid,0\n46,639,10,0,postpaid,0\n33,1069,45,1,prepaid,0\n25,749,33,2,postpaid,0\n44,569,49,1,prepaid,0\n33,199,54,0,prepaid,1\n66,429,1,3,postpaid,0\n21,959,14,0,prepaid,1\n60,749,45,1,prepaid,0\n33,1079,30,2,prepaid,1\n34,1019,44,1,postpaid,0\n71,659,19,0,postpaid,0\n23,149,55,0,prepaid,1\n37,569,28,1,prepaid,0\n54,369,60,0,prepaid,1\n16,229,12,1,prepaid,0\n68,659,47,2,postpaid,0\n42,869,57,0,postpaid,0\n72,899,23,2,prepaid,0\n5,729,19,0,prepaid,0\n15,1109,18,0,postpaid,1\n60,319,28,1,postpaid,0\n55,229,17,2,postpaid,0\n68,539,46,1,postpaid,0\n65,1129,60,1,prepaid,0\n65,519,31,2,prepaid,0\n35,1049,9,0,prepaid,1\n38,1029,5,2,postpaid,1\n46,259,21,0,postpaid,0\n2,319,20,2,postpaid,1\n55,219,20,0,prepaid,0\n32,379,56,1,postpaid,1\n23,579,57,2,postpaid,1\n3,479,19,1,prepaid,0\n10,1189,52,1,postpaid,0\n11,979,14,0,prepaid,1\n42,969,29,1,prepaid,0\n42,989,51,0,prepaid,0\n33,919,43,0,postpaid,0\n58,579,11,0,postpaid,0\n69,429,44,0,prepaid,0\n7,989,28,2,prepaid,1\n54,169,12,1,postpaid,0\n9,599,19,2,postpaid,1\n59,679,23,0,prepaid,0\n61,639,57,1,prepaid,0\n65,609,43,0,prepaid,0\n38,999,59,1,prepaid,0\n25,909,44,0,prepaid,0\n52,209,49,0,prepaid,1\n68,719,34,2,prepaid,0\n34,1089,28,0,prepaid,1\n69,849,26,0,prepaid,0\n45,999,50,1,prepaid,0\n6,269,13,0,postpaid,0\n17,749,2,3,postpaid,1\n49,419,60,0,prepaid,1\n22,1169,18,1,postpaid,1\n16,849,23,1,postpaid,1\n43,619,37,1,postpaid,0\n23,609,21,2,postpaid,0\n23,639,53,1,prepaid,1\n49,509,16,0,prepaid,0\n23,569,25,1,prepaid,0\n45,879,41,1,prepaid,0\n37,869,11,2,postpaid,1\n42,699,44,0,prepaid,0\n4,1189,45,1,prepaid,1\n29,539,25,0,prepaid,0\n63,699,1,2,postpaid,1\n29,1039,57,0,prepaid,0\n15,879,53,1,postpaid,0\n19,989,23,1,postpaid,0\n36,369,21,1,postpaid,0\n26,1059,23,1,prepaid,1\n3,229,15,1,prepaid,0\n2,239,41,0,prepaid,1\n23,809,38,1,postpaid,0\n40,879,22,1,prepaid,0\n56,379,60,0,prepaid,1\n19,1189,7,1,prepaid,1\n43,1019,9,1,prepaid,1\n40,809,53,0,postpaid,0\n42,1169,14,1,prepaid,1\n25,819,51,1,prepaid,0\n61,939,14,2,postpaid,1\n15,349,44,0,postpaid,1\n14,949,4,0,prepaid,1\n18,1109,34,1,postpaid,1\n18,859,60,0,postpaid,0\n48,1069,35,2,prepaid,1\n43,1059,47,0,postpaid,0\n11,859,9,0,prepaid,1\n28,849,36,2,prepaid,0\n62,839,58,0,prepaid,0\n7,679,18,1,prepaid,1\n33,359,53,1,postpaid,1\n53,949,59,0,postpaid,0\n65,319,5,2,postpaid,0\n59,929,16,1,prepaid,1\n52,249,56,1,postpaid,1\n67,469,25,2,prepaid,0\n8,819,25,1,prepaid,1\n12,779,16,0,prepaid,0\n49,1119,16,0,postpaid,1\n67,989,23,0,postpaid,0\n60,1029,6,0,postpaid,1\n63,449,8,0,postpaid,0\n3,699,56,2,prepaid,1\n60,619,59,1,prepaid,1\n29,819,54,2,prepaid,1\n4,899,21,2,prepaid,1\n40,809,3,0,prepaid,1\n70,869,58,0,prepaid,0\n22,719,54,0,postpaid,0\n2,529,4,1,prepaid,1\n55,1099,41,2,prepaid,0\n53,819,12,2,postpaid,0\n60,729,46,0,prepaid,0\n70,459,53,2,prepaid,1\n66,339,39,0,postpaid,0\n33,199,44,2,postpaid,1\n28,569,11,0,postpaid,0\n6,1119,34,0,postpaid,0\n36,1169,22,0,prepaid,1\n50,779,60,1,prepaid,0\n20,1089,48,0,postpaid,0\n66,889,26,1,postpaid,0\n59,959,34,0,postpaid,0\n4,329,3,2,postpaid,0\n33,899,36,2,postpaid,0\n38,949,21,0,postpaid,1\n67,249,48,0,postpaid,0\n45,1199,1,0,prepaid,1\n45,569,34,3,postpaid,0\n69,1029,5,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear C 1 gamma -: validation F1 0.33\nrbf C 1 gamma 0.1: validation F1 0.78\nrbf C 1 gamma 1: validation F1 0.92\nrbf C 10 gamma 0.1: validation F1 0.83\nrbf C 10 gamma 1: validation F1 0.85\nbest: rbf C 1 gamma 1\ntest F1: 0.55",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n25,579,47,2,prepaid,1\n46,669,24,2,postpaid,0\n8,1159,53,0,prepaid,0\n72,269,51,0,postpaid,1\n53,1129,21,2,postpaid,1\n39,929,21,0,postpaid,0\n22,429,8,0,postpaid,0\n55,679,38,1,postpaid,0\n17,309,21,2,postpaid,1\n21,1019,48,0,postpaid,0\n35,149,45,0,postpaid,1\n22,489,46,0,postpaid,1\n33,219,28,0,prepaid,0\n56,1049,16,4,prepaid,1\n57,689,19,1,prepaid,0\n62,489,5,0,postpaid,0\n62,749,53,0,postpaid,0\n17,789,36,1,prepaid,0\n45,1189,54,1,postpaid,0\n20,629,21,0,prepaid,0\n55,969,22,2,prepaid,1\n14,189,17,0,prepaid,0\n6,359,52,1,prepaid,1\n3,989,17,0,postpaid,1\n57,1009,1,2,prepaid,1\n26,969,44,1,postpaid,0\n16,309,24,0,prepaid,1\n63,159,14,0,postpaid,0\n65,449,9,1,prepaid,0\n64,909,59,0,prepaid,0\n60,319,34,0,prepaid,0\n16,569,32,1,postpaid,0\n4,1099,57,0,prepaid,0\n23,769,33,4,postpaid,1\n11,729,56,0,prepaid,0\n57,909,8,2,postpaid,1\n25,1059,39,1,postpaid,1\n39,849,24,1,prepaid,0\n45,1119,18,0,postpaid,1\n17,439,4,0,prepaid,0\n53,959,49,2,prepaid,0\n24,979,28,1,prepaid,0\n59,759,56,1,postpaid,0\n31,459,4,2,prepaid,0\n23,719,13,1,prepaid,0\n30,759,23,0,postpaid,0\n57,929,35,1,prepaid,0\n8,959,18,1,prepaid,1\n52,869,57,0,prepaid,0\n23,1059,41,0,prepaid,0\n64,379,56,0,prepaid,0\n22,929,52,1,prepaid,0\n3,799,9,1,prepaid,1\n25,1149,10,1,postpaid,1\n40,449,22,0,prepaid,0\n18,549,51,2,prepaid,0\n34,219,50,0,prepaid,1\n30,599,50,1,prepaid,0\n18,919,48,3,prepaid,0\n8,839,11,1,postpaid,1\n32,959,24,1,postpaid,0\n4,629,53,2,postpaid,1\n71,439,19,0,postpaid,0\n40,379,18,0,postpaid,0\n11,729,11,2,prepaid,1\n69,869,60,0,prepaid,0\n39,369,47,1,prepaid,1\n26,339,49,2,prepaid,1\n36,919,27,0,prepaid,0\n62,719,17,0,prepaid,0\n31,1159,31,1,prepaid,1\n32,349,55,0,prepaid,1\n44,739,47,1,postpaid,0\n60,429,34,1,prepaid,0\n44,229,49,2,postpaid,1\n44,479,24,0,postpaid,0\n68,619,20,1,prepaid,0\n27,689,55,0,postpaid,0\n8,249,39,1,postpaid,1\n7,179,51,0,postpaid,1\n34,1169,12,3,prepaid,1\n38,849,37,0,prepaid,0\n14,389,16,1,prepaid,0\n63,329,48,2,prepaid,1\n24,1129,13,0,postpaid,1\n50,409,52,3,prepaid,1\n32,269,50,0,postpaid,1\n7,1169,31,4,prepaid,1\n16,349,39,0,prepaid,0\n56,719,17,2,prepaid,0\n19,149,43,0,prepaid,1\n57,209,39,1,prepaid,1\n43,1049,8,0,prepaid,1\n42,519,50,0,postpaid,0\n11,919,15,0,prepaid,1\n18,239,24,0,prepaid,0\n27,659,26,3,postpaid,0\n3,219,43,0,prepaid,1\n10,489,44,1,postpaid,1\n4,379,1,3,prepaid,1\n63,599,56,0,postpaid,0\n45,319,25,0,postpaid,0\n40,689,21,1,postpaid,0\n34,419,52,0,prepaid,1\n42,649,13,1,prepaid,0\n50,399,39,0,prepaid,0\n53,1019,18,1,prepaid,1\n12,1009,14,1,postpaid,1\n29,1199,11,3,postpaid,1\n16,1119,54,1,prepaid,0\n2,399,2,0,postpaid,0\n25,509,32,0,postpaid,0\n2,579,18,0,prepaid,0\n9,499,32,1,postpaid,0\n2,879,43,0,postpaid,0\n72,779,21,2,prepaid,0\n47,469,19,1,prepaid,0\n15,299,31,1,prepaid,1\n71,999,60,1,postpaid,0\n12,719,37,0,prepaid,0\n32,499,36,0,prepaid,0\n53,419,3,1,postpaid,0\n17,209,55,0,postpaid,1\n71,639,13,0,prepaid,0\n9,1179,4,0,prepaid,1\n12,399,26,1,postpaid,0\n44,719,25,0,postpaid,0\n37,729,45,0,postpaid,0\n27,1069,41,1,postpaid,0\n22,1099,25,0,postpaid,1\n56,1109,21,1,prepaid,1\n12,499,13,1,postpaid,0\n28,629,28,1,postpaid,0\n1,419,54,1,prepaid,1\n18,1159,58,0,postpaid,0\n23,199,14,1,prepaid,0\n59,829,55,1,prepaid,0\n50,969,42,0,postpaid,0\n17,1129,5,1,postpaid,1\n7,469,22,0,prepaid,0\n69,369,57,2,postpaid,1\n65,809,53,0,prepaid,0\n14,179,51,0,postpaid,1\n29,729,35,0,prepaid,0\n29,499,40,1,prepaid,1\n27,459,4,3,prepaid,1\n32,209,10,1,prepaid,0\n29,529,3,0,prepaid,0\n69,749,58,1,postpaid,0\n65,559,47,0,postpaid,0\n36,1029,47,2,postpaid,0\n58,879,32,0,postpaid,0\n53,1069,18,2,prepaid,1\n68,979,10,0,postpaid,0\n63,239,55,0,postpaid,1\n67,599,58,1,prepaid,0\n16,1049,9,1,postpaid,1\n28,909,40,1,prepaid,0\n50,659,39,2,postpaid,0\n26,949,17,2,prepaid,1\n21,419,23,3,postpaid,1\n13,349,12,3,prepaid,0\n20,859,49,1,prepaid,0\n54,959,24,1,postpaid,0\n13,1059,55,2,prepaid,0\n31,689,58,0,prepaid,1\n7,719,53,0,prepaid,1\n51,769,19,0,prepaid,0\n3,769,8,3,prepaid,1\n71,1179,41,2,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "linear C 1 gamma -: validation F1 0.67\nrbf C 1 gamma 0.1: validation F1 0.62\nrbf C 1 gamma 1: validation F1 0.73\nrbf C 10 gamma 0.1: validation F1 0.76\nrbf C 10 gamma 1: validation F1 0.73\nbest: rbf C 10 gamma 0.1\ntest F1: 0.89",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n5,159,53,1,prepaid,1\n52,379,18,1,postpaid,0\n65,769,30,0,postpaid,0\n33,309,50,0,postpaid,1\n51,989,37,0,prepaid,0\n54,699,29,0,prepaid,0\n19,1119,55,3,prepaid,0\n3,209,55,0,prepaid,1\n29,759,53,2,prepaid,1\n46,279,27,1,prepaid,0\n30,719,32,0,prepaid,0\n60,419,16,0,prepaid,0\n69,979,8,2,prepaid,1\n56,1039,27,2,prepaid,1\n12,249,4,0,prepaid,0\n6,659,20,1,prepaid,0\n7,689,35,3,postpaid,0\n13,309,6,0,postpaid,0\n61,749,51,2,postpaid,0\n52,349,38,3,postpaid,1\n8,239,57,2,prepaid,1\n6,519,32,0,postpaid,0\n47,259,20,2,prepaid,0\n64,569,59,2,prepaid,1\n46,1159,12,1,prepaid,1\n25,979,13,0,prepaid,1\n8,649,19,0,postpaid,0\n54,1129,23,2,postpaid,1\n23,1049,7,0,prepaid,1\n30,1039,22,0,prepaid,1\n45,169,55,2,postpaid,1\n7,649,35,1,prepaid,0\n62,1159,34,0,prepaid,0\n36,1029,25,1,postpaid,1\n51,829,60,1,postpaid,0\n4,1079,10,0,postpaid,1\n28,1099,19,1,prepaid,1\n49,999,5,0,prepaid,1\n41,319,46,2,postpaid,1\n26,909,33,1,postpaid,0\n69,939,38,1,postpaid,0\n36,339,12,0,postpaid,0\n3,339,43,0,prepaid,1\n36,679,49,1,prepaid,0\n56,249,10,0,prepaid,0\n45,769,27,1,postpaid,0\n38,789,7,0,postpaid,0\n56,1039,57,0,postpaid,0\n34,509,31,0,prepaid,0\n51,309,41,2,postpaid,1\n65,769,31,0,prepaid,0\n45,589,13,2,prepaid,0\n20,269,4,0,prepaid,0\n57,699,23,0,prepaid,0\n62,419,60,0,prepaid,0\n10,669,18,0,prepaid,0\n34,1059,44,0,postpaid,0\n57,259,34,0,prepaid,0\n36,159,47,0,prepaid,1\n45,1119,39,2,postpaid,1\n17,239,44,0,postpaid,1\n41,779,31,2,prepaid,0\n10,799,24,2,postpaid,0\n28,449,15,1,postpaid,0\n17,519,58,0,postpaid,1\n22,869,28,0,prepaid,0\n61,299,23,1,prepaid,0\n3,729,13,1,prepaid,0\n44,549,16,2,prepaid,0\n69,849,22,3,prepaid,0\n55,379,10,1,postpaid,0\n34,449,10,0,prepaid,0\n16,149,22,1,postpaid,1\n38,589,43,3,postpaid,0\n8,1159,55,3,prepaid,1\n37,579,7,1,prepaid,0\n41,649,38,0,prepaid,0\n25,179,41,0,prepaid,1\n53,649,35,1,prepaid,0\n60,489,37,2,prepaid,0\n27,1029,49,0,postpaid,0\n31,339,40,2,prepaid,1\n64,949,59,2,postpaid,0\n35,319,26,2,postpaid,0\n41,669,17,0,postpaid,0\n20,189,15,0,prepaid,0\n23,639,15,0,prepaid,0\n72,189,20,0,prepaid,0\n12,459,4,2,postpaid,1\n24,809,41,0,prepaid,0\n64,689,25,0,prepaid,0\n13,1099,27,2,prepaid,1\n43,349,44,0,postpaid,1\n68,829,51,1,prepaid,0\n54,629,56,1,postpaid,0\n1,629,14,0,prepaid,0\n62,549,53,2,prepaid,1\n4,649,24,2,prepaid,0\n11,539,52,1,prepaid,1\n38,279,1,2,prepaid,0\n41,1099,38,1,prepaid,0\n66,259,16,1,postpaid,0\n37,559,31,3,postpaid,0\n7,1019,32,1,prepaid,1\n41,559,55,1,postpaid,1\n28,939,4,2,postpaid,1\n40,919,1,0,postpaid,1\n31,409,46,0,postpaid,1\n9,459,41,2,prepaid,1\n19,729,28,1,postpaid,0\n21,929,41,1,prepaid,0\n64,469,5,1,postpaid,0\n13,589,58,0,prepaid,1\n2,159,56,4,prepaid,1\n38,419,48,1,prepaid,1\n52,1109,43,2,prepaid,0\n1,589,49,1,prepaid,1\n22,949,29,1,prepaid,0\n34,1059,59,2,prepaid,0\n52,169,60,1,prepaid,1\n25,779,19,1,prepaid,1\n9,1179,36,1,prepaid,1\n63,219,54,2,postpaid,1\n72,1119,17,1,prepaid,1\n5,649,55,0,prepaid,0\n35,389,56,1,postpaid,1\n20,209,19,0,prepaid,0\n12,659,28,1,prepaid,0\n49,769,34,0,postpaid,0\n8,1079,34,1,prepaid,1\n67,1079,51,0,postpaid,0\n42,659,47,1,prepaid,0\n47,359,38,3,postpaid,1\n42,1129,60,1,postpaid,0\n55,499,36,0,prepaid,0\n31,939,17,0,prepaid,0\n46,389,58,0,postpaid,1\n30,539,2,1,prepaid,0\n18,839,12,0,prepaid,1\n2,579,54,2,postpaid,1\n44,999,12,0,postpaid,1\n9,369,6,0,prepaid,0\n70,359,29,2,prepaid,0\n15,1139,17,0,prepaid,1\n5,779,46,0,postpaid,0\n42,519,18,1,postpaid,0\n5,469,21,0,postpaid,0\n8,989,44,2,postpaid,0\n71,699,32,0,postpaid,0\n11,209,25,0,prepaid,1\n21,349,25,1,postpaid,0\n34,539,16,2,prepaid,0\n22,969,48,2,prepaid,0\n43,1109,50,0,prepaid,0\n63,669,17,4,prepaid,0\n47,709,3,1,postpaid,1\n24,329,19,0,prepaid,0\n64,349,35,1,prepaid,0\n46,739,21,3,prepaid,1\n40,359,18,2,prepaid,0\n38,619,17,0,prepaid,0\n54,359,50,1,prepaid,1\n29,199,30,1,prepaid,1\n70,1199,30,0,postpaid,0\n64,949,29,1,prepaid,0\n4,799,39,1,prepaid,0\n45,859,56,2,prepaid,0\n66,1059,46,0,prepaid,0\n38,169,44,1,postpaid,1\n52,559,44,0,prepaid,0\n8,159,7,0,postpaid,0\n9,469,8,2,postpaid,0\n15,1129,52,2,prepaid,0\n53,869,28,2,prepaid,0\n2,849,55,1,postpaid,0\n55,729,60,0,prepaid,0\n16,189,43,0,prepaid,1\n62,1119,10,1,prepaid,1\n6,479,32,0,postpaid,0\n10,249,39,0,postpaid,1\n34,459,42,1,prepaid,0\n48,369,19,0,prepaid,0\n40,859,31,1,prepaid,0\n7,1069,52,0,postpaid,0\n4,269,54,2,prepaid,1\n62,359,43,0,prepaid,0\n31,169,52,1,prepaid,1\n39,689,39,0,postpaid,0\n15,1089,47,1,postpaid,0\n59,1149,46,0,postpaid,0\n43,719,11,0,prepaid,0\n24,679,6,0,prepaid,1\n31,1179,7,1,postpaid,1\n33,919,43,0,prepaid,0\n47,169,34,0,postpaid,0\n21,539,59,1,prepaid,1\n38,489,1,1,postpaid,0\n26,379,14,0,prepaid,0\n54,1139,59,0,prepaid,0\n22,179,40,0,prepaid,1\n51,509,34,1,prepaid,0\n38,1039,56,2,prepaid,0\n38,569,38,0,postpaid,0\n8,319,47,1,postpaid,1\n33,429,10,0,prepaid,0\n64,369,32,1,postpaid,0\n7,1079,32,3,prepaid,1\n25,649,56,1,postpaid,1\n15,379,38,1,postpaid,1\n66,179,48,2,postpaid,1\n14,1179,26,1,prepaid,1\n13,779,15,1,prepaid,0\n19,1199,10,0,prepaid,1\n4,659,32,1,prepaid,0\n18,1159,59,1,postpaid,0\n9,969,14,0,postpaid,1\n18,659,9,1,prepaid,0\n20,469,43,1,postpaid,1\n20,1079,60,2,postpaid,0\n50,419,41,3,prepaid,1\n12,539,28,1,prepaid,0\n26,329,41,1,prepaid,1\n53,189,54,0,postpaid,1\n42,269,19,1,prepaid,0\n2,439,17,1,prepaid,0\n20,339,43,1,postpaid,1\n64,829,9,1,prepaid,0\n42,699,11,1,prepaid,0\n20,969,41,0,postpaid,0\n26,349,46,1,prepaid,1\n57,889,17,1,prepaid,0\n36,369,11,1,prepaid,0\n18,199,59,1,postpaid,1\n7,989,10,1,prepaid,1\n29,599,4,2,prepaid,1\n22,519,31,2,prepaid,0\n59,629,53,1,prepaid,0\n52,1009,23,1,prepaid,1\n65,259,48,1,postpaid,1\n2,1099,42,0,postpaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The churn pattern is a band around a fair bill, so the RBF kernel beats the straight line on new customers: best: rbf C 1 gamma 1, test F1: 0.27."
+    },
+    {
+     "test": 1,
+     "why": "The churn pattern is a band around a fair bill, so the RBF kernel beats the straight line on new customers: best: rbf C 10 gamma 0.1, test F1: 0.56."
+    },
+    {
+     "test": 2,
+     "why": "The churn pattern is a band around a fair bill, so the RBF kernel beats the straight line on new customers: best: rbf C 1 gamma 1, test F1: 0.67."
+    }
+   ],
+   "hints": {
+    "idea": "The kernel goes in the same ColumnTransformer and Pipeline as before (2.6); only the SVC changes. Compare everything on validation F1.",
+    "approach": "Make a list of (label, svc) pairs: (\"linear C 1 gamma -\", SVC(kernel=\"linear\", C=1)), then (f\"rbf C {C} gamma {g}\", SVC(kernel=\"rbf\", C=C, gamma=g)). A function make(svc) builds a fresh ColumnTransformer and Pipeline.",
+    "outline": "for label, svc in pairs: model = make(svc).fit(X_train, y_train); f = ...; print(f\"{label}: validation F1 {f:.2f}\"); keep the first best (label, svc). print best; refit; print test F1."
+   },
+   "tutorial": {
+    "steps": [
+     "The starter splits 60/20/20.",
+     "Write make(svc) that returns the Pipeline with a fresh ColumnTransformer.",
+     "List the linear model and the four RBF pairs with their labels.",
+     "Fit each on the training rows and print its validation F1; keep the first best.",
+     "Refit the best on the training rows and print its test F1."
+    ],
+    "why": "F1 judges how well churners are caught without bothering loyal customers (6.3). The kernel lets the model see a band of risky bills that no single straight line can cut out."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics import f1_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\nfrom sklearn.svm import SVC\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn.drop(columns=\"churned\")\ny = churn[\"churned\"]\nX_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)\nX_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42, stratify=y_rest)\n\n\ndef make(svc):\n    pre = ColumnTransformer([\n        (\"num\", StandardScaler(), [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]),\n        (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n    ])\n    return Pipeline([(\"prep\", pre), (\"svm\", svc)])\n\n\npairs = [(\"linear C 1 gamma -\", SVC(kernel=\"linear\", C=1))]\nfor C in [1, 10]:\n    for g in [0.1, 1]:\n        pairs.append((f\"rbf C {C} gamma {g}\", SVC(kernel=\"rbf\", C=C, gamma=g)))\nbest_label, best_svc, best = None, None, -1\nfor label, svc in pairs:\n    model = make(svc).fit(X_train, y_train)\n    f = f1_score(y_val, model.predict(X_val), zero_division=0)\n    print(f\"{label}: validation F1 {f:.2f}\")\n    if f > best:\n        best_label, best_svc, best = label, svc, f\nprint(\"best:\", best_label)\nmodel = make(best_svc).fit(X_train, y_train)\nprint(f\"test F1: {f1_score(y_test, model.predict(X_test), zero_division=0):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics import f1_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\nfrom sklearn.svm import SVC\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn.drop(columns=\"churned\")\ny = churn[\"churned\"]\nX_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)\nX_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42, stratify=y_rest)\n# try the linear SVC and the four RBF pairs on the validation rows, then test the best once\n"
+   },
+   "mistake": {
+    "text": "Passing the plan column straight to the SVC.",
+    "why": "prepaid and postpaid are text; the SVC needs numbers. One-hot encode them in the ColumnTransformer."
+   }
+  },
+  {
+   "id": "ml-8-3-q10",
+   "display": "8.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The kernel prediction by hand",
+   "prompt": "loans.csv has the columns age, credit_score and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here very young and older borrowers need a higher credit score to be safe, so the boundary is a curve.\nUse X = loans[[\"age\", \"credit_score\"]], y = loans[\"defaulted\"] and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", gamma=0.5))]) on all the rows. The input is n, then n applicants as age and credit score (the starter reads them into new).\nA kernel SVM scores a row zn as f = sum over support vectors of dual_coef_ times exp(-gamma * squared distance to the support vector) + intercept_. With svm = model.named_steps[\"svm\"]: the support vectors are svm.support_vectors_ (already scaled), the weights svm.dual_coef_[0], b = svm.intercept_[0], gamma = 0.5.\nFor each applicant scale it with model.named_steps[\"scale\"], work out f by hand, and print <age> <score>: by hand <f> sklearn <model.decision_function of that row> <defaults if f above 0 else pays>, both f values with exactly 2 decimals and age and score as whole numbers.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,credit_score,defaulted\n34,704,0\n41,624,1\n46,789,0\n30,660,1\n31,726,0\n23,799,0\n48,552,1\n40,822,0\n40,774,0\n48,783,0\n22,605,1\n31,579,1\n52,602,1\n41,673,0\n51,626,1\n34,841,0\n51,619,1\n40,773,0\n36,819,0\n47,621,1\n38,694,0\n35,618,1\n57,716,1\n40,709,0\n58,758,1\n49,809,0\n51,706,0\n52,660,1\n43,696,0\n26,590,1\n39,621,0\n34,782,0\n47,658,0\n55,805,0\n57,709,1\n38,704,0\n30,625,1\n26,760,0\n56,739,1\n25,617,1\n"
+   },
+   "tests": [
+    {
+     "in": "2\n25 700\n40 700\n",
+     "out": "25 700: by hand -0.09 sklearn -0.09 pays\n40 700: by hand -1.19 sklearn -1.19 pays",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n34,704,0\n41,624,1\n46,789,0\n30,660,1\n31,726,0\n23,799,0\n48,552,1\n40,822,0\n40,774,0\n48,783,0\n22,605,1\n31,579,1\n52,602,1\n41,673,0\n51,626,1\n34,841,0\n51,619,1\n40,773,0\n36,819,0\n47,621,1\n38,694,0\n35,618,1\n57,716,1\n40,709,0\n58,758,1\n49,809,0\n51,706,0\n52,660,1\n43,696,0\n26,590,1\n39,621,0\n34,782,0\n47,658,0\n55,805,0\n57,709,1\n38,704,0\n30,625,1\n26,760,0\n56,739,1\n25,617,1\n"
+     }
+    },
+    {
+     "in": "1\n55 640\n",
+     "out": "55 640: by hand 1.18 sklearn 1.18 defaults",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n34,704,0\n41,624,1\n46,789,0\n30,660,1\n31,726,0\n23,799,0\n48,552,1\n40,822,0\n40,774,0\n48,783,0\n22,605,1\n31,579,1\n52,602,1\n41,673,0\n51,626,1\n34,841,0\n51,619,1\n40,773,0\n36,819,0\n47,621,1\n38,694,0\n35,618,1\n57,716,1\n40,709,0\n58,758,1\n49,809,0\n51,706,0\n52,660,1\n43,696,0\n26,590,1\n39,621,0\n34,782,0\n47,658,0\n55,805,0\n57,709,1\n38,704,0\n30,625,1\n26,760,0\n56,739,1\n25,617,1\n"
+     }
+    },
+    {
+     "in": "3\n30 780\n45 610\n22 650\n",
+     "out": "30 780: by hand -1.23 sklearn -1.23 pays\n45 610: by hand 0.86 sklearn 0.86 defaults\n22 650: by hand 0.86 sklearn 0.86 defaults",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n34,719,0\n46,601,1\n33,741,0\n57,727,1\n38,671,0\n53,557,1\n25,736,1\n33,840,0\n43,693,0\n40,741,0\n57,696,1\n33,711,0\n34,571,1\n31,836,0\n31,669,0\n58,700,1\n44,736,0\n53,578,1\n53,838,0\n30,587,1\n58,846,0\n55,839,0\n44,758,0\n29,688,1\n23,799,0\n23,791,1\n55,570,1\n54,845,0\n22,567,1\n24,792,0\n28,702,1\n40,774,0\n31,715,0\n23,597,1\n36,843,0\n40,602,1\n51,580,1\n47,602,1\n27,831,0\n23,585,1\n51,806,0\n30,597,1\n22,631,1\n29,589,1\n28,567,1\n29,578,1\n30,573,1\n42,728,0\n55,653,1\n57,570,1\n"
+     }
+    },
+    {
+     "in": "2\n38 690\n57 760\n",
+     "out": "38 690: by hand -1.14 sklearn -1.14 pays\n57 760: by hand -0.46 sklearn -0.46 pays",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n40,679,0\n40,676,0\n30,796,0\n38,685,0\n55,832,0\n37,692,0\n26,714,1\n45,600,1\n26,718,1\n28,746,0\n23,721,1\n55,680,1\n48,685,0\n40,839,0\n38,589,1\n28,687,1\n45,699,0\n26,567,1\n44,664,0\n54,791,0\n51,615,1\n38,567,1\n26,598,1\n51,840,0\n31,796,0\n23,623,1\n53,734,0\n28,666,1\n56,620,1\n29,760,0\n35,773,0\n36,633,1\n27,768,0\n50,717,0\n33,690,0\n47,651,1\n22,588,1\n48,677,0\n26,694,1\n44,613,1\n27,674,1\n42,609,1\n53,733,0\n46,558,1\n23,589,1\n57,746,1\n42,576,1\n40,705,0\n28,757,0\n38,562,1\n24,642,1\n37,629,1\n57,766,1\n29,788,0\n25,720,1\n49,730,0\n34,767,0\n40,817,0\n48,665,1\n44,613,1\n"
+     }
+    },
+    {
+     "in": "2\n50 700\n28 820\n",
+     "out": "50 700: by hand 0.26 sklearn 0.26 defaults\n28 820: by hand -1.12 sklearn -1.12 pays",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n34,659,0\n31,805,0\n58,823,0\n36,789,0\n30,659,1\n23,650,1\n41,584,1\n30,840,0\n43,737,0\n39,665,0\n47,699,0\n38,608,1\n39,707,0\n44,596,1\n30,583,1\n56,803,0\n51,823,0\n42,847,0\n58,736,1\n56,682,1\n45,638,0\n58,798,1\n39,708,0\n38,587,1\n31,728,0\n40,704,0\n24,817,0\n52,653,1\n55,689,1\n43,604,1\n57,735,1\n28,718,0\n36,755,0\n31,623,1\n39,847,0\n26,811,0\n"
+     }
+    },
+    {
+     "in": "3\n24 760\n41 640\n35 720\n",
+     "out": "24 760: by hand -0.72 sklearn -0.72 pays\n41 640: by hand 0.67 sklearn 0.67 defaults\n35 720: by hand -1.20 sklearn -1.20 pays",
+     "files": {
+      "loans.csv": "age,credit_score,defaulted\n47,730,0\n22,732,1\n27,778,0\n31,769,0\n30,646,1\n47,574,1\n31,760,0\n55,791,0\n48,844,0\n50,672,1\n50,769,0\n39,572,1\n35,600,1\n36,617,1\n57,784,0\n30,735,0\n40,670,0\n37,576,1\n38,717,0\n27,695,1\n30,551,1\n28,727,0\n42,589,1\n49,819,0\n43,687,0\n46,742,0\n44,660,1\n52,677,1\n36,742,0\n54,734,0\n37,707,0\n28,794,0\n53,635,1\n45,798,0\n47,744,0\n41,748,0\n29,806,0\n32,665,1\n42,617,1\n49,657,0\n34,562,1\n48,591,1\n32,756,0\n52,699,1\n40,818,0\n40,649,1\n42,586,1\n55,611,1\n26,733,0\n48,605,1\n51,752,0\n43,584,1\n36,694,0\n56,558,1\n43,637,0\n45,675,1\n29,782,0\n33,557,1\n49,751,0\n31,662,1\n54,808,0\n24,794,0\n31,849,0\n50,635,1\n54,622,1\n26,671,1\n32,784,0\n51,777,0\n45,682,0\n44,656,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The prediction is a weighted vote of the support vectors, each weighted by how similar it is to the applicant; by hand and sklearn agree: 25 700: by hand -0.09 sklearn -0.09 pays, 40 700: by hand -1.19 sklearn -1.19 pays."
+    },
+    {
+     "test": 1,
+     "why": "The prediction is a weighted vote of the support vectors, each weighted by how similar it is to the applicant; by hand and sklearn agree: 55 640: by hand 1.18 sklearn 1.18 defaults."
+    },
+    {
+     "test": 2,
+     "why": "The prediction is a weighted vote of the support vectors, each weighted by how similar it is to the applicant; by hand and sklearn agree: 30 780: by hand -1.23 sklearn -1.23 pays, 45 610: by hand 0.86 sklearn 0.86 defaults, 22 650: by hand 0.86 sklearn 0.86 defaults."
+    }
+   ],
+   "hints": {
+    "idea": "This is the kernel trick at work: the SVM never makes new columns; it adds up similarities to its support vectors.",
+    "approach": "zn = model.named_steps[\"scale\"].transform(new); for each row: k = np.exp(-0.5 * ((svm.support_vectors_ - z) ** 2).sum(axis=1)); f = svm.dual_coef_[0] @ k + svm.intercept_[0].",
+    "outline": "fit; svm; zn; sk = model.decision_function(new); for i in range(n): k; f; print(f\"{int(age)} {int(score)}: by hand {f:.2f} sklearn {sk[i]:.2f} {side}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the RBF Pipeline on all rows.",
+     "Take support_vectors_, dual_coef_[0] and intercept_[0] from the SVC.",
+     "Scale the new rows with the fitted scaler.",
+     "For each, work out the similarity to every support vector and the weighted sum plus b.",
+     "Print your f next to decision_function and the side."
+    ],
+    "why": "dual_coef_ holds one weight per support vector (its label times how much it counts). Only support vectors enter the sum, which is why the model stays small even when the training data is big."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nn = int(input())\nnew = pd.DataFrame([[float(v) for v in input().split()] for _ in range(n)], columns=[\"age\", \"credit_score\"])\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", gamma=0.5))])\nmodel.fit(X, y)\nsvm = model.named_steps[\"svm\"]\nzn = model.named_steps[\"scale\"].transform(new)\nsk = model.decision_function(new)\nfor i, z in enumerate(zn):\n    k = np.exp(-0.5 * ((svm.support_vectors_ - z) ** 2).sum(axis=1))\n    f = svm.dual_coef_[0] @ k + svm.intercept_[0]\n    age, score = new.iloc[i]\n    print(f\"{int(age)} {int(score)}: by hand {f:.2f} sklearn {sk[i]:.2f} {'defaults' if f > 0 else 'pays'}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nn = int(input())\nnew = pd.DataFrame([[float(v) for v in input().split()] for _ in range(n)], columns=[\"age\", \"credit_score\"])\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", gamma=0.5))])\nmodel.fit(X, y)\n# score each applicant by hand from the support vectors, and compare with decision_function\n"
+   },
+   "mistake": {
+    "text": "Measuring the distance from the raw applicant to support_vectors_.",
+    "why": "The support vectors are stored after scaling, because the SVC only saw scaled rows. Scale the applicant with the same scaler first."
+   }
+  },
+  {
+   "id": "ml-8-3-q11",
+   "display": "Assignment 8.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A curved loan screen, tuned and compared",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = did not pay back). Some rows are copies and some have no income. The boundary is curved.\n1. Drop the duplicates, then the rows with a missing value. Print rows after cleaning: <count>.\n2. X = loans[[\"age\", \"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]. Split 60/20/20: train_test_split(X, y, test_size=0.4, random_state=42, stratify=y), then the 40 percent part with test_size=0.5, random_state=42, stratify on its labels.\n3. For C in 1, 10 (outer) and gamma in 0.1, 1 (inner) fit StandardScaler then SVC(kernel=\"rbf\", C=C, gamma=gamma) in a Pipeline on the training rows and print C <C> gamma <g>: validation accuracy <a, exactly 2 decimals>. Print best: C <C> gamma <g> (the first highest).\n4. Fit the best pair and a linear one (SVC(kernel=\"linear\", C=1)) on the training rows. For each (rbf first) print <rbf or linear>: test accuracy <a> AUC <auc from decision_function>, exactly 2 decimals.\n5. The input is n, then n applicants as age, credit score and income. For each print <age> <score>: <defaults or pays> from the best RBF model (whole numbers for age and score).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,4.0,20.8,627,24,1\n45,13.0,10.2,770,0,0\n23,8.3,25.0,777,2,1\n41,5.5,17.5,781,16,0\n37,17.2,20.1,694,8,0\n56,4.9,12.1,610,8,1\n45,12.0,23.5,696,18,0\n38,17.0,13.3,837,6,0\n35,10.7,20.3,557,14,1\n39,7.5,18.4,808,10,0\n58,24.0,1.7,675,7,1\n37,17.6,2.1,760,6,0\n52,11.9,14.7,830,1,0\n30,22.3,9.3,723,2,0\n43,10.7,7.7,788,3,0\n41,7.2,20.4,826,18,0\n29,12.5,25.6,773,8,0\n41,12.5,5.0,727,7,0\n25,18.3,9.7,567,3,1\n31,10.8,4.0,697,6,0\n25,14.8,16.5,574,4,1\n25,12.4,4.1,778,4,0\n30,15.6,24.2,615,9,1\n55,11.9,22.5,701,23,1\n46,15.5,20.0,776,19,0\n22,14.8,4.3,792,1,0\n38,24.3,7.2,723,13,0\n33,16.8,19.5,577,12,1\n54,9.6,13.0,712,11,1\n32,6.0,15.0,713,11,0\n29,9.4,10.9,603,8,1\n42,25.0,14.6,748,8,0\n35,17.2,2.3,639,2,1\n27,19.8,18.9,550,6,1\n32,15.0,23.7,572,7,1\n39,7.5,18.4,808,10,0\n54,23.1,26.9,601,5,1\n52,12.8,26.5,837,29,0\n48,10.0,21.2,814,23,0\n37,9.5,24.8,720,16,0\n23,10.6,26.5,709,2,1\n34,12.6,19.7,831,13,0\n51,6.9,26.8,845,27,0\n44,16.2,27.3,565,23,1\n35,24.0,25.4,616,14,1\n34,12.0,3.9,628,2,1\n37,16.6,26.9,650,16,0\n35,12.7,3.3,654,4,0\n36,12.0,9.5,815,15,0\n55,7.1,26.8,702,19,1\n58,10.0,18.7,588,4,1\n54,20.5,5.6,753,25,0\n27,9.9,22.1,619,6,1\n51,5.2,23.9,707,15,0\n38,17.2,27.6,578,9,1\n30,21.8,15.8,659,9,1\n50,22.2,17.1,799,19,0\n49,22.5,5.3,725,22,0\n41,13.2,8.6,816,14,0\n55,10.0,29.7,720,27,1\n43,14.8,18.7,716,7,0\n54,12.2,10.6,640,18,1\n47,24.9,10.9,681,18,0\n51,20.2,18.1,600,7,1\n45,15.0,27.6,581,24,1\n43,16.5,5.8,582,22,1\n39,17.1,29.1,801,18,0\n32,24.7,8.7,663,11,1\n54,11.6,23.6,809,21,0\n37,4.8,22.2,647,16,1\n40,17.5,29.8,703,12,0\n56,25.0,16.0,648,9,1\n29,19.9,21.2,600,8,1\n53,12.0,5.8,652,7,1\n40,19.9,27.1,664,8,0\n55,10.5,2.9,687,27,1\n48,3.8,29.2,651,2,1\n24,17.7,3.6,753,3,1\n56,6.8,26.4,787,15,0\n46,22.3,8.1,744,21,0\n58,9.6,9.6,624,28,1\n37,3.7,23.1,582,16,1\n52,12.2,14.7,787,4,0\n43,17.8,22.6,602,16,1\n24,15.4,3.8,822,3,0\n46,5.4,13.5,791,23,0\n39,4.6,7.6,845,18,0\n22,23.3,9.9,827,1,0\n58,12.8,22.5,614,8,1\n41,8.7,28.3,772,13,0\n52,16.3,5.0,762,19,0\n41,,28.2,807,20,0\n43,23.5,3.5,718,17,0\n54,24.0,25.2,670,5,1\n45,13.3,25.4,602,1,1\n32,10.0,27.1,847,1,0\n35,12.9,29.8,598,6,1\n42,24.4,16.1,770,2,0\n22,4.9,21.9,815,1,0\n34,20.3,29.6,720,0,0\n37,8.1,3.1,678,2,0\n43,21.4,9.9,651,1,0\n42,18.1,9.0,725,13,0\n42,23.8,21.3,723,15,0\n24,21.8,14.8,738,3,1\n31,6.6,7.9,681,10,1\n25,10.2,22.0,737,4,1\n22,12.3,24.8,759,1,1\n49,3.6,3.2,673,17,1\n45,6.8,9.9,648,5,1\n23,7.4,24.8,552,2,1\n22,15.5,12.3,848,1,0\n55,,22.5,701,23,1\n45,14.1,16.5,793,19,0\n35,,1.6,619,14,1\n29,14.5,18.1,759,8,0\n48,8.8,19.1,751,24,0\n39,5.7,26.2,813,8,0\n58,6.5,5.1,706,12,1\n24,17.9,28.3,692,3,1\n45,12.2,20.9,754,24,0\n48,15.5,14.1,577,3,1\n47,18.9,12.5,727,5,0\n39,8.9,1.8,696,10,0\n37,21.5,3.3,836,16,0\n51,11.7,29.9,849,15,0\n29,11.7,29.2,602,8,1\n26,17.8,23.4,662,5,1\n58,14.7,28.5,644,1,1\n46,10.6,12.9,786,17,0\n42,24.9,7.5,847,7,0\n52,16.3,19.4,709,25,0\n54,20.4,14.2,768,26,0\n41,6.0,21.8,629,20,0\n50,3.3,21.6,832,12,0\n34,15.1,21.5,700,13,0\n37,6.6,4.5,729,16,0\n25,10.9,27.6,773,4,0\n28,9.8,7.2,847,7,0\n34,19.7,6.5,695,13,0\n54,9.6,13.0,712,11,1\n46,15.5,20.0,776,19,0\n42,11.7,11.5,770,11,0\n55,5.3,6.5,609,28,1\n32,11.1,14.7,823,7,0\n45,15.2,11.9,824,6,0\n56,19.2,27.6,823,1,0\n27,8.8,26.6,793,6,0\n43,20.7,20.1,814,14,0\n30,22.4,12.4,795,0,0\n54,16.7,12.4,771,5,0\n32,21.2,15.5,646,11,1\n44,18.5,19.0,628,8,1\n56,17.4,2.2,721,25,1\n51,24.8,13.7,773,18,0\n55,18.8,12.4,695,11,1\n32,9.6,9.8,707,11,0\n38,15.1,28.5,828,17,0\n47,22.1,27.1,670,10,0\n32,3.0,10.8,572,11,1\n47,12.9,7.4,615,10,1\n23,22.7,26.8,654,2,1\n26,4.1,4.7,725,5,1\n34,24.5,24.1,662,13,0\n"
+   },
+   "tests": [
+    {
+     "in": "2\n23 700 8.0\n40 700 12.0\n",
+     "out": "rows after cleaning: 158\nC 1 gamma 0.1: validation accuracy 0.94\nC 1 gamma 1: validation accuracy 0.97\nC 10 gamma 0.1: validation accuracy 0.97\nC 10 gamma 1: validation accuracy 0.97\nbest: C 1 gamma 1\nrbf: test accuracy 0.88 AUC 0.96\nlinear: test accuracy 0.84 AUC 0.94\n23 700: defaults\n40 700: pays",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,4.0,20.8,627,24,1\n45,13.0,10.2,770,0,0\n23,8.3,25.0,777,2,1\n41,5.5,17.5,781,16,0\n37,17.2,20.1,694,8,0\n56,4.9,12.1,610,8,1\n45,12.0,23.5,696,18,0\n38,17.0,13.3,837,6,0\n35,10.7,20.3,557,14,1\n39,7.5,18.4,808,10,0\n58,24.0,1.7,675,7,1\n37,17.6,2.1,760,6,0\n52,11.9,14.7,830,1,0\n30,22.3,9.3,723,2,0\n43,10.7,7.7,788,3,0\n41,7.2,20.4,826,18,0\n29,12.5,25.6,773,8,0\n41,12.5,5.0,727,7,0\n25,18.3,9.7,567,3,1\n31,10.8,4.0,697,6,0\n25,14.8,16.5,574,4,1\n25,12.4,4.1,778,4,0\n30,15.6,24.2,615,9,1\n55,11.9,22.5,701,23,1\n46,15.5,20.0,776,19,0\n22,14.8,4.3,792,1,0\n38,24.3,7.2,723,13,0\n33,16.8,19.5,577,12,1\n54,9.6,13.0,712,11,1\n32,6.0,15.0,713,11,0\n29,9.4,10.9,603,8,1\n42,25.0,14.6,748,8,0\n35,17.2,2.3,639,2,1\n27,19.8,18.9,550,6,1\n32,15.0,23.7,572,7,1\n39,7.5,18.4,808,10,0\n54,23.1,26.9,601,5,1\n52,12.8,26.5,837,29,0\n48,10.0,21.2,814,23,0\n37,9.5,24.8,720,16,0\n23,10.6,26.5,709,2,1\n34,12.6,19.7,831,13,0\n51,6.9,26.8,845,27,0\n44,16.2,27.3,565,23,1\n35,24.0,25.4,616,14,1\n34,12.0,3.9,628,2,1\n37,16.6,26.9,650,16,0\n35,12.7,3.3,654,4,0\n36,12.0,9.5,815,15,0\n55,7.1,26.8,702,19,1\n58,10.0,18.7,588,4,1\n54,20.5,5.6,753,25,0\n27,9.9,22.1,619,6,1\n51,5.2,23.9,707,15,0\n38,17.2,27.6,578,9,1\n30,21.8,15.8,659,9,1\n50,22.2,17.1,799,19,0\n49,22.5,5.3,725,22,0\n41,13.2,8.6,816,14,0\n55,10.0,29.7,720,27,1\n43,14.8,18.7,716,7,0\n54,12.2,10.6,640,18,1\n47,24.9,10.9,681,18,0\n51,20.2,18.1,600,7,1\n45,15.0,27.6,581,24,1\n43,16.5,5.8,582,22,1\n39,17.1,29.1,801,18,0\n32,24.7,8.7,663,11,1\n54,11.6,23.6,809,21,0\n37,4.8,22.2,647,16,1\n40,17.5,29.8,703,12,0\n56,25.0,16.0,648,9,1\n29,19.9,21.2,600,8,1\n53,12.0,5.8,652,7,1\n40,19.9,27.1,664,8,0\n55,10.5,2.9,687,27,1\n48,3.8,29.2,651,2,1\n24,17.7,3.6,753,3,1\n56,6.8,26.4,787,15,0\n46,22.3,8.1,744,21,0\n58,9.6,9.6,624,28,1\n37,3.7,23.1,582,16,1\n52,12.2,14.7,787,4,0\n43,17.8,22.6,602,16,1\n24,15.4,3.8,822,3,0\n46,5.4,13.5,791,23,0\n39,4.6,7.6,845,18,0\n22,23.3,9.9,827,1,0\n58,12.8,22.5,614,8,1\n41,8.7,28.3,772,13,0\n52,16.3,5.0,762,19,0\n41,,28.2,807,20,0\n43,23.5,3.5,718,17,0\n54,24.0,25.2,670,5,1\n45,13.3,25.4,602,1,1\n32,10.0,27.1,847,1,0\n35,12.9,29.8,598,6,1\n42,24.4,16.1,770,2,0\n22,4.9,21.9,815,1,0\n34,20.3,29.6,720,0,0\n37,8.1,3.1,678,2,0\n43,21.4,9.9,651,1,0\n42,18.1,9.0,725,13,0\n42,23.8,21.3,723,15,0\n24,21.8,14.8,738,3,1\n31,6.6,7.9,681,10,1\n25,10.2,22.0,737,4,1\n22,12.3,24.8,759,1,1\n49,3.6,3.2,673,17,1\n45,6.8,9.9,648,5,1\n23,7.4,24.8,552,2,1\n22,15.5,12.3,848,1,0\n55,,22.5,701,23,1\n45,14.1,16.5,793,19,0\n35,,1.6,619,14,1\n29,14.5,18.1,759,8,0\n48,8.8,19.1,751,24,0\n39,5.7,26.2,813,8,0\n58,6.5,5.1,706,12,1\n24,17.9,28.3,692,3,1\n45,12.2,20.9,754,24,0\n48,15.5,14.1,577,3,1\n47,18.9,12.5,727,5,0\n39,8.9,1.8,696,10,0\n37,21.5,3.3,836,16,0\n51,11.7,29.9,849,15,0\n29,11.7,29.2,602,8,1\n26,17.8,23.4,662,5,1\n58,14.7,28.5,644,1,1\n46,10.6,12.9,786,17,0\n42,24.9,7.5,847,7,0\n52,16.3,19.4,709,25,0\n54,20.4,14.2,768,26,0\n41,6.0,21.8,629,20,0\n50,3.3,21.6,832,12,0\n34,15.1,21.5,700,13,0\n37,6.6,4.5,729,16,0\n25,10.9,27.6,773,4,0\n28,9.8,7.2,847,7,0\n34,19.7,6.5,695,13,0\n54,9.6,13.0,712,11,1\n46,15.5,20.0,776,19,0\n42,11.7,11.5,770,11,0\n55,5.3,6.5,609,28,1\n32,11.1,14.7,823,7,0\n45,15.2,11.9,824,6,0\n56,19.2,27.6,823,1,0\n27,8.8,26.6,793,6,0\n43,20.7,20.1,814,14,0\n30,22.4,12.4,795,0,0\n54,16.7,12.4,771,5,0\n32,21.2,15.5,646,11,1\n44,18.5,19.0,628,8,1\n56,17.4,2.2,721,25,1\n51,24.8,13.7,773,18,0\n55,18.8,12.4,695,11,1\n32,9.6,9.8,707,11,0\n38,15.1,28.5,828,17,0\n47,22.1,27.1,670,10,0\n32,3.0,10.8,572,11,1\n47,12.9,7.4,615,10,1\n23,22.7,26.8,654,2,1\n26,4.1,4.7,725,5,1\n34,24.5,24.1,662,13,0\n"
+     }
+    },
+    {
+     "in": "3\n57 720 15.0\n35 640 9.0\n45 800 20.0\n",
+     "out": "rows after cleaning: 177\nC 1 gamma 0.1: validation accuracy 0.86\nC 1 gamma 1: validation accuracy 0.91\nC 10 gamma 0.1: validation accuracy 0.91\nC 10 gamma 1: validation accuracy 0.91\nbest: C 1 gamma 1\nrbf: test accuracy 0.89 AUC 0.98\nlinear: test accuracy 0.72 AUC 0.85\n57 720: defaults\n35 640: defaults\n45 800: pays",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,16.3,2.9,767,16,0\n58,3.2,3.0,689,20,1\n56,6.0,9.6,597,8,1\n22,20.1,25.9,822,1,0\n51,18.3,20.0,625,20,1\n40,15.9,8.2,620,19,1\n38,6.7,25.4,737,17,0\n52,12.6,3.1,760,27,0\n39,3.7,7.5,798,11,0\n31,3.2,22.5,753,10,0\n39,13.6,7.4,693,15,0\n27,15.1,5.5,840,5,0\n49,23.4,18.6,703,25,0\n58,6.8,5.8,761,7,1\n27,5.1,13.2,739,5,0\n22,22.7,21.0,584,1,1\n25,21.2,14.8,699,4,1\n35,23.0,6.1,768,14,0\n25,18.2,25.9,827,0,0\n29,7.3,15.2,825,6,0\n32,7.7,1.4,814,0,0\n41,24.2,20.3,596,20,1\n31,19.7,24.7,800,10,0\n36,22.4,27.4,767,4,0\n29,6.1,19.0,709,8,0\n55,8.8,13.8,818,17,0\n47,14.7,24.8,768,6,0\n44,24.0,26.6,693,9,0\n49,7.2,15.4,723,22,0\n40,22.9,7.2,840,2,0\n29,16.8,11.4,682,6,1\n39,24.6,27.8,731,14,0\n25,23.9,17.6,708,4,1\n26,21.4,26.6,672,5,1\n29,18.2,14.3,663,1,1\n57,21.6,12.2,786,22,1\n36,20.5,20.1,569,15,1\n43,13.2,22.4,691,21,0\n22,4.5,9.7,694,1,1\n34,13.3,19.2,582,6,1\n40,16.4,16.7,660,16,0\n52,5.9,25.4,747,9,0\n39,19.5,15.4,591,18,1\n40,14.2,22.2,618,18,1\n40,21.2,23.4,588,19,1\n39,3.1,12.3,678,11,0\n32,21.3,12.8,595,9,1\n28,18.3,22.5,672,7,1\n57,22.9,21.0,630,23,1\n57,8.4,11.9,602,12,1\n51,19.1,23.7,794,18,0\n26,4.1,8.3,556,5,1\n57,15.6,7.5,614,14,1\n58,13.1,9.7,727,24,1\n28,18.3,19.9,738,7,0\n43,11.7,4.4,722,17,0\n56,8.3,9.0,843,10,0\n28,21.2,19.2,729,7,1\n57,3.1,17.5,600,25,1\n24,11.4,15.7,823,3,0\n54,21.0,27.0,557,11,1\n28,21.2,14.6,563,7,1\n37,24.3,2.9,564,16,1\n39,22.8,9.7,559,6,1\n57,21.4,11.8,719,10,1\n53,13.5,18.5,615,29,1\n35,16.8,6.3,651,2,0\n37,4.1,7.6,644,13,1\n51,18.4,10.1,785,23,0\n49,21.0,7.2,627,24,1\n45,14.6,8.8,713,24,0\n54,11.9,3.8,735,10,1\n41,18.0,11.3,614,6,1\n54,22.4,29.0,719,13,1\n34,20.6,16.9,801,0,0\n23,3.8,8.3,619,2,1\n37,14.8,11.4,797,16,0\n28,11.7,20.9,559,7,1\n52,13.5,2.1,715,17,0\n38,21.6,17.0,622,8,1\n40,18.8,24.6,633,15,1\n56,16.7,20.5,555,20,1\n39,16.7,7.0,840,13,0\n25,3.0,13.3,605,2,1\n53,25.0,11.6,785,21,0\n25,24.0,25.5,643,4,1\n56,17.5,4.7,739,12,1\n39,5.3,10.8,711,16,0\n38,22.1,22.2,581,17,1\n32,13.5,28.5,672,11,0\n27,12.8,6.7,837,6,0\n46,14.7,21.1,694,25,0\n33,8.6,20.7,583,12,1\n45,12.3,25.1,633,7,1\n40,12.0,27.1,630,19,1\n32,,4.3,665,4,1\n35,10.9,25.3,636,14,0\n35,24.4,11.6,601,14,1\n47,8.7,13.1,764,13,0\n37,17.5,2.0,647,16,0\n43,21.7,19.7,601,22,1\n29,15.8,7.8,819,8,0\n40,9.3,11.7,611,10,1\n40,6.0,29.6,838,12,0\n48,13.5,4.0,656,11,1\n22,9.4,28.9,726,1,1\n26,16.0,11.5,616,5,1\n29,4.2,4.4,664,8,1\n57,12.5,29.7,607,4,1\n53,14.7,22.5,831,3,0\n25,18.2,15.9,748,4,1\n52,18.4,19.8,590,18,1\n23,12.2,7.9,563,2,1\n58,4.9,17.6,815,0,0\n44,10.7,9.7,699,18,0\n45,21.2,27.5,665,5,0\n25,22.4,19.1,821,0,0\n27,19.3,15.0,640,6,1\n56,7.6,2.8,699,19,1\n42,23.9,10.3,573,13,1\n47,6.5,23.1,553,7,1\n40,14.7,6.3,755,18,0\n23,22.8,1.9,586,2,1\n39,10.1,7.8,749,3,0\n31,16.5,13.3,767,10,0\n27,19.7,23.0,657,6,1\n29,11.2,13.1,850,6,0\n23,18.0,9.2,600,2,1\n38,11.0,23.3,674,17,0\n28,8.8,21.6,748,7,0\n34,13.3,26.9,739,13,0\n29,9.7,10.1,654,7,1\n44,12.6,4.6,818,22,0\n40,24.9,26.3,744,19,0\n29,24.9,28.8,778,0,0\n32,17.3,26.5,764,11,0\n25,24.4,25.5,726,3,1\n49,12.7,5.7,754,19,0\n29,19.0,29.8,746,8,0\n54,11.3,17.7,561,14,1\n35,17.7,13.4,637,14,1\n36,15.0,19.0,674,3,0\n30,21.0,1.5,607,9,1\n50,19.5,9.9,664,16,1\n49,4.2,11.1,764,13,0\n57,23.8,11.5,722,19,1\n44,12.6,4.6,818,22,0\n35,9.8,7.6,565,12,1\n57,23.8,11.5,722,19,1\n40,14.6,10.6,756,15,0\n31,16.5,13.3,767,10,0\n42,23.3,21.4,828,5,0\n40,10.5,19.4,747,0,0\n45,21.7,22.6,804,13,0\n22,3.3,17.2,553,1,1\n32,5.3,21.4,661,11,1\n55,6.0,5.3,793,8,0\n53,5.2,12.6,647,4,1\n48,9.7,15.8,802,7,0\n38,7.9,28.6,799,17,0\n27,14.0,18.8,633,0,1\n45,3.4,18.3,737,0,0\n38,22.7,9.9,585,17,1\n32,11.0,9.4,581,11,1\n44,,25.1,747,18,0\n35,7.3,3.1,837,14,0\n57,10.3,4.3,641,14,1\n58,18.6,25.1,742,6,1\n56,11.1,25.8,846,6,0\n44,15.5,15.4,570,23,1\n28,25.0,16.6,814,7,0\n57,5.6,20.0,667,12,1\n39,14.2,6.4,720,18,0\n38,,5.3,714,16,0\n34,20.6,16.9,801,0,0\n28,12.4,26.8,746,7,0\n55,13.7,17.4,637,15,1\n32,23.4,12.3,828,8,0\n30,21.1,19.5,804,9,0\n47,18.1,25.3,672,11,0\n53,13.5,5.0,650,26,1\n56,8.3,9.0,843,10,0\n44,5.9,16.7,624,17,1\n46,22.1,7.4,834,19,0\n39,11.8,4.6,666,0,0\n"
+     }
+    },
+    {
+     "in": "1\n30 760 10.0\n",
+     "out": "rows after cleaning: 146\nC 1 gamma 0.1: validation accuracy 0.76\nC 1 gamma 1: validation accuracy 0.97\nC 10 gamma 0.1: validation accuracy 0.90\nC 10 gamma 1: validation accuracy 0.97\nbest: C 1 gamma 1\nrbf: test accuracy 0.87 AUC 0.96\nlinear: test accuracy 0.80 AUC 0.90\n30 760: pays",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n29,22.9,23.3,604,8,1\n42,5.7,21.9,804,21,0\n51,24.2,26.4,603,7,1\n43,13.7,24.7,755,22,0\n50,8.7,16.4,821,19,0\n55,23.5,23.3,839,23,0\n22,20.9,8.0,824,1,0\n44,5.3,9.6,560,21,1\n25,4.8,10.8,709,4,1\n40,17.1,1.5,658,19,0\n38,8.4,16.5,632,17,1\n26,17.0,19.5,810,5,0\n32,7.7,20.7,798,11,0\n51,21.2,5.7,552,27,1\n22,19.2,28.2,843,1,0\n22,20.9,8.0,824,1,0\n33,3.7,8.1,617,10,1\n43,7.8,18.9,634,12,1\n22,19.1,16.7,705,1,1\n34,5.8,1.7,639,13,1\n43,15.2,16.9,849,22,0\n37,3.6,10.5,845,3,0\n38,17.7,14.3,696,13,0\n41,24.2,14.0,816,20,0\n25,8.7,22.0,768,4,0\n56,10.3,7.6,573,27,1\n45,9.9,26.1,657,24,0\n46,7.5,29.0,737,23,0\n48,12.9,7.2,798,26,0\n47,8.0,18.9,676,10,0\n28,7.7,3.2,637,7,1\n34,24.1,12.2,616,13,1\n54,21.6,23.2,798,18,0\n47,23.4,13.2,604,26,1\n45,24.0,1.7,733,24,0\n31,20.8,14.4,621,5,1\n23,21.4,22.9,708,0,1\n33,8.8,12.4,729,7,0\n39,6.0,8.1,620,11,1\n24,9.9,17.4,709,3,1\n48,23.8,16.3,821,15,0\n50,24.9,24.4,785,9,0\n36,6.9,7.0,586,8,1\n56,18.7,22.0,810,22,0\n53,18.8,19.5,633,3,1\n43,7.2,2.8,720,18,0\n33,21.9,4.6,825,12,0\n43,4.4,26.5,844,3,0\n54,7.2,5.5,561,15,1\n31,8.7,18.7,682,2,1\n41,8.8,25.1,778,14,0\n51,22.5,2.4,665,0,1\n34,11.5,24.3,634,13,1\n51,7.9,26.4,690,29,1\n40,15.2,13.1,600,19,1\n42,6.6,4.4,686,21,0\n51,21.9,21.9,762,11,0\n29,15.0,23.9,798,8,0\n52,3.2,10.1,729,19,0\n45,23.8,19.0,578,24,1\n42,6.7,13.5,678,10,0\n52,21.7,9.5,762,8,0\n34,3.7,18.1,802,13,0\n28,4.0,11.9,745,2,0\n48,23.1,6.6,600,9,1\n31,19.2,10.6,593,10,1\n51,21.6,13.7,777,4,0\n42,16.7,3.4,609,14,1\n42,23.0,6.1,802,1,0\n56,15.0,18.7,802,0,0\n53,14.7,20.5,829,30,0\n58,8.6,17.6,827,9,0\n30,23.3,29.1,728,9,0\n47,16.8,11.0,826,23,0\n53,17.6,7.1,559,17,1\n30,23.6,29.8,677,9,0\n24,23.6,27.0,741,3,1\n43,8.6,22.2,579,6,1\n27,5.9,11.4,761,6,0\n58,20.1,23.1,672,22,1\n26,21.7,9.9,746,5,1\n34,16.6,18.2,575,13,1\n42,12.6,30.0,631,21,1\n33,23.5,13.3,790,12,0\n34,6.8,4.4,672,0,0\n46,22.9,20.9,710,12,0\n45,8.9,8.3,801,24,0\n56,21.2,6.3,708,21,1\n31,16.1,26.7,647,10,1\n42,,23.9,786,20,0\n32,14.3,25.2,623,11,1\n35,8.9,7.9,811,14,0\n30,4.7,12.7,710,9,0\n42,12.4,17.7,728,16,0\n54,13.7,6.1,752,1,0\n40,7.0,25.1,570,15,1\n26,18.9,6.9,839,5,0\n57,21.9,18.3,767,14,1\n24,20.4,8.6,819,3,0\n24,7.0,19.9,611,3,1\n23,22.4,4.4,767,2,1\n49,20.4,6.8,728,6,0\n34,,7.0,617,3,1\n24,23.4,25.3,723,3,1\n55,6.4,26.7,695,2,1\n25,3.1,19.4,712,4,1\n27,24.9,18.5,616,6,1\n56,4.1,19.7,615,6,1\n51,5.9,9.8,781,25,0\n35,17.2,1.9,626,14,1\n26,13.9,14.1,635,5,1\n49,14.0,7.1,583,24,1\n58,7.7,9.2,797,14,0\n22,13.2,24.8,784,1,1\n46,18.7,8.2,638,18,1\n30,14.7,22.2,698,9,0\n48,20.8,16.0,592,27,1\n53,17.2,24.0,822,5,0\n46,3.6,8.6,677,24,0\n58,20.1,23.1,672,22,1\n40,10.7,14.1,750,7,0\n45,3.1,17.4,797,24,0\n51,15.4,24.8,612,1,1\n32,,17.8,714,11,0\n43,17.3,24.2,781,22,0\n34,4.9,18.8,615,1,1\n36,14.6,22.9,672,12,0\n25,5.8,6.8,793,4,0\n27,12.9,26.2,617,6,1\n58,20.5,28.6,772,23,1\n46,10.2,8.5,826,13,0\n40,10.7,14.1,750,7,0\n36,20.3,4.4,555,15,1\n43,19.6,4.0,841,22,0\n39,10.7,2.8,637,18,1\n37,18.3,3.1,611,16,1\n22,7.2,14.4,575,1,1\n46,10.0,28.0,830,8,0\n25,4.2,14.3,595,4,1\n44,20.1,22.7,741,13,0\n28,16.2,26.1,843,7,0\n49,5.6,19.4,619,2,1\n42,7.5,26.5,601,4,1\n30,18.3,12.7,707,9,0\n26,13.7,14.6,765,0,0\n57,16.7,2.7,841,13,0\n34,,20.4,661,8,0\n23,5.2,29.6,636,2,1\n25,23.9,16.1,718,4,1\n38,24.6,11.0,693,4,0\n24,8.8,12.6,557,3,1\n39,9.1,26.9,687,18,0\n48,8.3,30.0,787,27,0\n"
+     }
+    },
+    {
+     "in": "2\n52 690 6.5\n38 610 14.0\n",
+     "out": "rows after cleaning: 198\nC 1 gamma 0.1: validation accuracy 0.90\nC 1 gamma 1: validation accuracy 0.88\nC 10 gamma 0.1: validation accuracy 0.90\nC 10 gamma 1: validation accuracy 0.90\nbest: C 1 gamma 0.1\nrbf: test accuracy 0.93 AUC 0.99\nlinear: test accuracy 0.90 AUC 0.96\n52 690: defaults\n38 610: defaults",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n29,13.2,28.4,572,8,1\n55,20.5,17.9,586,3,1\n51,16.1,11.1,573,7,1\n42,3.1,4.3,649,9,0\n26,17.9,7.9,638,5,1\n41,21.1,11.1,819,11,0\n42,16.4,15.5,605,13,1\n25,5.8,12.8,823,4,0\n24,5.0,7.6,822,3,0\n51,9.9,15.6,768,20,0\n36,19.4,23.8,832,0,0\n53,24.5,20.2,619,22,1\n51,16.3,2.5,791,24,0\n28,24.3,4.7,820,5,0\n55,11.9,27.9,731,28,1\n52,15.0,12.7,840,18,0\n51,11.0,22.8,789,0,0\n47,7.8,16.6,681,26,0\n30,9.6,8.2,823,7,0\n54,12.0,22.6,826,5,0\n48,17.8,27.2,688,21,0\n54,13.1,6.2,644,10,1\n33,3.9,2.3,559,12,1\n48,3.5,2.3,599,27,1\n54,4.6,24.6,730,1,1\n57,12.9,24.3,688,9,1\n32,20.3,8.9,601,0,1\n25,9.2,1.5,646,4,1\n37,8.6,8.1,610,13,1\n41,23.6,15.7,564,7,1\n28,3.5,18.0,738,7,0\n24,7.2,18.7,743,0,1\n53,15.4,24.0,683,22,1\n45,7.7,14.5,669,24,0\n36,14.8,19.5,615,14,1\n43,22.9,29.2,646,8,0\n29,3.3,16.0,703,8,0\n34,20.2,8.1,737,13,0\n45,21.1,3.8,600,3,1\n52,11.0,16.8,741,30,0\n51,20.3,14.1,633,8,1\n37,19.9,22.6,681,2,0\n40,22.8,17.7,602,19,1\n52,4.7,19.0,808,7,0\n22,14.5,29.2,822,1,0\n53,22.3,1.0,615,0,1\n34,8.5,6.7,578,8,1\n35,7.3,13.7,573,14,1\n36,16.4,20.5,768,11,0\n24,4.6,7.1,682,0,1\n31,8.2,18.2,819,5,0\n55,18.6,13.9,676,8,1\n47,17.6,17.0,690,12,0\n26,13.6,2.4,758,5,0\n46,4.7,3.0,802,3,0\n56,4.6,25.9,678,9,1\n53,4.5,26.1,622,25,1\n26,24.8,23.0,599,5,1\n41,21.6,8.0,600,0,1\n54,12.4,9.1,651,2,1\n51,15.3,8.6,648,29,1\n49,21.7,18.3,701,8,0\n31,12.7,21.7,832,4,0\n58,6.1,10.7,648,20,1\n33,23.7,25.6,788,8,0\n58,10.8,26.8,711,29,1\n28,22.2,27.4,551,7,1\n37,21.6,14.4,640,3,1\n57,8.7,4.4,634,25,1\n31,8.1,18.2,676,10,1\n50,7.7,3.7,669,7,1\n47,17.9,9.7,761,26,0\n23,19.2,26.0,686,2,1\n45,23.7,19.6,737,14,0\n27,16.9,24.0,603,6,1\n26,9.7,4.1,789,1,0\n52,6.1,11.4,846,26,0\n56,14.2,6.7,572,2,1\n56,19.1,24.6,832,22,0\n30,6.3,9.4,709,7,0\n44,9.5,29.5,621,7,1\n32,24.7,15.0,685,11,0\n51,21.9,24.3,801,1,0\n41,22.8,22.9,839,0,0\n51,13.0,18.2,571,26,1\n46,22.7,4.9,602,21,1\n51,5.5,6.7,821,8,0\n33,6.7,4.2,573,12,1\n49,17.4,9.2,764,28,0\n33,12.3,19.6,746,10,0\n46,3.9,18.9,553,9,1\n32,16.3,25.3,786,11,0\n37,8.6,8.1,610,13,1\n27,17.9,4.2,564,6,1\n22,21.1,1.7,613,1,1\n46,23.9,19.3,621,19,1\n46,24.4,1.6,760,8,0\n32,3.2,24.8,731,11,0\n45,5.8,13.1,599,10,1\n34,20.1,28.3,692,7,0\n46,19.1,5.6,744,3,0\n40,21.6,16.3,554,0,1\n49,15.9,9.3,803,25,0\n45,4.2,5.5,800,6,0\n50,14.4,16.2,563,23,1\n23,14.5,5.1,640,2,1\n45,3.7,27.0,820,3,0\n27,10.2,28.3,784,6,0\n48,8.1,9.4,709,12,0\n26,7.1,2.5,726,5,1\n51,16.8,21.9,750,12,0\n33,3.3,28.7,670,12,0\n49,,2.3,711,12,0\n42,14.3,23.8,772,21,0\n33,8.8,12.5,638,12,1\n51,8.2,12.8,651,9,1\n32,19.0,20.4,675,11,1\n53,3.8,11.3,580,8,1\n31,15.3,13.8,603,1,1\n24,20.3,12.7,809,3,0\n29,16.9,10.2,612,8,1\n31,7.4,1.2,699,0,1\n25,18.6,13.6,721,4,1\n36,20.6,11.8,569,15,1\n40,4.7,29.4,814,5,0\n37,11.1,3.5,735,14,0\n54,13.1,12.4,746,16,0\n33,12.1,10.6,621,6,1\n45,14.8,3.6,554,24,1\n35,5.6,1.5,840,6,0\n25,16.4,14.1,725,4,1\n48,23.4,14.4,567,7,1\n43,12.9,12.1,789,15,0\n27,16.2,15.3,646,6,1\n28,11.4,2.1,770,7,0\n30,12.2,16.9,656,9,1\n41,24.2,13.9,708,2,0\n51,12.7,27.9,713,14,1\n36,13.8,19.3,797,4,0\n43,12.4,27.3,580,7,1\n52,12.2,23.7,589,22,1\n48,4.0,23.2,559,2,1\n45,14.8,3.6,554,24,1\n40,15.2,17.4,640,11,0\n25,17.1,29.0,645,4,1\n52,22.8,4.2,729,28,0\n28,22.7,12.4,692,7,1\n32,18.4,20.1,714,5,0\n46,24.0,19.7,788,16,0\n47,17.1,17.6,795,11,0\n33,21.1,4.7,742,12,0\n53,4.7,19.4,795,20,0\n37,11.6,11.1,771,16,0\n44,19.5,22.0,842,2,0\n32,17.1,30.0,553,9,1\n41,22.2,16.6,685,13,0\n53,23.8,28.6,762,26,0\n34,5.9,7.9,553,13,1\n40,19.0,7.8,763,12,0\n39,19.0,7.6,821,18,0\n44,9.4,27.8,843,1,0\n36,4.7,5.2,808,4,0\n35,21.2,15.1,830,12,0\n46,13.9,4.3,834,25,0\n40,5.0,7.6,830,19,0\n45,13.1,17.9,600,24,1\n53,10.6,15.8,591,8,1\n26,17.9,7.9,638,5,1\n22,11.4,16.6,603,1,1\n33,17.1,22.4,607,10,1\n42,3.1,4.3,649,9,0\n38,8.3,24.8,677,6,0\n47,24.8,4.4,610,24,1\n51,6.6,17.0,822,15,0\n50,16.9,13.0,717,21,0\n57,5.2,26.5,604,5,1\n34,19.9,20.4,817,13,0\n47,17.9,9.7,761,26,0\n29,22.5,18.5,585,1,1\n26,17.7,24.0,565,5,1\n32,9.1,26.1,768,11,0\n52,13.8,20.8,680,30,1\n36,18.3,3.3,823,0,0\n30,19.4,12.3,576,1,1\n49,9.4,15.4,754,21,0\n51,12.1,6.4,842,0,0\n41,14.9,20.0,811,18,0\n44,,22.4,745,21,0\n49,4.4,24.6,765,28,0\n31,17.2,25.4,792,10,0\n39,21.1,16.5,572,11,1\n41,7.4,17.1,721,0,0\n56,17.3,13.1,577,2,1\n50,21.2,20.5,741,21,0\n27,5.7,6.2,708,6,1\n54,17.5,26.1,705,1,1\n30,23.7,28.6,592,9,1\n39,14.3,11.7,707,18,0\n37,18.8,16.5,809,8,0\n37,24.7,1.7,648,16,1\n47,12.3,15.5,634,6,1\n49,15.1,24.4,696,21,1\n22,19.7,24.0,707,1,1\n25,14.9,8.7,801,4,0\n50,5.5,14.9,693,17,0\n"
+     }
+    },
+    {
+     "in": "3\n26 800 11.0\n44 700 18.0\n58 650 7.0\n",
+     "out": "rows after cleaning: 167\nC 1 gamma 0.1: validation accuracy 0.88\nC 1 gamma 1: validation accuracy 0.88\nC 10 gamma 0.1: validation accuracy 0.94\nC 10 gamma 1: validation accuracy 1.00\nbest: C 10 gamma 1\nrbf: test accuracy 0.91 AUC 0.96\nlinear: test accuracy 0.82 AUC 0.95\n26 800: pays\n44 700: pays\n58 650: defaults",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n31,22.8,2.8,708,10,0\n43,18.9,2.9,672,7,0\n42,22.0,7.0,745,21,0\n26,7.4,12.6,633,5,1\n44,10.4,14.3,721,22,0\n39,18.6,9.8,606,18,1\n51,5.6,6.4,762,8,0\n48,3.9,13.4,714,2,0\n39,7.3,29.0,583,12,1\n40,20.4,19.8,715,7,0\n27,20.1,9.5,758,5,0\n43,3.9,22.8,775,0,0\n50,20.6,20.4,656,28,1\n42,6.5,12.1,782,6,0\n29,4.7,3.2,619,8,1\n57,16.1,3.3,824,17,0\n34,5.0,7.5,600,7,1\n27,24.6,8.0,817,2,0\n49,5.5,11.4,691,24,0\n58,22.2,12.5,671,9,1\n43,7.8,3.4,844,3,0\n51,10.8,18.0,605,11,1\n34,22.9,3.3,679,13,0\n22,4.3,1.9,792,1,0\n54,4.6,18.3,777,10,0\n58,7.4,19.4,619,0,1\n40,21.2,1.1,821,0,0\n22,4.2,22.1,639,1,1\n43,4.9,13.9,550,22,1\n26,23.5,12.5,806,5,0\n58,21.6,15.4,814,2,0\n57,16.0,21.9,714,1,1\n54,14.2,10.5,799,25,0\n28,4.9,15.8,556,7,1\n39,18.4,13.1,645,18,0\n35,16.5,7.1,730,13,0\n29,8.6,26.9,839,8,0\n50,5.8,9.6,829,8,0\n40,21.4,19.3,822,1,0\n46,19.3,5.2,665,24,0\n46,8.9,29.0,597,3,1\n33,6.9,23.6,833,7,0\n38,4.8,28.1,832,17,0\n57,4.6,16.2,658,15,1\n48,23.9,14.8,841,22,0\n27,5.7,2.9,587,6,1\n48,23.9,14.8,841,22,0\n58,9.7,4.1,846,23,0\n32,,26.5,669,11,1\n50,5.9,14.9,608,9,1\n27,15.4,6.6,586,6,1\n40,7.9,9.7,636,19,1\n56,11.6,12.2,741,13,1\n25,13.2,1.1,599,0,1\n53,23.6,10.0,793,30,0\n57,13.4,21.2,810,16,0\n44,7.8,14.5,849,5,0\n42,7.3,19.9,840,14,0\n53,22.6,29.5,778,15,0\n25,4.4,28.8,681,4,1\n29,8.6,26.9,839,8,0\n53,18.9,4.8,610,15,1\n29,11.3,8.6,775,8,0\n57,18.2,14.4,819,18,0\n46,16.9,19.6,663,17,0\n22,18.9,29.6,808,1,0\n54,20.4,17.2,793,7,0\n31,3.9,19.0,700,7,0\n37,8.8,15.8,568,16,1\n40,23.0,3.6,662,6,0\n42,15.7,19.2,653,2,0\n28,19.9,6.8,784,2,0\n26,22.9,25.0,838,4,0\n55,20.1,28.5,699,16,1\n57,23.7,1.1,847,26,0\n38,21.2,23.9,614,17,1\n57,3.2,5.0,604,6,1\n22,10.4,22.4,656,1,1\n36,20.1,20.9,663,15,0\n53,22.5,25.3,677,7,1\n25,12.0,4.7,769,4,0\n28,25.0,9.5,574,7,1\n37,9.3,14.7,821,16,0\n58,14.7,14.9,685,2,1\n31,21.4,1.1,836,10,0\n45,14.2,28.5,631,7,1\n40,24.5,22.9,639,5,1\n34,20.9,1.5,554,13,1\n36,7.9,3.5,593,7,1\n27,11.0,29.9,631,6,1\n25,11.5,10.9,836,4,0\n56,21.4,29.7,556,24,1\n52,20.3,14.7,788,5,0\n34,14.4,8.2,847,13,0\n50,16.1,27.2,630,22,1\n35,13.7,24.7,686,0,0\n52,22.8,9.4,794,14,0\n32,15.7,19.6,667,11,0\n28,7.0,14.1,751,7,0\n51,14.0,26.1,689,26,1\n51,24.8,14.0,643,6,1\n27,15.5,15.4,838,6,0\n25,3.2,26.2,659,4,1\n53,13.8,20.1,646,4,1\n45,21.7,11.3,777,6,0\n23,,26.9,747,2,1\n36,17.3,14.2,631,15,1\n41,12.8,19.4,700,8,0\n57,14.6,23.5,617,15,1\n54,17.6,17.4,570,26,1\n54,14.7,6.3,683,0,1\n26,10.9,1.6,802,5,0\n26,12.8,22.5,629,5,1\n49,16.9,7.4,825,19,0\n57,24.5,16.7,709,24,1\n34,17.8,19.3,642,13,1\n28,5.6,10.4,561,7,1\n56,,8.7,639,4,1\n56,18.0,5.8,654,20,1\n40,24.5,3.3,568,19,1\n40,17.8,29.6,715,17,0\n29,21.8,2.5,649,8,1\n29,5.1,29.2,575,8,1\n46,9.2,4.9,826,21,0\n32,9.9,8.8,713,2,0\n40,10.6,26.0,773,19,0\n40,17.8,11.9,577,10,1\n33,16.1,1.7,779,12,0\n50,14.8,22.0,582,22,1\n49,15.2,10.3,709,6,0\n43,23.8,11.5,832,18,0\n30,6.6,2.1,599,9,1\n43,22.2,16.3,709,10,0\n46,15.0,20.6,710,23,0\n45,6.4,10.4,663,23,1\n23,17.6,20.3,728,2,1\n38,21.2,23.9,614,17,1\n35,19.0,18.1,732,14,0\n49,21.1,10.1,811,11,0\n39,17.7,25.6,686,17,0\n41,8.7,16.9,554,0,1\n34,17.0,18.7,796,1,0\n31,22.2,6.2,592,10,1\n33,5.8,9.2,685,12,0\n23,7.4,14.0,658,2,1\n39,9.3,3.2,711,0,0\n53,16.1,13.1,835,19,0\n52,23.8,7.4,745,17,0\n49,9.2,18.6,821,28,0\n24,5.6,21.2,732,3,1\n37,16.8,6.7,800,11,0\n26,12.5,3.2,559,5,1\n33,18.2,7.4,782,12,0\n36,20.1,18.6,582,15,1\n50,6.8,11.2,816,2,0\n46,5.4,5.7,784,22,0\n51,18.8,4.6,696,17,0\n58,22.7,21.0,697,22,1\n32,10.3,25.4,638,11,1\n45,3.6,19.5,825,6,0\n36,23.7,4.6,558,15,1\n22,14.2,9.6,664,1,1\n27,23.7,29.1,703,6,0\n36,8.3,11.3,646,6,1\n55,6.8,10.7,635,25,1\n45,21.6,24.5,608,9,1\n53,12.7,19.1,850,14,0\n41,9.6,3.7,787,5,0\n48,21.2,17.6,785,15,0\n58,22.7,21.0,719,7,1\n35,8.7,28.9,837,14,0\n26,19.8,29.1,699,5,1\n38,15.8,24.8,582,4,1\n"
+     }
+    },
+    {
+     "in": "2\n33 720 9.5\n55 780 22.0\n",
+     "out": "rows after cleaning: 216\nC 1 gamma 0.1: validation accuracy 0.93\nC 1 gamma 1: validation accuracy 0.93\nC 10 gamma 0.1: validation accuracy 0.95\nC 10 gamma 1: validation accuracy 0.93\nbest: C 10 gamma 0.1\nrbf: test accuracy 0.95 AUC 0.99\nlinear: test accuracy 0.80 AUC 0.95\n33 720: pays\n55 780: pays",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n36,3.1,4.3,708,15,0\n26,20.7,1.3,689,5,1\n23,16.4,11.2,788,2,0\n31,14.1,16.6,770,1,0\n51,17.3,21.8,806,23,0\n22,13.8,16.8,713,1,1\n50,6.9,1.6,704,8,0\n25,6.2,18.1,695,4,1\n52,4.3,26.2,556,14,1\n28,16.9,6.9,700,7,1\n40,13.5,20.8,672,17,0\n57,12.7,1.7,837,24,0\n40,24.9,11.9,834,9,0\n45,14.2,10.9,735,24,0\n44,22.9,19.1,691,11,0\n36,7.7,8.4,595,15,1\n36,21.5,15.5,615,15,1\n46,7.7,6.1,677,23,0\n54,4.8,24.8,661,25,1\n48,9.7,23.9,820,27,0\n51,4.9,27.7,742,2,0\n41,,23.3,657,6,0\n34,5.9,29.0,593,13,1\n52,17.1,18.7,622,11,1\n26,17.1,28.9,841,5,0\n46,12.8,24.0,550,4,1\n28,13.1,6.7,800,7,0\n51,4.0,13.3,737,9,0\n34,15.1,3.2,777,10,0\n26,23.6,2.4,569,5,1\n36,24.2,6.5,772,15,0\n28,13.9,10.3,603,0,1\n22,22.2,20.9,564,1,1\n34,13.2,23.2,646,13,1\n46,23.7,5.3,733,25,0\n25,19.8,8.4,582,4,1\n42,4.7,11.2,847,21,0\n37,7.0,2.2,604,16,1\n28,8.1,17.9,770,7,0\n40,3.8,25.6,574,5,1\n55,17.9,25.9,554,13,1\n36,3.7,11.6,848,15,0\n28,12.3,8.5,841,7,0\n31,12.8,12.2,724,10,0\n29,23.0,2.3,560,4,1\n24,12.5,6.5,750,3,1\n53,6.5,29.8,694,25,1\n30,4.3,3.8,714,9,0\n52,22.6,23.2,658,20,1\n46,17.3,3.8,835,12,0\n26,11.1,10.1,805,5,0\n37,24.1,4.8,727,16,0\n58,20.4,3.4,820,15,0\n50,13.1,11.8,652,23,1\n47,16.1,12.5,825,20,0\n35,15.0,7.7,703,14,0\n24,22.2,14.6,592,3,1\n28,8.5,27.6,833,7,0\n32,14.9,1.2,827,4,0\n50,20.8,15.2,664,23,1\n44,17.9,27.4,771,4,0\n33,4.8,13.0,757,12,0\n37,4.0,12.4,717,16,0\n32,15.8,23.9,615,11,1\n34,13.7,1.9,697,13,0\n56,16.7,27.7,757,16,1\n26,22.2,14.0,565,5,1\n54,7.5,5.9,827,4,0\n55,15.0,9.8,756,29,0\n36,21.2,6.6,726,4,0\n44,11.1,10.8,767,6,0\n23,14.1,11.8,656,2,1\n35,12.7,14.0,767,14,0\n46,23.7,5.3,733,25,0\n28,4.2,9.6,622,1,1\n47,4.4,8.7,620,2,1\n46,9.1,22.2,677,25,0\n28,18.9,16.5,574,3,1\n46,24.8,21.4,610,2,1\n31,17.7,16.7,670,10,1\n30,21.2,21.5,596,9,1\n57,7.6,16.7,823,26,0\n55,16.3,9.7,740,5,1\n44,6.0,11.9,562,17,1\n31,14.3,10.0,850,10,0\n49,21.6,15.9,737,28,0\n39,3.2,21.5,717,2,0\n44,16.5,1.3,813,3,0\n41,21.8,8.2,744,5,0\n45,16.1,18.4,614,24,1\n55,21.2,2.8,637,6,1\n45,3.8,16.5,850,24,0\n53,23.4,26.7,808,27,0\n49,15.6,12.4,688,7,0\n48,11.4,15.0,733,17,0\n33,4.0,17.5,615,6,1\n42,7.8,12.7,556,9,1\n29,20.4,5.1,576,8,1\n37,3.3,7.9,661,16,0\n33,9.8,21.7,607,7,1\n31,3.6,15.1,617,7,1\n58,15.3,21.6,701,21,1\n56,24.8,5.7,627,9,1\n28,21.8,19.9,602,7,1\n43,8.3,26.7,747,12,0\n52,24.8,8.9,754,23,0\n44,4.1,3.1,789,13,0\n31,13.7,4.4,638,10,1\n34,12.5,18.4,670,13,0\n34,7.2,19.1,632,13,1\n56,10.3,2.4,758,1,1\n38,12.5,21.5,827,17,0\n33,19.0,20.9,557,5,1\n43,15.8,29.1,849,15,0\n51,24.0,1.5,664,26,1\n39,18.1,2.3,633,8,1\n39,4.6,27.7,817,13,0\n52,22.6,23.2,658,20,1\n47,3.8,3.6,573,24,1\n31,8.4,21.3,780,10,0\n57,19.4,26.3,642,27,1\n27,10.6,2.4,639,6,1\n25,8.0,29.4,608,4,1\n28,9.5,29.6,670,7,1\n41,8.6,20.1,645,17,0\n42,8.9,16.2,664,21,0\n36,5.5,15.5,816,7,0\n32,10.9,2.8,582,11,1\n54,8.9,20.7,715,24,1\n50,24.0,29.9,654,13,1\n57,,6.2,779,23,0\n43,7.5,25.1,710,1,0\n47,,10.6,745,5,0\n46,16.1,4.0,620,23,1\n58,6.2,6.3,697,2,1\n51,14.5,25.9,636,1,1\n24,13.3,2.4,710,3,1\n34,19.3,29.6,777,13,0\n56,23.8,28.2,772,0,0\n45,8.7,1.1,714,7,0\n26,6.5,4.6,838,5,0\n50,11.6,5.0,745,8,0\n34,13.7,1.9,697,13,0\n31,6.0,17.7,557,10,1\n28,3.1,20.1,576,7,1\n41,19.8,11.0,676,7,0\n52,24.7,21.2,740,15,0\n22,8.4,18.9,765,1,1\n44,20.5,8.5,609,15,1\n57,6.0,20.8,733,3,1\n36,16.8,10.3,678,15,0\n25,15.6,13.6,669,4,1\n57,18.9,28.6,629,5,1\n37,3.9,30.0,669,16,0\n35,22.7,21.1,746,7,0\n53,21.0,21.7,790,0,0\n28,8.1,17.9,770,7,0\n44,5.7,19.0,634,4,1\n54,16.8,1.9,817,28,0\n58,23.6,29.6,611,22,1\n43,19.2,2.8,722,21,0\n26,22.2,20.7,768,2,0\n33,7.0,24.6,577,12,1\n23,16.5,20.6,605,2,1\n45,24.2,18.4,764,20,0\n24,8.1,6.8,815,3,0\n36,9.1,28.2,713,15,0\n37,18.4,17.3,771,8,0\n42,7.2,2.0,680,6,0\n54,14.7,2.3,560,21,1\n51,17.0,27.4,840,2,0\n45,21.2,22.0,849,24,0\n52,4.2,16.0,640,17,1\n45,20.7,8.7,595,21,1\n48,,9.3,552,3,1\n34,11.6,21.4,603,13,1\n38,19.5,27.1,724,17,0\n44,10.5,27.3,558,1,1\n27,24.7,9.8,769,6,0\n38,21.5,28.1,703,13,0\n26,16.8,19.1,700,5,1\n23,11.2,25.6,700,2,1\n43,19.2,2.8,722,21,0\n42,11.7,18.0,625,4,1\n27,4.1,10.5,567,6,1\n58,17.4,10.2,552,20,1\n53,4.6,12.4,672,24,1\n43,15.7,4.7,640,22,0\n49,24.9,25.9,748,17,0\n31,4.9,27.0,656,10,1\n22,6.5,7.1,573,1,1\n36,4.8,8.2,736,1,0\n58,19.1,10.6,767,10,1\n22,5.3,4.1,619,1,1\n36,5.3,17.0,682,15,0\n31,4.7,4.0,661,10,1\n32,22.6,17.8,818,11,0\n57,3.8,16.6,623,26,1\n32,15.5,8.9,695,11,0\n53,9.8,11.7,632,8,1\n55,16.8,29.3,782,13,0\n55,14.8,15.6,776,30,0\n38,14.9,9.8,555,17,1\n56,23.4,27.4,772,9,0\n56,13.0,8.7,795,24,0\n44,20.0,14.6,707,8,0\n34,14.1,13.9,675,13,0\n40,16.5,21.7,707,16,0\n24,24.0,9.4,563,3,1\n24,24.3,16.5,802,3,0\n54,14.2,3.0,588,2,1\n42,20.6,1.0,764,11,0\n54,4.3,19.2,850,11,0\n46,21.4,3.0,711,10,0\n45,5.5,14.2,839,10,0\n56,17.0,22.5,814,14,0\n46,5.5,20.8,806,16,0\n41,7.6,12.2,839,9,0\n40,5.2,20.1,812,17,0\n33,23.4,8.6,563,3,1\n45,7.2,22.3,805,22,0\n38,3.8,24.4,783,15,0\n44,4.1,3.1,789,13,0\n40,11.6,3.7,640,19,1\n41,19.9,15.4,690,0,0\n49,13.6,26.3,604,24,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clean, split, tune C and gamma on validation rows, then show on the test rows that the curve beats the straight line: best: C 1 gamma 1, rbf: test accuracy 0.88 AUC 0.96, linear: test accuracy 0.84 AUC 0.94."
+    },
+    {
+     "test": 1,
+     "why": "Clean, split, tune C and gamma on validation rows, then show on the test rows that the curve beats the straight line: best: C 1 gamma 1, rbf: test accuracy 0.89 AUC 0.98, linear: test accuracy 0.72 AUC 0.85."
+    },
+    {
+     "test": 2,
+     "why": "Clean, split, tune C and gamma on validation rows, then show on the test rows that the curve beats the straight line: best: C 1 gamma 1, rbf: test accuracy 0.87 AUC 0.96, linear: test accuracy 0.80 AUC 0.90."
+    }
+   ],
+   "hints": {
+    "idea": "The whole workflow (1.7) with a kernel SVM: cleaning, a three-way split, a small grid on validation rows, and one honest comparison on the test rows.",
+    "approach": "Keep the best (C, gamma) with nested loops. AUC: roc_auc_score(y_test, model.decision_function(X_test)). New rows: a DataFrame with the columns age, credit_score, income_lakh.",
+    "outline": "clean; print; split twice; grid loop; print best; fit rbf and linear; print each test accuracy and AUC; read n rows; predict with the RBF model; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop duplicates and missing rows; print the count.",
+     "Split 60/20/20 with stratify.",
+     "Try the four (C, gamma) pairs on the validation rows; print each and the best.",
+     "Fit the best RBF model and a linear one on the training rows; print test accuracy and AUC of each.",
+     "Predict the new applicants with the RBF model."
+    ],
+    "why": "The comparison is fair because both models were trained on the same rows and judged once on rows neither saw. AUC uses the decision value, because SVC gives no probabilities by default."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nloans = loans.drop_duplicates().dropna()\nprint(\"rows after cleaning:\", len(loans))\nX = loans[[\"age\", \"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)\nX_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42, stratify=y_rest)\nbest_pair, best = None, -1\nfor C in [1, 10]:\n    for g in [0.1, 1]:\n        model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", C=C, gamma=g))]).fit(X_train, y_train)\n        acc = model.score(X_val, y_val)\n        print(f\"C {C} gamma {g}: validation accuracy {acc:.2f}\")\n        if acc > best:\n            best_pair, best = (C, g), acc\nprint(\"best: C\", best_pair[0], \"gamma\", best_pair[1])\nrbf = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", C=best_pair[0], gamma=best_pair[1]))]).fit(X_train, y_train)\nlinear = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1))]).fit(X_train, y_train)\nfor name, model in [(\"rbf\", rbf), (\"linear\", linear)]:\n    auc = roc_auc_score(y_test, model.decision_function(X_test))\n    print(f\"{name}: test accuracy {model.score(X_test, y_test):.2f} AUC {auc:.2f}\")\nn = int(input())\nnew = pd.DataFrame([[float(v) for v in input().split()] for _ in range(n)], columns=[\"age\", \"credit_score\", \"income_lakh\"])\nfor (age, score, _), p in zip(new.to_numpy(), rbf.predict(new)):\n    print(f\"{int(age)} {int(score)}: {'defaults' if p == 1 else 'pays'}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\n# 1. clean  2. split 60/20/20  3. the C and gamma grid  4. rbf against linear on the test rows  5. new applicants\n"
+   },
+   "mistake": {
+    "text": "Choosing C and gamma by test accuracy and then reporting that same test accuracy.",
+    "why": "The test rows then helped pick the model, so the number is too hopeful. Choose on validation rows, report the test rows once."
+   }
+  }
+ ]
+}

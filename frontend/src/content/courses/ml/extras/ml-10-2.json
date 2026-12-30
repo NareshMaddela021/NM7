@@ -1,0 +1,98 @@
+{
+ "lesson": "ml-10-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Bootstrap sample: n picks from n rows with replacement; repeats push about 37 percent of the rows out.",
+   "Bagging = bootstrap + aggregate: one model per sample, then the mean (numbers) or the majority vote (classes).",
+   "It reduces variance, so it suits deep trees; a steady model like a straight line gains little.",
+   "Adding trees does not overfit; it only steadies the average (and costs time).",
+   "oob_score=True scores each row with the trees that never saw it: a free test score."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ngen = np.random.RandomState(5)\nidx = gen.choice(8, size=8, replace=True)   # 8 picks from rows 0..7\nunused = sorted(set(range(8)) - set(idx.tolist()))\n",
+    "note": "A bootstrap sample of row numbers and the rows it left out."
+   },
+   {
+    "code": "# shops is any DataFrame\n# bag_rows = shops.sample(frac=1, replace=True, random_state=k)\n",
+    "note": "The pandas way: as many rows as the table, picked with replacement; the index labels show the repeats."
+   },
+   {
+    "code": "# answers = [m.predict(new_rows) for m in models]\n# mean_answer = np.mean(answers, axis=0)          # regression\n# yes_share = np.mean(answers, axis=0); vote = yes_share >= 0.5   # 0/1 classes, odd count\n",
+    "note": "Aggregate: average numbers row by row, or take the majority of 0/1 votes."
+   },
+   {
+    "code": "from sklearn.ensemble import BaggingClassifier\nfrom sklearn.tree import DecisionTreeClassifier\n\nbagger = BaggingClassifier(estimator=DecisionTreeClassifier(), n_estimators=40,\n                           oob_score=True, random_state=1)\n# bagger.fit(table, labels); bagger.oob_score_; len(bagger.estimators_)\n",
+    "note": "scikit-learn's bagging (BaggingRegressor for numbers). random_state fixes the samples."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "sample(frac=1) without replace=True.",
+    "fix": "That only shuffles the rows, so every model is the same. Add replace=True."
+   },
+   {
+    "mistake": "Expecting bagging to fix a model that is too simple (underfitting).",
+    "fix": "Bagging lowers variance, not bias. For a too-simple model use a more flexible one or better features."
+   },
+   {
+    "mistake": "Scoring a bagged model on its own training rows.",
+    "fix": "Deep trees remember those rows. Use test rows or oob_score_."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A bootstrap sample of 100 rows is drawn with replacement. Which is true?",
+   "options": [
+    "It has 100 different rows",
+    "It has 100 rows, some repeated, and roughly 37 different rows are missing",
+    "It has about 63 rows",
+    "It has 50 rows"
+   ],
+   "answer": 1,
+   "explain": "It always has as many picks as rows, but repeats mean only about 63 different rows appear; the other 37 or so are out-of-bag."
+  },
+  {
+   "q": "What does bagging mainly reduce?",
+   "options": [
+    "Bias",
+    "Variance",
+    "The number of features"
+   ],
+   "answer": 1,
+   "explain": "Averaging many models trained on different samples cancels their separate mistakes, which is variance. Bias stays about the same."
+  },
+  {
+   "q": "For which model does bagging help most?",
+   "options": [
+    "A deep decision tree",
+    "A straight line from LinearRegression",
+    "A model that always predicts the mean"
+   ],
+   "answer": 0,
+   "explain": "A deep tree changes a lot when the rows change (high variance), so there is a lot to average away. A line barely changes."
+  },
+  {
+   "q": "You raise n_estimators from 50 to 500 in a BaggingRegressor. What happens to the test error?",
+   "options": [
+    "It shoots up because of overfitting",
+    "It falls to 0",
+    "It stays about the same or falls a little; training takes longer"
+   ],
+   "answer": 2,
+   "explain": "More trees only steady the average. Past a point the error levels off; only the time grows."
+  },
+  {
+   "q": "What is oob_score_ in BaggingClassifier(oob_score=True)?",
+   "options": [
+    "The accuracy on the training rows, each judged only by trees that did not see it",
+    "The accuracy on the test rows",
+    "The share of rows left out of each sample",
+    "The number of trees"
+   ],
+   "answer": 0,
+   "explain": "Each row is out of about a third of the bags; those trees judge it. It is a free estimate of the test accuracy."
+  }
+ ]
+}

@@ -1,0 +1,597 @@
+{
+ "id": "ml-11-2",
+ "course": "ml",
+ "chapter": 11,
+ "n": 2,
+ "title": "Grid search",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student tunes settings with GridSearchCV (step__setting keys, best_params_, best_score_, cv_results_, refit), counts fits, picks the scoring from the goal and tests once.",
+ "words": [
+  {
+   "te": "జాలక శోధన",
+   "en": "grid search",
+   "meaning": "Trying every combination of the listed setting values with cross-validation and keeping the best."
+  },
+  {
+   "te": "అభ్యర్థి సెట్టింగ్",
+   "en": "candidate",
+   "meaning": "One combination of setting values in the grid."
+  },
+  {
+   "te": "అతి-పరామితి",
+   "en": "hyperparameter",
+   "meaning": "A setting chosen before fitting, like k, alpha, C or max_depth."
+  },
+  {
+   "te": "మళ్ళీ అమర్చడం",
+   "en": "refit",
+   "meaning": "After the search, fitting the best setting once more on all the training rows (best_estimator_)."
+  },
+  {
+   "te": "ఫలితాల పట్టిక",
+   "en": "cv_results_",
+   "meaning": "The search's table: every candidate's settings, mean and std score and rank."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A table of settings",
+   "text": "Settings that fit does not learn (hyperparameters, 7.2) must be chosen: k and weights for KNN, alpha for Ridge, C for logistic regression, depth for a tree. In 11.1 we wrote a loop with cross_val_score for one setting. With two settings the loops nest, and every pair needs its own 5 fits. Grid search (జాలక శోధన) writes that table for you: give the values of each setting, and GridSearchCV cross-validates every combination. The program prints the table for 3 values of k and 2 weights: 6 cells, 30 fits.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import GridSearchCV",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 120 made-up churn customers: two scaled features, churned or not",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (120, 2))",
+    "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+    "import pandas as pd",
+    "grid = {\"knn__n_neighbors\": [1, 7, 21], \"knn__weights\": [\"uniform\", \"distance\"]}",
+    "search = GridSearchCV(pipe, grid, cv=5).fit(X, y)",
+    "res = pd.DataFrame(search.cv_results_)",
+    "table = res.pivot(index=\"param_knn__n_neighbors\", columns=\"param_knn__weights\", values=\"mean_test_score\")",
+    "print(table.round(2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "param_knn__weights      distance  uniform",
+    "param_knn__n_neighbors                   ",
+    "1                           0.71     0.71",
+    "7                           0.79     0.82",
+    "21                          0.79     0.78"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import GridSearchCV",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 120 made-up churn customers: two scaled features, churned or not",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (120, 2))",
+        "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+        "import pandas as pd",
+        "grid = {\"knn__n_neighbors\": [1, 7, 21], \"knn__weights\": [\"uniform\", \"distance\"]}",
+        "search = GridSearchCV(pipe, grid, cv=5).fit(X, y)",
+        "res = pd.DataFrame(search.cv_results_)",
+        "table = res.pivot(index=\"param_knn__n_neighbors\", columns=\"param_knn__weights\", values=\"mean_test_score\")",
+        "print(table.round(2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "param_knn__weights      distance  uniform",
+        "param_knn__n_neighbors                   ",
+        "1                           0.71     0.71",
+        "7                           0.79     0.82",
+        "21                          0.79     0.78"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "GridSearchCV step by step",
+   "text": "Line by line. The grid is a dict: key = the setting's name, value = the list to try. Inside a Pipeline the name is the step name, two underscores, then the setting: knn__n_neighbors. GridSearchCV(pipe, grid, cv=5) holds the plan; fit runs it: for every candidate, 5-fold cross-validation, then the mean. best_params_ is the winning setting, best_score_ its mean score. Then, because refit=True by default, it fits the winner once more on all the rows: best_estimator_ is that fitted pipeline, and search.predict uses it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import GridSearchCV",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 120 made-up churn customers: two scaled features, churned or not",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (120, 2))",
+    "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+    "grid = {\"knn__n_neighbors\": [3, 5, 7, 9, 11, 15], \"knn__weights\": [\"uniform\", \"distance\"]}",
+    "search = GridSearchCV(pipe, grid, cv=5)",
+    "search.fit(X, y)",
+    "print(\"best setting:\", search.best_params_)",
+    "print(\"best CV accuracy:\", round(search.best_score_, 2))",
+    "print(\"candidates:\", len(search.cv_results_[\"params\"]), \"fits:\", len(search.cv_results_[\"params\"]) * 5 + 1)",
+    "print(\"prediction for a new customer:\", search.predict([[0.5, -0.2]])[0])"
+   ],
+   "newLine": 14,
+   "answer": [
+    "best setting: {'knn__n_neighbors': 9, 'knn__weights': 'uniform'}",
+    "best CV accuracy: 0.82",
+    "candidates: 12 fits: 61",
+    "prediction for a new customer: 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import GridSearchCV",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 120 made-up churn customers: two scaled features, churned or not",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (120, 2))",
+        "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+        "grid = {\"knn__n_neighbors\": [3, 5, 7, 9, 11, 15], \"knn__weights\": [\"uniform\", \"distance\"]}",
+        "search = GridSearchCV(pipe, grid, cv=5)",
+        "search.fit(X, y)",
+        "print(\"best setting:\", search.best_params_)",
+        "print(\"best CV accuracy:\", round(search.best_score_, 2))",
+        "print(\"candidates:\", len(search.cv_results_[\"params\"]), \"fits:\", len(search.cv_results_[\"params\"]) * 5 + 1)",
+        "print(\"prediction for a new customer:\", search.predict([[0.5, -0.2]])[0])"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best setting: {'knn__n_neighbors': 9, 'knn__weights': 'uniform'}",
+        "best CV accuracy: 0.82",
+        "candidates: 12 fits: 61",
+        "prediction for a new customer: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: Ridge alpha for flat prices",
+   "text": "Flat prices, Ridge (4.2). alpha is searched over powers of 10 because it acts on a multiply scale. scoring=\"neg_mean_absolute_error\" makes the search keep the smallest MAE; flip best_score_ to report lakh. Line by line: the pipeline scales then fits Ridge; the grid key ridge__alpha reaches into the ridge step; cv=KFold(shuffle=True, random_state=0) mixes the rows; cv_results_ as a DataFrame shows every alpha's mean MAE. A flat valuation tool tunes alpha this way before launch.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import Ridge",
+    "from sklearn.model_selection import GridSearchCV, KFold",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "r = np.random.RandomState(3)",
+    "area = r.uniform(600, 2000, 40).round(-1)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": (area / 520).round().clip(1, 4), \"age_years\": r.randint(0, 25, 40)})",
+    "price = 0.055 * area + 4 * flats[\"bedrooms\"] - 0.5 * flats[\"age_years\"] + r.normal(0, 5, 40)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"ridge\", Ridge())])",
+    "search = GridSearchCV(pipe, {\"ridge__alpha\": [0.1, 1, 10, 100]}, cv=KFold(n_splits=5, shuffle=True, random_state=0),",
+    "                      scoring=\"neg_mean_absolute_error\").fit(flats, price)",
+    "res = pd.DataFrame(search.cv_results_)",
+    "for _, row in res.iterrows():",
+    "    print(\"alpha\", row[\"param_ridge__alpha\"], \"CV MAE\", round(-row[\"mean_test_score\"], 2), \"rank\", row[\"rank_test_score\"])",
+    "print(\"best alpha:\", search.best_params_[\"ridge__alpha\"])"
+   ],
+   "newLine": 13,
+   "answer": [
+    "alpha 0.1 CV MAE 4.66 rank 1",
+    "alpha 1.0 CV MAE 4.95 rank 2",
+    "alpha 10.0 CV MAE 6.17 rank 3",
+    "alpha 100.0 CV MAE 14.23 rank 4",
+    "best alpha: 0.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import Ridge",
+        "from sklearn.model_selection import GridSearchCV, KFold",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "r = np.random.RandomState(3)",
+        "area = r.uniform(600, 2000, 40).round(-1)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"bedrooms\": (area / 520).round().clip(1, 4), \"age_years\": r.randint(0, 25, 40)})",
+        "price = 0.055 * area + 4 * flats[\"bedrooms\"] - 0.5 * flats[\"age_years\"] + r.normal(0, 5, 40)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"ridge\", Ridge())])",
+        "search = GridSearchCV(pipe, {\"ridge__alpha\": [0.1, 1, 10, 100]}, cv=KFold(n_splits=5, shuffle=True, random_state=0),",
+        "                      scoring=\"neg_mean_absolute_error\").fit(flats, price)",
+        "res = pd.DataFrame(search.cv_results_)",
+        "for _, row in res.iterrows():",
+        "    print(\"alpha\", row[\"param_ridge__alpha\"], \"CV MAE\", round(-row[\"mean_test_score\"], 2), \"rank\", row[\"rank_test_score\"])",
+        "print(\"best alpha:\", search.best_params_[\"ridge__alpha\"])"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "alpha 0.1 CV MAE 4.66 rank 1",
+        "alpha 1.0 CV MAE 4.95 rank 2",
+        "alpha 10.0 CV MAE 6.17 rank 3",
+        "alpha 100.0 CV MAE 14.23 rank 4",
+        "best alpha: 0.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: search on training rows, test once",
+   "text": "The best_score_ won a contest among many candidates, so it is a little hopeful. For an honest number, split first: search on the training rows, then score the refitted winner once on the test rows. A list of grids lets one search compare different models too: the step \"model\" is itself a setting. Line by line: the split keeps 25 percent aside; each dict is one model with its own settings; search.score(X_test, y_test) uses best_estimator_.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import GridSearchCV",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 120 made-up churn customers: two scaled features, churned or not",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (120, 2))",
+    "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "grid = [{\"model\": [LogisticRegression()], \"model__C\": [0.1, 1, 10]},",
+    "        {\"model\": [KNeighborsClassifier()], \"model__n_neighbors\": [5, 11, 21]}]",
+    "search = GridSearchCV(pipe, grid, cv=5).fit(X_tr, y_tr)",
+    "print(\"winner:\", search.best_params_)",
+    "print(\"CV accuracy:\", round(search.best_score_, 2))",
+    "print(\"test accuracy:\", round(search.score(X_te, y_te), 2))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "winner: {'model': KNeighborsClassifier(), 'model__n_neighbors': 5}",
+    "CV accuracy: 0.76",
+    "test accuracy: 0.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import GridSearchCV",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 120 made-up churn customers: two scaled features, churned or not",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (120, 2))",
+        "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "grid = [{\"model\": [LogisticRegression()], \"model__C\": [0.1, 1, 10]},",
+        "        {\"model\": [KNeighborsClassifier()], \"model__n_neighbors\": [5, 11, 21]}]",
+        "search = GridSearchCV(pipe, grid, cv=5).fit(X_tr, y_tr)",
+        "print(\"winner:\", search.best_params_)",
+        "print(\"CV accuracy:\", round(search.best_score_, 2))",
+        "print(\"test accuracy:\", round(search.score(X_te, y_te), 2))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "winner: {'model': KNeighborsClassifier(), 'model__n_neighbors': 5}",
+        "CV accuracy: 0.76",
+        "test accuracy: 0.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many fits?",
+   "text": "Arjun's grid for a tree has 4 depths, 3 leaf sizes and 2 criteria (9.2), with cv=5. Guess the number of fits before you look (the extra 1 is the refit of the winner on all rows).",
+   "program": true,
+   "prompt": [
+    "from sklearn.model_selection import ParameterGrid",
+    "",
+    "grid = {\"max_depth\": [2, 3, 4, 5], \"min_samples_leaf\": [1, 5, 10], \"criterion\": [\"gini\", \"entropy\"]}",
+    "candidates = len(ParameterGrid(grid))",
+    "print(\"candidates:\", candidates)",
+    "print(\"fits with cv=5:\", candidates * 5 + 1)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "candidates: 24",
+    "fits with cv=5: 121"
+   ],
+   "guess": {
+    "question": "How many fits does this grid search make?",
+    "options": [
+     "4 + 3 + 2 = 9 candidates, 46 fits",
+     "4 x 3 x 2 = 24 candidates, 121 fits",
+     "24 candidates, 24 fits",
+     "5 fits"
+    ],
+    "answer": 1,
+    "explain": "A grid tries every combination: 4 x 3 x 2 = 24 candidates. Each is cross-validated 5 times (120 fits), and the winner is refitted once on all rows: 121. Add one more setting and it multiplies again; 11.3 samples instead."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.model_selection import ParameterGrid",
+        "",
+        "grid = {\"max_depth\": [2, 3, 4, 5], \"min_samples_leaf\": [1, 5, 10], \"criterion\": [\"gini\", \"entropy\"]}",
+        "candidates = len(ParameterGrid(grid))",
+        "print(\"candidates:\", candidates)",
+        "print(\"fits with cv=5:\", candidates * 5 + 1)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.model_selection import ParameterGrid",
+        "",
+        "grid = {\"max_depth\": [2, 3, 4, 5], \"min_samples_leaf\": [1, 5, 10], \"criterion\": [\"gini\", \"entropy\"]}",
+        "candidates = len(ParameterGrid(grid))",
+        "print(\"candidates:\", candidates)",
+        "print(\"fits with cv=5:\", candidates * 5 + 1)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "candidates: 24",
+        "fits with cv=5: 121"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: searching on all rows, then testing",
+   "text": "Meena runs the grid search on all her rows and then reports the score on a test part. But the test rows were inside the folds that chose k: the model has met them. The honest way is the one in the worked example: split first, search on the training rows only, score the test rows once. Here the search on all rows reports a test score on rows it already used; the honest search scores rows it never saw.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import GridSearchCV",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 120 made-up churn customers: two scaled features, churned or not",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (120, 2))",
+    "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+    "from sklearn.model_selection import train_test_split",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=1, stratify=y)",
+    "grid = {\"knn__n_neighbors\": [1, 3, 5, 9, 15]}",
+    "leaky = GridSearchCV(pipe, grid, cv=5).fit(X, y)",
+    "print(\"wrong (searched on all rows):\", round(leaky.score(X_te, y_te), 2))",
+    "honest = GridSearchCV(pipe, grid, cv=5).fit(X_tr, y_tr)",
+    "print(\"right (searched on training rows):\", round(honest.score(X_te, y_te), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "wrong (searched on all rows): 0.93",
+    "right (searched on training rows): 0.87"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import GridSearchCV",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 120 made-up churn customers: two scaled features, churned or not",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (120, 2))",
+        "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+        "from sklearn.model_selection import train_test_split",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=1, stratify=y)",
+        "grid = {\"knn__n_neighbors\": [1, 3, 5, 9, 15]}",
+        "leaky = GridSearchCV(pipe, grid, cv=5).fit(X, y)",
+        "print(\"wrong (searched on all rows):\", round(leaky.score(X_te, y_te), 2))",
+        "honest = GridSearchCV(pipe, grid, cv=5).fit(X_tr, y_tr)",
+        "print(\"right (searched on training rows):\", round(honest.score(X_te, y_te), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong (searched on all rows): 0.93",
+        "right (searched on training rows): 0.87"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Grid search",
+   "text": "Grid search: write the values to try for each setting (step__setting inside a Pipeline), let GridSearchCV cross-validate every combination, read best_params_, best_score_ and cv_results_, and use the refitted best_estimator_. Choose the scoring from the goal. Search on the training rows and score the test rows once. The cost is candidates times folds, and it multiplies with every setting you add.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import GridSearchCV",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 120 made-up churn customers: two scaled features, churned or not",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (120, 2))",
+    "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+    "search = GridSearchCV(pipe, {\"knn__n_neighbors\": [3, 9, 15], \"knn__weights\": [\"uniform\", \"distance\"]}, cv=5, scoring=\"f1\")",
+    "search.fit(X, y)",
+    "print(search.best_params_, \"F1\", round(search.best_score_, 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "{'knn__n_neighbors': 9, 'knn__weights': 'uniform'} F1 0.83"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import GridSearchCV",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 120 made-up churn customers: two scaled features, churned or not",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (120, 2))",
+        "y = (X[:, 1] - X[:, 0] + r.normal(0, 0.9, 120) > 0).astype(int)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier())])",
+        "search = GridSearchCV(pipe, {\"knn__n_neighbors\": [3, 9, 15], \"knn__weights\": [\"uniform\", \"distance\"]}, cv=5, scoring=\"f1\")",
+        "search.fit(X, y)",
+        "print(search.best_params_, \"F1\", round(search.best_score_, 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'knn__n_neighbors': 9, 'knn__weights': 'uniform'} F1 0.83"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A grid is a dict: setting name to the list of values; inside a Pipeline the name is step__setting.",
+  "GridSearchCV cross-validates every combination: candidates = product of the list lengths, fits = candidates x folds (+1 refit).",
+  "best_params_, best_score_ and best_estimator_ (refitted on all rows); cv_results_ holds the whole table.",
+  "Error scorers give negative scores; choose the scoring from what a mistake costs.",
+  "Search on the training rows, then score the test rows once."
+ ],
+ "recap": [
+  "Grid search automates the loop of cross-validated tries over every combination of settings.",
+  "Read the winner and the table, use the refitted best model, and test it once on rows the search never saw.",
+  "Every extra setting multiplies the cost."
+ ]
+}

@@ -1,0 +1,566 @@
+{
+ "id": "ml-10-7",
+ "course": "ml",
+ "chapter": 10,
+ "n": 7,
+ "title": "Voting and stacking",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student combines models by hard and soft voting by hand and with VotingClassifier / VotingRegressor, builds stacking by hand on held-aside rows, and uses StackingClassifier / StackingRegressor.",
+ "words": [
+  {
+   "te": "ఓటింగ్",
+   "en": "voting ensemble",
+   "meaning": "Several different models fitted on the same rows; their answers are combined by a vote or an average."
+  },
+  {
+   "te": "మెజారిటీ ఓటు",
+   "en": "hard voting",
+   "meaning": "Each model gives a class; the class with the most votes wins."
+  },
+  {
+   "te": "సంభావ్యతల సగటు",
+   "en": "soft voting",
+   "meaning": "Average the models' predict_proba and pick the class with the highest average."
+  },
+  {
+   "te": "స్టాకింగ్",
+   "en": "stacking",
+   "meaning": "A final model learns how to combine the base models' predictions."
+  },
+  {
+   "te": "తుది మోడల్",
+   "en": "final estimator (meta-model)",
+   "meaning": "The model in stacking that takes the base predictions as its features, often a LogisticRegression."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Three doctors, one decision",
+   "text": "When a case is hard, a hospital asks three doctors and goes with the majority. Each may be wrong on some patients, but rarely the same ones. Voting (ఓటింగ్) does this with models; 10.1 showed by hand why it works, and this lesson builds it with scikit-learn. Here three different models, a logistic regression, a KNN and a tree, each say churn (1) or stay (0) for six customers. Hard voting (మెజారిటీ ఓటు) counts the 1s: two or more out of three means 1. Customer 2 is a split case: the tree says 1, but the other two say 0, so the vote says 0. When one model slips, the other two can outvote it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# answers of three models for six customers (1 = churns)",
+    "logreg = np.array([1, 0, 0, 1, 1, 0])",
+    "knn = np.array([1, 0, 0, 0, 1, 1])",
+    "tree = np.array([0, 0, 1, 1, 1, 0])",
+    "",
+    "votes = logreg + knn + tree",
+    "majority = (votes >= 2).astype(int)",
+    "print(\"votes for churn:\", votes)",
+    "print(\"majority answer:\", majority)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "votes for churn: [2 0 1 2 3 1]",
+    "majority answer: [1 0 0 1 1 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# answers of three models for six customers (1 = churns)",
+        "logreg = np.array([1, 0, 0, 1, 1, 0])",
+        "knn = np.array([1, 0, 0, 0, 1, 1])",
+        "tree = np.array([0, 0, 1, 1, 1, 0])",
+        "",
+        "votes = logreg + knn + tree",
+        "majority = (votes >= 2).astype(int)",
+        "print(\"votes for churn:\", votes)",
+        "print(\"majority answer:\", majority)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "votes for churn: [2 0 1 2 3 1]",
+        "majority answer: [1 0 0 1 1 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Soft voting: average the probabilities",
+   "text": "As you saw in 10.1, hard voting throws away how sure each model is. Soft voting (సంభావ్యతల సగటు) averages the predict_proba of class 1 and says 1 when the average is at least 0.5. Customer 0: two models say a weak 0.55, one says a strong 0.05. Hard voting says 1 (two of three), soft voting says 0, because the average 0.383 is pulled down by the one model that is very sure. Soft voting usually works better when every model gives sensible probabilities.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# probability of churn from three models for three customers",
+    "p = np.array([[0.55, 0.55, 0.05],",
+    "              [0.40, 0.45, 0.90],",
+    "              [0.80, 0.30, 0.60]])",
+    "hard = ((p >= 0.5).sum(axis=1) >= 2).astype(int)",
+    "avg = p.mean(axis=1)",
+    "soft = (avg >= 0.5).astype(int)",
+    "print(\"average:\", np.round(avg, 3))",
+    "print(\"hard vote:\", hard)",
+    "print(\"soft vote:\", soft)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "average: [0.383 0.583 0.567]",
+    "hard vote: [1 0 1]",
+    "soft vote: [0 1 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# probability of churn from three models for three customers",
+        "p = np.array([[0.55, 0.55, 0.05],",
+        "              [0.40, 0.45, 0.90],",
+        "              [0.80, 0.30, 0.60]])",
+        "hard = ((p >= 0.5).sum(axis=1) >= 2).astype(int)",
+        "avg = p.mean(axis=1)",
+        "soft = (avg >= 0.5).astype(int)",
+        "print(\"average:\", np.round(avg, 3))",
+        "print(\"hard vote:\", hard)",
+        "print(\"soft vote:\", soft)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "average: [0.383 0.583 0.567]",
+        "hard vote: [1 0 1]",
+        "soft vote: [0 1 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "VotingClassifier",
+   "text": "VotingClassifier(estimators=[(name, model), ...], voting=\"soft\") fits every model on the same training rows and combines them; voting=\"hard\" counts the answers instead. Each model keeps its own preparation: logistic regression and KNN need scaled features, so each sits in a Pipeline with StandardScaler (2.6). The models must be different in kind (a line, neighbours, questions) so their mistakes differ. Here the vote matches or beats every single model on the test customers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "from sklearn.ensemble import VotingClassifier",
+    "",
+    "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+    "r = np.random.RandomState(3)",
+    "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+    "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+    "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "logreg = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())])",
+    "knn = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=15))])",
+    "tree = DecisionTreeClassifier(max_depth=3, random_state=0)",
+    "vote = VotingClassifier([(\"lr\", logreg), (\"knn\", knn), (\"tree\", tree)], voting=\"soft\")",
+    "for name, m in [(\"logreg\", logreg), (\"knn\", knn), (\"tree\", tree), (\"soft vote\", vote)]:",
+    "    m.fit(X_train, y_train)",
+    "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "logreg test accuracy: 0.692",
+    "knn test accuracy: 0.708",
+    "tree test accuracy: 0.683",
+    "soft vote test accuracy: 0.708"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "from sklearn.ensemble import VotingClassifier",
+        "",
+        "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+        "r = np.random.RandomState(3)",
+        "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+        "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+        "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "logreg = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())])",
+        "knn = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=15))])",
+        "tree = DecisionTreeClassifier(max_depth=3, random_state=0)",
+        "vote = VotingClassifier([(\"lr\", logreg), (\"knn\", knn), (\"tree\", tree)], voting=\"soft\")",
+        "for name, m in [(\"logreg\", logreg), (\"knn\", knn), (\"tree\", tree), (\"soft vote\", vote)]:",
+        "    m.fit(X_train, y_train)",
+        "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "logreg test accuracy: 0.692",
+        "knn test accuracy: 0.708",
+        "tree test accuracy: 0.683",
+        "soft vote test accuracy: 0.708"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Three copies of the same model",
+   "text": "Ravi votes with three copies of the same decision tree, same settings, same training rows. Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "from sklearn.ensemble import VotingClassifier",
+    "",
+    "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+    "r = np.random.RandomState(3)",
+    "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+    "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+    "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "one = DecisionTreeClassifier(max_depth=3, random_state=0)",
+    "copies = VotingClassifier([(\"a\", DecisionTreeClassifier(max_depth=3, random_state=0)),",
+    "                           (\"b\", DecisionTreeClassifier(max_depth=3, random_state=0)),",
+    "                           (\"c\", DecisionTreeClassifier(max_depth=3, random_state=0))], voting=\"hard\")",
+    "for name, m in [(\"one tree\", one), (\"three copies\", copies)]:",
+    "    m.fit(X_train, y_train)",
+    "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "one tree test accuracy: 0.683",
+    "three copies test accuracy: 0.683"
+   ],
+   "guess": {
+    "question": "Does the vote of three identical trees beat one tree?",
+    "options": [
+     "Yes, three votes are always better than one",
+     "No: they make the same mistakes, so the vote equals one tree",
+     "It is worse, because the votes cancel"
+    ],
+    "answer": 1,
+    "explain": "Identical models give identical answers, so the majority is just their shared answer. Voting helps only when the models make different mistakes: use different kinds of models (or bagging's different samples, 10.2)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "from sklearn.ensemble import VotingClassifier",
+        "",
+        "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+        "r = np.random.RandomState(3)",
+        "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+        "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+        "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "one = DecisionTreeClassifier(max_depth=3, random_state=0)",
+        "copies = VotingClassifier([(\"a\", DecisionTreeClassifier(max_depth=3, random_state=0)),",
+        "                           (\"b\", DecisionTreeClassifier(max_depth=3, random_state=0)),",
+        "                           (\"c\", DecisionTreeClassifier(max_depth=3, random_state=0))], voting=\"hard\")",
+        "for name, m in [(\"one tree\", one), (\"three copies\", copies)]:",
+        "    m.fit(X_train, y_train)",
+        "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "from sklearn.ensemble import VotingClassifier",
+        "",
+        "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+        "r = np.random.RandomState(3)",
+        "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+        "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+        "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "one = DecisionTreeClassifier(max_depth=3, random_state=0)",
+        "copies = VotingClassifier([(\"a\", DecisionTreeClassifier(max_depth=3, random_state=0)),",
+        "                           (\"b\", DecisionTreeClassifier(max_depth=3, random_state=0)),",
+        "                           (\"c\", DecisionTreeClassifier(max_depth=3, random_state=0))], voting=\"hard\")",
+        "for name, m in [(\"one tree\", one), (\"three copies\", copies)]:",
+        "    m.fit(X_train, y_train)",
+        "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one tree test accuracy: 0.683",
+        "three copies test accuracy: 0.683"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: stacking on the training rows",
+   "text": "Stacking (స్టాకింగ్) trains a final model on the base models' predictions. Asha fits the tree and the logistic regression on the training rows, then fits the final logistic regression on their predictions for the SAME rows. A deep tree has learnt those rows by heart, so the final model trusts the tree far too much (a big weight) and does worse on new rows. The fix: give the final model predictions for rows the base models never saw. Here a held-aside half (B) does it; StackingClassifier does it for you with cv.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+    "r = np.random.RandomState(3)",
+    "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+    "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+    "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "A, B, yA, yB = train_test_split(X_train, y_train, test_size=0.5, random_state=0, stratify=y_train)",
+    "deep = DecisionTreeClassifier(random_state=0).fit(A, yA)",
+    "lin = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())]).fit(A, yA)",
+    "feats = lambda rows: np.column_stack([deep.predict_proba(rows)[:, 1], lin.predict_proba(rows)[:, 1]])",
+    "for name, rows, ys in [(\"same rows (A)\", A, yA), (\"held-aside rows (B)\", B, yB)]:",
+    "    final = LogisticRegression().fit(feats(rows), ys)",
+    "    print(name, \"weights:\", np.round(final.coef_[0], 2), \"test accuracy:\", round(final.score(feats(X_test), y_test), 3))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "same rows (A) weights: [4.77 1.31] test accuracy: 0.708",
+    "held-aside rows (B) weights: [0.51 2.26] test accuracy: 0.717"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+        "r = np.random.RandomState(3)",
+        "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+        "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+        "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "A, B, yA, yB = train_test_split(X_train, y_train, test_size=0.5, random_state=0, stratify=y_train)",
+        "deep = DecisionTreeClassifier(random_state=0).fit(A, yA)",
+        "lin = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())]).fit(A, yA)",
+        "feats = lambda rows: np.column_stack([deep.predict_proba(rows)[:, 1], lin.predict_proba(rows)[:, 1]])",
+        "for name, rows, ys in [(\"same rows (A)\", A, yA), (\"held-aside rows (B)\", B, yB)]:",
+        "    final = LogisticRegression().fit(feats(rows), ys)",
+        "    print(name, \"weights:\", np.round(final.coef_[0], 2), \"test accuracy:\", round(final.score(feats(X_test), y_test), 3))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "same rows (A) weights: [4.77 1.31] test accuracy: 0.708",
+        "held-aside rows (B) weights: [0.51 2.26] test accuracy: 0.717"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Voting and stacking",
+   "text": "Voting combines different models by a majority (hard) or an average of probabilities (soft): VotingClassifier, and VotingRegressor which averages numbers. Stacking learns how to combine them: StackingClassifier(estimators=[...], final_estimator=LogisticRegression(), cv=5) cuts the training rows into 5 parts, gets each row's base predictions from models that did not see that row, and fits the final model on them; then it refits the base models on all training rows. StackingRegressor does the same for numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "from sklearn.ensemble import StackingClassifier, VotingClassifier",
+    "",
+    "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+    "r = np.random.RandomState(3)",
+    "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+    "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+    "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "logreg = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())])",
+    "knn = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=15))])",
+    "tree = DecisionTreeClassifier(max_depth=3, random_state=0)",
+    "base = [(\"lr\", logreg), (\"knn\", knn), (\"tree\", tree)]",
+    "vote = VotingClassifier(base, voting=\"soft\").fit(X_train, y_train)",
+    "stack = StackingClassifier(base, final_estimator=LogisticRegression(), cv=5).fit(X_train, y_train)",
+    "print(\"soft vote test accuracy:\", round(vote.score(X_test, y_test), 3))",
+    "print(\"stacking test accuracy:\", round(stack.score(X_test, y_test), 3))",
+    "print(\"final model's weights:\", np.round(stack.final_estimator_.coef_[0], 2))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "soft vote test accuracy: 0.708",
+    "stacking test accuracy: 0.692",
+    "final model's weights: [2.73 1.66 0.05]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "from sklearn.ensemble import StackingClassifier, VotingClassifier",
+        "",
+        "# 400 made-up Sitara Telecom customers: tenure, complaints, bill (rupees)",
+        "r = np.random.RandomState(3)",
+        "X = np.column_stack([r.randint(1, 73, 400), r.poisson(1, 400), r.uniform(149, 1199, 400)])",
+        "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+        "y = (r.rand(400) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "logreg = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())])",
+        "knn = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=15))])",
+        "tree = DecisionTreeClassifier(max_depth=3, random_state=0)",
+        "base = [(\"lr\", logreg), (\"knn\", knn), (\"tree\", tree)]",
+        "vote = VotingClassifier(base, voting=\"soft\").fit(X_train, y_train)",
+        "stack = StackingClassifier(base, final_estimator=LogisticRegression(), cv=5).fit(X_train, y_train)",
+        "print(\"soft vote test accuracy:\", round(vote.score(X_test, y_test), 3))",
+        "print(\"stacking test accuracy:\", round(stack.score(X_test, y_test), 3))",
+        "print(\"final model's weights:\", np.round(stack.final_estimator_.coef_[0], 2))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "soft vote test accuracy: 0.708",
+        "stacking test accuracy: 0.692",
+        "final model's weights: [2.73 1.66 0.05]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Voting helps only when the models make different mistakes: combine different kinds of models.",
+  "Hard voting counts the answers; soft voting averages predict_proba (usually better when the probabilities are sensible).",
+  "VotingClassifier([(name, model), ...], voting=\"hard\" or \"soft\", weights=...); VotingRegressor averages numbers.",
+  "Stacking: a final model is fit on the base models' predictions for rows they did not train on, never the same rows.",
+  "StackingClassifier / StackingRegressor(estimators, final_estimator, cv=5) does the held-aside part for you."
+ ],
+ "recap": [
+  "Voting: different models, one majority or one average.",
+  "Stacking: a final model learns how much to trust each base model, from predictions on rows they never saw.",
+  "Always check the ensemble against the best single model on the same test rows."
+ ]
+}

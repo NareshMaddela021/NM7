@@ -1,0 +1,567 @@
+{
+ "id": "ml-10-2",
+ "course": "ml",
+ "chapter": 10,
+ "n": 2,
+ "title": "Bagging",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student draws bootstrap samples, bags decision trees by hand (average or vote), uses BaggingRegressor and BaggingClassifier with the out-of-bag score, and knows bagging cuts variance.",
+ "words": [
+  {
+   "te": "బూట్‌స్ట్రాప్ నమూనా",
+   "en": "bootstrap sample",
+   "meaning": "n rows picked from n rows with replacement: some rows come twice, about a third never."
+  },
+  {
+   "te": "తిరిగి పెట్టి ఎంచుకోవడం",
+   "en": "sampling with replacement",
+   "meaning": "After each pick the row goes back, so it can be picked again."
+  },
+  {
+   "te": "సంచుల్లో నేర్పడం",
+   "en": "bagging",
+   "meaning": "Bootstrap aggregating: one model per bootstrap sample, then average or vote."
+  },
+  {
+   "te": "సంచి బయటి వరుసలు",
+   "en": "out-of-bag rows",
+   "meaning": "The rows a model's bootstrap sample left out; they test that model for free."
+  },
+  {
+   "te": "ఊగిసలాట తగ్గించడం",
+   "en": "variance reduction",
+   "meaning": "Averaging many shaky models so their separate mistakes cancel; what bagging does."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A bag of rows, picked with replacement",
+   "text": "Picture ten flats written on ten slips in a bag. Pick a slip, write its number down, put the slip back, and do it ten times. Because each slip goes back, some flats are picked twice and some never: this is a bootstrap sample (picking with replacement). Line by line: RandomState(0) fixes the random picks; choice(10, size=10, replace=True) draws ten row numbers from 0 to 9; the set of picks shows how many different rows came up, and the rest were left out. Every tree in bagging gets its own bag like this.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.RandomState(0)",
+    "picks = rng.choice(10, size=10, replace=True)",
+    "print(\"picked:\", sorted(picks.tolist()))",
+    "print(\"different rows:\", len(set(picks.tolist())))",
+    "print(\"left out:\", sorted(set(range(10)) - set(picks.tolist())))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "picked: [0, 2, 3, 3, 3, 4, 5, 5, 7, 9]",
+    "different rows: 7",
+    "left out: [1, 6, 8]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.RandomState(0)",
+        "picks = rng.choice(10, size=10, replace=True)",
+        "print(\"picked:\", sorted(picks.tolist()))",
+        "print(\"different rows:\", len(set(picks.tolist())))",
+        "print(\"left out:\", sorted(set(range(10)) - set(picks.tolist())))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "picked: [0, 2, 3, 3, 3, 4, 5, 5, 7, 9]",
+        "different rows: 7",
+        "left out: [1, 6, 8]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why: one deep tree is shaky",
+   "text": "A deep decision tree (Chapter 9) follows its training rows very closely, so it has high variance (1.6): give it slightly different rows and its answer jumps. Here three trees are trained on three bootstrap samples of the same 80 flats (sample with frac=1 and replace=True is the pandas way). They price the same 1,300 sqft, 3-year-old flat quite differently. The average of the three is steadier than any one of them. Bagging builds on exactly this: many trees, one average.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(1)",
+    "area = rng.randint(55, 200, 80) * 10",
+    "age = rng.randint(0, 26, 80)",
+    "price = 0.06 * area - 0.5 * age + rng.normal(0, 7, 80)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"age_years\": age, \"price_lakh\": price.round(1)})",
+    "new = pd.DataFrame({\"area_sqft\": [1300], \"age_years\": [3]})",
+    "preds = []",
+    "for seed in [1, 2, 3]:",
+    "    boot = flats.sample(frac=1, replace=True, random_state=seed)",
+    "    tree = DecisionTreeRegressor(random_state=0).fit(boot[[\"area_sqft\", \"age_years\"]], boot[\"price_lakh\"])",
+    "    preds.append(tree.predict(new)[0])",
+    "    print(\"sample\", seed, \"tree says\", round(preds[-1], 1))",
+    "print(\"average:\", round(np.mean(preds), 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "sample 1 tree says 88.6",
+    "sample 2 tree says 87.7",
+    "sample 3 tree says 79.9",
+    "average: 85.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(1)",
+        "area = rng.randint(55, 200, 80) * 10",
+        "age = rng.randint(0, 26, 80)",
+        "price = 0.06 * area - 0.5 * age + rng.normal(0, 7, 80)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"age_years\": age, \"price_lakh\": price.round(1)})",
+        "new = pd.DataFrame({\"area_sqft\": [1300], \"age_years\": [3]})",
+        "preds = []",
+        "for seed in [1, 2, 3]:",
+        "    boot = flats.sample(frac=1, replace=True, random_state=seed)",
+        "    tree = DecisionTreeRegressor(random_state=0).fit(boot[[\"area_sqft\", \"age_years\"]], boot[\"price_lakh\"])",
+        "    preds.append(tree.predict(new)[0])",
+        "    print(\"sample\", seed, \"tree says\", round(preds[-1], 1))",
+        "print(\"average:\", round(np.mean(preds), 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sample 1 tree says 88.6",
+        "sample 2 tree says 87.7",
+        "sample 3 tree says 79.9",
+        "average: 85.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 1: bagging by hand",
+   "text": "Bagging is short for bootstrap aggregating. Line by line: one tree fits all 60 training flats and is scored on the other 20. Then, 25 times, we draw a bootstrap sample of the training rows (.index gives the picked labels, .loc keeps X and y together), fit a fresh tree and predict the test flats. np.mean(preds, axis=0) averages the 25 answers flat by flat. Each tree makes its own mistakes; most of them cancel in the average, so the test MSE falls a lot.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(1)",
+    "area = rng.randint(55, 200, 80) * 10",
+    "age = rng.randint(0, 26, 80)",
+    "price = 0.06 * area - 0.5 * age + rng.normal(0, 7, 80)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"age_years\": age, \"price_lakh\": price.round(1)})",
+    "train, test = flats.iloc[:60], flats.iloc[60:]",
+    "cols = [\"area_sqft\", \"age_years\"]",
+    "one = DecisionTreeRegressor(random_state=0).fit(train[cols], train[\"price_lakh\"])",
+    "print(\"one tree test MSE:\", round(np.mean((one.predict(test[cols]) - test[\"price_lakh\"]) ** 2), 1))",
+    "preds = []",
+    "for i in range(25):",
+    "    rows = train.sample(frac=1, replace=True, random_state=i).index",
+    "    tree = DecisionTreeRegressor(random_state=0).fit(train.loc[rows, cols], train.loc[rows, \"price_lakh\"])",
+    "    preds.append(tree.predict(test[cols]))",
+    "avg = np.mean(preds, axis=0)",
+    "print(\"25 bagged trees test MSE:\", round(np.mean((avg - test[\"price_lakh\"]) ** 2), 1))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "one tree test MSE: 106.3",
+    "25 bagged trees test MSE: 62.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(1)",
+        "area = rng.randint(55, 200, 80) * 10",
+        "age = rng.randint(0, 26, 80)",
+        "price = 0.06 * area - 0.5 * age + rng.normal(0, 7, 80)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"age_years\": age, \"price_lakh\": price.round(1)})",
+        "train, test = flats.iloc[:60], flats.iloc[60:]",
+        "cols = [\"area_sqft\", \"age_years\"]",
+        "one = DecisionTreeRegressor(random_state=0).fit(train[cols], train[\"price_lakh\"])",
+        "print(\"one tree test MSE:\", round(np.mean((one.predict(test[cols]) - test[\"price_lakh\"]) ** 2), 1))",
+        "preds = []",
+        "for i in range(25):",
+        "    rows = train.sample(frac=1, replace=True, random_state=i).index",
+        "    tree = DecisionTreeRegressor(random_state=0).fit(train.loc[rows, cols], train.loc[rows, \"price_lakh\"])",
+        "    preds.append(tree.predict(test[cols]))",
+        "avg = np.mean(preds, axis=0)",
+        "print(\"25 bagged trees test MSE:\", round(np.mean((avg - test[\"price_lakh\"]) ** 2), 1))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one tree test MSE: 106.3",
+        "25 bagged trees test MSE: 62.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many rows sit out of each bag?",
+   "text": "Each bootstrap sample has as many picks as rows, but repeats push some rows out. The rows a tree never saw are its out-of-bag rows: a free small test set for that tree. The code draws bootstrap samples of 1,000 rows with three seeds and counts the share left out (np.isin checks which row numbers are among the picks; ~ flips True and False). Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n = 1000",
+    "for seed in [0, 1, 2]:",
+    "    picks = np.random.RandomState(seed).choice(n, size=n, replace=True)",
+    "    left_out = ~np.isin(np.arange(n), picks)",
+    "    print(\"seed\", seed, \"share left out:\", round(left_out.mean(), 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "seed 0 share left out: 0.35",
+    "seed 1 share left out: 0.361",
+    "seed 2 share left out: 0.359"
+   ],
+   "guess": {
+    "question": "About what share of the rows is left out of each bootstrap sample?",
+    "options": [
+     "Almost none: n picks from n rows use them all",
+     "About a third (close to 37 percent)",
+     "About half"
+    ],
+    "answer": 1,
+    "explain": "Each row is missed by one pick with chance (1 - 1/n), so by all n picks with chance (1 - 1/n) ** n, about 0.368 for large n. So each tree sees about 63 percent of the different rows."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n = 1000",
+        "for seed in [0, 1, 2]:",
+        "    picks = np.random.RandomState(seed).choice(n, size=n, replace=True)",
+        "    left_out = ~np.isin(np.arange(n), picks)",
+        "    print(\"seed\", seed, \"share left out:\", round(left_out.mean(), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n = 1000",
+        "for seed in [0, 1, 2]:",
+        "    picks = np.random.RandomState(seed).choice(n, size=n, replace=True)",
+        "    left_out = ~np.isin(np.arange(n), picks)",
+        "    print(\"seed\", seed, \"share left out:\", round(left_out.mean(), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "seed 0 share left out: 0.35",
+        "seed 1 share left out: 0.361",
+        "seed 2 share left out: 0.359"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example 2: BaggingClassifier and the out-of-bag score",
+   "text": "scikit-learn does it all. For a lending app: BaggingClassifier builds n_estimators=50 trees (its default model is a full decision tree), each on its own bootstrap sample; random_state=0 fixes the samples. It predicts by averaging the trees' probabilities, which is a vote. oob_score=True scores each training row only with the trees that did not see it: oob_score_ is that accuracy, and it lands close to the test accuracy without spending any extra rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import BaggingClassifier",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(2)",
+    "score = rng.randint(550, 851, 200)",
+    "loan = rng.uniform(1, 30, 200).round(1)",
+    "risk = (700 - score) / 40 + (loan - 15) / 6 + rng.normal(0, 1, 200)",
+    "loans = pd.DataFrame({\"credit_score\": score, \"loan_lakh\": loan, \"defaulted\": (risk > 0).astype(int)})",
+    "X, y = loans[[\"credit_score\", \"loan_lakh\"]], loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "bag = BaggingClassifier(n_estimators=50, oob_score=True, random_state=0).fit(X_train, y_train)",
+    "print(\"trees:\", len(bag.estimators_))",
+    "print(\"out-of-bag accuracy:\", round(bag.oob_score_, 2))",
+    "print(\"test accuracy:\", round(bag.score(X_test, y_test), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "trees: 50",
+    "out-of-bag accuracy: 0.87",
+    "test accuracy: 0.82"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import BaggingClassifier",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(2)",
+        "score = rng.randint(550, 851, 200)",
+        "loan = rng.uniform(1, 30, 200).round(1)",
+        "risk = (700 - score) / 40 + (loan - 15) / 6 + rng.normal(0, 1, 200)",
+        "loans = pd.DataFrame({\"credit_score\": score, \"loan_lakh\": loan, \"defaulted\": (risk > 0).astype(int)})",
+        "X, y = loans[[\"credit_score\", \"loan_lakh\"]], loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "bag = BaggingClassifier(n_estimators=50, oob_score=True, random_state=0).fit(X_train, y_train)",
+        "print(\"trees:\", len(bag.estimators_))",
+        "print(\"out-of-bag accuracy:\", round(bag.oob_score_, 2))",
+        "print(\"test accuracy:\", round(bag.score(X_test, y_test), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "trees: 50",
+        "out-of-bag accuracy: 0.87",
+        "test accuracy: 0.82"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting replace=True",
+   "text": "Arjun writes flats.sample(frac=1, random_state=seed) and leaves out replace=True. That draws every row exactly once, only in another order, so every tree trains on the same rows and grows the same way. The spread between the trees' answers is 0 and the average is just one tree again: no bagging at all. The fix: replace=True (or choice with replace=True), so each tree gets its own mix of rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(1)",
+    "area = rng.randint(55, 200, 80) * 10",
+    "age = rng.randint(0, 26, 80)",
+    "price = 0.06 * area - 0.5 * age + rng.normal(0, 7, 80)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"age_years\": age, \"price_lakh\": price.round(1)})",
+    "new = pd.DataFrame({\"area_sqft\": [1200], \"age_years\": [10]})",
+    "for replace in [False, True]:",
+    "    preds = []",
+    "    for seed in range(5):",
+    "        boot = flats.sample(frac=1, replace=replace, random_state=seed)",
+    "        tree = DecisionTreeRegressor(random_state=0).fit(boot[[\"area_sqft\", \"age_years\"]], boot[\"price_lakh\"])",
+    "        preds.append(tree.predict(new)[0])",
+    "    print(\"replace =\", replace, \"spread of the 5 answers:\", round(np.std(preds), 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "replace = False spread of the 5 answers: 0.0",
+    "replace = True spread of the 5 answers: 3.66"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(1)",
+        "area = rng.randint(55, 200, 80) * 10",
+        "age = rng.randint(0, 26, 80)",
+        "price = 0.06 * area - 0.5 * age + rng.normal(0, 7, 80)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"age_years\": age, \"price_lakh\": price.round(1)})",
+        "new = pd.DataFrame({\"area_sqft\": [1200], \"age_years\": [10]})",
+        "for replace in [False, True]:",
+        "    preds = []",
+        "    for seed in range(5):",
+        "        boot = flats.sample(frac=1, replace=replace, random_state=seed)",
+        "        tree = DecisionTreeRegressor(random_state=0).fit(boot[[\"area_sqft\", \"age_years\"]], boot[\"price_lakh\"])",
+        "        preds.append(tree.predict(new)[0])",
+        "    print(\"replace =\", replace, \"spread of the 5 answers:\", round(np.std(preds), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "replace = False spread of the 5 answers: 0.0",
+        "replace = True spread of the 5 answers: 3.66"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Bagging",
+   "text": "Bagging (bootstrap aggregating): draw many bootstrap samples, train one model on each, then average (regression) or vote (classification). It cuts variance and keeps bias about the same, so it helps shaky models like deep trees and does little for steady ones like a straight line. More trees never overfit; the error just levels off. In scikit-learn: BaggingRegressor and BaggingClassifier with estimator, n_estimators, random_state and oob_score=True for a free check.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(1)",
+    "area = rng.randint(55, 200, 80) * 10",
+    "age = rng.randint(0, 26, 80)",
+    "price = 0.06 * area - 0.5 * age + rng.normal(0, 7, 80)",
+    "flats = pd.DataFrame({\"area_sqft\": area, \"age_years\": age, \"price_lakh\": price.round(1)})",
+    "from sklearn.ensemble import BaggingRegressor",
+    "",
+    "bag = BaggingRegressor(estimator=DecisionTreeRegressor(), n_estimators=50, oob_score=True, random_state=0)",
+    "bag.fit(flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"])",
+    "new = pd.DataFrame({\"area_sqft\": [1200], \"age_years\": [10]})",
+    "print(\"price:\", round(bag.predict(new)[0], 1), \"lakh\")",
+    "print(\"out-of-bag R squared:\", round(bag.oob_score_, 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "price: 70.3 lakh",
+    "out-of-bag R squared: 0.92"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(1)",
+        "area = rng.randint(55, 200, 80) * 10",
+        "age = rng.randint(0, 26, 80)",
+        "price = 0.06 * area - 0.5 * age + rng.normal(0, 7, 80)",
+        "flats = pd.DataFrame({\"area_sqft\": area, \"age_years\": age, \"price_lakh\": price.round(1)})",
+        "from sklearn.ensemble import BaggingRegressor",
+        "",
+        "bag = BaggingRegressor(estimator=DecisionTreeRegressor(), n_estimators=50, oob_score=True, random_state=0)",
+        "bag.fit(flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"])",
+        "new = pd.DataFrame({\"area_sqft\": [1200], \"age_years\": [10]})",
+        "print(\"price:\", round(bag.predict(new)[0], 1), \"lakh\")",
+        "print(\"out-of-bag R squared:\", round(bag.oob_score_, 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "price: 70.3 lakh",
+        "out-of-bag R squared: 0.92"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A bootstrap sample picks n rows from n with replacement; about 37 percent of the rows are left out (out-of-bag).",
+  "Bagging trains one model per bootstrap sample and averages (regression) or votes (classification).",
+  "Bagging cuts variance: it helps deep trees a lot and a straight line hardly at all.",
+  "More trees make the average steadier and never overfit; the error levels off.",
+  "BaggingRegressor / BaggingClassifier(estimator=..., n_estimators=..., oob_score=True, random_state=0); oob_score_ is a free estimate of the test score."
+ ],
+ "recap": [
+  "Bagging: many bootstrap samples, one model each, then average or vote.",
+  "It works because different samples give different mistakes, and averaging cancels them.",
+  "Use it with shaky models like deep trees; read oob_score_ as a free check."
+ ]
+}

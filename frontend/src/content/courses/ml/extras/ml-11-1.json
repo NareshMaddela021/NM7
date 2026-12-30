@@ -1,0 +1,96 @@
+{
+ "lesson": "ml-11-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "k-fold: k rounds, each fold is the test part once; k fits in all.",
+   "cross_val_score returns one score per fold: report the mean and the std.",
+   "Classifiers: cv=5 uses stratified folds. Regression: cv=5 uses unshuffled KFold, so pass KFold(shuffle=True, random_state=...) when the file may be sorted.",
+   "Error scorers start with neg_: flip the sign.",
+   "cross_validate(..., scoring=[...], return_train_score=True) gives test_<name> and train_<name> arrays."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.model_selection import KFold\n\nsplitter = KFold(n_splits=4, shuffle=True, random_state=7)\nfor tr, te in splitter.split(rent_table):\n    pass   # tr and te are row positions\n",
+    "note": "Make shuffled folds and loop over their row positions."
+   },
+   {
+    "code": "from sklearn.model_selection import cross_val_score\n\nmarks = cross_val_score(some_model, features, target, cv=4)\nprint(marks.mean(), marks.std())\n",
+    "note": "One score per fold; the mean and std describe the model."
+   },
+   {
+    "code": "from sklearn.model_selection import cross_validate\n\nres = cross_validate(some_model, features, target, cv=4,\n                     scoring=[\"precision\", \"recall\"], return_train_score=True)\n# res[\"test_recall\"], res[\"train_recall\"]\n",
+    "note": "Several metrics at once, with the training scores to spot over-fitting."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Scaling or encoding all rows before cross-validating.",
+    "fix": "Put the steps in a Pipeline so each round learns them from its training folds only."
+   },
+   {
+    "mistake": "Reading a neg_ score as a negative error.",
+    "fix": "The minus sign only makes higher better; the error is minus the score."
+   },
+   {
+    "mistake": "Unshuffled folds on a file sorted by the target or a feature.",
+    "fix": "Pass KFold(n_splits=5, shuffle=True, random_state=0) as cv."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why is one train/test split not enough to judge a model?",
+   "options": [
+    "The score depends on which rows happened to land in the test part",
+    "It always overfits",
+    "scikit-learn needs at least 5 fits",
+    "The test part is too big"
+   ],
+   "answer": 0,
+   "explain": "Another random_state gives other test rows and another score. Cross-validation averages over every row."
+  },
+  {
+   "q": "With cv=5, how many times is the model fitted, and how often is each row in the test part?",
+   "options": [
+    "Once; five times",
+    "5 times; once",
+    "5 times; five times",
+    "25 times; once"
+   ],
+   "answer": 1,
+   "explain": "Five rounds, one fit each; every row sits in exactly one fold, so it is tested once."
+  },
+  {
+   "q": "cross_val_score with scoring=\"neg_mean_absolute_error\" returns [-3.2, -2.8, -3.5, -3.0, -2.5]. What is the MAE?",
+   "options": [
+    "-3.0",
+    "3.0",
+    "0.36",
+    "15.0"
+   ],
+   "answer": 1,
+   "explain": "The mean is -3.0; flip the sign: the MAE is 3.0 lakh."
+  },
+  {
+   "q": "Only 15 percent of customers churned. Which splitter keeps that share in every fold?",
+   "options": [
+    "KFold without shuffle",
+    "KFold with shuffle",
+    "StratifiedKFold"
+   ],
+   "answer": 2,
+   "explain": "StratifiedKFold uses the labels to keep each class's share in every fold."
+  },
+  {
+   "q": "You choose alpha by cross-validation and also want an honest final score. What do you do?",
+   "options": [
+    "Cross-validate on all rows and report the best mean",
+    "Hold out a test part, cross-validate on the rest to choose alpha, then score the test part once",
+    "Choose alpha on the test part",
+    "Report the best fold's score"
+   ],
+   "answer": 1,
+   "explain": "The mean that won the choice is a little hopeful. Rows never used for choosing give the honest score."
+  }
+ ]
+}

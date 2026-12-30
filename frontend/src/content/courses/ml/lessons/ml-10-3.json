@@ -1,0 +1,682 @@
+{
+ "id": "ml-10-3",
+ "course": "ml",
+ "chapter": 10,
+ "n": 3,
+ "title": "Random forest",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student explains how a random forest adds random column choices to bagging, fits RandomForestClassifier and RandomForestRegressor, tunes max_features and depth, and reads oob_score_, votes and importances.",
+ "words": [
+  {
+   "te": "యాదృచ్ఛిక అడవి",
+   "en": "random forest",
+   "meaning": "Many deep decision trees, each on a bootstrap sample and with random columns at each split, averaged or voted."
+  },
+  {
+   "te": "ప్రతి విభజనకు కొన్ని నిలువు వరుసలు",
+   "en": "max_features",
+   "meaning": "How many columns a split may choose from, picked at random each time (sqrt, a number or a share)."
+  },
+  {
+   "te": "చెట్ల సంఖ్య",
+   "en": "n_estimators",
+   "meaning": "How many trees the forest grows; more is steadier and slower, never more overfit."
+  },
+  {
+   "te": "చెట్ల మధ్య పోలిక",
+   "en": "tree correlation",
+   "meaning": "How alike the trees' answers are; the less alike, the more averaging helps."
+  },
+  {
+   "te": "ఆకులో కనీస వరుసలు",
+   "en": "min_samples_leaf",
+   "meaning": "The fewest training rows a leaf may hold; bigger values make smoother, less overfit trees."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Bagged trees all look alike",
+   "text": "Bagging (10.2) gives every tree its own bootstrap sample, but each tree still sees every column. When one column is strong, like credit_score for a lending app, almost every tree splits on it first and the trees end up alike, so their mistakes are alike too and do not cancel. The code counts the column of each tree's first question (tree_.feature[0] is the column number used at the top split): 20 bagged trees first, then a forest where each split may try only 1 random column (max_features=1).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(3)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"years_employed\": rng.randint(0, 30, n),",
+    "})",
+    "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+    "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "from sklearn.ensemble import BaggingClassifier, RandomForestClassifier",
+    "",
+    "for name, model in [(\"bagging\", BaggingClassifier(n_estimators=20, random_state=0)),",
+    "                    (\"forest\", RandomForestClassifier(n_estimators=20, max_features=1, random_state=0))]:",
+    "    model.fit(X_train, y_train)",
+    "    tops = [X.columns[t.tree_.feature[0]] for t in model.estimators_]",
+    "    print(name, pd.Series(tops).value_counts().to_dict())"
+   ],
+   "newLine": 18,
+   "answer": [
+    "bagging {'credit_score': 20}",
+    "forest {'credit_score': 6, 'years_employed': 6, 'income_lakh': 5, 'loan_lakh': 3}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(3)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"years_employed\": rng.randint(0, 30, n),",
+        "})",
+        "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+        "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "from sklearn.ensemble import BaggingClassifier, RandomForestClassifier",
+        "",
+        "for name, model in [(\"bagging\", BaggingClassifier(n_estimators=20, random_state=0)),",
+        "                    (\"forest\", RandomForestClassifier(n_estimators=20, max_features=1, random_state=0))]:",
+        "    model.fit(X_train, y_train)",
+        "    tops = [X.columns[t.tree_.feature[0]] for t in model.estimators_]",
+        "    print(name, pd.Series(tops).value_counts().to_dict())"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bagging {'credit_score': 20}",
+        "forest {'credit_score': 6, 'years_employed': 6, 'income_lakh': 5, 'loan_lakh': 3}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why: trees that disagree average better",
+   "text": "Averaging helps most when the trees make different mistakes. Here we measure how alike the trees' test predictions are: np.corrcoef gives the correlation (from statistics) of every pair of trees, and we average it. The forest's trees agree less with each other, because at every split each one may only try max_features of the columns. Each forest tree is a bit weaker alone, yet the average is as good or better.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(3)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"years_employed\": rng.randint(0, 30, n),",
+    "})",
+    "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+    "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "from sklearn.ensemble import BaggingClassifier, RandomForestClassifier",
+    "",
+    "for name, model in [(\"bagging\", BaggingClassifier(n_estimators=30, random_state=0)),",
+    "                    (\"forest\", RandomForestClassifier(n_estimators=30, max_features=1, random_state=0))]:",
+    "    model.fit(X_train, y_train)",
+    "    preds = np.array([t.predict_proba(X_test.to_numpy())[:, 1] for t in model.estimators_])",
+    "    c = np.corrcoef(preds)",
+    "    alike = (c.sum() - len(preds)) / (len(preds) * (len(preds) - 1))",
+    "    print(name, \"trees alike:\", round(alike, 2), \"test accuracy:\", round(model.score(X_test, y_test), 2))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "bagging trees alike: 0.65 test accuracy: 0.84",
+    "forest trees alike: 0.46 test accuracy: 0.84"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(3)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"years_employed\": rng.randint(0, 30, n),",
+        "})",
+        "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+        "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "from sklearn.ensemble import BaggingClassifier, RandomForestClassifier",
+        "",
+        "for name, model in [(\"bagging\", BaggingClassifier(n_estimators=30, random_state=0)),",
+        "                    (\"forest\", RandomForestClassifier(n_estimators=30, max_features=1, random_state=0))]:",
+        "    model.fit(X_train, y_train)",
+        "    preds = np.array([t.predict_proba(X_test.to_numpy())[:, 1] for t in model.estimators_])",
+        "    c = np.corrcoef(preds)",
+        "    alike = (c.sum() - len(preds)) / (len(preds) * (len(preds) - 1))",
+        "    print(name, \"trees alike:\", round(alike, 2), \"test accuracy:\", round(model.score(X_test, y_test), 2))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bagging trees alike: 0.65 test accuracy: 0.84",
+        "forest trees alike: 0.46 test accuracy: 0.84"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 1: RandomForestClassifier for a lending app",
+   "text": "RandomForestClassifier(n_estimators=200, random_state=0) grows 200 trees; for classification each split tries sqrt of the column count by default (2 of 4 here). Line by line: we score one tree and the forest on the same test rows. Then we check what predict_proba really is: the average of the 200 trees' probabilities (each tree in estimators_ was fitted on plain numbers, so it gets X_test.to_numpy()). np.allclose says the two match.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(3)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"years_employed\": rng.randint(0, 30, n),",
+    "})",
+    "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+    "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "from sklearn.ensemble import RandomForestClassifier",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "tree = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)",
+    "forest = RandomForestClassifier(n_estimators=200, random_state=0).fit(X_train, y_train)",
+    "print(\"one tree test accuracy:\", round(tree.score(X_test, y_test), 2))",
+    "print(\"forest test accuracy:\", round(forest.score(X_test, y_test), 2))",
+    "by_hand = np.mean([t.predict_proba(X_test.to_numpy())[:, 1] for t in forest.estimators_], axis=0)",
+    "print(\"average of the trees = predict_proba:\", np.allclose(by_hand, forest.predict_proba(X_test)[:, 1]))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "one tree test accuracy: 0.76",
+    "forest test accuracy: 0.86",
+    "average of the trees = predict_proba: True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(3)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"years_employed\": rng.randint(0, 30, n),",
+        "})",
+        "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+        "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "from sklearn.ensemble import RandomForestClassifier",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "tree = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)",
+        "forest = RandomForestClassifier(n_estimators=200, random_state=0).fit(X_train, y_train)",
+        "print(\"one tree test accuracy:\", round(tree.score(X_test, y_test), 2))",
+        "print(\"forest test accuracy:\", round(forest.score(X_test, y_test), 2))",
+        "by_hand = np.mean([t.predict_proba(X_test.to_numpy())[:, 1] for t in forest.estimators_], axis=0)",
+        "print(\"average of the trees = predict_proba:\", np.allclose(by_hand, forest.predict_proba(X_test)[:, 1]))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one tree test accuracy: 0.76",
+        "forest test accuracy: 0.86",
+        "average of the trees = predict_proba: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Will more trees overfit?",
+   "text": "A deeper single tree overfits. What about a forest with more and more trees? The code fits forests of 1, 10, 50 and 300 trees on the same training rows. Each size is fitted with 5 different random_state values and the test accuracies are averaged, so luck evens out. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(3)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"years_employed\": rng.randint(0, 30, n),",
+    "})",
+    "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+    "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "from sklearn.ensemble import RandomForestClassifier",
+    "",
+    "for k in [1, 10, 50, 300]:",
+    "    scores = [RandomForestClassifier(n_estimators=k, random_state=s).fit(X_train, y_train).score(X_test, y_test) for s in range(5)]",
+    "    print(k, \"trees: average test accuracy\", round(np.mean(scores), 3))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "1 trees: average test accuracy 0.833",
+    "10 trees: average test accuracy 0.856",
+    "50 trees: average test accuracy 0.871",
+    "300 trees: average test accuracy 0.871"
+   ],
+   "guess": {
+    "question": "As n_estimators grows from 1 to 300, what happens to the test accuracy?",
+    "options": [
+     "It rises at first and then levels off",
+     "It keeps falling: more trees overfit",
+     "It does not change at all"
+    ],
+    "answer": 0,
+    "explain": "More trees only make the average steadier. One tree is weak and shaky; tens of trees fix most of that, and after that extra trees change little except the training time."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(3)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"years_employed\": rng.randint(0, 30, n),",
+        "})",
+        "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+        "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "from sklearn.ensemble import RandomForestClassifier",
+        "",
+        "for k in [1, 10, 50, 300]:",
+        "    scores = [RandomForestClassifier(n_estimators=k, random_state=s).fit(X_train, y_train).score(X_test, y_test) for s in range(5)]",
+        "    print(k, \"trees: average test accuracy\", round(np.mean(scores), 3))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(3)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"years_employed\": rng.randint(0, 30, n),",
+        "})",
+        "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+        "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "from sklearn.ensemble import RandomForestClassifier",
+        "",
+        "for k in [1, 10, 50, 300]:",
+        "    scores = [RandomForestClassifier(n_estimators=k, random_state=s).fit(X_train, y_train).score(X_test, y_test) for s in range(5)]",
+        "    print(k, \"trees: average test accuracy\", round(np.mean(scores), 3))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 trees: average test accuracy 0.833",
+        "10 trees: average test accuracy 0.856",
+        "50 trees: average test accuracy 0.871",
+        "300 trees: average test accuracy 0.871"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example 2: a forest for flat prices",
+   "text": "RandomForestRegressor works the same way for numbers: it averages the trees' predictions. For regression scikit-learn's default is max_features=1.0 (every column, which is just bagging), so we set max_features=\"sqrt\". The locality is one-hot encoded first (2.4). oob_score=True gives R squared on the out-of-bag rows, close to the test R squared. feature_importances_ (averaged over all trees) shows the area matters most.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import RandomForestRegressor",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(4)",
+    "n = 200",
+    "flats = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n),",
+    "                      \"locality\": rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)})",
+    "bonus = flats[\"locality\"].map({\"Kaveri Nagar\": 12, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+    "flats[\"price_lakh\"] = (0.06 * flats[\"area_sqft\"] - 0.5 * flats[\"age_years\"] + bonus + rng.normal(0, 6, n)).round(1)",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, flats[\"price_lakh\"], test_size=0.25, random_state=42)",
+    "forest = RandomForestRegressor(n_estimators=200, max_features=\"sqrt\", oob_score=True, random_state=0)",
+    "forest.fit(X_train, y_train)",
+    "print(\"out-of-bag R squared:\", round(forest.oob_score_, 2), \"test R squared:\", round(forest.score(X_test, y_test), 2))",
+    "imp = pd.Series(forest.feature_importances_, index=X.columns).sort_values(ascending=False)",
+    "print(imp.round(2).to_dict())"
+   ],
+   "newLine": 13,
+   "answer": [
+    "out-of-bag R squared: 0.92 test R squared: 0.92",
+    "{'area_sqft': 0.77, 'age_years': 0.12, 'locality_Mango Garden': 0.03, 'locality_Kaveri Nagar': 0.03, 'locality_Station Road': 0.02, 'locality_Lake View': 0.02}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import RandomForestRegressor",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(4)",
+        "n = 200",
+        "flats = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n),",
+        "                      \"locality\": rng.choice([\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"], n)})",
+        "bonus = flats[\"locality\"].map({\"Kaveri Nagar\": 12, \"Lake View\": 8, \"Mango Garden\": 0, \"Station Road\": -5})",
+        "flats[\"price_lakh\"] = (0.06 * flats[\"area_sqft\"] - 0.5 * flats[\"age_years\"] + bonus + rng.normal(0, 6, n)).round(1)",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, flats[\"price_lakh\"], test_size=0.25, random_state=42)",
+        "forest = RandomForestRegressor(n_estimators=200, max_features=\"sqrt\", oob_score=True, random_state=0)",
+        "forest.fit(X_train, y_train)",
+        "print(\"out-of-bag R squared:\", round(forest.oob_score_, 2), \"test R squared:\", round(forest.score(X_test, y_test), 2))",
+        "imp = pd.Series(forest.feature_importances_, index=X.columns).sort_values(ascending=False)",
+        "print(imp.round(2).to_dict())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "out-of-bag R squared: 0.92 test R squared: 0.92",
+        "{'area_sqft': 0.77, 'age_years': 0.12, 'locality_Mango Garden': 0.03, 'locality_Kaveri Nagar': 0.03, 'locality_Station Road': 0.02, 'locality_Lake View': 0.02}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: judging the forest on its training rows",
+   "text": "Meena fits a forest on a telecom company's churn data and proudly reports 100 percent accuracy, on the training rows. Each deep tree has seen about 63 percent of those rows and fits them almost exactly, so the training accuracy says almost nothing. The honest numbers are the out-of-bag accuracy (oob_score=True) and the test accuracy, which agree with each other and are far lower. Fix: always report a forest on rows it did not train on.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import RandomForestClassifier",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(5)",
+    "n = 300",
+    "churn = pd.DataFrame({\"tenure_months\": rng.randint(1, 73, n), \"monthly_bill\": rng.randint(15, 120, n) * 10 - 1,",
+    "                      \"complaints\": rng.poisson(0.9, n)})",
+    "z = 1.2 - churn[\"tenure_months\"] / 14 + churn[\"complaints\"] * 1.1 + rng.normal(0, 1.5, n)",
+    "churn[\"churned\"] = (z > 0).astype(int)",
+    "X, y = churn.drop(columns=\"churned\"), churn[\"churned\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "forest = RandomForestClassifier(n_estimators=200, oob_score=True, random_state=0).fit(X_train, y_train)",
+    "print(\"train accuracy:\", round(forest.score(X_train, y_train), 2))",
+    "print(\"out-of-bag accuracy:\", round(forest.oob_score_, 2))",
+    "print(\"test accuracy:\", round(forest.score(X_test, y_test), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "train accuracy: 1.0",
+    "out-of-bag accuracy: 0.7",
+    "test accuracy: 0.71"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import RandomForestClassifier",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(5)",
+        "n = 300",
+        "churn = pd.DataFrame({\"tenure_months\": rng.randint(1, 73, n), \"monthly_bill\": rng.randint(15, 120, n) * 10 - 1,",
+        "                      \"complaints\": rng.poisson(0.9, n)})",
+        "z = 1.2 - churn[\"tenure_months\"] / 14 + churn[\"complaints\"] * 1.1 + rng.normal(0, 1.5, n)",
+        "churn[\"churned\"] = (z > 0).astype(int)",
+        "X, y = churn.drop(columns=\"churned\"), churn[\"churned\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "forest = RandomForestClassifier(n_estimators=200, oob_score=True, random_state=0).fit(X_train, y_train)",
+        "print(\"train accuracy:\", round(forest.score(X_train, y_train), 2))",
+        "print(\"out-of-bag accuracy:\", round(forest.oob_score_, 2))",
+        "print(\"test accuracy:\", round(forest.score(X_test, y_test), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train accuracy: 1.0",
+        "out-of-bag accuracy: 0.7",
+        "test accuracy: 0.71"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Random forest",
+   "text": "A random forest is bagging with deep decision trees plus one twist: at every split a tree may only choose among max_features random columns. The trees become more different, so averaging them cancels more mistakes. Knobs: n_estimators (more is steadier, never overfits), max_features (\"sqrt\", a number or a share; the main tuning knob), max_depth and min_samples_leaf (limit each tree). It needs no scaling, gives oob_score_ and feature_importances_, and is a strong first model on table data.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(3)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": rng.randint(550, 851, n),",
+    "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+    "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+    "    \"years_employed\": rng.randint(0, 30, n),",
+    "})",
+    "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+    "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "from sklearn.ensemble import RandomForestClassifier",
+    "",
+    "forest = RandomForestClassifier(n_estimators=300, max_features=\"sqrt\", min_samples_leaf=2, oob_score=True, random_state=0)",
+    "forest.fit(X_train, y_train)",
+    "print(\"out-of-bag accuracy:\", round(forest.oob_score_, 2))",
+    "print(\"test accuracy:\", round(forest.score(X_test, y_test), 2))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "out-of-bag accuracy: 0.9",
+    "test accuracy: 0.88"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(3)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": rng.randint(550, 851, n),",
+        "    \"income_lakh\": rng.uniform(3, 25, n).round(1),",
+        "    \"loan_lakh\": rng.uniform(1, 30, n).round(1),",
+        "    \"years_employed\": rng.randint(0, 30, n),",
+        "})",
+        "risk = (700 - loans[\"credit_score\"]) / 30 + (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - loans[\"years_employed\"] / 15",
+        "loans[\"defaulted\"] = (risk + rng.normal(0, 1.5, n) > 0).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "from sklearn.ensemble import RandomForestClassifier",
+        "",
+        "forest = RandomForestClassifier(n_estimators=300, max_features=\"sqrt\", min_samples_leaf=2, oob_score=True, random_state=0)",
+        "forest.fit(X_train, y_train)",
+        "print(\"out-of-bag accuracy:\", round(forest.oob_score_, 2))",
+        "print(\"test accuracy:\", round(forest.score(X_test, y_test), 2))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "out-of-bag accuracy: 0.9",
+        "test accuracy: 0.88"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Random forest = bagging of deep trees + a random few columns (max_features) tried at each split.",
+  "The random columns make the trees less alike, so averaging cancels more of their mistakes.",
+  "predict_proba is the average of the trees' probabilities; the trees are in estimators_.",
+  "Main knobs: n_estimators (more is steadier), max_features (tune it on validation rows), max_depth and min_samples_leaf.",
+  "RandomForestRegressor's default max_features=1.0 is plain bagging; RandomForestClassifier uses sqrt.",
+  "Judge a forest by oob_score_ or test rows, never by its training accuracy."
+ ],
+ "recap": [
+  "A random forest grows many different trees: bootstrap rows plus random columns at each split.",
+  "Their average or vote is steadier and usually better than one tree or plain bagging.",
+  "Tune max_features, read oob_score_ and feature_importances_, and report on rows the forest never saw."
+ ]
+}

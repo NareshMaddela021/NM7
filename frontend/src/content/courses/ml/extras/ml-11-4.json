@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-11-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Learning curve: train and validation score as the number of training rows grows.",
+   "learning_curve returns sizes, train_scores and val_scores; each table has one row per size and one column per fold.",
+   "shuffle=True and random_state with learning_curve, so each size is a fair mix and the answer repeats.",
+   "Gap at the end: high variance (more rows or a simpler model). Both low and close: high bias (a more flexible model or better features).",
+   "validation_curve: the same idea for one setting (param_name, param_range); keep the validation peak."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.model_selection import learning_curve\n\nn_used, fit_sc, held_sc = learning_curve(\n    est, feats, target, train_sizes=[0.3, 0.6, 1.0],\n    cv=4, shuffle=True, random_state=7,\n)\n",
+    "note": "Three sizes, four folds: 12 fits. n_used holds the row counts; the two tables are (3, 4)."
+   },
+   {
+    "code": "fit_avg = fit_sc.mean(axis=1)\nheld_avg = held_sc.mean(axis=1)\nend_gap = fit_avg[-1] - held_avg[-1]\n",
+    "note": "Average over the folds (axis=1), then read the last point: the gap there is the variance warning."
+   },
+   {
+    "code": "# errors instead of scores: flip the sign\n# learning_curve(..., scoring=\"neg_mean_squared_error\")\n# rent_err = -held_sc.mean(axis=1)\n",
+    "note": "neg_ scorers are minus the error, so bigger is better; put a minus sign in front to report the error."
+   },
+   {
+    "code": "from sklearn.model_selection import KFold, validation_curve\n\nfolds = KFold(n_splits=4, shuffle=True, random_state=7)\nfit_sc, held_sc = validation_curve(\n    est, feats, target, param_name=\"n_neighbors\", param_range=[1, 5, 25], cv=folds,\n)\n",
+    "note": "One setting changes, the rows stay. It returns two tables, one row per setting."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling a big gap a good model because the validation score is high.",
+    "fix": "Check the gap first: a big gap means the model learnt its rows by heart and will swing on new data."
+   },
+   {
+    "mistake": "Collecting more rows for a model with high bias.",
+    "fix": "If both curves are low and already close, more rows will not lift them. Change the model or add better features."
+   },
+   {
+    "mistake": "learning_curve on a sorted file without shuffle.",
+    "fix": "Pass shuffle=True and random_state, so small sizes are not just the first (smallest, oldest) rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "At the largest size a model's train accuracy is 0.99 and its validation accuracy is 0.74. What does the learning curve say?",
+   "options": [
+    "High bias: the model is too simple",
+    "High variance: the model learnt its rows by heart",
+    "A good fit",
+    "The data has too many columns"
+   ],
+   "answer": 1,
+   "explain": "A gap of 0.25 between the two curves is high variance (overfitting). More rows or a simpler model can close it."
+  },
+  {
+   "q": "Both curves end close together at 0.66 and have been flat for the last three sizes. What should the team do?",
+   "options": [
+    "Collect many more rows",
+    "Try a more flexible model or better features",
+    "Stop: 0.66 is the best possible"
+   ],
+   "answer": 1,
+   "explain": "Low and close is high bias. The flat validation curve says more rows of the same kind will not help; the model or the features must change."
+  },
+  {
+   "q": "learning_curve is called with train_sizes=[0.2, 0.6, 1.0] and cv=5. What is the shape of train_scores?",
+   "options": [
+    "(5, 3)",
+    "(3,)",
+    "(3, 5)",
+    "(1, 3)"
+   ],
+   "answer": 2,
+   "explain": "One row per size (3) and one column per fold (5). Average each row with mean(axis=1)."
+  },
+  {
+   "q": "With scoring=\"neg_mean_absolute_error\" the validation means are -9.1, -7.4 and -7.0. What are the MAEs in lakh?",
+   "options": [
+    "9.1, 7.4 and 7.0: the error falls as rows grow",
+    "-9.1, -7.4 and -7.0",
+    "0.91, 0.74 and 0.70"
+   ],
+   "answer": 0,
+   "explain": "neg_ scorers return minus the error so that bigger is better. Flip the sign: 9.1, 7.4, 7.0 lakh, falling as the rows grow."
+  },
+  {
+   "q": "How is validation_curve different from learning_curve?",
+   "options": [
+    "It uses the test rows",
+    "It needs no cross-validation",
+    "It shows only the train score",
+    "It changes one setting of the model and keeps the rows"
+   ],
+   "answer": 3,
+   "explain": "validation_curve keeps the data and changes one setting (param_name, param_range); learning_curve keeps the model and changes the number of training rows."
+  }
+ ]
+}

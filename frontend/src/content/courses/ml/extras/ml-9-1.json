@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-9-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "A tree is a set of questions feature <= threshold: yes goes to the left child, no to the right.",
+   "Candidate thresholds are midpoints between neighbouring distinct values of a feature.",
+   "fit keeps the question that separates the classes best, then repeats inside each side.",
+   "A leaf predicts its majority class; predict_proba is the class share in the leaf.",
+   "Trees need no scaling and give rules a person can read."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nmarks = np.array([35, 48, 52, 61, 77])\nu = np.unique(marks)\nhalfway = (u[:-1] + u[1:]) / 2   # 41.5, 50.0, 56.5, 69.0\n",
+    "note": "The thresholds worth trying: one midpoint between each pair of neighbouring distinct values."
+   },
+   {
+    "code": "from sklearn.tree import DecisionTreeClassifier, export_text\n\nclf = DecisionTreeClassifier(max_depth=3, random_state=0)\n# clf.fit(table, target)\n# print(export_text(clf, feature_names=list(table.columns)))\n",
+    "note": "Fit a tree with a depth limit and print its rules as text."
+   },
+   {
+    "code": "nodes = clf.tree_\n# nodes.feature[k], nodes.threshold[k]: the question at node k\n# nodes.children_left[k] (yes), nodes.children_right[k] (no); -1 means a leaf\n# nodes.value[k][0]: class shares of the training rows at node k\n",
+    "note": "The fitted tree as arrays, one entry per node; node 0 is the root."
+   },
+   {
+    "code": "# clf.get_depth(), clf.get_n_leaves()\n# clf.apply(rows) gives the leaf number of each row\n",
+    "note": "The size of the tree and where each row ends up."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Going right when the answer to feature <= threshold is yes.",
+    "fix": "Yes (<=) is always the left child in scikit-learn."
+   },
+   {
+    "mistake": "Scaling features before a tree and expecting a better model.",
+    "fix": "Scaling keeps the order, so the tree does not change. Scale for KNN or SVM, not for trees."
+   },
+   {
+    "mistake": "Reporting the training accuracy of a tree with no depth limit.",
+    "fix": "It memorises the rows. Limit the tree and score it on held-out rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In scikit-learn, a row answers yes to the question credit_score <= 650.5. Where does it go?",
+   "options": [
+    "To the right child",
+    "To the left child",
+    "Straight to a leaf",
+    "It depends on the class"
+   ],
+   "answer": 1,
+   "explain": "The left child always holds the rows with feature <= threshold; the right child holds the rest."
+  },
+  {
+   "q": "A feature has the distinct values 3, 7 and 12. Which thresholds does a tree try?",
+   "options": [
+    "3, 7 and 12",
+    "5 and 9.5",
+    "Every whole number from 3 to 12",
+    "Only the mean, 7.33"
+   ],
+   "answer": 1,
+   "explain": "Midpoints between neighbouring distinct values: (3 + 7) / 2 = 5 and (7 + 12) / 2 = 9.5. Any other threshold makes one of the same splits."
+  },
+  {
+   "q": "A leaf holds 8 training customers, 6 of whom churned. What does the tree give a new customer who lands there?",
+   "options": [
+    "Prediction 1, predict_proba 0.75",
+    "Prediction 0, predict_proba 0.25",
+    "Prediction 1, predict_proba 1.0",
+    "Prediction 1, predict_proba 0.6"
+   ],
+   "answer": 0,
+   "explain": "The leaf predicts its majority class (churned) and its probability is the share, 6 / 8 = 0.75."
+  },
+  {
+   "q": "Why does StandardScaler not change a decision tree's predictions?",
+   "options": [
+    "Trees ignore numeric columns",
+    "scikit-learn turns scaling off for trees",
+    "Scaling keeps the order of values, and a tree question only uses the order",
+    "It does change them a lot"
+   ],
+   "answer": 2,
+   "explain": "feature <= threshold picks the same rows whether the column is scaled or not; the threshold simply moves with the scale."
+  },
+  {
+   "q": "A tree with no max_depth has training accuracy 1.00. What should you conclude?",
+   "options": [
+    "The model is perfect",
+    "Nothing yet: it may have memorised the rows; check held-out rows",
+    "The data has no noise",
+    "The features were scaled correctly"
+   ],
+   "answer": 1,
+   "explain": "An unlimited tree keeps splitting until each leaf is pure, so it fits the training rows perfectly, noise included. Only held-out rows tell how good it is."
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-8-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Soft margin: rows may sit inside the street or across the line, paying hinge loss.",
+   "Hinge loss of a row = max(0, 1 - s * f), with s = +1 for class 1 and -1 for class 0.",
+   "Cost = 0.5 * sum(w ** 2) + C * total hinge.",
+   "Small C: wide, forgiving street. Big C: narrow, strict street that can overfit.",
+   "Tune C on validation rows; use decision_function as the score for AUC."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nsign = np.array([1, -1, 1, -1])           # +1 / -1 labels\nscore = np.array([2.1, -0.4, 0.3, 0.6])\nprint(np.maximum(0, 1 - sign * score))    # [0.  0.6 0.7 1.6]\n",
+    "note": "Hinge loss: 0 safe, 0.6 and 0.7 inside the street, 1.6 on the wrong side."
+   },
+   {
+    "code": "from sklearn.svm import SVC\n\nloose = SVC(kernel=\"linear\", C=0.01)    # wide street\nstrict = SVC(kernel=\"linear\", C=100)    # narrow street\nfair = SVC(kernel=\"linear\", C=1, class_weight=\"balanced\")\n",
+    "note": "C and class weights; put each after StandardScaler in a Pipeline."
+   },
+   {
+    "code": "# for c in [0.01, 0.1, 1, 10]:\n#     fit on the training rows, score the validation rows\n#     keep the first best\n",
+    "note": "C is a hyperparameter: chosen on validation rows, like k in KNN."
+   },
+   {
+    "code": "# ranks = fitted.decision_function(rows)\n# roc_auc_score(truth, ranks)\n",
+    "note": "SVC has no probabilities by default; the decision value is a score for AUC and for your own cut."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Choosing C by training accuracy.",
+    "fix": "It always prefers the biggest C. Compare on validation rows."
+   },
+   {
+    "mistake": "Computing hinge loss with 0/1 labels.",
+    "fix": "Turn them into -1 and +1 first: s = 2 * y - 1."
+   },
+   {
+    "mistake": "Passing predict() output to roc_auc_score for an SVC.",
+    "fix": "Pass decision_function values: AUC needs a score."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why do we need a soft margin?",
+   "options": [
+    "Because SVC is slow",
+    "Because in real data no line separates every row, and a few odd rows should not decide the line",
+    "Because it removes the support vectors",
+    "To make the margin exactly 1"
+   ],
+   "answer": 1,
+   "explain": "Overlapping classes have no hard-margin answer, and even when one exists, bending to every odd row overfits. A soft margin forgives a few rows for a price."
+  },
+  {
+   "q": "A row has s = +1 and score f = 0.4. What is its hinge loss?",
+   "options": [
+    "0",
+    "0.4",
+    "0.6",
+    "1.4"
+   ],
+   "answer": 2,
+   "explain": "max(0, 1 - 1 * 0.4) = 0.6. The row is on the right side but inside the street."
+  },
+  {
+   "q": "You lower C from 10 to 0.01. What usually happens?",
+   "options": [
+    "The street gets wider and more rows become support vectors",
+    "The street gets narrower",
+    "Nothing: C only matters for kernels",
+    "Training accuracy must rise"
+   ],
+   "answer": 0,
+   "explain": "A small C makes mistakes cheap, so the SVM prefers a short w: a wide street that many rows touch."
+  },
+  {
+   "q": "Which way of choosing C is right?",
+   "options": [
+    "The C with the best training accuracy",
+    "The C with the best validation score, then report the test rows once",
+    "The C with the best test score",
+    "Always C = 1"
+   ],
+   "answer": 1,
+   "explain": "Training accuracy always favours big C, and using the test rows to choose makes the final number too hopeful."
+  },
+  {
+   "q": "Defaulters are 1 in 8 borrowers. What helps a linear SVC catch more of them?",
+   "options": [
+    "Removing the scaler",
+    "class_weight=\"balanced\"",
+    "A smaller test part",
+    "Using predict_proba"
+   ],
+   "answer": 1,
+   "explain": "Balanced weights make each mistake on the rare class cost more, so the line moves to catch more defaulters, as in 5.5."
+  }
+ ]
+}

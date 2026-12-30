@@ -28,10 +28,15 @@ print(_j.dumps([_j.loads(_nm7_stdio(job["code"], _j.dumps(job["cases"]))) for jo
 /** A test as the browser sends it (lib/dsacourse/run.js engineCases): its input and its own files, else the problem's. */
 const caseOf = (q, t) => ({ in: t.in, files: t.files || q.files });
 
+// One python3 run per problem trains several models per test (forests, boosting, searches with cross-validation in
+// Chapters 10 and 11), which takes far longer than vitest's default 5 seconds on a busy machine. OMP_NUM_THREADS=1
+// below stops HistGradientBoosting's thread pool from stalling for minutes when the cores are shared.
+const PROGRAM_TIMEOUT = 120000;
+
 /** For each code, whether each test passes (numbers within the problem's tolerance, as in the browser). */
 function passes(q, codes) {
   const cases = q.tests.map((t) => caseOf(q, t));
-  const r = spawnSync('python3', ['-I', '-W', 'ignore', '-c', DRIVER], { input: JSON.stringify(codes.map((code) => ({ code, cases }))), encoding: 'utf8', timeout: 240000 });
+  const r = spawnSync('python3', ['-I', '-W', 'ignore', '-c', DRIVER], { input: JSON.stringify(codes.map((code) => ({ code, cases }))), encoding: 'utf8', timeout: 240000, env: { ...process.env, OMP_NUM_THREADS: '1' } });
   if (r.status !== 0) throw new Error(r.stderr);
   return JSON.parse(r.stdout).map((res) => q.tests.map((t, k) => !res.error && !res.tests[k].error && compareOutput(t.out, res.tests[k].out, { tolerance: q.tolerance }).ok));
 }
@@ -72,11 +77,11 @@ describe.skipIf(!sklearn || PROGRAMS.length === 0)('every finished lesson\'s pro
     expect(sol, `${id}: the solution fails test(s) ${sol.map((ok, k) => (ok ? null : k)).filter((k) => k !== null)}`).toEqual(sol.map(() => true));
     expect(start.every(Boolean), `${id}: the starter passes every test`).toBe(false);
     expect(fixed.every(Boolean), `${id}: printing the first answer passes every test`).toBe(false);
-  });
+  }, PROGRAM_TIMEOUT);
 
   it.each(PROGRAMS.map(([l, q]) => [q.id, l, q]))('%s: no cheat sheet example of its lesson passes it (the cheat sheet never gives an answer away)', (id, l, q) => {
     const codes = (EXTRAS[l]?.cheatSheet?.syntax || []).map((x) => x.code);
     if (codes.length === 0) return;
     for (const [k, oks] of passes(q, codes).entries()) expect(oks.every(Boolean), `${id} is answered by cheat sheet example ${k + 1}`).toBe(false);
-  });
+  }, PROGRAM_TIMEOUT);
 });

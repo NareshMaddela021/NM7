@@ -1,0 +1,650 @@
+{
+ "id": "ml-8-1",
+ "course": "ml",
+ "chapter": 8,
+ "n": 1,
+ "title": "Maximum margin",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student explains the maximum-margin line, fits SVC(kernel=\"linear\") after scaling, reads support vectors, coef_, intercept_ and decision_function, and works out the margin 2 / length of w.",
+ "words": [
+  {
+   "te": "సపోర్ట్ వెక్టర్ యంత్రం",
+   "en": "support vector machine",
+   "meaning": "A model that splits two classes with the line that leaves the widest gap to the nearest rows."
+  },
+  {
+   "te": "అంచు వెడల్పు",
+   "en": "margin",
+   "meaning": "The width of the empty street between the line and the nearest rows of each class: 2 / length of w."
+  },
+  {
+   "te": "ఆధార బిందువులు",
+   "en": "support vectors",
+   "meaning": "The training rows on the edges of the street; only they decide where the line goes."
+  },
+  {
+   "te": "విభజన తలం",
+   "en": "hyperplane",
+   "meaning": "The flat boundary w * z + b = 0: a line with two features, a plane with three, and so on."
+  },
+  {
+   "te": "నిర్ణయ విలువ",
+   "en": "decision function",
+   "meaning": "The score w * z + b of a row: its sign gives the class, its size how far it is from the line."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Many lines, one street",
+   "text": "Ten borrowers of a lending app, with credit score and income. Defaulters have low scores and low incomes. Many straight lines split them. Which is best? Picture each line as the middle of a street: widen the street until it touches a borrower. The program tries three lines (on scaled columns, z = (x - mean) / std from 2.5) and measures the gap: the distance from the line to its nearest borrower. All three separate the classes, but their gaps differ. The SVM chooses the widest street.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+    "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+    "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "z = ((X - X.mean()) / X.std(ddof=0)).to_numpy()",
+    "s = 2 * y.to_numpy() - 1           # +1 defaulted, -1 paid",
+    "for w1, w2, b in [(-1.0, -1.0, -0.4), (-2.0, -0.5, -0.8), (-1.5, -1.0, -0.3)]:",
+    "    f = z @ np.array([w1, w2]) + b",
+    "    ok = bool(np.all(s * f > 0))",
+    "    gap = np.min(np.abs(f)) / np.sqrt(w1 ** 2 + w2 ** 2)",
+    "    print(\"line\", (w1, w2, b), \"separates:\", ok, \"gap:\", round(gap, 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "line (-1.0, -1.0, -0.4) separates: True gap: 0.21",
+    "line (-2.0, -0.5, -0.8) separates: True gap: 0.2",
+    "line (-1.5, -1.0, -0.3) separates: True gap: 0.38"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+        "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+        "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "z = ((X - X.mean()) / X.std(ddof=0)).to_numpy()",
+        "s = 2 * y.to_numpy() - 1           # +1 defaulted, -1 paid",
+        "for w1, w2, b in [(-1.0, -1.0, -0.4), (-2.0, -0.5, -0.8), (-1.5, -1.0, -0.3)]:",
+        "    f = z @ np.array([w1, w2]) + b",
+        "    ok = bool(np.all(s * f > 0))",
+        "    gap = np.min(np.abs(f)) / np.sqrt(w1 ** 2 + w2 ** 2)",
+        "    print(\"line\", (w1, w2, b), \"separates:\", ok, \"gap:\", round(gap, 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "line (-1.0, -1.0, -0.4) separates: True gap: 0.21",
+        "line (-2.0, -0.5, -0.8) separates: True gap: 0.2",
+        "line (-1.5, -1.0, -0.3) separates: True gap: 0.38"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "SVC finds the widest street",
+   "text": "Why is the widest street best? A new borrower is never exactly like the old ones. With a wide gap, small differences do not push them across the line. SVC(kernel=\"linear\") finds that line for you; C=1000 means no training mistakes allowed (8.2 explains C). Scale first in a Pipeline, because the gap is a distance (as in KNN, 7.1). Line by line: fit; support_ lists the rows that touch the edges of the street, the support vectors; n_support_ counts them per class.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+    "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+    "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])",
+    "model.fit(X, y)",
+    "svm = model.named_steps[\"svm\"]",
+    "print(\"support vectors (rows):\", svm.support_.tolist())",
+    "print(\"per class [paid, defaulted]:\", svm.n_support_.tolist())",
+    "print(\"training accuracy:\", model.score(X, y))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "support vectors (rows): [6, 9, 3]",
+    "per class [paid, defaulted]: [2, 1]",
+    "training accuracy: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+        "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+        "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])",
+        "model.fit(X, y)",
+        "svm = model.named_steps[\"svm\"]",
+        "print(\"support vectors (rows):\", svm.support_.tolist())",
+        "print(\"per class [paid, defaulted]:\", svm.n_support_.tolist())",
+        "print(\"training accuracy:\", model.score(X, y))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "support vectors (rows): [6, 9, 3]",
+        "per class [paid, defaulted]: [2, 1]",
+        "training accuracy: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Score, side and width",
+   "text": "The line is w1 * z1 + w2 * z2 + b = 0, with w in coef_[0] and b in intercept_[0]. decision_function gives each row's score f = w * z + b: above 0 is the defaulters' side, below 0 the payers'. The SVM sets the scale of w so that the support vectors score exactly 1 or -1; those are the street's edges. So every training row has |f| of at least 1, and the street is 2 / length of w wide (np.linalg.norm). Here the support vectors score 1 and -1, as promised.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+    "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+    "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])",
+    "model.fit(X, y)",
+    "svm = model.named_steps[\"svm\"]",
+    "w, b = svm.coef_[0], svm.intercept_[0]",
+    "print(\"w:\", w.round(2).tolist(), \"b:\", round(b, 2))",
+    "f = model.decision_function(X)",
+    "print(\"scores:\", f.round(2).tolist())",
+    "print(\"margin:\", round(2 / np.linalg.norm(w), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "w: [-1.6, -1.01] b: -0.03",
+    "scores: [3.52, 2.27, 2.41, 1.0, -1.67, -1.12, -1.0, -3.04, -1.69, -1.0]",
+    "margin: 1.06"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+        "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+        "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])",
+        "model.fit(X, y)",
+        "svm = model.named_steps[\"svm\"]",
+        "w, b = svm.coef_[0], svm.intercept_[0]",
+        "print(\"w:\", w.round(2).tolist(), \"b:\", round(b, 2))",
+        "f = model.decision_function(X)",
+        "print(\"scores:\", f.round(2).tolist())",
+        "print(\"margin:\", round(2 / np.linalg.norm(w), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w: [-1.6, -1.01] b: -0.03",
+        "scores: [3.52, 2.27, 2.41, 1.0, -1.67, -1.12, -1.0, -3.04, -1.69, -1.0]",
+        "margin: 1.06"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: new applicants",
+   "text": "Three new applicants. Line by line: build a DataFrame with the same columns; decision_function gives their scores; the sign gives the side; and |f| below 1 means the applicant falls inside the street, closer to the line than any training borrower. A careful lender sends those borderline cases to a person. The same idea screens UPI payments: clear cases pass on their own, borderline ones get a second check. predict alone would hide this.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+    "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+    "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])",
+    "model.fit(X, y)",
+    "svm = model.named_steps[\"svm\"]",
+    "new = pd.DataFrame({\"credit_score\": [600, 690, 800], \"income_lakh\": [7.0, 13.0, 15.0]})",
+    "for v in model.decision_function(new):",
+    "    side = \"defaults\" if v > 0 else \"pays\"",
+    "    zone = \"borderline\" if abs(v) < 1 else \"clear\"",
+    "    print(round(v, 2), side, zone)"
+   ],
+   "newLine": 16,
+   "answer": [
+    "2.88 defaults clear",
+    "-0.27 pays borderline",
+    "-3.06 pays clear"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+        "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+        "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])",
+        "model.fit(X, y)",
+        "svm = model.named_steps[\"svm\"]",
+        "new = pd.DataFrame({\"credit_score\": [600, 690, 800], \"income_lakh\": [7.0, 13.0, 15.0]})",
+        "for v in model.decision_function(new):",
+        "    side = \"defaults\" if v > 0 else \"pays\"",
+        "    zone = \"borderline\" if abs(v) < 1 else \"clear\"",
+        "    print(round(v, 2), side, zone)"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2.88 defaults clear",
+        "-0.27 pays borderline",
+        "-3.06 pays clear"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Remove a borrower far from the line",
+   "text": "Row 8 (credit score 810) is far from the line: not a support vector. The columns are scaled once, then the SVM is fitted on all rows and again without row 8. Guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+    "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+    "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "z = StandardScaler().fit_transform(X)",
+    "keep = [i for i in range(10) if i != 8]",
+    "",
+    "for name, rows in [(\"all rows\", list(range(10))), (\"without row 8\", keep)]:",
+    "    m = SVC(kernel=\"linear\", C=1000).fit(z[rows], y[rows])",
+    "    print(name, \"margin:\", round(2 / np.linalg.norm(m.coef_[0]), 2), \"w:\", m.coef_[0].round(2).tolist())"
+   ],
+   "newLine": 13,
+   "answer": [
+    "all rows margin: 1.06 w: [-1.6, -1.01]",
+    "without row 8 margin: 1.06 w: [-1.6, -1.01]"
+   ],
+   "guess": {
+    "question": "Without row 8, the margin and the line are...",
+    "options": [
+     "much wider",
+     "much narrower",
+     "the same",
+     "gone: the SVM needs every row"
+    ],
+    "answer": 2,
+    "explain": "Only support vectors decide the street. Row 8 is not one, so taking it out changes nothing. Take out a support vector instead (problem 5) and the street moves."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+        "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+        "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "z = StandardScaler().fit_transform(X)",
+        "keep = [i for i in range(10) if i != 8]",
+        "",
+        "for name, rows in [(\"all rows\", list(range(10))), (\"without row 8\", keep)]:",
+        "    m = SVC(kernel=\"linear\", C=1000).fit(z[rows], y[rows])",
+        "    print(name, \"margin:\", round(2 / np.linalg.norm(m.coef_[0]), 2), \"w:\", m.coef_[0].round(2).tolist())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+        "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+        "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "z = StandardScaler().fit_transform(X)",
+        "keep = [i for i in range(10) if i != 8]",
+        "",
+        "for name, rows in [(\"all rows\", list(range(10))), (\"without row 8\", keep)]:",
+        "    m = SVC(kernel=\"linear\", C=1000).fit(z[rows], y[rows])",
+        "    print(name, \"margin:\", round(2 / np.linalg.norm(m.coef_[0]), 2), \"w:\", m.coef_[0].round(2).tolist())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "all rows margin: 1.06 w: [-1.6, -1.01]",
+        "without row 8 margin: 1.06 w: [-1.6, -1.01]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no scaling",
+   "text": "Asha fits SVC(kernel=\"linear\") on the raw columns. Credit scores spread over hundreds of points, incomes over a few lakh. The margin is a distance, so the credit score axis swamps the income axis. Line by line: fit raw and scaled models; solve the raw line for the credit score it needs at each income (about 665 down to 651: income barely matters); compare predictions for low-income applicants. The fix, as for KNN: StandardScaler first, inside a Pipeline, so both columns count.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+    "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+    "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "raw = SVC(kernel=\"linear\", C=1000).fit(X, y)",
+    "w, b = raw.coef_[0], raw.intercept_[0]",
+    "print(\"raw line needs score:\", [round(-(w[1] * inc + b) / w[0]) for inc in [4, 12, 20]])",
+    "fixed = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]).fit(X, y)",
+    "new = pd.DataFrame({\"credit_score\": [680, 700, 720], \"income_lakh\": [5.0, 6.0, 4.0]})",
+    "print(\"raw says:\", raw.predict(new).tolist())",
+    "print(\"scaled says:\", fixed.predict(new).tolist())"
+   ],
+   "newLine": 13,
+   "answer": [
+    "raw line needs score: [665, 658, 651]",
+    "raw says: [0, 0, 0]",
+    "scaled says: [1, 1, 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+        "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+        "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "raw = SVC(kernel=\"linear\", C=1000).fit(X, y)",
+        "w, b = raw.coef_[0], raw.intercept_[0]",
+        "print(\"raw line needs score:\", [round(-(w[1] * inc + b) / w[0]) for inc in [4, 12, 20]])",
+        "fixed = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]).fit(X, y)",
+        "new = pd.DataFrame({\"credit_score\": [680, 700, 720], \"income_lakh\": [5.0, 6.0, 4.0]})",
+        "print(\"raw says:\", raw.predict(new).tolist())",
+        "print(\"scaled says:\", fixed.predict(new).tolist())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw line needs score: [665, 658, 651]",
+        "raw says: [0, 0, 0]",
+        "scaled says: [1, 1, 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Maximum margin",
+   "text": "A support vector machine for two classes finds the separating line (in more columns, a flat hyperplane) with the widest margin: the gap from the line to the nearest rows on each side. Those nearest rows are the support vectors; only they decide the line. The score f = w * z + b gives the side by its sign, and the street is 2 / length of w wide. In scikit-learn: SVC(kernel=\"linear\") after StandardScaler in a Pipeline; coef_, intercept_, support_, n_support_, decision_function.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+    "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+    "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])",
+    "model.fit(X, y)",
+    "svm = model.named_steps[\"svm\"]",
+    "print(\"support vectors:\", len(svm.support_), \"of\", len(X))",
+    "print(\"margin:\", round(2 / np.linalg.norm(svm.coef_[0]), 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "support vectors: 3 of 10",
+    "margin: 1.06"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 650, 700, 720, 760, 790, 810, 660],",
+        "    \"income_lakh\": [6.0, 9.0, 5.0, 11.0, 19.0, 14.0, 9.0, 16.0, 7.0, 20.0],",
+        "    \"defaulted\": [1, 1, 1, 1, 0, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])",
+        "model.fit(X, y)",
+        "svm = model.named_steps[\"svm\"]",
+        "print(\"support vectors:\", len(svm.support_), \"of\", len(X))",
+        "print(\"margin:\", round(2 / np.linalg.norm(svm.coef_[0]), 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "support vectors: 3 of 10",
+        "margin: 1.06"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Many lines can separate two classes; the SVM picks the one with the widest margin to the nearest rows.",
+  "The rows on the edges of the street are the support vectors: only they decide the line.",
+  "decision_function gives w * z + b: the sign is the class, support vectors score exactly 1 or -1, and the margin is 2 / length of w.",
+  "Scale first: Pipeline([StandardScaler(), SVC(kernel=\"linear\")]), because the margin is a distance.",
+  "A new row with |score| below 1 falls inside the street: a borderline case."
+ ],
+ "recap": [
+  "Maximum margin: the separating line that stays as far as possible from both classes.",
+  "Support vectors are the few rows that hold the street up; coef_ and intercept_ give the line.",
+  "Scale the features, and read decision_function for side and confidence."
+ ]
+}

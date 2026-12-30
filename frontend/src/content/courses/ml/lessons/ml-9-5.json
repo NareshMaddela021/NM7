@@ -1,0 +1,584 @@
+{
+ "id": "ml-9-5",
+ "course": "ml",
+ "chapter": 9,
+ "n": 5,
+ "title": "Feature importance",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student reads, ranks and computes a tree's feature_importances_, measures permutation importance on test rows, and knows the limits: training rows, many-valued columns, no direction, no cause.",
+ "words": [
+  {
+   "te": "లక్షణ ప్రాముఖ్యత",
+   "en": "feature importance",
+   "meaning": "A number per feature saying how much a model relies on it."
+  },
+  {
+   "te": "అశుద్ధత తగ్గుదల",
+   "en": "impurity decrease",
+   "meaning": "How much a question lowers Gini or squared error, weighted by its rows; summed per column it gives feature_importances_."
+  },
+  {
+   "te": "కలిపి చూసే ప్రాముఖ్యత",
+   "en": "permutation importance",
+   "meaning": "The score lost when one column of held-out rows is shuffled; bigger loss, more important."
+  },
+  {
+   "te": "కలపడం",
+   "en": "shuffle",
+   "meaning": "Put a column's values in a random order, keeping the values but breaking their link to the label."
+  },
+  {
+   "te": "కారణం కాదు",
+   "en": "not causation",
+   "meaning": "A model using a column a lot does not show that the column causes the outcome."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Which questions did the work?",
+   "text": "A loan officer asks: your tree says Kiran will default, but what does it look at? Feature importance answers with one number per column. Every question in a tree lowers the impurity (Gini from 9.2, or squared error from 9.4). Add up the drops made by the questions on each column, and divide by the total: those shares are feature_importances_. They add up to 1. Here 300 made-up applicants: defaults depend on credit_score and income, not on age. The depth-3 tree gives age 0, because no question uses it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "r = np.random.RandomState(0)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"age\": r.randint(22, 59, n),",
+    "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "    \"credit_score\": r.randint(550, 851, n),",
+    "})",
+    "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)",
+    "for name, imp in zip(X.columns, model.feature_importances_):",
+    "    print(name, round(imp, 3))",
+    "print(\"total\", round(model.feature_importances_.sum(), 3))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "age 0.0",
+    "income_lakh 0.198",
+    "credit_score 0.802",
+    "total 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"age\": r.randint(22, 59, n),",
+        "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "    \"credit_score\": r.randint(550, 851, n),",
+        "})",
+        "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)",
+        "for name, imp in zip(X.columns, model.feature_importances_):",
+        "    print(name, round(imp, 3))",
+        "print(\"total\", round(model.feature_importances_.sum(), 3))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "age 0.0",
+        "income_lakh 0.198",
+        "credit_score 0.802",
+        "total 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "How the number is made",
+   "text": "How it works step by step. For each node that is not a leaf: drop = rows in node times its impurity, minus the same for its two children. That drop is credited to the column the node asks about. A question near the root splits many rows, so it usually earns most. Line by line: t = model.tree_ holds the tree's arrays; children_left is -1 for a leaf; feature says which column a node asks about; weighted_n_node_samples is its number of rows. Divided by the total, the result is exactly feature_importances_. This is called mean decrease in impurity.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "r = np.random.RandomState(0)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"age\": r.randint(22, 59, n),",
+    "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "    \"credit_score\": r.randint(550, 851, n),",
+    "})",
+    "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)",
+    "t, w = model.tree_, model.tree_.weighted_n_node_samples",
+    "imp = np.zeros(3)",
+    "for i in range(t.node_count):",
+    "    l, r_ = t.children_left[i], t.children_right[i]",
+    "    if l != -1:",
+    "        imp[t.feature[i]] += w[i] * t.impurity[i] - w[l] * t.impurity[l] - w[r_] * t.impurity[r_]",
+    "print(\"by hand:\", (imp / imp.sum()).round(3).tolist())",
+    "print(\"sklearn:\", model.feature_importances_.round(3).tolist())"
+   ],
+   "newLine": 21,
+   "answer": [
+    "by hand: [0.0, 0.198, 0.802]",
+    "sklearn: [0.0, 0.198, 0.802]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"age\": r.randint(22, 59, n),",
+        "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "    \"credit_score\": r.randint(550, 851, n),",
+        "})",
+        "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)",
+        "t, w = model.tree_, model.tree_.weighted_n_node_samples",
+        "imp = np.zeros(3)",
+        "for i in range(t.node_count):",
+        "    l, r_ = t.children_left[i], t.children_right[i]",
+        "    if l != -1:",
+        "        imp[t.feature[i]] += w[i] * t.impurity[i] - w[l] * t.impurity[l] - w[r_] * t.impurity[r_]",
+        "print(\"by hand:\", (imp / imp.sum()).round(3).tolist())",
+        "print(\"sklearn:\", model.feature_importances_.round(3).tolist())"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "by hand: [0.0, 0.198, 0.802]",
+        "sklearn: [0.0, 0.198, 0.802]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: shuffle a column and watch",
+   "text": "A second way, permutation importance, asks a sharper question: how much worse does the model get on new rows when a column is scrambled? Shuffling keeps the column's values but breaks their link to the label. Line by line: the model is fitted on the training rows; for each column a copy of the test rows gets that column shuffled; the accuracy drop is printed. Then permutation_importance (sklearn.inspection) does the same 10 times per column and averages. A telecom company or a lending app uses this to see what a model really needs.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "r = np.random.RandomState(0)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"age\": r.randint(22, 59, n),",
+    "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "    \"credit_score\": r.randint(550, 851, n),",
+    "})",
+    "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "from sklearn.inspection import permutation_importance",
+    "from sklearn.model_selection import train_test_split",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_tr, y_tr)",
+    "base = model.score(X_te, y_te)",
+    "for c in X.columns:",
+    "    mixed = X_te.copy()",
+    "    mixed[c] = np.random.RandomState(0).permutation(mixed[c].to_numpy())",
+    "    print(c, \"drop\", round(base - model.score(mixed, y_te), 3))",
+    "r = permutation_importance(model, X_te, y_te, n_repeats=10, random_state=0)",
+    "print(\"mean of 10:\", r.importances_mean.round(3).tolist())"
+   ],
+   "newLine": 22,
+   "answer": [
+    "age drop -0.011",
+    "income_lakh drop 0.044",
+    "credit_score drop 0.178",
+    "mean of 10: [0.01, 0.058, 0.276]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"age\": r.randint(22, 59, n),",
+        "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "    \"credit_score\": r.randint(550, 851, n),",
+        "})",
+        "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "from sklearn.inspection import permutation_importance",
+        "from sklearn.model_selection import train_test_split",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_tr, y_tr)",
+        "base = model.score(X_te, y_te)",
+        "for c in X.columns:",
+        "    mixed = X_te.copy()",
+        "    mixed[c] = np.random.RandomState(0).permutation(mixed[c].to_numpy())",
+        "    print(c, \"drop\", round(base - model.score(mixed, y_te), 3))",
+        "r = permutation_importance(model, X_te, y_te, n_repeats=10, random_state=0)",
+        "print(\"mean of 10:\", r.importances_mean.round(3).tolist())"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "age drop -0.011",
+        "income_lakh drop 0.044",
+        "credit_score drop 0.178",
+        "mean of 10: [0.01, 0.058, 0.276]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Does a random column get credit?",
+   "text": "Priya adds a column of pure random numbers, noise, to the same applicants and fits a tree with no depth limit. Random numbers have nothing to do with defaults. Read the code and guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "r = np.random.RandomState(0)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"age\": r.randint(22, 59, n),",
+    "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "    \"credit_score\": r.randint(550, 851, n),",
+    "})",
+    "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "X = X.assign(noise=r.rand(n))",
+    "deep = DecisionTreeClassifier(random_state=0).fit(X, y)",
+    "for name, imp in zip(X.columns, deep.feature_importances_):",
+    "    print(name, round(imp, 3))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "age 0.099",
+    "income_lakh 0.196",
+    "credit_score 0.557",
+    "noise 0.147"
+   ],
+   "guess": {
+    "question": "What importance does the unlimited tree give the noise column?",
+    "options": [
+     "Exactly 0: it has nothing to do with defaults",
+     "A clear share, more than age gets",
+     "1.0: random columns always win"
+    ],
+    "answer": 1,
+    "explain": "A deep tree keeps splitting until its leaves are pure, and a column with many different values offers a split for almost any few rows. So noise earns real impurity credit on the training rows. Limit the tree, or check with permutation importance on test rows."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"age\": r.randint(22, 59, n),",
+        "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "    \"credit_score\": r.randint(550, 851, n),",
+        "})",
+        "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X = X.assign(noise=r.rand(n))",
+        "deep = DecisionTreeClassifier(random_state=0).fit(X, y)",
+        "for name, imp in zip(X.columns, deep.feature_importances_):",
+        "    print(name, round(imp, 3))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"age\": r.randint(22, 59, n),",
+        "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "    \"credit_score\": r.randint(550, 851, n),",
+        "})",
+        "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "X = X.assign(noise=r.rand(n))",
+        "deep = DecisionTreeClassifier(random_state=0).fit(X, y)",
+        "for name, imp in zip(X.columns, deep.feature_importances_):",
+        "    print(name, round(imp, 3))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "age 0.099",
+        "income_lakh 0.196",
+        "credit_score 0.557",
+        "noise 0.147"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: importance is not direction",
+   "text": "Ravi reads credit_score importance 0.8 and tells the team: a higher credit score means more defaults. Importance says how much the model uses a column, not which way the column pushes, and not that it causes anything. Here the default rate falls as the score rises, while importance is just one positive number. The fix: look at the direction separately (default rate by band, or predictions as the column changes), and never read importance as cause.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "r = np.random.RandomState(0)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"age\": r.randint(22, 59, n),",
+    "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "    \"credit_score\": r.randint(550, 851, n),",
+    "})",
+    "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)",
+    "print(\"importance:\", round(model.feature_importances_[2], 3))",
+    "band = pd.cut(loans[\"credit_score\"], [549, 650, 750, 850])",
+    "print(loans.groupby(band, observed=True)[\"defaulted\"].mean().round(2).tolist())"
+   ],
+   "newLine": 16,
+   "answer": [
+    "importance: 0.802",
+    "[0.83, 0.47, 0.09]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"age\": r.randint(22, 59, n),",
+        "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "    \"credit_score\": r.randint(550, 851, n),",
+        "})",
+        "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)",
+        "print(\"importance:\", round(model.feature_importances_[2], 3))",
+        "band = pd.cut(loans[\"credit_score\"], [549, 650, 750, 850])",
+        "print(loans.groupby(band, observed=True)[\"defaulted\"].mean().round(2).tolist())"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "importance: 0.802",
+        "[0.83, 0.47, 0.09]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Feature importance",
+   "text": "Feature importance: how much a model relies on each column. feature_importances_ (mean decrease in impurity) comes free with a fitted tree, adds up to 1, but is measured on training rows and favours columns with many values. Permutation importance shuffles one column of held-out rows and measures the score lost; it works for any model, even a whole Pipeline. Neither says which way a column pushes or that it causes the outcome. Ensembles in Chapter 10 give importances the same way, averaged over many trees.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "r = np.random.RandomState(0)",
+    "n = 300",
+    "loans = pd.DataFrame({",
+    "    \"age\": r.randint(22, 59, n),",
+    "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+    "    \"credit_score\": r.randint(550, 851, n),",
+    "})",
+    "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+    "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+    "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)",
+    "ranked = sorted(zip(X.columns, model.feature_importances_), key=lambda p: p[1], reverse=True)",
+    "for rank, (name, imp) in enumerate(ranked, start=1):",
+    "    print(rank, name, round(imp, 3))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "1 credit_score 0.802",
+    "2 income_lakh 0.198",
+    "3 age 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "n = 300",
+        "loans = pd.DataFrame({",
+        "    \"age\": r.randint(22, 59, n),",
+        "    \"income_lakh\": r.uniform(3, 25, n).round(1),",
+        "    \"credit_score\": r.randint(550, 851, n),",
+        "})",
+        "z = -(loans[\"credit_score\"] - 700) / 45 - (loans[\"income_lakh\"] - 12) / 6",
+        "loans[\"defaulted\"] = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X, y = loans.drop(columns=\"defaulted\"), loans[\"defaulted\"]",
+        "model = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X, y)",
+        "ranked = sorted(zip(X.columns, model.feature_importances_), key=lambda p: p[1], reverse=True)",
+        "for rank, (name, imp) in enumerate(ranked, start=1):",
+        "    print(rank, name, round(imp, 3))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 credit_score 0.802",
+        "2 income_lakh 0.198",
+        "3 age 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "feature_importances_ is each column's share of the tree's total impurity drop; the numbers add up to 1, and 0 means never used.",
+  "It is learnt on the training rows and favours columns with many different values, like noise or IDs, in deep trees.",
+  "Permutation importance shuffles one column of held-out rows and measures the score lost; it works for any model or Pipeline.",
+  "Add up the dummy columns of one category, or shuffle the raw column through the Pipeline.",
+  "Importance says how much a column is used, not which way it pushes and not that it causes the outcome."
+ ],
+ "recap": [
+  "Feature importance says what a model relies on.",
+  "Impurity importance comes free from a tree; permutation importance on test rows is the safer check.",
+  "Use it to explain and to drop columns, then confirm with a new test score."
+ ]
+}

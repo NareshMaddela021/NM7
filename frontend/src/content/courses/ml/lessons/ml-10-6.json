@@ -1,0 +1,596 @@
+{
+ "id": "ml-10-6",
+ "course": "ml",
+ "chapter": 10,
+ "n": 6,
+ "title": "XGBoost and LightGBM",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student knows what XGBoost and LightGBM add to gradient boosting (bins, gaps, categories, L2 on leaves, early stopping), reads their settings, and uses HistGradientBoostingClassifier / Regressor.",
+ "words": [
+  {
+   "te": "డబ్బాలుగా విభజించడం",
+   "en": "histogram binning",
+   "meaning": "Sorting each feature's values into at most 255 bins so a tree tries only the bin edges as split points."
+  },
+  {
+   "te": "ముందుగానే ఆపడం",
+   "en": "early stopping",
+   "meaning": "Stop adding trees once n_iter_no_change trees in a row do not improve the loss on held-aside rows."
+  },
+  {
+   "te": "వర్గ కాలమ్",
+   "en": "categorical feature",
+   "meaning": "A column of groups (like plan); with dtype category the histogram boosters split on it without one-hot."
+  },
+  {
+   "te": "ఆకు వారీ పెరుగుదల",
+   "en": "leaf-wise growth",
+   "meaning": "LightGBM's way: split the leaf with the biggest gain next, limited by num_leaves (max_leaf_nodes here)."
+  },
+  {
+   "te": "ఎక్స్‌జీబూస్ట్",
+   "en": "XGBoost",
+   "meaning": "A fast gradient boosting library: bins, L2 on leaf values (reg_lambda), sampling, early stopping; trees grow level by level."
+  },
+  {
+   "te": "లైట్‌జీబీఎం",
+   "en": "LightGBM",
+   "meaning": "A fast gradient boosting library that grows trees leaf by leaf (num_leaves)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Sort the values into a few bins",
+   "text": "A normal tree tries a split between every two neighbouring values: lakhs of rows means lakhs of tries, for every feature, for every tree. The fast boosters first sort each feature into a few bins (డబ్బాలు, histogram bins), like grading marks into A, B, C, D. Here 12 flat areas go into 4 bins cut at the quartiles (np.quantile), and np.digitize gives each flat its bin number. Now a tree needs to try only 3 split points instead of 11. XGBoost, LightGBM and scikit-learn's HistGradientBoosting all do this, with up to 255 bins per feature, so they train many times faster on big data.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# twelve flats: area in sqft",
+    "area = np.array([620, 700, 760, 850, 900, 980, 1050, 1200, 1300, 1450, 1600, 1900])",
+    "edges = np.quantile(area, [0.25, 0.5, 0.75])",
+    "bins = np.digitize(area, edges)",
+    "print(\"bin edges:\", edges)",
+    "print(\"bins:\", bins)",
+    "print(\"split points to try:\", len(np.unique(area)) - 1, \"before,\", len(edges), \"after\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "bin edges: [ 827.5 1015.  1337.5]",
+    "bins: [0 0 0 1 1 1 2 2 2 3 3 3]",
+    "split points to try: 11 before, 3 after"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# twelve flats: area in sqft",
+        "area = np.array([620, 700, 760, 850, 900, 980, 1050, 1200, 1300, 1450, 1600, 1900])",
+        "edges = np.quantile(area, [0.25, 0.5, 0.75])",
+        "bins = np.digitize(area, edges)",
+        "print(\"bin edges:\", edges)",
+        "print(\"bins:\", bins)",
+        "print(\"split points to try:\", len(np.unique(area)) - 1, \"before,\", len(edges), \"after\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bin edges: [ 827.5 1015.  1337.5]",
+        "bins: [0 0 0 1 1 1 2 2 2 3 3 3]",
+        "split points to try: 11 before, 3 after"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "HistGradientBoosting: the same idea, faster",
+   "text": "HistGradientBoostingClassifier (and ...Regressor) is gradient boosting from 10.5 on binned features. Its settings have new names: max_iter is the number of trees (n_estimators before), learning_rate is the same, max_leaf_nodes (31) and max_depth limit each tree, l2_regularization shrinks the leaf values as Ridge shrinks weights (4.2), and min_samples_leaf=20 keeps leaves from fitting a few rows. On these 1,500 customers it reaches about the same test accuracy as GradientBoostingClassifier; on lakhs of rows it is many times faster. Here plan is turned into 0/1 by hand.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import GradientBoostingClassifier, HistGradientBoostingClassifier",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 1500 made-up Sitara Telecom customers",
+    "r = np.random.RandomState(2)",
+    "n = 1500",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": r.randint(1, 73, n),",
+    "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+    "    \"complaints\": r.poisson(1, n),",
+    "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+    "})",
+    "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+    "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X = churn.assign(plan=(churn[\"plan\"] == \"prepaid\").astype(int))",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "gb = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=3, random_state=0)",
+    "hgb = HistGradientBoostingClassifier(max_iter=100, learning_rate=0.1, random_state=0)",
+    "for name, m in [(\"GradientBoosting\", gb), (\"HistGradientBoosting\", hgb)]:",
+    "    m.fit(X_train, y_train)",
+    "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "GradientBoosting test accuracy: 0.682",
+    "HistGradientBoosting test accuracy: 0.664"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import GradientBoostingClassifier, HistGradientBoostingClassifier",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 1500 made-up Sitara Telecom customers",
+        "r = np.random.RandomState(2)",
+        "n = 1500",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": r.randint(1, 73, n),",
+        "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+        "    \"complaints\": r.poisson(1, n),",
+        "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+        "})",
+        "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+        "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X = churn.assign(plan=(churn[\"plan\"] == \"prepaid\").astype(int))",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "gb = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=3, random_state=0)",
+        "hgb = HistGradientBoostingClassifier(max_iter=100, learning_rate=0.1, random_state=0)",
+        "for name, m in [(\"GradientBoosting\", gb), (\"HistGradientBoosting\", hgb)]:",
+        "    m.fit(X_train, y_train)",
+        "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "GradientBoosting test accuracy: 0.682",
+        "HistGradientBoosting test accuracy: 0.664"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Gaps and text columns, no extra steps",
+   "text": "Two more gifts of the histogram boosters. Missing values: a gap gets its own place at every split (the tree learns whether gaps go left or right), so no SimpleImputer is needed; GradientBoostingClassifier stops with an error on NaN. Categories: with categorical_features=\"from_dtype\" (the default) a column of pandas dtype category is split by groups of categories directly, no one-hot. Here 50 bills are blanked on purpose and plan becomes a category with astype(\"category\"). XGBoost (enable_categorical=True) and LightGBM handle both the same way.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import HistGradientBoostingClassifier",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 1500 made-up Sitara Telecom customers",
+    "r = np.random.RandomState(2)",
+    "n = 1500",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": r.randint(1, 73, n),",
+    "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+    "    \"complaints\": r.poisson(1, n),",
+    "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+    "})",
+    "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+    "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "churn.loc[r.choice(n, 50, replace=False), \"monthly_bill\"] = np.nan   # gaps on purpose",
+    "X = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+    "print(\"missing bills:\", X[\"monthly_bill\"].isna().sum(), \"plan dtype:\", X[\"plan\"].dtype)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "hgb = HistGradientBoostingClassifier(random_state=0).fit(X_train, y_train)",
+    "print(\"test accuracy:\", round(hgb.score(X_test, y_test), 3))",
+    "print(\"categorical columns:\", hgb.is_categorical_)"
+   ],
+   "newLine": 16,
+   "answer": [
+    "missing bills: 50 plan dtype: category",
+    "test accuracy: 0.653",
+    "categorical columns: [False False False  True]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import HistGradientBoostingClassifier",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 1500 made-up Sitara Telecom customers",
+        "r = np.random.RandomState(2)",
+        "n = 1500",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": r.randint(1, 73, n),",
+        "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+        "    \"complaints\": r.poisson(1, n),",
+        "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+        "})",
+        "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+        "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "churn.loc[r.choice(n, 50, replace=False), \"monthly_bill\"] = np.nan   # gaps on purpose",
+        "X = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+        "print(\"missing bills:\", X[\"monthly_bill\"].isna().sum(), \"plan dtype:\", X[\"plan\"].dtype)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "hgb = HistGradientBoostingClassifier(random_state=0).fit(X_train, y_train)",
+        "print(\"test accuracy:\", round(hgb.score(X_test, y_test), 3))",
+        "print(\"categorical columns:\", hgb.is_categorical_)"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "missing bills: 50 plan dtype: category",
+        "test accuracy: 0.653",
+        "categorical columns: [False False False  True]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Early stopping: how many trees does it build?",
+   "text": "max_iter=500 allows 500 trees. With early_stopping=True the model first keeps validation_fraction=0.2 of the training rows aside, and after every tree checks the loss on them. When n_iter_no_change=10 trees in a row bring no improvement, it stops. n_iter_ is the number of trees it really built. XGBoost calls this early_stopping_rounds, LightGBM an early stopping callback. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import HistGradientBoostingClassifier",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 1500 made-up Sitara Telecom customers",
+    "r = np.random.RandomState(2)",
+    "n = 1500",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": r.randint(1, 73, n),",
+    "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+    "    \"complaints\": r.poisson(1, n),",
+    "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+    "})",
+    "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+    "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "hgb = HistGradientBoostingClassifier(max_iter=500, learning_rate=0.1, early_stopping=True,",
+    "                                     validation_fraction=0.2, n_iter_no_change=10, random_state=0)",
+    "hgb.fit(X_train, y_train)",
+    "print(\"trees built:\", hgb.n_iter_, \"of\", 500)",
+    "print(\"test accuracy:\", round(hgb.score(X_test, y_test), 3))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "trees built: 33 of 500",
+    "test accuracy: 0.689"
+   ],
+   "guess": {
+    "question": "With max_iter=500 and early stopping on, how many trees does it build?",
+    "options": [
+     "All 500, max_iter is a promise",
+     "Far fewer: it stops once 10 trees in a row stop helping on the held-aside rows",
+     "Exactly 10"
+    ],
+    "answer": 1,
+    "explain": "The pattern in these customers is simple, so the validation loss stops falling after a few dozen trees, and the model stops there. random_state fixes which rows are held aside."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import HistGradientBoostingClassifier",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 1500 made-up Sitara Telecom customers",
+        "r = np.random.RandomState(2)",
+        "n = 1500",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": r.randint(1, 73, n),",
+        "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+        "    \"complaints\": r.poisson(1, n),",
+        "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+        "})",
+        "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+        "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "hgb = HistGradientBoostingClassifier(max_iter=500, learning_rate=0.1, early_stopping=True,",
+        "                                     validation_fraction=0.2, n_iter_no_change=10, random_state=0)",
+        "hgb.fit(X_train, y_train)",
+        "print(\"trees built:\", hgb.n_iter_, \"of\", 500)",
+        "print(\"test accuracy:\", round(hgb.score(X_test, y_test), 3))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import HistGradientBoostingClassifier",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 1500 made-up Sitara Telecom customers",
+        "r = np.random.RandomState(2)",
+        "n = 1500",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": r.randint(1, 73, n),",
+        "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+        "    \"complaints\": r.poisson(1, n),",
+        "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+        "})",
+        "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+        "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "hgb = HistGradientBoostingClassifier(max_iter=500, learning_rate=0.1, early_stopping=True,",
+        "                                     validation_fraction=0.2, n_iter_no_change=10, random_state=0)",
+        "hgb.fit(X_train, y_train)",
+        "print(\"trees built:\", hgb.n_iter_, \"of\", 500)",
+        "print(\"test accuracy:\", round(hgb.score(X_test, y_test), 3))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "trees built: 33 of 500",
+        "test accuracy: 0.689"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a text column as it is",
+   "text": "Meena passes plan as text (\"prepaid\", \"postpaid\") straight to HistGradientBoostingClassifier and expects it to treat it as a category. It does not: from_dtype only means columns whose dtype is category, so a text column stops the fit with could not convert string to float. The fix: X[\"plan\"] = X[\"plan\"].astype(\"category\"), or one-hot it as in 2.4. The program catches the error and then fits after the fix.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import HistGradientBoostingClassifier",
+    "",
+    "# 1500 made-up Sitara Telecom customers",
+    "r = np.random.RandomState(2)",
+    "n = 1500",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": r.randint(1, 73, n),",
+    "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+    "    \"complaints\": r.poisson(1, n),",
+    "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+    "})",
+    "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+    "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "hgb = HistGradientBoostingClassifier(random_state=0)",
+    "try:",
+    "    hgb.fit(churn, y)",
+    "except ValueError as e:",
+    "    print(\"error:\", str(e).split(\"\\n\")[0])",
+    "fixed = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+    "hgb.fit(fixed, y)",
+    "print(\"after astype(category): train accuracy\", round(hgb.score(fixed, y), 3))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "error: could not convert string to float: 'postpaid'",
+    "after astype(category): train accuracy 0.876"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import HistGradientBoostingClassifier",
+        "",
+        "# 1500 made-up Sitara Telecom customers",
+        "r = np.random.RandomState(2)",
+        "n = 1500",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": r.randint(1, 73, n),",
+        "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+        "    \"complaints\": r.poisson(1, n),",
+        "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+        "})",
+        "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+        "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "hgb = HistGradientBoostingClassifier(random_state=0)",
+        "try:",
+        "    hgb.fit(churn, y)",
+        "except ValueError as e:",
+        "    print(\"error:\", str(e).split(\"\\n\")[0])",
+        "fixed = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+        "hgb.fit(fixed, y)",
+        "print(\"after astype(category): train accuracy\", round(hgb.score(fixed, y), 3))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error: could not convert string to float: 'postpaid'",
+        "after astype(category): train accuracy 0.876"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "XGBoost and LightGBM",
+   "text": "XGBoost and LightGBM are separate libraries (pip install xgboost lightgbm) that win many contests on tables. Both are gradient boosting with bins, gaps, L2 on the leaves, early stopping and row and column sampling. XGBoost grows each tree level by level (max_depth); LightGBM grows the leaf with the biggest gain first (num_leaves). Their scikit-learn style classes use fit and predict like every model here. Read the comments for the same model in each library; the browser has only HistGradientBoosting, so the practice uses it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import HistGradientBoostingClassifier",
+    "from sklearn.metrics import roc_auc_score",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 1500 made-up Sitara Telecom customers",
+    "r = np.random.RandomState(2)",
+    "n = 1500",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": r.randint(1, 73, n),",
+    "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+    "    \"complaints\": r.poisson(1, n),",
+    "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+    "})",
+    "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+    "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "# XGBoost:  XGBClassifier(n_estimators=200, learning_rate=0.05, max_depth=4, reg_lambda=1.0,",
+    "#                         subsample=0.8, colsample_bytree=0.8, enable_categorical=True)",
+    "# LightGBM: LGBMClassifier(n_estimators=200, learning_rate=0.05, num_leaves=15, reg_lambda=1.0)",
+    "hgb = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, max_leaf_nodes=15,",
+    "                                     l2_regularization=1.0, random_state=0)",
+    "hgb.fit(X_train, y_train)",
+    "print(\"test AUC:\", round(roc_auc_score(y_test, hgb.predict_proba(X_test)[:, 1]), 3))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "test AUC: 0.755"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import HistGradientBoostingClassifier",
+        "from sklearn.metrics import roc_auc_score",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 1500 made-up Sitara Telecom customers",
+        "r = np.random.RandomState(2)",
+        "n = 1500",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": r.randint(1, 73, n),",
+        "    \"monthly_bill\": r.uniform(149, 1199, n).round(),",
+        "    \"complaints\": r.poisson(1, n),",
+        "    \"plan\": np.where(r.rand(n) < 0.6, \"prepaid\", \"postpaid\"),",
+        "})",
+        "z = 0.6 - churn[\"tenure_months\"] / 20 + 0.8 * churn[\"complaints\"] + np.where(churn[\"plan\"] == \"prepaid\", 0.5, -0.5)",
+        "y = (r.rand(n) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X = churn.assign(plan=churn[\"plan\"].astype(\"category\"))",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "# XGBoost:  XGBClassifier(n_estimators=200, learning_rate=0.05, max_depth=4, reg_lambda=1.0,",
+        "#                         subsample=0.8, colsample_bytree=0.8, enable_categorical=True)",
+        "# LightGBM: LGBMClassifier(n_estimators=200, learning_rate=0.05, num_leaves=15, reg_lambda=1.0)",
+        "hgb = HistGradientBoostingClassifier(max_iter=200, learning_rate=0.05, max_leaf_nodes=15,",
+        "                                     l2_regularization=1.0, random_state=0)",
+        "hgb.fit(X_train, y_train)",
+        "print(\"test AUC:\", round(roc_auc_score(y_test, hgb.predict_proba(X_test)[:, 1]), 3))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test AUC: 0.755"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "XGBoost, LightGBM and HistGradientBoosting are gradient boosting (10.5) made fast by sorting each feature into at most 255 bins.",
+  "Missing values need no imputer, and a column with dtype category is split by groups (astype(\"category\"); text alone fails).",
+  "Settings: max_iter (trees), learning_rate, max_leaf_nodes / max_depth, l2_regularization, min_samples_leaf.",
+  "early_stopping=True holds validation_fraction of the training rows aside and stops after n_iter_no_change useless trees; n_iter_ is the count built.",
+  "Name map: n_estimators = max_iter, reg_lambda = l2_regularization, num_leaves = max_leaf_nodes, early_stopping_rounds = n_iter_no_change."
+ ],
+ "recap": [
+  "The fast boosters bin the features, handle gaps and categories, and stop early by themselves.",
+  "XGBoost grows trees level by level, LightGBM leaf by leaf; both use fit and predict like scikit-learn.",
+  "In the browser, HistGradientBoostingClassifier / Regressor does the same job; set random_state."
+ ]
+}

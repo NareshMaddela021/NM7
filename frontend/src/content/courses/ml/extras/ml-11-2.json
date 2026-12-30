@@ -1,0 +1,96 @@
+{
+ "lesson": "ml-11-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Grid key inside a Pipeline: stepname__setting (two underscores).",
+   "Candidates = product of the list lengths; fits = candidates x folds, plus one refit.",
+   "best_params_, best_score_, best_estimator_; pd.DataFrame(search.cv_results_) for the table (param_<key>, mean_test_score, rank_test_score).",
+   "A list of dicts searches each dict separately; a step name as a key swaps whole steps (\"passthrough\" switches it off).",
+   "Fit the search on the training rows; search.score / search.predict on the test rows once."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.model_selection import GridSearchCV\n\nplan = {\"svm__C\": [0.5, 5], \"svm__kernel\": [\"linear\", \"rbf\"]}\ntuner = GridSearchCV(my_pipe, plan, cv=4, scoring=\"f1\")\n",
+    "note": "A grid over two settings of a step called svm, scored by F1."
+   },
+   {
+    "code": "tuner.fit(train_features, train_target)\nprint(tuner.best_params_, tuner.best_score_)\nwinner = tuner.best_estimator_\n",
+    "note": "Run the search and read the winner; winner is already refitted."
+   },
+   {
+    "code": "import pandas as pd\n\ntable = pd.DataFrame(tuner.cv_results_)\nprint(table[[\"params\", \"mean_test_score\", \"rank_test_score\"]])\n",
+    "note": "Every candidate's mean score and rank."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Grid key \"n_neighbors\" for a Pipeline step called knn.",
+    "fix": "Use \"knn__n_neighbors\"."
+   },
+   {
+    "mistake": "Searching on all rows and then quoting a test score.",
+    "fix": "Split first; search on the training rows only."
+   },
+   {
+    "mistake": "Reading best_score_ as the MAE with an error scorer.",
+    "fix": "It is the MAE times -1; flip the sign."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A Pipeline has steps \"scale\" and \"ridge\". What is the grid key for Ridge's alpha?",
+   "options": [
+    "alpha",
+    "ridge_alpha",
+    "ridge__alpha",
+    "Ridge.alpha"
+   ],
+   "answer": 2,
+   "explain": "Step name, two underscores, setting name."
+  },
+  {
+   "q": "A grid has 5 values of k and 2 weights, with cv=5. How many cross-validation fits?",
+   "options": [
+    "7",
+    "10",
+    "35",
+    "50"
+   ],
+   "answer": 3,
+   "explain": "5 x 2 = 10 candidates, each fitted 5 times: 50 (plus one refit of the winner)."
+  },
+  {
+   "q": "What is best_estimator_ after GridSearchCV(..., refit=True).fit(X_train, y_train)?",
+   "options": [
+    "The best setting refitted on all of X_train",
+    "The model from the best fold",
+    "An unfitted copy of the pipeline",
+    "The average of all candidates"
+   ],
+   "answer": 0,
+   "explain": "With refit=True (the default) the winning setting is fitted once more on all the training rows."
+  },
+  {
+   "q": "Your churn data has 10 percent leavers and the goal is to catch them. Which scoring should the search use?",
+   "options": [
+    "accuracy",
+    "recall or F1",
+    "neg_mean_absolute_error"
+   ],
+   "answer": 1,
+   "explain": "Accuracy rewards predicting that nobody leaves. Recall or F1 rewards catching leavers."
+  },
+  {
+   "q": "Why score the tuned model on test rows the search never saw?",
+   "options": [
+    "best_score_ won a contest among many candidates, so it is a little hopeful",
+    "GridSearchCV does not compute scores",
+    "Test rows make the model better",
+    "To make the search faster"
+   ],
+   "answer": 0,
+   "explain": "The winner's CV score is the best of many tries. Untouched rows give the honest score."
+  }
+ ]
+}

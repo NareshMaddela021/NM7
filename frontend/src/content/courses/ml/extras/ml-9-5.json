@@ -1,0 +1,96 @@
+{
+ "lesson": "ml-9-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "feature_importances_: share of the total impurity drop per column; sums to 1.",
+   "0 importance: the tree never asked about that column.",
+   "Deep trees give noise and ID-like columns false credit; limit the tree or check on test rows.",
+   "permutation_importance(model, X_held_out, y_held_out, n_repeats=..., random_state=...): score lost when a column is shuffled.",
+   "Importance has no direction and is not cause."
+  ],
+  "syntax": [
+   {
+    "code": "# after fitting a tree called clf on a DataFrame feats:\n# pairs = sorted(zip(feats.columns, clf.feature_importances_),\n#                key=lambda p: p[1], reverse=True)\n",
+    "note": "Rank the columns by impurity importance."
+   },
+   {
+    "code": "import numpy as np\n\nbill = np.array([199, 499, 799, 999])\nmixed = np.random.RandomState(7).permutation(bill)   # same values, new order\n",
+    "note": "Shuffling one column's values, the core of permutation importance."
+   },
+   {
+    "code": "from sklearn.inspection import permutation_importance\n\n# res = permutation_importance(fitted_model, rows_held_out, labels_held_out,\n#                              n_repeats=10, random_state=0)\n# res.importances_mean, res.importances_std\n",
+    "note": "Permutation importance for any fitted model, on held-out rows."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading a high importance as \"more of this column means more of the label\".",
+    "fix": "Importance has no sign. Check the direction separately, for example the label's mean by band."
+   },
+   {
+    "mistake": "Trusting a deep tree's importances for a random or ID-like column.",
+    "fix": "Limit the tree and check with permutation importance on held-out rows."
+   },
+   {
+    "mistake": "Judging one-hot dummies one by one.",
+    "fix": "Add up a category's dummies, or shuffle its raw column through the Pipeline."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A tree gives age the importance 0.000. What does that mean?",
+   "options": [
+    "Age causes no defaults anywhere",
+    "No question in this tree asks about age",
+    "Age was the root question",
+    "The tree could not read age"
+   ],
+   "answer": 1,
+   "explain": "Importance comes from the questions that use a column. 0 means this tree never split on it; another model might still use it."
+  },
+  {
+   "q": "What do the values in feature_importances_ add up to?",
+   "options": [
+    "The number of features",
+    "The tree's accuracy",
+    "1"
+   ],
+   "answer": 2,
+   "explain": "They are shares of the total impurity drop, normalised to add up to 1."
+  },
+  {
+   "q": "Why can a column of random numbers get a real impurity importance in a deep tree?",
+   "options": [
+    "Random numbers are secretly useful",
+    "It has many different values, so it offers a split for almost any few training rows",
+    "Because it was added last",
+    "Because scaling was skipped"
+   ],
+   "answer": 1,
+   "explain": "Impurity importance is earned on the training rows, and many-valued columns can always split the last few rows."
+  },
+  {
+   "q": "How is permutation importance measured?",
+   "options": [
+    "Shuffle one column of held-out rows and see how much the score falls",
+    "Remove the column and refit the model",
+    "Count the questions that use the column",
+    "Multiply the column by its weight"
+   ],
+   "answer": 0,
+   "explain": "Shuffling breaks the link between the column and the label without refitting; the score lost is the importance."
+  },
+  {
+   "q": "credit_score has importance 0.7 in a loan tree. Which statement is right?",
+   "options": [
+    "Higher credit scores cause defaults",
+    "credit_score is used a lot by the model, in whichever direction it pushes",
+    "Lower credit scores cause defaults, proven by the 0.7",
+    "70 percent of applicants defaulted"
+   ],
+   "answer": 1,
+   "explain": "Importance says how much the model relies on the column, not the direction and not cause."
+  }
+ ]
+}
