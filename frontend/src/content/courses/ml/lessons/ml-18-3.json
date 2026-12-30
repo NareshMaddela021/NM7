@@ -1,0 +1,650 @@
+{
+ "id": "ml-18-3",
+ "course": "ml",
+ "chapter": 18,
+ "n": 3,
+ "title": "Model cards",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes a model card with code: intended use, data and split, test scores next to a baseline, scores per group, spread across folds, training ranges and a change log.",
+ "words": [
+  {
+   "te": "మోడల్ కార్డు",
+   "en": "model card",
+   "meaning": "A short standard report that travels with a model: use, data, test scores, scores per group, limits."
+  },
+  {
+   "te": "ఉద్దేశించిన ఉపయోగం",
+   "en": "intended use",
+   "meaning": "The job the model was built and tested for, and the uses it must not be put to."
+  },
+  {
+   "te": "మూల్యాంకనం",
+   "en": "evaluation",
+   "meaning": "How the model was tested: which rows, which scores, compared with which baseline."
+  },
+  {
+   "te": "పరిమితులు",
+   "en": "limitations",
+   "meaning": "Where the model is weak or untested: groups it serves worse, values outside its training range."
+  },
+  {
+   "te": "సంస్కరణ",
+   "en": "version",
+   "meaning": "A number for each trained model, so the card, the model file and the change log match."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A medicine strip for a model",
+   "text": "A medicine strip says what it is for, the dose, and when not to take it. A మోడల్ కార్డు (model card) does the same for a model: a short page that travels with it. Line by line: a dict with the card's sections (Python keeps the order you add keys), then a loop prints one line per section. The sections are the model and its version, the ఉద్దేశించిన ఉపయోగం (intended use), the data, the scores on test rows, the scores per group, and the పరిమితులు (limitations). The rest of the lesson computes every number on such a card with code.",
+   "program": true,
+   "prompt": [
+    "card = {",
+    "    \"model\": \"churn model, version 1 (LogisticRegression)\",",
+    "    \"intended use\": \"pick Sitara Telecom customers for a retention call\",",
+    "    \"not for\": \"deciding prices or cutting anyone's service\",",
+    "    \"data\": \"500 customers, 25 percent kept aside as test rows\",",
+    "    \"scores\": \"accuracy and recall on the test rows, next to a baseline\",",
+    "    \"per group\": \"recall for prepaid and postpaid\",",
+    "    \"limits\": \"trained on tenure 1 to 72 months only\",",
+    "}",
+    "for section, text in card.items():",
+    "    print(section + \":\", text)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "model: churn model, version 1 (LogisticRegression)",
+    "intended use: pick Sitara Telecom customers for a retention call",
+    "not for: deciding prices or cutting anyone's service",
+    "data: 500 customers, 25 percent kept aside as test rows",
+    "scores: accuracy and recall on the test rows, next to a baseline",
+    "per group: recall for prepaid and postpaid",
+    "limits: trained on tenure 1 to 72 months only"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "card = {",
+        "    \"model\": \"churn model, version 1 (LogisticRegression)\",",
+        "    \"intended use\": \"pick Sitara Telecom customers for a retention call\",",
+        "    \"not for\": \"deciding prices or cutting anyone's service\",",
+        "    \"data\": \"500 customers, 25 percent kept aside as test rows\",",
+        "    \"scores\": \"accuracy and recall on the test rows, next to a baseline\",",
+        "    \"per group\": \"recall for prepaid and postpaid\",",
+        "    \"limits\": \"trained on tenure 1 to 72 months only\",",
+        "}",
+        "for section, text in card.items():",
+        "    print(section + \":\", text)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "model: churn model, version 1 (LogisticRegression)",
+        "intended use: pick Sitara Telecom customers for a retention call",
+        "not for: deciding prices or cutting anyone's service",
+        "data: 500 customers, 25 percent kept aside as test rows",
+        "scores: accuracy and recall on the test rows, next to a baseline",
+        "per group: recall for prepaid and postpaid",
+        "limits: trained on tenure 1 to 72 months only"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why a card: the data section",
+   "text": "Why is a card needed? A model is used by people who did not build it: a call-centre team, an auditor, the next engineer. Without a card they guess what it is for and how good it is. Lending apps, hospitals and farm departments ask for one before a model goes live. The data section is the first part. Line by line: made-up churn data for 500 customers, a stratified split with a fixed random_state, then the rows, the split sizes and the churn rate in each part. Anyone can rerun this and get the same numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "rng = np.random.RandomState(1)",
+    "n = 500",
+    "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+    "tenure = rng.randint(1, 73, n)",
+    "bill = rng.randint(15, 120, n) * 10 - 1",
+    "complaints = rng.poisson(0.9, n)",
+    "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+    "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+    "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+    "y = churn[\"churned\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "print(\"rows:\", len(churn), \"columns used:\", X.shape[1])",
+    "print(\"train rows:\", len(X_train), \"test rows:\", len(X_test))",
+    "print(\"churn rate train:\", round(y_train.mean(), 2), \"test:\", round(y_test.mean(), 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "rows: 500 columns used: 3",
+    "train rows: 375 test rows: 125",
+    "churn rate train: 0.32 test: 0.32"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "rng = np.random.RandomState(1)",
+        "n = 500",
+        "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+        "tenure = rng.randint(1, 73, n)",
+        "bill = rng.randint(15, 120, n) * 10 - 1",
+        "complaints = rng.poisson(0.9, n)",
+        "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+        "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+        "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+        "y = churn[\"churned\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "print(\"rows:\", len(churn), \"columns used:\", X.shape[1])",
+        "print(\"train rows:\", len(X_train), \"test rows:\", len(X_test))",
+        "print(\"churn rate train:\", round(y_train.mean(), 2), \"test:\", round(y_test.mean(), 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows: 500 columns used: 3",
+        "train rows: 375 test rows: 125",
+        "churn rate train: 0.32 test: 0.32"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Scores: overall, baseline, per group",
+   "text": "The మూల్యాంకనం (evaluation) section. Line by line: fit the Pipeline on the training rows and predict the test rows. Accuracy and recall are the headline numbers. The DummyClassifier from 11.5 always says the most common answer: the card puts its accuracy next to the model's so a reader sees what the model adds (0.77 against 0.68). Then recall per plan, looked up with .loc on the test index (18.2): prepaid leavers are caught less often. That line goes into the card's limits too.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.dummy import DummyClassifier",
+    "from sklearn.metrics import recall_score",
+    "",
+    "rng = np.random.RandomState(1)",
+    "n = 500",
+    "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+    "tenure = rng.randint(1, 73, n)",
+    "bill = rng.randint(15, 120, n) * 10 - 1",
+    "complaints = rng.poisson(0.9, n)",
+    "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+    "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+    "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+    "y = churn[\"churned\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+    "pred = model.predict(X_test)",
+    "dummy = DummyClassifier(strategy=\"most_frequent\").fit(X_train, y_train)",
+    "print(\"accuracy:\", round(model.score(X_test, y_test), 2), \"baseline:\", round(dummy.score(X_test, y_test), 2))",
+    "print(\"recall:\", round(recall_score(y_test, pred), 2))",
+    "plan_test = churn.loc[X_test.index, \"plan\"].to_numpy()",
+    "for name in [\"postpaid\", \"prepaid\"]:",
+    "    k = plan_test == name",
+    "    print(\"recall\", name + \":\", round(recall_score(y_test[k], pred[k]), 2))"
+   ],
+   "newLine": 20,
+   "answer": [
+    "accuracy: 0.77 baseline: 0.68",
+    "recall: 0.55",
+    "recall postpaid: 0.64",
+    "recall prepaid: 0.52"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.dummy import DummyClassifier",
+        "from sklearn.metrics import recall_score",
+        "",
+        "rng = np.random.RandomState(1)",
+        "n = 500",
+        "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+        "tenure = rng.randint(1, 73, n)",
+        "bill = rng.randint(15, 120, n) * 10 - 1",
+        "complaints = rng.poisson(0.9, n)",
+        "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+        "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+        "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+        "y = churn[\"churned\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "dummy = DummyClassifier(strategy=\"most_frequent\").fit(X_train, y_train)",
+        "print(\"accuracy:\", round(model.score(X_test, y_test), 2), \"baseline:\", round(dummy.score(X_test, y_test), 2))",
+        "print(\"recall:\", round(recall_score(y_test, pred), 2))",
+        "plan_test = churn.loc[X_test.index, \"plan\"].to_numpy()",
+        "for name in [\"postpaid\", \"prepaid\"]:",
+        "    k = plan_test == name",
+        "    print(\"recall\", name + \":\", round(recall_score(y_test[k], pred[k]), 2))"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "accuracy: 0.77 baseline: 0.68",
+        "recall: 0.55",
+        "recall postpaid: 0.64",
+        "recall prepaid: 0.52"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Outside the data the model has seen",
+   "text": "The limits section says where the model should not be trusted. The training rows had bills from 149 to 1,189 rupees. A new premium plan bills 3,000 rupees a month. The code prints the training range and asks the model about such a customer. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(1)",
+    "n = 500",
+    "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+    "tenure = rng.randint(1, 73, n)",
+    "bill = rng.randint(15, 120, n) * 10 - 1",
+    "complaints = rng.poisson(0.9, n)",
+    "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+    "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+    "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+    "y = churn[\"churned\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+    "pred = model.predict(X_test)",
+    "print(\"bills seen:\", X_train[\"monthly_bill\"].min(), \"to\", X_train[\"monthly_bill\"].max())",
+    "new = pd.DataFrame({\"tenure_months\": [40], \"monthly_bill\": [3000], \"complaints\": [0]})",
+    "print(\"churn chance:\", round(model.predict_proba(new)[0, 1], 2))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "bills seen: 149 to 1189",
+    "churn chance: 0.98"
+   ],
+   "guess": {
+    "question": "What should the card say about a 3,000 rupee customer?",
+    "options": [
+     "Nothing: the model gives a number, so it can be used",
+     "List it as a limit: the model never saw such bills, so its answer is a guess",
+     "Retrain the model on that one customer"
+    ],
+    "answer": 1,
+    "explain": "The model happily prints a very sure answer for a bill far outside its training range. Its line just keeps going there. The card lists the ranges it was trained on, so users know when the answer is a guess."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(1)",
+        "n = 500",
+        "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+        "tenure = rng.randint(1, 73, n)",
+        "bill = rng.randint(15, 120, n) * 10 - 1",
+        "complaints = rng.poisson(0.9, n)",
+        "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+        "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+        "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+        "y = churn[\"churned\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "print(\"bills seen:\", X_train[\"monthly_bill\"].min(), \"to\", X_train[\"monthly_bill\"].max())",
+        "new = pd.DataFrame({\"tenure_months\": [40], \"monthly_bill\": [3000], \"complaints\": [0]})",
+        "print(\"churn chance:\", round(model.predict_proba(new)[0, 1], 2))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(1)",
+        "n = 500",
+        "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+        "tenure = rng.randint(1, 73, n)",
+        "bill = rng.randint(15, 120, n) * 10 - 1",
+        "complaints = rng.poisson(0.9, n)",
+        "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+        "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+        "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+        "y = churn[\"churned\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "print(\"bills seen:\", X_train[\"monthly_bill\"].min(), \"to\", X_train[\"monthly_bill\"].max())",
+        "new = pd.DataFrame({\"tenure_months\": [40], \"monthly_bill\": [3000], \"complaints\": [0]})",
+        "print(\"churn chance:\", round(model.predict_proba(new)[0, 1], 2))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bills seen: 149 to 1189",
+        "churn chance: 0.98"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the best number on the card",
+   "text": "Arjun fits a tree with no depth limit and writes accuracy 1.00 on the card. That number is from the training rows: the tree memorised them (1.5). On the test rows the tree scores 0.66, which is below the 0.68 of always saying no churn. A card that shows only the flattering number misleads everyone who uses the model. The fix: every score on the card comes from held-out test rows (or cross-validation, mean and std), and the baseline sits next to it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.dummy import DummyClassifier",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "rng = np.random.RandomState(1)",
+    "n = 500",
+    "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+    "tenure = rng.randint(1, 73, n)",
+    "bill = rng.randint(15, 120, n) * 10 - 1",
+    "complaints = rng.poisson(0.9, n)",
+    "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+    "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+    "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+    "y = churn[\"churned\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "tree = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)",
+    "dummy = DummyClassifier(strategy=\"most_frequent\").fit(X_train, y_train)",
+    "print(\"tree, training rows:\", round(tree.score(X_train, y_train), 2))",
+    "print(\"tree, test rows:\", round(tree.score(X_test, y_test), 2))",
+    "print(\"baseline, test rows:\", round(dummy.score(X_test, y_test), 2))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "tree, training rows: 1.0",
+    "tree, test rows: 0.66",
+    "baseline, test rows: 0.68"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.dummy import DummyClassifier",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "rng = np.random.RandomState(1)",
+        "n = 500",
+        "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+        "tenure = rng.randint(1, 73, n)",
+        "bill = rng.randint(15, 120, n) * 10 - 1",
+        "complaints = rng.poisson(0.9, n)",
+        "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+        "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+        "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+        "y = churn[\"churned\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "tree = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)",
+        "dummy = DummyClassifier(strategy=\"most_frequent\").fit(X_train, y_train)",
+        "print(\"tree, training rows:\", round(tree.score(X_train, y_train), 2))",
+        "print(\"tree, test rows:\", round(tree.score(X_test, y_test), 2))",
+        "print(\"baseline, test rows:\", round(dummy.score(X_test, y_test), 2))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "tree, training rows: 1.0",
+        "tree, test rows: 0.66",
+        "baseline, test rows: 0.68"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Model cards",
+   "text": "A model card is a short report that travels with a model: its version, intended use and not-for uses, the data and split, test scores next to a baseline, scores per group, and limits such as the training ranges. Line by line: make_card fills a dict from the fitted model and the test rows, and the loop prints it. Because code writes the card, retraining the model rewrites the card with the new numbers. In 19.1 the card is saved next to the model file.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.metrics import recall_score",
+    "",
+    "rng = np.random.RandomState(1)",
+    "n = 500",
+    "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+    "tenure = rng.randint(1, 73, n)",
+    "bill = rng.randint(15, 120, n) * 10 - 1",
+    "complaints = rng.poisson(0.9, n)",
+    "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+    "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+    "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+    "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+    "y = churn[\"churned\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+    "pred = model.predict(X_test)",
+    "",
+    "def make_card(model, X_train, X_test, y_test, groups):",
+    "    pred = model.predict(X_test)",
+    "    card = {\"version\": 1, \"train rows\": len(X_train), \"test rows\": len(X_test)}",
+    "    card[\"test recall\"] = round(recall_score(y_test, pred), 2)",
+    "    for g in [\"postpaid\", \"prepaid\"]:",
+    "        k = groups == g",
+    "        card[\"recall \" + g] = round(recall_score(y_test[k], pred[k]), 2)",
+    "    card[\"tenure seen\"] = f\"{X_train['tenure_months'].min()} to {X_train['tenure_months'].max()}\"",
+    "    return card",
+    "",
+    "card = make_card(model, X_train, X_test, y_test, churn.loc[X_test.index, \"plan\"].to_numpy())",
+    "for key, value in card.items():",
+    "    print(f\"{key}: {value}\")"
+   ],
+   "newLine": 19,
+   "answer": [
+    "version: 1",
+    "train rows: 375",
+    "test rows: 125",
+    "test recall: 0.55",
+    "recall postpaid: 0.64",
+    "recall prepaid: 0.52",
+    "tenure seen: 1 to 72"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.metrics import recall_score",
+        "",
+        "rng = np.random.RandomState(1)",
+        "n = 500",
+        "plan = np.where(rng.rand(n) < 0.6, \"prepaid\", \"postpaid\")",
+        "tenure = rng.randint(1, 73, n)",
+        "bill = rng.randint(15, 120, n) * 10 - 1",
+        "complaints = rng.poisson(0.9, n)",
+        "z = 0.4 - tenure / 14 + 1.1 * complaints + np.where(plan == \"prepaid\", 0.6, -0.6) + (bill - 650) / 500",
+        "churn = pd.DataFrame({\"tenure_months\": tenure, \"monthly_bill\": bill, \"complaints\": complaints, \"plan\": plan,",
+        "                      \"churned\": (rng.rand(n) < 1 / (1 + np.exp(-z))).astype(int)})",
+        "X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]",
+        "y = churn[\"churned\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())]).fit(X_train, y_train)",
+        "pred = model.predict(X_test)",
+        "",
+        "def make_card(model, X_train, X_test, y_test, groups):",
+        "    pred = model.predict(X_test)",
+        "    card = {\"version\": 1, \"train rows\": len(X_train), \"test rows\": len(X_test)}",
+        "    card[\"test recall\"] = round(recall_score(y_test, pred), 2)",
+        "    for g in [\"postpaid\", \"prepaid\"]:",
+        "        k = groups == g",
+        "        card[\"recall \" + g] = round(recall_score(y_test[k], pred[k]), 2)",
+        "    card[\"tenure seen\"] = f\"{X_train['tenure_months'].min()} to {X_train['tenure_months'].max()}\"",
+        "    return card",
+        "",
+        "card = make_card(model, X_train, X_test, y_test, churn.loc[X_test.index, \"plan\"].to_numpy())",
+        "for key, value in card.items():",
+        "    print(f\"{key}: {value}\")"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "version: 1",
+        "train rows: 375",
+        "test rows: 125",
+        "test recall: 0.55",
+        "recall postpaid: 0.64",
+        "recall prepaid: 0.52",
+        "tenure seen: 1 to 72"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A model card is one page that travels with a model: version, intended use, data, evaluation, per-group scores and limits.",
+  "Every score on it comes from test rows or cross-validation, never from the training rows, and sits next to a baseline.",
+  "Per-group rows (recall per plan, MAE per locality) show who the model serves worse.",
+  "Limits include the training ranges: outside them the model's answer is a guess.",
+  "Write the card with code from the same split and model, so retraining rewrites it; keep a change log between versions."
+ ],
+ "recap": [
+  "A model card says what the model is for, how it was tested and where not to trust it.",
+  "Its numbers are computed by code on held-out rows: overall, against a baseline and per group.",
+  "Each new version gets new numbers and a line in the change log."
+ ]
+}

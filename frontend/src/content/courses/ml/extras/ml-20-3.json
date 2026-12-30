@@ -1,0 +1,97 @@
+{
+ "lesson": "ml-20-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "First look: churn rate overall, by plan and by complaints; drop duplicates before the split.",
+   "One ColumnTransformer: numbers through an imputer and a scaler, the plan through OneHotEncoder(handle_unknown=\"ignore\").",
+   "Give every candidate model the same preparation, the same folds and the same score.",
+   "A call list ranks customers by predict_proba; precision at K says how many calls reach a real leaver.",
+   "Profit = kept leavers * their value - offers * offer cost; choose the threshold on validation rows and beat offering to everyone."
+  ],
+  "syntax": [
+   {
+    "code": "num_part = Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"std\", StandardScaler())])\nct = ColumnTransformer([(\"n\", num_part, number_cols), (\"c\", OneHotEncoder(handle_unknown=\"ignore\"), [\"city\"])])\n",
+    "note": "Numbers and a text column prepared side by side; put ct first in the model's Pipeline."
+   },
+   {
+    "code": "ranked = np.argsort(risk)[::-1]\nfirst_k = ranked[:budget]\n",
+    "note": "Positions of the highest scores first; keep as many as the team can handle."
+   },
+   {
+    "code": "gain = kept * value_rupees - offers_made * offer_rupees\n",
+    "note": "Money decides the threshold, not 0.5."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "pd.get_dummies on the training rows and again on new rows.",
+    "fix": "Use OneHotEncoder inside the Pipeline so the columns are always the same."
+   },
+   {
+    "mistake": "Indexing a split Series with argsort positions (y_test[top]).",
+    "fix": "Use y_test.to_numpy()[top] or iloc: positions, not labels."
+   },
+   {
+    "mistake": "Judging a churn model by accuracy when only a quarter of customers leave.",
+    "fix": "Report recall, precision, F1 or precision at K."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why put OneHotEncoder inside the Pipeline instead of calling pd.get_dummies on each table?",
+   "options": [
+    "It is faster",
+    "It learns the plans once from the training rows and always makes the same columns",
+    "get_dummies cannot encode text",
+    "It removes the need for scaling"
+   ],
+   "answer": 1,
+   "explain": "If a new batch has only prepaid customers, get_dummies makes one column instead of two. The fitted encoder always gives the training columns."
+  },
+  {
+   "q": "The retention team can call 50 customers. Which number tells them how useful their calls will be?",
+   "options": [
+    "Accuracy on all customers",
+    "Precision at 50",
+    "The training AUC",
+    "The churn rate"
+   ],
+   "answer": 1,
+   "explain": "Precision at K is the share of the K called customers who were really leaving."
+  },
+  {
+   "q": "An offer costs 300 rupees and a kept leaver is worth 2000. Which threshold should the team use?",
+   "options": [
+    "Always 0.5",
+    "The one with the best accuracy",
+    "The one with the highest profit on validation rows",
+    "The one with the highest profit on the test rows"
+   ],
+   "answer": 2,
+   "explain": "Choose with money on validation rows, then report the test profit once."
+  },
+  {
+   "q": "class_weight=\"balanced\" usually changes a churn model by...",
+   "options": [
+    "Raising recall and lowering precision",
+    "Raising both",
+    "Lowering both",
+    "Changing nothing"
+   ],
+   "answer": 0,
+   "explain": "Missed leavers count more in training, so the model flags more customers: more leavers caught, more false alarms."
+  },
+  {
+   "q": "Logistic regression gets CV AUC 0.77 and boosting 0.71 on the same folds. What do you do?",
+   "options": [
+    "Use boosting, it is the stronger method",
+    "Use logistic regression and test it once",
+    "Average the two test AUCs",
+    "Tune boosting on the test rows until it wins"
+   ],
+   "answer": 1,
+   "explain": "The fair comparison chose the line. A fancier model is not better by name; it must win on the same folds."
+  }
+ ]
+}

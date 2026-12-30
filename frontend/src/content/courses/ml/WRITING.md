@@ -114,6 +114,19 @@ check this by hand, with this table (add a row when you finish a lesson; keep it
 | 16.2 Splitting by time | Never shuffle: `iloc[:-k]` / `train_test_split(..., shuffle=False)`; naive and seasonal naive baselines; `TimeSeriesSplit(n_splits, test_size, gap, max_train_size)`, also as cv in `cross_val_score`; walk-forward; shuffled splits too hopeful; target-based features must be shifted; choose on time folds, test once |
 | 16.3 ARIMA basics | Stationarity; `diff()` and `diff(12)`; AR(p) by hand from `shift` lags and LinearRegression; `np.linalg.lstsq`; recursive forecasts; undoing differences; choosing p on the newest rows; ARIMA(p, d, q), MA, SARIMA, statsmodels read only |
 | 16.4 Forecasting with ML | A series as a supervised table: lag features, shifted rolling means, features known in advance (festival, month); time split; feature sets compared on the same rows; `GridSearchCV` / `cross_val_score` with `TimeSeriesSplit`; tree models predict the change y - lag12; recursive vs one-step forecasts (`pd.DateOffset`); direct forecasting and LightGBM/XGBoost named |
+| 17.1 Content-based recommendations | Items as scaled vectors (StandardScaler, OneHotEncoder in a ColumnTransformer, TfidfVectorizer for text); cosine similarity by hand and `cosine_similarity`; leave the item itself out (`np.fill_diagonal`); top k with `np.argsort(-row)`; user profile = mean of liked vectors, seen items removed; feature weights after scaling; cosine vs `euclidean_distances`; offline check on a held-back column |
+| 17.2 Collaborative filtering | User-item ratings table (0 = not rated, `replace(0, np.nan)`); user-based and item-based similarity-weighted averages; mean-centring and adjusted cosine; item-average baseline; leave-one-out check with MAE; matrix factorisation by gradient descent on known cells; cold start with a popularity fallback; Surprise and implicit named only |
+| 18.1 Explaining predictions | Local vs global; linear contributions `coef * (x - mean)`; what-if on a copied row; counterfactual search on one feature; `permutation_importance` on test rows; `partial_dependence(..., custom_values=..., method="brute")` and by hand; ICE curves; exact Shapley values by hand; mean absolute contribution as a global view; never rank by raw coefficients; SHAP code to read only |
+| 18.2 Fairness and bias | Groups from course columns (age band with np.where / pd.cut, churn plan), kept out of X; selection rate per group, approval gap, four-fifths ratio; base rates and rows per group; equal opportunity (recall per group) on test rows via `.loc[X_test.index, ...]`; proxies found by correlation; dropping the group column does not remove bias; one threshold per group chosen on validation rows; fairlearn named as code to read only |
+| 18.3 Model cards | Card sections (version, intended use / not for, data, evaluation, per group, limits, change log); data numbers; test metrics next to `DummyClassifier`; metrics per group and the weakest group; `cross_val_score` mean, std, min, max; training ranges and test rows outside them; the card as a dict; v1 vs v2 change log |
+| 19.1 Saving a model | `pickle` and `joblib` (read in the step-through), `pd.to_pickle` / `pd.read_pickle` to a file or `io.BytesIO` in practice; check loaded predictions equal the original's; save the whole Pipeline; a bundle dict (model, features, version, test score, `sklearn.__version__`); reorder new rows with the saved feature list; save `best_estimator_`; one file per version; load pickles only from trusted sources |
+| 19.2 A prediction API | JSON request and response (`json.loads`, `json.dumps`); a predict function with `pd.DataFrame([request])[cols]`; validation answered with 200 or 422 and error lists; batch requests; optional fields filled by the Pipeline's `SimpleImputer`; warnings for values outside the training range; a drift check over a request log; load the model once; FastAPI, pydantic, uvicorn and a `/health` endpoint as code to read |
+| 19.3 A demo app | Widgets from the training data (slider ranges, dropdown options); clipping typed inputs; one predict function; a likely range of plus or minus the test MAE; what-if views; the same input in every category; one-at-a-time explanation; searching for the input change that flips a decision; uploaded CSV via `io.StringIO`; Streamlit and Gradio as code to read |
+| 20.1 Project - flat price predictor | The project order: first look, drop duplicates and missing labels before the split, typos by rupees per sqft, mean baseline, one ColumnTransformer, comparison with one KFold and a `DummyRegressor`, `GridSearchCV` on the forest, test once, `permutation_importance`, errors by group and the worst row, refit on all clean rows |
+| 20.2 Project - loan default model | End-to-end loan classifier: drop duplicates before the split, stratified split, dummy baseline, loan_to_income feature, imputer + scaler + logistic Pipeline, model choice by CV AUC, threshold from a recall goal and from the cost of mistakes, permutation importance, GridSearchCV over C and class_weight, one test, decisions for new applicants |
+| 20.3 Project - telecom churn | End-to-end churn model: churn rate by plan and complaints, ColumnTransformer, beating the dummy, class_weight="balanced", logistic vs forest vs boosting by CV AUC, a top-K call list, engineered features judged by CV, threshold from the profit of an offer, a tuned forest vs the line |
+| 20.4 Project - customer segments | End-to-end segmentation: cleaning, scaling, KMeans in a Pipeline, PCA 2D map, centres in real units, k by silhouette, naming segments, DBSCAN to set odd customers aside, checking segments on new customers, agreement with Ward clustering, placing new customers |
+| 20.5 ML interview questions | Short model answers to the most asked ML interview questions; coding-round tasks from scratch with numpy: MSE/MAE, confusion matrix, accuracy/precision/recall, split, gradient descent, k-NN, one k-means step, AUC by counting pairs, K-fold, logistic regression, a Gini stump |
 
 Conventions every lesson keeps (3.3 depends on them):
 
@@ -126,7 +139,10 @@ Conventions every lesson keeps (3.3 depends on them):
 - In a generated `sms.csv`, quote any text that contains a comma, or `pd.read_csv` fails.
 - `Lasso` and `ElasticNet` always get `tol=1e-6` (with the default the solver stops early and printed numbers drift).
 - Never glue a comma or `%` to a printed number (`12.3,` or `45%`): the tolerance check splits the output on spaces.
-  Write the word percent, and put no comma after a number.
+  Write the word percent, and put no comma after a number. One exception: JSON printed with `json.dumps` (19.2, a
+  prediction API's requests and responses) keeps its commas, because that is what JSON looks like. Such a number is
+  compared exactly (the tolerance cannot read `73.6,`), so the program rounds it, and the generator checks that every
+  rounded value sits well away from a rounding edge.
 - A model or split that shuffles always gets `random_state` (0 in examples, 42 for `train_test_split` in assignments,
   or what the task says).
 - Clustering results (group sizes, group means, profiles) are printed sorted by a mean or by size, never by group
@@ -255,8 +271,12 @@ problem and must fail).
   "questions": [{ "q": "...", "options": [...] }] }`, exactly 5 questions spread over the chapter's lessons, no
   answers in the file. The answers go in `backend/app/lessons/quiz_keys.json` under `quizzes.ml-q3`. Until a
   chapter's quiz is written, the chapter lists no quiz and the course page shows it as coming soon.
-- The final exam (`content/courses/ml/exam.json`, added with the question bank): it opens only when every chapter is
-  done, 85% to pass, 3 tries, 24 hours between. Passing it earns the course certificate.
+- The final exam (`content/courses/ml/exam.json`): it opens only when every chapter is done, 85 percent to pass, 3
+  tries, 24 hours between. Passing it earns the course certificate. The bank has 60 multiple-choice questions, 3 per
+  chapter (ids `ml-ch<n>-m1` to `-m3`); a try takes 30 of them in 75 minutes, 6 from each block of four chapters
+  (`settings.mix`). The answers are in the file but no browser code imports it: `scripts/lesson_extras.py` copies it
+  to `backend/app/lessons/course_tests.json` and the server marks the paper. Every number in a question is computed
+  and checked by a script, like the chapter quizzes.
 
 ## 9. Checks
 

@@ -1,0 +1,687 @@
+{
+ "id": "ml-19-3",
+ "course": "ml",
+ "chapter": 19,
+ "n": 3,
+ "title": "A demo app",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds the logic of a demo app around a trained Pipeline: widgets from the training data, a predict function, ranges, what-if views and explanations, with Streamlit and Gradio code to read.",
+ "words": [
+  {
+   "te": "ప్రదర్శన యాప్",
+   "en": "demo app",
+   "meaning": "A small web page where people who do not code can try a model with widgets and see its answer."
+  },
+  {
+   "te": "విడ్జెట్",
+   "en": "widget",
+   "meaning": "An input on the page: a slider, a dropdown, a number box, a button, a file upload."
+  },
+  {
+   "te": "స్లైడర్",
+   "en": "slider",
+   "meaning": "A bar the user drags between a smallest and a largest value; set its ends from the training data."
+  },
+  {
+   "te": "నిల్వ చేసిన ఫలితం",
+   "en": "cache",
+   "meaning": "A saved result reused on the next run, so the model is loaded once and not on every click."
+  },
+  {
+   "te": "ఏమైతే విశ్లేషణ",
+   "en": "what-if analysis",
+   "meaning": "Change one input, keep the rest, and watch how the prediction moves."
+  },
+  {
+   "te": "మధ్యస్థ దోషం",
+   "en": "mean absolute error",
+   "meaning": "The average size of the model's misses on test rows; the app shows it as a likely range."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A model people can touch",
+   "text": "Ravi built a flat price model, but his sales team does not write Python. A ప్రదర్శన యాప్ (demo app) is a small web page with విడ్జెట్లు (widgets): a స్లైడర్ (slider) for the area, a dropdown for the locality, a Predict button. Behind it sits the same Pipeline. The widgets' limits come from the training data, so users can only ask about flats like the ones the model learnt. Demo apps are how a loan risk model is shown to bank officers or a crop yield model to a farmers' group before anyone builds a full product.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "for c in [\"area_sqft\", \"bedrooms\", \"age_years\"]:",
+    "    print(f\"slider {c}: {flats[c].min()} to {flats[c].max()}, starts at {flats[c].median()}\")",
+    "print(\"dropdown locality:\", sorted(flats[\"locality\"].unique()))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "slider area_sqft: 650 to 1800, starts at 1150.0",
+    "slider bedrooms: 1 to 4, starts at 2.0",
+    "slider age_years: 1 to 20, starts at 7.0",
+    "dropdown locality: ['Kaveri Nagar', 'Lake View', 'Mango Garden', 'Station Road']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "for c in [\"area_sqft\", \"bedrooms\", \"age_years\"]:",
+        "    print(f\"slider {c}: {flats[c].min()} to {flats[c].max()}, starts at {flats[c].median()}\")",
+        "print(\"dropdown locality:\", sorted(flats[\"locality\"].unique()))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "slider area_sqft: 650 to 1800, starts at 1150.0",
+        "slider bedrooms: 1 to 4, starts at 2.0",
+        "slider age_years: 1 to 20, starts at 7.0",
+        "dropdown locality: ['Kaveri Nagar', 'Lake View', 'Mango Garden', 'Station Road']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Streamlit: a script that becomes a page",
+   "text": "Streamlit (pip install streamlit; not in the browser, so the top is code to read) turns a Python script into a page: st.slider and st.selectbox draw widgets and return their values, st.button draws the button, st.write shows text. Run it with streamlit run app.py. The script only collects values and calls one function, estimate, which holds the model call. That function is plain Python, so we can run and test it here, which is what the practice problems do.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "# app.py (run: streamlit run app.py)",
+    "# import streamlit as st",
+    "# st.title(\"Flat price estimate\")",
+    "# area = st.slider(\"Area (sqft)\", 650, 1800, 1150)",
+    "# beds = st.slider(\"Bedrooms\", 1, 4, 2)",
+    "# age = st.slider(\"Age (years)\", 1, 20, 7)",
+    "# loc = st.selectbox(\"Locality\", [\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"])",
+    "# if st.button(\"Predict\"):",
+    "#     st.write(estimate(area, beds, age, loc))",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+    "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+    "",
+    "def estimate(area, beds, age, loc):",
+    "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc}])",
+    "    return f\"Estimated price: {model.predict(row)[0]:.1f} lakh\"",
+    "",
+    "print(estimate(1200, 2, 5, \"Lake View\"))"
+   ],
+   "newLine": 29,
+   "answer": [
+    "Estimated price: 72.8 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "# app.py (run: streamlit run app.py)",
+        "# import streamlit as st",
+        "# st.title(\"Flat price estimate\")",
+        "# area = st.slider(\"Area (sqft)\", 650, 1800, 1150)",
+        "# beds = st.slider(\"Bedrooms\", 1, 4, 2)",
+        "# age = st.slider(\"Age (years)\", 1, 20, 7)",
+        "# loc = st.selectbox(\"Locality\", [\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"])",
+        "# if st.button(\"Predict\"):",
+        "#     st.write(estimate(area, beds, age, loc))",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+        "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+        "",
+        "def estimate(area, beds, age, loc):",
+        "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc}])",
+        "    return f\"Estimated price: {model.predict(row)[0]:.1f} lakh\"",
+        "",
+        "print(estimate(1200, 2, 5, \"Lake View\"))"
+       ],
+       "cur": 29
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Estimated price: 72.8 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Every click reruns the script: cache the model",
+   "text": "Streamlit runs the whole script again from the top each time a widget changes. If training sits in the script, the model is retrained on every slider move: slow, and a model with randomness could change between clicks. The fix is a cache: @st.cache_resource on a load_model function keeps its result after the first run. Here functools.lru_cache plays that part so we can count: three reruns train three times without the cache and once with it.",
+   "program": true,
+   "prompt": [
+    "from functools import lru_cache",
+    "",
+    "trained = {\"plain\": 0, \"cached\": 0}",
+    "",
+    "def load_model_plain():",
+    "    trained[\"plain\"] += 1      # imagine fitting the Pipeline here",
+    "    return \"model\"",
+    "",
+    "@lru_cache(maxsize=None)        # in Streamlit: @st.cache_resource",
+    "def load_model_cached():",
+    "    trained[\"cached\"] += 1",
+    "    return \"model\"",
+    "",
+    "for slider_move in range(3):    # Streamlit reruns the script each time",
+    "    load_model_plain()",
+    "    load_model_cached()",
+    "print(\"without cache, trained\", trained[\"plain\"], \"times\")",
+    "print(\"with cache, trained\", trained[\"cached\"], \"time\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "without cache, trained 3 times",
+    "with cache, trained 1 time"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from functools import lru_cache",
+        "",
+        "trained = {\"plain\": 0, \"cached\": 0}",
+        "",
+        "def load_model_plain():",
+        "    trained[\"plain\"] += 1      # imagine fitting the Pipeline here",
+        "    return \"model\"",
+        "",
+        "@lru_cache(maxsize=None)        # in Streamlit: @st.cache_resource",
+        "def load_model_cached():",
+        "    trained[\"cached\"] += 1",
+        "    return \"model\"",
+        "",
+        "for slider_move in range(3):    # Streamlit reruns the script each time",
+        "    load_model_plain()",
+        "    load_model_cached()",
+        "print(\"without cache, trained\", trained[\"plain\"], \"times\")",
+        "print(\"with cache, trained\", trained[\"cached\"], \"time\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "without cache, trained 3 times",
+        "with cache, trained 1 time"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Gradio and the what-if view",
+   "text": "Gradio (pip install gradio; code to read) builds the page from the function itself: gr.Interface(fn=estimate, inputs=[...], outputs=\"text\") makes one widget per argument, and launch() serves it, with share=True for a link a teammate can open. Either tool makes a what-if view easy: move one slider and watch the price. Here only the area changes, so the price climbs by the same amount per 100 sqft, the model's area weight.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "# import gradio as gr",
+    "# demo = gr.Interface(fn=estimate,",
+    "#                     inputs=[gr.Slider(650, 1800), gr.Slider(1, 4, step=1),",
+    "#                             gr.Slider(1, 20, step=1), gr.Dropdown([\"Lake View\", \"Station Road\"])],",
+    "#                     outputs=\"text\")",
+    "# demo.launch()",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+    "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+    "",
+    "for area in [800, 1000, 1200, 1400]:",
+    "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}])",
+    "    print(area, \"sqft:\", round(float(model.predict(row)[0]), 1), \"lakh\")"
+   ],
+   "newLine": 25,
+   "answer": [
+    "800 sqft: 51.9 lakh",
+    "1000 sqft: 62.3 lakh",
+    "1200 sqft: 72.8 lakh",
+    "1400 sqft: 83.2 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "# import gradio as gr",
+        "# demo = gr.Interface(fn=estimate,",
+        "#                     inputs=[gr.Slider(650, 1800), gr.Slider(1, 4, step=1),",
+        "#                             gr.Slider(1, 20, step=1), gr.Dropdown([\"Lake View\", \"Station Road\"])],",
+        "#                     outputs=\"text\")",
+        "# demo.launch()",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+        "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+        "",
+        "for area in [800, 1000, 1200, 1400]:",
+        "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}])",
+        "    print(area, \"sqft:\", round(float(model.predict(row)[0]), 1), \"lakh\")"
+       ],
+       "cur": 25
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "800 sqft: 51.9 lakh",
+        "1000 sqft: 62.3 lakh",
+        "1200 sqft: 72.8 lakh",
+        "1400 sqft: 83.2 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Past the end of the slider",
+   "text": "Sneha's app uses a regression tree from 9.4 and someone types 3,000 sqft into a number box, past the largest training flat (1,800 sqft). Read the code and guess before you see the prices.",
+   "program": true,
+   "prompt": [
+    "from sklearn.tree import DecisionTreeRegressor",
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "tree = DecisionTreeRegressor(max_depth=3, random_state=0).fit(flats[cols], flats[\"price_lakh\"])",
+    "for area in [1800, 3000]:",
+    "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": 3, \"age_years\": 2}])",
+    "    print(area, \"sqft:\", tree.predict(row)[0], \"lakh\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "1800 sqft: 114.0 lakh",
+    "3000 sqft: 114.0 lakh"
+   ],
+   "guess": {
+    "question": "What does the tree app show for 3,000 sqft compared with 1,800 sqft?",
+    "options": [
+     "A much higher price, about 1.7 times",
+     "The same price",
+     "An error, because 3,000 is outside the data"
+    ],
+    "answer": 1,
+    "explain": "A tree's leaf predicts the mean of its training rows, so beyond the largest flat every area lands in the same leaf. No error, no warning: a slider whose ends come from the training data stops users from asking this."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.tree import DecisionTreeRegressor",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "tree = DecisionTreeRegressor(max_depth=3, random_state=0).fit(flats[cols], flats[\"price_lakh\"])",
+        "for area in [1800, 3000]:",
+        "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": 3, \"age_years\": 2}])",
+        "    print(area, \"sqft:\", tree.predict(row)[0], \"lakh\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.tree import DecisionTreeRegressor",
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "tree = DecisionTreeRegressor(max_depth=3, random_state=0).fit(flats[cols], flats[\"price_lakh\"])",
+        "for area in [1800, 3000]:",
+        "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": 3, \"age_years\": 2}])",
+        "    print(area, \"sqft:\", tree.predict(row)[0], \"lakh\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1800 sqft: 114.0 lakh",
+        "3000 sqft: 114.0 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: one exact-looking number",
+   "text": "Arjun's first app printed 71.5160 lakh. Four decimals look exact, but on test flats this model misses by about 7 lakh on average. Users then argue about the last digits. The fix: show one decimal and a likely range from the మధ్యస్థ దోషం (mean absolute error) on test rows, the honest size of a typical miss (3.7). Fit on the training rows only, measure on the test rows, then show price plus or minus that MAE.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import mean_absolute_error",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.25, random_state=0)",
+    "model = LinearRegression().fit(X_train, y_train)",
+    "mae = mean_absolute_error(y_test, model.predict(X_test))",
+    "price = model.predict(pd.DataFrame([{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5}]))[0]",
+    "print(f\"Too exact: {price:.4f} lakh\")",
+    "print(f\"Honest: {price:.1f} lakh (likely {price - mae:.1f} to {price + mae:.1f})\")"
+   ],
+   "newLine": 16,
+   "answer": [
+    "Too exact: 71.5160 lakh",
+    "Honest: 71.5 lakh (likely 64.4 to 78.6)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_absolute_error",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.25, random_state=0)",
+        "model = LinearRegression().fit(X_train, y_train)",
+        "mae = mean_absolute_error(y_test, model.predict(X_test))",
+        "price = model.predict(pd.DataFrame([{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5}]))[0]",
+        "print(f\"Too exact: {price:.4f} lakh\")",
+        "print(f\"Honest: {price:.1f} lakh (likely {price - mae:.1f} to {price + mae:.1f})\")"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Too exact: 71.5160 lakh",
+        "Honest: 71.5 lakh (likely 64.4 to 78.6)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A demo app",
+   "text": "A demo app is a small web page that lets people try a model: widgets whose limits come from the training data, one function that calls the saved Pipeline, and a clear answer with its likely range. Streamlit writes the page as a script (cache the model with st.cache_resource); Gradio builds it from the function (gr.Interface). Both need a computer with Python, not the browser. Keep the logic in a plain function like app below: it clips the inputs, predicts and formats, so it can be tested without any page.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+    "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+    "low, high = flats[\"area_sqft\"].min(), flats[\"area_sqft\"].max()",
+    "",
+    "def app(area, beds, age, loc):",
+    "    area = min(max(area, low), high)",
+    "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc}])",
+    "    price = model.predict(row)[0]",
+    "    return f\"{area} sqft in {loc}: about {price:.1f} lakh\"",
+    "",
+    "print(app(1000, 2, 4, \"Mango Garden\"))",
+    "print(app(2600, 4, 1, \"Kaveri Nagar\"))"
+   ],
+   "newLine": 19,
+   "answer": [
+    "1000 sqft in Mango Garden: about 58.6 lakh",
+    "1800 sqft in Kaveri Nagar: about 116.1 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+        "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+        "low, high = flats[\"area_sqft\"].min(), flats[\"area_sqft\"].max()",
+        "",
+        "def app(area, beds, age, loc):",
+        "    area = min(max(area, low), high)",
+        "    row = pd.DataFrame([{\"area_sqft\": area, \"bedrooms\": beds, \"age_years\": age, \"locality\": loc}])",
+        "    price = model.predict(row)[0]",
+        "    return f\"{area} sqft in {loc}: about {price:.1f} lakh\"",
+        "",
+        "print(app(1000, 2, 4, \"Mango Garden\"))",
+        "print(app(2600, 4, 1, \"Kaveri Nagar\"))"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1000 sqft in Mango Garden: about 58.6 lakh",
+        "1800 sqft in Kaveri Nagar: about 116.1 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A demo app is widgets plus one function that calls the trained Pipeline and formats the answer.",
+  "Slider ends and dropdown options come from the training data; values typed past them are clipped and the user is told.",
+  "Streamlit reruns the script on every change: cache the model (st.cache_resource). Gradio builds the page from the function (gr.Interface).",
+  "Show one decimal and a likely range from the test MAE, not an exact-looking number.",
+  "What-if views (one input changed at a time) and comparisons across categories help people trust and check the model."
+ ],
+ "recap": [
+  "A demo app lets non-programmers try the model through widgets.",
+  "Widgets from the training data, the model loaded once, the answer with its range.",
+  "Keep the logic in a plain function so it can be tested without the page."
+ ]
+}

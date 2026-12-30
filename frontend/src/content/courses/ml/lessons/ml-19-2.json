@@ -1,0 +1,699 @@
+{
+ "id": "ml-19-2",
+ "course": "ml",
+ "chapter": 19,
+ "n": 2,
+ "title": "A prediction API",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student serves a trained Pipeline as a prediction API: JSON requests and responses, validation with 200 and 422, batch requests, defaults, range warnings and FastAPI code to read.",
+ "words": [
+  {
+   "te": "అనువర్తన అనుసంధానం",
+   "en": "API",
+   "meaning": "A program other programs talk to: it takes a request and gives a response in an agreed format."
+  },
+  {
+   "te": "అభ్యర్థన",
+   "en": "request",
+   "meaning": "What the app sends to the API, here a JSON text with the flat's fields."
+  },
+  {
+   "te": "జవాబు",
+   "en": "response",
+   "meaning": "What the API sends back: the prediction, or the errors, as JSON text."
+  },
+  {
+   "te": "చిరునామా ముగింపు",
+   "en": "endpoint",
+   "meaning": "One address of the API, like /predict or /health, with its own function."
+  },
+  {
+   "te": "ఇన్‌పుట్ తనిఖీ",
+   "en": "validation",
+   "meaning": "Checking every field of a request (present, right type, known category) before the model sees it."
+  },
+  {
+   "te": "స్థితి సంకేతం",
+   "en": "status code",
+   "meaning": "A number in the answer: 200 means ok, 422 means the request content is not usable, 404 no such endpoint."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A counter between the app and the model",
+   "text": "Priya's property app runs on phones; the trained model lives on a server. They talk through an అనువర్తన అనుసంధానం (API): the app sends an అభ్యర్థన (request) and the server sends back a జవాబు (response). Both are plain text in JSON, the format of Python dicts with double quotes. json.loads turns the text into a dict, json.dumps turns a dict back into text. The same pattern serves loan apps scoring an applicant, UPI fraud checks on each payment and delivery-time estimates: the model is trained once, and the API answers many requests.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "# what the app sends: text",
+    "request_text = '{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}'",
+    "request = json.loads(request_text)      # text to dict",
+    "print(type(request).__name__, request[\"area_sqft\"] + 100)",
+    "",
+    "# what the server sends back: text again",
+    "response = {\"price_lakh\": 74.3, \"model\": \"flats-v1\"}",
+    "response_text = json.dumps(response)    # dict to text",
+    "print(response_text)",
+    "print(type(response_text).__name__)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "dict 1300",
+    "{\"price_lakh\": 74.3, \"model\": \"flats-v1\"}",
+    "str"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "# what the app sends: text",
+        "request_text = '{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}'",
+        "request = json.loads(request_text)      # text to dict",
+        "print(type(request).__name__, request[\"area_sqft\"] + 100)",
+        "",
+        "# what the server sends back: text again",
+        "response = {\"price_lakh\": 74.3, \"model\": \"flats-v1\"}",
+        "response_text = json.dumps(response)    # dict to text",
+        "print(response_text)",
+        "print(type(response_text).__name__)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dict 1300",
+        "{\"price_lakh\": 74.3, \"model\": \"flats-v1\"}",
+        "str"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The endpoint is a predict function",
+   "text": "An endpoint is one address of the API, here /predict. Its body is an ordinary function: take the request dict, build a one-row DataFrame with the training columns in the training order (pd.DataFrame([request])[cols]: the list makes one row, [cols] picks and orders the columns, extra keys like request_id are dropped), call the Pipeline and return a dict. The Pipeline from 2.6 does the one-hot encoding inside, so the app sends raw fields. The model is fitted once, before any request comes.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+    "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+    "",
+    "def predict(request):",
+    "    row = pd.DataFrame([request])[cols]",
+    "    price = float(model.predict(row)[0])",
+    "    return {\"price_lakh\": round(price, 1)}",
+    "",
+    "text = '{\"locality\": \"Lake View\", \"bedrooms\": 2, \"area_sqft\": 1200, \"age_years\": 5, \"request_id\": \"a1\"}'",
+    "print(json.dumps(predict(json.loads(text))))"
+   ],
+   "newLine": 19,
+   "answer": [
+    "{\"price_lakh\": 72.8}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+        "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+        "",
+        "def predict(request):",
+        "    row = pd.DataFrame([request])[cols]",
+        "    price = float(model.predict(row)[0])",
+        "    return {\"price_lakh\": round(price, 1)}",
+        "",
+        "text = '{\"locality\": \"Lake View\", \"bedrooms\": 2, \"area_sqft\": 1200, \"age_years\": 5, \"request_id\": \"a1\"}'",
+        "print(json.dumps(predict(json.loads(text))))"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"price_lakh\": 72.8}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Check the request before the model",
+   "text": "An API must never trust its input. ఇన్‌పుట్ తనిఖీ (validation) looks at every field first: is it there, is it a number, is the locality one the model learnt? A bad request gets the స్థితి సంకేతం (status code) 422 with a list of errors; a good one gets 200 with the price. Note the bool check: in Python True counts as an int, so it must be ruled out on its own. FastAPI does these checks for you from a pydantic class (last step).",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import pandas as pd",
+    "",
+    "known = {\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"}",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "",
+    "def problems(request):",
+    "    errors = []",
+    "    for c in cols:",
+    "        v = request.get(c)",
+    "        if v is None:",
+    "            errors.append(f\"missing: {c}\")",
+    "        elif c == \"locality\":",
+    "            if v not in known:",
+    "                errors.append(f\"unknown locality: {v}\")",
+    "        elif not isinstance(v, (int, float)) or isinstance(v, bool):",
+    "            errors.append(f\"not a number: {c}\")",
+    "    return errors",
+    "",
+    "for text in ['{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}',",
+    "             '{\"area_sqft\": \"1,200\", \"bedrooms\": 2, \"locality\": \"Hill Top\"}']:",
+    "    errors = problems(json.loads(text))",
+    "    print(422 if errors else 200, json.dumps({\"errors\": errors}))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "200 {\"errors\": []}",
+    "422 {\"errors\": [\"not a number: area_sqft\", \"missing: age_years\", \"unknown locality: Hill Top\"]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import pandas as pd",
+        "",
+        "known = {\"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Station Road\"}",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "",
+        "def problems(request):",
+        "    errors = []",
+        "    for c in cols:",
+        "        v = request.get(c)",
+        "        if v is None:",
+        "            errors.append(f\"missing: {c}\")",
+        "        elif c == \"locality\":",
+        "            if v not in known:",
+        "                errors.append(f\"unknown locality: {v}\")",
+        "        elif not isinstance(v, (int, float)) or isinstance(v, bool):",
+        "            errors.append(f\"not a number: {c}\")",
+        "    return errors",
+        "",
+        "for text in ['{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}',",
+        "             '{\"area_sqft\": \"1,200\", \"bedrooms\": 2, \"locality\": \"Hill Top\"}']:",
+        "    errors = problems(json.loads(text))",
+        "    print(422 if errors else 200, json.dumps({\"errors\": errors}))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "200 {\"errors\": []}",
+        "422 {\"errors\": [\"not a number: area_sqft\", \"missing: age_years\", \"unknown locality: Hill Top\"]}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Load once, answer many, even in batches",
+   "text": "A server does not train on every request. The model saved in 19.1 (pickle) is loaded once when the server starts and kept in memory; each request is then only one predict call, a few milliseconds. A batch request sends many flats in one list: pd.DataFrame(list_of_dicts) makes one row per flat and one predict call prices them all, which is how a builder's app values a whole project at once.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "import pickle",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+    "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+    "saved = pickle.dumps(model)            # 19.1: done once, after training",
+    "",
+    "server_model = pickle.loads(saved)     # at server start, once",
+    "batch = json.loads('{\"flats\": [{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Station Road\"},'",
+    "                   ' {\"area_sqft\": 1400, \"bedrooms\": 3, \"age_years\": 10, \"locality\": \"Lake View\"}]}')",
+    "rows = pd.DataFrame(batch[\"flats\"])[cols]",
+    "prices = server_model.predict(rows)",
+    "print(json.dumps({\"count\": len(rows), \"prices_lakh\": [round(float(p), 1) for p in prices]}))"
+   ],
+   "newLine": 20,
+   "answer": [
+    "{\"count\": 2, \"prices_lakh\": [51.5, 81.8]}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "import pickle",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+        "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+        "saved = pickle.dumps(model)            # 19.1: done once, after training",
+        "",
+        "server_model = pickle.loads(saved)     # at server start, once",
+        "batch = json.loads('{\"flats\": [{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Station Road\"},'",
+        "                   ' {\"area_sqft\": 1400, \"bedrooms\": 3, \"age_years\": 10, \"locality\": \"Lake View\"}]}')",
+        "rows = pd.DataFrame(batch[\"flats\"])[cols]",
+        "prices = server_model.predict(rows)",
+        "print(json.dumps({\"count\": len(rows), \"prices_lakh\": [round(float(p), 1) for p in prices]}))"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{\"count\": 2, \"prices_lakh\": [51.5, 81.8]}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A locality in lower case",
+   "text": "The app sends the same flat twice: once with \"Lake View\" and once with \"lake view\". The Pipeline's OneHotEncoder has handle_unknown=\"ignore\". Read the code and guess before you see the output.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import OneHotEncoder",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+    "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+    "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+    "",
+    "for loc in [\"Lake View\", \"lake view\"]:",
+    "    row = pd.DataFrame([{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": loc}])",
+    "    print(loc, round(float(model.predict(row)[0]), 1))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "Lake View 72.8",
+    "lake view 71.5"
+   ],
+   "guess": {
+    "question": "What does the model do with \"lake view\"?",
+    "options": [
+     "It raises an error",
+     "It gives the same price as \"Lake View\"",
+     "It gives a different price, with no error"
+    ],
+    "answer": 2,
+    "explain": "To the encoder \"lake view\" is an unknown category, so all its locality columns are 0 and the price is a quiet guess with no locality effect. No error warns anyone. That is why the API checks categories against the training data first."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+        "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+        "",
+        "for loc in [\"Lake View\", \"lake view\"]:",
+        "    row = pd.DataFrame([{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": loc}])",
+        "    print(loc, round(float(model.predict(row)[0]), 1))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import OneHotEncoder",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]",
+        "prep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")",
+        "model = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())]).fit(flats[cols], flats[\"price_lakh\"])",
+        "",
+        "for loc in [\"Lake View\", \"lake view\"]:",
+        "    row = pd.DataFrame([{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": loc}])",
+        "    print(loc, round(float(model.predict(row)[0]), 1))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Lake View 72.8",
+        "lake view 71.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: fields in the wrong order",
+   "text": "Kiran sends a plain list to the model: [age, bedrooms, area], the order the app happens to use. A list has no column names, so the model reads 5 as the area and 1200 as the age, and the price is nonsense (scikit-learn only prints a warning). The fix: build a DataFrame from the dict and pick the training columns, pd.DataFrame([request])[cols]. Names, not positions, decide which number is which.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+    "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+    "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+    "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+    "})",
+    "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+    "",
+    "request = {\"age_years\": 5, \"bedrooms\": 2, \"area_sqft\": 1200}",
+    "wrong = model.predict(np.array([list(request.values())]))[0]",
+    "right = model.predict(pd.DataFrame([request])[cols])[0]",
+    "print(\"list in app order:\", round(wrong, 1))",
+    "print(\"DataFrame with cols:\", round(right, 1))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "list in app order: -1041.0",
+    "DataFrame with cols: 72.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800, 700, 950, 1300, 1600, 1100, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 3, 3, 1, 2, 3, 3, 2, 4],",
+        "    \"age_years\": [10, 4, 12, 3, 8, 2, 20, 6, 15, 1, 9, 5],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Kaveri Nagar\",",
+        "                 \"Station Road\", \"Mango Garden\", \"Lake View\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\"],",
+        "    \"price_lakh\": [33, 52, 54, 73, 92, 114, 28, 55, 75, 106, 58, 100],",
+        "})",
+        "cols = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "model = LinearRegression().fit(flats[cols], flats[\"price_lakh\"])",
+        "",
+        "request = {\"age_years\": 5, \"bedrooms\": 2, \"area_sqft\": 1200}",
+        "wrong = model.predict(np.array([list(request.values())]))[0]",
+        "right = model.predict(pd.DataFrame([request])[cols])[0]",
+        "print(\"list in app order:\", round(wrong, 1))",
+        "print(\"DataFrame with cols:\", round(right, 1))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "list in app order: -1041.0",
+        "DataFrame with cols: 72.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A prediction API with FastAPI",
+   "text": "A prediction API is a small server program: load the model once, then for each request validate, predict and answer in JSON. In Python it is usually written with FastAPI and run with uvicorn (not in the browser, so the top part is code to read). The pydantic class Flat lists the fields and types; FastAPI checks them and answers 422 by itself. Most APIs also have a /health endpoint so others can see it is up. Below it, the same routes as plain Python, which is what the practice problems write.",
+   "program": true,
+   "prompt": [
+    "# app.py on a server; start it with: uvicorn app:app --port 8000",
+    "# from fastapi import FastAPI",
+    "# from pydantic import BaseModel",
+    "# app = FastAPI()",
+    "# model = pickle.load(open(\"flats_model.pkl\", \"rb\"))   # once, at start",
+    "# class Flat(BaseModel):",
+    "#     area_sqft: float",
+    "#     bedrooms: int",
+    "#     age_years: int",
+    "#     locality: str",
+    "# @app.get(\"/health\")",
+    "# def health():",
+    "#     return {\"status\": \"ok\"}",
+    "# @app.post(\"/predict\")",
+    "# def predict(flat: Flat):",
+    "#     row = pd.DataFrame([flat.model_dump()])",
+    "#     return {\"price_lakh\": round(float(model.predict(row)[0]), 1)}",
+    "import json",
+    "",
+    "def handle(method, path, body=\"\"):",
+    "    if method == \"GET\" and path == \"/health\":",
+    "        return 200, {\"status\": \"ok\"}",
+    "    if method == \"POST\" and path == \"/predict\":",
+    "        flat = json.loads(body)",
+    "        price = 0.055 * flat[\"area_sqft\"] + 4 * flat[\"bedrooms\"] - 0.5 * flat[\"age_years\"]",
+    "        return 200, {\"price_lakh\": round(price, 1)}",
+    "    return 404, {\"error\": \"no such endpoint\"}",
+    "",
+    "for call in [(\"GET\", \"/health\"), (\"POST\", \"/predict\", '{\"area_sqft\": 1000, \"bedrooms\": 2, \"age_years\": 4}'), (\"GET\", \"/price\")]:",
+    "    status, body = handle(*call)",
+    "    print(status, json.dumps(body))"
+   ],
+   "newLine": 19,
+   "answer": [
+    "200 {\"status\": \"ok\"}",
+    "200 {\"price_lakh\": 61.0}",
+    "404 {\"error\": \"no such endpoint\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# app.py on a server; start it with: uvicorn app:app --port 8000",
+        "# from fastapi import FastAPI",
+        "# from pydantic import BaseModel",
+        "# app = FastAPI()",
+        "# model = pickle.load(open(\"flats_model.pkl\", \"rb\"))   # once, at start",
+        "# class Flat(BaseModel):",
+        "#     area_sqft: float",
+        "#     bedrooms: int",
+        "#     age_years: int",
+        "#     locality: str",
+        "# @app.get(\"/health\")",
+        "# def health():",
+        "#     return {\"status\": \"ok\"}",
+        "# @app.post(\"/predict\")",
+        "# def predict(flat: Flat):",
+        "#     row = pd.DataFrame([flat.model_dump()])",
+        "#     return {\"price_lakh\": round(float(model.predict(row)[0]), 1)}",
+        "import json",
+        "",
+        "def handle(method, path, body=\"\"):",
+        "    if method == \"GET\" and path == \"/health\":",
+        "        return 200, {\"status\": \"ok\"}",
+        "    if method == \"POST\" and path == \"/predict\":",
+        "        flat = json.loads(body)",
+        "        price = 0.055 * flat[\"area_sqft\"] + 4 * flat[\"bedrooms\"] - 0.5 * flat[\"age_years\"]",
+        "        return 200, {\"price_lakh\": round(price, 1)}",
+        "    return 404, {\"error\": \"no such endpoint\"}",
+        "",
+        "for call in [(\"GET\", \"/health\"), (\"POST\", \"/predict\", '{\"area_sqft\": 1000, \"bedrooms\": 2, \"age_years\": 4}'), (\"GET\", \"/price\")]:",
+        "    status, body = handle(*call)",
+        "    print(status, json.dumps(body))"
+       ],
+       "cur": 19
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "200 {\"status\": \"ok\"}",
+        "200 {\"price_lakh\": 61.0}",
+        "404 {\"error\": \"no such endpoint\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A prediction API takes a JSON request, runs the trained model and sends a JSON response; json.loads and json.dumps convert between text and dicts.",
+  "Load (or train) the model once at start; each request is only a predict call on a one-row DataFrame, pd.DataFrame([request])[cols].",
+  "Validate first: missing fields, wrong types (bool is not a number) and unknown categories get 422 with clear messages; good requests get 200.",
+  "Batch requests become one DataFrame and one predict call; optional fields can be filled by the Pipeline's imputer; values outside the training range get a warning.",
+  "FastAPI (with pydantic types) and uvicorn are the usual tools on a server; the logic is the same plain Python function."
+ ],
+ "recap": [
+  "A prediction API: request in, validate, predict, response out, all in JSON.",
+  "Columns by name, never by position; categories checked against the training data.",
+  "200 for an answer, 422 for a bad request, warnings when the model is outside what it learnt."
+ ]
+}

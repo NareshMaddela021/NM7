@@ -1,0 +1,1116 @@
+{
+ "lesson": "ml-19-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A phone app sends a flat's details as JSON to a small program on a server; the program runs the saved model and sends the price back as JSON."
+  },
+  "example": "Priya's property app sends {\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"} to /predict and gets back {\"price_lakh\": 74.3}.",
+  "name": "A prediction API",
+  "definition": "A program that waits for requests, checks each one, runs the trained model on it and sends the prediction back, all in JSON.",
+  "usedIn": "Loan apps scoring an applicant, UPI fraud checks on each payment, food delivery time estimates, flat price estimates on property sites."
+ },
+ "questions": [
+  {
+   "id": "ml-19-2-q1",
+   "display": "19.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Answer one request",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nAn app sends a request as one line of JSON text, for example {\"area_sqft\": 1200}. Read it with request = json.loads(input()) (it may have other keys too; use only area_sqft).\nFit LinearRegression on X = flats[[\"area_sqft\"]] and y = price_lakh. Build a one-row DataFrame with the request's area and predict.\nPrint the response as one line of JSON with json.dumps: {\"area_sqft\": <the area from the request>, \"price_lakh\": <the prediction, round(float(p), 1)>}. Keep the keys in this order.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,23,Lake View,80.0\n970,2,21,Kaveri Nagar,63.5\n1680,4,12,Lake View,114.0\n1390,3,8,Lake View,102.0\n1440,3,11,Station Road,91.3\n1620,3,7,Mango Garden,100.3\n1720,3,23,Station Road,89.8\n1800,4,24,Station Road,99.8\n1890,3,24,Kaveri Nagar,119.3\n780,1,7,Kaveri Nagar,57.5\n560,1,19,Station Road,18.1\n870,2,2,Mango Garden,55.0\n1280,2,10,Lake View,93.5\n1760,4,5,Lake View,117.7\n1470,3,6,Kaveri Nagar,103.2\n1730,3,23,Station Road,88.9\n1170,2,25,Lake View,69.4\n1640,3,21,Mango Garden,100.0\n1550,3,4,Station Road,86.5\n1670,4,24,Station Road,96.7\n950,2,20,Lake View,58.9\n1040,2,15,Mango Garden,59.2\n920,2,8,Station Road,53.0\n1940,4,20,Station Road,117.7\n840,2,4,Kaveri Nagar,67.6\n800,1,20,Mango Garden,38.5\n1270,2,11,Mango Garden,70.8\n1180,2,2,Kaveri Nagar,88.8\n1500,3,25,Mango Garden,76.5\n830,2,10,Mango Garden,43.3\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 1200}",
+     "out": "{\"area_sqft\": 1200, \"price_lakh\": 73.6}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,23,Lake View,80.0\n970,2,21,Kaveri Nagar,63.5\n1680,4,12,Lake View,114.0\n1390,3,8,Lake View,102.0\n1440,3,11,Station Road,91.3\n1620,3,7,Mango Garden,100.3\n1720,3,23,Station Road,89.8\n1800,4,24,Station Road,99.8\n1890,3,24,Kaveri Nagar,119.3\n780,1,7,Kaveri Nagar,57.5\n560,1,19,Station Road,18.1\n870,2,2,Mango Garden,55.0\n1280,2,10,Lake View,93.5\n1760,4,5,Lake View,117.7\n1470,3,6,Kaveri Nagar,103.2\n1730,3,23,Station Road,88.9\n1170,2,25,Lake View,69.4\n1640,3,21,Mango Garden,100.0\n1550,3,4,Station Road,86.5\n1670,4,24,Station Road,96.7\n950,2,20,Lake View,58.9\n1040,2,15,Mango Garden,59.2\n920,2,8,Station Road,53.0\n1940,4,20,Station Road,117.7\n840,2,4,Kaveri Nagar,67.6\n800,1,20,Mango Garden,38.5\n1270,2,11,Mango Garden,70.8\n1180,2,2,Kaveri Nagar,88.8\n1500,3,25,Mango Garden,76.5\n830,2,10,Mango Garden,43.3\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 850, \"locality\": \"Lake View\"}",
+     "out": "{\"area_sqft\": 850, \"price_lakh\": 47.5}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,18,Station Road,78.5\n1720,3,7,Kaveri Nagar,122.3\n1070,2,23,Station Road,55.1\n1030,2,4,Station Road,55.8\n740,1,6,Station Road,32.0\n1730,4,7,Lake View,113.1\n1040,2,14,Lake View,66.0\n690,1,18,Mango Garden,28.2\n870,2,24,Mango Garden,40.2\n1640,3,19,Mango Garden,92.0\n1960,4,20,Station Road,101.5\n640,2,20,Mango Garden,35.1\n1940,3,8,Mango Garden,116.1\n1020,2,23,Kaveri Nagar,68.1\n1450,3,8,Kaveri Nagar,106.8\n990,2,21,Kaveri Nagar,61.9\n590,1,6,Station Road,22.3\n1260,2,4,Station Road,65.3\n740,2,0,Kaveri Nagar,61.9\n1660,3,22,Lake View,95.9\n1110,3,6,Mango Garden,68.3\n710,1,12,Mango Garden,36.2\n1010,2,18,Station Road,44.7\n690,1,17,Kaveri Nagar,45.1\n1340,2,22,Kaveri Nagar,83.4\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1640}",
+     "out": "{\"area_sqft\": 1640, \"price_lakh\": 100.5}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,25,Mango Garden,61.7\n1220,3,12,Station Road,73.1\n1000,2,13,Lake View,65.1\n1430,3,5,Kaveri Nagar,102.4\n1040,2,13,Station Road,55.3\n1460,3,14,Station Road,82.5\n1620,3,8,Station Road,98.5\n720,1,13,Station Road,25.5\n1400,2,12,Lake View,80.9\n1670,3,14,Mango Garden,94.9\n1020,2,3,Kaveri Nagar,79.6\n1350,2,16,Kaveri Nagar,88.2\n1320,2,7,Kaveri Nagar,87.5\n1240,2,9,Mango Garden,69.6\n830,2,23,Lake View,51.7\n610,1,5,Mango Garden,32.1\n960,2,3,Mango Garden,63.3\n1450,3,14,Lake View,88.1\n1880,4,6,Mango Garden,110.5\n1790,3,14,Station Road,98.0\n1140,2,4,Mango Garden,66.7\n1880,4,14,Lake View,123.4\n1820,3,8,Kaveri Nagar,120.0\n730,2,4,Station Road,41.0\n1010,2,7,Station Road,56.1\n550,1,24,Lake View,31.8\n1160,2,12,Mango Garden,68.6\n1160,2,21,Lake View,69.8\n1780,3,22,Mango Garden,108.3\n1320,3,24,Kaveri Nagar,85.8\n1400,3,4,Station Road,79.5\n590,2,23,Kaveri Nagar,44.4\n1210,2,23,Station Road,62.8\n1760,3,24,Lake View,114.3\n910,2,2,Kaveri Nagar,67.4\n1220,2,23,Kaveri Nagar,79.1\n850,1,19,Lake View,41.9\n780,2,0,Lake View,66.1\n1620,3,14,Mango Garden,97.9\n1570,3,12,Lake View,100.5\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1000, \"bedrooms\": 2}",
+     "out": "{\"area_sqft\": 1000, \"price_lakh\": 59.3}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,14,Mango Garden,33.0\n1220,2,13,Kaveri Nagar,79.1\n990,2,23,Mango Garden,48.9\n1380,2,15,Lake View,78.2\n1070,2,3,Station Road,57.3\n740,1,14,Lake View,45.8\n730,1,25,Mango Garden,31.9\n820,1,16,Mango Garden,37.3\n740,1,1,Mango Garden,49.1\n1350,2,21,Lake View,86.2\n1120,2,11,Lake View,72.2\n910,2,2,Kaveri Nagar,76.1\n1130,2,25,Mango Garden,57.7\n970,2,0,Kaveri Nagar,68.4\n730,1,11,Mango Garden,38.7\n680,2,17,Kaveri Nagar,53.0\n1370,2,25,Station Road,68.8\n1340,3,19,Kaveri Nagar,86.5\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1930}",
+     "out": "{\"area_sqft\": 1930, \"price_lakh\": 119.1}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n670,1,4,Kaveri Nagar,52.0\n640,1,9,Lake View,38.9\n1200,3,25,Mango Garden,65.4\n1870,3,10,Mango Garden,113.2\n1400,3,17,Lake View,89.8\n1640,3,25,Station Road,79.3\n1970,4,21,Mango Garden,113.4\n1880,4,10,Kaveri Nagar,124.1\n1710,4,17,Kaveri Nagar,126.6\n800,2,25,Lake View,51.3\n1330,2,6,Mango Garden,83.1\n780,2,17,Station Road,38.7\n690,1,12,Mango Garden,34.8\n1710,3,7,Kaveri Nagar,124.0\n690,1,5,Lake View,38.0\n580,1,19,Station Road,26.4\n690,1,9,Mango Garden,38.5\n1050,2,0,Kaveri Nagar,75.2\n1190,2,25,Mango Garden,55.2\n1930,4,0,Station Road,127.7\n1440,3,3,Station Road,77.9\n890,2,8,Station Road,57.5\n1510,3,12,Kaveri Nagar,108.5\n1420,3,2,Lake View,103.2\n830,2,15,Lake View,51.4\n660,2,24,Lake View,45.3\n960,2,20,Lake View,61.4\n1420,3,21,Lake View,94.2\n1340,2,10,Mango Garden,72.7\n820,2,25,Kaveri Nagar,51.2\n1680,3,22,Station Road,89.0\n1590,3,18,Station Road,87.7\n1550,3,17,Kaveri Nagar,102.4\n970,2,24,Mango Garden,43.8\n970,2,20,Lake View,56.7\n830,2,16,Kaveri Nagar,56.3\n1930,4,22,Station Road,106.5\n760,1,24,Mango Garden,39.8\n1730,4,3,Station Road,102.9\n1240,2,24,Station Road,60.6\n1890,3,23,Station Road,99.3\n1280,2,20,Kaveri Nagar,89.9\n1710,4,12,Lake View,116.5\n1640,3,8,Mango Garden,100.9\n1550,3,15,Mango Garden,87.3\n1050,2,1,Kaveri Nagar,81.1\n1680,3,1,Kaveri Nagar,108.4\n2000,4,8,Station Road,117.9\n1740,4,18,Kaveri Nagar,110.6\n1600,3,4,Kaveri Nagar,109.8\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 640}",
+     "out": "{\"area_sqft\": 640, \"price_lakh\": 38.1}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n560,1,20,Kaveri Nagar,38.1\n2000,3,16,Kaveri Nagar,126.2\n810,2,6,Lake View,58.6\n620,1,13,Station Road,27.5\n600,1,13,Lake View,32.6\n1160,2,16,Kaveri Nagar,76.3\n1290,3,0,Lake View,88.9\n960,2,10,Lake View,66.1\n690,1,17,Mango Garden,31.3\n1470,3,24,Station Road,75.9\n1310,2,20,Kaveri Nagar,92.9\n1750,3,23,Lake View,106.8\n1830,4,16,Mango Garden,108.2\n1710,3,2,Lake View,114.1\n780,1,24,Lake View,35.7\n1600,3,5,Mango Garden,97.7\n1650,3,6,Mango Garden,99.4\n1210,2,0,Mango Garden,77.9\n1960,3,24,Mango Garden,102.8\n1090,2,12,Lake View,66.3\n1890,4,9,Mango Garden,118.9\n1490,3,6,Station Road,81.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The line learnt from the file gives the price for the requested area; json.dumps turns the dict into the reply text: {\"area_sqft\": 1200, \"price_lakh\": 73.6}"
+    },
+    {
+     "test": 1,
+     "why": "The line learnt from the file gives the price for the requested area; json.dumps turns the dict into the reply text: {\"area_sqft\": 850, \"price_lakh\": 47.5}"
+    },
+    {
+     "test": 2,
+     "why": "The line learnt from the file gives the price for the requested area; json.dumps turns the dict into the reply text: {\"area_sqft\": 1640, \"price_lakh\": 100.5}"
+    }
+   ],
+   "hints": {
+    "idea": "An API is a function: text comes in (the request), text goes out (the response). JSON is the text format both sides agree on.",
+    "approach": "json.loads turns the request text into a dict. pd.DataFrame({\"area_sqft\": [area]}) is a one-row table with the same column as X. json.dumps turns the reply dict back into text.",
+    "outline": "fit the line; request = json.loads(input()); row = one-row DataFrame; price = model.predict(row)[0]; print(json.dumps({...}))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and fit LinearRegression on the area column.",
+     "Read the request line with json.loads(input()): now it is a dict.",
+     "Make a one-row DataFrame with the column area_sqft and predict.",
+     "Put the area and the rounded price in a dict and print json.dumps of it."
+    ],
+    "why": "Every prediction API does these three things: parse the request, run the trained model on one row, send the answer back as JSON. Training happens once; each request is only one predict."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nmodel = LinearRegression().fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"])\n\nrequest = json.loads(input())\nrow = pd.DataFrame({\"area_sqft\": [request[\"area_sqft\"]]})\nprice = model.predict(row)[0]\nresponse = {\"area_sqft\": request[\"area_sqft\"], \"price_lakh\": round(float(price), 1)}\nprint(json.dumps(response))\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nrequest = json.loads(input())\n# fit the line, predict for the requested area\nprint(json.dumps({\"area_sqft\": request[\"area_sqft\"], \"price_lakh\": 0.0}))\n"
+   },
+   "mistake": {
+    "text": "Printing the dict itself: print(response).",
+    "why": "Python prints {'area_sqft': 1200, ...} with single quotes, which is not JSON. An app expects double quotes; json.dumps writes real JSON."
+   }
+  },
+  {
+   "id": "ml-19-2-q2",
+   "display": "19.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which fields are missing?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. (A test's file may have only some of these columns.)\nThe model needs every column of the file except price_lakh, in file order. A request (one line of JSON, read with json.loads(input())) must give each of them. A field counts as missing when its key is absent or its value is null (None after json.loads).\nPrint one line of JSON with json.dumps: {\"ok\": <true when nothing is missing>, \"missing\": [<the missing column names, in file order>]}.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,2,4,Lake View,56.0\n750,1,15,Station Road,36.5\n1590,3,24,Mango Garden,88.8\n700,1,5,Station Road,31.8\n680,1,16,Mango Garden,27.8\n1690,3,20,Mango Garden,93.2\n1800,4,24,Kaveri Nagar,128.4\n910,2,22,Kaveri Nagar,61.6\n1530,3,3,Lake View,102.0\n970,2,0,Kaveri Nagar,74.4\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 1200, \"bedrooms\": 2, \"locality\": \"Lake View\"}",
+     "out": "{\"ok\": false, \"missing\": [\"age_years\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,2,4,Lake View,56.0\n750,1,15,Station Road,36.5\n1590,3,24,Mango Garden,88.8\n700,1,5,Station Road,31.8\n680,1,16,Mango Garden,27.8\n1690,3,20,Mango Garden,93.2\n1800,4,24,Kaveri Nagar,128.4\n910,2,22,Kaveri Nagar,61.6\n1530,3,3,Lake View,102.0\n970,2,0,Kaveri Nagar,74.4\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 4, \"locality\": \"Mango Garden\"}",
+     "out": "{\"ok\": true, \"missing\": []}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n880,2,8,Lake View,68.1\n720,2,4,Lake View,59.1\n1990,4,8,Mango Garden,120.9\n1820,3,3,Lake View,115.2\n870,2,16,Lake View,62.0\n1220,2,5,Kaveri Nagar,83.7\n1050,2,22,Lake View,58.2\n810,1,14,Kaveri Nagar,52.8\n1020,2,7,Kaveri Nagar,70.5\n1270,3,21,Station Road,65.9\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": null, \"bedrooms\": 3}",
+     "out": "{\"ok\": false, \"missing\": [\"area_sqft\", \"locality\"]}",
+     "files": {
+      "flats.csv": "area_sqft,locality,price_lakh\n1780,Lake View,115.2\n850,Kaveri Nagar,65.4\n910,Mango Garden,47.4\n1080,Mango Garden,55.9\n1180,Lake View,74.0\n600,Mango Garden,25.9\n1460,Mango Garden,87.2\n850,Mango Garden,48.1\n620,Kaveri Nagar,48.5\n1160,Kaveri Nagar,82.5\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1500, \"bedrooms\": 3, \"locality\": \"Lake View\"}",
+     "out": "{\"ok\": true, \"missing\": []}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,price_lakh\n1900,4,115.7\n1430,3,85.0\n920,2,49.7\n800,2,51.6\n1970,4,100.2\n1150,2,82.3\n560,1,49.2\n1760,4,112.6\n800,2,39.0\n1640,4,116.6\n"
+     }
+    },
+    {
+     "in": "{}",
+     "out": "{\"ok\": false, \"missing\": [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,20,Kaveri Nagar,125.8\n1630,3,3,Kaveri Nagar,115.0\n980,2,4,Lake View,75.1\n1890,4,6,Lake View,120.9\n1390,3,3,Station Road,82.0\n1640,3,5,Station Road,100.2\n980,2,16,Lake View,60.3\n1180,2,18,Kaveri Nagar,72.4\n1100,2,3,Lake View,76.6\n1540,3,5,Kaveri Nagar,103.2\n"
+     }
+    },
+    {
+     "in": "{\"bedrooms\": 2, \"age_years\": null, \"area_sqft\": 990}",
+     "out": "{\"ok\": false, \"missing\": [\"age_years\", \"locality\"]}",
+     "files": {
+      "flats.csv": "bedrooms,age_years,locality,price_lakh\n2,10,Mango Garden,68.3\n2,9,Kaveri Nagar,73.0\n3,25,Kaveri Nagar,110.3\n4,3,Kaveri Nagar,140.5\n3,1,Station Road,76.6\n3,24,Station Road,64.7\n3,10,Station Road,91.3\n3,15,Mango Garden,84.1\n4,10,Station Road,101.9\n4,15,Mango Garden,115.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The needed fields come from the file's columns; the request {\"area_sqft\": 1200, \"bedrooms\": 2, \"locality\": \"Lake View\"} gives {\"ok\": false, \"missing\": [\"age_years\"]}"
+    },
+    {
+     "test": 1,
+     "why": "The needed fields come from the file's columns; the request {\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 4, \"locality\": \"Mango Garden\"} gives {\"ok\": true, \"missing\": []}"
+    },
+    {
+     "test": 2,
+     "why": "The needed fields come from the file's columns; the request {\"area_sqft\": null, \"bedrooms\": 3} gives {\"ok\": false, \"missing\": [\"area_sqft\", \"locality\"]}"
+    }
+   ],
+   "hints": {
+    "idea": "Check the request before the model sees it. A missing field would crash predict or, worse, give a wrong number.",
+    "approach": "needed = [c for c in flats.columns if c != \"price_lakh\"]. request.get(c) gives None both when the key is absent and when it is null.",
+    "outline": "needed = ...; missing = [c for c in needed if request.get(c) is None]; print(json.dumps({\"ok\": len(missing) == 0, \"missing\": missing}))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and list its columns without price_lakh.",
+     "Read the request with json.loads(input()).",
+     "Keep each needed column whose value is None with request.get(c).",
+     "Print json.dumps of the ok flag and the missing list."
+    ],
+    "why": "An API never trusts its input. Listing every missing field at once (not only the first) lets the app fix the whole request in one go."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nneeded = [c for c in flats.columns if c != \"price_lakh\"]\nrequest = json.loads(input())\nmissing = [c for c in needed if request.get(c) is None]\nprint(json.dumps({\"ok\": len(missing) == 0, \"missing\": missing}))\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nrequest = json.loads(input())\nmissing = []\n# list the needed columns the request does not give\nprint(json.dumps({\"ok\": True, \"missing\": missing}))\n"
+   },
+   "mistake": {
+    "text": "Checking only c not in request.",
+    "why": "A key sent as null is in the dict, with the value None. The model cannot use None either, so request.get(c) is None catches both."
+   }
+  },
+  {
+   "id": "ml-19-2-q3",
+   "display": "19.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Numbers must be numbers",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. (A test's file may have only some of these columns.)\nThe number fields are the columns of the file, except price_lakh, whose dtype is numeric (pd.api.types.is_numeric_dtype). Read a request with json.loads(input()). For each number field in file order that the request gives, its value must be an int or a float, and not True or False (bool counts as int in Python).\nPrint one line per bad field: <column>: expected a number, got <type(value).__name__>. If no field is bad, print ok. Ignore missing fields and text fields.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,18,Station Road,58.6\n1200,3,8,Mango Garden,75.0\n1640,3,16,Kaveri Nagar,108.1\n560,1,24,Mango Garden,22.8\n1640,3,12,Mango Garden,87.0\n1570,3,7,Kaveri Nagar,110.9\n1790,4,0,Station Road,100.9\n1340,3,4,Kaveri Nagar,95.5\n1680,3,6,Lake View,107.9\n1800,4,5,Station Road,108.9\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": \"1200\", \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}",
+     "out": "area_sqft: expected a number, got str",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,18,Station Road,58.6\n1200,3,8,Mango Garden,75.0\n1640,3,16,Kaveri Nagar,108.1\n560,1,24,Mango Garden,22.8\n1640,3,12,Mango Garden,87.0\n1570,3,7,Kaveri Nagar,110.9\n1790,4,0,Station Road,100.9\n1340,3,4,Kaveri Nagar,95.5\n1680,3,6,Lake View,107.9\n1800,4,5,Station Road,108.9\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1150.5, \"bedrooms\": 3, \"age_years\": 0, \"locality\": \"Kaveri Nagar\"}",
+     "out": "ok",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1470,3,21,Kaveri Nagar,104.9\n1340,2,13,Station Road,63.4\n920,2,8,Mango Garden,57.2\n910,1,24,Lake View,52.1\n1300,2,25,Station Road,51.5\n1920,4,23,Mango Garden,109.7\n1340,2,17,Lake View,78.7\n890,2,16,Station Road,40.0\n940,2,7,Station Road,48.9\n1540,3,5,Mango Garden,83.9\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 900, \"bedrooms\": \"two\", \"age_years\": true, \"locality\": 4}",
+     "out": "bedrooms: expected a number, got str\nage_years: expected a number, got bool",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,3,4,Lake View,110.0\n1180,2,11,Lake View,80.1\n970,2,4,Station Road,53.5\n1450,3,19,Lake View,88.8\n730,2,20,Lake View,46.7\n590,1,23,Kaveri Nagar,36.8\n570,1,14,Kaveri Nagar,39.5\n660,1,24,Station Road,22.0\n660,1,15,Station Road,25.4\n1580,3,1,Kaveri Nagar,107.3\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": [1200], \"bedrooms\": \"3\"}",
+     "out": "area_sqft: expected a number, got list",
+     "files": {
+      "flats.csv": "area_sqft,locality,price_lakh\n1150,Kaveri Nagar,69.6\n1140,Station Road,52.3\n1820,Kaveri Nagar,123.8\n1610,Station Road,80.7\n900,Lake View,64.2\n1670,Station Road,86.7\n1410,Kaveri Nagar,88.1\n1110,Kaveri Nagar,68.0\n1010,Lake View,60.3\n610,Station Road,30.9\n"
+     }
+    },
+    {
+     "in": "{\"bedrooms\": null, \"age_years\": \"new\"}",
+     "out": "bedrooms: expected a number, got NoneType\nage_years: expected a number, got str",
+     "files": {
+      "flats.csv": "bedrooms,age_years,price_lakh\n2,12,56.7\n2,2,58.6\n3,5,83.9\n4,5,119.4\n2,3,72.4\n2,24,56.4\n3,9,110.6\n3,7,103.1\n2,25,43.8\n3,22,71.9\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1300, \"age_years\": 12.0}",
+     "out": "ok",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n970,2,17,Lake View,65.1\n1710,4,21,Mango Garden,99.4\n1940,4,10,Lake View,129.1\n1310,3,23,Lake View,74.3\n990,2,13,Mango Garden,61.8\n1570,3,8,Lake View,101.4\n730,1,19,Lake View,44.1\n1370,3,2,Station Road,80.9\n1580,3,1,Kaveri Nagar,113.1\n870,1,1,Lake View,59.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the file's number columns are checked, with their type in the request {\"area_sqft\": \"1200\", \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}: area_sqft: expected a number, got str"
+    },
+    {
+     "test": 1,
+     "why": "Only the file's number columns are checked, with their type in the request {\"area_sqft\": 1150.5, \"bedrooms\": 3, \"age_years\": 0, \"locality\": \"Kaveri Nagar\"}: ok"
+    },
+    {
+     "test": 2,
+     "why": "Only the file's number columns are checked, with their type in the request {\"area_sqft\": 900, \"bedrooms\": \"two\", \"age_years\": true, \"locality\": 4}: bedrooms: expected a number, got str | age_years: expected a number, got bool"
+    }
+   ],
+   "hints": {
+    "idea": "JSON keeps types: 1200 is a number, \"1200\" is text. A model given text either crashes or, worse, quietly turns it into something else.",
+    "approach": "num = [c for c in flats.columns if c != \"price_lakh\" and pd.api.types.is_numeric_dtype(flats[c])]. A good value passes isinstance(v, (int, float)) and not isinstance(v, bool).",
+    "outline": "for c in num: if c in request and the value is not a number: collect the message; print the messages or ok."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and list its numeric columns except price_lakh.",
+     "Read the request dict.",
+     "For each numeric column the request has, test the type of its value.",
+     "Print one message per bad value, or ok when there is none."
+    ],
+    "why": "Type checks are the first line of input validation. FastAPI does this for you from a pydantic model and answers 422; here you write the same check by hand."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nnum = [c for c in flats.columns if c != \"price_lakh\" and pd.api.types.is_numeric_dtype(flats[c])]\nrequest = json.loads(input())\nbad = []\nfor c in num:\n    if c in request:\n        v = request[c]\n        if not isinstance(v, (int, float)) or isinstance(v, bool):\n            bad.append(f\"{c}: expected a number, got {type(v).__name__}\")\nprint(\"\\n\".join(bad) if bad else \"ok\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nrequest = json.loads(input())\n# check the type of each number field the request gives\nprint(\"ok\")\n"
+   },
+   "mistake": {
+    "text": "Testing isinstance(v, int) only.",
+    "why": "1150.5 is a float and is a fine area. And True passes isinstance(v, int), because bool is a kind of int in Python, so rule bool out on its own."
+   }
+  },
+  {
+   "id": "ml-19-2-q4",
+   "display": "19.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A locality the model knows",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe model only learnt the localities in the file. Read a request with json.loads(input()) and take its locality (the exact text; capitals and spaces count).\nIf the locality is in the file, print two lines: ok: <locality> and training flats: <how many rows of the file have it>.\nIf not, print two lines: unknown locality: <the request's locality> and known: <the file's localities, sorted, joined with \" / \">.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,6,Kaveri Nagar,118.0\n1290,3,7,Lake View,90.0\n630,1,23,Kaveri Nagar,43.0\n610,1,7,Station Road,28.8\n1460,3,21,Mango Garden,86.6\n1450,3,3,Mango Garden,89.5\n900,2,14,Station Road,49.4\n700,1,17,Kaveri Nagar,47.5\n1560,3,20,Mango Garden,93.4\n560,1,17,Lake View,34.8\n650,1,10,Station Road,30.0\n1280,2,17,Lake View,78.7\n1430,2,25,Lake View,81.6\n830,1,21,Lake View,51.1\n670,1,10,Lake View,42.6\n1950,4,4,Lake View,126.3\n1630,3,5,Station Road,93.2\n1280,2,1,Kaveri Nagar,91.2\n1750,4,5,Lake View,124.8\n1410,3,19,Kaveri Nagar,91.8\n1850,3,21,Lake View,116.3\n1320,2,7,Lake View,79.4\n830,2,7,Station Road,41.5\n700,1,11,Lake View,46.7\n1400,3,11,Lake View,94.5\n610,1,7,Mango Garden,36.6\n1030,2,21,Lake View,65.4\n820,2,20,Station Road,34.6\n870,1,8,Station Road,44.0\n1860,4,16,Lake View,120.0\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 1000, \"locality\": \"lake view\"}",
+     "out": "unknown locality: lake view\nknown: Kaveri Nagar / Lake View / Mango Garden / Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,6,Kaveri Nagar,118.0\n1290,3,7,Lake View,90.0\n630,1,23,Kaveri Nagar,43.0\n610,1,7,Station Road,28.8\n1460,3,21,Mango Garden,86.6\n1450,3,3,Mango Garden,89.5\n900,2,14,Station Road,49.4\n700,1,17,Kaveri Nagar,47.5\n1560,3,20,Mango Garden,93.4\n560,1,17,Lake View,34.8\n650,1,10,Station Road,30.0\n1280,2,17,Lake View,78.7\n1430,2,25,Lake View,81.6\n830,1,21,Lake View,51.1\n670,1,10,Lake View,42.6\n1950,4,4,Lake View,126.3\n1630,3,5,Station Road,93.2\n1280,2,1,Kaveri Nagar,91.2\n1750,4,5,Lake View,124.8\n1410,3,19,Kaveri Nagar,91.8\n1850,3,21,Lake View,116.3\n1320,2,7,Lake View,79.4\n830,2,7,Station Road,41.5\n700,1,11,Lake View,46.7\n1400,3,11,Lake View,94.5\n610,1,7,Mango Garden,36.6\n1030,2,21,Lake View,65.4\n820,2,20,Station Road,34.6\n870,1,8,Station Road,44.0\n1860,4,16,Lake View,120.0\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1200, \"locality\": \"Mango Garden\"}",
+     "out": "ok: Mango Garden\ntraining flats: 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,15,Lake View,38.6\n1190,2,10,Lake View,72.2\n1560,3,3,Lake View,106.1\n1130,2,19,Kaveri Nagar,63.9\n1520,3,21,Kaveri Nagar,93.7\n1310,3,21,Mango Garden,78.0\n1660,3,21,Station Road,87.0\n550,1,19,Lake View,37.0\n670,1,16,Lake View,39.2\n1450,3,23,Station Road,74.3\n910,2,1,Lake View,62.0\n1490,3,18,Kaveri Nagar,89.8\n960,2,6,Lake View,66.3\n1810,3,2,Mango Garden,110.4\n1870,4,7,Mango Garden,113.1\n1680,3,16,Lake View,107.0\n1840,3,8,Station Road,108.4\n1250,3,19,Station Road,67.4\n1830,4,6,Station Road,110.7\n970,2,18,Kaveri Nagar,55.7\n1270,2,15,Lake View,77.7\n630,1,11,Station Road,21.9\n940,2,6,Lake View,70.5\n1360,3,16,Mango Garden,83.7\n770,1,14,Lake View,42.4\n1980,4,23,Station Road,105.5\n1790,3,12,Station Road,99.0\n1990,4,1,Kaveri Nagar,139.3\n870,2,17,Kaveri Nagar,57.8\n730,2,7,Mango Garden,43.3\n"
+     }
+    },
+    {
+     "in": "{\"locality\": \"Station Road\"}",
+     "out": "unknown locality: Station Road\nknown: Kaveri Nagar / Lake View / Mango Garden",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,2,12,Kaveri Nagar,53.6\n1350,3,17,Mango Garden,73.9\n1210,2,9,Kaveri Nagar,82.1\n1800,3,2,Mango Garden,109.1\n1490,3,22,Lake View,95.0\n860,2,19,Kaveri Nagar,63.7\n1910,3,2,Mango Garden,116.7\n1260,3,6,Kaveri Nagar,96.3\n1370,3,17,Mango Garden,64.5\n1800,3,10,Mango Garden,108.8\n1670,4,7,Mango Garden,107.2\n720,1,8,Lake View,45.7\n1020,2,18,Kaveri Nagar,67.5\n760,1,17,Kaveri Nagar,49.0\n1490,3,13,Kaveri Nagar,101.4\n790,1,1,Lake View,55.2\n1790,3,0,Lake View,112.9\n1280,2,3,Mango Garden,80.0\n1000,2,7,Lake View,72.6\n670,1,5,Mango Garden,40.9\n650,1,0,Kaveri Nagar,45.2\n610,1,6,Lake View,43.9\n1940,4,1,Lake View,141.7\n1500,3,12,Lake View,96.5\n"
+     }
+    },
+    {
+     "in": "{\"locality\": \"Kaveri Nagar\", \"bedrooms\": 3}",
+     "out": "ok: Kaveri Nagar\ntraining flats: 8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,20,Station Road,80.6\n1880,4,7,Station Road,111.0\n1260,3,23,Mango Garden,64.7\n1600,3,22,Mango Garden,83.5\n1600,3,12,Mango Garden,95.6\n1060,2,21,Mango Garden,58.2\n1240,2,2,Lake View,89.2\n610,1,18,Kaveri Nagar,43.3\n1310,3,16,Kaveri Nagar,83.3\n1860,4,17,Station Road,101.3\n880,2,19,Lake View,56.0\n1150,2,12,Mango Garden,55.1\n1350,3,9,Lake View,92.0\n1540,3,18,Station Road,73.0\n760,1,17,Kaveri Nagar,52.0\n940,2,20,Station Road,48.2\n1660,3,24,Lake View,94.3\n1860,4,5,Lake View,121.2\n1310,2,13,Lake View,87.8\n1800,4,20,Station Road,105.6\n750,1,7,Kaveri Nagar,44.8\n1000,2,0,Station Road,66.2\n1720,4,5,Mango Garden,111.4\n1840,3,19,Mango Garden,101.3\n1060,2,14,Mango Garden,67.5\n870,2,16,Lake View,51.3\n1200,2,18,Mango Garden,66.3\n840,2,3,Lake View,56.6\n870,1,15,Mango Garden,43.0\n1830,4,18,Mango Garden,108.0\n1480,3,2,Mango Garden,92.0\n850,1,23,Lake View,48.1\n1690,3,9,Station Road,88.6\n800,2,10,Kaveri Nagar,61.7\n890,1,2,Kaveri Nagar,66.2\n1480,3,9,Kaveri Nagar,101.8\n610,1,12,Kaveri Nagar,47.7\n660,1,14,Station Road,29.1\n1660,3,21,Lake View,101.5\n570,1,23,Station Road,27.3\n"
+     }
+    },
+    {
+     "in": "{\"locality\": \"Station Road \"}",
+     "out": "unknown locality: Station Road \nknown: Lake View / Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1570,3,6,Station Road,88.2\n670,1,12,Lake View,41.4\n1530,3,6,Lake View,104.5\n600,1,24,Station Road,13.8\n960,2,9,Station Road,53.0\n1860,3,25,Station Road,92.6\n1740,3,25,Lake View,110.7\n1670,3,5,Lake View,105.1\n870,1,22,Lake View,56.2\n1560,3,24,Station Road,86.7\n1190,2,9,Station Road,59.3\n850,1,3,Lake View,60.7\n1750,4,8,Station Road,107.8\n830,2,15,Lake View,50.5\n1080,2,16,Station Road,50.9\n1270,3,25,Lake View,79.9\n840,2,6,Station Road,53.0\n1450,2,9,Lake View,94.2\n"
+     }
+    },
+    {
+     "in": "{\"locality\": \"Station Road\"}",
+     "out": "ok: Station Road\ntraining flats: 11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1880,4,16,Station Road,104.8\n1740,3,9,Mango Garden,104.8\n1780,3,9,Station Road,105.8\n1370,3,25,Station Road,69.2\n720,2,18,Station Road,29.8\n1620,3,10,Kaveri Nagar,103.0\n740,1,6,Kaveri Nagar,53.2\n700,2,2,Station Road,35.3\n1730,4,18,Station Road,93.7\n1740,3,18,Station Road,91.5\n660,1,9,Lake View,52.0\n1850,3,17,Lake View,117.2\n640,1,6,Station Road,34.1\n1300,2,23,Station Road,64.2\n680,1,19,Kaveri Nagar,43.7\n1160,2,7,Kaveri Nagar,78.5\n1450,3,0,Station Road,87.2\n1290,3,1,Mango Garden,76.8\n1120,2,13,Lake View,75.0\n1310,2,12,Kaveri Nagar,86.9\n1820,3,2,Lake View,119.9\n1260,2,20,Station Road,59.4\n1690,3,14,Kaveri Nagar,117.1\n1860,3,9,Lake View,129.8\n1160,2,17,Kaveri Nagar,78.2\n1750,3,0,Mango Garden,111.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The request's locality is compared with the file's localities exactly: unknown locality: lake view | known: Kaveri Nagar / Lake View / Mango Garden / Station Road"
+    },
+    {
+     "test": 1,
+     "why": "The request's locality is compared with the file's localities exactly: ok: Mango Garden | training flats: 5"
+    },
+    {
+     "test": 2,
+     "why": "The request's locality is compared with the file's localities exactly: unknown locality: Station Road | known: Kaveri Nagar / Lake View / Mango Garden"
+    }
+   ],
+   "hints": {
+    "idea": "A locality the model never saw has no column of its own after one-hot encoding. With handle_unknown=\"ignore\" it gives a price with no error, but a wrong one.",
+    "approach": "known = sorted(flats[\"locality\"].unique()). (flats[\"locality\"] == loc).sum() counts the rows.",
+    "outline": "loc = request[\"locality\"]; if loc in known: print ok and the count; else print the unknown line and \" / \".join(known)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and make the sorted list of its localities.",
+     "Read the request and take its locality.",
+     "If it is in the list, print ok and how many training rows have it.",
+     "Else print the unknown line and the known list."
+    ],
+    "why": "Checking categories against the training data stops the quiet failure of an unknown category. Listing the known values tells the app exactly what to send."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nknown = sorted(flats[\"locality\"].unique())\nrequest = json.loads(input())\nloc = request[\"locality\"]\nif loc in known:\n    print(\"ok:\", loc)\n    print(\"training flats:\", int((flats[\"locality\"] == loc).sum()))\nelse:\n    print(\"unknown locality:\", loc)\n    print(\"known:\", \" / \".join(known))\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nrequest = json.loads(input())\nloc = request[\"locality\"]\n# compare loc with the file's localities\nprint(\"ok:\", loc)\nprint(\"training flats:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Lower-casing or trimming the request before checking, then sending it to the model as it was.",
+    "why": "If you clean the text, send the cleaned text to the model too. Here the task is to report the exact text the app sent."
+   }
+  },
+  {
+   "id": "ml-19-2-q5",
+   "display": "19.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The /predict answer",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit this model on all rows: Pipeline([(\"prep\", ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")), (\"lin\", LinearRegression())]) with X = the columns area_sqft, bedrooms, age_years, locality and y = price_lakh.\nRead a request with json.loads(input()). It has the four fields, maybe in another order and with extra keys (like a request id). Make the one-row table with pd.DataFrame([request])[cols] where cols is the list of the four X columns, and predict.\nPrint one line of JSON: {\"price_lakh\": <round(price, 1)>, \"rupees_per_sqft\": <round(price * 100000 / area_sqft), a whole number>}.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,0,Lake View,60.5\n1010,2,0,Lake View,79.7\n900,2,3,Station Road,49.8\n1520,3,17,Lake View,93.8\n820,2,6,Station Road,50.7\n1920,3,1,Lake View,130.1\n880,2,5,Station Road,55.1\n1390,3,5,Kaveri Nagar,100.6\n620,1,14,Kaveri Nagar,39.6\n1200,2,15,Lake View,82.0\n1520,3,3,Kaveri Nagar,108.9\n1990,4,15,Kaveri Nagar,127.6\n1380,3,18,Mango Garden,78.0\n590,1,11,Lake View,45.7\n960,1,16,Station Road,40.4\n1560,3,13,Lake View,93.9\n840,2,17,Mango Garden,41.2\n1520,3,18,Kaveri Nagar,97.3\n1050,2,19,Mango Garden,56.6\n910,2,14,Station Road,51.0\n1970,4,19,Mango Garden,115.3\n1010,2,9,Kaveri Nagar,81.2\n660,1,19,Mango Garden,38.1\n1590,3,0,Kaveri Nagar,114.5\n570,1,12,Station Road,29.0\n1240,2,0,Station Road,75.4\n1710,3,24,Kaveri Nagar,104.0\n1610,3,14,Kaveri Nagar,102.7\n1330,2,18,Kaveri Nagar,85.9\n1670,3,11,Lake View,101.1\n1220,3,19,Kaveri Nagar,80.6\n910,2,11,Station Road,44.2\n1150,2,21,Lake View,68.9\n1430,3,25,Station Road,79.4\n970,2,21,Mango Garden,50.4\n1210,3,6,Kaveri Nagar,92.6\n640,1,11,Lake View,34.4\n760,1,13,Mango Garden,39.4\n1780,3,10,Kaveri Nagar,116.3\n1670,3,14,Mango Garden,94.0\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}",
+     "out": "{\"price_lakh\": 80.8, \"rupees_per_sqft\": 6736}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,0,Lake View,60.5\n1010,2,0,Lake View,79.7\n900,2,3,Station Road,49.8\n1520,3,17,Lake View,93.8\n820,2,6,Station Road,50.7\n1920,3,1,Lake View,130.1\n880,2,5,Station Road,55.1\n1390,3,5,Kaveri Nagar,100.6\n620,1,14,Kaveri Nagar,39.6\n1200,2,15,Lake View,82.0\n1520,3,3,Kaveri Nagar,108.9\n1990,4,15,Kaveri Nagar,127.6\n1380,3,18,Mango Garden,78.0\n590,1,11,Lake View,45.7\n960,1,16,Station Road,40.4\n1560,3,13,Lake View,93.9\n840,2,17,Mango Garden,41.2\n1520,3,18,Kaveri Nagar,97.3\n1050,2,19,Mango Garden,56.6\n910,2,14,Station Road,51.0\n1970,4,19,Mango Garden,115.3\n1010,2,9,Kaveri Nagar,81.2\n660,1,19,Mango Garden,38.1\n1590,3,0,Kaveri Nagar,114.5\n570,1,12,Station Road,29.0\n1240,2,0,Station Road,75.4\n1710,3,24,Kaveri Nagar,104.0\n1610,3,14,Kaveri Nagar,102.7\n1330,2,18,Kaveri Nagar,85.9\n1670,3,11,Lake View,101.1\n1220,3,19,Kaveri Nagar,80.6\n910,2,11,Station Road,44.2\n1150,2,21,Lake View,68.9\n1430,3,25,Station Road,79.4\n970,2,21,Mango Garden,50.4\n1210,3,6,Kaveri Nagar,92.6\n640,1,11,Lake View,34.4\n760,1,13,Mango Garden,39.4\n1780,3,10,Kaveri Nagar,116.3\n1670,3,14,Mango Garden,94.0\n"
+     }
+    },
+    {
+     "in": "{\"locality\": \"Station Road\", \"age_years\": 18, \"bedrooms\": 2, \"area_sqft\": 980, \"request_id\": \"a17\"}",
+     "out": "{\"price_lakh\": 48.6, \"rupees_per_sqft\": 4957}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n680,1,13,Lake View,43.4\n1570,3,4,Lake View,101.5\n1080,2,20,Lake View,65.4\n1460,3,8,Lake View,103.9\n1000,2,1,Station Road,59.3\n1060,2,20,Kaveri Nagar,73.1\n1030,2,11,Kaveri Nagar,74.4\n950,2,2,Station Road,48.8\n870,2,17,Mango Garden,44.3\n1100,2,6,Lake View,73.1\n1000,2,5,Station Road,55.8\n1990,4,9,Mango Garden,123.5\n1870,4,18,Lake View,111.8\n1930,3,8,Mango Garden,113.7\n800,2,5,Mango Garden,54.3\n1320,3,24,Lake View,86.0\n1430,3,6,Mango Garden,91.8\n1410,2,13,Mango Garden,75.4\n590,1,11,Kaveri Nagar,46.0\n590,1,6,Station Road,35.1\n1420,2,3,Lake View,82.5\n660,1,13,Station Road,26.0\n780,1,17,Mango Garden,40.2\n550,1,0,Lake View,34.7\n1000,2,7,Kaveri Nagar,72.8\n640,1,20,Kaveri Nagar,41.1\n1810,4,14,Kaveri Nagar,115.5\n850,2,7,Mango Garden,61.8\n1000,2,22,Station Road,53.1\n1200,2,13,Station Road,54.8\n1870,3,19,Lake View,110.5\n1050,2,13,Lake View,64.1\n1080,2,1,Kaveri Nagar,82.8\n1740,3,6,Kaveri Nagar,127.0\n890,1,22,Mango Garden,44.9\n"
+     }
+    },
+    {
+     "in": "{\"request_id\": \"b2\", \"area_sqft\": 1750, \"locality\": \"Kaveri Nagar\", \"bedrooms\": 3, \"age_years\": 2}",
+     "out": "{\"price_lakh\": 121.5, \"rupees_per_sqft\": 6945}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n580,1,23,Mango Garden,26.9\n1590,3,20,Mango Garden,94.0\n1350,3,3,Mango Garden,86.5\n1820,3,17,Lake View,111.2\n810,1,1,Lake View,65.5\n1760,4,15,Station Road,105.1\n1060,2,14,Lake View,64.5\n550,1,9,Station Road,27.6\n1270,2,6,Mango Garden,79.3\n1990,4,6,Kaveri Nagar,134.8\n570,1,16,Mango Garden,23.9\n910,2,18,Station Road,45.4\n1440,3,21,Lake View,84.2\n840,1,16,Lake View,53.2\n1980,4,23,Lake View,123.1\n1020,2,12,Station Road,48.5\n1750,3,19,Lake View,103.9\n1830,4,3,Mango Garden,120.0\n1500,3,11,Station Road,82.3\n860,2,20,Kaveri Nagar,59.2\n1520,3,0,Kaveri Nagar,111.5\n1000,2,25,Lake View,59.0\n1660,3,24,Station Road,84.0\n1350,3,11,Station Road,74.2\n760,2,21,Station Road,38.9\n1630,3,16,Station Road,90.6\n1130,2,13,Station Road,58.6\n590,1,16,Station Road,25.8\n1740,4,3,Kaveri Nagar,129.0\n630,1,0,Kaveri Nagar,49.7\n880,1,8,Lake View,56.7\n990,2,13,Station Road,54.9\n1710,3,8,Station Road,93.9\n1660,3,7,Mango Garden,101.5\n1800,3,7,Lake View,117.8\n810,2,9,Lake View,50.7\n1570,3,23,Lake View,94.4\n1480,3,12,Mango Garden,89.2\n1850,4,11,Kaveri Nagar,128.2\n1160,2,4,Mango Garden,69.8\n1680,3,23,Mango Garden,92.6\n1640,3,15,Lake View,104.8\n1740,4,25,Station Road,99.6\n1650,3,16,Mango Garden,95.2\n710,1,11,Lake View,47.6\n790,1,12,Station Road,39.3\n1390,3,22,Kaveri Nagar,93.1\n1830,3,3,Lake View,119.9\n1470,3,17,Kaveri Nagar,96.2\n580,1,14,Lake View,42.3\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 700, \"bedrooms\": 1, \"age_years\": 20, \"locality\": \"Mango Garden\"}",
+     "out": "{\"price_lakh\": 36.9, \"rupees_per_sqft\": 5271}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1730,3,0,Mango Garden,107.5\n1340,3,15,Station Road,68.2\n1880,3,25,Lake View,107.9\n1580,3,3,Mango Garden,99.6\n720,2,4,Kaveri Nagar,56.7\n1360,3,14,Station Road,69.7\n1410,3,5,Mango Garden,89.6\n1430,3,23,Lake View,88.4\n1610,3,3,Station Road,94.6\n1720,3,5,Mango Garden,102.0\n680,1,16,Lake View,45.4\n1640,3,15,Mango Garden,94.3\n1020,2,20,Station Road,48.9\n1180,2,20,Mango Garden,63.2\n1510,3,15,Mango Garden,86.9\n1430,3,0,Kaveri Nagar,100.4\n1250,2,5,Station Road,70.9\n1960,4,6,Mango Garden,120.3\n930,2,14,Lake View,71.4\n1130,2,19,Station Road,60.6\n1420,3,21,Station Road,81.3\n1820,3,8,Station Road,101.4\n1650,3,9,Lake View,107.0\n1310,2,2,Kaveri Nagar,91.3\n630,1,25,Station Road,23.9\n1190,3,0,Station Road,72.7\n770,2,10,Mango Garden,49.1\n1360,2,5,Kaveri Nagar,93.2\n620,2,0,Station Road,42.0\n1730,3,6,Lake View,114.1\n"
+     }
+    },
+    {
+     "in": "{\"bedrooms\": 4, \"area_sqft\": 1960, \"age_years\": 9, \"locality\": \"Lake View\", \"user\": \"Asha\"}",
+     "out": "{\"price_lakh\": 127.2, \"rupees_per_sqft\": 6488}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,19,Mango Garden,98.4\n750,1,9,Station Road,31.1\n1940,4,3,Mango Garden,123.4\n1380,2,0,Mango Garden,86.4\n670,1,11,Station Road,35.1\n780,1,11,Station Road,35.2\n1870,3,15,Kaveri Nagar,121.3\n990,2,17,Mango Garden,56.1\n780,1,1,Mango Garden,50.1\n1560,3,9,Lake View,99.2\n960,2,21,Mango Garden,50.0\n1280,3,21,Lake View,77.7\n650,1,16,Station Road,23.8\n1970,4,4,Mango Garden,122.4\n1810,4,16,Lake View,109.1\n1290,2,1,Mango Garden,80.4\n940,2,25,Lake View,58.0\n570,1,13,Kaveri Nagar,42.3\n1050,2,15,Kaveri Nagar,76.8\n1590,3,18,Kaveri Nagar,96.9\n950,2,12,Station Road,45.2\n640,1,2,Station Road,29.3\n630,1,14,Mango Garden,38.1\n1110,2,3,Mango Garden,63.8\n1830,3,18,Lake View,119.9\n1210,2,22,Lake View,71.0\n810,1,10,Lake View,50.0\n670,1,7,Kaveri Nagar,52.1\n1380,3,8,Station Road,84.2\n990,2,22,Mango Garden,52.9\n1740,4,6,Lake View,114.0\n600,1,14,Lake View,38.4\n940,2,22,Station Road,37.7\n1760,3,4,Lake View,121.8\n1690,4,0,Mango Garden,108.6\n1050,2,6,Lake View,70.0\n730,2,16,Lake View,44.6\n1260,2,9,Kaveri Nagar,85.0\n1740,3,17,Mango Garden,95.0\n1490,2,0,Station Road,83.9\n660,1,2,Kaveri Nagar,50.2\n1590,3,24,Kaveri Nagar,95.4\n1740,3,6,Mango Garden,102.8\n570,1,0,Lake View,40.1\n1890,4,2,Mango Garden,119.7\n1940,4,18,Kaveri Nagar,128.4\n1680,3,24,Lake View,102.6\n1230,2,23,Kaveri Nagar,72.0\n1450,3,12,Mango Garden,87.4\n850,2,24,Mango Garden,47.0\n590,1,24,Lake View,33.4\n840,2,7,Lake View,63.8\n1570,3,16,Mango Garden,90.5\n850,2,6,Mango Garden,48.6\n1030,2,22,Lake View,66.2\n980,2,22,Station Road,41.1\n1090,2,18,Station Road,52.9\n900,2,3,Lake View,61.1\n1250,2,13,Kaveri Nagar,77.7\n1120,3,10,Lake View,77.7\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1420, \"bedrooms\": 3, \"age_years\": 0, \"locality\": \"Station Road\"}",
+     "out": "{\"price_lakh\": 85.5, \"rupees_per_sqft\": 6019}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,15,Station Road,98.2\n1200,2,10,Kaveri Nagar,80.5\n1720,3,11,Kaveri Nagar,113.9\n630,1,7,Station Road,31.7\n780,1,11,Kaveri Nagar,53.6\n1280,2,7,Kaveri Nagar,80.5\n940,2,19,Mango Garden,46.9\n1500,3,0,Station Road,85.0\n1380,3,11,Kaveri Nagar,96.6\n1960,4,25,Kaveri Nagar,129.1\n810,1,8,Station Road,37.1\n1250,2,1,Lake View,84.7\n1720,3,21,Kaveri Nagar,111.4\n890,2,5,Mango Garden,60.2\n1470,3,22,Lake View,93.1\n1470,3,16,Kaveri Nagar,95.6\n1110,2,17,Mango Garden,61.5\n1780,3,3,Station Road,106.8\n1140,3,12,Kaveri Nagar,78.5\n880,2,23,Lake View,43.4\n1240,2,25,Kaveri Nagar,79.5\n680,1,11,Mango Garden,38.7\n1830,4,14,Station Road,104.8\n730,1,20,Lake View,46.9\n1280,2,20,Lake View,76.6\n640,1,7,Station Road,34.9\n1800,3,0,Mango Garden,118.3\n1960,3,25,Lake View,115.0\n610,1,11,Lake View,43.4\n1250,2,5,Lake View,79.7\n670,2,0,Kaveri Nagar,58.3\n1720,4,5,Mango Garden,105.2\n1510,3,22,Mango Garden,80.9\n740,2,11,Kaveri Nagar,59.2\n1620,3,17,Mango Garden,97.6\n1600,3,22,Station Road,90.6\n1140,3,10,Mango Garden,69.3\n1700,3,12,Mango Garden,96.7\n1210,2,18,Lake View,69.0\n620,1,9,Lake View,39.0\n1970,4,19,Kaveri Nagar,124.3\n1740,4,16,Mango Garden,98.4\n610,1,7,Mango Garden,36.8\n1920,4,24,Lake View,116.1\n1290,3,2,Lake View,90.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pd.DataFrame([request])[cols] puts the fields in X's order and drops the extra keys, then the pipeline encodes the locality and predicts: {\"price_lakh\": 80.8, \"rupees_per_sqft\": 6736}"
+    },
+    {
+     "test": 1,
+     "why": "pd.DataFrame([request])[cols] puts the fields in X's order and drops the extra keys, then the pipeline encodes the locality and predicts: {\"price_lakh\": 48.6, \"rupees_per_sqft\": 4957}"
+    },
+    {
+     "test": 2,
+     "why": "pd.DataFrame([request])[cols] puts the fields in X's order and drops the extra keys, then the pipeline encodes the locality and predicts: {\"price_lakh\": 121.5, \"rupees_per_sqft\": 6945}"
+    }
+   ],
+   "hints": {
+    "idea": "The pipeline expects the same columns as in training. A request's keys can come in any order; selecting cols fixes the order and drops extras.",
+    "approach": "pd.DataFrame([request]) makes one row from a dict (note the list). [cols] picks and orders the columns. The pipeline does the one-hot encoding itself.",
+    "outline": "fit the pipeline; request = json.loads(input()); row = pd.DataFrame([request])[cols]; price = float(model.predict(row)[0]); print json.dumps of the two values."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the pipeline (one-hot locality, then the line) on all rows.",
+     "Read the request dict.",
+     "pd.DataFrame([request])[cols] gives one row with X's columns in X's order.",
+     "Predict, work out the price per square foot, and print json.dumps of both."
+    ],
+    "why": "Keeping the encoding inside the Pipeline means the API sends raw fields, exactly as the app has them; the same steps run at training and at prediction time, so nothing drifts apart."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\n\nrequest = json.loads(input())\nrow = pd.DataFrame([request])[cols]\nprice = float(model.predict(row)[0])\nresponse = {\"price_lakh\": round(price, 1), \"rupees_per_sqft\": round(price * 100000 / request[\"area_sqft\"])}\nprint(json.dumps(response))\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\n\nrequest = json.loads(input())\n# one-row DataFrame with the columns cols, then predict\nprint(json.dumps({\"price_lakh\": 0.0, \"rupees_per_sqft\": 0}))\n"
+   },
+   "mistake": {
+    "text": "pd.DataFrame(request) without the list around it.",
+    "why": "With plain numbers as values pandas cannot tell how many rows you want and raises an error. pd.DataFrame([request]) is one row."
+   }
+  },
+  {
+   "id": "ml-19-2-q6",
+   "display": "19.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Many flats in one request",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit this model on all rows: Pipeline([(\"prep\", ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")), (\"lin\", LinearRegression())]) with X = the columns area_sqft, bedrooms, age_years, locality and y = price_lakh.\nA builder's app sends a batch: one line of JSON {\"flats\": [<flat>, <flat>, ...]}, each flat a dict with the four fields. Read it with json.loads(input()). Make ONE table from the list with pd.DataFrame(request[\"flats\"])[cols] and predict all rows in one call.\nPrint one line of JSON: {\"count\": <number of flats>, \"prices_lakh\": [<each price, round(float(p), 1)>], \"total_lakh\": <round(float(sum of the unrounded prices)), 1)>}.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,62.6\n910,2,5,Mango Garden,52.3\n1510,3,14,Station Road,82.2\n1730,3,12,Kaveri Nagar,114.1\n710,1,0,Mango Garden,40.6\n760,2,10,Lake View,50.0\n1710,4,25,Station Road,91.3\n900,2,18,Kaveri Nagar,63.2\n2000,4,21,Lake View,115.9\n1280,2,16,Station Road,62.0\n670,1,16,Station Road,29.7\n610,1,18,Mango Garden,25.7\n560,1,22,Station Road,14.0\n1060,2,7,Mango Garden,52.5\n1490,3,11,Mango Garden,85.6\n880,2,10,Mango Garden,53.0\n1980,3,4,Mango Garden,131.2\n750,2,6,Lake View,47.9\n1690,3,12,Mango Garden,94.5\n750,1,22,Mango Garden,34.1\n1430,3,19,Station Road,74.8\n1860,4,10,Station Road,104.8\n1130,2,20,Lake View,69.6\n830,2,2,Lake View,54.9\n1640,3,16,Kaveri Nagar,111.5\n1710,3,13,Kaveri Nagar,112.6\n1970,4,23,Mango Garden,114.5\n960,2,11,Mango Garden,52.7\n1610,3,18,Mango Garden,91.3\n1270,3,13,Station Road,70.0\n1950,3,18,Lake View,115.6\n1840,3,11,Kaveri Nagar,128.3\n740,2,2,Station Road,53.1\n1750,3,19,Kaveri Nagar,111.3\n1160,2,17,Lake View,76.8\n1010,2,0,Lake View,76.1\n1560,3,19,Lake View,96.6\n810,2,25,Mango Garden,43.1\n1950,4,16,Lake View,121.6\n1690,3,20,Station Road,89.5\n"
+   },
+   "tests": [
+    {
+     "in": "{\"flats\": [{\"area_sqft\": 970, \"bedrooms\": 2, \"age_years\": 11, \"locality\": \"Kaveri Nagar\"}, {\"area_sqft\": 1320, \"bedrooms\": 3, \"age_years\": 9, \"locality\": \"Station Road\"}, {\"area_sqft\": 1930, \"bedrooms\": 4, \"age_years\": 15, \"locality\": \"Kaveri Nagar\"}]}",
+     "out": "{\"count\": 3, \"prices_lakh\": [71.5, 74.9, 129.8], \"total_lakh\": 276.2}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,2,12,Kaveri Nagar,62.6\n910,2,5,Mango Garden,52.3\n1510,3,14,Station Road,82.2\n1730,3,12,Kaveri Nagar,114.1\n710,1,0,Mango Garden,40.6\n760,2,10,Lake View,50.0\n1710,4,25,Station Road,91.3\n900,2,18,Kaveri Nagar,63.2\n2000,4,21,Lake View,115.9\n1280,2,16,Station Road,62.0\n670,1,16,Station Road,29.7\n610,1,18,Mango Garden,25.7\n560,1,22,Station Road,14.0\n1060,2,7,Mango Garden,52.5\n1490,3,11,Mango Garden,85.6\n880,2,10,Mango Garden,53.0\n1980,3,4,Mango Garden,131.2\n750,2,6,Lake View,47.9\n1690,3,12,Mango Garden,94.5\n750,1,22,Mango Garden,34.1\n1430,3,19,Station Road,74.8\n1860,4,10,Station Road,104.8\n1130,2,20,Lake View,69.6\n830,2,2,Lake View,54.9\n1640,3,16,Kaveri Nagar,111.5\n1710,3,13,Kaveri Nagar,112.6\n1970,4,23,Mango Garden,114.5\n960,2,11,Mango Garden,52.7\n1610,3,18,Mango Garden,91.3\n1270,3,13,Station Road,70.0\n1950,3,18,Lake View,115.6\n1840,3,11,Kaveri Nagar,128.3\n740,2,2,Station Road,53.1\n1750,3,19,Kaveri Nagar,111.3\n1160,2,17,Lake View,76.8\n1010,2,0,Lake View,76.1\n1560,3,19,Lake View,96.6\n810,2,25,Mango Garden,43.1\n1950,4,16,Lake View,121.6\n1690,3,20,Station Road,89.5\n"
+     }
+    },
+    {
+     "in": "{\"flats\": [{\"area_sqft\": 750, \"bedrooms\": 1, \"age_years\": 13, \"locality\": \"Kaveri Nagar\"}, {\"area_sqft\": 820, \"bedrooms\": 2, \"age_years\": 11, \"locality\": \"Mango Garden\"}]}",
+     "out": "{\"count\": 2, \"prices_lakh\": [52.4, 48.8], \"total_lakh\": 101.2}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,16,Mango Garden,75.6\n1540,3,16,Kaveri Nagar,105.6\n1290,3,1,Lake View,88.9\n690,2,17,Mango Garden,42.4\n1040,2,17,Lake View,62.9\n950,2,2,Kaveri Nagar,76.1\n1520,3,7,Lake View,104.0\n1130,2,22,Mango Garden,63.6\n550,1,18,Station Road,19.0\n1680,3,24,Lake View,103.4\n670,1,23,Kaveri Nagar,40.9\n650,1,12,Mango Garden,35.6\n1640,3,18,Station Road,88.6\n1030,2,14,Station Road,54.4\n560,1,6,Lake View,42.5\n1830,4,21,Mango Garden,114.3\n1330,3,21,Lake View,82.7\n1960,4,9,Station Road,116.4\n880,2,19,Station Road,44.2\n1380,3,0,Mango Garden,81.4\n1120,2,5,Lake View,82.0\n1070,2,19,Mango Garden,58.1\n910,2,24,Kaveri Nagar,58.5\n1670,4,5,Lake View,118.4\n950,2,2,Station Road,54.0\n590,1,0,Mango Garden,38.7\n1470,3,9,Kaveri Nagar,105.8\n1560,3,11,Station Road,96.3\n1030,2,20,Station Road,37.5\n650,1,13,Lake View,48.0\n1930,3,6,Mango Garden,113.1\n1230,3,7,Kaveri Nagar,90.4\n1700,3,24,Station Road,88.4\n620,1,21,Station Road,17.2\n630,1,9,Mango Garden,28.1\n"
+     }
+    },
+    {
+     "in": "{\"flats\": [{\"area_sqft\": 1420, \"bedrooms\": 3, \"age_years\": 16, \"locality\": \"Mango Garden\"}, {\"area_sqft\": 760, \"bedrooms\": 1, \"age_years\": 6, \"locality\": \"Mango Garden\"}, {\"area_sqft\": 1860, \"bedrooms\": 4, \"age_years\": 2, \"locality\": \"Mango Garden\"}, {\"area_sqft\": 1340, \"bedrooms\": 3, \"age_years\": 9, \"locality\": \"Station Road\"}]}",
+     "out": "{\"count\": 4, \"prices_lakh\": [82.8, 43.1, 120.4, 78.0], \"total_lakh\": 324.3}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n640,1,11,Kaveri Nagar,44.5\n1260,3,21,Mango Garden,68.4\n1110,2,6,Kaveri Nagar,77.8\n620,2,12,Station Road,35.7\n900,2,9,Kaveri Nagar,71.5\n1880,4,12,Station Road,111.4\n980,2,2,Kaveri Nagar,69.7\n880,1,2,Kaveri Nagar,61.5\n910,2,7,Lake View,67.3\n1430,3,19,Kaveri Nagar,93.4\n630,1,20,Mango Garden,34.3\n1750,3,14,Mango Garden,101.0\n1850,3,20,Lake View,119.3\n940,2,1,Kaveri Nagar,77.5\n840,2,13,Station Road,41.2\n1630,3,24,Mango Garden,85.9\n1860,3,15,Mango Garden,103.9\n1290,2,5,Station Road,74.0\n680,1,11,Mango Garden,37.4\n1040,2,9,Lake View,75.0\n1390,3,7,Kaveri Nagar,96.1\n1080,2,25,Kaveri Nagar,66.1\n1940,4,17,Station Road,113.7\n1660,4,1,Lake View,115.4\n1680,4,15,Lake View,102.6\n1020,2,2,Station Road,65.8\n1490,2,17,Mango Garden,78.6\n1590,3,25,Station Road,83.8\n600,1,4,Mango Garden,36.8\n1290,3,13,Mango Garden,75.6\n840,2,2,Mango Garden,52.5\n1030,2,2,Kaveri Nagar,82.5\n1800,3,21,Kaveri Nagar,113.0\n1110,2,16,Station Road,52.8\n1320,2,14,Mango Garden,73.5\n930,2,17,Kaveri Nagar,62.9\n1840,3,24,Mango Garden,104.9\n1110,2,25,Mango Garden,63.5\n820,2,20,Lake View,52.0\n780,1,0,Station Road,40.1\n1100,2,11,Kaveri Nagar,72.1\n1510,3,6,Kaveri Nagar,115.6\n910,2,23,Kaveri Nagar,58.1\n730,1,21,Lake View,38.5\n930,2,0,Mango Garden,57.5\n1660,3,19,Kaveri Nagar,109.3\n640,1,3,Kaveri Nagar,56.0\n730,1,23,Station Road,15.9\n1620,3,20,Station Road,86.9\n1920,4,19,Station Road,111.9\n"
+     }
+    },
+    {
+     "in": "{\"flats\": [{\"area_sqft\": 1820, \"bedrooms\": 4, \"age_years\": 14, \"locality\": \"Station Road\"}]}",
+     "out": "{\"count\": 1, \"prices_lakh\": [102.6], \"total_lakh\": 102.6}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n970,2,9,Lake View,70.2\n1960,4,15,Station Road,113.2\n1000,2,14,Lake View,59.4\n790,1,6,Lake View,55.6\n1670,3,5,Lake View,110.1\n1800,4,25,Lake View,109.0\n1990,4,1,Station Road,120.7\n1190,2,1,Kaveri Nagar,87.2\n1380,3,9,Station Road,73.1\n1630,3,14,Lake View,98.7\n1090,2,14,Lake View,73.8\n550,1,19,Mango Garden,30.5\n1430,3,0,Lake View,87.0\n620,1,2,Station Road,37.3\n1690,4,20,Station Road,95.4\n1770,3,1,Kaveri Nagar,124.6\n690,1,21,Station Road,32.5\n1610,3,7,Station Road,89.5\n1080,2,8,Kaveri Nagar,77.0\n1860,3,24,Station Road,102.5\n1640,3,12,Lake View,98.8\n1510,3,8,Station Road,85.0\n1650,3,22,Lake View,96.0\n1250,2,5,Station Road,68.3\n1490,3,15,Station Road,78.0\n1170,2,12,Kaveri Nagar,82.8\n1550,3,16,Kaveri Nagar,100.3\n1450,2,19,Kaveri Nagar,91.8\n1270,3,14,Lake View,85.8\n1290,2,5,Station Road,74.3\n"
+     }
+    },
+    {
+     "in": "{\"flats\": [{\"area_sqft\": 1590, \"bedrooms\": 3, \"age_years\": 14, \"locality\": \"Station Road\"}, {\"area_sqft\": 1780, \"bedrooms\": 3, \"age_years\": 16, \"locality\": \"Lake View\"}, {\"area_sqft\": 680, \"bedrooms\": 1, \"age_years\": 4, \"locality\": \"Station Road\"}, {\"area_sqft\": 1720, \"bedrooms\": 3, \"age_years\": 16, \"locality\": \"Station Road\"}, {\"area_sqft\": 1730, \"bedrooms\": 3, \"age_years\": 21, \"locality\": \"Station Road\"}]}",
+     "out": "{\"count\": 5, \"prices_lakh\": [88.0, 108.6, 37.2, 93.6, 91.0], \"total_lakh\": 418.4}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,10,Kaveri Nagar,71.8\n1330,2,24,Station Road,63.2\n1540,3,12,Mango Garden,88.0\n1170,2,20,Lake View,64.0\n960,2,5,Mango Garden,55.2\n1500,3,21,Kaveri Nagar,99.7\n800,1,8,Mango Garden,45.3\n890,2,4,Lake View,64.3\n820,2,6,Station Road,41.8\n1380,2,20,Kaveri Nagar,86.1\n890,2,10,Lake View,61.1\n630,1,11,Kaveri Nagar,48.7\n1940,3,15,Kaveri Nagar,116.1\n1930,4,19,Lake View,123.1\n1170,2,6,Station Road,66.3\n1420,3,17,Kaveri Nagar,97.7\n570,1,11,Station Road,20.1\n1470,3,10,Lake View,90.9\n740,1,5,Station Road,44.7\n830,1,9,Lake View,58.1\n1650,3,12,Station Road,91.4\n1760,4,16,Kaveri Nagar,116.3\n1250,2,23,Mango Garden,65.0\n1220,3,24,Mango Garden,69.6\n1130,2,18,Kaveri Nagar,70.9\n720,1,19,Lake View,44.9\n720,1,8,Lake View,46.9\n670,1,4,Lake View,54.0\n1590,3,20,Kaveri Nagar,100.4\n1440,3,21,Mango Garden,81.7\n1790,3,22,Kaveri Nagar,111.6\n800,2,2,Mango Garden,50.6\n1790,3,5,Lake View,112.3\n1740,3,5,Lake View,112.6\n1380,2,5,Mango Garden,84.2\n780,2,23,Station Road,33.4\n1530,3,17,Kaveri Nagar,100.0\n1720,3,21,Lake View,102.6\n1650,3,20,Station Road,92.0\n1950,4,24,Kaveri Nagar,119.6\n1360,3,23,Lake View,80.7\n1370,2,24,Kaveri Nagar,83.3\n1460,3,7,Kaveri Nagar,96.2\n970,2,20,Lake View,58.0\n800,1,21,Lake View,43.0\n820,2,17,Kaveri Nagar,58.2\n840,2,15,Kaveri Nagar,58.5\n1640,3,16,Lake View,104.5\n1860,3,23,Kaveri Nagar,109.2\n1260,2,7,Station Road,76.6\n1290,2,12,Lake View,80.1\n900,1,24,Mango Garden,30.0\n1120,2,11,Kaveri Nagar,89.6\n990,2,13,Kaveri Nagar,68.1\n1920,4,25,Mango Garden,107.0\n"
+     }
+    },
+    {
+     "in": "{\"flats\": [{\"area_sqft\": 1980, \"bedrooms\": 4, \"age_years\": 9, \"locality\": \"Station Road\"}, {\"area_sqft\": 1660, \"bedrooms\": 3, \"age_years\": 13, \"locality\": \"Station Road\"}, {\"area_sqft\": 1660, \"bedrooms\": 3, \"age_years\": 16, \"locality\": \"Mango Garden\"}]}",
+     "out": "{\"count\": 3, \"prices_lakh\": [112.3, 89.0, 96.4], \"total_lakh\": 297.7}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n900,2,12,Kaveri Nagar,69.2\n1520,3,1,Kaveri Nagar,108.4\n570,1,12,Mango Garden,35.4\n860,2,18,Station Road,31.5\n1400,3,11,Lake View,92.4\n910,2,16,Kaveri Nagar,57.0\n710,1,3,Station Road,32.4\n1720,3,21,Mango Garden,91.1\n1620,3,9,Station Road,89.1\n1920,3,23,Mango Garden,107.5\n1170,2,4,Station Road,68.1\n1070,2,13,Kaveri Nagar,68.3\n560,1,11,Mango Garden,29.4\n1600,3,4,Station Road,89.4\n1630,3,8,Mango Garden,101.0\n880,2,14,Mango Garden,47.4\n1100,2,0,Kaveri Nagar,81.2\n1240,3,13,Lake View,81.1\n610,1,21,Kaveri Nagar,33.0\n1330,3,20,Lake View,81.7\n1670,3,14,Kaveri Nagar,108.2\n1820,4,20,Mango Garden,102.9\n650,2,22,Station Road,26.1\n1920,4,19,Lake View,122.3\n1380,2,20,Kaveri Nagar,91.5\n1420,3,12,Mango Garden,86.7\n600,1,11,Lake View,26.6\n1900,4,0,Station Road,112.7\n890,2,0,Lake View,65.8\n880,1,15,Station Road,38.9\n1950,4,10,Kaveri Nagar,128.4\n1600,3,22,Lake View,93.1\n1410,3,4,Lake View,100.5\n1250,3,3,Lake View,88.8\n1550,3,23,Station Road,75.6\n820,2,6,Lake View,55.4\n1280,3,2,Mango Garden,76.9\n1820,3,25,Kaveri Nagar,111.7\n620,1,1,Lake View,43.9\n1400,3,5,Station Road,76.0\n990,2,19,Station Road,42.0\n1580,3,3,Kaveri Nagar,104.0\n880,1,22,Mango Garden,49.2\n1430,3,24,Mango Garden,76.7\n1840,4,6,Mango Garden,114.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A list of dicts becomes a table with one row per flat; one predict call prices them all: {\"count\": 3, \"prices_lakh\": [71.5, 74.9, 129.8], \"total_lakh\": 276.2}"
+    },
+    {
+     "test": 1,
+     "why": "A list of dicts becomes a table with one row per flat; one predict call prices them all: {\"count\": 2, \"prices_lakh\": [52.4, 48.8], \"total_lakh\": 101.2}"
+    },
+    {
+     "test": 2,
+     "why": "A list of dicts becomes a table with one row per flat; one predict call prices them all: {\"count\": 4, \"prices_lakh\": [82.8, 43.1, 120.4, 78.0], \"total_lakh\": 324.3}"
+    }
+   ],
+   "hints": {
+    "idea": "Batch requests save time: one request and one predict call for many rows, instead of one request per flat.",
+    "approach": "pd.DataFrame(list_of_dicts) has one row per dict. model.predict gives a numpy array; .sum() adds it.",
+    "outline": "rows = pd.DataFrame(request[\"flats\"])[cols]; prices = model.predict(rows); build the dict with len(rows), the rounded list and the rounded total; json.dumps."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the pipeline on all rows of flats.csv.",
+     "Read the batch request; request[\"flats\"] is a list of dicts.",
+     "Turn the list into one DataFrame with the columns cols and predict once.",
+     "Round each price for the list, add the unrounded prices for the total, and print json.dumps."
+    ],
+    "why": "predict works on a whole table at once, so a batch endpoint costs about the same as one row. Sum before rounding so the total is not off by the rounding of every row."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\n\nrequest = json.loads(input())\nrows = pd.DataFrame(request[\"flats\"])[cols]\nprices = model.predict(rows)\nresponse = {\"count\": len(rows), \"prices_lakh\": [round(float(p), 1) for p in prices], \"total_lakh\": round(float(prices.sum()), 1)}\nprint(json.dumps(response))\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\n\nrequest = json.loads(input())\n# one table from request[\"flats\"], one predict call\nprint(json.dumps({\"count\": 0, \"prices_lakh\": [], \"total_lakh\": 0.0}))\n"
+   },
+   "mistake": {
+    "text": "Calling model.predict once per flat in a loop.",
+    "why": "It works but is slow for big batches; one call on the whole table is the same answer and much faster."
+   }
+  },
+  {
+   "id": "ml-19-2-q7",
+   "display": "19.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "200 or 422",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit this model on all rows: Pipeline([(\"prep\", ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")), (\"lin\", LinearRegression())]) with X = the columns area_sqft, bedrooms, age_years, locality and y = price_lakh.\nThe input has several requests, one JSON line each (read them all with sys.stdin.read().splitlines()). Check each request's four fields in the order area_sqft, bedrooms, age_years, locality and collect errors: missing: <col> (absent or null), not a number: <col> (a number field that is not an int or float, or is a bool) and unknown locality: <text> (not in the file).\nFor each request print one line: 422 <json.dumps({\"errors\": [...]})> if there are errors, else 200 <json.dumps({\"price_lakh\": round(price, 1)})>. Last line: ok <how many 200> refused <how many 422>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,14,Mango Garden,38.6\n1880,3,2,Station Road,117.2\n1240,2,21,Lake View,79.9\n670,2,0,Kaveri Nagar,57.9\n740,1,8,Station Road,38.5\n1220,2,4,Kaveri Nagar,85.3\n1500,3,15,Kaveri Nagar,100.8\n680,1,6,Mango Garden,34.8\n900,1,2,Kaveri Nagar,70.1\n1700,3,3,Mango Garden,105.8\n1590,3,13,Kaveri Nagar,104.2\n880,2,14,Station Road,44.9\n770,2,2,Station Road,37.4\n720,2,4,Kaveri Nagar,59.5\n1350,3,22,Lake View,78.5\n850,1,21,Station Road,37.0\n1540,3,16,Kaveri Nagar,101.8\n1550,3,7,Lake View,99.7\n1100,3,3,Lake View,74.7\n840,2,25,Lake View,46.7\n1220,2,19,Station Road,64.5\n570,1,15,Station Road,21.8\n1190,2,23,Lake View,73.6\n750,1,8,Kaveri Nagar,54.1\n610,1,10,Station Road,25.8\n1050,2,15,Mango Garden,57.1\n1980,4,4,Station Road,123.6\n1360,2,15,Kaveri Nagar,84.3\n1470,3,17,Kaveri Nagar,96.2\n1910,4,23,Lake View,121.4\n1910,4,2,Lake View,123.0\n820,1,1,Station Road,43.3\n1800,3,13,Station Road,100.8\n1020,2,0,Kaveri Nagar,75.7\n1080,2,6,Station Road,60.0\n620,2,0,Lake View,54.4\n790,2,15,Station Road,37.7\n770,1,14,Mango Garden,42.3\n1510,3,18,Station Road,88.2\n1180,2,22,Lake View,74.8\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 1170, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1650, \"bedrooms\": 3, \"age_years\": 5, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": \"1,200\", \"bedrooms\": 2, \"age_years\": 4, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Hill Top\"}\n{\"area_sqft\": 760, \"bedrooms\": 1, \"age_years\": 21, \"locality\": \"Mango Garden\"}",
+     "out": "200 {\"price_lakh\": 83.1}\n200 {\"price_lakh\": 101.2}\n422 {\"errors\": [\"not a number: area_sqft\"]}\n422 {\"errors\": [\"unknown locality: Hill Top\"]}\n200 {\"price_lakh\": 36.1}\nok 3 refused 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,14,Mango Garden,38.6\n1880,3,2,Station Road,117.2\n1240,2,21,Lake View,79.9\n670,2,0,Kaveri Nagar,57.9\n740,1,8,Station Road,38.5\n1220,2,4,Kaveri Nagar,85.3\n1500,3,15,Kaveri Nagar,100.8\n680,1,6,Mango Garden,34.8\n900,1,2,Kaveri Nagar,70.1\n1700,3,3,Mango Garden,105.8\n1590,3,13,Kaveri Nagar,104.2\n880,2,14,Station Road,44.9\n770,2,2,Station Road,37.4\n720,2,4,Kaveri Nagar,59.5\n1350,3,22,Lake View,78.5\n850,1,21,Station Road,37.0\n1540,3,16,Kaveri Nagar,101.8\n1550,3,7,Lake View,99.7\n1100,3,3,Lake View,74.7\n840,2,25,Lake View,46.7\n1220,2,19,Station Road,64.5\n570,1,15,Station Road,21.8\n1190,2,23,Lake View,73.6\n750,1,8,Kaveri Nagar,54.1\n610,1,10,Station Road,25.8\n1050,2,15,Mango Garden,57.1\n1980,4,4,Station Road,123.6\n1360,2,15,Kaveri Nagar,84.3\n1470,3,17,Kaveri Nagar,96.2\n1910,4,23,Lake View,121.4\n1910,4,2,Lake View,123.0\n820,1,1,Station Road,43.3\n1800,3,13,Station Road,100.8\n1020,2,0,Kaveri Nagar,75.7\n1080,2,6,Station Road,60.0\n620,2,0,Lake View,54.4\n790,2,15,Station Road,37.7\n770,1,14,Mango Garden,42.3\n1510,3,18,Station Road,88.2\n1180,2,22,Lake View,74.8\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1500, \"bedrooms\": 3, \"age_years\": 7, \"locality\": \"Mango Garden\", \"note\": \"corner flat\"}\n{\"area_sqft\": 1460, \"bedrooms\": 3, \"age_years\": 23, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 710, \"bedrooms\": 1, \"age_years\": 13, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1570, \"bedrooms\": 3, \"age_years\": 3, \"locality\": \"Lake View\"}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Hill Top\"}",
+     "out": "200 {\"price_lakh\": 94.1}\n200 {\"price_lakh\": 95.3}\n200 {\"price_lakh\": 31.9}\n200 {\"price_lakh\": 104.5}\n422 {\"errors\": [\"unknown locality: Hill Top\"]}\nok 4 refused 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,1,6,Mango Garden,41.5\n1870,3,21,Lake View,114.4\n1880,4,14,Station Road,109.3\n1530,3,1,Station Road,87.0\n830,2,18,Lake View,51.8\n1910,4,22,Lake View,122.9\n900,2,4,Lake View,60.1\n810,2,20,Mango Garden,40.7\n1270,2,17,Kaveri Nagar,85.1\n1510,3,25,Mango Garden,84.2\n1450,3,24,Kaveri Nagar,98.3\n1400,3,0,Station Road,84.9\n760,2,15,Station Road,39.3\n1120,2,2,Kaveri Nagar,82.6\n1240,2,17,Mango Garden,71.2\n1370,3,20,Mango Garden,77.1\n1250,3,8,Kaveri Nagar,87.1\n560,1,8,Kaveri Nagar,46.7\n740,1,16,Station Road,30.0\n1720,3,5,Lake View,112.3\n1520,3,15,Station Road,79.1\n610,1,13,Mango Garden,33.6\n740,1,10,Station Road,30.3\n930,2,14,Lake View,56.7\n970,2,25,Station Road,40.2\n1790,3,16,Lake View,107.9\n1750,3,9,Station Road,106.0\n1850,4,21,Mango Garden,111.2\n1570,3,19,Lake View,93.8\n930,2,8,Mango Garden,55.3\n570,1,10,Mango Garden,40.2\n1670,3,20,Station Road,83.6\n1690,3,3,Station Road,111.2\n840,2,20,Mango Garden,44.3\n1040,2,4,Kaveri Nagar,71.7\n740,1,7,Mango Garden,45.4\n1500,3,3,Station Road,91.0\n1330,3,19,Station Road,75.6\n840,1,23,Kaveri Nagar,54.3\n1040,2,16,Station Road,59.0\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1970, \"bedrooms\": 4, \"age_years\": 5, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1230, \"bedrooms\": 2, \"age_years\": 16, \"locality\": \"Kaveri Nagar\"}\n{\"bedrooms\": \"3\", \"age_years\": null, \"locality\": \"lake view\"}\n{\"area_sqft\": 1500, \"bedrooms\": 3, \"age_years\": 7, \"locality\": \"Mango Garden\", \"note\": \"corner flat\"}\n{\"area_sqft\": 850, \"bedrooms\": 2, \"age_years\": 21, \"locality\": \"Lake View\"}",
+     "out": "200 {\"price_lakh\": 123.6}\n200 {\"price_lakh\": 80.9}\n422 {\"errors\": [\"missing: area_sqft\", \"not a number: bedrooms\", \"missing: age_years\", \"unknown locality: lake view\"]}\n200 {\"price_lakh\": 93.0}\n200 {\"price_lakh\": 52.7}\nok 4 refused 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,3,23,Lake View,117.7\n1050,2,12,Mango Garden,62.7\n760,1,16,Mango Garden,41.7\n1880,4,8,Mango Garden,117.1\n1920,4,9,Mango Garden,122.1\n1840,3,7,Station Road,113.1\n790,2,2,Lake View,62.3\n1330,2,7,Mango Garden,79.5\n1090,2,19,Kaveri Nagar,74.2\n1740,3,3,Lake View,115.9\n900,1,5,Station Road,47.4\n1130,2,23,Lake View,66.1\n1900,3,16,Kaveri Nagar,117.1\n1280,2,13,Lake View,84.2\n1300,3,18,Mango Garden,74.9\n1540,3,19,Lake View,91.4\n690,2,21,Mango Garden,38.0\n1220,3,3,Lake View,88.7\n1710,4,6,Kaveri Nagar,113.6\n1650,3,17,Station Road,87.0\n1880,4,4,Kaveri Nagar,126.0\n930,2,4,Mango Garden,61.3\n1310,3,2,Lake View,93.1\n1860,4,8,Station Road,114.3\n840,2,16,Lake View,50.9\n1020,2,11,Lake View,64.1\n900,2,9,Mango Garden,54.9\n1450,3,16,Lake View,91.9\n1050,2,14,Station Road,50.2\n590,1,24,Station Road,26.3\n1180,2,14,Mango Garden,68.8\n1740,4,24,Kaveri Nagar,116.7\n1950,4,18,Mango Garden,116.1\n1770,3,21,Station Road,90.1\n1580,3,3,Mango Garden,95.4\n1840,4,20,Mango Garden,105.4\n1850,3,1,Lake View,121.4\n1630,3,10,Kaveri Nagar,113.1\n1700,3,7,Kaveri Nagar,117.4\n1250,3,3,Station Road,74.7\n990,2,16,Station Road,42.8\n1500,3,12,Mango Garden,88.2\n1360,2,21,Kaveri Nagar,85.9\n1680,3,5,Kaveri Nagar,116.7\n1230,2,21,Lake View,74.7\n1290,3,11,Lake View,91.7\n1260,3,3,Kaveri Nagar,95.4\n560,1,15,Lake View,36.2\n610,2,17,Mango Garden,32.8\n890,2,16,Kaveri Nagar,58.8\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 750, \"bedrooms\": 1, \"age_years\": 23, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1240, \"bedrooms\": 2, \"age_years\": 24, \"locality\": \"Station Road\"}\n{\"bedrooms\": \"3\", \"age_years\": null, \"locality\": \"lake view\"}\n{\"area_sqft\": 1100, \"bedrooms\": 2, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1710, \"bedrooms\": 3, \"age_years\": 5, \"locality\": \"Mango Garden\"}",
+     "out": "200 {\"price_lakh\": 43.3}\n200 {\"price_lakh\": 60.2}\n422 {\"errors\": [\"missing: area_sqft\", \"not a number: bedrooms\", \"missing: age_years\", \"unknown locality: lake view\"]}\n422 {\"errors\": [\"missing: age_years\"]}\n200 {\"price_lakh\": 104.2}\nok 3 refused 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,14,Lake View,58.4\n1270,2,5,Station Road,70.4\n1670,3,22,Lake View,94.1\n1770,3,20,Station Road,95.4\n660,1,4,Lake View,53.6\n1590,3,8,Mango Garden,96.5\n880,2,17,Lake View,57.7\n620,1,4,Station Road,34.9\n960,2,12,Station Road,52.8\n1380,3,18,Mango Garden,69.8\n1940,3,13,Kaveri Nagar,128.8\n1040,2,24,Lake View,63.0\n600,1,7,Lake View,46.5\n570,1,3,Kaveri Nagar,45.1\n1050,2,10,Lake View,69.4\n750,1,12,Lake View,45.8\n830,2,1,Kaveri Nagar,58.7\n670,1,19,Kaveri Nagar,47.8\n1220,2,7,Station Road,71.9\n1320,2,15,Mango Garden,74.2\n1760,4,20,Mango Garden,98.2\n1530,3,5,Mango Garden,93.8\n1340,2,4,Lake View,90.7\n780,1,22,Lake View,44.7\n810,2,0,Lake View,63.2\n990,2,10,Mango Garden,60.6\n1930,4,8,Kaveri Nagar,128.1\n1360,3,0,Lake View,97.2\n1410,2,6,Kaveri Nagar,93.7\n560,1,10,Kaveri Nagar,41.6\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1500, \"bedrooms\": 3, \"age_years\": 7, \"locality\": \"Mango Garden\", \"note\": \"corner flat\"}\n{\"area_sqft\": 970, \"bedrooms\": 2, \"age_years\": 1, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1100, \"bedrooms\": 2, \"locality\": \"Lake View\"}\n{\"area_sqft\": 890, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Station Road\"}\n{\"area_sqft\": 990, \"bedrooms\": 2, \"age_years\": 8, \"locality\": \"Lake View\"}",
+     "out": "200 {\"price_lakh\": 90.5}\n200 {\"price_lakh\": 60.2}\n422 {\"errors\": [\"missing: age_years\"]}\n200 {\"price_lakh\": 50.8}\n200 {\"price_lakh\": 65.5}\nok 4 refused 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1450,3,17,Lake View,88.0\n620,1,24,Kaveri Nagar,39.3\n1440,3,17,Mango Garden,79.1\n1000,2,10,Mango Garden,60.6\n870,2,14,Kaveri Nagar,64.7\n1380,2,24,Mango Garden,68.6\n1090,2,18,Mango Garden,54.7\n600,1,3,Lake View,44.4\n660,1,19,Kaveri Nagar,42.5\n1580,3,14,Lake View,105.3\n1740,4,7,Kaveri Nagar,123.7\n1550,3,2,Lake View,99.7\n950,2,10,Mango Garden,55.2\n1710,3,18,Station Road,98.3\n1490,3,10,Mango Garden,88.6\n930,2,17,Station Road,46.8\n970,1,24,Lake View,49.7\n1730,3,4,Station Road,108.1\n1810,3,25,Kaveri Nagar,121.6\n1130,2,4,Mango Garden,70.4\n1710,3,6,Lake View,113.4\n1950,4,7,Mango Garden,127.5\n1460,3,24,Station Road,71.8\n870,1,12,Kaveri Nagar,62.8\n1530,3,20,Kaveri Nagar,99.1\n1650,3,19,Station Road,86.9\n1330,2,8,Station Road,80.6\n1630,3,9,Kaveri Nagar,112.6\n1080,2,16,Kaveri Nagar,66.7\n860,2,12,Station Road,43.5\n1160,2,11,Station Road,64.1\n1720,3,13,Mango Garden,102.5\n1500,3,15,Lake View,91.5\n860,1,14,Mango Garden,40.8\n880,2,14,Station Road,44.7\n640,1,23,Kaveri Nagar,43.9\n1550,3,24,Mango Garden,82.3\n1390,3,8,Station Road,74.2\n1420,3,23,Lake View,85.4\n1130,2,16,Station Road,64.0\n820,2,4,Lake View,61.5\n1970,4,19,Station Road,110.5\n840,1,5,Mango Garden,45.2\n1740,3,11,Lake View,111.4\n2000,4,0,Kaveri Nagar,128.4\n"
+     }
+    },
+    {
+     "in": "{\"bedrooms\": \"3\", \"age_years\": null, \"locality\": \"lake view\"}\n{\"area_sqft\": 1820, \"bedrooms\": 4, \"age_years\": 14, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1500, \"bedrooms\": 3, \"age_years\": 7, \"locality\": \"Mango Garden\", \"note\": \"corner flat\"}\n{\"area_sqft\": 1450, \"bedrooms\": 3, \"age_years\": 4, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1470, \"bedrooms\": 3, \"age_years\": 22, \"locality\": \"Kaveri Nagar\"}",
+     "out": "422 {\"errors\": [\"missing: area_sqft\", \"not a number: bedrooms\", \"missing: age_years\", \"unknown locality: lake view\"]}\n200 {\"price_lakh\": 119.7}\n200 {\"price_lakh\": 90.3}\n200 {\"price_lakh\": 83.1}\n200 {\"price_lakh\": 94.6}\nok 4 refused 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,7,Kaveri Nagar,81.1\n840,1,25,Station Road,33.2\n1780,3,7,Station Road,102.1\n1260,3,0,Station Road,68.1\n890,2,21,Lake View,57.8\n1340,3,18,Kaveri Nagar,93.1\n710,1,20,Station Road,32.1\n840,1,9,Kaveri Nagar,62.1\n880,2,22,Mango Garden,44.1\n1110,2,13,Kaveri Nagar,71.8\n1420,3,21,Mango Garden,78.7\n1520,3,13,Station Road,84.7\n930,1,4,Kaveri Nagar,65.0\n1360,3,11,Mango Garden,79.6\n1410,3,13,Kaveri Nagar,92.8\n1360,3,14,Station Road,74.2\n650,2,15,Station Road,25.3\n1530,3,23,Kaveri Nagar,97.3\n1460,3,22,Station Road,73.8\n1840,4,2,Kaveri Nagar,125.2\n840,1,10,Mango Garden,49.4\n1270,3,16,Station Road,77.0\n1980,4,25,Mango Garden,112.9\n930,2,11,Lake View,65.0\n1430,3,1,Kaveri Nagar,108.0\n1740,3,5,Station Road,96.6\n1460,3,24,Station Road,74.7\n1330,3,24,Kaveri Nagar,84.3\n1060,2,12,Station Road,58.5\n1220,2,5,Mango Garden,68.4\n1630,3,0,Mango Garden,105.6\n1140,2,18,Kaveri Nagar,76.1\n1370,3,1,Kaveri Nagar,95.9\n710,1,11,Lake View,50.1\n1480,3,22,Station Road,75.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each line is checked first; only clean requests reach the model: 200 {\"price_lakh\": 83.1} | 200 {\"price_lakh\": 101.2} | 422 {\"errors\": [\"not a number: area_sqft\"]} | 422 {\"errors\": [\"unknown locality: Hill Top\"]} | 200 {\"price_lakh\": 36.1} | ok 3 refused 2"
+    },
+    {
+     "test": 1,
+     "why": "Each line is checked first; only clean requests reach the model: 200 {\"price_lakh\": 94.1} | 200 {\"price_lakh\": 95.3} | 200 {\"price_lakh\": 31.9} | 200 {\"price_lakh\": 104.5} | 422 {\"errors\": [\"unknown locality: Hill Top\"]} | ok 4 refused 1"
+    },
+    {
+     "test": 2,
+     "why": "Each line is checked first; only clean requests reach the model: 200 {\"price_lakh\": 123.6} | 200 {\"price_lakh\": 80.9} | 422 {\"errors\": [\"missing: area_sqft\", \"not a number: bedrooms\", \"missing: age_years\", \"unknown locality: lake view\"]} | 200 {\"price_lakh\": 93.0} | 200 {\"price_lakh\": 52.7} ..."
+    }
+   ],
+   "hints": {
+    "idea": "A status code tells the app what happened: 200 means here is your answer, 422 means your request was understood but its content is not usable.",
+    "approach": "Write a function problems(request) that returns the list of error messages. An empty list means 200.",
+    "outline": "for each line: request = json.loads(line); errors = problems(request); print 422 and the errors, or 200 and the price; count both; print the totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the pipeline and make the set of known localities.",
+     "Write problems(request): one message per missing field, wrong type or unknown locality.",
+     "Loop over the input lines and parse each with json.loads.",
+     "Print 422 with the errors, or 200 with the price from a one-row DataFrame.",
+     "Count the two kinds and print the totals."
+    ],
+    "why": "Validation before the model is what makes an API safe: a bad request gets a clear 422 message instead of a crash (500) or a silent wrong price."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\n\nknown = set(flats[\"locality\"])\n\n\ndef problems(request):\n    errors = []\n    for c in cols:\n        v = request.get(c)\n        if v is None:\n            errors.append(f\"missing: {c}\")\n        elif c == \"locality\":\n            if v not in known:\n                errors.append(f\"unknown locality: {v}\")\n        elif not isinstance(v, (int, float)) or isinstance(v, bool):\n            errors.append(f\"not a number: {c}\")\n    return errors\n\n\nok = refused = 0\nimport sys\n\nfor line in sys.stdin.read().splitlines():\n    request = json.loads(line)\n    errors = problems(request)\n    if errors:\n        refused += 1\n        print(422, json.dumps({\"errors\": errors}))\n    else:\n        ok += 1\n        price = float(model.predict(pd.DataFrame([request])[cols])[0])\n        print(200, json.dumps({\"price_lakh\": round(price, 1)}))\nprint(\"ok\", ok, \"refused\", refused)\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\nimport sys\n\nfor line in sys.stdin.read().splitlines():\n    request = json.loads(line)\n    # check the fields, then answer 200 or 422\n    print(200, json.dumps({\"price_lakh\": 0.0}))\n"
+   },
+   "mistake": {
+    "text": "Calling predict first and catching the crash as the error.",
+    "why": "Many bad inputs do not crash: an unknown locality or a lower-case name still gives a price. Check the fields yourself before predicting."
+   }
+  },
+  {
+   "id": "ml-19-2-q8",
+   "display": "19.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "An optional field",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe app may leave out age_years (the key is absent or null). Build num = [\"area_sqft\", \"bedrooms\", \"age_years\"] and cols = num + [\"locality\"]. Fit Pipeline([(\"prep\", ColumnTransformer([(\"num\", SimpleImputer(strategy=\"median\"), num), (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])])), (\"lin\", LinearRegression())]) on all rows (y = price_lakh).\nFirst print age filled with: <the imputer's median age, from statistics_>.\nThen for each input line (a JSON request): make the row pd.DataFrame([{c: request.get(c) for c in cols}]), turn the num columns into floats (None becomes NaN) and predict. Print json.dumps({\"price_lakh\": round(price, 1), \"filled\": [<the num columns that were NaN>]}).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,2,10,Station Road,70.4\n1910,4,24,Kaveri Nagar,120.8\n1920,3,22,Station Road,103.4\n670,1,25,Station Road,22.7\n1990,4,8,Kaveri Nagar,138.4\n1460,3,12,Mango Garden,79.9\n740,1,10,Mango Garden,45.9\n1890,4,20,Lake View,114.8\n620,1,4,Lake View,44.6\n1960,4,22,Kaveri Nagar,126.8\n1680,3,7,Station Road,97.3\n720,1,10,Station Road,26.6\n1650,3,8,Kaveri Nagar,108.5\n1450,2,12,Lake View,88.1\n1440,3,18,Lake View,90.5\n1670,3,2,Lake View,113.7\n1130,2,16,Mango Garden,59.1\n1940,3,0,Mango Garden,123.1\n1260,3,1,Mango Garden,80.0\n1940,4,0,Station Road,113.5\n1390,2,9,Mango Garden,74.8\n730,2,10,Mango Garden,43.5\n670,1,16,Lake View,36.3\n1610,3,3,Mango Garden,99.1\n700,1,2,Lake View,48.9\n1650,3,6,Lake View,115.9\n1110,2,22,Station Road,51.7\n1350,3,1,Lake View,93.0\n1650,3,0,Kaveri Nagar,111.9\n1300,3,7,Kaveri Nagar,92.1\n1510,3,9,Kaveri Nagar,109.8\n880,2,15,Kaveri Nagar,63.7\n1160,2,13,Mango Garden,69.6\n1180,2,19,Lake View,70.8\n1200,2,16,Mango Garden,54.5\n1210,3,0,Mango Garden,83.7\n1390,3,5,Lake View,95.0\n1270,2,13,Station Road,55.2\n1070,2,8,Mango Garden,64.1\n740,1,10,Station Road,33.0\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 1270, \"bedrooms\": 2, \"age_years\": 1, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1350, \"bedrooms\": 3, \"age_years\": null, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1850, \"bedrooms\": 4, \"age_years\": 10, \"locality\": \"Lake View\"}",
+     "out": "age filled with: 10.0\n{\"price_lakh\": 91.3, \"filled\": []}\n{\"price_lakh\": 74.5, \"filled\": [\"age_years\"]}\n{\"price_lakh\": 121.6, \"filled\": []}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,2,10,Station Road,70.4\n1910,4,24,Kaveri Nagar,120.8\n1920,3,22,Station Road,103.4\n670,1,25,Station Road,22.7\n1990,4,8,Kaveri Nagar,138.4\n1460,3,12,Mango Garden,79.9\n740,1,10,Mango Garden,45.9\n1890,4,20,Lake View,114.8\n620,1,4,Lake View,44.6\n1960,4,22,Kaveri Nagar,126.8\n1680,3,7,Station Road,97.3\n720,1,10,Station Road,26.6\n1650,3,8,Kaveri Nagar,108.5\n1450,2,12,Lake View,88.1\n1440,3,18,Lake View,90.5\n1670,3,2,Lake View,113.7\n1130,2,16,Mango Garden,59.1\n1940,3,0,Mango Garden,123.1\n1260,3,1,Mango Garden,80.0\n1940,4,0,Station Road,113.5\n1390,2,9,Mango Garden,74.8\n730,2,10,Mango Garden,43.5\n670,1,16,Lake View,36.3\n1610,3,3,Mango Garden,99.1\n700,1,2,Lake View,48.9\n1650,3,6,Lake View,115.9\n1110,2,22,Station Road,51.7\n1350,3,1,Lake View,93.0\n1650,3,0,Kaveri Nagar,111.9\n1300,3,7,Kaveri Nagar,92.1\n1510,3,9,Kaveri Nagar,109.8\n880,2,15,Kaveri Nagar,63.7\n1160,2,13,Mango Garden,69.6\n1180,2,19,Lake View,70.8\n1200,2,16,Mango Garden,54.5\n1210,3,0,Mango Garden,83.7\n1390,3,5,Lake View,95.0\n1270,2,13,Station Road,55.2\n1070,2,8,Mango Garden,64.1\n740,1,10,Station Road,33.0\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1910, \"bedrooms\": 4, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1530, \"bedrooms\": 3, \"age_years\": null, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1700, \"bedrooms\": 3, \"age_years\": 16, \"locality\": \"Mango Garden\"}",
+     "out": "age filled with: 10.0\n{\"price_lakh\": 111.9, \"filled\": [\"age_years\"]}\n{\"price_lakh\": 87.3, \"filled\": [\"age_years\"]}\n{\"price_lakh\": 96.4, \"filled\": []}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,6,Lake View,87.3\n1420,3,1,Lake View,96.8\n1110,3,8,Kaveri Nagar,79.6\n1920,4,22,Lake View,125.2\n1320,3,24,Lake View,76.2\n1240,2,18,Mango Garden,63.9\n1520,3,8,Kaveri Nagar,108.4\n1240,3,21,Lake View,80.4\n1700,4,8,Station Road,99.6\n1400,3,1,Lake View,98.4\n1990,4,18,Kaveri Nagar,130.3\n1980,4,5,Mango Garden,119.2\n1170,2,7,Kaveri Nagar,84.4\n730,1,13,Mango Garden,35.9\n1650,3,10,Lake View,113.2\n1230,2,1,Mango Garden,76.6\n630,1,15,Mango Garden,31.9\n1910,3,12,Kaveri Nagar,124.9\n1240,2,14,Kaveri Nagar,86.7\n960,2,17,Kaveri Nagar,63.9\n1280,2,23,Mango Garden,62.7\n920,2,7,Mango Garden,52.3\n1260,2,25,Kaveri Nagar,77.7\n1070,2,21,Kaveri Nagar,68.2\n570,1,0,Mango Garden,31.9\n1200,3,6,Mango Garden,76.2\n820,1,9,Mango Garden,45.2\n1890,4,5,Kaveri Nagar,121.7\n890,2,15,Mango Garden,49.9\n1190,3,14,Station Road,64.6\n920,1,13,Kaveri Nagar,60.9\n1300,3,24,Lake View,70.7\n560,1,23,Mango Garden,21.1\n1740,3,18,Lake View,106.5\n1770,3,2,Mango Garden,108.4\n1420,3,7,Station Road,83.1\n1770,3,9,Lake View,113.7\n950,2,24,Lake View,52.0\n1820,4,10,Mango Garden,107.0\n760,1,5,Lake View,47.2\n1410,3,3,Lake View,100.1\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1420, \"bedrooms\": 3, \"age_years\": 23, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 990, \"bedrooms\": 2, \"age_years\": 0, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1000, \"bedrooms\": 2, \"locality\": \"Kaveri Nagar\"}",
+     "out": "age filled with: 11.5\n{\"price_lakh\": 90.6, \"filled\": []}\n{\"price_lakh\": 72.8, \"filled\": []}\n{\"price_lakh\": 68.8, \"filled\": [\"age_years\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,2,9,Mango Garden,50.3\n1070,2,6,Lake View,67.5\n1510,3,2,Kaveri Nagar,112.2\n800,1,5,Mango Garden,51.5\n1670,4,24,Lake View,96.6\n1030,2,20,Mango Garden,68.0\n1360,3,21,Station Road,71.5\n1300,3,8,Kaveri Nagar,92.5\n1050,2,17,Station Road,45.3\n890,2,13,Lake View,57.0\n810,2,8,Lake View,48.1\n820,1,16,Kaveri Nagar,55.4\n1530,3,4,Lake View,94.8\n590,1,10,Kaveri Nagar,44.5\n670,1,9,Station Road,32.2\n1150,2,12,Station Road,60.3\n1380,3,17,Mango Garden,79.1\n1060,2,6,Lake View,69.0\n1860,3,10,Kaveri Nagar,118.2\n1150,2,15,Lake View,78.1\n1600,3,4,Mango Garden,102.5\n1200,2,1,Kaveri Nagar,82.0\n1190,3,20,Kaveri Nagar,74.7\n710,1,15,Lake View,41.8\n760,2,23,Mango Garden,38.5\n1810,3,8,Station Road,98.1\n980,2,6,Lake View,59.1\n600,1,7,Kaveri Nagar,45.7\n1660,3,19,Station Road,92.2\n1620,3,11,Kaveri Nagar,108.8\n1700,4,14,Station Road,96.4\n1890,4,24,Mango Garden,103.6\n1160,2,12,Station Road,52.8\n1890,4,7,Station Road,111.7\n1420,3,1,Station Road,78.2\n1550,3,11,Kaveri Nagar,103.7\n1400,3,13,Kaveri Nagar,89.1\n1390,3,2,Mango Garden,83.1\n750,2,12,Lake View,51.1\n1610,3,16,Mango Garden,94.8\n630,1,13,Mango Garden,26.4\n590,2,13,Station Road,18.7\n1260,3,14,Station Road,74.7\n1050,2,22,Kaveri Nagar,67.8\n1480,3,6,Lake View,96.8\n1890,4,20,Lake View,113.5\n560,1,25,Lake View,29.5\n1040,2,4,Kaveri Nagar,73.8\n1710,3,10,Kaveri Nagar,115.4\n780,1,2,Lake View,52.7\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1490, \"bedrooms\": 3, \"age_years\": null, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1840, \"bedrooms\": 4, \"age_years\": 14, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1240, \"bedrooms\": 2, \"age_years\": null, \"locality\": \"Lake View\"}",
+     "out": "age filled with: 9.0\n{\"price_lakh\": 96.5, \"filled\": [\"age_years\"]}\n{\"price_lakh\": 117.1, \"filled\": []}\n{\"price_lakh\": 80.4, \"filled\": [\"age_years\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,1,5,Station Road,44.9\n1150,3,17,Lake View,77.1\n1770,4,4,Station Road,102.9\n750,2,19,Mango Garden,41.9\n1850,4,13,Station Road,108.0\n1900,4,2,Mango Garden,112.9\n1780,3,0,Station Road,105.5\n1440,3,13,Station Road,76.1\n1770,3,24,Lake View,111.2\n660,1,24,Station Road,26.8\n1790,3,7,Lake View,112.3\n1820,3,6,Station Road,101.6\n1440,3,6,Station Road,74.8\n1610,3,10,Mango Garden,94.9\n1540,3,7,Mango Garden,94.9\n980,2,2,Mango Garden,59.5\n1450,3,11,Kaveri Nagar,98.7\n1990,4,25,Mango Garden,115.3\n1990,4,7,Kaveri Nagar,136.2\n1130,2,10,Station Road,61.7\n1010,2,22,Kaveri Nagar,73.3\n1930,4,2,Lake View,133.6\n1720,3,11,Station Road,102.7\n1580,3,10,Lake View,97.4\n1870,4,2,Kaveri Nagar,128.8\n730,1,9,Lake View,51.4\n1530,3,19,Mango Garden,83.6\n880,2,16,Lake View,49.4\n1120,2,8,Mango Garden,64.9\n1420,3,9,Lake View,90.4\n980,2,2,Station Road,58.9\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1660, \"bedrooms\": 3, \"age_years\": 0, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1110, \"bedrooms\": 2, \"age_years\": 13, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1430, \"bedrooms\": 3, \"age_years\": null, \"locality\": \"Station Road\"}",
+     "out": "age filled with: 10.0\n{\"price_lakh\": 108.2, \"filled\": []}\n{\"price_lakh\": 75.9, \"filled\": []}\n{\"price_lakh\": 78.7, \"filled\": [\"age_years\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n590,1,0,Lake View,36.7\n780,2,14,Station Road,36.2\n1510,3,9,Mango Garden,88.6\n780,2,11,Station Road,33.6\n1910,4,9,Station Road,116.4\n890,1,23,Kaveri Nagar,56.6\n1240,2,4,Lake View,79.7\n1410,3,14,Station Road,81.4\n700,1,7,Station Road,39.4\n590,1,11,Lake View,39.4\n930,2,21,Kaveri Nagar,63.7\n890,2,11,Kaveri Nagar,65.7\n1190,2,0,Lake View,85.1\n680,1,24,Station Road,25.4\n1700,3,2,Lake View,102.1\n1640,3,9,Mango Garden,97.7\n1280,2,9,Mango Garden,76.8\n760,2,8,Kaveri Nagar,57.2\n960,2,11,Lake View,66.1\n1670,3,2,Lake View,110.1\n1050,2,1,Kaveri Nagar,76.4\n1220,3,15,Kaveri Nagar,93.1\n1760,3,22,Station Road,88.2\n1840,4,19,Station Road,102.7\n980,2,10,Lake View,65.3\n1710,3,13,Lake View,106.2\n1050,2,1,Lake View,70.1\n580,1,14,Mango Garden,34.4\n1600,3,7,Lake View,99.4\n1700,3,23,Mango Garden,95.1\n900,1,4,Mango Garden,49.0\n570,1,1,Lake View,43.1\n1910,4,10,Station Road,107.7\n1310,2,22,Mango Garden,67.9\n900,2,15,Station Road,38.6\n700,1,21,Mango Garden,38.4\n890,2,10,Kaveri Nagar,59.2\n1820,4,7,Station Road,101.4\n1120,2,2,Lake View,73.6\n1470,3,0,Mango Garden,99.6\n1770,3,18,Kaveri Nagar,115.2\n1310,3,21,Station Road,68.9\n1550,3,13,Kaveri Nagar,102.5\n840,2,17,Station Road,38.4\n1780,4,9,Kaveri Nagar,122.7\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1560, \"bedrooms\": 3, \"age_years\": null, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1590, \"bedrooms\": 3, \"age_years\": 8, \"locality\": \"Lake View\"}\n{\"area_sqft\": 870, \"bedrooms\": 2, \"age_years\": null, \"locality\": \"Kaveri Nagar\"}",
+     "out": "age filled with: 10.0\n{\"price_lakh\": 108.7, \"filled\": [\"age_years\"]}\n{\"price_lakh\": 104.2, \"filled\": []}\n{\"price_lakh\": 68.2, \"filled\": [\"age_years\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n800,2,23,Mango Garden,44.8\n920,2,13,Station Road,47.0\n710,1,10,Lake View,52.0\n1640,3,9,Lake View,104.0\n1460,3,18,Station Road,83.4\n1060,2,1,Station Road,58.7\n1150,2,3,Station Road,65.4\n670,1,3,Mango Garden,44.8\n1720,3,10,Mango Garden,103.5\n1300,2,17,Mango Garden,64.9\n1470,3,1,Station Road,86.3\n1930,4,4,Lake View,128.8\n1770,3,5,Lake View,120.8\n710,2,10,Kaveri Nagar,66.8\n1450,3,12,Lake View,100.7\n1390,3,6,Mango Garden,84.2\n920,2,1,Station Road,57.2\n1680,4,12,Station Road,101.4\n1460,3,14,Kaveri Nagar,102.7\n1810,3,6,Lake View,114.5\n1290,3,23,Station Road,72.6\n910,2,21,Kaveri Nagar,58.7\n590,1,12,Lake View,34.5\n1190,2,22,Lake View,71.1\n1920,4,21,Station Road,104.9\n920,2,25,Station Road,50.2\n1850,3,14,Mango Garden,109.3\n1500,3,11,Station Road,81.7\n840,2,4,Mango Garden,48.8\n1500,3,5,Station Road,91.9\n880,2,15,Mango Garden,50.1\n880,1,3,Station Road,47.4\n1220,2,3,Kaveri Nagar,93.1\n1160,2,0,Station Road,63.7\n1760,4,9,Kaveri Nagar,119.7\n1420,3,12,Lake View,90.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The imputer learnt the median age from the training rows and fills it in when a request leaves age out: age filled with: 10.0 | {\"price_lakh\": 91.3, \"filled\": []} | {\"price_lakh\": 74.5, \"filled\": [\"age_years\"]} | {\"price_lakh\": 121.6, \"filled\": []}"
+    },
+    {
+     "test": 1,
+     "why": "The imputer learnt the median age from the training rows and fills it in when a request leaves age out: age filled with: 10.0 | {\"price_lakh\": 111.9, \"filled\": [\"age_years\"]} | {\"price_lakh\": 87.3, \"filled\": [\"age_years\"]} | {\"price_lakh\": 96.4, \"filled\": []}"
+    },
+    {
+     "test": 2,
+     "why": "The imputer learnt the median age from the training rows and fills it in when a request leaves age out: age filled with: 11.5 | {\"price_lakh\": 90.6, \"filled\": []} | {\"price_lakh\": 72.8, \"filled\": []} | {\"price_lakh\": 68.8, \"filled\": [\"age_years\"]}"
+    }
+   ],
+   "hints": {
+    "idea": "An optional field needs a default. The best default is learnt from the training data (the median), and the imputer inside the Pipeline remembers it.",
+    "approach": "request.get(c) gives None for a missing key. .astype(float) turns None into NaN, which SimpleImputer fills. statistics_ holds the medians in the order of num.",
+    "outline": "fit; print statistics_[2]; for each line: row from request.get, astype(float), filled = the NaN columns, predict, print json.dumps."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the ColumnTransformer with a median SimpleImputer for the numbers and one-hot for the locality, then the Pipeline.",
+     "Fit it on all rows and print the median age from statistics_.",
+     "For each request make a one-row DataFrame from request.get(c) for every column.",
+     "Convert the number columns to float so None becomes NaN, note which are NaN, predict and print the JSON."
+    ],
+    "why": "With the imputer inside the Pipeline, the API and the training use the very same fill value. The response tells the app which fields were filled in, so a person can judge the answer."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\nimport sys\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\nnum = [\"area_sqft\", \"bedrooms\", \"age_years\"]\ncols = num + [\"locality\"]\nprep = ColumnTransformer([\n    (\"num\", SimpleImputer(strategy=\"median\"), num),\n    (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n])\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\nage_median = model.named_steps[\"prep\"].named_transformers_[\"num\"].statistics_[2]\nprint(\"age filled with:\", age_median)\n\nfor line in sys.stdin.read().splitlines():\n    request = json.loads(line)\n    row = pd.DataFrame([{c: request.get(c) for c in cols}])\n    row[num] = row[num].astype(float)\n    filled = [c for c in num if pd.isna(row.loc[0, c])]\n    price = float(model.predict(row)[0])\n    print(json.dumps({\"price_lakh\": round(price, 1), \"filled\": filled}))\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\nimport sys\n\nflats = pd.read_csv(\"flats.csv\")\n# build and fit the pipeline with a median imputer\nprint(\"age filled with:\", 0.0)\nfor line in sys.stdin.read().splitlines():\n    request = json.loads(line)\n    print(json.dumps({\"price_lakh\": 0.0, \"filled\": []}))\n"
+   },
+   "mistake": {
+    "text": "Filling a missing age with 0.",
+    "why": "0 means a brand-new building, which raises the price. The training median is a neutral guess, and the response says it was filled."
+   }
+  },
+  {
+   "id": "ml-19-2-q9",
+   "display": "19.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A churn API with warnings",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 = left).\nnum = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"], cols = num + [\"plan\"]. Fit Pipeline([(\"prep\", ColumnTransformer([(\"num\", StandardScaler(), num), (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])), (\"logreg\", LogisticRegression())]) on all rows (y = churned).\nFor each input line (a JSON request), check num in order: missing: <col> (absent or null), not a number: <col> (not int or float, or a bool), negative: <col>; a good value outside the file's min to max adds the warning <col> outside <min> to <max>. Then, if plan is not one of the file's plans: plan must be prepaid or postpaid.\nWith errors print 422 <json.dumps({\"errors\": [...]})>. Else print 200 <json.dumps({\"churn_probability\": round(p, 3), \"will_leave\": p >= 0.5, \"warnings\": [...]})> (p from predict_proba). Last line: 200: <count> 422: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,749,12,0,postpaid,0\n7,969,22,0,prepaid,1\n61,549,24,1,prepaid,0\n14,269,51,1,postpaid,1\n62,1139,23,1,prepaid,0\n28,829,52,0,prepaid,1\n59,629,18,1,prepaid,0\n46,669,11,3,postpaid,1\n64,529,29,3,postpaid,0\n50,419,41,0,prepaid,0\n1,239,33,3,postpaid,1\n54,1019,20,2,prepaid,1\n55,1009,35,1,postpaid,0\n30,1049,22,2,postpaid,1\n56,909,3,1,postpaid,0\n28,919,48,1,prepaid,1\n43,429,54,0,prepaid,0\n18,1179,18,0,postpaid,0\n46,489,59,1,postpaid,0\n69,669,33,1,postpaid,0\n65,419,8,0,postpaid,0\n71,839,49,1,postpaid,0\n30,949,54,0,prepaid,0\n26,179,23,2,prepaid,1\n23,1149,11,0,prepaid,1\n6,699,33,0,prepaid,1\n8,1199,10,1,prepaid,1\n71,1029,18,0,prepaid,0\n29,779,43,1,prepaid,0\n23,829,46,1,postpaid,0\n71,799,48,1,postpaid,0\n69,229,24,3,postpaid,0\n23,199,53,1,postpaid,0\n18,1079,50,1,prepaid,1\n41,869,54,1,prepaid,1\n7,439,17,0,prepaid,0\n30,919,25,0,postpaid,0\n68,319,23,3,prepaid,0\n45,999,30,0,prepaid,0\n14,349,23,2,prepaid,0\n15,759,35,0,postpaid,0\n69,289,10,0,prepaid,0\n40,1099,39,0,prepaid,1\n72,519,9,1,prepaid,1\n70,419,60,0,postpaid,0\n10,199,8,0,postpaid,1\n12,489,55,2,postpaid,1\n64,649,43,3,postpaid,1\n13,609,29,0,prepaid,1\n66,669,27,0,prepaid,0\n59,529,39,0,postpaid,0\n50,739,23,2,prepaid,1\n48,929,9,1,postpaid,0\n72,659,43,0,postpaid,0\n13,249,1,2,postpaid,1\n53,719,18,1,prepaid,0\n12,499,40,0,prepaid,1\n14,939,15,1,prepaid,1\n53,1179,28,0,prepaid,0\n55,919,30,3,postpaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "{\"tenure_months\": 19, \"monthly_bill\": 989, \"data_gb\": 12, \"complaints\": 0, \"plan\": \"prepaid\"}\n{\"tenure_months\": 38, \"monthly_bill\": 269, \"data_gb\": 9, \"complaints\": 3, \"plan\": \"postpaid\"}\n{\"tenure_months\": 7, \"monthly_bill\": 399, \"data_gb\": 51, \"complaints\": 0, \"plan\": \"prepaid\"}\n{\"tenure_months\": 12, \"monthly_bill\": 499, \"data_gb\": 20, \"complaints\": -1, \"plan\": \"prepaid\"}\n{\"tenure_months\": 90, \"monthly_bill\": 939, \"data_gb\": 1, \"complaints\": 0, \"plan\": \"postpaid\"}\n{\"tenure_months\": 40, \"monthly_bill\": 650, \"data_gb\": 33, \"complaints\": true, \"plan\": \"Prepaid\"}",
+     "out": "200 {\"churn_probability\": 0.681, \"will_leave\": true, \"warnings\": []}\n200 {\"churn_probability\": 0.625, \"will_leave\": true, \"warnings\": []}\n200 {\"churn_probability\": 0.688, \"will_leave\": true, \"warnings\": []}\n422 {\"errors\": [\"negative: complaints\"]}\n200 {\"churn_probability\": 0.008, \"will_leave\": false, \"warnings\": [\"tenure_months outside 1 to 72\"]}\n422 {\"errors\": [\"not a number: complaints\", \"plan must be prepaid or postpaid\"]}\n200: 4 422: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,749,12,0,postpaid,0\n7,969,22,0,prepaid,1\n61,549,24,1,prepaid,0\n14,269,51,1,postpaid,1\n62,1139,23,1,prepaid,0\n28,829,52,0,prepaid,1\n59,629,18,1,prepaid,0\n46,669,11,3,postpaid,1\n64,529,29,3,postpaid,0\n50,419,41,0,prepaid,0\n1,239,33,3,postpaid,1\n54,1019,20,2,prepaid,1\n55,1009,35,1,postpaid,0\n30,1049,22,2,postpaid,1\n56,909,3,1,postpaid,0\n28,919,48,1,prepaid,1\n43,429,54,0,prepaid,0\n18,1179,18,0,postpaid,0\n46,489,59,1,postpaid,0\n69,669,33,1,postpaid,0\n65,419,8,0,postpaid,0\n71,839,49,1,postpaid,0\n30,949,54,0,prepaid,0\n26,179,23,2,prepaid,1\n23,1149,11,0,prepaid,1\n6,699,33,0,prepaid,1\n8,1199,10,1,prepaid,1\n71,1029,18,0,prepaid,0\n29,779,43,1,prepaid,0\n23,829,46,1,postpaid,0\n71,799,48,1,postpaid,0\n69,229,24,3,postpaid,0\n23,199,53,1,postpaid,0\n18,1079,50,1,prepaid,1\n41,869,54,1,prepaid,1\n7,439,17,0,prepaid,0\n30,919,25,0,postpaid,0\n68,319,23,3,prepaid,0\n45,999,30,0,prepaid,0\n14,349,23,2,prepaid,0\n15,759,35,0,postpaid,0\n69,289,10,0,prepaid,0\n40,1099,39,0,prepaid,1\n72,519,9,1,prepaid,1\n70,419,60,0,postpaid,0\n10,199,8,0,postpaid,1\n12,489,55,2,postpaid,1\n64,649,43,3,postpaid,1\n13,609,29,0,prepaid,1\n66,669,27,0,prepaid,0\n59,529,39,0,postpaid,0\n50,739,23,2,prepaid,1\n48,929,9,1,postpaid,0\n72,659,43,0,postpaid,0\n13,249,1,2,postpaid,1\n53,719,18,1,prepaid,0\n12,499,40,0,prepaid,1\n14,939,15,1,prepaid,1\n53,1179,28,0,prepaid,0\n55,919,30,3,postpaid,0\n"
+     }
+    },
+    {
+     "in": "{\"tenure_months\": 90, \"monthly_bill\": 969, \"data_gb\": 12, \"complaints\": 0, \"plan\": \"postpaid\"}\n{\"tenure_months\": 41, \"monthly_bill\": 299, \"data_gb\": 46, \"complaints\": 0, \"plan\": \"prepaid\"}\n{\"tenure_months\": 5, \"monthly_bill\": 799, \"complaints\": 2, \"plan\": \"gold\"}\n{\"tenure_months\": 35, \"monthly_bill\": 639, \"data_gb\": 32, \"complaints\": 3, \"plan\": \"postpaid\"}\n{\"tenure_months\": 40, \"monthly_bill\": 650, \"data_gb\": 33, \"complaints\": true, \"plan\": \"Prepaid\"}\n{\"tenure_months\": 48, \"monthly_bill\": 779, \"data_gb\": 32, \"complaints\": 2, \"plan\": \"prepaid\"}",
+     "out": "200 {\"churn_probability\": 0.04, \"will_leave\": false, \"warnings\": [\"tenure_months outside 4 to 72\"]}\n200 {\"churn_probability\": 0.109, \"will_leave\": false, \"warnings\": []}\n422 {\"errors\": [\"missing: data_gb\", \"plan must be prepaid or postpaid\"]}\n200 {\"churn_probability\": 0.735, \"will_leave\": true, \"warnings\": []}\n422 {\"errors\": [\"not a number: complaints\", \"plan must be prepaid or postpaid\"]}\n200 {\"churn_probability\": 0.595, \"will_leave\": true, \"warnings\": []}\n200: 4 422: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n67,269,8,5,prepaid,0\n4,279,30,0,postpaid,0\n63,1049,48,0,prepaid,0\n36,389,45,0,prepaid,0\n72,589,14,0,postpaid,0\n69,409,5,0,postpaid,0\n49,479,60,2,prepaid,1\n15,209,45,2,postpaid,0\n5,409,19,2,prepaid,1\n61,629,45,3,postpaid,0\n65,879,37,1,prepaid,0\n26,319,2,1,postpaid,0\n54,949,28,0,prepaid,1\n16,169,33,1,postpaid,0\n35,589,13,1,prepaid,1\n32,959,37,3,prepaid,1\n52,989,47,2,postpaid,1\n25,839,44,2,prepaid,1\n9,539,42,2,postpaid,1\n48,319,20,1,postpaid,0\n55,209,35,3,postpaid,1\n70,329,47,0,postpaid,0\n72,749,48,0,postpaid,0\n26,1109,49,0,prepaid,1\n38,1139,49,1,prepaid,1\n71,809,58,0,prepaid,0\n43,339,55,1,postpaid,1\n22,279,42,2,prepaid,0\n51,959,40,1,prepaid,1\n66,419,28,2,postpaid,0\n7,349,24,0,prepaid,1\n46,509,10,2,postpaid,0\n37,409,20,2,prepaid,0\n6,479,29,2,prepaid,1\n28,529,18,2,postpaid,1\n70,299,43,1,postpaid,0\n51,319,31,0,postpaid,0\n57,529,3,1,postpaid,0\n8,849,21,0,postpaid,1\n62,779,40,0,postpaid,0\n59,1179,39,1,prepaid,1\n22,1169,30,1,prepaid,1\n34,469,60,1,prepaid,0\n7,499,38,2,prepaid,1\n18,499,8,0,prepaid,1\n43,459,14,1,postpaid,0\n69,849,19,1,prepaid,0\n39,479,59,1,prepaid,0\n69,759,19,1,prepaid,0\n40,169,44,0,prepaid,0\n68,1049,19,2,prepaid,0\n61,809,47,1,prepaid,0\n11,379,1,1,postpaid,1\n56,179,7,1,prepaid,0\n25,669,59,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "{\"tenure_months\": 40, \"monthly_bill\": 650, \"data_gb\": 33, \"complaints\": true, \"plan\": \"Prepaid\"}\n{\"tenure_months\": 90, \"monthly_bill\": 339, \"data_gb\": 11, \"complaints\": 3, \"plan\": \"postpaid\"}\n{\"tenure_months\": 25, \"monthly_bill\": 179, \"data_gb\": 57, \"complaints\": 0, \"plan\": \"prepaid\"}\n{\"tenure_months\": 21, \"monthly_bill\": 589, \"data_gb\": 30, \"complaints\": 3, \"plan\": \"prepaid\"}\n{\"tenure_months\": 12, \"monthly_bill\": 499, \"data_gb\": 20, \"complaints\": -1, \"plan\": \"prepaid\"}\n{\"tenure_months\": 42, \"monthly_bill\": 249, \"data_gb\": 22, \"complaints\": 3, \"plan\": \"prepaid\"}",
+     "out": "422 {\"errors\": [\"not a number: complaints\", \"plan must be prepaid or postpaid\"]}\n200 {\"churn_probability\": 0.151, \"will_leave\": false, \"warnings\": [\"tenure_months outside 3 to 72\"]}\n200 {\"churn_probability\": 0.081, \"will_leave\": false, \"warnings\": []}\n200 {\"churn_probability\": 0.957, \"will_leave\": true, \"warnings\": []}\n422 {\"errors\": [\"negative: complaints\"]}\n200 {\"churn_probability\": 0.666, \"will_leave\": true, \"warnings\": []}\n200: 4 422: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n69,1019,27,0,prepaid,0\n67,179,17,1,postpaid,0\n72,689,50,2,postpaid,1\n18,999,52,2,postpaid,1\n38,1039,3,3,prepaid,1\n9,859,34,0,prepaid,1\n60,199,49,2,postpaid,0\n18,279,46,2,prepaid,1\n35,699,42,2,prepaid,1\n46,909,59,0,prepaid,0\n12,229,9,1,postpaid,1\n13,779,58,1,postpaid,0\n19,349,14,1,prepaid,0\n68,1159,44,1,prepaid,0\n36,939,10,2,postpaid,1\n25,1119,41,1,postpaid,1\n15,199,57,0,prepaid,0\n36,1089,39,2,prepaid,1\n43,569,60,0,postpaid,0\n46,229,56,1,prepaid,0\n30,499,34,4,postpaid,1\n3,739,11,0,postpaid,1\n18,379,29,1,prepaid,1\n36,169,21,0,prepaid,0\n71,719,51,1,prepaid,0\n31,819,42,1,prepaid,0\n9,399,48,0,prepaid,1\n48,599,50,0,prepaid,0\n35,1069,2,0,postpaid,1\n65,509,42,0,postpaid,0\n51,539,6,0,prepaid,0\n44,579,51,2,prepaid,1\n34,229,36,1,prepaid,0\n67,539,22,0,postpaid,0\n69,419,46,2,postpaid,1\n50,489,52,0,prepaid,0\n10,629,59,1,prepaid,1\n26,1179,17,0,prepaid,1\n47,1009,38,1,prepaid,1\n6,1039,13,0,prepaid,1\n14,309,28,0,prepaid,0\n39,159,10,0,postpaid,0\n7,759,46,1,postpaid,1\n20,1119,56,1,prepaid,1\n11,829,7,1,prepaid,1\n27,179,45,0,postpaid,0\n45,599,20,1,postpaid,0\n26,349,51,1,prepaid,0\n25,1079,27,1,prepaid,1\n62,489,2,1,prepaid,0\n30,609,52,1,prepaid,1\n6,1139,8,1,prepaid,1\n20,639,13,1,prepaid,1\n19,859,7,2,postpaid,1\n58,569,56,1,prepaid,0\n42,559,22,2,prepaid,1\n41,979,2,0,prepaid,1\n31,409,17,1,prepaid,0\n44,969,12,0,prepaid,1\n24,539,21,1,prepaid,0\n7,379,50,0,prepaid,1\n28,379,20,1,prepaid,0\n70,1049,45,3,postpaid,0\n28,1109,7,1,prepaid,1\n69,209,13,1,postpaid,0\n64,599,6,0,prepaid,0\n32,989,59,0,prepaid,0\n12,429,3,0,prepaid,0\n16,979,23,2,prepaid,1\n60,299,22,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "{\"tenure_months\": 51, \"monthly_bill\": 589, \"data_gb\": 39, \"complaints\": 2, \"plan\": \"prepaid\"}\n{\"tenure_months\": 47, \"monthly_bill\": 699, \"data_gb\": 6, \"complaints\": 1, \"plan\": \"prepaid\"}\n{\"tenure_months\": 5, \"monthly_bill\": 799, \"complaints\": 2, \"plan\": \"gold\"}\n{\"tenure_months\": 56, \"monthly_bill\": 699, \"data_gb\": 58, \"complaints\": 0, \"plan\": \"prepaid\"}\n{\"tenure_months\": 90, \"monthly_bill\": 239, \"data_gb\": 59, \"complaints\": 0, \"plan\": \"postpaid\"}\n{\"tenure_months\": 30, \"monthly_bill\": \"high\", \"data_gb\": 8, \"complaints\": 0, \"plan\": \"postpaid\"}",
+     "out": "200 {\"churn_probability\": 0.475, \"will_leave\": false, \"warnings\": []}\n200 {\"churn_probability\": 0.238, \"will_leave\": false, \"warnings\": []}\n422 {\"errors\": [\"missing: data_gb\", \"plan must be prepaid or postpaid\"]}\n200 {\"churn_probability\": 0.264, \"will_leave\": false, \"warnings\": []}\n200 {\"churn_probability\": 0.01, \"will_leave\": false, \"warnings\": [\"tenure_months outside 1 to 70\"]}\n422 {\"errors\": [\"not a number: monthly_bill\"]}\n200: 4 422: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n63,799,55,3,prepaid,1\n45,979,10,1,prepaid,1\n38,799,57,1,postpaid,1\n47,329,30,3,prepaid,0\n63,629,58,2,postpaid,1\n24,419,26,1,postpaid,0\n12,949,60,1,postpaid,1\n61,799,44,2,postpaid,1\n52,289,43,1,prepaid,0\n10,689,30,0,prepaid,1\n26,1149,43,0,prepaid,1\n59,629,48,2,prepaid,1\n33,329,3,0,prepaid,0\n54,219,22,1,prepaid,0\n23,359,4,0,postpaid,0\n4,929,41,2,prepaid,1\n4,999,4,0,prepaid,1\n27,689,32,2,prepaid,1\n70,1159,30,3,prepaid,1\n7,1159,39,1,postpaid,1\n51,499,22,2,prepaid,0\n14,629,53,1,postpaid,1\n17,269,20,2,prepaid,0\n1,1139,2,4,prepaid,1\n67,1099,48,0,prepaid,0\n61,619,56,0,prepaid,0\n18,839,6,1,prepaid,1\n40,269,45,3,prepaid,0\n16,769,36,0,prepaid,1\n69,299,50,0,prepaid,0\n21,209,9,2,prepaid,1\n48,999,8,1,postpaid,1\n56,1139,44,0,prepaid,0\n35,719,11,1,postpaid,0\n28,1159,4,0,prepaid,0\n20,839,46,1,prepaid,1\n39,569,31,0,postpaid,0\n2,749,17,0,prepaid,1\n31,669,24,0,prepaid,0\n30,349,41,0,postpaid,0\n23,359,5,0,postpaid,1\n35,589,7,0,prepaid,0\n55,299,26,1,prepaid,0\n59,449,17,1,postpaid,0\n15,179,30,1,prepaid,1\n7,1069,3,0,prepaid,1\n49,939,54,3,prepaid,1\n41,1109,12,1,prepaid,1\n38,569,56,0,prepaid,1\n68,869,45,2,prepaid,0\n"
+     }
+    },
+    {
+     "in": "{\"tenure_months\": 62, \"monthly_bill\": 1169, \"data_gb\": 55, \"complaints\": 0, \"plan\": \"postpaid\"}\n{\"tenure_months\": 54, \"monthly_bill\": 1179, \"data_gb\": 17, \"complaints\": 3, \"plan\": \"prepaid\"}\n{\"tenure_months\": 120, \"monthly_bill\": 1149, \"data_gb\": 40, \"complaints\": 2, \"plan\": \"postpaid\"}\n{\"tenure_months\": 5, \"monthly_bill\": 799, \"complaints\": 2, \"plan\": \"gold\"}\n{\"tenure_months\": 31, \"monthly_bill\": 949, \"data_gb\": 8, \"complaints\": 0, \"plan\": \"postpaid\"}\n{\"tenure_months\": 12, \"monthly_bill\": 499, \"data_gb\": 20, \"complaints\": -1, \"plan\": \"prepaid\"}",
+     "out": "200 {\"churn_probability\": 0.077, \"will_leave\": false, \"warnings\": []}\n200 {\"churn_probability\": 0.845, \"will_leave\": true, \"warnings\": []}\n200 {\"churn_probability\": 0.018, \"will_leave\": false, \"warnings\": [\"tenure_months outside 1 to 72\"]}\n422 {\"errors\": [\"missing: data_gb\", \"plan must be prepaid or postpaid\"]}\n200 {\"churn_probability\": 0.432, \"will_leave\": false, \"warnings\": []}\n422 {\"errors\": [\"negative: complaints\"]}\n200: 4 422: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n71,799,43,1,prepaid,0\n72,859,27,0,postpaid,0\n1,649,47,0,prepaid,1\n10,859,23,0,postpaid,0\n64,249,40,2,prepaid,1\n11,439,50,0,postpaid,1\n46,489,13,1,prepaid,1\n55,1109,29,1,prepaid,0\n29,749,36,1,prepaid,1\n38,519,9,0,prepaid,1\n48,199,11,3,postpaid,1\n64,199,13,1,prepaid,0\n71,799,15,0,postpaid,1\n12,959,27,2,postpaid,1\n31,689,9,0,postpaid,1\n31,259,17,0,prepaid,0\n65,669,18,1,prepaid,0\n61,189,1,1,prepaid,0\n28,1049,45,0,prepaid,0\n24,919,48,0,prepaid,1\n44,529,29,0,postpaid,0\n25,719,41,0,postpaid,0\n41,449,25,0,postpaid,0\n70,149,3,0,prepaid,0\n11,1079,38,1,postpaid,1\n3,319,59,0,prepaid,1\n8,989,51,1,prepaid,1\n9,449,28,2,prepaid,1\n40,999,8,2,postpaid,1\n1,779,11,0,postpaid,1\n10,679,40,0,postpaid,0\n7,999,49,0,prepaid,1\n51,789,3,1,prepaid,1\n50,1029,20,2,prepaid,0\n32,299,2,1,prepaid,1\n41,1099,29,2,prepaid,1\n18,1179,15,0,postpaid,0\n72,159,37,0,prepaid,0\n58,999,36,0,prepaid,1\n14,379,49,0,prepaid,0\n65,389,34,1,prepaid,0\n22,359,45,1,prepaid,1\n8,1069,29,2,prepaid,1\n53,309,29,0,postpaid,0\n67,949,4,0,prepaid,0\n38,579,54,2,postpaid,0\n18,649,36,1,prepaid,0\n41,599,50,0,postpaid,0\n72,1069,27,2,postpaid,0\n36,599,57,1,postpaid,1\n71,649,49,0,prepaid,0\n39,289,42,0,prepaid,0\n29,729,38,1,prepaid,1\n59,239,37,0,postpaid,0\n19,1189,54,0,prepaid,1\n71,379,18,1,prepaid,0\n64,659,4,0,postpaid,0\n32,309,21,1,prepaid,1\n55,269,33,2,prepaid,0\n72,469,7,1,prepaid,0\n38,319,26,0,postpaid,0\n50,929,33,0,postpaid,0\n64,179,27,0,prepaid,0\n10,1059,12,1,prepaid,1\n5,589,51,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "{\"tenure_months\": 12, \"monthly_bill\": 499, \"data_gb\": 20, \"complaints\": -1, \"plan\": \"prepaid\"}\n{\"tenure_months\": 11, \"monthly_bill\": 879, \"data_gb\": 36, \"complaints\": 0, \"plan\": \"prepaid\"}\n{\"tenure_months\": 90, \"monthly_bill\": 399, \"data_gb\": 2, \"complaints\": 3, \"plan\": \"postpaid\"}\n{\"tenure_months\": 69, \"monthly_bill\": 479, \"data_gb\": 9, \"complaints\": 2, \"plan\": \"prepaid\"}\n{\"tenure_months\": 58, \"monthly_bill\": 409, \"data_gb\": 48, \"complaints\": 1, \"plan\": \"prepaid\"}\n{\"tenure_months\": 30, \"monthly_bill\": \"high\", \"data_gb\": 8, \"complaints\": 0, \"plan\": \"postpaid\"}",
+     "out": "422 {\"errors\": [\"negative: complaints\"]}\n200 {\"churn_probability\": 0.864, \"will_leave\": true, \"warnings\": []}\n200 {\"churn_probability\": 0.034, \"will_leave\": false, \"warnings\": [\"tenure_months outside 1 to 66\"]}\n200 {\"churn_probability\": 0.219, \"will_leave\": false, \"warnings\": [\"tenure_months outside 1 to 66\"]}\n200 {\"churn_probability\": 0.166, \"will_leave\": false, \"warnings\": []}\n422 {\"errors\": [\"not a number: monthly_bill\"]}\n200: 4 422: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n35,959,15,2,postpaid,0\n30,489,57,0,prepaid,1\n30,839,19,1,postpaid,0\n61,589,32,0,postpaid,0\n9,189,25,2,postpaid,0\n58,1149,60,2,prepaid,0\n50,869,13,1,postpaid,0\n49,799,27,1,postpaid,1\n57,159,40,0,postpaid,0\n32,719,28,0,postpaid,0\n61,399,55,0,prepaid,0\n52,319,51,3,postpaid,0\n34,959,47,0,postpaid,0\n31,639,35,1,prepaid,0\n4,489,23,1,prepaid,1\n37,389,42,1,postpaid,0\n1,249,30,2,prepaid,1\n20,889,1,0,postpaid,1\n29,569,1,0,postpaid,0\n65,709,44,1,prepaid,1\n29,839,7,3,postpaid,1\n61,309,53,2,prepaid,0\n27,1069,36,1,prepaid,1\n20,769,2,0,postpaid,1\n60,709,54,2,prepaid,1\n56,569,2,2,prepaid,0\n65,1169,51,1,prepaid,0\n58,979,37,0,prepaid,0\n56,1039,21,2,prepaid,1\n58,239,15,2,prepaid,0\n19,379,47,0,postpaid,0\n26,339,49,1,prepaid,1\n62,789,38,0,postpaid,0\n27,1029,12,1,prepaid,1\n8,1049,26,0,prepaid,0\n54,1159,58,1,postpaid,0\n21,909,21,1,postpaid,0\n8,349,52,1,postpaid,0\n46,549,22,1,postpaid,0\n5,199,25,2,prepaid,1\n55,689,23,0,postpaid,0\n46,499,28,0,prepaid,1\n15,599,46,0,postpaid,1\n48,389,37,0,prepaid,0\n56,819,52,0,prepaid,0\n40,389,53,3,postpaid,0\n45,689,22,0,postpaid,0\n46,259,14,1,prepaid,0\n2,1069,34,1,postpaid,1\n56,389,12,0,prepaid,0\n40,469,20,2,postpaid,1\n13,279,25,0,prepaid,0\n2,449,32,2,prepaid,1\n43,619,13,0,postpaid,1\n47,1129,38,0,postpaid,0\n10,199,21,1,prepaid,1\n2,849,8,0,postpaid,1\n38,1009,14,3,postpaid,1\n5,819,21,0,prepaid,1\n63,359,21,1,prepaid,0\n66,359,20,0,prepaid,0\n49,359,2,0,prepaid,0\n46,1129,59,0,postpaid,0\n47,1009,23,2,prepaid,1\n28,219,11,0,prepaid,0\n65,979,44,2,postpaid,0\n28,1069,52,0,postpaid,1\n12,349,22,2,prepaid,1\n8,679,49,0,postpaid,1\n37,469,27,0,prepaid,1\n44,1079,30,1,prepaid,1\n6,729,33,2,prepaid,1\n55,1139,26,2,prepaid,1\n1,1009,47,1,postpaid,1\n16,169,37,2,postpaid,1\n3,549,18,1,prepaid,1\n30,839,5,1,prepaid,1\n15,959,54,2,prepaid,1\n38,249,49,0,postpaid,0\n9,369,40,2,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Errors stop a request (422); a value outside the training range still gets an answer, with a warning that the model is guessing there: 200 {\"churn_probability\": 0.681, \"will_leave\": true, \"warnings\": []} | 200 {\"churn_probability\": 0.625, \"will_leave\": true, \"warnings\": []} ..."
+    },
+    {
+     "test": 1,
+     "why": "Errors stop a request (422); a value outside the training range still gets an answer, with a warning that the model is guessing there: 200 {\"churn_probability\": 0.04, \"will_leave\": false, \"warnings\": [\"tenure_months outside 4 to 72\"]} ..."
+    },
+    {
+     "test": 2,
+     "why": "Errors stop a request (422); a value outside the training range still gets an answer, with a warning that the model is guessing there: 422 {\"errors\": [\"not a number: complaints\", \"plan must be prepaid or postpaid\"]} ..."
+    }
+   ],
+   "hints": {
+    "idea": "Errors and warnings are different: an error means the model cannot answer; a warning means it can, but the input is outside what it learnt, so trust the answer less.",
+    "approach": "low, high = churn[num].min(), churn[num].max() give the training range per column. Collect errors and warnings in two lists while you check each column.",
+    "outline": "fit; for each line: check every num column, then plan; print 422 with errors or 200 with the probability, the flag and the warnings; count; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the scaler, one-hot and logistic regression Pipeline on all rows.",
+     "Keep the training min and max of each number column and the set of plans.",
+     "For each request walk the number columns: missing, type, negative are errors; outside the range is a warning.",
+     "Check the plan, then print 422 with the errors or 200 with the JSON answer.",
+     "Count the two kinds and print the last line."
+    ],
+    "why": "Real prediction APIs answer three ways: refuse (422), answer, or answer with a warning. Range warnings matter because a model can only interpolate well inside the data it learnt from."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\nimport sys\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nnum = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]\ncols = num + [\"plan\"]\nprep = ColumnTransformer([(\"num\", StandardScaler(), num), (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])])\nmodel = Pipeline([(\"prep\", prep), (\"logreg\", LogisticRegression())])\nmodel.fit(churn[cols], churn[\"churned\"])\nplans = set(churn[\"plan\"])\nlow, high = churn[num].min(), churn[num].max()\n\ncounts = {200: 0, 422: 0}\nfor line in sys.stdin.read().splitlines():\n    request = json.loads(line)\n    errors, warnings = [], []\n    for c in num:\n        v = request.get(c)\n        if v is None:\n            errors.append(f\"missing: {c}\")\n        elif not isinstance(v, (int, float)) or isinstance(v, bool):\n            errors.append(f\"not a number: {c}\")\n        elif v < 0:\n            errors.append(f\"negative: {c}\")\n        elif v < low[c] or v > high[c]:\n            warnings.append(f\"{c} outside {low[c]} to {high[c]}\")\n    if request.get(\"plan\") not in plans:\n        errors.append(\"plan must be prepaid or postpaid\")\n    if errors:\n        counts[422] += 1\n        print(422, json.dumps({\"errors\": errors}))\n        continue\n    counts[200] += 1\n    p = float(model.predict_proba(pd.DataFrame([request])[cols])[0, 1])\n    print(200, json.dumps({\"churn_probability\": round(p, 3), \"will_leave\": p >= 0.5, \"warnings\": warnings}))\nprint(\"200:\", counts[200], \"422:\", counts[422])\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\nimport sys\n\nchurn = pd.read_csv(\"churn.csv\")\n# fit the pipeline; check each request; answer 200 or 422\nfor line in sys.stdin.read().splitlines():\n    print(200, json.dumps({\"churn_probability\": 0.0, \"will_leave\": False, \"warnings\": []}))\nprint(\"200:\", 0, \"422:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Refusing every value outside the training range.",
+    "why": "A customer with 90 months of tenure is real; refusing them is unhelpful. Answer, and add a warning so the person using it knows the model had to stretch."
+   }
+  },
+  {
+   "id": "ml-19-2-q10",
+   "display": "19.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Watching a day of requests",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit this model on all rows: Pipeline([(\"prep\", ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")), (\"lin\", LinearRegression())]) with X = the columns area_sqft, bedrooms, age_years, locality and y = price_lakh.\nThe input is one day's request log: one JSON line per request, each with the four fields (all valid). Load them all into one DataFrame, pd.DataFrame([json.loads(line) for line in ...]), and predict every request.\nPrint: requests: <count>, mean predicted price: <1 decimal>, training mean price: <mean price_lakh of the file, 1 decimal>, then for area_sqft, bedrooms and age_years in that order: <col> outside training range: <percent of requests below the file's min or above its max, 1 decimal> percent. Then unknown localities: <requests whose locality is not in the file>. Last line alert: yes if any percent is above 20 or any locality is unknown, else alert: no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,14,Station Road,49.1\n830,1,13,Lake View,50.9\n1440,3,12,Mango Garden,85.7\n1390,3,12,Lake View,90.0\n1980,4,1,Lake View,137.1\n870,2,21,Station Road,34.0\n1550,3,18,Station Road,85.8\n1740,3,5,Mango Garden,99.5\n1870,4,8,Mango Garden,118.6\n710,1,20,Kaveri Nagar,44.8\n580,1,5,Mango Garden,34.6\n1180,3,24,Kaveri Nagar,71.3\n1160,2,18,Kaveri Nagar,81.5\n1610,3,1,Lake View,109.9\n1290,2,10,Kaveri Nagar,77.6\n830,1,17,Kaveri Nagar,54.4\n1610,3,14,Mango Garden,102.8\n1530,3,25,Mango Garden,87.4\n1010,2,9,Mango Garden,62.7\n1510,3,9,Kaveri Nagar,109.3\n1970,4,10,Mango Garden,123.0\n1760,4,5,Mango Garden,113.7\n810,2,20,Kaveri Nagar,57.8\n1280,3,23,Station Road,63.4\n770,2,22,Mango Garden,38.5\n1010,2,10,Station Road,51.4\n1770,3,15,Lake View,112.2\n870,1,9,Lake View,55.4\n630,1,9,Station Road,31.9\n1250,2,2,Mango Garden,75.8\n1190,2,13,Mango Garden,69.8\n1920,4,7,Station Road,114.7\n1950,3,9,Station Road,112.4\n1360,2,22,Station Road,67.1\n1720,3,8,Kaveri Nagar,113.4\n1120,2,19,Kaveri Nagar,73.9\n1120,2,18,Mango Garden,59.6\n730,1,10,Kaveri Nagar,48.0\n1590,3,4,Kaveri Nagar,109.2\n1720,4,0,Station Road,104.0\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 970, \"bedrooms\": 2, \"age_years\": 8, \"locality\": \"Station Road\"}\n{\"area_sqft\": 2210, \"bedrooms\": 4, \"age_years\": 1, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1940, \"bedrooms\": 4, \"age_years\": 20, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1100, \"bedrooms\": 2, \"age_years\": 23, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1560, \"bedrooms\": 3, \"age_years\": 9, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1210, \"bedrooms\": 2, \"age_years\": 1, \"locality\": \"Lake View\"}\n{\"area_sqft\": 680, \"bedrooms\": 1, \"age_years\": 19, \"locality\": \"Lake View\"}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 6, \"locality\": \"Lake View\"}\n{\"area_sqft\": 630, \"bedrooms\": 1, \"age_years\": 17, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1120, \"bedrooms\": 2, \"age_years\": 19, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1240, \"bedrooms\": 2, \"age_years\": 15, \"locality\": \"Station Road\"}\n{\"area_sqft\": 2270, \"bedrooms\": 4, \"age_years\": 9, \"locality\": \"Mango Garden\"}",
+     "out": "requests: 12\nmean predicted price: 77.4\ntraining mean price: 79.6\narea_sqft outside training range: 16.7 percent\nbedrooms outside training range: 0.0 percent\nage_years outside training range: 0.0 percent\nunknown localities: 0\nalert: no",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,14,Station Road,49.1\n830,1,13,Lake View,50.9\n1440,3,12,Mango Garden,85.7\n1390,3,12,Lake View,90.0\n1980,4,1,Lake View,137.1\n870,2,21,Station Road,34.0\n1550,3,18,Station Road,85.8\n1740,3,5,Mango Garden,99.5\n1870,4,8,Mango Garden,118.6\n710,1,20,Kaveri Nagar,44.8\n580,1,5,Mango Garden,34.6\n1180,3,24,Kaveri Nagar,71.3\n1160,2,18,Kaveri Nagar,81.5\n1610,3,1,Lake View,109.9\n1290,2,10,Kaveri Nagar,77.6\n830,1,17,Kaveri Nagar,54.4\n1610,3,14,Mango Garden,102.8\n1530,3,25,Mango Garden,87.4\n1010,2,9,Mango Garden,62.7\n1510,3,9,Kaveri Nagar,109.3\n1970,4,10,Mango Garden,123.0\n1760,4,5,Mango Garden,113.7\n810,2,20,Kaveri Nagar,57.8\n1280,3,23,Station Road,63.4\n770,2,22,Mango Garden,38.5\n1010,2,10,Station Road,51.4\n1770,3,15,Lake View,112.2\n870,1,9,Lake View,55.4\n630,1,9,Station Road,31.9\n1250,2,2,Mango Garden,75.8\n1190,2,13,Mango Garden,69.8\n1920,4,7,Station Road,114.7\n1950,3,9,Station Road,112.4\n1360,2,22,Station Road,67.1\n1720,3,8,Kaveri Nagar,113.4\n1120,2,19,Kaveri Nagar,73.9\n1120,2,18,Mango Garden,59.6\n730,1,10,Kaveri Nagar,48.0\n1590,3,4,Kaveri Nagar,109.2\n1720,4,0,Station Road,104.0\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 750, \"bedrooms\": 1, \"age_years\": 22, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1640, \"bedrooms\": 3, \"age_years\": 17, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1070, \"bedrooms\": 2, \"age_years\": 20, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1620, \"bedrooms\": 3, \"age_years\": 11, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 930, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1060, \"bedrooms\": 2, \"age_years\": 19, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1400, \"bedrooms\": 3, \"age_years\": 12, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1230, \"bedrooms\": 2, \"age_years\": 7, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 750, \"bedrooms\": 1, \"age_years\": 8, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1770, \"bedrooms\": 3, \"age_years\": 9, \"locality\": \"Mango Garden\"}",
+     "out": "requests: 10\nmean predicted price: 72.8\ntraining mean price: 75.2\narea_sqft outside training range: 0.0 percent\nbedrooms outside training range: 0.0 percent\nage_years outside training range: 0.0 percent\nunknown localities: 0\nalert: no",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,24,Kaveri Nagar,40.7\n1160,2,8,Mango Garden,69.4\n1720,3,21,Mango Garden,99.9\n1550,3,0,Station Road,101.0\n610,1,25,Mango Garden,27.0\n1050,2,22,Kaveri Nagar,65.0\n1860,3,21,Station Road,102.6\n570,1,25,Lake View,32.5\n1970,4,3,Kaveri Nagar,128.3\n1870,3,8,Station Road,111.6\n1770,3,17,Lake View,100.5\n840,1,11,Mango Garden,37.1\n1840,4,10,Station Road,106.7\n1320,3,13,Station Road,71.3\n1090,2,12,Kaveri Nagar,69.9\n1310,2,25,Station Road,65.9\n1290,2,3,Lake View,91.8\n1800,4,25,Lake View,108.8\n1040,2,21,Lake View,62.3\n720,1,4,Lake View,58.0\n1220,2,13,Kaveri Nagar,82.2\n1220,2,9,Lake View,77.8\n1160,2,10,Station Road,63.3\n1880,3,15,Station Road,97.5\n740,2,4,Lake View,48.4\n610,1,23,Station Road,25.0\n1530,3,6,Station Road,95.5\n1950,4,16,Mango Garden,116.2\n620,1,18,Lake View,33.2\n1040,2,12,Station Road,51.0\n750,1,4,Mango Garden,41.0\n1620,3,15,Station Road,90.3\n1770,4,12,Mango Garden,108.5\n810,2,7,Lake View,57.3\n1690,3,9,Mango Garden,102.5\n890,1,20,Kaveri Nagar,54.3\n1850,4,16,Mango Garden,112.3\n660,1,0,Lake View,46.5\n1160,2,17,Mango Garden,59.8\n1530,3,14,Lake View,96.8\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1660, \"bedrooms\": 3, \"age_years\": 3, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 810, \"bedrooms\": 2, \"age_years\": 36, \"locality\": \"Hill Top\"}\n{\"area_sqft\": 1790, \"bedrooms\": 3, \"age_years\": 34, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 860, \"bedrooms\": 2, \"age_years\": 22, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1660, \"bedrooms\": 3, \"age_years\": 7, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1830, \"bedrooms\": 4, \"age_years\": 5, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1870, \"bedrooms\": 4, \"age_years\": 23, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 780, \"bedrooms\": 2, \"age_years\": 34, \"locality\": \"Lake View\"}\n{\"area_sqft\": 930, \"bedrooms\": 2, \"age_years\": 21, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1840, \"bedrooms\": 4, \"age_years\": 16, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 780, \"bedrooms\": 2, \"age_years\": 0, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1080, \"bedrooms\": 2, \"age_years\": 29, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 960, \"bedrooms\": 2, \"age_years\": 12, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1510, \"bedrooms\": 3, \"age_years\": 17, \"locality\": \"Station Road\"}",
+     "out": "requests: 15\nmean predicted price: 79.1\ntraining mean price: 80.7\narea_sqft outside training range: 0.0 percent\nbedrooms outside training range: 0.0 percent\nage_years outside training range: 60.0 percent\nunknown localities: 1\nalert: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,12,Mango Garden,87.6\n1330,2,11,Station Road,71.7\n1640,3,13,Mango Garden,91.1\n1200,2,0,Mango Garden,72.2\n1190,2,14,Station Road,59.7\n1290,2,8,Mango Garden,69.3\n1230,2,9,Kaveri Nagar,79.3\n1990,4,0,Kaveri Nagar,140.3\n960,2,14,Kaveri Nagar,71.4\n1010,2,9,Mango Garden,58.4\n1040,2,12,Station Road,52.7\n660,1,0,Station Road,40.7\n1380,2,11,Lake View,84.4\n1440,3,3,Kaveri Nagar,101.7\n1640,3,7,Kaveri Nagar,116.4\n1360,3,9,Station Road,76.6\n1160,2,5,Kaveri Nagar,80.4\n1760,3,12,Mango Garden,96.9\n1180,2,0,Kaveri Nagar,88.7\n1320,2,12,Station Road,63.6\n750,1,3,Lake View,50.2\n1970,4,10,Mango Garden,116.2\n1790,3,12,Lake View,113.5\n1840,3,12,Mango Garden,109.0\n1970,3,8,Lake View,126.0\n1130,2,11,Mango Garden,67.4\n840,1,9,Station Road,40.1\n1660,3,12,Lake View,108.2\n1370,3,4,Mango Garden,86.0\n750,2,7,Mango Garden,40.8\n1030,2,14,Mango Garden,60.9\n1370,3,12,Mango Garden,84.4\n1900,3,1,Kaveri Nagar,134.0\n1350,3,5,Kaveri Nagar,93.5\n1140,2,10,Lake View,78.7\n680,2,14,Station Road,35.8\n870,2,1,Kaveri Nagar,74.9\n1140,3,1,Kaveri Nagar,85.2\n1270,3,7,Mango Garden,75.7\n1330,2,3,Station Road,74.4\n1360,3,6,Lake View,94.8\n1840,4,6,Mango Garden,113.3\n790,2,3,Lake View,60.1\n680,2,7,Lake View,45.8\n1350,2,13,Kaveri Nagar,85.5\n730,2,4,Lake View,52.8\n950,2,2,Mango Garden,62.6\n1250,2,13,Station Road,63.4\n1360,3,4,Kaveri Nagar,104.5\n1470,3,10,Mango Garden,95.1\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1820, \"bedrooms\": 4, \"age_years\": 5, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1100, \"bedrooms\": 2, \"age_years\": 7, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1170, \"bedrooms\": 2, \"age_years\": 18, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1120, \"bedrooms\": 2, \"age_years\": 23, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1160, \"bedrooms\": 2, \"age_years\": 21, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1260, \"bedrooms\": 2, \"age_years\": 0, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 920, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1580, \"bedrooms\": 3, \"age_years\": 18, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1330, \"bedrooms\": 3, \"age_years\": 12, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 820, \"bedrooms\": 2, \"age_years\": 11, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1450, \"bedrooms\": 3, \"age_years\": 4, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1110, \"bedrooms\": 2, \"age_years\": 5, \"locality\": \"Mango Garden\"}",
+     "out": "requests: 12\nmean predicted price: 72.8\ntraining mean price: 80.2\narea_sqft outside training range: 8.3 percent\nbedrooms outside training range: 8.3 percent\nage_years outside training range: 8.3 percent\nunknown localities: 0\nalert: no",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n830,2,15,Station Road,42.1\n860,1,8,Kaveri Nagar,64.5\n1290,3,23,Kaveri Nagar,80.3\n1540,3,19,Lake View,90.6\n1530,3,1,Kaveri Nagar,106.9\n1420,3,25,Station Road,65.5\n1520,3,9,Mango Garden,92.9\n1290,3,7,Mango Garden,77.6\n1140,2,2,Station Road,60.1\n850,2,12,Station Road,48.3\n1390,3,24,Mango Garden,80.1\n1280,3,16,Kaveri Nagar,78.4\n1130,2,9,Kaveri Nagar,79.4\n1410,3,16,Station Road,76.5\n1200,2,9,Kaveri Nagar,80.2\n850,1,4,Kaveri Nagar,68.9\n1150,2,16,Kaveri Nagar,71.9\n1230,3,13,Station Road,69.0\n1410,3,10,Mango Garden,90.3\n1500,3,11,Kaveri Nagar,102.3\n1410,2,20,Mango Garden,72.7\n1450,3,7,Lake View,92.2\n1390,3,7,Kaveri Nagar,97.7\n1520,3,3,Kaveri Nagar,112.6\n810,2,21,Lake View,49.1\n1210,3,5,Mango Garden,74.1\n1340,3,6,Kaveri Nagar,93.0\n1580,3,12,Mango Garden,92.5\n1510,3,19,Kaveri Nagar,95.3\n1600,3,20,Kaveri Nagar,102.0\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 2660, \"bedrooms\": 4, \"age_years\": 6, \"locality\": \"Lake View\"}\n{\"area_sqft\": 2670, \"bedrooms\": 4, \"age_years\": 16, \"locality\": \"Hill Top\"}\n{\"area_sqft\": 2850, \"bedrooms\": 4, \"age_years\": 12, \"locality\": \"Lake View\"}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 18, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1660, \"bedrooms\": 3, \"age_years\": 1, \"locality\": \"Hill Top\"}\n{\"area_sqft\": 650, \"bedrooms\": 1, \"age_years\": 16, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1650, \"bedrooms\": 3, \"age_years\": 2, \"locality\": \"Lake View\"}\n{\"area_sqft\": 780, \"bedrooms\": 2, \"age_years\": 7, \"locality\": \"Lake View\"}\n{\"area_sqft\": 710, \"bedrooms\": 1, \"age_years\": 1, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1380, \"bedrooms\": 3, \"age_years\": 1, \"locality\": \"Station Road\"}\n{\"area_sqft\": 2950, \"bedrooms\": 4, \"age_years\": 9, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1930, \"bedrooms\": 4, \"age_years\": 24, \"locality\": \"Station Road\"}\n{\"area_sqft\": 2490, \"bedrooms\": 4, \"age_years\": 5, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1420, \"bedrooms\": 3, \"age_years\": 7, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1240, \"bedrooms\": 2, \"age_years\": 12, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1930, \"bedrooms\": 4, \"age_years\": 20, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1510, \"bedrooms\": 3, \"age_years\": 24, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1300, \"bedrooms\": 2, \"age_years\": 20, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 730, \"bedrooms\": 1, \"age_years\": 15, \"locality\": \"Lake View\"}\n{\"area_sqft\": 820, \"bedrooms\": 2, \"age_years\": 20, \"locality\": \"Station Road\"}",
+     "out": "requests: 20\nmean predicted price: 99.7\ntraining mean price: 81.7\narea_sqft outside training range: 35.0 percent\nbedrooms outside training range: 0.0 percent\nage_years outside training range: 0.0 percent\nunknown localities: 2\nalert: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,23,Kaveri Nagar,95.0\n860,1,1,Lake View,60.2\n1820,4,25,Mango Garden,98.5\n1250,3,25,Lake View,80.4\n1830,4,10,Kaveri Nagar,129.1\n1910,4,9,Lake View,125.7\n1890,3,25,Kaveri Nagar,117.2\n1400,3,5,Lake View,92.8\n1140,2,1,Kaveri Nagar,80.3\n930,2,13,Mango Garden,51.9\n1030,2,19,Station Road,56.2\n1560,3,7,Kaveri Nagar,113.4\n1490,3,9,Station Road,79.8\n1820,3,17,Mango Garden,101.8\n880,1,18,Lake View,49.1\n740,1,5,Lake View,56.6\n960,2,25,Kaveri Nagar,62.7\n1410,3,7,Lake View,102.1\n1340,3,16,Lake View,93.7\n1270,2,22,Station Road,61.4\n1040,2,15,Mango Garden,60.5\n1110,2,11,Station Road,65.8\n1980,4,13,Lake View,128.9\n1180,3,7,Lake View,80.6\n730,2,15,Kaveri Nagar,51.0\n1090,2,8,Lake View,73.8\n1590,3,21,Station Road,84.1\n2000,4,15,Kaveri Nagar,129.3\n1380,3,13,Mango Garden,79.9\n1620,3,25,Kaveri Nagar,101.8\n1180,2,17,Station Road,59.7\n820,2,17,Mango Garden,42.8\n880,2,19,Lake View,59.9\n1200,3,25,Lake View,74.3\n970,1,16,Mango Garden,52.6\n1460,3,5,Kaveri Nagar,99.4\n750,1,18,Lake View,38.1\n1830,3,22,Station Road,97.0\n1550,3,6,Kaveri Nagar,109.8\n1260,2,18,Kaveri Nagar,87.8\n1170,2,7,Mango Garden,67.7\n1770,3,15,Station Road,95.8\n1860,4,1,Mango Garden,112.3\n1020,2,7,Mango Garden,61.0\n820,2,10,Kaveri Nagar,56.0\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1980, \"bedrooms\": 4, \"age_years\": 20, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1660, \"bedrooms\": 3, \"age_years\": 1, \"locality\": \"Lake View\"}\n{\"area_sqft\": 860, \"bedrooms\": 2, \"age_years\": 12, \"locality\": \"Lake View\"}\n{\"area_sqft\": 680, \"bedrooms\": 1, \"age_years\": 20, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1930, \"bedrooms\": 4, \"age_years\": 38, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1920, \"bedrooms\": 4, \"age_years\": 16, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1230, \"bedrooms\": 2, \"age_years\": 41, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1000, \"bedrooms\": 2, \"age_years\": 10, \"locality\": \"Mango Garden\"}",
+     "out": "requests: 8\nmean predicted price: 79.6\ntraining mean price: 70.5\narea_sqft outside training range: 0.0 percent\nbedrooms outside training range: 0.0 percent\nage_years outside training range: 25.0 percent\nunknown localities: 0\nalert: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,9,Mango Garden,98.8\n1240,3,0,Kaveri Nagar,89.1\n1790,3,8,Station Road,102.6\n930,2,6,Kaveri Nagar,66.7\n1030,2,6,Mango Garden,61.7\n1700,3,22,Station Road,88.4\n910,1,16,Station Road,40.9\n1070,2,7,Station Road,50.1\n1890,3,18,Station Road,101.2\n900,1,0,Lake View,63.7\n2000,4,10,Kaveri Nagar,133.2\n1190,3,22,Station Road,59.8\n600,1,2,Kaveri Nagar,46.1\n630,1,22,Station Road,14.1\n1860,3,2,Station Road,102.4\n630,1,3,Lake View,46.2\n950,1,23,Station Road,39.7\n1630,3,3,Kaveri Nagar,114.7\n1470,3,9,Station Road,86.8\n1820,3,21,Mango Garden,98.3\n580,1,18,Station Road,26.5\n560,1,24,Mango Garden,26.8\n1450,3,25,Lake View,85.8\n1510,3,4,Mango Garden,87.5\n650,1,10,Kaveri Nagar,51.7\n1100,2,21,Lake View,64.9\n570,1,19,Lake View,29.8\n1010,2,21,Station Road,48.3\n570,1,5,Mango Garden,42.1\n1810,4,15,Mango Garden,107.0\n830,1,1,Station Road,47.1\n1770,3,22,Kaveri Nagar,118.9\n1270,2,25,Mango Garden,69.9\n1520,3,4,Station Road,85.1\n580,1,13,Kaveri Nagar,41.8\n1360,3,25,Station Road,76.6\n1600,3,19,Lake View,95.6\n1070,2,8,Station Road,61.3\n610,1,14,Station Road,25.3\n980,2,14,Station Road,48.4\n1960,4,8,Mango Garden,121.3\n1280,2,12,Lake View,75.5\n590,1,6,Station Road,26.5\n1660,3,13,Mango Garden,88.3\n1900,4,13,Kaveri Nagar,118.9\n1850,3,6,Lake View,117.5\n820,1,10,Station Road,38.9\n890,1,8,Mango Garden,42.9\n1890,4,12,Mango Garden,116.4\n1860,4,3,Mango Garden,114.0\n700,2,4,Mango Garden,48.6\n1600,3,3,Lake View,109.3\n1720,3,7,Mango Garden,97.7\n550,1,9,Kaveri Nagar,45.4\n1320,3,12,Mango Garden,72.9\n780,2,8,Mango Garden,40.9\n650,1,10,Station Road,25.4\n1310,3,18,Lake View,81.4\n1060,2,14,Kaveri Nagar,72.0\n730,1,17,Station Road,31.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Requests outside what the model learnt are a sign the world has changed (drift): requests: 12 | mean predicted price: 77.4 | training mean price: 79.6 | area_sqft outside training range: 16.7 percent | bedrooms outside training range: 0.0 percent | age_years outside training range: 0.0 percent ..."
+    },
+    {
+     "test": 1,
+     "why": "Requests outside what the model learnt are a sign the world has changed (drift): requests: 10 | mean predicted price: 72.8 | training mean price: 75.2 | area_sqft outside training range: 0.0 percent | bedrooms outside training range: 0.0 percent | age_years outside training range: 0.0 percent ..."
+    },
+    {
+     "test": 2,
+     "why": "Requests outside what the model learnt are a sign the world has changed (drift): requests: 15 | mean predicted price: 79.1 | training mean price: 80.7 | area_sqft outside training range: 0.0 percent | bedrooms outside training range: 0.0 percent | age_years outside training range: 60.0 percent ..."
+    }
+   ],
+   "hints": {
+    "idea": "After the API goes live, watch what it is asked. If many requests fall outside the training data, the model is guessing and should be retrained on new data.",
+    "approach": "A DataFrame of the requests lets you use the same pandas tools as for training data. A True/False mask's .mean() is the share; times 100 is the percent. isin checks the localities.",
+    "outline": "day = DataFrame of the requests; prices = model.predict(day[cols]); print the counts and means; loop over the three number columns for the percents; count unknown localities; print the alert."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the pipeline on flats.csv.",
+     "Parse every log line and make one DataFrame of requests.",
+     "Predict them all and print the count and the two means.",
+     "For each number column, the share of requests outside the training min and max, as a percent.",
+     "Count unknown localities and decide the alert."
+    ],
+    "why": "Monitoring is part of deploying: a model that was good on last year's flats can quietly go wrong when buyers start asking about bigger flats or a new locality. Comparing requests with the training data is the simplest drift check."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\nimport sys\n\nday = pd.DataFrame([json.loads(line) for line in sys.stdin.read().splitlines()])\nprices = model.predict(day[cols])\nprint(\"requests:\", len(day))\nprint(f\"mean predicted price: {prices.mean():.1f}\")\nprint(f\"training mean price: {flats['price_lakh'].mean():.1f}\")\nalert = False\nfor c in [\"area_sqft\", \"bedrooms\", \"age_years\"]:\n    outside = (day[c] < flats[c].min()) | (day[c] > flats[c].max())\n    share = outside.mean() * 100\n    print(f\"{c} outside training range: {share:.1f} percent\")\n    if share > 20:\n        alert = True\nnew_loc = int((~day[\"locality\"].isin(flats[\"locality\"])).sum())\nprint(\"unknown localities:\", new_loc)\nprint(\"alert:\", \"yes\" if alert or new_loc > 0 else \"no\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\")\ncols = [\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(flats[cols], flats[\"price_lakh\"])\nimport sys\n\nlog = sys.stdin.read().splitlines()\n# a DataFrame of the requests, predictions, then the checks\nprint(\"requests:\", len(log))\n"
+   },
+   "mistake": {
+    "text": "Comparing the day's requests with each other instead of with the training data.",
+    "why": "The question is whether the model has seen inputs like these. Only the training rows' min and max answer that."
+   }
+  },
+  {
+   "id": "ml-19-2-q11",
+   "display": "Assignment 19.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A flat price API, from data to response",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The file has some duplicate rows and some missing values.\n1. Read it, drop_duplicates(), then dropna(). Print rows: <count>.\n2. cols = area_sqft, bedrooms, age_years, locality; train_test_split(test_size=0.2, random_state=42) with y = price_lakh. Fit Pipeline([(\"prep\", ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")), (\"lin\", LinearRegression())]) on the training rows. Print test MAE: <mean_absolute_error on the test rows, 2 decimals>.\n3. For each input line (a JSON request), check cols in order: missing: <col>, unknown locality: <text> (not in the training rows), not a number: <col> (not int or float, or a bool); a number outside the training rows' min to max adds the warning <col> outside training range.\nWith errors print 422 <json.dumps({\"errors\": [...]})>. Else print 200 <json.dumps({\"price_lakh\": p, \"low\": p - mae, \"high\": p + mae, \"warnings\": [...], \"model\": \"flats-v1\"})>, each number round(..., 1).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,113.7\n1300,2,2,Kaveri Nagar,89.1\n640,1,7,Lake View,47.1\n830,1,6,Station Road,43.1\n1290,2,10,Lake View,81.7\n840,2,0,Mango Garden,53.3\n1570,3,4,Lake View,112.1\n670,2,25,Kaveri Nagar,40.1\n620,1,22,Kaveri Nagar,37.2\n1250,2,11,Mango Garden,72.9\n1130,2,10,Station Road,58.4\n1160,2,22,Mango Garden,62.2\n1010,2,9,Station Road,52.9\n590,1,17,Mango Garden,27.2\n1650,3,23,Kaveri Nagar,97.9\n1560,3,5,Kaveri Nagar,111.6\n1670,3,17,Lake View,104.6\n1340,2,,Lake View,85.8\n1390,3,17,Kaveri Nagar,90.3\n1700,4,8,Kaveri Nagar,121.3\n1860,4,14,Kaveri Nagar,128.7\n1070,2,24,Mango Garden,54.4\n1390,3,25,Kaveri Nagar,91.4\n1450,3,23,Kaveri Nagar,90.6\n1480,2,18,Mango Garden,79.4\n1120,2,10,Kaveri Nagar,76.8\n1440,3,23,Lake View,88.9\n870,2,,Mango Garden,47.8\n1870,3,7,Lake View,116.4\n780,1,3,Mango Garden,49.6\n1180,2,13,Mango Garden,71.5\n1120,2,6,Kaveri Nagar,87.8\n1170,2,11,Kaveri Nagar,82.1\n740,1,2,Lake View,55.8\n890,2,18,Kaveri Nagar,58.2\n1060,2,18,Lake View,63.3\n740,2,6,Station Road,36.5\n970,2,16,Kaveri Nagar,65.3\n1860,3,2,Mango Garden,116.9\n820,1,5,Kaveri Nagar,56.7\n1870,3,7,Lake View,116.4\n1880,4,19,Mango Garden,105.7\n1340,3,15,Mango Garden,75.7\n1120,2,8,Station Road,65.5\n1930,4,23,Mango Garden,113.2\n870,2,25,Kaveri Nagar,55.6\n770,2,23,Kaveri Nagar,49.7\n1830,3,19,Station Road,105.2\n1350,3,10,Station Road,69.9\n1970,4,0,Mango Garden,127.5\n1120,2,6,Kaveri Nagar,87.8\n1570,3,23,Station Road,84.0\n1270,3,13,Mango Garden,74.4\n1020,2,13,Station Road,48.3\n730,1,25,Kaveri Nagar,37.7\n890,2,18,Kaveri Nagar,58.2\n700,1,19,Station Road,34.5\n1990,4,4,Kaveri Nagar,131.5\n1170,2,0,Kaveri Nagar,78.5\n860,2,1,Mango Garden,\n1800,3,0,Mango Garden,105.9\n730,1,25,Station Road,23.0\n1090,2,21,Lake View,68.1\n"
+   },
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 450, \"bedrooms\": 3, \"age_years\": 12, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1260, \"bedrooms\": 2, \"age_years\": 22, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Old Town\"}\n{\"area_sqft\": 1250, \"bedrooms\": \"2\", \"age_years\": 4, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1460, \"bedrooms\": 3, \"age_years\": 19, \"locality\": \"Lake View\"}",
+     "out": "rows: 57\ntest MAE: 3.45\n200 {\"price_lakh\": 43.7, \"low\": 40.2, \"high\": 47.1, \"warnings\": [\"area_sqft outside training range\"], \"model\": \"flats-v1\"}\n200 {\"price_lakh\": 65.5, \"low\": 62.1, \"high\": 69.0, \"warnings\": [], \"model\": \"flats-v1\"}\n422 {\"errors\": [\"unknown locality: Old Town\"]}\n422 {\"errors\": [\"not a number: bedrooms\"]}\n200 {\"price_lakh\": 92.3, \"low\": 88.9, \"high\": 95.8, \"warnings\": [], \"model\": \"flats-v1\"}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,113.7\n1300,2,2,Kaveri Nagar,89.1\n640,1,7,Lake View,47.1\n830,1,6,Station Road,43.1\n1290,2,10,Lake View,81.7\n840,2,0,Mango Garden,53.3\n1570,3,4,Lake View,112.1\n670,2,25,Kaveri Nagar,40.1\n620,1,22,Kaveri Nagar,37.2\n1250,2,11,Mango Garden,72.9\n1130,2,10,Station Road,58.4\n1160,2,22,Mango Garden,62.2\n1010,2,9,Station Road,52.9\n590,1,17,Mango Garden,27.2\n1650,3,23,Kaveri Nagar,97.9\n1560,3,5,Kaveri Nagar,111.6\n1670,3,17,Lake View,104.6\n1340,2,,Lake View,85.8\n1390,3,17,Kaveri Nagar,90.3\n1700,4,8,Kaveri Nagar,121.3\n1860,4,14,Kaveri Nagar,128.7\n1070,2,24,Mango Garden,54.4\n1390,3,25,Kaveri Nagar,91.4\n1450,3,23,Kaveri Nagar,90.6\n1480,2,18,Mango Garden,79.4\n1120,2,10,Kaveri Nagar,76.8\n1440,3,23,Lake View,88.9\n870,2,,Mango Garden,47.8\n1870,3,7,Lake View,116.4\n780,1,3,Mango Garden,49.6\n1180,2,13,Mango Garden,71.5\n1120,2,6,Kaveri Nagar,87.8\n1170,2,11,Kaveri Nagar,82.1\n740,1,2,Lake View,55.8\n890,2,18,Kaveri Nagar,58.2\n1060,2,18,Lake View,63.3\n740,2,6,Station Road,36.5\n970,2,16,Kaveri Nagar,65.3\n1860,3,2,Mango Garden,116.9\n820,1,5,Kaveri Nagar,56.7\n1870,3,7,Lake View,116.4\n1880,4,19,Mango Garden,105.7\n1340,3,15,Mango Garden,75.7\n1120,2,8,Station Road,65.5\n1930,4,23,Mango Garden,113.2\n870,2,25,Kaveri Nagar,55.6\n770,2,23,Kaveri Nagar,49.7\n1830,3,19,Station Road,105.2\n1350,3,10,Station Road,69.9\n1970,4,0,Mango Garden,127.5\n1120,2,6,Kaveri Nagar,87.8\n1570,3,23,Station Road,84.0\n1270,3,13,Mango Garden,74.4\n1020,2,13,Station Road,48.3\n730,1,25,Kaveri Nagar,37.7\n890,2,18,Kaveri Nagar,58.2\n700,1,19,Station Road,34.5\n1990,4,4,Kaveri Nagar,131.5\n1170,2,0,Kaveri Nagar,78.5\n860,2,1,Mango Garden,\n1800,3,0,Mango Garden,105.9\n730,1,25,Station Road,23.0\n1090,2,21,Lake View,68.1\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1100, \"bedrooms\": 2, \"age_years\": null, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1250, \"bedrooms\": 2, \"age_years\": 20, \"locality\": \"Lake View\"}\n{\"area_sqft\": 2400, \"bedrooms\": 3, \"age_years\": 11, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1000, \"bedrooms\": 2, \"age_years\": 20, \"locality\": \"Lake View\"}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Old Town\"}",
+     "out": "rows: 48\ntest MAE: 3.35\n422 {\"errors\": [\"missing: age_years\"]}\n200 {\"price_lakh\": 72.6, \"low\": 69.3, \"high\": 76.0, \"warnings\": [], \"model\": \"flats-v1\"}\n200 {\"price_lakh\": 149.4, \"low\": 146.0, \"high\": 152.7, \"warnings\": [\"area_sqft outside training range\"], \"model\": \"flats-v1\"}\n200 {\"price_lakh\": 59.4, \"low\": 56.1, \"high\": 62.8, \"warnings\": [], \"model\": \"flats-v1\"}\n422 {\"errors\": [\"unknown locality: Old Town\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,15,Station Road,53.9\n1040,2,11,Kaveri Nagar,73.9\n1330,3,23,Station Road,65.2\n1680,3,14,Kaveri Nagar,110.5\n980,2,10,Kaveri Nagar,66.6\n1720,3,12,Lake View,103.8\n1760,3,14,Kaveri Nagar,119.5\n1680,3,22,Station Road,95.4\n1380,2,8,Kaveri Nagar,90.7\n800,2,11,Kaveri Nagar,57.7\n1290,2,1,Kaveri Nagar,90.0\n670,1,13,Mango Garden,37.4\n1470,3,6,Station Road,80.6\n580,1,9,Kaveri Nagar,42.8\n1960,4,7,Mango Garden,120.1\n1640,4,4,Kaveri Nagar,113.3\n1750,4,10,Mango Garden,112.5\n980,2,10,Kaveri Nagar,70.2\n1450,3,22,Mango Garden,86.9\n980,2,6,Station Road,53.3\n1450,3,22,Mango Garden,86.9\n1760,4,21,Mango Garden,102.3\n920,2,13,Kaveri Nagar,65.8\n560,1,21,Station Road,25.1\n1010,2,19,,61.7\n1740,4,25,Station Road,91.8\n930,2,20,Mango Garden,50.8\n1820,3,9,Kaveri Nagar,125.0\n1670,4,2,Mango Garden,104.2\n1100,2,2,Kaveri Nagar,85.9\n1190,2,25,Station Road,53.7\n1830,4,2,Kaveri Nagar,130.9\n930,2,16,Station Road,51.8\n840,2,1,,60.8\n1010,2,15,Mango Garden,51.2\n1760,3,10,Kaveri Nagar,114.8\n700,2,8,Station Road,38.3\n680,2,20,Mango Garden,37.6\n1460,3,0,Kaveri Nagar,105.8\n1890,4,7,Station Road,110.4\n1960,3,1,Mango Garden,115.6\n1740,4,2,Lake View,117.1\n1960,4,8,Mango Garden,113.9\n1490,3,20,Station Road,75.7\n1840,4,4,Mango Garden,121.7\n1230,2,25,Mango Garden,60.7\n1260,2,15,Station Road,66.9\n1520,3,1,Mango Garden,93.5\n1740,4,4,Station Road,103.7\n800,1,9,Lake View,46.4\n1240,3,13,Lake View,84.4\n1960,4,7,Mango Garden,120.1\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 830, \"bedrooms\": 2, \"age_years\": 16, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1560, \"bedrooms\": 3, \"age_years\": 15, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1250, \"bedrooms\": \"2\", \"age_years\": 4, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1500, \"bedrooms\": 3, \"age_years\": 12, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Old Town\"}",
+     "out": "rows: 67\ntest MAE: 3.68\n200 {\"price_lakh\": 54.9, \"low\": 51.3, \"high\": 58.6, \"warnings\": [], \"model\": \"flats-v1\"}\n200 {\"price_lakh\": 91.4, \"low\": 87.7, \"high\": 95.1, \"warnings\": [], \"model\": \"flats-v1\"}\n422 {\"errors\": [\"not a number: bedrooms\"]}\n200 {\"price_lakh\": 89.4, \"low\": 85.7, \"high\": 93.1, \"warnings\": [], \"model\": \"flats-v1\"}\n422 {\"errors\": [\"unknown locality: Old Town\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,2,1,Kaveri Nagar,65.4\n1200,2,13,Lake View,75.1\n1550,3,2,Kaveri Nagar,112.2\n1650,3,3,Lake View,104.9\n1000,2,23,Mango Garden,48.5\n1190,2,12,Mango Garden,73.5\n950,2,5,Mango Garden,54.0\n1090,2,4,Station Road,66.8\n640,2,17,Kaveri Nagar,50.7\n580,1,0,Mango Garden,34.1\n610,1,12,Lake View,35.0\n930,2,7,Station Road,50.9\n1320,2,,Mango Garden,75.1\n660,1,24,Kaveri Nagar,40.1\n1990,4,1,Kaveri Nagar,137.0\n1280,2,11,Station Road,69.5\n1330,3,8,Lake View,88.1\n2000,4,5,Station Road,125.0\n1090,2,14,Kaveri Nagar,74.6\n980,2,0,Lake View,68.8\n1140,2,14,Lake View,75.1\n1250,3,12,Lake View,82.0\n1540,3,8,Station Road,87.9\n960,2,9,Lake View,68.2\n1060,2,10,Mango Garden,66.0\n1330,3,5,Lake View,97.9\n840,2,13,Station Road,45.1\n1860,3,12,Kaveri Nagar,129.1\n1290,3,10,Kaveri Nagar,88.6\n1740,4,14,Station Road,101.8\n1830,3,18,Kaveri Nagar,117.8\n610,1,9,Mango Garden,32.3\n950,2,5,Mango Garden,54.0\n1380,3,19,Lake View,91.2\n1560,3,19,Lake View,96.5\n1550,3,2,Kaveri Nagar,112.2\n1390,3,5,Lake View,88.9\n900,2,14,Mango Garden,52.9\n780,1,18,Station Road,30.8\n1380,3,3,Mango Garden,96.3\n1260,3,11,Kaveri Nagar,90.5\n990,2,14,Mango Garden,51.6\n1740,4,8,Kaveri Nagar,115.0\n1730,3,8,Mango Garden,103.6\n940,2,13,Mango Garden,56.3\n1940,4,19,Mango Garden,124.1\n1330,3,5,Lake View,97.9\n1030,2,20,Kaveri Nagar,76.0\n1690,3,18,Station Road,\n1330,3,16,Station Road,74.6\n1230,3,24,Kaveri Nagar,74.6\n1470,3,4,Lake View,107.6\n1940,4,4,Mango Garden,124.1\n860,2,16,Lake View,59.4\n1330,3,19,Lake View,85.0\n1790,4,11,Station Road,102.3\n1830,3,15,Lake View,112.9\n1100,2,6,Lake View,69.8\n750,1,15,Kaveri Nagar,50.9\n1220,2,20,Kaveri Nagar,73.6\n1790,4,2,Station Road,105.7\n1340,2,1,Mango Garden,81.8\n950,2,5,Mango Garden,54.0\n1980,4,25,Mango Garden,106.0\n1710,3,2,Station Road,97.0\n1730,3,12,Lake View,108.4\n1180,2,25,Station Road,55.1\n910,2,3,Kaveri Nagar,72.7\n1300,2,12,Lake View,79.3\n1810,3,0,Station Road,104.7\n1650,3,8,Station Road,\n870,2,4,Mango Garden,54.6\n1490,3,2,Mango Garden,88.8\n590,1,15,Mango Garden,32.9\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1250, \"bedrooms\": \"2\", \"age_years\": 4, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1970, \"bedrooms\": 4, \"age_years\": 14, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1100, \"bedrooms\": 2, \"age_years\": null, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1500, \"bedrooms\": 3, \"age_years\": 19, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 1420, \"bedrooms\": 3, \"age_years\": 18, \"locality\": \"Kaveri Nagar\"}",
+     "out": "rows: 44\ntest MAE: 2.87\n422 {\"errors\": [\"not a number: bedrooms\"]}\n200 {\"price_lakh\": 110.9, \"low\": 108.0, \"high\": 113.8, \"warnings\": [\"area_sqft outside training range\"], \"model\": \"flats-v1\"}\n422 {\"errors\": [\"missing: age_years\"]}\n200 {\"price_lakh\": 82.8, \"low\": 79.9, \"high\": 85.7, \"warnings\": [], \"model\": \"flats-v1\"}\n200 {\"price_lakh\": 94.8, \"low\": 91.9, \"high\": 97.7, \"warnings\": [], \"model\": \"flats-v1\"}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1360,3,10,Station Road,80.7\n1350,3,25,Station Road,66.9\n1160,2,11,Station Road,55.4\n1470,2,24,Mango Garden,74.4\n690,1,23,Mango Garden,27.6\n1070,2,18,Kaveri Nagar,71.2\n1200,2,2,Lake View,81.7\n940,2,12,Station Road,47.9\n1490,3,23,Mango Garden,84.1\n1910,4,17,Mango Garden,111.7\n770,2,7,Mango Garden,\n910,2,16,Lake View,57.4\n1470,3,22,Lake View,91.6\n1860,3,22,Kaveri Nagar,115.0\n1860,3,11,Kaveri Nagar,129.8\n550,1,1,Kaveri Nagar,50.4\n1440,3,6,Station Road,75.5\n760,2,14,Kaveri Nagar,49.9\n1020,2,23,Lake View,69.9\n630,1,1,Station Road,32.9\n1900,3,0,Kaveri Nagar,133.2\n1210,2,24,Lake View,70.2\n1570,3,13,Lake View,96.5\n590,1,0,Station Road,29.8\n1280,2,17,Kaveri Nagar,80.5\n850,2,9,Kaveri Nagar,57.3\n910,2,22,Station Road,40.2\n730,2,3,Lake View,56.3\n1500,3,25,Lake View,92.0\n610,1,7,Kaveri Nagar,57.4\n800,2,14,Station Road,40.4\n600,1,25,Kaveri Nagar,40.0\n840,1,3,Kaveri Nagar,60.0\n1870,4,19,Kaveri Nagar,119.6\n630,1,0,Kaveri Nagar,52.7\n790,1,17,Lake View,48.5\n1780,3,21,Kaveri Nagar,115.4\n910,2,22,Station Road,40.2\n1740,4,4,Lake View,124.0\n1660,3,16,Kaveri Nagar,108.6\n1590,3,1,Kaveri Nagar,114.7\n1470,3,10,Station Road,87.2\n1060,2,2,Lake View,73.4\n930,2,16,Kaveri Nagar,65.2\n1130,2,15,Kaveri Nagar,77.1\n860,1,2,Lake View,64.3\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Old Town\"}\n{\"area_sqft\": 1010, \"bedrooms\": 2, \"age_years\": 14, \"locality\": \"Kaveri Nagar\"}\n{\"area_sqft\": 1100, \"bedrooms\": 2, \"age_years\": null, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1940, \"bedrooms\": 4, \"age_years\": 16, \"locality\": \"Station Road\"}\n{\"area_sqft\": 1500, \"bedrooms\": 2, \"age_years\": 0, \"locality\": \"Station Road\"}",
+     "out": "rows: 76\ntest MAE: 3.86\n422 {\"errors\": [\"unknown locality: Old Town\"]}\n200 {\"price_lakh\": 69.3, \"low\": 65.5, \"high\": 73.2, \"warnings\": [], \"model\": \"flats-v1\"}\n422 {\"errors\": [\"missing: age_years\"]}\n200 {\"price_lakh\": 112.1, \"low\": 108.3, \"high\": 116.0, \"warnings\": [], \"model\": \"flats-v1\"}\n200 {\"price_lakh\": 86.4, \"low\": 82.5, \"high\": 90.2, \"warnings\": [], \"model\": \"flats-v1\"}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,23,Kaveri Nagar,83.1\n1000,2,16,Mango Garden,53.3\n810,1,6,Kaveri Nagar,55.1\n1680,3,13,Station Road,97.1\n930,1,8,Lake View,49.9\n1130,2,20,Lake View,64.8\n1280,3,21,Station Road,66.7\n800,2,2,Station Road,42.6\n850,1,17,Station Road,37.3\n1630,3,11,Mango Garden,96.7\n1350,3,9,Lake View,90.1\n1040,2,19,Lake View,61.2\n1090,2,18,Station Road,45.5\n1610,3,12,Station Road,98.1\n1420,2,4,Lake View,88.2\n1960,4,1,Lake View,127.7\n1380,3,4,Mango Garden,86.3\n1810,3,17,Station Road,103.6\n1000,2,0,Kaveri Nagar,72.8\n1210,2,21,Station Road,58.1\n1160,2,3,Lake View,79.3\n1940,4,10,Station Road,120.4\n730,1,16,Lake View,42.9\n1980,4,17,Mango Garden,119.5\n1980,4,21,Station Road,112.2\n1950,4,4,Station Road,115.9\n1200,3,0,Mango Garden,74.9\n1740,3,1,Mango Garden,106.0\n640,1,3,Lake View,49.6\n1270,2,11,Kaveri Nagar,86.1\n1510,3,11,Kaveri Nagar,101.7\n970,2,11,Kaveri Nagar,66.5\n1320,2,24,Kaveri Nagar,83.1\n980,2,4,Station Road,61.4\n940,2,17,Mango Garden,51.4\n1890,4,11,Station Road,113.9\n760,1,,Mango Garden,41.1\n640,1,20,Kaveri Nagar,39.4\n1980,4,8,Kaveri Nagar,142.9\n570,1,14,Station Road,14.5\n1590,3,8,Kaveri Nagar,101.6\n1860,3,2,Lake View,119.6\n1830,3,16,Mango Garden,110.9\n730,1,16,Lake View,42.9\n1310,3,3,Lake View,89.8\n880,2,12,Mango Garden,53.9\n1260,2,22,Kaveri Nagar,79.9\n1440,3,2,Lake View,97.6\n1710,3,20,Lake View,104.1\n840,2,7,Station Road,43.7\n1850,3,13,Kaveri Nagar,113.7\n1280,3,21,Station Road,66.7\n1670,3,15,Mango Garden,104.5\n1550,3,9,Lake View,101.6\n750,1,11,Kaveri Nagar,55.7\n980,2,11,Mango Garden,56.7\n1310,3,16,Lake View,87.2\n660,1,,Kaveri Nagar,38.7\n960,2,18,Station Road,50.4\n1020,2,15,Mango Garden,61.6\n1380,3,16,Lake View,88.9\n1470,3,23,Mango Garden,73.7\n1250,2,24,Station Road,58.1\n960,2,10,Station Road,55.0\n730,1,16,Lake View,42.9\n710,1,6,Mango Garden,39.6\n1750,4,25,Lake View,111.3\n1350,3,19,Kaveri Nagar,91.2\n740,1,11,Station Road,32.6\n850,2,8,,46.2\n1730,3,17,Mango Garden,103.8\n850,2,8,,46.2\n580,1,14,Station Road,29.2\n830,1,11,Kaveri Nagar,58.7\n620,1,24,Kaveri Nagar,41.1\n1830,3,19,Kaveri Nagar,111.5\n1140,3,,Lake View,80.5\n1680,3,0,Mango Garden,104.8\n1270,3,19,Mango Garden,74.3\n1060,2,3,Mango Garden,66.0\n1980,4,12,Mango Garden,109.9\n1620,3,2,Lake View,103.8\n640,1,7,Kaveri Nagar,58.3\n1060,2,24,Lake View,63.8\n1630,3,11,Mango Garden,96.7\n"
+     }
+    },
+    {
+     "in": "{\"area_sqft\": 1500, \"bedrooms\": 2, \"age_years\": 22, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1100, \"bedrooms\": 2, \"age_years\": null, \"locality\": \"Lake View\"}\n{\"area_sqft\": 1060, \"bedrooms\": 2, \"age_years\": 2, \"locality\": \"Mango Garden\"}\n{\"area_sqft\": 610, \"bedrooms\": 1, \"age_years\": 17, \"locality\": \"Station Road\"}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 3, \"locality\": \"Old Town\"}",
+     "out": "rows: 53\ntest MAE: 2.21\n200 {\"price_lakh\": 86.6, \"low\": 84.4, \"high\": 88.8, \"warnings\": [], \"model\": \"flats-v1\"}\n422 {\"errors\": [\"missing: age_years\"]}\n200 {\"price_lakh\": 65.7, \"low\": 63.5, \"high\": 67.9, \"warnings\": [], \"model\": \"flats-v1\"}\n200 {\"price_lakh\": 24.0, \"low\": 21.8, \"high\": 26.3, \"warnings\": [], \"model\": \"flats-v1\"}\n422 {\"errors\": [\"unknown locality: Old Town\"]}",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,2,2,Station Road,73.0\n1110,2,23,Lake View,67.3\n1770,3,4,Lake View,113.4\n1870,4,,Lake View,118.9\n900,2,18,Kaveri Nagar,60.0\n830,2,5,Mango Garden,54.8\n1140,2,7,Lake View,75.0\n1600,3,15,Lake View,97.9\n1730,4,5,Station Road,106.0\n560,1,23,Kaveri Nagar,38.9\n960,2,,Station Road,42.6\n1670,3,19,Lake View,101.6\n1670,3,1,Mango Garden,105.5\n1120,2,3,Station Road,61.6\n1890,4,8,Mango Garden,116.0\n880,2,6,Kaveri Nagar,71.0\n640,1,8,Lake View,43.7\n910,2,12,Station Road,42.0\n1550,3,3,Mango Garden,90.4\n1560,3,17,Station Road,83.5\n1370,2,6,Station Road,79.8\n1150,2,16,Station Road,61.7\n850,1,23,Station Road,34.4\n1560,3,12,Station Road,92.2\n1670,3,8,Kaveri Nagar,111.4\n870,1,21,Lake View,44.6\n830,2,20,Lake View,55.1\n1690,3,1,Station Road,101.7\n1430,3,16,Lake View,87.3\n1890,4,3,Mango Garden,116.0\n770,2,19,Lake View,53.6\n800,1,8,Station Road,40.7\n890,2,20,Lake View,59.4\n1430,3,11,Station Road,72.8\n1560,3,19,Station Road,86.6\n1610,3,1,Kaveri Nagar,113.8\n670,1,8,Kaveri Nagar,46.3\n1080,2,25,Lake View,59.0\n700,1,21,Mango Garden,33.6\n1440,3,25,Station Road,67.3\n850,1,17,Kaveri Nagar,55.2\n620,1,0,Lake View,43.8\n900,2,22,Lake View,55.2\n630,2,3,Kaveri Nagar,51.1\n550,1,22,Station Road,13.4\n1220,2,21,Lake View,70.3\n1760,3,16,Mango Garden,96.8\n1170,2,22,Mango Garden,66.0\n1650,3,12,Mango Garden,97.5\n2000,4,15,Mango Garden,116.2\n630,1,0,Station Road,33.5\n1140,3,15,Station Road,60.4\n670,1,16,Mango Garden,35.5\n820,2,12,Station Road,43.2\n1270,3,1,Mango Garden,78.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clean, split, fit and measure once; then every request is checked and answered with a range of plus or minus the test MAE: rows: 57 | test MAE: 3.45 | 200 {\"price_lakh\": 43.7, \"low\": 40.2, \"high\": 47.1, \"warnings\": [\"area_sqft outside training range\"], \"model\": \"flats-v1\"} ..."
+    },
+    {
+     "test": 1,
+     "why": "Clean, split, fit and measure once; then every request is checked and answered with a range of plus or minus the test MAE: rows: 48 | test MAE: 3.35 | 422 {\"errors\": [\"missing: age_years\"]} | 200 {\"price_lakh\": 72.6, \"low\": 69.3, \"high\": 76.0, \"warnings\": [], \"model\": \"flats-v1\"} ..."
+    },
+    {
+     "test": 2,
+     "why": "Clean, split, fit and measure once; then every request is checked and answered with a range of plus or minus the test MAE: rows: 67 | test MAE: 3.68 | 200 {\"price_lakh\": 54.9, \"low\": 51.3, \"high\": 58.6, \"warnings\": [], \"model\": \"flats-v1\"} ..."
+    }
+   ],
+   "hints": {
+    "idea": "This is the whole path from a CSV to a working /predict endpoint: clean data, an honest error measured on test rows, and a careful request handler.",
+    "approach": "Use the test MAE as a simple plus-or-minus band around each answer. The ranges and known localities come from the training rows (X_train), never from the test rows.",
+    "outline": "clean; print rows; split; fit; mae; print it; for each line: collect errors and warnings over cols; print 422 or 200 with the five keys."
+   },
+   "tutorial": {
+    "steps": [
+     "Read, drop duplicates and missing rows, and print the count.",
+     "Split 80/20 with random_state=42 and fit the pipeline on the training rows.",
+     "Measure the MAE on the test rows once and print it.",
+     "For each request, collect errors and range warnings in the order of cols.",
+     "Print 422 with errors, or 200 with the price, the band, the warnings and the model name."
+    ],
+    "why": "An API answer is only as good as the model behind it. Reporting a band from the test MAE and a model version makes each answer honest and traceable when the model is replaced later."
+   },
+   "solution": {
+    "python": "import json\nimport pandas as pd\nimport sys\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder\n\nflats = pd.read_csv(\"flats.csv\").drop_duplicates().dropna()\nprint(\"rows:\", len(flats))\nnum = [\"area_sqft\", \"bedrooms\", \"age_years\"]\ncols = num + [\"locality\"]\nX_train, X_test, y_train, y_test = train_test_split(flats[cols], flats[\"price_lakh\"], test_size=0.2, random_state=42)\nprep = ColumnTransformer([(\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])], remainder=\"passthrough\")\nmodel = Pipeline([(\"prep\", prep), (\"lin\", LinearRegression())])\nmodel.fit(X_train, y_train)\nmae = mean_absolute_error(y_test, model.predict(X_test))\nprint(f\"test MAE: {mae:.2f}\")\nknown = set(X_train[\"locality\"])\n\nfor line in sys.stdin.read().splitlines():\n    request = json.loads(line)\n    errors, warnings = [], []\n    for c in cols:\n        v = request.get(c)\n        if v is None:\n            errors.append(f\"missing: {c}\")\n        elif c == \"locality\":\n            if v not in known:\n                errors.append(f\"unknown locality: {v}\")\n        elif not isinstance(v, (int, float)) or isinstance(v, bool):\n            errors.append(f\"not a number: {c}\")\n        elif v < X_train[c].min() or v > X_train[c].max():\n            warnings.append(f\"{c} outside training range\")\n    if errors:\n        print(422, json.dumps({\"errors\": errors}))\n        continue\n    price = float(model.predict(pd.DataFrame([request])[cols])[0])\n    answer = {\"price_lakh\": round(price, 1), \"low\": round(price - mae, 1), \"high\": round(price + mae, 1), \"warnings\": warnings, \"model\": \"flats-v1\"}\n    print(200, json.dumps(answer))\n"
+   },
+   "starter": {
+    "python": "import json\nimport pandas as pd\nimport sys\n\nflats = pd.read_csv(\"flats.csv\")\n# clean, split, fit, measure, then answer each request\nprint(\"rows:\", len(flats))\nprint(\"test MAE:\", 0.0)\n"
+   },
+   "mistake": {
+    "text": "Taking the min, max and known localities from all rows, test rows included.",
+    "why": "The model learnt only from the training rows. Ranges from all rows can call a value familiar that the model never saw."
+   }
+  }
+ ]
+}

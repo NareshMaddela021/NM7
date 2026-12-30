@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-20-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Order: look, clean, split, baseline, Pipeline, compare with CV, tune, test once, explain, refit on all rows, serve.",
+   "Clean before the split: drop_duplicates(), dropna(subset=[label]), impossible values (a rate far from the median). Fill input gaps inside the Pipeline.",
+   "Compare with one cv object and one scoring for every model, with a Dummy baseline; tune with GridSearchCV (step__setting names).",
+   "Test once at the end; report MAE, R2 and the baseline's MAE together.",
+   "Explain with permutation_importance on the test rows; group the absolute errors to see where the model misses."
+  ],
+  "syntax": [
+   {
+    "code": "rent = homes[\"rent_k\"] * 1000 / homes[\"size_sqft\"]\nhomes = homes[rent <= 3 * rent.median()]\n",
+    "note": "Drop impossible labels with a robust rule: a value per unit far above the median is a typo."
+   },
+   {
+    "code": "fill_then_scale = Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"scale\", StandardScaler())])\nfill_then_code = Pipeline([(\"fill\", SimpleImputer(strategy=\"most_frequent\")), (\"code\", OneHotEncoder(handle_unknown=\"ignore\"))])\nshaper = ColumnTransformer([(\"n\", fill_then_scale, number_cols), (\"c\", fill_then_code, text_cols)])\n",
+    "note": "All learnt prep in one object, so CV and the test use training statistics only."
+   },
+   {
+    "code": "folds = KFold(n_splits=5, shuffle=True, random_state=1)\nfor label, est in candidates.items():\n    errs = -cross_val_score(Pipeline([(\"shape\", shaper), (\"est\", est)]), Xa, ya, cv=folds, scoring=\"neg_mean_absolute_error\")\n    print(label, round(errs.mean(), 2))\n",
+    "note": "A fair comparison: same prep, same folds, same score for every candidate."
+   },
+   {
+    "code": "from sklearn.inspection import permutation_importance\n\nres = permutation_importance(fitted, Xb, yb, n_repeats=5, random_state=1, scoring=\"neg_mean_absolute_error\")\nranking = sorted(zip(Xb.columns, res.importances_mean), key=lambda p: -p[1])\n",
+    "note": "Which inputs the model leans on, measured on held-out rows."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Leaving repeated rows in before the split.",
+    "fix": "drop_duplicates() first; otherwise test flats have twins in training and the score is too good."
+   },
+   {
+    "mistake": "Choosing the model or its settings by the test score.",
+    "fix": "Choose by CV on the training rows; touch the test rows once."
+   },
+   {
+    "mistake": "Filling missing values with statistics of the whole file before the split.",
+    "fix": "Put SimpleImputer inside the Pipeline so it learns from training rows only."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A flat of 1,000 sqft is listed at 650 lakh, while most flats cost about 6,000 rupees per sqft. What is the most likely story?",
+   "options": [
+    "A luxury flat",
+    "A price typed with an extra digit",
+    "A missing value",
+    "A duplicate row"
+   ],
+   "answer": 1,
+   "explain": "650 lakh for 1,000 sqft is 65,000 rupees per sqft, about ten times the usual rate: an extra digit. A rate check per sqft catches it."
+  },
+  {
+   "q": "Which rows should be dropped before the split?",
+   "options": [
+    "Rows missing age_years",
+    "Duplicate rows and rows with no price",
+    "The most expensive 10 percent",
+    "Rows from the smallest locality"
+   ],
+   "answer": 1,
+   "explain": "Repeats leak between train and test, and a row with no label cannot train or test. Missing inputs are filled by the Pipeline instead."
+  },
+  {
+   "q": "Linear regression's CV MAE is 3.5, a depth-5 tree's is 8.5 and the DummyRegressor's is 23. What does this say?",
+   "options": [
+    "Both models learnt a lot; the line fits these prices best",
+    "The tree is best because it is more flexible",
+    "The baseline is broken",
+    "Nothing, CV cannot compare models"
+   ],
+   "answer": 0,
+   "explain": "Both beat the baseline by far, and with the same prep and folds the lower MAE wins: here the prices follow a line."
+  },
+  {
+   "q": "After choosing and tuning on the training rows, what are the test rows for?",
+   "options": [
+    "More tuning",
+    "Choosing between the last two models",
+    "One final, honest measure of the chosen model",
+    "Filling missing values"
+   ],
+   "answer": 2,
+   "explain": "Used once at the end, the test MAE estimates how the model will do on new flats. Using it to choose would make it too hopeful."
+  },
+  {
+   "q": "Permutation importance of area_sqft is 20 lakh and of bedrooms 0.5 lakh. What does that mean?",
+   "options": [
+    "Area causes the price",
+    "Shuffling area makes the test MAE grow by 20 lakh, so the model leans on area much more",
+    "Bedrooms should be deleted from the data",
+    "Area has a negative weight"
+   ],
+   "answer": 1,
+   "explain": "Importance measures how much the model needs a column on held-out rows. It says nothing about cause or direction."
+  }
+ ]
+}

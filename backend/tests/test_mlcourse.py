@@ -15,6 +15,7 @@ import pytest
 from app.core.errors import ApiError
 from app.courses import videos as V
 from app.lessons import catalog as C
+from app.lessons import exam_rules as X
 from app.lessons import exams as EX
 from app.lessons import finished as F
 from app.lessons import mlcourse as G
@@ -72,10 +73,10 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("ml")["titles"]["ml-ch3"] == "Linear regression"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 20
     assert course_module("ml") is G and G.RUN_LANGS == ("python",)
-    # Chapters 1 to 16 are live (3.3 was the sample), the other 13 lessons are coming soon
-    sizes = {1: 7, 2: 7, 3: 7, 4: 4, 5: 5, 6: 5, 7: 4, 8: 4, 9: 5, 10: 7, 11: 5, 12: 4, 13: 5, 14: 4, 15: 2, 16: 4}
-    assert C.LESSONS["ml"] == tuple(f"ml-{c}-{k}" for c, n in sizes.items() for k in range(1, n + 1))
-    assert C.QUIZZES["ml"] == {f"ml-ch{n}": f"ml-q{n}" for n in sizes}  # named once their files are written
+    # every planned lesson is live (3.3 was the sample) and every chapter has its quiz
+    assert C.LESSONS["ml"] == tuple(f"ml-{c}-{k}" for c, n in enumerate(SIZES, start=1) for k in range(1, n + 1))
+    assert len(C.LESSONS["ml"]) == C.PLANNED["ml"] == 92
+    assert C.QUIZZES["ml"] == {f"ml-ch{n}": f"ml-q{n}" for n in range(1, 21)}
     for lesson, k in C.code_keys("ml")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson
@@ -104,6 +105,29 @@ def test_the_exam_lock_asks_every_lesson_and_no_grand_assignment():
     lessons = [x["id"] for its in items.values() for x in its if x["kind"] == "lesson"]
     assert len(lessons) == 92
     assert all(f"ml-ch{n}" in EX.NO_GRAND for n in range(1, 21))
+
+
+def test_the_course_exam_covers_every_chapter_and_keeps_its_answers_on_the_server():
+    """content/courses/ml/exam.json, copied to course_tests.json: 60 questions, 3 per chapter, 30 a try (6 from each
+    block of four chapters) in 75 minutes; 85 percent, 3 tries 24 hours apart (the rules every course exam keeps)."""
+    assert "ml" in EX.exam_courses()
+    b = EX.bank("ml")
+    assert b["title"] == "Machine learning, step by step"
+    qs = b["questions"]
+    assert len(qs) == 60 and all(q["type"] == "mcq" for q in qs)
+    per = {f"ml-ch{n}": [q["id"] for q in qs if q["chapter"] == f"ml-ch{n}"] for n in range(1, 21)}
+    assert all(ids == [f"{ch}-m{k}" for k in (1, 2, 3)] for ch, ids in per.items())
+    s = b["settings"]
+    assert (s["count"], s["minutes"]) == (30, 75) and X.MIN_MINUTES <= s["minutes"] <= X.MAX_MINUTES
+    assert [r["chapters"] for r in s["mix"]] == [[f"ml-ch{n}" for n in range(k, k + 4)] for k in (1, 5, 9, 13, 17)]
+    assert [(r["mcq"], r["practical"]) for r in s["mix"]] == [(6, 0)] * 5
+    paper = X.pick_paper(b, "seed-1")
+    assert len(paper) == len(set(paper)) == 30
+    assert all(sum(p.startswith(f"ml-ch{n}-") for n in range(k, k + 4) for p in paper) == 6 for k in (1, 5, 9, 13, 17))
+    by_id = {q["id"]: q for q in qs}
+    assert all("answer" not in X.question_view(by_id[i]) for i in paper)
+    assert (X.PASS_MARK, X.TRIES, X.WAIT.total_seconds()) == (85, 3, 24 * 3600)
+    assert X.passes(26, 30) and not X.passes(25, 30)  # 86.7 passes, 83.3 fails
 
 
 def test_admin_has_96_video_slots():

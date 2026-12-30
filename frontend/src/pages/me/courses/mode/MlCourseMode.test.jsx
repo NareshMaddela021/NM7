@@ -2,7 +2,8 @@
 // The Machine learning course in the course mode (/me/courses/ml/...), on the DSA course's screens like Statistics
 // (StCourseMode.test.jsx): Start here with its four videos and no quick check (no "No coding before?" note,
 // nothing to skip), Chapters 1 to 20 with Coding Practice in Python (numpy, pandas, scikit-learn) and no Grand
-// Assignment; Chapters 1 to 16 are written (3.3 was the sample) and a lesson not written yet is coming soon.
+// Assignment; every lesson is written (3.3 was the sample) and the Course exam comes after Chapter 20, locked until
+// every chapter is complete.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -92,7 +93,7 @@ describe('the Machine learning course in the course mode', () => {
     expect(host.textContent).not.toContain('Take the quick check');
   });
 
-  it('Chapters 1 to 16 are written: 1.1 lists its problems and 3.7, 7.4, 11.5 and 16.4 have their assignments', async () => {
+  it('Chapters 1 to 16: 1.1 lists its problems and 3.7, 7.4, 11.5 and 16.4 have their assignments', async () => {
     await show('/me/courses/ml/ml-1-1?part=practise', 'cm-coding-list');
     expect(host.textContent).toContain('Coding Practice · 1.1');
     expect(host.textContent).toContain('Count the examples and the features');
@@ -110,11 +111,31 @@ describe('the Machine learning course in the course mode', () => {
     expect(q('cm-soon')).toBeNull();
   });
 
-  it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/ml/ml-20-4?part=practise', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
-    await show('/me/courses/ml/ml-20-5?part=assignment', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
+  it('every lesson is written: 17.1 and 20.4 list their problems, 20.5 has its assignment, nothing is coming soon', async () => {
+    const order = (await import('../../../../content/mlcourse/order.json')).default;
+    const files = import.meta.glob('../../../../content/mlcourse/lessons/*.json', { eager: true, import: 'default' });
+    const ids = order.chapters.flatMap((c) => c.lessons.map((l) => l.id));
+    expect(ids.length).toBe(92);
+    for (const id of ids) expect(files[`../../../../content/mlcourse/lessons/${id}.json`]?.finished, id).toBe(true);
+    await show('/me/courses/ml/ml-17-1?part=practise', 'cm-coding-list');
+    expect(host.textContent).toContain('Coding Practice · 17.1');
+    expect(q('cm-soon')).toBeNull();
+    await show('/me/courses/ml/ml-20-4?part=practise', 'cm-coding-list');
+    expect(host.textContent).toContain('Coding Practice · 20.4');
+    expect(host.textContent).toContain('Does hierarchical clustering agree?');
+    await show('/me/courses/ml/ml-20-5?part=assignment', 'cm-asg-card');
+    expect(q('cm-asg-open').textContent).toContain('Open the assignment');
+    expect(q('cm-soon')).toBeNull();
+  });
+
+  it('the Course exam is listed after Chapter 20 and locked until every chapter is complete', async () => {
+    await show('/me/courses/ml/ml-20-5?part=practise', 'cm-sidebar');
+    expect(q('cm-row-exam')).not.toBeNull();
+    expect(q('cm-exam-locked').textContent).toBe('Locked');
+    await show('/me/courses/ml/exam', 'cm-exam');
+    await ready('ex-locked');
+    expect(q('cm-title').textContent).toBe('Course exam');
+    expect(q('ex-locked-progress').textContent).toBe('0 of 20 chapters complete');
   });
 
   it('the sample lesson 3.3: Coding Practice lists its 10 problems and the assignment', async () => {
@@ -141,7 +162,7 @@ describe('the Machine learning course in the course mode', () => {
     expect(kit.skipChapter).toBeNull();
     expect(kit.onlyLang).toBe('python');
     expect(kit.pythonOnly).toBe(true);
-    await show('/me/courses/ml/ml-20-5?part=practise', 'cm-soon');
+    await show('/me/courses/ml/ml-20-5?part=practise', 'cm-coding-list');
     expect(host.textContent).toContain('Coding Practice · 20.5');
     expect(checks).toEqual([]);
   });

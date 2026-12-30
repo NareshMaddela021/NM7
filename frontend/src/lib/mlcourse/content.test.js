@@ -78,10 +78,16 @@ describe('the course shape', () => {
     expect(COURSE.certificate).toEqual({ title: 'Machine learning, step by step', needs: 'the course exam' });
   });
 
-  it('every file belongs to a lesson in order.json, and Chapters 1 to 16 are finished (3.3 was the sample)', () => {
+  it('every file belongs to a lesson in order.json, and all 92 lessons are finished, each with its three files', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    const done = [[1, 7], [2, 7], [3, 7], [4, 4], [5, 5], [6, 5], [7, 4], [8, 4], [9, 5], [10, 7], [11, 5], [12, 4], [13, 5], [14, 4], [15, 2], [16, 4]].flatMap(([c, n]) => Array.from({ length: n }, (_, k) => `ml-${c}-${k + 1}`));
-    expect([...FINISHED].sort()).toEqual(done.sort()); // file order puts ml-10-1 before ml-2-1
+    const all = CHAPTERS.flatMap((c) => c.lessons.map((l) => l.id));
+    expect(all.length).toBe(92);
+    expect([...FINISHED].sort()).toEqual([...all].sort()); // file order puts ml-10-1 before ml-2-1
+    for (const id of all) expect([!!STEPS[id], !!EXTRAS[id]], id).toEqual([true, true]);
+  });
+
+  it('every chapter has its quiz', () => {
+    expect(COURSE.chapters.map((c) => c.quiz)).toEqual(CHAPTERS.map((c, k) => `ml-q${k + 1}`));
   });
 
   it('Start here has its four pages, with the same titles as order.json', () => {

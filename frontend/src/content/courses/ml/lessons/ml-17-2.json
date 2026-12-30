@@ -1,0 +1,617 @@
+{
+ "id": "ml-17-2",
+ "course": "ml",
+ "chapter": 17,
+ "n": 2,
+ "title": "Collaborative filtering",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student reads a sparse user-item ratings table, predicts gaps with user-based and item-based cosine filtering, mean-centres, checks by hiding ratings, and fits a small matrix factorisation.",
+ "words": [
+  {
+   "te": "సహకార వడపోత",
+   "en": "collaborative filtering",
+   "meaning": "Recommending from many users' ratings: people who agreed before will agree again."
+  },
+  {
+   "te": "వినియోగదారు-అంశ పట్టిక",
+   "en": "user-item matrix",
+   "meaning": "One row per user, one column per item, the rating in each cell; 0 or a gap where nothing is known."
+  },
+  {
+   "te": "పొరుగువారు",
+   "en": "neighbours",
+   "meaning": "The users most similar to a user who did rate the item; their stars make the guess."
+  },
+  {
+   "te": "అంశ ఆధారిత",
+   "en": "item-based",
+   "meaning": "Compare items by who rated them; predict from the user's own ratings of similar items."
+  },
+  {
+   "te": "కొత్తవారి సమస్య",
+   "en": "cold start",
+   "meaning": "A new user or item with no ratings: collaborative filtering cannot help; use popular or content-based picks."
+  },
+  {
+   "te": "మాత్రిక విభజన",
+   "en": "matrix factorisation",
+   "meaning": "Learn a few hidden taste numbers per user and per item so that their product rebuilds the known ratings."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A table full of gaps",
+   "text": "Six Godavari Stores customers rated five sections from 1 to 5 stars; 0 means not rated. This వినియోగదారు-అంశ పట్టిక (user-item matrix) is all collaborative filtering uses: no features of the sections, no profiles of the people. The idea of సహకార వడపోత (collaborative filtering): people who agreed in the past will agree again, so a customer's gaps are filled from people with the same taste. Line by line: R is the table, (R > 0).mean() the share of real ratings per section, and the last line the share of all cells that are rated. Real tables are far emptier, often under 1 percent.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "R = pd.DataFrame({",
+    "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+    "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+    "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+    "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+    "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+    "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+    "print(R.to_string())",
+    "print(\"rated share per section:\", (R > 0).mean().round(2).tolist())",
+    "print(\"rated share overall:\", round((R > 0).to_numpy().mean(), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "       snacks  sweets  veggies  dairy  dry_fruits",
+    "Asha        5       4        0      1           0",
+    "Ravi        4       5        1      0           2",
+    "Priya       1       0        5      4           0",
+    "Kiran       0       1        4      5           1",
+    "Sneha       5       0        2      1           4",
+    "Arjun       2       1        5      0           4",
+    "rated share per section: [0.83, 0.67, 0.83, 0.67, 0.67]",
+    "rated share overall: 0.73"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "R = pd.DataFrame({",
+        "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+        "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+        "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+        "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+        "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+        "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+        "print(R.to_string())",
+        "print(\"rated share per section:\", (R > 0).mean().round(2).tolist())",
+        "print(\"rated share overall:\", round((R > 0).to_numpy().mean(), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "       snacks  sweets  veggies  dairy  dry_fruits",
+        "Asha        5       4        0      1           0",
+        "Ravi        4       5        1      0           2",
+        "Priya       1       0        5      4           0",
+        "Kiran       0       1        4      5           1",
+        "Sneha       5       0        2      1           4",
+        "Arjun       2       1        5      0           4",
+        "rated share per section: [0.83, 0.67, 0.83, 0.67, 0.67]",
+        "rated share overall: 0.73"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Who is like Asha?",
+   "text": "Each customer is a row of stars. cosine_similarity(R) compares every pair of rows (0s included, which works because 0 adds nothing to the dot product). Asha and Ravi both love snacks and sweets: 0.91. Priya and Kiran love veggies and dairy: they are like each other, not like Asha. Line by line: sims is the 6 x 6 table with names on it, then Asha's row without Asha, sorted from most to least alike.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.metrics.pairwise import cosine_similarity",
+    "",
+    "R = pd.DataFrame({",
+    "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+    "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+    "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+    "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+    "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+    "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+    "sims = pd.DataFrame(cosine_similarity(R), index=R.index, columns=R.index)",
+    "print(sims.round(2).to_string())",
+    "print(sims.loc[\"Asha\"].drop(\"Asha\").sort_values(ascending=False).round(2).to_dict())"
+   ],
+   "newLine": 10,
+   "answer": [
+    "       Asha  Ravi  Priya  Kiran  Sneha  Arjun",
+    "Asha   1.00  0.91   0.21   0.21   0.59   0.32",
+    "Ravi   0.91  1.00   0.20   0.25   0.65   0.57",
+    "Priya  0.21  0.20   1.00   0.94   0.43   0.61",
+    "Kiran  0.21  0.25   0.94   1.00   0.38   0.56",
+    "Sneha  0.59  0.65   0.43   0.38   1.00   0.78",
+    "Arjun  0.32  0.57   0.61   0.56   0.78   1.00",
+    "{'Ravi': 0.91, 'Sneha': 0.59, 'Arjun': 0.32, 'Priya': 0.21, 'Kiran': 0.21}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.metrics.pairwise import cosine_similarity",
+        "",
+        "R = pd.DataFrame({",
+        "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+        "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+        "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+        "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+        "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+        "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+        "sims = pd.DataFrame(cosine_similarity(R), index=R.index, columns=R.index)",
+        "print(sims.round(2).to_string())",
+        "print(sims.loc[\"Asha\"].drop(\"Asha\").sort_values(ascending=False).round(2).to_dict())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "       Asha  Ravi  Priya  Kiran  Sneha  Arjun",
+        "Asha   1.00  0.91   0.21   0.21   0.59   0.32",
+        "Ravi   0.91  1.00   0.20   0.25   0.65   0.57",
+        "Priya  0.21  0.20   1.00   0.94   0.43   0.61",
+        "Kiran  0.21  0.25   0.94   1.00   0.38   0.56",
+        "Sneha  0.59  0.65   0.43   0.38   1.00   0.78",
+        "Arjun  0.32  0.57   0.61   0.56   0.78   1.00",
+        "{'Ravi': 0.91, 'Sneha': 0.59, 'Arjun': 0.32, 'Priya': 0.21, 'Kiran': 0.21}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "User-based: ask the neighbours",
+   "text": "Asha has not rated dry fruits. User-based filtering asks the customers most like her who did rate it: the పొరుగువారు (neighbours). Take the 2 most similar raters, Ravi (0.91, gave 2 stars) and Sneha (0.59, gave 4). The guess is their stars weighted by similarity: (0.91 * 2 + 0.59 * 4) / (0.91 + 0.59) = 2.79. Line by line: raters keeps the customers with a real rating, nlargest(2) picks the two most similar, and the weighted average is the prediction. Where is this used? 'People like you watched' rows on streaming apps.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.metrics.pairwise import cosine_similarity",
+    "",
+    "R = pd.DataFrame({",
+    "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+    "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+    "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+    "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+    "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+    "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+    "sims = pd.DataFrame(cosine_similarity(R), index=R.index, columns=R.index)",
+    "item = \"dry_fruits\"",
+    "raters = R.index[(R[item] > 0) & (R.index != \"Asha\")]",
+    "top = sims.loc[\"Asha\", raters].nlargest(2)",
+    "print(\"neighbours:\", top.round(2).to_dict())",
+    "pred = (top * R.loc[top.index, item]).sum() / top.sum()",
+    "print(\"Asha, dry_fruits:\", round(pred, 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "neighbours: {'Ravi': 0.91, 'Sneha': 0.59}",
+    "Asha, dry_fruits: 2.79"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.metrics.pairwise import cosine_similarity",
+        "",
+        "R = pd.DataFrame({",
+        "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+        "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+        "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+        "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+        "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+        "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+        "sims = pd.DataFrame(cosine_similarity(R), index=R.index, columns=R.index)",
+        "item = \"dry_fruits\"",
+        "raters = R.index[(R[item] > 0) & (R.index != \"Asha\")]",
+        "top = sims.loc[\"Asha\", raters].nlargest(2)",
+        "print(\"neighbours:\", top.round(2).to_dict())",
+        "pred = (top * R.loc[top.index, item]).sum() / top.sum()",
+        "print(\"Asha, dry_fruits:\", round(pred, 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "neighbours: {'Ravi': 0.91, 'Sneha': 0.59}",
+        "Asha, dry_fruits: 2.79"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Item-based: sections rated alike",
+   "text": "Turn the table round: compare sections by the customers who rated them, cosine_similarity(R.T). Snacks and sweets: 0.76, the same people like both. Now Asha's own stars vote: her guess for dry fruits is her ratings of the sections she rated, weighted by how close each is to dry fruits. అంశ ఆధారిత (item-based) filtering is what 'customers who bought this also bought' runs on: item similarities change slowly, so a shop works them out once a night. Line by line: the 5 x 5 item table, Asha's rated sections, the weights from the dry_fruits row, and the weighted average.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.metrics.pairwise import cosine_similarity",
+    "",
+    "R = pd.DataFrame({",
+    "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+    "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+    "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+    "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+    "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+    "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+    "items = pd.DataFrame(cosine_similarity(R.T), index=R.columns, columns=R.columns)",
+    "print(items.round(2).to_string())",
+    "asha = R.loc[\"Asha\"]",
+    "rated = asha[asha > 0]",
+    "w = items.loc[\"dry_fruits\", rated.index]",
+    "print(\"Asha, dry_fruits:\", round((w * rated).sum() / w.sum(), 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "            snacks  sweets  veggies  dairy  dry_fruits",
+    "snacks        1.00    0.76     0.41   0.25        0.70",
+    "sweets        0.76    1.00     0.25   0.21        0.38",
+    "veggies       0.41    0.25     1.00   0.76        0.66",
+    "dairy         0.25    0.21     0.76   1.00        0.23",
+    "dry_fruits    0.70    0.38     0.66   0.23        1.00",
+    "Asha, dry_fruits: 4.02"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.metrics.pairwise import cosine_similarity",
+        "",
+        "R = pd.DataFrame({",
+        "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+        "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+        "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+        "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+        "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+        "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+        "items = pd.DataFrame(cosine_similarity(R.T), index=R.columns, columns=R.columns)",
+        "print(items.round(2).to_string())",
+        "asha = R.loc[\"Asha\"]",
+        "rated = asha[asha > 0]",
+        "w = items.loc[\"dry_fruits\", rated.index]",
+        "print(\"Asha, dry_fruits:\", round((w * rated).sum() / w.sum(), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "            snacks  sweets  veggies  dairy  dry_fruits",
+        "snacks        1.00    0.76     0.41   0.25        0.70",
+        "sweets        0.76    1.00     0.25   0.21        0.38",
+        "veggies       0.41    0.25     1.00   0.76        0.66",
+        "dairy         0.25    0.21     0.76   1.00        0.23",
+        "dry_fruits    0.70    0.38     0.66   0.23        1.00",
+        "Asha, dry_fruits: 4.02"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Generous and strict raters",
+   "text": "Meena gives almost everything 4 or 5 stars (her usual is 4.5). Arjun rarely gives more than 2 (usual 1.5). Both are neighbours of Ravi with similarity 0.9, and Ravi's own usual is 4. To guess Ravi's dairy rating, the plain way averages their dairy stars. The సగటు నుంచి తేడా (mean-centred) way averages how far each rated dairy above their own usual, and adds that to Ravi's usual. Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = np.array([0.9, 0.9])          # Meena, Arjun",
+    "dairy = np.array([5, 2])          # their dairy stars",
+    "usual = np.array([4.5, 1.5])      # their own average stars",
+    "ravi_usual = 4.0",
+    "plain = w @ dairy / w.sum()",
+    "centred = ravi_usual + w @ (dairy - usual) / w.sum()",
+    "print(\"plain:\", round(plain, 2))",
+    "print(\"centred:\", round(centred, 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "plain: 3.5",
+    "centred: 4.5"
+   ],
+   "guess": {
+    "question": "Which guess for Ravi's dairy rating is higher?",
+    "options": [
+     "Plain",
+     "Centred",
+     "They are the same"
+    ],
+    "answer": 1,
+    "explain": "Plain is (5 + 2) / 2 = 3.5: Arjun's 2 drags it down, though 2 is high for him. Both rated dairy 0.5 above their own usual, so centred = 4 + 0.5 = 4.5."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([0.9, 0.9])          # Meena, Arjun",
+        "dairy = np.array([5, 2])          # their dairy stars",
+        "usual = np.array([4.5, 1.5])      # their own average stars",
+        "ravi_usual = 4.0",
+        "plain = w @ dairy / w.sum()",
+        "centred = ravi_usual + w @ (dairy - usual) / w.sum()",
+        "print(\"plain:\", round(plain, 2))",
+        "print(\"centred:\", round(centred, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([0.9, 0.9])          # Meena, Arjun",
+        "dairy = np.array([5, 2])          # their dairy stars",
+        "usual = np.array([4.5, 1.5])      # their own average stars",
+        "ravi_usual = 4.0",
+        "plain = w @ dairy / w.sum()",
+        "centred = ravi_usual + w @ (dairy - usual) / w.sum()",
+        "print(\"plain:\", round(plain, 2))",
+        "print(\"centred:\", round(centred, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plain: 3.5",
+        "centred: 4.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: 0 is not a rating",
+   "text": "Kiran averages the dry fruits column as it is: 0s included. The four real ratings are 2, 1, 4 and 4, an average of 2.75. With the two 0s the mean drops to 1.83, as if two people had given 0 stars. The same slip hurts user means, baselines and centring. Fix: treat 0 as missing. replace(0, np.nan) turns it into a gap, and pandas' mean skips gaps. (cosine_similarity may keep the 0s: a 0 adds nothing to the dot product.)",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "R = pd.DataFrame({",
+    "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+    "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+    "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+    "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+    "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+    "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+    "print(\"wrong:\", round(R[\"dry_fruits\"].mean(), 2))",
+    "print(\"right:\", round(R[\"dry_fruits\"].replace(0, np.nan).mean(), 2))",
+    "print(\"customer means:\", R.replace(0, np.nan).mean(axis=1).round(2).to_dict())"
+   ],
+   "newLine": 10,
+   "answer": [
+    "wrong: 1.83",
+    "right: 2.75",
+    "customer means: {'Asha': 3.33, 'Ravi': 3.0, 'Priya': 3.33, 'Kiran': 2.75, 'Sneha': 3.0, 'Arjun': 3.0}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "R = pd.DataFrame({",
+        "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+        "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+        "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+        "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+        "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+        "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+        "print(\"wrong:\", round(R[\"dry_fruits\"].mean(), 2))",
+        "print(\"right:\", round(R[\"dry_fruits\"].replace(0, np.nan).mean(), 2))",
+        "print(\"customer means:\", R.replace(0, np.nan).mean(axis=1).round(2).to_dict())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: 1.83",
+        "right: 2.75",
+        "customer means: {'Asha': 3.33, 'Ravi': 3.0, 'Priya': 3.33, 'Kiran': 2.75, 'Sneha': 3.0, 'Arjun': 3.0}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Collaborative filtering and matrix factorisation",
+   "text": "Collaborative filtering fills a user-item table from other users' ratings: user-based (ask similar users), item-based (use similar items) or matrix factorisation, which learns a few hidden taste numbers per user and per item by gradient descent (3.3) on the known cells. It finds tastes nobody wrote down, but it cannot help a new user or a new item with no ratings (the cold start): fall back to popular items or to 17.1's content-based method. Libraries such as Surprise (SVD) and implicit (ALS) are not in the browser. In the practice, ratings come from a made-up survey built from customers.csv.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "R = pd.DataFrame({",
+    "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+    "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+    "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+    "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+    "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+    "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+    "A = R.to_numpy().astype(float)",
+    "known = A > 0",
+    "mu = A[known].mean()",
+    "init = np.random.RandomState(0)",
+    "P = init.normal(0, 0.1, (6, 2))   # 2 hidden tastes per customer",
+    "Q = init.normal(0, 0.1, (5, 2))   # and per section",
+    "for epoch in range(2000):",
+    "    E = np.where(known, A - (mu + P @ Q.T), 0)",
+    "    P, Q = P + 0.02 * (E @ Q - 0.05 * P), Q + 0.02 * (E.T @ P - 0.05 * Q)",
+    "full = pd.DataFrame(np.clip(mu + P @ Q.T, 1, 5), index=R.index, columns=R.columns)",
+    "print(full.round(1).to_string())"
+   ],
+   "newLine": 15,
+   "answer": [
+    "       snacks  sweets  veggies  dairy  dry_fruits",
+    "Asha      4.9     4.0      3.1    1.0         5.0",
+    "Ravi      4.0     5.0      1.1    3.0         2.0",
+    "Priya     1.1     1.0      5.0    4.1         3.0",
+    "Kiran     1.0     1.1      3.9    5.0         1.2",
+    "Sneha     5.0     5.0      1.9    1.4         4.2",
+    "Arjun     2.0     1.0      5.0    3.2         4.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "R = pd.DataFrame({",
+        "    \"snacks\":     [5, 4, 1, 0, 5, 2],",
+        "    \"sweets\":     [4, 5, 0, 1, 0, 1],",
+        "    \"veggies\":    [0, 1, 5, 4, 2, 5],",
+        "    \"dairy\":      [1, 0, 4, 5, 1, 0],",
+        "    \"dry_fruits\": [0, 2, 0, 1, 4, 4],",
+        "}, index=[\"Asha\", \"Ravi\", \"Priya\", \"Kiran\", \"Sneha\", \"Arjun\"])",
+        "A = R.to_numpy().astype(float)",
+        "known = A > 0",
+        "mu = A[known].mean()",
+        "init = np.random.RandomState(0)",
+        "P = init.normal(0, 0.1, (6, 2))   # 2 hidden tastes per customer",
+        "Q = init.normal(0, 0.1, (5, 2))   # and per section",
+        "for epoch in range(2000):",
+        "    E = np.where(known, A - (mu + P @ Q.T), 0)",
+        "    P, Q = P + 0.02 * (E @ Q - 0.05 * P), Q + 0.02 * (E.T @ P - 0.05 * Q)",
+        "full = pd.DataFrame(np.clip(mu + P @ Q.T, 1, 5), index=R.index, columns=R.columns)",
+        "print(full.round(1).to_string())"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "       snacks  sweets  veggies  dairy  dry_fruits",
+        "Asha      4.9     4.0      3.1    1.0         5.0",
+        "Ravi      4.0     5.0      1.1    3.0         2.0",
+        "Priya     1.1     1.0      5.0    4.1         3.0",
+        "Kiran     1.0     1.1      3.9    5.0         1.2",
+        "Sneha     5.0     5.0      1.9    1.4         4.2",
+        "Arjun     2.0     1.0      5.0    3.2         4.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Collaborative filtering uses only the user-item ratings table; 0 (or a gap) means not rated and must never be averaged as a rating.",
+  "User-based: cosine_similarity(R) between users; predict from the top neighbours who rated the item, weighted by similarity.",
+  "Item-based: cosine_similarity(R.T) between items; predict from the user's own ratings of similar items ('bought this, also bought').",
+  "Mean-centring handles generous and strict raters; matrix factorisation learns hidden tastes by gradient descent on known cells.",
+  "Check by hiding known ratings (MAE against the item-average baseline); cover the cold start with popular or content-based picks."
+ ],
+ "recap": [
+  "Collaborative filtering fills gaps in a ratings table from people or items that were rated alike.",
+  "User-based, item-based and matrix factorisation are three ways to do it; all need ratings, none needs item features.",
+  "Test on hidden ratings, beat the average baseline, and plan for new users and items."
+ ]
+}

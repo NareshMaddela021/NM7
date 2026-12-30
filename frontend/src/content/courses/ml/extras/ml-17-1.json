@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-17-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Content-based: recommend items whose features are like the liked item's; no other users needed.",
+   "Scale numbers, one-hot categories, tf-idf for text, so every item is one vector.",
+   "Cosine similarity compares direction: 1 same, 0 unrelated. cosine_similarity(A, B) gives a table of all pairs.",
+   "Drop the item itself and the already-seen items before you sort.",
+   "Profile = mean of liked vectors. Check the list offline on a column you did not use."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nphone_a = np.array([0.4, -1.2, 0.9])\nphone_b = np.array([0.1, -0.8, 1.1])\nsame_way = phone_a @ phone_b / (np.linalg.norm(phone_a) * np.linalg.norm(phone_b))\n",
+    "note": "Cosine similarity of two scaled item vectors by hand."
+   },
+   {
+    "code": "from sklearn.metrics.pairwise import cosine_similarity\n\ntable = cosine_similarity(item_vectors)      # n x n\nscores = table[pos].copy()\nscores[pos] = -1                              # not the item itself\nbest = np.argsort(-scores)[:5]\n",
+    "note": "Every pair at once, then the 5 most similar other items."
+   },
+   {
+    "code": "from sklearn.feature_extraction.text import TfidfVectorizer\n\nvec = TfidfVectorizer()\nW = vec.fit_transform(recipe_texts)\nnear = cosine_similarity(W[3], W)[0]\n",
+    "note": "Text items: tf-idf vectors, then the same cosine."
+   },
+   {
+    "code": "taste = vectors[watched].mean(axis=0)\nfit = cosine_similarity(taste.reshape(1, -1), vectors)[0]\nfit[watched] = -1\n",
+    "note": "A user profile: the mean of the liked vectors; never recommend what was already seen."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Comparing raw columns: the biggest column decides and every cosine is near 1.",
+    "fix": "StandardScaler (and OneHotEncoder for text columns) before cosine_similarity."
+   },
+   {
+    "mistake": "The top recommendation is the item itself.",
+    "fix": "Set its own similarity to -1 (np.fill_diagonal for the whole table) before sorting."
+   },
+   {
+    "mistake": "Weighting a column before scaling.",
+    "fix": "Scale first, then multiply the scaled column by its weight."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a content-based recommender need to suggest a brand-new flat that nobody has viewed?",
+   "options": [
+    "Many users' ratings of it",
+    "Only the flat's own features",
+    "A trained classifier",
+    "Nothing: it cannot"
+   ],
+   "answer": 1,
+   "explain": "It compares item features, so a new item can be recommended at once. Collaborative filtering would need users' ratings of it first."
+  },
+  {
+   "q": "a = [1, 0] and b = [0, 3]. What is their cosine similarity?",
+   "options": [
+    "0",
+    "1",
+    "3",
+    "-1"
+   ],
+   "answer": 0,
+   "explain": "a @ b = 0, so the cosine is 0: the vectors are at a right angle, unrelated."
+  },
+  {
+   "q": "a = [1, 2] and b = [3, 6]. Which is true?",
+   "options": [
+    "Cosine 1 and distance 0",
+    "Cosine 0.5",
+    "Cosine 1, but the distance is not 0",
+    "Cosine -1"
+   ],
+   "answer": 2,
+   "explain": "b is a times 3: same direction, cosine 1. The distance between them is sqrt(4 + 16), about 4.47. Cosine ignores size."
+  },
+  {
+   "q": "Why scale area_sqft, bedrooms and price before cosine similarity?",
+   "options": [
+    "Cosine only works on 0 and 1",
+    "So the biggest column does not decide the direction alone",
+    "To remove duplicates",
+    "To make the prices positive"
+   ],
+   "answer": 1,
+   "explain": "Without scaling, area in hundreds swamps bedrooms 1 to 4 and every flat points almost the same way."
+  },
+  {
+   "q": "Meena liked three recipes. How does a content-based recommender make her profile?",
+   "options": [
+    "The most popular recipe",
+    "The vector of her last recipe only",
+    "Ratings from users like her",
+    "The mean of the three recipes' vectors"
+   ],
+   "answer": 3,
+   "explain": "The profile is the average of the liked items' vectors; unseen recipes are ranked by cosine similarity to it."
+  }
+ ]
+}

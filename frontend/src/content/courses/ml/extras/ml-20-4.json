@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-20-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Use behaviour columns only; drop IDs, duplicates and blank rows first.",
+   "Scale before any distance: StandardScaler and KMeans(n_clusters, n_init=10, random_state=0) in one Pipeline.",
+   "Choose k with the silhouette (higher is better); inertia alone always prefers more groups.",
+   "Profile in real units (groupby means, or inverse_transform of the centres) and name segments by comparing with the whole shop.",
+   "PCA with 2 components draws the segments; DBSCAN's -1 marks odd customers to set aside; Ward or held-back customers check stability."
+  ],
+  "syntax": [
+   {
+    "code": "seg_model = Pipeline([(\"std\", StandardScaler()), (\"km\", KMeans(n_clusters=3, n_init=10, random_state=0))])\ngroup = seg_model.fit_predict(shoppers[behaviour])\n",
+    "note": "Scale and cluster in one call; seg_model.predict places new shoppers later."
+   },
+   {
+    "code": "real_centres = seg_model.named_steps[\"std\"].inverse_transform(seg_model.named_steps[\"km\"].cluster_centers_)\n",
+    "note": "Centres back in years, lakh and visits."
+   },
+   {
+    "code": "share_kept = PCA(n_components=2).fit(scaled_table).explained_variance_ratio_.sum()\n",
+    "note": "How fair a 2D picture is."
+   },
+   {
+    "code": "flags = DBSCAN(eps=0.9, min_samples=5).fit_predict(scaled_table)\nnormal = scaled_table[flags != -1]\n",
+    "note": "Odd rows (label -1) set aside before segmenting."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Clustering raw columns.",
+    "fix": "Scale first; otherwise the column with the biggest spread decides every group."
+   },
+   {
+    "mistake": "Writing offers against segment numbers.",
+    "fix": "Numbers change when you refit; use names from the profiles."
+   },
+   {
+    "mistake": "Clustering on the two PCA columns because they are on the map.",
+    "fix": "Cluster on all scaled columns; use PCA only to show the result."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why is customer_id left out of the clustering columns?",
+   "options": [
+    "It is text",
+    "KMeans cannot handle IDs",
+    "It says nothing about behaviour; as a number it would only add noise",
+    "It has missing values"
+   ],
+   "answer": 2,
+   "explain": "An ID is a label for a row. Two customers with close IDs do not behave alike, so it must never be a feature."
+  },
+  {
+   "q": "Silhouette scores are k = 2: 0.47, k = 3: 0.55, k = 4: 0.54, k = 5: 0.45. Which k does the project choose?",
+   "options": [
+    "2",
+    "3",
+    "4",
+    "5"
+   ],
+   "answer": 1,
+   "explain": "The highest silhouette is at k = 3. A manager may still prefer 4 for practical reasons, since the scores are close."
+  },
+  {
+   "q": "Three staff accounts with huge income and visits are in the data. What does KMeans do with them?",
+   "options": [
+    "Leaves them out",
+    "Marks them as -1",
+    "Puts them in some segment, often a segment of their own that wastes a k"
+   ],
+   "answer": 2,
+   "explain": "KMeans assigns every row. DBSCAN marks far-away rows as noise (-1), which is why the project runs it first."
+  },
+  {
+   "q": "Two components of PCA keep 0.91 of the spread. What does that mean for the map?",
+   "options": [
+    "The map shows 91 percent of the customers",
+    "KMeans should run on the two components",
+    "The segments are 91 percent correct",
+    "The map is a fair picture: little spread is lost"
+   ],
+   "answer": 3,
+   "explain": "The share is of the spread (variance) of the scaled columns. 0.91 means the 2D picture loses little, so it is a fair view."
+  },
+  {
+   "q": "KMeans and Ward clustering put 97 percent of the customers in matching groups. What does it tell you?",
+   "options": [
+    "The segments are real structure, not an accident of one method",
+    "KMeans copied Ward",
+    "k is too small",
+    "The data needs scaling"
+   ],
+   "answer": 0,
+   "explain": "Two very different methods agreeing is a strong sign the groups exist in the data."
+  }
+ ]
+}

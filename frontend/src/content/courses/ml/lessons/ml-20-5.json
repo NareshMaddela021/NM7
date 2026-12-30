@@ -1,0 +1,616 @@
+{
+ "id": "ml-20-5",
+ "course": "ml",
+ "chapter": 20,
+ "n": 5,
+ "title": "ML interview questions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student answers the most asked ML interview questions in a few lines with an example, and writes the classic coding-round tasks (metrics, split, k-NN, gradient descent, k-means, AUC, CV) from scratch.",
+ "words": [
+  {
+   "te": "నమూనా జవాబు",
+   "en": "model answer",
+   "meaning": "A short interview answer: what it is, why it matters, one example."
+  },
+  {
+   "te": "కోడింగ్ రౌండ్",
+   "en": "coding round",
+   "meaning": "The interview part where you write ML pieces (metrics, a split, k-NN, gradient descent) without a library doing it."
+  },
+  {
+   "te": "పక్షపాతం, వ్యత్యాసం సమతుల్యం",
+   "en": "bias-variance trade-off",
+   "meaning": "More flexibility lowers bias (underfitting) and raises variance (overfitting); choose the middle on validation rows."
+  },
+  {
+   "te": "మొదటి నుంచి రాయడం",
+   "en": "from scratch",
+   "meaning": "Writing an algorithm with numpy and plain Python instead of calling scikit-learn."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Q1, Q2: overfitting, bias and variance",
+   "text": "Q: What is overfitting? Model answer: the model learns the training rows, noise included, so it scores well on them and badly on new rows; you see it as a big gap between train and test error (1.5). Q: Explain the పక్షపాతం, వ్యత్యాసం సమతుల్యం (bias-variance trade-off). Answer: bias is error from a model too simple for the pattern (underfitting, both errors high); variance is error from a model that changes a lot with the training rows (overfitting). More flexibility lowers bias and raises variance; pick the middle on validation rows (1.6). The table shows all three cases with tree depth.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "r = np.random.RandomState(0)",
+    "area = r.uniform(550, 2000, 200)",
+    "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+    "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+    "for depth in [1, 4, None]:",
+    "    tree = DecisionTreeRegressor(max_depth=depth, random_state=0).fit(X_train, y_train)",
+    "    tr = np.mean((tree.predict(X_train) - y_train) ** 2)",
+    "    te = np.mean((tree.predict(X_test) - y_test) ** 2)",
+    "    print(\"max_depth\", depth, \"train MSE\", round(tr, 1), \"test MSE\", round(te, 1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "max_depth 1 train MSE 181.5 test MSE 157.8",
+    "max_depth 4 train MSE 32.6 test MSE 72.6",
+    "max_depth None train MSE 0.0 test MSE 83.3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "r = np.random.RandomState(0)",
+        "area = r.uniform(550, 2000, 200)",
+        "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+        "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+        "for depth in [1, 4, None]:",
+        "    tree = DecisionTreeRegressor(max_depth=depth, random_state=0).fit(X_train, y_train)",
+        "    tr = np.mean((tree.predict(X_train) - y_train) ** 2)",
+        "    te = np.mean((tree.predict(X_test) - y_test) ** 2)",
+        "    print(\"max_depth\", depth, \"train MSE\", round(tr, 1), \"test MSE\", round(te, 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "max_depth 1 train MSE 181.5 test MSE 157.8",
+        "max_depth 4 train MSE 32.6 test MSE 72.6",
+        "max_depth None train MSE 0.0 test MSE 83.3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Q3, Q4: leakage and cross-validation",
+   "text": "Q: What is data leakage? Answer: information the model would not have at prediction time gets into training: a column known only later, test rows copied into training, or a scaler fitted on all rows. Scores look great and fail in real use (2.7). The program copies every flat once: a deep tree then meets its own copies in the test rows. Q: Why cross-validate? Answer: one split is luck; k folds test every row once and give a mean and a spread, so you choose models on steadier numbers (11.1).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "r = np.random.RandomState(0)",
+    "area = r.uniform(550, 2000, 200)",
+    "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+    "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "from sklearn.model_selection import KFold, cross_val_score",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "doubled = pd.concat([flats, flats])",
+    "tree = DecisionTreeRegressor(random_state=0)",
+    "for name, data in [(\"with copies\", doubled), (\"clean\", flats)]:",
+    "    a, b, c, d = train_test_split(data[[\"area_sqft\", \"age_years\"]], data[\"price_lakh\"], test_size=0.25, random_state=42)",
+    "    print(name, \"test MSE:\", round(np.mean((tree.fit(a, c).predict(b) - d) ** 2), 1))",
+    "scores = -cross_val_score(tree, X, y, cv=KFold(5, shuffle=True, random_state=0), scoring=\"neg_mean_squared_error\")",
+    "print(\"5 folds:\", scores.round(1), \"mean\", round(scores.mean(), 1), \"std\", round(scores.std(), 1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "with copies test MSE: 35.2",
+    "clean test MSE: 83.3",
+    "5 folds: [ 82.5  77.2  80.2  88.9 166.9] mean 99.1 std 34.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "r = np.random.RandomState(0)",
+        "area = r.uniform(550, 2000, 200)",
+        "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+        "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "from sklearn.model_selection import KFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "doubled = pd.concat([flats, flats])",
+        "tree = DecisionTreeRegressor(random_state=0)",
+        "for name, data in [(\"with copies\", doubled), (\"clean\", flats)]:",
+        "    a, b, c, d = train_test_split(data[[\"area_sqft\", \"age_years\"]], data[\"price_lakh\"], test_size=0.25, random_state=42)",
+        "    print(name, \"test MSE:\", round(np.mean((tree.fit(a, c).predict(b) - d) ** 2), 1))",
+        "scores = -cross_val_score(tree, X, y, cv=KFold(5, shuffle=True, random_state=0), scoring=\"neg_mean_squared_error\")",
+        "print(\"5 folds:\", scores.round(1), \"mean\", round(scores.mean(), 1), \"std\", round(scores.std(), 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "with copies test MSE: 35.2",
+        "clean test MSE: 83.3",
+        "5 folds: [ 82.5  77.2  80.2  88.9 166.9] mean 99.1 std 34.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Q5, Q6: which metric, and imbalanced classes",
+   "text": "Q: A fraud model has 97 percent accuracy. Is it good? Answer: not by itself. If 3 percent of payments are fraud, saying not fraud for all gets 97 percent and catches nothing. Report recall, precision, F1 or the PR curve, and pick by what each mistake costs (6.2, 6.3, 6.5). Q: How do you handle imbalance? Answer: stratify the split, use class_weight=\"balanced\" or resampling on the training rows only, and move the threshold; judge with recall and precision, not accuracy (5.5, 12.3). The program shows the lazy model and a balanced one.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.dummy import DummyClassifier",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.metrics import accuracy_score, precision_score, recall_score",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "r = np.random.RandomState(1)",
+    "X = r.normal(0, 1, (2000, 3))",
+    "y = (X[:, 0] + 0.8 * X[:, 1] + r.normal(0, 0.8, 2000) > 2.6).astype(int)   # about 3 percent fraud",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "print(\"fraud share:\", round(y.mean(), 3))",
+    "for name, m in [(\"lazy\", DummyClassifier(strategy=\"most_frequent\")), (\"balanced\", LogisticRegression(class_weight=\"balanced\"))]:",
+    "    pred = m.fit(X_train, y_train).predict(X_test)",
+    "    print(name, \"accuracy\", round(accuracy_score(y_test, pred), 2), \"recall\", round(recall_score(y_test, pred), 2),",
+    "          \"precision\", round(precision_score(y_test, pred, zero_division=0), 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "fraud share: 0.037",
+    "lazy accuracy 0.96 recall 0.0 precision 0.0",
+    "balanced accuracy 0.88 recall 0.86 precision 0.21"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.dummy import DummyClassifier",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.metrics import accuracy_score, precision_score, recall_score",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "r = np.random.RandomState(1)",
+        "X = r.normal(0, 1, (2000, 3))",
+        "y = (X[:, 0] + 0.8 * X[:, 1] + r.normal(0, 0.8, 2000) > 2.6).astype(int)   # about 3 percent fraud",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "print(\"fraud share:\", round(y.mean(), 3))",
+        "for name, m in [(\"lazy\", DummyClassifier(strategy=\"most_frequent\")), (\"balanced\", LogisticRegression(class_weight=\"balanced\"))]:",
+        "    pred = m.fit(X_train, y_train).predict(X_test)",
+        "    print(name, \"accuracy\", round(accuracy_score(y_test, pred), 2), \"recall\", round(recall_score(y_test, pred), 2),",
+        "          \"precision\", round(precision_score(y_test, pred, zero_division=0), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "fraud share: 0.037",
+        "lazy accuracy 0.96 recall 0.0 precision 0.0",
+        "balanced accuracy 0.88 recall 0.86 precision 0.21"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Q7, Q8: regularisation, and trees or a line",
+   "text": "Q: What does regularisation do? Answer: it adds the size of the weights to the cost, so the model cannot lean hard on any column; this cuts variance. L2 (Ridge) shrinks all weights; L1 (Lasso) sets some exactly to 0, so it also selects features (4.1 to 4.3). The program adds three noise columns: Lasso zeroes them. Q: Tree or linear model? Answer: a line is simple, fast and easy to explain, and extrapolates; trees catch bends and interactions with no scaling but cannot go beyond the training range. Try both with CV (9.4).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "r = np.random.RandomState(0)",
+    "area = r.uniform(550, 2000, 200)",
+    "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+    "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "from sklearn.linear_model import Lasso, Ridge",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "noisy = X.assign(n1=r.normal(size=200), n2=r.normal(size=200), n3=r.normal(size=200))",
+    "for name, model in [(\"ridge\", Ridge(alpha=10)), (\"lasso\", Lasso(alpha=1, tol=1e-6))]:",
+    "    pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", model)]).fit(noisy, y)",
+    "    print(name, (pipe.named_steps[\"model\"].coef_ + 0.0).round(2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "ridge [21.33 -3.43 -0.27 -0.54  0.16]",
+    "lasso [21.37 -2.59  0.    0.    0.  ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "r = np.random.RandomState(0)",
+        "area = r.uniform(550, 2000, 200)",
+        "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+        "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "from sklearn.linear_model import Lasso, Ridge",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "noisy = X.assign(n1=r.normal(size=200), n2=r.normal(size=200), n3=r.normal(size=200))",
+        "for name, model in [(\"ridge\", Ridge(alpha=10)), (\"lasso\", Lasso(alpha=1, tol=1e-6))]:",
+        "    pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", model)]).fit(noisy, y)",
+        "    print(name, (pipe.named_steps[\"model\"].coef_ + 0.0).round(2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ridge [21.33 -3.43 -0.27 -0.54  0.16]",
+        "lasso [21.37 -2.59  0.    0.    0.  ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Q9: bagging or boosting?",
+   "text": "Q: Bagging or boosting, what is the difference? Answer: bagging trains many deep trees in parallel on bootstrap samples and averages them, which cuts variance (random forest, 10.2, 10.3). Boosting trains small trees one after another, each fixing the last one's errors, which cuts bias (10.4, 10.5). The program scores one deep tree, a forest and gradient boosting with the same 5 folds. Guess first: which scores worst?",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "r = np.random.RandomState(0)",
+    "area = r.uniform(550, 2000, 200)",
+    "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+    "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+    "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+    "from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor",
+    "from sklearn.model_selection import KFold, cross_val_score",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "cv = KFold(5, shuffle=True, random_state=0)",
+    "models = {\"one deep tree\": DecisionTreeRegressor(random_state=0),",
+    "          \"forest (bagging)\": RandomForestRegressor(n_estimators=100, random_state=0),",
+    "          \"boosting\": GradientBoostingRegressor(n_estimators=100, max_depth=2, random_state=0)}",
+    "for name, m in models.items():",
+    "    print(name, \"CV MSE:\", round(-cross_val_score(m, X, y, cv=cv, scoring=\"neg_mean_squared_error\").mean(), 1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "one deep tree CV MSE: 99.1",
+    "forest (bagging) CV MSE: 57.7",
+    "boosting CV MSE: 52.1"
+   ],
+   "guess": {
+    "question": "Which model has the highest (worst) CV MSE?",
+    "options": [
+     "The forest",
+     "Gradient boosting",
+     "The single deep tree"
+    ],
+    "answer": 2,
+    "explain": "One deep tree memorises its training rows and has high variance. Averaging 100 of them (bagging) cancels much of that, and boosting builds a strong model from small, low-variance trees. Both ensembles beat the single tree."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "r = np.random.RandomState(0)",
+        "area = r.uniform(550, 2000, 200)",
+        "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+        "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor",
+        "from sklearn.model_selection import KFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "cv = KFold(5, shuffle=True, random_state=0)",
+        "models = {\"one deep tree\": DecisionTreeRegressor(random_state=0),",
+        "          \"forest (bagging)\": RandomForestRegressor(n_estimators=100, random_state=0),",
+        "          \"boosting\": GradientBoostingRegressor(n_estimators=100, max_depth=2, random_state=0)}",
+        "for name, m in models.items():",
+        "    print(name, \"CV MSE:\", round(-cross_val_score(m, X, y, cv=cv, scoring=\"neg_mean_squared_error\").mean(), 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "r = np.random.RandomState(0)",
+        "area = r.uniform(550, 2000, 200)",
+        "flats = pd.DataFrame({\"area_sqft\": area.round(), \"age_years\": r.randint(0, 26, 200)})",
+        "flats[\"price_lakh\"] = (0.055 * area - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 200)).round(1)",
+        "X, y = flats[[\"area_sqft\", \"age_years\"]], flats[\"price_lakh\"]",
+        "from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor",
+        "from sklearn.model_selection import KFold, cross_val_score",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "cv = KFold(5, shuffle=True, random_state=0)",
+        "models = {\"one deep tree\": DecisionTreeRegressor(random_state=0),",
+        "          \"forest (bagging)\": RandomForestRegressor(n_estimators=100, random_state=0),",
+        "          \"boosting\": GradientBoostingRegressor(n_estimators=100, max_depth=2, random_state=0)}",
+        "for name, m in models.items():",
+        "    print(name, \"CV MSE:\", round(-cross_val_score(m, X, y, cv=cv, scoring=\"neg_mean_squared_error\").mean(), 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one deep tree CV MSE: 99.1",
+        "forest (bagging) CV MSE: 57.7",
+        "boosting CV MSE: 52.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "Q10, Q11: k-means and PCA, and the scaling mistake",
+   "text": "Q: How does k-means work? Answer: pick k centres, give each row to its nearest centre, move each centre to the mean of its rows, repeat until nothing moves; choose k with the elbow or the silhouette (13.1, 13.2). Q: What is PCA? Answer: new axes along the directions of most spread; keep the first few to shrink the columns, check explained_variance_ratio_ (14.2, 14.3). The common mistake: forgetting to scale. With salary in rupees, PCA says one component keeps 100 percent, but that is only the salary column.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "r = np.random.RandomState(2)",
+    "age = r.randint(20, 60, 300)",
+    "salary_rupees = 20000 + 1500 * (age - 20) + r.normal(0, 15000, 300)",
+    "visits = r.poisson(6, 300)",
+    "X = np.column_stack([age, salary_rupees, visits])",
+    "print(\"raw shares:\", PCA().fit(X).explained_variance_ratio_.round(3))",
+    "print(\"scaled shares:\", PCA().fit(StandardScaler().fit_transform(X)).explained_variance_ratio_.round(3))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "raw shares: [1. 0. 0.]",
+    "scaled shares: [0.584 0.331 0.085]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "r = np.random.RandomState(2)",
+        "age = r.randint(20, 60, 300)",
+        "salary_rupees = 20000 + 1500 * (age - 20) + r.normal(0, 15000, 300)",
+        "visits = r.poisson(6, 300)",
+        "X = np.column_stack([age, salary_rupees, visits])",
+        "print(\"raw shares:\", PCA().fit(X).explained_variance_ratio_.round(3))",
+        "print(\"scaled shares:\", PCA().fit(StandardScaler().fit_transform(X)).explained_variance_ratio_.round(3))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw shares: [1. 0. 0.]",
+        "scaled shares: [0.584 0.331 0.085]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "ML interview questions",
+   "text": "The pattern for every నమూనా జవాబు (model answer): say what it is in one line, why it matters, and one example or number. Then comes the కోడింగ్ రౌండ్ (coding round): write it మొదటి నుంచి రాయడం (from scratch) with numpy: metrics from counts, a split, gradient descent, k-NN, one k-means step, AUC by pairs, cross-validation by hand, logistic regression, a Gini split. The practice set is exactly that coding round. The program prints the short answers of this lesson as a revision card.",
+   "program": true,
+   "prompt": [
+    "card = {",
+    "    \"overfitting\": \"low train error, high test error; fix with simpler model, more data, regularisation\",",
+    "    \"bias vs variance\": \"too simple vs too sensitive; choose flexibility on validation rows\",",
+    "    \"leakage\": \"future or test information in training; split first, fit steps on train only\",",
+    "    \"metric\": \"from the cost of each mistake; recall, precision, F1, AUC beyond accuracy\",",
+    "    \"regularisation\": \"penalise weight size; L2 shrinks, L1 zeroes\",",
+    "    \"tree vs linear\": \"line: simple, extrapolates; tree: bends, no scaling\",",
+    "    \"bagging vs boosting\": \"parallel averaging cuts variance; sequential fixing cuts bias\",",
+    "    \"cross-validation\": \"every row tested once; mean and spread of k scores\",",
+    "    \"imbalance\": \"stratify, class weights or resampling on train, move the threshold\",",
+    "    \"PCA\": \"directions of most spread; scale first; keep enough explained variance\",",
+    "    \"k-means\": \"assign to nearest centre, move centres, repeat; scale; k by silhouette\",",
+    "}",
+    "for question, answer in card.items():",
+    "    print(question + \":\", answer)"
+   ],
+   "newLine": 0,
+   "answer": [
+    "overfitting: low train error, high test error; fix with simpler model, more data, regularisation",
+    "bias vs variance: too simple vs too sensitive; choose flexibility on validation rows",
+    "leakage: future or test information in training; split first, fit steps on train only",
+    "metric: from the cost of each mistake; recall, precision, F1, AUC beyond accuracy",
+    "regularisation: penalise weight size; L2 shrinks, L1 zeroes",
+    "tree vs linear: line: simple, extrapolates; tree: bends, no scaling",
+    "bagging vs boosting: parallel averaging cuts variance; sequential fixing cuts bias",
+    "cross-validation: every row tested once; mean and spread of k scores",
+    "imbalance: stratify, class weights or resampling on train, move the threshold",
+    "PCA: directions of most spread; scale first; keep enough explained variance",
+    "k-means: assign to nearest centre, move centres, repeat; scale; k by silhouette"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "card = {",
+        "    \"overfitting\": \"low train error, high test error; fix with simpler model, more data, regularisation\",",
+        "    \"bias vs variance\": \"too simple vs too sensitive; choose flexibility on validation rows\",",
+        "    \"leakage\": \"future or test information in training; split first, fit steps on train only\",",
+        "    \"metric\": \"from the cost of each mistake; recall, precision, F1, AUC beyond accuracy\",",
+        "    \"regularisation\": \"penalise weight size; L2 shrinks, L1 zeroes\",",
+        "    \"tree vs linear\": \"line: simple, extrapolates; tree: bends, no scaling\",",
+        "    \"bagging vs boosting\": \"parallel averaging cuts variance; sequential fixing cuts bias\",",
+        "    \"cross-validation\": \"every row tested once; mean and spread of k scores\",",
+        "    \"imbalance\": \"stratify, class weights or resampling on train, move the threshold\",",
+        "    \"PCA\": \"directions of most spread; scale first; keep enough explained variance\",",
+        "    \"k-means\": \"assign to nearest centre, move centres, repeat; scale; k by silhouette\",",
+        "}",
+        "for question, answer in card.items():",
+        "    print(question + \":\", answer)"
+       ],
+       "cur": 0
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "overfitting: low train error, high test error; fix with simpler model, more data, regularisation",
+        "bias vs variance: too simple vs too sensitive; choose flexibility on validation rows",
+        "leakage: future or test information in training; split first, fit steps on train only",
+        "metric: from the cost of each mistake; recall, precision, F1, AUC beyond accuracy",
+        "regularisation: penalise weight size; L2 shrinks, L1 zeroes",
+        "tree vs linear: line: simple, extrapolates; tree: bends, no scaling",
+        "bagging vs boosting: parallel averaging cuts variance; sequential fixing cuts bias",
+        "cross-validation: every row tested once; mean and spread of k scores",
+        "imbalance: stratify, class weights or resampling on train, move the threshold",
+        "PCA: directions of most spread; scale first; keep enough explained variance",
+        "k-means: assign to nearest centre, move centres, repeat; scale; k by silhouette"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Answer in three parts: what it is in one line, why it matters, one example or number.",
+  "Overfitting is a big train-test gap; bias is too simple, variance is too sensitive; choose on validation rows.",
+  "Leakage gives great scores that fail in use; split first and fit every step on the training rows.",
+  "Choose the metric from the cost of each mistake; on imbalanced data accuracy hides everything.",
+  "Bagging cuts variance, boosting cuts bias; scale before k-means and PCA; cross-validate to choose."
+ ],
+ "recap": [
+  "Most ML interview questions come back to train vs test, the right metric, and fair comparison.",
+  "Every short answer should carry one concrete example from a project you built.",
+  "The coding round asks for small pieces from scratch: practise them until they take minutes."
+ ]
+}
