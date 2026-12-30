@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-8-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "The SVM line is w * z + b = 0 on the scaled columns; positive scores are class 1.",
+   "Support vectors are the training rows on the street's edges, where the score is 1 or -1.",
+   "Margin (street width) = 2 / np.linalg.norm(w): a smaller w means a wider street.",
+   "Always scale first with StandardScaler in a Pipeline: the margin is a distance.",
+   "C=1000 here means no training mistakes allowed; 8.2 makes this softer."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nscreen = Pipeline([(\"zs\", StandardScaler()), (\"clf\", SVC(kernel=\"linear\", C=1000))])\n# screen.fit(table, labels)\n",
+    "note": "A maximum-margin classifier with scaling, ready to fit on any two-class table."
+   },
+   {
+    "code": "# clf = screen.named_steps[\"clf\"]\n# clf.support_        row numbers of the support vectors\n# clf.n_support_      how many per class, in classes_ order\n# clf.coef_[0], clf.intercept_[0]   w and b (linear kernel only)\n",
+    "note": "What a fitted linear SVC keeps."
+   },
+   {
+    "code": "import numpy as np\n\nweights = np.array([3.0, -4.0])\nprint(2 / np.linalg.norm(weights))   # length 5, so the street is 0.4 wide\n",
+    "note": "The margin from a weight vector."
+   },
+   {
+    "code": "# scores = screen.decision_function(new_rows)\n# side = np.where(scores > 0, \"class 1\", \"class 0\")\n# unsure = np.abs(scores) < 1        inside the street\n",
+    "note": "The decision value: sign for the side, size for the confidence."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fitting SVC on raw columns like credit score and income.",
+    "fix": "Scale with StandardScaler inside a Pipeline; otherwise the biggest column decides the distances."
+   },
+   {
+    "mistake": "Writing the margin as 1 / length of w.",
+    "fix": "That is half of it: the street goes from score -1 to +1, so it is 2 / length of w."
+   },
+   {
+    "mistake": "Using w * x + b on raw values with the w of a scaled Pipeline.",
+    "fix": "Scale the row first, or simply call the Pipeline's decision_function."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Many straight lines separate the payers from the defaulters. Which one does a linear SVM choose?",
+   "options": [
+    "The one with the most rows on the line",
+    "The one with the widest gap to the nearest rows of both classes",
+    "The one through the two class means",
+    "Any line that separates them"
+   ],
+   "answer": 1,
+   "explain": "The SVM maximises the margin, the distance from the line to the nearest rows. A wide street leaves room for new rows that differ a little from the training rows."
+  },
+  {
+   "q": "What are support vectors?",
+   "options": [
+    "All the training rows",
+    "The rows the model predicts wrong",
+    "The training rows on the edges of the street; they alone decide the line"
+   ],
+   "answer": 2,
+   "explain": "Only the nearest rows touch the street. Move or delete any other row and the line stays the same."
+  },
+  {
+   "q": "A fitted linear SVC has w = [3, 4] on scaled columns. How wide is the margin?",
+   "options": [
+    "0.4",
+    "5",
+    "2.5",
+    "0.2"
+   ],
+   "answer": 0,
+   "explain": "The length of w is sqrt(9 + 16) = 5, and the margin is 2 / 5 = 0.4."
+  },
+  {
+   "q": "A new applicant gets decision_function = 0.3. What does that say?",
+   "options": [
+    "Class 0, far from the line",
+    "Class 1, but inside the street: a borderline case",
+    "Class 1 with probability 0.3"
+   ],
+   "answer": 1,
+   "explain": "Positive means class 1. Training rows all score at least 1 in size, so 0.3 is inside the street. It is a score, not a probability."
+  },
+  {
+   "q": "Why put StandardScaler before SVC?",
+   "options": [
+    "SVC cannot read numbers above 1",
+    "The margin is a distance, so a column with big numbers would decide it alone",
+    "It makes the model a hard margin",
+    "It removes the support vectors"
+   ],
+   "answer": 1,
+   "explain": "As with KNN, distances need columns on the same scale. Credit scores in hundreds would swamp incomes in lakh."
+  }
+ ]
+}

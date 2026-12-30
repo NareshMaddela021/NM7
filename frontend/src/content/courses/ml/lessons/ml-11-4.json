@@ -1,0 +1,531 @@
+{
+ "id": "ml-11-4",
+ "course": "ml",
+ "chapter": 11,
+ "n": 4,
+ "title": "Learning curves",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student draws learning curves by hand and with learning_curve, reads high bias and high variance from them, decides whether more rows would help, and uses validation_curve for one setting.",
+ "words": [
+  {
+   "te": "నేర్చుకునే వక్రరేఖ",
+   "en": "learning curve",
+   "meaning": "Train score and validation score drawn against the number of training rows."
+  },
+  {
+   "te": "శిక్షణ వరుసల సంఖ్య",
+   "en": "training size",
+   "meaning": "How many rows the model was fitted on at one point of the curve (train_sizes)."
+  },
+  {
+   "te": "రెండు వక్రరేఖల మధ్య దూరం",
+   "en": "gap",
+   "meaning": "Train score minus validation score; a big gap means high variance (overfitting)."
+  },
+  {
+   "te": "అమరిక మార్చే వక్రరేఖ",
+   "en": "validation curve",
+   "meaning": "Train and validation score drawn against one setting of the model, such as max_depth."
+  },
+  {
+   "te": "స్థిరపడిన వక్రరేఖ",
+   "en": "plateau",
+   "meaning": "The flat end of a validation curve: more rows of the same kind hardly change the score."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "More practice, two scores",
+   "text": "Think of a student writing mock tests. After 5 tests she knows those 5 papers well (high score on them) but not new papers. After 50 tests her score on new papers climbs. A learning curve draws exactly this for a model: the score on the rows it trained on and on validation rows, as the training rows grow. Line by line: the first 80 rows are for training, the last 40 for validation; for each n a tree is fitted on the first n rows only, then both errors are printed. The train error grows a little, the validation error falls.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 120 made-up flats: area in 1000 sqft and price in lakh",
+    "r = np.random.RandomState(0)",
+    "X = r.uniform(0.5, 2.0, (120, 1))",
+    "y = 55 * X[:, 0] + r.normal(0, 6, 120)",
+    "from sklearn.metrics import mean_absolute_error",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "X_train, y_train, X_val, y_val = X[:80], y[:80], X[80:], y[80:]",
+    "for n in [5, 10, 20, 40, 80]:",
+    "    tree = DecisionTreeRegressor(max_depth=3, random_state=0)",
+    "    tree.fit(X_train[:n], y_train[:n])",
+    "    tr = mean_absolute_error(y_train[:n], tree.predict(X_train[:n]))",
+    "    va = mean_absolute_error(y_val, tree.predict(X_val))",
+    "    print(n, \"rows: train MAE\", round(tr, 1), \"validation MAE\", round(va, 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "5 rows: train MAE 0.2 validation MAE 16.4",
+    "10 rows: train MAE 0.8 validation MAE 16.2",
+    "20 rows: train MAE 2.8 validation MAE 9.2",
+    "40 rows: train MAE 3.3 validation MAE 5.8",
+    "80 rows: train MAE 4.2 validation MAE 5.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 120 made-up flats: area in 1000 sqft and price in lakh",
+        "r = np.random.RandomState(0)",
+        "X = r.uniform(0.5, 2.0, (120, 1))",
+        "y = 55 * X[:, 0] + r.normal(0, 6, 120)",
+        "from sklearn.metrics import mean_absolute_error",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "X_train, y_train, X_val, y_val = X[:80], y[:80], X[80:], y[80:]",
+        "for n in [5, 10, 20, 40, 80]:",
+        "    tree = DecisionTreeRegressor(max_depth=3, random_state=0)",
+        "    tree.fit(X_train[:n], y_train[:n])",
+        "    tr = mean_absolute_error(y_train[:n], tree.predict(X_train[:n]))",
+        "    va = mean_absolute_error(y_val, tree.predict(X_val))",
+        "    print(n, \"rows: train MAE\", round(tr, 1), \"validation MAE\", round(va, 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "5 rows: train MAE 0.2 validation MAE 16.4",
+        "10 rows: train MAE 0.8 validation MAE 16.2",
+        "20 rows: train MAE 2.8 validation MAE 9.2",
+        "40 rows: train MAE 3.3 validation MAE 5.8",
+        "80 rows: train MAE 4.2 validation MAE 5.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "learning_curve does the loop for you",
+   "text": "scikit-learn's learning_curve (in sklearn.model_selection) runs that loop inside cross-validation (11.1). train_sizes are shares of each fold's training part; cv=5 makes 5 folds; shuffle=True with random_state=0 mixes the rows before taking the first n, so a sorted file does no harm. It returns three things: sizes (the row counts), and two tables with one row per size and one column per fold. mean(axis=1) averages each row: one point of each curve.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 120 made-up flats: area in 1000 sqft and price in lakh",
+    "r = np.random.RandomState(0)",
+    "X = r.uniform(0.5, 2.0, (120, 1))",
+    "y = 55 * X[:, 0] + r.normal(0, 6, 120)",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import learning_curve",
+    "",
+    "sizes, train_scores, val_scores = learning_curve(",
+    "    LinearRegression(), X, y, train_sizes=[0.1, 0.4, 0.7, 1.0],",
+    "    cv=5, shuffle=True, random_state=0, scoring=\"neg_mean_absolute_error\",",
+    ")",
+    "print(\"sizes:\", sizes.tolist())",
+    "print(\"table shape:\", train_scores.shape)",
+    "for n, a, b in zip(sizes, -train_scores.mean(axis=1), -val_scores.mean(axis=1)):",
+    "    print(n, \"rows: train MAE\", round(a, 1), \"validation MAE\", round(b, 1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "sizes: [9, 38, 67, 96]",
+    "table shape: (4, 5)",
+    "9 rows: train MAE 4.7 validation MAE 5.4",
+    "38 rows: train MAE 5.1 validation MAE 5.2",
+    "67 rows: train MAE 5.0 validation MAE 5.1",
+    "96 rows: train MAE 4.9 validation MAE 5.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 120 made-up flats: area in 1000 sqft and price in lakh",
+        "r = np.random.RandomState(0)",
+        "X = r.uniform(0.5, 2.0, (120, 1))",
+        "y = 55 * X[:, 0] + r.normal(0, 6, 120)",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import learning_curve",
+        "",
+        "sizes, train_scores, val_scores = learning_curve(",
+        "    LinearRegression(), X, y, train_sizes=[0.1, 0.4, 0.7, 1.0],",
+        "    cv=5, shuffle=True, random_state=0, scoring=\"neg_mean_absolute_error\",",
+        ")",
+        "print(\"sizes:\", sizes.tolist())",
+        "print(\"table shape:\", train_scores.shape)",
+        "for n, a, b in zip(sizes, -train_scores.mean(axis=1), -val_scores.mean(axis=1)):",
+        "    print(n, \"rows: train MAE\", round(a, 1), \"validation MAE\", round(b, 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sizes: [9, 38, 67, 96]",
+        "table shape: (4, 5)",
+        "9 rows: train MAE 4.7 validation MAE 5.4",
+        "38 rows: train MAE 5.1 validation MAE 5.2",
+        "67 rows: train MAE 5.0 validation MAE 5.1",
+        "96 rows: train MAE 4.9 validation MAE 5.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: reading the two curves",
+   "text": "Two trees on the same 300 made-up loan applicants. A stump (max_depth=1, one question) and a tree with no depth limit. Read the last point of each pair of curves. The stump: train and validation are close together, and both are low; more rows will not lift them. That is high bias (underfitting). The deep tree: train is 1.00 (it learnt every row by heart) and validation is far below; the gap is high variance (overfitting), and it shrinks slowly as rows grow. The cure for bias is a more flexible model; for variance, more rows or a simpler model.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import learning_curve",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 300 made-up loan applicants: two scaled features, defaulted or not",
+    "r = np.random.RandomState(1)",
+    "X = r.normal(0, 1, (300, 2))",
+    "y = (X[:, 0] + X[:, 1] ** 2 + r.normal(0, 0.7, 300) > 1).astype(int)",
+    "for name, depth in [(\"stump\", 1), (\"deep tree\", None)]:",
+    "    model = DecisionTreeClassifier(max_depth=depth, random_state=0)",
+    "    sizes, tr, va = learning_curve(model, X, y, train_sizes=[0.2, 0.6, 1.0],",
+    "                                   cv=5, shuffle=True, random_state=0)",
+    "    for n, a, b in zip(sizes, tr.mean(axis=1), va.mean(axis=1)):",
+    "        print(name, n, \"rows: train\", round(a, 2), \"validation\", round(b, 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "stump 48 rows: train 0.8 validation 0.71",
+    "stump 144 rows: train 0.78 validation 0.7",
+    "stump 240 rows: train 0.76 validation 0.73",
+    "deep tree 48 rows: train 1.0 validation 0.73",
+    "deep tree 144 rows: train 1.0 validation 0.79",
+    "deep tree 240 rows: train 1.0 validation 0.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import learning_curve",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 300 made-up loan applicants: two scaled features, defaulted or not",
+        "r = np.random.RandomState(1)",
+        "X = r.normal(0, 1, (300, 2))",
+        "y = (X[:, 0] + X[:, 1] ** 2 + r.normal(0, 0.7, 300) > 1).astype(int)",
+        "for name, depth in [(\"stump\", 1), (\"deep tree\", None)]:",
+        "    model = DecisionTreeClassifier(max_depth=depth, random_state=0)",
+        "    sizes, tr, va = learning_curve(model, X, y, train_sizes=[0.2, 0.6, 1.0],",
+        "                                   cv=5, shuffle=True, random_state=0)",
+        "    for n, a, b in zip(sizes, tr.mean(axis=1), va.mean(axis=1)):",
+        "        print(name, n, \"rows: train\", round(a, 2), \"validation\", round(b, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stump 48 rows: train 0.8 validation 0.71",
+        "stump 144 rows: train 0.78 validation 0.7",
+        "stump 240 rows: train 0.76 validation 0.73",
+        "deep tree 48 rows: train 1.0 validation 0.73",
+        "deep tree 144 rows: train 1.0 validation 0.79",
+        "deep tree 240 rows: train 1.0 validation 0.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Will more rows save the stump?",
+   "text": "The company can buy five times more applicant history. The program makes 1,500 rows the same way, refits both trees and prints the last point of each curve (1,200 training rows per fold). Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import learning_curve",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 300 made-up loan applicants: two scaled features, defaulted or not",
+    "r = np.random.RandomState(1)",
+    "X = r.normal(0, 1, (1500, 2))",
+    "y = (X[:, 0] + X[:, 1] ** 2 + r.normal(0, 0.7, 1500) > 1).astype(int)",
+    "for name, depth in [(\"stump\", 1), (\"deep tree\", None)]:",
+    "    model = DecisionTreeClassifier(max_depth=depth, random_state=0)",
+    "    sizes, tr, va = learning_curve(model, X, y, train_sizes=[1.0],",
+    "                                   cv=5, shuffle=True, random_state=0)",
+    "    print(name, sizes[0], \"rows: train\", round(tr.mean(), 2), \"validation\", round(va.mean(), 2))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "stump 1200 rows: train 0.74 validation 0.73",
+    "deep tree 1200 rows: train 1.0 validation 0.79"
+   ],
+   "guess": {
+    "question": "With five times more rows, what happens to the stump's validation accuracy (0.73 on 240 rows)?",
+    "options": [
+     "It climbs to about 0.85: more rows always help",
+     "It stays near 0.73: its problem is bias, not too few rows",
+     "It falls to about 0.5"
+    ],
+    "answer": 1,
+    "explain": "One question cannot draw the curved border, however many rows it sees. The deep tree hardly moves either (0.79): on noisy labels it keeps copying noise, so it needs limiting with max_depth, as the next steps show."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import learning_curve",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 300 made-up loan applicants: two scaled features, defaulted or not",
+        "r = np.random.RandomState(1)",
+        "X = r.normal(0, 1, (1500, 2))",
+        "y = (X[:, 0] + X[:, 1] ** 2 + r.normal(0, 0.7, 1500) > 1).astype(int)",
+        "for name, depth in [(\"stump\", 1), (\"deep tree\", None)]:",
+        "    model = DecisionTreeClassifier(max_depth=depth, random_state=0)",
+        "    sizes, tr, va = learning_curve(model, X, y, train_sizes=[1.0],",
+        "                                   cv=5, shuffle=True, random_state=0)",
+        "    print(name, sizes[0], \"rows: train\", round(tr.mean(), 2), \"validation\", round(va.mean(), 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import learning_curve",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 300 made-up loan applicants: two scaled features, defaulted or not",
+        "r = np.random.RandomState(1)",
+        "X = r.normal(0, 1, (1500, 2))",
+        "y = (X[:, 0] + X[:, 1] ** 2 + r.normal(0, 0.7, 1500) > 1).astype(int)",
+        "for name, depth in [(\"stump\", 1), (\"deep tree\", None)]:",
+        "    model = DecisionTreeClassifier(max_depth=depth, random_state=0)",
+        "    sizes, tr, va = learning_curve(model, X, y, train_sizes=[1.0],",
+        "                                   cv=5, shuffle=True, random_state=0)",
+        "    print(name, sizes[0], \"rows: train\", round(tr.mean(), 2), \"validation\", round(va.mean(), 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stump 1200 rows: train 0.74 validation 0.73",
+        "deep tree 1200 rows: train 1.0 validation 0.79"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a sorted file, no shuffle",
+   "text": "Ravi's flats file is sorted by area, smallest first, and he calls learning_curve without shuffle. The small sizes then hold only the smallest flats of each fold, and the model has to guess big flats it never saw: the validation error at 20 percent looks terrible, and the curve tells a false story. The fix: shuffle=True with random_state=0, so every size is a fair mix of rows (and the answer is the same every run).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import learning_curve",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "# 100 made-up flats, sorted by area (1000 sqft)",
+    "r = np.random.RandomState(0)",
+    "X = np.sort(r.uniform(0.5, 2.0, 100)).reshape(-1, 1)",
+    "y = 55 * X[:, 0] + r.normal(0, 6, 100)",
+    "tree = DecisionTreeRegressor(max_depth=3, random_state=0)",
+    "for shuffle in [False, True]:",
+    "    sizes, tr, va = learning_curve(tree, X, y, train_sizes=[0.2, 1.0], cv=5,",
+    "                                   shuffle=shuffle, random_state=0, scoring=\"neg_mean_absolute_error\")",
+    "    print(\"shuffle\", shuffle, \"validation MAE:\", np.round(-va.mean(axis=1), 1).tolist())"
+   ],
+   "newLine": 9,
+   "answer": [
+    "shuffle False validation MAE: [31.3, 9.7]",
+    "shuffle True validation MAE: [9.2, 9.7]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import learning_curve",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "# 100 made-up flats, sorted by area (1000 sqft)",
+        "r = np.random.RandomState(0)",
+        "X = np.sort(r.uniform(0.5, 2.0, 100)).reshape(-1, 1)",
+        "y = 55 * X[:, 0] + r.normal(0, 6, 100)",
+        "tree = DecisionTreeRegressor(max_depth=3, random_state=0)",
+        "for shuffle in [False, True]:",
+        "    sizes, tr, va = learning_curve(tree, X, y, train_sizes=[0.2, 1.0], cv=5,",
+        "                                   shuffle=shuffle, random_state=0, scoring=\"neg_mean_absolute_error\")",
+        "    print(\"shuffle\", shuffle, \"validation MAE:\", np.round(-va.mean(axis=1), 1).tolist())"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shuffle False validation MAE: [31.3, 9.7]",
+        "shuffle True validation MAE: [9.2, 9.7]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Learning curves and validation curves",
+   "text": "A learning curve plots the train and validation score against the number of training rows. Both low and close: high bias, change the model. A big gap: high variance, add rows (if the validation curve still climbs) or simplify. Its twin, validation_curve, keeps the rows and changes one setting (param_name, param_range): the validation score rises, peaks and falls, and the peak is the setting to keep. Pass a StratifiedKFold with shuffle=True and random_state, since validation_curve has no shuffle of its own.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import learning_curve",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 300 made-up loan applicants: two scaled features, defaulted or not",
+    "r = np.random.RandomState(1)",
+    "X = r.normal(0, 1, (300, 2))",
+    "y = (X[:, 0] + X[:, 1] ** 2 + r.normal(0, 0.7, 300) > 1).astype(int)",
+    "from sklearn.model_selection import StratifiedKFold, validation_curve",
+    "",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "depths = [1, 2, 4, 8, 16]",
+    "tr, va = validation_curve(DecisionTreeClassifier(random_state=0), X, y,",
+    "                          param_name=\"max_depth\", param_range=depths, cv=cv)",
+    "for d, a, b in zip(depths, tr.mean(axis=1), va.mean(axis=1)):",
+    "    print(\"depth\", d, \"train\", round(a, 2), \"validation\", round(b, 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "depth 1 train 0.76 validation 0.74",
+    "depth 2 train 0.8 validation 0.75",
+    "depth 4 train 0.9 validation 0.84",
+    "depth 8 train 0.99 validation 0.8",
+    "depth 16 train 1.0 validation 0.81"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import learning_curve",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 300 made-up loan applicants: two scaled features, defaulted or not",
+        "r = np.random.RandomState(1)",
+        "X = r.normal(0, 1, (300, 2))",
+        "y = (X[:, 0] + X[:, 1] ** 2 + r.normal(0, 0.7, 300) > 1).astype(int)",
+        "from sklearn.model_selection import StratifiedKFold, validation_curve",
+        "",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "depths = [1, 2, 4, 8, 16]",
+        "tr, va = validation_curve(DecisionTreeClassifier(random_state=0), X, y,",
+        "                          param_name=\"max_depth\", param_range=depths, cv=cv)",
+        "for d, a, b in zip(depths, tr.mean(axis=1), va.mean(axis=1)):",
+        "    print(\"depth\", d, \"train\", round(a, 2), \"validation\", round(b, 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 1 train 0.76 validation 0.74",
+        "depth 2 train 0.8 validation 0.75",
+        "depth 4 train 0.9 validation 0.84",
+        "depth 8 train 0.99 validation 0.8",
+        "depth 16 train 1.0 validation 0.81"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A learning curve shows the train score and the validation score as the training rows grow.",
+  "learning_curve(model, X, y, train_sizes=[...], cv=5, shuffle=True, random_state=0) returns sizes and two tables (one row per size, one column per fold); average with mean(axis=1).",
+  "Both curves low and close: high bias, so change the model or the features; more rows will not help.",
+  "A big gap: high variance; more rows help while the validation curve still climbs, otherwise use a simpler model.",
+  "validation_curve(model, X, y, param_name=..., param_range=..., cv=...) changes one setting instead of the rows; keep the setting at the validation peak."
+ ],
+ "recap": [
+  "Learning curve: score against training rows, for the training rows and for validation rows.",
+  "Read the end: a gap means variance, low and close means bias, a flat validation curve means more rows will not help.",
+  "Validation curve: score against one setting; pick the peak of the validation curve."
+ ]
+}

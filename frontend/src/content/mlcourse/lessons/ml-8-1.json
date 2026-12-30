@@ -1,0 +1,1125 @@
+{
+ "lesson": "ml-8-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Payers and defaulters as dots on a chart, split by a line with the widest empty street around it; the few dots touching the street's edges are circled as support vectors."
+  },
+  "example": "A lending app has borrowers with credit scores and incomes. Many lines split the payers from the defaulters; the SVM picks the one that stays as far as possible from the nearest borrower on each side.",
+  "name": "Maximum margin",
+  "definition": "Among all lines that separate two classes, the support vector machine picks the one with the widest gap (margin) to the nearest rows, the support vectors.",
+  "usedIn": "Loan approval and credit screening, UPI fraud flags, sorting SMS and support tickets, crop disease photos, any yes/no task with clean, clearly split classes."
+ },
+ "questions": [
+  {
+   "id": "ml-8-1-q1",
+   "display": "8.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Find the support vectors",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. A straight line can split the payers from the defaulters in these files.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]. Fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) (C=1000 tells the SVM to make no mistakes on the training rows; lesson 8.2 explains C) on all the rows.\nThe fitted SVC is model.named_steps[\"svm\"]. Print three lines: support vectors: <how many rows hold up the margin, len(support_)>, payers: <support vectors of class 0> and defaulters: <support vectors of class 1> (n_support_ gives one count per class). Then print the support vector rows of loans, in the order of support_, one per line as <credit_score> <income_lakh> <defaulted> (loans.iloc[support_]).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "support vectors: 3\npayers: 1\ndefaulters: 2\n647 22.5 0\n626 18.2 1\n575 24.9 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "support vectors: 3\npayers: 2\ndefaulters: 1\n747 11.1 0\n663 22.1 0\n643 16.7 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n625,3.6,1\n763,10.3,0\n843,8.9,0\n601,14.0,1\n638,13.9,1\n630,9.3,1\n783,7.4,0\n623,17.6,1\n838,14.2,0\n584,8.7,1\n569,14.8,1\n611,11.1,1\n849,4.5,0\n774,18.5,0\n752,19.8,0\n845,10.1,0\n642,15.8,1\n799,13.9,0\n571,20.3,1\n558,22.1,1\n747,11.1,0\n672,8.8,1\n586,3.9,1\n843,16.0,0\n586,9.1,1\n599,5.0,1\n811,7.7,0\n663,22.1,0\n651,10.4,1\n643,16.7,1\n621,18.5,1\n758,16.0,0\n791,17.7,0\n554,12.5,1\n661,11.0,1\n829,10.1,0\n624,3.2,1\n774,13.6,0\n558,21.7,1\n694,23.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "support vectors: 3\npayers: 2\ndefaulters: 1\n679 17.9 0\n824 6.1 0\n656 15.2 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n806,18.6,0\n688,22.7,0\n576,18.3,1\n679,17.9,0\n656,8.7,1\n726,6.5,1\n824,6.1,0\n663,20.3,0\n649,11.9,1\n824,17.4,0\n598,13.0,1\n552,21.5,1\n732,18.6,0\n654,21.6,0\n766,14.5,0\n626,3.5,1\n824,6.3,0\n572,7.1,1\n802,18.6,0\n826,19.0,0\n576,20.0,1\n656,15.2,1\n621,7.5,1\n576,15.0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "support vectors: 3\npayers: 2\ndefaulters: 1\n675 18.4 0\n809 3.8 0\n657 15.2 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n714,18.4,0\n751,16.3,0\n599,17.2,1\n711,23.8,0\n648,22.0,0\n740,14.5,0\n781,11.7,0\n790,11.3,0\n657,15.2,1\n800,8.2,0\n814,23.2,0\n675,18.4,0\n810,15.6,0\n731,4.9,1\n636,5.2,1\n765,9.8,0\n599,21.3,1\n698,23.6,0\n693,10.7,1\n557,15.0,1\n582,4.6,1\n579,19.1,1\n705,19.7,0\n833,13.2,0\n809,3.8,0\n805,12.7,0\n640,17.0,1\n668,9.3,1\n814,23.4,0\n604,12.0,1\n698,10.0,1\n784,21.2,0\n580,9.5,1\n834,9.2,0\n813,24.0,0\n567,8.6,1\n641,7.3,1\n660,21.1,0\n735,16.5,0\n680,8.2,1\n644,9.3,1\n846,19.6,0\n795,15.4,0\n571,24.0,1\n610,14.6,1\n578,19.7,1\n598,19.2,1\n754,22.1,0\n848,4.4,0\n749,4.8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "support vectors: 3\npayers: 1\ndefaulters: 2\n680 18.5 0\n599 21.1 1\n692 8.5 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,14.0,0\n800,7.8,0\n788,13.9,0\n784,24.3,0\n777,23.9,0\n599,21.1,1\n789,20.5,0\n551,6.5,1\n797,7.1,0\n611,10.0,1\n726,3.8,1\n662,6.1,1\n760,20.6,0\n637,4.6,1\n572,3.8,1\n824,10.4,0\n740,15.2,0\n846,7.0,0\n661,9.2,1\n611,3.8,1\n824,16.0,0\n671,23.2,0\n813,21.5,0\n816,13.8,0\n692,8.5,1\n776,21.6,0\n657,3.8,1\n636,5.6,1\n718,21.5,0\n680,18.5,0\n791,4.8,0\n812,22.0,0\n692,17.8,0\n832,24.0,0\n579,14.3,1\n795,19.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "support vectors: 3\npayers: 2\ndefaulters: 1\n626 24.1 0\n774 6.7 0\n612 21.1 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n831,23.8,0\n711,16.4,0\n581,19.6,1\n664,24.8,0\n612,21.1,1\n635,10.9,1\n576,5.7,1\n816,13.1,0\n591,16.2,1\n586,9.7,1\n821,18.6,0\n674,4.8,1\n703,7.2,1\n692,7.2,1\n610,15.1,1\n671,13.6,1\n834,21.2,0\n766,14.5,0\n626,24.1,0\n754,10.0,0\n587,5.9,1\n828,20.2,0\n845,10.1,0\n829,8.9,0\n585,22.1,1\n675,19.7,0\n568,17.9,1\n796,15.1,0\n751,9.6,0\n575,23.0,1\n618,7.0,1\n564,8.4,1\n808,7.6,0\n636,7.9,1\n741,24.3,0\n677,23.6,0\n839,21.1,0\n579,4.1,1\n652,3.2,1\n573,8.6,1\n584,22.9,1\n748,12.9,0\n551,13.0,1\n741,17.1,0\n600,7.0,1\n650,23.1,0\n760,23.7,0\n610,12.6,1\n794,15.4,0\n777,20.5,0\n705,23.3,0\n785,12.3,0\n839,7.7,0\n698,18.0,0\n709,17.0,0\n844,11.5,0\n774,6.7,0\n768,22.6,0\n794,10.5,0\n771,12.8,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the rows that touch the edge of the street are support vectors; all the other rows could move and the line would not change: support vectors: 3, payers: 1, defaulters: 2, 647 22.5 0, 626 18.2 1, 575 24.9 1."
+    },
+    {
+     "test": 1,
+     "why": "Only the rows that touch the edge of the street are support vectors; all the other rows could move and the line would not change: support vectors: 3, payers: 2, defaulters: 1, 747 11.1 0, 663 22.1 0, 643 16.7 1."
+    },
+    {
+     "test": 2,
+     "why": "Only the rows that touch the edge of the street are support vectors; all the other rows could move and the line would not change: support vectors: 3, payers: 2, defaulters: 1, 679 17.9 0, 824 6.1 0, 656 15.2 1."
+    }
+   ],
+   "hints": {
+    "idea": "The support vectors are the training rows closest to the line. The SVC keeps them in support_ (their row numbers) and counts them per class in n_support_.",
+    "approach": "svm = model.named_steps[\"svm\"] after fit. len(svm.support_) is the total; svm.n_support_[0] and [1] are per class (classes_ is [0, 1]).",
+    "outline": "fit; svm = ...; print the three counts; for _, row in loans.iloc[svm.support_].iterrows(): print the three values."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv and take the two feature columns and the label.",
+     "Build the Pipeline: StandardScaler, then SVC with kernel=\"linear\" and C=1000.",
+     "Fit it on all the rows.",
+     "Take the SVC out with named_steps[\"svm\"].",
+     "Print the number of support vectors, then the count per class.",
+     "Print the support vector rows: they are the borderline borrowers."
+    ],
+    "why": "A maximum-margin line is decided by a handful of rows: the ones right at the edge of the gap. That makes the model small and explains it: these few borrowers are the borderline cases."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\nsvm = model.named_steps[\"svm\"]\nprint(\"support vectors:\", len(svm.support_))\nprint(\"payers:\", int(svm.n_support_[0]))\nprint(\"defaulters:\", int(svm.n_support_[1]))\nfor _, row in loans.iloc[svm.support_].iterrows():\n    print(int(row[\"credit_score\"]), row[\"income_lakh\"], int(row[\"defaulted\"]))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\n# fit the model, then print the support vector counts\n"
+   },
+   "mistake": {
+    "text": "Printing len(X) as the number of support vectors.",
+    "why": "Most rows are far from the line and are not support vectors. Count svm.support_ (or add up n_support_)."
+   }
+  },
+  {
+   "id": "ml-8-1-q2",
+   "display": "8.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which side of the line?",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) (C=1000 tells the SVM to make no mistakes on the training rows; lesson 8.2 explains C) on all the rows.\nThe input is one line: a new applicant's credit score and income in lakh, like 705 9.5. The program already builds the one-row table new.\nPrint score: <model.decision_function(new)[0], exactly 2 decimals> and then defaults if the score is above 0, else pays.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "650 8.0\n",
+     "out": "score: 3.00\ndefaults",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "760 15.5\n",
+     "out": "score: -3.22\npays",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "700 11.0\n",
+     "out": "score: 0.56\ndefaults",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n625,3.6,1\n763,10.3,0\n843,8.9,0\n601,14.0,1\n638,13.9,1\n630,9.3,1\n783,7.4,0\n623,17.6,1\n838,14.2,0\n584,8.7,1\n569,14.8,1\n611,11.1,1\n849,4.5,0\n774,18.5,0\n752,19.8,0\n845,10.1,0\n642,15.8,1\n799,13.9,0\n571,20.3,1\n558,22.1,1\n747,11.1,0\n672,8.8,1\n586,3.9,1\n843,16.0,0\n586,9.1,1\n599,5.0,1\n811,7.7,0\n663,22.1,0\n651,10.4,1\n643,16.7,1\n621,18.5,1\n758,16.0,0\n791,17.7,0\n554,12.5,1\n661,11.0,1\n829,10.1,0\n624,3.2,1\n774,13.6,0\n558,21.7,1\n694,23.7,0\n"
+     }
+    },
+    {
+     "in": "590 22.0\n",
+     "out": "score: 0.37\ndefaults",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n806,18.6,0\n688,22.7,0\n576,18.3,1\n679,17.9,0\n656,8.7,1\n726,6.5,1\n824,6.1,0\n663,20.3,0\n649,11.9,1\n824,17.4,0\n598,13.0,1\n552,21.5,1\n732,18.6,0\n654,21.6,0\n766,14.5,0\n626,3.5,1\n824,6.3,0\n572,7.1,1\n802,18.6,0\n826,19.0,0\n576,20.0,1\n656,15.2,1\n621,7.5,1\n576,15.0,1\n"
+     }
+    },
+    {
+     "in": "820 4.5\n",
+     "out": "score: -1.74\npays",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n714,18.4,0\n751,16.3,0\n599,17.2,1\n711,23.8,0\n648,22.0,0\n740,14.5,0\n781,11.7,0\n790,11.3,0\n657,15.2,1\n800,8.2,0\n814,23.2,0\n675,18.4,0\n810,15.6,0\n731,4.9,1\n636,5.2,1\n765,9.8,0\n599,21.3,1\n698,23.6,0\n693,10.7,1\n557,15.0,1\n582,4.6,1\n579,19.1,1\n705,19.7,0\n833,13.2,0\n809,3.8,0\n805,12.7,0\n640,17.0,1\n668,9.3,1\n814,23.4,0\n604,12.0,1\n698,10.0,1\n784,21.2,0\n580,9.5,1\n834,9.2,0\n813,24.0,0\n567,8.6,1\n641,7.3,1\n660,21.1,0\n735,16.5,0\n680,8.2,1\n644,9.3,1\n846,19.6,0\n795,15.4,0\n571,24.0,1\n610,14.6,1\n578,19.7,1\n598,19.2,1\n754,22.1,0\n848,4.4,0\n749,4.8,1\n"
+     }
+    },
+    {
+     "in": "680 18.0\n",
+     "out": "score: -0.88\npays",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,14.0,0\n800,7.8,0\n788,13.9,0\n784,24.3,0\n777,23.9,0\n599,21.1,1\n789,20.5,0\n551,6.5,1\n797,7.1,0\n611,10.0,1\n726,3.8,1\n662,6.1,1\n760,20.6,0\n637,4.6,1\n572,3.8,1\n824,10.4,0\n740,15.2,0\n846,7.0,0\n661,9.2,1\n611,3.8,1\n824,16.0,0\n671,23.2,0\n813,21.5,0\n816,13.8,0\n692,8.5,1\n776,21.6,0\n657,3.8,1\n636,5.6,1\n718,21.5,0\n680,18.5,0\n791,4.8,0\n812,22.0,0\n692,17.8,0\n832,24.0,0\n579,14.3,1\n795,19.1,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "decision_function is w times the scaled features plus b: its sign says the side of the line, its size how far from it: score: 3.00, defaults."
+    },
+    {
+     "test": 1,
+     "why": "decision_function is w times the scaled features plus b: its sign says the side of the line, its size how far from it: score: -3.22, pays."
+    },
+    {
+     "test": 2,
+     "why": "decision_function is w times the scaled features plus b: its sign says the side of the line, its size how far from it: score: 0.56, defaults."
+    }
+   ],
+   "hints": {
+    "idea": "The SVM line is w1 * z1 + w2 * z2 + b = 0. Positive values are on the defaulters' side (class 1), negative on the payers' side.",
+    "approach": "f = model.decision_function(new)[0]. The Pipeline scales new with the training means and stds first.",
+    "outline": "fit; f = ...; print(f\"score: {f:.2f}\"); print(\"defaults\" if f > 0 else \"pays\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the data and fit the Pipeline on all rows.",
+     "Read the applicant (the starter builds new).",
+     "Get the decision value with decision_function.",
+     "Print it with 2 decimals.",
+     "Print defaults when it is above 0, else pays."
+    ],
+    "why": "predict gives the same answer as the sign of decision_function. The number itself adds something predict hides: a score near 0 is a borderline applicant, a big score a clear case."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nscore, income = [float(v) for v in input().split()]\nnew = pd.DataFrame([[score, income]], columns=[\"credit_score\", \"income_lakh\"])\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\nf = model.decision_function(new)[0]\nprint(f\"score: {f:.2f}\")\nprint(\"defaults\" if f > 0 else \"pays\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nscore, income = [float(v) for v in input().split()]\nnew = pd.DataFrame([[score, income]], columns=[\"credit_score\", \"income_lakh\"])\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\n# fit, then print the decision value of new and the side of the line\n"
+   },
+   "mistake": {
+    "text": "Calling decision_function on [score, income] with the raw numbers and a separate SVC.",
+    "why": "The line was learnt on scaled columns. Call the Pipeline, which scales the new row the same way first."
+   }
+  },
+  {
+   "id": "ml-8-1-q3",
+   "display": "8.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How wide is the street?",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) (C=1000 tells the SVM to make no mistakes on the training rows; lesson 8.2 explains C) on all the rows.\nThe line is w1 * z1 + w2 * z2 + b = 0, where z1 and z2 are the scaled credit_score and income_lakh. The SVC keeps w in coef_[0] and b in intercept_[0]. The street between the two classes is 2 / length of w wide, where length = np.linalg.norm(w) = sqrt(w1 ** 2 + w2 ** 2).\nPrint w1: <w1>, w2: <w2>, b: <b> and margin: <2 / length>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "w1: -3.28\nw2: -1.94\nb: -0.94\nmargin: 0.52",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w1: -3.20\nw2: -1.36\nb: 0.43\nmargin: 0.58",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n625,3.6,1\n763,10.3,0\n843,8.9,0\n601,14.0,1\n638,13.9,1\n630,9.3,1\n783,7.4,0\n623,17.6,1\n838,14.2,0\n584,8.7,1\n569,14.8,1\n611,11.1,1\n849,4.5,0\n774,18.5,0\n752,19.8,0\n845,10.1,0\n642,15.8,1\n799,13.9,0\n571,20.3,1\n558,22.1,1\n747,11.1,0\n672,8.8,1\n586,3.9,1\n843,16.0,0\n586,9.1,1\n599,5.0,1\n811,7.7,0\n663,22.1,0\n651,10.4,1\n643,16.7,1\n621,18.5,1\n758,16.0,0\n791,17.7,0\n554,12.5,1\n661,11.0,1\n829,10.1,0\n624,3.2,1\n774,13.6,0\n558,21.7,1\n694,23.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w1: -3.27\nw2: -2.54\nb: 0.19\nmargin: 0.48",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n806,18.6,0\n688,22.7,0\n576,18.3,1\n679,17.9,0\n656,8.7,1\n726,6.5,1\n824,6.1,0\n663,20.3,0\n649,11.9,1\n824,17.4,0\n598,13.0,1\n552,21.5,1\n732,18.6,0\n654,21.6,0\n766,14.5,0\n626,3.5,1\n824,6.3,0\n572,7.1,1\n802,18.6,0\n826,19.0,0\n576,20.0,1\n656,15.2,1\n621,7.5,1\n576,15.0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w1: -3.74\nw2: -2.37\nb: -0.74\nmargin: 0.45",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n714,18.4,0\n751,16.3,0\n599,17.2,1\n711,23.8,0\n648,22.0,0\n740,14.5,0\n781,11.7,0\n790,11.3,0\n657,15.2,1\n800,8.2,0\n814,23.2,0\n675,18.4,0\n810,15.6,0\n731,4.9,1\n636,5.2,1\n765,9.8,0\n599,21.3,1\n698,23.6,0\n693,10.7,1\n557,15.0,1\n582,4.6,1\n579,19.1,1\n705,19.7,0\n833,13.2,0\n809,3.8,0\n805,12.7,0\n640,17.0,1\n668,9.3,1\n814,23.4,0\n604,12.0,1\n698,10.0,1\n784,21.2,0\n580,9.5,1\n834,9.2,0\n813,24.0,0\n567,8.6,1\n641,7.3,1\n660,21.1,0\n735,16.5,0\n680,8.2,1\n644,9.3,1\n846,19.6,0\n795,15.4,0\n571,24.0,1\n610,14.6,1\n578,19.7,1\n598,19.2,1\n754,22.1,0\n848,4.4,0\n749,4.8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w1: -2.59\nw2: -1.52\nb: -1.03\nmargin: 0.67",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,14.0,0\n800,7.8,0\n788,13.9,0\n784,24.3,0\n777,23.9,0\n599,21.1,1\n789,20.5,0\n551,6.5,1\n797,7.1,0\n611,10.0,1\n726,3.8,1\n662,6.1,1\n760,20.6,0\n637,4.6,1\n572,3.8,1\n824,10.4,0\n740,15.2,0\n846,7.0,0\n661,9.2,1\n611,3.8,1\n824,16.0,0\n671,23.2,0\n813,21.5,0\n816,13.8,0\n692,8.5,1\n776,21.6,0\n657,3.8,1\n636,5.6,1\n718,21.5,0\n812,22.0,0\n692,17.8,0\n832,24.0,0\n579,14.3,1\n795,19.1,0\n562,19.2,1\n732,21.3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w1: -7.04\nw2: -3.86\nb: -0.60\nmargin: 0.25",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n831,23.8,0\n711,16.4,0\n581,19.6,1\n664,24.8,0\n612,21.1,1\n635,10.9,1\n576,5.7,1\n816,13.1,0\n591,16.2,1\n586,9.7,1\n821,18.6,0\n674,4.8,1\n703,7.2,1\n692,7.2,1\n610,15.1,1\n671,13.6,1\n834,21.2,0\n766,14.5,0\n626,24.1,0\n754,10.0,0\n587,5.9,1\n828,20.2,0\n845,10.1,0\n829,8.9,0\n585,22.1,1\n675,19.7,0\n568,17.9,1\n796,15.1,0\n751,9.6,0\n575,23.0,1\n618,7.0,1\n564,8.4,1\n808,7.6,0\n636,7.9,1\n741,24.3,0\n649,17.7,1\n677,23.6,0\n839,21.1,0\n579,4.1,1\n652,3.2,1\n573,8.6,1\n584,22.9,1\n675,17.7,0\n748,12.9,0\n551,13.0,1\n741,17.1,0\n717,12.5,0\n600,7.0,1\n650,23.1,0\n760,23.7,0\n610,12.6,1\n733,7.2,1\n794,15.4,0\n777,20.5,0\n705,23.3,0\n785,12.3,0\n839,7.7,0\n698,18.0,0\n709,17.0,0\n844,11.5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The edges of the street are where w * z + b is 1 and -1, so its width is 2 divided by the length of w: w1: -3.28, w2: -1.94, b: -0.94, margin: 0.52."
+    },
+    {
+     "test": 1,
+     "why": "The edges of the street are where w * z + b is 1 and -1, so its width is 2 divided by the length of w: w1: -3.20, w2: -1.36, b: 0.43, margin: 0.58."
+    },
+    {
+     "test": 2,
+     "why": "The edges of the street are where w * z + b is 1 and -1, so its width is 2 divided by the length of w: w1: -3.27, w2: -2.54, b: 0.19, margin: 0.48."
+    }
+   ],
+   "hints": {
+    "idea": "A smaller w gives a wider street. The SVM looks for the line with the smallest w that still puts every row on its side.",
+    "approach": "svm = model.named_steps[\"svm\"]; w = svm.coef_[0]; b = svm.intercept_[0]; margin = 2 / np.linalg.norm(w).",
+    "outline": "fit; take w and b; print the four values with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the Pipeline on all rows.",
+     "Take coef_[0] (two weights, one per scaled column) and intercept_[0].",
+     "Work out the length of w with np.linalg.norm.",
+     "Print w1, w2, b and 2 / length."
+    ],
+    "why": "The margin is measured in scaled units (standard deviations), so it does not depend on whether credit score is in points or income in lakh. A wide margin means the two groups are far apart."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\nsvm = model.named_steps[\"svm\"]\nw = svm.coef_[0]\nb = svm.intercept_[0]\nprint(f\"w1: {w[0]:.2f}\")\nprint(f\"w2: {w[1]:.2f}\")\nprint(f\"b: {b:.2f}\")\nprint(f\"margin: {2 / np.linalg.norm(w):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\n# take w and b from the SVC and print them and the margin\n"
+   },
+   "mistake": {
+    "text": "Working out the margin as 1 / length of w.",
+    "why": "That is the distance from the line to one edge. The street goes from -1 to +1, so its full width is 2 / length."
+   }
+  },
+  {
+   "id": "ml-8-1-q4",
+   "display": "8.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The score by hand",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) (C=1000 tells the SVM to make no mistakes on the training rows; lesson 8.2 explains C) on all the rows.\nWork out every row's score by hand: z = model.named_steps[\"scale\"].transform(X) (the scaled columns), then f = z @ w + b with w = coef_[0] and b = intercept_[0] of model.named_steps[\"svm\"].\nPrint defaulters by sign: <rows with f above 0>, smallest |f|: <the smallest of np.abs(f), exactly 2 decimals> and largest |f|: <the largest, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "defaulters by sign: 11\nsmallest |f|: 1.00\nlargest |f|: 7.92",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulters by sign: 22\nsmallest |f|: 1.00\nlargest |f|: 6.05",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n625,3.6,1\n763,10.3,0\n843,8.9,0\n601,14.0,1\n638,13.9,1\n630,9.3,1\n783,7.4,0\n623,17.6,1\n838,14.2,0\n584,8.7,1\n569,14.8,1\n611,11.1,1\n849,4.5,0\n774,18.5,0\n752,19.8,0\n845,10.1,0\n642,15.8,1\n799,13.9,0\n571,20.3,1\n558,22.1,1\n747,11.1,0\n672,8.8,1\n586,3.9,1\n843,16.0,0\n586,9.1,1\n599,5.0,1\n811,7.7,0\n663,22.1,0\n651,10.4,1\n643,16.7,1\n621,18.5,1\n758,16.0,0\n791,17.7,0\n554,12.5,1\n661,11.0,1\n829,10.1,0\n624,3.2,1\n774,13.6,0\n558,21.7,1\n694,23.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulters by sign: 12\nsmallest |f|: 1.00\nlargest |f|: 7.54",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n806,18.6,0\n688,22.7,0\n576,18.3,1\n679,17.9,0\n656,8.7,1\n726,6.5,1\n824,6.1,0\n663,20.3,0\n649,11.9,1\n824,17.4,0\n598,13.0,1\n552,21.5,1\n732,18.6,0\n654,21.6,0\n766,14.5,0\n626,3.5,1\n824,6.3,0\n572,7.1,1\n802,18.6,0\n826,19.0,0\n576,20.0,1\n656,15.2,1\n621,7.5,1\n576,15.0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulters by sign: 23\nsmallest |f|: 1.00\nlargest |f|: 9.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n714,18.4,0\n751,16.3,0\n599,17.2,1\n711,23.8,0\n648,22.0,0\n740,14.5,0\n781,11.7,0\n790,11.3,0\n657,15.2,1\n800,8.2,0\n814,23.2,0\n675,18.4,0\n810,15.6,0\n731,4.9,1\n636,5.2,1\n765,9.8,0\n599,21.3,1\n698,23.6,0\n693,10.7,1\n557,15.0,1\n582,4.6,1\n579,19.1,1\n705,19.7,0\n833,13.2,0\n809,3.8,0\n805,12.7,0\n640,17.0,1\n668,9.3,1\n814,23.4,0\n604,12.0,1\n698,10.0,1\n784,21.2,0\n580,9.5,1\n834,9.2,0\n813,24.0,0\n567,8.6,1\n641,7.3,1\n660,21.1,0\n735,16.5,0\n680,8.2,1\n644,9.3,1\n846,19.6,0\n795,15.4,0\n571,24.0,1\n610,14.6,1\n578,19.7,1\n598,19.2,1\n754,22.1,0\n848,4.4,0\n749,4.8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulters by sign: 13\nsmallest |f|: 1.00\nlargest |f|: 7.23",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,14.0,0\n800,7.8,0\n788,13.9,0\n784,24.3,0\n777,23.9,0\n599,21.1,1\n789,20.5,0\n551,6.5,1\n797,7.1,0\n611,10.0,1\n726,3.8,1\n662,6.1,1\n760,20.6,0\n637,4.6,1\n572,3.8,1\n824,10.4,0\n740,15.2,0\n846,7.0,0\n661,9.2,1\n611,3.8,1\n824,16.0,0\n671,23.2,0\n813,21.5,0\n816,13.8,0\n692,8.5,1\n776,21.6,0\n657,3.8,1\n636,5.6,1\n718,21.5,0\n680,18.5,0\n791,4.8,0\n812,22.0,0\n692,17.8,0\n832,24.0,0\n579,14.3,1\n795,19.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "defaulters by sign: 25\nsmallest |f|: 1.00\nlargest |f|: 11.24",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n831,23.8,0\n711,16.4,0\n581,19.6,1\n664,24.8,0\n612,21.1,1\n635,10.9,1\n576,5.7,1\n816,13.1,0\n591,16.2,1\n586,9.7,1\n821,18.6,0\n674,4.8,1\n703,7.2,1\n692,7.2,1\n610,15.1,1\n671,13.6,1\n834,21.2,0\n766,14.5,0\n626,24.1,0\n754,10.0,0\n587,5.9,1\n828,20.2,0\n845,10.1,0\n829,8.9,0\n585,22.1,1\n675,19.7,0\n568,17.9,1\n796,15.1,0\n751,9.6,0\n575,23.0,1\n618,7.0,1\n564,8.4,1\n808,7.6,0\n636,7.9,1\n741,24.3,0\n677,23.6,0\n839,21.1,0\n579,4.1,1\n652,3.2,1\n573,8.6,1\n584,22.9,1\n748,12.9,0\n551,13.0,1\n741,17.1,0\n600,7.0,1\n650,23.1,0\n760,23.7,0\n610,12.6,1\n794,15.4,0\n777,20.5,0\n705,23.3,0\n785,12.3,0\n839,7.7,0\n698,18.0,0\n709,17.0,0\n844,11.5,0\n774,6.7,0\n768,22.6,0\n794,10.5,0\n771,12.8,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every training row is at least 1 away (in score) from the line, and the support vectors sit at exactly 1, the edge of the street: defaulters by sign: 11, smallest |f|: 1.00, largest |f|: 7.92."
+    },
+    {
+     "test": 1,
+     "why": "Every training row is at least 1 away (in score) from the line, and the support vectors sit at exactly 1, the edge of the street: defaulters by sign: 22, smallest |f|: 1.00, largest |f|: 6.05."
+    },
+    {
+     "test": 2,
+     "why": "Every training row is at least 1 away (in score) from the line, and the support vectors sit at exactly 1, the edge of the street: defaulters by sign: 12, smallest |f|: 1.00, largest |f|: 7.54."
+    }
+   ],
+   "hints": {
+    "idea": "The score of a row is w1 * z1 + w2 * z2 + b on its scaled values: the same number decision_function gives.",
+    "approach": "z = model.named_steps[\"scale\"].transform(X); f = z @ w + b; (f > 0).sum() counts the defaulter side.",
+    "outline": "fit; z; w and b; f; print the count, np.abs(f).min() and np.abs(f).max()."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the Pipeline.",
+     "Scale X with the fitted scaler.",
+     "Multiply by w and add b: one score per row.",
+     "Count the scores above 0.",
+     "Print the smallest and largest absolute score."
+    ],
+    "why": "The smallest |f| is 1: the SVM scales w so that the closest rows (the support vectors) score exactly 1 or -1. Everything else scores further out. That is the definition of the margin."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\nsvm = model.named_steps[\"svm\"]\nz = model.named_steps[\"scale\"].transform(X)\nf = z @ svm.coef_[0] + svm.intercept_[0]\nprint(\"defaulters by sign:\", int((f > 0).sum()))\nprint(f\"smallest |f|: {np.abs(f).min():.2f}\")\nprint(f\"largest |f|: {np.abs(f).max():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\n# scale X, work out f = z @ w + b, and print the three lines\n"
+   },
+   "mistake": {
+    "text": "Computing f from the raw X instead of the scaled z.",
+    "why": "w was learnt on scaled columns, so it only makes sense on scaled values. Transform X with the fitted scaler first."
+   }
+  },
+  {
+   "id": "ml-8-1-q5",
+   "display": "8.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Take one borrower out",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]. The input is a row number k (0 is the first row).\nFit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) (C=1000 tells the SVM to make no mistakes on the training rows; lesson 8.2 explains C) on all rows, then fit a new one on all rows except row k (X.drop(index=k), y.drop(index=k)).\nPrint support vector: yes if row k is in the first model's support_, else no. Then print margin before: <2 / np.linalg.norm(w) of the first model> and margin after: <the same for the second>, exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "0\n",
+     "out": "support vector: no\nmargin before: 0.52\nmargin after: 0.52",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "24\n",
+     "out": "support vector: yes\nmargin before: 0.52\nmargin after: 0.73",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "27\n",
+     "out": "support vector: yes\nmargin before: 0.58\nmargin after: 0.79",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n625,3.6,1\n763,10.3,0\n843,8.9,0\n601,14.0,1\n638,13.9,1\n630,9.3,1\n783,7.4,0\n623,17.6,1\n838,14.2,0\n584,8.7,1\n569,14.8,1\n611,11.1,1\n849,4.5,0\n774,18.5,0\n752,19.8,0\n845,10.1,0\n642,15.8,1\n799,13.9,0\n571,20.3,1\n558,22.1,1\n747,11.1,0\n672,8.8,1\n586,3.9,1\n843,16.0,0\n586,9.1,1\n599,5.0,1\n811,7.7,0\n663,22.1,0\n651,10.4,1\n643,16.7,1\n621,18.5,1\n758,16.0,0\n791,17.7,0\n554,12.5,1\n661,11.0,1\n829,10.1,0\n624,3.2,1\n774,13.6,0\n558,21.7,1\n694,23.7,0\n"
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "support vector: no\nmargin before: 0.48\nmargin after: 0.48",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n806,18.6,0\n688,22.7,0\n576,18.3,1\n679,17.9,0\n656,8.7,1\n726,6.5,1\n824,6.1,0\n663,20.3,0\n649,11.9,1\n824,17.4,0\n598,13.0,1\n552,21.5,1\n732,18.6,0\n654,21.6,0\n766,14.5,0\n626,3.5,1\n824,6.3,0\n572,7.1,1\n802,18.6,0\n826,19.0,0\n576,20.0,1\n656,15.2,1\n621,7.5,1\n576,15.0,1\n"
+     }
+    },
+    {
+     "in": "11\n",
+     "out": "support vector: yes\nmargin before: 0.45\nmargin after: 0.49",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n714,18.4,0\n751,16.3,0\n599,17.2,1\n711,23.8,0\n648,22.0,0\n740,14.5,0\n781,11.7,0\n790,11.3,0\n657,15.2,1\n800,8.2,0\n814,23.2,0\n675,18.4,0\n810,15.6,0\n731,4.9,1\n636,5.2,1\n765,9.8,0\n599,21.3,1\n698,23.6,0\n693,10.7,1\n557,15.0,1\n582,4.6,1\n579,19.1,1\n705,19.7,0\n833,13.2,0\n809,3.8,0\n805,12.7,0\n640,17.0,1\n668,9.3,1\n814,23.4,0\n604,12.0,1\n698,10.0,1\n784,21.2,0\n580,9.5,1\n834,9.2,0\n813,24.0,0\n567,8.6,1\n641,7.3,1\n660,21.1,0\n735,16.5,0\n680,8.2,1\n644,9.3,1\n846,19.6,0\n795,15.4,0\n571,24.0,1\n610,14.6,1\n578,19.7,1\n598,19.2,1\n754,22.1,0\n848,4.4,0\n749,4.8,1\n"
+     }
+    },
+    {
+     "in": "7\n",
+     "out": "support vector: no\nmargin before: 0.61\nmargin after: 0.64",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,14.0,0\n800,7.8,0\n788,13.9,0\n784,24.3,0\n777,23.9,0\n599,21.1,1\n789,20.5,0\n551,6.5,1\n797,7.1,0\n611,10.0,1\n726,3.8,1\n662,6.1,1\n760,20.6,0\n637,4.6,1\n572,3.8,1\n824,10.4,0\n740,15.2,0\n846,7.0,0\n661,9.2,1\n611,3.8,1\n824,16.0,0\n671,23.2,0\n813,21.5,0\n816,13.8,0\n692,8.5,1\n776,21.6,0\n657,3.8,1\n636,5.6,1\n718,21.5,0\n680,18.5,0\n791,4.8,0\n812,22.0,0\n692,17.8,0\n832,24.0,0\n579,14.3,1\n795,19.1,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Taking out a row far from the line changes nothing; taking out a support vector lets the street widen: support vector: no, margin before: 0.52, margin after: 0.52."
+    },
+    {
+     "test": 1,
+     "why": "Taking out a row far from the line changes nothing; taking out a support vector lets the street widen: support vector: yes, margin before: 0.52, margin after: 0.73."
+    },
+    {
+     "test": 2,
+     "why": "Taking out a row far from the line changes nothing; taking out a support vector lets the street widen: support vector: yes, margin before: 0.58, margin after: 0.79."
+    }
+   ],
+   "hints": {
+    "idea": "Only the support vectors decide the line. Rows behind the edges of the street can move or vanish without changing it.",
+    "approach": "k in model.named_steps[\"svm\"].support_ says whether row k is a support vector. Fit a second Pipeline on X.drop(index=k) and y.drop(index=k).",
+    "outline": "fit 1; print yes/no; fit 2; margin = 2 / np.linalg.norm(svm.coef_[0]) for each; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the data and k.",
+     "Fit the first Pipeline on all rows and check whether k is in support_.",
+     "Fit a second Pipeline without row k.",
+     "Work out both margins as 2 / length of w.",
+     "Print yes or no and the two margins."
+    ],
+    "why": "This is why the method is called a support vector machine: the few rows at the edge support the whole line. Logistic regression is different: every row pulls a little on its line."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nk = int(input())\nfirst = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]).fit(X, y)\nsecond = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]).fit(X.drop(index=k), y.drop(index=k))\nprint(\"support vector:\", \"yes\" if k in first.named_steps[\"svm\"].support_ else \"no\")\nfor name, m in [(\"before\", first), (\"after\", second)]:\n    print(f\"margin {name}: {2 / np.linalg.norm(m.named_steps['svm'].coef_[0]):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nk = int(input())\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\n# fit on all rows and without row k, then compare the margins\n"
+   },
+   "mistake": {
+    "text": "Expecting every removed row to move the line.",
+    "why": "A row that is not a support vector does not touch the street, so the line stays where it is. Only removing a support vector can change it."
+   }
+  },
+  {
+   "id": "ml-8-1-q6",
+   "display": "8.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Max margin against logistic regression",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y). Fit two Pipelines on the training rows: svm = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) and logit = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())]).\nFor each model work out its gap: the smallest distance from a training row to its line, in scaled units. Distance = |decision_function| / np.linalg.norm(w), with w the coef_[0] of the model's last step.\nPrint two lines, svm first: <name> gap <gap> test accuracy <accuracy>, both exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n819,4.5,0\n642,5.3,1\n584,5.0,1\n721,3.5,1\n692,22.0,0\n798,20.2,0\n823,3.9,0\n660,3.1,1\n625,15.4,1\n802,18.9,0\n682,17.4,0\n556,23.9,1\n843,4.7,0\n765,11.6,0\n593,12.0,1\n786,19.2,0\n722,14.3,0\n726,16.1,0\n702,8.6,1\n735,6.6,1\n763,17.4,0\n716,23.0,0\n836,23.3,0\n597,6.4,1\n833,24.4,0\n799,24.0,0\n743,23.5,0\n598,14.5,1\n707,23.2,0\n781,18.9,0\n713,18.5,0\n829,9.9,0\n785,16.3,0\n777,22.2,0\n704,18.0,0\n579,22.3,1\n666,23.9,0\n785,6.9,0\n831,5.5,0\n558,15.6,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "svm gap 0.30 test accuracy 1.00\nlogit gap 0.07 test accuracy 0.92",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n819,4.5,0\n642,5.3,1\n584,5.0,1\n721,3.5,1\n692,22.0,0\n798,20.2,0\n823,3.9,0\n660,3.1,1\n625,15.4,1\n802,18.9,0\n682,17.4,0\n556,23.9,1\n843,4.7,0\n765,11.6,0\n593,12.0,1\n786,19.2,0\n722,14.3,0\n726,16.1,0\n702,8.6,1\n735,6.6,1\n763,17.4,0\n716,23.0,0\n836,23.3,0\n597,6.4,1\n833,24.4,0\n799,24.0,0\n743,23.5,0\n598,14.5,1\n707,23.2,0\n781,18.9,0\n713,18.5,0\n829,9.9,0\n785,16.3,0\n777,22.2,0\n704,18.0,0\n579,22.3,1\n666,23.9,0\n785,6.9,0\n831,5.5,0\n558,15.6,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "svm gap 0.18 test accuracy 1.00\nlogit gap 0.13 test accuracy 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n828,21.6,0\n567,7.8,1\n716,19.3,0\n582,9.0,1\n691,3.0,1\n610,12.2,1\n613,14.4,1\n660,20.5,0\n586,24.2,1\n654,24.1,0\n639,22.5,0\n839,21.7,0\n593,12.6,1\n734,4.4,1\n744,4.3,1\n798,20.5,0\n734,18.7,0\n831,20.3,0\n807,16.4,0\n780,13.2,0\n653,14.5,1\n552,9.4,1\n814,12.8,0\n625,18.6,1\n667,20.2,0\n574,3.9,1\n825,18.2,0\n643,11.1,1\n832,25.0,0\n690,19.5,0\n558,3.4,1\n678,19.3,0\n758,23.6,0\n573,6.3,1\n666,5.3,1\n844,16.5,0\n650,15.5,1\n768,22.0,0\n750,15.9,0\n687,22.7,0\n812,8.2,0\n837,21.5,0\n818,17.0,0\n707,9.1,1\n640,22.8,0\n651,14.9,1\n653,16.5,1\n732,6.3,1\n700,15.8,0\n554,11.1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "svm gap 0.27 test accuracy 1.00\nlogit gap 0.14 test accuracy 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n794,16.4,0\n779,19.5,0\n710,3.8,1\n625,13.4,1\n572,10.6,1\n763,23.2,0\n673,22.2,0\n716,17.4,0\n767,18.3,0\n691,11.3,1\n789,8.4,0\n600,8.2,1\n740,21.5,0\n553,13.8,1\n728,24.8,0\n830,8.0,0\n606,15.4,1\n682,19.7,0\n782,10.5,0\n653,5.4,1\n599,4.8,1\n571,18.3,1\n654,23.0,0\n801,4.5,0\n696,7.6,1\n695,8.6,1\n838,10.0,0\n725,3.1,1\n734,13.9,0\n798,18.3,0\n574,21.9,1\n673,22.4,0\n610,15.8,1\n554,17.8,1\n637,24.9,0\n680,23.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "svm gap 0.25 test accuracy 1.00\nlogit gap 0.12 test accuracy 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n784,20.0,0\n704,24.1,0\n810,14.9,0\n798,19.6,0\n768,13.4,0\n595,7.0,1\n755,19.4,0\n827,12.0,0\n642,17.4,1\n602,10.0,1\n562,19.2,1\n598,13.0,1\n763,8.4,0\n730,19.2,0\n609,16.3,1\n741,12.4,0\n834,6.6,0\n615,7.7,1\n849,11.5,0\n752,9.9,0\n586,8.4,1\n642,14.7,1\n745,20.6,0\n559,11.6,1\n791,6.6,0\n838,22.4,0\n676,19.8,0\n639,23.8,0\n822,16.7,0\n678,11.8,1\n749,13.9,0\n803,8.7,0\n736,12.0,0\n721,22.6,0\n717,8.1,1\n817,5.9,0\n711,14.9,0\n569,11.3,1\n558,13.4,1\n624,6.6,1\n794,10.9,0\n568,7.4,1\n846,11.5,0\n651,14.4,1\n614,15.4,1\n734,5.3,1\n659,5.2,1\n567,17.2,1\n721,4.4,1\n775,13.3,0\n647,24.4,0\n629,12.8,1\n635,12.4,1\n801,7.0,0\n765,13.2,0\n819,13.9,0\n795,12.9,0\n595,13.6,1\n651,24.9,0\n675,20.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "svm gap 0.36 test accuracy 1.00\nlogit gap 0.09 test accuracy 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n706,20.9,0\n771,23.4,0\n693,7.7,1\n652,24.7,0\n782,7.4,0\n654,9.0,1\n779,14.8,0\n790,16.7,0\n839,11.9,0\n601,18.3,1\n824,20.2,0\n669,24.4,0\n578,13.2,1\n596,22.1,1\n640,5.2,1\n779,9.2,0\n765,16.5,0\n721,15.0,0\n613,9.7,1\n762,11.2,0\n730,5.4,1\n587,12.3,1\n773,22.8,0\n823,23.2,0\n841,4.9,0\n584,9.5,1\n567,7.6,1\n796,18.0,0\n687,7.7,1\n792,18.2,0\n684,4.2,1\n603,5.5,1\n806,16.9,0\n729,16.7,0\n715,5.7,1\n814,22.6,0\n782,9.8,0\n753,14.3,0\n729,24.3,0\n848,4.0,0\n712,14.6,0\n836,14.7,0\n695,18.8,0\n720,23.3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "svm gap 0.25 test accuracy 1.00\nlogit gap 0.05 test accuracy 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n810,15.1,0\n664,8.5,1\n695,9.8,1\n789,5.9,0\n822,15.0,0\n850,17.5,0\n801,21.2,0\n574,3.3,1\n828,20.4,0\n680,9.0,1\n700,16.6,0\n681,24.1,0\n708,18.6,0\n615,4.7,1\n721,5.2,1\n798,18.9,0\n613,9.6,1\n613,4.5,1\n573,23.4,1\n657,24.1,0\n798,23.5,0\n753,17.4,0\n698,6.8,1\n736,3.0,1\n632,6.0,1\n584,8.8,1\n667,23.9,0\n783,24.1,0\n811,20.9,0\n726,21.7,0\n622,17.0,1\n733,22.0,0\n623,12.1,1\n776,22.8,0\n611,21.3,1\n649,15.6,1\n702,15.5,0\n804,11.6,0\n571,12.1,1\n594,21.1,1\n598,10.6,1\n583,17.5,1\n608,12.2,1\n781,21.2,0\n664,13.9,1\n732,13.9,0\n826,7.2,0\n562,8.3,1\n809,11.0,0\n652,7.1,1\n649,9.9,1\n577,10.0,1\n630,9.8,1\n770,16.0,0\n628,11.3,1\n679,7.0,1\n632,18.4,1\n762,21.1,0\n816,6.6,0\n829,3.9,0\n606,14.3,1\n799,16.1,0\n813,22.0,0\n750,9.3,0\n724,4.4,1\n825,4.5,0\n841,6.9,0\n610,9.5,1\n705,16.7,0\n706,4.0,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both lines split the training rows, but the SVM puts its line as far as possible from the nearest borrowers, so its gap is the biggest: svm gap 0.30 test accuracy 1.00, logit gap 0.07 test accuracy 0.92."
+    },
+    {
+     "test": 1,
+     "why": "Both lines split the training rows, but the SVM puts its line as far as possible from the nearest borrowers, so its gap is the biggest: svm gap 0.18 test accuracy 1.00, logit gap 0.13 test accuracy 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Both lines split the training rows, but the SVM puts its line as far as possible from the nearest borrowers, so its gap is the biggest: svm gap 0.27 test accuracy 1.00, logit gap 0.14 test accuracy 1.00."
+    }
+   ],
+   "hints": {
+    "idea": "Many lines separate the two classes. The maximum-margin line is the one whose nearest row is as far away as possible.",
+    "approach": "On a Pipeline, decision_function(X_train) gives the scores. w = model.named_steps[\"svm\"].coef_[0] (or [\"lr\"]). gap = np.min(np.abs(scores)) / np.linalg.norm(w).",
+    "outline": "fit both; for name, model, step in [(\"svm\", svm, \"svm\"), (\"logit\", logit, \"lr\")]: work out the gap and model.score(X_test, y_test); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Fit the SVM Pipeline and the logistic regression Pipeline on the training rows.",
+     "For each, divide the absolute training scores by the length of w and take the smallest.",
+     "Print the gap and the test accuracy of each."
+    ],
+    "why": "Logistic regression also draws a straight line, but it places it to make the probabilities fit (log loss, 5.3), not to keep the nearest rows far. A wider gap leaves room for new applicants that differ a little from the training ones."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nsvm = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]).fit(X_train, y_train)\nlogit = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())]).fit(X_train, y_train)\nfor name, model in [(\"svm\", svm), (\"logit\", logit)]:\n    w = model.named_steps[name if name == \"svm\" else \"lr\"].coef_[0]\n    gap = np.min(np.abs(model.decision_function(X_train))) / np.linalg.norm(w)\n    print(f\"{name} gap {gap:.2f} test accuracy {model.score(X_test, y_test):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\n# fit both pipelines, then print each one's gap and test accuracy\n"
+   },
+   "mistake": {
+    "text": "Comparing the raw decision_function values of the two models.",
+    "why": "Each model scales its w differently, so raw scores are not distances. Divide by the length of w to get a distance in scaled units."
+   }
+  },
+  {
+   "id": "ml-8-1-q7",
+   "display": "8.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pick the widest street by hand",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]. The starter scales X with StandardScaler into z (columns z1, z2) and reads the input: a count n, then n candidate lines, one per line as w1 w2 b. A line says default when w1 * z1 + w2 * z2 + b is above 0.\nFor each line work out f = z @ [w1, w2] + b. It separates the data when every defaulter has f above 0 and every payer f below 0. Then its gap is the smallest |f| divided by sqrt(w1 ** 2 + w2 ** 2).\nPrint line <number from 1>: gap <gap, exactly 2 decimals> for a line that separates, or line <number>: mistakes <rows on the wrong side> for one that does not. Then print widest: line <number of the separating line with the biggest gap>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "3\n-4.2 -2 -1.9\n-3.3 -1.9 1.6\n-4.7 -1.5 -1.7\n",
+     "out": "line 1: gap 0.18\nline 2: mistakes 6\nline 3: gap 0.05\nwidest: line 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "3\n-3.2 -1.4 2.9\n-2.3 -0.9 0.7\n-3 -1.1 0.1\n",
+     "out": "line 1: mistakes 5\nline 2: gap 0.08\nline 3: gap 0.24\nwidest: line 3",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n625,3.6,1\n763,10.3,0\n843,8.9,0\n601,14.0,1\n638,13.9,1\n630,9.3,1\n783,7.4,0\n623,17.6,1\n838,14.2,0\n584,8.7,1\n569,14.8,1\n611,11.1,1\n849,4.5,0\n774,18.5,0\n752,19.8,0\n845,10.1,0\n642,15.8,1\n799,13.9,0\n571,20.3,1\n558,22.1,1\n747,11.1,0\n672,8.8,1\n586,3.9,1\n843,16.0,0\n586,9.1,1\n599,5.0,1\n811,7.7,0\n663,22.1,0\n651,10.4,1\n643,16.7,1\n621,18.5,1\n758,16.0,0\n791,17.7,0\n554,12.5,1\n661,11.0,1\n829,10.1,0\n624,3.2,1\n774,13.6,0\n558,21.7,1\n694,23.7,0\n"
+     }
+    },
+    {
+     "in": "3\n-3.8 -3.3 -0.2\n-4.5 -3.6 1\n-3.3 -2.5 2.7\n",
+     "out": "line 1: gap 0.14\nline 2: gap 0.08\nline 3: mistakes 5\nwidest: line 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n806,18.6,0\n688,22.7,0\n576,18.3,1\n679,17.9,0\n656,8.7,1\n726,6.5,1\n824,6.1,0\n663,20.3,0\n649,11.9,1\n824,17.4,0\n598,13.0,1\n552,21.5,1\n732,18.6,0\n654,21.6,0\n766,14.5,0\n626,3.5,1\n824,6.3,0\n572,7.1,1\n802,18.6,0\n826,19.0,0\n576,20.0,1\n656,15.2,1\n621,7.5,1\n576,15.0,1\n"
+     }
+    },
+    {
+     "in": "3\n-4.2 -2.8 -0.9\n-3.7 -2.4 -3.2\n-5 -2.7 -1.3\n",
+     "out": "line 1: gap 0.19\nline 2: mistakes 9\nline 3: gap 0.08\nwidest: line 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n714,18.4,0\n751,16.3,0\n599,17.2,1\n711,23.8,0\n648,22.0,0\n740,14.5,0\n781,11.7,0\n790,11.3,0\n657,15.2,1\n800,8.2,0\n814,23.2,0\n675,18.4,0\n810,15.6,0\n731,4.9,1\n636,5.2,1\n765,9.8,0\n599,21.3,1\n698,23.6,0\n693,10.7,1\n557,15.0,1\n582,4.6,1\n579,19.1,1\n705,19.7,0\n833,13.2,0\n809,3.8,0\n805,12.7,0\n640,17.0,1\n668,9.3,1\n814,23.4,0\n604,12.0,1\n698,10.0,1\n784,21.2,0\n580,9.5,1\n834,9.2,0\n813,24.0,0\n567,8.6,1\n641,7.3,1\n660,21.1,0\n735,16.5,0\n680,8.2,1\n644,9.3,1\n846,19.6,0\n795,15.4,0\n571,24.0,1\n610,14.6,1\n578,19.7,1\n598,19.2,1\n754,22.1,0\n848,4.4,0\n749,4.8,1\n"
+     }
+    },
+    {
+     "in": "3\n-1.9 -1 -0.5\n-2.8 -1.7 -3.8\n-4.2 -2.4 -1.5\n",
+     "out": "line 1: gap 0.09\nline 2: mistakes 4\nline 3: gap 0.19\nwidest: line 3",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,14.0,0\n800,7.8,0\n788,13.9,0\n784,24.3,0\n777,23.9,0\n599,21.1,1\n789,20.5,0\n551,6.5,1\n797,7.1,0\n611,10.0,1\n726,3.8,1\n662,6.1,1\n760,20.6,0\n637,4.6,1\n572,3.8,1\n824,10.4,0\n740,15.2,0\n846,7.0,0\n661,9.2,1\n611,3.8,1\n824,16.0,0\n671,23.2,0\n813,21.5,0\n816,13.8,0\n692,8.5,1\n776,21.6,0\n657,3.8,1\n636,5.6,1\n718,21.5,0\n680,18.5,0\n791,4.8,0\n812,22.0,0\n692,17.8,0\n832,24.0,0\n579,14.3,1\n795,19.1,0\n"
+     }
+    },
+    {
+     "in": "3\n-4.3 -2.6 -1\n-4.7 -2.7 -3.1\n-6.9 -3.6 -1.2\n",
+     "out": "line 1: gap 0.08\nline 2: mistakes 6\nline 3: gap 0.15\nwidest: line 3",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n831,23.8,0\n711,16.4,0\n581,19.6,1\n664,24.8,0\n612,21.1,1\n635,10.9,1\n576,5.7,1\n816,13.1,0\n591,16.2,1\n586,9.7,1\n821,18.6,0\n674,4.8,1\n703,7.2,1\n692,7.2,1\n610,15.1,1\n671,13.6,1\n834,21.2,0\n766,14.5,0\n626,24.1,0\n754,10.0,0\n587,5.9,1\n828,20.2,0\n845,10.1,0\n829,8.9,0\n585,22.1,1\n675,19.7,0\n568,17.9,1\n796,15.1,0\n751,9.6,0\n575,23.0,1\n618,7.0,1\n564,8.4,1\n808,7.6,0\n636,7.9,1\n741,24.3,0\n677,23.6,0\n839,21.1,0\n579,4.1,1\n652,3.2,1\n573,8.6,1\n584,22.9,1\n748,12.9,0\n551,13.0,1\n741,17.1,0\n600,7.0,1\n650,23.1,0\n760,23.7,0\n610,12.6,1\n794,15.4,0\n777,20.5,0\n705,23.3,0\n785,12.3,0\n839,7.7,0\n698,18.0,0\n709,17.0,0\n844,11.5,0\n774,6.7,0\n768,22.6,0\n794,10.5,0\n771,12.8,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every separating line gets the training rows right, but they leave different gaps; the maximum-margin idea picks the widest: line 1: gap 0.18, line 2: mistakes 6, line 3: gap 0.05, widest: line 1."
+    },
+    {
+     "test": 1,
+     "why": "Every separating line gets the training rows right, but they leave different gaps; the maximum-margin idea picks the widest: line 1: mistakes 5, line 2: gap 0.08, line 3: gap 0.24, widest: line 3."
+    },
+    {
+     "test": 2,
+     "why": "Every separating line gets the training rows right, but they leave different gaps; the maximum-margin idea picks the widest: line 1: gap 0.14, line 2: gap 0.08, line 3: mistakes 5, widest: line 1."
+    }
+   ],
+   "hints": {
+    "idea": "This is what SVC(kernel=\"linear\") does for you, but over every possible line: it finds the separating line with the biggest gap.",
+    "approach": "s = 2 * y.to_numpy() - 1 turns the labels into +1 and -1. A line separates when np.all(s * f > 0). Rows on the wrong side: np.sum(s * f <= 0).",
+    "outline": "best, best_gap = None, -1; for k, (w1, w2, b) in enumerate(lines, start=1): f = ...; if separates: gap = ...; print; keep the biggest; else print the mistakes. Print widest."
+   },
+   "tutorial": {
+    "steps": [
+     "The starter scales the data and reads the candidate lines.",
+     "Turn the labels into +1 (defaulted) and -1 (paid).",
+     "For each line work out f for every row.",
+     "If s * f is above 0 for every row, print its gap; else print how many rows are wrong.",
+     "Print the separating line with the biggest gap."
+    ],
+    "why": "s * f above 0 means the row is on its own side; the smallest |f| / length of w is the distance of the nearest row. The best line is the one whose nearest row is farthest away."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nz = StandardScaler().fit_transform(X)\nn = int(input())\nlines = [[float(v) for v in input().split()] for _ in range(n)]\ns = 2 * y.to_numpy() - 1\nbest, best_gap = None, -1\nfor k, (w1, w2, b) in enumerate(lines, start=1):\n    f = z @ np.array([w1, w2]) + b\n    if np.all(s * f > 0):\n        gap = np.min(np.abs(f)) / np.sqrt(w1 ** 2 + w2 ** 2)\n        print(f\"line {k}: gap {gap:.2f}\")\n        if gap > best_gap:\n            best, best_gap = k, gap\n    else:\n        print(f\"line {k}: mistakes {int(np.sum(s * f <= 0))}\")\nprint(\"widest: line\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nz = StandardScaler().fit_transform(X)\nn = int(input())\nlines = [[float(v) for v in input().split()] for _ in range(n)]\nfor w1, w2, b in lines:\n    # work out f, check the line separates, and print its gap or its mistakes\n    pass\n"
+   },
+   "mistake": {
+    "text": "Comparing lines by their smallest |f| without dividing by the length of w.",
+    "why": "Doubling w1, w2 and b gives the same line but doubles every f. Only |f| / length of w is a real distance."
+   }
+  },
+  {
+   "id": "ml-8-1-q8",
+   "display": "8.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Borderline applicants",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) (C=1000 tells the SVM to make no mistakes on the training rows; lesson 8.2 explains C) on all the rows.\nThe input is a count n, then n applicants, one per line as credit score and income (the starter reads them into the table new).\nFor each applicant print <credit score> <income>: <defaults or pays> <clear or borderline>. Use the decision value f: defaults when f is above 0; borderline when |f| is below 1 (the applicant falls inside the street, closer to the line than any training row), else clear. Print the credit score as a whole number and the income as it was typed (like 9.5).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "3\n650 8.0\n700 13.0\n780 20.0\n",
+     "out": "650 8: defaults clear\n700 13: pays borderline\n780 20: pays clear",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "2\n690 12.5\n560 5.0\n",
+     "out": "690 12.5: defaults borderline\n560 5: defaults clear",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n625,3.6,1\n763,10.3,0\n843,8.9,0\n601,14.0,1\n638,13.9,1\n630,9.3,1\n783,7.4,0\n623,17.6,1\n838,14.2,0\n584,8.7,1\n569,14.8,1\n611,11.1,1\n849,4.5,0\n774,18.5,0\n752,19.8,0\n845,10.1,0\n642,15.8,1\n799,13.9,0\n571,20.3,1\n558,22.1,1\n747,11.1,0\n672,8.8,1\n586,3.9,1\n843,16.0,0\n586,9.1,1\n599,5.0,1\n811,7.7,0\n663,22.1,0\n651,10.4,1\n643,16.7,1\n621,18.5,1\n758,16.0,0\n791,17.7,0\n554,12.5,1\n661,11.0,1\n829,10.1,0\n624,3.2,1\n774,13.6,0\n558,21.7,1\n694,23.7,0\n"
+     }
+    },
+    {
+     "in": "3\n720 6.0\n640 20.0\n760 10.0\n",
+     "out": "720 6: defaults clear\n640 20: pays borderline\n760 10: pays borderline",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n806,18.6,0\n688,22.7,0\n576,18.3,1\n679,17.9,0\n656,8.7,1\n726,6.5,1\n824,6.1,0\n663,20.3,0\n649,11.9,1\n824,17.4,0\n598,13.0,1\n552,21.5,1\n732,18.6,0\n654,21.6,0\n766,14.5,0\n626,3.5,1\n824,6.3,0\n572,7.1,1\n802,18.6,0\n826,19.0,0\n576,20.0,1\n656,15.2,1\n621,7.5,1\n576,15.0,1\n"
+     }
+    },
+    {
+     "in": "2\n710 14.0\n600 9.0\n",
+     "out": "710 14: pays borderline\n600 9: defaults clear",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n714,18.4,0\n751,16.3,0\n599,17.2,1\n711,23.8,0\n648,22.0,0\n740,14.5,0\n781,11.7,0\n790,11.3,0\n657,15.2,1\n800,8.2,0\n814,23.2,0\n675,18.4,0\n810,15.6,0\n731,4.9,1\n636,5.2,1\n765,9.8,0\n599,21.3,1\n698,23.6,0\n693,10.7,1\n557,15.0,1\n582,4.6,1\n579,19.1,1\n705,19.7,0\n833,13.2,0\n809,3.8,0\n805,12.7,0\n640,17.0,1\n668,9.3,1\n814,23.4,0\n604,12.0,1\n698,10.0,1\n784,21.2,0\n580,9.5,1\n834,9.2,0\n813,24.0,0\n567,8.6,1\n641,7.3,1\n660,21.1,0\n735,16.5,0\n680,8.2,1\n644,9.3,1\n846,19.6,0\n795,15.4,0\n571,24.0,1\n610,14.6,1\n578,19.7,1\n598,19.2,1\n754,22.1,0\n848,4.4,0\n749,4.8,1\n"
+     }
+    },
+    {
+     "in": "4\n690 15.0\n730 8.0\n620 24.0\n835 18.0\n",
+     "out": "690 15: pays borderline\n730 8: pays borderline\n620 24: pays borderline\n835 18: pays clear",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,14.0,0\n800,7.8,0\n788,13.9,0\n784,24.3,0\n777,23.9,0\n599,21.1,1\n789,20.5,0\n551,6.5,1\n797,7.1,0\n611,10.0,1\n726,3.8,1\n662,6.1,1\n760,20.6,0\n637,4.6,1\n572,3.8,1\n824,10.4,0\n740,15.2,0\n846,7.0,0\n661,9.2,1\n611,3.8,1\n824,16.0,0\n671,23.2,0\n813,21.5,0\n816,13.8,0\n692,8.5,1\n776,21.6,0\n657,3.8,1\n636,5.6,1\n718,21.5,0\n680,18.5,0\n791,4.8,0\n812,22.0,0\n692,17.8,0\n832,24.0,0\n579,14.3,1\n795,19.1,0\n"
+     }
+    },
+    {
+     "in": "3\n675 18.0\n740 4.0\n705 9.0\n",
+     "out": "675 18: pays borderline\n740 4: defaults clear\n705 9: defaults clear",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n831,23.8,0\n711,16.4,0\n581,19.6,1\n664,24.8,0\n612,21.1,1\n635,10.9,1\n576,5.7,1\n816,13.1,0\n591,16.2,1\n586,9.7,1\n821,18.6,0\n674,4.8,1\n703,7.2,1\n692,7.2,1\n610,15.1,1\n671,13.6,1\n834,21.2,0\n766,14.5,0\n626,24.1,0\n754,10.0,0\n587,5.9,1\n828,20.2,0\n845,10.1,0\n829,8.9,0\n585,22.1,1\n675,19.7,0\n568,17.9,1\n796,15.1,0\n751,9.6,0\n575,23.0,1\n618,7.0,1\n564,8.4,1\n808,7.6,0\n636,7.9,1\n741,24.3,0\n677,23.6,0\n839,21.1,0\n579,4.1,1\n652,3.2,1\n573,8.6,1\n584,22.9,1\n748,12.9,0\n551,13.0,1\n741,17.1,0\n600,7.0,1\n650,23.1,0\n760,23.7,0\n610,12.6,1\n794,15.4,0\n777,20.5,0\n705,23.3,0\n785,12.3,0\n839,7.7,0\n698,18.0,0\n709,17.0,0\n844,11.5,0\n774,6.7,0\n768,22.6,0\n794,10.5,0\n771,12.8,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The sign gives the class, and a score between -1 and 1 means the applicant is inside the margin: a case a careful lender checks by hand: 650 8: defaults clear, 700 13: pays borderline, 780 20: pays clear."
+    },
+    {
+     "test": 1,
+     "why": "The sign gives the class, and a score between -1 and 1 means the applicant is inside the margin: a case a careful lender checks by hand: 690 12.5: defaults borderline, 560 5: defaults clear."
+    },
+    {
+     "test": 2,
+     "why": "The sign gives the class, and a score between -1 and 1 means the applicant is inside the margin: a case a careful lender checks by hand: 720 6: defaults clear, 640 20: pays borderline, 760 10: pays borderline."
+    }
+   ],
+   "hints": {
+    "idea": "No training row lies inside the street (|f| below 1). A new applicant who does is less certain than anything the model saw.",
+    "approach": "f = model.decision_function(new) gives one score per applicant. Loop with zip over new.itertuples() (or new.to_numpy()) and f.",
+    "outline": "fit; f = ...; for (score, income), v in zip(new.to_numpy(), f): side = ...; zone = ...; print(f\"{int(score)} {income:g}: {side} {zone}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the Pipeline on all rows.",
+     "The starter reads the applicants into new.",
+     "Get the decision values for all of them at once.",
+     "For each, choose defaults or pays by the sign and borderline or clear by |f| < 1.",
+     "Print one line per applicant."
+    ],
+    "why": "An SVM has no probabilities by default, but the decision value works as a confidence: the margin is a natural line between sure and unsure cases. A lending app can send borderline cases to a person."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nn = int(input())\nnew = pd.DataFrame([[float(v) for v in input().split()] for _ in range(n)], columns=[\"credit_score\", \"income_lakh\"])\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\nf = model.decision_function(new)\nfor (score, income), v in zip(new.to_numpy(), f):\n    side = \"defaults\" if v > 0 else \"pays\"\n    zone = \"borderline\" if abs(v) < 1 else \"clear\"\n    print(f\"{int(score)} {income:g}: {side} {zone}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nn = int(input())\nnew = pd.DataFrame([[float(v) for v in input().split()] for _ in range(n)], columns=[\"credit_score\", \"income_lakh\"])\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\n# score every applicant and print the side and the zone\n"
+   },
+   "mistake": {
+    "text": "Calling an applicant borderline only when f is exactly 0.",
+    "why": "Nobody scores exactly 0. The street from -1 to 1 is the zone where the model has never seen a training row, so that is where to be careful."
+   }
+  },
+  {
+   "id": "ml-8-1-q9",
+   "display": "8.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Loan screening with a maximum-margin line",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"].\n1. Split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y) and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) on the training rows.\n2. Print train accuracy: <a> and test accuracy: <a>, exactly 2 decimals.\n3. Print support vectors: <count> of <training rows> and share: <count / training rows, exactly 2 decimals>.\n4. Work out the decision values of the test rows. Print inside the margin: <test rows with |f| below 1> and wrong side: <test rows predicted wrong>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n670,20.6,0\n660,4.1,1\n600,15.8,1\n841,22.3,0\n821,14.4,0\n683,11.5,1\n780,19.7,0\n662,4.8,1\n621,19.7,1\n830,21.9,0\n555,18.7,1\n682,9.2,1\n777,17.0,0\n837,18.1,0\n617,13.1,1\n817,6.9,0\n675,18.4,0\n553,7.3,1\n770,20.0,0\n618,15.2,1\n708,9.7,1\n800,14.9,0\n731,18.2,0\n849,16.3,0\n776,8.0,0\n664,21.6,0\n752,3.0,1\n717,9.3,1\n743,20.3,0\n848,20.3,0\n834,16.6,0\n630,15.1,1\n688,7.1,1\n807,14.5,0\n565,8.6,1\n845,9.3,0\n612,16.3,1\n635,22.4,0\n839,4.2,0\n776,11.2,0\n742,22.7,0\n695,21.5,0\n803,5.8,0\n603,17.6,1\n571,24.2,1\n626,12.5,1\n732,14.4,0\n713,22.7,0\n606,18.4,1\n631,8.4,1\n700,10.4,1\n820,21.8,0\n630,10.4,1\n745,16.8,0\n802,17.0,0\n838,18.2,0\n636,22.3,0\n576,19.6,1\n649,3.6,1\n555,8.1,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "train accuracy: 1.00\ntest accuracy: 1.00\nsupport vectors: 3 of 42\nshare: 0.07\ninside the margin: 2\nwrong side: 0",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n670,20.6,0\n660,4.1,1\n600,15.8,1\n841,22.3,0\n821,14.4,0\n683,11.5,1\n780,19.7,0\n662,4.8,1\n621,19.7,1\n830,21.9,0\n555,18.7,1\n682,9.2,1\n777,17.0,0\n837,18.1,0\n617,13.1,1\n817,6.9,0\n675,18.4,0\n553,7.3,1\n770,20.0,0\n618,15.2,1\n708,9.7,1\n800,14.9,0\n731,18.2,0\n849,16.3,0\n776,8.0,0\n664,21.6,0\n752,3.0,1\n717,9.3,1\n743,20.3,0\n848,20.3,0\n834,16.6,0\n630,15.1,1\n688,7.1,1\n807,14.5,0\n565,8.6,1\n845,9.3,0\n612,16.3,1\n635,22.4,0\n839,4.2,0\n776,11.2,0\n742,22.7,0\n695,21.5,0\n803,5.8,0\n603,17.6,1\n571,24.2,1\n626,12.5,1\n732,14.4,0\n713,22.7,0\n606,18.4,1\n631,8.4,1\n700,10.4,1\n820,21.8,0\n630,10.4,1\n745,16.8,0\n802,17.0,0\n838,18.2,0\n636,22.3,0\n576,19.6,1\n649,3.6,1\n555,8.1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train accuracy: 1.00\ntest accuracy: 1.00\nsupport vectors: 3 of 56\nshare: 0.05\ninside the margin: 1\nwrong side: 0",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n634,13.6,1\n802,22.7,0\n558,20.9,1\n579,22.1,1\n744,24.1,0\n829,23.8,0\n666,22.5,0\n799,23.4,0\n699,17.2,0\n665,19.0,0\n706,14.1,0\n567,5.8,1\n656,16.4,1\n740,22.7,0\n764,16.6,0\n734,21.9,0\n633,12.2,1\n827,24.3,0\n620,20.8,1\n561,22.5,1\n614,5.7,1\n799,14.1,0\n823,20.7,0\n560,21.7,1\n703,24.0,0\n837,19.1,0\n556,12.9,1\n715,17.6,0\n655,19.3,0\n626,3.2,1\n827,18.9,0\n604,23.4,1\n725,7.9,1\n568,22.0,1\n605,3.6,1\n612,6.4,1\n694,9.6,1\n796,4.1,0\n755,20.9,0\n599,21.5,1\n628,16.2,1\n647,8.7,1\n595,9.9,1\n570,10.7,1\n660,20.1,0\n674,21.4,0\n806,14.9,0\n849,11.0,0\n678,16.9,0\n643,16.9,1\n700,8.8,1\n603,6.0,1\n709,14.7,0\n663,18.1,0\n843,13.3,0\n565,17.7,1\n612,16.5,1\n630,11.5,1\n807,16.4,0\n654,20.0,0\n791,4.8,0\n603,16.8,1\n685,15.6,0\n795,17.8,0\n559,12.7,1\n633,24.0,0\n693,4.6,1\n556,6.1,1\n710,18.0,0\n783,23.8,0\n616,14.2,1\n845,6.3,0\n579,19.5,1\n745,16.0,0\n781,7.3,0\n563,17.3,1\n752,4.4,1\n812,17.1,0\n764,18.6,0\n814,12.5,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train accuracy: 1.00\ntest accuracy: 1.00\nsupport vectors: 3 of 35\nshare: 0.09\ninside the margin: 1\nwrong side: 0",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n581,17.7,1\n556,12.7,1\n747,12.1,0\n607,3.0,1\n615,4.4,1\n736,17.7,0\n585,6.1,1\n550,12.4,1\n692,17.9,0\n833,5.9,0\n827,6.2,0\n832,5.4,0\n829,22.3,0\n582,13.3,1\n773,16.6,0\n847,8.4,0\n810,4.8,0\n612,20.6,1\n838,22.2,0\n720,5.8,1\n741,13.1,0\n737,21.7,0\n784,22.3,0\n809,15.7,0\n791,14.0,0\n707,16.2,0\n749,16.3,0\n671,11.9,1\n720,16.8,0\n551,24.8,1\n790,5.1,0\n666,14.5,1\n762,24.1,0\n610,19.9,1\n691,15.5,0\n591,5.6,1\n605,18.2,1\n687,5.3,1\n592,10.3,1\n553,8.4,1\n684,6.8,1\n633,16.3,1\n755,3.6,1\n822,7.4,0\n771,18.9,0\n631,7.1,1\n719,21.4,0\n627,9.9,1\n625,3.9,1\n836,15.0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train accuracy: 1.00\ntest accuracy: 1.00\nsupport vectors: 3 of 70\nshare: 0.04\ninside the margin: 1\nwrong side: 0",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n695,9.5,1\n777,10.9,0\n781,16.6,0\n773,11.1,0\n679,8.4,1\n767,22.7,0\n583,24.3,1\n813,24.0,0\n660,23.6,0\n646,21.7,0\n741,11.8,0\n829,15.3,0\n784,24.9,0\n646,25.0,0\n645,15.6,1\n667,15.0,1\n721,12.7,0\n790,9.2,0\n795,22.3,0\n589,6.9,1\n800,4.9,0\n679,16.9,0\n823,13.4,0\n803,15.9,0\n709,6.0,1\n646,4.9,1\n612,13.2,1\n551,10.8,1\n588,12.9,1\n740,6.4,1\n599,22.8,1\n775,19.8,0\n841,17.5,0\n687,16.5,0\n649,9.3,1\n811,10.8,0\n643,16.7,1\n841,4.0,0\n652,24.0,0\n718,4.0,1\n803,16.5,0\n561,23.5,1\n691,22.4,0\n691,20.1,0\n613,20.2,1\n839,10.3,0\n689,3.7,1\n740,9.3,0\n576,11.2,1\n733,5.1,1\n658,20.9,0\n597,20.8,1\n615,9.8,1\n762,9.4,0\n836,18.7,0\n757,3.3,1\n741,21.8,0\n800,9.0,0\n822,12.1,0\n600,18.3,1\n568,6.9,1\n552,21.7,1\n563,6.0,1\n792,10.4,0\n742,23.3,0\n634,10.1,1\n573,6.5,1\n849,12.2,0\n671,4.0,1\n821,22.5,0\n564,10.3,1\n597,7.4,1\n688,5.8,1\n628,16.0,1\n707,8.8,1\n823,17.3,0\n686,24.8,0\n698,10.5,1\n624,10.5,1\n795,13.1,0\n712,3.3,1\n834,5.5,0\n637,23.2,0\n824,4.7,0\n769,19.9,0\n706,19.1,0\n607,6.9,1\n769,14.0,0\n576,10.8,1\n700,19.5,0\n845,14.4,0\n634,9.7,1\n764,23.5,0\n564,14.2,1\n707,17.2,0\n802,21.7,0\n793,8.1,0\n798,5.4,0\n834,14.5,0\n727,15.3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train accuracy: 1.00\ntest accuracy: 1.00\nsupport vectors: 3 of 49\nshare: 0.06\ninside the margin: 0\nwrong side: 0",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n805,18.3,0\n679,18.1,0\n681,5.5,1\n694,14.5,0\n656,8.6,1\n842,14.3,0\n716,13.1,0\n817,22.8,0\n695,16.5,0\n601,21.1,1\n626,14.2,1\n819,9.5,0\n801,19.9,0\n555,16.0,1\n715,12.1,0\n702,5.2,1\n839,17.6,0\n822,7.5,0\n602,17.5,1\n572,9.8,1\n565,4.2,1\n681,5.5,1\n558,19.0,1\n776,23.6,0\n600,4.9,1\n844,21.5,0\n732,24.1,0\n799,13.8,0\n772,3.1,1\n844,5.4,0\n657,3.3,1\n653,25.0,0\n617,21.6,1\n816,20.7,0\n777,9.0,0\n831,20.4,0\n756,11.2,0\n557,24.2,1\n695,24.7,0\n620,6.8,1\n766,17.9,0\n827,16.1,0\n666,15.4,1\n756,12.4,0\n793,21.8,0\n819,24.5,0\n607,15.4,1\n566,11.0,1\n714,14.7,0\n633,8.2,1\n624,12.3,1\n762,11.4,0\n612,11.5,1\n815,11.7,0\n705,14.8,0\n660,14.6,1\n722,23.9,0\n625,3.2,1\n836,12.9,0\n681,7.5,1\n704,12.2,1\n728,17.9,0\n719,4.3,1\n698,10.8,1\n837,12.1,0\n572,23.7,1\n574,18.7,1\n809,7.5,0\n560,24.7,1\n555,8.8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "train accuracy: 1.00\ntest accuracy: 1.00\nsupport vectors: 3 of 63\nshare: 0.05\ninside the margin: 1\nwrong side: 0",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n627,9.5,1\n733,7.1,1\n708,7.3,1\n632,12.3,1\n626,3.8,1\n669,6.6,1\n690,22.6,0\n604,5.8,1\n572,20.7,1\n817,23.5,0\n652,19.9,0\n574,19.6,1\n710,18.5,0\n565,8.0,1\n625,20.0,1\n802,20.2,0\n623,20.2,1\n657,9.0,1\n736,21.6,0\n812,23.1,0\n568,24.0,1\n560,8.7,1\n707,8.8,1\n815,9.4,0\n646,17.2,1\n593,22.3,1\n607,16.0,1\n722,15.6,0\n815,5.5,0\n838,5.1,0\n784,4.8,0\n663,8.6,1\n840,24.5,0\n834,3.2,0\n678,6.8,1\n754,23.6,0\n603,14.0,1\n795,10.3,0\n776,17.7,0\n670,19.8,0\n648,24.4,0\n718,14.4,0\n559,22.9,1\n650,15.8,1\n791,23.0,0\n578,5.2,1\n746,22.7,0\n669,8.4,1\n692,23.4,0\n816,18.1,0\n632,5.9,1\n749,22.9,0\n781,5.8,0\n837,19.9,0\n574,7.4,1\n711,20.1,0\n598,5.5,1\n810,21.9,0\n806,3.6,0\n764,22.4,0\n626,17.4,1\n808,22.3,0\n689,12.7,1\n787,19.2,0\n846,16.9,0\n759,24.1,0\n758,20.8,0\n809,20.8,0\n830,6.0,0\n767,15.2,0\n678,4.8,1\n677,23.2,0\n606,13.0,1\n578,19.0,1\n726,20.7,0\n804,22.3,0\n803,5.3,0\n602,10.6,1\n567,16.0,1\n781,13.6,0\n556,21.1,1\n698,15.4,0\n763,12.8,0\n604,11.2,1\n665,21.0,0\n579,24.4,1\n638,12.5,1\n788,10.6,0\n766,3.2,1\n782,23.4,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The line fits the training rows perfectly with few support vectors; new borrowers can still land inside the street or on the wrong side: train accuracy: 1.00, test accuracy: 1.00, support vectors: 3 of 42, share: 0.07, inside the margin: 2, wrong side: 0."
+    },
+    {
+     "test": 1,
+     "why": "The line fits the training rows perfectly with few support vectors; new borrowers can still land inside the street or on the wrong side: train accuracy: 1.00, test accuracy: 1.00, support vectors: 3 of 56, share: 0.05, inside the margin: 1, wrong side: 0."
+    },
+    {
+     "test": 2,
+     "why": "The line fits the training rows perfectly with few support vectors; new borrowers can still land inside the street or on the wrong side: train accuracy: 1.00, test accuracy: 1.00, support vectors: 3 of 35, share: 0.09, inside the margin: 1, wrong side: 0."
+    }
+   ],
+   "hints": {
+    "idea": "The margin is learnt from the training rows only. Test rows were never seen, so some fall inside the street, and a few may cross the line.",
+    "approach": "svm = model.named_steps[\"svm\"]; n = len(svm.support_). f = model.decision_function(X_test). Wrong: (model.predict(X_test) != y_test).sum().",
+    "outline": "split; fit; print the accuracies; print the support vectors and the share; f; print (np.abs(f) < 1).sum() and the wrong count."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given and fit on the training rows.",
+     "Print train and test accuracy with model.score.",
+     "Count the support vectors and divide by the training rows.",
+     "Get the test decision values and count |f| below 1.",
+     "Count the test rows predicted wrong."
+    ],
+    "why": "Few support vectors means a simple model that generalises well. Test rows inside the margin are the uncertain cases: watch how many there are."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X_train, y_train)\nprint(f\"train accuracy: {model.score(X_train, y_train):.2f}\")\nprint(f\"test accuracy: {model.score(X_test, y_test):.2f}\")\nn = len(model.named_steps[\"svm\"].support_)\nprint(\"support vectors:\", n, \"of\", len(X_train))\nprint(f\"share: {n / len(X_train):.2f}\")\nf = model.decision_function(X_test)\nprint(\"inside the margin:\", int((np.abs(f) < 1).sum()))\nprint(\"wrong side:\", int((model.predict(X_test) != y_test).sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\n# 1. split and fit  2. accuracies  3. support vectors  4. test rows inside the margin and on the wrong side\n"
+   },
+   "mistake": {
+    "text": "Fitting the Pipeline on all rows and then scoring the test rows.",
+    "why": "Then the test rows helped place the line and the score looks better than it is. Fit on the training rows only."
+   }
+  },
+  {
+   "id": "ml-8-1-q10",
+   "display": "8.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The line in real units",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) (C=1000 tells the SVM to make no mistakes on the training rows; lesson 8.2 explains C) on all the rows.\nThe line is w1 * z1 + w2 * z2 + b = 0 with z1 = (credit_score - m1) / s1 and z2 = (income_lakh - m2) / s2, where m = mean_ and s = scale_ of model.named_steps[\"scale\"] and w = coef_[0], b = intercept_[0] of the SVC.\nThe input is one line of incomes in lakh. For each income, solve the line for the credit score on it: z2 from the income, then z1 = -(w2 * z2 + b) / w1, then credit_score = m1 + s1 * z1.\nPrint income <income, as typed>: line at credit score <score, exactly 1 decimal>, one line per income.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "6 12 20\n",
+     "out": "income 6: line at credit score 745.7\nincome 12: line at credit score 700.0\nincome 20: line at credit score 639.2",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n683,23.5,0\n787,5.0,0\n802,23.6,0\n557,7.4,1\n759,14.4,0\n671,3.9,1\n599,16.0,1\n626,18.2,1\n565,3.4,1\n832,9.6,0\n829,23.0,0\n716,14.5,0\n789,8.8,0\n740,16.5,0\n809,5.3,0\n552,4.0,1\n750,15.9,0\n813,22.6,0\n646,10.9,1\n702,22.4,0\n644,8.9,1\n770,17.6,0\n748,12.9,0\n720,20.0,0\n647,22.5,0\n606,13.3,1\n575,24.9,1\n684,7.2,1\n749,23.3,0\n846,11.7,0\n"
+     }
+    },
+    {
+     "in": "8.5 15\n",
+     "out": "income 8.5: line at credit score 736.2\nincome 15: line at credit score 686.6",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n625,3.6,1\n763,10.3,0\n843,8.9,0\n601,14.0,1\n638,13.9,1\n630,9.3,1\n783,7.4,0\n623,17.6,1\n838,14.2,0\n584,8.7,1\n569,14.8,1\n611,11.1,1\n849,4.5,0\n774,18.5,0\n752,19.8,0\n845,10.1,0\n642,15.8,1\n799,13.9,0\n571,20.3,1\n558,22.1,1\n747,11.1,0\n672,8.8,1\n586,3.9,1\n843,16.0,0\n586,9.1,1\n599,5.0,1\n811,7.7,0\n663,22.1,0\n651,10.4,1\n643,16.7,1\n621,18.5,1\n758,16.0,0\n791,17.7,0\n554,12.5,1\n661,11.0,1\n829,10.1,0\n624,3.2,1\n774,13.6,0\n558,21.7,1\n694,23.7,0\n"
+     }
+    },
+    {
+     "in": "4 10 16 22\n",
+     "out": "income 4: line at credit score 821.7\nincome 10: line at credit score 748.0\nincome 16: line at credit score 674.3\nincome 22: line at credit score 600.5",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n806,18.6,0\n688,22.7,0\n576,18.3,1\n679,17.9,0\n656,8.7,1\n726,6.5,1\n824,6.1,0\n663,20.3,0\n649,11.9,1\n824,17.4,0\n598,13.0,1\n552,21.5,1\n732,18.6,0\n654,21.6,0\n766,14.5,0\n626,3.5,1\n824,6.3,0\n572,7.1,1\n802,18.6,0\n826,19.0,0\n576,20.0,1\n656,15.2,1\n621,7.5,1\n576,15.0,1\n"
+     }
+    },
+    {
+     "in": "11\n",
+     "out": "income 11: line at credit score 719.2",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n714,18.4,0\n751,16.3,0\n599,17.2,1\n711,23.8,0\n648,22.0,0\n740,14.5,0\n781,11.7,0\n790,11.3,0\n657,15.2,1\n800,8.2,0\n814,23.2,0\n675,18.4,0\n810,15.6,0\n731,4.9,1\n636,5.2,1\n765,9.8,0\n599,21.3,1\n698,23.6,0\n693,10.7,1\n557,15.0,1\n582,4.6,1\n579,19.1,1\n705,19.7,0\n833,13.2,0\n809,3.8,0\n805,12.7,0\n640,17.0,1\n668,9.3,1\n814,23.4,0\n604,12.0,1\n698,10.0,1\n784,21.2,0\n580,9.5,1\n834,9.2,0\n813,24.0,0\n567,8.6,1\n641,7.3,1\n660,21.1,0\n735,16.5,0\n680,8.2,1\n644,9.3,1\n846,19.6,0\n795,15.4,0\n571,24.0,1\n610,14.6,1\n578,19.7,1\n598,19.2,1\n754,22.1,0\n848,4.4,0\n749,4.8,1\n"
+     }
+    },
+    {
+     "in": "5 9 18\n",
+     "out": "income 5: line at credit score 748.7\nincome 9: line at credit score 719.2\nincome 18: line at credit score 652.8",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,14.0,0\n800,7.8,0\n788,13.9,0\n784,24.3,0\n777,23.9,0\n599,21.1,1\n789,20.5,0\n551,6.5,1\n797,7.1,0\n611,10.0,1\n726,3.8,1\n662,6.1,1\n760,20.6,0\n637,4.6,1\n572,3.8,1\n824,10.4,0\n740,15.2,0\n846,7.0,0\n661,9.2,1\n611,3.8,1\n824,16.0,0\n671,23.2,0\n813,21.5,0\n816,13.8,0\n692,8.5,1\n776,21.6,0\n657,3.8,1\n636,5.6,1\n718,21.5,0\n680,18.5,0\n791,4.8,0\n812,22.0,0\n692,17.8,0\n832,24.0,0\n579,14.3,1\n795,19.1,0\n"
+     }
+    },
+    {
+     "in": "7.5 14 21\n",
+     "out": "income 7.5: line at credit score 747.4\nincome 14: line at credit score 692.1\nincome 21: line at credit score 632.6",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n831,23.8,0\n711,16.4,0\n581,19.6,1\n664,24.8,0\n612,21.1,1\n635,10.9,1\n576,5.7,1\n816,13.1,0\n591,16.2,1\n586,9.7,1\n821,18.6,0\n674,4.8,1\n703,7.2,1\n692,7.2,1\n610,15.1,1\n671,13.6,1\n834,21.2,0\n766,14.5,0\n626,24.1,0\n754,10.0,0\n587,5.9,1\n828,20.2,0\n845,10.1,0\n829,8.9,0\n585,22.1,1\n675,19.7,0\n568,17.9,1\n796,15.1,0\n751,9.6,0\n575,23.0,1\n618,7.0,1\n564,8.4,1\n808,7.6,0\n636,7.9,1\n741,24.3,0\n677,23.6,0\n839,21.1,0\n579,4.1,1\n652,3.2,1\n573,8.6,1\n584,22.9,1\n748,12.9,0\n551,13.0,1\n741,17.1,0\n600,7.0,1\n650,23.1,0\n760,23.7,0\n610,12.6,1\n794,15.4,0\n777,20.5,0\n705,23.3,0\n785,12.3,0\n839,7.7,0\n698,18.0,0\n709,17.0,0\n844,11.5,0\n774,6.7,0\n768,22.6,0\n794,10.5,0\n771,12.8,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Turning the line back into credit points gives a rule a loan officer can read: the score an applicant needs at each income: income 6: line at credit score 745.7, income 12: line at credit score 700.0, income 20: line at credit score 639.2."
+    },
+    {
+     "test": 1,
+     "why": "Turning the line back into credit points gives a rule a loan officer can read: the score an applicant needs at each income: income 8.5: line at credit score 736.2, income 15: line at credit score 686.6."
+    },
+    {
+     "test": 2,
+     "why": "Turning the line back into credit points gives a rule a loan officer can read: the score an applicant needs at each income: income 4: line at credit score 821.7, income 10: line at credit score 748.0, income 16: line at credit score 674.3, income 22: line at credit score 600.5."
+    }
+   ],
+   "hints": {
+    "idea": "The line was learnt on scaled columns. Undo the scaling to say it in credit score points: a higher income lets a lower score pass.",
+    "approach": "sc = model.named_steps[\"scale\"]; m1, m2 = sc.mean_; s1, s2 = sc.scale_; w1, w2 = svm.coef_[0]; b = svm.intercept_[0].",
+    "outline": "for inc in incomes: z2 = (inc - m2) / s2; z1 = -(w2 * z2 + b) / w1; cs = m1 + s1 * z1; print(f\"income {inc:g}: line at credit score {cs:.1f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the Pipeline on all rows.",
+     "Take the means and stds from the scaler and w, b from the SVC.",
+     "For each income, scale it into z2.",
+     "Solve w1 * z1 + w2 * z2 + b = 0 for z1.",
+     "Undo the scaling of z1 and print the credit score."
+    ],
+    "why": "A model has to be explained to the people who use it (Chapter 18). For a straight line in two columns the explanation is exact: one boundary credit score per income."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nincomes = [float(v) for v in input().split()]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\nsc = model.named_steps[\"scale\"]\nsvm = model.named_steps[\"svm\"]\nm1, m2 = sc.mean_\ns1, s2 = sc.scale_\nw1, w2 = svm.coef_[0]\nb = svm.intercept_[0]\nfor inc in incomes:\n    z2 = (inc - m2) / s2\n    z1 = -(w2 * z2 + b) / w1\n    print(f\"income {inc:g}: line at credit score {m1 + s1 * z1:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nincomes = [float(v) for v in input().split()]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))])\nmodel.fit(X, y)\n# for each income, solve the line for the credit score\n"
+   },
+   "mistake": {
+    "text": "Solving with the raw income in place of z2.",
+    "why": "w2 multiplies the scaled income. Scale the income with the training mean and std first, and unscale the answer at the end."
+   }
+  },
+  {
+   "id": "ml-8-1-q11",
+   "display": "Assignment 8.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A maximum-margin loan screen",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = did not pay back). Some rows are exact copies and some have no income.\n1. Drop the duplicates, then the rows with a missing value. Print rows after cleaning: <count>.\n2. Use X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]; split with train_test_split(X, y, test_size=0.25, random_state=42, stratify=y).\n3. Fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) and Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())]) on the training rows. Print svm test accuracy: <a> and logit test accuracy: <a>, exactly 2 decimals.\n4. Print support vectors: <count> and margin: <2 / np.linalg.norm(w) of the SVC, exactly 2 decimals>.\n5. The input is n, then n applicants as credit score and income. For each print <score> <income>: <defaults or pays> <clear or borderline> from the SVM (borderline when |decision value| is below 1). Print the score as a whole number and the income as typed.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,3.6,10.3,701,19,1\n50,7.6,5.0,812,18,0\n40,15.0,3.6,657,19,1\n32,12.4,2.3,753,11,0\n57,4.4,9.6,709,1,1\n51,14.9,22.3,840,16,0\n49,12.0,25.0,666,26,1\n23,10.5,29.3,626,2,1\n28,18.2,12.1,767,7,0\n45,4.9,7.8,665,8,1\n50,7.6,5.0,812,18,0\n57,5.0,3.4,704,9,1\n46,19.7,8.6,579,5,1\n28,22.1,9.1,670,7,0\n27,19.7,11.4,698,6,0\n44,22.1,22.7,722,19,0\n49,17.5,14.0,845,28,0\n26,10.1,13.2,850,5,0\n25,14.3,11.3,844,4,0\n40,14.9,1.4,708,3,0\n51,8.9,23.7,569,4,1\n24,12.9,24.4,573,3,1\n30,18.0,27.2,635,9,1\n35,4.7,3.8,615,10,1\n33,4.4,9.9,555,4,1\n45,22.6,27.3,708,5,0\n43,24.7,10.0,810,19,0\n24,11.7,17.8,821,3,0\n38,18.0,26.8,602,17,1\n47,15.0,12.4,841,4,0\n33,20.3,6.7,568,12,1\n24,12.0,14.6,825,3,0\n46,3.8,20.4,697,21,1\n50,23.9,2.3,743,28,0\n37,24.5,2.2,813,10,0\n40,20.9,21.5,804,8,0\n29,5.0,25.1,741,8,1\n47,10.0,4.8,746,5,0\n44,14.2,10.2,561,23,1\n55,5.1,26.9,608,9,1\n27,9.2,15.5,780,6,0\n39,6.7,2.5,560,14,1\n39,,14.7,551,6,1\n50,10.9,19.6,616,19,1\n51,15.3,27.3,656,6,1\n40,7.8,9.6,724,19,1\n25,23.5,28.4,556,1,1\n53,23.1,16.0,762,17,0\n25,16.7,14.3,704,0,0\n46,22.7,5.7,558,13,1\n26,16.6,14.7,608,2,1\n51,7.2,29.6,574,25,1\n54,18.9,15.5,747,17,0\n47,3.1,27.7,743,26,1\n52,3.0,15.4,562,10,1\n54,11.5,9.9,644,11,1\n54,14.8,14.6,660,13,1\n44,18.1,23.9,831,9,0\n27,5.5,18.8,828,6,0\n28,5.9,5.4,838,0,0\n34,5.4,15.6,599,13,1\n41,20.4,12.5,746,20,0\n37,19.3,18.5,614,14,1\n28,10.6,22.5,566,3,1\n51,14.9,22.3,840,16,0\n27,22.4,7.7,601,6,1\n29,10.6,25.5,617,3,1\n32,18.6,9.2,640,11,1\n51,7.2,29.6,574,25,1\n47,23.0,28.7,728,18,0\n42,,24.8,696,21,0\n37,19.4,19.5,773,15,0\n28,9.9,5.8,761,7,0\n"
+   },
+   "tests": [
+    {
+     "in": "2\n640 7.0\n780 18.0\n",
+     "out": "rows after cleaning: 68\nsvm test accuracy: 1.00\nlogit test accuracy: 1.00\nsupport vectors: 3\nmargin: 0.45\n640 7: defaults clear\n780 18: pays clear",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,3.6,10.3,701,19,1\n50,7.6,5.0,812,18,0\n40,15.0,3.6,657,19,1\n32,12.4,2.3,753,11,0\n57,4.4,9.6,709,1,1\n51,14.9,22.3,840,16,0\n49,12.0,25.0,666,26,1\n23,10.5,29.3,626,2,1\n28,18.2,12.1,767,7,0\n45,4.9,7.8,665,8,1\n50,7.6,5.0,812,18,0\n57,5.0,3.4,704,9,1\n46,19.7,8.6,579,5,1\n28,22.1,9.1,670,7,0\n27,19.7,11.4,698,6,0\n44,22.1,22.7,722,19,0\n49,17.5,14.0,845,28,0\n26,10.1,13.2,850,5,0\n25,14.3,11.3,844,4,0\n40,14.9,1.4,708,3,0\n51,8.9,23.7,569,4,1\n24,12.9,24.4,573,3,1\n30,18.0,27.2,635,9,1\n35,4.7,3.8,615,10,1\n33,4.4,9.9,555,4,1\n45,22.6,27.3,708,5,0\n43,24.7,10.0,810,19,0\n24,11.7,17.8,821,3,0\n38,18.0,26.8,602,17,1\n47,15.0,12.4,841,4,0\n33,20.3,6.7,568,12,1\n24,12.0,14.6,825,3,0\n46,3.8,20.4,697,21,1\n50,23.9,2.3,743,28,0\n37,24.5,2.2,813,10,0\n40,20.9,21.5,804,8,0\n29,5.0,25.1,741,8,1\n47,10.0,4.8,746,5,0\n44,14.2,10.2,561,23,1\n55,5.1,26.9,608,9,1\n27,9.2,15.5,780,6,0\n39,6.7,2.5,560,14,1\n39,,14.7,551,6,1\n50,10.9,19.6,616,19,1\n51,15.3,27.3,656,6,1\n40,7.8,9.6,724,19,1\n25,23.5,28.4,556,1,1\n53,23.1,16.0,762,17,0\n25,16.7,14.3,704,0,0\n46,22.7,5.7,558,13,1\n26,16.6,14.7,608,2,1\n51,7.2,29.6,574,25,1\n54,18.9,15.5,747,17,0\n47,3.1,27.7,743,26,1\n52,3.0,15.4,562,10,1\n54,11.5,9.9,644,11,1\n54,14.8,14.6,660,13,1\n44,18.1,23.9,831,9,0\n27,5.5,18.8,828,6,0\n28,5.9,5.4,838,0,0\n34,5.4,15.6,599,13,1\n41,20.4,12.5,746,20,0\n37,19.3,18.5,614,14,1\n28,10.6,22.5,566,3,1\n51,14.9,22.3,840,16,0\n27,22.4,7.7,601,6,1\n29,10.6,25.5,617,3,1\n32,18.6,9.2,640,11,1\n51,7.2,29.6,574,25,1\n47,23.0,28.7,728,18,0\n42,,24.8,696,21,0\n37,19.4,19.5,773,15,0\n28,9.9,5.8,761,7,0\n"
+     }
+    },
+    {
+     "in": "3\n700 12.0\n590 21.0\n820 5.5\n",
+     "out": "rows after cleaning: 77\nsvm test accuracy: 1.00\nlogit test accuracy: 1.00\nsupport vectors: 3\nmargin: 0.41\n700 12: pays borderline\n590 21: defaults clear\n820 5.5: pays clear",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,4.3,13.2,638,19,1\n29,21.0,3.9,784,8,0\n26,19.9,25.0,585,5,1\n40,12.7,17.0,650,19,1\n27,6.2,16.1,612,6,1\n48,12.3,29.2,789,0,0\n33,12.9,30.0,612,9,1\n52,5.7,21.4,624,3,1\n46,7.9,15.2,849,11,0\n56,20.2,21.2,737,26,0\n56,13.2,29.6,748,14,0\n53,3.6,9.4,628,21,1\n37,3.2,13.2,626,16,1\n29,10.1,29.5,656,2,1\n39,,1.4,669,18,1\n54,7.4,19.1,672,30,1\n57,23.9,21.6,686,27,0\n36,9.4,17.0,599,15,1\n37,12.0,22.8,741,16,0\n58,,18.3,603,24,1\n41,11.6,20.3,844,20,0\n28,11.4,12.2,664,7,1\n26,9.9,3.7,688,5,1\n53,14.3,11.5,842,22,0\n37,24.5,15.2,779,15,0\n56,3.2,3.6,715,4,1\n52,24.9,5.6,682,0,0\n38,7.4,13.7,763,9,0\n44,15.5,28.6,574,8,1\n54,16.4,13.2,731,30,0\n24,15.7,5.5,758,3,0\n24,18.8,26.4,735,3,0\n47,11.5,30.0,811,15,0\n52,13.3,24.4,836,13,0\n37,14.5,23.9,730,15,0\n43,21.3,7.2,803,22,0\n47,18.4,17.4,836,10,0\n33,9.7,15.1,826,2,0\n36,16.6,21.9,552,15,1\n36,7.3,9.3,684,13,1\n30,23.2,3.4,813,4,0\n42,22.1,14.1,797,7,0\n58,19.3,18.4,797,21,0\n57,22.7,25.2,793,16,0\n24,13.2,2.8,847,3,0\n42,8.7,7.0,705,2,1\n47,7.5,2.2,625,22,1\n45,18.2,22.0,669,2,0\n27,10.2,26.9,700,6,1\n52,13.7,18.1,557,12,1\n37,21.6,17.6,690,1,0\n57,8.3,26.4,784,11,0\n29,4.4,20.1,812,8,0\n44,,8.5,603,23,1\n58,9.6,18.0,782,19,0\n26,8.9,28.1,760,5,0\n43,22.6,10.2,756,2,0\n36,23.8,22.4,584,15,1\n56,13.6,22.2,720,8,0\n32,4.1,11.5,657,11,1\n57,22.7,25.2,793,16,0\n26,9.9,26.2,656,5,1\n24,18.8,26.4,735,3,0\n51,14.5,10.8,824,7,0\n58,21.3,13.8,706,0,0\n34,11.7,23.7,751,0,0\n40,3.1,1.7,818,13,0\n35,21.8,19.6,826,14,0\n57,12.7,14.5,816,20,0\n56,17.5,21.4,560,21,1\n28,19.6,23.3,630,7,1\n24,10.9,9.4,805,3,0\n32,4.1,11.5,657,11,1\n45,18.2,22.0,669,2,0\n28,23.2,13.5,630,3,0\n25,11.5,14.9,776,4,0\n54,11.2,5.2,815,21,0\n51,11.3,8.7,577,23,1\n41,24.9,24.4,709,20,0\n54,22.5,28.2,806,9,0\n54,6.6,20.7,662,25,1\n27,17.9,24.4,786,6,0\n42,22.2,16.4,678,21,0\n28,10.2,13.9,834,3,0\n"
+     }
+    },
+    {
+     "in": "1\n725 9.5\n",
+     "out": "rows after cleaning: 58\nsvm test accuracy: 1.00\nlogit test accuracy: 1.00\nsupport vectors: 3\nmargin: 0.34\n725 9.5: defaults borderline",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,18.2,20.4,751,21,0\n25,22.1,6.4,841,1,0\n38,5.4,22.6,634,17,1\n41,6.9,11.5,557,10,1\n25,8.5,19.1,681,4,1\n44,4.8,28.7,786,20,0\n47,17.6,10.1,605,11,1\n23,10.3,11.3,647,2,1\n55,5.3,4.6,590,10,1\n22,19.1,23.4,788,1,0\n47,,18.3,801,11,0\n25,8.5,19.1,681,4,1\n37,3.8,6.4,850,9,0\n27,24.3,5.8,769,0,0\n41,7.1,13.4,610,16,1\n50,13.1,27.2,795,9,0\n25,22.7,5.7,772,4,0\n38,3.4,23.0,691,6,1\n24,20.5,13.6,783,2,0\n37,6.8,14.1,680,6,1\n44,12.3,6.2,834,23,0\n41,24.1,7.4,777,20,0\n40,8.2,17.4,665,3,1\n48,11.1,10.9,556,9,1\n28,21.2,10.3,828,7,0\n53,11.2,20.5,621,24,1\n50,7.7,29.4,658,27,1\n44,6.0,26.2,745,23,1\n53,15.3,29.8,666,10,1\n55,18.4,13.5,767,1,0\n34,13.9,3.6,574,2,1\n55,18.9,8.8,566,10,1\n50,23.2,20.6,680,20,0\n52,13.5,13.2,642,21,1\n35,,23.3,583,11,1\n37,3.8,6.4,850,9,0\n44,8.9,26.4,793,14,0\n30,21.5,16.7,833,9,0\n44,20.7,17.5,717,15,0\n42,16.6,7.3,630,17,1\n39,19.8,4.7,733,16,0\n24,5.5,10.1,552,3,1\n51,19.3,3.6,627,26,1\n56,12.1,23.2,736,1,0\n32,15.7,5.2,792,11,0\n38,23.9,27.1,778,2,0\n33,13.0,14.0,598,1,1\n47,21.6,21.4,610,15,1\n44,23.6,16.4,827,17,0\n58,14.1,21.0,612,27,1\n39,21.0,23.9,552,18,1\n57,8.0,29.3,556,29,1\n48,21.5,2.4,591,6,1\n43,14.8,5.5,670,13,1\n35,6.8,8.3,647,4,1\n23,11.9,23.3,677,2,1\n39,9.6,20.5,758,11,0\n58,6.2,1.2,710,29,1\n27,22.3,2.8,735,6,0\n47,9.1,2.4,774,21,0\n25,17.4,24.1,560,4,1\n55,16.1,5.8,842,18,0\n"
+     }
+    },
+    {
+     "in": "2\n660 18.5\n610 6.0\n",
+     "out": "rows after cleaning: 87\nsvm test accuracy: 1.00\nlogit test accuracy: 1.00\nsupport vectors: 3\nmargin: 0.23\n660 18.5: pays borderline\n610 6: defaults clear",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,7.3,13.3,635,4,1\n57,3.3,28.1,707,18,1\n51,12.0,24.5,668,20,1\n54,22.1,18.7,569,21,1\n43,23.6,23.9,592,13,1\n42,6.0,21.7,714,2,1\n56,11.5,28.3,608,30,1\n46,3.2,16.7,849,21,0\n53,,26.8,797,30,0\n42,14.0,24.8,825,10,0\n30,21.6,5.0,586,9,1\n51,17.2,7.5,555,26,1\n31,20.8,23.0,594,10,1\n56,6.3,8.0,657,7,1\n57,21.8,6.8,561,6,1\n35,9.6,18.1,550,14,1\n52,3.9,25.7,651,18,1\n32,17.5,8.4,730,11,0\n37,17.8,28.1,748,4,0\n36,7.3,14.4,622,15,1\n46,24.0,18.7,792,15,0\n31,24.5,12.2,751,10,0\n38,8.4,18.3,588,17,1\n58,20.3,20.1,699,7,0\n31,22.8,11.0,818,6,0\n44,6.0,1.7,848,0,0\n54,4.5,15.5,759,28,1\n45,23.4,11.4,838,15,0\n41,21.7,29.0,671,14,0\n37,3.6,28.8,847,16,0\n57,16.8,27.0,723,12,0\n31,4.6,3.2,574,10,1\n29,5.3,28.0,589,5,1\n47,7.2,13.5,701,24,1\n28,7.9,1.4,824,0,0\n45,9.6,9.3,563,21,1\n50,14.8,26.6,665,20,1\n55,24.4,8.9,791,18,0\n45,17.8,10.9,596,16,1\n44,4.5,26.9,798,17,0\n54,17.5,8.4,691,0,0\n32,17.5,8.4,730,11,0\n26,14.3,6.4,583,5,1\n47,6.1,20.3,643,24,1\n25,9.9,13.1,652,4,1\n52,5.3,2.6,784,18,0\n55,20.8,28.3,676,11,0\n30,16.3,12.2,566,9,1\n42,12.9,28.0,551,21,1\n50,14.5,28.5,697,22,0\n50,7.8,28.1,766,10,0\n36,18.4,2.5,826,6,0\n49,6.4,21.3,708,21,1\n50,12.5,8.2,803,15,0\n56,16.6,12.8,743,18,0\n30,21.1,19.3,676,9,0\n48,22.5,11.5,652,27,0\n50,24.8,23.1,617,0,0\n52,24.2,19.2,846,10,0\n57,4.6,3.8,738,7,1\n24,22.8,3.5,685,3,0\n34,24.2,2.0,687,13,0\n47,21.4,24.2,676,13,0\n39,3.0,27.6,667,10,1\n49,15.3,19.7,786,17,0\n24,4.6,22.4,722,3,1\n50,7.8,28.1,766,10,0\n33,6.2,11.0,556,4,1\n40,4.6,20.9,759,8,1\n57,21.8,6.8,561,6,1\n26,18.2,22.7,780,5,0\n36,5.7,18.8,843,15,0\n24,5.6,11.2,571,3,1\n26,21.5,22.6,828,5,0\n58,18.5,11.8,634,19,1\n45,,12.3,676,24,0\n39,22.6,15.0,810,7,0\n43,,27.2,768,19,0\n29,4.4,2.1,632,8,1\n38,9.5,26.6,743,7,0\n53,7.3,18.5,677,13,1\n30,16.3,12.2,566,9,1\n48,16.6,10.1,683,21,0\n34,4.7,13.9,629,0,1\n22,12.9,10.6,588,1,1\n32,18.1,9.9,639,11,1\n35,6.4,6.2,605,14,1\n54,12.0,6.3,645,24,1\n23,6.1,21.8,678,2,1\n39,3.0,27.6,667,10,1\n58,21.8,6.2,776,21,0\n47,8.8,27.9,823,18,0\n53,15.5,29.2,584,7,1\n58,21.1,22.4,651,12,0\n42,19.6,9.0,739,21,0\n"
+     }
+    },
+    {
+     "in": "3\n750 14.0\n660 10.0\n700 22.5\n",
+     "out": "rows after cleaning: 73\nsvm test accuracy: 1.00\nlogit test accuracy: 0.95\nsupport vectors: 3\nmargin: 0.21\n750 14: pays clear\n660 10: defaults clear\n700 22.5: pays clear",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n31,12.9,20.6,799,8,0\n33,14.4,18.5,733,12,0\n49,20.5,2.3,626,28,1\n43,18.7,12.2,595,22,1\n46,19.5,7.4,772,25,0\n23,,10.8,710,2,1\n56,22.2,16.5,805,30,0\n38,7.6,18.0,579,17,1\n26,6.4,13.8,723,5,1\n41,4.8,29.3,552,11,1\n50,15.0,4.5,669,29,1\n52,8.2,24.3,814,14,0\n41,20.4,4.3,682,20,0\n29,10.5,16.4,610,8,1\n27,6.4,23.2,817,6,0\n51,23.9,5.0,760,11,0\n26,11.5,18.3,615,5,1\n57,8.8,17.6,803,30,0\n28,4.3,6.5,830,7,0\n36,8.3,4.5,640,15,1\n33,,19.0,805,4,0\n49,14.9,20.7,701,15,0\n27,19.3,17.5,754,6,0\n54,4.6,17.8,697,10,1\n41,11.2,15.4,812,20,0\n49,12.9,28.5,754,28,0\n41,19.5,7.6,576,20,1\n28,15.3,15.1,554,3,1\n35,24.4,24.9,827,7,0\n28,,14.7,788,7,0\n46,17.0,9.2,640,22,1\n48,6.5,6.7,741,11,1\n36,11.9,11.2,764,1,0\n41,20.4,17.0,727,13,0\n32,19.7,21.3,675,7,0\n48,24.3,28.0,688,22,0\n36,11.2,17.6,550,14,1\n41,5.1,22.9,641,1,1\n52,21.8,6.7,687,12,0\n24,23.4,14.4,697,3,0\n48,6.3,9.7,815,16,0\n49,22.0,20.3,717,27,0\n51,11.4,28.0,675,18,1\n28,11.6,18.4,553,7,1\n23,4.1,9.1,720,2,1\n37,25.0,6.0,558,9,1\n42,22.0,28.0,787,21,0\n53,12.9,12.3,726,13,0\n49,16.4,26.7,757,25,0\n28,,20.0,583,7,1\n53,21.0,6.6,552,23,1\n28,24.4,25.7,733,7,0\n30,5.1,2.9,846,9,0\n48,15.2,24.9,825,3,0\n31,13.3,21.7,776,10,0\n41,20.4,4.3,682,20,0\n37,22.4,14.4,705,16,0\n57,17.7,26.0,822,18,0\n23,23.5,16.1,842,2,0\n27,4.7,12.8,821,6,0\n53,24.8,3.2,784,11,0\n28,21.2,20.0,583,7,1\n28,15.3,15.1,554,3,1\n25,22.0,6.8,644,4,0\n37,6.8,23.2,797,8,0\n48,10.1,10.4,797,27,0\n56,14.7,22.1,570,6,1\n51,7.8,25.9,561,0,1\n42,17.0,4.9,686,21,0\n56,5.7,7.9,625,25,1\n34,21.4,10.3,641,13,0\n31,3.3,1.7,849,10,0\n53,21.6,21.7,808,16,0\n29,14.4,1.1,572,8,1\n28,16.6,29.5,611,7,1\n26,18.5,5.0,620,5,1\n35,16.2,26.0,795,10,0\n29,8.4,26.7,647,4,1\n45,24.1,13.4,754,24,0\n"
+     }
+    },
+    {
+     "in": "2\n800 12.0\n705 8.0\n",
+     "out": "rows after cleaning: 98\nsvm test accuracy: 0.96\nlogit test accuracy: 1.00\nsupport vectors: 3\nmargin: 0.20\n800 12: pays clear\n705 8: defaults clear",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,4.9,21.8,800,6,0\n31,5.0,27.7,641,6,1\n28,3.7,28.5,700,7,1\n58,7.3,7.7,671,30,1\n43,11.3,14.1,831,22,0\n25,16.2,8.0,742,4,0\n36,10.2,7.5,632,15,1\n42,10.2,10.8,631,19,1\n48,8.4,16.2,826,12,0\n30,25.0,7.7,662,9,0\n32,10.8,19.6,665,11,1\n53,24.8,3.9,748,1,0\n55,22.2,6.7,803,19,0\n30,7.5,3.4,827,8,0\n31,10.8,22.8,828,10,0\n26,4.7,7.7,830,5,0\n51,18.1,23.7,838,22,0\n52,22.5,3.2,846,20,0\n52,19.1,20.8,591,9,1\n46,18.7,15.5,668,5,0\n56,15.4,29.8,845,11,0\n56,11.5,13.3,723,0,0\n33,12.8,7.6,690,12,1\n27,16.9,1.1,591,6,1\n33,13.8,28.2,795,12,0\n52,13.4,1.8,836,1,0\n24,7.0,5.3,554,3,1\n57,,28.8,698,4,0\n28,12.2,4.8,681,7,1\n43,11.7,12.6,674,1,1\n45,8.9,6.5,766,8,0\n51,23.6,3.1,787,0,0\n38,4.8,7.2,663,0,1\n43,23.7,16.0,566,22,1\n43,21.6,12.2,671,22,0\n44,24.5,22.4,653,23,0\n33,21.7,6.2,819,7,0\n22,10.6,16.1,647,1,1\n31,20.4,6.0,674,10,0\n27,6.2,7.6,771,2,0\n49,14.7,20.2,848,13,0\n53,15.8,23.0,693,27,0\n43,15.5,12.4,764,5,0\n32,24.2,29.9,599,11,1\n44,7.6,5.1,796,16,0\n32,22.2,22.4,638,11,0\n43,16.3,1.6,557,22,1\n57,3.7,24.7,659,3,1\n24,17.3,4.3,719,3,0\n51,9.3,23.8,554,1,1\n43,4.4,13.8,838,20,0\n49,15.2,11.1,784,24,0\n22,22.3,23.5,834,1,0\n44,5.4,7.1,732,6,1\n49,5.5,7.2,731,12,1\n43,16.3,1.6,557,22,1\n33,18.5,1.7,696,12,0\n27,13.6,19.5,797,6,0\n42,7.1,1.3,559,13,1\n42,21.9,6.0,687,12,0\n53,9.3,7.9,777,28,0\n47,24.0,27.0,807,6,0\n46,8.2,5.6,555,13,1\n49,6.8,26.7,615,12,1\n49,6.8,26.7,615,12,1\n28,18.9,18.5,556,3,1\n31,10.8,14.2,555,10,1\n52,18.3,8.7,583,6,1\n54,15.7,15.1,767,6,0\n52,18.6,23.0,682,18,0\n33,15.4,24.2,550,1,1\n42,22.4,1.3,674,2,0\n40,22.5,22.3,637,1,0\n37,19.7,12.8,779,12,0\n49,5.7,19.7,722,2,1\n25,10.5,15.5,629,2,1\n50,23.8,4.4,722,15,0\n42,23.6,19.9,799,7,0\n52,24.1,2.3,625,1,0\n30,6.2,4.2,835,9,0\n34,21.6,6.7,703,9,0\n39,,26.9,792,18,0\n28,3.3,1.1,707,7,1\n55,8.0,18.0,645,20,1\n56,6.1,24.9,807,3,0\n49,11.4,1.4,731,2,0\n58,21.6,21.1,578,16,1\n24,13.1,22.4,657,3,1\n46,18.7,15.5,668,5,0\n24,17.0,4.9,567,3,1\n39,10.9,19.7,594,18,1\n51,23.0,9.3,715,5,0\n26,20.2,24.2,798,5,0\n55,10.5,22.0,646,4,1\n32,20.2,19.0,745,0,0\n53,8.5,17.3,653,6,1\n52,19.1,5.1,561,2,1\n22,21.8,8.8,636,1,0\n23,23.1,7.1,810,2,0\n22,16.3,4.8,705,1,0\n29,19.3,9.8,793,5,0\n37,4.5,10.9,707,16,1\n33,12.8,7.6,690,12,1\n26,23.9,22.7,764,0,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clean, split, fit both lines, compare them on test rows, read the SVM's street, then score new applicants with a borderline zone: rows after cleaning: 68, svm test accuracy: 1.00, logit test accuracy: 1.00, support vectors: 3, margin: 0.45."
+    },
+    {
+     "test": 1,
+     "why": "Clean, split, fit both lines, compare them on test rows, read the SVM's street, then score new applicants with a borderline zone: rows after cleaning: 77, svm test accuracy: 1.00, logit test accuracy: 1.00, support vectors: 3, margin: 0.41."
+    },
+    {
+     "test": 2,
+     "why": "Clean, split, fit both lines, compare them on test rows, read the SVM's street, then score new applicants with a borderline zone: rows after cleaning: 58, svm test accuracy: 1.00, logit test accuracy: 1.00, support vectors: 3, margin: 0.34."
+    }
+   ],
+   "hints": {
+    "idea": "This joins cleaning (1.7, 2.2), a stratified split (1.4) and the maximum-margin line with its decision values, compared with logistic regression (5.1).",
+    "approach": "loans = loans.drop_duplicates().dropna(). After fitting, svm_step = svm.named_steps[\"svm\"]; margin = 2 / np.linalg.norm(svm_step.coef_[0]). For new rows build a DataFrame with the columns credit_score and income_lakh.",
+    "outline": "clean; print; split; fit both; print both accuracies; print support vectors and margin; read n and the rows; f = svm.decision_function(new); print each applicant."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop duplicates and missing rows; print the count.",
+     "Split the two features and the label as given.",
+     "Fit the SVM and the logistic regression Pipelines on the training rows; print both test accuracies.",
+     "Print the support vector count and the margin of the SVC.",
+     "Read the applicants, get their decision values and print side and zone for each."
+    ],
+    "why": "Copies would make the same borrower appear in train and test, and a missing income cannot be scaled. The SVM's margin then gives a natural borderline zone that logistic regression's 0.5 threshold does not show."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nloans = loans.drop_duplicates().dropna()\nprint(\"rows after cleaning:\", len(loans))\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)\nsvm = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]).fit(X_train, y_train)\nlogit = Pipeline([(\"scale\", StandardScaler()), (\"lr\", LogisticRegression())]).fit(X_train, y_train)\nprint(f\"svm test accuracy: {svm.score(X_test, y_test):.2f}\")\nprint(f\"logit test accuracy: {logit.score(X_test, y_test):.2f}\")\nstep = svm.named_steps[\"svm\"]\nprint(\"support vectors:\", len(step.support_))\nprint(f\"margin: {2 / np.linalg.norm(step.coef_[0]):.2f}\")\nn = int(input())\nnew = pd.DataFrame([[float(v) for v in input().split()] for _ in range(n)], columns=[\"credit_score\", \"income_lakh\"])\nfor (score, income), v in zip(new.to_numpy(), svm.decision_function(new)):\n    side = \"defaults\" if v > 0 else \"pays\"\n    zone = \"borderline\" if abs(v) < 1 else \"clear\"\n    print(f\"{int(score)} {income:g}: {side} {zone}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\n# 1. clean  2. split  3. fit both and print test accuracy  4. support vectors and margin  5. score the new applicants\n"
+   },
+   "mistake": {
+    "text": "Splitting before dropping the duplicates.",
+    "why": "A copied row can land in both parts, so the model is tested on a borrower it already saw. Clean first, then split."
+   }
+  }
+ ]
+}

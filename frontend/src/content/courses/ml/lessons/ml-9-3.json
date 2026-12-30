@@ -1,0 +1,615 @@
+{
+ "id": "ml-9-3",
+ "course": "ml",
+ "chapter": 9,
+ "n": 3,
+ "title": "Depth and pruning",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student sees an unlimited tree overfit, limits it with max_depth, min_samples_leaf, min_samples_split and max_leaf_nodes, prunes it with ccp_alpha from cost_complexity_pruning_path, and chooses the limit on validation rows.",
+ "words": [
+  {
+   "te": "కత్తిరింపు",
+   "en": "pruning",
+   "meaning": "Keeping a tree small, by stopping it early or by cutting weak branches after it has grown."
+  },
+  {
+   "te": "ముందే ఆపడం",
+   "en": "pre-pruning",
+   "meaning": "Limits set before fitting (max_depth, min_samples_leaf, max_leaf_nodes) that stop the growth early."
+  },
+  {
+   "te": "పెరిగాక కత్తిరించడం",
+   "en": "post-pruning",
+   "meaning": "Growing the full tree, then cutting the branches that add the least purity per leaf."
+  },
+  {
+   "te": "ఆకులో కనీస వరుసలు",
+   "en": "min_samples_leaf",
+   "meaning": "The fewest training rows any leaf may hold; bigger values give fewer, steadier leaves."
+  },
+  {
+   "te": "సంక్లిష్టత జరిమానా",
+   "en": "ccp_alpha",
+   "meaning": "The price per leaf in cost-complexity pruning; a bigger alpha cuts more branches."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A tree that never stops",
+   "text": "Left alone, a tree keeps asking questions until every leaf is pure. With noisy data that means a leaf for almost every applicant: it memorises the training rows, noise included. The program grows trees of depth 1, 2, 4, 8 and with no limit on 200 made-up applicants and prints the leaves, the training accuracy and the test accuracy. Training accuracy climbs to 1.0; test accuracy rises, then falls. That gap is overfitting (1.5). The cure is to stop the tree in time, or to cut it back: కత్తిరింపు (pruning).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+    "r = np.random.RandomState(21)",
+    "X = r.normal(0, 1, (200, 4))",
+    "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+    "flip = r.rand(200) < 0.15",
+    "y[flip] = 1 - y[flip]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "for depth in [1, 2, 4, 8, None]:",
+    "    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)",
+    "    print(\"depth\", depth, \"leaves\", tree.get_n_leaves(), \"train\", round(tree.score(X_train, y_train), 2), \"test\", round(tree.score(X_test, y_test), 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "depth 1 leaves 2 train 0.76 test 0.7",
+    "depth 2 leaves 4 train 0.82 test 0.85",
+    "depth 4 leaves 11 train 0.91 test 0.8",
+    "depth 8 leaves 26 train 0.98 test 0.72",
+    "depth None leaves 29 train 1.0 test 0.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+        "r = np.random.RandomState(21)",
+        "X = r.normal(0, 1, (200, 4))",
+        "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+        "flip = r.rand(200) < 0.15",
+        "y[flip] = 1 - y[flip]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "for depth in [1, 2, 4, 8, None]:",
+        "    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)",
+        "    print(\"depth\", depth, \"leaves\", tree.get_n_leaves(), \"train\", round(tree.score(X_train, y_train), 2), \"test\", round(tree.score(X_test, y_test), 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 1 leaves 2 train 0.76 test 0.7",
+        "depth 2 leaves 4 train 0.82 test 0.85",
+        "depth 4 leaves 11 train 0.91 test 0.8",
+        "depth 8 leaves 26 train 0.98 test 0.72",
+        "depth None leaves 29 train 1.0 test 0.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Stop it early: four knobs",
+   "text": "Why limit a tree? A smaller tree overfits less, and its rules are short enough for a credit team or a telecom manager to check. ముందే ఆపడం (pre-pruning) stops the growth with a limit: max_depth (questions in a row), min_samples_leaf (every leaf keeps at least this many rows), min_samples_split (a node needs this many rows before it may split) and max_leaf_nodes (at most this many leaves, best splits first). Line by line: each setting is passed into DecisionTreeClassifier with **kw, fitted on the same rows, and its leaves and test accuracy printed. Every limit makes a much smaller tree than the full one, and most also score better on the test rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+    "r = np.random.RandomState(21)",
+    "X = r.normal(0, 1, (200, 4))",
+    "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+    "flip = r.rand(200) < 0.15",
+    "y[flip] = 1 - y[flip]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "limits = [{}, {\"max_depth\": 3}, {\"min_samples_leaf\": 10}, {\"min_samples_split\": 30}, {\"max_leaf_nodes\": 6}]",
+    "for kw in limits:",
+    "    tree = DecisionTreeClassifier(random_state=0, **kw).fit(X_train, y_train)",
+    "    print(kw, \"leaves\", tree.get_n_leaves(), \"test\", round(tree.score(X_test, y_test), 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "{} leaves 29 test 0.7",
+    "{'max_depth': 3} leaves 8 test 0.83",
+    "{'min_samples_leaf': 10} leaves 11 test 0.87",
+    "{'min_samples_split': 30} leaves 12 test 0.82",
+    "{'max_leaf_nodes': 6} leaves 6 test 0.88"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+        "r = np.random.RandomState(21)",
+        "X = r.normal(0, 1, (200, 4))",
+        "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+        "flip = r.rand(200) < 0.15",
+        "y[flip] = 1 - y[flip]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "limits = [{}, {\"max_depth\": 3}, {\"min_samples_leaf\": 10}, {\"min_samples_split\": 30}, {\"max_leaf_nodes\": 6}]",
+        "for kw in limits:",
+        "    tree = DecisionTreeClassifier(random_state=0, **kw).fit(X_train, y_train)",
+        "    print(kw, \"leaves\", tree.get_n_leaves(), \"test\", round(tree.score(X_test, y_test), 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{} leaves 29 test 0.7",
+        "{'max_depth': 3} leaves 8 test 0.83",
+        "{'min_samples_leaf': 10} leaves 11 test 0.87",
+        "{'min_samples_split': 30} leaves 12 test 0.82",
+        "{'max_leaf_nodes': 6} leaves 6 test 0.88"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Grow it, then cut it back",
+   "text": "Post-pruning grows the full tree first and then cuts the weakest branches. scikit-learn's way is cost-complexity pruning: it adds ccp_alpha times the number of leaves to the tree's impurity, so each leaf must buy enough purity to be worth its price. cost_complexity_pruning_path lists every alpha at which one more branch gets cut, from 0 (the full tree) to the last alpha (only the root). Line by line: the path comes from the training rows; the loop fits a few of its alphas and prints the leaves. The bigger the alpha, the smaller the tree.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+    "r = np.random.RandomState(21)",
+    "X = r.normal(0, 1, (200, 4))",
+    "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+    "flip = r.rand(200) < 0.15",
+    "y[flip] = 1 - y[flip]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "path = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X_train, y_train)",
+    "alphas = path.ccp_alphas",
+    "print(\"how many alphas:\", len(alphas))",
+    "for alpha in alphas[::6]:",
+    "    tree = DecisionTreeClassifier(ccp_alpha=alpha, random_state=0).fit(X_train, y_train)",
+    "    print(\"alpha\", round(alpha, 4), \"leaves\", tree.get_n_leaves(), \"test\", round(tree.score(X_test, y_test), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "how many alphas: 13",
+    "alpha 0.0 leaves 29 test 0.7",
+    "alpha 0.0106 leaves 9 test 0.8",
+    "alpha 0.1336 leaves 1 test 0.53"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+        "r = np.random.RandomState(21)",
+        "X = r.normal(0, 1, (200, 4))",
+        "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+        "flip = r.rand(200) < 0.15",
+        "y[flip] = 1 - y[flip]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "path = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X_train, y_train)",
+        "alphas = path.ccp_alphas",
+        "print(\"how many alphas:\", len(alphas))",
+        "for alpha in alphas[::6]:",
+        "    tree = DecisionTreeClassifier(ccp_alpha=alpha, random_state=0).fit(X_train, y_train)",
+        "    print(\"alpha\", round(alpha, 4), \"leaves\", tree.get_n_leaves(), \"test\", round(tree.score(X_test, y_test), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "how many alphas: 13",
+        "alpha 0.0 leaves 29 test 0.7",
+        "alpha 0.0106 leaves 9 test 0.8",
+        "alpha 0.1336 leaves 1 test 0.53"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: choose on validation rows",
+   "text": "Which limit, and how big? Choose like k in 7.2: try several on validation rows and keep the best. Line by line: a 60/20/20 split; the loop fits one tree per max_depth on the training rows and scores it on the validation rows; the strict > keeps the smallest depth on a tie (the simplest tree that does best); the winner meets the test rows once. A lending app would do the same with min_samples_leaf or ccp_alpha, or several knobs together.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+    "r = np.random.RandomState(21)",
+    "X = r.normal(0, 1, (200, 4))",
+    "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+    "flip = r.rand(200) < 0.15",
+    "y[flip] = 1 - y[flip]",
+    "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)",
+    "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0, stratify=y_rest)",
+    "best = (-1, None)",
+    "for depth in range(1, 9):",
+    "    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)",
+    "    acc = tree.score(X_val, y_val)",
+    "    print(\"depth\", depth, \"validation\", round(acc, 2))",
+    "    if acc > best[0]:",
+    "        best = (acc, tree)",
+    "print(\"chosen depth\", best[1].get_depth(), \"test\", round(best[1].score(X_test, y_test), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "depth 1 validation 0.82",
+    "depth 2 validation 0.88",
+    "depth 3 validation 0.9",
+    "depth 4 validation 0.82",
+    "depth 5 validation 0.8",
+    "depth 6 validation 0.78",
+    "depth 7 validation 0.85",
+    "depth 8 validation 0.85",
+    "chosen depth 3 test 0.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+        "r = np.random.RandomState(21)",
+        "X = r.normal(0, 1, (200, 4))",
+        "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+        "flip = r.rand(200) < 0.15",
+        "y[flip] = 1 - y[flip]",
+        "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)",
+        "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0, stratify=y_rest)",
+        "best = (-1, None)",
+        "for depth in range(1, 9):",
+        "    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)",
+        "    acc = tree.score(X_val, y_val)",
+        "    print(\"depth\", depth, \"validation\", round(acc, 2))",
+        "    if acc > best[0]:",
+        "        best = (acc, tree)",
+        "print(\"chosen depth\", best[1].get_depth(), \"test\", round(best[1].score(X_test, y_test), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 1 validation 0.82",
+        "depth 2 validation 0.88",
+        "depth 3 validation 0.9",
+        "depth 4 validation 0.82",
+        "depth 5 validation 0.8",
+        "depth 6 validation 0.78",
+        "depth 7 validation 0.85",
+        "depth 8 validation 0.85",
+        "chosen depth 3 test 0.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many leaves can fit?",
+   "text": "A tree is grown on 40 training rows with min_samples_leaf=10: every leaf must keep at least 10 of them. The program prints its number of leaves. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "r = np.random.RandomState(3)",
+    "X = r.normal(0, 1, (40, 3))",
+    "y = (X[:, 0] + r.normal(0, 1, 40) > 0).astype(int)",
+    "tree = DecisionTreeClassifier(min_samples_leaf=10, random_state=0).fit(X, y)",
+    "print(\"leaves:\", tree.get_n_leaves())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "leaves: 3"
+   ],
+   "guess": {
+    "question": "At most how many leaves can this tree have?",
+    "options": [
+     "40",
+     "10",
+     "4",
+     "2"
+    ],
+    "answer": 2,
+    "explain": "40 rows with at least 10 per leaf leaves room for at most 40 / 10 = 4 leaves. The tree may stop earlier if no allowed split lowers the impurity."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(3)",
+        "X = r.normal(0, 1, (40, 3))",
+        "y = (X[:, 0] + r.normal(0, 1, 40) > 0).astype(int)",
+        "tree = DecisionTreeClassifier(min_samples_leaf=10, random_state=0).fit(X, y)",
+        "print(\"leaves:\", tree.get_n_leaves())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(3)",
+        "X = r.normal(0, 1, (40, 3))",
+        "y = (X[:, 0] + r.normal(0, 1, 40) > 0).astype(int)",
+        "tree = DecisionTreeClassifier(min_samples_leaf=10, random_state=0).fit(X, y)",
+        "print(\"leaves:\", tree.get_n_leaves())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "leaves: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: choosing depth by training accuracy",
+   "text": "Sneha tries depths 1 to 10 and keeps the one with the best training accuracy. Training accuracy never goes down as the tree grows, so she ends up with the deepest tree, the one that fits every training row: exactly the overfit one she wanted to avoid. Line by line: for each depth the loop records the training and the validation accuracy; max picks the best depth by each. The fix: choose on validation rows (or cross-validation, Chapter 11), never on the rows the tree learned from.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+    "r = np.random.RandomState(21)",
+    "X = r.normal(0, 1, (200, 4))",
+    "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+    "flip = r.rand(200) < 0.15",
+    "y[flip] = 1 - y[flip]",
+    "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)",
+    "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0, stratify=y_rest)",
+    "train_acc, val_acc = {}, {}",
+    "for depth in range(1, 11):",
+    "    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)",
+    "    train_acc[depth] = tree.score(X_train, y_train)",
+    "    val_acc[depth] = tree.score(X_val, y_val)",
+    "print(\"best by training accuracy: depth\", max(train_acc, key=train_acc.get))",
+    "print(\"best by validation accuracy: depth\", max(val_acc, key=val_acc.get))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "best by training accuracy: depth 9",
+    "best by validation accuracy: depth 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+        "r = np.random.RandomState(21)",
+        "X = r.normal(0, 1, (200, 4))",
+        "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+        "flip = r.rand(200) < 0.15",
+        "y[flip] = 1 - y[flip]",
+        "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)",
+        "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0, stratify=y_rest)",
+        "train_acc, val_acc = {}, {}",
+        "for depth in range(1, 11):",
+        "    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)",
+        "    train_acc[depth] = tree.score(X_train, y_train)",
+        "    val_acc[depth] = tree.score(X_val, y_val)",
+        "print(\"best by training accuracy: depth\", max(train_acc, key=train_acc.get))",
+        "print(\"best by validation accuracy: depth\", max(val_acc, key=val_acc.get))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best by training accuracy: depth 9",
+        "best by validation accuracy: depth 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Depth and pruning",
+   "text": "Depth and pruning: an unlimited tree memorises its training rows. Pre-pruning stops it early with max_depth, min_samples_leaf, min_samples_split or max_leaf_nodes; post-pruning grows it fully and cuts weak branches with ccp_alpha, taking candidates from cost_complexity_pruning_path. Either way, choose the setting on validation rows, prefer the simpler tree on a tie, and score the winner once on the test rows. A pruned tree is smaller, easier to explain and usually better on new rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+    "r = np.random.RandomState(21)",
+    "X = r.normal(0, 1, (200, 4))",
+    "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+    "flip = r.rand(200) < 0.15",
+    "y[flip] = 1 - y[flip]",
+    "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)",
+    "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0, stratify=y_rest)",
+    "alphas = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X_train, y_train).ccp_alphas[:-1]",
+    "best = (-1, None)",
+    "for alpha in alphas:",
+    "    tree = DecisionTreeClassifier(ccp_alpha=alpha, random_state=0).fit(X_train, y_train)",
+    "    if tree.score(X_val, y_val) >= best[0]:",
+    "        best = (tree.score(X_val, y_val), tree)",
+    "full = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)",
+    "print(\"full tree: leaves\", full.get_n_leaves(), \"test\", round(full.score(X_test, y_test), 2))",
+    "print(\"pruned tree: leaves\", best[1].get_n_leaves(), \"test\", round(best[1].score(X_test, y_test), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "full tree: leaves 24 test 0.75",
+    "pruned tree: leaves 4 test 0.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 200 made-up applicants: 4 scaled features, a rule, and 15 percent of labels flipped (noise)",
+        "r = np.random.RandomState(21)",
+        "X = r.normal(0, 1, (200, 4))",
+        "y = (((X[:, 0] > 0) & (X[:, 1] < 0.5)) | (X[:, 2] > 1)).astype(int)",
+        "flip = r.rand(200) < 0.15",
+        "y[flip] = 1 - y[flip]",
+        "X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)",
+        "X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0, stratify=y_rest)",
+        "alphas = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(X_train, y_train).ccp_alphas[:-1]",
+        "best = (-1, None)",
+        "for alpha in alphas:",
+        "    tree = DecisionTreeClassifier(ccp_alpha=alpha, random_state=0).fit(X_train, y_train)",
+        "    if tree.score(X_val, y_val) >= best[0]:",
+        "        best = (tree.score(X_val, y_val), tree)",
+        "full = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)",
+        "print(\"full tree: leaves\", full.get_n_leaves(), \"test\", round(full.score(X_test, y_test), 2))",
+        "print(\"pruned tree: leaves\", best[1].get_n_leaves(), \"test\", round(best[1].score(X_test, y_test), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "full tree: leaves 24 test 0.75",
+        "pruned tree: leaves 4 test 0.9"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A tree with no limit grows until its leaves are pure: train accuracy 1.0, a big gap to the test accuracy.",
+  "Pre-pruning knobs: max_depth, min_samples_leaf, min_samples_split, max_leaf_nodes.",
+  "Post-pruning: ccp_alpha; get the candidates from cost_complexity_pruning_path(X_train, y_train); the last alpha leaves only the root.",
+  "Choose any knob on validation rows, prefer the simpler tree on a tie, and score the winner once on the test rows.",
+  "Never choose depth by training accuracy: it always picks the deepest tree."
+ ],
+ "recap": [
+  "Unlimited trees memorise; limit them before (max_depth, min_samples_leaf, max_leaf_nodes) or prune after (ccp_alpha).",
+  "Choose the limit on validation rows; prefer the simpler tree when scores tie.",
+  "A pruned tree is smaller, easier to explain and usually better on new rows."
+ ]
+}

@@ -1,0 +1,95 @@
+{
+ "lesson": "ml-10-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Ensemble = many models combined; average for numbers, vote for classes.",
+   "Errors cancel only if they are independent; diversity is essential.",
+   "Hard vote: count 0/1 labels. Soft vote: average predict_proba[:, 1], then threshold.",
+   "A crowd always beats its worst member; beating the best needs similar-quality, different members.",
+   "Choose any weights on validation rows, judge on test rows once."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrent_a = np.array([21.0, 30.0, 18.0])\nrent_b = np.array([25.0, 27.0, 20.0])\nrent_c = np.array([23.0, 33.0, 16.0])\nblend = np.mean([rent_a, rent_b, rent_c], axis=0)   # row by row\n",
+    "note": "Averaging several models' predictions row by row."
+   },
+   {
+    "code": "import numpy as np\n\nv1 = np.array([1, 0, 1, 0])\nv2 = np.array([1, 1, 0, 0])\nv3 = np.array([0, 1, 1, 0])\nhard = (v1 + v2 + v3 >= 2).astype(int)   # [1, 1, 1, 0]\n",
+    "note": "A hard majority vote of three 0/1 predictions."
+   },
+   {
+    "code": "from math import comb\n\n# chance that most of n independent voters, each right with chance p, are right\n# sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n // 2 + 1, n + 1))\n",
+    "note": "Why many independent voters beat one."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Averaging copies of one model.",
+    "fix": "Copies make the same mistakes. Use different models, features or samples."
+   },
+   {
+    "mistake": "Adding a weak model with equal weight.",
+    "fix": "Check each member on validation rows, or choose the weights there."
+   },
+   {
+    "mistake": "Averaging the members' scores instead of their predictions.",
+    "fix": "Combine predictions row by row, then score the combination once."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why does averaging several models often beat a single model?",
+   "options": [
+    "Their independent errors partly cancel",
+    "The average uses more features",
+    "Averaging removes bias completely",
+    "Averaging makes training faster"
+   ],
+   "answer": 0,
+   "explain": "Highs and lows cancel when the members err differently; the spread of the error shrinks."
+  },
+  {
+   "q": "Three models predict a customer will churn with probabilities 0.9, 0.4 and 0.4. What do the hard and soft votes (threshold 0.5) say?",
+   "options": [
+    "Both say churn",
+    "Hard: no churn, soft: churn (mean 0.57)",
+    "Hard: churn, soft: no churn",
+    "Both say no churn"
+   ],
+   "answer": 1,
+   "explain": "Hard: one yes against two no. Soft: (0.9 + 0.4 + 0.4) / 3 = 0.57, above 0.5."
+  },
+  {
+   "q": "You average three copies of the same tree, fitted the same way. What happens to the test error?",
+   "options": [
+    "It falls to a third",
+    "It rises",
+    "It stays exactly the same"
+   ],
+   "answer": 2,
+   "explain": "Copies give the same predictions, so their average is the same prediction."
+  },
+  {
+   "q": "Each of 25 independent voters is right 40 percent of the time. Compared with one voter, the majority is:",
+   "options": [
+    "Right more often",
+    "Right less often",
+    "Right exactly 40 percent of the time"
+   ],
+   "answer": 1,
+   "explain": "Voting magnifies whatever side each voter leans to. Worse than chance voters make a worse majority."
+  },
+  {
+   "q": "Where should you choose the weights of a weighted crowd?",
+   "options": [
+    "On the training rows",
+    "On the test rows",
+    "On validation rows, then test once",
+    "Always use equal weights"
+   ],
+   "answer": 2,
+   "explain": "Weights are settings; choose them on validation rows and keep the test rows for one honest score."
+  }
+ ]
+}

@@ -1,0 +1,552 @@
+{
+ "id": "ml-10-5",
+ "course": "ml",
+ "chapter": 10,
+ "n": 5,
+ "title": "AdaBoost and gradient boosting",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student runs AdaBoost by hand (weights, weighted error, say, reweighting, vote) and with AdaBoostClassifier, builds gradient boosting from residuals, and picks trees and learning rate with staged_predict.",
+ "words": [
+  {
+   "te": "అడాప్టివ్ బూస్టింగ్",
+   "en": "AdaBoost",
+   "meaning": "Boosting that makes the wrongly predicted rows heavier after every round and gives each weak model a say."
+  },
+  {
+   "te": "వరుస బరువు",
+   "en": "sample weight",
+   "meaning": "How much one row counts when a model is fit and when its error is worked out."
+  },
+  {
+   "te": "ఒక్క ప్రశ్న చెట్టు",
+   "en": "decision stump",
+   "meaning": "A tree with max_depth=1: one question, two answers. AdaBoost's usual weak model."
+  },
+  {
+   "te": "ఓటు బలం",
+   "en": "say (estimator weight)",
+   "meaning": "ln((1 - error) / error): how much one stump's vote counts in the final weighted vote."
+  },
+  {
+   "te": "గ్రేడియంట్ బూస్టింగ్",
+   "en": "gradient boosting",
+   "meaning": "Start at the mean, fit each small tree on the residuals and add it times the learning rate."
+  },
+  {
+   "te": "దశలవారీ అంచనాలు",
+   "en": "staged predictions",
+   "meaning": "staged_predict: the predictions after 1, 2, 3, ... trees, to choose how many trees to keep."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A team where each one fixes the last one's misses",
+   "text": "In 10.4 the rows a stump got wrong simply got weight 3. AdaBoost (అడాప్టివ్ బూస్టింగ్) works that weight out from how good the stump was. Every applicant starts with the same weight (బరువు) 1/8. A stump (one-question tree) splits on credit score and gets two rows wrong. Its weighted error is the total weight of those rows, 0.25. Its say = ln((1 - error) / error) = 1.099 is how much its vote will count. Then the wrong rows' weights are multiplied by e to the say (here 3) and all weights are divided by their sum: the next stump must care about rows 3 and 6.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# eight loan applicants: credit score, and 1 if they defaulted",
+    "X = np.array([[580], [610], [640], [690], [720], [760], [800], [820]])",
+    "y = np.array([1, 1, 0, 1, 0, 0, 1, 0])",
+    "",
+    "w = np.ones(8) / 8                       # every row starts with the same weight",
+    "stump = DecisionTreeClassifier(max_depth=1, random_state=0)",
+    "stump.fit(X, y, sample_weight=w)",
+    "wrong = stump.predict(X) != y",
+    "error = np.sum(w[wrong])                 # weighted error",
+    "say = np.log((1 - error) / error)        # how much this stump's vote counts",
+    "print(\"wrong rows:\", np.where(wrong)[0])",
+    "print(\"error =\", round(error, 3), \"say =\", round(say, 3))",
+    "w = w * np.exp(say * wrong)              # wrong rows get heavier",
+    "w = w / w.sum()",
+    "print(\"new weights:\", np.round(w, 3))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "wrong rows: [3 6]",
+    "error = 0.25 say = 1.099",
+    "new weights: [0.083 0.083 0.083 0.25  0.083 0.083 0.25  0.083]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# eight loan applicants: credit score, and 1 if they defaulted",
+        "X = np.array([[580], [610], [640], [690], [720], [760], [800], [820]])",
+        "y = np.array([1, 1, 0, 1, 0, 0, 1, 0])",
+        "",
+        "w = np.ones(8) / 8                       # every row starts with the same weight",
+        "stump = DecisionTreeClassifier(max_depth=1, random_state=0)",
+        "stump.fit(X, y, sample_weight=w)",
+        "wrong = stump.predict(X) != y",
+        "error = np.sum(w[wrong])                 # weighted error",
+        "say = np.log((1 - error) / error)        # how much this stump's vote counts",
+        "print(\"wrong rows:\", np.where(wrong)[0])",
+        "print(\"error =\", round(error, 3), \"say =\", round(say, 3))",
+        "w = w * np.exp(say * wrong)              # wrong rows get heavier",
+        "w = w / w.sum()",
+        "print(\"new weights:\", np.round(w, 3))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong rows: [3 6]",
+        "error = 0.25 say = 1.099",
+        "new weights: [0.083 0.083 0.083 0.25  0.083 0.083 0.25  0.083]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Three rounds, then a weighted vote",
+   "text": "Repeat the round: fit a stump with the current weights (sample_weight=w), work out its error and say, make its wrong rows heavier. Each stump looks at a different part of the data because the weights moved. To predict, every stump votes +1 (default) or -1 (pays), each vote multiplied by its say, and the sign of the total is the answer. AdaBoostClassifier does exactly these rounds: its estimator_errors_ and estimator_weights_ (the says) match the hand loop, and its predictions match the weighted vote.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# eight loan applicants: credit score, and 1 if they defaulted",
+    "X = np.array([[580], [610], [640], [690], [720], [760], [800], [820]])",
+    "y = np.array([1, 1, 0, 1, 0, 0, 1, 0])",
+    "from sklearn.ensemble import AdaBoostClassifier",
+    "",
+    "w, stumps, says = np.ones(8) / 8, [], []",
+    "for r in range(3):",
+    "    stump = DecisionTreeClassifier(max_depth=1, random_state=0).fit(X, y, sample_weight=w)",
+    "    wrong = stump.predict(X) != y",
+    "    error = np.sum(w[wrong]) / np.sum(w)",
+    "    say = np.log((1 - error) / error)",
+    "    w = w * np.exp(say * wrong)",
+    "    w = w / w.sum()",
+    "    stumps.append(stump)",
+    "    says.append(say)",
+    "    print(\"round\", r + 1, \"error =\", round(error, 3), \"say =\", round(say, 3))",
+    "",
+    "votes = sum(s * np.where(m.predict(X) == 1, 1, -1) for s, m in zip(says, stumps))",
+    "print(\"by hand:  \", (votes > 0).astype(int))",
+    "ada = AdaBoostClassifier(n_estimators=3, random_state=0).fit(X, y)",
+    "print(\"sklearn says:\", np.round(ada.estimator_weights_, 3))",
+    "print(\"sklearn:  \", ada.predict(X))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "round 1 error = 0.25 say = 1.099",
+    "round 2 error = 0.25 say = 1.099",
+    "round 3 error = 0.333 say = 0.693",
+    "by hand:   [1 1 0 0 0 0 0 0]",
+    "sklearn says: [1.099 1.099 0.693]",
+    "sklearn:   [1 1 0 0 0 0 0 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# eight loan applicants: credit score, and 1 if they defaulted",
+        "X = np.array([[580], [610], [640], [690], [720], [760], [800], [820]])",
+        "y = np.array([1, 1, 0, 1, 0, 0, 1, 0])",
+        "from sklearn.ensemble import AdaBoostClassifier",
+        "",
+        "w, stumps, says = np.ones(8) / 8, [], []",
+        "for r in range(3):",
+        "    stump = DecisionTreeClassifier(max_depth=1, random_state=0).fit(X, y, sample_weight=w)",
+        "    wrong = stump.predict(X) != y",
+        "    error = np.sum(w[wrong]) / np.sum(w)",
+        "    say = np.log((1 - error) / error)",
+        "    w = w * np.exp(say * wrong)",
+        "    w = w / w.sum()",
+        "    stumps.append(stump)",
+        "    says.append(say)",
+        "    print(\"round\", r + 1, \"error =\", round(error, 3), \"say =\", round(say, 3))",
+        "",
+        "votes = sum(s * np.where(m.predict(X) == 1, 1, -1) for s, m in zip(says, stumps))",
+        "print(\"by hand:  \", (votes > 0).astype(int))",
+        "ada = AdaBoostClassifier(n_estimators=3, random_state=0).fit(X, y)",
+        "print(\"sklearn says:\", np.round(ada.estimator_weights_, 3))",
+        "print(\"sklearn:  \", ada.predict(X))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "round 1 error = 0.25 say = 1.099",
+        "round 2 error = 0.25 say = 1.099",
+        "round 3 error = 0.333 say = 0.693",
+        "by hand:   [1 1 0 0 0 0 0 0]",
+        "sklearn says: [1.099 1.099 0.693]",
+        "sklearn:   [1 1 0 0 0 0 0 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Gradient boosting: each tree fixes what is left",
+   "text": "Gradient boosting (గ్రేడియంట్ బూస్టింగ్) changes no weights. It is the residual loop of 10.4 with a name: it starts every prediction at the mean price, then each small tree is fit on the residuals, actual minus prediction, what is still left to explain. The tree's answer is added after multiplying by the learning rate (here 0.5), a small step, as in gradient descent (3.3): the residual is the downhill direction of the squared error. GradientBoostingRegressor runs these rounds for you; with the same settings it gives the same predictions as the hand loop.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.ensemble import GradientBoostingRegressor",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([[0.65], [0.80], [1.00], [1.20], [1.50], [1.80]])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "pred = np.full(6, y.mean())                  # start: the mean price",
+    "for r in range(3):",
+    "    tree = DecisionTreeRegressor(max_depth=1, random_state=0)",
+    "    tree.fit(x, y - pred)                    # learn what is left",
+    "    pred = pred + 0.5 * tree.predict(x)      # a half step towards it",
+    "    print(\"round\", r + 1, \"MSE =\", round(np.mean((y - pred) ** 2), 1))",
+    "",
+    "gb = GradientBoostingRegressor(n_estimators=3, learning_rate=0.5, max_depth=1, random_state=0)",
+    "gb.fit(x, y)",
+    "print(\"by hand:\", np.round(pred, 1))",
+    "print(\"sklearn:\", np.round(gb.predict(x), 1))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "round 1 MSE = 190.4",
+    "round 2 MSE = 82.0",
+    "round 3 MSE = 40.8",
+    "by hand: [48.8 48.8 61.5 69.  88.5 88.5]",
+    "sklearn: [48.8 48.8 61.5 69.  88.5 88.5]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.ensemble import GradientBoostingRegressor",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([[0.65], [0.80], [1.00], [1.20], [1.50], [1.80]])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "pred = np.full(6, y.mean())                  # start: the mean price",
+        "for r in range(3):",
+        "    tree = DecisionTreeRegressor(max_depth=1, random_state=0)",
+        "    tree.fit(x, y - pred)                    # learn what is left",
+        "    pred = pred + 0.5 * tree.predict(x)      # a half step towards it",
+        "    print(\"round\", r + 1, \"MSE =\", round(np.mean((y - pred) ** 2), 1))",
+        "",
+        "gb = GradientBoostingRegressor(n_estimators=3, learning_rate=0.5, max_depth=1, random_state=0)",
+        "gb.fit(x, y)",
+        "print(\"by hand:\", np.round(pred, 1))",
+        "print(\"sklearn:\", np.round(gb.predict(x), 1))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "round 1 MSE = 190.4",
+        "round 2 MSE = 82.0",
+        "round 3 MSE = 40.8",
+        "by hand: [48.8 48.8 61.5 69.  88.5 88.5]",
+        "sklearn: [48.8 48.8 61.5 69.  88.5 88.5]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How much say does a coin toss get?",
+   "text": "In AdaBoost the say of a stump is ln((1 - error) / error). The program prints it for four errors. Before you look, think about a stump that is right only half the time on two classes: it is no better than tossing a coin.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "for error in [0.1, 0.3, 0.4, 0.5]:",
+    "    say = np.log((1 - error) / error)",
+    "    print(\"error\", error, \"say =\", round(say, 3))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "error 0.1 say = 2.197",
+    "error 0.3 say = 0.847",
+    "error 0.4 say = 0.405",
+    "error 0.5 say = 0.0"
+   ],
+   "guess": {
+    "question": "What say does a stump with weighted error 0.5 get?",
+    "options": [
+     "A big say, because it tried hard",
+     "0: its vote counts for nothing",
+     "A negative say of -1"
+    ],
+    "answer": 1,
+    "explain": "(1 - 0.5) / 0.5 = 1 and ln(1) = 0. A coin toss adds nothing, so its vote is ignored. Smaller errors get bigger says: 0.1 gives 2.197."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for error in [0.1, 0.3, 0.4, 0.5]:",
+        "    say = np.log((1 - error) / error)",
+        "    print(\"error\", error, \"say =\", round(say, 3))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for error in [0.1, 0.3, 0.4, 0.5]:",
+        "    say = np.log((1 - error) / error)",
+        "    print(\"error\", error, \"say =\", round(say, 3))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error 0.1 say = 2.197",
+        "error 0.3 say = 0.847",
+        "error 0.4 say = 0.405",
+        "error 0.5 say = 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: more trees, big steps",
+   "text": "Arjun sets learning_rate=1.0 and 300 trees, sure that more trees can only help. staged_predict gives the test predictions after 1, 2, 3, ... trees, so the program can print the test MSE at every count. With rate 1.0 the trees soon start fitting the noise of the training rows: its test MSE is lowest after 3 trees and worse at 300. With rate 0.1 the steps are small and it reaches a lower test MSE. The fix: a small learning rate (0.05 to 0.1) and choose the number of trees on validation rows with staged_predict.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.ensemble import GradientBoostingRegressor",
+    "from sklearn.metrics import mean_squared_error",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "# 200 made-up flats: area in 1000 sqft, age in years, price in lakh",
+    "r = np.random.RandomState(0)",
+    "X = np.column_stack([r.uniform(0.55, 2.0, 200), r.randint(0, 26, 200)])",
+    "y = 55 * X[:, 0] - 0.5 * X[:, 1] + r.normal(0, 5, 200)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+    "for lr in [1.0, 0.1]:",
+    "    gb = GradientBoostingRegressor(n_estimators=300, learning_rate=lr, max_depth=3, random_state=0)",
+    "    gb.fit(X_train, y_train)",
+    "    mse = [mean_squared_error(y_test, p) for p in gb.staged_predict(X_test)]",
+    "    print(\"lr\", lr, \"test MSE after 10, 50, 300 trees:\", round(mse[9], 1), round(mse[49], 1), round(mse[299], 1))",
+    "    print(\"   best:\", int(np.argmin(mse)) + 1, \"trees, MSE\", round(min(mse), 1))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "lr 1.0 test MSE after 10, 50, 300 trees: 57.4 68.6 69.2",
+    "   best: 3 trees, MSE 53.1",
+    "lr 0.1 test MSE after 10, 50, 300 trees: 103.3 34.7 47.3",
+    "   best: 43 trees, MSE 34.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.ensemble import GradientBoostingRegressor",
+        "from sklearn.metrics import mean_squared_error",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "# 200 made-up flats: area in 1000 sqft, age in years, price in lakh",
+        "r = np.random.RandomState(0)",
+        "X = np.column_stack([r.uniform(0.55, 2.0, 200), r.randint(0, 26, 200)])",
+        "y = 55 * X[:, 0] - 0.5 * X[:, 1] + r.normal(0, 5, 200)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)",
+        "for lr in [1.0, 0.1]:",
+        "    gb = GradientBoostingRegressor(n_estimators=300, learning_rate=lr, max_depth=3, random_state=0)",
+        "    gb.fit(X_train, y_train)",
+        "    mse = [mean_squared_error(y_test, p) for p in gb.staged_predict(X_test)]",
+        "    print(\"lr\", lr, \"test MSE after 10, 50, 300 trees:\", round(mse[9], 1), round(mse[49], 1), round(mse[299], 1))",
+        "    print(\"   best:\", int(np.argmin(mse)) + 1, \"trees, MSE\", round(min(mse), 1))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lr 1.0 test MSE after 10, 50, 300 trees: 57.4 68.6 69.2",
+        "   best: 3 trees, MSE 53.1",
+        "lr 0.1 test MSE after 10, 50, 300 trees: 103.3 34.7 47.3",
+        "   best: 43 trees, MSE 34.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "AdaBoost and gradient boosting",
+   "text": "Both build a team of small trees one after another, each fixing the team so far. AdaBoost makes the wrongly classified rows heavier and gives each stump a say; AdaBoostClassifier(n_estimators, learning_rate). Gradient boosting fits each tree on the residuals and adds it with a learning rate; GradientBoostingRegressor and GradientBoostingClassifier(n_estimators, learning_rate, max_depth). Both shuffle nothing by default but take random_state. On these Sitara Telecom customers, one stump gets 0.633 of the test rows right and each boosted team about 0.73.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 300 made-up Sitara Telecom customers: tenure, complaints, bill; churned or not",
+    "r = np.random.RandomState(1)",
+    "X = np.column_stack([r.randint(1, 73, 300), r.poisson(1, 300), r.uniform(149, 1199, 300)])",
+    "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+    "y = (r.rand(300) < 1 / (1 + np.exp(-z))).astype(int)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+    "models = {",
+    "    \"one stump\": DecisionTreeClassifier(max_depth=1, random_state=0),",
+    "    \"AdaBoost\": AdaBoostClassifier(n_estimators=100, learning_rate=0.5, random_state=0),",
+    "    \"gradient boosting\": GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=2, random_state=0),",
+    "}",
+    "for name, m in models.items():",
+    "    m.fit(X_train, y_train)",
+    "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "one stump test accuracy: 0.633",
+    "AdaBoost test accuracy: 0.733",
+    "gradient boosting test accuracy: 0.722"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 300 made-up Sitara Telecom customers: tenure, complaints, bill; churned or not",
+        "r = np.random.RandomState(1)",
+        "X = np.column_stack([r.randint(1, 73, 300), r.poisson(1, 300), r.uniform(149, 1199, 300)])",
+        "z = 0.8 - X[:, 0] / 18 + 0.9 * X[:, 1] + (X[:, 2] - 600) / 500",
+        "y = (r.rand(300) < 1 / (1 + np.exp(-z))).astype(int)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)",
+        "models = {",
+        "    \"one stump\": DecisionTreeClassifier(max_depth=1, random_state=0),",
+        "    \"AdaBoost\": AdaBoostClassifier(n_estimators=100, learning_rate=0.5, random_state=0),",
+        "    \"gradient boosting\": GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=2, random_state=0),",
+        "}",
+        "for name, m in models.items():",
+        "    m.fit(X_train, y_train)",
+        "    print(name, \"test accuracy:\", round(m.score(X_test, y_test), 3))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one stump test accuracy: 0.633",
+        "AdaBoost test accuracy: 0.733",
+        "gradient boosting test accuracy: 0.722"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "AdaBoost: equal weights first; each stump's weighted error gives its say ln((1 - error) / error); wrong rows are multiplied by e to the say, then all weights are divided by their sum.",
+  "AdaBoost predicts by a weighted vote: each stump's +1 or -1 times its say, and the sign of the total.",
+  "Gradient boosting: start at the mean, fit each small tree on the residuals, add learning rate times its prediction.",
+  "A small learning rate needs more trees but usually ends lower; pick the number of trees on validation rows with staged_predict.",
+  "AdaBoostClassifier(n_estimators, learning_rate, random_state=0); GradientBoostingRegressor / GradientBoostingClassifier(n_estimators, learning_rate, max_depth, random_state=0)."
+ ],
+ "recap": [
+  "Boosting builds small trees one after another, each fixing the mistakes of the team so far.",
+  "AdaBoost reweights rows and weighs votes; gradient boosting fits residuals with small steps.",
+  "Keep the learning rate small and stop adding trees where the validation error is lowest."
+ ]
+}

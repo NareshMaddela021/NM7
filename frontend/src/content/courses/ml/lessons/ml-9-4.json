@@ -1,0 +1,583 @@
+{
+ "id": "ml-9-4",
+ "course": "ml",
+ "chapter": 9,
+ "n": 4,
+ "title": "Regression trees",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student fits DecisionTreeRegressor, knows a leaf predicts the mean, scores a split by squared error, sees the staircase and the no-extrapolation limit, and tunes depth and leaf size.",
+ "words": [
+  {
+   "te": "సంఖ్య చెప్పే చెట్టు",
+   "en": "regression tree",
+   "meaning": "A decision tree whose leaves predict a number (the mean of their training rows) instead of a class."
+  },
+  {
+   "te": "ఆకు సగటు",
+   "en": "leaf mean",
+   "meaning": "The average target of the training rows that end in a leaf; it is the leaf's prediction."
+  },
+  {
+   "te": "వర్గ దోషం",
+   "en": "squared error",
+   "meaning": "criterion=\"squared_error\": a split is scored by the weighted MSE of its two sides; lower is better."
+  },
+  {
+   "te": "మెట్ల ఆకారం",
+   "en": "step function",
+   "meaning": "A prediction that stays flat inside each leaf and jumps between leaves, like a staircase."
+  },
+  {
+   "te": "డేటా పరిధి దాటి అంచనా",
+   "en": "extrapolation",
+   "meaning": "Predicting outside the range of the training data; a tree cannot, it repeats its last leaf."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A staircase, not a line",
+   "text": "In 9.1 to 9.3 a tree answered yes or no questions and its leaves voted for a class. Ask the same questions about a price and let each leaf predict a number: that is a regression tree (in scikit-learn, DecisionTreeRegressor). Its picture is a staircase. Here eight flats are fitted with max_depth=2: at most 4 leaves, so at most 4 different prices. Every flat from 600 to 1800 sqft gets one of those 4 numbers. Why use it? It needs no straight-line shape, no scaling, and it finds jumps (a premium above some size) by itself.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+    "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "model = DecisionTreeRegressor(max_depth=2, random_state=0).fit(X, y)",
+    "grid = pd.DataFrame({\"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1750]})",
+    "for a, p in zip(grid[\"area_sqft\"], model.predict(grid)):",
+    "    print(a, \"sqft:\", round(p, 1), \"lakh\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "650 sqft: 35.0 lakh",
+    "800 sqft: 35.0 lakh",
+    "950 sqft: 46.0 lakh",
+    "1100 sqft: 46.0 lakh",
+    "1250 sqft: 74.7 lakh",
+    "1400 sqft: 74.7 lakh",
+    "1600 sqft: 74.7 lakh",
+    "1750 sqft: 95.0 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+        "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "model = DecisionTreeRegressor(max_depth=2, random_state=0).fit(X, y)",
+        "grid = pd.DataFrame({\"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1750]})",
+        "for a, p in zip(grid[\"area_sqft\"], model.predict(grid)):",
+        "    print(a, \"sqft:\", round(p, 1), \"lakh\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "650 sqft: 35.0 lakh",
+        "800 sqft: 35.0 lakh",
+        "950 sqft: 46.0 lakh",
+        "1100 sqft: 46.0 lakh",
+        "1250 sqft: 74.7 lakh",
+        "1400 sqft: 74.7 lakh",
+        "1600 sqft: 74.7 lakh",
+        "1750 sqft: 95.0 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A leaf predicts the mean",
+   "text": "What does a leaf predict? The mean price of the training flats that reach it, because the mean is the one number with the smallest squared error for a group. Line by line: a stump (max_depth=1) is fitted; tree_.threshold[0] is its question; tree_.value[1] and tree_.value[2] are the two leaves; then the program averages the prices on each side by hand and gets the same numbers. The threshold, 1100, is the midpoint between 1000 and 1200.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+    "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "stump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, y)",
+    "t = stump.tree_.threshold[0]",
+    "print(\"question: area_sqft <=\", t)",
+    "print(\"left leaf:\", round(stump.tree_.value[1][0][0], 2), \"right leaf:\", round(stump.tree_.value[2][0][0], 2))",
+    "left = y[flats[\"area_sqft\"] <= t]",
+    "right = y[flats[\"area_sqft\"] > t]",
+    "print(\"by hand:\", round(left.mean(), 2), round(right.mean(), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "question: area_sqft <= 1100.0",
+    "left leaf: 40.5 right leaf: 79.75",
+    "by hand: 40.5 79.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+        "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "stump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, y)",
+        "t = stump.tree_.threshold[0]",
+        "print(\"question: area_sqft <=\", t)",
+        "print(\"left leaf:\", round(stump.tree_.value[1][0][0], 2), \"right leaf:\", round(stump.tree_.value[2][0][0], 2))",
+        "left = y[flats[\"area_sqft\"] <= t]",
+        "right = y[flats[\"area_sqft\"] > t]",
+        "print(\"by hand:\", round(left.mean(), 2), round(right.mean(), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "question: area_sqft <= 1100.0",
+        "left leaf: 40.5 right leaf: 79.75",
+        "by hand: 40.5 79.75"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Choosing the split: the lowest squared error",
+   "text": "A classification tree picks the split with the lowest Gini (9.2). A regression tree uses squared error instead: for a split, the MSE of each side around its own mean, weighted by its number of flats. How it works step by step: list the midpoints between neighbouring areas, score each, keep the lowest. Line by line: mse is the variance of a group; the loop tries all 7 candidates and prints the split MSE. The best, 1100, is the one the stump chose. This is criterion=\"squared_error\", the default.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([600, 750, 900, 1000, 1200, 1350, 1500, 1800])",
+    "y = np.array([32, 38, 45, 47, 70, 74, 80, 95])",
+    "",
+    "def mse(v):",
+    "    return np.mean((v - v.mean()) ** 2)",
+    "",
+    "print(\"no split:\", round(mse(y), 1))",
+    "for t in (x[:-1] + x[1:]) / 2:",
+    "    left = x <= t",
+    "    split = (left.sum() * mse(y[left]) + (~left).sum() * mse(y[~left])) / len(y)",
+    "    print(\"area <=\", t, \"split MSE\", round(split, 1))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "no split: 447.9",
+    "area <= 675.0 split MSE 334.9",
+    "area <= 825.0 split MSE 237.4",
+    "area <= 950.0 split MSE 162.9",
+    "area <= 1100.0 split MSE 62.7",
+    "area <= 1275.0 split MSE 133.9",
+    "area <= 1425.0 split MSE 198.1",
+    "area <= 1650.0 split MSE 274.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([600, 750, 900, 1000, 1200, 1350, 1500, 1800])",
+        "y = np.array([32, 38, 45, 47, 70, 74, 80, 95])",
+        "",
+        "def mse(v):",
+        "    return np.mean((v - v.mean()) ** 2)",
+        "",
+        "print(\"no split:\", round(mse(y), 1))",
+        "for t in (x[:-1] + x[1:]) / 2:",
+        "    left = x <= t",
+        "    split = (left.sum() * mse(y[left]) + (~left).sum() * mse(y[~left])) / len(y)",
+        "    print(\"area <=\", t, \"split MSE\", round(split, 1))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "no split: 447.9",
+        "area <= 675.0 split MSE 334.9",
+        "area <= 825.0 split MSE 237.4",
+        "area <= 950.0 split MSE 162.9",
+        "area <= 1100.0 split MSE 62.7",
+        "area <= 1275.0 split MSE 133.9",
+        "area <= 1425.0 split MSE 198.1",
+        "area <= 1650.0 split MSE 274.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: depth on 120 flats",
+   "text": "Now 120 made-up flats with an area and an age, split 70/30. The loop grows trees of depth 1, 3, 5 and no limit and prints the training and test RMSE, then a LinearRegression for comparison. Depth 1 underfits (two prices for every flat). No limit gives one leaf per flat: training RMSE 0, test RMSE worse. The middle depths do best for a tree, but the line still wins here, because flat prices really do climb in a straight line with area. A tree shines when there are jumps and interactions, like food delivery times that jump in the evening rush.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "r = np.random.RandomState(0)",
+    "area = r.uniform(550, 2000, 120)",
+    "age = r.randint(0, 26, 120)",
+    "price = 0.055 * area - 0.5 * age + r.normal(0, 4, 120)",
+    "X = np.column_stack([area, age])",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, price, test_size=0.3, random_state=0)",
+    "",
+    "def rmse(m, A, b):",
+    "    return round(float(np.sqrt(np.mean((m.predict(A) - b) ** 2))), 2)",
+    "",
+    "for d in [1, 3, 5, None]:",
+    "    m = DecisionTreeRegressor(max_depth=d, random_state=0).fit(X_tr, y_tr)",
+    "    print(\"depth\", d, \"leaves\", m.get_n_leaves(), \"train\", rmse(m, X_tr, y_tr), \"test\", rmse(m, X_te, y_te))",
+    "line = LinearRegression().fit(X_tr, y_tr)",
+    "print(\"line test\", rmse(line, X_te, y_te))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "depth 1 leaves 2 train 12.45 test 11.66",
+    "depth 3 leaves 8 train 4.72 test 6.67",
+    "depth 5 leaves 30 train 2.81 test 6.23",
+    "depth None leaves 84 train 0.0 test 6.3",
+    "line test 4.44"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "r = np.random.RandomState(0)",
+        "area = r.uniform(550, 2000, 120)",
+        "age = r.randint(0, 26, 120)",
+        "price = 0.055 * area - 0.5 * age + r.normal(0, 4, 120)",
+        "X = np.column_stack([area, age])",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, price, test_size=0.3, random_state=0)",
+        "",
+        "def rmse(m, A, b):",
+        "    return round(float(np.sqrt(np.mean((m.predict(A) - b) ** 2))), 2)",
+        "",
+        "for d in [1, 3, 5, None]:",
+        "    m = DecisionTreeRegressor(max_depth=d, random_state=0).fit(X_tr, y_tr)",
+        "    print(\"depth\", d, \"leaves\", m.get_n_leaves(), \"train\", rmse(m, X_tr, y_tr), \"test\", rmse(m, X_te, y_te))",
+        "line = LinearRegression().fit(X_tr, y_tr)",
+        "print(\"line test\", rmse(line, X_te, y_te))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 1 leaves 2 train 12.45 test 11.66",
+        "depth 3 leaves 8 train 4.72 test 6.67",
+        "depth 5 leaves 30 train 2.81 test 6.23",
+        "depth None leaves 84 train 0.0 test 6.3",
+        "line test 4.44"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What price for a 3,000 sqft flat?",
+   "text": "The same eight flats, largest 1,800 sqft at 95 lakh. The tree has no depth limit. Ravi asks it for flats of 2,000, 3,000 and 5,000 sqft. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+    "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "model = DecisionTreeRegressor(random_state=0).fit(X, y)",
+    "big = pd.DataFrame({\"area_sqft\": [2000, 3000, 5000]})",
+    "print(model.predict(big).tolist())"
+   ],
+   "newLine": 10,
+   "answer": [
+    "[95.0, 95.0, 95.0]"
+   ],
+   "guess": {
+    "question": "What does the tree predict for the three big flats?",
+    "options": [
+     "Prices that keep climbing with area",
+     "95.0 for all three: the last leaf",
+     "0.0: it has never seen such flats"
+    ],
+    "answer": 1,
+    "explain": "Every area above 1,650 falls into the same rightmost leaf, so the tree repeats that leaf's mean. Trees never predict outside the range of their leaf means: they do not extrapolate."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+        "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "model = DecisionTreeRegressor(random_state=0).fit(X, y)",
+        "big = pd.DataFrame({\"area_sqft\": [2000, 3000, 5000]})",
+        "print(model.predict(big).tolist())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+        "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "model = DecisionTreeRegressor(random_state=0).fit(X, y)",
+        "big = pd.DataFrame({\"area_sqft\": [2000, 3000, 5000]})",
+        "print(model.predict(big).tolist())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[95.0, 95.0, 95.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no limit on the tree",
+   "text": "Arjun fits DecisionTreeRegressor() with no max_depth and no min_samples_leaf, sees a training RMSE of 0.0 and is delighted. But every leaf holds one flat, so the tree has memorised the noise. The fix: limit the tree (max_depth, min_samples_leaf or ccp_alpha from 9.3), choose the limit on validation rows, and report the test RMSE. Here min_samples_leaf=10 makes every price an average of at least 10 flats.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "r = np.random.RandomState(1)",
+    "area = r.uniform(550, 2000, 150)",
+    "price = 0.055 * area + r.normal(0, 6, 150)",
+    "X = area.reshape(-1, 1)",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, price, test_size=0.3, random_state=0)",
+    "for leaf in [1, 10]:",
+    "    m = DecisionTreeRegressor(min_samples_leaf=leaf, random_state=0).fit(X_tr, y_tr)",
+    "    tr = np.sqrt(np.mean((m.predict(X_tr) - y_tr) ** 2))",
+    "    te = np.sqrt(np.mean((m.predict(X_te) - y_te) ** 2))",
+    "    print(\"min_samples_leaf\", leaf, \"leaves\", m.get_n_leaves(), \"train RMSE\", round(tr, 2), \"test RMSE\", round(te, 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "min_samples_leaf 1 leaves 105 train RMSE 0.0 test RMSE 8.1",
+    "min_samples_leaf 10 leaves 8 train RMSE 5.74 test RMSE 7.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "r = np.random.RandomState(1)",
+        "area = r.uniform(550, 2000, 150)",
+        "price = 0.055 * area + r.normal(0, 6, 150)",
+        "X = area.reshape(-1, 1)",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, price, test_size=0.3, random_state=0)",
+        "for leaf in [1, 10]:",
+        "    m = DecisionTreeRegressor(min_samples_leaf=leaf, random_state=0).fit(X_tr, y_tr)",
+        "    tr = np.sqrt(np.mean((m.predict(X_tr) - y_tr) ** 2))",
+        "    te = np.sqrt(np.mean((m.predict(X_te) - y_te) ** 2))",
+        "    print(\"min_samples_leaf\", leaf, \"leaves\", m.get_n_leaves(), \"train RMSE\", round(tr, 2), \"test RMSE\", round(te, 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "min_samples_leaf 1 leaves 105 train RMSE 0.0 test RMSE 8.1",
+        "min_samples_leaf 10 leaves 8 train RMSE 5.74 test RMSE 7.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Regression trees",
+   "text": "Regression trees: a tree that splits the rows by yes or no questions chosen to lower the squared error most, and predicts the mean target of each leaf. Its predictions are steps; it needs no scaling; it cannot predict beyond the prices it saw. Control it with max_depth, min_samples_leaf or ccp_alpha, chosen on validation rows. One tree is jumpy, which is why Chapter 10 averages many of them.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+    "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "model = DecisionTreeRegressor(max_depth=2, min_samples_leaf=2, random_state=0).fit(X, y)",
+    "print(\"depth\", model.get_depth(), \"leaves\", model.get_n_leaves())",
+    "print(\"prices it can predict:\", sorted(set(model.predict(X).round(1).tolist())))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "depth 2 leaves 4",
+    "prices it can predict: [35.0, 46.0, 72.0, 87.5]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [600, 750, 900, 1000, 1200, 1350, 1500, 1800],",
+        "    \"price_lakh\": [32, 38, 45, 47, 70, 74, 80, 95],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "model = DecisionTreeRegressor(max_depth=2, min_samples_leaf=2, random_state=0).fit(X, y)",
+        "print(\"depth\", model.get_depth(), \"leaves\", model.get_n_leaves())",
+        "print(\"prices it can predict:\", sorted(set(model.predict(X).round(1).tolist())))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 2 leaves 4",
+        "prices it can predict: [35.0, 46.0, 72.0, 87.5]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "DecisionTreeRegressor asks yes or no questions like a classification tree, but each leaf predicts the mean target of its training rows.",
+  "A split is chosen to lower the squared error most: the MSE of each side around its own mean, weighted by its rows.",
+  "Predictions are steps: a tree with L leaves can only predict L different numbers.",
+  "A tree cannot extrapolate: beyond the training range it repeats the last leaf's mean.",
+  "Limit it with max_depth, min_samples_leaf or ccp_alpha, chosen on validation rows; no scaling is needed."
+ ],
+ "recap": [
+  "A regression tree is a decision tree whose leaves predict the average of their rows.",
+  "It picks splits by squared error and predicts in steps, never beyond the data.",
+  "Unlimited trees memorise; limit them and compare with a line on the same test rows."
+ ]
+}

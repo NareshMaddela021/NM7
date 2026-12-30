@@ -1,0 +1,103 @@
+{
+ "lesson": "ml-10-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Boosting: weak models built one after another, each fixing the team so far.",
+   "AdaBoost round: fit with sample_weight, error = weight of the wrong rows, say = ln((1 - error) / error), wrong rows times e to the say, divide by the sum.",
+   "AdaBoost predicts by a weighted vote: say times +1 or -1, then the sign.",
+   "Gradient boosting: start at the mean, fit each small tree on the residuals, add learning rate times it.",
+   "Small learning rate plus the number of trees chosen on validation rows (staged_predict) beats big steps."
+  ],
+  "syntax": [
+   {
+    "code": "miss = guesses != truth            # True where a weak rule is wrong\nerr = wts[miss].sum() / wts.sum()\nvoice = np.log((1 - err) / err)\nwts = wts * np.exp(voice * miss)\nwts = wts / wts.sum()\n",
+    "note": "One AdaBoost round on any weights: the weighted error, the say, then heavier misses and a new total of 1."
+   },
+   {
+    "code": "from sklearn.ensemble import AdaBoostClassifier\n\nbooster = AdaBoostClassifier(n_estimators=80, learning_rate=0.3, random_state=0)\n# booster.fit(inputs, answers); booster.estimator_weights_ holds the says\n",
+    "note": "The default weak model is a stump (max_depth=1). learning_rate shrinks every say."
+   },
+   {
+    "code": "guess = np.full(len(rent), rent.mean())\nfor _ in range(5):\n    small = DecisionTreeRegressor(max_depth=1, random_state=0).fit(rooms, rent - guess)\n    guess = guess + 0.3 * small.predict(rooms)\n",
+    "note": "Gradient boosting by hand on yearly rents: each stump learns what is left, a 0.3 step at a time."
+   },
+   {
+    "code": "from sklearn.ensemble import GradientBoostingClassifier\n\nteam = GradientBoostingClassifier(n_estimators=150, learning_rate=0.05, max_depth=2, random_state=0)\n# GradientBoostingRegressor takes the same settings for numbers\n",
+    "note": "n_estimators trees of depth max_depth, each scaled by learning_rate."
+   },
+   {
+    "code": "errs = [np.mean((truth_val - p) ** 2) for p in team.staged_predict(inputs_val)]\nkeep = int(np.argmin(errs)) + 1   # trees to keep\n",
+    "note": "staged_predict gives the predictions after 1, 2, 3, ... trees: read the best count off the validation rows."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Thinking more trees always help, with a big learning rate.",
+    "fix": "Use a small rate (0.05 to 0.1) and stop where the validation error is lowest."
+   },
+   {
+    "mistake": "Fitting each new tree on the target instead of on the residuals.",
+    "fix": "Fit on y - current prediction: each tree learns what is still left."
+   },
+   {
+    "mistake": "Voting with 0/1 answers in AdaBoost by hand.",
+    "fix": "Turn the answers into +1 / -1 before multiplying by the say."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "After an AdaBoost round, what happens to the weight of a row the stump got wrong?",
+   "options": [
+    "It goes down, so the next stump ignores it",
+    "It goes up, so the next stump tries harder on it",
+    "It stays the same",
+    "The row is removed"
+   ],
+   "answer": 1,
+   "explain": "Wrong rows are multiplied by e to the say and then all weights are divided by their sum, so the missed rows weigh more in the next round."
+  },
+  {
+   "q": "A stump has weighted error 0.2. What is its say, ln((1 - error) / error)?",
+   "options": [
+    "ln(4), about 1.39",
+    "ln(0.25), about -1.39",
+    "0.8"
+   ],
+   "answer": 0,
+   "explain": "(1 - 0.2) / 0.2 = 4, and ln(4) is about 1.386. A stump with error 0.5 would get 0."
+  },
+  {
+   "q": "What does each new tree in gradient boosting learn?",
+   "options": [
+    "The original prices again",
+    "A random half of the rows",
+    "The weights of the rows",
+    "The residuals: actual minus the team's current prediction"
+   ],
+   "answer": 3,
+   "explain": "It starts at the mean, then every tree is fit on what is still left to explain, and added times the learning rate."
+  },
+  {
+   "q": "You lower learning_rate from 0.5 to 0.05. What else usually has to change?",
+   "options": [
+    "More trees are needed to reach the same fit",
+    "max_depth must become 1",
+    "Nothing, the model is the same"
+   ],
+   "answer": 0,
+   "explain": "Each tree now adds a ten times smaller step, so it takes more trees, but the final validation error is usually lower."
+  },
+  {
+   "q": "How do you choose n_estimators for a GradientBoostingRegressor?",
+   "options": [
+    "As big as the computer allows",
+    "Pick the count with the lowest test MSE",
+    "Pick the count with the lowest validation MSE, using staged_predict",
+    "Always 100"
+   ],
+   "answer": 2,
+   "explain": "staged_predict gives the predictions after every count of trees from one fit; choose on validation rows and keep the test rows for the end."
+  }
+ ]
+}

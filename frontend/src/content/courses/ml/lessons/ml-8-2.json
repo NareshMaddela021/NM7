@@ -1,0 +1,656 @@
+{
+ "id": "ml-8-2",
+ "course": "ml",
+ "chapter": 8,
+ "n": 2,
+ "title": "Soft margin and C",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student explains the soft margin and hinge loss, sees how C trades street width against mistakes, and chooses C on validation rows, with class weights and decision values as scores.",
+ "words": [
+  {
+   "te": "మృదువైన అంచు",
+   "en": "soft margin",
+   "meaning": "A margin that lets some rows sit inside the street or on the wrong side, for a price."
+  },
+  {
+   "te": "హింజ్ నష్టం",
+   "en": "hinge loss",
+   "meaning": "max(0, 1 - s * f): zero for a row safely on its side, growing the further it breaks the margin."
+  },
+  {
+   "te": "జరిమానా బలం",
+   "en": "C",
+   "meaning": "How much each broken rule costs: small C gives a wide forgiving street, big C a narrow strict one."
+  },
+  {
+   "te": "అదనపు సెట్టింగ్",
+   "en": "hyperparameter",
+   "meaning": "A setting you choose before training, like C or k, by comparing scores on validation rows."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "When no line splits them",
+   "text": "Real borrowers are messy. Row 11 has a credit score of 806 and still defaulted; row 5 earns only 3.3 lakh and still paid back. No straight line puts every payer on one side and every defaulter on the other, so the hard margin of 8.1 has no answer. Even C=1000, which pays a huge price for each mistake, gets these two rows wrong, and narrows its street trying to fix them. We need a margin that is allowed to bend its rules: a soft margin.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+    "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+    "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "",
+    "def svm(C):",
+    "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+    "m = svm(1000)",
+    "print(\"train accuracy:\", m.score(X, y))",
+    "print(\"wrong rows:\", np.where(m.predict(X) != y)[0].tolist())",
+    "print(\"margin:\", round(2 / np.linalg.norm(m.named_steps[\"svm\"].coef_[0]), 2))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "train accuracy: 0.9",
+    "wrong rows: [5, 11]",
+    "margin: 0.72"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+        "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+        "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "def svm(C):",
+        "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+        "m = svm(1000)",
+        "print(\"train accuracy:\", m.score(X, y))",
+        "print(\"wrong rows:\", np.where(m.predict(X) != y)[0].tolist())",
+        "print(\"margin:\", round(2 / np.linalg.norm(m.named_steps[\"svm\"].coef_[0]), 2))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train accuracy: 0.9",
+        "wrong rows: [5, 11]",
+        "margin: 0.72"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Hinge loss: what a broken margin costs",
+   "text": "A soft margin lets some rows break the rules and charges them. Write s = +1 for a defaulter, -1 for a payer, and f for the score. s * f of at least 1 means safely outside the street: no cost. Between 0 and 1 means inside the street but on the right side: a small cost. Below 0 means the wrong side: a cost above 1. That cost, max(0, 1 - s * f), is the hinge loss. Line by line: fit with C=1, take f, compute the hinge per row, then count each kind.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+    "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+    "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "",
+    "def svm(C):",
+    "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+    "m = svm(1)",
+    "s = 2 * y.to_numpy() - 1",
+    "f = m.decision_function(X)",
+    "hinge = np.maximum(0, 1 - s * f)",
+    "print(\"hinge:\", hinge.round(2).tolist())",
+    "print(\"safe:\", int((hinge < 0.01).sum()), \"inside:\", int(((hinge >= 0.01) & (hinge <= 1)).sum()), \"wrong side:\", int((hinge > 1).sum()))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "hinge: [0.21, 0.23, 0.0, 0.0, 0.0, 0.9, 0.0, 1.08, 0.0, 0.19, 0.0, 2.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.11, 0.0]",
+    "safe: 13 inside: 5 wrong side: 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+        "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+        "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "def svm(C):",
+        "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+        "m = svm(1)",
+        "s = 2 * y.to_numpy() - 1",
+        "f = m.decision_function(X)",
+        "hinge = np.maximum(0, 1 - s * f)",
+        "print(\"hinge:\", hinge.round(2).tolist())",
+        "print(\"safe:\", int((hinge < 0.01).sum()), \"inside:\", int(((hinge >= 0.01) & (hinge <= 1)).sum()), \"wrong side:\", int((hinge > 1).sum()))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "hinge: [0.21, 0.23, 0.0, 0.0, 0.0, 0.9, 0.0, 1.08, 0.0, 0.19, 0.0, 2.1, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.11, 0.0]",
+        "safe: 13 inside: 5 wrong side: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "C sets the price",
+   "text": "The soft-margin SVM makes 0.5 * sum(w ** 2) + C * total hinge as small as it can. The first part wants a wide street (short w). The second wants few broken rules. C is the exchange rate. Small C: breaking rules is cheap, so the street is wide and nearly every row touches it (many support vectors), and the line can underfit. Big C: every mistake is dear, the street narrows, and few rows decide the line, so it can overfit odd rows. The loop shows all three numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+    "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+    "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "",
+    "def svm(C):",
+    "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+    "for C in [0.01, 1, 100]:",
+    "    m = svm(C)",
+    "    w = m.named_steps[\"svm\"].coef_[0]",
+    "    print(\"C\", C, \"margin\", round(2 / np.linalg.norm(w), 2),",
+    "          \"support vectors\", len(m.named_steps[\"svm\"].support_), \"train accuracy\", m.score(X, y))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "C 0.01 margin 18.46 support vectors 18 train accuracy 0.55",
+    "C 1 margin 1.1 support vectors 10 train accuracy 0.9",
+    "C 100 margin 0.72 support vectors 6 train accuracy 0.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+        "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+        "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "def svm(C):",
+        "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+        "for C in [0.01, 1, 100]:",
+        "    m = svm(C)",
+        "    w = m.named_steps[\"svm\"].coef_[0]",
+        "    print(\"C\", C, \"margin\", round(2 / np.linalg.norm(w), 2),",
+        "          \"support vectors\", len(m.named_steps[\"svm\"].support_), \"train accuracy\", m.score(X, y))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "C 0.01 margin 18.46 support vectors 18 train accuracy 0.55",
+        "C 1 margin 1.1 support vectors 10 train accuracy 0.9",
+        "C 100 margin 0.72 support vectors 6 train accuracy 0.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: choose C on validation rows",
+   "text": "C is a hyperparameter, chosen like k in KNN (7.2). A telecom company flagging customers who may leave, or a lending app screening borrowers, does exactly this. Line by line: split with stratify; for each C fit on the training rows only and score the validation rows; keep the best. Here 200 made-up borrowers follow the same pattern as above. C = 0.001 underfits badly (0.5, a coin toss); from C = 0.01 up the scores are close, and the first best, C = 0.01, is kept.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "r = np.random.RandomState(0)",
+    "X = pd.DataFrame({\"credit_score\": r.randint(550, 851, 200), \"income_lakh\": r.uniform(3, 25, 200).round(1)})",
+    "noise = r.normal(0, 0.8, 200)",
+    "y = ((X[\"credit_score\"] - 700) / 50 + (X[\"income_lakh\"] - 13) / 6 + noise < 0).astype(int)",
+    "X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "best_c, best = None, -1",
+    "for C in [0.001, 0.01, 0.1, 1, 10, 100]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X_tr, y_tr)",
+    "    acc = m.score(X_val, y_val)",
+    "    print(\"C\", C, \"validation accuracy\", round(acc, 2))",
+    "    if acc > best:",
+    "        best_c, best = C, acc",
+    "print(\"best C:\", best_c)"
+   ],
+   "newLine": 13,
+   "answer": [
+    "C 0.001 validation accuracy 0.5",
+    "C 0.01 validation accuracy 0.87",
+    "C 0.1 validation accuracy 0.85",
+    "C 1 validation accuracy 0.87",
+    "C 10 validation accuracy 0.85",
+    "C 100 validation accuracy 0.85",
+    "best C: 0.01"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "r = np.random.RandomState(0)",
+        "X = pd.DataFrame({\"credit_score\": r.randint(550, 851, 200), \"income_lakh\": r.uniform(3, 25, 200).round(1)})",
+        "noise = r.normal(0, 0.8, 200)",
+        "y = ((X[\"credit_score\"] - 700) / 50 + (X[\"income_lakh\"] - 13) / 6 + noise < 0).astype(int)",
+        "X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "best_c, best = None, -1",
+        "for C in [0.001, 0.01, 0.1, 1, 10, 100]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X_tr, y_tr)",
+        "    acc = m.score(X_val, y_val)",
+        "    print(\"C\", C, \"validation accuracy\", round(acc, 2))",
+        "    if acc > best:",
+        "        best_c, best = C, acc",
+        "print(\"best C:\", best_c)"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "C 0.001 validation accuracy 0.5",
+        "C 0.01 validation accuracy 0.87",
+        "C 0.1 validation accuracy 0.85",
+        "C 1 validation accuracy 0.87",
+        "C 10 validation accuracy 0.85",
+        "C 100 validation accuracy 0.85",
+        "best C: 0.01"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which C uses more support vectors?",
+   "text": "The same 20 borrowers, fitted with C = 0.05 and C = 50. Guess before you see the counts.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+    "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+    "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "",
+    "def svm(C):",
+    "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+    "for C in [0.05, 50]:",
+    "    print(\"C\", C, \"support vectors:\", len(svm(C).named_steps[\"svm\"].support_))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "C 0.05 support vectors: 18",
+    "C 50 support vectors: 6"
+   ],
+   "guess": {
+    "question": "Which C gives more support vectors?",
+    "options": [
+     "C = 0.05",
+     "C = 50",
+     "Both the same: the data decides",
+     "Neither has any"
+    ],
+    "answer": 0,
+    "explain": "With a small C the street is wide and cheap to break, so many rows sit on it or inside it, and all of those are support vectors. A big C narrows the street, so fewer rows touch it."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+        "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+        "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "def svm(C):",
+        "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+        "for C in [0.05, 50]:",
+        "    print(\"C\", C, \"support vectors:\", len(svm(C).named_steps[\"svm\"].support_))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+        "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+        "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "def svm(C):",
+        "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+        "for C in [0.05, 50]:",
+        "    print(\"C\", C, \"support vectors:\", len(svm(C).named_steps[\"svm\"].support_))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "C 0.05 support vectors: 18",
+        "C 50 support vectors: 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: choosing C by training accuracy",
+   "text": "Ravi tries C values and keeps the one with the best training accuracy. Training accuracy rises with C and then stays flat; it never falls, because a bigger C works harder to get every training row right, including the odd ones. So this rule leans towards big C, the most overfitted model, and it can never reward a wider, simpler street. The fix: score each C on validation rows the model did not train on (or cross-validation, 11.1), and use the test rows only once at the end.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+    "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+    "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "",
+    "def svm(C):",
+    "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+    "for C in [0.01, 0.1, 1, 10, 1000]:",
+    "    print(\"C\", C, \"train accuracy\", svm(C).score(X, y))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "C 0.01 train accuracy 0.55",
+    "C 0.1 train accuracy 0.85",
+    "C 1 train accuracy 0.9",
+    "C 10 train accuracy 0.9",
+    "C 1000 train accuracy 0.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+        "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+        "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "def svm(C):",
+        "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+        "for C in [0.01, 0.1, 1, 10, 1000]:",
+        "    print(\"C\", C, \"train accuracy\", svm(C).score(X, y))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "C 0.01 train accuracy 0.55",
+        "C 0.1 train accuracy 0.85",
+        "C 1 train accuracy 0.9",
+        "C 10 train accuracy 0.9",
+        "C 1000 train accuracy 0.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Soft margin and C",
+   "text": "A soft-margin SVM allows rows inside the street or on the wrong side. It minimises 0.5 * sum(w ** 2) + C * total hinge, where a row's hinge loss is max(0, 1 - s * f). Small C: wide street, many support vectors, may underfit. Big C: narrow street, few support vectors, may overfit noisy rows. C is a hyperparameter: choose it on validation rows. SVC(kernel=\"linear\", C=...) after StandardScaler; class_weight=\"balanced\" for a rare class; decision_function as a score for AUC.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+    "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+    "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"income_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "",
+    "def svm(C):",
+    "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+    "m = svm(1)",
+    "print(\"support vectors:\", len(m.named_steps[\"svm\"].support_), \"train accuracy:\", m.score(X, y))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "support vectors: 10 train accuracy: 0.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [629, 790, 687, 685, 801, 788, 844, 618, 550, 681, 644, 806, 803, 793, 841, 814, 642, 694, 732, 834],",
+        "    \"income_lakh\": [17.8, 7.6, 22.6, 9.0, 9.6, 3.3, 11.4, 24.1, 4.6, 10.9, 8.2, 7.8, 11.0, 14.2, 11.7, 9.5, 13.1, 7.9, 3.7, 3.5],",
+        "    \"defaulted\": [1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"income_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "def svm(C):",
+        "    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]).fit(X, y)",
+        "m = svm(1)",
+        "print(\"support vectors:\", len(m.named_steps[\"svm\"].support_), \"train accuracy:\", m.score(X, y))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "support vectors: 10 train accuracy: 0.9"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Real data overlaps, so a hard margin often has no answer; a soft margin lets some rows break the rules.",
+  "Hinge loss max(0, 1 - s * f), with s = +1 or -1: 0 outside the street, up to 1 inside, above 1 on the wrong side.",
+  "The SVM minimises 0.5 * sum(w ** 2) + C * total hinge: C trades a wide street against mistakes.",
+  "Small C: wide street, many support vectors, may underfit. Big C: narrow street, may overfit odd rows.",
+  "Choose C on validation rows (never by training accuracy); class_weight=\"balanced\" helps a rare class."
+ ],
+ "recap": [
+  "The soft margin forgives a few rows and charges them hinge loss.",
+  "C is the price of each mistake: it sets the width of the street.",
+  "C is a hyperparameter: pick it on validation rows, then test once."
+ ]
+}

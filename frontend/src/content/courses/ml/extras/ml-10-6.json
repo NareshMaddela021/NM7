@@ -1,0 +1,103 @@
+{
+ "lesson": "ml-10-6",
+ "cheatSheet": {
+  "keyPoints": [
+   "XGBoost, LightGBM and HistGradientBoosting are gradient boosting made fast by binning each feature (at most 255 bins).",
+   "They learn where missing values go, so no imputer is needed; a pandas category column is split by groups (text alone fails).",
+   "early_stopping=True holds validation_fraction of the training rows aside and stops after n_iter_no_change useless trees; read n_iter_.",
+   "Lower learning_rate needs more trees; l2_regularization (reg_lambda) shrinks leaf values; max_leaf_nodes (num_leaves) sets tree size.",
+   "XGBoost grows trees level by level (max_depth), LightGBM leaf by leaf (num_leaves); both have fit / predict / predict_proba."
+  ],
+  "syntax": [
+   {
+    "code": "from xgboost import XGBClassifier      # pip install xgboost (not in the browser)\n\nxgb = XGBClassifier(n_estimators=300, learning_rate=0.05, max_depth=4,\n                    subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0,\n                    early_stopping_rounds=20, random_state=0)\n# xgb.fit(rows_tr, ans_tr, eval_set=[(rows_va, ans_va)])\n",
+    "note": "XGBoost: subsample and colsample_bytree train each tree on a random share of rows and columns; eval_set gives the rows for early stopping."
+   },
+   {
+    "code": "from lightgbm import LGBMRegressor      # pip install lightgbm (not in the browser)\n\nlgbm = LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=15,\n                     min_child_samples=20, reg_lambda=1.0, random_state=0)\n",
+    "note": "LightGBM grows the leaf with the biggest gain first; num_leaves caps each tree."
+   },
+   {
+    "code": "from sklearn.ensemble import HistGradientBoostingRegressor\n\nfast = HistGradientBoostingRegressor(max_iter=300, learning_rate=0.05, max_leaf_nodes=15,\n                                     l2_regularization=1.0, random_state=0)\n",
+    "note": "The browser's stand-in with the same ideas: max_iter = n_estimators, max_leaf_nodes = num_leaves, l2_regularization = reg_lambda."
+   },
+   {
+    "code": "shops[\"city\"] = shops[\"city\"].astype(\"category\")   # split by groups of cities\n# gaps (NaN) can stay: the booster learns where they go\n",
+    "note": "Native categories need the category dtype; missing values need nothing."
+   },
+   {
+    "code": "stopper = HistGradientBoostingClassifier(max_iter=800, early_stopping=True,\n                                         validation_fraction=0.15, n_iter_no_change=15, random_state=0)\n# after fit: stopper.n_iter_ is how many trees were really built\n",
+    "note": "Early stopping must be switched on with True on tables under 10,000 rows (\"auto\" turns it on only above)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Passing a text column and expecting categorical_features=\"from_dtype\" to use it.",
+    "fix": "Convert it with astype(\"category\") (or one-hot it)."
+   },
+   {
+    "mistake": "Writing n_estimators for HistGradientBoosting.",
+    "fix": "It is max_iter there; XGBoost and LightGBM use n_estimators."
+   },
+   {
+    "mistake": "Lowering learning_rate without allowing more trees.",
+    "fix": "Raise max_iter too, or turn on early stopping with a big max_iter."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why are XGBoost, LightGBM and HistGradientBoosting faster than GradientBoostingClassifier on big data?",
+   "options": [
+    "They use fewer rows",
+    "They sort each feature into a few bins and only try the bin edges as splits",
+    "They skip the learning rate",
+    "They build one big tree"
+   ],
+   "answer": 1,
+   "explain": "Binning (at most 255 bins) means a split search costs as many tries as bins, not rows, so lakhs of rows train quickly."
+  },
+  {
+   "q": "loans.csv has empty income_lakh cells. What does HistGradientBoostingClassifier need?",
+   "options": [
+    "Nothing: it learns at each split which side the gaps go",
+    "dropna() first",
+    "A SimpleImputer, or it stops with an error"
+   ],
+   "answer": 0,
+   "explain": "The histogram boosters keep a place for missing values at every split. GradientBoostingClassifier is the one that stops with an error on NaN."
+  },
+  {
+   "q": "A model with max_iter=500 and early_stopping=True has n_iter_ = 42 after fitting. What happened?",
+   "options": [
+    "It crashed after 42 trees",
+    "Only 42 rows were used",
+    "The loss on the held-aside rows stopped improving, so it stopped at 42 trees",
+    "learning_rate was set to 42"
+   ],
+   "answer": 2,
+   "explain": "Early stopping watches validation_fraction of the training rows and stops after n_iter_no_change trees bring no improvement."
+  },
+  {
+   "q": "Which HistGradientBoosting setting matches LightGBM's num_leaves?",
+   "options": [
+    "max_iter",
+    "l2_regularization",
+    "max_leaf_nodes"
+   ],
+   "answer": 2,
+   "explain": "max_leaf_nodes caps the leaves of each tree, like num_leaves. max_iter is n_estimators and l2_regularization is reg_lambda."
+  },
+  {
+   "q": "What does reg_lambda in XGBoost (l2_regularization here) do?",
+   "options": [
+    "Shrinks the leaf values, so single trees overfit less",
+    "Removes features with zero weight",
+    "Sets how many bins each feature gets",
+    "Picks the threshold for class 1"
+   ],
+   "answer": 0,
+   "explain": "Like Ridge (4.2), an L2 penalty pulls the values towards 0: training fit gets a little worse, new rows often better."
+  }
+ ]
+}

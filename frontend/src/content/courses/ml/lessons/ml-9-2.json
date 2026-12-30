@@ -1,0 +1,545 @@
+{
+ "id": "ml-9-2",
+ "course": "ml",
+ "chapter": 9,
+ "n": 2,
+ "title": "Gini and entropy",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student works out Gini impurity, entropy, the weighted impurity of a split and information gain by hand, finds the same root question as DecisionTreeClassifier, and reads tree_.impurity.",
+ "words": [
+  {
+   "te": "అశుద్ధత",
+   "en": "impurity",
+   "meaning": "How mixed the classes in a group are; 0 means every row has the same label."
+  },
+  {
+   "te": "గిని అశుద్ధత",
+   "en": "Gini impurity",
+   "meaning": "1 - sum of squared class shares; 0 when pure, 0.5 for a 50-50 group of two classes."
+  },
+  {
+   "te": "ఎంట్రోపీ",
+   "en": "entropy",
+   "meaning": "-sum of p * log2(p) over the classes; 0 when pure, 1 for a 50-50 group of two classes."
+  },
+  {
+   "te": "సమాచార లాభం",
+   "en": "information gain",
+   "meaning": "Entropy before a question minus the size-weighted entropy of the two sides after it."
+  },
+  {
+   "te": "బరువుతో సగటు",
+   "en": "weighted impurity",
+   "meaning": "Each side's impurity times its share of the rows, added: the score of a split."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "How mixed is a box?",
+   "text": "After a question, each side is a box of rows. A good box is శుద్ధమైన (pure): everyone stayed, or everyone left. A bad box is half and half. గిని అశుద్ధత (Gini impurity) puts this in one number: 1 - p ** 2 - (1 - p) ** 2, where p is the share of 1s. It is 0 for a pure box and 0.5 for a 50-50 box (with two classes). It is the chance that two customers picked at random from the box have different labels. Line by line: shares lists the share who left in five boxes; the loop prints the Gini of each.",
+   "program": true,
+   "prompt": [
+    "shares = [0.0, 0.1, 0.3, 0.5, 0.9]",
+    "for p in shares:",
+    "    gini = 1 - p ** 2 - (1 - p) ** 2",
+    "    print(\"share who left\", p, \"gini\", round(gini, 3))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "share who left 0.0 gini 0.0",
+    "share who left 0.1 gini 0.18",
+    "share who left 0.3 gini 0.42",
+    "share who left 0.5 gini 0.5",
+    "share who left 0.9 gini 0.18"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "shares = [0.0, 0.1, 0.3, 0.5, 0.9]",
+        "for p in shares:",
+        "    gini = 1 - p ** 2 - (1 - p) ** 2",
+        "    print(\"share who left\", p, \"gini\", round(gini, 3))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "share who left 0.0 gini 0.0",
+        "share who left 0.1 gini 0.18",
+        "share who left 0.3 gini 0.42",
+        "share who left 0.5 gini 0.5",
+        "share who left 0.9 gini 0.18"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why not just count mistakes?",
+   "text": "In 9.1 we scored a question by its mistakes. Why do we need something better? Two questions on 20 customers both leave 4 mistakes. Split A cuts off 6 customers who all left: a pure box, done. Split B leaves two boxes of 8 against 2, both still mixed. Mistakes cannot tell them apart; the weighted Gini can: A scores 0.286, B 0.32, so A wins. A pure box is worth more because it needs no more questions. Weighting: each side's Gini counts by its share of the rows. Every tree in a lending app, a telecom churn model or a crop advice tool scores questions this way.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def gini(y):",
+    "    p = np.mean(y)",
+    "    return 1 - p ** 2 - (1 - p) ** 2",
+    "",
+    "def score(left, right):",
+    "    n = len(left) + len(right)",
+    "    wrong = min(sum(left), len(left) - sum(left)) + min(sum(right), len(right) - sum(right))",
+    "    weighted = (len(left) * gini(left) + len(right) * gini(right)) / n",
+    "    return int(wrong), float(round(weighted, 3))",
+    "",
+    "a_left, a_right = [1] * 6, [1] * 4 + [0] * 10",
+    "b_left, b_right = [1] * 8 + [0] * 2, [1] * 2 + [0] * 8",
+    "print(\"split A: mistakes and gini\", score(a_left, a_right))",
+    "print(\"split B: mistakes and gini\", score(b_left, b_right))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "split A: mistakes and gini (4, 0.286)",
+    "split B: mistakes and gini (4, 0.32)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def gini(y):",
+        "    p = np.mean(y)",
+        "    return 1 - p ** 2 - (1 - p) ** 2",
+        "",
+        "def score(left, right):",
+        "    n = len(left) + len(right)",
+        "    wrong = min(sum(left), len(left) - sum(left)) + min(sum(right), len(right) - sum(right))",
+        "    weighted = (len(left) * gini(left) + len(right) * gini(right)) / n",
+        "    return int(wrong), float(round(weighted, 3))",
+        "",
+        "a_left, a_right = [1] * 6, [1] * 4 + [0] * 10",
+        "b_left, b_right = [1] * 8 + [0] * 2, [1] * 2 + [0] * 8",
+        "print(\"split A: mistakes and gini\", score(a_left, a_right))",
+        "print(\"split B: mistakes and gini\", score(b_left, b_right))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "split A: mistakes and gini (4, 0.286)",
+        "split B: mistakes and gini (4, 0.32)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Entropy and information gain",
+   "text": "ఎంట్రోపీ (entropy) is the other popular score: -(p * log2(p) + (1 - p) * log2(1 - p)), 0 for a pure box and 1 for a 50-50 box. It counts how surprised you are by a row's label. సమాచార లాభం (information gain) is the entropy before a question minus the size-weighted entropy after it: how much the question taught us. Line by line: ent returns 0 for a pure box (log2(0) would give nan), else the formula; parent is all 20 customers; children is the weighted entropy of split A; gain is the drop. A tree with criterion=\"entropy\" picks the question with the biggest gain.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def ent(y):",
+    "    p = np.mean(y)",
+    "    if p == 0 or p == 1:",
+    "        return 0.0",
+    "    return -(p * np.log2(p) + (1 - p) * np.log2(1 - p))",
+    "",
+    "parent = [1] * 10 + [0] * 10",
+    "left, right = [1] * 6, [1] * 4 + [0] * 10",
+    "children = (len(left) * ent(left) + len(right) * ent(right)) / len(parent)",
+    "print(\"parent entropy\", round(ent(parent), 3))",
+    "print(\"children entropy\", round(children, 3))",
+    "print(\"information gain\", round(ent(parent) - children, 3))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "parent entropy 1.0",
+    "children entropy 0.604",
+    "information gain 0.396"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def ent(y):",
+        "    p = np.mean(y)",
+        "    if p == 0 or p == 1:",
+        "        return 0.0",
+        "    return -(p * np.log2(p) + (1 - p) * np.log2(1 - p))",
+        "",
+        "parent = [1] * 10 + [0] * 10",
+        "left, right = [1] * 6, [1] * 4 + [0] * 10",
+        "children = (len(left) * ent(left) + len(right) * ent(right)) / len(parent)",
+        "print(\"parent entropy\", round(ent(parent), 3))",
+        "print(\"children entropy\", round(children, 3))",
+        "print(\"information gain\", round(ent(parent) - children, 3))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "parent entropy 1.0",
+        "children entropy 0.604",
+        "information gain 0.396"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: scikit-learn's own numbers",
+   "text": "Does scikit-learn really do this? Fit a one-question tree on ten applicants and read tree_: impurity holds the Gini of every node, n_node_samples its rows. Node 0 is the root, nodes 1 and 2 its yes and no children. The root's Gini by hand, from 4 defaulters out of 10, is 1 - 0.16 - 0.36 = 0.48, the same as impurity[0]. The impurity decrease of the question is the root's Gini minus the weighted Gini of the children. With criterion=\"entropy\" the same arrays hold entropies instead.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 800],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+    "t = DecisionTreeClassifier(max_depth=1, random_state=0).fit(X, y).tree_",
+    "print(\"threshold\", t.threshold[0])",
+    "print(\"gini per node\", t.impurity.round(3).tolist())",
+    "print(\"rows per node\", t.n_node_samples.tolist())",
+    "p = y.mean()",
+    "print(\"root by hand\", round(1 - p ** 2 - (1 - p) ** 2, 3))",
+    "drop = t.impurity[0] - (t.n_node_samples[1] * t.impurity[1] + t.n_node_samples[2] * t.impurity[2]) / t.n_node_samples[0]",
+    "print(\"impurity decrease\", round(drop, 3))",
+    "e = DecisionTreeClassifier(criterion=\"entropy\", max_depth=1, random_state=0).fit(X, y).tree_",
+    "print(\"entropy per node\", e.impurity.round(3).tolist())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "threshold 695.0",
+    "gini per node [0.48, 0.32, 0.0]",
+    "rows per node [10, 5, 5]",
+    "root by hand 0.48",
+    "impurity decrease 0.32",
+    "entropy per node [0.971, 0.722, 0.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 800],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+        "t = DecisionTreeClassifier(max_depth=1, random_state=0).fit(X, y).tree_",
+        "print(\"threshold\", t.threshold[0])",
+        "print(\"gini per node\", t.impurity.round(3).tolist())",
+        "print(\"rows per node\", t.n_node_samples.tolist())",
+        "p = y.mean()",
+        "print(\"root by hand\", round(1 - p ** 2 - (1 - p) ** 2, 3))",
+        "drop = t.impurity[0] - (t.n_node_samples[1] * t.impurity[1] + t.n_node_samples[2] * t.impurity[2]) / t.n_node_samples[0]",
+        "print(\"impurity decrease\", round(drop, 3))",
+        "e = DecisionTreeClassifier(criterion=\"entropy\", max_depth=1, random_state=0).fit(X, y).tree_",
+        "print(\"entropy per node\", e.impurity.round(3).tolist())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 695.0",
+        "gini per node [0.48, 0.32, 0.0]",
+        "rows per node [10, 5, 5]",
+        "root by hand 0.48",
+        "impurity decrease 0.32",
+        "entropy per node [0.971, 0.722, 0.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A half and half box",
+   "text": "A box holds 5 customers who left and 5 who stayed. The program prints its Gini and its entropy. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "y = np.array([1, 1, 1, 1, 1, 0, 0, 0, 0, 0])",
+    "p = y.mean()",
+    "print(\"gini:\", 1 - p ** 2 - (1 - p) ** 2)",
+    "print(\"entropy:\", -(p * np.log2(p) + (1 - p) * np.log2(1 - p)))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "gini: 0.5",
+    "entropy: 1.0"
+   ],
+   "guess": {
+    "question": "What are the Gini and the entropy of a 50-50 box?",
+    "options": [
+     "0 and 0",
+     "0.5 and 1.0",
+     "1.0 and 1.0",
+     "0.25 and 0.5"
+    ],
+    "answer": 1,
+    "explain": "Gini = 1 - 0.25 - 0.25 = 0.5, its largest value for two classes. Entropy = -(0.5 * -1 + 0.5 * -1) = 1, also its largest. Both say: as mixed as it gets."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.array([1, 1, 1, 1, 1, 0, 0, 0, 0, 0])",
+        "p = y.mean()",
+        "print(\"gini:\", 1 - p ** 2 - (1 - p) ** 2)",
+        "print(\"entropy:\", -(p * np.log2(p) + (1 - p) * np.log2(1 - p)))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.array([1, 1, 1, 1, 1, 0, 0, 0, 0, 0])",
+        "p = y.mean()",
+        "print(\"gini:\", 1 - p ** 2 - (1 - p) ** 2)",
+        "print(\"entropy:\", -(p * np.log2(p) + (1 - p) * np.log2(1 - p)))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "gini: 0.5",
+        "entropy: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting the weights",
+   "text": "Meena scores a split by the plain average of the two sides' Gini. A question that cuts off just one customer who left makes a pure side of one row (Gini 0), so the plain average halves and looks great. But 19 customers are still as mixed as before: the question did almost nothing. The fix: weight each side by its share of the rows. Then the one-row split scores 0.474, worse than a real split at 0.32, which is what scikit-learn does too.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def gini(y):",
+    "    p = np.mean(y)",
+    "    return 1 - p ** 2 - (1 - p) ** 2",
+    "",
+    "def both(left, right):",
+    "    plain = (gini(left) + gini(right)) / 2",
+    "    n = len(left) + len(right)",
+    "    weighted = (len(left) * gini(left) + len(right) * gini(right)) / n",
+    "    return float(round(plain, 3)), float(round(weighted, 3))",
+    "",
+    "tiny = both([1], [1] * 9 + [0] * 10)",
+    "real = both([1] * 8 + [0] * 2, [1] * 2 + [0] * 8)",
+    "print(\"one-row split: plain, weighted\", tiny)",
+    "print(\"real split:    plain, weighted\", real)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "one-row split: plain, weighted (0.249, 0.474)",
+    "real split:    plain, weighted (0.32, 0.32)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def gini(y):",
+        "    p = np.mean(y)",
+        "    return 1 - p ** 2 - (1 - p) ** 2",
+        "",
+        "def both(left, right):",
+        "    plain = (gini(left) + gini(right)) / 2",
+        "    n = len(left) + len(right)",
+        "    weighted = (len(left) * gini(left) + len(right) * gini(right)) / n",
+        "    return float(round(plain, 3)), float(round(weighted, 3))",
+        "",
+        "tiny = both([1], [1] * 9 + [0] * 10)",
+        "real = both([1] * 8 + [0] * 2, [1] * 2 + [0] * 8)",
+        "print(\"one-row split: plain, weighted\", tiny)",
+        "print(\"real split:    plain, weighted\", real)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one-row split: plain, weighted (0.249, 0.474)",
+        "real split:    plain, weighted (0.32, 0.32)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Gini and entropy",
+   "text": "Gini impurity and entropy: two ways to say how mixed a group's classes are, both 0 for a pure group. A tree scores every candidate question by the size-weighted impurity of its two sides and keeps the lowest, which is the biggest impurity decrease (information gain for entropy). DecisionTreeClassifier uses criterion=\"gini\" by default; criterion=\"entropy\" usually picks the same questions. tree_.impurity and tree_.n_node_samples show the numbers for every node.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [2, 5, 8, 14, 20, 30, 41, 55, 6, 60],",
+    "    \"complaints\": [3, 1, 2, 0, 2, 0, 1, 0, 2, 0],",
+    "    \"churned\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+    "})",
+    "X, y = churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"]",
+    "for c in [\"gini\", \"entropy\"]:",
+    "    t = DecisionTreeClassifier(criterion=c, max_depth=1, random_state=0).fit(X, y).tree_",
+    "    print(c, \"root:\", X.columns[t.feature[0]], \"<=\", t.threshold[0], \"impurity\", t.impurity.round(3).tolist())"
+   ],
+   "newLine": 10,
+   "answer": [
+    "gini root: complaints <= 0.5 impurity [0.5, 0.0, 0.278]",
+    "entropy root: complaints <= 0.5 impurity [1.0, 0.0, 0.65]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [2, 5, 8, 14, 20, 30, 41, 55, 6, 60],",
+        "    \"complaints\": [3, 1, 2, 0, 2, 0, 1, 0, 2, 0],",
+        "    \"churned\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+        "})",
+        "X, y = churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"]",
+        "for c in [\"gini\", \"entropy\"]:",
+        "    t = DecisionTreeClassifier(criterion=c, max_depth=1, random_state=0).fit(X, y).tree_",
+        "    print(c, \"root:\", X.columns[t.feature[0]], \"<=\", t.threshold[0], \"impurity\", t.impurity.round(3).tolist())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "gini root: complaints <= 0.5 impurity [0.5, 0.0, 0.278]",
+        "entropy root: complaints <= 0.5 impurity [1.0, 0.0, 0.65]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Gini impurity = 1 - p ** 2 - (1 - p) ** 2 for two classes: 0 when pure, 0.5 when half and half.",
+  "Entropy = -(p * log2(p) + (1 - p) * log2(1 - p)): 0 when pure, 1 when half and half; define it as 0 for a pure group.",
+  "A split is scored by the size-weighted impurity of its two sides; the tree keeps the lowest.",
+  "Information gain (impurity decrease) = impurity before - weighted impurity after; the biggest gain wins.",
+  "Unlike a mistakes count, Gini and entropy reward pure groups; criterion=\"gini\" is the default and \"entropy\" usually agrees."
+ ],
+ "recap": [
+  "Gini and entropy measure how mixed a group is; both are 0 for a pure group.",
+  "A tree picks the question with the lowest size-weighted impurity, the biggest information gain.",
+  "DecisionTreeClassifier(criterion=\"gini\" or \"entropy\"); tree_.impurity shows the numbers per node."
+ ]
+}

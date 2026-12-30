@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-8-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "kernel=\"linear\": straight line; kernel=\"poly\": polynomial curve; kernel=\"rbf\": any smooth curve (default).",
+   "RBF similarity = exp(-gamma * squared distance) between two scaled rows.",
+   "Small gamma: smooth boundary; big gamma: wraps around single rows and overfits.",
+   "The poly kernel needs coef0=1 to keep the straight part along with the squares.",
+   "Scale first and tune C and gamma together on validation rows."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\np = np.array([0.2, -1.0])\nq = np.array([1.2, -0.5])\nprint(np.exp(-0.5 * np.sum((p - q) ** 2)))   # 0.535\n",
+    "note": "RBF similarity of two scaled rows with gamma 0.5."
+   },
+   {
+    "code": "from sklearn.svm import SVC\n\ncurvy = SVC(kernel=\"rbf\", C=10, gamma=0.5)\nbowl = SVC(kernel=\"poly\", degree=2, coef0=1)\n",
+    "note": "Two kernel SVMs; put each after StandardScaler in a Pipeline."
+   },
+   {
+    "code": "from sklearn.metrics.pairwise import rbf_kernel\n\n# rbf_kernel(rows_a, rows_b, gamma=0.5)   one similarity per pair\n",
+    "note": "The whole similarity table at once."
+   },
+   {
+    "code": "# fitted = pipe.named_steps[\"svm\"]\n# fitted.support_vectors_   scaled support vectors\n# fitted.dual_coef_[0]      one weight per support vector\n# score = weights @ similarities + fitted.intercept_[0]\n",
+    "note": "How a kernel SVM scores a row: a weighted sum of similarities to the support vectors."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fitting SVC(kernel=\"rbf\") on raw columns.",
+    "fix": "Put StandardScaler first; otherwise the biggest column decides every similarity."
+   },
+   {
+    "mistake": "Choosing gamma by training accuracy.",
+    "fix": "The biggest gamma always wins there. Choose on validation rows."
+   },
+   {
+    "mistake": "Tuning C and gamma one at a time.",
+    "fix": "They work together: try the pairs in a grid."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Defaulters are the youngest and the oldest borrowers. Why does a linear SVM fail?",
+   "options": [
+    "It needs more rows",
+    "A single straight cut on age cannot put both ends on one side",
+    "Linear SVMs cannot use age",
+    "The data needs scaling only"
+   ],
+   "answer": 1,
+   "explain": "The pattern is a U. A new column like (age - 40) squared, or a kernel, turns it into something a straight cut can split."
+  },
+  {
+   "q": "What does the RBF kernel give for two rows that are exactly the same?",
+   "options": [
+    "1",
+    "0",
+    "gamma",
+    "It depends on C"
+   ],
+   "answer": 0,
+   "explain": "exp(-gamma * 0) = 1. The farther apart the rows, the closer the value gets to 0."
+  },
+  {
+   "q": "With gamma = 100 the training accuracy is 1.00 and the validation accuracy 0.65. What is happening?",
+   "options": [
+    "Underfitting: raise gamma",
+    "Overfitting: each row only influences its close neighbours, so the model memorises; lower gamma",
+    "The kernel is wrong: use linear",
+    "C is too small"
+   ],
+   "answer": 1,
+   "explain": "A big gamma makes a boundary that wraps around single training rows. Lower gamma (and check C) on validation rows."
+  },
+  {
+   "q": "What is the kernel trick?",
+   "options": [
+    "Scaling the columns",
+    "Removing support vectors",
+    "Using similarities between rows to get the effect of many new columns without building them",
+    "Adding class weights"
+   ],
+   "answer": 2,
+   "explain": "The SVM only needs similarities, so a kernel replaces the costly step of making squared and product columns."
+  },
+  {
+   "q": "Which setting gives a degree 2 polynomial kernel that keeps the plain columns too?",
+   "options": [
+    "SVC(kernel=\"poly\", degree=2, coef0=1)",
+    "SVC(kernel=\"poly\", degree=2)",
+    "SVC(kernel=\"rbf\", degree=2)",
+    "SVC(kernel=\"linear\", degree=2)"
+   ],
+   "answer": 0,
+   "explain": "coef0=1 adds the straight terms; with the default coef0=0 only squares and products remain."
+  }
+ ]
+}

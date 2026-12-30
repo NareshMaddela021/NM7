@@ -1,0 +1,1123 @@
+{
+ "lesson": "ml-9-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Dots of flat prices against area, with a staircase drawn through them: each flat stretch of the stair is one leaf, at the average price of the flats under it."
+  },
+  "example": "Sneha's tree asks: is the flat over 1,105 sqft? Is it newer than 12 years? Then it predicts the average price of the training flats that gave the same answers.",
+  "name": "Regression trees",
+  "definition": "A decision tree whose leaves predict a number: the mean of the training targets in the leaf, with splits chosen to lower the squared error most.",
+  "usedIn": "Flat price estimates by area band and locality, delivery time estimates for food orders, crop yield by rainfall and soil, and the trees inside forests and boosting."
+ },
+ "questions": [
+  {
+   "id": "ml-9-4-q1",
+   "display": "9.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A leaf predicts the average",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nA regression tree with one question asks: is area_sqft <= t? The flats that answer yes go to the left leaf, the others to the right leaf, and each leaf predicts the mean price_lakh of its own flats.\nThe input is one line: t and the area of a new flat. Print left: <number of flats> flats, mean <mean price> and right: <number of flats> flats, mean <mean price>, then prediction: <the mean of the leaf the new flat falls into>. Means with exactly 1 decimal (f\"{m:.1f}\").",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,24,Station Road,87.2\n1940,4,5,Station Road,118.2\n1380,2,13,Mango Garden,77.2\n1650,3,8,Station Road,93.6\n1200,2,18,Station Road,62.5\n810,2,16,Station Road,36.3\n1750,3,21,Kaveri Nagar,107.1\n900,2,24,Lake View,51.1\n1230,2,11,Station Road,67.7\n1420,3,13,Kaveri Nagar,98.7\n"
+   },
+   "tests": [
+    {
+     "in": "1200 950\n",
+     "out": "left: 3 flats, mean 50.0\nright: 7 flats, mean 92.8\nprediction: 50.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,24,Station Road,87.2\n1940,4,5,Station Road,118.2\n1380,2,13,Mango Garden,77.2\n1650,3,8,Station Road,93.6\n1200,2,18,Station Road,62.5\n810,2,16,Station Road,36.3\n1750,3,21,Kaveri Nagar,107.1\n900,2,24,Lake View,51.1\n1230,2,11,Station Road,67.7\n1420,3,13,Kaveri Nagar,98.7\n"
+     }
+    },
+    {
+     "in": "1000 1650\n",
+     "out": "left: 2 flats, mean 43.7\nright: 8 flats, mean 89.0\nprediction: 89.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,24,Station Road,87.2\n1940,4,5,Station Road,118.2\n1380,2,13,Mango Garden,77.2\n1650,3,8,Station Road,93.6\n1200,2,18,Station Road,62.5\n810,2,16,Station Road,36.3\n1750,3,21,Kaveri Nagar,107.1\n900,2,24,Lake View,51.1\n1230,2,11,Station Road,67.7\n1420,3,13,Kaveri Nagar,98.7\n"
+     }
+    },
+    {
+     "in": "1400 1400\n",
+     "out": "left: 9 flats, mean 49.4\nright: 3 flats, mean 98.2\nprediction: 49.4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n580,1,12,Station Road,31.7\n630,1,10,Lake View,43.3\n670,1,10,Kaveri Nagar,52.8\n1000,2,3,Mango Garden,55.4\n670,1,15,Kaveri Nagar,51.1\n670,1,3,Mango Garden,40.3\n1340,3,14,Mango Garden,80.3\n1660,3,6,Lake View,107.4\n670,1,6,Station Road,30.6\n1460,3,24,Mango Garden,79.9\n1780,3,14,Mango Garden,107.2\n1090,2,19,Station Road,58.9\n"
+     }
+    },
+    {
+     "in": "1475 2000\n",
+     "out": "left: 4 flats, mean 75.7\nright: 5 flats, mean 107.1\nprediction: 107.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,3,19,Kaveri Nagar,96.1\n1040,2,5,Mango Garden,56.1\n1860,3,22,Lake View,111.1\n1670,3,3,Lake View,109.9\n1620,3,4,Mango Garden,105.9\n1470,3,3,Kaveri Nagar,94.3\n820,1,13,Lake View,52.5\n1900,4,23,Lake View,112.7\n1470,3,7,Lake View,99.9\n"
+     }
+    },
+    {
+     "in": "1500 700\n",
+     "out": "left: 6 flats, mean 70.5\nright: 8 flats, mean 109.5\nprediction: 70.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,4,22,Lake View,116.5\n950,2,20,Kaveri Nagar,67.4\n1450,3,18,Station Road,77.7\n920,2,8,Kaveri Nagar,62.6\n690,1,10,Kaveri Nagar,52.9\n1700,3,20,Kaveri Nagar,110.4\n1730,4,3,Lake View,118.2\n1610,3,3,Mango Garden,105.4\n1980,4,23,Kaveri Nagar,128.1\n1050,2,14,Kaveri Nagar,68.2\n1300,3,5,Kaveri Nagar,93.9\n1890,4,19,Station Road,106.5\n1680,3,12,Station Road,91.3\n1540,3,2,Lake View,99.2\n"
+     }
+    },
+    {
+     "in": "1100 1101\n",
+     "out": "left: 5 flats, mean 47.5\nright: 6 flats, mean 110.1\nprediction: 110.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1160,2,11,Kaveri Nagar,84.5\n580,1,18,Kaveri Nagar,42.7\n1560,3,6,Lake View,104.0\n1810,4,6,Mango Garden,110.5\n1950,4,6,Lake View,125.9\n730,1,7,Mango Garden,41.1\n1850,4,12,Lake View,121.0\n1100,2,17,Kaveri Nagar,71.1\n980,2,7,Station Road,50.2\n1720,3,8,Kaveri Nagar,114.9\n590,1,9,Mango Garden,32.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The flats are split by the question and each side is averaged; the new flat gets its side's average: left: 3 flats, mean 50.0, right: 7 flats, mean 92.8, prediction: 50.0."
+    },
+    {
+     "test": 1,
+     "why": "The flats are split by the question and each side is averaged; the new flat gets its side's average: left: 2 flats, mean 43.7, right: 8 flats, mean 89.0, prediction: 89.0."
+    },
+    {
+     "test": 2,
+     "why": "The flats are split by the question and each side is averaged; the new flat gets its side's average: left: 9 flats, mean 49.4, right: 3 flats, mean 98.2, prediction: 49.4."
+    }
+   ],
+   "hints": {
+    "idea": "A leaf of a regression tree does not draw a line. It just predicts the average price of the training flats that landed in it.",
+    "approach": "yes = flats[\"area_sqft\"] <= t gives True/False; flats[yes] and flats[~yes] are the two leaves.",
+    "outline": "left = prices where yes; right = prices where not; print len and mean of each; pick left.mean() if area <= t else right.mean()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read t and the new area.",
+     "Make the mask yes = area_sqft <= t.",
+     "Take the prices on each side and their count and mean.",
+     "Print both leaves.",
+     "The new flat goes left if its area <= t, else right; print that leaf's mean."
+    ],
+    "why": "The mean is the single number with the smallest squared error for a group of prices, so it is what a leaf predicts. Every flat in a leaf gets the same price: a tree's predictions are steps, not a slope."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nt, area = map(int, input().split())\nyes = flats[\"area_sqft\"] <= t\nleft = flats.loc[yes, \"price_lakh\"]\nright = flats.loc[~yes, \"price_lakh\"]\nprint(f\"left: {len(left)} flats, mean {left.mean():.1f}\")\nprint(f\"right: {len(right)} flats, mean {right.mean():.1f}\")\npred = left.mean() if area <= t else right.mean()\nprint(f\"prediction: {pred:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nt, area = map(int, input().split())\n# split the flats by area_sqft <= t, average each side, and predict the new flat\n"
+   },
+   "mistake": {
+    "text": "Sending a flat with area exactly t to the right leaf.",
+    "why": "The question is area <= t, so equal goes left. scikit-learn's trees use the same rule."
+   }
+  },
+  {
+   "id": "ml-9-4-q2",
+   "display": "9.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Your first regression tree",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh.\nThe input is one line: a depth, then a new flat's area_sqft, bedrooms and age_years. Fit DecisionTreeRegressor(max_depth=<depth>, random_state=0) on all the rows and predict the new flat (a one-row DataFrame with the same columns).\nPrint prediction: <price, exactly 1 decimal> and leaves: <the number of leaves, model.get_n_leaves()>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n670,1,13,Lake View,43.9\n1600,3,24,Lake View,96.3\n850,1,4,Lake View,59.0\n710,2,0,Lake View,51.7\n1150,2,25,Kaveri Nagar,74.2\n1320,2,5,Kaveri Nagar,95.6\n1340,2,1,Kaveri Nagar,89.6\n1620,3,5,Station Road,99.5\n1920,3,22,Lake View,116.8\n1420,3,11,Kaveri Nagar,100.7\n1720,4,14,Lake View,114.6\n1560,3,23,Station Road,83.7\n930,2,9,Lake View,68.0\n1760,3,25,Kaveri Nagar,106.0\n1030,2,15,Mango Garden,58.8\n1900,4,23,Station Road,105.7\n780,1,17,Lake View,44.7\n1640,3,1,Station Road,102.2\n900,2,24,Kaveri Nagar,51.7\n1770,4,0,Lake View,121.4\n1700,3,11,Mango Garden,100.1\n1860,4,13,Lake View,119.2\n1160,3,23,Lake View,63.5\n660,1,0,Lake View,42.0\n1980,3,11,Kaveri Nagar,125.9\n1500,3,4,Station Road,94.5\n1060,2,16,Mango Garden,59.1\n1930,4,10,Lake View,131.5\n620,1,9,Lake View,38.5\n1520,3,6,Station Road,84.0\n"
+   },
+   "tests": [
+    {
+     "in": "2 1200 2 5\n",
+     "out": "prediction: 62.0\nleaves: 4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n670,1,13,Lake View,43.9\n1600,3,24,Lake View,96.3\n850,1,4,Lake View,59.0\n710,2,0,Lake View,51.7\n1150,2,25,Kaveri Nagar,74.2\n1320,2,5,Kaveri Nagar,95.6\n1340,2,1,Kaveri Nagar,89.6\n1620,3,5,Station Road,99.5\n1920,3,22,Lake View,116.8\n1420,3,11,Kaveri Nagar,100.7\n1720,4,14,Lake View,114.6\n1560,3,23,Station Road,83.7\n930,2,9,Lake View,68.0\n1760,3,25,Kaveri Nagar,106.0\n1030,2,15,Mango Garden,58.8\n1900,4,23,Station Road,105.7\n780,1,17,Lake View,44.7\n1640,3,1,Station Road,102.2\n900,2,24,Kaveri Nagar,51.7\n1770,4,0,Lake View,121.4\n1700,3,11,Mango Garden,100.1\n1860,4,13,Lake View,119.2\n1160,3,23,Lake View,63.5\n660,1,0,Lake View,42.0\n1980,3,11,Kaveri Nagar,125.9\n1500,3,4,Station Road,94.5\n1060,2,16,Mango Garden,59.1\n1930,4,10,Lake View,131.5\n620,1,9,Lake View,38.5\n1520,3,6,Station Road,84.0\n"
+     }
+    },
+    {
+     "in": "4 1200 2 5\n",
+     "out": "prediction: 61.7\nleaves: 14",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n670,1,13,Lake View,43.9\n1600,3,24,Lake View,96.3\n850,1,4,Lake View,59.0\n710,2,0,Lake View,51.7\n1150,2,25,Kaveri Nagar,74.2\n1320,2,5,Kaveri Nagar,95.6\n1340,2,1,Kaveri Nagar,89.6\n1620,3,5,Station Road,99.5\n1920,3,22,Lake View,116.8\n1420,3,11,Kaveri Nagar,100.7\n1720,4,14,Lake View,114.6\n1560,3,23,Station Road,83.7\n930,2,9,Lake View,68.0\n1760,3,25,Kaveri Nagar,106.0\n1030,2,15,Mango Garden,58.8\n1900,4,23,Station Road,105.7\n780,1,17,Lake View,44.7\n1640,3,1,Station Road,102.2\n900,2,24,Kaveri Nagar,51.7\n1770,4,0,Lake View,121.4\n1700,3,11,Mango Garden,100.1\n1860,4,13,Lake View,119.2\n1160,3,23,Lake View,63.5\n660,1,0,Lake View,42.0\n1980,3,11,Kaveri Nagar,125.9\n1500,3,4,Station Road,94.5\n1060,2,16,Mango Garden,59.1\n1930,4,10,Lake View,131.5\n620,1,9,Lake View,38.5\n1520,3,6,Station Road,84.0\n"
+     }
+    },
+    {
+     "in": "3 800 1 20\n",
+     "out": "prediction: 48.8\nleaves: 8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,17,Station Road,34.1\n660,1,13,Station Road,26.3\n1240,3,18,Mango Garden,64.9\n800,2,22,Station Road,31.5\n1730,3,3,Station Road,98.5\n1440,3,6,Mango Garden,89.9\n1870,4,9,Mango Garden,111.2\n1780,4,16,Station Road,99.7\n850,2,12,Lake View,56.7\n850,2,23,Kaveri Nagar,59.3\n1350,3,5,Lake View,97.5\n1140,2,13,Kaveri Nagar,81.0\n760,1,7,Mango Garden,46.9\n1570,3,1,Station Road,102.1\n1740,4,0,Mango Garden,111.9\n670,2,23,Kaveri Nagar,44.8\n1070,2,13,Station Road,57.2\n1170,2,1,Station Road,64.9\n920,2,13,Lake View,62.5\n1330,2,22,Mango Garden,75.2\n790,2,0,Lake View,53.7\n860,2,4,Station Road,44.8\n1330,3,21,Mango Garden,71.9\n1130,2,11,Mango Garden,66.7\n1470,3,7,Kaveri Nagar,98.0\n850,2,22,Station Road,42.0\n1080,2,25,Kaveri Nagar,72.0\n1270,3,9,Kaveri Nagar,92.6\n1990,4,0,Lake View,133.1\n730,2,18,Station Road,37.4\n1580,3,19,Station Road,84.2\n1230,3,24,Lake View,74.4\n1470,3,20,Lake View,87.7\n1310,2,11,Lake View,90.4\n1610,3,22,Mango Garden,84.7\n1540,3,8,Mango Garden,92.0\n650,1,9,Mango Garden,41.0\n1780,3,2,Mango Garden,112.3\n1840,4,11,Mango Garden,109.8\n790,2,2,Mango Garden,53.9\n"
+     }
+    },
+    {
+     "in": "1 1700 3 2\n",
+     "out": "prediction: 106.6\nleaves: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1730,3,24,Kaveri Nagar,107.7\n650,1,4,Station Road,44.7\n1900,4,11,Station Road,107.8\n800,2,4,Mango Garden,44.7\n680,1,10,Lake View,47.3\n780,1,21,Lake View,44.5\n980,2,8,Mango Garden,50.3\n1890,3,15,Station Road,104.0\n810,2,19,Station Road,43.8\n1030,2,16,Kaveri Nagar,67.0\n720,1,5,Station Road,39.2\n1320,3,14,Mango Garden,82.6\n1810,3,22,Kaveri Nagar,115.5\n1680,3,2,Lake View,109.3\n760,1,24,Station Road,27.6\n1470,3,15,Lake View,96.3\n1970,4,19,Kaveri Nagar,119.0\n1490,3,9,Lake View,93.8\n1650,3,9,Mango Garden,101.9\n1290,2,19,Mango Garden,68.9\n1710,3,2,Lake View,111.9\n1110,2,21,Mango Garden,65.0\n780,1,11,Lake View,43.1\n970,2,16,Mango Garden,55.7\n1980,4,2,Mango Garden,129.4\n"
+     }
+    },
+    {
+     "in": "5 1000 2 10\n",
+     "out": "prediction: 67.2\nleaves: 26",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1360,2,17,Station Road,71.1\n990,2,14,Lake View,70.5\n670,1,8,Kaveri Nagar,52.7\n880,1,18,Mango Garden,38.2\n1010,2,20,Mango Garden,52.4\n780,2,1,Kaveri Nagar,67.3\n1640,3,4,Lake View,112.1\n1650,3,1,Mango Garden,97.3\n1850,3,25,Kaveri Nagar,109.2\n1570,3,24,Station Road,80.6\n1440,3,21,Mango Garden,87.2\n1850,3,23,Mango Garden,106.8\n1430,3,8,Kaveri Nagar,95.0\n600,1,14,Station Road,26.0\n1840,3,16,Lake View,114.9\n1290,3,13,Station Road,71.3\n1960,4,5,Lake View,137.8\n1800,3,20,Kaveri Nagar,111.8\n850,1,9,Mango Garden,50.1\n1820,4,0,Mango Garden,118.4\n880,2,18,Kaveri Nagar,69.1\n1620,3,21,Lake View,95.2\n1210,2,14,Mango Garden,70.3\n920,2,8,Lake View,65.0\n1860,4,4,Kaveri Nagar,129.2\n1320,3,24,Mango Garden,71.9\n1390,3,14,Station Road,76.0\n700,1,24,Kaveri Nagar,40.5\n1690,3,6,Mango Garden,102.1\n1750,3,22,Mango Garden,96.8\n1740,3,14,Mango Garden,92.4\n940,2,5,Kaveri Nagar,74.4\n1550,3,0,Lake View,103.8\n900,2,14,Lake View,58.2\n1970,4,24,Station Road,106.5\n950,2,15,Mango Garden,57.6\n1030,2,20,Station Road,49.6\n1510,3,1,Mango Garden,88.8\n1930,4,6,Kaveri Nagar,136.2\n1130,2,7,Lake View,73.5\n1000,2,1,Mango Garden,66.3\n1790,3,12,Station Road,98.6\n740,1,14,Lake View,40.7\n990,2,12,Station Road,54.2\n810,2,1,Kaveri Nagar,62.9\n1220,2,22,Lake View,68.2\n1630,3,0,Mango Garden,98.8\n1440,2,12,Lake View,86.2\n700,1,14,Lake View,45.6\n1940,4,22,Station Road,106.6\n"
+     }
+    },
+    {
+     "in": "3 1500 3 15\n",
+     "out": "prediction: 94.1\nleaves: 8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n550,1,5,Kaveri Nagar,43.5\n1770,3,3,Mango Garden,105.8\n930,2,1,Lake View,66.8\n740,1,11,Lake View,49.8\n1830,4,3,Station Road,111.5\n1320,3,18,Lake View,81.6\n560,1,17,Lake View,33.9\n1620,3,5,Lake View,110.5\n2000,4,2,Lake View,130.1\n600,1,25,Station Road,21.5\n1870,3,10,Lake View,114.5\n1500,3,19,Station Road,80.1\n1390,3,16,Lake View,95.8\n1400,3,9,Lake View,96.7\n1280,2,9,Mango Garden,72.6\n1240,2,0,Kaveri Nagar,78.3\n1720,3,3,Lake View,110.7\n1180,2,19,Lake View,74.3\n940,2,7,Station Road,54.3\n1970,4,15,Mango Garden,115.8\n1780,3,22,Lake View,99.1\n1890,4,15,Station Road,111.1\n1040,2,25,Mango Garden,45.1\n840,1,1,Station Road,50.9\n1640,3,6,Mango Garden,102.6\n1290,2,21,Lake View,69.5\n1480,3,4,Lake View,97.3\n1780,3,1,Station Road,103.0\n1530,3,10,Station Road,86.7\n1980,4,16,Station Road,109.0\n620,1,7,Lake View,43.3\n770,1,2,Station Road,38.6\n1670,3,17,Lake View,96.2\n1020,2,6,Mango Garden,61.6\n1890,4,9,Lake View,127.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A deeper tree asks more questions, so it has more leaves and the flat lands in a smaller, more specific group: prediction: 62.0, leaves: 4."
+    },
+    {
+     "test": 1,
+     "why": "A deeper tree asks more questions, so it has more leaves and the flat lands in a smaller, more specific group: prediction: 61.7, leaves: 14."
+    },
+    {
+     "test": 2,
+     "why": "A deeper tree asks more questions, so it has more leaves and the flat lands in a smaller, more specific group: prediction: 48.8, leaves: 8."
+    }
+   ],
+   "hints": {
+    "idea": "DecisionTreeRegressor is used just like LinearRegression: fit on X and y, then predict a table with the same columns.",
+    "approach": "model = DecisionTreeRegressor(max_depth=depth, random_state=0).fit(X, y); model.predict(new)[0]; model.get_n_leaves().",
+    "outline": "fit; print prediction with :.1f; print leaves."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the depth and the new flat; build a one-row DataFrame.",
+     "Fit DecisionTreeRegressor(max_depth=depth, random_state=0).",
+     "Predict the new flat and take [0].",
+     "Print the prediction and get_n_leaves()."
+    ],
+    "why": "A tree of depth d has at most 2 ** d leaves. Each leaf is one possible price, so a depth-2 tree can only ever predict 4 different prices. Trees need no scaling: a question like area_sqft <= 1105 works the same whatever the units."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nparts = input().split()\ndepth = int(parts[0])\nnew = pd.DataFrame({\"area_sqft\": [int(parts[1])], \"bedrooms\": [int(parts[2])], \"age_years\": [int(parts[3])]})\nmodel = DecisionTreeRegressor(max_depth=depth, random_state=0)\nmodel.fit(X, y)\nprint(f\"prediction: {model.predict(new)[0]:.1f}\")\nprint(\"leaves:\", model.get_n_leaves())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nparts = input().split()\ndepth = int(parts[0])\nnew = pd.DataFrame({\"area_sqft\": [int(parts[1])], \"bedrooms\": [int(parts[2])], \"age_years\": [int(parts[3])]})\n# fit a DecisionTreeRegressor with this depth and predict the new flat\n"
+   },
+   "mistake": {
+    "text": "Using DecisionTreeClassifier for a price.",
+    "why": "A classifier predicts a class by vote; a price is a number, so use DecisionTreeRegressor, whose leaves predict a mean."
+   }
+  },
+  {
+   "id": "ml-9-4-q3",
+   "display": "9.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How good is a split?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nA regression tree scores a split by the squared error left over. The MSE of a group is the mean of (price - mean price of the group) ** 2.\nThe input is one line: a threshold t. Work out:\n- parent MSE: the MSE of all the flats,\n- split MSE: (n_left * MSE of the flats with area_sqft <= t + n_right * MSE of the others) / n,\n- drop: parent MSE - split MSE.\nPrint parent MSE: <value>, split MSE: <value> and drop: <value>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2000,4,9,Mango Garden,128.3\n680,1,25,Kaveri Nagar,37.2\n1810,3,4,Kaveri Nagar,130.1\n1930,3,10,Kaveri Nagar,120.1\n1120,2,14,Mango Garden,56.0\n1320,3,13,Station Road,75.2\n580,1,18,Mango Garden,27.3\n1210,2,16,Kaveri Nagar,76.0\n1520,3,23,Station Road,86.4\n1000,2,8,Mango Garden,63.7\n"
+   },
+   "tests": [
+    {
+     "in": "1200\n",
+     "out": "parent MSE: 1198.17\nsplit MSE: 428.41\ndrop: 769.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2000,4,9,Mango Garden,128.3\n680,1,25,Kaveri Nagar,37.2\n1810,3,4,Kaveri Nagar,130.1\n1930,3,10,Kaveri Nagar,120.1\n1120,2,14,Mango Garden,56.0\n1320,3,13,Station Road,75.2\n580,1,18,Mango Garden,27.3\n1210,2,16,Kaveri Nagar,76.0\n1520,3,23,Station Road,86.4\n1000,2,8,Mango Garden,63.7\n"
+     }
+    },
+    {
+     "in": "800\n",
+     "out": "parent MSE: 1198.17\nsplit MSE: 627.44\ndrop: 570.73",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n2000,4,9,Mango Garden,128.3\n680,1,25,Kaveri Nagar,37.2\n1810,3,4,Kaveri Nagar,130.1\n1930,3,10,Kaveri Nagar,120.1\n1120,2,14,Mango Garden,56.0\n1320,3,13,Station Road,75.2\n580,1,18,Mango Garden,27.3\n1210,2,16,Kaveri Nagar,76.0\n1520,3,23,Station Road,86.4\n1000,2,8,Mango Garden,63.7\n"
+     }
+    },
+    {
+     "in": "1500\n",
+     "out": "parent MSE: 767.60\nsplit MSE: 138.42\ndrop: 629.17",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,23,Mango Garden,57.6\n820,2,6,Kaveri Nagar,66.1\n1830,4,8,Lake View,117.9\n770,2,5,Lake View,54.7\n910,2,7,Mango Garden,55.3\n1620,3,17,Kaveri Nagar,106.1\n630,1,9,Mango Garden,33.8\n1660,3,19,Lake View,107.9\n1880,3,19,Mango Garden,101.1\n1780,3,6,Kaveri Nagar,121.7\n1520,3,20,Mango Garden,87.3\n1220,2,5,Mango Garden,73.5\n"
+     }
+    },
+    {
+     "in": "1000\n",
+     "out": "parent MSE: 1021.75\nsplit MSE: 412.21\ndrop: 609.55",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,0,Lake View,77.1\n1710,3,12,Lake View,107.9\n1930,4,18,Station Road,114.8\n2000,4,1,Kaveri Nagar,136.9\n600,1,24,Lake View,32.3\n1030,2,8,Station Road,64.2\n700,1,14,Lake View,45.1\n1690,3,13,Mango Garden,100.0\n1430,2,21,Lake View,85.7\n"
+     }
+    },
+    {
+     "in": "1300\n",
+     "out": "parent MSE: 403.71\nsplit MSE: 213.23\ndrop: 190.48",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,3,1,Station Road,81.2\n830,2,18,Kaveri Nagar,55.6\n1400,3,7,Station Road,72.3\n1010,2,15,Mango Garden,55.7\n1250,3,7,Kaveri Nagar,86.6\n1240,2,15,Mango Garden,66.9\n1270,2,6,Lake View,88.5\n1760,3,15,Station Road,95.2\n1460,2,25,Kaveri Nagar,88.2\n1020,2,25,Lake View,55.4\n830,2,16,Mango Garden,47.9\n690,1,14,Lake View,41.9\n820,1,4,Mango Garden,43.4\n1460,3,19,Kaveri Nagar,109.5\n1440,2,11,Mango Garden,83.9\n"
+     }
+    },
+    {
+     "in": "1700\n",
+     "out": "parent MSE: 881.30\nsplit MSE: 185.65\ndrop: 695.64",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1330,2,20,Lake View,76.1\n1960,4,20,Kaveri Nagar,132.1\n730,2,5,Mango Garden,48.2\n1280,2,25,Lake View,75.3\n630,1,6,Mango Garden,39.0\n1930,4,23,Lake View,114.8\n980,2,13,Station Road,50.4\n670,1,16,Mango Garden,32.2\n1070,2,24,Kaveri Nagar,68.2\n820,2,25,Kaveri Nagar,55.4\n700,1,2,Lake View,50.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each side's prices sit closer to their own mean than to the overall mean, so the error drops; a better threshold drops it more: parent MSE: 1198.17, split MSE: 428.41, drop: 769.76."
+    },
+    {
+     "test": 1,
+     "why": "Each side's prices sit closer to their own mean than to the overall mean, so the error drops; a better threshold drops it more: parent MSE: 1198.17, split MSE: 627.44, drop: 570.73."
+    },
+    {
+     "test": 2,
+     "why": "Each side's prices sit closer to their own mean than to the overall mean, so the error drops; a better threshold drops it more: parent MSE: 767.60, split MSE: 138.42, drop: 629.17."
+    }
+   ],
+   "hints": {
+    "idea": "The MSE of a group around its own mean is the same as np.var of its prices.",
+    "approach": "mse = lambda v: np.mean((v - v.mean()) ** 2). Weight each side by how many flats it has.",
+    "outline": "left = y[x <= t]; right = y[x > t]; split = (len(left) * mse(left) + len(right) * mse(right)) / len(y); print three values."
+   },
+   "tutorial": {
+    "steps": [
+     "Read t.",
+     "Work out the MSE of all prices around their mean.",
+     "Split the prices by area_sqft <= t.",
+     "Weight each side's MSE by its number of flats and divide by n.",
+     "Print the parent MSE, the split MSE and the drop."
+    ],
+    "why": "This is the regression version of Gini from 9.2: criterion=\"squared_error\" (the default of DecisionTreeRegressor). A split that leaves a side with one very mixed group of prices hardly lowers the error."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nt = int(input())\nx = flats[\"area_sqft\"]\ny = flats[\"price_lakh\"]\n\n\ndef mse(v):\n    return np.mean((v - v.mean()) ** 2)\n\n\nleft = y[x <= t]\nright = y[x > t]\nparent = mse(y)\nsplit = (len(left) * mse(left) + len(right) * mse(right)) / len(y)\nprint(f\"parent MSE: {parent:.2f}\")\nprint(f\"split MSE: {split:.2f}\")\nprint(f\"drop: {parent - split:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nt = int(input())\nx = flats[\"area_sqft\"]\ny = flats[\"price_lakh\"]\n# MSE of all flats, the weighted MSE of the two sides of area_sqft <= t, and the drop\n"
+   },
+   "mistake": {
+    "text": "Averaging the two sides' MSE without weighting them.",
+    "why": "A side with 1 flat would count as much as a side with 9. Weight each side by its number of flats."
+   }
+  },
+  {
+   "id": "ml-9-4-q4",
+   "display": "9.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read a stump",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] and y = price_lakh.\nFit DecisionTreeRegressor(max_depth=1, random_state=0): a tree with one question (a stump). In the fitted tree, model.tree_.threshold[0] is the question's threshold, and model.tree_.value[1][0][0] and model.tree_.value[2][0][0] are what the left leaf (yes) and the right leaf (no) predict.\nPrint split: area_sqft <= <threshold, 1 decimal>, then left: <value> and right: <value>, each with 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,4,Lake View,94.7\n1940,4,9,Kaveri Nagar,132.9\n1610,3,2,Mango Garden,96.0\n1980,4,3,Station Road,118.7\n1410,2,5,Lake View,95.6\n1780,3,19,Kaveri Nagar,112.8\n750,2,24,Lake View,47.6\n1920,4,12,Mango Garden,111.1\n1190,2,21,Lake View,70.5\n880,1,16,Mango Garden,38.9\n1810,3,0,Station Road,105.5\n1970,4,2,Kaveri Nagar,136.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "split: area_sqft <= 1300.0\nleft: 52.3\nright: 111.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,4,Lake View,94.7\n1940,4,9,Kaveri Nagar,132.9\n1610,3,2,Mango Garden,96.0\n1980,4,3,Station Road,118.7\n1410,2,5,Lake View,95.6\n1780,3,19,Kaveri Nagar,112.8\n750,2,24,Lake View,47.6\n1920,4,12,Mango Garden,111.1\n1190,2,21,Lake View,70.5\n880,1,16,Mango Garden,38.9\n1810,3,0,Station Road,105.5\n1970,4,2,Kaveri Nagar,136.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split: area_sqft <= 1350.0\nleft: 50.3\nright: 100.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1900,4,11,Mango Garden,119.3\n1050,2,18,Kaveri Nagar,77.8\n1520,3,20,Kaveri Nagar,104.0\n810,1,14,Mango Garden,41.8\n1310,3,18,Station Road,66.6\n1390,3,16,Lake View,87.7\n770,2,19,Mango Garden,39.6\n1920,4,8,Kaveri Nagar,132.0\n960,2,17,Station Road,49.4\n600,1,8,Mango Garden,25.8\n1050,2,5,Station Road,59.7\n560,1,18,Lake View,30.6\n1530,3,20,Lake View,89.5\n870,2,10,Lake View,59.8\n770,1,13,Station Road,35.1\n700,1,9,Mango Garden,35.4\n1140,2,24,Lake View,66.6\n1540,3,7,Mango Garden,96.3\n1100,2,18,Mango Garden,65.6\n1450,3,24,Station Road,74.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split: area_sqft <= 1180.0\nleft: 48.4\nright: 92.6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n710,2,6,Mango Garden,46.3\n1330,3,8,Station Road,72.0\n1200,2,18,Lake View,75.3\n920,2,16,Station Road,49.6\n830,2,18,Lake View,52.6\n1230,3,18,Lake View,81.7\n1940,3,24,Lake View,117.9\n1160,2,23,Lake View,63.5\n1610,3,21,Kaveri Nagar,102.7\n890,2,25,Station Road,32.8\n980,2,9,Mango Garden,56.7\n1380,3,13,Lake View,89.9\n810,1,11,Station Road,37.1\n1540,3,1,Mango Garden,91.3\n1960,4,18,Mango Garden,110.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split: area_sqft <= 1250.0\nleft: 54.5\nright: 94.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,21,Lake View,48.0\n610,1,8,Station Road,35.4\n1520,3,11,Station Road,88.9\n1310,2,15,Mango Garden,79.7\n1210,3,12,Lake View,71.5\n1060,2,10,Station Road,54.1\n600,1,9,Lake View,41.1\n1510,3,9,Station Road,86.0\n1700,3,6,Lake View,103.2\n1410,2,21,Kaveri Nagar,86.8\n1670,3,18,Kaveri Nagar,100.9\n1010,2,20,Kaveri Nagar,73.3\n1530,3,15,Lake View,91.4\n820,2,0,Lake View,54.9\n590,1,19,Lake View,35.2\n1610,3,2,Mango Garden,106.0\n1240,2,7,Mango Garden,69.8\n1260,2,4,Station Road,80.9\n1050,2,12,Mango Garden,57.8\n1590,3,11,Kaveri Nagar,103.0\n920,2,18,Lake View,55.0\n1570,3,21,Kaveri Nagar,103.1\n1390,3,3,Kaveri Nagar,99.0\n1740,3,0,Mango Garden,108.6\n630,1,17,Mango Garden,20.6\n830,2,11,Lake View,61.9\n1350,2,14,Mango Garden,78.6\n950,2,7,Kaveri Nagar,71.7\n970,2,10,Lake View,66.9\n1690,3,3,Mango Garden,106.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split: area_sqft <= 925.0\nleft: 42.9\nright: 61.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,14,Station Road,37.9\n530,1,24,Lake View,29.3\n1150,2,13,Lake View,67.4\n970,1,6,Mango Garden,55.3\n530,1,9,Lake View,41.7\n1130,2,22,Station Road,53.9\n670,1,3,Lake View,45.4\n920,2,22,Lake View,50.6\n900,1,1,Station Road,49.6\n1110,2,24,Kaveri Nagar,71.6\n1110,2,21,Station Road,53.6\n1010,2,1,Kaveri Nagar,77.2\n1050,2,12,Lake View,68.2\n670,1,7,Station Road,33.3\n980,2,21,Mango Garden,51.9\n930,2,4,Lake View,63.5\n680,1,1,Kaveri Nagar,55.1\n1000,2,19,Station Road,48.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "split: area_sqft <= 1735.0\nleft: 79.6\nright: 134.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1160,3,18,Station Road,63.6\n1440,3,8,Kaveri Nagar,97.4\n2400,4,8,Mango Garden,139.3\n1730,3,10,Station Road,95.8\n2210,4,10,Mango Garden,136.0\n1340,2,11,Station Road,69.9\n2450,4,3,Station Road,144.2\n2010,4,13,Lake View,125.6\n1040,2,22,Station Road,48.4\n1690,3,8,Kaveri Nagar,114.3\n1560,3,18,Kaveri Nagar,107.5\n1040,2,14,Kaveri Nagar,66.4\n1200,2,16,Station Road,60.2\n2230,4,4,Lake View,146.7\n1010,2,11,Kaveri Nagar,70.1\n2070,4,20,Kaveri Nagar,134.4\n1890,4,17,Kaveri Nagar,117.4\n1710,3,19,Station Road,89.7\n2240,4,8,Kaveri Nagar,146.5\n2480,4,4,Kaveri Nagar,160.9\n1880,4,8,Mango Garden,111.9\n1280,2,18,Mango Garden,72.2\n1740,3,15,Kaveri Nagar,112.8\n1980,4,9,Mango Garden,118.5\n2200,4,0,Lake View,149.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The stump picked the area that cuts the error most; each side predicts its mean price: split: area_sqft <= 1300.0, left: 52.3, right: 111.5."
+    },
+    {
+     "test": 1,
+     "why": "The stump picked the area that cuts the error most; each side predicts its mean price: split: area_sqft <= 1350.0, left: 50.3, right: 100.5."
+    },
+    {
+     "test": 2,
+     "why": "The stump picked the area that cuts the error most; each side predicts its mean price: split: area_sqft <= 1180.0, left: 48.4, right: 92.6."
+    }
+   ],
+   "hints": {
+    "idea": "The fitted tree keeps its questions and leaf values in model.tree_. Node 0 is the root, node 1 its left child, node 2 its right child.",
+    "approach": "t = model.tree_.threshold[0]; model.tree_.value[1][0][0] is the left leaf's mean price.",
+    "outline": "fit; print the threshold and the two leaf values with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the stump on area_sqft only.",
+     "Read the threshold of node 0.",
+     "Read the values of nodes 1 and 2.",
+     "Print the three numbers."
+    ],
+    "why": "The threshold is always halfway between two neighbouring areas in the data (for example 1105.0 between 1100 and 1110). For a regression tree, value is the mean of the training prices in that node."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = DecisionTreeRegressor(max_depth=1, random_state=0)\nmodel.fit(X, y)\ntree = model.tree_\nprint(f\"split: area_sqft <= {tree.threshold[0]:.1f}\")\nprint(f\"left: {tree.value[1][0][0]:.1f}\")\nprint(f\"right: {tree.value[2][0][0]:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\n# fit a stump and print its threshold and the two leaf values\n"
+   },
+   "mistake": {
+    "text": "Reading model.tree_.value[0] as a leaf.",
+    "why": "Node 0 is the root; its value is the mean of all prices. The leaves of a stump are nodes 1 and 2."
+   }
+  },
+  {
+   "id": "ml-9-4-q5",
+   "display": "9.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Search every split",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFind the best first question on area_sqft yourself. The candidate thresholds are the midpoints between neighbouring different areas: u = np.unique(x), candidates (u[:-1] + u[1:]) / 2. For each one work out the split MSE: (n_left * MSE of the left prices + n_right * MSE of the right prices) / n, where MSE of a group = mean((price - group mean) ** 2).\nPrint candidates: <how many>, best threshold: <the one with the lowest split MSE, 1 decimal> and split MSE: <its value, 2 decimals>. Then fit DecisionTreeRegressor(max_depth=1, random_state=0) on flats[[\"area_sqft\"]] and print same as scikit-learn: yes if its tree_.threshold[0] equals your best threshold, else no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1660,4,22,Mango Garden,98.8\n1050,2,13,Kaveri Nagar,73.4\n1410,2,18,Station Road,68.7\n1030,2,11,Mango Garden,61.0\n1240,2,2,Station Road,69.1\n1280,3,17,Lake View,82.6\n1430,3,22,Kaveri Nagar,95.6\n1660,3,3,Kaveri Nagar,112.5\n1170,2,10,Mango Garden,70.7\n830,1,7,Kaveri Nagar,63.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "candidates: 8\nbest threshold: 1420.0\nsplit MSE: 45.63\nsame as scikit-learn: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1660,4,22,Mango Garden,98.8\n1050,2,13,Kaveri Nagar,73.4\n1410,2,18,Station Road,68.7\n1030,2,11,Mango Garden,61.0\n1240,2,2,Station Road,69.1\n1280,3,17,Lake View,82.6\n1430,3,22,Kaveri Nagar,95.6\n1660,3,3,Kaveri Nagar,112.5\n1170,2,10,Mango Garden,70.7\n830,1,7,Kaveri Nagar,63.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "candidates: 12\nbest threshold: 1370.0\nsplit MSE: 176.34\nsame as scikit-learn: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,20,Kaveri Nagar,72.9\n730,1,16,Station Road,28.1\n2000,4,1,Station Road,121.2\n1720,3,8,Station Road,94.9\n1620,3,6,Mango Garden,95.4\n930,2,19,Mango Garden,50.6\n990,2,20,Station Road,51.9\n1610,3,0,Lake View,106.5\n1620,3,11,Mango Garden,97.7\n580,1,12,Station Road,27.6\n1900,4,14,Lake View,127.3\n1510,3,1,Kaveri Nagar,104.6\n1790,3,20,Station Road,99.8\n1030,2,13,Station Road,47.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "candidates: 11\nbest threshold: 1415.0\nsplit MSE: 141.13\nsame as scikit-learn: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n940,2,21,Lake View,55.9\n1600,3,18,Kaveri Nagar,110.5\n900,2,0,Kaveri Nagar,65.8\n1050,2,1,Kaveri Nagar,75.6\n610,2,22,Kaveri Nagar,39.8\n630,2,5,Station Road,39.4\n1890,3,17,Mango Garden,109.7\n1400,3,21,Mango Garden,71.7\n1430,3,18,Lake View,94.1\n1880,3,11,Kaveri Nagar,124.0\n840,2,14,Lake View,58.5\n820,1,14,Kaveri Nagar,55.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "candidates: 18\nbest threshold: 1365.0\nsplit MSE: 145.48\nsame as scikit-learn: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,8,Lake View,71.3\n1500,3,12,Mango Garden,79.4\n800,2,18,Kaveri Nagar,61.6\n1310,3,25,Lake View,76.2\n1300,2,23,Lake View,70.2\n1730,4,8,Station Road,105.4\n1160,2,23,Lake View,74.8\n1670,3,4,Lake View,109.8\n1080,2,25,Lake View,56.0\n1020,2,8,Station Road,51.8\n1590,3,12,Mango Garden,99.7\n1090,2,14,Kaveri Nagar,84.3\n1420,3,5,Kaveri Nagar,99.2\n780,2,25,Station Road,36.7\n950,2,25,Kaveri Nagar,59.1\n910,1,19,Kaveri Nagar,52.1\n1500,3,1,Kaveri Nagar,108.3\n1710,3,16,Station Road,84.3\n1270,3,6,Station Road,75.4\n850,1,2,Kaveri Nagar,57.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "candidates: 14\nbest threshold: 1020.0\nsplit MSE: 75.18\nsame as scikit-learn: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1220,2,24,Lake View,71.4\n910,2,16,Lake View,63.2\n820,1,3,Mango Garden,50.0\n1090,2,14,Kaveri Nagar,69.3\n940,1,21,Mango Garden,50.4\n1340,3,3,Lake View,91.7\n900,2,25,Kaveri Nagar,58.7\n1280,2,23,Station Road,67.1\n740,2,0,Kaveri Nagar,55.2\n840,1,22,Lake View,49.1\n640,1,12,Station Road,31.8\n630,1,12,Kaveri Nagar,42.0\n640,1,11,Kaveri Nagar,43.1\n1310,3,6,Mango Garden,76.0\n950,2,16,Lake View,52.1\n1290,3,24,Kaveri Nagar,85.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "candidates: 23\nbest threshold: 1320.0\nsplit MSE: 130.35\nsame as scikit-learn: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,10,Lake View,64.0\n990,2,23,Station Road,48.4\n1360,3,3,Mango Garden,87.8\n1870,3,9,Mango Garden,112.0\n860,1,22,Mango Garden,38.0\n940,2,21,Kaveri Nagar,60.8\n1120,2,20,Mango Garden,56.1\n630,1,14,Kaveri Nagar,43.7\n920,2,9,Lake View,63.3\n1070,2,23,Mango Garden,49.8\n610,1,23,Mango Garden,34.3\n1710,3,17,Kaveri Nagar,112.0\n580,1,13,Kaveri Nagar,42.9\n1780,3,2,Station Road,104.1\n1900,4,22,Lake View,117.4\n810,1,18,Mango Garden,33.7\n1370,3,5,Station Road,89.3\n640,2,15,Kaveri Nagar,48.7\n1170,3,19,Mango Garden,66.0\n1990,4,16,Station Road,114.5\n1430,3,0,Lake View,95.6\n1860,3,12,Mango Garden,112.0\n1870,3,15,Kaveri Nagar,124.1\n1060,2,9,Mango Garden,64.3\n1280,2,20,Station Road,65.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every midpoint is tried and the one with the lowest leftover error wins; scikit-learn's stump finds the same one: candidates: 8, best threshold: 1420.0, split MSE: 45.63, same as scikit-learn: yes."
+    },
+    {
+     "test": 1,
+     "why": "Every midpoint is tried and the one with the lowest leftover error wins; scikit-learn's stump finds the same one: candidates: 12, best threshold: 1370.0, split MSE: 176.34, same as scikit-learn: yes."
+    },
+    {
+     "test": 2,
+     "why": "Every midpoint is tried and the one with the lowest leftover error wins; scikit-learn's stump finds the same one: candidates: 11, best threshold: 1415.0, split MSE: 141.13, same as scikit-learn: yes."
+    }
+   ],
+   "hints": {
+    "idea": "A tree is greedy: at each node it simply tries every possible question and keeps the one that lowers the squared error most.",
+    "approach": "Loop over the candidates; left = x <= t; compute the weighted MSE; keep the lowest with a strict <.",
+    "outline": "u = np.unique(x); cands = (u[:-1] + u[1:]) / 2; best loop; print; fit the stump; compare thresholds with abs(a - b) < 1e-6."
+   },
+   "tutorial": {
+    "steps": [
+     "Sort the different areas with np.unique.",
+     "Make the midpoints between neighbours.",
+     "For each midpoint split the prices and work out the weighted MSE.",
+     "Keep the threshold with the lowest value and print it.",
+     "Fit a stump and compare its threshold with yours."
+    ],
+    "why": "With n different areas there are n - 1 candidates, and each needs a pass over the rows: O(n ** 2) here, O(n log n) in scikit-learn, which sorts once and updates the sums as it walks. Doing it once by hand shows there is no magic in fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy()\ny = flats[\"price_lakh\"].to_numpy()\n\n\ndef mse(v):\n    return np.mean((v - v.mean()) ** 2)\n\n\nu = np.unique(x)\ncands = (u[:-1] + u[1:]) / 2\nbest_t, best = None, float(\"inf\")\nfor t in cands:\n    left = x <= t\n    split = (left.sum() * mse(y[left]) + (~left).sum() * mse(y[~left])) / len(y)\n    if split < best:\n        best_t, best = t, split\nprint(\"candidates:\", len(cands))\nprint(f\"best threshold: {best_t:.1f}\")\nprint(f\"split MSE: {best:.2f}\")\nstump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(flats[[\"area_sqft\"]], y)\nsame = abs(stump.tree_.threshold[0] - best_t) < 1e-6\nprint(\"same as scikit-learn:\", \"yes\" if same else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy()\ny = flats[\"price_lakh\"].to_numpy()\n# try every midpoint, keep the one with the lowest split MSE, then compare with a stump\n"
+   },
+   "mistake": {
+    "text": "Using the areas themselves as thresholds.",
+    "why": "Any threshold between two neighbouring areas gives the same split; the midpoint is the convention scikit-learn uses, so use it to compare."
+   }
+  },
+  {
+   "id": "ml-9-4-q6",
+   "display": "9.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Bigger leaves, smoother steps",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh, split with train_test_split(X, y, test_size=0.3, random_state=0).\nFor each min_samples_leaf in 1, 2, 5, 10, 20 (in this order) fit DecisionTreeRegressor(min_samples_leaf=<m>, random_state=0) on the training rows (no max_depth) and print min_samples_leaf = <m>: <leaves> leaves, test RMSE <RMSE on the test rows, 2 decimals>, where RMSE = sqrt(mean((prediction - price) ** 2)). Then print best: <the m with the lowest test RMSE>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1010,2,2,Kaveri Nagar,77.9\n570,1,2,Lake View,48.1\n1200,2,21,Kaveri Nagar,75.6\n880,2,4,Kaveri Nagar,57.7\n670,1,18,Kaveri Nagar,44.1\n1670,3,14,Station Road,98.5\n1460,3,1,Mango Garden,91.3\n610,1,4,Station Road,30.9\n1980,4,1,Station Road,120.8\n820,1,1,Kaveri Nagar,62.8\n1230,2,8,Kaveri Nagar,83.0\n1390,3,1,Lake View,98.0\n1240,2,9,Lake View,74.8\n1250,2,15,Mango Garden,73.9\n1630,3,19,Kaveri Nagar,101.7\n680,2,17,Kaveri Nagar,45.1\n1690,3,25,Mango Garden,94.0\n1820,3,2,Mango Garden,119.0\n1140,2,6,Kaveri Nagar,76.2\n1480,3,22,Lake View,92.9\n1280,2,19,Kaveri Nagar,77.4\n1340,3,0,Station Road,88.3\n1960,4,17,Mango Garden,110.5\n1130,2,23,Mango Garden,61.7\n1240,2,25,Lake View,80.7\n1160,2,10,Lake View,77.2\n1890,4,9,Kaveri Nagar,126.2\n660,1,9,Station Road,35.8\n1700,3,21,Kaveri Nagar,99.4\n1610,3,17,Kaveri Nagar,109.6\n1170,2,13,Kaveri Nagar,77.7\n660,2,8,Kaveri Nagar,49.8\n630,1,23,Mango Garden,20.7\n1250,2,6,Lake View,80.2\n1800,3,14,Station Road,96.7\n650,1,0,Kaveri Nagar,60.7\n1390,2,6,Mango Garden,82.8\n1870,3,23,Station Road,101.9\n1570,3,13,Kaveri Nagar,111.1\n1180,3,13,Mango Garden,73.1\n1530,3,11,Station Road,89.0\n1120,2,1,Kaveri Nagar,81.1\n1290,3,7,Kaveri Nagar,96.5\n1190,2,15,Station Road,66.2\n1690,3,21,Mango Garden,102.7\n660,2,9,Mango Garden,35.0\n1700,4,4,Lake View,119.0\n720,1,20,Kaveri Nagar,52.4\n1930,3,3,Station Road,115.7\n1690,3,23,Kaveri Nagar,107.1\n1250,3,21,Kaveri Nagar,77.8\n1930,4,17,Station Road,100.5\n1010,2,14,Kaveri Nagar,75.7\n970,2,15,Mango Garden,54.3\n940,2,22,Station Road,46.8\n990,2,12,Station Road,50.7\n1820,3,25,Kaveri Nagar,115.7\n1830,4,17,Lake View,119.2\n770,2,23,Kaveri Nagar,60.8\n1470,3,16,Station Road,77.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "min_samples_leaf = 1: 42 leaves, test RMSE 15.26\nmin_samples_leaf = 2: 19 leaves, test RMSE 13.31\nmin_samples_leaf = 5: 7 leaves, test RMSE 10.55\nmin_samples_leaf = 10: 3 leaves, test RMSE 11.64\nmin_samples_leaf = 20: 2 leaves, test RMSE 16.09\nbest: 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1010,2,2,Kaveri Nagar,77.9\n570,1,2,Lake View,48.1\n1200,2,21,Kaveri Nagar,75.6\n880,2,4,Kaveri Nagar,57.7\n670,1,18,Kaveri Nagar,44.1\n1670,3,14,Station Road,98.5\n1460,3,1,Mango Garden,91.3\n610,1,4,Station Road,30.9\n1980,4,1,Station Road,120.8\n820,1,1,Kaveri Nagar,62.8\n1230,2,8,Kaveri Nagar,83.0\n1390,3,1,Lake View,98.0\n1240,2,9,Lake View,74.8\n1250,2,15,Mango Garden,73.9\n1630,3,19,Kaveri Nagar,101.7\n680,2,17,Kaveri Nagar,45.1\n1690,3,25,Mango Garden,94.0\n1820,3,2,Mango Garden,119.0\n1140,2,6,Kaveri Nagar,76.2\n1480,3,22,Lake View,92.9\n1280,2,19,Kaveri Nagar,77.4\n1340,3,0,Station Road,88.3\n1960,4,17,Mango Garden,110.5\n1130,2,23,Mango Garden,61.7\n1240,2,25,Lake View,80.7\n1160,2,10,Lake View,77.2\n1890,4,9,Kaveri Nagar,126.2\n660,1,9,Station Road,35.8\n1700,3,21,Kaveri Nagar,99.4\n1610,3,17,Kaveri Nagar,109.6\n1170,2,13,Kaveri Nagar,77.7\n660,2,8,Kaveri Nagar,49.8\n630,1,23,Mango Garden,20.7\n1250,2,6,Lake View,80.2\n1800,3,14,Station Road,96.7\n650,1,0,Kaveri Nagar,60.7\n1390,2,6,Mango Garden,82.8\n1870,3,23,Station Road,101.9\n1570,3,13,Kaveri Nagar,111.1\n1180,3,13,Mango Garden,73.1\n1530,3,11,Station Road,89.0\n1120,2,1,Kaveri Nagar,81.1\n1290,3,7,Kaveri Nagar,96.5\n1190,2,15,Station Road,66.2\n1690,3,21,Mango Garden,102.7\n660,2,9,Mango Garden,35.0\n1700,4,4,Lake View,119.0\n720,1,20,Kaveri Nagar,52.4\n1930,3,3,Station Road,115.7\n1690,3,23,Kaveri Nagar,107.1\n1250,3,21,Kaveri Nagar,77.8\n1930,4,17,Station Road,100.5\n1010,2,14,Kaveri Nagar,75.7\n970,2,15,Mango Garden,54.3\n940,2,22,Station Road,46.8\n990,2,12,Station Road,50.7\n1820,3,25,Kaveri Nagar,115.7\n1830,4,17,Lake View,119.2\n770,2,23,Kaveri Nagar,60.8\n1470,3,16,Station Road,77.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "min_samples_leaf = 1: 56 leaves, test RMSE 9.97\nmin_samples_leaf = 2: 24 leaves, test RMSE 12.19\nmin_samples_leaf = 5: 10 leaves, test RMSE 9.29\nmin_samples_leaf = 10: 4 leaves, test RMSE 10.99\nmin_samples_leaf = 20: 2 leaves, test RMSE 14.54\nbest: 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1130,2,7,Mango Garden,62.1\n860,1,22,Station Road,35.3\n980,2,16,Lake View,57.5\n1980,4,2,Mango Garden,122.0\n1510,3,14,Mango Garden,96.6\n1110,2,25,Kaveri Nagar,73.3\n950,2,25,Kaveri Nagar,56.3\n1920,4,8,Kaveri Nagar,133.7\n770,2,15,Station Road,36.6\n660,1,0,Kaveri Nagar,53.5\n1060,2,5,Lake View,72.1\n740,1,21,Mango Garden,36.5\n1220,3,22,Lake View,78.3\n1000,2,7,Kaveri Nagar,69.8\n1970,4,8,Mango Garden,127.8\n1210,2,5,Station Road,68.1\n620,1,16,Mango Garden,33.9\n580,1,25,Lake View,28.2\n1740,4,24,Mango Garden,98.2\n1870,4,18,Station Road,109.1\n1450,3,22,Station Road,77.5\n670,1,16,Station Road,26.3\n1610,3,12,Station Road,87.7\n1270,3,5,Kaveri Nagar,94.2\n1070,2,2,Lake View,71.4\n1840,3,22,Station Road,94.6\n1010,2,25,Kaveri Nagar,68.3\n1470,3,8,Mango Garden,91.0\n1630,3,13,Station Road,87.0\n1700,3,21,Kaveri Nagar,105.9\n1010,2,15,Lake View,60.4\n1210,3,1,Kaveri Nagar,90.7\n870,1,21,Kaveri Nagar,53.3\n780,2,0,Mango Garden,53.9\n1070,2,7,Mango Garden,61.2\n1770,3,5,Mango Garden,106.4\n1480,3,1,Station Road,91.2\n1830,4,21,Mango Garden,95.1\n1570,3,9,Lake View,95.9\n950,2,13,Lake View,59.4\n670,1,13,Kaveri Nagar,43.4\n1230,3,25,Kaveri Nagar,81.3\n1270,3,19,Kaveri Nagar,86.4\n1550,3,12,Lake View,102.7\n1830,3,10,Station Road,99.5\n1690,4,13,Mango Garden,104.2\n1660,3,18,Station Road,90.1\n720,1,17,Kaveri Nagar,43.8\n1100,2,24,Station Road,50.5\n1680,3,0,Kaveri Nagar,113.8\n780,2,23,Station Road,42.1\n1810,4,14,Station Road,108.8\n1410,3,4,Kaveri Nagar,100.8\n850,2,4,Mango Garden,57.9\n1730,3,0,Lake View,119.8\n1300,2,22,Mango Garden,69.8\n1800,3,13,Mango Garden,105.2\n1990,4,10,Station Road,118.5\n1070,2,7,Lake View,66.4\n570,1,18,Mango Garden,29.2\n1670,3,7,Mango Garden,100.6\n1480,3,7,Station Road,86.9\n870,1,13,Mango Garden,45.6\n660,2,5,Station Road,35.2\n580,1,17,Station Road,26.7\n1560,3,25,Lake View,93.4\n1820,3,11,Mango Garden,112.8\n1030,2,1,Mango Garden,70.0\n1580,3,11,Lake View,102.0\n1920,4,8,Mango Garden,115.3\n930,2,0,Kaveri Nagar,72.8\n750,1,5,Kaveri Nagar,61.9\n1140,3,20,Kaveri Nagar,76.8\n670,1,24,Kaveri Nagar,40.5\n1340,2,18,Mango Garden,79.8\n1500,3,6,Kaveri Nagar,104.6\n710,2,21,Mango Garden,35.5\n1090,2,11,Mango Garden,62.0\n2000,4,13,Station Road,118.3\n1170,3,22,Lake View,75.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "min_samples_leaf = 1: 34 leaves, test RMSE 16.17\nmin_samples_leaf = 2: 15 leaves, test RMSE 12.96\nmin_samples_leaf = 5: 5 leaves, test RMSE 12.28\nmin_samples_leaf = 10: 3 leaves, test RMSE 14.58\nmin_samples_leaf = 20: 1 leaves, test RMSE 33.66\nbest: 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,6,Station Road,69.3\n590,1,21,Kaveri Nagar,34.7\n610,1,7,Lake View,41.6\n1650,3,21,Mango Garden,100.1\n1860,3,1,Kaveri Nagar,116.5\n1060,2,16,Lake View,68.9\n1300,2,1,Mango Garden,58.3\n1570,3,22,Kaveri Nagar,103.0\n1580,3,17,Kaveri Nagar,113.8\n1190,2,16,Mango Garden,62.2\n1710,3,23,Kaveri Nagar,96.8\n710,2,12,Station Road,35.9\n940,2,12,Kaveri Nagar,57.4\n1960,4,14,Mango Garden,128.0\n1450,3,12,Lake View,83.5\n1340,3,24,Lake View,93.2\n1460,3,13,Lake View,87.8\n1710,3,15,Kaveri Nagar,91.1\n1090,2,19,Lake View,59.4\n1450,3,21,Station Road,74.4\n880,2,23,Kaveri Nagar,64.7\n1240,2,9,Mango Garden,78.0\n1380,2,13,Lake View,87.1\n1180,2,21,Kaveri Nagar,80.4\n1740,4,10,Mango Garden,104.8\n1890,4,6,Lake View,131.1\n1110,2,17,Station Road,55.7\n950,2,4,Kaveri Nagar,65.4\n1250,3,13,Kaveri Nagar,82.9\n1360,2,4,Lake View,95.6\n2000,4,7,Mango Garden,135.8\n1320,2,9,Kaveri Nagar,85.6\n840,2,25,Mango Garden,49.3\n1630,3,6,Mango Garden,95.6\n950,2,17,Station Road,37.0\n1130,2,25,Station Road,50.7\n1870,3,23,Kaveri Nagar,126.5\n730,2,8,Lake View,49.0\n960,2,14,Mango Garden,40.2\n1730,3,22,Mango Garden,91.1\n1830,4,1,Lake View,135.5\n790,2,24,Lake View,42.5\n1870,4,18,Station Road,114.9\n1560,3,20,Kaveri Nagar,105.0\n1290,2,2,Station Road,83.2\n1630,3,9,Kaveri Nagar,106.2\n1120,2,1,Lake View,78.0\n1280,2,4,Kaveri Nagar,78.8\n1840,3,0,Lake View,101.3\n1080,2,18,Lake View,67.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "min_samples_leaf = 1: 69 leaves, test RMSE 11.72\nmin_samples_leaf = 2: 31 leaves, test RMSE 12.14\nmin_samples_leaf = 5: 11 leaves, test RMSE 11.89\nmin_samples_leaf = 10: 5 leaves, test RMSE 11.10\nmin_samples_leaf = 20: 2 leaves, test RMSE 18.64\nbest: 10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1410,2,9,Lake View,90.0\n930,2,12,Lake View,58.8\n1600,3,19,Mango Garden,89.5\n1000,2,5,Kaveri Nagar,67.3\n1650,3,10,Lake View,100.0\n740,2,11,Mango Garden,41.0\n860,2,19,Lake View,52.9\n1470,3,14,Kaveri Nagar,100.5\n1990,4,14,Station Road,112.6\n1610,3,21,Mango Garden,87.3\n1630,3,1,Lake View,104.0\n700,1,4,Lake View,43.8\n690,2,15,Mango Garden,38.0\n820,1,15,Lake View,47.6\n900,2,10,Lake View,53.5\n1680,4,0,Lake View,117.6\n1310,3,12,Station Road,67.2\n1650,3,8,Station Road,98.9\n1800,3,2,Station Road,110.6\n1000,2,9,Lake View,65.3\n810,2,22,Station Road,40.9\n1890,4,19,Station Road,108.1\n1000,2,12,Mango Garden,62.0\n1810,3,1,Lake View,116.7\n830,2,16,Lake View,51.2\n1830,4,21,Mango Garden,107.2\n1390,2,12,Lake View,82.9\n850,2,15,Kaveri Nagar,63.8\n1460,3,24,Kaveri Nagar,88.5\n940,2,18,Kaveri Nagar,71.8\n1360,2,9,Kaveri Nagar,94.1\n1530,3,15,Lake View,93.1\n710,1,15,Station Road,32.2\n1960,4,17,Kaveri Nagar,125.3\n1110,2,18,Kaveri Nagar,72.1\n1900,4,17,Kaveri Nagar,124.4\n1250,2,20,Mango Garden,62.2\n580,1,2,Mango Garden,34.7\n920,2,9,Station Road,58.4\n1150,2,11,Mango Garden,56.3\n1570,3,24,Lake View,97.9\n830,2,16,Mango Garden,46.1\n1330,3,9,Station Road,81.3\n820,1,14,Station Road,39.4\n1270,3,19,Lake View,86.4\n570,1,1,Mango Garden,32.7\n1750,3,23,Station Road,90.6\n1330,3,1,Station Road,85.9\n1310,3,16,Kaveri Nagar,100.5\n710,1,6,Lake View,42.8\n1160,2,1,Kaveri Nagar,85.6\n1480,3,17,Kaveri Nagar,100.8\n1130,2,20,Lake View,63.4\n1310,2,5,Mango Garden,73.9\n610,1,21,Station Road,19.5\n1240,2,4,Lake View,80.0\n1090,2,23,Lake View,60.8\n1330,3,5,Mango Garden,85.9\n1150,2,4,Kaveri Nagar,84.7\n1820,3,8,Lake View,115.2\n1770,3,11,Mango Garden,105.2\n780,1,17,Kaveri Nagar,56.9\n1230,3,12,Mango Garden,79.3\n1740,3,17,Mango Garden,100.4\n1260,3,8,Kaveri Nagar,96.6\n1180,2,23,Kaveri Nagar,76.8\n860,2,19,Station Road,40.4\n940,2,18,Kaveri Nagar,62.7\n930,2,10,Station Road,56.2\n1950,3,16,Station Road,111.3\n1310,2,12,Lake View,79.9\n750,2,3,Mango Garden,41.2\n1040,2,3,Lake View,72.6\n920,2,11,Station Road,48.5\n1620,3,25,Lake View,95.9\n1660,3,24,Station Road,85.9\n1270,2,19,Station Road,61.0\n850,2,20,Lake View,48.7\n1290,2,2,Lake View,87.2\n1460,3,23,Station Road,73.4\n1240,3,5,Kaveri Nagar,86.3\n720,1,0,Station Road,43.7\n770,2,17,Kaveri Nagar,46.0\n1140,2,12,Lake View,75.7\n1720,3,6,Kaveri Nagar,119.8\n1570,3,3,Mango Garden,100.1\n780,2,12,Station Road,43.2\n1580,3,4,Mango Garden,94.5\n1780,4,14,Station Road,96.1\n1500,3,0,Lake View,102.0\n1560,3,23,Kaveri Nagar,98.7\n1780,3,20,Lake View,106.3\n830,1,10,Station Road,41.0\n1800,3,1,Lake View,120.3\n1990,4,1,Lake View,135.9\n1630,3,0,Station Road,94.1\n1460,3,5,Kaveri Nagar,109.8\n1200,2,23,Lake View,74.7\n780,2,24,Kaveri Nagar,52.9\n1930,4,11,Station Road,115.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "min_samples_leaf = 1: 48 leaves, test RMSE 14.48\nmin_samples_leaf = 2: 21 leaves, test RMSE 9.43\nmin_samples_leaf = 5: 8 leaves, test RMSE 10.88\nmin_samples_leaf = 10: 4 leaves, test RMSE 13.38\nmin_samples_leaf = 20: 2 leaves, test RMSE 19.95\nbest: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1140,2,4,Station Road,62.9\n1910,4,21,Lake View,117.3\n740,1,4,Station Road,38.0\n1650,3,2,Mango Garden,101.1\n2000,4,0,Mango Garden,126.7\n1290,2,3,Station Road,71.1\n940,2,21,Mango Garden,46.3\n990,2,5,Kaveri Nagar,71.6\n1660,3,4,Kaveri Nagar,116.3\n1210,2,8,Mango Garden,71.1\n1950,4,18,Station Road,111.2\n1980,4,3,Mango Garden,125.7\n1310,3,17,Station Road,70.0\n1400,3,1,Lake View,95.8\n950,2,17,Lake View,61.0\n970,2,15,Mango Garden,53.4\n1950,4,11,Mango Garden,115.0\n1620,3,20,Station Road,87.1\n1180,3,17,Kaveri Nagar,80.6\n1660,3,8,Mango Garden,96.1\n1380,3,16,Mango Garden,83.3\n1270,2,0,Mango Garden,77.0\n1550,3,25,Lake View,93.8\n1250,2,22,Station Road,57.2\n1300,2,12,Station Road,65.2\n1060,2,15,Kaveri Nagar,72.9\n820,1,22,Mango Garden,36.2\n1780,3,22,Lake View,108.1\n1380,2,21,Lake View,85.0\n1830,3,8,Mango Garden,109.8\n1950,3,10,Lake View,120.9\n1810,4,19,Station Road,104.9\n740,2,4,Lake View,54.4\n600,1,23,Station Road,18.1\n1710,3,9,Mango Garden,101.4\n1200,2,15,Kaveri Nagar,79.1\n1070,2,0,Kaveri Nagar,78.9\n550,1,13,Lake View,33.6\n1700,3,1,Station Road,98.5\n1040,2,9,Kaveri Nagar,74.2\n1460,2,0,Station Road,83.9\n1560,3,8,Station Road,88.9\n1510,3,21,Kaveri Nagar,97.2\n1870,4,17,Kaveri Nagar,125.7\n1380,2,10,Mango Garden,77.0\n1560,3,4,Kaveri Nagar,107.7\n1860,4,4,Lake View,124.5\n820,1,15,Kaveri Nagar,51.3\n960,2,9,Station Road,51.7\n1620,4,18,Lake View,106.7\n1780,3,10,Station Road,96.9\n1830,4,22,Lake View,115.9\n1430,2,5,Lake View,89.6\n1800,3,7,Mango Garden,106.8\n920,2,17,Lake View,57.9\n740,1,22,Station Road,27.4\n1460,2,15,Lake View,92.5\n1580,3,15,Kaveri Nagar,105.2\n1940,4,10,Lake View,124.7\n1460,3,1,Mango Garden,95.2\n1460,3,3,Lake View,101.2\n900,2,22,Kaveri Nagar,57.7\n610,1,9,Station Road,30.9\n1790,3,21,Lake View,104.3\n760,2,15,Kaveri Nagar,51.3\n1550,3,14,Lake View,98.7\n1160,3,16,Mango Garden,66.1\n1410,2,1,Kaveri Nagar,100.1\n1450,3,23,Station Road,78.6\n1900,4,9,Station Road,108.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "min_samples_leaf = 1: 63 leaves, test RMSE 12.16\nmin_samples_leaf = 2: 27 leaves, test RMSE 12.55\nmin_samples_leaf = 5: 10 leaves, test RMSE 11.53\nmin_samples_leaf = 10: 4 leaves, test RMSE 14.97\nmin_samples_leaf = 20: 3 leaves, test RMSE 13.09\nbest: 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,2,19,Station Road,33.2\n620,2,25,Station Road,20.5\n1020,2,8,Station Road,55.3\n1570,3,15,Station Road,79.7\n740,2,2,Kaveri Nagar,59.0\n1170,2,24,Station Road,56.7\n1130,2,21,Station Road,54.6\n1380,2,17,Lake View,81.5\n1820,4,3,Kaveri Nagar,126.7\n1080,2,11,Kaveri Nagar,81.7\n1640,3,17,Kaveri Nagar,115.2\n610,1,8,Kaveri Nagar,43.5\n600,1,15,Station Road,13.5\n1660,3,19,Kaveri Nagar,105.9\n830,1,12,Station Road,38.6\n1140,2,10,Kaveri Nagar,76.0\n1990,4,17,Station Road,111.4\n1080,2,19,Mango Garden,57.5\n1320,2,4,Station Road,66.5\n1250,2,3,Station Road,75.9\n1610,3,5,Kaveri Nagar,110.1\n1620,3,7,Mango Garden,98.2\n1050,2,0,Mango Garden,62.6\n1760,3,8,Kaveri Nagar,118.7\n1420,2,22,Lake View,90.4\n1070,2,21,Lake View,65.4\n1250,3,17,Mango Garden,72.6\n1270,3,25,Kaveri Nagar,76.8\n570,1,3,Mango Garden,34.2\n1360,2,12,Station Road,58.8\n1550,3,4,Station Road,89.6\n1880,4,9,Mango Garden,111.7\n1400,3,9,Lake View,93.2\n1760,3,12,Station Road,100.1\n1310,2,16,Station Road,73.9\n830,2,7,Kaveri Nagar,67.2\n1150,2,24,Mango Garden,61.9\n1130,2,13,Lake View,65.1\n1940,4,19,Kaveri Nagar,123.6\n1020,2,20,Mango Garden,57.5\n880,2,5,Mango Garden,48.6\n1710,3,12,Kaveri Nagar,106.5\n940,2,24,Lake View,52.5\n1880,4,13,Mango Garden,109.6\n1040,2,5,Station Road,61.2\n1470,3,10,Lake View,93.5\n1000,2,18,Station Road,45.8\n710,1,25,Kaveri Nagar,45.0\n920,2,10,Lake View,62.9\n890,2,1,Station Road,50.0\n1900,4,5,Station Road,118.0\n1480,3,9,Lake View,103.4\n1690,3,10,Kaveri Nagar,110.7\n800,2,5,Kaveri Nagar,52.3\n830,2,14,Kaveri Nagar,71.1\n1600,3,20,Kaveri Nagar,98.4\n1250,3,21,Kaveri Nagar,84.1\n1470,3,18,Lake View,88.0\n1120,2,13,Mango Garden,59.9\n1520,3,7,Lake View,105.3\n1600,3,10,Lake View,101.6\n1150,2,23,Lake View,69.5\n970,2,3,Lake View,82.1\n1870,3,7,Mango Garden,109.4\n820,2,11,Lake View,54.9\n1050,2,24,Kaveri Nagar,61.8\n920,2,17,Lake View,57.0\n680,2,15,Lake View,43.4\n940,1,23,Station Road,37.0\n1420,3,2,Kaveri Nagar,101.6\n1340,3,23,Mango Garden,68.0\n1000,2,17,Lake View,56.0\n1360,2,0,Lake View,94.4\n650,1,18,Lake View,30.9\n640,2,4,Mango Garden,33.9\n1210,2,7,Station Road,58.3\n1620,3,16,Lake View,106.1\n940,2,12,Kaveri Nagar,65.8\n570,1,8,Kaveri Nagar,42.7\n570,1,20,Station Road,16.0\n850,2,6,Lake View,56.3\n730,1,17,Mango Garden,30.1\n1310,2,3,Lake View,84.4\n1020,2,1,Mango Garden,71.5\n890,2,7,Mango Garden,49.8\n1900,3,13,Lake View,118.7\n1190,2,1,Mango Garden,87.9\n1960,4,11,Lake View,115.7\n940,2,14,Mango Garden,57.6\n1110,2,0,Station Road,61.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Bigger leaves average more flats, so fewer, smoother steps: 1: 42 leaves at m = 1, 2 leaves at m = 20; best: 5."
+    },
+    {
+     "test": 1,
+     "why": "Bigger leaves average more flats, so fewer, smoother steps: 1: 56 leaves at m = 1, 2 leaves at m = 20; best: 5."
+    },
+    {
+     "test": 2,
+     "why": "Bigger leaves average more flats, so fewer, smoother steps: 1: 34 leaves at m = 1, 1 leaves at m = 20; best: 5."
+    }
+   ],
+   "hints": {
+    "idea": "min_samples_leaf is the fewest training rows a leaf may hold. A leaf with 1 flat copies that flat's noise; a leaf with 20 averages it away, but may blur real differences.",
+    "approach": "Loop over the five values; fit a fresh tree each time; get_n_leaves() and the test RMSE; keep the best with a strict <.",
+    "outline": "for m in [1, 2, 5, 10, 20]: fit; leaves; r = np.sqrt(np.mean((model.predict(X_test) - y_test) ** 2)); print; keep best."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Loop over the five leaf sizes.",
+     "Fit a tree with that min_samples_leaf on the training rows.",
+     "Print its number of leaves and its test RMSE.",
+     "Print the leaf size with the lowest test RMSE."
+    ],
+    "why": "For regression, min_samples_leaf is often a better knob than max_depth: every prediction is then an average of at least m prices, which steadies it. In a real project choose it on validation rows (or with cross-validation, Chapter 11), not on test rows; here the test rows only show the effect."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nbest_m, best = None, float(\"inf\")\nfor m in [1, 2, 5, 10, 20]:\n    model = DecisionTreeRegressor(min_samples_leaf=m, random_state=0)\n    model.fit(X_train, y_train)\n    r = np.sqrt(np.mean((model.predict(X_test) - y_test) ** 2))\n    print(f\"min_samples_leaf = {m}: {model.get_n_leaves()} leaves, test RMSE {r:.2f}\")\n    if r < best:\n        best_m, best = m, r\nprint(\"best:\", best_m)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nfor m in [1, 2, 5, 10, 20]:\n    # fit a tree with this min_samples_leaf and print its leaves and test RMSE\n    pass\n"
+   },
+   "mistake": {
+    "text": "Judging leaf size by the training RMSE.",
+    "why": "With min_samples_leaf = 1 the training RMSE is close to 0, because each flat predicts itself. Only held-out rows show which leaf size works."
+   }
+  },
+  {
+   "id": "ml-9-4-q7",
+   "display": "9.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Beyond the biggest flat",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\"]] and y = price_lakh. The input is one line of areas, some of them bigger than any flat in the file.\nFit DecisionTreeRegressor(max_depth=4, random_state=0) and LinearRegression() on all the rows and predict every area (a DataFrame with the column area_sqft).\nPrint tree: followed by the tree's predictions and linear: followed by the line's predictions, each with exactly 1 decimal and separated by spaces. Then print largest flat in data: <the biggest area_sqft>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,3,21,Lake View,76.0\n1370,3,16,Mango Garden,85.1\n1030,2,18,Kaveri Nagar,65.4\n1400,3,19,Lake View,89.3\n770,2,23,Kaveri Nagar,53.7\n1880,4,12,Station Road,113.3\n1400,3,0,Lake View,92.2\n1960,4,11,Kaveri Nagar,135.7\n980,2,12,Lake View,65.7\n1430,3,6,Mango Garden,83.6\n1660,3,1,Lake View,108.3\n1460,3,25,Station Road,76.9\n1060,2,7,Station Road,61.9\n560,1,1,Mango Garden,32.9\n870,2,15,Kaveri Nagar,63.5\n1800,4,12,Lake View,115.9\n970,2,18,Station Road,40.6\n1950,4,18,Lake View,131.8\n1650,3,6,Lake View,109.2\n1540,3,9,Lake View,95.7\n1710,3,0,Station Road,106.1\n1660,4,13,Lake View,101.3\n1870,4,20,Mango Garden,105.6\n1740,3,16,Mango Garden,100.4\n740,1,10,Station Road,24.2\n1660,3,12,Lake View,106.7\n1250,3,15,Kaveri Nagar,89.2\n1260,2,19,Station Road,55.8\n1260,2,14,Station Road,68.4\n1280,2,23,Kaveri Nagar,81.2\n"
+   },
+   "tests": [
+    {
+     "in": "1500 2500 4000\n",
+     "out": "tree: 76.9 135.7 135.7\nlinear: 92.6 160.7 262.8\nlargest flat in data: 1960",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,3,21,Lake View,76.0\n1370,3,16,Mango Garden,85.1\n1030,2,18,Kaveri Nagar,65.4\n1400,3,19,Lake View,89.3\n770,2,23,Kaveri Nagar,53.7\n1880,4,12,Station Road,113.3\n1400,3,0,Lake View,92.2\n1960,4,11,Kaveri Nagar,135.7\n980,2,12,Lake View,65.7\n1430,3,6,Mango Garden,83.6\n1660,3,1,Lake View,108.3\n1460,3,25,Station Road,76.9\n1060,2,7,Station Road,61.9\n560,1,1,Mango Garden,32.9\n870,2,15,Kaveri Nagar,63.5\n1800,4,12,Lake View,115.9\n970,2,18,Station Road,40.6\n1950,4,18,Lake View,131.8\n1650,3,6,Lake View,109.2\n1540,3,9,Lake View,95.7\n1710,3,0,Station Road,106.1\n1660,4,13,Lake View,101.3\n1870,4,20,Mango Garden,105.6\n1740,3,16,Mango Garden,100.4\n740,1,10,Station Road,24.2\n1660,3,12,Lake View,106.7\n1250,3,15,Kaveri Nagar,89.2\n1260,2,19,Station Road,55.8\n1260,2,14,Station Road,68.4\n1280,2,23,Kaveri Nagar,81.2\n"
+     }
+    },
+    {
+     "in": "900 2200 3000\n",
+     "out": "tree: 74.0 131.0 131.0\nlinear: 53.7 134.7 184.5\nlargest flat in data: 2000",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1860,3,11,Station Road,109.5\n1750,3,25,Kaveri Nagar,111.5\n1300,2,16,Mango Garden,71.1\n1910,4,24,Kaveri Nagar,118.2\n1950,4,3,Mango Garden,121.8\n650,1,23,Mango Garden,29.4\n1480,3,9,Station Road,80.0\n1370,3,20,Lake View,89.7\n1170,2,15,Kaveri Nagar,74.0\n1150,3,11,Station Road,53.5\n1030,2,0,Station Road,57.8\n1940,4,20,Kaveri Nagar,128.3\n1840,4,20,Lake View,111.6\n820,1,22,Mango Garden,43.2\n780,1,6,Kaveri Nagar,59.7\n1060,2,0,Mango Garden,68.4\n1780,4,23,Lake View,106.8\n930,2,1,Kaveri Nagar,74.0\n1810,4,25,Mango Garden,107.5\n1910,4,11,Lake View,128.5\n1210,3,11,Kaveri Nagar,89.3\n1760,3,18,Mango Garden,100.6\n820,2,21,Lake View,51.2\n1800,3,12,Station Road,92.7\n1900,4,6,Lake View,123.1\n1660,3,18,Mango Garden,93.6\n970,2,15,Station Road,52.3\n700,1,10,Mango Garden,37.9\n1060,2,6,Kaveri Nagar,74.4\n620,1,8,Lake View,42.1\n1390,3,20,Station Road,65.8\n1510,3,1,Station Road,94.2\n1810,3,9,Station Road,102.8\n1290,3,20,Station Road,67.4\n1360,2,17,Mango Garden,78.2\n1320,3,16,Lake View,83.5\n1700,4,2,Lake View,119.1\n1470,3,0,Station Road,85.1\n1270,3,15,Mango Garden,71.7\n2000,4,8,Lake View,131.0\n"
+     }
+    },
+    {
+     "in": "800 1500 2000\n",
+     "out": "tree: 54.3 74.9 74.9\nlinear: 45.9 90.7 122.7\nlargest flat in data: 1160",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n730,1,6,Lake View,39.3\n590,1,20,Mango Garden,26.1\n1160,2,8,Lake View,74.9\n830,1,24,Mango Garden,37.2\n840,2,4,Lake View,58.3\n820,2,6,Mango Garden,44.0\n750,1,23,Station Road,18.9\n1080,2,1,Mango Garden,68.3\n1100,2,12,Kaveri Nagar,70.4\n510,1,16,Mango Garden,26.1\n770,2,12,Mango Garden,39.2\n720,1,8,Station Road,36.5\n710,2,13,Station Road,44.3\n590,1,3,Kaveri Nagar,45.7\n650,2,24,Station Road,33.8\n840,2,8,Station Road,45.7\n560,1,21,Station Road,15.3\n800,1,1,Mango Garden,54.3\n540,1,4,Station Road,33.8\n730,2,9,Lake View,47.7\n870,2,21,Mango Garden,44.9\n910,1,23,Mango Garden,43.6\n520,1,24,Kaveri Nagar,37.0\n570,1,7,Kaveri Nagar,42.9\n680,2,19,Kaveri Nagar,46.1\n"
+     }
+    },
+    {
+     "in": "2100 2600\n",
+     "out": "tree: 124.1 124.1\nlinear: 132.6 166.0\nlargest flat in data: 1980",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,4,3,Mango Garden,120.1\n560,1,23,Station Road,16.0\n1290,2,7,Lake View,82.1\n880,2,12,Kaveri Nagar,58.4\n1200,2,22,Station Road,55.6\n700,2,14,Lake View,52.2\n1740,3,13,Mango Garden,104.8\n1700,4,8,Lake View,114.5\n1060,2,8,Kaveri Nagar,71.5\n1320,3,16,Mango Garden,72.5\n990,2,24,Station Road,48.9\n990,2,9,Mango Garden,61.4\n1750,3,16,Lake View,109.6\n710,1,16,Kaveri Nagar,44.8\n1560,3,21,Mango Garden,84.5\n1910,4,13,Mango Garden,120.6\n1510,3,19,Mango Garden,81.2\n1200,2,3,Kaveri Nagar,86.0\n1250,3,4,Station Road,73.9\n1100,2,3,Kaveri Nagar,85.1\n1850,3,12,Station Road,102.9\n1980,4,4,Mango Garden,124.1\n1970,4,12,Kaveri Nagar,132.8\n1350,3,11,Kaveri Nagar,92.5\n690,1,18,Mango Garden,35.1\n800,1,19,Kaveri Nagar,50.1\n920,2,14,Station Road,44.6\n670,1,16,Station Road,23.3\n1320,2,10,Kaveri Nagar,84.2\n1750,3,15,Kaveri Nagar,112.8\n1740,3,4,Station Road,107.0\n1170,2,12,Station Road,65.2\n1010,2,1,Lake View,71.1\n1240,3,17,Lake View,73.5\n940,2,8,Station Road,54.1\n"
+     }
+    },
+    {
+     "in": "700 1200 1900 3500\n",
+     "out": "tree: 42.5 67.0 118.7 132.1\nlinear: 39.6 72.4 118.2 223.2\nlargest flat in data: 1980",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,3,Lake View,85.2\n1850,4,20,Kaveri Nagar,120.3\n1110,2,24,Lake View,69.9\n600,1,9,Station Road,26.7\n1010,2,13,Lake View,68.4\n1750,3,9,Lake View,111.8\n1090,2,14,Station Road,62.9\n1590,3,20,Station Road,84.9\n890,1,16,Lake View,52.4\n1390,3,19,Lake View,77.7\n1460,3,19,Station Road,90.8\n1830,3,15,Mango Garden,103.0\n1890,4,4,Station Road,112.9\n1230,2,9,Mango Garden,65.3\n1980,3,5,Kaveri Nagar,132.1\n1910,4,1,Lake View,125.1\n1020,2,1,Lake View,75.7\n570,1,24,Kaveri Nagar,32.5\n560,1,13,Station Road,25.1\n700,1,6,Lake View,40.9\n940,2,24,Lake View,54.1\n650,2,10,Lake View,44.1\n1830,4,19,Kaveri Nagar,117.4\n860,2,13,Mango Garden,51.5\n1170,2,23,Lake View,69.5\n880,1,2,Station Road,43.7\n1940,4,9,Mango Garden,112.2\n1070,2,0,Kaveri Nagar,82.3\n1580,3,19,Lake View,98.4\n1080,2,15,Lake View,73.5\n1120,2,8,Station Road,58.8\n1970,3,0,Kaveri Nagar,129.9\n1370,3,23,Mango Garden,83.1\n1180,2,17,Kaveri Nagar,71.1\n1920,3,10,Mango Garden,116.2\n1840,4,3,Kaveri Nagar,124.0\n1900,3,11,Lake View,119.8\n1610,3,2,Lake View,102.5\n1920,4,9,Mango Garden,116.1\n1010,2,25,Kaveri Nagar,60.6\n840,2,1,Lake View,60.8\n1200,2,7,Station Road,68.8\n1670,3,1,Station Road,95.6\n1140,2,13,Station Road,57.3\n1330,2,5,Mango Garden,77.3\n1300,3,25,Station Road,65.9\n1160,2,10,Station Road,61.8\n1910,4,17,Mango Garden,122.0\n1730,3,14,Lake View,109.8\n880,2,14,Station Road,41.4\n"
+     }
+    },
+    {
+     "in": "1000 1800 5000\n",
+     "out": "tree: 70.9 102.3 102.3\nlinear: 63.5 102.8 259.7\nlargest flat in data: 1540",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,14,Kaveri Nagar,102.3\n1290,2,1,Mango Garden,74.2\n1390,3,23,Lake View,83.7\n1040,2,17,Kaveri Nagar,68.4\n1120,2,20,Station Road,50.1\n830,2,4,Kaveri Nagar,72.1\n1520,3,14,Mango Garden,89.7\n1360,2,10,Station Road,70.5\n840,2,1,Lake View,62.9\n1070,2,15,Kaveri Nagar,68.5\n1270,3,24,Station Road,62.7\n1160,2,15,Lake View,70.0\n1430,3,23,Station Road,71.7\n1250,2,23,Mango Garden,62.7\n1220,2,4,Kaveri Nagar,86.8\n1030,2,4,Mango Garden,68.8\n1410,3,23,Kaveri Nagar,85.8\n1230,2,13,Lake View,81.3\n1060,2,18,Kaveri Nagar,74.9\n1400,2,0,Station Road,82.3\n1060,2,10,Kaveri Nagar,73.8\n1390,3,18,Mango Garden,80.0\n940,2,10,Station Road,46.3\n900,2,24,Lake View,57.0\n840,1,10,Station Road,36.2\n1500,3,17,Kaveri Nagar,95.1\n930,2,8,Lake View,65.6\n1390,3,23,Kaveri Nagar,94.2\n1060,2,15,Kaveri Nagar,70.7\n860,1,4,Kaveri Nagar,59.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Past the biggest flat the tree is stuck in its last leaf, so it repeats one price; the line keeps climbing: tree: 76.9 135.7 135.7, linear: 92.6 160.7 262.8, largest flat in data: 1960."
+    },
+    {
+     "test": 1,
+     "why": "Past the biggest flat the tree is stuck in its last leaf, so it repeats one price; the line keeps climbing: tree: 74.0 131.0 131.0, linear: 53.7 134.7 184.5, largest flat in data: 2000."
+    },
+    {
+     "test": 2,
+     "why": "Past the biggest flat the tree is stuck in its last leaf, so it repeats one price; the line keeps climbing: tree: 54.3 74.9 74.9, linear: 45.9 90.7 122.7, largest flat in data: 1160."
+    }
+   ],
+   "hints": {
+    "idea": "A tree can only predict the means of its leaves. Any area beyond the data falls in the rightmost leaf, however big it is.",
+    "approach": "Fit both models; predict the new DataFrame; join the formatted numbers with \" \".join(f\"{p:.1f}\" for p in preds).",
+    "outline": "tree preds; line preds; print both lines; print X[\"area_sqft\"].max()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the areas into a DataFrame with the column area_sqft.",
+     "Fit the tree and the line on all rows.",
+     "Predict all the new areas with each.",
+     "Print each model's predictions on one line, then the biggest area in the data."
+    ],
+    "why": "Trees do not extrapolate: they never predict below the smallest or above the largest leaf mean. That is safe (no wild prices, unlike the high-degree polynomials of 3.5) but wrong when the trend really continues, as flat prices do with area."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nareas = [int(a) for a in input().split()]\nnew = pd.DataFrame({\"area_sqft\": areas})\ntree = DecisionTreeRegressor(max_depth=4, random_state=0).fit(X, y)\nline = LinearRegression().fit(X, y)\nprint(\"tree:\", \" \".join(f\"{p:.1f}\" for p in tree.predict(new)))\nprint(\"linear:\", \" \".join(f\"{p:.1f}\" for p in line.predict(new)))\nprint(\"largest flat in data:\", X[\"area_sqft\"].max())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nareas = [int(a) for a in input().split()]\nnew = pd.DataFrame({\"area_sqft\": areas})\n# fit a tree (max_depth=4) and a line, predict every area with both\n"
+   },
+   "mistake": {
+    "text": "Trusting a tree's price for a flat much bigger than any it was trained on.",
+    "why": "It gives the mean of the biggest flats it saw, however big the new one is. Check that new rows lie inside the training range."
+   }
+  },
+  {
+   "id": "ml-9-4-q8",
+   "display": "9.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Who shares my leaf?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh.\nFit DecisionTreeRegressor(max_depth=3, random_state=0) on all the rows. model.apply(X) gives the id of the leaf each flat ends in.\nFor each leaf id from smallest to largest print leaf <id>: <number of flats> flats, mean <their mean price, 1 decimal> and predicts <the tree's prediction for those flats, 1 decimal>. Finally print all equal: yes if every leaf's mean equals its prediction (within 1e-6), else no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1580,3,12,Mango Garden,92.9\n900,1,25,Station Road,33.4\n810,2,18,Mango Garden,46.2\n1900,4,16,Mango Garden,110.2\n1680,3,19,Kaveri Nagar,98.3\n1480,3,9,Lake View,94.7\n1700,4,23,Kaveri Nagar,116.6\n1280,2,3,Mango Garden,74.5\n580,1,14,Kaveri Nagar,32.8\n610,1,8,Lake View,41.3\n1330,3,2,Lake View,86.5\n1180,3,13,Lake View,76.6\n1620,3,3,Station Road,97.5\n1600,3,7,Mango Garden,105.8\n750,1,2,Kaveri Nagar,60.4\n1850,3,8,Kaveri Nagar,116.5\n1760,3,18,Mango Garden,98.9\n640,1,19,Kaveri Nagar,49.3\n1500,3,13,Station Road,84.4\n620,1,7,Station Road,29.5\n1850,3,13,Kaveri Nagar,116.1\n640,1,21,Mango Garden,29.7\n550,1,2,Station Road,22.5\n1740,4,14,Station Road,104.5\n1610,3,5,Station Road,94.6\n1500,3,20,Kaveri Nagar,98.4\n770,2,17,Lake View,43.5\n1850,4,9,Station Road,112.8\n1230,2,8,Kaveri Nagar,89.5\n650,1,1,Station Road,30.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "leaf 3: 3 flats, mean 27.4 and predicts 27.4\nleaf 4: 4 flats, mean 38.3 and predicts 38.3\nleaf 6: 1 flats, mean 60.4 and predicts 60.4\nleaf 7: 3 flats, mean 41.0 and predicts 41.0\nleaf 10: 4 flats, mean 81.8 and predicts 81.8\nleaf 11: 4 flats, mean 92.6 and predicts 92.6\nleaf 13: 4 flats, mean 99.0 and predicts 99.0\nleaf 14: 7 flats, mean 110.8 and predicts 110.8\nall equal: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1580,3,12,Mango Garden,92.9\n900,1,25,Station Road,33.4\n810,2,18,Mango Garden,46.2\n1900,4,16,Mango Garden,110.2\n1680,3,19,Kaveri Nagar,98.3\n1480,3,9,Lake View,94.7\n1700,4,23,Kaveri Nagar,116.6\n1280,2,3,Mango Garden,74.5\n580,1,14,Kaveri Nagar,32.8\n610,1,8,Lake View,41.3\n1330,3,2,Lake View,86.5\n1180,3,13,Lake View,76.6\n1620,3,3,Station Road,97.5\n1600,3,7,Mango Garden,105.8\n750,1,2,Kaveri Nagar,60.4\n1850,3,8,Kaveri Nagar,116.5\n1760,3,18,Mango Garden,98.9\n640,1,19,Kaveri Nagar,49.3\n1500,3,13,Station Road,84.4\n620,1,7,Station Road,29.5\n1850,3,13,Kaveri Nagar,116.1\n640,1,21,Mango Garden,29.7\n550,1,2,Station Road,22.5\n1740,4,14,Station Road,104.5\n1610,3,5,Station Road,94.6\n1500,3,20,Kaveri Nagar,98.4\n770,2,17,Lake View,43.5\n1850,4,9,Station Road,112.8\n1230,2,8,Kaveri Nagar,89.5\n650,1,1,Station Road,30.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaf 3: 1 flats, mean 33.4 and predicts 33.4\nleaf 4: 4 flats, mean 47.9 and predicts 47.9\nleaf 6: 2 flats, mean 71.9 and predicts 71.9\nleaf 7: 2 flats, mean 64.9 and predicts 64.9\nleaf 10: 16 flats, mean 88.1 and predicts 88.1\nleaf 11: 9 flats, mean 98.7 and predicts 98.7\nleaf 13: 2 flats, mean 118.9 and predicts 118.9\nleaf 14: 4 flats, mean 127.3 and predicts 127.3\nall equal: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1410,3,3,Kaveri Nagar,102.0\n1400,3,1,Mango Garden,87.0\n1110,2,16,Lake View,66.9\n1460,3,22,Station Road,79.5\n1060,2,8,Lake View,76.8\n1530,3,5,Kaveri Nagar,100.4\n1320,3,23,Kaveri Nagar,91.0\n590,1,9,Kaveri Nagar,44.7\n1060,2,5,Lake View,67.1\n1260,2,1,Lake View,88.4\n1330,3,6,Mango Garden,86.3\n940,2,6,Station Road,51.1\n1940,4,7,Kaveri Nagar,136.2\n1650,3,24,Lake View,98.4\n1470,3,4,Lake View,92.7\n1910,4,13,Kaveri Nagar,126.1\n1430,3,10,Kaveri Nagar,97.9\n1660,3,17,Lake View,100.9\n1900,4,13,Station Road,111.3\n600,1,1,Lake View,51.7\n1960,4,4,Mango Garden,117.4\n1650,3,14,Mango Garden,94.1\n1400,3,9,Lake View,91.9\n1420,2,19,Station Road,70.2\n1590,3,0,Station Road,99.4\n550,1,19,Lake View,33.4\n1730,3,22,Station Road,98.2\n840,2,23,Mango Garden,43.9\n1380,2,6,Lake View,91.6\n1250,3,17,Kaveri Nagar,84.9\n1630,3,4,Station Road,91.5\n1130,2,9,Mango Garden,62.9\n1430,3,1,Mango Garden,86.6\n1600,3,6,Kaveri Nagar,108.5\n1350,2,7,Lake View,86.5\n1980,4,20,Kaveri Nagar,129.4\n1830,4,3,Kaveri Nagar,126.6\n1420,2,25,Kaveri Nagar,81.6\n1560,3,12,Lake View,97.3\n1480,3,13,Lake View,92.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaf 3: 1 flats, mean 43.9 and predicts 43.9\nleaf 4: 4 flats, mean 56.0 and predicts 56.0\nleaf 6: 4 flats, mean 73.8 and predicts 73.8\nleaf 7: 1 flats, mean 80.3 and predicts 80.3\nleaf 10: 4 flats, mean 91.1 and predicts 91.1\nleaf 11: 6 flats, mean 103.7 and predicts 103.7\nleaf 13: 4 flats, mean 117.8 and predicts 117.8\nleaf 14: 1 flats, mean 130.8 and predicts 130.8\nall equal: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,5,Mango Garden,95.4\n1810,4,8,Lake View,120.5\n800,2,6,Station Road,43.9\n1790,3,23,Lake View,109.0\n1890,4,23,Lake View,122.5\n1400,2,1,Station Road,74.8\n1690,3,7,Lake View,110.0\n1510,3,3,Station Road,91.0\n1140,2,16,Kaveri Nagar,74.9\n1720,3,10,Mango Garden,108.6\n1540,3,14,Lake View,98.3\n1530,3,14,Station Road,83.2\n840,2,15,Kaveri Nagar,65.8\n1510,3,16,Lake View,94.8\n1300,3,23,Lake View,80.3\n800,2,13,Kaveri Nagar,51.5\n1280,3,21,Mango Garden,71.4\n1600,3,22,Kaveri Nagar,100.0\n1010,2,19,Mango Garden,50.6\n1870,4,17,Station Road,107.4\n1930,4,11,Kaveri Nagar,130.8\n800,2,14,Kaveri Nagar,56.1\n1730,3,7,Station Road,96.2\n1080,2,8,Lake View,74.0\n1730,4,5,Kaveri Nagar,120.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaf 3: 1 flats, mean 51.1 and predicts 51.1\nleaf 4: 9 flats, mean 35.7 and predicts 35.7\nleaf 6: 8 flats, mean 51.2 and predicts 51.2\nleaf 7: 4 flats, mean 66.4 and predicts 66.4\nleaf 10: 5 flats, mean 75.6 and predicts 75.6\nleaf 11: 15 flats, mean 91.2 and predicts 91.2\nleaf 13: 3 flats, mean 100.8 and predicts 100.8\nleaf 14: 5 flats, mean 112.0 and predicts 112.0\nall equal: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1470,3,10,Kaveri Nagar,101.7\n1030,2,1,Station Road,55.8\n1190,2,4,Station Road,59.3\n870,1,4,Mango Garden,50.4\n1400,2,3,Kaveri Nagar,96.8\n840,2,4,Lake View,55.4\n1110,2,18,Mango Garden,60.1\n1400,3,5,Kaveri Nagar,93.7\n1220,2,21,Kaveri Nagar,79.5\n1660,3,14,Mango Garden,99.9\n1280,3,12,Station Road,73.0\n1770,3,11,Kaveri Nagar,113.1\n560,1,13,Mango Garden,31.0\n670,2,5,Mango Garden,46.9\n1590,3,22,Station Road,76.5\n1870,4,20,Mango Garden,113.0\n1290,3,14,Kaveri Nagar,79.6\n1400,2,22,Station Road,71.0\n700,1,14,Mango Garden,34.9\n640,1,2,Station Road,32.8\n960,2,12,Lake View,55.8\n1600,3,17,Kaveri Nagar,99.5\n1150,2,2,Kaveri Nagar,84.4\n1590,3,25,Kaveri Nagar,93.8\n1330,3,10,Station Road,82.8\n1180,2,20,Mango Garden,61.7\n1740,3,19,Mango Garden,102.9\n1870,4,25,Station Road,99.0\n1420,3,21,Mango Garden,81.1\n1590,3,12,Lake View,108.4\n700,1,0,Lake View,51.1\n1410,3,9,Lake View,101.7\n870,1,8,Lake View,56.8\n870,2,22,Station Road,37.0\n1800,3,12,Station Road,106.0\n1560,3,19,Kaveri Nagar,95.4\n1870,4,18,Kaveri Nagar,128.9\n720,1,23,Mango Garden,34.0\n1470,3,13,Station Road,86.1\n880,2,8,Station Road,46.3\n640,1,21,Kaveri Nagar,44.5\n720,1,15,Station Road,29.9\n1560,3,13,Station Road,86.4\n810,2,9,Station Road,40.5\n1570,3,25,Station Road,81.5\n1060,2,17,Station Road,52.0\n630,1,24,Mango Garden,26.8\n1500,3,12,Lake View,99.1\n1220,2,25,Mango Garden,63.3\n1520,3,24,Lake View,94.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaf 3: 3 flats, mean 25.1 and predicts 25.1\nleaf 4: 1 flats, mean 36.1 and predicts 36.1\nleaf 6: 7 flats, mean 53.1 and predicts 53.1\nleaf 7: 3 flats, mean 70.8 and predicts 70.8\nleaf 10: 3 flats, mean 74.0 and predicts 74.0\nleaf 11: 7 flats, mean 89.8 and predicts 89.8\nleaf 13: 1 flats, mean 135.6 and predicts 135.6\nleaf 14: 10 flats, mean 110.8 and predicts 110.8\nall equal: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,0,Station Road,97.2\n1500,3,2,Station Road,77.5\n1250,3,18,Kaveri Nagar,94.9\n1170,3,15,Mango Garden,66.8\n630,1,9,Station Road,26.9\n700,2,12,Mango Garden,49.0\n930,2,15,Lake View,69.3\n980,2,21,Station Road,42.5\n610,2,17,Station Road,22.6\n1580,3,8,Kaveri Nagar,123.3\n1780,4,15,Mango Garden,117.9\n1430,3,24,Station Road,80.9\n600,1,2,Mango Garden,25.7\n1880,4,1,Kaveri Nagar,135.6\n1950,4,11,Mango Garden,115.8\n1470,3,5,Mango Garden,90.8\n1360,2,13,Lake View,74.0\n1240,2,7,Mango Garden,79.4\n1890,4,3,Station Road,109.8\n670,2,22,Mango Garden,36.1\n1790,4,5,Station Road,115.6\n1590,3,16,Kaveri Nagar,115.7\n1410,3,2,Kaveri Nagar,101.9\n1860,3,17,Lake View,121.3\n1500,3,8,Mango Garden,85.7\n1720,3,16,Mango Garden,101.2\n830,2,22,Mango Garden,42.1\n1730,3,5,Mango Garden,91.1\n1630,3,20,Lake View,96.6\n1180,2,6,Kaveri Nagar,82.1\n990,2,20,Mango Garden,57.2\n750,1,2,Station Road,53.2\n1190,2,9,Mango Garden,63.5\n1320,2,4,Station Road,68.5\n740,2,8,Kaveri Nagar,58.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "leaf 3: 6 flats, mean 46.9 and predicts 46.9\nleaf 4: 4 flats, mean 32.4 and predicts 32.4\nleaf 6: 2 flats, mean 75.9 and predicts 75.9\nleaf 7: 11 flats, mean 65.8 and predicts 65.8\nleaf 10: 2 flats, mean 99.1 and predicts 99.1\nleaf 11: 4 flats, mean 83.9 and predicts 83.9\nleaf 13: 8 flats, mean 104.2 and predicts 104.2\nleaf 14: 8 flats, mean 117.2 and predicts 117.2\nall equal: yes",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,9,Mango Garden,94.9\n1940,4,13,Mango Garden,110.2\n1600,3,1,Mango Garden,108.1\n1540,3,16,Mango Garden,84.5\n1380,3,18,Mango Garden,80.5\n760,1,25,Kaveri Nagar,43.6\n1800,3,20,Mango Garden,107.0\n1240,2,22,Station Road,57.8\n610,1,5,Mango Garden,35.3\n1960,4,7,Mango Garden,124.6\n1880,4,12,Kaveri Nagar,125.7\n1340,3,0,Kaveri Nagar,99.2\n680,1,3,Kaveri Nagar,50.2\n1770,4,23,Kaveri Nagar,109.3\n1670,3,9,Kaveri Nagar,115.6\n1960,4,9,Lake View,123.5\n820,2,13,Kaveri Nagar,55.8\n620,1,14,Lake View,41.9\n970,2,0,Lake View,70.1\n1410,3,25,Kaveri Nagar,90.1\n1020,2,5,Lake View,72.2\n1940,4,16,Lake View,126.3\n1910,4,18,Station Road,99.0\n1160,2,25,Kaveri Nagar,70.8\n830,1,21,Station Road,30.1\n1800,4,2,Mango Garden,119.1\n1240,2,25,Mango Garden,67.5\n1070,2,12,Station Road,60.8\n1160,2,21,Mango Garden,58.6\n1170,3,10,Station Road,62.6\n1070,2,19,Kaveri Nagar,70.6\n1570,3,1,Kaveri Nagar,111.1\n1590,3,4,Kaveri Nagar,105.0\n1060,2,0,Kaveri Nagar,81.7\n830,2,13,Mango Garden,44.2\n700,1,1,Lake View,54.1\n1460,3,25,Mango Garden,80.4\n1230,3,17,Mango Garden,76.6\n1110,2,25,Lake View,61.4\n940,2,4,Lake View,64.5\n690,1,17,Station Road,31.2\n1580,3,6,Mango Garden,96.3\n1360,3,7,Kaveri Nagar,99.0\n1750,3,21,Mango Garden,95.9\n610,1,21,Mango Garden,24.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every flat in a leaf gets the same prediction, and it is exactly the mean price of the leaf's training flats: leaf 3: 3 flats, mean 27.4 and predicts 27.4 ... all equal: yes."
+    },
+    {
+     "test": 1,
+     "why": "Every flat in a leaf gets the same prediction, and it is exactly the mean price of the leaf's training flats: leaf 3: 1 flats, mean 33.4 and predicts 33.4 ... all equal: yes."
+    },
+    {
+     "test": 2,
+     "why": "Every flat in a leaf gets the same prediction, and it is exactly the mean price of the leaf's training flats: leaf 3: 1 flats, mean 43.9 and predicts 43.9 ... all equal: yes."
+    }
+   ],
+   "hints": {
+    "idea": "apply returns node ids, not 0, 1, 2: the leaves keep the numbers they have in the whole tree.",
+    "approach": "Put leaf = model.apply(X), price and pred = model.predict(X) in a DataFrame and group by leaf.",
+    "outline": "g = table.groupby(\"leaf\").agg(n=(\"price\", \"size\"), mean=(\"price\", \"mean\"), pred=(\"pred\", \"first\")); loop over g.itertuples()."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the tree.",
+     "Get each flat's leaf id with apply and its prediction with predict.",
+     "Group the flats by leaf id.",
+     "Print the count, the mean price and the prediction per leaf.",
+     "Check that the mean equals the prediction in every leaf."
+    ],
+    "why": "This is exactly what fit stored: for each leaf, the mean of its training prices. apply is also handy to explain a prediction: these are the flats that set the price of a new one."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nmodel = DecisionTreeRegressor(max_depth=3, random_state=0).fit(X, y)\ntable = pd.DataFrame({\"leaf\": model.apply(X), \"price\": y, \"pred\": model.predict(X)})\ng = table.groupby(\"leaf\").agg(n=(\"price\", \"size\"), mean=(\"price\", \"mean\"), pred=(\"pred\", \"first\"))\nfor leaf, row in g.iterrows():\n    print(f\"leaf {leaf}: {int(row['n'])} flats, mean {row['mean']:.1f} and predicts {row['pred']:.1f}\")\nsame = ((g[\"mean\"] - g[\"pred\"]).abs() < 1e-6).all()\nprint(\"all equal:\", \"yes\" if same else \"no\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# fit the tree, find each flat's leaf with apply, then group the flats by leaf\n"
+   },
+   "mistake": {
+    "text": "Expecting leaf ids 0, 1, 2, ...",
+    "why": "Leaves keep their node number in the whole tree (for example 3, 4, 6, 7); node 0 is always the root, never a leaf unless the tree has no split."
+   }
+  },
+  {
+   "id": "ml-9-4-q9",
+   "display": "9.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Tree or line for flat prices?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\n1. X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int), y = price_lakh.\n2. Split 60/20/20: X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=42), then X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=42).\n3. For max_depth 1 to 8 fit DecisionTreeRegressor(max_depth=<d>, random_state=0) on the training rows and work out the validation RMSE. Print best depth: <d> and validation RMSE: <value>.\n4. Fit the tree with that depth on the training rows again and print tree test RMSE: <value>.\n5. Fit LinearRegression() on the training rows and print linear test RMSE: <value>, then better: tree or better: linear (lower test RMSE).\nRMSE = sqrt(mean((prediction - price) ** 2)), exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,20,Lake View,50.1\n720,2,20,Mango Garden,28.6\n1430,2,16,Station Road,66.3\n1840,3,13,Kaveri Nagar,131.0\n1940,4,6,Lake View,143.2\n1990,4,3,Lake View,139.7\n1870,3,18,Mango Garden,97.9\n1500,3,23,Kaveri Nagar,95.5\n1720,4,11,Kaveri Nagar,134.1\n880,2,3,Mango Garden,54.7\n1530,3,5,Mango Garden,84.8\n1530,3,0,Kaveri Nagar,121.2\n570,1,6,Lake View,42.1\n680,1,2,Lake View,47.3\n1620,3,16,Lake View,111.2\n1100,2,23,Station Road,31.6\n810,2,5,Lake View,55.8\n690,1,16,Lake View,38.8\n1430,3,15,Station Road,68.0\n560,1,4,Mango Garden,31.3\n1870,4,17,Station Road,95.0\n1830,4,5,Mango Garden,108.8\n1390,3,19,Station Road,56.8\n1640,3,17,Kaveri Nagar,121.4\n1050,2,13,Lake View,62.1\n1550,3,18,Kaveri Nagar,117.6\n890,2,13,Lake View,61.2\n1150,3,25,Mango Garden,51.3\n1430,2,10,Mango Garden,72.4\n1400,2,1,Kaveri Nagar,88.4\n1480,3,8,Station Road,76.3\n1380,2,10,Mango Garden,68.5\n1830,4,19,Station Road,79.6\n1600,3,9,Station Road,79.2\n910,2,15,Kaveri Nagar,58.6\n1680,3,3,Kaveri Nagar,132.5\n890,2,5,Mango Garden,51.1\n860,1,4,Kaveri Nagar,53.2\n1780,3,11,Mango Garden,91.1\n1490,3,3,Station Road,76.2\n1400,3,1,Kaveri Nagar,88.1\n930,2,6,Station Road,41.7\n840,2,7,Station Road,36.9\n1710,4,18,Mango Garden,90.5\n1270,2,24,Lake View,64.0\n1900,4,3,Station Road,89.3\n970,2,18,Mango Garden,46.8\n760,2,9,Lake View,48.9\n1880,4,7,Station Road,104.6\n1240,2,7,Station Road,55.5\n1490,3,21,Mango Garden,62.5\n1610,3,4,Lake View,114.8\n720,1,22,Mango Garden,24.9\n1330,2,4,Mango Garden,72.8\n1440,3,16,Kaveri Nagar,119.8\n1540,3,12,Lake View,114.3\n570,1,14,Lake View,39.8\n1680,3,23,Kaveri Nagar,109.5\n1930,4,2,Station Road,107.3\n1810,4,15,Station Road,94.3\n1980,3,18,Lake View,128.7\n550,1,0,Kaveri Nagar,41.7\n1060,2,18,Kaveri Nagar,67.2\n1570,3,13,Station Road,80.5\n720,1,3,Mango Garden,38.5\n900,2,5,Kaveri Nagar,60.8\n970,2,22,Mango Garden,34.8\n1260,2,25,Mango Garden,47.2\n1720,3,14,Kaveri Nagar,123.6\n600,2,10,Kaveri Nagar,50.9\n570,1,24,Mango Garden,12\n660,1,10,Lake View,40.6\n1050,2,5,Lake View,64.2\n1150,2,0,Lake View,71.4\n720,1,23,Kaveri Nagar,27.1\n1910,4,5,Lake View,139.5\n1860,3,16,Station Road,87.7\n1380,3,21,Lake View,62.6\n1760,3,16,Mango Garden,96.7\n700,1,18,Kaveri Nagar,50.7\n1910,4,3,Kaveri Nagar,145.2\n1410,3,4,Kaveri Nagar,115.4\n1250,3,6,Lake View,74.3\n1750,4,25,Kaveri Nagar,110.4\n1430,3,25,Lake View,92.0\n750,2,11,Mango Garden,41.0\n1100,2,22,Kaveri Nagar,43.9\n640,2,1,Station Road,31.3\n600,1,20,Station Road,12\n1130,2,25,Kaveri Nagar,52.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "best depth: 4\nvalidation RMSE: 10.75\ntree test RMSE: 14.20\nlinear test RMSE: 10.19\nbetter: linear",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,20,Lake View,50.1\n720,2,20,Mango Garden,28.6\n1430,2,16,Station Road,66.3\n1840,3,13,Kaveri Nagar,131.0\n1940,4,6,Lake View,143.2\n1990,4,3,Lake View,139.7\n1870,3,18,Mango Garden,97.9\n1500,3,23,Kaveri Nagar,95.5\n1720,4,11,Kaveri Nagar,134.1\n880,2,3,Mango Garden,54.7\n1530,3,5,Mango Garden,84.8\n1530,3,0,Kaveri Nagar,121.2\n570,1,6,Lake View,42.1\n680,1,2,Lake View,47.3\n1620,3,16,Lake View,111.2\n1100,2,23,Station Road,31.6\n810,2,5,Lake View,55.8\n690,1,16,Lake View,38.8\n1430,3,15,Station Road,68.0\n560,1,4,Mango Garden,31.3\n1870,4,17,Station Road,95.0\n1830,4,5,Mango Garden,108.8\n1390,3,19,Station Road,56.8\n1640,3,17,Kaveri Nagar,121.4\n1050,2,13,Lake View,62.1\n1550,3,18,Kaveri Nagar,117.6\n890,2,13,Lake View,61.2\n1150,3,25,Mango Garden,51.3\n1430,2,10,Mango Garden,72.4\n1400,2,1,Kaveri Nagar,88.4\n1480,3,8,Station Road,76.3\n1380,2,10,Mango Garden,68.5\n1830,4,19,Station Road,79.6\n1600,3,9,Station Road,79.2\n910,2,15,Kaveri Nagar,58.6\n1680,3,3,Kaveri Nagar,132.5\n890,2,5,Mango Garden,51.1\n860,1,4,Kaveri Nagar,53.2\n1780,3,11,Mango Garden,91.1\n1490,3,3,Station Road,76.2\n1400,3,1,Kaveri Nagar,88.1\n930,2,6,Station Road,41.7\n840,2,7,Station Road,36.9\n1710,4,18,Mango Garden,90.5\n1270,2,24,Lake View,64.0\n1900,4,3,Station Road,89.3\n970,2,18,Mango Garden,46.8\n760,2,9,Lake View,48.9\n1880,4,7,Station Road,104.6\n1240,2,7,Station Road,55.5\n1490,3,21,Mango Garden,62.5\n1610,3,4,Lake View,114.8\n720,1,22,Mango Garden,24.9\n1330,2,4,Mango Garden,72.8\n1440,3,16,Kaveri Nagar,119.8\n1540,3,12,Lake View,114.3\n570,1,14,Lake View,39.8\n1680,3,23,Kaveri Nagar,109.5\n1930,4,2,Station Road,107.3\n1810,4,15,Station Road,94.3\n1980,3,18,Lake View,128.7\n550,1,0,Kaveri Nagar,41.7\n1060,2,18,Kaveri Nagar,67.2\n1570,3,13,Station Road,80.5\n720,1,3,Mango Garden,38.5\n900,2,5,Kaveri Nagar,60.8\n970,2,22,Mango Garden,34.8\n1260,2,25,Mango Garden,47.2\n1720,3,14,Kaveri Nagar,123.6\n600,2,10,Kaveri Nagar,50.9\n570,1,24,Mango Garden,12\n660,1,10,Lake View,40.6\n1050,2,5,Lake View,64.2\n1150,2,0,Lake View,71.4\n720,1,23,Kaveri Nagar,27.1\n1910,4,5,Lake View,139.5\n1860,3,16,Station Road,87.7\n1380,3,21,Lake View,62.6\n1760,3,16,Mango Garden,96.7\n700,1,18,Kaveri Nagar,50.7\n1910,4,3,Kaveri Nagar,145.2\n1410,3,4,Kaveri Nagar,115.4\n1250,3,6,Lake View,74.3\n1750,4,25,Kaveri Nagar,110.4\n1430,3,25,Lake View,92.0\n750,2,11,Mango Garden,41.0\n1100,2,22,Kaveri Nagar,43.9\n640,2,1,Station Road,31.3\n600,1,20,Station Road,12\n1130,2,25,Kaveri Nagar,52.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 4\nvalidation RMSE: 8.60\ntree test RMSE: 7.18\nlinear test RMSE: 5.06\nbetter: linear",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1600,3,12,Mango Garden,89.8\n740,1,14,Kaveri Nagar,50.3\n1170,2,9,Mango Garden,76.8\n600,1,1,Mango Garden,40.2\n1790,3,24,Lake View,113.3\n1540,3,8,Station Road,83.1\n1040,2,7,Station Road,61.4\n1040,2,20,Station Road,49.0\n1070,2,24,Station Road,38.4\n590,1,23,Kaveri Nagar,40.8\n1170,2,3,Lake View,74.4\n1730,3,1,Lake View,115.6\n750,1,14,Lake View,42.7\n650,1,9,Kaveri Nagar,46.5\n1990,4,25,Kaveri Nagar,127.3\n1160,2,0,Station Road,63.9\n890,1,10,Kaveri Nagar,58.1\n1770,3,19,Lake View,104.4\n1270,3,12,Kaveri Nagar,88.6\n800,1,13,Mango Garden,42.6\n1900,4,4,Kaveri Nagar,127.7\n1860,4,20,Lake View,117.0\n1500,3,11,Mango Garden,83.7\n1860,3,3,Mango Garden,114.2\n1780,3,8,Kaveri Nagar,122.1\n1110,2,4,Kaveri Nagar,80.6\n690,2,7,Kaveri Nagar,57.5\n1200,2,8,Mango Garden,83.3\n1310,3,7,Lake View,86.3\n840,1,8,Mango Garden,52.3\n660,1,5,Kaveri Nagar,49.0\n620,1,1,Kaveri Nagar,59.4\n720,2,24,Lake View,40.6\n630,2,0,Mango Garden,40.8\n1650,3,20,Station Road,90.2\n1280,2,7,Kaveri Nagar,88.9\n1850,3,20,Lake View,116.1\n840,2,19,Kaveri Nagar,60.9\n1650,3,0,Station Road,100.8\n1000,2,8,Kaveri Nagar,73.4\n1220,2,3,Station Road,70.7\n1730,3,15,Kaveri Nagar,116.7\n1990,4,14,Kaveri Nagar,130.0\n1970,4,4,Station Road,119.4\n970,2,7,Lake View,65.0\n1240,2,3,Mango Garden,76.2\n1360,2,12,Mango Garden,73.8\n740,2,10,Lake View,51.4\n1550,3,10,Station Road,87.4\n1430,3,5,Station Road,85.1\n1280,2,25,Kaveri Nagar,74.3\n600,1,0,Kaveri Nagar,48.0\n1260,2,13,Lake View,78.5\n630,1,13,Station Road,20.7\n1740,3,4,Lake View,111.3\n580,1,4,Kaveri Nagar,48.7\n820,1,4,Lake View,55.7\n1050,2,5,Kaveri Nagar,78.9\n850,1,24,Mango Garden,43.8\n1170,2,14,Station Road,59.7\n940,2,21,Lake View,59.9\n1100,2,5,Mango Garden,68.3\n650,2,9,Station Road,37.8\n1420,3,24,Mango Garden,75.8\n1600,3,5,Lake View,102.3\n800,1,2,Mango Garden,49.0\n600,1,11,Mango Garden,30.9\n1730,4,3,Mango Garden,107.1\n1440,3,5,Mango Garden,87.6\n1430,2,9,Mango Garden,82.8\n1880,3,25,Mango Garden,106.6\n600,1,23,Mango Garden,26.8\n670,1,4,Lake View,49.9\n850,2,23,Lake View,56.8\n1140,3,21,Kaveri Nagar,71.9\n840,1,20,Mango Garden,36.5\n800,2,12,Mango Garden,41.7\n620,1,17,Mango Garden,21.6\n820,2,19,Lake View,47.5\n1320,2,21,Mango Garden,79.6\n1340,3,17,Mango Garden,77.4\n1560,3,23,Station Road,78.7\n1300,3,10,Station Road,83.4\n1590,3,3,Lake View,109.0\n960,1,16,Lake View,59.3\n790,2,18,Mango Garden,44.4\n1380,2,4,Station Road,76.9\n1840,4,15,Station Road,108.0\n1600,3,11,Station Road,89.4\n1350,3,13,Lake View,89.9\n1660,3,24,Mango Garden,88.5\n1120,2,2,Mango Garden,68.0\n1250,2,18,Lake View,66.4\n860,2,8,Mango Garden,46.5\n1520,3,8,Lake View,100.8\n950,1,19,Station Road,42.5\n1010,2,4,Mango Garden,64.2\n1660,3,20,Station Road,84.5\n1700,3,21,Lake View,99.1\n1410,3,2,Station Road,81.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 2\nvalidation RMSE: 8.33\ntree test RMSE: 11.20\nlinear test RMSE: 9.12\nbetter: linear",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1620,3,13,Lake View,94.2\n1920,4,2,Mango Garden,125.4\n1290,2,21,Lake View,64.9\n1690,3,15,Mango Garden,92.0\n800,2,24,Kaveri Nagar,48.3\n1210,2,5,Kaveri Nagar,75.2\n1980,4,22,Station Road,110.8\n600,1,25,Kaveri Nagar,38.0\n960,2,16,Kaveri Nagar,54.7\n960,2,19,Mango Garden,39.1\n1170,3,7,Kaveri Nagar,68.3\n1880,4,24,Station Road,103.4\n1520,3,14,Lake View,74.8\n1960,4,22,Kaveri Nagar,138.4\n600,2,20,Lake View,28.8\n1780,4,24,Kaveri Nagar,113.8\n810,1,8,Mango Garden,37.3\n1950,4,5,Station Road,118.3\n690,2,10,Lake View,41.9\n1180,2,13,Lake View,65.4\n1990,4,25,Station Road,121.8\n570,1,8,Lake View,37.5\n870,2,9,Station Road,24.1\n1700,3,12,Mango Garden,103.1\n1880,4,0,Mango Garden,124.7\n550,1,3,Lake View,28.9\n550,1,1,Lake View,37.5\n1510,3,22,Mango Garden,71.1\n1620,3,8,Station Road,75.0\n1310,3,15,Station Road,54.3\n990,2,4,Lake View,54.8\n1130,2,4,Mango Garden,57.3\n980,2,10,Lake View,50.6\n1130,2,12,Mango Garden,52.0\n1840,4,5,Mango Garden,117.6\n800,1,17,Lake View,36.7\n1060,2,16,Mango Garden,48.0\n1150,2,14,Kaveri Nagar,62.6\n1090,2,15,Station Road,42.1\n1560,3,2,Station Road,85.1\n1630,3,11,Lake View,98.3\n1780,4,15,Lake View,108.5\n1160,2,19,Lake View,53.0\n1100,3,20,Kaveri Nagar,53.8\n1930,3,1,Mango Garden,120.0\n1450,3,21,Station Road,66.3\n1920,4,19,Mango Garden,118.7\n1000,2,19,Kaveri Nagar,55.7\n720,1,9,Station Road,26.0\n1040,2,20,Lake View,48.5\n660,2,22,Lake View,29.3\n1680,3,16,Lake View,99.4\n1730,3,15,Station Road,88.1\n1450,3,0,Lake View,82.0\n610,1,13,Station Road,19.4\n1810,4,16,Lake View,107.3\n1990,4,19,Lake View,128.6\n1300,3,7,Lake View,70.3\n1880,3,20,Lake View,111.5\n1610,3,8,Kaveri Nagar,104.5\n620,1,19,Station Road,24.1\n930,2,5,Lake View,41.7\n1770,3,25,Lake View,104.1\n730,1,21,Kaveri Nagar,32.8\n1470,3,12,Station Road,66.7\n1960,4,8,Station Road,120.8\n940,2,17,Kaveri Nagar,51.5\n1180,2,20,Kaveri Nagar,60.5\n1240,3,22,Kaveri Nagar,63.7\n730,2,14,Mango Garden,32.7\n1500,3,18,Station Road,65.9\n770,2,22,Lake View,42.4\n620,1,1,Mango Garden,26.2\n920,2,13,Kaveri Nagar,46.4\n1790,3,25,Mango Garden,107.4\n720,2,13,Station Road,27.3\n1110,2,14,Station Road,39.6\n1690,3,10,Mango Garden,88.3\n1530,3,24,Station Road,74.3\n660,1,1,Kaveri Nagar,41.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 6\nvalidation RMSE: 8.42\ntree test RMSE: 11.91\nlinear test RMSE: 8.14\nbetter: linear",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,3,9,Kaveri Nagar,83.8\n1920,4,13,Kaveri Nagar,140.2\n1450,3,3,Station Road,74.1\n1580,3,7,Lake View,115.2\n1040,2,19,Mango Garden,37.1\n1460,2,5,Lake View,105.1\n990,2,23,Mango Garden,33.7\n1830,3,10,Kaveri Nagar,134.6\n1450,3,0,Station Road,78.5\n1480,3,18,Kaveri Nagar,115.0\n1660,3,24,Mango Garden,72.2\n550,1,19,Kaveri Nagar,23.9\n1110,2,4,Kaveri Nagar,73.0\n1060,2,0,Mango Garden,62.4\n720,1,20,Station Road,15.3\n1640,3,2,Lake View,120.5\n1160,2,19,Mango Garden,45.8\n630,1,3,Station Road,30.2\n1850,4,22,Mango Garden,83.2\n1230,3,14,Station Road,63.8\n1440,3,20,Lake View,90.5\n710,1,20,Lake View,27.2\n1660,4,2,Kaveri Nagar,128.9\n660,1,25,Lake View,23.2\n1620,3,5,Station Road,82.7\n670,2,8,Mango Garden,36.3\n910,2,4,Kaveri Nagar,63.1\n1000,2,16,Kaveri Nagar,65.8\n770,2,1,Mango Garden,46.4\n1220,2,0,Mango Garden,67.5\n1660,4,17,Station Road,83.4\n1350,3,25,Lake View,62.6\n1170,2,25,Mango Garden,40.7\n1680,3,10,Kaveri Nagar,129.3\n870,1,20,Lake View,34.0\n1420,3,8,Lake View,103.2\n840,2,11,Mango Garden,44.6\n1060,2,18,Kaveri Nagar,64.8\n940,2,15,Mango Garden,51.0\n1180,2,19,Mango Garden,49.7\n1280,3,9,Kaveri Nagar,84.7\n1370,2,11,Kaveri Nagar,84.2\n800,1,5,Lake View,52.1\n1020,2,16,Mango Garden,54.8\n790,2,11,Kaveri Nagar,58.7\n750,2,17,Mango Garden,39.2\n1310,2,14,Mango Garden,66.2\n590,1,5,Mango Garden,29.7\n1110,2,12,Station Road,50.5\n1680,3,15,Station Road,83.8\n980,2,24,Lake View,39.2\n760,2,18,Mango Garden,39.4\n1660,3,25,Kaveri Nagar,106.1\n1740,4,10,Station Road,92.3\n1680,3,10,Mango Garden,94.7\n1550,3,7,Kaveri Nagar,117.6\n1200,2,12,Lake View,71.2\n1400,3,4,Kaveri Nagar,92.5\n1010,2,14,Station Road,47.7\n1980,4,15,Lake View,132.8\n1010,2,15,Kaveri Nagar,66.6\n1070,2,18,Kaveri Nagar,68.8\n1090,2,1,Kaveri Nagar,72.3\n770,2,17,Lake View,48.9\n1660,3,1,Kaveri Nagar,123.4\n1900,4,20,Lake View,118.2\n730,1,25,Station Road,14.6\n1720,3,17,Kaveri Nagar,122.4\n690,1,4,Lake View,41.5\n1170,2,25,Station Road,39.6\n1530,3,11,Kaveri Nagar,118.8\n1240,3,9,Kaveri Nagar,80.5\n560,1,6,Station Road,21.5\n1840,4,11,Kaveri Nagar,134.7\n1460,3,2,Lake View,108.3\n1300,2,2,Mango Garden,72.3\n1200,2,6,Kaveri Nagar,76.7\n790,2,1,Mango Garden,45.2\n1900,3,16,Mango Garden,96.9\n810,2,13,Station Road,34.5\n750,1,4,Station Road,32.3\n1570,3,2,Kaveri Nagar,122.5\n1130,2,0,Station Road,58.6\n1490,3,9,Mango Garden,83.5\n1920,4,8,Station Road,101.5\n930,1,17,Lake View,52.9\n1970,4,6,Lake View,137.4\n1240,2,8,Mango Garden,66.1\n1580,3,0,Mango Garden,89.5\n1650,3,2,Station Road,86.8\n1670,3,2,Mango Garden,92.7\n1140,2,11,Station Road,51.9\n550,1,20,Kaveri Nagar,20.2\n600,1,23,Kaveri Nagar,24.7\n950,2,18,Station Road,42.6\n550,1,13,Kaveri Nagar,40.5\n670,1,8,Kaveri Nagar,45.3\n570,1,20,Kaveri Nagar,26.4\n630,1,21,Kaveri Nagar,26.3\n1470,3,25,Station Road,55.8\n560,1,2,Kaveri Nagar,42.0\n990,2,2,Mango Garden,56.2\n740,2,13,Lake View,48.5\n820,2,17,Kaveri Nagar,50.7\n1130,2,25,Station Road,36.5\n1120,2,14,Kaveri Nagar,73.6\n670,1,23,Kaveri Nagar,30.4\n860,2,5,Lake View,56.3\n830,2,11,Mango Garden,44.7\n590,1,9,Lake View,34.6\n870,2,10,Kaveri Nagar,59.5\n1850,3,2,Kaveri Nagar,135.4\n1110,2,12,Kaveri Nagar,69.3\n1920,4,8,Mango Garden,105.1\n1160,2,8,Lake View,70.1\n1430,3,10,Mango Garden,77.0\n1960,4,8,Mango Garden,104.5\n1500,3,5,Mango Garden,84.1\n1960,4,14,Station Road,99.5\n770,1,1,Mango Garden,39.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 4\nvalidation RMSE: 6.74\ntree test RMSE: 10.02\nlinear test RMSE: 6.91\nbetter: linear",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,1,12,Mango Garden,30.7\n1900,4,13,Mango Garden,118.2\n1230,3,17,Station Road,51.5\n600,1,8,Mango Garden,33.4\n820,2,20,Mango Garden,40.6\n1560,3,21,Lake View,76.9\n1340,3,1,Mango Garden,69.4\n1700,3,17,Kaveri Nagar,115.6\n680,1,8,Kaveri Nagar,53.7\n610,2,8,Station Road,29.7\n1310,3,17,Lake View,77.7\n1460,3,11,Station Road,69.9\n1290,3,15,Kaveri Nagar,72.7\n950,2,15,Station Road,29.2\n1970,4,7,Lake View,128.3\n1390,2,7,Kaveri Nagar,89.0\n780,1,23,Mango Garden,37.4\n1940,4,18,Mango Garden,121.1\n1900,4,12,Kaveri Nagar,120.7\n640,1,21,Lake View,31.8\n1170,2,9,Kaveri Nagar,60.6\n1750,3,10,Lake View,107.5\n1210,2,11,Station Road,54.4\n910,2,24,Station Road,27.5\n1450,3,16,Station Road,73.4\n650,1,8,Kaveri Nagar,47.3\n850,2,17,Kaveri Nagar,53.3\n1620,3,5,Lake View,89.4\n660,1,8,Mango Garden,37.7\n800,2,18,Kaveri Nagar,58.7\n720,1,19,Kaveri Nagar,47.3\n1910,4,12,Station Road,121.5\n1440,3,21,Mango Garden,73.6\n1460,3,4,Station Road,81.2\n1750,3,0,Lake View,100.6\n930,2,25,Mango Garden,35.1\n1230,3,21,Kaveri Nagar,60.6\n1030,2,13,Mango Garden,41.4\n1020,2,13,Mango Garden,45.8\n570,1,22,Kaveri Nagar,46.0\n1890,4,5,Lake View,121.3\n810,2,5,Kaveri Nagar,46.7\n1770,4,19,Station Road,97.2\n1890,3,14,Lake View,115.3\n1730,3,7,Station Road,98.5\n720,1,22,Kaveri Nagar,42.8\n1280,3,8,Station Road,69.5\n1070,2,11,Mango Garden,57.3\n1300,3,3,Station Road,61.6\n1770,3,7,Station Road,104.6\n1520,3,23,Lake View,83.1\n710,1,7,Kaveri Nagar,44.7\n1340,3,0,Kaveri Nagar,92.9\n1530,3,16,Station Road,70.1\n1140,2,0,Kaveri Nagar,67.9\n590,1,11,Mango Garden,30.8\n940,2,2,Kaveri Nagar,54.0\n1790,3,0,Mango Garden,113.1\n1160,2,19,Station Road,42.2\n810,1,15,Station Road,30.5\n1830,4,15,Lake View,116.1\n760,1,4,Station Road,29.2\n1010,2,8,Mango Garden,47.1\n560,1,10,Lake View,29.7\n1070,2,6,Mango Garden,46.7\n1500,3,13,Kaveri Nagar,92.4\n1370,3,13,Mango Garden,58.8\n1080,2,3,Station Road,50.9\n1740,4,21,Kaveri Nagar,106.2\n1210,3,17,Mango Garden,43.5\n860,2,4,Kaveri Nagar,52.3\n1170,2,22,Station Road,50.4\n1630,3,22,Station Road,80.7\n1330,2,23,Station Road,51.4\n1480,3,8,Kaveri Nagar,88.0\n650,1,9,Kaveri Nagar,38.0\n1040,2,9,Kaveri Nagar,64.9\n1050,2,19,Kaveri Nagar,56.5\n1830,3,5,Lake View,123.0\n1500,3,23,Mango Garden,69.5\n1440,3,1,Mango Garden,72.7\n870,1,3,Kaveri Nagar,55.5\n600,1,2,Mango Garden,34.8\n1880,3,17,Mango Garden,110.6\n1760,4,17,Kaveri Nagar,122.2\n1830,4,24,Mango Garden,105.2\n920,2,14,Station Road,36.3\n1510,3,19,Kaveri Nagar,88.9\n1540,3,9,Station Road,73.6\n1720,3,10,Station Road,90.7\n730,1,24,Lake View,39.4\n870,2,4,Kaveri Nagar,41.4\n560,1,19,Mango Garden,23.0\n1550,3,21,Kaveri Nagar,88.6\n700,1,12,Mango Garden,38.7\n830,2,11,Mango Garden,23.5\n810,2,6,Station Road,33.5\n1670,3,7,Station Road,93.6\n1850,3,19,Lake View,111.6\n1290,2,24,Station Road,51.5\n620,1,17,Mango Garden,24.8\n1030,2,25,Station Road,36.8\n690,2,10,Station Road,24.8\n1490,3,25,Lake View,78.4\n1020,2,13,Lake View,46.6\n1700,3,1,Kaveri Nagar,103.8\n1580,3,6,Station Road,78.2\n680,1,21,Station Road,21.5\n1440,3,25,Lake View,75.6\n1880,4,19,Station Road,111.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 6\nvalidation RMSE: 10.68\ntree test RMSE: 9.86\nlinear test RMSE: 3.87\nbetter: linear",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1700,3,4,Station Road,98.7\n1260,2,23,Station Road,61.7\n1510,3,4,Lake View,97.2\n1880,4,4,Kaveri Nagar,129.5\n780,2,2,Station Road,44.2\n720,1,24,Station Road,28.7\n1150,2,6,Station Road,62.6\n2000,4,6,Mango Garden,123.3\n1190,2,13,Station Road,67.6\n1650,4,6,Lake View,110.2\n1500,2,6,Lake View,96.8\n1680,3,23,Lake View,96.0\n1750,4,21,Kaveri Nagar,113.0\n1980,4,12,Kaveri Nagar,134.1\n1090,2,5,Station Road,60.7\n750,1,20,Lake View,41.4\n1270,3,10,Lake View,80.1\n880,1,9,Kaveri Nagar,58.8\n1700,3,20,Lake View,107.3\n1910,4,22,Station Road,104.6\n1340,3,7,Station Road,76.4\n1020,2,6,Station Road,56.5\n700,2,23,Mango Garden,37.0\n1050,2,15,Kaveri Nagar,71.6\n1530,3,24,Mango Garden,80.2\n960,2,9,Station Road,55.1\n1470,3,5,Kaveri Nagar,103.8\n630,2,10,Station Road,36.5\n1270,2,9,Kaveri Nagar,82.9\n1640,4,21,Lake View,105.2\n1050,2,21,Mango Garden,60.2\n1020,2,5,Kaveri Nagar,74.6\n780,1,18,Kaveri Nagar,55.5\n1580,3,24,Lake View,92.9\n1680,3,17,Lake View,106.9\n1430,3,4,Kaveri Nagar,105.2\n810,2,16,Station Road,38.7\n900,1,5,Mango Garden,53.7\n1950,4,8,Lake View,119.8\n1430,3,10,Lake View,91.0\n1840,4,11,Lake View,119.6\n840,1,5,Mango Garden,48.5\n640,1,14,Lake View,44.8\n860,2,11,Mango Garden,49.7\n1500,3,1,Station Road,84.3\n1690,4,17,Station Road,98.1\n570,1,22,Lake View,32.8\n1830,3,2,Kaveri Nagar,119.6\n1280,2,12,Mango Garden,70.4\n660,2,8,Kaveri Nagar,51.6\n1840,3,0,Mango Garden,112.8\n1890,3,6,Mango Garden,109.9\n710,1,3,Lake View,47.9\n590,1,13,Station Road,28.2\n880,2,13,Station Road,38.9\n1700,4,15,Kaveri Nagar,113.7\n1130,2,1,Mango Garden,75.2\n860,2,18,Mango Garden,51.3\n1300,2,0,Lake View,81.2\n1680,3,23,Mango Garden,103.9\n1030,2,4,Station Road,52.9\n810,2,10,Kaveri Nagar,59.5\n1740,3,1,Station Road,98.2\n1860,4,22,Lake View,110.4\n710,2,11,Mango Garden,42.7\n1490,3,16,Mango Garden,82.9\n580,1,11,Kaveri Nagar,44.0\n640,1,22,Station Road,26.0\n750,1,8,Lake View,44.0\n1380,2,23,Mango Garden,70.7\n890,2,22,Station Road,45.7\n1200,2,15,Lake View,75.5\n1580,3,25,Lake View,91.1\n1370,2,4,Lake View,92.8\n1700,3,25,Lake View,103.9\n1310,2,10,Lake View,80.4\n790,2,3,Mango Garden,45.2\n1720,3,14,Station Road,85.6\n1430,3,1,Kaveri Nagar,98.0\n780,1,12,Kaveri Nagar,57.2\n630,1,4,Station Road,27.1\n740,1,0,Mango Garden,36.7\n780,1,6,Lake View,49.8\n760,1,12,Lake View,53.7\n990,2,18,Mango Garden,60.7\n810,2,16,Lake View,46.4\n1620,3,6,Mango Garden,97.1\n1540,3,22,Kaveri Nagar,103.7\n1320,3,8,Station Road,80.3\n1750,4,16,Mango Garden,105.4\n950,2,12,Kaveri Nagar,66.6\n1620,3,5,Station Road,92.1\n1800,4,6,Lake View,118.8\n920,2,12,Kaveri Nagar,64.5\n1780,4,21,Lake View,118.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Depth is chosen on validation rows only; then tree and line get one fair score on the same test rows: best depth: 4, validation RMSE: 10.75, tree test RMSE: 14.20, linear test RMSE: 10.19, better: linear."
+    },
+    {
+     "test": 1,
+     "why": "Depth is chosen on validation rows only; then tree and line get one fair score on the same test rows: best depth: 4, validation RMSE: 8.60, tree test RMSE: 7.18, linear test RMSE: 5.06, better: linear."
+    },
+    {
+     "test": 2,
+     "why": "Depth is chosen on validation rows only; then tree and line get one fair score on the same test rows: best depth: 2, validation RMSE: 8.33, tree test RMSE: 11.20, linear test RMSE: 9.12, better: linear."
+    }
+   ],
+   "hints": {
+    "idea": "A tree can learn jumps and interactions without being told, but its predictions are steps. When the price grows smoothly with area, a line often wins.",
+    "approach": "Write rmse(model, X, y) once. Loop d = 1..8 on the validation rows with a strict <, then refit and score on the test rows.",
+    "outline": "dummies; two splits; depth loop; print; tree test RMSE; linear test RMSE; print the better one."
+   },
+   "tutorial": {
+    "steps": [
+     "Encode locality with get_dummies (trees still need numbers).",
+     "Make the 60/20/20 split with the two calls given.",
+     "Choose max_depth on the validation rows.",
+     "Score the chosen tree once on the test rows.",
+     "Score LinearRegression on the same test rows and print the better model."
+    ],
+    "why": "No model wins everywhere. Flat prices rise almost in a straight line with area, which a line captures with one weight but a tree must copy with many steps. This is why single trees are rarely used alone for prices: Chapter 10 averages many trees to smooth the steps."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int)\ny = flats[\"price_lakh\"]\nX_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\nX_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=42)\n\n\ndef rmse(model, Xp, yp):\n    return np.sqrt(np.mean((model.predict(Xp) - yp) ** 2))\n\n\nbest_d, best = None, float(\"inf\")\nfor d in range(1, 9):\n    model = DecisionTreeRegressor(max_depth=d, random_state=0).fit(X_train, y_train)\n    r = rmse(model, X_val, y_val)\n    if r < best:\n        best_d, best = d, r\nprint(\"best depth:\", best_d)\nprint(f\"validation RMSE: {best:.2f}\")\ntree = DecisionTreeRegressor(max_depth=best_d, random_state=0).fit(X_train, y_train)\nline = LinearRegression().fit(X_train, y_train)\nt, l = rmse(tree, X_test, y_test), rmse(line, X_test, y_test)\nprint(f\"tree test RMSE: {t:.2f}\")\nprint(f\"linear test RMSE: {l:.2f}\")\nprint(\"better: tree\" if t < l else \"better: linear\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\n# 1. dummies  2. 60/20/20 split  3. choose max_depth on validation  4. tree test RMSE  5. linear test RMSE and the better model\n"
+   },
+   "mistake": {
+    "text": "Choosing the depth on the test rows.",
+    "why": "Then the test RMSE is the best of eight tries and too hopeful. Choose on validation rows, test once."
+   }
+  },
+  {
+   "id": "ml-9-4-q10",
+   "display": "9.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Prune a regression tree",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh, split with train_test_split(X, y, test_size=0.3, random_state=0); the 30% part is the validation rows.\nGet the pruning strengths with DecisionTreeRegressor(random_state=0).cost_complexity_pruning_path(X_train, y_train).ccp_alphas. For each alpha in that order fit DecisionTreeRegressor(ccp_alpha=<alpha>, random_state=0) on the training rows and work out its validation RMSE = sqrt(mean((prediction - price) ** 2)). Keep the lowest RMSE; if several alphas give the same RMSE (within 1e-9) keep the LAST of them, the simplest tree.\nPrint alphas tried: <count>, best alpha: <2 decimals>, leaves: <get_n_leaves() of that tree> and validation RMSE: <2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1710,3,1,Lake View,113.9\n680,2,10,Kaveri Nagar,52.3\n1610,3,17,Mango Garden,89.7\n700,1,2,Station Road,35.4\n550,1,12,Lake View,39.8\n1700,4,11,Kaveri Nagar,114.4\n1260,2,20,Station Road,59.1\n1920,4,6,Mango Garden,120.6\n1500,3,22,Station Road,79.3\n1240,2,10,Lake View,79.6\n1030,2,24,Mango Garden,47.1\n1180,2,0,Lake View,77.2\n1040,2,7,Kaveri Nagar,70.1\n1810,3,0,Station Road,107.5\n1680,4,24,Kaveri Nagar,110.6\n1680,3,11,Lake View,110.4\n1010,2,18,Kaveri Nagar,67.2\n1410,3,1,Station Road,83.1\n870,2,25,Kaveri Nagar,55.7\n550,1,16,Mango Garden,30.7\n1130,2,17,Kaveri Nagar,86.0\n1290,3,18,Kaveri Nagar,96.8\n970,2,11,Kaveri Nagar,73.8\n1770,3,25,Mango Garden,93.7\n1440,3,23,Kaveri Nagar,94.6\n560,1,2,Mango Garden,32.9\n1920,4,22,Lake View,112.0\n810,2,17,Lake View,49.0\n950,2,5,Lake View,69.7\n1580,3,22,Mango Garden,91.3\n1400,3,3,Station Road,79.1\n1670,3,8,Kaveri Nagar,112.5\n1580,3,4,Lake View,108.6\n1180,2,7,Lake View,70.7\n1400,3,20,Lake View,82.0\n930,2,20,Mango Garden,51.7\n1860,4,11,Station Road,109.5\n1650,3,3,Mango Garden,102.3\n1790,4,24,Lake View,110.6\n920,1,23,Lake View,52.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "alphas tried: 24\nbest alpha: 6.84\nleaves: 7\nvalidation RMSE: 11.49",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1710,3,1,Lake View,113.9\n680,2,10,Kaveri Nagar,52.3\n1610,3,17,Mango Garden,89.7\n700,1,2,Station Road,35.4\n550,1,12,Lake View,39.8\n1700,4,11,Kaveri Nagar,114.4\n1260,2,20,Station Road,59.1\n1920,4,6,Mango Garden,120.6\n1500,3,22,Station Road,79.3\n1240,2,10,Lake View,79.6\n1030,2,24,Mango Garden,47.1\n1180,2,0,Lake View,77.2\n1040,2,7,Kaveri Nagar,70.1\n1810,3,0,Station Road,107.5\n1680,4,24,Kaveri Nagar,110.6\n1680,3,11,Lake View,110.4\n1010,2,18,Kaveri Nagar,67.2\n1410,3,1,Station Road,83.1\n870,2,25,Kaveri Nagar,55.7\n550,1,16,Mango Garden,30.7\n1130,2,17,Kaveri Nagar,86.0\n1290,3,18,Kaveri Nagar,96.8\n970,2,11,Kaveri Nagar,73.8\n1770,3,25,Mango Garden,93.7\n1440,3,23,Kaveri Nagar,94.6\n560,1,2,Mango Garden,32.9\n1920,4,22,Lake View,112.0\n810,2,17,Lake View,49.0\n950,2,5,Lake View,69.7\n1580,3,22,Mango Garden,91.3\n1400,3,3,Station Road,79.1\n1670,3,8,Kaveri Nagar,112.5\n1580,3,4,Lake View,108.6\n1180,2,7,Lake View,70.7\n1400,3,20,Lake View,82.0\n930,2,20,Mango Garden,51.7\n1860,4,11,Station Road,109.5\n1650,3,3,Mango Garden,102.3\n1790,4,24,Lake View,110.6\n920,1,23,Lake View,52.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alphas tried: 32\nbest alpha: 0.07\nleaves: 25\nvalidation RMSE: 15.70",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1660,3,10,Lake View,112.6\n730,1,0,Kaveri Nagar,59.5\n970,2,7,Lake View,62.9\n1040,2,16,Station Road,50.4\n750,2,20,Kaveri Nagar,55.0\n1660,3,15,Mango Garden,103.0\n1380,3,16,Mango Garden,76.7\n1300,2,6,Station Road,62.7\n720,1,18,Mango Garden,37.7\n640,2,5,Mango Garden,41.7\n880,2,14,Station Road,45.7\n670,1,20,Kaveri Nagar,45.6\n1560,3,23,Lake View,96.2\n1830,3,23,Station Road,87.6\n670,2,22,Mango Garden,34.6\n1390,3,8,Lake View,91.5\n1050,2,16,Mango Garden,57.7\n1780,4,11,Lake View,113.5\n1780,3,7,Lake View,118.1\n680,1,18,Lake View,36.1\n1000,2,1,Mango Garden,58.5\n1140,2,11,Kaveri Nagar,73.2\n1950,3,23,Mango Garden,111.4\n1130,3,4,Kaveri Nagar,77.9\n1800,4,23,Mango Garden,100.0\n1200,2,6,Lake View,73.9\n910,2,3,Kaveri Nagar,70.0\n570,1,18,Mango Garden,27.0\n1100,2,11,Lake View,70.5\n1760,3,15,Mango Garden,102.7\n1190,3,1,Station Road,75.4\n690,1,25,Station Road,22.0\n1500,3,8,Kaveri Nagar,103.9\n730,2,1,Station Road,36.7\n1100,2,25,Kaveri Nagar,73.2\n1390,3,17,Mango Garden,70.9\n1720,3,13,Kaveri Nagar,111.3\n1120,2,13,Mango Garden,56.5\n1540,3,13,Mango Garden,89.8\n1560,3,0,Station Road,96.4\n1970,4,1,Station Road,115.8\n820,1,7,Kaveri Nagar,51.0\n1330,2,23,Mango Garden,72.9\n1710,3,4,Kaveri Nagar,116.7\n1480,3,24,Kaveri Nagar,103.3\n1650,4,21,Mango Garden,97.4\n710,2,17,Kaveri Nagar,57.1\n1970,4,12,Kaveri Nagar,131.4\n970,2,13,Station Road,51.8\n1030,2,15,Kaveri Nagar,68.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alphas tried: 24\nbest alpha: 26.87\nleaves: 4\nvalidation RMSE: 14.14",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1170,3,5,Mango Garden,86.7\n790,2,21,Lake View,54.6\n880,1,16,Lake View,62.1\n1460,3,23,Mango Garden,77.8\n1750,3,19,Lake View,114.8\n1170,2,10,Station Road,63.8\n900,2,7,Lake View,76.5\n1550,3,18,Kaveri Nagar,95.2\n870,2,7,Kaveri Nagar,68.3\n1170,3,12,Lake View,81.0\n550,1,16,Mango Garden,23.5\n1230,2,7,Mango Garden,76.5\n590,1,19,Station Road,22.7\n1930,4,20,Station Road,100.7\n770,1,14,Lake View,61.3\n1560,3,13,Kaveri Nagar,108.8\n890,1,13,Lake View,44.7\n1080,2,3,Lake View,83.6\n1360,3,22,Mango Garden,59.0\n1980,4,22,Lake View,129.8\n1110,2,2,Kaveri Nagar,78.2\n1230,3,0,Kaveri Nagar,91.6\n1480,3,21,Station Road,81.4\n1000,2,12,Kaveri Nagar,61.2\n1400,3,22,Kaveri Nagar,84.0\n740,2,20,Mango Garden,46.3\n650,1,5,Mango Garden,34.7\n1910,4,3,Lake View,131.5\n620,1,18,Lake View,29.9\n1780,3,23,Station Road,88.0\n910,2,19,Mango Garden,55.6\n1530,3,5,Mango Garden,93.0\n1280,3,7,Kaveri Nagar,102.3\n1070,2,21,Lake View,75.2\n830,2,16,Station Road,42.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alphas tried: 38\nbest alpha: 6.86\nleaves: 5\nvalidation RMSE: 10.09",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1870,3,5,Station Road,110.6\n1860,4,20,Lake View,113.1\n1160,2,4,Lake View,86.7\n810,2,0,Station Road,48.6\n930,2,8,Station Road,55.8\n1520,3,10,Kaveri Nagar,99.3\n1970,4,1,Station Road,118.2\n1350,3,17,Kaveri Nagar,89.0\n1740,3,5,Station Road,100.1\n1410,3,22,Lake View,92.0\n1550,3,4,Station Road,98.2\n1020,2,19,Kaveri Nagar,69.9\n810,1,22,Lake View,43.9\n770,1,13,Kaveri Nagar,54.3\n1300,2,2,Station Road,66.5\n1350,3,24,Lake View,77.8\n700,2,13,Mango Garden,39.9\n1900,4,9,Mango Garden,116.3\n960,2,18,Mango Garden,57.9\n1770,4,23,Kaveri Nagar,119.9\n1110,2,7,Lake View,71.4\n1240,3,20,Kaveri Nagar,90.0\n1310,2,16,Kaveri Nagar,88.0\n1270,2,12,Lake View,75.1\n1820,3,1,Mango Garden,113.7\n1470,2,24,Kaveri Nagar,94.6\n1850,3,19,Station Road,106.6\n1560,3,20,Mango Garden,88.4\n1910,4,21,Kaveri Nagar,125.7\n840,2,16,Kaveri Nagar,62.0\n1550,3,21,Kaveri Nagar,99.4\n1980,4,21,Lake View,125.0\n1600,3,4,Station Road,95.9\n700,2,21,Lake View,40.5\n1250,2,10,Mango Garden,75.5\n1270,2,7,Mango Garden,70.4\n1790,3,15,Station Road,105.1\n1370,3,18,Kaveri Nagar,96.7\n1140,2,23,Station Road,58.8\n1930,4,7,Station Road,108.7\n970,2,4,Mango Garden,59.9\n1340,3,8,Lake View,90.1\n1530,3,5,Mango Garden,89.6\n1760,4,17,Kaveri Nagar,116.3\n1690,4,18,Station Road,97.2\n950,2,4,Kaveri Nagar,71.7\n1000,2,15,Lake View,69.6\n1470,3,1,Lake View,101.4\n650,1,8,Mango Garden,37.8\n1160,2,22,Station Road,54.7\n1990,4,10,Station Road,108.8\n1580,3,4,Mango Garden,99.8\n840,2,8,Station Road,43.0\n1070,2,21,Kaveri Nagar,70.8\n1100,2,20,Station Road,50.7\n900,2,12,Kaveri Nagar,60.8\n1260,3,5,Station Road,64.7\n1380,3,13,Station Road,78.8\n1220,2,17,Mango Garden,61.4\n1510,3,15,Kaveri Nagar,99.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alphas tried: 29\nbest alpha: 28.22\nleaves: 4\nvalidation RMSE: 24.99",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,14,Kaveri Nagar,114.8\n820,2,7,Kaveri Nagar,53.7\n870,2,23,Lake View,39.8\n950,2,0,Mango Garden,58.9\n1190,2,7,Lake View,72.7\n1670,3,3,Station Road,81.6\n1680,4,23,Lake View,104.3\n1870,3,12,Station Road,88.6\n660,1,20,Station Road,12\n1270,3,22,Station Road,43.3\n1040,2,10,Station Road,49.2\n1560,3,6,Station Road,80.2\n950,2,23,Lake View,40.5\n560,1,23,Mango Garden,12\n1810,3,23,Kaveri Nagar,117.1\n1830,4,16,Lake View,121.2\n1130,2,22,Station Road,35.0\n1760,3,23,Kaveri Nagar,116.0\n1180,2,25,Lake View,52.5\n1480,2,14,Mango Garden,69.4\n1980,4,17,Kaveri Nagar,145.5\n950,2,25,Station Road,26.2\n1010,2,22,Mango Garden,34.3\n1020,2,4,Mango Garden,56.9\n1250,3,2,Mango Garden,69.8\n1510,3,17,Kaveri Nagar,114.5\n620,1,1,Station Road,17.8\n580,1,13,Kaveri Nagar,39.0\n670,1,19,Lake View,28.8\n900,2,6,Lake View,55.1\n1850,4,14,Kaveri Nagar,132.7\n1890,4,0,Lake View,132.7\n1570,3,1,Kaveri Nagar,122.4\n1530,3,12,Kaveri Nagar,122.7\n1790,3,8,Mango Garden,87.3\n1940,4,15,Station Road,99.0\n560,1,4,Station Road,21.2\n1920,3,12,Lake View,133.8\n1380,3,21,Station Road,54.4\n880,1,14,Lake View,57.7\n970,2,21,Lake View,41.9\n1540,3,0,Lake View,120.1\n820,1,5,Lake View,54.5\n1560,3,20,Lake View,99.4\n1500,3,21,Station Road,50.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alphas tried: 33\nbest alpha: 3.79\nleaves: 9\nvalidation RMSE: 8.64",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,1,Mango Garden,88.3\n1680,4,6,Mango Garden,103.0\n820,2,16,Kaveri Nagar,58.4\n1370,2,18,Lake View,83.5\n950,2,4,Lake View,65.0\n1650,3,6,Kaveri Nagar,115.2\n980,2,3,Mango Garden,60.5\n770,1,1,Kaveri Nagar,57.6\n1030,2,8,Lake View,70.2\n2000,4,19,Mango Garden,117.4\n900,2,2,Kaveri Nagar,68.5\n610,1,0,Station Road,31.2\n1590,3,21,Mango Garden,87.1\n720,1,23,Kaveri Nagar,44.9\n1850,3,7,Lake View,120.1\n660,1,13,Mango Garden,35.1\n1410,3,8,Kaveri Nagar,96.8\n1980,4,1,Lake View,131.6\n770,1,10,Kaveri Nagar,54.9\n1970,4,25,Station Road,109.1\n1120,2,2,Kaveri Nagar,82.7\n1890,4,8,Lake View,124.6\n770,1,23,Lake View,40.2\n1170,2,9,Station Road,61.3\n920,1,10,Lake View,57.1\n1970,4,21,Station Road,106.8\n1420,3,14,Station Road,77.4\n1410,3,7,Station Road,82.5\n1480,3,1,Station Road,89.8\n1320,3,14,Mango Garden,76.2\n920,2,21,Kaveri Nagar,59.7\n780,2,14,Kaveri Nagar,60.5\n580,1,5,Kaveri Nagar,45.6\n1950,4,10,Lake View,123.2\n800,2,15,Lake View,52.4\n1860,4,1,Mango Garden,116.0\n1230,2,21,Lake View,71.6\n1180,2,1,Kaveri Nagar,87.3\n1260,2,7,Mango Garden,74.2\n1770,3,1,Kaveri Nagar,119.7\n1930,4,16,Kaveri Nagar,125.3\n1320,2,17,Lake View,81.7\n1630,3,15,Mango Garden,94.3\n1990,4,18,Lake View,121.1\n550,1,9,Station Road,26.6\n650,2,1,Lake View,51.6\n1920,4,16,Kaveri Nagar,130.0\n1540,3,16,Kaveri Nagar,103.1\n1950,4,13,Lake View,124.0\n590,1,9,Station Road,26.5\n1160,2,4,Kaveri Nagar,82.7\n770,2,15,Kaveri Nagar,55.6\n1740,3,13,Lake View,111.4\n1120,2,21,Kaveri Nagar,72.3\n700,1,20,Lake View,40.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each alpha prunes the full tree a bit more; the validation rows pick the size that predicts best: alphas tried: 24, best alpha: 6.84, leaves: 7, validation RMSE: 11.49."
+    },
+    {
+     "test": 1,
+     "why": "Each alpha prunes the full tree a bit more; the validation rows pick the size that predicts best: alphas tried: 32, best alpha: 0.07, leaves: 25, validation RMSE: 15.70."
+    },
+    {
+     "test": 2,
+     "why": "Each alpha prunes the full tree a bit more; the validation rows pick the size that predicts best: alphas tried: 24, best alpha: 26.87, leaves: 4, validation RMSE: 14.14."
+    }
+   ],
+   "hints": {
+    "idea": "For a regression tree alpha is in squared-lakh units: a split stays only if it lowers the training MSE by more than alpha (9.3).",
+    "approach": "Loop over path.ccp_alphas; fit a fresh tree with ccp_alpha=alpha; compare RMSE with <= best + 1e-9 so a later (bigger) alpha wins a tie.",
+    "outline": "alphas = ...; for a in alphas: fit; r = rmse; if r <= best + 1e-9: keep a, the tree and r; print four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Get the list of alphas from cost_complexity_pruning_path on the training rows.",
+     "Fit a tree for each alpha and score it on the validation rows.",
+     "Keep the lowest RMSE, the last alpha on a tie.",
+     "Print the count, the best alpha, its leaves and its RMSE."
+    ],
+    "why": "The path lists exactly the alphas at which the pruned tree changes, so no other values need trying. The last alpha always leaves just the root, which predicts the mean price. Preferring the bigger alpha on a tie keeps the simpler tree, which usually holds up better on new flats."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0)\nalphas = DecisionTreeRegressor(random_state=0).cost_complexity_pruning_path(X_train, y_train).ccp_alphas\nbest, best_a, best_tree = float(\"inf\"), None, None\nfor a in alphas:\n    model = DecisionTreeRegressor(ccp_alpha=a, random_state=0).fit(X_train, y_train)\n    r = np.sqrt(np.mean((model.predict(X_val) - y_val) ** 2))\n    if r <= best + 1e-9:\n        best, best_a, best_tree = min(r, best), a, model\nprint(\"alphas tried:\", len(alphas))\nprint(f\"best alpha: {best_a:.2f}\")\nprint(\"leaves:\", best_tree.get_n_leaves())\nprint(f\"validation RMSE: {best:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0)\n# get the alphas of the pruning path, fit a tree per alpha and keep the best on the validation rows\n"
+   },
+   "mistake": {
+    "text": "Using the classification alphas you saw in 9.3 (like 0.01) for prices.",
+    "why": "Here alpha is measured in squared lakh, so useful values can be 1 or 20. Always take them from cost_complexity_pruning_path."
+   }
+  },
+  {
+   "id": "ml-9-4-q11",
+   "display": "Assignment 9.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A tree that values flats",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some rows are exact duplicates.\n1. Drop the duplicates and print rows: <rows left>.\n2. X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int), y = price_lakh. Split with train_test_split(X, y, test_size=0.2, random_state=42).\n3. Baseline: predict the mean training price for every test flat. Print baseline test RMSE: <value>.\n4. Fit DecisionTreeRegressor(max_depth=5, min_samples_leaf=4, random_state=0) on the training rows. Print tree test RMSE: <value> and tree test R2: <r2_score on the test rows>.\n5. Refit the same tree on all the clean rows. The input is one line: area_sqft, bedrooms, age_years and a locality (the locality may have a space). Build that flat as one row, encode it with get_dummies and .reindex(columns=X.columns, fill_value=0), and print new flat: <price> lakh.\nRMSE = sqrt(mean((prediction - price) ** 2)); every number with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1100,2,18,Lake View,67.3\n830,2,2,Station Road,43.1\n1640,3,7,Lake View,108.6\n1610,3,1,Lake View,107.7\n1830,4,2,Kaveri Nagar,130.6\n1750,4,25,Station Road,91.2\n740,1,19,Station Road,30.0\n1250,2,0,Lake View,85.0\n1730,4,15,Station Road,101.0\n660,1,0,Mango Garden,36.6\n780,2,16,Kaveri Nagar,53.7\n1000,2,6,Station Road,47.4\n1070,2,8,Kaveri Nagar,74.9\n940,2,14,Lake View,61.7\n1740,3,3,Mango Garden,106.1\n1360,3,4,Station Road,77.5\n1760,4,15,Kaveri Nagar,124.6\n1600,3,2,Mango Garden,93.9\n1400,3,5,Kaveri Nagar,106.1\n1910,4,3,Mango Garden,116.5\n1420,3,14,Station Road,80.7\n1590,3,20,Lake View,98.2\n1900,4,18,Station Road,104.0\n710,1,4,Lake View,50.0\n1870,4,8,Lake View,129.5\n570,1,25,Mango Garden,22.8\n870,2,18,Kaveri Nagar,56.6\n1110,2,24,Station Road,48.6\n910,1,15,Mango Garden,40.8\n1630,3,14,Kaveri Nagar,106.5\n1980,4,24,Kaveri Nagar,131.9\n650,1,0,Kaveri Nagar,55.3\n700,1,24,Station Road,18.6\n1460,3,17,Station Road,77.4\n640,1,15,Mango Garden,28.2\n650,1,23,Mango Garden,28.7\n1940,4,0,Lake View,128.7\n1490,3,3,Station Road,76.4\n1260,3,8,Lake View,90.2\n1350,3,8,Station Road,80.1\n930,2,8,Mango Garden,50.3\n1270,2,14,Mango Garden,71.2\n1810,3,1,Station Road,100.8\n800,1,4,Mango Garden,51.2\n1600,3,2,Mango Garden,93.9\n1860,4,9,Station Road,119.1\n910,2,16,Station Road,43.2\n1510,3,21,Station Road,75.4\n1550,3,5,Station Road,90.0\n630,1,19,Kaveri Nagar,39.8\n1350,2,6,Station Road,74.7\n970,2,23,Lake View,58.9\n1380,3,6,Mango Garden,87.7\n1510,3,22,Kaveri Nagar,100.7\n1740,4,23,Mango Garden,98.5\n1960,4,25,Mango Garden,108.3\n850,2,14,Mango Garden,50.0\n1210,3,1,Kaveri Nagar,97.5\n1630,3,0,Mango Garden,100.6\n1850,3,11,Kaveri Nagar,117.6\n810,1,24,Kaveri Nagar,50.2\n1710,3,11,Kaveri Nagar,120.8\n1450,3,16,Kaveri Nagar,99.0\n1970,4,2,Station Road,122.2\n1830,4,2,Kaveri Nagar,130.6\n710,2,19,Station Road,33.0\n1130,2,17,Lake View,75.4\n1890,4,16,Lake View,119.5\n1860,4,19,Mango Garden,112.9\n910,2,13,Station Road,56.0\n1600,3,21,Kaveri Nagar,102.4\n1160,2,5,Mango Garden,67.7\n2000,4,22,Lake View,131.4\n630,2,23,Lake View,41.1\n1290,2,18,Lake View,80.8\n660,2,12,Station Road,35.0\n1160,2,15,Mango Garden,67.0\n1290,3,5,Kaveri Nagar,99.8\n950,2,14,Kaveri Nagar,63.6\n680,1,21,Mango Garden,35.8\n1890,4,16,Lake View,119.5\n810,1,15,Mango Garden,33.9\n1580,3,25,Kaveri Nagar,94.0\n1260,3,15,Lake View,78.8\n1950,3,16,Station Road,108.3\n1310,3,19,Lake View,78.6\n1140,2,14,Kaveri Nagar,73.9\n1750,4,7,Mango Garden,109.0\n1070,2,24,Mango Garden,55.9\n1440,3,16,Mango Garden,85.9\n910,1,22,Station Road,34.2\n1070,2,8,Kaveri Nagar,74.9\n1680,3,12,Kaveri Nagar,109.6\n1760,3,25,Mango Garden,94.3\n"
+   },
+   "tests": [
+    {
+     "in": "1250 2 6 Lake View\n",
+     "out": "rows: 90\nbaseline test RMSE: 31.97\ntree test RMSE: 10.37\ntree test R2: 0.89\nnew flat: 82.28 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1100,2,18,Lake View,67.3\n830,2,2,Station Road,43.1\n1640,3,7,Lake View,108.6\n1610,3,1,Lake View,107.7\n1830,4,2,Kaveri Nagar,130.6\n1750,4,25,Station Road,91.2\n740,1,19,Station Road,30.0\n1250,2,0,Lake View,85.0\n1730,4,15,Station Road,101.0\n660,1,0,Mango Garden,36.6\n780,2,16,Kaveri Nagar,53.7\n1000,2,6,Station Road,47.4\n1070,2,8,Kaveri Nagar,74.9\n940,2,14,Lake View,61.7\n1740,3,3,Mango Garden,106.1\n1360,3,4,Station Road,77.5\n1760,4,15,Kaveri Nagar,124.6\n1600,3,2,Mango Garden,93.9\n1400,3,5,Kaveri Nagar,106.1\n1910,4,3,Mango Garden,116.5\n1420,3,14,Station Road,80.7\n1590,3,20,Lake View,98.2\n1900,4,18,Station Road,104.0\n710,1,4,Lake View,50.0\n1870,4,8,Lake View,129.5\n570,1,25,Mango Garden,22.8\n870,2,18,Kaveri Nagar,56.6\n1110,2,24,Station Road,48.6\n910,1,15,Mango Garden,40.8\n1630,3,14,Kaveri Nagar,106.5\n1980,4,24,Kaveri Nagar,131.9\n650,1,0,Kaveri Nagar,55.3\n700,1,24,Station Road,18.6\n1460,3,17,Station Road,77.4\n640,1,15,Mango Garden,28.2\n650,1,23,Mango Garden,28.7\n1940,4,0,Lake View,128.7\n1490,3,3,Station Road,76.4\n1260,3,8,Lake View,90.2\n1350,3,8,Station Road,80.1\n930,2,8,Mango Garden,50.3\n1270,2,14,Mango Garden,71.2\n1810,3,1,Station Road,100.8\n800,1,4,Mango Garden,51.2\n1600,3,2,Mango Garden,93.9\n1860,4,9,Station Road,119.1\n910,2,16,Station Road,43.2\n1510,3,21,Station Road,75.4\n1550,3,5,Station Road,90.0\n630,1,19,Kaveri Nagar,39.8\n1350,2,6,Station Road,74.7\n970,2,23,Lake View,58.9\n1380,3,6,Mango Garden,87.7\n1510,3,22,Kaveri Nagar,100.7\n1740,4,23,Mango Garden,98.5\n1960,4,25,Mango Garden,108.3\n850,2,14,Mango Garden,50.0\n1210,3,1,Kaveri Nagar,97.5\n1630,3,0,Mango Garden,100.6\n1850,3,11,Kaveri Nagar,117.6\n810,1,24,Kaveri Nagar,50.2\n1710,3,11,Kaveri Nagar,120.8\n1450,3,16,Kaveri Nagar,99.0\n1970,4,2,Station Road,122.2\n1830,4,2,Kaveri Nagar,130.6\n710,2,19,Station Road,33.0\n1130,2,17,Lake View,75.4\n1890,4,16,Lake View,119.5\n1860,4,19,Mango Garden,112.9\n910,2,13,Station Road,56.0\n1600,3,21,Kaveri Nagar,102.4\n1160,2,5,Mango Garden,67.7\n2000,4,22,Lake View,131.4\n630,2,23,Lake View,41.1\n1290,2,18,Lake View,80.8\n660,2,12,Station Road,35.0\n1160,2,15,Mango Garden,67.0\n1290,3,5,Kaveri Nagar,99.8\n950,2,14,Kaveri Nagar,63.6\n680,1,21,Mango Garden,35.8\n1890,4,16,Lake View,119.5\n810,1,15,Mango Garden,33.9\n1580,3,25,Kaveri Nagar,94.0\n1260,3,15,Lake View,78.8\n1950,3,16,Station Road,108.3\n1310,3,19,Lake View,78.6\n1140,2,14,Kaveri Nagar,73.9\n1750,4,7,Mango Garden,109.0\n1070,2,24,Mango Garden,55.9\n1440,3,16,Mango Garden,85.9\n910,1,22,Station Road,34.2\n1070,2,8,Kaveri Nagar,74.9\n1680,3,12,Kaveri Nagar,109.6\n1760,3,25,Mango Garden,94.3\n"
+     }
+    },
+    {
+     "in": "1600 3 2 Kaveri Nagar\n",
+     "out": "rows: 80\nbaseline test RMSE: 25.40\ntree test RMSE: 11.14\ntree test R2: 0.81\nnew flat: 126.38 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,5,Kaveri Nagar,84.8\n1570,3,6,Station Road,82.0\n680,2,3,Lake View,48.1\n1320,2,8,Kaveri Nagar,87.8\n970,2,23,Mango Garden,36.1\n1810,3,17,Station Road,93.9\n1080,2,22,Station Road,33.8\n560,1,16,Lake View,43.7\n1550,3,13,Lake View,111.9\n1710,3,8,Kaveri Nagar,122.7\n990,2,23,Kaveri Nagar,49.1\n1550,3,21,Lake View,95.3\n1370,3,14,Mango Garden,77.1\n1950,4,6,Mango Garden,99.8\n960,2,23,Kaveri Nagar,39.3\n1720,3,7,Mango Garden,93.4\n600,1,19,Kaveri Nagar,24.5\n970,2,23,Mango Garden,36.1\n730,1,5,Mango Garden,38.6\n1320,2,1,Station Road,64.3\n760,1,3,Lake View,54.5\n1310,3,13,Kaveri Nagar,86.2\n970,2,18,Mango Garden,54.8\n1490,3,19,Lake View,90.8\n1610,3,19,Lake View,102.6\n1280,2,0,Kaveri Nagar,79.5\n1580,3,2,Kaveri Nagar,121.6\n1030,2,3,Mango Garden,50.4\n1630,3,20,Lake View,100.4\n1880,4,21,Station Road,79.2\n1800,4,19,Station Road,79.3\n600,1,17,Lake View,39.4\n1190,2,21,Kaveri Nagar,62.0\n1790,4,19,Station Road,78.2\n590,2,6,Lake View,40.5\n1840,3,14,Mango Garden,100.9\n1510,3,4,Mango Garden,87.0\n1880,3,13,Mango Garden,102.4\n730,1,5,Mango Garden,38.6\n1450,3,18,Kaveri Nagar,118.0\n620,1,2,Kaveri Nagar,49.5\n630,1,11,Mango Garden,35.2\n1340,3,15,Station Road,66.8\n1520,3,1,Mango Garden,79.3\n1200,2,16,Lake View,75.4\n870,2,3,Mango Garden,48.7\n1200,2,23,Station Road,40.3\n1370,3,22,Station Road,53.3\n680,1,1,Kaveri Nagar,49.4\n1320,3,2,Station Road,63.6\n1070,2,21,Station Road,38.5\n1640,3,0,Lake View,122.2\n640,1,18,Station Road,20.5\n1280,2,9,Station Road,60.3\n1150,2,22,Mango Garden,43.7\n1850,3,3,Station Road,100.0\n1030,2,3,Mango Garden,59.9\n1160,2,7,Lake View,68.2\n680,1,22,Mango Garden,17.7\n1640,3,22,Mango Garden,75.3\n1260,3,24,Station Road,45.8\n610,1,4,Kaveri Nagar,50.2\n1500,3,4,Station Road,77.7\n1640,3,16,Station Road,86.2\n640,2,20,Lake View,25.4\n1440,2,1,Station Road,76.5\n1140,3,3,Kaveri Nagar,73.7\n980,2,22,Lake View,47.6\n1540,3,23,Station Road,56.5\n1530,3,9,Station Road,74.2\n1940,4,21,Lake View,121.3\n1570,3,5,Station Road,83.5\n1590,3,4,Station Road,77.8\n640,2,9,Mango Garden,31.2\n1270,3,20,Kaveri Nagar,64.6\n1490,3,12,Station Road,72.4\n1320,2,8,Kaveri Nagar,87.8\n1510,3,24,Lake View,83.8\n1380,2,14,Station Road,56.1\n1840,4,3,Kaveri Nagar,139.0\n1440,3,23,Kaveri Nagar,96.2\n1690,3,25,Kaveri Nagar,110.5\n890,1,20,Mango Garden,35.5\n"
+     }
+    },
+    {
+     "in": "800 1 20 Station Road\n",
+     "out": "rows: 100\nbaseline test RMSE: 31.27\ntree test RMSE: 8.41\ntree test R2: 0.93\nnew flat: 32.00 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1330,2,0,Station Road,57.9\n840,2,5,Station Road,40.1\n1450,3,24,Mango Garden,72.6\n1820,3,13,Mango Garden,106.5\n1630,3,17,Kaveri Nagar,99.9\n1690,3,2,Kaveri Nagar,109.7\n1410,2,4,Station Road,69.7\n1450,3,5,Station Road,71.5\n1600,3,9,Station Road,82.9\n1680,3,23,Mango Garden,91.0\n1320,3,1,Lake View,78.9\n1950,4,15,Lake View,129.9\n1830,4,14,Mango Garden,102.6\n1820,3,3,Station Road,103.5\n1440,3,4,Station Road,67.8\n1520,3,17,Kaveri Nagar,91.4\n760,1,22,Kaveri Nagar,45.4\n1310,3,22,Lake View,75.9\n1020,2,21,Station Road,31.2\n750,2,9,Lake View,39.1\n1400,2,18,Station Road,62.5\n1050,2,15,Mango Garden,39.0\n1640,4,11,Station Road,87.1\n1610,3,5,Lake View,95.8\n1440,2,2,Kaveri Nagar,89.2\n1430,3,4,Mango Garden,74.1\n820,2,21,Station Road,25.3\n790,1,23,Kaveri Nagar,41.2\n1060,2,9,Kaveri Nagar,48.5\n1530,3,24,Lake View,85.0\n980,2,18,Kaveri Nagar,56.2\n750,1,14,Lake View,40.7\n1630,3,22,Kaveri Nagar,95.5\n1830,4,14,Mango Garden,102.6\n1240,2,8,Kaveri Nagar,75.7\n1250,3,8,Station Road,53.3\n1970,4,13,Station Road,124.6\n1670,4,23,Mango Garden,91.2\n1050,2,19,Kaveri Nagar,60.0\n800,2,8,Mango Garden,35.8\n1870,3,12,Station Road,111.6\n570,1,13,Station Road,31.6\n890,1,13,Station Road,29.5\n1900,3,24,Station Road,110.5\n1700,4,18,Mango Garden,94.1\n1360,2,5,Station Road,64.6\n1990,4,22,Kaveri Nagar,138.8\n1450,2,2,Kaveri Nagar,82.3\n710,1,13,Kaveri Nagar,49.2\n770,1,9,Kaveri Nagar,41.4\n1670,3,23,Mango Garden,92.6\n1690,3,16,Lake View,102.1\n600,1,2,Station Road,31.0\n1300,3,6,Lake View,71.4\n810,2,12,Kaveri Nagar,45.2\n1500,3,6,Lake View,84.1\n1500,3,6,Lake View,84.1\n990,2,9,Mango Garden,43.6\n1360,2,16,Lake View,75.8\n680,1,13,Mango Garden,30.5\n1770,3,15,Lake View,110.9\n1100,2,21,Lake View,54.1\n890,2,16,Station Road,41.8\n1730,3,8,Lake View,99.0\n1720,3,7,Station Road,102.6\n620,1,16,Kaveri Nagar,40.8\n1430,3,4,Mango Garden,74.1\n850,2,14,Station Road,36.5\n1570,3,11,Lake View,89.7\n690,1,7,Lake View,43.1\n1850,4,6,Kaveri Nagar,127.6\n820,2,15,Lake View,40.6\n1270,3,22,Station Road,50.7\n1420,3,12,Mango Garden,69.9\n1430,3,18,Station Road,65.8\n1480,3,18,Mango Garden,80.6\n620,1,24,Lake View,34.2\n1480,2,10,Station Road,68.2\n1860,3,0,Mango Garden,111.1\n1160,2,17,Station Road,48.6\n1670,4,23,Mango Garden,91.2\n1300,2,7,Lake View,72.5\n950,2,5,Station Road,37.7\n1490,3,20,Lake View,78.1\n970,2,22,Lake View,46.2\n1720,3,4,Mango Garden,95.0\n1230,3,2,Mango Garden,53.5\n1920,4,0,Kaveri Nagar,136.4\n1240,3,4,Kaveri Nagar,79.3\n620,1,2,Kaveri Nagar,44.3\n1770,4,0,Kaveri Nagar,117.7\n1540,3,3,Lake View,91.0\n900,2,17,Kaveri Nagar,51.3\n980,2,23,Kaveri Nagar,48.1\n1080,2,11,Station Road,43.9\n1480,3,12,Mango Garden,80.3\n1730,3,0,Mango Garden,102.5\n750,2,8,Lake View,39.4\n1450,3,15,Lake View,75.7\n840,1,3,Kaveri Nagar,47.8\n1090,2,11,Lake View,51.1\n850,2,13,Kaveri Nagar,52.7\n1630,3,0,Station Road,85.4\n960,2,11,Station Road,35.5\n1690,3,2,Kaveri Nagar,109.7\n"
+     }
+    },
+    {
+     "in": "1900 4 1 Mango Garden\n",
+     "out": "rows: 110\nbaseline test RMSE: 34.43\ntree test RMSE: 12.37\ntree test R2: 0.86\nnew flat: 109.19 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n900,2,10,Station Road,38.4\n1250,2,16,Mango Garden,73.8\n1940,3,11,Mango Garden,116.9\n1690,4,5,Mango Garden,101.2\n740,1,23,Station Road,22.9\n1510,3,20,Kaveri Nagar,94.0\n1950,4,15,Station Road,113.0\n1470,3,2,Lake View,96.5\n1670,3,17,Mango Garden,90.9\n1590,3,9,Mango Garden,94.4\n1710,4,12,Station Road,104.6\n650,1,11,Lake View,40.0\n1890,3,25,Mango Garden,107.7\n660,1,3,Station Road,39.4\n1150,2,5,Station Road,68.7\n1190,2,19,Station Road,63.5\n1300,3,12,Lake View,85.7\n1470,3,1,Mango Garden,96.0\n1100,2,5,Station Road,59.5\n870,2,16,Mango Garden,47.8\n1520,3,2,Mango Garden,91.0\n860,2,0,Station Road,49.2\n610,1,23,Mango Garden,24.4\n1810,3,12,Mango Garden,111.6\n1740,4,2,Lake View,123.0\n630,1,1,Mango Garden,38.8\n1830,3,9,Mango Garden,108.6\n1610,3,25,Kaveri Nagar,100.5\n1510,3,20,Kaveri Nagar,94.0\n1880,4,16,Mango Garden,108.3\n1090,2,24,Kaveri Nagar,69.8\n1380,3,11,Mango Garden,84.7\n1450,3,18,Lake View,87.8\n590,1,17,Lake View,31.0\n1820,3,16,Mango Garden,105.6\n930,2,16,Mango Garden,52.1\n1820,4,2,Station Road,112.4\n560,1,5,Station Road,29.6\n740,1,2,Lake View,55.1\n1260,3,22,Mango Garden,69.6\n630,1,4,Mango Garden,35.3\n1780,3,22,Lake View,112.7\n1110,2,5,Lake View,73.6\n750,2,19,Station Road,26.8\n1990,4,24,Station Road,108.2\n740,1,0,Kaveri Nagar,51.9\n1710,4,8,Mango Garden,106.2\n1050,2,7,Station Road,57.6\n1600,3,2,Mango Garden,95.8\n1830,4,10,Station Road,104.5\n1050,2,10,Station Road,61.8\n1260,2,16,Lake View,80.0\n1580,3,19,Lake View,97.5\n1350,2,22,Station Road,68.0\n1500,3,13,Kaveri Nagar,97.2\n820,2,24,Lake View,46.2\n1170,2,8,Station Road,64.7\n1980,4,3,Kaveri Nagar,129.4\n1480,3,1,Kaveri Nagar,103.4\n690,2,20,Kaveri Nagar,39.8\n830,1,21,Kaveri Nagar,50.8\n950,1,20,Mango Garden,40.7\n1320,2,13,Lake View,86.0\n890,2,13,Kaveri Nagar,62.4\n1940,4,2,Station Road,118.8\n1690,4,10,Mango Garden,101.8\n790,2,1,Station Road,51.1\n1030,2,17,Mango Garden,60.0\n1660,3,8,Mango Garden,94.3\n670,1,13,Mango Garden,33.4\n1740,4,25,Mango Garden,100.9\n670,1,13,Mango Garden,33.4\n1830,3,9,Mango Garden,108.6\n1950,4,15,Station Road,113.0\n630,1,15,Lake View,33.0\n1090,2,3,Kaveri Nagar,75.4\n690,2,20,Kaveri Nagar,53.0\n650,1,1,Station Road,39.1\n1830,3,9,Mango Garden,108.6\n1510,3,16,Lake View,93.8\n1710,4,18,Lake View,109.8\n1660,3,18,Kaveri Nagar,100.5\n790,2,22,Mango Garden,46.0\n1210,2,5,Kaveri Nagar,87.1\n1940,4,2,Kaveri Nagar,124.9\n1120,2,7,Mango Garden,65.5\n1790,3,23,Station Road,87.2\n620,1,25,Station Road,26.6\n890,2,21,Mango Garden,45.8\n840,1,7,Station Road,32.2\n760,1,24,Mango Garden,27.3\n600,1,8,Lake View,50.8\n860,2,8,Lake View,57.7\n1020,2,21,Kaveri Nagar,61.2\n1880,4,13,Station Road,108.0\n1630,3,3,Kaveri Nagar,114.5\n1700,3,4,Mango Garden,107.7\n1340,3,15,Kaveri Nagar,100.7\n900,2,10,Station Road,52.6\n1640,3,24,Lake View,98.4\n1050,2,19,Mango Garden,59.8\n1220,3,18,Kaveri Nagar,82.6\n630,1,4,Mango Garden,35.3\n1580,3,1,Mango Garden,105.3\n640,1,3,Lake View,43.5\n820,2,6,Station Road,48.3\n1600,3,15,Lake View,111.4\n1970,4,15,Mango Garden,122.0\n940,2,2,Kaveri Nagar,70.1\n610,1,22,Kaveri Nagar,39.9\n670,2,12,Kaveri Nagar,54.8\n810,2,1,Lake View,61.3\n630,1,11,Lake View,41.2\n1640,3,11,Lake View,102.3\n720,2,9,Lake View,56.4\n1030,2,13,Mango Garden,52.4\n"
+     }
+    },
+    {
+     "in": "1000 2 12 Kaveri Nagar\n",
+     "out": "rows: 85\nbaseline test RMSE: 26.65\ntree test RMSE: 11.67\ntree test R2: 0.80\nnew flat: 63.96 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1120,2,16,Lake View,79.3\n800,2,16,Lake View,61.5\n1250,3,0,Station Road,66.1\n1270,2,6,Kaveri Nagar,77.1\n970,2,20,Kaveri Nagar,57.3\n2000,4,11,Lake View,131.1\n1690,3,14,Station Road,96.1\n980,2,4,Lake View,62.9\n1950,4,19,Station Road,98.6\n1130,2,13,Lake View,76.9\n1740,3,17,Kaveri Nagar,118.6\n660,1,22,Station Road,15.8\n940,1,9,Lake View,59.4\n1360,3,4,Lake View,94.4\n850,2,8,Mango Garden,48.9\n1260,2,4,Lake View,89.0\n1740,4,12,Lake View,122.4\n980,2,23,Mango Garden,47.8\n1100,2,19,Station Road,56.8\n1770,3,15,Mango Garden,95.6\n1360,2,10,Mango Garden,80.1\n1920,4,24,Lake View,120.6\n1860,4,10,Lake View,113.2\n1150,2,14,Kaveri Nagar,80.8\n1860,4,19,Station Road,91.0\n1700,3,13,Station Road,91.7\n840,2,5,Station Road,55.9\n1150,2,14,Station Road,64.6\n1180,2,15,Kaveri Nagar,76.8\n910,2,12,Station Road,37.7\n1080,2,22,Kaveri Nagar,74.4\n890,1,20,Mango Garden,42.3\n1780,3,16,Lake View,112.6\n1810,3,10,Kaveri Nagar,126.7\n1180,2,0,Station Road,76.1\n590,1,4,Kaveri Nagar,53.2\n990,2,20,Lake View,59.5\n1640,3,0,Lake View,115.8\n830,2,7,Lake View,58.7\n680,1,8,Station Road,40.4\n1080,2,14,Lake View,71.3\n1460,2,19,Mango Garden,81.9\n1770,3,15,Mango Garden,95.6\n600,1,2,Kaveri Nagar,48.0\n790,2,23,Station Road,29.0\n620,1,19,Mango Garden,33.5\n570,1,19,Station Road,15.4\n1000,2,22,Kaveri Nagar,64.0\n620,1,0,Kaveri Nagar,54.8\n730,1,22,Lake View,49.8\n690,2,15,Mango Garden,36.1\n1170,2,21,Station Road,53.8\n600,1,14,Kaveri Nagar,34.4\n580,1,18,Station Road,25.0\n1580,3,17,Lake View,98.5\n1450,3,10,Station Road,81.9\n1450,3,10,Station Road,81.9\n1460,3,5,Kaveri Nagar,112.4\n1810,3,18,Station Road,89.0\n1830,3,3,Kaveri Nagar,118.8\n630,1,8,Station Road,29.1\n730,2,16,Kaveri Nagar,59.3\n1430,3,8,Lake View,85.3\n1980,4,5,Lake View,137.8\n610,1,8,Mango Garden,25.6\n1040,2,3,Kaveri Nagar,59.2\n1950,4,10,Station Road,120.7\n1880,4,11,Mango Garden,99.5\n1570,3,0,Kaveri Nagar,105.9\n1800,4,10,Station Road,104.8\n1700,3,5,Mango Garden,116.6\n1820,4,12,Lake View,133.4\n1780,3,13,Lake View,123.4\n1980,4,15,Kaveri Nagar,136.0\n800,2,9,Mango Garden,51.3\n1080,2,20,Station Road,50.8\n930,2,24,Lake View,49.7\n1860,3,8,Kaveri Nagar,117.2\n1530,3,3,Lake View,112.3\n1710,3,12,Station Road,82.5\n1040,2,23,Lake View,71.2\n830,2,10,Kaveri Nagar,63.1\n1750,3,10,Lake View,108.5\n1150,2,2,Kaveri Nagar,86.3\n1220,2,10,Mango Garden,78.3\n1980,4,21,Mango Garden,111.5\n1830,3,11,Mango Garden,104.5\n"
+     }
+    },
+    {
+     "in": "1450 3 19 Lake View\n",
+     "out": "rows: 95\nbaseline test RMSE: 31.30\ntree test RMSE: 13.31\ntree test R2: 0.81\nnew flat: 102.67 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1330,2,13,Mango Garden,68.2\n700,1,24,Kaveri Nagar,28.2\n1090,2,11,Lake View,62.6\n1230,2,12,Lake View,77.4\n1590,3,4,Lake View,120.7\n840,2,20,Station Road,25.7\n1180,3,17,Lake View,72.0\n1400,3,13,Mango Garden,74.3\n710,2,3,Mango Garden,39.0\n1530,3,12,Kaveri Nagar,121.8\n1380,3,12,Lake View,88.2\n1580,3,6,Kaveri Nagar,118.4\n1220,2,1,Station Road,63.3\n1530,3,14,Mango Garden,81.7\n1120,2,18,Mango Garden,57.2\n1310,2,6,Station Road,62.3\n1900,3,8,Station Road,95.8\n1330,3,19,Lake View,69.5\n1650,3,8,Station Road,92.9\n1940,4,21,Lake View,121.2\n680,2,5,Station Road,31.2\n1570,3,5,Station Road,77.0\n700,1,11,Station Road,30.6\n1690,3,18,Mango Garden,95.9\n1340,3,0,Station Road,68.9\n1790,3,0,Mango Garden,99.9\n950,2,21,Station Road,27.5\n930,1,3,Mango Garden,45.4\n1060,2,0,Kaveri Nagar,76.4\n1450,3,21,Lake View,98.8\n1750,4,10,Lake View,123.7\n1950,4,6,Kaveri Nagar,148.2\n1520,3,22,Mango Garden,62.7\n1540,3,16,Lake View,111.4\n1770,3,2,Mango Garden,99.0\n1780,3,13,Lake View,124.2\n1780,3,10,Kaveri Nagar,139.5\n1400,2,21,Lake View,66.2\n1420,3,23,Mango Garden,55.3\n1650,3,4,Station Road,84.8\n1200,2,18,Station Road,56.5\n1050,2,15,Kaveri Nagar,65.1\n950,1,9,Station Road,40.9\n740,1,21,Station Road,17.7\n600,1,3,Station Road,25.4\n1100,2,9,Lake View,67.7\n1380,2,3,Mango Garden,70.1\n720,1,21,Lake View,19.8\n1160,3,7,Lake View,72.4\n900,2,14,Mango Garden,50.8\n960,2,2,Lake View,65.5\n1680,4,2,Lake View,117.6\n1770,3,1,Lake View,127.4\n1850,3,4,Station Road,94.1\n1670,3,12,Kaveri Nagar,125.3\n920,2,14,Station Road,41.9\n1950,4,19,Kaveri Nagar,122.9\n1330,3,19,Lake View,69.5\n1480,3,5,Lake View,106.7\n1770,4,11,Station Road,94.0\n1730,3,4,Mango Garden,99.0\n1060,2,18,Mango Garden,49.5\n1740,3,10,Lake View,123.9\n1610,3,1,Station Road,87.0\n1110,2,12,Mango Garden,57.9\n1530,3,14,Mango Garden,82.0\n780,1,16,Kaveri Nagar,52.3\n740,1,12,Mango Garden,35.5\n1930,4,4,Lake View,139.6\n1600,3,1,Kaveri Nagar,119.2\n620,1,20,Mango Garden,12\n1790,3,1,Station Road,89.0\n1240,3,4,Station Road,65.0\n1420,3,20,Kaveri Nagar,100.2\n1320,3,19,Lake View,65.1\n1880,4,9,Station Road,98.8\n1260,3,10,Lake View,77.3\n1950,4,6,Kaveri Nagar,148.2\n1050,2,8,Mango Garden,57.4\n640,2,21,Station Road,15.1\n1990,4,14,Mango Garden,105.3\n1440,3,6,Kaveri Nagar,110.0\n1820,4,15,Mango Garden,94.7\n1450,3,21,Lake View,98.8\n1220,2,10,Mango Garden,64.3\n900,2,22,Kaveri Nagar,42.8\n980,2,20,Lake View,51.6\n1780,3,17,Lake View,123.4\n1670,4,20,Lake View,105.1\n1100,2,22,Kaveri Nagar,43.2\n900,2,19,Kaveri Nagar,44.7\n1490,3,23,Mango Garden,60.3\n680,2,5,Station Road,31.2\n560,1,17,Station Road,23.2\n1530,3,23,Kaveri Nagar,95.4\n940,2,11,Lake View,55.3\n1330,3,14,Station Road,68.9\n1850,4,23,Kaveri Nagar,118.9\n1150,3,18,Kaveri Nagar,75.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clean, split, check the baseline, then score the tree once on the test rows and use the refit tree for the new flat: rows: 90, baseline test RMSE: 31.97, tree test RMSE: 10.37, tree test R2: 0.89, new flat: 82.28 lakh."
+    },
+    {
+     "test": 1,
+     "why": "Clean, split, check the baseline, then score the tree once on the test rows and use the refit tree for the new flat: rows: 80, baseline test RMSE: 25.40, tree test RMSE: 11.14, tree test R2: 0.81, new flat: 126.38 lakh."
+    },
+    {
+     "test": 2,
+     "why": "Clean, split, check the baseline, then score the tree once on the test rows and use the refit tree for the new flat: rows: 100, baseline test RMSE: 31.27, tree test RMSE: 8.41, tree test R2: 0.93, new flat: 32.00 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "A tree needs numbers, so locality becomes dummy columns; but it needs no scaling. The baseline tells you whether the tree learnt anything.",
+    "approach": "new = pd.DataFrame({\"area_sqft\": [..], \"bedrooms\": [..], \"age_years\": [..], \"locality\": [..]}); pd.get_dummies(new, columns=[\"locality\"], dtype=int).reindex(columns=X.columns, fill_value=0).",
+    "outline": "drop_duplicates; dummies; split; baseline RMSE; tree RMSE and R2; refit on X, y; build, encode and predict the new flat."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop duplicates and print the row count.",
+     "Make X with dummies and y; split 80/20 with random_state=42.",
+     "Baseline: the training mean for every test flat; print its RMSE.",
+     "Fit the tree on the training rows; print its test RMSE and R2.",
+     "Refit on all clean rows; encode the new flat with the same columns and print its price."
+    ],
+    "why": "The test rows give the honest score; once that is known, refitting on all the rows uses every flat for the final model (1.7). reindex makes the new row have exactly the training columns, with 0 for the localities it is not in."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics import r2_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nparts = input().split(maxsplit=3)\nflats = flats.drop_duplicates()\nprint(\"rows:\", len(flats))\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int)\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\nbase = np.sqrt(np.mean((y_train.mean() - y_test) ** 2))\nprint(f\"baseline test RMSE: {base:.2f}\")\nmodel = DecisionTreeRegressor(max_depth=5, min_samples_leaf=4, random_state=0)\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)\nprint(f\"tree test RMSE: {np.sqrt(np.mean((pred - y_test) ** 2)):.2f}\")\nprint(f\"tree test R2: {r2_score(y_test, pred):.2f}\")\nmodel.fit(X, y)\nnew = pd.DataFrame({\"area_sqft\": [int(parts[0])], \"bedrooms\": [int(parts[1])], \"age_years\": [int(parts[2])], \"locality\": [parts[3]]})\nnew = pd.get_dummies(new, columns=[\"locality\"], dtype=int).reindex(columns=X.columns, fill_value=0)\nprint(f\"new flat: {model.predict(new)[0]:.2f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.metrics import r2_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nparts = input().split(maxsplit=3)\n# 1. drop duplicates  2. dummies and split  3. baseline RMSE  4. tree RMSE and R2  5. refit and price the new flat\n"
+   },
+   "mistake": {
+    "text": "Encoding the new flat with get_dummies alone.",
+    "why": "One flat makes only one locality column, so the columns do not match X. Reindex to X.columns with fill_value=0."
+   }
+  }
+ ]
+}

@@ -1,0 +1,633 @@
+{
+ "id": "ml-10-4",
+ "course": "ml",
+ "chapter": 10,
+ "n": 4,
+ "title": "Boosting idea",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student builds boosting by hand: start at the mean, fit stumps to the residuals with a learning rate, reweight mistakes for classes, watch overfitting by rounds and stop early on validation rows.",
+ "words": [
+  {
+   "te": "బలపరచడం",
+   "en": "boosting",
+   "meaning": "Adding weak models one after another, each trained on the mistakes the earlier ones left."
+  },
+  {
+   "te": "బలహీన నమూనా",
+   "en": "weak learner",
+   "meaning": "A model only a little better than guessing, like a one-split tree; boosting adds many of them."
+  },
+  {
+   "te": "ఒక్క విభజన చెట్టు",
+   "en": "decision stump",
+   "meaning": "A decision tree with max_depth=1: one question, two answers."
+  },
+  {
+   "te": "మిగిలిన తప్పు",
+   "en": "residual",
+   "meaning": "Actual minus predicted: what the model so far still gets wrong; the next tree learns it."
+  },
+  {
+   "te": "అడుగు కుదింపు",
+   "en": "learning rate (shrinkage)",
+   "meaning": "The share of each new tree's answer that is added; small steps need more rounds but overfit less."
+  },
+  {
+   "te": "ముందే ఆపడం",
+   "en": "early stopping",
+   "meaning": "Stop adding rounds where the validation error is lowest."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Learn from the last mistake",
+   "text": "Think of a student before exams: she writes a test, looks only at the questions she got wrong, studies those, writes again, and repeats. Bagging (10.2) and forests (10.3) train their trees side by side and average them; boosting trains them one after another, the same way. It starts with a very simple guess, the mean price for every flat. The residuals (actual minus predicted, 3.6) show what is still wrong: small flats are priced too high, big flats too low. The next model will learn exactly these residuals.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1800],",
+    "    \"price_lakh\": [38, 45, 61, 64, 80, 82, 99, 108],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "pred = np.full(len(y), y.mean())",
+    "residual = y - pred",
+    "print(\"start guess:\", round(y.mean(), 2))",
+    "print(\"residuals:\", residual.round(1).tolist())",
+    "print(\"MSE:\", round(np.mean(residual ** 2), 1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "start guess: 72.12",
+    "residuals: [-34.1, -27.1, -11.1, -8.1, 7.9, 9.9, 26.9, 35.9]",
+    "MSE: 532.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1800],",
+        "    \"price_lakh\": [38, 45, 61, 64, 80, 82, 99, 108],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "pred = np.full(len(y), y.mean())",
+        "residual = y - pred",
+        "print(\"start guess:\", round(y.mean(), 2))",
+        "print(\"residuals:\", residual.round(1).tolist())",
+        "print(\"MSE:\", round(np.mean(residual ** 2), 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "start guess: 72.12",
+        "residuals: [-34.1, -27.1, -11.1, -8.1, 7.9, 9.9, 26.9, 35.9]",
+        "MSE: 532.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Round 1: a stump learns the residuals",
+   "text": "A stump is a decision tree with one split (max_depth=1): a weak learner, only a little better than guessing. Line by line: we fit the stump on X and the residuals (not on y). It splits the flats by area and predicts the average residual on each side: a minus for small flats and a plus for big ones. We add a share of its answer to the predictions, the learning rate 0.5, and the MSE drops. Each round repeats this on the new residuals.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1800],",
+    "    \"price_lakh\": [38, 45, 61, 64, 80, 82, 99, 108],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "pred = np.full(len(y), y.mean())",
+    "stump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, y - pred)",
+    "print(\"stump answers:\", np.unique(stump.predict(X)).round(1).tolist())",
+    "pred = pred + 0.5 * stump.predict(X)",
+    "print(\"after round 1, MSE:\", round(np.mean((y - pred) ** 2), 1))",
+    "stump2 = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, y - pred)",
+    "pred = pred + 0.5 * stump2.predict(X)",
+    "print(\"after round 2, MSE:\", round(np.mean((y - pred) ** 2), 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "stump answers: [-20.1, 20.1]",
+    "after round 1, MSE: 228.6",
+    "after round 2, MSE: 115.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1800],",
+        "    \"price_lakh\": [38, 45, 61, 64, 80, 82, 99, 108],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "pred = np.full(len(y), y.mean())",
+        "stump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, y - pred)",
+        "print(\"stump answers:\", np.unique(stump.predict(X)).round(1).tolist())",
+        "pred = pred + 0.5 * stump.predict(X)",
+        "print(\"after round 1, MSE:\", round(np.mean((y - pred) ** 2), 1))",
+        "stump2 = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, y - pred)",
+        "pred = pred + 0.5 * stump2.predict(X)",
+        "print(\"after round 2, MSE:\", round(np.mean((y - pred) ** 2), 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stump answers: [-20.1, 20.1]",
+        "after round 1, MSE: 228.6",
+        "after round 2, MSE: 115.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 1: boosting in a loop",
+   "text": "Now the full loop on 160 made-up flats, where price bends with area and falls with age. Both predictions start at the training mean. Each round: the residuals of the training rows, a new stump on them, and 0.1 times its answer added to the training and the test predictions (the test rows never train anything). One stump alone is poor; 300 added stumps make a strong model. Boosting is sequential: each stump needs the ones before it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(6)",
+    "n = 160",
+    "X = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n)})",
+    "y = 0.06 * X[\"area_sqft\"] - 0.6 * X[\"age_years\"] + 20 * (X[\"area_sqft\"] / 1000 - 1.2) ** 2 + rng.normal(0, 6, n)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+    "one = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X_train, y_train)",
+    "print(\"one stump test MSE:\", round(np.mean((y_test - one.predict(X_test)) ** 2), 1))",
+    "pred_train = np.full(len(y_train), y_train.mean())",
+    "pred_test = np.full(len(y_test), y_train.mean())",
+    "for r in range(1, 301):",
+    "    stump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X_train, y_train - pred_train)",
+    "    pred_train = pred_train + 0.1 * stump.predict(X_train)",
+    "    pred_test = pred_test + 0.1 * stump.predict(X_test)",
+    "    if r in (1, 10, 100, 300):",
+    "        print(\"round\", r, \"train MSE\", round(np.mean((y_train - pred_train) ** 2), 1), \"test MSE\", round(np.mean((y_test - pred_test) ** 2), 1))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "one stump test MSE: 137.3",
+    "round 1 train MSE 602.7 test MSE 561.5",
+    "round 10 train MSE 222.8 test MSE 178.3",
+    "round 100 train MSE 20.8 test MSE 51.5",
+    "round 300 train MSE 18.4 test MSE 50.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(6)",
+        "n = 160",
+        "X = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n)})",
+        "y = 0.06 * X[\"area_sqft\"] - 0.6 * X[\"age_years\"] + 20 * (X[\"area_sqft\"] / 1000 - 1.2) ** 2 + rng.normal(0, 6, n)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+        "one = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X_train, y_train)",
+        "print(\"one stump test MSE:\", round(np.mean((y_test - one.predict(X_test)) ** 2), 1))",
+        "pred_train = np.full(len(y_train), y_train.mean())",
+        "pred_test = np.full(len(y_test), y_train.mean())",
+        "for r in range(1, 301):",
+        "    stump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X_train, y_train - pred_train)",
+        "    pred_train = pred_train + 0.1 * stump.predict(X_train)",
+        "    pred_test = pred_test + 0.1 * stump.predict(X_test)",
+        "    if r in (1, 10, 100, 300):",
+        "        print(\"round\", r, \"train MSE\", round(np.mean((y_train - pred_train) ** 2), 1), \"test MSE\", round(np.mean((y_test - pred_test) ** 2), 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one stump test MSE: 137.3",
+        "round 1 train MSE 602.7 test MSE 561.5",
+        "round 10 train MSE 222.8 test MSE 178.3",
+        "round 100 train MSE 20.8 test MSE 51.5",
+        "round 300 train MSE 18.4 test MSE 50.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Does the test error keep falling?",
+   "text": "Same data, but now each round adds a deeper tree (max_depth=4) with a big learning rate (0.8). The train MSE falls every round. Read the code and guess what the test MSE does over 300 rounds.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(6)",
+    "n = 160",
+    "X = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n)})",
+    "y = 0.06 * X[\"area_sqft\"] - 0.6 * X[\"age_years\"] + 20 * (X[\"area_sqft\"] / 1000 - 1.2) ** 2 + rng.normal(0, 6, n)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+    "pred_train = np.full(len(y_train), y_train.mean())",
+    "pred_test = np.full(len(y_test), y_train.mean())",
+    "for r in range(1, 301):",
+    "    tree = DecisionTreeRegressor(max_depth=4, random_state=0).fit(X_train, y_train - pred_train)",
+    "    pred_train = pred_train + 0.8 * tree.predict(X_train)",
+    "    pred_test = pred_test + 0.8 * tree.predict(X_test)",
+    "    if r in (1, 5, 30, 300):",
+    "        print(\"round\", r, \"train MSE\", round(np.mean((y_train - pred_train) ** 2), 1), \"test MSE\", round(np.mean((y_test - pred_test) ** 2), 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "round 1 train MSE 57.4 test MSE 114.6",
+    "round 5 train MSE 8.7 test MSE 67.6",
+    "round 30 train MSE 0.0 test MSE 70.2",
+    "round 300 train MSE 0.0 test MSE 69.6"
+   ],
+   "guess": {
+    "question": "As the rounds go from 1 to 300, what does the test MSE do?",
+    "options": [
+     "It keeps falling with the train MSE",
+     "It falls at first, then stops improving or rises while the train MSE goes near 0",
+     "It never changes"
+    ],
+    "answer": 1,
+    "explain": "After the real pattern is learnt, each new tree fits the noise left in the training rows. The train MSE heads to 0, but the test MSE gets no better or worse: boosting can overfit with too many rounds, unlike bagging."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(6)",
+        "n = 160",
+        "X = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n)})",
+        "y = 0.06 * X[\"area_sqft\"] - 0.6 * X[\"age_years\"] + 20 * (X[\"area_sqft\"] / 1000 - 1.2) ** 2 + rng.normal(0, 6, n)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+        "pred_train = np.full(len(y_train), y_train.mean())",
+        "pred_test = np.full(len(y_test), y_train.mean())",
+        "for r in range(1, 301):",
+        "    tree = DecisionTreeRegressor(max_depth=4, random_state=0).fit(X_train, y_train - pred_train)",
+        "    pred_train = pred_train + 0.8 * tree.predict(X_train)",
+        "    pred_test = pred_test + 0.8 * tree.predict(X_test)",
+        "    if r in (1, 5, 30, 300):",
+        "        print(\"round\", r, \"train MSE\", round(np.mean((y_train - pred_train) ** 2), 1), \"test MSE\", round(np.mean((y_test - pred_test) ** 2), 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(6)",
+        "n = 160",
+        "X = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n)})",
+        "y = 0.06 * X[\"area_sqft\"] - 0.6 * X[\"age_years\"] + 20 * (X[\"area_sqft\"] / 1000 - 1.2) ** 2 + rng.normal(0, 6, n)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+        "pred_train = np.full(len(y_train), y_train.mean())",
+        "pred_test = np.full(len(y_test), y_train.mean())",
+        "for r in range(1, 301):",
+        "    tree = DecisionTreeRegressor(max_depth=4, random_state=0).fit(X_train, y_train - pred_train)",
+        "    pred_train = pred_train + 0.8 * tree.predict(X_train)",
+        "    pred_test = pred_test + 0.8 * tree.predict(X_test)",
+        "    if r in (1, 5, 30, 300):",
+        "        print(\"round\", r, \"train MSE\", round(np.mean((y_train - pred_train) ** 2), 1), \"test MSE\", round(np.mean((y_test - pred_test) ** 2), 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "round 1 train MSE 57.4 test MSE 114.6",
+        "round 5 train MSE 8.7 test MSE 67.6",
+        "round 30 train MSE 0.0 test MSE 70.2",
+        "round 300 train MSE 0.0 test MSE 69.6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example 2: boosting for classes by reweighting",
+   "text": "For yes/no labels, one classic way to boost (the AdaBoost idea, 10.5) is to give the rows the last model got wrong more weight. Line by line: stump 1 on a lending app's applicants splits on one column; its wrong rows get weight 3. stump 2 is fitted with sample_weight, so those rows count three times when it picks its split. It picks a split that gets many of them right, and the stumps then vote together.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "rng = np.random.RandomState(7)",
+    "n = 200",
+    "loans = pd.DataFrame({\"credit_score\": rng.randint(550, 851, n), \"loan_lakh\": rng.uniform(1, 30, n).round(1)})",
+    "risk = (700 - loans[\"credit_score\"]) / 40 + (loans[\"loan_lakh\"] - 15) / 5 + rng.normal(0, 1, n)",
+    "y = (risk > 0).astype(int)",
+    "cols = [\"credit_score\", \"loan_lakh\"]",
+    "stump1 = DecisionTreeClassifier(max_depth=1, random_state=0).fit(loans, y)",
+    "wrong1 = (stump1.predict(loans) != y).to_numpy()",
+    "weight = np.where(wrong1, 3.0, 1.0)",
+    "stump2 = DecisionTreeClassifier(max_depth=1, random_state=0).fit(loans, y, sample_weight=weight)",
+    "wrong2 = (stump2.predict(loans) != y).to_numpy()",
+    "print(\"stump 1 uses\", cols[stump1.feature_importances_.argmax()], \"and gets\", wrong1.sum(), \"wrong\")",
+    "print(\"stump 2 uses\", cols[stump2.feature_importances_.argmax()], \"and fixes\", (wrong1 & ~wrong2).sum(), \"of them\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "stump 1 uses credit_score and gets 36 wrong",
+    "stump 2 uses loan_lakh and fixes 35 of them"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "rng = np.random.RandomState(7)",
+        "n = 200",
+        "loans = pd.DataFrame({\"credit_score\": rng.randint(550, 851, n), \"loan_lakh\": rng.uniform(1, 30, n).round(1)})",
+        "risk = (700 - loans[\"credit_score\"]) / 40 + (loans[\"loan_lakh\"] - 15) / 5 + rng.normal(0, 1, n)",
+        "y = (risk > 0).astype(int)",
+        "cols = [\"credit_score\", \"loan_lakh\"]",
+        "stump1 = DecisionTreeClassifier(max_depth=1, random_state=0).fit(loans, y)",
+        "wrong1 = (stump1.predict(loans) != y).to_numpy()",
+        "weight = np.where(wrong1, 3.0, 1.0)",
+        "stump2 = DecisionTreeClassifier(max_depth=1, random_state=0).fit(loans, y, sample_weight=weight)",
+        "wrong2 = (stump2.predict(loans) != y).to_numpy()",
+        "print(\"stump 1 uses\", cols[stump1.feature_importances_.argmax()], \"and gets\", wrong1.sum(), \"wrong\")",
+        "print(\"stump 2 uses\", cols[stump2.feature_importances_.argmax()], \"and fixes\", (wrong1 & ~wrong2).sum(), \"of them\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stump 1 uses credit_score and gets 36 wrong",
+        "stump 2 uses loan_lakh and fixes 35 of them"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: fitting each tree on y",
+   "text": "Ravi writes the loop but fits every new stump on y instead of on the residuals y - pred. Every stump then learns the same thing, prices, and each round adds another share of the price on top: after 10 rounds the predictions are far too high and the MSE has grown instead of fallen. The fix: each new tree must learn what is still wrong, y - pred, worked out again every round.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1800],",
+    "    \"price_lakh\": [38, 45, 61, 64, 80, 82, 99, 108],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "for target in [\"residuals\", \"y\"]:",
+    "    pred = np.full(len(y), y.mean())",
+    "    for r in range(10):",
+    "        goal = y - pred if target == \"residuals\" else y",
+    "        stump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, goal)",
+    "        pred = pred + 0.3 * stump.predict(X)",
+    "    print(\"fit on\", target, \"MSE after 10 rounds:\", round(np.mean((y - pred) ** 2), 1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "fit on residuals MSE after 10 rounds: 9.7",
+    "fit on y MSE after 10 rounds: 48565.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 950, 1100, 1250, 1400, 1600, 1800],",
+        "    \"price_lakh\": [38, 45, 61, 64, 80, 82, 99, 108],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "for target in [\"residuals\", \"y\"]:",
+        "    pred = np.full(len(y), y.mean())",
+        "    for r in range(10):",
+        "        goal = y - pred if target == \"residuals\" else y",
+        "        stump = DecisionTreeRegressor(max_depth=1, random_state=0).fit(X, goal)",
+        "        pred = pred + 0.3 * stump.predict(X)",
+        "    print(\"fit on\", target, \"MSE after 10 rounds:\", round(np.mean((y - pred) ** 2), 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "fit on residuals MSE after 10 rounds: 9.7",
+        "fit on y MSE after 10 rounds: 48565.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Boosting",
+   "text": "Boosting: start with a simple guess, then add weak models one after another, each trained on what is still wrong (the residuals, or rows weighted up), and add only a share of each (the learning rate). It lowers bias, building a strong model from weak ones. Compared with bagging: bagging trains deep trees side by side on bootstrap samples and averages them to lower variance; boosting trains shallow trees in sequence and can overfit with too many rounds, so the rounds are chosen on validation rows. 10.5 shows scikit-learn's AdaBoost and gradient boosting.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "rng = np.random.RandomState(6)",
+    "n = 160",
+    "X = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n)})",
+    "y = 0.06 * X[\"area_sqft\"] - 0.6 * X[\"age_years\"] + 20 * (X[\"area_sqft\"] / 1000 - 1.2) ** 2 + rng.normal(0, 6, n)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+    "from sklearn.ensemble import BaggingRegressor",
+    "",
+    "bag = BaggingRegressor(n_estimators=100, random_state=0).fit(X_train, y_train)",
+    "print(\"bagging (deep trees, averaged) test MSE:\", round(np.mean((y_test - bag.predict(X_test)) ** 2), 1))",
+    "pred_train = np.full(len(y_train), y_train.mean())",
+    "pred_test = np.full(len(y_test), y_train.mean())",
+    "for r in range(300):",
+    "    tree = DecisionTreeRegressor(max_depth=2, random_state=0).fit(X_train, y_train - pred_train)",
+    "    pred_train = pred_train + 0.1 * tree.predict(X_train)",
+    "    pred_test = pred_test + 0.1 * tree.predict(X_test)",
+    "print(\"boosting (small trees, added) test MSE:\", round(np.mean((y_test - pred_test) ** 2), 1))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "bagging (deep trees, averaged) test MSE: 48.5",
+    "boosting (small trees, added) test MSE: 53.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "rng = np.random.RandomState(6)",
+        "n = 160",
+        "X = pd.DataFrame({\"area_sqft\": rng.randint(55, 200, n) * 10, \"age_years\": rng.randint(0, 26, n)})",
+        "y = 0.06 * X[\"area_sqft\"] - 0.6 * X[\"age_years\"] + 20 * (X[\"area_sqft\"] / 1000 - 1.2) ** 2 + rng.normal(0, 6, n)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)",
+        "from sklearn.ensemble import BaggingRegressor",
+        "",
+        "bag = BaggingRegressor(n_estimators=100, random_state=0).fit(X_train, y_train)",
+        "print(\"bagging (deep trees, averaged) test MSE:\", round(np.mean((y_test - bag.predict(X_test)) ** 2), 1))",
+        "pred_train = np.full(len(y_train), y_train.mean())",
+        "pred_test = np.full(len(y_test), y_train.mean())",
+        "for r in range(300):",
+        "    tree = DecisionTreeRegressor(max_depth=2, random_state=0).fit(X_train, y_train - pred_train)",
+        "    pred_train = pred_train + 0.1 * tree.predict(X_train)",
+        "    pred_test = pred_test + 0.1 * tree.predict(X_test)",
+        "print(\"boosting (small trees, added) test MSE:\", round(np.mean((y_test - pred_test) ** 2), 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bagging (deep trees, averaged) test MSE: 48.5",
+        "boosting (small trees, added) test MSE: 53.1"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Boosting builds a strong model from weak ones, added one after another; each is trained on what the earlier ones still get wrong.",
+  "For numbers: start at the mean; each round fit a small tree to the residuals y - pred and add learning rate times its prediction.",
+  "For classes, one way is to give wrongly classified rows more weight (sample_weight) for the next model.",
+  "Boosting lowers bias; bagging lowers variance. Boosting is sequential and uses shallow trees; bagging is parallel and uses deep trees.",
+  "Too many rounds or a big learning rate overfit: choose the rounds on validation rows (early stopping)."
+ ],
+ "recap": [
+  "Boosting: start simple, then keep adding small models that fix the remaining mistakes.",
+  "Residuals for numbers, extra weight on mistakes for classes, and a learning rate to take small steps.",
+  "Watch the validation error and stop where it is lowest; 10.5 gives scikit-learn's versions."
+ ]
+}

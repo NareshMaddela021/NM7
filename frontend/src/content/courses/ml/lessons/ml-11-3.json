@@ -1,0 +1,535 @@
+{
+ "id": "ml-11-3",
+ "course": "ml",
+ "chapter": 11,
+ "n": 3,
+ "title": "Randomised search",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student tunes with RandomizedSearchCV (n_iter, random_state), compares it with a grid at the same budget, spreads C and alpha as powers of 10, zooms in with a small grid and tests once.",
+ "words": [
+  {
+   "te": "యాదృచ్ఛిక శోధన",
+   "en": "randomised search",
+   "meaning": "Cross-validating a fixed number of setting combinations drawn at random, instead of all of them."
+  },
+  {
+   "te": "ప్రయత్నాల సంఖ్య",
+   "en": "n_iter",
+   "meaning": "How many random combinations RandomizedSearchCV tries; it sets the cost."
+  },
+  {
+   "te": "శోధన స్థలం",
+   "en": "search space",
+   "meaning": "All the values given for each setting; their combinations are the possible candidates."
+  },
+  {
+   "te": "విత్తన సంఖ్య",
+   "en": "random_state",
+   "meaning": "The seed that fixes which combinations are drawn, so the search can be repeated."
+  },
+  {
+   "te": "లాగరిథమిక్ వ్యాప్తి",
+   "en": "log scale",
+   "meaning": "Values spread as powers of 10 (0.01, 0.1, 1, 10), used for C, alpha and gamma."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Grids blow up",
+   "text": "A grid search tries every combination. One setting with 10 values: 10 candidates. Add a second with 10 values: 100. A third: 1,000, each fitted 5 times. Models like trees, SVMs and boosting have many settings, so a full grid soon takes hours. The program counts the fits as settings are added. Randomised search (యాదృచ్ఛిక శోధన) instead draws a fixed number of combinations at random, n_iter, and cross-validates only those. You choose the cost; the size of the space does not matter.",
+   "program": true,
+   "prompt": [
+    "settings = {\"max_depth\": 10, \"min_samples_leaf\": 10, \"max_features\": 4, \"criterion\": 2}",
+    "candidates = 1",
+    "for name, values in settings.items():",
+    "    candidates = candidates * values",
+    "    print(\"with\", name, \"the grid has\", candidates, \"candidates,\", candidates * 5, \"fits\")",
+    "n_iter = 20",
+    "print(\"a random search with n_iter =\", n_iter, \"makes\", n_iter * 5, \"fits whatever the space\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "with max_depth the grid has 10 candidates, 50 fits",
+    "with min_samples_leaf the grid has 100 candidates, 500 fits",
+    "with max_features the grid has 400 candidates, 2000 fits",
+    "with criterion the grid has 800 candidates, 4000 fits",
+    "a random search with n_iter = 20 makes 100 fits whatever the space"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "settings = {\"max_depth\": 10, \"min_samples_leaf\": 10, \"max_features\": 4, \"criterion\": 2}",
+        "candidates = 1",
+        "for name, values in settings.items():",
+        "    candidates = candidates * values",
+        "    print(\"with\", name, \"the grid has\", candidates, \"candidates,\", candidates * 5, \"fits\")",
+        "n_iter = 20",
+        "print(\"a random search with n_iter =\", n_iter, \"makes\", n_iter * 5, \"fits whatever the space\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "with max_depth the grid has 10 candidates, 50 fits",
+        "with min_samples_leaf the grid has 100 candidates, 500 fits",
+        "with max_features the grid has 400 candidates, 2000 fits",
+        "with criterion the grid has 800 candidates, 4000 fits",
+        "a random search with n_iter = 20 makes 100 fits whatever the space"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "RandomizedSearchCV step by step",
+   "text": "Line by line. The space is a dict like a grid: each setting with a list of values (a range of numbers is fine). n_iter=8 draws 8 combinations. random_state=0 fixes the draw, so the same 8 come every run. Each one is cross-validated with cv=5, the best mean wins, and the winner is refitted on all rows, exactly as in GridSearchCV: best_params_, best_score_, cv_results_ and predict all work the same. cv_results_ lists the tried candidates in the order they were drawn.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import RandomizedSearchCV",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 150 made-up churn customers: three scaled features, churned or not",
+    "r = np.random.RandomState(2)",
+    "X = r.normal(0, 1, (150, 3))",
+    "y = (X[:, 0] - X[:, 1] + 0.3 * X[:, 2] + r.normal(0, 0.8, 150) > 0).astype(int)",
+    "space = {\"max_depth\": list(range(1, 13)), \"min_samples_leaf\": list(range(1, 31))}",
+    "search = RandomizedSearchCV(DecisionTreeClassifier(random_state=0), space, n_iter=8, cv=5, random_state=0)",
+    "search.fit(X, y)",
+    "for p, m in zip(search.cv_results_[\"params\"], search.cv_results_[\"mean_test_score\"]):",
+    "    print(p, round(m, 2))",
+    "print(\"best:\", search.best_params_, round(search.best_score_, 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "{'min_samples_leaf': 7, 'max_depth': 1} 0.79",
+    "{'min_samples_leaf': 14, 'max_depth': 8} 0.81",
+    "{'min_samples_leaf': 17, 'max_depth': 4} 0.79",
+    "{'min_samples_leaf': 7, 'max_depth': 8} 0.78",
+    "{'min_samples_leaf': 1, 'max_depth': 4} 0.81",
+    "{'min_samples_leaf': 27, 'max_depth': 4} 0.77",
+    "{'min_samples_leaf': 23, 'max_depth': 8} 0.77",
+    "{'min_samples_leaf': 1, 'max_depth': 3} 0.77",
+    "best: {'min_samples_leaf': 14, 'max_depth': 8} 0.81"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import RandomizedSearchCV",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up churn customers: three scaled features, churned or not",
+        "r = np.random.RandomState(2)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.3 * X[:, 2] + r.normal(0, 0.8, 150) > 0).astype(int)",
+        "space = {\"max_depth\": list(range(1, 13)), \"min_samples_leaf\": list(range(1, 31))}",
+        "search = RandomizedSearchCV(DecisionTreeClassifier(random_state=0), space, n_iter=8, cv=5, random_state=0)",
+        "search.fit(X, y)",
+        "for p, m in zip(search.cv_results_[\"params\"], search.cv_results_[\"mean_test_score\"]):",
+        "    print(p, round(m, 2))",
+        "print(\"best:\", search.best_params_, round(search.best_score_, 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'min_samples_leaf': 7, 'max_depth': 1} 0.79",
+        "{'min_samples_leaf': 14, 'max_depth': 8} 0.81",
+        "{'min_samples_leaf': 17, 'max_depth': 4} 0.79",
+        "{'min_samples_leaf': 7, 'max_depth': 8} 0.78",
+        "{'min_samples_leaf': 1, 'max_depth': 4} 0.81",
+        "{'min_samples_leaf': 27, 'max_depth': 4} 0.77",
+        "{'min_samples_leaf': 23, 'max_depth': 8} 0.77",
+        "{'min_samples_leaf': 1, 'max_depth': 3} 0.77",
+        "best: {'min_samples_leaf': 14, 'max_depth': 8} 0.81"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: random against the full grid",
+   "text": "Same data, same space of 360 pairs. The full grid would need 1,800 fits; here we compare a small grid of 9 candidates with a random search of 9 candidates, the same budget. The grid can test only 3 depths and 3 leaf sizes. The random search tests up to 9 different values of each setting, so if one setting matters most, it covers that setting better. With the same number of fits it often finds a better or equal score; that is why it is the usual choice when the space is big.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import RandomizedSearchCV",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 150 made-up churn customers: three scaled features, churned or not",
+    "r = np.random.RandomState(2)",
+    "X = r.normal(0, 1, (150, 3))",
+    "y = (X[:, 0] - X[:, 1] + 0.3 * X[:, 2] + r.normal(0, 0.8, 150) > 0).astype(int)",
+    "from sklearn.model_selection import GridSearchCV",
+    "grid = GridSearchCV(DecisionTreeClassifier(random_state=0),",
+    "                    {\"max_depth\": [2, 6, 10], \"min_samples_leaf\": [1, 10, 20]}, cv=5).fit(X, y)",
+    "space = {\"max_depth\": list(range(1, 13)), \"min_samples_leaf\": list(range(1, 31))}",
+    "rand = RandomizedSearchCV(DecisionTreeClassifier(random_state=0), space, n_iter=9, cv=5, random_state=0).fit(X, y)",
+    "print(\"grid, 9 candidates:\", grid.best_params_, round(grid.best_score_, 2))",
+    "print(\"random, 9 candidates:\", rand.best_params_, round(rand.best_score_, 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "grid, 9 candidates: {'max_depth': 2, 'min_samples_leaf': 10} 0.81",
+    "random, 9 candidates: {'min_samples_leaf': 14, 'max_depth': 8} 0.81"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import RandomizedSearchCV",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up churn customers: three scaled features, churned or not",
+        "r = np.random.RandomState(2)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.3 * X[:, 2] + r.normal(0, 0.8, 150) > 0).astype(int)",
+        "from sklearn.model_selection import GridSearchCV",
+        "grid = GridSearchCV(DecisionTreeClassifier(random_state=0),",
+        "                    {\"max_depth\": [2, 6, 10], \"min_samples_leaf\": [1, 10, 20]}, cv=5).fit(X, y)",
+        "space = {\"max_depth\": list(range(1, 13)), \"min_samples_leaf\": list(range(1, 31))}",
+        "rand = RandomizedSearchCV(DecisionTreeClassifier(random_state=0), space, n_iter=9, cv=5, random_state=0).fit(X, y)",
+        "print(\"grid, 9 candidates:\", grid.best_params_, round(grid.best_score_, 2))",
+        "print(\"random, 9 candidates:\", rand.best_params_, round(rand.best_score_, 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "grid, 9 candidates: {'max_depth': 2, 'min_samples_leaf': 10} 0.81",
+        "random, 9 candidates: {'min_samples_leaf': 14, 'max_depth': 8} 0.81"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: wide first, then zoom in",
+   "text": "Settings like C, alpha and gamma act on a multiply scale, so spread their values as powers of 10: 0.001, 0.01, ..., 1000. (Code to read: outside the browser people often write scipy.stats.loguniform(0.001, 1000), which draws any number in that range; here a list does the same job.) Step 1: a cheap random search over the wide list finds the right size. Step 2: a small grid around the winner, half and double, fine-tunes it. Line by line: a is the wide winner; the zoom grid is [a / 2, a, a * 2].",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import GridSearchCV, RandomizedSearchCV",
+    "",
+    "r = np.random.RandomState(5)",
+    "X = r.normal(0, 1, (120, 4))",
+    "y = (X[:, 0] + 0.5 * X[:, 1] + r.normal(0, 1.5, 120) > 0).astype(int)",
+    "wide_list = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100]",
+    "wide = RandomizedSearchCV(LogisticRegression(), {\"C\": wide_list}, n_iter=5, cv=5, random_state=0).fit(X, y)",
+    "a = wide.best_params_[\"C\"]",
+    "print(\"wide search tried:\", wide.cv_results_[\"param_C\"].tolist())",
+    "print(\"wide best C:\", a, round(wide.best_score_, 3))",
+    "zoom = GridSearchCV(LogisticRegression(), {\"C\": [a / 2, a, a * 2]}, cv=5).fit(X, y)",
+    "print(\"zoom best C:\", zoom.best_params_[\"C\"], round(zoom.best_score_, 3))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "wide search tried: [0.1, 30.0, 0.01, 100.0, 1.0]",
+    "wide best C: 0.01 0.617",
+    "zoom best C: 0.005 0.65"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import GridSearchCV, RandomizedSearchCV",
+        "",
+        "r = np.random.RandomState(5)",
+        "X = r.normal(0, 1, (120, 4))",
+        "y = (X[:, 0] + 0.5 * X[:, 1] + r.normal(0, 1.5, 120) > 0).astype(int)",
+        "wide_list = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100]",
+        "wide = RandomizedSearchCV(LogisticRegression(), {\"C\": wide_list}, n_iter=5, cv=5, random_state=0).fit(X, y)",
+        "a = wide.best_params_[\"C\"]",
+        "print(\"wide search tried:\", wide.cv_results_[\"param_C\"].tolist())",
+        "print(\"wide best C:\", a, round(wide.best_score_, 3))",
+        "zoom = GridSearchCV(LogisticRegression(), {\"C\": [a / 2, a, a * 2]}, cv=5).fit(X, y)",
+        "print(\"zoom best C:\", zoom.best_params_[\"C\"], round(zoom.best_score_, 3))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wide search tried: [0.1, 30.0, 0.01, 100.0, 1.0]",
+        "wide best C: 0.01 0.617",
+        "zoom best C: 0.005 0.65"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "More tries than candidates?",
+   "text": "Kiran asks for n_iter=10, but his space has only 3 values of k times 2 weights. scikit-learn warns him (the warning is not shown here) and then runs. Guess how many candidates are tried.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import RandomizedSearchCV",
+    "from sklearn.neighbors import KNeighborsClassifier",
+    "",
+    "r = np.random.RandomState(0)",
+    "X = r.normal(0, 1, (60, 2))",
+    "y = (X[:, 0] + r.normal(0, 1, 60) > 0).astype(int)",
+    "space = {\"n_neighbors\": [3, 5, 7], \"weights\": [\"uniform\", \"distance\"]}",
+    "search = RandomizedSearchCV(KNeighborsClassifier(), space, n_iter=10, cv=5, random_state=0).fit(X, y)",
+    "print(\"candidates tried:\", len(search.cv_results_[\"params\"]))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "candidates tried: 6"
+   ],
+   "guess": {
+    "question": "How many candidates does the search try?",
+    "options": [
+     "10, some of them twice",
+     "6, every combination once",
+     "3",
+     "It stops with an error"
+    ],
+    "answer": 1,
+    "explain": "When every setting is a list, the draws never repeat, so there are only 3 x 2 = 6 different candidates. scikit-learn warns and tries all 6: it has become a grid search."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import RandomizedSearchCV",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (60, 2))",
+        "y = (X[:, 0] + r.normal(0, 1, 60) > 0).astype(int)",
+        "space = {\"n_neighbors\": [3, 5, 7], \"weights\": [\"uniform\", \"distance\"]}",
+        "search = RandomizedSearchCV(KNeighborsClassifier(), space, n_iter=10, cv=5, random_state=0).fit(X, y)",
+        "print(\"candidates tried:\", len(search.cv_results_[\"params\"]))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import RandomizedSearchCV",
+        "from sklearn.neighbors import KNeighborsClassifier",
+        "",
+        "r = np.random.RandomState(0)",
+        "X = r.normal(0, 1, (60, 2))",
+        "y = (X[:, 0] + r.normal(0, 1, 60) > 0).astype(int)",
+        "space = {\"n_neighbors\": [3, 5, 7], \"weights\": [\"uniform\", \"distance\"]}",
+        "search = RandomizedSearchCV(KNeighborsClassifier(), space, n_iter=10, cv=5, random_state=0).fit(X, y)",
+        "print(\"candidates tried:\", len(search.cv_results_[\"params\"]))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "candidates tried: 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no random_state",
+   "text": "Sneha leaves out random_state. Every run then draws other candidates, finds another winner and prints another score, and nobody can repeat her result. The program shows the draw with ParameterSampler, the tool RandomizedSearchCV uses inside: seed 0 and seed 1 pick different settings from the same space. The fix: always pass random_state to RandomizedSearchCV (and to random models inside it), and write it in your report.",
+   "program": true,
+   "prompt": [
+    "from sklearn.model_selection import ParameterSampler",
+    "",
+    "space = {\"max_depth\": list(range(1, 13)), \"min_samples_leaf\": list(range(1, 31))}",
+    "for seed in [0, 1]:",
+    "    draws = list(ParameterSampler(space, n_iter=3, random_state=seed))",
+    "    print(\"random_state =\", seed, \":\", [(d[\"max_depth\"], d[\"min_samples_leaf\"]) for d in draws])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "random_state = 0 : [(6, 23), (2, 18), (4, 28)]",
+    "random_state = 1 : [(2, 8), (8, 26), (3, 13)]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.model_selection import ParameterSampler",
+        "",
+        "space = {\"max_depth\": list(range(1, 13)), \"min_samples_leaf\": list(range(1, 31))}",
+        "for seed in [0, 1]:",
+        "    draws = list(ParameterSampler(space, n_iter=3, random_state=seed))",
+        "    print(\"random_state =\", seed, \":\", [(d[\"max_depth\"], d[\"min_samples_leaf\"]) for d in draws])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "random_state = 0 : [(6, 23), (2, 18), (4, 28)]",
+        "random_state = 1 : [(2, 8), (8, 26), (3, 13)]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Randomised search",
+   "text": "Randomised search: list the values (or ranges) of each setting, and let RandomizedSearchCV cross-validate n_iter random combinations with a fixed random_state. The cost is n_iter times the folds, whatever the size of the space; spread C, alpha and gamma as powers of 10; zoom in with a small grid afterwards; read the results like a grid search's; search on the training rows and test once.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import RandomizedSearchCV",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "# 150 made-up churn customers: three scaled features, churned or not",
+    "r = np.random.RandomState(2)",
+    "X = r.normal(0, 1, (150, 3))",
+    "y = (X[:, 0] - X[:, 1] + 0.3 * X[:, 2] + r.normal(0, 0.8, 150) > 0).astype(int)",
+    "space = {\"max_depth\": list(range(1, 13)), \"min_samples_leaf\": list(range(1, 31))}",
+    "search = RandomizedSearchCV(DecisionTreeClassifier(random_state=0), space, n_iter=12, cv=5, scoring=\"f1\", random_state=0)",
+    "search.fit(X, y)",
+    "print(search.best_params_, \"F1\", round(search.best_score_, 2), \"from\", 12 * 5, \"fits instead of\", 12 * 30 * 5)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "{'min_samples_leaf': 14, 'max_depth': 8} F1 0.82 from 60 fits instead of 1800"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import RandomizedSearchCV",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "# 150 made-up churn customers: three scaled features, churned or not",
+        "r = np.random.RandomState(2)",
+        "X = r.normal(0, 1, (150, 3))",
+        "y = (X[:, 0] - X[:, 1] + 0.3 * X[:, 2] + r.normal(0, 0.8, 150) > 0).astype(int)",
+        "space = {\"max_depth\": list(range(1, 13)), \"min_samples_leaf\": list(range(1, 31))}",
+        "search = RandomizedSearchCV(DecisionTreeClassifier(random_state=0), space, n_iter=12, cv=5, scoring=\"f1\", random_state=0)",
+        "search.fit(X, y)",
+        "print(search.best_params_, \"F1\", round(search.best_score_, 2), \"from\", 12 * 5, \"fits instead of\", 12 * 30 * 5)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'min_samples_leaf': 14, 'max_depth': 8} F1 0.82 from 60 fits instead of 1800"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A grid's cost multiplies with every setting; a random search costs n_iter x folds, whatever the space.",
+  "RandomizedSearchCV(model, space, n_iter=..., cv=..., random_state=...) then fit; best_params_, best_score_, cv_results_ as in grid search.",
+  "With the same budget a random search tries more different values of each setting than a grid.",
+  "Spread C, alpha and gamma as powers of 10; zoom in afterwards with a small grid (half and double).",
+  "Always set random_state; search on the training rows and score the test rows once."
+ ],
+ "recap": [
+  "Randomised search draws n_iter combinations and cross-validates only those.",
+  "It is the usual choice when there are many settings or wide ranges; zoom in with a small grid.",
+  "Fix random_state so anyone can repeat the search."
+ ]
+}

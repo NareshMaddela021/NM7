@@ -1,0 +1,95 @@
+{
+ "lesson": "ml-9-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "DecisionTreeRegressor: same questions as a classification tree, leaves predict the mean.",
+   "Split score: weighted MSE of the two sides (criterion=\"squared_error\"); the lowest wins.",
+   "Predictions are a staircase; get_n_leaves() is the number of different prices it can give.",
+   "No extrapolation: beyond the data it repeats the last leaf.",
+   "Knobs: max_depth, min_samples_leaf, ccp_alpha. No scaling needed."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.tree import DecisionTreeRegressor\n\nreg = DecisionTreeRegressor(max_depth=3, min_samples_leaf=5, random_state=0)\n# reg.fit(features, target); reg.predict(new_rows)\n",
+    "note": "A limited regression tree; fit and predict as usual."
+   },
+   {
+    "code": "import numpy as np\n\nrent = np.array([12.0, 14.0, 15.0, 22.0, 25.0])\nspread = np.mean((rent - rent.mean()) ** 2)   # MSE of one group\n",
+    "note": "The MSE of a group around its own mean, the building block of a split's score."
+   },
+   {
+    "code": "# after fitting reg:\n# reg.tree_.threshold[0]      the root's question\n# reg.tree_.value[1][0][0]    the left child's mean\n# reg.apply(rows)             the leaf id of each row\n# reg.get_n_leaves(), reg.get_depth()\n",
+    "note": "Reading a fitted tree."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Growing the tree with no limit and trusting its training error of 0.",
+    "fix": "Limit max_depth or min_samples_leaf and judge it on held-out rows."
+   },
+   {
+    "mistake": "Using a tree to price something far outside the training range.",
+    "fix": "It repeats the last leaf's mean. Use a model that extrapolates, or collect such rows."
+   },
+   {
+    "mistake": "Using DecisionTreeClassifier for a number target.",
+    "fix": "Use DecisionTreeRegressor; its leaves predict means, not votes."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a leaf of a regression tree predict?",
+   "options": [
+    "The most common target value in the leaf",
+    "The mean target of the training rows in the leaf",
+    "A straight line fitted to the rows in the leaf",
+    "The largest target in the leaf"
+   ],
+   "answer": 1,
+   "explain": "The mean is the single number with the smallest squared error for the group, so it is the leaf's prediction."
+  },
+  {
+   "q": "A regression tree has 6 leaves. How many different prices can it predict?",
+   "options": [
+    "6",
+    "Any price",
+    "2 ** 6 = 64"
+   ],
+   "answer": 0,
+   "explain": "Every row that reaches a leaf gets that leaf's mean, so there are exactly as many possible predictions as leaves."
+  },
+  {
+   "q": "The biggest training flat is 2,000 sqft. What does the tree predict for a 4,000 sqft flat?",
+   "options": [
+    "About twice the price of a 2,000 sqft flat",
+    "An error",
+    "The same as for the biggest flats it saw: their leaf's mean"
+   ],
+   "answer": 2,
+   "explain": "All areas above the last threshold fall in the rightmost leaf. Trees do not extrapolate."
+  },
+  {
+   "q": "How does DecisionTreeRegressor choose a split by default?",
+   "options": [
+    "The lowest Gini impurity",
+    "The lowest weighted squared error of the two sides",
+    "The split that makes the two sides the same size",
+    "A random split"
+   ],
+   "answer": 1,
+   "explain": "criterion=\"squared_error\": each side's MSE around its own mean, weighted by its rows, and the lowest total wins."
+  },
+  {
+   "q": "A tree with no limits has training RMSE 0.0 and test RMSE 9.4. A tree with min_samples_leaf=10 has 3.1 and 6.2. Which is better?",
+   "options": [
+    "The first: its training RMSE is perfect",
+    "Both are the same",
+    "The second: it does better on rows it has not seen",
+    "Neither can be judged without scaling"
+   ],
+   "answer": 2,
+   "explain": "Training RMSE 0 means one leaf per row: memorised noise. The test RMSE is what counts."
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-9-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Unlimited tree: pure leaves, train accuracy 1.0, overfits.",
+   "Pre-pruning: max_depth, min_samples_leaf, min_samples_split, max_leaf_nodes.",
+   "Post-pruning: ccp_alpha, candidates from cost_complexity_pruning_path on the training rows.",
+   "Choose on validation rows; on a tie take the simpler tree; test once."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.tree import DecisionTreeClassifier\n\nsmall = DecisionTreeClassifier(max_depth=4, min_samples_leaf=8, random_state=0)\n",
+    "note": "Two pre-pruning limits together: at most 4 questions in a row and at least 8 rows per leaf."
+   },
+   {
+    "code": "capped = DecisionTreeClassifier(max_leaf_nodes=10, random_state=0)\n",
+    "note": "At most 10 leaves; the best splits anywhere in the tree are made first."
+   },
+   {
+    "code": "# route = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(train_part, train_target)\n# route.ccp_alphas: 0 for the full tree ... the last one leaves only the root\n",
+    "note": "Where the useful ccp_alpha values come from: the training rows only."
+   },
+   {
+    "code": "# per_leaf = pd.Series(fitted.apply(train_part)).value_counts()\n# fitted.get_depth(), fitted.get_n_leaves()\n",
+    "note": "Size checks: rows per leaf, depth and number of leaves."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Choosing the depth by training accuracy.",
+    "fix": "It always picks the deepest tree. Use validation rows."
+   },
+   {
+    "mistake": "Choosing a setting on the test rows and reporting that test score.",
+    "fix": "Choose on validation rows; the test rows give one final score."
+   },
+   {
+    "mistake": "Guessing ccp_alpha values like 1 or 10.",
+    "fix": "Useful alphas are small; take them from cost_complexity_pruning_path."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A tree with no limits scores 1.00 on the training rows and 0.68 on the test rows. What is this?",
+   "options": [
+    "Underfitting",
+    "Overfitting: it memorised the training rows",
+    "A perfect model",
+    "Data leakage from scaling"
+   ],
+   "answer": 1,
+   "explain": "An unlimited tree grows until every leaf is pure, which copies the noise. The big gap shows overfitting."
+  },
+  {
+   "q": "Which setting is post-pruning rather than pre-pruning?",
+   "options": [
+    "max_depth",
+    "min_samples_leaf",
+    "ccp_alpha",
+    "max_leaf_nodes"
+   ],
+   "answer": 2,
+   "explain": "ccp_alpha cuts branches from a fully grown tree; the others stop the growth early."
+  },
+  {
+   "q": "With 60 training rows and min_samples_leaf=15, what is the most leaves the tree can have?",
+   "options": [
+    "4",
+    "15",
+    "60",
+    "2"
+   ],
+   "answer": 0,
+   "explain": "Each leaf needs at least 15 rows, so at most 60 / 15 = 4 leaves."
+  },
+  {
+   "q": "Depths 3 and 6 both reach validation accuracy 0.81. Which should you keep?",
+   "options": [
+    "Depth 6, it learned more",
+    "Depth 3, the simpler tree",
+    "Whichever has the higher test accuracy",
+    "Neither, try depth 10"
+   ],
+   "answer": 1,
+   "explain": "On a tie prefer the simpler model: fewer rules, less overfitting. Choosing by test accuracy would spoil the test rows."
+  },
+  {
+   "q": "What does a bigger ccp_alpha do?",
+   "options": [
+    "Grows a deeper tree",
+    "Makes each leaf more costly, so more branches are cut",
+    "Changes the split score from Gini to entropy",
+    "Scales the features"
+   ],
+   "answer": 1,
+   "explain": "Cost-complexity pruning adds alpha times the number of leaves to the impurity; a bigger alpha prunes more, down to a single leaf."
+  }
+ ]
+}

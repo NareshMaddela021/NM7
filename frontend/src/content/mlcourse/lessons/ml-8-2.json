@@ -1,0 +1,1120 @@
+{
+ "lesson": "ml-8-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Payers and defaulters mixed near the middle; a street drawn between them with a few dots allowed inside it or on the wrong side, and a dial marked C that widens or narrows the street."
+  },
+  "example": "In real loan data a few good borrowers have low scores and a few defaulters look safe. A soft margin lets these few sit inside the street or across the line, and keeps the street wide for everyone else.",
+  "name": "Soft margin and C",
+  "definition": "A soft-margin SVM allows rows inside the street or on the wrong side, paying C times their hinge loss; small C gives a wide, forgiving street, big C a narrow, strict one.",
+  "usedIn": "Credit scoring with noisy past data, telecom churn flags, UPI fraud screening, spam and ticket sorting: anywhere classes overlap a little, with C tuned on validation rows."
+ },
+ "questions": [
+  {
+   "id": "ml-8-2-q1",
+   "display": "8.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A soft margin with your C",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here no straight line splits the payers from the defaulters: some borrowers sit on the other side.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]. The input is one number: C. Fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]) on all the rows.\nPrint support vectors: <len(support_) of the SVC> and train accuracy: <model.score(X, y), exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n645,14.6,1\n576,6.2,1\n603,23.9,1\n758,22.1,0\n573,12.1,1\n782,17.9,0\n635,23.6,0\n646,10.7,1\n672,16.4,1\n810,6.0,0\n803,5.1,0\n712,13.6,0\n765,10.6,0\n812,15.6,0\n699,18.3,0\n553,17.7,1\n837,11.6,0\n659,23.6,0\n817,20.1,0\n681,3.3,1\n813,18.8,0\n778,7.0,0\n768,5.9,1\n723,6.7,1\n574,3.2,1\n732,6.8,1\n582,18.9,1\n758,23.1,0\n812,9.0,0\n847,18.5,0\n"
+   },
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "support vectors: 13\ntrain accuracy: 0.97",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n645,14.6,1\n576,6.2,1\n603,23.9,1\n758,22.1,0\n573,12.1,1\n782,17.9,0\n635,23.6,0\n646,10.7,1\n672,16.4,1\n810,6.0,0\n803,5.1,0\n712,13.6,0\n765,10.6,0\n812,15.6,0\n699,18.3,0\n553,17.7,1\n837,11.6,0\n659,23.6,0\n817,20.1,0\n681,3.3,1\n813,18.8,0\n778,7.0,0\n768,5.9,1\n723,6.7,1\n574,3.2,1\n732,6.8,1\n582,18.9,1\n758,23.1,0\n812,9.0,0\n847,18.5,0\n"
+     }
+    },
+    {
+     "in": "0.01\n",
+     "out": "support vectors: 27\ntrain accuracy: 0.57",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n645,14.6,1\n576,6.2,1\n603,23.9,1\n758,22.1,0\n573,12.1,1\n782,17.9,0\n635,23.6,0\n646,10.7,1\n672,16.4,1\n810,6.0,0\n803,5.1,0\n712,13.6,0\n765,10.6,0\n812,15.6,0\n699,18.3,0\n553,17.7,1\n837,11.6,0\n659,23.6,0\n817,20.1,0\n681,3.3,1\n813,18.8,0\n778,7.0,0\n768,5.9,1\n723,6.7,1\n574,3.2,1\n732,6.8,1\n582,18.9,1\n758,23.1,0\n812,9.0,0\n847,18.5,0\n"
+     }
+    },
+    {
+     "in": "100\n",
+     "out": "support vectors: 7\ntrain accuracy: 0.95",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n735,4.8,1\n667,23.0,0\n669,4.9,1\n687,22.2,0\n671,19.6,0\n809,5.4,0\n736,3.6,1\n791,6.3,1\n731,7.5,1\n706,15.1,0\n579,3.2,1\n667,6.5,1\n842,20.6,0\n569,6.9,1\n666,6.8,1\n709,13.7,0\n816,24.7,0\n681,14.7,0\n777,19.8,0\n631,11.1,1\n583,19.5,1\n745,15.0,0\n595,11.7,1\n830,7.1,0\n661,8.6,1\n674,6.9,1\n680,12.4,1\n804,13.8,0\n824,16.4,0\n660,15.0,0\n790,3.1,0\n550,9.2,1\n839,9.1,0\n676,17.3,0\n835,15.2,0\n795,18.2,0\n765,20.6,0\n631,9.9,1\n795,23.7,0\n649,5.1,1\n"
+     }
+    },
+    {
+     "in": "0.1\n",
+     "out": "support vectors: 22\ntrain accuracy: 0.97",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n824,7.2,0\n748,20.0,0\n751,22.4,0\n847,17.2,0\n730,23.2,0\n843,23.7,0\n596,12.7,1\n574,10.5,1\n590,12.6,1\n556,17.1,1\n727,14.7,0\n639,24.5,0\n694,14.5,0\n700,23.2,0\n627,23.4,0\n566,19.5,1\n749,14.1,0\n625,6.3,1\n582,17.6,1\n747,3.5,1\n762,5.0,0\n571,14.3,1\n577,18.5,1\n843,22.2,0\n582,12.9,1\n705,14.6,1\n741,24.3,0\n574,7.8,1\n655,15.4,1\n800,10.9,0\n553,9.0,1\n624,23.7,0\n588,5.1,1\n631,4.0,1\n639,19.4,0\n744,12.8,0\n"
+     }
+    },
+    {
+     "in": "10\n",
+     "out": "support vectors: 15\ntrain accuracy: 0.88",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n576,17.4,1\n685,6.0,1\n741,8.6,1\n782,15.0,0\n603,25.0,0\n591,17.3,1\n771,21.2,0\n585,19.5,1\n618,8.3,1\n712,11.2,0\n602,5.7,1\n605,17.6,1\n698,9.9,1\n706,16.5,0\n800,10.0,0\n686,8.1,1\n594,3.1,1\n694,17.7,1\n726,12.2,1\n762,5.7,1\n842,10.4,0\n657,20.4,0\n643,9.3,1\n753,8.1,0\n590,11.7,1\n835,16.4,0\n594,17.2,1\n827,7.1,0\n751,11.0,1\n669,14.0,1\n568,20.1,1\n636,22.0,0\n781,9.1,0\n707,20.0,0\n731,19.7,0\n664,22.6,0\n560,5.7,1\n838,7.6,0\n636,21.7,0\n684,3.7,1\n611,17.7,1\n587,17.4,1\n648,18.6,0\n747,4.6,1\n803,9.1,0\n633,14.4,0\n581,23.2,1\n630,12.4,1\n580,11.8,1\n638,24.4,0\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "support vectors: 13\ntrain accuracy: 0.91",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n706,6.5,0\n551,18.7,1\n724,17.8,0\n809,17.8,0\n759,13.9,0\n712,4.9,1\n831,6.7,0\n756,24.8,0\n810,24.0,0\n693,23.7,0\n684,7.6,1\n825,8.6,0\n755,24.4,0\n697,3.5,1\n748,3.5,0\n692,23.5,0\n567,20.9,1\n674,24.3,0\n593,7.7,1\n578,6.1,1\n676,6.9,1\n612,7.1,1\n575,13.0,1\n656,3.1,1\n633,7.9,1\n550,20.5,1\n655,23.3,0\n758,13.8,0\n586,4.7,1\n659,11.5,1\n812,17.2,0\n612,5.1,1\n684,13.1,1\n687,5.7,1\n724,7.9,1\n834,5.8,0\n766,14.0,0\n685,9.7,1\n842,24.1,0\n657,20.5,1\n785,4.7,0\n723,17.0,0\n801,24.0,0\n754,7.4,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A small C allows many rows inside the street (many support vectors); a big C allows few: support vectors: 13, train accuracy: 0.97."
+    },
+    {
+     "test": 1,
+     "why": "A small C allows many rows inside the street (many support vectors); a big C allows few: support vectors: 27, train accuracy: 0.57."
+    },
+    {
+     "test": 2,
+     "why": "A small C allows many rows inside the street (many support vectors); a big C allows few: support vectors: 7, train accuracy: 0.95."
+    }
+   ],
+   "hints": {
+    "idea": "C is the price of each row that breaks the margin. The SVM balances a wide street against that price.",
+    "approach": "SVC(kernel=\"linear\", C=C) inside the Pipeline. Every row on the edge, inside the street or on the wrong side is a support vector.",
+    "outline": "fit; print(\"support vectors:\", len(model.named_steps[\"svm\"].support_)); print(f\"train accuracy: {model.score(X, y):.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the data and C.",
+     "Build the Pipeline with SVC(kernel=\"linear\", C=C).",
+     "Fit it on all rows.",
+     "Print the number of support vectors and the training accuracy."
+    ],
+    "why": "With a soft margin every row that is not safely outside the street becomes a support vector, so their count shows how soft the margin is."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nC = float(input())\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))])\nmodel.fit(X, y)\nprint(\"support vectors:\", len(model.named_steps[\"svm\"].support_))\nprint(f\"train accuracy: {model.score(X, y):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nC = float(input())\n# build the Pipeline with SVC(kernel=\"linear\", C=C), fit, and print the two lines\n"
+   },
+   "mistake": {
+    "text": "Reading C as int(input()).",
+    "why": "C is often a fraction like 0.01. Read it with float(input())."
+   }
+  },
+  {
+   "id": "ml-8-2-q2",
+   "display": "8.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Hinge loss by hand",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1))]) on all the rows.\nTurn the labels into s = +1 for defaulted and -1 for paid (s = 2 * y - 1) and take the scores f = model.decision_function(X). Each row's hinge loss is max(0, 1 - s * f): 0 for a row safely on its own side, above 0 for a row inside the street, above 1 for a row on the wrong side.\nPrint wrong side: <rows with hinge above 1>, inside the street: <rows with hinge above 0.01 and at most 1> and total hinge: <the sum, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n810,5.9,0\n697,18.7,0\n751,21.3,0\n568,10.0,1\n821,6.2,0\n665,15.8,0\n565,6.5,1\n684,7.4,1\n663,20.0,0\n609,15.8,1\n782,21.7,0\n798,7.0,0\n783,22.2,0\n782,5.7,0\n811,21.2,0\n636,22.8,0\n552,17.7,1\n580,7.2,1\n848,10.3,0\n624,20.1,1\n728,8.9,0\n747,7.9,1\n847,14.8,0\n828,22.2,0\n774,15.5,0\n621,21.7,1\n756,11.9,0\n588,3.7,1\n628,8.8,1\n847,14.7,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "wrong side: 2\ninside the street: 7\ntotal hinge: 6.65",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n810,5.9,0\n697,18.7,0\n751,21.3,0\n568,10.0,1\n821,6.2,0\n665,15.8,0\n565,6.5,1\n684,7.4,1\n663,20.0,0\n609,15.8,1\n782,21.7,0\n798,7.0,0\n783,22.2,0\n782,5.7,0\n811,21.2,0\n636,22.8,0\n552,17.7,1\n580,7.2,1\n848,10.3,0\n624,20.1,1\n728,8.9,0\n747,7.9,1\n847,14.8,0\n828,22.2,0\n774,15.5,0\n621,21.7,1\n756,11.9,0\n588,3.7,1\n628,8.8,1\n847,14.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "wrong side: 4\ninside the street: 6\ntotal hinge: 8.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n580,6.7,1\n807,8.3,0\n806,20.1,0\n767,7.5,0\n632,20.7,0\n711,23.5,0\n767,15.5,0\n771,4.7,0\n710,16.2,0\n636,9.9,1\n558,15.4,1\n642,17.1,1\n820,22.5,0\n849,8.2,0\n617,10.6,1\n756,8.9,0\n560,12.2,1\n749,16.5,0\n756,22.1,0\n610,23.7,0\n694,22.6,0\n742,16.5,0\n827,13.0,0\n738,9.8,1\n776,24.7,0\n718,18.8,0\n793,11.5,0\n849,16.3,0\n729,11.0,1\n638,22.8,0\n561,16.0,1\n747,20.0,0\n608,15.5,1\n656,21.6,0\n835,11.5,0\n717,19.0,0\n648,20.5,0\n640,11.7,1\n600,23.0,1\n641,14.5,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "wrong side: 5\ninside the street: 6\ntotal hinge: 8.10",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n737,23.2,0\n718,22.0,0\n644,7.8,1\n578,6.2,1\n664,3.7,1\n602,22.4,1\n792,5.2,0\n733,22.0,0\n684,21.9,0\n805,23.5,0\n704,18.2,0\n677,21.0,1\n784,8.5,0\n672,7.4,1\n792,12.5,0\n779,4.7,1\n697,9.3,1\n713,13.2,1\n570,13.4,1\n587,24.0,1\n624,10.2,1\n702,24.0,0\n691,3.4,1\n781,11.0,0\n629,19.1,1\n770,6.3,1\n715,17.3,0\n600,4.9,1\n657,7.6,1\n668,5.8,1\n581,11.2,1\n560,15.0,1\n788,11.1,0\n627,20.0,0\n747,12.3,0\n612,12.0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "wrong side: 1\ninside the street: 12\ntotal hinge: 9.96",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n676,10.8,1\n607,3.4,1\n712,7.0,1\n649,7.1,1\n622,10.0,1\n813,14.4,0\n593,14.3,1\n686,20.2,0\n683,6.0,1\n754,6.4,0\n727,8.3,0\n810,17.8,0\n768,20.6,0\n623,3.7,1\n551,22.1,1\n703,10.3,1\n707,21.2,0\n757,12.5,1\n783,6.2,0\n763,3.3,0\n791,13.9,0\n836,11.8,0\n568,24.7,1\n819,5.8,0\n801,12.9,0\n566,7.4,1\n563,21.6,1\n652,9.2,1\n592,14.6,1\n558,10.9,1\n572,20.2,1\n822,20.4,0\n701,17.2,0\n745,16.4,0\n745,23.7,0\n824,19.6,0\n715,10.0,0\n662,4.2,1\n838,6.2,0\n647,13.8,1\n622,24.0,0\n609,5.4,1\n767,13.2,0\n673,15.6,1\n823,9.2,0\n847,20.5,0\n664,8.7,1\n561,7.7,1\n617,8.1,1\n564,18.0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "wrong side: 4\ninside the street: 11\ntotal hinge: 13.12",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n757,4.4,1\n732,16.4,0\n823,11.6,0\n646,20.9,0\n581,22.6,1\n599,6.6,1\n647,21.0,0\n789,18.6,0\n738,9.4,0\n609,18.3,1\n577,7.5,1\n767,14.7,0\n741,21.3,0\n579,6.2,1\n664,6.6,1\n697,20.6,0\n812,20.3,0\n627,5.2,1\n778,22.3,0\n724,8.3,0\n626,20.3,1\n831,18.5,0\n793,21.2,0\n602,24.9,0\n795,3.2,0\n564,24.3,1\n776,18.8,0\n712,22.2,0\n624,19.6,0\n711,4.3,1\n588,3.8,1\n727,7.7,1\n610,10.6,1\n817,23.3,0\n586,13.7,1\n773,9.1,0\n810,15.8,0\n814,9.3,1\n561,9.8,1\n725,10.3,0\n682,10.8,1\n584,20.3,1\n796,9.7,0\n810,17.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "wrong side: 6\ninside the street: 8\ntotal hinge: 11.71",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n565,20.2,1\n791,24.8,0\n812,7.4,0\n746,16.9,0\n602,24.0,1\n827,7.7,0\n685,6.8,1\n566,17.5,1\n583,10.2,1\n791,8.6,0\n754,7.6,1\n728,14.4,0\n769,13.5,0\n700,6.6,1\n798,19.3,0\n728,21.8,0\n550,15.5,1\n738,18.3,0\n779,22.0,0\n661,17.5,0\n634,21.3,1\n837,16.9,0\n642,24.9,0\n796,17.4,0\n607,18.0,1\n801,6.9,0\n765,9.9,0\n597,21.9,1\n731,3.7,1\n710,3.4,1\n736,23.4,0\n638,11.9,1\n707,22.0,0\n642,9.8,1\n687,12.4,1\n849,22.9,0\n581,11.4,1\n573,21.8,1\n561,9.2,1\n767,16.5,0\n677,9.4,1\n727,24.3,0\n646,7.4,1\n595,19.6,1\n745,3.7,0\n710,3.7,1\n757,4.2,0\n786,4.1,1\n733,6.4,0\n656,3.9,1\n613,6.4,1\n725,8.9,1\n813,5.4,0\n739,21.8,0\n720,17.3,0\n769,10.0,0\n611,6.2,1\n737,24.1,0\n753,17.6,0\n766,14.7,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rows outside the street cost nothing; rows inside cost a little; rows on the wrong side cost more than 1: wrong side: 2, inside the street: 7, total hinge: 6.65."
+    },
+    {
+     "test": 1,
+     "why": "Rows outside the street cost nothing; rows inside cost a little; rows on the wrong side cost more than 1: wrong side: 4, inside the street: 6, total hinge: 8.00."
+    },
+    {
+     "test": 2,
+     "why": "Rows outside the street cost nothing; rows inside cost a little; rows on the wrong side cost more than 1: wrong side: 5, inside the street: 6, total hinge: 8.10."
+    }
+   ],
+   "hints": {
+    "idea": "s * f is above 1 for a row safely on its side, between 0 and 1 inside the street on the right side, and below 0 on the wrong side.",
+    "approach": "hinge = np.maximum(0, 1 - s * f). Count hinge > 1, then (hinge > 0.01) & (hinge <= 1).",
+    "outline": "fit; s = 2 * y.to_numpy() - 1; f; hinge; print the two counts and hinge.sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the Pipeline with C=1.",
+     "Turn y into +1 and -1.",
+     "Get the scores with decision_function.",
+     "Work out the hinge loss of every row with np.maximum.",
+     "Count the rows on the wrong side and inside the street, and add up the hinge."
+    ],
+    "why": "The rows on the street's edge score exactly 1 in s * f, so their hinge is about 0 (a tiny solver error); 0.01 keeps them out of the inside count."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1))])\nmodel.fit(X, y)\ns = 2 * y.to_numpy() - 1\nf = model.decision_function(X)\nhinge = np.maximum(0, 1 - s * f)\nprint(\"wrong side:\", int((hinge > 1).sum()))\nprint(\"inside the street:\", int(((hinge > 0.01) & (hinge <= 1)).sum()))\nprint(f\"total hinge: {hinge.sum():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1))])\nmodel.fit(X, y)\n# s, f and the hinge loss of every row, then the three lines\n"
+   },
+   "mistake": {
+    "text": "Using y (0 and 1) in place of s (-1 and +1).",
+    "why": "With 0 for the payers, s * f is 0 for all of them and every payer seems inside the street. The hinge needs the labels as -1 and +1."
+   }
+  },
+  {
+   "id": "ml-8-2-q3",
+   "display": "8.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Street width against C",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]. For each C in 0.01, 1, 100 (this order) fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]) on all the rows.\nPrint one line per C: C <C>: margin <2 / np.linalg.norm(w), exactly 2 decimals> support vectors <count>, where w is the SVC's coef_[0].",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n814,6.0,0\n599,16.3,1\n639,16.1,1\n639,20.3,1\n621,9.8,1\n612,4.9,1\n638,16.3,1\n825,8.9,0\n616,14.1,1\n678,15.9,1\n721,6.1,0\n606,18.5,1\n772,17.2,0\n798,21.1,0\n585,10.2,1\n595,11.9,1\n818,17.3,0\n596,15.1,1\n551,3.1,1\n624,16.7,0\n744,23.4,0\n758,11.7,1\n756,11.3,0\n774,3.3,0\n552,17.3,1\n604,15.4,1\n650,13.6,1\n688,11.0,1\n720,8.8,0\n773,16.4,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "C 0.01: margin 12.02 support vectors 25\nC 1: margin 1.45 support vectors 10\nC 100: margin 0.96 support vectors 8",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n814,6.0,0\n599,16.3,1\n639,16.1,1\n639,20.3,1\n621,9.8,1\n612,4.9,1\n638,16.3,1\n825,8.9,0\n616,14.1,1\n678,15.9,1\n721,6.1,0\n606,18.5,1\n772,17.2,0\n798,21.1,0\n585,10.2,1\n595,11.9,1\n818,17.3,0\n596,15.1,1\n551,3.1,1\n624,16.7,0\n744,23.4,0\n758,11.7,1\n756,11.3,0\n774,3.3,0\n552,17.3,1\n604,15.4,1\n650,13.6,1\n688,11.0,1\n720,8.8,0\n773,16.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: margin 9.74 support vectors 36\nC 1: margin 1.23 support vectors 19\nC 100: margin 0.61 support vectors 14",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n786,7.7,0\n826,9.3,0\n823,20.2,0\n749,4.8,1\n619,6.9,1\n598,21.4,0\n753,6.2,1\n770,9.7,0\n601,4.2,1\n802,8.6,0\n661,18.4,1\n832,17.1,0\n750,11.6,0\n823,3.3,0\n556,12.8,1\n572,12.2,1\n589,4.4,1\n800,8.4,0\n664,21.0,0\n554,7.7,1\n580,19.0,1\n757,10.4,1\n737,24.9,0\n631,17.7,0\n696,20.6,0\n770,17.4,0\n758,12.0,0\n712,12.4,0\n830,20.7,0\n661,7.0,1\n739,15.2,1\n806,4.2,0\n615,5.8,1\n595,11.7,1\n588,10.8,1\n754,9.2,0\n610,14.6,1\n620,23.8,0\n762,6.3,1\n608,24.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: margin 11.33 support vectors 23\nC 1: margin 0.97 support vectors 8\nC 100: margin 0.31 support vectors 3",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n708,18.8,0\n843,13.4,0\n698,7.7,1\n630,15.3,1\n801,21.6,0\n584,7.5,1\n777,12.8,0\n786,18.5,0\n592,22.2,1\n646,20.0,1\n757,9.8,0\n672,12.0,1\n640,5.4,1\n570,5.6,1\n725,7.2,0\n714,17.0,0\n848,13.9,0\n807,19.7,0\n626,19.2,1\n688,20.3,0\n635,10.6,1\n583,15.3,1\n727,12.1,0\n725,17.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: margin 6.15 support vectors 44\nC 1: margin 0.88 support vectors 17\nC 100: margin 0.56 support vectors 11",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n608,13.0,1\n552,12.1,1\n577,7.0,1\n835,13.9,0\n724,11.0,1\n748,6.0,0\n735,10.7,1\n673,12.5,1\n774,5.6,0\n816,24.9,0\n662,9.3,1\n604,4.0,1\n812,11.2,0\n667,24.9,0\n581,4.4,1\n674,16.7,1\n601,5.9,1\n746,3.7,1\n821,20.1,0\n591,8.0,1\n656,9.6,1\n808,16.7,0\n623,21.0,0\n596,15.2,1\n790,15.8,0\n834,16.9,0\n742,16.3,0\n594,4.3,1\n708,14.8,1\n738,23.3,0\n827,4.8,0\n583,19.0,1\n724,17.4,0\n828,20.0,0\n581,12.5,1\n676,16.9,0\n807,6.4,0\n646,13.3,1\n656,7.9,1\n723,18.3,0\n654,11.4,1\n673,9.8,1\n822,24.8,0\n552,23.5,1\n561,18.8,1\n626,21.4,1\n843,24.9,0\n770,8.9,0\n550,22.3,1\n742,4.4,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: margin 10.33 support vectors 31\nC 1: margin 1.41 support vectors 14\nC 100: margin 0.41 support vectors 9",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n595,16.9,1\n658,16.2,1\n671,10.5,1\n560,23.5,1\n796,15.7,0\n598,18.9,1\n797,9.0,1\n553,9.8,1\n798,20.6,0\n755,6.0,1\n786,8.3,0\n805,23.0,0\n556,21.7,1\n637,22.3,1\n802,19.3,0\n664,4.2,1\n624,7.3,1\n845,20.9,0\n661,11.3,1\n643,6.8,1\n623,21.1,0\n718,10.3,1\n833,22.8,0\n671,11.8,1\n820,10.5,0\n626,17.6,1\n820,6.7,0\n589,17.0,1\n776,6.8,0\n829,17.5,0\n784,7.7,0\n629,17.5,1\n643,22.7,0\n800,5.8,0\n673,6.4,1\n750,5.9,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: margin 8.01 support vectors 48\nC 1: margin 1.25 support vectors 28\nC 100: margin 0.66 support vectors 24",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n754,8.9,0\n555,5.0,1\n551,23.7,1\n818,15.3,0\n638,17.2,1\n769,8.1,0\n690,5.4,0\n595,21.8,1\n588,15.5,1\n558,4.1,1\n723,8.0,1\n800,13.2,0\n732,20.4,0\n651,4.7,1\n848,15.1,0\n838,19.2,0\n583,17.6,1\n620,10.7,1\n656,11.2,1\n662,19.3,0\n824,24.8,0\n755,15.5,0\n576,19.2,1\n594,17.5,1\n733,19.6,0\n784,16.7,0\n586,3.6,1\n593,17.8,1\n557,20.2,0\n694,8.4,1\n848,7.0,0\n657,22.6,0\n768,6.3,0\n700,11.1,1\n742,10.4,1\n657,13.5,0\n669,17.5,0\n737,3.9,1\n629,8.2,1\n581,4.5,1\n565,6.1,1\n637,8.4,1\n585,24.2,1\n555,14.8,1\n650,21.2,1\n637,5.3,1\n743,23.6,0\n582,24.2,1\n704,12.0,0\n565,20.2,1\n697,15.9,0\n650,19.4,0\n570,7.3,1\n710,4.2,1\n718,4.2,1\n600,24.8,1\n609,14.7,1\n675,16.4,0\n663,13.2,1\n740,14.5,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Raising C makes mistakes dear, so the street narrows and fewer rows touch it: C 0.01: margin 12.02 support vectors 25, C 1: margin 1.45 support vectors 10, C 100: margin 0.96 support vectors 8."
+    },
+    {
+     "test": 1,
+     "why": "Raising C makes mistakes dear, so the street narrows and fewer rows touch it: C 0.01: margin 9.74 support vectors 36, C 1: margin 1.23 support vectors 19, C 100: margin 0.61 support vectors 14."
+    },
+    {
+     "test": 2,
+     "why": "Raising C makes mistakes dear, so the street narrows and fewer rows touch it: C 0.01: margin 11.33 support vectors 23, C 1: margin 0.97 support vectors 8, C 100: margin 0.31 support vectors 3."
+    }
+   ],
+   "hints": {
+    "idea": "A small C cares little about mistakes and keeps the street wide; a big C pays a lot for each mistake and squeezes the street.",
+    "approach": "Loop over [0.01, 1, 100]; build a new Pipeline each time; w = model.named_steps[\"svm\"].coef_[0].",
+    "outline": "for C in ...: fit; svm = ...; print(f\"C {C}: margin {2 / np.linalg.norm(svm.coef_[0]):.2f} support vectors {len(svm.support_)}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Loop over the three C values.",
+     "Fit a fresh Pipeline for each.",
+     "Work out the margin from coef_[0].",
+     "Count the support vectors and print the line."
+    ],
+    "why": "This is the trade the soft margin makes. Neither end is right in general; 8.2's problem 5 chooses C on validation rows."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nfor C in [0.01, 1, 100]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))])\n    model.fit(X, y)\n    svm = model.named_steps[\"svm\"]\n    print(f\"C {C}: margin {2 / np.linalg.norm(svm.coef_[0]):.2f} support vectors {len(svm.support_)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nfor C in [0.01, 1, 100]:\n    # fit, then print the margin and the support vector count\n    pass\n"
+   },
+   "mistake": {
+    "text": "Fitting one Pipeline and changing C afterwards.",
+    "why": "Changing a setting after fit does nothing until you fit again. Build (or refit) the model for each C."
+   }
+  },
+  {
+   "id": "ml-8-2-q4",
+   "display": "8.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The SVM's cost",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]. The input is C. Fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]) on all the rows.\nThe soft-margin SVM chooses w and b to make this cost small: cost = 0.5 * sum(w ** 2) + C * total hinge, where the total hinge is the sum over rows of max(0, 1 - s * f) with s = 2 * y - 1 and f = decision_function(X).\nPrint half w squared: <0.5 * sum(w ** 2)>, hinge total: <the sum> and cost: <the cost>, each with exactly 2 decimals (w = coef_[0] of the SVC).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n748,16.3,0\n841,3.9,0\n673,5.4,1\n813,12.4,0\n563,23.9,1\n783,9.4,0\n822,6.1,0\n750,15.8,0\n775,10.6,0\n722,24.5,0\n690,18.8,0\n639,23.8,1\n828,12.9,0\n748,19.3,0\n717,10.2,0\n610,9.4,1\n572,24.3,1\n552,22.9,1\n847,9.3,0\n826,24.0,0\n611,12.3,1\n739,22.1,0\n841,14.8,0\n812,12.5,0\n650,4.3,1\n663,4.7,1\n768,14.0,0\n743,9.6,0\n649,11.7,1\n668,16.1,1\n"
+   },
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "half w squared: 2.07\nhinge total: 2.31\ncost: 4.38",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n748,16.3,0\n841,3.9,0\n673,5.4,1\n813,12.4,0\n563,23.9,1\n783,9.4,0\n822,6.1,0\n750,15.8,0\n775,10.6,0\n722,24.5,0\n690,18.8,0\n639,23.8,1\n828,12.9,0\n748,19.3,0\n717,10.2,0\n610,9.4,1\n572,24.3,1\n552,22.9,1\n847,9.3,0\n826,24.0,0\n611,12.3,1\n739,22.1,0\n841,14.8,0\n812,12.5,0\n650,4.3,1\n663,4.7,1\n768,14.0,0\n743,9.6,0\n649,11.7,1\n668,16.1,1\n"
+     }
+    },
+    {
+     "in": "0.1\n",
+     "out": "half w squared: 0.57\nhinge total: 6.04\ncost: 1.18",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n748,16.3,0\n841,3.9,0\n673,5.4,1\n813,12.4,0\n563,23.9,1\n783,9.4,0\n822,6.1,0\n750,15.8,0\n775,10.6,0\n722,24.5,0\n690,18.8,0\n639,23.8,1\n828,12.9,0\n748,19.3,0\n717,10.2,0\n610,9.4,1\n572,24.3,1\n552,22.9,1\n847,9.3,0\n826,24.0,0\n611,12.3,1\n739,22.1,0\n841,14.8,0\n812,12.5,0\n650,4.3,1\n663,4.7,1\n768,14.0,0\n743,9.6,0\n649,11.7,1\n668,16.1,1\n"
+     }
+    },
+    {
+     "in": "0.5\n",
+     "out": "half w squared: 1.82\nhinge total: 6.92\ncost: 5.27",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n616,10.6,1\n840,3.6,0\n587,18.3,1\n835,16.8,0\n671,22.6,0\n579,4.0,1\n596,14.0,1\n593,17.3,1\n609,20.8,1\n653,14.9,1\n660,13.7,1\n749,11.9,0\n610,5.6,1\n777,8.3,0\n677,16.5,1\n765,17.9,0\n801,13.6,0\n642,6.1,1\n711,19.5,0\n647,3.0,1\n590,15.6,1\n577,3.9,1\n735,8.7,0\n685,7.4,1\n682,16.5,1\n647,10.5,1\n556,6.1,1\n756,11.6,0\n737,23.5,0\n790,9.4,0\n586,12.1,1\n782,6.8,0\n573,3.2,1\n804,19.8,0\n640,21.2,0\n566,24.3,1\n681,22.1,0\n816,9.2,0\n631,16.7,1\n752,7.4,1\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "half w squared: 1.72\nhinge total: 5.87\ncost: 7.58",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n725,14.4,0\n551,24.1,1\n576,14.1,1\n800,3.2,1\n583,9.9,1\n666,14.5,1\n630,8.2,1\n704,15.5,0\n619,15.4,1\n736,21.8,0\n819,19.4,0\n740,23.4,0\n747,14.7,0\n800,17.4,0\n742,18.6,0\n811,9.4,0\n767,5.9,0\n684,7.8,1\n571,22.9,1\n565,15.3,1\n845,21.3,0\n692,25.0,0\n550,4.5,1\n686,8.8,1\n782,19.4,0\n563,21.9,1\n750,12.8,0\n741,14.9,0\n722,18.6,0\n621,7.5,1\n635,5.4,1\n707,4.8,0\n815,22.3,0\n661,10.5,1\n600,6.6,1\n661,5.1,1\n"
+     }
+    },
+    {
+     "in": "0.2\n",
+     "out": "half w squared: 1.08\nhinge total: 8.27\ncost: 2.74",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n711,13.6,0\n650,14.8,1\n809,21.0,0\n825,10.1,0\n821,3.1,0\n837,11.2,0\n705,22.3,0\n700,4.1,1\n765,3.3,1\n614,17.8,1\n784,9.7,0\n683,19.6,0\n565,6.2,1\n577,17.5,1\n555,23.4,1\n799,18.2,0\n655,14.6,1\n668,13.9,1\n841,7.2,0\n606,14.4,1\n787,20.4,0\n740,16.4,0\n672,9.7,1\n588,5.5,1\n668,6.6,1\n687,6.5,1\n683,3.7,1\n641,14.3,1\n797,24.7,0\n666,8.2,1\n784,16.3,0\n654,18.0,0\n844,16.3,0\n622,4.1,1\n752,21.9,0\n749,17.2,0\n645,14.4,1\n825,23.4,0\n813,18.5,0\n725,24.7,0\n567,18.9,1\n730,10.6,0\n587,3.1,1\n578,19.9,1\n562,23.5,1\n742,4.3,1\n670,23.8,0\n740,15.7,0\n621,14.2,1\n773,15.0,0\n"
+     }
+    },
+    {
+     "in": "0.05\n",
+     "out": "half w squared: 0.36\nhinge total: 14.80\ncost: 1.10",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n722,23.1,0\n610,20.1,0\n620,8.2,1\n594,11.7,1\n772,10.1,0\n584,14.1,1\n755,24.4,0\n777,12.8,0\n709,18.7,0\n669,20.6,0\n672,21.1,0\n826,12.7,0\n630,9.4,1\n790,24.1,0\n634,21.6,1\n828,13.7,0\n777,21.1,0\n693,25.0,0\n743,15.1,0\n640,4.4,1\n588,22.3,1\n814,24.3,0\n824,18.4,0\n781,4.1,1\n832,21.7,0\n684,13.8,0\n658,17.6,1\n806,11.6,0\n672,11.4,1\n566,6.3,1\n569,20.2,1\n735,12.3,1\n662,12.2,1\n752,8.3,0\n752,20.0,0\n645,6.9,1\n721,23.6,0\n634,11.1,1\n648,11.4,1\n550,15.2,1\n642,5.0,1\n799,14.7,0\n813,12.7,0\n681,4.3,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first part wants a short w (a wide street), the second wants few rows breaking the margin; C sets the balance: half w squared: 2.07, hinge total: 2.31, cost: 4.38."
+    },
+    {
+     "test": 1,
+     "why": "The first part wants a short w (a wide street), the second wants few rows breaking the margin; C sets the balance: half w squared: 0.57, hinge total: 6.04, cost: 1.18."
+    },
+    {
+     "test": 2,
+     "why": "The first part wants a short w (a wide street), the second wants few rows breaking the margin; C sets the balance: half w squared: 1.82, hinge total: 6.92, cost: 5.27."
+    }
+   ],
+   "hints": {
+    "idea": "A wide street means a short w (margin = 2 / length of w), so the cost adds 0.5 * length squared. C multiplies the hinge part.",
+    "approach": "w = model.named_steps[\"svm\"].coef_[0]; part1 = 0.5 * np.sum(w ** 2); hinge = np.maximum(0, 1 - s * f).sum().",
+    "outline": "fit; w; s; f; part1; part2 = hinge total; print the three values."
+   },
+   "tutorial": {
+    "steps": [
+     "Read C and fit the Pipeline.",
+     "Take w from the SVC and work out 0.5 * sum(w ** 2).",
+     "Work out the total hinge loss.",
+     "Add C times the hinge to get the cost; print all three."
+    ],
+    "why": "Every model in this course minimises a cost: MSE (3.2), log loss (5.3), and here width plus hinge. Seeing the two parts explains what C does."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nC = float(input())\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))])\nmodel.fit(X, y)\nw = model.named_steps[\"svm\"].coef_[0]\ns = 2 * y.to_numpy() - 1\nf = model.decision_function(X)\nhalf = 0.5 * np.sum(w ** 2)\nhinge = np.maximum(0, 1 - s * f).sum()\nprint(f\"half w squared: {half:.2f}\")\nprint(f\"hinge total: {hinge:.2f}\")\nprint(f\"cost: {half + C * hinge:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nC = float(input())\n# fit, then work out 0.5 * sum(w ** 2), the hinge total and the cost\n"
+   },
+   "mistake": {
+    "text": "Adding the hinge without multiplying by C.",
+    "why": "C is the weight of the mistakes. Without it the cost is the same for every C and does not show the trade."
+   }
+  },
+  {
+   "id": "ml-8-2-q5",
+   "display": "8.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Choose C on validation rows",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y); the 30 percent part is the validation rows.\nFor each C in 0.001, 0.01, 0.1, 1, 10, 100 (this order) fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]) on the training rows and print C <C>: validation accuracy <accuracy, exactly 2 decimals>. Then print best C: <the first C with the highest validation accuracy>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n698,15.7,1\n806,17.9,0\n800,12.4,0\n632,23.6,0\n818,5.7,0\n715,15.9,0\n766,11.6,0\n784,22.0,0\n757,12.0,0\n823,11.0,0\n692,4.9,1\n593,21.3,1\n628,16.5,0\n583,12.8,1\n789,11.9,0\n683,20.3,1\n629,20.2,0\n630,18.9,0\n595,3.2,1\n687,24.5,0\n616,21.9,1\n658,24.9,0\n648,9.0,1\n702,12.8,1\n694,4.4,1\n778,15.0,0\n671,14.6,1\n731,24.3,0\n680,14.9,1\n619,20.3,0\n599,22.4,1\n784,17.3,0\n792,12.3,0\n763,10.0,0\n578,22.3,1\n590,21.0,1\n639,7.4,1\n689,10.8,0\n813,11.7,0\n561,10.2,1\n602,10.3,1\n749,18.2,0\n747,12.0,0\n561,5.5,1\n765,18.3,0\n614,22.9,1\n819,14.3,0\n782,19.1,0\n588,15.9,1\n617,10.1,1\n676,17.3,1\n767,24.0,0\n803,15.9,0\n818,24.4,0\n707,20.5,0\n723,16.8,0\n777,10.6,0\n723,15.0,0\n594,21.4,1\n810,7.6,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "C 0.001: validation accuracy 0.61\nC 0.01: validation accuracy 0.61\nC 0.1: validation accuracy 0.78\nC 1: validation accuracy 0.78\nC 10: validation accuracy 0.89\nC 100: validation accuracy 0.94\nbest C: 100",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n698,15.7,1\n806,17.9,0\n800,12.4,0\n632,23.6,0\n818,5.7,0\n715,15.9,0\n766,11.6,0\n784,22.0,0\n757,12.0,0\n823,11.0,0\n692,4.9,1\n593,21.3,1\n628,16.5,0\n583,12.8,1\n789,11.9,0\n683,20.3,1\n629,20.2,0\n630,18.9,0\n595,3.2,1\n687,24.5,0\n616,21.9,1\n658,24.9,0\n648,9.0,1\n702,12.8,1\n694,4.4,1\n778,15.0,0\n671,14.6,1\n731,24.3,0\n680,14.9,1\n619,20.3,0\n599,22.4,1\n784,17.3,0\n792,12.3,0\n763,10.0,0\n578,22.3,1\n590,21.0,1\n639,7.4,1\n689,10.8,0\n813,11.7,0\n561,10.2,1\n602,10.3,1\n749,18.2,0\n747,12.0,0\n561,5.5,1\n765,18.3,0\n614,22.9,1\n819,14.3,0\n782,19.1,0\n588,15.9,1\n617,10.1,1\n676,17.3,1\n767,24.0,0\n803,15.9,0\n818,24.4,0\n707,20.5,0\n723,16.8,0\n777,10.6,0\n723,15.0,0\n594,21.4,1\n810,7.6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: validation accuracy 0.62\nC 0.01: validation accuracy 0.62\nC 0.1: validation accuracy 0.83\nC 1: validation accuracy 0.92\nC 10: validation accuracy 0.88\nC 100: validation accuracy 0.88\nbest C: 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n743,7.8,1\n834,16.8,0\n756,6.4,0\n626,10.8,1\n586,23.7,1\n591,24.4,0\n649,20.7,0\n569,5.9,1\n732,20.9,0\n690,19.1,0\n606,14.1,1\n605,12.5,1\n663,22.0,0\n802,25.0,0\n795,16.5,0\n800,11.0,0\n639,16.9,1\n657,19.4,0\n792,12.8,0\n777,7.6,0\n563,8.3,1\n781,9.8,0\n823,6.1,0\n623,18.4,1\n741,10.3,0\n835,6.2,0\n822,19.9,0\n668,6.2,1\n766,9.5,0\n768,14.0,0\n707,24.6,0\n795,21.8,0\n558,11.1,1\n581,22.3,1\n644,14.5,1\n658,8.0,1\n718,16.1,0\n555,12.5,1\n552,7.8,1\n732,15.4,0\n779,11.3,0\n810,23.5,0\n833,16.2,0\n556,12.2,1\n850,17.4,0\n709,24.5,0\n737,11.4,0\n581,7.4,1\n693,9.8,0\n559,7.6,1\n569,14.2,1\n838,23.3,0\n773,6.0,1\n846,11.3,0\n784,24.6,0\n753,19.0,0\n616,17.8,1\n550,4.5,1\n565,22.3,1\n716,12.0,1\n700,22.1,0\n617,21.9,1\n840,21.7,0\n848,23.9,0\n703,9.7,0\n610,18.4,1\n745,11.2,0\n809,18.4,0\n587,12.1,1\n825,15.8,0\n634,14.3,1\n741,16.7,0\n626,24.9,0\n838,16.0,0\n751,11.3,0\n692,18.5,0\n659,5.5,1\n701,14.2,0\n793,3.9,0\n723,19.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: validation accuracy 0.52\nC 0.01: validation accuracy 0.57\nC 0.1: validation accuracy 0.95\nC 1: validation accuracy 0.95\nC 10: validation accuracy 0.95\nC 100: validation accuracy 0.95\nbest C: 0.1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n730,20.2,0\n631,8.1,1\n616,12.3,1\n768,9.7,0\n744,6.7,1\n674,11.7,1\n670,18.9,0\n571,4.3,1\n654,21.3,1\n841,3.6,0\n746,14.8,0\n681,13.5,1\n591,16.8,1\n823,14.8,0\n581,12.4,1\n842,14.8,0\n823,11.4,0\n715,18.4,0\n774,10.9,0\n695,4.3,1\n687,21.6,0\n785,8.9,0\n671,16.0,1\n580,13.2,1\n586,20.7,1\n603,22.2,1\n588,10.0,1\n738,3.7,1\n611,14.3,1\n769,9.9,0\n714,20.1,0\n781,13.8,0\n624,14.8,1\n642,21.3,1\n550,12.9,1\n824,16.4,0\n615,17.7,1\n692,23.8,0\n609,11.6,1\n740,13.0,0\n762,17.3,0\n565,10.3,1\n569,23.5,1\n695,21.5,0\n818,16.3,0\n645,17.0,0\n798,19.3,0\n773,18.3,0\n823,3.7,0\n792,22.8,0\n608,12.5,1\n663,4.6,1\n766,20.7,0\n748,19.6,0\n765,23.3,0\n635,24.9,1\n719,19.5,0\n784,10.8,0\n730,24.5,0\n619,17.9,1\n550,23.7,1\n744,12.5,0\n667,15.5,1\n623,18.6,0\n825,12.3,0\n660,12.2,1\n722,7.7,1\n605,15.5,1\n724,15.7,0\n775,3.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: validation accuracy 0.48\nC 0.01: validation accuracy 0.93\nC 0.1: validation accuracy 0.93\nC 1: validation accuracy 0.96\nC 10: validation accuracy 0.96\nC 100: validation accuracy 0.96\nbest C: 1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n752,21.7,0\n747,9.7,0\n594,23.5,1\n593,12.1,1\n808,18.7,0\n835,10.1,0\n663,8.2,1\n786,19.4,0\n836,23.9,0\n653,7.6,1\n632,12.3,1\n799,16.4,0\n784,20.4,0\n724,18.7,0\n721,6.1,1\n736,18.1,0\n678,6.9,1\n696,17.0,0\n649,7.6,1\n621,16.1,0\n694,3.7,1\n676,19.4,0\n574,6.9,1\n654,10.8,1\n620,7.4,1\n813,21.3,0\n816,4.8,0\n728,9.7,1\n692,16.1,0\n554,24.0,1\n830,20.7,0\n795,21.0,0\n666,23.2,1\n807,21.0,0\n777,23.5,0\n678,12.6,1\n677,8.0,1\n782,23.0,0\n689,14.5,0\n627,9.7,1\n584,5.0,1\n713,16.2,0\n687,4.6,1\n561,24.2,1\n662,3.6,1\n595,4.3,1\n664,11.0,1\n740,24.7,0\n686,12.6,1\n599,12.7,1\n628,24.4,0\n809,24.9,0\n733,17.2,0\n831,13.2,0\n651,14.6,1\n684,7.3,1\n795,17.5,0\n579,19.8,1\n556,9.9,1\n584,21.9,1\n589,17.0,1\n776,23.1,0\n661,13.1,1\n786,18.2,0\n600,20.8,0\n609,19.7,0\n667,20.8,0\n820,16.9,0\n670,17.7,0\n633,11.8,1\n702,10.5,1\n694,18.8,0\n631,17.9,1\n680,4.1,1\n608,17.3,1\n814,18.8,0\n794,20.7,0\n632,11.2,1\n771,11.3,0\n586,4.1,1\n657,9.9,1\n621,15.8,1\n699,16.2,0\n828,3.1,1\n809,14.1,0\n668,11.8,1\n836,14.9,0\n795,13.2,0\n722,21.8,0\n789,6.0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: validation accuracy 0.50\nC 0.01: validation accuracy 0.55\nC 0.1: validation accuracy 0.65\nC 1: validation accuracy 0.65\nC 10: validation accuracy 0.60\nC 100: validation accuracy 0.60\nbest C: 0.1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n831,9.0,0\n662,16.3,0\n756,14.1,0\n806,14.1,0\n650,6.1,1\n602,4.8,1\n664,6.2,1\n833,13.5,0\n794,21.8,0\n643,14.7,1\n749,9.0,0\n562,7.0,1\n635,11.5,1\n710,20.4,1\n758,7.9,0\n846,16.7,0\n550,12.6,1\n845,22.9,0\n765,3.7,0\n679,7.0,1\n558,22.2,1\n681,17.5,1\n823,13.0,0\n738,20.9,0\n807,20.4,0\n555,10.5,1\n713,8.3,1\n580,4.1,1\n614,11.9,0\n710,16.8,0\n624,12.4,1\n710,23.3,0\n580,14.1,1\n608,7.8,1\n719,3.8,1\n592,7.3,1\n679,22.3,0\n586,9.9,1\n679,9.5,1\n655,15.1,1\n635,6.8,1\n800,13.6,0\n671,15.7,0\n563,9.8,1\n732,9.6,1\n645,17.8,1\n598,20.6,1\n738,11.9,0\n768,11.6,0\n777,14.2,1\n728,17.5,0\n787,13.0,0\n758,22.3,0\n728,17.6,0\n697,4.3,1\n683,22.5,0\n691,20.2,0\n621,23.9,0\n690,8.7,1\n680,16.1,1\n671,9.3,1\n605,24.0,1\n815,18.9,0\n732,18.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: validation accuracy 0.53\nC 0.01: validation accuracy 0.73\nC 0.1: validation accuracy 0.93\nC 1: validation accuracy 0.93\nC 10: validation accuracy 0.93\nC 100: validation accuracy 0.93\nbest C: 0.1",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n755,12.6,0\n621,10.9,1\n566,5.9,1\n575,17.2,1\n558,10.2,1\n758,11.9,0\n717,17.7,0\n561,19.9,1\n724,3.7,1\n642,23.4,0\n849,5.5,0\n819,12.0,0\n690,5.6,1\n576,7.9,1\n626,9.7,1\n739,17.1,1\n705,20.4,0\n814,12.5,0\n740,9.2,0\n601,6.1,1\n743,3.2,1\n752,20.3,0\n835,6.3,0\n603,3.9,1\n695,3.2,1\n633,5.9,1\n793,23.9,0\n824,22.2,0\n847,17.0,0\n846,21.6,0\n567,15.4,1\n814,10.2,0\n840,11.2,0\n716,5.8,1\n558,11.1,1\n678,24.2,0\n589,17.3,1\n795,18.4,0\n831,6.2,0\n735,25.0,0\n638,15.5,0\n681,11.0,1\n565,17.3,1\n748,14.9,0\n777,3.8,1\n812,23.2,0\n754,18.8,0\n822,4.9,0\n563,22.3,1\n823,14.4,0\n554,21.3,1\n675,17.3,0\n773,6.9,1\n570,3.7,1\n754,21.4,0\n773,10.2,0\n625,18.8,0\n638,14.5,0\n794,15.6,0\n844,5.7,0\n801,15.7,0\n619,18.2,1\n784,12.0,0\n579,15.2,1\n674,11.4,1\n694,18.9,0\n655,8.9,1\n597,11.8,1\n664,4.4,1\n592,9.9,1\n755,10.6,0\n572,17.8,1\n622,4.2,1\n691,10.9,0\n650,15.8,1\n586,21.0,1\n705,22.5,0\n774,7.8,1\n842,5.6,0\n571,13.9,1\n591,15.0,1\n697,4.9,0\n666,22.6,0\n556,12.0,1\n780,8.2,0\n772,23.0,0\n613,23.8,1\n632,23.7,1\n813,13.6,0\n787,19.9,0\n640,7.0,1\n610,11.6,1\n770,23.7,0\n693,10.2,1\n684,23.6,0\n642,22.6,0\n810,19.9,0\n615,13.5,1\n849,6.7,0\n816,18.6,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A tiny C underfits (the street is so wide the line hardly cares); a moderate C usually does best on rows it has not seen: best C: 100."
+    },
+    {
+     "test": 1,
+     "why": "A tiny C underfits (the street is so wide the line hardly cares); a moderate C usually does best on rows it has not seen: best C: 1."
+    },
+    {
+     "test": 2,
+     "why": "A tiny C underfits (the street is so wide the line hardly cares); a moderate C usually does best on rows it has not seen: best C: 0.1."
+    }
+   ],
+   "hints": {
+    "idea": "C is a hyperparameter like k in KNN (7.2): try several values, fit on the training rows and compare on the validation rows.",
+    "approach": "Keep best_c and best (start at -1). Update only when a score is strictly higher, so the first best stays.",
+    "outline": "for C in [...]: model = ...; model.fit(X_train, y_train); acc = model.score(X_val, y_val); print; if acc > best: best_c, best = C, acc. print best C."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Loop over the six C values.",
+     "Fit a Pipeline with that C on the training rows.",
+     "Print its validation accuracy.",
+     "Print the first C with the highest accuracy."
+    ],
+    "why": "The training accuracy keeps rising with C, so it cannot choose C. Rows the model did not train on show where it stops helping."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nbest_c, best = None, -1\nfor C in [0.001, 0.01, 0.1, 1, 10, 100]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))])\n    model.fit(X_train, y_train)\n    acc = model.score(X_val, y_val)\n    print(f\"C {C}: validation accuracy {acc:.2f}\")\n    if acc > best:\n        best_c, best = C, acc\nprint(\"best C:\", best_c)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor C in [0.001, 0.01, 0.1, 1, 10, 100]:\n    # fit on the training rows, print the validation accuracy, keep the best C\n    pass\n"
+   },
+   "mistake": {
+    "text": "Choosing C by the training accuracy.",
+    "why": "A bigger C always fits the training rows at least as well, so the biggest C would always win. Choose on rows the model has not seen."
+   }
+  },
+  {
+   "id": "ml-8-2-q6",
+   "display": "8.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Hard or soft with a few odd borrowers",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. A line would split these borrowers, except for a few with the opposite label (unusual cases, or typing mistakes).\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y).\nFit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1000))]) (almost hard) and Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1))]) (soft) on the training rows. For each, C 1000 first, print C <C>: margin <2 / np.linalg.norm(w)> train <train accuracy> test <test accuracy>, all exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n697,24.6,0\n640,4.5,1\n681,5.2,0\n744,4.7,1\n556,16.8,1\n603,21.3,1\n663,13.1,1\n627,24.5,0\n683,10.8,1\n825,17.0,0\n656,13.5,1\n738,11.3,0\n612,5.8,1\n606,8.0,1\n638,14.8,1\n710,3.8,1\n832,4.8,0\n634,7.2,1\n700,9.2,1\n684,4.1,1\n574,8.9,1\n633,6.1,1\n741,12.2,0\n721,17.1,0\n572,8.5,1\n696,5.0,1\n825,12.0,0\n811,20.3,0\n626,17.8,1\n562,14.1,1\n580,12.5,1\n589,21.3,1\n595,22.5,1\n613,10.3,0\n669,9.8,1\n690,3.3,1\n592,11.6,1\n674,4.8,1\n695,7.8,1\n777,7.8,0\n733,20.9,0\n673,13.1,1\n805,7.2,0\n649,11.7,1\n653,8.1,1\n822,15.3,0\n639,15.8,1\n561,20.4,1\n782,13.2,0\n814,5.2,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "C 1000: margin 0.57 train 0.97 test 0.93\nC 1: margin 1.20 train 0.94 test 0.93",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n697,24.6,0\n640,4.5,1\n681,5.2,0\n744,4.7,1\n556,16.8,1\n603,21.3,1\n663,13.1,1\n627,24.5,0\n683,10.8,1\n825,17.0,0\n656,13.5,1\n738,11.3,0\n612,5.8,1\n606,8.0,1\n638,14.8,1\n710,3.8,1\n832,4.8,0\n634,7.2,1\n700,9.2,1\n684,4.1,1\n574,8.9,1\n633,6.1,1\n741,12.2,0\n721,17.1,0\n572,8.5,1\n696,5.0,1\n825,12.0,0\n811,20.3,0\n626,17.8,1\n562,14.1,1\n580,12.5,1\n589,21.3,1\n595,22.5,1\n613,10.3,0\n669,9.8,1\n690,3.3,1\n592,11.6,1\n674,4.8,1\n695,7.8,1\n777,7.8,0\n733,20.9,0\n673,13.1,1\n805,7.2,0\n649,11.7,1\n653,8.1,1\n822,15.3,0\n639,15.8,1\n561,20.4,1\n782,13.2,0\n814,5.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 1000: margin 1.04 train 0.93 test 1.00\nC 1: margin 1.23 train 0.93 test 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n707,5.0,1\n821,4.4,0\n645,12.5,1\n825,10.8,0\n722,22.0,0\n803,3.3,0\n556,5.3,1\n644,5.0,1\n726,5.1,1\n613,10.3,1\n651,21.9,0\n669,11.1,1\n723,23.2,0\n682,24.4,0\n630,10.7,1\n573,7.9,1\n805,6.8,0\n712,5.0,1\n810,7.0,0\n820,11.6,0\n837,18.8,0\n651,10.6,1\n654,8.7,1\n673,21.9,1\n579,7.7,1\n689,9.2,1\n576,12.7,1\n711,22.1,0\n759,14.5,0\n567,18.0,1\n720,16.3,0\n730,14.8,0\n745,23.1,0\n586,20.5,1\n755,12.0,0\n588,8.0,1\n597,8.2,1\n610,12.8,1\n562,22.3,1\n671,24.4,0\n583,9.5,1\n741,22.3,0\n795,15.6,0\n792,7.4,0\n774,22.8,0\n573,13.6,1\n703,3.8,1\n656,5.1,1\n604,12.6,1\n792,19.0,0\n647,5.7,1\n837,13.6,0\n807,20.9,1\n685,17.3,0\n840,12.9,0\n579,8.9,0\n601,11.7,1\n642,22.4,0\n657,3.8,1\n744,17.6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 1000: margin 1.06 train 0.96 test 1.00\nC 1: margin 1.18 train 0.96 test 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n731,24.1,0\n632,10.6,1\n842,15.0,0\n652,3.9,1\n718,3.4,1\n740,23.6,0\n672,13.0,1\n815,24.0,0\n725,5.4,1\n585,9.9,1\n580,10.6,1\n606,12.3,1\n816,20.0,0\n561,12.7,1\n672,8.2,1\n596,18.2,1\n777,9.4,0\n608,13.3,1\n787,6.5,0\n628,6.5,1\n692,8.1,1\n578,17.6,1\n563,11.4,1\n560,6.1,1\n619,9.8,1\n624,18.4,1\n698,22.8,0\n690,4.4,1\n616,19.1,1\n785,16.1,0\n847,21.8,0\n840,18.2,1\n602,21.6,1\n654,9.4,1\n845,20.9,0\n729,14.6,0\n607,13.7,1\n762,15.7,0\n649,7.5,1\n760,14.4,0\n692,17.3,0\n576,24.8,1\n706,23.6,0\n654,3.5,1\n759,22.9,0\n619,8.2,0\n810,15.3,0\n580,17.3,1\n659,5.7,1\n738,21.5,0\n823,6.6,0\n559,14.7,1\n577,20.6,1\n590,23.7,1\n812,24.8,0\n713,17.9,0\n708,20.8,0\n709,5.2,1\n731,19.9,0\n835,8.7,0\n702,18.8,0\n749,18.2,0\n823,3.1,0\n826,6.9,0\n827,19.1,0\n697,23.6,0\n696,5.5,1\n667,12.8,1\n842,17.6,0\n589,11.7,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 1000: margin 0.78 train 0.96 test 0.92\nC 1: margin 0.93 train 0.96 test 0.92",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n834,9.7,1\n838,16.5,0\n572,19.3,1\n551,12.5,1\n601,14.2,1\n849,10.6,0\n687,19.5,0\n833,13.0,0\n577,9.6,1\n742,12.3,0\n600,17.6,1\n612,16.6,1\n691,22.8,0\n795,22.8,0\n737,17.6,0\n637,9.2,1\n651,21.5,0\n734,22.5,0\n748,12.4,0\n827,9.9,0\n838,12.0,0\n718,13.8,0\n600,7.8,1\n773,22.4,0\n638,14.7,1\n748,12.7,0\n587,12.8,0\n674,11.5,1\n669,24.7,0\n689,21.7,0\n785,19.5,0\n752,16.1,0\n611,20.0,1\n825,19.9,0\n569,8.3,1\n763,22.2,1\n554,19.9,1\n650,8.7,1\n687,5.9,1\n687,22.0,0\n677,20.1,0\n551,4.2,1\n613,16.8,1\n729,11.8,0\n580,13.9,1\n595,11.2,1\n625,3.2,1\n841,14.5,0\n629,4.3,1\n820,13.4,0\n612,15.2,1\n563,21.6,1\n715,5.0,1\n560,18.9,1\n834,7.0,0\n555,20.0,1\n612,5.1,1\n725,7.5,1\n638,9.3,1\n707,18.9,0\n643,12.1,1\n654,22.4,0\n840,23.4,0\n579,10.2,1\n716,18.4,0\n794,12.6,0\n733,21.7,0\n792,15.9,0\n735,22.3,0\n649,15.4,1\n700,23.9,0\n651,4.9,1\n813,8.1,0\n709,8.3,1\n597,18.1,1\n581,7.8,1\n672,13.6,1\n598,10.9,0\n668,8.4,1\n800,16.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 1000: margin 0.09 train 1.00 test 0.94\nC 1: margin 1.10 train 0.97 test 0.94",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n576,18.3,1\n561,15.4,1\n636,5.3,1\n793,9.2,0\n638,10.8,1\n776,8.6,0\n844,23.4,0\n595,11.4,1\n756,20.7,0\n615,8.4,1\n720,16.1,0\n762,14.1,0\n723,25.0,0\n765,10.5,0\n582,19.1,1\n679,12.3,1\n726,22.2,0\n695,10.0,1\n739,4.6,1\n631,8.8,1\n701,22.4,0\n680,22.0,0\n725,24.9,0\n845,18.0,0\n799,23.8,0\n840,16.7,0\n760,16.1,0\n687,12.4,0\n755,12.5,0\n809,7.9,0\n553,19.6,1\n766,16.8,0\n790,21.6,0\n590,6.0,1\n688,3.8,1\n733,15.2,0\n598,10.8,1\n578,7.2,1\n691,21.2,0\n786,14.3,0\n563,23.6,1\n558,14.3,1\n819,6.4,0\n598,16.7,1\n705,9.0,0\n844,18.7,0\n771,7.3,0\n813,23.7,0\n610,17.4,1\n791,9.8,0\n831,9.1,0\n788,6.4,0\n553,5.6,1\n799,23.8,0\n760,15.8,0\n799,17.7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 1000: margin 0.71 train 0.95 test 1.00\nC 1: margin 0.93 train 0.95 test 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n729,22.7,1\n560,13.7,1\n705,16.7,0\n791,9.8,0\n792,8.5,0\n695,4.5,1\n801,23.6,0\n646,22.1,0\n784,20.2,0\n670,6.2,1\n614,19.7,1\n574,16.3,1\n597,6.8,1\n730,18.9,0\n784,24.0,0\n736,13.9,0\n565,24.8,1\n757,18.3,0\n644,5.5,1\n588,6.2,1\n727,25.0,0\n560,19.0,1\n689,24.7,0\n661,21.3,0\n813,15.7,1\n643,15.8,1\n693,17.4,0\n832,25.0,0\n644,7.2,1\n686,8.6,1\n803,16.6,0\n568,24.5,1\n571,5.5,1\n647,10.3,1\n590,17.5,1\n582,15.4,1\n768,10.9,0\n786,8.0,0\n757,19.7,0\n816,3.3,0\n841,18.8,0\n599,10.3,1\n579,18.8,1\n834,6.1,0\n686,8.0,1\n774,14.7,0\n798,6.5,0\n800,9.3,0\n815,13.5,0\n638,5.2,1\n845,6.5,0\n816,13.0,0\n844,8.2,0\n722,16.9,0\n768,22.2,0\n582,8.6,1\n606,15.8,1\n755,3.8,1\n556,13.3,1\n739,11.5,0\n834,7.4,0\n628,3.3,1\n784,19.5,0\n756,9.6,0\n591,18.5,1\n686,21.4,0\n704,23.4,1\n697,19.4,0\n552,8.8,1\n674,13.9,1\n848,22.9,0\n579,5.8,1\n828,3.3,0\n692,7.9,1\n719,19.5,0\n600,14.6,1\n742,14.2,0\n638,3.8,1\n551,20.9,1\n717,13.5,0\n736,4.3,1\n784,7.5,0\n579,9.6,1\n586,10.2,1\n761,20.8,0\n717,4.9,1\n641,10.6,1\n676,7.1,1\n598,9.0,1\n579,12.7,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With C 1000 the line bends to the odd rows and the street shrinks; with C 1 it lets them be and keeps a wide street: C 1000: margin 0.57 train 0.97 test 0.93, C 1: margin 1.20 train 0.94 test 0.93."
+    },
+    {
+     "test": 1,
+     "why": "With C 1000 the line bends to the odd rows and the street shrinks; with C 1 it lets them be and keeps a wide street: C 1000: margin 1.04 train 0.93 test 1.00, C 1: margin 1.23 train 0.93 test 1.00."
+    },
+    {
+     "test": 2,
+     "why": "With C 1000 the line bends to the odd rows and the street shrinks; with C 1 it lets them be and keeps a wide street: C 1000: margin 1.06 train 0.96 test 1.00, C 1: margin 1.18 train 0.96 test 1.00."
+    }
+   ],
+   "hints": {
+    "idea": "A hard margin has to respect every row, even a wrong one. A soft margin can let a few rows sit on the wrong side.",
+    "approach": "Fit the two Pipelines; svm = model.named_steps[\"svm\"]; margin = 2 / np.linalg.norm(svm.coef_[0]); model.score on each part.",
+    "outline": "for C in [1000, 1]: model = ...; fit on train; print(f\"C {C}: margin {m:.2f} train {tr:.2f} test {te:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Fit the C=1000 Pipeline and the C=1 Pipeline on the training rows.",
+     "Work out each margin.",
+     "Print each margin with its train and test accuracy."
+    ],
+    "why": "Real data has noise. A model that bends for every odd row overfits it (1.5); the soft margin's C is the knob that controls how much."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor C in [1000, 1]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))])\n    model.fit(X_train, y_train)\n    w = model.named_steps[\"svm\"].coef_[0]\n    print(f\"C {C}: margin {2 / np.linalg.norm(w):.2f} train {model.score(X_train, y_train):.2f} test {model.score(X_test, y_test):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor C in [1000, 1]:\n    # fit on the training rows and print the margin, train and test accuracy\n    pass\n"
+   },
+   "mistake": {
+    "text": "Expecting C=1000 to reach a train accuracy of 1.00 here.",
+    "why": "No line separates rows whose labels are swapped. A big C only tries harder, at the price of a narrow street."
+   }
+  },
+  {
+   "id": "ml-8-2-q7",
+   "display": "8.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Weight the rare defaulters",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns. Here few borrowers default.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y).\nFit two Pipelines on the training rows: plain = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1))]) and weighted, the same with SVC(kernel=\"linear\", C=1, class_weight=\"balanced\"). For each (plain first) print <name>: recall <recall of class 1> precision <precision of class 1> on the test rows, exactly 2 decimals (use zero_division=0 in precision_score).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n647,10.4,0\n798,24.3,0\n808,3.8,0\n609,22.7,0\n663,20.3,0\n685,24.9,0\n743,23.8,0\n810,13.9,0\n698,24.9,0\n815,19.4,0\n710,24.9,0\n707,13.2,0\n683,7.8,0\n816,23.1,0\n706,11.2,0\n631,22.3,0\n567,23.8,0\n827,8.0,0\n776,20.5,0\n606,6.2,0\n680,23.1,0\n616,6.4,1\n622,15.4,1\n629,5.5,1\n758,19.0,0\n786,20.1,0\n577,10.7,0\n786,18.5,0\n783,21.0,0\n739,18.8,0\n612,22.3,0\n679,24.9,0\n664,10.8,0\n585,6.2,1\n641,5.9,0\n717,7.3,0\n582,14.3,0\n822,20.2,0\n849,5.8,0\n630,5.3,0\n613,3.1,0\n760,6.4,0\n794,22.8,0\n790,16.2,0\n673,11.5,0\n752,18.3,0\n642,17.2,0\n850,5.6,0\n758,16.2,0\n823,9.8,0\n759,17.4,0\n690,9.7,0\n809,13.2,0\n654,21.1,0\n751,21.9,0\n694,15.3,0\n721,17.1,0\n687,17.9,0\n808,8.3,0\n557,17.5,0\n582,3.9,1\n588,8.0,1\n695,19.4,0\n714,22.1,0\n583,24.1,0\n735,12.7,0\n598,19.2,0\n729,18.5,0\n733,10.6,0\n769,14.7,0\n574,5.4,1\n737,8.5,0\n782,21.5,0\n613,18.7,0\n569,12.5,0\n641,14.2,0\n646,3.9,1\n771,22.9,0\n824,6.5,0\n552,13.9,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "plain: recall 0.33 precision 1.00\nweighted: recall 1.00 precision 0.50",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n647,10.4,0\n798,24.3,0\n808,3.8,0\n609,22.7,0\n663,20.3,0\n685,24.9,0\n743,23.8,0\n810,13.9,0\n698,24.9,0\n815,19.4,0\n710,24.9,0\n707,13.2,0\n683,7.8,0\n816,23.1,0\n706,11.2,0\n631,22.3,0\n567,23.8,0\n827,8.0,0\n776,20.5,0\n606,6.2,0\n680,23.1,0\n616,6.4,1\n622,15.4,1\n629,5.5,1\n758,19.0,0\n786,20.1,0\n577,10.7,0\n786,18.5,0\n783,21.0,0\n739,18.8,0\n612,22.3,0\n679,24.9,0\n664,10.8,0\n585,6.2,1\n641,5.9,0\n717,7.3,0\n582,14.3,0\n822,20.2,0\n849,5.8,0\n630,5.3,0\n613,3.1,0\n760,6.4,0\n794,22.8,0\n790,16.2,0\n673,11.5,0\n752,18.3,0\n642,17.2,0\n850,5.6,0\n758,16.2,0\n823,9.8,0\n759,17.4,0\n690,9.7,0\n809,13.2,0\n654,21.1,0\n751,21.9,0\n694,15.3,0\n721,17.1,0\n687,17.9,0\n808,8.3,0\n557,17.5,0\n582,3.9,1\n588,8.0,1\n695,19.4,0\n714,22.1,0\n583,24.1,0\n735,12.7,0\n598,19.2,0\n729,18.5,0\n733,10.6,0\n769,14.7,0\n574,5.4,1\n737,8.5,0\n782,21.5,0\n613,18.7,0\n569,12.5,0\n641,14.2,0\n646,3.9,1\n771,22.9,0\n824,6.5,0\n552,13.9,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "plain: recall 0.25 precision 1.00\nweighted: recall 1.00 precision 0.57",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n828,22.1,0\n682,13.3,0\n749,20.8,0\n624,3.3,0\n585,4.1,1\n599,23.3,0\n694,12.8,0\n607,12.9,1\n614,20.5,0\n568,23.9,0\n626,21.6,0\n722,15.0,0\n637,24.5,0\n647,12.0,0\n785,12.5,0\n627,9.0,1\n585,14.5,1\n782,10.0,0\n677,16.1,0\n661,17.4,0\n717,12.7,0\n689,6.5,0\n571,20.3,0\n619,14.9,0\n686,8.3,0\n815,23.9,0\n766,21.8,0\n648,14.4,0\n691,15.4,0\n783,22.7,0\n592,14.2,0\n778,12.0,0\n786,4.1,0\n790,18.5,0\n750,8.5,0\n686,6.0,0\n611,6.4,1\n732,12.5,0\n642,5.9,0\n569,23.1,0\n631,19.4,0\n845,24.3,0\n661,12.4,0\n602,21.5,0\n836,8.9,0\n778,18.5,0\n594,3.2,1\n764,24.3,0\n777,16.6,0\n802,16.2,0\n818,13.3,0\n596,24.5,0\n602,8.5,0\n687,12.2,0\n800,9.9,0\n629,11.2,1\n826,15.0,0\n644,20.4,0\n673,5.8,0\n566,18.7,0\n657,10.3,0\n646,14.4,0\n784,18.1,0\n559,9.7,1\n553,4.9,1\n674,20.3,0\n609,19.3,0\n684,12.7,0\n651,9.7,1\n713,10.0,0\n696,8.9,0\n779,17.2,0\n810,13.4,0\n804,23.7,0\n824,21.2,0\n556,20.1,0\n662,9.1,0\n817,13.0,0\n588,22.3,0\n580,11.9,1\n559,11.0,1\n755,5.2,0\n649,9.2,0\n825,19.8,0\n728,6.8,0\n666,5.5,0\n822,18.8,0\n572,20.3,0\n849,23.1,0\n715,23.0,0\n621,8.7,0\n793,18.5,0\n779,12.3,0\n805,24.1,0\n562,22.6,0\n719,17.0,0\n763,5.9,0\n834,24.2,0\n746,11.4,0\n757,9.9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "plain: recall 0.67 precision 1.00\nweighted: recall 1.00 precision 0.86",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n569,4.4,1\n821,16.8,0\n620,3.6,1\n744,18.4,0\n598,4.2,1\n570,23.7,0\n691,19.1,0\n604,5.8,1\n809,23.6,0\n767,22.3,0\n771,13.0,0\n771,19.7,0\n774,16.7,0\n746,6.1,0\n793,9.9,0\n810,18.9,0\n650,8.9,0\n672,5.0,0\n652,10.5,1\n671,20.0,0\n843,4.4,0\n840,3.1,0\n828,9.8,0\n764,17.6,0\n657,21.5,0\n579,5.4,1\n573,8.0,1\n647,16.6,0\n806,20.6,0\n712,14.9,0\n648,12.7,0\n726,17.6,0\n822,17.4,0\n796,23.9,0\n770,24.7,0\n675,3.6,1\n593,9.5,1\n564,22.1,0\n773,18.9,0\n809,22.2,0\n557,9.5,1\n819,15.5,0\n593,23.3,0\n660,4.0,1\n814,16.7,0\n695,18.8,0\n557,6.7,1\n564,23.4,0\n716,21.9,0\n594,7.1,1\n767,15.5,0\n565,15.6,1\n621,10.9,0\n598,22.3,0\n554,19.0,1\n712,13.3,0\n722,19.2,0\n579,12.0,1\n711,9.0,0\n819,15.7,0\n806,14.0,0\n697,13.8,0\n793,9.3,0\n841,8.7,0\n741,24.7,0\n617,8.8,1\n828,4.6,0\n737,7.0,0\n632,12.0,0\n617,15.1,1\n814,20.0,0\n778,15.5,0\n835,11.9,0\n761,21.1,0\n648,22.6,0\n771,4.2,0\n728,22.2,0\n732,14.1,0\n605,24.5,0\n839,11.6,0\n721,17.6,0\n768,21.4,0\n706,18.6,0\n784,3.4,0\n655,3.3,1\n647,9.3,1\n566,14.4,1\n679,20.2,0\n670,9.7,0\n810,15.6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "plain: recall 0.67 precision 0.57\nweighted: recall 0.83 precision 0.56",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n605,16.2,0\n556,5.8,1\n761,13.1,0\n562,18.4,0\n609,24.1,0\n570,3.7,1\n620,19.2,0\n786,19.8,0\n584,9.5,1\n603,16.2,0\n575,23.3,0\n684,15.5,0\n630,9.1,0\n590,22.4,0\n808,8.4,0\n694,18.9,0\n721,13.3,0\n681,11.4,0\n768,15.6,0\n664,3.8,0\n607,8.2,1\n833,14.4,0\n629,7.5,1\n648,8.4,0\n667,4.9,0\n792,23.8,0\n577,17.1,1\n623,8.0,1\n617,23.7,0\n608,10.8,1\n844,6.8,0\n609,8.4,0\n631,20.0,0\n819,21.7,0\n697,10.1,0\n698,19.6,0\n582,13.8,1\n643,22.3,0\n566,24.2,0\n562,14.0,0\n699,24.5,0\n763,8.3,0\n635,7.1,0\n750,13.8,0\n715,12.7,0\n571,18.1,0\n712,22.2,0\n673,10.9,0\n598,16.0,0\n678,23.8,0\n678,9.4,0\n653,10.5,0\n573,16.7,0\n807,15.3,0\n565,11.4,1\n729,9.0,0\n569,6.0,1\n655,22.0,0\n560,12.6,1\n766,15.3,0\n772,21.3,0\n732,17.8,0\n682,18.2,0\n621,3.9,0\n784,10.4,0\n669,5.5,1\n652,16.7,0\n792,3.2,0\n842,18.4,0\n670,5.8,0\n738,24.5,0\n687,20.0,0\n758,12.0,0\n831,20.6,0\n561,7.9,1\n726,18.5,0\n728,4.6,0\n836,13.9,0\n552,6.5,1\n668,6.7,1\n800,18.8,0\n815,19.9,0\n655,20.6,0\n747,19.7,0\n679,10.3,0\n743,10.2,0\n643,23.9,0\n618,6.4,0\n585,11.7,0\n821,15.9,0\n685,12.1,0\n570,22.3,0\n720,11.4,0\n826,9.5,0\n764,19.1,0\n822,19.4,0\n718,18.8,0\n807,20.0,0\n714,6.2,0\n715,21.4,0\n636,12.0,0\n729,9.6,0\n751,8.5,0\n576,5.0,1\n694,7.6,1\n617,16.2,0\n573,5.2,1\n550,16.6,0\n716,8.3,0\n800,16.7,0\n692,14.8,0\n596,16.7,0\n652,8.5,0\n744,18.9,0\n648,3.1,1\n631,23.1,0\n657,14.1,0\n688,18.3,0\n555,4.4,1\n788,19.9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "plain: recall 0.67 precision 1.00\nweighted: recall 1.00 precision 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n646,14.3,0\n705,24.6,0\n721,15.4,0\n559,10.3,1\n843,12.4,0\n767,3.1,0\n635,23.8,0\n636,7.2,0\n848,7.3,0\n697,11.4,0\n707,4.7,0\n771,14.3,0\n751,25.0,0\n599,23.9,0\n777,13.7,0\n850,16.3,0\n670,22.5,0\n781,23.5,0\n716,24.8,0\n636,23.2,0\n758,17.9,0\n732,10.4,0\n784,13.1,0\n584,23.0,0\n757,4.0,0\n558,12.8,1\n719,15.4,0\n669,20.3,0\n648,3.9,1\n681,14.3,0\n561,17.8,0\n575,23.6,0\n663,3.5,1\n661,14.2,0\n782,16.0,0\n740,3.1,0\n807,3.8,0\n573,21.2,0\n754,18.6,0\n731,15.1,0\n670,10.5,0\n821,12.6,0\n551,9.6,1\n842,10.2,0\n678,17.6,0\n784,11.2,0\n680,11.1,0\n801,10.2,0\n615,8.8,1\n793,17.5,0\n682,6.6,0\n838,15.8,0\n833,15.0,0\n724,24.8,0\n781,18.2,0\n602,15.4,1\n636,20.9,0\n677,7.4,0\n689,20.1,0\n625,12.9,1\n579,10.5,1\n804,24.0,0\n598,21.3,0\n785,5.2,0\n615,18.5,0\n729,17.3,0\n746,18.1,0\n821,19.4,0\n826,21.4,0\n783,6.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "plain: recall 0.00 precision 0.00\nweighted: recall 0.67 precision 0.50",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n801,9.7,0\n604,24.0,0\n782,17.8,0\n721,21.4,0\n733,17.3,0\n788,6.2,0\n650,24.6,0\n653,8.0,0\n816,10.5,0\n580,24.3,0\n771,3.5,0\n591,22.5,0\n670,6.8,0\n677,11.1,0\n601,17.6,0\n674,13.6,0\n605,11.2,0\n619,17.4,0\n767,6.3,0\n783,18.2,0\n763,5.0,0\n810,11.9,0\n770,9.4,0\n742,3.2,0\n827,17.4,0\n766,22.5,0\n608,4.3,0\n615,15.5,0\n571,7.1,1\n625,20.6,0\n563,6.4,1\n711,11.5,0\n635,4.3,0\n667,7.6,0\n596,5.6,0\n764,10.0,0\n658,13.9,0\n588,16.6,0\n708,19.3,0\n673,3.2,1\n677,9.0,0\n561,10.0,0\n714,9.8,0\n756,11.8,0\n652,20.0,0\n582,9.8,1\n826,16.2,0\n761,18.7,0\n700,10.9,0\n570,16.4,0\n818,21.4,0\n602,20.3,0\n802,21.1,0\n712,19.9,0\n808,8.7,0\n679,23.4,0\n825,8.9,0\n565,16.7,0\n663,13.8,0\n559,18.3,1\n579,20.9,0\n736,5.3,0\n795,4.2,0\n560,4.2,1\n849,13.7,0\n693,17.1,0\n751,5.5,0\n620,10.8,0\n762,5.6,0\n797,15.9,0\n705,7.8,0\n676,7.1,0\n773,16.9,0\n613,8.9,0\n821,14.4,0\n550,18.0,0\n754,8.0,0\n685,24.5,0\n681,16.0,0\n565,11.4,0\n723,16.2,0\n587,10.5,1\n661,19.3,0\n734,12.0,0\n665,8.7,0\n583,19.8,0\n609,20.7,0\n552,17.4,0\n707,16.9,0\n642,11.8,0\n559,13.0,1\n688,5.8,0\n813,22.9,0\n847,18.4,0\n666,8.0,0\n622,11.9,1\n655,3.2,0\n760,9.6,0\n673,21.2,0\n687,12.4,0\n787,13.4,0\n571,9.8,1\n587,12.2,0\n730,17.2,0\n600,20.6,0\n726,11.3,0\n758,9.2,0\n842,5.5,0\n808,10.9,0\n649,18.0,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "class_weight=\"balanced\" makes each missed defaulter cost more in the hinge part, so the line moves to catch more of them: plain: recall 0.33 precision 1.00, weighted: recall 1.00 precision 0.50."
+    },
+    {
+     "test": 1,
+     "why": "class_weight=\"balanced\" makes each missed defaulter cost more in the hinge part, so the line moves to catch more of them: plain: recall 0.25 precision 1.00, weighted: recall 1.00 precision 0.57."
+    },
+    {
+     "test": 2,
+     "why": "class_weight=\"balanced\" makes each missed defaulter cost more in the hinge part, so the line moves to catch more of them: plain: recall 0.67 precision 1.00, weighted: recall 1.00 precision 0.86."
+    }
+   ],
+   "hints": {
+    "idea": "As in 5.5, a rare class gets ignored because its mistakes are few. class_weight=\"balanced\" multiplies C for each class by rows / (2 * rows in the class).",
+    "approach": "SVC(kernel=\"linear\", C=1, class_weight=\"balanced\"). recall_score(y_test, pred) and precision_score(y_test, pred, zero_division=0).",
+    "outline": "for name, cw in [(\"plain\", None), (\"weighted\", \"balanced\")]: build, fit, pred; print the two scores."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given (stratify keeps some defaulters in the test part).",
+     "Fit the plain and the weighted Pipeline on the training rows.",
+     "Predict the test rows with each.",
+     "Print recall and precision of class 1 for each."
+    ],
+    "why": "For a lender a missed defaulter costs far more than a refused good borrower (6.3), so higher recall is usually worth some lost precision."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import precision_score, recall_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor name, cw in [(\"plain\", None), (\"weighted\", \"balanced\")]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1, class_weight=cw))])\n    model.fit(X_train, y_train)\n    pred = model.predict(X_test)\n    r = recall_score(y_test, pred)\n    p = precision_score(y_test, pred, zero_division=0)\n    print(f\"{name}: recall {r:.2f} precision {p:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import precision_score, recall_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\n# fit the plain and the class_weight=\"balanced\" Pipelines and print recall and precision of each\n"
+   },
+   "mistake": {
+    "text": "Judging the two models by accuracy.",
+    "why": "With few defaulters the plain model's accuracy looks fine while it misses most of them. Look at recall and precision of class 1."
+   }
+  },
+  {
+   "id": "ml-8-2-q8",
+   "display": "8.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rank borrowers by the decision value",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"] and split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y).\nSVC has no predict_proba by default, but decision_function works as a score: the higher, the more likely class 1. For each C in 0.001, 1, 100 (this order) fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))]) on the training rows and print C <C>: AUC <roc_auc_score(y_test, decision values of X_test), exactly 2 decimals> accuracy <test accuracy, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n758,4.9,0\n743,9.4,0\n788,11.5,1\n602,17.5,1\n651,14.8,1\n809,3.6,1\n625,3.1,1\n724,22.4,0\n616,25.0,0\n768,7.0,0\n658,17.0,1\n577,5.2,1\n606,16.7,1\n727,18.7,0\n662,19.8,0\n842,24.1,0\n797,21.5,0\n744,9.2,0\n800,4.4,0\n717,24.9,0\n737,6.9,1\n553,18.4,1\n682,8.9,1\n588,19.7,1\n602,18.3,1\n689,23.8,0\n802,23.8,0\n795,16.3,0\n715,7.1,1\n782,4.8,1\n770,5.2,1\n835,23.7,0\n755,4.1,1\n702,22.6,0\n818,3.6,0\n747,11.4,0\n831,3.2,0\n744,21.4,0\n819,7.9,0\n627,4.9,1\n752,22.0,0\n624,21.4,0\n790,12.1,0\n558,7.9,1\n648,22.7,0\n780,22.3,0\n587,21.2,1\n608,22.0,1\n794,5.9,0\n683,21.0,0\n706,19.1,0\n749,16.6,0\n756,4.7,0\n807,7.9,0\n793,15.0,0\n577,24.2,1\n774,6.0,0\n836,18.8,0\n641,13.6,1\n818,13.1,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "C 0.001: AUC 0.79 accuracy 0.61\nC 1: AUC 0.88 accuracy 0.72\nC 100: AUC 0.94 accuracy 0.89",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n758,4.9,0\n743,9.4,0\n788,11.5,1\n602,17.5,1\n651,14.8,1\n809,3.6,1\n625,3.1,1\n724,22.4,0\n616,25.0,0\n768,7.0,0\n658,17.0,1\n577,5.2,1\n606,16.7,1\n727,18.7,0\n662,19.8,0\n842,24.1,0\n797,21.5,0\n744,9.2,0\n800,4.4,0\n717,24.9,0\n737,6.9,1\n553,18.4,1\n682,8.9,1\n588,19.7,1\n602,18.3,1\n689,23.8,0\n802,23.8,0\n795,16.3,0\n715,7.1,1\n782,4.8,1\n770,5.2,1\n835,23.7,0\n755,4.1,1\n702,22.6,0\n818,3.6,0\n747,11.4,0\n831,3.2,0\n744,21.4,0\n819,7.9,0\n627,4.9,1\n752,22.0,0\n624,21.4,0\n790,12.1,0\n558,7.9,1\n648,22.7,0\n780,22.3,0\n587,21.2,1\n608,22.0,1\n794,5.9,0\n683,21.0,0\n706,19.1,0\n749,16.6,0\n756,4.7,0\n807,7.9,0\n793,15.0,0\n577,24.2,1\n774,6.0,0\n836,18.8,0\n641,13.6,1\n818,13.1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: AUC 0.82 accuracy 0.62\nC 1: AUC 0.84 accuracy 0.75\nC 100: AUC 0.84 accuracy 0.79",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n667,5.7,1\n694,15.3,1\n706,20.6,0\n712,15.2,0\n685,17.3,0\n566,8.3,1\n621,6.9,1\n751,16.0,0\n660,18.4,0\n831,20.1,0\n645,23.9,0\n625,21.6,0\n811,9.7,0\n604,7.2,1\n706,23.2,0\n614,23.9,1\n717,9.8,0\n593,13.1,1\n744,4.1,1\n817,8.1,0\n790,14.2,0\n798,19.2,0\n718,4.7,1\n813,17.1,0\n824,22.7,0\n603,22.8,0\n605,14.6,1\n801,23.4,0\n582,15.2,1\n801,7.7,1\n663,5.9,1\n566,22.0,0\n743,13.1,0\n589,4.8,1\n625,7.7,1\n840,11.7,0\n558,14.1,1\n668,6.6,1\n771,16.6,1\n719,9.8,0\n716,16.7,0\n755,19.4,0\n825,4.5,0\n777,21.4,0\n843,4.6,0\n758,4.9,0\n551,12.9,1\n591,9.7,1\n640,17.5,0\n807,7.5,0\n826,18.5,0\n791,21.7,0\n838,19.3,0\n786,3.4,0\n701,18.1,0\n669,17.2,0\n652,24.7,0\n647,15.6,0\n610,20.4,0\n727,8.4,1\n586,4.7,1\n599,18.8,1\n764,20.0,0\n554,20.3,1\n726,7.6,1\n702,16.7,0\n792,6.7,0\n562,23.6,1\n685,4.3,1\n685,23.8,0\n838,14.5,0\n711,10.3,0\n555,24.8,0\n816,8.0,0\n553,7.6,1\n848,18.2,0\n688,15.6,0\n783,6.3,0\n720,12.9,0\n693,11.9,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: AUC 0.96 accuracy 0.57\nC 1: AUC 0.96 accuracy 0.81\nC 100: AUC 0.96 accuracy 0.86",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n849,21.7,0\n847,19.9,0\n835,24.8,0\n701,17.5,0\n818,5.8,0\n793,14.7,0\n598,18.9,1\n621,17.9,1\n832,7.9,0\n793,11.1,0\n677,16.1,0\n722,21.4,0\n657,21.9,0\n609,13.1,1\n639,14.4,1\n718,13.8,0\n712,5.2,1\n651,4.5,1\n726,19.3,0\n797,10.7,0\n792,21.5,0\n714,21.8,0\n789,10.2,0\n848,13.8,0\n730,8.6,0\n650,22.8,0\n582,7.3,1\n558,6.0,1\n626,23.3,0\n683,8.9,1\n695,20.1,0\n579,18.6,1\n641,4.6,1\n627,20.4,1\n788,17.5,0\n714,4.0,1\n692,23.5,0\n682,7.4,1\n679,13.7,0\n662,6.0,1\n748,7.0,1\n845,17.8,0\n567,21.3,1\n696,24.1,0\n715,21.5,0\n732,3.4,1\n837,18.5,0\n654,21.1,0\n671,11.9,1\n781,15.5,0\n683,13.8,1\n650,18.3,1\n618,10.0,1\n621,8.6,1\n592,4.3,1\n731,15.8,0\n729,19.4,0\n581,8.3,1\n619,11.0,1\n780,20.9,0\n831,20.9,0\n597,23.4,0\n802,15.0,0\n654,6.7,1\n806,23.0,0\n637,17.7,1\n594,18.3,1\n693,3.6,1\n742,5.3,0\n681,23.0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: AUC 0.95 accuracy 0.70\nC 1: AUC 0.95 accuracy 0.85\nC 100: AUC 0.94 accuracy 0.81",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n825,12.2,0\n685,21.8,0\n700,15.1,0\n784,21.2,0\n762,16.5,0\n709,13.4,0\n702,6.7,1\n742,24.8,0\n836,21.6,0\n713,18.9,0\n754,11.4,0\n822,11.3,0\n682,22.5,0\n608,21.6,0\n718,7.6,1\n602,11.3,1\n785,11.0,0\n816,10.5,0\n596,24.9,1\n731,12.2,0\n571,24.1,0\n565,24.6,0\n802,21.2,0\n747,6.7,0\n563,4.0,1\n643,6.5,1\n783,22.8,0\n760,11.0,0\n646,10.7,0\n806,18.8,0\n716,19.6,0\n848,5.6,0\n704,18.1,0\n571,24.8,1\n643,6.6,1\n627,9.4,1\n826,4.2,0\n611,11.2,1\n622,9.5,1\n680,19.9,0\n593,17.8,1\n780,14.3,0\n830,9.2,0\n846,24.2,0\n845,12.8,0\n796,16.0,0\n756,3.6,0\n587,12.3,1\n696,13.8,1\n764,9.2,0\n809,5.6,0\n712,17.4,0\n813,11.2,0\n577,15.4,1\n613,17.4,1\n817,20.1,0\n748,21.5,0\n652,16.2,1\n817,18.7,0\n716,3.2,1\n582,15.3,1\n605,4.1,1\n827,17.0,0\n673,24.1,0\n822,21.4,0\n615,11.9,1\n717,17.4,0\n815,14.6,0\n642,20.8,0\n743,23.0,0\n726,7.1,0\n606,18.6,1\n669,3.7,0\n778,9.3,0\n595,15.3,1\n735,14.4,0\n703,8.9,1\n793,18.3,0\n823,8.1,0\n808,9.8,0\n632,9.1,1\n741,6.6,0\n789,15.3,0\n719,3.5,1\n822,7.8,0\n671,23.3,0\n803,16.7,0\n703,8.3,0\n726,4.4,0\n750,20.3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: AUC 0.90 accuracy 0.50\nC 1: AUC 0.96 accuracy 0.85\nC 100: AUC 0.97 accuracy 0.85",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n659,9.2,1\n551,15.6,1\n782,9.2,0\n557,7.6,1\n606,12.4,1\n815,13.3,0\n703,13.3,1\n799,9.0,0\n627,20.9,1\n817,4.9,0\n649,23.8,1\n848,24.6,0\n725,3.2,1\n841,6.2,0\n660,4.6,1\n606,11.6,1\n650,15.1,1\n627,19.9,0\n596,4.8,1\n763,17.0,0\n606,13.3,1\n849,17.3,0\n571,16.7,1\n710,18.4,0\n755,22.3,0\n569,11.2,1\n569,7.8,1\n574,13.4,1\n693,11.9,1\n595,16.2,1\n806,18.2,0\n818,7.8,0\n736,4.5,1\n803,23.4,0\n776,23.1,0\n796,3.2,0\n553,3.8,1\n835,7.2,0\n842,4.4,0\n698,15.8,0\n845,11.6,0\n698,22.1,0\n848,12.9,0\n586,17.7,1\n701,23.5,0\n624,6.7,1\n584,10.5,1\n584,23.8,1\n815,8.6,0\n575,15.0,1\n734,24.8,0\n784,21.9,0\n841,20.8,0\n651,11.5,1\n762,8.7,1\n849,21.0,0\n554,11.3,1\n621,8.8,1\n777,6.6,0\n699,5.3,1\n665,23.7,0\n750,18.7,0\n838,5.4,0\n838,15.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.001: AUC 0.94 accuracy 0.60\nC 1: AUC 0.94 accuracy 0.90\nC 100: AUC 0.94 accuracy 0.90",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n721,21.9,0\n652,6.6,1\n734,4.3,1\n729,23.9,0\n765,14.6,0\n731,8.9,1\n605,5.4,1\n573,10.2,1\n646,6.4,1\n823,16.0,0\n660,11.5,1\n698,23.5,0\n584,19.5,1\n733,22.4,0\n849,11.4,0\n678,17.2,0\n727,19.9,0\n793,6.2,0\n644,14.0,0\n792,18.2,0\n619,22.4,1\n823,9.0,0\n702,8.5,0\n761,9.5,0\n723,7.1,0\n792,19.3,0\n747,3.5,1\n557,24.1,1\n754,19.2,0\n827,5.5,0\n676,23.0,0\n826,19.7,0\n660,4.2,1\n748,24.2,0\n718,24.1,0\n682,14.8,0\n734,14.6,1\n691,18.0,0\n789,6.8,0\n733,7.3,1\n637,19.9,0\n631,20.0,1\n614,21.0,1\n610,14.4,1\n810,10.1,0\n713,19.6,0\n618,9.6,1\n713,16.9,0\n773,15.2,0\n835,16.4,0\n632,6.1,1\n767,20.7,0\n710,22.0,0\n699,23.4,0\n725,3.2,1\n662,15.2,1\n593,23.6,1\n825,4.9,0\n554,16.0,1\n691,6.7,1\n740,5.9,0\n575,22.2,1\n821,12.1,0\n701,14.8,0\n572,22.3,0\n576,11.0,1\n800,9.9,0\n621,22.1,0\n634,16.5,1\n635,5.8,1\n824,7.3,0\n630,15.4,1\n741,11.9,0\n702,9.9,1\n585,10.5,1\n844,22.0,0\n740,19.4,0\n811,11.3,0\n610,22.6,0\n790,16.5,0\n783,4.0,1\n795,24.8,0\n754,17.6,0\n765,10.7,0\n697,11.5,1\n673,18.4,1\n605,21.6,1\n605,17.0,1\n613,23.7,0\n721,11.4,1\n704,20.9,0\n651,8.1,1\n674,11.9,1\n775,19.9,0\n633,17.6,1\n810,9.7,0\n803,22.4,0\n651,3.6,1\n762,6.5,0\n736,22.0,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "AUC only cares about the order of the scores, so even a C that predicts badly can rank borrowers well: C 0.001: AUC 0.79 accuracy 0.61, C 1: AUC 0.88 accuracy 0.72, C 100: AUC 0.94 accuracy 0.89."
+    },
+    {
+     "test": 1,
+     "why": "AUC only cares about the order of the scores, so even a C that predicts badly can rank borrowers well: C 0.001: AUC 0.82 accuracy 0.62, C 1: AUC 0.84 accuracy 0.75, C 100: AUC 0.84 accuracy 0.79."
+    },
+    {
+     "test": 2,
+     "why": "AUC only cares about the order of the scores, so even a C that predicts badly can rank borrowers well: C 0.001: AUC 0.96 accuracy 0.57, C 1: AUC 0.96 accuracy 0.81, C 100: AUC 0.96 accuracy 0.86."
+    }
+   ],
+   "hints": {
+    "idea": "roc_auc_score needs a score, not 0/1 labels (6.4). The decision value is that score for an SVM.",
+    "approach": "scores = model.decision_function(X_test); roc_auc_score(y_test, scores); model.score(X_test, y_test).",
+    "outline": "for C in [0.001, 1, 100]: fit; scores; print(f\"C {C}: AUC {auc:.2f} accuracy {acc:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Loop over the three C values and fit on the training rows.",
+     "Score the test rows with decision_function.",
+     "Print the AUC of the scores and the test accuracy."
+    ],
+    "why": "A very small C can predict one class for everyone (poor accuracy) while its scores still rank the rows in a sensible order (a good AUC). Accuracy depends on the cut at 0; AUC does not."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor C in [0.001, 1, 100]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C))])\n    model.fit(X_train, y_train)\n    scores = model.decision_function(X_test)\n    print(f\"C {C}: AUC {roc_auc_score(y_test, scores):.2f} accuracy {model.score(X_test, y_test):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import roc_auc_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\nfor C in [0.001, 1, 100]:\n    # fit, score the test rows with decision_function, print AUC and accuracy\n    pass\n"
+   },
+   "mistake": {
+    "text": "Passing model.predict(X_test) to roc_auc_score.",
+    "why": "0/1 labels throw away the ranking, so the AUC drops. Pass the decision values."
+   }
+  },
+  {
+   "id": "ml-8-2-q9",
+   "display": "8.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Telecom churn with a soft margin",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 = left Sitara Telecom). The starter splits the rows 60/20/20 into train, validation and test.\n1. Build pre = ColumnTransformer([(\"num\", StandardScaler(), [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]), (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])]) and the model Pipeline([(\"prep\", pre), (\"svm\", SVC(kernel=\"linear\", C=C))]).\n2. For each C in 0.01, 0.1, 1, 10 (this order) fit on the training rows and print C <C>: validation F1 <F1 of class 1, exactly 2 decimals> (f1_score with zero_division=0).\n3. Print best C: <the first C with the highest validation F1>. Fit that model on the training rows again and print test F1: <f> and test recall: <r>, exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n48,559,19,1,postpaid,0\n27,499,60,0,prepaid,0\n12,549,16,1,postpaid,1\n12,1169,4,1,prepaid,1\n8,1079,26,1,postpaid,1\n30,1199,52,1,prepaid,1\n18,539,51,0,prepaid,1\n57,349,36,1,postpaid,0\n16,339,15,0,postpaid,1\n56,299,29,0,prepaid,0\n66,389,50,2,postpaid,0\n34,639,42,0,prepaid,0\n31,569,25,0,prepaid,0\n41,1169,39,0,prepaid,1\n61,1189,54,1,prepaid,0\n41,999,4,1,prepaid,0\n63,599,1,0,prepaid,1\n51,509,12,0,prepaid,0\n17,939,23,1,prepaid,1\n4,1149,56,0,prepaid,1\n22,189,36,0,postpaid,0\n28,979,45,0,prepaid,1\n33,299,27,0,prepaid,1\n57,1089,26,1,postpaid,0\n46,839,12,0,prepaid,0\n1,1039,44,0,postpaid,1\n26,539,60,3,prepaid,1\n47,1029,12,1,prepaid,1\n33,649,21,0,prepaid,0\n12,789,57,0,prepaid,1\n50,199,9,0,prepaid,1\n10,359,38,0,prepaid,1\n36,379,38,0,prepaid,0\n50,559,20,0,postpaid,1\n48,679,47,0,prepaid,0\n66,939,26,2,postpaid,0\n8,1099,45,3,prepaid,1\n22,429,40,0,prepaid,0\n63,379,35,0,postpaid,0\n18,779,21,1,prepaid,0\n12,199,44,2,prepaid,1\n13,859,59,2,postpaid,1\n62,1189,36,0,prepaid,0\n58,909,44,1,postpaid,0\n55,1099,58,1,prepaid,0\n18,729,24,0,prepaid,0\n63,349,26,2,prepaid,1\n42,1129,1,0,prepaid,0\n33,1049,36,1,prepaid,1\n44,539,23,0,postpaid,0\n16,789,42,0,postpaid,0\n22,779,53,0,prepaid,1\n4,209,12,0,postpaid,1\n9,229,19,0,postpaid,0\n51,889,2,3,postpaid,0\n40,789,48,0,prepaid,0\n17,1039,34,0,prepaid,1\n5,829,27,1,prepaid,1\n2,339,9,0,prepaid,1\n14,1019,49,1,prepaid,1\n9,299,45,1,prepaid,1\n44,899,45,0,prepaid,0\n24,749,13,2,postpaid,1\n4,609,8,4,prepaid,1\n46,409,14,0,prepaid,0\n23,869,17,4,postpaid,1\n39,309,22,1,prepaid,0\n52,379,15,0,prepaid,0\n68,199,25,1,postpaid,0\n62,799,43,1,postpaid,0\n67,1069,39,1,prepaid,1\n34,719,42,0,prepaid,1\n60,1019,50,1,prepaid,1\n60,309,56,0,postpaid,0\n52,239,35,0,prepaid,1\n64,599,5,0,postpaid,0\n66,189,22,1,postpaid,0\n33,829,25,1,postpaid,0\n27,1099,47,1,postpaid,1\n25,779,49,1,prepaid,1\n58,859,38,2,prepaid,0\n70,569,60,3,prepaid,0\n8,619,25,0,postpaid,0\n28,509,24,0,prepaid,0\n11,339,45,0,postpaid,1\n6,519,32,0,postpaid,1\n62,619,14,0,prepaid,0\n55,1099,38,2,prepaid,1\n9,1159,16,0,prepaid,1\n13,709,22,1,prepaid,1\n2,1189,25,1,postpaid,1\n9,779,19,0,postpaid,1\n28,329,34,0,prepaid,1\n46,849,54,0,prepaid,0\n21,739,4,1,postpaid,1\n55,809,23,0,postpaid,0\n57,979,15,1,prepaid,1\n64,1149,49,0,postpaid,0\n66,209,35,0,postpaid,0\n44,469,8,0,postpaid,0\n30,469,9,1,prepaid,1\n66,369,36,1,postpaid,0\n3,1089,60,1,postpaid,0\n41,1109,57,0,postpaid,1\n58,1179,60,0,postpaid,0\n40,419,8,1,postpaid,1\n26,399,4,1,postpaid,0\n19,1129,7,2,prepaid,1\n58,1009,52,0,prepaid,0\n44,419,30,0,postpaid,0\n16,249,10,1,prepaid,0\n48,389,32,1,postpaid,0\n21,1029,46,1,prepaid,1\n63,869,33,3,postpaid,0\n32,729,31,0,postpaid,1\n42,969,59,1,prepaid,0\n12,909,13,0,postpaid,0\n48,929,43,0,postpaid,1\n2,299,4,1,prepaid,1\n28,769,26,0,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "C 0.01: validation F1 0.67\nC 0.1: validation F1 0.58\nC 1: validation F1 0.67\nC 10: validation F1 0.67\nbest C: 0.01\ntest F1: 0.59\ntest recall: 0.45",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n48,559,19,1,postpaid,0\n27,499,60,0,prepaid,0\n12,549,16,1,postpaid,1\n12,1169,4,1,prepaid,1\n8,1079,26,1,postpaid,1\n30,1199,52,1,prepaid,1\n18,539,51,0,prepaid,1\n57,349,36,1,postpaid,0\n16,339,15,0,postpaid,1\n56,299,29,0,prepaid,0\n66,389,50,2,postpaid,0\n34,639,42,0,prepaid,0\n31,569,25,0,prepaid,0\n41,1169,39,0,prepaid,1\n61,1189,54,1,prepaid,0\n41,999,4,1,prepaid,0\n63,599,1,0,prepaid,1\n51,509,12,0,prepaid,0\n17,939,23,1,prepaid,1\n4,1149,56,0,prepaid,1\n22,189,36,0,postpaid,0\n28,979,45,0,prepaid,1\n33,299,27,0,prepaid,1\n57,1089,26,1,postpaid,0\n46,839,12,0,prepaid,0\n1,1039,44,0,postpaid,1\n26,539,60,3,prepaid,1\n47,1029,12,1,prepaid,1\n33,649,21,0,prepaid,0\n12,789,57,0,prepaid,1\n50,199,9,0,prepaid,1\n10,359,38,0,prepaid,1\n36,379,38,0,prepaid,0\n50,559,20,0,postpaid,1\n48,679,47,0,prepaid,0\n66,939,26,2,postpaid,0\n8,1099,45,3,prepaid,1\n22,429,40,0,prepaid,0\n63,379,35,0,postpaid,0\n18,779,21,1,prepaid,0\n12,199,44,2,prepaid,1\n13,859,59,2,postpaid,1\n62,1189,36,0,prepaid,0\n58,909,44,1,postpaid,0\n55,1099,58,1,prepaid,0\n18,729,24,0,prepaid,0\n63,349,26,2,prepaid,1\n42,1129,1,0,prepaid,0\n33,1049,36,1,prepaid,1\n44,539,23,0,postpaid,0\n16,789,42,0,postpaid,0\n22,779,53,0,prepaid,1\n4,209,12,0,postpaid,1\n9,229,19,0,postpaid,0\n51,889,2,3,postpaid,0\n40,789,48,0,prepaid,0\n17,1039,34,0,prepaid,1\n5,829,27,1,prepaid,1\n2,339,9,0,prepaid,1\n14,1019,49,1,prepaid,1\n9,299,45,1,prepaid,1\n44,899,45,0,prepaid,0\n24,749,13,2,postpaid,1\n4,609,8,4,prepaid,1\n46,409,14,0,prepaid,0\n23,869,17,4,postpaid,1\n39,309,22,1,prepaid,0\n52,379,15,0,prepaid,0\n68,199,25,1,postpaid,0\n62,799,43,1,postpaid,0\n67,1069,39,1,prepaid,1\n34,719,42,0,prepaid,1\n60,1019,50,1,prepaid,1\n60,309,56,0,postpaid,0\n52,239,35,0,prepaid,1\n64,599,5,0,postpaid,0\n66,189,22,1,postpaid,0\n33,829,25,1,postpaid,0\n27,1099,47,1,postpaid,1\n25,779,49,1,prepaid,1\n58,859,38,2,prepaid,0\n70,569,60,3,prepaid,0\n8,619,25,0,postpaid,0\n28,509,24,0,prepaid,0\n11,339,45,0,postpaid,1\n6,519,32,0,postpaid,1\n62,619,14,0,prepaid,0\n55,1099,38,2,prepaid,1\n9,1159,16,0,prepaid,1\n13,709,22,1,prepaid,1\n2,1189,25,1,postpaid,1\n9,779,19,0,postpaid,1\n28,329,34,0,prepaid,1\n46,849,54,0,prepaid,0\n21,739,4,1,postpaid,1\n55,809,23,0,postpaid,0\n57,979,15,1,prepaid,1\n64,1149,49,0,postpaid,0\n66,209,35,0,postpaid,0\n44,469,8,0,postpaid,0\n30,469,9,1,prepaid,1\n66,369,36,1,postpaid,0\n3,1089,60,1,postpaid,0\n41,1109,57,0,postpaid,1\n58,1179,60,0,postpaid,0\n40,419,8,1,postpaid,1\n26,399,4,1,postpaid,0\n19,1129,7,2,prepaid,1\n58,1009,52,0,prepaid,0\n44,419,30,0,postpaid,0\n16,249,10,1,prepaid,0\n48,389,32,1,postpaid,0\n21,1029,46,1,prepaid,1\n63,869,33,3,postpaid,0\n32,729,31,0,postpaid,1\n42,969,59,1,prepaid,0\n12,909,13,0,postpaid,0\n48,929,43,0,postpaid,1\n2,299,4,1,prepaid,1\n28,769,26,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: validation F1 0.00\nC 0.1: validation F1 0.82\nC 1: validation F1 0.83\nC 10: validation F1 0.83\nbest C: 1\ntest F1: 0.67\ntest recall: 0.70",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n7,609,25,0,prepaid,1\n37,899,43,1,prepaid,1\n60,369,59,0,prepaid,0\n13,149,30,2,prepaid,1\n54,269,40,1,postpaid,0\n40,709,28,0,prepaid,0\n40,569,54,0,postpaid,0\n63,789,24,3,prepaid,1\n21,719,31,2,prepaid,1\n9,249,31,1,prepaid,0\n29,999,53,2,prepaid,1\n49,929,48,1,prepaid,0\n8,389,38,2,postpaid,1\n46,219,31,1,prepaid,0\n49,309,35,2,postpaid,0\n63,269,10,2,prepaid,0\n25,479,44,1,postpaid,0\n22,919,35,1,prepaid,1\n53,729,33,1,postpaid,0\n56,1149,7,1,postpaid,0\n55,429,28,1,prepaid,0\n55,319,3,1,postpaid,0\n16,629,59,0,prepaid,0\n41,959,25,0,postpaid,0\n38,1129,22,0,postpaid,0\n25,269,50,0,postpaid,0\n29,1109,13,1,prepaid,1\n57,1039,39,1,prepaid,0\n18,419,13,1,prepaid,1\n63,689,2,0,postpaid,0\n50,559,41,0,prepaid,0\n52,949,29,2,prepaid,0\n20,849,17,0,postpaid,1\n47,1069,55,1,postpaid,1\n44,629,16,0,prepaid,0\n49,1199,41,0,prepaid,0\n43,899,18,0,prepaid,0\n64,419,57,0,prepaid,0\n46,989,44,0,prepaid,1\n70,539,15,2,prepaid,0\n32,509,45,4,postpaid,1\n44,799,57,2,postpaid,0\n5,509,16,1,postpaid,1\n47,159,47,1,postpaid,0\n34,379,51,0,prepaid,1\n30,349,1,1,prepaid,1\n54,1169,1,1,postpaid,1\n41,799,6,1,prepaid,0\n57,1129,38,0,prepaid,0\n65,589,22,1,postpaid,0\n69,1079,31,1,prepaid,0\n45,279,51,0,prepaid,0\n16,1009,39,0,prepaid,1\n72,769,55,1,prepaid,0\n34,369,20,2,postpaid,1\n29,199,30,0,prepaid,0\n47,969,22,2,prepaid,0\n31,1019,40,0,postpaid,1\n3,1159,32,0,prepaid,1\n36,419,49,1,postpaid,0\n39,949,35,0,prepaid,0\n52,709,24,3,postpaid,1\n48,1109,20,0,prepaid,0\n35,589,47,2,prepaid,1\n49,579,19,0,postpaid,0\n22,499,2,2,postpaid,1\n47,959,38,2,postpaid,0\n62,189,46,2,postpaid,0\n68,1109,27,2,postpaid,0\n52,769,12,1,prepaid,1\n24,769,15,2,postpaid,0\n8,399,15,1,prepaid,1\n37,799,9,0,postpaid,0\n48,169,25,1,postpaid,0\n57,1049,4,1,postpaid,0\n11,689,31,1,prepaid,1\n1,279,12,3,prepaid,1\n22,159,58,0,postpaid,0\n54,849,53,1,prepaid,0\n35,969,10,0,postpaid,0\n27,969,5,1,postpaid,0\n13,1169,60,1,prepaid,1\n52,809,42,0,postpaid,0\n13,809,58,0,postpaid,0\n68,989,23,1,postpaid,0\n41,789,37,0,prepaid,0\n62,999,16,0,postpaid,0\n27,369,36,2,prepaid,0\n13,1159,45,2,prepaid,1\n44,289,17,1,postpaid,0\n27,309,32,2,postpaid,0\n36,649,48,0,prepaid,0\n57,1119,25,0,prepaid,0\n62,659,19,1,postpaid,0\n30,239,25,2,prepaid,0\n11,759,34,2,prepaid,1\n19,1109,16,2,prepaid,1\n32,249,35,0,postpaid,0\n45,719,48,0,prepaid,0\n2,779,41,2,postpaid,1\n31,1149,53,1,prepaid,1\n45,949,2,0,prepaid,0\n43,189,13,0,postpaid,0\n20,349,54,1,prepaid,1\n71,499,58,2,prepaid,0\n52,839,1,1,prepaid,0\n18,269,25,1,prepaid,1\n6,469,42,0,postpaid,0\n66,1159,25,1,postpaid,0\n32,1169,14,0,prepaid,0\n60,939,27,0,postpaid,0\n33,529,5,0,prepaid,0\n15,189,26,1,postpaid,0\n49,199,6,0,prepaid,0\n25,899,35,0,postpaid,0\n25,819,12,0,postpaid,0\n21,429,21,0,postpaid,0\n51,979,33,1,prepaid,0\n15,459,7,0,prepaid,1\n49,679,10,1,postpaid,1\n67,819,50,1,postpaid,0\n19,1029,47,2,prepaid,1\n65,599,10,1,prepaid,0\n34,949,34,1,prepaid,1\n47,589,9,0,prepaid,0\n17,269,36,0,postpaid,0\n39,279,11,1,postpaid,0\n38,859,54,0,prepaid,0\n31,489,37,1,postpaid,0\n25,849,2,0,postpaid,0\n28,849,23,1,postpaid,1\n63,519,12,0,prepaid,0\n14,749,22,2,prepaid,1\n60,629,26,0,postpaid,0\n8,699,16,1,prepaid,1\n41,1119,50,0,prepaid,0\n36,1029,11,1,prepaid,0\n25,1159,25,0,prepaid,1\n59,689,29,1,prepaid,0\n68,259,20,1,prepaid,0\n63,1109,18,2,postpaid,0\n12,389,55,2,postpaid,1\n49,389,47,0,postpaid,0\n40,509,26,3,postpaid,1\n64,679,35,1,prepaid,0\n15,669,36,1,postpaid,1\n54,609,38,1,prepaid,0\n50,249,21,1,prepaid,0\n51,669,17,0,prepaid,0\n72,879,59,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: validation F1 0.77\nC 0.1: validation F1 0.76\nC 1: validation F1 0.79\nC 10: validation F1 0.79\nbest C: 1\ntest F1: 0.72\ntest recall: 0.69",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n39,899,53,1,postpaid,0\n39,319,33,0,postpaid,0\n60,829,16,0,postpaid,0\n13,1159,39,1,prepaid,1\n61,219,36,1,prepaid,0\n72,429,2,0,prepaid,0\n27,1079,50,0,postpaid,0\n14,779,17,4,postpaid,1\n10,189,58,1,prepaid,1\n15,619,20,1,postpaid,1\n41,349,1,1,prepaid,0\n13,799,22,0,postpaid,0\n48,289,43,1,postpaid,1\n44,209,19,2,postpaid,0\n46,659,12,0,postpaid,0\n46,289,52,1,postpaid,0\n17,489,54,1,prepaid,0\n44,249,13,1,prepaid,0\n49,359,21,1,postpaid,0\n2,1079,50,0,prepaid,0\n25,329,44,1,postpaid,1\n1,439,36,2,prepaid,1\n25,1089,11,0,prepaid,1\n68,1169,60,0,prepaid,0\n57,1099,51,1,postpaid,1\n4,959,16,1,postpaid,1\n10,899,20,1,prepaid,0\n35,359,47,0,postpaid,0\n24,849,12,0,postpaid,0\n23,829,20,0,prepaid,1\n71,869,36,1,prepaid,0\n4,349,38,2,postpaid,0\n7,929,27,0,postpaid,1\n40,529,19,0,prepaid,0\n60,929,41,0,prepaid,0\n13,189,55,1,postpaid,1\n10,539,18,0,postpaid,0\n17,269,12,0,postpaid,0\n62,489,9,1,postpaid,0\n26,879,20,3,prepaid,1\n32,579,45,1,postpaid,0\n58,669,11,0,prepaid,0\n1,979,6,0,prepaid,1\n50,1029,57,3,postpaid,1\n4,249,5,2,prepaid,1\n11,549,26,0,postpaid,1\n25,969,17,0,prepaid,1\n9,979,33,3,postpaid,1\n56,739,56,0,prepaid,0\n23,1169,25,0,postpaid,1\n26,1019,17,0,postpaid,1\n52,549,26,1,prepaid,0\n13,1099,42,3,prepaid,1\n46,859,56,0,prepaid,0\n52,279,17,1,postpaid,0\n7,509,33,0,prepaid,1\n34,489,27,1,postpaid,1\n29,689,22,0,prepaid,1\n71,779,1,2,postpaid,0\n60,1179,4,0,postpaid,1\n37,689,56,0,prepaid,1\n2,289,38,0,postpaid,1\n21,579,29,2,prepaid,1\n7,409,20,0,postpaid,1\n58,279,45,2,postpaid,0\n1,319,30,1,prepaid,1\n33,799,23,0,postpaid,0\n65,199,18,1,prepaid,0\n56,1119,5,0,prepaid,1\n37,389,14,0,prepaid,0\n14,429,15,0,postpaid,1\n35,539,50,2,prepaid,1\n64,879,49,3,postpaid,0\n23,1009,57,2,postpaid,1\n66,199,19,1,postpaid,1\n26,309,38,2,postpaid,0\n29,549,56,0,prepaid,1\n27,1059,20,1,postpaid,0\n32,509,1,0,prepaid,0\n21,849,7,1,postpaid,0\n69,299,31,1,prepaid,0\n64,749,30,1,prepaid,1\n15,659,30,1,postpaid,0\n24,1069,39,1,postpaid,1\n17,469,25,0,prepaid,1\n14,179,12,0,postpaid,0\n7,1079,18,1,prepaid,1\n71,739,20,0,postpaid,0\n35,849,59,1,postpaid,1\n66,1029,54,0,postpaid,0\n1,569,44,0,postpaid,0\n50,1009,47,2,postpaid,1\n9,569,33,2,postpaid,1\n8,839,5,1,prepaid,1\n34,749,27,0,prepaid,1\n9,769,49,0,postpaid,0\n50,359,7,0,prepaid,0\n24,669,54,0,postpaid,0\n38,1009,14,1,prepaid,1\n43,1109,40,2,prepaid,1\n46,1189,48,0,postpaid,1\n53,829,3,0,prepaid,1\n2,559,50,0,prepaid,1\n61,359,23,1,prepaid,0\n51,1099,1,1,prepaid,1\n18,1079,20,1,prepaid,1\n19,149,24,1,postpaid,0\n59,199,7,1,postpaid,0\n7,779,36,1,postpaid,1\n29,1049,41,1,postpaid,1\n66,319,6,1,prepaid,0\n70,709,60,0,prepaid,0\n59,1129,12,2,prepaid,1\n68,929,57,1,postpaid,0\n68,999,49,0,postpaid,0\n51,419,21,0,postpaid,0\n55,529,31,1,postpaid,0\n37,1159,56,0,postpaid,1\n22,869,39,0,prepaid,0\n45,149,25,0,postpaid,0\n10,1079,4,2,postpaid,1\n57,769,47,1,prepaid,1\n56,389,36,0,postpaid,1\n53,799,48,2,prepaid,0\n16,649,55,0,prepaid,1\n5,1139,58,2,postpaid,1\n42,199,8,1,postpaid,0\n8,969,32,1,prepaid,1\n47,399,49,1,postpaid,0\n8,1149,34,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: validation F1 0.82\nC 0.1: validation F1 0.86\nC 1: validation F1 0.86\nC 10: validation F1 0.86\nbest C: 0.1\ntest F1: 0.79\ntest recall: 0.81",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n22,289,18,1,prepaid,1\n40,309,43,1,prepaid,0\n16,909,54,1,prepaid,1\n6,249,59,0,prepaid,0\n48,449,48,1,prepaid,0\n15,949,29,1,postpaid,1\n50,1019,32,3,prepaid,1\n3,209,7,0,prepaid,1\n10,1179,39,0,prepaid,1\n24,979,11,1,postpaid,1\n34,149,52,0,prepaid,0\n47,969,11,0,prepaid,0\n71,1189,27,1,prepaid,0\n24,1079,60,0,prepaid,0\n66,699,28,3,postpaid,0\n36,249,15,0,prepaid,0\n7,1089,1,1,prepaid,1\n14,889,36,2,prepaid,1\n44,879,5,3,postpaid,1\n9,229,21,0,prepaid,0\n68,459,40,2,postpaid,0\n27,1129,9,2,prepaid,1\n41,1039,34,0,prepaid,0\n69,679,42,0,prepaid,0\n48,559,55,0,postpaid,0\n42,189,10,2,postpaid,1\n26,509,21,0,postpaid,0\n34,1169,6,2,prepaid,0\n58,869,57,3,prepaid,0\n63,199,49,1,prepaid,0\n72,909,38,2,prepaid,1\n21,229,13,0,prepaid,1\n36,569,18,2,prepaid,1\n23,809,5,0,postpaid,0\n13,709,56,1,prepaid,1\n59,349,37,3,prepaid,1\n19,739,9,1,postpaid,1\n60,1029,18,0,prepaid,0\n1,339,41,2,postpaid,1\n55,589,22,1,postpaid,0\n17,969,57,0,postpaid,1\n47,269,52,2,prepaid,0\n70,179,6,2,prepaid,0\n28,169,24,2,postpaid,0\n39,659,36,3,prepaid,1\n13,349,58,0,prepaid,0\n64,829,44,3,postpaid,0\n63,1029,51,2,prepaid,0\n1,539,14,1,postpaid,1\n28,239,15,2,prepaid,0\n58,799,18,1,prepaid,0\n36,949,28,0,postpaid,0\n27,279,8,4,postpaid,1\n67,1069,52,2,postpaid,0\n38,309,35,2,prepaid,1\n11,1089,31,2,postpaid,1\n2,759,53,1,postpaid,1\n25,279,18,3,postpaid,1\n39,1189,5,1,prepaid,0\n6,449,1,1,postpaid,1\n28,1009,31,1,postpaid,1\n58,1109,32,2,prepaid,1\n56,499,55,0,prepaid,0\n72,179,38,1,prepaid,0\n53,669,3,2,prepaid,0\n39,449,59,2,prepaid,1\n5,239,24,1,prepaid,1\n14,419,8,0,postpaid,0\n61,209,39,1,prepaid,0\n23,469,11,1,postpaid,1\n7,219,48,0,postpaid,0\n20,1129,34,0,prepaid,0\n47,849,26,3,postpaid,1\n32,1159,2,1,prepaid,0\n34,879,23,0,prepaid,1\n69,1189,38,1,postpaid,1\n10,229,22,2,postpaid,1\n11,1139,21,1,prepaid,0\n43,299,20,0,postpaid,0\n40,259,29,2,prepaid,0\n44,969,36,0,prepaid,0\n53,729,40,4,prepaid,1\n6,1039,25,0,prepaid,1\n6,1029,28,0,prepaid,1\n56,509,44,0,prepaid,0\n16,239,3,0,prepaid,0\n38,829,37,3,prepaid,1\n43,1079,7,0,prepaid,0\n32,1129,32,0,postpaid,0\n8,279,20,1,postpaid,1\n34,569,18,0,postpaid,0\n22,1099,38,0,prepaid,1\n10,319,5,3,postpaid,1\n33,499,48,1,prepaid,0\n28,1159,7,4,postpaid,1\n68,419,16,1,prepaid,0\n68,909,14,0,postpaid,0\n62,739,20,0,postpaid,0\n26,1089,22,1,prepaid,1\n20,589,45,1,prepaid,0\n29,239,5,1,prepaid,1\n35,699,25,1,prepaid,1\n31,149,1,2,postpaid,1\n10,1039,4,1,postpaid,0\n10,709,3,1,prepaid,1\n30,909,56,2,prepaid,1\n23,429,41,1,postpaid,1\n69,379,23,1,postpaid,0\n30,169,42,4,prepaid,1\n14,179,11,0,postpaid,1\n70,1149,48,1,postpaid,0\n69,849,30,1,postpaid,0\n70,539,2,1,prepaid,1\n49,1179,40,0,prepaid,0\n8,359,40,0,postpaid,0\n30,319,3,0,prepaid,0\n30,1059,36,0,prepaid,1\n63,1129,60,1,prepaid,0\n25,989,29,2,prepaid,1\n17,699,34,1,prepaid,1\n56,699,35,0,postpaid,0\n69,179,26,2,prepaid,0\n67,319,14,0,postpaid,0\n19,219,22,1,prepaid,1\n43,1199,26,1,postpaid,1\n28,1049,52,1,postpaid,0\n25,1169,6,1,prepaid,1\n3,1009,6,0,postpaid,1\n61,859,40,1,prepaid,0\n44,1189,15,1,postpaid,0\n17,369,7,0,prepaid,1\n6,769,26,0,prepaid,1\n33,1029,39,1,prepaid,0\n39,229,42,0,postpaid,0\n62,749,4,0,prepaid,0\n2,949,23,1,prepaid,1\n9,779,26,0,prepaid,1\n8,429,47,0,postpaid,0\n1,1179,2,4,prepaid,1\n26,489,11,2,prepaid,1\n21,199,56,0,postpaid,1\n64,919,12,0,prepaid,1\n3,979,3,2,prepaid,1\n48,459,38,0,prepaid,0\n15,169,35,0,prepaid,1\n66,849,11,0,prepaid,0\n51,679,6,0,postpaid,0\n47,149,10,1,prepaid,0\n1,989,45,0,postpaid,1\n71,1029,12,1,prepaid,0\n59,799,11,0,prepaid,0\n51,639,44,0,prepaid,0\n17,169,32,0,prepaid,1\n56,1099,40,5,prepaid,1\n16,269,45,4,prepaid,1\n62,259,27,0,postpaid,0\n55,439,15,1,postpaid,0\n18,379,38,0,prepaid,1\n46,669,37,2,prepaid,1\n3,969,18,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: validation F1 0.00\nC 0.1: validation F1 0.73\nC 1: validation F1 0.72\nC 10: validation F1 0.72\nbest C: 0.1\ntest F1: 0.42\ntest recall: 0.33",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n32,639,41,0,postpaid,0\n61,659,46,2,postpaid,1\n29,949,54,2,prepaid,1\n40,469,17,0,postpaid,1\n25,179,57,1,prepaid,0\n64,599,21,1,postpaid,0\n69,1139,10,2,prepaid,0\n67,1199,53,1,postpaid,1\n19,249,4,0,prepaid,0\n20,179,20,0,prepaid,0\n9,949,59,2,prepaid,1\n30,349,47,2,postpaid,0\n51,589,56,2,postpaid,1\n38,499,53,1,prepaid,0\n25,379,6,1,prepaid,1\n36,1069,14,1,postpaid,0\n54,1199,16,0,prepaid,0\n16,539,6,0,prepaid,1\n46,229,3,1,postpaid,1\n11,159,40,2,postpaid,0\n29,249,14,2,prepaid,1\n49,529,38,3,postpaid,0\n15,539,10,1,postpaid,0\n54,1079,5,1,postpaid,1\n20,759,35,1,postpaid,1\n51,159,11,0,postpaid,0\n42,609,10,1,postpaid,1\n62,1019,9,1,prepaid,0\n13,199,4,2,prepaid,0\n57,779,58,0,postpaid,0\n46,629,21,0,prepaid,0\n5,269,31,1,prepaid,1\n50,1079,23,1,prepaid,0\n22,579,15,0,prepaid,1\n52,459,25,2,prepaid,0\n6,979,46,1,prepaid,1\n54,459,8,1,prepaid,1\n72,379,42,0,postpaid,0\n6,469,35,1,postpaid,1\n46,489,3,1,prepaid,1\n22,269,18,1,postpaid,1\n34,1109,13,1,postpaid,1\n67,439,54,1,postpaid,0\n47,429,16,1,prepaid,0\n12,349,33,0,prepaid,1\n17,1139,52,1,prepaid,1\n49,759,11,2,prepaid,0\n61,549,33,0,prepaid,0\n24,339,6,0,postpaid,0\n71,499,21,1,postpaid,0\n24,949,51,0,prepaid,1\n3,369,16,1,postpaid,1\n42,1089,14,1,prepaid,1\n13,1009,39,0,postpaid,0\n18,209,53,1,prepaid,0\n58,1169,17,0,postpaid,0\n61,499,57,2,prepaid,1\n6,259,15,0,prepaid,1\n24,1069,44,1,postpaid,1\n16,329,15,3,postpaid,1\n59,469,15,1,prepaid,0\n34,249,51,0,prepaid,0\n56,829,7,1,postpaid,0\n25,359,38,1,prepaid,0\n7,999,47,4,prepaid,1\n12,979,51,0,prepaid,1\n29,639,60,1,prepaid,1\n72,479,2,0,prepaid,0\n37,719,54,2,prepaid,1\n55,229,41,0,prepaid,0\n18,799,47,1,prepaid,1\n38,669,2,2,prepaid,1\n60,449,48,0,prepaid,0\n64,749,49,0,prepaid,0\n55,669,41,0,postpaid,0\n6,319,16,0,prepaid,0\n58,729,38,1,postpaid,0\n71,659,7,4,prepaid,1\n13,719,54,1,prepaid,0\n38,939,47,1,prepaid,0\n29,749,50,2,postpaid,1\n32,769,22,0,prepaid,0\n13,309,53,1,prepaid,1\n24,419,53,0,postpaid,0\n15,1119,4,1,postpaid,1\n39,539,17,0,postpaid,0\n14,879,39,1,postpaid,1\n59,839,26,0,prepaid,0\n56,459,27,4,postpaid,0\n39,879,48,1,prepaid,0\n32,1089,47,1,postpaid,1\n66,889,18,0,postpaid,0\n69,959,49,0,prepaid,0\n61,349,35,1,postpaid,0\n44,749,18,0,prepaid,0\n36,1069,42,2,prepaid,1\n60,499,30,1,postpaid,0\n49,639,35,2,postpaid,0\n19,589,54,3,postpaid,1\n26,639,1,2,postpaid,0\n33,909,38,0,prepaid,1\n62,929,2,1,postpaid,0\n59,219,7,0,prepaid,0\n72,619,18,2,prepaid,0\n40,229,2,1,postpaid,0\n18,789,12,1,postpaid,0\n8,659,24,1,prepaid,1\n19,699,35,1,postpaid,0\n71,799,37,1,postpaid,0\n4,639,57,1,postpaid,1\n25,1039,30,1,prepaid,1\n69,939,19,1,postpaid,0\n31,1169,11,1,prepaid,1\n27,929,34,3,prepaid,1\n17,529,5,1,prepaid,0\n7,409,53,3,prepaid,1\n33,709,6,1,prepaid,0\n23,599,2,1,postpaid,0\n65,329,55,2,prepaid,0\n35,669,32,1,prepaid,0\n53,999,50,2,prepaid,0\n55,229,14,0,prepaid,0\n72,679,9,0,prepaid,0\n7,1129,59,1,postpaid,1\n41,519,24,1,prepaid,1\n70,1159,30,1,prepaid,0\n70,579,37,1,prepaid,0\n50,369,46,5,prepaid,1\n25,979,54,0,prepaid,1\n49,649,31,0,postpaid,0\n25,589,10,0,prepaid,1\n3,899,39,2,prepaid,1\n12,729,19,0,prepaid,0\n69,409,33,0,postpaid,0\n28,1079,32,0,postpaid,0\n26,1059,49,0,prepaid,0\n25,789,49,2,prepaid,1\n64,969,55,1,prepaid,1\n38,949,50,2,prepaid,1\n50,159,31,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C 0.01: validation F1 0.70\nC 0.1: validation F1 0.70\nC 1: validation F1 0.72\nC 10: validation F1 0.72\nbest C: 1\ntest F1: 0.81\ntest recall: 0.72",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n36,909,36,0,prepaid,0\n12,729,52,1,prepaid,0\n26,499,26,0,postpaid,0\n14,309,60,0,postpaid,0\n61,499,22,0,prepaid,0\n6,969,45,1,postpaid,1\n22,359,19,1,prepaid,0\n3,639,36,0,prepaid,0\n71,559,56,0,postpaid,0\n72,1099,21,2,postpaid,0\n65,449,13,2,postpaid,0\n17,719,7,0,prepaid,1\n25,1099,25,1,postpaid,1\n48,519,34,0,prepaid,0\n15,1199,10,1,prepaid,1\n58,609,59,4,postpaid,1\n13,1159,10,0,prepaid,1\n60,529,14,0,prepaid,0\n50,349,30,1,postpaid,0\n25,539,60,0,postpaid,0\n15,1159,12,0,prepaid,1\n44,459,42,1,prepaid,1\n35,589,57,0,postpaid,0\n41,1039,16,1,prepaid,0\n54,929,59,0,prepaid,0\n64,589,30,0,prepaid,1\n3,249,27,2,prepaid,1\n55,179,47,0,prepaid,0\n70,159,38,1,prepaid,0\n40,949,54,3,prepaid,1\n19,899,39,1,prepaid,1\n68,1069,59,0,prepaid,0\n2,939,41,1,prepaid,1\n65,299,11,0,postpaid,0\n44,219,38,0,prepaid,0\n10,919,42,1,prepaid,0\n25,819,48,0,prepaid,1\n8,369,36,0,postpaid,0\n56,539,43,0,prepaid,0\n64,939,45,2,prepaid,0\n1,499,21,0,prepaid,1\n41,589,21,2,prepaid,1\n26,1129,33,1,prepaid,1\n30,239,20,0,postpaid,1\n7,849,14,0,prepaid,1\n60,299,24,2,prepaid,1\n50,739,46,0,prepaid,0\n49,749,17,0,prepaid,0\n30,549,55,2,postpaid,1\n71,1089,7,3,postpaid,1\n57,829,22,1,postpaid,1\n64,429,37,1,prepaid,0\n39,869,26,0,postpaid,0\n23,1089,60,2,prepaid,1\n52,949,45,0,postpaid,0\n29,889,10,1,prepaid,1\n25,1009,32,0,prepaid,1\n48,789,58,0,postpaid,0\n5,249,46,0,postpaid,0\n54,1029,37,0,postpaid,0\n47,969,11,1,postpaid,0\n46,1099,15,0,prepaid,0\n12,219,50,2,prepaid,1\n44,689,3,0,prepaid,0\n2,1059,15,2,postpaid,1\n27,939,19,1,prepaid,1\n31,1099,45,2,postpaid,1\n49,579,35,0,postpaid,0\n21,999,50,2,postpaid,1\n38,1009,60,0,prepaid,1\n6,719,36,0,prepaid,0\n3,439,22,0,postpaid,0\n60,1169,23,0,prepaid,0\n41,309,48,0,prepaid,0\n12,359,28,0,postpaid,1\n30,1139,50,1,prepaid,1\n4,399,29,0,prepaid,1\n3,659,15,2,prepaid,1\n62,809,27,2,prepaid,0\n68,929,56,0,prepaid,0\n21,589,33,1,postpaid,0\n25,239,25,0,prepaid,0\n9,719,3,0,postpaid,0\n22,499,8,1,prepaid,0\n27,999,11,0,postpaid,1\n38,1129,5,0,prepaid,1\n38,839,36,2,prepaid,0\n40,159,17,1,prepaid,1\n59,1119,43,1,postpaid,1\n32,559,49,1,prepaid,1\n35,889,52,0,prepaid,1\n1,1049,35,0,postpaid,1\n3,199,21,1,postpaid,1\n2,269,57,0,postpaid,1\n19,699,40,0,prepaid,1\n14,309,9,0,prepaid,0\n9,299,26,1,prepaid,1\n52,749,37,0,postpaid,0\n49,769,9,0,prepaid,1\n4,259,43,1,prepaid,0\n34,1139,38,1,postpaid,1\n24,789,28,1,prepaid,1\n59,959,14,1,postpaid,0\n45,1149,28,1,prepaid,0\n29,1169,49,1,prepaid,1\n13,489,2,0,prepaid,1\n72,789,52,0,prepaid,0\n33,1189,58,1,prepaid,1\n46,1019,10,1,postpaid,0\n60,639,53,0,prepaid,0\n47,629,53,1,postpaid,0\n23,1079,23,2,prepaid,1\n24,1149,31,0,postpaid,1\n30,539,34,2,postpaid,1\n62,259,36,3,prepaid,1\n59,929,53,0,prepaid,0\n25,159,2,1,postpaid,1\n5,909,55,0,prepaid,1\n64,319,51,0,postpaid,0\n35,619,35,1,postpaid,0\n41,759,58,0,postpaid,0\n17,459,60,2,prepaid,1\n26,189,46,0,postpaid,0\n19,249,18,1,prepaid,1\n30,259,1,0,prepaid,1\n71,399,31,0,prepaid,0\n64,609,26,0,postpaid,0\n64,219,8,2,postpaid,0\n14,459,57,0,postpaid,0\n15,349,20,0,postpaid,0\n63,349,1,0,prepaid,0\n6,569,44,2,prepaid,1\n42,1079,53,1,postpaid,1\n49,529,9,0,prepaid,0\n27,769,1,0,prepaid,0\n31,649,36,2,postpaid,1\n48,289,9,1,prepaid,0\n32,469,31,1,prepaid,1\n30,889,43,0,postpaid,0\n39,969,10,4,postpaid,1\n30,249,51,2,prepaid,1\n22,939,33,1,postpaid,1\n36,479,49,2,prepaid,1\n56,1189,54,0,prepaid,0\n24,869,2,3,postpaid,1\n53,989,38,0,prepaid,0\n66,149,7,0,prepaid,0\n42,1089,7,0,postpaid,0\n69,809,18,1,postpaid,0\n24,999,29,0,postpaid,1\n38,469,57,0,postpaid,0\n42,789,26,4,prepaid,1\n48,669,24,1,prepaid,1\n65,159,33,0,postpaid,0\n39,249,12,1,prepaid,1\n2,589,35,2,postpaid,1\n53,1129,23,0,prepaid,0\n49,869,35,0,prepaid,0\n5,1039,28,0,prepaid,1\n20,749,51,1,postpaid,1\n51,429,47,4,prepaid,1\n39,1189,59,1,prepaid,1\n8,1169,19,2,prepaid,1\n33,159,4,2,postpaid,1\n16,449,46,0,postpaid,0\n59,189,2,2,postpaid,0\n35,869,8,0,prepaid,1\n1,1039,52,0,postpaid,0\n4,999,57,1,prepaid,1\n51,189,21,0,postpaid,0\n10,279,20,0,postpaid,1\n4,549,34,2,prepaid,1\n29,319,23,1,prepaid,1\n7,989,19,2,postpaid,1\n2,799,33,0,prepaid,1\n71,449,8,1,prepaid,0\n70,959,57,3,postpaid,1\n32,649,8,1,prepaid,0\n65,949,32,2,prepaid,1\n43,339,5,3,postpaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "C is chosen on the validation customers and the chosen model is judged once on the test customers: best C: 0.01, test F1: 0.59, test recall: 0.45."
+    },
+    {
+     "test": 1,
+     "why": "C is chosen on the validation customers and the chosen model is judged once on the test customers: best C: 1, test F1: 0.67, test recall: 0.70."
+    },
+    {
+     "test": 2,
+     "why": "C is chosen on the validation customers and the chosen model is judged once on the test customers: best C: 1, test F1: 0.72, test recall: 0.69."
+    }
+   ],
+   "hints": {
+    "idea": "The soft-margin SVM fits into the usual workflow: preprocessing in a ColumnTransformer (2.6), C chosen on validation rows (1.4), the test rows used once.",
+    "approach": "Make a fresh ColumnTransformer and Pipeline inside a function make(C), so every fit starts clean.",
+    "outline": "def make(C): ...; best loop on validation F1; model = make(best_c).fit(X_train, y_train); pred = model.predict(X_test); print F1 and recall."
+   },
+   "tutorial": {
+    "steps": [
+     "The starter splits 60/20/20 with stratify.",
+     "Write make(C) that builds the ColumnTransformer and the Pipeline.",
+     "Loop over C, fit on train, print the validation F1, keep the first best.",
+     "Refit the best C on the training rows.",
+     "Print its test F1 and recall."
+    ],
+    "why": "F1 balances catching churners and not bothering loyal customers (6.3). The plan column is text, so it is one-hot encoded; the number columns are scaled because the margin is a distance."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics import f1_score, recall_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\nfrom sklearn.svm import SVC\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn.drop(columns=\"churned\")\ny = churn[\"churned\"]\nX_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)\nX_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42, stratify=y_rest)\n\n\ndef make(C):\n    pre = ColumnTransformer([\n        (\"num\", StandardScaler(), [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]),\n        (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n    ])\n    return Pipeline([(\"prep\", pre), (\"svm\", SVC(kernel=\"linear\", C=C))])\n\n\nbest_c, best = None, -1\nfor C in [0.01, 0.1, 1, 10]:\n    model = make(C).fit(X_train, y_train)\n    f = f1_score(y_val, model.predict(X_val), zero_division=0)\n    print(f\"C {C}: validation F1 {f:.2f}\")\n    if f > best:\n        best_c, best = C, f\nprint(\"best C:\", best_c)\nmodel = make(best_c).fit(X_train, y_train)\npred = model.predict(X_test)\nprint(f\"test F1: {f1_score(y_test, pred, zero_division=0):.2f}\")\nprint(f\"test recall: {recall_score(y_test, pred):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.metrics import f1_score, recall_score\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\nfrom sklearn.svm import SVC\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn.drop(columns=\"churned\")\ny = churn[\"churned\"]\nX_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)\nX_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42, stratify=y_rest)\n# 1. the ColumnTransformer and Pipeline  2. validation F1 for each C  3. the best C on the test rows\n"
+   },
+   "mistake": {
+    "text": "Trying every C on the test rows and reporting the best test F1.",
+    "why": "Then the test rows helped choose the model, and the number is too hopeful. Choose on validation rows; touch the test rows once."
+   }
+  },
+  {
+   "id": "ml-8-2-q10",
+   "display": "8.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Move the cut to catch defaulters",
+   "prompt": "loans.csv has the columns credit_score, income_lakh and defaulted (1 = did not pay back, 0 = paid back); some files have more loan columns.\nUse X = loans[[\"credit_score\", \"income_lakh\"]], y = loans[\"defaulted\"]. The starter splits 60/20/20 into train, validation and test. Fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1))]) on the training rows.\nA borrower is flagged when the decision value is at least a cut t (predict uses t = 0). The lender wants to catch at least 80 percent of the defaulters.\n1. Try t = 1.0, 0.5, 0.0, -0.5, -1.0 in this order on the validation rows and print t <t>: recall <r> precision <p> (class 1, exactly 2 decimals, zero_division=0).\n2. Pick the first t whose validation recall is at least 0.8 and print chosen t: <t>.\n3. Print test recall: <r> and test precision: <p> with that cut.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "credit_score,income_lakh,defaulted\n701,7.4,1\n634,15.6,1\n820,19.8,0\n838,3.4,0\n809,11.3,0\n727,9.3,1\n846,11.6,0\n604,10.1,1\n561,20.5,1\n617,18.5,1\n824,8.7,0\n595,22.1,1\n715,9.5,1\n731,11.2,0\n743,5.1,1\n749,13.7,0\n700,11.8,1\n553,20.2,1\n698,14.9,1\n785,6.6,1\n822,24.9,0\n820,17.9,0\n579,21.7,1\n550,11.1,1\n648,9.5,1\n669,23.5,0\n694,12.4,1\n565,11.3,1\n760,16.2,0\n624,5.5,1\n569,14.5,1\n576,15.4,1\n765,6.5,0\n609,12.9,1\n605,8.2,1\n567,8.1,1\n719,12.7,0\n585,12.9,1\n607,24.4,0\n847,21.6,0\n636,5.1,1\n673,17.7,0\n793,7.7,0\n846,23.4,0\n584,5.2,1\n627,18.0,0\n805,5.5,1\n741,5.8,1\n711,22.9,0\n805,11.0,0\n802,9.9,0\n691,9.9,1\n551,4.2,1\n762,5.4,0\n834,10.1,0\n695,8.8,1\n766,15.7,0\n825,9.3,0\n560,18.4,1\n795,3.9,0\n643,6.8,1\n716,15.6,0\n594,19.2,1\n599,24.7,1\n589,15.7,1\n798,19.2,0\n697,16.7,0\n820,11.1,0\n735,7.8,0\n584,22.2,1\n766,24.5,0\n620,16.0,1\n643,17.8,0\n590,21.6,1\n828,6.7,0\n642,7.0,1\n588,21.0,1\n598,24.0,1\n721,20.0,0\n667,20.4,1\n551,14.7,1\n779,16.0,0\n747,15.1,0\n550,12.2,1\n607,3.1,1\n694,16.0,1\n653,10.7,1\n774,16.6,0\n742,10.0,0\n850,14.4,0\n720,13.8,1\n672,16.3,0\n703,16.3,0\n682,17.1,0\n672,18.0,0\n782,21.1,0\n704,20.2,0\n754,18.9,0\n604,22.5,1\n781,21.2,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "t 1.0: recall 0.30 precision 1.00\nt 0.5: recall 0.50 precision 1.00\nt 0.0: recall 0.80 precision 1.00\nt -0.5: recall 0.80 precision 0.89\nt -1.0: recall 0.90 precision 0.75\nchosen t: 0.0\ntest recall: 0.80\ntest precision: 0.89",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n701,7.4,1\n634,15.6,1\n820,19.8,0\n838,3.4,0\n809,11.3,0\n727,9.3,1\n846,11.6,0\n604,10.1,1\n561,20.5,1\n617,18.5,1\n824,8.7,0\n595,22.1,1\n715,9.5,1\n731,11.2,0\n743,5.1,1\n749,13.7,0\n700,11.8,1\n553,20.2,1\n698,14.9,1\n785,6.6,1\n822,24.9,0\n820,17.9,0\n579,21.7,1\n550,11.1,1\n648,9.5,1\n669,23.5,0\n694,12.4,1\n565,11.3,1\n760,16.2,0\n624,5.5,1\n569,14.5,1\n576,15.4,1\n765,6.5,0\n609,12.9,1\n605,8.2,1\n567,8.1,1\n719,12.7,0\n585,12.9,1\n607,24.4,0\n847,21.6,0\n636,5.1,1\n673,17.7,0\n793,7.7,0\n846,23.4,0\n584,5.2,1\n627,18.0,0\n805,5.5,1\n741,5.8,1\n711,22.9,0\n805,11.0,0\n802,9.9,0\n691,9.9,1\n551,4.2,1\n762,5.4,0\n834,10.1,0\n695,8.8,1\n766,15.7,0\n825,9.3,0\n560,18.4,1\n795,3.9,0\n643,6.8,1\n716,15.6,0\n594,19.2,1\n599,24.7,1\n589,15.7,1\n798,19.2,0\n697,16.7,0\n820,11.1,0\n735,7.8,0\n584,22.2,1\n766,24.5,0\n620,16.0,1\n643,17.8,0\n590,21.6,1\n828,6.7,0\n642,7.0,1\n588,21.0,1\n598,24.0,1\n721,20.0,0\n667,20.4,1\n551,14.7,1\n779,16.0,0\n747,15.1,0\n550,12.2,1\n607,3.1,1\n694,16.0,1\n653,10.7,1\n774,16.6,0\n742,10.0,0\n850,14.4,0\n720,13.8,1\n672,16.3,0\n703,16.3,0\n682,17.1,0\n672,18.0,0\n782,21.1,0\n704,20.2,0\n754,18.9,0\n604,22.5,1\n781,21.2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "t 1.0: recall 0.85 precision 1.00\nt 0.5: recall 1.00 precision 1.00\nt 0.0: recall 1.00 precision 0.93\nt -0.5: recall 1.00 precision 0.87\nt -1.0: recall 1.00 precision 0.76\nchosen t: 1.0\ntest recall: 0.77\ntest precision: 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n574,17.6,1\n721,5.9,1\n638,7.3,1\n794,8.3,0\n579,23.9,1\n726,8.1,0\n769,5.0,0\n772,13.5,0\n595,13.5,1\n642,3.0,1\n736,11.1,0\n574,7.2,1\n750,24.2,0\n634,3.7,1\n706,16.8,0\n640,22.1,1\n597,21.1,1\n783,10.0,0\n586,12.1,1\n609,3.6,1\n625,12.0,1\n766,7.7,0\n566,6.8,1\n804,11.4,0\n555,11.8,1\n826,13.9,0\n725,5.7,1\n686,13.7,1\n654,20.7,0\n811,4.0,0\n731,3.4,1\n634,14.7,1\n557,11.8,1\n616,23.9,1\n612,4.6,1\n605,16.9,1\n742,3.8,1\n805,19.9,0\n830,22.8,0\n583,21.0,1\n789,23.3,0\n673,13.1,1\n765,5.0,0\n629,16.4,1\n832,24.8,0\n553,13.5,1\n728,22.8,0\n593,6.9,1\n768,8.6,0\n773,6.8,0\n720,3.7,1\n779,18.4,0\n844,23.4,0\n550,13.5,1\n658,22.2,1\n808,7.5,0\n777,16.9,0\n576,14.3,1\n798,3.2,1\n783,22.2,0\n590,11.8,1\n746,22.1,0\n626,22.2,0\n646,20.1,1\n708,18.5,0\n739,10.2,1\n580,25.0,1\n748,23.6,0\n786,16.9,0\n806,14.5,0\n833,11.3,0\n571,9.1,1\n818,19.4,0\n843,17.6,0\n628,15.3,1\n659,16.6,1\n758,23.7,0\n693,4.2,1\n622,22.6,1\n794,4.0,0\n551,8.0,1\n847,15.8,0\n594,9.3,1\n804,19.9,0\n652,17.6,1\n640,18.1,1\n754,20.1,0\n644,21.9,0\n669,8.9,1\n706,9.1,1\n606,9.9,1\n683,8.2,1\n745,17.5,0\n585,20.6,1\n581,16.2,1\n603,8.1,1\n822,3.6,0\n669,15.1,0\n563,24.0,1\n782,13.5,0\n818,5.8,0\n766,7.7,1\n764,13.3,0\n795,16.0,0\n603,14.7,1\n760,5.0,0\n675,18.9,0\n750,19.3,0\n598,20.9,1\n701,4.3,1\n775,6.2,0\n711,18.0,0\n598,9.1,1\n632,7.1,1\n744,9.7,1\n748,19.5,0\n671,13.7,1\n840,5.2,0\n674,22.0,0\n726,4.6,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "t 1.0: recall 0.56 precision 0.83\nt 0.5: recall 0.67 precision 0.86\nt 0.0: recall 0.78 precision 0.78\nt -0.5: recall 0.89 precision 0.80\nt -1.0: recall 0.89 precision 0.73\nchosen t: -0.5\ntest recall: 0.89\ntest precision: 0.89",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n844,19.8,0\n716,15.9,0\n750,22.4,0\n666,19.7,0\n837,17.7,0\n577,4.6,1\n681,4.6,1\n687,24.8,0\n615,6.1,1\n703,12.4,0\n803,7.4,1\n696,4.5,1\n741,16.7,0\n582,4.2,1\n808,11.7,0\n621,21.9,1\n611,9.9,1\n617,8.1,1\n550,18.3,1\n826,21.9,0\n631,20.7,0\n837,20.1,0\n602,5.1,1\n649,8.4,1\n674,24.7,0\n836,22.5,0\n785,12.1,0\n561,23.0,1\n558,19.8,1\n588,8.9,1\n846,16.2,0\n765,6.0,1\n614,23.9,1\n845,18.0,0\n767,5.2,1\n688,15.1,1\n846,13.5,0\n740,20.5,0\n672,7.6,1\n817,22.2,0\n779,7.4,0\n566,24.0,1\n610,3.0,1\n823,8.9,0\n597,21.8,1\n602,14.0,1\n775,13.0,0\n629,24.0,1\n589,13.9,1\n663,13.5,1\n722,3.9,1\n699,20.4,0\n799,16.3,0\n813,22.9,0\n826,18.3,0\n778,18.7,0\n659,21.5,0\n800,17.8,0\n776,23.8,0\n710,18.6,0\n626,9.8,1\n590,9.1,1\n774,14.6,0\n763,9.1,1\n601,19.4,1\n617,13.8,0\n808,24.3,0\n572,3.6,1\n671,15.1,1\n695,22.4,0\n732,20.3,1\n845,10.2,0\n700,23.8,0\n717,20.8,0\n692,7.3,0\n733,19.1,0\n803,4.5,0\n662,20.2,1\n696,24.5,0\n664,5.0,1\n556,22.4,1\n554,8.0,1\n662,10.6,1\n800,24.2,0\n570,13.1,1\n780,6.1,0\n635,11.2,1\n821,7.8,0\n680,11.8,1\n637,10.2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "t 1.0: recall 0.64 precision 1.00\nt 0.5: recall 0.91 precision 1.00\nt 0.0: recall 1.00 precision 0.85\nt -0.5: recall 1.00 precision 0.73\nt -1.0: recall 1.00 precision 0.61\nchosen t: 0.5\ntest recall: 0.91\ntest precision: 1.00",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n729,17.9,0\n593,22.6,1\n700,11.8,0\n751,8.3,0\n559,19.5,1\n671,11.5,0\n612,6.6,1\n652,4.1,1\n659,9.3,1\n808,12.1,0\n750,15.7,1\n788,24.6,0\n604,3.4,1\n601,20.5,1\n595,5.0,1\n773,21.0,0\n843,4.4,0\n817,20.8,0\n787,24.4,0\n618,22.2,0\n798,10.4,0\n799,12.9,0\n655,3.3,1\n759,3.5,0\n832,24.0,0\n582,4.2,1\n711,13.6,0\n726,24.8,0\n750,4.5,0\n652,13.2,1\n644,13.1,1\n685,4.5,1\n808,3.7,0\n762,14.2,0\n800,16.1,0\n808,22.7,0\n655,24.5,0\n807,20.1,0\n822,9.1,0\n775,20.2,0\n740,23.1,0\n672,20.9,0\n780,24.0,0\n825,12.9,0\n574,19.6,1\n672,10.3,1\n751,24.6,0\n832,13.8,0\n564,10.3,1\n647,11.5,1\n840,11.5,0\n673,20.3,0\n755,8.1,0\n574,7.1,1\n647,19.9,0\n602,9.0,1\n830,9.4,0\n701,19.6,0\n845,14.9,0\n807,7.5,0\n747,24.9,0\n784,4.9,1\n603,8.3,1\n764,11.6,0\n810,13.0,0\n642,22.1,0\n791,10.8,0\n558,12.0,1\n771,14.4,0\n673,15.7,0\n829,17.3,0\n839,24.4,0\n703,8.7,1\n568,8.2,1\n718,13.6,0\n693,20.4,0\n674,5.1,1\n804,8.5,0\n844,18.1,0\n802,15.1,0\n633,6.8,1\n689,6.6,0\n668,23.0,0\n833,8.9,0\n638,22.7,0\n612,18.6,1\n702,21.3,0\n769,12.8,0\n616,9.9,1\n753,11.4,0\n599,15.3,1\n622,18.8,1\n574,16.1,1\n649,6.9,1\n795,7.2,0\n664,10.8,1\n613,5.8,1\n814,20.2,0\n823,21.4,0\n771,17.6,0\n823,13.3,0\n769,7.4,1\n805,10.4,0\n689,7.4,0\n640,6.1,1\n678,7.9,0\n607,19.8,1\n816,5.4,0\n724,9.8,0\n773,9.2,1\n690,9.2,1\n584,8.9,1\n753,15.8,0\n832,5.2,0\n649,9.0,1\n553,11.9,1\n560,16.0,1\n826,5.9,0\n836,21.8,0\n763,16.9,0\n711,14.5,1\n578,11.3,1\n704,6.6,1\n585,21.5,1\n625,7.8,1\n803,19.1,0\n755,23.8,0\n671,3.7,1\n670,18.1,1\n827,15.2,0\n821,18.4,0\n660,6.8,1\n749,16.8,0\n739,14.5,0\n631,17.9,1\n771,23.5,0\n739,9.2,1\n605,19.4,1\n708,19.4,0\n754,4.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "t 1.0: recall 0.25 precision 1.00\nt 0.5: recall 0.50 precision 1.00\nt 0.0: recall 0.88 precision 0.88\nt -0.5: recall 0.88 precision 0.88\nt -1.0: recall 0.88 precision 0.78\nchosen t: 0.0\ntest recall: 0.88\ntest precision: 0.78",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n648,21.7,0\n575,21.5,1\n714,9.6,0\n596,3.7,1\n606,6.1,1\n756,12.2,0\n703,3.9,0\n732,16.0,0\n652,18.3,0\n639,14.3,1\n696,12.5,0\n605,6.1,1\n780,14.3,0\n731,23.0,0\n804,16.5,0\n577,15.5,1\n738,19.4,0\n565,23.5,1\n657,21.9,0\n714,7.7,0\n730,12.0,0\n621,16.7,1\n630,14.3,1\n838,22.9,0\n655,11.9,1\n842,5.3,0\n750,15.7,0\n776,7.9,0\n578,20.5,1\n667,16.0,1\n731,14.0,0\n612,3.9,1\n702,23.1,0\n591,6.3,1\n774,4.1,0\n783,7.1,0\n849,4.6,0\n619,17.8,1\n761,18.0,0\n629,12.4,1\n834,23.5,0\n652,19.4,0\n743,13.6,0\n816,23.7,0\n731,21.2,0\n661,17.9,0\n664,16.2,0\n595,13.9,1\n585,14.0,1\n724,3.7,1\n694,7.6,1\n588,21.7,1\n813,17.4,0\n767,8.5,0\n559,23.1,1\n660,11.0,0\n675,7.0,0\n641,18.9,0\n752,15.5,0\n646,13.0,1\n633,11.3,1\n845,19.4,0\n566,18.3,1\n596,20.9,0\n632,24.2,0\n652,6.0,0\n584,8.2,1\n603,17.5,1\n557,22.6,0\n554,9.4,1\n668,9.5,1\n602,15.9,1\n765,3.8,1\n612,23.0,0\n748,16.2,0\n821,18.3,0\n758,23.3,0\n821,12.7,0\n697,12.2,0\n667,14.2,0\n644,23.0,0\n821,19.4,0\n801,19.5,0\n726,10.1,0\n741,24.4,0\n773,18.3,0\n578,8.2,1\n846,22.9,0\n697,8.1,0\n790,20.8,0\n580,14.2,1\n680,7.2,1\n566,23.3,1\n593,21.7,0\n671,17.5,0\n630,8.7,1\n588,5.3,1\n639,12.6,1\n577,23.7,0\n558,9.8,1\n627,18.0,0\n573,15.8,1\n652,17.8,0\n806,22.8,0\n823,17.9,0\n791,9.1,0\n772,22.0,0\n693,16.0,1\n787,18.0,0\n814,3.3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "t 1.0: recall 0.40 precision 1.00\nt 0.5: recall 0.40 precision 0.86\nt 0.0: recall 0.73 precision 0.85\nt -0.5: recall 0.87 precision 0.76\nt -1.0: recall 0.93 precision 0.70\nchosen t: -0.5\ntest recall: 1.00\ntest precision: 0.94",
+     "files": {
+      "loans.csv": "credit_score,income_lakh,defaulted\n757,20.8,0\n550,18.5,1\n787,10.7,0\n572,5.0,1\n714,10.7,0\n568,13.9,1\n789,22.1,0\n560,11.2,1\n740,5.2,0\n834,6.1,0\n653,7.8,1\n691,20.9,0\n638,24.2,0\n681,5.6,1\n661,19.1,0\n585,11.7,1\n618,20.9,0\n593,5.6,1\n802,12.2,0\n791,18.1,0\n824,13.9,0\n613,20.6,1\n781,24.7,0\n636,14.8,0\n615,22.2,1\n750,21.7,0\n612,23.3,1\n823,3.7,0\n828,3.3,0\n618,23.2,1\n688,20.4,0\n652,5.6,1\n712,5.6,1\n643,6.2,1\n710,10.6,1\n649,22.8,0\n668,5.5,1\n795,3.4,0\n764,13.9,0\n675,8.8,1\n556,13.5,1\n838,14.3,0\n814,4.5,0\n667,22.6,0\n621,7.0,1\n555,9.8,1\n645,5.3,1\n597,17.6,1\n681,23.0,1\n597,8.9,1\n818,22.1,0\n677,17.0,0\n665,19.0,1\n662,6.3,1\n812,20.0,0\n815,4.0,0\n707,6.8,1\n842,19.6,0\n757,19.7,0\n788,10.3,0\n762,3.3,1\n765,23.9,0\n633,6.0,1\n644,6.6,1\n668,15.5,1\n815,5.8,0\n838,11.0,0\n639,17.1,1\n739,21.8,0\n605,20.4,0\n795,22.6,0\n796,12.6,0\n603,18.5,1\n822,8.5,0\n769,3.3,1\n728,12.3,0\n609,21.1,1\n561,10.7,1\n614,3.2,1\n597,3.9,1\n743,8.3,1\n722,17.3,0\n667,11.8,1\n618,12.8,1\n580,15.2,1\n622,13.6,1\n789,11.0,0\n594,22.7,1\n656,16.3,0\n561,8.6,1\n747,10.9,0\n593,11.1,1\n641,16.7,1\n808,4.3,0\n582,3.8,1\n784,24.0,0\n735,21.0,0\n655,6.7,1\n709,24.7,0\n615,12.5,1\n835,7.4,0\n626,24.2,0\n735,19.1,1\n757,10.4,0\n564,24.5,1\n806,6.4,0\n665,19.3,1\n569,16.0,1\n675,11.9,1\n701,24.4,0\n699,10.0,1\n692,17.7,1\n553,12.4,1\n636,17.5,1\n691,14.7,0\n811,10.9,0\n652,15.6,0\n656,14.7,1\n786,14.9,0\n692,21.3,0\n798,22.6,0\n676,6.1,1\n562,4.9,1\n838,5.8,0\n658,23.9,0\n629,18.9,1\n612,17.1,0\n655,9.7,1\n832,12.3,0\n821,6.7,0\n822,13.9,0\n676,22.4,0\n777,16.1,0\n774,3.8,1\n832,7.0,1\n563,5.2,1\n770,9.2,1\n778,10.2,0\n686,6.9,1\n565,20.6,0\n597,13.6,1\n846,20.5,0\n664,20.7,0\n605,17.3,1\n723,21.7,0\n810,6.0,0\n780,22.1,0\n560,18.6,1\n630,5.2,1\n571,16.3,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lowering the cut flags more borrowers: recall rises and precision falls; the first cut that reaches the goal is kept and checked on test rows: chosen t: 0.0, test recall: 0.80, test precision: 0.89."
+    },
+    {
+     "test": 1,
+     "why": "Lowering the cut flags more borrowers: recall rises and precision falls; the first cut that reaches the goal is kept and checked on test rows: chosen t: 1.0, test recall: 0.77, test precision: 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Lowering the cut flags more borrowers: recall rises and precision falls; the first cut that reaches the goal is kept and checked on test rows: chosen t: -0.5, test recall: 0.89, test precision: 0.89."
+    }
+   ],
+   "hints": {
+    "idea": "This is 6.2's threshold walk, with the SVM's decision value in place of a probability.",
+    "approach": "fv = model.decision_function(X_val); flag = (fv >= t).astype(int); recall_score(y_val, flag), precision_score(y_val, flag, zero_division=0).",
+    "outline": "fit; fv; chosen = None; for t in [...]: flag; print; if chosen is None and recall >= 0.8: chosen = t. print chosen; ft = decision values of X_test; print the test scores."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit on the training rows.",
+     "Get the validation decision values.",
+     "Walk the cuts from strict to loose and print recall and precision.",
+     "Keep the first cut that reaches recall 0.8.",
+     "Apply it to the test rows and print recall and precision."
+    ],
+    "why": "The cut is chosen on validation rows, so the test numbers stay honest. Going from 1.0 down to -1.0 moves from flagging only clear defaulters to flagging everyone near the street."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import precision_score, recall_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)\nX_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42, stratify=y_rest)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=1))])\nmodel.fit(X_train, y_train)\nfv = model.decision_function(X_val)\nchosen = None\nfor t in [1.0, 0.5, 0.0, -0.5, -1.0]:\n    flag = (fv >= t).astype(int)\n    r = recall_score(y_val, flag)\n    p = precision_score(y_val, flag, zero_division=0)\n    print(f\"t {t}: recall {r:.2f} precision {p:.2f}\")\n    if chosen is None and r >= 0.8:\n        chosen = t\nprint(\"chosen t:\", chosen)\nflag = (model.decision_function(X_test) >= chosen).astype(int)\nprint(f\"test recall: {recall_score(y_test, flag):.2f}\")\nprint(f\"test precision: {precision_score(y_test, flag, zero_division=0):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import precision_score, recall_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\"]]\ny = loans[\"defaulted\"]\nX_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)\nX_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42, stratify=y_rest)\n# fit, walk the cuts on the validation rows, choose one, then report it on the test rows\n"
+   },
+   "mistake": {
+    "text": "Choosing the cut on the test rows.",
+    "why": "The test rows must stay unseen until the very end. Choose t on validation rows, then report the test numbers once."
+   }
+  },
+  {
+   "id": "ml-8-2-q11",
+   "display": "Assignment 8.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A soft-margin loan model, tuned and tested",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = did not pay back). Some rows are copies and some have no income.\n1. Drop the duplicates, then the rows with a missing value. Print rows after cleaning: <count>.\n2. X = the columns credit_score, income_lakh, loan_lakh, years_employed; y = defaulted. Split 60/20/20: train_test_split(X, y, test_size=0.4, random_state=42, stratify=y), then the 40 percent part with test_size=0.5, random_state=42, stratify on its labels, into validation and test.\n3. For each C in 0.01, 0.1, 1, 10 (this order) fit Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C, class_weight=\"balanced\"))]) on the training rows; print C <C>: validation F1 <f, exactly 2 decimals>.\n4. Print best C: <the first with the highest F1>. With that model (fitted on the training rows) print test precision, test recall, test F1 and test AUC (from decision_function), each as <name>: <value, exactly 2 decimals>, and support vectors: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n32,19.0,28.9,680,11,0\n34,13.9,28.4,571,13,1\n53,5.5,29.8,627,17,1\n36,6.6,6.3,611,7,1\n54,15.8,12.9,724,12,0\n27,15.5,5.6,695,3,0\n50,22.4,25.6,563,5,1\n35,13.0,15.1,754,14,0\n55,19.1,26.8,671,28,0\n54,12.2,3.6,792,11,0\n57,18.6,14.1,785,12,0\n29,5.5,4.3,586,8,1\n35,6.6,11.1,644,14,1\n36,4.1,27.3,845,15,0\n24,3.5,5.9,716,3,0\n51,24.9,22.9,643,2,0\n52,11.7,18.4,553,23,1\n30,6.9,12.6,783,0,0\n23,10.8,12.5,573,2,1\n26,21.8,13.5,824,5,0\n57,18.6,22.8,673,16,0\n35,13.9,8.3,590,2,1\n57,5.9,14.3,828,15,0\n33,6.1,3.1,616,7,1\n43,21.0,27.1,827,13,0\n46,14.7,8.8,620,6,1\n42,18.6,23.4,730,18,0\n51,24.3,13.6,598,3,1\n43,7.8,8.9,683,22,0\n51,21.3,12.5,802,27,0\n47,20.7,17.4,572,12,1\n27,22.5,15.8,687,6,0\n49,8.6,26.7,622,23,1\n41,3.4,25.9,834,8,0\n44,14.7,12.5,826,6,0\n27,6.0,18.0,659,6,0\n38,22.1,26.5,620,17,0\n22,4.9,18.4,829,1,0\n44,21.9,26.6,566,16,1\n48,18.0,13.2,553,2,1\n52,24.6,17.4,658,5,0\n26,10.4,13.0,608,5,1\n50,21.3,14.2,618,16,1\n25,,4.8,841,4,0\n39,6.5,7.9,564,18,1\n57,6.4,1.9,787,18,0\n48,7.8,14.3,728,20,0\n44,22.6,10.0,581,6,0\n52,7.4,19.9,823,27,0\n38,13.9,15.2,636,2,1\n27,8.6,9.1,781,6,0\n22,14.4,12.5,653,1,0\n39,24.7,24.7,671,17,0\n47,8.0,21.8,640,26,1\n52,22.6,25.9,566,23,1\n58,4.7,6.0,569,0,1\n36,18.0,27.8,586,6,1\n49,3.4,26.6,794,23,0\n48,24.6,29.2,556,27,0\n31,15.8,10.3,724,10,0\n27,9.6,22.3,618,6,1\n23,4.2,27.1,830,0,0\n35,11.4,19.3,791,0,0\n34,23.1,7.8,646,11,0\n30,20.7,1.9,773,3,0\n29,5.7,5.2,663,8,1\n53,3.1,19.5,745,6,0\n32,17.5,24.0,849,11,0\n24,11.1,18.9,715,3,0\n33,16.8,11.5,728,12,0\n30,21.2,11.0,804,9,0\n30,18.8,11.2,832,7,0\n52,16.1,4.4,674,22,0\n31,18.2,29.3,814,3,0\n41,24.5,8.9,568,1,1\n43,17.8,23.6,576,13,1\n32,22.5,22.5,585,1,1\n33,6.7,9.2,769,12,0\n56,3.3,5.8,765,11,0\n39,15.9,3.7,654,3,1\n29,19.5,6.2,612,8,0\n40,19.3,23.7,633,10,0\n25,5.4,26.6,698,4,1\n57,3.5,4.5,699,9,1\n55,10.2,3.1,680,0,1\n34,14.9,13.3,720,3,0\n57,24.9,1.6,560,15,1\n41,11.4,24.4,738,0,0\n34,14.7,12.1,592,13,1\n24,17.7,13.2,570,3,1\n38,4.1,11.8,629,17,0\n41,11.4,24.4,738,0,0\n55,23.3,29.9,767,18,0\n55,23.1,19.4,754,1,0\n58,4.7,6.0,569,0,1\n54,23.6,7.0,584,11,0\n36,12.6,27.3,640,14,0\n37,17.8,28.1,717,6,0\n33,17.0,8.2,683,3,0\n22,8.5,16.8,581,1,1\n49,8.7,25.1,770,15,0\n22,18.4,24.8,848,1,0\n24,24.4,14.2,665,3,0\n37,21.5,23.8,730,16,0\n26,17.6,22.9,828,5,0\n26,12.1,10.7,798,5,0\n39,11.6,21.4,755,18,0\n37,8.9,13.0,712,16,0\n26,20.7,28.5,790,5,0\n30,9.2,2.1,849,9,0\n28,10.9,12.4,826,7,0\n32,10.2,24.6,688,4,1\n48,7.8,14.3,728,20,0\n30,15.2,2.4,760,9,0\n30,20.0,5.9,796,3,0\n54,12.3,23.3,832,3,0\n42,13.8,18.5,691,20,0\n33,22.7,13.0,748,8,0\n41,8.0,3.9,666,20,1\n44,6.7,28.8,788,15,0\n57,19.5,3.0,716,6,0\n25,13.9,5.4,667,4,0\n32,10.0,29.0,840,1,0\n56,5.4,15.8,747,3,0\n49,15.9,14.6,577,23,1\n39,10.0,17.4,679,10,1\n57,24.1,22.0,762,15,0\n29,17.3,25.2,588,2,1\n37,23.7,5.1,579,16,0\n48,20.8,8.8,550,7,1\n53,4.7,26.4,706,18,1\n43,21.1,6.6,734,22,0\n53,4.1,1.3,733,12,0\n24,3.1,5.9,570,3,1\n24,5.2,22.7,616,3,1\n28,10.8,22.0,827,7,0\n30,20.7,1.9,773,3,0\n22,18.7,9.8,848,1,0\n29,10.1,27.4,557,8,1\n28,,15.2,604,7,1\n25,,2.0,759,4,0\n32,14.0,22.6,753,2,0\n45,19.3,6.1,700,8,0\n40,3.5,1.3,796,19,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "rows after cleaning: 137\nC 0.01: validation F1 0.76\nC 0.1: validation F1 0.90\nC 1: validation F1 0.90\nC 10: validation F1 0.84\nbest C: 0.1\ntest precision: 0.83\ntest recall: 1.00\ntest F1: 0.91\ntest AUC: 0.96\nsupport vectors: 47",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n32,19.0,28.9,680,11,0\n34,13.9,28.4,571,13,1\n53,5.5,29.8,627,17,1\n36,6.6,6.3,611,7,1\n54,15.8,12.9,724,12,0\n27,15.5,5.6,695,3,0\n50,22.4,25.6,563,5,1\n35,13.0,15.1,754,14,0\n55,19.1,26.8,671,28,0\n54,12.2,3.6,792,11,0\n57,18.6,14.1,785,12,0\n29,5.5,4.3,586,8,1\n35,6.6,11.1,644,14,1\n36,4.1,27.3,845,15,0\n24,3.5,5.9,716,3,0\n51,24.9,22.9,643,2,0\n52,11.7,18.4,553,23,1\n30,6.9,12.6,783,0,0\n23,10.8,12.5,573,2,1\n26,21.8,13.5,824,5,0\n57,18.6,22.8,673,16,0\n35,13.9,8.3,590,2,1\n57,5.9,14.3,828,15,0\n33,6.1,3.1,616,7,1\n43,21.0,27.1,827,13,0\n46,14.7,8.8,620,6,1\n42,18.6,23.4,730,18,0\n51,24.3,13.6,598,3,1\n43,7.8,8.9,683,22,0\n51,21.3,12.5,802,27,0\n47,20.7,17.4,572,12,1\n27,22.5,15.8,687,6,0\n49,8.6,26.7,622,23,1\n41,3.4,25.9,834,8,0\n44,14.7,12.5,826,6,0\n27,6.0,18.0,659,6,0\n38,22.1,26.5,620,17,0\n22,4.9,18.4,829,1,0\n44,21.9,26.6,566,16,1\n48,18.0,13.2,553,2,1\n52,24.6,17.4,658,5,0\n26,10.4,13.0,608,5,1\n50,21.3,14.2,618,16,1\n25,,4.8,841,4,0\n39,6.5,7.9,564,18,1\n57,6.4,1.9,787,18,0\n48,7.8,14.3,728,20,0\n44,22.6,10.0,581,6,0\n52,7.4,19.9,823,27,0\n38,13.9,15.2,636,2,1\n27,8.6,9.1,781,6,0\n22,14.4,12.5,653,1,0\n39,24.7,24.7,671,17,0\n47,8.0,21.8,640,26,1\n52,22.6,25.9,566,23,1\n58,4.7,6.0,569,0,1\n36,18.0,27.8,586,6,1\n49,3.4,26.6,794,23,0\n48,24.6,29.2,556,27,0\n31,15.8,10.3,724,10,0\n27,9.6,22.3,618,6,1\n23,4.2,27.1,830,0,0\n35,11.4,19.3,791,0,0\n34,23.1,7.8,646,11,0\n30,20.7,1.9,773,3,0\n29,5.7,5.2,663,8,1\n53,3.1,19.5,745,6,0\n32,17.5,24.0,849,11,0\n24,11.1,18.9,715,3,0\n33,16.8,11.5,728,12,0\n30,21.2,11.0,804,9,0\n30,18.8,11.2,832,7,0\n52,16.1,4.4,674,22,0\n31,18.2,29.3,814,3,0\n41,24.5,8.9,568,1,1\n43,17.8,23.6,576,13,1\n32,22.5,22.5,585,1,1\n33,6.7,9.2,769,12,0\n56,3.3,5.8,765,11,0\n39,15.9,3.7,654,3,1\n29,19.5,6.2,612,8,0\n40,19.3,23.7,633,10,0\n25,5.4,26.6,698,4,1\n57,3.5,4.5,699,9,1\n55,10.2,3.1,680,0,1\n34,14.9,13.3,720,3,0\n57,24.9,1.6,560,15,1\n41,11.4,24.4,738,0,0\n34,14.7,12.1,592,13,1\n24,17.7,13.2,570,3,1\n38,4.1,11.8,629,17,0\n41,11.4,24.4,738,0,0\n55,23.3,29.9,767,18,0\n55,23.1,19.4,754,1,0\n58,4.7,6.0,569,0,1\n54,23.6,7.0,584,11,0\n36,12.6,27.3,640,14,0\n37,17.8,28.1,717,6,0\n33,17.0,8.2,683,3,0\n22,8.5,16.8,581,1,1\n49,8.7,25.1,770,15,0\n22,18.4,24.8,848,1,0\n24,24.4,14.2,665,3,0\n37,21.5,23.8,730,16,0\n26,17.6,22.9,828,5,0\n26,12.1,10.7,798,5,0\n39,11.6,21.4,755,18,0\n37,8.9,13.0,712,16,0\n26,20.7,28.5,790,5,0\n30,9.2,2.1,849,9,0\n28,10.9,12.4,826,7,0\n32,10.2,24.6,688,4,1\n48,7.8,14.3,728,20,0\n30,15.2,2.4,760,9,0\n30,20.0,5.9,796,3,0\n54,12.3,23.3,832,3,0\n42,13.8,18.5,691,20,0\n33,22.7,13.0,748,8,0\n41,8.0,3.9,666,20,1\n44,6.7,28.8,788,15,0\n57,19.5,3.0,716,6,0\n25,13.9,5.4,667,4,0\n32,10.0,29.0,840,1,0\n56,5.4,15.8,747,3,0\n49,15.9,14.6,577,23,1\n39,10.0,17.4,679,10,1\n57,24.1,22.0,762,15,0\n29,17.3,25.2,588,2,1\n37,23.7,5.1,579,16,0\n48,20.8,8.8,550,7,1\n53,4.7,26.4,706,18,1\n43,21.1,6.6,734,22,0\n53,4.1,1.3,733,12,0\n24,3.1,5.9,570,3,1\n24,5.2,22.7,616,3,1\n28,10.8,22.0,827,7,0\n30,20.7,1.9,773,3,0\n22,18.7,9.8,848,1,0\n29,10.1,27.4,557,8,1\n28,,15.2,604,7,1\n25,,2.0,759,4,0\n32,14.0,22.6,753,2,0\n45,19.3,6.1,700,8,0\n40,3.5,1.3,796,19,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows after cleaning: 157\nC 0.01: validation F1 0.75\nC 0.1: validation F1 0.75\nC 1: validation F1 0.75\nC 10: validation F1 0.76\nbest C: 10\ntest precision: 0.67\ntest recall: 1.00\ntest F1: 0.80\ntest AUC: 0.96\nsupport vectors: 32",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,10.5,5.9,633,0,1\n27,4.3,27.9,681,6,1\n46,11.5,26.5,844,18,0\n44,6.4,18.5,560,6,1\n57,4.9,20.8,843,28,0\n39,11.4,2.5,846,15,0\n28,4.3,12.4,761,7,0\n50,19.9,22.9,700,9,0\n57,23.5,13.6,733,30,0\n38,13.2,13.6,577,17,1\n24,24.2,22.6,748,3,0\n44,4.2,3.0,759,16,0\n32,20.8,11.3,638,11,0\n51,20.6,1.0,556,25,1\n44,8.9,1.1,656,23,0\n42,19.3,19.7,619,10,0\n57,20.2,15.6,765,7,0\n55,12.4,13.3,781,12,0\n37,22.5,2.4,625,4,0\n57,11.8,17.7,626,19,0\n51,10.9,25.0,697,9,1\n42,20.1,20.2,715,21,0\n25,16.3,20.3,650,4,0\n30,17.8,24.3,690,9,0\n22,5.4,7.6,641,1,1\n43,17.4,2.9,725,22,0\n49,8.4,11.1,819,28,0\n29,5.6,16.2,615,8,1\n28,14.6,15.7,740,7,0\n47,9.6,12.2,673,4,0\n24,3.7,15.4,730,3,0\n50,12.6,29.7,714,4,0\n32,3.0,5.0,820,11,0\n57,5.5,9.9,694,5,1\n25,11.9,4.1,683,4,0\n55,24.1,9.1,757,30,0\n56,20.8,19.5,823,25,0\n34,23.7,14.4,779,7,0\n35,6.0,15.3,690,14,1\n32,8.3,2.2,772,4,0\n29,11.4,25.7,842,8,0\n51,8.4,11.8,674,17,0\n25,17.8,29.8,628,4,1\n56,24.8,18.8,828,19,0\n30,,3.3,828,9,0\n46,18.7,12.1,583,3,1\n53,5.6,26.9,777,8,0\n30,13.6,23.1,730,0,0\n53,9.0,19.8,779,2,0\n25,5.4,29.7,827,4,0\n37,13.9,8.4,768,16,0\n44,3.1,20.5,781,3,0\n51,22.2,25.8,745,7,0\n56,16.9,20.0,650,15,1\n31,20.8,16.8,818,10,0\n58,14.8,18.0,606,29,1\n42,19.2,14.1,607,21,0\n30,18.0,9.1,601,9,0\n54,9.3,29.5,700,27,0\n48,19.1,29.3,572,12,0\n52,24.0,4.4,587,0,0\n26,19.0,24.4,820,5,0\n51,12.2,3.7,778,20,0\n46,9.9,5.3,767,24,0\n34,15.3,10.6,659,13,1\n37,12.0,15.2,663,16,1\n26,17.7,10.9,613,5,0\n30,17.3,4.3,819,3,0\n56,5.9,27.7,569,24,1\n54,12.7,7.0,571,26,1\n33,12.7,6.5,705,12,0\n42,13.8,18.7,714,5,0\n29,24.2,16.1,693,1,0\n49,6.6,14.0,810,24,0\n49,21.0,25.5,619,12,1\n57,10.6,18.1,774,7,0\n25,24.1,3.3,628,4,0\n38,17.1,14.0,835,17,0\n35,4.9,21.7,695,5,1\n31,15.1,11.0,566,10,1\n56,15.0,16.5,787,29,0\n31,6.2,8.0,653,10,1\n25,22.4,15.2,776,4,0\n53,20.0,27.8,616,6,1\n44,9.5,5.4,557,9,1\n30,10.8,6.0,660,9,1\n23,16.0,10.0,730,2,0\n25,11.9,4.1,683,4,0\n38,3.6,3.7,662,1,1\n42,4.3,19.4,803,21,0\n52,3.5,12.5,739,9,1\n38,12.0,13.0,824,12,0\n37,13.1,29.6,579,7,1\n41,22.1,16.2,813,2,0\n52,21.5,15.8,819,18,0\n52,4.8,20.6,783,22,1\n26,21.1,2.5,704,5,0\n38,9.3,7.5,778,2,0\n54,3.2,21.8,762,24,0\n57,6.7,19.6,612,1,1\n25,,28.0,780,4,0\n58,19.9,13.0,749,16,0\n57,4.0,3.6,714,10,1\n38,20.4,11.8,748,6,0\n32,12.5,3.1,814,11,0\n35,11.8,21.5,788,14,0\n51,11.7,4.0,749,10,0\n25,14.1,7.1,827,4,0\n29,24.2,16.1,693,1,0\n44,10.5,16.8,612,11,1\n54,19.9,4.9,598,15,1\n33,8.0,10.4,639,12,0\n37,21.0,16.9,621,3,0\n45,20.4,17.5,827,11,0\n25,4.9,1.7,681,4,1\n56,17.0,19.1,834,2,0\n56,3.1,14.2,783,11,0\n47,10.7,9.9,824,12,0\n39,4.1,19.3,603,18,1\n22,20.4,7.6,759,1,0\n23,9.0,2.0,707,2,0\n42,16.0,7.7,653,8,0\n57,18.2,28.7,719,12,0\n42,20.1,17.2,588,21,0\n55,16.2,15.7,721,28,0\n53,21.0,22.3,626,14,1\n52,17.5,17.4,657,21,0\n58,20.1,24.2,711,28,0\n38,3.6,3.7,662,1,1\n40,11.2,9.7,721,16,0\n22,20.0,4.5,846,1,0\n50,5.4,4.4,681,18,1\n25,13.5,11.3,766,4,0\n56,18.3,5.2,734,5,0\n51,7.2,7.8,763,20,0\n54,19.2,17.8,574,12,1\n40,6.7,24.9,713,19,1\n50,20.5,20.7,792,13,0\n48,21.7,6.3,611,12,0\n22,8.2,7.0,684,1,1\n32,4.1,29.6,711,11,0\n31,18.6,27.2,591,6,1\n52,9.4,6.5,705,27,1\n29,8.2,6.2,663,8,1\n47,24.9,2.8,689,7,0\n37,24.7,10.8,759,16,0\n42,19.2,14.1,607,21,0\n46,6.6,26.1,655,6,1\n47,17.3,22.8,740,10,0\n41,15.2,10.1,768,11,0\n40,16.7,16.7,760,15,0\n26,7.6,1.6,672,5,1\n33,22.4,5.6,684,12,0\n47,4.9,7.9,826,3,0\n34,10.4,6.5,619,8,1\n36,,4.8,773,1,0\n57,6.7,19.6,612,1,1\n56,8.3,17.7,730,29,0\n38,10.3,15.4,850,11,0\n51,24.8,27.8,641,18,0\n52,23.5,19.8,799,15,0\n56,5.0,26.8,675,22,1\n35,9.8,24.2,795,14,0\n46,20.3,15.4,732,1,0\n31,22.2,3.4,681,4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows after cleaning: 146\nC 0.01: validation F1 0.76\nC 0.1: validation F1 0.81\nC 1: validation F1 0.85\nC 10: validation F1 0.85\nbest C: 1\ntest precision: 0.92\ntest recall: 1.00\ntest F1: 0.96\ntest AUC: 1.00\nsupport vectors: 32",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n30,8.8,5.9,622,0,1\n27,6.6,6.5,829,6,0\n29,16.0,9.7,597,8,1\n28,16.0,14.3,823,1,0\n52,10.6,9.9,802,21,0\n38,4.7,22.4,710,16,1\n45,20.9,16.5,805,24,0\n36,21.8,27.2,748,15,0\n50,24.2,19.8,697,24,0\n50,21.2,9.1,793,16,0\n52,20.4,16.6,676,13,0\n24,6.9,12.2,783,3,0\n45,15.4,29.1,770,23,0\n38,11.9,1.6,607,17,1\n42,13.0,25.8,580,21,1\n48,21.6,15.2,797,16,0\n54,15.3,28.1,713,6,0\n44,15.4,1.6,673,7,0\n53,17.1,22.0,587,14,1\n23,21.1,21.3,573,2,1\n48,10.2,18.5,729,3,0\n35,22.7,9.1,843,14,0\n53,11.2,23.7,835,19,0\n44,24.1,1.1,625,23,0\n29,3.6,9.5,572,8,1\n35,12.0,16.0,621,14,1\n38,11.2,23.5,637,15,1\n47,4.7,7.6,840,8,0\n53,,27.8,679,10,0\n30,8.1,2.5,679,3,1\n54,21.6,19.3,628,2,1\n25,12.7,5.5,613,4,1\n49,18.1,29.7,711,21,0\n50,18.2,20.9,647,12,0\n50,23.3,1.3,636,24,0\n53,23.1,5.3,684,19,0\n31,15.1,18.3,671,10,0\n51,10.2,28.8,571,3,1\n49,12.8,29.9,741,28,0\n38,10.0,10.4,664,11,1\n41,9.1,28.9,666,20,1\n39,13.5,13.1,764,18,0\n24,7.6,17.8,551,3,1\n58,13.9,24.6,808,5,0\n27,11.5,23.5,655,6,1\n53,19.8,2.6,700,27,0\n45,10.7,3.0,726,18,0\n37,7.1,25.7,762,16,0\n58,22.1,23.2,836,7,0\n56,24.1,12.2,584,28,1\n37,21.5,29.7,744,2,0\n24,4.6,2.9,684,3,1\n44,23.9,23.3,784,9,0\n33,8.6,12.0,816,0,0\n26,16.1,28.6,579,5,1\n35,3.5,10.2,635,14,1\n29,17.0,4.8,621,8,0\n53,5.3,9.3,595,20,1\n37,3.1,13.0,745,7,1\n44,10.5,3.2,680,10,1\n38,8.2,16.2,679,17,1\n38,8.7,8.9,604,12,1\n35,22.7,5.1,835,4,0\n43,24.5,9.1,743,22,0\n45,21.5,21.0,567,6,1\n52,21.7,4.6,603,27,0\n45,21.1,25.2,566,15,1\n54,14.2,7.5,565,11,1\n28,5.2,10.2,569,7,1\n50,10.4,5.3,835,2,0\n35,24.1,25.5,794,14,0\n55,,13.7,826,7,0\n48,12.1,18.4,731,8,0\n50,7.4,10.1,647,0,1\n57,20.0,15.8,550,4,0\n38,13.6,18.4,671,17,0\n29,7.3,12.6,564,8,1\n38,4.7,22.4,710,16,1\n51,12.4,7.4,570,16,1\n37,9.4,23.5,734,14,1\n30,7.8,22.6,713,9,1\n30,16.3,26.0,764,9,0\n56,14.9,15.5,672,27,1\n57,22.6,23.5,842,6,0\n26,6.8,9.4,721,5,1\n57,17.2,3.4,706,26,0\n51,18.1,19.1,830,16,0\n32,,8.2,835,11,0\n28,12.4,19.9,830,5,0\n37,14.1,10.4,632,16,1\n32,19.4,2.9,777,0,0\n38,17.7,18.4,678,17,0\n26,9.8,24.5,800,5,0\n22,22.9,26.7,599,1,1\n41,13.5,8.4,728,20,0\n45,20.6,14.8,576,2,1\n49,11.3,19.4,561,28,1\n26,22.0,28.1,553,5,0\n50,16.8,22.1,809,26,0\n47,24.0,19.9,706,26,0\n32,18.2,24.0,620,11,0\n25,24.8,4.9,566,4,0\n49,19.3,25.7,811,1,0\n57,6.5,2.2,681,24,1\n33,9.8,26.8,649,12,1\n43,12.7,14.9,710,22,0\n49,6.9,15.7,631,18,1\n48,17.1,28.5,602,9,0\n27,22.2,3.3,826,6,0\n35,22.7,5.1,835,4,0\n41,17.6,1.7,702,19,0\n45,7.3,3.4,663,24,1\n35,15.4,27.4,769,14,0\n31,21.3,9.6,849,10,0\n31,8.4,27.6,704,10,1\n49,12.8,29.9,741,28,0\n25,18.8,29.3,778,4,0\n34,18.2,17.0,672,13,1\n51,17.0,27.9,673,23,0\n26,12.4,19.3,633,5,1\n26,20.9,10.1,725,5,0\n27,12.2,26.4,684,6,0\n30,11.3,7.6,615,1,1\n32,9.9,15.1,624,11,0\n32,24.3,14.6,837,11,0\n35,18.5,1.1,659,9,1\n48,14.0,21.6,829,13,0\n54,9.9,20.7,791,5,0\n41,5.3,24.9,615,14,1\n38,19.2,4.3,583,9,1\n33,16.6,11.9,658,11,0\n46,20.3,9.0,656,9,0\n26,6.4,9.0,829,5,0\n46,5.4,22.2,801,25,0\n23,5.1,17.5,584,2,1\n49,15.1,4.9,628,14,1\n34,12.1,28.8,656,13,0\n40,7.0,28.7,847,17,0\n58,6.1,13.9,695,1,1\n27,24.0,15.8,841,6,0\n32,12.4,18.4,801,8,0\n44,23.6,18.2,680,8,0\n35,,21.4,633,14,1\n35,19.1,28.1,810,14,0\n34,4.4,29.1,689,13,1\n27,16.4,19.0,556,2,1\n29,16.3,12.7,685,8,0\n24,14.6,3.9,617,3,1\n39,6.3,16.0,640,18,1\n27,10.1,6.4,840,6,0\n52,21.2,16.4,780,23,0\n24,5.5,26.7,746,3,0\n47,18.2,21.3,686,7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows after cleaning: 178\nC 0.01: validation F1 0.92\nC 0.1: validation F1 0.92\nC 1: validation F1 0.92\nC 10: validation F1 0.87\nbest C: 0.01\ntest precision: 0.62\ntest recall: 1.00\ntest F1: 0.77\ntest AUC: 0.95\nsupport vectors: 93",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n30,24.4,15.0,592,9,0\n44,4.0,22.6,813,23,0\n26,16.8,26.9,654,5,0\n44,15.9,17.9,806,7,0\n57,12.7,10.3,739,22,0\n31,16.1,24.0,822,10,0\n22,13.1,1.2,800,1,0\n24,18.8,29.4,641,3,0\n25,13.4,25.8,758,3,0\n41,22.0,14.0,833,8,0\n23,13.0,25.8,651,2,0\n27,5.2,7.4,649,6,1\n55,24.3,20.6,766,14,0\n35,15.0,23.4,589,6,1\n53,24.5,26.8,770,6,0\n32,9.9,27.8,577,11,1\n40,20.9,12.2,685,19,0\n54,14.9,25.0,607,10,1\n25,21.5,4.3,588,4,0\n49,18.4,13.4,782,26,0\n33,7.2,17.8,838,12,0\n37,23.0,19.3,736,16,0\n39,6.6,8.5,661,4,1\n35,8.4,18.8,642,5,1\n26,20.2,23.9,661,4,0\n45,13.8,13.3,676,24,0\n41,,18.1,693,20,0\n42,3.7,2.8,575,10,1\n27,19.2,3.4,724,6,0\n26,23.8,24.2,664,5,0\n42,19.7,5.9,589,7,0\n42,21.6,20.9,782,19,0\n37,6.1,27.8,579,6,1\n39,10.1,24.5,823,18,0\n56,7.3,19.6,685,2,0\n47,11.2,24.5,811,9,0\n47,13.4,16.4,628,26,1\n27,8.2,14.1,551,6,1\n33,15.5,25.8,622,12,0\n38,24.3,24.2,621,17,0\n52,15.0,12.8,782,24,0\n22,14.4,18.9,778,1,0\n25,22.1,14.7,693,4,0\n51,18.7,26.4,700,24,0\n30,5.2,4.8,601,9,1\n48,17.4,12.0,677,9,0\n35,8.4,28.4,615,14,1\n52,9.8,15.4,724,11,0\n32,10.4,17.1,685,11,0\n46,11.4,24.7,708,7,0\n25,21.5,4.3,588,4,0\n38,8.4,14.3,691,17,1\n31,8.5,18.2,734,7,0\n29,17.8,22.6,657,8,0\n26,22.2,10.6,820,5,0\n38,8.2,20.8,557,12,1\n51,7.1,13.4,816,7,0\n27,4.7,27.1,811,6,0\n56,21.2,1.4,593,15,0\n45,20.9,9.5,756,7,0\n31,18.3,23.9,769,10,0\n22,4.7,21.2,577,1,1\n55,24.5,16.7,769,23,0\n24,6.6,19.6,634,3,1\n33,4.7,4.7,796,12,0\n48,21.4,18.4,847,3,0\n56,3.8,7.9,639,22,1\n40,19.1,22.6,850,17,0\n27,10.3,1.2,806,6,0\n39,7.2,23.6,572,18,1\n41,16.5,19.7,569,20,0\n44,14.4,12.8,682,23,0\n48,13.7,9.5,847,2,0\n29,16.6,4.1,733,8,0\n40,20.9,12.2,685,19,0\n22,8.3,20.1,615,1,1\n49,12.3,24.0,620,17,1\n44,7.9,17.7,706,13,1\n30,3.5,12.9,653,9,1\n36,6.5,17.4,676,15,0\n53,4.7,28.0,727,30,0\n56,14.2,18.3,579,30,1\n45,14.5,19.4,711,9,0\n41,6.2,3.0,605,20,1\n25,22.3,23.6,823,4,0\n25,13.5,17.7,693,4,1\n54,12.6,4.2,655,13,0\n37,23.0,24.8,829,0,0\n35,17.0,28.6,688,14,0\n45,17.6,24.5,809,17,0\n47,7.5,16.5,805,22,0\n58,20.5,10.9,559,17,1\n27,8.1,11.3,780,6,0\n56,16.4,7.5,708,7,0\n42,15.3,11.3,736,21,0\n43,4.4,29.2,667,18,1\n38,23.9,2.9,707,17,0\n38,9.8,9.3,688,17,0\n30,5.0,2.0,821,9,0\n39,24.5,11.5,720,1,0\n35,22.2,29.1,799,14,0\n33,19.0,30.0,682,12,0\n24,10.3,20.6,762,3,0\n48,15.4,26.5,682,26,0\n25,19.1,28.5,753,4,0\n44,20.3,23.8,565,1,1\n28,10.3,25.0,747,7,0\n53,18.5,1.2,564,28,0\n43,7.3,22.4,650,22,0\n30,14.0,26.7,792,0,0\n46,12.7,15.4,613,18,1\n53,20.6,15.1,734,9,0\n36,18.0,27.2,785,9,0\n58,4.7,14.4,663,6,1\n45,8.1,26.3,820,0,0\n56,14.4,7.3,683,6,0\n32,7.7,16.4,736,11,0\n38,17.0,13.1,614,11,1\n49,19.6,26.1,566,0,0\n28,18.6,1.1,654,1,0\n23,3.1,7.1,708,2,1\n45,21.5,27.1,813,24,0\n51,20.8,24.7,827,29,0\n47,11.2,24.5,811,9,0\n49,8.8,24.3,764,28,0\n34,15.9,2.2,663,9,0\n36,14.0,11.6,638,15,1\n48,21.4,2.2,659,17,0\n52,3.6,1.5,771,11,0\n45,8.9,16.2,557,15,1\n29,22.6,28.1,577,3,1\n56,11.8,20.5,746,12,0\n57,21.7,26.8,593,7,1\n58,7.4,15.8,725,25,0\n49,21.1,18.5,577,17,0\n58,14.2,13.7,585,22,1\n32,4.6,3.7,586,6,1\n27,6.9,4.2,680,5,0\n22,,18.4,767,1,0\n22,14.7,26.8,713,1,0\n44,13.7,12.5,657,23,1\n44,13.3,9.2,747,23,0\n37,4.1,24.0,577,16,1\n44,24.0,1.1,663,9,0\n32,7.7,16.4,736,11,0\n49,7.7,26.3,595,28,1\n46,13.2,2.2,560,24,1\n52,15.0,12.8,782,24,0\n36,21.2,27.2,665,15,0\n48,14.4,19.5,570,14,1\n44,19.6,6.4,837,18,0\n33,13.7,24.5,600,12,1\n47,24.3,13.9,573,4,1\n55,3.3,2.2,627,10,1\n28,5.6,15.3,760,7,0\n31,16.8,24.5,721,10,0\n44,22.6,25.8,592,23,0\n39,20.3,17.0,838,9,0\n58,7.9,8.9,752,29,0\n42,23.2,12.2,742,2,0\n24,5.7,15.5,673,1,1\n41,6.4,18.5,613,20,1\n25,5.0,13.0,711,0,0\n27,13.5,11.9,776,6,0\n40,16.2,1.9,773,19,0\n31,12.8,21.1,822,10,0\n33,20.6,4.0,828,5,0\n57,4.3,16.0,826,10,0\n24,13.0,6.8,652,3,0\n44,8.7,21.7,747,23,0\n50,6.0,11.3,841,13,0\n27,5.6,16.0,589,6,1\n29,17.4,3.2,651,4,0\n39,9.9,7.5,628,18,1\n54,14.9,4.2,672,5,0\n44,18.0,20.3,586,1,1\n57,15.3,6.9,662,28,0\n46,5.9,20.2,669,1,1\n26,9.8,8.4,755,5,0\n48,22.9,26.8,701,17,0\n28,18.4,24.8,762,7,0\n30,18.2,10.5,829,9,0\n40,12.1,9.2,768,7,0\n48,17.0,7.8,813,9,0\n23,24.6,5.4,793,2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows after cleaning: 127\nC 0.01: validation F1 0.70\nC 0.1: validation F1 0.82\nC 1: validation F1 0.80\nC 10: validation F1 0.86\nbest C: 10\ntest precision: 0.71\ntest recall: 0.71\ntest F1: 0.71\ntest AUC: 0.95\nsupport vectors: 12",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n57,9.1,4.6,784,19,0\n44,17.2,5.0,767,23,0\n37,5.1,14.8,707,16,0\n50,19.7,6.1,812,16,0\n35,13.5,5.1,763,14,0\n42,7.1,25.3,703,12,1\n37,13.7,27.0,724,16,0\n26,12.2,13.9,564,1,1\n27,10.4,16.1,579,6,1\n29,10.3,18.1,770,5,0\n49,,19.8,633,8,0\n41,17.2,19.9,684,20,0\n40,23.5,16.2,711,18,0\n52,19.8,2.2,764,14,0\n50,22.4,5.0,733,29,0\n31,12.4,16.5,553,4,1\n48,6.9,26.0,776,27,0\n34,16.8,25.4,581,13,1\n36,20.6,12.2,647,14,0\n52,15.7,19.8,558,2,1\n23,12.3,18.2,770,2,0\n26,16.0,5.0,575,5,1\n32,17.7,1.8,818,11,0\n27,12.0,14.7,763,6,0\n47,23.1,26.5,663,2,0\n54,16.7,16.5,844,27,0\n42,7.1,25.3,703,12,1\n50,16.4,5.7,654,22,0\n28,12.6,16.2,673,7,0\n45,13.1,16.6,776,19,0\n46,18.2,22.5,723,0,0\n54,17.0,11.1,694,9,0\n25,3.0,13.0,641,4,1\n41,23.2,14.6,658,19,0\n24,13.5,16.3,708,3,0\n50,6.8,24.3,612,19,1\n54,18.4,9.6,578,23,1\n29,11.2,24.8,764,8,0\n32,15.5,13.0,616,4,1\n56,11.6,5.9,778,22,0\n53,16.0,11.7,601,28,0\n37,17.7,4.4,616,16,1\n53,7.4,22.0,559,10,1\n34,24.6,4.0,694,13,0\n30,14.8,13.9,815,9,0\n45,7.3,22.6,599,1,1\n33,7.7,14.7,663,12,1\n48,13.6,18.8,752,7,0\n38,18.6,25.5,793,14,0\n39,7.2,4.9,812,1,0\n52,11.7,13.5,812,0,0\n58,12.3,19.1,749,27,0\n37,10.4,10.8,713,9,0\n39,5.5,5.8,644,13,1\n49,17.0,17.3,720,5,0\n27,10.4,26.9,733,6,0\n50,8.7,13.4,823,21,0\n57,7.5,2.0,838,7,0\n47,13.7,14.7,800,23,0\n26,19.1,6.6,658,5,1\n35,22.4,13.8,595,4,0\n29,20.8,26.3,643,8,0\n24,4.8,24.3,615,1,1\n22,18.9,13.4,741,1,0\n44,16.4,22.3,673,20,0\n34,5.3,1.4,659,13,0\n53,18.8,4.9,755,21,0\n27,9.3,27.5,612,6,1\n48,13.6,18.8,752,7,0\n33,5.0,28.3,754,12,0\n32,5.8,1.3,770,9,0\n47,7.9,28.6,757,26,0\n27,6.1,7.7,802,6,0\n25,16.5,26.3,552,3,1\n38,18.7,15.2,649,15,0\n25,23.4,5.5,569,3,0\n38,18.1,5.9,656,5,0\n46,7.7,12.5,571,10,1\n25,22.9,5.6,715,2,0\n43,4.1,23.2,850,22,0\n40,21.1,29.9,820,1,0\n25,22.4,29.8,716,4,0\n44,22.8,12.2,559,12,1\n50,5.9,1.0,699,24,1\n23,14.3,9.6,751,2,0\n40,16.0,20.9,595,19,1\n37,14.2,17.1,671,16,0\n34,6.2,6.3,834,11,0\n52,23.1,16.1,730,4,0\n55,11.3,29.2,835,12,0\n28,22.7,20.0,789,7,0\n44,3.5,18.4,818,3,0\n56,12.9,26.5,553,15,1\n34,11.2,1.4,704,13,0\n58,19.6,7.5,677,12,0\n44,23.0,21.9,812,9,0\n25,24.2,17.2,763,4,0\n35,20.5,15.8,702,10,0\n38,7.5,24.7,829,13,0\n26,20.9,21.8,554,5,0\n25,22.0,4.9,759,4,0\n44,7.2,9.3,759,23,0\n27,15.4,2.3,642,6,1\n54,20.3,4.6,624,11,0\n25,22.4,21.7,739,4,0\n45,11.4,20.5,561,3,1\n58,8.1,26.8,850,25,0\n46,20.4,6.2,694,10,0\n58,23.5,2.9,653,17,0\n35,16.7,21.5,691,14,0\n51,14.7,1.3,656,10,0\n35,14.6,20.6,647,5,0\n48,,18.4,639,22,1\n26,21.4,15.7,801,1,0\n36,19.7,27.8,584,6,0\n53,14.7,3.5,663,16,1\n27,9.8,20.8,734,6,0\n23,6.3,10.9,834,2,0\n37,10.5,26.3,561,16,1\n34,13.8,13.3,785,13,0\n22,14.7,7.1,706,1,0\n39,15.8,21.4,838,18,0\n42,17.1,25.2,777,5,0\n51,3.1,16.8,620,30,1\n31,,30.0,753,10,0\n37,5.2,4.7,840,16,0\n53,20.8,19.6,710,21,0\n47,10.1,17.9,583,26,1\n44,22.8,12.2,559,12,1\n32,12.3,12.4,566,7,1\n37,8.3,5.6,569,3,1\n42,11.8,15.5,627,10,1\n29,4.7,19.1,705,3,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows after cleaning: 196\nC 0.01: validation F1 0.71\nC 0.1: validation F1 0.76\nC 1: validation F1 0.76\nC 10: validation F1 0.76\nbest C: 0.1\ntest precision: 0.71\ntest recall: 0.92\ntest F1: 0.80\ntest AUC: 0.92\nsupport vectors: 54",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,16.7,26.5,798,8,0\n28,16.6,2.0,683,7,0\n26,7.0,29.0,789,5,0\n52,8.6,9.8,751,7,0\n36,24.4,21.2,699,14,0\n28,6.6,20.1,817,7,0\n28,16.6,2.0,683,7,0\n44,13.5,5.7,775,6,0\n26,20.0,20.1,671,1,0\n42,5.6,25.8,555,21,1\n56,19.8,2.5,558,12,1\n31,3.5,22.9,732,10,1\n49,6.7,16.5,640,13,1\n45,4.9,18.6,795,2,0\n51,4.4,23.2,820,2,0\n31,6.8,21.1,797,10,0\n32,8.6,28.2,588,6,1\n37,5.2,12.8,597,16,1\n30,14.9,12.8,787,9,0\n29,17.8,7.5,763,2,0\n38,23.0,8.0,689,17,0\n37,11.0,12.5,715,7,1\n33,3.6,2.9,695,5,1\n30,17.6,17.6,634,9,0\n27,6.3,17.9,702,4,1\n44,21.6,24.2,587,0,0\n56,17.7,6.7,701,29,0\n35,21.0,13.7,567,14,1\n47,17.6,10.4,700,8,0\n30,23.6,4.9,804,3,0\n32,17.1,4.2,618,11,0\n27,12.1,2.8,702,1,1\n31,20.8,16.6,813,10,0\n45,11.9,14.9,752,19,0\n32,21.5,23.5,624,5,1\n31,23.9,12.6,764,10,0\n49,20.1,24.3,835,10,0\n32,11.5,4.6,657,11,1\n54,8.4,26.9,714,29,0\n51,5.8,6.1,599,21,1\n53,16.4,7.6,580,20,1\n41,24.6,19.0,607,4,0\n56,8.2,18.5,578,14,1\n31,3.5,29.2,642,6,1\n50,13.1,20.5,597,23,1\n29,24.9,10.4,752,8,0\n47,21.0,27.0,699,5,0\n57,5.7,16.8,747,24,0\n55,15.8,24.6,631,0,0\n35,13.7,23.1,831,14,0\n57,22.9,23.9,593,0,0\n52,5.4,11.7,696,27,1\n30,16.0,19.1,755,1,0\n29,10.6,21.0,765,8,0\n34,18.5,4.8,617,4,1\n55,10.9,18.9,580,12,1\n22,7.1,3.1,834,1,0\n27,13.7,13.8,765,6,0\n57,17.4,17.6,625,30,1\n28,20.5,3.6,584,7,1\n41,18.5,8.8,783,6,0\n30,22.2,10.6,838,9,0\n42,23.3,7.0,707,21,0\n32,10.8,10.3,595,9,1\n39,23.7,11.2,675,18,0\n46,12.3,2.6,837,8,0\n53,9.1,28.1,607,26,1\n29,23.4,27.9,767,8,0\n44,6.3,3.0,794,13,1\n24,13.9,30.0,792,3,0\n31,12.7,15.3,826,1,0\n36,13.8,3.0,608,2,1\n52,19.0,20.6,780,6,0\n36,14.9,25.1,838,6,0\n43,15.9,13.3,678,22,0\n36,16.4,24.5,707,15,0\n53,8.8,26.3,744,26,0\n47,9.0,6.8,562,25,1\n50,13.0,23.1,619,17,1\n56,7.0,2.5,789,16,0\n58,6.2,15.0,617,15,1\n22,12.4,20.9,817,1,0\n54,24.1,24.8,574,22,0\n56,20.8,24.6,649,15,0\n33,,26.6,715,10,1\n30,19.8,14.4,656,9,0\n26,16.1,19.3,642,5,0\n49,11.0,1.6,550,6,1\n47,4.7,7.2,826,8,0\n51,5.6,18.7,733,5,1\n31,15.6,16.4,702,10,0\n54,17.8,26.8,595,25,1\n31,7.3,10.8,568,10,1\n57,3.7,22.6,834,11,1\n22,14.6,11.1,734,1,0\n34,18.3,26.0,675,13,0\n36,18.6,28.4,695,15,0\n44,18.8,25.8,847,11,0\n29,14.6,15.3,839,8,0\n41,7.2,15.6,743,19,1\n41,15.8,12.6,640,4,1\n36,21.7,19.6,773,15,0\n42,17.0,8.2,688,0,1\n45,5.3,7.2,685,16,1\n54,8.4,26.9,714,29,0\n28,23.2,24.7,761,7,0\n38,24.7,14.5,578,17,0\n53,19.8,7.3,729,30,0\n45,11.8,3.0,766,24,0\n45,6.9,29.1,823,7,0\n23,3.9,23.3,696,2,1\n45,24.6,7.2,787,15,0\n40,24.0,1.5,703,3,0\n54,14.6,28.2,693,19,0\n46,23.1,11.0,803,5,0\n24,19.3,10.6,806,3,0\n54,14.6,28.2,693,19,0\n51,24.6,3.6,722,12,0\n35,24.7,5.5,609,14,0\n55,4.0,17.2,550,24,1\n50,24.6,26.8,847,2,0\n50,14.9,10.1,601,3,1\n29,10.0,27.1,839,8,0\n26,16.7,16.8,776,5,0\n44,7.2,15.9,772,2,0\n46,8.1,27.3,811,2,0\n22,3.6,3.0,602,1,1\n43,20.7,1.2,607,20,0\n27,3.8,20.1,576,6,1\n38,18.6,21.2,746,17,0\n35,4.0,12.1,676,14,1\n55,,21.6,763,14,0\n39,6.1,29.8,690,2,0\n24,8.2,5.0,819,1,0\n58,12.4,5.2,687,24,0\n43,7.7,20.4,553,7,1\n42,9.8,15.4,825,19,0\n32,15.9,14.8,584,11,0\n46,18.3,4.8,574,25,1\n26,5.8,22.0,568,5,1\n28,22.9,13.7,659,7,0\n30,8.9,23.2,616,9,1\n36,4.0,25.4,607,7,1\n43,11.6,23.2,763,21,0\n42,23.5,22.1,736,21,0\n35,12.7,26.5,787,14,0\n49,14.8,1.5,779,25,0\n35,21.0,13.7,567,14,1\n42,23.2,6.6,646,13,0\n24,3.2,20.9,672,3,1\n29,5.4,14.3,583,7,1\n47,6.7,24.0,735,5,0\n34,16.1,21.0,699,4,0\n45,9.0,13.0,657,11,1\n35,12.6,4.1,794,1,0\n42,20.2,5.5,572,6,0\n22,5.7,12.3,827,1,0\n39,6.9,17.1,571,10,1\n30,15.4,15.1,753,9,0\n27,7.6,20.3,818,3,0\n26,3.0,15.4,794,3,0\n39,10.6,22.4,799,10,0\n23,13.1,7.6,710,2,0\n57,,26.4,786,27,0\n30,11.5,12.8,802,4,0\n48,23.1,13.4,587,1,1\n57,9.8,20.8,838,24,0\n47,3.4,9.9,703,23,0\n48,15.4,16.9,755,23,0\n41,10.4,10.2,581,19,1\n42,,25.9,832,21,0\n25,4.1,25.7,815,4,0\n25,4.1,25.7,815,4,0\n29,3.2,20.0,826,8,0\n38,7.8,27.5,611,12,1\n31,19.7,26.3,774,10,0\n49,3.9,28.9,786,9,0\n31,15.4,22.6,726,10,0\n41,8.6,9.3,846,8,0\n53,19.0,7.0,744,4,0\n53,8.2,7.3,719,0,0\n22,15.4,24.4,669,1,0\n38,8.2,29.4,609,12,1\n42,11.0,10.4,787,21,0\n37,10.6,3.0,846,16,0\n22,19.8,21.9,597,1,1\n52,5.7,1.4,711,20,1\n44,3.8,17.7,673,20,0\n42,3.9,5.3,704,0,0\n38,24.2,14.8,603,17,0\n22,20.1,7.3,700,1,0\n57,4.3,3.8,679,23,1\n49,7.8,26.4,805,23,0\n44,18.0,1.4,784,11,0\n53,4.6,10.9,846,21,0\n24,9.6,20.7,847,3,0\n38,21.7,7.1,672,9,0\n42,16.5,8.2,821,8,0\n47,3.1,10.6,569,0,1\n29,10.0,27.1,839,8,0\n27,18.8,27.1,818,6,0\n22,7.5,25.6,599,0,1\n47,18.1,19.9,809,26,0\n43,19.7,20.3,771,22,0\n32,13.7,15.2,778,11,0\n52,20.4,20.2,775,9,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clean, split three ways, tune C with weights for the rarer defaulters, and report precision, recall, F1 and AUC once on the test rows: best C: 0.1, test precision: 0.83, test recall: 1.00, test F1: 0.91, test AUC: 0.96."
+    },
+    {
+     "test": 1,
+     "why": "Clean, split three ways, tune C with weights for the rarer defaulters, and report precision, recall, F1 and AUC once on the test rows: best C: 10, test precision: 0.67, test recall: 1.00, test F1: 0.80, test AUC: 0.96."
+    },
+    {
+     "test": 2,
+     "why": "Clean, split three ways, tune C with weights for the rarer defaulters, and report precision, recall, F1 and AUC once on the test rows: best C: 1, test precision: 0.92, test recall: 1.00, test F1: 0.96, test AUC: 1.00."
+    }
+   ],
+   "hints": {
+    "idea": "The full workflow (1.7) with the soft-margin SVM: C picked by validation F1, the rarer class weighted, the decision value used for AUC.",
+    "approach": "def make(C): return Pipeline([...SVC(kernel=\"linear\", C=C, class_weight=\"balanced\")]). After choosing, model = make(best_c).fit(X_train, y_train).",
+    "outline": "clean; print; X, y; two splits; loop over C with F1 on validation; print best; pred and scores on test; print precision, recall, F1, AUC; print len(support_)."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop duplicates and missing rows; print the count.",
+     "Split 60/20/20 with stratify.",
+     "Fit a weighted soft-margin SVM for each C on the training rows and print the validation F1.",
+     "Pick the first best C and fit it on the training rows.",
+     "Print the test precision, recall, F1, AUC and the support vector count."
+    ],
+    "why": "Each step keeps the result honest: no copies across the split, C chosen without the test rows, and AUC from the decision value because SVC gives no probabilities by default."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nloans = loans.drop_duplicates().dropna()\nprint(\"rows after cleaning:\", len(loans))\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nX_train, X_rest, y_train, y_rest = train_test_split(X, y, test_size=0.4, random_state=42, stratify=y)\nX_val, X_test, y_val, y_test = train_test_split(X_rest, y_rest, test_size=0.5, random_state=42, stratify=y_rest)\n\n\ndef make(C):\n    return Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"linear\", C=C, class_weight=\"balanced\"))])\n\n\nbest_c, best = None, -1\nfor C in [0.01, 0.1, 1, 10]:\n    model = make(C).fit(X_train, y_train)\n    f = f1_score(y_val, model.predict(X_val))\n    print(f\"C {C}: validation F1 {f:.2f}\")\n    if f > best:\n        best_c, best = C, f\nprint(\"best C:\", best_c)\nmodel = make(best_c).fit(X_train, y_train)\npred = model.predict(X_test)\nprint(f\"test precision: {precision_score(y_test, pred, zero_division=0):.2f}\")\nprint(f\"test recall: {recall_score(y_test, pred):.2f}\")\nprint(f\"test F1: {f1_score(y_test, pred):.2f}\")\nprint(f\"test AUC: {roc_auc_score(y_test, model.decision_function(X_test)):.2f}\")\nprint(\"support vectors:\", len(model.named_steps[\"svm\"].support_))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.svm import SVC\nfrom sklearn.metrics import f1_score, precision_score, recall_score, roc_auc_score\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\n# 1. clean  2. split 60/20/20  3. validation F1 for each C  4. the best C on the test rows\n"
+   },
+   "mistake": {
+    "text": "Reporting the validation F1 of the best C as the model's quality.",
+    "why": "That number was used to choose C, so it is a little too hopeful. Report the test rows, which played no part in any choice."
+   }
+  }
+ ]
+}

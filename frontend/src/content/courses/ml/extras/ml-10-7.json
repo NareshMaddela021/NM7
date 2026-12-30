@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-10-7",
+ "cheatSheet": {
+  "keyPoints": [
+   "Voting combines different kinds of models; it helps only when their mistakes fall on different rows.",
+   "Hard voting: the class most models say. Soft voting: the average predict_proba decides.",
+   "VotingClassifier(list of (name, model), voting=..., weights=...); VotingRegressor averages numbers.",
+   "Stacking: a final model is fit on base predictions for rows the base models did not train on.",
+   "StackingClassifier / StackingRegressor(estimators, final_estimator=a simple model, cv=5); check it against the best single model."
+  ],
+  "syntax": [
+   {
+    "code": "said = np.array([[1, 0, 1], [0, 0, 1]])   # rows: cases, columns: three models\nwinner = (said.sum(axis=1) >= 2).astype(int)\n",
+    "note": "Hard voting by hand for three models: two or more 1s means 1."
+   },
+   {
+    "code": "sure = np.array([[0.7, 0.4, 0.2], [0.6, 0.9, 0.55]])\nchoice = (sure.mean(axis=1) >= 0.5).astype(int)\n",
+    "note": "Soft voting by hand: average each row's probabilities, then compare with 0.5."
+   },
+   {
+    "code": "from sklearn.ensemble import VotingClassifier\n\npanel = VotingClassifier([(\"a\", first), (\"b\", second), (\"c\", third)],\n                         voting=\"soft\", weights=[2, 1, 1])\n",
+    "note": "Each entry is a (name, model) pair; scaling goes inside each model's own Pipeline. weights count a model more."
+   },
+   {
+    "code": "from sklearn.ensemble import StackingRegressor\nfrom sklearn.linear_model import Ridge\n\nstacked = StackingRegressor([(\"a\", first), (\"b\", second)], final_estimator=Ridge(alpha=1.0), cv=5)\n# after fit: stacked.final_estimator_.coef_ shows how much each base model is trusted\n",
+    "note": "cv=5 gives the final model out-of-part predictions for every training row."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Voting with several copies of the same model.",
+    "fix": "Combine different kinds of models (line, neighbours, trees) so their mistakes differ."
+   },
+   {
+    "mistake": "Fitting the stack's final model on predictions for the same rows the base models trained on.",
+    "fix": "Use held-aside rows, or StackingClassifier / StackingRegressor with cv."
+   },
+   {
+    "mistake": "Calling predict_proba on a hard vote.",
+    "fix": "Use voting=\"soft\" when you need probabilities or AUC."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Three models say 1, 0, 1 for a customer. What does hard voting say?",
+   "options": [
+    "0",
+    "1",
+    "0.67"
+   ],
+   "answer": 1,
+   "explain": "Two of the three say 1, so the majority is 1. Hard voting gives a class, not a number."
+  },
+  {
+   "q": "Three models give a customer churn probabilities of 0.6, 0.55 and 0.1. Hard and soft voting (threshold 0.5) give what?",
+   "options": [
+    "Both say 1",
+    "Hard says 0, soft says 1",
+    "Hard says 1, soft says 0",
+    "Both say 0"
+   ],
+   "answer": 2,
+   "explain": "Two models are above 0.5, so the hard vote is 1. The average (0.6 + 0.55 + 0.1) / 3 = 0.417 is below 0.5, so the soft vote is 0: one very sure model outweighs two unsure ones. 10.1 showed the opposite case."
+  },
+  {
+   "q": "When does a voting ensemble help most?",
+   "options": [
+    "When the models are copies of each other",
+    "When the models are about equally good but make mistakes on different rows",
+    "When one model is far better than the rest",
+    "Never: it is always the average"
+   ],
+   "answer": 1,
+   "explain": "The majority can outvote a slip only if the other models are right on that row. Identical models make identical mistakes."
+  },
+  {
+   "q": "In stacking, what does the final model learn from?",
+   "options": [
+    "The base models' predictions for rows they did not train on",
+    "The base models' predictions for their own training rows",
+    "The test rows",
+    "The raw features only"
+   ],
+   "answer": 0,
+   "explain": "Predictions for their own training rows look too good (a tree learns them by heart); StackingClassifier uses cv parts so every prediction is for an unseen row."
+  },
+  {
+   "q": "Which final_estimator is the usual safe choice for StackingClassifier?",
+   "options": [
+    "A deep decision tree",
+    "Another StackingClassifier",
+    "A KNN with k = 1",
+    "A simple LogisticRegression"
+   ],
+   "answer": 3,
+   "explain": "The final model has only a few columns (one per base model); a simple model combines them without overfitting."
+  }
+ ]
+}

@@ -1,0 +1,1125 @@
+{
+ "lesson": "ml-9-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A flowchart drawn upside down: at the top one question about the credit score, two branches below it, more questions, and at the bottom boxes that say default or paid back."
+  },
+  "example": "Asha's loan officer asks: is the credit score 650 or less? If yes, is the loan more than the yearly income? Two questions and the applicant lands in a box that says likely to default.",
+  "name": "Decision tree",
+  "definition": "A model made of yes or no questions (feature <= threshold); each new row follows the answers from the root down to a leaf, and the leaf's majority class is the prediction.",
+  "usedIn": "Loan approval rules at a lending app, churn alarms at a telecom company, UPI fraud rules, crop and fertiliser advice for farmers, and as the building block of random forests and boosting."
+ },
+ "questions": [
+  {
+   "id": "ml-9-1-q1",
+   "display": "9.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One question, two groups",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying, 0 = paid back).\nA tree starts with one yes or no question. The input is one line: a credit score t. Ask every applicant \"is credit_score <= t?\". The yes rows go left, the no rows go right.\nPrint four lines: left rows: <count>, left default share: <share of defaulted in the left group>, right rows: <count>, right default share: <share>. Shares with exactly 2 decimals (f\"{s:.2f}\").",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n51,3.6,5.1,708,9,0\n58,16.2,19.3,818,10,0\n57,7.3,22.7,838,22,0\n38,11.0,1.5,617,3,1\n27,9.6,17.2,630,6,1\n34,17.2,20.1,576,13,1\n30,5.3,21.6,638,9,1\n28,19.0,2.9,721,7,0\n42,10.3,10.2,761,21,0\n25,4.2,17.5,692,4,1\n23,15.2,7.3,551,2,1\n31,8.8,22.7,771,10,0\n43,7.0,11.2,761,22,0\n58,10.1,28.4,568,23,1\n33,22.1,26.0,728,12,0\n28,9.9,7.1,756,7,0\n40,13.8,19.2,741,5,1\n52,16.1,26.9,762,17,0\n38,8.4,23.7,692,9,1\n24,4.1,20.8,832,3,1\n47,22.3,10.9,614,19,0\n47,19.6,27.5,645,26,1\n29,13.0,20.6,586,8,1\n35,23.6,28.3,842,14,0\n47,15.8,24.3,763,5,1\n30,16.3,29.2,655,9,1\n52,17.3,3.8,729,22,0\n52,14.0,13.8,597,12,0\n29,10.0,11.1,565,8,0\n56,8.1,8.3,801,9,0\n"
+   },
+   "tests": [
+    {
+     "in": "680\n",
+     "out": "left rows: 12\nleft default share: 0.75\nright rows: 18\nright default share: 0.28",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n51,3.6,5.1,708,9,0\n58,16.2,19.3,818,10,0\n57,7.3,22.7,838,22,0\n38,11.0,1.5,617,3,1\n27,9.6,17.2,630,6,1\n34,17.2,20.1,576,13,1\n30,5.3,21.6,638,9,1\n28,19.0,2.9,721,7,0\n42,10.3,10.2,761,21,0\n25,4.2,17.5,692,4,1\n23,15.2,7.3,551,2,1\n31,8.8,22.7,771,10,0\n43,7.0,11.2,761,22,0\n58,10.1,28.4,568,23,1\n33,22.1,26.0,728,12,0\n28,9.9,7.1,756,7,0\n40,13.8,19.2,741,5,1\n52,16.1,26.9,762,17,0\n38,8.4,23.7,692,9,1\n24,4.1,20.8,832,3,1\n47,22.3,10.9,614,19,0\n47,19.6,27.5,645,26,1\n29,13.0,20.6,586,8,1\n35,23.6,28.3,842,14,0\n47,15.8,24.3,763,5,1\n30,16.3,29.2,655,9,1\n52,17.3,3.8,729,22,0\n52,14.0,13.8,597,12,0\n29,10.0,11.1,565,8,0\n56,8.1,8.3,801,9,0\n"
+     }
+    },
+    {
+     "in": "720\n",
+     "out": "left rows: 15\nleft default share: 0.73\nright rows: 15\nright default share: 0.20",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n51,3.6,5.1,708,9,0\n58,16.2,19.3,818,10,0\n57,7.3,22.7,838,22,0\n38,11.0,1.5,617,3,1\n27,9.6,17.2,630,6,1\n34,17.2,20.1,576,13,1\n30,5.3,21.6,638,9,1\n28,19.0,2.9,721,7,0\n42,10.3,10.2,761,21,0\n25,4.2,17.5,692,4,1\n23,15.2,7.3,551,2,1\n31,8.8,22.7,771,10,0\n43,7.0,11.2,761,22,0\n58,10.1,28.4,568,23,1\n33,22.1,26.0,728,12,0\n28,9.9,7.1,756,7,0\n40,13.8,19.2,741,5,1\n52,16.1,26.9,762,17,0\n38,8.4,23.7,692,9,1\n24,4.1,20.8,832,3,1\n47,22.3,10.9,614,19,0\n47,19.6,27.5,645,26,1\n29,13.0,20.6,586,8,1\n35,23.6,28.3,842,14,0\n47,15.8,24.3,763,5,1\n30,16.3,29.2,655,9,1\n52,17.3,3.8,729,22,0\n52,14.0,13.8,597,12,0\n29,10.0,11.1,565,8,0\n56,8.1,8.3,801,9,0\n"
+     }
+    },
+    {
+     "in": "650\n",
+     "out": "left rows: 18\nleft default share: 0.89\nright rows: 22\nright default share: 0.36",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,19.7,9.8,710,0,1\n41,16.0,21.9,607,20,1\n24,9.1,15.2,823,3,0\n47,13.6,10.1,620,22,1\n44,6.4,5.2,701,0,0\n31,21.7,3.3,600,10,0\n56,15.4,8.5,840,4,0\n54,8.3,5.4,649,7,1\n35,14.4,3.4,593,3,1\n57,9.7,2.8,710,16,0\n32,21.7,26.0,597,11,0\n38,8.7,12.1,846,9,0\n55,21.8,13.4,709,15,0\n48,19.0,28.6,757,13,1\n42,10.0,18.9,618,21,1\n52,10.2,1.6,629,23,1\n31,18.0,15.7,664,10,0\n48,19.7,10.2,756,11,0\n26,16.8,12.9,822,5,0\n36,21.6,11.3,601,15,1\n32,18.8,28.2,607,11,1\n24,3.8,14.3,641,3,1\n40,10.8,7.8,576,10,1\n31,3.8,7.8,710,0,1\n58,7.9,13.5,837,24,0\n56,10.6,27.5,665,2,1\n38,3.4,18.3,617,4,1\n22,22.7,21.9,699,1,0\n37,22.2,19.4,711,16,1\n30,4.0,16.2,819,3,1\n30,3.6,11.9,707,9,1\n29,14.0,6.6,621,8,1\n44,10.3,16.7,832,23,0\n45,19.6,9.1,850,11,0\n52,7.2,6.2,583,7,1\n23,22.9,23.4,657,2,1\n53,16.5,5.2,813,6,0\n58,4.0,27.0,593,22,1\n44,15.9,13.1,626,21,1\n56,10.0,12.5,558,11,1\n"
+     }
+    },
+    {
+     "in": "700\n",
+     "out": "left rows: 18\nleft default share: 0.72\nright rows: 7\nright default share: 0.29",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n44,15.8,11.7,679,1,1\n22,16.7,20.3,644,1,1\n44,3.3,2.6,775,22,0\n31,5.3,29.9,664,10,1\n47,5.2,21.5,627,6,1\n32,16.9,17.8,755,11,0\n37,17.0,3.7,691,16,1\n29,19.0,20.8,578,8,1\n37,7.3,14.4,615,16,1\n44,17.4,5.5,581,18,0\n27,20.9,23.5,632,6,0\n51,12.2,13.9,596,19,1\n26,11.8,9.2,743,5,1\n46,12.3,13.8,755,16,1\n28,18.6,16.3,597,4,1\n46,9.0,8.8,691,3,1\n40,20.9,22.8,620,19,0\n52,4.9,26.7,594,11,1\n41,7.0,18.7,742,18,0\n51,25.0,19.8,668,28,0\n48,5.7,26.1,593,9,1\n38,19.4,6.1,640,17,0\n40,23.1,27.2,764,3,0\n28,9.1,26.0,674,6,1\n33,16.6,24.3,750,4,0\n"
+     }
+    },
+    {
+     "in": "760\n",
+     "out": "left rows: 31\nleft default share: 0.52\nright rows: 19\nright default share: 0.16",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,4.5,10.5,783,16,0\n25,8.5,3.6,753,4,0\n26,14.3,20.4,783,0,1\n34,6.9,17.5,813,13,0\n45,5.2,25.5,715,16,1\n57,17.2,20.7,676,2,0\n54,10.3,22.5,815,23,1\n49,16.4,28.4,632,8,1\n29,19.5,27.1,740,4,0\n54,12.3,8.4,824,13,0\n39,10.3,27.9,769,18,0\n34,21.0,21.6,796,4,0\n28,7.7,21.0,791,7,0\n45,21.8,28.5,752,5,0\n30,10.9,3.9,551,6,1\n38,19.3,26.9,580,6,1\n51,21.8,18.2,805,25,0\n50,8.9,8.3,574,10,1\n43,15.7,8.6,805,17,0\n34,23.3,18.4,748,13,0\n43,22.3,25.2,647,8,0\n36,19.0,12.1,679,15,1\n35,5.2,9.2,654,14,0\n45,16.6,19.5,781,5,0\n29,5.6,11.9,700,1,1\n37,13.9,29.1,736,11,0\n27,15.6,26.8,668,3,1\n29,5.3,20.3,640,5,1\n49,5.9,28.5,782,7,1\n23,9.9,21.3,839,2,0\n57,12.1,15.6,744,13,0\n54,22.9,20.2,628,25,1\n41,10.1,23.2,715,11,1\n55,21.7,12.5,816,18,0\n41,16.0,2.6,764,20,0\n45,19.8,7.5,601,12,0\n26,5.4,5.5,745,5,0\n35,8.0,24.1,683,7,1\n47,6.8,25.6,574,1,1\n46,25.0,6.7,691,25,0\n50,3.6,26.1,728,16,1\n58,21.1,16.9,796,25,0\n34,23.2,1.2,748,10,0\n50,7.2,22.1,761,6,0\n38,7.0,14.0,716,7,1\n34,24.4,1.1,664,13,0\n23,7.4,6.3,790,2,0\n46,11.2,14.0,758,12,0\n44,16.4,24.5,591,23,1\n34,17.8,21.7,843,13,0\n"
+     }
+    },
+    {
+     "in": "610\n",
+     "out": "left rows: 3\nleft default share: 1.00\nright rows: 33\nright default share: 0.33",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,6.3,5.5,827,1,0\n31,6.1,2.1,745,10,1\n57,24.7,3.2,716,20,0\n55,3.3,12.5,800,0,1\n47,7.7,28.4,559,25,1\n41,17.3,12.7,813,8,0\n28,11.4,7.5,815,1,0\n57,9.7,20.1,689,3,0\n43,14.5,28.5,729,8,0\n36,9.0,29.0,764,15,1\n51,3.3,13.4,741,28,1\n26,18.5,15.1,730,5,0\n42,17.4,27.7,822,21,0\n48,11.4,20.1,745,10,0\n32,14.3,9.2,627,11,0\n23,11.9,13.3,812,2,0\n38,17.5,4.6,658,7,0\n33,14.6,1.0,619,12,0\n44,5.0,3.1,617,0,1\n49,21.0,22.7,735,10,0\n57,6.4,19.7,728,23,0\n36,3.5,2.1,789,15,0\n25,16.9,15.7,589,4,1\n28,14.6,18.1,836,7,1\n51,17.4,15.0,725,25,0\n30,10.8,25.2,634,5,1\n49,10.4,18.6,710,22,1\n30,10.2,29.1,672,9,1\n53,23.0,6.9,748,7,0\n31,13.7,4.8,565,6,1\n56,6.2,3.8,772,6,0\n44,21.4,11.6,698,6,0\n33,14.2,17.4,658,12,1\n44,20.8,7.0,667,16,0\n58,3.0,23.7,725,22,1\n44,11.7,27.1,848,23,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The mask credit_score <= t cuts the rows in two; low scores default more, so the left share is usually higher: left rows: 12, left default share: 0.75, right rows: 18, right default share: 0.28."
+    },
+    {
+     "test": 1,
+     "why": "The mask credit_score <= t cuts the rows in two; low scores default more, so the left share is usually higher: left rows: 15, left default share: 0.73, right rows: 15, right default share: 0.20."
+    },
+    {
+     "test": 2,
+     "why": "The mask credit_score <= t cuts the rows in two; low scores default more, so the left share is usually higher: left rows: 18, left default share: 0.89, right rows: 22, right default share: 0.36."
+    }
+   ],
+   "hints": {
+    "idea": "A question is a True/False mask. The default share of a group is the mean of its 0/1 defaulted column.",
+    "approach": "yes = loans[\"credit_score\"] <= t. left = loans[yes], right = loans[~yes]. len() counts rows; [\"defaulted\"].mean() gives the share.",
+    "outline": "yes = ...; left, right = loans[yes], loans[~yes]; print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read t.",
+     "Make the mask credit_score <= t.",
+     "Split the rows with the mask and with ~mask.",
+     "Count each group and take the mean of defaulted.",
+     "Print the four lines."
+    ],
+    "why": "Every node of a decision tree does exactly this: one question on one feature, rows with yes go left and rows with no go right. A good question makes the two groups as different as possible. One pass over the rows: O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nt = int(input())\nyes = loans[\"credit_score\"] <= t\nleft = loans[yes]\nright = loans[~yes]\nprint(\"left rows:\", len(left))\nprint(f\"left default share: {left['defaulted'].mean():.2f}\")\nprint(\"right rows:\", len(right))\nprint(f\"right default share: {right['defaulted'].mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nt = int(input())\n# split the applicants with credit_score <= t and describe both groups\n"
+   },
+   "mistake": {
+    "text": "Using < instead of <=.",
+    "why": "A tree's question is always feature <= threshold. With < an applicant whose score equals t goes to the wrong side."
+   }
+  },
+  {
+   "id": "ml-9-1-q2",
+   "display": "9.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Each side votes",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed).\nThe input is one line: a number of months t. Split the customers with the question tenure_months <= t (yes goes left). Each side predicts its most common churned value (the majority vote of its rows). A customer is a mistake when the side's prediction is not their churned value.\nPrint three lines: left predicts: <0 or 1>, right predicts: <0 or 1>, mistakes: <count over both sides>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n71,239,58,0,prepaid,0\n9,599,31,0,postpaid,1\n42,169,51,2,prepaid,0\n11,659,36,1,postpaid,1\n48,1079,31,1,prepaid,0\n68,489,13,0,prepaid,0\n20,519,2,0,prepaid,1\n60,379,11,2,prepaid,0\n50,949,2,1,postpaid,0\n36,219,14,2,prepaid,1\n38,299,51,0,postpaid,0\n63,489,52,0,prepaid,0\n35,419,60,1,postpaid,0\n65,379,19,2,postpaid,0\n32,259,29,0,postpaid,0\n63,509,6,0,prepaid,0\n52,999,47,0,prepaid,0\n2,1109,23,3,prepaid,1\n60,859,7,0,postpaid,0\n40,179,28,0,prepaid,0\n53,1179,48,2,postpaid,1\n43,559,60,2,postpaid,1\n28,639,31,0,prepaid,1\n45,1179,12,3,postpaid,1\n68,389,40,0,prepaid,0\n41,769,26,1,prepaid,0\n22,239,42,1,prepaid,0\n2,1019,25,1,postpaid,1\n43,629,10,1,postpaid,0\n23,699,15,1,postpaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "12\n",
+     "out": "left predicts: 1\nright predicts: 0\nmistakes: 7",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n71,239,58,0,prepaid,0\n9,599,31,0,postpaid,1\n42,169,51,2,prepaid,0\n11,659,36,1,postpaid,1\n48,1079,31,1,prepaid,0\n68,489,13,0,prepaid,0\n20,519,2,0,prepaid,1\n60,379,11,2,prepaid,0\n50,949,2,1,postpaid,0\n36,219,14,2,prepaid,1\n38,299,51,0,postpaid,0\n63,489,52,0,prepaid,0\n35,419,60,1,postpaid,0\n65,379,19,2,postpaid,0\n32,259,29,0,postpaid,0\n63,509,6,0,prepaid,0\n52,999,47,0,prepaid,0\n2,1109,23,3,prepaid,1\n60,859,7,0,postpaid,0\n40,179,28,0,prepaid,0\n53,1179,48,2,postpaid,1\n43,559,60,2,postpaid,1\n28,639,31,0,prepaid,1\n45,1179,12,3,postpaid,1\n68,389,40,0,prepaid,0\n41,769,26,1,prepaid,0\n22,239,42,1,prepaid,0\n2,1019,25,1,postpaid,1\n43,629,10,1,postpaid,0\n23,699,15,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "30\n",
+     "out": "left predicts: 1\nright predicts: 0\nmistakes: 5",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n71,239,58,0,prepaid,0\n9,599,31,0,postpaid,1\n42,169,51,2,prepaid,0\n11,659,36,1,postpaid,1\n48,1079,31,1,prepaid,0\n68,489,13,0,prepaid,0\n20,519,2,0,prepaid,1\n60,379,11,2,prepaid,0\n50,949,2,1,postpaid,0\n36,219,14,2,prepaid,1\n38,299,51,0,postpaid,0\n63,489,52,0,prepaid,0\n35,419,60,1,postpaid,0\n65,379,19,2,postpaid,0\n32,259,29,0,postpaid,0\n63,509,6,0,prepaid,0\n52,999,47,0,prepaid,0\n2,1109,23,3,prepaid,1\n60,859,7,0,postpaid,0\n40,179,28,0,prepaid,0\n53,1179,48,2,postpaid,1\n43,559,60,2,postpaid,1\n28,639,31,0,prepaid,1\n45,1179,12,3,postpaid,1\n68,389,40,0,prepaid,0\n41,769,26,1,prepaid,0\n22,239,42,1,prepaid,0\n2,1019,25,1,postpaid,1\n43,629,10,1,postpaid,0\n23,699,15,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "20\n",
+     "out": "left predicts: 1\nright predicts: 0\nmistakes: 8",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n69,1019,37,2,postpaid,0\n10,899,39,0,postpaid,0\n12,1059,54,0,postpaid,0\n23,529,2,0,postpaid,0\n72,1169,1,1,postpaid,0\n42,799,49,2,prepaid,0\n66,569,37,2,prepaid,0\n52,349,18,1,prepaid,0\n2,679,54,2,prepaid,1\n24,289,27,0,prepaid,0\n9,339,11,0,prepaid,1\n59,889,39,1,prepaid,1\n22,779,7,0,prepaid,0\n20,689,25,2,prepaid,1\n8,989,13,0,prepaid,1\n4,789,31,1,prepaid,1\n12,629,28,1,postpaid,1\n62,1129,8,1,prepaid,0\n11,1169,49,0,prepaid,1\n54,1149,13,0,prepaid,0\n52,1079,52,2,postpaid,1\n72,1149,43,1,postpaid,0\n5,399,59,2,prepaid,1\n38,729,59,1,postpaid,1\n20,579,4,0,prepaid,0\n59,1099,43,0,prepaid,0\n31,269,19,2,prepaid,0\n13,1009,52,2,postpaid,1\n37,239,59,1,prepaid,1\n58,259,31,1,prepaid,0\n56,339,17,1,prepaid,0\n47,269,47,1,prepaid,0\n34,339,21,1,prepaid,1\n15,969,18,0,prepaid,1\n67,889,38,0,postpaid,0\n58,529,17,0,prepaid,0\n8,499,59,0,prepaid,1\n11,689,41,2,postpaid,1\n45,759,6,2,postpaid,0\n4,789,10,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "left predicts: 1\nright predicts: 0\nmistakes: 9",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n47,779,36,0,postpaid,0\n49,649,31,1,prepaid,0\n26,1089,28,0,postpaid,1\n19,389,10,1,prepaid,0\n18,589,29,1,postpaid,1\n50,1109,23,1,prepaid,0\n27,429,40,1,postpaid,1\n13,539,58,1,postpaid,0\n7,319,17,1,prepaid,1\n31,1099,31,3,postpaid,1\n21,609,49,0,postpaid,0\n27,329,38,0,prepaid,1\n59,429,21,0,prepaid,0\n42,889,7,0,postpaid,0\n6,869,4,1,postpaid,1\n29,639,50,2,prepaid,1\n42,989,1,1,prepaid,0\n39,829,55,0,prepaid,0\n5,189,5,0,postpaid,1\n12,1049,14,1,prepaid,1\n16,1009,8,0,prepaid,0\n66,1019,28,0,prepaid,0\n15,959,13,1,postpaid,1\n65,249,28,0,postpaid,0\n2,849,35,1,postpaid,1\n26,1119,31,0,prepaid,0\n53,279,49,3,postpaid,1\n63,459,9,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "24\n",
+     "out": "left predicts: 1\nright predicts: 0\nmistakes: 13",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n2,739,12,0,prepaid,1\n46,679,12,1,postpaid,0\n26,759,32,2,prepaid,1\n2,479,14,0,postpaid,1\n21,1179,8,3,prepaid,1\n51,619,22,0,postpaid,0\n2,559,2,2,prepaid,1\n56,519,34,0,prepaid,0\n66,149,12,0,prepaid,0\n25,1119,15,1,postpaid,0\n5,839,1,1,postpaid,1\n13,979,25,1,postpaid,1\n49,839,21,0,postpaid,0\n20,779,47,1,prepaid,1\n8,389,51,1,prepaid,1\n39,1179,29,0,postpaid,1\n1,729,35,0,prepaid,0\n42,719,40,1,postpaid,1\n1,419,14,2,postpaid,1\n39,379,8,0,prepaid,0\n5,979,16,0,prepaid,1\n1,549,38,0,prepaid,1\n5,1069,10,1,postpaid,1\n4,1189,23,0,postpaid,1\n48,359,6,2,postpaid,1\n54,789,47,0,postpaid,0\n1,399,6,0,prepaid,0\n16,529,36,1,prepaid,1\n66,1069,50,0,prepaid,0\n70,819,51,0,postpaid,0\n56,579,23,0,prepaid,0\n61,849,9,0,prepaid,0\n32,809,49,3,postpaid,1\n67,1059,21,0,prepaid,1\n61,989,4,2,prepaid,1\n57,449,11,1,prepaid,1\n20,819,53,1,prepaid,1\n66,649,20,1,prepaid,0\n50,989,27,0,prepaid,0\n30,599,47,1,prepaid,0\n24,969,22,0,postpaid,1\n10,539,49,0,postpaid,0\n51,619,2,0,prepaid,0\n36,569,12,0,prepaid,0\n3,679,27,1,prepaid,1\n47,649,17,1,prepaid,0\n42,879,6,2,postpaid,1\n70,499,44,3,prepaid,0\n28,989,52,0,postpaid,0\n46,1009,43,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "40\n",
+     "out": "left predicts: 1\nright predicts: 0\nmistakes: 10",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n23,1009,52,1,postpaid,1\n70,1189,40,1,prepaid,0\n61,189,56,3,postpaid,0\n22,759,33,0,prepaid,0\n18,719,24,2,prepaid,1\n55,1019,2,2,prepaid,0\n66,819,56,2,prepaid,1\n32,319,14,0,prepaid,1\n1,1059,17,0,prepaid,1\n64,1139,47,2,prepaid,0\n50,459,50,3,postpaid,1\n69,669,52,2,prepaid,0\n6,429,32,2,postpaid,1\n16,309,18,1,prepaid,1\n64,1149,45,1,prepaid,0\n14,669,26,0,prepaid,0\n53,609,39,1,prepaid,0\n19,1019,31,1,postpaid,0\n62,459,11,0,postpaid,0\n6,419,34,2,postpaid,1\n34,539,50,1,postpaid,0\n8,1069,15,1,prepaid,1\n4,439,45,2,prepaid,0\n29,389,54,2,postpaid,1\n57,669,22,0,prepaid,0\n12,479,18,2,prepaid,1\n44,479,26,1,postpaid,0\n55,739,21,0,postpaid,0\n24,349,18,1,prepaid,1\n2,889,37,2,prepaid,1\n59,879,58,3,postpaid,1\n16,419,6,0,prepaid,0\n63,279,34,1,prepaid,0\n36,469,25,0,prepaid,0\n47,609,45,1,prepaid,0\n5,909,43,0,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "New customers leave more, so the short-tenure side usually votes 1 and the long side 0; the mistakes are the minority on each side: left predicts: 1, right predicts: 0, mistakes: 7."
+    },
+    {
+     "test": 1,
+     "why": "New customers leave more, so the short-tenure side usually votes 1 and the long side 0; the mistakes are the minority on each side: left predicts: 1, right predicts: 0, mistakes: 5."
+    },
+    {
+     "test": 2,
+     "why": "New customers leave more, so the short-tenure side usually votes 1 and the long side 0; the mistakes are the minority on each side: left predicts: 1, right predicts: 0, mistakes: 8."
+    }
+   ],
+   "hints": {
+    "idea": "A leaf predicts the class most of its rows have. Its mistakes are the rows of the other class.",
+    "approach": "For each side, ones = side[\"churned\"].sum(). It predicts 1 if ones > len(side) - ones, else 0. Mistakes on that side: the count of the other class.",
+    "outline": "def vote(side): ...; left, right; p_l, p_r; mistakes = (left.churned != p_l).sum() + (right.churned != p_r).sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read t and split the rows with tenure_months <= t.",
+     "On each side count the 1s and the 0s.",
+     "The bigger count is the side's prediction.",
+     "Count the rows whose churned differs from their side's prediction.",
+     "Print the two predictions and the mistakes."
+    ],
+    "why": "A leaf of a classification tree answers with the majority class of the training rows that reached it. The fewer mistakes a question leaves, the better it separates the classes. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nt = int(input())\nyes = churn[\"tenure_months\"] <= t\nleft = churn[yes]\nright = churn[~yes]\n\n\ndef vote(side):\n    ones = side[\"churned\"].sum()\n    return 1 if ones > len(side) - ones else 0\n\n\np_left = vote(left)\np_right = vote(right)\nwrong = (left[\"churned\"] != p_left).sum() + (right[\"churned\"] != p_right).sum()\nprint(\"left predicts:\", p_left)\nprint(\"right predicts:\", p_right)\nprint(\"mistakes:\", int(wrong))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nt = int(input())\n# split, let each side vote, count the mistakes\n"
+   },
+   "mistake": {
+    "text": "Letting both sides predict the majority class of all the rows.",
+    "why": "Then the question changes nothing. Each side votes with its own rows only; that is the whole point of splitting."
+   }
+  },
+  {
+   "id": "ml-9-1-q3",
+   "display": "9.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A one-question tree",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying, 0 = paid back). Use X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]] and y = defaulted.\nFit DecisionTreeClassifier(max_depth=1, random_state=0) on all the rows: a tree with just one question, a stump. Read the question from the fitted tree: the column is X.columns[model.tree_.feature[0]] and the threshold is model.tree_.threshold[0].\nPrint root question: <column> <= <threshold with exactly 2 decimals>, then training accuracy: <model.score(X, y), exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n34,7.3,15.0,637,13,1\n35,8.1,16.7,769,10,0\n57,14.3,13.3,657,21,1\n49,5.5,5.6,698,21,0\n40,6.2,13.9,729,19,1\n46,4.7,25.2,746,2,1\n54,23.6,11.2,712,17,1\n34,22.7,15.0,583,3,1\n22,12.8,24.7,732,1,0\n53,9.7,6.2,697,16,0\n24,24.2,19.5,809,3,0\n55,8.0,27.3,695,0,1\n22,16.1,16.4,631,1,1\n58,14.8,12.8,835,26,0\n49,11.2,5.9,677,8,0\n37,12.4,24.1,770,16,0\n27,5.3,6.5,653,6,0\n54,4.6,17.9,674,26,1\n35,8.4,4.1,784,7,0\n58,22.7,21.7,791,17,1\n24,13.6,6.3,705,3,0\n35,23.5,14.9,696,14,0\n57,21.6,18.8,820,22,0\n53,5.9,3.4,650,22,0\n53,18.2,20.1,676,13,0\n26,13.9,24.1,796,5,0\n45,7.5,25.9,771,18,0\n35,12.2,16.2,652,14,0\n24,9.7,21.6,693,3,1\n24,9.2,5.3,753,3,0\n53,14.2,25.6,706,3,1\n41,5.9,21.3,777,20,1\n39,20.4,4.3,620,18,0\n52,20.1,29.1,765,16,0\n49,9.9,27.3,659,15,1\n38,9.4,18.6,804,17,0\n39,12.9,28.8,825,4,0\n28,4.7,27.0,584,7,1\n33,5.3,15.8,637,12,1\n35,4.9,22.6,590,14,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "root question: loan_lakh <= 8.85\ntraining accuracy: 0.65",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n34,7.3,15.0,637,13,1\n35,8.1,16.7,769,10,0\n57,14.3,13.3,657,21,1\n49,5.5,5.6,698,21,0\n40,6.2,13.9,729,19,1\n46,4.7,25.2,746,2,1\n54,23.6,11.2,712,17,1\n34,22.7,15.0,583,3,1\n22,12.8,24.7,732,1,0\n53,9.7,6.2,697,16,0\n24,24.2,19.5,809,3,0\n55,8.0,27.3,695,0,1\n22,16.1,16.4,631,1,1\n58,14.8,12.8,835,26,0\n49,11.2,5.9,677,8,0\n37,12.4,24.1,770,16,0\n27,5.3,6.5,653,6,0\n54,4.6,17.9,674,26,1\n35,8.4,4.1,784,7,0\n58,22.7,21.7,791,17,1\n24,13.6,6.3,705,3,0\n35,23.5,14.9,696,14,0\n57,21.6,18.8,820,22,0\n53,5.9,3.4,650,22,0\n53,18.2,20.1,676,13,0\n26,13.9,24.1,796,5,0\n45,7.5,25.9,771,18,0\n35,12.2,16.2,652,14,0\n24,9.7,21.6,693,3,1\n24,9.2,5.3,753,3,0\n53,14.2,25.6,706,3,1\n41,5.9,21.3,777,20,1\n39,20.4,4.3,620,18,0\n52,20.1,29.1,765,16,0\n49,9.9,27.3,659,15,1\n38,9.4,18.6,804,17,0\n39,12.9,28.8,825,4,0\n28,4.7,27.0,584,7,1\n33,5.3,15.8,637,12,1\n35,4.9,22.6,590,14,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root question: credit_score <= 608.50\ntraining accuracy: 0.70",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,22.2,15.9,551,8,1\n31,5.7,6.1,677,10,0\n52,15.0,24.9,698,1,0\n57,14.6,1.3,617,21,0\n44,9.7,7.9,682,16,0\n34,14.0,17.7,792,13,0\n46,14.4,21.1,635,5,1\n38,5.0,26.0,782,17,1\n43,23.0,2.6,610,6,0\n26,12.4,4.4,683,5,1\n31,9.0,6.9,832,10,0\n36,3.1,21.5,738,15,1\n48,5.2,3.2,636,23,0\n54,8.4,9.1,591,7,0\n38,6.3,8.7,607,17,1\n52,23.7,3.0,763,5,0\n26,16.5,5.8,748,5,1\n32,23.5,14.3,799,11,0\n48,16.6,8.8,583,8,1\n57,6.9,12.1,614,14,0\n42,9.2,18.2,572,20,1\n39,3.6,7.6,604,17,1\n44,16.9,21.0,655,3,0\n55,20.8,15.2,791,14,0\n24,20.3,21.3,656,3,1\n41,11.9,19.4,603,20,1\n51,9.0,2.1,809,2,0\n55,14.4,16.5,767,22,1\n35,16.8,27.1,735,14,1\n46,19.9,16.9,703,8,1\n23,9.5,12.6,648,2,0\n35,20.5,26.5,753,3,0\n24,24.7,13.8,617,3,0\n43,7.9,23.1,686,12,1\n24,9.3,18.6,800,3,0\n57,22.1,26.5,641,8,1\n32,12.8,4.1,560,8,1\n26,14.0,28.9,736,4,0\n33,7.5,5.9,818,12,0\n56,3.3,17.6,730,0,1\n54,20.8,1.0,599,30,1\n38,4.3,8.0,764,17,0\n22,5.3,20.6,676,1,1\n53,17.3,10.9,745,8,0\n57,23.2,22.9,715,11,0\n34,23.9,4.9,600,13,0\n37,19.0,22.1,651,15,0\n31,11.6,17.2,810,10,0\n48,9.8,2.6,732,26,0\n42,21.8,15.7,761,21,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root question: credit_score <= 697.50\ntraining accuracy: 0.83",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n26,6.9,3.8,609,5,1\n40,8.8,27.0,618,13,1\n23,19.6,12.7,614,2,1\n42,22.8,2.4,800,8,0\n48,17.1,20.6,827,17,0\n48,6.3,21.7,663,13,1\n26,24.6,28.0,616,5,1\n41,9.9,10.7,565,3,1\n27,11.8,12.9,755,6,0\n54,18.0,23.9,785,3,0\n34,12.8,17.8,839,11,0\n29,18.9,5.3,785,8,0\n26,16.6,13.7,691,1,1\n43,9.8,29.7,567,2,1\n33,15.3,10.4,684,12,1\n23,22.5,14.3,646,2,0\n27,18.1,24.9,781,6,0\n34,20.9,23.8,694,13,1\n35,20.2,22.4,593,10,1\n47,5.9,7.1,624,22,1\n40,13.6,16.4,743,17,0\n28,11.2,13.5,828,7,0\n47,5.3,14.9,767,7,1\n33,21.3,5.3,801,8,0\n54,23.5,29.3,719,12,0\n36,15.9,5.9,620,14,1\n25,16.1,9.4,814,4,0\n25,4.9,3.5,787,4,0\n50,12.1,7.0,671,23,0\n36,8.1,15.4,841,12,0\n51,9.0,11.2,686,16,1\n31,18.7,25.2,701,10,0\n31,9.1,13.0,590,10,0\n57,21.9,1.6,702,0,0\n46,11.5,1.6,611,8,0\n36,15.9,21.6,712,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root question: credit_score <= 717.50\ntraining accuracy: 0.78",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n23,7.7,27.9,665,2,1\n46,22.4,4.1,735,25,0\n23,17.6,1.9,719,1,0\n33,15.1,6.1,674,12,0\n43,6.2,2.2,723,15,0\n44,20.2,21.4,737,10,0\n36,22.7,17.5,816,15,0\n30,14.9,12.7,575,6,1\n22,7.7,13.5,655,1,1\n58,21.8,9.8,599,4,1\n26,5.1,11.8,829,5,0\n44,24.9,6.3,829,15,0\n58,17.8,19.6,781,1,0\n39,7.3,28.2,716,18,1\n29,20.4,18.7,591,8,0\n58,10.7,24.6,649,8,1\n52,13.4,17.7,635,19,0\n45,9.5,16.2,602,6,0\n48,11.6,16.6,635,22,1\n37,7.5,29.3,787,7,1\n43,8.5,11.4,623,21,1\n30,16.3,13.8,685,9,1\n35,17.1,7.5,656,9,0\n25,18.5,13.6,752,4,0\n58,9.5,15.7,730,29,0\n23,16.7,29.9,557,2,1\n48,7.8,6.8,678,26,0\n26,11.5,4.0,758,5,0\n38,8.2,20.9,692,17,1\n42,14.6,13.8,724,12,0\n56,7.9,23.2,746,21,1\n28,12.1,23.3,786,7,0\n38,9.1,2.1,588,17,1\n35,11.4,3.5,587,0,1\n23,19.4,19.3,651,2,0\n55,4.5,11.5,728,16,0\n38,3.5,17.2,675,17,1\n28,10.8,2.4,800,7,0\n25,14.4,16.4,647,4,1\n42,17.5,25.7,615,0,1\n26,5.3,6.4,649,0,1\n53,13.9,29.6,678,8,1\n56,7.8,13.9,848,4,0\n22,23.8,10.5,794,1,0\n58,12.6,9.7,844,15,0\n42,8.1,5.3,650,21,0\n50,4.7,22.3,626,8,1\n50,22.0,14.5,798,11,0\n26,6.6,9.9,627,4,1\n43,5.4,23.5,850,22,1\n28,24.2,23.8,686,7,0\n45,8.1,12.2,779,20,0\n36,17.8,9.5,756,13,0\n56,24.2,22.6,756,23,0\n28,8.7,28.7,754,7,0\n58,10.2,20.8,846,24,0\n43,9.7,5.8,552,22,1\n55,17.4,16.3,596,30,0\n24,9.9,24.5,570,3,1\n46,4.3,16.8,627,5,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root question: loan_lakh <= 12.85\ntraining accuracy: 0.76",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n52,8.2,24.9,813,7,0\n27,13.4,6.1,642,6,0\n25,19.0,7.8,745,4,1\n51,22.8,23.7,696,1,1\n54,12.5,22.0,848,7,0\n42,9.5,1.5,578,21,1\n26,24.5,15.8,667,5,0\n34,6.6,16.3,585,1,1\n24,10.9,26.3,600,3,1\n26,12.1,28.5,637,2,0\n43,19.7,3.5,754,22,0\n35,14.9,13.3,663,7,1\n35,8.6,22.9,647,10,1\n38,3.8,21.6,649,17,1\n50,5.9,7.5,552,22,1\n54,24.0,11.9,735,9,0\n58,3.7,21.5,756,23,1\n32,8.5,7.1,645,6,0\n37,6.8,24.7,617,16,1\n53,23.8,28.7,788,6,1\n24,12.8,25.1,641,3,1\n22,7.1,10.1,814,1,0\n26,9.4,5.6,641,5,1\n26,15.5,22.2,786,5,0\n44,19.6,3.2,792,23,0\n38,3.4,29.3,752,10,1\n25,18.4,26.2,763,4,1\n24,24.0,25.3,740,3,0\n37,8.2,25.2,582,16,1\n43,6.1,10.1,580,14,0\n28,6.9,6.8,599,7,0\n26,9.9,20.0,783,5,0\n30,4.5,10.9,821,9,0\n31,8.4,12.4,724,10,0\n42,9.2,2.4,581,21,0\n23,5.1,17.5,558,2,1\n51,17.2,25.9,621,15,1\n36,24.7,11.4,832,15,0\n52,16.1,17.5,587,15,1\n53,14.9,27.4,707,3,1\n39,23.0,12.0,786,4,0\n41,7.1,24.3,830,11,1\n25,22.1,6.1,762,4,0\n40,22.7,4.1,686,8,0\n24,7.8,14.5,686,3,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root question: credit_score <= 752.50\ntraining accuracy: 0.80",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n38,23.3,6.5,777,17,0\n56,10.7,24.4,754,7,0\n40,15.8,6.9,579,1,1\n47,18.8,26.7,662,23,1\n29,3.7,29.8,691,8,1\n30,14.5,3.2,818,8,0\n45,10.9,23.5,621,22,1\n28,16.1,21.7,719,7,1\n22,13.7,27.9,744,1,0\n57,14.6,24.1,616,24,1\n22,22.9,8.7,632,1,0\n52,12.9,29.4,733,22,0\n50,7.3,17.4,749,4,1\n31,17.1,17.4,768,5,0\n22,3.2,12.0,751,1,1\n55,20.4,24.4,550,7,1\n32,14.3,16.5,621,3,1\n47,6.8,20.7,612,21,1\n38,16.1,24.2,656,17,1\n27,5.4,20.1,580,5,1\n28,9.3,16.9,674,7,1\n45,7.6,13.1,743,13,0\n46,14.1,12.9,771,12,0\n39,7.3,1.8,781,7,0\n33,5.7,4.0,839,1,0\n33,14.6,12.8,767,12,0\n24,7.0,25.5,587,3,1\n48,16.8,6.5,662,0,1\n44,19.9,5.8,687,22,1\n25,22.3,4.2,739,4,0\n33,15.5,21.3,647,5,1\n30,13.5,1.3,619,2,0\n30,16.4,20.6,642,9,1\n26,15.1,4.7,813,5,0\n42,24.6,2.9,677,21,0\n28,5.9,25.1,810,1,1\n53,3.7,5.7,734,12,0\n51,3.9,5.5,638,20,1\n53,5.2,11.9,679,27,0\n22,5.7,11.7,835,0,0\n42,10.6,24.5,692,21,0\n48,23.2,17.8,733,7,1\n28,15.1,5.9,642,4,1\n54,21.9,6.7,572,0,1\n32,21.4,15.2,802,11,0\n53,24.0,25.5,661,26,0\n47,14.8,29.8,747,7,1\n35,13.9,20.1,831,5,0\n53,13.7,29.7,791,2,0\n27,8.4,20.4,688,6,0\n51,17.7,27.2,823,18,0\n29,4.2,20.0,807,7,1\n48,15.8,18.0,846,14,0\n25,17.9,2.1,646,4,1\n46,15.5,23.9,786,0,0\n26,22.4,16.2,584,5,1\n30,20.3,21.6,712,9,1\n53,14.5,3.5,554,3,1\n32,7.3,16.2,565,10,1\n41,20.1,3.3,590,0,1\n31,4.1,5.7,843,10,0\n25,11.1,4.5,757,4,0\n30,9.1,8.9,840,9,0\n56,13.1,3.0,780,27,0\n48,3.4,16.5,744,16,1\n24,5.7,13.7,658,3,1\n38,20.7,21.4,782,17,0\n42,5.7,12.1,727,21,1\n36,11.3,3.5,624,15,1\n46,14.3,7.7,570,21,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "fit tries every column and every threshold and keeps the question that separates defaulters best (9.2 shows how it scores them): root question: loan_lakh <= 8.85, training accuracy: 0.65."
+    },
+    {
+     "test": 1,
+     "why": "fit tries every column and every threshold and keeps the question that separates defaulters best (9.2 shows how it scores them): root question: credit_score <= 608.50, training accuracy: 0.70."
+    },
+    {
+     "test": 2,
+     "why": "fit tries every column and every threshold and keeps the question that separates defaulters best (9.2 shows how it scores them): root question: credit_score <= 697.50, training accuracy: 0.83."
+    }
+   ],
+   "hints": {
+    "idea": "Node 0 is the root. tree_.feature[0] is the column number of its question and tree_.threshold[0] its threshold.",
+    "approach": "model = DecisionTreeClassifier(max_depth=1, random_state=0).fit(X, y). name = X.columns[model.tree_.feature[0]].",
+    "outline": "fit; name; t = model.tree_.threshold[0]; print(f\"root question: {name} <= {t:.2f}\"); print the score."
+   },
+   "tutorial": {
+    "steps": [
+     "Make X and y as given.",
+     "Fit the depth-1 tree.",
+     "Look up the root's column number and threshold in model.tree_.",
+     "Turn the column number into its name with X.columns.",
+     "Print the question and the training accuracy."
+    ],
+    "why": "scikit-learn stores the tree as arrays: tree_.feature, tree_.threshold, tree_.children_left, tree_.children_right, one entry per node. Node 0 is always the root. A stump is the simplest tree; it is often already far better than the baseline."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = DecisionTreeClassifier(max_depth=1, random_state=0)\nmodel.fit(X, y)\nname = X.columns[model.tree_.feature[0]]\nt = model.tree_.threshold[0]\nprint(f\"root question: {name} <= {t:.2f}\")\nprint(f\"training accuracy: {model.score(X, y):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\n# fit a depth-1 tree and print its root question and training accuracy\n"
+   },
+   "mistake": {
+    "text": "Printing model.tree_.feature[0] and calling it the column.",
+    "why": "It is the column's position (0, 1, 2), not its name. Look it up in X.columns."
+   }
+  },
+  {
+   "id": "ml-9-1-q4",
+   "display": "9.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How big did it grow?",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed). Use X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]] and y = churned. The input is one line: a whole number d.\nFit DecisionTreeClassifier(max_depth=d, random_state=0) on all the rows. Print three lines: depth: <model.get_depth()>, leaves: <model.get_n_leaves()>, training accuracy: <model.score(X, y), exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,439,52,1,postpaid,0\n38,959,36,0,prepaid,1\n72,159,40,0,postpaid,0\n5,349,44,2,postpaid,1\n1,849,47,0,postpaid,1\n68,549,3,0,prepaid,0\n58,639,19,0,prepaid,0\n1,779,23,2,postpaid,1\n8,319,6,0,prepaid,1\n23,1079,52,1,postpaid,1\n1,409,52,2,prepaid,1\n43,709,45,0,prepaid,0\n33,979,34,2,prepaid,1\n54,239,58,1,prepaid,1\n15,929,42,0,prepaid,0\n71,1019,23,1,prepaid,1\n30,539,33,0,prepaid,0\n1,549,41,1,prepaid,1\n19,339,8,1,postpaid,1\n14,769,13,0,prepaid,1\n27,1149,49,1,prepaid,0\n18,829,32,1,postpaid,0\n53,1009,55,1,prepaid,1\n57,409,25,0,prepaid,0\n15,369,46,2,prepaid,1\n6,349,58,2,prepaid,1\n18,899,1,2,postpaid,1\n21,339,7,0,prepaid,0\n42,969,57,0,postpaid,0\n49,519,35,0,postpaid,0\n61,1159,23,0,prepaid,0\n15,559,55,1,postpaid,1\n35,799,32,2,postpaid,1\n32,969,6,1,postpaid,1\n35,769,16,1,postpaid,1\n49,869,36,1,prepaid,0\n4,779,21,0,prepaid,1\n61,399,38,0,postpaid,0\n32,229,8,0,prepaid,0\n29,549,55,3,postpaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "1\n",
+     "out": "depth: 1\nleaves: 2\ntraining accuracy: 0.78",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,439,52,1,postpaid,0\n38,959,36,0,prepaid,1\n72,159,40,0,postpaid,0\n5,349,44,2,postpaid,1\n1,849,47,0,postpaid,1\n68,549,3,0,prepaid,0\n58,639,19,0,prepaid,0\n1,779,23,2,postpaid,1\n8,319,6,0,prepaid,1\n23,1079,52,1,postpaid,1\n1,409,52,2,prepaid,1\n43,709,45,0,prepaid,0\n33,979,34,2,prepaid,1\n54,239,58,1,prepaid,1\n15,929,42,0,prepaid,0\n71,1019,23,1,prepaid,1\n30,539,33,0,prepaid,0\n1,549,41,1,prepaid,1\n19,339,8,1,postpaid,1\n14,769,13,0,prepaid,1\n27,1149,49,1,prepaid,0\n18,829,32,1,postpaid,0\n53,1009,55,1,prepaid,1\n57,409,25,0,prepaid,0\n15,369,46,2,prepaid,1\n6,349,58,2,prepaid,1\n18,899,1,2,postpaid,1\n21,339,7,0,prepaid,0\n42,969,57,0,postpaid,0\n49,519,35,0,postpaid,0\n61,1159,23,0,prepaid,0\n15,559,55,1,postpaid,1\n35,799,32,2,postpaid,1\n32,969,6,1,postpaid,1\n35,769,16,1,postpaid,1\n49,869,36,1,prepaid,0\n4,779,21,0,prepaid,1\n61,399,38,0,postpaid,0\n32,229,8,0,prepaid,0\n29,549,55,3,postpaid,1\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "depth: 3\nleaves: 6\ntraining accuracy: 0.90",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,439,52,1,postpaid,0\n38,959,36,0,prepaid,1\n72,159,40,0,postpaid,0\n5,349,44,2,postpaid,1\n1,849,47,0,postpaid,1\n68,549,3,0,prepaid,0\n58,639,19,0,prepaid,0\n1,779,23,2,postpaid,1\n8,319,6,0,prepaid,1\n23,1079,52,1,postpaid,1\n1,409,52,2,prepaid,1\n43,709,45,0,prepaid,0\n33,979,34,2,prepaid,1\n54,239,58,1,prepaid,1\n15,929,42,0,prepaid,0\n71,1019,23,1,prepaid,1\n30,539,33,0,prepaid,0\n1,549,41,1,prepaid,1\n19,339,8,1,postpaid,1\n14,769,13,0,prepaid,1\n27,1149,49,1,prepaid,0\n18,829,32,1,postpaid,0\n53,1009,55,1,prepaid,1\n57,409,25,0,prepaid,0\n15,369,46,2,prepaid,1\n6,349,58,2,prepaid,1\n18,899,1,2,postpaid,1\n21,339,7,0,prepaid,0\n42,969,57,0,postpaid,0\n49,519,35,0,postpaid,0\n61,1159,23,0,prepaid,0\n15,559,55,1,postpaid,1\n35,799,32,2,postpaid,1\n32,969,6,1,postpaid,1\n35,769,16,1,postpaid,1\n49,869,36,1,prepaid,0\n4,779,21,0,prepaid,1\n61,399,38,0,postpaid,0\n32,229,8,0,prepaid,0\n29,549,55,3,postpaid,1\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "depth: 2\nleaves: 4\ntraining accuracy: 0.88",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,1169,1,0,prepaid,0\n35,239,19,1,postpaid,1\n17,289,36,0,prepaid,0\n67,629,52,1,prepaid,0\n63,409,59,1,postpaid,0\n70,669,46,0,prepaid,0\n55,1129,5,1,postpaid,1\n42,889,11,1,prepaid,1\n30,859,9,0,prepaid,0\n37,609,16,1,postpaid,1\n12,679,45,1,prepaid,1\n67,659,38,0,prepaid,0\n29,259,51,0,prepaid,0\n25,839,56,1,prepaid,1\n8,539,28,0,prepaid,1\n55,249,56,1,prepaid,0\n20,169,8,0,prepaid,0\n4,519,34,0,postpaid,1\n6,229,41,0,prepaid,0\n20,869,18,2,postpaid,1\n26,839,34,2,postpaid,1\n27,839,37,3,postpaid,1\n38,729,54,1,prepaid,1\n70,299,12,1,prepaid,0\n61,699,6,1,postpaid,0\n67,869,58,4,postpaid,1\n24,859,59,0,postpaid,1\n27,399,55,1,prepaid,0\n70,949,38,0,prepaid,0\n22,739,28,0,prepaid,1\n2,759,23,0,postpaid,1\n60,1039,18,3,prepaid,1\n53,1179,18,0,prepaid,0\n71,499,55,0,prepaid,0\n58,429,40,1,prepaid,1\n15,529,6,1,prepaid,1\n45,349,55,3,postpaid,1\n72,1049,56,1,prepaid,0\n8,779,2,0,postpaid,1\n59,309,6,2,prepaid,0\n51,1119,10,0,prepaid,0\n54,509,55,1,prepaid,1\n29,199,36,1,prepaid,0\n31,549,47,2,prepaid,1\n16,1009,33,0,postpaid,1\n51,459,49,0,postpaid,0\n52,1159,60,0,postpaid,0\n65,249,52,0,prepaid,0\n18,459,33,0,postpaid,1\n62,669,60,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "depth: 4\nleaves: 6\ntraining accuracy: 0.92",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n52,739,23,1,prepaid,1\n50,839,58,0,postpaid,0\n14,199,34,0,postpaid,0\n57,699,21,3,prepaid,1\n47,1039,4,1,prepaid,1\n4,799,13,0,prepaid,1\n64,509,23,0,prepaid,0\n18,1189,38,0,postpaid,1\n40,959,37,1,prepaid,1\n40,649,3,0,prepaid,0\n55,829,49,2,postpaid,1\n29,1009,8,1,postpaid,1\n39,259,1,1,prepaid,0\n19,849,45,0,prepaid,0\n64,399,32,2,prepaid,1\n21,1069,9,1,postpaid,1\n66,1119,33,2,prepaid,1\n3,409,48,0,postpaid,1\n35,699,12,1,postpaid,1\n69,449,27,0,prepaid,0\n21,169,10,0,prepaid,0\n59,429,37,1,postpaid,0\n5,379,2,1,prepaid,1\n7,899,12,1,prepaid,1\n22,669,21,0,postpaid,1\n10,579,16,1,prepaid,1\n57,819,21,1,prepaid,0\n11,689,22,1,prepaid,1\n56,319,22,1,prepaid,0\n63,859,13,1,postpaid,0\n68,509,34,0,postpaid,0\n9,959,29,0,postpaid,1\n54,1049,57,1,prepaid,1\n8,659,49,2,postpaid,1\n70,1069,42,1,prepaid,0\n12,1039,52,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "depth: 5\nleaves: 12\ntraining accuracy: 0.95",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n24,199,1,1,prepaid,0\n55,149,47,1,prepaid,0\n65,759,19,0,prepaid,0\n2,279,40,4,postpaid,1\n4,389,50,1,prepaid,1\n8,1149,11,2,postpaid,1\n39,419,50,0,postpaid,0\n63,1009,30,1,prepaid,1\n42,549,55,1,prepaid,1\n19,1039,37,2,prepaid,1\n4,509,30,1,postpaid,1\n39,879,47,0,postpaid,0\n49,319,22,0,prepaid,0\n6,409,51,0,postpaid,0\n72,659,51,0,postpaid,0\n54,689,14,3,prepaid,1\n41,669,34,1,prepaid,1\n70,269,37,0,prepaid,0\n64,489,60,1,prepaid,0\n63,969,56,1,postpaid,0\n40,509,19,1,prepaid,0\n22,469,48,0,prepaid,1\n36,879,50,2,postpaid,1\n21,1109,9,1,postpaid,1\n46,989,33,1,prepaid,1\n55,569,16,0,postpaid,0\n61,659,53,0,prepaid,0\n27,249,11,2,prepaid,1\n52,579,23,1,prepaid,0\n29,559,19,1,prepaid,0\n3,899,23,0,postpaid,1\n4,649,36,0,postpaid,1\n10,679,17,1,prepaid,0\n20,529,1,0,postpaid,0\n3,569,34,2,prepaid,1\n23,219,6,0,prepaid,1\n25,189,60,0,postpaid,0\n21,519,56,3,postpaid,1\n1,1019,42,2,postpaid,1\n28,889,18,0,prepaid,1\n1,739,29,0,prepaid,1\n46,919,9,0,postpaid,0\n27,1179,1,0,postpaid,1\n21,819,52,2,prepaid,1\n17,809,49,1,prepaid,1\n72,659,15,2,prepaid,0\n22,579,48,2,prepaid,1\n66,379,20,3,prepaid,0\n28,339,50,1,postpaid,1\n66,1169,39,4,prepaid,1\n42,1139,34,1,prepaid,0\n50,209,1,0,postpaid,0\n60,979,27,0,prepaid,0\n66,389,38,0,prepaid,0\n36,189,22,1,postpaid,0\n60,339,12,0,prepaid,0\n20,329,53,0,postpaid,1\n8,569,22,0,prepaid,1\n15,1149,3,0,prepaid,1\n54,329,5,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "depth: 2\nleaves: 4\ntraining accuracy: 0.91",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n12,359,14,0,prepaid,1\n36,249,45,0,prepaid,0\n30,909,23,3,prepaid,1\n42,569,31,0,prepaid,0\n58,869,26,1,prepaid,0\n4,759,23,1,prepaid,1\n8,749,42,0,postpaid,0\n22,569,32,2,prepaid,1\n14,639,40,0,prepaid,0\n1,1129,49,1,prepaid,1\n7,789,30,1,prepaid,0\n31,1039,24,2,prepaid,1\n63,269,46,0,postpaid,0\n21,459,48,0,postpaid,0\n59,169,58,1,prepaid,0\n57,979,45,1,prepaid,0\n46,919,41,0,prepaid,0\n66,1149,28,2,prepaid,1\n57,219,49,0,prepaid,0\n69,989,29,0,postpaid,0\n48,579,59,0,prepaid,1\n72,579,29,1,postpaid,0\n54,559,50,0,postpaid,0\n29,1179,37,1,prepaid,0\n39,1039,37,0,postpaid,0\n63,409,22,1,prepaid,0\n70,489,7,4,postpaid,1\n53,1149,26,0,prepaid,0\n67,379,59,1,postpaid,0\n3,969,1,2,prepaid,1\n50,189,22,1,prepaid,0\n66,1129,24,1,postpaid,0\n21,649,55,0,prepaid,1\n45,379,7,2,postpaid,0\n65,669,51,0,prepaid,0\n72,189,55,0,postpaid,0\n24,589,55,1,prepaid,0\n8,769,48,2,prepaid,1\n8,429,41,1,prepaid,1\n61,199,54,2,postpaid,0\n45,1089,56,0,postpaid,0\n10,529,6,0,postpaid,0\n47,1009,22,0,postpaid,0\n6,399,35,2,postpaid,1\n20,289,17,0,postpaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each extra level can double the leaves, and more leaves fit the training rows better: depth: 1, leaves: 2, training accuracy: 0.78."
+    },
+    {
+     "test": 1,
+     "why": "Each extra level can double the leaves, and more leaves fit the training rows better: depth: 3, leaves: 6, training accuracy: 0.90."
+    },
+    {
+     "test": 2,
+     "why": "Each extra level can double the leaves, and more leaves fit the training rows better: depth: 2, leaves: 4, training accuracy: 0.88."
+    }
+   ],
+   "hints": {
+    "idea": "Depth = the number of questions on the longest path from the root to a leaf. A tree of depth d has at most 2 ** d leaves.",
+    "approach": "Fit with max_depth=d, then call get_depth(), get_n_leaves() and score(X, y).",
+    "outline": "model = DecisionTreeClassifier(max_depth=d, random_state=0).fit(X, y); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d.",
+     "Fit the tree with max_depth=d.",
+     "get_depth() can be smaller than d when the groups are already pure.",
+     "get_n_leaves() counts the end boxes.",
+     "Print the three lines."
+    ],
+    "why": "max_depth is the size knob used in 1.5 and 1.6. Now you can see what it controls: how many questions in a row a tree may ask. Training accuracy grows with depth; whether test accuracy follows is Lesson 9.3."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"]\nd = int(input())\nmodel = DecisionTreeClassifier(max_depth=d, random_state=0)\nmodel.fit(X, y)\nprint(\"depth:\", model.get_depth())\nprint(\"leaves:\", model.get_n_leaves())\nprint(f\"training accuracy: {model.score(X, y):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"]\nd = int(input())\n# fit the tree with max_depth=d and print its depth, leaves and training accuracy\n"
+   },
+   "mistake": {
+    "text": "Expecting exactly 2 ** d leaves.",
+    "why": "A branch stops early when its rows are all one class (or cannot be split), so a tree often has fewer leaves."
+   }
+  },
+  {
+   "id": "ml-9-1-q5",
+   "display": "9.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find the best threshold",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying, 0 = paid back).\nFind the best question credit_score <= t by hand. The candidate thresholds are the midpoints between neighbouring distinct scores: values = np.unique(x), cuts = (values[:-1] + values[1:]) / 2.\nFor each cut, each side predicts its majority class, so its mistakes are the count of its smaller class (min of its 0s and 1s). Add both sides. Keep the cut with the fewest mistakes (the smallest cut if several tie).\nPrint three lines: best threshold: <cut, exactly 1 decimal>, mistakes: <count>, accuracy: <1 - mistakes / rows, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,13.5,19.0,795,25,0\n38,7.3,16.6,680,11,0\n49,7.8,19.5,716,15,0\n44,13.3,4.3,597,20,0\n24,23.8,22.6,825,3,0\n51,19.3,17.6,757,6,0\n45,4.1,4.5,778,2,1\n27,6.4,4.5,715,6,0\n58,23.2,24.6,820,22,0\n29,18.1,3.2,617,0,1\n33,22.2,10.3,646,10,1\n28,22.0,10.5,843,7,0\n41,13.2,29.7,733,11,0\n25,6.9,24.2,696,4,1\n36,24.7,4.5,597,6,1\n26,15.9,22.8,610,5,1\n49,18.2,28.1,591,12,1\n22,15.9,17.5,689,1,0\n26,24.6,27.4,747,5,0\n38,12.0,19.8,791,17,0\n58,25.0,25.0,702,8,1\n45,5.1,22.7,655,24,1\n56,24.3,20.9,573,29,1\n51,17.1,8.2,678,12,0\n22,24.6,15.8,729,1,0\n30,18.8,29.6,746,9,1\n26,4.4,25.5,806,5,1\n50,14.2,1.6,808,14,0\n39,9.2,19.1,556,17,1\n48,14.5,19.9,607,5,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "best threshold: 666.5\nmistakes: 6\naccuracy: 0.80",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,13.5,19.0,795,25,0\n38,7.3,16.6,680,11,0\n49,7.8,19.5,716,15,0\n44,13.3,4.3,597,20,0\n24,23.8,22.6,825,3,0\n51,19.3,17.6,757,6,0\n45,4.1,4.5,778,2,1\n27,6.4,4.5,715,6,0\n58,23.2,24.6,820,22,0\n29,18.1,3.2,617,0,1\n33,22.2,10.3,646,10,1\n28,22.0,10.5,843,7,0\n41,13.2,29.7,733,11,0\n25,6.9,24.2,696,4,1\n36,24.7,4.5,597,6,1\n26,15.9,22.8,610,5,1\n49,18.2,28.1,591,12,1\n22,15.9,17.5,689,1,0\n26,24.6,27.4,747,5,0\n38,12.0,19.8,791,17,0\n58,25.0,25.0,702,8,1\n45,5.1,22.7,655,24,1\n56,24.3,20.9,573,29,1\n51,17.1,8.2,678,12,0\n22,24.6,15.8,729,1,0\n30,18.8,29.6,746,9,1\n26,4.4,25.5,806,5,1\n50,14.2,1.6,808,14,0\n39,9.2,19.1,556,17,1\n48,14.5,19.9,607,5,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 710.0\nmistakes: 6\naccuracy: 0.85",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n29,11.3,28.5,706,8,0\n34,22.3,8.6,785,8,0\n57,10.9,9.0,740,29,0\n52,15.8,26.2,565,20,1\n27,8.3,16.2,627,6,1\n57,15.7,22.0,821,25,0\n23,5.9,13.6,658,2,1\n30,14.0,27.1,581,9,1\n28,24.6,25.6,560,7,1\n36,16.4,9.4,577,15,1\n40,9.2,18.6,573,19,1\n35,20.4,19.0,653,14,1\n47,10.7,5.9,558,10,1\n31,22.2,8.8,708,10,1\n45,19.9,13.3,711,23,0\n37,21.4,27.6,797,3,0\n38,10.0,10.3,757,7,0\n33,14.4,12.2,756,10,0\n49,8.5,3.2,651,22,0\n44,13.2,28.8,709,8,1\n22,13.5,18.7,724,1,0\n24,7.8,24.2,740,3,1\n40,20.0,3.1,736,19,0\n42,12.7,22.4,690,21,1\n31,7.1,26.0,679,10,1\n39,12.7,1.6,811,0,0\n52,23.6,25.7,665,15,1\n24,23.5,26.6,835,3,0\n57,11.7,29.4,850,6,0\n28,16.2,27.6,647,7,0\n23,9.8,22.4,593,2,1\n26,7.6,15.5,692,5,1\n55,14.2,24.9,662,5,1\n33,10.8,9.0,579,12,1\n37,4.0,5.1,583,16,1\n38,12.4,18.4,832,3,0\n30,23.3,13.9,728,9,0\n50,5.1,24.7,820,7,1\n32,21.8,26.1,800,1,0\n24,17.3,12.1,601,3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 638.5\nmistakes: 3\naccuracy: 0.88",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n49,8.3,5.5,569,21,1\n57,13.8,23.3,757,15,0\n37,14.1,11.4,628,13,1\n44,7.6,8.7,675,17,0\n57,5.7,26.8,733,9,0\n41,21.4,29.5,587,16,1\n29,8.5,19.6,793,8,0\n25,19.6,26.0,605,3,1\n39,5.7,24.8,801,15,1\n42,20.1,6.5,818,21,0\n42,6.0,18.5,647,4,0\n48,5.1,15.9,836,4,1\n35,12.9,1.1,734,14,0\n41,6.5,6.9,610,5,1\n44,13.4,11.6,656,21,0\n33,23.3,9.7,649,12,1\n38,14.7,20.2,837,2,0\n50,20.3,11.8,703,29,0\n22,8.2,22.9,793,1,0\n43,7.3,18.1,578,1,1\n46,7.2,18.6,599,6,1\n26,7.5,18.4,630,5,1\n35,15.6,9.0,773,14,0\n26,12.5,15.1,559,5,1\n38,17.7,28.7,627,15,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 684.5\nmistakes: 13\naccuracy: 0.74",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n30,14.5,8.1,794,9,0\n39,5.7,3.9,566,10,0\n33,22.1,20.8,720,12,0\n45,20.3,27.4,744,12,0\n26,9.7,1.6,834,5,0\n51,3.8,23.8,580,3,1\n34,3.8,12.9,682,13,1\n56,13.7,1.3,833,11,0\n28,20.6,24.7,594,7,1\n35,17.8,20.6,751,14,0\n27,17.9,27.2,790,6,0\n31,12.3,5.9,743,10,0\n28,9.2,20.6,785,7,0\n35,19.6,10.3,753,14,1\n39,23.7,15.8,570,12,1\n50,14.4,19.4,805,9,0\n24,23.0,11.0,784,3,0\n58,23.5,6.0,741,2,0\n52,5.8,7.3,569,27,1\n55,4.9,29.1,824,26,1\n50,4.6,14.9,840,0,0\n24,14.5,28.3,726,3,1\n23,18.2,14.6,792,2,0\n58,6.8,12.0,742,8,0\n52,16.9,3.8,742,20,0\n32,15.4,11.2,680,11,1\n29,14.0,4.1,587,8,1\n37,14.6,18.2,626,12,1\n58,13.1,13.7,657,29,0\n51,5.6,27.6,741,21,1\n24,11.4,15.5,809,3,0\n29,5.9,2.5,677,8,1\n56,20.7,19.6,636,29,0\n50,9.2,2.7,687,23,0\n38,23.6,3.2,571,0,0\n41,15.4,5.1,623,8,0\n25,6.6,10.9,793,4,0\n40,14.9,3.3,698,6,0\n57,5.7,26.9,768,25,1\n49,4.6,16.1,840,3,1\n24,20.9,22.1,739,3,1\n49,11.8,10.9,834,10,0\n44,12.0,11.5,823,4,0\n47,23.8,21.7,795,4,0\n23,11.7,27.6,607,2,1\n26,24.2,6.4,674,5,1\n37,20.5,9.8,660,8,0\n57,11.7,15.2,716,16,0\n23,10.5,8.5,758,2,0\n22,13.6,11.4,773,1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 719.5\nmistakes: 6\naccuracy: 0.83",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n26,13.4,9.2,758,1,0\n45,6.8,26.5,662,5,1\n22,16.2,6.7,760,1,1\n28,5.7,17.7,698,7,1\n55,23.3,27.8,674,11,1\n56,12.3,4.9,745,24,0\n22,5.7,22.0,578,1,1\n40,5.9,5.8,781,0,0\n51,5.8,1.8,608,13,1\n41,18.0,16.4,621,19,1\n31,3.1,28.5,802,10,1\n47,6.5,7.0,570,8,1\n24,23.1,11.6,808,3,0\n58,20.2,16.4,686,12,0\n33,21.6,9.7,841,12,0\n52,11.3,6.4,569,27,1\n36,21.7,28.6,800,11,0\n29,24.3,16.5,599,8,1\n32,17.6,18.1,631,11,1\n23,11.9,27.2,613,2,1\n26,8.8,17.5,717,5,1\n41,23.0,13.6,630,13,1\n58,11.9,6.9,815,27,0\n48,11.0,20.8,587,9,0\n56,14.1,3.5,722,3,0\n46,8.6,7.7,809,13,0\n27,19.1,17.6,666,6,1\n42,20.6,27.0,658,8,1\n58,21.9,2.1,849,27,0\n54,9.9,19.8,618,16,1\n44,21.9,1.7,729,20,0\n54,17.6,29.2,754,25,1\n29,9.6,11.8,608,8,1\n25,12.6,4.0,613,4,0\n28,5.5,9.9,640,7,1\n56,21.6,18.8,565,6,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 668.0\nmistakes: 12\naccuracy: 0.80",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n22,22.1,22.0,840,1,0\n31,16.4,2.3,683,3,0\n28,11.8,13.5,745,7,0\n27,18.8,8.7,708,4,0\n35,20.7,6.9,789,14,1\n56,15.9,7.6,654,25,0\n35,6.6,16.9,613,3,1\n40,6.2,11.9,806,13,0\n44,4.5,12.3,653,13,1\n30,13.1,13.5,711,9,0\n51,4.9,29.8,612,11,1\n28,8.4,2.9,695,7,0\n31,15.8,15.4,565,10,1\n52,21.7,16.3,719,10,0\n30,24.9,10.8,655,4,0\n30,5.0,29.4,801,9,1\n23,11.2,17.4,736,2,1\n52,22.1,24.1,770,3,0\n40,14.7,4.7,659,1,1\n58,17.8,16.7,639,0,1\n49,4.0,2.4,580,14,0\n43,9.6,24.4,575,22,1\n54,6.1,9.5,563,21,1\n58,21.3,20.5,656,29,1\n38,17.7,18.9,732,17,0\n33,9.4,13.4,763,8,0\n58,12.4,4.9,640,11,0\n49,14.0,25.6,847,21,0\n51,10.4,9.2,687,5,1\n48,16.5,29.7,634,25,1\n26,4.9,13.3,650,5,1\n46,12.9,6.1,792,19,0\n38,6.3,7.4,659,15,1\n52,10.6,4.9,763,23,0\n34,10.2,20.9,731,9,1\n49,5.7,5.1,817,8,0\n52,24.0,9.8,574,28,0\n51,3.6,2.1,614,16,0\n56,22.4,25.6,803,7,0\n37,14.5,8.5,596,10,1\n30,8.1,16.7,812,9,0\n31,20.2,27.6,776,9,0\n42,6.0,17.7,615,5,1\n26,17.1,15.6,652,5,0\n34,13.9,17.7,561,13,1\n46,24.2,16.5,830,2,0\n27,11.0,20.1,586,6,1\n47,21.6,23.1,721,11,0\n30,19.3,9.7,735,9,0\n57,17.5,11.2,699,11,0\n37,5.9,24.8,664,10,1\n54,6.8,5.0,594,10,1\n57,9.0,20.6,595,26,1\n42,24.8,16.3,672,21,0\n38,5.8,6.1,736,17,0\n33,17.5,9.3,582,4,1\n23,8.2,19.4,832,2,0\n44,21.9,2.0,677,3,0\n44,24.6,22.7,628,0,1\n42,5.8,14.8,586,19,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Midpoints are the only thresholds that matter: any t between two scores splits the rows the same way. The best cut leaves the fewest minority rows: best threshold: 666.5, mistakes: 6, accuracy: 0.80."
+    },
+    {
+     "test": 1,
+     "why": "Midpoints are the only thresholds that matter: any t between two scores splits the rows the same way. The best cut leaves the fewest minority rows: best threshold: 710.0, mistakes: 6, accuracy: 0.85."
+    },
+    {
+     "test": 2,
+     "why": "Midpoints are the only thresholds that matter: any t between two scores splits the rows the same way. The best cut leaves the fewest minority rows: best threshold: 638.5, mistakes: 3, accuracy: 0.88."
+    }
+   ],
+   "hints": {
+    "idea": "Only the order of the scores matters, so try one threshold between each pair of neighbouring scores.",
+    "approach": "for t in cuts: left = y[x <= t], right = y[x > t]; m = min((left == 0).sum(), (left == 1).sum()) + the same for right. Keep the first t with the smallest m (use <).",
+    "outline": "best_t, best_m = None, len(y) + 1; loop; if m < best_m: keep; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the sorted distinct scores and their midpoints.",
+     "For each midpoint split y into left and right.",
+     "Mistakes on a side = its smaller class count.",
+     "Keep the midpoint with the fewest total mistakes; a strict < keeps the smallest on a tie.",
+     "Print the threshold, the mistakes and the accuracy."
+    ],
+    "why": "This is how a tree finds a question: try every threshold of a feature and score each split. Here the score is the mistakes count; real trees use Gini or entropy (9.2), which also reward purer groups. With sorting it is O(n log n) per feature; this simple loop is O(n * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nx = loans[\"credit_score\"].to_numpy()\ny = loans[\"defaulted\"].to_numpy()\nvalues = np.unique(x)\ncuts = (values[:-1] + values[1:]) / 2\nbest_t, best_m = None, len(y) + 1\nfor t in cuts:\n    left = y[x <= t]\n    right = y[x > t]\n    m = min((left == 0).sum(), (left == 1).sum()) + min((right == 0).sum(), (right == 1).sum())\n    if m < best_m:\n        best_t, best_m = t, m\nprint(f\"best threshold: {best_t:.1f}\")\nprint(\"mistakes:\", int(best_m))\nprint(f\"accuracy: {1 - best_m / len(y):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nx = loans[\"credit_score\"].to_numpy()\ny = loans[\"defaulted\"].to_numpy()\nvalues = np.unique(x)\ncuts = (values[:-1] + values[1:]) / 2\nfor t in cuts:\n    # split y with x <= t and count the mistakes of both sides\n    pass\n"
+   },
+   "mistake": {
+    "text": "Trying only the scores themselves as thresholds, or a fixed list like 600, 650, 700.",
+    "why": "A fixed list can miss the best cut. Every midpoint between neighbouring distinct values is a different split; together they cover all of them."
+   }
+  },
+  {
+   "id": "ml-9-1-q6",
+   "display": "9.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which feature asks the best question?",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed).\nFor each feature in tenure_months, monthly_bill, complaints (in this order) find its best question feature <= t: try every midpoint between neighbouring distinct values, and count the mistakes when each side predicts its majority (the smaller class count of each side). Keep the cut with the fewest mistakes (the smallest cut on a tie).\nPrint one line per feature: <feature>: <= <cut, exactly 1 decimal> with <mistakes> mistakes. Then print best: <feature> (the feature with the fewest mistakes; the first in the order on a tie).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n50,619,7,1,prepaid,0\n23,509,33,0,postpaid,1\n18,179,57,2,prepaid,1\n47,1029,4,0,postpaid,0\n46,309,58,1,prepaid,0\n51,889,33,0,prepaid,0\n28,989,2,0,postpaid,0\n36,899,13,3,prepaid,0\n55,1029,1,3,prepaid,1\n47,779,3,4,prepaid,1\n67,529,5,1,postpaid,0\n27,1129,42,0,postpaid,0\n22,969,12,2,postpaid,1\n40,739,23,0,postpaid,0\n60,269,12,0,prepaid,0\n59,429,30,1,postpaid,0\n11,1069,43,1,prepaid,1\n20,1009,2,0,prepaid,1\n15,609,50,1,prepaid,0\n34,369,9,1,prepaid,1\n28,819,18,2,prepaid,1\n53,1029,30,1,prepaid,0\n53,889,6,1,postpaid,0\n20,1079,36,2,prepaid,1\n12,529,10,3,postpaid,1\n45,219,59,2,prepaid,0\n61,159,7,0,postpaid,0\n40,179,15,1,prepaid,0\n36,269,31,1,prepaid,1\n53,949,44,3,prepaid,1\n4,809,50,1,prepaid,1\n5,679,42,1,prepaid,1\n35,219,21,0,postpaid,0\n31,569,6,1,postpaid,0\n12,399,42,0,postpaid,1\n52,1159,10,0,postpaid,0\n50,1009,11,0,postpaid,0\n66,779,58,0,prepaid,0\n16,939,38,1,postpaid,0\n41,549,33,1,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "tenure_months: <= 25.0 with 8 mistakes\nmonthly_bill: <= 169.0 with 16 mistakes\ncomplaints: <= 1.5 with 10 mistakes\nbest: tenure_months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n50,619,7,1,prepaid,0\n23,509,33,0,postpaid,1\n18,179,57,2,prepaid,1\n47,1029,4,0,postpaid,0\n46,309,58,1,prepaid,0\n51,889,33,0,prepaid,0\n28,989,2,0,postpaid,0\n36,899,13,3,prepaid,0\n55,1029,1,3,prepaid,1\n47,779,3,4,prepaid,1\n67,529,5,1,postpaid,0\n27,1129,42,0,postpaid,0\n22,969,12,2,postpaid,1\n40,739,23,0,postpaid,0\n60,269,12,0,prepaid,0\n59,429,30,1,postpaid,0\n11,1069,43,1,prepaid,1\n20,1009,2,0,prepaid,1\n15,609,50,1,prepaid,0\n34,369,9,1,prepaid,1\n28,819,18,2,prepaid,1\n53,1029,30,1,prepaid,0\n53,889,6,1,postpaid,0\n20,1079,36,2,prepaid,1\n12,529,10,3,postpaid,1\n45,219,59,2,prepaid,0\n61,159,7,0,postpaid,0\n40,179,15,1,prepaid,0\n36,269,31,1,prepaid,1\n53,949,44,3,prepaid,1\n4,809,50,1,prepaid,1\n5,679,42,1,prepaid,1\n35,219,21,0,postpaid,0\n31,569,6,1,postpaid,0\n12,399,42,0,postpaid,1\n52,1159,10,0,postpaid,0\n50,1009,11,0,postpaid,0\n66,779,58,0,prepaid,0\n16,939,38,1,postpaid,0\n41,549,33,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: <= 34.0 with 13 mistakes\nmonthly_bill: <= 204.0 with 19 mistakes\ncomplaints: <= 0.5 with 17 mistakes\nbest: tenure_months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n7,1139,46,0,prepaid,1\n60,229,9,0,postpaid,0\n5,879,38,1,postpaid,1\n6,159,26,1,prepaid,1\n3,1099,17,4,prepaid,1\n53,979,3,0,postpaid,0\n37,189,54,0,prepaid,0\n37,889,52,2,prepaid,0\n25,669,51,0,prepaid,0\n11,479,32,0,postpaid,1\n24,339,35,3,postpaid,1\n19,899,55,2,prepaid,1\n13,799,60,0,postpaid,1\n15,919,48,1,postpaid,1\n33,1019,53,0,prepaid,1\n49,319,52,1,prepaid,0\n10,989,26,2,prepaid,1\n48,479,32,3,prepaid,0\n46,649,46,2,prepaid,1\n52,1139,42,1,postpaid,0\n20,839,46,3,postpaid,1\n47,629,39,0,postpaid,0\n69,219,46,3,prepaid,1\n72,819,52,0,prepaid,0\n3,319,33,1,prepaid,1\n13,1179,6,0,prepaid,0\n58,579,23,1,postpaid,0\n1,1069,22,1,prepaid,1\n8,479,53,0,postpaid,1\n22,889,50,0,postpaid,1\n19,689,46,1,prepaid,1\n38,599,56,0,postpaid,1\n51,1029,57,1,postpaid,1\n33,699,26,2,prepaid,1\n47,839,44,2,postpaid,0\n50,619,48,0,postpaid,0\n40,869,42,2,prepaid,1\n13,889,10,1,prepaid,1\n51,429,41,2,prepaid,1\n29,389,24,1,postpaid,1\n48,599,8,2,prepaid,1\n52,179,35,0,prepaid,0\n24,929,6,0,prepaid,1\n4,329,51,0,postpaid,1\n24,1099,60,0,postpaid,0\n10,449,35,0,postpaid,0\n35,809,41,0,postpaid,0\n17,709,32,2,postpaid,0\n21,399,44,0,prepaid,0\n4,819,60,0,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: <= 26.5 with 6 mistakes\nmonthly_bill: <= 834.0 with 11 mistakes\ncomplaints: <= 1.5 with 10 mistakes\nbest: tenure_months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n44,799,28,2,prepaid,0\n26,849,52,2,postpaid,1\n30,1099,29,0,prepaid,1\n54,449,6,0,prepaid,0\n29,499,11,0,prepaid,0\n47,799,54,1,postpaid,0\n59,519,19,1,prepaid,1\n44,669,28,1,postpaid,0\n2,459,15,0,prepaid,1\n56,319,19,0,postpaid,0\n56,969,9,2,prepaid,1\n27,189,54,1,postpaid,0\n54,159,16,1,postpaid,0\n2,369,57,1,postpaid,1\n44,479,4,3,postpaid,1\n58,829,45,0,prepaid,0\n22,529,59,1,prepaid,1\n36,359,43,0,postpaid,0\n65,859,52,0,prepaid,0\n46,639,29,1,prepaid,0\n64,199,4,0,prepaid,0\n60,619,5,0,prepaid,0\n64,579,42,2,postpaid,0\n56,879,29,0,postpaid,0\n1,369,42,2,prepaid,1\n64,849,27,3,prepaid,1\n48,1109,48,1,prepaid,0\n11,459,32,0,prepaid,1\n21,439,32,0,prepaid,1\n33,539,10,0,postpaid,0\n11,839,46,3,postpaid,1\n35,839,4,0,prepaid,1\n27,529,33,0,prepaid,0\n31,419,27,0,prepaid,0\n54,659,14,0,prepaid,0\n72,829,39,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: <= 29.5 with 12 mistakes\nmonthly_bill: <= 844.0 with 22 mistakes\ncomplaints: <= 0.5 with 20 mistakes\nbest: tenure_months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n40,769,2,2,prepaid,0\n53,399,23,0,postpaid,0\n70,1069,24,1,postpaid,0\n12,279,29,1,postpaid,0\n57,879,57,2,prepaid,1\n4,179,29,2,postpaid,1\n59,859,23,1,prepaid,0\n69,519,31,0,postpaid,0\n61,1099,25,0,prepaid,1\n66,219,16,1,postpaid,0\n43,919,56,1,postpaid,1\n46,289,1,2,prepaid,0\n27,929,35,1,prepaid,1\n1,519,49,0,prepaid,1\n45,819,22,0,prepaid,0\n7,469,55,3,postpaid,1\n64,719,58,1,postpaid,1\n63,309,1,0,postpaid,0\n48,969,58,0,prepaid,1\n14,1169,42,0,postpaid,1\n16,449,40,1,prepaid,1\n13,859,58,1,prepaid,1\n42,779,27,0,postpaid,0\n21,389,10,1,prepaid,0\n54,429,26,2,prepaid,0\n18,659,1,4,postpaid,1\n14,389,30,1,postpaid,1\n19,239,23,2,postpaid,1\n31,979,3,0,prepaid,0\n49,409,37,0,prepaid,0\n29,739,38,2,postpaid,1\n7,729,57,0,prepaid,0\n32,1139,53,2,prepaid,0\n66,549,17,0,prepaid,0\n9,369,53,1,prepaid,1\n23,319,23,1,prepaid,1\n16,649,34,1,postpaid,1\n11,149,4,1,prepaid,1\n33,729,24,0,postpaid,0\n12,369,26,3,prepaid,1\n72,1139,56,1,prepaid,1\n5,1079,60,1,prepaid,1\n64,149,18,2,postpaid,0\n6,1069,45,2,postpaid,1\n30,229,51,0,prepaid,0\n30,609,52,1,postpaid,0\n10,1099,44,0,postpaid,1\n23,519,14,2,prepaid,1\n31,1139,1,1,prepaid,1\n45,829,39,0,prepaid,0\n2,1119,15,1,postpaid,1\n40,1059,1,1,prepaid,1\n23,1139,58,0,postpaid,1\n57,909,16,1,prepaid,0\n59,759,28,2,prepaid,0\n70,769,47,0,prepaid,0\n37,429,32,1,postpaid,0\n3,969,4,1,prepaid,1\n46,739,9,3,postpaid,1\n64,1139,3,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: <= 31.0 with 13 mistakes\nmonthly_bill: <= 534.0 with 18 mistakes\ncomplaints: <= 0.5 with 20 mistakes\nbest: tenure_months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n25,609,56,1,prepaid,1\n28,319,57,2,postpaid,1\n3,209,5,1,prepaid,1\n21,419,23,2,postpaid,1\n27,669,29,1,prepaid,0\n17,169,28,0,prepaid,1\n6,279,30,1,prepaid,1\n67,249,3,0,postpaid,0\n49,529,57,1,prepaid,1\n16,399,22,1,prepaid,1\n38,169,36,0,prepaid,0\n68,859,51,2,prepaid,1\n65,349,4,1,prepaid,0\n17,819,35,0,prepaid,0\n30,1099,47,1,prepaid,1\n22,969,58,0,prepaid,1\n34,189,1,0,prepaid,0\n21,629,54,1,postpaid,1\n63,439,14,0,postpaid,1\n50,169,35,1,prepaid,0\n1,239,29,3,prepaid,1\n15,239,51,0,prepaid,1\n3,159,60,0,prepaid,0\n32,339,51,0,prepaid,0\n66,1069,38,1,postpaid,0\n7,399,35,1,postpaid,1\n13,879,9,0,prepaid,1\n15,929,53,1,postpaid,0\n59,539,13,0,prepaid,0\n65,759,52,2,prepaid,0\n25,809,15,3,prepaid,0\n54,609,25,3,prepaid,0\n56,419,22,1,postpaid,1\n49,849,41,0,postpaid,0\n72,1059,25,0,prepaid,0\n72,169,45,1,prepaid,0\n53,209,27,2,prepaid,0\n7,249,54,1,prepaid,0\n68,1069,28,1,prepaid,1\n46,1129,49,0,prepaid,0\n62,899,48,1,postpaid,0\n70,889,5,1,prepaid,0\n59,599,8,0,prepaid,0\n7,359,22,1,postpaid,0\n55,309,24,0,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: <= 39.5 with 18 mistakes\nmonthly_bill: <= 574.0 with 22 mistakes\ncomplaints: <= 0.5 with 25 mistakes\nbest: tenure_months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n31,879,35,1,prepaid,1\n31,659,60,1,postpaid,1\n27,489,58,0,postpaid,0\n44,449,20,1,postpaid,1\n31,239,4,0,prepaid,0\n14,1109,27,1,postpaid,1\n11,899,42,0,postpaid,1\n39,1019,10,3,prepaid,1\n8,1089,55,0,prepaid,1\n57,999,21,1,postpaid,0\n62,419,40,0,prepaid,0\n61,199,41,1,prepaid,0\n68,1089,43,0,prepaid,0\n45,439,17,2,prepaid,1\n21,799,18,1,prepaid,1\n61,839,60,0,prepaid,0\n37,1179,2,0,prepaid,1\n57,989,45,0,prepaid,0\n28,339,9,1,postpaid,0\n27,1179,50,1,prepaid,1\n10,1099,16,0,prepaid,1\n44,849,21,0,prepaid,0\n38,939,59,1,prepaid,1\n28,669,25,2,prepaid,1\n11,449,16,0,postpaid,0\n39,1089,57,0,postpaid,1\n33,359,17,1,prepaid,1\n7,689,51,0,prepaid,1\n28,889,43,1,prepaid,1\n30,199,13,0,prepaid,0\n49,449,41,0,prepaid,0\n67,489,20,0,prepaid,0\n16,419,44,3,postpaid,0\n63,769,57,2,prepaid,0\n56,869,49,1,prepaid,1\n40,619,53,1,prepaid,0\n43,529,12,0,prepaid,0\n11,859,1,0,prepaid,1\n43,1009,48,0,prepaid,0\n32,219,48,1,prepaid,0\n51,359,28,0,prepaid,0\n28,509,31,0,prepaid,0\n8,999,13,1,postpaid,1\n2,1039,38,1,postpaid,1\n54,709,27,2,postpaid,1\n50,459,60,1,prepaid,0\n30,189,47,1,postpaid,0\n17,309,50,0,postpaid,1\n33,1149,43,3,prepaid,1\n11,499,11,2,postpaid,1\n6,1079,5,0,postpaid,1\n50,759,54,1,prepaid,0\n18,449,31,0,prepaid,1\n20,509,22,0,prepaid,0\n55,849,6,0,prepaid,0\n34,589,59,3,postpaid,1\n16,249,1,1,prepaid,1\n55,759,13,1,prepaid,0\n23,149,43,0,prepaid,0\n4,369,52,0,prepaid,1\n58,609,46,1,postpaid,1\n69,619,34,0,prepaid,0\n11,249,60,1,prepaid,1\n16,1029,15,1,prepaid,1\n38,279,39,0,prepaid,0\n6,1079,37,0,prepaid,1\n47,559,55,0,prepaid,0\n35,1079,59,0,prepaid,0\n12,599,43,0,prepaid,1\n3,929,33,0,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The root question is the best question over every feature, not just one: best: tenure_months."
+    },
+    {
+     "test": 1,
+     "why": "The root question is the best question over every feature, not just one: best: tenure_months."
+    },
+    {
+     "test": 2,
+     "why": "The root question is the best question over every feature, not just one: best: tenure_months."
+    }
+   ],
+   "hints": {
+    "idea": "Run the one-feature search from the last problem for each column, then compare the winners.",
+    "approach": "Write def best_cut(x, y) that returns (cut, mistakes). Loop over the three column names; print each; keep the feature with the smallest mistakes using <.",
+    "outline": "def best_cut(x, y): ...; winner, fewest = None, len(y) + 1; for name in [...]: t, m = best_cut(churn[name].to_numpy(), y); print; if m < fewest: ..."
+   },
+   "tutorial": {
+    "steps": [
+     "Write a function that finds the best cut of one feature.",
+     "Call it for each of the three features.",
+     "Print each feature's cut and mistakes.",
+     "Keep the feature with the fewest mistakes.",
+     "Print it as the best."
+    ],
+    "why": "A tree's fit does exactly this search at every node: all features, all thresholds, the best score wins. The tree needs no scaling because only the order of values in one feature matters. O(features * n log n) per node with sorting."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"].to_numpy()\n\n\ndef best_cut(x, y):\n    values = np.unique(x)\n    best_t, best_m = None, len(y) + 1\n    for t in (values[:-1] + values[1:]) / 2:\n        left, right = y[x <= t], y[x > t]\n        m = min((left == 0).sum(), (left == 1).sum()) + min((right == 0).sum(), (right == 1).sum())\n        if m < best_m:\n            best_t, best_m = t, m\n    return best_t, int(best_m)\n\n\nwinner, fewest = None, len(y) + 1\nfor name in [\"tenure_months\", \"monthly_bill\", \"complaints\"]:\n    t, m = best_cut(churn[name].to_numpy(), y)\n    print(f\"{name}: <= {t:.1f} with {m} mistakes\")\n    if m < fewest:\n        winner, fewest = name, m\nprint(\"best:\", winner)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"].to_numpy()\nfor name in [\"tenure_months\", \"monthly_bill\", \"complaints\"]:\n    # find this feature's best cut and its mistakes\n    pass\n"
+   },
+   "mistake": {
+    "text": "Comparing thresholds across features to pick the winner.",
+    "why": "A threshold of 650 rupees and one of 12 months cannot be compared. Compare the scores (mistakes) of the splits."
+   }
+  },
+  {
+   "id": "ml-9-1-q7",
+   "display": "9.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Follow one customer down the tree",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed). Use X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]] and y = churned, and fit DecisionTreeClassifier(max_depth=2, random_state=0) on all the rows.\nThe input is one line: a new customer's tenure_months, monthly_bill and complaints. Walk the tree by hand with t = model.tree_: start at node 0; while t.children_left[node] != -1, the question is X.columns[t.feature[node]] <= t.threshold[node]; go to t.children_left[node] on yes, t.children_right[node] on no.\nPrint each question as <column> <= <threshold, exactly 2 decimals>? <yes or no>. At the leaf print churn share: <t.value[node][0][1], exactly 2 decimals> and prediction: <1 if that share is above 0.5, else 0>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n16,239,5,2,postpaid,1\n26,769,8,1,prepaid,1\n2,899,32,0,prepaid,1\n52,769,21,2,prepaid,1\n42,449,52,1,prepaid,0\n29,979,12,0,prepaid,1\n34,769,36,3,prepaid,1\n48,1179,15,0,postpaid,0\n37,999,23,0,prepaid,0\n47,619,33,2,postpaid,1\n64,1169,52,0,postpaid,0\n24,1189,6,1,postpaid,1\n61,1169,56,1,postpaid,0\n48,809,29,0,postpaid,0\n47,959,26,1,postpaid,0\n44,549,27,2,prepaid,1\n67,569,3,0,prepaid,0\n8,999,17,1,postpaid,1\n51,1089,5,1,prepaid,0\n20,999,25,0,prepaid,1\n57,1089,55,1,postpaid,1\n1,409,39,1,prepaid,1\n27,549,58,0,prepaid,0\n54,259,29,2,postpaid,0\n20,659,29,0,prepaid,1\n37,359,17,1,postpaid,0\n53,759,54,0,postpaid,0\n58,689,24,0,prepaid,0\n67,919,52,0,postpaid,1\n25,389,7,0,prepaid,0\n56,729,23,0,prepaid,0\n35,1159,16,2,prepaid,1\n9,399,60,1,postpaid,0\n7,619,45,1,postpaid,1\n57,429,45,0,postpaid,0\n35,719,58,0,prepaid,0\n33,709,9,2,postpaid,0\n16,459,59,1,postpaid,0\n68,989,34,0,postpaid,0\n34,989,26,2,postpaid,1\n7,1099,36,0,prepaid,1\n37,819,2,0,prepaid,1\n32,259,40,0,postpaid,0\n18,159,9,0,postpaid,0\n34,359,39,0,prepaid,0\n66,529,6,2,prepaid,0\n14,459,18,1,postpaid,1\n26,1069,19,0,prepaid,0\n12,659,9,2,postpaid,1\n24,409,35,0,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "6 899 2\n",
+     "out": "tenure_months <= 24.50? yes\nmonthly_bill <= 404.00? no\nchurn share: 0.92\nprediction: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n16,239,5,2,postpaid,1\n26,769,8,1,prepaid,1\n2,899,32,0,prepaid,1\n52,769,21,2,prepaid,1\n42,449,52,1,prepaid,0\n29,979,12,0,prepaid,1\n34,769,36,3,prepaid,1\n48,1179,15,0,postpaid,0\n37,999,23,0,prepaid,0\n47,619,33,2,postpaid,1\n64,1169,52,0,postpaid,0\n24,1189,6,1,postpaid,1\n61,1169,56,1,postpaid,0\n48,809,29,0,postpaid,0\n47,959,26,1,postpaid,0\n44,549,27,2,prepaid,1\n67,569,3,0,prepaid,0\n8,999,17,1,postpaid,1\n51,1089,5,1,prepaid,0\n20,999,25,0,prepaid,1\n57,1089,55,1,postpaid,1\n1,409,39,1,prepaid,1\n27,549,58,0,prepaid,0\n54,259,29,2,postpaid,0\n20,659,29,0,prepaid,1\n37,359,17,1,postpaid,0\n53,759,54,0,postpaid,0\n58,689,24,0,prepaid,0\n67,919,52,0,postpaid,1\n25,389,7,0,prepaid,0\n56,729,23,0,prepaid,0\n35,1159,16,2,prepaid,1\n9,399,60,1,postpaid,0\n7,619,45,1,postpaid,1\n57,429,45,0,postpaid,0\n35,719,58,0,prepaid,0\n33,709,9,2,postpaid,0\n16,459,59,1,postpaid,0\n68,989,34,0,postpaid,0\n34,989,26,2,postpaid,1\n7,1099,36,0,prepaid,1\n37,819,2,0,prepaid,1\n32,259,40,0,postpaid,0\n18,159,9,0,postpaid,0\n34,359,39,0,prepaid,0\n66,529,6,2,prepaid,0\n14,459,18,1,postpaid,1\n26,1069,19,0,prepaid,0\n12,659,9,2,postpaid,1\n24,409,35,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "48 299 0\n",
+     "out": "tenure_months <= 24.50? no\ncomplaints <= 1.50? yes\nchurn share: 0.19\nprediction: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n16,239,5,2,postpaid,1\n26,769,8,1,prepaid,1\n2,899,32,0,prepaid,1\n52,769,21,2,prepaid,1\n42,449,52,1,prepaid,0\n29,979,12,0,prepaid,1\n34,769,36,3,prepaid,1\n48,1179,15,0,postpaid,0\n37,999,23,0,prepaid,0\n47,619,33,2,postpaid,1\n64,1169,52,0,postpaid,0\n24,1189,6,1,postpaid,1\n61,1169,56,1,postpaid,0\n48,809,29,0,postpaid,0\n47,959,26,1,postpaid,0\n44,549,27,2,prepaid,1\n67,569,3,0,prepaid,0\n8,999,17,1,postpaid,1\n51,1089,5,1,prepaid,0\n20,999,25,0,prepaid,1\n57,1089,55,1,postpaid,1\n1,409,39,1,prepaid,1\n27,549,58,0,prepaid,0\n54,259,29,2,postpaid,0\n20,659,29,0,prepaid,1\n37,359,17,1,postpaid,0\n53,759,54,0,postpaid,0\n58,689,24,0,prepaid,0\n67,919,52,0,postpaid,1\n25,389,7,0,prepaid,0\n56,729,23,0,prepaid,0\n35,1159,16,2,prepaid,1\n9,399,60,1,postpaid,0\n7,619,45,1,postpaid,1\n57,429,45,0,postpaid,0\n35,719,58,0,prepaid,0\n33,709,9,2,postpaid,0\n16,459,59,1,postpaid,0\n68,989,34,0,postpaid,0\n34,989,26,2,postpaid,1\n7,1099,36,0,prepaid,1\n37,819,2,0,prepaid,1\n32,259,40,0,postpaid,0\n18,159,9,0,postpaid,0\n34,359,39,0,prepaid,0\n66,529,6,2,prepaid,0\n14,459,18,1,postpaid,1\n26,1069,19,0,prepaid,0\n12,659,9,2,postpaid,1\n24,409,35,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "20 549 1\n",
+     "out": "complaints <= 0.50? no\ntenure_months <= 64.00? yes\nchurn share: 0.66\nprediction: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n55,1189,57,1,postpaid,1\n65,959,54,0,postpaid,0\n42,179,59,0,prepaid,0\n22,679,53,1,prepaid,1\n15,829,27,0,postpaid,0\n54,1099,5,1,prepaid,1\n49,1189,26,0,postpaid,0\n29,349,54,2,postpaid,0\n15,849,34,1,prepaid,1\n44,679,37,0,postpaid,0\n4,399,14,0,postpaid,0\n66,699,56,0,postpaid,0\n26,709,54,2,postpaid,1\n70,769,10,2,postpaid,0\n60,299,23,1,prepaid,1\n45,789,48,1,postpaid,0\n48,539,9,3,prepaid,1\n72,1119,46,1,postpaid,0\n7,739,49,2,prepaid,1\n8,719,1,0,postpaid,1\n16,919,46,0,postpaid,0\n35,309,37,0,prepaid,1\n4,389,31,0,postpaid,1\n16,1169,42,0,postpaid,0\n45,789,44,1,prepaid,0\n25,539,53,0,postpaid,0\n3,459,21,1,prepaid,1\n46,759,44,0,prepaid,0\n34,999,42,0,postpaid,0\n34,1179,22,1,prepaid,1\n46,229,43,0,prepaid,0\n31,159,56,0,prepaid,1\n66,799,40,1,prepaid,0\n10,439,27,3,prepaid,0\n15,519,6,0,prepaid,0\n53,1009,49,0,postpaid,0\n40,369,60,0,prepaid,0\n56,679,6,1,postpaid,1\n12,279,55,1,postpaid,0\n50,539,13,0,prepaid,0\n72,599,7,0,postpaid,0\n53,579,23,1,prepaid,0\n1,749,56,2,prepaid,1\n63,909,22,1,prepaid,1\n53,569,59,0,prepaid,0\n66,539,43,0,postpaid,0\n54,409,50,1,prepaid,0\n38,379,52,1,prepaid,1\n65,149,53,1,prepaid,0\n59,469,13,1,postpaid,0\n49,729,34,2,postpaid,1\n61,529,13,0,prepaid,0\n67,869,24,2,prepaid,1\n65,1189,47,1,postpaid,0\n8,229,7,1,postpaid,1\n54,199,26,2,prepaid,1\n51,189,15,1,prepaid,0\n17,549,5,1,postpaid,0\n11,1199,34,2,prepaid,1\n6,859,41,2,postpaid,1\n"
+     }
+    },
+    {
+     "in": "3 1099 3\n",
+     "out": "tenure_months <= 30.00? yes\nmonthly_bill <= 324.00? no\nchurn share: 0.85\nprediction: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n57,589,60,0,postpaid,0\n4,699,18,1,postpaid,0\n25,829,32,3,prepaid,1\n31,749,32,2,postpaid,0\n60,269,25,0,prepaid,0\n47,369,36,2,postpaid,1\n18,509,60,0,prepaid,1\n42,559,43,0,postpaid,0\n40,409,12,0,prepaid,0\n40,729,37,1,postpaid,1\n44,679,46,1,postpaid,0\n18,779,54,0,prepaid,1\n35,369,33,0,postpaid,0\n54,249,32,0,postpaid,0\n38,909,57,2,postpaid,0\n44,199,38,1,prepaid,0\n11,939,60,2,prepaid,1\n11,349,53,3,prepaid,1\n22,239,26,0,postpaid,0\n57,309,54,0,prepaid,0\n53,959,23,0,prepaid,0\n40,1189,21,1,postpaid,1\n29,639,51,0,prepaid,1\n25,149,42,2,prepaid,1\n45,939,23,1,prepaid,1\n20,989,45,0,prepaid,1\n12,589,59,0,prepaid,1\n68,879,4,0,postpaid,0\n50,409,13,0,prepaid,0\n65,1109,26,0,postpaid,0\n1,1059,54,1,prepaid,1\n49,1129,49,1,prepaid,1\n41,379,58,0,prepaid,0\n54,589,12,0,prepaid,1\n15,1189,47,1,postpaid,1\n13,1049,12,0,postpaid,0\n6,1129,37,1,postpaid,1\n69,959,2,1,prepaid,0\n49,439,51,0,postpaid,0\n7,299,52,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "60 699 0\n",
+     "out": "tenure_months <= 39.50? no\ntenure_months <= 65.50? yes\nchurn share: 0.33\nprediction: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n59,219,49,1,prepaid,0\n28,749,6,0,prepaid,0\n37,1019,19,1,prepaid,1\n17,519,58,0,prepaid,0\n55,849,53,0,prepaid,0\n44,169,13,1,postpaid,0\n52,339,13,3,prepaid,1\n58,539,47,1,prepaid,0\n32,1149,58,0,prepaid,1\n6,789,53,1,postpaid,1\n6,1149,54,1,prepaid,1\n26,429,43,0,prepaid,0\n18,369,25,0,prepaid,0\n7,239,19,1,postpaid,1\n63,679,10,2,postpaid,0\n47,929,18,0,prepaid,0\n68,349,51,0,postpaid,0\n26,949,11,0,prepaid,1\n60,1059,26,1,prepaid,1\n43,339,42,0,prepaid,0\n34,409,21,0,postpaid,0\n25,769,60,1,prepaid,1\n28,149,50,2,prepaid,0\n19,239,46,0,prepaid,1\n25,629,8,1,prepaid,1\n53,459,21,0,postpaid,0\n62,699,7,1,postpaid,0\n2,389,1,1,postpaid,1\n29,789,30,1,prepaid,1\n14,639,29,0,prepaid,1\n12,339,50,2,postpaid,1\n32,849,18,1,prepaid,1\n18,399,56,0,prepaid,1\n21,589,49,1,prepaid,1\n12,159,42,0,prepaid,1\n49,909,38,1,prepaid,0\n45,789,15,1,postpaid,1\n49,929,30,2,postpaid,1\n66,419,25,2,prepaid,0\n66,789,3,1,prepaid,0\n60,949,44,0,postpaid,0\n38,1169,10,1,prepaid,1\n23,669,1,0,prepaid,0\n70,489,15,4,postpaid,0\n50,169,2,3,prepaid,1\n71,879,22,1,prepaid,0\n8,389,17,0,postpaid,0\n69,1009,11,1,prepaid,0\n2,229,26,3,prepaid,0\n13,589,56,0,prepaid,0\n23,1049,28,0,prepaid,1\n6,229,1,1,prepaid,1\n65,829,31,2,prepaid,1\n67,689,12,2,prepaid,0\n41,619,30,0,postpaid,0\n36,229,20,1,postpaid,0\n61,489,34,1,prepaid,1\n12,519,52,0,prepaid,0\n72,1089,1,0,postpaid,0\n53,459,14,0,prepaid,0\n32,1169,1,1,prepaid,1\n67,829,32,1,postpaid,0\n29,289,33,2,postpaid,0\n20,649,52,1,prepaid,1\n72,1009,42,2,prepaid,0\n5,1039,55,0,postpaid,1\n31,339,50,0,prepaid,1\n5,499,10,0,prepaid,1\n21,549,31,2,postpaid,1\n44,729,5,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "15 449 2\n",
+     "out": "monthly_bill <= 644.00? yes\ntenure_months <= 25.00? yes\nchurn share: 0.67\nprediction: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n71,639,53,1,postpaid,0\n62,249,55,2,postpaid,0\n45,1029,46,1,postpaid,1\n34,459,46,1,prepaid,0\n30,1079,29,2,postpaid,1\n45,399,16,0,postpaid,0\n65,459,13,0,postpaid,0\n65,529,46,0,prepaid,0\n63,1159,41,2,prepaid,1\n61,1069,35,2,prepaid,1\n21,959,42,0,postpaid,0\n26,1149,54,1,prepaid,1\n72,689,38,0,postpaid,0\n6,809,34,2,prepaid,1\n3,1159,29,1,prepaid,1\n34,349,49,1,postpaid,0\n2,709,22,1,postpaid,1\n22,289,22,0,prepaid,1\n39,499,47,0,prepaid,0\n72,149,47,1,prepaid,0\n44,1059,5,2,postpaid,0\n6,1039,14,2,prepaid,1\n13,679,6,1,postpaid,1\n13,999,33,1,prepaid,1\n19,1159,55,0,prepaid,1\n11,889,54,3,prepaid,1\n39,859,16,0,prepaid,0\n28,459,23,0,postpaid,0\n9,349,46,0,prepaid,0\n57,409,19,2,prepaid,0\n71,209,48,2,postpaid,0\n31,259,7,1,postpaid,0\n35,599,13,1,prepaid,0\n34,829,44,1,postpaid,1\n14,689,34,0,prepaid,1\n31,649,58,2,prepaid,1\n20,1089,53,0,postpaid,1\n29,929,23,0,prepaid,0\n40,219,60,1,postpaid,0\n15,929,12,1,prepaid,1\n51,989,26,0,postpaid,0\n8,419,53,2,postpaid,1\n15,819,8,3,postpaid,1\n28,229,53,1,prepaid,0\n32,719,7,1,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each answer picks a branch; the leaf's share of churners among its training rows is the answer: tenure_months <= 24.50? yes, monthly_bill <= 404.00? no, churn share: 0.92, prediction: 1."
+    },
+    {
+     "test": 1,
+     "why": "Each answer picks a branch; the leaf's share of churners among its training rows is the answer: tenure_months <= 24.50? no, complaints <= 1.50? yes, churn share: 0.19, prediction: 0."
+    },
+    {
+     "test": 2,
+     "why": "Each answer picks a branch; the leaf's share of churners among its training rows is the answer: complaints <= 0.50? no, tenure_months <= 64.00? yes, churn share: 0.66, prediction: 1."
+    }
+   ],
+   "hints": {
+    "idea": "The tree is stored as arrays indexed by node number. A leaf has children_left equal to -1.",
+    "approach": "node = 0; while t.children_left[node] != -1: c = t.feature[node]; th = t.threshold[node]; go = new[c] <= th; print; node = left if go else right.",
+    "outline": "fit; t = model.tree_; node = 0; loop; share = t.value[node][0][1]; print share and prediction."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the depth-2 tree.",
+     "Start at node 0, the root.",
+     "Ask the node's question about the new customer and print it with yes or no.",
+     "Move to the left child on yes, the right child on no.",
+     "At a leaf, print the share of churners stored there and the prediction."
+    ],
+    "why": "This loop is what model.predict does inside: one question per level, so a prediction costs only O(depth), very fast even for big trees. tree_.value of a leaf holds the share of each class among the training rows that ended there."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"]\nnew = [float(v) for v in input().split()]\nmodel = DecisionTreeClassifier(max_depth=2, random_state=0)\nmodel.fit(X, y)\nt = model.tree_\nnode = 0\nwhile t.children_left[node] != -1:\n    col = t.feature[node]\n    th = t.threshold[node]\n    yes = new[col] <= th\n    print(f\"{X.columns[col]} <= {th:.2f}? {'yes' if yes else 'no'}\")\n    node = t.children_left[node] if yes else t.children_right[node]\nshare = t.value[node][0][1]\nprint(f\"churn share: {share:.2f}\")\nprint(\"prediction:\", 1 if share > 0.5 else 0)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"]\nnew = [float(v) for v in input().split()]\nmodel = DecisionTreeClassifier(max_depth=2, random_state=0)\nmodel.fit(X, y)\nt = model.tree_\nnode = 0\n# walk down until a leaf, printing each question and the answer\n"
+   },
+   "mistake": {
+    "text": "Going left when the answer is no.",
+    "why": "In scikit-learn the left child always holds the rows with feature <= threshold (yes); the right child holds the rest."
+   }
+  },
+  {
+   "id": "ml-9-1-q8",
+   "display": "9.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The leaf vote is the probability",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying, 0 = paid back). Use X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]] and y = defaulted, and fit DecisionTreeClassifier(max_depth=2, random_state=0) on all the rows.\nThe input is one line: a new applicant's credit_score, income_lakh and loan_lakh (put them in a one-row DataFrame with X's columns). model.apply(new)[0] is the number of the leaf the applicant lands in; model.apply(X) gives the leaf of every training row.\nPrint four lines: rows in leaf: <training rows in that leaf>, defaulted in leaf: <how many of them defaulted>, share: <defaulted / rows, exactly 2 decimals>, predict_proba: <model.predict_proba(new)[0][1], exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n51,7.9,4.9,789,25,0\n23,15.4,11.0,604,2,1\n31,18.5,22.2,624,10,1\n38,17.8,28.8,737,17,1\n43,18.2,10.1,805,9,0\n44,19.9,7.8,709,1,0\n44,18.3,3.8,792,3,0\n47,12.3,16.9,755,21,0\n36,14.9,29.5,701,15,0\n53,23.1,5.1,665,30,1\n39,20.1,13.5,677,18,0\n46,22.7,26.6,557,12,0\n41,18.0,10.5,820,1,0\n44,12.3,15.2,752,22,0\n50,22.4,14.7,760,26,0\n24,19.5,28.0,626,3,1\n56,21.6,4.1,668,0,1\n27,24.3,16.0,645,6,1\n39,18.4,13.6,820,18,0\n22,14.5,17.9,551,1,1\n58,5.2,8.8,678,2,1\n48,13.4,25.1,635,20,1\n27,10.5,15.7,811,0,0\n25,12.9,20.4,593,4,1\n51,6.9,28.0,587,15,1\n37,12.9,20.1,577,6,1\n29,15.9,7.1,691,8,0\n25,11.0,10.6,768,4,0\n48,10.0,9.3,805,24,0\n36,17.3,16.0,795,2,0\n40,18.3,28.8,791,2,0\n55,16.5,5.4,729,22,0\n36,10.3,27.9,655,11,1\n42,13.9,9.5,589,21,1\n30,10.1,11.8,625,9,0\n32,16.8,15.1,828,11,0\n40,5.4,5.1,607,19,0\n58,20.9,9.3,802,16,0\n44,4.1,24.6,639,23,1\n57,9.5,26.0,731,29,0\n32,20.6,12.4,812,11,0\n49,20.4,28.9,660,11,1\n57,20.1,26.6,697,24,0\n54,15.8,18.9,632,5,1\n48,12.9,7.4,842,24,0\n45,16.6,24.4,573,24,0\n51,8.9,6.3,750,12,0\n29,15.6,17.7,554,8,1\n40,20.2,8.1,776,16,0\n31,15.0,5.7,832,10,0\n"
+   },
+   "tests": [
+    {
+     "in": "640 8 12\n",
+     "out": "rows in leaf: 19\ndefaulted in leaf: 16\nshare: 0.84\npredict_proba: 0.84",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n51,7.9,4.9,789,25,0\n23,15.4,11.0,604,2,1\n31,18.5,22.2,624,10,1\n38,17.8,28.8,737,17,1\n43,18.2,10.1,805,9,0\n44,19.9,7.8,709,1,0\n44,18.3,3.8,792,3,0\n47,12.3,16.9,755,21,0\n36,14.9,29.5,701,15,0\n53,23.1,5.1,665,30,1\n39,20.1,13.5,677,18,0\n46,22.7,26.6,557,12,0\n41,18.0,10.5,820,1,0\n44,12.3,15.2,752,22,0\n50,22.4,14.7,760,26,0\n24,19.5,28.0,626,3,1\n56,21.6,4.1,668,0,1\n27,24.3,16.0,645,6,1\n39,18.4,13.6,820,18,0\n22,14.5,17.9,551,1,1\n58,5.2,8.8,678,2,1\n48,13.4,25.1,635,20,1\n27,10.5,15.7,811,0,0\n25,12.9,20.4,593,4,1\n51,6.9,28.0,587,15,1\n37,12.9,20.1,577,6,1\n29,15.9,7.1,691,8,0\n25,11.0,10.6,768,4,0\n48,10.0,9.3,805,24,0\n36,17.3,16.0,795,2,0\n40,18.3,28.8,791,2,0\n55,16.5,5.4,729,22,0\n36,10.3,27.9,655,11,1\n42,13.9,9.5,589,21,1\n30,10.1,11.8,625,9,0\n32,16.8,15.1,828,11,0\n40,5.4,5.1,607,19,0\n58,20.9,9.3,802,16,0\n44,4.1,24.6,639,23,1\n57,9.5,26.0,731,29,0\n32,20.6,12.4,812,11,0\n49,20.4,28.9,660,11,1\n57,20.1,26.6,697,24,0\n54,15.8,18.9,632,5,1\n48,12.9,7.4,842,24,0\n45,16.6,24.4,573,24,0\n51,8.9,6.3,750,12,0\n29,15.6,17.7,554,8,1\n40,20.2,8.1,776,16,0\n31,15.0,5.7,832,10,0\n"
+     }
+    },
+    {
+     "in": "780 20 5\n",
+     "out": "rows in leaf: 24\ndefaulted in leaf: 0\nshare: 0.00\npredict_proba: 0.00",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n51,7.9,4.9,789,25,0\n23,15.4,11.0,604,2,1\n31,18.5,22.2,624,10,1\n38,17.8,28.8,737,17,1\n43,18.2,10.1,805,9,0\n44,19.9,7.8,709,1,0\n44,18.3,3.8,792,3,0\n47,12.3,16.9,755,21,0\n36,14.9,29.5,701,15,0\n53,23.1,5.1,665,30,1\n39,20.1,13.5,677,18,0\n46,22.7,26.6,557,12,0\n41,18.0,10.5,820,1,0\n44,12.3,15.2,752,22,0\n50,22.4,14.7,760,26,0\n24,19.5,28.0,626,3,1\n56,21.6,4.1,668,0,1\n27,24.3,16.0,645,6,1\n39,18.4,13.6,820,18,0\n22,14.5,17.9,551,1,1\n58,5.2,8.8,678,2,1\n48,13.4,25.1,635,20,1\n27,10.5,15.7,811,0,0\n25,12.9,20.4,593,4,1\n51,6.9,28.0,587,15,1\n37,12.9,20.1,577,6,1\n29,15.9,7.1,691,8,0\n25,11.0,10.6,768,4,0\n48,10.0,9.3,805,24,0\n36,17.3,16.0,795,2,0\n40,18.3,28.8,791,2,0\n55,16.5,5.4,729,22,0\n36,10.3,27.9,655,11,1\n42,13.9,9.5,589,21,1\n30,10.1,11.8,625,9,0\n32,16.8,15.1,828,11,0\n40,5.4,5.1,607,19,0\n58,20.9,9.3,802,16,0\n44,4.1,24.6,639,23,1\n57,9.5,26.0,731,29,0\n32,20.6,12.4,812,11,0\n49,20.4,28.9,660,11,1\n57,20.1,26.6,697,24,0\n54,15.8,18.9,632,5,1\n48,12.9,7.4,842,24,0\n45,16.6,24.4,573,24,0\n51,8.9,6.3,750,12,0\n29,15.6,17.7,554,8,1\n40,20.2,8.1,776,16,0\n31,15.0,5.7,832,10,0\n"
+     }
+    },
+    {
+     "in": "700 12 18\n",
+     "out": "rows in leaf: 20\ndefaulted in leaf: 20\nshare: 1.00\npredict_proba: 1.00",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n39,6.9,29.9,790,12,1\n26,16.8,14.5,774,5,0\n31,23.4,11.3,685,6,0\n23,15.2,2.3,779,2,0\n49,12.2,14.5,748,8,0\n58,24.4,28.1,565,22,1\n37,22.1,11.7,552,10,1\n42,17.7,9.6,729,6,0\n43,25.0,26.1,836,18,0\n48,22.7,5.4,554,23,1\n49,7.4,9.9,712,8,0\n53,5.6,27.6,640,23,1\n34,24.0,15.3,643,12,1\n36,16.6,21.2,663,15,1\n41,19.6,11.2,828,20,0\n53,5.2,22.1,774,24,1\n56,8.6,21.3,770,4,0\n41,16.9,25.2,669,11,1\n36,4.1,7.6,813,15,0\n24,4.6,13.5,742,3,0\n48,20.1,27.4,597,6,1\n42,20.9,27.3,572,18,1\n40,7.7,8.7,696,0,1\n51,23.3,4.5,817,21,0\n32,20.4,17.0,751,3,1\n50,7.0,14.9,673,9,1\n31,5.3,20.1,698,10,1\n55,16.0,5.2,740,3,0\n54,22.6,6.6,641,19,0\n39,6.2,3.1,630,12,1\n51,15.6,10.0,825,29,0\n38,9.8,27.7,807,1,1\n29,22.8,29.6,689,5,1\n57,9.0,17.9,808,21,0\n48,21.9,19.9,831,6,0\n31,5.5,21.8,813,4,1\n55,12.3,22.8,559,16,1\n48,4.7,13.2,803,10,0\n33,24.9,1.3,634,12,0\n50,16.1,29.1,641,8,1\n56,23.4,17.6,765,15,0\n25,15.0,18.6,637,4,1\n56,17.0,18.7,660,20,1\n36,17.5,20.7,555,15,1\n53,21.2,5.5,570,16,0\n32,9.4,20.3,737,11,1\n26,15.2,24.0,690,5,1\n38,23.9,4.4,760,10,0\n40,18.5,17.5,606,18,1\n28,4.9,7.0,738,7,0\n54,16.8,2.8,687,4,0\n36,23.2,7.2,576,15,1\n39,20.9,6.4,646,18,0\n44,21.2,16.2,825,20,0\n38,21.5,3.2,686,17,1\n34,8.0,29.6,643,10,1\n31,12.3,19.9,770,2,0\n25,24.9,3.0,819,4,0\n35,6.0,20.8,643,14,1\n37,3.6,4.5,766,8,0\n"
+     }
+    },
+    {
+     "in": "600 5 20\n",
+     "out": "rows in leaf: 13\ndefaulted in leaf: 11\nshare: 0.85\npredict_proba: 0.85",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,8.9,16.2,598,20,1\n33,22.6,28.0,550,12,0\n48,14.7,16.0,556,27,1\n55,15.4,26.8,616,24,1\n41,15.6,15.5,748,6,0\n28,7.9,5.8,806,7,0\n38,4.6,18.0,663,17,1\n39,12.4,8.1,686,18,1\n27,21.3,28.4,743,6,1\n54,9.8,26.6,675,16,1\n43,11.3,1.4,806,2,0\n25,24.2,10.4,588,4,1\n49,23.6,20.4,652,28,0\n27,9.1,4.9,585,6,1\n52,6.2,29.0,655,15,1\n50,23.2,24.2,741,29,0\n39,24.2,11.2,585,18,1\n44,23.5,19.8,706,23,1\n28,10.2,21.4,802,4,0\n40,7.7,3.2,643,10,0\n44,7.5,10.5,682,23,0\n31,21.1,20.4,552,10,1\n51,7.2,25.3,781,7,1\n39,4.4,17.4,833,7,1\n31,22.6,16.3,752,8,0\n44,17.7,28.1,767,23,0\n57,24.3,11.4,586,20,0\n46,16.8,17.8,637,14,0\n51,8.3,3.3,804,3,0\n41,17.1,6.5,780,3,0\n44,3.6,19.9,603,20,1\n26,12.7,20.5,766,4,1\n23,18.7,25.2,614,2,1\n27,4.7,11.7,729,6,0\n51,18.4,29.5,692,18,0\n32,16.4,18.8,793,8,0\n53,17.2,10.4,788,8,0\n29,8.9,28.8,584,8,1\n56,7.9,29.2,721,13,1\n40,10.0,11.6,725,19,0\n"
+     }
+    },
+    {
+     "in": "820 15 10\n",
+     "out": "rows in leaf: 42\ndefaulted in leaf: 5\nshare: 0.12\npredict_proba: 0.12",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n48,17.2,6.8,812,25,0\n50,23.6,3.7,717,8,0\n40,14.6,4.1,780,1,0\n54,7.5,7.1,643,0,1\n54,4.6,13.9,622,6,1\n58,22.3,18.6,557,4,1\n32,8.2,2.9,570,9,0\n50,5.4,22.2,595,1,1\n34,9.2,17.8,645,13,1\n42,4.0,1.1,723,21,0\n47,19.5,2.7,613,11,1\n27,9.6,21.2,640,6,1\n22,13.4,11.6,808,1,0\n54,21.2,7.0,814,4,0\n33,17.2,27.0,767,8,0\n36,18.3,21.2,656,8,1\n31,16.5,20.6,647,10,0\n40,6.4,15.3,723,0,0\n53,7.0,12.2,781,11,1\n43,24.4,8.6,670,15,0\n49,22.7,21.2,617,28,0\n57,24.5,9.1,738,12,0\n28,16.3,16.2,703,5,0\n31,7.0,10.3,667,3,0\n32,8.2,15.0,738,3,0\n38,4.1,25.2,568,9,1\n30,19.7,25.9,806,9,0\n36,17.8,2.0,685,15,0\n54,8.9,6.0,660,28,0\n26,24.4,4.3,579,5,1\n37,3.5,29.8,749,15,1\n36,21.1,1.6,655,15,1\n52,7.8,15.1,652,28,0\n24,14.4,13.2,683,3,1\n44,6.5,26.0,770,16,0\n44,3.2,9.0,671,14,1\n52,3.3,13.2,779,1,1\n22,13.7,5.8,732,1,0\n40,10.4,18.6,763,8,0\n44,17.7,3.2,589,23,1\n53,7.2,15.6,709,15,0\n58,21.7,22.8,718,2,0\n35,7.4,15.1,786,9,0\n37,19.5,27.2,670,16,0\n35,21.4,16.3,678,14,0\n41,5.1,9.2,720,20,0\n34,15.3,28.7,673,13,0\n57,14.5,26.2,763,30,0\n29,12.8,28.0,699,8,1\n31,7.2,8.1,559,2,1\n53,12.6,8.8,760,20,0\n32,7.6,13.9,840,11,0\n40,4.7,13.1,824,19,0\n57,5.5,1.7,754,21,0\n39,24.0,26.3,787,18,0\n45,23.6,17.9,647,2,1\n45,3.2,29.9,693,17,1\n34,17.6,10.5,632,4,1\n34,15.2,14.3,618,13,1\n35,13.4,25.7,657,3,0\n44,13.4,23.5,601,4,1\n39,4.9,24.9,557,2,1\n22,4.5,16.1,788,1,1\n28,20.6,9.7,725,7,0\n42,23.3,2.9,614,0,0\n52,11.2,24.4,813,5,0\n32,10.7,22.1,581,11,1\n46,3.9,3.4,849,13,0\n37,17.1,18.4,802,16,0\n28,4.7,19.9,770,7,1\n"
+     }
+    },
+    {
+     "in": "680 6 25\n",
+     "out": "rows in leaf: 26\ndefaulted in leaf: 23\nshare: 0.88\npredict_proba: 0.88",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,8.2,6.5,736,2,0\n24,14.5,3.8,735,3,0\n30,16.1,27.5,562,9,1\n37,21.1,2.0,563,16,1\n48,23.2,5.2,643,4,0\n52,22.5,22.3,580,7,1\n38,18.9,5.5,658,17,1\n54,12.6,19.5,590,10,1\n32,9.0,23.0,659,11,0\n54,19.6,13.5,764,1,0\n23,16.9,19.0,816,2,0\n49,12.3,13.0,550,19,1\n23,7.8,4.2,772,2,0\n29,20.3,13.7,728,1,0\n50,21.0,17.9,668,1,0\n37,23.9,14.5,728,16,0\n56,18.0,2.5,596,25,0\n44,17.5,19.2,623,9,1\n44,8.5,16.4,666,5,1\n55,6.9,8.3,831,22,0\n29,24.1,5.0,563,8,1\n39,13.8,11.3,600,18,1\n43,6.9,7.7,753,12,0\n33,16.1,21.1,564,12,1\n29,7.9,18.9,767,8,1\n34,19.3,9.7,848,8,0\n54,3.6,4.8,768,11,0\n53,6.4,24.1,737,2,1\n31,6.2,20.1,656,8,1\n37,14.8,8.6,574,5,0\n40,14.1,14.5,619,9,1\n25,22.5,19.1,645,4,1\n54,8.9,14.1,612,27,1\n29,6.2,7.9,746,7,1\n46,3.9,29.7,737,16,1\n53,14.2,9.9,638,2,1\n36,17.7,21.4,593,15,1\n51,3.2,17.9,679,17,1\n43,9.1,27.5,838,1,0\n33,16.9,18.9,683,5,1\n23,5.4,5.5,769,0,1\n40,15.0,7.2,687,4,0\n38,24.3,6.6,630,17,1\n45,15.7,8.3,574,22,1\n49,12.0,2.1,642,28,0\n56,24.9,3.1,806,4,0\n43,9.1,10.6,671,13,1\n56,19.2,1.5,754,3,0\n51,18.6,18.1,778,21,0\n50,19.7,24.8,667,25,1\n47,17.5,13.1,633,6,1\n47,11.8,22.3,643,25,1\n40,11.5,6.9,694,6,1\n41,13.1,2.4,812,20,0\n27,14.3,22.1,850,6,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "predict_proba of a tree is just the default share of the training rows that ended in the same leaf: rows in leaf: 19, defaulted in leaf: 16, share: 0.84, predict_proba: 0.84."
+    },
+    {
+     "test": 1,
+     "why": "predict_proba of a tree is just the default share of the training rows that ended in the same leaf: rows in leaf: 24, defaulted in leaf: 0, share: 0.00, predict_proba: 0.00."
+    },
+    {
+     "test": 2,
+     "why": "predict_proba of a tree is just the default share of the training rows that ended in the same leaf: rows in leaf: 20, defaulted in leaf: 20, share: 1.00, predict_proba: 1.00."
+    }
+   ],
+   "hints": {
+    "idea": "A classification tree's probability is a vote count: the share of each class among the training rows in the leaf.",
+    "approach": "leaf = model.apply(new)[0]; same = model.apply(X) == leaf; y[same] are the leaf's rows; their sum is the defaulted count.",
+    "outline": "fit; leaf; same; n = same.sum(); k = y[same].sum(); print n, k, k / n and predict_proba."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the tree and make the one-row DataFrame.",
+     "Find the new applicant's leaf with apply.",
+     "Find the training rows in the same leaf.",
+     "Count them and their defaulters, and work out the share.",
+     "Print it next to predict_proba: they are the same number."
+    ],
+    "why": "This is why a tree's probabilities come in steps: every applicant in one leaf gets the same share. A tiny leaf gives shares like 0.0 or 1.0, very sure and often wrong, which is one reason to keep leaves from getting too small (9.3)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nscore, income, loan = [float(v) for v in input().split()]\nnew = pd.DataFrame({\"credit_score\": [score], \"income_lakh\": [income], \"loan_lakh\": [loan]})\nmodel = DecisionTreeClassifier(max_depth=2, random_state=0)\nmodel.fit(X, y)\nleaf = model.apply(new)[0]\nsame = model.apply(X) == leaf\nn = int(same.sum())\nk = int(y[same].sum())\nprint(\"rows in leaf:\", n)\nprint(\"defaulted in leaf:\", k)\nprint(f\"share: {k / n:.2f}\")\nprint(f\"predict_proba: {model.predict_proba(new)[0][1]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.tree import DecisionTreeClassifier\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nscore, income, loan = [float(v) for v in input().split()]\nnew = pd.DataFrame({\"credit_score\": [score], \"income_lakh\": [income], \"loan_lakh\": [loan]})\nmodel = DecisionTreeClassifier(max_depth=2, random_state=0)\nmodel.fit(X, y)\n# find the leaf, count its training rows and defaulters, compare with predict_proba\n"
+   },
+   "mistake": {
+    "text": "Passing a plain list like [[640, 8, 12]] to apply and predict_proba.",
+    "why": "The tree was fitted on a DataFrame; give new rows as a DataFrame with the same columns, or scikit-learn warns and you may mix the order up."
+   }
+  },
+  {
+   "id": "ml-9-1-q9",
+   "display": "9.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Trees do not care about scale",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying, 0 = paid back). Use X = loans.drop(columns=\"defaulted\") and y = defaulted, split with train_test_split(X, y, test_size=0.3, random_state=42, stratify=y).\nFit four models on the training rows and work out each one's accuracy on the test rows:\n1. DecisionTreeClassifier(max_depth=3, random_state=0) on the raw columns,\n2. the same tree in a Pipeline after StandardScaler(),\n3. KNeighborsClassifier(n_neighbors=5) on the raw columns,\n4. the same KNN in a Pipeline after StandardScaler().\nPrint tree raw: <acc>, tree scaled: <acc>, knn raw: <acc>, knn scaled: <acc>, each with exactly 2 decimals, then tree changed: <yes if the two tree accuracies differ, else no>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n50,7.1,12.4,829,8,0\n31,15.6,21.6,638,10,1\n54,10.1,3.3,833,7,0\n42,15.5,22.7,802,21,0\n53,4.8,25.7,661,27,1\n25,20.1,12.6,618,1,1\n54,6.7,1.7,591,12,1\n33,16.3,7.4,808,0,0\n42,3.5,11.8,815,6,1\n38,15.9,25.7,781,17,0\n49,19.2,4.6,721,10,0\n46,3.4,7.4,743,13,0\n54,17.9,11.5,563,17,1\n55,7.1,14.3,810,10,0\n27,4.6,15.7,642,0,1\n40,11.0,10.6,709,10,0\n39,5.5,11.4,723,5,1\n33,12.0,15.1,791,12,0\n58,21.8,29.3,741,11,0\n34,24.8,5.1,835,13,0\n30,5.5,14.7,785,9,1\n31,4.2,8.6,623,9,1\n41,23.3,5.2,692,3,0\n48,16.9,24.1,728,21,0\n29,4.5,7.1,836,8,0\n47,8.4,25.7,619,21,1\n28,15.2,5.6,809,7,0\n46,23.7,12.7,671,16,0\n58,20.7,15.5,590,23,1\n46,23.5,26.4,743,11,0\n41,3.6,6.1,730,20,0\n45,6.4,22.9,683,20,1\n43,19.1,2.2,599,1,1\n44,23.1,26.7,710,8,0\n58,13.0,15.1,824,13,0\n54,11.3,22.2,590,27,1\n24,12.2,11.3,703,3,0\n47,6.5,19.2,684,5,1\n43,19.5,27.9,729,9,1\n30,6.0,21.0,672,9,1\n40,5.6,21.1,723,19,1\n27,8.2,23.2,766,6,0\n27,5.0,26.2,564,6,1\n28,17.1,23.4,732,7,0\n33,18.0,9.1,835,12,0\n47,3.8,23.5,735,17,1\n53,6.7,26.1,599,25,1\n40,8.4,5.3,764,19,0\n51,3.3,15.8,667,0,1\n43,13.8,24.7,585,2,1\n27,20.3,14.9,814,6,0\n28,12.2,16.5,727,7,0\n30,12.8,17.2,623,9,1\n23,12.8,7.0,691,1,0\n56,12.9,5.4,697,0,0\n35,8.3,9.4,739,12,0\n37,16.4,5.3,620,16,0\n34,11.4,23.3,844,13,0\n34,13.1,14.1,803,13,0\n24,14.4,16.8,642,3,0\n30,24.5,9.3,641,9,1\n45,12.5,12.3,737,24,0\n37,16.1,10.1,812,6,1\n43,11.9,15.5,555,21,1\n46,17.4,28.8,605,1,1\n50,5.8,20.2,811,0,0\n31,7.2,21.6,624,10,1\n24,10.3,24.5,799,3,0\n57,10.4,15.4,653,8,1\n30,9.5,26.2,622,7,0\n40,11.6,23.6,551,19,1\n39,15.8,10.5,796,0,0\n31,17.3,13.3,661,10,0\n49,14.7,3.9,558,8,1\n56,24.0,1.7,666,7,1\n43,11.3,2.8,608,3,0\n48,8.9,29.6,799,17,0\n48,5.2,9.0,707,6,0\n37,23.1,3.4,765,3,0\n45,4.5,29.8,570,16,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "tree raw: 0.71\ntree scaled: 0.71\nknn raw: 0.79\nknn scaled: 0.71\ntree changed: no",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n50,7.1,12.4,829,8,0\n31,15.6,21.6,638,10,1\n54,10.1,3.3,833,7,0\n42,15.5,22.7,802,21,0\n53,4.8,25.7,661,27,1\n25,20.1,12.6,618,1,1\n54,6.7,1.7,591,12,1\n33,16.3,7.4,808,0,0\n42,3.5,11.8,815,6,1\n38,15.9,25.7,781,17,0\n49,19.2,4.6,721,10,0\n46,3.4,7.4,743,13,0\n54,17.9,11.5,563,17,1\n55,7.1,14.3,810,10,0\n27,4.6,15.7,642,0,1\n40,11.0,10.6,709,10,0\n39,5.5,11.4,723,5,1\n33,12.0,15.1,791,12,0\n58,21.8,29.3,741,11,0\n34,24.8,5.1,835,13,0\n30,5.5,14.7,785,9,1\n31,4.2,8.6,623,9,1\n41,23.3,5.2,692,3,0\n48,16.9,24.1,728,21,0\n29,4.5,7.1,836,8,0\n47,8.4,25.7,619,21,1\n28,15.2,5.6,809,7,0\n46,23.7,12.7,671,16,0\n58,20.7,15.5,590,23,1\n46,23.5,26.4,743,11,0\n41,3.6,6.1,730,20,0\n45,6.4,22.9,683,20,1\n43,19.1,2.2,599,1,1\n44,23.1,26.7,710,8,0\n58,13.0,15.1,824,13,0\n54,11.3,22.2,590,27,1\n24,12.2,11.3,703,3,0\n47,6.5,19.2,684,5,1\n43,19.5,27.9,729,9,1\n30,6.0,21.0,672,9,1\n40,5.6,21.1,723,19,1\n27,8.2,23.2,766,6,0\n27,5.0,26.2,564,6,1\n28,17.1,23.4,732,7,0\n33,18.0,9.1,835,12,0\n47,3.8,23.5,735,17,1\n53,6.7,26.1,599,25,1\n40,8.4,5.3,764,19,0\n51,3.3,15.8,667,0,1\n43,13.8,24.7,585,2,1\n27,20.3,14.9,814,6,0\n28,12.2,16.5,727,7,0\n30,12.8,17.2,623,9,1\n23,12.8,7.0,691,1,0\n56,12.9,5.4,697,0,0\n35,8.3,9.4,739,12,0\n37,16.4,5.3,620,16,0\n34,11.4,23.3,844,13,0\n34,13.1,14.1,803,13,0\n24,14.4,16.8,642,3,0\n30,24.5,9.3,641,9,1\n45,12.5,12.3,737,24,0\n37,16.1,10.1,812,6,1\n43,11.9,15.5,555,21,1\n46,17.4,28.8,605,1,1\n50,5.8,20.2,811,0,0\n31,7.2,21.6,624,10,1\n24,10.3,24.5,799,3,0\n57,10.4,15.4,653,8,1\n30,9.5,26.2,622,7,0\n40,11.6,23.6,551,19,1\n39,15.8,10.5,796,0,0\n31,17.3,13.3,661,10,0\n49,14.7,3.9,558,8,1\n56,24.0,1.7,666,7,1\n43,11.3,2.8,608,3,0\n48,8.9,29.6,799,17,0\n48,5.2,9.0,707,6,0\n37,23.1,3.4,765,3,0\n45,4.5,29.8,570,16,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tree raw: 0.57\ntree scaled: 0.57\nknn raw: 0.70\nknn scaled: 0.77\ntree changed: no",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n39,16.5,16.4,829,3,0\n57,4.3,17.6,831,26,0\n55,4.5,25.1,633,9,1\n24,24.5,22.3,815,3,0\n41,24.1,12.0,730,18,0\n52,3.8,17.7,738,8,0\n51,24.6,17.1,830,24,0\n53,21.5,19.6,553,22,1\n33,6.3,12.3,811,12,0\n32,19.3,25.5,642,11,1\n56,3.9,12.1,738,13,1\n44,16.4,15.1,644,22,1\n45,12.3,27.7,699,17,1\n47,22.7,22.9,687,11,0\n33,9.9,16.7,814,12,0\n22,19.2,27.2,738,1,0\n43,17.4,16.1,753,8,0\n52,11.7,28.9,693,8,0\n28,17.4,27.7,745,6,0\n50,20.5,1.7,745,9,0\n30,4.2,9.0,706,9,1\n35,6.3,5.7,629,14,0\n49,21.6,23.7,839,25,0\n43,7.2,3.0,612,22,0\n56,5.1,5.3,664,3,1\n55,17.1,12.3,663,11,0\n35,12.9,17.0,567,6,1\n23,18.4,21.1,759,1,1\n33,7.0,18.7,708,12,1\n55,6.2,19.6,841,24,0\n36,4.9,18.1,819,9,1\n27,4.2,4.3,710,6,1\n55,7.4,14.5,794,4,0\n26,20.0,12.5,820,5,0\n56,10.5,16.2,806,9,0\n36,12.5,1.4,572,5,1\n27,23.3,1.0,684,6,0\n37,15.3,20.7,795,16,0\n33,10.2,28.6,824,12,1\n48,6.6,27.5,571,9,1\n25,5.6,23.1,737,4,1\n30,14.1,24.4,697,1,0\n58,4.6,22.8,812,9,1\n37,14.7,10.3,730,12,0\n34,10.6,20.8,641,13,1\n42,20.2,25.4,591,21,1\n33,21.9,26.7,687,4,0\n31,23.6,21.2,576,0,1\n51,9.0,20.0,697,14,0\n25,3.6,6.4,714,4,1\n31,15.3,12.7,773,10,1\n28,11.0,9.6,620,7,1\n36,9.5,4.4,571,12,0\n44,20.9,23.3,603,14,0\n47,11.7,21.6,554,13,1\n23,15.5,17.6,800,2,0\n56,12.1,5.4,662,12,0\n30,14.1,12.4,583,3,1\n44,14.0,29.5,798,23,0\n57,20.8,15.4,756,20,1\n40,8.0,3.2,600,12,0\n48,3.8,17.0,614,11,1\n48,4.3,24.5,565,19,1\n45,3.4,11.4,776,16,1\n51,8.5,23.0,603,24,1\n28,6.6,17.3,607,7,1\n52,10.4,25.9,737,27,0\n51,19.7,25.7,610,12,1\n40,18.8,19.3,834,19,0\n56,22.0,14.6,752,13,0\n32,12.7,12.4,692,11,0\n23,6.0,11.2,624,2,1\n58,16.8,23.0,760,14,0\n24,3.2,5.7,603,3,1\n27,24.0,20.6,732,3,0\n52,22.5,20.0,564,28,1\n54,21.1,12.5,594,18,0\n27,18.9,25.2,591,6,1\n43,7.6,13.8,711,22,0\n52,10.6,10.7,637,8,1\n49,12.7,18.5,647,25,0\n52,11.2,6.5,848,10,0\n44,21.0,1.9,754,19,0\n42,17.7,17.2,740,21,0\n34,18.3,25.0,576,5,1\n49,4.3,14.9,783,11,0\n44,5.4,1.1,674,16,0\n39,10.8,11.7,691,15,0\n31,4.0,3.3,785,8,0\n41,6.2,3.0,608,20,1\n37,18.5,6.1,669,16,0\n26,19.4,22.1,625,5,1\n31,12.3,24.2,669,10,1\n58,21.4,19.9,617,7,1\n46,11.9,23.7,798,3,1\n44,22.8,16.7,758,6,0\n40,24.4,14.4,807,12,0\n34,11.4,23.6,682,6,0\n52,21.5,29.6,679,4,1\n45,13.8,13.8,763,2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tree raw: 0.81\ntree scaled: 0.81\nknn raw: 0.74\nknn scaled: 0.67\ntree changed: no",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n51,13.4,19.2,764,26,0\n55,15.5,2.6,672,19,0\n35,20.3,28.2,599,9,0\n57,18.6,22.5,766,18,0\n30,11.8,14.0,610,9,1\n45,4.2,8.3,766,8,1\n33,21.1,29.2,734,12,1\n25,11.7,5.1,556,4,1\n50,8.3,1.1,755,16,0\n36,12.0,11.0,690,15,0\n47,13.0,16.0,799,17,0\n35,21.2,12.7,722,14,0\n23,22.5,19.5,723,2,0\n30,17.2,8.6,608,9,1\n26,12.4,1.7,561,5,1\n28,4.5,25.7,595,7,1\n26,13.6,3.2,786,5,0\n45,15.9,21.6,673,3,1\n26,20.3,29.4,722,5,1\n58,6.8,8.1,618,30,1\n43,11.2,20.0,725,17,1\n35,13.5,5.8,822,14,0\n30,21.0,12.8,810,9,1\n58,16.1,1.1,715,24,0\n54,16.0,29.5,613,29,1\n40,20.5,21.8,594,17,0\n58,13.2,8.2,679,22,0\n56,7.1,26.4,794,20,0\n57,15.5,22.0,564,9,1\n23,3.4,28.0,738,2,1\n31,7.1,8.4,768,8,1\n43,3.5,18.1,766,22,1\n40,8.8,28.0,845,10,0\n52,15.0,27.5,624,27,1\n54,6.0,28.0,693,27,1\n41,18.8,8.9,741,20,0\n42,7.9,27.5,784,13,0\n35,4.1,14.2,750,12,1\n51,21.3,1.6,761,23,0\n42,17.6,16.9,803,9,0\n26,9.9,7.2,608,5,0\n40,16.2,20.2,606,19,1\n34,7.4,29.0,756,11,1\n37,4.5,14.7,597,13,1\n25,16.7,29.7,575,4,1\n50,11.2,2.8,772,9,0\n54,9.3,5.5,707,15,0\n33,11.3,25.5,596,12,1\n39,9.0,11.7,778,17,0\n40,7.8,14.9,559,12,1\n38,7.5,29.4,727,8,1\n57,8.0,19.6,745,6,0\n43,15.8,14.8,555,22,1\n54,16.3,10.5,705,19,0\n51,24.8,14.6,778,14,0\n32,24.2,19.6,692,2,1\n47,16.6,20.8,705,6,0\n55,20.5,14.4,692,12,0\n56,13.9,3.6,811,24,0\n38,8.8,5.7,741,17,0\n54,14.0,12.7,692,20,0\n43,3.1,28.1,593,19,1\n41,14.8,2.5,797,12,0\n39,22.4,12.5,649,18,1\n57,17.9,10.5,748,19,0\n22,24.1,23.4,690,1,0\n58,16.4,1.8,838,9,0\n34,16.1,12.6,731,13,0\n46,10.7,16.2,767,18,0\n36,5.2,21.9,583,15,1\n31,8.8,15.0,650,10,1\n42,8.6,13.4,780,13,0\n27,23.1,10.7,680,6,0\n29,7.3,17.3,577,2,1\n46,10.7,17.5,850,18,0\n38,14.0,8.6,742,16,0\n39,8.8,26.1,830,3,0\n41,16.6,20.2,555,2,0\n53,8.2,15.4,662,21,0\n58,3.7,26.0,599,0,1\n22,13.8,29.6,695,1,0\n25,15.7,18.6,608,4,1\n35,21.4,28.3,837,3,0\n42,22.8,17.9,754,5,0\n38,19.1,14.4,756,14,0\n41,4.3,5.6,623,16,1\n49,14.4,18.4,845,14,0\n26,4.0,20.1,775,4,1\n41,18.1,7.9,825,16,0\n42,18.5,23.4,574,7,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tree raw: 0.83\ntree scaled: 0.83\nknn raw: 0.72\nknn scaled: 0.67\ntree changed: no",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n35,17.3,23.6,628,8,1\n37,11.8,28.4,591,14,1\n56,5.2,19.6,758,19,1\n39,17.8,8.7,550,3,1\n30,24.3,9.4,639,9,1\n32,12.3,6.2,816,11,0\n25,22.4,18.4,620,4,1\n27,23.4,28.8,565,6,1\n54,8.1,2.2,572,5,1\n31,4.9,20.5,817,10,1\n43,9.3,14.9,713,3,0\n50,23.6,14.5,647,13,1\n52,23.3,12.2,801,8,0\n26,12.5,20.4,726,5,1\n50,24.6,29.0,718,11,0\n31,14.6,12.8,606,10,0\n36,23.2,4.3,748,15,0\n36,13.9,25.8,632,10,1\n51,15.1,11.9,849,24,0\n54,16.2,15.4,739,8,1\n28,11.0,14.0,793,7,0\n55,21.6,27.8,726,30,0\n56,17.3,7.6,732,10,0\n50,24.3,12.7,840,28,0\n43,13.0,28.3,672,22,1\n41,6.6,24.0,761,2,1\n32,24.1,5.5,597,7,0\n39,21.6,5.2,793,18,0\n50,24.7,21.8,590,7,1\n25,11.7,12.8,613,4,1\n53,19.4,26.9,850,4,0\n58,13.4,5.2,636,16,1\n23,15.3,1.2,769,2,0\n43,3.8,3.1,831,3,0\n29,11.9,20.7,624,8,1\n42,10.5,24.6,835,18,0\n43,14.0,12.9,657,9,0\n34,12.5,14.5,828,3,0\n45,7.5,12.6,591,1,1\n35,8.4,28.4,669,14,1\n32,8.8,21.1,734,3,1\n30,23.5,1.9,730,9,0\n24,19.5,29.3,743,3,0\n53,3.8,13.2,734,28,1\n48,3.4,10.1,624,3,1\n53,4.0,3.5,680,8,0\n24,9.7,22.9,651,3,1\n25,21.7,7.4,618,4,1\n54,13.9,15.3,784,10,0\n22,19.1,17.0,778,1,0\n53,8.8,6.1,808,16,0\n42,9.7,1.2,836,0,0\n30,16.1,18.2,721,9,0\n28,13.2,14.4,795,7,0\n28,5.0,11.3,638,7,1\n35,15.4,19.7,632,1,1\n45,16.1,25.0,751,17,1\n36,15.5,23.4,661,15,0\n27,7.0,20.0,555,6,1\n28,18.3,28.9,806,7,0\n33,10.0,11.7,565,12,1\n35,22.3,1.0,733,8,0\n53,7.0,7.3,726,10,0\n50,14.9,13.0,602,14,0\n52,10.4,18.7,662,1,1\n53,23.8,18.7,557,19,1\n26,8.6,25.7,767,5,0\n41,23.6,5.2,690,20,0\n44,9.2,26.7,636,23,1\n45,14.8,9.3,727,5,0\n41,18.6,29.9,632,20,0\n34,10.7,17.4,759,13,0\n49,23.0,29.9,804,16,0\n25,18.3,20.9,555,4,1\n36,4.3,10.9,561,15,1\n37,19.3,8.7,690,14,1\n40,18.3,5.1,788,14,0\n22,5.6,4.8,834,1,0\n29,10.3,4.3,830,1,0\n45,18.6,18.9,705,7,0\n44,4.9,8.0,827,11,0\n34,19.3,23.0,810,3,0\n40,10.3,28.4,701,7,0\n42,7.5,4.8,576,21,1\n34,14.1,13.9,744,13,0\n44,23.0,14.7,815,22,0\n33,8.1,1.8,710,8,0\n32,15.7,28.9,590,11,1\n46,6.1,18.5,570,19,1\n29,16.0,24.8,720,2,0\n31,3.3,26.5,698,5,1\n54,14.1,21.3,628,20,1\n43,3.5,17.8,799,22,0\n34,5.8,10.4,688,3,1\n51,14.9,14.3,577,14,1\n53,10.4,8.2,616,4,0\n55,4.1,5.9,668,13,0\n55,17.5,24.9,628,19,1\n30,9.7,22.0,731,9,0\n51,19.3,5.0,595,5,1\n38,9.0,12.8,773,14,0\n35,22.4,16.4,744,14,1\n30,22.3,20.7,655,8,1\n37,8.9,8.3,834,12,0\n35,19.4,6.7,764,14,0\n41,23.1,13.4,678,20,0\n26,3.9,10.8,552,5,1\n57,20.9,20.5,696,29,0\n57,12.1,12.3,804,4,0\n43,20.7,29.8,779,9,0\n22,11.2,20.9,597,1,1\n25,7.4,15.6,563,4,1\n57,12.8,19.3,687,3,0\n34,14.9,18.3,783,1,0\n34,17.1,24.0,680,11,0\n52,11.1,20.1,653,20,0\n51,10.8,11.7,647,16,1\n23,22.4,16.8,689,2,0\n30,17.9,23.7,746,9,0\n58,22.4,11.4,687,24,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tree raw: 0.76\ntree scaled: 0.76\nknn raw: 0.91\nknn scaled: 0.76\ntree changed: no",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n26,15.8,5.1,756,5,0\n56,16.9,10.4,758,19,0\n36,16.1,7.4,788,15,0\n34,15.8,25.7,572,13,1\n37,14.9,6.5,658,12,0\n52,23.7,15.0,672,16,1\n23,3.7,16.4,650,2,1\n26,19.4,11.4,609,4,0\n34,9.4,29.7,761,6,0\n50,7.6,11.0,838,0,0\n29,21.4,12.7,557,8,1\n39,20.9,23.0,730,18,0\n58,21.5,11.6,846,24,0\n37,15.5,9.4,651,13,0\n32,12.9,19.9,781,11,0\n34,23.5,26.9,784,13,0\n40,19.6,19.1,617,12,1\n44,3.0,12.4,716,11,1\n22,12.8,21.3,750,1,0\n43,19.0,17.7,832,19,0\n41,18.9,13.7,642,3,1\n42,5.2,10.0,716,15,1\n45,8.7,8.9,698,16,0\n50,3.5,12.7,590,4,1\n40,17.6,19.5,826,11,0\n28,5.9,8.2,817,7,0\n24,24.5,29.5,646,3,1\n34,17.4,8.4,820,13,0\n51,24.0,2.5,755,3,0\n48,5.0,28.0,640,9,1\n55,10.8,18.6,594,19,1\n31,24.4,8.1,666,10,1\n48,5.8,7.3,849,12,0\n54,15.5,4.2,845,23,0\n33,13.3,5.7,785,4,0\n31,17.0,23.8,831,10,0\n40,23.7,17.0,831,13,0\n47,18.8,17.0,728,14,0\n54,20.7,20.1,737,26,0\n26,13.0,26.6,615,5,1\n54,10.2,21.8,564,13,1\n31,5.1,10.2,698,10,0\n40,10.7,26.5,754,18,1\n46,19.1,18.8,749,3,0\n30,23.8,15.0,654,9,1\n37,9.9,8.8,667,16,0\n32,5.1,6.1,767,11,0\n47,22.0,21.6,675,26,0\n22,9.1,16.5,729,1,0\n29,17.7,20.7,636,8,1\n41,14.3,24.9,556,20,1\n22,21.4,6.2,551,1,1\n54,9.2,13.2,728,2,0\n51,17.3,5.0,845,27,0\n35,20.7,12.6,702,0,0\n38,21.0,24.9,789,2,0\n52,7.4,27.2,786,19,0\n41,24.4,16.0,805,1,0\n48,18.7,29.7,830,2,0\n28,12.8,22.4,724,7,0\n38,18.4,23.5,664,6,1\n48,4.0,3.3,625,3,1\n36,23.0,14.7,704,0,0\n27,13.3,10.2,727,6,1\n39,18.9,1.4,675,4,0\n26,16.6,19.2,727,5,0\n53,17.1,25.8,667,5,1\n44,12.4,22.9,649,3,1\n39,7.9,18.6,757,8,0\n48,24.2,25.0,683,4,0\n43,20.3,26.9,777,5,0\n50,14.2,25.3,740,20,0\n52,14.4,25.4,803,4,1\n43,7.9,19.1,662,14,1\n23,21.4,11.0,651,1,0\n54,15.9,24.3,560,8,1\n43,18.5,16.9,670,0,0\n40,18.2,20.0,753,9,0\n26,19.5,16.1,727,5,0\n58,24.5,28.8,687,6,0\n47,8.2,11.4,654,26,0\n57,7.9,17.5,785,28,0\n30,6.0,7.0,738,0,0\n51,14.1,20.2,744,3,1\n35,17.5,19.5,766,14,0\n39,17.6,11.6,722,11,0\n24,14.6,12.5,841,3,0\n31,23.4,12.7,620,8,1\n24,12.1,21.2,551,3,1\n52,20.7,15.7,593,1,1\n49,9.8,1.3,836,1,0\n58,7.1,27.2,594,7,1\n51,18.2,22.3,626,25,1\n43,12.6,14.7,822,22,1\n52,16.9,8.8,650,7,1\n35,17.9,25.4,738,0,0\n50,21.2,12.4,809,24,0\n31,6.6,10.6,621,9,1\n49,20.9,21.7,695,23,0\n48,24.7,7.9,654,18,1\n57,9.5,16.3,711,9,1\n50,17.9,17.5,770,1,0\n37,11.8,10.2,755,16,0\n24,14.0,3.5,791,3,0\n51,17.0,22.6,840,22,0\n50,18.5,29.8,776,28,0\n56,15.1,2.5,811,17,0\n31,7.3,23.2,571,7,1\n28,10.3,24.0,738,1,1\n54,9.6,8.9,568,14,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tree raw: 0.74\ntree scaled: 0.74\nknn raw: 0.64\nknn scaled: 0.69\ntree changed: no",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,17.2,20.2,643,19,1\n43,16.6,1.8,711,12,0\n51,17.7,24.4,723,30,0\n28,19.7,28.3,605,7,1\n44,13.6,19.1,669,17,0\n38,18.6,8.8,609,10,1\n32,4.6,13.2,801,11,0\n46,10.5,28.7,689,25,0\n58,18.8,28.8,605,10,1\n51,5.4,15.6,655,2,1\n22,18.3,20.9,746,1,0\n33,17.9,18.5,741,4,0\n45,11.9,27.8,641,15,1\n40,20.6,24.7,687,0,0\n26,23.5,6.7,797,5,0\n47,10.5,11.7,804,15,0\n44,12.3,12.9,828,19,0\n29,19.2,16.2,632,8,1\n50,12.4,11.7,576,26,1\n39,19.5,21.6,829,18,0\n48,23.3,17.2,765,21,0\n41,7.3,20.8,586,9,1\n22,12.4,26.8,795,1,0\n28,9.4,4.9,709,7,1\n45,12.6,15.3,812,22,0\n41,17.9,24.2,801,20,0\n50,10.4,23.9,582,3,1\n37,16.7,20.6,832,16,0\n36,5.4,15.1,684,2,1\n57,20.7,18.8,828,3,0\n42,20.2,15.6,623,7,1\n46,23.2,11.6,679,16,1\n23,9.1,15.3,646,2,1\n23,7.7,16.5,732,2,1\n32,23.4,24.1,616,6,1\n33,13.9,2.4,734,12,0\n56,9.2,24.8,817,7,0\n51,9.5,12.1,678,17,1\n50,13.8,21.5,833,27,0\n27,8.8,26.0,553,6,1\n53,16.9,4.5,830,20,0\n29,23.8,2.2,692,3,0\n24,23.7,12.1,831,3,0\n24,18.2,22.8,756,2,0\n50,3.1,8.4,631,0,1\n52,19.4,16.8,734,8,0\n44,6.7,19.0,607,12,1\n24,16.9,11.6,797,3,1\n53,11.1,3.1,715,12,0\n23,10.5,7.9,789,2,0\n33,20.1,21.1,640,0,1\n25,5.0,14.8,573,4,1\n36,18.8,29.4,812,7,0\n32,7.0,6.7,793,11,0\n58,4.4,28.4,731,14,1\n34,4.1,23.3,574,13,1\n44,13.7,11.5,566,6,1\n35,23.3,13.8,756,11,0\n38,14.3,8.7,561,17,1\n39,7.5,23.2,737,16,1\n47,4.8,5.8,672,8,0\n45,18.0,21.2,666,14,0\n28,9.6,14.0,719,6,1\n43,7.1,29.1,786,15,0\n53,11.6,11.4,636,7,0\n38,24.1,11.8,705,7,0\n25,3.9,11.9,733,4,1\n42,6.3,7.0,828,21,0\n44,16.9,1.1,611,5,0\n35,20.0,25.1,699,0,0\n25,23.3,25.3,654,4,0\n51,10.5,17.0,639,5,1\n58,24.1,28.0,584,22,1\n58,8.5,14.5,692,20,1\n28,17.7,12.5,680,7,1\n55,16.8,5.9,821,20,0\n41,20.5,2.2,618,14,1\n28,23.6,10.2,772,7,0\n44,7.8,26.9,729,12,1\n32,15.2,3.9,650,11,0\n53,5.2,15.1,673,10,1\n48,14.0,4.2,603,24,0\n57,21.4,12.9,662,29,0\n41,4.1,11.7,656,5,1\n55,15.1,23.4,647,16,1\n51,23.7,10.0,767,22,0\n31,16.3,14.1,821,5,0\n45,23.3,9.8,841,11,0\n27,23.2,18.9,788,6,0\n53,21.1,6.1,680,5,1\n51,8.2,10.4,730,23,0\n36,6.8,3.5,641,15,1\n41,13.8,16.7,833,8,0\n50,6.4,3.4,777,5,0\n49,13.4,12.7,588,26,1\n24,9.4,8.7,712,3,0\n37,9.1,6.5,827,11,0\n50,17.8,16.9,756,3,0\n50,4.3,19.6,659,21,1\n58,23.4,21.3,588,21,1\n30,23.4,29.2,636,5,1\n26,20.3,12.7,783,5,0\n54,6.3,29.2,604,17,1\n43,18.2,28.3,694,19,1\n24,14.6,12.3,601,3,1\n51,5.8,5.1,712,27,1\n39,17.0,17.1,803,18,0\n48,13.3,1.8,667,20,0\n25,8.9,9.8,721,4,0\n51,14.0,10.5,790,27,0\n44,8.7,26.3,695,5,1\n44,7.6,18.6,707,23,0\n25,10.5,11.5,641,4,0\n58,9.2,18.7,810,1,0\n24,4.9,4.1,554,3,1\n40,23.0,3.0,773,4,0\n33,7.8,18.7,821,12,1\n22,12.3,2.2,720,1,0\n57,22.5,4.9,612,26,0\n22,10.2,18.8,624,1,1\n24,16.5,2.9,622,3,1\n43,9.9,21.6,628,3,1\n54,20.3,12.2,699,22,0\n53,18.8,9.0,783,13,0\n32,6.3,10.7,826,11,0\n44,8.1,1.3,662,23,0\n32,21.6,19.1,582,11,0\n25,10.4,7.3,683,4,0\n51,7.5,7.9,650,0,1\n46,13.0,5.7,822,25,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scaling keeps the order of the values, so every tree question finds the same rows; KNN adds raw gaps, so it changes: tree raw: 0.71, tree scaled: 0.71, knn raw: 0.79, knn scaled: 0.71, tree changed: no."
+    },
+    {
+     "test": 1,
+     "why": "Scaling keeps the order of the values, so every tree question finds the same rows; KNN adds raw gaps, so it changes: tree raw: 0.57, tree scaled: 0.57, knn raw: 0.70, knn scaled: 0.77, tree changed: no."
+    },
+    {
+     "test": 2,
+     "why": "Scaling keeps the order of the values, so every tree question finds the same rows; KNN adds raw gaps, so it changes: tree raw: 0.81, tree scaled: 0.81, knn raw: 0.74, knn scaled: 0.67, tree changed: no."
+    }
+   ],
+   "hints": {
+    "idea": "A tree question only asks feature <= t, so only the order of a column matters. StandardScaler does not change the order.",
+    "approach": "Fit the four models and score each on X_test, y_test. Compare the two tree accuracies.",
+    "outline": "four fits; four scores; print them; print(\"tree changed:\", \"yes\" if a != b else \"no\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Split as given.",
+     "Fit the tree on raw columns and on scaled ones.",
+     "Fit KNN on raw columns and on scaled ones.",
+     "Score all four on the test rows.",
+     "Print them and whether the tree changed."
+    ],
+    "why": "Scaling moves every threshold with the data, so the tree finds the same splits and the same predictions. KNN measures distance, where credit_score (hundreds) swamps income_lakh, so scaling matters a lot (7.1). Trees save you a step, and they also mix features of very different units easily."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeClassifier\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans.drop(columns=\"defaulted\")\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\ntree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)\ntree_scaled = Pipeline([\n    (\"scale\", StandardScaler()),\n    (\"tree\", DecisionTreeClassifier(max_depth=3, random_state=0)),\n]).fit(X_train, y_train)\nknn = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)\nknn_scaled = Pipeline([\n    (\"scale\", StandardScaler()),\n    (\"knn\", KNeighborsClassifier(n_neighbors=5)),\n]).fit(X_train, y_train)\na = tree.score(X_test, y_test)\nb = tree_scaled.score(X_test, y_test)\nprint(f\"tree raw: {a:.2f}\")\nprint(f\"tree scaled: {b:.2f}\")\nprint(f\"knn raw: {knn.score(X_test, y_test):.2f}\")\nprint(f\"knn scaled: {knn_scaled.score(X_test, y_test):.2f}\")\nprint(\"tree changed:\", \"yes\" if a != b else \"no\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.tree import DecisionTreeClassifier\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans.drop(columns=\"defaulted\")\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\n# fit the tree and KNN, raw and scaled, and print the four test accuracies\n"
+   },
+   "mistake": {
+    "text": "Adding StandardScaler before every tree \"to be safe\".",
+    "why": "It does no harm, but it does nothing either. Scale for distance-based and gradient-based models (KNN, SVM, logistic regression, SGD), not for trees."
+   }
+  },
+  {
+   "id": "ml-9-1-q10",
+   "display": "9.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Grow two levels by hand",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying, 0 = paid back).\nGrow a depth-2 tree by hand with the features credit_score and loan_lakh (in this order). The best question of a group of rows: for each feature try every midpoint between neighbouring distinct values in that group, count the mistakes (the smaller class count of each side, added), and keep the fewest (the first feature, then the smallest cut, on a tie).\n1. Find the best question for all rows (the root).\n2. Find the best question again for the rows with yes (left) and, separately, the rows with no (right).\n3. Each of the four leaves predicts its majority class.\nPrint root: <feature> <= <cut>, left: <feature> <= <cut>, right: <feature> <= <cut> (cuts with exactly 1 decimal), then training accuracy: <share of rows the four leaves get right, exactly 2 decimals>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,25.0,4.6,777,29,0\n46,19.0,6.0,818,22,0\n39,9.0,15.6,644,13,1\n45,12.6,15.8,652,8,1\n53,12.8,24.0,724,24,0\n28,3.3,12.5,604,7,1\n39,4.2,2.9,702,9,0\n47,5.8,24.3,620,17,1\n36,3.9,16.7,586,15,1\n48,23.7,15.4,630,25,0\n37,6.4,6.1,663,8,0\n35,7.9,20.5,584,14,1\n24,12.9,27.3,649,3,1\n23,20.5,20.3,736,2,0\n23,10.8,19.1,630,2,1\n43,22.7,9.3,673,15,0\n30,23.9,24.1,773,9,0\n48,16.8,10.0,604,17,0\n37,11.4,18.8,579,16,1\n38,16.5,4.6,668,9,0\n55,12.0,1.0,679,26,0\n43,11.6,28.6,675,7,1\n36,7.2,17.5,647,13,0\n29,10.6,19.6,768,8,0\n41,15.3,11.3,634,0,1\n30,7.6,13.3,566,9,1\n43,20.7,4.4,642,13,0\n55,6.5,11.3,746,1,0\n36,5.7,18.9,654,5,1\n47,4.5,2.7,834,26,0\n38,14.8,16.2,747,17,0\n25,24.8,21.9,726,4,0\n43,19.4,21.0,825,12,0\n23,20.3,19.8,628,2,1\n46,4.8,27.9,636,3,1\n35,21.4,25.0,620,4,1\n56,17.4,2.9,671,10,0\n27,4.5,12.2,755,6,1\n56,17.0,23.8,729,13,0\n37,4.3,15.5,830,3,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "root: credit_score <= 658.5\nleft: loan_lakh <= 10.7\nright: loan_lakh <= 26.4\ntraining accuracy: 0.90",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,25.0,4.6,777,29,0\n46,19.0,6.0,818,22,0\n39,9.0,15.6,644,13,1\n45,12.6,15.8,652,8,1\n53,12.8,24.0,724,24,0\n28,3.3,12.5,604,7,1\n39,4.2,2.9,702,9,0\n47,5.8,24.3,620,17,1\n36,3.9,16.7,586,15,1\n48,23.7,15.4,630,25,0\n37,6.4,6.1,663,8,0\n35,7.9,20.5,584,14,1\n24,12.9,27.3,649,3,1\n23,20.5,20.3,736,2,0\n23,10.8,19.1,630,2,1\n43,22.7,9.3,673,15,0\n30,23.9,24.1,773,9,0\n48,16.8,10.0,604,17,0\n37,11.4,18.8,579,16,1\n38,16.5,4.6,668,9,0\n55,12.0,1.0,679,26,0\n43,11.6,28.6,675,7,1\n36,7.2,17.5,647,13,0\n29,10.6,19.6,768,8,0\n41,15.3,11.3,634,0,1\n30,7.6,13.3,566,9,1\n43,20.7,4.4,642,13,0\n55,6.5,11.3,746,1,0\n36,5.7,18.9,654,5,1\n47,4.5,2.7,834,26,0\n38,14.8,16.2,747,17,0\n25,24.8,21.9,726,4,0\n43,19.4,21.0,825,12,0\n23,20.3,19.8,628,2,1\n46,4.8,27.9,636,3,1\n35,21.4,25.0,620,4,1\n56,17.4,2.9,671,10,0\n27,4.5,12.2,755,6,1\n56,17.0,23.8,729,13,0\n37,4.3,15.5,830,3,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root: credit_score <= 664.5\nleft: credit_score <= 570.5\nright: loan_lakh <= 22.9\ntraining accuracy: 0.82",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,22.5,17.9,816,30,0\n45,8.9,14.6,612,8,1\n34,10.2,2.3,752,13,0\n41,12.3,29.2,759,19,0\n38,11.6,7.5,840,5,0\n52,6.6,15.3,660,22,1\n25,22.4,29.6,602,4,1\n41,22.1,4.2,672,20,0\n42,12.2,21.9,698,21,0\n26,19.4,15.9,787,5,0\n44,3.7,26.3,694,7,1\n47,22.0,25.4,771,16,0\n38,4.2,10.4,709,8,1\n30,17.0,16.1,800,9,0\n36,20.0,4.2,734,10,0\n27,9.9,18.4,789,6,0\n38,7.5,6.9,711,2,0\n29,12.5,1.6,697,8,0\n38,19.1,22.4,615,17,0\n27,21.1,28.3,565,6,1\n27,18.4,8.6,708,6,0\n43,10.2,23.7,732,3,1\n34,10.3,15.7,769,13,0\n23,15.5,17.8,695,2,0\n57,21.5,25.2,651,11,0\n38,17.5,4.5,843,13,0\n34,24.0,1.7,713,13,0\n44,5.3,10.6,802,23,0\n28,24.7,19.9,593,7,1\n27,13.5,26.6,748,6,0\n50,15.8,4.3,663,15,1\n41,24.5,15.0,634,20,0\n35,8.0,27.2,619,10,1\n28,24.1,10.8,666,7,0\n56,9.4,20.4,727,11,1\n55,14.1,17.9,576,15,1\n31,21.0,9.7,586,4,1\n27,13.4,24.6,713,0,1\n48,6.8,4.8,624,27,1\n28,8.5,1.9,736,7,0\n35,7.3,6.7,770,11,0\n24,15.0,6.7,840,3,0\n46,16.0,21.3,590,12,1\n42,18.0,24.2,795,7,0\n32,19.6,18.9,646,11,1\n26,4.6,26.0,708,5,1\n48,24.8,22.2,670,23,0\n43,10.8,3.5,726,15,0\n56,7.9,7.2,601,18,1\n40,4.2,29.4,782,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root: credit_score <= 655.5\nleft: credit_score <= 551.0\nright: credit_score <= 671.5\ntraining accuracy: 0.83",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,15.8,29.4,805,7,0\n27,22.5,17.6,714,2,0\n56,8.8,7.4,579,2,0\n27,20.3,12.6,733,6,0\n44,5.3,16.4,686,21,1\n55,4.3,24.6,722,11,1\n30,19.7,25.0,552,9,1\n41,16.7,17.3,665,1,0\n52,10.2,23.3,678,29,1\n42,11.1,2.6,843,21,0\n23,3.6,20.6,746,1,1\n44,17.3,28.7,620,23,1\n53,3.6,3.1,550,11,1\n22,15.5,8.8,741,1,1\n36,14.3,14.2,787,13,0\n24,11.7,14.3,753,3,0\n30,15.2,3.4,822,6,0\n50,9.3,7.9,805,2,0\n22,4.6,26.8,590,1,1\n26,3.7,2.2,839,5,0\n48,7.8,5.0,814,27,0\n49,10.1,3.2,778,5,0\n55,23.5,24.8,725,25,0\n22,23.1,7.8,740,1,0\n45,23.8,18.0,630,11,1\n53,5.3,11.0,584,2,1\n40,3.2,6.7,780,19,0\n24,9.1,8.8,582,3,1\n57,16.1,8.6,779,22,0\n49,14.3,7.7,679,10,0\n36,18.5,5.9,756,15,0\n58,12.6,25.8,724,7,0\n37,5.0,19.2,838,16,0\n40,15.0,3.3,826,15,0\n23,21.6,19.7,646,2,1\n42,22.4,9.7,559,17,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root: credit_score <= 673.0\nleft: loan_lakh <= 2.7\nright: credit_score <= 676.5\ntraining accuracy: 0.77",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n43,23.5,2.4,674,22,0\n39,8.1,4.9,811,18,0\n49,21.7,17.7,788,7,0\n52,6.7,23.6,785,11,0\n53,16.7,3.9,695,16,0\n46,22.4,4.8,728,12,0\n28,10.2,22.5,691,7,1\n39,9.0,16.9,758,9,0\n51,18.1,21.4,750,29,0\n22,4.2,8.9,674,1,1\n53,8.6,1.9,773,11,0\n51,4.9,17.6,834,26,0\n49,7.6,14.0,651,22,1\n24,23.6,23.0,695,3,0\n52,15.1,25.0,656,11,1\n34,12.3,12.1,674,2,0\n38,5.7,12.2,760,17,1\n34,11.3,23.7,672,0,1\n31,9.9,18.1,612,10,0\n33,21.6,26.0,771,12,0\n48,19.0,14.6,771,27,0\n23,17.5,27.5,728,2,1\n46,11.6,5.1,747,14,0\n40,11.4,17.6,611,19,1\n48,9.5,16.5,700,13,0\n53,18.8,1.6,838,9,0\n29,24.2,12.1,689,4,0\n28,9.6,12.9,621,7,1\n53,10.7,6.7,607,10,0\n51,18.5,4.0,606,22,1\n34,11.6,3.1,613,13,1\n40,19.9,21.5,602,0,1\n25,17.8,16.0,603,4,1\n58,24.3,24.6,833,21,0\n34,24.2,16.3,601,8,1\n55,18.7,5.4,700,21,0\n30,7.6,14.2,739,5,0\n23,5.3,16.9,586,2,1\n37,9.2,23.6,700,16,1\n49,23.9,27.3,684,19,0\n32,8.6,15.3,813,6,0\n47,21.9,10.4,571,26,1\n58,21.3,28.6,834,3,0\n43,19.6,12.5,710,6,0\n52,23.0,19.8,599,24,0\n31,15.2,5.6,720,10,0\n38,11.4,23.8,715,4,1\n23,7.7,2.2,616,2,0\n44,9.1,6.9,669,16,1\n46,20.8,19.8,667,10,0\n35,7.5,9.5,828,6,0\n32,20.1,1.6,732,11,1\n22,9.4,7.0,603,1,1\n39,19.1,6.5,560,18,1\n55,7.9,8.7,563,5,1\n49,10.5,9.0,757,28,0\n47,8.2,29.0,581,23,1\n53,6.3,25.5,679,7,1\n52,21.0,27.3,692,30,1\n27,19.8,19.7,775,6,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root: credit_score <= 713.5\nleft: loan_lakh <= 12.8\nright: loan_lakh <= 18.6\ntraining accuracy: 0.69",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n37,23.1,26.9,812,4,0\n57,4.5,16.2,651,17,0\n56,7.0,13.2,704,7,0\n43,11.6,22.3,616,9,0\n31,6.4,16.3,805,5,0\n42,4.0,20.1,814,3,1\n56,20.8,3.6,782,17,0\n42,4.0,23.4,834,9,1\n54,5.4,8.2,730,17,0\n33,18.2,13.1,713,11,1\n50,11.7,9.6,784,24,0\n28,7.1,9.8,603,0,1\n48,18.3,19.1,566,26,1\n49,6.5,16.6,837,28,0\n45,17.5,4.3,582,12,0\n26,12.5,6.2,662,5,1\n40,15.1,20.7,655,16,0\n49,22.2,14.2,672,24,1\n40,24.7,13.1,562,18,1\n34,19.9,16.5,653,13,1\n48,15.7,7.1,685,27,0\n54,16.7,9.3,814,5,0\n57,13.3,17.1,714,25,0\n40,4.0,22.6,791,6,1\n55,23.0,28.3,630,11,1\n47,3.6,21.5,656,12,1\n38,9.6,22.6,671,17,0\n26,12.3,12.4,647,5,0\n33,18.7,25.5,585,12,1\n32,24.5,9.5,731,11,1\n23,19.2,7.6,727,2,0\n27,6.5,14.0,710,6,1\n51,24.1,25.9,571,14,1\n44,12.1,25.5,814,23,0\n31,3.9,23.2,669,10,1\n57,5.3,11.8,586,14,0\n49,19.6,14.4,640,15,1\n55,7.0,20.8,752,20,1\n58,20.0,17.2,764,15,0\n39,13.1,22.5,651,18,0\n24,10.3,12.0,716,3,1\n48,18.9,27.4,745,17,0\n31,19.8,19.9,699,10,1\n44,24.7,16.9,672,12,1\n54,16.2,17.9,631,28,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "root: credit_score <= 658.0\nleft: loan_lakh <= 2.5\nright: credit_score <= 662.0\ntraining accuracy: 0.80",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n48,24.0,26.7,690,22,0\n25,12.5,16.4,713,2,1\n35,5.2,10.8,849,14,0\n26,5.0,2.0,669,5,0\n58,4.5,3.8,835,23,0\n53,12.3,23.8,600,14,1\n49,3.8,29.4,580,7,1\n40,3.5,3.9,655,17,1\n26,15.2,29.6,723,5,0\n54,16.8,10.2,699,30,1\n24,7.8,14.8,756,3,0\n32,4.0,15.4,565,4,1\n50,11.7,21.3,821,19,0\n31,8.6,26.2,734,1,1\n43,20.7,9.8,816,22,0\n50,6.1,23.1,701,19,1\n40,16.0,14.1,647,8,1\n25,3.6,3.5,676,4,0\n32,24.0,10.4,836,0,0\n56,18.2,16.9,768,22,0\n57,23.2,14.9,661,19,0\n58,22.0,11.4,703,2,0\n47,24.0,29.5,679,21,0\n42,4.4,7.9,552,9,1\n55,3.6,24.2,695,5,1\n41,7.5,8.0,716,6,0\n26,20.9,23.6,824,5,0\n24,5.3,25.0,761,3,1\n36,7.2,4.1,745,15,0\n44,9.4,3.5,569,4,1\n26,15.5,11.3,677,5,0\n53,4.8,23.2,597,19,1\n40,18.9,23.5,717,17,1\n42,16.5,23.1,781,13,0\n50,12.2,24.3,820,8,0\n40,3.1,20.2,624,1,1\n44,7.7,19.2,746,16,0\n30,10.0,8.3,679,9,1\n42,16.4,26.4,775,7,1\n31,11.6,27.7,595,10,1\n35,11.2,23.9,822,13,0\n36,13.9,17.8,652,15,1\n55,14.9,13.2,724,12,0\n50,10.4,20.4,723,10,0\n25,23.7,3.7,679,4,0\n54,19.9,13.7,743,30,0\n27,24.2,13.7,595,6,1\n43,15.7,28.1,610,15,0\n29,20.5,25.7,735,3,0\n43,4.9,4.2,765,21,0\n27,14.6,6.9,605,6,0\n40,13.6,27.7,710,12,0\n33,3.8,23.0,802,0,1\n54,23.1,11.3,588,30,1\n24,5.0,8.1,611,3,1\n43,15.9,26.0,812,19,0\n37,10.3,24.1,593,16,1\n56,3.5,11.1,556,4,1\n26,8.2,6.3,719,5,0\n28,11.2,26.1,838,7,0\n38,4.1,1.4,592,17,0\n24,3.7,4.8,610,3,1\n58,13.0,9.2,747,21,0\n47,10.8,25.0,807,5,0\n35,3.5,6.3,848,13,0\n33,5.2,12.3,595,12,1\n42,4.5,24.8,663,17,1\n57,13.9,25.3,651,26,0\n55,24.7,21.7,670,19,0\n41,22.6,3.6,591,20,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same search runs again inside each side, on that side's rows only, so the left and right questions can differ: root: credit_score <= 658.5, left: loan_lakh <= 10.7, right: loan_lakh <= 26.4, training accuracy: 0.90."
+    },
+    {
+     "test": 1,
+     "why": "The same search runs again inside each side, on that side's rows only, so the left and right questions can differ: root: credit_score <= 664.5, left: credit_score <= 570.5, right: loan_lakh <= 22.9, training accuracy: 0.82."
+    },
+    {
+     "test": 2,
+     "why": "The same search runs again inside each side, on that side's rows only, so the left and right questions can differ: root: credit_score <= 655.5, left: credit_score <= 551.0, right: credit_score <= 671.5, training accuracy: 0.83."
+    }
+   ],
+   "hints": {
+    "idea": "Growing a tree is recursion: find the best question, split, and find the best question again inside each part.",
+    "approach": "Write best_question(rows) that loops over both features and their midpoints on loans[rows] and returns (feature, cut, mistakes). Call it for all rows, then for the yes rows and the no rows of the root.",
+    "outline": "def best_question(part): ...; f0, t0, _ = best_question(loans); left = loans[loans[f0] <= t0]; right = ...; f1, t1, m1 = best_question(left); f2, t2, m2 = ...; accuracy = 1 - (m1 + m2) / len(loans)."
+   },
+   "tutorial": {
+    "steps": [
+     "Write a function that finds the best question for a group of rows (both features, all midpoints, fewest mistakes).",
+     "Use it on all rows to get the root question.",
+     "Split the rows with the root question.",
+     "Use the same function on the left rows and on the right rows.",
+     "The mistakes of the two second-level questions add up to the tree's mistakes; turn them into accuracy."
+    ],
+    "why": "This is the whole growing algorithm of a decision tree, written out. scikit-learn does the same, with Gini instead of mistakes and with stopping rules like max_depth. Each level looks at every row once per feature and cut."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\ny_all = loans[\"defaulted\"].to_numpy()\nfeatures = [\"credit_score\", \"loan_lakh\"]\n\n\ndef best_question(part):\n    y = part[\"defaulted\"].to_numpy()\n    best = (None, None, len(y) + 1)\n    for name in features:\n        x = part[name].to_numpy()\n        values = np.unique(x)\n        for t in (values[:-1] + values[1:]) / 2:\n            left, right = y[x <= t], y[x > t]\n            m = min((left == 0).sum(), (left == 1).sum()) + min((right == 0).sum(), (right == 1).sum())\n            if m < best[2]:\n                best = (name, t, int(m))\n    return best\n\n\nf0, t0, _ = best_question(loans)\nyes = loans[f0] <= t0\nf1, t1, m1 = best_question(loans[yes])\nf2, t2, m2 = best_question(loans[~yes])\nprint(f\"root: {f0} <= {t0:.1f}\")\nprint(f\"left: {f1} <= {t1:.1f}\")\nprint(f\"right: {f2} <= {t2:.1f}\")\nprint(f\"training accuracy: {1 - (m1 + m2) / len(loans):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\ny_all = loans[\"defaulted\"].to_numpy()\nfeatures = [\"credit_score\", \"loan_lakh\"]\n\n\ndef best_question(part):\n    # return (feature, cut, mistakes) of the best question for these rows\n    pass\n"
+   },
+   "mistake": {
+    "text": "Using the root's rows (all applicants) again when searching the left and right questions.",
+    "why": "Each child only sees the rows that reached it. The left question must be found on the yes rows only, the right one on the no rows only."
+   }
+  },
+  {
+   "id": "ml-9-1-q11",
+   "display": "Assignment 9.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "type": "program",
+   "title": "Churn rules a manager can read",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed).\nSitara Telecom wants simple rules for which customers will leave.\n1. Make X = pd.get_dummies(churn.drop(columns=\"churned\"), columns=[\"plan\"], dtype=int, drop_first=True) and y = churned.\n2. Split with train_test_split(X, y, test_size=0.25, random_state=42, stratify=y).\n3. Baseline: predict the most common churned value of the training rows (y_train.mode()[0]) for every test row.\n4. Fit DecisionTreeClassifier(max_depth=3, random_state=0) on the training rows.\nPrint four lines: baseline accuracy: <on the test rows>, tree accuracy: <on the test rows> (both exactly 2 decimals), root question: <column> <= <threshold, exactly 2 decimals> (from tree_.feature[0] and tree_.threshold[0]), leaves: <get_n_leaves()>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n1,609,58,0,prepaid,1\n47,619,47,0,prepaid,0\n13,159,50,0,postpaid,1\n3,539,53,1,postpaid,1\n14,449,37,1,prepaid,1\n14,659,26,0,prepaid,0\n27,289,18,3,postpaid,0\n24,959,57,0,postpaid,0\n24,389,40,0,prepaid,0\n60,499,56,1,postpaid,0\n43,1059,21,2,postpaid,0\n20,929,25,2,prepaid,1\n20,989,58,4,postpaid,1\n43,879,15,0,prepaid,0\n21,559,28,3,prepaid,1\n24,1179,29,1,prepaid,1\n28,1099,12,1,prepaid,1\n29,599,33,3,postpaid,1\n61,239,26,1,prepaid,0\n24,419,33,1,postpaid,1\n35,389,19,2,prepaid,0\n3,909,43,1,postpaid,1\n29,189,21,0,prepaid,1\n62,589,33,1,postpaid,0\n2,219,16,1,postpaid,1\n71,1149,33,0,prepaid,0\n36,1079,56,0,postpaid,0\n53,1179,28,0,postpaid,0\n42,919,21,0,prepaid,1\n69,449,29,2,prepaid,0\n23,449,51,0,prepaid,0\n38,419,19,1,prepaid,0\n65,649,38,1,prepaid,0\n16,449,44,1,postpaid,0\n31,799,26,0,prepaid,0\n55,1109,23,1,postpaid,0\n22,1039,59,0,postpaid,1\n38,1169,35,0,prepaid,1\n31,259,57,0,prepaid,0\n16,1059,49,2,postpaid,1\n42,679,57,0,postpaid,0\n53,319,8,0,postpaid,0\n52,519,17,1,prepaid,0\n69,939,37,1,prepaid,0\n42,639,24,0,prepaid,0\n66,329,35,0,prepaid,0\n49,1179,1,0,prepaid,1\n43,199,24,2,prepaid,0\n5,209,24,1,postpaid,0\n4,1159,27,2,postpaid,1\n24,269,60,2,postpaid,0\n26,449,41,1,prepaid,1\n54,799,29,1,postpaid,0\n40,1099,34,3,prepaid,1\n66,1159,5,1,prepaid,0\n29,309,23,2,postpaid,1\n42,609,53,1,postpaid,0\n18,749,43,0,prepaid,0\n64,819,41,0,prepaid,0\n1,499,55,0,prepaid,1\n51,469,51,0,prepaid,0\n27,949,56,1,prepaid,1\n30,449,46,0,postpaid,0\n49,859,43,1,postpaid,0\n68,839,48,1,prepaid,0\n24,319,12,0,postpaid,0\n54,469,42,1,prepaid,0\n44,299,22,2,prepaid,1\n10,1069,47,2,postpaid,1\n51,409,32,2,prepaid,0\n66,189,48,0,prepaid,0\n64,429,57,0,prepaid,0\n5,909,48,1,postpaid,0\n72,1099,48,1,prepaid,0\n55,599,53,0,prepaid,0\n15,309,51,0,prepaid,0\n31,979,10,0,prepaid,0\n46,819,25,0,prepaid,0\n10,1189,40,0,prepaid,1\n48,269,24,0,prepaid,1\n63,519,5,3,postpaid,1\n23,549,17,2,prepaid,1\n17,449,18,0,prepaid,1\n49,259,60,1,prepaid,0\n26,629,41,2,prepaid,0\n54,189,41,1,postpaid,0\n68,349,3,1,postpaid,0\n43,589,35,0,prepaid,1\n18,1019,20,0,prepaid,1\n24,1119,4,2,postpaid,0\n22,719,27,0,prepaid,0\n56,879,36,0,prepaid,0\n26,439,39,1,prepaid,1\n20,209,53,1,prepaid,0\n39,779,50,0,postpaid,0\n57,589,43,1,prepaid,0\n14,649,60,1,prepaid,0\n53,189,26,1,postpaid,0\n48,1179,23,0,postpaid,0\n30,1039,14,1,postpaid,0\n62,1089,53,1,postpaid,0\n58,669,50,0,postpaid,0\n59,559,58,2,prepaid,0\n41,279,10,1,prepaid,0\n27,999,44,1,prepaid,1\n11,429,51,1,postpaid,0\n52,1019,33,0,prepaid,0\n53,179,31,0,postpaid,0\n65,719,38,0,postpaid,0\n40,1029,57,0,postpaid,0\n69,1129,42,3,prepaid,1\n20,529,22,1,prepaid,1\n54,1139,54,0,postpaid,0\n27,819,60,0,prepaid,0\n12,929,11,1,prepaid,0\n11,179,21,0,prepaid,1\n17,289,59,2,prepaid,1\n15,499,48,1,prepaid,0\n9,529,14,2,postpaid,1\n23,149,56,1,postpaid,0\n71,569,51,1,prepaid,0\n50,209,48,1,prepaid,1\n29,919,26,3,prepaid,1\n37,229,15,0,postpaid,0\n17,509,22,4,prepaid,1\n22,319,43,3,postpaid,1\n30,929,53,3,postpaid,1\n43,379,15,0,postpaid,0\n36,759,3,3,prepaid,1\n48,359,51,1,prepaid,0\n32,839,29,0,prepaid,1\n69,849,40,1,prepaid,0\n34,379,26,1,prepaid,1\n32,979,31,0,prepaid,0\n22,1129,38,1,prepaid,1\n72,659,6,2,postpaid,1\n7,1009,36,1,postpaid,1\n55,239,39,0,postpaid,0\n11,389,52,1,prepaid,0\n43,179,60,2,postpaid,0\n18,909,4,0,prepaid,1\n17,1129,43,2,prepaid,1\n3,179,22,4,prepaid,1\n9,469,10,3,prepaid,1\n14,529,31,1,prepaid,1\n64,249,37,0,prepaid,0\n22,679,4,2,prepaid,1\n42,1159,38,0,prepaid,0\n18,849,42,2,prepaid,1\n40,869,27,2,prepaid,1\n39,799,12,0,postpaid,0\n72,889,60,0,prepaid,0\n6,429,57,0,prepaid,1\n63,409,1,0,prepaid,0\n60,479,2,1,prepaid,0\n49,229,17,0,prepaid,0\n37,599,49,1,postpaid,1\n41,769,5,0,prepaid,0\n26,789,47,1,postpaid,1\n42,749,9,3,postpaid,1\n41,869,32,0,postpaid,0\n55,479,54,0,prepaid,0\n20,789,56,0,prepaid,1\n21,279,22,1,prepaid,1\n34,559,40,0,prepaid,0\n58,249,35,2,prepaid,0\n50,959,35,1,prepaid,1\n69,239,50,0,postpaid,0\n72,659,20,2,prepaid,0\n59,349,26,1,postpaid,1\n68,689,16,0,prepaid,0\n24,419,1,1,prepaid,1\n12,789,45,1,prepaid,1\n49,609,21,0,postpaid,0\n36,789,44,1,prepaid,1\n53,609,50,1,postpaid,0\n6,579,33,0,prepaid,0\n41,1139,45,0,prepaid,1\n14,359,35,2,postpaid,1\n9,939,27,2,prepaid,1\n11,749,3,0,postpaid,1\n60,609,17,1,postpaid,0\n67,789,47,0,prepaid,0\n50,159,1,1,postpaid,0\n60,449,39,0,prepaid,0\n7,719,22,1,postpaid,1\n17,869,9,1,prepaid,1\n63,729,58,3,prepaid,1\n19,709,34,0,prepaid,0\n22,629,14,0,prepaid,0\n29,779,32,0,prepaid,0\n9,669,51,3,prepaid,1\n65,779,8,1,prepaid,0\n66,199,16,1,prepaid,0\n21,1009,14,0,prepaid,0\n57,269,7,0,postpaid,0\n62,949,29,0,prepaid,0\n3,719,19,0,prepaid,1\n46,949,49,1,prepaid,0\n26,289,8,2,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "baseline accuracy: 0.60\ntree accuracy: 0.70\nroot question: tenure_months <= 30.50\nleaves: 7",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n1,609,58,0,prepaid,1\n47,619,47,0,prepaid,0\n13,159,50,0,postpaid,1\n3,539,53,1,postpaid,1\n14,449,37,1,prepaid,1\n14,659,26,0,prepaid,0\n27,289,18,3,postpaid,0\n24,959,57,0,postpaid,0\n24,389,40,0,prepaid,0\n60,499,56,1,postpaid,0\n43,1059,21,2,postpaid,0\n20,929,25,2,prepaid,1\n20,989,58,4,postpaid,1\n43,879,15,0,prepaid,0\n21,559,28,3,prepaid,1\n24,1179,29,1,prepaid,1\n28,1099,12,1,prepaid,1\n29,599,33,3,postpaid,1\n61,239,26,1,prepaid,0\n24,419,33,1,postpaid,1\n35,389,19,2,prepaid,0\n3,909,43,1,postpaid,1\n29,189,21,0,prepaid,1\n62,589,33,1,postpaid,0\n2,219,16,1,postpaid,1\n71,1149,33,0,prepaid,0\n36,1079,56,0,postpaid,0\n53,1179,28,0,postpaid,0\n42,919,21,0,prepaid,1\n69,449,29,2,prepaid,0\n23,449,51,0,prepaid,0\n38,419,19,1,prepaid,0\n65,649,38,1,prepaid,0\n16,449,44,1,postpaid,0\n31,799,26,0,prepaid,0\n55,1109,23,1,postpaid,0\n22,1039,59,0,postpaid,1\n38,1169,35,0,prepaid,1\n31,259,57,0,prepaid,0\n16,1059,49,2,postpaid,1\n42,679,57,0,postpaid,0\n53,319,8,0,postpaid,0\n52,519,17,1,prepaid,0\n69,939,37,1,prepaid,0\n42,639,24,0,prepaid,0\n66,329,35,0,prepaid,0\n49,1179,1,0,prepaid,1\n43,199,24,2,prepaid,0\n5,209,24,1,postpaid,0\n4,1159,27,2,postpaid,1\n24,269,60,2,postpaid,0\n26,449,41,1,prepaid,1\n54,799,29,1,postpaid,0\n40,1099,34,3,prepaid,1\n66,1159,5,1,prepaid,0\n29,309,23,2,postpaid,1\n42,609,53,1,postpaid,0\n18,749,43,0,prepaid,0\n64,819,41,0,prepaid,0\n1,499,55,0,prepaid,1\n51,469,51,0,prepaid,0\n27,949,56,1,prepaid,1\n30,449,46,0,postpaid,0\n49,859,43,1,postpaid,0\n68,839,48,1,prepaid,0\n24,319,12,0,postpaid,0\n54,469,42,1,prepaid,0\n44,299,22,2,prepaid,1\n10,1069,47,2,postpaid,1\n51,409,32,2,prepaid,0\n66,189,48,0,prepaid,0\n64,429,57,0,prepaid,0\n5,909,48,1,postpaid,0\n72,1099,48,1,prepaid,0\n55,599,53,0,prepaid,0\n15,309,51,0,prepaid,0\n31,979,10,0,prepaid,0\n46,819,25,0,prepaid,0\n10,1189,40,0,prepaid,1\n48,269,24,0,prepaid,1\n63,519,5,3,postpaid,1\n23,549,17,2,prepaid,1\n17,449,18,0,prepaid,1\n49,259,60,1,prepaid,0\n26,629,41,2,prepaid,0\n54,189,41,1,postpaid,0\n68,349,3,1,postpaid,0\n43,589,35,0,prepaid,1\n18,1019,20,0,prepaid,1\n24,1119,4,2,postpaid,0\n22,719,27,0,prepaid,0\n56,879,36,0,prepaid,0\n26,439,39,1,prepaid,1\n20,209,53,1,prepaid,0\n39,779,50,0,postpaid,0\n57,589,43,1,prepaid,0\n14,649,60,1,prepaid,0\n53,189,26,1,postpaid,0\n48,1179,23,0,postpaid,0\n30,1039,14,1,postpaid,0\n62,1089,53,1,postpaid,0\n58,669,50,0,postpaid,0\n59,559,58,2,prepaid,0\n41,279,10,1,prepaid,0\n27,999,44,1,prepaid,1\n11,429,51,1,postpaid,0\n52,1019,33,0,prepaid,0\n53,179,31,0,postpaid,0\n65,719,38,0,postpaid,0\n40,1029,57,0,postpaid,0\n69,1129,42,3,prepaid,1\n20,529,22,1,prepaid,1\n54,1139,54,0,postpaid,0\n27,819,60,0,prepaid,0\n12,929,11,1,prepaid,0\n11,179,21,0,prepaid,1\n17,289,59,2,prepaid,1\n15,499,48,1,prepaid,0\n9,529,14,2,postpaid,1\n23,149,56,1,postpaid,0\n71,569,51,1,prepaid,0\n50,209,48,1,prepaid,1\n29,919,26,3,prepaid,1\n37,229,15,0,postpaid,0\n17,509,22,4,prepaid,1\n22,319,43,3,postpaid,1\n30,929,53,3,postpaid,1\n43,379,15,0,postpaid,0\n36,759,3,3,prepaid,1\n48,359,51,1,prepaid,0\n32,839,29,0,prepaid,1\n69,849,40,1,prepaid,0\n34,379,26,1,prepaid,1\n32,979,31,0,prepaid,0\n22,1129,38,1,prepaid,1\n72,659,6,2,postpaid,1\n7,1009,36,1,postpaid,1\n55,239,39,0,postpaid,0\n11,389,52,1,prepaid,0\n43,179,60,2,postpaid,0\n18,909,4,0,prepaid,1\n17,1129,43,2,prepaid,1\n3,179,22,4,prepaid,1\n9,469,10,3,prepaid,1\n14,529,31,1,prepaid,1\n64,249,37,0,prepaid,0\n22,679,4,2,prepaid,1\n42,1159,38,0,prepaid,0\n18,849,42,2,prepaid,1\n40,869,27,2,prepaid,1\n39,799,12,0,postpaid,0\n72,889,60,0,prepaid,0\n6,429,57,0,prepaid,1\n63,409,1,0,prepaid,0\n60,479,2,1,prepaid,0\n49,229,17,0,prepaid,0\n37,599,49,1,postpaid,1\n41,769,5,0,prepaid,0\n26,789,47,1,postpaid,1\n42,749,9,3,postpaid,1\n41,869,32,0,postpaid,0\n55,479,54,0,prepaid,0\n20,789,56,0,prepaid,1\n21,279,22,1,prepaid,1\n34,559,40,0,prepaid,0\n58,249,35,2,prepaid,0\n50,959,35,1,prepaid,1\n69,239,50,0,postpaid,0\n72,659,20,2,prepaid,0\n59,349,26,1,postpaid,1\n68,689,16,0,prepaid,0\n24,419,1,1,prepaid,1\n12,789,45,1,prepaid,1\n49,609,21,0,postpaid,0\n36,789,44,1,prepaid,1\n53,609,50,1,postpaid,0\n6,579,33,0,prepaid,0\n41,1139,45,0,prepaid,1\n14,359,35,2,postpaid,1\n9,939,27,2,prepaid,1\n11,749,3,0,postpaid,1\n60,609,17,1,postpaid,0\n67,789,47,0,prepaid,0\n50,159,1,1,postpaid,0\n60,449,39,0,prepaid,0\n7,719,22,1,postpaid,1\n17,869,9,1,prepaid,1\n63,729,58,3,prepaid,1\n19,709,34,0,prepaid,0\n22,629,14,0,prepaid,0\n29,779,32,0,prepaid,0\n9,669,51,3,prepaid,1\n65,779,8,1,prepaid,0\n66,199,16,1,prepaid,0\n21,1009,14,0,prepaid,0\n57,269,7,0,postpaid,0\n62,949,29,0,prepaid,0\n3,719,19,0,prepaid,1\n46,949,49,1,prepaid,0\n26,289,8,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline accuracy: 0.51\ntree accuracy: 0.73\nroot question: tenure_months <= 36.50\nleaves: 8",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,279,41,0,prepaid,0\n72,239,18,0,prepaid,0\n59,899,5,1,postpaid,0\n27,639,43,1,prepaid,1\n69,239,39,0,postpaid,0\n34,249,17,0,prepaid,1\n56,419,57,2,postpaid,1\n29,379,57,0,prepaid,1\n54,1179,20,1,prepaid,1\n65,409,57,1,prepaid,0\n36,909,44,1,prepaid,1\n8,1079,38,1,prepaid,1\n72,1069,2,3,postpaid,0\n55,509,58,0,postpaid,0\n49,1049,23,1,prepaid,1\n18,949,22,1,prepaid,1\n66,469,52,2,prepaid,0\n21,1189,28,1,prepaid,1\n22,539,43,1,prepaid,1\n29,849,7,0,postpaid,1\n47,359,36,1,prepaid,0\n9,709,2,1,prepaid,0\n6,349,50,0,postpaid,1\n28,1029,57,1,prepaid,0\n58,749,27,1,postpaid,0\n27,979,38,3,postpaid,1\n21,889,46,0,postpaid,0\n71,489,11,3,postpaid,1\n29,729,17,0,prepaid,0\n44,1169,57,0,postpaid,0\n24,639,48,1,prepaid,1\n41,469,38,1,postpaid,1\n38,609,4,0,prepaid,0\n18,709,57,0,prepaid,1\n49,989,9,0,postpaid,0\n42,579,6,0,postpaid,0\n20,969,51,4,prepaid,1\n9,309,43,3,prepaid,1\n36,549,24,0,postpaid,0\n4,919,20,0,prepaid,1\n1,569,34,0,prepaid,1\n71,259,47,0,prepaid,0\n45,299,47,0,postpaid,0\n67,939,7,2,postpaid,0\n70,839,52,1,prepaid,0\n21,609,12,2,postpaid,1\n58,599,49,0,postpaid,0\n47,759,3,2,prepaid,1\n70,459,56,2,postpaid,0\n1,899,31,3,prepaid,1\n67,319,14,1,postpaid,0\n63,689,52,0,postpaid,0\n18,739,3,0,prepaid,0\n60,349,43,2,postpaid,0\n37,339,48,0,prepaid,0\n19,1169,37,0,prepaid,0\n5,729,10,0,prepaid,1\n29,299,44,0,prepaid,0\n46,329,40,0,prepaid,0\n14,609,13,1,prepaid,0\n48,249,5,2,prepaid,1\n19,969,4,2,prepaid,1\n15,839,34,2,postpaid,1\n44,1199,40,1,prepaid,0\n67,279,24,0,prepaid,0\n18,1129,43,2,prepaid,1\n55,849,53,1,prepaid,0\n49,359,57,1,prepaid,1\n2,789,12,2,prepaid,1\n53,399,32,1,prepaid,0\n39,1129,58,0,postpaid,1\n41,479,16,1,prepaid,0\n11,559,10,0,prepaid,1\n66,1179,40,0,postpaid,0\n41,559,12,0,postpaid,0\n64,1129,23,0,prepaid,0\n69,1189,7,1,postpaid,0\n8,1099,7,2,postpaid,1\n43,1179,24,1,prepaid,0\n71,899,28,0,postpaid,0\n53,999,36,2,prepaid,0\n43,1049,38,1,postpaid,0\n69,589,30,0,prepaid,0\n49,409,14,1,prepaid,0\n36,719,4,3,prepaid,1\n69,889,10,1,prepaid,0\n6,909,2,1,postpaid,1\n25,1079,15,0,postpaid,1\n35,1139,58,1,prepaid,1\n54,289,12,0,prepaid,0\n29,1139,1,2,prepaid,1\n33,629,47,0,prepaid,0\n39,169,42,0,prepaid,0\n4,679,23,1,postpaid,1\n52,579,8,0,prepaid,0\n37,159,52,0,prepaid,0\n70,759,14,4,prepaid,1\n20,509,49,0,prepaid,1\n72,1179,56,0,prepaid,0\n2,539,35,0,prepaid,1\n72,999,55,0,prepaid,0\n25,709,1,4,prepaid,1\n30,729,59,0,prepaid,1\n36,419,33,0,postpaid,0\n30,759,36,0,prepaid,1\n49,769,41,1,postpaid,0\n66,479,30,1,postpaid,0\n52,299,60,2,postpaid,1\n43,949,15,2,prepaid,1\n12,309,31,1,postpaid,1\n65,369,41,1,prepaid,1\n49,319,59,0,prepaid,1\n51,369,59,0,prepaid,0\n63,809,33,1,postpaid,0\n10,299,4,1,prepaid,1\n28,959,37,2,prepaid,1\n27,249,12,1,prepaid,1\n49,809,58,1,postpaid,1\n17,619,45,1,postpaid,1\n47,479,28,1,postpaid,0\n30,1189,54,0,prepaid,1\n19,609,25,0,postpaid,0\n48,709,27,1,prepaid,1\n42,249,50,0,postpaid,0\n5,529,55,2,postpaid,1\n36,1189,6,1,prepaid,1\n29,349,23,0,prepaid,0\n34,649,44,0,postpaid,0\n9,279,19,0,postpaid,0\n1,1199,40,0,postpaid,1\n71,1139,5,2,postpaid,0\n61,879,23,1,postpaid,0\n11,629,9,1,prepaid,1\n41,459,54,0,postpaid,0\n48,859,5,1,prepaid,1\n16,689,45,1,postpaid,1\n65,939,15,0,postpaid,0\n48,789,47,1,postpaid,0\n35,519,38,2,prepaid,1\n70,309,35,0,prepaid,0\n70,409,25,1,prepaid,0\n18,959,10,1,prepaid,1\n58,859,47,1,prepaid,1\n41,829,44,0,postpaid,0\n63,609,2,3,prepaid,0\n12,169,6,3,prepaid,1\n21,889,12,2,prepaid,1\n35,689,57,2,postpaid,0\n38,429,42,0,prepaid,1\n7,999,1,0,postpaid,1\n16,249,9,1,prepaid,1\n49,449,32,0,prepaid,0\n19,459,57,1,prepaid,1\n5,549,43,0,prepaid,1\n45,499,28,3,prepaid,0\n36,579,6,3,prepaid,1\n58,909,57,2,prepaid,0\n17,579,2,0,prepaid,1\n35,999,55,1,prepaid,1\n60,279,55,0,postpaid,0\n45,229,42,1,postpaid,0\n2,989,22,0,prepaid,1\n56,219,2,0,postpaid,0\n23,1069,34,2,postpaid,1\n52,559,27,2,postpaid,1\n45,1189,27,1,postpaid,1\n46,939,42,0,prepaid,1\n63,819,13,0,postpaid,0\n62,1069,48,0,prepaid,0\n34,459,22,0,prepaid,0\n67,879,28,3,prepaid,1\n52,379,50,2,prepaid,0\n26,679,38,1,prepaid,1\n27,629,34,2,prepaid,0\n60,829,14,2,postpaid,1\n68,679,34,1,prepaid,0\n9,649,30,2,prepaid,1\n1,249,31,1,postpaid,0\n7,949,6,1,prepaid,1\n52,489,23,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline accuracy: 0.55\ntree accuracy: 0.65\nroot question: tenure_months <= 40.50\nleaves: 8",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n19,699,14,0,prepaid,0\n54,719,23,1,postpaid,0\n13,949,60,0,prepaid,0\n38,879,13,0,postpaid,1\n68,859,26,0,prepaid,0\n19,1119,19,0,prepaid,1\n68,1169,4,2,postpaid,0\n52,919,3,1,prepaid,0\n3,569,23,0,postpaid,1\n66,179,44,2,prepaid,0\n7,589,52,1,prepaid,1\n46,1079,21,0,prepaid,1\n19,149,59,0,prepaid,1\n58,319,46,1,prepaid,0\n11,289,7,2,prepaid,1\n64,809,33,2,prepaid,0\n40,199,1,1,postpaid,0\n72,279,51,1,prepaid,0\n21,1119,44,0,prepaid,1\n57,1149,49,1,prepaid,0\n44,309,8,0,prepaid,0\n26,569,58,0,prepaid,1\n20,719,39,0,prepaid,0\n64,429,33,1,prepaid,0\n26,269,3,3,postpaid,0\n46,949,15,1,postpaid,0\n26,929,38,2,prepaid,1\n21,999,58,1,prepaid,1\n50,699,17,1,postpaid,0\n65,369,28,0,prepaid,0\n52,279,24,0,prepaid,0\n35,309,6,2,postpaid,0\n28,289,7,1,postpaid,0\n24,1019,41,0,postpaid,0\n6,349,29,0,prepaid,0\n37,189,44,0,postpaid,0\n10,149,27,2,prepaid,1\n60,739,10,0,prepaid,0\n1,709,34,0,prepaid,1\n23,949,12,1,prepaid,0\n25,939,60,1,prepaid,1\n48,309,44,0,postpaid,0\n24,949,57,0,prepaid,1\n23,769,23,1,prepaid,0\n51,779,29,2,prepaid,1\n50,969,56,1,prepaid,0\n42,829,14,1,prepaid,1\n8,1179,15,1,prepaid,1\n40,199,52,1,prepaid,1\n58,1109,8,4,postpaid,1\n5,1099,42,1,prepaid,1\n24,359,45,0,prepaid,0\n62,369,8,1,postpaid,0\n28,1119,29,0,prepaid,0\n52,359,27,0,postpaid,0\n68,329,17,2,prepaid,0\n5,449,14,0,prepaid,0\n60,479,11,0,prepaid,0\n3,589,25,2,prepaid,1\n6,279,35,2,postpaid,1\n42,699,16,1,postpaid,0\n9,349,41,2,prepaid,1\n47,1069,25,1,postpaid,0\n12,1159,60,0,postpaid,1\n15,669,2,0,postpaid,0\n52,939,53,2,postpaid,1\n68,559,28,0,postpaid,0\n16,659,33,0,prepaid,0\n63,379,8,1,postpaid,0\n4,199,48,1,postpaid,1\n2,859,9,0,prepaid,1\n16,829,6,0,prepaid,1\n46,559,21,1,postpaid,0\n59,469,41,0,postpaid,0\n1,859,55,0,postpaid,1\n65,959,54,1,prepaid,0\n35,969,30,1,prepaid,1\n72,449,15,1,prepaid,0\n13,589,32,0,postpaid,0\n48,339,36,1,postpaid,0\n46,579,13,0,prepaid,1\n71,979,12,0,postpaid,0\n5,569,20,1,prepaid,1\n41,569,37,0,prepaid,0\n7,389,7,0,postpaid,0\n1,569,60,0,prepaid,1\n60,639,52,0,postpaid,0\n59,199,39,1,prepaid,1\n63,169,25,2,prepaid,1\n24,759,24,0,postpaid,0\n22,1009,12,0,prepaid,0\n55,469,8,0,postpaid,0\n71,189,2,2,prepaid,0\n13,189,55,0,postpaid,1\n15,619,7,0,prepaid,0\n43,289,14,2,prepaid,0\n37,259,50,1,prepaid,0\n48,769,46,1,prepaid,1\n8,1079,27,1,postpaid,1\n48,189,33,1,prepaid,0\n59,299,49,2,postpaid,0\n61,509,17,0,prepaid,0\n15,689,17,0,prepaid,1\n40,1099,12,0,prepaid,0\n27,529,43,2,prepaid,1\n13,889,23,1,prepaid,1\n22,629,10,2,prepaid,1\n41,759,30,1,prepaid,0\n54,1149,38,1,postpaid,1\n1,239,12,1,postpaid,1\n14,299,21,1,prepaid,1\n42,869,9,0,prepaid,0\n62,679,6,0,prepaid,0\n37,959,52,0,prepaid,1\n22,469,27,2,prepaid,1\n69,419,25,0,postpaid,0\n42,1179,1,0,postpaid,0\n68,649,41,0,postpaid,0\n32,239,5,1,postpaid,0\n26,779,44,1,prepaid,1\n64,459,4,2,postpaid,0\n31,489,43,1,prepaid,1\n15,279,2,0,prepaid,1\n13,879,51,1,prepaid,1\n17,199,4,0,prepaid,1\n16,179,60,2,prepaid,1\n33,339,20,3,postpaid,1\n11,819,9,1,prepaid,1\n13,969,1,1,prepaid,1\n53,909,30,0,prepaid,0\n59,429,15,0,postpaid,0\n6,549,18,1,postpaid,1\n7,319,12,1,postpaid,0\n21,559,20,0,prepaid,1\n20,1179,33,1,prepaid,1\n30,719,9,2,postpaid,1\n5,159,44,0,prepaid,1\n55,409,54,1,prepaid,0\n17,669,40,1,postpaid,1\n4,719,3,0,prepaid,1\n34,399,17,4,postpaid,1\n24,229,30,0,postpaid,0\n43,639,47,0,prepaid,0\n43,649,2,2,prepaid,1\n53,389,37,0,postpaid,0\n32,699,25,2,prepaid,1\n21,919,24,0,prepaid,0\n11,1189,17,0,prepaid,1\n28,369,33,0,postpaid,1\n12,1129,23,1,postpaid,0\n26,339,2,1,prepaid,0\n26,729,27,1,prepaid,1\n65,569,9,3,prepaid,0\n14,789,51,1,prepaid,1\n15,1139,18,1,postpaid,1\n55,359,30,2,prepaid,1\n15,259,50,0,postpaid,0\n56,719,23,1,prepaid,0\n15,1159,21,0,postpaid,0\n19,329,18,1,prepaid,1\n8,1079,52,2,postpaid,1\n45,919,39,0,prepaid,0\n22,619,1,2,prepaid,1\n18,449,25,0,postpaid,0\n8,969,29,1,prepaid,1\n59,489,5,1,prepaid,0\n57,1049,29,2,prepaid,1\n12,1029,58,3,prepaid,1\n21,659,50,0,prepaid,1\n36,449,13,1,postpaid,0\n27,1179,36,1,prepaid,1\n43,689,14,1,prepaid,0\n45,829,57,2,postpaid,0\n56,1099,51,1,prepaid,0\n62,389,49,3,postpaid,0\n29,399,38,1,prepaid,1\n51,579,54,1,prepaid,0\n47,339,12,0,prepaid,0\n36,479,57,3,prepaid,1\n38,849,4,3,prepaid,1\n70,1009,17,0,prepaid,0\n50,609,59,1,prepaid,1\n50,459,53,3,prepaid,0\n51,939,41,2,postpaid,0\n34,709,13,1,prepaid,1\n3,199,47,1,postpaid,1\n39,589,49,0,prepaid,1\n30,869,39,1,prepaid,1\n17,1039,23,0,prepaid,1\n47,1079,26,0,prepaid,1\n27,589,54,0,prepaid,0\n58,1109,12,0,prepaid,0\n72,839,7,0,postpaid,0\n23,249,16,0,prepaid,0\n38,619,46,0,prepaid,0\n57,779,44,2,prepaid,0\n64,339,56,2,prepaid,0\n20,1079,41,0,prepaid,1\n70,1019,28,2,prepaid,0\n10,239,48,1,postpaid,1\n16,1169,21,2,prepaid,1\n67,839,13,1,prepaid,0\n14,869,33,2,prepaid,1\n51,789,36,2,prepaid,1\n48,1059,21,0,prepaid,0\n68,1129,20,0,prepaid,0\n29,649,44,1,prepaid,0\n12,589,5,1,postpaid,1\n3,249,7,1,postpaid,1\n60,189,7,1,prepaid,0\n40,1059,21,0,prepaid,1\n34,939,6,0,postpaid,1\n68,599,45,0,prepaid,0\n14,539,47,1,prepaid,1\n56,959,6,0,prepaid,0\n16,349,17,0,prepaid,1\n70,209,3,0,prepaid,0\n34,339,30,1,prepaid,0\n57,959,34,0,postpaid,0\n65,799,29,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline accuracy: 0.57\ntree accuracy: 0.68\nroot question: tenure_months <= 22.50\nleaves: 6",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n1,1099,60,3,postpaid,1\n29,1199,47,2,prepaid,0\n46,829,10,0,postpaid,0\n66,569,15,1,postpaid,0\n26,1059,10,0,prepaid,0\n26,279,11,2,postpaid,0\n51,579,13,0,prepaid,0\n70,209,34,1,prepaid,1\n3,209,1,2,postpaid,1\n32,549,20,1,postpaid,0\n8,359,45,2,prepaid,1\n43,399,20,1,postpaid,0\n43,1179,24,1,prepaid,1\n66,389,47,1,postpaid,0\n5,1129,26,1,postpaid,1\n36,1059,47,1,prepaid,1\n41,659,19,1,postpaid,0\n37,359,48,2,postpaid,0\n61,489,19,0,postpaid,0\n24,459,35,1,prepaid,0\n22,259,56,2,prepaid,1\n58,639,51,1,prepaid,0\n53,1159,13,1,prepaid,1\n34,1189,2,1,prepaid,1\n56,759,51,0,prepaid,0\n33,1079,27,0,prepaid,0\n53,1199,8,1,prepaid,0\n51,199,38,1,prepaid,0\n38,249,56,1,prepaid,0\n70,819,44,0,prepaid,0\n15,349,9,1,postpaid,1\n10,799,41,1,prepaid,1\n61,769,20,0,prepaid,0\n30,889,35,1,postpaid,0\n56,299,28,0,prepaid,0\n45,839,33,0,prepaid,0\n15,1109,55,0,prepaid,1\n39,669,23,0,postpaid,0\n26,1109,33,2,prepaid,1\n34,809,2,0,postpaid,1\n16,229,58,0,prepaid,1\n23,379,13,0,prepaid,0\n9,279,29,0,prepaid,1\n72,419,7,0,postpaid,0\n13,439,1,1,prepaid,1\n71,209,59,0,prepaid,0\n1,1159,49,0,postpaid,1\n42,1049,49,0,prepaid,0\n36,589,60,0,postpaid,0\n70,359,1,1,postpaid,0\n61,439,57,0,prepaid,0\n22,1179,27,1,prepaid,1\n36,829,17,0,prepaid,1\n72,799,45,0,prepaid,0\n3,1049,57,2,prepaid,1\n26,559,14,1,postpaid,0\n15,769,46,1,postpaid,0\n4,439,45,1,prepaid,1\n49,1099,40,2,prepaid,0\n64,409,36,0,postpaid,0\n16,699,46,0,prepaid,1\n53,1039,30,1,prepaid,0\n3,359,15,1,postpaid,0\n52,419,16,2,postpaid,0\n40,1089,28,2,postpaid,0\n51,389,22,1,postpaid,0\n23,949,52,0,postpaid,0\n63,989,28,0,postpaid,0\n21,939,29,1,prepaid,1\n7,799,51,1,postpaid,1\n59,589,37,2,prepaid,0\n3,309,19,0,postpaid,1\n50,659,14,1,prepaid,1\n25,639,40,1,prepaid,1\n8,1149,2,1,postpaid,1\n5,929,8,1,postpaid,1\n53,369,50,1,postpaid,0\n20,629,52,0,prepaid,0\n37,289,46,0,postpaid,0\n45,849,12,1,prepaid,1\n24,379,16,1,postpaid,1\n64,159,16,0,prepaid,0\n12,309,52,2,prepaid,1\n59,489,13,1,postpaid,0\n43,919,8,1,prepaid,0\n31,789,46,0,postpaid,0\n2,1069,15,1,postpaid,1\n72,939,35,3,prepaid,1\n34,419,9,2,prepaid,0\n48,839,40,2,prepaid,0\n57,609,43,3,prepaid,1\n67,1109,34,1,prepaid,1\n20,669,55,0,postpaid,0\n44,829,53,1,postpaid,1\n60,1099,26,0,postpaid,0\n25,149,7,2,prepaid,1\n6,669,27,3,prepaid,1\n64,419,34,1,prepaid,0\n10,329,12,2,prepaid,1\n47,1009,32,1,prepaid,0\n46,429,11,1,postpaid,0\n40,939,42,0,postpaid,0\n7,809,30,0,prepaid,1\n52,1109,15,1,prepaid,1\n26,189,60,2,postpaid,0\n19,679,49,1,postpaid,0\n36,219,24,0,prepaid,0\n44,1049,18,2,prepaid,1\n33,919,26,0,prepaid,1\n4,1129,47,1,prepaid,1\n44,1089,43,0,prepaid,0\n56,909,27,0,prepaid,1\n17,819,28,4,postpaid,1\n45,1069,46,5,prepaid,1\n7,359,42,0,prepaid,1\n59,619,11,1,prepaid,0\n40,499,60,1,prepaid,0\n31,789,12,0,postpaid,1\n11,549,6,1,postpaid,1\n2,639,59,1,prepaid,1\n16,1129,43,1,postpaid,1\n21,259,47,3,prepaid,1\n26,189,35,1,prepaid,1\n49,359,12,0,prepaid,0\n27,1169,16,0,postpaid,1\n44,819,8,1,prepaid,1\n62,499,18,0,postpaid,0\n19,439,19,2,prepaid,1\n42,1059,28,0,postpaid,0\n34,1129,37,0,prepaid,0\n43,589,15,2,prepaid,0\n4,1159,13,0,postpaid,1\n60,759,51,1,postpaid,0\n69,399,26,1,postpaid,0\n56,229,58,1,prepaid,0\n59,349,57,0,prepaid,1\n51,469,1,2,prepaid,0\n44,329,45,1,prepaid,0\n28,899,25,0,postpaid,0\n19,859,24,1,prepaid,0\n53,719,26,1,postpaid,0\n22,679,55,2,prepaid,1\n47,359,9,2,postpaid,0\n6,1159,42,1,prepaid,1\n63,919,38,2,postpaid,0\n43,169,12,0,postpaid,0\n71,1119,32,1,postpaid,0\n39,399,22,1,prepaid,0\n41,719,11,0,postpaid,0\n7,599,27,1,prepaid,1\n27,399,8,3,prepaid,1\n66,819,56,1,postpaid,0\n18,469,13,2,prepaid,1\n12,159,42,0,prepaid,0\n36,929,16,3,prepaid,1\n40,1109,43,0,prepaid,0\n27,839,28,0,prepaid,0\n23,1169,52,1,prepaid,1\n19,789,40,1,prepaid,1\n23,419,10,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline accuracy: 0.53\ntree accuracy: 0.63\nroot question: tenure_months <= 46.50\nleaves: 8",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n17,299,6,1,prepaid,0\n65,389,46,2,postpaid,0\n42,459,20,3,prepaid,1\n10,549,28,0,postpaid,0\n61,679,27,2,prepaid,0\n60,1139,5,0,prepaid,0\n63,519,19,1,prepaid,0\n63,1109,57,0,prepaid,0\n61,859,58,1,prepaid,0\n7,419,20,1,prepaid,1\n49,429,14,0,prepaid,0\n42,509,33,3,prepaid,1\n10,679,36,0,prepaid,0\n33,639,48,4,postpaid,1\n24,969,51,0,postpaid,0\n45,449,7,2,prepaid,0\n57,889,60,0,prepaid,0\n12,379,30,0,prepaid,0\n17,569,39,0,postpaid,1\n51,939,31,1,prepaid,1\n54,489,46,1,prepaid,1\n16,309,45,0,postpaid,0\n43,439,25,3,prepaid,1\n32,609,29,0,prepaid,1\n63,169,36,0,postpaid,0\n42,369,57,0,prepaid,0\n42,149,14,1,postpaid,0\n32,1139,42,1,postpaid,1\n62,619,43,2,postpaid,0\n58,769,35,0,postpaid,0\n15,759,3,0,prepaid,1\n65,219,37,0,postpaid,0\n9,439,30,1,postpaid,1\n10,459,14,0,prepaid,0\n4,529,48,0,prepaid,0\n33,279,15,3,prepaid,1\n13,659,40,1,postpaid,1\n59,739,31,0,prepaid,0\n52,549,15,0,prepaid,0\n52,369,4,0,prepaid,0\n71,489,45,0,prepaid,0\n54,519,31,0,postpaid,0\n12,479,60,0,postpaid,1\n72,839,10,0,postpaid,0\n52,409,9,2,prepaid,1\n24,849,23,1,prepaid,1\n48,159,58,0,postpaid,0\n65,619,57,2,postpaid,1\n62,629,59,0,prepaid,0\n37,1049,40,2,prepaid,1\n35,309,46,2,prepaid,1\n21,199,14,1,postpaid,0\n2,619,45,2,prepaid,1\n30,759,15,1,postpaid,0\n58,449,50,1,prepaid,0\n46,559,3,2,postpaid,1\n34,709,50,0,prepaid,1\n28,919,54,3,postpaid,1\n60,899,10,0,prepaid,0\n69,1189,25,1,postpaid,0\n55,1199,56,1,prepaid,0\n14,939,1,2,postpaid,1\n41,879,47,1,prepaid,1\n45,929,51,1,postpaid,0\n30,1079,30,1,prepaid,1\n63,219,26,1,prepaid,0\n20,239,33,2,postpaid,1\n31,169,12,0,postpaid,0\n66,909,32,0,postpaid,0\n25,819,30,1,prepaid,1\n45,719,41,2,prepaid,1\n7,929,1,0,prepaid,1\n62,569,38,1,prepaid,0\n57,999,3,0,postpaid,0\n35,229,11,2,postpaid,0\n28,399,17,1,prepaid,0\n53,769,7,0,prepaid,0\n23,359,22,0,postpaid,0\n69,949,6,0,prepaid,0\n55,1139,32,0,postpaid,1\n27,959,12,2,prepaid,1\n7,199,11,0,postpaid,0\n59,289,15,2,postpaid,0\n51,389,48,2,prepaid,1\n16,919,55,2,prepaid,1\n27,479,19,0,prepaid,1\n41,1159,7,1,postpaid,0\n51,869,14,0,postpaid,0\n2,159,8,0,prepaid,1\n57,259,10,0,prepaid,0\n46,459,47,1,prepaid,1\n20,499,3,0,prepaid,0\n6,999,40,0,postpaid,1\n26,259,50,1,prepaid,0\n8,759,39,1,prepaid,1\n14,1029,34,4,prepaid,1\n59,929,26,1,postpaid,0\n61,1009,21,1,postpaid,0\n50,1149,18,2,prepaid,1\n53,569,60,0,prepaid,0\n15,1159,6,3,prepaid,1\n31,1109,54,0,prepaid,0\n52,159,36,1,prepaid,0\n58,619,5,1,prepaid,0\n38,399,57,0,prepaid,0\n66,409,55,1,postpaid,0\n53,519,47,0,postpaid,0\n61,599,38,2,postpaid,1\n2,719,42,4,postpaid,1\n57,1099,18,1,prepaid,0\n3,919,19,0,prepaid,1\n27,979,23,0,prepaid,1\n4,1089,58,1,prepaid,1\n47,669,12,0,postpaid,0\n49,909,35,2,postpaid,1\n37,659,17,1,prepaid,1\n65,949,5,1,prepaid,0\n62,889,25,2,prepaid,0\n55,239,49,0,prepaid,0\n59,189,18,1,prepaid,0\n48,249,54,3,prepaid,1\n33,969,2,1,prepaid,0\n41,809,18,1,postpaid,1\n60,1039,33,1,prepaid,1\n46,549,59,1,prepaid,0\n63,609,50,1,prepaid,0\n63,1099,10,0,postpaid,0\n15,1189,45,0,prepaid,1\n40,319,19,1,prepaid,0\n13,679,6,0,prepaid,1\n4,769,24,2,prepaid,1\n4,1049,12,2,prepaid,1\n60,799,1,1,prepaid,0\n7,529,11,2,postpaid,1\n65,279,10,0,prepaid,0\n14,589,8,0,prepaid,0\n55,879,10,0,prepaid,0\n1,779,60,2,prepaid,1\n22,579,54,0,prepaid,1\n44,1109,46,2,prepaid,1\n5,989,32,2,prepaid,1\n5,869,54,1,postpaid,1\n54,589,18,0,prepaid,0\n12,789,7,2,prepaid,1\n41,249,55,1,postpaid,0\n48,169,6,3,prepaid,0\n67,1129,50,2,postpaid,0\n54,979,18,1,prepaid,0\n2,709,47,2,postpaid,1\n34,1029,39,0,prepaid,0\n54,769,14,1,postpaid,0\n42,359,50,3,prepaid,1\n46,519,46,0,prepaid,0\n12,189,47,0,postpaid,0\n36,229,59,0,prepaid,1\n50,909,60,0,prepaid,0\n67,1169,25,1,postpaid,0\n42,1059,31,0,postpaid,1\n8,549,31,0,prepaid,1\n61,409,56,0,prepaid,0\n51,379,15,0,prepaid,0\n20,229,32,2,prepaid,1\n1,229,60,0,postpaid,0\n23,1049,43,0,postpaid,1\n19,649,33,1,prepaid,0\n69,1029,23,1,prepaid,0\n32,379,28,1,postpaid,0\n50,1059,15,0,postpaid,0\n32,949,15,0,postpaid,0\n36,339,13,2,prepaid,1\n13,579,55,1,prepaid,1\n60,889,2,1,prepaid,0\n55,939,35,3,prepaid,0\n5,299,15,0,prepaid,0\n63,599,23,1,postpaid,0\n24,1129,30,1,postpaid,1\n66,419,1,0,postpaid,0\n29,1139,46,0,prepaid,0\n60,669,9,0,prepaid,0\n59,909,40,2,postpaid,1\n24,959,35,0,postpaid,1\n24,579,12,0,prepaid,0\n51,749,40,2,prepaid,1\n45,959,16,2,postpaid,0\n29,949,16,0,postpaid,1\n33,659,28,1,prepaid,0\n57,399,11,1,postpaid,0\n15,1169,11,2,postpaid,1\n31,449,23,1,postpaid,0\n55,759,15,0,prepaid,0\n14,1019,60,0,prepaid,0\n5,929,54,2,prepaid,1\n7,599,50,0,postpaid,1\n11,939,14,2,prepaid,1\n18,879,56,0,prepaid,0\n58,319,38,3,prepaid,1\n14,619,49,0,postpaid,1\n35,979,17,0,prepaid,0\n13,1119,8,2,prepaid,1\n23,1019,34,2,postpaid,1\n72,1119,25,0,postpaid,0\n33,359,11,1,postpaid,0\n39,499,27,0,postpaid,1\n13,639,52,1,postpaid,0\n53,989,34,1,postpaid,0\n33,939,8,3,prepaid,1\n25,809,31,2,prepaid,1\n51,1139,58,0,postpaid,0\n1,159,29,1,prepaid,1\n26,779,52,3,postpaid,1\n61,209,36,0,postpaid,0\n1,819,59,1,postpaid,0\n15,539,8,1,prepaid,1\n5,679,26,0,prepaid,1\n19,1089,28,1,postpaid,0\n8,289,6,0,prepaid,1\n38,519,25,0,postpaid,0\n24,1029,15,1,postpaid,1\n12,449,20,1,prepaid,1\n34,529,20,2,postpaid,0\n67,969,4,0,prepaid,1\n5,319,51,1,prepaid,1\n61,989,34,2,prepaid,1\n37,369,31,0,prepaid,1\n22,289,40,0,postpaid,1\n21,689,30,0,postpaid,1\n49,529,55,0,prepaid,0\n20,279,1,2,prepaid,1\n14,189,18,1,prepaid,1\n58,509,1,1,postpaid,1\n10,799,7,1,prepaid,0\n31,509,26,1,prepaid,1\n67,869,51,0,prepaid,0\n54,209,43,0,prepaid,0\n28,859,24,0,prepaid,1\n17,949,7,0,postpaid,1\n71,379,47,4,postpaid,1\n11,1119,51,1,prepaid,1\n40,799,1,2,prepaid,1\n7,169,58,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "baseline accuracy: 0.54\ntree accuracy: 0.65\nroot question: tenure_months <= 29.50\nleaves: 8",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n22,289,34,2,prepaid,1\n36,599,60,3,prepaid,1\n49,429,36,2,postpaid,1\n57,709,58,1,postpaid,0\n26,699,23,0,prepaid,0\n56,1119,18,2,prepaid,1\n70,439,10,1,prepaid,0\n63,259,18,0,postpaid,0\n30,549,52,0,prepaid,0\n28,429,52,1,postpaid,0\n35,309,19,0,postpaid,0\n46,779,52,1,prepaid,0\n55,689,19,1,prepaid,1\n36,679,51,0,postpaid,0\n35,709,33,0,postpaid,0\n35,409,10,0,postpaid,0\n33,629,1,1,prepaid,0\n42,889,23,0,postpaid,0\n29,689,32,1,prepaid,1\n24,1009,51,2,prepaid,1\n23,1179,44,0,postpaid,1\n70,699,21,1,postpaid,0\n48,829,9,1,prepaid,1\n57,429,42,0,prepaid,0\n2,879,24,0,postpaid,1\n15,789,42,1,postpaid,1\n14,289,60,0,prepaid,1\n29,1119,22,0,prepaid,1\n59,1049,36,0,prepaid,0\n1,349,42,2,postpaid,1\n54,449,39,1,prepaid,0\n8,329,59,3,prepaid,1\n37,1189,29,0,prepaid,1\n45,249,52,1,postpaid,0\n53,449,21,0,prepaid,0\n72,159,31,1,prepaid,1\n50,529,4,1,postpaid,0\n3,439,40,1,prepaid,1\n35,219,7,1,prepaid,0\n64,609,3,1,postpaid,0\n7,409,39,2,prepaid,1\n22,1029,40,1,postpaid,1\n37,329,3,1,postpaid,0\n2,379,2,2,prepaid,1\n41,629,5,2,prepaid,1\n2,219,21,0,postpaid,1\n69,1179,10,0,postpaid,0\n52,879,32,1,postpaid,0\n6,919,2,2,postpaid,1\n3,689,32,2,postpaid,1\n70,629,3,0,postpaid,0\n29,389,47,0,prepaid,1\n9,699,45,2,prepaid,0\n22,849,8,1,prepaid,1\n61,1109,17,1,prepaid,1\n56,829,54,0,prepaid,0\n2,399,52,2,postpaid,0\n38,659,28,1,postpaid,1\n69,179,10,0,prepaid,0\n62,1089,22,1,postpaid,0\n7,389,23,2,prepaid,1\n58,689,46,0,postpaid,0\n29,269,39,1,prepaid,1\n12,759,7,0,postpaid,0\n25,619,10,0,prepaid,1\n8,389,51,0,postpaid,0\n61,579,39,1,prepaid,0\n70,1009,48,1,postpaid,0\n44,999,23,3,prepaid,1\n18,759,33,1,prepaid,1\n36,309,52,0,prepaid,0\n6,889,26,0,prepaid,1\n49,269,4,2,prepaid,0\n24,1009,34,0,postpaid,0\n19,749,44,0,prepaid,1\n27,679,44,1,postpaid,0\n23,729,56,1,prepaid,1\n3,879,9,1,postpaid,1\n45,409,12,2,prepaid,1\n42,689,11,0,prepaid,0\n20,1139,8,1,prepaid,1\n70,319,51,0,prepaid,0\n19,859,49,1,postpaid,1\n44,1029,4,1,postpaid,0\n30,399,20,1,postpaid,0\n4,429,1,0,prepaid,0\n56,209,3,1,prepaid,0\n20,549,2,0,prepaid,1\n36,1029,41,0,prepaid,0\n65,989,25,1,postpaid,0\n27,1059,29,3,prepaid,1\n68,599,14,0,prepaid,0\n11,1009,11,0,postpaid,1\n8,709,53,0,prepaid,0\n24,1179,23,1,postpaid,1\n36,1019,39,0,postpaid,0\n57,639,41,1,prepaid,1\n22,709,10,0,prepaid,1\n11,609,17,0,prepaid,0\n5,769,47,0,postpaid,1\n44,669,32,3,postpaid,1\n29,769,28,1,prepaid,1\n21,239,18,0,prepaid,0\n21,589,25,1,prepaid,1\n45,559,22,0,postpaid,0\n68,709,47,0,postpaid,0\n46,199,27,1,prepaid,0\n6,499,40,0,prepaid,1\n34,859,19,1,prepaid,1\n43,949,51,0,postpaid,0\n70,219,51,3,prepaid,0\n64,759,1,0,prepaid,0\n31,1149,36,0,postpaid,1\n47,209,16,2,postpaid,0\n31,429,25,2,prepaid,0\n65,1099,2,0,postpaid,0\n65,339,60,1,prepaid,0\n32,1139,26,0,prepaid,0\n5,229,32,1,prepaid,1\n66,759,54,3,prepaid,0\n1,859,56,1,prepaid,1\n5,729,58,0,prepaid,1\n49,379,15,0,prepaid,0\n23,239,30,1,postpaid,0\n50,789,33,1,prepaid,1\n36,849,31,1,prepaid,0\n60,1079,34,0,prepaid,0\n46,1009,21,1,prepaid,1\n53,919,25,1,prepaid,0\n4,289,54,2,prepaid,1\n2,589,4,1,prepaid,1\n65,279,39,1,postpaid,0\n4,1089,15,0,prepaid,1\n50,519,22,2,prepaid,1\n44,669,38,0,prepaid,0\n8,549,24,1,postpaid,1\n62,1119,50,3,postpaid,1\n59,819,23,1,prepaid,0\n9,209,44,0,prepaid,1\n57,889,37,1,prepaid,0\n65,389,32,1,prepaid,0\n27,529,21,1,prepaid,1\n36,419,27,3,prepaid,1\n60,929,56,0,prepaid,0\n16,189,58,1,postpaid,0\n62,259,51,2,postpaid,0\n18,489,59,1,prepaid,1\n66,1089,45,2,prepaid,1\n53,449,4,0,prepaid,0\n26,429,26,2,postpaid,0\n33,229,20,0,prepaid,0\n61,1059,12,1,postpaid,0\n56,609,58,2,postpaid,0\n68,949,60,0,postpaid,0\n58,989,37,0,prepaid,1\n52,1159,38,1,postpaid,0\n8,749,22,0,postpaid,0\n72,1169,40,0,prepaid,0\n41,209,20,0,prepaid,0\n31,459,19,3,postpaid,1\n72,809,29,1,prepaid,1\n46,249,19,2,prepaid,0\n43,609,13,0,prepaid,0\n9,449,42,0,prepaid,1\n25,509,45,3,prepaid,1\n38,159,18,0,postpaid,0\n17,599,33,1,prepaid,1\n27,979,6,1,postpaid,0\n67,559,1,0,prepaid,0\n62,829,9,3,postpaid,1\n46,1009,18,1,postpaid,1\n34,869,53,1,prepaid,0\n2,1129,8,1,postpaid,1\n1,1119,49,1,prepaid,1\n72,209,54,1,postpaid,0\n45,1039,8,0,prepaid,0\n51,319,53,0,prepaid,1\n61,769,50,0,postpaid,0\n44,429,50,1,prepaid,0\n16,849,46,0,postpaid,0\n54,969,24,0,prepaid,0\n10,449,51,0,prepaid,0\n4,539,36,1,prepaid,1\n10,149,25,1,prepaid,1\n36,179,40,1,prepaid,0\n31,249,34,1,postpaid,1\n38,709,38,0,postpaid,0\n46,669,7,1,postpaid,1\n29,1129,2,2,prepaid,1\n50,659,58,1,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A depth-3 tree is a handful of yes or no rules a manager can read, and it beats the lazy baseline: baseline accuracy: 0.60, tree accuracy: 0.70, root question: tenure_months <= 30.50, leaves: 7."
+    },
+    {
+     "test": 1,
+     "why": "A depth-3 tree is a handful of yes or no rules a manager can read, and it beats the lazy baseline: baseline accuracy: 0.51, tree accuracy: 0.73, root question: tenure_months <= 36.50, leaves: 8."
+    },
+    {
+     "test": 2,
+     "why": "A depth-3 tree is a handful of yes or no rules a manager can read, and it beats the lazy baseline: baseline accuracy: 0.55, tree accuracy: 0.65, root question: tenure_months <= 40.50, leaves: 8."
+    }
+   ],
+   "hints": {
+    "idea": "The tree is a model like any other: split, fit on train, score on test, compare with a baseline. Its root question is the single most useful rule.",
+    "approach": "get_dummies turns plan into plan_prepaid (0/1). Baseline accuracy = (y_test == y_train.mode()[0]).mean(). Read the root from model.tree_.",
+    "outline": "X, y; split; base; fit; print four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "One-hot encode plan with get_dummies (drop_first=True).",
+     "Split with stratify.",
+     "Score the most-common-class baseline on the test rows.",
+     "Fit the depth-3 tree and score it on the test rows.",
+     "Read the root question and count the leaves."
+    ],
+    "why": "Trees are popular in telecom and lending because the rules can be printed and explained to a manager or a customer. Always report the test score next to a baseline: a tree that cannot beat the majority class has learned nothing."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = pd.get_dummies(churn.drop(columns=\"churned\"), columns=[\"plan\"], dtype=int, drop_first=True)\ny = churn[\"churned\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)\nbase = (y_test == y_train.mode()[0]).mean()\nmodel = DecisionTreeClassifier(max_depth=3, random_state=0)\nmodel.fit(X_train, y_train)\nname = X.columns[model.tree_.feature[0]]\nprint(f\"baseline accuracy: {base:.2f}\")\nprint(f\"tree accuracy: {model.score(X_test, y_test):.2f}\")\nprint(f\"root question: {name} <= {model.tree_.threshold[0]:.2f}\")\nprint(\"leaves:\", model.get_n_leaves())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\n# encode, split, baseline, fit the tree, print the four lines\n"
+   },
+   "mistake": {
+    "text": "Turning plan into numbers 1 and 2 by hand and leaving them in one column.",
+    "why": "Use one-hot columns (2.4). With only two plans a 0/1 column is enough, and get_dummies with drop_first=True makes exactly that."
+   }
+  }
+ ]
+}

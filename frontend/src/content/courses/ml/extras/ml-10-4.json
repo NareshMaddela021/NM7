@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-10-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Start from a simple guess (the mean); residual = actual - predicted.",
+   "Each round: a weak tree (max_depth 1 or 2) learns the current residuals; add lr times its prediction.",
+   "Test rows only receive predictions; every tree is fitted on training rows.",
+   "Classes: give wrong rows more weight with sample_weight so the next model focuses on them.",
+   "Bagging = parallel, deep trees, less variance. Boosting = sequential, shallow trees, less bias; it can overfit with too many rounds."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nguess = np.full(len(rent), rent.mean())   # round 0: the mean\nmiss = rent - guess                       # residuals: actual - predicted\n",
+    "note": "Boosting's starting point and the first residuals."
+   },
+   {
+    "code": "from sklearn.tree import DecisionTreeRegressor\n\nweak = DecisionTreeRegressor(max_depth=1, random_state=0)\n# weak.fit(features, rent - guess)\n# guess = guess + step * weak.predict(features)    # step = learning rate, e.g. 0.1\n",
+    "note": "One boosting round: a stump on the residuals, then a small step."
+   },
+   {
+    "code": "# w = np.where(was_wrong, 3.0, 1.0)\n# next_stump.fit(features, labels, sample_weight=w)\n",
+    "note": "Boosting for classes: rows the last model missed count more in the next fit."
+   },
+   {
+    "code": "# keep the validation error of every round in a list errs\n# stop = int(np.argmin(errs)) + 1      # rounds are counted from 1\n",
+    "note": "Early stopping: the round with the lowest validation error."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fitting every new tree on y instead of the residuals.",
+    "fix": "Work out y - pred again each round and fit on that."
+   },
+   {
+    "mistake": "Boosting deep trees with a learning rate of 1.",
+    "fix": "Use shallow trees (depth 1 to 3) and a small rate like 0.1 with more rounds."
+   },
+   {
+    "mistake": "Choosing the number of rounds by the train or test error.",
+    "fix": "The train error always falls; choose on validation rows and report the test rows once."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In boosting for a flat price, what does the second tree learn?",
+   "options": [
+    "The prices again",
+    "The residuals left after the first guess and the first tree",
+    "A bootstrap sample of the prices",
+    "The locality"
+   ],
+   "answer": 1,
+   "explain": "Each new tree is trained on what is still wrong: actual price minus the current prediction."
+  },
+  {
+   "q": "The start guess is 80 lakh, a stump predicts +10 for a flat and the learning rate is 0.1. What is the new prediction?",
+   "options": [
+    "90",
+    "81",
+    "80.1",
+    "8"
+   ],
+   "answer": 1,
+   "explain": "80 + 0.1 * 10 = 81. The learning rate adds only a share of each tree's correction."
+  },
+  {
+   "q": "Which sentence is true?",
+   "options": [
+    "Bagging lowers bias, boosting lowers variance",
+    "Boosting builds its trees one after another; bagging can build them side by side",
+    "Boosting uses deep trees, bagging uses stumps"
+   ],
+   "answer": 1,
+   "explain": "Each boosting tree needs the residuals of the ones before it, so it is sequential. Bagging's trees are independent. Bagging cuts variance with deep trees; boosting cuts bias with shallow ones."
+  },
+  {
+   "q": "In boosting for classes, what happens to a row the last model got wrong?",
+   "options": [
+    "It is removed",
+    "Its label is flipped",
+    "It gets more weight, so the next model tries harder to get it right"
+   ],
+   "answer": 2,
+   "explain": "Boosting keeps every row and only changes the weights (sample_weight); the hard rows count for more."
+  },
+  {
+   "q": "The train MSE keeps falling over 500 rounds, but the validation MSE is lowest at round 120. What should you do?",
+   "options": [
+    "Use 500 rounds",
+    "Use 120 rounds (early stopping)",
+    "Use 1 round",
+    "Raise the learning rate"
+   ],
+   "answer": 1,
+   "explain": "After round 120 the new trees fit noise. Stop where the validation error is lowest, then report the test error once."
+  }
+ ]
+}

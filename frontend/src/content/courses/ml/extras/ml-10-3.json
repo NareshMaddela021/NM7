@@ -1,0 +1,95 @@
+{
+ "lesson": "ml-10-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Random forest: bootstrap rows for each tree + a random set of max_features columns at each split.",
+   "Less alike trees means more mistakes cancel when averaged.",
+   "predict_proba = average of the trees' probabilities; the trees are in estimators_.",
+   "Regressor default max_features=1.0 (bagging), classifier default \"sqrt\".",
+   "No scaling needed; one-hot encode text columns; report oob_score_ or test scores."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.ensemble import RandomForestClassifier\n\nwoods = RandomForestClassifier(n_estimators=150, max_features=\"sqrt\",\n                               min_samples_leaf=2, oob_score=True, random_state=7)\n# woods.fit(table, labels); woods.oob_score_; woods.predict_proba(new_table)[:, 1]\n",
+    "note": "The usual settings. random_state fixes both the bootstrap samples and the random columns."
+   },
+   {
+    "code": "# each tree was fitted on plain numbers:\n# for t in woods.estimators_: t.predict(new_table.to_numpy())\n# t.feature_importances_  is one tree; woods.feature_importances_ is the forest's average\n",
+    "note": "Look inside the forest: every tree is an ordinary decision tree."
+   },
+   {
+    "code": "from sklearn.ensemble import RandomForestRegressor\n\nrent_model = RandomForestRegressor(n_estimators=120, max_features=0.5, random_state=3)\n# max_features: \"sqrt\", a whole number of columns, or a share like 0.5\n",
+    "note": "For numbers set max_features yourself, or the regressor is plain bagging."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reporting a forest's training accuracy (close to 1).",
+    "fix": "Use oob_score=True or held-out test rows."
+   },
+   {
+    "mistake": "Tuning max_features or depth on the test rows.",
+    "fix": "Choose on validation rows (or the out-of-bag score); score the test rows once."
+   },
+   {
+    "mistake": "Forgetting random_state, so every run gives another forest.",
+    "fix": "RandomForest...(random_state=0) for repeatable results."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a random forest add to bagged decision trees?",
+   "options": [
+    "Each split may only choose among a random few columns",
+    "Each tree is trained on all rows without a bootstrap",
+    "Each tree corrects the mistakes of the previous one",
+    "The columns are scaled first"
+   ],
+   "answer": 0,
+   "explain": "Bootstrap rows come from bagging; the random column choice at every split (max_features) is the forest's own idea. Correcting earlier mistakes is boosting (10.4)."
+  },
+  {
+   "q": "Why does the random column choice help?",
+   "options": [
+    "It makes every tree stronger",
+    "It makes the trees less alike, so their mistakes cancel more when averaged",
+    "It removes the need for a test set"
+   ],
+   "answer": 1,
+   "explain": "Each tree is a little weaker, but averaging works best on trees that disagree, so the forest as a whole improves."
+  },
+  {
+   "q": "A forest gets 1.00 accuracy on its training rows and 0.78 out-of-bag. Which number tells you how it will do on new customers?",
+   "options": [
+    "1.00",
+    "0.78",
+    "Their average, 0.89",
+    "Neither"
+   ],
+   "answer": 1,
+   "explain": "Deep trees fit their training rows almost exactly. The out-of-bag accuracy uses only trees that did not see each row, like a test score."
+  },
+  {
+   "q": "In scikit-learn, what is RandomForestRegressor() with its default max_features=1.0?",
+   "options": [
+    "One decision tree",
+    "Bagged trees that try every column at each split",
+    "A linear model"
+   ],
+   "answer": 1,
+   "explain": "Trying every column means there is no random column choice, so it is bagging. Set max_features to \"sqrt\", a number or a share."
+  },
+  {
+   "q": "You double n_estimators from 200 to 400. What do you expect?",
+   "options": [
+    "Much more overfitting",
+    "A much lower test score",
+    "About the same test score and twice the training time",
+    "The model needs scaling now"
+   ],
+   "answer": 2,
+   "explain": "More trees only steady the average; after a few hundred trees the score hardly moves, and training time grows with the number of trees."
+  }
+ ]
+}

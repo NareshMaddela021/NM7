@@ -1,0 +1,1121 @@
+{
+ "lesson": "ml-11-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The rows cut into five coloured blocks; in each of five rounds a different block is the test part and the other four train the model, and the five scores are averaged."
+  },
+  "example": "Kiran's churn model scores 0.84 on one random test split and 0.72 on another. Five-fold cross-validation tests every customer once and reports 0.78 plus or minus 0.04.",
+  "name": "Cross-validation",
+  "definition": "Cut the rows into k folds; fit k times, each time leaving one fold out to score on; report the mean (and spread) of the k scores.",
+  "usedIn": "Judging a lending app's default model, a telecom company's churn alarm or a flat price model before launch, and choosing settings like k or alpha without wasting rows on one validation split."
+ },
+ "questions": [
+  {
+   "id": "ml-11-1-q1",
+   "display": "11.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Five folds of flats",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nCut the rows into 5 folds with kf = KFold(n_splits=5, shuffle=True, random_state=0). kf.split(flats) gives, for each fold, the row numbers of its training rows and of its test rows.\nFor each fold, numbered from 1, print fold <i>: <number of test rows> test rows mean price <mean price_lakh of its test rows>, the mean with exactly 1 decimal (f\"{m:.1f}\").",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,113.7\n1300,2,2,Kaveri Nagar,89.1\n640,1,7,Lake View,47.1\n830,1,6,Station Road,43.1\n1290,2,10,Lake View,81.7\n840,2,0,Mango Garden,53.3\n1570,3,4,Lake View,112.1\n670,2,25,Kaveri Nagar,40.1\n620,1,22,Kaveri Nagar,37.2\n1250,2,11,Mango Garden,72.9\n1130,2,10,Station Road,58.4\n1160,2,22,Mango Garden,62.2\n1010,2,9,Station Road,52.9\n590,1,17,Mango Garden,27.2\n1650,3,23,Kaveri Nagar,97.9\n1560,3,5,Kaveri Nagar,111.6\n1670,3,17,Lake View,104.6\n1340,2,6,Lake View,85.8\n1390,3,17,Kaveri Nagar,90.3\n1700,4,8,Kaveri Nagar,121.3\n1860,4,14,Kaveri Nagar,128.7\n1070,2,24,Mango Garden,54.4\n1390,3,25,Kaveri Nagar,91.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "fold 1: 5 test rows mean price 80.3\nfold 2: 5 test rows mean price 69.9\nfold 3: 5 test rows mean price 76.0\nfold 4: 4 test rows mean price 81.2\nfold 5: 4 test rows mean price 80.3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,113.7\n1300,2,2,Kaveri Nagar,89.1\n640,1,7,Lake View,47.1\n830,1,6,Station Road,43.1\n1290,2,10,Lake View,81.7\n840,2,0,Mango Garden,53.3\n1570,3,4,Lake View,112.1\n670,2,25,Kaveri Nagar,40.1\n620,1,22,Kaveri Nagar,37.2\n1250,2,11,Mango Garden,72.9\n1130,2,10,Station Road,58.4\n1160,2,22,Mango Garden,62.2\n1010,2,9,Station Road,52.9\n590,1,17,Mango Garden,27.2\n1650,3,23,Kaveri Nagar,97.9\n1560,3,5,Kaveri Nagar,111.6\n1670,3,17,Lake View,104.6\n1340,2,6,Lake View,85.8\n1390,3,17,Kaveri Nagar,90.3\n1700,4,8,Kaveri Nagar,121.3\n1860,4,14,Kaveri Nagar,128.7\n1070,2,24,Mango Garden,54.4\n1390,3,25,Kaveri Nagar,91.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: 6 test rows mean price 67.8\nfold 2: 6 test rows mean price 74.3\nfold 3: 6 test rows mean price 94.4\nfold 4: 6 test rows mean price 82.5\nfold 5: 6 test rows mean price 84.6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,15,Station Road,53.9\n1040,2,11,Kaveri Nagar,73.9\n1330,3,23,Station Road,65.2\n1680,3,14,Kaveri Nagar,110.5\n980,2,10,Kaveri Nagar,66.6\n1720,3,12,Lake View,103.8\n1760,3,14,Kaveri Nagar,119.5\n1680,3,22,Station Road,95.4\n1380,2,8,Kaveri Nagar,90.7\n800,2,11,Kaveri Nagar,57.7\n1290,2,1,Kaveri Nagar,90.0\n670,1,13,Mango Garden,37.4\n1470,3,6,Station Road,80.6\n580,1,9,Kaveri Nagar,42.8\n1640,4,4,Kaveri Nagar,113.3\n1750,4,10,Mango Garden,112.5\n980,2,10,Kaveri Nagar,70.2\n1450,3,22,Mango Garden,86.9\n980,2,6,Station Road,53.3\n1760,4,21,Mango Garden,102.3\n920,2,13,Kaveri Nagar,65.8\n560,1,21,Station Road,25.1\n1010,2,19,Lake View,61.7\n1740,4,25,Station Road,91.8\n930,2,20,Mango Garden,50.8\n1820,3,9,Kaveri Nagar,125.0\n1670,4,2,Mango Garden,104.2\n1100,2,2,Kaveri Nagar,85.9\n1190,2,25,Station Road,53.7\n1830,4,2,Kaveri Nagar,130.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: 6 test rows mean price 83.0\nfold 2: 6 test rows mean price 72.4\nfold 3: 5 test rows mean price 70.2\nfold 4: 5 test rows mean price 59.9\nfold 5: 5 test rows mean price 88.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,2,1,Kaveri Nagar,65.4\n1200,2,13,Lake View,75.1\n1650,3,3,Lake View,104.9\n1000,2,23,Mango Garden,48.5\n1190,2,12,Mango Garden,73.5\n1090,2,4,Station Road,66.8\n640,2,17,Kaveri Nagar,50.7\n580,1,0,Mango Garden,34.1\n610,1,12,Lake View,35.0\n930,2,7,Station Road,50.9\n1320,2,18,Mango Garden,75.1\n660,1,24,Kaveri Nagar,40.1\n1990,4,1,Kaveri Nagar,137.0\n1280,2,11,Station Road,69.5\n1330,3,8,Lake View,88.1\n2000,4,5,Station Road,125.0\n1090,2,14,Kaveri Nagar,74.6\n980,2,0,Lake View,68.8\n1140,2,14,Lake View,75.1\n1250,3,12,Lake View,82.0\n1540,3,8,Station Road,87.9\n960,2,9,Lake View,68.2\n1060,2,10,Mango Garden,66.0\n840,2,13,Station Road,45.1\n1860,3,12,Kaveri Nagar,129.1\n1290,3,10,Kaveri Nagar,88.6\n1740,4,14,Station Road,101.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: 9 test rows mean price 56.8\nfold 2: 8 test rows mean price 79.6\nfold 3: 8 test rows mean price 93.2\nfold 4: 8 test rows mean price 69.9\nfold 5: 8 test rows mean price 74.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1360,3,10,Station Road,80.7\n1350,3,25,Station Road,66.9\n1160,2,11,Station Road,55.4\n1470,2,24,Mango Garden,74.4\n690,1,23,Mango Garden,27.6\n1070,2,18,Kaveri Nagar,71.2\n1200,2,2,Lake View,81.7\n940,2,12,Station Road,47.9\n1490,3,23,Mango Garden,84.1\n1910,4,17,Mango Garden,111.7\n770,2,7,Mango Garden,51.5\n910,2,16,Lake View,57.4\n1470,3,22,Lake View,91.6\n1860,3,22,Kaveri Nagar,115.0\n1860,3,11,Kaveri Nagar,129.8\n550,1,1,Kaveri Nagar,50.4\n1440,3,6,Station Road,75.5\n760,2,14,Kaveri Nagar,49.9\n1020,2,23,Lake View,69.9\n630,1,1,Station Road,32.9\n1900,3,0,Kaveri Nagar,133.2\n1210,2,24,Lake View,70.2\n1570,3,13,Lake View,96.5\n590,1,0,Station Road,29.8\n1280,2,17,Kaveri Nagar,80.5\n850,2,9,Kaveri Nagar,57.3\n910,2,22,Station Road,40.2\n730,2,3,Lake View,56.3\n1500,3,25,Lake View,92.0\n610,1,7,Kaveri Nagar,57.4\n800,2,14,Station Road,40.4\n600,1,25,Kaveri Nagar,40.0\n840,1,3,Kaveri Nagar,60.0\n1870,4,19,Kaveri Nagar,119.6\n630,1,0,Kaveri Nagar,52.7\n790,1,17,Lake View,48.5\n1780,3,21,Kaveri Nagar,115.4\n1740,4,4,Lake View,124.0\n1660,3,16,Kaveri Nagar,108.6\n1590,3,1,Kaveri Nagar,114.7\n1470,3,10,Station Road,87.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: 7 test rows mean price 77.9\nfold 2: 7 test rows mean price 69.6\nfold 3: 7 test rows mean price 81.6\nfold 4: 7 test rows mean price 72.0\nfold 5: 7 test rows mean price 90.4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,23,Kaveri Nagar,83.1\n1000,2,16,Mango Garden,53.3\n810,1,6,Kaveri Nagar,55.1\n1680,3,13,Station Road,97.1\n930,1,8,Lake View,49.9\n1130,2,20,Lake View,64.8\n800,2,2,Station Road,42.6\n850,1,17,Station Road,37.3\n1350,3,9,Lake View,90.1\n1040,2,19,Lake View,61.2\n1090,2,18,Station Road,45.5\n1610,3,12,Station Road,98.1\n1420,2,4,Lake View,88.2\n1960,4,1,Lake View,127.7\n1380,3,4,Mango Garden,86.3\n1810,3,17,Station Road,103.6\n1000,2,0,Kaveri Nagar,72.8\n1210,2,21,Station Road,58.1\n1160,2,3,Lake View,79.3\n1940,4,10,Station Road,120.4\n730,1,16,Lake View,42.9\n1980,4,17,Mango Garden,119.5\n1980,4,21,Station Road,112.2\n1950,4,4,Station Road,115.9\n1200,3,0,Mango Garden,74.9\n1740,3,1,Mango Garden,106.0\n640,1,3,Lake View,49.6\n1270,2,11,Kaveri Nagar,86.1\n1510,3,11,Kaveri Nagar,101.7\n970,2,11,Kaveri Nagar,66.5\n1320,2,24,Kaveri Nagar,83.1\n980,2,4,Station Road,61.4\n940,2,17,Mango Garden,51.4\n1890,4,11,Station Road,113.9\n760,1,13,Mango Garden,41.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: 11 test rows mean price 70.3\nfold 2: 11 test rows mean price 74.9\nfold 3: 10 test rows mean price 76.3\nfold 4: 10 test rows mean price 71.2\nfold 5: 10 test rows mean price 66.7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,2,2,Station Road,73.0\n1110,2,23,Lake View,67.3\n1770,3,4,Lake View,113.4\n1870,4,15,Lake View,118.9\n900,2,18,Kaveri Nagar,60.0\n830,2,5,Mango Garden,54.8\n1140,2,7,Lake View,75.0\n1600,3,15,Lake View,97.9\n1730,4,5,Station Road,106.0\n560,1,23,Kaveri Nagar,38.9\n960,2,24,Station Road,42.6\n1670,3,19,Lake View,101.6\n1670,3,1,Mango Garden,105.5\n1120,2,3,Station Road,61.6\n1890,4,8,Mango Garden,116.0\n880,2,6,Kaveri Nagar,71.0\n640,1,8,Lake View,43.7\n910,2,12,Station Road,42.0\n1550,3,3,Mango Garden,90.4\n1560,3,17,Station Road,83.5\n1370,2,6,Station Road,79.8\n1150,2,16,Station Road,61.7\n850,1,23,Station Road,34.4\n1560,3,12,Station Road,92.2\n1670,3,8,Kaveri Nagar,111.4\n870,1,21,Lake View,44.6\n830,2,20,Lake View,55.1\n1690,3,1,Station Road,101.7\n1430,3,16,Lake View,87.3\n1890,4,3,Mango Garden,116.0\n770,2,19,Lake View,53.6\n800,1,8,Station Road,40.7\n890,2,20,Lake View,59.4\n1430,3,11,Station Road,72.8\n1560,3,19,Station Road,86.6\n1610,3,1,Kaveri Nagar,113.8\n670,1,8,Kaveri Nagar,46.3\n1080,2,25,Lake View,59.0\n700,1,21,Mango Garden,33.6\n1440,3,25,Station Road,67.3\n850,1,17,Kaveri Nagar,55.2\n620,1,0,Lake View,43.8\n900,2,22,Lake View,55.2\n630,2,3,Kaveri Nagar,51.1\n550,1,22,Station Road,13.4\n1220,2,21,Lake View,70.3\n1760,3,16,Mango Garden,96.8\n1170,2,22,Mango Garden,66.0\n1650,3,12,Mango Garden,97.5\n2000,4,15,Mango Garden,116.2\n630,1,0,Station Road,33.5\n1140,3,15,Station Road,60.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every flat is a test row in exactly one fold, so the fold sizes add up to all the rows and differ by at most one: fold 1: 5 test rows mean price 80.3, fold 2: 5 test rows mean price 69.9, fold 3: 5 test rows mean price 76.0, fold 4: 4 test rows mean price 81.2, fold 5: 4 test rows mean price 80.3."
+    },
+    {
+     "test": 1,
+     "why": "Every flat is a test row in exactly one fold, so the fold sizes add up to all the rows and differ by at most one: fold 1: 6 test rows mean price 67.8, fold 2: 6 test rows mean price 74.3, fold 3: 6 test rows mean price 94.4, fold 4: 6 test rows mean price 82.5, fold 5: 6 test rows mean price 84.6."
+    },
+    {
+     "test": 2,
+     "why": "Every flat is a test row in exactly one fold, so the fold sizes add up to all the rows and differ by at most one: fold 1: 6 test rows mean price 83.0, fold 2: 6 test rows mean price 72.4, fold 3: 5 test rows mean price 70.2, fold 4: 5 test rows mean price 59.9, fold 5: 5 test rows mean price 88.8."
+    }
+   ],
+   "hints": {
+    "idea": "KFold only hands out row numbers. Each row number lands in the test part of exactly one fold.",
+    "approach": "for i, (train_idx, test_idx) in enumerate(kf.split(flats), start=1): take flats.iloc[test_idx] and its price_lakh mean.",
+    "outline": "kf = KFold(...); loop with enumerate(..., start=1); print the size of test_idx and the mean price of those rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Make kf = KFold(n_splits=5, shuffle=True, random_state=0).",
+     "Loop over kf.split(flats) with enumerate, starting at 1.",
+     "Pick the fold's test rows with flats.iloc[test_idx].",
+     "Print how many there are and their mean price with 1 decimal."
+    ],
+    "why": "shuffle=True mixes the rows before cutting, so a fold is not just the first fifth of the file; random_state=0 makes the same folds every run. With 23 rows the folds have 5, 5, 5, 4 and 4 rows: the first ones get the extra rows."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import KFold\n\nflats = pd.read_csv(\"flats.csv\")\nkf = KFold(n_splits=5, shuffle=True, random_state=0)\nfor i, (train_idx, test_idx) in enumerate(kf.split(flats), start=1):\n    part = flats.iloc[test_idx]\n    print(f\"fold {i}: {len(test_idx)} test rows mean price {part['price_lakh'].mean():.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import KFold\n\nflats = pd.read_csv(\"flats.csv\")\nkf = KFold(n_splits=5, shuffle=True, random_state=0)\n# loop over the folds and print the size and mean price of each fold's test rows\n"
+   },
+   "mistake": {
+    "text": "Using flats.loc[test_idx] after the rows were filtered or sorted.",
+    "why": "KFold gives positions (0, 1, 2, ...), not index labels. iloc picks by position, which is what the folds mean."
+   }
+  },
+  {
+   "id": "ml-11-1-q2",
+   "display": "11.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Five scores instead of one",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh.\nScore LinearRegression() with scores = cross_val_score(LinearRegression(), X, y, cv=5). For a regression model the score is R squared (3.7), one per fold.\nPrint scores: <the five scores separated by single spaces> and then mean R2: <their mean>, all with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,3,Mango Garden,93.2\n1710,3,18,Mango Garden,100.6\n710,2,2,Lake View,58.2\n1470,3,16,Kaveri Nagar,95.0\n1590,3,18,Mango Garden,93.6\n1800,3,21,Kaveri Nagar,116.3\n640,1,10,Mango Garden,32.3\n1720,4,11,Lake View,111.0\n1340,2,17,Kaveri Nagar,87.5\n1560,3,23,Lake View,87.7\n830,2,16,Lake View,55.8\n1880,4,0,Station Road,118.6\n840,2,8,Mango Garden,51.1\n1440,3,4,Mango Garden,88.8\n1380,3,7,Kaveri Nagar,92.0\n650,1,3,Lake View,43.9\n1380,2,19,Lake View,85.2\n690,1,6,Mango Garden,40.8\n850,1,16,Kaveri Nagar,58.4\n1740,3,1,Station Road,109.3\n760,1,3,Station Road,42.3\n1600,3,2,Kaveri Nagar,113.6\n1980,4,20,Mango Garden,116.6\n1780,4,14,Kaveri Nagar,127.6\n710,2,5,Mango Garden,49.4\n1940,4,20,Mango Garden,111.2\n1590,3,11,Mango Garden,100.9\n1870,4,7,Mango Garden,111.8\n860,2,21,Kaveri Nagar,56.3\n970,2,23,Mango Garden,50.4\n1480,2,17,Lake View,88.6\n1160,2,9,Kaveri Nagar,78.8\n1350,3,0,Station Road,84.4\n1220,3,8,Kaveri Nagar,86.4\n1880,3,10,Kaveri Nagar,125.9\n1190,2,14,Kaveri Nagar,79.5\n1160,2,11,Kaveri Nagar,71.8\n1350,3,5,Lake View,92.0\n1540,3,3,Kaveri Nagar,108.0\n1290,3,2,Mango Garden,78.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "scores: 0.94 0.96 0.93 0.93 0.84\nmean R2: 0.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,3,Mango Garden,93.2\n1710,3,18,Mango Garden,100.6\n710,2,2,Lake View,58.2\n1470,3,16,Kaveri Nagar,95.0\n1590,3,18,Mango Garden,93.6\n1800,3,21,Kaveri Nagar,116.3\n640,1,10,Mango Garden,32.3\n1720,4,11,Lake View,111.0\n1340,2,17,Kaveri Nagar,87.5\n1560,3,23,Lake View,87.7\n830,2,16,Lake View,55.8\n1880,4,0,Station Road,118.6\n840,2,8,Mango Garden,51.1\n1440,3,4,Mango Garden,88.8\n1380,3,7,Kaveri Nagar,92.0\n650,1,3,Lake View,43.9\n1380,2,19,Lake View,85.2\n690,1,6,Mango Garden,40.8\n850,1,16,Kaveri Nagar,58.4\n1740,3,1,Station Road,109.3\n760,1,3,Station Road,42.3\n1600,3,2,Kaveri Nagar,113.6\n1980,4,20,Mango Garden,116.6\n1780,4,14,Kaveri Nagar,127.6\n710,2,5,Mango Garden,49.4\n1940,4,20,Mango Garden,111.2\n1590,3,11,Mango Garden,100.9\n1870,4,7,Mango Garden,111.8\n860,2,21,Kaveri Nagar,56.3\n970,2,23,Mango Garden,50.4\n1480,2,17,Lake View,88.6\n1160,2,9,Kaveri Nagar,78.8\n1350,3,0,Station Road,84.4\n1220,3,8,Kaveri Nagar,86.4\n1880,3,10,Kaveri Nagar,125.9\n1190,2,14,Kaveri Nagar,79.5\n1160,2,11,Kaveri Nagar,71.8\n1350,3,5,Lake View,92.0\n1540,3,3,Kaveri Nagar,108.0\n1290,3,2,Mango Garden,78.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "scores: 0.83 0.90 0.93 0.90 0.94\nmean R2: 0.90",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,3,0,Kaveri Nagar,95.4\n1010,2,11,Kaveri Nagar,71.1\n1730,3,18,Mango Garden,100.1\n1620,3,13,Station Road,97.4\n1720,3,9,Kaveri Nagar,119.8\n760,2,5,Lake View,51.9\n850,1,15,Mango Garden,39.0\n1280,2,0,Station Road,68.7\n900,2,5,Kaveri Nagar,56.8\n1050,2,13,Lake View,59.7\n970,2,18,Mango Garden,52.3\n1740,4,24,Lake View,116.5\n1340,2,14,Lake View,84.7\n890,1,3,Station Road,48.0\n1590,3,16,Station Road,87.1\n1830,4,16,Station Road,109.2\n1770,4,15,Lake View,108.5\n1620,3,12,Mango Garden,92.5\n1490,3,8,Station Road,79.2\n860,2,19,Lake View,51.1\n1080,2,13,Kaveri Nagar,74.7\n610,1,21,Kaveri Nagar,34.2\n1610,3,16,Lake View,102.4\n790,2,19,Mango Garden,41.9\n870,1,11,Station Road,41.2\n1590,3,3,Station Road,89.1\n1580,3,5,Kaveri Nagar,111.7\n1800,3,1,Lake View,119.1\n960,2,17,Station Road,44.6\n910,2,23,Mango Garden,55.1\n1040,2,21,Kaveri Nagar,71.8\n750,2,8,Station Road,38.5\n1430,3,10,Mango Garden,86.6\n1130,2,20,Station Road,51.6\n1310,2,22,Mango Garden,69.9\n690,2,12,Station Road,37.2\n900,1,21,Lake View,59.3\n630,1,13,Mango Garden,28.5\n1530,3,16,Kaveri Nagar,104.4\n1830,3,22,Kaveri Nagar,111.9\n1350,3,12,Station Road,75.1\n740,1,6,Station Road,39.3\n590,1,16,Mango Garden,25.2\n1700,3,14,Lake View,103.0\n1760,3,25,Kaveri Nagar,110.4\n1260,2,10,Kaveri Nagar,83.1\n1410,3,7,Mango Garden,83.2\n1410,3,10,Mango Garden,83.7\n1330,3,24,Station Road,68.2\n1610,3,18,Lake View,100.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "scores: 0.86 0.89 0.90 0.87 0.96\nmean R2: 0.90",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1460,3,3,Mango Garden,84.7\n1100,2,3,Kaveri Nagar,77.4\n1520,3,4,Mango Garden,95.3\n1380,2,13,Station Road,79.0\n1440,3,12,Kaveri Nagar,99.7\n1660,3,19,Lake View,103.2\n700,2,11,Lake View,44.3\n1550,3,19,Lake View,92.9\n1890,3,24,Mango Garden,104.1\n1080,2,11,Lake View,73.1\n1350,3,13,Mango Garden,79.0\n1230,3,4,Kaveri Nagar,92.1\n800,1,25,Station Road,34.2\n1800,3,1,Kaveri Nagar,120.5\n1820,4,22,Station Road,100.4\n1480,3,19,Station Road,81.2\n1360,2,22,Kaveri Nagar,86.1\n900,1,6,Lake View,58.4\n1530,3,1,Lake View,106.7\n560,1,13,Kaveri Nagar,40.0\n560,1,1,Station Road,28.8\n1450,3,24,Kaveri Nagar,93.6\n1040,2,11,Kaveri Nagar,73.3\n710,1,18,Mango Garden,36.4\n1580,3,16,Kaveri Nagar,99.4\n1310,2,1,Kaveri Nagar,87.5\n1020,2,9,Mango Garden,58.9\n1470,3,17,Station Road,82.0\n1660,3,12,Mango Garden,97.2\n1810,4,9,Mango Garden,115.1\n1280,2,25,Mango Garden,63.0\n1750,3,17,Mango Garden,94.0\n1740,4,15,Mango Garden,102.9\n830,2,7,Lake View,59.1\n1390,3,5,Station Road,87.2\n1360,3,16,Kaveri Nagar,88.3\n1940,4,2,Kaveri Nagar,134.6\n1590,3,24,Station Road,84.9\n600,1,19,Mango Garden,34.0\n680,1,2,Lake View,44.5\n1340,3,10,Lake View,90.4\n910,2,8,Kaveri Nagar,71.2\n1920,4,9,Mango Garden,120.8\n1000,2,16,Lake View,63.0\n1490,3,15,Station Road,82.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "scores: 0.93 0.92 0.92 0.93 0.88\nmean R2: 0.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1490,3,5,Lake View,99.2\n560,1,24,Kaveri Nagar,35.0\n1380,2,0,Lake View,90.2\n790,1,6,Kaveri Nagar,62.1\n1550,3,20,Lake View,92.9\n1820,3,7,Lake View,116.2\n1790,4,10,Mango Garden,110.7\n1100,2,9,Mango Garden,62.2\n760,1,24,Lake View,38.8\n1690,3,10,Lake View,112.8\n850,1,15,Station Road,31.6\n1090,2,10,Station Road,59.6\n1950,4,16,Station Road,111.8\n1400,2,20,Lake View,87.4\n1400,2,18,Station Road,70.8\n1060,2,22,Kaveri Nagar,64.2\n560,1,8,Mango Garden,24.3\n1700,3,0,Kaveri Nagar,118.9\n620,1,22,Lake View,33.1\n580,1,16,Station Road,25.4\n1410,3,7,Mango Garden,83.3\n1180,2,19,Lake View,72.0\n710,1,11,Station Road,40.9\n820,1,4,Station Road,32.0\n1610,3,16,Mango Garden,92.5\n590,1,17,Mango Garden,30.2\n650,1,20,Lake View,41.9\n880,2,3,Lake View,68.9\n750,1,20,Station Road,24.5\n1630,3,17,Kaveri Nagar,113.2\n680,1,3,Station Road,31.8\n1830,3,2,Kaveri Nagar,133.0\n650,1,18,Mango Garden,20.3\n1450,3,18,Kaveri Nagar,95.4\n690,2,6,Station Road,42.8\n1370,3,11,Mango Garden,74.8\n1790,3,25,Kaveri Nagar,108.6\n1820,3,0,Lake View,121.6\n860,2,3,Mango Garden,52.9\n660,1,2,Station Road,29.7\n1690,4,5,Kaveri Nagar,125.7\n630,1,7,Station Road,38.1\n1680,4,16,Lake View,115.4\n920,1,13,Kaveri Nagar,57.2\n1270,3,14,Mango Garden,67.1\n740,1,2,Kaveri Nagar,58.7\n1210,2,10,Lake View,75.0\n840,1,23,Station Road,30.7\n1510,3,11,Kaveri Nagar,105.6\n580,1,0,Mango Garden,37.6\n1370,3,8,Station Road,73.6\n1360,2,18,Lake View,77.2\n1450,3,10,Mango Garden,89.3\n890,2,14,Station Road,44.3\n900,2,12,Mango Garden,54.2\n1730,3,13,Station Road,98.3\n1910,4,18,Kaveri Nagar,123.3\n640,1,13,Kaveri Nagar,52.6\n1570,3,19,Kaveri Nagar,101.0\n1380,3,17,Kaveri Nagar,89.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "scores: 0.59 0.85 0.82 0.78 0.78\nmean R2: 0.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n930,2,19,Mango Garden,52.4\n610,1,16,Kaveri Nagar,44.6\n980,2,20,Kaveri Nagar,69.2\n1270,3,8,Mango Garden,77.1\n900,1,1,Station Road,44.2\n590,1,23,Kaveri Nagar,23.7\n1160,2,6,Station Road,69.8\n800,1,22,Lake View,41.5\n920,2,14,Lake View,61.6\n850,2,14,Station Road,53.3\n1060,2,21,Mango Garden,83.3\n600,1,22,Mango Garden,20.6\n1180,2,6,Mango Garden,72.1\n1820,3,21,Station Road,102.6\n560,1,2,Kaveri Nagar,56.4\n650,1,17,Station Road,33.3\n720,1,24,Mango Garden,53.4\n670,2,21,Mango Garden,28.7\n1760,3,16,Lake View,114.2\n690,1,0,Lake View,62.5\n1830,4,2,Kaveri Nagar,125.6\n1430,3,24,Lake View,104.6\n2000,4,17,Kaveri Nagar,120.0\n1890,4,20,Lake View,115.5\n1670,3,6,Lake View,98.1\n1830,4,7,Lake View,132.1\n690,2,14,Kaveri Nagar,56.6\n1830,3,1,Kaveri Nagar,129.6\n770,2,9,Kaveri Nagar,65.4\n970,2,5,Kaveri Nagar,75.5\n1660,3,20,Kaveri Nagar,111.3\n880,2,3,Station Road,49.0\n840,2,23,Mango Garden,38.1\n1590,3,15,Station Road,86.9\n840,1,21,Station Road,33.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "scores: 0.93 0.76 0.95 0.92 0.88\nmean R2: 0.89",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1720,4,9,Kaveri Nagar,120.2\n1210,2,10,Station Road,72.7\n830,1,18,Mango Garden,41.2\n1050,2,13,Mango Garden,57.8\n1800,4,6,Station Road,102.3\n1180,2,11,Lake View,77.4\n1170,3,4,Lake View,80.3\n1480,3,24,Mango Garden,83.9\n1650,4,11,Lake View,108.5\n770,2,17,Station Road,37.5\n900,2,17,Kaveri Nagar,52.7\n1040,2,6,Station Road,54.3\n1580,3,20,Mango Garden,84.4\n1190,2,6,Station Road,69.4\n1200,2,5,Lake View,75.5\n1550,3,18,Kaveri Nagar,105.6\n1130,3,25,Station Road,65.5\n970,2,24,Mango Garden,49.3\n1310,2,1,Mango Garden,82.7\n1070,2,10,Station Road,46.6\n1450,3,0,Mango Garden,91.5\n1760,3,15,Mango Garden,104.8\n1820,3,1,Mango Garden,110.4\n1700,3,11,Lake View,110.1\n1190,2,24,Kaveri Nagar,72.8\n1490,2,1,Lake View,100.4\n1300,2,6,Kaveri Nagar,90.7\n910,2,16,Lake View,50.7\n710,1,19,Lake View,40.7\n1300,2,25,Lake View,72.9\n1680,3,10,Kaveri Nagar,112.9\n1070,2,25,Mango Garden,58.1\n1490,3,14,Mango Garden,85.5\n1190,3,20,Mango Garden,65.6\n1620,3,14,Kaveri Nagar,110.7\n1870,4,20,Kaveri Nagar,123.3\n1860,3,3,Lake View,121.8\n1680,3,25,Mango Garden,92.4\n1020,2,24,Mango Garden,46.9\n1360,2,5,Lake View,97.1\n1100,2,12,Lake View,74.4\n1690,4,13,Lake View,109.0\n980,2,2,Station Road,56.3\n1440,3,16,Lake View,89.2\n1390,3,12,Lake View,95.0\n1350,3,2,Kaveri Nagar,95.1\n1530,3,0,Mango Garden,98.4\n890,2,17,Kaveri Nagar,54.6\n580,1,20,Kaveri Nagar,47.7\n920,1,19,Mango Garden,52.4\n1920,4,7,Kaveri Nagar,139.6\n600,1,4,Station Road,33.4\n860,2,6,Station Road,44.8\n760,1,0,Lake View,59.6\n1130,2,8,Mango Garden,65.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each fold's test rows give their own R squared; the mean of the five is the cross-validated score: scores: 0.94 0.96 0.93 0.93 0.84, mean R2: 0.92."
+    },
+    {
+     "test": 1,
+     "why": "Each fold's test rows give their own R squared; the mean of the five is the cross-validated score: scores: 0.83 0.90 0.93 0.90 0.94, mean R2: 0.90."
+    },
+    {
+     "test": 2,
+     "why": "Each fold's test rows give their own R squared; the mean of the five is the cross-validated score: scores: 0.86 0.89 0.90 0.87 0.96, mean R2: 0.90."
+    }
+   ],
+   "hints": {
+    "idea": "cross_val_score fits a fresh copy of the model 5 times, each time on 4 folds, and scores it on the fold left out.",
+    "approach": "scores = cross_val_score(LinearRegression(), X, y, cv=5) is a numpy array of 5 numbers; scores.mean() is their mean.",
+    "outline": "scores = ...; print(\"scores:\", \" \".join(f\"{s:.2f}\" for s in scores)); print the mean with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Build X and y.",
+     "Call cross_val_score with cv=5.",
+     "Print the five scores joined by spaces.",
+     "Print their mean."
+    ],
+    "why": "You never call fit yourself: cross_val_score clones the model for each fold, so no fold sees a model trained on its own rows. With cv=5 and a regression model the folds are the rows in file order, cut into 5 blocks."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nscores = cross_val_score(LinearRegression(), X, y, cv=5)\nprint(\"scores:\", \" \".join(f\"{s:.2f}\" for s in scores))\nprint(f\"mean R2: {scores.mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# score LinearRegression with 5-fold cross-validation and print the five scores and their mean\n"
+   },
+   "mistake": {
+    "text": "Calling model.fit(X, y) first and then cross_val_score, thinking the fit is needed.",
+    "why": "cross_val_score fits its own copies, one per fold. A fit before it changes nothing; a score on X after that fit would be a score on rows the model saw."
+   }
+  },
+  {
+   "id": "ml-11-1-q3",
+   "display": "11.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The mean and the spread",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying, 0 = paid back). Use X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]] and y = defaulted.\nmodel = a Pipeline of (\"scale\", StandardScaler()) and (\"model\", LogisticRegression()). Get the 5 fold accuracies with cross_val_score(model, X, y, cv=5).\nPrint mean accuracy: <mean>, then std: <standard deviation of the 5 scores, scores.std()>, then likely range: <mean - std> to <mean + std>. All with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n39,15.5,24.3,567,18,1\n43,3.6,23.9,569,15,1\n27,4.3,13.2,824,6,0\n53,19.9,23.4,696,15,0\n28,6.8,13.1,836,7,0\n47,13.1,7.7,669,19,0\n28,18.1,13.5,829,7,0\n49,24.2,28.8,733,9,0\n34,4.3,24.0,744,13,1\n58,5.4,19.0,581,18,1\n28,24.7,21.5,660,7,1\n48,4.0,29.0,798,4,1\n45,13.6,22.1,746,10,0\n31,11.5,2.6,841,10,0\n46,23.2,28.7,712,25,0\n51,13.0,11.0,570,12,1\n31,18.8,10.6,638,9,0\n36,8.9,12.3,675,9,0\n54,16.0,11.3,715,29,1\n50,10.9,6.6,729,0,0\n40,23.6,5.1,836,12,0\n29,7.0,5.1,820,4,0\n38,17.0,7.1,819,15,0\n45,9.1,22.5,598,0,1\n43,14.3,2.2,784,15,0\n25,4.9,27.0,799,4,1\n33,23.9,24.5,678,3,0\n44,15.1,18.8,599,11,1\n49,16.4,18.0,728,27,0\n27,8.7,18.5,563,6,1\n35,10.8,11.6,552,10,1\n25,23.7,23.3,670,0,1\n36,24.9,20.8,574,5,1\n56,23.4,9.2,713,23,0\n54,15.9,3.9,734,18,0\n54,16.8,23.7,611,4,1\n55,8.0,24.3,667,14,1\n45,17.7,9.8,777,21,0\n56,19.9,14.3,651,25,0\n55,24.8,27.4,754,2,0\n58,3.2,19.8,660,23,1\n47,17.2,19.0,656,13,1\n26,5.3,7.3,579,5,1\n47,13.2,16.6,581,25,1\n39,22.3,25.6,795,18,0\n31,7.0,5.4,600,10,1\n57,18.0,10.6,741,16,0\n26,7.9,23.2,738,3,1\n24,6.5,5.1,848,3,0\n58,21.6,10.7,782,16,0\n28,12.9,26.2,811,7,0\n31,3.9,7.8,725,3,1\n24,4.6,5.0,600,3,0\n57,23.4,11.8,588,27,1\n30,4.4,23.5,758,0,1\n50,15.1,23.8,550,13,1\n43,24.7,11.4,737,22,0\n28,16.3,17.2,832,7,0\n23,10.0,13.3,842,2,0\n38,6.7,20.7,560,17,1\n48,24.9,6.1,708,13,0\n25,18.5,15.7,666,4,0\n37,17.6,8.6,754,13,0\n35,11.4,20.6,788,14,0\n33,3.2,11.7,567,12,1\n36,17.9,6.3,696,15,0\n43,9.8,10.7,639,22,0\n43,9.6,14.2,725,22,0\n47,22.7,5.6,710,9,0\n25,11.2,25.7,741,4,1\n51,12.5,14.7,683,27,0\n53,19.5,10.1,637,19,0\n56,17.6,23.9,830,16,0\n54,17.5,9.6,675,4,1\n42,15.9,28.5,823,7,0\n34,20.1,13.1,814,13,0\n29,11.3,9.0,719,5,1\n51,19.7,11.4,775,3,0\n52,8.5,29.2,646,15,1\n35,11.6,6.1,791,14,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "mean accuracy: 0.88\nstd: 0.08\nlikely range: 0.80 to 0.95",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n39,15.5,24.3,567,18,1\n43,3.6,23.9,569,15,1\n27,4.3,13.2,824,6,0\n53,19.9,23.4,696,15,0\n28,6.8,13.1,836,7,0\n47,13.1,7.7,669,19,0\n28,18.1,13.5,829,7,0\n49,24.2,28.8,733,9,0\n34,4.3,24.0,744,13,1\n58,5.4,19.0,581,18,1\n28,24.7,21.5,660,7,1\n48,4.0,29.0,798,4,1\n45,13.6,22.1,746,10,0\n31,11.5,2.6,841,10,0\n46,23.2,28.7,712,25,0\n51,13.0,11.0,570,12,1\n31,18.8,10.6,638,9,0\n36,8.9,12.3,675,9,0\n54,16.0,11.3,715,29,1\n50,10.9,6.6,729,0,0\n40,23.6,5.1,836,12,0\n29,7.0,5.1,820,4,0\n38,17.0,7.1,819,15,0\n45,9.1,22.5,598,0,1\n43,14.3,2.2,784,15,0\n25,4.9,27.0,799,4,1\n33,23.9,24.5,678,3,0\n44,15.1,18.8,599,11,1\n49,16.4,18.0,728,27,0\n27,8.7,18.5,563,6,1\n35,10.8,11.6,552,10,1\n25,23.7,23.3,670,0,1\n36,24.9,20.8,574,5,1\n56,23.4,9.2,713,23,0\n54,15.9,3.9,734,18,0\n54,16.8,23.7,611,4,1\n55,8.0,24.3,667,14,1\n45,17.7,9.8,777,21,0\n56,19.9,14.3,651,25,0\n55,24.8,27.4,754,2,0\n58,3.2,19.8,660,23,1\n47,17.2,19.0,656,13,1\n26,5.3,7.3,579,5,1\n47,13.2,16.6,581,25,1\n39,22.3,25.6,795,18,0\n31,7.0,5.4,600,10,1\n57,18.0,10.6,741,16,0\n26,7.9,23.2,738,3,1\n24,6.5,5.1,848,3,0\n58,21.6,10.7,782,16,0\n28,12.9,26.2,811,7,0\n31,3.9,7.8,725,3,1\n24,4.6,5.0,600,3,0\n57,23.4,11.8,588,27,1\n30,4.4,23.5,758,0,1\n50,15.1,23.8,550,13,1\n43,24.7,11.4,737,22,0\n28,16.3,17.2,832,7,0\n23,10.0,13.3,842,2,0\n38,6.7,20.7,560,17,1\n48,24.9,6.1,708,13,0\n25,18.5,15.7,666,4,0\n37,17.6,8.6,754,13,0\n35,11.4,20.6,788,14,0\n33,3.2,11.7,567,12,1\n36,17.9,6.3,696,15,0\n43,9.8,10.7,639,22,0\n43,9.6,14.2,725,22,0\n47,22.7,5.6,710,9,0\n25,11.2,25.7,741,4,1\n51,12.5,14.7,683,27,0\n53,19.5,10.1,637,19,0\n56,17.6,23.9,830,16,0\n54,17.5,9.6,675,4,1\n42,15.9,28.5,823,7,0\n34,20.1,13.1,814,13,0\n29,11.3,9.0,719,5,1\n51,19.7,11.4,775,3,0\n52,8.5,29.2,646,15,1\n35,11.6,6.1,791,14,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean accuracy: 0.83\nstd: 0.11\nlikely range: 0.72 to 0.94",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n49,24.8,18.4,629,13,0\n25,18.6,14.4,556,4,1\n25,16.0,13.2,732,1,0\n26,17.7,7.9,773,5,0\n53,3.6,21.6,676,19,1\n37,14.4,22.7,802,3,0\n52,24.8,1.3,776,22,0\n50,6.9,14.6,767,6,0\n52,5.4,11.4,714,30,0\n46,6.1,19.3,603,19,1\n38,10.0,23.3,647,7,1\n46,20.1,12.4,608,0,1\n31,9.2,3.6,619,10,1\n38,24.0,19.4,640,11,0\n51,11.6,25.5,601,14,1\n45,22.1,18.6,840,9,0\n49,12.5,25.9,669,8,0\n42,5.3,22.8,677,6,1\n44,11.2,22.8,592,23,1\n55,6.0,25.0,762,29,1\n42,17.6,27.3,698,1,0\n47,6.1,16.7,796,0,0\n30,16.0,6.9,708,9,0\n34,8.2,11.0,789,10,0\n49,13.8,10.1,598,28,1\n29,7.7,12.6,587,2,1\n30,9.6,9.1,777,9,0\n48,12.6,21.1,731,24,0\n35,17.7,2.2,622,14,1\n34,20.6,12.7,608,13,0\n35,24.1,17.6,823,14,0\n53,12.9,6.6,799,30,0\n27,12.2,19.7,552,6,1\n31,13.3,23.5,764,10,0\n42,11.3,11.7,834,17,0\n52,4.1,14.0,586,18,1\n42,6.9,28.0,797,21,0\n43,15.0,28.4,756,3,0\n34,18.4,5.1,712,5,0\n56,21.6,23.4,723,29,0\n36,8.2,2.4,770,0,0\n23,8.4,13.7,837,2,1\n26,7.9,8.8,764,5,0\n36,13.6,15.0,572,15,0\n42,21.3,8.1,615,16,0\n42,9.4,21.5,610,21,1\n33,11.9,8.4,819,12,0\n58,4.6,29.7,567,13,1\n57,14.4,20.3,734,18,0\n28,20.0,24.2,840,7,0\n34,18.5,12.6,771,1,0\n41,23.0,26.5,578,14,1\n44,18.2,9.2,836,20,0\n22,24.5,1.2,671,1,0\n25,7.5,12.4,761,4,0\n53,9.0,9.6,618,23,0\n36,7.7,21.4,591,15,1\n40,16.1,5.0,839,9,0\n56,22.0,28.4,669,1,1\n28,21.8,20.8,562,6,0\n23,11.4,20.6,722,2,0\n48,20.8,22.0,784,13,0\n30,7.8,29.3,573,9,1\n33,22.2,16.8,633,6,1\n40,22.4,24.6,655,19,0\n41,12.1,7.1,704,20,0\n46,8.7,9.1,787,7,0\n57,22.8,6.4,559,5,1\n47,10.6,23.8,612,8,1\n36,16.5,25.5,816,15,0\n52,7.1,5.8,810,27,0\n51,17.9,23.4,649,19,0\n56,7.4,17.2,689,10,1\n28,21.1,14.9,663,7,0\n24,4.1,11.1,611,3,1\n49,15.4,25.5,738,14,0\n55,16.7,19.9,661,20,0\n45,3.7,2.8,721,24,0\n29,18.3,28.0,732,0,0\n37,21.9,23.7,558,3,1\n48,24.1,12.1,678,22,0\n37,4.0,29.9,843,8,1\n46,9.9,25.3,766,16,0\n42,22.0,17.4,670,21,0\n44,6.0,9.7,746,10,1\n53,13.3,15.0,753,24,0\n51,24.6,9.1,576,13,1\n26,15.2,21.9,771,5,0\n31,21.6,15.8,601,10,1\n24,16.4,26.1,697,3,0\n58,21.0,21.6,727,3,0\n39,24.9,9.7,667,0,1\n23,7.5,18.0,731,2,1\n51,3.8,6.8,662,22,1\n40,6.3,2.8,785,3,0\n47,6.7,15.6,786,15,0\n54,9.3,25.5,751,26,0\n49,18.0,20.6,571,10,1\n54,20.9,18.8,703,21,0\n46,10.8,29.4,761,25,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean accuracy: 0.79\nstd: 0.08\nlikely range: 0.71 to 0.86",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n44,21.9,17.7,680,11,0\n35,17.0,26.3,709,14,0\n43,19.3,27.8,728,12,1\n29,10.7,17.7,729,8,0\n52,20.8,9.3,726,6,1\n47,24.0,10.7,753,2,0\n33,20.1,16.3,641,12,1\n37,24.0,12.3,617,16,0\n37,16.8,4.2,595,16,0\n43,23.4,22.9,551,21,1\n32,6.7,28.3,822,0,1\n26,13.2,14.0,832,5,0\n58,4.8,29.8,652,25,1\n36,7.1,18.5,568,2,1\n23,18.8,17.1,753,2,0\n47,18.6,10.1,637,2,0\n26,9.3,29.4,775,5,0\n23,24.7,6.2,732,2,0\n30,3.2,18.6,716,1,1\n55,19.3,28.9,686,30,1\n52,7.2,29.7,784,16,1\n25,4.2,29.5,705,4,1\n35,3.0,15.5,599,10,1\n53,4.5,3.7,765,21,0\n48,4.9,5.9,663,18,0\n26,23.5,12.1,827,5,0\n51,17.9,3.1,691,16,0\n42,7.8,14.0,559,5,1\n50,15.4,17.4,849,28,0\n48,15.0,2.0,641,22,0\n51,8.4,5.7,591,28,0\n31,24.9,29.6,712,10,1\n37,10.5,23.2,595,16,1\n37,11.2,19.1,744,3,1\n37,10.3,28.1,614,0,1\n56,14.7,9.8,838,16,0\n42,21.7,1.4,767,13,0\n49,23.3,26.9,759,5,0\n24,3.6,15.7,573,2,1\n35,7.2,6.0,578,14,1\n23,16.3,13.3,573,2,1\n29,22.2,27.0,692,8,1\n26,9.2,5.0,666,5,0\n27,6.1,11.1,716,4,0\n55,17.8,10.5,643,27,0\n25,21.6,20.7,628,4,1\n57,14.9,24.2,627,5,1\n56,11.1,16.2,631,14,0\n36,5.1,18.9,617,15,1\n22,10.0,27.5,619,1,1\n40,11.8,18.0,590,15,1\n28,19.2,22.5,781,7,0\n28,17.7,6.2,784,7,0\n45,10.5,16.6,766,12,0\n39,6.5,21.7,738,2,0\n53,17.1,29.8,650,17,1\n31,3.7,17.4,665,0,0\n38,10.3,5.1,648,13,0\n45,20.2,19.4,760,7,0\n36,9.1,1.1,594,15,1\n58,18.3,23.2,793,15,0\n29,13.7,26.8,593,8,1\n26,21.0,27.3,728,5,0\n57,22.1,8.3,571,23,1\n47,24.3,8.6,628,18,0\n40,24.0,27.7,718,8,0\n29,14.9,10.7,551,7,1\n53,14.5,16.5,712,23,1\n22,18.8,2.2,817,1,0\n46,7.5,16.6,562,14,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean accuracy: 0.77\nstd: 0.06\nlikely range: 0.71 to 0.82",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,7.6,18.6,581,15,1\n42,4.7,13.8,834,2,0\n48,5.7,7.1,834,19,0\n48,21.6,29.8,720,16,1\n26,20.7,28.0,842,5,0\n27,12.5,25.5,704,6,1\n26,18.8,3.3,724,5,1\n58,12.5,5.9,679,27,1\n28,11.1,28.6,844,6,0\n23,4.1,14.5,844,2,1\n29,15.0,2.8,798,2,1\n58,13.6,19.2,748,16,0\n42,17.8,21.0,592,21,1\n36,21.4,26.9,777,15,0\n56,5.4,20.9,556,8,1\n40,14.7,19.6,834,2,0\n53,12.2,14.0,556,5,1\n39,24.4,2.3,790,18,0\n57,14.6,20.1,708,25,0\n24,22.1,16.3,703,3,0\n22,3.7,2.1,712,1,1\n55,15.0,25.6,776,28,0\n28,11.8,21.5,779,7,0\n40,8.5,8.5,776,16,0\n33,16.3,24.4,621,9,1\n54,20.5,7.9,845,5,0\n39,12.0,24.0,832,5,0\n47,17.9,4.0,657,25,0\n24,18.9,5.1,713,3,0\n35,13.9,26.3,829,14,0\n26,15.8,1.1,752,5,1\n28,13.5,29.6,583,4,1\n38,22.6,2.1,593,17,1\n55,20.9,24.1,768,14,0\n36,15.6,5.9,780,15,0\n56,13.9,8.0,817,14,0\n47,16.8,25.6,812,11,0\n45,16.1,9.8,690,9,0\n46,14.5,14.0,591,2,1\n45,3.6,16.7,659,24,1\n24,16.6,13.8,678,3,0\n58,24.0,14.5,723,30,0\n56,19.4,22.0,815,24,0\n51,24.2,28.2,770,0,0\n53,22.4,6.4,709,8,0\n27,6.9,21.1,581,6,1\n53,10.5,13.8,751,21,0\n44,12.5,19.3,745,21,0\n44,5.0,22.4,811,2,1\n55,17.2,11.8,600,11,0\n26,24.4,5.8,560,1,1\n32,12.3,24.5,713,9,1\n47,11.8,29.7,845,12,0\n39,21.2,8.2,756,18,0\n45,15.6,2.7,624,14,1\n28,16.0,23.4,674,7,0\n52,18.2,27.6,748,29,0\n35,10.8,13.4,636,14,1\n50,15.8,25.6,747,8,0\n40,14.9,12.1,842,12,0\n31,23.1,13.7,794,3,0\n25,22.3,6.2,569,4,1\n38,9.3,11.0,705,17,0\n51,18.7,24.6,643,12,1\n30,13.2,17.7,609,9,1\n36,12.0,27.6,699,3,0\n51,4.5,23.8,792,16,1\n31,13.8,3.5,731,8,0\n45,23.4,8.9,709,8,0\n22,10.8,7.2,626,1,1\n52,21.4,15.6,849,0,0\n45,5.2,15.9,658,24,1\n22,10.3,8.7,690,1,0\n29,11.6,14.2,625,8,0\n36,22.5,11.2,607,15,1\n39,23.9,11.9,690,18,0\n28,14.0,28.1,755,7,0\n41,5.1,14.1,556,19,1\n22,19.3,13.1,820,1,0\n39,7.5,25.5,810,6,1\n42,6.1,16.9,571,15,1\n30,7.4,21.3,777,3,0\n26,16.9,18.2,669,5,0\n27,14.3,2.1,561,6,1\n30,18.6,5.8,649,9,0\n39,4.9,13.7,726,18,0\n58,9.9,12.4,701,23,0\n48,20.0,18.4,841,14,0\n37,23.7,4.1,733,8,0\n37,5.8,21.4,826,6,1\n51,10.4,29.0,609,27,1\n24,20.3,1.2,776,3,1\n44,11.9,26.8,586,15,1\n22,9.2,13.8,595,1,1\n43,3.7,22.7,693,10,1\n31,11.3,25.2,750,10,0\n41,9.7,3.5,615,16,0\n33,3.2,9.0,624,4,1\n27,6.8,2.6,564,6,1\n25,16.7,13.5,801,4,0\n33,20.8,13.1,651,12,1\n58,15.6,12.9,780,3,0\n48,12.6,6.5,630,12,0\n39,24.3,8.9,626,18,0\n23,22.5,3.6,802,2,0\n29,14.6,18.2,597,8,1\n32,10.5,6.4,774,11,0\n45,7.2,17.5,715,3,1\n22,3.4,6.1,708,1,1\n33,11.5,18.0,800,12,0\n34,17.5,26.4,835,13,0\n58,5.3,28.2,794,1,1\n58,14.0,6.5,614,8,0\n52,14.9,8.2,780,21,0\n52,14.2,5.9,819,4,0\n50,11.2,28.4,775,10,1\n53,21.2,1.3,732,3,0\n27,23.8,23.4,562,6,1\n46,22.3,10.5,745,6,0\n38,24.5,11.9,837,2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean accuracy: 0.68\nstd: 0.10\nlikely range: 0.58 to 0.77",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n36,23.6,2.7,839,0,0\n33,7.7,2.3,773,12,0\n42,12.6,7.0,652,5,1\n23,13.5,23.8,637,1,1\n26,16.8,28.6,711,5,0\n37,6.4,29.4,782,1,1\n47,23.6,29.5,647,7,1\n24,10.4,20.6,573,3,1\n22,14.9,6.9,565,1,0\n24,11.2,19.5,636,3,0\n29,24.5,17.8,709,7,0\n33,19.7,22.2,605,11,0\n37,6.6,13.0,733,12,1\n45,17.0,22.9,850,23,0\n48,22.1,10.7,797,18,0\n45,8.5,2.3,616,24,0\n29,8.3,20.6,833,8,0\n57,11.6,12.3,737,5,1\n48,20.3,21.1,580,12,1\n33,15.1,12.1,679,12,0\n41,6.4,3.8,683,16,0\n32,11.7,17.0,783,11,0\n54,20.9,2.3,797,5,0\n28,16.8,19.4,849,7,0\n27,13.3,22.3,650,6,1\n46,19.3,28.3,690,15,1\n57,24.0,5.0,749,14,0\n26,13.8,18.4,724,5,1\n22,14.0,21.3,568,1,1\n28,21.3,3.6,747,7,0\n46,13.8,26.2,836,18,0\n47,16.7,1.7,811,10,0\n29,5.2,9.4,717,8,1\n24,6.6,22.8,819,3,0\n32,9.1,23.0,618,11,0\n51,22.7,19.9,599,10,1\n31,8.1,6.8,688,10,0\n26,10.4,4.0,836,5,0\n28,4.8,14.9,832,7,1\n24,3.2,10.1,667,3,0\n45,9.1,16.8,849,24,0\n44,20.1,19.8,551,3,1\n52,9.9,22.6,618,18,1\n28,12.4,27.4,557,7,1\n51,8.6,10.5,666,6,0\n57,23.1,6.6,668,17,0\n56,8.8,20.3,812,16,0\n54,20.4,25.3,670,24,0\n27,10.2,9.2,567,6,1\n57,15.7,25.9,689,10,1\n52,14.7,25.5,685,23,1\n37,19.2,23.7,708,16,1\n32,23.7,24.6,557,10,0\n28,9.9,13.4,702,7,0\n51,11.1,29.6,840,10,0\n30,16.6,8.9,707,9,0\n57,8.4,6.9,617,24,1\n43,17.2,13.6,552,22,1\n44,18.5,17.8,708,17,1\n32,9.6,16.2,688,11,1\n35,12.7,27.4,845,12,0\n41,14.7,26.9,759,12,1\n51,20.1,19.2,602,14,1\n29,3.9,26.3,560,8,1\n33,17.8,17.1,625,12,0\n49,10.4,5.8,674,6,1\n47,11.3,4.9,821,4,0\n38,6.7,26.7,566,17,1\n48,4.8,22.3,608,11,1\n52,6.6,4.1,585,5,0\n43,16.4,30.0,810,9,0\n51,14.2,20.8,553,14,0\n56,8.3,28.6,582,10,1\n23,5.4,3.6,791,2,0\n55,5.5,17.0,642,7,1\n45,5.2,22.2,718,24,1\n39,14.6,22.8,771,18,1\n38,7.2,7.1,837,15,0\n52,7.9,12.5,704,4,1\n45,18.5,1.9,720,14,0\n49,23.8,10.8,743,18,0\n47,7.2,7.0,713,26,0\n39,13.1,17.3,844,18,0\n42,16.2,23.1,849,0,0\n28,24.8,5.7,695,7,0\n55,13.6,4.5,764,14,1\n27,8.5,24.3,692,6,1\n32,22.6,14.8,716,11,1\n48,24.3,3.9,597,26,0\n39,21.7,24.7,755,18,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "mean accuracy: 0.90\nstd: 0.07\nlikely range: 0.83 to 0.97",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n33,16.7,1.1,741,12,0\n50,5.1,8.6,797,8,0\n42,8.5,15.1,720,21,0\n22,16.9,5.7,789,1,0\n48,18.8,28.3,726,18,0\n46,23.3,23.9,558,23,1\n47,9.5,17.8,620,8,1\n50,4.1,28.0,555,20,1\n46,15.5,20.6,699,4,1\n57,13.6,16.4,693,23,0\n46,5.1,15.7,769,25,0\n38,14.5,14.0,682,13,0\n33,21.4,22.1,688,10,0\n45,17.8,12.8,780,4,0\n44,17.4,14.8,746,11,0\n32,11.9,3.0,693,5,1\n32,22.3,4.5,681,11,0\n38,4.6,8.9,584,17,1\n57,10.0,6.9,773,12,0\n43,24.5,1.2,639,21,0\n38,5.3,25.6,671,8,1\n26,23.2,18.7,798,1,0\n57,14.8,14.1,744,1,0\n57,7.5,25.0,607,24,1\n35,17.6,19.8,766,5,0\n52,13.8,3.0,598,9,0\n34,3.9,28.6,616,12,1\n52,17.7,11.8,600,19,1\n32,23.1,9.6,672,11,0\n39,23.1,28.8,824,9,0\n49,5.0,20.6,637,23,1\n39,13.3,17.2,618,17,1\n28,7.0,29.6,673,4,1\n23,22.0,12.7,641,2,0\n25,19.0,5.3,764,4,0\n46,6.5,23.9,819,9,1\n45,19.3,17.4,714,22,1\n44,14.5,12.7,770,22,0\n45,17.9,27.8,714,24,1\n43,11.8,14.8,678,16,1\n31,10.0,26.3,692,10,1\n39,21.4,21.4,747,4,0\n34,18.0,9.6,794,12,0\n54,22.9,16.7,821,11,0\n58,4.0,16.4,599,16,1\n42,9.2,4.8,623,6,0\n51,18.0,9.3,607,9,1\n48,14.0,12.4,610,3,1\n49,19.5,11.0,708,26,0\n30,3.8,28.0,603,9,1\n49,12.9,6.8,638,20,0\n44,21.7,16.5,637,18,0\n37,10.8,29.0,562,8,1\n51,7.5,25.4,619,7,1\n51,9.3,14.4,800,3,0\n49,19.6,2.4,746,11,0\n36,8.5,9.4,581,15,1\n40,10.4,20.5,573,16,1\n52,24.4,18.3,753,30,0\n35,8.1,1.0,775,8,0\n22,23.7,6.4,782,1,0\n38,18.6,16.7,602,17,1\n31,18.0,26.0,828,10,0\n26,13.0,17.0,675,5,1\n24,17.7,22.6,634,3,1\n32,6.1,1.6,807,11,0\n39,23.0,15.1,669,18,0\n32,6.1,17.3,791,11,0\n38,15.7,13.7,638,2,0\n56,11.7,1.8,709,15,0\n43,17.9,19.9,792,3,0\n58,24.5,14.7,839,16,0\n57,23.8,20.6,684,1,0\n50,21.1,24.4,835,28,0\n57,16.5,4.8,763,15,0\n43,21.0,7.9,835,13,0\n23,12.0,1.9,670,2,0\n22,3.8,22.9,678,1,1\n47,17.7,9.4,685,26,0\n45,4.5,9.9,830,10,0\n44,3.4,25.4,565,23,1\n32,25.0,26.3,781,11,0\n43,20.0,7.2,740,22,0\n58,4.6,21.2,612,15,1\n25,10.9,7.1,804,4,0\n49,3.1,2.3,688,28,0\n57,12.3,20.9,711,27,0\n39,3.6,29.2,666,16,1\n50,24.2,18.7,736,3,0\n52,14.2,8.3,573,26,1\n49,21.3,13.9,845,28,0\n50,7.5,5.6,850,25,0\n24,9.2,12.7,655,3,1\n23,5.5,9.1,663,2,1\n41,7.6,14.9,611,18,1\n47,11.9,3.9,786,23,0\n42,21.2,29.7,803,19,0\n40,10.6,26.2,653,19,1\n25,3.3,1.7,623,4,0\n31,18.8,5.1,793,10,0\n24,20.8,6.6,726,3,0\n43,13.4,21.6,763,19,0\n46,14.9,24.2,845,19,0\n44,17.1,24.4,740,23,0\n26,16.4,15.0,696,5,0\n41,4.9,3.8,590,16,1\n40,23.7,2.6,680,19,0\n30,10.6,4.5,767,9,0\n36,9.9,12.9,683,15,0\n30,19.9,3.3,743,4,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The mean says how good the model is, the std how much that number moves from one set of rows to another: mean accuracy: 0.88, std: 0.08, likely range: 0.80 to 0.95."
+    },
+    {
+     "test": 1,
+     "why": "The mean says how good the model is, the std how much that number moves from one set of rows to another: mean accuracy: 0.83, std: 0.11, likely range: 0.72 to 0.94."
+    },
+    {
+     "test": 2,
+     "why": "The mean says how good the model is, the std how much that number moves from one set of rows to another: mean accuracy: 0.79, std: 0.08, likely range: 0.71 to 0.86."
+    }
+   ],
+   "hints": {
+    "idea": "Five scores give two facts: the typical score (mean) and how much it changes between folds (standard deviation).",
+    "approach": "scores = cross_val_score(model, X, y, cv=5); m = scores.mean(); s = scores.std().",
+    "outline": "print mean, std, then f\"likely range: {m - s:.2f} to {m + s:.2f}\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Build X, y and the Pipeline.",
+     "Get the five accuracies with cross_val_score and cv=5.",
+     "Work out their mean and std.",
+     "Print the mean, the std and the range mean - std to mean + std."
+    ],
+    "why": "For a classifier, cv=5 uses stratified folds: each fold keeps about the same share of defaulters as the whole file. Report a model as mean plus or minus std: 0.78 plus or minus 0.04 is more honest than one 0.80 from one lucky split."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])\nscores = cross_val_score(model, X, y, cv=5)\nm, s = scores.mean(), scores.std()\nprint(f\"mean accuracy: {m:.2f}\")\nprint(f\"std: {s:.2f}\")\nprint(f\"likely range: {m - s:.2f} to {m + s:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])\n# get the 5 cross-validated accuracies and print their mean, std and the likely range\n"
+   },
+   "mistake": {
+    "text": "Reporting only the best of the five fold scores.",
+    "why": "The best fold is the luckiest set of rows. The mean is what to expect; the std says how far one result may wander from it."
+   }
+  },
+  {
+   "id": "ml-11-1-q4",
+   "display": "11.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Errors come out negative",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh.\nscores = cross_val_score(LinearRegression(), X, y, cv=5, scoring=\"neg_mean_absolute_error\"). scikit-learn always treats a higher score as better, so it gives the mean absolute error with a minus sign.\nPrint raw mean: <the mean of scores, as it comes> and MAE: <the mean absolute error in lakh, a positive number>, both with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,4,17,Kaveri Nagar,125.1\n1700,3,11,Station Road,87.2\n1190,2,5,Mango Garden,69.5\n1390,3,16,Mango Garden,79.9\n1400,3,22,Lake View,84.4\n1460,3,8,Kaveri Nagar,96.5\n1400,3,1,Mango Garden,88.7\n600,1,9,Lake View,40.5\n1210,2,19,Station Road,56.0\n1710,3,17,Lake View,103.5\n880,2,10,Station Road,47.9\n1560,3,4,Lake View,101.4\n1450,3,25,Station Road,75.6\n1330,2,6,Station Road,75.8\n1940,4,11,Station Road,109.4\n570,1,1,Mango Garden,29.4\n640,1,20,Station Road,23.2\n1560,3,6,Lake View,104.7\n730,2,9,Station Road,45.2\n720,2,8,Station Road,43.4\n1610,3,8,Station Road,91.9\n1910,4,4,Station Road,116.7\n790,2,2,Kaveri Nagar,62.9\n770,1,9,Lake View,50.0\n1700,4,7,Mango Garden,105.2\n1830,3,2,Station Road,109.6\n1060,2,4,Station Road,55.6\n1700,3,7,Kaveri Nagar,114.9\n1660,3,19,Kaveri Nagar,100.1\n1930,4,13,Station Road,111.8\n1610,3,25,Mango Garden,89.6\n880,2,9,Mango Garden,47.9\n1700,3,2,Kaveri Nagar,118.6\n1180,2,4,Station Road,60.9\n1810,3,21,Lake View,99.0\n1390,2,1,Kaveri Nagar,99.2\n1660,3,23,Mango Garden,86.1\n850,1,10,Station Road,40.4\n1690,4,21,Kaveri Nagar,112.9\n980,2,3,Mango Garden,59.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "raw mean: -6.99\nMAE: 6.99",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,4,17,Kaveri Nagar,125.1\n1700,3,11,Station Road,87.2\n1190,2,5,Mango Garden,69.5\n1390,3,16,Mango Garden,79.9\n1400,3,22,Lake View,84.4\n1460,3,8,Kaveri Nagar,96.5\n1400,3,1,Mango Garden,88.7\n600,1,9,Lake View,40.5\n1210,2,19,Station Road,56.0\n1710,3,17,Lake View,103.5\n880,2,10,Station Road,47.9\n1560,3,4,Lake View,101.4\n1450,3,25,Station Road,75.6\n1330,2,6,Station Road,75.8\n1940,4,11,Station Road,109.4\n570,1,1,Mango Garden,29.4\n640,1,20,Station Road,23.2\n1560,3,6,Lake View,104.7\n730,2,9,Station Road,45.2\n720,2,8,Station Road,43.4\n1610,3,8,Station Road,91.9\n1910,4,4,Station Road,116.7\n790,2,2,Kaveri Nagar,62.9\n770,1,9,Lake View,50.0\n1700,4,7,Mango Garden,105.2\n1830,3,2,Station Road,109.6\n1060,2,4,Station Road,55.6\n1700,3,7,Kaveri Nagar,114.9\n1660,3,19,Kaveri Nagar,100.1\n1930,4,13,Station Road,111.8\n1610,3,25,Mango Garden,89.6\n880,2,9,Mango Garden,47.9\n1700,3,2,Kaveri Nagar,118.6\n1180,2,4,Station Road,60.9\n1810,3,21,Lake View,99.0\n1390,2,1,Kaveri Nagar,99.2\n1660,3,23,Mango Garden,86.1\n850,1,10,Station Road,40.4\n1690,4,21,Kaveri Nagar,112.9\n980,2,3,Mango Garden,59.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw mean: -7.49\nMAE: 7.49",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1120,2,10,Lake View,75.1\n950,2,25,Mango Garden,46.0\n1460,3,7,Lake View,91.3\n650,1,23,Lake View,27.8\n1590,3,25,Station Road,84.5\n1850,4,6,Lake View,125.5\n1400,3,8,Station Road,71.8\n1990,4,17,Station Road,111.7\n850,1,21,Mango Garden,39.3\n1250,2,13,Mango Garden,64.8\n680,1,24,Lake View,32.5\n1470,3,5,Kaveri Nagar,106.4\n1950,3,0,Kaveri Nagar,133.8\n910,1,5,Kaveri Nagar,64.6\n1870,4,25,Lake View,111.8\n1660,3,9,Lake View,104.8\n650,1,3,Mango Garden,39.9\n760,2,19,Mango Garden,33.7\n1080,2,13,Lake View,63.8\n1680,3,6,Kaveri Nagar,119.1\n1620,3,10,Mango Garden,93.6\n1300,3,9,Mango Garden,76.7\n800,1,7,Mango Garden,43.7\n1620,3,4,Mango Garden,101.0\n1360,2,2,Station Road,73.0\n1950,4,6,Station Road,123.3\n1170,2,23,Kaveri Nagar,70.7\n1660,3,6,Mango Garden,99.4\n700,2,6,Station Road,43.8\n1300,2,6,Kaveri Nagar,89.0\n1890,4,5,Station Road,111.3\n1790,4,2,Lake View,121.3\n850,1,19,Kaveri Nagar,46.2\n1350,3,9,Mango Garden,75.2\n770,1,19,Station Road,32.4\n920,1,22,Kaveri Nagar,59.7\n1320,3,5,Station Road,85.8\n1630,3,22,Kaveri Nagar,105.0\n1320,2,2,Station Road,73.1\n1530,3,22,Kaveri Nagar,94.6\n1940,4,5,Lake View,122.7\n660,1,24,Mango Garden,21.3\n1390,3,6,Station Road,80.7\n750,1,6,Mango Garden,43.3\n980,2,19,Lake View,63.5\n1620,3,2,Station Road,101.2\n1050,2,21,Lake View,65.6\n1400,3,8,Kaveri Nagar,102.2\n1540,3,12,Lake View,107.3\n1810,4,8,Mango Garden,105.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw mean: -6.95\nMAE: 6.95",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1580,3,9,Station Road,98.3\n1510,3,8,Kaveri Nagar,103.9\n1830,4,10,Kaveri Nagar,127.6\n990,2,8,Lake View,70.7\n1230,3,6,Station Road,67.4\n1120,2,24,Kaveri Nagar,77.5\n1840,3,24,Lake View,109.3\n560,1,22,Station Road,24.9\n1520,3,14,Kaveri Nagar,99.7\n930,2,3,Lake View,66.4\n1480,3,22,Lake View,101.7\n710,1,11,Kaveri Nagar,51.7\n1630,3,15,Kaveri Nagar,105.4\n1190,2,21,Station Road,54.3\n680,1,25,Lake View,34.1\n1970,4,15,Station Road,110.5\n560,1,7,Kaveri Nagar,43.5\n570,1,7,Mango Garden,33.1\n1740,3,0,Kaveri Nagar,121.5\n1390,3,11,Lake View,91.1\n1340,3,12,Kaveri Nagar,90.7\n960,2,17,Station Road,48.8\n1370,3,3,Kaveri Nagar,97.6\n1160,2,23,Station Road,48.2\n1700,3,1,Kaveri Nagar,112.0\n1880,3,24,Lake View,107.3\n1450,3,2,Lake View,105.0\n1660,3,16,Mango Garden,92.6\n1710,3,15,Kaveri Nagar,113.6\n1940,3,3,Mango Garden,114.3\n1790,4,21,Station Road,103.5\n1310,3,23,Mango Garden,67.1\n630,1,8,Lake View,38.3\n1170,3,14,Kaveri Nagar,84.5\n1540,3,15,Kaveri Nagar,97.0\n1650,3,9,Kaveri Nagar,104.2\n1180,2,7,Lake View,82.3\n1590,3,8,Kaveri Nagar,119.0\n1330,2,17,Mango Garden,69.4\n1510,3,22,Lake View,89.0\n1790,3,6,Kaveri Nagar,118.3\n1240,3,23,Mango Garden,73.2\n1930,4,7,Kaveri Nagar,132.4\n960,2,25,Mango Garden,42.2\n590,1,2,Kaveri Nagar,50.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw mean: -7.42\nMAE: 7.42",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1570,3,2,Mango Garden,107.2\n850,1,16,Station Road,43.9\n840,1,8,Lake View,55.8\n1630,3,3,Kaveri Nagar,113.1\n1410,3,3,Station Road,89.6\n1540,3,4,Station Road,87.1\n790,1,9,Station Road,45.2\n1590,3,4,Station Road,88.7\n1900,3,16,Kaveri Nagar,117.9\n1250,2,24,Kaveri Nagar,79.0\n1380,2,14,Lake View,74.7\n620,1,13,Lake View,39.3\n620,1,11,Kaveri Nagar,50.8\n1640,3,20,Kaveri Nagar,106.9\n1940,3,14,Station Road,113.2\n770,1,18,Station Road,35.3\n1590,3,8,Station Road,95.0\n1900,3,1,Mango Garden,120.7\n1760,4,17,Lake View,113.4\n1940,4,19,Lake View,117.2\n760,2,19,Mango Garden,43.2\n1630,3,19,Station Road,88.4\n1560,3,2,Lake View,113.6\n1700,3,17,Kaveri Nagar,112.2\n1550,3,16,Lake View,91.1\n1710,3,2,Station Road,99.2\n1850,3,20,Station Road,83.5\n1490,3,22,Kaveri Nagar,84.9\n1430,2,19,Lake View,98.0\n1090,2,3,Station Road,62.7\n1260,2,8,Mango Garden,76.2\n1340,3,13,Kaveri Nagar,98.9\n1650,3,13,Mango Garden,98.5\n720,1,24,Lake View,39.1\n1920,4,8,Station Road,108.1\n1900,4,3,Kaveri Nagar,125.6\n1580,3,12,Kaveri Nagar,105.4\n1100,2,5,Station Road,60.5\n1160,2,12,Lake View,81.8\n990,2,5,Mango Garden,68.0\n1240,2,9,Lake View,87.2\n1010,2,11,Station Road,54.8\n1590,3,17,Lake View,96.5\n880,2,2,Lake View,61.9\n1030,2,12,Kaveri Nagar,74.4\n1730,4,0,Station Road,105.9\n1020,2,13,Mango Garden,74.1\n1850,4,3,Mango Garden,115.6\n1500,3,14,Mango Garden,86.5\n1830,3,15,Lake View,119.6\n1100,2,0,Mango Garden,79.2\n630,1,11,Kaveri Nagar,40.0\n730,1,5,Mango Garden,45.3\n1030,2,15,Mango Garden,59.4\n1230,2,7,Station Road,70.9\n1400,3,14,Mango Garden,89.4\n1890,4,7,Lake View,119.9\n1340,2,7,Station Road,70.3\n1170,2,7,Mango Garden,52.2\n800,1,20,Mango Garden,40.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw mean: -6.99\nMAE: 6.99",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,20,Lake View,72.3\n1090,2,19,Kaveri Nagar,75.2\n1720,3,20,Station Road,91.0\n1570,3,12,Lake View,103.5\n870,1,25,Mango Garden,39.8\n770,2,10,Mango Garden,48.6\n1000,2,2,Lake View,69.7\n640,2,9,Lake View,44.6\n1930,4,16,Kaveri Nagar,129.4\n1720,3,1,Mango Garden,102.2\n1340,2,14,Kaveri Nagar,88.0\n1530,3,12,Kaveri Nagar,99.2\n1990,4,22,Kaveri Nagar,127.5\n1290,2,3,Station Road,75.0\n1600,3,25,Lake View,92.1\n1360,3,22,Kaveri Nagar,84.9\n1940,4,23,Mango Garden,114.9\n1790,3,10,Station Road,103.5\n1670,3,25,Station Road,84.2\n1200,2,20,Lake View,73.5\n1710,3,12,Station Road,92.7\n1330,2,5,Mango Garden,81.5\n1800,3,24,Mango Garden,103.7\n1270,3,22,Kaveri Nagar,82.1\n600,1,17,Station Road,14.3\n1990,4,15,Mango Garden,118.8\n710,1,0,Lake View,52.3\n1790,3,17,Lake View,106.1\n1900,3,15,Mango Garden,104.7\n720,2,21,Kaveri Nagar,49.0\n1680,3,11,Kaveri Nagar,108.9\n1670,3,11,Station Road,88.6\n1940,3,12,Station Road,103.9\n1320,3,11,Station Road,69.4\n760,1,16,Station Road,31.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw mean: -5.79\nMAE: 5.79",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1060,2,14,Lake View,66.2\n1930,4,6,Kaveri Nagar,132.0\n1940,4,24,Station Road,108.3\n1310,3,10,Lake View,89.8\n1350,2,16,Mango Garden,77.5\n1760,3,15,Kaveri Nagar,109.7\n1290,3,14,Kaveri Nagar,83.7\n1660,3,4,Lake View,108.7\n1290,2,3,Kaveri Nagar,85.8\n1670,4,9,Lake View,112.9\n1090,2,9,Kaveri Nagar,75.6\n1210,3,6,Station Road,81.3\n1720,3,16,Kaveri Nagar,117.3\n1280,2,11,Kaveri Nagar,83.5\n960,2,15,Mango Garden,51.3\n750,2,24,Kaveri Nagar,47.0\n1620,3,4,Lake View,104.7\n910,2,8,Lake View,59.6\n1300,2,7,Kaveri Nagar,83.6\n1040,2,25,Lake View,58.9\n880,1,11,Mango Garden,47.1\n1860,3,22,Lake View,114.3\n1250,3,25,Station Road,58.1\n880,2,17,Station Road,47.6\n800,1,19,Kaveri Nagar,55.7\n1460,3,9,Kaveri Nagar,101.4\n1390,3,12,Mango Garden,81.1\n1560,3,7,Lake View,99.2\n1190,2,17,Kaveri Nagar,76.6\n1980,4,5,Kaveri Nagar,138.9\n1910,3,0,Kaveri Nagar,130.8\n740,1,13,Kaveri Nagar,43.8\n1510,3,12,Mango Garden,83.2\n1660,3,0,Mango Garden,106.4\n990,2,9,Station Road,57.3\n1390,3,14,Kaveri Nagar,98.6\n1090,2,21,Mango Garden,59.0\n900,2,24,Kaveri Nagar,57.1\n700,1,0,Mango Garden,43.9\n1670,3,24,Kaveri Nagar,105.6\n740,1,12,Station Road,39.1\n810,2,5,Lake View,70.6\n980,2,10,Lake View,64.0\n1980,4,0,Lake View,128.9\n1250,2,24,Lake View,72.7\n1070,2,21,Lake View,68.3\n1290,2,18,Mango Garden,70.0\n990,2,23,Lake View,57.4\n2000,4,22,Lake View,123.0\n1960,4,12,Station Road,107.1\n1600,3,19,Lake View,106.4\n830,2,12,Mango Garden,48.0\n630,1,10,Lake View,41.6\n930,2,0,Mango Garden,57.5\n1870,4,16,Lake View,117.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The raw mean is the MAE with a minus sign; flip the sign to report it in lakh: raw mean: -6.99, MAE: 6.99."
+    },
+    {
+     "test": 1,
+     "why": "The raw mean is the MAE with a minus sign; flip the sign to report it in lakh: raw mean: -7.49, MAE: 7.49."
+    },
+    {
+     "test": 2,
+     "why": "The raw mean is the MAE with a minus sign; flip the sign to report it in lakh: raw mean: -6.95, MAE: 6.95."
+    }
+   ],
+   "hints": {
+    "idea": "\"neg_mean_absolute_error\" is the MAE times -1, so that bigger (closer to 0) is better, like every other score.",
+    "approach": "raw = scores.mean() is negative; the MAE is -raw.",
+    "outline": "scores = cross_val_score(..., scoring=\"neg_mean_absolute_error\"); print raw mean and MAE with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Build X and y.",
+     "Call cross_val_score with scoring=\"neg_mean_absolute_error\".",
+     "Take the mean of the five scores: it is negative.",
+     "Print it, then minus it as the MAE."
+    ],
+    "why": "Other error scorers work the same way: \"neg_mean_squared_error\", \"neg_root_mean_squared_error\". \"r2\" and \"accuracy\" are already better when higher, so they have no neg_."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nscores = cross_val_score(LinearRegression(), X, y, cv=5, scoring=\"neg_mean_absolute_error\")\nraw = scores.mean()\nprint(f\"raw mean: {raw:.2f}\")\nprint(f\"MAE: {-raw:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import cross_val_score\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# cross-validate with scoring=\"neg_mean_absolute_error\" and print the raw mean and the MAE\n"
+   },
+   "mistake": {
+    "text": "Writing scoring=\"mean_absolute_error\".",
+    "why": "That name does not exist as a scorer; scikit-learn raises an error. Error scorers start with neg_."
+   }
+  },
+  {
+   "id": "ml-11-1-q5",
+   "display": "11.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One split is a lucky draw",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying, 0 = paid back). Use X = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]], y = defaulted and model = a Pipeline of (\"scale\", StandardScaler()) and (\"model\", LogisticRegression()).\nFor seed = 0, 1, 2, 3, 4: split with train_test_split(X, y, test_size=0.2, random_state=seed, stratify=y), fit on the training rows and print seed <seed>: <test accuracy>.\nThen print single splits range: <highest minus lowest of those 5 accuracies> and 5-fold mean: <mean of cross_val_score(model, X, y, cv=5)>. Numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,22.9,25.8,611,1,0\n27,18.6,22.5,847,6,0\n58,7.1,15.0,583,14,1\n49,16.0,4.7,644,3,1\n50,3.3,18.8,596,20,1\n46,8.5,8.0,847,5,0\n28,20.7,23.7,653,7,0\n58,17.6,27.2,749,28,0\n25,19.4,28.0,564,4,1\n34,19.1,5.0,704,1,0\n28,21.1,6.6,677,7,0\n49,5.4,4.0,791,26,0\n22,17.8,4.0,651,1,0\n45,22.9,2.8,651,14,0\n24,7.6,1.1,803,3,0\n32,11.6,3.2,704,11,0\n40,22.6,19.1,767,12,0\n52,22.1,25.4,571,20,1\n23,7.0,28.2,614,2,1\n55,20.5,24.8,749,25,0\n42,12.6,14.6,802,13,0\n49,23.7,19.0,849,15,0\n46,4.4,2.7,574,16,1\n41,4.8,21.5,692,1,1\n28,16.6,23.3,577,7,1\n51,5.8,17.1,829,13,0\n51,23.3,13.3,729,22,0\n39,8.0,9.7,798,18,0\n50,14.8,6.6,674,20,1\n30,13.0,23.2,630,9,1\n31,17.0,12.0,755,10,0\n25,13.7,4.8,569,4,1\n54,7.4,9.3,719,16,0\n45,13.2,23.0,793,9,1\n41,13.4,14.9,837,9,0\n47,23.0,18.6,692,9,1\n55,4.8,26.5,822,19,1\n51,14.0,19.2,794,0,0\n58,10.6,15.2,592,3,1\n32,23.8,20.1,606,11,1\n22,23.2,22.2,571,1,1\n33,18.2,2.0,741,6,1\n28,7.4,26.2,790,3,0\n29,23.9,8.4,722,8,0\n31,6.2,1.3,782,10,0\n47,23.0,17.1,724,12,1\n48,13.6,6.8,795,2,0\n55,22.9,12.5,649,8,0\n22,24.1,10.2,679,1,0\n52,7.9,1.9,590,13,1\n26,13.7,11.0,723,5,0\n35,21.5,8.7,640,14,1\n40,12.9,19.4,552,19,1\n58,16.1,14.2,767,10,0\n55,10.2,21.6,726,9,1\n29,3.3,1.6,593,8,0\n39,3.1,19.9,662,18,1\n44,13.6,4.7,683,23,0\n26,3.5,20.2,849,5,1\n42,22.7,21.9,738,1,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "seed 0: 0.50\nseed 1: 0.83\nseed 2: 0.75\nseed 3: 0.75\nseed 4: 0.75\nsingle splits range: 0.33\n5-fold mean: 0.77",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,22.9,25.8,611,1,0\n27,18.6,22.5,847,6,0\n58,7.1,15.0,583,14,1\n49,16.0,4.7,644,3,1\n50,3.3,18.8,596,20,1\n46,8.5,8.0,847,5,0\n28,20.7,23.7,653,7,0\n58,17.6,27.2,749,28,0\n25,19.4,28.0,564,4,1\n34,19.1,5.0,704,1,0\n28,21.1,6.6,677,7,0\n49,5.4,4.0,791,26,0\n22,17.8,4.0,651,1,0\n45,22.9,2.8,651,14,0\n24,7.6,1.1,803,3,0\n32,11.6,3.2,704,11,0\n40,22.6,19.1,767,12,0\n52,22.1,25.4,571,20,1\n23,7.0,28.2,614,2,1\n55,20.5,24.8,749,25,0\n42,12.6,14.6,802,13,0\n49,23.7,19.0,849,15,0\n46,4.4,2.7,574,16,1\n41,4.8,21.5,692,1,1\n28,16.6,23.3,577,7,1\n51,5.8,17.1,829,13,0\n51,23.3,13.3,729,22,0\n39,8.0,9.7,798,18,0\n50,14.8,6.6,674,20,1\n30,13.0,23.2,630,9,1\n31,17.0,12.0,755,10,0\n25,13.7,4.8,569,4,1\n54,7.4,9.3,719,16,0\n45,13.2,23.0,793,9,1\n41,13.4,14.9,837,9,0\n47,23.0,18.6,692,9,1\n55,4.8,26.5,822,19,1\n51,14.0,19.2,794,0,0\n58,10.6,15.2,592,3,1\n32,23.8,20.1,606,11,1\n22,23.2,22.2,571,1,1\n33,18.2,2.0,741,6,1\n28,7.4,26.2,790,3,0\n29,23.9,8.4,722,8,0\n31,6.2,1.3,782,10,0\n47,23.0,17.1,724,12,1\n48,13.6,6.8,795,2,0\n55,22.9,12.5,649,8,0\n22,24.1,10.2,679,1,0\n52,7.9,1.9,590,13,1\n26,13.7,11.0,723,5,0\n35,21.5,8.7,640,14,1\n40,12.9,19.4,552,19,1\n58,16.1,14.2,767,10,0\n55,10.2,21.6,726,9,1\n29,3.3,1.6,593,8,0\n39,3.1,19.9,662,18,1\n44,13.6,4.7,683,23,0\n26,3.5,20.2,849,5,1\n42,22.7,21.9,738,1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 0.75\nseed 1: 0.88\nseed 2: 0.88\nseed 3: 0.88\nseed 4: 0.81\nsingle splits range: 0.12\n5-fold mean: 0.80",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,20.7,24.8,795,12,0\n43,6.1,13.2,557,17,1\n24,17.7,22.1,688,3,0\n46,10.1,14.4,724,13,0\n23,13.8,23.3,746,2,0\n50,5.2,18.0,647,26,1\n34,23.8,20.9,597,10,1\n39,23.9,23.4,657,18,0\n27,10.7,14.7,771,6,1\n34,3.0,14.3,816,13,0\n35,12.8,15.9,626,14,1\n51,17.5,8.5,749,0,0\n57,7.2,8.2,581,23,1\n35,14.6,15.3,567,14,1\n50,24.1,22.4,830,12,0\n58,3.1,25.9,718,21,1\n24,19.7,29.1,813,3,0\n24,21.3,20.7,748,3,0\n51,22.8,11.1,566,8,1\n36,4.2,18.2,684,15,1\n52,12.0,11.4,639,1,1\n44,7.0,6.4,654,23,0\n29,10.7,17.5,818,2,0\n28,22.2,5.9,640,7,1\n27,14.4,14.6,844,6,0\n34,17.3,4.6,661,13,1\n39,21.9,5.4,775,16,0\n26,24.5,20.9,667,5,0\n38,8.8,12.6,709,1,0\n30,6.6,11.1,824,9,0\n28,9.7,5.7,784,7,0\n50,20.0,1.1,636,23,0\n52,12.3,7.2,708,13,0\n48,19.6,12.8,678,0,0\n54,12.5,18.4,621,20,1\n58,10.1,12.8,695,20,0\n54,15.4,22.0,611,29,1\n58,18.4,1.7,690,10,0\n24,15.9,18.6,768,3,0\n41,14.7,5.3,672,20,0\n47,8.6,28.1,735,2,1\n35,9.8,21.3,640,4,1\n34,23.2,27.9,798,13,0\n56,10.4,5.7,703,15,0\n47,7.1,24.0,726,14,1\n55,14.9,8.7,555,9,1\n54,4.0,25.6,751,6,1\n39,6.7,15.0,756,2,0\n35,3.2,11.7,822,14,1\n48,25.0,10.0,781,9,0\n44,6.0,21.2,615,11,1\n42,9.2,21.4,582,7,1\n57,19.8,6.3,579,27,0\n57,11.3,23.0,623,27,1\n47,14.9,8.5,798,17,0\n48,8.1,21.9,845,4,0\n46,15.0,25.9,737,23,0\n27,19.9,20.0,828,6,0\n32,20.6,12.4,728,10,1\n53,7.6,3.2,774,22,0\n26,3.9,4.3,629,5,1\n49,8.5,14.0,654,16,1\n42,6.2,9.3,555,15,1\n45,8.0,29.7,663,24,1\n45,18.4,28.9,730,22,0\n44,9.3,18.5,620,9,1\n58,13.4,24.2,764,27,0\n48,6.7,9.3,759,23,0\n22,9.6,7.0,823,0,0\n34,19.2,23.8,750,13,0\n44,22.3,5.4,598,17,1\n55,19.4,6.8,803,9,0\n49,16.8,29.2,565,24,0\n57,5.7,17.0,652,13,1\n30,8.2,11.0,733,9,0\n43,20.0,21.4,827,6,0\n28,17.5,17.6,601,7,1\n38,20.9,11.0,574,16,0\n39,8.9,14.1,607,10,1\n31,20.8,25.3,728,6,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 0.86\nseed 1: 0.93\nseed 2: 0.79\nseed 3: 0.79\nseed 4: 0.86\nsingle splits range: 0.14\n5-fold mean: 0.83",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n48,18.4,9.2,828,25,0\n28,8.4,16.0,647,7,1\n44,15.3,8.0,800,1,0\n31,21.9,17.4,582,10,1\n47,16.1,25.2,606,0,1\n45,7.4,28.5,658,24,1\n23,11.4,20.8,849,2,0\n25,18.5,1.8,808,1,0\n49,13.1,29.7,827,0,0\n57,8.9,28.6,574,21,1\n29,16.5,4.9,554,8,1\n48,5.1,9.3,733,27,1\n50,20.2,6.2,702,10,0\n35,13.4,25.7,798,13,0\n55,17.7,9.1,562,2,0\n24,13.5,21.4,668,3,1\n50,19.0,12.2,695,0,0\n45,11.3,24.7,749,18,0\n49,4.2,12.9,602,4,1\n40,21.1,16.9,842,19,0\n37,20.4,13.0,620,16,1\n22,24.0,4.6,744,1,0\n31,5.3,21.6,765,10,1\n46,19.6,18.3,572,24,1\n26,16.9,29.6,718,5,0\n46,7.9,25.8,697,25,1\n34,13.2,26.0,604,10,1\n27,22.3,14.2,612,6,1\n28,17.3,25.6,741,7,0\n51,10.3,9.4,604,23,1\n49,20.8,16.0,712,2,0\n26,4.1,26.0,674,5,1\n50,21.2,16.0,786,16,0\n37,22.6,18.9,590,1,1\n53,6.3,28.3,829,10,0\n56,15.2,9.3,605,7,0\n50,11.9,22.3,646,1,0\n29,23.6,11.1,659,8,0\n50,19.8,1.7,605,27,0\n48,18.4,15.5,687,9,0\n29,11.2,7.7,739,8,0\n45,21.8,10.7,682,7,0\n52,5.7,6.4,824,16,0\n54,6.6,1.1,759,28,0\n58,16.1,7.9,733,23,0\n27,4.5,6.4,739,0,0\n31,19.7,14.1,798,10,0\n43,24.5,15.5,619,17,0\n40,22.1,16.7,828,19,0\n33,8.0,20.6,567,1,1\n43,14.1,10.7,579,16,1\n46,5.1,13.2,632,9,1\n38,9.9,22.3,715,17,1\n57,17.1,19.0,639,29,0\n29,8.0,29.8,550,8,1\n54,22.2,20.7,726,8,1\n39,18.5,16.7,820,18,0\n55,20.2,3.5,703,11,1\n56,18.8,20.6,633,17,0\n30,19.7,1.5,794,9,0\n22,7.7,25.8,575,1,1\n47,6.0,22.4,650,1,1\n41,14.1,8.4,704,7,0\n23,9.1,22.9,596,2,1\n29,18.6,12.8,840,8,0\n24,9.2,22.7,574,3,1\n39,4.9,12.6,850,10,0\n53,21.0,28.0,815,26,0\n54,7.4,18.5,808,30,0\n48,19.7,6.4,702,13,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 0.72\nseed 1: 0.72\nseed 2: 0.67\nseed 3: 0.78\nseed 4: 0.72\nsingle splits range: 0.11\n5-fold mean: 0.73",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,19.0,13.1,618,4,1\n36,11.1,16.6,628,7,0\n41,15.2,11.1,667,20,0\n44,23.6,16.3,714,19,0\n43,15.6,24.4,721,10,0\n36,6.1,3.3,642,2,0\n22,17.6,5.2,568,1,1\n25,21.4,23.6,628,4,1\n31,20.6,28.2,588,10,1\n30,23.6,25.2,638,9,0\n46,8.0,7.8,568,14,1\n39,23.4,25.6,696,11,0\n54,20.8,17.9,848,19,0\n31,21.6,10.6,561,10,1\n53,3.8,2.5,633,29,0\n41,8.5,14.4,574,20,1\n40,12.0,8.9,822,16,0\n22,17.4,23.8,822,1,0\n39,12.3,7.6,801,4,0\n26,15.5,8.9,828,5,0\n42,10.4,23.5,759,19,1\n53,10.5,19.1,720,27,0\n43,13.5,10.3,695,22,1\n57,7.8,17.7,776,19,1\n35,14.6,21.4,561,13,1\n41,16.1,12.8,688,10,0\n47,15.3,11.1,692,21,0\n50,14.7,13.0,695,25,0\n56,8.9,26.4,822,3,1\n39,3.9,25.7,666,6,1\n32,16.3,16.9,849,11,0\n37,5.3,1.3,791,0,1\n45,14.4,9.2,625,11,0\n47,18.5,10.8,849,12,0\n51,19.4,8.0,753,24,0\n58,24.3,19.2,721,5,0\n51,12.6,14.2,588,17,1\n58,19.8,29.1,711,8,0\n37,11.9,23.1,800,16,0\n33,6.6,18.0,827,4,0\n24,20.6,10.7,565,3,0\n55,3.6,27.6,666,19,1\n35,9.6,17.0,598,11,1\n40,5.3,23.5,842,19,0\n52,18.9,18.2,647,14,0\n52,13.5,14.3,678,30,0\n55,10.1,12.1,703,22,0\n33,15.9,18.4,700,12,0\n58,7.3,10.8,678,4,1\n50,12.2,17.4,624,13,0\n53,10.8,10.5,694,17,0\n42,18.2,8.4,836,2,0\n27,22.9,17.7,704,6,1\n51,20.8,7.1,846,24,0\n55,16.2,27.6,701,27,0\n50,17.2,22.4,840,28,0\n47,7.5,26.7,669,13,1\n55,5.1,4.7,568,16,0\n46,5.0,26.4,774,22,1\n44,11.5,20.1,612,14,1\n37,20.7,12.7,600,1,1\n40,15.5,6.0,591,19,0\n22,20.5,1.0,643,1,1\n31,12.3,1.5,699,10,0\n27,16.8,5.2,578,6,0\n41,24.3,14.2,588,10,1\n45,4.0,7.3,573,24,1\n41,23.8,2.3,794,11,0\n31,15.4,15.5,633,10,1\n50,6.5,15.9,664,29,1\n35,12.8,17.3,716,5,1\n35,6.2,12.5,818,14,0\n30,23.0,15.4,577,9,0\n24,20.9,1.0,739,3,0\n47,18.8,15.9,833,1,0\n56,5.0,19.2,767,27,1\n27,15.5,20.4,760,6,0\n34,22.3,26.3,781,9,0\n46,7.3,5.5,581,25,1\n54,7.2,27.3,716,6,1\n45,13.4,27.6,802,14,0\n27,9.5,9.1,565,6,1\n57,8.2,22.6,763,25,1\n44,15.9,29.3,850,23,0\n47,10.6,11.4,786,22,0\n36,11.0,27.3,687,6,1\n51,9.2,10.9,570,15,1\n39,21.6,25.2,581,18,1\n24,9.4,1.7,634,3,0\n48,12.7,4.7,720,8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 0.77\nseed 1: 0.69\nseed 2: 0.54\nseed 3: 0.77\nseed 4: 0.69\nsingle splits range: 0.23\n5-fold mean: 0.62",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,9.0,25.7,635,22,1\n37,9.1,18.8,602,16,1\n36,18.6,20.0,666,15,0\n52,4.9,20.0,804,29,1\n30,19.0,15.1,597,6,0\n30,21.9,7.3,577,9,0\n24,18.0,28.7,738,3,1\n44,23.6,7.7,700,9,0\n49,14.1,5.1,584,13,1\n57,23.1,19.6,622,0,1\n35,24.4,8.7,791,6,0\n24,22.1,11.6,845,3,0\n38,23.7,21.2,788,17,0\n49,15.6,23.3,574,0,1\n55,9.8,14.9,641,7,1\n49,19.2,26.5,579,14,0\n35,24.8,18.2,551,14,0\n26,10.9,20.8,625,5,1\n29,12.0,1.9,622,8,1\n35,15.7,18.1,807,14,0\n39,19.6,13.0,733,18,0\n25,23.1,12.2,557,4,1\n46,8.3,8.9,601,3,0\n49,3.8,19.1,803,14,1\n26,9.1,12.6,749,1,0\n27,16.0,3.3,704,6,0\n44,15.7,11.2,562,23,1\n57,13.2,14.2,620,9,0\n52,22.8,27.8,557,1,1\n50,7.9,24.2,807,0,1\n22,11.0,24.4,748,1,0\n49,22.5,26.9,551,23,1\n34,24.6,19.8,654,13,1\n40,11.5,19.3,741,10,1\n53,11.7,23.1,663,15,1\n51,18.2,22.3,691,28,1\n23,6.3,21.9,821,2,1\n38,13.1,20.7,820,8,0\n55,13.1,5.7,799,23,0\n36,23.7,22.2,836,15,0\n34,24.3,2.1,652,7,1\n35,16.8,16.1,568,14,1\n39,7.0,6.8,648,6,0\n44,5.8,9.6,598,23,1\n40,7.3,19.1,728,19,0\n54,20.2,20.4,766,17,0\n51,4.1,27.8,637,21,1\n33,7.7,26.5,613,9,1\n44,3.5,14.8,666,15,1\n41,11.1,6.3,645,20,0\n38,12.6,20.2,559,17,1\n55,19.4,7.1,620,30,1\n44,8.4,11.5,814,9,0\n29,21.6,5.2,803,8,0\n33,18.3,4.7,678,2,1\n41,18.7,10.9,835,20,0\n53,4.4,27.3,704,8,1\n48,23.8,16.9,828,24,0\n36,22.3,23.7,642,15,1\n27,8.6,9.8,622,1,1\n45,15.1,8.3,576,24,1\n33,24.2,10.2,733,9,0\n26,10.3,20.2,720,3,1\n53,23.8,21.3,629,25,0\n47,6.1,20.4,805,14,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "seed 0: 0.75\nseed 1: 0.90\nseed 2: 0.75\nseed 3: 0.80\nseed 4: 0.85\nsingle splits range: 0.15\n5-fold mean: 0.81",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,7.1,29.6,566,25,0\n49,3.3,29.7,652,23,1\n56,15.2,21.6,810,21,0\n35,21.2,27.9,562,12,1\n33,15.0,7.9,670,12,0\n26,16.0,3.1,845,5,0\n43,4.1,11.8,627,18,1\n43,9.8,29.6,567,22,1\n45,15.7,24.7,787,7,0\n45,3.9,1.4,820,2,0\n56,24.8,18.1,721,11,0\n44,19.9,13.3,564,23,0\n24,9.4,8.5,592,3,1\n27,15.0,24.3,606,6,1\n50,19.0,3.2,775,0,0\n45,5.2,19.3,722,10,1\n44,12.8,10.8,685,13,0\n55,23.8,25.1,654,14,0\n54,12.4,17.6,645,17,1\n49,5.7,10.8,803,10,0\n53,14.3,25.5,805,15,0\n31,8.3,9.5,808,9,0\n38,5.7,20.9,661,17,1\n40,13.1,29.2,784,4,1\n48,21.2,24.9,675,18,0\n32,8.1,2.1,834,11,0\n44,20.7,25.3,670,7,1\n46,15.6,21.0,774,25,0\n37,14.1,7.5,657,6,0\n46,20.9,29.0,776,25,0\n47,11.8,12.4,734,10,0\n53,6.7,12.1,658,25,1\n45,19.6,27.7,687,2,0\n23,24.0,4.6,561,2,1\n29,3.9,8.7,733,3,0\n27,16.0,26.1,656,6,1\n55,15.0,23.9,825,13,0\n56,3.4,20.7,720,14,1\n27,17.6,17.0,696,6,1\n23,22.4,5.7,584,2,0\n44,4.0,9.9,556,9,1\n43,24.0,22.2,560,22,1\n57,3.4,25.0,605,22,1\n26,14.4,22.7,837,5,0\n32,12.7,18.3,647,11,1\n42,22.4,16.9,723,11,0\n51,9.1,9.2,825,18,0\n39,17.2,10.9,813,10,0\n30,5.2,10.2,798,4,0\n47,14.2,4.8,591,26,1\n37,6.0,11.7,737,16,0\n43,23.6,15.8,697,21,0\n22,4.7,8.6,598,1,1\n48,12.1,3.3,775,5,0\n58,19.0,23.6,765,21,0\n51,21.3,27.1,744,1,0\n56,13.9,29.1,685,7,1\n23,14.3,29.0,731,2,1\n26,16.0,12.4,726,5,0\n52,7.7,2.8,592,22,0\n49,17.7,5.8,733,3,0\n39,10.1,9.3,824,8,0\n35,22.6,13.2,829,14,1\n23,12.8,14.2,704,2,0\n52,16.5,7.4,734,11,0\n45,3.5,19.4,775,6,1\n43,12.1,7.8,633,6,1\n55,24.3,14.2,671,13,0\n29,20.2,1.9,809,8,0\n36,17.0,28.4,643,15,1\n25,7.6,13.0,674,4,1\n50,21.6,4.3,689,5,0\n30,6.4,16.0,737,1,1\n46,18.2,12.0,697,0,0\n28,3.9,7.0,663,7,0\n41,3.6,8.6,570,20,1\n47,23.8,3.7,710,9,0\n23,23.4,5.9,826,2,0\n38,20.1,13.4,848,1,0\n25,5.0,26.9,828,4,1\n28,16.4,12.2,674,7,0\n32,21.1,12.9,617,6,1\n41,9.5,4.0,752,20,0\n23,16.6,14.0,807,2,0\n31,10.0,24.0,627,10,1\n29,3.0,26.4,687,8,1\n25,18.3,6.7,764,1,0\n54,19.3,29.6,641,18,1\n27,18.6,25.4,757,6,1\n36,12.5,13.9,842,15,0\n36,8.3,10.2,668,15,1\n36,10.1,16.4,580,13,1\n26,5.8,12.2,550,5,1\n52,18.7,9.3,693,14,0\n55,13.9,3.9,643,8,0\n24,6.2,8.6,762,3,0\n46,19.4,5.2,681,19,0\n50,12.3,7.9,622,0,1\n30,9.6,6.0,746,9,0\n49,4.7,19.9,736,13,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same model scores quite differently on different random test rows; the 5-fold mean uses every row once and does not depend on one draw:  0: 0.50, seed 1: 0.83, seed 2: 0.75, seed 3: 0.75, seed 4: 0.75, single splits range: 0.33, 5-fold mean: 0.77."
+    },
+    {
+     "test": 1,
+     "why": "The same model scores quite differently on different random test rows; the 5-fold mean uses every row once and does not depend on one draw:  0: 0.75, seed 1: 0.88, seed 2: 0.88, seed 3: 0.88, seed 4: 0.81, single splits range: 0.12, 5-fold mean: 0.80."
+    },
+    {
+     "test": 2,
+     "why": "The same model scores quite differently on different random test rows; the 5-fold mean uses every row once and does not depend on one draw:  0: 0.86, seed 1: 0.93, seed 2: 0.79, seed 3: 0.79, seed 4: 0.86, single splits range: 0.14, 5-fold mean: 0.83."
+    }
+   ],
+   "hints": {
+    "idea": "One test split is one draw of rows. Change the seed and the score changes, though the model did not.",
+    "approach": "Keep the five accuracies in a list; max(list) - min(list) is the range. model.fit inside the loop refits the same Pipeline each time.",
+    "outline": "accs = []; for seed in range(5): split; fit; acc = model.score(X_test, y_test); print; accs.append(acc). Print the range and the cross_val_score mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Build X, y and the Pipeline.",
+     "Loop over seeds 0 to 4: split, fit, score, print.",
+     "Print the range of the five accuracies.",
+     "Print the mean of cross_val_score with cv=5."
+    ],
+    "why": "With a few dozen test rows, one row changes the accuracy by a few percent, so a single split can make a model look better or worse than it is. Cross-validation tests every row once and averages, which is far steadier."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])\naccs = []\nfor seed in range(5):\n    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=seed, stratify=y)\n    model.fit(X_train, y_train)\n    acc = model.score(X_test, y_test)\n    print(f\"seed {seed}: {acc:.2f}\")\n    accs.append(acc)\nprint(f\"single splits range: {max(accs) - min(accs):.2f}\")\nprint(f\"5-fold mean: {cross_val_score(model, X, y, cv=5).mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score, train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"income_lakh\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])\n# five single splits with seeds 0 to 4, then the 5-fold mean\n"
+   },
+   "mistake": {
+    "text": "Trying seeds until the test accuracy looks good and reporting that one.",
+    "why": "That is choosing the luckiest rows, not the best model. Report a cross-validated mean instead."
+   }
+  },
+  {
+   "id": "ml-11-1-q6",
+   "display": "11.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Folds by hand",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh.\nMake 5 folds by hand: rows = np.arange(len(flats)), folds = np.array_split(rows, 5) (5 blocks in file order). For each fold, the training rows are all the others (np.setdiff1d(rows, fold)). Fit LinearRegression() on them and work out the MAE on the fold's rows. Print fold <i>: MAE <mae> for i = 1 to 5.\nThen print mean MAE: <mean of the five> and sklearn: <the MAE from cross_val_score(LinearRegression(), X, y, cv=5, scoring=\"neg_mean_absolute_error\"), sign flipped>. MAEs with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n940,1,11,Kaveri Nagar,68.9\n1170,2,2,Kaveri Nagar,85.7\n650,2,10,Mango Garden,33.0\n1220,3,23,Mango Garden,65.4\n1020,2,7,Lake View,70.1\n1300,3,11,Kaveri Nagar,95.0\n790,2,17,Station Road,34.9\n1650,3,16,Station Road,90.9\n1750,3,8,Mango Garden,101.4\n860,2,19,Kaveri Nagar,59.2\n1990,4,25,Kaveri Nagar,124.8\n1390,2,6,Mango Garden,86.6\n1490,3,14,Station Road,76.4\n700,1,10,Kaveri Nagar,54.1\n1870,4,18,Mango Garden,115.0\n1700,3,22,Station Road,86.2\n1550,3,10,Kaveri Nagar,105.0\n860,2,6,Kaveri Nagar,67.9\n1150,2,5,Lake View,74.4\n1200,2,22,Kaveri Nagar,75.5\n880,2,8,Lake View,60.0\n570,1,16,Kaveri Nagar,47.1\n1730,3,24,Kaveri Nagar,110.1\n1360,3,23,Kaveri Nagar,86.0\n1580,3,17,Kaveri Nagar,106.1\n1370,3,2,Mango Garden,87.9\n1480,3,1,Mango Garden,85.1\n1630,3,24,Kaveri Nagar,99.8\n1080,2,21,Mango Garden,48.7\n670,1,9,Lake View,37.0\n1010,2,14,Mango Garden,57.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "fold 1: MAE 12.93\nfold 2: MAE 11.44\nfold 3: MAE 8.83\nfold 4: MAE 9.84\nfold 5: MAE 9.10\nmean MAE: 10.43\nsklearn: 10.43",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n940,1,11,Kaveri Nagar,68.9\n1170,2,2,Kaveri Nagar,85.7\n650,2,10,Mango Garden,33.0\n1220,3,23,Mango Garden,65.4\n1020,2,7,Lake View,70.1\n1300,3,11,Kaveri Nagar,95.0\n790,2,17,Station Road,34.9\n1650,3,16,Station Road,90.9\n1750,3,8,Mango Garden,101.4\n860,2,19,Kaveri Nagar,59.2\n1990,4,25,Kaveri Nagar,124.8\n1390,2,6,Mango Garden,86.6\n1490,3,14,Station Road,76.4\n700,1,10,Kaveri Nagar,54.1\n1870,4,18,Mango Garden,115.0\n1700,3,22,Station Road,86.2\n1550,3,10,Kaveri Nagar,105.0\n860,2,6,Kaveri Nagar,67.9\n1150,2,5,Lake View,74.4\n1200,2,22,Kaveri Nagar,75.5\n880,2,8,Lake View,60.0\n570,1,16,Kaveri Nagar,47.1\n1730,3,24,Kaveri Nagar,110.1\n1360,3,23,Kaveri Nagar,86.0\n1580,3,17,Kaveri Nagar,106.1\n1370,3,2,Mango Garden,87.9\n1480,3,1,Mango Garden,85.1\n1630,3,24,Kaveri Nagar,99.8\n1080,2,21,Mango Garden,48.7\n670,1,9,Lake View,37.0\n1010,2,14,Mango Garden,57.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: MAE 9.29\nfold 2: MAE 6.30\nfold 3: MAE 7.54\nfold 4: MAE 5.18\nfold 5: MAE 9.81\nmean MAE: 7.62\nsklearn: 7.62",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,3,20,Station Road,99.7\n620,1,23,Kaveri Nagar,34.8\n1180,2,25,Mango Garden,57.8\n1250,2,19,Lake View,79.8\n1840,4,6,Mango Garden,105.3\n1950,4,5,Kaveri Nagar,133.2\n1800,3,9,Station Road,99.7\n1010,2,16,Station Road,54.4\n1710,3,20,Kaveri Nagar,107.3\n890,2,3,Lake View,61.4\n840,2,5,Mango Garden,53.6\n1440,3,7,Lake View,98.9\n980,2,24,Station Road,43.5\n1140,2,19,Station Road,57.8\n1330,3,15,Station Road,75.0\n820,1,11,Station Road,37.2\n1530,3,14,Mango Garden,86.6\n620,1,24,Station Road,24.3\n960,2,21,Station Road,47.7\n1140,2,18,Station Road,51.4\n1800,3,22,Kaveri Nagar,119.3\n730,1,15,Lake View,40.7\n1580,3,5,Kaveri Nagar,106.7\n1930,4,3,Station Road,116.5\n950,2,12,Mango Garden,54.1\n570,1,0,Lake View,43.7\n1820,4,8,Kaveri Nagar,123.8\n1280,3,3,Lake View,83.7\n650,1,15,Mango Garden,32.9\n1160,2,7,Lake View,79.5\n1990,4,4,Lake View,127.9\n1260,3,24,Mango Garden,59.8\n1170,2,8,Kaveri Nagar,83.9\n1170,2,17,Lake View,73.0\n940,2,19,Mango Garden,52.2\n1970,4,10,Lake View,128.7\n700,2,24,Mango Garden,43.1\n1090,2,3,Station Road,63.4\n600,1,1,Kaveri Nagar,50.9\n1300,2,11,Station Road,57.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: MAE 6.04\nfold 2: MAE 8.22\nfold 3: MAE 6.64\nfold 4: MAE 4.85\nfold 5: MAE 7.85\nmean MAE: 6.72\nsklearn: 6.72",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1580,3,15,Lake View,99.3\n1010,2,8,Station Road,46.6\n1850,4,10,Lake View,123.3\n1380,3,22,Kaveri Nagar,87.7\n1960,4,5,Lake View,127.1\n830,2,21,Kaveri Nagar,56.6\n1840,4,11,Station Road,106.3\n640,1,21,Lake View,32.5\n1960,4,15,Lake View,124.8\n1470,3,5,Lake View,102.1\n1120,2,17,Station Road,59.2\n1650,3,11,Kaveri Nagar,109.9\n1510,3,23,Kaveri Nagar,99.3\n1590,3,19,Lake View,103.7\n1300,2,3,Station Road,69.9\n1650,3,5,Station Road,91.6\n1390,3,18,Kaveri Nagar,88.6\n1360,3,25,Lake View,83.5\n1750,3,6,Station Road,97.3\n1390,3,2,Lake View,103.4\n1160,2,23,Mango Garden,60.3\n1180,2,15,Mango Garden,65.5\n1290,2,24,Kaveri Nagar,83.4\n1330,2,20,Lake View,79.5\n1630,4,13,Lake View,107.2\n1900,3,12,Station Road,105.8\n1000,2,2,Kaveri Nagar,70.5\n790,2,12,Kaveri Nagar,57.4\n820,2,14,Kaveri Nagar,62.4\n1900,4,12,Kaveri Nagar,127.5\n870,1,7,Kaveri Nagar,58.9\n1610,3,16,Lake View,104.3\n850,2,21,Kaveri Nagar,53.5\n1730,3,21,Mango Garden,92.4\n1480,3,7,Lake View,99.1\n790,1,25,Station Road,33.5\n640,1,23,Kaveri Nagar,44.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: MAE 10.92\nfold 2: MAE 8.77\nfold 3: MAE 7.05\nfold 4: MAE 8.31\nfold 5: MAE 8.27\nmean MAE: 8.66\nsklearn: 8.66",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,4,12,Station Road,106.5\n1330,3,14,Mango Garden,71.1\n1530,3,16,Lake View,84.6\n1250,2,24,Station Road,54.1\n610,1,15,Kaveri Nagar,45.8\n1920,4,18,Station Road,100.0\n1770,3,17,Station Road,95.2\n1680,4,1,Mango Garden,106.7\n1490,3,2,Mango Garden,93.4\n630,1,24,Lake View,42.2\n1370,2,16,Kaveri Nagar,84.7\n1180,2,21,Mango Garden,67.1\n930,2,24,Mango Garden,42.7\n1400,3,18,Mango Garden,83.6\n1650,3,11,Kaveri Nagar,114.2\n840,2,25,Mango Garden,40.1\n800,2,18,Kaveri Nagar,62.6\n580,1,24,Lake View,26.4\n1770,4,3,Kaveri Nagar,129.5\n850,1,20,Mango Garden,38.0\n1590,3,5,Station Road,95.1\n940,2,11,Kaveri Nagar,63.5\n1190,3,17,Station Road,55.2\n1350,3,18,Mango Garden,83.6\n800,2,20,Lake View,40.5\n850,2,1,Station Road,47.1\n1800,4,3,Lake View,113.8\n1010,2,7,Kaveri Nagar,63.5\n630,1,10,Kaveri Nagar,47.2\n1730,4,15,Lake View,111.8\n600,1,19,Lake View,37.9\n1530,3,14,Mango Garden,81.9\n800,2,10,Kaveri Nagar,59.8\n820,2,6,Station Road,39.5\n1420,3,20,Kaveri Nagar,96.3\n950,2,16,Mango Garden,52.7\n900,2,2,Lake View,64.2\n670,1,21,Kaveri Nagar,48.6\n870,2,20,Mango Garden,48.7\n1140,2,19,Kaveri Nagar,74.0\n1210,2,25,Mango Garden,66.8\n1190,2,9,Kaveri Nagar,80.7\n1340,3,0,Mango Garden,83.3\n930,2,22,Station Road,48.3\n1030,2,20,Kaveri Nagar,68.5\n1530,3,23,Mango Garden,87.0\n1830,4,2,Lake View,126.7\n860,2,4,Station Road,52.6\n750,1,13,Mango Garden,37.5\n910,2,6,Lake View,65.4\n1420,2,1,Station Road,82.1\n640,1,2,Station Road,32.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: MAE 9.25\nfold 2: MAE 10.56\nfold 3: MAE 11.39\nfold 4: MAE 10.60\nfold 5: MAE 8.03\nmean MAE: 9.96\nsklearn: 9.96",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1720,3,16,Mango Garden,100.1\n1310,2,18,Lake View,68.4\n1850,4,16,Station Road,100.8\n650,1,5,Kaveri Nagar,49.6\n1640,3,0,Lake View,116.1\n960,2,4,Station Road,50.5\n560,1,10,Mango Garden,34.8\n1910,4,16,Lake View,133.8\n1740,4,16,Kaveri Nagar,118.4\n1840,3,1,Station Road,90.6\n1490,3,16,Lake View,85.2\n660,1,19,Mango Garden,27.6\n1660,3,2,Station Road,90.3\n990,2,4,Lake View,70.7\n1050,2,17,Lake View,68.4\n1400,2,15,Station Road,64.9\n560,1,6,Mango Garden,24.3\n820,2,9,Mango Garden,56.8\n1680,3,25,Station Road,85.1\n780,1,13,Mango Garden,46.3\n1770,3,11,Mango Garden,113.9\n1060,2,15,Mango Garden,68.9\n970,2,25,Station Road,34.4\n670,1,25,Station Road,13.0\n1510,3,2,Kaveri Nagar,100.5\n740,1,13,Lake View,44.5\n1670,3,4,Lake View,114.5\n630,1,22,Mango Garden,20.2\n1000,2,3,Station Road,51.7\n1990,3,19,Station Road,98.3\n1990,4,7,Mango Garden,119.1\n1840,3,2,Mango Garden,106.8\n1620,3,4,Lake View,115.7\n800,2,2,Lake View,52.9\n1250,2,25,Lake View,82.4\n1900,3,17,Lake View,113.9\n1630,3,19,Mango Garden,81.3\n1090,2,6,Lake View,76.4\n850,1,1,Lake View,50.6\n650,1,17,Mango Garden,21.8\n680,2,5,Lake View,50.8\n1110,2,24,Mango Garden,51.1\n1500,3,8,Mango Garden,97.5\n660,1,25,Lake View,47.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fold 1: MAE 7.95\nfold 2: MAE 4.65\nfold 3: MAE 7.65\nfold 4: MAE 8.26\nfold 5: MAE 8.70\nmean MAE: 7.44\nsklearn: 7.44",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1960,4,9,Kaveri Nagar,132.1\n1950,4,3,Station Road,116.7\n1550,3,4,Station Road,89.7\n950,1,23,Station Road,36.6\n1610,3,0,Lake View,109.1\n1340,2,21,Station Road,70.9\n1210,2,5,Lake View,82.0\n1990,4,0,Station Road,123.0\n1480,3,9,Station Road,81.2\n1130,3,6,Lake View,76.3\n1380,3,17,Mango Garden,83.8\n730,1,12,Kaveri Nagar,57.2\n850,2,14,Mango Garden,55.4\n1630,3,6,Station Road,95.4\n910,1,4,Mango Garden,56.7\n1310,3,19,Station Road,67.2\n1920,4,10,Lake View,123.4\n1020,2,14,Mango Garden,59.2\n2000,4,24,Lake View,124.4\n1760,3,10,Lake View,114.0\n1000,2,3,Mango Garden,66.4\n710,2,12,Mango Garden,38.9\n1080,2,14,Station Road,57.1\n1840,3,16,Mango Garden,108.2\n1300,3,12,Lake View,88.0\n1760,4,21,Station Road,95.7\n1270,2,25,Mango Garden,66.4\n1280,3,17,Station Road,67.3\n930,2,18,Mango Garden,45.0\n1950,4,14,Mango Garden,124.7\n1610,3,12,Station Road,90.5\n1290,3,16,Lake View,79.1\n1070,2,11,Station Road,51.0\n1460,3,23,Lake View,85.8\n1130,2,13,Kaveri Nagar,78.7\n720,1,1,Station Road,35.8\n1710,3,9,Kaveri Nagar,114.6\n970,2,5,Lake View,70.0\n640,1,15,Kaveri Nagar,45.0\n1730,3,10,Mango Garden,100.9\n1510,3,8,Mango Garden,91.8\n1710,3,8,Kaveri Nagar,112.9\n640,1,15,Station Road,25.4\n820,2,3,Lake View,57.7\n1690,4,17,Lake View,108.8\n1150,2,5,Kaveri Nagar,79.5\n1270,2,7,Kaveri Nagar,92.4\n1050,2,2,Station Road,64.8\n1820,4,10,Mango Garden,106.8\n1040,2,3,Lake View,78.3\n1350,2,3,Station Road,79.1\n890,2,24,Lake View,55.3\n1460,3,18,Kaveri Nagar,98.3\n1020,2,0,Lake View,72.5\n770,2,2,Station Road,41.5\n1710,3,13,Mango Garden,102.3\n1120,2,11,Station Road,53.9\n1570,3,4,Mango Garden,87.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "cv=5 for a regression model makes the same 5 blocks in file order, so the hand-made mean and scikit-learn agree: 3, fold 4: MAE 9.84, fold 5: MAE 9.10, mean MAE: 10.43, sklearn: 10.43."
+    },
+    {
+     "test": 1,
+     "why": "cv=5 for a regression model makes the same 5 blocks in file order, so the hand-made mean and scikit-learn agree: .54, fold 4: MAE 5.18, fold 5: MAE 9.81, mean MAE: 7.62, sklearn: 7.62."
+    },
+    {
+     "test": 2,
+     "why": "cv=5 for a regression model makes the same 5 blocks in file order, so the hand-made mean and scikit-learn agree: .64, fold 4: MAE 4.85, fold 5: MAE 7.85, mean MAE: 6.72, sklearn: 6.72."
+    }
+   ],
+   "hints": {
+    "idea": "Cross-validation is just a loop: leave one fold out, fit on the rest, score on the fold, repeat, average.",
+    "approach": "X.iloc[train] and y.iloc[train] for the training rows, X.iloc[fold] and y.iloc[fold] for the test rows.",
+    "outline": "maes = []; for i, fold in enumerate(folds, start=1): train = np.setdiff1d(rows, fold); fit; m = mean_absolute_error(...); print; append. Print np.mean(maes) and -cross_val_score(...).mean()."
+   },
+   "tutorial": {
+    "steps": [
+     "Make rows and the 5 folds with np.array_split.",
+     "For each fold, the training rows are the rest.",
+     "Fit a fresh LinearRegression and score the fold.",
+     "Print each fold's MAE, then the mean.",
+     "Print scikit-learn's answer to compare."
+    ],
+    "why": "np.array_split gives the first blocks one row more when the rows do not divide by 5, exactly like KFold. This is what cross_val_score does for you: 5 fits, 5 scores. The cost is 5 fits instead of 1."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\nfrom sklearn.model_selection import cross_val_score\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nrows = np.arange(len(flats))\nfolds = np.array_split(rows, 5)\nmaes = []\nfor i, fold in enumerate(folds, start=1):\n    train = np.setdiff1d(rows, fold)\n    model = LinearRegression().fit(X.iloc[train], y.iloc[train])\n    m = mean_absolute_error(y.iloc[fold], model.predict(X.iloc[fold]))\n    print(f\"fold {i}: MAE {m:.2f}\")\n    maes.append(m)\nprint(f\"mean MAE: {np.mean(maes):.2f}\")\nscores = cross_val_score(LinearRegression(), X, y, cv=5, scoring=\"neg_mean_absolute_error\")\nprint(f\"sklearn: {-scores.mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.metrics import mean_absolute_error\nfrom sklearn.model_selection import cross_val_score\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nrows = np.arange(len(flats))\nfolds = np.array_split(rows, 5)\n# for each fold: fit on the other rows, MAE on this fold\n"
+   },
+   "mistake": {
+    "text": "Fitting the model once on all rows and then scoring each fold.",
+    "why": "Then every fold was in the training rows. Each fold must be scored by a model that never saw it."
+   }
+  },
+  {
+   "id": "ml-11-1-q7",
+   "display": "11.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Stratified folds keep the share",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed). Only a few customers churned. Print overall share: <share of churned = 1 in all rows>.\nThen cut the rows into 5 folds in two ways: KFold(n_splits=5, shuffle=True, random_state=0) and StratifiedKFold(n_splits=5, shuffle=True, random_state=0) (StratifiedKFold's split needs y too: split(churn, y)). For each way print one line: kfold: or stratified: followed by the share of churners among each fold's test rows, separated by single spaces.\nLast, print largest gap: kfold <g1> stratified <g2>, where a gap is the biggest abs(fold share - overall share) of that way. All numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n21,259,28,1,prepaid,0\n44,299,16,1,prepaid,0\n72,299,27,0,prepaid,0\n24,599,7,2,postpaid,1\n1,1049,39,2,postpaid,1\n46,1109,11,2,prepaid,0\n8,449,17,0,prepaid,0\n58,319,59,2,prepaid,1\n57,719,21,1,prepaid,0\n42,989,46,0,prepaid,1\n46,509,35,1,postpaid,0\n23,1059,38,2,prepaid,1\n5,189,7,1,prepaid,1\n7,609,10,0,postpaid,0\n46,589,23,1,prepaid,0\n25,729,36,3,postpaid,0\n45,979,46,1,postpaid,0\n67,819,16,2,prepaid,0\n70,949,39,0,prepaid,0\n51,259,29,0,prepaid,0\n26,219,53,1,postpaid,0\n58,1129,29,0,postpaid,0\n9,1049,45,0,prepaid,0\n46,999,23,3,prepaid,0\n42,519,3,1,prepaid,0\n12,179,39,0,postpaid,1\n15,869,37,0,prepaid,0\n32,269,34,1,postpaid,0\n10,1119,40,1,prepaid,1\n32,669,41,0,postpaid,0\n52,399,11,0,postpaid,0\n50,689,38,1,postpaid,0\n61,519,14,1,prepaid,0\n72,409,24,5,prepaid,1\n12,399,9,2,prepaid,1\n66,1129,17,2,prepaid,0\n9,709,20,2,postpaid,0\n45,559,46,1,prepaid,1\n28,349,53,1,postpaid,0\n45,459,13,2,prepaid,0\n1,379,5,1,prepaid,1\n2,169,25,2,postpaid,1\n71,759,52,0,postpaid,0\n42,779,10,1,postpaid,0\n70,839,3,0,prepaid,0\n63,1069,36,1,prepaid,0\n51,1039,12,0,prepaid,0\n71,759,39,0,prepaid,0\n46,859,60,1,postpaid,0\n59,399,5,0,postpaid,0\n30,419,27,3,postpaid,0\n38,719,54,1,prepaid,0\n33,249,49,0,postpaid,0\n54,909,33,0,postpaid,0\n53,909,55,1,prepaid,0\n36,549,24,0,prepaid,1\n35,689,30,1,prepaid,0\n7,319,1,2,prepaid,0\n25,549,49,1,postpaid,1\n14,769,1,2,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "overall share: 0.27\nkfold: 0.58 0.25 0.00 0.25 0.25\nstratified: 0.25 0.25 0.25 0.25 0.33\nlargest gap: kfold 0.32 stratified 0.07",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n21,259,28,1,prepaid,0\n44,299,16,1,prepaid,0\n72,299,27,0,prepaid,0\n24,599,7,2,postpaid,1\n1,1049,39,2,postpaid,1\n46,1109,11,2,prepaid,0\n8,449,17,0,prepaid,0\n58,319,59,2,prepaid,1\n57,719,21,1,prepaid,0\n42,989,46,0,prepaid,1\n46,509,35,1,postpaid,0\n23,1059,38,2,prepaid,1\n5,189,7,1,prepaid,1\n7,609,10,0,postpaid,0\n46,589,23,1,prepaid,0\n25,729,36,3,postpaid,0\n45,979,46,1,postpaid,0\n67,819,16,2,prepaid,0\n70,949,39,0,prepaid,0\n51,259,29,0,prepaid,0\n26,219,53,1,postpaid,0\n58,1129,29,0,postpaid,0\n9,1049,45,0,prepaid,0\n46,999,23,3,prepaid,0\n42,519,3,1,prepaid,0\n12,179,39,0,postpaid,1\n15,869,37,0,prepaid,0\n32,269,34,1,postpaid,0\n10,1119,40,1,prepaid,1\n32,669,41,0,postpaid,0\n52,399,11,0,postpaid,0\n50,689,38,1,postpaid,0\n61,519,14,1,prepaid,0\n72,409,24,5,prepaid,1\n12,399,9,2,prepaid,1\n66,1129,17,2,prepaid,0\n9,709,20,2,postpaid,0\n45,559,46,1,prepaid,1\n28,349,53,1,postpaid,0\n45,459,13,2,prepaid,0\n1,379,5,1,prepaid,1\n2,169,25,2,postpaid,1\n71,759,52,0,postpaid,0\n42,779,10,1,postpaid,0\n70,839,3,0,prepaid,0\n63,1069,36,1,prepaid,0\n51,1039,12,0,prepaid,0\n71,759,39,0,prepaid,0\n46,859,60,1,postpaid,0\n59,399,5,0,postpaid,0\n30,419,27,3,postpaid,0\n38,719,54,1,prepaid,0\n33,249,49,0,postpaid,0\n54,909,33,0,postpaid,0\n53,909,55,1,prepaid,0\n36,549,24,0,prepaid,1\n35,689,30,1,prepaid,0\n7,319,1,2,prepaid,0\n25,549,49,1,postpaid,1\n14,769,1,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "overall share: 0.23\nkfold: 0.29 0.21 0.29 0.29 0.07\nstratified: 0.21 0.21 0.21 0.21 0.29\nlargest gap: kfold 0.16 stratified 0.06",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n3,1059,27,0,postpaid,0\n7,849,53,1,prepaid,0\n67,339,56,1,postpaid,0\n2,899,28,0,prepaid,1\n63,779,20,1,postpaid,0\n24,909,50,1,prepaid,1\n29,269,58,0,prepaid,1\n51,559,18,0,postpaid,0\n53,349,6,0,prepaid,0\n41,969,49,0,postpaid,0\n49,1029,9,2,prepaid,1\n47,179,6,1,prepaid,0\n34,1049,49,0,prepaid,0\n19,569,9,1,prepaid,1\n42,1119,32,1,postpaid,0\n41,559,3,0,prepaid,0\n1,279,25,2,prepaid,1\n58,569,5,0,prepaid,0\n5,849,32,2,postpaid,1\n21,269,10,2,postpaid,0\n30,709,50,0,prepaid,0\n8,179,51,0,postpaid,0\n16,799,55,0,prepaid,1\n57,609,14,0,postpaid,0\n25,809,17,0,postpaid,0\n71,979,3,0,prepaid,0\n20,809,34,0,postpaid,0\n6,939,8,0,postpaid,1\n66,559,1,0,prepaid,0\n13,729,2,0,prepaid,0\n49,949,52,1,prepaid,0\n56,849,4,1,postpaid,0\n31,259,4,0,prepaid,0\n50,859,52,1,postpaid,0\n2,159,23,1,prepaid,1\n45,509,51,0,prepaid,0\n53,909,14,0,prepaid,0\n66,999,60,0,prepaid,0\n69,459,34,0,prepaid,0\n39,519,13,0,prepaid,0\n3,499,23,0,prepaid,0\n69,839,36,0,prepaid,0\n44,929,14,0,postpaid,0\n18,1039,36,0,prepaid,1\n53,149,22,1,prepaid,0\n43,809,38,0,prepaid,0\n49,819,17,0,postpaid,0\n6,999,49,1,postpaid,0\n60,309,18,1,prepaid,0\n18,309,39,2,postpaid,1\n70,539,17,1,prepaid,0\n8,979,4,0,prepaid,1\n34,629,43,0,prepaid,1\n10,609,40,1,prepaid,0\n32,529,51,0,postpaid,0\n11,369,55,0,postpaid,0\n19,289,50,0,prepaid,0\n36,429,31,0,postpaid,0\n40,489,56,1,prepaid,0\n60,789,48,0,prepaid,0\n44,599,6,1,postpaid,0\n41,719,16,2,postpaid,0\n8,869,33,1,prepaid,1\n8,469,53,2,prepaid,1\n42,529,34,1,prepaid,0\n50,569,47,0,prepaid,0\n19,379,28,1,prepaid,0\n64,579,10,1,prepaid,0\n41,1089,57,0,prepaid,0\n37,919,6,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "overall share: 0.13\nkfold: 0.09 0.18 0.00 0.27 0.09\nstratified: 0.09 0.09 0.09 0.18 0.18\nlargest gap: kfold 0.15 stratified 0.05",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n59,369,20,1,prepaid,0\n40,619,45,0,prepaid,1\n29,479,50,2,postpaid,0\n33,849,54,1,prepaid,0\n6,649,2,2,prepaid,1\n51,219,39,0,prepaid,0\n24,639,15,1,prepaid,0\n9,939,37,1,postpaid,1\n7,829,10,1,prepaid,0\n38,639,54,1,prepaid,0\n1,349,38,3,prepaid,1\n6,769,42,0,postpaid,0\n64,359,29,2,postpaid,0\n64,839,9,2,prepaid,0\n71,419,54,2,postpaid,0\n28,1129,35,2,prepaid,0\n40,759,13,1,prepaid,0\n24,879,47,1,postpaid,0\n69,1019,15,0,postpaid,0\n11,629,56,1,prepaid,0\n43,739,14,2,prepaid,0\n54,1039,2,1,prepaid,0\n46,399,52,2,prepaid,0\n28,859,4,1,prepaid,1\n58,169,32,0,prepaid,0\n72,539,31,1,postpaid,0\n66,189,18,1,prepaid,0\n7,519,47,0,postpaid,0\n67,399,49,2,prepaid,0\n62,629,10,1,prepaid,0\n68,969,34,0,postpaid,0\n32,269,51,0,prepaid,0\n40,419,60,0,postpaid,0\n8,799,41,0,postpaid,0\n14,1069,50,0,postpaid,0\n41,669,19,2,prepaid,0\n41,919,45,2,postpaid,0\n16,569,10,0,postpaid,0\n1,999,31,2,prepaid,1\n57,849,38,1,postpaid,0\n26,729,60,1,postpaid,0\n5,189,43,3,prepaid,1\n57,1189,52,1,postpaid,0\n37,709,12,2,prepaid,0\n56,829,36,1,prepaid,0\n15,339,34,1,prepaid,0\n56,419,6,2,prepaid,0\n64,959,7,1,postpaid,0\n59,249,4,1,prepaid,0\n44,899,3,1,prepaid,0\n8,799,36,0,prepaid,0\n24,179,14,0,prepaid,0\n48,229,56,1,postpaid,0\n23,689,38,1,prepaid,0\n39,169,6,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "overall share: 0.16\nkfold: 0.12 0.19 0.06 0.25 0.19\nstratified: 0.12 0.12 0.19 0.19 0.19\nlargest gap: kfold 0.10 stratified 0.04",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n49,829,23,0,prepaid,0\n64,899,47,1,postpaid,0\n69,949,44,0,postpaid,0\n56,499,60,0,prepaid,0\n4,289,54,0,postpaid,0\n4,1059,50,3,prepaid,1\n32,779,6,0,prepaid,0\n70,649,32,1,prepaid,0\n35,539,52,1,prepaid,1\n29,149,30,4,prepaid,1\n1,319,7,1,postpaid,1\n50,1059,19,1,prepaid,0\n58,1109,39,1,postpaid,0\n22,1049,36,0,prepaid,0\n8,899,53,0,prepaid,0\n68,819,18,1,prepaid,0\n5,599,41,1,prepaid,0\n10,339,44,2,postpaid,1\n7,209,16,0,prepaid,0\n26,299,44,0,postpaid,0\n56,809,1,0,prepaid,0\n14,919,26,0,prepaid,0\n24,559,46,0,postpaid,0\n3,329,24,0,prepaid,0\n55,859,10,1,postpaid,0\n1,569,30,1,prepaid,1\n9,979,22,1,postpaid,1\n4,519,12,0,prepaid,0\n28,569,23,0,postpaid,0\n71,549,58,1,prepaid,0\n65,409,2,1,postpaid,0\n68,899,55,0,prepaid,0\n72,379,52,1,prepaid,0\n67,1139,36,1,postpaid,0\n42,749,12,0,postpaid,0\n2,439,20,2,postpaid,1\n61,1149,60,1,prepaid,0\n16,949,29,0,postpaid,0\n28,599,38,1,prepaid,0\n59,799,51,1,prepaid,0\n31,589,4,0,postpaid,0\n67,219,34,1,prepaid,0\n17,249,38,0,prepaid,0\n38,649,13,0,prepaid,0\n2,529,11,2,postpaid,1\n67,959,20,1,postpaid,0\n42,249,1,0,prepaid,0\n29,319,22,0,prepaid,0\n7,1039,25,1,postpaid,1\n3,1089,47,1,postpaid,1\n56,1119,40,0,prepaid,0\n17,369,42,0,prepaid,0\n44,569,42,0,postpaid,0\n53,1139,54,1,postpaid,0\n2,949,35,0,prepaid,0\n38,1149,16,0,prepaid,0\n19,479,8,0,postpaid,0\n4,1099,25,0,postpaid,0\n18,999,32,0,prepaid,0\n64,1129,11,2,prepaid,0\n44,689,56,0,prepaid,0\n34,1079,41,0,prepaid,0\n61,629,2,2,postpaid,0\n65,1009,57,0,prepaid,0\n49,349,47,2,postpaid,0\n61,379,16,0,prepaid,0\n62,1179,51,1,prepaid,0\n6,219,42,1,prepaid,0\n19,519,26,2,prepaid,0\n32,729,30,3,prepaid,0\n17,439,38,0,postpaid,0\n28,309,47,0,postpaid,0\n72,1109,40,0,prepaid,0\n5,449,55,1,postpaid,0\n65,239,59,1,prepaid,0\n35,889,2,1,postpaid,0\n72,259,30,3,postpaid,0\n13,459,31,3,postpaid,1\n22,1179,57,1,prepaid,0\n13,859,18,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "overall share: 0.14\nkfold: 0.00 0.00 0.15 0.31 0.23\nstratified: 0.08 0.15 0.15 0.15 0.15\nlargest gap: kfold 0.17 stratified 0.06",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n63,429,4,0,prepaid,0\n54,469,46,1,prepaid,0\n22,989,56,1,prepaid,0\n48,349,29,1,prepaid,1\n57,879,54,0,prepaid,0\n45,239,43,1,prepaid,0\n53,1059,55,0,prepaid,0\n47,629,53,1,prepaid,0\n8,1039,10,1,postpaid,0\n32,829,33,1,postpaid,0\n33,1039,44,0,prepaid,0\n67,1129,38,0,postpaid,0\n16,219,11,1,postpaid,0\n24,579,8,0,postpaid,1\n5,749,56,0,prepaid,0\n14,1149,8,1,prepaid,1\n13,569,16,0,postpaid,0\n64,589,42,1,postpaid,0\n3,159,56,0,prepaid,0\n31,889,5,1,prepaid,0\n69,549,31,1,prepaid,0\n26,189,44,0,prepaid,0\n8,989,58,0,prepaid,0\n34,639,29,0,prepaid,1\n5,629,33,1,prepaid,0\n43,389,18,1,postpaid,0\n39,449,49,0,postpaid,0\n13,179,56,0,prepaid,0\n17,279,37,0,postpaid,0\n2,999,14,0,postpaid,0\n44,169,34,0,prepaid,0\n19,549,48,0,postpaid,0\n68,1199,51,0,postpaid,0\n37,699,35,0,prepaid,0\n22,369,38,1,prepaid,0\n5,999,10,0,postpaid,0\n19,539,9,1,prepaid,0\n52,659,29,0,postpaid,0\n19,349,58,1,postpaid,1\n13,399,39,0,prepaid,1\n20,199,1,1,prepaid,0\n29,509,10,1,postpaid,0\n63,549,28,0,prepaid,0\n53,779,49,0,postpaid,0\n58,979,42,2,postpaid,0\n41,249,45,0,postpaid,0\n56,529,24,0,postpaid,0\n19,499,34,1,postpaid,1\n8,919,34,0,prepaid,0\n13,1059,39,1,prepaid,1\n49,819,7,1,postpaid,0\n20,369,10,1,postpaid,0\n43,189,1,2,prepaid,0\n60,369,13,1,prepaid,0\n40,169,30,0,prepaid,0\n18,969,39,0,postpaid,0\n11,329,59,1,postpaid,0\n13,799,28,0,prepaid,1\n42,639,22,1,postpaid,0\n54,179,11,1,prepaid,0\n57,969,10,1,prepaid,0\n18,1069,24,0,prepaid,0\n28,529,43,2,postpaid,0\n70,199,49,1,prepaid,0\n31,169,46,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "overall share: 0.16\nkfold: 0.07 0.33 0.13 0.07 0.20\nstratified: 0.13 0.13 0.13 0.20 0.20\nlargest gap: kfold 0.17 stratified 0.04",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n38,759,57,1,postpaid,0\n29,1069,48,0,prepaid,0\n70,899,11,0,prepaid,0\n72,289,41,0,postpaid,0\n30,189,8,1,prepaid,0\n13,739,34,1,prepaid,0\n33,1129,18,1,prepaid,0\n35,499,2,1,prepaid,0\n42,329,17,0,postpaid,0\n10,999,26,0,prepaid,1\n70,1189,21,2,prepaid,0\n58,719,41,2,prepaid,0\n14,819,20,0,postpaid,0\n65,779,5,2,postpaid,0\n57,389,4,2,postpaid,0\n48,989,47,1,prepaid,0\n71,879,47,2,prepaid,0\n30,859,22,2,prepaid,1\n56,289,25,0,prepaid,0\n70,199,15,1,prepaid,0\n20,1009,26,0,prepaid,0\n61,529,1,2,postpaid,0\n56,309,35,3,prepaid,0\n26,169,8,1,prepaid,0\n56,219,1,0,prepaid,0\n46,739,33,0,prepaid,0\n72,409,25,0,prepaid,0\n68,449,31,1,prepaid,0\n63,309,24,0,postpaid,0\n13,179,22,1,prepaid,0\n52,989,14,1,postpaid,0\n41,989,19,0,postpaid,0\n6,669,58,1,prepaid,1\n39,509,4,0,prepaid,0\n30,589,54,1,postpaid,0\n16,1169,19,3,prepaid,1\n60,419,25,0,postpaid,0\n26,219,16,0,postpaid,0\n41,569,39,1,prepaid,0\n60,1139,43,0,postpaid,0\n49,909,35,1,postpaid,0\n36,529,11,0,prepaid,0\n8,679,2,1,prepaid,0\n36,709,52,1,postpaid,0\n51,729,40,1,postpaid,1\n50,499,4,1,prepaid,0\n67,569,15,2,prepaid,0\n41,919,42,1,prepaid,0\n13,149,19,4,prepaid,1\n21,459,8,1,prepaid,1\n34,739,49,0,prepaid,0\n5,249,36,1,postpaid,0\n59,449,4,1,postpaid,0\n40,189,29,0,prepaid,0\n2,219,50,1,postpaid,0\n50,159,8,4,postpaid,0\n67,299,52,1,prepaid,0\n57,579,15,1,prepaid,0\n68,749,23,3,postpaid,0\n61,399,5,0,prepaid,0\n25,869,57,0,postpaid,0\n49,889,41,3,prepaid,1\n1,1069,30,1,postpaid,1\n32,169,47,1,prepaid,0\n41,979,26,1,postpaid,0\n54,319,34,3,prepaid,0\n48,589,21,1,prepaid,0\n33,239,30,0,prepaid,0\n39,579,7,1,prepaid,1\n59,1159,50,0,prepaid,0\n48,369,25,2,prepaid,1\n9,1079,36,0,prepaid,0\n41,389,57,1,prepaid,0\n45,749,55,0,postpaid,0\n36,769,49,1,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Plain KFold can put many churners in one fold and few in another; StratifiedKFold keeps every fold close to the overall share: overall share: 0.27, largest gap: kfold 0.32 stratified 0.07."
+    },
+    {
+     "test": 1,
+     "why": "Plain KFold can put many churners in one fold and few in another; StratifiedKFold keeps every fold close to the overall share: overall share: 0.23, largest gap: kfold 0.16 stratified 0.06."
+    },
+    {
+     "test": 2,
+     "why": "Plain KFold can put many churners in one fold and few in another; StratifiedKFold keeps every fold close to the overall share: overall share: 0.13, largest gap: kfold 0.15 stratified 0.05."
+    }
+   ],
+   "hints": {
+    "idea": "Stratified means each fold keeps about the same share of each class as the whole file (like stratify=y in 1.4).",
+    "approach": "y.iloc[test_idx].mean() is the share of churners in a fold. Collect the 5 shares of each way in a list.",
+    "outline": "for name, cv, parts in [(\"kfold\", KFold(...), cv.split(churn)), ...]: shares = [...]; print the line; keep max(abs(s - overall))."
+   },
+   "tutorial": {
+    "steps": [
+     "Work out and print the overall share of churners.",
+     "Make the KFold folds and the share in each fold's test rows.",
+     "Make the StratifiedKFold folds (split(churn, y)) and their shares.",
+     "Print each line of shares.",
+     "Print the largest gap of each way."
+    ],
+    "why": "When one class is rare, a plain fold may get almost none of it, and its score means little. For a classifier, cross_val_score(cv=5) already uses StratifiedKFold; pass your own StratifiedKFold when you want shuffling with a random_state."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import KFold, StratifiedKFold\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"]\noverall = y.mean()\nprint(f\"overall share: {overall:.2f}\")\nkf = KFold(n_splits=5, shuffle=True, random_state=0)\nskf = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)\ngaps = {}\nfor name, parts in [(\"kfold\", kf.split(churn)), (\"stratified\", skf.split(churn, y))]:\n    shares = [y.iloc[test_idx].mean() for train_idx, test_idx in parts]\n    print(name + \":\", \" \".join(f\"{s:.2f}\" for s in shares))\n    gaps[name] = max(abs(s - overall) for s in shares)\nprint(f\"largest gap: kfold {gaps['kfold']:.2f} stratified {gaps['stratified']:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import KFold, StratifiedKFold\n\nchurn = pd.read_csv(\"churn.csv\")\ny = churn[\"churned\"]\n# overall share, then the churn share of each fold for KFold and for StratifiedKFold, then the largest gaps\n"
+   },
+   "mistake": {
+    "text": "Calling skf.split(churn) without y.",
+    "why": "StratifiedKFold needs the labels to keep their shares; without y it raises an error."
+   }
+  },
+  {
+   "id": "ml-11-1-q8",
+   "display": "11.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Choose k by cross-validation",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed). Use X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]] and y = churned.\nFor each k in 1, 3, 5, 7, 9, 11, 15 (this order) score a Pipeline of (\"scale\", StandardScaler()) and (\"knn\", KNeighborsClassifier(n_neighbors=k)) with cross_val_score(..., cv=5) and print k = <k>: <mean accuracy, exactly 2 decimals>.\nThen print best k: <the k with the highest mean>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n21,359,43,1,postpaid,1\n20,409,23,1,postpaid,1\n64,449,21,3,prepaid,1\n67,919,59,3,postpaid,1\n71,259,40,2,postpaid,0\n31,1129,12,0,prepaid,1\n52,1059,37,0,postpaid,0\n62,659,46,1,prepaid,0\n11,1029,7,0,postpaid,1\n65,479,47,2,prepaid,0\n66,309,46,0,postpaid,0\n56,669,8,2,postpaid,1\n71,1129,50,1,prepaid,0\n30,419,24,0,prepaid,0\n60,269,28,1,prepaid,0\n65,1189,60,0,prepaid,0\n57,719,56,3,prepaid,0\n20,969,23,0,prepaid,1\n30,239,56,0,postpaid,0\n45,729,51,0,prepaid,0\n8,659,21,0,postpaid,1\n6,619,50,0,postpaid,0\n65,1169,53,1,postpaid,0\n53,279,40,1,postpaid,0\n58,999,59,2,prepaid,0\n34,519,15,1,postpaid,0\n33,1079,8,1,postpaid,1\n55,519,14,1,prepaid,0\n12,459,6,0,postpaid,0\n18,1059,50,3,prepaid,1\n23,519,48,1,prepaid,1\n38,879,33,1,prepaid,0\n50,1159,60,1,postpaid,1\n27,529,15,1,prepaid,1\n63,1039,31,0,prepaid,0\n1,279,1,0,postpaid,1\n14,509,5,3,prepaid,1\n9,719,38,2,postpaid,1\n9,519,16,0,postpaid,0\n39,909,52,2,postpaid,0\n69,199,17,0,prepaid,0\n28,779,24,2,prepaid,1\n58,1039,6,0,prepaid,0\n16,649,47,0,postpaid,1\n69,1009,31,1,prepaid,0\n2,469,6,0,postpaid,0\n43,1129,4,1,postpaid,0\n18,1119,4,0,postpaid,0\n32,499,56,2,postpaid,0\n23,789,46,0,prepaid,0\n53,149,41,2,postpaid,0\n1,269,20,1,postpaid,0\n57,1109,3,4,prepaid,0\n2,219,30,1,postpaid,0\n9,409,54,0,prepaid,1\n26,829,31,2,prepaid,1\n35,839,45,1,prepaid,0\n56,689,34,1,prepaid,0\n5,659,8,0,prepaid,0\n69,569,30,0,prepaid,0\n19,589,36,0,postpaid,1\n33,1189,10,0,prepaid,1\n62,729,20,1,prepaid,0\n50,1099,52,1,prepaid,1\n16,1189,10,0,postpaid,1\n20,1039,33,0,postpaid,0\n61,829,4,1,prepaid,0\n33,449,40,1,prepaid,1\n50,389,16,1,prepaid,0\n35,739,10,1,postpaid,1\n2,1049,56,2,prepaid,1\n53,629,58,0,prepaid,0\n57,659,34,0,postpaid,0\n14,379,5,2,prepaid,1\n35,759,23,2,prepaid,1\n51,1069,38,1,prepaid,1\n68,779,41,0,postpaid,0\n48,619,60,0,prepaid,1\n4,1019,32,1,postpaid,1\n12,279,48,1,postpaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "k = 1: 0.69\nk = 3: 0.66\nk = 5: 0.61\nk = 7: 0.65\nk = 9: 0.65\nk = 11: 0.62\nk = 15: 0.62\nbest k: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n21,359,43,1,postpaid,1\n20,409,23,1,postpaid,1\n64,449,21,3,prepaid,1\n67,919,59,3,postpaid,1\n71,259,40,2,postpaid,0\n31,1129,12,0,prepaid,1\n52,1059,37,0,postpaid,0\n62,659,46,1,prepaid,0\n11,1029,7,0,postpaid,1\n65,479,47,2,prepaid,0\n66,309,46,0,postpaid,0\n56,669,8,2,postpaid,1\n71,1129,50,1,prepaid,0\n30,419,24,0,prepaid,0\n60,269,28,1,prepaid,0\n65,1189,60,0,prepaid,0\n57,719,56,3,prepaid,0\n20,969,23,0,prepaid,1\n30,239,56,0,postpaid,0\n45,729,51,0,prepaid,0\n8,659,21,0,postpaid,1\n6,619,50,0,postpaid,0\n65,1169,53,1,postpaid,0\n53,279,40,1,postpaid,0\n58,999,59,2,prepaid,0\n34,519,15,1,postpaid,0\n33,1079,8,1,postpaid,1\n55,519,14,1,prepaid,0\n12,459,6,0,postpaid,0\n18,1059,50,3,prepaid,1\n23,519,48,1,prepaid,1\n38,879,33,1,prepaid,0\n50,1159,60,1,postpaid,1\n27,529,15,1,prepaid,1\n63,1039,31,0,prepaid,0\n1,279,1,0,postpaid,1\n14,509,5,3,prepaid,1\n9,719,38,2,postpaid,1\n9,519,16,0,postpaid,0\n39,909,52,2,postpaid,0\n69,199,17,0,prepaid,0\n28,779,24,2,prepaid,1\n58,1039,6,0,prepaid,0\n16,649,47,0,postpaid,1\n69,1009,31,1,prepaid,0\n2,469,6,0,postpaid,0\n43,1129,4,1,postpaid,0\n18,1119,4,0,postpaid,0\n32,499,56,2,postpaid,0\n23,789,46,0,prepaid,0\n53,149,41,2,postpaid,0\n1,269,20,1,postpaid,0\n57,1109,3,4,prepaid,0\n2,219,30,1,postpaid,0\n9,409,54,0,prepaid,1\n26,829,31,2,prepaid,1\n35,839,45,1,prepaid,0\n56,689,34,1,prepaid,0\n5,659,8,0,prepaid,0\n69,569,30,0,prepaid,0\n19,589,36,0,postpaid,1\n33,1189,10,0,prepaid,1\n62,729,20,1,prepaid,0\n50,1099,52,1,prepaid,1\n16,1189,10,0,postpaid,1\n20,1039,33,0,postpaid,0\n61,829,4,1,prepaid,0\n33,449,40,1,prepaid,1\n50,389,16,1,prepaid,0\n35,739,10,1,postpaid,1\n2,1049,56,2,prepaid,1\n53,629,58,0,prepaid,0\n57,659,34,0,postpaid,0\n14,379,5,2,prepaid,1\n35,759,23,2,prepaid,1\n51,1069,38,1,prepaid,1\n68,779,41,0,postpaid,0\n48,619,60,0,prepaid,1\n4,1019,32,1,postpaid,1\n12,279,48,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: 0.64\nk = 3: 0.73\nk = 5: 0.72\nk = 7: 0.75\nk = 9: 0.71\nk = 11: 0.71\nk = 15: 0.71\nbest k: 7",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n40,279,15,1,prepaid,0\n15,709,56,1,prepaid,1\n60,489,33,0,prepaid,1\n43,679,41,0,prepaid,0\n25,409,46,1,prepaid,1\n46,739,11,0,prepaid,0\n47,979,39,1,prepaid,1\n65,299,8,1,postpaid,1\n51,599,45,0,postpaid,0\n31,919,46,1,prepaid,1\n38,919,12,0,prepaid,1\n31,449,48,2,prepaid,1\n17,889,39,0,postpaid,1\n36,789,26,1,prepaid,1\n13,459,24,0,postpaid,0\n23,649,29,1,prepaid,1\n4,889,3,2,postpaid,1\n18,239,35,0,postpaid,0\n35,969,46,1,prepaid,0\n15,1099,40,2,postpaid,1\n44,239,17,0,postpaid,0\n65,319,53,2,postpaid,0\n44,469,23,1,postpaid,0\n72,1169,32,0,prepaid,0\n63,389,42,1,prepaid,0\n33,1019,60,1,prepaid,1\n69,249,51,1,postpaid,0\n24,329,19,0,prepaid,1\n32,459,40,0,prepaid,0\n35,759,25,1,prepaid,0\n21,1129,53,0,prepaid,0\n58,829,53,1,prepaid,1\n10,259,60,1,postpaid,1\n45,739,54,0,prepaid,0\n34,1189,3,1,prepaid,1\n23,859,10,0,postpaid,1\n9,349,39,1,prepaid,1\n48,209,46,2,prepaid,1\n8,729,53,0,prepaid,1\n66,239,23,0,postpaid,0\n61,319,43,2,postpaid,1\n28,459,25,2,prepaid,1\n1,739,2,0,prepaid,1\n57,1089,23,0,prepaid,0\n23,1039,33,1,postpaid,1\n25,719,55,0,prepaid,1\n47,169,5,2,postpaid,0\n4,249,34,0,postpaid,0\n7,1009,35,1,postpaid,1\n48,1109,37,2,postpaid,1\n24,249,35,1,prepaid,0\n45,249,43,0,prepaid,0\n70,859,3,1,postpaid,0\n2,899,40,1,prepaid,1\n69,669,48,0,prepaid,0\n43,829,25,1,postpaid,0\n72,1179,8,1,prepaid,1\n50,309,15,0,prepaid,0\n15,199,24,1,prepaid,0\n33,1089,33,1,postpaid,1\n29,519,21,0,prepaid,0\n48,769,26,0,prepaid,1\n24,1099,4,2,prepaid,1\n50,499,10,1,postpaid,0\n1,799,8,1,prepaid,1\n33,269,29,0,prepaid,0\n69,639,59,0,prepaid,0\n14,789,51,0,prepaid,1\n1,699,6,2,prepaid,1\n31,229,5,0,postpaid,0\n44,439,47,0,prepaid,0\n55,639,30,0,postpaid,0\n28,589,28,0,postpaid,1\n25,1029,14,1,prepaid,1\n12,1189,53,0,prepaid,0\n72,1149,1,1,postpaid,0\n33,779,43,2,postpaid,1\n62,939,7,0,prepaid,0\n35,1049,13,0,prepaid,1\n18,469,15,1,prepaid,1\n21,449,6,1,prepaid,0\n52,619,27,2,postpaid,0\n50,649,47,2,postpaid,0\n18,189,2,2,prepaid,1\n46,869,59,1,prepaid,0\n46,1029,6,1,prepaid,0\n44,599,53,1,postpaid,1\n61,649,39,0,postpaid,0\n32,269,25,1,prepaid,1\n56,1139,4,0,prepaid,0\n53,509,16,0,prepaid,0\n28,769,26,1,prepaid,1\n40,989,52,3,prepaid,1\n21,389,13,0,postpaid,0\n1,319,35,2,prepaid,1\n62,1049,25,0,prepaid,0\n28,279,12,1,postpaid,0\n3,559,18,1,postpaid,0\n69,759,13,1,prepaid,0\n29,1099,45,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: 0.77\nk = 3: 0.79\nk = 5: 0.83\nk = 7: 0.86\nk = 9: 0.83\nk = 11: 0.83\nk = 15: 0.80\nbest k: 7",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n69,629,8,1,postpaid,0\n60,849,32,1,prepaid,0\n5,979,19,2,prepaid,1\n69,319,32,0,prepaid,0\n12,959,41,0,postpaid,1\n17,1119,36,0,postpaid,1\n16,979,56,1,prepaid,1\n40,1079,10,0,postpaid,1\n61,439,38,0,prepaid,0\n56,929,47,1,prepaid,1\n48,249,51,0,prepaid,0\n48,429,17,0,prepaid,0\n62,889,6,3,postpaid,1\n40,499,44,1,postpaid,0\n50,379,36,0,prepaid,0\n53,979,4,0,postpaid,0\n6,979,32,0,prepaid,1\n27,949,28,0,prepaid,0\n3,1179,8,1,prepaid,1\n60,839,54,0,postpaid,0\n64,749,20,3,prepaid,1\n19,439,31,0,prepaid,1\n12,589,45,2,prepaid,1\n18,1059,44,1,postpaid,1\n26,319,58,1,prepaid,1\n36,589,59,1,prepaid,0\n34,419,39,1,prepaid,1\n29,629,20,3,postpaid,1\n11,189,53,0,postpaid,0\n30,719,11,0,postpaid,0\n4,499,26,1,prepaid,1\n59,889,31,2,prepaid,1\n70,669,7,2,postpaid,0\n32,729,38,0,prepaid,1\n66,919,35,1,postpaid,0\n69,729,5,4,postpaid,0\n44,1089,56,0,postpaid,0\n52,829,59,0,prepaid,0\n37,769,8,1,postpaid,1\n71,989,48,0,postpaid,0\n21,1009,36,2,prepaid,1\n48,959,57,0,prepaid,0\n72,1179,2,0,prepaid,0\n15,289,39,1,prepaid,0\n38,749,47,1,postpaid,0\n67,729,58,2,postpaid,0\n43,209,8,0,postpaid,0\n34,279,1,1,prepaid,0\n27,759,21,0,prepaid,0\n50,539,54,0,prepaid,0\n10,1179,17,1,prepaid,1\n8,849,9,0,prepaid,1\n65,699,28,0,prepaid,0\n45,799,32,0,prepaid,0\n50,499,46,0,prepaid,0\n15,669,42,4,postpaid,1\n57,1149,8,1,postpaid,0\n65,949,26,0,prepaid,0\n22,249,58,1,postpaid,0\n59,1019,60,1,postpaid,0\n26,679,47,0,prepaid,1\n61,349,37,1,prepaid,0\n67,899,37,0,postpaid,0\n66,709,57,0,postpaid,0\n6,1099,18,0,prepaid,1\n60,709,30,0,prepaid,0\n45,779,23,0,postpaid,0\n58,649,11,0,postpaid,0\n69,609,8,0,prepaid,0\n64,449,38,1,postpaid,0\n26,219,7,1,prepaid,1\n64,1009,31,1,prepaid,0\n58,619,34,0,postpaid,0\n11,189,1,1,prepaid,1\n56,1139,35,0,postpaid,0\n40,449,3,2,postpaid,1\n48,749,4,1,prepaid,0\n8,749,51,0,postpaid,1\n70,749,18,1,prepaid,0\n64,519,19,2,prepaid,0\n30,399,17,2,prepaid,1\n48,229,56,1,postpaid,0\n22,1039,31,2,postpaid,1\n10,629,52,0,prepaid,1\n42,1059,27,0,postpaid,0\n12,1089,18,0,prepaid,1\n41,169,54,0,prepaid,0\n30,449,44,0,prepaid,0\n33,189,11,0,postpaid,0\n72,539,39,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: 0.57\nk = 3: 0.61\nk = 5: 0.70\nk = 7: 0.73\nk = 9: 0.76\nk = 11: 0.73\nk = 15: 0.69\nbest k: 9",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,749,7,1,prepaid,0\n13,749,46,1,prepaid,0\n44,959,60,0,prepaid,0\n7,909,14,1,prepaid,1\n20,759,48,1,postpaid,0\n28,819,17,1,postpaid,0\n71,1089,25,0,prepaid,0\n12,1149,40,1,prepaid,1\n13,1159,44,2,prepaid,1\n43,619,10,0,prepaid,0\n61,859,41,2,prepaid,1\n36,639,60,1,prepaid,0\n50,959,3,0,prepaid,0\n43,959,43,1,prepaid,0\n3,899,27,0,postpaid,1\n52,399,40,1,prepaid,0\n43,599,15,2,prepaid,1\n57,569,38,1,prepaid,0\n15,979,6,0,postpaid,0\n36,959,25,1,prepaid,1\n62,1099,50,1,postpaid,0\n16,169,31,1,postpaid,0\n28,719,47,3,prepaid,1\n54,389,20,1,prepaid,0\n3,499,44,0,prepaid,1\n64,1109,40,1,prepaid,0\n57,849,1,1,prepaid,1\n32,649,60,0,prepaid,0\n10,399,28,2,prepaid,1\n13,709,50,0,postpaid,1\n2,619,1,2,postpaid,1\n7,309,9,1,postpaid,1\n33,1179,15,1,prepaid,1\n29,1099,24,4,prepaid,1\n66,249,17,0,prepaid,0\n7,1069,50,1,prepaid,1\n20,379,22,1,postpaid,0\n15,369,20,0,prepaid,0\n31,369,42,0,postpaid,1\n11,509,52,1,prepaid,0\n40,769,15,0,postpaid,0\n3,339,50,0,postpaid,1\n62,219,5,0,prepaid,0\n21,819,6,1,postpaid,1\n55,759,53,0,prepaid,1\n22,769,4,2,postpaid,1\n25,389,12,1,prepaid,0\n23,879,27,1,prepaid,1\n56,929,10,0,postpaid,0\n63,659,2,0,postpaid,0\n54,959,12,0,postpaid,0\n51,199,23,2,prepaid,0\n2,269,5,3,postpaid,1\n37,819,6,1,prepaid,1\n19,959,54,1,prepaid,1\n40,889,60,0,postpaid,1\n60,399,20,0,prepaid,0\n22,1149,54,0,prepaid,1\n27,1189,3,4,prepaid,1\n50,409,21,1,prepaid,0\n48,1109,23,0,prepaid,0\n70,609,42,1,prepaid,0\n70,589,34,2,prepaid,0\n36,1079,29,0,prepaid,1\n3,679,59,1,postpaid,1\n49,949,15,0,prepaid,1\n36,579,52,1,prepaid,0\n27,669,10,0,postpaid,0\n71,859,27,0,postpaid,0\n65,719,25,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: 0.78\nk = 3: 0.73\nk = 5: 0.73\nk = 7: 0.73\nk = 9: 0.75\nk = 11: 0.73\nk = 15: 0.75\nbest k: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,179,59,0,postpaid,0\n44,799,34,1,prepaid,1\n40,819,45,1,prepaid,0\n66,189,22,0,prepaid,0\n10,629,31,1,prepaid,1\n20,609,45,0,prepaid,0\n70,549,10,1,prepaid,0\n61,299,8,0,prepaid,0\n54,249,43,0,prepaid,0\n71,719,12,0,postpaid,0\n52,209,1,0,postpaid,0\n7,709,27,1,prepaid,0\n45,1119,55,0,prepaid,1\n62,779,29,1,prepaid,0\n46,339,35,0,prepaid,0\n40,499,28,1,postpaid,0\n13,399,2,0,postpaid,0\n7,409,36,0,prepaid,1\n44,1049,53,1,prepaid,1\n9,719,34,1,postpaid,1\n14,599,22,3,prepaid,1\n41,529,7,0,prepaid,0\n39,1089,28,3,postpaid,1\n25,699,8,0,postpaid,0\n28,479,40,0,prepaid,1\n41,669,17,0,prepaid,0\n27,559,34,1,prepaid,0\n21,829,10,0,postpaid,1\n56,839,23,2,postpaid,1\n29,699,48,1,prepaid,1\n16,649,46,0,postpaid,1\n66,219,26,0,prepaid,0\n55,339,22,1,postpaid,0\n7,579,29,0,postpaid,1\n37,189,47,2,prepaid,0\n33,709,9,0,postpaid,0\n70,299,7,0,prepaid,0\n8,829,6,0,postpaid,1\n48,669,40,1,postpaid,0\n14,1149,40,3,prepaid,1\n51,549,37,1,prepaid,0\n9,249,23,0,prepaid,1\n40,579,21,2,prepaid,1\n58,1029,56,2,postpaid,0\n15,759,16,0,prepaid,0\n62,1189,14,1,prepaid,1\n45,379,56,1,prepaid,0\n28,419,54,0,prepaid,1\n21,269,4,0,postpaid,0\n15,1179,52,2,prepaid,0\n20,1139,12,2,prepaid,1\n56,669,25,5,prepaid,1\n19,279,49,1,prepaid,1\n37,359,35,2,postpaid,1\n33,919,42,1,prepaid,1\n66,819,37,1,postpaid,0\n62,259,5,1,postpaid,0\n37,169,33,2,postpaid,0\n36,979,9,0,prepaid,1\n29,759,4,0,postpaid,0\n4,479,12,0,prepaid,1\n48,209,37,0,prepaid,0\n5,1099,35,1,prepaid,1\n39,1129,32,1,postpaid,1\n43,519,59,0,prepaid,0\n34,989,56,1,postpaid,0\n34,949,11,1,postpaid,1\n15,499,46,2,prepaid,1\n55,1159,35,0,prepaid,0\n16,749,52,0,prepaid,0\n1,659,6,0,prepaid,1\n13,579,5,0,prepaid,0\n72,419,39,0,postpaid,0\n48,839,7,1,prepaid,1\n26,1009,21,1,postpaid,1\n3,539,32,1,prepaid,1\n32,209,24,0,prepaid,0\n69,1129,27,0,postpaid,0\n51,879,2,2,prepaid,1\n25,1149,24,2,prepaid,1\n27,299,35,0,postpaid,0\n11,1029,48,0,prepaid,1\n1,489,2,0,prepaid,1\n24,809,17,0,prepaid,1\n41,819,56,1,postpaid,1\n72,969,8,1,postpaid,0\n52,989,3,0,prepaid,0\n66,729,11,2,postpaid,0\n70,819,9,1,postpaid,0\n37,439,55,1,postpaid,0\n69,929,49,1,prepaid,0\n11,1019,19,1,prepaid,1\n34,929,16,3,prepaid,1\n8,329,1,0,prepaid,1\n51,1039,2,0,prepaid,0\n23,999,7,1,prepaid,1\n20,569,30,1,postpaid,1\n72,749,59,1,prepaid,1\n3,159,40,0,postpaid,1\n28,749,12,1,postpaid,1\n50,319,16,1,postpaid,0\n67,989,50,0,postpaid,0\n32,479,48,0,prepaid,0\n26,1139,11,0,postpaid,0\n29,1129,26,3,postpaid,1\n32,339,41,1,postpaid,0\n72,429,54,1,prepaid,0\n35,369,9,3,postpaid,1\n30,519,53,1,postpaid,0\n38,839,47,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: 0.64\nk = 3: 0.65\nk = 5: 0.64\nk = 7: 0.62\nk = 9: 0.66\nk = 11: 0.64\nk = 15: 0.59\nbest k: 9",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n6,639,55,1,prepaid,1\n4,759,39,2,prepaid,1\n17,389,51,1,postpaid,0\n13,1189,47,1,prepaid,1\n54,279,14,0,postpaid,1\n12,879,13,3,prepaid,1\n47,549,4,0,prepaid,0\n6,289,44,0,prepaid,0\n70,989,10,0,prepaid,0\n42,659,34,2,prepaid,1\n25,909,10,0,prepaid,1\n41,199,35,2,prepaid,1\n37,669,51,1,postpaid,1\n62,639,23,1,prepaid,0\n26,949,36,4,prepaid,1\n48,869,33,0,prepaid,0\n17,869,30,1,prepaid,0\n65,1119,1,1,postpaid,1\n27,299,35,0,postpaid,0\n46,1009,42,1,postpaid,1\n66,719,15,2,postpaid,0\n17,579,32,0,postpaid,0\n26,1009,22,1,prepaid,1\n59,1189,21,1,postpaid,0\n45,259,26,1,postpaid,1\n7,759,32,0,prepaid,1\n3,1029,32,1,postpaid,0\n36,769,17,0,postpaid,0\n60,199,30,1,postpaid,0\n50,1159,57,1,prepaid,1\n28,1039,51,1,prepaid,1\n55,959,28,0,prepaid,0\n33,1029,8,0,prepaid,1\n32,1109,41,0,postpaid,0\n38,519,25,3,postpaid,0\n23,399,44,0,postpaid,1\n1,959,58,0,prepaid,1\n20,749,44,0,prepaid,1\n54,1149,26,1,postpaid,0\n49,199,16,1,postpaid,0\n41,419,57,1,prepaid,0\n71,189,55,3,postpaid,0\n26,809,13,2,prepaid,1\n43,449,4,2,prepaid,0\n58,1159,29,0,prepaid,0\n48,389,21,0,prepaid,1\n18,839,52,1,prepaid,1\n54,929,28,1,prepaid,0\n26,1119,7,0,prepaid,0\n14,1019,8,1,prepaid,1\n67,409,16,1,postpaid,0\n20,639,59,0,postpaid,0\n45,319,2,3,prepaid,0\n8,1179,57,3,postpaid,1\n12,659,35,0,prepaid,0\n22,869,41,0,prepaid,1\n40,999,4,3,prepaid,1\n41,549,19,4,prepaid,1\n12,609,40,0,prepaid,0\n2,1019,28,1,postpaid,1\n69,549,2,1,postpaid,0\n16,1049,38,0,postpaid,0\n49,1179,46,1,prepaid,1\n67,219,25,1,postpaid,0\n57,1149,21,1,prepaid,0\n47,519,48,3,prepaid,0\n33,549,27,1,postpaid,1\n42,689,1,0,postpaid,0\n17,859,10,1,prepaid,1\n67,1019,30,0,postpaid,0\n13,399,10,4,prepaid,1\n28,929,36,1,prepaid,0\n50,519,3,1,prepaid,1\n47,609,7,1,prepaid,1\n1,159,43,1,prepaid,1\n58,539,27,1,postpaid,1\n43,279,17,0,prepaid,0\n70,1109,59,1,prepaid,0\n13,1089,45,0,prepaid,0\n57,649,16,0,prepaid,0\n29,479,43,1,prepaid,0\n65,1089,47,0,prepaid,0\n39,929,30,0,prepaid,0\n67,179,43,2,prepaid,0\n69,1029,38,1,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every k is judged on all rows, each row scored by a model that did not store it; best k: 1."
+    },
+    {
+     "test": 1,
+     "why": "Every k is judged on all rows, each row scored by a model that did not store it; best k: 7."
+    },
+    {
+     "test": 2,
+     "why": "Every k is judged on all rows, each row scored by a model that did not store it; best k: 7."
+    }
+   ],
+   "hints": {
+    "idea": "In 7.2 one validation split chose k. Cross-validation uses 5 validation folds, so the choice depends less on luck.",
+    "approach": "Inside the loop build a new Pipeline with this k and take cross_val_score(pipe, X, y, cv=5).mean().",
+    "outline": "best_k, best = None, -1; for k in [...]: m = ...; print; if m > best: best_k, best = k, m. print best k."
+   },
+   "tutorial": {
+    "steps": [
+     "Build X and y.",
+     "Loop over the k values.",
+     "Cross-validate a fresh Pipeline for each k and print the mean accuracy.",
+     "Keep the k with the highest mean (strictly higher replaces).",
+     "Print the best k."
+    ],
+    "why": "7 values of k times 5 folds is 35 fits. The scaler sits inside the Pipeline, so in every fold it learns the mean and std from that fold's training rows only. 11.2 does this loop for you with GridSearchCV."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"]\nbest_k, best = None, -1\nfor k in [1, 3, 5, 7, 9, 11, 15]:\n    pipe = Pipeline([(\"scale\", StandardScaler()), (\"knn\", KNeighborsClassifier(n_neighbors=k))])\n    m = cross_val_score(pipe, X, y, cv=5).mean()\n    print(f\"k = {k}: {m:.2f}\")\n    if m > best:\n        best_k, best = k, m\nprint(\"best k:\", best_k)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import cross_val_score\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"]\nfor k in [1, 3, 5, 7, 9, 11, 15]:\n    # cross-validate a scaled KNN with this k and print its mean accuracy\n    pass\n"
+   },
+   "mistake": {
+    "text": "Scaling X once with StandardScaler before the loop and cross-validating only the KNN.",
+    "why": "The scaler then learned from every row, the test folds included, which is a small leak (2.7). Keep the scaler inside the Pipeline."
+   }
+  },
+  {
+   "id": "ml-11-1-q9",
+   "display": "11.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Train and validation scores together",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed). Use X = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]] and y = churned.\nFor each depth in 1, 2, 3, 4, 6, 10 run r = cross_validate(DecisionTreeClassifier(max_depth=depth, random_state=0), X, y, cv=5, return_train_score=True). r[\"train_score\"] holds the accuracy on each fold's training rows and r[\"test_score\"] on its validation rows.\nPrint depth <d>: train <mean train> validation <mean validation> gap <train minus validation>, all with exactly 2 decimals.\nThen print best depth: <the depth with the highest mean validation accuracy> and overfits from depth: <the first depth whose gap is above 0.15>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n7,249,16,2,postpaid,1\n48,1119,38,1,prepaid,1\n31,559,39,0,postpaid,1\n16,1059,6,1,prepaid,1\n26,249,18,3,postpaid,0\n53,259,11,1,postpaid,0\n59,789,47,1,postpaid,0\n53,679,30,2,prepaid,0\n59,329,39,0,postpaid,0\n40,609,15,1,postpaid,0\n69,249,12,1,prepaid,0\n38,189,19,1,prepaid,0\n27,669,51,3,prepaid,1\n33,819,24,1,prepaid,1\n47,279,9,0,prepaid,0\n30,909,28,1,prepaid,0\n23,369,56,0,postpaid,0\n71,649,27,1,postpaid,0\n60,339,11,1,prepaid,0\n62,199,26,0,postpaid,0\n4,469,23,0,prepaid,1\n42,509,24,0,prepaid,0\n17,439,50,0,postpaid,0\n43,779,37,1,postpaid,1\n52,379,15,3,prepaid,1\n30,309,43,4,prepaid,1\n36,639,10,1,prepaid,0\n34,779,33,0,postpaid,0\n66,739,40,0,postpaid,0\n22,1139,37,1,prepaid,1\n50,269,42,2,prepaid,0\n27,449,21,1,prepaid,0\n35,329,7,1,prepaid,1\n13,979,60,1,prepaid,1\n21,219,50,0,prepaid,1\n58,1089,54,0,prepaid,0\n6,769,54,0,postpaid,1\n34,369,29,3,postpaid,1\n38,789,9,3,postpaid,1\n5,789,24,0,prepaid,1\n48,219,19,0,postpaid,0\n54,349,36,1,prepaid,0\n42,1059,3,2,postpaid,0\n20,769,13,0,postpaid,0\n62,989,42,1,prepaid,0\n44,339,9,1,prepaid,0\n17,359,19,0,prepaid,0\n25,649,58,1,prepaid,1\n52,619,45,1,prepaid,0\n28,949,49,2,postpaid,1\n64,1059,27,1,prepaid,1\n62,649,53,1,prepaid,0\n65,839,22,0,postpaid,0\n42,859,18,2,postpaid,0\n25,1039,9,1,prepaid,1\n26,629,31,1,prepaid,1\n41,969,55,0,prepaid,0\n41,339,60,2,postpaid,0\n28,1179,54,1,postpaid,1\n51,459,44,2,prepaid,0\n71,699,16,1,postpaid,0\n67,899,53,0,prepaid,0\n4,289,33,0,postpaid,0\n38,1139,28,0,postpaid,0\n7,279,16,0,postpaid,0\n40,1039,5,0,prepaid,0\n17,769,56,0,postpaid,1\n62,869,5,1,postpaid,1\n65,899,36,0,postpaid,0\n5,299,31,0,prepaid,0\n66,589,7,1,prepaid,0\n21,829,4,1,postpaid,1\n13,1009,45,1,postpaid,1\n45,1109,29,1,postpaid,0\n43,1129,2,0,postpaid,0\n31,449,9,0,prepaid,0\n51,469,38,0,prepaid,0\n35,909,29,3,prepaid,1\n61,359,10,1,postpaid,0\n43,989,11,0,prepaid,1\n44,759,40,1,prepaid,0\n9,299,58,0,postpaid,1\n44,219,7,0,postpaid,0\n11,879,51,1,prepaid,1\n31,249,31,1,postpaid,0\n42,809,55,0,postpaid,1\n39,459,7,2,prepaid,0\n47,659,9,4,prepaid,1\n18,579,36,1,postpaid,1\n6,789,54,0,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "depth 1: train 0.74 validation 0.73 gap 0.01\ndepth 2: train 0.83 validation 0.74 gap 0.08\ndepth 3: train 0.86 validation 0.70 gap 0.16\ndepth 4: train 0.91 validation 0.63 gap 0.27\ndepth 6: train 0.96 validation 0.61 gap 0.35\ndepth 10: train 1.00 validation 0.60 gap 0.40\nbest depth: 2\noverfits from depth: 3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n7,249,16,2,postpaid,1\n48,1119,38,1,prepaid,1\n31,559,39,0,postpaid,1\n16,1059,6,1,prepaid,1\n26,249,18,3,postpaid,0\n53,259,11,1,postpaid,0\n59,789,47,1,postpaid,0\n53,679,30,2,prepaid,0\n59,329,39,0,postpaid,0\n40,609,15,1,postpaid,0\n69,249,12,1,prepaid,0\n38,189,19,1,prepaid,0\n27,669,51,3,prepaid,1\n33,819,24,1,prepaid,1\n47,279,9,0,prepaid,0\n30,909,28,1,prepaid,0\n23,369,56,0,postpaid,0\n71,649,27,1,postpaid,0\n60,339,11,1,prepaid,0\n62,199,26,0,postpaid,0\n4,469,23,0,prepaid,1\n42,509,24,0,prepaid,0\n17,439,50,0,postpaid,0\n43,779,37,1,postpaid,1\n52,379,15,3,prepaid,1\n30,309,43,4,prepaid,1\n36,639,10,1,prepaid,0\n34,779,33,0,postpaid,0\n66,739,40,0,postpaid,0\n22,1139,37,1,prepaid,1\n50,269,42,2,prepaid,0\n27,449,21,1,prepaid,0\n35,329,7,1,prepaid,1\n13,979,60,1,prepaid,1\n21,219,50,0,prepaid,1\n58,1089,54,0,prepaid,0\n6,769,54,0,postpaid,1\n34,369,29,3,postpaid,1\n38,789,9,3,postpaid,1\n5,789,24,0,prepaid,1\n48,219,19,0,postpaid,0\n54,349,36,1,prepaid,0\n42,1059,3,2,postpaid,0\n20,769,13,0,postpaid,0\n62,989,42,1,prepaid,0\n44,339,9,1,prepaid,0\n17,359,19,0,prepaid,0\n25,649,58,1,prepaid,1\n52,619,45,1,prepaid,0\n28,949,49,2,postpaid,1\n64,1059,27,1,prepaid,1\n62,649,53,1,prepaid,0\n65,839,22,0,postpaid,0\n42,859,18,2,postpaid,0\n25,1039,9,1,prepaid,1\n26,629,31,1,prepaid,1\n41,969,55,0,prepaid,0\n41,339,60,2,postpaid,0\n28,1179,54,1,postpaid,1\n51,459,44,2,prepaid,0\n71,699,16,1,postpaid,0\n67,899,53,0,prepaid,0\n4,289,33,0,postpaid,0\n38,1139,28,0,postpaid,0\n7,279,16,0,postpaid,0\n40,1039,5,0,prepaid,0\n17,769,56,0,postpaid,1\n62,869,5,1,postpaid,1\n65,899,36,0,postpaid,0\n5,299,31,0,prepaid,0\n66,589,7,1,prepaid,0\n21,829,4,1,postpaid,1\n13,1009,45,1,postpaid,1\n45,1109,29,1,postpaid,0\n43,1129,2,0,postpaid,0\n31,449,9,0,prepaid,0\n51,469,38,0,prepaid,0\n35,909,29,3,prepaid,1\n61,359,10,1,postpaid,0\n43,989,11,0,prepaid,1\n44,759,40,1,prepaid,0\n9,299,58,0,postpaid,1\n44,219,7,0,postpaid,0\n11,879,51,1,prepaid,1\n31,249,31,1,postpaid,0\n42,809,55,0,postpaid,1\n39,459,7,2,prepaid,0\n47,659,9,4,prepaid,1\n18,579,36,1,postpaid,1\n6,789,54,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.70 validation 0.65 gap 0.05\ndepth 2: train 0.74 validation 0.57 gap 0.17\ndepth 3: train 0.82 validation 0.55 gap 0.27\ndepth 4: train 0.88 validation 0.53 gap 0.35\ndepth 6: train 0.97 validation 0.51 gap 0.46\ndepth 10: train 1.00 validation 0.52 gap 0.48\nbest depth: 1\noverfits from depth: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,669,2,2,postpaid,1\n72,629,13,1,prepaid,0\n56,859,34,1,prepaid,0\n30,569,40,1,prepaid,1\n14,209,15,3,postpaid,0\n3,739,27,0,prepaid,0\n44,899,36,0,prepaid,1\n54,159,1,1,postpaid,0\n69,349,19,1,postpaid,0\n55,429,32,0,prepaid,0\n22,829,60,0,prepaid,1\n69,539,28,2,prepaid,1\n44,169,13,2,prepaid,0\n38,539,23,3,postpaid,0\n19,899,57,1,prepaid,0\n55,249,18,2,postpaid,0\n51,409,23,0,prepaid,0\n40,809,5,1,postpaid,1\n64,839,27,0,postpaid,0\n59,1199,59,1,prepaid,0\n65,1169,46,0,postpaid,0\n41,789,34,1,postpaid,1\n70,619,28,2,postpaid,0\n58,1159,50,1,prepaid,0\n31,959,5,1,postpaid,0\n26,899,15,1,postpaid,1\n50,279,43,1,postpaid,0\n67,229,19,1,prepaid,0\n44,199,17,0,prepaid,0\n19,159,25,2,prepaid,1\n14,819,30,0,prepaid,1\n28,1089,60,2,prepaid,1\n8,519,7,1,postpaid,0\n43,1169,58,1,prepaid,0\n29,619,57,1,postpaid,0\n3,409,54,0,prepaid,0\n24,349,27,2,postpaid,1\n58,259,29,3,prepaid,1\n37,629,40,0,postpaid,0\n6,209,4,2,prepaid,1\n21,589,54,1,postpaid,0\n24,479,44,0,prepaid,1\n70,1009,1,0,prepaid,0\n32,869,26,1,prepaid,1\n63,499,25,0,postpaid,0\n64,699,3,1,prepaid,1\n35,679,43,0,prepaid,0\n62,269,41,0,prepaid,0\n64,1149,33,0,prepaid,0\n24,1189,23,1,prepaid,1\n10,739,40,1,prepaid,1\n44,669,20,1,prepaid,0\n66,559,56,2,prepaid,0\n17,909,17,1,postpaid,0\n28,559,17,1,postpaid,1\n35,799,55,2,prepaid,1\n25,639,58,1,prepaid,0\n23,699,11,1,prepaid,1\n67,169,14,1,prepaid,0\n45,1059,2,0,prepaid,0\n54,299,5,0,prepaid,0\n29,979,3,1,prepaid,1\n26,1189,14,1,prepaid,0\n10,179,38,0,prepaid,1\n54,499,27,4,postpaid,0\n48,1049,33,1,postpaid,0\n18,429,9,2,prepaid,1\n12,429,35,0,prepaid,1\n67,199,29,3,prepaid,1\n34,159,43,1,prepaid,0\n47,599,57,2,prepaid,1\n33,699,29,1,postpaid,0\n72,929,8,2,prepaid,0\n17,909,40,1,prepaid,1\n54,849,48,2,prepaid,1\n68,269,21,1,postpaid,0\n10,459,42,1,prepaid,1\n56,929,42,1,prepaid,0\n22,1179,41,4,prepaid,1\n28,519,18,0,postpaid,0\n64,1169,51,0,prepaid,1\n38,919,15,3,prepaid,1\n69,1049,44,2,postpaid,1\n67,669,7,0,postpaid,0\n72,319,20,1,prepaid,0\n31,499,38,1,prepaid,0\n63,189,9,1,prepaid,0\n35,219,10,1,prepaid,1\n60,1189,11,2,prepaid,0\n37,469,45,1,prepaid,0\n15,369,54,0,prepaid,1\n1,219,26,1,prepaid,1\n39,1109,19,0,prepaid,0\n61,149,10,2,postpaid,0\n46,379,13,1,postpaid,0\n29,979,35,2,prepaid,0\n51,379,40,0,prepaid,0\n10,869,31,4,postpaid,1\n39,869,15,2,postpaid,1\n30,609,23,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.68 validation 0.62 gap 0.06\ndepth 2: train 0.78 validation 0.70 gap 0.08\ndepth 3: train 0.83 validation 0.62 gap 0.21\ndepth 4: train 0.90 validation 0.60 gap 0.30\ndepth 6: train 0.96 validation 0.60 gap 0.36\ndepth 10: train 1.00 validation 0.60 gap 0.40\nbest depth: 2\noverfits from depth: 3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n46,979,31,0,postpaid,0\n52,479,57,5,prepaid,0\n38,469,30,1,prepaid,1\n12,869,34,1,prepaid,1\n41,959,38,0,prepaid,1\n47,579,11,1,prepaid,1\n57,829,1,1,prepaid,1\n33,299,60,2,postpaid,0\n27,619,37,0,prepaid,0\n64,539,53,0,postpaid,0\n21,1169,54,0,postpaid,0\n71,899,26,1,prepaid,0\n44,249,22,2,prepaid,0\n26,1189,11,1,prepaid,1\n24,269,24,1,prepaid,1\n48,659,26,0,postpaid,0\n60,509,50,1,postpaid,0\n5,1169,19,1,prepaid,1\n11,359,37,0,prepaid,1\n56,609,36,1,prepaid,0\n72,439,23,2,prepaid,0\n23,1129,7,1,prepaid,1\n50,819,2,2,postpaid,0\n67,639,42,2,prepaid,1\n46,699,47,1,prepaid,0\n5,989,8,1,postpaid,0\n40,249,56,0,postpaid,0\n33,1019,57,1,postpaid,1\n52,809,30,0,prepaid,0\n47,1149,36,0,postpaid,0\n61,1089,16,2,prepaid,1\n47,1159,56,1,postpaid,0\n45,179,33,1,postpaid,0\n32,319,8,0,postpaid,0\n25,459,5,0,prepaid,1\n41,969,34,1,prepaid,1\n34,809,55,0,prepaid,0\n1,689,36,1,prepaid,1\n49,599,49,0,prepaid,0\n47,999,47,0,prepaid,0\n38,829,26,1,prepaid,0\n29,329,23,1,postpaid,0\n50,549,47,1,prepaid,1\n57,199,58,0,prepaid,0\n41,379,10,1,prepaid,1\n70,339,11,2,prepaid,0\n21,889,51,0,prepaid,0\n29,339,37,0,prepaid,1\n24,1119,21,2,prepaid,1\n8,249,55,3,postpaid,1\n71,609,33,3,prepaid,0\n43,659,24,2,postpaid,1\n18,879,48,1,prepaid,1\n20,769,48,1,prepaid,1\n46,209,60,3,prepaid,1\n48,319,8,1,postpaid,0\n71,529,59,0,prepaid,0\n45,1129,17,0,prepaid,0\n30,1089,4,3,postpaid,1\n23,969,8,0,postpaid,0\n21,569,20,2,prepaid,1\n65,1169,9,2,prepaid,1\n17,469,30,1,prepaid,1\n14,979,43,1,prepaid,1\n51,459,20,2,postpaid,1\n13,359,29,1,prepaid,0\n26,289,20,1,prepaid,0\n34,449,55,2,postpaid,1\n5,549,27,0,postpaid,0\n35,589,12,1,postpaid,1\n18,229,57,1,prepaid,1\n70,1029,2,1,prepaid,0\n11,259,54,0,postpaid,0\n21,939,59,0,prepaid,0\n26,339,54,0,prepaid,0\n44,749,59,0,prepaid,1\n61,1109,25,0,prepaid,0\n8,679,28,2,prepaid,1\n64,409,46,2,prepaid,0\n37,229,9,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.69 validation 0.58 gap 0.11\ndepth 2: train 0.76 validation 0.67 gap 0.08\ndepth 3: train 0.82 validation 0.68 gap 0.14\ndepth 4: train 0.86 validation 0.62 gap 0.24\ndepth 6: train 0.93 validation 0.62 gap 0.31\ndepth 10: train 1.00 validation 0.62 gap 0.38\nbest depth: 3\noverfits from depth: 4",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n66,369,17,1,prepaid,0\n63,649,39,0,postpaid,0\n57,859,20,0,postpaid,0\n27,709,21,4,prepaid,1\n37,599,1,2,prepaid,0\n49,419,2,0,postpaid,0\n69,769,22,1,postpaid,0\n65,929,50,1,prepaid,0\n71,919,9,1,prepaid,0\n54,589,36,3,postpaid,1\n8,669,29,3,postpaid,1\n47,539,19,1,prepaid,1\n19,959,23,2,prepaid,1\n49,1019,16,0,postpaid,0\n37,1039,27,0,postpaid,0\n64,919,30,1,postpaid,0\n11,1189,4,0,prepaid,1\n51,619,37,1,postpaid,1\n68,889,26,0,postpaid,0\n48,319,56,1,postpaid,0\n56,169,44,1,prepaid,1\n21,539,47,1,postpaid,0\n33,279,32,0,prepaid,0\n66,359,44,2,postpaid,0\n23,949,33,2,postpaid,1\n51,1049,4,3,prepaid,1\n47,589,18,1,prepaid,1\n52,1059,44,2,postpaid,1\n55,969,32,1,prepaid,0\n56,949,11,4,prepaid,1\n17,509,28,0,postpaid,0\n47,1019,58,0,postpaid,0\n15,1009,43,1,postpaid,1\n55,219,49,2,prepaid,0\n59,539,40,1,postpaid,0\n51,1149,39,1,postpaid,0\n25,879,4,0,prepaid,1\n65,289,56,1,prepaid,0\n69,999,53,0,postpaid,0\n2,1119,31,0,postpaid,1\n65,309,37,1,prepaid,0\n9,809,35,2,prepaid,0\n18,169,37,1,prepaid,1\n62,809,45,0,prepaid,0\n1,919,12,0,prepaid,1\n52,1029,16,0,prepaid,1\n64,1119,17,0,prepaid,0\n10,939,34,1,postpaid,1\n41,1089,21,1,postpaid,1\n21,529,43,1,postpaid,0\n38,649,9,1,prepaid,0\n16,1169,40,0,prepaid,1\n67,919,60,0,prepaid,0\n43,1029,39,1,postpaid,0\n40,899,28,1,postpaid,1\n35,439,27,1,prepaid,1\n26,759,23,3,prepaid,1\n13,379,32,0,prepaid,0\n13,929,29,0,prepaid,1\n39,979,16,2,postpaid,1\n13,699,8,1,postpaid,0\n61,239,51,1,prepaid,0\n55,819,59,1,prepaid,0\n18,719,53,4,prepaid,1\n30,1149,8,1,postpaid,1\n49,769,3,0,postpaid,0\n11,1079,56,2,prepaid,1\n35,279,7,2,prepaid,0\n29,539,53,0,prepaid,1\n42,539,48,0,postpaid,1\n7,809,2,2,postpaid,1\n4,419,14,2,postpaid,1\n34,839,25,0,prepaid,1\n63,199,22,2,postpaid,1\n49,829,14,0,postpaid,0\n24,299,5,1,prepaid,0\n3,659,31,1,postpaid,1\n72,939,13,1,prepaid,0\n9,329,20,0,prepaid,0\n43,1039,22,0,prepaid,1\n13,1049,44,0,postpaid,1\n60,1199,52,0,prepaid,1\n25,1019,27,1,postpaid,1\n5,649,19,2,prepaid,1\n67,319,34,1,prepaid,0\n52,159,10,1,postpaid,0\n25,1189,24,0,prepaid,0\n15,579,28,1,postpaid,1\n22,149,48,0,postpaid,0\n14,519,26,2,postpaid,1\n35,1009,45,0,prepaid,1\n18,599,55,1,prepaid,1\n12,439,34,0,prepaid,0\n56,499,4,0,prepaid,0\n37,989,57,2,prepaid,1\n7,199,21,0,prepaid,1\n47,669,3,1,prepaid,0\n68,1169,28,1,postpaid,0\n21,229,10,2,postpaid,1\n52,819,35,0,prepaid,0\n58,539,56,0,postpaid,0\n31,349,47,0,prepaid,0\n29,269,49,0,prepaid,0\n34,1109,22,0,prepaid,1\n5,829,24,0,postpaid,0\n27,599,38,0,prepaid,0\n9,919,46,0,postpaid,1\n33,379,32,1,postpaid,0\n31,1029,16,0,prepaid,0\n25,259,54,3,postpaid,1\n2,1009,41,0,prepaid,1\n68,269,36,0,prepaid,0\n24,509,24,1,postpaid,0\n9,539,42,1,postpaid,1\n4,1179,46,0,postpaid,1\n49,319,52,0,prepaid,0\n60,209,49,4,prepaid,1\n19,1069,11,0,prepaid,1\n67,1039,57,1,prepaid,0\n6,309,56,2,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.62 validation 0.56 gap 0.06\ndepth 2: train 0.70 validation 0.61 gap 0.09\ndepth 3: train 0.76 validation 0.59 gap 0.17\ndepth 4: train 0.79 validation 0.62 gap 0.17\ndepth 6: train 0.88 validation 0.55 gap 0.32\ndepth 10: train 0.99 validation 0.56 gap 0.42\nbest depth: 4\noverfits from depth: 3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n24,1119,58,1,postpaid,1\n50,889,46,0,postpaid,0\n8,1079,51,0,prepaid,0\n17,359,38,1,prepaid,1\n44,259,1,1,prepaid,1\n12,189,30,0,postpaid,0\n32,589,57,1,prepaid,1\n7,789,39,2,prepaid,1\n32,949,8,1,prepaid,1\n15,1099,50,0,postpaid,1\n23,709,32,0,postpaid,0\n22,1069,40,1,postpaid,1\n55,1139,18,1,postpaid,0\n35,1139,15,1,postpaid,1\n57,519,44,4,prepaid,1\n21,859,15,1,postpaid,1\n71,689,36,2,prepaid,0\n56,349,3,1,postpaid,0\n52,249,57,3,prepaid,1\n42,659,4,1,prepaid,0\n60,699,28,1,prepaid,0\n24,1029,23,5,prepaid,1\n2,399,48,1,postpaid,0\n2,399,40,0,postpaid,0\n53,429,12,0,postpaid,0\n33,779,30,2,prepaid,0\n4,369,13,1,prepaid,0\n51,729,5,1,prepaid,1\n62,899,42,0,postpaid,0\n42,839,17,1,prepaid,0\n47,729,9,3,postpaid,1\n16,969,1,0,prepaid,1\n41,439,45,0,prepaid,0\n10,639,45,1,prepaid,0\n44,719,6,0,postpaid,1\n19,379,43,0,postpaid,1\n6,1089,21,0,prepaid,1\n26,599,14,1,postpaid,1\n43,919,35,2,postpaid,0\n35,539,55,1,prepaid,1\n57,559,17,1,prepaid,0\n61,199,45,4,prepaid,1\n63,929,39,0,postpaid,0\n63,599,4,1,prepaid,0\n20,699,10,0,postpaid,0\n30,359,34,0,prepaid,1\n70,819,15,0,postpaid,0\n47,669,41,2,postpaid,0\n8,309,6,1,prepaid,1\n69,299,26,2,postpaid,0\n8,659,39,0,prepaid,1\n70,629,43,2,prepaid,0\n32,179,42,0,prepaid,1\n8,659,41,0,prepaid,0\n64,1059,60,0,prepaid,0\n42,849,48,0,prepaid,1\n32,379,3,1,postpaid,0\n40,659,35,0,postpaid,1\n43,519,22,1,prepaid,1\n49,659,28,1,prepaid,0\n2,349,39,0,prepaid,0\n9,679,37,1,prepaid,0\n30,439,60,1,postpaid,0\n30,849,39,1,postpaid,0\n13,709,5,1,prepaid,1\n50,969,38,0,prepaid,0\n54,169,39,0,prepaid,1\n43,339,2,0,prepaid,0\n32,319,40,0,postpaid,0\n15,1139,39,0,prepaid,1\n70,1039,16,2,prepaid,1\n40,999,12,1,prepaid,0\n24,169,53,2,postpaid,0\n27,289,20,1,prepaid,0\n11,169,7,0,postpaid,0\n32,489,55,1,postpaid,1\n67,729,47,1,postpaid,0\n47,769,45,0,postpaid,0\n61,899,38,1,postpaid,1\n60,1159,56,0,prepaid,0\n37,339,13,0,prepaid,0\n64,569,20,0,postpaid,0\n37,289,51,2,postpaid,0\n14,579,16,2,postpaid,1\n62,919,44,0,postpaid,0\n45,849,38,1,prepaid,1\n49,459,21,2,prepaid,0\n1,1149,56,2,prepaid,1\n1,519,46,0,postpaid,1\n44,539,20,2,prepaid,0\n49,989,15,0,prepaid,0\n40,219,5,1,prepaid,0\n41,359,9,1,prepaid,0\n66,659,40,2,postpaid,0\n64,319,53,2,prepaid,0\n9,899,18,2,postpaid,1\n12,1009,40,2,prepaid,1\n20,659,2,1,postpaid,0\n60,1129,47,1,prepaid,1\n15,799,44,0,prepaid,0\n19,169,11,1,prepaid,1\n67,859,10,1,prepaid,0\n35,1019,23,1,prepaid,1\n45,909,54,3,postpaid,1\n50,249,37,1,postpaid,0\n63,629,45,0,prepaid,0\n30,709,57,0,postpaid,1\n23,499,19,4,prepaid,1\n64,159,28,0,postpaid,0\n35,989,45,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.74 validation 0.64 gap 0.10\ndepth 2: train 0.82 validation 0.71 gap 0.11\ndepth 3: train 0.86 validation 0.72 gap 0.14\ndepth 4: train 0.90 validation 0.72 gap 0.18\ndepth 6: train 0.95 validation 0.74 gap 0.21\ndepth 10: train 0.99 validation 0.71 gap 0.29\nbest depth: 6\noverfits from depth: 4",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n57,279,32,1,postpaid,0\n41,759,34,1,prepaid,1\n40,419,29,0,prepaid,1\n12,969,22,0,prepaid,1\n64,749,5,2,postpaid,0\n33,809,49,2,prepaid,1\n35,1089,59,0,postpaid,0\n35,789,25,1,prepaid,1\n43,1009,11,3,postpaid,1\n11,1189,47,0,prepaid,1\n18,909,44,1,prepaid,1\n62,1039,22,1,postpaid,0\n10,549,19,1,prepaid,0\n14,1109,59,0,postpaid,0\n7,899,54,1,postpaid,1\n13,829,47,1,prepaid,1\n71,869,13,0,prepaid,0\n32,499,26,0,prepaid,0\n31,519,10,0,prepaid,0\n21,659,59,2,postpaid,1\n8,469,15,1,prepaid,0\n8,179,39,0,prepaid,0\n8,1119,18,4,prepaid,1\n16,309,56,0,prepaid,0\n35,779,29,0,prepaid,0\n60,279,34,2,postpaid,0\n50,619,12,5,prepaid,1\n36,1099,47,0,prepaid,0\n35,1029,43,0,prepaid,1\n55,479,24,1,postpaid,0\n6,239,9,0,prepaid,0\n29,879,16,0,prepaid,1\n32,229,12,0,postpaid,0\n27,1119,54,2,postpaid,1\n22,629,47,0,postpaid,0\n41,449,47,1,prepaid,0\n38,299,13,1,prepaid,0\n56,1079,48,2,prepaid,0\n38,739,46,0,prepaid,0\n59,959,55,4,prepaid,1\n45,799,8,1,postpaid,0\n46,969,23,1,postpaid,0\n62,349,58,0,postpaid,0\n72,529,39,2,prepaid,0\n8,1189,23,0,prepaid,1\n50,559,18,1,prepaid,0\n35,359,1,0,postpaid,0\n10,429,4,1,postpaid,1\n9,689,1,0,postpaid,1\n25,309,14,0,prepaid,0\n23,519,10,0,prepaid,0\n70,529,22,2,postpaid,0\n13,789,56,1,postpaid,1\n32,339,59,1,prepaid,0\n56,1059,59,0,prepaid,0\n7,759,19,0,prepaid,1\n29,349,41,0,prepaid,0\n69,639,53,1,postpaid,0\n43,579,39,2,postpaid,1\n22,839,37,1,prepaid,0\n5,319,48,2,postpaid,1\n28,849,53,1,prepaid,0\n69,959,12,1,postpaid,0\n63,289,44,1,postpaid,0\n72,979,39,0,prepaid,0\n43,559,1,1,prepaid,0\n4,319,10,2,postpaid,1\n30,859,52,1,prepaid,1\n20,659,30,1,prepaid,0\n55,469,4,1,postpaid,0\n59,699,34,1,prepaid,0\n20,969,9,0,prepaid,0\n69,949,21,2,postpaid,0\n13,1149,37,0,prepaid,1\n9,1139,7,1,postpaid,1\n54,759,31,1,prepaid,0\n27,389,4,0,prepaid,0\n24,589,14,0,prepaid,1\n71,729,41,1,postpaid,0\n53,439,59,0,postpaid,0\n51,969,17,0,prepaid,1\n72,689,43,0,prepaid,0\n28,1109,36,0,postpaid,0\n52,249,40,1,prepaid,0\n15,1199,5,1,prepaid,1\n35,719,57,1,postpaid,0\n46,609,33,1,postpaid,0\n37,699,36,0,prepaid,0\n30,999,48,0,postpaid,0\n28,709,52,0,prepaid,0\n32,639,13,1,prepaid,1\n52,879,1,0,prepaid,0\n10,309,44,0,postpaid,0\n59,1199,37,0,postpaid,0\n69,979,8,0,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Deeper trees fit their training rows better and better, but the validation score stops rising and the gap grows: 0.35, depth 10: train 1.00 validation 0.60 gap 0.40, best depth: 2, overfits from depth: 3."
+    },
+    {
+     "test": 1,
+     "why": "Deeper trees fit their training rows better and better, but the validation score stops rising and the gap grows: 0.46, depth 10: train 1.00 validation 0.52 gap 0.48, best depth: 1, overfits from depth: 2."
+    },
+    {
+     "test": 2,
+     "why": "Deeper trees fit their training rows better and better, but the validation score stops rising and the gap grows: 0.36, depth 10: train 1.00 validation 0.60 gap 0.40, best depth: 2, overfits from depth: 3."
+    }
+   ],
+   "hints": {
+    "idea": "cross_validate is cross_val_score with more output: with return_train_score=True it also scores each fold's training rows, so you see over-fitting fold by fold (1.5).",
+    "approach": "r = cross_validate(...); tr = r[\"train_score\"].mean(); va = r[\"test_score\"].mean().",
+    "outline": "loop depths; print; keep the best validation (strict >); keep the first depth with tr - va > 0.15."
+   },
+   "tutorial": {
+    "steps": [
+     "Build X and y.",
+     "Loop over the depths and run cross_validate with return_train_score=True.",
+     "Print the mean train score, the mean validation score and the gap.",
+     "Keep the depth with the best validation score.",
+     "Keep the first depth whose gap is above 0.15, and print both."
+    ],
+    "why": "The key is test_score even though these are validation folds: scikit-learn calls the left-out part of each fold the test part. Train score near 1 with a big gap is over-fitting; both low is under-fitting."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import cross_validate\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]]\ny = churn[\"churned\"]\nbest_d, best, overfit = None, -1, None\nfor depth in [1, 2, 3, 4, 6, 10]:\n    tree = DecisionTreeClassifier(max_depth=depth, random_state=0)\n    r = cross_validate(tree, X, y, cv=5, return_train_score=True)\n    tr = r[\"train_score\"].mean()\n    va = r[\"test_score\"].mean()\n    print(f\"depth {depth}: train {tr:.2f} validation {va:.2f} gap {tr - va:.2f}\")\n    if va > best:\n        best_d, best = depth, va\n    if overfit is None and tr - va > 0.15:\n        overfit = depth\nprint(\"best depth:\", best_d)\nprint(\"overfits from depth:\", overfit)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import cross_validate\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]]\ny = churn[\"churned\"]\nfor depth in [1, 2, 3, 4, 6, 10]:\n    # cross_validate a tree of this depth with return_train_score=True\n    pass\n"
+   },
+   "mistake": {
+    "text": "Looking for the validation scores under r[\"validation_score\"].",
+    "why": "cross_validate names them test_score (and train_score). There is no validation_score key."
+   }
+  },
+  {
+   "id": "ml-11-1-q10",
+   "display": "11.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Choose k by cross-validation, test once",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X = area_sqft, bedrooms, age_years and locality; y = price_lakh. Split once with train_test_split(X, y, test_size=0.2, random_state=42).\nThe model is a Pipeline of (\"prep\", a ColumnTransformer with (\"num\", StandardScaler(), the three number columns) and (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"])) and (\"knn\", KNeighborsRegressor(n_neighbors=k)).\nOn the training rows only, for k in 1, 3, 5, 9, 15, get cross_val_score(model, X_train, y_train, cv=KFold(n_splits=5, shuffle=True, random_state=0), scoring=\"neg_mean_absolute_error\") and print k = <k>: CV MAE <mae>.\nPrint best k: <k with the lowest CV MAE>. Fit that model on all the training rows and print test MAE: <MAE on the test rows>. MAEs with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,4,18,Station Road,99.0\n1410,3,3,Mango Garden,92.0\n1250,2,1,Lake View,83.1\n1300,3,17,Station Road,74.1\n1500,3,25,Kaveri Nagar,93.0\n960,2,8,Station Road,57.3\n1870,4,22,Station Road,97.1\n1530,3,19,Lake View,94.3\n620,1,17,Station Road,26.2\n860,2,20,Kaveri Nagar,59.5\n1550,3,24,Mango Garden,86.4\n1880,4,9,Lake View,118.5\n1990,4,3,Station Road,123.4\n580,1,0,Mango Garden,38.3\n770,1,18,Kaveri Nagar,49.8\n1820,4,12,Station Road,105.7\n1650,3,5,Mango Garden,100.9\n600,1,25,Kaveri Nagar,38.2\n1730,3,12,Mango Garden,100.4\n760,2,14,Lake View,50.8\n920,2,5,Kaveri Nagar,70.9\n1680,3,14,Station Road,91.8\n1840,3,18,Lake View,115.4\n1320,2,19,Station Road,68.1\n1860,4,8,Lake View,119.7\n1100,2,18,Mango Garden,59.9\n1990,4,9,Station Road,120.1\n1930,4,12,Station Road,105.5\n1110,2,5,Kaveri Nagar,80.3\n830,2,11,Mango Garden,44.0\n1880,4,5,Station Road,110.9\n1260,3,19,Station Road,66.8\n590,1,12,Station Road,26.8\n1820,3,24,Lake View,104.9\n1500,3,23,Kaveri Nagar,101.2\n1590,3,15,Kaveri Nagar,100.1\n1980,4,13,Station Road,111.8\n1720,3,15,Kaveri Nagar,118.3\n1490,3,6,Kaveri Nagar,104.1\n1650,3,12,Kaveri Nagar,100.2\n1990,4,4,Station Road,116.5\n980,2,25,Lake View,59.5\n1120,2,7,Kaveri Nagar,77.8\n1970,4,3,Lake View,128.1\n1460,2,9,Lake View,94.2\n820,2,23,Station Road,33.6\n1310,3,10,Station Road,82.0\n800,2,17,Station Road,45.7\n570,1,17,Kaveri Nagar,35.0\n1640,3,15,Mango Garden,98.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "k = 1: CV MAE 8.40\nk = 3: CV MAE 6.74\nk = 5: CV MAE 7.27\nk = 9: CV MAE 8.29\nk = 15: CV MAE 11.25\nbest k: 3\ntest MAE: 10.44",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,4,18,Station Road,99.0\n1410,3,3,Mango Garden,92.0\n1250,2,1,Lake View,83.1\n1300,3,17,Station Road,74.1\n1500,3,25,Kaveri Nagar,93.0\n960,2,8,Station Road,57.3\n1870,4,22,Station Road,97.1\n1530,3,19,Lake View,94.3\n620,1,17,Station Road,26.2\n860,2,20,Kaveri Nagar,59.5\n1550,3,24,Mango Garden,86.4\n1880,4,9,Lake View,118.5\n1990,4,3,Station Road,123.4\n580,1,0,Mango Garden,38.3\n770,1,18,Kaveri Nagar,49.8\n1820,4,12,Station Road,105.7\n1650,3,5,Mango Garden,100.9\n600,1,25,Kaveri Nagar,38.2\n1730,3,12,Mango Garden,100.4\n760,2,14,Lake View,50.8\n920,2,5,Kaveri Nagar,70.9\n1680,3,14,Station Road,91.8\n1840,3,18,Lake View,115.4\n1320,2,19,Station Road,68.1\n1860,4,8,Lake View,119.7\n1100,2,18,Mango Garden,59.9\n1990,4,9,Station Road,120.1\n1930,4,12,Station Road,105.5\n1110,2,5,Kaveri Nagar,80.3\n830,2,11,Mango Garden,44.0\n1880,4,5,Station Road,110.9\n1260,3,19,Station Road,66.8\n590,1,12,Station Road,26.8\n1820,3,24,Lake View,104.9\n1500,3,23,Kaveri Nagar,101.2\n1590,3,15,Kaveri Nagar,100.1\n1980,4,13,Station Road,111.8\n1720,3,15,Kaveri Nagar,118.3\n1490,3,6,Kaveri Nagar,104.1\n1650,3,12,Kaveri Nagar,100.2\n1990,4,4,Station Road,116.5\n980,2,25,Lake View,59.5\n1120,2,7,Kaveri Nagar,77.8\n1970,4,3,Lake View,128.1\n1460,2,9,Lake View,94.2\n820,2,23,Station Road,33.6\n1310,3,10,Station Road,82.0\n800,2,17,Station Road,45.7\n570,1,17,Kaveri Nagar,35.0\n1640,3,15,Mango Garden,98.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: CV MAE 9.37\nk = 3: CV MAE 8.51\nk = 5: CV MAE 7.83\nk = 9: CV MAE 8.53\nk = 15: CV MAE 10.34\nbest k: 5\ntest MAE: 8.59",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,22,Lake View,37.6\n1180,2,20,Lake View,69.3\n1590,3,2,Lake View,100.6\n1620,3,13,Lake View,105.1\n740,2,17,Station Road,38.7\n830,2,4,Lake View,64.2\n1410,3,11,Mango Garden,90.2\n1110,2,2,Station Road,59.7\n770,1,0,Station Road,48.0\n1010,2,7,Mango Garden,59.4\n620,1,20,Kaveri Nagar,39.6\n1010,2,10,Station Road,50.9\n1960,4,23,Lake View,113.1\n720,2,0,Station Road,37.5\n930,2,4,Mango Garden,52.0\n1130,3,14,Kaveri Nagar,78.9\n750,2,18,Mango Garden,44.9\n1030,2,7,Lake View,72.3\n970,2,21,Lake View,60.0\n1560,3,9,Mango Garden,93.2\n1100,2,25,Kaveri Nagar,68.8\n1750,4,18,Station Road,96.1\n870,2,1,Station Road,51.9\n1630,3,25,Lake View,94.5\n1990,4,14,Kaveri Nagar,135.7\n700,1,3,Mango Garden,39.4\n1080,2,3,Lake View,80.0\n1330,3,13,Station Road,71.8\n1940,4,7,Station Road,115.3\n780,2,16,Lake View,45.9\n870,2,0,Mango Garden,52.2\n1340,3,14,Station Road,78.3\n930,2,24,Station Road,42.4\n1600,3,14,Kaveri Nagar,108.6\n1590,3,11,Mango Garden,94.6\n1210,2,4,Mango Garden,75.4\n800,2,8,Kaveri Nagar,53.4\n1300,3,8,Lake View,85.4\n630,1,21,Mango Garden,22.4\n680,1,19,Mango Garden,26.2\n1970,4,5,Mango Garden,117.0\n600,1,10,Station Road,29.3\n1120,2,19,Mango Garden,63.4\n1940,4,0,Mango Garden,118.7\n1900,4,24,Mango Garden,105.8\n1010,2,22,Mango Garden,48.1\n1920,4,5,Kaveri Nagar,128.2\n700,1,23,Mango Garden,32.3\n1070,2,8,Mango Garden,63.3\n1660,3,2,Lake View,107.2\n1680,3,8,Lake View,114.6\n1020,2,12,Station Road,53.6\n1370,3,16,Lake View,87.1\n1230,3,5,Lake View,89.9\n1260,2,4,Mango Garden,80.8\n1450,3,3,Station Road,73.0\n730,2,1,Mango Garden,53.2\n1500,3,13,Lake View,90.5\n750,1,7,Mango Garden,39.6\n1500,3,21,Kaveri Nagar,100.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: CV MAE 10.28\nk = 3: CV MAE 9.23\nk = 5: CV MAE 10.24\nk = 9: CV MAE 12.35\nk = 15: CV MAE 14.43\nbest k: 3\ntest MAE: 7.25",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,2,10,Kaveri Nagar,87.4\n890,1,23,Lake View,45.9\n920,2,22,Station Road,41.5\n1490,3,5,Lake View,101.9\n960,2,6,Mango Garden,59.7\n1310,3,23,Lake View,82.0\n1040,2,25,Lake View,60.2\n1810,3,3,Kaveri Nagar,130.9\n1980,4,23,Station Road,111.3\n1110,2,16,Kaveri Nagar,78.2\n2000,4,13,Lake View,125.8\n1500,3,19,Mango Garden,77.0\n980,2,21,Lake View,64.4\n1630,4,11,Lake View,109.4\n1780,3,20,Station Road,95.4\n960,2,16,Kaveri Nagar,67.0\n880,2,16,Kaveri Nagar,64.6\n1540,3,25,Lake View,95.5\n1750,3,11,Kaveri Nagar,110.8\n620,1,21,Kaveri Nagar,43.1\n790,2,5,Station Road,39.0\n890,1,4,Lake View,57.9\n1780,4,1,Station Road,115.8\n1590,3,6,Kaveri Nagar,110.9\n1120,2,24,Kaveri Nagar,79.5\n1400,3,12,Kaveri Nagar,98.1\n1430,3,10,Kaveri Nagar,100.6\n1560,3,8,Mango Garden,93.4\n1420,3,10,Station Road,75.8\n750,1,15,Lake View,43.7\n1470,3,16,Mango Garden,89.6\n1230,2,16,Kaveri Nagar,80.5\n950,2,15,Station Road,45.2\n1730,3,0,Kaveri Nagar,120.0\n1510,3,0,Kaveri Nagar,108.0\n590,1,23,Lake View,33.3\n1870,3,19,Mango Garden,106.2\n1890,4,6,Lake View,126.8\n1380,2,3,Kaveri Nagar,91.4\n690,1,11,Station Road,29.1\n1070,2,4,Station Road,56.5\n1200,2,18,Lake View,73.6\n1120,2,24,Lake View,68.1\n1410,2,21,Mango Garden,73.2\n1890,3,24,Lake View,107.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: CV MAE 11.87\nk = 3: CV MAE 8.30\nk = 5: CV MAE 8.98\nk = 9: CV MAE 8.58\nk = 15: CV MAE 10.06\nbest k: 3\ntest MAE: 11.10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,8,Station Road,51.3\n670,1,18,Station Road,23.8\n1860,4,10,Lake View,116.1\n960,2,18,Mango Garden,44.7\n580,1,7,Mango Garden,28.5\n1240,3,19,Kaveri Nagar,76.9\n920,2,11,Mango Garden,58.5\n640,1,8,Mango Garden,30.7\n560,1,4,Station Road,30.4\n1710,3,5,Kaveri Nagar,111.7\n1560,3,3,Lake View,101.0\n1300,3,15,Kaveri Nagar,90.9\n880,1,15,Kaveri Nagar,58.7\n1850,3,13,Lake View,115.3\n1690,3,6,Lake View,111.0\n1460,3,23,Kaveri Nagar,104.8\n1180,2,25,Mango Garden,68.3\n690,1,8,Kaveri Nagar,44.8\n1830,4,19,Mango Garden,112.0\n1520,3,10,Lake View,94.9\n1390,3,25,Kaveri Nagar,89.8\n660,2,8,Lake View,50.4\n1490,3,24,Station Road,75.8\n1710,3,8,Kaveri Nagar,108.3\n1450,3,15,Mango Garden,86.1\n1990,4,12,Station Road,109.3\n1800,3,17,Lake View,110.1\n710,1,25,Lake View,43.9\n1430,3,10,Lake View,94.7\n1400,2,2,Station Road,75.8\n1690,3,17,Lake View,109.8\n730,1,22,Station Road,23.3\n930,2,16,Station Road,49.5\n1820,4,1,Station Road,107.0\n1980,4,10,Lake View,123.3\n580,1,16,Lake View,39.0\n1940,4,2,Kaveri Nagar,130.4\n780,1,0,Mango Garden,49.3\n1560,3,10,Station Road,89.9\n1760,4,21,Lake View,108.2\n1920,4,20,Station Road,105.1\n1750,3,3,Kaveri Nagar,116.4\n1240,3,16,Mango Garden,74.5\n1640,3,21,Station Road,90.6\n1140,3,8,Mango Garden,69.5\n1810,3,17,Lake View,107.8\n1160,3,6,Kaveri Nagar,80.3\n1310,2,8,Lake View,86.2\n1720,3,12,Lake View,103.0\n1620,3,11,Mango Garden,91.4\n1720,4,5,Kaveri Nagar,124.3\n1790,4,0,Lake View,127.2\n1700,3,24,Station Road,89.8\n720,1,8,Kaveri Nagar,53.9\n1450,3,9,Mango Garden,87.0\n1940,4,19,Mango Garden,116.3\n800,2,7,Station Road,45.8\n1350,3,13,Station Road,72.6\n1040,2,5,Station Road,58.8\n1650,4,4,Mango Garden,102.7\n1300,3,18,Lake View,81.9\n1090,2,9,Lake View,72.3\n1890,4,9,Lake View,127.2\n1090,2,12,Kaveri Nagar,72.3\n1490,3,21,Mango Garden,74.7\n690,1,19,Mango Garden,32.9\n1970,4,2,Mango Garden,127.0\n1820,3,6,Kaveri Nagar,123.8\n1480,3,19,Lake View,89.9\n660,1,4,Kaveri Nagar,54.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: CV MAE 14.10\nk = 3: CV MAE 10.53\nk = 5: CV MAE 9.43\nk = 9: CV MAE 10.83\nk = 15: CV MAE 11.11\nbest k: 5\ntest MAE: 10.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,3,19,Kaveri Nagar,70.9\n1630,3,8,Kaveri Nagar,109.5\n1380,3,11,Kaveri Nagar,97.5\n1480,3,9,Kaveri Nagar,92.2\n1300,3,18,Station Road,65.8\n790,2,5,Station Road,39.2\n1960,4,5,Station Road,126.2\n880,2,10,Kaveri Nagar,69.8\n1680,3,20,Station Road,98.3\n1990,4,6,Kaveri Nagar,144.9\n1320,3,2,Station Road,90.1\n910,2,9,Station Road,50.3\n1150,2,19,Station Road,66.6\n1570,3,9,Kaveri Nagar,103.3\n890,2,16,Station Road,39.3\n1740,4,11,Lake View,120.3\n1400,3,21,Lake View,78.5\n1190,3,4,Station Road,67.6\n610,1,19,Station Road,26.6\n1010,2,25,Station Road,43.4\n1290,3,15,Station Road,88.2\n1080,2,7,Lake View,67.3\n710,1,18,Lake View,46.1\n1630,3,10,Station Road,99.3\n1160,2,24,Kaveri Nagar,80.4\n1410,3,19,Lake View,94.7\n780,2,6,Kaveri Nagar,65.1\n1570,3,9,Mango Garden,100.8\n1090,2,14,Station Road,34.8\n1810,4,3,Station Road,104.1\n1740,4,5,Mango Garden,112.8\n1930,4,19,Lake View,130.0\n1990,4,22,Kaveri Nagar,117.9\n970,2,18,Mango Garden,61.5\n1060,2,0,Kaveri Nagar,73.2\n720,1,9,Kaveri Nagar,53.8\n630,1,3,Kaveri Nagar,62.9\n790,1,10,Lake View,56.9\n1390,3,23,Lake View,73.9\n960,2,7,Station Road,70.5\n1060,2,1,Kaveri Nagar,68.1\n570,1,13,Station Road,31.0\n1440,3,5,Kaveri Nagar,90.9\n1830,4,9,Station Road,100.0\n1420,2,20,Mango Garden,88.3\n970,2,8,Lake View,73.2\n1370,3,16,Kaveri Nagar,89.0\n1330,2,21,Station Road,75.0\n1890,4,6,Lake View,130.7\n1130,3,10,Lake View,77.8\n840,1,3,Station Road,34.8\n1660,3,6,Station Road,87.0\n1420,3,14,Lake View,93.4\n1350,2,25,Kaveri Nagar,84.7\n1490,3,19,Mango Garden,81.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k = 1: CV MAE 9.35\nk = 3: CV MAE 8.06\nk = 5: CV MAE 8.73\nk = 9: CV MAE 9.00\nk = 15: CV MAE 10.69\nbest k: 3\ntest MAE: 7.75",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n800,2,3,Lake View,59.7\n1300,2,10,Station Road,59.9\n620,1,17,Station Road,23.6\n1830,4,17,Lake View,111.2\n1270,2,9,Lake View,77.6\n800,1,24,Station Road,34.1\n790,1,24,Station Road,30.7\n570,1,14,Lake View,39.4\n1540,3,8,Mango Garden,101.5\n1310,2,3,Lake View,83.2\n1100,2,3,Station Road,64.5\n1460,3,12,Kaveri Nagar,100.1\n1000,2,7,Kaveri Nagar,73.7\n1050,2,10,Mango Garden,59.4\n1560,3,10,Lake View,95.1\n1900,4,14,Station Road,110.7\n750,2,6,Station Road,41.3\n1190,2,7,Lake View,73.8\n1690,3,6,Lake View,115.2\n1940,4,9,Station Road,110.1\n790,2,8,Kaveri Nagar,61.8\n1530,3,24,Lake View,97.5\n640,1,5,Mango Garden,46.7\n730,2,24,Station Road,36.1\n770,2,10,Mango Garden,49.1\n1090,2,1,Kaveri Nagar,79.7\n770,2,3,Kaveri Nagar,67.1\n1560,3,18,Lake View,100.9\n1270,2,16,Lake View,80.6\n910,2,11,Kaveri Nagar,61.7\n1900,3,1,Station Road,110.1\n1640,3,6,Mango Garden,97.8\n1220,2,4,Kaveri Nagar,85.4\n1180,2,25,Kaveri Nagar,74.3\n880,2,0,Station Road,41.2\n760,2,10,Kaveri Nagar,55.4\n1470,3,14,Mango Garden,84.8\n640,1,18,Kaveri Nagar,46.2\n940,2,19,Kaveri Nagar,63.1\n820,2,24,Kaveri Nagar,57.3\n1960,4,2,Mango Garden,123.3\n1280,3,23,Lake View,77.5\n790,2,16,Kaveri Nagar,54.0\n1050,2,20,Lake View,60.9\n1820,3,3,Station Road,107.4\n550,1,0,Mango Garden,37.7\n1960,4,16,Mango Garden,125.5\n1930,4,8,Mango Garden,118.3\n1980,3,22,Kaveri Nagar,125.2\n1620,3,22,Station Road,87.9\n1050,2,9,Lake View,74.2\n1170,2,19,Mango Garden,60.2\n1710,3,14,Lake View,107.5\n590,1,9,Lake View,43.2\n1030,2,8,Kaveri Nagar,79.4\n1560,3,23,Kaveri Nagar,98.2\n1000,2,10,Mango Garden,54.8\n1880,3,22,Lake View,108.7\n620,1,7,Mango Garden,32.0\n900,1,8,Mango Garden,49.2\n1140,2,5,Kaveri Nagar,87.6\n1740,3,5,Kaveri Nagar,118.8\n990,2,25,Mango Garden,46.7\n820,1,21,Lake View,43.2\n1190,3,11,Mango Garden,69.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The test rows are not touched while k is chosen; they give one honest score at the end: , k = 3: CV MAE 6.74, k = 5: CV MAE 7.27, k = 9: CV MAE 8.29, k = 15: CV MAE 11.25, best k: 3, test MAE: 10.44."
+    },
+    {
+     "test": 1,
+     "why": "The test rows are not touched while k is chosen; they give one honest score at the end: 7, k = 3: CV MAE 8.51, k = 5: CV MAE 7.83, k = 9: CV MAE 8.53, k = 15: CV MAE 10.34, best k: 5, test MAE: 8.59."
+    },
+    {
+     "test": 2,
+     "why": "The test rows are not touched while k is chosen; they give one honest score at the end:  k = 3: CV MAE 9.23, k = 5: CV MAE 10.24, k = 9: CV MAE 12.35, k = 15: CV MAE 14.43, best k: 3, test MAE: 7.25."
+    }
+   ],
+   "hints": {
+    "idea": "Cross-validation on the training rows replaces the separate validation split of 1.4, and the test rows stay for one final check.",
+    "approach": "Write make(a) that returns a fresh Pipeline; keep cv = KFold(...) in a variable so every k meets the same folds.",
+    "outline": "for k in [1, 3, 5, 9, 15]: m = -cross_val_score(make(k), X_train, y_train, cv=cv, scoring=...).mean(); print; keep the lowest. final = make(best_k).fit(X_train, y_train); test MAE."
+   },
+   "tutorial": {
+    "steps": [
+     "Split once, 80/20, with random_state=42.",
+     "Make the folds once: cv = KFold(n_splits=5, shuffle=True, random_state=0).",
+     "For each k, cross-validate a fresh pipeline on the training rows and print the CV MAE.",
+     "Keep the k with the lowest CV MAE.",
+     "Fit that pipeline on all training rows and print the test MAE."
+    ],
+    "why": "Using the same folds for every k makes the comparison fair: every candidate meets the same rows. The OneHotEncoder sits in the pipeline with handle_unknown=\"ignore\", so a fold missing one locality does not break it."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.neighbors import KNeighborsRegressor\nfrom sklearn.metrics import mean_absolute_error\nfrom sklearn.model_selection import KFold, cross_val_score, train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\ncv = KFold(n_splits=5, shuffle=True, random_state=0)\n\n\ndef make(k):\n    prep = ColumnTransformer([\n        (\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]),\n        (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n    ])\n    return Pipeline([(\"prep\", prep), (\"knn\", KNeighborsRegressor(n_neighbors=k))])\n\n\nbest_k, best = None, float(\"inf\")\nfor k in [1, 3, 5, 9, 15]:\n    m = -cross_val_score(make(k), X_train, y_train, cv=cv, scoring=\"neg_mean_absolute_error\").mean()\n    print(f\"k = {k}: CV MAE {m:.2f}\")\n    if m < best:\n        best_k, best = k, m\nprint(\"best k:\", best_k)\nfinal = make(best_k).fit(X_train, y_train)\nprint(f\"test MAE: {mean_absolute_error(y_test, final.predict(X_test)):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.neighbors import KNeighborsRegressor\nfrom sklearn.metrics import mean_absolute_error\nfrom sklearn.model_selection import KFold, cross_val_score, train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\", \"locality\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)\ncv = KFold(n_splits=5, shuffle=True, random_state=0)\n# for each k: cross-validated MAE on the training rows; then fit the best one and score the test rows once\n"
+   },
+   "mistake": {
+    "text": "Cross-validating on all rows (X, y) and then reporting the test MAE.",
+    "why": "The test rows then helped choose k. Cross-validate on X_train only, so the test rows stay unseen until the end."
+   }
+  },
+  {
+   "id": "ml-11-1-q11",
+   "display": "Assignment 11.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Cross-validate two churn models",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 = left Sitara Telecom, 0 = stayed). Some rows are exact duplicates.\n1. Drop the duplicates. X = tenure_months, monthly_bill, data_gb, complaints and plan; y = churned. Print rows: <rows left> and churn share: <share of churned, 2 decimals>.\n2. prep = a ColumnTransformer with (\"num\", StandardScaler(), the four number columns) and (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]). Make two Pipelines of (\"prep\", prep) and (\"model\", ...): logistic with LogisticRegression() and knn with KNeighborsClassifier(n_neighbors=9). Build a fresh prep for each.\n3. With cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42), run cross_validate(pipe, X, y, cv=cv, scoring=[\"accuracy\", \"f1\"]) for each. Print <name>: accuracy <mean> f1 <mean> f1 std <std> (logistic first).\n4. Print better: <name> (the higher mean F1).\nNumbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n5,149,53,0,prepaid,1\n42,459,48,0,prepaid,0\n33,959,38,1,postpaid,1\n23,309,3,0,prepaid,0\n15,539,48,1,postpaid,1\n54,879,25,1,prepaid,1\n38,869,29,2,prepaid,1\n34,699,24,0,prepaid,0\n39,219,5,3,prepaid,1\n3,419,14,2,postpaid,1\n36,1119,35,1,postpaid,1\n2,179,5,1,postpaid,0\n49,1049,47,0,prepaid,1\n3,779,11,1,prepaid,1\n24,759,42,0,prepaid,0\n31,889,19,0,prepaid,1\n41,1049,34,0,prepaid,0\n33,959,38,1,postpaid,1\n42,1179,43,0,postpaid,0\n72,819,34,1,postpaid,0\n38,389,58,0,prepaid,0\n44,939,38,1,prepaid,1\n12,219,15,1,prepaid,1\n34,529,13,1,postpaid,0\n37,1099,33,0,prepaid,1\n53,539,16,2,postpaid,0\n6,189,19,1,prepaid,1\n13,599,55,0,prepaid,1\n3,709,1,0,postpaid,1\n41,689,56,1,prepaid,0\n65,819,42,2,prepaid,0\n18,659,42,1,prepaid,0\n49,199,56,1,prepaid,0\n21,1039,24,0,prepaid,1\n55,179,34,1,prepaid,0\n39,1109,53,1,postpaid,0\n18,419,30,2,prepaid,1\n9,479,49,1,postpaid,1\n40,619,41,0,postpaid,0\n25,499,19,1,prepaid,1\n5,969,57,0,postpaid,1\n56,299,36,1,prepaid,0\n16,329,32,1,prepaid,1\n49,669,30,2,postpaid,0\n56,179,14,2,prepaid,0\n36,389,9,0,prepaid,0\n59,399,10,1,prepaid,0\n2,179,5,1,postpaid,0\n64,1059,46,1,postpaid,0\n63,399,19,0,postpaid,0\n71,689,6,1,prepaid,0\n10,259,52,2,prepaid,1\n27,209,24,2,prepaid,1\n55,529,52,2,prepaid,1\n19,669,10,1,postpaid,0\n36,409,47,1,postpaid,1\n14,589,39,0,prepaid,0\n52,889,17,2,postpaid,0\n71,699,35,2,prepaid,0\n63,389,53,0,postpaid,0\n5,339,42,1,prepaid,1\n12,1159,37,1,prepaid,0\n39,549,16,1,prepaid,0\n42,289,23,0,postpaid,0\n41,779,34,2,postpaid,1\n12,1159,37,1,prepaid,0\n46,1029,35,0,postpaid,0\n29,949,55,1,prepaid,1\n8,709,35,0,prepaid,1\n71,259,7,0,postpaid,0\n34,429,39,0,prepaid,0\n10,159,4,0,prepaid,0\n2,409,51,0,postpaid,1\n4,1159,11,1,prepaid,1\n67,609,40,1,prepaid,0\n28,939,26,1,prepaid,1\n5,419,17,0,prepaid,0\n45,1139,8,1,postpaid,0\n19,369,22,2,prepaid,1\n72,339,46,1,prepaid,0\n57,1029,31,3,prepaid,1\n10,869,33,2,postpaid,1\n3,229,35,1,prepaid,1\n71,1049,7,3,prepaid,0\n24,639,19,3,prepaid,1\n52,609,22,2,postpaid,0\n24,1189,32,2,postpaid,1\n49,969,25,1,prepaid,0\n52,489,44,1,postpaid,1\n6,359,37,1,prepaid,1\n6,1089,18,1,postpaid,1\n6,329,13,0,prepaid,0\n51,429,5,0,prepaid,0\n34,649,49,0,prepaid,0\n23,589,31,0,prepaid,0\n5,419,17,0,prepaid,0\n42,149,51,0,prepaid,0\n26,239,25,0,postpaid,0\n11,189,60,0,prepaid,0\n44,559,31,1,prepaid,1\n69,459,5,2,prepaid,0\n44,919,57,0,prepaid,0\n63,999,15,0,prepaid,0\n69,829,34,0,prepaid,0\n3,579,39,1,postpaid,1\n70,799,14,0,prepaid,0\n37,779,56,2,postpaid,1\n9,1059,33,1,prepaid,1\n62,859,30,2,prepaid,1\n71,1109,53,0,prepaid,0\n59,569,50,0,prepaid,0\n66,989,54,1,prepaid,0\n59,289,13,2,postpaid,0\n41,849,37,1,prepaid,0\n3,709,1,0,postpaid,1\n44,969,55,1,postpaid,1\n31,569,57,0,prepaid,0\n14,949,58,1,prepaid,1\n48,359,44,1,prepaid,0\n65,789,8,1,postpaid,0\n40,1059,2,1,prepaid,1\n44,159,27,0,postpaid,0\n19,1179,2,2,prepaid,1\n3,769,42,0,prepaid,1\n40,279,48,0,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "rows: 120\nchurn share: 0.45\nlogistic: accuracy 0.80 f1 0.78 f1 std 0.11\nknn: accuracy 0.73 f1 0.69 f1 std 0.07\nbetter: logistic",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n5,149,53,0,prepaid,1\n42,459,48,0,prepaid,0\n33,959,38,1,postpaid,1\n23,309,3,0,prepaid,0\n15,539,48,1,postpaid,1\n54,879,25,1,prepaid,1\n38,869,29,2,prepaid,1\n34,699,24,0,prepaid,0\n39,219,5,3,prepaid,1\n3,419,14,2,postpaid,1\n36,1119,35,1,postpaid,1\n2,179,5,1,postpaid,0\n49,1049,47,0,prepaid,1\n3,779,11,1,prepaid,1\n24,759,42,0,prepaid,0\n31,889,19,0,prepaid,1\n41,1049,34,0,prepaid,0\n33,959,38,1,postpaid,1\n42,1179,43,0,postpaid,0\n72,819,34,1,postpaid,0\n38,389,58,0,prepaid,0\n44,939,38,1,prepaid,1\n12,219,15,1,prepaid,1\n34,529,13,1,postpaid,0\n37,1099,33,0,prepaid,1\n53,539,16,2,postpaid,0\n6,189,19,1,prepaid,1\n13,599,55,0,prepaid,1\n3,709,1,0,postpaid,1\n41,689,56,1,prepaid,0\n65,819,42,2,prepaid,0\n18,659,42,1,prepaid,0\n49,199,56,1,prepaid,0\n21,1039,24,0,prepaid,1\n55,179,34,1,prepaid,0\n39,1109,53,1,postpaid,0\n18,419,30,2,prepaid,1\n9,479,49,1,postpaid,1\n40,619,41,0,postpaid,0\n25,499,19,1,prepaid,1\n5,969,57,0,postpaid,1\n56,299,36,1,prepaid,0\n16,329,32,1,prepaid,1\n49,669,30,2,postpaid,0\n56,179,14,2,prepaid,0\n36,389,9,0,prepaid,0\n59,399,10,1,prepaid,0\n2,179,5,1,postpaid,0\n64,1059,46,1,postpaid,0\n63,399,19,0,postpaid,0\n71,689,6,1,prepaid,0\n10,259,52,2,prepaid,1\n27,209,24,2,prepaid,1\n55,529,52,2,prepaid,1\n19,669,10,1,postpaid,0\n36,409,47,1,postpaid,1\n14,589,39,0,prepaid,0\n52,889,17,2,postpaid,0\n71,699,35,2,prepaid,0\n63,389,53,0,postpaid,0\n5,339,42,1,prepaid,1\n12,1159,37,1,prepaid,0\n39,549,16,1,prepaid,0\n42,289,23,0,postpaid,0\n41,779,34,2,postpaid,1\n12,1159,37,1,prepaid,0\n46,1029,35,0,postpaid,0\n29,949,55,1,prepaid,1\n8,709,35,0,prepaid,1\n71,259,7,0,postpaid,0\n34,429,39,0,prepaid,0\n10,159,4,0,prepaid,0\n2,409,51,0,postpaid,1\n4,1159,11,1,prepaid,1\n67,609,40,1,prepaid,0\n28,939,26,1,prepaid,1\n5,419,17,0,prepaid,0\n45,1139,8,1,postpaid,0\n19,369,22,2,prepaid,1\n72,339,46,1,prepaid,0\n57,1029,31,3,prepaid,1\n10,869,33,2,postpaid,1\n3,229,35,1,prepaid,1\n71,1049,7,3,prepaid,0\n24,639,19,3,prepaid,1\n52,609,22,2,postpaid,0\n24,1189,32,2,postpaid,1\n49,969,25,1,prepaid,0\n52,489,44,1,postpaid,1\n6,359,37,1,prepaid,1\n6,1089,18,1,postpaid,1\n6,329,13,0,prepaid,0\n51,429,5,0,prepaid,0\n34,649,49,0,prepaid,0\n23,589,31,0,prepaid,0\n5,419,17,0,prepaid,0\n42,149,51,0,prepaid,0\n26,239,25,0,postpaid,0\n11,189,60,0,prepaid,0\n44,559,31,1,prepaid,1\n69,459,5,2,prepaid,0\n44,919,57,0,prepaid,0\n63,999,15,0,prepaid,0\n69,829,34,0,prepaid,0\n3,579,39,1,postpaid,1\n70,799,14,0,prepaid,0\n37,779,56,2,postpaid,1\n9,1059,33,1,prepaid,1\n62,859,30,2,prepaid,1\n71,1109,53,0,prepaid,0\n59,569,50,0,prepaid,0\n66,989,54,1,prepaid,0\n59,289,13,2,postpaid,0\n41,849,37,1,prepaid,0\n3,709,1,0,postpaid,1\n44,969,55,1,postpaid,1\n31,569,57,0,prepaid,0\n14,949,58,1,prepaid,1\n48,359,44,1,prepaid,0\n65,789,8,1,postpaid,0\n40,1059,2,1,prepaid,1\n44,159,27,0,postpaid,0\n19,1179,2,2,prepaid,1\n3,769,42,0,prepaid,1\n40,279,48,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 100\nchurn share: 0.50\nlogistic: accuracy 0.76 f1 0.77 f1 std 0.11\nknn: accuracy 0.68 f1 0.69 f1 std 0.10\nbetter: logistic",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n53,349,46,1,prepaid,0\n71,519,3,0,prepaid,0\n13,549,5,0,postpaid,0\n21,559,45,1,postpaid,1\n6,819,31,1,postpaid,0\n42,269,56,0,prepaid,0\n61,579,6,0,prepaid,1\n29,519,27,2,prepaid,1\n20,919,27,1,prepaid,1\n37,239,33,1,prepaid,0\n20,749,28,0,postpaid,0\n62,349,24,1,prepaid,0\n13,539,44,1,postpaid,0\n26,759,40,0,postpaid,1\n71,1019,37,0,prepaid,0\n18,1089,32,0,prepaid,1\n25,1079,30,0,prepaid,0\n48,439,38,0,prepaid,0\n54,1109,34,0,prepaid,0\n13,329,18,2,prepaid,1\n4,319,16,1,prepaid,1\n21,599,45,1,prepaid,1\n31,869,9,0,prepaid,0\n59,829,22,2,postpaid,0\n40,459,50,1,prepaid,1\n9,809,54,0,prepaid,1\n58,189,37,1,prepaid,1\n50,479,17,1,postpaid,1\n56,479,45,1,prepaid,0\n58,249,25,1,prepaid,1\n55,929,49,3,postpaid,1\n67,189,21,1,postpaid,0\n49,429,17,0,postpaid,0\n60,629,34,1,postpaid,0\n64,699,9,1,prepaid,0\n14,329,1,1,postpaid,1\n6,659,10,1,prepaid,1\n12,579,51,0,postpaid,0\n63,399,48,0,postpaid,0\n3,899,41,1,prepaid,1\n3,679,33,0,prepaid,0\n34,389,37,2,postpaid,0\n45,509,6,0,prepaid,0\n47,869,47,1,prepaid,1\n39,1059,34,2,postpaid,1\n14,1009,25,0,prepaid,1\n66,329,47,1,postpaid,0\n28,429,50,0,postpaid,0\n13,1189,60,2,prepaid,1\n69,839,18,0,prepaid,0\n12,399,17,1,postpaid,1\n50,259,54,1,prepaid,1\n48,939,2,0,prepaid,1\n27,959,49,0,prepaid,0\n32,799,37,0,prepaid,0\n30,429,53,2,postpaid,1\n11,509,10,2,prepaid,1\n45,659,46,3,prepaid,1\n70,469,24,2,postpaid,0\n35,1069,50,0,prepaid,1\n65,339,47,0,prepaid,0\n20,919,27,1,prepaid,1\n17,709,52,0,prepaid,1\n31,1009,5,1,postpaid,1\n30,789,60,2,prepaid,1\n2,369,38,0,postpaid,0\n15,1179,22,1,postpaid,1\n14,259,1,2,postpaid,1\n24,939,29,0,prepaid,1\n59,559,16,1,prepaid,0\n20,729,22,0,prepaid,1\n61,599,2,1,prepaid,0\n25,549,52,0,prepaid,1\n16,409,54,1,postpaid,1\n25,729,52,1,prepaid,1\n53,1179,17,0,postpaid,0\n20,949,15,0,prepaid,1\n68,259,58,1,postpaid,0\n64,879,22,1,prepaid,0\n3,569,40,1,postpaid,0\n62,579,59,0,prepaid,0\n45,1049,38,1,prepaid,0\n34,669,50,1,prepaid,0\n72,699,51,1,prepaid,0\n9,809,18,2,prepaid,1\n15,1179,22,1,postpaid,1\n6,159,6,0,prepaid,0\n22,329,35,1,postpaid,1\n22,659,17,0,prepaid,1\n39,719,11,0,prepaid,0\n2,369,38,0,postpaid,0\n29,849,24,0,postpaid,0\n37,869,23,0,prepaid,0\n64,699,9,1,prepaid,0\n16,1109,32,2,postpaid,1\n1,1149,6,0,prepaid,1\n27,769,32,0,postpaid,0\n9,799,2,0,postpaid,1\n7,649,14,0,prepaid,1\n19,499,47,1,prepaid,1\n43,909,33,1,prepaid,1\n38,959,48,0,prepaid,0\n26,779,25,0,postpaid,1\n14,859,21,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 140\nchurn share: 0.45\nlogistic: accuracy 0.73 f1 0.69 f1 std 0.07\nknn: accuracy 0.69 f1 0.65 f1 std 0.07\nbetter: logistic",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,739,6,1,prepaid,1\n38,489,13,0,postpaid,0\n72,1189,15,0,prepaid,0\n16,729,14,0,prepaid,1\n3,509,36,1,postpaid,1\n25,1049,11,0,postpaid,0\n38,179,19,2,postpaid,0\n9,209,2,1,prepaid,1\n59,829,13,4,postpaid,1\n31,1069,14,3,postpaid,1\n65,939,43,1,prepaid,0\n25,449,49,0,prepaid,0\n23,1119,19,0,prepaid,1\n58,659,60,0,prepaid,0\n24,809,43,1,prepaid,1\n24,459,32,0,prepaid,1\n56,679,32,2,prepaid,0\n26,399,32,0,postpaid,0\n41,849,29,0,prepaid,1\n52,209,46,1,prepaid,0\n13,749,28,1,prepaid,0\n41,1169,16,0,prepaid,1\n24,1169,14,1,prepaid,1\n28,269,32,2,postpaid,1\n45,1039,3,3,postpaid,1\n57,409,31,1,prepaid,1\n29,449,34,0,prepaid,1\n8,1049,27,1,prepaid,1\n59,469,18,2,prepaid,1\n3,349,60,0,prepaid,1\n39,1189,41,0,prepaid,0\n24,229,20,0,postpaid,0\n46,199,23,2,prepaid,0\n45,699,12,0,prepaid,0\n2,989,9,0,postpaid,1\n17,239,45,1,prepaid,0\n35,869,4,0,prepaid,0\n16,899,45,2,postpaid,1\n18,909,56,0,prepaid,1\n34,699,56,2,prepaid,1\n43,649,54,1,prepaid,0\n35,999,50,0,prepaid,1\n62,359,11,0,postpaid,0\n63,269,57,1,postpaid,1\n18,639,49,1,prepaid,0\n29,1109,29,1,postpaid,0\n10,959,25,0,prepaid,1\n59,1129,4,0,prepaid,0\n71,789,33,1,postpaid,0\n36,1089,11,1,prepaid,1\n49,629,57,2,prepaid,1\n53,339,18,2,prepaid,0\n9,209,2,1,prepaid,1\n53,1099,40,1,postpaid,0\n11,199,7,1,prepaid,1\n39,1189,41,0,prepaid,0\n68,469,25,1,prepaid,0\n23,889,6,0,prepaid,0\n8,419,49,1,prepaid,0\n27,1069,43,0,prepaid,0\n42,359,46,1,prepaid,0\n46,149,11,0,prepaid,0\n21,1179,46,3,postpaid,1\n34,659,28,1,postpaid,1\n57,389,10,0,postpaid,0\n42,669,20,1,prepaid,0\n56,559,38,1,postpaid,0\n45,439,21,2,postpaid,0\n10,699,48,0,prepaid,1\n24,229,20,0,postpaid,0\n6,559,11,0,prepaid,0\n61,679,39,0,prepaid,0\n25,1199,58,0,prepaid,0\n3,859,15,0,postpaid,0\n6,1139,12,0,prepaid,1\n70,1089,43,0,postpaid,0\n37,559,23,0,prepaid,0\n42,669,20,1,prepaid,0\n60,189,25,0,postpaid,0\n72,869,35,1,postpaid,0\n47,869,45,0,prepaid,0\n45,819,41,0,prepaid,0\n59,439,47,1,postpaid,0\n14,629,42,0,postpaid,0\n43,449,31,1,prepaid,1\n25,329,45,0,postpaid,0\n69,889,43,1,prepaid,1\n30,899,25,0,prepaid,0\n15,499,36,1,prepaid,1\n34,259,52,1,prepaid,1\n11,499,37,0,prepaid,1\n42,869,17,1,prepaid,0\n37,629,59,1,postpaid,0\n20,769,3,0,prepaid,1\n71,1069,48,1,prepaid,0\n16,1009,3,1,postpaid,1\n53,1109,5,0,postpaid,0\n72,1079,26,3,prepaid,1\n54,1009,53,3,prepaid,1\n49,1149,50,0,postpaid,0\n23,1179,29,3,prepaid,1\n32,909,48,0,prepaid,1\n68,409,51,2,prepaid,0\n36,329,26,0,prepaid,0\n59,669,22,0,postpaid,0\n12,609,22,2,postpaid,0\n12,179,47,0,postpaid,0\n11,1189,3,0,prepaid,1\n13,249,16,0,prepaid,0\n5,319,8,2,postpaid,1\n17,1059,20,3,prepaid,1\n47,609,52,2,prepaid,1\n66,739,49,1,postpaid,0\n32,919,17,0,postpaid,0\n63,1129,39,1,prepaid,0\n4,649,59,0,prepaid,1\n55,299,6,1,prepaid,0\n54,969,48,0,prepaid,1\n27,429,34,1,postpaid,0\n18,1189,22,3,prepaid,1\n45,1159,34,0,postpaid,0\n10,559,1,0,prepaid,1\n50,429,56,1,postpaid,0\n34,699,56,2,prepaid,1\n59,1019,48,0,prepaid,0\n72,239,10,1,prepaid,0\n5,199,29,0,prepaid,1\n8,269,4,1,prepaid,1\n50,769,34,1,prepaid,1\n43,1019,28,0,prepaid,1\n4,379,1,0,postpaid,1\n53,429,23,3,postpaid,0\n63,799,9,2,prepaid,0\n41,819,10,1,prepaid,1\n52,929,53,0,prepaid,0\n72,1189,31,1,prepaid,0\n72,429,30,1,postpaid,0\n60,1039,35,3,prepaid,1\n2,1129,15,1,postpaid,1\n15,1189,59,2,postpaid,1\n63,789,21,1,prepaid,0\n26,1009,58,1,prepaid,1\n53,1109,5,0,postpaid,0\n27,589,34,0,prepaid,0\n29,989,18,1,postpaid,1\n66,779,44,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 110\nchurn share: 0.37\nlogistic: accuracy 0.71 f1 0.59 f1 std 0.12\nknn: accuracy 0.71 f1 0.56 f1 std 0.11\nbetter: logistic",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n29,639,21,1,postpaid,0\n28,549,3,1,postpaid,1\n68,609,4,1,prepaid,0\n69,1099,33,1,postpaid,0\n21,379,41,1,postpaid,0\n57,539,51,2,prepaid,1\n17,359,25,0,prepaid,0\n20,1009,30,0,prepaid,1\n26,539,45,1,prepaid,1\n41,269,48,0,postpaid,0\n72,549,31,0,prepaid,1\n65,929,48,1,prepaid,0\n3,719,39,1,postpaid,1\n49,679,37,0,postpaid,0\n57,439,57,4,prepaid,0\n15,369,5,0,prepaid,0\n13,839,42,1,prepaid,1\n55,779,52,1,prepaid,1\n35,1079,34,2,postpaid,1\n11,689,23,2,postpaid,0\n14,1019,27,1,prepaid,1\n14,569,38,1,prepaid,1\n19,719,3,1,postpaid,0\n46,399,5,1,prepaid,0\n40,609,59,1,prepaid,0\n39,1019,13,0,prepaid,0\n60,539,2,2,prepaid,1\n68,739,41,1,prepaid,0\n40,539,58,1,prepaid,0\n63,969,9,0,postpaid,0\n10,179,55,1,postpaid,1\n40,1169,51,2,prepaid,1\n25,309,60,0,prepaid,0\n24,509,50,1,postpaid,1\n59,559,18,0,prepaid,0\n12,1029,23,2,postpaid,1\n19,429,28,0,prepaid,0\n64,639,54,1,postpaid,0\n52,469,58,0,prepaid,0\n11,389,45,0,postpaid,1\n18,1149,28,0,prepaid,0\n42,319,53,0,postpaid,0\n45,769,35,1,prepaid,1\n29,279,11,2,prepaid,1\n23,769,1,0,prepaid,0\n23,1179,22,1,postpaid,0\n34,1119,58,2,prepaid,1\n64,279,44,1,prepaid,0\n44,779,3,1,postpaid,0\n42,439,44,0,prepaid,0\n47,969,18,0,postpaid,0\n18,709,9,0,prepaid,0\n27,359,12,1,prepaid,0\n29,999,28,1,prepaid,0\n37,559,16,0,prepaid,0\n69,849,11,1,prepaid,0\n51,219,7,0,prepaid,0\n30,1119,59,0,postpaid,0\n53,1089,49,2,postpaid,1\n11,239,9,0,prepaid,1\n2,919,43,1,prepaid,1\n40,1169,27,0,postpaid,1\n45,749,20,0,postpaid,0\n45,819,10,3,prepaid,1\n72,549,31,0,prepaid,1\n15,1159,55,1,postpaid,1\n26,449,11,3,prepaid,1\n52,389,24,0,prepaid,0\n63,519,28,1,prepaid,0\n22,649,20,1,postpaid,0\n29,1069,46,0,prepaid,0\n72,919,18,1,prepaid,0\n44,899,25,2,postpaid,0\n27,899,10,1,prepaid,1\n18,439,13,2,prepaid,1\n13,219,57,0,postpaid,0\n54,519,16,1,postpaid,0\n3,469,53,3,prepaid,1\n38,1099,19,0,postpaid,1\n37,889,20,1,prepaid,1\n30,559,17,0,postpaid,0\n46,419,14,0,prepaid,0\n31,1119,3,0,postpaid,0\n31,549,43,0,postpaid,0\n70,479,8,1,postpaid,0\n61,479,57,0,postpaid,0\n24,499,18,2,prepaid,1\n10,209,48,2,postpaid,1\n30,559,17,0,postpaid,0\n13,199,26,0,postpaid,0\n15,1119,60,0,postpaid,0\n39,899,59,0,prepaid,1\n25,249,54,0,prepaid,0\n67,319,32,0,prepaid,0\n20,949,15,0,postpaid,1\n67,959,45,2,postpaid,0\n72,499,48,0,postpaid,0\n23,1009,47,0,prepaid,0\n25,899,53,1,prepaid,1\n16,229,10,0,postpaid,0\n68,309,42,2,prepaid,0\n4,739,14,0,postpaid,1\n31,879,59,0,prepaid,1\n55,409,38,2,prepaid,1\n64,349,4,2,postpaid,0\n68,889,56,2,postpaid,0\n50,159,11,0,postpaid,0\n36,779,12,0,postpaid,0\n71,739,40,1,postpaid,0\n9,519,59,0,postpaid,0\n69,499,60,2,prepaid,0\n68,889,56,2,postpaid,0\n56,479,60,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 130\nchurn share: 0.51\nlogistic: accuracy 0.68 f1 0.69 f1 std 0.06\nknn: accuracy 0.61 f1 0.59 f1 std 0.03\nbetter: logistic",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n15,939,29,2,prepaid,1\n27,519,41,0,prepaid,0\n61,589,48,3,postpaid,1\n7,539,3,1,postpaid,1\n34,619,31,1,prepaid,1\n3,359,14,0,prepaid,1\n45,339,11,0,prepaid,0\n68,959,50,2,postpaid,0\n64,1119,43,2,postpaid,1\n6,179,41,0,prepaid,0\n5,329,58,0,prepaid,1\n60,1079,18,0,prepaid,0\n64,239,45,1,prepaid,0\n22,469,36,2,prepaid,1\n9,159,2,1,postpaid,1\n53,229,3,0,prepaid,1\n19,959,57,1,prepaid,1\n48,839,45,1,postpaid,1\n66,939,53,2,prepaid,0\n19,249,11,0,postpaid,0\n34,709,12,1,postpaid,0\n43,979,17,1,prepaid,0\n72,1029,59,1,prepaid,1\n54,719,59,1,prepaid,1\n42,1179,21,1,prepaid,1\n27,819,18,2,postpaid,0\n33,149,15,0,postpaid,0\n60,1079,18,0,prepaid,0\n28,1129,43,3,prepaid,1\n11,1049,55,2,postpaid,1\n67,1139,7,0,prepaid,1\n18,499,35,2,prepaid,0\n33,879,10,3,postpaid,1\n7,169,25,1,prepaid,1\n25,979,22,1,postpaid,1\n22,959,13,0,prepaid,0\n1,509,22,1,postpaid,1\n6,829,17,0,prepaid,0\n55,609,16,0,postpaid,0\n7,419,34,1,postpaid,1\n56,589,52,1,prepaid,1\n25,1199,2,0,prepaid,1\n56,279,18,2,postpaid,0\n9,689,30,1,prepaid,1\n45,229,21,2,prepaid,1\n25,159,50,2,postpaid,1\n38,1139,51,2,prepaid,1\n13,519,38,4,postpaid,1\n5,279,4,0,prepaid,1\n47,289,58,2,prepaid,0\n31,199,46,1,postpaid,0\n70,189,9,1,postpaid,0\n26,1009,11,3,postpaid,1\n3,519,22,0,postpaid,1\n5,489,37,1,prepaid,1\n59,629,6,1,prepaid,0\n69,999,27,0,postpaid,0\n25,269,48,2,prepaid,1\n67,649,60,1,postpaid,0\n50,429,4,0,prepaid,0\n17,1079,36,0,prepaid,0\n40,949,38,0,prepaid,0\n34,1059,22,0,prepaid,0\n1,699,28,1,prepaid,1\n46,789,55,1,prepaid,1\n30,849,20,2,prepaid,1\n64,1099,13,0,postpaid,0\n13,189,32,0,prepaid,0\n4,589,15,2,prepaid,1\n34,699,45,1,postpaid,1\n69,1089,49,0,prepaid,0\n55,879,3,2,postpaid,1\n58,259,7,2,prepaid,0\n28,1129,43,3,prepaid,1\n33,149,15,0,postpaid,0\n66,809,11,0,postpaid,0\n3,899,10,0,postpaid,1\n12,159,40,1,prepaid,0\n30,159,55,1,prepaid,0\n10,349,52,1,postpaid,0\n44,939,33,0,postpaid,1\n49,159,11,0,postpaid,0\n9,869,4,0,prepaid,1\n51,309,23,2,prepaid,1\n25,939,36,0,postpaid,0\n60,249,14,0,postpaid,0\n37,249,55,2,postpaid,1\n15,879,43,3,prepaid,1\n25,239,26,2,postpaid,0\n10,629,10,2,prepaid,1\n70,149,60,0,postpaid,0\n51,1059,29,2,postpaid,0\n46,379,37,1,postpaid,1\n33,789,16,0,prepaid,1\n37,829,60,1,prepaid,1\n22,699,31,1,prepaid,1\n21,659,34,0,prepaid,0\n48,439,44,1,postpaid,0\n41,989,19,0,postpaid,0\n10,479,53,0,postpaid,1\n62,599,21,0,postpaid,1\n27,789,8,0,postpaid,1\n7,839,33,0,postpaid,1\n11,859,49,0,prepaid,1\n53,479,13,0,prepaid,0\n20,1099,30,1,prepaid,1\n51,709,40,1,prepaid,0\n30,1009,13,2,prepaid,1\n44,809,9,1,postpaid,0\n32,349,33,1,postpaid,0\n19,449,56,2,postpaid,0\n62,579,54,1,postpaid,0\n51,279,53,1,postpaid,0\n61,349,42,1,prepaid,0\n61,1059,9,0,postpaid,1\n35,409,38,1,prepaid,0\n41,849,44,0,prepaid,0\n19,779,57,1,prepaid,1\n67,629,47,0,prepaid,0\n46,369,19,0,prepaid,0\n52,889,47,0,prepaid,0\n1,1179,6,1,prepaid,1\n29,159,52,1,postpaid,0\n22,329,23,0,prepaid,1\n36,1069,35,0,prepaid,0\n47,289,58,2,prepaid,0\n65,249,1,0,postpaid,0\n8,359,50,1,postpaid,1\n64,679,8,1,postpaid,0\n22,649,1,0,prepaid,0\n71,579,30,1,prepaid,0\n34,699,45,1,postpaid,1\n32,999,14,0,postpaid,1\n24,979,17,0,prepaid,0\n7,349,56,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 150\nchurn share: 0.46\nlogistic: accuracy 0.75 f1 0.73 f1 std 0.06\nknn: accuracy 0.71 f1 0.68 f1 std 0.05\nbetter: logistic",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,859,25,1,prepaid,1\n52,719,3,2,postpaid,0\n41,1099,32,1,prepaid,1\n51,1119,17,2,prepaid,1\n16,169,3,2,postpaid,0\n56,579,8,2,postpaid,0\n53,569,35,2,prepaid,0\n25,869,38,0,prepaid,0\n55,379,41,3,prepaid,0\n55,469,47,2,postpaid,1\n33,549,4,2,prepaid,1\n28,929,58,1,postpaid,0\n69,679,55,2,prepaid,0\n4,599,39,1,postpaid,0\n18,1179,29,1,prepaid,1\n34,409,49,2,postpaid,1\n13,789,51,0,prepaid,0\n41,549,43,2,prepaid,1\n9,299,60,1,prepaid,0\n49,509,26,2,postpaid,0\n2,179,57,1,postpaid,0\n14,489,55,1,postpaid,1\n12,1149,53,2,postpaid,1\n43,589,45,0,prepaid,0\n14,359,52,0,postpaid,0\n33,559,28,1,prepaid,1\n8,1049,59,0,postpaid,0\n3,499,35,0,prepaid,1\n71,889,17,0,prepaid,0\n2,1009,5,2,prepaid,1\n18,519,39,0,prepaid,0\n15,679,39,0,prepaid,1\n65,179,20,0,prepaid,0\n28,379,56,1,postpaid,0\n9,159,42,1,prepaid,0\n14,1199,4,0,postpaid,1\n55,299,41,2,prepaid,0\n9,879,41,0,postpaid,1\n35,399,14,2,prepaid,0\n2,239,7,3,prepaid,1\n6,429,45,0,postpaid,1\n24,299,28,1,postpaid,0\n51,979,49,0,prepaid,0\n28,1099,4,0,prepaid,1\n61,949,10,0,prepaid,0\n42,1179,50,1,prepaid,1\n53,159,37,1,postpaid,0\n23,1139,33,0,postpaid,1\n32,599,58,2,postpaid,0\n23,719,5,0,prepaid,0\n21,909,14,0,prepaid,1\n9,1179,27,3,postpaid,1\n31,959,33,1,prepaid,1\n19,619,20,2,prepaid,0\n52,269,21,1,prepaid,0\n65,849,50,0,postpaid,0\n31,309,32,1,prepaid,0\n54,159,53,2,prepaid,1\n6,459,23,1,prepaid,1\n16,619,28,1,postpaid,1\n3,469,49,1,postpaid,0\n16,779,23,0,postpaid,1\n16,169,3,2,postpaid,0\n32,919,21,0,postpaid,0\n41,959,44,0,prepaid,1\n65,429,47,2,postpaid,1\n59,639,34,1,prepaid,0\n33,379,20,2,prepaid,1\n46,389,27,2,prepaid,0\n72,239,7,1,postpaid,0\n27,399,25,0,prepaid,0\n42,1119,21,2,prepaid,1\n3,499,35,0,prepaid,1\n24,779,22,2,postpaid,1\n57,1059,53,1,prepaid,0\n11,569,14,1,postpaid,0\n46,1089,14,2,prepaid,1\n69,479,48,0,prepaid,0\n70,419,49,0,postpaid,0\n45,479,57,1,prepaid,0\n11,379,52,2,postpaid,1\n52,179,15,3,prepaid,0\n26,289,16,1,prepaid,1\n30,439,48,0,postpaid,0\n37,899,35,1,postpaid,1\n53,569,41,2,prepaid,0\n18,939,32,0,postpaid,0\n21,969,50,1,prepaid,1\n10,1089,8,0,postpaid,1\n3,449,8,0,prepaid,1\n3,519,2,1,prepaid,1\n65,149,8,0,prepaid,0\n9,979,26,1,prepaid,1\n28,789,23,1,prepaid,0\n53,569,41,2,prepaid,0\n11,809,9,2,prepaid,1\n60,849,59,3,postpaid,1\n34,1149,46,1,prepaid,1\n7,949,44,1,postpaid,1\n5,609,7,0,prepaid,1\n16,269,16,3,prepaid,1\n40,739,17,0,prepaid,0\n46,1039,3,0,postpaid,0\n65,699,29,1,prepaid,0\n69,669,5,1,postpaid,0\n11,1149,1,0,postpaid,1\n53,909,22,2,prepaid,0\n32,749,4,3,prepaid,0\n6,1199,55,1,prepaid,1\n2,1089,45,1,prepaid,1\n62,639,18,1,prepaid,0\n27,549,41,2,prepaid,0\n35,719,22,0,prepaid,0\n66,699,3,3,prepaid,0\n9,1089,60,0,prepaid,1\n6,1039,13,2,prepaid,1\n62,669,38,2,prepaid,0\n22,1019,33,2,prepaid,1\n46,839,15,1,prepaid,0\n61,479,1,1,prepaid,0\n43,169,40,1,prepaid,0\n44,709,47,0,postpaid,0\n10,869,14,0,prepaid,1\n21,1079,44,0,prepaid,1\n59,169,6,2,postpaid,0\n16,869,36,0,postpaid,1\n50,219,6,0,prepaid,0\n56,899,48,0,prepaid,0\n60,1019,44,2,postpaid,1\n12,299,11,1,prepaid,1\n10,229,52,1,prepaid,0\n31,339,46,0,prepaid,0\n5,1159,34,1,postpaid,1\n52,469,51,0,postpaid,0\n12,1139,26,0,postpaid,1\n60,519,52,0,prepaid,0\n54,609,36,1,postpaid,0\n47,509,39,2,postpaid,0\n66,369,36,0,postpaid,0\n53,409,16,4,prepaid,1\n40,1009,2,0,postpaid,0\n36,1189,35,0,prepaid,0\n59,379,4,0,prepaid,0\n54,999,57,1,prepaid,0\n48,969,58,2,prepaid,1\n64,1179,42,1,postpaid,0\n7,959,36,0,prepaid,1\n8,159,43,1,prepaid,1\n52,249,46,4,postpaid,1\n50,649,22,1,prepaid,1\n50,649,22,1,prepaid,1\n14,269,45,1,prepaid,1\n30,1169,48,1,postpaid,1\n53,589,38,1,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both models meet the same 5 stratified folds, and F1 (6.3) judges how well each finds the leavers: churn share: 0.45, logistic: accuracy 0.80 f1 0.78 f1 std 0.11, knn: accuracy 0.73 f1 0.69 f1 std 0.07, better: logistic."
+    },
+    {
+     "test": 1,
+     "why": "Both models meet the same 5 stratified folds, and F1 (6.3) judges how well each finds the leavers: churn share: 0.50, logistic: accuracy 0.76 f1 0.77 f1 std 0.11, knn: accuracy 0.68 f1 0.69 f1 std 0.10, better: logistic."
+    },
+    {
+     "test": 2,
+     "why": "Both models meet the same 5 stratified folds, and F1 (6.3) judges how well each finds the leavers: churn share: 0.45, logistic: accuracy 0.73 f1 0.69 f1 std 0.07, knn: accuracy 0.69 f1 0.65 f1 std 0.07, better: logistic."
+    }
+   ],
+   "hints": {
+    "idea": "cross_validate can give several scores at once: with scoring=[\"accuracy\", \"f1\"] the result has the keys test_accuracy and test_f1.",
+    "approach": "Write make(model) that returns Pipeline([(\"prep\", ColumnTransformer([...])), (\"model\", model)]). Loop over [(\"logistic\", LogisticRegression()), (\"knn\", KNeighborsClassifier(n_neighbors=9))].",
+    "outline": "drop duplicates; print rows and share; cv = StratifiedKFold(...); for name, model in ...: r = cross_validate(make(model), X, y, cv=cv, scoring=[...]); print; keep the higher r[\"test_f1\"].mean()."
+   },
+   "tutorial": {
+    "steps": [
+     "Drop the duplicates, build X and y, and print the rows and the churn share.",
+     "Write make(model) that builds a fresh ColumnTransformer and Pipeline.",
+     "Make the stratified folds once.",
+     "Run cross_validate with accuracy and F1 for both models and print the means and the F1 std.",
+     "Print the model with the higher mean F1."
+    ],
+    "why": "Duplicates must go before the folds are made, or a row and its copy can sit in a training fold and a test fold at once (2.7). Stratified, shuffled folds with a fixed random_state give both models the same fair test."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import StratifiedKFold, cross_validate\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nchurn = churn.drop_duplicates()\nX = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\", \"plan\"]]\ny = churn[\"churned\"]\nprint(\"rows:\", len(churn))\nprint(f\"churn share: {y.mean():.2f}\")\n\n\ndef make(model):\n    prep = ColumnTransformer([\n        (\"num\", StandardScaler(), [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]),\n        (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n    ])\n    return Pipeline([(\"prep\", prep), (\"model\", model)])\n\n\ncv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)\nbest_name, best = None, -1\nfor name, model in [(\"logistic\", LogisticRegression()), (\"knn\", KNeighborsClassifier(n_neighbors=9))]:\n    r = cross_validate(make(model), X, y, cv=cv, scoring=[\"accuracy\", \"f1\"])\n    f1 = r[\"test_f1\"]\n    print(f\"{name}: accuracy {r['test_accuracy'].mean():.2f} f1 {f1.mean():.2f} f1 std {f1.std():.2f}\")\n    if f1.mean() > best:\n        best_name, best = name, f1.mean()\nprint(\"better:\", best_name)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import StratifiedKFold, cross_validate\nfrom sklearn.neighbors import KNeighborsClassifier\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\n# 1. drop duplicates, X, y, rows and churn share  2. two pipelines  3. cross_validate with accuracy and f1  4. the better model\n"
+   },
+   "mistake": {
+    "text": "Dropping duplicates after cross-validation, or not at all.",
+    "why": "A copied row can land in a training fold and its twin in the test fold, so the model is tested on a row it has seen and the score looks better than it is."
+   }
+  }
+ ]
+}

@@ -1,0 +1,596 @@
+{
+ "id": "ml-9-1",
+ "course": "ml",
+ "chapter": 9,
+ "n": 1,
+ "title": "How a tree decides",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student reads a decision tree as yes or no questions, finds the best threshold of a feature by trying midpoints, follows a new row from the root to a leaf, and fits and reads DecisionTreeClassifier.",
+ "words": [
+  {
+   "te": "నిర్ణయ వృక్షం",
+   "en": "decision tree",
+   "meaning": "A model of yes or no questions (feature <= threshold) that sends each row from the root down to a leaf."
+  },
+  {
+   "te": "మూల ప్రశ్న",
+   "en": "root node",
+   "meaning": "The first question at the top of the tree; every row starts there."
+  },
+  {
+   "te": "చీలిక",
+   "en": "split",
+   "meaning": "One question that divides the rows of a node into a yes group (left) and a no group (right)."
+  },
+  {
+   "te": "సరిహద్దు విలువ",
+   "en": "threshold",
+   "meaning": "The number in a question feature <= threshold; scikit-learn tries midpoints between neighbouring values."
+  },
+  {
+   "te": "ఆకు",
+   "en": "leaf",
+   "meaning": "An end box with no more questions; it predicts the majority class of its training rows."
+  },
+  {
+   "te": "లోతు",
+   "en": "depth",
+   "meaning": "The number of questions on the longest path from the root to a leaf (max_depth limits it)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A game of yes and no",
+   "text": "A loan officer does not do sums in her head. She asks questions: is the credit score 650 or less? Is the loan big? Each answer sends the applicant one way. A నిర్ణయ వృక్షం (decision tree) is exactly that, learned from data: a flowchart of yes or no questions. The top question is the root, each answer is a branch, and the end boxes are ఆకులు (leaves) that give the answer. The program writes such a tree as plain if and else for three applicants. Nothing is learned yet: the next steps show how a tree finds its own questions.",
+   "program": true,
+   "prompt": [
+    "def officer(score, loan):",
+    "    if score <= 650:",
+    "        if loan > 10:",
+    "            return \"likely to default\"",
+    "        return \"check more\"",
+    "    return \"likely to pay back\"",
+    "",
+    "print(officer(620, 14))",
+    "print(officer(630, 4))",
+    "print(officer(720, 14))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "likely to default",
+    "check more",
+    "likely to pay back"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def officer(score, loan):",
+        "    if score <= 650:",
+        "        if loan > 10:",
+        "            return \"likely to default\"",
+        "        return \"check more\"",
+        "    return \"likely to pay back\"",
+        "",
+        "print(officer(620, 14))",
+        "print(officer(630, 4))",
+        "print(officer(720, 14))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "likely to default",
+        "check more",
+        "likely to pay back"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why a tree, and where",
+   "text": "Why do we need trees? The rules can be printed and read by a person, so a lending app can tell an applicant why, and a manager can check the logic. Trees need no scaling, mix units freely (scores, lakh, months) and catch steps like a score below 650 is risky that a straight line misses. They are used for loan rules, UPI fraud checks, telecom churn alarms and crop advice, and they are the building block of random forests (Chapter 10). Line by line: fit learns the questions from 10 applicants with max_depth=2 (at most two questions in a row); export_text prints the learned tree, one line per branch, with the class of each leaf.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier, export_text",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 800],",
+    "    \"loan_lakh\": [12, 4, 15, 3, 14, 6, 20, 5, 9, 18],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"loan_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "",
+    "tree = DecisionTreeClassifier(max_depth=2, random_state=0)",
+    "tree.fit(X, y)",
+    "print(export_text(tree, feature_names=list(X.columns)))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "|--- credit_score <= 695.00",
+    "|   |--- loan_lakh <= 3.50",
+    "|   |   |--- class: 0",
+    "|   |--- loan_lakh >  3.50",
+    "|   |   |--- class: 1",
+    "|--- credit_score >  695.00",
+    "|   |--- class: 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier, export_text",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 800],",
+        "    \"loan_lakh\": [12, 4, 15, 3, 14, 6, 20, 5, 9, 18],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"loan_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "tree = DecisionTreeClassifier(max_depth=2, random_state=0)",
+        "tree.fit(X, y)",
+        "print(export_text(tree, feature_names=list(X.columns)))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "|--- credit_score <= 695.00",
+        "|   |--- loan_lakh <= 3.50",
+        "|   |   |--- class: 0",
+        "|   |--- loan_lakh >  3.50",
+        "|   |   |--- class: 1",
+        "|--- credit_score >  695.00",
+        "|   |--- class: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "How it picks a question",
+   "text": "How does fit choose the root question? It tries them all. For one feature, try a సరిహద్దు విలువ (threshold) halfway between each pair of neighbouring values: any t between 640 and 660 splits the rows the same way, so midpoints cover every split. Each side predicts its majority class; its mistakes are its smaller class. The best threshold leaves the fewest mistakes. Here 650 and 695 tie with 1 mistake each: counting mistakes cannot tell which is better. A real tree repeats this for every feature, keeps the best question, then repeats inside each side. 9.2 replaces mistakes with a better score, Gini, which breaks such ties (scikit-learn chose 695 in the last step).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "score = np.array([580, 610, 640, 660, 690, 700, 720, 740, 760, 800])",
+    "y = np.array([1, 1, 1, 0, 1, 0, 0, 0, 0, 0])",
+    "cuts = (score[:-1] + score[1:]) / 2",
+    "for t in cuts:",
+    "    left, right = y[score <= t], y[score > t]",
+    "    wrong = min(left.sum(), len(left) - left.sum()) + min(right.sum(), len(right) - right.sum())",
+    "    print(\"credit_score <=\", t, \"mistakes\", wrong)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "credit_score <= 595.0 mistakes 3",
+    "credit_score <= 625.0 mistakes 2",
+    "credit_score <= 650.0 mistakes 1",
+    "credit_score <= 675.0 mistakes 2",
+    "credit_score <= 695.0 mistakes 1",
+    "credit_score <= 710.0 mistakes 2",
+    "credit_score <= 730.0 mistakes 3",
+    "credit_score <= 750.0 mistakes 4",
+    "credit_score <= 780.0 mistakes 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "score = np.array([580, 610, 640, 660, 690, 700, 720, 740, 760, 800])",
+        "y = np.array([1, 1, 1, 0, 1, 0, 0, 0, 0, 0])",
+        "cuts = (score[:-1] + score[1:]) / 2",
+        "for t in cuts:",
+        "    left, right = y[score <= t], y[score > t]",
+        "    wrong = min(left.sum(), len(left) - left.sum()) + min(right.sum(), len(right) - right.sum())",
+        "    print(\"credit_score <=\", t, \"mistakes\", wrong)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "credit_score <= 595.0 mistakes 3",
+        "credit_score <= 625.0 mistakes 2",
+        "credit_score <= 650.0 mistakes 1",
+        "credit_score <= 675.0 mistakes 2",
+        "credit_score <= 695.0 mistakes 1",
+        "credit_score <= 710.0 mistakes 2",
+        "credit_score <= 730.0 mistakes 3",
+        "credit_score <= 750.0 mistakes 4",
+        "credit_score <= 780.0 mistakes 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: follow a new applicant",
+   "text": "How does a fitted tree predict? Inside, scikit-learn keeps the tree as arrays, one entry per node: tree_.feature (which column), tree_.threshold, tree_.children_left (yes) and tree_.children_right (no); a leaf has -1 as its child. The loop starts at node 0, the root, asks the question, and moves down until a leaf. tree_.value of the leaf holds the share of each class among the training rows that ended there: that is predict_proba. A score of 670 with a loan of 16 lakh: 670 <= 695, yes; 16 <= 3.5, no; that leaf holds only defaulters, so the shares are 0 and 1. A prediction asks only depth questions, so trees predict very fast.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier, export_text",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 800],",
+    "    \"loan_lakh\": [12, 4, 15, 3, 14, 6, 20, 5, 9, 18],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"loan_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)",
+    "t = tree.tree_",
+    "new = [670, 16]",
+    "node = 0",
+    "while t.children_left[node] != -1:",
+    "    col, th = t.feature[node], t.threshold[node]",
+    "    yes = new[col] <= th",
+    "    print(X.columns[col], \"<=\", th, \"?\", \"yes\" if yes else \"no\")",
+    "    node = t.children_left[node] if yes else t.children_right[node]",
+    "print(\"leaf shares (paid, defaulted):\", t.value[node][0].round(2).tolist())",
+    "row = pd.DataFrame({\"credit_score\": [670], \"loan_lakh\": [16]})",
+    "print(\"predict_proba:\", tree.predict_proba(row)[0].round(2).tolist())"
+   ],
+   "newLine": 13,
+   "answer": [
+    "credit_score <= 695.0 ? yes",
+    "loan_lakh <= 3.5 ? no",
+    "leaf shares (paid, defaulted): [0.0, 1.0]",
+    "predict_proba: [0.0, 1.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier, export_text",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 800],",
+        "    \"loan_lakh\": [12, 4, 15, 3, 14, 6, 20, 5, 9, 18],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"loan_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)",
+        "t = tree.tree_",
+        "new = [670, 16]",
+        "node = 0",
+        "while t.children_left[node] != -1:",
+        "    col, th = t.feature[node], t.threshold[node]",
+        "    yes = new[col] <= th",
+        "    print(X.columns[col], \"<=\", th, \"?\", \"yes\" if yes else \"no\")",
+        "    node = t.children_left[node] if yes else t.children_right[node]",
+        "print(\"leaf shares (paid, defaulted):\", t.value[node][0].round(2).tolist())",
+        "row = pd.DataFrame({\"credit_score\": [670], \"loan_lakh\": [16]})",
+        "print(\"predict_proba:\", tree.predict_proba(row)[0].round(2).tolist())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "credit_score <= 695.0 ? yes",
+        "loan_lakh <= 3.5 ? no",
+        "leaf shares (paid, defaulted): [0.0, 1.0]",
+        "predict_proba: [0.0, 1.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Does scaling change the tree?",
+   "text": "Two trees learn from the same churn rows. The first sees raw tenure in months and bills in rupees; the second sees the columns after StandardScaler. Both predict the same five new customers. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [2, 5, 8, 14, 20, 30, 41, 55, 6, 60],",
+    "    \"monthly_bill\": [999, 349, 799, 299, 899, 449, 1099, 249, 599, 699],",
+    "    \"churned\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+    "})",
+    "X, y = churn[[\"tenure_months\", \"monthly_bill\"]], churn[\"churned\"]",
+    "raw = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)",
+    "scaled = Pipeline([(\"s\", StandardScaler()), (\"t\", DecisionTreeClassifier(max_depth=2, random_state=0))]).fit(X, y)",
+    "new = pd.DataFrame({\"tenure_months\": [3, 12, 25, 50, 9], \"monthly_bill\": [500, 950, 300, 1000, 700]})",
+    "print(\"raw:   \", raw.predict(new).tolist())",
+    "print(\"scaled:\", scaled.predict(new).tolist())"
+   ],
+   "newLine": 14,
+   "answer": [
+    "raw:    [1, 0, 0, 0, 1]",
+    "scaled: [1, 0, 0, 0, 1]"
+   ],
+   "guess": {
+    "question": "Will the scaled tree predict differently from the raw one?",
+    "options": [
+     "Yes, scaling changes every prediction",
+     "No, the predictions are the same",
+     "Only the customers with big bills change"
+    ],
+    "answer": 1,
+    "explain": "A tree only asks feature <= threshold, so only the order of the values in a column matters. Scaling keeps the order, so the same rows go the same way and the thresholds just move with the scale. Trees need no scaling; KNN does."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [2, 5, 8, 14, 20, 30, 41, 55, 6, 60],",
+        "    \"monthly_bill\": [999, 349, 799, 299, 899, 449, 1099, 249, 599, 699],",
+        "    \"churned\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+        "})",
+        "X, y = churn[[\"tenure_months\", \"monthly_bill\"]], churn[\"churned\"]",
+        "raw = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)",
+        "scaled = Pipeline([(\"s\", StandardScaler()), (\"t\", DecisionTreeClassifier(max_depth=2, random_state=0))]).fit(X, y)",
+        "new = pd.DataFrame({\"tenure_months\": [3, 12, 25, 50, 9], \"monthly_bill\": [500, 950, 300, 1000, 700]})",
+        "print(\"raw:   \", raw.predict(new).tolist())",
+        "print(\"scaled:\", scaled.predict(new).tolist())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [2, 5, 8, 14, 20, 30, 41, 55, 6, 60],",
+        "    \"monthly_bill\": [999, 349, 799, 299, 899, 449, 1099, 249, 599, 699],",
+        "    \"churned\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+        "})",
+        "X, y = churn[[\"tenure_months\", \"monthly_bill\"]], churn[\"churned\"]",
+        "raw = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)",
+        "scaled = Pipeline([(\"s\", StandardScaler()), (\"t\", DecisionTreeClassifier(max_depth=2, random_state=0))]).fit(X, y)",
+        "new = pd.DataFrame({\"tenure_months\": [3, 12, 25, 50, 9], \"monthly_bill\": [500, 950, 300, 1000, 700]})",
+        "print(\"raw:   \", raw.predict(new).tolist())",
+        "print(\"scaled:\", scaled.predict(new).tolist())"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw:    [1, 0, 0, 0, 1]",
+        "scaled: [1, 0, 0, 0, 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting a tree with no limit",
+   "text": "Kiran fits a tree with no max_depth on 60 applicants and proudly reports training accuracy 1.00. A tree with no limit keeps asking questions until every leaf is pure, often with one applicant per leaf: it memorises the training rows, noise included (overfitting, 1.5). Line by line: the loop fits a tree with no limit and one with max_depth=2; get_n_leaves counts the end boxes; score on the training rows and on held-out rows. The fix: limit the tree (max_depth and more, Lesson 9.3) and judge it on rows it has not seen.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeClassifier",
+    "",
+    "r = np.random.RandomState(1)",
+    "X = r.normal(0, 1, (90, 3))",
+    "y = (X[:, 0] + r.normal(0, 1, 90) > 0).astype(int)",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=0)",
+    "for depth in [None, 2]:",
+    "    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)",
+    "    print(\"max_depth\", depth, \"leaves\", tree.get_n_leaves(), \"train\", round(tree.score(X_train, y_train), 2), \"test\", round(tree.score(X_test, y_test), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "max_depth None leaves 19 train 1.0 test 0.6",
+    "max_depth 2 leaves 4 train 0.8 test 0.73"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeClassifier",
+        "",
+        "r = np.random.RandomState(1)",
+        "X = r.normal(0, 1, (90, 3))",
+        "y = (X[:, 0] + r.normal(0, 1, 90) > 0).astype(int)",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.33, random_state=0)",
+        "for depth in [None, 2]:",
+        "    tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)",
+        "    print(\"max_depth\", depth, \"leaves\", tree.get_n_leaves(), \"train\", round(tree.score(X_train, y_train), 2), \"test\", round(tree.score(X_test, y_test), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "max_depth None leaves 19 train 1.0 test 0.6",
+        "max_depth 2 leaves 4 train 0.8 test 0.73"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Decision tree",
+   "text": "Decision tree: a model made of yes or no questions, each of the form feature <= threshold. fit grows it from the root: try every feature and every midpoint, keep the question that separates the classes best, split the rows, and repeat inside each side until a stopping rule. A new row follows its answers down to a leaf, and the leaf's majority class is the prediction (its class shares are predict_proba). In scikit-learn: DecisionTreeClassifier(max_depth=..., random_state=0), export_text to read it, tree_ to walk it, get_depth and get_n_leaves for its size.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.tree import DecisionTreeClassifier, export_text",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 800],",
+    "    \"loan_lakh\": [12, 4, 15, 3, 14, 6, 20, 5, 9, 18],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 0],",
+    "})",
+    "X = loans[[\"credit_score\", \"loan_lakh\"]]",
+    "y = loans[\"defaulted\"]",
+    "",
+    "tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)",
+    "print(\"depth\", tree.get_depth(), \"leaves\", tree.get_n_leaves())",
+    "new = pd.DataFrame({\"credit_score\": [630, 750], \"loan_lakh\": [13, 8]})",
+    "print(\"predictions:\", tree.predict(new).tolist())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "depth 2 leaves 3",
+    "predictions: [1, 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.tree import DecisionTreeClassifier, export_text",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 800],",
+        "    \"loan_lakh\": [12, 4, 15, 3, 14, 6, 20, 5, 9, 18],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 0],",
+        "})",
+        "X = loans[[\"credit_score\", \"loan_lakh\"]]",
+        "y = loans[\"defaulted\"]",
+        "",
+        "tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)",
+        "print(\"depth\", tree.get_depth(), \"leaves\", tree.get_n_leaves())",
+        "new = pd.DataFrame({\"credit_score\": [630, 750], \"loan_lakh\": [13, 8]})",
+        "print(\"predictions:\", tree.predict(new).tolist())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 2 leaves 3",
+        "predictions: [1, 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A decision tree is a flowchart of questions feature <= threshold; yes goes left, no goes right, and a leaf gives the answer.",
+  "To find a question, fit tries every feature and every midpoint between neighbouring values and keeps the split that separates the classes best.",
+  "A leaf predicts the majority class of its training rows; predict_proba is the share of each class in that leaf.",
+  "Trees need no scaling: only the order of values in a column matters.",
+  "Read a tree with export_text, walk it with tree_ (feature, threshold, children_left, children_right, value), size it with get_depth and get_n_leaves.",
+  "A tree with no limit memorises the training rows; limit it and judge it on held-out rows."
+ ],
+ "recap": [
+  "A tree asks yes or no questions from the root down to a leaf; the leaf's majority class is the prediction.",
+  "Growing it means: try every feature and midpoint, keep the best split, repeat inside each side.",
+  "DecisionTreeClassifier(max_depth=..., random_state=0); no scaling needed; read it with export_text."
+ ]
+}

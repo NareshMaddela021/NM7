@@ -1,0 +1,563 @@
+{
+ "id": "ml-8-3",
+ "course": "ml",
+ "chapter": 8,
+ "n": 3,
+ "title": "Kernels",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student explains why a curved boundary needs new features or a kernel, uses SVC with poly and rbf kernels after scaling, and tunes C and gamma on validation rows.",
+ "words": [
+  {
+   "te": "కెర్నల్",
+   "en": "kernel",
+   "meaning": "A function that says how similar two rows are; the SVM works only with these similarities."
+  },
+  {
+   "te": "కెర్నల్ ఉపాయం",
+   "en": "kernel trick",
+   "meaning": "Getting the effect of many new columns by using a kernel, without ever building the columns."
+  },
+  {
+   "te": "ఆర్బీఎఫ్ కెర్నల్",
+   "en": "RBF kernel",
+   "meaning": "exp(-gamma * squared distance): 1 for the same row, near 0 for far rows."
+  },
+  {
+   "te": "బహుపది కెర్నల్",
+   "en": "polynomial kernel",
+   "meaning": "(gamma * a . b + coef0) ** degree: acts like squared and product columns up to the degree."
+  },
+  {
+   "te": "గామా",
+   "en": "gamma",
+   "meaning": "How fast similarity falls with distance; big gamma makes a wiggly boundary that can overfit."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A U shape no line can cut",
+   "text": "Eight borrowers, all with the same middling credit score, by age. The very young and the older ones defaulted; the middle-aged paid. On the age line the defaulters sit at both ends, so no single cut point splits them. Now add one new column, (age - 40) squared. Plotted against it, the defaulters are all high and the payers all low: one cut, a straight line, now works. A curve in the old columns is a straight line in a bigger space. That is the idea behind kernels.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "age = np.array([22, 25, 30, 36, 44, 50, 55, 58])",
+    "defaulted = np.array([1, 1, 0, 0, 0, 0, 1, 1])",
+    "sq = (age - 40) ** 2",
+    "print(\"age:      \", age.tolist())",
+    "print(\"(age-40)^2:\", sq.tolist())",
+    "print(\"cut at 150 on the new column:\", (sq > 150).astype(int).tolist())",
+    "print(\"matches the labels:\", bool(np.all((sq > 150) == defaulted)))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "age:       [22, 25, 30, 36, 44, 50, 55, 58]",
+    "(age-40)^2: [324, 225, 100, 16, 16, 100, 225, 324]",
+    "cut at 150 on the new column: [1, 1, 0, 0, 0, 0, 1, 1]",
+    "matches the labels: True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "age = np.array([22, 25, 30, 36, 44, 50, 55, 58])",
+        "defaulted = np.array([1, 1, 0, 0, 0, 0, 1, 1])",
+        "sq = (age - 40) ** 2",
+        "print(\"age:      \", age.tolist())",
+        "print(\"(age-40)^2:\", sq.tolist())",
+        "print(\"cut at 150 on the new column:\", (sq > 150).astype(int).tolist())",
+        "print(\"matches the labels:\", bool(np.all((sq > 150) == defaulted)))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "age:       [22, 25, 30, 36, 44, 50, 55, 58]",
+        "(age-40)^2: [324, 225, 100, 16, 16, 100, 225, 324]",
+        "cut at 150 on the new column: [1, 1, 0, 0, 0, 0, 1, 1]",
+        "matches the labels: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The kernel trick: similarity instead of columns",
+   "text": "Making squared columns by hand works for one feature, but with many columns there would be thousands of products. The SVM needs only one thing about the rows: how similar each pair is. A kernel gives that number straight away. The RBF kernel is exp(-gamma * squared distance): 1 for the same row, near 0 for far rows. Line by line: three scaled borrowers; the similarity by hand; scikit-learn's rbf_kernel gives the same table. Using this in place of new columns is the kernel trick.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics.pairwise import rbf_kernel",
+    "",
+    "z = np.array([[0.0, 0.0], [0.5, 0.0], [2.0, 1.0]])   # three scaled borrowers",
+    "gamma = 1.0",
+    "d2 = ((z[0] - z[1]) ** 2).sum()",
+    "print(\"row 0 vs row 1:\", round(np.exp(-gamma * d2), 3))",
+    "print(rbf_kernel(z, z, gamma=gamma).round(3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "row 0 vs row 1: 0.779",
+    "[[1.    0.779 0.007]",
+    " [0.779 1.    0.039]",
+    " [0.007 0.039 1.   ]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics.pairwise import rbf_kernel",
+        "",
+        "z = np.array([[0.0, 0.0], [0.5, 0.0], [2.0, 1.0]])   # three scaled borrowers",
+        "gamma = 1.0",
+        "d2 = ((z[0] - z[1]) ** 2).sum()",
+        "print(\"row 0 vs row 1:\", round(np.exp(-gamma * d2), 3))",
+        "print(rbf_kernel(z, z, gamma=gamma).round(3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "row 0 vs row 1: 0.779",
+        "[[1.    0.779 0.007]",
+        " [0.779 1.    0.039]",
+        " [0.007 0.039 1.   ]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "SVC with an RBF kernel",
+   "text": "In scikit-learn the kernel is one setting: SVC(kernel=\"rbf\"), the default. Everything else stays: StandardScaler first (the kernel is built on distances), fit, predict, score. The data: 60 made-up borrowers whose safe credit score rises for the very young and the older ones. Line by line: the linear SVC underfits, poor even on its own training rows; the RBF SVC follows the bend and does better on both parts. kernel=\"poly\" with degree=2 and coef0=1 is another curve.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "r = np.random.RandomState(0)",
+    "age = r.randint(22, 59, 60)",
+    "score = r.randint(550, 851, 60)",
+    "need = 640 + 0.5 * (age - 40) ** 2          # young and old need a higher score",
+    "y = (score + r.normal(0, 12, 60) < need).astype(int)",
+    "X = pd.DataFrame({\"age\": age, \"credit_score\": score})",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "for kern in [\"linear\", \"rbf\"]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=kern))]).fit(X_tr, y_tr)",
+    "    print(kern, \"train\", round(m.score(X_tr, y_tr), 2), \"test\", round(m.score(X_te, y_te), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "linear train 0.74 test 0.89",
+    "rbf train 0.9 test 0.94"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "r = np.random.RandomState(0)",
+        "age = r.randint(22, 59, 60)",
+        "score = r.randint(550, 851, 60)",
+        "need = 640 + 0.5 * (age - 40) ** 2          # young and old need a higher score",
+        "y = (score + r.normal(0, 12, 60) < need).astype(int)",
+        "X = pd.DataFrame({\"age\": age, \"credit_score\": score})",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "for kern in [\"linear\", \"rbf\"]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=kern))]).fit(X_tr, y_tr)",
+        "    print(kern, \"train\", round(m.score(X_tr, y_tr), 2), \"test\", round(m.score(X_te, y_te), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear train 0.74 test 0.89",
+        "rbf train 0.9 test 0.94"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: gamma, the reach of each row",
+   "text": "gamma sets how fast similarity falls with distance. Small gamma: each support vector reaches far, the boundary is smooth (too small and it is nearly a line). Big gamma: each row only reaches its close neighbours, the boundary wraps around single borrowers, and the model memorises: train accuracy 1, test accuracy falls. C (8.2) works with it, so the two are tuned together on validation rows. Line by line: three gammas, train and test accuracy, and the support vector count.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "r = np.random.RandomState(0)",
+    "age = r.randint(22, 59, 60)",
+    "score = r.randint(550, 851, 60)",
+    "need = 640 + 0.5 * (age - 40) ** 2          # young and old need a higher score",
+    "y = (score + r.normal(0, 12, 60) < need).astype(int)",
+    "X = pd.DataFrame({\"age\": age, \"credit_score\": score})",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "for g in [0.1, 1, 50]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", gamma=g))]).fit(X_tr, y_tr)",
+    "    n_sv = len(m.named_steps[\"svm\"].support_)",
+    "    print(\"gamma\", g, \"train\", round(m.score(X_tr, y_tr), 2), \"test\", round(m.score(X_te, y_te), 2), \"support vectors\", n_sv)"
+   ],
+   "newLine": 14,
+   "answer": [
+    "gamma 0.1 train 0.93 test 0.94 support vectors 27",
+    "gamma 1 train 0.95 test 1.0 support vectors 22",
+    "gamma 50 train 1.0 test 0.67 support vectors 42"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "r = np.random.RandomState(0)",
+        "age = r.randint(22, 59, 60)",
+        "score = r.randint(550, 851, 60)",
+        "need = 640 + 0.5 * (age - 40) ** 2          # young and old need a higher score",
+        "y = (score + r.normal(0, 12, 60) < need).astype(int)",
+        "X = pd.DataFrame({\"age\": age, \"credit_score\": score})",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "for g in [0.1, 1, 50]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", gamma=g))]).fit(X_tr, y_tr)",
+        "    n_sv = len(m.named_steps[\"svm\"].support_)",
+        "    print(\"gamma\", g, \"train\", round(m.score(X_tr, y_tr), 2), \"test\", round(m.score(X_te, y_te), 2), \"support vectors\", n_sv)"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "gamma 0.1 train 0.93 test 0.94 support vectors 27",
+        "gamma 1 train 0.95 test 1.0 support vectors 22",
+        "gamma 50 train 1.0 test 0.67 support vectors 42"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which kernel for the U?",
+   "text": "Back to the eight borrowers of step 1, now as a table with one column, age. Three SVMs: linear, poly with degree 2 (and coef0=1), and rbf. Guess which ones get all eight training rows right.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "age = np.array([[22], [25], [30], [36], [44], [50], [55], [58]])",
+    "defaulted = np.array([1, 1, 0, 0, 0, 0, 1, 1])",
+    "for svc in [SVC(kernel=\"linear\"), SVC(kernel=\"poly\", degree=2, coef0=1, C=10), SVC(kernel=\"rbf\", C=10)]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", svc)]).fit(age, defaulted)",
+    "    print(svc.kernel, \"train accuracy:\", m.score(age, defaulted))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "linear train accuracy: 0.375",
+    "poly train accuracy: 1.0",
+    "rbf train accuracy: 1.0"
+   ],
+   "guess": {
+    "question": "Which kernels fit all eight rows?",
+    "options": [
+     "Only linear",
+     "Poly and rbf, not linear",
+     "All three",
+     "None of them"
+    ],
+    "answer": 1,
+    "explain": "A straight cut on age cannot put both ends on one side. The poly kernel of degree 2 sees age squared, and the RBF kernel bends freely, so both make the U."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "age = np.array([[22], [25], [30], [36], [44], [50], [55], [58]])",
+        "defaulted = np.array([1, 1, 0, 0, 0, 0, 1, 1])",
+        "for svc in [SVC(kernel=\"linear\"), SVC(kernel=\"poly\", degree=2, coef0=1, C=10), SVC(kernel=\"rbf\", C=10)]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", svc)]).fit(age, defaulted)",
+        "    print(svc.kernel, \"train accuracy:\", m.score(age, defaulted))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "age = np.array([[22], [25], [30], [36], [44], [50], [55], [58]])",
+        "defaulted = np.array([1, 1, 0, 0, 0, 0, 1, 1])",
+        "for svc in [SVC(kernel=\"linear\"), SVC(kernel=\"poly\", degree=2, coef0=1, C=10), SVC(kernel=\"rbf\", C=10)]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", svc)]).fit(age, defaulted)",
+        "    print(svc.kernel, \"train accuracy:\", m.score(age, defaulted))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear train accuracy: 0.375",
+        "poly train accuracy: 1.0",
+        "rbf train accuracy: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: RBF on raw columns",
+   "text": "Kiran fits SVC(kernel=\"rbf\") straight on age and credit_score. The kernel is exp(-gamma * squared distance), and on raw columns a 50 point score gap is a squared distance of 2,500, while a 20 year age gap adds only 400. The default gamma is worked out from the raw spread, so similarity is decided almost by credit score alone, and the U shape in age is lost. The fix: StandardScaler first, in a Pipeline, then the same kernel follows the curve.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "r = np.random.RandomState(0)",
+    "age = r.randint(22, 59, 60)",
+    "score = r.randint(550, 851, 60)",
+    "need = 640 + 0.5 * (age - 40) ** 2          # young and old need a higher score",
+    "y = (score + r.normal(0, 12, 60) < need).astype(int)",
+    "X = pd.DataFrame({\"age\": age, \"credit_score\": score})",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "raw = SVC(kernel=\"rbf\").fit(X_tr, y_tr)",
+    "print(\"raw: train\", round(raw.score(X_tr, y_tr), 2), \"test\", round(raw.score(X_te, y_te), 2))",
+    "fixed = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\"))]).fit(X_tr, y_tr)",
+    "print(\"scaled: train\", round(fixed.score(X_tr, y_tr), 2), \"test\", round(fixed.score(X_te, y_te), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "raw: train 0.74 test 0.89",
+    "scaled: train 0.9 test 0.94"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "r = np.random.RandomState(0)",
+        "age = r.randint(22, 59, 60)",
+        "score = r.randint(550, 851, 60)",
+        "need = 640 + 0.5 * (age - 40) ** 2          # young and old need a higher score",
+        "y = (score + r.normal(0, 12, 60) < need).astype(int)",
+        "X = pd.DataFrame({\"age\": age, \"credit_score\": score})",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "raw = SVC(kernel=\"rbf\").fit(X_tr, y_tr)",
+        "print(\"raw: train\", round(raw.score(X_tr, y_tr), 2), \"test\", round(raw.score(X_te, y_te), 2))",
+        "fixed = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\"))]).fit(X_tr, y_tr)",
+        "print(\"scaled: train\", round(fixed.score(X_tr, y_tr), 2), \"test\", round(fixed.score(X_te, y_te), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw: train 0.74 test 0.89",
+        "scaled: train 0.9 test 0.94"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Kernels",
+   "text": "A kernel is a similarity between two rows. An SVM only needs these similarities, so swapping the kernel gives it curved boundaries, as if it had made many new columns (the kernel trick). kernel=\"linear\": a straight line. kernel=\"poly\", degree=d, coef0=1: polynomial curves. kernel=\"rbf\" (the default), exp(-gamma * squared distance): any smooth shape. Scale first; tune C and gamma together on validation rows; a big gamma memorises the training rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "from sklearn.svm import SVC",
+    "",
+    "r = np.random.RandomState(0)",
+    "age = r.randint(22, 59, 60)",
+    "score = r.randint(550, 851, 60)",
+    "need = 640 + 0.5 * (age - 40) ** 2          # young and old need a higher score",
+    "y = (score + r.normal(0, 12, 60) < need).astype(int)",
+    "X = pd.DataFrame({\"age\": age, \"credit_score\": score})",
+    "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+    "m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", C=1, gamma=1))]).fit(X_tr, y_tr)",
+    "print(\"rbf test accuracy:\", round(m.score(X_te, y_te), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "rbf test accuracy: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "from sklearn.svm import SVC",
+        "",
+        "r = np.random.RandomState(0)",
+        "age = r.randint(22, 59, 60)",
+        "score = r.randint(550, 851, 60)",
+        "need = 640 + 0.5 * (age - 40) ** 2          # young and old need a higher score",
+        "y = (score + r.normal(0, 12, 60) < need).astype(int)",
+        "X = pd.DataFrame({\"age\": age, \"credit_score\": score})",
+        "X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)",
+        "m = Pipeline([(\"scale\", StandardScaler()), (\"svm\", SVC(kernel=\"rbf\", C=1, gamma=1))]).fit(X_tr, y_tr)",
+        "print(\"rbf test accuracy:\", round(m.score(X_te, y_te), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rbf test accuracy: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A curved pattern becomes a straight one after new columns like age squared (3.5).",
+  "A kernel is a similarity between rows; the SVM uses it instead of building the columns: the kernel trick.",
+  "SVC(kernel=\"rbf\") is the default; kernel=\"poly\" with degree and coef0=1 gives polynomial curves.",
+  "gamma sets the reach of each row: small is smooth, big memorises; tune C and gamma together on validation rows.",
+  "Always scale before a kernel SVM: kernels are built on distances."
+ ],
+ "recap": [
+  "Kernels let an SVM draw curved boundaries without new columns.",
+  "RBF: similarity exp(-gamma * squared distance); poly: polynomial curves.",
+  "Scale first, then tune C and gamma on validation rows."
+ ]
+}
