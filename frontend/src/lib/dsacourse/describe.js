@@ -41,6 +41,8 @@ export function constraintsOf(q) {
     return [
       fileOnly ? `A whole program: read the data from ${names.join(' and ')} and print the answer.` : 'A whole program: read the input with input() (one line each) and print the answer.',
       fileOnly ? `Each test writes its own ${names.length === 1 ? 'file' : 'files'} first: the hidden tests use other rows.` : s ? (s[1] === 0 ? 'The tests give no input.' : `The tests give ${range(s)} line${s[1] === 1 ? '' : 's'} of input.`) : '',
+      // tolerance (the Machine learning course): a number this close to the expected one passes (lib/coding/stdio.js)
+      q.tolerance ? `Numbers are checked to within ${q.tolerance}: a different last digit still passes.` : '',
       `Submit checks all ${tests.length} tests.`,
     ].filter(Boolean);
   }

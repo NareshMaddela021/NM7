@@ -100,6 +100,12 @@ const loadApt = () => {
   if (!aptOrder) aptOrder = import('../../../../lib/aptitudecourse/load').then((m) => m.APT_LOAD.loadOrder()).then(dsaOrderOf, () => { aptOrder = null; return null; });
   return aptOrder;
 };
+// the Machine learning course's order the same way (content/mlcourse/order.json)
+let mlOrder = null;
+const loadMl = () => {
+  if (!mlOrder) mlOrder = import('../../../../lib/mlcourse/load').then((m) => m.ML_LOAD.loadOrder()).then(dsaOrderOf, () => { mlOrder = null; return null; });
+  return mlOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -184,7 +190,14 @@ export const COURSE_MODES = {
     sideKey: 'nm7-aptitudecourse-side', narrowKey: 'nm7-aptitudecourse-side-narrow', rowsKey: 'nm7-aptitudecourse-rows', loadOrder: loadApt,
     noGrand: true, practiseName: 'Practice questions', examFilterKey: 'nm7-aptitudecourse-exam',
   },
+  // the Machine learning course: the same as Data analysis (Python practice with numpy, pandas and scikit-learn, no
+  // quick check, no grand assignments); Start here is four videos, 0.1 to 0.4
+  ml: {
+    id: 'ml', base: '/me/courses/ml', brand: 'Machine learning, step by step', topics: false, startLabel: 'Start here · What is machine learning',
+    sideKey: 'nm7-mlcourse-side', narrowKey: 'nm7-mlcourse-side-narrow', rowsKey: 'nm7-mlcourse-rows', loadOrder: loadMl,
+    noGrand: true,
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude|ml)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

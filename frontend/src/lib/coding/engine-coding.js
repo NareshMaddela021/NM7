@@ -2,7 +2,7 @@
 // Python), then lockdown(), then the visitor's code is checked against the problem's tests (harness.js).
 // In:  { code, fn, tests (raw JSON text), base }, or { mode: 'stdio', code, cases (JSON text), base, packages? } for a
 // whole program (Programming basics, harnessStdio.js; packages: ['pandas'] loads pandas first, the Data analysis
-// course).  Out: { type: 'ready' } after loading, then
+// course; the Machine learning course also asks for numpy and scikit-learn).  Out: { type: 'ready' } after loading, then
 // { type: 'result', json } (harness.js says what is in it) or { type: 'error', text } when Python can't start.
 import { lockdown } from '../playground/lockdown';
 import { HARNESS } from './harness';
@@ -20,10 +20,10 @@ self.onmessage = async (ev) => {
     const { loadPyodide } = await import(/* @vite-ignore */ `${base}pyodide.mjs`);
     const py = await loadPyodide({ indexURL: base, lockFileURL: `${base}pyodide-lock.json`, packageBaseUrl: base, cdnUrl: base });
     if (mode === 'stdio') {
-      // a problem's packages (pandas) load here, before lockdown: the program itself can't fetch anything
+      // a problem's packages (pandas, numpy, scikit-learn) load here, before lockdown: the program itself can't fetch anything
       if (wanted.length) {
         await py.loadPackage(wanted);
-        for (const p of wanted) py.runPython(PACKAGE_SETUP[p]);
+        for (const p of wanted) if (PACKAGE_SETUP[p]) py.runPython(PACKAGE_SETUP[p]);
       }
       py.runPython(HARNESS_STDIO);
       check = py.globals.get('_nm7_stdio');
@@ -32,7 +32,7 @@ self.onmessage = async (ev) => {
       check = py.globals.get('_nm7_check');
     }
   } catch (e) {
-    post({ type: 'error', text: `${wanted.length ? 'Python with pandas' : 'Python'} could not start: ${e?.message || e}` });
+    post({ type: 'error', text: `${wanted.length ? `Python with ${wanted.join(', ')}` : 'Python'} could not start: ${e?.message || e}` });
     return;
   }
   lockdown(self);

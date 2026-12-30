@@ -52,6 +52,7 @@ COURSE_NAMES = {
     "da": "Data analysis",
     "st": "Statistics",
     "pb": "Power BI",
+    "ml": "Machine learning",
     "aptitude": "Aptitude",
     "excel": "Excel",
     "web": "Web & APIs",

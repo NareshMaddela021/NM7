@@ -95,7 +95,7 @@ WATCH_GRACE = 30.0  # plus this many seconds (the first save, timers that fire l
 ATTEMPTS_KEPT = 20  # PR L7: a lesson quiz keeps my last 20 attempts (score and right or wrong per question)
 REVEAL_AFTER = 3  # SQL course MCQ: the right options and explanations after a pass or this many attempts (E16)
 # the course-mode courses whose parts count only from their own real completion (A1)
-STRICT = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb")
+STRICT = ("sql", "dsa", "py", "js", "pe", "ge", "ag", "pm", "da", "st", "pb", "ml")
 # PR EXCEL-L and PR APT-L: the Excel and Aptitude courses are in course mode but not STRICT (a lesson finished on the
 # old rule, its lesson_progress record and the steps it saved, stays as it was, and an old Aptitude lesson's Practise
 # is still one of its 3 Placement aptitude questions answered right); an upgraded lesson's Practise is still recorded

@@ -13,12 +13,17 @@
 // With "ai" (the Prompt engineering course, Chapter 7: [{"when": ["word", ...], "say": "reply"}]) the program can call
 // ask_ai(prompt): a stub that returns the first reply whose words all appear in the prompt (any case), else NO_MATCH.
 // No AI is called and nothing leaves the browser.
-// A problem with "packages" (the Data analysis course: ["pandas"]) has them loaded before the program runs
-// (engine-coding.js), from the packages nm7.si hosts (scripts/fetch-engines.mjs), then PACKAGE_SETUP runs once so
-// what pandas prints is the same everywhere: a fixed width and fixed limits, not the size of a terminal.
+// A problem with "packages" (the Data analysis course: ["pandas"]; the Machine learning course: ["numpy", "pandas",
+// "scikit-learn"]) has them loaded before the program runs (engine-coding.js), from the packages nm7.si hosts
+// (scripts/fetch-engines.mjs), then PACKAGE_SETUP runs once so what pandas prints is the same everywhere: a fixed
+// width and fixed limits, not the size of a terminal. scikit-learn's setup imports the parts the course uses, so
+// that time is spent while the engine loads, not inside a test's time limit.
 /** The packages a course problem may ask for (anything else is ignored). */
-export const RUN_PACKAGES = ['pandas'];
-/** Python run once after a problem's packages load (and before the CI checker's runs, lib/dacourse/solutions.test.js). */
+export const RUN_PACKAGES = ['pandas', 'numpy', 'scikit-learn'];
+/** The module a program imports for each package (import sklearn for scikit-learn). */
+export const PACKAGE_MODULES = { pandas: 'pandas', numpy: 'numpy', 'scikit-learn': 'sklearn' };
+/** Python run once after a problem's packages load (and before the CI checker's runs, lib/dacourse/solutions.test.js
+ *  and lib/mlcourse/solutions.test.js). */
 export const PACKAGE_SETUP = {
   pandas: String.raw`
 import pandas as _nm7_pd
@@ -27,6 +32,13 @@ _nm7_pd.set_option("display.max_columns", 20)
 _nm7_pd.set_option("display.max_rows", 60)
 _nm7_pd.set_option("display.max_colwidth", 50)
 del _nm7_pd
+`,
+  numpy: String.raw`
+import numpy as _nm7_np
+del _nm7_np
+`,
+  'scikit-learn': String.raw`
+import sklearn.linear_model, sklearn.preprocessing, sklearn.model_selection, sklearn.metrics, sklearn.pipeline
 `,
 };
 export const HARNESS_STDIO = String.raw`

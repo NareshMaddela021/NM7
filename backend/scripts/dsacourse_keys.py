@@ -40,6 +40,8 @@ the file is out of date.
                                                                            into excelcourse_keys.json)
     cd backend && uv run python scripts/dsacourse_keys.py --course aptitude  (the Aptitude course,
                                                     content/aptitudecourse/ into aptitudecourse_keys.json)
+    cd backend && uv run python scripts/dsacourse_keys.py --course ml  (the Machine learning course, content/mlcourse/
+                                                                        into mlcourse_keys.json)
 
 The Python and JavaScript courses' Chapter 0 (no code yet) has no assignment: its lessons list their picture exercises
 or typing tasks as practice items (any number), and "assignment" is null.
@@ -54,7 +56,8 @@ short written design answer, scored alike).
 The GenAI engineering course is built the same way (no quick check, no Chapter 0, 10 practice items and one assignment
 per finished lesson), and every question is a Python program, so nothing extra is carried. The Agentic AI course
 is the same, and so is the Data analysis course (Python with pandas, reading CSV files), and the Statistics course
-(plain Python on lists of made-up college data). The Excel course too (a formula typed into a small sheet, judged in
+(plain Python on lists of made-up college data), and the Machine learning course (Python with numpy, pandas and
+scikit-learn, reading CSV files). The Excel course too (a formula typed into a small sheet, judged in
 the browser by nm7's own spreadsheet engine); its "live" lessons are the 49 of the first Excel course, whose step
 files are in the app, plus any new lesson once its step file is written.
 """
@@ -74,6 +77,7 @@ NAMES["st"] = "Statistics"
 NAMES["pb"] = "Power BI"
 NAMES["excel"] = "Excel"
 NAMES["aptitude"] = "Aptitude"
+NAMES["ml"] = "Machine learning"
 NO_CODE_CH0 = ("py", "js")  # the courses whose Chapter 0 (Before you code) has no code and no assignment
 
 

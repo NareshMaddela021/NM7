@@ -4,11 +4,11 @@
 //   load           its files (lib/dsacourse/load.js, lib/pycourse/load.js, lib/jscourse/load.js, lib/pecourse/load.js,
 //                  lib/gecourse/load.js, lib/agcourse/load.js, lib/pmcourse/load.js, lib/dacourse/load.js,
 //                  lib/stcourse/load.js, lib/pbcourse/load.js, lib/excelcourse/load.js,
-//                  lib/aptitudecourse/load.js)
+//                  lib/aptitudecourse/load.js, lib/mlcourse/load.js)
 //   api            its server calls (/api/me/dsacourse, /api/me/pycourse, /api/me/jscourse, /api/me/pecourse,
 //                  /api/me/gecourse, /api/me/agcourse, /api/me/pmcourse, /api/me/dacourse,
 //                  /api/me/stcourse, /api/me/pbcourse, /api/me/excelcourse,
-//                  /api/me/aptitudecourse)
+//                  /api/me/aptitudecourse, /api/me/mlcourse)
 //   quickCheckId   the Start here quick check; skipChapter: the chapter a pass counts as done (DSA 1, Python 0);
 //                  both null in a course with no quick check (Prompt engineering, GenAI engineering, Agentic AI,
 //                  AI product management, Data analysis)
@@ -18,7 +18,7 @@
 //   listName       the Practise list's name in a question's back link (Prompt engineering: Prompt challenges; AI product
 //                  management: Practice tasks)
 //   kind           the prefix of its Discuss threads and My notes ('dsa:<id>', 'py:<id>', 'js:<id>', 'pe:<id>', 'ge:<id>',
-//                  'ag:<id>', 'pm:<id>', 'da:<id>', 'st:<id>', 'pb:<id>', 'excel:<id>', 'aptitude:<id>')
+//                  'ag:<id>', 'pm:<id>', 'da:<id>', 'st:<id>', 'pb:<id>', 'excel:<id>', 'aptitude:<id>', 'ml:<id>')
 //   downloads      files a student downloads to try the lesson on their own computer ([{ href, label }]; the Power BI
 //                  course's sample dataset), shown above a lesson's Practise list and on its assignment card
 import { loadCourseFile, loadDsaOrder, loadGrand, hasCourseFile, loadStartItem } from './load';
@@ -36,6 +36,7 @@ import { PB_LOAD } from '../pbcourse/load';
 import { PB_DOWNLOADS } from '../pbcourse/downloads';
 import { EXCEL_LOAD } from '../excelcourse/load';
 import { APT_LOAD } from '../aptitudecourse/load';
+import { ML_LOAD } from '../mlcourse/load';
 
 const PY_API = apiOf('pycourse');
 const JS_API = apiOf('jscourse');
@@ -48,6 +49,7 @@ const ST_API = apiOf('stcourse');
 const PB_API = apiOf('pbcourse');
 const EXCEL_API = apiOf('excelcourse');
 const APT_API = apiOf('aptitudecourse');
+const ML_API = apiOf('mlcourse');
 
 export const KITS = {
   dsa: {
@@ -140,6 +142,14 @@ export const KITS = {
     listName: 'Practice questions',
     load: APT_LOAD,
     api: APT_API,
+  },
+  // the Machine learning course: built like Data analysis; every practice item is Python with numpy, pandas and
+  // scikit-learn in the browser (the problem's "packages"), reading the problem's CSV files, numbers checked with the
+  // problem's "tolerance"
+  ml: {
+    id: 'ml', brand: 'Machine learning, step by step', kind: 'ml', quickCheckId: null, skipChapter: null, pythonOnly: true, onlyLang: 'python',
+    load: ML_LOAD,
+    api: ML_API,
   },
 };
 /** The kit of a code course ('dsa' for anything else, as before). */

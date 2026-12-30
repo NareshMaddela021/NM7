@@ -216,6 +216,7 @@ NO_GRAND = NO_GRAND | {f"da-ch{n}" for n in range(1, 8)} | {f"st-ch{n}" for n in
 NO_GRAND = NO_GRAND | {f"pb-ch{n}" for n in range(1, 7)}
 NO_GRAND = NO_GRAND | {f"excel-ch{n}" for n in range(1, 19)}  # nor the Excel course, chapters 1 to 18
 NO_GRAND = NO_GRAND | {f"aptitude-ch{n}" for n in range(1, 23)}  # nor the Aptitude course, chapters 1 to 22 (PR APT-L)
+NO_GRAND = NO_GRAND | {f"ml-ch{n}" for n in range(1, 21)}  # nor the Machine learning course, chapters 1 to 20
 
 
 def chapter_items(

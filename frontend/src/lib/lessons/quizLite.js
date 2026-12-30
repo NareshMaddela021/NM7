@@ -15,16 +15,18 @@ import DA from '../../content/courses/da/course.json';
 import APT from '../../content/courses/aptitude/course.json';
 import ST from '../../content/courses/st/course.json';
 import PB from '../../content/courses/pb/course.json';
+import ML from '../../content/courses/ml/course.json';
 
 const QUIZ_RANGES = { ai: [1, 8], excel: [1, 18], git: [1, 10], sql: [1, 10], web: [0, 9] };
 // PLAN PY: the Python course the same way (py-q<n>, chapter n's quiz, named in course.json when its file arrives), and
 // the JavaScript course (js-q<n>), the Prompt engineering course (pe-q<n>) the GenAI engineering course (ge-q<n>),
-// the Agentic AI course (ag-q<n>), the AI product management course (pm-q<n>) and the Data analysis course (da-q<n>).
+// the Agentic AI course (ag-q<n>), the AI product management course (pm-q<n>) and the Data analysis course (da-q<n>),
+// and the Machine learning course (ml-q<n>).
 // PR APT-L: the Aptitude course too: every chapter names its 15-question quiz (aptitude-q<20 + n>); the 11 old
 // 5-question quizzes (aptitude-q0 to aptitude-q10) keep their files, so they stay listed (a pass is still counted).
 const named = (course) => new Set(course.chapters.map((c) => c.quiz).filter(Boolean));
 const APT_OLD = Array.from({ length: 11 }, (_, n) => `aptitude-q${n}`);
-const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS), pe: named(PE), ge: named(GE), ag: named(AG), pm: named(PM), da: named(DA), st: named(ST), pb: named(PB), aptitude: new Set([...APT_OLD, ...named(APT)]) };
+const QUIZ_SETS = { dsa: named(DSA), py: named(PY), js: named(JS), pe: named(PE), ge: named(GE), ag: named(AG), pm: named(PM), da: named(DA), st: named(ST), pb: named(PB), ml: named(ML), aptitude: new Set([...APT_OLD, ...named(APT)]) };
 
 export const POINTS_PER_QUIZ = 10; // backend points_rules.COURSE_QUIZ
 export const QUIZ_QUESTIONS = 5;
