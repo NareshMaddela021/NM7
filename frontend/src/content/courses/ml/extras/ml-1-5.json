@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-1-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Score every model twice: on its training rows and on rows it never saw.",
+   "Underfitting: too simple; train and test errors are both high.",
+   "Overfitting: learns the noise; train error tiny, test error much higher.",
+   "Good fit: both errors low and close together (the model generalises).",
+   "More complexity always lowers the train error; choose it by the error on unseen rows."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrent_seen = np.array([12.0, 18.0, 25.0])\nguess_seen = np.array([13.0, 17.5, 24.0])\nerr_seen = np.mean((guess_seen - rent_seen) ** 2)\n",
+    "note": "One error on the rows the model learnt from (train error). Work out the same on held-back rows (test error) and put the two side by side."
+   },
+   {
+    "code": "from sklearn.tree import DecisionTreeRegressor\n\nshallow = DecisionTreeRegressor(max_depth=2, random_state=0)\nunlimited = DecisionTreeRegressor(random_state=0)   # may memorise\n",
+    "note": "max_depth is a tree's complexity: how many yes or no questions it may ask in a row. random_state keeps it the same every run."
+   },
+   {
+    "code": "hits = np.mean(labels_guessed == labels_true)   # share right, 0 to 1\n",
+    "note": "Accuracy for groups (classification). Higher is better, the opposite of an error."
+   },
+   {
+    "code": "# both errors high              : underfitting (too simple)\n# train tiny, test much higher   : overfitting (memorised noise)\n# both low and close             : good fit\n",
+    "note": "Read the train error first, then the gap between test and train."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Trusting a perfect training score.",
+    "fix": "Look at the test score: a big gap means the model memorised."
+   },
+   {
+    "mistake": "Choosing max_depth by the training error.",
+    "fix": "Choose it on validation rows; keep the test rows for the final score."
+   },
+   {
+    "mistake": "Fitting on all rows and then testing on some of them.",
+    "fix": "Split first, fit on the training rows only."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A flat price model has train MSE 3 and test MSE 95. What is happening?",
+   "options": [
+    "Underfitting",
+    "Overfitting",
+    "A good fit",
+    "The data has no noise"
+   ],
+   "answer": 1,
+   "explain": "Almost no error on the rows it saw and a much bigger error on new rows: it memorised the training flats. That big gap is overfitting."
+  },
+  {
+   "q": "A churn model gets train accuracy 0.55 and test accuracy 0.53. What is the most likely problem?",
+   "options": [
+    "Overfitting",
+    "Underfitting: it is too simple",
+    "Nothing, the scores are close so it is good"
+   ],
+   "answer": 1,
+   "explain": "Close scores are good only when they are also high. Both are near what guessing one answer for everybody gives, so the model is too simple."
+  },
+  {
+   "q": "You make a decision tree deeper and deeper. What happens to its training error?",
+   "options": [
+    "It keeps going down",
+    "It goes down, then up",
+    "It stays the same",
+    "It goes up"
+   ],
+   "answer": 0,
+   "explain": "More questions let the tree fit the training rows ever more closely, until it copies them. It is the test error that falls and then rises."
+  },
+  {
+   "q": "Which depth should you pick for a tree?",
+   "options": [
+    "The one with the lowest training error",
+    "Always the deepest",
+    "The one with the lowest error on validation rows"
+   ],
+   "answer": 2,
+   "explain": "Rows the model did not train on tell you how it will do on new data; the training error always favours the deepest tree."
+  },
+  {
+   "q": "Meena memorises last year's question paper. In machine learning words, she is...",
+   "options": [
+    "Underfitting",
+    "Generalising well",
+    "A baseline",
+    "Overfitting"
+   ],
+   "answer": 3,
+   "explain": "Perfect on what she has seen, lost on a new paper: that is overfitting. Learning the idea behind the answers is generalising."
+  }
+ ]
+}

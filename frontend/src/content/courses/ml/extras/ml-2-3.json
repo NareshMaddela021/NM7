@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-2-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Q1 = s.quantile(0.25), Q3 = s.quantile(0.75), IQR = Q3 - Q1.",
+   "Lower fence Q1 - 1.5 IQR, upper fence Q3 + 1.5 IQR.",
+   "Mask: (s < lower) | (s > upper); inside both fences: (s >= lower) & (s <= upper).",
+   "s.clip(lower, upper) caps values at the fences and keeps every row.",
+   "Fences are learned on training rows, then used for test rows too."
+  ],
+  "syntax": [
+   {
+    "code": "rent = pd.Series([8, 9, 10, 11, 12, 13, 60])  # thousand rupees a month\nlo_q, hi_q = rent.quantile(0.25), rent.quantile(0.75)\nspread = hi_q - lo_q\n",
+    "note": "The quartiles and the IQR of a column."
+   },
+   {
+    "code": "low_fence = lo_q - 1.5 * spread\nhigh_fence = hi_q + 1.5 * spread\nfar = (rent < low_fence) | (rent > high_fence)\n",
+    "note": "The fences and a True/False mask of outliers; brackets around each comparison."
+   },
+   {
+    "code": "normal = rent[~far]\n",
+    "note": "~ flips the mask: keep only values inside the fences (dropping the outliers)."
+   },
+   {
+    "code": "capped = rent.clip(low_fence, high_fence)\n",
+    "note": "Clip: values past a fence become the fence; the length stays the same."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using Q1 and Q3 as the limits, which flags half the data.",
+    "fix": "Go 1.5 IQR beyond them: Q1 - 1.5 * IQR and Q3 + 1.5 * IQR."
+   },
+   {
+    "mistake": "Deleting every outlier without looking at it.",
+    "fix": "Fix clear mistakes, drop wrong rows, clip or keep real extremes."
+   },
+   {
+    "mistake": "Writing or / and between two pandas comparisons.",
+    "fix": "Use | and & with brackets: (s < a) | (s > b)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Q1 of monthly bills is 400 and Q3 is 700. What is the upper fence?",
+   "options": [
+    "700",
+    "1150",
+    "1000",
+    "1050"
+   ],
+   "answer": 1,
+   "explain": "IQR = 700 - 400 = 300. Upper fence = Q3 + 1.5 * IQR = 700 + 450 = 1150."
+  },
+  {
+   "q": "Why does the IQR rule use quartiles and not the mean and the max?",
+   "options": [
+    "Quartiles are faster to compute",
+    "A few extreme values hardly move the quartiles",
+    "The mean cannot be computed with outliers"
+   ],
+   "answer": 1,
+   "explain": "The ruler must not be bent by the values it is looking for. Q1 and Q3 sit inside the data, so a 9999 bill barely changes them."
+  },
+  {
+   "q": "A flat's area is 14200 sqft while all the others are 600 to 2000. What is the best first step?",
+   "options": [
+    "Clip it to the upper fence",
+    "Keep it, outliers are real",
+    "Check it: it is likely 1420 typed with an extra zero, so fix it",
+    "Drop the whole area_sqft column"
+   ],
+   "answer": 2,
+   "explain": "An extra zero is a common typing mistake. When you can tell the true value, fixing keeps the row; otherwise drop or clip."
+  },
+  {
+   "q": "What does bill.clip(lower, upper) do?",
+   "options": [
+    "Removes the rows outside the fences",
+    "Replaces values past a fence with that fence and keeps every row",
+    "Sorts the bills between the fences",
+    "Fills the missing bills"
+   ],
+   "answer": 1,
+   "explain": "Clipping (capping) keeps the row and makes an extreme value as large as the fence allows."
+  },
+  {
+   "q": "You split the data. Where should the fences come from?",
+   "options": [
+    "From the training rows; then apply them to the test rows",
+    "From the test rows",
+    "From each part separately"
+   ],
+   "answer": 0,
+   "explain": "Fences are learned values. Like an imputer, learn them on training rows and reuse them, so the test part stays unseen."
+  }
+ ]
+}

@@ -1,0 +1,1116 @@
+{
+ "lesson": "ml-2-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two rulers side by side: area in square feet stretches to 2000, bedrooms stop at 4. Scaling redraws both on one ruler, centred at 0."
+  },
+  "example": "Priya compares two loan applicants by income (12 and 14 lakh) and credit score (780 and 620). On raw numbers the 160-point score gap swamps the 2-lakh income gap, so she puts both columns on one scale first.",
+  "name": "Feature scaling",
+  "definition": "Putting every number feature on a similar scale: standardise to mean 0 and std 1, or squeeze into 0 to 1. Learn the numbers from the training rows only.",
+  "usedIn": "Lending apps comparing applicants, telecom churn models (bills in rupees, complaints as counts), grouping shop customers, and every model trained by gradient descent."
+ },
+ "questions": [
+  {
+   "id": "ml-2-5-q1",
+   "display": "2.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How far apart are the scales?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFor each of the three number features area_sqft, bedrooms and age_years, in this order, print one line: the column name, then its smallest and largest value, like area_sqft: 650 to 1800. This shows how different the scales are before any scaling.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1660,3,21,Kaveri Nagar,101.6\n970,2,24,Mango Garden,54.1\n1900,4,23,Mango Garden,118.4\n820,1,8,Mango Garden,56.3\n1380,3,15,Mango Garden,80.7\n2000,4,3,Lake View,126.7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: 820 to 2000\nbedrooms: 1 to 4\nage_years: 3 to 24",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1660,3,21,Kaveri Nagar,101.6\n970,2,24,Mango Garden,54.1\n1900,4,23,Mango Garden,118.4\n820,1,8,Mango Garden,56.3\n1380,3,15,Mango Garden,80.7\n2000,4,3,Lake View,126.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 740 to 1690\nbedrooms: 1 to 3\nage_years: 2 to 24",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,1,24,Kaveri Nagar,60.2\n1690,3,9,Station Road,103.6\n740,2,9,Mango Garden,40.4\n870,2,2,Lake View,59.7\n1650,3,23,Station Road,94.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 620 to 1890\nbedrooms: 1 to 4\nage_years: 3 to 25",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1190,3,4,Kaveri Nagar,73.7\n1750,3,16,Lake View,109.1\n1720,3,14,Kaveri Nagar,113.9\n900,1,21,Station Road,39.9\n1210,3,24,Mango Garden,62.7\n1890,4,25,Mango Garden,106.4\n1520,2,3,Station Road,98.5\n620,2,12,Kaveri Nagar,31.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 810 to 1410\nbedrooms: 2 to 2\nage_years: 0 to 17",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,2,8,Mango Garden,77.3\n810,2,8,Kaveri Nagar,49.8\n1410,2,17,Station Road,69.6\n1190,2,0,Lake View,84.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 630 to 1980\nbedrooms: 1 to 4\nage_years: 4 to 21",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1570,3,21,Lake View,95.9\n860,2,4,Station Road,56.3\n1090,2,10,Kaveri Nagar,73.2\n1750,3,19,Station Road,99.5\n1670,3,5,Kaveri Nagar,108.4\n1080,3,15,Mango Garden,69.1\n1980,4,6,Lake View,133.6\n630,1,16,Kaveri Nagar,44.2\n700,2,18,Lake View,41.4\n1810,4,7,Lake View,120.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 690 to 1700\nbedrooms: 1 to 3\nage_years: 5 to 23",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,16,Mango Garden,53.5\n690,1,6,Kaveri Nagar,46.3\n760,2,14,Kaveri Nagar,51.2\n960,1,5,Kaveri Nagar,62.6\n1700,3,8,Station Road,93.1\n1210,2,23,Station Road,55.2\n1100,3,15,Station Road,52.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Area runs into the hundreds and thousands, bedrooms only 1 to 4 and age 0 to 25, so area has by far the biggest numbers: area_sqft: 820 to 2000, bedrooms: 1 to 4, age_years: 3 to 24."
+    },
+    {
+     "test": 1,
+     "why": "Area runs into the hundreds and thousands, bedrooms only 1 to 4 and age 0 to 25, so area has by far the biggest numbers: area_sqft: 740 to 1690, bedrooms: 1 to 3, age_years: 2 to 24."
+    },
+    {
+     "test": 2,
+     "why": "Area runs into the hundreds and thousands, bedrooms only 1 to 4 and age 0 to 25, so area has by far the biggest numbers: area_sqft: 620 to 1890, bedrooms: 1 to 4, age_years: 3 to 25."
+    }
+   ],
+   "hints": {
+    "idea": "A model that adds or compares raw numbers is pulled most by the column with the biggest numbers. Start by looking at each column's range.",
+    "approach": "Loop over the three column names. flats[col].min() and flats[col].max() give the smallest and largest value.",
+    "outline": "for col in [...]: low = flats[col].min(); high = flats[col].max(); print(f\"{col}: {low} to {high}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv into a table.",
+     "Loop over the names area_sqft, bedrooms and age_years.",
+     "For each, take the column's min() and max().",
+     "Print the name, the min, the word to and the max."
+    ],
+    "why": "Looking at the ranges is the first step of scaling: it tells you whether the columns live on very different scales. min and max each read the column once, O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nfor col in [\"area_sqft\", \"bedrooms\", \"age_years\"]:\n    low = flats[col].min()\n    high = flats[col].max()\n    print(f\"{col}: {low} to {high}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nfor col in [\"area_sqft\", \"bedrooms\", \"age_years\"]:\n    # find the smallest and largest value of this column\n    pass\n"
+   },
+   "mistake": {
+    "text": "Printing flats.min() for the whole table, which also gives the locality and the price.",
+    "why": "Only the three number features are asked, in that order. Loop over their names."
+   }
+  },
+  {
+   "id": "ml-2-5-q2",
+   "display": "2.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Standardise the area by hand",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nStandardise the area by hand: z = (area - mean) / std, where mean is np.mean of area_sqft and std is np.std of area_sqft (numpy's std, the same as StandardScaler uses). Print the z value of every flat, one per line, in file order, with exactly 2 decimals (f\"{z:.2f}\").",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,16,Lake View,39.1\n590,2,11,Mango Garden,32.5\n1240,2,9,Mango Garden,79.4\n1090,1,16,Kaveri Nagar,64.4\n1660,3,13,Mango Garden,101.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "-1.07\n-1.10\n0.50\n0.13\n1.54",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,16,Lake View,39.1\n590,2,11,Mango Garden,32.5\n1240,2,9,Mango Garden,79.4\n1090,1,16,Kaveri Nagar,64.4\n1660,3,13,Mango Garden,101.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "-0.86\n-0.23\n0.28\n1.29\n1.06\n-1.53",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n980,2,25,Station Road,42.3\n1260,3,21,Mango Garden,69.5\n1490,3,14,Mango Garden,88.5\n1940,4,25,Kaveri Nagar,114.8\n1840,4,20,Kaveri Nagar,104.4\n680,1,1,Lake View,54.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "-1.38\n0.78\n-0.51\n1.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,9,Lake View,53.2\n1740,3,8,Lake View,115.8\n1190,3,21,Station Road,55.1\n1880,4,17,Mango Garden,107.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "-0.58\n-1.40\n1.47\n1.44\n-0.46\n0.03\n-0.50",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1010,2,20,Station Road,56.2\n670,1,1,Station Road,40.8\n1850,3,11,Station Road,103.5\n1840,3,8,Mango Garden,115.4\n1060,3,5,Lake View,69.5\n1260,3,9,Mango Garden,84.0\n1040,1,5,Lake View,69.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.53\n-0.00\n-0.80\n0.62\n1.54\n-0.36\n-1.99\n0.47",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,13,Kaveri Nagar,105.6\n1450,3,13,Kaveri Nagar,86.8\n1180,2,7,Mango Garden,66.8\n1660,3,19,Kaveri Nagar,104.8\n1970,4,5,Mango Garden,118.8\n1330,3,9,Kaveri Nagar,93.6\n780,2,15,Lake View,50.9\n1610,4,6,Lake View,108.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "-1.33\n0.34\n-1.01\n1.18\n0.82",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1330,3,23,Lake View,82.3\n1750,4,7,Kaveri Nagar,113.9\n1410,3,2,Mango Garden,89.8\n1960,4,3,Lake View,136.4\n1870,4,23,Station Road,110.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Flats smaller than the average area get a negative z and bigger ones a positive z; one std away is 1. The z values: -1.07, -1.10, 0.50, 0.13, 1.54."
+    },
+    {
+     "test": 1,
+     "why": "Flats smaller than the average area get a negative z and bigger ones a positive z; one std away is 1. The z values: -0.86, -0.23, 0.28, 1.29, 1.06, -1.53."
+    },
+    {
+     "test": 2,
+     "why": "Flats smaller than the average area get a negative z and bigger ones a positive z; one std away is 1. The z values: -1.38, 0.78, -0.51, 1.11."
+    }
+   ],
+   "hints": {
+    "idea": "A z value says how many standard deviations a flat is above (plus) or below (minus) the average area.",
+    "approach": "Turn the column into a numpy array. np.mean and np.std give the two numbers; one subtraction and one division work on the whole array.",
+    "outline": "area = ...to_numpy(); z = (area - np.mean(area)) / np.std(area); for value in z: print(f\"{value:.2f}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and take area_sqft as a numpy array.",
+     "mean = np.mean(area) and std = np.std(area).",
+     "z = (area - mean) / std works on every flat at once.",
+     "Loop over z and print each value with 2 decimals."
+    ],
+    "why": "This is exactly what StandardScaler does for one column. After it the area has mean 0 and std 1, so it is on the same footing as any other standardised column. O(n) time."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\narea = flats[\"area_sqft\"].to_numpy()\nmean = np.mean(area)\nstd = np.std(area)\nz = (area - mean) / std\nfor value in z:\n    print(f\"{value:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\narea = flats[\"area_sqft\"].to_numpy()\n# work out the mean and std, then z for every flat\n"
+   },
+   "mistake": {
+    "text": "Using flats[\"area_sqft\"].std() from pandas.",
+    "why": "pandas' std divides by n - 1, numpy's np.std (and StandardScaler) by n, so the z values come out a little smaller. Use np.std here."
+   }
+  },
+  {
+   "id": "ml-2-5-q3",
+   "display": "2.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "StandardScaler on two loan columns",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted.\nFit a StandardScaler on the two columns income_lakh and credit_score (X = loans[[\"income_lakh\", \"credit_score\"]]) and transform them. Print the first applicant's two scaled values on two lines: income_lakh: <value> and credit_score: <value>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n22,15.3,12.0,751,2,0\n30,21.3,14.9,591,10,1\n49,9.6,14.3,717,22,0\n56,10.9,13.1,804,12,0\n50,12.1,24.1,551,8,1\n46,5.2,15.4,846,8,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "income_lakh: 0.58\ncredit_score: 0.38",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n22,15.3,12.0,751,2,0\n30,21.3,14.9,591,10,1\n49,9.6,14.3,717,22,0\n56,10.9,13.1,804,12,0\n50,12.1,24.1,551,8,1\n46,5.2,15.4,846,8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: -0.89\ncredit_score: -0.68",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n30,7.4,11.1,670,8,0\n57,19.1,3.9,785,1,1\n42,9.5,16.5,725,11,0\n59,19.7,6.2,830,23,0\n49,6.7,13.1,609,4,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: 0.93\ncredit_score: 0.39",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n52,18.5,29.9,778,15,0\n42,8.4,21.5,647,17,1\n40,5.5,28.9,847,8,1\n33,13.1,10.1,601,6,1\n38,18.3,14.2,826,6,0\n46,8.0,18.2,813,16,0\n57,11.7,28.3,563,18,1\n30,22.6,21.2,814,10,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: 0.30\ncredit_score: -1.61",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n37,12.2,24.4,614,6,1\n31,5.4,13.7,820,11,0\n42,10.5,7.1,641,18,1\n56,21.6,16.5,816,6,0\n51,7.6,1.3,834,1,0\n45,13.2,4.8,757,12,0\n34,3.2,18.0,739,7,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: 1.16\ncredit_score: -0.01",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n50,22.8,12.1,719,3,1\n45,20.4,5.5,757,0,0\n51,8.9,1.2,561,16,1\n34,13.3,12.5,845,5,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: 0.60\ncredit_score: 0.72",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n33,18.2,13.9,765,13,1\n42,16.6,28.1,637,12,1\n56,16.9,9.7,781,3,1\n31,5.9,5.2,626,10,1\n35,18.0,11.0,594,15,1\n36,19.1,8.5,843,16,0\n21,10.3,28.0,681,1,1\n23,10.3,6.1,616,1,1\n47,21.9,20.7,784,12,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Income (in lakh) and credit score (550 to 850) now share one scale: each value is how many stds the first applicant sits from that column's mean: income_lakh: 0.58, credit_score: 0.38."
+    },
+    {
+     "test": 1,
+     "why": "Income (in lakh) and credit score (550 to 850) now share one scale: each value is how many stds the first applicant sits from that column's mean: income_lakh: -0.89, credit_score: -0.68."
+    },
+    {
+     "test": 2,
+     "why": "Income (in lakh) and credit score (550 to 850) now share one scale: each value is how many stds the first applicant sits from that column's mean: income_lakh: 0.93, credit_score: 0.39."
+    }
+   ],
+   "hints": {
+    "idea": "StandardScaler standardises every column of a table on its own: (x - column mean) / column std.",
+    "approach": "Make the scaler, call fit_transform(X). The result is a numpy array: row 0 is the first applicant, column 0 income, column 1 credit score.",
+    "outline": "scaled = StandardScaler().fit_transform(X); first = scaled[0]; print both with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv and pick the two columns as a table X.",
+     "scaler = StandardScaler() makes the scaler.",
+     "scaled = scaler.fit_transform(X) learns each column's mean and std and rescales.",
+     "scaled[0] is the first applicant; print its two values with 2 decimals."
+    ],
+    "why": "fit_transform does two jobs: fit (learn the mean and std of each column) and transform (apply them). On a training table that is what you want. O(n) per column."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"credit_score\"]]\nscaler = StandardScaler()\nscaled = scaler.fit_transform(X)\nfirst = scaled[0]\nprint(f\"income_lakh: {first[0]:.2f}\")\nprint(f\"credit_score: {first[1]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"credit_score\"]]\n# fit a StandardScaler, transform X, print the first row's two values\n"
+   },
+   "mistake": {
+    "text": "Passing loans[\"income_lakh\"] (a column) instead of a table.",
+    "why": "scikit-learn wants a table (rows and columns): use double brackets, loans[[\"income_lakh\", \"credit_score\"]]."
+   }
+  },
+  {
+   "id": "ml-2-5-q4",
+   "display": "2.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Monthly bills from 0 to 1",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned.\nUse MinMaxScaler to squeeze monthly_bill into the range 0 to 1 (fit_transform on churn[[\"monthly_bill\"]]). Print each customer's scaled bill, one per line, in file order, with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n57,429,19,1,prepaid,0\n44,829,26,0,postpaid,0\n14,599,15,0,prepaid,1\n4,1049,20,1,prepaid,0\n40,339,29,0,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "0.13\n0.69\n0.37\n1.00\n0.00",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n57,429,19,1,prepaid,0\n44,829,26,0,postpaid,0\n14,599,15,0,prepaid,1\n4,1049,20,1,prepaid,0\n40,339,29,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.70\n0.00\n1.00\n0.32\n0.59\n0.59",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n31,899,13,0,postpaid,0\n28,419,36,2,prepaid,0\n37,1109,25,1,postpaid,0\n14,639,29,0,postpaid,0\n9,829,37,0,postpaid,0\n10,829,18,3,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.36\n0.00\n1.00\n0.74",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n52,499,9,0,prepaid,0\n62,349,2,0,postpaid,0\n67,769,3,1,postpaid,0\n61,659,56,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.00\n0.83\n0.25\n0.41\n0.89\n0.79\n1.00",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n47,409,5,0,postpaid,0\n67,999,19,2,prepaid,0\n35,589,19,1,prepaid,1\n34,699,35,1,postpaid,0\n34,1039,21,0,postpaid,0\n36,969,59,2,postpaid,0\n49,1119,39,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.32\n0.00\n0.07\n0.30\n0.99\n0.39\n1.00\n0.17",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n66,529,35,0,prepaid,0\n33,309,23,0,prepaid,1\n25,359,60,3,prepaid,1\n14,519,12,0,prepaid,0\n22,989,46,0,prepaid,0\n28,579,46,0,prepaid,0\n26,999,43,2,prepaid,1\n15,429,45,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1.00\n0.33\n1.00\n0.68\n0.00\n0.33",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n25,1089,12,2,prepaid,1\n15,529,34,0,prepaid,0\n68,1089,29,0,prepaid,0\n59,819,19,0,prepaid,0\n51,249,9,3,postpaid,0\n23,529,20,2,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The smallest bill becomes 0.00, the largest 1.00 and every other bill sits in between by how far along the range it is: 0.13, 0.69, 0.37, 1.00, 0.00."
+    },
+    {
+     "test": 1,
+     "why": "The smallest bill becomes 0.00, the largest 1.00 and every other bill sits in between by how far along the range it is: 0.70, 0.00, 1.00, 0.32, 0.59, 0.59."
+    },
+    {
+     "test": 2,
+     "why": "The smallest bill becomes 0.00, the largest 1.00 and every other bill sits in between by how far along the range it is: 0.36, 0.00, 1.00, 0.74."
+    }
+   ],
+   "hints": {
+    "idea": "Min-max scaling: (bill - smallest bill) / (largest bill - smallest bill). The smallest becomes 0, the largest 1.",
+    "approach": "MinMaxScaler does it. Give it a table with one column; it returns an array with one column, so take [:, 0] to loop over the values.",
+    "outline": "scaled = MinMaxScaler().fit_transform(churn[[\"monthly_bill\"]]); for value in scaled[:, 0]: print(f\"{value:.2f}\")"
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv.",
+     "Make MinMaxScaler() and call fit_transform on churn[[\"monthly_bill\"]].",
+     "The result has one column: scaled[:, 0] is every customer's value.",
+     "Print each value with 2 decimals."
+    ],
+    "why": "Min-max scaling keeps the shape of the numbers and only moves them into 0 to 1. It is easy to read, but one huge bill would squash all the others near 0 (fix outliers first, 2.3). O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.preprocessing import MinMaxScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nscaler = MinMaxScaler()\nscaled = scaler.fit_transform(churn[[\"monthly_bill\"]])\nfor value in scaled[:, 0]:\n    print(f\"{value:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.preprocessing import MinMaxScaler\n\nchurn = pd.read_csv(\"churn.csv\")\n# scale monthly_bill to 0..1 and print every value\n"
+   },
+   "mistake": {
+    "text": "Printing scaled directly, which shows the numpy array with brackets.",
+    "why": "Loop over scaled[:, 0] and print one plain number per line."
+   }
+  },
+  {
+   "id": "ml-2-5-q5",
+   "display": "2.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Use what the scaler remembers",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned.\nFit a StandardScaler on the columns tenure_months and data_gb. After fitting, the scaler keeps each column's mean in mean_ and its std in scale_.\nPrint one line per column, in this order: <column> mean <mean> std <std>. Then standardise a new customer with tenure_months 24 and data_gb 30 BY HAND with those stored numbers, (value - mean) / std, and check your numbers against scaler.transform. Print new customer: <z tenure> <z data>, then transform agrees: yes if both differ from transform's by less than 0.001, else transform agrees: no. All numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n47,779,25,1,prepaid,0\n61,309,19,1,prepaid,0\n22,1099,9,1,postpaid,1\n40,649,49,0,prepaid,0\n39,739,42,1,prepaid,0\n27,369,17,1,postpaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "tenure_months mean 39.33 std 12.79\ndata_gb mean 26.83 std 14.15\nnew customer: -1.20 0.22\ntransform agrees: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n47,779,25,1,prepaid,0\n61,309,19,1,prepaid,0\n22,1099,9,1,postpaid,1\n40,649,49,0,prepaid,0\n39,739,42,1,prepaid,0\n27,369,17,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months mean 51.60 std 16.64\ndata_gb mean 24.40 std 15.74\nnew customer: -1.66 0.36\ntransform agrees: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n64,1189,26,1,postpaid,0\n46,539,5,1,postpaid,0\n71,1049,35,0,prepaid,0\n23,499,47,2,postpaid,1\n54,909,9,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months mean 30.57 std 20.17\ndata_gb mean 33.86 std 14.43\nnew customer: -0.33 -0.27\ntransform agrees: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n15,379,21,1,prepaid,1\n27,649,44,2,prepaid,0\n55,609,54,0,postpaid,0\n11,289,13,3,prepaid,0\n24,1069,37,1,prepaid,0\n15,319,47,1,prepaid,0\n67,839,21,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months mean 43.25 std 15.05\ndata_gb mean 32.38 std 17.33\nnew customer: -1.28 -0.14\ntransform agrees: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n19,639,43,1,postpaid,1\n18,549,50,0,postpaid,0\n53,599,10,1,prepaid,0\n46,839,23,2,prepaid,0\n55,389,4,0,postpaid,0\n61,1139,33,0,postpaid,0\n46,1179,55,2,prepaid,0\n48,859,41,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months mean 31.50 std 29.06\ndata_gb mean 29.75 std 20.49\nnew customer: -0.26 0.01\ntransform agrees: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n63,259,3,2,postpaid,0\n2,609,57,3,prepaid,1\n3,419,40,1,postpaid,0\n58,819,19,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months mean 47.00 std 19.92\ndata_gb mean 26.78 std 13.17\nnew customer: -1.15 0.24\ntransform agrees: yes",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,1049,19,0,postpaid,0\n50,639,31,0,prepaid,0\n68,889,11,2,prepaid,0\n57,829,31,1,postpaid,0\n28,639,31,1,postpaid,0\n70,699,58,1,postpaid,0\n33,649,13,2,prepaid,0\n54,869,26,0,prepaid,0\n5,1189,21,1,postpaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "fit stored each column's mean and std; the new customer is standardised by hand with those stored numbers, exactly as transform would do it: tenure_months mean 39.33 std 12.79, data_gb mean 26.83 std 14.15, new customer: -1.20 0.22, transform agrees: yes."
+    },
+    {
+     "test": 1,
+     "why": "fit stored each column's mean and std; the new customer is standardised by hand with those stored numbers, exactly as transform would do it: tenure_months mean 51.60 std 16.64, data_gb mean 24.40 std 15.74, new customer: -1.66 0.36, transform agrees: yes."
+    },
+    {
+     "test": 2,
+     "why": "fit stored each column's mean and std; the new customer is standardised by hand with those stored numbers, exactly as transform would do it: tenure_months mean 30.57 std 20.17, data_gb mean 33.86 std 14.43, new customer: -0.33 -0.27, transform agrees: yes."
+    }
+   ],
+   "hints": {
+    "idea": "fit reads the data and remembers numbers; transform uses them. The remembered numbers are the attributes that end in _.",
+    "approach": "scaler.mean_ and scaler.scale_ are arrays, one value per column. A numpy array of the new values minus mean_, divided by scale_, standardises both at once.",
+    "outline": "scaler.fit(churn[cols]); print each mean and std; by_hand = (np.array([24, 30]) - scaler.mean_) / scaler.scale_; compare with scaler.transform(one-row DataFrame)[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv, list the two columns and fit a StandardScaler on them.",
+     "Print each column's mean_ and scale_ with 2 decimals.",
+     "Standardise the new customer by hand: (values - mean_) / scale_.",
+     "Transform the same customer with the scaler and print whether both agree."
+    ],
+    "why": "This shows exactly what transform does with the numbers fit stored, which is why test and new rows must go through the scaler fitted on the training rows. O(n) to fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\ncols = [\"tenure_months\", \"data_gb\"]\nscaler = StandardScaler()\nscaler.fit(churn[cols])\nfor col, mean, std in zip(cols, scaler.mean_, scaler.scale_):\n    print(f\"{col} mean {mean:.2f} std {std:.2f}\")\n\nnew_values = np.array([24, 30])\nby_hand = (new_values - scaler.mean_) / scaler.scale_\nprint(f\"new customer: {by_hand[0]:.2f} {by_hand[1]:.2f}\")\nnew = pd.DataFrame({\"tenure_months\": [24], \"data_gb\": [30]})\ncheck = scaler.transform(new)[0]\nprint(\"transform agrees:\", \"yes\" if np.all(np.abs(check - by_hand) < 0.001) else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\ncols = [\"tenure_months\", \"data_gb\"]\n# fit a StandardScaler; print what it learnt; standardise the new customer by hand and check with transform\n"
+   },
+   "mistake": {
+    "text": "Standardising the new customer with pandas' .std() of each column.",
+    "why": "pandas' std divides by n - 1; the scaler stored numpy's std (divide by n) in scale_. Use scale_."
+   }
+  },
+  {
+   "id": "ml-2-5-q6",
+   "display": "2.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Min-max by hand, two columns",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month.\nScale annual_income_lakh and visits_per_month into 0 to 1 BY HAND, each column with its own smallest and largest value: (x - min) / (max - min). Print one line per customer, in file order: customer_id, the scaled income and the scaled visits, separated by spaces, each number with exactly 2 decimals, like C001 0.75 0.40.\nThen check your table against MinMaxScaler on the same two columns and print matches MinMaxScaler: yes if every value differs by less than 0.001, else matches MinMaxScaler: no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,26,5.3,73,6\nC002,35,17.3,74,6\nC003,36,24.3,42,4\nC004,26,2.8,66,12\nC005,54,28.7,40,5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "C001 0.10 0.25\nC002 0.56 0.25\nC003 0.83 0.00\nC004 0.00 1.00\nC005 1.00 0.12\nmatches MinMaxScaler: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,26,5.3,73,6\nC002,35,17.3,74,6\nC003,36,24.3,42,4\nC004,26,2.8,66,12\nC005,54,28.7,40,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C001 1.00 0.12\nC002 0.92 0.00\nC003 0.80 0.25\nC004 0.00 1.00\nC005 0.02 0.75\nC006 0.41 0.25\nmatches MinMaxScaler: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,22.7,56,3\nC002,35,21.2,57,2\nC003,63,19.1,51,4\nC004,25,4.3,69,10\nC005,23,4.7,78,8\nC006,57,11.9,43,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C001 0.05 0.85\nC002 1.00 0.62\nC003 0.01 0.85\nC004 0.54 0.00\nC005 0.00 1.00\nC006 0.65 0.00\nC007 0.02 0.54\nmatches MinMaxScaler: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,33,5.3,88,11\nC002,61,27.8,48,8\nC003,24,4.3,81,11\nC004,49,16.8,33,0\nC005,30,4.0,92,13\nC006,40,19.5,47,0\nC007,33,4.5,100,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C001 0.00 0.75\nC002 1.00 0.00\nC003 0.01 1.00\nC004 0.41 0.42\nmatches MinMaxScaler: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,25,2.7,72,10\nC002,46,24.0,46,1\nC003,25,3.0,79,13\nC004,50,11.5,58,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C001 0.00 0.77\nC002 0.17 0.38\nC003 0.65 0.00\nC004 1.00 0.00\nC005 0.16 1.00\nC006 0.04 0.46\nC007 0.15 0.92\nC008 0.12 0.77\nmatches MinMaxScaler: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,2.0,100,11\nC002,18,5.9,57,6\nC003,42,17.2,19,1\nC004,56,25.3,51,1\nC005,31,5.7,92,14\nC006,20,3.0,42,7\nC007,22,5.5,86,13\nC008,26,4.7,60,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "C001 0.10 0.56\nC002 0.05 1.00\nC003 0.00 0.56\nC004 0.85 0.22\nC005 0.10 0.78\nC006 1.00 0.00\nmatches MinMaxScaler: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,33,4.4,73,9\nC002,31,3.4,65,13\nC003,28,2.3,85,9\nC004,50,20.6,59,6\nC005,28,4.5,100,11\nC006,59,23.9,31,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each column is squeezed by its own min and max, so income in lakh and visits per month both run from 0 to 1. First lines: C001 0.10 0.25, C002 0.56 0.25; last line: matches MinMaxScaler: yes."
+    },
+    {
+     "test": 1,
+     "why": "Each column is squeezed by its own min and max, so income in lakh and visits per month both run from 0 to 1. First lines: C001 1.00 0.12, C002 0.92 0.00; last line: matches MinMaxScaler: yes."
+    },
+    {
+     "test": 2,
+     "why": "Each column is squeezed by its own min and max, so income in lakh and visits per month both run from 0 to 1. First lines: C001 0.05 0.85, C002 1.00 0.62; last line: matches MinMaxScaler: yes."
+    }
+   ],
+   "hints": {
+    "idea": "Each column gets its own min and max. pandas does this column by column if you work on a two-column table.",
+    "approach": "table.min() and table.max() give one value per column; (table - table.min()) / (table.max() - table.min()) scales both. MinMaxScaler().fit_transform(table) should give the same numbers.",
+    "outline": "by_hand = (table - table.min()) / (table.max() - table.min()); print each row; check = MinMaxScaler().fit_transform(table); np.all(np.abs(check - by_hand.to_numpy()) < 0.001)"
+   },
+   "tutorial": {
+    "steps": [
+     "Read customers.csv and take the two columns as a table.",
+     "Scale the table by hand with its column-wise min and max.",
+     "Print each customer_id with its two scaled values.",
+     "Scale the same table with MinMaxScaler and print whether every value matches."
+    ],
+    "why": "A shop groups customers (Chapter 13) on columns like these; scaling each by its own range lets income and visits count equally. O(n) per column."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import MinMaxScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\ncols = [\"annual_income_lakh\", \"visits_per_month\"]\ntable = customers[cols]\nby_hand = (table - table.min()) / (table.max() - table.min())\nfor cid, inc, vis in zip(customers[\"customer_id\"], by_hand[cols[0]], by_hand[cols[1]]):\n    print(f\"{cid} {inc:.2f} {vis:.2f}\")\ncheck = MinMaxScaler().fit_transform(table)\nsame = np.all(np.abs(check - by_hand.to_numpy()) < 0.001)\nprint(\"matches MinMaxScaler:\", \"yes\" if same else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import MinMaxScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\ncols = [\"annual_income_lakh\", \"visits_per_month\"]\n# scale both columns by hand, print every customer, then compare with MinMaxScaler\n"
+   },
+   "mistake": {
+    "text": "Using one min and max for the whole table (the smallest and largest of all numbers).",
+    "why": "Each column needs its own range, or visits (0 to 20) are squashed by incomes. Work column by column, as table.min() does."
+   }
+  },
+  {
+   "id": "ml-2-5-q7",
+   "display": "2.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fit on train, use on test",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nX = flats[[\"area_sqft\", \"age_years\"]] and y = price_lakh. Split with train_test_split(X, y, test_size=0.25, random_state=42) (lesson 1.4). Fit a StandardScaler on the training rows only, then transform the test rows with it. Print the mean of each scaled test column, in this order: area_sqft: <mean> and age_years: <mean>, with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,6,Lake View,64.8\n1900,4,22,Kaveri Nagar,113.5\n1130,2,4,Station Road,67.7\n1570,3,5,Lake View,101.0\n1420,3,2,Lake View,84.9\n1590,3,6,Lake View,103.3\n860,1,20,Mango Garden,46.7\n1490,2,15,Mango Garden,88.7\n980,2,18,Kaveri Nagar,61.3\n1870,3,22,Lake View,116.7\n1260,2,0,Mango Garden,87.8\n1520,3,9,Station Road,87.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: -0.14\nage_years: -0.26",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,6,Lake View,64.8\n1900,4,22,Kaveri Nagar,113.5\n1130,2,4,Station Road,67.7\n1570,3,5,Lake View,101.0\n1420,3,2,Lake View,84.9\n1590,3,6,Lake View,103.3\n860,1,20,Mango Garden,46.7\n1490,2,15,Mango Garden,88.7\n980,2,18,Kaveri Nagar,61.3\n1870,3,22,Lake View,116.7\n1260,2,0,Mango Garden,87.8\n1520,3,9,Station Road,87.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.20\nage_years: 0.98",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,23,Lake View,32.4\n1700,4,7,Lake View,111.4\n550,1,8,Mango Garden,35.5\n1070,2,25,Mango Garden,55.2\n1640,3,8,Kaveri Nagar,112.0\n990,2,17,Kaveri Nagar,63.0\n620,1,12,Station Road,25.1\n620,1,15,Lake View,35.2\n1150,3,9,Lake View,79.0\n1310,3,8,Kaveri Nagar,75.8\n1290,2,8,Station Road,71.6\n650,1,15,Station Road,30.3\n1250,2,4,Lake View,76.1\n1150,3,11,Mango Garden,67.7\n1260,2,17,Lake View,79.0\n1650,4,6,Lake View,114.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: -0.67\nage_years: 0.12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n730,1,3,Kaveri Nagar,41.7\n1390,3,11,Kaveri Nagar,92.5\n1980,4,12,Lake View,124.9\n1010,2,0,Kaveri Nagar,73.2\n750,2,1,Mango Garden,43.9\n710,1,11,Kaveri Nagar,41.5\n1680,3,14,Mango Garden,96.3\n1500,2,14,Mango Garden,88.5\n830,2,9,Station Road,43.3\n1250,3,22,Kaveri Nagar,81.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.48\nage_years: -0.51",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1960,4,11,Kaveri Nagar,124.0\n1280,2,6,Station Road,76.8\n1720,4,19,Mango Garden,96.7\n790,2,12,Lake View,54.9\n570,1,9,Lake View,46.7\n980,2,22,Station Road,45.4\n1940,4,24,Lake View,118.6\n1570,2,22,Lake View,95.0\n1880,4,8,Lake View,127.4\n1510,3,8,Station Road,81.3\n1200,3,2,Mango Garden,71.0\n970,2,21,Lake View,55.7\n1540,3,3,Kaveri Nagar,101.0\n800,2,23,Mango Garden,45.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: -0.62\nage_years: 0.34",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,9,Lake View,106.5\n1540,3,25,Lake View,90.4\n1470,3,2,Lake View,94.9\n1920,4,5,Mango Garden,110.6\n1100,1,24,Lake View,69.2\n1510,3,6,Station Road,88.0\n1050,2,12,Mango Garden,57.7\n1870,3,2,Station Road,112.8\n1020,2,17,Mango Garden,58.1\n1940,4,18,Station Road,106.8\n1950,4,24,Lake View,116.8\n1200,2,6,Lake View,71.5\n720,1,18,Lake View,38.6\n670,2,2,Lake View,47.9\n1340,2,9,Station Road,75.0\n870,2,13,Station Road,50.1\n1190,3,18,Lake View,70.9\n730,2,8,Station Road,36.5\n1860,4,24,Mango Garden,108.1\n1140,2,3,Station Road,65.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0.13\nage_years: -0.21",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,1,12,Kaveri Nagar,55.5\n1500,3,24,Station Road,78.4\n550,1,5,Mango Garden,33.7\n1810,4,19,Kaveri Nagar,106.2\n1560,3,24,Lake View,92.5\n1210,2,0,Kaveri Nagar,84.6\n1610,4,2,Mango Garden,101.0\n1370,3,15,Kaveri Nagar,80.4\n1990,3,17,Lake View,128.1\n1390,2,6,Station Road,78.0\n1220,1,2,Kaveri Nagar,81.9\n1460,3,0,Lake View,107.7\n1610,3,5,Mango Garden,92.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The scaler learnt the mean and std from the training flats only. The test flats are transformed with those numbers, so their means are not exactly 0: area_sqft: -0.14, age_years: -0.26."
+    },
+    {
+     "test": 1,
+     "why": "The scaler learnt the mean and std from the training flats only. The test flats are transformed with those numbers, so their means are not exactly 0: area_sqft: 0.20, age_years: 0.98."
+    },
+    {
+     "test": 2,
+     "why": "The scaler learnt the mean and std from the training flats only. The test flats are transformed with those numbers, so their means are not exactly 0: area_sqft: -0.67, age_years: 0.12."
+    }
+   ],
+   "hints": {
+    "idea": "The test rows stand for flats you have not seen yet. The scaler must learn only from the training rows and then be used, unchanged, on the test rows.",
+    "approach": "Split first. scaler.fit(X_train), then scaler.transform(X_test) (no fit on the test rows). An array's .mean(axis=0) gives one mean per column.",
+    "outline": "split; scaler = StandardScaler().fit(X_train); t = scaler.transform(X_test); m = t.mean(axis=0); print both with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, take X (two columns) and y.",
+     "Split with test_size=0.25 and random_state=42.",
+     "Fit the StandardScaler on X_train only.",
+     "Transform X_test with the same scaler.",
+     "Take the mean of each test column (axis=0) and print them with 2 decimals."
+    ],
+    "why": "Fitting on the training rows and only transforming the test rows keeps the test honest: nothing about the test flats was used to build the scaling. O(n) for the scaling."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nscaler = StandardScaler()\nscaler.fit(X_train)\ntest_scaled = scaler.transform(X_test)\nmeans = test_scaled.mean(axis=0)\nprint(f\"area_sqft: {means[0]:.2f}\")\nprint(f\"age_years: {means[1]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# split, fit the scaler on the training rows, transform the test rows\n"
+   },
+   "mistake": {
+    "text": "Calling scaler.fit_transform(X_test).",
+    "why": "That learns a new mean and std from the test rows, so every test mean comes out exactly 0 and the test flats are scaled differently from the training flats."
+   }
+  },
+  {
+   "id": "ml-2-5-q8",
+   "display": "2.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Nearest flat, before and after scaling",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nA new flat has area_sqft 1200 and age_years 20. Find the flat in the file nearest to it, using the distance sqrt((area difference)^2 + (age difference)^2), twice:\n1. on the raw numbers;\n2. after a StandardScaler fitted on the file's area_sqft and age_years columns has transformed both the file's flats and the new flat.\nPrint two lines: raw: row <i> and scaled: row <i>, where i is the row number in the file counting from 0.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,0,Station Road,54.5\n820,2,20,Lake View,45.0\n630,1,20,Station Road,26.7\n1810,4,0,Lake View,118.1\n1190,2,5,Mango Garden,75.0\n1010,2,6,Mango Garden,63.3\n1080,2,19,Lake View,70.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "raw: row 4\nscaled: row 6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,0,Station Road,54.5\n820,2,20,Lake View,45.0\n630,1,20,Station Road,26.7\n1810,4,0,Lake View,118.1\n1190,2,5,Mango Garden,75.0\n1010,2,6,Mango Garden,63.3\n1080,2,19,Lake View,70.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: row 0\nscaled: row 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1220,2,11,Lake View,75.4\n1340,3,6,Lake View,89.9\n590,1,9,Station Road,28.3\n1820,3,13,Station Road,108.0\n1920,4,0,Kaveri Nagar,130.6\n1140,3,25,Kaveri Nagar,64.7\n690,2,16,Lake View,45.6\n1170,2,22,Lake View,74.8\n660,1,4,Mango Garden,42.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: row 1\nscaled: row 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,2,18,Mango Garden,76.3\n1170,2,11,Station Road,63.4\n1530,3,13,Kaveri Nagar,99.9\n1850,3,11,Lake View,116.8\n1820,3,25,Kaveri Nagar,109.2\n710,1,22,Lake View,40.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: row 9\nscaled: row 9",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,4,11,Lake View,109.8\n1530,3,17,Lake View,85.1\n810,2,10,Kaveri Nagar,51.2\n1840,3,20,Kaveri Nagar,122.1\n1560,3,4,Mango Garden,103.5\n1870,3,8,Lake View,118.1\n1550,3,22,Station Road,81.0\n780,2,23,Kaveri Nagar,40.6\n800,2,3,Mango Garden,49.0\n1100,2,16,Kaveri Nagar,65.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: row 3\nscaled: row 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n730,1,10,Lake View,45.8\n1370,3,3,Lake View,95.4\n1680,3,1,Kaveri Nagar,107.4\n1110,2,1,Station Road,65.9\n610,1,22,Mango Garden,23.2\n1590,3,21,Lake View,94.8\n1400,3,4,Station Road,95.0\n970,2,1,Station Road,45.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: row 2\nscaled: row 10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,4,15,Lake View,112.6\n1500,3,13,Kaveri Nagar,88.7\n1350,2,4,Station Road,81.1\n720,1,0,Mango Garden,50.8\n1870,4,14,Station Road,111.1\n1910,4,10,Kaveri Nagar,120.7\n960,2,11,Mango Garden,54.8\n670,1,19,Mango Garden,32.9\n1390,3,5,Kaveri Nagar,93.8\n840,2,15,Kaveri Nagar,59.0\n900,1,18,Kaveri Nagar,61.0\n850,2,8,Kaveri Nagar,52.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "On raw numbers the area (hundreds of sqft) drowns the age (a few years), so the nearest flat is just the one with the closest area. After scaling both count: raw: row 4; scaled: row 6."
+    },
+    {
+     "test": 1,
+     "why": "On raw numbers the area (hundreds of sqft) drowns the age (a few years), so the nearest flat is just the one with the closest area. After scaling both count: raw: row 0; scaled: row 7."
+    },
+    {
+     "test": 2,
+     "why": "On raw numbers the area (hundreds of sqft) drowns the age (a few years), so the nearest flat is just the one with the closest area. After scaling both count: raw: row 1; scaled: row 0."
+    }
+   ],
+   "hints": {
+    "idea": "Distance adds squared differences. A difference of 200 sqft squared is 40,000; a difference of 15 years squared is 225, so on raw numbers age hardly counts.",
+    "approach": "Subtract the new flat from every row (numpy broadcasts one row over all), square, sum across the columns (axis=1), take the square root. np.argmin gives the row of the smallest distance. Fit the scaler on X, transform X and the new flat, and repeat.",
+    "outline": "raw = np.sqrt(((X.to_numpy() - new.to_numpy()) ** 2).sum(axis=1)); print(\"raw: row\", int(np.argmin(raw))); then the same on scaler.transform(X) and scaler.transform(new)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X is area_sqft and age_years; the new flat is a one-row table with the same columns.",
+     "Raw distances: square the differences, sum over axis=1, square root; np.argmin picks the nearest row.",
+     "Fit StandardScaler on X; transform both X and the new flat with it.",
+     "Work out the distances again on the scaled numbers and print both row numbers."
+    ],
+    "why": "Models that measure distance (K-nearest neighbours, Chapter 7; clustering, Chapter 13) see only numbers. Without scaling the biggest column decides everything. O(n) per distance pass."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\nnew = pd.DataFrame({\"area_sqft\": [1200], \"age_years\": [20]})\n\nraw_dist = np.sqrt(((X.to_numpy() - new.to_numpy()) ** 2).sum(axis=1))\nprint(\"raw: row\", int(np.argmin(raw_dist)))\n\nscaler = StandardScaler().fit(X)\nXs = scaler.transform(X)\nnews = scaler.transform(new)\nscaled_dist = np.sqrt(((Xs - news) ** 2).sum(axis=1))\nprint(\"scaled: row\", int(np.argmin(scaled_dist)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\nnew = pd.DataFrame({\"area_sqft\": [1200], \"age_years\": [20]})\n# distance to every flat on raw numbers, then after scaling; print the nearest rows\n"
+   },
+   "mistake": {
+    "text": "Fitting a second scaler on the new flat alone.",
+    "why": "One row has std 0, and it must be scaled with the same mean and std as the file's flats anyway: transform it with the scaler fitted on X."
+   }
+  },
+  {
+   "id": "ml-2-5-q9",
+   "display": "2.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clip and squeeze, the honest way",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned.\nOne monthly_bill in each file is an outlier on purpose (a typing mistake, thousands of rupees too big). X = churn[[\"monthly_bill\"]], y = churned; split with train_test_split(X, y, test_size=0.25, random_state=42).\nFrom the TRAINING bills only, work out the IQR fences (lesson 2.3): Q1 = quantile(0.25), Q3 = quantile(0.75), IQR = Q3 - Q1, low = Q1 - 1.5 * IQR, high = Q3 + 1.5 * IQR. Clip the training and the test bills to these fences. Fit a MinMaxScaler on the clipped training bills, and also one on the raw training bills.\nPrint four lines: fences: <low> <high>, raw train median: <median of the raw training bills scaled by the raw scaler>, clipped train median: <median of the clipped training bills scaled by the clipped scaler>, test outside 0 to 1: <how many clipped, scaled test bills are below 0 or above 1>. Decimals: exactly 2.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n48,959,29,0,prepaid,0\n39,889,2,1,postpaid,0\n31,769,54,1,postpaid,1\n32,609,7,4,prepaid,1\n40,559,57,1,prepaid,0\n27,659,35,2,prepaid,1\n66,9999,50,2,prepaid,1\n51,1149,30,0,prepaid,0\n49,809,4,2,postpaid,0\n8,499,44,0,postpaid,1\n50,949,50,1,postpaid,0\n61,289,18,1,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "fences: 189.00 1309.00\nraw train median: 0.05\nclipped train median: 0.47\ntest outside 0 to 1: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n48,959,29,0,prepaid,0\n39,889,2,1,postpaid,0\n31,769,54,1,postpaid,1\n32,609,7,4,prepaid,1\n40,559,57,1,prepaid,0\n27,659,35,2,prepaid,1\n66,9999,50,2,prepaid,1\n51,1149,30,0,prepaid,0\n49,809,4,2,postpaid,0\n8,499,44,0,postpaid,1\n50,949,50,1,postpaid,0\n61,289,18,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fences: -118.50 1521.50\nraw train median: 0.04\nclipped train median: 0.32\ntest outside 0 to 1: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,609,9,0,prepaid,1\n45,939,10,0,prepaid,0\n32,8999,24,0,prepaid,0\n66,639,17,0,prepaid,0\n4,349,25,1,postpaid,0\n64,669,27,1,postpaid,0\n21,289,21,2,prepaid,1\n48,1069,50,1,postpaid,0\n27,689,57,2,postpaid,0\n51,579,21,1,prepaid,0\n34,449,14,0,postpaid,0\n42,739,24,1,prepaid,1\n35,749,38,1,prepaid,0\n19,809,16,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fences: -391.00 1729.00\nraw train median: 0.53\nclipped train median: 0.53\ntest outside 0 to 1: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n22,9999,58,0,prepaid,0\n38,949,52,0,postpaid,0\n24,899,16,1,prepaid,0\n26,929,46,0,prepaid,0\n69,579,2,0,prepaid,0\n3,909,27,0,postpaid,0\n63,259,49,0,postpaid,0\n63,409,52,0,prepaid,0\n45,389,17,0,postpaid,0\n24,349,20,0,postpaid,1\n15,1159,4,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fences: 401.50 1421.50\nraw train median: 0.02\nclipped train median: 0.25\ntest outside 0 to 1: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n69,729,45,2,postpaid,0\n14,979,12,1,postpaid,0\n61,869,16,1,postpaid,0\n56,709,41,2,prepaid,0\n21,1109,11,2,postpaid,1\n17,909,45,3,prepaid,1\n24,1099,33,1,postpaid,0\n32,8999,15,1,prepaid,1\n18,999,31,0,postpaid,0\n65,809,15,3,prepaid,0\n26,839,22,0,postpaid,0\n49,669,40,0,prepaid,0\n4,1019,55,0,prepaid,0\n50,699,52,3,postpaid,1\n44,549,4,1,prepaid,0\n6,829,4,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fences: 414.00 1334.00\nraw train median: 0.09\nclipped train median: 0.52\ntest outside 0 to 1: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n12,689,51,0,prepaid,0\n17,969,31,1,postpaid,0\n43,759,54,1,prepaid,0\n2,1089,33,0,postpaid,0\n58,289,22,0,prepaid,0\n48,619,60,1,prepaid,0\n7,809,16,2,prepaid,1\n66,6999,18,0,prepaid,0\n30,859,6,2,postpaid,1\n40,619,28,0,postpaid,0\n55,889,34,0,postpaid,0\n45,369,36,3,postpaid,0\n60,989,33,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "fences: 214.00 1214.00\nraw train median: 0.07\nclipped train median: 0.50\ntest outside 0 to 1: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n56,259,50,1,prepaid,0\n51,959,34,1,prepaid,0\n6,6999,58,0,prepaid,0\n1,719,8,1,prepaid,1\n35,749,11,3,prepaid,0\n36,679,41,1,prepaid,0\n60,719,4,1,prepaid,0\n68,529,19,0,prepaid,0\n38,559,31,0,prepaid,0\n55,839,36,0,prepaid,0\n47,399,18,2,postpaid,0\n25,779,53,3,postpaid,0\n50,749,7,1,prepaid,0\n70,589,3,0,prepaid,0\n58,279,59,2,postpaid,0\n25,769,57,0,prepaid,0\n12,1069,7,1,prepaid,0\n7,1029,51,0,postpaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fences come from the training bills only and are applied to both sets; then the scaler is fitted on the clipped training bills. fences: 189.00 1309.00; raw train median: 0.05; clipped train median: 0.47; test outside 0 to 1: 0."
+    },
+    {
+     "test": 1,
+     "why": "The fences come from the training bills only and are applied to both sets; then the scaler is fitted on the clipped training bills. fences: -118.50 1521.50; raw train median: 0.04; clipped train median: 0.32; test outside 0 to 1: 0."
+    },
+    {
+     "test": 2,
+     "why": "The fences come from the training bills only and are applied to both sets; then the scaler is fitted on the clipped training bills. fences: -391.00 1729.00; raw train median: 0.53; clipped train median: 0.53; test outside 0 to 1: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Every number that is learnt (the fences, the min and the max) comes from the training bills. The test bills are only clipped and transformed with them.",
+    "approach": "Split first. Quantiles of X_train[\"monthly_bill\"] give the fences; DataFrame.clip(low, high) clips. Fit one MinMaxScaler on X_train and one on the clipped X_train; np.median of a scaled array gives its median.",
+    "outline": "split; q1, q3 from X_train; low, high; train_clip, test_clip = .clip(low, high); raw_scaler.fit(X_train); clip_scaler.fit(train_clip); medians; count clipped test values outside 0..1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv and split the bill column with random_state=42.",
+     "Work out Q1, Q3, the IQR and the two fences from the training bills.",
+     "Clip the training and the test bills to the fences.",
+     "Fit a MinMaxScaler on the raw training bills and one on the clipped training bills; take the median of each scaled training set.",
+     "Transform the clipped test bills, count those outside 0 to 1, and print the four lines."
+    ],
+    "why": "Outliers squash min-max scaling, so clip first; and both the fences and the scaler are learnt steps, so they come from the training rows only. O(n log n) for the quantiles."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import MinMaxScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"monthly_bill\"]]\ny = churn[\"churned\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nq1 = X_train[\"monthly_bill\"].quantile(0.25)\nq3 = X_train[\"monthly_bill\"].quantile(0.75)\niqr = q3 - q1\nlow, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr\ntrain_clip = X_train.clip(low, high)\ntest_clip = X_test.clip(low, high)\n\nraw_scaler = MinMaxScaler().fit(X_train)\nclip_scaler = MinMaxScaler().fit(train_clip)\nraw_median = np.median(raw_scaler.transform(X_train))\nclip_median = np.median(clip_scaler.transform(train_clip))\ntest_scaled = clip_scaler.transform(test_clip)[:, 0]\noutside = int(((test_scaled < 0) | (test_scaled > 1)).sum())\n\nprint(f\"fences: {low:.2f} {high:.2f}\")\nprint(f\"raw train median: {raw_median:.2f}\")\nprint(f\"clipped train median: {clip_median:.2f}\")\nprint(\"test outside 0 to 1:\", outside)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import MinMaxScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"monthly_bill\"]]\ny = churn[\"churned\"]\n# split; fences from the training bills; clip both sets; fit the scalers on the training bills; print the four lines\n"
+   },
+   "mistake": {
+    "text": "Working out the fences from all bills before splitting.",
+    "why": "The fences are learnt numbers too; using the test bills to set them is a small leak. Split first, take the quantiles of the training bills."
+   }
+  },
+  {
+   "id": "ml-2-5-q10",
+   "display": "2.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Scale, fit, predict",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh. Split with train_test_split(X, y, test_size=0.25, random_state=42).\nFit a StandardScaler on the training rows. Fit LinearRegression() (the model you met in 0.4; 3.1 shows how it draws its line) on the scaled training rows. Predict the scaled test rows and work out the average error, np.mean(np.abs(predictions - y_test)).\nThen predict a new flat of 1200 sqft, 2 bedrooms, 10 years (scaled with the same scaler).\nPrint average error: <error> lakh and new flat: <price> lakh, both with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,13,Station Road,50.1\n1230,3,7,Kaveri Nagar,79.9\n930,2,19,Kaveri Nagar,59.1\n1810,3,20,Kaveri Nagar,103.5\n770,1,17,Lake View,48.1\n840,1,9,Station Road,49.3\n1720,4,4,Station Road,101.6\n1200,3,25,Lake View,68.8\n730,2,24,Kaveri Nagar,46.9\n740,2,23,Kaveri Nagar,42.9\n780,2,8,Mango Garden,46.0\n1720,4,14,Mango Garden,102.3\n870,2,7,Mango Garden,57.7\n1370,3,12,Station Road,73.5\n790,2,9,Station Road,45.4\n1620,3,24,Mango Garden,88.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "average error: 3.81 lakh\nnew flat: 71.37 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,13,Station Road,50.1\n1230,3,7,Kaveri Nagar,79.9\n930,2,19,Kaveri Nagar,59.1\n1810,3,20,Kaveri Nagar,103.5\n770,1,17,Lake View,48.1\n840,1,9,Station Road,49.3\n1720,4,4,Station Road,101.6\n1200,3,25,Lake View,68.8\n730,2,24,Kaveri Nagar,46.9\n740,2,23,Kaveri Nagar,42.9\n780,2,8,Mango Garden,46.0\n1720,4,14,Mango Garden,102.3\n870,2,7,Mango Garden,57.7\n1370,3,12,Station Road,73.5\n790,2,9,Station Road,45.4\n1620,3,24,Mango Garden,88.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 4.23 lakh\nnew flat: 72.77 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1860,4,15,Mango Garden,115.4\n820,1,11,Kaveri Nagar,52.2\n690,1,2,Kaveri Nagar,48.3\n810,2,11,Station Road,41.1\n700,2,12,Lake View,44.9\n1070,2,16,Kaveri Nagar,64.0\n1580,3,24,Lake View,94.4\n700,1,2,Lake View,48.0\n710,1,9,Lake View,48.2\n1110,2,3,Kaveri Nagar,70.0\n910,1,3,Kaveri Nagar,62.9\n940,3,2,Kaveri Nagar,70.0\n1060,2,5,Kaveri Nagar,71.4\n1290,2,25,Station Road,68.8\n1060,3,10,Lake View,71.7\n690,1,11,Kaveri Nagar,45.0\n1590,3,17,Mango Garden,83.4\n1970,4,15,Kaveri Nagar,121.6\n1230,3,13,Station Road,64.0\n1350,3,22,Mango Garden,77.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 3.83 lakh\nnew flat: 71.32 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,2,9,Station Road,80.9\n1640,3,1,Mango Garden,107.2\n1790,4,3,Station Road,101.7\n1130,3,22,Lake View,62.3\n1210,2,7,Kaveri Nagar,74.6\n550,1,16,Kaveri Nagar,32.7\n730,1,19,Station Road,28.6\n580,1,12,Kaveri Nagar,29.7\n1710,4,3,Lake View,111.1\n1590,3,9,Kaveri Nagar,99.0\n1910,3,19,Kaveri Nagar,113.4\n1050,3,13,Station Road,54.2\n1530,3,12,Kaveri Nagar,91.3\n760,2,10,Kaveri Nagar,49.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 5.84 lakh\nnew flat: 74.00 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n980,2,4,Lake View,65.4\n1270,3,12,Mango Garden,81.3\n1470,3,15,Lake View,94.1\n1580,3,13,Mango Garden,101.0\n1940,3,10,Mango Garden,119.6\n1330,2,15,Kaveri Nagar,74.9\n1560,2,18,Mango Garden,82.2\n1770,3,1,Mango Garden,111.6\n1930,4,23,Mango Garden,111.2\n1060,2,2,Station Road,59.3\n630,1,15,Kaveri Nagar,38.9\n1570,3,11,Lake View,96.0\n1700,3,15,Station Road,91.4\n1980,4,21,Station Road,112.3\n590,1,24,Mango Garden,29.6\n870,2,17,Kaveri Nagar,49.8\n1920,4,0,Mango Garden,119.8\n1060,2,9,Mango Garden,64.4\n750,1,4,Lake View,56.7\n1400,3,10,Lake View,91.6\n1650,3,8,Mango Garden,107.7\n1430,3,24,Kaveri Nagar,81.9\n1500,3,12,Mango Garden,92.6\n1600,3,17,Station Road,88.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 4.27 lakh\nnew flat: 69.81 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,0,Kaveri Nagar,106.0\n750,2,23,Station Road,32.2\n1740,4,14,Lake View,110.7\n1750,3,12,Kaveri Nagar,107.7\n990,2,25,Mango Garden,57.4\n1650,3,15,Station Road,91.4\n1980,3,10,Station Road,116.0\n600,2,20,Lake View,28.7\n1920,4,20,Mango Garden,114.3\n1910,4,11,Lake View,123.4\n1850,4,0,Mango Garden,120.4\n1630,3,0,Lake View,108.6\n1670,4,15,Kaveri Nagar,98.7\n1690,3,22,Mango Garden,97.5\n910,2,10,Station Road,42.1\n1410,3,19,Station Road,82.0\n860,1,25,Station Road,40.7\n550,1,13,Mango Garden,29.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "average error: 5.27 lakh\nnew flat: 70.33 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1170,2,2,Mango Garden,73.0\n960,2,2,Station Road,52.5\n1680,3,12,Mango Garden,104.1\n1040,2,13,Mango Garden,53.6\n2000,4,11,Kaveri Nagar,126.2\n1630,3,15,Station Road,89.6\n1170,2,0,Station Road,66.7\n1700,4,14,Mango Garden,104.0\n1140,2,23,Station Road,61.7\n1920,4,22,Lake View,116.6\n1740,4,20,Lake View,113.0\n1170,2,9,Kaveri Nagar,67.4\n760,2,10,Station Road,38.0\n1760,4,19,Kaveri Nagar,105.1\n1040,2,17,Kaveri Nagar,66.6\n720,2,19,Kaveri Nagar,45.1\n1880,3,11,Kaveri Nagar,114.4\n840,1,17,Station Road,42.1\n1800,4,4,Kaveri Nagar,120.3\n1320,2,1,Lake View,87.6\n850,1,11,Station Road,44.6\n1540,3,2,Mango Garden,97.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The scaler and the model learn from the training flats only; the test flats and the new flat are only transformed. average error: 3.81 lakh; new flat: 71.37 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The scaler and the model learn from the training flats only; the test flats and the new flat are only transformed. average error: 4.23 lakh; new flat: 72.77 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The scaler and the model learn from the training flats only; the test flats and the new flat are only transformed. average error: 3.83 lakh; new flat: 71.32 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Every step that learns numbers (the scaler, the model) learns from the training rows only. Every other set of rows (test, the new flat) goes through transform and predict.",
+    "approach": "Split; scaler = StandardScaler().fit(X_train); model = LinearRegression().fit(scaler.transform(X_train), y_train). For the test rows and the new flat, use scaler.transform before model.predict.",
+    "outline": "split; fit scaler; fit model on scaled train; pred = model.predict(scaler.transform(X_test)); np.mean(np.abs(pred - y_test)); new = one-row DataFrame; model.predict(scaler.transform(new))[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, take X (three columns) and y, and split with random_state=42.",
+     "Fit the StandardScaler on X_train.",
+     "Fit LinearRegression on the scaled X_train and y_train.",
+     "Predict the scaled X_test; the average error is the mean of the absolute differences.",
+     "Make the new flat a one-row DataFrame with the same columns, scale it, predict and print both numbers."
+    ],
+    "why": "This is the full honest recipe by hand: split, fit the scaler on train, fit the model, transform everything else. Lesson 2.6 packs these steps into one Pipeline so they cannot be mixed up. Fitting is O(n) here."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nscaler = StandardScaler().fit(X_train)\nmodel = LinearRegression().fit(scaler.transform(X_train), y_train)\npredictions = model.predict(scaler.transform(X_test))\nerror = np.mean(np.abs(predictions - y_test))\nprint(f\"average error: {error:.2f} lakh\")\n\nnew = pd.DataFrame({\"area_sqft\": [1200], \"bedrooms\": [2], \"age_years\": [10]})\nprice = model.predict(scaler.transform(new))[0]\nprint(f\"new flat: {price:.2f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# split, scale (fit on train), fit the model, score the test rows, predict the new flat\n"
+   },
+   "mistake": {
+    "text": "Predicting the new flat without scaling it: model.predict(new).",
+    "why": "The model learnt on scaled numbers; a raw 1200 looks like an enormous z value. Always transform new rows with the same scaler first."
+   }
+  },
+  {
+   "id": "ml-2-5-q11",
+   "display": "Assignment 2.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Get the loan table ready",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted.\nSome incomes are missing. X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = defaulted. Split first with train_test_split(X, y, test_size=0.25, random_state=42).\nThen, learning from the training rows only: fill the missing values with SimpleImputer(strategy=\"median\") (lesson 2.2), and standardise with a StandardScaler fitted on the filled training rows. Transform the test rows with both.\nPrint median income used: <value> (the imputer's median for income_lakh), then one line per column in order: <column>: <mean of the scaled test column>. All numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n39,7.9,22.1,608,10,1\n21,15.2,9.5,576,1,1\n55,14.0,21.2,746,19,1\n56,9.5,2.6,790,11,0\n29,,13.5,739,6,1\n56,4.2,17.9,555,21,1\n36,,25.7,636,4,1\n23,,12.1,684,3,1\n40,4.6,10.2,609,20,1\n47,3.7,6.2,664,13,1\n54,10.5,24.2,833,10,0\n45,3.3,18.2,553,0,1\n45,5.5,24.8,821,6,0\n32,8.5,21.7,685,3,1\n59,4.9,9.6,830,22,0\n50,6.8,7.0,710,0,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "median income used: 6.80\nincome_lakh: 0.28\nloan_lakh: -0.11\ncredit_score: -0.78\nyears_employed: 0.86",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n39,7.9,22.1,608,10,1\n21,15.2,9.5,576,1,1\n55,14.0,21.2,746,19,1\n56,9.5,2.6,790,11,0\n29,,13.5,739,6,1\n56,4.2,17.9,555,21,1\n36,,25.7,636,4,1\n23,,12.1,684,3,1\n40,4.6,10.2,609,20,1\n47,3.7,6.2,664,13,1\n54,10.5,24.2,833,10,0\n45,3.3,18.2,553,0,1\n45,5.5,24.8,821,6,0\n32,8.5,21.7,685,3,1\n59,4.9,9.6,830,22,0\n50,6.8,7.0,710,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income used: 17.60\nincome_lakh: -0.53\nloan_lakh: 0.43\ncredit_score: 0.72\nyears_employed: 1.30",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n29,4.6,24.6,817,9,1\n55,15.2,21.4,828,21,0\n21,17.7,20.2,701,1,1\n47,4.9,4.3,614,12,1\n39,,4.3,833,1,0\n47,,5.1,669,10,1\n58,5.2,19.3,807,4,1\n51,18.7,20.9,813,1,0\n41,8.4,11.4,814,15,0\n42,13.8,27.2,834,11,0\n33,18.8,6.6,846,13,0\n23,23.8,28.4,577,3,1\n30,16.1,8.3,675,10,0\n34,5.1,22.7,706,14,1\n57,17.6,19.7,558,11,1\n23,,16.9,782,3,0\n34,18.3,27.2,683,0,0\n59,16.5,26.4,645,17,1\n43,16.5,2.3,556,6,1\n33,19.6,24.6,725,4,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income used: 16.10\nincome_lakh: -0.44\nloan_lakh: -0.27\ncredit_score: -0.08\nyears_employed: 1.06",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n35,4.2,24.8,713,15,1\n32,,17.8,727,2,1\n35,18.7,12.1,709,15,0\n35,22.3,28.5,716,15,0\n22,11.4,3.2,725,2,0\n31,4.3,22.2,731,6,1\n32,24.5,14.3,698,8,0\n25,,1.8,803,5,0\n38,,12.9,612,18,1\n56,9.6,10.6,799,11,0\n55,16.1,27.4,802,15,0\n50,18.8,11.7,645,23,1\n43,18.1,5.5,710,12,0\n44,7.0,14.3,686,7,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income used: 12.50\nincome_lakh: 0.36\nloan_lakh: -0.23\ncredit_score: -0.38\nyears_employed: 0.02",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n37,19.4,17.9,618,0,1\n27,,3.0,648,7,0\n31,10.3,12.0,710,11,0\n50,9.1,20.2,720,21,1\n59,17.9,17.7,722,3,0\n23,22.5,11.5,623,3,1\n58,22.4,24.6,614,8,1\n28,8.0,22.4,584,8,1\n54,,18.1,728,10,0\n45,15.8,5.2,687,14,0\n31,9.3,11.0,848,11,0\n35,14.3,18.9,836,7,0\n31,24.5,2.9,705,11,1\n35,,10.5,562,1,1\n45,14.4,28.9,726,1,1\n50,6.8,4.0,760,1,0\n47,4.3,23.4,691,22,1\n27,10.7,29.2,643,7,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income used: 16.50\nincome_lakh: -1.33\nloan_lakh: 0.11\ncredit_score: -0.96\nyears_employed: 0.19",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n56,3.3,20.0,571,4,1\n49,3.9,4.1,795,23,0\n30,23.1,23.4,836,10,0\n44,15.4,22.0,807,3,1\n54,,28.1,806,8,0\n25,20.7,2.7,579,5,1\n39,,3.7,838,19,0\n23,4.7,18.8,685,3,1\n37,12.2,23.0,756,0,0\n33,13.1,4.3,620,3,1\n23,9.1,6.9,591,3,1\n21,12.8,2.5,782,1,0\n32,9.1,5.6,676,12,1\n49,4.0,25.0,620,21,1\n39,20.9,17.3,685,19,0\n52,12.0,20.2,603,6,1\n35,17.9,3.1,638,15,1\n24,,17.0,669,4,1\n26,16.5,23.4,841,3,0\n32,21.0,23.4,837,12,0\n38,20.6,23.9,821,16,0\n47,21.1,15.2,673,8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median income used: 13.20\nincome_lakh: 0.44\nloan_lakh: 0.35\ncredit_score: -0.35\nyears_employed: -0.38",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n58,14.6,14.9,746,1,0\n37,12.3,15.8,800,3,0\n56,20.8,23.0,658,15,1\n40,3.3,24.4,610,20,1\n35,9.7,10.4,656,10,1\n44,,22.3,597,19,1\n47,6.8,23.5,733,20,1\n41,10.1,14.6,840,10,0\n32,23.2,15.6,758,12,0\n53,12.6,25.7,587,10,1\n36,14.6,4.1,815,14,0\n38,3.7,29.2,793,18,1\n35,,1.6,655,12,1\n35,13.3,21.8,799,15,0\n40,13.7,1.6,560,10,1\n41,15.5,19.8,832,21,0\n39,17.6,7.3,556,19,1\n38,6.4,2.8,671,17,0\n51,,24.2,746,10,0\n38,13.1,28.2,843,18,0\n23,17.5,17.9,817,3,0\n45,15.0,13.0,823,18,0\n54,10.6,29.4,690,19,0\n34,14.0,21.1,744,5,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The median for the missing incomes comes from the training applicants only, then the scaler is fitted on the filled training rows. median income used: 6.80; the test means (0.28, -0.11, -0.78, 0.86) are not exactly 0, because the training mean and std were used."
+    },
+    {
+     "test": 1,
+     "why": "The median for the missing incomes comes from the training applicants only, then the scaler is fitted on the filled training rows. median income used: 17.60; the test means (-0.53, 0.43, 0.72, 1.30) are not exactly 0, because the training mean and std were used."
+    },
+    {
+     "test": 2,
+     "why": "The median for the missing incomes comes from the training applicants only, then the scaler is fitted on the filled training rows. median income used: 16.10; the test means (-0.44, -0.27, -0.08, 1.06) are not exactly 0, because the training mean and std were used."
+    }
+   ],
+   "hints": {
+    "idea": "This joins splitting (1.4), filling missing values (2.2) and scaling (2.5). The rule for every step that learns: fit on the training rows, transform the rest.",
+    "approach": "Split first. Fit SimpleImputer(strategy=\"median\") on X_train and transform both sets. Fit StandardScaler on the filled training array and transform the filled test array. imputer.statistics_[0] is the income median.",
+    "outline": "split; imputer = SimpleImputer(strategy=\"median\").fit(X_train); fill both; scaler = StandardScaler().fit(train_filled); test_scaled = scaler.transform(test_filled); print statistics_[0] and test_scaled.mean(axis=0)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv, take the four columns as X and defaulted as y, and split with random_state=42.",
+     "Fit SimpleImputer(strategy=\"median\") on X_train; transform X_train and X_test.",
+     "Fit StandardScaler on the filled training rows; transform the filled test rows.",
+     "Print the income median from imputer.statistics_[0], then each column's scaled test mean with 2 decimals."
+    ],
+    "why": "A lending app prepares its applicant table exactly like this before training a default model (Chapter 5). Filling and scaling with training numbers only keeps the test a fair preview of new applicants. O(n log n) for the medians."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\ncols = [\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]\nX = loans[cols]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nimputer = SimpleImputer(strategy=\"median\").fit(X_train)\ntrain_filled = imputer.transform(X_train)\ntest_filled = imputer.transform(X_test)\nscaler = StandardScaler().fit(train_filled)\ntest_scaled = scaler.transform(test_filled)\n\nprint(f\"median income used: {imputer.statistics_[0]:.2f}\")\nfor col, mean in zip(cols, test_scaled.mean(axis=0)):\n    print(f\"{col}: {mean:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\ncols = [\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]\nX = loans[cols]\ny = loans[\"defaulted\"]\n# split first; fit the imputer and the scaler on the training rows; transform the test rows\n"
+   },
+   "mistake": {
+    "text": "Filling the missing incomes with the median of the whole file before splitting.",
+    "why": "Then the test applicants' incomes helped choose the fill value. Split first and fit the imputer on the training rows (more on this in 2.7)."
+   }
+  }
+ ]
+}

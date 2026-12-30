@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-2-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "shape: (rows, columns). head(): the first rows.",
+   "info(): each column's Dtype (int64, float64, str) and Non-Null Count.",
+   "describe(): count, mean, std, min, 25%, 50%, 75%, max of number columns.",
+   "value_counts(): how many of each value; normalize=True for shares.",
+   "Check the target's balance and look for odd values before splitting."
+  ],
+  "syntax": [
+   {
+    "code": "shops = pd.DataFrame({\"city\": [\"Kaveri Nagar\", \"Station Road\"], \"sales\": [120, 95]})\nn_rows, n_cols = shops.shape\nshops.head()\n",
+    "note": "shape is a pair; head() shows the first 5 rows."
+   },
+   {
+    "code": "shops.info()\n",
+    "note": "One line per column: Non-Null Count (filled cells) and Dtype. A count below the number of rows means gaps."
+   },
+   {
+    "code": "stats = shops[\"sales\"].describe()\nstats[\"50%\"], stats[\"max\"]\n",
+    "note": "describe() on a column; pick a row by its name (\"mean\", \"50%\", \"max\")."
+   },
+   {
+    "code": "shops[\"city\"].value_counts()\nshops[\"city\"].value_counts(normalize=True)\n",
+    "note": "Counts per value, biggest first; normalize=True gives shares that add up to 1."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Training straight away without looking at the data.",
+    "fix": "Run shape, info(), describe() and value_counts() first; they show gaps, text columns and odd values."
+   },
+   {
+    "mistake": "Expecting describe() to show text columns.",
+    "fix": "describe() covers number columns. Look at text columns with value_counts()."
+   },
+   {
+    "mistake": "Judging a churn or default model without knowing the class balance.",
+    "fix": "value_counts(normalize=True) on the target first: 90% of one class makes 90% accuracy easy."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "flats.shape prints (250, 5). What does it mean?",
+   "options": [
+    "250 columns and 5 rows",
+    "250 flats (rows) and 5 columns",
+    "250 empty cells in 5 columns"
+   ],
+   "answer": 1,
+   "explain": "shape is (rows, columns). Each row is one flat, so there are 250 flats with 5 columns each."
+  },
+  {
+   "q": "info() shows price_lakh with 238 non-null and the table has 250 entries. What does this tell you?",
+   "options": [
+    "12 prices are missing",
+    "12 prices are outliers",
+    "price_lakh is a text column",
+    "The table has 12 duplicate rows"
+   ],
+   "answer": 0,
+   "explain": "Non-Null Count is the filled cells. 250 rows minus 238 filled leaves 12 empty prices."
+  },
+  {
+   "q": "In describe() of area_sqft, the 75% row is 1500 and the max is 18000. What should you do first?",
+   "options": [
+    "Nothing, describe() is always right",
+    "Drop the area_sqft column",
+    "Look at that row: 18000 may be 1800 typed wrong",
+    "Use the max as the typical flat"
+   ],
+   "answer": 2,
+   "explain": "A max twelve times the 75% value is suspicious. Check the row before training; lesson 2.3 gives a rule for outliers."
+  },
+  {
+   "q": "Why does describe() not show the locality column?",
+   "options": [
+    "Because locality has missing values",
+    "Because describe() only summarises number columns by default",
+    "Because locality is the target"
+   ],
+   "answer": 1,
+   "explain": "describe() skips text columns. Use value_counts() to see the localities and their counts."
+  },
+  {
+   "q": "value_counts(normalize=True) on churned gives 0: 0.93 and 1: 0.07. What does this warn you about?",
+   "options": [
+    "The data has missing values",
+    "The two classes are balanced",
+    "Churn is rare, so a model that always says 0 already scores 93%",
+    "The data must be sorted"
+   ],
+   "answer": 2,
+   "explain": "Only 7% churned. Accuracy alone will look high for a useless model; later lessons use other metrics and resampling."
+  }
+ ]
+}

@@ -1,0 +1,1118 @@
+{
+ "lesson": "ml-2-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A table of loan applicants with a few empty cells: one row crossed out (dropped) and other gaps filled with the column's median."
+  },
+  "example": "Some applicants at a lending app left their income blank. Arjun either drops those rows or fills each blank with the median income, so the model can still learn from the rest of each row.",
+  "name": "Missing values",
+  "definition": "Empty cells in the data. Find them with isna().sum(), then drop the rows (dropna) or fill them (fillna, SimpleImputer) with a mean, median or most frequent value.",
+  "usedIn": "Loan forms with skipped fields, sensor gaps in crop and weather records, telecom bills with missing months, hospital records with tests not done."
+ },
+ "questions": [
+  {
+   "id": "ml-2-2-q1",
+   "display": "2.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the gaps",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some cells are empty on purpose (missing values).\nUse isna().sum() to count the empty cells in each column. Print one line per column, in the file's column order: <column>: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n550,1,1,Kaveri Nagar,\n1540,3,15,Station Road,84.2\n630,1,2,Kaveri Nagar,42.8\n1600,3,5,Station Road,83.8\n1990,4,16,Mango Garden,115.3\n780,2,18,Kaveri Nagar,45.0\n1730,4,22,Kaveri Nagar,108.7\n1450,3,0,Kaveri Nagar,104.3\n650,1,10,Mango Garden,42.6\n590,2,11,Mango Garden,37.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: 0\nbedrooms: 0\nage_years: 0\nlocality: 0\nprice_lakh: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n550,1,1,Kaveri Nagar,\n1540,3,15,Station Road,84.2\n630,1,2,Kaveri Nagar,42.8\n1600,3,5,Station Road,83.8\n1990,4,16,Mango Garden,115.3\n780,2,18,Kaveri Nagar,45.0\n1730,4,22,Kaveri Nagar,108.7\n1450,3,0,Kaveri Nagar,104.3\n650,1,10,Mango Garden,42.6\n590,2,11,Mango Garden,37.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 4\nbedrooms: 0\nage_years: 0\nlocality: 0\nprice_lakh: 4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n,3,9,Lake View,74.6\n1030,2,19,Lake View,65.2\n850,2,20,Station Road,\n1920,4,20,Station Road,\n1220,2,3,Lake View,89.9\n1790,3,3,Mango Garden,\n,3,2,Lake View,88.5\n,3,22,Lake View,87.7\n1580,3,18,Station Road,79.4\n670,1,13,Mango Garden,39.1\n1770,3,15,Lake View,\n,3,7,Kaveri Nagar,81.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0\nbedrooms: 0\nage_years: 4\nlocality: 2\nprice_lakh: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,4,18,Kaveri Nagar,102.8\n1980,4,,Station Road,111.8\n1750,4,,Lake View,129.3\n1650,3,,Kaveri Nagar,95.1\n1440,3,0,,104.4\n1510,4,,Station Road,71.1\n1370,3,2,,91.7\n960,2,23,Station Road,52.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 1\nbedrooms: 5\nage_years: 0\nlocality: 0\nprice_lakh: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,,13,Lake View,85.7\n560,1,11,Kaveri Nagar,36.2\n1250,,2,Lake View,89.9\n590,1,9,Mango Garden,39.1\n,4,8,Lake View,137.0\n1080,3,12,Station Road,\n1840,4,10,Kaveri Nagar,126.8\n1280,,1,Mango Garden,85.0\n1970,4,23,Mango Garden,115.5\n1360,2,1,Station Road,76.1\n870,2,20,Station Road,41.2\n1140,,10,Kaveri Nagar,73.8\n1910,,1,Mango Garden,122.2\n1070,3,22,Lake View,76.2\n1960,4,17,Lake View,133.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 0\nbedrooms: 0\nage_years: 0\nlocality: 1\nprice_lakh: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,24,Lake View,85.5\n1640,4,1,Kaveri Nagar,110.2\n560,1,13,Lake View,38.3\n980,2,6,Lake View,69.4\n1840,4,3,,102.1\n1520,3,23,Station Road,82.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 1\nbedrooms: 0\nage_years: 1\nlocality: 1\nprice_lakh: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n760,2,4,Mango Garden,47.4\n1610,3,2,Station Road,94.5\n840,2,20,Lake View,50.3\n800,1,3,Kaveri Nagar,51.1\n750,2,1,Station Road,40.3\n1600,4,24,Station Road,\n,3,10,Station Road,87.5\n1150,3,15,,70.8\n1720,4,16,Mango Garden,103.1\n600,2,,Mango Garden,33.9\n1530,4,4,Kaveri Nagar,92.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "isna() marks every empty cell True; sum() counts the Trues in each column: area_sqft: 0, bedrooms: 0, age_years: 0, locality: 0, price_lakh: 1."
+    },
+    {
+     "test": 1,
+     "why": "isna() marks every empty cell True; sum() counts the Trues in each column: area_sqft: 4, bedrooms: 0, age_years: 0, locality: 0, price_lakh: 4."
+    },
+    {
+     "test": 2,
+     "why": "isna() marks every empty cell True; sum() counts the Trues in each column: area_sqft: 0, bedrooms: 0, age_years: 4, locality: 2, price_lakh: 0."
+    }
+   ],
+   "hints": {
+    "idea": "isna() gives a table of True (empty) and False (filled). True counts as 1 when you add.",
+    "approach": "flats.isna().sum() gives one count per column, in column order.",
+    "outline": "empty = flats.isna().sum(); for col, n in empty.items(): print(f\"{col}: {n}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; empty cells become NaN.",
+     "flats.isna() marks each empty cell True.",
+     "sum() adds the Trues per column.",
+     "Loop over the result's items and print each column and count."
+    ],
+    "why": "Before you fix gaps you must know where they are and how many. isna().sum() is the standard one-line check."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nempty = flats.isna().sum()\nfor col, n in empty.items():\n    print(f\"{col}: {n}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nfor col in flats.columns:\n    print(f\"{col}: 0\")\n"
+   },
+   "mistake": {
+    "text": "Using flats.isna().sum().sum() and printing one number.",
+    "why": "That is the total over the whole table. The task wants one count per column."
+   }
+  },
+  {
+   "id": "ml-2-2-q2",
+   "display": "2.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Drop the incomplete rows",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0). Some cells are empty on purpose (missing values).\nUse dropna() to remove every row that has at least one empty cell. Print two lines: before: <rows> and after: <rows>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,6.8,17.8,810,2,0\n34,10.3,29.0,767,2,1\n51,21.5,11.0,751,16,0\n52,,8.7,568,3,1\n30,,10.5,620,6,1\n54,14.1,20.6,768,26,0\n51,,27.0,665,1,1\n56,,9.3,565,26,1\n41,,19.1,759,6,0\n45,20.2,19.6,663,2,1\n40,16.2,18.1,676,15,1\n42,,19.0,782,11,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "before: 12\nafter: 6",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,6.8,17.8,810,2,0\n34,10.3,29.0,767,2,1\n51,21.5,11.0,751,16,0\n52,,8.7,568,3,1\n30,,10.5,620,6,1\n54,14.1,20.6,768,26,0\n51,,27.0,665,1,1\n56,,9.3,565,26,1\n41,,19.1,759,6,0\n45,20.2,19.6,663,2,1\n40,16.2,18.1,676,15,1\n42,,19.0,782,11,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 10\nafter: 6",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,7.5,9.6,580,9,1\n47,,5.9,793,15,0\n35,20.6,3.4,640,1,0\n54,,24.3,758,17,1\n38,,20.3,,10,0\n40,21.5,2.9,765,7,0\n44,23.9,16.3,819,22,1\n56,8.7,7.9,763,19,0\n51,7.9,18.8,,8,1\n38,5.7,5.4,620,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 15\nafter: 12",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n58,23.3,28.4,737,,1\n47,22.1,24.8,718,,1\n52,23.3,25.5,657,19,1\n58,7.1,4.5,578,10,1\n27,18.0,3.2,713,5,0\n49,22.5,21.5,602,9,1\n51,8.1,,792,27,0\n32,12.1,18.5,605,2,1\n29,18.4,26.1,553,0,1\n28,22.4,11.0,763,2,0\n30,21.6,24.3,805,0,0\n30,12.5,16.9,802,4,0\n54,12.3,20.8,558,26,1\n32,13.0,2.7,699,6,0\n25,7.8,27.1,792,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 8\nafter: 6",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n23,11.5,27.5,676,1,1\n42,13.9,14.2,618,2,1\n,7.8,8.8,712,5,0\n45,7.9,29.8,649,11,1\n,16.9,11.1,622,3,0\n51,14.8,7.6,734,10,0\n33,4.4,16.4,593,7,1\n47,6.6,11.1,593,8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 20\nafter: 16",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,5.4,17.9,757,6,0\n48,5.8,27.6,787,11,1\n48,21.0,13.0,,11,1\n45,8.9,20.8,610,5,1\n45,4.2,11.3,581,14,1\n28,8.1,9.2,615,4,1\n39,11.4,10.3,555,16,1\n55,17.7,22.3,630,15,1\n52,6.0,29.2,589,15,1\n44,6.9,6.5,664,4,0\n54,9.8,20.2,610,23,1\n58,,14.7,676,30,1\n33,5.1,16.5,715,4,1\n51,16.1,21.2,793,6,0\n51,,6.6,758,18,0\n25,9.8,23.9,840,1,0\n48,4.9,22.2,636,19,1\n28,18.6,8.4,765,0,0\n40,10.0,5.8,627,13,1\n30,8.2,,,6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "before: 9\nafter: 7",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,20.4,21.2,565,13,1\n37,12.7,22.9,758,2,0\n52,8.2,25.8,812,24,0\n56,18.7,4.0,597,4,1\n25,24.0,15.7,602,3,1\n54,25.0,18.7,752,10,\n52,24.3,8.0,,22,0\n29,7.6,26.2,685,5,1\n47,17.0,20.5,711,12,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "dropna() keeps only the rows with no empty cell, so a row with even one gap goes: before: 12, after: 6."
+    },
+    {
+     "test": 1,
+     "why": "dropna() keeps only the rows with no empty cell, so a row with even one gap goes: before: 10, after: 6."
+    },
+    {
+     "test": 2,
+     "why": "dropna() keeps only the rows with no empty cell, so a row with even one gap goes: before: 15, after: 12."
+    }
+   ],
+   "hints": {
+    "idea": "dropna() returns a new table without the rows that have any missing value.",
+    "approach": "Count the rows with shape[0] before, then call dropna() and count again.",
+    "outline": "print(\"before:\", loans.shape[0]); clean = loans.dropna(); print(\"after:\", clean.shape[0])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv and print the number of rows.",
+     "Call loans.dropna(); it returns a new table.",
+     "Print the number of rows of the new table."
+    ],
+    "why": "Dropping is the simplest fix, and fine when only a few rows have gaps. It can throw away a lot of data when gaps are spread over many rows, which this count shows you."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nprint(\"before:\", loans.shape[0])\nclean = loans.dropna()\nprint(\"after:\", clean.shape[0])\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nprint(\"before:\", loans.shape[0])\nprint(\"after:\", loans.shape[0])\n"
+   },
+   "mistake": {
+    "text": "Calling loans.dropna() and not keeping the result.",
+    "why": "dropna() does not change loans; it returns a new table. Save it: clean = loans.dropna()."
+   }
+  },
+  {
+   "id": "ml-2-2-q3",
+   "display": "2.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Drop only rows without the answer",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left, else 0). Some cells are empty on purpose (missing values).\nA row with no churned value cannot teach a churn model anything, but rows with other gaps can still be fixed. Use dropna(subset=[\"churned\"]) and print two lines: kept: <rows left> and still empty: <empty cells left in the whole table>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n53,879,11,2,prepaid,\n35,599,25,0,prepaid,0\n8,299,31,0,prepaid,0\n50,199,27,1,postpaid,1\n13,199,,4,postpaid,\n53,289,15,0,prepaid,0\n20,799,,1,postpaid,0\n36,499,,1,prepaid,0\n19,1179,52,0,prepaid,1\n35,799,28,0,postpaid,\n69,799,32,1,prepaid,0\n57,879,3,1,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "kept: 9\nstill empty: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n53,879,11,2,prepaid,\n35,599,25,0,prepaid,0\n8,299,31,0,prepaid,0\n50,199,27,1,postpaid,1\n13,199,,4,postpaid,\n53,289,15,0,prepaid,0\n20,799,,1,postpaid,0\n36,499,,1,prepaid,0\n19,1179,52,0,prepaid,1\n35,799,28,0,postpaid,\n69,799,32,1,prepaid,0\n57,879,3,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 8\nstill empty: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n7,639,53,2,postpaid,\n9,1029,9,0,postpaid,1\n36,879,45,1,prepaid,0\n56,429,25,0,prepaid,0\n5,499,7,1,prepaid,1\n5,199,18,0,postpaid,0\n23,349,36,1,prepaid,\n52,399,36,0,prepaid,0\n65,699,48,1,prepaid,0\n15,879,24,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 12\nstill empty: 3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n18,719,49,1,,1\n22,699,55,2,prepaid,1\n43,599,13,0,postpaid,0\n58,389,29,1,prepaid,1\n18,699,9,1,prepaid,1\n61,249,35,1,prepaid,0\n24,639,23,1,,\n44,349,46,2,prepaid,1\n28,699,47,1,,0\n71,719,4,3,prepaid,0\n66,769,49,1,prepaid,0\n,619,43,1,prepaid,1\n49,699,54,1,prepaid,0\n28,449,32,0,prepaid,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 8\nstill empty: 2",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n29,,31,0,prepaid,0\n4,389,57,0,prepaid,1\n3,,6,0,prepaid,1\n46,249,19,2,postpaid,1\n35,1059,24,0,prepaid,\n41,429,37,1,prepaid,1\n22,799,26,2,prepaid,0\n66,1029,33,0,prepaid,0\n59,499,14,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 15\nstill empty: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n36,199,52,0,postpaid,0\n40,619,11,1,prepaid,0\n10,639,47,1,postpaid,1\n23,399,12,2,postpaid,\n25,199,8,1,prepaid,0\n40,999,33,0,prepaid,0\n3,449,12,1,prepaid,0\n22,1179,54,2,prepaid,0\n35,879,44,1,prepaid,0\n27,1059,48,0,prepaid,1\n68,699,50,0,postpaid,0\n53,399,59,1,postpaid,1\n22,389,2,2,prepaid,1\n61,1029,53,,postpaid,0\n24,719,27,1,prepaid,1\n38,699,50,3,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 8\nstill empty: 5",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,549,26,0,postpaid,\n21,449,,0,prepaid,0\n67,999,,0,postpaid,0\n19,1179,56,0,,0\n13,289,12,2,,0\n56,1059,55,1,postpaid,0\n40,289,13,1,postpaid,0\n65,1179,47,0,prepaid,\n39,249,15,0,prepaid,0\n68,449,,0,prepaid,0\n23,719,11,0,,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "subset=[\"churned\"] drops only rows whose churned is empty; gaps in other columns stay for later filling: kept: 9, still empty: 2."
+    },
+    {
+     "test": 1,
+     "why": "subset=[\"churned\"] drops only rows whose churned is empty; gaps in other columns stay for later filling: kept: 8, still empty: 0."
+    },
+    {
+     "test": 2,
+     "why": "subset=[\"churned\"] drops only rows whose churned is empty; gaps in other columns stay for later filling: kept: 12, still empty: 3."
+    }
+   ],
+   "hints": {
+    "idea": "dropna(subset=[...]) looks only at the listed columns when it decides which rows to drop.",
+    "approach": "kept = churn.dropna(subset=[\"churned\"]); kept.isna().sum().sum() counts the gaps left anywhere.",
+    "outline": "kept = ...; print(\"kept:\", kept.shape[0]); print(\"still empty:\", kept.isna().sum().sum())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv.",
+     "Drop rows where churned is empty with dropna(subset=[\"churned\"]).",
+     "Count the rows left.",
+     "Count the empty cells left in the whole table with isna().sum().sum()."
+    ],
+    "why": "The target must never be guessed: a row without it is dropped. A missing feature is different: it can be filled, so you keep the row and its other information."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nkept = churn.dropna(subset=[\"churned\"])\nprint(\"kept:\", kept.shape[0])\nprint(\"still empty:\", kept.isna().sum().sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nkept = churn.dropna()\nprint(\"kept:\", kept.shape[0])\nprint(\"still empty:\", kept.isna().sum().sum())\n"
+   },
+   "mistake": {
+    "text": "Using plain dropna(), which also drops rows that only miss data_gb or plan.",
+    "why": "Those rows still have a churned answer and are useful once filled. Drop by the target only."
+   }
+  },
+  {
+   "id": "ml-2-2-q4",
+   "display": "2.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fill the area with the median",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some cells are empty on purpose (missing values).\nFill the empty area_sqft cells with the median area (of the filled cells) using fillna(). Print two lines: median: <median> and mean after filling: <mean of area_sqft>, both with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,9,Station Road,76.9\n1390,3,18,Mango Garden,78.5\n1150,2,3,Lake View,79.9\n1440,3,21,Kaveri Nagar,86.7\n1660,3,6,Kaveri Nagar,108.3\n620,2,17,Kaveri Nagar,39.9\n1000,2,7,Lake View,78.0\n1570,4,17,Kaveri Nagar,94.5\n1420,3,9,Mango Garden,88.5\n,4,21,Kaveri Nagar,107.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "median: 1420.0\nmean after filling: 1309.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,9,Station Road,76.9\n1390,3,18,Mango Garden,78.5\n1150,2,3,Lake View,79.9\n1440,3,21,Kaveri Nagar,86.7\n1660,3,6,Kaveri Nagar,108.3\n620,2,17,Kaveri Nagar,39.9\n1000,2,7,Lake View,78.0\n1570,4,17,Kaveri Nagar,94.5\n1420,3,9,Mango Garden,88.5\n,4,21,Kaveri Nagar,107.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 1190.0\nmean after filling: 1256.7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,21,Mango Garden,27.5\n,2,12,Lake View,67.2\n1160,2,10,Station Road,62.9\n1010,2,5,Station Road,60.6\n1440,3,22,Lake View,96.8\n1020,2,25,Kaveri Nagar,58.5\n,3,22,Lake View,102.9\n1730,3,7,Mango Garden,108.0\n1500,3,14,Lake View,101.0\n1860,4,20,Kaveri Nagar,111.6\n,2,18,Kaveri Nagar,58.4\n1190,2,5,Mango Garden,71.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 1580.0\nmean after filling: 1428.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n940,2,3,Lake View,\n,2,3,Mango Garden,\n1510,3,1,Mango Garden,98.7\n,2,7,Mango Garden,\n1650,3,5,Mango Garden,110.0\n1700,3,1,Kaveri Nagar,\n760,1,2,Station Road,54.8\n1710,4,3,Station Road,99.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 1190.0\nmean after filling: 1179.3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,1,Station Road,77.5\n1090,2,25,Station Road,51.1\n1400,3,0,Station Road,79.7\n580,2,13,Lake View,37.8\n1860,4,9,Station Road,99.6\n780,2,15,Kaveri Nagar,41.5\n580,2,9,Station Road,29.3\n860,2,8,Mango Garden,56.6\n,3,15,Kaveri Nagar,86.3\n1770,4,15,Mango Garden,111.6\n1420,3,5,Station Road,80.3\n1190,3,9,Kaveri Nagar,74.1\n,3,10,Station Road,77.2\n670,2,17,Mango Garden,41.8\n1880,4,6,Kaveri Nagar,122.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 1450.0\nmean after filling: 1307.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1490,3,12,Kaveri Nagar,93.8\n1480,4,3,Station Road,85.3\n1700,4,14,Mango Garden,103.6\n930,2,1,Mango Garden,53.2\n680,1,18,Kaveri Nagar,34.4\n1420,3,16,Mango Garden,88.4\n,2,10,Kaveri Nagar,62.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "median: 1740.0\nmean after filling: 1563.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1840,4,9,Lake View,133.5\n1980,4,,Mango Garden,127.1\n,4,16,Mango Garden,105.0\n,3,17,Station Road,90.9\n1950,4,,Mango Garden,118.2\n1260,3,8,Kaveri Nagar,82.2\n1290,2,25,Lake View,87.9\n830,2,10,Mango Garden,44.4\n,1,6,Lake View,42.3\n1860,4,2,Station Road,105.1\n,2,,Station Road,52.6\n1740,4,2,Lake View,126.0\n620,1,3,Lake View,54.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "median() skips empty cells; fillna(median) puts that value into every gap, and the mean is then taken over all rows: median: 1420.0, mean after filling: 1309.0."
+    },
+    {
+     "test": 1,
+     "why": "median() skips empty cells; fillna(median) puts that value into every gap, and the mean is then taken over all rows: median: 1190.0, mean after filling: 1256.7."
+    },
+    {
+     "test": 2,
+     "why": "median() skips empty cells; fillna(median) puts that value into every gap, and the mean is then taken over all rows: median: 1580.0, mean after filling: 1428.8."
+    }
+   ],
+   "hints": {
+    "idea": "fillna(value) puts value into every empty cell of a column.",
+    "approach": "median = flats[\"area_sqft\"].median(); flats[\"area_sqft\"] = flats[\"area_sqft\"].fillna(median).",
+    "outline": "work out the median; fill; print the median and the new mean with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Work out the median of area_sqft (pandas skips the empty cells).",
+     "Fill the gaps with fillna(median) and assign the result back to the column.",
+     "Print the median and the mean of the filled column with 1 decimal."
+    ],
+    "why": "Filling keeps every row. The median is a safe fill for sizes and prices because one very big flat does not move it, unlike the mean."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nmedian = flats[\"area_sqft\"].median()\nflats[\"area_sqft\"] = flats[\"area_sqft\"].fillna(median)\nprint(f\"median: {median:.1f}\")\nprint(f\"mean after filling: {flats['area_sqft'].mean():.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nmedian = flats[\"area_sqft\"].median()\nprint(f\"median: {median:.1f}\")\nprint(f\"mean after filling: {flats['area_sqft'].mean():.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing flats[\"area_sqft\"].fillna(median) without assigning it back.",
+    "why": "fillna returns a new column. Assign it: flats[\"area_sqft\"] = flats[\"area_sqft\"].fillna(median)."
+   }
+  },
+  {
+   "id": "ml-2-2-q5",
+   "display": "2.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fill each column its own way",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some cells are empty on purpose (missing values).\nFill every number column (area_sqft, bedrooms, age_years, price_lakh) with its own median and locality with its most common value, mode()[0]. For each column that had gaps, in the file's column order, print <column>: <how many> filled with <value> (numbers with exactly 1 decimal). Then print gaps left: <empty cells left in the table>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n,4,17,Lake View,115.2\n1150,2,0,Station Road,69.7\n1600,3,14,Station Road,80.8\n,3,13,Station Road,77.3\n1740,4,18,Station Road,90.8\n600,1,20,Lake View,38.6\n1970,4,25,Kaveri Nagar,115.5\n1740,4,9,Kaveri Nagar,117.3\n640,1,10,,41.8\n1930,4,21,Station Road,97.2\n,2,1,,78.1\n1190,2,18,Mango Garden,70.5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: 3 filled with 1600.0\nlocality: 2 filled with Station Road\ngaps left: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n,4,17,Lake View,115.2\n1150,2,0,Station Road,69.7\n1600,3,14,Station Road,80.8\n,3,13,Station Road,77.3\n1740,4,18,Station Road,90.8\n600,1,20,Lake View,38.6\n1970,4,25,Kaveri Nagar,115.5\n1740,4,9,Kaveri Nagar,117.3\n640,1,10,,41.8\n1930,4,21,Station Road,97.2\n,2,1,,78.1\n1190,2,18,Mango Garden,70.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: 1 filled with 4.0\nprice_lakh: 5 filled with 70.4\ngaps left: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,4,Kaveri Nagar,64.6\n1440,3,11,Lake View,101.7\n860,2,6,Kaveri Nagar,\n990,2,22,Lake View,70.4\n1080,3,,Mango Garden,64.7\n710,2,4,Station Road,\n1980,4,2,Lake View,\n1640,3,3,Station Road,\n970,2,7,Mango Garden,\n1890,4,0,Kaveri Nagar,115.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "locality: 3 filled with Lake View\ngaps left: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,20,,47.9\n800,1,2,Station Road,40.4\n1690,3,13,Lake View,122.8\n1800,4,21,,94.2\n1530,4,3,Mango Garden,101.6\n1590,4,24,Lake View,116.9\n1770,4,4,Lake View,125.4\n930,2,21,Lake View,64.5\n820,2,11,Mango Garden,53.2\n770,2,17,,50.9\n980,2,2,Station Road,57.6\n1720,3,13,Station Road,92.8\n1880,4,17,Mango Garden,113.6\n650,1,15,Mango Garden,44.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 1 filled with 1125.0\nbedrooms: 2 filled with 2.0\nlocality: 1 filled with Station Road\nprice_lakh: 1 filled with 58.3\ngaps left: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,20,Station Road,57.2\n860,,2,Station Road,48.7\n,2,25,Station Road,51.0\n1840,4,2,Station Road,\n1760,4,17,Mango Garden,104.0\n1700,3,5,Station Road,89.1\n950,2,16,,50.4\n1070,,15,Station Road,57.5\n1030,2,12,Mango Garden,63.8\n1870,4,5,Station Road,101.2\n1000,2,4,Station Road,59.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "price_lakh: 4 filled with 103.8\ngaps left: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1330,3,2,Station Road,\n1590,3,6,Mango Garden,\n1790,4,16,Station Road,89.4\n1300,2,23,Kaveri Nagar,\n1570,4,22,Lake View,111.1\n1420,3,18,Kaveri Nagar,\n1680,3,20,Mango Garden,103.8\n1430,3,8,Lake View,98.9\n1960,4,11,Lake View,126.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age_years: 1 filled with 18.5\nlocality: 5 filled with Kaveri Nagar\ngaps left: 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,4,,,104.0\n1330,3,24,,70.3\n630,1,20,,26.1\n1350,2,19,Lake View,87.0\n550,1,12,Kaveri Nagar,34.8\n1590,3,18,,96.3\n1690,4,1,Station Road,92.3\n1060,3,19,Lake View,74.8\n1550,3,18,Mango Garden,90.3\n1060,2,20,Kaveri Nagar,64.2\n1050,2,19,Station Road,56.4\n1390,2,1,,74.8\n1980,4,13,Kaveri Nagar,125.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Numbers get their median and the text column its most common value; after filling nothing is empty: area_sqft: 3 filled with 1600.0, locality: 2 filled with Station Road, gaps left: 0."
+    },
+    {
+     "test": 1,
+     "why": "Numbers get their median and the text column its most common value; after filling nothing is empty: age_years: 1 filled with 4.0, price_lakh: 5 filled with 70.4, gaps left: 0."
+    },
+    {
+     "test": 2,
+     "why": "Numbers get their median and the text column its most common value; after filling nothing is empty: locality: 3 filled with Lake View, gaps left: 0."
+    }
+   ],
+   "hints": {
+    "idea": "A number column and a text column need different fills: the median for numbers, the most frequent value for text.",
+    "approach": "Loop over flats.columns; skip columns with no gaps (isna().sum() == 0); use mode()[0] for locality and median() for the rest; assign the filled column back.",
+    "outline": "for col in flats.columns: n = gaps; if n == 0: continue; value = mode()[0] or median(); fillna; print. Then print the gaps left."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Loop over the columns and count each one's gaps; skip columns with none.",
+     "For locality, take mode()[0]; for number columns, take median().",
+     "Fill the column with fillna, assign it back and print the line.",
+     "Print the gaps left in the whole table (0)."
+    ],
+    "why": "Real tables mix number and text columns, and each kind has its own sensible fill. Doing it column by column, with a rule, is what SimpleImputer and ColumnTransformer (lesson 2.6) automate."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nfor col in flats.columns:\n    n = flats[col].isna().sum()\n    if n == 0:\n        continue\n    if col == \"locality\":\n        value = flats[col].mode()[0]\n        flats[col] = flats[col].fillna(value)\n        print(f\"{col}: {n} filled with {value}\")\n    else:\n        value = flats[col].median()\n        flats[col] = flats[col].fillna(value)\n        print(f\"{col}: {n} filled with {value:.1f}\")\nprint(\"gaps left:\", flats.isna().sum().sum())\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nfor col in flats.columns:\n    n = flats[col].isna().sum()\n    # fill this column: median for numbers, mode()[0] for locality\nprint(\"gaps left:\", flats.isna().sum().sum())\n"
+   },
+   "mistake": {
+    "text": "Calling median() on the locality column.",
+    "why": "Text has no median, so pandas stops with an error. Use the most frequent value, mode()[0]."
+   }
+  },
+  {
+   "id": "ml-2-2-q6",
+   "display": "2.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Mean and median imputers side by side",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0). Some cells are empty on purpose (missing values). Here the gaps are in income_lakh, loan_lakh and credit_score, and some files have a very big loan.\nFit SimpleImputer(strategy=\"mean\") and SimpleImputer(strategy=\"median\") (from sklearn.impute) on loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\"]]. For each of the three columns print <column>: mean <value> median <value> (2 decimals, from statistics_). Then print most skewed: <the column with the largest abs(mean - median) / median>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n33,17.5,22.3,597,9,1\n41,11.6,4.4,833,4,0\n45,,,,14,0\n49,14.7,2.8,698,26,0\n57,,160.0,,28,0\n49,,,697,22,1\n50,24.7,,679,17,0\n48,20.3,2.0,676,16,0\n33,16.7,28.2,729,0,0\n24,,,765,0,0\n51,11.6,6.0,824,4,0\n22,4.5,6.0,834,0,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "income_lakh: mean 15.20 median 15.70\nloan_lakh: mean 28.96 median 6.00\ncredit_score: mean 733.20 median 713.50\nmost skewed: loan_lakh",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n33,17.5,22.3,597,9,1\n41,11.6,4.4,833,4,0\n45,,,,14,0\n49,14.7,2.8,698,26,0\n57,,160.0,,28,0\n49,,,697,22,1\n50,24.7,,679,17,0\n48,20.3,2.0,676,16,0\n33,16.7,28.2,729,0,0\n24,,,765,0,0\n51,11.6,6.0,824,4,0\n22,4.5,6.0,834,0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: mean 15.54 median 15.50\nloan_lakh: mean 12.82 median 9.35\ncredit_score: mean 682.08 median 664.00\nmost skewed: loan_lakh",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,17.8,21.9,559,8,1\n30,,,689,6,1\n52,7.2,8.3,640,0,1\n54,22.2,17.4,,23,1\n31,8.0,,824,8,0\n34,13.6,19.6,623,6,1\n41,15.5,7.9,664,10,1\n48,23.7,3.2,568,22,1\n28,15.8,9.6,632,2,0\n33,13.1,20.7,692,2,1\n53,23.7,27.6,724,23,1\n58,22.7,4.8,646,18,1\n49,6.0,3.7,806,23,0\n36,12.7,9.1,800,9,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: mean 31.96 median 19.60\nloan_lakh: mean 13.44 median 12.15\ncredit_score: mean 724.00 median 736.50\nmost skewed: income_lakh",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,11.3,18.1,626,25,1\n37,120.0,26.8,800,10,0\n33,,12.2,622,10,0\n56,19.6,3.1,,6,1\n51,17.0,11.7,,19,1\n38,8.3,,816,16,0\n47,,12.1,683,17,1\n25,24.4,5.2,719,2,0\n37,23.1,,754,15,0\n52,,18.3,772,26,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: mean 18.68 median 20.30\nloan_lakh: mean 31.23 median 20.10\ncredit_score: mean 696.00 median 691.00\nmost skewed: loan_lakh",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,24.3,22.9,653,4,1\n54,16.4,14.2,769,10,1\n56,12.4,13.2,,11,0\n57,,95.0,642,17,1\n35,19.9,18.5,,8,0\n54,11.2,13.8,677,14,1\n55,20.3,3.9,691,7,0\n54,,24.0,,6,0\n37,10.1,29.0,826,11,0\n46,22.6,140.0,696,17,0\n57,22.2,24.9,564,33,1\n50,22.3,25.1,694,6,0\n37,22.9,9.2,,2,0\n41,17.3,,,11,0\n41,,20.1,599,13,1\n48,20.9,14.7,845,11,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: mean 26.02 median 14.85\nloan_lakh: mean 12.19 median 7.75\ncredit_score: mean 663.86 median 663.00\nmost skewed: income_lakh",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n37,,,,6,0\n55,20.6,5.7,601,19,0\n33,,5.9,710,0,0\n30,9.3,9.6,,6,0\n55,,2.8,663,1,0\n55,14.9,,,3,1\n46,90.0,,771,14,1\n58,14.8,12.9,,6,1\n47,6.5,28.8,593,19,1\n57,,27.5,554,9,1\n53,,4.3,755,8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: mean 15.33 median 14.60\nloan_lakh: mean 14.82 median 14.50\ncredit_score: mean 691.33 median 763.50\nmost skewed: credit_score",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n36,13.7,17.6,300,13,1\n28,,18.7,563,0,1\n31,19.6,,573,8,1\n56,,27.6,790,8,1\n29,,22.1,844,4,0\n34,22.9,9.9,788,3,0\n45,14.6,,837,6,0\n22,24.1,25.6,559,0,1\n28,,5.8,744,3,0\n47,5.9,4.8,702,13,0\n29,,4.7,813,0,0\n35,,,783,10,0\n58,6.5,11.4,,5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "statistics_ holds what each imputer would put in the gaps; the column where mean and median differ most (for their size) is the most skewed: most skewed: loan_lakh."
+    },
+    {
+     "test": 1,
+     "why": "statistics_ holds what each imputer would put in the gaps; the column where mean and median differ most (for their size) is the most skewed: most skewed: loan_lakh."
+    },
+    {
+     "test": 2,
+     "why": "statistics_ holds what each imputer would put in the gaps; the column where mean and median differ most (for their size) is the most skewed: most skewed: income_lakh."
+    }
+   ],
+   "hints": {
+    "idea": "Two imputers fitted on the same columns learn different fill values. Where they disagree a lot, a few extreme values pull the mean.",
+    "approach": "SimpleImputer(strategy=\"mean\").fit(loans[cols]) and the same with \"median\"; zip the column names with both statistics_ arrays. Divide the difference by the median so big and small columns compare fairly.",
+    "outline": "for col, m, md in zip(cols, mean_imp.statistics_, median_imp.statistics_): print; gap = abs(m - md) / md; keep the largest. print(\"most skewed:\", best)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv and pick the three columns as a table.",
+     "Fit a mean imputer and a median imputer on it.",
+     "Loop over the names and both statistics_ arrays together and print each pair.",
+     "Work out abs(mean - median) / median per column and keep the largest.",
+     "Print the most skewed column."
+    ],
+    "why": "Choosing the strategy is a decision from numbers, not a habit. Comparing the two fills per column shows where the mean would put an unusually big value into every gap."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\n\nloans = pd.read_csv(\"loans.csv\")\ncols = [\"income_lakh\", \"loan_lakh\", \"credit_score\"]\nmean_imp = SimpleImputer(strategy=\"mean\").fit(loans[cols])\nmedian_imp = SimpleImputer(strategy=\"median\").fit(loans[cols])\nbest, best_gap = None, -1\nfor col, m, md in zip(cols, mean_imp.statistics_, median_imp.statistics_):\n    print(f\"{col}: mean {m:.2f} median {md:.2f}\")\n    gap = abs(m - md) / md\n    if gap > best_gap:\n        best, best_gap = col, gap\nprint(\"most skewed:\", best)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.impute import SimpleImputer\n\nloans = pd.read_csv(\"loans.csv\")\ncols = [\"income_lakh\", \"loan_lakh\", \"credit_score\"]\n# fit a mean imputer and a median imputer, compare their statistics_\n"
+   },
+   "mistake": {
+    "text": "Comparing abs(mean - median) without dividing by the median.",
+    "why": "credit_score is in the hundreds and income in tens, so its raw difference always looks bigger. Divide by the median to compare fairly."
+   }
+  },
+  {
+   "id": "ml-2-2-q7",
+   "display": "2.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which columns to drop?",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left, else 0). Some cells are empty on purpose (missing values).\nFor each column, in the file's column order, print <column>: <percent empty> with exactly 1 decimal (empty cells / rows * 100). Then print drop: followed by the columns with more than 30% empty, separated by a comma and a space, or drop: none.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n64,299,,1,,0\n29,549,7,1,prepaid,1\n67,699,52,0,,0\n7,199,47,0,postpaid,1\n54,1179,,0,postpaid,0\n51,639,56,1,prepaid,0\n50,999,,1,postpaid,0\n71,1059,60,0,prepaid,0\n57,999,31,2,,1\n7,719,25,2,,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "tenure_months: 0.0\nmonthly_bill: 0.0\ndata_gb: 30.0\ncomplaints: 0.0\nplan: 40.0\nchurned: 0.0\ndrop: plan",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n64,299,,1,,0\n29,549,7,1,prepaid,1\n67,699,52,0,,0\n7,199,47,0,postpaid,1\n54,1179,,0,postpaid,0\n51,639,56,1,prepaid,0\n50,999,,1,postpaid,0\n71,1059,60,0,prepaid,0\n57,999,31,2,,1\n7,719,25,2,,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: 0.0\nmonthly_bill: 16.7\ndata_gb: 0.0\ncomplaints: 0.0\nplan: 0.0\nchurned: 0.0\ndrop: none",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n47,719,21,1,postpaid,1\n8,719,58,1,prepaid,1\n67,619,58,1,postpaid,0\n53,,46,0,postpaid,0\n5,619,60,0,postpaid,1\n42,879,51,2,prepaid,1\n49,289,33,0,prepaid,0\n27,299,11,1,postpaid,0\n47,879,57,2,prepaid,0\n24,249,58,0,postpaid,0\n43,289,25,3,prepaid,1\n8,,47,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: 40.0\nmonthly_bill: 0.0\ndata_gb: 30.0\ncomplaints: 50.0\nplan: 0.0\nchurned: 0.0\ndrop: tenure_months, complaints",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n,699,,1,prepaid,1\n,1179,20,,prepaid,0\n,599,16,,prepaid,0\n,769,,0,prepaid,0\n59,289,20,,postpaid,0\n1,449,58,0,prepaid,1\n66,499,49,1,prepaid,0\n36,199,,1,prepaid,1\n31,999,19,,postpaid,0\n30,639,11,,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: 0.0\nmonthly_bill: 0.0\ndata_gb: 0.0\ncomplaints: 0.0\nplan: 33.3\nchurned: 0.0\ndrop: plan",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n47,999,10,1,prepaid,0\n64,349,34,1,,1\n55,1179,9,2,prepaid,1\n1,799,21,1,prepaid,1\n44,549,33,1,,0\n3,699,11,1,prepaid,0\n28,549,46,0,,0\n2,879,4,0,postpaid,0\n48,499,38,3,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: 0.0\nmonthly_bill: 33.3\ndata_gb: 26.7\ncomplaints: 0.0\nplan: 0.0\nchurned: 0.0\ndrop: monthly_bill",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n54,699,10,0,prepaid,0\n66,639,13,0,prepaid,0\n43,,38,0,postpaid,0\n13,389,48,2,prepaid,0\n37,,,0,prepaid,0\n49,289,35,1,postpaid,0\n51,719,,1,postpaid,0\n45,799,56,1,prepaid,0\n66,,,4,prepaid,1\n46,879,,3,postpaid,1\n33,299,2,1,prepaid,0\n49,639,11,0,postpaid,0\n18,,56,2,postpaid,0\n27,999,59,1,prepaid,0\n20,,28,2,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "tenure_months: 25.0\nmonthly_bill: 37.5\ndata_gb: 50.0\ncomplaints: 37.5\nplan: 0.0\nchurned: 0.0\ndrop: monthly_bill, data_gb, complaints",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n51,449,57,2,prepaid,1\n52,,,1,prepaid,0\n11,,,,prepaid,0\n,1179,33,2,postpaid,1\n,1179,26,,postpaid,1\n46,619,,0,postpaid,0\n54,,21,,postpaid,0\n51,799,,0,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each count of empty cells is divided by the rows and times 100; columns above 30% are listed to drop: tenure_months: 0.0, monthly_bill: 0.0, data_gb: 30.0, complaints: 0.0, plan: 40.0, churned: 0.0, drop: plan."
+    },
+    {
+     "test": 1,
+     "why": "Each count of empty cells is divided by the rows and times 100; columns above 30% are listed to drop: tenure_months: 0.0, monthly_bill: 16.7, data_gb: 0.0, complaints: 0.0, plan: 0.0, churned: 0.0, drop: none."
+    },
+    {
+     "test": 2,
+     "why": "Each count of empty cells is divided by the rows and times 100; columns above 30% are listed to drop: tenure_months: 40.0, monthly_bill: 0.0, data_gb: 30.0, complaints: 50.0, plan: 0.0, churned: 0.0, drop: tenure_months, complaints."
+    }
+   ],
+   "hints": {
+    "idea": "A column that is mostly empty carries little information and filling it means mostly made-up values. A common rule drops such columns.",
+    "approach": "share = churn.isna().sum() / churn.shape[0] * 100 gives the percent per column. Collect the names where it is above 30.",
+    "outline": "for col, pct in share.items(): print; if pct > 30: drop.append(col). Then print drop: with \", \".join(drop) or none."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv.",
+     "Count empty cells per column and turn them into percents of the rows.",
+     "Print each column's percent with 1 decimal.",
+     "Keep the names of columns above 30% in a list.",
+     "Print them joined with \", \", or none."
+    ],
+    "why": "Gaps are handled column by column: a few gaps are filled, a mostly empty column is dropped. Deciding needs the percent, not the count, because 3 gaps in 10 rows is not the same as 3 in 1000."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nshare = churn.isna().sum() / churn.shape[0] * 100\ndrop = []\nfor col, pct in share.items():\n    print(f\"{col}: {pct:.1f}\")\n    if pct > 30:\n        drop.append(col)\nif drop:\n    print(\"drop:\", \", \".join(drop))\nelse:\n    print(\"drop: none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nshare = churn.isna().sum()\nfor col, pct in share.items():\n    print(f\"{col}: {pct:.1f}\")\nprint(\"drop: none\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the count of empty cells with 30.",
+    "why": "30 is a percent. Divide by the number of rows and multiply by 100 first."
+   }
+  },
+  {
+   "id": "ml-2-2-q8",
+   "display": "2.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Fill a price from its own locality",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some cells are empty on purpose (missing values). Here only price_lakh has gaps, and every locality has at least one filled price.\nFill each empty price with the median price of flats in the same locality: groupby(\"locality\")[\"price_lakh\"].transform(\"median\") gives that median on every row. For each filled row, in file order, print row <index>: <locality> <filled price> (1 decimal). Then print mean price: <mean after filling> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1600,3,9,Lake View,110.7\n1570,3,2,Mango Garden,\n890,2,23,Kaveri Nagar,51.9\n610,1,24,Mango Garden,27.7\n570,1,2,Station Road,35.5\n1230,3,21,Mango Garden,\n1440,3,1,Lake View,106.9\n550,1,15,Lake View,41.5\n960,2,12,Kaveri Nagar,64.6\n670,1,7,Lake View,50.9\n590,1,24,Mango Garden,28.1\n1200,3,17,Station Road,65.4\n640,1,3,Mango Garden,41.3\n890,2,25,Mango Garden,56.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "row 1: Mango Garden 34.7\nrow 5: Mango Garden 34.7\nmean price: 53.61",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1600,3,9,Lake View,110.7\n1570,3,2,Mango Garden,\n890,2,23,Kaveri Nagar,51.9\n610,1,24,Mango Garden,27.7\n570,1,2,Station Road,35.5\n1230,3,21,Mango Garden,\n1440,3,1,Lake View,106.9\n550,1,15,Lake View,41.5\n960,2,12,Kaveri Nagar,64.6\n670,1,7,Lake View,50.9\n590,1,24,Mango Garden,28.1\n1200,3,17,Station Road,65.4\n640,1,3,Mango Garden,41.3\n890,2,25,Mango Garden,56.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "row 4: Station Road 73.7\nrow 5: Station Road 73.7\nrow 7: Station Road 73.7\nrow 8: Mango Garden 68.9\nrow 9: Mango Garden 68.9\nrow 10: Mango Garden 68.9\nrow 15: Kaveri Nagar 100.7\nmean price: 80.12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1620,4,14,Kaveri Nagar,100.7\n1140,2,15,Station Road,52.0\n1000,2,13,Lake View,72.4\n1960,4,17,Station Road,95.3\n1990,4,20,Station Road,\n1350,3,11,Station Road,\n1700,4,8,Kaveri Nagar,104.7\n1560,3,11,Station Road,\n1560,3,17,Mango Garden,\n1100,2,0,Mango Garden,\n1760,4,18,Mango Garden,\n1120,3,13,Mango Garden,68.9\n940,2,13,Lake View,61.0\n1710,3,12,Lake View,124.2\n1190,3,18,Kaveri Nagar,74.4\n990,2,15,Kaveri Nagar,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "row 3: Lake View 71.9\nmean price: 75.03",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,19,Station Road,43.5\n1830,4,17,Lake View,125.4\n700,1,25,Lake View,38.9\n1830,3,3,Lake View,\n1020,2,17,Lake View,66.2\n1420,3,7,Station Road,81.7\n1410,3,16,Station Road,79.4\n1170,2,24,Lake View,71.9\n750,2,18,Station Road,40.5\n1960,4,3,Lake View,142.4\n1270,3,23,Station Road,58.4\n1430,3,5,Station Road,80.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "row 3: Station Road 48.8\nrow 7: Lake View 51.6\nrow 11: Mango Garden 69.2\nrow 14: Mango Garden 69.2\nmean price: 66.09",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,4,21,Lake View,114.2\n1890,4,7,Kaveri Nagar,118.5\n960,2,6,Station Road,53.1\n1570,4,25,Station Road,\n970,2,8,Kaveri Nagar,64.1\n600,1,22,Lake View,37.3\n750,1,10,Lake View,51.6\n1060,2,1,Lake View,\n1200,3,8,Mango Garden,76.2\n740,1,6,Station Road,44.5\n1030,2,23,Mango Garden,62.3\n1870,4,0,Mango Garden,\n1470,3,10,Kaveri Nagar,89.8\n1290,2,14,Station Road,72.5\n1380,3,2,Mango Garden,\n1050,2,7,Kaveri Nagar,64.7\n770,1,23,Station Road,34.9\n960,2,2,Kaveri Nagar,67.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "row 1: Kaveri Nagar 84.2\nrow 2: Mango Garden 107.8\nrow 7: Station Road 81.5\nrow 11: Station Road 81.5\nrow 12: Mango Garden 107.8\nrow 14: Mango Garden 107.8\nmean price: 94.13",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,25,Mango Garden,84.9\n850,1,11,Kaveri Nagar,\n760,1,12,Mango Garden,\n1760,3,0,Station Road,99.6\n1230,3,13,Kaveri Nagar,84.2\n1310,3,0,Station Road,77.5\n1580,3,8,Mango Garden,99.2\n970,2,18,Station Road,\n1400,3,24,Station Road,70.4\n1840,4,22,Mango Garden,116.5\n1910,4,1,Mango Garden,123.4\n690,2,9,Station Road,\n1940,4,18,Mango Garden,\n1650,3,15,Station Road,85.5\n1290,3,4,Mango Garden,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "row 1: Lake View 89.0\nrow 19: Mango Garden 95.6\nmean price: 79.84",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,2,9,Lake View,49.4\n1090,2,20,Lake View,\n630,1,18,Kaveri Nagar,37.2\n1260,3,5,Kaveri Nagar,90.2\n1890,4,23,Lake View,120.6\n1480,3,13,Mango Garden,95.6\n1900,4,25,Mango Garden,112.3\n1370,3,25,Station Road,69.6\n620,1,13,Station Road,29.9\n720,2,10,Mango Garden,39.4\n1120,2,10,Lake View,89.0\n1460,3,5,Station Road,79.1\n1990,4,21,Mango Garden,122.1\n1450,3,24,Lake View,97.2\n1480,3,20,Mango Garden,84.4\n1820,4,1,Mango Garden,115.3\n1130,2,17,Mango Garden,70.7\n1130,2,6,Kaveri Nagar,68.5\n610,1,8,Lake View,41.7\n1110,2,5,Mango Garden,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Empty prices filled: 2. Each gets the median of its own locality, so a Station Road flat gets a Station Road price. First: row 1: Mango Garden 34.7; then mean price: 53.61."
+    },
+    {
+     "test": 1,
+     "why": "Empty prices filled: 7. Each gets the median of its own locality, so a Station Road flat gets a Station Road price. First: row 4: Station Road 73.7; then mean price: 80.12."
+    },
+    {
+     "test": 2,
+     "why": "Empty prices filled: 1. Each gets the median of its own locality, so a Station Road flat gets a Station Road price. First: row 3: Lake View 71.9; then mean price: 75.03."
+    }
+   ],
+   "hints": {
+    "idea": "Flats in the same locality cost alike, so their median is a better guess than the median of the whole city.",
+    "approach": "Remember which rows were empty first (isna()). transform(\"median\") returns a column as long as flats, with each row's locality median; fillna with it fills row by row.",
+    "outline": "empty = flats[\"price_lakh\"].isna(); local = flats.groupby(\"locality\")[\"price_lakh\"].transform(\"median\"); fillna(local); loop over flats.index[empty]; print the mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and remember the empty price rows with isna().",
+     "groupby(\"locality\")[\"price_lakh\"].transform(\"median\") gives each row the median of its locality.",
+     "fillna with that column fills each gap with its own locality's median.",
+     "Loop over the rows that were empty and print the index, locality and new price.",
+     "Print the mean price of the filled column with 2 decimals."
+    ],
+    "why": "A group fill uses what you know about the row. A Lake View flat filled with the city median would look cheap; its locality median is closer to the truth."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nempty = flats[\"price_lakh\"].isna()\nlocal = flats.groupby(\"locality\")[\"price_lakh\"].transform(\"median\")\nflats[\"price_lakh\"] = flats[\"price_lakh\"].fillna(local)\nfor i in flats.index[empty]:\n    print(f\"row {i}: {flats.loc[i, 'locality']} {flats.loc[i, 'price_lakh']:.1f}\")\nprint(f\"mean price: {flats['price_lakh'].mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nempty = flats[\"price_lakh\"].isna()\nflats[\"price_lakh\"] = flats[\"price_lakh\"].fillna(flats[\"price_lakh\"].median())\nfor i in flats.index[empty]:\n    print(f\"row {i}: {flats.loc[i, 'locality']} {flats.loc[i, 'price_lakh']:.1f}\")\nprint(f\"mean price: {flats['price_lakh'].mean():.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Finding the empty rows after filling.",
+    "why": "After fillna nothing is empty any more. Save the isna() mask before you fill."
+   }
+  },
+  {
+   "id": "ml-2-2-q9",
+   "display": "2.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Learn the fill on train, use it on test",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0). Some cells are empty on purpose (missing values). Here the gaps are in income_lakh and credit_score.\nX is every column except defaulted, y is defaulted. Split with train_test_split(X, y, test_size=0.25, random_state=42). Make SimpleImputer(strategy=\"median\"), fit it on X_train only, then transform both X_train and X_test. Print one line per column of X: <column>: <median learned> (1 decimal), then test gaps before: <empty cells in X_test> and test gaps after: <empty cells after transform>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n23,18.2,20.2,,0,0\n38,9.6,2.5,605,4,0\n33,12.0,8.7,789,2,0\n37,17.7,9.3,809,11,0\n41,4.7,24.3,617,14,1\n56,8.2,30.0,729,15,1\n36,18.7,2.6,552,12,1\n37,,2.8,606,4,1\n56,9.5,18.4,743,18,0\n36,9.3,10.7,643,6,1\n50,,18.1,691,17,1\n51,14.5,25.4,697,24,1\n55,13.9,23.9,745,24,0\n38,,13.3,633,1,1\n55,17.7,14.7,560,30,1\n25,,15.6,661,0,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "age: 37.5\nincome_lakh: 12.9\nloan_lakh: 14.4\ncredit_score: 676.0\nyears_employed: 11.5\ntest gaps before: 1\ntest gaps after: 0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n23,18.2,20.2,,0,0\n38,9.6,2.5,605,4,0\n33,12.0,8.7,789,2,0\n37,17.7,9.3,809,11,0\n41,4.7,24.3,617,14,1\n56,8.2,30.0,729,15,1\n36,18.7,2.6,552,12,1\n37,,2.8,606,4,1\n56,9.5,18.4,743,18,0\n36,9.3,10.7,643,6,1\n50,,18.1,691,17,1\n51,14.5,25.4,697,24,1\n55,13.9,23.9,745,24,0\n38,,13.3,633,1,1\n55,17.7,14.7,560,30,1\n25,,15.6,661,0,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age: 39.0\nincome_lakh: 17.4\nloan_lakh: 17.0\ncredit_score: 698.5\nyears_employed: 8.0\ntest gaps before: 1\ntest gaps after: 0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n32,20.6,18.5,719,4,0\n44,16.8,13.7,678,13,1\n50,,17.7,692,18,0\n57,20.8,17.0,663,12,1\n46,21.9,18.4,,16,1\n28,17.4,4.0,579,2,1\n37,4.1,29.7,,12,1\n57,24.7,29.0,616,4,1\n42,23.6,18.9,,17,1\n41,14.3,23.7,836,8,0\n22,,5.0,,0,0\n48,8.6,2.7,,24,0\n35,16.3,16.4,839,10,0\n24,21.2,16.2,705,0,0\n23,13.9,10.7,830,0,0\n23,21.4,12.9,783,0,0\n24,17.9,12.0,570,0,1\n30,12.8,20.7,607,4,1\n39,22.5,26.2,822,12,0\n40,11.6,17.0,,4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age: 43.0\nincome_lakh: 17.6\nloan_lakh: 8.5\ncredit_score: 821.0\nyears_employed: 10.0\ntest gaps before: 2\ntest gaps after: 0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,18.5,20.7,,4,0\n53,,7.2,,25,1\n31,,20.1,821,8,0\n41,22.2,29.1,716,17,0\n57,20.8,7.6,562,10,1\n43,16.8,2.2,,11,0\n51,23.7,8.5,849,17,0\n53,9.2,27.6,,5,1\n24,12.5,20.6,834,2,0\n45,5.1,15.9,671,8,1\n29,,14.4,740,2,1\n32,17.6,6.8,,8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age: 39.5\nincome_lakh: 14.0\nloan_lakh: 20.6\ncredit_score: 726.5\nyears_employed: 8.5\ntest gaps before: 1\ntest gaps after: 0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n48,11.6,25.5,662,15,1\n35,12.9,11.8,845,6,0\n25,20.6,22.8,,3,0\n53,22.2,16.1,667,23,0\n33,23.7,21.8,749,0,0\n57,10.3,20.5,710,29,1\n50,20.7,18.8,743,12,0\n34,14.2,7.8,589,1,1\n41,24.8,7.3,680,4,0\n38,14.5,10.8,,6,0\n49,,29.1,624,10,1\n32,13.4,10.8,583,2,1\n51,9.4,20.7,681,10,1\n43,12.5,15.5,815,9,0\n53,14.0,27.6,772,27,0\n43,,25.7,624,12,1\n55,24.1,23.5,555,9,1\n27,,22.0,698,0,1\n28,22.8,2.9,795,4,0\n52,7.7,21.8,777,24,0\n36,16.3,3.4,767,8,0\n26,,29.6,631,4,1\n35,,4.1,,7,1\n25,10.3,2.1,752,2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age: 43.0\nincome_lakh: 16.4\nloan_lakh: 16.5\ncredit_score: 704.5\nyears_employed: 10.0\ntest gaps before: 1\ntest gaps after: 0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,12.2,29.9,709,32,0\n50,12.7,16.9,774,8,1\n50,20.0,14.5,,8,1\n40,,8.7,589,17,1\n45,4.2,18.1,,21,1\n22,20.2,11.9,,0,1\n32,6.9,5.5,670,4,0\n31,,23.8,650,1,1\n51,20.4,16.1,797,12,0\n40,6.1,9.6,,12,0\n41,4.6,19.0,739,17,1\n30,19.9,14.7,704,0,0\n57,5.3,7.3,723,6,0\n46,23.7,21.4,,23,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "age: 35.0\nincome_lakh: 15.6\nloan_lakh: 17.3\ncredit_score: 712.5\nyears_employed: 3.0\ntest gaps before: 0\ntest gaps after: 0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,21.1,4.0,642,14,1\n33,15.6,18.4,650,2,1\n35,19.3,3.0,575,10,1\n28,13.9,13.6,691,4,0\n22,20.8,24.2,,0,0\n34,5.7,2.1,701,4,0\n45,,15.7,831,2,0\n34,14.3,7.7,738,2,0\n37,22.8,24.9,808,1,0\n28,17.0,16.8,719,4,0\n48,14.0,19.3,634,3,1\n34,15.2,23.0,706,4,1\n55,10.4,26.2,826,4,0\n42,6.2,7.2,705,6,1\n38,14.3,23.8,822,2,0\n26,18.3,17.3,,1,1\n27,21.6,18.3,559,1,1\n36,16.0,17.1,,10,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The medians come from the training rows only (for example income_lakh: 12.9); the same numbers then fill the test gaps: test gaps before: 1, test gaps after: 0."
+    },
+    {
+     "test": 1,
+     "why": "The medians come from the training rows only (for example income_lakh: 17.4); the same numbers then fill the test gaps: test gaps before: 1, test gaps after: 0."
+    },
+    {
+     "test": 2,
+     "why": "The medians come from the training rows only (for example income_lakh: 17.6); the same numbers then fill the test gaps: test gaps before: 2, test gaps after: 0."
+    }
+   ],
+   "hints": {
+    "idea": "The fill values are learned like a model: from training rows only. The test rows are filled with what was learned, never with their own medians.",
+    "approach": "imputer.fit(X_train), then imputer.transform(X_train) and imputer.transform(X_test). statistics_ holds one median per column of X. transform returns a numpy array, so count its gaps with np.isnan(...).sum().",
+    "outline": "split; imputer = SimpleImputer(strategy=\"median\"); imputer.fit(X_train); test_filled = imputer.transform(X_test); print the medians; print X_test.isna().sum().sum() and int(np.isnan(test_filled).sum())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv; X without defaulted, y = defaulted.",
+     "Split with test_size=0.25 and random_state=42.",
+     "Fit SimpleImputer(strategy=\"median\") on X_train only.",
+     "Transform X_train and X_test with the same imputer.",
+     "Print each column's learned median, then the test gaps before and after."
+    ],
+    "why": "The test rows stand for future data you have not seen. Filling them with medians worked out from themselves would let test information leak into the model (lesson 2.7). fit on train, transform both is the rule for every data preparing step."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans.drop(columns=[\"defaulted\"])\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nimputer = SimpleImputer(strategy=\"median\")\nimputer.fit(X_train)\ntrain_filled = imputer.transform(X_train)\ntest_filled = imputer.transform(X_test)\nfor col, value in zip(X.columns, imputer.statistics_):\n    print(f\"{col}: {value:.1f}\")\nprint(\"test gaps before:\", X_test.isna().sum().sum())\nprint(\"test gaps after:\", int(np.isnan(test_filled).sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans.drop(columns=[\"defaulted\"])\ny = loans[\"defaulted\"]\n# split, fit the imputer on the training rows only, transform both parts\n"
+   },
+   "mistake": {
+    "text": "Calling imputer.fit(X_test) on the test rows.",
+    "why": "That learns new medians from the test rows. Use transform only, with the medians learned on the training rows."
+   }
+  },
+  {
+   "id": "ml-2-2-q10",
+   "display": "2.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Mean or median, chosen on the training rows",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0). Some cells are empty on purpose (missing values). Here the gaps are in income_lakh, loan_lakh and credit_score, and some files have extreme values.\nX is every column except defaulted, y is defaulted; split with train_test_split(X, y, test_size=0.25, random_state=42). For each of income_lakh, loan_lakh and credit_score, in this order, using X_train only: if abs(mean - median) > 0.1 * median, the strategy is median, else mean. Fit SimpleImputer(strategy=that) on X_train[[column]] and transform X_test[[column]]. Print <column>: <strategy> <fill value, 2 decimals> for each, then test gaps filled: <empty cells of the three columns in X_test before filling>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n24,8.4,11.6,751,2,0\n54,5.2,,779,5,0\n48,,16.5,,12,1\n36,13.8,,,12,0\n41,,160.0,748,0,0\n58,12.9,22.5,566,36,0\n43,,25.2,710,6,1\n41,4.3,14.4,780,16,1\n44,19.4,,653,3,1\n42,7.4,2.4,634,6,0\n24,16.0,7.5,791,0,0\n30,20.9,5.8,578,5,1\n51,24.6,26.6,701,26,0\n22,14.2,6.6,762,0,0\n33,,11.4,766,3,0\n49,17.9,22.8,721,2,1\n37,11.7,,691,7,1\n22,8.4,21.4,716,0,1\n23,9.8,18.9,565,0,1\n48,24.2,11.1,621,4,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "income_lakh: mean 14.53\nloan_lakh: median 14.40\ncredit_score: mean 685.62\ntest gaps filled: 2",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n24,8.4,11.6,751,2,0\n54,5.2,,779,5,0\n48,,16.5,,12,1\n36,13.8,,,12,0\n41,,160.0,748,0,0\n58,12.9,22.5,566,36,0\n43,,25.2,710,6,1\n41,4.3,14.4,780,16,1\n44,19.4,,653,3,1\n42,7.4,2.4,634,6,0\n24,16.0,7.5,791,0,0\n30,20.9,5.8,578,5,1\n51,24.6,26.6,701,26,0\n22,14.2,6.6,762,0,0\n33,,11.4,766,3,0\n49,17.9,22.8,721,2,1\n37,11.7,,691,7,1\n22,8.4,21.4,716,0,1\n23,9.8,18.9,565,0,1\n48,24.2,11.1,621,4,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: mean 11.03\nloan_lakh: mean 18.07\ncredit_score: mean 647.50\ntest gaps filled: 2",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,21.8,26.5,639,21,1\n34,21.1,24.8,772,0,1\n56,17.4,19.8,611,22,1\n27,,,,1,0\n56,6.4,27.7,,28,1\n25,17.0,16.4,552,3,1\n50,,19.7,701,26,1\n36,10.4,13.8,625,4,1\n42,15.4,25.1,677,11,0\n28,,12.4,,2,0\n31,14.1,15.3,818,6,0\n26,6.8,,551,4,1\n44,6.7,24.7,580,8,0\n47,,2.2,617,15,1\n26,,19.4,,3,0\n33,,20.0,,4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: median 17.30\nloan_lakh: mean 16.21\ncredit_score: mean 710.82\ntest gaps filled: 5",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n37,22.1,11.9,,14,0\n29,120.0,23.4,710,4,1\n23,,14.2,807,0,0\n37,20.7,14.2,,9,1\n30,18.4,7.2,778,5,1\n56,,12.6,565,19,0\n50,,20.6,589,26,1\n45,140.0,20.4,803,19,0\n26,16.5,11.4,751,2,0\n37,13.1,5.5,711,0,0\n27,11.2,18.8,818,1,0\n36,12.9,,764,10,1\n22,17.7,,660,0,0\n29,15.5,20.9,667,5,1\n32,7.3,24.0,696,0,1\n44,22.3,,709,19,0\n22,,27.3,660,0,1\n35,11.9,,791,0,0\n27,,,634,2,1\n32,13.8,,706,3,0\n38,6.4,23.0,582,6,1\n52,12.4,7.2,755,12,0\n41,17.3,11.4,798,1,0\n23,18.9,9.0,650,1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: median 10.20\nloan_lakh: mean 19.49\ncredit_score: mean 693.64\ntest gaps filled: 4",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n56,16.3,,837,25,0\n50,7.9,,711,6,1\n29,12.6,20.9,,0,0\n44,24.1,95.0,721,3,0\n41,,10.8,582,2,1\n29,,,697,6,1\n24,,17.4,607,1,1\n22,8.0,10.8,563,0,1\n52,7.4,13.1,582,24,1\n27,21.3,,633,2,0\n47,24.0,28.7,832,7,0\n22,,4.8,694,0,1\n49,10.2,25.7,631,5,1\n30,6.7,15.5,838,3,0\n41,18.7,29.8,671,3,1\n57,9.7,,800,30,0\n54,10.2,24.2,779,23,0\n36,4.4,25.8,,13,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: mean 11.35\nloan_lakh: median 14.50\ncredit_score: mean 639.44\ntest gaps filled: 5",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n24,,3.5,781,0,0\n58,22.5,28.2,559,33,1\n22,,23.5,605,0,1\n29,7.0,,828,0,0\n24,,14.5,794,0,0\n58,19.4,27.0,751,34,1\n53,11.4,4.0,150,13,0\n45,14.7,,630,4,1\n31,11.7,26.4,,5,0\n51,6.6,,550,12,1\n42,12.0,24.9,712,6,1\n24,,11.9,582,2,1\n58,21.1,13.3,619,1,1\n28,8.3,,,0,1\n46,,18.3,707,2,0\n41,10.5,,770,1,0\n32,,21.1,797,8,0\n36,16.8,22.5,595,12,1\n54,8.1,9.9,767,9,1\n54,6.3,6.1,635,31,1\n22,10.3,12.2,615,0,1\n36,10.5,26.8,645,14,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "income_lakh: mean 14.44\nloan_lakh: mean 14.63\ncredit_score: mean 641.00\ntest gaps filled: 3",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n23,8.0,200.0,,0,0\n50,,19.3,701,7,1\n30,15.4,,745,1,0\n34,22.4,20.8,726,1,0\n54,13.8,,,30,1\n45,12.8,22.4,574,21,1\n32,9.3,16.2,573,1,1\n51,12.7,,594,22,1\n56,14.4,2.6,590,19,0\n30,22.8,10.3,553,1,1\n56,19.3,10.2,625,18,0\n27,4.8,,563,5,1\n38,13.4,,637,0,1\n39,9.9,10.9,,9,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each column's strategy is chosen from the training rows only (median when extreme values pull the mean), and the same fill is used for the test gaps: income_lakh: mean 14.53, loan_lakh: median 14.40, credit_score: mean 685.62, test gaps filled: 2."
+    },
+    {
+     "test": 1,
+     "why": "Each column's strategy is chosen from the training rows only (median when extreme values pull the mean), and the same fill is used for the test gaps: income_lakh: mean 11.03, loan_lakh: mean 18.07, credit_score: mean 647.50, test gaps filled: 2."
+    },
+    {
+     "test": 2,
+     "why": "Each column's strategy is chosen from the training rows only (median when extreme values pull the mean), and the same fill is used for the test gaps: income_lakh: median 17.30, loan_lakh: mean 16.21, credit_score: mean 710.82, test gaps filled: 5."
+    }
+   ],
+   "hints": {
+    "idea": "Both the choice of strategy and the fill value are learned, so both come from X_train only.",
+    "approach": "Loop over the three columns. mean and median of X_train[col]; pick the strategy; SimpleImputer(strategy=strategy).fit(X_train[[col]]); statistics_[0] is its fill value; transform X_test[[col]].",
+    "outline": "split; for col in cols: decide; fit; transform the test column; print strategy and statistics_[0]. Then print X_test[cols].isna().sum().sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv, make X and y, split with test_size=0.25 and random_state=42.",
+     "For each of the three columns, work out the mean and median of the training values.",
+     "Choose median when they differ by more than 10% of the median, else mean.",
+     "Fit a SimpleImputer with that strategy on the training column and transform the test column.",
+     "Print the choice and fill value per column, then the number of test gaps that were filled."
+    ],
+    "why": "In real projects each column gets the fill that suits it, and every decision is made on training data so the test part stays a fair stand-in for future data (lesson 2.7)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans.drop(columns=[\"defaulted\"])\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\ncols = [\"income_lakh\", \"loan_lakh\", \"credit_score\"]\nfor col in cols:\n    mean = X_train[col].mean()\n    median = X_train[col].median()\n    strategy = \"median\" if abs(mean - median) > 0.1 * median else \"mean\"\n    imputer = SimpleImputer(strategy=strategy).fit(X_train[[col]])\n    filled = imputer.transform(X_test[[col]])\n    print(f\"{col}: {strategy} {imputer.statistics_[0]:.2f}\")\nprint(\"test gaps filled:\", X_test[cols].isna().sum().sum())\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans.drop(columns=[\"defaulted\"])\ny = loans[\"defaulted\"]\n# split; for each column choose mean or median on X_train, fit an imputer, fill X_test\n"
+   },
+   "mistake": {
+    "text": "Deciding mean or median on the whole table before splitting.",
+    "why": "Then the test rows helped make a training decision. Split first, then decide on X_train."
+   }
+  },
+  {
+   "id": "ml-2-2-q11",
+   "display": "Assignment 2.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clean the churn table",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left, else 0). Some cells are empty on purpose (missing values).\nDo three things in order. 1) Drop the rows with an empty churned (print rows kept: <n>). 2) X is every column except churned, y is churned; split with train_test_split(X, y, test_size=0.25, random_state=42). 3) Fill the number columns tenure_months, monthly_bill, data_gb and complaints with SimpleImputer(strategy=\"median\"), and plan with SimpleImputer(strategy=\"most_frequent\"), both fitted on X_train only.\nThen print one line per number column: <column>: <median> (1 decimal), then plan: <the most frequent plan>, then gaps left in train: <n> and gaps left in test: <n>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,429,,1,postpaid,0\n57,449,8,2,postpaid,1\n49,499,42,0,postpaid,\n9,1059,58,1,prepaid,1\n65,769,43,1,prepaid,1\n28,399,23,2,postpaid,0\n63,999,36,2,prepaid,0\n62,1059,,0,prepaid,0\n39,1179,29,2,prepaid,0\n,549,23,2,,1\n63,249,17,0,prepaid,0\n8,349,57,0,prepaid,\n64,599,12,1,prepaid,1\n,289,12,1,postpaid,0\n,1179,56,1,prepaid,0\n60,799,,0,prepaid,0\n65,1059,17,2,,0\n20,719,19,0,postpaid,0\n19,389,5,0,,\n36,619,24,1,postpaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "rows kept: 17\ntenure_months: 61.0\nmonthly_bill: 784.0\ndata_gb: 23.5\ncomplaints: 1.0\nplan: prepaid\ngaps left in train: 0\ngaps left in test: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,429,,1,postpaid,0\n57,449,8,2,postpaid,1\n49,499,42,0,postpaid,\n9,1059,58,1,prepaid,1\n65,769,43,1,prepaid,1\n28,399,23,2,postpaid,0\n63,999,36,2,prepaid,0\n62,1059,,0,prepaid,0\n39,1179,29,2,prepaid,0\n,549,23,2,,1\n63,249,17,0,prepaid,0\n8,349,57,0,prepaid,\n64,599,12,1,prepaid,1\n,289,12,1,postpaid,0\n,1179,56,1,prepaid,0\n60,799,,0,prepaid,0\n65,1059,17,2,,0\n20,719,19,0,postpaid,0\n19,389,5,0,,\n36,619,24,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows kept: 15\ntenure_months: 34.0\nmonthly_bill: 549.0\ndata_gb: 33.0\ncomplaints: 1.0\nplan: prepaid\ngaps left in train: 0\ngaps left in test: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n36,349,31,0,prepaid,0\n40,879,3,0,prepaid,0\n34,449,52,2,prepaid,1\n9,599,57,2,,1\n24,,24,0,,0\n38,389,32,1,prepaid,1\n71,429,29,0,prepaid,0\n21,299,33,1,postpaid,0\n44,549,37,1,postpaid,0\n62,619,48,0,prepaid,0\n30,999,35,1,prepaid,0\n9,399,7,0,,0\n66,,22,0,postpaid,0\n29,999,41,1,prepaid,\n9,,53,0,postpaid,0\n20,549,57,1,,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows kept: 23\ntenure_months: 30.5\nmonthly_bill: 699.0\ndata_gb: 33.0\ncomplaints: 1.0\nplan: prepaid\ngaps left in train: 0\ngaps left in test: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n60,879,3,2,prepaid,1\n12,799,54,,prepaid,1\n50,879,38,1,prepaid,0\n4,399,13,0,prepaid,0\n62,399,54,1,prepaid,1\n2,199,13,1,prepaid,1\n4,1179,19,5,postpaid,1\n14,639,,1,postpaid,1\n66,,36,0,postpaid,0\n68,199,60,1,prepaid,0\n19,879,30,2,prepaid,1\n42,719,36,0,prepaid,1\n51,639,9,2,prepaid,0\n48,299,33,0,postpaid,0\n10,799,14,1,prepaid,1\n36,639,,1,prepaid,0\n44,699,2,,postpaid,0\n1,639,,0,prepaid,0\n67,799,52,1,prepaid,1\n55,719,51,,postpaid,0\n13,699,33,0,postpaid,0\n53,619,11,0,postpaid,\n,399,37,0,postpaid,0\n67,299,20,0,,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows kept: 12\ntenure_months: 47.0\nmonthly_bill: 619.0\ndata_gb: 33.0\ncomplaints: 1.0\nplan: prepaid\ngaps left in train: 0\ngaps left in test: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n32,549,,1,postpaid,1\n34,699,,2,prepaid,1\n71,1179,54,3,postpaid,0\n70,549,32,1,,0\n38,399,33,0,prepaid,0\n21,549,,2,prepaid,\n47,879,,0,prepaid,0\n53,879,10,2,prepaid,1\n13,289,56,0,prepaid,0\n61,619,41,1,postpaid,0\n27,639,50,0,prepaid,0\n17,719,4,0,postpaid,\n55,619,,0,prepaid,0\n16,429,19,1,,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows kept: 19\ntenure_months: 31.0\nmonthly_bill: 639.0\ndata_gb: 28.0\ncomplaints: 1.0\nplan: prepaid\ngaps left in train: 0\ngaps left in test: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n,999,57,1,prepaid,0\n38,639,36,1,postpaid,0\n6,799,50,2,prepaid,1\n4,499,32,1,prepaid,1\n57,349,16,2,prepaid,1\n49,449,41,,prepaid,\n25,349,22,2,postpaid,1\n42,449,24,,postpaid,\n20,429,17,1,prepaid,0\n40,399,4,0,,0\n,429,42,1,prepaid,1\n25,699,24,1,postpaid,0\n14,249,21,1,postpaid,\n58,879,3,0,postpaid,0\n62,299,11,3,,1\n,639,19,0,prepaid,0\n,619,46,0,prepaid,0\n12,769,45,2,,1\n37,639,9,1,,0\n61,719,46,1,postpaid,0\n38,879,49,1,postpaid,0\n14,289,54,,,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows kept: 15\ntenure_months: 49.0\nmonthly_bill: 439.0\ndata_gb: 26.0\ncomplaints: 2.0\nplan: prepaid\ngaps left in train: 0\ngaps left in test: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n26,,11,2,postpaid,1\n17,549,47,0,postpaid,\n56,,32,1,prepaid,0\n49,249,24,1,prepaid,0\n66,349,26,2,,0\n19,249,14,2,prepaid,0\n34,619,54,0,prepaid,0\n54,,46,3,postpaid,1\n15,,30,0,prepaid,1\n65,429,17,0,prepaid,0\n53,349,12,1,,0\n63,769,20,2,prepaid,0\n6,,16,0,postpaid,0\n5,719,,2,,1\n62,599,,2,prepaid,\n69,769,,1,,0\n28,449,26,3,postpaid,1\n1,619,,0,prepaid,\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rows without the answer go first (rows kept: 17). The medians (for example monthly_bill: 784.0) and the most frequent plan (plan: prepaid) come from the training rows and fill both parts, so no gaps are left."
+    },
+    {
+     "test": 1,
+     "why": "Rows without the answer go first (rows kept: 15). The medians (for example monthly_bill: 549.0) and the most frequent plan (plan: prepaid) come from the training rows and fill both parts, so no gaps are left."
+    },
+    {
+     "test": 2,
+     "why": "Rows without the answer go first (rows kept: 23). The medians (for example monthly_bill: 699.0) and the most frequent plan (plan: prepaid) come from the training rows and fill both parts, so no gaps are left."
+    }
+   ],
+   "hints": {
+    "idea": "Target gaps are dropped, feature gaps are filled. Number columns and the text column need different fills, so use two imputers.",
+    "approach": "dropna(subset=[\"churned\"]); split; SimpleImputer(strategy=\"median\").fit(X_train[nums]); SimpleImputer(strategy=\"most_frequent\").fit(X_train[[\"plan\"]]); transform both parts with each.",
+    "outline": "print rows kept; split; fit two imputers on train; transform train and test; print the medians, the plan, then the gaps left (np.isnan for numbers, pd.isna for plan)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv and drop rows with an empty churned; print how many rows are left.",
+     "Make X and y and split with test_size=0.25 and random_state=42.",
+     "Fit a median imputer on the four number columns of X_train and a most_frequent imputer on plan.",
+     "Transform the train and test parts with both imputers.",
+     "Print the four medians, the plan, and count the gaps left in each part (all 0)."
+    ],
+    "why": "This is how real data is cleaned before a churn model: rows without the answer go, each kind of column gets a fitting fill, and every fill value is learned from the training rows only. Lesson 2.6 packs these steps into one ColumnTransformer."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\n\nchurn = pd.read_csv(\"churn.csv\")\nchurn = churn.dropna(subset=[\"churned\"])\nprint(\"rows kept:\", churn.shape[0])\nX = churn.drop(columns=[\"churned\"])\ny = churn[\"churned\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nnums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]\nnum_imp = SimpleImputer(strategy=\"median\").fit(X_train[nums])\nplan_imp = SimpleImputer(strategy=\"most_frequent\").fit(X_train[[\"plan\"]])\ntrain_nums = num_imp.transform(X_train[nums])\ntest_nums = num_imp.transform(X_test[nums])\ntrain_plan = plan_imp.transform(X_train[[\"plan\"]])\ntest_plan = plan_imp.transform(X_test[[\"plan\"]])\nfor col, value in zip(nums, num_imp.statistics_):\n    print(f\"{col}: {value:.1f}\")\nprint(\"plan:\", plan_imp.statistics_[0])\ntrain_left = np.isnan(train_nums).sum() + pd.isna(train_plan).sum()\ntest_left = np.isnan(test_nums).sum() + pd.isna(test_plan).sum()\nprint(\"gaps left in train:\", int(train_left))\nprint(\"gaps left in test:\", int(test_left))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.model_selection import train_test_split\n\nchurn = pd.read_csv(\"churn.csv\")\n# 1) drop rows without churned  2) split  3) fill numbers with the median and plan with the most frequent\n"
+   },
+   "mistake": {
+    "text": "Using strategy=\"median\" on the plan column.",
+    "why": "plan is text, so it has no median and SimpleImputer stops with an error. Text columns use strategy=\"most_frequent\"."
+   }
+  }
+ ]
+}

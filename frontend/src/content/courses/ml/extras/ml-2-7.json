@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-2-7",
+ "cheatSheet": {
+  "keyPoints": [
+   "Leakage: test rows or the answer get into training; the test score lies.",
+   "Target leakage: a column known only after the answer. Check every column: known at prediction time?",
+   "Contamination: preparation fitted before the split, or duplicate rows on both sides of it.",
+   "Order: drop duplicates, split, then fit every step on the training rows (a Pipeline).",
+   "A score that looks too good to be true usually is: look for a leak first."
+  ],
+  "syntax": [
+   {
+    "code": "hostel = hostel.drop_duplicates()        # copies out first\nprint(hostel.duplicated().sum())          # 0 now\n",
+    "note": "Remove exact copies before splitting so no row has a twin on the other side."
+   },
+   {
+    "code": "print(hostel.corr()[\"rent\"].round(2))\n# a column at 1.00 or -1.00 with the target: was it made from it?\n",
+    "note": "A quick check for target leakage: perfect correlation with the target."
+   },
+   {
+    "code": "# leaky:  StandardScaler().fit(all_rows), then split\n# honest: split first, then\nprep.fit(rows_train)\n",
+    "note": "Fit preparation on the training rows only."
+   },
+   {
+    "code": "honest = Pipeline([(\"fill\", SimpleImputer(strategy=\"median\")), (\"reg\", some_model)])\nhonest.fit(rows_train, rent_train)\n",
+    "note": "A pipeline fitted on the training rows keeps every learnt number away from the test rows."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Keeping a feature because it predicts very well, like a fee paid after the sale or calls made after a default.",
+    "fix": "Drop any column you would not have at prediction time, however good it looks."
+   },
+   {
+    "mistake": "Filling or scaling the whole table, then splitting.",
+    "fix": "Split first; fit the imputer and scaler on the training rows (inside a Pipeline)."
+   },
+   {
+    "mistake": "Splitting a table that has repeated rows.",
+    "fix": "drop_duplicates() before the split."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A churn model for Sitara Telecom uses the column port_out_request (filed when a customer asks to move their number to another company). What is wrong?",
+   "options": [
+    "Nothing, it is a strong feature",
+    "It is target leakage: the request comes when the customer is already leaving",
+    "It should be scaled first",
+    "It has too many missing values"
+   ],
+   "answer": 1,
+   "explain": "The model must warn before customers leave. A port-out request exists only once they have decided, so it will not be there at prediction time."
+  },
+  {
+   "q": "Which order avoids leakage?",
+   "options": [
+    "Fill missing values, scale, then split",
+    "Split, then fill and scale using all rows",
+    "Split, then fit the filling and scaling on the training rows"
+   ],
+   "answer": 2,
+   "explain": "Every learnt number must come from the training rows only. Splitting first and fitting the preparation on X_train does that."
+  },
+  {
+   "q": "A flat price model has a test error of 0.01 lakh. What should you do first?",
+   "options": [
+    "Look for a leak, such as a feature made from the price",
+    "Celebrate and deploy it",
+    "Add more features",
+    "Use a smaller test set"
+   ],
+   "answer": 0,
+   "explain": "Real prices are noisy; almost no error usually means a leaky feature or test rows that were seen in training."
+  },
+  {
+   "q": "Why drop duplicate rows before splitting?",
+   "options": [
+    "To make training faster",
+    "So a copy in training and its twin in testing do not make the test easier",
+    "Because scikit-learn cannot read duplicate rows",
+    "To balance the classes"
+   ],
+   "answer": 1,
+   "explain": "A test row whose twin was in training is not new data, so the test score would be too good."
+  },
+  {
+   "q": "A lending app has these columns. Which one is fine to use for a new applicant?",
+   "options": [
+    "recovery_calls (made after a missed payment)",
+    "missed_emis (counted after the loan starts)",
+    "credit_score (checked when the person applies)",
+    "loan_closed_early (known at the end of the loan)"
+   ],
+   "answer": 2,
+   "explain": "Only the credit score is known when the application arrives. The others are known only after the loan is running or over."
+  }
+ ]
+}

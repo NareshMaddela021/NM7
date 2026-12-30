@@ -1,0 +1,498 @@
+{
+ "id": "ml-3-1",
+ "course": "ml",
+ "chapter": 3,
+ "n": 1,
+ "title": "Line of best fit",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes a line price = w * x + b, fits the line of best fit with LinearRegression, reads coef_ and intercept_, and predicts the price of new flats.",
+ "words": [
+  {
+   "te": "ఉత్తమంగా సరిపోయే రేఖ",
+   "en": "line of best fit",
+   "meaning": "The straight line that passes closest to all the data points."
+  },
+  {
+   "te": "ఏటవాలు",
+   "en": "slope",
+   "meaning": "w: how much the line goes up when x grows by one unit (lakh per 1000 sqft here)."
+  },
+  {
+   "te": "అంతఃఖండం",
+   "en": "intercept",
+   "meaning": "b: the line's value where x is 0, where it meets the price axis."
+  },
+  {
+   "te": "రేఖీయ ప్రతిగమనం",
+   "en": "linear regression",
+   "meaning": "Predicting a number with a straight line learned from data."
+  },
+  {
+   "te": "అమర్చడం",
+   "en": "fit",
+   "meaning": "Learn the model's numbers (here w and b) from the training rows: model.fit(X, y)."
+  },
+  {
+   "te": "గుణకం",
+   "en": "coefficient",
+   "meaning": "The number the model multiplies a feature by; coef_ holds one per feature."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Dots that climb in a straight line",
+   "text": "Six flats in one city: their area and their price. Put each flat on a graph as a dot, area along the bottom, price going up. The dots climb from left to right in almost a straight line: every 1000 sqft costs about 56 to 62 lakh. If we draw one straight line through the dots, we can read off the price of any new flat. That is what a property website, a lending app checking a home loan, or a builder pricing new flats in a growing city needs: a price from the size. The program prints each flat and its price for every 1000 sqft.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "for area, price in zip(x, y):",
+    "    print(round(area * 1000), \"sqft:\", price, \"lakh, per 1000 sqft:\", round(price / area, 1))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "650 sqft: 40 lakh, per 1000 sqft: 61.5",
+    "800 sqft: 48 lakh, per 1000 sqft: 60.0",
+    "1000 sqft: 60 lakh, per 1000 sqft: 60.0",
+    "1200 sqft: 70 lakh, per 1000 sqft: 58.3",
+    "1500 sqft: 86 lakh, per 1000 sqft: 57.3",
+    "1800 sqft: 101 lakh, per 1000 sqft: 56.1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "for area, price in zip(x, y):",
+        "    print(round(area * 1000), \"sqft:\", price, \"lakh, per 1000 sqft:\", round(price / area, 1))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "650 sqft: 40 lakh, per 1000 sqft: 61.5",
+        "800 sqft: 48 lakh, per 1000 sqft: 60.0",
+        "1000 sqft: 60 lakh, per 1000 sqft: 60.0",
+        "1200 sqft: 70 lakh, per 1000 sqft: 58.3",
+        "1500 sqft: 86 lakh, per 1000 sqft: 57.3",
+        "1800 sqft: 101 lakh, per 1000 sqft: 56.1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A line is two numbers: w and b",
+   "text": "A straight line is price = w * x + b. x is the area (in 1000 sqft), w is the slope (how many lakh one more 1000 sqft adds) and b is the intercept (where the line meets the price axis at x = 0). Asha guesses w = 50 and b = 8. Line 8 works out the line's price for all six flats at once: numpy does the sum for every value of x. Lines 9 and 10 print each flat's line price next to its real price. The guess is close for small flats but too low for big ones: is there a better line?",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "w, b = 50, 8",
+    "line = w * x + b",
+    "for area, guess, real in zip(x, line, y):",
+    "    print(area, \"line:\", round(guess, 1), \"real:\", real)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "0.65 line: 40.5 real: 40",
+    "0.8 line: 48.0 real: 48",
+    "1.0 line: 58.0 real: 60",
+    "1.2 line: 68.0 real: 70",
+    "1.5 line: 83.0 real: 86",
+    "1.8 line: 98.0 real: 101"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "w, b = 50, 8",
+        "line = w * x + b",
+        "for area, guess, real in zip(x, line, y):",
+        "    print(area, \"line:\", round(guess, 1), \"real:\", real)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.65 line: 40.5 real: 40",
+        "0.8 line: 48.0 real: 48",
+        "1.0 line: 58.0 real: 60",
+        "1.2 line: 68.0 real: 70",
+        "1.5 line: 83.0 real: 86",
+        "1.8 line: 98.0 real: 101"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "LinearRegression finds the best line",
+   "text": "The line of best fit is the one that passes closest to all the dots: the total of the squared gaps between the line and the dots is the smallest (3.2 makes this exact). scikit-learn's LinearRegression finds it. Line 8: X = x.reshape(-1, 1) turns the list into a table with one column, because a model always takes a table of features. Line 9 makes the model and line 10, fit, learns w and b from the rows. coef_ holds w (one number per feature) and intercept_ holds b.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "X = x.reshape(-1, 1)   # a table: one row per flat, one column",
+    "model = LinearRegression()",
+    "model.fit(X, y)",
+    "print(\"w =\", round(model.coef_[0], 2))",
+    "print(\"b =\", round(model.intercept_, 2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "w = 53.15",
+    "b = 5.93"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "X = x.reshape(-1, 1)   # a table: one row per flat, one column",
+        "model = LinearRegression()",
+        "model.fit(X, y)",
+        "print(\"w =\", round(model.coef_[0], 2))",
+        "print(\"b =\", round(model.intercept_, 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w = 53.15",
+        "b = 5.93"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What does the slope tell you?",
+   "text": "The fitted line is price = 53.15 * x + 5.93. predict works out w * x + b for new rows, given as a table (a list of rows, one value each). Read the code and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+    "new = np.array([[1.2], [1.4]])   # 1,200 and 1,400 sqft",
+    "p = model.predict(new)",
+    "print(\"1,200 sqft:\", round(p[0], 1))",
+    "print(\"1,400 sqft:\", round(p[1], 1))",
+    "print(\"difference:\", round(p[1] - p[0], 1))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "1,200 sqft: 69.7",
+    "1,400 sqft: 80.3",
+    "difference: 10.6"
+   ],
+   "guess": {
+    "question": "The line has w = 53.15 lakh per 1000 sqft. How much more will it price a 1,400 sqft flat than a 1,200 sqft flat?",
+    "options": [
+     "53.15 lakh, the slope",
+     "About 10.6 lakh: 0.2 thousand sqft times 53.15",
+     "It depends on b, so we cannot say"
+    ],
+    "answer": 1,
+    "explain": "The slope is the price change for one unit of x (1000 sqft). 200 sqft more is 0.2 units, so the price goes up by 0.2 * 53.15 = 10.6 lakh. b is added to both flats, so it cancels in the difference."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+        "new = np.array([[1.2], [1.4]])   # 1,200 and 1,400 sqft",
+        "p = model.predict(new)",
+        "print(\"1,200 sqft:\", round(p[0], 1))",
+        "print(\"1,400 sqft:\", round(p[1], 1))",
+        "print(\"difference:\", round(p[1] - p[0], 1))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+        "new = np.array([[1.2], [1.4]])   # 1,200 and 1,400 sqft",
+        "p = model.predict(new)",
+        "print(\"1,200 sqft:\", round(p[0], 1))",
+        "print(\"1,400 sqft:\", round(p[1], 1))",
+        "print(\"difference:\", round(p[1] - p[0], 1))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1,200 sqft: 69.7",
+        "1,400 sqft: 80.3",
+        "difference: 10.6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: one bracket",
+   "text": "Ravi fits on flats[\"area_sqft\"] with single brackets. That is one column (a Series), not a table, and scikit-learn stops with a ValueError: X must be 2-D, rows and columns. The fix is double brackets, flats[[\"area_sqft\"]], a table with one column (shape 6 rows by 1). The target y stays one column with single brackets. Note w is now per square foot (0.05 lakh), because the area is in plain sqft.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+    "})",
+    "try:",
+    "    LinearRegression().fit(flats[\"area_sqft\"], flats[\"price_lakh\"])",
+    "except ValueError:",
+    "    print(\"single brackets: ValueError, X must be a table\")",
+    "X = flats[[\"area_sqft\"]]",
+    "print(\"double brackets: shape\", X.shape)",
+    "model = LinearRegression().fit(X, flats[\"price_lakh\"])",
+    "print(\"w per sqft =\", round(model.coef_[0], 4))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "single brackets: ValueError, X must be a table",
+    "double brackets: shape (6, 1)",
+    "w per sqft = 0.0532"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+        "})",
+        "try:",
+        "    LinearRegression().fit(flats[\"area_sqft\"], flats[\"price_lakh\"])",
+        "except ValueError:",
+        "    print(\"single brackets: ValueError, X must be a table\")",
+        "X = flats[[\"area_sqft\"]]",
+        "print(\"double brackets: shape\", X.shape)",
+        "model = LinearRegression().fit(X, flats[\"price_lakh\"])",
+        "print(\"w per sqft =\", round(model.coef_[0], 4))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "single brackets: ValueError, X must be a table",
+        "double brackets: shape (6, 1)",
+        "w per sqft = 0.0532"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The line of best fit",
+   "text": "A line of best fit is the straight line price = w * x + b that passes closest to the data. Fitting it means learning w (the slope, coef_) and b (the intercept, intercept_) from the rows; LinearRegression does it in one call. With area in plain square feet, w * 100 is the price of 100 more sqft. To predict, give a DataFrame with the same column name. This is linear regression with one feature; 3.4 adds more features.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+    "})",
+    "model = LinearRegression()",
+    "model.fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"])",
+    "print(\"per 100 sqft:\", round(model.coef_[0] * 100, 2), \"lakh\")",
+    "print(\"intercept:\", round(model.intercept_, 2))",
+    "new = pd.DataFrame({\"area_sqft\": [900, 1300]})",
+    "for area, price in zip(new[\"area_sqft\"], model.predict(new)):",
+    "    print(area, \"sqft:\", round(price, 1), \"lakh\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "per 100 sqft: 5.32 lakh",
+    "intercept: 5.93",
+    "900 sqft: 53.8 lakh",
+    "1300 sqft: 75.0 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+        "})",
+        "model = LinearRegression()",
+        "model.fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"])",
+        "print(\"per 100 sqft:\", round(model.coef_[0] * 100, 2), \"lakh\")",
+        "print(\"intercept:\", round(model.intercept_, 2))",
+        "new = pd.DataFrame({\"area_sqft\": [900, 1300]})",
+        "for area, price in zip(new[\"area_sqft\"], model.predict(new)):",
+        "    print(area, \"sqft:\", round(price, 1), \"lakh\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "per 100 sqft: 5.32 lakh",
+        "intercept: 5.93",
+        "900 sqft: 53.8 lakh",
+        "1300 sqft: 75.0 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A straight line is price = w * x + b: w is the slope, b the intercept.",
+  "The line of best fit passes closest to all the dots; LinearRegression finds it from the rows.",
+  "X must be a table (double brackets, or reshape(-1, 1)); y is one column.",
+  "After fit, coef_[0] is w and intercept_ is b; predict reads prices off the line for new rows.",
+  "The slope is the price change for one unit of x: with area in plain sqft, coef_[0] * 100 is the price of 100 more sqft."
+ ],
+ "recap": [
+  "A line of best fit is two numbers, w and b, learned from data so the line passes closest to the points.",
+  "LinearRegression().fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"]), then coef_, intercept_ and predict.",
+  "Give predict a DataFrame with the same column names as in fit."
+ ]
+}

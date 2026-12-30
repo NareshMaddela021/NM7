@@ -1,0 +1,541 @@
+{
+ "id": "ml-3-2",
+ "course": "ml",
+ "chapter": 3,
+ "n": 2,
+ "title": "Cost function",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out each prediction's error, turns the errors into one cost (the mean squared error) with numpy and mean_squared_error, and sees the cost as a bowl whose bottom is the best line.",
+ "words": [
+  {
+   "te": "దోషం",
+   "en": "error",
+   "meaning": "Prediction minus actual value for one row: positive when the model guessed too high."
+  },
+  {
+   "te": "ఖర్చు ప్రమేయం",
+   "en": "cost function",
+   "meaning": "A rule that turns all the errors of a model into one number saying how wrong it is."
+  },
+  {
+   "te": "సగటు వర్గ దోషం",
+   "en": "mean squared error",
+   "meaning": "Square every error, then take the mean: np.mean((pred - y) ** 2). MSE for short."
+  },
+  {
+   "te": "వర్గం చేయడం",
+   "en": "squaring",
+   "meaning": "Multiplying a number by itself: makes every error positive and big misses count much more."
+  },
+  {
+   "te": "ఆధార అంచనా",
+   "en": "baseline",
+   "meaning": "The simplest guess, such as the average price for every flat, that a model must beat."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "How wrong is a line?",
+   "text": "Asha's line from 3.1, price = 50 * x + 8, is close for some flats and off for others. To say how wrong it is, look at each flat's error: prediction minus actual price (line 9). A positive error means the line guessed too high, a negative one too low. A computer cannot look at a graph, so it needs all these errors turned into one number: the cost. A lending app, a food delivery time model and a crop yield model all train by making this one number as small as they can.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "w, b = 50, 8",
+    "pred = w * x + b",
+    "error = pred - y",
+    "for area, p, real, e in zip(x, pred, y, error):",
+    "    print(area, \"pred\", round(p, 1), \"real\", real, \"error\", round(e, 1))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "0.65 pred 40.5 real 40 error 0.5",
+    "0.8 pred 48.0 real 48 error 0.0",
+    "1.0 pred 58.0 real 60 error -2.0",
+    "1.2 pred 68.0 real 70 error -2.0",
+    "1.5 pred 83.0 real 86 error -3.0",
+    "1.8 pred 98.0 real 101 error -3.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "w, b = 50, 8",
+        "pred = w * x + b",
+        "error = pred - y",
+        "for area, p, real, e in zip(x, pred, y, error):",
+        "    print(area, \"pred\", round(p, 1), \"real\", real, \"error\", round(e, 1))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.65 pred 40.5 real 40 error 0.5",
+        "0.8 pred 48.0 real 48 error 0.0",
+        "1.0 pred 58.0 real 60 error -2.0",
+        "1.2 pred 68.0 real 70 error -2.0",
+        "1.5 pred 83.0 real 86 error -3.0",
+        "1.8 pred 98.0 real 101 error -3.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why not just average the errors?",
+   "text": "Line A is Asha's. Line B ignores the area and says every flat costs 67.5 lakh, the average price. The mean error of B is 0: its too-high and too-low errors cancel. Yet B is clearly worse. Squaring each error (line 10) makes every error positive and stops the cancelling, so the mean of the squared errors shows B is far worse. Squaring also makes a big miss count much more than a small one.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "for name, w, b in [(\"A\", 50, 8), (\"B\", 0, 67.5)]:",
+    "    error = w * x + b - y",
+    "    print(name, \"mean error:\", round(np.mean(error), 2))",
+    "    print(name, \"mean squared error:\", round(np.mean(error ** 2), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "A mean error: -1.58",
+    "A mean squared error: 4.38",
+    "B mean error: 0.0",
+    "B mean squared error: 443.92"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "for name, w, b in [(\"A\", 50, 8), (\"B\", 0, 67.5)]:",
+        "    error = w * x + b - y",
+        "    print(name, \"mean error:\", round(np.mean(error), 2))",
+        "    print(name, \"mean squared error:\", round(np.mean(error ** 2), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A mean error: -1.58",
+        "A mean squared error: 4.38",
+        "B mean error: 0.0",
+        "B mean squared error: 443.92"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The mean squared error",
+   "text": "The cost we use is the mean squared error (MSE): square every error, then take the mean. In numpy that is np.mean((pred - y) ** 2). scikit-learn has the same thing as mean_squared_error(y, pred) in sklearn.metrics; it gives the same number. Asha's guess costs 4.38; the line LinearRegression found in 3.1 costs only 0.31. That is exactly what best fit means: the line with the lowest MSE. The unit is lakh squared, because errors were squared.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import mean_squared_error",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "def cost(w, b):",
+    "    return np.mean((w * x + b - y) ** 2)",
+    "",
+    "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+    "pred = model.predict(x.reshape(-1, 1))",
+    "print(\"Asha's line:\", round(cost(50, 8), 2))",
+    "print(\"best line by hand:\", round(cost(model.coef_[0], model.intercept_), 2))",
+    "print(\"mean_squared_error:\", round(mean_squared_error(y, pred), 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Asha's line: 4.38",
+    "best line by hand: 0.31",
+    "mean_squared_error: 0.31"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_squared_error",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "def cost(w, b):",
+        "    return np.mean((w * x + b - y) ** 2)",
+        "",
+        "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+        "pred = model.predict(x.reshape(-1, 1))",
+        "print(\"Asha's line:\", round(cost(50, 8), 2))",
+        "print(\"best line by hand:\", round(cost(model.coef_[0], model.intercept_), 2))",
+        "print(\"mean_squared_error:\", round(mean_squared_error(y, pred), 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Asha's line: 4.38",
+        "best line by hand: 0.31",
+        "mean_squared_error: 0.31"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Many small misses or one big miss?",
+   "text": "Two models predict the same six prices. Model a is off by 2 lakh on every flat. Model b is perfect on five flats and off by 12 lakh on one. Both miss by 12 lakh in total. Read the code and guess which one has the bigger MSE.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "pred_a = y + np.array([2, -2, 2, -2, 2, -2])",
+    "pred_b = y + np.array([0, 0, 0, 0, 0, 12])",
+    "for name, pred in [(\"a\", pred_a), (\"b\", pred_b)]:",
+    "    error = pred - y",
+    "    total = np.sum(np.abs(error))",
+    "    print(name, \"total miss:\", total, \"MSE:\", round(np.mean(error ** 2), 1))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "a total miss: 12 MSE: 4.0",
+    "b total miss: 12 MSE: 24.0"
+   ],
+   "guess": {
+    "question": "Both models miss by 12 lakh in total. Which one has the bigger mean squared error?",
+    "options": [
+     "a, because it is wrong on every flat",
+     "b, because squaring makes one big miss count much more",
+     "They are the same, because the total miss is the same"
+    ],
+    "answer": 1,
+    "explain": "a: six errors of 2, each squared is 4, mean 4. b: one error of 12, squared is 144, divided by 6 flats is 24. The MSE punishes big misses hard, so a model that is badly wrong on one flat pays more."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "pred_a = y + np.array([2, -2, 2, -2, 2, -2])",
+        "pred_b = y + np.array([0, 0, 0, 0, 0, 12])",
+        "for name, pred in [(\"a\", pred_a), (\"b\", pred_b)]:",
+        "    error = pred - y",
+        "    total = np.sum(np.abs(error))",
+        "    print(name, \"total miss:\", total, \"MSE:\", round(np.mean(error ** 2), 1))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "pred_a = y + np.array([2, -2, 2, -2, 2, -2])",
+        "pred_b = y + np.array([0, 0, 0, 0, 0, 12])",
+        "for name, pred in [(\"a\", pred_a), (\"b\", pred_b)]:",
+        "    error = pred - y",
+        "    total = np.sum(np.abs(error))",
+        "    print(name, \"total miss:\", total, \"MSE:\", round(np.mean(error ** 2), 1))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "a total miss: 12 MSE: 4.0",
+        "b total miss: 12 MSE: 24.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The cost is a bowl",
+   "text": "Keep b fixed at 5.93 and try different slopes w. For each w the cost is one number. Small w is too low for every flat and costs a lot; big w is too high and costs a lot too; in between the cost drops to its lowest near w = 53, the slope LinearRegression found. Drawn as a curve, the cost against w is a bowl. Training a model means finding the bottom of this bowl; 3.3 (gradient descent) walks down it step by step.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "for w in [41, 45, 49, 53, 57, 61, 65]:",
+    "    cost = np.mean((w * x + 5.93 - y) ** 2)",
+    "    print(\"w =\", w, \"cost =\", round(cost, 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "w = 41 cost = 221.7",
+    "w = 45 cost = 99.95",
+    "w = 49 cost = 26.17",
+    "w = 53 cost = 0.34",
+    "w = 57 cost = 22.48",
+    "w = 61 cost = 92.57",
+    "w = 65 cost = 210.63"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "for w in [41, 45, 49, 53, 57, 61, 65]:",
+        "    cost = np.mean((w * x + 5.93 - y) ** 2)",
+        "    print(\"w =\", w, \"cost =\", round(cost, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w = 41 cost = 221.7",
+        "w = 45 cost = 99.95",
+        "w = 49 cost = 26.17",
+        "w = 53 cost = 0.34",
+        "w = 57 cost = 22.48",
+        "w = 61 cost = 92.57",
+        "w = 65 cost = 210.63"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: square of the mean",
+   "text": "Kiran writes np.mean(error) ** 2: the mean first, then the square. For the best line the errors above and below cancel, so the mean error is 0 and his cost says the line is perfect. The right order is square first, then the mean: np.mean(error ** 2). The brackets decide it. The order of y and pred in mean_squared_error does not matter, because (a - b) squared equals (b - a) squared.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# six flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+    "y = np.array([40, 48, 60, 70, 86, 101])",
+    "",
+    "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+    "error = model.predict(x.reshape(-1, 1)) - y",
+    "print(\"square of the mean:\", round(np.mean(error) ** 2, 2))",
+    "print(\"mean of the squares:\", round(np.mean(error ** 2), 2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "square of the mean: 0.0",
+    "mean of the squares: 0.31"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# six flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.65, 0.80, 1.00, 1.20, 1.50, 1.80])",
+        "y = np.array([40, 48, 60, 70, 86, 101])",
+        "",
+        "model = LinearRegression().fit(x.reshape(-1, 1), y)",
+        "error = model.predict(x.reshape(-1, 1)) - y",
+        "print(\"square of the mean:\", round(np.mean(error) ** 2, 2))",
+        "print(\"mean of the squares:\", round(np.mean(error ** 2), 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "square of the mean: 0.0",
+        "mean of the squares: 0.31"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The cost function",
+   "text": "A cost function turns all the errors of a model into one number that says how wrong it is. For regression we use the mean squared error: error = prediction - actual, MSE = mean(error ** 2), in this course with no 1/2 in front. Lower is better and 0 is perfect. LinearRegression gives the w and b with the lowest MSE on the training rows. Compute it with numpy or mean_squared_error(y_true, y_pred), and judge a model by its MSE on test rows it never saw.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import mean_squared_error",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "model = LinearRegression().fit(X, y)",
+    "guess = 0.05 * flats[\"area_sqft\"] + 8",
+    "print(\"guess line MSE:\", round(mean_squared_error(y, guess), 2))",
+    "print(\"best line MSE:\", round(mean_squared_error(y, model.predict(X)), 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "guess line MSE: 4.38",
+    "best line MSE: 0.31"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_squared_error",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "model = LinearRegression().fit(X, y)",
+        "guess = 0.05 * flats[\"area_sqft\"] + 8",
+        "print(\"guess line MSE:\", round(mean_squared_error(y, guess), 2))",
+        "print(\"best line MSE:\", round(mean_squared_error(y, model.predict(X)), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "guess line MSE: 4.38",
+        "best line MSE: 0.31"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Error = prediction - actual, one per row; positive means too high, negative too low.",
+  "Plain errors cancel when averaged, so we square them first.",
+  "Cost = mean squared error: np.mean((pred - y) ** 2), with no 1/2 in front; mean_squared_error(y, pred) gives the same.",
+  "Squaring makes one big miss cost more than many small ones.",
+  "For fixed b the cost against w is a bowl; the best line (LinearRegression) sits at its bottom. Judge a model by its MSE on test rows."
+ ],
+ "recap": [
+  "The cost turns all errors into one number: the mean of the squared errors.",
+  "Square first, then take the mean; lower cost means a better line.",
+  "Training finds the bottom of the cost bowl; 3.3 walks down to it with gradient descent."
+ ]
+}

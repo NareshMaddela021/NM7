@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-1-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Example = one row. Feature = an input column. Label (target) = the answer column.",
+   "X is a table: two pairs of brackets, df[[\"a\", \"b\"]]. y is one column: df[\"label\"].",
+   "df.drop(columns=\"label\") gives every column except the label.",
+   "X.shape is (rows, columns). X.iloc[k] and y.iloc[k] are the k-th example and its answer.",
+   "fit(X, y) learns; predict(new) needs a table with the same feature columns as X."
+  ],
+  "syntax": [
+   {
+    "code": "rent = pd.DataFrame({\"rooms\": [1, 2, 3], \"floor\": [2, 5, 1], \"rent_k\": [9, 14, 18]})\nfeats = rent[[\"rooms\", \"floor\"]]   # a table: X\nanswer = rent[\"rent_k\"]             # a column: y\n",
+    "note": "Two pairs of brackets give a table of features; one pair gives the label column."
+   },
+   {
+    "code": "feats = rent.drop(columns=\"rent_k\")\nfeats.shape        # (3, 2): 3 examples, 2 features\n",
+    "note": "drop takes every column except the label. shape is (rows, columns)."
+   },
+   {
+    "code": "feats.iloc[0]      # the first example's features\nanswer.iloc[0]     # its label\n",
+    "note": "Rows count from 0. One example = one row of X plus the same row of y."
+   },
+   {
+    "code": "m = LinearRegression().fit(feats, answer)\nm.predict(pd.DataFrame({\"rooms\": [2], \"floor\": [3]}))\n",
+    "note": "Make, fit, predict. The new row has the same feature names as X."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "X = df[\"col\"] with one pair of brackets: a column, and fit stops with a ValueError.",
+    "fix": "X = df[[\"col\"]]: a table with one column."
+   },
+   {
+    "mistake": "Leaving the label inside X, so the model sees the answer while it learns.",
+    "fix": "Drop the label from X: X = df.drop(columns=\"label\")."
+   },
+   {
+    "mistake": "Using a text column like locality as a feature right away.",
+    "fix": "Use number columns for now; text is turned into numbers in 2.4."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In loans.csv (age, income_lakh, loan_lakh, credit_score, years_employed, defaulted), what is the label?",
+   "options": [
+    "credit_score",
+    "defaulted",
+    "income_lakh",
+    "age"
+   ],
+   "answer": 1,
+   "explain": "The label is the answer the model learns to predict: whether the borrower stopped paying. The other columns are features."
+  },
+  {
+   "q": "flats.csv has 200 rows and 5 columns. X = flats.drop(columns=\"price_lakh\"). What is X.shape?",
+   "options": [
+    "(200, 5)",
+    "(5, 200)",
+    "(200, 4)",
+    "(199, 5)"
+   ],
+   "answer": 2,
+   "explain": "Rows stay the same (200 examples); dropping the label leaves 4 feature columns."
+  },
+  {
+   "q": "What is the difference between flats[\"area_sqft\"] and flats[[\"area_sqft\"]]?",
+   "options": [
+    "None, they are the same",
+    "The first is a column (Series), the second a table (DataFrame) with one column",
+    "The first is a table, the second a column"
+   ],
+   "answer": 1,
+   "explain": "One pair of brackets picks one column; a list inside the brackets gives a table. scikit-learn wants X as a table."
+  },
+  {
+   "q": "Priya puts price_lakh inside X by mistake and her model predicts the training flats perfectly. What will happen on new flats?",
+   "options": [
+    "It will also be perfect",
+    "It cannot work: a new flat has no price yet, so the model was relying on the answer",
+    "It will be a little worse"
+   ],
+   "answer": 1,
+   "explain": "The label is what we want to find out. A model that learned to copy it has learned nothing it can use when the price is unknown."
+  },
+  {
+   "q": "Which is one example in churn.csv?",
+   "options": [
+    "One customer's row: tenure, bill, data, complaints, plan and churned",
+    "The whole tenure_months column",
+    "The churned column",
+    "The column names"
+   ],
+   "answer": 0,
+   "explain": "An example is one row: one customer's features and their label."
+  }
+ ]
+}

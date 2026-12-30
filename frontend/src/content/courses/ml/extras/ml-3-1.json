@@ -1,0 +1,98 @@
+{
+ "lesson": "ml-3-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Line: y = w * x + b. w (slope) is the change in y for one unit of x; b (intercept) is y at x = 0.",
+   "Line of best fit: the line closest to all the points. LinearRegression learns it with fit(X, y).",
+   "X is a table: df[[\"col\"]] or arr.reshape(-1, 1). y is a single column.",
+   "coef_ is an array (one w per feature), intercept_ is one number; predict takes a table of new rows."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nsize = np.array([0.6, 0.9, 1.4])   # 1000 sqft\nslope, start = 14.0, 2.0            # rent in thousand rupees a month\nrent_line = slope * size + start\n",
+    "note": "A line worked out for every value at once with numpy: slope times x plus the start."
+   },
+   {
+    "code": "from sklearn.linear_model import LinearRegression\n\nhomes = pd.DataFrame({\"size\": [600, 900, 1400], \"rent\": [10.5, 14.0, 21.5]})\nrent_model = LinearRegression()\nrent_model.fit(homes[[\"size\"]], homes[\"rent\"])\n",
+    "note": "Fit on a table (double brackets) and a target column."
+   },
+   {
+    "code": "slope = rent_model.coef_[0]      # rent per extra sqft\nstart = rent_model.intercept_\nprint(round(slope * 100, 2), round(start, 2))\n",
+    "note": "coef_ holds one slope per feature, so take [0] for the only feature. Multiply to get a handier unit."
+   },
+   {
+    "code": "later = pd.DataFrame({\"size\": [750, 1100]})\nrent_model.predict(later)        # an array, one value per row\n",
+    "note": "New rows go in as a DataFrame with the same column names as in fit."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fitting with df[\"col\"] (single brackets): ValueError, X must be 2-D.",
+    "fix": "Use df[[\"col\"]] for X; y stays a single column."
+   },
+   {
+    "mistake": "Reading intercept_ as the price change per unit.",
+    "fix": "The change per unit is the slope, coef_[0]; intercept_ is the value at x = 0."
+   },
+   {
+    "mistake": "Predicting with a different unit than in fit (sqft vs thousands of sqft).",
+    "fix": "Give new rows in exactly the units and columns the model learned on."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A line is price = 55 * x + 4, with x the area in 1000 sqft. What does it say a 1,200 sqft flat costs?",
+   "options": [
+    "66 lakh",
+    "70 lakh",
+    "59 lakh",
+    "55 lakh"
+   ],
+   "answer": 1,
+   "explain": "x = 1.2, so 55 * 1.2 + 4 = 66 + 4 = 70 lakh."
+  },
+  {
+   "q": "What does LinearRegression's intercept_ hold for a price-against-area line?",
+   "options": [
+    "The price change for one more unit of area",
+    "The line's price when the area is 0",
+    "The average price of the flats"
+   ],
+   "answer": 1,
+   "explain": "intercept_ is b, where the line meets the price axis at x = 0. The slope, coef_[0], is the change per unit."
+  },
+  {
+   "q": "Why does model.fit(flats[\"area_sqft\"], y) fail?",
+   "options": [
+    "y must have double brackets",
+    "LinearRegression needs at least 100 rows",
+    "X must be a table (2-D); single brackets give one column (a Series)",
+    "area_sqft must be divided by 1000 first"
+   ],
+   "answer": 2,
+   "explain": "scikit-learn wants X as rows and columns, even for one feature: flats[[\"area_sqft\"]]."
+  },
+  {
+   "q": "A model fitted on area in plain sqft has coef_[0] = 0.06. How much more does it price a flat that is 100 sqft bigger?",
+   "options": [
+    "6 lakh",
+    "0.06 lakh",
+    "60 lakh"
+   ],
+   "answer": 0,
+   "explain": "The slope is per square foot, so 100 sqft more adds 100 * 0.06 = 6 lakh."
+  },
+  {
+   "q": "Which line is the line of best fit?",
+   "options": [
+    "The line through the first and last flat",
+    "The line through the cheapest and the dearest flat",
+    "The line that passes closest to all the flats taken together",
+    "Any line with a positive slope"
+   ],
+   "answer": 2,
+   "explain": "It is the line with the smallest total (squared) gap to every point, not one picked from two flats. 3.2 turns that gap into the cost."
+  }
+ ]
+}

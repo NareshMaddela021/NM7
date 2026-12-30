@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-3-7",
+ "cheatSheet": {
+  "keyPoints": [
+   "MAE: mean of abs(actual - predicted). RMSE: sqrt(mean of squared misses). Both in the target's unit.",
+   "R squared = 1 - ss_res / ss_tot; ss_tot uses the mean of the actual values. 1 is perfect, 0 is the mean guess.",
+   "Adjusted R squared = 1 - (1 - R2) * (n - 1) / (n - p - 1) for n rows and p features.",
+   "MAPE: mean of abs(actual - predicted) / actual, times 100 for percent.",
+   "Score on test rows, true values first, and compare with a baseline (the training mean)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrent = np.array([12.0, 18.0, 25.0])    # yearly rent in lakh\nguess = np.array([13.0, 16.5, 26.0])\noff = rent - guess\nprint(np.mean(np.abs(off)), np.sqrt(np.mean(off ** 2)))\n",
+    "note": "MAE and RMSE by hand for a rent model."
+   },
+   {
+    "code": "share = 1 - np.sum(off ** 2) / np.sum((rent - rent.mean()) ** 2)\n",
+    "note": "R squared by hand: one minus the model's squared misses over the mean guess's squared misses."
+   },
+   {
+    "code": "from sklearn.metrics import (mean_absolute_error, mean_squared_error,\n                             r2_score, mean_absolute_percentage_error)\n# mean_absolute_error(true_values, predictions)\n# np.sqrt(mean_squared_error(true_values, predictions))  : RMSE\n# r2_score(true_values, predictions)\n# mean_absolute_percentage_error(true_values, predictions) * 100\n",
+    "note": "scikit-learn's ready-made metrics. True values always first."
+   },
+   {
+    "code": "naive = np.full(len(test_rent), train_rent.mean())\n# score naive with the same metrics as the model\n",
+    "note": "A baseline from the training rows only: every model should beat it."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reporting metrics on the training rows.",
+    "fix": "A flexible model memorises them. Report on test rows."
+   },
+   {
+    "mistake": "Averaging actual - predicted without abs or squares.",
+    "fix": "Plus and minus misses cancel. Use abs (MAE) or squares (MSE, RMSE)."
+   },
+   {
+    "mistake": "Comparing MSE values of models trained on different targets or units.",
+    "fix": "MSE depends on the unit. Compare on the same test rows, or use R squared or MAPE."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "The misses of a model on four flats are 2, -3, 1 and -2 lakh. What is the MAE?",
+   "options": [
+    "-0.5",
+    "2",
+    "4.5",
+    "8"
+   ],
+   "answer": 1,
+   "explain": "Sizes 2, 3, 1 and 2; their mean is 8 / 4 = 2 lakh."
+  },
+  {
+   "q": "A lender is hurt far more by one 40 lakh mistake than by four 10 lakh mistakes. Which metric should it watch?",
+   "options": [
+    "RMSE",
+    "MAE",
+    "The number of rows"
+   ],
+   "answer": 0,
+   "explain": "RMSE squares the misses, so one big miss weighs much more than several small ones."
+  },
+  {
+   "q": "A model has R squared 0 on the test rows. What does it mean?",
+   "options": [
+    "It is perfect",
+    "It explains 100 percent",
+    "It is no better than predicting the mean price",
+    "It has no misses"
+   ],
+   "answer": 2,
+   "explain": "R2 = 1 - ss_res / ss_tot is 0 when the model's squared misses equal those of the mean guess."
+  },
+  {
+   "q": "Adding a column of random numbers to a model raises R squared on the training rows from 0.810 to 0.812. What should you do?",
+   "options": [
+    "Keep it: R squared went up",
+    "Check adjusted R squared or test rows; the rise is likely noise",
+    "Add more random columns"
+   ],
+   "answer": 1,
+   "explain": "Plain R2 on training rows never falls when a feature is added. Adjusted R2 or a test score shows whether it really helps."
+  },
+  {
+   "q": "A 6 lakh miss on a 40 lakh flat and a 6 lakh miss on a 120 lakh flat. Which metric treats the first as worse?",
+   "options": [
+    "MAE",
+    "RMSE",
+    "MSE",
+    "MAPE"
+   ],
+   "answer": 3,
+   "explain": "MAPE divides each miss by the true price: 15 percent against 5 percent. MAE, MSE and RMSE count both the same."
+  }
+ ]
+}

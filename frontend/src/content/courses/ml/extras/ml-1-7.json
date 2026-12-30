@@ -1,0 +1,98 @@
+{
+ "lesson": "ml-1-7",
+ "cheatSheet": {
+  "keyPoints": [
+   "The workflow: question, load, clean, split, fit, evaluate, predict.",
+   "Clean before the split: drop_duplicates() then dropna() (Chapter 2 shows more).",
+   "Split before fitting; fit on the training rows only; set random_state.",
+   "Evaluate on test rows, always next to a baseline (average, or most common answer).",
+   "Predict for new rows built with the same columns as X."
+  ],
+  "syntax": [
+   {
+    "code": "shops = pd.read_csv(\"shops.csv\")          # 1 load\nprint(shops.shape)\nshops = shops.drop_duplicates().dropna()  # 2 clean\n",
+    "note": "Load, look, clean. Save the cleaned table back into the same name."
+   },
+   {
+    "code": "parts = train_test_split(inputs, answers, test_size=0.3, random_state=7)   # 3 split\n# then 4 fit on the training part only\n",
+    "note": "Split before fitting; random_state makes the split the same on every run."
+   },
+   {
+    "code": "simplest = answers_train.mode()[0]          # baseline for groups\n# for numbers: answers_train.mean()\n",
+    "note": "5 evaluate: put the baseline's score next to the model's, on the same test rows."
+   },
+   {
+    "code": "fresh = pd.DataFrame({\"rooms\": [3], \"rent\": [18000]})   # same columns as the inputs\n# 6 predict: fitted.predict(fresh)\n",
+    "note": "New rows need the same columns, in the same order, as the table the model was fit on."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reporting a score with no baseline.",
+    "fix": "Show the baseline's score on the same test rows; trust the model only if it clearly beats it."
+   },
+   {
+    "mistake": "Calling drop_duplicates() without saving the result.",
+    "fix": "Write table = table.drop_duplicates()."
+   },
+   {
+    "mistake": "Building new rows with other column names or another order.",
+    "fix": "Make a DataFrame with exactly the columns of X."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which order is right?",
+   "options": [
+    "Load, split, clean, predict, fit, evaluate",
+    "Load, clean, split, fit, evaluate, predict",
+    "Load, fit, clean, split, predict, evaluate"
+   ],
+   "answer": 1,
+   "explain": "Clean the data, keep test rows aside, learn from the training rows, check on the test rows, and only then use the model."
+  },
+  {
+   "q": "A churn model gets test accuracy 0.85. 85% of the test customers stayed. What do you conclude?",
+   "options": [
+    "The model is excellent",
+    "The model has overfitted",
+    "The model is no better than always saying stays",
+    "The test rows are too few"
+   ],
+   "answer": 2,
+   "explain": "The baseline that always says the common answer also scores 0.85. The model has learnt nothing useful yet."
+  },
+  {
+   "q": "What is a sensible baseline for a flat price model?",
+   "options": [
+    "Always predicting the average training price",
+    "A tree with no depth limit",
+    "The test MSE of the model"
+   ],
+   "answer": 0,
+   "explain": "The simplest number model is the average of the training prices. A real model must have a lower test error than it."
+  },
+  {
+   "q": "Why does a repeated row in loans.csv need to go before training?",
+   "options": [
+    "It makes the file bigger",
+    "Models cannot read repeated rows",
+    "It is counted twice, so that one applicant weighs double",
+    "It changes the column names"
+   ],
+   "answer": 2,
+   "explain": "A repeated row pulls the model towards that one case. It can even land in both the training and the test rows."
+  },
+  {
+   "q": "You fitted on area_sqft, bedrooms and age_years. How should a new flat be given to predict?",
+   "options": [
+    "As a list [1200]",
+    "As a DataFrame with area_sqft, bedrooms and age_years, in that order",
+    "As the price you expect"
+   ],
+   "answer": 1,
+   "explain": "The model needs the same inputs it learnt from: the same columns in the same order."
+  }
+ ]
+}

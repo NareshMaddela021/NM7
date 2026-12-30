@@ -1,0 +1,563 @@
+{
+ "id": "ml-1-3",
+ "course": "ml",
+ "chapter": 1,
+ "n": 3,
+ "title": "Regression vs classification",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student tells a number target (regression) from a group target (classification), judges each the right way (average miss or share right) and compares with a baseline.",
+ "words": [
+  {
+   "te": "సంఖ్యను అంచనా వేయడం",
+   "en": "regression",
+   "meaning": "Predicting a number that can take any value in a range, like a price or minutes."
+  },
+  {
+   "te": "వర్గాన్ని అంచనా వేయడం",
+   "en": "classification",
+   "meaning": "Predicting one of a few groups, like defaulted or paid, spam or ham."
+  },
+  {
+   "te": "తరగతి",
+   "en": "class",
+   "meaning": "One of the groups a classifier can answer, like 0 (stayed) or 1 (left)."
+  },
+  {
+   "te": "రెండు తరగతుల వర్గీకరణ",
+   "en": "binary classification",
+   "meaning": "Classification with exactly two classes: a yes or no question."
+  },
+  {
+   "te": "మొదటి సాధారణ అంచనా",
+   "en": "baseline",
+   "meaning": "The simplest guess to beat: the mean for regression, the most common class for classification."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "How much? or Which one?",
+   "text": "Every supervised task asks one of two questions. How much? The answer is a number that can be anything in a range, like a price of 63.4 lakh: సంఖ్యను అంచనా వేయడం (regression). Which one? The answer is one of a few groups, like defaulted or paid: వర్గాన్ని అంచనా వేయడం (classification). Each group is a తరగతి (class). A yes or no question has two classes and is called binary classification. The program sorts some everyday questions.",
+   "program": true,
+   "prompt": [
+    "questions = [",
+    "    (\"price of a flat in lakh\", \"number\"),",
+    "    (\"minutes for a food order\", \"number\"),",
+    "    (\"will this borrower default\", \"group\"),",
+    "    (\"is this SMS spam\", \"group\"),",
+    "    (\"rice yield in tonnes per acre\", \"number\"),",
+    "    (\"will the customer leave Sitara Telecom\", \"group\"),",
+    "]",
+    "for q, answer in questions:",
+    "    task = \"regression\" if answer == \"number\" else \"classification\"",
+    "    print(q, \"-\", task)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "price of a flat in lakh - regression",
+    "minutes for a food order - regression",
+    "will this borrower default - classification",
+    "is this SMS spam - classification",
+    "rice yield in tonnes per acre - regression",
+    "will the customer leave Sitara Telecom - classification"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "questions = [",
+        "    (\"price of a flat in lakh\", \"number\"),",
+        "    (\"minutes for a food order\", \"number\"),",
+        "    (\"will this borrower default\", \"group\"),",
+        "    (\"is this SMS spam\", \"group\"),",
+        "    (\"rice yield in tonnes per acre\", \"number\"),",
+        "    (\"will the customer leave Sitara Telecom\", \"group\"),",
+        "]",
+        "for q, answer in questions:",
+        "    task = \"regression\" if answer == \"number\" else \"classification\"",
+        "    print(q, \"-\", task)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "price of a flat in lakh - regression",
+        "minutes for a food order - regression",
+        "will this borrower default - classification",
+        "is this SMS spam - classification",
+        "rice yield in tonnes per acre - regression",
+        "will the customer leave Sitara Telecom - classification"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Regression: the answer is a number",
+   "text": "Worked example 1. LinearRegression learns from six flats and predicts a price for each. Line by line: fit learns the line; predict gives numbers like 63.4, not groups; pred - y is the miss in lakh, plus or minus; abs() drops the sign, and its mean is the average miss. A regression is judged in the label's own units: here, lakh missed on average. The baseline, the mean price for every flat, misses by much more. LinearRegression is the straight-line model from 0.4, used as a black box here; 3.1 shows how it draws its line.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+    "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+    "pred = LinearRegression().fit(X, y).predict(X)",
+    "print(\"predictions:\", np.round(pred, 1).tolist())",
+    "print(\"misses:\", np.round(pred - y, 1).tolist())",
+    "print(\"line average miss:\", round(np.mean(np.abs(pred - y)), 2))",
+    "print(\"mean-price average miss:\", round(np.mean(np.abs(y.mean() - y)), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "predictions: [40.5, 48.5, 59.1, 69.7, 85.7, 101.6]",
+    "misses: [0.5, 0.5, -0.9, -0.3, -0.3, 0.6]",
+    "line average miss: 0.51",
+    "mean-price average miss: 18.17"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 1000, 1200, 1500, 1800],",
+        "    \"price_lakh\": [40, 48, 60, 70, 86, 101],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]], flats[\"price_lakh\"]",
+        "pred = LinearRegression().fit(X, y).predict(X)",
+        "print(\"predictions:\", np.round(pred, 1).tolist())",
+        "print(\"misses:\", np.round(pred - y, 1).tolist())",
+        "print(\"line average miss:\", round(np.mean(np.abs(pred - y)), 2))",
+        "print(\"mean-price average miss:\", round(np.mean(np.abs(y.mean() - y)), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predictions: [40.5, 48.5, 59.1, 69.7, 85.7, 101.6]",
+        "misses: [0.5, 0.5, -0.9, -0.3, -0.3, 0.6]",
+        "line average miss: 0.51",
+        "mean-price average miss: 18.17"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Classification: the answer is a group",
+   "text": "Worked example 2. A lending app's label defaulted has two classes, 0 and 1. The answer is never 0.4: a borrower defaults or does not. The simplest guess is the most common class for everyone; it is right for 5 of 8 here. A rule from the data, credit_score below 680 means default, gets all 8 right on these rows. Classification is judged by the share of groups right (and, from Chapter 6, by finer measures).",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [610, 780, 700, 820, 590, 735, 655, 690],",
+    "    \"defaulted\": [1, 0, 0, 0, 1, 0, 1, 0],",
+    "})",
+    "y = loans[\"defaulted\"]",
+    "print(\"classes:\", sorted(y.unique().tolist()))",
+    "guess = 1 if (y == 1).sum() > (y == 0).sum() else 0",
+    "print(\"common class:\", guess, \"right:\", (y == guess).mean())",
+    "pred = (loans[\"credit_score\"] < 680).astype(int)",
+    "print(\"rule:\", pred.tolist())",
+    "print(\"rule right:\", (pred == y).mean())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "classes: [0, 1]",
+    "common class: 0 right: 0.625",
+    "rule: [1, 0, 0, 0, 1, 0, 1, 0]",
+    "rule right: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [610, 780, 700, 820, 590, 735, 655, 690],",
+        "    \"defaulted\": [1, 0, 0, 0, 1, 0, 1, 0],",
+        "})",
+        "y = loans[\"defaulted\"]",
+        "print(\"classes:\", sorted(y.unique().tolist()))",
+        "guess = 1 if (y == 1).sum() > (y == 0).sum() else 0",
+        "print(\"common class:\", guess, \"right:\", (y == guess).mean())",
+        "pred = (loans[\"credit_score\"] < 680).astype(int)",
+        "print(\"rule:\", pred.tolist())",
+        "print(\"rule right:\", (pred == y).mean())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "classes: [0, 1]",
+        "common class: 0 right: 0.625",
+        "rule: [1, 0, 0, 0, 1, 0, 1, 0]",
+        "rule right: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Telling them apart in code",
+   "text": "Worked example 3. A label that is text (spam, ham) is clearly groups. A label with only 0 and 1 is groups too, even though it is stored as numbers. A label with many different numbers, like price_lakh, is a quantity. task_of puts that rule in a function: is_numeric_dtype(y) is False for text, and set(y.unique()) <= {0, 1} means only 0 and 1. Run it on a column from each course file.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "def task_of(y):",
+    "    if not pd.api.types.is_numeric_dtype(y) or set(y.unique()) <= {0, 1}:",
+    "        return \"classification\"",
+    "    return \"regression\"",
+    "",
+    "labels = {",
+    "    \"price_lakh\": pd.Series([36.2, 49.1, 97.5, 119.0]),",
+    "    \"defaulted\": pd.Series([1, 0, 1, 1]),",
+    "    \"churned\": pd.Series([0, 1, 0, 0]),",
+    "    \"label\": pd.Series([\"ham\", \"spam\", \"ham\", \"spam\"]),",
+    "}",
+    "for name, y in labels.items():",
+    "    print(name, \"-\", task_of(y))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "price_lakh - regression",
+    "defaulted - classification",
+    "churned - classification",
+    "label - classification"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "def task_of(y):",
+        "    if not pd.api.types.is_numeric_dtype(y) or set(y.unique()) <= {0, 1}:",
+        "        return \"classification\"",
+        "    return \"regression\"",
+        "",
+        "labels = {",
+        "    \"price_lakh\": pd.Series([36.2, 49.1, 97.5, 119.0]),",
+        "    \"defaulted\": pd.Series([1, 0, 1, 1]),",
+        "    \"churned\": pd.Series([0, 1, 0, 0]),",
+        "    \"label\": pd.Series([\"ham\", \"spam\", \"ham\", \"spam\"]),",
+        "}",
+        "for name, y in labels.items():",
+        "    print(name, \"-\", task_of(y))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "price_lakh - regression",
+        "defaulted - classification",
+        "churned - classification",
+        "label - classification"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "0 and 1 are numbers, so is it regression?",
+   "text": "Sitara Telecom's label churned is stored as whole numbers. The program prints its type and its values. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [48, 15, 69, 20, 35],",
+    "    \"churned\": [0, 1, 0, 1, 1],",
+    "})",
+    "y = churn[\"churned\"]",
+    "print(\"stored as:\", y.dtype)",
+    "print(\"values:\", sorted(y.unique().tolist()))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "stored as: int64",
+    "values: [0, 1]"
+   ],
+   "guess": {
+    "question": "Predicting churned is which task?",
+    "options": [
+     "Regression: the values are numbers",
+     "Classification: 0 and 1 are codes for two groups, stayed and left",
+     "Neither: it needs text labels"
+    ],
+    "answer": 1,
+    "explain": "The values are stored as int64, but there are only two, and they mean stayed and left. A prediction of 0.6 customers leaving makes no sense: it is classification."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [48, 15, 69, 20, 35],",
+        "    \"churned\": [0, 1, 0, 1, 1],",
+        "})",
+        "y = churn[\"churned\"]",
+        "print(\"stored as:\", y.dtype)",
+        "print(\"values:\", sorted(y.unique().tolist()))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [48, 15, 69, 20, 35],",
+        "    \"churned\": [0, 1, 0, 1, 1],",
+        "})",
+        "y = churn[\"churned\"]",
+        "print(\"stored as:\", y.dtype)",
+        "print(\"values:\", sorted(y.unique().tolist()))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stored as: int64",
+        "values: [0, 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a regression number as a class",
+   "text": "Arjun fits LinearRegression on churned and reads its output as the answer. The predictions are numbers like 1.16, 0.79 or -0.17: none of them is a class, and some are not even between 0 and 1. A group question needs a group answer. A quick fix is to cut the number: 1 when it is 0.5 or more, else 0. The proper fix is a classifier, which gives a probability and a class (logistic regression, Chapter 5).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [3, 8, 15, 30, 48, 60],",
+    "    \"complaints\": [3, 2, 2, 0, 1, 0],",
+    "    \"churned\": [1, 1, 1, 0, 0, 0],",
+    "})",
+    "X, y = churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"]",
+    "pred = LinearRegression().fit(X, y).predict(X)",
+    "print(\"raw numbers:\", np.round(pred, 2).tolist())",
+    "classes = (pred >= 0.5).astype(int)",
+    "print(\"as classes:\", classes.tolist())",
+    "print(\"right:\", (classes == y).mean())"
+   ],
+   "newLine": 11,
+   "answer": [
+    "raw numbers: [1.16, 0.87, 0.79, 0.16, 0.2, -0.17]",
+    "as classes: [1, 1, 1, 0, 0, 0]",
+    "right: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [3, 8, 15, 30, 48, 60],",
+        "    \"complaints\": [3, 2, 2, 0, 1, 0],",
+        "    \"churned\": [1, 1, 1, 0, 0, 0],",
+        "})",
+        "X, y = churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"]",
+        "pred = LinearRegression().fit(X, y).predict(X)",
+        "print(\"raw numbers:\", np.round(pred, 2).tolist())",
+        "classes = (pred >= 0.5).astype(int)",
+        "print(\"as classes:\", classes.tolist())",
+        "print(\"right:\", (classes == y).mean())"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw numbers: [1.16, 0.87, 0.79, 0.16, 0.2, -0.17]",
+        "as classes: [1, 1, 1, 0, 0, 0]",
+        "right: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Regression and classification",
+   "text": "Regression vs classification: regression predicts a number and is judged by how far off it is (the average miss in the label's units; Chapter 3 adds more measures). Classification predicts a group and is judged by how many groups it gets right (Chapter 6 adds more). Always compare with a baseline: the mean for regression, the most common class for classification. The question you ask decides the task, so the same flats can give either.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 900, 1200, 1500, 1800],",
+    "    \"price_lakh\": [35.0, 52.5, 74.0, 95.5, 108.0],",
+    "})",
+    "y_reg = flats[\"price_lakh\"]",
+    "y_cls = (flats[\"price_lakh\"] >= 70).astype(int)",
+    "print(\"regression label:\", y_reg.tolist())",
+    "print(\"classification label:\", y_cls.tolist())",
+    "print(\"regression baseline:\", y_reg.mean())",
+    "print(\"classification baseline:\", int(y_cls.mode()[0]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "regression label: [35.0, 52.5, 74.0, 95.5, 108.0]",
+    "classification label: [0, 0, 1, 1, 1]",
+    "regression baseline: 73.0",
+    "classification baseline: 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 900, 1200, 1500, 1800],",
+        "    \"price_lakh\": [35.0, 52.5, 74.0, 95.5, 108.0],",
+        "})",
+        "y_reg = flats[\"price_lakh\"]",
+        "y_cls = (flats[\"price_lakh\"] >= 70).astype(int)",
+        "print(\"regression label:\", y_reg.tolist())",
+        "print(\"classification label:\", y_cls.tolist())",
+        "print(\"regression baseline:\", y_reg.mean())",
+        "print(\"classification baseline:\", int(y_cls.mode()[0]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "regression label: [35.0, 52.5, 74.0, 95.5, 108.0]",
+        "classification label: [0, 0, 1, 1, 1]",
+        "regression baseline: 73.0",
+        "classification baseline: 1"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Regression: the label is a quantity (price_lakh). Classification: the label is a group (defaulted, churned, spam or ham).",
+  "0 and 1 stored as numbers are still groups when they stand for two answers.",
+  "Regression is judged by how far off it is (average miss in lakh); classification by the share of groups right.",
+  "Baselines: the mean for regression, the most common class for classification. A model must beat them.",
+  "The same data can give either task: cut a number at a limit to get groups."
+ ],
+ "recap": [
+  "How much? is regression; which one? is classification.",
+  "Measure each its own way: average miss for numbers, share right for groups, always next to a baseline.",
+  "A regression's number is not a class; classification needs a group answer (Chapter 5 brings classifiers)."
+ ]
+}

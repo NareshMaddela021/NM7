@@ -1,0 +1,1126 @@
+{
+ "lesson": "ml-1-6",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Four dart boards: darts tight and centred (low bias, low variance), tight but off to one side (high bias), scattered around the centre (high variance), and scattered and off (both)."
+  },
+  "example": "Train the same flat price model five times on different random flats from Kaveri Nagar and ask each for the price of the same new flat. If all five say 70 when the truth is 88, that is bias; if they say 81, 100, 95, 100, 81, that is variance.",
+  "name": "Bias and variance",
+  "definition": "Bias: how far a model is off on average, because it is too simple. Variance: how much its answer changes when the training rows change, because it is too sensitive.",
+  "usedIn": "Choosing how complex a model should be: a lending app's loan model, a telecom churn model, crop yield forecasts, delivery time estimates. More data calms variance; a more flexible model fixes bias."
+ },
+ "questions": [
+  {
+   "id": "ml-1-6-q1",
+   "display": "1.6.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Five samples, five answers",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe input is one line: the area of a new flat in square feet. For seed 0, 1, 2, 3 and 4, take a sample of the training data with part = flats.sample(frac=0.7, random_state=seed) (70% of the rows, picked at random; random_state makes it the same every run), fit LinearRegression() on it with X = part[[\"area_sqft\"]] and y = part[\"price_lakh\"], and predict the new flat (a DataFrame with the column area_sqft).\nPrint one line per seed: sample <seed>: <price> with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,18,Station Road,60.4\n1200,3,8,Mango Garden,75.0\n1640,3,16,Kaveri Nagar,103.3\n560,1,24,Mango Garden,22.8\n1640,3,12,Mango Garden,87.0\n1570,3,7,Kaveri Nagar,106.1\n1790,4,0,Station Road,102.7\n1340,3,4,Kaveri Nagar,90.7\n1680,3,6,Lake View,104.9\n1800,4,5,Station Road,110.7\n1380,2,15,Station Road,76.6\n1010,2,6,Kaveri Nagar,76.0\n1190,2,15,Station Road,62.4\n710,1,10,Lake View,49.9\n1750,3,18,Station Road,93.5\n600,1,2,Station Road,36.0\n750,2,7,Kaveri Nagar,43.3\n1270,3,11,Mango Garden,75.7\n1650,3,18,Kaveri Nagar,100.6\n1810,3,25,Kaveri Nagar,105.5\n1720,4,22,Mango Garden,92.2\n930,2,19,Kaveri Nagar,56.8\n1060,2,17,Station Road,51.2\n1200,2,21,Station Road,58.5\n1360,3,0,Kaveri Nagar,95.6\n1640,3,17,Mango Garden,100.8\n780,1,1,Mango Garden,50.5\n550,1,24,Mango Garden,23.0\n1810,4,10,Kaveri Nagar,124.5\n1610,3,24,Mango Garden,89.4\n"
+   },
+   "tests": [
+    {
+     "in": "1200\n",
+     "out": "sample 0: 71.6\nsample 1: 69.7\nsample 2: 69.0\nsample 3: 70.7\nsample 4: 71.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,18,Station Road,60.4\n1200,3,8,Mango Garden,75.0\n1640,3,16,Kaveri Nagar,103.3\n560,1,24,Mango Garden,22.8\n1640,3,12,Mango Garden,87.0\n1570,3,7,Kaveri Nagar,106.1\n1790,4,0,Station Road,102.7\n1340,3,4,Kaveri Nagar,90.7\n1680,3,6,Lake View,104.9\n1800,4,5,Station Road,110.7\n1380,2,15,Station Road,76.6\n1010,2,6,Kaveri Nagar,76.0\n1190,2,15,Station Road,62.4\n710,1,10,Lake View,49.9\n1750,3,18,Station Road,93.5\n600,1,2,Station Road,36.0\n750,2,7,Kaveri Nagar,43.3\n1270,3,11,Mango Garden,75.7\n1650,3,18,Kaveri Nagar,100.6\n1810,3,25,Kaveri Nagar,105.5\n1720,4,22,Mango Garden,92.2\n930,2,19,Kaveri Nagar,56.8\n1060,2,17,Station Road,51.2\n1200,2,21,Station Road,58.5\n1360,3,0,Kaveri Nagar,95.6\n1640,3,17,Mango Garden,100.8\n780,1,1,Mango Garden,50.5\n550,1,24,Mango Garden,23.0\n1810,4,10,Kaveri Nagar,124.5\n1610,3,24,Mango Garden,89.4\n"
+     }
+    },
+    {
+     "in": "900\n",
+     "out": "sample 0: 51.3\nsample 1: 49.7\nsample 2: 49.6\nsample 3: 51.8\nsample 4: 52.6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1470,3,21,Kaveri Nagar,100.1\n1340,2,13,Station Road,65.2\n920,2,8,Mango Garden,57.2\n910,1,24,Lake View,49.1\n1300,2,25,Station Road,53.3\n1920,4,23,Mango Garden,109.7\n1340,2,17,Lake View,75.7\n890,2,16,Station Road,41.8\n940,2,7,Station Road,50.7\n1540,3,5,Mango Garden,83.9\n1460,3,4,Mango Garden,91.9\n1380,2,12,Mango Garden,71.3\n560,1,13,Lake View,29.3\n910,2,6,Lake View,57.8\n1020,2,14,Mango Garden,57.8\n600,1,2,Lake View,43.6\n1380,2,9,Kaveri Nagar,92.9\n730,1,15,Kaveri Nagar,47.8\n960,2,6,Station Road,59.4\n1510,3,24,Mango Garden,82.1\n1740,4,15,Kaveri Nagar,106.8\n1810,3,5,Lake View,117.1\n1410,3,2,Station Road,88.8\n1940,3,11,Kaveri Nagar,116.1\n980,2,23,Station Road,50.8\n680,1,17,Kaveri Nagar,35.5\n1980,4,2,Lake View,127.9\n710,1,15,Mango Garden,35.3\n1670,3,2,Lake View,105.4\n790,1,14,Lake View,51.0\n"
+     }
+    },
+    {
+     "in": "1650\n",
+     "out": "sample 0: 101.6\nsample 1: 99.7\nsample 2: 100.9\nsample 3: 100.8\nsample 4: 99.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,3,4,Lake View,107.0\n1180,2,11,Lake View,77.1\n970,2,4,Station Road,55.3\n1450,3,19,Lake View,85.8\n730,2,20,Lake View,43.7\n590,1,23,Kaveri Nagar,32.0\n570,1,14,Kaveri Nagar,34.7\n660,1,24,Station Road,23.8\n660,1,15,Station Road,27.2\n1580,3,1,Kaveri Nagar,102.5\n1990,4,23,Mango Garden,111.7\n1740,4,9,Station Road,107.4\n920,2,9,Lake View,55.8\n1710,3,20,Station Road,92.1\n650,1,2,Mango Garden,43.0\n1160,3,9,Lake View,72.2\n1780,3,9,Station Road,100.1\n1860,3,7,Station Road,106.7\n730,2,3,Station Road,48.9\n880,1,17,Station Road,44.4\n1230,2,12,Mango Garden,74.0\n1940,3,3,Lake View,116.9\n1770,3,22,Kaveri Nagar,109.3\n1460,3,0,Kaveri Nagar,105.0\n1480,3,2,Kaveri Nagar,109.3\n570,1,18,Mango Garden,27.8\n1720,4,18,Kaveri Nagar,110.3\n1780,3,5,Mango Garden,107.9\n1930,4,9,Kaveri Nagar,129.4\n1070,2,9,Kaveri Nagar,75.9\n"
+     }
+    },
+    {
+     "in": "1400\n",
+     "out": "sample 0: 83.4\nsample 1: 82.0\nsample 2: 80.4\nsample 3: 82.6\nsample 4: 80.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1150,2,15,Kaveri Nagar,64.8\n1140,2,19,Station Road,54.1\n1820,3,2,Kaveri Nagar,119.0\n1610,3,25,Station Road,82.5\n900,2,13,Lake View,61.2\n1670,3,21,Station Road,88.5\n1410,2,10,Kaveri Nagar,83.3\n1110,2,25,Kaveri Nagar,63.2\n1010,2,15,Lake View,57.3\n610,2,14,Station Road,32.7\n1620,3,5,Lake View,104.8\n830,2,9,Station Road,51.8\n1090,2,7,Kaveri Nagar,75.9\n760,1,0,Kaveri Nagar,58.4\n1560,3,14,Kaveri Nagar,91.7\n1800,3,24,Mango Garden,97.5\n1280,3,15,Station Road,65.3\n780,1,1,Mango Garden,50.1\n1040,2,6,Kaveri Nagar,71.4\n720,1,12,Mango Garden,31.4\n1910,3,11,Station Road,106.5\n1940,3,24,Station Road,101.2\n960,2,13,Station Road,47.4\n1790,3,9,Lake View,116.0\n1690,3,13,Kaveri Nagar,104.0\n1250,2,2,Station Road,73.0\n1010,2,10,Lake View,63.5\n780,1,17,Mango Garden,37.2\n1240,2,17,Mango Garden,65.1\n1140,3,4,Kaveri Nagar,73.1\n"
+     }
+    },
+    {
+     "in": "700\n",
+     "out": "sample 0: 40.9\nsample 1: 38.7\nsample 2: 42.5\nsample 3: 41.9\nsample 4: 38.7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,12,Kaveri Nagar,51.9\n750,2,2,Kaveri Nagar,53.8\n1380,3,5,Station Road,85.7\n1960,4,5,Mango Garden,119.4\n1100,2,3,Lake View,69.4\n890,2,24,Lake View,53.4\n1690,3,9,Kaveri Nagar,105.8\n1710,3,7,Mango Garden,103.1\n970,2,25,Station Road,45.6\n1280,3,22,Mango Garden,71.9\n1840,3,22,Lake View,110.3\n640,1,1,Kaveri Nagar,42.5\n1660,4,5,Lake View,95.9\n1610,3,1,Mango Garden,94.8\n1540,3,2,Station Road,93.9\n900,1,3,Station Road,53.4\n1570,3,9,Kaveri Nagar,100.6\n830,1,10,Lake View,55.1\n760,2,23,Lake View,39.3\n1470,3,25,Mango Garden,80.2\n1380,3,11,Lake View,85.2\n1400,3,13,Lake View,89.0\n690,1,23,Station Road,25.9\n1810,4,16,Station Road,102.3\n1260,3,8,Kaveri Nagar,83.0\n820,1,22,Station Road,30.2\n1410,3,15,Kaveri Nagar,86.1\n1460,3,7,Lake View,98.4\n1840,4,16,Kaveri Nagar,121.4\n1910,4,20,Mango Garden,115.7\n"
+     }
+    },
+    {
+     "in": "1900\n",
+     "out": "sample 0: 118.0\nsample 1: 117.4\nsample 2: 115.0\nsample 3: 117.2\nsample 4: 117.4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n970,2,17,Lake View,62.1\n1710,4,21,Mango Garden,99.4\n1940,4,10,Lake View,126.1\n1310,3,23,Lake View,71.3\n990,2,13,Mango Garden,61.8\n1570,3,8,Lake View,98.4\n730,1,19,Lake View,41.1\n1370,3,2,Station Road,82.7\n1580,3,1,Kaveri Nagar,108.3\n870,1,1,Lake View,56.1\n1220,2,23,Mango Garden,59.9\n1310,3,9,Kaveri Nagar,87.9\n1740,3,11,Station Road,94.2\n830,1,7,Station Road,40.6\n740,1,24,Lake View,36.8\n1570,3,5,Station Road,98.2\n1970,4,16,Mango Garden,119.0\n1360,3,25,Mango Garden,76.8\n1610,3,19,Kaveri Nagar,105.1\n1780,4,22,Mango Garden,111.9\n1120,3,3,Lake View,80.5\n1500,3,4,Lake View,98.7\n1510,3,10,Kaveri Nagar,103.7\n700,2,6,Station Road,44.2\n1730,3,24,Mango Garden,97.0\n1850,4,21,Lake View,114.3\n1270,3,18,Station Road,71.1\n1190,2,18,Station Road,54.6\n580,2,13,Mango Garden,35.8\n1190,2,19,Station Road,65.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each sample has other flats, so each line is a little different: sample 0: 71.6, sample 1: 69.7, sample 2: 69.0, sample 3: 70.7, sample 4: 71.0. The spread is small: a straight line does not change much when a few rows change."
+    },
+    {
+     "test": 1,
+     "why": "Each sample has other flats, so each line is a little different: sample 0: 51.3, sample 1: 49.7, sample 2: 49.6, sample 3: 51.8, sample 4: 52.6. The spread is small: a straight line does not change much when a few rows change."
+    },
+    {
+     "test": 2,
+     "why": "Each sample has other flats, so each line is a little different: sample 0: 101.6, sample 1: 99.7, sample 2: 100.9, sample 3: 100.8, sample 4: 99.5. The spread is small: a straight line does not change much when a few rows change."
+    }
+   ],
+   "hints": {
+    "idea": "Train the same model several times on different random rows and ask each one the same question.",
+    "approach": "A for loop over the seeds; inside, take the sample, fit a new LinearRegression, predict the new flat and print.",
+    "outline": "area = int(input()); new = pd.DataFrame({\"area_sqft\": [area]}); for seed in range(5): part = flats.sample(frac=0.7, random_state=seed); fit; print(f\"sample {seed}: {pred:.1f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the area and make new = pd.DataFrame({\"area_sqft\": [area]}).",
+     "Read flats.csv.",
+     "Loop seed over range(5) and take part = flats.sample(frac=0.7, random_state=seed).",
+     "Fit LinearRegression on part's area_sqft and price_lakh.",
+     "Predict new and print the price with 1 decimal."
+    ],
+    "why": "This is how you see variance: the same model, the same question, other training rows. How far the answers spread is the model's variance."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\nfor seed in range(5):\n    part = flats.sample(frac=0.7, random_state=seed)\n    model = LinearRegression().fit(part[[\"area_sqft\"]], part[\"price_lakh\"])\n    print(f\"sample {seed}: {model.predict(new)[0]:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\n# for each seed 0 to 4: sample, fit, predict the new flat and print\n"
+   },
+   "mistake": {
+    "text": "Taking the sample once, before the loop.",
+    "why": "Then every model sees the same rows and you measure nothing. Take a new sample with each seed inside the loop."
+   }
+  },
+  {
+   "id": "ml-1-6-q2",
+   "display": "1.6.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How far apart?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe input is one line: the area of a new flat in square feet. For seed 0, 1, 2, 3 and 4, take a sample of the training data with part = flats.sample(frac=0.7, random_state=seed) (70% of the rows, picked at random; random_state makes it the same every run), fit DecisionTreeRegressor(random_state=0) (no max_depth) on part[[\"area_sqft\"]] and part[\"price_lakh\"], and predict the new flat.\nPrint three lines with exactly 1 decimal: lowest: <price>, highest: <price>, range: <highest minus lowest>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,24,Lake View,62.1\n1440,3,23,Mango Garden,79.1\n1730,3,19,Lake View,98.7\n800,2,0,Lake View,58.7\n940,2,17,Lake View,57.3\n970,2,7,Lake View,57.0\n940,2,1,Lake View,66.0\n1270,2,15,Lake View,71.3\n1820,3,3,Mango Garden,117.3\n1800,4,11,Kaveri Nagar,108.1\n680,1,0,Station Road,43.3\n630,1,20,Kaveri Nagar,39.0\n800,1,22,Kaveri Nagar,45.5\n1430,3,23,Mango Garden,81.3\n1080,2,5,Kaveri Nagar,72.9\n1960,4,12,Station Road,113.2\n920,2,8,Kaveri Nagar,65.6\n1990,4,23,Mango Garden,110.0\n1390,3,24,Lake View,81.2\n680,1,23,Kaveri Nagar,34.7\n750,1,6,Station Road,36.8\n1260,3,8,Station Road,83.1\n1100,2,14,Station Road,57.9\n1750,3,2,Kaveri Nagar,117.9\n1760,3,3,Station Road,100.7\n1800,4,24,Kaveri Nagar,112.8\n1980,4,10,Station Road,124.2\n1030,2,24,Mango Garden,52.3\n1670,4,1,Station Road,98.0\n820,1,0,Lake View,50.7\n"
+   },
+   "tests": [
+    {
+     "in": "1250\n",
+     "out": "lowest: 71.3\nhighest: 83.1\nrange: 11.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,24,Lake View,62.1\n1440,3,23,Mango Garden,79.1\n1730,3,19,Lake View,98.7\n800,2,0,Lake View,58.7\n940,2,17,Lake View,57.3\n970,2,7,Lake View,57.0\n940,2,1,Lake View,66.0\n1270,2,15,Lake View,71.3\n1820,3,3,Mango Garden,117.3\n1800,4,11,Kaveri Nagar,108.1\n680,1,0,Station Road,43.3\n630,1,20,Kaveri Nagar,39.0\n800,1,22,Kaveri Nagar,45.5\n1430,3,23,Mango Garden,81.3\n1080,2,5,Kaveri Nagar,72.9\n1960,4,12,Station Road,113.2\n920,2,8,Kaveri Nagar,65.6\n1990,4,23,Mango Garden,110.0\n1390,3,24,Lake View,81.2\n680,1,23,Kaveri Nagar,34.7\n750,1,6,Station Road,36.8\n1260,3,8,Station Road,83.1\n1100,2,14,Station Road,57.9\n1750,3,2,Kaveri Nagar,117.9\n1760,3,3,Station Road,100.7\n1800,4,24,Kaveri Nagar,112.8\n1980,4,10,Station Road,124.2\n1030,2,24,Mango Garden,52.3\n1670,4,1,Station Road,98.0\n820,1,0,Lake View,50.7\n"
+     }
+    },
+    {
+     "in": "1530\n",
+     "out": "lowest: 85.1\nhighest: 85.4\nrange: 0.3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n860,2,1,Station Road,52.5\n1450,3,5,Kaveri Nagar,96.6\n1700,4,3,Lake View,116.9\n1720,3,16,Kaveri Nagar,109.7\n1120,2,17,Station Road,51.5\n1140,2,17,Lake View,71.1\n1270,3,19,Lake View,80.0\n1370,3,11,Mango Garden,85.8\n640,1,19,Station Road,25.2\n940,2,0,Kaveri Nagar,70.5\n1440,3,5,Lake View,87.5\n1660,3,16,Station Road,90.3\n1530,3,17,Mango Garden,85.4\n760,2,17,Kaveri Nagar,56.0\n1510,3,10,Station Road,85.1\n1370,2,17,Station Road,72.4\n1990,4,1,Station Road,121.0\n640,1,5,Station Road,42.5\n940,2,18,Mango Garden,48.0\n1230,2,20,Station Road,62.8\n1620,3,5,Mango Garden,98.2\n730,2,7,Station Road,41.8\n720,2,13,Mango Garden,46.2\n1160,2,17,Station Road,60.6\n870,2,11,Lake View,59.0\n1820,3,7,Mango Garden,104.6\n1700,3,17,Kaveri Nagar,106.5\n830,1,10,Kaveri Nagar,57.3\n1680,3,19,Mango Garden,101.6\n1430,3,18,Kaveri Nagar,93.3\n"
+     }
+    },
+    {
+     "in": "980\n",
+     "out": "lowest: 55.7\nhighest: 67.9\nrange: 12.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n790,2,7,Lake View,55.1\n1360,3,24,Mango Garden,75.4\n1210,2,9,Station Road,68.8\n980,2,15,Kaveri Nagar,67.9\n1320,2,5,Mango Garden,73.7\n1110,2,10,Station Road,70.3\n1450,3,21,Station Road,82.1\n1730,3,25,Mango Garden,94.0\n1790,4,6,Station Road,105.2\n1270,2,3,Mango Garden,68.3\n1920,4,12,Station Road,109.1\n1750,3,19,Kaveri Nagar,103.9\n990,2,15,Mango Garden,55.7\n810,2,24,Station Road,43.3\n1680,3,14,Station Road,95.8\n1190,2,23,Station Road,65.4\n1310,2,23,Kaveri Nagar,75.3\n560,1,13,Station Road,25.1\n1460,3,16,Lake View,89.7\n680,1,6,Mango Garden,42.5\n1730,4,4,Mango Garden,107.8\n1240,3,13,Lake View,87.2\n640,1,3,Lake View,45.7\n1370,2,7,Mango Garden,79.5\n1640,3,12,Kaveri Nagar,100.6\n1820,3,1,Mango Garden,114.4\n1500,3,19,Station Road,87.9\n1020,2,15,Station Road,56.3\n810,2,1,Station Road,46.7\n680,2,6,Kaveri Nagar,49.8\n"
+     }
+    },
+    {
+     "in": "1770\n",
+     "out": "lowest: 102.3\nhighest: 102.9\nrange: 0.6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1880,4,22,Mango Garden,110.6\n930,2,7,Kaveri Nagar,66.8\n1660,3,13,Kaveri Nagar,109.2\n950,1,7,Mango Garden,51.3\n1400,3,18,Kaveri Nagar,85.6\n1020,2,22,Lake View,65.4\n1800,4,21,Kaveri Nagar,113.1\n1700,3,6,Kaveri Nagar,108.0\n750,1,1,Mango Garden,41.0\n750,1,9,Kaveri Nagar,48.4\n700,2,17,Station Road,30.6\n1510,3,10,Lake View,91.6\n1310,3,16,Mango Garden,82.9\n770,1,1,Lake View,49.3\n1040,2,7,Station Road,61.3\n1990,4,7,Station Road,114.3\n2000,4,23,Kaveri Nagar,123.2\n1670,3,6,Station Road,92.9\n1970,4,6,Station Road,121.6\n1010,2,18,Station Road,54.8\n1570,3,22,Mango Garden,92.4\n1760,4,13,Station Road,102.3\n1770,4,14,Station Road,102.9\n970,2,6,Station Road,54.8\n1570,3,8,Mango Garden,90.2\n820,1,23,Mango Garden,34.7\n1550,3,3,Lake View,105.2\n1960,4,10,Mango Garden,124.0\n1720,4,12,Mango Garden,107.7\n1270,2,9,Kaveri Nagar,84.5\n"
+     }
+    },
+    {
+     "in": "1110\n",
+     "out": "lowest: 63.6\nhighest: 75.3\nrange: 11.7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1440,3,23,Mango Garden,75.9\n1970,4,22,Kaveri Nagar,120.6\n1140,2,14,Mango Garden,60.0\n1750,4,10,Kaveri Nagar,116.7\n1130,2,9,Station Road,63.6\n1920,4,20,Mango Garden,105.0\n1930,4,13,Lake View,122.3\n670,1,20,Lake View,32.3\n1780,3,25,Kaveri Nagar,109.2\n750,1,25,Kaveri Nagar,39.5\n680,1,5,Station Road,35.0\n1310,3,17,Lake View,82.9\n1120,2,7,Kaveri Nagar,75.3\n1710,3,25,Lake View,100.6\n1940,4,22,Mango Garden,110.6\n1880,3,19,Kaveri Nagar,108.8\n700,1,22,Mango Garden,31.7\n730,1,22,Lake View,41.2\n1370,2,17,Lake View,78.8\n800,2,9,Kaveri Nagar,54.4\n1300,2,0,Station Road,72.1\n800,2,0,Mango Garden,49.8\n780,1,20,Mango Garden,46.2\n1770,4,14,Kaveri Nagar,113.7\n1830,3,1,Mango Garden,113.6\n980,2,8,Lake View,59.6\n1510,3,24,Kaveri Nagar,90.5\n1080,2,15,Mango Garden,60.0\n1690,3,15,Lake View,108.6\n590,1,10,Kaveri Nagar,43.8\n"
+     }
+    },
+    {
+     "in": "1430\n",
+     "out": "lowest: 74.6\nhighest: 74.6\nrange: 0.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,4,24,Kaveri Nagar,107.1\n810,2,15,Lake View,57.1\n1420,2,18,Lake View,74.6\n1750,3,5,Mango Garden,107.8\n1960,4,21,Mango Garden,108.3\n1500,3,3,Station Road,89.6\n1030,2,10,Lake View,63.0\n780,2,6,Kaveri Nagar,46.7\n1570,3,14,Station Road,100.1\n1100,2,8,Lake View,68.6\n810,1,2,Mango Garden,49.5\n1370,3,25,Mango Garden,75.3\n1760,3,12,Station Road,100.3\n1980,4,23,Kaveri Nagar,116.3\n1270,2,19,Lake View,76.5\n630,1,10,Mango Garden,40.0\n1000,2,19,Mango Garden,56.2\n1020,2,10,Lake View,58.8\n760,1,21,Mango Garden,28.7\n590,1,10,Station Road,25.3\n1570,3,8,Kaveri Nagar,97.9\n1840,4,2,Mango Garden,119.0\n1930,3,18,Lake View,108.7\n1130,2,8,Kaveri Nagar,72.3\n670,1,14,Lake View,41.3\n610,1,15,Station Road,32.4\n1660,4,5,Kaveri Nagar,115.2\n1790,3,3,Kaveri Nagar,121.9\n790,2,7,Mango Garden,52.3\n780,2,13,Kaveri Nagar,50.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The tree copies whichever flats near 1250 sqft are in its sample, so the five answers spread out: lowest: 71.3, highest: 83.1, range: 11.8."
+    },
+    {
+     "test": 1,
+     "why": "The tree copies whichever flats near 1530 sqft are in its sample, so the five answers spread out: lowest: 85.1, highest: 85.4, range: 0.3."
+    },
+    {
+     "test": 2,
+     "why": "The tree copies whichever flats near 980 sqft are in its sample, so the five answers spread out: lowest: 55.7, highest: 67.9, range: 12.2."
+    }
+   ],
+   "hints": {
+    "idea": "A tree with no limit follows its own training rows closely, so it changes a lot from sample to sample.",
+    "approach": "Collect the five predictions in a list, then use min and max.",
+    "outline": "preds = []; loop: sample, fit the tree, append predict(new)[0]; low, high = min(preds), max(preds); print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the area and make the new flat's DataFrame.",
+     "Loop seeds 0 to 4: sample 70%, fit DecisionTreeRegressor(random_state=0), predict, append.",
+     "lowest = min(preds), highest = max(preds).",
+     "range = highest - lowest.",
+     "Print the three numbers with 1 decimal."
+    ],
+    "why": "The range is the simplest measure of how jumpy a model is. A wide range for the same flat is high variance."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\npreds = []\nfor seed in range(5):\n    part = flats.sample(frac=0.7, random_state=seed)\n    model = DecisionTreeRegressor(random_state=0).fit(part[[\"area_sqft\"]], part[\"price_lakh\"])\n    preds.append(model.predict(new)[0])\npreds = np.array(preds)\nlow, high = preds.min(), preds.max()\nprint(f\"lowest: {low:.1f}\")\nprint(f\"highest: {high:.1f}\")\nprint(f\"range: {high - low:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\n# collect the five predictions, then print lowest, highest and range\n"
+   },
+   "mistake": {
+    "text": "Forgetting random_state=0 on the tree.",
+    "why": "Then part of the spread could come from the tree's own random choices, not from the data. Fix the tree; vary only the sample."
+   }
+  },
+  {
+   "id": "ml-1-6-q3",
+   "display": "1.6.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Variance as one number",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe input is one line: the area of a new flat in square feet. For seed 0, 1, 2, 3 and 4, take a sample of the training data with part = flats.sample(frac=0.7, random_state=seed) (70% of the rows, picked at random; random_state makes it the same every run), fit two models on part[[\"area_sqft\"]] and part[\"price_lakh\"]: LinearRegression() and DecisionTreeRegressor(random_state=0), and predict the new flat with each.\nThe variance of a model is np.var of its five predictions. Print two lines with exactly 2 decimals: line variance: <v> and tree variance: <v>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,3,9,Kaveri Nagar,119.4\n1310,3,19,Lake View,76.3\n680,1,13,Station Road,34.2\n1330,3,18,Station Road,72.1\n1420,3,1,Lake View,93.2\n1980,4,14,Kaveri Nagar,129.7\n1480,3,15,Station Road,75.9\n720,2,0,Station Road,45.3\n610,1,1,Kaveri Nagar,44.8\n1890,3,23,Mango Garden,105.9\n1290,3,19,Lake View,79.8\n1330,2,19,Lake View,74.4\n1750,4,14,Station Road,102.6\n1630,3,18,Lake View,91.4\n1540,3,3,Station Road,93.3\n910,2,9,Kaveri Nagar,62.1\n1370,3,20,Lake View,79.8\n880,1,7,Lake View,49.7\n1830,4,12,Kaveri Nagar,127.1\n810,2,21,Kaveri Nagar,46.8\n1640,3,12,Station Road,90.4\n1810,3,24,Kaveri Nagar,110.6\n1890,3,23,Mango Garden,104.0\n1530,3,7,Lake View,98.4\n1560,3,15,Lake View,95.0\n570,1,16,Station Road,20.6\n920,2,10,Kaveri Nagar,54.8\n810,2,22,Mango Garden,43.0\n1270,3,16,Station Road,75.7\n1760,3,19,Mango Garden,99.5\n"
+   },
+   "tests": [
+    {
+     "in": "1300\n",
+     "out": "line variance: 0.51\ntree variance: 1.96",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,3,9,Kaveri Nagar,119.4\n1310,3,19,Lake View,76.3\n680,1,13,Station Road,34.2\n1330,3,18,Station Road,72.1\n1420,3,1,Lake View,93.2\n1980,4,14,Kaveri Nagar,129.7\n1480,3,15,Station Road,75.9\n720,2,0,Station Road,45.3\n610,1,1,Kaveri Nagar,44.8\n1890,3,23,Mango Garden,105.9\n1290,3,19,Lake View,79.8\n1330,2,19,Lake View,74.4\n1750,4,14,Station Road,102.6\n1630,3,18,Lake View,91.4\n1540,3,3,Station Road,93.3\n910,2,9,Kaveri Nagar,62.1\n1370,3,20,Lake View,79.8\n880,1,7,Lake View,49.7\n1830,4,12,Kaveri Nagar,127.1\n810,2,21,Kaveri Nagar,46.8\n1640,3,12,Station Road,90.4\n1810,3,24,Kaveri Nagar,110.6\n1890,3,23,Mango Garden,104.0\n1530,3,7,Lake View,98.4\n1560,3,15,Lake View,95.0\n570,1,16,Station Road,20.6\n920,2,10,Kaveri Nagar,54.8\n810,2,22,Mango Garden,43.0\n1270,3,16,Station Road,75.7\n1760,3,19,Mango Garden,99.5\n"
+     }
+    },
+    {
+     "in": "1000\n",
+     "out": "line variance: 0.22\ntree variance: 32.72",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1150,2,25,Kaveri Nagar,61.4\n710,1,3,Lake View,47.9\n1980,3,13,Mango Garden,114.0\n1940,4,1,Mango Garden,121.8\n1520,3,23,Station Road,84.3\n1970,4,23,Mango Garden,104.8\n1440,3,14,Station Road,81.9\n1120,2,22,Lake View,63.0\n890,2,13,Lake View,62.0\n1950,4,25,Mango Garden,114.2\n1080,2,14,Lake View,69.1\n600,1,19,Lake View,29.2\n890,1,12,Lake View,53.5\n1080,2,20,Lake View,66.5\n780,1,14,Lake View,46.9\n1150,3,4,Lake View,80.1\n600,1,2,Station Road,29.1\n1790,4,14,Mango Garden,99.0\n1680,3,6,Station Road,99.3\n1420,2,4,Lake View,91.8\n1620,3,20,Mango Garden,96.6\n1320,2,10,Mango Garden,85.0\n1130,2,19,Mango Garden,59.5\n980,2,22,Lake View,53.5\n1470,3,2,Kaveri Nagar,104.9\n1400,3,21,Station Road,78.0\n1880,4,18,Kaveri Nagar,122.0\n1510,3,10,Lake View,97.3\n1370,3,2,Mango Garden,84.1\n640,1,2,Lake View,43.8\n"
+     }
+    },
+    {
+     "in": "1600\n",
+     "out": "line variance: 0.17\ntree variance: 1.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1960,3,14,Kaveri Nagar,117.1\n1940,4,13,Lake View,122.7\n680,1,20,Mango Garden,33.8\n680,1,8,Lake View,46.3\n1980,4,23,Mango Garden,115.9\n1240,2,6,Kaveri Nagar,77.9\n980,2,18,Mango Garden,55.0\n1220,2,13,Kaveri Nagar,78.7\n1030,2,24,Mango Garden,54.1\n1560,3,21,Kaveri Nagar,93.6\n1750,3,25,Station Road,91.1\n650,1,8,Lake View,34.1\n1670,3,6,Station Road,96.3\n1440,3,9,Station Road,83.0\n1170,3,19,Station Road,62.9\n1600,3,13,Mango Garden,96.6\n1340,3,8,Mango Garden,78.6\n1400,2,3,Kaveri Nagar,92.8\n1980,4,15,Station Road,114.1\n1720,3,13,Station Road,102.9\n1590,3,11,Mango Garden,90.9\n890,1,17,Mango Garden,39.8\n1860,3,2,Lake View,116.2\n1590,3,7,Lake View,106.4\n550,1,19,Station Road,23.8\n710,1,0,Mango Garden,49.5\n1020,2,20,Lake View,57.3\n1840,4,9,Kaveri Nagar,107.3\n1730,3,2,Kaveri Nagar,110.7\n680,1,12,Station Road,29.0\n"
+     }
+    },
+    {
+     "in": "1450\n",
+     "out": "line variance: 0.63\ntree variance: 0.41",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n640,1,24,Kaveri Nagar,36.6\n1920,3,17,Lake View,105.8\n910,2,18,Lake View,53.8\n1620,3,6,Mango Garden,101.2\n1200,2,15,Station Road,65.9\n660,1,13,Lake View,39.6\n1170,2,12,Station Road,66.7\n1400,2,13,Station Road,77.7\n990,2,20,Lake View,55.4\n1790,3,25,Mango Garden,98.3\n1840,3,18,Station Road,105.1\n950,2,9,Lake View,59.5\n1830,3,21,Kaveri Nagar,102.0\n1900,4,3,Lake View,126.8\n1150,3,9,Mango Garden,71.7\n650,1,14,Station Road,23.0\n1200,2,8,Lake View,70.7\n690,1,12,Kaveri Nagar,42.4\n740,2,12,Kaveri Nagar,51.6\n1440,3,19,Kaveri Nagar,83.1\n960,2,14,Mango Garden,56.3\n870,2,1,Kaveri Nagar,68.9\n850,2,7,Mango Garden,46.6\n1120,2,19,Mango Garden,68.1\n700,1,7,Lake View,43.2\n1800,3,17,Lake View,103.1\n1490,3,1,Mango Garden,84.4\n1940,4,19,Lake View,118.9\n700,1,22,Lake View,33.6\n1160,2,18,Station Road,60.2\n"
+     }
+    },
+    {
+     "in": "800\n",
+     "out": "line variance: 1.00\ntree variance: 11.64",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1900,4,15,Mango Garden,117.6\n1650,3,21,Station Road,93.7\n1670,3,13,Lake View,96.3\n1940,3,11,Station Road,111.3\n1570,3,6,Mango Garden,104.3\n1880,4,9,Kaveri Nagar,128.4\n1290,3,1,Station Road,82.4\n1710,3,18,Mango Garden,101.7\n1270,2,24,Kaveri Nagar,73.9\n1070,2,10,Lake View,71.5\n1350,2,1,Mango Garden,89.8\n1460,3,19,Kaveri Nagar,87.6\n1390,2,1,Mango Garden,83.6\n750,1,8,Mango Garden,46.0\n1170,2,6,Kaveri Nagar,76.9\n1230,2,14,Kaveri Nagar,76.8\n1770,4,7,Mango Garden,115.5\n1950,4,15,Lake View,120.1\n1060,2,17,Kaveri Nagar,67.6\n1960,4,22,Lake View,117.9\n550,1,4,Station Road,29.3\n1940,3,15,Mango Garden,115.3\n740,2,19,Kaveri Nagar,46.4\n690,1,10,Kaveri Nagar,41.4\n1770,4,25,Mango Garden,104.8\n1440,3,10,Station Road,84.7\n690,2,4,Mango Garden,49.1\n1880,4,24,Kaveri Nagar,119.0\n1350,2,10,Kaveri Nagar,82.1\n830,1,22,Station Road,37.4\n"
+     }
+    },
+    {
+     "in": "1750\n",
+     "out": "line variance: 0.60\ntree variance: 1.22",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,15,Lake View,75.6\n1180,2,25,Mango Garden,63.0\n810,2,5,Mango Garden,50.0\n1880,3,2,Mango Garden,114.4\n1590,3,3,Lake View,100.0\n900,2,4,Mango Garden,57.9\n1360,3,19,Kaveri Nagar,83.1\n1260,2,18,Kaveri Nagar,77.6\n1140,2,20,Station Road,59.6\n1920,3,15,Station Road,109.1\n1950,3,6,Lake View,122.0\n1200,2,19,Station Road,55.7\n1550,3,15,Station Road,87.5\n1080,2,1,Station Road,61.3\n1830,3,23,Lake View,102.5\n1050,2,9,Station Road,59.2\n630,1,19,Station Road,22.4\n1620,3,7,Mango Garden,95.9\n1750,4,7,Mango Garden,105.3\n1280,2,18,Station Road,66.0\n1860,4,7,Station Road,116.0\n1670,3,10,Lake View,104.1\n1090,2,14,Mango Garden,62.1\n560,1,11,Kaveri Nagar,34.0\n1830,4,17,Mango Garden,102.3\n1530,3,22,Lake View,91.8\n1860,4,18,Mango Garden,109.6\n1710,3,17,Lake View,107.5\n1150,2,7,Mango Garden,70.9\n1900,3,1,Lake View,130.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Same samples, same new flat: line variance: 0.51, tree variance: 1.96. The deeper, more sensitive model usually has the bigger variance."
+    },
+    {
+     "test": 1,
+     "why": "Same samples, same new flat: line variance: 0.22, tree variance: 32.72. The deeper, more sensitive model usually has the bigger variance."
+    },
+    {
+     "test": 2,
+     "why": "Same samples, same new flat: line variance: 0.17, tree variance: 1.01. The deeper, more sensitive model usually has the bigger variance."
+    }
+   ],
+   "hints": {
+    "idea": "np.var of the predictions puts the spread into one number: 0 means every sample gave the same answer.",
+    "approach": "Two lists, one per model, filled in the same loop. Then np.var of each.",
+    "outline": "line_preds, tree_preds = [], []; loop seeds: sample, fit both, append both predictions; print np.var of each with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the area, make the new flat, read flats.csv.",
+     "Make two empty lists.",
+     "In one loop over the seeds, take the sample and fit both models on it.",
+     "Append each model's prediction to its list.",
+     "Print np.var of each list with 2 decimals."
+    ],
+    "why": "Comparing two models on the very same samples is fair: only the model differs, so the difference in variance comes from the model."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.tree import DecisionTreeRegressor\n\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\nline_preds, tree_preds = [], []\nfor seed in range(5):\n    part = flats.sample(frac=0.7, random_state=seed)\n    X, y = part[[\"area_sqft\"]], part[\"price_lakh\"]\n    line_preds.append(LinearRegression().fit(X, y).predict(new)[0])\n    tree_preds.append(DecisionTreeRegressor(random_state=0).fit(X, y).predict(new)[0])\nprint(f\"line variance: {np.var(line_preds):.2f}\")\nprint(f\"tree variance: {np.var(tree_preds):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.tree import DecisionTreeRegressor\n\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\n# fit both models on each sample, then print the variance of each model's predictions\n"
+   },
+   "mistake": {
+    "text": "Using np.std and calling it the variance.",
+    "why": "The variance is np.var, the square of the standard deviation. Use the one the task asks for."
+   }
+  },
+  {
+   "id": "ml-1-6-q4",
+   "display": "1.6.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Off on average",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe input is one line with two numbers: the area of a new flat in square feet and the price it really sold for, in lakh (for example 1200 70.5). For seed 0, 1, 2, 3 and 4, take a sample of the training data with part = flats.sample(frac=0.7, random_state=seed) (70% of the rows, picked at random; random_state makes it the same every run), fit LinearRegression() on part[[\"area_sqft\"]] and part[\"price_lakh\"], and predict the new flat.\nThe bias is the average of the five predictions minus the real price. Print two lines with exactly 2 decimals: average prediction: <p> and bias: <b>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1920,3,8,Lake View,119.1\n1430,3,0,Station Road,87.2\n1360,3,21,Lake View,83.3\n1590,3,1,Station Road,87.8\n810,2,11,Mango Garden,49.2\n830,2,6,Lake View,55.7\n1690,4,11,Kaveri Nagar,113.6\n650,1,17,Kaveri Nagar,40.3\n1370,3,11,Mango Garden,84.9\n1780,3,4,Mango Garden,109.5\n870,2,20,Mango Garden,47.9\n1330,3,18,Lake View,74.2\n1470,3,25,Lake View,82.4\n1140,2,14,Mango Garden,67.6\n1990,4,22,Kaveri Nagar,124.3\n1890,3,5,Station Road,112.4\n1450,3,6,Mango Garden,92.3\n1670,3,25,Lake View,94.4\n750,2,20,Kaveri Nagar,49.5\n1560,3,7,Kaveri Nagar,98.0\n1480,3,15,Lake View,95.2\n1910,4,4,Station Road,116.9\n1390,3,17,Station Road,70.5\n1800,3,9,Kaveri Nagar,115.7\n1530,3,17,Kaveri Nagar,102.8\n1770,4,24,Station Road,96.4\n720,2,24,Mango Garden,39.0\n790,2,7,Mango Garden,40.4\n1440,3,14,Lake View,90.2\n830,1,9,Lake View,51.9\n"
+   },
+   "tests": [
+    {
+     "in": "1200 70.5\n",
+     "out": "average prediction: 72.28\nbias: 1.78",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1920,3,8,Lake View,119.1\n1430,3,0,Station Road,87.2\n1360,3,21,Lake View,83.3\n1590,3,1,Station Road,87.8\n810,2,11,Mango Garden,49.2\n830,2,6,Lake View,55.7\n1690,4,11,Kaveri Nagar,113.6\n650,1,17,Kaveri Nagar,40.3\n1370,3,11,Mango Garden,84.9\n1780,3,4,Mango Garden,109.5\n870,2,20,Mango Garden,47.9\n1330,3,18,Lake View,74.2\n1470,3,25,Lake View,82.4\n1140,2,14,Mango Garden,67.6\n1990,4,22,Kaveri Nagar,124.3\n1890,3,5,Station Road,112.4\n1450,3,6,Mango Garden,92.3\n1670,3,25,Lake View,94.4\n750,2,20,Kaveri Nagar,49.5\n1560,3,7,Kaveri Nagar,98.0\n1480,3,15,Lake View,95.2\n1910,4,4,Station Road,116.9\n1390,3,17,Station Road,70.5\n1800,3,9,Kaveri Nagar,115.7\n1530,3,17,Kaveri Nagar,102.8\n1770,4,24,Station Road,96.4\n720,2,24,Mango Garden,39.0\n790,2,7,Mango Garden,40.4\n1440,3,14,Lake View,90.2\n830,1,9,Lake View,51.9\n"
+     }
+    },
+    {
+     "in": "1500 92.0\n",
+     "out": "average prediction: 90.02\nbias: -1.98",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1880,4,4,Station Road,116.6\n730,1,5,Lake View,48.7\n760,2,24,Lake View,47.2\n690,2,14,Lake View,45.0\n1210,2,2,Mango Garden,78.3\n620,1,6,Kaveri Nagar,42.2\n1560,3,6,Mango Garden,94.2\n870,2,6,Station Road,47.8\n1430,2,16,Station Road,80.3\n1910,4,13,Kaveri Nagar,119.6\n660,2,23,Lake View,38.7\n1550,3,15,Station Road,92.3\n1210,2,25,Lake View,67.2\n1450,3,9,Station Road,79.4\n1000,2,7,Lake View,70.1\n580,1,5,Station Road,31.3\n1940,4,8,Mango Garden,114.9\n650,1,20,Lake View,36.7\n1430,3,1,Station Road,87.4\n850,2,5,Lake View,51.7\n1560,3,22,Mango Garden,88.5\n550,1,11,Station Road,26.6\n730,1,20,Lake View,33.2\n1550,3,11,Mango Garden,101.7\n1600,3,22,Lake View,89.4\n570,1,17,Kaveri Nagar,36.8\n750,1,13,Lake View,43.1\n760,1,2,Mango Garden,46.9\n990,2,0,Mango Garden,57.6\n1040,2,15,Lake View,59.0\n"
+     }
+    },
+    {
+     "in": "800 41.3\n",
+     "out": "average prediction: 43.55\nbias: 2.25",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,19,Mango Garden,71.7\n620,1,22,Mango Garden,21.3\n910,2,9,Station Road,48.4\n1150,3,25,Station Road,57.8\n1460,3,23,Station Road,84.8\n1610,3,1,Lake View,106.0\n1690,4,24,Lake View,106.5\n840,1,5,Mango Garden,46.3\n1950,4,20,Lake View,120.1\n1510,3,17,Lake View,89.4\n1830,3,13,Lake View,110.3\n1350,3,4,Kaveri Nagar,94.1\n1210,2,2,Lake View,79.5\n950,1,7,Station Road,43.0\n2000,4,1,Mango Garden,129.8\n1670,3,22,Kaveri Nagar,104.1\n830,2,17,Lake View,53.2\n1760,4,7,Mango Garden,112.8\n1160,3,2,Kaveri Nagar,80.5\n720,1,22,Kaveri Nagar,47.3\n1370,3,10,Kaveri Nagar,88.7\n1630,3,18,Mango Garden,95.2\n1800,3,10,Mango Garden,103.2\n1630,3,10,Mango Garden,102.0\n720,2,25,Mango Garden,37.8\n1700,3,1,Kaveri Nagar,114.4\n1890,3,1,Kaveri Nagar,131.2\n1290,2,21,Lake View,69.9\n1270,3,19,Lake View,78.6\n1210,3,1,Lake View,82.7\n"
+     }
+    },
+    {
+     "in": "1700 101.4\n",
+     "out": "average prediction: 106.98\nbias: 5.58",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n900,1,25,Mango Garden,46.0\n630,1,6,Station Road,28.4\n1340,3,22,Kaveri Nagar,85.0\n1510,3,18,Lake View,93.1\n1000,2,23,Station Road,48.2\n1370,2,25,Lake View,76.6\n1700,4,15,Mango Garden,99.1\n1830,3,6,Mango Garden,111.2\n600,1,22,Kaveri Nagar,34.0\n580,1,23,Kaveri Nagar,31.6\n1300,2,16,Mango Garden,73.9\n1960,4,15,Kaveri Nagar,124.8\n840,1,23,Station Road,32.9\n1980,4,1,Kaveri Nagar,140.4\n1170,2,12,Mango Garden,67.7\n850,2,8,Kaveri Nagar,55.6\n1150,2,11,Lake View,62.7\n1220,2,1,Lake View,77.4\n680,1,4,Kaveri Nagar,46.8\n1380,3,7,Lake View,83.0\n1100,2,1,Kaveri Nagar,79.3\n550,1,24,Station Road,19.1\n850,1,23,Station Road,38.6\n710,2,13,Lake View,41.7\n1630,3,5,Lake View,105.1\n1440,2,17,Kaveri Nagar,79.8\n1330,2,10,Station Road,66.0\n1050,2,20,Station Road,46.4\n1850,4,4,Kaveri Nagar,130.3\n1160,2,3,Lake View,79.3\n"
+     }
+    },
+    {
+     "in": "1000 64.0\n",
+     "out": "average prediction: 57.78\nbias: -6.22",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1650,3,4,Mango Garden,98.2\n1600,3,4,Lake View,111.3\n1650,3,18,Lake View,103.0\n1670,3,10,Mango Garden,108.7\n1580,3,17,Kaveri Nagar,100.1\n1410,2,21,Kaveri Nagar,88.6\n880,2,1,Lake View,59.1\n1070,2,23,Station Road,48.3\n1380,3,21,Lake View,89.7\n1110,2,22,Lake View,64.5\n1850,3,25,Lake View,114.5\n780,2,8,Lake View,44.5\n1740,3,3,Kaveri Nagar,106.6\n1580,3,14,Lake View,91.9\n1510,3,19,Station Road,82.9\n1960,4,2,Station Road,124.7\n1290,3,2,Lake View,85.7\n750,1,9,Lake View,46.7\n1090,2,23,Mango Garden,56.4\n880,2,21,Mango Garden,44.7\n1070,2,15,Station Road,53.9\n1620,3,3,Mango Garden,99.5\n710,2,21,Station Road,32.7\n1460,3,0,Station Road,92.5\n1430,3,18,Mango Garden,80.9\n1670,3,6,Lake View,108.9\n1670,4,17,Station Road,95.7\n1330,3,9,Lake View,85.7\n620,1,7,Mango Garden,33.9\n1330,3,0,Station Road,87.7\n"
+     }
+    },
+    {
+     "in": "1350 74.8\n",
+     "out": "average prediction: 79.90\nbias: 5.10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1190,3,0,Kaveri Nagar,90.4\n1770,4,20,Mango Garden,98.0\n840,2,16,Mango Garden,44.3\n900,2,22,Kaveri Nagar,52.5\n800,2,23,Station Road,35.7\n1510,3,22,Lake View,83.9\n1400,3,12,Station Road,79.0\n1030,2,23,Station Road,49.7\n760,1,20,Kaveri Nagar,49.4\n620,1,0,Mango Garden,42.0\n1440,3,6,Lake View,92.6\n840,1,11,Kaveri Nagar,56.2\n1080,2,23,Station Road,54.6\n1100,2,7,Kaveri Nagar,76.0\n960,2,8,Mango Garden,59.3\n1780,3,12,Mango Garden,102.2\n980,2,19,Kaveri Nagar,63.3\n590,1,12,Kaveri Nagar,32.7\n880,1,24,Station Road,36.3\n1110,2,21,Station Road,53.8\n1770,4,6,Mango Garden,109.8\n670,1,24,Mango Garden,31.2\n670,2,3,Lake View,48.3\n730,1,10,Kaveri Nagar,52.3\n670,1,14,Kaveri Nagar,43.4\n1940,4,14,Station Road,118.2\n1260,2,22,Kaveri Nagar,81.0\n1090,2,22,Lake View,65.0\n970,2,21,Kaveri Nagar,59.9\n860,2,6,Station Road,51.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The five lines are averaged and compared with the real price 70.5: average prediction: 72.28, bias: 1.78. A bias near 0 means the model is not off in one direction."
+    },
+    {
+     "test": 1,
+     "why": "The five lines are averaged and compared with the real price 92.0: average prediction: 90.02, bias: -1.98. A bias near 0 means the model is not off in one direction."
+    },
+    {
+     "test": 2,
+     "why": "The five lines are averaged and compared with the real price 41.3: average prediction: 43.55, bias: 2.25. A bias near 0 means the model is not off in one direction."
+    }
+   ],
+   "hints": {
+    "idea": "Bias is about the average answer, not one answer: is the model too high or too low on the whole?",
+    "approach": "Read both numbers with input().split(), collect the predictions, take np.mean and subtract the real price.",
+    "outline": "a, p = input().split(); area, actual = int(a), float(p); collect preds; avg = np.mean(preds); print avg and avg - actual."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the input line into the area (int) and the real price (float).",
+     "Make the new flat and read flats.csv.",
+     "Collect the five LinearRegression predictions.",
+     "avg = np.mean(preds), bias = avg - actual.",
+     "Print both with 2 decimals."
+    ],
+    "why": "A positive bias means the model guesses too high on average, a negative one too low. A big bias on many flats is the sign of a model too simple for the data."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\na, p = input().split()\narea, actual = int(a), float(p)\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\npreds = []\nfor seed in range(5):\n    part = flats.sample(frac=0.7, random_state=seed)\n    model = LinearRegression().fit(part[[\"area_sqft\"]], part[\"price_lakh\"])\n    preds.append(model.predict(new)[0])\npreds = np.array(preds)\navg = np.mean(preds)\nprint(f\"average prediction: {avg:.2f}\")\nprint(f\"bias: {avg - actual:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\na, p = input().split()\narea, actual = int(a), float(p)\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\n# collect the five predictions, then print their average and the bias\n"
+   },
+   "mistake": {
+    "text": "Working out the bias as the average of the absolute errors.",
+    "why": "Bias keeps the sign: errors above and below cancel. That is what shows whether the model leans one way."
+   }
+  },
+  {
+   "id": "ml-1-6-q5",
+   "display": "1.6.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Steady line, jumpy tree",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe input is one line of whole numbers: the areas of some new flats in square feet, for example 900 1300 1700. For seed 0 to 9, take part = flats.sample(frac=0.5, random_state=seed) (half the rows), fit LinearRegression() and DecisionTreeRegressor(random_state=0) on part[[\"area_sqft\"]] and part[\"price_lakh\"], and predict every new flat with each model.\nFor every new flat, in the input order, print <area>: line <v> tree <v>, where v is np.var of that model's ten predictions for that flat. Then print average: line <v> tree <v> with the mean of those variances. All numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n710,2,12,Station Road,45.0\n1410,3,12,Kaveri Nagar,86.1\n1620,3,22,Station Road,85.5\n1960,4,18,Mango Garden,112.6\n860,2,5,Kaveri Nagar,64.5\n1420,3,19,Lake View,86.5\n1500,3,8,Station Road,93.1\n1960,4,25,Mango Garden,114.1\n1130,2,5,Station Road,71.3\n590,1,0,Lake View,40.0\n1130,2,16,Mango Garden,58.1\n1630,3,6,Station Road,95.0\n1130,2,4,Station Road,67.8\n1050,2,17,Kaveri Nagar,67.8\n1480,3,13,Kaveri Nagar,87.4\n1470,3,19,Lake View,91.1\n1760,3,6,Mango Garden,105.5\n1770,3,3,Mango Garden,113.5\n1080,2,18,Station Road,51.8\n1640,3,16,Lake View,98.6\n620,1,7,Kaveri Nagar,43.6\n1760,4,19,Station Road,102.1\n900,2,23,Kaveri Nagar,52.4\n1680,3,20,Station Road,88.0\n860,2,17,Lake View,47.5\n1890,4,7,Lake View,120.1\n1240,2,0,Lake View,80.0\n1370,2,13,Kaveri Nagar,79.1\n1940,4,13,Mango Garden,119.8\n790,1,18,Kaveri Nagar,39.6\n1630,3,24,Station Road,91.3\n1610,3,25,Mango Garden,94.2\n680,1,14,Mango Garden,33.6\n1200,2,13,Lake View,78.1\n960,2,13,Kaveri Nagar,60.1\n1740,3,3,Lake View,112.2\n1770,4,0,Lake View,120.0\n1550,3,24,Mango Garden,85.9\n1190,2,19,Mango Garden,68.9\n1450,3,0,Station Road,87.0\n"
+   },
+   "tests": [
+    {
+     "in": "900 1300 1700\n",
+     "out": "900: line 4.28 tree 27.96\n1300: line 1.17 tree 4.90\n1700: line 0.29 tree 96.79\naverage: line 1.91 tree 43.21",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n710,2,12,Station Road,45.0\n1410,3,12,Kaveri Nagar,86.1\n1620,3,22,Station Road,85.5\n1960,4,18,Mango Garden,112.6\n860,2,5,Kaveri Nagar,64.5\n1420,3,19,Lake View,86.5\n1500,3,8,Station Road,93.1\n1960,4,25,Mango Garden,114.1\n1130,2,5,Station Road,71.3\n590,1,0,Lake View,40.0\n1130,2,16,Mango Garden,58.1\n1630,3,6,Station Road,95.0\n1130,2,4,Station Road,67.8\n1050,2,17,Kaveri Nagar,67.8\n1480,3,13,Kaveri Nagar,87.4\n1470,3,19,Lake View,91.1\n1760,3,6,Mango Garden,105.5\n1770,3,3,Mango Garden,113.5\n1080,2,18,Station Road,51.8\n1640,3,16,Lake View,98.6\n620,1,7,Kaveri Nagar,43.6\n1760,4,19,Station Road,102.1\n900,2,23,Kaveri Nagar,52.4\n1680,3,20,Station Road,88.0\n860,2,17,Lake View,47.5\n1890,4,7,Lake View,120.1\n1240,2,0,Lake View,80.0\n1370,2,13,Kaveri Nagar,79.1\n1940,4,13,Mango Garden,119.8\n790,1,18,Kaveri Nagar,39.6\n1630,3,24,Station Road,91.3\n1610,3,25,Mango Garden,94.2\n680,1,14,Mango Garden,33.6\n1200,2,13,Lake View,78.1\n960,2,13,Kaveri Nagar,60.1\n1740,3,3,Lake View,112.2\n1770,4,0,Lake View,120.0\n1550,3,24,Mango Garden,85.9\n1190,2,19,Mango Garden,68.9\n1450,3,0,Station Road,87.0\n"
+     }
+    },
+    {
+     "in": "750 1530\n",
+     "out": "750: line 3.10 tree 48.63\n1530: line 1.49 tree 46.64\naverage: line 2.30 tree 47.63",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n570,1,6,Station Road,28.2\n1640,3,25,Mango Garden,88.9\n1260,2,1,Lake View,81.6\n650,2,11,Kaveri Nagar,42.9\n1930,3,25,Kaveri Nagar,111.8\n1590,3,14,Kaveri Nagar,103.7\n840,2,11,Kaveri Nagar,57.5\n1800,4,20,Kaveri Nagar,114.5\n600,1,2,Lake View,42.1\n640,1,9,Kaveri Nagar,51.4\n1070,2,8,Station Road,61.1\n890,2,15,Mango Garden,44.1\n1050,2,16,Kaveri Nagar,64.2\n1470,3,13,Mango Garden,90.8\n1710,3,8,Station Road,102.8\n860,2,8,Station Road,46.8\n1150,2,18,Mango Garden,58.7\n1380,3,21,Mango Garden,84.3\n920,2,12,Station Road,46.5\n1790,4,10,Station Road,106.1\n1350,3,1,Lake View,83.4\n1440,3,23,Lake View,82.6\n870,2,23,Mango Garden,38.2\n560,1,21,Kaveri Nagar,31.4\n1630,3,3,Mango Garden,99.3\n1020,2,21,Lake View,64.0\n1700,3,9,Mango Garden,100.0\n1210,3,2,Station Road,73.1\n1190,2,14,Kaveri Nagar,79.1\n1990,4,24,Station Road,118.1\n930,2,11,Mango Garden,52.4\n1760,3,4,Kaveri Nagar,119.5\n880,2,6,Kaveri Nagar,54.3\n1890,4,21,Mango Garden,113.3\n1020,2,3,Mango Garden,56.5\n1960,4,21,Mango Garden,114.4\n650,1,1,Mango Garden,41.5\n1150,2,6,Mango Garden,63.9\n1630,3,10,Mango Garden,94.7\n1080,2,0,Mango Garden,71.0\n"
+     }
+    },
+    {
+     "in": "1000 1250 1500 1900\n",
+     "out": "1000: line 0.99 tree 7.28\n1250: line 0.62 tree 138.65\n1500: line 0.74 tree 39.32\n1900: line 1.93 tree 11.22\naverage: line 1.07 tree 49.12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,2,14,Station Road,35.1\n1680,4,18,Kaveri Nagar,113.7\n1250,2,19,Station Road,59.6\n750,1,15,Station Road,33.5\n1060,2,10,Mango Garden,58.6\n1040,2,10,Station Road,57.0\n1510,3,17,Mango Garden,77.7\n900,2,14,Station Road,47.9\n1440,2,11,Lake View,88.1\n1960,4,19,Mango Garden,115.9\n610,1,17,Kaveri Nagar,35.2\n1370,3,19,Mango Garden,79.5\n780,2,7,Lake View,59.5\n1280,3,17,Station Road,69.6\n1820,4,17,Station Road,98.6\n1620,3,10,Mango Garden,96.7\n1850,4,19,Lake View,116.3\n1360,3,23,Lake View,80.6\n1670,3,18,Mango Garden,100.0\n1120,2,5,Mango Garden,72.5\n1880,3,14,Mango Garden,104.2\n560,1,5,Kaveri Nagar,38.3\n1340,3,9,Kaveri Nagar,89.7\n1700,4,14,Mango Garden,101.5\n1820,3,19,Lake View,101.2\n690,1,19,Lake View,31.0\n1990,4,11,Lake View,125.1\n1770,3,25,Mango Garden,97.5\n990,2,13,Mango Garden,54.1\n1870,4,7,Mango Garden,110.9\n1080,2,11,Mango Garden,62.8\n680,1,6,Station Road,40.7\n1380,3,7,Station Road,82.9\n830,1,14,Lake View,46.4\n1530,3,18,Lake View,93.3\n940,2,16,Lake View,58.5\n1300,3,9,Kaveri Nagar,89.9\n1980,4,8,Station Road,112.3\n1810,3,2,Station Road,110.5\n770,1,11,Kaveri Nagar,52.5\n"
+     }
+    },
+    {
+     "in": "1100 1600\n",
+     "out": "1100: line 1.11 tree 27.74\n1600: line 3.47 tree 39.99\naverage: line 2.29 tree 33.87",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1170,2,4,Kaveri Nagar,72.5\n1900,4,5,Station Road,121.2\n740,2,8,Mango Garden,42.3\n740,1,4,Lake View,50.7\n1140,2,22,Station Road,57.3\n700,2,9,Lake View,46.7\n930,1,2,Lake View,58.5\n1850,4,15,Kaveri Nagar,117.1\n1400,3,14,Kaveri Nagar,90.7\n670,1,15,Station Road,35.0\n640,2,6,Station Road,41.6\n1970,4,4,Mango Garden,119.2\n1870,4,13,Kaveri Nagar,122.1\n1560,3,19,Kaveri Nagar,96.3\n1300,3,4,Station Road,69.9\n1330,2,4,Lake View,82.5\n1290,2,3,Kaveri Nagar,88.1\n680,1,20,Mango Garden,27.8\n640,1,11,Mango Garden,36.8\n1020,2,9,Lake View,59.7\n1810,4,9,Lake View,121.9\n1840,4,1,Lake View,114.6\n1980,4,16,Lake View,119.8\n1330,2,3,Mango Garden,81.4\n680,1,14,Mango Garden,27.2\n1500,3,7,Kaveri Nagar,95.9\n1530,3,25,Mango Garden,79.7\n1500,3,6,Kaveri Nagar,96.4\n1000,2,17,Station Road,48.7\n620,1,24,Kaveri Nagar,29.7\n690,2,1,Mango Garden,40.9\n840,2,17,Lake View,46.0\n1100,2,15,Lake View,63.1\n1630,3,16,Station Road,93.2\n1610,3,3,Lake View,102.4\n960,2,11,Mango Garden,51.4\n1460,3,22,Station Road,81.3\n1920,4,7,Station Road,117.3\n1420,2,3,Mango Garden,95.5\n1580,3,17,Station Road,88.6\n"
+     }
+    },
+    {
+     "in": "650 1200 1800\n",
+     "out": "650: line 1.53 tree 0.11\n1200: line 0.89 tree 21.76\n1800: line 2.95 tree 39.54\naverage: line 1.79 tree 20.47",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1920,4,12,Lake View,125.1\n1080,2,3,Station Road,72.0\n1190,2,7,Mango Garden,66.6\n1830,4,0,Kaveri Nagar,128.7\n1060,2,18,Station Road,57.1\n1260,2,8,Lake View,81.1\n1940,4,22,Kaveri Nagar,116.1\n550,1,3,Station Road,26.9\n1650,3,25,Lake View,90.1\n1620,3,6,Lake View,103.3\n1600,3,2,Lake View,101.2\n1370,3,7,Station Road,79.6\n1020,2,0,Station Road,57.7\n910,2,7,Mango Garden,57.7\n1730,4,10,Kaveri Nagar,112.6\n990,2,25,Kaveri Nagar,50.8\n1140,2,18,Lake View,64.2\n1270,3,11,Lake View,82.7\n1880,4,20,Kaveri Nagar,120.0\n730,1,12,Mango Garden,37.3\n790,1,17,Lake View,38.2\n1310,2,10,Station Road,72.0\n920,2,14,Station Road,47.7\n1750,4,14,Kaveri Nagar,114.4\n1760,4,18,Lake View,110.3\n710,1,9,Lake View,37.1\n1170,3,19,Kaveri Nagar,75.6\n1980,4,24,Mango Garden,113.6\n1130,2,1,Lake View,78.9\n1340,3,11,Lake View,83.0\n1780,4,5,Kaveri Nagar,118.4\n1530,3,10,Mango Garden,83.1\n1820,3,14,Station Road,106.0\n1630,3,5,Lake View,101.5\n1010,2,25,Kaveri Nagar,57.9\n1550,3,3,Lake View,101.2\n1210,2,10,Lake View,76.6\n1040,2,21,Mango Garden,52.4\n1700,3,19,Kaveri Nagar,97.7\n1230,2,0,Kaveri Nagar,77.1\n"
+     }
+    },
+    {
+     "in": "1400\n",
+     "out": "1400: line 1.76 tree 100.64\naverage: line 1.76 tree 100.64",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,2,Mango Garden,41.8\n770,1,5,Lake View,50.8\n1140,2,25,Mango Garden,51.9\n1220,2,14,Mango Garden,64.2\n730,2,12,Mango Garden,45.0\n1810,3,2,Station Road,107.8\n1730,3,9,Station Road,95.3\n1410,3,6,Kaveri Nagar,94.9\n1690,3,13,Station Road,91.6\n1080,2,11,Kaveri Nagar,68.8\n1650,3,16,Mango Garden,98.3\n1860,4,3,Lake View,123.9\n1290,3,7,Mango Garden,75.2\n1650,3,23,Lake View,89.6\n920,2,11,Station Road,45.4\n1010,2,14,Lake View,62.2\n1420,2,2,Mango Garden,77.0\n730,1,13,Lake View,42.9\n1310,3,10,Mango Garden,86.8\n1980,4,22,Lake View,117.0\n1330,3,23,Kaveri Nagar,75.5\n850,2,4,Station Road,52.8\n1240,2,20,Lake View,75.3\n1640,3,11,Lake View,102.1\n1000,2,10,Kaveri Nagar,66.2\n1030,2,9,Station Road,64.3\n790,1,17,Kaveri Nagar,45.9\n1630,3,8,Kaveri Nagar,104.3\n670,2,9,Kaveri Nagar,47.8\n1190,2,24,Kaveri Nagar,68.7\n1120,2,0,Station Road,66.6\n1580,3,1,Lake View,101.4\n560,1,0,Lake View,47.0\n1570,3,4,Lake View,106.4\n620,2,13,Lake View,42.3\n1170,2,24,Kaveri Nagar,73.8\n1520,3,6,Kaveri Nagar,103.3\n1860,3,19,Station Road,95.3\n1430,3,1,Station Road,96.1\n720,1,11,Kaveri Nagar,44.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each model is trained ten times on a different half of the flats. average: line 1.91 tree 43.21: the line hardly moves, the tree with no limit follows each sample's noise."
+    },
+    {
+     "test": 1,
+     "why": "Each model is trained ten times on a different half of the flats. average: line 2.30 tree 47.63: the line hardly moves, the tree with no limit follows each sample's noise."
+    },
+    {
+     "test": 2,
+     "why": "Each model is trained ten times on a different half of the flats. average: line 1.07 tree 49.12: the line hardly moves, the tree with no limit follows each sample's noise."
+    }
+   ],
+   "hints": {
+    "idea": "Variance is measured flat by flat: how much one model's answer for the same flat changes from sample to sample.",
+    "approach": "Keep a list of prediction arrays per model, one array per seed. np.array of that list has one row per seed and one column per flat, so np.var(..., axis=0) gives one variance per flat.",
+    "outline": "areas = [int(a) for a in input().split()]; new = pd.DataFrame({\"area_sqft\": areas}); line_rows, tree_rows = [], []; for seed in range(10): sample, fit both, append predict(new); lv = np.var(np.array(line_rows), axis=0); tv likewise; print per flat, then the means."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the areas into a list and make one DataFrame with all the new flats.",
+     "For seed 0 to 9: take half the rows, fit both models, append each model's predictions (one per new flat).",
+     "Turn each list into a 2D array: rows are seeds, columns are flats.",
+     "np.var(array, axis=0) gives the variance for each flat.",
+     "Print one line per flat, then the average of each model's variances."
+    ],
+    "why": "Looking at several flats at once shows the pattern is not luck: the straight line is a steady, low-variance model; the tree with no limit is a jumpy, high-variance one."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.tree import DecisionTreeRegressor\n\nareas = [int(a) for a in input().split()]\nnew = pd.DataFrame({\"area_sqft\": areas})\n\nflats = pd.read_csv(\"flats.csv\")\n\nline_rows, tree_rows = [], []\nfor seed in range(10):\n    part = flats.sample(frac=0.5, random_state=seed)\n    X, y = part[[\"area_sqft\"]], part[\"price_lakh\"]\n    line_rows.append(LinearRegression().fit(X, y).predict(new))\n    tree_rows.append(DecisionTreeRegressor(random_state=0).fit(X, y).predict(new))\nline_var = np.var(np.array(line_rows), axis=0)\ntree_var = np.var(np.array(tree_rows), axis=0)\nfor area, lv, tv in zip(areas, line_var, tree_var):\n    print(f\"{area}: line {lv:.2f} tree {tv:.2f}\")\nprint(f\"average: line {line_var.mean():.2f} tree {tree_var.mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.tree import DecisionTreeRegressor\n\nareas = [int(a) for a in input().split()]\nnew = pd.DataFrame({\"area_sqft\": areas})\n\nflats = pd.read_csv(\"flats.csv\")\n\n# ten samples of half the rows; both models; the variance per flat, then the averages\n"
+   },
+   "mistake": {
+    "text": "Taking np.var over all the predictions at once, mixing the flats.",
+    "why": "Then the spread between a small and a big flat counts as variance. Measure each flat on its own (axis=0), then average."
+   }
+  },
+  {
+   "id": "ml-1-6-q6",
+   "display": "1.6.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Bias and variance side by side",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe input is one line with two numbers: the area of a new flat in square feet and the price it really sold for, in lakh. Compare three models, in this order: average (always predicts part[\"price_lakh\"].mean()), line (LinearRegression()) and deep tree (DecisionTreeRegressor(random_state=0)). For each model, for seed 0, 1, 2, 3 and 4, take a sample of the training data with part = flats.sample(frac=0.7, random_state=seed) (70% of the rows, picked at random; random_state makes it the same every run), fit it on part[[\"area_sqft\"]] and part[\"price_lakh\"], and predict the new flat.\nPrint one line per model: <name>: bias squared <b> variance <v>, both with exactly 2 decimals (bias = average prediction minus the real price; variance = np.var of the predictions).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,12,Station Road,83.0\n1790,3,19,Mango Garden,100.6\n800,2,19,Station Road,35.2\n1890,4,8,Mango Garden,111.9\n1930,3,23,Mango Garden,104.0\n980,2,0,Mango Garden,66.3\n1370,3,13,Station Road,78.0\n610,1,3,Lake View,35.4\n1640,3,9,Station Road,98.2\n580,1,8,Kaveri Nagar,38.9\n1020,2,11,Kaveri Nagar,68.5\n1390,3,10,Mango Garden,83.9\n1000,2,6,Station Road,58.7\n640,1,16,Lake View,35.4\n1340,2,5,Station Road,79.1\n660,1,7,Mango Garden,37.5\n1740,3,21,Kaveri Nagar,105.4\n930,2,21,Mango Garden,46.9\n1970,4,24,Station Road,105.8\n1210,3,9,Kaveri Nagar,84.5\n1550,3,17,Station Road,86.5\n830,2,11,Lake View,54.0\n630,1,15,Station Road,30.2\n780,2,12,Station Road,42.8\n1340,3,5,Station Road,77.3\n860,1,20,Kaveri Nagar,51.5\n1660,3,16,Lake View,105.3\n1270,2,16,Kaveri Nagar,78.1\n1140,2,23,Lake View,66.5\n860,2,8,Kaveri Nagar,55.6\n1210,3,5,Lake View,81.3\n1180,2,23,Lake View,66.0\n1360,3,7,Kaveri Nagar,84.5\n1120,2,12,Mango Garden,65.0\n1780,3,6,Station Road,103.1\n870,2,25,Mango Garden,44.2\n1150,2,5,Lake View,75.8\n960,2,7,Kaveri Nagar,63.6\n810,2,0,Mango Garden,50.5\n790,1,11,Mango Garden,45.7\n"
+   },
+   "tests": [
+    {
+     "in": "1500 90.0\n",
+     "out": "average: bias squared 433.00 variance 1.68 MSE 434.67\nline: bias squared 5.02 variance 0.11 MSE 5.13\ndeep tree: bias squared 17.64 variance 1.96 MSE 19.60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,12,Station Road,83.0\n1790,3,19,Mango Garden,100.6\n800,2,19,Station Road,35.2\n1890,4,8,Mango Garden,111.9\n1930,3,23,Mango Garden,104.0\n980,2,0,Mango Garden,66.3\n1370,3,13,Station Road,78.0\n610,1,3,Lake View,35.4\n1640,3,9,Station Road,98.2\n580,1,8,Kaveri Nagar,38.9\n1020,2,11,Kaveri Nagar,68.5\n1390,3,10,Mango Garden,83.9\n1000,2,6,Station Road,58.7\n640,1,16,Lake View,35.4\n1340,2,5,Station Road,79.1\n660,1,7,Mango Garden,37.5\n1740,3,21,Kaveri Nagar,105.4\n930,2,21,Mango Garden,46.9\n1970,4,24,Station Road,105.8\n1210,3,9,Kaveri Nagar,84.5\n1550,3,17,Station Road,86.5\n830,2,11,Lake View,54.0\n630,1,15,Station Road,30.2\n780,2,12,Station Road,42.8\n1340,3,5,Station Road,77.3\n860,1,20,Kaveri Nagar,51.5\n1660,3,16,Lake View,105.3\n1270,2,16,Kaveri Nagar,78.1\n1140,2,23,Lake View,66.5\n860,2,8,Kaveri Nagar,55.6\n1210,3,5,Lake View,81.3\n1180,2,23,Lake View,66.0\n1360,3,7,Kaveri Nagar,84.5\n1120,2,12,Mango Garden,65.0\n1780,3,6,Station Road,103.1\n870,2,25,Mango Garden,44.2\n1150,2,5,Lake View,75.8\n960,2,7,Kaveri Nagar,63.6\n810,2,0,Mango Garden,50.5\n790,1,11,Mango Garden,45.7\n"
+     }
+    },
+    {
+     "in": "1800 108.0\n",
+     "out": "average: bias squared 1339.30 variance 7.95 MSE 1347.25\nline: bias squared 1.28 variance 0.84 MSE 2.12\ndeep tree: bias squared 100.40 variance 73.27 MSE 173.67",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n880,1,13,Station Road,44.4\n820,1,11,Kaveri Nagar,51.9\n1360,3,21,Kaveri Nagar,86.6\n1000,2,7,Mango Garden,61.4\n630,1,0,Lake View,44.5\n580,1,18,Mango Garden,22.9\n1510,3,20,Lake View,91.4\n1210,2,18,Kaveri Nagar,77.6\n720,2,11,Mango Garden,46.3\n1200,2,25,Kaveri Nagar,71.7\n590,1,1,Station Road,35.2\n890,1,25,Mango Garden,46.2\n1680,3,16,Kaveri Nagar,100.9\n1980,4,14,Station Road,115.5\n550,1,12,Mango Garden,20.7\n1940,3,9,Station Road,107.9\n780,1,17,Station Road,33.8\n1410,3,2,Lake View,91.2\n1490,3,19,Mango Garden,78.4\n780,2,9,Station Road,46.8\n1440,2,21,Mango Garden,76.1\n1530,3,25,Kaveri Nagar,95.2\n1820,3,0,Lake View,122.3\n1990,4,19,Mango Garden,115.6\n1410,3,12,Station Road,79.2\n830,2,16,Mango Garden,45.8\n950,1,0,Kaveri Nagar,57.7\n1950,4,19,Mango Garden,113.8\n1080,2,6,Station Road,66.0\n850,2,17,Station Road,43.3\n1230,3,2,Mango Garden,82.3\n1430,3,3,Kaveri Nagar,99.8\n600,1,7,Lake View,39.7\n1960,4,4,Station Road,122.8\n1420,3,5,Kaveri Nagar,98.6\n1990,4,17,Station Road,108.2\n1030,2,17,Station Road,56.4\n1360,3,5,Kaveri Nagar,90.5\n760,1,10,Station Road,36.3\n770,2,5,Kaveri Nagar,52.6\n"
+     }
+    },
+    {
+     "in": "700 40.5\n",
+     "out": "average: bias squared 1910.94 variance 2.44 MSE 1913.38\nline: bias squared 0.31 variance 2.76 MSE 3.07\ndeep tree: bias squared 5.29 variance 0.00 MSE 5.29",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,9,Lake View,100.1\n1500,3,10,Lake View,91.6\n660,1,21,Lake View,38.2\n1580,3,9,Kaveri Nagar,99.5\n1950,4,14,Lake View,124.4\n1800,3,18,Kaveri Nagar,111.8\n1970,4,7,Lake View,121.5\n1490,3,20,Kaveri Nagar,93.8\n1100,2,11,Mango Garden,66.0\n1800,3,0,Mango Garden,109.6\n1530,3,11,Kaveri Nagar,98.5\n990,2,24,Mango Garden,46.3\n1590,3,20,Lake View,85.9\n1660,4,7,Mango Garden,100.2\n1190,2,10,Lake View,84.3\n960,2,9,Mango Garden,57.6\n1510,3,12,Station Road,83.1\n1050,2,5,Mango Garden,65.6\n1470,3,16,Station Road,83.6\n1390,3,14,Station Road,76.8\n1020,2,22,Station Road,47.0\n1690,3,7,Lake View,103.6\n1800,3,21,Mango Garden,100.3\n1110,2,9,Station Road,61.5\n570,1,2,Lake View,41.3\n1660,3,22,Kaveri Nagar,100.8\n1470,3,8,Lake View,98.2\n580,1,12,Lake View,39.3\n1090,2,21,Station Road,53.2\n1770,3,22,Kaveri Nagar,108.1\n1550,3,15,Kaveri Nagar,94.6\n1540,3,6,Kaveri Nagar,102.5\n1700,4,25,Lake View,109.7\n1260,3,8,Lake View,85.7\n1240,2,23,Lake View,68.2\n1800,4,15,Kaveri Nagar,119.4\n1450,3,10,Kaveri Nagar,96.1\n1500,2,22,Station Road,81.7\n1020,2,12,Station Road,50.9\n1720,3,2,Station Road,103.3\n"
+     }
+    },
+    {
+     "in": "1250 75.2\n",
+     "out": "average: bias squared 0.32 variance 16.07 MSE 16.39\nline: bias squared 0.23 variance 0.22 MSE 0.45\ndeep tree: bias squared 16.65 variance 8.11 MSE 24.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n750,1,8,Mango Garden,41.8\n1670,4,5,Mango Garden,105.7\n640,1,6,Station Road,36.3\n1070,2,7,Mango Garden,64.1\n940,2,3,Station Road,51.6\n1070,2,5,Kaveri Nagar,71.7\n960,2,13,Station Road,50.7\n1260,3,14,Lake View,81.6\n1970,4,0,Mango Garden,123.6\n1490,3,14,Lake View,92.8\n560,1,24,Mango Garden,23.6\n1640,3,21,Station Road,86.1\n870,1,25,Mango Garden,38.6\n1940,3,5,Station Road,114.0\n1040,2,7,Mango Garden,57.0\n850,2,13,Station Road,47.3\n920,2,17,Station Road,45.0\n970,2,11,Kaveri Nagar,63.5\n1620,3,0,Station Road,100.8\n760,1,6,Kaveri Nagar,54.7\n960,2,15,Lake View,67.9\n1880,3,18,Kaveri Nagar,115.2\n1270,2,15,Mango Garden,75.5\n1630,3,5,Lake View,95.6\n800,2,18,Lake View,50.2\n960,1,6,Kaveri Nagar,60.1\n1800,3,15,Lake View,109.4\n880,2,14,Lake View,48.1\n1660,3,4,Station Road,95.6\n1760,3,8,Kaveri Nagar,115.0\n1590,3,1,Lake View,107.8\n1480,3,15,Mango Garden,92.5\n670,1,20,Lake View,41.9\n720,1,24,Kaveri Nagar,43.8\n1790,4,19,Station Road,97.0\n1610,3,25,Lake View,87.2\n1720,3,22,Kaveri Nagar,104.7\n1870,4,7,Station Road,104.2\n1350,3,24,Lake View,76.1\n1900,4,8,Lake View,125.5\n"
+     }
+    },
+    {
+     "in": "1950 115.0\n",
+     "out": "average: bias squared 1426.84 variance 3.08 MSE 1429.92\nline: bias squared 18.17 variance 1.63 MSE 19.80\ndeep tree: bias squared 57.15 variance 1.62 MSE 58.78",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,17,Station Road,32.2\n1290,2,10,Station Road,70.6\n1690,3,0,Mango Garden,101.9\n560,1,24,Kaveri Nagar,29.4\n1470,3,11,Station Road,85.7\n1450,3,5,Kaveri Nagar,97.6\n1600,3,8,Station Road,93.6\n1710,3,6,Lake View,104.6\n660,1,22,Kaveri Nagar,40.3\n1830,3,25,Station Road,92.3\n780,1,25,Station Road,33.7\n780,2,19,Mango Garden,49.7\n1540,3,10,Lake View,89.2\n1020,2,16,Mango Garden,57.7\n1100,2,11,Kaveri Nagar,70.2\n560,1,25,Kaveri Nagar,32.1\n940,2,2,Mango Garden,52.9\n1420,3,21,Mango Garden,81.5\n750,2,9,Kaveri Nagar,50.9\n1970,4,21,Kaveri Nagar,123.6\n1020,2,2,Mango Garden,61.6\n1510,3,23,Mango Garden,81.5\n1800,4,5,Station Road,104.7\n820,2,23,Mango Garden,40.4\n1840,4,6,Kaveri Nagar,116.2\n980,2,15,Lake View,63.6\n1630,3,4,Kaveri Nagar,101.7\n890,2,24,Mango Garden,49.0\n1990,4,14,Mango Garden,121.0\n1800,3,2,Kaveri Nagar,116.1\n1850,3,5,Lake View,117.4\n800,2,13,Kaveri Nagar,53.0\n1670,3,13,Lake View,104.4\n570,1,23,Kaveri Nagar,25.0\n1110,2,0,Lake View,76.8\n1490,3,16,Kaveri Nagar,93.1\n800,1,6,Kaveri Nagar,51.9\n1870,3,23,Station Road,107.2\n820,2,13,Mango Garden,42.7\n1390,3,20,Kaveri Nagar,86.7\n"
+     }
+    },
+    {
+     "in": "600 33.0\n",
+     "out": "average: bias squared 2393.52 variance 1.73 MSE 2395.24\nline: bias squared 0.00 variance 2.22 MSE 2.22\ndeep tree: bias squared 67.24 variance 138.12 MSE 205.36",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1140,2,17,Station Road,60.0\n1020,2,23,Mango Garden,50.9\n1570,3,21,Mango Garden,91.9\n1960,4,18,Station Road,117.7\n820,2,14,Mango Garden,46.6\n1940,4,2,Mango Garden,118.1\n1540,3,5,Mango Garden,96.1\n1290,2,20,Station Road,69.6\n1330,2,23,Station Road,69.6\n650,1,23,Mango Garden,27.4\n750,1,3,Kaveri Nagar,55.5\n1060,2,1,Mango Garden,65.6\n1540,3,3,Mango Garden,95.5\n1840,3,2,Kaveri Nagar,115.3\n970,2,17,Lake View,58.5\n750,1,10,Kaveri Nagar,51.4\n1780,4,18,Kaveri Nagar,118.7\n1390,2,11,Lake View,81.1\n1240,2,25,Mango Garden,67.0\n1620,3,19,Lake View,96.3\n1230,2,6,Mango Garden,79.1\n960,2,12,Mango Garden,60.2\n780,1,22,Mango Garden,36.4\n680,2,13,Kaveri Nagar,44.3\n1310,2,15,Kaveri Nagar,82.9\n1820,4,9,Station Road,113.6\n1590,3,8,Mango Garden,89.1\n1810,3,23,Kaveri Nagar,112.7\n1370,3,9,Mango Garden,88.8\n1670,3,5,Station Road,99.2\n790,1,10,Kaveri Nagar,50.6\n930,2,18,Lake View,59.0\n1100,2,24,Mango Garden,55.2\n1160,2,19,Station Road,58.4\n1980,4,2,Mango Garden,127.1\n1760,4,22,Lake View,101.3\n1470,3,12,Mango Garden,94.5\n1580,3,8,Mango Garden,95.9\n1940,4,8,Mango Garden,113.6\n1620,3,14,Lake View,95.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For the flat 1500 90.0: average: bias squared 433.00 variance 1.68 MSE 434.67; line: bias squared 5.02 variance 0.11 MSE 5.13; deep tree: bias squared 17.64 variance 1.96 MSE 19.60. Highest bias squared: average; highest variance: deep tree."
+    },
+    {
+     "test": 1,
+     "why": "For the flat 1800 108.0: average: bias squared 1339.30 variance 7.95 MSE 1347.25; line: bias squared 1.28 variance 0.84 MSE 2.12; deep tree: bias squared 100.40 variance 73.27 MSE 173.67. Highest bias squared: average; highest variance: deep tree."
+    },
+    {
+     "test": 2,
+     "why": "For the flat 700 40.5: average: bias squared 1910.94 variance 2.44 MSE 1913.38; line: bias squared 0.31 variance 2.76 MSE 3.07; deep tree: bias squared 5.29 variance 0.00 MSE 5.29. Highest bias squared: average; highest variance: line."
+    }
+   ],
+   "hints": {
+    "idea": "One table, three models: which one is steadily wrong, which one is jumpy, which one is balanced?",
+    "approach": "Write a function that takes a model name and returns its prediction for one sample; loop over the names, then over the seeds.",
+    "outline": "def predict(name, part): if name == \"average\": return part[\"price_lakh\"].mean(); model = LinearRegression() if name == \"line\" else DecisionTreeRegressor(random_state=0); fit; return model.predict(new)[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the area and the real price; make the new flat; read flats.csv.",
+     "Write predict(name, part) for the three models.",
+     "For each name, collect five predictions over the seeds.",
+     "bias = np.mean(preds) - actual; variance = np.var(preds).",
+     "Print the name, bias squared and variance with 2 decimals."
+    ],
+    "why": "Seeing the two parts of the error next to each other is how you decide what to change: more flexibility for bias, more rows or less complexity for variance."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.tree import DecisionTreeRegressor\n\na, p = input().split()\narea, actual = int(a), float(p)\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\n\ndef predict(name, part):\n    if name == \"average\":\n        return part[\"price_lakh\"].mean()\n    model = LinearRegression() if name == \"line\" else DecisionTreeRegressor(random_state=0)\n    model.fit(part[[\"area_sqft\"]], part[\"price_lakh\"])\n    return model.predict(new)[0]\n\nfor name in [\"average\", \"line\", \"deep tree\"]:\n    preds = np.array([predict(name, flats.sample(frac=0.7, random_state=seed)) for seed in range(5)])\n    bias = preds.mean() - actual\n    print(f\"{name}: bias squared {bias ** 2:.2f} variance {np.var(preds):.2f} MSE {np.mean((preds - actual) ** 2):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.tree import DecisionTreeRegressor\n\na, p = input().split()\narea, actual = int(a), float(p)\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\n# for average, line and deep tree: five samples, then print bias squared and variance\n"
+   },
+   "mistake": {
+    "text": "Using the average of the whole file for the average model.",
+    "why": "Each model may only learn from its own sample. Use part[\"price_lakh\"].mean() inside the loop."
+   }
+  },
+  {
+   "id": "ml-1-6-q7",
+   "display": "1.6.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "More rows, calmer model",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nThe input is one line: the area of a new flat in square feet. Do this twice, first with frac = 0.3 (30% of the rows) and then with frac = 0.9: for seed 0 to 9, take part = flats.sample(frac=frac, random_state=seed), fit DecisionTreeRegressor(random_state=0) on part[[\"area_sqft\"]] and part[\"price_lakh\"], and predict the new flat.\nPrint three lines: 30% of rows: variance <v> and 90% of rows: variance <v> with exactly 2 decimals, then more rows lowered the variance if the second is smaller, else more rows did not help.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1400,3,10,Mango Garden,75.9\n1110,2,15,Station Road,60.2\n1280,3,23,Kaveri Nagar,80.2\n970,2,9,Kaveri Nagar,57.4\n1340,3,6,Lake View,86.5\n1470,3,21,Mango Garden,82.5\n1890,4,0,Station Road,123.9\n1280,2,13,Station Road,72.4\n1890,4,12,Lake View,122.0\n990,2,16,Lake View,57.7\n730,1,19,Station Road,38.2\n1870,4,24,Mango Garden,106.0\n1190,2,20,Mango Garden,66.0\n1880,3,18,Station Road,99.3\n1990,3,18,Kaveri Nagar,120.6\n1800,3,11,Station Road,107.5\n960,2,22,Mango Garden,55.6\n1780,4,24,Mango Garden,107.5\n1270,2,18,Lake View,66.7\n790,1,15,Mango Garden,42.7\n1240,2,24,Station Road,58.0\n960,2,5,Kaveri Nagar,67.9\n1810,4,1,Station Road,108.5\n1000,2,9,Kaveri Nagar,70.5\n1070,2,12,Kaveri Nagar,63.1\n1980,3,20,Station Road,104.8\n1650,3,5,Station Road,94.7\n1130,2,24,Lake View,63.1\n1100,2,9,Mango Garden,58.8\n1220,3,10,Kaveri Nagar,93.6\n630,1,7,Station Road,30.2\n990,2,25,Lake View,55.6\n890,1,21,Station Road,35.9\n1230,3,2,Kaveri Nagar,85.3\n1230,2,7,Station Road,66.4\n990,2,19,Station Road,49.5\n750,2,5,Station Road,39.1\n1950,4,23,Lake View,118.6\n810,1,16,Mango Garden,42.0\n640,1,11,Kaveri Nagar,43.4\n"
+   },
+   "tests": [
+    {
+     "in": "1250\n",
+     "out": "30% of rows: variance 195.92\n90% of rows: variance 50.98\nmore rows lowered the variance",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1400,3,10,Mango Garden,75.9\n1110,2,15,Station Road,60.2\n1280,3,23,Kaveri Nagar,80.2\n970,2,9,Kaveri Nagar,57.4\n1340,3,6,Lake View,86.5\n1470,3,21,Mango Garden,82.5\n1890,4,0,Station Road,123.9\n1280,2,13,Station Road,72.4\n1890,4,12,Lake View,122.0\n990,2,16,Lake View,57.7\n730,1,19,Station Road,38.2\n1870,4,24,Mango Garden,106.0\n1190,2,20,Mango Garden,66.0\n1880,3,18,Station Road,99.3\n1990,3,18,Kaveri Nagar,120.6\n1800,3,11,Station Road,107.5\n960,2,22,Mango Garden,55.6\n1780,4,24,Mango Garden,107.5\n1270,2,18,Lake View,66.7\n790,1,15,Mango Garden,42.7\n1240,2,24,Station Road,58.0\n960,2,5,Kaveri Nagar,67.9\n1810,4,1,Station Road,108.5\n1000,2,9,Kaveri Nagar,70.5\n1070,2,12,Kaveri Nagar,63.1\n1980,3,20,Station Road,104.8\n1650,3,5,Station Road,94.7\n1130,2,24,Lake View,63.1\n1100,2,9,Mango Garden,58.8\n1220,3,10,Kaveri Nagar,93.6\n630,1,7,Station Road,30.2\n990,2,25,Lake View,55.6\n890,1,21,Station Road,35.9\n1230,3,2,Kaveri Nagar,85.3\n1230,2,7,Station Road,66.4\n990,2,19,Station Road,49.5\n750,2,5,Station Road,39.1\n1950,4,23,Lake View,118.6\n810,1,16,Mango Garden,42.0\n640,1,11,Kaveri Nagar,43.4\n"
+     }
+    },
+    {
+     "in": "1530\n",
+     "out": "30% of rows: variance 32.69\n90% of rows: variance 0.00\nmore rows lowered the variance",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,3,18,Lake View,90.6\n1630,3,2,Mango Garden,98.1\n580,1,15,Station Road,24.3\n1400,2,6,Mango Garden,75.6\n830,2,5,Lake View,55.3\n1340,3,13,Mango Garden,76.7\n1520,3,8,Station Road,88.2\n1910,4,23,Lake View,117.3\n970,2,25,Mango Garden,48.3\n750,2,19,Kaveri Nagar,53.4\n1760,4,25,Station Road,102.6\n1000,2,15,Kaveri Nagar,63.9\n1890,3,4,Kaveri Nagar,113.5\n790,2,2,Kaveri Nagar,55.4\n690,1,16,Kaveri Nagar,44.4\n1780,3,1,Mango Garden,111.6\n1890,3,22,Lake View,108.0\n1420,3,14,Station Road,83.7\n970,2,2,Lake View,60.0\n730,1,13,Station Road,34.0\n1690,3,9,Lake View,103.7\n1150,3,4,Kaveri Nagar,89.8\n1050,2,17,Lake View,64.6\n1340,2,15,Kaveri Nagar,85.0\n1510,3,5,Mango Garden,93.2\n1750,3,20,Lake View,112.6\n1700,4,23,Lake View,96.4\n1660,3,6,Station Road,87.0\n1030,2,12,Station Road,56.9\n1350,2,12,Mango Garden,73.8\n940,2,8,Kaveri Nagar,61.0\n2000,4,11,Lake View,128.1\n1460,3,21,Kaveri Nagar,86.6\n1120,2,18,Station Road,57.0\n1690,3,1,Lake View,107.8\n1000,2,4,Kaveri Nagar,65.2\n1770,4,0,Mango Garden,113.5\n800,2,16,Mango Garden,40.3\n600,1,22,Station Road,22.5\n1860,4,16,Mango Garden,109.4\n"
+     }
+    },
+    {
+     "in": "990\n",
+     "out": "30% of rows: variance 105.78\n90% of rows: variance 1.04\nmore rows lowered the variance",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1620,3,17,Kaveri Nagar,101.7\n1950,4,17,Lake View,116.7\n1720,3,25,Kaveri Nagar,101.8\n780,2,24,Lake View,46.1\n820,1,23,Station Road,32.1\n830,1,19,Station Road,33.2\n1800,3,4,Mango Garden,111.4\n1210,2,18,Mango Garden,60.3\n1130,3,12,Lake View,75.9\n1540,3,19,Station Road,92.0\n860,1,24,Mango Garden,43.3\n1150,2,23,Kaveri Nagar,65.6\n1740,3,3,Mango Garden,106.4\n830,1,21,Station Road,35.1\n1920,4,11,Lake View,118.4\n1490,3,21,Kaveri Nagar,91.5\n1190,2,0,Station Road,66.9\n1540,3,10,Station Road,85.3\n720,2,10,Lake View,46.7\n1600,3,22,Mango Garden,91.4\n1730,3,18,Mango Garden,88.9\n1560,3,23,Mango Garden,86.6\n1430,3,1,Lake View,92.3\n1940,3,14,Station Road,118.6\n1080,2,15,Kaveri Nagar,73.8\n1150,2,14,Lake View,70.0\n1360,3,17,Mango Garden,73.1\n1060,2,9,Mango Garden,61.4\n1360,3,16,Station Road,70.0\n1990,4,8,Lake View,131.1\n1440,3,17,Kaveri Nagar,89.4\n1520,3,8,Kaveri Nagar,99.2\n1450,3,21,Station Road,73.4\n1070,2,20,Kaveri Nagar,67.0\n1290,2,12,Station Road,68.0\n770,2,4,Lake View,52.2\n770,1,9,Kaveri Nagar,46.6\n1000,2,5,Lake View,64.8\n1140,2,20,Station Road,53.4\n1560,3,18,Lake View,94.1\n"
+     }
+    },
+    {
+     "in": "1700\n",
+     "out": "30% of rows: variance 3.45\n90% of rows: variance 0.64\nmore rows lowered the variance",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,25,Kaveri Nagar,99.3\n980,2,7,Kaveri Nagar,72.5\n1040,2,13,Lake View,56.7\n1440,3,7,Lake View,94.1\n1460,3,0,Station Road,89.0\n1750,4,6,Mango Garden,107.5\n1280,3,4,Lake View,81.1\n560,1,21,Kaveri Nagar,35.2\n1760,3,17,Station Road,102.8\n1460,3,9,Lake View,90.6\n1210,2,25,Station Road,57.8\n1290,2,7,Station Road,69.2\n1810,4,5,Lake View,115.7\n1600,3,3,Mango Garden,97.9\n700,2,8,Kaveri Nagar,48.9\n1930,4,7,Station Road,116.1\n1620,3,7,Kaveri Nagar,102.2\n1370,2,1,Mango Garden,85.3\n1090,2,25,Lake View,66.8\n930,1,3,Lake View,60.6\n880,2,22,Station Road,38.0\n1690,3,2,Station Road,103.3\n1300,3,15,Kaveri Nagar,82.0\n930,2,2,Lake View,58.2\n1520,3,19,Lake View,97.7\n1250,2,11,Station Road,71.9\n1580,3,18,Station Road,88.7\n1120,2,13,Station Road,54.8\n1550,3,22,Kaveri Nagar,97.7\n1420,3,7,Lake View,84.3\n1300,2,2,Kaveri Nagar,91.9\n1340,2,9,Station Road,72.4\n1420,3,1,Lake View,92.4\n1300,2,9,Station Road,71.9\n1800,4,8,Kaveri Nagar,116.5\n1500,3,12,Kaveri Nagar,103.8\n670,1,11,Lake View,45.5\n740,1,10,Mango Garden,31.1\n1110,2,14,Kaveri Nagar,81.0\n1910,4,20,Kaveri Nagar,119.3\n"
+     }
+    },
+    {
+     "in": "1400\n",
+     "out": "30% of rows: variance 77.35\n90% of rows: variance 0.00\nmore rows lowered the variance",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n670,1,9,Mango Garden,36.2\n560,1,13,Kaveri Nagar,33.5\n1030,2,14,Station Road,56.5\n1990,4,4,Mango Garden,126.9\n630,1,7,Station Road,31.4\n980,2,3,Mango Garden,60.1\n1640,3,2,Lake View,108.6\n1140,2,17,Mango Garden,66.9\n920,1,17,Kaveri Nagar,61.8\n1010,2,8,Lake View,74.3\n1350,3,15,Station Road,74.9\n630,1,18,Mango Garden,26.1\n1740,3,15,Kaveri Nagar,108.0\n650,1,4,Station Road,39.5\n940,2,9,Station Road,53.9\n1480,3,7,Kaveri Nagar,98.5\n730,1,1,Lake View,52.4\n890,2,17,Station Road,36.8\n1130,2,23,Lake View,68.0\n1620,3,23,Station Road,87.5\n1960,4,21,Lake View,125.5\n570,1,6,Lake View,39.5\n1440,3,21,Kaveri Nagar,79.6\n840,2,6,Station Road,43.1\n1460,3,24,Lake View,88.8\n1240,2,2,Kaveri Nagar,81.1\n1880,4,20,Lake View,115.0\n1390,3,6,Lake View,99.0\n1200,2,15,Kaveri Nagar,72.0\n720,2,11,Mango Garden,37.7\n810,1,4,Mango Garden,49.5\n1480,3,2,Lake View,103.1\n1670,3,9,Mango Garden,93.6\n870,2,6,Station Road,54.8\n610,2,11,Station Road,31.5\n1230,3,13,Kaveri Nagar,72.3\n1790,3,18,Kaveri Nagar,111.3\n650,1,8,Mango Garden,39.4\n1350,3,8,Kaveri Nagar,91.8\n1990,4,11,Station Road,122.4\n"
+     }
+    },
+    {
+     "in": "1120\n",
+     "out": "30% of rows: variance 62.72\n90% of rows: variance 18.02\nmore rows lowered the variance",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1190,2,20,Station Road,64.5\n1110,2,14,Mango Garden,68.5\n630,1,17,Mango Garden,32.7\n610,1,12,Kaveri Nagar,42.0\n1760,4,0,Kaveri Nagar,128.1\n1110,2,0,Station Road,68.2\n1750,3,19,Mango Garden,101.0\n790,2,2,Station Road,46.8\n1050,2,10,Kaveri Nagar,75.3\n1860,3,25,Mango Garden,105.2\n1650,3,23,Lake View,97.9\n1460,3,16,Kaveri Nagar,103.4\n1720,3,24,Station Road,99.2\n940,2,19,Station Road,50.1\n1090,2,24,Lake View,69.6\n1620,3,11,Mango Garden,90.2\n1930,4,15,Mango Garden,118.6\n1470,3,13,Kaveri Nagar,99.9\n1180,2,23,Kaveri Nagar,73.4\n1120,2,20,Station Road,54.2\n1210,3,4,Kaveri Nagar,87.5\n1660,3,11,Lake View,105.2\n1830,4,1,Station Road,110.4\n1890,3,4,Lake View,117.5\n1360,3,15,Mango Garden,82.5\n1200,2,1,Kaveri Nagar,73.8\n890,1,12,Mango Garden,43.6\n1730,3,6,Station Road,102.1\n760,1,25,Mango Garden,30.8\n1410,3,15,Mango Garden,83.4\n1910,4,7,Lake View,127.5\n1610,3,10,Mango Garden,98.1\n1980,4,10,Mango Garden,125.7\n680,1,10,Kaveri Nagar,37.5\n1840,4,0,Mango Garden,109.4\n820,2,8,Kaveri Nagar,58.6\n1550,3,19,Kaveri Nagar,93.3\n640,1,8,Mango Garden,30.4\n970,2,25,Lake View,53.8\n1800,4,10,Mango Garden,105.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 90% of the rows the ten samples share most of their flats, so the ten trees agree more: 30% of rows: variance 195.92, 90% of rows: variance 50.98, more rows lowered the variance."
+    },
+    {
+     "test": 1,
+     "why": "With 90% of the rows the ten samples share most of their flats, so the ten trees agree more: 30% of rows: variance 32.69, 90% of rows: variance 0.00, more rows lowered the variance."
+    },
+    {
+     "test": 2,
+     "why": "With 90% of the rows the ten samples share most of their flats, so the ten trees agree more: 30% of rows: variance 105.78, 90% of rows: variance 1.04, more rows lowered the variance."
+    }
+   ],
+   "hints": {
+    "idea": "Variance comes from the luck of which rows you got. Bigger samples leave less to luck.",
+    "approach": "The same inner loop for two fractions; keep both variances, then compare.",
+    "outline": "results = []; for frac in [0.3, 0.9]: preds over seeds 0 to 9; results.append(np.var(preds)); print both; print the verdict from results[1] < results[0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the area, make the new flat, read flats.csv.",
+     "Loop over frac in [0.3, 0.9].",
+     "Inside, loop seed over range(10): sample, fit the tree, predict, append.",
+     "Keep np.var of each set of predictions.",
+     "Print both and the verdict."
+    ],
+    "why": "This is the cure for high variance in action: more training rows. Usually it lowers the variance; check with numbers, never assume."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\nvariances = []\nfor frac in [0.3, 0.9]:\n    preds = []\n    for seed in range(10):\n        part = flats.sample(frac=frac, random_state=seed)\n        tree = DecisionTreeRegressor(random_state=0).fit(part[[\"area_sqft\"]], part[\"price_lakh\"])\n        preds.append(tree.predict(new)[0])\n    variances.append(np.var(preds))\nprint(f\"30% of rows: variance {variances[0]:.2f}\")\nprint(f\"90% of rows: variance {variances[1]:.2f}\")\nif variances[1] < variances[0]:\n    print(\"more rows lowered the variance\")\nelse:\n    print(\"more rows did not help\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.tree import DecisionTreeRegressor\n\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\n\nflats = pd.read_csv(\"flats.csv\")\n\n# for frac 0.3 and 0.9: ten samples, ten predictions, the variance; then the verdict\n"
+   },
+   "mistake": {
+    "text": "Using the same seeds but forgetting to change frac between the two runs.",
+    "why": "Then both variances are the same. The only thing that should change between the two runs is the sample size."
+   }
+  },
+  {
+   "id": "ml-1-6-q8",
+   "display": "1.6.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Too little to go on",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Split X and y with train_test_split(X, y, test_size=0.25, random_state=42), where y = flats[\"price_lakh\"] and X has all three of area_sqft, bedrooms and age_years.\nFit LinearRegression() on the training rows twice: once with the column area_sqft only, once with all three columns. Work out each model's train MSE and test MSE, np.mean((pred - y) ** 2).\nPrint four lines with exactly 2 decimals: area only train: <mse>, three features train: <mse>, area only test: <mse>, three features test: <mse>. Then print more features helped on new flats if the three-feature test MSE is lower, else more features did not help.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n570,1,6,Mango Garden,30.6\n790,2,20,Station Road,43.0\n1230,2,9,Kaveri Nagar,73.7\n840,2,3,Kaveri Nagar,59.4\n720,2,8,Lake View,43.0\n1620,3,4,Kaveri Nagar,111.2\n1500,3,23,Station Road,88.0\n1520,3,14,Mango Garden,87.0\n640,1,22,Station Road,18.2\n1360,3,0,Lake View,89.4\n840,1,5,Kaveri Nagar,51.7\n1800,3,12,Kaveri Nagar,111.1\n950,2,11,Lake View,61.7\n1230,2,13,Kaveri Nagar,69.6\n680,2,10,Lake View,41.1\n1180,2,24,Lake View,65.4\n1460,3,24,Mango Garden,81.7\n1330,3,4,Mango Garden,86.8\n1000,2,13,Mango Garden,56.3\n890,2,16,Kaveri Nagar,61.8\n1430,3,11,Kaveri Nagar,97.5\n1470,3,23,Kaveri Nagar,88.6\n1690,4,24,Kaveri Nagar,104.5\n600,1,18,Lake View,30.3\n1910,3,9,Lake View,116.3\n560,1,0,Mango Garden,37.3\n1880,4,11,Lake View,114.1\n720,2,8,Kaveri Nagar,51.4\n810,2,19,Mango Garden,38.0\n950,1,11,Kaveri Nagar,58.5\n1550,3,11,Mango Garden,89.1\n840,1,17,Station Road,38.4\n1890,4,13,Station Road,111.0\n1770,4,1,Lake View,122.0\n1220,2,21,Kaveri Nagar,69.0\n1640,3,3,Lake View,108.9\n1610,3,9,Station Road,97.2\n910,2,20,Kaveri Nagar,52.2\n1470,3,12,Kaveri Nagar,99.4\n1970,3,6,Lake View,123.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area only train: 47.23\nthree features train: 20.59\narea only test: 47.62\nthree features test: 30.37\nmore features helped on new flats",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n570,1,6,Mango Garden,30.6\n790,2,20,Station Road,43.0\n1230,2,9,Kaveri Nagar,73.7\n840,2,3,Kaveri Nagar,59.4\n720,2,8,Lake View,43.0\n1620,3,4,Kaveri Nagar,111.2\n1500,3,23,Station Road,88.0\n1520,3,14,Mango Garden,87.0\n640,1,22,Station Road,18.2\n1360,3,0,Lake View,89.4\n840,1,5,Kaveri Nagar,51.7\n1800,3,12,Kaveri Nagar,111.1\n950,2,11,Lake View,61.7\n1230,2,13,Kaveri Nagar,69.6\n680,2,10,Lake View,41.1\n1180,2,24,Lake View,65.4\n1460,3,24,Mango Garden,81.7\n1330,3,4,Mango Garden,86.8\n1000,2,13,Mango Garden,56.3\n890,2,16,Kaveri Nagar,61.8\n1430,3,11,Kaveri Nagar,97.5\n1470,3,23,Kaveri Nagar,88.6\n1690,4,24,Kaveri Nagar,104.5\n600,1,18,Lake View,30.3\n1910,3,9,Lake View,116.3\n560,1,0,Mango Garden,37.3\n1880,4,11,Lake View,114.1\n720,2,8,Kaveri Nagar,51.4\n810,2,19,Mango Garden,38.0\n950,1,11,Kaveri Nagar,58.5\n1550,3,11,Mango Garden,89.1\n840,1,17,Station Road,38.4\n1890,4,13,Station Road,111.0\n1770,4,1,Lake View,122.0\n1220,2,21,Kaveri Nagar,69.0\n1640,3,3,Lake View,108.9\n1610,3,9,Station Road,97.2\n910,2,20,Kaveri Nagar,52.2\n1470,3,12,Kaveri Nagar,99.4\n1970,3,6,Lake View,123.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only train: 50.94\nthree features train: 31.38\narea only test: 69.78\nthree features test: 27.91\nmore features helped on new flats",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1820,4,3,Station Road,110.3\n1480,2,12,Kaveri Nagar,90.4\n1630,3,3,Lake View,101.1\n1250,2,24,Kaveri Nagar,65.4\n1490,3,6,Kaveri Nagar,100.2\n1460,3,5,Mango Garden,92.1\n910,2,0,Lake View,64.3\n1550,3,7,Kaveri Nagar,105.7\n840,2,10,Mango Garden,48.7\n700,2,2,Kaveri Nagar,56.3\n1240,2,1,Kaveri Nagar,74.9\n1390,3,13,Lake View,85.9\n1470,3,3,Station Road,92.3\n1270,3,16,Kaveri Nagar,85.4\n1270,2,8,Lake View,80.3\n1350,3,7,Lake View,83.9\n1970,4,0,Kaveri Nagar,128.4\n1350,3,13,Lake View,87.6\n1820,3,21,Station Road,99.6\n1550,3,1,Station Road,92.6\n840,2,10,Kaveri Nagar,53.8\n1250,2,24,Station Road,64.9\n1800,3,11,Station Road,99.1\n680,2,16,Mango Garden,35.6\n1010,2,0,Lake View,66.2\n1680,3,9,Mango Garden,97.9\n1900,4,5,Lake View,121.4\n1360,3,19,Kaveri Nagar,89.2\n1450,3,15,Lake View,87.4\n710,1,14,Kaveri Nagar,44.2\n1500,3,15,Mango Garden,91.3\n1250,2,6,Station Road,70.9\n1130,3,16,Kaveri Nagar,65.4\n840,2,13,Station Road,43.6\n1760,4,15,Kaveri Nagar,112.3\n1360,3,6,Kaveri Nagar,98.2\n1050,2,23,Mango Garden,50.7\n1450,3,20,Mango Garden,77.5\n780,1,25,Kaveri Nagar,49.1\n1860,4,0,Kaveri Nagar,126.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only train: 37.03\nthree features train: 34.14\narea only test: 56.87\nthree features test: 44.24\nmore features helped on new flats",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,21,Lake View,72.0\n990,2,9,Lake View,66.4\n850,1,8,Kaveri Nagar,55.0\n760,1,1,Lake View,44.2\n970,2,13,Lake View,56.6\n760,1,17,Kaveri Nagar,47.0\n1430,3,20,Kaveri Nagar,83.0\n1350,3,19,Mango Garden,80.8\n1680,3,8,Kaveri Nagar,116.1\n1750,4,1,Station Road,104.3\n1760,4,15,Lake View,106.4\n570,1,14,Lake View,36.3\n1070,2,15,Lake View,63.7\n1810,3,2,Station Road,107.2\n670,2,25,Kaveri Nagar,41.2\n1240,3,6,Kaveri Nagar,89.5\n1800,3,3,Kaveri Nagar,118.0\n1660,3,15,Station Road,89.3\n720,1,15,Station Road,32.7\n1300,3,25,Mango Garden,67.0\n1560,3,22,Kaveri Nagar,98.6\n1300,2,3,Lake View,85.0\n700,1,18,Kaveri Nagar,42.8\n1450,3,16,Station Road,73.4\n1350,2,17,Kaveri Nagar,79.2\n1740,4,7,Lake View,110.8\n1730,3,25,Kaveri Nagar,106.4\n1480,3,4,Station Road,84.3\n590,1,12,Lake View,38.2\n1070,2,14,Mango Garden,61.7\n830,2,18,Mango Garden,49.4\n1560,3,7,Station Road,91.2\n1350,3,23,Kaveri Nagar,82.3\n860,1,18,Mango Garden,42.6\n1760,4,8,Station Road,102.1\n720,1,12,Kaveri Nagar,50.6\n1670,3,17,Kaveri Nagar,102.0\n1570,3,20,Mango Garden,86.7\n1910,4,0,Lake View,125.9\n780,1,13,Kaveri Nagar,51.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only train: 55.04\nthree features train: 39.76\narea only test: 53.42\nthree features test: 56.02\nmore features did not help",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,21,Mango Garden,92.3\n1390,3,12,Station Road,81.7\n1520,3,5,Lake View,98.5\n1480,3,24,Station Road,79.5\n790,2,0,Station Road,53.5\n850,2,17,Station Road,39.7\n1420,2,2,Mango Garden,91.7\n1860,4,4,Mango Garden,113.1\n1600,3,23,Station Road,83.0\n1650,3,25,Kaveri Nagar,99.1\n1830,4,2,Kaveri Nagar,118.7\n1150,2,12,Station Road,59.5\n1770,3,18,Lake View,101.6\n1950,3,12,Station Road,107.1\n1850,4,21,Mango Garden,105.9\n1470,2,17,Kaveri Nagar,87.1\n560,1,1,Kaveri Nagar,46.7\n1320,2,0,Mango Garden,79.8\n1870,3,21,Lake View,106.4\n1020,2,0,Station Road,58.6\n1170,2,6,Station Road,66.8\n1260,3,22,Lake View,80.3\n1600,3,21,Station Road,84.9\n1430,3,1,Station Road,85.2\n700,1,15,Kaveri Nagar,47.3\n830,2,10,Mango Garden,45.9\n1510,3,3,Lake View,103.7\n730,1,18,Lake View,44.5\n1180,2,13,Lake View,73.1\n1160,2,4,Station Road,59.0\n620,2,0,Mango Garden,41.0\n1670,4,5,Kaveri Nagar,119.2\n650,1,15,Lake View,39.6\n740,2,9,Lake View,48.7\n1820,4,2,Station Road,111.2\n1010,2,24,Lake View,57.6\n950,2,16,Lake View,68.1\n1830,3,17,Lake View,106.8\n950,2,14,Kaveri Nagar,64.8\n1580,3,8,Mango Garden,102.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only train: 43.17\nthree features train: 29.19\narea only test: 48.87\nthree features test: 24.61\nmore features helped on new flats",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,3,Station Road,54.2\n1810,4,18,Lake View,108.8\n830,2,1,Kaveri Nagar,57.0\n1310,3,10,Mango Garden,76.2\n670,1,9,Mango Garden,31.5\n960,2,24,Lake View,60.9\n1720,3,2,Lake View,105.3\n1820,3,2,Kaveri Nagar,121.2\n1340,2,14,Station Road,70.6\n1920,4,6,Mango Garden,120.3\n1520,3,7,Mango Garden,91.9\n1170,3,12,Station Road,60.6\n1160,2,6,Station Road,74.2\n1330,2,22,Kaveri Nagar,79.7\n1240,2,21,Kaveri Nagar,69.4\n1820,3,7,Kaveri Nagar,116.2\n1510,3,20,Lake View,81.9\n1130,3,13,Mango Garden,74.6\n940,2,12,Kaveri Nagar,60.0\n1720,4,10,Mango Garden,104.8\n1400,3,10,Lake View,90.8\n1500,3,25,Lake View,87.4\n1620,3,22,Mango Garden,90.3\n790,2,9,Station Road,41.7\n1420,3,8,Kaveri Nagar,88.3\n660,1,7,Lake View,46.5\n1760,4,2,Mango Garden,116.7\n600,1,11,Lake View,32.0\n1920,3,18,Lake View,114.5\n1350,3,4,Kaveri Nagar,96.4\n740,1,3,Kaveri Nagar,49.2\n1500,3,8,Lake View,94.4\n1370,3,23,Station Road,70.5\n1810,4,2,Lake View,121.8\n1150,2,9,Lake View,73.8\n1310,3,4,Station Road,80.4\n760,1,8,Lake View,40.7\n970,2,9,Kaveri Nagar,65.7\n1040,2,2,Mango Garden,58.4\n1250,3,2,Lake View,87.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area only train: 72.77\nthree features train: 28.08\narea only test: 70.84\nthree features test: 39.41\nmore features helped on new flats",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,2,13,Lake View,67.4\n1050,2,8,Mango Garden,75.4\n1990,4,17,Station Road,112.5\n1980,4,13,Mango Garden,115.8\n1480,3,21,Station Road,69.4\n750,2,0,Lake View,54.2\n1000,2,14,Lake View,58.7\n1850,3,1,Station Road,103.0\n1260,2,16,Station Road,64.3\n1110,2,1,Lake View,72.3\n1230,2,19,Station Road,65.2\n660,1,22,Lake View,36.7\n680,1,8,Kaveri Nagar,48.7\n970,1,15,Mango Garden,47.7\n610,1,2,Station Road,30.1\n1200,3,15,Lake View,81.0\n830,2,1,Kaveri Nagar,56.7\n1010,2,1,Lake View,70.4\n1510,3,1,Mango Garden,98.9\n1990,4,11,Kaveri Nagar,128.5\n1500,3,2,Kaveri Nagar,94.2\n990,2,3,Lake View,68.3\n1650,3,1,Mango Garden,110.5\n1400,3,2,Kaveri Nagar,98.6\n1150,2,9,Kaveri Nagar,73.3\n660,1,19,Mango Garden,22.9\n1840,4,8,Lake View,116.4\n1970,4,5,Mango Garden,123.5\n1870,4,15,Mango Garden,111.7\n1430,3,13,Lake View,91.6\n660,1,17,Mango Garden,32.6\n860,2,1,Lake View,58.7\n1900,4,4,Station Road,116.7\n640,2,25,Lake View,38.3\n1640,3,19,Station Road,90.7\n1590,3,3,Lake View,105.6\n870,1,7,Kaveri Nagar,57.3\n1610,3,8,Station Road,95.7\n1190,2,14,Station Road,59.6\n1030,2,8,Station Road,59.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The model with only the area cannot know that old flats are cheaper, so it is off even on its own training rows (higher bias): area only train: 47.23, three features train: 20.59, area only test: 47.62, three features test: 30.37. More features helped on new flats."
+    },
+    {
+     "test": 1,
+     "why": "The model with only the area cannot know that old flats are cheaper, so it is off even on its own training rows (higher bias): area only train: 50.94, three features train: 31.38, area only test: 69.78, three features test: 27.91. More features helped on new flats."
+    },
+    {
+     "test": 2,
+     "why": "The model with only the area cannot know that old flats are cheaper, so it is off even on its own training rows (higher bias): area only train: 37.03, three features train: 34.14, area only test: 56.87, three features test: 44.24. More features helped on new flats."
+    }
+   ],
+   "hints": {
+    "idea": "A model missing useful information is too simple in its own way: high bias, visible as a high training error.",
+    "approach": "Split once with all three columns. For the area-only model use X_train[[\"area_sqft\"]] and X_test[[\"area_sqft\"]], so both models see the same rows.",
+    "outline": "split; for cols in ([\"area_sqft\"], all three): model = LinearRegression().fit(X_train[cols], y_train); train and test MSE; print four lines; compare the two test MSEs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X with three columns, y the price; split once.",
+     "Fit LinearRegression on X_train[[\"area_sqft\"]] and work out its train and test MSE.",
+     "Fit LinearRegression on all three columns and work out its train and test MSE.",
+     "Print the four errors in the order asked.",
+     "Print whether the three features lowered the test MSE."
+    ],
+    "why": "Better features are one cure for bias: the age and bedrooms explain part of the price the area alone cannot. The test MSE shows whether the extra columns also help on new flats."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n\nerrors = {}\nfor name, cols in [(\"area only\", [\"area_sqft\"]), (\"three features\", [\"area_sqft\", \"bedrooms\", \"age_years\"])]:\n    model = LinearRegression().fit(X_train[cols], y_train)\n    errors[name] = (np.mean((model.predict(X_train[cols]) - y_train) ** 2), np.mean((model.predict(X_test[cols]) - y_test) ** 2))\nprint(f\"area only train: {errors['area only'][0]:.2f}\")\nprint(f\"three features train: {errors['three features'][0]:.2f}\")\nprint(f\"area only test: {errors['area only'][1]:.2f}\")\nprint(f\"three features test: {errors['three features'][1]:.2f}\")\nif errors[\"three features\"][1] < errors[\"area only\"][1]:\n    print(\"more features helped on new flats\")\nelse:\n    print(\"more features did not help\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\n# fit with the area only and with three features; print the four errors and the verdict\n"
+   },
+   "mistake": {
+    "text": "Splitting separately for the two models.",
+    "why": "Then the models are scored on different flats. Split once and pick the columns from the same parts."
+   }
+  },
+  {
+   "id": "ml-1-6-q9",
+   "display": "1.6.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Find the balance",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = flats[\"price_lakh\"].\nFor each max_depth from 1 to 8: for seed 0 to 4, split with train_test_split(X, y, test_size=0.3, random_state=seed), fit DecisionTreeRegressor(max_depth=depth, random_state=0) on the training rows, and work out its train MSE and test MSE (np.mean((pred - y) ** 2)). Average each over the five seeds.\nPick the depth with the lowest average test MSE (on a tie, the smaller depth). Print three lines with the numbers to exactly 2 decimals: best depth: <d>, average train MSE: <mse> and average test MSE: <mse> (both for that depth). Then print one more line: the depth 1 verdict, high bias if depth 1's average train MSE is more than twice the best depth's average test MSE, else not high bias.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n630,1,11,Station Road,29.1\n830,1,16,Lake View,54.6\n1340,3,5,Lake View,89.5\n1980,4,22,Station Road,107.3\n1680,4,11,Station Road,98.1\n1330,3,1,Mango Garden,87.9\n790,1,19,Kaveri Nagar,47.6\n970,2,14,Kaveri Nagar,54.9\n1510,3,21,Station Road,82.7\n790,2,1,Station Road,40.5\n800,1,17,Lake View,40.9\n1350,3,24,Lake View,80.5\n1070,2,14,Station Road,53.0\n1510,3,12,Mango Garden,94.2\n550,1,23,Lake View,29.6\n1220,2,12,Mango Garden,67.2\n1630,3,7,Kaveri Nagar,111.2\n1850,4,13,Lake View,106.3\n770,1,8,Kaveri Nagar,48.7\n870,2,16,Kaveri Nagar,60.5\n1200,2,4,Station Road,67.2\n970,2,12,Station Road,52.3\n1020,2,23,Mango Garden,52.8\n1590,3,1,Mango Garden,100.2\n1750,3,13,Station Road,96.1\n1110,2,3,Lake View,74.7\n1290,2,11,Mango Garden,72.4\n1010,2,2,Station Road,62.9\n1190,3,25,Lake View,63.3\n1220,2,21,Station Road,63.6\n1230,3,22,Mango Garden,70.5\n1140,2,0,Station Road,73.7\n690,2,16,Mango Garden,39.1\n830,2,16,Station Road,42.4\n1370,3,8,Lake View,90.9\n1770,3,6,Kaveri Nagar,120.9\n1090,2,9,Mango Garden,69.6\n1690,4,9,Kaveri Nagar,115.3\n1410,3,18,Kaveri Nagar,88.2\n570,1,3,Kaveri Nagar,46.8\n720,2,21,Station Road,35.2\n1810,4,5,Station Road,111.5\n670,2,2,Lake View,48.9\n1550,3,19,Station Road,84.8\n1250,2,2,Mango Garden,82.6\n1330,2,0,Station Road,76.4\n1580,3,23,Station Road,87.7\n1010,2,24,Mango Garden,56.0\n880,1,17,Lake View,49.1\n710,1,16,Kaveri Nagar,42.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "best depth: 3\naverage train MSE: 20.90\naverage test MSE: 78.28\nhigh bias",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n630,1,11,Station Road,29.1\n830,1,16,Lake View,54.6\n1340,3,5,Lake View,89.5\n1980,4,22,Station Road,107.3\n1680,4,11,Station Road,98.1\n1330,3,1,Mango Garden,87.9\n790,1,19,Kaveri Nagar,47.6\n970,2,14,Kaveri Nagar,54.9\n1510,3,21,Station Road,82.7\n790,2,1,Station Road,40.5\n800,1,17,Lake View,40.9\n1350,3,24,Lake View,80.5\n1070,2,14,Station Road,53.0\n1510,3,12,Mango Garden,94.2\n550,1,23,Lake View,29.6\n1220,2,12,Mango Garden,67.2\n1630,3,7,Kaveri Nagar,111.2\n1850,4,13,Lake View,106.3\n770,1,8,Kaveri Nagar,48.7\n870,2,16,Kaveri Nagar,60.5\n1200,2,4,Station Road,67.2\n970,2,12,Station Road,52.3\n1020,2,23,Mango Garden,52.8\n1590,3,1,Mango Garden,100.2\n1750,3,13,Station Road,96.1\n1110,2,3,Lake View,74.7\n1290,2,11,Mango Garden,72.4\n1010,2,2,Station Road,62.9\n1190,3,25,Lake View,63.3\n1220,2,21,Station Road,63.6\n1230,3,22,Mango Garden,70.5\n1140,2,0,Station Road,73.7\n690,2,16,Mango Garden,39.1\n830,2,16,Station Road,42.4\n1370,3,8,Lake View,90.9\n1770,3,6,Kaveri Nagar,120.9\n1090,2,9,Mango Garden,69.6\n1690,4,9,Kaveri Nagar,115.3\n1410,3,18,Kaveri Nagar,88.2\n570,1,3,Kaveri Nagar,46.8\n720,2,21,Station Road,35.2\n1810,4,5,Station Road,111.5\n670,2,2,Lake View,48.9\n1550,3,19,Station Road,84.8\n1250,2,2,Mango Garden,82.6\n1330,2,0,Station Road,76.4\n1580,3,23,Station Road,87.7\n1010,2,24,Mango Garden,56.0\n880,1,17,Lake View,49.1\n710,1,16,Kaveri Nagar,42.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 6\naverage train MSE: 0.70\naverage test MSE: 64.41\nhigh bias",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,3,Station Road,68.0\n760,2,24,Station Road,37.8\n780,2,16,Station Road,39.2\n660,1,13,Station Road,33.7\n1230,2,23,Lake View,65.2\n820,2,1,Station Road,52.8\n920,2,2,Mango Garden,58.3\n1660,3,18,Lake View,101.2\n1040,2,21,Station Road,53.1\n1930,3,11,Lake View,118.7\n1610,3,20,Kaveri Nagar,101.9\n1320,3,6,Station Road,81.5\n1570,3,6,Kaveri Nagar,104.4\n1000,2,2,Mango Garden,61.4\n1570,3,1,Kaveri Nagar,96.8\n1160,2,5,Kaveri Nagar,78.1\n810,1,0,Kaveri Nagar,56.8\n710,1,13,Mango Garden,33.0\n1680,3,18,Lake View,105.8\n1950,4,23,Station Road,111.0\n1010,2,5,Lake View,66.2\n720,1,8,Kaveri Nagar,48.4\n1490,3,18,Lake View,88.5\n590,1,12,Mango Garden,29.3\n810,2,12,Lake View,52.7\n1200,2,1,Mango Garden,81.0\n770,1,8,Station Road,39.0\n1030,2,25,Mango Garden,58.0\n1960,4,17,Station Road,107.4\n740,2,5,Mango Garden,44.0\n850,1,17,Kaveri Nagar,52.7\n780,1,10,Mango Garden,37.2\n590,1,23,Lake View,32.6\n1510,3,1,Lake View,98.1\n810,1,20,Lake View,47.4\n1540,3,4,Lake View,103.3\n1030,2,0,Kaveri Nagar,66.4\n800,1,13,Mango Garden,41.1\n1190,2,12,Kaveri Nagar,72.4\n2000,4,15,Kaveri Nagar,125.7\n1210,2,7,Station Road,70.3\n1580,3,10,Mango Garden,103.4\n1590,3,14,Station Road,88.4\n1150,2,17,Kaveri Nagar,70.2\n1270,2,2,Mango Garden,77.4\n1970,4,22,Mango Garden,110.7\n950,2,0,Kaveri Nagar,67.8\n1030,2,12,Kaveri Nagar,64.9\n640,1,4,Mango Garden,32.2\n720,2,20,Mango Garden,37.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 4\naverage train MSE: 12.47\naverage test MSE: 81.14\nhigh bias",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,2,Mango Garden,50.1\n1540,3,7,Mango Garden,93.6\n1220,2,24,Lake View,66.0\n1140,2,23,Station Road,53.2\n620,2,3,Station Road,41.2\n1040,2,21,Lake View,62.4\n890,2,7,Lake View,57.7\n1200,2,11,Lake View,68.8\n630,1,23,Station Road,24.0\n1800,4,15,Mango Garden,105.0\n1670,3,24,Lake View,90.2\n1410,3,2,Lake View,88.3\n1070,2,22,Lake View,65.8\n570,1,24,Mango Garden,21.8\n620,1,24,Kaveri Nagar,26.6\n1030,2,0,Station Road,62.9\n560,1,14,Station Road,18.2\n1970,4,8,Kaveri Nagar,131.7\n1800,4,22,Station Road,100.7\n1300,2,4,Station Road,77.4\n1650,3,19,Station Road,87.4\n850,2,20,Lake View,47.9\n640,1,1,Station Road,31.9\n1340,2,15,Lake View,72.8\n870,2,4,Mango Garden,61.6\n1810,3,15,Station Road,100.7\n1540,3,5,Station Road,92.1\n1350,2,11,Lake View,82.3\n1780,3,11,Lake View,104.3\n980,2,10,Station Road,52.5\n770,2,13,Station Road,42.3\n720,2,13,Lake View,45.4\n1090,2,10,Station Road,60.4\n1900,4,5,Lake View,128.9\n1140,2,0,Station Road,69.5\n870,2,8,Lake View,59.9\n1620,3,12,Kaveri Nagar,103.8\n1830,4,10,Station Road,103.0\n1040,2,11,Kaveri Nagar,69.1\n1470,3,8,Kaveri Nagar,101.3\n1830,4,18,Lake View,106.6\n1660,3,19,Station Road,93.4\n1010,2,8,Lake View,61.2\n1510,3,10,Station Road,85.5\n940,2,3,Kaveri Nagar,66.2\n970,2,9,Station Road,52.3\n1550,3,3,Lake View,99.8\n2000,4,16,Kaveri Nagar,125.9\n570,1,3,Mango Garden,34.8\n1780,4,12,Station Road,96.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 4\naverage train MSE: 7.43\naverage test MSE: 73.44\nhigh bias",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,3,0,Kaveri Nagar,94.2\n1460,3,20,Lake View,88.7\n1380,3,7,Lake View,82.0\n780,1,5,Station Road,43.4\n610,1,21,Station Road,20.9\n1540,3,8,Kaveri Nagar,100.6\n610,1,11,Lake View,36.1\n1800,4,1,Station Road,113.0\n900,2,25,Lake View,55.3\n950,2,24,Kaveri Nagar,60.1\n1940,3,7,Mango Garden,110.4\n620,1,18,Station Road,29.5\n1650,3,8,Mango Garden,95.6\n1910,4,15,Lake View,118.3\n1080,2,2,Station Road,56.5\n590,1,14,Kaveri Nagar,39.7\n1350,2,14,Kaveri Nagar,82.0\n1100,2,16,Mango Garden,63.5\n1410,3,5,Lake View,96.7\n1790,4,13,Lake View,113.9\n990,2,3,Mango Garden,58.2\n1100,2,1,Kaveri Nagar,75.9\n830,2,18,Lake View,53.4\n1970,4,1,Station Road,123.1\n1300,3,20,Mango Garden,67.1\n1220,3,11,Station Road,67.3\n690,1,18,Mango Garden,37.2\n1880,3,15,Mango Garden,105.8\n760,1,3,Station Road,40.3\n900,2,12,Mango Garden,51.7\n1830,4,7,Station Road,111.6\n1140,2,15,Lake View,62.0\n870,2,13,Lake View,49.1\n820,1,4,Mango Garden,41.3\n980,2,24,Station Road,48.7\n1260,2,11,Lake View,73.1\n1530,3,7,Lake View,94.4\n1940,4,1,Lake View,127.2\n900,2,22,Mango Garden,45.9\n1260,2,2,Lake View,77.1\n1980,4,8,Mango Garden,116.1\n1590,3,6,Mango Garden,93.2\n1490,3,9,Kaveri Nagar,104.7\n950,2,22,Kaveri Nagar,49.7\n1110,2,17,Station Road,56.8\n760,1,14,Mango Garden,40.7\n830,1,1,Mango Garden,50.9\n1750,4,17,Station Road,100.2\n930,2,11,Kaveri Nagar,56.9\n1910,3,20,Mango Garden,110.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 4\naverage train MSE: 6.78\naverage test MSE: 59.35\nhigh bias",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1250,2,16,Kaveri Nagar,77.1\n1100,2,0,Kaveri Nagar,78.8\n1370,3,21,Station Road,72.6\n1040,2,11,Lake View,61.6\n1600,3,2,Lake View,99.4\n570,1,19,Kaveri Nagar,28.3\n1750,4,13,Mango Garden,106.0\n1390,3,9,Kaveri Nagar,90.8\n1210,3,7,Lake View,85.4\n960,2,5,Station Road,55.8\n1430,3,4,Station Road,89.1\n1420,2,24,Mango Garden,84.0\n1720,3,11,Kaveri Nagar,107.9\n1760,3,0,Station Road,100.0\n1520,3,5,Mango Garden,94.7\n1150,2,22,Kaveri Nagar,67.3\n1090,2,7,Lake View,68.3\n1020,2,8,Station Road,59.0\n1560,3,10,Mango Garden,93.7\n1180,2,17,Mango Garden,68.3\n1130,2,13,Station Road,59.8\n650,2,7,Mango Garden,40.6\n1260,2,2,Kaveri Nagar,82.0\n1560,3,13,Station Road,84.1\n730,1,11,Mango Garden,37.1\n1800,4,12,Mango Garden,111.3\n1320,2,10,Kaveri Nagar,79.1\n1130,2,23,Lake View,58.6\n1100,2,6,Station Road,54.8\n1400,3,10,Station Road,81.4\n1270,3,4,Lake View,87.3\n760,2,10,Mango Garden,45.7\n950,1,22,Mango Garden,55.4\n930,2,19,Mango Garden,46.0\n650,1,23,Mango Garden,30.4\n590,1,10,Mango Garden,32.8\n1770,3,8,Station Road,99.2\n760,1,17,Kaveri Nagar,48.8\n1450,3,18,Kaveri Nagar,89.4\n1800,3,11,Kaveri Nagar,109.8\n1990,4,0,Station Road,118.7\n1490,3,3,Mango Garden,88.4\n830,2,12,Mango Garden,46.3\n1880,3,10,Kaveri Nagar,122.4\n900,2,7,Mango Garden,52.7\n830,2,18,Kaveri Nagar,53.5\n1660,3,17,Station Road,89.5\n1250,2,7,Lake View,84.3\n1770,3,18,Mango Garden,99.4\n1840,3,8,Kaveri Nagar,113.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best depth: 5\naverage train MSE: 3.71\naverage test MSE: 93.93\nhigh bias",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,22,Station Road,55.5\n1560,3,12,Lake View,98.5\n810,2,2,Lake View,58.4\n1100,2,20,Kaveri Nagar,69.9\n1700,4,18,Kaveri Nagar,111.0\n1660,3,6,Station Road,103.5\n1450,3,23,Kaveri Nagar,87.1\n1620,3,20,Station Road,90.5\n1200,2,7,Station Road,66.2\n1230,2,6,Mango Garden,70.7\n1100,2,6,Station Road,61.6\n560,1,6,Station Road,22.9\n550,1,20,Station Road,20.3\n1850,3,4,Station Road,113.1\n750,1,20,Mango Garden,42.6\n1670,3,10,Mango Garden,96.5\n1710,4,17,Kaveri Nagar,112.4\n1900,4,14,Lake View,113.8\n1110,2,7,Station Road,64.7\n680,1,22,Lake View,26.9\n900,2,13,Mango Garden,48.6\n570,1,6,Station Road,39.9\n750,2,5,Station Road,46.0\n600,2,10,Mango Garden,35.2\n1460,3,19,Mango Garden,81.4\n1960,4,13,Lake View,120.4\n1540,3,1,Kaveri Nagar,111.0\n1740,3,24,Mango Garden,95.5\n890,1,2,Lake View,58.8\n810,1,14,Mango Garden,44.4\n910,2,21,Station Road,46.8\n1930,4,22,Lake View,115.2\n1520,3,2,Mango Garden,90.8\n1740,3,25,Station Road,91.7\n1660,3,23,Kaveri Nagar,100.5\n570,1,9,Station Road,32.8\n1200,2,4,Lake View,76.1\n1560,3,9,Station Road,93.1\n780,1,21,Station Road,33.7\n580,1,1,Kaveri Nagar,42.6\n1370,3,22,Lake View,77.6\n1080,2,5,Station Road,63.2\n1970,4,12,Station Road,116.0\n1960,4,23,Station Road,105.9\n650,1,21,Station Road,28.2\n1250,2,16,Kaveri Nagar,76.1\n1360,3,17,Mango Garden,81.0\n860,2,14,Kaveri Nagar,53.2\n1940,4,15,Lake View,121.1\n1340,3,12,Lake View,87.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Averaging over five splits makes the comparison steadier than one split. best depth: 3, average train MSE: 20.90, average test MSE: 78.28. Depth 1 is far worse even on its training rows: high bias."
+    },
+    {
+     "test": 1,
+     "why": "Averaging over five splits makes the comparison steadier than one split. best depth: 6, average train MSE: 0.70, average test MSE: 64.41. Depth 1 is far worse even on its training rows: high bias."
+    },
+    {
+     "test": 2,
+     "why": "Averaging over five splits makes the comparison steadier than one split. best depth: 4, average train MSE: 12.47, average test MSE: 81.14. Depth 1 is far worse even on its training rows: high bias."
+    }
+   ],
+   "hints": {
+    "idea": "Too shallow has high bias, too deep has high variance: the lowest average test error marks the balance.",
+    "approach": "Two loops: depths outside, seeds inside. Keep the average train and test MSE per depth in a dictionary or list, then find the best.",
+    "outline": "results = {}; for depth in range(1, 9): tr, te = [], []; for seed in range(5): split, fit, append; results[depth] = (np.mean(tr), np.mean(te)); best = min(results, key=lambda d: results[d][1]); print; compare results[1][0] with 2 * results[best][1]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, make X and y.",
+     "For each depth 1 to 8, loop the seeds 0 to 4: split, fit, work out train and test MSE.",
+     "Store the two averages for that depth.",
+     "best = the depth with the lowest average test MSE; min over range keeps the smaller depth on a tie.",
+     "Print the best depth, its two averages, then the depth 1 verdict."
+    ],
+    "why": "Averaging over several splits lowers the luck in the test score, the variance of the score itself. Chapter 11 turns this idea into cross-validation."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n\nresults = {}\nfor depth in range(1, 9):\n    train_errors, test_errors = [], []\n    for seed in range(5):\n        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=seed)\n        tree = DecisionTreeRegressor(max_depth=depth, random_state=0).fit(X_train, y_train)\n        train_errors.append(np.mean((tree.predict(X_train) - y_train) ** 2))\n        test_errors.append(np.mean((tree.predict(X_test) - y_test) ** 2))\n    results[depth] = (np.mean(train_errors), np.mean(test_errors))\n\nbest = min(results, key=lambda d: results[d][1])\nprint(f\"best depth: {best}\")\nprint(f\"average train MSE: {results[best][0]:.2f}\")\nprint(f\"average test MSE: {results[best][1]:.2f}\")\nif results[1][0] > 2 * results[best][1]:\n    print(\"high bias\")\nelse:\n    print(\"not high bias\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeRegressor\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n\n# for each depth 1 to 8, average the train and test MSE over seeds 0 to 4\n"
+   },
+   "mistake": {
+    "text": "Using one split only.",
+    "why": "With 15 test flats, one lucky or unlucky split can change which depth wins. Averaging over several splits gives a steadier answer."
+   }
+  },
+  {
+   "id": "ml-1-6-q10",
+   "display": "1.6.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Bias and variance of a churn model",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan and churned (1 if the customer left Sitara Telecom, else 0). Sitara Telecom wants a churn model that is neither too simple nor too jumpy.\nUse X = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]] and y = churn[\"churned\"]. For each model, in this order: depth 1 (DecisionTreeClassifier(max_depth=1, random_state=0)), depth 3 (max_depth=3) and no limit (no max_depth): for seed 0 to 4, split with train_test_split(X, y, test_size=0.3, random_state=seed), fit on the training rows, and work out the train accuracy and the test accuracy (np.mean(pred == y)). Average each over the five seeds.\nPrint one line per model: <name>: train <acc> test <acc> gap <train minus test>, all with exactly 2 decimals. Then print highest bias: <the name with the lowest average train accuracy>, highest variance: <the name with the biggest gap> and best: <the name with the highest average test accuracy>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n72,929,39,0,postpaid,0\n1,1059,40,0,postpaid,1\n59,1109,58,0,postpaid,0\n2,809,49,1,postpaid,1\n68,619,27,0,prepaid,0\n31,399,30,2,prepaid,1\n29,719,48,0,prepaid,0\n60,989,33,0,prepaid,0\n43,1039,47,1,prepaid,1\n18,729,36,0,postpaid,0\n41,349,22,0,postpaid,0\n43,829,27,0,postpaid,0\n5,559,6,0,prepaid,1\n38,1079,43,1,postpaid,0\n43,1089,27,3,postpaid,0\n43,1119,38,1,prepaid,0\n17,1189,6,0,prepaid,1\n63,1179,30,1,prepaid,0\n12,319,12,2,postpaid,1\n40,719,37,0,prepaid,1\n31,909,28,1,postpaid,1\n9,459,58,2,postpaid,1\n71,839,36,2,prepaid,0\n48,289,59,0,postpaid,0\n51,399,41,1,prepaid,0\n47,389,8,0,prepaid,0\n3,389,5,1,prepaid,1\n38,809,27,1,postpaid,1\n42,619,39,2,postpaid,0\n21,169,45,0,prepaid,0\n44,399,56,0,postpaid,0\n56,979,15,0,prepaid,0\n50,1119,43,2,prepaid,1\n23,869,31,2,prepaid,1\n52,399,4,1,prepaid,0\n40,579,53,0,prepaid,0\n46,1079,36,0,prepaid,0\n59,939,60,0,postpaid,0\n3,569,1,2,postpaid,1\n23,379,5,0,postpaid,0\n2,609,43,0,prepaid,1\n72,749,19,0,prepaid,0\n23,519,30,0,postpaid,1\n36,789,1,1,prepaid,1\n5,1009,31,2,postpaid,1\n13,759,31,0,postpaid,1\n66,429,4,0,prepaid,0\n53,229,4,1,postpaid,0\n33,1019,55,2,postpaid,0\n68,639,5,0,postpaid,0\n59,569,5,1,prepaid,0\n62,339,45,2,postpaid,0\n9,839,38,0,postpaid,1\n62,799,36,0,postpaid,0\n3,1159,52,2,prepaid,1\n44,1189,52,0,prepaid,0\n26,469,58,1,prepaid,1\n54,189,48,0,prepaid,0\n38,689,12,2,prepaid,1\n63,199,42,0,prepaid,0\n32,369,28,1,prepaid,1\n30,889,54,1,postpaid,0\n70,889,40,2,postpaid,0\n60,529,28,0,postpaid,0\n63,739,54,0,postpaid,0\n67,1119,34,3,postpaid,0\n25,429,44,0,postpaid,1\n50,979,16,0,postpaid,0\n27,1019,45,0,prepaid,1\n34,619,5,0,prepaid,1\n44,769,24,0,postpaid,0\n9,689,31,2,prepaid,1\n56,1089,37,0,postpaid,0\n42,689,37,2,postpaid,0\n1,1169,17,1,postpaid,1\n68,569,17,0,prepaid,0\n2,1099,19,2,prepaid,0\n62,169,37,0,postpaid,0\n47,249,48,4,postpaid,1\n54,769,14,0,prepaid,0\n48,569,55,1,prepaid,0\n71,499,60,0,prepaid,0\n24,1149,27,1,prepaid,1\n1,1119,11,0,prepaid,1\n21,759,52,0,prepaid,1\n29,1069,41,0,postpaid,0\n61,219,51,0,prepaid,0\n25,599,20,0,postpaid,0\n20,1169,37,1,prepaid,0\n4,629,44,2,prepaid,1\n71,529,15,0,prepaid,0\n5,269,49,1,postpaid,1\n71,1149,49,1,postpaid,1\n2,159,17,1,prepaid,1\n55,249,54,3,prepaid,0\n68,949,30,3,postpaid,0\n48,1059,41,0,prepaid,1\n48,759,23,1,postpaid,1\n57,779,47,0,prepaid,1\n14,779,14,0,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "depth 1: train 0.81 test 0.72 gap 0.09\ndepth 3: train 0.88 test 0.69 gap 0.19\nno limit: train 1.00 test 0.70 gap 0.30\nhighest bias: depth 1\nhighest variance: no limit\nbest: depth 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n72,929,39,0,postpaid,0\n1,1059,40,0,postpaid,1\n59,1109,58,0,postpaid,0\n2,809,49,1,postpaid,1\n68,619,27,0,prepaid,0\n31,399,30,2,prepaid,1\n29,719,48,0,prepaid,0\n60,989,33,0,prepaid,0\n43,1039,47,1,prepaid,1\n18,729,36,0,postpaid,0\n41,349,22,0,postpaid,0\n43,829,27,0,postpaid,0\n5,559,6,0,prepaid,1\n38,1079,43,1,postpaid,0\n43,1089,27,3,postpaid,0\n43,1119,38,1,prepaid,0\n17,1189,6,0,prepaid,1\n63,1179,30,1,prepaid,0\n12,319,12,2,postpaid,1\n40,719,37,0,prepaid,1\n31,909,28,1,postpaid,1\n9,459,58,2,postpaid,1\n71,839,36,2,prepaid,0\n48,289,59,0,postpaid,0\n51,399,41,1,prepaid,0\n47,389,8,0,prepaid,0\n3,389,5,1,prepaid,1\n38,809,27,1,postpaid,1\n42,619,39,2,postpaid,0\n21,169,45,0,prepaid,0\n44,399,56,0,postpaid,0\n56,979,15,0,prepaid,0\n50,1119,43,2,prepaid,1\n23,869,31,2,prepaid,1\n52,399,4,1,prepaid,0\n40,579,53,0,prepaid,0\n46,1079,36,0,prepaid,0\n59,939,60,0,postpaid,0\n3,569,1,2,postpaid,1\n23,379,5,0,postpaid,0\n2,609,43,0,prepaid,1\n72,749,19,0,prepaid,0\n23,519,30,0,postpaid,1\n36,789,1,1,prepaid,1\n5,1009,31,2,postpaid,1\n13,759,31,0,postpaid,1\n66,429,4,0,prepaid,0\n53,229,4,1,postpaid,0\n33,1019,55,2,postpaid,0\n68,639,5,0,postpaid,0\n59,569,5,1,prepaid,0\n62,339,45,2,postpaid,0\n9,839,38,0,postpaid,1\n62,799,36,0,postpaid,0\n3,1159,52,2,prepaid,1\n44,1189,52,0,prepaid,0\n26,469,58,1,prepaid,1\n54,189,48,0,prepaid,0\n38,689,12,2,prepaid,1\n63,199,42,0,prepaid,0\n32,369,28,1,prepaid,1\n30,889,54,1,postpaid,0\n70,889,40,2,postpaid,0\n60,529,28,0,postpaid,0\n63,739,54,0,postpaid,0\n67,1119,34,3,postpaid,0\n25,429,44,0,postpaid,1\n50,979,16,0,postpaid,0\n27,1019,45,0,prepaid,1\n34,619,5,0,prepaid,1\n44,769,24,0,postpaid,0\n9,689,31,2,prepaid,1\n56,1089,37,0,postpaid,0\n42,689,37,2,postpaid,0\n1,1169,17,1,postpaid,1\n68,569,17,0,prepaid,0\n2,1099,19,2,prepaid,0\n62,169,37,0,postpaid,0\n47,249,48,4,postpaid,1\n54,769,14,0,prepaid,0\n48,569,55,1,prepaid,0\n71,499,60,0,prepaid,0\n24,1149,27,1,prepaid,1\n1,1119,11,0,prepaid,1\n21,759,52,0,prepaid,1\n29,1069,41,0,postpaid,0\n61,219,51,0,prepaid,0\n25,599,20,0,postpaid,0\n20,1169,37,1,prepaid,0\n4,629,44,2,prepaid,1\n71,529,15,0,prepaid,0\n5,269,49,1,postpaid,1\n71,1149,49,1,postpaid,1\n2,159,17,1,prepaid,1\n55,249,54,3,prepaid,0\n68,949,30,3,postpaid,0\n48,1059,41,0,prepaid,1\n48,759,23,1,postpaid,1\n57,779,47,0,prepaid,1\n14,779,14,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.68 test 0.53 gap 0.15\ndepth 3: train 0.82 test 0.69 gap 0.12\nno limit: train 1.00 test 0.61 gap 0.39\nhighest bias: depth 1\nhighest variance: no limit\nbest: depth 3",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n6,719,11,0,postpaid,0\n27,279,10,1,postpaid,1\n47,789,4,4,postpaid,1\n5,749,40,0,postpaid,0\n37,759,57,0,postpaid,0\n38,149,21,0,prepaid,1\n14,949,30,0,prepaid,1\n32,559,7,0,prepaid,0\n66,1169,12,0,prepaid,0\n51,609,19,0,postpaid,0\n22,519,46,1,prepaid,0\n42,689,25,1,postpaid,0\n12,959,46,2,prepaid,1\n27,1059,11,1,postpaid,0\n28,759,30,0,prepaid,0\n3,929,14,0,prepaid,1\n45,649,6,1,prepaid,1\n39,559,20,1,postpaid,0\n39,409,50,1,prepaid,0\n8,149,32,0,postpaid,0\n59,469,40,0,postpaid,0\n53,399,37,0,prepaid,1\n49,479,27,0,prepaid,0\n32,1029,53,0,prepaid,1\n18,919,25,0,prepaid,1\n42,539,30,0,postpaid,0\n72,329,21,1,prepaid,0\n6,249,6,0,prepaid,0\n61,1009,28,1,prepaid,0\n65,389,7,0,prepaid,0\n35,459,1,0,postpaid,0\n41,1159,17,1,prepaid,1\n46,479,15,1,prepaid,0\n7,609,33,0,prepaid,1\n65,149,25,3,prepaid,1\n52,549,44,1,prepaid,1\n27,969,27,1,prepaid,1\n58,1189,25,0,postpaid,0\n12,519,40,0,postpaid,0\n68,159,36,0,prepaid,0\n31,539,8,1,prepaid,1\n6,639,51,0,postpaid,1\n11,849,21,1,postpaid,1\n8,809,59,0,prepaid,1\n21,1109,9,3,postpaid,1\n2,179,41,1,prepaid,0\n56,589,39,3,prepaid,1\n30,859,11,0,postpaid,0\n67,669,51,2,prepaid,0\n16,809,2,1,postpaid,0\n67,1119,45,0,prepaid,0\n44,399,46,0,prepaid,0\n65,889,18,0,postpaid,0\n66,869,56,0,postpaid,0\n19,929,51,1,prepaid,0\n54,829,54,3,postpaid,1\n9,269,44,2,prepaid,0\n31,429,59,0,prepaid,1\n50,1049,32,1,postpaid,1\n11,709,3,2,prepaid,1\n2,1139,26,2,prepaid,1\n6,659,26,0,prepaid,0\n49,889,44,1,postpaid,0\n29,969,27,3,prepaid,1\n12,569,12,0,prepaid,1\n49,649,16,0,prepaid,0\n55,319,19,1,postpaid,0\n4,179,49,1,postpaid,1\n36,1079,49,1,prepaid,1\n16,949,3,0,prepaid,1\n52,679,32,4,postpaid,1\n59,1029,17,1,postpaid,0\n14,409,13,0,prepaid,0\n71,419,41,1,postpaid,0\n18,469,53,2,prepaid,1\n70,909,16,0,prepaid,0\n49,689,58,1,prepaid,0\n55,529,32,1,prepaid,0\n12,339,45,1,postpaid,0\n22,989,46,1,prepaid,1\n44,199,22,1,prepaid,0\n36,589,1,4,prepaid,1\n11,549,39,1,prepaid,0\n14,899,23,1,postpaid,1\n68,189,41,1,prepaid,0\n60,1109,1,0,prepaid,0\n4,919,38,2,prepaid,1\n6,649,6,2,postpaid,0\n58,279,47,2,prepaid,0\n65,899,4,0,postpaid,1\n18,1129,32,1,postpaid,1\n15,1199,55,0,postpaid,0\n71,1009,6,1,postpaid,0\n72,219,36,2,postpaid,0\n67,189,8,2,prepaid,0\n15,349,2,2,prepaid,1\n33,269,60,2,postpaid,1\n44,189,47,1,prepaid,1\n61,539,57,1,prepaid,1\n39,279,59,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.75 test 0.67 gap 0.08\ndepth 3: train 0.84 test 0.64 gap 0.20\nno limit: train 1.00 test 0.61 gap 0.39\nhighest bias: depth 1\nhighest variance: no limit\nbest: depth 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n51,839,17,1,prepaid,0\n43,599,11,1,prepaid,1\n10,809,10,0,postpaid,1\n67,199,51,0,prepaid,0\n31,919,41,1,prepaid,1\n33,369,26,0,postpaid,0\n63,249,2,1,prepaid,1\n30,1049,9,0,prepaid,1\n35,669,26,2,prepaid,1\n19,879,1,0,prepaid,1\n18,1149,54,0,prepaid,0\n11,1169,21,0,postpaid,0\n41,729,33,1,postpaid,1\n68,1089,4,1,postpaid,0\n20,239,13,3,prepaid,1\n28,1159,35,0,prepaid,1\n70,609,59,1,postpaid,0\n66,419,45,0,prepaid,0\n24,809,3,2,postpaid,1\n42,449,1,2,prepaid,1\n50,769,57,1,postpaid,0\n20,749,7,4,postpaid,1\n47,1179,21,1,prepaid,1\n57,1149,12,0,postpaid,0\n35,859,56,0,postpaid,0\n22,739,55,3,prepaid,1\n48,1139,38,0,prepaid,0\n58,939,38,0,prepaid,0\n25,539,3,0,postpaid,0\n58,899,5,0,prepaid,1\n6,859,24,1,prepaid,1\n58,249,35,0,prepaid,0\n19,869,14,1,prepaid,0\n49,799,8,3,prepaid,1\n2,539,24,0,postpaid,1\n15,979,57,0,prepaid,0\n62,1019,46,1,prepaid,0\n31,809,57,1,prepaid,1\n7,549,41,2,prepaid,1\n38,639,20,1,prepaid,1\n32,979,38,1,postpaid,1\n63,769,16,2,prepaid,1\n68,509,49,1,prepaid,0\n26,889,27,0,postpaid,0\n20,299,35,1,postpaid,1\n64,1129,16,1,postpaid,0\n69,779,40,2,prepaid,0\n19,1129,36,2,prepaid,1\n19,729,8,2,postpaid,1\n62,619,59,0,postpaid,0\n48,689,3,0,postpaid,0\n58,649,11,1,prepaid,1\n44,1129,42,0,prepaid,0\n52,1129,36,2,postpaid,1\n23,929,49,1,postpaid,1\n71,1199,52,1,postpaid,0\n9,479,26,1,postpaid,1\n43,1129,54,0,prepaid,1\n44,1079,12,0,postpaid,0\n69,769,21,1,prepaid,0\n31,829,52,0,postpaid,0\n53,999,26,0,postpaid,0\n63,539,43,0,prepaid,0\n54,1099,10,0,prepaid,0\n70,859,59,1,prepaid,0\n25,169,55,0,postpaid,0\n69,949,49,2,prepaid,0\n27,649,47,3,prepaid,1\n32,969,15,0,prepaid,1\n54,419,55,1,postpaid,0\n16,939,42,0,prepaid,1\n70,469,45,1,postpaid,0\n1,1189,15,2,postpaid,1\n24,1079,17,0,postpaid,0\n19,179,58,1,prepaid,1\n58,789,24,0,postpaid,0\n4,359,28,0,postpaid,1\n61,199,20,1,prepaid,0\n18,429,1,1,prepaid,1\n25,609,46,1,prepaid,0\n42,289,56,0,postpaid,0\n30,589,32,0,prepaid,1\n28,469,53,0,prepaid,0\n45,509,16,0,postpaid,0\n36,489,5,1,prepaid,0\n32,959,33,2,prepaid,1\n39,449,28,1,prepaid,1\n58,1109,53,0,prepaid,1\n21,1009,24,1,postpaid,1\n35,599,19,1,postpaid,0\n36,809,39,1,postpaid,0\n17,1129,26,1,postpaid,1\n22,829,46,1,prepaid,1\n59,839,54,1,postpaid,0\n67,349,15,0,prepaid,0\n64,449,14,1,postpaid,0\n34,169,30,1,prepaid,0\n21,699,32,0,postpaid,0\n7,1089,21,0,postpaid,1\n37,989,40,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.73 test 0.63 gap 0.10\ndepth 3: train 0.79 test 0.61 gap 0.19\nno limit: train 1.00 test 0.58 gap 0.42\nhighest bias: depth 1\nhighest variance: no limit\nbest: depth 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n55,1089,50,0,postpaid,0\n69,159,26,2,prepaid,0\n35,809,11,2,postpaid,1\n53,1059,17,0,prepaid,1\n47,649,10,0,postpaid,1\n51,199,21,2,prepaid,0\n41,699,58,0,postpaid,0\n72,1099,30,2,prepaid,1\n20,519,8,0,prepaid,0\n54,349,13,0,prepaid,0\n60,359,39,1,postpaid,0\n34,469,18,2,postpaid,1\n61,509,47,3,prepaid,0\n8,349,23,0,postpaid,1\n27,379,55,2,postpaid,1\n38,509,49,1,prepaid,1\n69,209,6,2,prepaid,0\n15,519,34,0,postpaid,0\n34,379,12,2,prepaid,1\n64,259,9,0,prepaid,0\n41,229,41,0,postpaid,1\n16,869,13,1,postpaid,0\n22,199,26,2,prepaid,1\n70,1079,12,0,postpaid,0\n11,889,37,0,prepaid,0\n70,339,3,1,prepaid,0\n42,379,12,1,postpaid,0\n61,379,14,1,postpaid,0\n2,639,43,0,prepaid,1\n41,539,41,2,prepaid,0\n31,1179,45,1,prepaid,1\n51,149,20,0,postpaid,0\n60,1169,48,0,prepaid,1\n39,859,24,0,postpaid,1\n33,789,4,1,prepaid,1\n64,439,4,0,postpaid,0\n61,569,54,1,postpaid,0\n25,469,16,2,prepaid,1\n1,589,39,0,prepaid,1\n55,1039,34,2,prepaid,1\n66,889,14,1,postpaid,0\n21,329,60,1,prepaid,1\n65,339,59,1,prepaid,0\n54,609,50,1,postpaid,1\n18,859,13,0,postpaid,1\n21,879,5,1,prepaid,0\n19,169,41,1,postpaid,0\n68,709,54,0,prepaid,0\n67,349,20,0,prepaid,0\n61,979,56,1,prepaid,0\n44,589,30,1,prepaid,0\n19,1189,47,1,prepaid,1\n66,679,16,2,postpaid,0\n40,969,13,0,prepaid,0\n22,499,12,1,prepaid,1\n54,919,21,0,postpaid,1\n10,1179,45,1,prepaid,0\n57,949,53,0,prepaid,1\n62,589,10,1,postpaid,0\n15,819,32,2,prepaid,1\n12,359,2,1,postpaid,1\n65,459,33,2,prepaid,0\n21,1109,30,0,prepaid,1\n3,739,52,1,prepaid,1\n58,169,7,1,prepaid,1\n63,829,2,2,prepaid,1\n65,909,47,1,postpaid,0\n16,1089,29,1,prepaid,1\n50,1059,60,0,prepaid,1\n16,909,28,1,prepaid,1\n17,1139,29,2,postpaid,1\n65,509,28,2,prepaid,0\n64,319,2,1,postpaid,0\n33,919,40,0,prepaid,0\n64,329,54,1,postpaid,0\n72,199,21,1,postpaid,0\n71,539,55,0,prepaid,0\n38,189,49,1,prepaid,1\n57,239,52,1,prepaid,0\n2,809,50,1,postpaid,0\n3,1059,22,0,postpaid,0\n38,1179,53,0,postpaid,0\n62,489,49,2,prepaid,0\n55,1189,58,1,postpaid,1\n60,969,58,0,postpaid,0\n42,429,48,1,prepaid,1\n5,849,32,0,postpaid,1\n47,749,22,1,prepaid,1\n39,669,13,1,prepaid,0\n12,709,18,2,prepaid,1\n40,1029,23,1,prepaid,1\n21,939,30,0,prepaid,1\n42,799,51,0,postpaid,1\n51,799,43,0,prepaid,0\n17,359,53,0,prepaid,0\n62,1089,12,0,prepaid,0\n10,709,21,0,postpaid,0\n30,409,50,0,postpaid,0\n66,409,43,1,postpaid,0\n41,519,21,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.71 test 0.64 gap 0.07\ndepth 3: train 0.79 test 0.63 gap 0.16\nno limit: train 1.00 test 0.57 gap 0.43\nhighest bias: depth 1\nhighest variance: no limit\nbest: depth 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n36,539,57,0,prepaid,1\n36,369,7,0,postpaid,0\n57,989,1,1,prepaid,1\n35,1079,5,0,postpaid,0\n35,869,8,1,postpaid,1\n37,219,30,2,prepaid,1\n18,1009,8,0,prepaid,0\n50,569,48,3,postpaid,1\n5,889,7,0,postpaid,0\n9,559,26,1,prepaid,1\n5,299,6,0,postpaid,1\n49,909,3,0,prepaid,0\n39,1119,7,0,prepaid,0\n33,269,49,0,prepaid,0\n57,1159,41,1,prepaid,1\n23,959,41,0,prepaid,0\n68,1079,34,1,postpaid,0\n12,919,28,0,postpaid,1\n34,369,32,0,postpaid,0\n40,559,15,1,postpaid,0\n6,1009,49,1,prepaid,1\n32,1159,23,0,prepaid,0\n49,299,15,2,prepaid,0\n13,419,25,0,postpaid,0\n51,989,40,1,prepaid,0\n39,1099,40,2,prepaid,1\n59,1179,33,1,prepaid,1\n62,469,59,1,prepaid,0\n39,229,13,0,postpaid,0\n35,989,27,1,postpaid,1\n62,519,8,2,prepaid,0\n19,579,41,2,prepaid,1\n32,389,48,1,prepaid,0\n46,719,23,2,prepaid,0\n2,1169,4,0,prepaid,1\n51,1049,28,1,prepaid,0\n4,1029,11,1,prepaid,1\n22,759,54,1,postpaid,0\n52,339,19,0,postpaid,0\n57,1079,50,1,prepaid,0\n24,279,29,1,postpaid,1\n66,829,7,2,prepaid,1\n72,1089,30,0,postpaid,0\n43,639,26,4,prepaid,0\n28,149,42,1,postpaid,0\n53,759,15,1,prepaid,0\n30,959,5,1,prepaid,1\n37,259,27,2,postpaid,1\n72,899,6,1,prepaid,0\n50,799,2,0,postpaid,1\n5,299,60,1,prepaid,1\n32,629,12,0,prepaid,1\n16,519,60,0,postpaid,0\n16,879,37,3,postpaid,1\n44,149,10,0,prepaid,0\n18,519,56,1,prepaid,1\n14,769,15,3,prepaid,1\n68,419,9,1,postpaid,0\n32,229,7,0,prepaid,1\n1,339,42,0,prepaid,1\n13,249,27,0,postpaid,1\n39,1029,12,1,postpaid,1\n40,799,47,0,prepaid,0\n2,859,27,1,prepaid,1\n48,909,45,1,postpaid,0\n12,489,58,2,prepaid,1\n24,749,24,0,postpaid,1\n41,249,3,0,prepaid,0\n72,949,14,1,prepaid,0\n2,459,37,0,postpaid,1\n27,729,50,0,prepaid,0\n20,699,36,0,prepaid,0\n35,329,29,1,postpaid,0\n55,669,47,2,postpaid,1\n26,599,29,2,prepaid,1\n53,909,48,1,prepaid,0\n30,719,27,1,prepaid,0\n10,759,27,1,prepaid,1\n8,1129,38,0,prepaid,1\n61,599,53,0,prepaid,0\n49,839,42,0,prepaid,1\n67,879,59,1,prepaid,0\n41,849,1,1,prepaid,0\n10,569,30,2,postpaid,1\n71,729,30,2,postpaid,1\n67,499,2,2,prepaid,0\n34,1019,14,1,postpaid,0\n42,329,15,1,prepaid,1\n49,979,54,2,postpaid,0\n51,709,21,0,prepaid,0\n21,839,60,0,prepaid,0\n57,259,52,0,postpaid,0\n62,849,53,0,postpaid,0\n46,549,29,1,prepaid,0\n65,1029,40,0,prepaid,0\n19,959,47,1,prepaid,0\n19,799,14,1,postpaid,0\n5,289,25,0,prepaid,0\n62,469,53,0,prepaid,0\n31,279,40,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.72 test 0.65 gap 0.06\ndepth 3: train 0.81 test 0.59 gap 0.22\nno limit: train 1.00 test 0.61 gap 0.39\nhighest bias: depth 1\nhighest variance: no limit\nbest: depth 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,719,49,2,postpaid,0\n43,1039,53,0,postpaid,0\n65,1189,40,1,postpaid,1\n32,479,8,0,postpaid,1\n10,1179,6,1,postpaid,1\n61,619,4,4,postpaid,1\n2,1019,39,1,postpaid,1\n10,309,50,3,prepaid,1\n16,639,60,1,prepaid,1\n28,519,53,1,prepaid,1\n71,359,34,1,prepaid,0\n7,559,46,0,postpaid,0\n69,1089,9,0,prepaid,0\n7,299,3,1,postpaid,1\n61,299,57,1,postpaid,0\n18,699,18,0,prepaid,1\n10,1029,4,0,postpaid,1\n47,339,21,0,postpaid,0\n63,1089,7,1,postpaid,0\n34,639,2,0,prepaid,0\n34,779,8,2,prepaid,1\n15,639,12,1,postpaid,0\n44,419,54,1,prepaid,0\n61,259,28,1,prepaid,1\n18,809,43,0,prepaid,0\n23,289,28,3,prepaid,1\n61,479,11,0,postpaid,0\n51,429,47,0,postpaid,0\n50,409,41,0,prepaid,0\n46,489,20,1,prepaid,1\n35,599,55,1,prepaid,0\n27,729,49,0,prepaid,0\n68,349,24,1,prepaid,0\n4,559,28,2,prepaid,1\n61,1039,39,0,prepaid,0\n24,699,29,1,prepaid,1\n36,1039,8,2,postpaid,1\n46,409,47,1,prepaid,0\n39,799,10,0,prepaid,0\n69,989,13,0,prepaid,0\n6,299,44,1,postpaid,0\n16,1149,18,0,prepaid,0\n13,1109,37,1,prepaid,1\n43,1059,38,0,prepaid,0\n15,1159,18,0,postpaid,0\n14,569,3,1,postpaid,0\n19,349,33,1,postpaid,0\n7,749,19,0,prepaid,1\n27,369,24,0,prepaid,0\n9,1039,16,3,prepaid,0\n56,279,43,0,postpaid,0\n8,1119,56,0,postpaid,0\n11,899,58,4,prepaid,1\n40,509,60,1,postpaid,0\n48,669,9,0,prepaid,1\n20,919,47,0,prepaid,1\n16,1169,59,0,postpaid,1\n24,759,50,1,postpaid,1\n3,559,29,3,postpaid,1\n68,499,35,0,postpaid,0\n70,1019,35,1,prepaid,1\n26,619,28,1,postpaid,0\n51,589,14,0,postpaid,0\n64,1169,35,1,prepaid,1\n27,869,52,1,prepaid,1\n3,789,25,1,postpaid,1\n44,499,53,0,prepaid,0\n47,639,46,2,postpaid,0\n33,389,3,0,prepaid,0\n3,389,40,1,prepaid,1\n42,419,48,1,postpaid,0\n70,1089,47,0,prepaid,0\n72,1019,12,2,postpaid,0\n6,419,14,0,prepaid,0\n67,1089,57,1,postpaid,1\n49,749,40,1,prepaid,1\n2,349,40,2,prepaid,1\n1,839,50,0,prepaid,1\n58,869,49,0,postpaid,0\n31,929,31,2,postpaid,1\n46,509,27,2,prepaid,1\n62,149,3,0,postpaid,0\n27,1059,52,0,prepaid,1\n15,689,40,2,postpaid,1\n49,849,19,1,postpaid,0\n46,1109,31,0,prepaid,0\n48,479,3,1,prepaid,0\n51,189,42,0,prepaid,0\n52,479,13,0,prepaid,0\n72,1079,33,2,postpaid,1\n61,1149,7,3,postpaid,0\n16,919,1,1,prepaid,1\n4,569,39,0,prepaid,1\n57,989,30,0,postpaid,0\n52,349,19,0,prepaid,0\n51,819,28,1,postpaid,1\n26,1199,8,2,prepaid,1\n36,909,22,1,prepaid,0\n20,559,31,1,prepaid,1\n58,269,40,0,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "depth 1: train 0.81 test 0.72 gap 0.09; depth 3: train 0.88 test 0.69 gap 0.19; no limit: train 1.00 test 0.70 gap 0.30. The one-question tree is the least able to fit (bias); the tree with no limit has the biggest gap (variance). best: depth 1."
+    },
+    {
+     "test": 1,
+     "why": "depth 1: train 0.68 test 0.53 gap 0.15; depth 3: train 0.82 test 0.69 gap 0.12; no limit: train 1.00 test 0.61 gap 0.39. The one-question tree is the least able to fit (bias); the tree with no limit has the biggest gap (variance). best: depth 3."
+    },
+    {
+     "test": 2,
+     "why": "depth 1: train 0.75 test 0.67 gap 0.08; depth 3: train 0.84 test 0.64 gap 0.20; no limit: train 1.00 test 0.61 gap 0.39. The one-question tree is the least able to fit (bias); the tree with no limit has the biggest gap (variance). best: depth 1."
+    }
+   ],
+   "hints": {
+    "idea": "Average train accuracy shows bias (low means too simple); the train-test gap shows variance; average test accuracy picks the model.",
+    "approach": "For each model, collect five train and five test accuracies; store name, mean train, mean test. Then use min and max with a key.",
+    "outline": "rows = []; for name, depth in [(\"depth 1\", 1), (\"depth 3\", 3), (\"no limit\", None)]: seeds loop; rows.append((name, tr, te)); print; min(rows, key=lambda r: r[1]); max(rows, key=lambda r: r[1] - r[2]); max(rows, key=lambda r: r[2])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv, make X and y.",
+     "For each of the three models, loop over seeds 0 to 4: split, fit, record train and test accuracy.",
+     "Average them and print the line with the gap.",
+     "highest bias: the lowest average train accuracy.",
+     "highest variance: the biggest gap; best: the highest average test accuracy."
+    ],
+    "why": "This is the bias-variance trade-off on real churn data: depth 1 underfits, no limit overfits, and the averages over several splits make the verdict trustworthy."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]]\ny = churn[\"churned\"]\n\nrows = []\nfor name, depth in [(\"depth 1\", 1), (\"depth 3\", 3), (\"no limit\", None)]:\n    train_acc, test_acc = [], []\n    for seed in range(5):\n        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=seed)\n        tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)\n        train_acc.append(np.mean(tree.predict(X_train) == y_train))\n        test_acc.append(np.mean(tree.predict(X_test) == y_test))\n    tr, te = np.mean(train_acc), np.mean(test_acc)\n    rows.append((name, tr, te))\n    print(f\"{name}: train {tr:.2f} test {te:.2f} gap {tr - te:.2f}\")\n\nprint(f\"highest bias: {min(rows, key=lambda r: r[1])[0]}\")\nprint(f\"highest variance: {max(rows, key=lambda r: r[1] - r[2])[0]}\")\nprint(f\"best: {max(rows, key=lambda r: r[2])[0]}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]]\ny = churn[\"churned\"]\n\n# average train and test accuracy over seeds 0 to 4 for each model, then the three verdicts\n"
+   },
+   "mistake": {
+    "text": "Calling the model with the lowest test accuracy the one with the highest variance.",
+    "why": "Low test accuracy can come from bias too. Variance shows as the gap between train and test."
+   }
+  },
+  {
+   "id": "ml-1-6-q11",
+   "display": "Assignment 1.6",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Diagnose every depth",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the person did not pay back, else 0). A lending app must pick how deep its loan tree may grow.\nUse X = loans[[\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = loans[\"defaulted\"]. For each max_depth from 1 to 6: for seed 0 to 4, split with train_test_split(X, y, test_size=0.3, random_state=seed), fit DecisionTreeClassifier(max_depth=depth, random_state=0) on the training rows, and work out train and test accuracy (np.mean(pred == y)). Average each over the five seeds.\nPrint one line per depth: depth <d>: train <acc> test <acc> <verdict>, accuracies with exactly 2 decimals. The verdict is high bias if the average train accuracy is below 0.75; otherwise high variance if the average train accuracy is more than 0.15 above the average test accuracy; otherwise balanced.\nThen print best depth: <the depth with the highest average test accuracy> (on a tie, the smaller depth).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,11.5,15.6,629,24,1\n39,10.3,22.5,812,18,1\n54,18.8,25.5,633,21,1\n42,20.8,25.7,819,11,0\n39,15.6,25.7,832,18,0\n26,10.6,7.3,561,5,1\n24,16.9,1.8,813,3,0\n39,24.5,17.0,588,10,1\n27,13.7,29.7,724,6,1\n36,16.5,6.6,707,15,0\n51,16.3,28.9,733,18,1\n28,22.4,1.9,739,7,0\n30,10.9,5.1,834,9,1\n22,10.5,8.9,721,1,0\n26,10.7,18.4,594,5,1\n24,21.4,9.5,764,3,0\n44,24.1,18.4,696,1,0\n23,10.5,18.1,789,2,1\n38,14.3,20.2,711,5,0\n46,18.2,19.2,790,22,0\n23,19.3,9.1,552,2,1\n49,21.9,11.6,714,9,1\n45,8.0,24.7,753,2,1\n33,10.5,26.2,694,12,1\n57,10.1,28.4,636,28,1\n35,22.8,8.1,754,14,0\n35,21.6,19.6,673,5,1\n51,21.5,3.3,793,28,0\n39,22.2,10.1,671,6,0\n33,15.6,27.3,817,12,0\n30,12.6,24.4,704,9,1\n52,3.9,17.4,683,3,1\n40,22.7,18.0,842,19,0\n42,6.7,2.6,714,21,1\n34,16.2,23.2,681,6,0\n48,22.6,12.7,712,5,0\n26,4.8,18.8,566,5,1\n38,6.9,21.6,647,0,1\n38,13.3,24.0,839,17,0\n27,17.7,14.4,734,5,0\n38,22.5,15.0,813,9,0\n25,19.1,15.2,790,0,0\n36,23.7,4.2,667,14,1\n49,12.7,23.0,644,20,1\n24,8.5,2.4,767,3,0\n23,7.2,15.1,699,2,0\n40,3.9,20.7,631,19,1\n34,7.0,12.3,654,4,1\n36,11.3,4.1,667,15,0\n37,10.0,16.1,645,10,1\n31,16.3,10.4,731,4,1\n28,7.7,3.2,600,7,0\n54,8.1,7.2,667,26,0\n27,11.1,21.1,776,0,0\n57,3.5,5.5,755,29,1\n54,12.1,13.9,796,22,0\n23,9.9,22.1,797,2,1\n39,3.6,23.8,672,18,1\n43,15.7,29.6,774,2,0\n28,14.4,25.4,822,7,0\n25,4.5,7.0,653,4,0\n23,17.9,8.6,843,2,0\n34,15.7,8.3,636,2,0\n37,4.1,12.0,558,10,1\n37,24.4,26.8,694,12,0\n36,8.4,25.1,554,15,1\n41,12.5,2.5,712,20,0\n58,8.3,27.2,681,11,1\n41,13.7,23.6,673,20,0\n45,11.6,16.9,806,2,0\n47,4.8,5.3,813,2,0\n35,3.5,1.9,608,14,1\n35,24.9,9.1,794,4,0\n22,11.4,20.3,840,1,1\n46,14.9,2.9,595,25,0\n24,12.8,17.8,711,3,0\n28,4.6,20.7,723,7,1\n36,22.2,19.0,761,5,0\n44,11.1,7.8,675,23,1\n40,13.9,11.2,840,19,0\n42,10.9,5.5,580,7,1\n28,9.3,14.2,755,7,1\n29,19.9,7.4,831,2,0\n58,23.3,14.4,588,10,1\n22,20.5,24.1,586,1,1\n36,13.8,22.7,708,15,0\n39,10.6,13.5,615,11,0\n52,7.5,17.5,690,9,1\n51,22.5,11.6,827,20,0\n26,3.1,27.7,630,5,1\n26,18.1,14.9,733,5,0\n40,20.5,15.7,832,5,0\n29,10.5,14.3,749,8,1\n34,14.3,4.5,793,13,0\n45,14.0,20.4,722,24,0\n41,8.8,7.9,839,13,0\n42,5.1,27.1,701,21,1\n43,20.6,17.9,713,1,0\n56,20.5,17.7,591,28,0\n41,15.7,28.1,651,2,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "depth 1: train 0.77 test 0.64 balanced\ndepth 2: train 0.82 test 0.65 high variance\ndepth 3: train 0.89 test 0.65 high variance\ndepth 4: train 0.92 test 0.67 high variance\ndepth 5: train 0.97 test 0.65 high variance\ndepth 6: train 0.98 test 0.66 high variance\nbest depth: 4",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,11.5,15.6,629,24,1\n39,10.3,22.5,812,18,1\n54,18.8,25.5,633,21,1\n42,20.8,25.7,819,11,0\n39,15.6,25.7,832,18,0\n26,10.6,7.3,561,5,1\n24,16.9,1.8,813,3,0\n39,24.5,17.0,588,10,1\n27,13.7,29.7,724,6,1\n36,16.5,6.6,707,15,0\n51,16.3,28.9,733,18,1\n28,22.4,1.9,739,7,0\n30,10.9,5.1,834,9,1\n22,10.5,8.9,721,1,0\n26,10.7,18.4,594,5,1\n24,21.4,9.5,764,3,0\n44,24.1,18.4,696,1,0\n23,10.5,18.1,789,2,1\n38,14.3,20.2,711,5,0\n46,18.2,19.2,790,22,0\n23,19.3,9.1,552,2,1\n49,21.9,11.6,714,9,1\n45,8.0,24.7,753,2,1\n33,10.5,26.2,694,12,1\n57,10.1,28.4,636,28,1\n35,22.8,8.1,754,14,0\n35,21.6,19.6,673,5,1\n51,21.5,3.3,793,28,0\n39,22.2,10.1,671,6,0\n33,15.6,27.3,817,12,0\n30,12.6,24.4,704,9,1\n52,3.9,17.4,683,3,1\n40,22.7,18.0,842,19,0\n42,6.7,2.6,714,21,1\n34,16.2,23.2,681,6,0\n48,22.6,12.7,712,5,0\n26,4.8,18.8,566,5,1\n38,6.9,21.6,647,0,1\n38,13.3,24.0,839,17,0\n27,17.7,14.4,734,5,0\n38,22.5,15.0,813,9,0\n25,19.1,15.2,790,0,0\n36,23.7,4.2,667,14,1\n49,12.7,23.0,644,20,1\n24,8.5,2.4,767,3,0\n23,7.2,15.1,699,2,0\n40,3.9,20.7,631,19,1\n34,7.0,12.3,654,4,1\n36,11.3,4.1,667,15,0\n37,10.0,16.1,645,10,1\n31,16.3,10.4,731,4,1\n28,7.7,3.2,600,7,0\n54,8.1,7.2,667,26,0\n27,11.1,21.1,776,0,0\n57,3.5,5.5,755,29,1\n54,12.1,13.9,796,22,0\n23,9.9,22.1,797,2,1\n39,3.6,23.8,672,18,1\n43,15.7,29.6,774,2,0\n28,14.4,25.4,822,7,0\n25,4.5,7.0,653,4,0\n23,17.9,8.6,843,2,0\n34,15.7,8.3,636,2,0\n37,4.1,12.0,558,10,1\n37,24.4,26.8,694,12,0\n36,8.4,25.1,554,15,1\n41,12.5,2.5,712,20,0\n58,8.3,27.2,681,11,1\n41,13.7,23.6,673,20,0\n45,11.6,16.9,806,2,0\n47,4.8,5.3,813,2,0\n35,3.5,1.9,608,14,1\n35,24.9,9.1,794,4,0\n22,11.4,20.3,840,1,1\n46,14.9,2.9,595,25,0\n24,12.8,17.8,711,3,0\n28,4.6,20.7,723,7,1\n36,22.2,19.0,761,5,0\n44,11.1,7.8,675,23,1\n40,13.9,11.2,840,19,0\n42,10.9,5.5,580,7,1\n28,9.3,14.2,755,7,1\n29,19.9,7.4,831,2,0\n58,23.3,14.4,588,10,1\n22,20.5,24.1,586,1,1\n36,13.8,22.7,708,15,0\n39,10.6,13.5,615,11,0\n52,7.5,17.5,690,9,1\n51,22.5,11.6,827,20,0\n26,3.1,27.7,630,5,1\n26,18.1,14.9,733,5,0\n40,20.5,15.7,832,5,0\n29,10.5,14.3,749,8,1\n34,14.3,4.5,793,13,0\n45,14.0,20.4,722,24,0\n41,8.8,7.9,839,13,0\n42,5.1,27.1,701,21,1\n43,20.6,17.9,713,1,0\n56,20.5,17.7,591,28,0\n41,15.7,28.1,651,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.73 test 0.63 high bias\ndepth 2: train 0.78 test 0.58 high variance\ndepth 3: train 0.86 test 0.68 high variance\ndepth 4: train 0.92 test 0.69 high variance\ndepth 5: train 0.95 test 0.66 high variance\ndepth 6: train 0.98 test 0.64 high variance\nbest depth: 4",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,19.9,9.0,708,10,0\n33,5.9,16.7,570,8,0\n48,20.7,19.4,774,7,0\n25,13.8,17.0,751,4,1\n35,6.9,26.9,847,6,1\n23,13.7,17.0,731,1,1\n27,19.7,21.5,759,6,0\n55,23.4,29.4,625,30,1\n23,18.0,15.3,616,2,1\n41,8.0,4.9,590,20,0\n38,21.2,9.9,825,10,0\n58,11.8,10.0,666,19,1\n46,13.5,16.1,589,1,1\n26,10.1,10.2,681,5,1\n48,14.7,8.5,567,19,0\n23,7.7,1.9,781,2,0\n45,4.0,16.1,817,5,1\n27,5.7,7.3,815,4,0\n51,5.1,13.7,695,2,1\n55,17.7,23.9,658,11,1\n26,21.3,5.2,565,5,1\n23,12.8,2.0,755,2,0\n42,24.6,6.6,603,15,1\n50,22.2,4.7,562,8,0\n47,15.1,1.3,558,20,1\n28,7.4,24.8,634,7,1\n29,7.3,2.4,640,8,0\n40,11.4,16.7,683,2,0\n36,13.2,24.1,832,15,0\n31,8.0,23.1,730,10,0\n32,19.0,27.1,765,11,0\n24,23.8,12.1,839,3,0\n54,21.6,4.3,627,10,1\n33,9.3,8.1,643,10,0\n51,12.3,19.6,733,3,0\n58,4.4,19.9,817,15,1\n58,17.2,12.3,816,20,0\n52,20.7,4.8,581,13,1\n22,11.1,26.5,591,1,1\n44,20.9,16.1,734,23,0\n24,7.3,26.3,719,3,1\n57,7.8,18.2,848,7,0\n29,22.6,24.5,746,8,1\n45,18.3,18.0,801,24,0\n55,15.5,8.4,640,29,0\n58,8.3,3.1,679,2,0\n25,21.0,1.6,575,4,1\n44,14.8,9.2,562,9,1\n37,14.8,10.3,806,16,0\n49,11.6,19.0,675,8,0\n24,8.1,28.8,793,3,0\n54,19.9,24.9,742,28,0\n50,3.8,1.8,737,26,0\n35,24.4,19.0,698,13,1\n42,10.2,20.2,702,17,1\n35,14.6,10.1,562,13,1\n28,14.7,26.0,556,6,1\n22,24.8,25.2,709,1,1\n35,3.3,27.3,724,1,1\n30,11.6,16.3,737,6,1\n24,8.0,14.5,843,3,0\n39,15.0,20.2,790,18,0\n34,4.1,19.5,564,8,1\n58,20.6,9.1,703,24,0\n33,7.9,3.6,594,12,1\n41,20.4,27.2,677,4,1\n24,8.2,12.8,833,1,1\n58,14.5,8.5,743,2,1\n56,14.1,18.7,639,16,1\n45,22.6,21.9,733,24,0\n27,22.2,23.7,806,6,0\n55,16.7,6.9,783,10,0\n37,10.2,20.3,618,16,1\n45,18.3,8.9,839,1,0\n31,6.7,5.2,684,10,1\n57,4.4,2.4,770,14,0\n29,6.4,22.2,762,8,1\n42,21.1,10.9,616,19,0\n56,11.5,7.0,757,29,0\n47,24.6,18.5,737,26,0\n52,11.0,7.9,795,2,0\n42,16.3,20.0,698,21,0\n57,10.3,13.1,696,9,0\n54,14.3,18.2,621,22,1\n26,20.3,8.1,619,5,1\n34,16.3,7.8,557,10,1\n28,23.2,19.7,554,7,1\n50,19.4,28.4,598,15,1\n56,18.8,26.7,726,21,0\n56,13.9,25.5,668,12,1\n41,10.5,4.1,849,18,0\n26,14.8,10.7,644,5,0\n49,19.8,25.9,732,28,0\n37,6.0,18.2,569,16,1\n25,5.2,16.3,732,4,1\n47,3.7,6.2,848,8,0\n57,21.1,6.6,707,12,0\n45,21.5,10.7,720,24,0\n23,24.5,21.1,767,2,0\n35,3.8,27.4,672,5,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.80 test 0.68 balanced\ndepth 2: train 0.82 test 0.63 high variance\ndepth 3: train 0.88 test 0.63 high variance\ndepth 4: train 0.93 test 0.62 high variance\ndepth 5: train 0.97 test 0.63 high variance\ndepth 6: train 0.99 test 0.63 high variance\nbest depth: 1",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n25,24.7,26.8,724,4,1\n50,23.4,13.5,696,3,1\n45,5.9,7.7,673,12,0\n28,18.1,28.8,674,6,1\n30,8.1,25.7,808,9,0\n51,14.0,27.8,560,20,1\n25,13.4,2.9,597,4,1\n27,20.4,14.6,748,6,0\n56,23.8,21.9,776,23,0\n50,19.7,27.4,554,14,1\n22,21.2,25.2,778,1,0\n34,17.0,12.3,615,5,1\n37,20.2,6.6,832,16,0\n49,18.9,29.6,600,3,1\n40,19.1,11.0,743,19,0\n54,7.8,12.3,810,9,0\n34,21.5,7.0,732,8,1\n44,23.4,21.1,690,4,0\n58,16.5,16.5,602,25,1\n39,6.5,8.4,712,12,0\n43,16.2,16.9,727,2,0\n28,4.1,21.4,598,7,1\n53,13.2,21.2,715,22,1\n52,9.4,17.0,724,19,0\n39,12.1,16.1,703,18,0\n44,23.7,14.7,607,6,1\n39,8.5,15.5,643,18,1\n52,5.9,19.9,676,25,1\n40,21.8,29.0,785,19,0\n30,3.9,24.3,769,9,1\n38,14.2,14.2,784,1,0\n46,14.4,10.2,828,25,0\n45,15.5,27.5,554,24,1\n57,5.6,16.8,567,19,1\n25,17.7,29.8,569,4,1\n33,14.9,25.9,565,12,1\n48,21.9,14.6,751,25,0\n49,22.3,14.6,702,7,0\n39,9.2,9.5,806,10,0\n58,24.5,16.2,679,24,1\n38,23.9,19.4,566,17,1\n26,12.1,28.1,758,5,0\n55,24.3,5.1,740,21,0\n37,6.2,13.4,770,16,0\n45,21.6,17.0,803,13,0\n27,7.9,13.8,704,1,1\n25,11.0,9.9,834,0,1\n47,18.4,4.5,818,5,0\n37,13.6,6.7,789,9,1\n38,22.8,20.6,716,17,0\n34,18.2,15.2,603,13,0\n47,17.7,2.8,767,21,0\n58,7.7,21.8,838,28,0\n46,9.6,13.7,739,1,1\n36,18.6,2.9,643,15,0\n28,12.9,21.8,659,7,1\n54,24.0,26.0,566,19,1\n24,23.6,28.4,748,3,0\n27,24.4,28.4,734,6,0\n57,5.9,10.6,601,25,1\n50,15.8,19.0,829,15,0\n53,22.9,7.0,693,8,0\n48,16.9,27.1,723,12,1\n39,20.2,22.9,626,18,1\n57,10.0,7.5,849,20,0\n30,7.8,8.4,567,9,1\n40,24.0,2.4,797,4,0\n29,4.4,7.4,821,8,0\n28,10.4,20.6,605,7,1\n33,18.5,3.6,590,12,1\n40,5.8,19.2,599,10,1\n40,12.0,2.2,612,19,1\n46,18.2,26.9,750,17,0\n57,15.3,8.7,632,29,1\n27,11.8,1.6,553,6,1\n58,18.9,14.9,728,5,0\n26,16.2,5.3,635,5,0\n46,16.2,1.4,663,25,0\n49,8.3,18.1,662,28,1\n24,7.6,14.7,604,3,1\n25,16.2,23.6,593,4,1\n58,23.4,28.4,678,5,0\n31,19.2,29.3,726,1,0\n25,7.9,9.9,782,4,0\n32,5.3,3.4,750,11,0\n41,15.8,25.1,561,7,1\n33,11.2,16.3,747,12,0\n37,19.7,5.1,841,14,0\n43,10.6,7.5,830,22,1\n49,22.5,18.6,673,28,0\n49,5.7,7.8,554,5,1\n43,23.1,14.7,631,19,1\n55,10.0,24.1,676,23,1\n42,20.2,21.7,578,20,0\n37,20.9,13.8,679,16,0\n43,9.0,1.5,812,22,1\n42,7.0,23.3,699,9,1\n55,7.7,9.2,720,21,0\n38,10.8,25.0,780,17,0\n52,15.8,13.8,719,26,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.78 test 0.74 balanced\ndepth 2: train 0.81 test 0.69 balanced\ndepth 3: train 0.87 test 0.62 high variance\ndepth 4: train 0.95 test 0.64 high variance\ndepth 5: train 0.99 test 0.63 high variance\ndepth 6: train 1.00 test 0.63 high variance\nbest depth: 1",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n43,7.4,4.2,653,20,0\n45,12.7,6.1,680,2,0\n23,8.8,26.5,644,2,1\n34,17.6,21.9,729,3,1\n55,11.2,1.5,609,20,1\n41,5.7,13.8,835,20,0\n43,19.7,24.9,586,22,1\n43,24.8,26.7,697,8,0\n37,4.1,14.0,727,10,0\n37,18.0,20.6,723,16,0\n40,23.0,12.0,654,12,0\n24,9.8,8.1,586,3,1\n42,4.7,9.7,600,7,1\n55,6.9,25.2,715,11,0\n31,21.3,27.4,654,1,1\n54,16.9,22.3,554,24,1\n55,9.6,10.6,696,22,1\n39,20.6,21.4,652,2,1\n39,19.6,12.0,850,6,0\n23,23.6,5.7,728,2,0\n57,9.5,10.2,588,23,0\n45,16.8,10.9,769,5,0\n55,16.2,14.2,582,9,1\n33,18.7,9.4,766,12,0\n46,4.4,27.7,780,21,1\n45,19.3,29.1,770,1,0\n26,20.4,23.4,816,5,0\n38,3.7,8.2,745,4,1\n24,6.6,7.0,552,3,1\n28,3.5,7.7,599,7,1\n28,19.1,21.8,583,7,1\n29,19.0,22.3,793,8,0\n30,19.6,22.3,617,9,1\n53,7.6,6.4,744,28,0\n44,9.1,7.2,746,14,1\n42,7.6,18.8,657,17,1\n25,13.1,1.8,570,4,1\n56,5.3,19.4,818,27,1\n26,16.8,11.3,616,5,0\n50,20.8,29.2,790,16,0\n52,10.9,4.8,776,20,1\n57,11.3,24.3,758,6,1\n27,21.0,10.1,747,6,0\n44,11.1,28.2,795,23,0\n31,19.9,12.4,840,2,0\n45,21.5,24.0,731,19,0\n55,12.5,16.2,831,7,0\n38,18.9,20.6,784,17,0\n34,20.7,6.5,837,13,0\n49,14.4,25.6,805,13,0\n53,24.5,20.4,747,16,0\n45,13.2,5.3,650,14,0\n45,10.6,8.4,721,24,0\n29,23.3,3.1,745,8,0\n36,17.2,4.3,582,15,1\n37,17.5,8.5,693,0,0\n40,7.2,12.6,847,3,0\n50,24.1,10.9,666,27,0\n55,20.6,6.0,614,21,0\n23,23.9,14.3,664,2,1\n56,4.4,7.5,837,20,0\n58,22.9,15.2,817,4,0\n57,14.1,29.6,819,15,0\n36,19.2,21.5,652,15,1\n43,14.5,26.1,649,11,0\n35,13.8,19.0,622,14,1\n23,17.3,10.3,787,2,0\n54,14.0,11.7,826,7,0\n54,3.3,1.8,771,16,0\n57,19.2,19.4,794,24,0\n22,20.3,3.0,590,1,1\n26,12.4,4.1,724,5,0\n57,19.7,24.5,747,14,0\n58,5.6,10.8,806,7,0\n53,19.1,3.2,653,27,0\n56,15.8,27.6,777,24,0\n33,14.1,22.6,722,12,1\n34,9.4,11.9,587,13,1\n47,12.0,11.5,650,1,1\n36,11.6,27.9,718,15,1\n22,18.5,13.2,650,1,0\n31,17.0,18.8,629,6,1\n41,14.9,13.7,684,20,0\n44,4.4,25.6,843,23,1\n48,5.9,25.8,831,19,0\n31,7.0,4.7,827,10,1\n28,16.3,5.7,693,7,0\n33,14.1,5.1,819,5,0\n48,12.9,6.6,622,0,1\n49,23.5,19.3,667,8,0\n35,13.0,25.7,600,11,1\n32,9.9,18.1,754,11,1\n35,19.6,3.1,707,14,1\n30,21.8,9.2,812,9,0\n39,19.0,17.5,711,18,0\n49,13.9,2.4,721,5,0\n39,4.1,30.0,644,2,1\n46,14.8,18.9,813,25,0\n28,11.0,13.4,615,7,1\n41,3.7,9.8,570,20,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.81 test 0.75 balanced\ndepth 2: train 0.83 test 0.70 balanced\ndepth 3: train 0.91 test 0.68 high variance\ndepth 4: train 0.95 test 0.69 high variance\ndepth 5: train 0.97 test 0.68 high variance\ndepth 6: train 0.99 test 0.69 high variance\nbest depth: 1",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,15.1,7.7,849,16,0\n29,17.0,17.8,739,8,0\n40,12.6,15.9,712,0,0\n50,7.7,1.1,756,19,0\n32,6.8,16.4,784,11,0\n23,13.2,22.0,611,2,1\n52,24.8,7.4,769,15,0\n31,11.3,12.4,841,10,0\n27,17.2,24.6,633,6,1\n43,7.8,6.5,767,7,0\n29,21.7,20.4,695,8,1\n26,21.1,18.8,693,5,0\n54,6.4,15.8,744,13,1\n25,12.9,3.0,601,4,1\n49,23.7,3.4,744,27,0\n56,10.5,17.0,621,11,0\n53,22.3,9.3,596,13,0\n55,8.8,23.7,803,1,1\n32,4.8,29.4,645,11,1\n24,11.1,21.8,558,3,1\n53,10.9,11.3,829,15,0\n23,5.6,25.5,605,2,1\n57,19.8,2.9,730,30,0\n53,7.1,20.5,837,10,1\n53,8.1,6.2,754,11,0\n26,19.2,15.4,624,5,0\n49,24.0,13.2,625,17,1\n33,3.2,11.0,569,12,1\n39,24.8,5.1,602,3,1\n52,14.2,7.2,670,21,0\n53,11.2,29.4,678,15,1\n25,11.1,13.8,572,4,1\n42,8.2,19.5,826,6,0\n56,18.0,13.2,653,5,1\n44,21.6,8.7,637,18,1\n41,12.8,15.2,561,2,1\n55,17.2,29.1,706,18,0\n55,15.9,29.6,772,29,0\n34,9.7,22.4,838,13,0\n28,5.8,19.8,833,0,0\n25,16.3,11.1,776,4,0\n42,4.6,6.2,798,21,0\n26,13.9,13.4,738,5,0\n24,11.6,6.4,555,3,1\n22,11.3,21.6,605,1,1\n28,11.9,1.1,791,5,0\n46,3.4,26.3,656,25,1\n47,16.8,25.9,584,4,1\n58,19.0,12.1,610,10,0\n52,11.3,10.3,681,21,0\n48,7.6,24.7,654,27,0\n58,14.7,18.7,811,12,0\n50,15.3,29.5,807,25,0\n24,19.3,13.1,677,3,0\n30,7.1,26.0,806,9,0\n46,11.2,1.8,597,25,0\n51,6.9,3.3,625,29,0\n28,12.2,15.9,776,7,0\n42,15.5,18.9,634,18,1\n36,13.9,23.2,670,15,1\n45,12.8,19.0,778,23,0\n50,8.9,9.9,805,13,0\n33,23.2,4.6,845,12,0\n46,12.1,23.6,604,0,1\n31,19.7,25.5,593,10,1\n40,5.5,9.4,779,19,0\n27,14.4,14.6,764,6,0\n55,14.3,20.9,564,4,1\n35,6.9,28.8,829,14,1\n49,5.8,9.4,714,25,1\n28,3.7,7.5,646,0,1\n31,7.7,7.5,608,4,1\n46,10.4,26.6,580,25,1\n35,20.6,20.6,711,11,0\n40,18.0,12.5,720,7,0\n47,15.8,22.8,804,26,0\n29,22.5,9.6,599,8,1\n43,22.2,2.9,818,2,0\n32,15.5,13.6,762,11,1\n42,21.3,20.9,836,21,0\n56,11.7,4.0,655,16,1\n32,6.2,14.7,725,11,1\n58,7.3,7.1,828,26,0\n51,7.9,9.0,804,17,0\n53,17.2,24.4,701,3,1\n53,11.0,14.2,816,10,1\n33,6.2,2.3,595,5,1\n53,16.0,20.2,666,2,1\n33,14.2,24.7,593,10,1\n54,15.3,29.6,813,20,0\n48,18.7,10.5,700,27,0\n32,6.9,9.6,719,11,0\n44,21.8,29.4,615,22,1\n46,17.6,3.2,822,25,0\n31,21.9,20.4,555,10,1\n57,6.2,11.1,752,2,0\n51,9.3,24.7,586,27,1\n57,20.9,15.9,575,6,0\n42,12.6,6.8,828,9,0\n27,22.8,15.7,667,6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "depth 1: train 0.81 test 0.73 balanced\ndepth 2: train 0.84 test 0.74 balanced\ndepth 3: train 0.89 test 0.70 high variance\ndepth 4: train 0.93 test 0.69 high variance\ndepth 5: train 0.97 test 0.68 high variance\ndepth 6: train 0.99 test 0.69 high variance\nbest depth: 2",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n25,19.7,7.7,690,4,1\n32,10.0,6.6,830,0,0\n22,3.8,27.8,831,1,1\n30,14.8,21.6,668,9,1\n56,10.1,17.5,808,18,0\n23,7.7,3.9,662,2,1\n54,8.5,27.6,709,12,0\n49,23.8,21.8,751,28,0\n28,12.0,21.4,573,7,1\n32,7.8,7.0,819,11,1\n54,21.3,23.0,709,16,0\n35,17.8,7.7,593,14,1\n44,22.3,28.4,574,3,1\n31,7.1,3.3,667,10,0\n22,24.8,20.6,830,1,0\n23,7.9,8.5,798,2,0\n38,17.8,16.0,755,17,0\n56,11.6,11.4,700,6,0\n35,10.8,19.6,826,14,0\n53,23.9,6.0,827,26,0\n39,12.4,6.2,804,18,0\n58,16.4,21.4,687,18,0\n48,11.8,8.9,551,21,0\n42,16.4,9.8,703,14,0\n44,7.3,12.9,667,15,1\n46,12.3,16.9,846,15,0\n31,22.6,19.9,615,10,0\n58,17.1,1.2,635,18,0\n24,14.2,20.1,844,3,0\n25,16.1,13.5,687,4,1\n38,17.5,21.0,786,17,1\n55,5.7,27.4,613,16,1\n49,14.1,10.2,792,22,0\n26,18.7,5.3,849,5,0\n39,22.7,14.6,684,10,0\n38,11.3,13.6,646,17,0\n26,17.7,12.8,657,5,1\n28,20.8,18.4,715,6,0\n44,7.9,1.7,562,23,1\n55,14.0,27.9,712,12,0\n49,13.1,3.1,797,23,0\n49,15.0,18.3,684,0,0\n42,11.8,14.4,724,6,1\n54,18.4,21.5,654,18,0\n48,17.5,15.1,766,15,0\n50,17.8,14.1,805,6,0\n30,4.9,25.1,619,9,1\n49,7.0,5.4,686,28,0\n57,22.3,24.3,735,10,0\n41,18.9,27.1,586,11,1\n55,18.5,18.1,584,16,1\n39,4.0,20.8,820,4,1\n49,17.6,7.1,751,5,0\n42,19.1,16.0,695,3,0\n37,14.1,7.4,789,9,0\n44,12.2,3.1,588,23,0\n44,19.0,5.6,758,18,0\n40,11.9,7.0,614,14,1\n42,4.7,2.6,826,21,0\n35,22.0,5.8,589,8,1\n23,22.0,26.6,656,2,1\n35,13.3,2.8,619,14,0\n55,23.3,13.4,575,3,1\n48,14.8,19.1,761,18,0\n24,6.6,10.2,765,3,0\n31,3.3,27.6,648,10,1\n25,11.9,7.4,827,4,0\n43,16.1,16.4,619,16,1\n32,12.0,9.0,676,11,1\n51,11.7,2.9,833,10,0\n25,23.6,8.4,790,4,0\n23,4.1,17.0,704,2,0\n43,7.1,10.7,676,18,1\n27,13.0,24.4,745,3,1\n32,13.7,4.2,710,11,0\n42,10.4,15.9,691,13,0\n30,3.7,25.2,685,5,1\n58,8.2,3.6,652,6,1\n44,11.4,19.3,559,9,1\n39,20.4,10.2,628,18,1\n31,19.9,21.8,775,10,0\n46,24.9,18.4,562,3,1\n48,24.5,22.4,670,21,0\n28,22.7,12.8,849,7,0\n31,3.3,2.2,589,0,1\n58,5.1,3.1,625,9,1\n32,16.5,14.2,614,11,1\n46,20.9,22.0,737,18,0\n38,6.4,24.8,669,7,1\n27,13.2,4.8,664,6,0\n32,17.6,6.0,562,11,0\n29,8.8,14.0,756,8,1\n40,4.3,3.8,758,7,0\n37,19.7,24.0,837,16,0\n51,9.5,26.0,652,2,1\n57,10.4,21.5,778,3,0\n44,16.8,23.2,773,15,0\n22,18.1,27.2,836,1,0\n47,18.1,13.0,760,26,0\n24,8.9,29.6,610,3,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Shallow trees cannot fit even their training rows; deep trees fit them almost perfectly but drop on new applicants. depth 1: train 0.77 test 0.64 balanced; depth 6: train 0.98 test 0.66 high variance. best depth: 4."
+    },
+    {
+     "test": 1,
+     "why": "Shallow trees cannot fit even their training rows; deep trees fit them almost perfectly but drop on new applicants. depth 1: train 0.73 test 0.63 high bias; depth 6: train 0.98 test 0.64 high variance. best depth: 4."
+    },
+    {
+     "test": 2,
+     "why": "Shallow trees cannot fit even their training rows; deep trees fit them almost perfectly but drop on new applicants. depth 1: train 0.80 test 0.68 balanced; depth 6: train 0.99 test 0.63 high variance. best depth: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Average train accuracy shows bias; the train-test gap shows variance; average test accuracy picks the depth.",
+    "approach": "Two loops: depths outside, seeds inside. After the inner loop, average, decide the verdict, print, and remember the best average test accuracy.",
+    "outline": "best_depth, best_test = None, -1; for depth in range(1, 7): accuracies over seeds; tr, te = means; verdict by the two rules; print; if te > best_test: keep; print best depth."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv, make X and y.",
+     "For each depth, loop seeds 0 to 4: split, fit, record train and test accuracy.",
+     "Average the two lists.",
+     "Verdict: high bias below 0.75 train; else high variance if the gap is above 0.15; else balanced. Print the line.",
+     "Keep the depth with the highest average test accuracy (strict >, so ties keep the smaller) and print it."
+    ],
+    "why": "This is the bias-variance trade-off as a table: read down the depths and watch the verdict move from high bias, through balanced, to high variance."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\n\nbest_depth, best_test = None, -1\nfor depth in range(1, 7):\n    train_acc, test_acc = [], []\n    for seed in range(5):\n        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=seed)\n        tree = DecisionTreeClassifier(max_depth=depth, random_state=0).fit(X_train, y_train)\n        train_acc.append(np.mean(tree.predict(X_train) == y_train))\n        test_acc.append(np.mean(tree.predict(X_test) == y_test))\n    tr, te = np.mean(train_acc), np.mean(test_acc)\n    if tr < 0.75:\n        verdict = \"high bias\"\n    elif tr - te > 0.15:\n        verdict = \"high variance\"\n    else:\n        verdict = \"balanced\"\n    print(f\"depth {depth}: train {tr:.2f} test {te:.2f} {verdict}\")\n    if te > best_test:\n        best_depth, best_test = depth, te\nprint(f\"best depth: {best_depth}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.tree import DecisionTreeClassifier\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"age\", \"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\n\n# for each depth 1 to 6: average train and test accuracy over seeds 0 to 4, a verdict, then the best depth\n"
+   },
+   "mistake": {
+    "text": "Judging variance from the test accuracy alone.",
+    "why": "A low test accuracy can come from bias too. Variance is the gap between train and test accuracy."
+   }
+  }
+ ]
+}

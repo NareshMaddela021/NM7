@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-3-6",
+ "cheatSheet": {
+  "keyPoints": [
+   "Residual = actual - predicted (the error of 3.2 with the sign flipped).",
+   "Assumptions: straight-line shape, independent errors, constant spread, roughly normal residuals, no near-copy features.",
+   "Smile in residuals by feature: add a curve. Funnel: spread grows. A group mean far from 0: a missing feature.",
+   "Outlier check: abs(residual) > 2 * std of residuals.",
+   "Near-copy features: check df[cols].corr(); a size above about 0.8 is a warning."
+  ],
+  "syntax": [
+   {
+    "code": "miss = rent - fitted.predict(rooms)   # actual - predicted\n",
+    "note": "Residuals for a rent model: positive means the real rent is above the model's."
+   },
+   {
+    "code": "import numpy as np\n\nband = 2 * np.std(miss)\nfar = np.abs(miss) > band          # True for the rows far from the line\n",
+    "note": "Mark rows whose residual is more than two residual standard deviations away."
+   },
+   {
+    "code": "order = np.argsort(guess, kind=\"stable\")\nlow_half, high_half = np.array_split(miss[order], 2)\n# compare np.std(low_half) with np.std(high_half)\n",
+    "note": "Constant spread check: sort the residuals by prediction and compare the spread of the halves."
+   },
+   {
+    "code": "homes[\"miss\"] = miss\n# homes.groupby(\"city_zone\")[\"miss\"].mean()\n",
+    "note": "Group residuals by a column the model does not use; a mean far from 0 points to a missing feature."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling predicted - actual the residual and reading the sign backwards.",
+    "fix": "residual = actual - predicted; positive means the model said too little."
+   },
+   {
+    "mistake": "Trusting the model because the mean residual is 0.",
+    "fix": "A fitted line always has mean residual near 0. Look for patterns: by feature, by prediction, by group."
+   },
+   {
+    "mistake": "Reading the weights of two features that move together.",
+    "fix": "Check the correlation first; keep one of a near-copy pair."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A flat sold for 72 lakh and the model predicted 80 lakh. What is the residual?",
+   "options": [
+    "+8",
+    "-8",
+    "152",
+    "0.9"
+   ],
+   "answer": 1,
+   "explain": "Residual = actual - predicted = 72 - 80 = -8: the model priced this flat too high."
+  },
+  {
+   "q": "Sorted by area, a line's residuals go +, +, -, -, -, -, +, +. What does it mean?",
+   "options": [
+    "The model is perfect",
+    "There are too many flats",
+    "The relation bends, so a curve is missing"
+   ],
+   "answer": 2,
+   "explain": "Positive at both ends and negative in the middle is a smile: the line is the wrong shape. Add x squared (3.5)."
+  },
+  {
+   "q": "The residuals of cheap flats spread about 2 lakh, of costly flats about 9 lakh. Which assumption fails?",
+   "options": [
+    "Constant spread",
+    "Linearity",
+    "Independent errors",
+    "No multicollinearity"
+   ],
+   "answer": 0,
+   "explain": "The misses grow with the price: the spread is not constant (a funnel). The model is too sure about costly flats."
+  },
+  {
+   "q": "Area and bedrooms have a correlation of 0.95 in your flats data. What is the problem in a model with both?",
+   "options": [
+    "The predictions are always wrong",
+    "The two weights swing a lot and cannot be read on their own",
+    "The model cannot be fitted at all"
+   ],
+   "answer": 1,
+   "explain": "With near-copy features many weight pairs fit equally well, so small data changes move them a lot. Predictions stay fine; the weights are not trustworthy."
+  },
+  {
+   "q": "A price model uses area only. The mean residual is +6 for Lake View and -5 for Station Road. What do you do?",
+   "options": [
+    "Nothing: the overall mean residual is near 0",
+    "Delete the Lake View flats",
+    "Use a smaller learning rate",
+    "Add locality as a feature (one-hot encoded)"
+   ],
+   "answer": 3,
+   "explain": "Residuals that are always above 0 in one group and below in another mean the model is missing that group's effect: add locality."
+  }
+ ]
+}

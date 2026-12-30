@@ -1,0 +1,100 @@
+{
+ "lesson": "ml-1-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Training set: the model learns from it. Validation set: you choose with it. Test set: one final, honest score.",
+   "train_test_split returns X_train, X_test, y_train, y_test, in that order.",
+   "test_size is the fraction kept for testing; the test count is rounded up.",
+   "random_state fixes the shuffle; stratify=y keeps each class's share in every part.",
+   "Fit on the training rows only; never choose anything by the test score."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.model_selection import train_test_split\n\nA_tr, A_te, b_tr, b_te = train_test_split(A, b, test_size=0.3, random_state=7)\n",
+    "note": "One split: features first (train, test), then the label (train, test)."
+   },
+   {
+    "code": "A_tmp, A_hold, b_tmp, b_hold = train_test_split(A, b, test_size=0.2, random_state=7)\nA_fit, A_chk, b_fit, b_chk = train_test_split(A_tmp, b_tmp, test_size=0.25, random_state=7)\n",
+    "note": "Two splits give three parts: about 60 percent to learn, 20 to choose, 20 held out."
+   },
+   {
+    "code": "train_test_split(A, passed, test_size=0.25, random_state=7, stratify=passed)\n",
+    "note": "For a class label, stratify by it so every part keeps the same share of each class."
+   },
+   {
+    "code": "sorted(A_te.index)   # which rows went to the held-out part\n",
+    "note": "Each row keeps its index after the split."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Fitting on all rows and then scoring on the test rows.",
+    "fix": "Split first; fit on X_train and y_train only."
+   },
+   {
+    "mistake": "Choosing features or models by the test score.",
+    "fix": "Choose on a validation part; use the test set once at the end."
+   },
+   {
+    "mistake": "No random_state, or no stratify for a rare class.",
+    "fix": "random_state=42 for a repeatable split; stratify=y so the test part holds some of each class."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why do we keep a test set aside?",
+   "options": [
+    "To have fewer rows to train on",
+    "To see how the model does on rows it has never seen",
+    "Because scikit-learn needs it to fit"
+   ],
+   "answer": 1,
+   "explain": "A model can do well on rows it learned from just by remembering them. Only unseen rows show how it will do on new data."
+  },
+  {
+   "q": "What does X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42) do with 40 rows?",
+   "options": [
+    "30 rows for training, 10 for testing, the same rows every run",
+    "10 for training, 30 for testing",
+    "30 for training and 10 for testing, different rows every run",
+    "40 for training and 25 for testing"
+   ],
+   "answer": 0,
+   "explain": "test_size=0.25 keeps a quarter (10 rows) for testing; random_state=42 makes the shuffle the same every run."
+  },
+  {
+   "q": "Ravi tries five feature lists and keeps the one with the best test score. What is wrong?",
+   "options": [
+    "Nothing, that is what the test set is for",
+    "He should have used more features",
+    "The test rows helped choose, so the final test score is too kind; he should choose on a validation set",
+    "He should have used random_state=0"
+   ],
+   "answer": 2,
+   "explain": "Choosing is a kind of learning. Choose on validation rows and keep the test rows for one final score."
+  },
+  {
+   "q": "A churn table has only 10 percent customers who left. Which split keeps that share in both parts?",
+   "options": [
+    "test_size=0.5",
+    "random_state=0",
+    "Sorting the rows first",
+    "stratify=y"
+   ],
+   "answer": 3,
+   "explain": "stratify=y splits each class separately, so the training and test parts both keep about 10 percent of 1s."
+  },
+  {
+   "q": "You split twice: test_size=0.2, then test_size=0.25 of the rest. What are the parts?",
+   "options": [
+    "About 60 percent train, 20 validation, 20 test",
+    "80 train, 20 test",
+    "75 train, 25 test",
+    "50 train, 25 validation, 25 test"
+   ],
+   "answer": 0,
+   "explain": "20 percent goes to test; 25 percent of the remaining 80 percent is 20 percent for validation; 60 percent is left for training."
+  }
+ ]
+}

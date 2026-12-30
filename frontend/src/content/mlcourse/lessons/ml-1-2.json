@@ -1,0 +1,1127 @@
+{
+ "lesson": "ml-1-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three panels: a teacher marking answers (supervised), a pile of shopping bags sorting itself into groups (unsupervised), and a player collecting points for good moves (reinforcement)."
+  },
+  "example": "Ravi learns to spot spam because his sister marks each message spam or not (answers given). Meena sorts a box of photos into piles by herself (no answers). Arjun gets better at a game from his scores (rewards).",
+  "name": "Types of learning",
+  "definition": "Supervised learning learns from examples with answers, unsupervised learning finds structure in examples without answers, and reinforcement learning learns actions from rewards.",
+  "usedIn": "Supervised: loan defaults, churn, flat prices, spam filters. Unsupervised: customer groups for shop offers, odd UPI payments. Reinforcement: game players, delivery route planners."
+ },
+ "questions": [
+  {
+   "id": "ml-1-2-q1",
+   "display": "1.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Find the label",
+   "prompt": "The input is one line: the name of a course file in your folder (flats.csv, loans.csv, churn.csv, customers.csv or sms.csv). The course label columns are price_lakh (flats.csv), defaulted (loans.csv), churned (churn.csv) and label (sms.csv); customers.csv has none.\nRead the file and look at its columns. If one of price_lakh, defaulted, churned or label is a column, print label: <that column>. If none is, print label: none.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,18,Station Road,60.4\n1200,3,8,Mango Garden,75.0\n1640,3,16,Kaveri Nagar,103.3\n560,1,24,Mango Garden,22.8\n1640,3,12,Mango Garden,87.0\n"
+   },
+   "tests": [
+    {
+     "in": "flats.csv\n",
+     "out": "label: price_lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1040,2,18,Station Road,60.4\n1200,3,8,Mango Garden,75.0\n1640,3,16,Kaveri Nagar,103.3\n560,1,24,Mango Garden,22.8\n1640,3,12,Mango Garden,87.0\n"
+     }
+    },
+    {
+     "in": "customers.csv\n",
+     "out": "label: none",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,37,16.1,55,5\nC002,55,21.9,26,0\nC003,25,3.0,81,10\nC004,41,24.8,83,2\nC005,45,17.7,21,0\n"
+     }
+    },
+    {
+     "in": "loans.csv\n",
+     "out": "label: defaulted",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,19.8,14.5,844,10,0\n52,10.9,9.4,768,17,0\n53,5.4,7.7,794,17,0\n50,3.5,4.7,666,20,0\n52,19.7,1.9,666,18,0\n"
+     }
+    },
+    {
+     "in": "sms.csv\n",
+     "out": "label: label",
+     "files": {
+      "sms.csv": "label,text\nham,Are you coming to the canteen at 1?\nspam,Free recharge of 299 for you! Send YES to get it before midnight\nspam,Claim your free gift voucher now. Offer ends today\nham,\"Thanks for the notes, they helped a lot\"\nspam,You won a free holiday trip! Call now to claim your prize\nspam,Get an instant loan approval today. No documents. Click now\n"
+     }
+    },
+    {
+     "in": "churn.csv\n",
+     "out": "label: churned",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n42,629,56,1,prepaid,0\n38,1139,35,1,postpaid,0\n6,1039,2,0,prepaid,1\n62,1189,31,1,prepaid,1\n57,1079,15,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "customers.csv\n",
+     "out": "label: none",
+     "files": {
+      "customers.csv": "customer_id,age,spend_score\nC001,27,63\nC002,26,77\nC003,18,75\nC004,55,29\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "flats.csv has an answer column: label: price_lakh."
+    },
+    {
+     "test": 1,
+     "why": "customers.csv has no answer column, so there is nothing to supervise: label: none."
+    },
+    {
+     "test": 2,
+     "why": "loans.csv has an answer column: label: defaulted."
+    }
+   ],
+   "hints": {
+    "idea": "A table with a label column can be used for supervised learning; one without is for unsupervised learning.",
+    "approach": "Read the file named in the input. Loop over the four label names and check each with name in df.columns.",
+    "outline": "name = input().strip(); df = pd.read_csv(name); found = \"none\"; for c in [...]: if c in df.columns: found = c; print(\"label:\", found)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file name from the input and the file with pd.read_csv.",
+     "Keep the four label names in a list.",
+     "Check each against df.columns and remember the one that is there.",
+     "Print label: and the name, or none."
+    ],
+    "why": "The first question about any dataset is whether it has the answers. That decides the kind of learning: answers given (supervised) or no answers (unsupervised)."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nname = input().strip()\ndf = pd.read_csv(name)\nfound = \"none\"\nfor c in [\"price_lakh\", \"defaulted\", \"churned\", \"label\"]:\n    if c in df.columns:\n        found = c\nprint(\"label:\", found)\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nname = input().strip()\ndf = pd.read_csv(name)\n# look for a label column\nprint(\"label:\", \"none\")\n"
+   },
+   "mistake": {
+    "text": "Taking the last column as the label.",
+    "why": "customers.csv has no label at all, and its last column is a feature. Look for the label by name."
+   }
+  },
+  {
+   "id": "ml-1-2-q2",
+   "display": "1.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the answers in sms.csv",
+   "prompt": "sms.csv has two columns: label (spam or ham, ham means a normal message) and text. A spam filter learns from messages whose label a person has already given: supervised learning.\nPrint three lines: ham: <count>, spam: <count>, labelled examples: <rows>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "sms.csv": "label,text\nspam,You have been selected for a work from home job. Earn 2000 daily. Call now\nham,Please bring the charger when you come\nham,\"Dinner is ready, come down\"\nham,Meeting moved to 4 pm in room 204\nham,\"Sneha, the library closes at 8 today\"\nspam,You won a free holiday trip! Call now to claim your prize\nham,Send me the assignment pdf please\nspam,Exclusive offer: win a bike. Reply BIKE now\nham,\"Kiran, call me when you are free\"\nham,Tea at 5 near the main gate?\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "ham: 7\nspam: 3\nlabelled examples: 10",
+     "files": {
+      "sms.csv": "label,text\nspam,You have been selected for a work from home job. Earn 2000 daily. Call now\nham,Please bring the charger when you come\nham,\"Dinner is ready, come down\"\nham,Meeting moved to 4 pm in room 204\nham,\"Sneha, the library closes at 8 today\"\nspam,You won a free holiday trip! Call now to claim your prize\nham,Send me the assignment pdf please\nspam,Exclusive offer: win a bike. Reply BIKE now\nham,\"Kiran, call me when you are free\"\nham,Tea at 5 near the main gate?\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ham: 10\nspam: 6\nlabelled examples: 16",
+     "files": {
+      "sms.csv": "label,text\nham,Can you send the lab record photos?\nham,Exam timetable is on the notice board\nspam,Last chance! Win a new phone. Text PRIZE to claim your reward\nham,\"Ravi, the cricket match is shifted to Sunday\"\nspam,Your loan of 5 lakh is approved instantly. No documents needed. Reply LOAN\nham,Please bring the charger when you come\nham,\"Priya, did the placement results come?\"\nspam,WINNER! You are our lucky customer. Call now to collect cash prize\nham,Meeting moved to 4 pm in room 204\nham,\"Thanks for the notes, they helped a lot\"\nspam,You won a free holiday trip! Call now to claim your prize\nspam,Your number is selected for a 10000 rupee cash reward. Click the link\nham,Arjun is waiting at the bus stand\nham,\"Practical exam is on Monday, bring the record\"\nspam,Exclusive offer: win a bike. Reply BIKE now\nham,\"Kiran, call me when you are free\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ham: 4\nspam: 4\nlabelled examples: 8",
+     "files": {
+      "sms.csv": "label,text\nham,\"Amma, I reached the hostel. Will call at night\"\nspam,URGENT: your bank KYC is pending. Click the link and update today\nham,\"Bus is late by 20 minutes, start slowly\"\nspam,Your loan of 5 lakh is approved instantly. No documents needed. Reply LOAN\nham,\"Dinner is ready, come down\"\nham,Meeting moved to 4 pm in room 204\nspam,You won a free holiday trip! Call now to claim your prize\nspam,\"Congratulations, you have won a lucky draw. Send your details to claim\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ham: 14\nspam: 10\nlabelled examples: 24",
+     "files": {
+      "sms.csv": "label,text\nham,Are you coming to the canteen at 1?\nspam,Congratulations! You won a 5000 rupee gift card. Reply WIN to claim now\nham,\"Amma, I reached the hostel. Will call at night\"\nspam,URGENT: your bank KYC is pending. Click the link and update today\nham,Can you send the lab record photos?\nspam,Free recharge of 299 for you! Send YES to get it before midnight\nham,\"Bus is late by 20 minutes, start slowly\"\nspam,You have been selected for a work from home job. Earn 2000 daily. Call now\nspam,Your loan of 5 lakh is approved instantly. No documents needed. Reply LOAN\nham,Please bring the charger when you come\nham,\"Dinner is ready, come down\"\nham,Meeting moved to 4 pm in room 204\nham,\"Thanks for the notes, they helped a lot\"\nham,\"Sneha, the library closes at 8 today\"\nspam,You won a free holiday trip! Call now to claim your prize\nspam,Your number is selected for a 10000 rupee cash reward. Click the link\nham,Arjun is waiting at the bus stand\nham,\"Practical exam is on Monday, bring the record\"\nspam,Exclusive offer: win a bike. Reply BIKE now\nham,\"Kiran, call me when you are free\"\nspam,Get an instant loan approval today. No documents. Click now\nham,\"Meena, happy birthday! See you in the evening\"\nspam,\"Congratulations, you have won a lucky draw. Send your details to claim\"\nham,Tea at 5 near the main gate?\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ham: 3\nspam: 2\nlabelled examples: 5",
+     "files": {
+      "sms.csv": "label,text\nham,Are you coming to the canteen at 1?\nspam,You have been selected for a work from home job. Earn 2000 daily. Call now\nham,Please bring the charger when you come\nspam,Exclusive offer: win a bike. Reply BIKE now\nham,\"Kiran, call me when you are free\"\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ham: 17\nspam: 13\nlabelled examples: 30",
+     "files": {
+      "sms.csv": "label,text\nham,Are you coming to the canteen at 1?\nspam,Congratulations! You won a 5000 rupee gift card. Reply WIN to claim now\nham,\"Amma, I reached the hostel. Will call at night\"\nspam,URGENT: your bank KYC is pending. Click the link and update today\nham,Can you send the lab record photos?\nspam,Free recharge of 299 for you! Send YES to get it before midnight\nham,\"Bus is late by 20 minutes, start slowly\"\nspam,You have been selected for a work from home job. Earn 2000 daily. Call now\nham,Exam timetable is on the notice board\nspam,Last chance! Win a new phone. Text PRIZE to claim your reward\nham,\"Ravi, the cricket match is shifted to Sunday\"\nspam,Your loan of 5 lakh is approved instantly. No documents needed. Reply LOAN\nham,Please bring the charger when you come\nspam,Claim your free gift voucher now. Offer ends today\nham,\"Priya, did the placement results come?\"\nham,\"Dinner is ready, come down\"\nspam,WINNER! You are our lucky customer. Call now to collect cash prize\nham,Meeting moved to 4 pm in room 204\nham,\"Thanks for the notes, they helped a lot\"\nspam,Get 50 percent cashback on every recharge. Click now\nham,\"Sneha, the library closes at 8 today\"\nspam,You won a free holiday trip! Call now to claim your prize\nham,Send me the assignment pdf please\nspam,Your number is selected for a 10000 rupee cash reward. Click the link\nham,Arjun is waiting at the bus stand\nham,\"Practical exam is on Monday, bring the record\"\nspam,Exclusive offer: win a bike. Reply BIKE now\nham,\"Kiran, call me when you are free\"\nspam,Get an instant loan approval today. No documents. Click now\nham,Tea at 5 near the main gate?\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row is a message with its answer already given by a person, the teacher of supervised learning: ham: 7, spam: 3, labelled examples: 10."
+    },
+    {
+     "test": 1,
+     "why": "Each row is a message with its answer already given by a person, the teacher of supervised learning: ham: 10, spam: 6, labelled examples: 16."
+    },
+    {
+     "test": 2,
+     "why": "Each row is a message with its answer already given by a person, the teacher of supervised learning: ham: 4, spam: 4, labelled examples: 8."
+    }
+   ],
+   "hints": {
+    "idea": "The label column holds the words spam or ham.",
+    "approach": "(sms[\"label\"] == \"ham\").sum() counts the ham rows; do the same for spam; len(sms) is the total.",
+    "outline": "y = sms[\"label\"]; print(\"ham:\", int((y == \"ham\").sum())); print(\"spam:\", ...); print(\"labelled examples:\", len(sms))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read sms.csv.",
+     "y = sms[\"label\"].",
+     "Count y == \"ham\" and y == \"spam\" with .sum().",
+     "Print both counts and len(sms)."
+    ],
+    "why": "Supervised learning needs answers, and someone has to give them. Counting labelled examples shows how much there is to learn from."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nsms = pd.read_csv(\"sms.csv\")\ny = sms[\"label\"]\nprint(\"ham:\", int((y == \"ham\").sum()))\nprint(\"spam:\", int((y == \"spam\").sum()))\nprint(\"labelled examples:\", len(sms))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nsms = pd.read_csv(\"sms.csv\")\n# count ham and spam\n"
+   },
+   "mistake": {
+    "text": "Comparing with \"Spam\" or \"SPAM\".",
+    "why": "The file uses small letters: spam and ham. == compares letters exactly."
+   }
+  },
+  {
+   "id": "ml-1-2-q3",
+   "display": "1.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "No answers given",
+   "prompt": "customers.csv has one row per Godavari Stores customer: customer_id, age, annual_income_lakh, spend_score and visits_per_month. There is no label: nobody has told us which group each customer belongs to, so this is unsupervised learning.\ncustomer_id is only a card number, not a feature. Print customers: <rows>, then features: <the other column names in file order, joined with \", \">, then label: none.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,5.4,55,11\nC002,29,4.1,57,12\nC003,57,24.5,76,12\nC004,33,11.0,55,9\nC005,60,25.2,91,8\nC006,47,23.0,84,5\nC007,60,26.7,79,6\nC008,40,18.8,21,2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "customers: 8\nfeatures: age, annual_income_lakh, spend_score, visits_per_month\nlabel: none",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,5.4,55,11\nC002,29,4.1,57,12\nC003,57,24.5,76,12\nC004,33,11.0,55,9\nC005,60,25.2,91,8\nC006,47,23.0,84,5\nC007,60,26.7,79,6\nC008,40,18.8,21,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 12\nfeatures: age, spend_score\nlabel: none",
+     "files": {
+      "customers.csv": "customer_id,age,spend_score\nC001,27,65\nC002,44,37\nC003,38,67\nC004,27,64\nC005,39,60\nC006,40,28\nC007,31,54\nC008,40,24\nC009,59,35\nC010,33,51\nC011,49,24\nC012,37,56\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 5\nfeatures: annual_income_lakh, visits_per_month, age\nlabel: none",
+     "files": {
+      "customers.csv": "customer_id,annual_income_lakh,visits_per_month,age\nC001,8.6,12,23\nC002,18.7,1,40\nC003,4.2,12,24\nC004,7.5,11,24\nC005,11.2,4,25\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 20\nfeatures: age, annual_income_lakh, spend_score, visits_per_month\nlabel: none",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,15.5,43,2\nC002,18,5.2,74,13\nC003,51,27.9,72,5\nC004,37,14.0,65,7\nC005,52,25.2,67,5\nC006,37,18.9,27,4\nC007,36,12.8,51,7\nC008,32,13.3,71,7\nC009,47,20.7,19,4\nC010,44,22.5,72,3\nC011,34,13.5,71,6\nC012,39,17.2,32,1\nC013,27,2.0,82,8\nC014,40,16.3,48,4\nC015,25,6.5,67,10\nC016,38,14.8,57,4\nC017,53,19.0,31,5\nC018,49,25.3,66,5\nC019,35,10.1,46,6\nC020,41,19.4,46,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 6\nfeatures: spend_score\nlabel: none",
+     "files": {
+      "customers.csv": "customer_id,spend_score\nC001,77\nC002,85\nC003,71\nC004,81\nC005,39\nC006,81\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "customers: 15\nfeatures: visits_per_month, annual_income_lakh\nlabel: none",
+     "files": {
+      "customers.csv": "customer_id,visits_per_month,annual_income_lakh\nC001,1,20.6\nC002,11,5.3\nC003,5,26.4\nC004,9,4.9\nC005,6,10.6\nC006,13,6.7\nC007,6,15.4\nC008,5,26.0\nC009,5,17.5\nC010,6,23.7\nC011,6,20.7\nC012,4,27.3\nC013,5,17.4\nC014,7,24.2\nC015,5,22.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "There is no answer column, only what we know about each customer, so every column except the card number is a feature: customers: 8, features: age, annual_income_lakh, spend_score, visits_per_month, label: none."
+    },
+    {
+     "test": 1,
+     "why": "There is no answer column, only what we know about each customer, so every column except the card number is a feature: customers: 12, features: age, spend_score, label: none."
+    },
+    {
+     "test": 2,
+     "why": "There is no answer column, only what we know about each customer, so every column except the card number is a feature: customers: 5, features: annual_income_lakh, visits_per_month, age, label: none."
+    }
+   ],
+   "hints": {
+    "idea": "In unsupervised learning every useful column is a feature, and there is no y.",
+    "approach": "X = customers.drop(columns=\"customer_id\"). Join its column names with \", \".join(...).",
+    "outline": "X = customers.drop(columns=\"customer_id\"); print(\"customers:\", len(X)); print(\"features:\", \", \".join(X.columns)); print(\"label: none\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read customers.csv.",
+     "Drop customer_id: an ID tells nothing about the customer.",
+     "Print the number of rows and the feature names joined with \", \".",
+     "Print label: none."
+    ],
+    "why": "Unsupervised learning has only X. The model looks for structure, like groups of similar customers (Chapter 13), without being told any answers."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = customers.drop(columns=\"customer_id\")\nprint(\"customers:\", len(X))\nprint(\"features:\", \", \".join(X.columns))\nprint(\"label: none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\nprint(\"customers:\", len(customers))\n# the feature names, then label: none\n"
+   },
+   "mistake": {
+    "text": "Keeping customer_id as a feature.",
+    "why": "C001 or C120 is just a card number; two customers with near numbers are not alike. IDs are dropped before learning."
+   }
+  },
+  {
+   "id": "ml-1-2-q4",
+   "display": "1.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "What the answers teach",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 = stopped paying). Because the answers are given, we can see what goes with each answer.\nPrint the mean credit_score of the borrowers who paid (defaulted == 0) and of those who defaulted (defaulted == 1): paid: <mean> and defaulted: <mean>, each with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,5.6,21.4,838,25,0\n36,18.3,4.1,742,3,0\n34,15.6,2.1,584,13,1\n31,24.5,27.2,812,0,0\n33,18.2,1.3,671,12,1\n31,16.2,23.9,762,10,1\n34,23.0,3.0,559,13,0\n22,15.4,21.0,640,1,1\n23,21.7,6.3,821,2,0\n47,14.8,25.6,792,21,0\n38,5.4,23.4,704,0,1\n55,9.5,29.9,604,4,1\n22,14.9,9.5,719,1,0\n55,9.3,18.9,617,27,0\n33,21.5,23.3,718,12,0\n58,7.7,6.4,715,17,0\n44,6.7,16.1,641,12,1\n37,18.8,23.4,828,10,0\n34,17.6,17.7,635,13,0\n49,9.6,3.2,708,27,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "paid: 731.1\ndefaulted: 658.0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,5.6,21.4,838,25,0\n36,18.3,4.1,742,3,0\n34,15.6,2.1,584,13,1\n31,24.5,27.2,812,0,0\n33,18.2,1.3,671,12,1\n31,16.2,23.9,762,10,1\n34,23.0,3.0,559,13,0\n22,15.4,21.0,640,1,1\n23,21.7,6.3,821,2,0\n47,14.8,25.6,792,21,0\n38,5.4,23.4,704,0,1\n55,9.5,29.9,604,4,1\n22,14.9,9.5,719,1,0\n55,9.3,18.9,617,27,0\n33,21.5,23.3,718,12,0\n58,7.7,6.4,715,17,0\n44,6.7,16.1,641,12,1\n37,18.8,23.4,828,10,0\n34,17.6,17.7,635,13,0\n49,9.6,3.2,708,27,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "paid: 705.3\ndefaulted: 648.5",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n58,11.9,8.6,624,7,1\n55,21.0,4.6,849,1,0\n44,10.0,1.1,813,11,1\n46,17.1,15.1,633,5,0\n44,5.8,26.5,654,23,1\n50,18.3,2.3,655,21,1\n26,17.4,3.5,703,5,1\n38,12.1,20.0,625,17,0\n38,13.0,4.1,740,6,0\n54,4.6,25.4,669,29,1\n39,11.1,6.0,642,15,1\n48,15.6,9.0,768,27,0\n31,16.7,16.6,646,10,0\n35,15.1,24.2,583,14,1\n51,12.4,28.8,654,2,1\n36,23.9,26.5,731,15,1\n55,4.9,17.6,632,17,1\n55,18.4,23.8,572,30,1\n25,22.8,15.9,670,4,0\n29,13.8,4.6,560,8,1\n39,10.8,12.0,657,18,0\n27,14.4,22.1,550,6,1\n35,11.4,14.1,694,14,1\n27,24.8,11.7,754,6,0\n42,10.8,5.2,798,4,0\n32,6.2,1.7,678,11,0\n46,10.4,5.9,725,9,0\n34,17.2,26.1,580,13,1\n25,16.6,9.2,709,4,1\n58,18.4,6.7,626,7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "paid: 715.0\ndefaulted: 687.5",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n34,19.0,1.5,596,13,0\n29,5.3,3.8,666,8,0\n31,24.2,14.6,843,5,1\n29,12.1,28.3,707,8,0\n48,6.0,5.1,790,15,0\n29,15.8,29.6,709,8,0\n46,22.4,8.1,653,21,1\n24,24.2,19.5,634,3,1\n44,17.6,18.6,723,12,0\n31,23.4,10.0,729,10,0\n26,7.2,19.7,712,5,1\n48,16.6,9.4,800,16,0\n30,12.2,11.9,618,9,1\n36,10.0,23.6,665,3,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "paid: 734.1\ndefaulted: 644.0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n24,23.9,19.2,639,3,1\n37,21.1,24.2,748,7,0\n47,15.9,23.9,688,26,1\n40,14.6,22.2,591,19,1\n30,3.7,16.4,635,9,1\n37,7.8,14.6,709,16,1\n33,12.7,23.2,698,12,1\n46,3.1,16.2,589,25,1\n32,22.8,29.4,788,11,0\n53,8.9,7.2,699,2,1\n40,10.8,1.8,724,19,0\n40,6.9,27.4,818,6,0\n51,11.6,17.8,597,11,1\n30,23.8,21.1,671,9,0\n38,18.2,12.3,835,6,0\n31,16.0,30.0,834,10,0\n57,14.0,25.1,551,25,1\n55,17.1,9.7,801,24,0\n46,20.3,23.0,597,25,1\n57,5.5,29.9,691,25,1\n49,6.7,21.2,793,5,1\n50,16.5,4.2,674,26,0\n45,12.2,12.9,699,19,0\n42,15.2,13.8,551,4,0\n33,16.3,20.5,584,2,1\n57,5.8,20.7,759,26,1\n32,24.8,28.3,591,11,1\n42,13.8,6.0,583,21,0\n54,22.5,5.4,603,2,1\n44,6.5,24.9,818,14,1\n47,19.6,21.0,653,0,1\n34,10.5,11.0,713,13,0\n28,13.5,6.7,558,2,1\n46,12.3,3.9,715,0,0\n49,14.7,22.0,793,0,0\n53,9.4,25.9,593,20,1\n30,20.1,21.9,726,9,0\n34,8.9,20.2,597,13,1\n23,15.5,3.1,580,2,1\n52,6.4,1.4,806,12,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "paid: 754.8\ndefaulted: 655.7",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,18.2,25.8,791,0,0\n43,19.6,22.7,760,22,0\n42,4.0,13.3,709,21,1\n30,20.2,18.1,755,9,1\n43,13.4,7.7,559,1,1\n29,8.7,26.7,722,8,1\n45,6.0,4.3,705,12,0\n51,7.9,27.1,569,29,1\n23,24.2,27.6,764,2,0\n32,15.7,7.1,718,9,0\n47,24.8,19.5,791,7,0\n37,5.2,20.1,620,16,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "paid: 715.4\ndefaulted: 665.3",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n57,12.7,26.9,618,0,1\n44,18.5,19.7,652,14,1\n51,10.1,6.9,614,27,0\n50,14.8,23.5,663,12,0\n51,24.9,2.8,597,20,0\n37,7.5,12.4,668,13,1\n56,6.5,18.4,646,4,1\n57,24.2,5.2,692,20,0\n54,17.0,21.3,799,1,0\n22,24.7,20.2,816,1,0\n28,10.1,12.0,741,7,1\n32,20.1,13.5,758,11,0\n38,12.7,9.3,608,2,1\n27,18.2,6.4,754,6,0\n52,8.0,8.7,604,2,0\n34,23.8,14.0,702,3,1\n46,4.2,27.0,795,11,1\n41,7.9,24.2,738,14,0\n53,3.6,5.1,830,14,0\n54,18.7,24.7,558,23,1\n32,21.1,28.9,669,11,0\n29,15.8,28.9,560,8,1\n41,14.5,19.0,766,11,0\n28,11.2,21.1,732,7,1\n26,15.6,4.6,704,5,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Borrowers who defaulted have lower credit scores on average; a supervised model learns exactly this kind of link from the labels: paid: 731.1, defaulted: 658.0."
+    },
+    {
+     "test": 1,
+     "why": "Borrowers who defaulted have lower credit scores on average; a supervised model learns exactly this kind of link from the labels: paid: 705.3, defaulted: 648.5."
+    },
+    {
+     "test": 2,
+     "why": "Borrowers who defaulted have lower credit scores on average; a supervised model learns exactly this kind of link from the labels: paid: 715.0, defaulted: 687.5."
+    }
+   ],
+   "hints": {
+    "idea": "With answers given, split the rows by their answer and compare.",
+    "approach": "loans[loans[\"defaulted\"] == 0][\"credit_score\"].mean() for those who paid; == 1 for the others.",
+    "outline": "paid = loans[loans[\"defaulted\"] == 0]; bad = loans[loans[\"defaulted\"] == 1]; print(f\"paid: {paid['credit_score'].mean():.1f}\"); and the same for bad."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv.",
+     "Keep the rows with defaulted == 0, then those with defaulted == 1.",
+     "Take the mean credit_score of each group.",
+     "Print both with 1 decimal."
+    ],
+    "why": "This is the heart of supervised learning: the labels let us see how the features differ between the answers, and a model turns that difference into a rule."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\npaid = loans[loans[\"defaulted\"] == 0]\nbad = loans[loans[\"defaulted\"] == 1]\nprint(f\"paid: {paid['credit_score'].mean():.1f}\")\nprint(f\"defaulted: {bad['credit_score'].mean():.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\n# mean credit_score for each answer\n"
+   },
+   "mistake": {
+    "text": "Taking the mean of the whole credit_score column.",
+    "why": "That mixes both answers. Filter the rows by defaulted first."
+   }
+  },
+  {
+   "id": "ml-1-2-q5",
+   "display": "1.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Groups by a cut you choose",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month, and no label. Without any answers we can still look for groups.\nThe input is one line: a whole number cut. Split the customers into big spenders (spend_score at or above the cut) and others. For each group print one line: big spenders: <count> customers, age <mean age>, income <mean annual_income_lakh> and others: ..., the means with exactly 1 decimal. If a group is empty, print its line as <group>: 0 customers. Last line: bigger group: big spenders or bigger group: others (big spenders if equal).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,21.4,88,8\nC002,24,6.3,64,11\nC003,58,23.5,82,4\nC004,50,28.3,73,9\nC005,34,12.5,67,8\nC006,40,12.2,46,8\nC007,29,5.2,69,11\nC008,25,6.4,76,12\nC009,22,2.3,72,14\nC010,18,3.1,60,15\nC011,38,12.2,46,3\nC012,41,19.3,27,0\nC013,43,10.7,48,5\nC014,38,10.3,55,4\nC015,28,14.9,54,7\nC016,56,25.9,66,7\nC017,53,25.8,83,8\nC018,23,4.9,60,14\nC019,18,3.5,74,11\nC020,44,13.8,37,4\n"
+   },
+   "tests": [
+    {
+     "in": "60\n",
+     "out": "big spenders: 13 customers, age 36.0, income 13.0\nothers: 7 customers, age 38.9, income 13.3\nbigger group: big spenders",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,21.4,88,8\nC002,24,6.3,64,11\nC003,58,23.5,82,4\nC004,50,28.3,73,9\nC005,34,12.5,67,8\nC006,40,12.2,46,8\nC007,29,5.2,69,11\nC008,25,6.4,76,12\nC009,22,2.3,72,14\nC010,18,3.1,60,15\nC011,38,12.2,46,3\nC012,41,19.3,27,0\nC013,43,10.7,48,5\nC014,38,10.3,55,4\nC015,28,14.9,54,7\nC016,56,25.9,66,7\nC017,53,25.8,83,8\nC018,23,4.9,60,14\nC019,18,3.5,74,11\nC020,44,13.8,37,4\n"
+     }
+    },
+    {
+     "in": "40\n",
+     "out": "big spenders: 25 customers, age 37.1, income 12.7\nothers: 5 customers, age 41.0, income 17.7\nbigger group: big spenders",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,53,23.8,79,6\nC002,27,9.4,58,6\nC003,25,2.0,79,11\nC004,38,16.5,28,6\nC005,22,3.4,58,12\nC006,39,20.4,27,4\nC007,31,15.9,57,5\nC008,36,10.8,49,5\nC009,50,24.8,73,2\nC010,52,26.0,69,3\nC011,32,14.2,40,3\nC012,42,16.2,30,2\nC013,37,17.1,31,3\nC014,49,18.3,13,4\nC015,29,12.2,61,5\nC016,33,12.3,50,5\nC017,41,9.3,55,6\nC018,32,10.4,64,8\nC019,37,10.7,54,10\nC020,36,13.9,44,5\nC021,34,9.8,53,5\nC022,21,3.7,79,15\nC023,24,5.9,67,13\nC024,60,20.3,91,7\nC025,36,2.2,84,10\nC026,54,22.0,85,9\nC027,54,25.4,73,5\nC028,32,2.9,77,8\nC029,58,22.6,87,5\nC030,18,2.6,82,11\n"
+     }
+    },
+    {
+     "in": "75\n",
+     "out": "big spenders: 4 customers, age 41.0, income 14.7\nothers: 11 customers, age 31.4, income 8.7\nbigger group: others",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,52,26.1,88,6\nC002,27,2.4,76,10\nC003,22,2.2,64,10\nC004,26,3.5,71,13\nC005,57,27.4,81,4\nC006,28,2.8,77,10\nC007,35,10.6,63,7\nC008,29,5.2,73,8\nC009,43,14.9,34,0\nC010,21,4.0,69,10\nC011,25,12.0,53,7\nC012,49,17.3,33,4\nC013,36,11.6,66,5\nC014,29,2.0,64,11\nC015,30,12.4,65,9\n"
+     }
+    },
+    {
+     "in": "101\n",
+     "out": "big spenders: 0 customers\nothers: 40 customers, age 38.2, income 14.3\nbigger group: others",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,51,19.8,30,4\nC002,19,4.0,70,12\nC003,49,14.2,24,3\nC004,24,3.5,86,12\nC005,53,28.1,86,6\nC006,49,16.8,24,0\nC007,53,26.2,74,6\nC008,31,11.3,57,7\nC009,52,23.7,75,5\nC010,30,13.4,51,5\nC011,27,11.6,50,10\nC012,32,13.0,64,10\nC013,24,2.4,77,12\nC014,38,24.1,26,1\nC015,54,24.2,73,3\nC016,41,16.3,31,4\nC017,35,13.2,55,6\nC018,46,15.8,33,0\nC019,50,26.2,83,7\nC020,28,4.0,81,11\nC021,58,24.8,70,6\nC022,30,15.7,44,9\nC023,36,13.2,51,7\nC024,51,24.8,81,7\nC025,27,4.2,82,14\nC026,29,2.4,76,11\nC027,36,11.1,48,5\nC028,28,7.0,69,10\nC029,55,22.6,96,7\nC030,28,3.0,58,7\nC031,30,13.5,60,8\nC032,35,8.9,59,10\nC033,53,25.0,78,5\nC034,23,4.1,66,11\nC035,32,12.7,62,6\nC036,26,2.5,66,10\nC037,23,2.0,81,10\nC038,36,12.3,53,5\nC039,51,21.9,75,7\nC040,56,26.9,89,4\n"
+     }
+    },
+    {
+     "in": "50\n",
+     "out": "big spenders: 11 customers, age 32.7, income 9.8\nothers: 1 customers, age 42.0, income 13.8\nbigger group: big spenders",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,19,5.9,88,11\nC002,31,11.9,75,9\nC003,26,2.4,71,9\nC004,18,4.2,77,14\nC005,42,13.8,36,8\nC006,37,11.0,53,7\nC007,40,10.7,61,5\nC008,24,4.4,74,14\nC009,56,26.3,85,2\nC010,59,24.0,78,7\nC011,19,2.1,79,11\nC012,31,5.4,69,8\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "big spenders: 25 customers, age 37.0, income 12.9\nothers: 0 customers\nbigger group: big spenders",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,27,4.3,95,9\nC002,18,6.4,70,11\nC003,39,15.3,44,2\nC004,24,2.0,74,14\nC005,38,12.1,42,2\nC006,30,10.7,67,5\nC007,47,20.1,35,3\nC008,38,10.1,53,5\nC009,56,24.9,83,7\nC010,37,10.7,56,7\nC011,29,6.2,84,11\nC012,34,17.4,41,6\nC013,53,15.4,27,7\nC014,18,2.3,74,14\nC015,48,17.4,18,1\nC016,21,2.0,79,7\nC017,29,10.7,50,8\nC018,23,5.1,88,8\nC019,38,19.1,36,0\nC020,56,25.0,78,8\nC021,39,11.1,51,10\nC022,35,8.2,56,5\nC023,55,25.3,59,5\nC024,50,25.5,85,3\nC025,43,16.2,32,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "No one gave these groups; the cut 60 made them from the data itself, the idea behind unsupervised learning: big spenders: 13 customers, age 36.0, income 13.0, others: 7 customers, age 38.9, income 13.3, bigger group: big spenders."
+    },
+    {
+     "test": 1,
+     "why": "No one gave these groups; the cut 40 made them from the data itself, the idea behind unsupervised learning: big spenders: 25 customers, age 37.1, income 12.7, others: 5 customers, age 41.0, income 17.7, bigger group: big spenders."
+    },
+    {
+     "test": 2,
+     "why": "No one gave these groups; the cut 75 made them from the data itself, the idea behind unsupervised learning: big spenders: 4 customers, age 41.0, income 14.7, others: 11 customers, age 31.4, income 8.7, bigger group: others."
+    }
+   ],
+   "hints": {
+    "idea": "Grouping rows by their features, with no label, is unsupervised. A group can turn out empty, and the mean of nothing is not a number.",
+    "approach": "big = customers[customers[\"spend_score\"] >= cut]; rest = the others. Loop over the two (name, table) pairs and check len() before taking means.",
+    "outline": "for name, g in [(\"big spenders\", big), (\"others\", rest)]: if len(g) == 0: print(f\"{name}: 0 customers\") else: print(...). Then compare len(big) and len(rest)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read customers.csv and the cut from the input.",
+     "Filter the rows with spend_score >= cut, then the rest.",
+     "For each group: print 0 customers when it is empty, else its size and mean age and income.",
+     "Print which group is bigger (big spenders on a tie)."
+    ],
+    "why": "Here we chose the cut by hand. Clustering (Chapter 13) finds such groups by itself, but the output is the same kind: groups with no names, which a person reads and names from their means."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncut = int(input())\nbig = customers[customers[\"spend_score\"] >= cut]\nrest = customers[customers[\"spend_score\"] < cut]\nfor name, g in [(\"big spenders\", big), (\"others\", rest)]:\n    if len(g) == 0:\n        print(f\"{name}: 0 customers\")\n    else:\n        print(f\"{name}: {len(g)} customers, age {g['age'].mean():.1f}, income {g['annual_income_lakh'].mean():.1f}\")\nif len(big) >= len(rest):\n    print(\"bigger group: big spenders\")\nelse:\n    print(\"bigger group: others\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncut = int(input())\n# split by spend_score, describe each group, then the bigger one\n"
+   },
+   "mistake": {
+    "text": "Taking the mean of an empty group.",
+    "why": "With a cut above every score, no one is a big spender and the mean is nan. Check len(g) first."
+   }
+  },
+  {
+   "id": "ml-1-2-q6",
+   "display": "1.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A rule learned from the answers",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted. Learn a one-line rule from the answers (supervised learning):\n- threshold = the midpoint of the two mean credit scores: (mean for defaulted == 0 + mean for defaulted == 1) / 2\n- the rule says a borrower will default when credit_score < threshold.\nCheck the rule on the same rows: the share of rows where the rule's answer (1 or 0) equals defaulted. Print threshold: <t> with 1 decimal and right: <share> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,23.5,2.7,820,8,0\n42,3.9,1.9,720,21,0\n57,16.3,30.0,681,23,0\n51,10.3,16.9,777,16,0\n27,17.8,13.2,693,6,0\n27,11.5,27.2,704,6,0\n49,16.6,22.5,651,1,1\n51,4.3,25.0,805,5,1\n48,3.7,5.4,838,27,0\n56,24.3,20.0,807,9,0\n27,5.9,13.3,674,6,1\n57,20.2,24.0,802,28,0\n34,17.2,26.0,771,13,0\n33,10.2,19.4,627,9,0\n28,4.9,18.4,593,7,1\n45,19.9,11.5,692,14,0\n25,3.1,9.9,586,4,1\n38,8.4,8.3,717,16,0\n45,4.3,19.3,772,19,1\n52,11.1,4.9,591,13,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "threshold: 705.8\nright: 0.60",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,23.5,2.7,820,8,0\n42,3.9,1.9,720,21,0\n57,16.3,30.0,681,23,0\n51,10.3,16.9,777,16,0\n27,17.8,13.2,693,6,0\n27,11.5,27.2,704,6,0\n49,16.6,22.5,651,1,1\n51,4.3,25.0,805,5,1\n48,3.7,5.4,838,27,0\n56,24.3,20.0,807,9,0\n27,5.9,13.3,674,6,1\n57,20.2,24.0,802,28,0\n34,17.2,26.0,771,13,0\n33,10.2,19.4,627,9,0\n28,4.9,18.4,593,7,1\n45,19.9,11.5,692,14,0\n25,3.1,9.9,586,4,1\n38,8.4,8.3,717,16,0\n45,4.3,19.3,772,19,1\n52,11.1,4.9,591,13,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 710.2\nright: 0.63",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n49,24.7,19.4,789,6,0\n24,23.8,7.5,624,2,1\n47,12.1,8.9,647,19,1\n30,4.6,26.3,753,9,1\n25,22.2,9.4,781,4,1\n22,9.1,24.8,659,1,1\n55,23.1,22.2,826,25,1\n38,17.4,21.3,794,4,1\n48,24.7,12.7,558,7,1\n42,10.9,9.8,622,7,1\n30,13.9,5.6,698,9,1\n31,19.5,12.1,762,5,0\n35,21.7,28.0,581,7,0\n56,20.6,4.9,613,15,1\n51,17.1,29.5,814,27,0\n47,16.4,17.6,560,2,1\n54,12.1,17.6,803,19,0\n56,17.4,18.0,703,9,0\n32,4.7,25.8,736,11,1\n40,5.4,3.4,657,8,0\n34,7.1,14.8,827,4,1\n44,13.2,7.6,712,5,1\n42,19.4,17.7,553,10,1\n23,18.4,3.5,698,2,1\n33,8.1,14.3,622,12,1\n41,7.8,16.8,779,20,0\n53,4.9,8.6,784,1,0\n33,14.9,4.9,825,1,0\n47,18.5,7.7,642,21,0\n56,20.3,22.8,645,10,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 646.7\nright: 0.88",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n36,18.6,17.3,833,15,0\n43,22.2,2.1,633,9,0\n34,23.3,23.6,556,13,1\n33,10.8,10.2,800,0,0\n23,7.9,26.4,568,2,1\n33,21.5,17.5,605,12,1\n38,15.5,28.9,629,17,0\n30,21.7,14.2,761,9,0\n30,6.2,26.3,595,9,1\n53,7.3,6.4,578,4,1\n23,13.1,21.9,603,2,1\n52,5.5,24.4,578,2,1\n57,14.1,1.3,668,19,0\n38,22.5,1.6,574,17,1\n32,20.4,6.9,553,11,1\n41,17.2,12.5,678,4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 696.9\nright: 0.70",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n43,5.2,6.5,818,22,1\n31,23.5,16.4,773,10,1\n30,21.3,16.2,676,1,0\n27,16.1,12.8,598,6,1\n44,21.6,9.7,754,9,0\n49,23.8,3.0,629,25,1\n27,3.6,7.4,677,6,1\n42,11.2,16.9,706,6,0\n53,13.1,8.0,806,7,0\n24,23.6,1.6,738,3,0\n35,4.2,17.0,731,14,1\n54,3.3,19.8,749,24,1\n55,14.8,9.9,839,24,0\n38,24.9,4.0,710,17,0\n22,3.7,3.0,666,1,1\n25,22.9,27.3,753,4,0\n47,22.2,24.6,615,23,0\n29,19.9,7.5,625,8,0\n24,17.1,13.1,694,3,0\n52,23.1,29.6,620,2,1\n30,12.1,23.2,818,4,0\n47,4.2,14.6,833,8,1\n54,9.8,10.7,567,23,1\n49,21.4,29.4,792,24,0\n46,22.1,19.9,659,4,0\n26,13.3,20.4,584,5,1\n31,19.6,6.8,577,0,1\n29,19.1,19.3,617,8,1\n29,15.7,22.5,691,8,1\n52,6.4,20.0,713,16,0\n34,4.5,26.4,840,13,1\n40,14.2,17.7,832,4,0\n49,24.3,20.7,569,19,1\n56,17.2,7.9,698,17,0\n54,16.1,25.2,650,13,1\n58,8.1,12.0,554,24,1\n48,14.7,12.4,664,7,1\n26,14.2,12.0,634,5,0\n47,22.7,17.1,653,10,1\n34,13.3,22.6,700,13,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 689.5\nright: 0.75",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,22.8,11.6,811,2,0\n48,11.1,23.2,553,7,1\n32,16.9,20.3,689,11,0\n50,11.4,7.1,613,6,1\n35,7.2,28.8,596,14,1\n44,19.5,14.8,844,23,0\n47,5.1,23.0,694,1,1\n38,13.8,9.8,843,17,0\n56,17.1,13.8,792,6,0\n52,5.1,10.4,660,7,1\n24,4.9,6.4,611,3,1\n32,20.2,11.7,602,3,1\n58,9.3,14.2,715,23,0\n47,18.8,24.0,632,21,0\n52,17.8,12.3,817,29,0\n52,20.7,22.2,783,8,0\n37,18.6,3.9,627,12,0\n51,12.4,10.5,844,5,0\n32,16.5,8.5,756,11,0\n47,21.2,22.3,761,26,1\n29,15.2,4.1,720,8,0\n54,23.2,12.3,656,26,0\n34,6.8,17.8,551,13,1\n52,15.1,22.2,755,13,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 708.0\nright: 0.70",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n56,13.7,5.7,781,3,0\n32,6.4,7.3,651,1,1\n25,9.4,30.0,556,4,1\n40,16.7,14.9,792,3,0\n36,14.8,28.2,671,15,1\n56,12.4,2.7,743,9,1\n30,9.4,23.2,802,9,0\n39,20.9,7.6,793,17,0\n22,5.3,16.1,766,0,1\n34,4.9,21.1,721,10,1\n28,5.3,23.6,582,7,1\n29,15.1,29.4,584,8,1\n39,8.6,18.3,777,18,0\n22,4.9,17.1,803,1,1\n56,19.4,16.4,695,14,0\n39,14.5,29.0,624,18,1\n39,24.8,25.2,642,18,1\n45,11.0,24.2,713,11,1\n33,14.8,6.5,797,0,0\n51,14.9,26.6,733,23,0\n33,24.6,22.6,597,10,1\n44,14.2,10.6,618,6,1\n27,16.5,22.2,734,6,0\n30,20.3,7.0,575,9,1\n45,8.2,4.4,848,0,0\n27,4.9,14.5,583,6,1\n29,7.3,29.4,738,8,1\n42,10.0,2.3,661,4,1\n25,17.5,1.6,566,4,1\n28,15.8,20.4,735,7,1\n35,23.0,4.4,569,3,1\n55,14.3,25.9,716,7,0\n33,15.1,6.0,612,12,0\n44,18.2,20.2,572,7,1\n58,10.2,7.0,567,11,1\n52,17.9,27.0,846,3,1\n58,6.0,17.5,840,12,0\n49,21.1,9.1,769,5,1\n45,19.3,14.6,570,21,1\n30,16.4,16.5,826,9,0\n56,8.0,14.8,695,19,1\n50,21.1,22.9,669,29,0\n40,13.0,28.5,683,12,1\n30,18.7,17.8,789,9,0\n53,9.5,22.0,781,17,1\n28,8.4,1.0,828,7,0\n30,12.4,5.1,660,9,1\n55,4.1,14.9,696,16,1\n41,15.6,12.8,694,0,0\n51,7.5,14.2,589,30,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The two group means are learned from the labels, the rule sits halfway between them, and comparing its answers with the labels gives: threshold: 705.8, right: 0.60."
+    },
+    {
+     "test": 1,
+     "why": "The two group means are learned from the labels, the rule sits halfway between them, and comparing its answers with the labels gives: threshold: 710.2, right: 0.63."
+    },
+    {
+     "test": 2,
+     "why": "The two group means are learned from the labels, the rule sits halfway between them, and comparing its answers with the labels gives: threshold: 646.7, right: 0.88."
+    }
+   ],
+   "hints": {
+    "idea": "Learning here is finding one number, the threshold, from labelled rows.",
+    "approach": "m0 and m1 are the two mean credit scores. pred = (loans[\"credit_score\"] < t).astype(int). right = (pred == loans[\"defaulted\"]).mean().",
+    "outline": "m0 = ...; m1 = ...; t = (m0 + m1) / 2; pred = (cs < t).astype(int); right = (pred == y).mean(); print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv; y = loans[\"defaulted\"], cs = loans[\"credit_score\"].",
+     "m0 = mean of cs where y == 0, m1 = where y == 1.",
+     "t = (m0 + m1) / 2: the learned rule.",
+     "pred = (cs < t).astype(int) gives 1 or 0 per row.",
+     "(pred == y).mean() is the share the rule gets right."
+    ],
+    "why": "Every supervised model does what this rule does, only better: it uses the labels to pick its numbers, then answers for each row. Checking on the same rows is too kind; 1.4 checks on new rows."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\ny = loans[\"defaulted\"]\ncs = loans[\"credit_score\"]\nm0 = cs[y == 0].mean()\nm1 = cs[y == 1].mean()\nt = (m0 + m1) / 2\npred = (cs < t).astype(int)\nright = (pred == y).mean()\nprint(f\"threshold: {t:.1f}\")\nprint(f\"right: {right:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nt = 700\n# learn t from the two means, then check the rule\nprint(f\"threshold: {t:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Predicting default when credit_score is above the threshold.",
+    "why": "Low credit scores go with defaults, so the rule is credit_score < threshold gives 1."
+   }
+  },
+  {
+   "id": "ml-1-2-q7",
+   "display": "1.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Nearest of two centres",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month, and no label. Kiran picks two centre points by hand and puts every customer with the nearer one (unsupervised grouping).\nThe input is two lines, each a centre as income,spend (for example 5,80). For each customer work out the distance to each centre on (annual_income_lakh, spend_score): sqrt((income - ci) ** 2 + (spend - cs) ** 2). A customer goes to group 1 if centre 1 is nearer (or equally near), else group 2. Print group 1: <count> customers, mean age <a> and group 2: ..., ages with exactly 1 decimal. If a group is empty, print its line as group <k>: 0 customers.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,17.1,26,3\nC002,40,17.9,34,4\nC003,41,14.7,46,4\nC004,26,5.4,78,9\nC005,58,26.3,70,3\nC006,18,5.4,66,11\nC007,49,18.4,24,2\nC008,35,9.9,62,6\nC009,46,15.8,33,7\nC010,45,19.1,27,2\nC011,35,16.2,46,5\nC012,48,16.7,35,3\nC013,30,4.3,68,13\nC014,36,18.7,37,3\nC015,36,14.9,53,4\nC016,53,24.5,78,6\nC017,55,25.4,84,4\nC018,53,27.7,75,5\nC019,65,27.7,75,4\nC020,27,4.5,69,13\n"
+   },
+   "tests": [
+    {
+     "in": "5,80\n20,30\n",
+     "out": "group 1: 10 customers, mean age 42.0\ngroup 2: 10 customers, mean age 42.3",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,17.1,26,3\nC002,40,17.9,34,4\nC003,41,14.7,46,4\nC004,26,5.4,78,9\nC005,58,26.3,70,3\nC006,18,5.4,66,11\nC007,49,18.4,24,2\nC008,35,9.9,62,6\nC009,46,15.8,33,7\nC010,45,19.1,27,2\nC011,35,16.2,46,5\nC012,48,16.7,35,3\nC013,30,4.3,68,13\nC014,36,18.7,37,3\nC015,36,14.9,53,4\nC016,53,24.5,78,6\nC017,55,25.4,84,4\nC018,53,27.7,75,5\nC019,65,27.7,75,4\nC020,27,4.5,69,13\n"
+     }
+    },
+    {
+     "in": "10,60\n25,75\n",
+     "out": "group 1: 17 customers, mean age 33.4\ngroup 2: 8 customers, mean age 52.5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,48,22.9,92,4\nC002,46,18.1,25,1\nC003,58,21.4,90,7\nC004,42,19.8,29,4\nC005,50,29.6,72,5\nC006,38,17.3,26,0\nC007,29,11.7,53,7\nC008,19,5.7,69,8\nC009,25,3.2,63,13\nC010,40,10.6,53,10\nC011,23,2.0,83,12\nC012,45,23.3,76,5\nC013,40,13.2,69,6\nC014,23,5.4,69,16\nC015,55,27.1,67,4\nC016,63,27.9,80,5\nC017,30,3.3,69,10\nC018,47,17.5,24,4\nC019,51,24.5,81,7\nC020,29,12.6,53,6\nC021,23,2.1,74,8\nC022,24,2.0,75,8\nC023,50,19.6,29,3\nC024,50,27.0,66,6\nC025,39,12.6,53,7\n"
+     }
+    },
+    {
+     "in": "3,75\n18,35\n",
+     "out": "group 1: 11 customers, mean age 35.9\ngroup 2: 7 customers, mean age 43.6",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,12.3,54,6\nC002,33,11.4,58,9\nC003,48,18.9,20,1\nC004,44,18.0,21,3\nC005,46,11.4,56,8\nC006,25,6.6,70,12\nC007,24,2.0,82,15\nC008,24,5.4,70,11\nC009,30,2.1,57,10\nC010,43,19.9,31,6\nC011,42,17.7,30,5\nC012,52,22.5,77,7\nC013,51,26.2,72,5\nC014,38,20.4,17,1\nC015,58,23.7,64,4\nC016,28,5.6,74,13\nC017,24,4.0,81,11\nC018,46,11.2,47,8\n"
+     }
+    },
+    {
+     "in": "15,50\n28,80\n",
+     "out": "group 1: 15 customers, mean age 35.9\ngroup 2: 15 customers, mean age 43.0",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,27.5,67,2\nC002,57,23.2,86,6\nC003,30,13.7,57,6\nC004,43,16.5,37,1\nC005,36,12.3,56,6\nC006,39,10.5,43,4\nC007,62,23.1,78,6\nC008,39,12.8,56,8\nC009,51,19.4,32,2\nC010,47,19.3,25,0\nC011,53,23.6,81,5\nC012,47,15.1,16,1\nC013,26,6.4,82,11\nC014,18,5.2,65,18\nC015,52,24.1,86,7\nC016,25,2.0,75,11\nC017,57,25.8,78,5\nC018,24,5.3,85,7\nC019,36,17.8,20,6\nC020,52,26.1,76,7\nC021,32,6.1,74,8\nC022,27,12.4,49,8\nC023,30,5.4,86,13\nC024,51,26.1,76,6\nC025,27,4.0,68,9\nC026,33,6.4,73,15\nC027,24,4.9,72,10\nC028,32,6.1,72,10\nC029,32,7.2,62,10\nC030,42,20.0,37,3\n"
+     }
+    },
+    {
+     "in": "40,95\n50,99\n",
+     "out": "group 1: 12 customers, mean age 42.1\ngroup 2: 0 customers",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,55,27.5,79,3\nC002,59,25.1,85,7\nC003,22,3.5,75,12\nC004,26,2.2,83,11\nC005,56,22.1,100,5\nC006,50,18.2,33,7\nC007,43,17.2,26,4\nC008,28,5.0,79,13\nC009,36,9.8,59,11\nC010,43,20.0,15,2\nC011,58,29.2,71,3\nC012,29,2.5,77,12\n"
+     }
+    },
+    {
+     "in": "4,70\n16,40\n",
+     "out": "group 1: 14 customers, mean age 38.4\ngroup 2: 8 customers, mean age 43.4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,2.0,71,14\nC002,33,5.2,80,11\nC003,36,13.1,57,5\nC004,39,12.1,59,7\nC005,37,11.4,57,5\nC006,37,13.8,32,8\nC007,32,2.0,87,11\nC008,20,6.5,62,11\nC009,43,19.5,30,3\nC010,48,19.6,16,0\nC011,54,25.1,67,7\nC012,54,24.5,77,9\nC013,51,22.8,77,5\nC014,57,16.5,29,0\nC015,56,27.1,71,4\nC016,33,11.5,55,5\nC017,37,12.2,59,7\nC018,53,18.3,22,4\nC019,35,13.3,61,6\nC020,42,19.0,30,3\nC021,34,11.5,44,4\nC022,25,5.9,59,9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With centres 5,80 and 20,30, every customer joins the nearer one; no labels were used: group 1: 10 customers, mean age 42.0, group 2: 10 customers, mean age 42.3."
+    },
+    {
+     "test": 1,
+     "why": "With centres 10,60 and 25,75, every customer joins the nearer one; no labels were used: group 1: 17 customers, mean age 33.4, group 2: 8 customers, mean age 52.5."
+    },
+    {
+     "test": 2,
+     "why": "With centres 3,75 and 18,35, every customer joins the nearer one; no labels were used: group 1: 11 customers, mean age 35.9, group 2: 7 customers, mean age 43.6."
+    }
+   ],
+   "hints": {
+    "idea": "Distance on two features says how alike a customer is to a centre. Each customer joins the nearest centre.",
+    "approach": "Use numpy arrays: inc and sp. d1 = np.sqrt((inc - a1) ** 2 + (sp - b1) ** 2), d2 likewise. in1 = d1 <= d2.",
+    "outline": "read two centres with map(float, input().split(\",\")); d1, d2; g1 = customers[d1 <= d2]; g2 = customers[d1 > d2]; print each line (0 customers when empty)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read customers.csv and the two centres from the input.",
+     "inc = annual_income_lakh and sp = spend_score as numpy arrays.",
+     "d1 and d2: the distances of every customer to centre 1 and centre 2.",
+     "g1 = rows with d1 <= d2, g2 = the rest.",
+     "Print each group's size and mean age; an empty group prints 0 customers."
+    ],
+    "why": "This is one step of K-means clustering (Chapter 13): put each point with its nearest centre. No answers are needed, only the features."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\na1, b1 = map(float, input().strip().split(\",\"))\na2, b2 = map(float, input().strip().split(\",\"))\ninc = customers[\"annual_income_lakh\"].to_numpy()\nsp = customers[\"spend_score\"].to_numpy()\nd1 = np.sqrt((inc - a1) ** 2 + (sp - b1) ** 2)\nd2 = np.sqrt((inc - a2) ** 2 + (sp - b2) ** 2)\nfor k, g in [(1, customers[d1 <= d2]), (2, customers[d1 > d2])]:\n    if len(g) == 0:\n        print(f\"group {k}: 0 customers\")\n    else:\n        print(f\"group {k}: {len(g)} customers, mean age {g['age'].mean():.1f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\na1, b1 = map(float, input().strip().split(\",\"))\na2, b2 = map(float, input().strip().split(\",\"))\n# distances to both centres, then the two groups\n"
+   },
+   "mistake": {
+    "text": "Forgetting the empty group.",
+    "why": "If one centre is far from everyone, its group is empty and the mean of nothing is nan. Check len(g) first."
+   }
+  },
+  {
+   "id": "ml-1-2-q8",
+   "display": "1.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Learning from rewards, one row at a time",
+   "prompt": "Reinforcement learning learns from rewards that arrive one by one. Sitara Telecom gave each new customer either the prepaid or the postpaid plan (churn.csv: tenure_months, monthly_bill, data_gb, complaints, plan, churned). The reward is 1 when the customer stayed (churned == 0), else 0.\nGo through the rows in order. Keep, for each plan, a count n and an estimate (start 0). For each row: n = n + 1, then estimate = estimate + (reward - estimate) / n for that row's plan. At the end print prepaid: <estimate> and postpaid: <estimate> with exactly 2 decimals, then choose: <the plan with the higher estimate> (prepaid if equal).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n36,489,3,1,prepaid,0\n16,759,13,1,prepaid,1\n57,419,42,0,prepaid,0\n6,169,2,3,postpaid,0\n68,499,28,1,postpaid,0\n4,1059,8,2,prepaid,1\n6,669,49,0,prepaid,1\n8,959,56,0,prepaid,1\n22,729,31,0,prepaid,0\n55,859,4,1,prepaid,0\n33,1029,1,3,prepaid,1\n55,679,26,2,postpaid,0\n41,319,46,1,prepaid,1\n25,769,35,0,prepaid,1\n37,1059,47,2,postpaid,1\n11,969,60,0,postpaid,1\n9,669,10,0,prepaid,1\n68,1189,12,0,prepaid,0\n5,749,8,0,prepaid,0\n49,379,10,3,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "prepaid: 0.40\npostpaid: 0.60\nchoose: postpaid",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n36,489,3,1,prepaid,0\n16,759,13,1,prepaid,1\n57,419,42,0,prepaid,0\n6,169,2,3,postpaid,0\n68,499,28,1,postpaid,0\n4,1059,8,2,prepaid,1\n6,669,49,0,prepaid,1\n8,959,56,0,prepaid,1\n22,729,31,0,prepaid,0\n55,859,4,1,prepaid,0\n33,1029,1,3,prepaid,1\n55,679,26,2,postpaid,0\n41,319,46,1,prepaid,1\n25,769,35,0,prepaid,1\n37,1059,47,2,postpaid,1\n11,969,60,0,postpaid,1\n9,669,10,0,prepaid,1\n68,1189,12,0,prepaid,0\n5,749,8,0,prepaid,0\n49,379,10,3,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "prepaid: 0.72\npostpaid: 0.58\nchoose: prepaid",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n12,489,19,0,prepaid,0\n61,929,34,0,prepaid,0\n16,489,46,1,prepaid,1\n69,619,35,0,postpaid,0\n45,249,11,0,prepaid,0\n51,1099,31,0,postpaid,0\n9,589,57,0,postpaid,0\n19,689,28,0,prepaid,0\n26,979,22,1,postpaid,0\n39,1089,58,0,prepaid,0\n1,1159,45,1,postpaid,1\n19,329,37,1,prepaid,0\n22,249,53,1,prepaid,0\n3,169,55,1,postpaid,1\n47,189,16,0,prepaid,1\n68,199,18,0,prepaid,0\n23,869,19,2,prepaid,0\n37,1179,16,0,prepaid,0\n35,949,39,0,postpaid,0\n7,219,47,3,postpaid,1\n19,809,59,3,postpaid,1\n64,289,18,1,prepaid,0\n59,969,16,0,postpaid,0\n50,869,45,2,postpaid,0\n29,629,44,1,prepaid,1\n18,149,27,0,prepaid,0\n4,979,34,3,postpaid,1\n71,339,37,0,prepaid,0\n33,689,45,1,prepaid,1\n18,829,51,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "prepaid: 0.75\npostpaid: 0.67\nchoose: prepaid",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n4,359,53,0,prepaid,1\n51,339,47,1,prepaid,0\n39,989,48,1,prepaid,0\n1,599,23,1,prepaid,0\n34,959,19,1,postpaid,1\n35,339,16,1,prepaid,0\n26,729,51,2,prepaid,1\n28,809,53,1,prepaid,0\n72,439,41,0,prepaid,0\n25,659,22,0,prepaid,0\n47,789,29,2,postpaid,0\n57,809,47,1,postpaid,0\n17,479,55,1,prepaid,1\n71,939,33,3,prepaid,0\n46,219,60,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "prepaid: 0.58\npostpaid: 0.62\nchoose: postpaid",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n13,909,23,2,prepaid,1\n56,379,46,2,prepaid,0\n21,999,40,0,prepaid,0\n16,179,41,1,prepaid,1\n25,929,37,1,prepaid,1\n21,1029,25,1,prepaid,0\n8,989,10,2,postpaid,1\n20,1169,1,1,postpaid,0\n47,689,26,0,postpaid,0\n63,449,49,0,postpaid,0\n68,239,31,4,prepaid,0\n49,1039,40,1,prepaid,1\n43,559,34,1,postpaid,0\n38,929,10,0,postpaid,0\n29,959,55,0,prepaid,0\n70,839,35,0,prepaid,0\n17,549,37,2,prepaid,1\n62,779,57,0,postpaid,0\n15,1109,59,1,postpaid,1\n40,1089,2,0,prepaid,0\n41,749,4,2,prepaid,1\n57,1139,6,0,prepaid,1\n43,509,44,1,prepaid,0\n61,229,55,0,postpaid,0\n70,629,41,1,postpaid,0\n13,239,51,0,postpaid,1\n17,289,56,1,prepaid,0\n45,679,28,0,postpaid,0\n57,509,30,2,prepaid,1\n24,349,18,0,prepaid,0\n72,979,47,0,prepaid,0\n48,769,46,0,postpaid,0\n38,629,23,0,prepaid,0\n2,1189,1,0,prepaid,1\n12,499,44,2,postpaid,1\n57,389,1,0,prepaid,0\n52,829,14,0,prepaid,0\n30,289,6,4,prepaid,1\n16,709,58,0,postpaid,1\n27,479,21,3,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "prepaid: 0.50\npostpaid: 0.64\nchoose: postpaid",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n63,339,10,0,postpaid,0\n60,599,18,1,postpaid,0\n15,1189,12,1,postpaid,1\n13,1149,28,1,postpaid,1\n26,189,43,2,postpaid,0\n34,1189,40,1,prepaid,1\n18,499,35,0,postpaid,0\n34,729,11,1,postpaid,1\n42,729,30,2,prepaid,1\n64,929,6,1,prepaid,0\n40,219,15,1,prepaid,0\n31,499,13,0,postpaid,0\n34,569,22,0,prepaid,0\n14,1019,23,1,prepaid,1\n62,1179,10,1,prepaid,0\n32,719,22,1,prepaid,1\n31,319,13,0,prepaid,0\n64,319,21,2,prepaid,0\n9,649,54,0,prepaid,1\n68,589,22,0,postpaid,0\n42,289,33,1,prepaid,1\n52,979,25,3,postpaid,0\n17,919,43,0,postpaid,1\n18,959,28,1,prepaid,1\n56,679,7,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "prepaid: 0.46\npostpaid: 0.82\nchoose: postpaid",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n55,609,50,2,postpaid,0\n30,999,11,1,prepaid,1\n9,1179,48,1,prepaid,1\n24,149,15,0,prepaid,1\n27,629,10,0,prepaid,1\n32,389,13,0,prepaid,0\n30,629,50,1,postpaid,0\n52,209,28,0,prepaid,0\n55,479,47,2,postpaid,0\n11,889,30,1,prepaid,1\n27,679,24,2,prepaid,1\n26,599,24,1,prepaid,0\n53,499,8,1,postpaid,1\n43,859,28,0,postpaid,0\n25,1039,4,0,postpaid,0\n51,849,15,1,postpaid,0\n27,779,34,1,prepaid,0\n36,239,47,1,prepaid,0\n56,969,13,2,prepaid,1\n60,799,30,0,prepaid,0\n14,359,10,0,postpaid,0\n41,839,24,1,prepaid,0\n1,369,5,0,prepaid,1\n19,1069,41,1,prepaid,1\n34,359,57,0,postpaid,0\n58,549,32,1,prepaid,1\n38,709,38,1,prepaid,1\n56,469,39,1,postpaid,0\n48,699,16,0,postpaid,0\n51,369,12,0,postpaid,0\n59,829,30,0,prepaid,0\n37,249,9,0,postpaid,0\n6,849,13,1,prepaid,1\n64,1159,41,0,prepaid,0\n52,439,42,1,postpaid,0\n65,769,57,1,prepaid,0\n70,889,48,2,postpaid,1\n54,609,47,1,prepaid,0\n51,429,34,0,postpaid,0\n23,1029,1,1,postpaid,1\n36,959,50,0,prepaid,0\n27,1029,1,1,prepaid,1\n56,319,45,0,postpaid,0\n32,429,27,0,postpaid,0\n31,379,22,0,postpaid,0\n29,499,50,0,postpaid,1\n51,749,37,1,prepaid,0\n67,1179,57,0,postpaid,0\n19,1129,49,1,prepaid,1\n13,869,3,0,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row is one try and its reward; the running estimates end at each plan's share of customers who stayed, and the agent picks the higher: prepaid: 0.40, postpaid: 0.60, choose: postpaid."
+    },
+    {
+     "test": 1,
+     "why": "Each row is one try and its reward; the running estimates end at each plan's share of customers who stayed, and the agent picks the higher: prepaid: 0.72, postpaid: 0.58, choose: prepaid."
+    },
+    {
+     "test": 2,
+     "why": "Each row is one try and its reward; the running estimates end at each plan's share of customers who stayed, and the agent picks the higher: prepaid: 0.75, postpaid: 0.67, choose: prepaid."
+    }
+   ],
+   "hints": {
+    "idea": "A running average lets the agent update its belief after every reward, without keeping all the old rewards.",
+    "approach": "Two dicts: n = {\"prepaid\": 0, \"postpaid\": 0}, est the same with 0.0. Loop over the rows with zip(churn[\"plan\"], churn[\"churned\"]).",
+    "outline": "for plan, c in zip(...): r = 1 - c; n[plan] += 1; est[plan] += (r - est[plan]) / n[plan]. Print both, then the larger (prepaid on a tie)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv.",
+     "Set n and est for both plans to 0.",
+     "Loop over the rows in order: reward = 1 - churned.",
+     "Update the plan's count, then its estimate by (reward - estimate) / n.",
+     "Print both estimates and choose the plan with the higher one."
+    ],
+    "why": "This is how a reinforcement learner keeps score of its actions: try, get a reward, nudge the estimate. Real agents also keep trying the other action now and then, to make sure they are not missing a better one."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nn = {\"prepaid\": 0, \"postpaid\": 0}\nest = {\"prepaid\": 0.0, \"postpaid\": 0.0}\nfor plan, c in zip(churn[\"plan\"], churn[\"churned\"]):\n    reward = 1 - c\n    n[plan] += 1\n    est[plan] += (reward - est[plan]) / n[plan]\nprint(f\"prepaid: {est['prepaid']:.2f}\")\nprint(f\"postpaid: {est['postpaid']:.2f}\")\nif est[\"prepaid\"] >= est[\"postpaid\"]:\n    print(\"choose: prepaid\")\nelse:\n    print(\"choose: postpaid\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nchurn = pd.read_csv(\"churn.csv\")\nest = {\"prepaid\": 0.0, \"postpaid\": 0.0}\n# update the estimates row by row\nprint(f\"prepaid: {est['prepaid']:.2f}\")\nprint(f\"postpaid: {est['postpaid']:.2f}\")\nprint(\"choose: prepaid\")\n"
+   },
+   "mistake": {
+    "text": "Using churned itself as the reward.",
+    "why": "A customer who left is bad news, so the reward is 1 - churned: 1 when they stayed."
+   }
+  },
+  {
+   "id": "ml-1-2-q9",
+   "display": "1.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Learn on some rows, check on the others",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted. The input is one line: n.\nLearn the rule of 1.2.6 from the first n rows only (threshold = midpoint of the two mean credit scores among those rows; predict 1 when credit_score < threshold). Then check it twice: on the first n rows, and on the remaining rows, which the rule has not seen. Print threshold: <t> (1 decimal), right on learning rows: <share> and right on new rows: <share> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n56,7.7,5.5,742,30,0\n55,6.0,1.4,804,0,0\n27,5.7,26.9,650,1,1\n44,19.4,7.8,831,23,0\n49,21.7,9.9,797,10,1\n24,6.7,6.7,697,3,1\n42,14.3,26.5,836,21,0\n24,20.3,3.0,701,3,0\n41,6.6,29.9,743,20,1\n39,24.4,19.2,612,18,1\n42,19.0,9.4,686,21,0\n27,10.6,20.1,634,6,1\n38,12.4,25.4,643,1,1\n29,20.9,27.8,702,8,1\n34,9.9,17.8,762,6,1\n35,13.1,11.2,686,14,1\n40,21.1,12.3,733,14,0\n38,3.6,16.1,703,4,1\n58,9.4,12.2,594,16,0\n39,4.4,26.9,567,10,1\n38,10.3,27.4,650,0,1\n24,19.9,29.2,616,3,1\n29,16.3,5.2,680,8,0\n33,6.1,29.0,718,12,1\n22,16.3,17.3,658,1,1\n53,13.3,28.0,732,18,0\n56,11.9,14.6,618,20,0\n38,18.9,19.6,691,15,0\n37,15.5,26.0,814,16,0\n44,21.5,13.4,844,23,0\n41,13.7,2.3,573,16,0\n39,16.4,11.6,696,18,1\n41,12.9,6.4,765,20,0\n30,13.5,1.4,568,3,1\n53,22.7,17.0,688,11,0\n31,15.9,9.5,828,10,0\n24,6.4,18.7,696,3,1\n57,11.1,2.9,595,20,1\n22,5.8,20.4,811,1,0\n43,18.0,10.2,574,10,1\n"
+   },
+   "tests": [
+    {
+     "in": "30\n",
+     "out": "threshold: 706.8\nright on learning rows: 0.67\nright on new rows: 0.80",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n56,7.7,5.5,742,30,0\n55,6.0,1.4,804,0,0\n27,5.7,26.9,650,1,1\n44,19.4,7.8,831,23,0\n49,21.7,9.9,797,10,1\n24,6.7,6.7,697,3,1\n42,14.3,26.5,836,21,0\n24,20.3,3.0,701,3,0\n41,6.6,29.9,743,20,1\n39,24.4,19.2,612,18,1\n42,19.0,9.4,686,21,0\n27,10.6,20.1,634,6,1\n38,12.4,25.4,643,1,1\n29,20.9,27.8,702,8,1\n34,9.9,17.8,762,6,1\n35,13.1,11.2,686,14,1\n40,21.1,12.3,733,14,0\n38,3.6,16.1,703,4,1\n58,9.4,12.2,594,16,0\n39,4.4,26.9,567,10,1\n38,10.3,27.4,650,0,1\n24,19.9,29.2,616,3,1\n29,16.3,5.2,680,8,0\n33,6.1,29.0,718,12,1\n22,16.3,17.3,658,1,1\n53,13.3,28.0,732,18,0\n56,11.9,14.6,618,20,0\n38,18.9,19.6,691,15,0\n37,15.5,26.0,814,16,0\n44,21.5,13.4,844,23,0\n41,13.7,2.3,573,16,0\n39,16.4,11.6,696,18,1\n41,12.9,6.4,765,20,0\n30,13.5,1.4,568,3,1\n53,22.7,17.0,688,11,0\n31,15.9,9.5,828,10,0\n24,6.4,18.7,696,3,1\n57,11.1,2.9,595,20,1\n22,5.8,20.4,811,1,0\n43,18.0,10.2,574,10,1\n"
+     }
+    },
+    {
+     "in": "35\n",
+     "out": "threshold: 689.5\nright on learning rows: 0.63\nright on new rows: 0.73",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n50,8.0,15.0,697,15,1\n25,17.2,22.7,739,4,0\n42,8.6,9.7,559,17,1\n45,3.9,17.8,835,24,0\n55,3.3,27.7,652,14,1\n37,8.6,7.7,648,14,0\n45,4.7,2.0,570,18,0\n42,8.3,29.1,748,19,0\n47,23.9,20.5,635,26,0\n42,24.3,19.8,576,17,1\n38,18.4,4.9,674,17,0\n51,8.6,21.8,568,7,1\n38,3.1,23.1,715,17,1\n43,4.7,15.3,801,20,1\n54,6.8,13.8,796,19,1\n36,20.1,3.0,615,15,0\n55,24.4,20.5,777,4,0\n50,11.5,29.6,612,17,1\n42,17.2,19.6,791,21,0\n25,3.6,14.6,748,4,1\n22,4.3,2.2,705,1,0\n55,12.8,13.3,612,26,1\n29,9.7,16.2,746,6,1\n33,23.3,12.7,700,0,0\n39,20.9,27.4,791,18,0\n41,19.8,3.5,706,20,0\n39,12.9,17.2,580,18,1\n41,18.7,3.4,792,20,0\n57,13.4,26.8,638,4,0\n32,9.3,21.9,664,6,1\n58,18.2,6.7,714,13,0\n48,17.7,24.3,786,17,1\n35,8.7,14.9,754,14,0\n25,12.4,25.7,644,4,1\n32,6.8,23.5,567,5,1\n45,12.5,16.0,662,2,0\n33,22.7,8.6,819,12,0\n54,13.9,8.9,840,22,0\n56,13.9,17.1,850,22,0\n46,16.9,9.4,742,24,0\n34,5.6,2.8,778,6,0\n49,5.6,29.7,752,10,1\n35,24.0,12.7,610,14,1\n35,12.3,12.7,698,14,1\n56,11.0,12.4,750,22,0\n52,11.5,7.4,574,21,1\n52,10.5,28.5,731,29,0\n36,6.8,15.2,683,15,1\n30,18.1,3.3,561,8,0\n42,13.9,15.9,602,9,1\n"
+     }
+    },
+    {
+     "in": "20\n",
+     "out": "threshold: 735.5\nright on learning rows: 0.75\nright on new rows: 0.90",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n43,19.3,18.3,790,22,0\n28,6.4,20.8,611,7,1\n23,6.7,8.7,805,2,0\n56,12.3,4.0,674,6,0\n51,4.7,13.8,598,16,1\n27,6.4,14.0,632,6,1\n33,16.5,8.8,663,12,1\n43,4.1,14.9,825,6,0\n37,12.4,28.7,771,4,1\n36,16.1,8.2,674,2,1\n30,3.2,8.2,731,0,1\n23,7.5,6.6,752,2,0\n46,21.9,9.7,732,8,0\n53,13.4,18.5,825,23,0\n46,3.2,18.3,774,15,1\n30,11.0,2.4,757,9,1\n36,14.4,2.0,850,15,0\n24,5.9,12.0,831,3,0\n43,4.4,20.4,621,22,1\n51,5.1,11.5,795,23,0\n58,17.4,26.6,748,19,0\n37,14.1,5.3,811,16,0\n25,18.2,16.4,751,4,0\n33,15.9,19.9,780,6,0\n57,6.4,18.7,563,3,1\n40,24.3,12.6,767,19,0\n32,13.4,28.0,810,6,0\n42,3.6,16.2,583,21,0\n34,18.1,6.7,778,13,0\n27,19.2,16.2,722,6,1\n"
+     }
+    },
+    {
+     "in": "45\n",
+     "out": "threshold: 697.1\nright on learning rows: 0.84\nright on new rows: 0.60",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,14.7,3.3,561,6,1\n57,23.3,8.2,691,28,0\n39,17.8,17.0,780,18,0\n54,7.4,2.2,556,29,1\n55,24.3,28.7,703,3,1\n39,4.6,20.8,570,16,1\n23,10.4,11.4,762,2,0\n29,4.7,11.5,831,8,0\n23,13.8,11.8,656,2,0\n29,6.7,24.7,804,2,0\n29,24.7,1.4,706,8,0\n57,19.6,26.4,654,14,1\n36,13.3,25.2,783,15,1\n26,23.3,12.3,816,5,0\n32,9.4,1.7,721,11,0\n34,15.1,1.8,594,13,1\n38,11.4,9.3,662,17,0\n55,12.6,26.2,744,22,0\n46,4.6,23.7,573,13,1\n30,7.8,8.6,573,9,1\n39,12.4,29.9,589,18,1\n39,18.2,24.8,753,18,0\n53,17.8,15.9,824,0,0\n32,9.7,14.4,626,0,1\n52,23.1,1.8,850,30,0\n57,9.1,13.2,617,26,1\n35,8.2,21.3,792,14,0\n45,10.2,13.2,807,18,0\n32,6.6,2.8,803,11,0\n55,7.2,11.3,650,26,1\n50,18.5,5.5,739,11,0\n32,6.8,2.4,755,11,0\n39,17.9,28.3,623,18,1\n30,24.1,14.9,647,9,1\n52,5.8,14.1,777,3,0\n39,24.7,20.4,846,18,0\n57,20.7,24.4,809,6,0\n38,12.6,16.5,575,11,1\n23,4.2,28.8,834,2,1\n22,11.4,5.5,599,1,1\n33,6.2,4.2,677,12,0\n34,7.8,22.7,808,13,0\n46,17.6,8.5,593,0,1\n41,10.6,24.5,637,20,1\n34,16.2,16.4,748,13,0\n35,23.1,4.2,806,14,0\n31,17.6,14.4,820,1,1\n38,22.3,10.2,654,14,0\n49,10.2,28.3,594,18,1\n47,24.2,6.5,751,15,0\n41,7.6,18.4,746,10,1\n22,13.9,25.4,763,1,1\n46,7.4,12.6,756,25,0\n39,8.2,5.6,558,18,0\n34,20.3,21.2,767,12,0\n58,9.4,8.1,591,28,0\n27,6.9,27.4,652,6,1\n51,10.8,11.2,808,16,0\n47,20.4,6.4,595,8,1\n23,18.0,16.4,561,2,1\n"
+     }
+    },
+    {
+     "in": "24\n",
+     "out": "threshold: 714.4\nright on learning rows: 0.92\nright on new rows: 0.83",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,5.4,23.4,661,19,1\n47,18.8,7.7,646,14,1\n36,19.2,2.6,686,4,0\n25,23.8,20.3,618,4,1\n39,23.7,4.2,846,18,0\n27,4.5,9.3,783,6,1\n22,22.8,6.4,773,1,0\n47,20.9,9.1,577,4,1\n39,7.8,20.8,634,8,1\n30,20.6,29.6,704,9,1\n30,7.2,3.4,816,9,0\n51,20.9,27.1,612,10,1\n56,16.1,5.6,820,25,0\n31,4.8,4.6,846,1,0\n45,14.3,14.2,839,18,0\n48,13.8,11.7,685,7,1\n25,23.6,26.9,593,4,1\n53,18.3,15.4,599,8,1\n22,16.9,7.6,748,1,0\n58,18.9,20.9,751,29,0\n39,17.5,22.5,758,18,0\n24,18.3,15.6,691,3,1\n30,10.4,12.7,560,9,1\n38,18.6,16.9,604,17,1\n34,10.0,10.8,587,3,1\n45,10.6,28.1,698,6,1\n56,9.7,18.1,732,14,0\n42,21.3,13.0,843,21,0\n51,13.4,15.4,816,15,0\n56,4.7,14.7,705,14,1\n56,4.5,6.9,573,2,0\n23,9.4,27.6,677,2,1\n25,3.5,20.7,624,4,1\n51,19.3,27.9,716,30,0\n26,6.2,16.0,567,0,1\n34,5.8,11.7,848,13,1\n"
+     }
+    },
+    {
+     "in": "30\n",
+     "out": "threshold: 714.8\nright on learning rows: 0.77\nright on new rows: 0.67",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n38,6.2,23.9,693,3,1\n35,12.6,3.6,739,10,1\n53,14.1,18.8,710,12,0\n25,18.2,12.0,632,4,1\n46,9.9,25.0,642,19,1\n36,19.1,18.2,719,4,1\n52,17.5,8.0,760,10,0\n39,3.4,12.7,817,16,0\n39,21.9,21.0,600,11,1\n23,3.8,21.8,670,2,1\n38,23.0,24.9,571,6,0\n28,16.0,27.9,821,7,1\n22,21.9,13.3,699,1,0\n28,9.4,15.2,707,7,1\n52,8.8,15.5,735,18,0\n54,8.1,20.2,743,4,0\n39,11.6,6.5,734,10,0\n36,9.8,22.4,645,15,1\n41,17.7,8.6,711,15,1\n29,6.1,18.0,619,8,1\n34,12.3,19.3,784,2,0\n33,16.1,11.8,773,12,0\n38,17.1,10.7,738,9,0\n24,7.7,17.5,716,3,1\n26,12.8,25.7,658,1,1\n54,14.7,19.6,775,3,0\n30,9.9,19.2,604,9,1\n45,6.5,25.2,690,24,1\n30,4.9,9.7,835,1,0\n45,14.8,23.9,834,24,0\n49,12.9,6.2,585,25,1\n54,4.4,11.7,749,9,0\n57,13.6,6.9,615,20,0\n57,18.3,22.6,579,22,1\n51,5.1,12.1,668,3,1\n34,17.6,28.7,600,0,1\n43,8.2,27.5,728,22,1\n37,23.1,21.1,563,16,1\n58,15.2,29.8,663,30,1\n57,14.1,16.5,732,16,0\n36,13.3,27.2,626,15,0\n52,6.6,1.7,843,7,0\n46,14.9,27.7,690,9,0\n37,11.7,25.3,727,16,1\n26,25.0,26.1,691,5,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The threshold comes only from the first 30 rows. The share on rows it never saw is the honest one: threshold: 706.8, right on learning rows: 0.67, right on new rows: 0.80."
+    },
+    {
+     "test": 1,
+     "why": "The threshold comes only from the first 35 rows. The share on rows it never saw is the honest one: threshold: 689.5, right on learning rows: 0.63, right on new rows: 0.73."
+    },
+    {
+     "test": 2,
+     "why": "The threshold comes only from the first 20 rows. The share on rows it never saw is the honest one: threshold: 735.5, right on learning rows: 0.75, right on new rows: 0.90."
+    }
+   ],
+   "hints": {
+    "idea": "A rule always looks good on the rows it learned from. Rows it has not seen show how it will do on new applicants.",
+    "approach": "learn = loans.iloc[:n], new = loans.iloc[n:]. Work out the threshold from learn only. Write a small function right(rows, t) that returns the share right.",
+    "outline": "def right(rows, t): pred = (rows[\"credit_score\"] < t).astype(int); return (pred == rows[\"defaulted\"]).mean(). Print t, right(learn, t), right(new, t)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv and n from the input.",
+     "learn = loans.iloc[:n] and new = loans.iloc[n:].",
+     "From learn only: the two mean credit scores and the threshold.",
+     "A function that predicts with the threshold and returns the share right.",
+     "Print the threshold, the share on learn and the share on new."
+    ],
+    "why": "This is supervised learning done honestly: learn on some examples, judge on others. 1.4 does this properly with train_test_split, which also shuffles the rows first."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nn = int(input())\nlearn = loans.iloc[:n]\nnew = loans.iloc[n:]\nm0 = learn[learn[\"defaulted\"] == 0][\"credit_score\"].mean()\nm1 = learn[learn[\"defaulted\"] == 1][\"credit_score\"].mean()\nt = (m0 + m1) / 2\n\n\ndef right(rows, t):\n    pred = (rows[\"credit_score\"] < t).astype(int)\n    return (pred == rows[\"defaulted\"]).mean()\n\n\nprint(f\"threshold: {t:.1f}\")\nprint(f\"right on learning rows: {right(learn, t):.2f}\")\nprint(f\"right on new rows: {right(new, t):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nn = int(input())\n# learn the threshold from the first n rows, check on both parts\n"
+   },
+   "mistake": {
+    "text": "Working out the threshold from all the rows.",
+    "why": "Then the new rows helped make the rule, and checking on them is no longer a fair test."
+   }
+  },
+  {
+   "id": "ml-1-2-q10",
+   "display": "1.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Centres that move",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month, and no label. The input is two lines, each a starting centre as income,spend.\nRepeat up to 10 rounds: (1) put each customer with the nearer centre on (annual_income_lakh, spend_score), distance sqrt((income - ci) ** 2 + (spend - cs) ** 2), centre 1 if equally near; (2) move each centre to the mean income and mean spend of its customers (a centre with no customers stays where it is). Stop early when a round changes no customer's group.\nPrint rounds: <rounds run>, then for each group k = 1, 2: group <k>: <count> customers, centre <income> <spend>, with exactly 1 decimal for the centre.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,17.1,26,3\nC002,40,17.9,34,4\nC003,41,14.7,46,4\nC004,26,5.4,78,9\nC005,58,26.3,70,3\nC006,18,5.4,66,11\nC007,49,18.4,24,2\nC008,35,9.9,62,6\nC009,46,15.8,33,7\nC010,45,19.1,27,2\nC011,35,16.2,46,5\nC012,48,16.7,35,3\nC013,30,4.3,68,13\nC014,36,18.7,37,3\nC015,36,14.9,53,4\nC016,53,24.5,78,6\nC017,55,25.4,84,4\nC018,53,27.7,75,5\nC019,65,27.7,75,4\nC020,27,4.5,69,13\n"
+   },
+   "tests": [
+    {
+     "in": "5,80\n20,30\n",
+     "out": "rounds: 2\ngroup 1: 10 customers, centre 16.1 72.5\ngroup 2: 10 customers, centre 16.9 36.1",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,17.1,26,3\nC002,40,17.9,34,4\nC003,41,14.7,46,4\nC004,26,5.4,78,9\nC005,58,26.3,70,3\nC006,18,5.4,66,11\nC007,49,18.4,24,2\nC008,35,9.9,62,6\nC009,46,15.8,33,7\nC010,45,19.1,27,2\nC011,35,16.2,46,5\nC012,48,16.7,35,3\nC013,30,4.3,68,13\nC014,36,18.7,37,3\nC015,36,14.9,53,4\nC016,53,24.5,78,6\nC017,55,25.4,84,4\nC018,53,27.7,75,5\nC019,65,27.7,75,4\nC020,27,4.5,69,13\n"
+     }
+    },
+    {
+     "in": "10,60\n25,75\n",
+     "out": "rounds: 5\ngroup 1: 9 customers, centre 15.5 38.3\ngroup 2: 16 customers, centre 15.0 74.7",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,48,22.9,92,4\nC002,46,18.1,25,1\nC003,58,21.4,90,7\nC004,42,19.8,29,4\nC005,50,29.6,72,5\nC006,38,17.3,26,0\nC007,29,11.7,53,7\nC008,19,5.7,69,8\nC009,25,3.2,63,13\nC010,40,10.6,53,10\nC011,23,2.0,83,12\nC012,45,23.3,76,5\nC013,40,13.2,69,6\nC014,23,5.4,69,16\nC015,55,27.1,67,4\nC016,63,27.9,80,5\nC017,30,3.3,69,10\nC018,47,17.5,24,4\nC019,51,24.5,81,7\nC020,29,12.6,53,6\nC021,23,2.1,74,8\nC022,24,2.0,75,8\nC023,50,19.6,29,3\nC024,50,27.0,66,6\nC025,39,12.6,53,7\n"
+     }
+    },
+    {
+     "in": "3,75\n18,35\n",
+     "out": "rounds: 3\ngroup 1: 12 customers, centre 11.1 67.9\ngroup 2: 6 customers, centre 17.7 27.7",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,12.3,54,6\nC002,33,11.4,58,9\nC003,48,18.9,20,1\nC004,44,18.0,21,3\nC005,46,11.4,56,8\nC006,25,6.6,70,12\nC007,24,2.0,82,15\nC008,24,5.4,70,11\nC009,30,2.1,57,10\nC010,43,19.9,31,6\nC011,42,17.7,30,5\nC012,52,22.5,77,7\nC013,51,26.2,72,5\nC014,38,20.4,17,1\nC015,58,23.7,64,4\nC016,28,5.6,74,13\nC017,24,4.0,81,11\nC018,46,11.2,47,8\n"
+     }
+    },
+    {
+     "in": "15,50\n28,80\n",
+     "out": "rounds: 4\ngroup 1: 11 customers, centre 15.4 38.9\ngroup 2: 19 customers, centre 13.6 75.9",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,59,27.5,67,2\nC002,57,23.2,86,6\nC003,30,13.7,57,6\nC004,43,16.5,37,1\nC005,36,12.3,56,6\nC006,39,10.5,43,4\nC007,62,23.1,78,6\nC008,39,12.8,56,8\nC009,51,19.4,32,2\nC010,47,19.3,25,0\nC011,53,23.6,81,5\nC012,47,15.1,16,1\nC013,26,6.4,82,11\nC014,18,5.2,65,18\nC015,52,24.1,86,7\nC016,25,2.0,75,11\nC017,57,25.8,78,5\nC018,24,5.3,85,7\nC019,36,17.8,20,6\nC020,52,26.1,76,7\nC021,32,6.1,74,8\nC022,27,12.4,49,8\nC023,30,5.4,86,13\nC024,51,26.1,76,6\nC025,27,4.0,68,9\nC026,33,6.4,73,15\nC027,24,4.9,72,10\nC028,32,6.1,72,10\nC029,32,7.2,62,10\nC030,42,20.0,37,3\n"
+     }
+    },
+    {
+     "in": "2,20\n50,99\n",
+     "out": "rounds: 3\ngroup 1: 3 customers, centre 18.5 24.7\ngroup 2: 9 customers, centre 14.1 78.7",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,55,27.5,79,3\nC002,59,25.1,85,7\nC003,22,3.5,75,12\nC004,26,2.2,83,11\nC005,56,22.1,100,5\nC006,50,18.2,33,7\nC007,43,17.2,26,4\nC008,28,5.0,79,13\nC009,36,9.8,59,11\nC010,43,20.0,15,2\nC011,58,29.2,71,3\nC012,29,2.5,77,12\n"
+     }
+    },
+    {
+     "in": "4,70\n16,40\n",
+     "out": "rounds: 3\ngroup 1: 15 customers, centre 13.0 66.6\ngroup 2: 7 customers, centre 16.9 29.0",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,2.0,71,14\nC002,33,5.2,80,11\nC003,36,13.1,57,5\nC004,39,12.1,59,7\nC005,37,11.4,57,5\nC006,37,13.8,32,8\nC007,32,2.0,87,11\nC008,20,6.5,62,11\nC009,43,19.5,30,3\nC010,48,19.6,16,0\nC011,54,25.1,67,7\nC012,54,24.5,77,9\nC013,51,22.8,77,5\nC014,57,16.5,29,0\nC015,56,27.1,71,4\nC016,33,11.5,55,5\nC017,37,12.2,59,7\nC018,53,18.3,22,4\nC019,35,13.3,61,6\nC020,42,19.0,30,3\nC021,34,11.5,44,4\nC022,25,5.9,59,9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "From the centres 5,80 and 20,30, each round regroups the customers and moves the centres to their means, until nothing changes: rounds: 2, group 1: 10 customers, centre 16.1 72.5, group 2: 10 customers, centre 16.9 36.1."
+    },
+    {
+     "test": 1,
+     "why": "From the centres 10,60 and 25,75, each round regroups the customers and moves the centres to their means, until nothing changes: rounds: 5, group 1: 9 customers, centre 15.5 38.3, group 2: 16 customers, centre 15.0 74.7."
+    },
+    {
+     "test": 2,
+     "why": "From the centres 3,75 and 18,35, each round regroups the customers and moves the centres to their means, until nothing changes: rounds: 3, group 1: 12 customers, centre 11.1 67.9, group 2: 6 customers, centre 17.7 27.7."
+    }
+   ],
+   "hints": {
+    "idea": "Assign, move, repeat: this is the K-means idea (Chapter 13), with no labels at all.",
+    "approach": "Keep the centres in a list of two (income, spend) pairs. Keep the previous groups in a numpy array to see if anything changed.",
+    "outline": "prev = None; for r in range(1, 11): d1, d2; group = np.where(d1 <= d2, 1, 2); rounds = r; if prev is not None and (group == prev).all(): break; move each centre; prev = group. Print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read customers.csv and the two starting centres.",
+     "In a loop of up to 10 rounds, work out both distances and the group of every customer.",
+     "If the groups are the same as last round, stop.",
+     "Otherwise move each centre to the mean income and spend of its customers (skip an empty group).",
+     "Print the rounds run, then each group's size and centre."
+    ],
+    "why": "Unsupervised learning finds structure by itself: the centres slide towards the middle of real groups of customers. Counting the round that changed nothing as a round keeps the rule simple."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncentres = [list(map(float, input().strip().split(\",\"))) for _ in range(2)]\ninc = customers[\"annual_income_lakh\"].to_numpy()\nsp = customers[\"spend_score\"].to_numpy()\nprev = None\nrounds = 0\nfor r in range(1, 11):\n    d1 = np.sqrt((inc - centres[0][0]) ** 2 + (sp - centres[0][1]) ** 2)\n    d2 = np.sqrt((inc - centres[1][0]) ** 2 + (sp - centres[1][1]) ** 2)\n    group = np.where(d1 <= d2, 1, 2)\n    rounds = r\n    if prev is not None and (group == prev).all():\n        break\n    for k in [1, 2]:\n        if (group == k).sum() > 0:\n            centres[k - 1] = [inc[group == k].mean(), sp[group == k].mean()]\n    prev = group\nprint(\"rounds:\", rounds)\nfor k in [1, 2]:\n    c = centres[k - 1]\n    print(f\"group {k}: {int((group == k).sum())} customers, centre {c[0]:.1f} {c[1]:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ncustomers = pd.read_csv(\"customers.csv\")\ncentres = [list(map(float, input().strip().split(\",\"))) for _ in range(2)]\n# assign, move, repeat until nothing changes\nprint(\"rounds:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Moving the centres before putting every customer in a group.",
+    "why": "Each round has two steps in a fixed order: first all customers pick the nearer centre, then both centres move."
+   }
+  },
+  {
+   "id": "ml-1-2-q11",
+   "display": "Assignment 1.2",
+   "kind": "assignment",
+   "level": "Medium",
+   "type": "program",
+   "title": "Sort the files by kind of learning",
+   "prompt": "Your folder has some course files. The input lists their names, one per line (read lines until the input ends: sys.stdin.read().split()). The course label columns are price_lakh (flats.csv), defaulted (loans.csv), churned (churn.csv) and label (sms.csv); customers.csv has none.\nFor each file, in the input order, print one line:\n- <file>: supervised, label <column>, <rows> rows, when it has a label column\n- <file>: unsupervised, <rows> rows, when it has none.\nThen print a last line: supervised: <count>, unsupervised: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,6,Kaveri Nagar,113.2\n1290,3,7,Lake View,87.0\n630,1,23,Kaveri Nagar,38.2\n610,1,7,Station Road,30.6\n1460,3,21,Mango Garden,86.6\n1450,3,3,Mango Garden,89.5\n",
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,34,22.3,38,2\nC002,49,18.0,29,3\nC003,45,17.4,27,7\nC004,56,27.5,84,8\nC005,41,20.4,74,8\nC006,31,14.2,61,6\nC007,38,11.1,59,4\nC008,42,17.4,32,3\n"
+   },
+   "tests": [
+    {
+     "in": "flats.csv\ncustomers.csv\n",
+     "out": "flats.csv: supervised, label price_lakh, 6 rows\ncustomers.csv: unsupervised, 8 rows\nsupervised: 1, unsupervised: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,6,Kaveri Nagar,113.2\n1290,3,7,Lake View,87.0\n630,1,23,Kaveri Nagar,38.2\n610,1,7,Station Road,30.6\n1460,3,21,Mango Garden,86.6\n1450,3,3,Mango Garden,89.5\n",
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,34,22.3,38,2\nC002,49,18.0,29,3\nC003,45,17.4,27,7\nC004,56,27.5,84,8\nC005,41,20.4,74,8\nC006,31,14.2,61,6\nC007,38,11.1,59,4\nC008,42,17.4,32,3\n"
+     }
+    },
+    {
+     "in": "sms.csv\nloans.csv\nchurn.csv\n",
+     "out": "sms.csv: supervised, label label, 7 rows\nloans.csv: supervised, label defaulted, 9 rows\nchurn.csv: supervised, label churned, 5 rows\nsupervised: 3, unsupervised: 0",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n38,16.1,11.7,698,2,0\n39,21.5,18.9,652,9,1\n31,16.9,11.8,715,9,1\n24,4.1,23.5,830,3,1\n52,19.1,12.4,835,19,0\n28,4.9,7.2,589,2,1\n34,15.5,29.2,727,13,0\n51,22.0,15.2,816,18,0\n51,7.0,8.6,802,25,0\n",
+      "sms.csv": "label,text\nham,Are you coming to the canteen at 1?\nham,Exam timetable is on the notice board\nspam,Last chance! Win a new phone. Text PRIZE to claim your reward\nspam,Claim your free gift voucher now. Offer ends today\nspam,You won a free holiday trip! Call now to claim your prize\nspam,Exclusive offer: win a bike. Reply BIKE now\nham,\"Kiran, call me when you are free\"\n",
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n36,539,57,0,prepaid,1\n36,369,7,0,postpaid,0\n57,989,1,1,prepaid,1\n35,1079,5,0,postpaid,0\n35,869,8,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "customers.csv\n",
+     "out": "customers.csv: unsupervised, 12 rows\nsupervised: 0, unsupervised: 1",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,24.3,95,5\nC002,60,25.3,93,7\nC003,38,18.8,29,3\nC004,29,4.3,77,10\nC005,39,11.4,58,9\nC006,23,2.0,81,13\nC007,38,14.5,47,5\nC008,39,17.6,17,2\nC009,49,18.5,33,1\nC010,45,18.2,4,1\nC011,40,28.0,84,6\nC012,53,23.7,69,5\n"
+     }
+    },
+    {
+     "in": "customers.csv\nflats.csv\nloans.csv\nchurn.csv\nsms.csv\n",
+     "out": "customers.csv: unsupervised, 5 rows\nflats.csv: supervised, label price_lakh, 4 rows\nloans.csv: supervised, label defaulted, 10 rows\nchurn.csv: supervised, label churned, 7 rows\nsms.csv: supervised, label label, 9 rows\nsupervised: 4, unsupervised: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1790,3,13,Station Road,105.7\n790,1,19,Kaveri Nagar,46.7\n760,1,4,Mango Garden,40.2\n800,2,4,Lake View,57.2\n",
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n49,6.1,13.7,564,9,1\n26,21.6,22.7,567,5,1\n34,6.8,18.6,721,8,1\n54,18.9,21.4,818,20,0\n47,3.3,12.7,597,20,1\n42,18.8,5.3,693,1,0\n33,18.9,18.1,634,12,1\n55,18.1,26.5,797,1,0\n38,22.7,1.2,829,17,0\n38,8.7,5.9,601,5,1\n",
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n53,1079,53,0,prepaid,0\n30,819,42,3,postpaid,1\n42,469,39,3,prepaid,1\n39,619,12,0,postpaid,0\n61,1129,37,0,prepaid,0\n51,649,54,0,prepaid,0\n50,729,16,1,prepaid,0\n",
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,17.2,58,8\nC002,24,4.6,75,12\nC003,30,12.0,51,8\nC004,28,11.6,58,8\nC005,45,17.6,20,0\n",
+      "sms.csv": "label,text\nspam,Congratulations! You won a 5000 rupee gift card. Reply WIN to claim now\nham,\"Amma, I reached the hostel. Will call at night\"\nspam,You have been selected for a work from home job. Earn 2000 daily. Call now\nspam,Last chance! Win a new phone. Text PRIZE to claim your reward\nham,Meeting moved to 4 pm in room 204\nham,Send me the assignment pdf please\nham,Arjun is waiting at the bus stand\nham,\"Practical exam is on Monday, bring the record\"\nspam,Exclusive offer: win a bike. Reply BIKE now\n"
+     }
+    },
+    {
+     "in": "churn.csv\nflats.csv\n",
+     "out": "churn.csv: supervised, label churned, 11 rows\nflats.csv: supervised, label price_lakh, 3 rows\nsupervised: 2, unsupervised: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n13,1069,43,0,postpaid,0\n22,379,21,0,prepaid,0\n27,979,25,0,prepaid,0\n41,1139,55,0,prepaid,0\n28,889,8,1,prepaid,0\n20,839,57,0,postpaid,0\n52,689,60,0,prepaid,0\n28,869,10,1,postpaid,0\n50,929,51,1,postpaid,0\n40,699,34,2,postpaid,0\n5,279,2,0,prepaid,1\n",
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,14,Lake View,90.8\n1650,3,17,Mango Garden,104.7\n1070,2,22,Station Road,59.9\n"
+     }
+    },
+    {
+     "in": "customers.csv\nsms.csv\n",
+     "out": "customers.csv: unsupervised, 6 rows\nsms.csv: supervised, label label, 12 rows\nsupervised: 1, unsupervised: 1",
+     "files": {
+      "sms.csv": "label,text\nham,Are you coming to the canteen at 1?\nspam,You have been selected for a work from home job. Earn 2000 daily. Call now\nham,Exam timetable is on the notice board\nspam,Last chance! Win a new phone. Text PRIZE to claim your reward\nspam,Your loan of 5 lakh is approved instantly. No documents needed. Reply LOAN\nham,Please bring the charger when you come\nspam,Claim your free gift voucher now. Offer ends today\nham,\"Sneha, the library closes at 8 today\"\nham,Arjun is waiting at the bus stand\nham,\"Practical exam is on Monday, bring the record\"\nspam,Exclusive offer: win a bike. Reply BIKE now\nham,\"Meena, happy birthday! See you in the evening\"\n",
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,45,20.8,29,8\nC002,48,17.1,35,6\nC003,20,5.0,80,10\nC004,48,17.2,35,3\nC005,31,14.8,49,5\nC006,61,25.3,82,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each file is read and checked for a label column; the last line counts both kinds: flats.csv: supervised, label price_lakh, 6 rows, customers.csv: unsupervised, 8 rows, supervised: 1, unsupervised: 1."
+    },
+    {
+     "test": 1,
+     "why": "Each file is read and checked for a label column; the last line counts both kinds: sms.csv: supervised, label label, 7 rows, loans.csv: supervised, label defaulted, 9 rows, churn.csv: supervised, label churned, 5 rows, supervised: 3, unsupervised: 0."
+    },
+    {
+     "test": 2,
+     "why": "Each file is read and checked for a label column; the last line counts both kinds: customers.csv: unsupervised, 12 rows, supervised: 0, unsupervised: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Do 1.2.1 in a loop over several files, and count.",
+    "approach": "names = sys.stdin.read().split(). For each name read the file, look for a label, print the line and add to a counter.",
+    "outline": "sup = unsup = 0; for name in names: df = pd.read_csv(name); label = ...; if label: print(f\"{name}: supervised, label {label}, {len(df)} rows\"); sup += 1; else: ...; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "import sys and read all the names with sys.stdin.read().split().",
+     "For each name, read the file with pd.read_csv.",
+     "Look for one of the four label columns.",
+     "Print the supervised or unsupervised line with the row count, and count it.",
+     "After the loop, print the two counts."
+    ],
+    "why": "In a real project you first sort your data by what it can teach: tables with answers feed supervised models, tables without feed clustering and other unsupervised methods."
+   },
+   "solution": {
+    "python": "import sys\nimport pandas as pd\n\nnames = sys.stdin.read().split()\nsup = 0\nunsup = 0\nfor name in names:\n    df = pd.read_csv(name)\n    label = None\n    for c in [\"price_lakh\", \"defaulted\", \"churned\", \"label\"]:\n        if c in df.columns:\n            label = c\n    if label:\n        print(f\"{name}: supervised, label {label}, {len(df)} rows\")\n        sup += 1\n    else:\n        print(f\"{name}: unsupervised, {len(df)} rows\")\n        unsup += 1\nprint(f\"supervised: {sup}, unsupervised: {unsup}\")\n"
+   },
+   "starter": {
+    "python": "import sys\nimport pandas as pd\n\nnames = sys.stdin.read().split()\nfor name in names:\n    df = pd.read_csv(name)\n    # supervised or unsupervised?\n"
+   },
+   "mistake": {
+    "text": "Reading only the first input line with input().",
+    "why": "There can be one to five names. sys.stdin.read().split() reads them all."
+   }
+  }
+ ]
+}

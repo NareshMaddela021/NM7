@@ -1,0 +1,533 @@
+{
+ "id": "ml-1-2",
+ "course": "ml",
+ "chapter": 1,
+ "n": 2,
+ "title": "Types of learning",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student tells supervised, unsupervised and reinforcement learning apart by asking whether the data has answers or rewards, and sees a tiny example of each in code.",
+ "words": [
+  {
+   "te": "పర్యవేక్షణతో నేర్చుకోవడం",
+   "en": "supervised learning",
+   "meaning": "Learning from examples that come with the answer (a label), then predicting that answer for new examples."
+  },
+  {
+   "te": "పర్యవేక్షణ లేకుండా నేర్చుకోవడం",
+   "en": "unsupervised learning",
+   "meaning": "Learning from examples with no answers: finding groups or patterns in the features alone."
+  },
+  {
+   "te": "బహుమతులతో నేర్చుకోవడం",
+   "en": "reinforcement learning",
+   "meaning": "An agent tries actions, gets rewards, and learns which actions bring the most reward."
+  },
+  {
+   "te": "బహుమతి",
+   "en": "reward",
+   "meaning": "The score an agent gets after an action, like 1 if the customer orders again and 0 if not."
+  },
+  {
+   "te": "సమూహం",
+   "en": "cluster",
+   "meaning": "A group of similar examples found without any answers, like young high spenders."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "With answers, without answers, with rewards",
+   "text": "There are three ways a model can learn. పర్యవేక్షణతో నేర్చుకోవడం (supervised learning): every example comes with its answer, like a teacher marking homework. పర్యవేక్షణ లేకుండా నేర్చుకోవడం (unsupervised learning): there are no answers; the model looks for groups or patterns by itself. బహుమతులతో నేర్చుకోవడం (reinforcement learning): an agent tries actions and gets a reward or not, and learns which actions pay. The program sorts our five course datasets by whether they have a label column.",
+   "program": true,
+   "prompt": [
+    "datasets = {",
+    "    \"flats.csv\": \"price_lakh\",",
+    "    \"loans.csv\": \"defaulted\",",
+    "    \"churn.csv\": \"churned\",",
+    "    \"sms.csv\": \"label\",",
+    "    \"customers.csv\": None,",
+    "}",
+    "for name, label in datasets.items():",
+    "    if label:",
+    "        print(name, \"supervised, label:\", label)",
+    "    else:",
+    "        print(name, \"unsupervised, no label\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "flats.csv supervised, label: price_lakh",
+    "loans.csv supervised, label: defaulted",
+    "churn.csv supervised, label: churned",
+    "sms.csv supervised, label: label",
+    "customers.csv unsupervised, no label"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "datasets = {",
+        "    \"flats.csv\": \"price_lakh\",",
+        "    \"loans.csv\": \"defaulted\",",
+        "    \"churn.csv\": \"churned\",",
+        "    \"sms.csv\": \"label\",",
+        "    \"customers.csv\": None,",
+        "}",
+        "for name, label in datasets.items():",
+        "    if label:",
+        "        print(name, \"supervised, label:\", label)",
+        "    else:",
+        "        print(name, \"unsupervised, no label\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "flats.csv supervised, label: price_lakh",
+        "loans.csv supervised, label: defaulted",
+        "churn.csv supervised, label: churned",
+        "sms.csv supervised, label: label",
+        "customers.csv unsupervised, no label"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Supervised: learn a rule from the answers",
+   "text": "A lending app has six past borrowers and knows who defaulted. Because the answers are given, it can compare the two groups: borrowers who paid have a higher mean credit score. Line by line: the two means are taken from the rows with defaulted 0 and 1; the threshold sits halfway between them; a new applicant below it is flagged. Those numbers were learned from labelled examples: that is supervised learning. Real models learn many such numbers at once.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [610, 780, 700, 820, 590, 735],",
+    "    \"defaulted\": [1, 0, 0, 0, 1, 0],",
+    "})",
+    "m0 = loans[loans[\"defaulted\"] == 0][\"credit_score\"].mean()",
+    "m1 = loans[loans[\"defaulted\"] == 1][\"credit_score\"].mean()",
+    "t = (m0 + m1) / 2",
+    "print(\"paid mean:\", round(m0, 1), \"defaulted mean:\", round(m1, 1))",
+    "print(\"learned threshold:\", round(t, 1))",
+    "for score in [640, 760]:",
+    "    print(score, \"default\" if score < t else \"pay\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "paid mean: 758.8 defaulted mean: 600.0",
+    "learned threshold: 679.4",
+    "640 default",
+    "760 pay"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [610, 780, 700, 820, 590, 735],",
+        "    \"defaulted\": [1, 0, 0, 0, 1, 0],",
+        "})",
+        "m0 = loans[loans[\"defaulted\"] == 0][\"credit_score\"].mean()",
+        "m1 = loans[loans[\"defaulted\"] == 1][\"credit_score\"].mean()",
+        "t = (m0 + m1) / 2",
+        "print(\"paid mean:\", round(m0, 1), \"defaulted mean:\", round(m1, 1))",
+        "print(\"learned threshold:\", round(t, 1))",
+        "for score in [640, 760]:",
+        "    print(score, \"default\" if score < t else \"pay\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "paid mean: 758.8 defaulted mean: 600.0",
+        "learned threshold: 679.4",
+        "640 default",
+        "760 pay"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Unsupervised: find groups with no answers",
+   "text": "Godavari Stores has no label for its customers: nobody has said who is a bargain hunter or a big spender. Unsupervised learning still finds groups. Here we pick two centre points and put each customer with the nearer one, using numpy for the distances. The groups have numbers, not names: a person reads them (young, low income, high spend versus older, higher income, low spend) and names them. Chapter 13 lets K-means choose the centres.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "income = np.array([3.0, 4.5, 2.5, 18.0, 22.0, 19.5])",
+    "spend = np.array([80, 75, 85, 30, 25, 35])",
+    "c1 = (4, 80)   # centre of group 1",
+    "c2 = (20, 30)  # centre of group 2",
+    "d1 = np.sqrt((income - c1[0]) ** 2 + (spend - c1[1]) ** 2)",
+    "d2 = np.sqrt((income - c2[0]) ** 2 + (spend - c2[1]) ** 2)",
+    "group = np.where(d1 <= d2, 1, 2)",
+    "print(\"groups:\", group.tolist())",
+    "for g in [1, 2]:",
+    "    print(\"group\", g, \"mean income\", round(income[group == g].mean(), 1), \"mean spend\", round(spend[group == g].mean(), 1))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "groups: [1, 1, 1, 2, 2, 2]",
+    "group 1 mean income 3.3 mean spend 80.0",
+    "group 2 mean income 19.8 mean spend 30.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "income = np.array([3.0, 4.5, 2.5, 18.0, 22.0, 19.5])",
+        "spend = np.array([80, 75, 85, 30, 25, 35])",
+        "c1 = (4, 80)   # centre of group 1",
+        "c2 = (20, 30)  # centre of group 2",
+        "d1 = np.sqrt((income - c1[0]) ** 2 + (spend - c1[1]) ** 2)",
+        "d2 = np.sqrt((income - c2[0]) ** 2 + (spend - c2[1]) ** 2)",
+        "group = np.where(d1 <= d2, 1, 2)",
+        "print(\"groups:\", group.tolist())",
+        "for g in [1, 2]:",
+        "    print(\"group\", g, \"mean income\", round(income[group == g].mean(), 1), \"mean spend\", round(spend[group == g].mean(), 1))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "groups: [1, 1, 1, 2, 2, 2]",
+        "group 1 mean income 3.3 mean spend 80.0",
+        "group 2 mean income 19.8 mean spend 30.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Reinforcement: learn from rewards",
+   "text": "A food delivery app tries two discount offers, A and B, one customer at a time. The reward is 1 if the customer orders again, else 0. The agent keeps a running estimate for each offer: estimate = estimate + (reward - estimate) / n. Nobody gives it the right offer; it learns from the rewards that come back. After ten tries B has the better score, so the agent will choose B more often. Game-playing programs and route planners learn the same way, over millions of tries.",
+   "program": true,
+   "prompt": [
+    "tries = [(\"A\", 1), (\"B\", 1), (\"A\", 0), (\"B\", 1), (\"A\", 0),",
+    "         (\"B\", 0), (\"A\", 1), (\"B\", 1), (\"A\", 0), (\"B\", 1)]",
+    "n = {\"A\": 0, \"B\": 0}",
+    "est = {\"A\": 0.0, \"B\": 0.0}",
+    "for offer, reward in tries:",
+    "    n[offer] += 1",
+    "    est[offer] += (reward - est[offer]) / n[offer]",
+    "print(\"estimates:\", est)",
+    "best = max(est, key=est.get)",
+    "print(\"choose:\", best)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "estimates: {'A': 0.4, 'B': 0.8}",
+    "choose: B"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "tries = [(\"A\", 1), (\"B\", 1), (\"A\", 0), (\"B\", 1), (\"A\", 0),",
+        "         (\"B\", 0), (\"A\", 1), (\"B\", 1), (\"A\", 0), (\"B\", 1)]",
+        "n = {\"A\": 0, \"B\": 0}",
+        "est = {\"A\": 0.0, \"B\": 0.0}",
+        "for offer, reward in tries:",
+        "    n[offer] += 1",
+        "    est[offer] += (reward - est[offer]) / n[offer]",
+        "print(\"estimates:\", est)",
+        "best = max(est, key=est.get)",
+        "print(\"choose:\", best)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "estimates: {'A': 0.4, 'B': 0.8}",
+        "choose: B"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which kind of learning?",
+   "text": "Sitara Telecom has a table of past customers with a column churned that says who left. It wants a model that flags customers who may leave next month. Read the columns the program prints and guess the kind of learning.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [48, 15, 69, 20],",
+    "    \"complaints\": [0, 2, 0, 3],",
+    "    \"churned\": [0, 1, 0, 1],",
+    "})",
+    "print(\"columns:\", list(churn.columns))",
+    "print(\"answer column:\", \"churned\" in churn.columns)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "columns: ['tenure_months', 'complaints', 'churned']",
+    "answer column: True"
+   ],
+   "guess": {
+    "question": "Which kind of learning is this?",
+    "options": [
+     "Unsupervised: it looks for groups of customers",
+     "Supervised: past customers come with the answer churned",
+     "Reinforcement: it learns from rewards"
+    ],
+    "answer": 1,
+    "explain": "The table has the answer for every past customer (churned), and we want to predict that same answer for new ones. Answers given means supervised learning."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [48, 15, 69, 20],",
+        "    \"complaints\": [0, 2, 0, 3],",
+        "    \"churned\": [0, 1, 0, 1],",
+        "})",
+        "print(\"columns:\", list(churn.columns))",
+        "print(\"answer column:\", \"churned\" in churn.columns)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [48, 15, 69, 20],",
+        "    \"complaints\": [0, 2, 0, 3],",
+        "    \"churned\": [0, 1, 0, 1],",
+        "})",
+        "print(\"columns:\", list(churn.columns))",
+        "print(\"answer column:\", \"churned\" in churn.columns)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "columns: ['tenure_months', 'complaints', 'churned']",
+        "answer column: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: expecting named groups",
+   "text": "Sneha runs an unsupervised grouping and expects it to say who is a big spender. It does not: it only says group 1 or group 2, and the numbers may even swap between runs. The fix is to describe each group yourself, with the mean of each feature, and then name it. The other mistake is the opposite: calling a task unsupervised when you do have the answers. If a label column exists, use it: supervised learning.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"age\": [22, 25, 47, 52, 24, 49],",
+    "    \"spend_score\": [82, 78, 31, 28, 85, 35],",
+    "    \"group\": [2, 2, 1, 1, 2, 1],",
+    "})",
+    "print(\"what the model gives:\", shop[\"group\"].tolist())",
+    "for g in [1, 2]:",
+    "    part = shop[shop[\"group\"] == g]",
+    "    print(\"group\", g, \"mean age\", round(part[\"age\"].mean(), 1), \"mean spend\", round(part[\"spend_score\"].mean(), 1))",
+    "print(\"so: group 1 = older, low spend; group 2 = young, high spend\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "what the model gives: [2, 2, 1, 1, 2, 1]",
+    "group 1 mean age 49.3 mean spend 31.3",
+    "group 2 mean age 23.7 mean spend 81.7",
+    "so: group 1 = older, low spend; group 2 = young, high spend"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"age\": [22, 25, 47, 52, 24, 49],",
+        "    \"spend_score\": [82, 78, 31, 28, 85, 35],",
+        "    \"group\": [2, 2, 1, 1, 2, 1],",
+        "})",
+        "print(\"what the model gives:\", shop[\"group\"].tolist())",
+        "for g in [1, 2]:",
+        "    part = shop[shop[\"group\"] == g]",
+        "    print(\"group\", g, \"mean age\", round(part[\"age\"].mean(), 1), \"mean spend\", round(part[\"spend_score\"].mean(), 1))",
+        "print(\"so: group 1 = older, low spend; group 2 = young, high spend\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "what the model gives: [2, 2, 1, 1, 2, 1]",
+        "group 1 mean age 49.3 mean spend 31.3",
+        "group 2 mean age 23.7 mean spend 81.7",
+        "so: group 1 = older, low spend; group 2 = young, high spend"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Supervised, unsupervised, reinforcement",
+   "text": "Types of learning: supervised learning learns from examples with answers (a label), and is used for loan defaults, churn, spam and flat prices. Unsupervised learning has only features and finds structure, such as customer groups or unusual payments. Reinforcement learning learns which actions bring rewards. Most of this course is supervised (Chapters 3 to 12); Chapters 13 to 15 are unsupervised. The question to ask first is always: do I have the answers?",
+   "program": true,
+   "prompt": [
+    "tasks = [",
+    "    (\"price of a new flat\", \"answers given\"),",
+    "    (\"will this borrower default\", \"answers given\"),",
+    "    (\"groups of shop customers\", \"no answers\"),",
+    "    (\"best discount to offer\", \"rewards\"),",
+    "]",
+    "kinds = {\"answers given\": \"supervised\", \"no answers\": \"unsupervised\", \"rewards\": \"reinforcement\"}",
+    "for task, data in tasks:",
+    "    print(task, \"-\", kinds[data])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "price of a new flat - supervised",
+    "will this borrower default - supervised",
+    "groups of shop customers - unsupervised",
+    "best discount to offer - reinforcement"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "tasks = [",
+        "    (\"price of a new flat\", \"answers given\"),",
+        "    (\"will this borrower default\", \"answers given\"),",
+        "    (\"groups of shop customers\", \"no answers\"),",
+        "    (\"best discount to offer\", \"rewards\"),",
+        "]",
+        "kinds = {\"answers given\": \"supervised\", \"no answers\": \"unsupervised\", \"rewards\": \"reinforcement\"}",
+        "for task, data in tasks:",
+        "    print(task, \"-\", kinds[data])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "price of a new flat - supervised",
+        "will this borrower default - supervised",
+        "groups of shop customers - unsupervised",
+        "best discount to offer - reinforcement"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Supervised: every example has a label; the model learns to predict it for new examples.",
+  "Unsupervised: no label; the model finds groups or patterns in the features, and a person names them.",
+  "Reinforcement: an agent acts, gets a reward, and learns which actions pay.",
+  "Ask first: do I have the answers? A label column means supervised.",
+  "IDs like customer_id are names, not features, in every kind of learning."
+ ],
+ "recap": [
+  "Answers given: supervised (flats, loans, churn, sms). No answers: unsupervised (customers). Rewards: reinforcement.",
+  "Supervised rules come from comparing examples with different answers; unsupervised groups come from similar features.",
+  "Most of this course is supervised; Chapters 13 to 15 are unsupervised."
+ ]
+}

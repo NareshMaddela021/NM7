@@ -1,0 +1,578 @@
+{
+ "id": "ml-3-5",
+ "course": "ml",
+ "chapter": 3,
+ "n": 5,
+ "title": "Polynomial regression",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student bends a regression line with power features (by hand and with PolynomialFeatures in a Pipeline), and chooses the degree on validation or test rows to avoid overfitting.",
+ "words": [
+  {
+   "te": "బహుపది రిగ్రెషన్",
+   "en": "polynomial regression",
+   "meaning": "Linear regression on power columns of a feature (x, x squared, ...), so the fitted line can bend into a curve."
+  },
+  {
+   "te": "ఘాతం (డిగ్రీ)",
+   "en": "degree",
+   "meaning": "The highest power made: degree 2 means x and x squared, degree 3 adds x cubed."
+  },
+  {
+   "te": "వర్గ లక్షణం",
+   "en": "squared feature",
+   "meaning": "A new column that is a feature times itself, like area squared."
+  },
+  {
+   "te": "పరస్పర ప్రభావ లక్షణం",
+   "en": "interaction term",
+   "meaning": "The product of two features, like area times age: the effect of one changes with the other."
+  },
+  {
+   "te": "ఘాత లక్షణాల తయారీ",
+   "en": "PolynomialFeatures",
+   "meaning": "scikit-learn's step that makes the power and product columns; include_bias=False leaves out the column of ones."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A straight line on a curved street",
+   "text": "In Lake View the price climbs faster for bigger flats: going from 1,800 to 2,000 sqft adds far more than going from 600 to 800. The program fits the straight line of 3.1 and prints each flat's price next to the line's price. Look at the pattern: the line is too high in the middle and too low at both ends. When the misses follow a smile like this, a straight line is the wrong shape. Polynomial regression lets the line bend.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# eight flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+    "y = np.array([30, 33, 40, 47, 57, 70, 84, 100])",
+    "",
+    "X = x.reshape(-1, 1)",
+    "line = LinearRegression().fit(X, y)",
+    "for xi, yi, p in zip(x, y, line.predict(X)):",
+    "    print(xi, \"price\", yi, \"line\", round(p, 1))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "0.6 price 30 line 22.4",
+    "0.8 price 33 line 32.5",
+    "1.0 price 40 line 42.5",
+    "1.2 price 47 line 52.6",
+    "1.4 price 57 line 62.7",
+    "1.6 price 70 line 72.7",
+    "1.8 price 84 line 82.8",
+    "2.0 price 100 line 92.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# eight flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+        "y = np.array([30, 33, 40, 47, 57, 70, 84, 100])",
+        "",
+        "X = x.reshape(-1, 1)",
+        "line = LinearRegression().fit(X, y)",
+        "for xi, yi, p in zip(x, y, line.predict(X)):",
+        "    print(xi, \"price\", yi, \"line\", round(p, 1))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.6 price 30 line 22.4",
+        "0.8 price 33 line 32.5",
+        "1.0 price 40 line 42.5",
+        "1.2 price 47 line 52.6",
+        "1.4 price 57 line 62.7",
+        "1.6 price 70 line 72.7",
+        "1.8 price 84 line 82.8",
+        "2.0 price 100 line 92.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Add x squared as a new column",
+   "text": "Why does this work? A straight-line model is a weighted sum of columns. Give it one more column, x squared, and the sum b + w1 * x + w2 * x ** 2 is a curve. Line by line: np.column_stack puts x and x ** 2 side by side; LinearRegression fits it exactly as in 3.4, one weight per column; coef_ holds w1 and w2. The MSE (3.2) drops from about 23 to under 1. It is still linear regression: linear in the weights, curved in x.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "# eight flats: area in 1000 sqft, price in lakh",
+    "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+    "y = np.array([30, 33, 40, 47, 57, 70, 84, 100])",
+    "",
+    "X1 = x.reshape(-1, 1)",
+    "X2 = np.column_stack([x, x ** 2])",
+    "line = LinearRegression().fit(X1, y)",
+    "curve = LinearRegression().fit(X2, y)",
+    "print(\"w1, w2 =\", np.round(curve.coef_, 2).tolist(), \"b =\", round(curve.intercept_, 2))",
+    "for name, m, X in [(\"line\", line, X1), (\"curve\", curve, X2)]:",
+    "    mse = np.mean((m.predict(X) - y) ** 2)",
+    "    print(name, \"MSE\", round(mse, 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "w1, w2 = [-18.18, 26.34] b = 31.22",
+    "line MSE 23.47",
+    "curve MSE 0.16"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "# eight flats: area in 1000 sqft, price in lakh",
+        "x = np.array([0.6, 0.8, 1.0, 1.2, 1.4, 1.6, 1.8, 2.0])",
+        "y = np.array([30, 33, 40, 47, 57, 70, 84, 100])",
+        "",
+        "X1 = x.reshape(-1, 1)",
+        "X2 = np.column_stack([x, x ** 2])",
+        "line = LinearRegression().fit(X1, y)",
+        "curve = LinearRegression().fit(X2, y)",
+        "print(\"w1, w2 =\", np.round(curve.coef_, 2).tolist(), \"b =\", round(curve.intercept_, 2))",
+        "for name, m, X in [(\"line\", line, X1), (\"curve\", curve, X2)]:",
+        "    mse = np.mean((m.predict(X) - y) ** 2)",
+        "    print(name, \"MSE\", round(mse, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w1, w2 = [-18.18, 26.34] b = 31.22",
+        "line MSE 23.47",
+        "curve MSE 0.16"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "PolynomialFeatures makes the columns",
+   "text": "Making powers by hand gets tiring, so scikit-learn has PolynomialFeatures. degree=2 makes every column, every column squared, and with two columns also their product (area_sqft age_years), the interaction: how the effect of area changes with age. include_bias=False leaves out a column of ones, because LinearRegression has its own b. get_feature_names_out() names the made columns. Two flats in, five columns out.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.preprocessing import PolynomialFeatures",
+    "",
+    "flats = pd.DataFrame({\"area_sqft\": [1.0, 1.5], \"age_years\": [2, 10]})",
+    "poly = PolynomialFeatures(degree=2, include_bias=False)",
+    "P = poly.fit_transform(flats)",
+    "print(poly.get_feature_names_out().tolist())",
+    "print(P)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "['area_sqft', 'age_years', 'area_sqft^2', 'area_sqft age_years', 'age_years^2']",
+    "[[  1.     2.     1.     2.     4.  ]",
+    " [  1.5   10.     2.25  15.   100.  ]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "flats = pd.DataFrame({\"area_sqft\": [1.0, 1.5], \"age_years\": [2, 10]})",
+        "poly = PolynomialFeatures(degree=2, include_bias=False)",
+        "P = poly.fit_transform(flats)",
+        "print(poly.get_feature_names_out().tolist())",
+        "print(P)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['area_sqft', 'age_years', 'area_sqft^2', 'area_sqft age_years', 'age_years^2']",
+        "[[  1.     2.     1.     2.     4.  ]",
+        " [  1.5   10.     2.25  15.   100.  ]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: a curve inside a Pipeline",
+   "text": "Put PolynomialFeatures and LinearRegression in one Pipeline (2.6). fit makes the power columns and learns the weights; predict makes the same columns for new flats by itself, so you never square a new area by hand. Here a degree 2 curve is fitted on area in square feet and prices three new flats. Uses in India: flat prices that rise faster for big homes, crop yield that rises with fertiliser and then flattens, delivery time against distance.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import PolynomialFeatures",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [600, 800, 1000, 1200, 1400, 1600, 1800, 2000],",
+    "    \"price_lakh\": [30, 33, 40, 47, 57, 70, 84, 100],",
+    "})",
+    "model = Pipeline([",
+    "    (\"poly\", PolynomialFeatures(degree=2, include_bias=False)),",
+    "    (\"lin\", LinearRegression()),",
+    "])",
+    "model.fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"])",
+    "new = pd.DataFrame({\"area_sqft\": [900, 1500, 1900]})",
+    "for a, p in zip(new[\"area_sqft\"], model.predict(new)):",
+    "    print(a, \"sqft:\", round(p, 1), \"lakh\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "900 sqft: 36.2 lakh",
+    "1500 sqft: 63.2 lakh",
+    "1900 sqft: 91.8 lakh"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [600, 800, 1000, 1200, 1400, 1600, 1800, 2000],",
+        "    \"price_lakh\": [30, 33, 40, 47, 57, 70, 84, 100],",
+        "})",
+        "model = Pipeline([",
+        "    (\"poly\", PolynomialFeatures(degree=2, include_bias=False)),",
+        "    (\"lin\", LinearRegression()),",
+        "])",
+        "model.fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"])",
+        "new = pd.DataFrame({\"area_sqft\": [900, 1500, 1900]})",
+        "for a, p in zip(new[\"area_sqft\"], model.predict(new)):",
+        "    print(a, \"sqft:\", round(p, 1), \"lakh\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "900 sqft: 36.2 lakh",
+        "1500 sqft: 63.2 lakh",
+        "1900 sqft: 91.8 lakh"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Degree 1, 2 or 7?",
+   "text": "Twelve flats whose prices really follow a gentle curve plus some noise. Eight are training rows, four are test rows. Degrees 1, 2 and 7 are fitted on the training rows and scored on both. Guess before you look at the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import mean_squared_error",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import PolynomialFeatures",
+    "",
+    "r = np.random.RandomState(0)",
+    "x = np.linspace(0.6, 2.0, 12).reshape(-1, 1)",
+    "y = 30 - 20 * x[:, 0] + 34 * x[:, 0] ** 2 + r.normal(0, 3, 12)",
+    "train, test = np.arange(12) % 3 != 0, np.arange(12) % 3 == 0",
+    "for d in [1, 2, 7]:",
+    "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)), (\"lin\", LinearRegression())])",
+    "    m.fit(x[train], y[train])",
+    "    tr = mean_squared_error(y[train], m.predict(x[train]))",
+    "    te = mean_squared_error(y[test], m.predict(x[test]))",
+    "    print(\"degree\", d, \"train\", round(tr, 1), \"test\", round(te, 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "degree 1 train 46.7 test 84.0",
+    "degree 2 train 5.6 test 9.9",
+    "degree 7 train 0.0 test 5555.3"
+   ],
+   "guess": {
+    "question": "Which degree has the lowest MSE on the test rows?",
+    "options": [
+     "Degree 1: the simplest is safest",
+     "Degree 2: the same shape as the real prices",
+     "Degree 7: it fits the training rows best"
+    ],
+    "answer": 1,
+    "explain": "Degree 7 has the lowest training MSE because it bends through the noise too, but between the training flats it wiggles and misses the test flats. Degree 1 is too straight (underfitting). Degree 2 matches the real shape and wins on the test rows."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_squared_error",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "r = np.random.RandomState(0)",
+        "x = np.linspace(0.6, 2.0, 12).reshape(-1, 1)",
+        "y = 30 - 20 * x[:, 0] + 34 * x[:, 0] ** 2 + r.normal(0, 3, 12)",
+        "train, test = np.arange(12) % 3 != 0, np.arange(12) % 3 == 0",
+        "for d in [1, 2, 7]:",
+        "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)), (\"lin\", LinearRegression())])",
+        "    m.fit(x[train], y[train])",
+        "    tr = mean_squared_error(y[train], m.predict(x[train]))",
+        "    te = mean_squared_error(y[test], m.predict(x[test]))",
+        "    print(\"degree\", d, \"train\", round(tr, 1), \"test\", round(te, 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_squared_error",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "r = np.random.RandomState(0)",
+        "x = np.linspace(0.6, 2.0, 12).reshape(-1, 1)",
+        "y = 30 - 20 * x[:, 0] + 34 * x[:, 0] ** 2 + r.normal(0, 3, 12)",
+        "train, test = np.arange(12) % 3 != 0, np.arange(12) % 3 == 0",
+        "for d in [1, 2, 7]:",
+        "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)), (\"lin\", LinearRegression())])",
+        "    m.fit(x[train], y[train])",
+        "    tr = mean_squared_error(y[train], m.predict(x[train]))",
+        "    te = mean_squared_error(y[test], m.predict(x[test]))",
+        "    print(\"degree\", d, \"train\", round(tr, 1), \"test\", round(te, 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "degree 1 train 46.7 test 84.0",
+        "degree 2 train 5.6 test 9.9",
+        "degree 7 train 0.0 test 5555.3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a high degree outside the data",
+   "text": "Arjun fits degree 8 because it gives the lowest training MSE. Inside the range of areas it looks fine, but ask it about a 2,300 sqft flat, bigger than any it learned from, and the curve shoots off: high powers of x grow very fast past the last point. Degree 2 gives a sensible price. The fix: keep the degree low (2 or 3 is usual), choose it on validation or test rows, never on training rows, and be careful predicting outside the range you trained on.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import PolynomialFeatures",
+    "",
+    "r = np.random.RandomState(1)",
+    "x = np.linspace(0.6, 2.0, 10).reshape(-1, 1)",
+    "y = 30 - 20 * x[:, 0] + 34 * x[:, 0] ** 2 + r.normal(0, 3, 10)",
+    "big = np.array([[2.3]])",
+    "for d in [2, 8]:",
+    "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)), (\"lin\", LinearRegression())])",
+    "    m.fit(x, y)",
+    "    print(\"degree\", d, \"price of 2300 sqft:\", round(m.predict(big)[0], 1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "degree 2 price of 2300 sqft: 167.6",
+    "degree 8 price of 2300 sqft: -1948.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "r = np.random.RandomState(1)",
+        "x = np.linspace(0.6, 2.0, 10).reshape(-1, 1)",
+        "y = 30 - 20 * x[:, 0] + 34 * x[:, 0] ** 2 + r.normal(0, 3, 10)",
+        "big = np.array([[2.3]])",
+        "for d in [2, 8]:",
+        "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)), (\"lin\", LinearRegression())])",
+        "    m.fit(x, y)",
+        "    print(\"degree\", d, \"price of 2300 sqft:\", round(m.predict(big)[0], 1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "degree 2 price of 2300 sqft: 167.6",
+        "degree 8 price of 2300 sqft: -1948.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Polynomial regression",
+   "text": "Polynomial regression: add powers of a feature (x, x squared, up to the degree) as new columns and fit LinearRegression on them, so the line can bend. In scikit-learn: Pipeline([PolynomialFeatures(degree=d, include_bias=False), LinearRegression()]). The degree is a choice you make, not something the model learns: too low underfits, too high overfits. Compare degrees on validation or test rows; the training MSE always prefers the highest.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import mean_squared_error",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import PolynomialFeatures",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [600, 800, 1000, 1200, 1400, 1600, 1800, 2000],",
+    "    \"price_lakh\": [30, 33, 40, 47, 57, 70, 84, 100],",
+    "})",
+    "X, y = flats[[\"area_sqft\"]] / 1000, flats[\"price_lakh\"]",
+    "for d in [1, 2, 3]:",
+    "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)), (\"lin\", LinearRegression())])",
+    "    m.fit(X, y)",
+    "    print(\"degree\", d, \"training MSE\", round(mean_squared_error(y, m.predict(X)), 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "degree 1 training MSE 23.47",
+    "degree 2 training MSE 0.16",
+    "degree 3 training MSE 0.14"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_squared_error",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [600, 800, 1000, 1200, 1400, 1600, 1800, 2000],",
+        "    \"price_lakh\": [30, 33, 40, 47, 57, 70, 84, 100],",
+        "})",
+        "X, y = flats[[\"area_sqft\"]] / 1000, flats[\"price_lakh\"]",
+        "for d in [1, 2, 3]:",
+        "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)), (\"lin\", LinearRegression())])",
+        "    m.fit(X, y)",
+        "    print(\"degree\", d, \"training MSE\", round(mean_squared_error(y, m.predict(X)), 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "degree 1 training MSE 23.47",
+        "degree 2 training MSE 0.16",
+        "degree 3 training MSE 0.14"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "When prices bend (the misses of a straight line form a smile or a frown), add x squared as a new feature.",
+  "Polynomial regression is still linear regression: a weighted sum of the columns x, x squared, ... up to the degree.",
+  "PolynomialFeatures(degree=d, include_bias=False) makes the columns; with two features it also makes their product.",
+  "Put PolynomialFeatures and LinearRegression in a Pipeline, so new flats get the same columns when you predict.",
+  "A higher degree always lowers the training MSE; choose the degree on validation or test rows, and keep it low."
+ ],
+ "recap": [
+  "Polynomial regression bends the line by adding power columns and fitting LinearRegression on them.",
+  "Pipeline([PolynomialFeatures(degree=2, include_bias=False), LinearRegression()]) is the usual way to write it.",
+  "Too low a degree underfits, too high overfits and goes wild outside the data: pick it on held-out rows."
+ ]
+}

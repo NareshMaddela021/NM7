@@ -74,7 +74,9 @@ export const NEW_HOME_BUDGET = 40 * 1024; // the page's own JavaScript on top of
 // lessons' lazy-load entries and its kit; measured 98.0 KB with both)
 // 28 Dec 2026: 103 KB as the 115 missing Aptitude, Excel and Data analysis lessons go live (each lesson file adds one
 // lazy-load entry; measured 99.1 KB with Aptitude chapters 12-15 and 19-20).
-export const LESSON_BUDGET = 103 * 1024;
+// 30 Dec 2026: 107 KB for the Machine learning course (92 lessons, one lazy-load entry each; measured 102.9 KB with
+// Chapters 1-3 written).
+export const LESSON_BUDGET = 107 * 1024;
 // 26 Dec 2026: 23 KB for the Excel course in the course mode (PR EXCEL-L). Its practice workspace and step-through use
 // the sheet grid and the formula engine too, so the build splits them into one more shared file (ExcelGrid); the same
 // code in one more file costs about 0.6 KB gzipped (measured 22.6 KB)

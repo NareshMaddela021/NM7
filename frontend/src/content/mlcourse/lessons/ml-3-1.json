@@ -1,0 +1,1125 @@
+{
+ "lesson": "ml-3-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Dots for six flats on a graph of price against area, and one straight line drawn through the middle of them."
+  },
+  "example": "Priya looks at flats in Lake View: about 60 lakh for 1,000 sqft and about 86 lakh for 1,500 sqft. She draws one straight line through the dots so she can read off a fair price for any size.",
+  "name": "Line of best fit",
+  "definition": "The straight line price = w * x + b that passes closest to all the data points: w is the slope, b is the intercept.",
+  "usedIn": "Pricing flats by size, a lending app valuing a home for a loan, crop yield from rainfall, delivery time from distance. LinearRegression in scikit-learn."
+ },
+ "questions": [
+  {
+   "id": "ml-3-1-q1",
+   "display": "3.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read prices off a line",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 (area in thousands of square feet).\nThe input is one line: w and b of a line price = w * x + b, separated by a space (they may have decimals). For every flat in the file, in file order, print <area> sqft: line <line price> real <price_lakh>, both prices with exactly 1 decimal (f\"{p:.1f}\"). For example: 650 sqft: line 40.5 real 40.0",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,24,Kaveri Nagar,59.8\n1690,3,9,Station Road,106.7\n740,1,9,Mango Garden,39.5\n870,2,2,Lake View,62.5\n1650,3,23,Station Road,96.2\n"
+   },
+   "tests": [
+    {
+     "in": "50 8\n",
+     "out": "1000 sqft: line 58.0 real 59.8\n1690 sqft: line 92.5 real 106.7\n740 sqft: line 45.0 real 39.5\n870 sqft: line 51.5 real 62.5\n1650 sqft: line 90.5 real 96.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,24,Kaveri Nagar,59.8\n1690,3,9,Station Road,106.7\n740,1,9,Mango Garden,39.5\n870,2,2,Lake View,62.5\n1650,3,23,Station Road,96.2\n"
+     }
+    },
+    {
+     "in": "60 0\n",
+     "out": "1190 sqft: line 71.4 real 75.3\n1750 sqft: line 105.0 real 114.5\n1720 sqft: line 103.2 real 118.5\n900 sqft: line 54.0 real 39.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1190,2,4,Kaveri Nagar,75.3\n1750,4,16,Lake View,114.5\n1720,4,14,Kaveri Nagar,118.5\n900,2,21,Station Road,39.8\n"
+     }
+    },
+    {
+     "in": "55.5 3.5\n",
+     "out": "1350 sqft: line 78.4 real 77.0\n1310 sqft: line 76.2 real 92.7\n1440 sqft: line 83.4 real 84.2\n1250 sqft: line 72.9 real 74.2\n990 sqft: line 58.4 real 73.1\n630 sqft: line 38.5 real 35.7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,2,18,Kaveri Nagar,77.0\n1310,4,2,Lake View,92.7\n1440,3,18,Kaveri Nagar,84.2\n1250,3,0,Station Road,74.2\n990,2,2,Lake View,73.1\n630,1,13,Kaveri Nagar,35.7\n"
+     }
+    },
+    {
+     "in": "45 12\n",
+     "out": "1570 sqft: line 82.7 real 98.8\n860 sqft: line 50.7 real 57.9\n1090 sqft: line 61.0 real 74.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1570,3,21,Lake View,98.8\n860,2,4,Station Road,57.9\n1090,2,10,Kaveri Nagar,74.2\n"
+     }
+    },
+    {
+     "in": "70 -10\n",
+     "out": "950 sqft: line 56.5 real 53.9\n690 sqft: line 38.3 real 45.7\n760 sqft: line 43.2 real 49.8\n960 sqft: line 57.2 real 64.1\n1700 sqft: line 109.0 real 98.3\n1210 sqft: line 74.7 real 54.9\n1100 sqft: line 67.0 real 52.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,16,Mango Garden,53.9\n690,1,6,Kaveri Nagar,45.7\n760,1,14,Kaveri Nagar,49.8\n960,2,5,Kaveri Nagar,64.1\n1700,4,8,Station Road,98.3\n1210,2,23,Station Road,54.9\n1100,2,15,Station Road,52.8\n"
+     }
+    },
+    {
+     "in": "62 -1.5\n",
+     "out": "1350 sqft: line 82.2 real 104.1\n840 sqft: line 50.6 real 57.9\n1570 sqft: line 95.8 real 83.3\n830 sqft: line 50.0 real 62.3\n1650 sqft: line 100.8 real 101.8\n1300 sqft: line 79.1 real 88.4\n1160 sqft: line 70.4 real 85.5\n1560 sqft: line 95.2 real 106.8",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,4,5,Kaveri Nagar,104.1\n840,3,2,Lake View,57.9\n1570,2,25,Mango Garden,83.3\n830,3,6,Lake View,62.3\n1650,3,18,Kaveri Nagar,101.8\n1300,2,6,Kaveri Nagar,88.4\n1160,3,0,Kaveri Nagar,85.5\n1560,3,1,Kaveri Nagar,106.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With w = 50 and b = 8, each flat's line price is w * area / 1000 + b. The first line: 1000 sqft: line 58.0 real 59.8."
+    },
+    {
+     "test": 1,
+     "why": "With w = 60 and b = 0, each flat's line price is w * area / 1000 + b. The first line: 1190 sqft: line 71.4 real 75.3."
+    },
+    {
+     "test": 2,
+     "why": "With w = 55.5 and b = 3.5, each flat's line price is w * area / 1000 + b. The first line: 1350 sqft: line 78.4 real 77.0."
+    }
+   ],
+   "hints": {
+    "idea": "A line is two numbers. Once you know w and b, the line's price for any flat is w * x + b.",
+    "approach": "Read w and b with input().split() and float(). Loop over the area and price columns together with zip and print the line's price next to the real one.",
+    "outline": "w, b = map(float, input().split()); for area, real in zip(flats[\"area_sqft\"], flats[\"price_lakh\"]): line = w * area / 1000 + b; print(f\"{area} sqft: line {line:.1f} real {real:.1f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv with pd.read_csv.",
+     "Read w and b from the input line and turn them into floats.",
+     "Loop over area_sqft and price_lakh together with zip.",
+     "For each flat work out w * (area / 1000) + b.",
+     "Print the area, the line price and the real price, prices with 1 decimal."
+    ],
+    "why": "Reading a price off a line is what every model in this chapter does when it predicts. Comparing it with the real price shows how good the line is. O(n) time for n flats."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nw, b = input().split()\nw, b = float(w), float(b)\nfor area, real in zip(flats[\"area_sqft\"], flats[\"price_lakh\"]):\n    line = w * area / 1000 + b\n    print(f\"{area} sqft: line {line:.1f} real {real:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nw, b = input().split()\nw, b = float(w), float(b)\nfor area, real in zip(flats[\"area_sqft\"], flats[\"price_lakh\"]):\n    line = 0  # the line's price for this flat\n    print(f\"{area} sqft: line {line:.1f} real {real:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out w * area + b with the area in square feet.",
+    "why": "w is lakh per 1000 sqft, so the area must be in thousands too: area / 1000. Otherwise every price comes out about 1000 times too big."
+   }
+  },
+  {
+   "id": "ml-3-1-q2",
+   "display": "3.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fit the line",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit LinearRegression with X = flats[[\"area_sqft\"]] (a table with one column) and y = flats[\"price_lakh\"]. Print two lines with exactly 2 decimals: per 100 sqft: <coef_[0] * 100> and intercept: <intercept_>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,1,18,Mango Garden,66.3\n1790,4,3,Station Road,114.4\n740,1,11,Lake View,45.0\n1690,3,2,Mango Garden,112.2\n1130,2,14,Mango Garden,57.3\n1240,2,2,Kaveri Nagar,77.8\n1300,3,13,Station Road,77.3\n950,1,14,Kaveri Nagar,54.8\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "per 100 sqft: 7.19\nintercept: -14.99",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,1,18,Mango Garden,66.3\n1790,4,3,Station Road,114.4\n740,1,11,Lake View,45.0\n1690,3,2,Mango Garden,112.2\n1130,2,14,Mango Garden,57.3\n1240,2,2,Kaveri Nagar,77.8\n1300,3,13,Station Road,77.3\n950,1,14,Kaveri Nagar,54.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 7.45\nintercept: -18.16",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n830,2,3,Mango Garden,54.7\n1710,3,12,Mango Garden,106.1\n1750,4,18,Mango Garden,107.8\n680,1,21,Station Road,22.9\n1700,4,10,Kaveri Nagar,114.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 7.34\nintercept: -17.05",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n970,1,20,Kaveri Nagar,46.2\n1710,4,11,Station Road,104.0\n1270,4,18,Lake View,81.9\n1260,3,2,Kaveri Nagar,88.6\n1860,4,18,Kaveri Nagar,121.2\n1710,4,7,Station Road,105.7\n700,1,25,Station Road,33.6\n850,2,10,Mango Garden,51.0\n760,1,25,Station Road,24.8\n780,1,15,Lake View,36.2\n1380,3,25,Mango Garden,78.7\n750,2,10,Kaveri Nagar,50.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 5.09\nintercept: 17.63",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n780,2,1,Lake View,62.3\n1830,4,15,Mango Garden,113.8\n1180,2,18,Kaveri Nagar,69.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 6.17\nintercept: 1.60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1460,3,18,Lake View,97.3\n1340,2,3,Mango Garden,84.5\n1460,4,11,Kaveri Nagar,94.6\n760,1,0,Kaveri Nagar,51.0\n1800,4,17,Mango Garden,110.7\n1790,4,0,Kaveri Nagar,121.3\n1240,2,23,Mango Garden,68.5\n1830,3,15,Station Road,106.9\n590,1,3,Mango Garden,38.4\n1230,2,18,Lake View,75.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 7.36\nintercept: -19.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,4,Kaveri Nagar,54.3\n1940,4,2,Mango Garden,129.2\n1900,4,14,Mango Garden,123.7\n1280,2,24,Station Road,62.7\n1920,4,20,Station Road,110.8\n1520,4,16,Station Road,89.3\n670,1,5,Station Road,34.4\n690,1,22,Station Road,19.5\n1790,4,8,Kaveri Nagar,119.7\n1560,3,3,Station Road,87.3\n1470,3,18,Lake View,94.2\n930,2,12,Mango Garden,48.6\n1060,1,20,Station Road,55.0\n1120,2,6,Station Road,63.9\n1390,3,20,Lake View,91.7\n1110,2,0,Station Road,68.7\n1440,3,2,Kaveri Nagar,98.1\n1010,1,2,Mango Garden,66.7\n1450,2,5,Station Road,88.6\n1320,2,25,Station Road,62.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "LinearRegression finds the line closest to these flats. coef_[0] is lakh per square foot, so times 100 gives lakh per 100 sqft: per 100 sqft: 7.19, intercept: -14.99."
+    },
+    {
+     "test": 1,
+     "why": "LinearRegression finds the line closest to these flats. coef_[0] is lakh per square foot, so times 100 gives lakh per 100 sqft: per 100 sqft: 7.45, intercept: -18.16."
+    },
+    {
+     "test": 2,
+     "why": "LinearRegression finds the line closest to these flats. coef_[0] is lakh per square foot, so times 100 gives lakh per 100 sqft: per 100 sqft: 7.34, intercept: -17.05."
+    }
+   ],
+   "hints": {
+    "idea": "LinearRegression learns w and b from the rows. coef_ holds w, intercept_ holds b.",
+    "approach": "X = flats[[\"area_sqft\"]] with double brackets, y = flats[\"price_lakh\"]. model = LinearRegression().fit(X, y). w is per square foot; multiply by 100.",
+    "outline": "model = LinearRegression().fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"]); print(f\"per 100 sqft: {model.coef_[0] * 100:.2f}\"); print(f\"intercept: {model.intercept_:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Import LinearRegression from sklearn.linear_model and read flats.csv.",
+     "Make X with double brackets (a table) and y with single brackets (a column).",
+     "Fit the model with model.fit(X, y).",
+     "coef_[0] is the slope per square foot: times 100 for 100 sqft.",
+     "Print the slope per 100 sqft and intercept_ with 2 decimals."
+    ],
+    "why": "Fitting is learning w and b from data instead of guessing them. scikit-learn's LinearRegression finds the best line in one go. For one feature it takes O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nmodel = LinearRegression()\nmodel.fit(X, y)\nprint(f\"per 100 sqft: {model.coef_[0] * 100:.2f}\")\nprint(f\"intercept: {model.intercept_:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\n# make the model and fit it\nw, b = 0.0, 0.0\nprint(f\"per 100 sqft: {w * 100:.2f}\")\nprint(f\"intercept: {b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing model.coef_ itself.",
+    "why": "coef_ is an array with one number per feature, and it prints with brackets. Take coef_[0], the slope of the one feature."
+   }
+  },
+  {
+   "id": "ml-3-1-q3",
+   "display": "3.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Price of a new flat",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit LinearRegression on X = flats[[\"area_sqft\"]] and y = price_lakh. The input is one line: the area of a new flat in square feet. Predict its price with model.predict on a DataFrame with the column area_sqft, and print it with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n940,2,16,Kaveri Nagar,53.2\n1750,4,22,Station Road,102.3\n1990,3,3,Kaveri Nagar,129.4\n1540,3,17,Mango Garden,94.9\n1160,2,15,Mango Garden,67.3\n620,2,20,Mango Garden,29.1\n1810,4,21,Mango Garden,107.3\n1280,3,7,Mango Garden,84.7\n"
+   },
+   "tests": [
+    {
+     "in": "1100\n",
+     "out": "64.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n940,2,16,Kaveri Nagar,53.2\n1750,4,22,Station Road,102.3\n1990,3,3,Kaveri Nagar,129.4\n1540,3,17,Mango Garden,94.9\n1160,2,15,Mango Garden,67.3\n620,2,20,Mango Garden,29.1\n1810,4,21,Mango Garden,107.3\n1280,3,7,Mango Garden,84.7\n"
+     }
+    },
+    {
+     "in": "650\n",
+     "out": "37.0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1810,4,14,Lake View,123.7\n760,1,21,Kaveri Nagar,40.9\n1670,3,5,Station Road,101.6\n1420,3,16,Kaveri Nagar,80.6\n750,1,3,Kaveri Nagar,56.0\n570,1,12,Mango Garden,27.2\n"
+     }
+    },
+    {
+     "in": "1750\n",
+     "out": "103.3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n570,2,23,Kaveri Nagar,31.5\n1030,2,4,Lake View,74.8\n1890,4,22,Station Road,107.5\n940,2,6,Station Road,57.0\n860,2,11,Station Road,42.6\n1760,4,20,Station Road,103.4\n880,2,0,Mango Garden,61.6\n1070,2,0,Kaveri Nagar,75.9\n1610,3,13,Station Road,87.7\n1220,2,5,Kaveri Nagar,81.5\n1610,3,11,Station Road,97.7\n"
+     }
+    },
+    {
+     "in": "900\n",
+     "out": "53.9",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,4,20,Mango Garden,105.7\n1960,4,23,Station Road,106.8\n1970,4,15,Station Road,111.0\n1050,3,25,Mango Garden,61.4\n"
+     }
+    },
+    {
+     "in": "1400\n",
+     "out": "86.5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,2,22,Lake View,71.6\n1110,1,20,Lake View,61.3\n1690,3,22,Kaveri Nagar,94.8\n1580,4,11,Station Road,92.8\n1470,3,1,Mango Garden,97.8\n550,1,8,Lake View,44.4\n1600,3,0,Kaveri Nagar,107.3\n1160,2,19,Lake View,67.6\n1790,4,15,Kaveri Nagar,116.4\n1710,4,21,Station Road,103.4\n1750,4,18,Mango Garden,108.5\n1970,4,10,Station Road,111.9\n1770,4,11,Kaveri Nagar,117.7\n690,2,20,Lake View,42.1\n1440,2,25,Lake View,88.6\n"
+     }
+    },
+    {
+     "in": "2000\n",
+     "out": "127.7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,0,Mango Garden,74.7\n640,1,2,Mango Garden,44.8\n1740,4,20,Kaveri Nagar,110.6\n1150,1,3,Lake View,76.1\n740,1,14,Mango Garden,35.5\n660,1,18,Station Road,25.4\n1950,4,4,Lake View,130.1\n1940,4,11,Kaveri Nagar,113.6\n1700,4,25,Lake View,107.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fitted line is worked out at 1100 sqft: w * 1100 + b = 64.1 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The fitted line is worked out at 650 sqft: w * 650 + b = 37.0 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The fitted line is worked out at 1750 sqft: w * 1750 + b = 103.3 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "predict reads the price off the fitted line. It wants a table with the same column as the training X.",
+    "approach": "Fit on flats[[\"area_sqft\"]]. Read the area with int(input()). new = pd.DataFrame({\"area_sqft\": [area]}); model.predict(new)[0] is the price.",
+    "outline": "model = LinearRegression().fit(X, y); area = int(input()); new = pd.DataFrame({\"area_sqft\": [area]}); print(f\"{model.predict(new)[0]:.1f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and fit LinearRegression on X = flats[[\"area_sqft\"]] and y.",
+     "Read the new flat's area from the input.",
+     "Make a one-row DataFrame with the column area_sqft.",
+     "predict gives an array with one price; take [0].",
+     "Print it with 1 decimal."
+    ],
+    "why": "Predicting new rows is the reason we fit a model. Using a DataFrame with the same column name as in fit keeps scikit-learn happy and the columns in the right order. O(1) to predict one flat."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nmodel = LinearRegression()\nmodel.fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"])\narea = int(input())\nnew = pd.DataFrame({\"area_sqft\": [area]})\nprice = model.predict(new)[0]\nprint(f\"{price:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nmodel = LinearRegression()\narea = int(input())\n# fit the model, then predict the price of this area\nprice = 0.0\nprint(f\"{price:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Calling model.predict(area) with a plain number.",
+    "why": "predict needs a table of rows, even for one flat: pd.DataFrame({\"area_sqft\": [area]}), with the same column name as in fit."
+   }
+  },
+  {
+   "id": "ml-3-1-q4",
+   "display": "3.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A line through two flats",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000.\nDraw the straight line through the first flat and the last flat of the file (their areas differ): w = (y2 - y1) / (x2 - x1) and b = y1 - w * x1. Print two lines with exactly 2 decimals: w = <w> and b = <b>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1220,2,16,Mango Garden,69.1\n1320,4,25,Lake View,86.3\n1850,4,11,Station Road,112.3\n1750,4,18,Station Road,111.1\n730,1,24,Mango Garden,42.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "w = 54.90\nb = 2.12",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1220,2,16,Mango Garden,69.1\n1320,4,25,Lake View,86.3\n1850,4,11,Station Road,112.3\n1750,4,18,Station Road,111.1\n730,1,24,Mango Garden,42.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 83.87\nb = -29.43",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1790,4,3,Kaveri Nagar,120.7\n1630,3,1,Mango Garden,109.0\n680,1,24,Kaveri Nagar,27.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 52.86\nb = 3.36",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1310,3,25,Kaveri Nagar,72.6\n1070,2,9,Kaveri Nagar,65.5\n1600,3,22,Lake View,100.2\n1430,3,1,Kaveri Nagar,109.6\n1750,4,5,Kaveri Nagar,113.0\n1690,4,16,Lake View,120.7\n1860,4,5,Lake View,132.9\n1660,4,14,Station Road,91.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 73.71\nb = -22.28",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,25,Lake View,102.3\n1340,3,12,Station Road,76.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 106.00\nb = -56.44",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,2,14,Lake View,75.0\n1860,4,4,Mango Garden,121.0\n1870,4,23,Mango Garden,113.5\n1370,2,23,Station Road,63.5\n1600,3,8,Station Road,94.5\n1440,3,18,Lake View,96.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w = 78.46\nb = -18.13",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1990,3,3,Kaveri Nagar,138.0\n700,1,21,Lake View,47.5\n1930,4,21,Lake View,124.6\n1310,2,12,Mango Garden,78.6\n1410,3,3,Lake View,100.3\n1650,3,4,Lake View,106.5\n1930,4,7,Mango Garden,123.9\n1700,4,19,Kaveri Nagar,101.2\n1280,3,18,Lake View,84.1\n630,1,16,Station Road,31.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The slope is the rise in price divided by the rise in x between the two flats, and b makes the line pass through the first flat: w = 54.90, b = 2.12."
+    },
+    {
+     "test": 1,
+     "why": "The slope is the rise in price divided by the rise in x between the two flats, and b makes the line pass through the first flat: w = 83.87, b = -29.43."
+    },
+    {
+     "test": 2,
+     "why": "The slope is the rise in price divided by the rise in x between the two flats, and b makes the line pass through the first flat: w = 52.86, b = 3.36."
+    }
+   ],
+   "hints": {
+    "idea": "Two points fix a straight line. The slope w is how much the price rises for each 1000 sqft, and b is where the line meets x = 0.",
+    "approach": "x1, y1 from the first row (iloc[0]) and x2, y2 from the last row (iloc[-1]); remember to divide the areas by 1000.",
+    "outline": "x1 = flats[\"area_sqft\"].iloc[0] / 1000; y1 = flats[\"price_lakh\"].iloc[0]; the same with iloc[-1]; w = (y2 - y1) / (x2 - x1); b = y1 - w * x1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Take the first flat with iloc[0] and the last with iloc[-1]; divide both areas by 1000.",
+     "w = (y2 - y1) / (x2 - x1) is the slope.",
+     "b = y1 - w * x1 makes the line go through the first flat.",
+     "Print w and b with 2 decimals."
+    ],
+    "why": "This is what w and b mean: a slope and a starting height. A line through only two flats ignores all the others, which is why we need the line of best fit. O(1) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx1 = flats[\"area_sqft\"].iloc[0] / 1000\ny1 = flats[\"price_lakh\"].iloc[0]\nx2 = flats[\"area_sqft\"].iloc[-1] / 1000\ny2 = flats[\"price_lakh\"].iloc[-1]\nw = (y2 - y1) / (x2 - x1)\nb = y1 - w * x1\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx1 = flats[\"area_sqft\"].iloc[0] / 1000\ny1 = flats[\"price_lakh\"].iloc[0]\n# the last flat, then w and b\nw, b = 0.0, 0.0\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out b = y1 - w with no x1.",
+    "why": "The line is y = w * x + b, so at the first flat y1 = w * x1 + b, and b = y1 - w * x1."
+   }
+  },
+  {
+   "id": "ml-3-1-q5",
+   "display": "3.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which guessed line is closer?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use x = area_sqft / 1000 and y = price_lakh.\nThe input is two lines, each a guessed line: w and b separated by a space. For each line work out its total gap, the sum over all flats of abs(w * x + b - y). Print line 1: total gap <gap> and line 2: total gap <gap>, each with exactly 1 decimal, then line 1 is closer or line 2 is closer (the smaller total gap).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1120,2,19,Station Road,54.9\n550,1,22,Mango Garden,24.7\n690,1,7,Mango Garden,43.3\n1680,3,11,Kaveri Nagar,113.0\n1900,4,0,Lake View,131.2\n1500,3,25,Kaveri Nagar,93.7\n"
+   },
+   "tests": [
+    {
+     "in": "55 5\n62 -2\n",
+     "out": "line 1: total gap 66.1\nline 2: total gap 51.4\nline 2 is closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1120,2,19,Station Road,54.9\n550,1,22,Mango Garden,24.7\n690,1,7,Mango Garden,43.3\n1680,3,11,Kaveri Nagar,113.0\n1900,4,0,Lake View,131.2\n1500,3,25,Kaveri Nagar,93.7\n"
+     }
+    },
+    {
+     "in": "70 -5\n58 8\n",
+     "out": "line 1: total gap 24.0\nline 2: total gap 30.6\nline 1 is closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n570,1,11,Mango Garden,34.8\n780,1,20,Kaveri Nagar,43.6\n880,2,8,Lake View,59.9\n660,2,8,Mango Garden,43.6\n1170,2,7,Station Road,64.7\n"
+     }
+    },
+    {
+     "in": "60 0\n50 10\n",
+     "out": "line 1: total gap 46.7\nline 2: total gap 71.4\nline 1 is closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,4,10,Kaveri Nagar,125.7\n1280,3,2,Station Road,77.7\n1200,2,3,Station Road,62.9\n730,1,7,Lake View,46.4\n1690,3,19,Kaveri Nagar,101.4\n1490,3,10,Lake View,94.2\n950,2,12,Kaveri Nagar,61.6\n1010,2,14,Station Road,55.6\n1630,3,13,Kaveri Nagar,105.2\n"
+     }
+    },
+    {
+     "in": "65 -8\n66 0\n",
+     "out": "line 1: total gap 26.5\nline 2: total gap 40.4\nline 1 is closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,3,24,Lake View,64.6\n1230,1,23,Station Road,63.0\n1180,1,14,Kaveri Nagar,72.3\n800,1,21,Station Road,37.6\n"
+     }
+    },
+    {
+     "in": "48 15\n60 2\n",
+     "out": "line 1: total gap 80.6\nline 2: total gap 59.4\nline 2 is closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1310,3,15,Kaveri Nagar,80.0\n1820,4,25,Mango Garden,107.6\n580,1,20,Kaveri Nagar,33.5\n1870,4,12,Lake View,124.0\n860,2,0,Station Road,47.7\n1470,3,0,Kaveri Nagar,102.8\n1140,3,17,Station Road,54.7\n1420,3,21,Station Road,79.3\n"
+     }
+    },
+    {
+     "in": "62 -4\n75 -20\n",
+     "out": "line 1: total gap 85.9\nline 2: total gap 92.1\nline 1 is closer",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1820,4,20,Station Road,99.0\n1170,2,7,Kaveri Nagar,70.7\n1400,4,23,Kaveri Nagar,84.2\n1620,2,23,Lake View,101.6\n630,1,9,Kaveri Nagar,36.3\n1440,3,3,Lake View,96.3\n890,2,1,Kaveri Nagar,63.4\n1490,4,12,Kaveri Nagar,99.2\n1990,4,9,Kaveri Nagar,132.0\n1680,3,22,Mango Garden,99.0\n570,1,4,Lake View,41.3\n1950,4,9,Mango Garden,125.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each gap is how far the line is from one flat, up or down, so abs() counts both the same. The smaller total wins: line 1: total gap 66.1, line 2: total gap 51.4, line 2 is closer."
+    },
+    {
+     "test": 1,
+     "why": "Each gap is how far the line is from one flat, up or down, so abs() counts both the same. The smaller total wins: line 1: total gap 24.0, line 2: total gap 30.6, line 1 is closer."
+    },
+    {
+     "test": 2,
+     "why": "Each gap is how far the line is from one flat, up or down, so abs() counts both the same. The smaller total wins: line 1: total gap 46.7, line 2: total gap 71.4, line 1 is closer."
+    }
+   ],
+   "hints": {
+    "idea": "To compare two lines, add up how far each one is from every flat. A line that passes closer to the dots has a smaller total.",
+    "approach": "Read both lines in a loop. For each, gap = (w * x + b - y).abs().sum() on the pandas columns. Keep both totals and compare them.",
+    "outline": "gaps = []; for k in (1, 2): w, b = map(float, input().split()); gap = (w * x + b - y).abs().sum(); print(f\"line {k}: total gap {gap:.1f}\"); gaps.append(gap). Then print the closer one."
+   },
+   "tutorial": {
+    "steps": [
+     "Make x = area_sqft / 1000 and y = price_lakh.",
+     "Read the first line's w and b, work out its total gap and print it.",
+     "Do the same for the second line.",
+     "abs() makes a gap below the line count the same as one above it.",
+     "Print which line has the smaller total gap."
+    ],
+    "why": "A line of best fit is the line that passes closest to all the dots. Adding up the gaps turns closeness into one number you can compare; 3.2 makes this the cost. O(n) time per line."
+   },
+   "solution": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"] / 1000\ny = flats[\"price_lakh\"]\ngaps = []\nfor k in (1, 2):\n    w, b = input().split()\n    w, b = float(w), float(b)\n    gap = (w * x + b - y).abs().sum()\n    print(f\"line {k}: total gap {gap:.1f}\")\n    gaps.append(gap)\nif gaps[0] < gaps[1]:\n    print(\"line 1 is closer\")\nelse:\n    print(\"line 2 is closer\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"] / 1000\ny = flats[\"price_lakh\"]\nfor k in (1, 2):\n    w, b = input().split()\n    gap = 0.0  # the total gap of this line\n    print(f\"line {k}: total gap {gap:.1f}\")\nprint(\"line 1 is closer\")\n"
+   },
+   "mistake": {
+    "text": "Adding the gaps without abs().",
+    "why": "A flat above the line gives a negative gap and one below gives a positive gap, so they cancel and a bad line can look perfect. Take abs() of each gap first."
+   }
+  },
+  {
+   "id": "ml-3-1-q6",
+   "display": "3.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One line per locality",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit a separate LinearRegression for each locality, on that locality's rows only, with X = rows[[\"area_sqft\"]] and y = price_lakh. Go through the localities in alphabetical order (sorted names) and print one line each: <locality>: <coef_[0] * 100> lakh per 100 sqft, with exactly 2 decimals. Every locality in the file has at least two flats of different areas.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,13,Station Road,108.0\n1340,3,11,Lake View,91.4\n1880,4,24,Lake View,121.3\n1590,3,2,Lake View,106.5\n1050,2,0,Mango Garden,70.7\n600,1,9,Mango Garden,34.2\n1140,2,17,Mango Garden,67.8\n1090,2,21,Kaveri Nagar,64.1\n1330,3,18,Kaveri Nagar,90.4\n1540,4,19,Kaveri Nagar,94.2\n660,1,9,Station Road,26.1\n1540,3,22,Station Road,87.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 6.79 lakh per 100 sqft\nLake View: 5.53 lakh per 100 sqft\nMango Garden: 6.83 lakh per 100 sqft\nStation Road: 7.31 lakh per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,13,Station Road,108.0\n1340,3,11,Lake View,91.4\n1880,4,24,Lake View,121.3\n1590,3,2,Lake View,106.5\n1050,2,0,Mango Garden,70.7\n600,1,9,Mango Garden,34.2\n1140,2,17,Mango Garden,67.8\n1090,2,21,Kaveri Nagar,64.1\n1330,3,18,Kaveri Nagar,90.4\n1540,4,19,Kaveri Nagar,94.2\n660,1,9,Station Road,26.1\n1540,3,22,Station Road,87.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lake View: 6.25 lakh per 100 sqft\nStation Road: 6.52 lakh per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,6,Lake View,103.1\n710,1,1,Station Road,41.3\n960,2,24,Lake View,56.9\n670,1,1,Station Road,34.5\n1740,4,21,Lake View,113.1\n1470,3,24,Lake View,87.0\n1030,2,7,Lake View,70.5\n1930,4,10,Station Road,118.7\n810,2,15,Lake View,56.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 5.71 lakh per 100 sqft\nLake View: 5.34 lakh per 100 sqft\nMango Garden: 6.98 lakh per 100 sqft\nStation Road: 7.30 lakh per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n560,2,13,Station Road,22.8\n1200,2,19,Mango Garden,69.6\n620,1,2,Kaveri Nagar,44.5\n1610,3,15,Kaveri Nagar,98.2\n1340,3,7,Lake View,82.8\n1260,3,21,Kaveri Nagar,72.0\n1260,3,6,Station Road,81.2\n1540,3,4,Lake View,103.3\n880,2,17,Mango Garden,50.8\n670,1,19,Station Road,31.1\n1620,3,9,Mango Garden,103.3\n800,2,1,Lake View,61.2\n1540,3,14,Station Road,91.0\n1010,2,15,Kaveri Nagar,63.5\n1160,2,4,Mango Garden,77.3\n1360,4,3,Kaveri Nagar,94.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 6.97 lakh per 100 sqft\nMango Garden: 7.86 lakh per 100 sqft\nStation Road: 4.79 lakh per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,15,Station Road,45.1\n840,2,19,Kaveri Nagar,48.3\n770,1,22,Mango Garden,39.9\n870,2,15,Station Road,48.5\n1500,3,0,Kaveri Nagar,95.9\n1630,3,5,Mango Garden,104.8\n970,2,21,Mango Garden,46.8\n780,1,17,Kaveri Nagar,47.0\n1150,2,8,Station Road,68.4\n1500,2,20,Station Road,74.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Kaveri Nagar: 6.94 lakh per 100 sqft\nLake View: 6.98 lakh per 100 sqft\nMango Garden: 6.45 lakh per 100 sqft\nStation Road: 6.78 lakh per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,9,Mango Garden,65.6\n700,1,10,Mango Garden,35.7\n1870,4,25,Station Road,108.8\n1050,2,18,Station Road,56.2\n680,1,24,Station Road,21.2\n1620,3,13,Station Road,94.6\n1090,2,7,Kaveri Nagar,65.9\n710,1,22,Station Road,33.4\n1030,3,13,Mango Garden,63.8\n1590,4,2,Lake View,110.8\n1330,3,20,Mango Garden,74.1\n1000,2,15,Kaveri Nagar,57.6\n720,1,21,Lake View,41.0\n850,2,6,Station Road,49.7\n1980,4,15,Kaveri Nagar,126.5\n1360,2,23,Kaveri Nagar,81.0\n1460,2,18,Lake View,86.7\n1670,3,9,Mango Garden,107.6\n940,2,8,Mango Garden,56.5\n1980,4,18,Lake View,126.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "Lake View: 6.21 lakh per 100 sqft\nMango Garden: 6.15 lakh per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,18,Mango Garden,68.8\n930,3,2,Mango Garden,56.1\n1760,4,13,Lake View,109.6\n1550,4,7,Lake View,97.2\n1580,3,14,Mango Garden,95.7\n720,1,12,Lake View,45.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each locality gets its own line from its own flats, so the price of 100 more sqft can differ: Kaveri Nagar: 6.79 lakh per 100 sqft, Lake View: 5.53 lakh per 100 sqft, Mango Garden: 6.83 lakh per 100 sqft, Station Road: 7.31 lakh per 100 sqft."
+    },
+    {
+     "test": 1,
+     "why": "Each locality gets its own line from its own flats, so the price of 100 more sqft can differ: Lake View: 6.25 lakh per 100 sqft, Station Road: 6.52 lakh per 100 sqft."
+    },
+    {
+     "test": 2,
+     "why": "Each locality gets its own line from its own flats, so the price of 100 more sqft can differ: Kaveri Nagar: 5.71 lakh per 100 sqft, Lake View: 5.34 lakh per 100 sqft, Mango Garden: 6.98 lakh per 100 sqft, Station Road: 7.30 lakh per 100 sqft."
+    }
+   ],
+   "hints": {
+    "idea": "Pick one locality's rows with a filter, fit a line on them, then repeat for the next locality.",
+    "approach": "for name in sorted(flats[\"locality\"].unique()): rows = flats[flats[\"locality\"] == name]; fit LinearRegression on rows[[\"area_sqft\"]] and rows[\"price_lakh\"].",
+    "outline": "for name in sorted(...): rows = flats[flats[\"locality\"] == name]; model = LinearRegression().fit(rows[[\"area_sqft\"]], rows[\"price_lakh\"]); print(f\"{name}: {model.coef_[0] * 100:.2f} lakh per 100 sqft\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Get the locality names with unique() and sort them.",
+     "For each name, keep only that locality's rows with a boolean filter.",
+     "Fit a new LinearRegression on those rows.",
+     "Print the locality and coef_[0] * 100 with 2 decimals."
+    ],
+    "why": "The same 100 sqft costs more in some areas than in others. One line per group is a simple way to see that; 3.4 shows how one model can use the locality as a feature instead. O(n) time in all."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nfor name in sorted(flats[\"locality\"].unique()):\n    rows = flats[flats[\"locality\"] == name]\n    model = LinearRegression()\n    model.fit(rows[[\"area_sqft\"]], rows[\"price_lakh\"])\n    print(f\"{name}: {model.coef_[0] * 100:.2f} lakh per 100 sqft\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nmodel = LinearRegression()\nmodel.fit(flats[[\"area_sqft\"]], flats[\"price_lakh\"])\nfor name in sorted(flats[\"locality\"].unique()):\n    # fit on this locality's rows only\n    print(f\"{name}: {model.coef_[0] * 100:.2f} lakh per 100 sqft\")\n"
+   },
+   "mistake": {
+    "text": "Fitting one model on all the flats and printing it for every locality.",
+    "why": "Then every locality shows the same slope. Filter the rows first and fit a fresh model inside the loop."
+   }
+  },
+  {
+   "id": "ml-3-1-q7",
+   "display": "3.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Close enough on new flats",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nSplit X = flats[[\"area_sqft\"]] and y = price_lakh with train_test_split(X, y, test_size=0.25, random_state=0) (lesson 1.4). Fit LinearRegression on the training rows only and predict the test rows. Print two lines: test flats: <how many test rows> and within 5 lakh: <how many test flats whose predicted price is less than 5 lakh away from the real price>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1990,4,12,Lake View,130.7\n890,2,11,Kaveri Nagar,57.8\n1240,2,6,Mango Garden,81.3\n1330,3,3,Station Road,83.8\n1320,3,6,Station Road,76.7\n1630,3,7,Lake View,107.2\n1270,3,16,Mango Garden,83.0\n1930,4,6,Mango Garden,124.4\n1510,3,6,Kaveri Nagar,101.1\n1450,3,20,Kaveri Nagar,82.5\n1120,2,11,Mango Garden,67.4\n1110,1,18,Mango Garden,54.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "test flats: 3\nwithin 5 lakh: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1990,4,12,Lake View,130.7\n890,2,11,Kaveri Nagar,57.8\n1240,2,6,Mango Garden,81.3\n1330,3,3,Station Road,83.8\n1320,3,6,Station Road,76.7\n1630,3,7,Lake View,107.2\n1270,3,16,Mango Garden,83.0\n1930,4,6,Mango Garden,124.4\n1510,3,6,Kaveri Nagar,101.1\n1450,3,20,Kaveri Nagar,82.5\n1120,2,11,Mango Garden,67.4\n1110,1,18,Mango Garden,54.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "test flats: 2\nwithin 5 lakh: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1320,2,6,Mango Garden,77.4\n1610,3,0,Station Road,106.8\n900,2,13,Mango Garden,47.3\n1160,3,20,Station Road,63.2\n1950,4,10,Kaveri Nagar,128.3\n1100,2,22,Kaveri Nagar,67.3\n900,2,24,Station Road,41.0\n1620,3,10,Lake View,104.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "test flats: 5\nwithin 5 lakh: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,3,5,Mango Garden,79.1\n1200,2,6,Lake View,85.6\n1080,2,16,Station Road,59.9\n800,2,23,Station Road,28.3\n1030,2,14,Kaveri Nagar,60.8\n700,1,10,Station Road,31.8\n670,1,6,Kaveri Nagar,42.1\n1750,4,24,Station Road,98.3\n1160,2,9,Station Road,67.3\n1630,3,10,Mango Garden,96.1\n930,2,3,Lake View,72.4\n2000,4,14,Mango Garden,125.4\n1480,3,7,Station Road,92.0\n1020,2,20,Lake View,69.3\n1320,3,22,Lake View,83.8\n1830,4,16,Station Road,108.9\n1610,3,12,Mango Garden,91.3\n920,2,18,Lake View,57.4\n560,1,8,Kaveri Nagar,34.7\n760,1,15,Station Road,35.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "test flats: 4\nwithin 5 lakh: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1360,3,1,Kaveri Nagar,97.0\n1080,3,25,Mango Garden,57.4\n1330,4,1,Station Road,78.3\n770,2,22,Mango Garden,39.0\n1510,3,0,Station Road,98.3\n1450,3,12,Kaveri Nagar,93.7\n1820,4,24,Lake View,113.2\n1150,2,19,Lake View,72.9\n890,2,2,Mango Garden,55.1\n930,1,9,Lake View,63.3\n760,1,18,Kaveri Nagar,49.0\n1560,3,6,Kaveri Nagar,102.6\n1930,4,19,Station Road,112.9\n1180,2,23,Lake View,66.1\n1730,3,18,Kaveri Nagar,110.7\n610,1,21,Mango Garden,22.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "test flats: 3\nwithin 5 lakh: 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1400,3,12,Mango Garden,83.1\n1670,3,12,Kaveri Nagar,99.7\n1150,2,25,Kaveri Nagar,65.2\n1940,4,6,Mango Garden,125.8\n1030,2,20,Kaveri Nagar,59.1\n1290,3,2,Station Road,78.8\n990,2,15,Station Road,53.1\n820,2,13,Kaveri Nagar,52.5\n1040,1,25,Lake View,62.6\n1420,3,9,Kaveri Nagar,95.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "test flats: 6\nwithin 5 lakh: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1900,4,8,Mango Garden,119.8\n1150,2,24,Kaveri Nagar,65.5\n1180,2,0,Station Road,77.1\n1130,2,24,Lake View,64.3\n1570,4,0,Lake View,119.0\n1250,3,13,Mango Garden,82.8\n900,2,2,Station Road,56.5\n900,2,0,Mango Garden,58.8\n980,2,2,Lake View,76.7\n1870,4,15,Mango Garden,119.6\n1520,3,12,Lake View,100.3\n720,1,3,Lake View,58.6\n1440,3,13,Kaveri Nagar,89.0\n1050,1,3,Lake View,69.4\n1170,2,3,Lake View,85.1\n670,1,22,Lake View,37.8\n1420,3,1,Station Road,87.6\n1510,3,19,Lake View,88.0\n1620,3,2,Station Road,103.4\n890,3,9,Mango Garden,61.3\n900,1,15,Lake View,51.4\n1130,3,3,Kaveri Nagar,72.1\n710,1,0,Kaveri Nagar,52.5\n1690,3,9,Lake View,112.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The line is learned from the training flats only and then judged on flats it has never seen: test flats: 3, within 5 lakh: 1."
+    },
+    {
+     "test": 1,
+     "why": "The line is learned from the training flats only and then judged on flats it has never seen: test flats: 2, within 5 lakh: 1."
+    },
+    {
+     "test": 2,
+     "why": "The line is learned from the training flats only and then judged on flats it has never seen: test flats: 5, within 5 lakh: 1."
+    }
+   ],
+   "hints": {
+    "idea": "Learn the line on some flats and check it on others. Count how often its price is close to the real one.",
+    "approach": "Split with the given test_size and random_state. Fit on X_train, y_train. pred = model.predict(X_test). The gap is abs(pred - y_test).",
+    "outline": "X_train, X_test, y_train, y_test = train_test_split(...); model.fit(X_train, y_train); pred = model.predict(X_test); close = (abs(pred - y_test) < 5).sum(); print both counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Make X with double brackets and y.",
+     "Split with train_test_split(X, y, test_size=0.25, random_state=0).",
+     "Fit LinearRegression on the training rows.",
+     "Predict the test rows and work out abs(pred - y_test).",
+     "Print the number of test rows and how many gaps are under 5, as whole numbers."
+    ],
+    "why": "A line always looks good on the flats it learned from. The honest question is how it does on new flats, so we keep some back as a test (1.4). O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)\npred = model.predict(X_test)\nclose = (abs(pred - y_test) < 5).sum()\nprint(\"test flats:\", len(y_test))\nprint(\"within 5 lakh:\", int(close))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0)\n# fit on the training rows, predict the test rows, count the close ones\nprint(\"test flats:\", len(y_test))\nprint(\"within 5 lakh:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Fitting on all the flats and then checking the test flats.",
+    "why": "The test flats were already used to draw the line, so the check is too kind. Fit on X_train and y_train only."
+   }
+  },
+  {
+   "id": "ml-3-1-q8",
+   "display": "3.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Do older flats cost less?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit LinearRegression with only the age as the feature: X = flats[[\"age_years\"]], y = price_lakh. Print per year: <coef_[0]> lakh with exactly 2 decimals. Then print older flats are cheaper if the slope is below 0, else older flats cost more.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1710,4,2,Lake View,120.4\n1340,3,7,Mango Garden,84.9\n1910,4,11,Mango Garden,118.1\n1420,3,6,Mango Garden,91.8\n660,1,5,Mango Garden,37.1\n1570,3,25,Station Road,82.0\n680,2,18,Lake View,42.8\n1490,2,10,Kaveri Nagar,96.8\n1240,2,24,Mango Garden,64.9\n970,2,4,Kaveri Nagar,65.6\n1190,2,17,Lake View,75.6\n900,2,0,Mango Garden,56.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "per year: -0.40 lakh\nolder flats are cheaper",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1710,4,2,Lake View,120.4\n1340,3,7,Mango Garden,84.9\n1910,4,11,Mango Garden,118.1\n1420,3,6,Mango Garden,91.8\n660,1,5,Mango Garden,37.1\n1570,3,25,Station Road,82.0\n680,2,18,Lake View,42.8\n1490,2,10,Kaveri Nagar,96.8\n1240,2,24,Mango Garden,64.9\n970,2,4,Kaveri Nagar,65.6\n1190,2,17,Lake View,75.6\n900,2,0,Mango Garden,56.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per year: -1.75 lakh\nolder flats are cheaper",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1030,2,4,Kaveri Nagar,66.8\n1400,3,2,Lake View,100.6\n930,3,23,Station Road,44.2\n1680,3,10,Kaveri Nagar,108.1\n980,3,22,Kaveri Nagar,58.6\n1800,4,15,Station Road,108.2\n1660,3,13,Station Road,95.7\n770,1,13,Kaveri Nagar,42.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per year: -0.58 lakh\nolder flats are cheaper",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1150,2,1,Lake View,78.2\n980,2,6,Mango Garden,63.1\n920,2,5,Station Road,53.3\n1190,2,13,Station Road,66.7\n940,2,11,Lake View,65.9\n1080,2,25,Mango Garden,53.0\n1040,2,17,Station Road,53.5\n1000,1,0,Station Road,56.0\n1090,2,7,Station Road,63.9\n1040,2,8,Station Road,58.2\n1120,2,0,Lake View,83.4\n930,3,7,Kaveri Nagar,66.7\n1020,1,25,Lake View,59.6\n900,3,5,Mango Garden,54.3\n1020,2,23,Station Road,50.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per year: 0.36 lakh\nolder flats cost more",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1540,3,13,Lake View,106.9\n1520,3,21,Kaveri Nagar,88.8\n1780,4,8,Kaveri Nagar,116.9\n1680,4,4,Station Road,108.2\n1080,2,1,Station Road,64.0\n1280,4,13,Kaveri Nagar,85.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per year: -0.67 lakh\nolder flats are cheaper",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,14,Mango Garden,62.5\n1000,3,8,Kaveri Nagar,69.1\n1080,2,9,Lake View,70.3\n1070,2,20,Station Road,51.4\n1090,2,7,Kaveri Nagar,71.7\n1030,2,4,Kaveri Nagar,68.3\n1030,2,16,Station Road,50.3\n1050,2,1,Kaveri Nagar,71.3\n1030,1,2,Station Road,57.1\n1070,3,10,Kaveri Nagar,71.4\n1080,2,4,Mango Garden,66.8\n1020,2,16,Kaveri Nagar,64.1\n1000,1,5,Station Road,56.4\n1030,2,3,Station Road,57.5\n1050,2,4,Lake View,74.5\n1040,2,25,Mango Garden,53.7\n1000,2,23,Station Road,48.4\n1040,2,16,Mango Garden,57.8\n1010,2,6,Kaveri Nagar,68.4\n1060,2,16,Kaveri Nagar,65.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per year: 0.93 lakh\nolder flats cost more",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,4,25,Station Road,108.2\n1010,3,8,Station Road,59.9\n670,1,17,Station Road,26.3\n1700,4,16,Lake View,113.7\n1940,3,24,Kaveri Nagar,114.8\n1490,2,0,Kaveri Nagar,101.9\n1310,2,20,Station Road,64.7\n1430,4,7,Mango Garden,88.7\n1630,3,19,Kaveri Nagar,95.5\n740,1,2,Lake View,49.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The slope of price against age says how much one more year changes the price on this line; its sign gives the answer: per year: -0.40 lakh, older flats are cheaper."
+    },
+    {
+     "test": 1,
+     "why": "The slope of price against age says how much one more year changes the price on this line; its sign gives the answer: per year: -1.75 lakh, older flats are cheaper."
+    },
+    {
+     "test": 2,
+     "why": "The slope of price against age says how much one more year changes the price on this line; its sign gives the answer: per year: -0.58 lakh, older flats are cheaper."
+    }
+   ],
+   "hints": {
+    "idea": "Any number column can be the x of a line. The sign of the slope tells you if the price goes up or down with it.",
+    "approach": "Fit on flats[[\"age_years\"]]. w = model.coef_[0]. Print it, then use if w < 0.",
+    "outline": "model = LinearRegression().fit(flats[[\"age_years\"]], flats[\"price_lakh\"]); w = model.coef_[0]; print(f\"per year: {w:.2f} lakh\"); print the sentence."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv.",
+     "Fit LinearRegression with X = flats[[\"age_years\"]] and y = price_lakh.",
+     "w = coef_[0] is the change in price for one more year of age.",
+     "Print it with 2 decimals.",
+     "A negative w means older flats are cheaper on this line; print the right sentence."
+    ],
+    "why": "The slope is not only for predicting: it is a quick summary of how two columns move together. With age alone the line also picks up other things (old flats may be big or small), which 3.4 sorts out. O(n) time."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nmodel = LinearRegression()\nmodel.fit(flats[[\"age_years\"]], flats[\"price_lakh\"])\nw = model.coef_[0]\nprint(f\"per year: {w:.2f} lakh\")\nif w < 0:\n    print(\"older flats are cheaper\")\nelse:\n    print(\"older flats cost more\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nmodel = LinearRegression()\n# fit on the age, then read the slope\nw = 0.0\nprint(f\"per year: {w:.2f} lakh\")\nprint(\"older flats are cheaper\")\n"
+   },
+   "mistake": {
+    "text": "Reading intercept_ as the price change per year.",
+    "why": "intercept_ is the line's price at age 0. The change for one more year is the slope, coef_[0]."
+   }
+  },
+  {
+   "id": "ml-3-1-q9",
+   "display": "3.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Find the bargains",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh.\nFit LinearRegression on all the flats with X = flats[[\"area_sqft\"]] and y = price_lakh, and predict every flat. A bargain is a flat whose real price is below the line: gap = price_lakh - predicted price. Print the 3 flats with the most negative gap, the most negative first, one line each: <area_sqft> sqft <locality>: <gap> lakh, the gap with exactly 1 decimal. For example: 1200 sqft Station Road: -7.4 lakh",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,20,Station Road,77.4\n1200,2,0,Mango Garden,77.6\n1150,2,11,Station Road,62.2\n1040,2,11,Lake View,68.4\n1750,4,22,Station Road,99.7\n1680,4,3,Lake View,115.8\n1030,2,14,Mango Garden,62.1\n1140,2,19,Lake View,70.0\n1150,2,17,Mango Garden,63.8\n1740,4,16,Station Road,99.7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1560 sqft Station Road: -14.4 lakh\n1150 sqft Station Road: -6.6 lakh\n1150 sqft Mango Garden: -5.0 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1560,3,20,Station Road,77.4\n1200,2,0,Mango Garden,77.6\n1150,2,11,Station Road,62.2\n1040,2,11,Lake View,68.4\n1750,4,22,Station Road,99.7\n1680,4,3,Lake View,115.8\n1030,2,14,Mango Garden,62.1\n1140,2,19,Lake View,70.0\n1150,2,17,Mango Garden,63.8\n1740,4,16,Station Road,99.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "730 sqft Mango Garden: -2.9 lakh\n890 sqft Kaveri Nagar: -2.7 lakh\n1870 sqft Kaveri Nagar: -1.9 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,18,Mango Garden,78.5\n1000,2,10,Lake View,63.5\n890,3,22,Kaveri Nagar,47.6\n1330,3,5,Station Road,81.0\n730,1,8,Mango Garden,36.7\n1870,4,23,Kaveri Nagar,114.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1550 sqft Mango Garden: -16.5 lakh\n1340 sqft Station Road: -10.8 lakh\n1180 sqft Station Road: -9.1 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1960,4,24,Lake View,128.5\n1550,3,23,Mango Garden,81.7\n1080,2,9,Kaveri Nagar,73.0\n1340,3,8,Station Road,74.4\n1590,4,7,Lake View,114.4\n1020,2,18,Lake View,71.8\n1680,3,4,Station Road,104.5\n1990,4,14,Lake View,126.5\n700,1,11,Mango Garden,45.4\n910,2,19,Mango Garden,52.5\n1550,3,14,Lake View,103.2\n900,2,5,Lake View,57.7\n700,1,3,Lake View,51.8\n880,3,0,Kaveri Nagar,60.6\n1180,2,8,Station Road,66.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1300 sqft Mango Garden: -9.9 lakh\n880 sqft Mango Garden: -6.4 lakh\n920 sqft Kaveri Nagar: -1.6 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,0,Lake View,76.1\n1830,4,14,Kaveri Nagar,118.4\n1830,3,2,Mango Garden,118.7\n920,3,18,Kaveri Nagar,54.5\n880,2,14,Mango Garden,46.9\n1300,2,25,Mango Garden,72.7\n1240,3,2,Lake View,90.2\n580,1,7,Station Road,31.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "620 sqft Station Road: -14.8 lakh\n780 sqft Station Road: -9.3 lakh\n1360 sqft Kaveri Nagar: -8.1 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,5,Station Road,54.3\n1070,2,24,Kaveri Nagar,61.9\n850,2,7,Kaveri Nagar,50.7\n890,3,23,Kaveri Nagar,54.3\n820,3,18,Lake View,55.3\n1360,3,22,Mango Garden,81.8\n1910,4,19,Lake View,121.0\n900,2,5,Station Road,49.6\n690,1,5,Kaveri Nagar,48.6\n1460,3,11,Lake View,100.4\n1460,3,21,Mango Garden,85.4\n1870,4,8,Station Road,114.8\n1270,3,13,Mango Garden,76.9\n620,1,23,Station Road,20.3\n910,3,14,Kaveri Nagar,54.1\n980,2,6,Mango Garden,55.4\n710,1,13,Lake View,52.9\n780,1,22,Station Road,35.9\n1360,3,23,Kaveri Nagar,73.6\n1910,4,21,Station Road,109.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "1770 sqft Station Road: -12.3 lakh\n680 sqft Mango Garden: -11.4 lakh\n1280 sqft Mango Garden: -7.1 lakh",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,3,22,Lake View,105.4\n1900,4,1,Kaveri Nagar,122.3\n1420,2,16,Lake View,96.8\n590,1,0,Station Road,32.1\n1090,2,5,Kaveri Nagar,79.6\n1070,3,7,Kaveri Nagar,77.7\n1280,3,24,Mango Garden,74.3\n1770,4,20,Station Road,102.1\n680,1,17,Mango Garden,29.6\n860,1,2,Station Road,54.3\n1470,3,8,Kaveri Nagar,101.9\n1020,3,16,Kaveri Nagar,62.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The line says what a flat of that size usually costs; these three sit furthest below it: 1560 sqft Station Road: -14.4 lakh, 1150 sqft Station Road: -6.6 lakh, 1150 sqft Mango Garden: -5.0 lakh."
+    },
+    {
+     "test": 1,
+     "why": "The line says what a flat of that size usually costs; these three sit furthest below it: 730 sqft Mango Garden: -2.9 lakh, 890 sqft Kaveri Nagar: -2.7 lakh, 1870 sqft Kaveri Nagar: -1.9 lakh."
+    },
+    {
+     "test": 2,
+     "why": "The line says what a flat of that size usually costs; these three sit furthest below it: 1550 sqft Mango Garden: -16.5 lakh, 1340 sqft Station Road: -10.8 lakh, 1180 sqft Station Road: -9.1 lakh."
+    }
+   ],
+   "hints": {
+    "idea": "The line gives a fair price for each size. A flat far below its line price is cheap for its size.",
+    "approach": "Predict all rows, store gap = flats[\"price_lakh\"] - predicted as a new column, sort by it with sort_values and take head(3).",
+    "outline": "flats[\"gap\"] = flats[\"price_lakh\"] - model.predict(X); for _, row in flats.sort_values(\"gap\").head(3).iterrows(): print(f\"{row['area_sqft']} sqft {row['locality']}: {row['gap']:.1f} lakh\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and fit LinearRegression on X = flats[[\"area_sqft\"]] and y.",
+     "Predict every flat with model.predict(X).",
+     "Make a gap column: real price minus predicted price.",
+     "Sort by gap (smallest first) and keep the first 3 rows.",
+     "Print area, locality and gap with 1 decimal, the area as a whole number."
+    ],
+    "why": "A model is also a yardstick: comparing each real price with the line finds flats that are unusually cheap (or dear) for their size. Buyers and property sites look at exactly this. Sorting is O(n log n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\nmodel = LinearRegression()\nmodel.fit(X, flats[\"price_lakh\"])\nflats[\"gap\"] = flats[\"price_lakh\"] - model.predict(X)\nfor _, row in flats.sort_values(\"gap\").head(3).iterrows():\n    print(f\"{int(row['area_sqft'])} sqft {row['locality']}: {row['gap']:.1f} lakh\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\"]]\nmodel = LinearRegression()\nmodel.fit(X, flats[\"price_lakh\"])\n# work out each flat's gap and print the 3 most negative\n"
+   },
+   "mistake": {
+    "text": "Sorting by gap from biggest to smallest.",
+    "why": "The bargains have the most negative gaps, so sort smallest first (the default of sort_values)."
+   }
+  },
+  {
+   "id": "ml-3-1-q10",
+   "display": "3.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "An outlier pulls the line",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some files have a price typed wrong, far too high (on purpose).\nFit LinearRegression on X = flats[[\"area_sqft\"]] and y = price_lakh with all rows. Then remove price outliers with the IQR rule (lesson 2.3): q1 and q3 are price_lakh.quantile(0.25) and quantile(0.75), iqr = q3 - q1, and keep only rows with q1 - 1.5 * iqr <= price <= q3 + 1.5 * iqr. Fit again on the kept rows. Print three lines: all rows: <slope> per 100 sqft, removed: <rows removed>, cleaned: <slope> per 100 sqft, slopes (coef_[0] * 100) with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,1,3,Kaveri Nagar,41.1\n770,1,19,Kaveri Nagar,47.7\n1330,3,19,Lake View,86.4\n1460,3,13,Lake View,105.2\n1210,2,4,Mango Garden,75.8\n1010,2,22,Kaveri Nagar,68.1\n1810,4,21,Mango Garden,109.9\n610,1,14,Mango Garden,31.0\n1320,3,1,Kaveri Nagar,90.9\n1050,2,17,Mango Garden,55.3\n1810,4,8,Lake View,334.1\n570,1,18,Lake View,34.1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "all rows: 14.04 per 100 sqft\nremoved: 1\ncleaned: 6.95 per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,1,3,Kaveri Nagar,41.1\n770,1,19,Kaveri Nagar,47.7\n1330,3,19,Lake View,86.4\n1460,3,13,Lake View,105.2\n1210,2,4,Mango Garden,75.8\n1010,2,22,Kaveri Nagar,68.1\n1810,4,21,Mango Garden,109.9\n610,1,14,Mango Garden,31.0\n1320,3,1,Kaveri Nagar,90.9\n1050,2,17,Mango Garden,55.3\n1810,4,8,Lake View,334.1\n570,1,18,Lake View,34.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 6.16 per 100 sqft\nremoved: 0\ncleaned: 6.16 per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,4,17,Lake View,108.0\n560,1,18,Mango Garden,25.6\n1700,4,10,Lake View,114.4\n690,1,5,Lake View,54.7\n690,1,17,Kaveri Nagar,46.9\n1350,3,0,Lake View,98.3\n1380,3,21,Station Road,65.2\n1670,3,15,Kaveri Nagar,101.7\n730,2,1,Mango Garden,45.2\n1230,2,13,Station Road,66.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 6.36 per 100 sqft\nremoved: 1\ncleaned: 6.72 per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n710,1,3,Station Road,35.3\n1770,4,16,Mango Garden,104.7\n1140,3,4,Lake View,84.5\n1700,4,3,Mango Garden,111.5\n860,2,1,Kaveri Nagar,62.4\n1960,4,2,Lake View,135.7\n980,2,23,Mango Garden,48.5\n1280,3,10,Mango Garden,82.0\n1900,4,23,Station Road,105.4\n1740,4,14,Station Road,99.7\n1750,4,7,Mango Garden,113.8\n1960,4,20,Lake View,126.7\n1820,4,13,Lake View,118.1\n1310,3,18,Lake View,200.7\n1000,3,20,Mango Garden,51.6\n650,1,22,Kaveri Nagar,34.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 12.14 per 100 sqft\nremoved: 2\ncleaned: 6.15 per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,4,22,Station Road,111.7\n930,2,7,Station Road,47.8\n1260,3,7,Mango Garden,84.8\n1160,3,8,Kaveri Nagar,75.0\n1470,3,7,Mango Garden,97.5\n1320,3,19,Station Road,69.8\n1470,3,4,Station Road,86.6\n770,1,14,Kaveri Nagar,44.6\n820,2,7,Station Road,42.4\n1550,3,10,Mango Garden,97.5\n1830,4,18,Station Road,105.0\n1880,4,2,Kaveri Nagar,327.6\n590,1,6,Station Road,34.5\n990,2,9,Kaveri Nagar,65.3\n1930,4,11,Mango Garden,295.4\n1980,4,7,Lake View,133.3\n1570,3,20,Mango Garden,86.2\n1510,3,6,Station Road,91.5\n1580,3,21,Kaveri Nagar,92.7\n950,2,2,Kaveri Nagar,73.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 18.96 per 100 sqft\nremoved: 1\ncleaned: 7.41 per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n930,1,10,Station Road,46.0\n1990,4,14,Kaveri Nagar,334.9\n1270,3,15,Mango Garden,76.6\n1080,2,21,Mango Garden,55.6\n1520,3,14,Kaveri Nagar,100.5\n1420,3,10,Kaveri Nagar,86.1\n700,1,21,Station Road,27.6\n1170,2,20,Station Road,59.2\n640,1,17,Lake View,40.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "all rows: 7.05 per 100 sqft\nremoved: 0\ncleaned: 7.05 per 100 sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n920,2,22,Kaveri Nagar,49.9\n1610,4,0,Mango Garden,105.7\n660,2,25,Mango Garden,34.6\n1900,4,11,Mango Garden,117.7\n1310,2,15,Mango Garden,76.5\n1670,3,17,Station Road,90.4\n1050,2,9,Lake View,70.6\n1150,2,16,Kaveri Nagar,62.5\n1520,3,3,Station Road,95.5\n1840,3,21,Lake View,115.7\n1690,3,18,Lake View,107.4\n1770,4,1,Lake View,129.2\n1760,3,0,Station Road,104.3\n1600,3,4,Kaveri Nagar,113.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A wrongly typed price drags the line towards itself. The IQR rule finds it and the line fitted without it is the honest one: all rows: 14.04 per 100 sqft, removed: 1, cleaned: 6.95 per 100 sqft."
+    },
+    {
+     "test": 1,
+     "why": "A wrongly typed price drags the line towards itself. The IQR rule finds it and the line fitted without it is the honest one: all rows: 6.16 per 100 sqft, removed: 0, cleaned: 6.16 per 100 sqft."
+    },
+    {
+     "test": 2,
+     "why": "A wrongly typed price drags the line towards itself. The IQR rule finds it and the line fitted without it is the honest one: all rows: 6.36 per 100 sqft, removed: 1, cleaned: 6.72 per 100 sqft."
+    }
+   ],
+   "hints": {
+    "idea": "The line of best fit tries to stay close to every dot, so one very wrong price can tilt it. Clean first (2.3), then fit.",
+    "approach": "Fit once on all rows. Work out q1, q3 and iqr on price_lakh, make a boolean mask for the rows inside the fences, fit a second model on flats[mask].",
+    "outline": "slope_all = ...; q1 = flats[\"price_lakh\"].quantile(0.25); q3 = ...; iqr = q3 - q1; mask = flats[\"price_lakh\"].between(q1 - 1.5 * iqr, q3 + 1.5 * iqr); clean = flats[mask]; removed = len(flats) - len(clean); slope_clean = ..."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit LinearRegression on all rows and keep coef_[0] * 100.",
+     "Work out q1, q3 and iqr of price_lakh.",
+     "Keep the rows with q1 - 1.5 * iqr <= price <= q3 + 1.5 * iqr (between does this).",
+     "Fit a new model on the kept rows.",
+     "Print the first slope, how many rows were removed, and the second slope."
+    ],
+    "why": "A line pays attention to every dot, and a price that is far off pulls hard. Comparing the slope before and after cleaning shows how much one bad row can change a model. O(n log n) for the quantiles."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\n\ndef slope(rows):\n    model = LinearRegression()\n    model.fit(rows[[\"area_sqft\"]], rows[\"price_lakh\"])\n    return model.coef_[0] * 100\n\nq1 = flats[\"price_lakh\"].quantile(0.25)\nq3 = flats[\"price_lakh\"].quantile(0.75)\niqr = q3 - q1\nmask = flats[\"price_lakh\"].between(q1 - 1.5 * iqr, q3 + 1.5 * iqr)\nclean = flats[mask]\nprint(f\"all rows: {slope(flats):.2f} per 100 sqft\")\nprint(\"removed:\", len(flats) - len(clean))\nprint(f\"cleaned: {slope(clean):.2f} per 100 sqft\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nflats = pd.read_csv(\"flats.csv\")\n\ndef slope(rows):\n    model = LinearRegression()\n    model.fit(rows[[\"area_sqft\"]], rows[\"price_lakh\"])\n    return model.coef_[0] * 100\n\nclean = flats  # remove the price outliers with the IQR rule\nprint(f\"all rows: {slope(flats):.2f} per 100 sqft\")\nprint(\"removed:\", len(flats) - len(clean))\nprint(f\"cleaned: {slope(clean):.2f} per 100 sqft\")\n"
+   },
+   "mistake": {
+    "text": "Working out the IQR fences on area_sqft.",
+    "why": "The wrong values are in the price, so the fences come from price_lakh. The areas are all normal."
+   }
+  },
+  {
+   "id": "ml-3-1-q11",
+   "display": "Assignment 3.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Your first price model",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some prices are missing.\nDrop the rows with a missing price_lakh (lesson 2.2). Split X = flats[[\"area_sqft\"]] and y = price_lakh with train_test_split(X, y, test_size=0.25, random_state=42). Fit LinearRegression on the training rows. Print per 100 sqft: <coef_[0] * 100> and intercept: <intercept_>. Then predict the test rows and, sorted by area from small to large, print one line per test flat: <area> sqft: predicted <price> real <price>. Every number with exactly 2 decimals except the area (a whole number).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n980,2,25,Station Road,41.8\n1260,3,21,Mango Garden,71.4\n1490,3,14,Mango Garden,91.1\n1940,4,25,Kaveri Nagar,118.3\n1840,4,20,Kaveri Nagar,\n680,1,11,Lake View,\n1720,4,13,Station Road,96.6\n1020,2,0,Station Road,60.0\n1010,2,0,Mango Garden,72.2\n580,1,18,Lake View,29.2\n1320,4,20,Mango Garden,82.0\n1780,4,11,Lake View,129.6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "per 100 sqft: 7.00\nintercept: -12.29\n1020 sqft: predicted 59.09 real 60.00\n1260 sqft: predicted 75.89 real 71.40\n1320 sqft: predicted 80.09 real 82.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n980,2,25,Station Road,41.8\n1260,3,21,Mango Garden,71.4\n1490,3,14,Mango Garden,91.1\n1940,4,25,Kaveri Nagar,118.3\n1840,4,20,Kaveri Nagar,\n680,1,11,Lake View,\n1720,4,13,Station Road,96.6\n1020,2,0,Station Road,60.0\n1010,2,0,Mango Garden,72.2\n580,1,18,Lake View,29.2\n1320,4,20,Mango Garden,82.0\n1780,4,11,Lake View,129.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 6.43\nintercept: -5.29\n720 sqft: predicted 41.01 real 45.20\n1190 sqft: predicted 71.24 real 55.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,2,9,Lake View,55.3\n1740,4,8,Lake View,\n1190,3,24,Station Road,55.3\n930,2,20,Station Road,46.8\n1050,2,17,Kaveri Nagar,64.5\n1270,3,24,Station Road,67.9\n720,1,12,Lake View,45.2\n1610,3,14,Kaveri Nagar,101.9\n1340,3,4,Station Road,83.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 6.17\nintercept: 1.91\n610 sqft: predicted 39.56 real 30.20\n1010 sqft: predicted 64.24 real 56.20\n1160 sqft: predicted 73.50 real 60.70\n1900 sqft: predicted 119.17 real 122.70",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1010,2,20,Station Road,56.2\n670,1,1,Station Road,40.7\n1850,4,11,Station Road,108.4\n1840,3,19,Mango Garden,105.5\n1780,4,7,Lake View,119.6\n770,1,18,Lake View,49.9\n1630,3,10,Mango Garden,100.3\n1780,3,20,Station Road,99.0\n1390,3,12,Kaveri Nagar,89.8\n1900,4,7,Mango Garden,122.7\n1750,4,5,Kaveri Nagar,125.9\n950,2,17,Kaveri Nagar,\n610,1,15,Mango Garden,30.2\n1870,4,24,Mango Garden,\n570,2,10,Lake View,\n1850,4,22,Lake View,116.1\n1160,1,19,Station Road,60.7\n1750,4,10,Kaveri Nagar,118.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 7.56\nintercept: -16.56\n1140 sqft: predicted 69.62 real 69.60\n1530 sqft: predicted 99.10 real 101.00\n1630 sqft: predicted 106.66 real 108.30\n1650 sqft: predicted 108.17 real 92.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,13,Kaveri Nagar,108.3\n1450,4,5,Lake View,103.5\n630,1,16,Station Road,21.0\n1190,1,1,Kaveri Nagar,81.1\n1740,4,5,Kaveri Nagar,118.3\n800,3,12,Kaveri Nagar,55.0\n1390,3,22,Lake View,92.3\n890,2,11,Kaveri Nagar,54.3\n1240,2,22,Station Road,62.5\n1140,2,10,Kaveri Nagar,69.6\n1470,3,14,Station Road,77.7\n1530,3,4,Kaveri Nagar,101.0\n1650,3,10,Station Road,92.0\n1140,2,19,Lake View,71.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 6.19\nintercept: -4.21\n640 sqft: predicted 35.41 real 49.20\n1640 sqft: predicted 97.31 real 91.10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1330,4,10,Station Road,81.1\n640,1,7,Lake View,49.2\n850,2,10,Kaveri Nagar,\n1860,4,11,Station Road,110.0\n650,1,24,Station Road,\n910,2,10,Kaveri Nagar,59.4\n1270,3,12,Station Road,63.1\n1640,3,19,Station Road,91.1\n1010,2,0,Lake View,68.8\n600,1,24,Mango Garden,24.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "per 100 sqft: 6.87\nintercept: -8.90\n810 sqft: predicted 46.73 real 57.40\n1330 sqft: predicted 82.44 real 82.40\n1550 sqft: predicted 97.55 real 96.40\n1970 sqft: predicted 126.40 real 137.40\n2000 sqft: predicted 128.46 real 122.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1330,3,22,Kaveri Nagar,82.4\n2000,4,17,Kaveri Nagar,122.0\n670,1,22,Station Road,23.3\n1810,4,9,Station Road,111.6\n1150,2,21,Lake View,68.6\n1740,4,0,Kaveri Nagar,117.4\n1670,3,15,Lake View,110.7\n960,2,22,Station Road,\n1100,2,17,Lake View,76.9\n1550,3,24,Kaveri Nagar,96.4\n550,1,5,Mango Garden,28.1\n1560,2,4,Mango Garden,\n1580,3,19,Station Road,86.8\n1710,4,19,Mango Garden,105.8\n1670,4,14,Lake View,111.0\n1280,3,19,Mango Garden,75.7\n640,1,24,Lake View,38.7\n1970,4,9,Kaveri Nagar,137.4\n1660,4,1,Station Road,105.2\n810,1,9,Lake View,57.4\n600,2,12,Lake View,39.9\n1640,3,0,Mango Garden,104.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After dropping the missing prices the line is learned on the training flats and read off for each test flat: per 100 sqft: 7.00, intercept: -12.29, 1020 sqft: predicted 59.09 real 60.00, and so on."
+    },
+    {
+     "test": 1,
+     "why": "After dropping the missing prices the line is learned on the training flats and read off for each test flat: per 100 sqft: 6.43, intercept: -5.29, 720 sqft: predicted 41.01 real 45.20, and so on."
+    },
+    {
+     "test": 2,
+     "why": "After dropping the missing prices the line is learned on the training flats and read off for each test flat: per 100 sqft: 6.17, intercept: 1.91, 610 sqft: predicted 39.56 real 30.20, and so on."
+    }
+   ],
+   "hints": {
+    "idea": "This joins cleaning (2.2), splitting (1.4) and fitting a line (3.1): the whole first model.",
+    "approach": "flats = flats.dropna(subset=[\"price_lakh\"]). Split once. Fit on X_train, y_train. For the test rows, make a small DataFrame with area, predicted and real, sort it by area and print.",
+    "outline": "dropna; split; model.fit(X_train, y_train); out = X_test.copy(); out[\"pred\"] = model.predict(X_test); out[\"real\"] = y_test; for _, r in out.sort_values(\"area_sqft\").iterrows(): print(...)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and drop the rows with a missing price_lakh.",
+     "Make X (double brackets) and y and split with test_size=0.25 and random_state=42.",
+     "Fit LinearRegression on the training rows and print the slope per 100 sqft and the intercept.",
+     "Predict the test rows; put area, predicted and real price side by side.",
+     "Sort by area and print each test flat with 2 decimals."
+    ],
+    "why": "This is the full shape of every model you will build: clean, split, fit, predict, and look at the predictions next to the truth. Fitting is O(n), sorting the test rows O(m log m)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\nflats = flats.dropna(subset=[\"price_lakh\"])\nX = flats[[\"area_sqft\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nmodel = LinearRegression()\nmodel.fit(X_train, y_train)\nprint(f\"per 100 sqft: {model.coef_[0] * 100:.2f}\")\nprint(f\"intercept: {model.intercept_:.2f}\")\nout = X_test.copy()\nout[\"pred\"] = model.predict(X_test)\nout[\"real\"] = y_test\nfor _, r in out.sort_values(\"area_sqft\").iterrows():\n    print(f\"{int(r['area_sqft'])} sqft: predicted {r['pred']:.2f} real {r['real']:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\nfrom sklearn.model_selection import train_test_split\n\nflats = pd.read_csv(\"flats.csv\")\n# drop missing prices, split, fit, then print the line and the test flats\n"
+   },
+   "mistake": {
+    "text": "Splitting before dropping the missing prices.",
+    "why": "LinearRegression cannot learn from a missing y and stops with an error. Clean first, then split."
+   }
+  }
+ ]
+}
