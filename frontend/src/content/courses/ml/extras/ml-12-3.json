@@ -1,0 +1,97 @@
+{
+ "lesson": "ml-12-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "resample(table, replace=True, n_samples=n, random_state=0) draws n rows with replacement (sklearn.utils).",
+   "table.sample(n=n, random_state=0) draws n rows without replacement.",
+   "SMOTE point: a + u * (b - a), b a near rare neighbour of a, u between 0 and 1.",
+   "Resample after the split, training rows only; in CV, inside each fold.",
+   "Expect recall up, precision down; AUC barely moves."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.utils import resample\n\nok_parts = parts[parts[\"faulty\"] == 0]\nbad_parts = parts[parts[\"faulty\"] == 1]\nmore_bad = resample(bad_parts, replace=True, n_samples=len(ok_parts), random_state=7)\nfactory_train = pd.concat([ok_parts, more_bad])\n",
+    "note": "Random oversampling of a rare class."
+   },
+   {
+    "code": "fewer_ok = ok_parts.sample(n=len(bad_parts), random_state=7)\nfactory_train = pd.concat([fewer_ok, bad_parts])\n",
+    "note": "Random undersampling of the common class."
+   },
+   {
+    "code": "# imbalanced-learn (not in the browser): code to read\n# from imblearn.over_sampling import SMOTE\n# X_new, y_new = SMOTE(k_neighbors=5, random_state=7).fit_resample(X_fit, y_fit)\n",
+    "note": "SMOTE in one call, on the training rows only."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Resampling the whole table before the split.",
+    "fix": "Split first; copies of one rare row must never sit in both training and test rows."
+   },
+   {
+    "mistake": "Oversampling once and then cross-validating.",
+    "fix": "Resample inside each fold, on its training part only."
+   },
+   {
+    "mistake": "Judging resampling by accuracy.",
+    "fix": "Use recall, precision and F1 on untouched rows with the real class share."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In resample(rare, replace=True, n_samples=500, random_state=0), what does replace=True allow?",
+   "options": [
+    "Drawing the same row more than once",
+    "Replacing the rare rows with new ones",
+    "Dropping common rows",
+    "Changing the labels"
+   ],
+   "answer": 0,
+   "explain": "With replacement a row can be drawn many times, which is how a small class grows to 500 rows."
+  },
+  {
+   "q": "Which rows should be resampled?",
+   "options": [
+    "All rows, before the split",
+    "The test rows",
+    "Only the training rows (the training part of each fold in CV)",
+    "The validation rows"
+   ],
+   "answer": 2,
+   "explain": "Validation and test rows must keep the real class share, and copies must not appear on both sides."
+  },
+  {
+   "q": "SMOTE takes a rare row a = (2, 10), a neighbour b = (4, 14) and u = 0.25. What is the new row?",
+   "options": [
+    "(2.5, 11)",
+    "(3, 12)",
+    "(6, 24)",
+    "(4, 14)"
+   ],
+   "answer": 0,
+   "explain": "a + u * (b - a) = (2 + 0.25 * 2, 10 + 0.25 * 4) = (2.5, 11)."
+  },
+  {
+   "q": "After oversampling the training rows, what usually happens on the test rows?",
+   "options": [
+    "Recall and precision both rise",
+    "Recall rises and precision falls",
+    "Nothing changes",
+    "AUC doubles"
+   ],
+   "answer": 1,
+   "explain": "The model says 'rare class' more often: it catches more but raises more false alarms. AUC barely moves."
+  },
+  {
+   "q": "What is a downside of random undersampling?",
+   "options": [
+    "It copies rare rows many times",
+    "It throws away real rows of the common class",
+    "It changes the test rows",
+    "It needs imbalanced-learn"
+   ],
+   "answer": 1,
+   "explain": "Undersampling keeps only a sample of the common class, so information in the dropped rows is lost."
+  }
+ ]
+}

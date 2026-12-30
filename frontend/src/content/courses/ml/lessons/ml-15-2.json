@@ -1,0 +1,688 @@
+{
+ "id": "ml-15-2",
+ "course": "ml",
+ "chapter": 15,
+ "n": 2,
+ "title": "Market basket analysis",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a one-hot basket table, works out support, confidence and lift by hand, runs apriori with itertools.combinations, and reads and filters association rules.",
+ "words": [
+  {
+   "te": "బుట్ట",
+   "en": "basket",
+   "meaning": "One bill or one record: the set of items in it, one row of a 0/1 basket table."
+  },
+  {
+   "te": "మద్దతు",
+   "en": "support",
+   "meaning": "The share of baskets that hold an item or a set of items: the mean of its 0/1 column."
+  },
+  {
+   "te": "నమ్మకం",
+   "en": "confidence",
+   "meaning": "For the rule if A then B: support of A and B together / support of A. Of the baskets with A, the share that also have B."
+  },
+  {
+   "te": "పెరుగుదల నిష్పత్తి",
+   "en": "lift",
+   "meaning": "Confidence / support of B. 1 = no link, above 1 = together more than chance, below 1 = avoid each other."
+  },
+  {
+   "te": "సంఘ నియమం",
+   "en": "association rule",
+   "meaning": "A rule if left side then right side, such as if tea then sugar, with its support, confidence and lift."
+  },
+  {
+   "te": "తరచు వచ్చే సమితి",
+   "en": "frequent itemset",
+   "meaning": "A set of items whose support is at least min_support; apriori grows them one size at a time."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Twelve bills at Godavari Stores",
+   "text": "Meena wants to know which things her customers buy together, to place them side by side and make combo offers. Each bill is a బుట్ట (basket): one row per bill, one 0/1 column per item (1 = the item is on the bill). This one-hot table is where market basket analysis starts. The మద్దతు (support) of an item is the share of baskets that have it: the mean of its 0/1 column. Milk is on 83 percent of the bills, dal on only a quarter. Line by line: the DataFrame is the basket table, baskets.mean() gives every item's support at once, and sort_values puts the most common first.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "baskets = pd.DataFrame({",
+    "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+    "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+    "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+    "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+    "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+    "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+    "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+    "})",
+    "print(\"bills:\", len(baskets))",
+    "print(baskets.mean().sort_values(ascending=False).round(2).to_string())"
+   ],
+   "newLine": 2,
+   "answer": [
+    "bills: 12",
+    "milk     0.83",
+    "bread    0.50",
+    "tea      0.42",
+    "sugar    0.33",
+    "rice     0.33",
+    "curd     0.33",
+    "dal      0.25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "baskets = pd.DataFrame({",
+        "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+        "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+        "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+        "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+        "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+        "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+        "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+        "})",
+        "print(\"bills:\", len(baskets))",
+        "print(baskets.mean().sort_values(ascending=False).round(2).to_string())"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bills: 12",
+        "milk     0.83",
+        "bread    0.50",
+        "tea      0.42",
+        "sugar    0.33",
+        "rice     0.33",
+        "curd     0.33",
+        "dal      0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Support and confidence of a rule",
+   "text": "A rule if tea then sugar reads: when tea is in the basket, sugar is too. Its support is the share of baskets with both items: (baskets[\"tea\"] & baskets[\"sugar\"]).mean(), here 4 of 12. Its నమ్మకం (confidence) is that support divided by the support of the left side, tea: of the 5 bills with tea, 4 have sugar, 0.8. Confidence has a direction: the rule if sugar then tea divides by the sugar share instead, and every sugar bill has tea, 1.0. Why is this needed? A shop has thousands of items; nobody can read every bill, but these two numbers turn bills into rules a manager can act on.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "baskets = pd.DataFrame({",
+    "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+    "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+    "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+    "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+    "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+    "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+    "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+    "})",
+    "",
+    "both = (baskets[\"tea\"] & baskets[\"sugar\"]).mean()",
+    "print(\"support of tea + sugar:\", round(both, 2))",
+    "print(\"if tea then sugar, confidence:\", round(both / baskets[\"tea\"].mean(), 2))",
+    "print(\"if sugar then tea, confidence:\", round(both / baskets[\"sugar\"].mean(), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "support of tea + sugar: 0.33",
+    "if tea then sugar, confidence: 0.8",
+    "if sugar then tea, confidence: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "baskets = pd.DataFrame({",
+        "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+        "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+        "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+        "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+        "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+        "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+        "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+        "})",
+        "",
+        "both = (baskets[\"tea\"] & baskets[\"sugar\"]).mean()",
+        "print(\"support of tea + sugar:\", round(both, 2))",
+        "print(\"if tea then sugar, confidence:\", round(both / baskets[\"tea\"].mean(), 2))",
+        "print(\"if sugar then tea, confidence:\", round(both / baskets[\"sugar\"].mean(), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "support of tea + sugar: 0.33",
+        "if tea then sugar, confidence: 0.8",
+        "if sugar then tea, confidence: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Lift: more than chance?",
+   "text": "Confidence alone can fool you, because a common item turns up in many baskets anyway. పెరుగుదల నిష్పత్తి (lift) divides it out: lift = confidence / support of the right item. Lift 1 means no link; above 1 the items come together more than chance; below 1 they avoid each other. The rule if rice then dal has lift 3: dal is three times as likely when rice is there. The rule if rice then bread has lift 0: they never meet. The small function rule works out all three numbers for any pair, so the loop prints a little rules table.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "baskets = pd.DataFrame({",
+    "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+    "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+    "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+    "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+    "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+    "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+    "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+    "})",
+    "",
+    "def rule(a, b):",
+    "    both = (baskets[a] & baskets[b]).mean()",
+    "    confidence = both / baskets[a].mean()",
+    "    return both, confidence, confidence / baskets[b].mean()",
+    "",
+    "for a, b in [(\"tea\", \"sugar\"), (\"rice\", \"dal\"), (\"bread\", \"milk\"), (\"rice\", \"bread\")]:",
+    "    s, c, l = rule(a, b)",
+    "    print(\"if\", a, \"then\", b, \"support\", round(s, 2), \"confidence\", round(c, 2), \"lift\", round(l, 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "if tea then sugar support 0.33 confidence 0.8 lift 2.4",
+    "if rice then dal support 0.25 confidence 0.75 lift 3.0",
+    "if bread then milk support 0.5 confidence 1.0 lift 1.2",
+    "if rice then bread support 0.0 confidence 0.0 lift 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "baskets = pd.DataFrame({",
+        "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+        "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+        "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+        "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+        "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+        "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+        "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+        "})",
+        "",
+        "def rule(a, b):",
+        "    both = (baskets[a] & baskets[b]).mean()",
+        "    confidence = both / baskets[a].mean()",
+        "    return both, confidence, confidence / baskets[b].mean()",
+        "",
+        "for a, b in [(\"tea\", \"sugar\"), (\"rice\", \"dal\"), (\"bread\", \"milk\"), (\"rice\", \"bread\")]:",
+        "    s, c, l = rule(a, b)",
+        "    print(\"if\", a, \"then\", b, \"support\", round(s, 2), \"confidence\", round(c, 2), \"lift\", round(l, 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "if tea then sugar support 0.33 confidence 0.8 lift 2.4",
+        "if rice then dal support 0.25 confidence 0.75 lift 3.0",
+        "if bread then milk support 0.5 confidence 1.0 lift 1.2",
+        "if rice then bread support 0.0 confidence 0.0 lift 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Apriori: count only what can be frequent",
+   "text": "With 5,000 items there are 12.5 million pairs. Apriori cuts the work with one fact: a set can only be frequent if every part of it is. So keep the items whose support passes a minimum (min_support), build pairs only from them with itertools.combinations, and count those. Triples come only from frequent pairs, and so on. Here the cut is 0.25: all 7 items pass, 21 pairs are candidates, and only 7 pairs are frequent; any triple must be built from those 7. Line by line: support is every item's share, frequent keeps the names that pass, combinations makes the pairs, and the loop keeps those whose support passes too.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from itertools import combinations",
+    "",
+    "baskets = pd.DataFrame({",
+    "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+    "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+    "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+    "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+    "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+    "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+    "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+    "})",
+    "",
+    "min_support = 0.25",
+    "support = baskets.mean()",
+    "frequent = sorted(support[support >= min_support].index)",
+    "pairs = list(combinations(frequent, 2))",
+    "print(\"frequent items:\", len(frequent), \"candidate pairs:\", len(pairs))",
+    "for a, b in pairs:",
+    "    both = (baskets[a] & baskets[b]).mean()",
+    "    if both >= min_support:",
+    "        print(\"frequent pair:\", a, \"+\", b, round(both, 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "frequent items: 7 candidate pairs: 21",
+    "frequent pair: bread + milk 0.5",
+    "frequent pair: curd + milk 0.25",
+    "frequent pair: dal + rice 0.25",
+    "frequent pair: milk + rice 0.25",
+    "frequent pair: milk + sugar 0.25",
+    "frequent pair: milk + tea 0.33",
+    "frequent pair: sugar + tea 0.33"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from itertools import combinations",
+        "",
+        "baskets = pd.DataFrame({",
+        "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+        "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+        "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+        "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+        "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+        "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+        "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+        "})",
+        "",
+        "min_support = 0.25",
+        "support = baskets.mean()",
+        "frequent = sorted(support[support >= min_support].index)",
+        "pairs = list(combinations(frequent, 2))",
+        "print(\"frequent items:\", len(frequent), \"candidate pairs:\", len(pairs))",
+        "for a, b in pairs:",
+        "    both = (baskets[a] & baskets[b]).mean()",
+        "    if both >= min_support:",
+        "        print(\"frequent pair:\", a, \"+\", b, round(both, 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "frequent items: 7 candidate pairs: 21",
+        "frequent pair: bread + milk 0.5",
+        "frequent pair: curd + milk 0.25",
+        "frequent pair: dal + rice 0.25",
+        "frequent pair: milk + rice 0.25",
+        "frequent pair: milk + sugar 0.25",
+        "frequent pair: milk + tea 0.33",
+        "frequent pair: sugar + tea 0.33"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Three out of four curd buyers take milk",
+   "text": "75 percent of the bills with curd also have milk. Should Meena put milk next to curd because of the rule if curd then milk? Read the code and guess the lift before you see it.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "baskets = pd.DataFrame({",
+    "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+    "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+    "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+    "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+    "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+    "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+    "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+    "})",
+    "",
+    "both = (baskets[\"curd\"] & baskets[\"milk\"]).mean()",
+    "confidence = both / baskets[\"curd\"].mean()",
+    "print(\"if curd then milk, confidence:\", round(confidence, 2))",
+    "print(\"milk in all bills:\", round(baskets[\"milk\"].mean(), 2))",
+    "print(\"lift:\", round(confidence / baskets[\"milk\"].mean(), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "if curd then milk, confidence: 0.75",
+    "milk in all bills: 0.83",
+    "lift: 0.9"
+   ],
+   "guess": {
+    "question": "The rule if curd then milk has confidence 0.75. What is its lift?",
+    "options": [
+     "Above 1: three in four is a strong rule",
+     "Below 1: milk is on 83 percent of all bills, more than on curd bills",
+     "Exactly 1: confidence and lift are the same thing"
+    ],
+    "answer": 1,
+    "explain": "Lift = 0.75 / 0.83 = 0.9. Milk is so common that any rule pointing at it has a high confidence. Curd buyers take milk a little less often than everyone else, so the rule is no reason to move the milk. Always check lift."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "baskets = pd.DataFrame({",
+        "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+        "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+        "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+        "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+        "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+        "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+        "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+        "})",
+        "",
+        "both = (baskets[\"curd\"] & baskets[\"milk\"]).mean()",
+        "confidence = both / baskets[\"curd\"].mean()",
+        "print(\"if curd then milk, confidence:\", round(confidence, 2))",
+        "print(\"milk in all bills:\", round(baskets[\"milk\"].mean(), 2))",
+        "print(\"lift:\", round(confidence / baskets[\"milk\"].mean(), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "baskets = pd.DataFrame({",
+        "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+        "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+        "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+        "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+        "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+        "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+        "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+        "})",
+        "",
+        "both = (baskets[\"curd\"] & baskets[\"milk\"]).mean()",
+        "confidence = both / baskets[\"curd\"].mean()",
+        "print(\"if curd then milk, confidence:\", round(confidence, 2))",
+        "print(\"milk in all bills:\", round(baskets[\"milk\"].mean(), 2))",
+        "print(\"lift:\", round(confidence / baskets[\"milk\"].mean(), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "if curd then milk, confidence: 0.75",
+        "milk in all bills: 0.83",
+        "lift: 0.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: counting packets, not baskets",
+   "text": "Shop data usually comes as a long list: one row per item scanned, with the bill number. Arjun turns it into a table with pd.crosstab(bill, item), which counts: bill 3 has 3 packets of milk. The mean of that column is 1.2, which is not a share at all, and every support, confidence and lift built on it is wrong. A basket only says whether the item is there. Fix: (counts > 0).astype(int) turns the counts into a 0/1 basket table; milk is then on 3 of 5 bills, support 0.6. (pd.crosstab is pandas: rows are the first column's values, columns the second's.)",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "bills = pd.DataFrame({",
+    "    \"bill_id\": [1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 5],",
+    "    \"item\": [\"milk\", \"milk\", \"bread\", \"milk\", \"tea\", \"milk\", \"milk\", \"milk\", \"bread\", \"tea\", \"sugar\", \"bread\"],",
+    "})",
+    "counts = pd.crosstab(bills[\"bill_id\"], bills[\"item\"])",
+    "print(counts.to_string())",
+    "print(\"wrong milk support:\", round(counts[\"milk\"].mean(), 2))",
+    "basket = (counts > 0).astype(int)",
+    "print(\"right milk support:\", round(basket[\"milk\"].mean(), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "item     bread  milk  sugar  tea",
+    "bill_id                         ",
+    "1            1     2      0    0",
+    "2            0     1      0    1",
+    "3            1     3      0    0",
+    "4            0     0      1    1",
+    "5            1     0      0    0",
+    "wrong milk support: 1.2",
+    "right milk support: 0.6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "bills = pd.DataFrame({",
+        "    \"bill_id\": [1, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 5],",
+        "    \"item\": [\"milk\", \"milk\", \"bread\", \"milk\", \"tea\", \"milk\", \"milk\", \"milk\", \"bread\", \"tea\", \"sugar\", \"bread\"],",
+        "})",
+        "counts = pd.crosstab(bills[\"bill_id\"], bills[\"item\"])",
+        "print(counts.to_string())",
+        "print(\"wrong milk support:\", round(counts[\"milk\"].mean(), 2))",
+        "basket = (counts > 0).astype(int)",
+        "print(\"right milk support:\", round(basket[\"milk\"].mean(), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "item     bread  milk  sugar  tea",
+        "bill_id                         ",
+        "1            1     2      0    0",
+        "2            0     1      0    1",
+        "3            1     3      0    0",
+        "4            0     0      1    1",
+        "5            1     0      0    0",
+        "wrong milk support: 1.2",
+        "right milk support: 0.6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Market basket analysis",
+   "text": "Market basket analysis finds items that go together: support (how common a set is), confidence (how often the rule holds) and lift (how much more than chance). సంఘ నియమం (association rule) tables like this one drive shelf plans, combo offers on food delivery apps, telecom plan bundles and patterns in churn or loan records. Apriori keeps the search small. The mlxtend library does it in two calls, code to read only (it is not in the browser): freq = apriori(baskets.astype(bool), min_support=0.25, use_colnames=True), then association_rules(freq, metric=\"lift\", min_threshold=1). In the table, the rules pointing at milk have lift below 1.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from itertools import combinations",
+    "",
+    "baskets = pd.DataFrame({",
+    "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+    "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+    "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+    "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+    "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+    "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+    "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+    "})",
+    "",
+    "min_support, min_confidence = 0.25, 0.6",
+    "support = baskets.mean()",
+    "frequent = [i for i in baskets.columns if support[i] >= min_support]",
+    "rules = []",
+    "for a, b in combinations(frequent, 2):",
+    "    both = (baskets[a] & baskets[b]).mean()",
+    "    if both < min_support:",
+    "        continue",
+    "    for x, y in [(a, b), (b, a)]:",
+    "        conf = both / support[x]",
+    "        if conf >= min_confidence:",
+    "            rules.append({\"rule\": \"if \" + x + \" then \" + y, \"support\": both, \"confidence\": conf, \"lift\": conf / support[y]})",
+    "table = pd.DataFrame(rules).sort_values(\"lift\", ascending=False)",
+    "print(table.round(2).to_string(index=False))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "              rule  support  confidence  lift",
+    "  if dal then rice     0.25        1.00  3.00",
+    "  if rice then dal     0.25        0.75  3.00",
+    " if tea then sugar     0.33        0.80  2.40",
+    " if sugar then tea     0.33        1.00  2.40",
+    "if bread then milk     0.50        1.00  1.20",
+    "if milk then bread     0.50        0.60  1.20",
+    "  if tea then milk     0.33        0.80  0.96",
+    " if curd then milk     0.25        0.75  0.90",
+    "if sugar then milk     0.25        0.75  0.90",
+    " if rice then milk     0.25        0.75  0.90"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from itertools import combinations",
+        "",
+        "baskets = pd.DataFrame({",
+        "    \"milk\":  [1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1],",
+        "    \"bread\": [1, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 0],",
+        "    \"tea\":   [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 1],",
+        "    \"sugar\": [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1],",
+        "    \"rice\":  [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1],",
+        "    \"dal\":   [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],",
+        "    \"curd\":  [0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1],",
+        "})",
+        "",
+        "min_support, min_confidence = 0.25, 0.6",
+        "support = baskets.mean()",
+        "frequent = [i for i in baskets.columns if support[i] >= min_support]",
+        "rules = []",
+        "for a, b in combinations(frequent, 2):",
+        "    both = (baskets[a] & baskets[b]).mean()",
+        "    if both < min_support:",
+        "        continue",
+        "    for x, y in [(a, b), (b, a)]:",
+        "        conf = both / support[x]",
+        "        if conf >= min_confidence:",
+        "            rules.append({\"rule\": \"if \" + x + \" then \" + y, \"support\": both, \"confidence\": conf, \"lift\": conf / support[y]})",
+        "table = pd.DataFrame(rules).sort_values(\"lift\", ascending=False)",
+        "print(table.round(2).to_string(index=False))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "              rule  support  confidence  lift",
+        "  if dal then rice     0.25        1.00  3.00",
+        "  if rice then dal     0.25        0.75  3.00",
+        " if tea then sugar     0.33        0.80  2.40",
+        " if sugar then tea     0.33        1.00  2.40",
+        "if bread then milk     0.50        1.00  1.20",
+        "if milk then bread     0.50        0.60  1.20",
+        "  if tea then milk     0.33        0.80  0.96",
+        " if curd then milk     0.25        0.75  0.90",
+        "if sugar then milk     0.25        0.75  0.90",
+        " if rice then milk     0.25        0.75  0.90"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Start from a basket table: one row per basket, one 0/1 column per item (counts > 0, astype(int)).",
+  "Support = share of baskets with the set; confidence(if A then B) = support(A and B) / support(A); it has a direction.",
+  "Lift = confidence / support(B): 1 no link, above 1 together more than chance, below 1 apart. Rules that point at a very common item fool confidence, not lift.",
+  "Apriori: a set is frequent only if all its parts are, so build pairs from frequent items and triples from frequent pairs (itertools.combinations).",
+  "Keep rules that pass min_support, min_confidence and lift above 1; mlxtend's apriori and association_rules do it in two calls (not in the browser)."
+ ],
+ "recap": [
+  "Market basket analysis finds what goes together, in bills, messages or customer records.",
+  "Support says how common, confidence how reliable, lift how much more than chance.",
+  "Apriori keeps the search small by building bigger sets only from frequent smaller ones."
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-13-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Segmentation = clustering for a decision: groups that behave alike, each with its own action.",
+   "Features: behaviour columns only. Pipeline: StandardScaler, then KMeans(n_clusters, n_init=10, random_state=0).",
+   "k: highest silhouette (13.2), then check the sizes. Profile: groupby means and sizes in raw units.",
+   "Centres in real units: named_steps[\"scale\"].inverse_transform(named_steps[\"kmeans\"].cluster_centers_).",
+   "New rows: a DataFrame with the same columns, then predict with the fitted Pipeline."
+  ],
+  "syntax": [
+   {
+    "code": "seg_model = Pipeline([(\"sc\", StandardScaler()), (\"km\", KMeans(n_clusters=3, n_init=10, random_state=0))])\nshoppers[\"group\"] = seg_model.fit_predict(shoppers[features])\n",
+    "note": "Scale and cluster in one step; the group number is stored next to each row."
+   },
+   {
+    "code": "summary = shoppers.groupby(\"group\")[features].mean().round(1)\nsummary[\"members\"] = shoppers[\"group\"].value_counts()\n",
+    "note": "A profile per group in the original units, with its size."
+   },
+   {
+    "code": "mid = seg_model.named_steps[\"sc\"].inverse_transform(seg_model.named_steps[\"km\"].cluster_centers_)\n",
+    "note": "Group centres back in real units: the same as the group means."
+   },
+   {
+    "code": "walk_in = pd.DataFrame([[31, 9.0, 60, 8]], columns=features)\nprint(seg_model.predict(walk_in)[0])\n",
+    "note": "A new row goes through the same scaler and gets the nearest centre."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing rules on segment numbers (segment 1 gets the offer).",
+    "fix": "Numbers change when you refit; name each segment from its profile and keep one fitted Pipeline."
+   },
+   {
+    "mistake": "Reading the segments from scaled numbers or raw cluster_centers_.",
+    "fix": "Profile the raw columns, or inverse_transform the centres."
+   },
+   {
+    "mistake": "Refitting the Pipeline on new customers to assign them.",
+    "fix": "Predict with the Pipeline fitted on the shop's customers, so the segment numbers keep their meaning."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which columns should a shop use to segment its customers?",
+   "options": [
+    "All columns including customer_id",
+    "Behaviour and profile columns such as age, income, spend and visits",
+    "Only customer_id, because it is unique"
+   ],
+   "answer": 1,
+   "explain": "Segments should group customers by what they are and do. An ID is just a card number; using it splits customers by when they joined."
+  },
+  {
+   "q": "KMeans gives centres like [-1.1, -1.0, 0.9, 1.4]. How do you read them in years, lakh, score and visits?",
+   "options": [
+    "Multiply by 100",
+    "They are already in real units",
+    "Use the scaler's inverse_transform on the centres",
+    "Fit a new scaler on the centres"
+   ],
+   "answer": 2,
+   "explain": "The centres live in the scaled space. The fitted scaler's inverse_transform multiplies by each column's standard deviation and adds its mean."
+  },
+  {
+   "q": "The silhouette scores are k=2: 0.45, k=3: 0.58, k=4: 0.55, k=5: 0.49. Which k does the routine pick?",
+   "options": [
+    "2",
+    "5, the most segments",
+    "3",
+    "4"
+   ],
+   "answer": 2,
+   "explain": "The highest silhouette is 0.58 at k = 3. A manager might still look at k = 4 (close score) if it is easier to act on."
+  },
+  {
+   "q": "A new customer joins. How do you give them a segment?",
+   "options": [
+    "Refit the Pipeline on all customers plus the new one",
+    "Make a one-row DataFrame with the same columns and call predict on the fitted Pipeline",
+    "Scale the new row with a fresh StandardScaler and call KMeans",
+    "Wait until there are enough new customers for their own segment"
+   ],
+   "answer": 1,
+   "explain": "The fitted Pipeline scales the row with the shop's means and standard deviations and returns the nearest existing centre, so segment numbers keep their meaning."
+  },
+  {
+   "q": "Why set odd customers aside with DBSCAN before KMeans?",
+   "options": [
+    "KMeans must put every customer somewhere, so odd ones pull centres and blur the profiles",
+    "DBSCAN makes KMeans faster",
+    "KMeans cannot run with more than 50 rows"
+   ],
+   "answer": 0,
+   "explain": "Every point counts in a KMeans centre. A few far-away customers can drag a centre and change a profile; DBSCAN finds them so a person can check them separately."
+  }
+ ]
+}

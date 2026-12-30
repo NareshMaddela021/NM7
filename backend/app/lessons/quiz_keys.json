@@ -7943,6 +7943,116 @@
         "answer": 3,
         "why": "abs(d.mean()) = 0.018 is below d.std() = 0.029, so the gap is within fold luck: a tie. On a tie keep the simpler model, cheaper to run and easier to explain. Winning most folds by tiny margins does not make the forest better."
       }
+    ],
+    "ml-q12": [
+      {
+        "answer": 1,
+        "why": "6 / 4 = 1.5, and 1.5 > 1 is True, which astype(int) turns into 1. 0.67 divides the other way round (income over loan). A ratio often says more than the two columns alone: a 6 lakh loan is small for a big earner and heavy for a small one."
+      },
+      {
+        "answer": 1,
+        "why": "The feature is built from the label, so an average that includes a row's own label or test labels leaks the answer and makes scores too hopeful. Learn the averages on the training rows (inside each fold in CV) and only apply them to the other rows."
+      },
+      {
+        "answer": 0,
+        "why": "k = 2 keeps the two biggest scores: 40.2 and 12.5. Choosing columns uses the labels, so it must learn from the training rows only; as a Pipeline step it is refitted inside every fold. Selecting on all rows first leaks the test labels into the choice."
+      },
+      {
+        "answer": 3,
+        "why": "b - a = [2, -4]; a quarter of it is [0.5, -1.0]; added to a this gives [2.5, 9.0], a point on the line from a to b. [3.0, 8.0] is the midpoint (u = 0.5). Like any resampling, SMOTE is used on the training rows only."
+      },
+      {
+        "answer": 2,
+        "why": "ln(5 / 2) + 1 = 0.92 + 1 = 1.92, as idf_ shows. now is in 2 messages and gets ln(5 / 3) + 1 = 1.51: the rarer the word, the bigger its weight. 1.00 is the smallest idf, for a word in every message."
+      }
+    ],
+    "ml-q13": [
+      {
+        "answer": 0,
+        "why": "Assign: 1 and 3 are nearer 2; 8, 12 and 13 are nearer 10. Update: each centre moves to the mean of its points, (1 + 3) / 2 = 2 and (8 + 12 + 13) / 3 = 11. KMeans repeats the two steps until no point changes group."
+      },
+      {
+        "answer": 1,
+        "why": "(2.0 - 0.5) / 2.0 = 0.75: close to its own group and far from the next, so well placed. A value near 0 sits on the border between two groups, and a negative value means it is closer to another group."
+      },
+      {
+        "answer": 3,
+        "why": "Complete linkage uses the biggest distance between a member of one group and a member of the other: 9 - 1 = 8. Single linkage would use the smallest, 5 - 2 = 3, and average linkage the mean of all four, 5.5."
+      },
+      {
+        "answer": 2,
+        "why": "1.9 has only 2 neighbours within 1.0 (itself and 1.0), too few to be core, but 1.0 is a core point (0, 0.5, 1.0 and 1.9), so 1.9 joins its cluster as a border point. 5 has no neighbour but itself: noise, label -1."
+      },
+      {
+        "answer": 1,
+        "why": "Segment numbers are only names; a refit on new data can give the same group another number. Name each segment from its means (against the overall means) and write the rule on the names. That is also why results are printed sorted by a mean or size, never by number."
+      }
+    ],
+    "ml-q14": [
+      {
+        "answer": 0,
+        "why": "9 weights and an intercept are 10 numbers for 10 rows, enough to pass through every point, so the training error is 0 even though the columns are noise. That is the danger of too many features for too few rows; the test error would be large."
+      },
+      {
+        "answer": 1,
+        "why": "After scaling, the two columns are the same line, so PC1 points along the diagonal with equal weights; a component has length 1, so each weight is 1 / sqrt(2) = 0.71. PC1 then holds all of the variance (ratio 1.00) and PC2 none."
+      },
+      {
+        "answer": 3,
+        "why": "np.cumsum gives 0.55, 0.80, 0.92, 1.00; the first total at or above 0.90 is at k = 3. With k = 2 you keep 0.80 and lose 0.20, the share the rebuild cannot get back."
+      },
+      {
+        "answer": 3,
+        "why": "Two eigenvalues are above 1 (2.1 and 1.3). On standardised data each column has variance 1, so a component above 1 holds more than one column's worth of information; the others hold less than a single column."
+      },
+      {
+        "answer": 1,
+        "why": "TSNE only has fit_transform: a new customer means a new map. PCA keeps its components_, so transform places new rows and the axes can be named from the weights. t-SNE is good for seeing small groups in a sample, with random_state fixed."
+      }
+    ],
+    "ml-q15": [
+      {
+        "answer": 1,
+        "why": "z = (85 - 50) / 10 = 3.5, more than 3 standard deviations from the mean, so it is flagged. A payment of 70 has z = 2 and passes. Several wild values together inflate the standard deviation and can hide each other, which is why IQR fences are more robust."
+      },
+      {
+        "answer": 0,
+        "why": "IQR = 30 - 20 = 10; the fences are 20 - 1.5 x 10 = 5 and 30 + 1.5 x 10 = 45. The quartiles barely move when a few wild values are added, so the fences stay put."
+      },
+      {
+        "answer": 1,
+        "why": "fit_predict gives -1 for an anomaly and 1 for a normal row, and contamination = 0.05 sets the cut so that 5 percent, 10 of 200, are flagged. contamination is your guess of the odd share; score_samples gives the scores themselves."
+      },
+      {
+        "answer": 3,
+        "why": "confidence = support of both / support of the left side = 0.20 / 0.25 = 0.80: 4 of every 5 sugar bills have tea. 0.50 is the other direction, if tea then sugar (20 / 40), and 2.00 is the lift, the same both ways: 0.20 / (0.40 x 0.25)."
+      },
+      {
+        "answer": 0,
+        "why": "A pair is never more common than either of its items, so pairs with a rare item cannot pass and are skipped. Only the 3 frequent items are paired: 3 x 2 / 2 = 3 pairs instead of 5 x 4 / 2 = 10."
+      }
+    ],
+    "ml-q16": [
+      {
+        "answer": 0,
+        "why": "diff(12) subtracts the value 12 rows (months) earlier: 34.6 - 32.3 = 2.3. Comparing January with January removes the seasonal pattern and leaves the yearly growth; diff() compares with December, which is a different season."
+      },
+      {
+        "answer": 2,
+        "why": "The three test blocks are the last 18 months, 6 each, in time order. The first fold tests months 31 to 36 and trains on everything before them: 30 months. Each later fold trains on more months, never on the future."
+      },
+      {
+        "answer": 1,
+        "why": "A forecast only ever knows the past. Shuffling puts months from both sides of a test month into training, so the model fills gaps instead of forecasting. Split by time: train on earlier months, test on later ones."
+      },
+      {
+        "answer": 3,
+        "why": "d_next = 0.5 + 0.6 x 2.0 = 1.7, the forecast change. Undo the difference: 30.0 + 1.7 = 31.7 lakh. Forecasting on differences and then adding them back is the I in ARIMA."
+      },
+      {
+        "answer": 2,
+        "why": "rolling(3).mean() on row t includes y_t itself, the answer. Shift first: sales.shift(1).rolling(3).mean() uses only past months. Lags and calendar features such as festival are known before the month starts, so they are safe."
+      }
     ]
   }
 }

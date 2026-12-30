@@ -1,0 +1,544 @@
+{
+ "id": "ml-13-2",
+ "course": "ml",
+ "chapter": 13,
+ "n": 2,
+ "title": "Choosing k",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student chooses the number of k-means groups with the elbow (inertia savings, a written rule), the silhouette (by hand and with silhouette_score / silhouette_samples) and a size check, and checks the choice on held-out customers.",
+ "words": [
+  {
+   "te": "మోచేతి పద్ధతి",
+   "en": "elbow method",
+   "meaning": "Plot inertia for k = 1, 2, 3, ...; choose the k where the curve bends and extra groups stop saving much."
+  },
+  {
+   "te": "తగ్గుదల",
+   "en": "saving",
+   "meaning": "How much the inertia falls when one more group is added: inertia at k - 1 minus inertia at k."
+  },
+  {
+   "te": "సిల్హౌట్ విలువ",
+   "en": "silhouette score",
+   "meaning": "(b - a) / max(a, b) per row, averaged: near 1 clear groups, near 0 rows on borders."
+  },
+  {
+   "te": "సొంత గుంపు దూరం",
+   "en": "a (own group distance)",
+   "meaning": "A row's mean distance to the other rows of its own group."
+  },
+  {
+   "te": "పక్క గుంపు దూరం",
+   "en": "b (nearest group distance)",
+   "meaning": "A row's mean distance to the rows of the nearest other group."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Inertia always falls",
+   "text": "K-means needs k before it starts, but nobody tells you how many groups the customers form. Could you try every k and keep the lowest inertia? No: inertia always falls when k grows, because more centres can sit closer to the rows. The program fits k = 1 to 6 on 60 customers that really form 3 clouds. The inertia keeps falling after 3, it just falls slowly. Choosing k is needed in every clustering job: how many customer groups a shop runs, how many delivery zones a city gets.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import KMeans",
+    "",
+    "# 60 made-up scaled customers in 3 clouds",
+    "r = np.random.RandomState(0)",
+    "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+    "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+    "for k in range(1, 7):",
+    "    m = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)",
+    "    print(\"k =\", k, \"inertia =\", round(m.inertia_, 1))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "k = 1 inertia = 270.5",
+    "k = 2 inertia = 111.0",
+    "k = 3 inertia = 17.6",
+    "k = 4 inertia = 14.7",
+    "k = 5 inertia = 12.3",
+    "k = 6 inertia = 10.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import KMeans",
+        "",
+        "# 60 made-up scaled customers in 3 clouds",
+        "r = np.random.RandomState(0)",
+        "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+        "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+        "for k in range(1, 7):",
+        "    m = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)",
+        "    print(\"k =\", k, \"inertia =\", round(m.inertia_, 1))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 1 inertia = 270.5",
+        "k = 2 inertia = 111.0",
+        "k = 3 inertia = 17.6",
+        "k = 4 inertia = 14.7",
+        "k = 5 inertia = 12.3",
+        "k = 6 inertia = 10.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 1: the elbow",
+   "text": "Line by line: inertia is a dict of k to inertia_. saving is how much the inertia falls when one more group is added: inertia[k - 1] - inertia[k]. Going from 1 to 2 and from 2 to 3 saves a lot, because real clouds are being separated. From 3 to 4 the saving is tiny: the fourth group only cuts a real cloud in two. Plotted, the curve bends like an elbow at k = 3. That bend is the elbow method's answer.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import KMeans",
+    "",
+    "# 60 made-up scaled customers in 3 clouds",
+    "r = np.random.RandomState(0)",
+    "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+    "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+    "inertia = {k: KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).inertia_ for k in range(1, 7)}",
+    "for k in range(2, 7):",
+    "    saving = inertia[k - 1] - inertia[k]",
+    "    print(\"k =\", k, \"saves\", round(saving, 1), \"=\", round(100 * saving / inertia[1]), \"percent of all the spread\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "k = 2 saves 159.5 = 59 percent of all the spread",
+    "k = 3 saves 93.4 = 35 percent of all the spread",
+    "k = 4 saves 2.9 = 1 percent of all the spread",
+    "k = 5 saves 2.4 = 1 percent of all the spread",
+    "k = 6 saves 1.6 = 1 percent of all the spread"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import KMeans",
+        "",
+        "# 60 made-up scaled customers in 3 clouds",
+        "r = np.random.RandomState(0)",
+        "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+        "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+        "inertia = {k: KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).inertia_ for k in range(1, 7)}",
+        "for k in range(2, 7):",
+        "    saving = inertia[k - 1] - inertia[k]",
+        "    print(\"k =\", k, \"saves\", round(saving, 1), \"=\", round(100 * saving / inertia[1]), \"percent of all the spread\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 2 saves 159.5 = 59 percent of all the spread",
+        "k = 3 saves 93.4 = 35 percent of all the spread",
+        "k = 4 saves 2.9 = 1 percent of all the spread",
+        "k = 5 saves 2.4 = 1 percent of all the spread",
+        "k = 6 saves 1.6 = 1 percent of all the spread"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The silhouette of one customer",
+   "text": "The silhouette asks each customer: am I closer to my own group than to the next one? a = mean distance to the others in my group. b = mean distance to the nearest other group. s = (b - a) / max(a, b). s near 1: clearly in the right group. Near 0: on a border. Below 0: probably in the wrong group. Line by line: d holds row 0's distances; same picks its group without itself; b is the smallest mean distance to another group. silhouette_samples gives the same number.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import KMeans",
+    "",
+    "# 60 made-up scaled customers in 3 clouds",
+    "r = np.random.RandomState(0)",
+    "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+    "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+    "from sklearn.metrics import silhouette_samples",
+    "labels = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X).labels_",
+    "d = np.sqrt(np.sum((X - X[0]) ** 2, axis=1))",
+    "same = labels == labels[0]",
+    "same[0] = False",
+    "a = d[same].mean()",
+    "b = min(d[labels == g].mean() for g in set(labels) if g != labels[0])",
+    "print(\"a =\", round(a, 3), \"b =\", round(b, 3), \"s =\", round((b - a) / max(a, b), 3))",
+    "print(\"silhouette_samples:\", round(silhouette_samples(X, labels)[0], 3))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "a = 0.721 b = 2.957 s = 0.756",
+    "silhouette_samples: 0.756"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import KMeans",
+        "",
+        "# 60 made-up scaled customers in 3 clouds",
+        "r = np.random.RandomState(0)",
+        "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+        "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+        "from sklearn.metrics import silhouette_samples",
+        "labels = KMeans(n_clusters=3, n_init=10, random_state=0).fit(X).labels_",
+        "d = np.sqrt(np.sum((X - X[0]) ** 2, axis=1))",
+        "same = labels == labels[0]",
+        "same[0] = False",
+        "a = d[same].mean()",
+        "b = min(d[labels == g].mean() for g in set(labels) if g != labels[0])",
+        "print(\"a =\", round(a, 3), \"b =\", round(b, 3), \"s =\", round((b - a) / max(a, b), 3))",
+        "print(\"silhouette_samples:\", round(silhouette_samples(X, labels)[0], 3))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "a = 0.721 b = 2.957 s = 0.756",
+        "silhouette_samples: 0.756"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 2: silhouette_score for each k",
+   "text": "silhouette_score(X, labels) is the mean silhouette over all customers. Unlike inertia it does not keep improving: with too few groups, far-apart customers share a group (a is big); with too many, a real cloud is split and its halves are close (b is small). So the score peaks at the best k, here 3. It needs at least 2 groups, so the loop starts at k = 2. Indian uses: a telecom company choosing how many plan types to design, a lending app grouping borrowers for different follow-up calls.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import KMeans",
+    "",
+    "# 60 made-up scaled customers in 3 clouds",
+    "r = np.random.RandomState(0)",
+    "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+    "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+    "from sklearn.metrics import silhouette_score",
+    "for k in range(2, 7):",
+    "    labels = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).labels_",
+    "    print(\"k =\", k, \"silhouette =\", round(silhouette_score(X, labels), 3))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "k = 2 silhouette = 0.6",
+    "k = 3 silhouette = 0.785",
+    "k = 4 silhouette = 0.651",
+    "k = 5 silhouette = 0.473",
+    "k = 6 silhouette = 0.494"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import KMeans",
+        "",
+        "# 60 made-up scaled customers in 3 clouds",
+        "r = np.random.RandomState(0)",
+        "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+        "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+        "from sklearn.metrics import silhouette_score",
+        "for k in range(2, 7):",
+        "    labels = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X).labels_",
+        "    print(\"k =\", k, \"silhouette =\", round(silhouette_score(X, labels), 3))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 2 silhouette = 0.6",
+        "k = 3 silhouette = 0.785",
+        "k = 4 silhouette = 0.651",
+        "k = 5 silhouette = 0.473",
+        "k = 6 silhouette = 0.494"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Inertia with one group per customer",
+   "text": "Meena has 5 customers and asks KMeans for 5 groups. Guess the inertia before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import KMeans",
+    "",
+    "X = np.array([[1, 2], [2, 1], [5, 5], [6, 5], [9, 1]])",
+    "m = KMeans(n_clusters=5, n_init=10, random_state=0).fit(X)",
+    "print(\"inertia:\", round(m.inertia_, 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "inertia: 0.0"
+   ],
+   "guess": {
+    "question": "What is the inertia with k = 5 on 5 customers?",
+    "options": [
+     "The same as with k = 1",
+     "0: every customer is its own centre",
+     "It stops with an error"
+    ],
+    "answer": 1,
+    "explain": "Each customer sits exactly on its own centre, so every distance is 0. Lowest inertia, useless groups: that is why you never choose k by the lowest inertia."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import KMeans",
+        "",
+        "X = np.array([[1, 2], [2, 1], [5, 5], [6, 5], [9, 1]])",
+        "m = KMeans(n_clusters=5, n_init=10, random_state=0).fit(X)",
+        "print(\"inertia:\", round(m.inertia_, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import KMeans",
+        "",
+        "X = np.array([[1, 2], [2, 1], [5, 5], [6, 5], [9, 1]])",
+        "m = KMeans(n_clusters=5, n_init=10, random_state=0).fit(X)",
+        "print(\"inertia:\", round(m.inertia_, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "inertia: 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the lowest inertia wins",
+   "text": "Ravi tries k = 2 to 10 and keeps the k with the lowest inertia. He always gets the biggest k he tried, here 10, which splits 3 real clouds into 10 pieces. The fix: never choose k by inertia alone. Look for the elbow (where the savings become small) and the highest silhouette, which here both say 3.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import KMeans",
+    "",
+    "# 60 made-up scaled customers in 3 clouds",
+    "r = np.random.RandomState(0)",
+    "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+    "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+    "from sklearn.metrics import silhouette_score",
+    "inertia, sil = {}, {}",
+    "for k in range(2, 11):",
+    "    m = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)",
+    "    inertia[k] = m.inertia_",
+    "    sil[k] = silhouette_score(X, m.labels_)",
+    "print(\"lowest inertia at k =\", min(inertia, key=inertia.get))",
+    "print(\"highest silhouette at k =\", max(sil, key=sil.get))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "lowest inertia at k = 10",
+    "highest silhouette at k = 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import KMeans",
+        "",
+        "# 60 made-up scaled customers in 3 clouds",
+        "r = np.random.RandomState(0)",
+        "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+        "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+        "from sklearn.metrics import silhouette_score",
+        "inertia, sil = {}, {}",
+        "for k in range(2, 11):",
+        "    m = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)",
+        "    inertia[k] = m.inertia_",
+        "    sil[k] = silhouette_score(X, m.labels_)",
+        "print(\"lowest inertia at k =\", min(inertia, key=inertia.get))",
+        "print(\"highest silhouette at k =\", max(sil, key=sil.get))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lowest inertia at k = 10",
+        "highest silhouette at k = 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Choosing k",
+   "text": "Choosing k (worked example 3): scale the columns, fit KMeans for a range of k with n_init and random_state, then read three things: the elbow (savings in inertia become small), the silhouette (highest mean score, k from 2), and the groups themselves (sizes and raw means the business can use). Here k = 3 also passes a size check: every group holds at least 10 percent of the customers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.cluster import KMeans",
+    "",
+    "# 60 made-up scaled customers in 3 clouds",
+    "r = np.random.RandomState(0)",
+    "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+    "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+    "from sklearn.metrics import silhouette_score",
+    "rows = []",
+    "for k in range(2, 6):",
+    "    m = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)",
+    "    rows.append((k, round(m.inertia_, 1), round(silhouette_score(X, m.labels_), 2), np.bincount(m.labels_).min()))",
+    "for k, i, s, small in rows:",
+    "    print(\"k =\", k, \"inertia\", i, \"silhouette\", s, \"smallest group\", small, \"ok\" if small >= 0.1 * len(X) else \"too small\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "k = 2 inertia 111.0 silhouette 0.6 smallest group 20 ok",
+    "k = 3 inertia 17.6 silhouette 0.78 smallest group 20 ok",
+    "k = 4 inertia 14.7 silhouette 0.65 smallest group 7 ok",
+    "k = 5 inertia 12.3 silhouette 0.47 smallest group 8 ok"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.cluster import KMeans",
+        "",
+        "# 60 made-up scaled customers in 3 clouds",
+        "r = np.random.RandomState(0)",
+        "centres = np.array([[-2, 1], [0, -1.5], [2, 1]])",
+        "X = np.vstack([c + r.normal(0, 0.4, (20, 2)) for c in centres])",
+        "from sklearn.metrics import silhouette_score",
+        "rows = []",
+        "for k in range(2, 6):",
+        "    m = KMeans(n_clusters=k, n_init=10, random_state=0).fit(X)",
+        "    rows.append((k, round(m.inertia_, 1), round(silhouette_score(X, m.labels_), 2), np.bincount(m.labels_).min()))",
+        "for k, i, s, small in rows:",
+        "    print(\"k =\", k, \"inertia\", i, \"silhouette\", s, \"smallest group\", small, \"ok\" if small >= 0.1 * len(X) else \"too small\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 2 inertia 111.0 silhouette 0.6 smallest group 20 ok",
+        "k = 3 inertia 17.6 silhouette 0.78 smallest group 20 ok",
+        "k = 4 inertia 14.7 silhouette 0.65 smallest group 7 ok",
+        "k = 5 inertia 12.3 silhouette 0.47 smallest group 8 ok"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Inertia always falls as k grows (to 0 when every row is its own group), so the lowest inertia never chooses k.",
+  "Elbow: look at the saving of each extra group; choose where the savings become small. A written rule makes it repeatable.",
+  "Silhouette per row: (b - a) / max(a, b); silhouette_score averages it, silhouette_samples gives each row's; needs k >= 2.",
+  "Choose the k with the highest silhouette, and check group sizes and raw means make business sense.",
+  "Score on the same scaled data you clustered; to check a choice, fit on some rows and predict others."
+ ],
+ "recap": [
+  "Inertia shows how much spread each extra group explains; the elbow is where it stops paying.",
+  "The silhouette shows how clearly rows belong; its peak is a good k.",
+  "The final k must also be usable: big enough groups that people can name and act on."
+ ]
+}

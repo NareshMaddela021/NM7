@@ -1,0 +1,97 @@
+{
+ "lesson": "ml-12-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Filters: VarianceThreshold() drops constant columns; SelectKBest(score_func, k) keeps the k best scores.",
+   "f_classif for a class target, f_regression for a number target, mutual_info_classif(random_state=...) for any link.",
+   "RFE(model, n_features_to_select=n) after scaling; ranking_ 1 = kept.",
+   "SelectFromModel(model, threshold=\"mean\") keeps columns with importance above the mean.",
+   "get_support() is the kept mask; get_feature_names_out() the kept names.",
+   "Selector inside the Pipeline; tune select__k with GridSearchCV."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.feature_selection import SelectKBest, f_regression\n\npicker = SelectKBest(f_regression, k=4).fit(house_table, rent)\nprint(picker.scores_, picker.get_feature_names_out())\n",
+    "note": "Filter: score every column against a number target, keep 4."
+   },
+   {
+    "code": "from sklearn.feature_selection import RFE\nfrom sklearn.linear_model import Ridge\n\nelim = RFE(Ridge(), n_features_to_select=3)\n# on scaled columns: elim.fit(scaled_table, rent); elim.ranking_\n",
+    "note": "Wrapper: drop the smallest weight, refit, repeat."
+   },
+   {
+    "code": "chain = Pipeline([(\"scale\", StandardScaler()), (\"pick\", SelectKBest(f_regression)), (\"fit\", Ridge())])\nsearch = GridSearchCV(chain, {\"pick__k\": [2, 4, 8]}, cv=5)\n",
+    "note": "The number of kept columns is a setting; the selector is refitted in every fold."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Selecting columns on all rows, then cross-validating the model.",
+    "fix": "Put the selector inside the Pipeline so it only sees the training part of each fold."
+   },
+   {
+    "mistake": "RFE or weight-based selection on unscaled columns.",
+    "fix": "Scale first; weights depend on units."
+   },
+   {
+    "mistake": "Choosing k by the training score.",
+    "fix": "More columns always look better on training rows; choose by CV."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which method scores each column on its own against the target, before any model is fitted?",
+   "options": [
+    "RFE",
+    "A filter such as SelectKBest with f_classif",
+    "SelectFromModel with a forest",
+    "SequentialFeatureSelector"
+   ],
+   "answer": 1,
+   "explain": "Filters (correlation, F score, mutual information) judge each column alone; the others use a model."
+  },
+  {
+   "q": "VarianceThreshold() with no settings drops which columns?",
+   "options": [
+    "Columns with variance below 1",
+    "Columns that have the same value in every row",
+    "Columns not related to the target",
+    "Text columns"
+   ],
+   "answer": 1,
+   "explain": "The default threshold is 0, so only constant columns go. It never looks at the target."
+  },
+  {
+   "q": "You pick the 10 best columns with SelectKBest on all rows, then cross-validate. Why is the score too hopeful?",
+   "options": [
+    "SelectKBest is random",
+    "The validation rows already helped choose the columns",
+    "Cross-validation needs more folds",
+    "Ten is too many columns"
+   ],
+   "answer": 1,
+   "explain": "Selection learns from the target. Inside a Pipeline it is fitted on each fold's training part only."
+  },
+  {
+   "q": "In RFE, what does ranking_ = 1 mean for a column?",
+   "options": [
+    "It was dropped first",
+    "It is kept",
+    "It has the largest variance",
+    "It was dropped last"
+   ],
+   "answer": 1,
+   "explain": "Kept columns get rank 1; the column dropped last gets 2, and so on."
+  },
+  {
+   "q": "A pipeline step is named select. How do you let GridSearchCV try keeping 2, 4 and 6 columns?",
+   "options": [
+    "{\"k\": [2, 4, 6]}",
+    "{\"select_k\": [2, 4, 6]}",
+    "{\"select__k\": [2, 4, 6]}"
+   ],
+   "answer": 2,
+   "explain": "Step name, two underscores, setting name: select__k."
+  }
+ ]
+}

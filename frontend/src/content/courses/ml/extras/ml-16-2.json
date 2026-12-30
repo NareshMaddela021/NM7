@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-16-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Cut a series by time: past = train, future = test. No shuffling.",
+   "Baselines: naive = last known value; seasonal naive = value one season ago (shift(12) for months, shift(7) for days).",
+   "TimeSeriesSplit(n_splits, test_size, gap, max_train_size) makes walk-forward folds; pass it as cv.",
+   "gap = how far ahead the real forecast is made; max_train_size = keep only the newest rows.",
+   "Build features from earlier rows only: shift before rolling."
+  ],
+  "syntax": [
+   {
+    "code": "past, future = units.iloc[:-30], units.iloc[-30:]\n# or train_test_split(feats, units, test_size=30, shuffle=False)\n",
+    "note": "A time cut: the last 30 days are the test part."
+   },
+   {
+    "code": "flat_guess = past.iloc[-1]\nweek_ago = units.shift(7).iloc[-30:]   # daily data: one week back\n",
+    "note": "The two free forecasts. Score them on the same days as every model."
+   },
+   {
+    "code": "folds = TimeSeriesSplit(n_splits=3, test_size=30, gap=7)\nfor tr, te in folds.split(feats):\n    pass  # train on rows tr, test on rows te\n# cross_val_score(est, feats, units, cv=folds, scoring=\"neg_mean_absolute_error\")\n",
+    "note": "Walk-forward folds with a one-week lead time."
+   },
+   {
+    "code": "feats[\"avg_prev_week\"] = units.shift(1).rolling(7).mean()\n",
+    "note": "A safe rolling feature: shift(1) first, so the day itself is never inside its own feature."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "train_test_split with the default shuffle, or KFold, on a time series.",
+    "fix": "shuffle=False or iloc for one cut; TimeSeriesSplit for many."
+   },
+   {
+    "mistake": "rolling(3).mean() as a feature without shift(1).",
+    "fix": "Shift every target-based feature so it uses only earlier months."
+   },
+   {
+    "mistake": "Choosing the method on the test months and reporting that score.",
+    "fix": "Choose with TimeSeriesSplit on the training months; test the choice once."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why is a shuffled train/test split wrong for monthly sales?",
+   "options": [
+    "It makes the test part too small",
+    "The model trains on months after the test months, which a real forecast never has",
+    "Shuffling changes the sales values",
+    "train_test_split cannot read dates"
+   ],
+   "answer": 1,
+   "explain": "A forecast only knows the past. Shuffling lets the model use future neighbours, so its score is too hopeful."
+  },
+  {
+   "q": "What does the seasonal naive forecast give for October 2024 sales?",
+   "options": [
+    "September 2024 sales",
+    "The average of all Octobers",
+    "October 2023 sales"
+   ],
+   "answer": 2,
+   "explain": "Seasonal naive copies the same month one season earlier: y.shift(12) for monthly data."
+  },
+  {
+   "q": "TimeSeriesSplit(n_splits=3, test_size=6) on 36 months. How many months does the first fold train on?",
+   "options": [
+    "18",
+    "12",
+    "30",
+    "6"
+   ],
+   "answer": 0,
+   "explain": "The three test parts are the last 18 months, 6 each. The first fold trains on the 18 months before them."
+  },
+  {
+   "q": "A shop forecasts each month two months in advance. Which setting copies that in TimeSeriesSplit?",
+   "options": [
+    "max_train_size=2",
+    "n_splits=2",
+    "test_size=2",
+    "gap=2"
+   ],
+   "answer": 3,
+   "explain": "gap=2 leaves two months out between the training rows and the test rows, like a forecast made two months early."
+  },
+  {
+   "q": "Which feature is safe for forecasting this month's sales?",
+   "options": [
+    "sales.rolling(3).mean()",
+    "sales.shift(1).rolling(3).mean()",
+    "sales.rolling(3, center=True).mean()"
+   ],
+   "answer": 1,
+   "explain": "Only the shifted one uses months before this one. The others include this month (and the centred one even the next month)."
+  }
+ ]
+}

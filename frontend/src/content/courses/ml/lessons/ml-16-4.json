@@ -1,0 +1,682 @@
+{
+ "id": "ml-16-4",
+ "course": "ml",
+ "chapter": 16,
+ "n": 4,
+ "title": "Forecasting with ML",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student turns a series into a table of lag, rolling and calendar features, trains and tunes regression models with time folds, predicts the change for tree models, and forecasts several months recursively.",
+ "words": [
+  {
+   "te": "పాత విలువల లక్షణాలు",
+   "en": "lag features",
+   "meaning": "Columns made from the series' own past values with shift: lag1 = last month, lag12 = the same month last year."
+  },
+  {
+   "te": "ముందే తెలిసిన లక్షణం",
+   "en": "known-in-advance feature",
+   "meaning": "A column you know before the month starts: calendar month, festival, planned discount."
+  },
+  {
+   "te": "పునరావృత అంచనా",
+   "en": "recursive forecast",
+   "meaning": "One model used step by step, each forecast fed back in as the next month's lag1."
+  },
+  {
+   "te": "నేరుగా అంచనా",
+   "en": "direct forecast",
+   "meaning": "A separate model for each horizon (+1, +2, +3 months), each trained on its own shifted label."
+  },
+  {
+   "te": "మార్పును అంచనా వేయడం",
+   "en": "predicting the change",
+   "meaning": "Training on y - lag12 (or y - lag1) and adding it back, so tree models can follow a trend."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A series becomes a table",
+   "text": "A regression model needs rows of features and a label. A series has only one column. The trick: make the features from the series' own past. lag1 = y.shift(1) is last month's sales, lag12 = y.shift(12) the same month last year; these are పాత విలువల లక్షణాలు (lag features). Add things known in advance, like the festival flag. Each row is now an example (1.1): what was known before the month, and what the month sold. The first 12 rows have no lag12 and are dropped.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+    "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+    "r = np.random.RandomState(113)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+    "",
+    "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y})",
+    "print(\"rows before dropna:\", len(data))",
+    "data = data.dropna()",
+    "print(\"rows after dropna:\", len(data))",
+    "print(data.head(3).to_string())"
+   ],
+   "newLine": 10,
+   "answer": [
+    "rows before dropna: 60",
+    "rows after dropna: 48",
+    "    lag1  lag12  festival     y",
+    "12  24.6   25.0         0  30.5",
+    "13  30.5   18.7         0  24.1",
+    "14  24.1   21.4         0  25.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+        "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+        "r = np.random.RandomState(113)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+        "",
+        "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y})",
+        "print(\"rows before dropna:\", len(data))",
+        "data = data.dropna()",
+        "print(\"rows after dropna:\", len(data))",
+        "print(data.head(3).to_string())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows before dropna: 60",
+        "rows after dropna: 48",
+        "    lag1  lag12  festival     y",
+        "12  24.6   25.0         0  30.5",
+        "13  30.5   18.7         0  24.1",
+        "14  24.1   21.4         0  25.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why ML for forecasting, and where",
+   "text": "Why not just ARIMA? Real forecasts need more than the series: festival dates, holidays, prices, rain. An ML model takes any number of such columns, and one model can learn from thousands of shops at once. That is how grocery and quick-delivery companies, power grids and ride apps in India forecast demand. The code checks which features move with the sales: lag12 (the season) is strongest; lag1 also helps; festival adds the moving Diwali.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+    "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+    "r = np.random.RandomState(113)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+    "",
+    "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+    "print(data.corr()[\"y\"].round(2).to_dict())"
+   ],
+   "newLine": 10,
+   "answer": [
+    "{'lag1': 0.73, 'lag12': 0.93, 'festival': 0.38, 'y': 1.0}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+        "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+        "r = np.random.RandomState(113)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+        "",
+        "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+        "print(data.corr()[\"y\"].round(2).to_dict())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{'lag1': 0.73, 'lag12': 0.93, 'festival': 0.38, 'y': 1.0}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: a linear model against last year",
+   "text": "Split by time (16.2): the last 12 rows test. Fit LinearRegression from lag1, lag12 and festival. Line by line: cols names the features; fit on train; predict test; MAE. The baseline is free: seasonal naive is the lag12 column itself. The weights read as a recipe: some of last month, most of last year's same month, plus a festival bonus in lakh. The model wins because it also learns the growth that \"same as last year\" misses.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+    "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+    "r = np.random.RandomState(113)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+    "train, test = data.iloc[:-12], data.iloc[-12:]",
+    "cols = [\"lag1\", \"lag12\", \"festival\"]",
+    "model = LinearRegression().fit(train[cols], train[\"y\"])",
+    "print(\"weights:\", {c: round(float(w), 2) for c, w in zip(cols, model.coef_)})",
+    "print(\"model MAE:\", round(np.mean(np.abs(test[\"y\"] - model.predict(test[cols]))), 2))",
+    "print(\"seasonal naive MAE:\", round(np.mean(np.abs(test[\"y\"] - test[\"lag12\"])), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "weights: {'lag1': 0.22, 'lag12': 0.81, 'festival': 2.74}",
+    "model MAE: 1.32",
+    "seasonal naive MAE: 3.64"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+        "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+        "r = np.random.RandomState(113)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+        "train, test = data.iloc[:-12], data.iloc[-12:]",
+        "cols = [\"lag1\", \"lag12\", \"festival\"]",
+        "model = LinearRegression().fit(train[cols], train[\"y\"])",
+        "print(\"weights:\", {c: round(float(w), 2) for c, w in zip(cols, model.coef_)})",
+        "print(\"model MAE:\", round(np.mean(np.abs(test[\"y\"] - model.predict(test[cols]))), 2))",
+        "print(\"seasonal naive MAE:\", round(np.mean(np.abs(test[\"y\"] - test[\"lag12\"])), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: {'lag1': 0.22, 'lag12': 0.81, 'festival': 2.74}",
+        "model MAE: 1.32",
+        "seasonal naive MAE: 3.64"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example: tuning with time folds",
+   "text": "Settings are chosen as in 11.2, but the folds must respect time. GridSearchCV gets cv=TimeSeriesSplit(n_splits=4, test_size=6), so every fold trains on earlier months and scores the next 6. Here Ridge's alpha (4.2) is tuned on the training rows; lag1, lag2 and lag3 are near-copies, which is where the penalty helps. The best pipeline is refitted and tested once on the last 12 rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+    "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+    "r = np.random.RandomState(113)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+    "from sklearn.linear_model import Ridge",
+    "from sklearn.model_selection import GridSearchCV, TimeSeriesSplit",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag2\": y.shift(2), \"lag3\": y.shift(3), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+    "X, target = data.drop(columns=\"y\"), data[\"y\"]",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", Ridge())])",
+    "search = GridSearchCV(pipe, {\"model__alpha\": [0.1, 1, 10, 100]}, cv=TimeSeriesSplit(n_splits=4, test_size=6), scoring=\"neg_mean_absolute_error\")",
+    "search.fit(X.iloc[:-12], target.iloc[:-12])",
+    "print(\"best alpha:\", search.best_params_[\"model__alpha\"], \"CV MAE:\", round(-search.best_score_, 2))",
+    "print(\"test MAE:\", round(np.mean(np.abs(target.iloc[-12:] - search.predict(X.iloc[-12:]))), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "best alpha: 1 CV MAE: 2.31",
+    "test MAE: 1.54"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+        "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+        "r = np.random.RandomState(113)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+        "from sklearn.linear_model import Ridge",
+        "from sklearn.model_selection import GridSearchCV, TimeSeriesSplit",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag2\": y.shift(2), \"lag3\": y.shift(3), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+        "X, target = data.drop(columns=\"y\"), data[\"y\"]",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", Ridge())])",
+        "search = GridSearchCV(pipe, {\"model__alpha\": [0.1, 1, 10, 100]}, cv=TimeSeriesSplit(n_splits=4, test_size=6), scoring=\"neg_mean_absolute_error\")",
+        "search.fit(X.iloc[:-12], target.iloc[:-12])",
+        "print(\"best alpha:\", search.best_params_[\"model__alpha\"], \"CV MAE:\", round(-search.best_score_, 2))",
+        "print(\"test MAE:\", round(np.mean(np.abs(target.iloc[-12:] - search.predict(X.iloc[-12:]))), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best alpha: 1 CV MAE: 2.31",
+        "test MAE: 1.54"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Six months ahead, one model",
+   "text": "The shop wants the next 6 months, not just the next one. After month +1, lag1 is unknown, so the model must use its own forecast as lag1: a పునరావృత అంచనా (recursive forecast). Here the same model is scored on the last 6 months twice: one-step (each month gets the real last month) and recursive (from a cut 6 months back, feeding its forecasts in). Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+    "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+    "r = np.random.RandomState(113)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+    "train, test = data.iloc[:-6], data.iloc[-6:]",
+    "cols = [\"lag1\", \"lag12\", \"festival\"]",
+    "model = LinearRegression().fit(train[cols], train[\"y\"])",
+    "print(\"one-step MAE:\", round(np.mean(np.abs(test[\"y\"] - model.predict(test[cols]))), 2))",
+    "hist, preds = list(y.iloc[:-6]), []",
+    "for f in test[\"festival\"]:",
+    "    preds.append(model.predict(pd.DataFrame([[hist[-1], hist[-12], f]], columns=cols))[0])",
+    "    hist.append(preds[-1])",
+    "print(\"recursive MAE:\", round(np.mean(np.abs(test[\"y\"].to_numpy() - np.array(preds))), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "one-step MAE: 1.5",
+    "recursive MAE: 1.8"
+   ],
+   "guess": {
+    "question": "Which MAE is bigger?",
+    "options": [
+     "One-step",
+     "Recursive",
+     "They are always equal"
+    ],
+    "answer": 1,
+    "explain": "Recursive forecasts stand on earlier forecasts, so their errors pile up. It is the honest score for planning 6 months ahead; the one-step score only fits a plan made one month ahead."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+        "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+        "r = np.random.RandomState(113)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+        "train, test = data.iloc[:-6], data.iloc[-6:]",
+        "cols = [\"lag1\", \"lag12\", \"festival\"]",
+        "model = LinearRegression().fit(train[cols], train[\"y\"])",
+        "print(\"one-step MAE:\", round(np.mean(np.abs(test[\"y\"] - model.predict(test[cols]))), 2))",
+        "hist, preds = list(y.iloc[:-6]), []",
+        "for f in test[\"festival\"]:",
+        "    preds.append(model.predict(pd.DataFrame([[hist[-1], hist[-12], f]], columns=cols))[0])",
+        "    hist.append(preds[-1])",
+        "print(\"recursive MAE:\", round(np.mean(np.abs(test[\"y\"].to_numpy() - np.array(preds))), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+        "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+        "r = np.random.RandomState(113)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+        "train, test = data.iloc[:-6], data.iloc[-6:]",
+        "cols = [\"lag1\", \"lag12\", \"festival\"]",
+        "model = LinearRegression().fit(train[cols], train[\"y\"])",
+        "print(\"one-step MAE:\", round(np.mean(np.abs(test[\"y\"] - model.predict(test[cols]))), 2))",
+        "hist, preds = list(y.iloc[:-6]), []",
+        "for f in test[\"festival\"]:",
+        "    preds.append(model.predict(pd.DataFrame([[hist[-1], hist[-12], f]], columns=cols))[0])",
+        "    hist.append(preds[-1])",
+        "print(\"recursive MAE:\", round(np.mean(np.abs(test[\"y\"].to_numpy() - np.array(preds))), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one-step MAE: 1.5",
+        "recursive MAE: 1.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a forest on a growing series",
+   "text": "Arjun swaps in a RandomForestRegressor (10.3) and forecasts the sales directly. A tree's leaf is an average of training labels, so the forest can never forecast above the highest sales it trained on, and a growing shop's next year is above all of them. The fix is 16.3's idea: make the label something that does not grow. Train on the yearly change y - lag12, then forecast = lag12 + predicted change.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+    "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+    "r = np.random.RandomState(113)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+    "from sklearn.ensemble import RandomForestRegressor",
+    "",
+    "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+    "train, test = data.iloc[:-12], data.iloc[-12:]",
+    "cols = [\"lag1\", \"lag12\", \"festival\"]",
+    "a = RandomForestRegressor(n_estimators=100, random_state=0).fit(train[cols], train[\"y\"])",
+    "b = RandomForestRegressor(n_estimators=100, random_state=0).fit(train[cols], train[\"y\"] - train[\"lag12\"])",
+    "print(\"highest training sales:\", train[\"y\"].max(), \"highest test sales:\", test[\"y\"].max())",
+    "print(\"highest forecast of the forest on sales:\", round(a.predict(test[cols]).max(), 1))",
+    "print(\"forest on sales MAE:\", round(np.mean(np.abs(test[\"y\"] - a.predict(test[cols]))), 2))",
+    "print(\"forest on change MAE:\", round(np.mean(np.abs(test[\"y\"] - test[\"lag12\"] - b.predict(test[cols]))), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "highest training sales: 43.4 highest test sales: 45.2",
+    "highest forecast of the forest on sales: 40.0",
+    "forest on sales MAE: 1.99",
+    "forest on change MAE: 1.84"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+        "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+        "r = np.random.RandomState(113)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+        "from sklearn.ensemble import RandomForestRegressor",
+        "",
+        "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+        "train, test = data.iloc[:-12], data.iloc[-12:]",
+        "cols = [\"lag1\", \"lag12\", \"festival\"]",
+        "a = RandomForestRegressor(n_estimators=100, random_state=0).fit(train[cols], train[\"y\"])",
+        "b = RandomForestRegressor(n_estimators=100, random_state=0).fit(train[cols], train[\"y\"] - train[\"lag12\"])",
+        "print(\"highest training sales:\", train[\"y\"].max(), \"highest test sales:\", test[\"y\"].max())",
+        "print(\"highest forecast of the forest on sales:\", round(a.predict(test[cols]).max(), 1))",
+        "print(\"forest on sales MAE:\", round(np.mean(np.abs(test[\"y\"] - a.predict(test[cols]))), 2))",
+        "print(\"forest on change MAE:\", round(np.mean(np.abs(test[\"y\"] - test[\"lag12\"] - b.predict(test[cols]))), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "highest training sales: 43.4 highest test sales: 45.2",
+        "highest forecast of the forest on sales: 40.0",
+        "forest on sales MAE: 1.99",
+        "forest on change MAE: 1.84"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Forecasting with ML",
+   "text": "Forecasting with ML: build a table of lag features (shift), safe rolling features (shift, then rolling), calendar features known ahead (month, festival); split and tune with time folds; beat seasonal naive; for a tree model predict the change, not the level; forecast several months recursively (or train one model per horizon, the direct way). In industry LightGBM or XGBoost (10.6) run this recipe on many shops at once. The code forecasts the next 3 months.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+    "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+    "r = np.random.RandomState(113)",
+    "e = np.zeros(60)",
+    "for k in range(1, 60):",
+    "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+    "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+    "cols = [\"lag1\", \"lag12\", \"festival\"]",
+    "model = LinearRegression().fit(data[cols], data[\"y\"])",
+    "hist = list(y)",
+    "for j, f in enumerate([0, 0, 1], start=1):  # month +3 is a Diwali month",
+    "    p = model.predict(pd.DataFrame([[hist[-1], hist[-12], f]], columns=cols))[0]",
+    "    hist.append(p)",
+    "    print(\"month +\" + str(j), \"forecast\", round(p, 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "month +1 forecast 44.16",
+    "month +2 forecast 40.25",
+    "month +3 forecast 42.42"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 60 months of made-up Godavari Stores sales, in lakh, and the Diwali month flag",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "diwali = [10, 11, 11, 10, 11]  # Diwali's month in each of the 5 years",
+        "festival = np.array([int(k % 12 + 1 == diwali[k // 12]) for k in range(60)])",
+        "r = np.random.RandomState(113)",
+        "e = np.zeros(60)",
+        "for k in range(1, 60):",
+        "    e[k] = 0.7 * e[k - 1] + r.normal(0, 0.8)  # surprises that linger",
+        "y = pd.Series((20 + 0.35 * np.arange(60) + np.tile(season, 5) + 3 * festival + e).round(1))",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "data = pd.DataFrame({\"lag1\": y.shift(1), \"lag12\": y.shift(12), \"festival\": festival, \"y\": y}).dropna()",
+        "cols = [\"lag1\", \"lag12\", \"festival\"]",
+        "model = LinearRegression().fit(data[cols], data[\"y\"])",
+        "hist = list(y)",
+        "for j, f in enumerate([0, 0, 1], start=1):  # month +3 is a Diwali month",
+        "    p = model.predict(pd.DataFrame([[hist[-1], hist[-12], f]], columns=cols))[0]",
+        "    hist.append(p)",
+        "    print(\"month +\" + str(j), \"forecast\", round(p, 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "month +1 forecast 44.16",
+        "month +2 forecast 40.25",
+        "month +3 forecast 42.42"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Turn the series into a table: lag features (y.shift(1), y.shift(12)), shifted rolling means, and calendar features known in advance; dropna.",
+  "Split by time and tune with TimeSeriesSplit; always compare with seasonal naive (the lag12 column).",
+  "Tree models cannot forecast above their training range: predict the change y - lag12 and add lag12 back.",
+  "Forecast many months recursively (feed each forecast in as lag1) or directly (one model per horizon); errors grow with the horizon.",
+  "Next month's lags: lag1 = y.iloc[-1], lag12 = y.iloc[-11]; build the new row with the same columns."
+ ],
+ "recap": [
+  "Forecasting with ML is regression on a table of the series' own past plus features known ahead of time.",
+  "Time folds for tuning, seasonal naive as the bar, and the change as the label for tree models.",
+  "Score a model the way it will be used: recursive (or with a gap) when you plan months ahead."
+ ]
+}

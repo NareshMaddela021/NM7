@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-13-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Assign: label = index of the nearest centre (np.argmin over the distances).",
+   "Update: centre j = mean of the rows with label j.",
+   "Stop when no label changes; inertia = sum of squared distances to the own centre.",
+   "KMeans(n_clusters, n_init, random_state); labels_, cluster_centers_, inertia_, predict.",
+   "Scale before clustering; group numbers are only names."
+  ],
+  "syntax": [
+   {
+    "code": "gap = np.column_stack([np.sqrt(np.sum((farms - c) ** 2, axis=1)) for c in seeds])\nzone = np.argmin(gap, axis=1)\n",
+    "note": "Assignment step for any array of rows and any list of centres."
+   },
+   {
+    "code": "seeds = np.array([farms[zone == j].mean(axis=0) for j in range(len(seeds))])\n",
+    "note": "Update step: each centre moves to the mean of its rows."
+   },
+   {
+    "code": "from sklearn.cluster import KMeans\n\nzones = KMeans(n_clusters=5, n_init=10, random_state=7).fit(plots)\n# zones.labels_, zones.cluster_centers_, zones.inertia_, zones.predict(new_plots)\n",
+    "note": "The library version; random_state makes the starts repeatable."
+   },
+   {
+    "code": "from sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nzoner = Pipeline([(\"std\", StandardScaler()), (\"km\", KMeans(n_clusters=5, n_init=10, random_state=7))])\n# raw centres: zoner.named_steps[\"std\"].inverse_transform(zoner.named_steps[\"km\"].cluster_centers_)\n",
+    "note": "Scale inside a Pipeline; bring centres back to raw units to read them."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Clustering raw columns with very different ranges.",
+    "fix": "Put StandardScaler before KMeans in a Pipeline."
+   },
+   {
+    "mistake": "Reading meaning into group numbers 0, 1, 2.",
+    "fix": "Describe each group by its size and raw means; sort by a mean, not the number."
+   },
+   {
+    "mistake": "KMeans without random_state, or with a single start.",
+    "fix": "n_init=10 and a fixed random_state."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What are the two steps that k-means repeats?",
+   "options": [
+    "Split the rows into train and test, then score",
+    "Give each row to its nearest centre, then move each centre to the mean of its rows",
+    "Sort the rows, then cut them into k equal parts",
+    "Fit a line, then remove the outliers"
+   ],
+   "answer": 1,
+   "explain": "Assign and update, until no row changes its group."
+  },
+  {
+   "q": "A group has three customers with incomes 4, 6 and 8 lakh and spend scores 70, 80 and 90. Where is its centre?",
+   "options": [
+    "Income 6, spend 80",
+    "Income 8, spend 90",
+    "Income 18, spend 240",
+    "Income 4, spend 70"
+   ],
+   "answer": 0,
+   "explain": "The centre is the mean of each column: (4 + 6 + 8) / 3 = 6 and (70 + 80 + 90) / 3 = 80."
+  },
+  {
+   "q": "What does inertia_ measure?",
+   "options": [
+    "How many rounds k-means took",
+    "The number of groups",
+    "The sum of squared distances from each row to its own centre",
+    "The share of rows in the biggest group"
+   ],
+   "answer": 2,
+   "explain": "Small inertia means the rows sit close to their centres: tight groups."
+  },
+  {
+   "q": "Why put StandardScaler before KMeans on age, income and spend score?",
+   "options": [
+    "KMeans needs whole numbers",
+    "Columns with bigger numbers would decide the distances on their own",
+    "Scaling makes KMeans choose k",
+    "It removes the missing values"
+   ],
+   "answer": 1,
+   "explain": "Distance adds up squared gaps; after scaling each column has spread 1, so each counts the same."
+  },
+  {
+   "q": "Why give KMeans n_init=10 and random_state=0?",
+   "options": [
+    "To try 10 starts, keep the lowest inertia, and get the same answer every run",
+    "To make 10 groups",
+    "To run 10 rounds only",
+    "To use 10 percent of the rows"
+   ],
+   "answer": 0,
+   "explain": "K-means can get stuck after a bad start; several starts help, and the seed makes them repeatable."
+  }
+ ]
+}

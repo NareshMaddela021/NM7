@@ -1,0 +1,576 @@
+{
+ "id": "ml-15-1",
+ "course": "ml",
+ "chapter": 15,
+ "n": 1,
+ "title": "Anomaly detection",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student finds odd rows without labels: z-scores and IQR fences, IsolationForest and LocalOutlierFactor (contamination, scores, novelty=True), checked with a few known labels.",
+ "words": [
+  {
+   "te": "అసాధారణ బిందువు",
+   "en": "anomaly",
+   "meaning": "A row that does not look like the rest: a typing mistake, a fraud, a broken meter."
+  },
+  {
+   "te": "జెడ్ స్కోరు",
+   "en": "z-score",
+   "meaning": "(value - mean) / std: how many standard deviations a value is from the mean; abs above 3 is unusual."
+  },
+  {
+   "te": "ఏకాంత అడవి",
+   "en": "isolation forest",
+   "meaning": "Many random trees that cut the data at random; odd rows are cut off alone after few cuts and get low scores."
+  },
+  {
+   "te": "స్థానిక సాంద్రత పోలిక",
+   "en": "local outlier factor",
+   "meaning": "LOF: how much emptier a row's neighbourhood is than its neighbours'. Near 1 is normal, much bigger is odd."
+  },
+  {
+   "te": "కలుషిత భాగం",
+   "en": "contamination",
+   "meaning": "The share of rows you expect to be odd; the detector flags that share of the lowest scores."
+  },
+  {
+   "te": "కొత్తదనం గుర్తింపు",
+   "en": "novelty detection",
+   "meaning": "Fit on rows you trust, then judge new rows against them (LocalOutlierFactor with novelty=True)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One customer is not like the others",
+   "text": "Asha looks at how often 15 Godavari Stores customers visit in a month. Most come 2 to 13 times; one card shows 48. That row is an అసాధారణ బిందువు (anomaly): a row that does not look like the rest. Maybe a typing mistake, maybe a shop worker using the card for everyone. The simplest test is the జెడ్ స్కోరు (z-score): z = (value - mean) / std, how many standard deviations a value is from the mean. Line by line: visits is a numpy array, z is worked out for all 15 at once, and the loop prints the customers whose abs(z) is above 3. Only C013 is that far. (numpy's std divides by n; the pandas column's .std() by n - 1, so it is a little bigger.)",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "visits = np.array([12, 3, 7, 11, 6, 2, 9, 13, 4, 8, 10, 5, 48, 7, 3])",
+    "ids = [f\"C{i:03d}\" for i in range(1, 16)]",
+    "z = (visits - visits.mean()) / visits.std()",
+    "print(\"mean =\", round(visits.mean(), 1), \"std =\", round(visits.std(), 1))",
+    "for cid, v, zz in zip(ids, visits, z):",
+    "    if abs(zz) > 3:",
+    "        print(cid, \"visits\", v, \"z =\", round(float(zz), 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "mean = 9.9 std = 10.7",
+    "C013 visits 48 z = 3.56"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "visits = np.array([12, 3, 7, 11, 6, 2, 9, 13, 4, 8, 10, 5, 48, 7, 3])",
+        "ids = [f\"C{i:03d}\" for i in range(1, 16)]",
+        "z = (visits - visits.mean()) / visits.std()",
+        "print(\"mean =\", round(visits.mean(), 1), \"std =\", round(visits.std(), 1))",
+        "for cid, v, zz in zip(ids, visits, z):",
+        "    if abs(zz) > 3:",
+        "        print(cid, \"visits\", v, \"z =\", round(float(zz), 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean = 9.9 std = 10.7",
+        "C013 visits 48 z = 3.56"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why anomalies need their own tools",
+   "text": "Why not just use z-scores everywhere? Add a second typo, 52 visits. Both huge values pull the mean up and blow up the std, so neither one reaches z = 3: the anomalies hide each other. The IQR fences from 2.3 use quartiles, which hardly move when a few values are wild, so they still catch 48 and 52. That is why a robust rule matters. And no label tells us which rows are wrong: anomaly detection is unsupervised. It is used for UPI fraud alerts, odd loan applications, typing mistakes in flat prices and faulty meter readings.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "visits = pd.Series([12, 3, 7, 11, 6, 2, 9, 13, 4, 8, 10, 5, 48, 7, 52])",
+    "z = (visits - visits.mean()) / visits.std()",
+    "print(\"z-score > 3:\", list(visits[z.abs() > 3]))",
+    "print(\"biggest z:\", round(z.abs().max(), 2))",
+    "",
+    "q1, q3 = visits.quantile(0.25), visits.quantile(0.75)",
+    "iqr = q3 - q1",
+    "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+    "print(\"fences:\", low, \"to\", high)",
+    "print(\"outside the fences:\", list(visits[(visits < low) | (visits > high)]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "z-score > 3: []",
+    "biggest z: 2.54",
+    "fences: -3.5 to 20.5",
+    "outside the fences: [48, 52]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "visits = pd.Series([12, 3, 7, 11, 6, 2, 9, 13, 4, 8, 10, 5, 48, 7, 52])",
+        "z = (visits - visits.mean()) / visits.std()",
+        "print(\"z-score > 3:\", list(visits[z.abs() > 3]))",
+        "print(\"biggest z:\", round(z.abs().max(), 2))",
+        "",
+        "q1, q3 = visits.quantile(0.25), visits.quantile(0.75)",
+        "iqr = q3 - q1",
+        "low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr",
+        "print(\"fences:\", low, \"to\", high)",
+        "print(\"outside the fences:\", list(visits[(visits < low) | (visits > high)]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "z-score > 3: []",
+        "biggest z: 2.54",
+        "fences: -3.5 to 20.5",
+        "outside the fences: [48, 52]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "An odd mix: IsolationForest",
+   "text": "Row 40 is a 21-year-old with a 27.5 lakh income, spend score 25 and 13 visits. Each value alone is normal, so no z-score passes 3. The mix is odd. An ఏకాంత అడవి (isolation forest) builds many random trees: each cut picks a column and a random value. An odd row is cut off alone after only a few cuts; a normal row needs many. Few cuts give a low score_samples. కలుషిత భాగం (contamination) is the share of rows you expect to be odd, and fit_predict marks that share with -1 (1 = normal). random_state fixes the random cuts.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import IsolationForest",
+    "",
+    "rng = np.random.RandomState(0)",
+    "young = pd.DataFrame({\"age\": rng.randint(20, 30, 20), \"annual_income_lakh\": rng.uniform(2, 6, 20).round(1),",
+    "                      \"spend_score\": rng.randint(65, 90, 20), \"visits_per_month\": rng.randint(9, 15, 20)})",
+    "older = pd.DataFrame({\"age\": rng.randint(40, 55, 20), \"annual_income_lakh\": rng.uniform(15, 28, 20).round(1),",
+    "                      \"spend_score\": rng.randint(20, 40, 20), \"visits_per_month\": rng.randint(1, 5, 20)})",
+    "odd = pd.DataFrame({\"age\": [21], \"annual_income_lakh\": [27.5], \"spend_score\": [25], \"visits_per_month\": [13]})",
+    "shop = pd.concat([young, older, odd], ignore_index=True)",
+    "",
+    "z = (shop - shop.mean()) / shop.std()",
+    "print(\"rows with any abs(z) > 3:\", int((z.abs() > 3).any(axis=1).sum()))",
+    "forest = IsolationForest(contamination=0.02, random_state=0)",
+    "flag = forest.fit_predict(shop)",
+    "print(\"forest flags rows:\", [int(i) for i in np.where(flag == -1)[0]])",
+    "score = forest.score_samples(shop)",
+    "print(\"score of row 40:\", round(score[40], 3), \" typical score:\", round(np.median(score), 3))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "rows with any abs(z) > 3: 0",
+    "forest flags rows: [40]",
+    "score of row 40: -0.684  typical score: -0.502"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import IsolationForest",
+        "",
+        "rng = np.random.RandomState(0)",
+        "young = pd.DataFrame({\"age\": rng.randint(20, 30, 20), \"annual_income_lakh\": rng.uniform(2, 6, 20).round(1),",
+        "                      \"spend_score\": rng.randint(65, 90, 20), \"visits_per_month\": rng.randint(9, 15, 20)})",
+        "older = pd.DataFrame({\"age\": rng.randint(40, 55, 20), \"annual_income_lakh\": rng.uniform(15, 28, 20).round(1),",
+        "                      \"spend_score\": rng.randint(20, 40, 20), \"visits_per_month\": rng.randint(1, 5, 20)})",
+        "odd = pd.DataFrame({\"age\": [21], \"annual_income_lakh\": [27.5], \"spend_score\": [25], \"visits_per_month\": [13]})",
+        "shop = pd.concat([young, older, odd], ignore_index=True)",
+        "",
+        "z = (shop - shop.mean()) / shop.std()",
+        "print(\"rows with any abs(z) > 3:\", int((z.abs() > 3).any(axis=1).sum()))",
+        "forest = IsolationForest(contamination=0.02, random_state=0)",
+        "flag = forest.fit_predict(shop)",
+        "print(\"forest flags rows:\", [int(i) for i in np.where(flag == -1)[0]])",
+        "score = forest.score_samples(shop)",
+        "print(\"score of row 40:\", round(score[40], 3), \" typical score:\", round(np.median(score), 3))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows with any abs(z) > 3: 0",
+        "forest flags rows: [40]",
+        "score of row 40: -0.684  typical score: -0.502"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Odd for its neighbourhood: LOF",
+   "text": "Some odd rows are not far from everybody, only from their own crowd. 25 busy customers sit tightly around spend 78 and 12 visits; 15 quiet ones are spread widely. Row 40 (spend 70, 12 visits) is close to the busy group in plain distance, yet in that tight group it is a stranger. The స్థానిక సాంద్రత పోలిక (local outlier factor, LOF) compares how crowded a row's neighbourhood is with how crowded its neighbours' are. Near 1 is normal, much bigger is odd. negative_outlier_factor_ holds minus the LOF, so we flip it. The loneliest quiet customer is far from others, but so is everyone there: LOF near 1. LOF uses distances, so scale first.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.neighbors import LocalOutlierFactor",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "rng = np.random.RandomState(1)",
+    "busy = pd.DataFrame({\"spend_score\": rng.normal(78, 2, 25).round(), \"visits_per_month\": rng.normal(12, 0.7, 25).round(1)})",
+    "quiet = pd.DataFrame({\"spend_score\": rng.uniform(10, 60, 15).round(), \"visits_per_month\": rng.uniform(0, 6, 15).round(1)})",
+    "new = pd.DataFrame({\"spend_score\": [70.0], \"visits_per_month\": [12.0]})",
+    "shop = pd.concat([busy, quiet, new], ignore_index=True)",
+    "X = StandardScaler().fit_transform(shop)",
+    "",
+    "lof = LocalOutlierFactor(n_neighbors=10)",
+    "lof.fit(X)",
+    "factor = -lof.negative_outlier_factor_",
+    "print(\"row 40 (spend 70, visits 12): LOF =\", round(factor[40], 2))",
+    "far = 25 + np.argmax(np.abs(X[25:40]).sum(axis=1))",
+    "print(\"loneliest quiet customer: LOF =\", round(factor[far], 2))",
+    "print(\"biggest LOF is row\", int(factor.argmax()))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "row 40 (spend 70, visits 12): LOF = 1.9",
+    "loneliest quiet customer: LOF = 1.08",
+    "biggest LOF is row 40"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.neighbors import LocalOutlierFactor",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "rng = np.random.RandomState(1)",
+        "busy = pd.DataFrame({\"spend_score\": rng.normal(78, 2, 25).round(), \"visits_per_month\": rng.normal(12, 0.7, 25).round(1)})",
+        "quiet = pd.DataFrame({\"spend_score\": rng.uniform(10, 60, 15).round(), \"visits_per_month\": rng.uniform(0, 6, 15).round(1)})",
+        "new = pd.DataFrame({\"spend_score\": [70.0], \"visits_per_month\": [12.0]})",
+        "shop = pd.concat([busy, quiet, new], ignore_index=True)",
+        "X = StandardScaler().fit_transform(shop)",
+        "",
+        "lof = LocalOutlierFactor(n_neighbors=10)",
+        "lof.fit(X)",
+        "factor = -lof.negative_outlier_factor_",
+        "print(\"row 40 (spend 70, visits 12): LOF =\", round(factor[40], 2))",
+        "far = 25 + np.argmax(np.abs(X[25:40]).sum(axis=1))",
+        "print(\"loneliest quiet customer: LOF =\", round(factor[far], 2))",
+        "print(\"biggest LOF is row\", int(factor.argmax()))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "row 40 (spend 70, visits 12): LOF = 1.9",
+        "loneliest quiet customer: LOF = 1.08",
+        "biggest LOF is row 40"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many get flagged?",
+   "text": "50 loan applicants, two runs of the same forest. Only contamination changes: 0.02, then 0.1. Read the code and guess before you see the counts.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.ensemble import IsolationForest",
+    "",
+    "rng = np.random.RandomState(0)",
+    "loans = pd.DataFrame({\"income_lakh\": rng.uniform(5, 25, 50).round(1), \"credit_score\": rng.randint(600, 850, 50)})",
+    "for share in [0.02, 0.1]:",
+    "    flag = IsolationForest(contamination=share, random_state=0).fit_predict(loans)",
+    "    print(\"contamination\", share, \"flags\", int((flag == -1).sum()), \"of\", len(loans))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "contamination 0.02 flags 1 of 50",
+    "contamination 0.1 flags 5 of 50"
+   ],
+   "guess": {
+    "question": "With contamination=0.1 on 50 rows, how many rows does the forest flag?",
+    "options": [
+     "Only the truly odd rows, however many that is",
+     "About 5: one tenth of the rows",
+     "None: the data has no planted anomalies"
+    ],
+    "answer": 1,
+    "explain": "contamination is not found from the data: it is your guess of the share of odd rows. The forest flags that share of the lowest scores, here 0.1 * 50 = 5, even in data with nothing wrong. Choose it from what the team can check, or rank by score instead."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import IsolationForest",
+        "",
+        "rng = np.random.RandomState(0)",
+        "loans = pd.DataFrame({\"income_lakh\": rng.uniform(5, 25, 50).round(1), \"credit_score\": rng.randint(600, 850, 50)})",
+        "for share in [0.02, 0.1]:",
+        "    flag = IsolationForest(contamination=share, random_state=0).fit_predict(loans)",
+        "    print(\"contamination\", share, \"flags\", int((flag == -1).sum()), \"of\", len(loans))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.ensemble import IsolationForest",
+        "",
+        "rng = np.random.RandomState(0)",
+        "loans = pd.DataFrame({\"income_lakh\": rng.uniform(5, 25, 50).round(1), \"credit_score\": rng.randint(600, 850, 50)})",
+        "for share in [0.02, 0.1]:",
+        "    flag = IsolationForest(contamination=share, random_state=0).fit_predict(loans)",
+        "    print(\"contamination\", share, \"flags\", int((flag == -1).sum()), \"of\", len(loans))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "contamination 0.02 flags 1 of 50",
+        "contamination 0.1 flags 5 of 50"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: LOF on raw columns",
+   "text": "Ravi checks Sitara Telecom bills for odd customers. One row has 5 complaints with an ordinary bill. On the raw columns the bill runs from 399 to 1049 while complaints run from 0 to 5, so every distance is almost only the bill: the 5 complaints hardly count and LOF calls the row normal (0.87). After StandardScaler (2.5) both columns count the same and the row stands out with LOF 3.2. Fix: scale before any distance-based detector (LOF, KNN, DBSCAN). IsolationForest cuts one column at a time, so it does not need scaling.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.neighbors import LocalOutlierFactor",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"monthly_bill\": [399, 449, 499, 549, 599, 649, 699, 749, 799, 849, 899, 949, 999, 1049, 620],",
+    "    \"complaints\":   [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 5],",
+    "})",
+    "for name, X in [(\"raw\", churn), (\"scaled\", StandardScaler().fit_transform(churn))]:",
+    "    lof = LocalOutlierFactor(n_neighbors=5)",
+    "    lof.fit(X)",
+    "    factor = -lof.negative_outlier_factor_",
+    "    print(name, \"LOF of the 5-complaint row:\", round(factor[14], 2), \"most odd row:\", int(factor.argmax()))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "raw LOF of the 5-complaint row: 0.87 most odd row: 0",
+    "scaled LOF of the 5-complaint row: 3.2 most odd row: 14"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.neighbors import LocalOutlierFactor",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"monthly_bill\": [399, 449, 499, 549, 599, 649, 699, 749, 799, 849, 899, 949, 999, 1049, 620],",
+        "    \"complaints\":   [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 5],",
+        "})",
+        "for name, X in [(\"raw\", churn), (\"scaled\", StandardScaler().fit_transform(churn))]:",
+        "    lof = LocalOutlierFactor(n_neighbors=5)",
+        "    lof.fit(X)",
+        "    factor = -lof.negative_outlier_factor_",
+        "    print(name, \"LOF of the 5-complaint row:\", round(factor[14], 2), \"most odd row:\", int(factor.argmax()))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw LOF of the 5-complaint row: 0.87 most odd row: 0",
+        "scaled LOF of the 5-complaint row: 3.2 most odd row: 14"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Anomaly detection",
+   "text": "Anomaly detection finds rows that do not look like the rest, without labels. One column: z-scores or the more robust IQR fences. Many columns: IsolationForest (random cuts, random_state) or LocalOutlierFactor (local density, scale first). fit_predict gives -1 for odd, 1 for normal; score_samples ranks. To check new rows against rows you trust, use కొత్తదనం గుర్తింపు (novelty detection): fit on the trusted rows, predict the new ones; LocalOutlierFactor needs novelty=True for that. Here row 3 is far from all 15 old customers. If a few labels exist (known frauds), measure the flags with precision and recall from 6.2.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.neighbors import LocalOutlierFactor",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "old = pd.DataFrame({",
+    "    \"age\": [24, 27, 22, 26, 29, 46, 44, 50, 48, 42, 35, 33, 38, 36, 31],",
+    "    \"annual_income_lakh\": [3.5, 4.2, 2.8, 5.0, 3.9, 18.5, 17.2, 20.1, 16.8, 19.0, 11.5, 12.8, 10.9, 13.2, 12.0],",
+    "    \"spend_score\": [78, 72, 85, 70, 80, 30, 28, 35, 25, 33, 55, 60, 52, 58, 50],",
+    "    \"visits_per_month\": [12, 11, 13, 10, 12, 3, 2, 4, 3, 2, 7, 8, 6, 7, 8],",
+    "})",
+    "new = pd.DataFrame({",
+    "    \"age\": [25, 45, 20],",
+    "    \"annual_income_lakh\": [4.0, 18.0, 28.0],",
+    "    \"spend_score\": [75, 31, 5],",
+    "    \"visits_per_month\": [11, 3, 18],",
+    "})",
+    "check = Pipeline([(\"scale\", StandardScaler()), (\"lof\", LocalOutlierFactor(n_neighbors=5, novelty=True))])",
+    "check.fit(old)",
+    "print(\"predict:\", [int(p) for p in check.predict(new)])",
+    "print(\"score:\", [round(float(s), 2) for s in check.decision_function(new)])"
+   ],
+   "newLine": 17,
+   "answer": [
+    "predict: [1, 1, -1]",
+    "score: [0.5, 0.5, -1.16]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.neighbors import LocalOutlierFactor",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "old = pd.DataFrame({",
+        "    \"age\": [24, 27, 22, 26, 29, 46, 44, 50, 48, 42, 35, 33, 38, 36, 31],",
+        "    \"annual_income_lakh\": [3.5, 4.2, 2.8, 5.0, 3.9, 18.5, 17.2, 20.1, 16.8, 19.0, 11.5, 12.8, 10.9, 13.2, 12.0],",
+        "    \"spend_score\": [78, 72, 85, 70, 80, 30, 28, 35, 25, 33, 55, 60, 52, 58, 50],",
+        "    \"visits_per_month\": [12, 11, 13, 10, 12, 3, 2, 4, 3, 2, 7, 8, 6, 7, 8],",
+        "})",
+        "new = pd.DataFrame({",
+        "    \"age\": [25, 45, 20],",
+        "    \"annual_income_lakh\": [4.0, 18.0, 28.0],",
+        "    \"spend_score\": [75, 31, 5],",
+        "    \"visits_per_month\": [11, 3, 18],",
+        "})",
+        "check = Pipeline([(\"scale\", StandardScaler()), (\"lof\", LocalOutlierFactor(n_neighbors=5, novelty=True))])",
+        "check.fit(old)",
+        "print(\"predict:\", [int(p) for p in check.predict(new)])",
+        "print(\"score:\", [round(float(s), 2) for s in check.decision_function(new)])"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predict: [1, 1, -1]",
+        "score: [0.5, 0.5, -1.16]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An anomaly is a row unlike the rest; detectors find them without labels (unsupervised).",
+  "One column: z = (x - mean) / std with abs(z) > 3, or the IQR fences, which stay put when several values are wild.",
+  "IsolationForest(contamination=..., random_state=0): odd rows are isolated by few random cuts; fit_predict gives -1 (odd) or 1, score_samples ranks.",
+  "LocalOutlierFactor compares local density; LOF = -negative_outlier_factor_, near 1 is normal. Scale first; novelty=True to check new rows.",
+  "contamination is your guess of the odd share, not something learnt; with a few known labels, check the flags with precision and recall."
+ ],
+ "recap": [
+  "Anomaly detection: find the rows that do not fit, with no label to learn from.",
+  "z-scores and IQR fences for one column; IsolationForest and LOF for odd mixes of many columns.",
+  "Flags go to a person or a cleaning step; known cases measure how good the flags are."
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "lesson": "ml-13-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Inertia only goes down as k goes up; read its savings, not its minimum.",
+   "Elbow: the k after which one more group saves little.",
+   "Silhouette s = (b - a) / max(a, b): 1 clear, 0 border, below 0 wrong group.",
+   "silhouette_score(X, labels) for a k; silhouette_samples(X, labels) per row.",
+   "Final check: group sizes and raw means must be usable."
+  ],
+  "syntax": [
+   {
+    "code": "fall = {n: KMeans(n_clusters=n, n_init=10, random_state=3).fit(zones).inertia_ for n in range(1, 9)}\ngain = {n: fall[n - 1] - fall[n] for n in range(2, 9)}\n",
+    "note": "Inertia per k and the saving of each extra group."
+   },
+   {
+    "code": "from sklearn.metrics import silhouette_score\n\nfit5 = KMeans(n_clusters=5, n_init=10, random_state=3).fit(zones)\nquality = silhouette_score(zones, fit5.labels_)\n",
+    "note": "Mean silhouette of one clustering; compute it for each k and keep the peak."
+   },
+   {
+    "code": "from sklearn.metrics import silhouette_samples\n\nper_row = silhouette_samples(zones, fit5.labels_)\nborder_rows = per_row < 0.1\n",
+    "note": "Silhouette of every row; rows near 0 sit on a border."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Choosing the k with the lowest inertia.",
+    "fix": "That is always the biggest k tried. Use the elbow and the silhouette."
+   },
+   {
+    "mistake": "Calling silhouette_score with k = 1.",
+    "fix": "It needs at least 2 groups; start the loop at 2."
+   },
+   {
+    "mistake": "Picking k by a score alone.",
+    "fix": "Check group sizes and what the groups mean before using them."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why can't you choose k by the lowest inertia?",
+   "options": [
+    "Inertia is random",
+    "Inertia keeps falling as k grows, down to 0 when every row is its own group",
+    "Inertia only works for k = 3",
+    "Inertia grows with k"
+   ],
+   "answer": 1,
+   "explain": "More centres always sit at least as close to the rows, so the biggest k always wins on inertia."
+  },
+  {
+   "q": "Inertias for k = 1 to 5 are 200, 110, 40, 35, 31. Where is the elbow?",
+   "options": [
+    "k = 1",
+    "k = 2",
+    "k = 3",
+    "k = 5"
+   ],
+   "answer": 2,
+   "explain": "Savings: 90, 70, 5, 4. After k = 3 an extra group saves almost nothing, so the bend is at 3."
+  },
+  {
+   "q": "A customer has a = 2.0 (own group) and b = 5.0 (nearest other group). What is its silhouette?",
+   "options": [
+    "0.4",
+    "3.0",
+    "-0.6",
+    "0.6"
+   ],
+   "answer": 3,
+   "explain": "(b - a) / max(a, b) = (5 - 2) / 5 = 0.6: fairly clearly in its own group."
+  },
+  {
+   "q": "A row's silhouette is -0.3. What does it suggest?",
+   "options": [
+    "It is closer to another group than to its own",
+    "It is the centre of its group",
+    "It is a perfect member",
+    "k is too small to compute"
+   ],
+   "answer": 0,
+   "explain": "Negative means b < a: on average the row is nearer the other group."
+  },
+  {
+   "q": "The best silhouette is at k = 7, but one group has only 2 of 500 customers. What should the shop do?",
+   "options": [
+    "Use k = 7 anyway",
+    "Look at a smaller k whose groups are all big enough to act on",
+    "Drop the silhouette and use the lowest inertia",
+    "Use k = 500"
+   ],
+   "answer": 1,
+   "explain": "Scores suggest k; the groups must also be usable. Apply a size rule and choose the best score among the k that pass."
+  }
+ ]
+}

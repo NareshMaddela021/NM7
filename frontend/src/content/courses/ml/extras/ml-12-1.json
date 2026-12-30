@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-12-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Ratio: one column divided by another (rent per room, bill per GB).",
+   "Flag: (condition).astype(int) gives a 0/1 column.",
+   "Bands: pd.cut(col, bins=[...], labels=[...]); the first edge must be below the smallest value. Dummy columns before a model.",
+   "Long tail: np.log1p(col) (works for 0, unlike np.log).",
+   "Group average: groupby on the training rows, then .map() and .fillna() for other rows.",
+   "FunctionTransformer(func) makes func a Pipeline step."
+  ],
+  "syntax": [
+   {
+    "code": "homes[\"rent_per_room\"] = homes[\"rent\"] / homes[\"rooms\"]\nhomes[\"has_lift\"] = (homes[\"floors\"] > 4).astype(int)\n",
+    "note": "A ratio and a flag in two lines."
+   },
+   {
+    "code": "homes[\"size_band\"] = pd.cut(homes[\"sqft\"], bins=[0, 800, 1500, 10000], labels=[\"small\", \"medium\", \"large\"])\nband_cols = pd.get_dummies(homes[\"size_band\"], prefix=\"size\", dtype=int)\n",
+    "note": "Bands, then 0/1 columns for the model."
+   },
+   {
+    "code": "fit_part, check_part = homes.iloc[:40], homes.iloc[40:]\narea_rent = fit_part.groupby(\"area\")[\"rent\"].mean()\ncheck_part = check_part.assign(area_rent=check_part[\"area\"].map(area_rent).fillna(fit_part[\"rent\"].mean()))\n",
+    "note": "A group average learnt on one part and mapped to another."
+   },
+   {
+    "code": "from sklearn.preprocessing import FunctionTransformer\n\ndef add_rent_per_room(t):\n    t = t.copy()\n    t[\"rent_per_room\"] = t[\"rent\"] / t[\"rooms\"]\n    return t\n\nstep = FunctionTransformer(add_rent_per_room)  # first step of a Pipeline\n",
+    "note": "Feature making as a Pipeline step."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Building a feature from the target, like price per square foot to predict the price.",
+    "fix": "Use only columns you know before the prediction is made."
+   },
+   {
+    "mistake": "Group averages worked out on all rows before the split.",
+    "fix": "Learn them from the training rows (or the training part of each fold) and map them to the rest."
+   },
+   {
+    "mistake": "Keeping every new column you can think of.",
+    "fix": "Score with and without it on the same folds; keep it only if it helps."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why can adding loan_lakh / income_lakh help a logistic regression that already has loan_lakh and income_lakh?",
+   "options": [
+    "It removes the missing values",
+    "A linear model only adds weight times column, so it cannot divide one column by another",
+    "It makes the model a tree",
+    "It doubles the number of rows"
+   ],
+   "answer": 1,
+   "explain": "The model's score is w1 * loan + w2 * income + b. The ratio is a different shape of pattern, so it must be given as its own column."
+  },
+  {
+   "q": "A column of bill per GB has mean 120 and median 30. What does that suggest, and what can help?",
+   "options": [
+    "The column is constant; drop it",
+    "A long tail of a few huge values; try np.log1p",
+    "The column has missing values; use fillna",
+    "Nothing; mean and median are always far apart"
+   ],
+   "answer": 1,
+   "explain": "A mean far above the median means a few very large values. A log squeezes them towards the rest."
+  },
+  {
+   "q": "To predict flat prices, Ravi adds price_per_sqft = price_lakh * 100000 / area_sqft. What is wrong?",
+   "options": [
+    "Nothing, it is a strong feature",
+    "It must be scaled first",
+    "It is made from the target, so it cannot be known for a new flat: leakage",
+    "It should be a flag"
+   ],
+   "answer": 2,
+   "explain": "A feature must be known before the prediction. This one needs the price, which is what we are predicting."
+  },
+  {
+   "q": "Where should the mean price of each locality come from when it is used as a feature?",
+   "options": [
+    "All the rows, so it is more accurate",
+    "The test rows",
+    "The training rows only, then mapped to the test rows"
+   ],
+   "answer": 2,
+   "explain": "Means from all rows contain each test flat's own price; learn them from the training rows only."
+  },
+  {
+   "q": "What does FunctionTransformer(add_ratio) inside a Pipeline give you?",
+   "options": [
+    "The ratio is made automatically for training rows, test rows and new rows",
+    "A faster model",
+    "A scaled ratio without StandardScaler",
+    "Feature selection"
+   ],
+   "answer": 0,
+   "explain": "The pipeline calls add_ratio in fit, predict and cross_val_score, so no new row can be forgotten."
+  }
+ ]
+}

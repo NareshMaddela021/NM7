@@ -18,7 +18,7 @@ statistics (mean, standard deviation, correlation), and nothing about machine le
 - **Indian examples.** Where a method is used: UPI fraud checks, loan approval, telecom churn, food delivery times,
   crop yields, flat prices in a city. Describe the kind of work ("a lending app", "a telecom company"), never a real
   company, bank, app or brand.
-- **Made-up names only.** People: Asha, Ravi, Priya, Kiran, Sneha, Arjun, Meena. Places and businesses: the five
+- **Made-up names only.** People: Asha, Ravi, Priya, Kiran, Sneha, Arjun, Meena. Places and businesses: the six
   datasets' own (Kaveri Nagar, Lake View, Mango Garden, Station Road, Sitara Telecom, Godavari Stores).
 - No emojis, no arrows, no check marks, no links out of nm7. Plain hyphens only.
 - Lesson titles are fixed: they match the video files (`content/mlcourse/videos.txt`, "<number> <title>.mp4", which
@@ -95,6 +95,25 @@ check this by hand, with this table (add a row when you finish a lesson; keep it
 | 11.3 Randomised search | `RandomizedSearchCV(model, space, n_iter, cv, scoring, random_state)`; cost n_iter x folds; powers of 10 for C, alpha and gamma; wide random search then a small zoom grid; comparing with a grid at the same budget; `ParameterSampler`; SVC C and gamma searched together |
 | 11.4 Learning curves | Learning curve by hand (fit on the first n training rows, train vs validation error); `learning_curve(model, X, y, train_sizes=[...], cv=5, shuffle=True, random_state=0, scoring=...)`, averaged with `mean(axis=1)`; neg_ scorers flipped with a minus sign; high bias vs high variance; do more rows help?; `validation_curve(model, X, y, param_name=..., param_range=..., cv=...)`, keep the validation peak |
 | 11.5 Comparing models fairly | One cv object, one scoring and the same Pipeline prep for every model; `DummyClassifier(strategy="most_frequent")` / `DummyRegressor()` baselines; mean and std of fold scores; fold-by-fold differences and wins; a tie when `abs(d.mean()) < d.std()`, simpler model wins a tie; `RepeatedStratifiedKFold` / `RepeatedKFold`; nested CV vs the too-hopeful `best_score_`; choose by CV on the training part, test once |
+| 12.1 Making new features | Ratios, 0/1 flags `(cond).astype(int)`, bands with `pd.cut(bins, labels)` then `get_dummies`, `np.log1p` for long tails, group averages (target encoding) learnt on training rows and inside each fold; a feature built from the target is leakage; testing a feature on the same folds and model; `FunctionTransformer(func)` as a Pipeline step |
+| 12.2 Selecting features | `corrwith`, `VarianceThreshold()`, `SelectKBest(f_classif / f_regression, k)`, `mutual_info_classif(random_state=0)`; `RFE(model, n_features_to_select)`, `SequentialFeatureSelector`; `SelectFromModel(forest, threshold="mean")`; selection inside the Pipeline (selecting on all rows leaks); tuning `select__k`; kept names after PolynomialFeatures or a ColumnTransformer |
+| 12.3 Fixing imbalance with resampling | Random oversampling with `sklearn.utils.resample` plus `pd.concat`; undersampling with `sample`; partial ratios; a SMOTE point `a + u * (b - a)` by hand; imbalanced-learn as code to read only; resample training rows only, inside each CV fold; compared with `class_weight="balanced"`; the ratio chosen on validation rows |
+| 12.4 Text features | `TfidfVectorizer` (`idf_`, `vocabulary_`, `get_feature_names_out`); idf formula; `ngram_range`, `min_df`, `max_df`, `max_features`; top words of a row; counts vs tf-idf; reading `coef_[0]` word weights; text plus numbers in a ColumnTransformer with the text column as a string, not a list; tuning `words__ngram_range` and `words__min_df` |
+| 13.1 K-means | Clustering without a label; assign step (`np.argmin`) and update step (group means), repeat until no label changes; inertia; `KMeans(n_clusters, n_init=10, random_state=0)`, `labels_`, `cluster_centers_`, `inertia_`, `predict`, `fit_predict`; StandardScaler first in a Pipeline, centres back with `inverse_transform`; `customer_id` is not a feature; profile with `groupby(labels).mean()` and sizes, sorted by a mean (group numbers are only names); `train_test_split(X)` with no y |
+| 13.2 Choosing k | Inertia always falls; saving per extra group; elbow by a written rule; silhouette by hand; `silhouette_score`, `silhouette_samples`, mean silhouette per group; best k by silhouette; size floor; choose k on training rows and check on test rows with `predict` |
+| 13.3 Hierarchical clustering | Agglomerative merging by hand; linkage single / complete / average / ward; `AgglomerativeClustering(n_clusters=k, linkage=...)`, `compute_distances=True`, `children_`, `distances_`; `distance_threshold`, `n_clusters_`; cut at the biggest jump as a ratio of neighbouring heights; no predict, so new rows go to the nearest group mean; silhouette to compare with KMeans |
+| 13.4 DBSCAN | Core, border and noise points from eps and min_samples; neighbour counts by hand; `DBSCAN(eps=..., min_samples=...).fit(X)`, `labels_` (-1 = noise), `core_sample_indices_`; scale first; eps from the k-distance (`NearestNeighbors(n_neighbors=k).fit(X).kneighbors(X)`); min_samples about 2 x columns; DBSCAN by hand; silhouette on the non-noise rows against KMeans; noise customers listed for review |
+| 13.5 Customer segmentation | `Pipeline([StandardScaler(), KMeans(n_clusters, n_init=10, random_state=0)])` on behaviour columns (never IDs); k by silhouette, then check the sizes; profiles in raw units; centres back with `inverse_transform`; naming segments by rules against the overall means; choosing a segment for an offer; new customers with `pipe.predict` (never refit); checking segments on held-out customers; DBSCAN noise set aside before KMeans |
+| 14.1 Too many features | Curse of dimensionality (distances bunch up); noise columns hurt KNN more than LogisticRegression; rows per feature; as many features as rows gives train MSE 0; constant columns `nunique() == 1`; `VarianceThreshold` after MinMaxScaler (`variances_`, `get_support()`); near-copies with abs corr above 0.95; small vs wide vs Ridge on test MSE |
+| 14.2 PCA | Standardise, then `PCA(n_components=k)`: `fit_transform` scores, `components_` weights (biggest-size weight positive), `transform` for new rows, `inverse_transform` and the rebuild error; PC1 by hand from `np.cov` + `np.linalg.eigh` with the sign flip; scores are uncorrelated; on raw columns the biggest unit takes PC1; PCA in a Pipeline before a model, k chosen by CV |
+| 14.3 Explained variance | `explained_variance_` and `explained_variance_ratio_`; running total `np.cumsum`; smallest k for a target; `PCA(n_components=0.95)` and `n_components_`; eigenvalue-above-1 rule; scree and elbow; lost share = rebuild share; k by `GridSearchCV` over `pca__n_components`; kept share on test rows; KMeans on PCA scores judged by silhouette |
+| 14.4 Seeing high-dimensional data | 2-D PCA map: axis ranges, group means, share shown, axes named from `components_`; cluster on the full data and only draw on the map; `NearestNeighbors(n_neighbors=2).kneighbors`; `sklearn.manifold.trustworthiness`; `TSNE(n_components=2, perplexity=..., random_state=0)` on small samples only; `plt.scatter` as code to read |
+| 15.1 Anomaly detection | Anomalies found without labels; z-score with abs(z) > 3; several wild values hide each other, IQR fences stay robust; IsolationForest(contamination, random_state=0): fit_predict -1 odd / 1 normal, score_samples; LocalOutlierFactor(n_neighbors, contamination), LOF = -negative_outlier_factor_, scale first; contamination is a guess of the odd share; novelty=True in a Pipeline; checking flags with precision/recall or AUC when a few labels exist; dropping flagged training rows before fitting |
+| 15.2 Market basket analysis | One-hot basket table ((pd.crosstab(bill, item) > 0).astype(int)); support, confidence (with a direction), lift; apriori by hand with itertools.combinations; rules with several items on the left; filtering by min_support, min_confidence and lift; rows turned into items by conditions; words as baskets with CountVectorizer(binary=True, stop_words="english"); mlxtend named as code to read only |
+| 16.1 Trend and seasonality | Time series in time order; `diff()`, `shift(12)`, `rolling(12).mean()` trend; straight-line trend with LinearRegression on t; seasonal effect per calendar month (`pd.to_datetime(...).dt.month`); residual = value - trend - seasonal; seasonally adjusted values; `autocorr(lag=12)`; additive vs multiplicative (named) |
+| 16.2 Splitting by time | Never shuffle: `iloc[:-k]` / `train_test_split(..., shuffle=False)`; naive and seasonal naive baselines; `TimeSeriesSplit(n_splits, test_size, gap, max_train_size)`, also as cv in `cross_val_score`; walk-forward; shuffled splits too hopeful; target-based features must be shifted; choose on time folds, test once |
+| 16.3 ARIMA basics | Stationarity; `diff()` and `diff(12)`; AR(p) by hand from `shift` lags and LinearRegression; `np.linalg.lstsq`; recursive forecasts; undoing differences; choosing p on the newest rows; ARIMA(p, d, q), MA, SARIMA, statsmodels read only |
+| 16.4 Forecasting with ML | A series as a supervised table: lag features, shifted rolling means, features known in advance (festival, month); time split; feature sets compared on the same rows; `GridSearchCV` / `cross_val_score` with `TimeSeriesSplit`; tree models predict the change y - lag12; recursive vs one-step forecasts (`pd.DateOffset`); direct forecasting and LightGBM/XGBoost named |
 
 Conventions every lesson keeps (3.3 depends on them):
 
@@ -110,10 +129,18 @@ Conventions every lesson keeps (3.3 depends on them):
   Write the word percent, and put no comma after a number.
 - A model or split that shuffles always gets `random_state` (0 in examples, 42 for `train_test_split` in assignments,
   or what the task says).
+- Clustering results (group sizes, group means, profiles) are printed sorted by a mean or by size, never by group
+  number: the numbers KMeans, AgglomerativeClustering or DBSCAN give the groups are only names and change with the
+  data or the version.
+- A vectorizer (`CountVectorizer`, `TfidfVectorizer`) in a `ColumnTransformer` takes the text column as a string,
+  `("words", TfidfVectorizer(), "text")`, never as a list `["text"]` (a list hands it a table, not one text per row).
+- The step-through's `goal` is one line of at most 240 characters (checked).
+- Rules and links between items are written in words ("if tea then sugar"), never with an arrow, also in code
+  comments and printed output.
 
 ## 2. The course datasets (`content/mlcourse/datasets.json`)
 
-Five small made-up datasets, used across the whole course so students meet the same columns again and again. Each has
+Six small made-up datasets, used across the whole course so students meet the same columns again and again. Each has
 a file name, the meaning of every column, its target and a 20-row sample. Practice problems make their own rows with
 the **same file name and the same columns** (a subset is fine; checked), so a student who learnt `flats.csv` once
 can read any flats problem.
@@ -125,10 +152,11 @@ can read any flats problem.
 | `churn.csv` | Sitara Telecom customers | `tenure_months, monthly_bill, data_gb, complaints, plan, churned` | `churned` 0/1 |
 | `customers.csv` | Godavari Stores customers | `customer_id, age, annual_income_lakh, spend_score, visits_per_month` | none (clustering) |
 | `sms.csv` | SMS messages | `label, text` | `label` spam / ham |
+| `sales.csv` | Godavari Stores sales, one row per month in time order (2021-01 to 2024-12) | `month, sales_lakh, festival` | `sales_lakh` (time series, Chapter 16) |
 
 Data note: every value is made up, generated with a fixed seed so it looks real (bigger flats cost more, Station Road
 is cheaper than Lake View, low credit scores default more, customers with more complaints churn more, spam talks about
-prizes and links). Localities are Kaveri Nagar, Lake View, Mango Garden and Station Road. Prices, incomes and loans are in lakh rupees,
+prizes and links, shop sales grow each year and rise in the festival month). Localities are Kaveri Nagar, Lake View, Mango Garden and Station Road. Prices, incomes, loans and sales are in lakh rupees,
 bills in rupees. A problem may add a missing value or an outlier on purpose
 when its lesson is about them (2.2, 2.3); say so in the prompt.
 
@@ -138,7 +166,7 @@ when its lesson is about them (2.2, 2.3); say so in the prompt.
 | --- | --- |
 | Course order (Start here, chapters, lessons, numbers, exam rules) | `content/mlcourse/order.json` |
 | The 96 video file names | `content/mlcourse/videos.txt` |
-| The five datasets | `content/mlcourse/datasets.json` |
+| The six datasets | `content/mlcourse/datasets.json` |
 | Step-through (Understand) and new words | `content/courses/ml/lessons/<id>.json` |
 | Cheat sheet and 5 MCQs | `content/courses/ml/extras/<id>.json` |
 | Intro card, 10 practice problems, the assignment | `content/mlcourse/lessons/<id>.json` |

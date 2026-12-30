@@ -1,0 +1,589 @@
+{
+ "id": "ml-12-2",
+ "course": "ml",
+ "chapter": 12,
+ "n": 2,
+ "title": "Selecting features",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student drops useless columns with filters (VarianceThreshold, SelectKBest with f_classif, f_regression, mutual information), wrappers (RFE, forward selection) and SelectFromModel, inside the Pipeline, tuning k by CV.",
+ "words": [
+  {
+   "te": "లక్షణాల ఎంపిక",
+   "en": "feature selection",
+   "meaning": "Keeping only the columns that help the model and dropping the rest."
+  },
+  {
+   "te": "వడపోత పద్ధతి",
+   "en": "filter method",
+   "meaning": "Scoring each column on its own against the target (correlation, F score, mutual information), before any model."
+  },
+  {
+   "te": "మోడల్ ఆధారిత ఎంపిక",
+   "en": "wrapper method",
+   "meaning": "Using a model to test columns together, such as RFE or forward selection."
+  },
+  {
+   "te": "అంతర్గత ఎంపిక",
+   "en": "embedded method",
+   "meaning": "The model judges the columns while it learns: tree importances or Lasso weights with SelectFromModel."
+  },
+  {
+   "te": "పరస్పర సమాచారం",
+   "en": "mutual information",
+   "meaning": "How much knowing a column tells you about the target, for any kind of link; 0 means nothing."
+  },
+  {
+   "te": "పునరావృత తొలగింపు",
+   "en": "recursive feature elimination",
+   "meaning": "RFE: fit, drop the column with the smallest weight, refit, until the wanted number is left."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "More columns, worse model",
+   "text": "You might think more columns can only help. Not so. Here 40 made-up flats have 3 real columns. The program adds 30 columns of random noise and fits LinearRegression on 30 training flats both ways. With noise, the model has 33 weights for 30 rows: it fits the training prices almost perfectly and misses the test flats badly. Feature selection (లక్షణాల ఎంపిక) keeps only the columns that help: the model gets more accurate, faster and easier to explain.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.metrics import mean_absolute_error",
+    "",
+    "r = np.random.RandomState(0)",
+    "real = np.column_stack([r.uniform(0.6, 2.0, 40), r.randint(1, 5, 40), r.randint(0, 26, 40)])",
+    "price = 55 * real[:, 0] + 4 * real[:, 1] - 0.5 * real[:, 2] + r.normal(0, 4, 40)",
+    "noisy = np.hstack([real, r.normal(size=(40, 30))])",
+    "for name, X in [(\"3 real columns\", real), (\"3 real + 30 noise\", noisy)]:",
+    "    model = LinearRegression().fit(X[:30], price[:30])",
+    "    train = mean_absolute_error(price[:30], model.predict(X[:30]))",
+    "    test = mean_absolute_error(price[30:], model.predict(X[30:]))",
+    "    print(name, \"train MAE\", round(train, 1), \"test MAE\", round(test, 1))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "3 real columns train MAE 2.7 test MAE 4.2",
+    "3 real + 30 noise train MAE 0.0 test MAE 30.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.metrics import mean_absolute_error",
+        "",
+        "r = np.random.RandomState(0)",
+        "real = np.column_stack([r.uniform(0.6, 2.0, 40), r.randint(1, 5, 40), r.randint(0, 26, 40)])",
+        "price = 55 * real[:, 0] + 4 * real[:, 1] - 0.5 * real[:, 2] + r.normal(0, 4, 40)",
+        "noisy = np.hstack([real, r.normal(size=(40, 30))])",
+        "for name, X in [(\"3 real columns\", real), (\"3 real + 30 noise\", noisy)]:",
+        "    model = LinearRegression().fit(X[:30], price[:30])",
+        "    train = mean_absolute_error(price[:30], model.predict(X[:30]))",
+        "    test = mean_absolute_error(price[30:], model.predict(X[30:]))",
+        "    print(name, \"train MAE\", round(train, 1), \"test MAE\", round(test, 1))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "3 real columns train MAE 2.7 test MAE 4.2",
+        "3 real + 30 noise train MAE 0.0 test MAE 30.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Filter: score each column alone",
+   "text": "Three families of methods. A filter (వడపోత పద్ధతి, filter method) scores each column on its own against the target, before any model: correlation, the F score (f_classif for classes, f_regression for numbers) or mutual information. SelectKBest(f_classif, k=2) keeps the 2 best. Line by line: fit works out scores_; get_feature_names_out() gives the kept names. Filters are fast, but they judge each column alone. VarianceThreshold() is the simplest filter: it drops columns that never change.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 200 made-up Sitara Telecom customers; data_gb has nothing to do with churn",
+    "r = np.random.RandomState(4)",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, 200), \"monthly_bill\": r.randint(149, 1200, 200),",
+    "                      \"data_gb\": r.randint(1, 61, 200), \"complaints\": r.poisson(0.9, 200)})",
+    "z = 1.2 - churn[\"tenure_months\"] / 14 + 1.1 * churn[\"complaints\"] + (churn[\"monthly_bill\"] - 650) / 500",
+    "y = (r.rand(200) < 1 / (1 + np.exp(-z))).astype(int)",
+    "from sklearn.feature_selection import SelectKBest, f_classif",
+    "",
+    "sel = SelectKBest(f_classif, k=2).fit(churn, y)",
+    "for col, s in zip(churn.columns, sel.scores_):",
+    "    print(col, \"F score\", round(s, 1))",
+    "print(\"kept:\", list(sel.get_feature_names_out()))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "tenure_months F score 55.0",
+    "monthly_bill F score 7.3",
+    "data_gb F score 0.8",
+    "complaints F score 40.2",
+    "kept: ['tenure_months', 'complaints']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 200 made-up Sitara Telecom customers; data_gb has nothing to do with churn",
+        "r = np.random.RandomState(4)",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, 200), \"monthly_bill\": r.randint(149, 1200, 200),",
+        "                      \"data_gb\": r.randint(1, 61, 200), \"complaints\": r.poisson(0.9, 200)})",
+        "z = 1.2 - churn[\"tenure_months\"] / 14 + 1.1 * churn[\"complaints\"] + (churn[\"monthly_bill\"] - 650) / 500",
+        "y = (r.rand(200) < 1 / (1 + np.exp(-z))).astype(int)",
+        "from sklearn.feature_selection import SelectKBest, f_classif",
+        "",
+        "sel = SelectKBest(f_classif, k=2).fit(churn, y)",
+        "for col, s in zip(churn.columns, sel.scores_):",
+        "    print(col, \"F score\", round(s, 1))",
+        "print(\"kept:\", list(sel.get_feature_names_out()))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "tenure_months F score 55.0",
+        "monthly_bill F score 7.3",
+        "data_gb F score 0.8",
+        "complaints F score 40.2",
+        "kept: ['tenure_months', 'complaints']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: wrapper and embedded",
+   "text": "A wrapper (మోడల్ ఆధారిత ఎంపిక, wrapper method) uses a model to test columns together. RFE fits, drops the column with the smallest weight, refits, and repeats; ranking_ 1 means kept. SequentialFeatureSelector adds columns one at a time, keeping the one that raises the CV score most (forward selection). An embedded method (అంతర్గత ఎంపిక) lets the model judge while it learns: SelectFromModel keeps the columns whose importance (or Lasso weight, 4.3) is above a threshold. RFE and forward selection both drop data_gb; the forest with threshold=\"mean\" is stricter and keeps only tenure.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 200 made-up Sitara Telecom customers; data_gb has nothing to do with churn",
+    "r = np.random.RandomState(4)",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, 200), \"monthly_bill\": r.randint(149, 1200, 200),",
+    "                      \"data_gb\": r.randint(1, 61, 200), \"complaints\": r.poisson(0.9, 200)})",
+    "z = 1.2 - churn[\"tenure_months\"] / 14 + 1.1 * churn[\"complaints\"] + (churn[\"monthly_bill\"] - 650) / 500",
+    "y = (r.rand(200) < 1 / (1 + np.exp(-z))).astype(int)",
+    "from sklearn.ensemble import RandomForestClassifier",
+    "from sklearn.feature_selection import RFE, SelectFromModel, SequentialFeatureSelector",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "Xs = pd.DataFrame(StandardScaler().fit_transform(churn), columns=churn.columns)",
+    "rfe = RFE(LogisticRegression(), n_features_to_select=3).fit(Xs, y)",
+    "print(\"RFE ranks:\", dict(zip(churn.columns, rfe.ranking_.tolist())))",
+    "sfs = SequentialFeatureSelector(LogisticRegression(), n_features_to_select=3, direction=\"forward\", cv=5).fit(Xs, y)",
+    "print(\"forward picks:\", list(sfs.get_feature_names_out()))",
+    "sfm = SelectFromModel(RandomForestClassifier(n_estimators=100, random_state=0), threshold=\"mean\").fit(churn, y)",
+    "print(\"forest keeps:\", list(sfm.get_feature_names_out()))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "RFE ranks: {'tenure_months': 1, 'monthly_bill': 1, 'data_gb': 2, 'complaints': 1}",
+    "forward picks: ['tenure_months', 'monthly_bill', 'complaints']",
+    "forest keeps: ['tenure_months']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 200 made-up Sitara Telecom customers; data_gb has nothing to do with churn",
+        "r = np.random.RandomState(4)",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, 200), \"monthly_bill\": r.randint(149, 1200, 200),",
+        "                      \"data_gb\": r.randint(1, 61, 200), \"complaints\": r.poisson(0.9, 200)})",
+        "z = 1.2 - churn[\"tenure_months\"] / 14 + 1.1 * churn[\"complaints\"] + (churn[\"monthly_bill\"] - 650) / 500",
+        "y = (r.rand(200) < 1 / (1 + np.exp(-z))).astype(int)",
+        "from sklearn.ensemble import RandomForestClassifier",
+        "from sklearn.feature_selection import RFE, SelectFromModel, SequentialFeatureSelector",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "Xs = pd.DataFrame(StandardScaler().fit_transform(churn), columns=churn.columns)",
+        "rfe = RFE(LogisticRegression(), n_features_to_select=3).fit(Xs, y)",
+        "print(\"RFE ranks:\", dict(zip(churn.columns, rfe.ranking_.tolist())))",
+        "sfs = SequentialFeatureSelector(LogisticRegression(), n_features_to_select=3, direction=\"forward\", cv=5).fit(Xs, y)",
+        "print(\"forward picks:\", list(sfs.get_feature_names_out()))",
+        "sfm = SelectFromModel(RandomForestClassifier(n_estimators=100, random_state=0), threshold=\"mean\").fit(churn, y)",
+        "print(\"forest keeps:\", list(sfm.get_feature_names_out()))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "RFE ranks: {'tenure_months': 1, 'monthly_bill': 1, 'data_gb': 2, 'complaints': 1}",
+        "forward picks: ['tenure_months', 'monthly_bill', 'complaints']",
+        "forest keeps: ['tenure_months']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: choose k with cross-validation",
+   "text": "How many columns? Treat k as a setting and tune it. Line by line: the selector is a Pipeline step named select, so GridSearchCV can try select__k = 1, 2, 3, 4, and in every fold the selector is fitted on the training part only. cv_results_ shows the CV AUC of each k. Here k = 3 scores about the same as k = 4: the noise column adds nothing, so the simpler model with 3 columns is the better choice. A telecom company would rather explain three inputs than four.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 200 made-up Sitara Telecom customers; data_gb has nothing to do with churn",
+    "r = np.random.RandomState(4)",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, 200), \"monthly_bill\": r.randint(149, 1200, 200),",
+    "                      \"data_gb\": r.randint(1, 61, 200), \"complaints\": r.poisson(0.9, 200)})",
+    "z = 1.2 - churn[\"tenure_months\"] / 14 + 1.1 * churn[\"complaints\"] + (churn[\"monthly_bill\"] - 650) / 500",
+    "y = (r.rand(200) < 1 / (1 + np.exp(-z))).astype(int)",
+    "from sklearn.feature_selection import SelectKBest, f_classif",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import GridSearchCV, StratifiedKFold",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"select\", SelectKBest(f_classif)), (\"model\", LogisticRegression())])",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "search = GridSearchCV(pipe, {\"select__k\": [1, 2, 3, 4]}, cv=cv, scoring=\"roc_auc\").fit(churn, y)",
+    "for k, auc in zip([1, 2, 3, 4], search.cv_results_[\"mean_test_score\"]):",
+    "    print(\"k =\", k, \"CV AUC\", round(auc, 3))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "k = 1 CV AUC 0.727",
+    "k = 2 CV AUC 0.834",
+    "k = 3 CV AUC 0.858",
+    "k = 4 CV AUC 0.858"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 200 made-up Sitara Telecom customers; data_gb has nothing to do with churn",
+        "r = np.random.RandomState(4)",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, 200), \"monthly_bill\": r.randint(149, 1200, 200),",
+        "                      \"data_gb\": r.randint(1, 61, 200), \"complaints\": r.poisson(0.9, 200)})",
+        "z = 1.2 - churn[\"tenure_months\"] / 14 + 1.1 * churn[\"complaints\"] + (churn[\"monthly_bill\"] - 650) / 500",
+        "y = (r.rand(200) < 1 / (1 + np.exp(-z))).astype(int)",
+        "from sklearn.feature_selection import SelectKBest, f_classif",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import GridSearchCV, StratifiedKFold",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"select\", SelectKBest(f_classif)), (\"model\", LogisticRegression())])",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "search = GridSearchCV(pipe, {\"select__k\": [1, 2, 3, 4]}, cv=cv, scoring=\"roc_auc\").fit(churn, y)",
+        "for k, auc in zip([1, 2, 3, 4], search.cv_results_[\"mean_test_score\"]):",
+        "    print(\"k =\", k, \"CV AUC\", round(auc, 3))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k = 1 CV AUC 0.727",
+        "k = 2 CV AUC 0.834",
+        "k = 3 CV AUC 0.858",
+        "k = 4 CV AUC 0.858"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Can pure noise look useful?",
+   "text": "Meena has only 20 customers and 50 columns of pure random noise, with a churn label that is also random. She works out each noise column's correlation with the label and counts how many look 'useful', with a correlation above 0.3 in size. Guess the count.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "r = np.random.RandomState(7)",
+    "label = r.randint(0, 2, 20)",
+    "noise = r.normal(size=(20, 50))",
+    "corr = np.array([np.corrcoef(noise[:, j], label)[0, 1] for j in range(50)])",
+    "print(\"columns with abs(corr) > 0.3:\", int(np.sum(np.abs(corr) > 0.3)))",
+    "print(\"largest:\", round(np.abs(corr).max(), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "columns with abs(corr) > 0.3: 9",
+    "largest: 0.52"
+   ],
+   "guess": {
+    "question": "How many of the 50 random columns have a correlation above 0.3 in size?",
+    "options": [
+     "None: random numbers never correlate",
+     "Several of them",
+     "All 50"
+    ],
+    "answer": 1,
+    "explain": "On 20 rows chance alone gives sizeable correlations. A filter on few rows happily keeps lucky noise, so always check a selection with cross-validation and the selector inside the Pipeline."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(7)",
+        "label = r.randint(0, 2, 20)",
+        "noise = r.normal(size=(20, 50))",
+        "corr = np.array([np.corrcoef(noise[:, j], label)[0, 1] for j in range(50)])",
+        "print(\"columns with abs(corr) > 0.3:\", int(np.sum(np.abs(corr) > 0.3)))",
+        "print(\"largest:\", round(np.abs(corr).max(), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "r = np.random.RandomState(7)",
+        "label = r.randint(0, 2, 20)",
+        "noise = r.normal(size=(20, 50))",
+        "corr = np.array([np.corrcoef(noise[:, j], label)[0, 1] for j in range(50)])",
+        "print(\"columns with abs(corr) > 0.3:\", int(np.sum(np.abs(corr) > 0.3)))",
+        "print(\"largest:\", round(np.abs(corr).max(), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "columns with abs(corr) > 0.3: 9",
+        "largest: 0.52"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: selecting before the split",
+   "text": "Arjun picks the 5 best of 200 columns with SelectKBest on all rows, then cross-validates the model on those 5. The labels are random, so the honest accuracy is about 0.5, yet he sees far more: the validation rows helped choose the columns. The fix: make the selector the first step of a Pipeline, so cross_val_score refits it on the training part of every fold.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.feature_selection import SelectKBest, f_classif",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "r = np.random.RandomState(1)",
+    "X = r.normal(size=(60, 200))",
+    "y = r.randint(0, 2, 60)",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "X5 = SelectKBest(f_classif, k=5).fit(X, y).transform(X)",
+    "print(\"wrong:\", round(cross_val_score(LogisticRegression(), X5, y, cv=cv).mean(), 2))",
+    "pipe = Pipeline([(\"select\", SelectKBest(f_classif, k=5)), (\"model\", LogisticRegression())])",
+    "print(\"right:\", round(cross_val_score(pipe, X, y, cv=cv).mean(), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "wrong: 0.68",
+    "right: 0.42"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.feature_selection import SelectKBest, f_classif",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "r = np.random.RandomState(1)",
+        "X = r.normal(size=(60, 200))",
+        "y = r.randint(0, 2, 60)",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "X5 = SelectKBest(f_classif, k=5).fit(X, y).transform(X)",
+        "print(\"wrong:\", round(cross_val_score(LogisticRegression(), X5, y, cv=cv).mean(), 2))",
+        "pipe = Pipeline([(\"select\", SelectKBest(f_classif, k=5)), (\"model\", LogisticRegression())])",
+        "print(\"right:\", round(cross_val_score(pipe, X, y, cv=cv).mean(), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: 0.68",
+        "right: 0.42"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Selecting features",
+   "text": "Selecting features: keep the columns that help and drop the rest. Filters (VarianceThreshold, correlation, SelectKBest with f_classif, f_regression or mutual information) score columns alone and are fast; wrappers (RFE, SequentialFeatureSelector) test columns together inside a model; embedded methods (SelectFromModel with a forest or Lasso) judge while learning. The selector learns from the target, so it lives inside the Pipeline, and the number to keep is tuned by CV.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 200 made-up Sitara Telecom customers; data_gb has nothing to do with churn",
+    "r = np.random.RandomState(4)",
+    "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, 200), \"monthly_bill\": r.randint(149, 1200, 200),",
+    "                      \"data_gb\": r.randint(1, 61, 200), \"complaints\": r.poisson(0.9, 200)})",
+    "z = 1.2 - churn[\"tenure_months\"] / 14 + 1.1 * churn[\"complaints\"] + (churn[\"monthly_bill\"] - 650) / 500",
+    "y = (r.rand(200) < 1 / (1 + np.exp(-z))).astype(int)",
+    "from sklearn.feature_selection import SelectKBest, f_classif",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"select\", SelectKBest(f_classif, k=3)), (\"model\", LogisticRegression())])",
+    "pipe.fit(churn, y)",
+    "print(\"kept:\", list(churn.columns[pipe.named_steps[\"select\"].get_support()]))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "kept: ['tenure_months', 'monthly_bill', 'complaints']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 200 made-up Sitara Telecom customers; data_gb has nothing to do with churn",
+        "r = np.random.RandomState(4)",
+        "churn = pd.DataFrame({\"tenure_months\": r.randint(1, 73, 200), \"monthly_bill\": r.randint(149, 1200, 200),",
+        "                      \"data_gb\": r.randint(1, 61, 200), \"complaints\": r.poisson(0.9, 200)})",
+        "z = 1.2 - churn[\"tenure_months\"] / 14 + 1.1 * churn[\"complaints\"] + (churn[\"monthly_bill\"] - 650) / 500",
+        "y = (r.rand(200) < 1 / (1 + np.exp(-z))).astype(int)",
+        "from sklearn.feature_selection import SelectKBest, f_classif",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"select\", SelectKBest(f_classif, k=3)), (\"model\", LogisticRegression())])",
+        "pipe.fit(churn, y)",
+        "print(\"kept:\", list(churn.columns[pipe.named_steps[\"select\"].get_support()]))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "kept: ['tenure_months', 'monthly_bill', 'complaints']"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Useless columns add noise: on few rows they make the model overfit.",
+  "Filters score each column alone: VarianceThreshold, correlation, SelectKBest(f_classif / f_regression / mutual_info_classif, k=...).",
+  "Wrappers test columns inside a model: RFE (ranking_, support_) and SequentialFeatureSelector.",
+  "Embedded: SelectFromModel keeps columns above a threshold of importance or weight.",
+  "The selector learns from the target: put it inside the Pipeline and tune k with select__k by CV."
+ ],
+ "recap": [
+  "Feature selection keeps the columns that help and drops noise.",
+  "Filter, wrapper and embedded methods trade speed for looking at columns together.",
+  "Select inside the folds, never on all rows first."
+ ]
+}

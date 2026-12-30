@@ -1,0 +1,620 @@
+{
+ "id": "ml-12-1",
+ "course": "ml",
+ "chapter": 12,
+ "n": 1,
+ "title": "Making new features",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student makes new columns (ratios, flags, pd.cut bands, np.log1p, group averages learnt on training rows), tests each against the same folds, and puts feature making inside a Pipeline with FunctionTransformer.",
+ "words": [
+  {
+   "te": "కొత్త లక్షణం తయారీ",
+   "en": "feature engineering",
+   "meaning": "Working out new columns from the ones you have, so the model can see a pattern more easily."
+  },
+  {
+   "te": "నిష్పత్తి",
+   "en": "ratio",
+   "meaning": "One column divided by another, like loan divided by income."
+  },
+  {
+   "te": "జెండా",
+   "en": "flag",
+   "meaning": "A 0/1 column that answers one yes/no question about a row, like 'any complaint'."
+  },
+  {
+   "te": "విభాగం",
+   "en": "bin",
+   "meaning": "A band of a number column (new, middle, old) made with pd.cut."
+  },
+  {
+   "te": "లాగ్ మార్పు",
+   "en": "log transform",
+   "meaning": "np.log1p of a column: squeezes a long tail of huge values towards the rest."
+  },
+  {
+   "te": "గుంపు సగటు",
+   "en": "group average",
+   "meaning": "Each row gets the mean of its group, such as the mean price of its locality; learnt from training rows only."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Same data, a better question",
+   "text": "A model only sees the columns you give it. Look at these six applicants. Income alone does not tell who defaulted, and the loan alone does not either: Ravi borrowed 12 lakh and paid back, Kiran borrowed 9 and did not. Divide loan by income and the picture is clear: everyone whose loan is more than about one and a half years of income defaulted. That new column is a made feature (కొత్త లక్షణం తయారీ, feature engineering): knowledge of how lending works, turned into a number.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"name\": [\"Ravi\", \"Kiran\", \"Asha\", \"Arjun\", \"Meena\", \"Sneha\"],",
+    "    \"income_lakh\": [20, 5, 4, 16, 6, 12],",
+    "    \"loan_lakh\": [12, 9, 2, 30, 4, 25],",
+    "    \"defaulted\": [0, 1, 0, 1, 0, 1],",
+    "})",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "print(loans.sort_values(\"loan_to_income\").round(2).to_string(index=False))"
+   ],
+   "newLine": 8,
+   "answer": [
+    " name  income_lakh  loan_lakh  defaulted  loan_to_income",
+    " Asha            4          2          0            0.50",
+    " Ravi           20         12          0            0.60",
+    "Meena            6          4          0            0.67",
+    "Kiran            5          9          1            1.80",
+    "Arjun           16         30          1            1.88",
+    "Sneha           12         25          1            2.08"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"name\": [\"Ravi\", \"Kiran\", \"Asha\", \"Arjun\", \"Meena\", \"Sneha\"],",
+        "    \"income_lakh\": [20, 5, 4, 16, 6, 12],",
+        "    \"loan_lakh\": [12, 9, 2, 30, 4, 25],",
+        "    \"defaulted\": [0, 1, 0, 1, 0, 1],",
+        "})",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "print(loans.sort_values(\"loan_to_income\").round(2).to_string(index=False))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        " name  income_lakh  loan_lakh  defaulted  loan_to_income",
+        " Asha            4          2          0            0.50",
+        " Ravi           20         12          0            0.60",
+        "Meena            6          4          0            0.67",
+        "Kiran            5          9          1            1.80",
+        "Arjun           16         30          1            1.88",
+        "Sneha           12         25          1            2.08"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Five ways to make a feature",
+   "text": "Line by line, on six Sitara Telecom customers. A ratio (నిష్పత్తి, ratio) divides two columns: bill per GB. A flag (జెండా, flag) is a yes/no question stored as 1/0: any complaint. A band (విభాగం, bin) cuts a number into named groups with pd.cut. np.log1p squeezes a long tail: one customer pays 599 rupees for 1 GB. A group average with groupby().transform(\"mean\") gives each row the mean of its group. Each line is ordinary pandas from earlier lessons; the skill is choosing what to make.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [2, 30, 5, 48, 14, 60],",
+    "    \"monthly_bill\": [599, 299, 899, 449, 699, 199],",
+    "    \"data_gb\": [1, 20, 6, 30, 10, 2],",
+    "    \"complaints\": [3, 0, 1, 0, 2, 0],",
+    "    \"plan\": [\"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\"],",
+    "})",
+    "churn[\"bill_per_gb\"] = (churn[\"monthly_bill\"] / churn[\"data_gb\"]).round(1)",
+    "churn[\"any_complaint\"] = (churn[\"complaints\"] > 0).astype(int)",
+    "churn[\"tenure_band\"] = pd.cut(churn[\"tenure_months\"], bins=[0, 6, 24, 72], labels=[\"short\", \"mid\", \"long\"])",
+    "churn[\"log_bill_per_gb\"] = np.log1p(churn[\"bill_per_gb\"]).round(2)",
+    "churn[\"plan_avg_bill\"] = churn.groupby(\"plan\")[\"monthly_bill\"].transform(\"mean\").round(1)",
+    "print(churn.drop(columns=[\"monthly_bill\", \"data_gb\"]).to_string(index=False))"
+   ],
+   "newLine": 10,
+   "answer": [
+    " tenure_months  complaints     plan  bill_per_gb  any_complaint tenure_band  log_bill_per_gb  plan_avg_bill",
+    "             2           3  prepaid        599.0              1       short             6.40          732.3",
+    "            30           0 postpaid         15.0              0        long             2.77          315.7",
+    "             5           1  prepaid        149.8              1       short             5.02          732.3",
+    "            48           0 postpaid         15.0              0        long             2.77          315.7",
+    "            14           2  prepaid         69.9              1         mid             4.26          732.3",
+    "            60           0 postpaid         99.5              0        long             4.61          315.7"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [2, 30, 5, 48, 14, 60],",
+        "    \"monthly_bill\": [599, 299, 899, 449, 699, 199],",
+        "    \"data_gb\": [1, 20, 6, 30, 10, 2],",
+        "    \"complaints\": [3, 0, 1, 0, 2, 0],",
+        "    \"plan\": [\"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\", \"prepaid\", \"postpaid\"],",
+        "})",
+        "churn[\"bill_per_gb\"] = (churn[\"monthly_bill\"] / churn[\"data_gb\"]).round(1)",
+        "churn[\"any_complaint\"] = (churn[\"complaints\"] > 0).astype(int)",
+        "churn[\"tenure_band\"] = pd.cut(churn[\"tenure_months\"], bins=[0, 6, 24, 72], labels=[\"short\", \"mid\", \"long\"])",
+        "churn[\"log_bill_per_gb\"] = np.log1p(churn[\"bill_per_gb\"]).round(2)",
+        "churn[\"plan_avg_bill\"] = churn.groupby(\"plan\")[\"monthly_bill\"].transform(\"mean\").round(1)",
+        "print(churn.drop(columns=[\"monthly_bill\", \"data_gb\"]).to_string(index=False))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        " tenure_months  complaints     plan  bill_per_gb  any_complaint tenure_band  log_bill_per_gb  plan_avg_bill",
+        "             2           3  prepaid        599.0              1       short             6.40          732.3",
+        "            30           0 postpaid         15.0              0        long             2.77          315.7",
+        "             5           1  prepaid        149.8              1       short             5.02          732.3",
+        "            48           0 postpaid         15.0              0        long             2.77          315.7",
+        "            14           2  prepaid         69.9              1         mid             4.26          732.3",
+        "            60           0 postpaid         99.5              0        long             4.61          315.7"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: the ratio lifts the AUC",
+   "text": "300 made-up applicants whose risk depends on loan divided by income and on the credit score. Line by line: pipe and cv are fixed once, so both runs are fair. The first cross_val_score sees the three raw columns; a logistic regression can only add weight times column, so it cannot divide. The second run gets loan_to_income as a fourth column. Same rows, same folds, same model: the jump in AUC is what the feature is worth. This is how a lending app decides whether a new column earns its place.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 300 made-up applicants; the risk depends on loan compared with income, and on the credit score",
+    "r = np.random.RandomState(2)",
+    "loans = pd.DataFrame({\"income_lakh\": r.uniform(3, 25, 300), \"loan_lakh\": r.uniform(1, 30, 300),",
+    "                      \"credit_score\": r.randint(550, 851, 300)})",
+    "z = 3 * (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - (loans[\"credit_score\"] - 700) / 40",
+    "loans[\"defaulted\"] = (r.rand(300) < 1 / (1 + np.exp(-z))).astype(int)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "raw = [\"income_lakh\", \"loan_lakh\", \"credit_score\"]",
+    "for cols in [raw, raw + [\"loan_to_income\"]]:",
+    "    auc = cross_val_score(pipe, loans[cols], loans[\"defaulted\"], cv=cv, scoring=\"roc_auc\").mean()",
+    "    print(len(cols), \"columns: AUC\", round(auc, 3))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "3 columns: AUC 0.898",
+    "4 columns: AUC 0.923"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 300 made-up applicants; the risk depends on loan compared with income, and on the credit score",
+        "r = np.random.RandomState(2)",
+        "loans = pd.DataFrame({\"income_lakh\": r.uniform(3, 25, 300), \"loan_lakh\": r.uniform(1, 30, 300),",
+        "                      \"credit_score\": r.randint(550, 851, 300)})",
+        "z = 3 * (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - (loans[\"credit_score\"] - 700) / 40",
+        "loans[\"defaulted\"] = (r.rand(300) < 1 / (1 + np.exp(-z))).astype(int)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "raw = [\"income_lakh\", \"loan_lakh\", \"credit_score\"]",
+        "for cols in [raw, raw + [\"loan_to_income\"]]:",
+        "    auc = cross_val_score(pipe, loans[cols], loans[\"defaulted\"], cv=cv, scoring=\"roc_auc\").mean()",
+        "    print(len(cols), \"columns: AUC\", round(auc, 3))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "3 columns: AUC 0.898",
+        "4 columns: AUC 0.923"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: the feature inside a Pipeline",
+   "text": "If you make a column by hand, you must remember to make it again for every new applicant. FunctionTransformer (sklearn.preprocessing) turns a plain function into a Pipeline step. Line by line: add_ratio copies the table and adds the column; the Pipeline runs it before the scaler; fit, cross_val_score and predict all call it for you. The new applicant goes in with only the three raw numbers, and the pipeline adds the ratio itself: the scaler saw 4 columns.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 300 made-up applicants; the risk depends on loan compared with income, and on the credit score",
+    "r = np.random.RandomState(2)",
+    "loans = pd.DataFrame({\"income_lakh\": r.uniform(3, 25, 300), \"loan_lakh\": r.uniform(1, 30, 300),",
+    "                      \"credit_score\": r.randint(550, 851, 300)})",
+    "z = 3 * (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - (loans[\"credit_score\"] - 700) / 40",
+    "loans[\"defaulted\"] = (r.rand(300) < 1 / (1 + np.exp(-z))).astype(int)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "from sklearn.preprocessing import FunctionTransformer",
+    "",
+    "def add_ratio(table):",
+    "    table = table.copy()",
+    "    table[\"loan_to_income\"] = table[\"loan_lakh\"] / table[\"income_lakh\"]",
+    "    return table",
+    "",
+    "pipe = Pipeline([(\"feat\", FunctionTransformer(add_ratio)), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "pipe.fit(loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\"]], loans[\"defaulted\"])",
+    "new = pd.DataFrame({\"income_lakh\": [5.0], \"loan_lakh\": [12.0], \"credit_score\": [680]})",
+    "print(\"columns the scaler saw:\", pipe.named_steps[\"scale\"].n_features_in_)",
+    "print(\"chance of default:\", round(pipe.predict_proba(new)[0, 1], 2))"
+   ],
+   "newLine": 21,
+   "answer": [
+    "columns the scaler saw: 4",
+    "chance of default: 0.89"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 300 made-up applicants; the risk depends on loan compared with income, and on the credit score",
+        "r = np.random.RandomState(2)",
+        "loans = pd.DataFrame({\"income_lakh\": r.uniform(3, 25, 300), \"loan_lakh\": r.uniform(1, 30, 300),",
+        "                      \"credit_score\": r.randint(550, 851, 300)})",
+        "z = 3 * (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - (loans[\"credit_score\"] - 700) / 40",
+        "loans[\"defaulted\"] = (r.rand(300) < 1 / (1 + np.exp(-z))).astype(int)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "from sklearn.preprocessing import FunctionTransformer",
+        "",
+        "def add_ratio(table):",
+        "    table = table.copy()",
+        "    table[\"loan_to_income\"] = table[\"loan_lakh\"] / table[\"income_lakh\"]",
+        "    return table",
+        "",
+        "pipe = Pipeline([(\"feat\", FunctionTransformer(add_ratio)), (\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "pipe.fit(loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\"]], loans[\"defaulted\"])",
+        "new = pd.DataFrame({\"income_lakh\": [5.0], \"loan_lakh\": [12.0], \"credit_score\": [680]})",
+        "print(\"columns the scaler saw:\", pipe.named_steps[\"scale\"].n_features_in_)",
+        "print(\"chance of default:\", round(pipe.predict_proba(new)[0, 1], 2))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "columns the scaler saw: 4",
+        "chance of default: 0.89"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Price per square foot for a price model?",
+   "text": "Arjun predicts flat prices. He adds price_per_sqft = price_lakh * 100000 / area_sqft as a feature, because 'price per square foot is what buyers talk about'. He scores LinearRegression with cross-validation, first with area and age, then with his new column added. Guess what he sees.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import KFold, cross_val_score",
+    "",
+    "r = np.random.RandomState(3)",
+    "flats = pd.DataFrame({\"area_sqft\": r.uniform(600, 2000, 80), \"age_years\": r.randint(0, 26, 80)})",
+    "flats[\"price_lakh\"] = 0.055 * flats[\"area_sqft\"] - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 80)",
+    "flats[\"price_per_sqft\"] = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+    "cv = KFold(n_splits=5, shuffle=True, random_state=0)",
+    "for cols in [[\"area_sqft\", \"age_years\"], [\"area_sqft\", \"age_years\", \"price_per_sqft\"]]:",
+    "    r2 = cross_val_score(LinearRegression(), flats[cols], flats[\"price_lakh\"], cv=cv).mean()",
+    "    print(cols, \"R squared\", round(r2, 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "['area_sqft', 'age_years'] R squared 0.918",
+    "['area_sqft', 'age_years', 'price_per_sqft'] R squared 0.988"
+   ],
+   "guess": {
+    "question": "What happens to the R squared when price_per_sqft is added?",
+    "options": [
+     "It drops, because the new column is noise",
+     "It jumps close to 1, because the feature is made from the price itself",
+     "It stays the same",
+     "The program stops with an error"
+    ],
+    "answer": 1,
+    "explain": "price_per_sqft times area is the price, so the model gets the answer inside a feature. For a new flat the price is unknown, so the column cannot be made: it is target leakage (2.7). Never build a feature from the target."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import KFold, cross_val_score",
+        "",
+        "r = np.random.RandomState(3)",
+        "flats = pd.DataFrame({\"area_sqft\": r.uniform(600, 2000, 80), \"age_years\": r.randint(0, 26, 80)})",
+        "flats[\"price_lakh\"] = 0.055 * flats[\"area_sqft\"] - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 80)",
+        "flats[\"price_per_sqft\"] = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+        "cv = KFold(n_splits=5, shuffle=True, random_state=0)",
+        "for cols in [[\"area_sqft\", \"age_years\"], [\"area_sqft\", \"age_years\", \"price_per_sqft\"]]:",
+        "    r2 = cross_val_score(LinearRegression(), flats[cols], flats[\"price_lakh\"], cv=cv).mean()",
+        "    print(cols, \"R squared\", round(r2, 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import KFold, cross_val_score",
+        "",
+        "r = np.random.RandomState(3)",
+        "flats = pd.DataFrame({\"area_sqft\": r.uniform(600, 2000, 80), \"age_years\": r.randint(0, 26, 80)})",
+        "flats[\"price_lakh\"] = 0.055 * flats[\"area_sqft\"] - 0.5 * flats[\"age_years\"] + r.normal(0, 6, 80)",
+        "flats[\"price_per_sqft\"] = flats[\"price_lakh\"] * 100000 / flats[\"area_sqft\"]",
+        "cv = KFold(n_splits=5, shuffle=True, random_state=0)",
+        "for cols in [[\"area_sqft\", \"age_years\"], [\"area_sqft\", \"age_years\", \"price_per_sqft\"]]:",
+        "    r2 = cross_val_score(LinearRegression(), flats[cols], flats[\"price_lakh\"], cv=cv).mean()",
+        "    print(cols, \"R squared\", round(r2, 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "['area_sqft', 'age_years'] R squared 0.918",
+        "['area_sqft', 'age_years', 'price_per_sqft'] R squared 0.988"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: group averages from all rows",
+   "text": "Sneha gives each flat its locality's mean price as a feature, worked out with groupby on all rows before the split. Each test flat's own price is then inside its own feature, and the test score looks better than it will be on new flats. The program shows the two test flats: their locality mean from all rows (wrong) and from the training rows only (right). The fix: learn every feature that uses the target from the training rows (or the training part of each fold), then map it to the test rows, filling a missing group with the training mean.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"locality\": [\"Lake View\", \"Lake View\", \"Lake View\", \"Station Road\", \"Station Road\", \"Station Road\"],",
+    "    \"price_lakh\": [80.0, 84.0, 120.0, 40.0, 44.0, 48.0],",
+    "})",
+    "train, test = flats.drop(index=[2, 5]), flats.loc[[2, 5]]",
+    "wrong = flats.groupby(\"locality\")[\"price_lakh\"].mean()",
+    "right = train.groupby(\"locality\")[\"price_lakh\"].mean()",
+    "print(test.assign(wrong_mean=test[\"locality\"].map(wrong).round(1), right_mean=test[\"locality\"].map(right)).to_string(index=False))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "    locality  price_lakh  wrong_mean  right_mean",
+    "   Lake View       120.0        94.7        82.0",
+    "Station Road        48.0        44.0        42.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"locality\": [\"Lake View\", \"Lake View\", \"Lake View\", \"Station Road\", \"Station Road\", \"Station Road\"],",
+        "    \"price_lakh\": [80.0, 84.0, 120.0, 40.0, 44.0, 48.0],",
+        "})",
+        "train, test = flats.drop(index=[2, 5]), flats.loc[[2, 5]]",
+        "wrong = flats.groupby(\"locality\")[\"price_lakh\"].mean()",
+        "right = train.groupby(\"locality\")[\"price_lakh\"].mean()",
+        "print(test.assign(wrong_mean=test[\"locality\"].map(wrong).round(1), right_mean=test[\"locality\"].map(right)).to_string(index=False))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "    locality  price_lakh  wrong_mean  right_mean",
+        "   Lake View       120.0        94.7        82.0",
+        "Station Road        48.0        44.0        42.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Making new features",
+   "text": "Making new features (feature engineering): use what you know about the business to work out new columns, such as ratios, flags, bands, logs and group averages, that let the model see a pattern it could not see from the raw columns. Test each one fairly (same folds, same model) and keep it only if it helps. Make features inside a Pipeline or one function so new rows get them too, never build one from the target, and learn group averages from the training rows only.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "# 300 made-up applicants; the risk depends on loan compared with income, and on the credit score",
+    "r = np.random.RandomState(2)",
+    "loans = pd.DataFrame({\"income_lakh\": r.uniform(3, 25, 300), \"loan_lakh\": r.uniform(1, 30, 300),",
+    "                      \"credit_score\": r.randint(550, 851, 300)})",
+    "z = 3 * (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - (loans[\"credit_score\"] - 700) / 40",
+    "loans[\"defaulted\"] = (r.rand(300) < 1 / (1 + np.exp(-z))).astype(int)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+    "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+    "loans[\"big_loan\"] = (loans[\"loan_to_income\"] > 1.5).astype(int)",
+    "cols = [\"income_lakh\", \"loan_lakh\", \"credit_score\", \"loan_to_income\", \"big_loan\"]",
+    "print(\"AUC with made features:\", round(cross_val_score(pipe, loans[cols], loans[\"defaulted\"], cv=cv, scoring=\"roc_auc\").mean(), 3))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "AUC with made features: 0.926"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.model_selection import StratifiedKFold, cross_val_score",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "# 300 made-up applicants; the risk depends on loan compared with income, and on the credit score",
+        "r = np.random.RandomState(2)",
+        "loans = pd.DataFrame({\"income_lakh\": r.uniform(3, 25, 300), \"loan_lakh\": r.uniform(1, 30, 300),",
+        "                      \"credit_score\": r.randint(550, 851, 300)})",
+        "z = 3 * (loans[\"loan_lakh\"] / loans[\"income_lakh\"] - 1.5) - (loans[\"credit_score\"] - 700) / 40",
+        "loans[\"defaulted\"] = (r.rand(300) < 1 / (1 + np.exp(-z))).astype(int)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)",
+        "loans[\"loan_to_income\"] = loans[\"loan_lakh\"] / loans[\"income_lakh\"]",
+        "loans[\"big_loan\"] = (loans[\"loan_to_income\"] > 1.5).astype(int)",
+        "cols = [\"income_lakh\", \"loan_lakh\", \"credit_score\", \"loan_to_income\", \"big_loan\"]",
+        "print(\"AUC with made features:\", round(cross_val_score(pipe, loans[cols], loans[\"defaulted\"], cv=cv, scoring=\"roc_auc\").mean(), 3))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "AUC with made features: 0.926"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A model sees only the columns you give it; a made feature brings in what you know about the business.",
+  "Ratios, flags, bands (pd.cut), logs (np.log1p) and group averages are the common kinds.",
+  "A linear model cannot divide or compare columns by itself, so a ratio or flag can lift its score.",
+  "Keep a feature only if the same folds and the same model score better with it.",
+  "Never build a feature from the target; learn group averages from the training rows only.",
+  "FunctionTransformer puts feature making inside a Pipeline, so new rows get the same columns."
+ ],
+ "recap": [
+  "New features turn business knowledge into numbers the model can use.",
+  "Test each new feature fairly and keep only those that help.",
+  "Make features the same way for training rows, test rows and new rows, without the target."
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-16-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Time series rows must be in time order (sort_values on the date) with each period once.",
+   "rolling(12).mean() on monthly data averages a whole year, so the season cancels and the trend is left.",
+   "A straight-line trend: LinearRegression on t = 0, 1, 2, ...; 12 * slope is the growth per year.",
+   "Seasonal effect = average of (value - trend) per calendar month; adjusted = value - seasonal effect.",
+   "diff() = change from the last period, shift(12) = the same month last year, autocorr(lag=k) = correlation with k periods back."
+  ],
+  "syntax": [
+   {
+    "code": "bills = pd.read_csv(\"power.csv\")\nbills[\"when\"] = pd.to_datetime(bills[\"period\"])\nbills = bills.sort_values(\"when\")\nbills[\"mon\"] = bills[\"when\"].dt.month\n",
+    "note": "Parse the dates, sort in time order and take the calendar month (1 to 12) for seasonal groups."
+   },
+   {
+    "code": "units = bills[\"units\"]\nsmooth = units.rolling(12).mean()      # yearly window\nstep_up = units.diff()                 # vs last period\nyear_ago = units.shift(12)             # same month last year\n",
+    "note": "The three moves of time series work: a window, a difference and a lag."
+   },
+   {
+    "code": "idx = np.arange(len(units)).reshape(-1, 1)\nbase = LinearRegression().fit(idx, units).predict(idx)\nby_month = (units - base).groupby(bills[\"mon\"]).mean()\n",
+    "note": "Remove a straight-line trend, then average what is left per calendar month."
+   },
+   {
+    "code": "rest = units - base - bills[\"mon\"].map(by_month)\n# a large abs(rest) marks an odd month\n",
+    "note": "The residual: value minus trend minus the month's seasonal effect."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using diff, shift or rolling on rows that are not sorted by time.",
+    "fix": "Sort by the date (and drop repeated periods) first."
+   },
+   {
+    "mistake": "Averaging raw values per calendar month on a growing series.",
+    "fix": "Subtract the trend first; otherwise later months in each year look better."
+   },
+   {
+    "mistake": "Judging June against May without the season.",
+    "fix": "Compare with the same month last year, or use seasonally adjusted values."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Monthly sales rise slowly over five years and also peak every October. What are these two parts called?",
+   "options": [
+    "Trend and seasonality",
+    "Residual and trend",
+    "Noise and lag",
+    "Seasonality and residual"
+   ],
+   "answer": 0,
+   "explain": "The slow rise is the trend; the pattern that repeats every year is seasonality."
+  },
+  {
+   "q": "Why does rolling(12).mean() on monthly data show the trend?",
+   "options": [
+    "It removes the first 12 months",
+    "Each window holds every calendar month once, so the season cancels",
+    "It fits a straight line"
+   ],
+   "answer": 1,
+   "explain": "A full year in every window means each festival high and monsoon low is inside it, so they average out."
+  },
+  {
+   "q": "sales.shift(12) next to sales gives what?",
+   "options": [
+    "The change since last month",
+    "The average of 12 months",
+    "The sales of the same month one year earlier",
+    "The sales 12 months in the future"
+   ],
+   "answer": 2,
+   "explain": "shift(12) moves every value 12 rows down, so each row sees the value from 12 months before."
+  },
+  {
+   "q": "June sales fell 3 lakh from May, and June's seasonal effect is 4 lakh below May's. What happened to the seasonally adjusted sales?",
+   "options": [
+    "They fell 7 lakh",
+    "They fell 3 lakh",
+    "They did not change",
+    "They rose about 1 lakh"
+   ],
+   "answer": 3,
+   "explain": "Adjusted change = raw change - (June effect - May effect) = -3 - (-4) = +1. The fall is the usual monsoon dip."
+  },
+  {
+   "q": "After removing trend and season, one month has a residual four times the usual spread. What does it suggest?",
+   "options": [
+    "Something unusual happened that month",
+    "The trend is wrong for every month",
+    "It is a festival month"
+   ],
+   "answer": 0,
+   "explain": "Festival months are already in the seasonal part. A big residual is a surprise: a bulk order, a closure, or a data error worth checking."
+  }
+ ]
+}

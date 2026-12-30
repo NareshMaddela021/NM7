@@ -1,0 +1,1120 @@
+{
+ "lesson": "ml-13-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Customers as dots on income and spend: three crowded patches become three clusters, each grown from dots with many close neighbours, while a few lonely dots far from any crowd stay grey as noise."
+  },
+  "example": "Priya scales income and spend for Godavari Stores customers. DBSCAN finds three crowds on its own and leaves out four customers who fit no crowd; she checks those four by hand.",
+  "name": "DBSCAN",
+  "definition": "A clustering method that grows clusters from crowded points (at least min_samples within eps) and labels points in no crowd as noise (-1); no k is needed.",
+  "usedIn": "Grouping shop customers and flagging odd ones, spotting unusual UPI payments, finding crowded pickup spots for food delivery, and grouping crop fields by soil readings."
+ },
+ "questions": [
+  {
+   "id": "ml-13-4-q1",
+   "display": "13.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the neighbours",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nThe input is one line: a customer_id. Count how many customers are at a distance of at most 0.5 from that customer in X (the customer itself counts, its distance is 0). Use the straight-line distance np.sqrt(np.sum((X - X[i]) ** 2, axis=1)).\nPrint neighbours: <count>, then core if the count is at least 5 (min_samples = 5), otherwise not core.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,57,25.1,69,6\nC002,56,25.9,81,4\nC003,49,21.8,39,4\nC004,21,5.5,76,15\nC005,30,3.7,77,10\nC006,61,25.9,85,6\nC007,40,13.6,61,8\nC008,48,18.1,34,3\nC009,63,23.3,66,8\nC010,47,15.7,30,1\nC011,29,6.5,93,12\nC012,55,26.0,93,5\nC013,25,6.5,83,14\nC014,50,20.1,41,2\nC015,46,16.1,26,1\nC016,41,24.5,99,14\nC017,38,13.7,55,10\nC018,40,11.7,63,6\nC019,41,14.1,53,9\nC020,29,3.2,73,11\nC021,39,17.2,29,4\nC022,28,3.7,77,14\nC023,51,26.3,83,7\nC024,34,10.3,63,9\nC025,47,23.6,84,4\nC026,40,17.7,21,5\nC027,54,20.7,32,2\nC028,20,5.7,73,13\nC029,36,13.3,61,6\nC030,32,5.5,76,9\nC031,48,18.3,30,4\nC032,45,21.4,21,4\nC033,36,12.4,60,5\nC034,39,9.8,57,6\nC035,27,4.4,68,12\nC036,52,28.0,77,6\nC037,26,4.3,69,15\nC038,55,27.2,87,2\nC039,37,10.1,41,8\nC040,25,11.1,41,16\nC041,55,23.9,84,5\nC042,34,20.4,31,2\n"
+   },
+   "tests": [
+    {
+     "in": "C023\n",
+     "out": "neighbours: 8\ncore",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,57,25.1,69,6\nC002,56,25.9,81,4\nC003,49,21.8,39,4\nC004,21,5.5,76,15\nC005,30,3.7,77,10\nC006,61,25.9,85,6\nC007,40,13.6,61,8\nC008,48,18.1,34,3\nC009,63,23.3,66,8\nC010,47,15.7,30,1\nC011,29,6.5,93,12\nC012,55,26.0,93,5\nC013,25,6.5,83,14\nC014,50,20.1,41,2\nC015,46,16.1,26,1\nC016,41,24.5,99,14\nC017,38,13.7,55,10\nC018,40,11.7,63,6\nC019,41,14.1,53,9\nC020,29,3.2,73,11\nC021,39,17.2,29,4\nC022,28,3.7,77,14\nC023,51,26.3,83,7\nC024,34,10.3,63,9\nC025,47,23.6,84,4\nC026,40,17.7,21,5\nC027,54,20.7,32,2\nC028,20,5.7,73,13\nC029,36,13.3,61,6\nC030,32,5.5,76,9\nC031,48,18.3,30,4\nC032,45,21.4,21,4\nC033,36,12.4,60,5\nC034,39,9.8,57,6\nC035,27,4.4,68,12\nC036,52,28.0,77,6\nC037,26,4.3,69,15\nC038,55,27.2,87,2\nC039,37,10.1,41,8\nC040,25,11.1,41,16\nC041,55,23.9,84,5\nC042,34,20.4,31,2\n"
+     }
+    },
+    {
+     "in": "C033\n",
+     "out": "neighbours: 4\nnot core",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,22,1.5,76,9\nC002,23,4.7,69,10\nC003,30,12.0,56,9\nC004,53,25.1,89,7\nC005,34,13.0,49,6\nC006,45,15.9,17,3\nC007,23,6.5,77,11\nC008,37,10.9,62,5\nC009,47,25.8,82,7\nC010,55,23.6,82,7\nC011,50,18.7,25,3\nC012,55,25.4,74,8\nC013,28,6.5,75,7\nC014,54,21.4,82,5\nC015,25,4.9,73,14\nC016,18,1.8,75,13\nC017,24,2.7,68,11\nC018,51,19.2,37,2\nC019,41,11.4,46,10\nC020,37,15.1,51,7\nC021,35,12.1,59,8\nC022,51,26.1,80,6\nC023,46,15.9,33,3\nC024,44,24.5,76,6\nC025,57,24.3,70,6\nC026,59,2.2,61,8\nC027,41,15.6,37,4\nC028,38,10.7,53,6\nC029,27,5.1,73,14\nC030,29,13.9,51,7\nC031,47,28.6,66,6\nC032,21,5.6,79,13\nC033,31,5.8,86,16\nC034,28,2.5,73,13\nC035,36,12.6,58,9\nC036,56,26.3,76,7\nC037,38,9.9,46,8\nC038,28,7.4,31,18\nC039,32,5.6,79,14\nC040,50,28.5,76,5\nC041,47,20.1,36,4\nC042,37,10.2,55,9\nC043,38,19.9,39,3\nC044,43,9.0,34,6\nC045,56,25.5,74,8\nC046,64,23.7,82,7\nC047,46,17.0,29,4\n"
+     }
+    },
+    {
+     "in": "C026\n",
+     "out": "neighbours: 5\ncore",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,24.0,75,6\nC002,53,26.5,77,4\nC003,32,12.2,57,8\nC004,20,1.8,81,12\nC005,23,1.5,74,13\nC006,42,18.3,39,0\nC007,25,3.9,77,14\nC008,34,12.3,59,10\nC009,28,4.5,78,12\nC010,18,4.7,66,12\nC011,25,3.1,66,12\nC012,43,18.7,24,3\nC013,31,15.1,61,7\nC014,29,2.1,84,13\nC015,52,10.0,82,6\nC016,32,12.9,54,6\nC017,27,3.4,74,15\nC018,49,18.7,32,3\nC019,27,3.6,75,14\nC020,53,26.4,81,7\nC021,28,13.1,57,7\nC022,25,3.3,78,15\nC023,47,20.5,23,3\nC024,52,26.1,62,5\nC025,51,16.9,29,0\nC026,53,23.2,84,5\nC027,39,11.7,54,8\nC028,45,26.6,70,14\nC029,36,11.2,44,10\nC030,34,10.8,53,6\nC031,45,16.4,32,4\nC032,40,14.3,44,5\nC033,33,13.0,45,7\nC034,37,11.3,66,10\nC035,46,16.9,32,1\nC036,46,16.7,19,5\nC037,38,18.8,22,1\nC038,42,10.4,50,8\nC039,65,23.4,81,5\nC040,24,5.5,69,10\nC041,34,12.9,58,5\nC042,28,6.3,64,12\nC043,50,17.3,39,5\nC044,54,24.9,82,3\nC045,49,17.0,26,0\nC046,21,4.2,75,12\nC047,18,4.5,71,13\nC048,38,11.7,52,6\nC049,20,4.5,73,13\nC050,20,3.5,72,13\nC051,51,27.7,68,5\nC052,31,4.5,80,11\n"
+     }
+    },
+    {
+     "in": "C025\n",
+     "out": "neighbours: 2\nnot core",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,46,17.4,18,1\nC002,23,6.2,75,12\nC003,23,1.5,78,14\nC004,37,11.0,57,6\nC005,34,10.3,50,7\nC006,25,1.6,74,12\nC007,45,18.8,26,4\nC008,51,19.9,27,3\nC009,45,20.5,21,2\nC010,33,14.3,46,5\nC011,22,12.4,60,8\nC012,29,4.9,62,11\nC013,41,18.0,29,4\nC014,35,12.5,64,8\nC015,63,22.7,74,5\nC016,30,13.0,62,7\nC017,53,26.3,79,5\nC018,50,18.0,25,3\nC019,44,17.3,28,4\nC020,45,19.3,34,0\nC021,36,11.6,51,6\nC022,37,13.4,54,6\nC023,54,23.3,86,4\nC024,22,2.2,83,10\nC025,58,27.2,85,7\nC026,36,10.1,45,8\nC027,55,26.8,72,6\nC028,24,2.8,74,13\nC029,34,11.6,53,6\nC030,59,22.1,82,4\nC031,55,13.7,27,16\nC032,37,12.2,52,5\nC033,41,15.1,30,2\nC034,29,2.9,71,12\nC035,44,15.9,32,5\nC036,32,12.3,59,7\nC037,38,11.8,47,5\nC038,23,1.5,67,14\n"
+     }
+    },
+    {
+     "in": "C035\n",
+     "out": "neighbours: 8\ncore",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,3.3,79,12\nC002,24,3.4,76,13\nC003,59,25.0,78,5\nC004,29,14.3,47,7\nC005,51,9.5,68,7\nC006,27,6.3,70,13\nC007,60,25.6,96,5\nC008,31,12.6,65,7\nC009,40,18.2,31,2\nC010,43,11.6,48,7\nC011,54,23.6,88,7\nC012,31,3.8,88,13\nC013,31,4.2,81,10\nC014,42,19.8,42,3\nC015,52,24.6,71,8\nC016,46,18.0,27,6\nC017,52,18.0,91,18\nC018,38,9.6,43,7\nC019,36,17.3,32,4\nC020,47,20.4,39,5\nC021,25,3.7,71,12\nC022,42,19.3,31,3\nC023,48,20.6,22,4\nC024,48,21.5,25,2\nC025,38,18.8,28,2\nC026,47,18.0,40,4\nC027,44,17.8,27,5\nC028,26,1.8,75,9\nC029,54,24.1,86,7\nC030,27,5.4,61,12\nC031,29,2.2,20,16\nC032,43,13.8,50,6\nC033,30,12.0,39,6\nC034,40,19.2,23,5\nC035,51,26.6,87,5\nC036,55,28.5,61,7\nC037,23,5.8,76,12\nC038,59,23.2,76,7\nC039,61,26.7,86,8\nC040,22,4.8,78,13\nC041,32,10.7,55,7\nC042,58,24.6,81,7\nC043,32,1.5,74,15\nC044,54,23.8,71,5\nC045,60,24.0,71,5\nC046,29,3.1,63,12\nC047,50,19.3,31,5\nC048,32,13.0,51,4\nC049,36,10.5,52,6\nC050,34,5.1,76,15\nC051,35,3.6,72,10\nC052,29,10.9,59,7\nC053,22,4.3,73,11\nC054,49,17.5,43,1\nC055,27,4.6,76,13\nC056,61,24.4,76,8\nC057,58,24.1,73,8\nC058,58,25.5,76,7\nC059,57,25.7,85,5\n"
+     }
+    },
+    {
+     "in": "C016\n",
+     "out": "neighbours: 3\nnot core",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,34,15.1,49,7\nC002,53,26.5,84,5\nC003,37,13.5,53,8\nC004,39,17.9,39,0\nC005,22,1.6,73,12\nC006,43,15.2,25,3\nC007,43,15.5,25,5\nC008,45,17.4,27,4\nC009,46,17.7,29,3\nC010,58,25.5,80,7\nC011,35,12.4,53,9\nC012,36,9.6,59,5\nC013,39,10.5,47,7\nC014,32,11.1,51,7\nC015,40,9.5,85,9\nC016,55,15.0,65,21\nC017,33,11.9,58,7\nC018,22,3.2,73,11\nC019,33,11.0,55,8\nC020,23,5.2,86,9\nC021,35,12.6,51,7\nC022,46,18.4,32,3\nC023,49,23.3,81,6\nC024,32,14.4,54,6\nC025,29,3.9,76,11\nC026,37,5.8,30,0\nC027,58,23.9,86,7\nC028,27,5.2,73,12\nC029,48,17.5,33,1\nC030,31,11.7,51,6\nC031,53,26.6,75,3\nC032,34,12.2,57,7\nC033,31,10.8,60,8\nC034,47,18.3,30,3\nC035,36,12.0,49,9\nC036,57,24.6,84,9\nC037,30,13.1,64,9\nC038,30,10.6,54,6\nC039,53,17.6,70,18\nC040,60,24.0,86,8\nC041,30,2.4,74,12\nC042,27,4.2,72,13\nC043,18,7.5,77,13\nC044,52,26.9,79,7\nC045,57,28.0,78,4\nC046,46,17.2,29,4\nC047,42,18.2,21,2\nC048,51,25.5,81,6\nC049,30,9.6,64,7\nC050,52,27.8,75,6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Distances are measured in the scaled columns; customers within 0.5 are counted, itself included: neighbours: 8, core. 5 or more makes a core point."
+    },
+    {
+     "test": 1,
+     "why": "Distances are measured in the scaled columns; customers within 0.5 are counted, itself included: neighbours: 4, not core. Fewer than 5, so it is not a core point."
+    },
+    {
+     "test": 2,
+     "why": "Distances are measured in the scaled columns; customers within 0.5 are counted, itself included: neighbours: 5, core. 5 or more makes a core point."
+    }
+   ],
+   "hints": {
+    "idea": "A point is a core point when at least min_samples points (itself included) lie within eps of it. Here eps = 0.5 and min_samples = 5.",
+    "approach": "Find the row position i of the customer, work out its distance to every row of X, and count the distances that are at most 0.5.",
+    "outline": "i = customers.index[customers[\"customer_id\"] == cid][0]; dist = np.sqrt(np.sum((X - X[i]) ** 2, axis=1)); n = int(np.sum(dist <= 0.5)); print both lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and scale the two columns.",
+     "Read the customer_id and find its row position i.",
+     "Work out the distance from X[i] to every row.",
+     "Count the distances at most 0.5 (itself included) and print the count.",
+     "Print core when the count is at least 5, else not core."
+    ],
+    "why": "This count is the whole test DBSCAN makes for each point. A customer in a crowd has many neighbours and is a core point; a loner has few. O(n) work for one customer."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\ncid = input().strip()\ni = customers.index[customers[\"customer_id\"] == cid][0]\ndist = np.sqrt(np.sum((X - X[i]) ** 2, axis=1))\nn = int(np.sum(dist <= 0.5))\nprint(\"neighbours:\", n)\nprint(\"core\" if n >= 5 else \"not core\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\ncid = input().strip()\ni = customers.index[customers[\"customer_id\"] == cid][0]\n# work out the distances from X[i] and count those at most 0.5\nn = 0\nprint(\"neighbours:\", n)\n"
+   },
+   "mistake": {
+    "text": "Leaving the customer itself out of the count.",
+    "why": "DBSCAN counts the point itself in min_samples. Its distance to itself is 0, so dist <= 0.5 already includes it; do not subtract 1."
+   }
+  },
+  {
+   "id": "ml-13-4-q2",
+   "display": "13.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Run DBSCAN",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nFit model = DBSCAN(eps=0.5, min_samples=5) on X. model.labels_ gives one label per customer: 0, 1, 2, ... for the clusters and -1 for noise.\nPrint two lines: clusters: <number of clusters, not counting -1> and noise: <number of customers labelled -1>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,30,4.2,69,13\nC002,53,23.9,78,5\nC003,36,10.6,54,6\nC004,49,16.9,30,6\nC005,38,13.0,57,8\nC006,35,8.6,45,7\nC007,39,16.1,34,6\nC008,39,12.3,31,6\nC009,38,13.7,61,9\nC010,42,14.5,58,6\nC011,55,25.0,77,6\nC012,38,12.0,54,6\nC013,27,5.1,84,13\nC014,26,2.3,73,11\nC015,33,12.3,50,7\nC016,27,15.6,55,4\nC017,51,17.0,30,1\nC018,46,17.0,24,4\nC019,48,17.4,17,2\nC020,49,16.4,39,1\nC021,56,24.2,78,6\nC022,35,9.8,54,8\nC023,57,23.2,87,5\nC024,25,1.5,68,13\nC025,39,12.0,55,6\nC026,38,13.0,55,8\nC027,58,24.2,84,4\nC028,22,3.0,70,11\nC029,24,1.7,69,12\nC030,51,26.4,93,4\nC031,26,4.2,57,12\nC032,29,11.9,55,8\nC033,30,10.9,55,5\nC034,50,25.0,78,7\nC035,54,21.3,67,6\nC036,36,12.7,48,8\nC037,24,4.0,77,11\nC038,18,25.1,50,8\nC039,21,1.5,70,11\nC040,47,19.9,24,2\nC041,39,13.7,69,3\nC042,44,17.1,27,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "clusters: 4\nnoise: 6",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,30,4.2,69,13\nC002,53,23.9,78,5\nC003,36,10.6,54,6\nC004,49,16.9,30,6\nC005,38,13.0,57,8\nC006,35,8.6,45,7\nC007,39,16.1,34,6\nC008,39,12.3,31,6\nC009,38,13.7,61,9\nC010,42,14.5,58,6\nC011,55,25.0,77,6\nC012,38,12.0,54,6\nC013,27,5.1,84,13\nC014,26,2.3,73,11\nC015,33,12.3,50,7\nC016,27,15.6,55,4\nC017,51,17.0,30,1\nC018,46,17.0,24,4\nC019,48,17.4,17,2\nC020,49,16.4,39,1\nC021,56,24.2,78,6\nC022,35,9.8,54,8\nC023,57,23.2,87,5\nC024,25,1.5,68,13\nC025,39,12.0,55,6\nC026,38,13.0,55,8\nC027,58,24.2,84,4\nC028,22,3.0,70,11\nC029,24,1.7,69,12\nC030,51,26.4,93,4\nC031,26,4.2,57,12\nC032,29,11.9,55,8\nC033,30,10.9,55,5\nC034,50,25.0,78,7\nC035,54,21.3,67,6\nC036,36,12.7,48,8\nC037,24,4.0,77,11\nC038,18,25.1,50,8\nC039,21,1.5,70,11\nC040,47,19.9,24,2\nC041,39,13.7,69,3\nC042,44,17.1,27,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "clusters: 4\nnoise: 5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,56,24.2,72,4\nC002,43,14.2,56,7\nC003,19,3.0,73,12\nC004,61,24.1,83,6\nC005,40,12.1,62,6\nC006,28,3.6,72,14\nC007,30,5.5,85,12\nC008,45,16.5,26,3\nC009,32,11.0,58,9\nC010,58,25.5,71,6\nC011,29,2.4,87,13\nC012,35,10.0,57,8\nC013,48,18.2,24,2\nC014,40,17.5,39,3\nC015,22,4.8,71,13\nC016,24,5.7,75,14\nC017,21,24.4,9,5\nC018,30,2.2,76,12\nC019,35,13.6,60,3\nC020,37,17.5,34,5\nC021,53,24.0,86,6\nC022,49,18.4,37,2\nC023,52,3.6,8,5\nC024,44,37.7,88,15\nC025,32,14.1,59,8\nC026,38,8.5,51,7\nC027,30,12.4,51,7\nC028,36,11.7,51,6\nC029,43,11.5,54,4\nC030,47,16.5,33,4\nC031,45,17.7,40,4\nC032,30,4.5,75,11\nC033,38,14.8,61,6\nC034,47,15.2,24,3\nC035,33,11.7,57,7\nC036,21,2.5,76,9\nC037,19,2.7,74,14\nC038,45,18.9,21,1\nC039,26,5.3,77,13\nC040,63,27.8,82,6\nC041,51,24.6,86,7\nC042,51,18.1,35,1\nC043,47,18.5,27,4\nC044,43,15.8,29,4\nC045,42,17.0,21,2\nC046,46,17.8,26,3\nC047,49,19.2,21,3\nC048,48,20.4,38,3\nC049,33,11.8,48,6\nC050,55,28.5,75,6\nC051,37,18.9,34,4\nC052,33,11.6,48,9\nC053,24,5.5,73,12\nC054,37,13.6,47,8\nC055,18,4.3,71,13\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "clusters: 4\nnoise: 3",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,30,5.5,78,13\nC002,54,25.5,84,8\nC003,22,4.3,59,11\nC004,55,24.5,83,6\nC005,33,12.0,64,8\nC006,24,4.7,72,13\nC007,34,11.9,51,6\nC008,24,5.5,70,14\nC009,50,19.4,23,4\nC010,26,5.8,70,12\nC011,24,4.4,75,11\nC012,18,6.7,63,11\nC013,36,10.0,46,5\nC014,39,34.8,97,11\nC015,42,18.9,27,1\nC016,62,27.5,70,7\nC017,26,9.6,52,9\nC018,47,15.8,38,3\nC019,60,25.6,79,6\nC020,28,1.8,74,12\nC021,34,7.8,88,7\nC022,55,25.3,76,9\nC023,61,24.7,85,7\nC024,33,11.9,54,7\nC025,40,11.3,53,8\nC026,38,11.2,59,6\nC027,56,27.1,78,5\nC028,52,25.1,84,4\nC029,19,1.6,72,12\nC030,25,3.3,79,14\nC031,55,24.1,79,4\nC032,46,17.3,30,2\nC033,53,25.2,79,7\nC034,30,12.1,64,8\nC035,44,18.0,26,6\nC036,57,27.8,81,5\nC037,49,19.0,33,1\nC038,38,12.6,67,6\nC039,49,16.4,31,5\nC040,42,17.9,30,3\nC041,47,15.9,35,17\nC042,63,30.9,51,21\nC043,24,4.3,80,11\nC044,40,18.3,24,3\nC045,40,10.1,54,6\nC046,41,14.9,34,4\nC047,38,18.6,19,5\nC048,55,26.9,86,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "clusters: 3\nnoise: 3",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,49,18.9,34,3\nC002,33,14.2,46,8\nC003,34,12.0,58,7\nC004,54,24.4,72,7\nC005,55,25.1,80,6\nC006,48,21.1,44,4\nC007,43,18.6,29,3\nC008,50,24.8,90,7\nC009,48,16.2,31,2\nC010,49,18.6,29,5\nC011,26,2.5,80,13\nC012,57,26.5,81,7\nC013,48,18.0,27,1\nC014,27,5.3,80,12\nC015,32,29.6,64,4\nC016,19,2.0,72,9\nC017,23,3.4,84,13\nC018,61,8.4,67,21\nC019,46,17.6,40,3\nC020,51,27.5,75,4\nC021,59,23.8,76,5\nC022,31,12.2,38,8\nC023,58,23.9,71,4\nC024,58,24.1,81,6\nC025,46,15.0,26,2\nC026,49,18.7,37,1\nC027,36,11.9,58,10\nC028,24,5.5,83,13\nC029,48,20.1,21,1\nC030,40,15.7,25,4\nC031,36,8.4,49,7\nC032,20,3.0,82,13\nC033,52,25.3,75,5\nC034,33,14.2,58,9\nC035,57,24.5,83,8\nC036,43,16.9,32,2\nC037,28,3.9,78,14\nC038,51,17.6,25,2\nC039,23,4.2,74,13\nC040,44,17.6,26,0\nC041,24,5.9,70,11\nC042,36,10.9,50,7\nC043,47,16.6,34,2\nC044,49,15.3,26,7\nC045,35,13.9,63,8\nC046,36,12.0,67,9\nC047,57,22.8,81,7\nC048,27,2.2,85,15\nC049,21,5.1,81,14\nC050,24,1.9,99,13\nC051,19,3.0,74,12\nC052,25,1.6,82,12\nC053,28,10.3,68,4\nC054,36,8.6,54,7\nC055,60,23.4,82,6\nC056,44,17.7,24,4\nC057,25,1.5,81,12\nC058,39,13.0,65,6\nC059,53,17.8,26,2\nC060,27,4.8,76,10\nC061,41,10.5,56,8\nC062,36,9.4,64,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "clusters: 3\nnoise: 2",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,53,23.6,90,7\nC002,49,18.5,25,1\nC003,52,16.4,30,4\nC004,56,23.9,80,8\nC005,55,25.3,85,6\nC006,52,25.4,78,4\nC007,44,17.2,31,5\nC008,56,25.0,75,7\nC009,41,20.1,44,2\nC010,25,5.3,65,12\nC011,55,25.7,73,7\nC012,33,19.0,27,5\nC013,54,28.9,80,5\nC014,52,25.9,89,3\nC015,30,5.0,74,13\nC016,29,4.4,68,11\nC017,27,3.5,69,14\nC018,64,26.1,73,7\nC019,61,18.1,73,19\nC020,22,7.3,63,12\nC021,41,18.5,27,3\nC022,56,27.1,85,7\nC023,56,31.6,67,8\nC024,42,19.8,37,5\nC025,36,17.1,23,3\nC026,44,16.9,31,3\nC027,46,17.4,30,4\nC028,46,19.7,31,3\nC029,49,16.9,32,1\nC030,47,19.9,30,2\nC031,39,21.0,22,0\nC032,47,18.2,21,4\nC033,45,16.2,29,3\nC034,25,3.8,78,14\nC035,56,23.6,75,6\nC036,53,24.7,82,7\nC037,55,25.0,78,8\nC038,29,2.1,80,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "clusters: 2\nnoise: 6",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,64,18.5,9,18\nC002,33,13.8,51,9\nC003,37,17.4,34,2\nC004,39,18.9,24,4\nC005,33,15.1,50,5\nC006,42,30.5,28,12\nC007,40,13.2,51,8\nC008,37,10.0,54,4\nC009,36,12.5,48,10\nC010,51,19.1,33,2\nC011,40,18.7,28,3\nC012,37,15.3,29,2\nC013,52,14.0,35,3\nC014,30,11.7,55,7\nC015,35,12.9,67,9\nC016,44,19.5,31,1\nC017,34,13.6,61,5\nC018,42,14.6,57,7\nC019,24,10.4,48,7\nC020,41,20.3,32,5\nC021,50,19.0,31,1\nC022,36,10.3,56,5\nC023,42,19.7,34,3\nC024,36,10.4,48,5\nC025,39,10.1,40,7\nC026,46,17.4,16,1\nC027,37,10.8,66,8\nC028,44,18.6,26,4\nC029,37,15.8,31,0\nC030,32,10.5,53,5\nC031,34,13.3,50,7\nC032,47,18.8,38,1\nC033,38,11.7,62,5\nC034,44,19.8,31,1\nC035,42,16.9,36,4\nC036,41,17.7,30,4\nC037,48,18.2,39,4\nC038,46,20.1,34,2\nC039,51,17.8,27,5\nC040,43,17.1,25,4\nC041,42,11.4,51,6\nC042,29,13.1,63,7\nC043,27,15.2,52,7\nC044,38,11.2,49,9\nC045,43,17.1,29,2\nC046,46,20.6,26,4\nC047,37,11.9,48,7\nC048,35,12.4,60,7\nC049,53,19.1,30,3\nC050,32,12.0,43,4\nC051,49,15.8,19,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "DBSCAN found the dense groups by itself, without being told how many; customers in no dense area got -1: clusters: 4, noise: 6."
+    },
+    {
+     "test": 1,
+     "why": "DBSCAN found the dense groups by itself, without being told how many; customers in no dense area got -1: clusters: 4, noise: 5."
+    },
+    {
+     "test": 2,
+     "why": "DBSCAN found the dense groups by itself, without being told how many; customers in no dense area got -1: clusters: 4, noise: 3."
+    }
+   ],
+   "hints": {
+    "idea": "DBSCAN decides the number of clusters itself. The label -1 is not a cluster: it marks noise.",
+    "approach": "Fit DBSCAN, take labels_, count the distinct labels other than -1 and count the -1 labels.",
+    "outline": "labels = DBSCAN(eps=0.5, min_samples=5).fit(X).labels_; k = len(set(labels)) - (1 if -1 in labels else 0); noise = int((labels == -1).sum())."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and scale the two columns.",
+     "Fit DBSCAN(eps=0.5, min_samples=5) on X.",
+     "Take model.labels_.",
+     "Count the distinct labels, minus one if -1 is among them.",
+     "Count the -1 labels and print both lines."
+    ],
+    "why": "Unlike KMeans, DBSCAN is not told k. The number of clusters comes out of eps and min_samples, and customers who fit nowhere are left out as noise instead of being forced into a group."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nmodel = DBSCAN(eps=0.5, min_samples=5).fit(X)\nlabels = model.labels_\nk = len(set(labels)) - (1 if -1 in labels else 0)\nprint(\"clusters:\", k)\nprint(\"noise:\", int((labels == -1).sum()))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nmodel = DBSCAN(eps=0.5, min_samples=5).fit(X)\nlabels = model.labels_\n# count the clusters (not -1) and the noise points (-1)\nprint(\"clusters:\", len(set(labels)))\n"
+   },
+   "mistake": {
+    "text": "Printing len(set(labels)) as the number of clusters.",
+    "why": "When some points are noise, -1 is one of the labels, and it is not a cluster. Subtract 1 when -1 is present."
+   }
+  },
+  {
+   "id": "ml-13-4-q3",
+   "display": "13.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Who is noise?",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nThe input is one line: eps (a decimal number). Fit DBSCAN(eps=eps, min_samples=5) on X and print the customer_id of every customer labelled -1, in file order, on one line after noise: and separated by single spaces. If there are none, print noise: none",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,17.3,27,4\nC002,39,11.8,55,7\nC003,29,4.0,77,12\nC004,50,26.1,66,7\nC005,28,2.0,69,13\nC006,23,3.8,64,9\nC007,28,5.0,82,12\nC008,54,22.6,81,7\nC009,41,16.8,28,5\nC010,62,29.4,70,7\nC011,46,19.9,36,2\nC012,32,11.8,42,7\nC013,64,25.0,83,5\nC014,29,2.9,77,13\nC015,21,1.6,62,12\nC016,51,23.6,83,3\nC017,44,19.9,28,6\nC018,36,13.9,53,8\nC019,26,6.9,70,13\nC020,49,18.0,31,3\nC021,36,13.7,57,10\nC022,62,30.8,69,2\nC023,52,18.5,37,3\nC024,26,3.4,73,13\nC025,59,23.9,83,6\nC026,32,12.2,53,7\nC027,23,4.5,75,12\nC028,43,17.1,24,3\nC029,36,12.2,59,7\nC030,33,11.6,56,8\nC031,22,7.0,74,12\nC032,26,5.2,77,12\nC033,55,25.4,76,5\nC034,62,24.8,82,5\nC035,40,14.7,49,6\nC036,23,1.9,66,12\nC037,19,22.2,68,1\nC038,30,14.5,44,9\nC039,63,12.4,32,6\nC040,55,26.3,71,8\nC041,38,12.7,61,6\nC042,27,3.9,59,13\nC043,20,4.1,71,10\n"
+   },
+   "tests": [
+    {
+     "in": "0.4\n",
+     "out": "noise: C004 C010 C012 C022 C037 C038 C039 C040",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,44,17.3,27,4\nC002,39,11.8,55,7\nC003,29,4.0,77,12\nC004,50,26.1,66,7\nC005,28,2.0,69,13\nC006,23,3.8,64,9\nC007,28,5.0,82,12\nC008,54,22.6,81,7\nC009,41,16.8,28,5\nC010,62,29.4,70,7\nC011,46,19.9,36,2\nC012,32,11.8,42,7\nC013,64,25.0,83,5\nC014,29,2.9,77,13\nC015,21,1.6,62,12\nC016,51,23.6,83,3\nC017,44,19.9,28,6\nC018,36,13.9,53,8\nC019,26,6.9,70,13\nC020,49,18.0,31,3\nC021,36,13.7,57,10\nC022,62,30.8,69,2\nC023,52,18.5,37,3\nC024,26,3.4,73,13\nC025,59,23.9,83,6\nC026,32,12.2,53,7\nC027,23,4.5,75,12\nC028,43,17.1,24,3\nC029,36,12.2,59,7\nC030,33,11.6,56,8\nC031,22,7.0,74,12\nC032,26,5.2,77,12\nC033,55,25.4,76,5\nC034,62,24.8,82,5\nC035,40,14.7,49,6\nC036,23,1.9,66,12\nC037,19,22.2,68,1\nC038,30,14.5,44,9\nC039,63,12.4,32,6\nC040,55,26.3,71,8\nC041,38,12.7,61,6\nC042,27,3.9,59,13\nC043,20,4.1,71,10\n"
+     }
+    },
+    {
+     "in": "0.6\n",
+     "out": "noise: C038",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,37,15.3,55,6\nC002,53,21.2,28,1\nC003,26,3.2,80,11\nC004,44,24.8,83,3\nC005,46,17.8,23,1\nC006,26,4.3,70,10\nC007,59,21.8,77,4\nC008,51,24.2,77,7\nC009,37,9.4,53,7\nC010,44,18.0,40,2\nC011,59,26.6,75,7\nC012,42,15.0,33,3\nC013,43,17.0,34,4\nC014,26,3.1,83,13\nC015,26,2.9,82,12\nC016,62,25.3,70,8\nC017,56,23.7,84,5\nC018,47,18.6,35,5\nC019,32,14.4,53,7\nC020,54,25.6,64,6\nC021,35,12.1,64,7\nC022,36,9.8,59,8\nC023,29,13.2,40,6\nC024,49,24.9,76,6\nC025,30,4.2,68,12\nC026,46,16.8,28,3\nC027,51,20.1,28,2\nC028,33,13.1,56,6\nC029,57,24.7,82,4\nC030,35,12.8,47,6\nC031,23,1.5,82,13\nC032,53,27.1,72,7\nC033,25,7.7,72,12\nC034,32,11.8,46,6\nC035,33,5.3,72,11\nC036,25,12.3,55,7\nC037,58,24.5,77,3\nC038,18,35.4,20,8\nC039,23,3.8,70,12\nC040,26,5.1,77,12\nC041,67,28.0,59,9\nC042,35,12.9,55,8\nC043,48,28.5,84,3\nC044,35,12.3,63,5\nC045,24,5.1,78,10\nC046,41,16.0,32,2\nC047,29,4.2,70,11\nC048,55,24.6,78,5\n"
+     }
+    },
+    {
+     "in": "0.3\n",
+     "out": "noise: C002 C003 C006 C014 C016 C017 C019 C022 C029 C030 C032 C033 C034 C035 C036 C037 C039",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,53,24.9,87,7\nC002,29,10.5,66,8\nC003,54,24.4,71,8\nC004,26,6.7,76,12\nC005,35,10.2,61,8\nC006,54,23.9,68,6\nC007,27,1.5,81,13\nC008,59,23.4,86,7\nC009,25,3.8,79,12\nC010,37,10.6,56,6\nC011,52,24.6,84,7\nC012,27,3.2,73,12\nC013,30,13.6,51,10\nC014,46,17.1,21,3\nC015,53,24.6,79,7\nC016,59,26.8,76,5\nC017,51,26.2,68,5\nC018,24,5.1,72,11\nC019,48,19.9,23,4\nC020,22,3.8,76,12\nC021,24,3.6,75,12\nC022,35,7.9,57,8\nC023,32,11.4,53,6\nC024,29,5.1,68,13\nC025,34,9.4,51,7\nC026,28,4.2,80,11\nC027,27,5.3,68,12\nC028,59,22.7,85,6\nC029,50,16.4,30,3\nC030,43,18.4,28,5\nC031,31,12.1,56,7\nC032,56,21.5,26,3\nC033,44,17.8,34,5\nC034,54,28.7,78,5\nC035,24,3.4,65,11\nC036,56,15.2,96,6\nC037,40,9.5,63,9\nC038,56,25.2,86,4\nC039,53,24.3,78,6\nC040,35,13.0,55,8\n"
+     }
+    },
+    {
+     "in": "0.8\n",
+     "out": "noise: none",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,50,19.7,40,2\nC002,52,15.6,27,2\nC003,22,4.4,78,14\nC004,48,16.3,19,5\nC005,45,20.7,26,3\nC006,24,2.5,67,11\nC007,46,16.0,23,4\nC008,28,6.4,76,13\nC009,35,3.8,82,10\nC010,27,2.7,72,14\nC011,24,1.9,80,14\nC012,38,19.7,28,7\nC013,45,21.7,28,0\nC014,48,17.3,47,3\nC015,26,2.4,70,11\nC016,41,19.5,29,4\nC017,26,1.5,79,12\nC018,40,20.1,29,5\nC019,47,17.5,36,1\nC020,32,4.7,80,9\nC021,22,4.0,69,14\nC022,38,17.2,30,3\nC023,42,21.0,32,1\nC024,43,18.5,30,3\nC025,26,2.3,77,11\nC026,45,17.0,22,1\nC027,47,20.2,25,3\nC028,18,3.9,71,12\nC029,20,3.8,72,12\nC030,47,20.7,25,3\nC031,29,6.3,68,14\nC032,25,3.5,78,12\nC033,24,3.1,75,10\nC034,34,5.4,72,13\nC035,44,16.0,37,3\nC036,22,3.7,71,13\nC037,26,1.5,75,13\nC038,50,17.0,29,4\nC039,18,4.0,72,13\nC040,43,15.6,35,3\nC041,45,17.5,41,2\nC042,50,12.8,28,4\nC043,47,19.0,31,0\nC044,22,3.5,67,14\nC045,43,18.4,26,2\nC046,19,2.4,81,12\nC047,42,20.3,23,1\nC048,28,3.8,73,12\nC049,44,20.4,30,1\nC050,27,5.0,82,16\n"
+     }
+    },
+    {
+     "in": "0.5\n",
+     "out": "noise: C013 C031 C048",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,48,17.9,26,3\nC002,36,12.1,62,7\nC003,59,25.3,85,5\nC004,45,16.9,25,3\nC005,41,16.8,31,3\nC006,48,19.6,40,5\nC007,38,23.4,83,13\nC008,59,25.1,75,4\nC009,49,18.6,36,6\nC010,30,2.8,80,10\nC011,56,24.7,92,6\nC012,52,17.8,20,2\nC013,57,21.1,93,10\nC014,39,10.3,47,7\nC015,33,12.5,65,9\nC016,40,11.3,62,4\nC017,40,17.8,27,4\nC018,38,20.9,36,2\nC019,26,3.5,74,9\nC020,24,7.9,74,14\nC021,27,12.8,57,9\nC022,52,25.3,74,8\nC023,33,10.8,55,9\nC024,47,19.2,32,3\nC025,42,17.3,33,0\nC026,49,27.6,77,7\nC027,34,7.1,78,13\nC028,65,22.6,78,6\nC029,28,9.9,62,7\nC030,53,26.0,79,4\nC031,44,16.3,3,1\nC032,47,20.6,30,4\nC033,66,4.9,82,0\nC034,39,18.6,20,2\nC035,33,10.3,60,8\nC036,46,18.6,32,2\nC037,46,17.3,29,2\nC038,60,23.2,79,4\nC039,54,24.3,76,7\nC040,49,19.2,39,5\nC041,54,5.9,78,5\nC042,49,17.7,28,3\nC043,40,19.5,31,3\nC044,56,25.1,82,6\nC045,39,18.7,32,3\nC046,53,24.8,85,7\nC047,33,11.9,57,8\nC048,31,12.7,80,19\n"
+     }
+    },
+    {
+     "in": "0.35\n",
+     "out": "noise: C015 C024 C026 C027 C032 C035 C040",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,27,5.8,66,11\nC002,26,3.8,77,12\nC003,18,5.4,75,10\nC004,53,18.7,30,6\nC005,51,26.3,79,8\nC006,55,24.3,72,6\nC007,57,24.3,78,6\nC008,28,4.9,82,12\nC009,23,1.9,73,11\nC010,27,3.4,73,11\nC011,21,3.9,74,13\nC012,61,23.4,82,5\nC013,59,26.5,79,5\nC014,48,24.3,78,7\nC015,36,10.9,57,8\nC016,62,25.3,80,4\nC017,56,24.1,84,5\nC018,31,4.5,76,13\nC019,45,11.8,48,6\nC020,57,25.8,77,6\nC021,37,13.8,45,6\nC022,50,23.7,83,7\nC023,44,15.4,23,2\nC024,40,14.0,54,8\nC025,36,14.7,47,5\nC026,33,10.8,59,8\nC027,34,12.5,58,5\nC028,45,18.0,26,0\nC029,26,5.7,69,12\nC030,49,26.0,74,7\nC031,50,26.7,87,5\nC032,18,6.3,62,12\nC033,22,3.5,86,11\nC034,34,13.1,46,9\nC035,23,1.7,64,11\nC036,22,2.0,75,14\nC037,28,12.0,41,4\nC038,40,16.2,31,2\nC039,23,3.7,78,13\nC040,57,35.0,27,20\nC041,22,5.9,78,11\nC042,40,17.4,28,0\nC043,59,24.2,84,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "These customers are neither core points nor within eps of one, so DBSCAN leaves them out: C004 C010 C012 C022 C037 C038 C039 C040."
+    },
+    {
+     "test": 1,
+     "why": "These customers are neither core points nor within eps of one, so DBSCAN leaves them out: C038."
+    },
+    {
+     "test": 2,
+     "why": "These customers are neither core points nor within eps of one, so DBSCAN leaves them out: C002 C003 C006 C014 C016 C017 C019 C022 C029 C030 C032 C033 C034 C035 C036 C037 C039."
+    }
+   ],
+   "hints": {
+    "idea": "Noise points are the ones with label -1. A shop would look at them by hand: unusual customers, or typing mistakes.",
+    "approach": "Use labels == -1 as a True/False mask on the customer_id column.",
+    "outline": "eps = float(input()); labels = DBSCAN(eps=eps, min_samples=5).fit(X).labels_; ids = customers.loc[labels == -1, \"customer_id\"]; print(\"noise:\", \" \".join(ids) if len(ids) else \"none\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read eps from the input with float(input()).",
+     "Read the file, scale the two columns and fit DBSCAN.",
+     "Pick the customer_id values where the label is -1.",
+     "Print them joined by spaces, or none."
+    ],
+    "why": "Finding the noise is one of DBSCAN's two jobs. KMeans would put these customers in the nearest cluster and pull its centre towards them."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\neps = float(input())\nlabels = DBSCAN(eps=eps, min_samples=5).fit(X).labels_\nids = customers.loc[labels == -1, \"customer_id\"]\nif len(ids) > 0:\n    print(\"noise:\", \" \".join(ids))\nelse:\n    print(\"noise: none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\neps = float(input())\nlabels = DBSCAN(eps=eps, min_samples=5).fit(X).labels_\n# print the customer_id of each noise point\nprint(\"noise: none\")\n"
+   },
+   "mistake": {
+    "text": "Looking for the noise with labels == 0.",
+    "why": "0 is the first cluster. Noise is always -1 in scikit-learn's DBSCAN."
+   }
+  },
+  {
+   "id": "ml-13-4-q4",
+   "display": "13.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read each cluster",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nFit DBSCAN(eps=0.5, min_samples=5) on X and put the labels in a new column customers[\"cluster\"]. Leave out the noise rows (cluster -1). For each cluster, from the lowest mean spend_score to the highest, print <number of customers> customers: income <mean annual_income_lakh> spend <mean spend_score>, the means with exactly 1 decimal. For example: 12 customers: income 4.1 spend 75.3. (Cluster numbers are only names, so the clusters are printed by a mean, not by number.)",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,5.4,78,15\nC002,37,9.8,55,7\nC003,55,24.3,79,7\nC004,30,6.4,67,13\nC005,40,11.7,59,7\nC006,52,23.8,74,8\nC007,46,19.9,40,4\nC008,21,6.3,75,11\nC009,52,27.0,87,6\nC010,24,3.6,75,12\nC011,62,29.3,53,21\nC012,35,11.7,58,6\nC013,44,19.6,27,2\nC014,44,18.4,31,2\nC015,36,11.9,52,6\nC016,48,19.8,26,3\nC017,45,19.3,30,1\nC018,48,20.5,30,5\nC019,24,4.9,75,12\nC020,44,21.2,30,3\nC021,41,8.4,49,8\nC022,50,25.0,76,5\nC023,18,4.8,69,11\nC024,23,3.0,70,13\nC025,37,11.6,60,7\nC026,56,25.7,80,7\nC027,30,5.8,81,14\nC028,51,23.7,81,9\nC029,34,10.9,49,8\nC030,24,5.0,79,14\nC031,39,17.9,24,3\nC032,32,5.9,79,13\nC033,43,18.2,29,0\nC034,24,10.8,58,11\nC035,58,25.2,77,8\nC036,21,5.3,79,10\nC037,19,5.5,76,12\nC038,35,9.3,52,8\nC039,22,1.5,73,12\nC040,47,19.0,33,2\nC041,28,32.0,44,9\nC042,57,24.5,80,4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "10 customers: income 19.4 spend 30.0\n9 customers: income 10.7 spend 54.7\n13 customers: income 4.9 spend 75.1\n8 customers: income 24.9 spend 79.2",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,5.4,78,15\nC002,37,9.8,55,7\nC003,55,24.3,79,7\nC004,30,6.4,67,13\nC005,40,11.7,59,7\nC006,52,23.8,74,8\nC007,46,19.9,40,4\nC008,21,6.3,75,11\nC009,52,27.0,87,6\nC010,24,3.6,75,12\nC011,62,29.3,53,21\nC012,35,11.7,58,6\nC013,44,19.6,27,2\nC014,44,18.4,31,2\nC015,36,11.9,52,6\nC016,48,19.8,26,3\nC017,45,19.3,30,1\nC018,48,20.5,30,5\nC019,24,4.9,75,12\nC020,44,21.2,30,3\nC021,41,8.4,49,8\nC022,50,25.0,76,5\nC023,18,4.8,69,11\nC024,23,3.0,70,13\nC025,37,11.6,60,7\nC026,56,25.7,80,7\nC027,30,5.8,81,14\nC028,51,23.7,81,9\nC029,34,10.9,49,8\nC030,24,5.0,79,14\nC031,39,17.9,24,3\nC032,32,5.9,79,13\nC033,43,18.2,29,0\nC034,24,10.8,58,11\nC035,58,25.2,77,8\nC036,21,5.3,79,10\nC037,19,5.5,76,12\nC038,35,9.3,52,8\nC039,22,1.5,73,12\nC040,47,19.0,33,2\nC041,28,32.0,44,9\nC042,57,24.5,80,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "12 customers: income 17.7 spend 27.1\n7 customers: income 13.5 spend 54.3\n10 customers: income 3.7 spend 76.9\n20 customers: income 24.7 spend 81.4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,37,21.5,36,2\nC002,49,18.0,29,4\nC003,46,17.5,28,7\nC004,56,27.0,84,8\nC005,38,20.6,71,18\nC006,44,21.3,76,8\nC007,32,13.8,60,6\nC008,38,11.2,58,5\nC009,43,17.6,32,3\nC010,50,24.9,94,7\nC011,53,16.7,19,2\nC012,32,14.9,52,6\nC013,53,26.2,83,5\nC014,53,18.3,29,2\nC015,53,26.0,77,7\nC016,32,4.4,70,11\nC017,55,26.6,81,8\nC018,52,26.7,77,4\nC019,39,13.4,44,7\nC020,48,22.2,85,9\nC021,19,5.1,74,16\nC022,51,19.9,42,5\nC023,19,3.3,79,14\nC024,53,25.9,83,6\nC025,54,23.1,82,8\nC026,31,14.0,52,6\nC027,18,2.8,72,11\nC028,41,19.5,29,2\nC029,46,17.1,22,1\nC030,50,22.7,76,6\nC031,28,2.6,77,10\nC032,39,15.2,28,0\nC033,25,2.4,82,11\nC034,42,18.6,27,0\nC035,59,23.7,79,6\nC036,27,3.2,80,12\nC037,25,4.1,85,11\nC038,49,23.7,78,6\nC039,45,16.1,25,2\nC040,20,23.8,99,7\nC041,54,25.1,79,4\nC042,42,16.7,21,5\nC043,45,25.6,72,4\nC044,38,13.7,52,7\nC045,50,26.0,84,6\nC046,58,25.2,88,4\nC047,37,13.5,62,5\nC048,30,4.6,64,14\nC049,56,28.2,80,5\nC050,61,14.0,84,5\nC051,26,4.5,86,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "13 customers: income 17.9 spend 28.3\n18 customers: income 11.7 spend 54.9\n8 customers: income 25.2 spend 74.4\n16 customers: income 3.7 spend 75.5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,36,15.4,59,7\nC002,32,4.7,66,9\nC003,25,3.2,74,12\nC004,46,15.6,31,2\nC005,30,13.0,57,9\nC006,27,3.2,71,17\nC007,35,13.3,55,9\nC008,21,13.1,55,9\nC009,33,10.8,49,6\nC010,41,12.0,60,8\nC011,53,22.5,90,7\nC012,21,3.4,80,12\nC013,39,11.2,56,9\nC014,33,3.6,73,13\nC015,18,3.3,71,13\nC016,50,19.0,29,2\nC017,47,18.6,32,5\nC018,36,9.8,44,9\nC019,57,18.0,22,4\nC020,27,3.9,83,14\nC021,43,16.5,27,2\nC022,29,5.9,72,13\nC023,62,25.4,79,10\nC024,26,3.9,79,11\nC025,39,14.0,56,7\nC026,58,26.7,76,6\nC027,35,12.4,59,4\nC028,55,26.4,79,9\nC029,34,12.4,56,4\nC030,31,3.7,73,11\nC031,29,18.3,82,10\nC032,36,18.4,26,2\nC033,47,11.5,51,8\nC034,30,3.6,87,11\nC035,61,26.8,71,6\nC036,46,17.6,32,0\nC037,41,10.6,61,5\nC038,62,23.2,75,8\nC039,44,20.4,33,2\nC040,26,2.2,74,12\nC041,21,1.5,73,12\nC042,18,5.6,78,12\nC043,36,9.6,53,4\nC044,20,4.0,84,12\nC045,23,2.9,70,12\nC046,34,9.6,60,7\nC047,38,17.7,29,4\nC048,69,30.8,33,4\nC049,39,11.7,40,6\nC050,54,23.1,68,7\nC051,35,10.1,56,7\nC052,44,18.8,28,1\nC053,40,19.3,31,5\nC054,40,10.0,62,6\nC055,47,18.4,28,3\nC056,53,24.2,73,7\nC057,53,26.1,74,7\nC058,39,14.2,20,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "11 customers: income 16.5 spend 31.8\n11 customers: income 3.7 spend 76.2\n15 customers: income 24.9 spend 81.1",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,39,24.0,74,19\nC002,28,3.5,75,12\nC003,54,25.0,87,6\nC004,50,22.8,85,8\nC005,57,25.8,79,3\nC006,27,5.0,67,11\nC007,43,14.3,42,2\nC008,51,18.8,30,1\nC009,48,16.3,32,3\nC010,45,18.5,41,3\nC011,46,13.9,23,0\nC012,24,1.6,70,13\nC013,52,29.1,80,8\nC014,53,25.8,86,8\nC015,24,4.7,66,14\nC016,55,25.2,82,6\nC017,24,4.0,81,10\nC018,39,17.8,29,0\nC019,53,23.1,83,3\nC020,48,15.2,42,2\nC021,26,4.9,78,14\nC022,21,3.3,83,10\nC023,56,25.2,77,7\nC024,55,25.5,68,8\nC025,54,24.8,87,7\nC026,41,16.8,29,2\nC027,59,26.1,73,7\nC028,27,4.3,69,11\nC029,51,18.0,35,3\nC030,57,21.9,81,5\nC031,52,24.1,89,7\nC032,22,3.1,89,9\nC033,24,2.0,79,11\nC034,56,24.7,85,6\nC035,42,14.3,26,4\nC036,46,17.6,21,2\nC037,28,4.6,81,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "16 customers: income 17.4 spend 29.9\n12 customers: income 11.2 spend 54.2\n7 customers: income 4.9 spend 75.3\n10 customers: income 25.0 spend 83.8",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,2.6,73,11\nC002,36,11.5,59,5\nC003,55,26.6,82,3\nC004,31,11.2,60,7\nC005,53,17.0,36,4\nC006,48,17.4,32,1\nC007,39,4.1,12,0\nC008,47,18.8,21,3\nC009,67,27.9,52,20\nC010,47,16.3,27,2\nC011,42,15.5,21,2\nC012,60,26.6,81,6\nC013,59,23.5,82,4\nC014,53,24.5,87,7\nC015,35,9.7,53,7\nC016,54,25.5,87,10\nC017,33,12.3,53,6\nC018,49,19.1,30,4\nC019,45,17.9,31,3\nC020,54,23.3,90,7\nC021,33,14.6,62,12\nC022,35,10.4,52,6\nC023,58,24.5,92,5\nC024,20,3.7,77,12\nC025,41,6.4,97,10\nC026,47,18.1,34,3\nC027,43,18.4,21,1\nC028,38,12.3,52,7\nC029,23,6.3,80,12\nC030,19,7.2,80,12\nC031,48,17.7,26,3\nC032,43,15.9,36,2\nC033,47,10.5,50,5\nC034,38,9.8,50,8\nC035,49,16.4,31,3\nC036,39,16.7,40,4\nC037,24,4.9,75,14\nC038,43,17.9,27,4\nC039,40,10.1,59,8\nC040,37,13.8,49,9\nC041,18,5.6,75,14\nC042,50,24.8,79,6\nC043,50,24.5,83,6\nC044,55,26.6,75,6\nC045,35,8.5,52,8\nC046,49,16.8,24,4\nC047,42,18.0,42,5\nC048,22,4.0,67,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "12 customers: income 17.9 spend 29.9\n17 customers: income 12.7 spend 57.2\n22 customers: income 25.4 spend 79.5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,26,13.4,52,8\nC002,58,28.2,81,8\nC003,38,14.7,47,7\nC004,60,26.9,74,4\nC005,49,16.9,31,7\nC006,39,17.6,39,4\nC007,49,27.3,87,6\nC008,52,25.1,85,8\nC009,36,34.8,9,1\nC010,39,10.8,57,9\nC011,38,14.0,55,8\nC012,49,19.0,24,0\nC013,44,16.0,30,2\nC014,33,14.1,57,6\nC015,51,24.5,85,5\nC016,45,19.5,33,0\nC017,62,27.7,78,6\nC018,46,17.3,31,1\nC019,30,11.1,50,6\nC020,33,13.0,58,8\nC021,38,13.3,64,6\nC022,37,13.3,53,8\nC023,39,12.3,49,7\nC024,50,21.0,20,3\nC025,46,23.9,78,6\nC026,34,14.1,59,7\nC027,47,17.9,43,3\nC028,52,23.4,78,5\nC029,54,22.6,81,5\nC030,67,20.5,93,12\nC031,54,16.4,31,1\nC032,46,17.4,22,2\nC033,31,9.4,55,8\nC034,57,22.1,82,6\nC035,57,24.0,81,5\nC036,43,17.0,31,4\nC037,53,27.5,78,5\nC038,52,27.4,71,5\nC039,56,24.1,78,7\nC040,27,12.6,55,8\nC041,49,22.2,24,2\nC042,40,18.3,24,4\nC043,32,11.2,71,9\nC044,35,12.5,59,7\nC045,32,13.3,60,6\nC046,53,24.2,71,6\nC047,55,27.3,87,4\nC048,57,27.4,71,5\nC049,36,12.6,71,6\nC050,52,24.3,76,7\nC051,55,25.7,81,6\nC052,52,25.2,84,7\nC053,61,25.4,85,6\nC054,55,24.2,76,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each cluster is read in the original units, so a person can name it (for example low income, high spend): 10 customers: income 19.4 spend 30.0, 9 customers: income 10.7 spend 54.7, 13 customers: income 4.9 spend 75.1, 8 customers: income 24.9 spend 79.2."
+    },
+    {
+     "test": 1,
+     "why": "Each cluster is read in the original units, so a person can name it (for example low income, high spend): 12 customers: income 17.7 spend 27.1, 7 customers: income 13.5 spend 54.3, 10 customers: income 3.7 spend 76.9, 20 customers: income 24.7 spend 81.4."
+    },
+    {
+     "test": 2,
+     "why": "Each cluster is read in the original units, so a person can name it (for example low income, high spend): 13 customers: income 17.9 spend 28.3, 18 customers: income 11.7 spend 54.9, 8 customers: income 25.2 spend 74.4, 16 customers: income 3.7 spend 75.5."
+    }
+   ],
+   "hints": {
+    "idea": "Clusters only help when someone reads them. Means in the original units (lakh, score) tell what each group is like.",
+    "approach": "Add the labels as a column, keep the rows whose cluster is not -1, then groupby(\"cluster\") for the size and the two means, and sort by the mean spend.",
+    "outline": "customers[\"cluster\"] = labels; kept = customers[customers[\"cluster\"] != -1]; prof = kept.groupby(\"cluster\").agg(size=(\"spend_score\", \"size\"), income=(\"annual_income_lakh\", \"mean\"), spend=(\"spend_score\", \"mean\")).sort_values(\"spend\"); print one line per row."
+   },
+   "tutorial": {
+    "steps": [
+     "Scale the two columns and fit DBSCAN.",
+     "Store the labels in customers[\"cluster\"].",
+     "Drop the noise rows (cluster -1).",
+     "Group by cluster for the size and the two means.",
+     "Sort by the mean spend, lowest first, and print each line with 1 decimal."
+    ],
+    "why": "The model clusters on scaled numbers, but people think in lakh and scores, so read the groups on the raw columns. Noise is left out so a few odd customers do not pull a group's means."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\ncustomers[\"cluster\"] = DBSCAN(eps=0.5, min_samples=5).fit(X).labels_\nkept = customers[customers[\"cluster\"] != -1]\nprof = kept.groupby(\"cluster\").agg(size=(\"spend_score\", \"size\"), income=(\"annual_income_lakh\", \"mean\"), spend=(\"spend_score\", \"mean\"))\nfor _, row in prof.sort_values(\"spend\").iterrows():\n    print(f\"{int(row['size'])} customers: income {row['income']:.1f} spend {row['spend']:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\ncustomers[\"cluster\"] = DBSCAN(eps=0.5, min_samples=5).fit(X).labels_\n# leave out the noise, then print each cluster's size and means, lowest mean spend first\n"
+   },
+   "mistake": {
+    "text": "Taking the means of the scaled X columns.",
+    "why": "Scaled values are around 0 and mean nothing to a shop manager. Group the raw columns of customers."
+   }
+  },
+  {
+   "id": "ml-13-4-q5",
+   "display": "13.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Core, border or noise",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nFit model = DBSCAN(eps=0.5, min_samples=5) on X. model.core_sample_indices_ holds the row positions of the core points. A border point has a cluster label (not -1) but is not a core point. Noise points have label -1.\nPrint three lines: core: <count>, border: <count> and noise: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,55,24.6,82,4\nC002,23,7.3,79,12\nC003,19,6.5,73,12\nC004,23,4.1,72,14\nC005,49,16.9,37,2\nC006,43,15.8,39,6\nC007,47,16.5,38,2\nC008,36,10.3,58,6\nC009,19,1.5,72,11\nC010,55,15.4,43,15\nC011,38,10.7,58,7\nC012,46,16.6,21,1\nC013,46,10.5,83,2\nC014,32,8.1,61,8\nC015,23,5.1,83,10\nC016,35,14.9,48,6\nC017,31,11.2,50,10\nC018,40,14.1,54,8\nC019,50,18.2,39,5\nC020,39,9.9,47,9\nC021,49,15.7,41,4\nC022,63,28.6,66,6\nC023,22,5.7,72,13\nC024,53,26.0,76,5\nC025,45,22.8,74,6\nC026,38,10.8,56,8\nC027,43,19.6,27,2\nC028,22,2.5,78,13\nC029,59,23.9,95,6\nC030,18,3.6,81,12\nC031,50,15.8,29,2\nC032,47,20.2,33,3\nC033,24,2.9,72,13\nC034,38,10.1,61,5\nC035,47,14.3,56,7\nC036,25,4.1,81,12\nC037,53,23.5,82,9\nC038,55,24.7,82,5\nC039,50,19.3,28,1\nC040,30,5.8,80,11\nC041,40,12.8,58,5\nC042,32,10.7,56,7\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "core: 33\nborder: 6\nnoise: 3",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,55,24.6,82,4\nC002,23,7.3,79,12\nC003,19,6.5,73,12\nC004,23,4.1,72,14\nC005,49,16.9,37,2\nC006,43,15.8,39,6\nC007,47,16.5,38,2\nC008,36,10.3,58,6\nC009,19,1.5,72,11\nC010,55,15.4,43,15\nC011,38,10.7,58,7\nC012,46,16.6,21,1\nC013,46,10.5,83,2\nC014,32,8.1,61,8\nC015,23,5.1,83,10\nC016,35,14.9,48,6\nC017,31,11.2,50,10\nC018,40,14.1,54,8\nC019,50,18.2,39,5\nC020,39,9.9,47,9\nC021,49,15.7,41,4\nC022,63,28.6,66,6\nC023,22,5.7,72,13\nC024,53,26.0,76,5\nC025,45,22.8,74,6\nC026,38,10.8,56,8\nC027,43,19.6,27,2\nC028,22,2.5,78,13\nC029,59,23.9,95,6\nC030,18,3.6,81,12\nC031,50,15.8,29,2\nC032,47,20.2,33,3\nC033,24,2.9,72,13\nC034,38,10.1,61,5\nC035,47,14.3,56,7\nC036,25,4.1,81,12\nC037,53,23.5,82,9\nC038,55,24.7,82,5\nC039,50,19.3,28,1\nC040,30,5.8,80,11\nC041,40,12.8,58,5\nC042,32,10.7,56,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "core: 43\nborder: 8\nnoise: 2",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,52,25.3,86,5\nC002,45,16.9,35,5\nC003,23,2.8,91,13\nC004,50,24.8,86,5\nC005,49,20.1,20,4\nC006,56,23.2,84,4\nC007,26,3.5,77,11\nC008,53,10.8,32,20\nC009,25,3.5,74,11\nC010,44,17.8,26,2\nC011,35,12.4,45,9\nC012,29,4.0,66,9\nC013,61,9.8,13,15\nC014,37,10.7,57,8\nC015,35,8.4,49,6\nC016,50,25.5,91,4\nC017,47,20.6,30,3\nC018,39,13.0,50,6\nC019,54,24.8,77,5\nC020,33,13.5,52,8\nC021,35,14.4,55,5\nC022,55,24.6,79,5\nC023,49,17.8,31,3\nC024,43,17.1,22,3\nC025,61,24.5,70,6\nC026,49,25.6,75,4\nC027,34,10.0,54,8\nC028,28,7.8,72,11\nC029,57,25.2,80,8\nC030,56,25.4,78,8\nC031,33,14.3,56,7\nC032,49,23.4,76,5\nC033,22,4.1,65,13\nC034,46,18.2,35,3\nC035,46,18.8,32,3\nC036,40,12.6,56,6\nC037,23,3.7,78,13\nC038,54,26.7,73,3\nC039,31,12.8,45,2\nC040,52,17.6,28,1\nC041,48,23.7,81,5\nC042,43,18.1,34,3\nC043,38,15.6,62,7\nC044,20,4.2,72,14\nC045,60,23.7,84,5\nC046,41,18.0,29,3\nC047,42,12.1,54,8\nC048,53,22.9,73,7\nC049,41,11.0,53,9\nC050,31,12.0,59,8\nC051,22,4.4,82,11\nC052,43,11.1,65,7\nC053,36,5.8,45,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "core: 32\nborder: 10\nnoise: 4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,46,17.8,26,6\nC002,20,5.8,75,11\nC003,31,4.1,62,15\nC004,43,19.2,13,4\nC005,59,24.4,70,5\nC006,30,12.8,60,8\nC007,35,11.9,50,7\nC008,43,16.6,30,5\nC009,26,1.5,75,12\nC010,46,17.9,25,4\nC011,23,3.9,65,12\nC012,21,2.8,64,14\nC013,28,13.5,56,7\nC014,42,20.3,32,4\nC015,52,26.7,81,3\nC016,39,10.3,54,7\nC017,41,22.6,29,3\nC018,26,7.3,75,13\nC019,59,26.5,89,6\nC020,44,17.2,38,2\nC021,33,4.7,76,10\nC022,50,14.8,27,0\nC023,30,8.8,54,7\nC024,46,17.4,17,6\nC025,32,8.9,46,9\nC026,33,11.1,42,6\nC027,55,26.8,87,4\nC028,48,17.4,24,4\nC029,19,6.6,65,12\nC030,28,1.5,77,12\nC031,49,14.9,32,2\nC032,33,1.6,72,14\nC033,27,5.1,80,11\nC034,46,17.2,38,3\nC035,39,13.5,54,6\nC036,46,21.1,34,4\nC037,59,26.8,57,4\nC038,47,19.2,31,1\nC039,38,8.5,67,3\nC040,56,25.8,75,2\nC041,51,24.9,88,6\nC042,45,17.2,39,3\nC043,68,34.7,96,16\nC044,50,19.8,31,4\nC045,61,23.2,75,6\nC046,39,8.9,35,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "core: 58\nborder: 2\nnoise: 4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,24.9,79,7\nC002,31,4.3,80,12\nC003,38,19.7,31,1\nC004,36,10.9,52,6\nC005,51,26.3,81,4\nC006,53,26.7,84,6\nC007,54,26.1,75,7\nC008,55,29.9,14,20\nC009,53,24.8,88,7\nC010,49,23.8,72,4\nC011,57,25.6,69,5\nC012,38,13.1,58,4\nC013,20,5.2,85,10\nC014,23,2.7,72,12\nC015,43,17.0,26,1\nC016,25,4.8,68,13\nC017,44,19.2,47,5\nC018,34,11.3,49,9\nC019,35,11.2,59,8\nC020,21,4.1,78,14\nC021,43,17.0,38,0\nC022,59,29.7,8,7\nC023,56,25.2,74,7\nC024,58,25.0,86,6\nC025,20,3.7,75,12\nC026,55,30.1,35,8\nC027,39,12.0,44,8\nC028,44,18.2,24,3\nC029,50,24.1,83,8\nC030,38,12.5,66,7\nC031,30,3.1,70,10\nC032,24,7.1,70,11\nC033,20,6.7,79,13\nC034,25,4.9,79,12\nC035,41,12.0,45,8\nC036,20,1.5,77,10\nC037,51,19.2,34,2\nC038,47,16.7,21,3\nC039,22,5.5,76,12\nC040,23,4.2,66,13\nC041,53,18.5,23,3\nC042,53,18.3,35,3\nC043,35,3.6,77,10\nC044,29,2.8,79,9\nC045,61,25.7,90,6\nC046,23,2.9,80,13\nC047,59,25.3,79,9\nC048,30,1.6,76,13\nC049,58,25.3,79,5\nC050,42,19.6,19,3\nC051,22,3.0,75,10\nC052,22,3.0,69,12\nC053,57,22.9,79,9\nC054,45,18.0,32,3\nC055,46,17.7,30,3\nC056,33,9.4,60,5\nC057,48,21.5,99,3\nC058,43,20.8,21,0\nC059,24,1.5,74,11\nC060,45,16.0,45,5\nC061,39,18.7,32,2\nC062,26,2.4,79,11\nC063,25,5.3,78,15\nC064,49,20.7,39,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "core: 29\nborder: 6\nnoise: 3",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,17.3,45,3\nC002,20,4.5,64,13\nC003,32,11.0,62,6\nC004,38,11.6,49,9\nC005,31,3.8,72,9\nC006,39,11.2,53,10\nC007,45,19.1,37,5\nC008,36,7.6,54,7\nC009,45,16.8,30,7\nC010,25,3.9,77,12\nC011,25,5.2,61,11\nC012,29,12.8,37,10\nC013,44,16.8,31,3\nC014,48,18.3,21,5\nC015,29,6.6,62,14\nC016,37,12.4,59,6\nC017,19,4.7,66,14\nC018,32,10.6,65,6\nC019,45,28.7,73,9\nC020,46,17.8,23,3\nC021,25,3.4,72,15\nC022,34,12.5,53,8\nC023,46,34.5,18,0\nC024,43,18.8,29,2\nC025,30,4.4,75,11\nC026,27,5.4,82,12\nC027,27,2.4,81,10\nC028,35,14.1,62,8\nC029,21,4.6,81,13\nC030,23,3.7,82,12\nC031,22,10.1,63,7\nC032,24,5.1,77,11\nC033,25,5.9,76,12\nC034,34,9.4,71,7\nC035,50,17.3,18,3\nC036,46,20.5,25,3\nC037,37,12.3,56,7\nC038,35,14.0,58,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "core: 47\nborder: 7\nnoise: 1",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,18,2.7,85,15\nC002,60,26.3,80,7\nC003,43,15.8,37,5\nC004,46,25.7,80,3\nC005,30,10.2,64,4\nC006,46,24.5,68,4\nC007,52,23.4,100,5\nC008,53,25.8,86,6\nC009,32,12.2,39,7\nC010,52,19.9,29,4\nC011,29,13.1,47,5\nC012,40,21.2,37,2\nC013,36,13.7,51,9\nC014,56,24.8,74,5\nC015,18,3.6,76,12\nC016,49,14.0,29,4\nC017,44,16.9,38,3\nC018,50,17.3,30,5\nC019,61,24.6,75,7\nC020,41,18.1,32,4\nC021,18,3.3,75,10\nC022,20,4.6,85,10\nC023,28,11.9,60,6\nC024,24,5.3,76,13\nC025,39,13.6,51,6\nC026,43,23.7,85,7\nC027,42,15.3,53,10\nC028,35,13.0,66,8\nC029,32,3.4,69,12\nC030,59,24.7,65,5\nC031,50,24.7,82,5\nC032,21,4.2,76,11\nC033,58,26.8,76,6\nC034,37,11.2,60,6\nC035,25,11.9,57,2\nC036,59,25.9,84,7\nC037,50,5.0,78,14\nC038,61,26.5,74,8\nC039,36,15.5,42,4\nC040,56,21.4,82,7\nC041,49,19.8,25,4\nC042,40,16.8,41,9\nC043,28,6.0,84,10\nC044,57,25.7,88,8\nC045,49,18.9,28,0\nC046,24,1.5,94,7\nC047,33,15.1,49,6\nC048,55,25.5,75,6\nC049,58,21.8,79,7\nC050,52,26.6,80,7\nC051,30,3.2,76,13\nC052,51,15.2,47,4\nC053,48,22.0,24,4\nC054,18,1.9,91,15\nC055,36,9.9,49,6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Core points have 5 or more customers within 0.5; border points are near a core point but have fewer; the rest is noise: core: 33, border: 6, noise: 3. The three add up to all customers."
+    },
+    {
+     "test": 1,
+     "why": "Core points have 5 or more customers within 0.5; border points are near a core point but have fewer; the rest is noise: core: 43, border: 8, noise: 2. The three add up to all customers."
+    },
+    {
+     "test": 2,
+     "why": "Core points have 5 or more customers within 0.5; border points are near a core point but have fewer; the rest is noise: core: 32, border: 10, noise: 4. The three add up to all customers."
+    }
+   ],
+   "hints": {
+    "idea": "Every point is exactly one of core, border or noise, so the three counts add up to the number of rows.",
+    "approach": "core = len(core_sample_indices_). Clustered = labels not -1. Border = clustered minus core.",
+    "outline": "core = len(model.core_sample_indices_); clustered = int((model.labels_ != -1).sum()); print core, clustered - core, and the -1 count."
+   },
+   "tutorial": {
+    "steps": [
+     "Scale the two columns and fit DBSCAN.",
+     "Count the core points from core_sample_indices_.",
+     "Count the points with a cluster label (not -1).",
+     "Border = those minus the core points.",
+     "Count the -1 labels and print the three lines."
+    ],
+    "why": "Core points build a cluster and join it to other core points nearby. Border points belong to a cluster but cannot extend it. Knowing the split helps you choose min_samples: with very few core points the clusters break apart."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nmodel = DBSCAN(eps=0.5, min_samples=5).fit(X)\nlabels = model.labels_\ncore = len(model.core_sample_indices_)\nclustered = int((labels != -1).sum())\nprint(\"core:\", core)\nprint(\"border:\", clustered - core)\nprint(\"noise:\", int((labels == -1).sum()))\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nmodel = DBSCAN(eps=0.5, min_samples=5).fit(X)\nlabels = model.labels_\n# count core, border and noise points\nprint(\"core:\", 0)\nprint(\"border:\", 0)\nprint(\"noise:\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting every clustered point as a core point.",
+    "why": "Border points get the label of a cluster too. Only core_sample_indices_ lists the core points."
+   }
+  },
+  {
+   "id": "ml-13-4-q6",
+   "display": "13.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Try several eps",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nFor each eps in [0.2, 0.3, 0.4, 0.5, 0.7, 1.0], in this order, fit DBSCAN(eps=eps, min_samples=5) on X and print eps <eps>: clusters <number of clusters> noise <number of noise points>.\nThen print chosen eps: <the smallest eps that gives at least 2 clusters and at most 10 percent of the customers as noise>, or chosen eps: none if no eps does.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,17.7,32,2\nC002,42,10.7,55,5\nC003,50,19.9,30,3\nC004,26,2.5,73,12\nC005,53,24.4,86,9\nC006,51,24.9,83,6\nC007,28,2.1,80,13\nC008,62,25.1,70,8\nC009,37,16.6,27,3\nC010,26,25.6,11,4\nC011,21,3.9,65,13\nC012,51,23.3,83,6\nC013,40,29.5,60,21\nC014,34,12.7,52,8\nC015,36,17.4,17,3\nC016,18,4.7,78,10\nC017,44,16.0,33,5\nC018,47,9.5,57,6\nC019,37,12.9,59,8\nC020,53,24.5,89,7\nC021,55,27.8,76,8\nC022,31,11.2,57,5\nC023,41,17.2,33,3\nC024,47,16.9,30,4\nC025,52,25.7,74,7\nC026,48,24.6,89,8\nC027,35,11.8,62,7\nC028,40,17.2,29,3\nC029,57,26.0,78,5\nC030,26,3.3,75,14\nC031,33,15.2,42,5\nC032,51,19.8,32,3\nC033,27,2.5,74,10\nC034,53,16.9,31,3\nC035,59,26.5,81,6\nC036,55,23.8,93,7\nC037,20,4.1,71,13\nC038,26,2.7,82,10\nC039,60,24.8,70,7\nC040,42,11.2,60,8\nC041,34,9.8,51,6\nC042,23,4.6,87,12\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "eps 0.2: clusters 2 noise 30\neps 0.3: clusters 4 noise 6\neps 0.4: clusters 4 noise 4\neps 0.5: clusters 4 noise 2\neps 0.7: clusters 3 noise 1\neps 1.0: clusters 2 noise 1\nchosen eps: 0.4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,17.7,32,2\nC002,42,10.7,55,5\nC003,50,19.9,30,3\nC004,26,2.5,73,12\nC005,53,24.4,86,9\nC006,51,24.9,83,6\nC007,28,2.1,80,13\nC008,62,25.1,70,8\nC009,37,16.6,27,3\nC010,26,25.6,11,4\nC011,21,3.9,65,13\nC012,51,23.3,83,6\nC013,40,29.5,60,21\nC014,34,12.7,52,8\nC015,36,17.4,17,3\nC016,18,4.7,78,10\nC017,44,16.0,33,5\nC018,47,9.5,57,6\nC019,37,12.9,59,8\nC020,53,24.5,89,7\nC021,55,27.8,76,8\nC022,31,11.2,57,5\nC023,41,17.2,33,3\nC024,47,16.9,30,4\nC025,52,25.7,74,7\nC026,48,24.6,89,8\nC027,35,11.8,62,7\nC028,40,17.2,29,3\nC029,57,26.0,78,5\nC030,26,3.3,75,14\nC031,33,15.2,42,5\nC032,51,19.8,32,3\nC033,27,2.5,74,10\nC034,53,16.9,31,3\nC035,59,26.5,81,6\nC036,55,23.8,93,7\nC037,20,4.1,71,13\nC038,26,2.7,82,10\nC039,60,24.8,70,7\nC040,42,11.2,60,8\nC041,34,9.8,51,6\nC042,23,4.6,87,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps 0.2: clusters 2 noise 34\neps 0.3: clusters 3 noise 12\neps 0.4: clusters 4 noise 5\neps 0.5: clusters 3 noise 2\neps 0.7: clusters 2 noise 1\neps 1.0: clusters 2 noise 1\nchosen eps: 0.4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,19.5,27,5\nC002,29,6.3,80,10\nC003,43,16.6,27,3\nC004,57,26.7,87,7\nC005,30,10.6,20,2\nC006,50,28.9,87,9\nC007,28,10.1,54,6\nC008,18,2.5,73,13\nC009,46,19.3,26,5\nC010,53,25.7,80,6\nC011,22,4.4,81,14\nC012,51,24.1,87,4\nC013,29,4.5,79,15\nC014,44,20.4,30,2\nC015,41,19.4,31,2\nC016,54,25.5,91,9\nC017,24,5.0,72,12\nC018,46,16.6,29,2\nC019,19,3.0,70,14\nC020,60,25.9,88,8\nC021,42,15.6,34,3\nC022,53,27.5,79,4\nC023,23,2.6,82,15\nC024,47,18.8,25,1\nC025,18,6.7,78,12\nC026,31,11.4,52,8\nC027,23,4.9,67,11\nC028,52,23.9,84,8\nC029,42,17.9,21,3\nC030,36,16.9,27,2\nC031,32,33.4,46,17\nC032,57,23.1,87,5\nC033,32,12.6,48,6\nC034,46,17.3,27,2\nC035,18,4.4,68,13\nC036,31,13.7,44,5\nC037,44,19.6,22,3\nC038,31,12.4,54,9\nC039,24,5.1,76,10\nC040,34,12.1,74,9\nC041,50,25.7,74,5\nC042,34,10.6,63,10\nC043,54,25.3,82,6\nC044,48,20.5,32,3\nC045,29,4.7,68,12\nC046,53,22.8,77,9\nC047,45,17.6,21,4\nC048,65,9.8,66,17\nC049,33,13.6,66,5\nC050,26,2.8,77,14\nC051,24,3.2,77,13\nC052,36,19.2,28,4\nC053,45,15.8,25,4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps 0.2: clusters 1 noise 41\neps 0.3: clusters 5 noise 18\neps 0.4: clusters 4 noise 8\neps 0.5: clusters 4 noise 2\neps 0.7: clusters 3 noise 2\neps 1.0: clusters 2 noise 0\nchosen eps: 0.5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,60,25.9,77,5\nC002,55,26.5,72,7\nC003,24,6.1,65,13\nC004,35,10.6,61,8\nC005,42,9.7,52,7\nC006,43,11.0,61,6\nC007,31,3.9,75,13\nC008,51,17.7,39,7\nC009,44,25.1,93,7\nC010,57,25.9,83,6\nC011,37,9.1,44,8\nC012,32,13.0,53,10\nC013,56,16.5,28,3\nC014,20,1.5,71,13\nC015,31,11.7,61,5\nC016,60,21.5,75,5\nC017,38,12.1,44,6\nC018,38,6.6,78,13\nC019,36,12.2,56,6\nC020,54,29.4,84,5\nC021,25,3.4,70,13\nC022,37,18.7,33,3\nC023,24,6.0,70,10\nC024,51,27.8,77,8\nC025,40,16.9,25,2\nC026,24,3.4,82,13\nC027,35,11.7,59,4\nC028,43,17.6,24,5\nC029,39,15.3,60,7\nC030,49,18.0,41,1\nC031,48,22.3,89,5\nC032,65,24.5,86,5\nC033,53,24.7,88,5\nC034,33,13.3,50,8\nC035,33,24.3,28,19\nC036,44,24.8,71,5\nC037,30,12.1,49,9\nC038,25,2.4,76,10\nC039,52,25.6,74,7\nC040,22,4.4,77,11\nC041,44,10.9,62,8\nC042,44,11.8,64,10\nC043,21,1.5,63,10\nC044,40,16.5,33,4\nC045,53,28.5,80,8\nC046,28,3.2,82,11\nC047,27,32.5,31,21\nC048,41,14.3,30,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps 0.2: clusters 3 noise 35\neps 0.3: clusters 4 noise 10\neps 0.4: clusters 4 noise 6\neps 0.5: clusters 4 noise 4\neps 0.7: clusters 2 noise 3\neps 1.0: clusters 2 noise 1\nchosen eps: 0.4",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,30,3.6,80,14\nC002,44,19.2,23,4\nC003,43,19.7,43,4\nC004,32,12.1,59,8\nC005,22,11.0,24,0\nC006,61,26.3,82,3\nC007,46,18.6,22,3\nC008,44,16.6,30,3\nC009,44,17.3,36,2\nC010,45,17.9,24,2\nC011,50,20.3,31,4\nC012,36,12.4,57,9\nC013,59,24.3,86,7\nC014,26,12.1,59,8\nC015,61,23.9,79,7\nC016,41,17.0,27,1\nC017,49,18.2,38,1\nC018,55,27.7,77,8\nC019,34,13.5,48,7\nC020,31,11.5,41,6\nC021,41,19.4,34,0\nC022,27,6.6,70,11\nC023,36,11.0,67,7\nC024,36,12.7,53,8\nC025,22,4.4,79,11\nC026,42,18.2,27,2\nC027,59,25.2,66,7\nC028,55,28.1,77,8\nC029,22,1.5,78,13\nC030,25,2.2,85,12\nC031,34,12.7,56,7\nC032,56,25.0,80,7\nC033,44,19.1,18,6\nC034,18,4.0,65,12\nC035,40,12.7,60,7\nC036,31,29.2,24,15\nC037,21,2.6,75,12\nC038,23,5.1,74,11\nC039,27,4.2,80,13\nC040,26,4.8,76,13\nC041,36,19.6,21,1\nC042,30,13.5,50,4\nC043,32,5.1,82,10\nC044,56,26.4,78,7\nC045,32,12.8,40,4\nC046,46,16.9,26,6\nC047,45,19.8,29,3\nC048,42,16.8,19,4\nC049,35,13.8,47,9\nC050,58,23.1,84,5\nC051,18,2.9,78,10\nC052,50,22.8,70,4\nC053,37,14.0,55,9\nC054,45,18.7,27,2\nC055,60,26.3,80,8\nC056,43,19.7,33,4\nC057,46,16.3,33,3\nC058,53,21.8,92,7\nC059,34,14.0,58,6\nC060,60,7.5,97,10\nC061,30,11.7,45,6\nC062,63,21.9,81,6\nC063,37,11.0,54,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps 0.2: clusters 0 noise 39\neps 0.3: clusters 3 noise 15\neps 0.4: clusters 3 noise 8\neps 0.5: clusters 3 noise 3\neps 0.7: clusters 1 noise 0\neps 1.0: clusters 1 noise 0\nchosen eps: 0.5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,38,11.8,56,8\nC002,30,4.2,69,13\nC003,40,13.8,57,8\nC004,54,16.4,28,6\nC005,41,15.8,33,4\nC006,27,5.1,83,12\nC007,36,11.2,57,8\nC008,44,18.5,30,3\nC009,27,1.6,79,12\nC010,32,12.3,44,5\nC011,48,18.6,19,4\nC012,28,12.8,62,4\nC013,34,12.4,50,8\nC014,43,17.5,32,3\nC015,43,17.2,33,1\nC016,23,3.1,84,13\nC017,27,2.1,85,11\nC018,22,4.0,78,12\nC019,32,13.4,47,7\nC020,34,12.8,50,8\nC021,34,11.3,56,7\nC022,28,6.0,73,10\nC023,31,15.3,58,8\nC024,43,18.7,38,5\nC025,34,12.5,54,9\nC026,38,12.5,66,9\nC027,27,3.0,68,14\nC028,42,20.1,31,2\nC029,33,14.0,55,6\nC030,37,8.6,61,5\nC031,23,2.4,77,13\nC032,48,18.1,32,2\nC033,32,11.4,60,7\nC034,69,10.8,74,18\nC035,23,4.3,78,11\nC036,38,17.2,28,4\nC037,22,2.7,79,10\nC038,31,6.9,72,8\nC039,35,14.8,40,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps 0.2: clusters 2 noise 42\neps 0.3: clusters 4 noise 3\neps 0.4: clusters 4 noise 1\neps 0.5: clusters 4 noise 0\neps 0.7: clusters 3 noise 0\neps 1.0: clusters 2 noise 0\nchosen eps: 0.3",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,49,20.9,30,5\nC002,57,23.9,87,3\nC003,28,13.0,46,15\nC004,39,11.7,57,6\nC005,53,24.1,72,6\nC006,62,23.7,80,5\nC007,55,26.8,72,5\nC008,47,17.0,35,3\nC009,47,19.0,33,2\nC010,39,11.5,49,8\nC011,20,4.4,77,11\nC012,24,5.8,75,11\nC013,35,13.8,60,6\nC014,48,19.5,23,9\nC015,21,2.7,73,13\nC016,23,5.7,74,12\nC017,25,3.8,82,12\nC018,48,21.1,29,3\nC019,56,22.8,78,7\nC020,28,4.0,82,8\nC021,46,19.3,28,4\nC022,18,7.0,78,11\nC023,28,3.6,77,12\nC024,34,8.5,59,7\nC025,39,11.1,53,5\nC026,46,17.6,29,3\nC027,54,27.7,80,6\nC028,38,10.8,56,6\nC029,54,26.7,85,6\nC030,48,19.0,24,1\nC031,33,10.7,51,7\nC032,58,25.5,75,6\nC033,24,2.0,81,13\nC034,21,3.1,83,10\nC035,34,11.6,49,8\nC036,50,23.0,82,8\nC037,61,24.3,88,7\nC038,28,6.1,74,14\nC039,27,12.4,47,6\nC040,53,27.3,74,5\nC041,39,19.6,24,5\nC042,36,10.2,53,6\nC043,47,21.2,32,3\nC044,52,23.9,80,5\nC045,55,25.0,74,4\nC046,34,10.6,52,6\nC047,23,3.9,72,13\nC048,46,18.7,32,4\nC049,49,17.2,36,4\nC050,58,22.8,81,8\nC051,52,24.6,73,4\nC052,29,1.5,80,11\nC053,37,8.5,65,5\nC054,52,25.0,81,6\nC055,35,12.1,60,7\nC056,54,23.1,78,6\nC057,37,12.9,56,7\nC058,42,18.3,19,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A tiny eps calls almost everyone noise; a big eps joins the groups into fewer clusters. The first eps with 2 or more clusters and little noise is kept: chosen eps: 0.4."
+    },
+    {
+     "test": 1,
+     "why": "A tiny eps calls almost everyone noise; a big eps joins the groups into fewer clusters. The first eps with 2 or more clusters and little noise is kept: chosen eps: 0.4."
+    },
+    {
+     "test": 2,
+     "why": "A tiny eps calls almost everyone noise; a big eps joins the groups into fewer clusters. The first eps with 2 or more clusters and little noise is kept: chosen eps: 0.5."
+    }
+   ],
+   "hints": {
+    "idea": "eps is the size of the neighbourhood. Too small: most points are noise. Too big: separate groups merge into one.",
+    "approach": "Loop over the list. For each eps count the clusters and the noise. Remember the first eps that passes both rules.",
+    "outline": "chosen = None; for eps in [...]: labels = ...; k = ...; noise = ...; print(...); if chosen is None and k >= 2 and noise <= 0.10 * len(X): chosen = eps; print(\"chosen eps:\", chosen if chosen is not None else \"none\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Scale the two columns.",
+     "Loop over the six eps values and fit DBSCAN for each.",
+     "Count the clusters (not -1) and the noise points, and print the line.",
+     "Keep the first eps with at least 2 clusters and noise at most 10 percent of the rows.",
+     "Print the chosen eps or none."
+    ],
+    "why": "There is no label to score DBSCAN against, so eps is chosen by rules a person can defend: enough groups to act on, and only a few customers left out. Smaller is better when both rules pass, because it keeps the groups apart."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nchosen = None\nfor eps in [0.2, 0.3, 0.4, 0.5, 0.7, 1.0]:\n    labels = DBSCAN(eps=eps, min_samples=5).fit(X).labels_\n    k = len(set(labels)) - (1 if -1 in labels else 0)\n    noise = int((labels == -1).sum())\n    print(f\"eps {eps}: clusters {k} noise {noise}\")\n    if chosen is None and k >= 2 and noise <= 0.10 * len(X):\n        chosen = eps\nprint(\"chosen eps:\", chosen if chosen is not None else \"none\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nchosen = None\nfor eps in [0.2, 0.3, 0.4, 0.5, 0.7, 1.0]:\n    labels = DBSCAN(eps=eps, min_samples=5).fit(X).labels_\n    # count the clusters and the noise, print them and check the two rules\nprint(\"chosen eps:\", chosen if chosen is not None else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Choosing the eps with the most clusters.",
+    "why": "A small eps can split one real group into crumbs and call half the customers noise. Use rules about the noise share as well."
+   }
+  },
+  {
+   "id": "ml-13-4-q7",
+   "display": "13.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "eps from the k-distance",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nChoose eps from the data: nn = NearestNeighbors(n_neighbors=5).fit(X), then dist, idx = nn.kneighbors(X). The last column dist[:, -1] is each customer's distance to its 5th nearest point (itself counted first). Take eps = round(np.quantile(dist[:, -1], 0.9), 2): about 90 percent of the customers have their 5th neighbour within eps.\nPrint eps: <eps> with exactly 2 decimals, then fit DBSCAN(eps=eps, min_samples=5) on X and print clusters: <count> and noise: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,12.1,64,7\nC002,23,4.9,68,14\nC003,37,9.0,47,7\nC004,52,25.7,83,6\nC005,62,25.6,94,7\nC006,48,17.8,36,3\nC007,49,20.2,28,5\nC008,25,4.5,80,13\nC009,41,14.7,27,4\nC010,21,7.0,71,12\nC011,41,11.3,61,7\nC012,56,26.7,83,4\nC013,42,18.5,22,2\nC014,33,10.8,72,7\nC015,26,2.5,76,10\nC016,39,10.8,55,9\nC017,59,24.7,84,5\nC018,35,11.6,56,6\nC019,30,11.8,57,5\nC020,50,16.9,30,3\nC021,44,16.9,39,1\nC022,62,26.4,85,4\nC023,27,2.1,74,12\nC024,49,36.5,73,10\nC025,58,24.0,75,7\nC026,49,24.8,81,5\nC027,27,2.1,70,11\nC028,34,13.7,50,10\nC029,46,16.9,29,3\nC030,54,24.8,74,7\nC031,30,4.6,75,9\nC032,58,25.6,77,8\nC033,45,33.0,72,6\nC034,49,18.8,34,3\nC035,24,5.0,79,15\nC036,48,23.2,83,6\nC037,41,11.4,53,6\nC038,51,24.5,88,6\nC039,52,19.7,31,2\nC040,54,25.8,78,7\nC041,58,23.3,87,5\nC042,50,27.3,86,8\nC043,29,9.4,52,6\nC044,20,1.9,76,13\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "eps: 0.52\nclusters: 4\nnoise: 2",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,41,12.1,64,7\nC002,23,4.9,68,14\nC003,37,9.0,47,7\nC004,52,25.7,83,6\nC005,62,25.6,94,7\nC006,48,17.8,36,3\nC007,49,20.2,28,5\nC008,25,4.5,80,13\nC009,41,14.7,27,4\nC010,21,7.0,71,12\nC011,41,11.3,61,7\nC012,56,26.7,83,4\nC013,42,18.5,22,2\nC014,33,10.8,72,7\nC015,26,2.5,76,10\nC016,39,10.8,55,9\nC017,59,24.7,84,5\nC018,35,11.6,56,6\nC019,30,11.8,57,5\nC020,50,16.9,30,3\nC021,44,16.9,39,1\nC022,62,26.4,85,4\nC023,27,2.1,74,12\nC024,49,36.5,73,10\nC025,58,24.0,75,7\nC026,49,24.8,81,5\nC027,27,2.1,70,11\nC028,34,13.7,50,10\nC029,46,16.9,29,3\nC030,54,24.8,74,7\nC031,30,4.6,75,9\nC032,58,25.6,77,8\nC033,45,33.0,72,6\nC034,49,18.8,34,3\nC035,24,5.0,79,15\nC036,48,23.2,83,6\nC037,41,11.4,53,6\nC038,51,24.5,88,6\nC039,52,19.7,31,2\nC040,54,25.8,78,7\nC041,58,23.3,87,5\nC042,50,27.3,86,8\nC043,29,9.4,52,6\nC044,20,1.9,76,13\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps: 0.63\nclusters: 3\nnoise: 3",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,53,23.2,80,5\nC002,56,23.9,79,6\nC003,44,19.9,27,3\nC004,22,4.1,70,11\nC005,30,14.9,51,8\nC006,32,10.3,64,8\nC007,26,3.7,78,10\nC008,49,18.3,33,3\nC009,29,1.5,70,16\nC010,49,24.2,83,7\nC011,40,12.9,62,7\nC012,47,15.9,40,3\nC013,35,10.2,56,9\nC014,33,11.9,67,7\nC015,42,18.3,34,1\nC016,50,23.6,84,5\nC017,37,12.6,62,5\nC018,28,10.8,58,9\nC019,39,18.4,33,4\nC020,19,15.2,72,21\nC021,20,5.2,70,12\nC022,24,2.8,68,9\nC023,48,6.9,25,2\nC024,41,12.5,52,9\nC025,59,25.4,99,6\nC026,47,15.0,18,5\nC027,22,3.4,73,11\nC028,48,19.7,19,4\nC029,47,18.1,22,4\nC030,19,3.8,70,13\nC031,45,19.5,35,2\nC032,21,3.6,74,10\nC033,66,36.4,9,20\nC034,56,24.7,79,7\nC035,54,23.3,76,6\nC036,21,3.8,70,11\nC037,23,2.7,81,13\nC038,43,19.8,30,5\nC039,43,21.2,23,3\nC040,63,24.5,83,5\nC041,55,23.3,79,6\nC042,28,3.6,68,12\nC043,26,3.0,70,9\nC044,39,11.8,56,6\nC045,36,12.7,54,9\nC046,50,24.4,72,7\nC047,58,29.1,75,4\nC048,39,11.0,47,10\nC049,43,16.7,38,4\nC050,53,26.9,77,6\nC051,24,3.8,74,13\nC052,22,5.5,77,14\nC053,50,15.3,15,5\nC054,50,24.2,83,7\nC055,54,27.8,79,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps: 0.53\nclusters: 4\nnoise: 1",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,36,9.4,46,14\nC002,38,10.3,51,9\nC003,57,25.2,83,7\nC004,39,12.7,59,7\nC005,59,25.4,86,6\nC006,56,22.6,82,5\nC007,36,9.4,55,7\nC008,35,12.0,59,8\nC009,27,1.8,70,14\nC010,54,24.9,73,8\nC011,44,20.5,28,2\nC012,28,3.8,87,12\nC013,34,8.4,52,5\nC014,32,11.5,54,6\nC015,41,11.6,56,6\nC016,25,5.3,66,11\nC017,31,10.5,56,7\nC018,58,23.5,74,5\nC019,64,25.7,89,6\nC020,35,11.5,61,7\nC021,42,17.0,28,0\nC022,53,27.0,80,8\nC023,20,8.1,70,12\nC024,48,17.6,28,3\nC025,28,12.0,50,7\nC026,38,13.7,60,7\nC027,26,4.4,83,9\nC028,59,26.7,82,0\nC029,39,36.6,97,19\nC030,20,4.5,75,13\nC031,24,3.9,79,12\nC032,25,1.8,69,12\nC033,40,8.0,79,2\nC034,44,22.0,35,1\nC035,49,19.7,22,3\nC036,47,19.1,31,3\nC037,44,18.4,29,5\nC038,32,11.2,56,7\nC039,28,4.4,75,12\nC040,41,17.9,33,0\nC041,29,11.7,44,6\nC042,31,3.0,88,11\nC043,48,15.1,33,5\nC044,40,12.4,53,4\nC045,55,24.0,87,5\nC046,39,15.3,55,7\nC047,35,12.9,50,8\nC048,53,25.5,89,6\nC049,62,19.9,84,15\nC050,45,17.4,34,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps: 0.58\nclusters: 3\nnoise: 5",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,67,26.2,10,0\nC002,57,24.2,84,6\nC003,52,26.3,80,7\nC004,46,16.6,20,0\nC005,30,2.6,74,11\nC006,20,5.6,60,12\nC007,27,5.7,75,11\nC008,21,2.7,67,14\nC009,54,26.6,97,8\nC010,50,25.9,80,5\nC011,19,2.8,64,12\nC012,18,1.5,60,14\nC013,37,9.7,51,9\nC014,36,11.3,46,8\nC015,28,3.7,68,11\nC016,18,3.4,76,11\nC017,44,17.6,22,1\nC018,26,1.5,74,13\nC019,41,11.0,42,8\nC020,27,2.5,71,13\nC021,44,15.7,26,2\nC022,48,17.6,45,3\nC023,28,1.5,75,13\nC024,51,28.1,75,7\nC025,41,11.9,71,8\nC026,18,2.9,72,13\nC027,45,23.3,77,3\nC028,48,20.8,30,7\nC029,50,19.8,40,4\nC030,54,23.8,70,6\nC031,54,25.8,89,4\nC032,44,21.3,8,3\nC033,53,23.5,84,7\nC034,44,21.2,36,3\nC035,32,4.4,69,13\nC036,32,13.4,46,7\nC037,38,16.1,28,4\nC038,45,13.8,40,2\nC039,26,3.9,78,10\nC040,38,11.2,47,5\nC041,62,23.7,81,6\nC042,51,23.1,79,8\nC043,33,10.5,51,6\nC044,49,17.0,76,20\nC045,30,14.1,55,7\nC046,53,26.6,76,7\nC047,43,13.5,53,5\nC048,53,24.1,74,5\nC049,23,2.0,74,10\nC050,54,30.3,97,5\nC051,32,12.5,52,7\nC052,30,5.6,69,12\nC053,62,25.3,80,6\nC054,44,14.7,56,7\nC055,59,24.0,80,6\nC056,35,18.6,41,4\nC057,44,22.0,24,1\nC058,35,14.2,54,10\nC059,49,17.3,24,5\nC060,31,10.1,49,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps: 0.51\nclusters: 3\nnoise: 1",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,42,18.6,20,1\nC002,22,4.2,79,8\nC003,41,15.5,41,5\nC004,36,27.3,70,0\nC005,67,8.8,42,14\nC006,56,27.1,79,6\nC007,28,4.4,61,13\nC008,26,3.9,74,12\nC009,62,24.2,79,7\nC010,56,24.3,80,5\nC011,48,17.1,26,6\nC012,27,2.0,77,10\nC013,49,23.5,88,5\nC014,38,17.4,25,6\nC015,54,26.3,90,4\nC016,23,1.5,70,12\nC017,58,26.1,83,7\nC018,24,3.6,70,11\nC019,19,5.5,70,14\nC020,30,5.9,77,14\nC021,24,4.1,84,12\nC022,41,22.4,33,2\nC023,51,15.8,41,2\nC024,58,24.3,85,7\nC025,48,20.0,34,4\nC026,42,16.3,35,4\nC027,52,23.6,75,5\nC028,50,18.0,34,0\nC029,45,18.2,36,3\nC030,18,7.4,73,13\nC031,59,22.0,77,8\nC032,48,21.5,33,5\nC033,51,24.2,81,8\nC034,18,4.7,71,12\nC035,52,18.5,29,5\nC036,54,21.6,94,6\nC037,51,25.7,71,5\nC038,49,23.8,76,8\nC039,56,22.5,82,9\nC040,21,4.2,81,14\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "eps: 0.51\nclusters: 4\nnoise: 2",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,33,12.4,58,6\nC002,53,24.3,85,6\nC003,35,9.7,57,9\nC004,57,24.0,73,5\nC005,41,20.0,26,4\nC006,32,12.8,57,7\nC007,34,11.5,52,5\nC008,28,12.6,60,8\nC009,50,16.1,29,3\nC010,24,3.5,85,14\nC011,56,26.2,74,5\nC012,54,26.1,80,7\nC013,33,11.1,48,8\nC014,35,13.4,58,7\nC015,22,3.2,79,11\nC016,32,10.0,61,5\nC017,36,12.3,47,7\nC018,38,11.2,54,7\nC019,39,10.8,53,8\nC020,53,17.8,26,19\nC021,45,20.0,27,2\nC022,50,2.7,52,12\nC023,36,9.7,62,9\nC024,31,11.3,49,9\nC025,44,20.5,37,3\nC026,43,31.5,66,15\nC027,37,12.7,61,7\nC028,39,11.6,59,9\nC029,55,25.9,72,6\nC030,34,11.3,56,8\nC031,56,25.8,84,5\nC032,45,17.5,29,4\nC033,35,9.1,60,6\nC034,26,2.2,75,11\nC035,49,17.4,31,3\nC036,23,6.5,72,12\nC037,23,5.1,79,11\nC038,26,4.4,70,13\nC039,55,24.9,89,3\nC040,36,12.8,54,7\nC041,37,11.7,59,6\nC042,50,25.2,81,7\nC043,47,20.2,37,1\nC044,27,6.8,76,13\nC045,23,4.3,76,11\nC046,47,19.8,35,2\nC047,35,13.0,60,7\nC048,34,10.9,54,6\nC049,43,17.1,31,4\nC050,45,17.6,29,3\nC051,43,18.6,31,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Most customers have their 5th neighbour close by; the 90 percent point of those distances is a fair eps, and the far 10 percent become noise candidates: eps: 0.52, clusters: 4, noise: 2."
+    },
+    {
+     "test": 1,
+     "why": "Most customers have their 5th neighbour close by; the 90 percent point of those distances is a fair eps, and the far 10 percent become noise candidates: eps: 0.63, clusters: 3, noise: 3."
+    },
+    {
+     "test": 2,
+     "why": "Most customers have their 5th neighbour close by; the 90 percent point of those distances is a fair eps, and the far 10 percent become noise candidates: eps: 0.53, clusters: 4, noise: 1."
+    }
+   ],
+   "hints": {
+    "idea": "With min_samples = 5, a point is core when its 5th nearest point (itself counted) is within eps. So the 5th-neighbour distances tell you which eps makes most points core.",
+    "approach": "NearestNeighbors with n_neighbors=5, then kneighbors(X). The first column is the point itself at distance 0; the last is the 5th.",
+    "outline": "dist, idx = NearestNeighbors(n_neighbors=5).fit(X).kneighbors(X); eps = round(float(np.quantile(dist[:, -1], 0.9)), 2); print eps; labels = DBSCAN(eps=eps, min_samples=5).fit(X).labels_; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Scale the two columns.",
+     "Fit NearestNeighbors(n_neighbors=5) on X and call kneighbors(X).",
+     "Take the last column: each customer's 5th-neighbour distance.",
+     "eps is its 0.9 quantile rounded to 2 decimals; print it.",
+     "Fit DBSCAN with that eps and print the clusters and the noise."
+    ],
+    "why": "Sorting these distances gives the k-distance curve: flat for crowded points, then a sharp rise for loners. The 0.9 quantile sits near that bend when about a tenth of the points are loners, so it is a sensible first eps."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.neighbors import NearestNeighbors\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nnn = NearestNeighbors(n_neighbors=5).fit(X)\ndist, idx = nn.kneighbors(X)\neps = round(float(np.quantile(dist[:, -1], 0.9)), 2)\nprint(f\"eps: {eps:.2f}\")\nlabels = DBSCAN(eps=eps, min_samples=5).fit(X).labels_\nprint(\"clusters:\", len(set(labels)) - (1 if -1 in labels else 0))\nprint(\"noise:\", int((labels == -1).sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.neighbors import NearestNeighbors\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nnn = NearestNeighbors(n_neighbors=5).fit(X)\ndist, idx = nn.kneighbors(X)\n# eps = the 0.9 quantile of the 5th-neighbour distances; then run DBSCAN\neps = 0.5\nprint(f\"eps: {eps:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using dist[:, 0] as the k-distance.",
+    "why": "kneighbors(X) on the training points returns each point itself first, at distance 0. The 5th neighbour is the last column, dist[:, -1]."
+   }
+  },
+  {
+   "id": "ml-13-4-q8",
+   "display": "13.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Scale first",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nTake the two columns age and annual_income_lakh: raw = customers[[\"age\", \"annual_income_lakh\"]].to_numpy() and scaled = StandardScaler().fit_transform(raw).\nFit DBSCAN(eps=3, min_samples=5) on raw and DBSCAN(eps=0.5, min_samples=5) on scaled. For each, print a line: raw: clusters <count> noise <count> and scaled: clusters <count> noise <count>. Then print the share of customers that are noise in each, as raw noise share: <share> and scaled noise share: <share>, both with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,3.0,73,10\nC002,41,11.6,48,8\nC003,24,6.4,81,10\nC004,37,16.5,24,5\nC005,52,24.5,80,3\nC006,39,12.8,59,8\nC007,40,20.8,33,4\nC008,42,23.2,98,21\nC009,53,24.1,74,4\nC010,51,23.0,93,8\nC011,47,15.5,24,4\nC012,31,10.6,54,8\nC013,54,25.5,71,8\nC014,38,8.3,63,6\nC015,56,23.3,81,8\nC016,52,21.4,81,7\nC017,47,17.1,31,1\nC018,38,17.0,31,4\nC019,51,26.7,69,7\nC020,46,17.7,33,2\nC021,36,14.0,49,7\nC022,52,26.7,83,7\nC023,52,22.7,78,6\nC024,29,5.1,76,11\nC025,27,2.2,69,12\nC026,53,22.7,39,4\nC027,33,11.2,61,9\nC028,34,9.2,54,6\nC029,26,2.7,82,12\nC030,47,18.8,26,3\nC031,64,27.9,53,19\nC032,54,25.6,82,6\nC033,19,2.7,70,10\nC034,54,27.3,77,6\nC035,49,25.8,77,8\nC036,57,27.9,83,4\nC037,33,13.5,50,9\nC038,24,3.8,70,15\nC039,33,13.2,59,7\nC040,53,23.5,78,3\nC041,34,12.4,48,5\nC042,52,19.3,35,5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "raw: clusters 2 noise 21\nscaled: clusters 3 noise 3\nraw noise share: 0.50\nscaled noise share: 0.07",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,3.0,73,10\nC002,41,11.6,48,8\nC003,24,6.4,81,10\nC004,37,16.5,24,5\nC005,52,24.5,80,3\nC006,39,12.8,59,8\nC007,40,20.8,33,4\nC008,42,23.2,98,21\nC009,53,24.1,74,4\nC010,51,23.0,93,8\nC011,47,15.5,24,4\nC012,31,10.6,54,8\nC013,54,25.5,71,8\nC014,38,8.3,63,6\nC015,56,23.3,81,8\nC016,52,21.4,81,7\nC017,47,17.1,31,1\nC018,38,17.0,31,4\nC019,51,26.7,69,7\nC020,46,17.7,33,2\nC021,36,14.0,49,7\nC022,52,26.7,83,7\nC023,52,22.7,78,6\nC024,29,5.1,76,11\nC025,27,2.2,69,12\nC026,53,22.7,39,4\nC027,33,11.2,61,9\nC028,34,9.2,54,6\nC029,26,2.7,82,12\nC030,47,18.8,26,3\nC031,64,27.9,53,19\nC032,54,25.6,82,6\nC033,19,2.7,70,10\nC034,54,27.3,77,6\nC035,49,25.8,77,8\nC036,57,27.9,83,4\nC037,33,13.5,50,9\nC038,24,3.8,70,15\nC039,33,13.2,59,7\nC040,53,23.5,78,3\nC041,34,12.4,48,5\nC042,52,19.3,35,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: clusters 2 noise 24\nscaled: clusters 2 noise 3\nraw noise share: 0.45\nscaled noise share: 0.06",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,21,5.4,73,12\nC002,32,6.1,74,12\nC003,23,6.6,75,11\nC004,25,3.4,74,12\nC005,30,12.5,48,8\nC006,22,2.2,74,10\nC007,29,3.9,84,14\nC008,36,14.3,53,8\nC009,38,12.3,71,5\nC010,34,12.4,54,8\nC011,25,7.8,77,12\nC012,24,2.5,84,12\nC013,23,4.7,70,12\nC014,36,11.1,47,7\nC015,30,11.7,64,6\nC016,35,11.0,62,7\nC017,19,3.2,71,13\nC018,21,4.0,64,11\nC019,50,27.2,79,6\nC020,33,11.4,53,7\nC021,30,11.1,58,7\nC022,31,13.1,53,5\nC023,22,2.1,80,12\nC024,46,18.5,29,5\nC025,35,11.6,61,7\nC026,31,13.4,55,4\nC027,21,3.2,81,12\nC028,25,10.1,56,7\nC029,40,13.1,48,3\nC030,29,13.1,59,7\nC031,47,30.6,56,19\nC032,25,4.1,83,13\nC033,26,4.5,64,10\nC034,49,17.9,32,6\nC035,53,26.4,79,5\nC036,62,27.3,30,5\nC037,30,3.8,73,13\nC038,32,14.6,62,6\nC039,47,17.0,42,4\nC040,61,25.9,70,6\nC041,51,22.8,79,5\nC042,27,35.0,65,5\nC043,29,9.9,75,7\nC044,42,12.7,56,8\nC045,47,19.8,30,3\nC046,62,24.0,86,7\nC047,51,17.9,27,5\nC048,26,3.4,79,11\nC049,59,24.9,74,7\nC050,20,6.1,80,10\nC051,44,18.7,30,7\nC052,58,26.0,73,8\nC053,41,15.9,62,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: clusters 2 noise 29\nscaled: clusters 2 noise 3\nraw noise share: 0.60\nscaled noise share: 0.06",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,27,4.0,87,12\nC002,29,3.6,80,11\nC003,42,15.7,32,4\nC004,40,11.9,53,8\nC005,29,11.9,47,5\nC006,43,18.6,35,4\nC007,41,16.6,27,1\nC008,27,4.6,64,12\nC009,52,19.7,80,8\nC010,54,25.3,86,4\nC011,53,25.4,81,6\nC012,29,11.4,44,5\nC013,55,23.2,78,9\nC014,26,1.8,73,11\nC015,48,18.4,45,4\nC016,28,8.7,86,11\nC017,46,19.3,22,4\nC018,54,23.5,75,6\nC019,40,15.5,40,4\nC020,54,23.3,76,8\nC021,47,27.3,66,7\nC022,22,5.2,71,12\nC023,18,3.0,73,13\nC024,53,21.7,74,7\nC025,19,6.8,71,9\nC026,24,7.4,70,14\nC027,33,13.9,55,6\nC028,50,21.4,94,2\nC029,31,12.2,50,6\nC030,57,24.9,75,4\nC031,53,18.1,42,5\nC032,48,13.2,44,8\nC033,30,5.2,73,9\nC034,55,20.4,30,2\nC035,24,2.4,70,12\nC036,59,24.4,85,5\nC037,62,23.4,75,8\nC038,38,12.7,64,5\nC039,38,7.7,68,8\nC040,35,26.5,15,10\nC041,48,17.4,30,3\nC042,57,21.8,81,5\nC043,47,14.6,33,7\nC044,45,18.8,27,2\nC045,57,25.2,87,8\nC046,44,16.8,27,0\nC047,54,23.9,70,7\nC048,43,19.5,29,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: clusters 4 noise 14\nscaled: clusters 1 noise 2\nraw noise share: 0.23\nscaled noise share: 0.03",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,42,18.2,36,2\nC002,25,5.1,78,13\nC003,51,21.2,24,4\nC004,46,16.2,23,2\nC005,51,24.9,71,5\nC006,36,12.4,46,5\nC007,36,12.7,50,6\nC008,32,9.7,15,17\nC009,54,9.0,30,13\nC010,32,12.2,54,8\nC011,41,18.9,22,2\nC012,54,25.9,85,8\nC013,64,24.7,71,5\nC014,24,3.5,77,14\nC015,28,8.7,53,7\nC016,48,16.6,27,4\nC017,43,13.5,62,5\nC018,55,24.3,79,5\nC019,45,18.4,25,4\nC020,59,25.2,82,6\nC021,42,13.1,50,4\nC022,46,17.6,25,5\nC023,23,4.9,76,10\nC024,61,22.4,78,7\nC025,38,18.7,33,2\nC026,54,25.2,77,6\nC027,33,12.1,45,7\nC028,57,24.6,81,7\nC029,57,27.4,79,7\nC030,29,6.2,70,10\nC031,28,3.2,85,8\nC032,54,3.0,23,12\nC033,42,20.2,41,6\nC034,28,5.0,76,13\nC035,46,21.3,29,1\nC036,19,4.9,75,13\nC037,27,2.2,75,13\nC038,23,5.9,83,13\nC039,30,11.7,54,6\nC040,54,21.5,72,3\nC041,42,17.3,30,5\nC042,29,4.1,79,12\nC043,29,5.7,79,14\nC044,35,12.8,66,7\nC045,62,26.6,80,3\nC046,51,26.9,66,5\nC047,26,4.3,82,14\nC048,52,25.9,82,5\nC049,39,16.2,24,1\nC050,27,7.5,45,4\nC051,54,21.8,60,8\nC052,32,12.2,47,7\nC053,40,13.4,48,4\nC054,30,10.9,62,6\nC055,50,15.9,33,5\nC056,51,18.0,35,0\nC057,53,25.4,85,5\nC058,43,17.1,37,1\nC059,21,5.1,81,12\nC060,37,14.8,62,6\nC061,57,26.3,76,3\nC062,47,19.9,44,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: clusters 3 noise 10\nscaled: clusters 3 noise 7\nraw noise share: 0.25\nscaled noise share: 0.17",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,32,12.5,56,8\nC002,50,25.4,83,5\nC003,40,9.3,60,7\nC004,42,32.5,87,13\nC005,38,12.3,49,7\nC006,54,26.0,75,5\nC007,46,26.0,76,7\nC008,50,20.4,29,1\nC009,39,10.1,53,7\nC010,56,23.9,75,5\nC011,33,11.9,39,6\nC012,52,25.8,77,4\nC013,38,11.4,51,9\nC014,34,11.6,55,6\nC015,48,19.0,38,0\nC016,34,11.3,57,4\nC017,49,17.9,36,0\nC018,29,12.9,49,9\nC019,56,25.8,84,7\nC020,43,16.5,24,2\nC021,59,24.6,71,5\nC022,33,12.0,47,7\nC023,31,11.4,47,7\nC024,50,15.7,34,5\nC025,47,35.2,26,11\nC026,34,12.2,51,6\nC027,35,11.1,51,8\nC028,36,13.2,57,7\nC029,61,23.6,80,5\nC030,48,16.1,25,2\nC031,53,27.1,81,7\nC032,50,19.2,30,2\nC033,41,15.3,42,2\nC034,33,9.9,59,7\nC035,37,18.6,38,1\nC036,37,17.5,34,3\nC037,51,19.5,20,4\nC038,32,8.1,57,7\nC039,32,13.7,51,8\nC040,41,10.1,63,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "raw: clusters 3 noise 21\nscaled: clusters 4 noise 1\nraw noise share: 0.43\nscaled noise share: 0.02",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,53,26.0,75,7\nC002,49,24.5,84,5\nC003,33,10.5,54,6\nC004,18,2.1,74,12\nC005,40,19.9,28,1\nC006,47,18.3,25,1\nC007,44,17.2,33,4\nC008,45,15.5,30,2\nC009,45,16.9,23,2\nC010,49,18.3,29,4\nC011,40,18.5,36,1\nC012,27,4.3,88,12\nC013,34,10.6,56,6\nC014,26,6.5,11,0\nC015,41,11.7,57,6\nC016,29,11.9,52,9\nC017,33,13.7,46,7\nC018,37,10.1,57,9\nC019,40,19.7,29,4\nC020,47,17.8,36,5\nC021,24,3.5,64,12\nC022,63,26.0,78,8\nC023,50,18.6,31,3\nC024,32,12.9,55,8\nC025,53,25.2,83,8\nC026,22,4.7,85,12\nC027,24,4.0,75,12\nC028,27,14.3,52,8\nC029,43,17.9,29,4\nC030,56,26.7,77,5\nC031,34,13.0,62,9\nC032,49,18.0,29,3\nC033,20,4.0,74,12\nC034,31,11.0,58,7\nC035,32,13.9,58,6\nC036,31,2.8,67,10\nC037,54,24.8,88,6\nC038,51,23.5,73,5\nC039,48,17.1,32,4\nC040,27,4.3,74,13\nC041,41,11.1,49,5\nC042,42,18.5,33,2\nC043,46,17.3,30,5\nC044,32,4.5,71,12\nC045,54,28.0,85,6\nC046,36,11.7,55,7\nC047,51,28.7,86,6\nC048,58,23.6,76,9\nC049,24,1.5,73,13\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "On raw columns age (spread over tens of years) decides almost every distance and income hardly counts; after scaling both columns count the same: raw: clusters 2 noise 21, scaled: clusters 3 noise 3, raw noise share: 0.50, scaled noise share: 0.07."
+    },
+    {
+     "test": 1,
+     "why": "On raw columns age (spread over tens of years) decides almost every distance and income hardly counts; after scaling both columns count the same: raw: clusters 2 noise 24, scaled: clusters 2 noise 3, raw noise share: 0.45, scaled noise share: 0.06."
+    },
+    {
+     "test": 2,
+     "why": "On raw columns age (spread over tens of years) decides almost every distance and income hardly counts; after scaling both columns count the same: raw: clusters 2 noise 29, scaled: clusters 2 noise 3, raw noise share: 0.60, scaled noise share: 0.06."
+    }
+   ],
+   "hints": {
+    "idea": "DBSCAN measures distances, so a column with big numbers drowns a column with small numbers. eps on raw data is in mixed units that mean nothing.",
+    "approach": "Fit the two models, count clusters and noise for each, and divide the noise counts by the number of rows.",
+    "outline": "def counts(labels): return k, noise; for name, data, eps in [(\"raw\", raw, 3), (\"scaled\", scaled, 0.5)]: labels = DBSCAN(eps=eps, min_samples=5).fit(data).labels_; print the line; then print the two shares."
+   },
+   "tutorial": {
+    "steps": [
+     "Build raw and scaled from the two columns.",
+     "Fit DBSCAN with eps 3 on raw and eps 0.5 on scaled.",
+     "Count clusters (not -1) and noise for each and print the two lines.",
+     "Divide each noise count by the number of customers and print the shares with 2 decimals."
+    ],
+    "why": "Age varies by tens of years and income by a few lakh, so on raw values eps = 3 is a strip that is narrow in age and wide in income. Scaling gives both columns the same spread, so one eps means the same in every direction."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nraw = customers[[\"age\", \"annual_income_lakh\"]].to_numpy()\nscaled = StandardScaler().fit_transform(raw)\n\nn = len(raw)\nshares = []\nfor name, data, eps in [(\"raw\", raw, 3), (\"scaled\", scaled, 0.5)]:\n    labels = DBSCAN(eps=eps, min_samples=5).fit(data).labels_\n    k = len(set(labels)) - (1 if -1 in labels else 0)\n    noise = int((labels == -1).sum())\n    print(f\"{name}: clusters {k} noise {noise}\")\n    shares.append(noise / n)\nprint(f\"raw noise share: {shares[0]:.2f}\")\nprint(f\"scaled noise share: {shares[1]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nraw = customers[[\"age\", \"annual_income_lakh\"]].to_numpy()\nscaled = StandardScaler().fit_transform(raw)\n\n# fit DBSCAN on raw (eps 3) and on scaled (eps 0.5), then print the counts and the noise shares\n"
+   },
+   "mistake": {
+    "text": "Using the same eps for raw and scaled data.",
+    "why": "eps is a distance in the units of the data. Scaled columns have a spread of 1, raw age has a spread near 10, so one number cannot suit both. Scale, then choose eps."
+   }
+  },
+  {
+   "id": "ml-13-4-q9",
+   "display": "13.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "DBSCAN by hand",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nWrite DBSCAN yourself with eps = 0.5 and min_samples = 5. 1) neighbours of i = the rows within distance 0.5 of row i (itself included). 2) core = rows with at least 5 neighbours. 3) labels start at -1. Go through the rows in order; at an unlabelled core row start a new cluster (0, 1, ...): give it the label, keep a list of rows to visit, and for each visited row that is core, give its unlabelled neighbours the label and add them to the list. 4) Rows still -1 are noise.\nPrint cluster <label>: <size> for each cluster in label order, then noise: <count>, then same as DBSCAN: yes if your labels equal DBSCAN(eps=0.5, min_samples=5).fit(X).labels_ for every row, else no.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,40,18.5,33,4\nC002,42,17.6,36,4\nC003,45,18.8,19,2\nC004,22,13.0,49,20\nC005,40,29.6,67,13\nC006,26,6.4,81,12\nC007,53,24.8,75,7\nC008,20,2.6,75,12\nC009,40,18.3,38,3\nC010,53,24.3,81,5\nC011,45,16.4,38,4\nC012,48,17.5,38,0\nC013,37,13.4,61,9\nC014,32,12.9,50,9\nC015,57,27.5,82,7\nC016,54,12.4,30,3\nC017,51,26.6,76,6\nC018,40,13.6,55,6\nC019,22,1.5,61,13\nC020,25,5.5,73,10\nC021,31,5.5,76,14\nC022,30,15.6,59,8\nC023,35,14.8,51,8\nC024,49,24.0,80,5\nC025,48,16.0,30,1\nC026,29,5.2,63,12\nC027,52,27.2,86,10\nC028,41,18.8,32,4\nC029,34,10.9,52,7\nC030,54,23.9,85,7\nC031,46,25.1,70,5\nC032,25,2.1,68,12\nC033,47,23.6,83,9\nC034,29,13.3,57,8\nC035,25,2.1,77,13\nC036,47,18.5,32,2\nC037,56,24.0,88,4\nC038,39,11.7,58,8\nC039,46,14.2,35,4\nC040,38,11.9,42,5\nC041,30,13.4,64,6\nC042,37,15.5,29,3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "cluster 0: 12\ncluster 1: 10\ncluster 2: 10\ncluster 3: 8\nnoise: 2\nsame as DBSCAN: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,40,18.5,33,4\nC002,42,17.6,36,4\nC003,45,18.8,19,2\nC004,22,13.0,49,20\nC005,40,29.6,67,13\nC006,26,6.4,81,12\nC007,53,24.8,75,7\nC008,20,2.6,75,12\nC009,40,18.3,38,3\nC010,53,24.3,81,5\nC011,45,16.4,38,4\nC012,48,17.5,38,0\nC013,37,13.4,61,9\nC014,32,12.9,50,9\nC015,57,27.5,82,7\nC016,54,12.4,30,3\nC017,51,26.6,76,6\nC018,40,13.6,55,6\nC019,22,1.5,61,13\nC020,25,5.5,73,10\nC021,31,5.5,76,14\nC022,30,15.6,59,8\nC023,35,14.8,51,8\nC024,49,24.0,80,5\nC025,48,16.0,30,1\nC026,29,5.2,63,12\nC027,52,27.2,86,10\nC028,41,18.8,32,4\nC029,34,10.9,52,7\nC030,54,23.9,85,7\nC031,46,25.1,70,5\nC032,25,2.1,68,12\nC033,47,23.6,83,9\nC034,29,13.3,57,8\nC035,25,2.1,77,13\nC036,47,18.5,32,2\nC037,56,24.0,88,4\nC038,39,11.7,58,8\nC039,46,14.2,35,4\nC040,38,11.9,42,5\nC041,30,13.4,64,6\nC042,37,15.5,29,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cluster 0: 17\ncluster 1: 17\ncluster 2: 6\ncluster 3: 8\nnoise: 3\nsame as DBSCAN: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,36,10.4,57,7\nC002,20,2.9,75,13\nC003,25,3.0,67,14\nC004,44,17.5,36,3\nC005,39,36.8,98,2\nC006,52,23.1,83,6\nC007,43,15.5,36,6\nC008,38,12.0,50,9\nC009,28,13.1,52,9\nC010,25,3.6,82,11\nC011,24,4.8,76,14\nC012,19,13.1,55,1\nC013,33,11.9,42,4\nC014,26,4.1,76,13\nC015,38,11.2,53,7\nC016,23,5.7,74,10\nC017,37,12.2,56,9\nC018,32,11.7,58,6\nC019,58,18.0,32,3\nC020,22,1.5,72,12\nC021,21,5.1,79,14\nC022,25,5.3,71,11\nC023,57,25.6,88,6\nC024,53,26.2,75,5\nC025,23,4.7,70,11\nC026,31,2.0,72,12\nC027,58,26.8,84,6\nC028,42,13.9,64,9\nC029,37,12.3,63,8\nC030,23,3.8,71,10\nC031,27,9.2,60,5\nC032,27,3.0,79,12\nC033,27,1.5,74,15\nC034,27,2.8,69,12\nC035,30,11.8,57,9\nC036,58,27.7,77,7\nC037,42,19.1,39,3\nC038,38,12.7,58,6\nC039,54,27.1,78,5\nC040,49,4.0,42,4\nC041,39,12.6,61,6\nC042,56,26.5,72,5\nC043,46,18.4,38,0\nC044,35,9.9,54,7\nC045,49,21.3,18,4\nC046,26,4.5,75,12\nC047,43,14.8,59,8\nC048,42,17.1,30,3\nC049,58,25.9,72,4\nC050,20,5.0,75,13\nC051,33,12.0,55,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cluster 0: 14\ncluster 1: 15\ncluster 2: 6\nnoise: 11\nsame as DBSCAN: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,23,5.9,66,11\nC002,58,23.3,83,5\nC003,35,8.9,59,6\nC004,44,16.9,31,2\nC005,30,6.2,73,11\nC006,47,17.3,37,1\nC007,27,7.8,71,11\nC008,28,5.8,74,12\nC009,31,15.3,57,7\nC010,61,22.9,88,6\nC011,36,15.1,56,8\nC012,43,16.3,35,4\nC013,37,9.1,59,7\nC014,57,22.8,76,5\nC015,27,4.8,69,11\nC016,42,18.1,43,3\nC017,58,21.3,21,0\nC018,27,3.6,80,9\nC019,58,25.8,82,6\nC020,56,17.1,37,20\nC021,38,20.0,19,4\nC022,54,27.7,73,8\nC023,44,18.5,38,3\nC024,49,15.2,38,2\nC025,37,8.7,49,6\nC026,44,16.7,38,4\nC027,48,19.0,38,2\nC028,24,4.0,80,10\nC029,29,10.9,47,10\nC030,30,6.1,82,8\nC031,31,18.9,60,3\nC032,29,13.4,57,5\nC033,31,5.8,69,9\nC034,44,16.4,28,1\nC035,27,6.5,80,10\nC036,44,12.2,52,6\nC037,32,7.8,73,12\nC038,34,16.9,54,7\nC039,50,19.8,32,4\nC040,61,28.8,79,8\nC041,46,15.8,39,2\nC042,47,18.5,25,0\nC043,21,4.6,75,10\nC044,21,1.5,84,12\nC045,23,3.0,74,12\nC046,59,22.9,98,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cluster 0: 21\ncluster 1: 15\ncluster 2: 22\nnoise: 1\nsame as DBSCAN: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,49,15.2,34,3\nC002,52,25.0,71,17\nC003,31,7.7,66,12\nC004,35,33.6,40,7\nC005,43,20.7,38,3\nC006,52,23.8,83,4\nC007,51,18.9,25,3\nC008,60,22.4,77,1\nC009,25,12.5,54,7\nC010,48,15.0,43,4\nC011,33,2.1,77,13\nC012,27,4.2,83,11\nC013,42,18.6,24,0\nC014,27,4.3,66,12\nC015,29,4.0,88,13\nC016,53,22.2,82,5\nC017,32,3.1,69,13\nC018,38,14.2,57,8\nC019,48,27.3,80,8\nC020,28,3.6,71,14\nC021,20,5.1,73,12\nC022,57,26.4,83,9\nC023,39,13.4,60,7\nC024,49,24.7,70,5\nC025,51,25.4,85,5\nC026,52,27.9,73,7\nC027,18,4.1,80,13\nC028,20,3.7,72,14\nC029,25,4.5,85,11\nC030,54,17.4,30,1\nC031,59,25.6,82,6\nC032,24,4.9,71,13\nC033,53,26.7,80,3\nC034,30,13.1,42,10\nC035,53,24.8,85,6\nC036,50,19.4,25,4\nC037,34,9.4,55,8\nC038,29,1.9,70,13\nC039,39,11.2,47,5\nC040,25,4.0,76,10\nC041,40,17.3,27,3\nC042,30,4.2,68,10\nC043,40,11.3,50,7\nC044,33,12.9,54,6\nC045,18,5.5,73,13\nC046,34,13.8,59,8\nC047,58,24.6,77,6\nC048,23,1.5,67,12\nC049,52,22.9,75,8\nC050,25,4.6,89,12\nC051,56,24.6,83,5\nC052,22,5.4,80,9\nC053,22,3.1,85,13\nC054,21,2.0,80,12\nC055,46,13.5,23,3\nC056,29,8.7,52,6\nC057,26,9.3,77,8\nC058,41,11.2,59,7\nC059,47,19.9,33,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cluster 0: 16\ncluster 1: 12\ncluster 2: 8\nnoise: 2\nsame as DBSCAN: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,2.6,60,14\nC002,22,4.9,76,11\nC003,57,24.0,67,3\nC004,53,24.9,85,5\nC005,37,10.3,50,7\nC006,40,12.1,47,8\nC007,25,3.3,74,13\nC008,35,8.7,64,8\nC009,49,26.0,87,6\nC010,26,2.3,70,14\nC011,53,22.1,67,6\nC012,24,2.9,75,11\nC013,53,28.6,79,3\nC014,35,13.7,56,5\nC015,36,10.7,56,7\nC016,35,13.5,57,7\nC017,66,10.8,13,18\nC018,37,10.7,55,6\nC019,22,5.5,75,12\nC020,22,4.0,75,11\nC021,20,5.3,80,12\nC022,27,1.5,73,12\nC023,57,25.1,76,8\nC024,49,22.1,85,5\nC025,55,21.1,88,9\nC026,28,1.9,66,12\nC027,23,1.6,82,12\nC028,26,2.8,81,12\nC029,22,2.1,70,9\nC030,54,26.5,79,8\nC031,68,24.0,71,8\nC032,28,4.3,76,10\nC033,37,11.1,58,6\nC034,20,1.7,68,13\nC035,39,11.0,59,7\nC036,21,4.0,78,10\nC037,57,24.2,83,5\nC038,59,26.0,73,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "cluster 0: 14\ncluster 1: 12\ncluster 2: 18\ncluster 3: 9\nnoise: 3\nsame as DBSCAN: yes",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,58,25.7,92,5\nC002,27,3.3,81,11\nC003,23,5.1,78,12\nC004,50,19.0,16,3\nC005,56,25.0,83,6\nC006,28,6.0,75,15\nC007,51,20.4,37,2\nC008,47,15.1,25,4\nC009,22,4.3,73,12\nC010,64,24.1,78,6\nC011,31,36.2,37,6\nC012,50,17.8,21,1\nC013,46,18.6,26,1\nC014,43,27.2,50,4\nC015,22,3.2,69,12\nC016,38,14.0,59,9\nC017,58,24.1,84,5\nC018,64,22.4,84,6\nC019,26,3.3,75,11\nC020,40,17.6,27,3\nC021,49,27.0,76,6\nC022,46,19.1,30,1\nC023,36,11.3,58,9\nC024,41,19.4,29,5\nC025,48,20.0,33,1\nC026,39,17.0,36,2\nC027,26,3.5,77,11\nC028,55,28.1,86,7\nC029,57,26.6,78,7\nC030,32,11.6,68,6\nC031,52,25.1,80,6\nC032,40,11.2,54,6\nC033,37,9.1,46,8\nC034,42,14.5,26,12\nC035,45,17.1,38,5\nC036,29,5.4,73,10\nC037,54,26.5,74,3\nC038,21,2.9,77,13\nC039,45,16.7,33,1\nC040,43,16.4,27,2\nC041,23,2.7,74,11\nC042,28,3.5,81,15\nC043,36,12.0,57,8\nC044,47,17.6,31,5\nC045,54,15.8,25,6\nC046,23,4.6,67,14\nC047,45,19.5,35,1\nC048,24,28.9,6,19\nC049,34,13.9,64,6\nC050,44,17.6,34,2\nC051,32,10.2,52,7\nC052,58,20.8,89,4\nC053,55,26.4,87,4\nC054,31,10.6,57,6\nC055,55,23.9,76,5\nC056,55,25.5,83,8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clusters grow from core points through other core points; border points join the first cluster that reaches them; the rest stays noise: cluster 0: 12, cluster 1: 10, cluster 2: 10, cluster 3: 8, noise: 2, same as DBSCAN: yes."
+    },
+    {
+     "test": 1,
+     "why": "Clusters grow from core points through other core points; border points join the first cluster that reaches them; the rest stays noise: cluster 0: 17, cluster 1: 17, cluster 2: 6, cluster 3: 8, noise: 3, same as DBSCAN: yes."
+    },
+    {
+     "test": 2,
+     "why": "Clusters grow from core points through other core points; border points join the first cluster that reaches them; the rest stays noise: cluster 0: 14, cluster 1: 15, cluster 2: 6, noise: 11, same as DBSCAN: yes."
+    }
+   ],
+   "hints": {
+    "idea": "A cluster is everything you can reach by hopping from core point to core point in steps of at most eps, plus the border points next to them.",
+    "approach": "Work out all distances once with numpy, a True/False matrix near = dist <= 0.5, the neighbour count of each row and the core mask. Then a while loop over a to-visit list grows each cluster.",
+    "outline": "for i in range(n): if labels[i] != -1 or not core[i]: continue; labels[i] = c; todo = [i]; while todo: j = todo.pop(); if core[j]: for m in np.where(near[j])[0]: if labels[m] == -1: labels[m] = c; todo.append(m); c += 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Scale and work out every distance: X[:, None, :] - X[None, :, :], squared, summed over the last axis, square root.",
+     "near = dist <= 0.5 and core = near.sum(axis=1) >= 5.",
+     "labels = np.full(n, -1); go through the rows and start a cluster at each unlabelled core row.",
+     "Grow it with a to-visit list: only core rows pass the label on to their neighbours.",
+     "Print the sizes, the noise count and the comparison with scikit-learn."
+    ],
+    "why": "Writing it once shows that DBSCAN has no centres and no k: it only asks who is near whom. Work and memory are O(n squared) for the distance table, fine for a few thousand customers; scikit-learn uses a search tree to go faster."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nn = len(X)\ndist = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))\nnear = dist <= 0.5\ncore = near.sum(axis=1) >= 5\nlabels = np.full(n, -1)\nc = 0\nfor i in range(n):\n    if labels[i] != -1 or not core[i]:\n        continue\n    labels[i] = c\n    todo = [i]\n    while todo:\n        j = todo.pop()\n        if core[j]:\n            for m in np.where(near[j])[0]:\n                if labels[m] == -1:\n                    labels[m] = c\n                    todo.append(m)\n    c += 1\nfor k in range(c):\n    print(f\"cluster {k}: {int((labels == k).sum())}\")\nprint(\"noise:\", int((labels == -1).sum()))\nsk = DBSCAN(eps=0.5, min_samples=5).fit(X).labels_\nprint(\"same as DBSCAN:\", \"yes\" if (labels == sk).all() else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\nn = len(X)\ndist = np.sqrt(((X[:, None, :] - X[None, :, :]) ** 2).sum(axis=2))\nlabels = np.full(n, -1)\n# find the core rows, then grow the clusters\nprint(\"noise:\", int((labels == -1).sum()))\n"
+   },
+   "mistake": {
+    "text": "Letting border points pass the label on to their own neighbours.",
+    "why": "Only core points extend a cluster. If border points did, two separate groups joined by one in-between customer would merge."
+   }
+  },
+  {
+   "id": "ml-13-4-q10",
+   "display": "13.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "DBSCAN or KMeans?",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label).\nScale the two columns with X = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]]).\nFit DBSCAN(eps=0.5, min_samples=5) on X and let k be its number of clusters. Fit KMeans(n_clusters=k, n_init=10, random_state=0) on all of X. Compare them on the same customers: the rows DBSCAN did not call noise (keep = labels != -1).\nPrint k: <k> and noise: <count>, then DBSCAN silhouette: <silhouette_score(X[keep], dbscan labels[keep])>, KMeans silhouette: <silhouette_score(X[keep], kmeans labels[keep])>, both with exactly 2 decimals, and last better: DBSCAN or better: KMeans (the higher silhouette).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,16.1,51,14\nC002,42,17.1,28,3\nC003,54,28.7,78,7\nC004,37,4.6,68,16\nC005,27,3.2,66,11\nC006,51,19.2,29,2\nC007,57,24.8,83,7\nC008,22,4.0,77,12\nC009,46,18.3,32,3\nC010,56,25.6,76,5\nC011,34,9.6,55,5\nC012,51,32.9,30,15\nC013,33,11.2,61,8\nC014,52,26.4,84,8\nC015,28,34.3,14,20\nC016,43,15.1,29,5\nC017,58,25.9,78,6\nC018,45,18.3,26,6\nC019,42,15.8,19,4\nC020,56,24.6,84,5\nC021,53,22.8,85,7\nC022,29,3.0,78,11\nC023,37,9.2,54,6\nC024,23,1.7,68,13\nC025,57,25.2,75,4\nC026,51,25.0,72,7\nC027,49,19.9,29,2\nC028,54,24.9,86,6\nC029,55,25.1,78,6\nC030,38,12.5,68,9\nC031,46,25.4,87,7\nC032,42,17.8,29,1\nC033,53,27.6,77,8\nC034,54,23.0,77,9\nC035,42,12.1,52,8\nC036,60,25.9,76,5\nC037,40,11.8,49,7\nC038,56,25.3,84,5\nC039,61,27.3,84,5\nC040,49,19.4,34,2\nC041,63,27.8,83,5\nC042,48,16.8,33,4\nC043,28,2.7,79,11\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "k: 4\nnoise: 2\nDBSCAN silhouette: 0.74\nKMeans silhouette: 0.72\nbetter: DBSCAN",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,29,16.1,51,14\nC002,42,17.1,28,3\nC003,54,28.7,78,7\nC004,37,4.6,68,16\nC005,27,3.2,66,11\nC006,51,19.2,29,2\nC007,57,24.8,83,7\nC008,22,4.0,77,12\nC009,46,18.3,32,3\nC010,56,25.6,76,5\nC011,34,9.6,55,5\nC012,51,32.9,30,15\nC013,33,11.2,61,8\nC014,52,26.4,84,8\nC015,28,34.3,14,20\nC016,43,15.1,29,5\nC017,58,25.9,78,6\nC018,45,18.3,26,6\nC019,42,15.8,19,4\nC020,56,24.6,84,5\nC021,53,22.8,85,7\nC022,29,3.0,78,11\nC023,37,9.2,54,6\nC024,23,1.7,68,13\nC025,57,25.2,75,4\nC026,51,25.0,72,7\nC027,49,19.9,29,2\nC028,54,24.9,86,6\nC029,55,25.1,78,6\nC030,38,12.5,68,9\nC031,46,25.4,87,7\nC032,42,17.8,29,1\nC033,53,27.6,77,8\nC034,54,23.0,77,9\nC035,42,12.1,52,8\nC036,60,25.9,76,5\nC037,40,11.8,49,7\nC038,56,25.3,84,5\nC039,61,27.3,84,5\nC040,49,19.4,34,2\nC041,63,27.8,83,5\nC042,48,16.8,33,4\nC043,28,2.7,79,11\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k: 4\nnoise: 3\nDBSCAN silhouette: 0.57\nKMeans silhouette: 0.58\nbetter: KMeans",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,36,10.4,53,11\nC002,37,17.8,63,7\nC003,18,1.5,80,13\nC004,23,9.3,66,11\nC005,69,21.9,94,9\nC006,59,27.1,66,5\nC007,65,16.6,90,6\nC008,40,11.1,54,4\nC009,53,20.6,36,3\nC010,49,16.0,24,5\nC011,62,24.9,90,6\nC012,18,3.9,64,11\nC013,41,11.3,58,11\nC014,44,5.5,59,11\nC015,29,2.5,76,12\nC016,47,16.0,38,5\nC017,43,16.0,36,2\nC018,25,7.4,54,13\nC019,29,5.5,76,14\nC020,53,26.6,74,7\nC021,20,2.8,77,11\nC022,56,26.4,78,8\nC023,26,7.1,67,11\nC024,55,18.0,33,2\nC025,47,19.7,36,2\nC026,33,13.5,55,6\nC027,58,24.6,71,6\nC028,52,16.9,41,3\nC029,37,14.0,62,4\nC030,33,10.9,48,7\nC031,44,17.8,30,3\nC032,20,2.8,83,10\nC033,51,12.8,31,0\nC034,42,18.8,42,4\nC035,23,3.4,74,12\nC036,42,20.9,21,1\nC037,31,7.0,54,5\nC038,43,18.9,36,4\nC039,59,30.5,10,17\nC040,46,18.6,32,0\nC041,41,10.0,68,4\nC042,67,23.3,94,6\nC043,30,3.7,83,15\nC044,59,23.9,87,7\nC045,46,13.5,52,10\nC046,45,17.0,28,2\nC047,18,4.3,92,13\nC048,44,19.0,21,4\nC049,67,23.4,87,8\nC050,63,28.6,73,7\nC051,25,6.3,76,10\nC052,33,6.2,75,11\nC053,53,10.9,6,2\nC054,35,8.9,46,9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k: 3\nnoise: 6\nDBSCAN silhouette: 0.71\nKMeans silhouette: 0.70\nbetter: DBSCAN",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,32,11.0,51,7\nC002,53,25.5,82,6\nC003,58,24.4,81,5\nC004,27,11.9,57,8\nC005,41,18.3,27,2\nC006,46,23.4,79,9\nC007,29,2.1,76,12\nC008,52,23.9,79,6\nC009,29,12.1,56,7\nC010,42,14.0,69,16\nC011,35,10.6,51,7\nC012,32,13.5,55,8\nC013,54,26.4,91,7\nC014,55,24.4,91,7\nC015,49,19.3,29,2\nC016,37,9.4,58,7\nC017,43,17.9,31,5\nC018,24,5.6,69,11\nC019,20,3.0,87,15\nC020,57,26.0,81,8\nC021,37,12.2,63,10\nC022,42,12.7,72,8\nC023,61,25.1,87,7\nC024,30,8.0,67,13\nC025,47,25.1,80,6\nC026,57,23.5,89,5\nC027,47,18.4,25,3\nC028,36,16.8,24,6\nC029,45,17.8,29,5\nC030,57,26.5,73,5\nC031,27,4.9,62,9\nC032,35,15.2,45,4\nC033,45,19.4,42,2\nC034,25,3.0,68,12\nC035,29,13.8,63,9\nC036,52,23.7,88,3\nC037,57,23.7,86,7\nC038,62,35.0,9,19\nC039,59,24.8,73,6\nC040,47,16.9,29,2\nC041,55,24.9,72,8\nC042,45,18.7,32,3\nC043,32,10.4,45,8\nC044,35,12.4,43,6\nC045,42,13.1,44,11\nC046,45,11.7,63,11\nC047,50,24.3,85,8\nC048,53,18.6,26,3\nC049,55,25.2,80,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k: 3\nnoise: 4\nDBSCAN silhouette: 0.61\nKMeans silhouette: 0.59\nbetter: DBSCAN",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,35,11.1,61,8\nC002,41,15.3,41,13\nC003,35,12.7,54,6\nC004,31,5.0,76,11\nC005,47,19.4,27,2\nC006,32,13.2,51,8\nC007,25,13.5,47,8\nC008,65,22.3,81,4\nC009,34,11.5,60,8\nC010,36,11.9,63,7\nC011,22,6.6,70,12\nC012,56,23.2,72,6\nC013,36,10.9,54,6\nC014,66,8.8,39,21\nC015,49,17.5,37,0\nC016,58,22.4,92,6\nC017,48,25.9,85,7\nC018,42,16.5,22,3\nC019,26,4.8,87,11\nC020,62,26.9,39,11\nC021,39,12.7,60,5\nC022,22,5.0,85,11\nC023,47,18.6,41,3\nC024,27,5.6,72,13\nC025,51,26.6,85,9\nC026,62,26.8,81,8\nC027,35,12.5,57,8\nC028,35,1.5,87,12\nC029,27,6.2,74,11\nC030,45,20.5,35,3\nC031,24,2.1,73,13\nC032,36,13.0,48,5\nC033,29,7.4,77,12\nC034,50,17.6,38,3\nC035,50,16.1,36,6\nC036,46,18.9,33,4\nC037,50,19.4,33,2\nC038,28,2.3,90,12\nC039,23,5.2,82,11\nC040,41,14.0,59,8\nC041,55,25.5,79,6\nC042,47,18.6,25,2\nC043,25,6.1,72,11\nC044,68,24.9,41,5\nC045,32,10.3,51,8\nC046,40,17.1,38,5\nC047,45,19.1,31,1\nC048,62,25.3,84,10\nC049,48,17.6,23,0\nC050,53,28.9,84,5\nC051,42,9.6,47,10\nC052,27,2.5,75,14\nC053,55,25.2,75,5\nC054,40,17.9,36,1\nC055,22,5.3,62,14\nC056,49,25.4,80,8\nC057,52,24.7,66,9\nC058,35,20.5,57,0\nC059,47,18.5,25,3\nC060,52,22.0,66,7\nC061,30,11.6,58,7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k: 2\nnoise: 3\nDBSCAN silhouette: 0.62\nKMeans silhouette: 0.56\nbetter: DBSCAN",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,47,16.9,25,3\nC002,26,2.9,88,12\nC003,34,13.7,52,8\nC004,34,14.4,56,8\nC005,30,3.6,90,11\nC006,22,4.4,79,12\nC007,42,18.7,28,3\nC008,54,16.9,32,3\nC009,23,4.6,72,12\nC010,21,5.0,79,11\nC011,45,19.9,35,2\nC012,29,10.9,60,7\nC013,31,9.0,98,9\nC014,20,1.5,73,11\nC015,26,6.3,85,15\nC016,24,2.9,59,14\nC017,44,13.9,58,8\nC018,37,9.8,53,6\nC019,37,15.2,40,8\nC020,36,13.3,64,7\nC021,47,17.5,18,6\nC022,38,12.1,59,8\nC023,44,15.7,34,2\nC024,30,5.7,80,12\nC025,38,11.1,60,5\nC026,19,5.2,74,13\nC027,29,4.2,80,12\nC028,40,14.6,29,3\nC029,49,18.4,29,2\nC030,25,33.3,57,7\nC031,35,10.4,61,5\nC032,49,17.7,15,4\nC033,44,18.9,42,1\nC034,44,17.2,33,5\nC035,44,17.0,34,3\nC036,32,13.4,48,5\nC037,46,20.3,34,0\nC038,41,11.7,53,6\nC039,47,17.9,35,2\nC040,54,17.9,45,3\nC041,50,20.2,41,3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "k: 3\nnoise: 5\nDBSCAN silhouette: 0.62\nKMeans silhouette: 0.58\nbetter: DBSCAN",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,28,2.9,71,13\nC002,30,14.3,44,7\nC003,44,9.9,57,6\nC004,51,23.6,75,9\nC005,53,18.3,39,5\nC006,32,17.7,25,5\nC007,46,17.1,24,2\nC008,25,4.2,80,8\nC009,34,13.3,50,6\nC010,33,3.1,67,13\nC011,40,13.5,31,5\nC012,55,23.8,80,5\nC013,25,23.8,85,17\nC014,41,17.9,50,8\nC015,47,25.0,71,3\nC016,30,13.1,62,5\nC017,54,24.7,84,6\nC018,46,18.8,41,3\nC019,43,13.8,44,8\nC020,46,16.7,43,2\nC021,31,8.5,52,9\nC022,59,26.1,33,10\nC023,24,7.3,79,12\nC024,39,18.0,38,2\nC025,41,13.0,74,6\nC026,55,24.7,78,3\nC027,47,19.7,40,3\nC028,51,15.3,4,2\nC029,56,18.2,31,20\nC030,48,21.6,27,3\nC031,53,25.1,79,10\nC032,38,16.5,31,2\nC033,37,10.7,56,10\nC034,47,23.1,81,3\nC035,26,6.2,74,10\nC036,18,4.0,71,12\nC037,33,12.5,50,3\nC038,21,15.8,86,14\nC039,55,27.3,86,3\nC040,45,18.3,36,2\nC041,18,3.5,85,14\nC042,35,13.7,57,6\nC043,49,24.3,83,4\nC044,52,27.7,82,2\nC045,37,19.6,39,7\nC046,33,13.1,43,4\nC047,53,24.6,77,4\nC048,32,14.8,56,4\nC049,29,13.5,65,6\nC050,53,23.4,86,7\nC051,31,12.6,53,4\nC052,47,10.8,62,6\nC053,52,20.7,81,6\nC054,43,16.2,21,5\nC055,35,5.0,84,12\nC056,43,21.4,23,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both are scored on the same non-noise customers, so the comparison is fair; KMeans had to place the noise customers too, which can pull its centres: k: 4, noise: 2, DBSCAN silhouette: 0.74, KMeans silhouette: 0.72, better: DBSCAN."
+    },
+    {
+     "test": 1,
+     "why": "Both are scored on the same non-noise customers, so the comparison is fair; KMeans had to place the noise customers too, which can pull its centres: k: 4, noise: 3, DBSCAN silhouette: 0.57, KMeans silhouette: 0.58, better: KMeans."
+    },
+    {
+     "test": 2,
+     "why": "Both are scored on the same non-noise customers, so the comparison is fair; KMeans had to place the noise customers too, which can pull its centres: k: 3, noise: 6, DBSCAN silhouette: 0.71, KMeans silhouette: 0.70, better: DBSCAN."
+    }
+   ],
+   "hints": {
+    "idea": "silhouette_score (13.2) needs labels for the rows you pass. Noise is not a cluster, so leave those rows out, and score KMeans on the very same rows.",
+    "approach": "keep = labels != -1 is a True/False mask; use X[keep] with each model's labels[keep].",
+    "outline": "db = DBSCAN(...).fit(X).labels_; k = ...; km = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X); keep = db != -1; a = silhouette_score(X[keep], db[keep]); b = silhouette_score(X[keep], km[keep]); print the lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Scale the two columns and fit DBSCAN; count its clusters k and its noise.",
+     "Fit KMeans with the same k on all rows (fit_predict gives the labels).",
+     "Make the mask keep = labels != -1.",
+     "Score both labelings on X[keep] with silhouette_score and print them.",
+     "Print the model with the higher score."
+    ],
+    "why": "Comparing two clusterings only makes sense on the same rows with the same measure. Silhouette favours round, well-separated groups, so on odd shapes DBSCAN can be right and still score lower: use it as one piece of evidence, not the judge."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN, KMeans\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\ndb = DBSCAN(eps=0.5, min_samples=5).fit(X).labels_\nk = len(set(db)) - (1 if -1 in db else 0)\nkm = KMeans(n_clusters=k, n_init=10, random_state=0).fit_predict(X)\nkeep = db != -1\na = silhouette_score(X[keep], db[keep])\nb = silhouette_score(X[keep], km[keep])\nprint(\"k:\", k)\nprint(\"noise:\", int((db == -1).sum()))\nprint(f\"DBSCAN silhouette: {a:.2f}\")\nprint(f\"KMeans silhouette: {b:.2f}\")\nprint(\"better:\", \"DBSCAN\" if a > b else \"KMeans\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.cluster import DBSCAN, KMeans\nfrom sklearn.metrics import silhouette_score\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\nX = StandardScaler().fit_transform(customers[[\"annual_income_lakh\", \"spend_score\"]])\n\ndb = DBSCAN(eps=0.5, min_samples=5).fit(X).labels_\n# k from DBSCAN, KMeans with that k, then both silhouettes on the non-noise rows\n"
+   },
+   "mistake": {
+    "text": "Passing all rows, noise included, to silhouette_score for DBSCAN.",
+    "why": "Then -1 is treated as one more cluster made of scattered points, which drags the score down. Score only the clustered rows, and score KMeans on the same rows."
+   }
+  },
+  {
+   "id": "ml-13-4-q11",
+   "display": "Assignment 13.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Flag unusual customers for review",
+   "prompt": "customers.csv has the columns customer_id, age, annual_income_lakh, spend_score and visits_per_month (loyalty-card customers of Godavari Stores; there is no label). The file has some rows copied twice by mistake.\nGodavari Stores wants its customer groups and a short list of unusual customers to check by hand.\n1) Drop the duplicate rows and print rows: <count>. 2) Scale all four columns age, annual_income_lakh, spend_score and visits_per_month with StandardScaler. 3) Use min_samples = 8 (two times the number of columns). Fit NearestNeighbors(n_neighbors=8) and take each customer's 8th-neighbour distance (the last column of kneighbors); eps = round(np.quantile(those distances, 0.9), 2). Print eps: <eps> with 2 decimals. 4) Fit DBSCAN(eps=eps, min_samples=8) and print clusters: <count> and noise: <count>. 5) For each cluster, from the lowest mean spend_score to the highest, print <size> customers: age <mean> income <mean> spend <mean> visits <mean>, means with exactly 1 decimal. 6) Print review: and the customer_id of every noise customer, in file order, separated by single spaces.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,39,12.1,53,7\nC002,37,18.3,27,3\nC003,54,23.7,83,5\nC004,24,4.3,59,12\nC005,29,10.5,56,8\nC054,47,16.1,29,4\nC006,35,11.6,60,9\nC001,39,12.1,53,7\nC007,24,3.7,67,12\nC008,35,11.8,60,7\nC009,38,16.8,46,8\nC010,23,4.0,71,10\nC011,57,26.1,78,6\nC012,34,10.4,43,8\nC013,18,4.8,75,12\nC014,56,24.3,84,5\nC015,28,1.5,71,11\nC016,45,19.1,27,4\nC017,53,24.1,81,7\nC018,46,18.7,40,4\nC019,38,19.0,27,3\nC020,39,12.1,54,8\nC021,37,9.6,47,8\nC022,42,13.1,59,7\nC023,48,14.6,19,21\nC024,32,15.6,63,18\nC051,32,11.7,64,6\nC025,31,3.1,74,12\nC026,32,12.2,75,7\nC027,61,24.5,82,7\nC028,26,4.1,73,14\nC029,45,14.8,18,1\nC030,49,18.5,32,5\nC031,33,14.4,63,5\nC032,34,13.3,57,8\nC033,48,17.0,29,3\nC034,39,11.0,57,6\nC035,33,8.0,55,9\nC036,25,4.7,29,18\nC037,39,10.7,56,7\nC038,37,12.3,49,8\nC039,62,25.5,74,5\nC040,33,14.5,43,5\nC041,26,3.7,82,13\nC042,49,24.7,85,3\nC043,46,18.2,35,4\nC044,52,26.0,75,6\nC045,42,17.6,40,1\nC046,35,13.4,59,10\nC047,50,16.6,33,4\nC048,26,5.1,72,13\nC049,34,10.2,56,7\nC050,45,18.2,28,0\nC051,32,11.7,64,6\nC052,45,17.0,29,3\nC053,54,24.1,72,3\nC054,47,16.1,29,4\nC055,53,27.2,77,5\nC056,36,10.4,59,7\nC057,43,17.8,20,3\nC058,58,24.9,71,6\nC059,26,2.7,76,12\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "rows: 59\neps: 1.04\nclusters: 4\nnoise: 3\n14 customers: age 44.7 income 17.6 spend 29.6 visits 3.0\n21 customers: age 35.5 income 11.9 spend 55.8 visits 7.4\n10 customers: age 25.2 income 3.7 spend 72.0 visits 12.1\n11 customers: age 55.4 income 25.0 spend 78.4 visits 5.3\nreview: C023 C024 C036",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,39,12.1,53,7\nC002,37,18.3,27,3\nC003,54,23.7,83,5\nC004,24,4.3,59,12\nC005,29,10.5,56,8\nC054,47,16.1,29,4\nC006,35,11.6,60,9\nC001,39,12.1,53,7\nC007,24,3.7,67,12\nC008,35,11.8,60,7\nC009,38,16.8,46,8\nC010,23,4.0,71,10\nC011,57,26.1,78,6\nC012,34,10.4,43,8\nC013,18,4.8,75,12\nC014,56,24.3,84,5\nC015,28,1.5,71,11\nC016,45,19.1,27,4\nC017,53,24.1,81,7\nC018,46,18.7,40,4\nC019,38,19.0,27,3\nC020,39,12.1,54,8\nC021,37,9.6,47,8\nC022,42,13.1,59,7\nC023,48,14.6,19,21\nC024,32,15.6,63,18\nC051,32,11.7,64,6\nC025,31,3.1,74,12\nC026,32,12.2,75,7\nC027,61,24.5,82,7\nC028,26,4.1,73,14\nC029,45,14.8,18,1\nC030,49,18.5,32,5\nC031,33,14.4,63,5\nC032,34,13.3,57,8\nC033,48,17.0,29,3\nC034,39,11.0,57,6\nC035,33,8.0,55,9\nC036,25,4.7,29,18\nC037,39,10.7,56,7\nC038,37,12.3,49,8\nC039,62,25.5,74,5\nC040,33,14.5,43,5\nC041,26,3.7,82,13\nC042,49,24.7,85,3\nC043,46,18.2,35,4\nC044,52,26.0,75,6\nC045,42,17.6,40,1\nC046,35,13.4,59,10\nC047,50,16.6,33,4\nC048,26,5.1,72,13\nC049,34,10.2,56,7\nC050,45,18.2,28,0\nC051,32,11.7,64,6\nC052,45,17.0,29,3\nC053,54,24.1,72,3\nC054,47,16.1,29,4\nC055,53,27.2,77,5\nC056,36,10.4,59,7\nC057,43,17.8,20,3\nC058,58,24.9,71,6\nC059,26,2.7,76,12\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 68\neps: 0.98\nclusters: 4\nnoise: 4\n13 customers: age 46.5 income 18.4 spend 29.9 visits 3.1\n13 customers: age 33.0 income 12.1 spend 56.1 visits 7.2\n20 customers: age 23.9 income 3.8 spend 76.3 visits 12.7\n18 customers: age 55.9 income 24.6 spend 81.3 visits 5.8\nreview: C002 C015 C023 C047",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,51,20.6,43,2\nC002,69,2.4,70,1\nC003,38,11.6,59,8\nC004,35,11.6,56,7\nC005,44,16.9,29,3\nC006,23,12.3,52,8\nC007,22,1.5,82,15\nC008,56,23.4,77,5\nC009,54,24.8,76,5\nC010,24,5.2,88,11\nC011,20,4.9,62,12\nC012,19,4.5,80,12\nC013,49,16.5,39,3\nC014,60,26.0,82,5\nC015,69,18.6,66,7\nC039,47,19.0,25,2\nC016,38,11.9,54,7\nC017,53,23.7,93,10\nC018,24,4.0,75,14\nC019,51,23.5,84,7\nC020,27,4.6,77,14\nC021,53,22.1,78,6\nC022,40,18.1,26,5\nC023,55,11.9,41,13\nC024,21,3.3,78,14\nC025,60,25.9,82,6\nC026,61,26.7,86,5\nC027,60,24.7,84,5\nC028,29,13.7,53,6\nC029,35,12.0,55,5\nC030,27,4.2,70,12\nC042,26,5.1,79,15\nC031,56,25.4,78,6\nC032,46,17.5,31,2\nC033,29,1.5,81,11\nC034,41,17.8,21,2\nC035,53,23.3,80,4\nC036,43,20.6,29,6\nC037,52,18.7,30,3\nC038,19,4.0,78,13\nC039,47,19.0,25,2\nC040,47,17.1,30,3\nC041,54,24.0,77,7\nC042,26,5.1,79,15\nC043,37,11.2,58,5\nC044,21,6.4,81,12\nC045,25,1.5,78,11\nC046,45,21.2,23,3\nC047,50,7.6,81,5\nC048,58,24.1,82,4\nC049,26,3.5,70,14\nC050,21,5.0,80,13\nC051,59,25.2,83,8\nC052,31,12.3,63,8\nC053,59,25.7,81,4\nC054,51,26.7,78,7\nC055,53,23.7,80,7\nC056,26,11.5,53,7\nC057,24,4.3,68,11\nC058,25,2.6,69,12\nC059,25,3.7,71,12\nC060,31,13.9,53,7\nC061,56,24.6,82,3\nC062,35,11.1,46,9\nC063,24,5.5,82,13\nC064,28,1.5,77,12\nC065,39,10.7,65,7\nC066,48,16.4,28,1\nC067,51,19.4,35,5\nC068,32,13.9,62,10\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 62\neps: 1.06\nclusters: 2\nnoise: 2\n46 customers: age 33.6 income 10.8 spend 54.5 visits 7.8\n14 customers: age 54.7 income 24.6 spend 81.1 visits 6.1\nreview: C032 C046",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,38,20.8,36,4\nC002,60,23.8,74,5\nC003,42,18.0,38,3\nC004,19,6.3,74,11\nC005,48,15.2,34,1\nC006,29,5.5,62,14\nC060,50,18.9,30,4\nC007,21,2.6,71,11\nC008,26,2.7,80,12\nC023,45,16.9,29,5\nC009,55,23.6,86,5\nC010,41,10.7,56,10\nC011,55,23.1,70,8\nC012,54,25.2,80,7\nC013,50,24.0,81,6\nC014,54,24.2,80,5\nC015,48,17.7,36,3\nC016,27,4.5,78,16\nC017,38,11.5,60,7\nC018,29,9.9,55,9\nC019,30,4.9,81,12\nC020,47,19.4,29,3\nC021,26,4.4,77,11\nC022,29,9.4,55,7\nC023,45,16.9,29,5\nC024,51,29.0,92,6\nC025,45,19.2,29,6\nC026,36,12.2,61,9\nC027,26,5.0,71,11\nC028,54,26.8,75,7\nC029,25,8.4,75,13\nC030,23,2.9,71,14\nC031,44,14.5,50,5\nC032,42,6.6,73,12\nC033,27,3.2,65,12\nC034,46,20.3,34,0\nC035,23,2.5,79,13\nC036,39,19.2,30,0\nC037,59,22.5,88,5\nC038,30,4.4,74,13\nC039,34,15.6,46,6\nC040,52,26.8,71,9\nC041,28,6.4,61,10\nC042,25,4.3,69,13\nC043,53,21.7,91,6\nC044,42,17.3,33,4\nC045,55,25.6,81,7\nC046,50,23.6,60,4\nC047,45,16.5,38,2\nC048,33,10.6,52,8\nC049,18,6.9,71,11\nC050,25,4.2,75,12\nC051,42,17.6,15,2\nC052,40,17.0,30,5\nC053,58,22.8,81,5\nC054,34,11.2,51,6\nC055,32,9.0,56,6\nC013,50,24.0,81,6\nC056,23,4.5,83,8\nC057,29,11.4,47,8\nC058,18,4.5,76,12\nC059,56,25.2,85,4\nC060,50,18.9,30,4\nC061,31,13.6,58,6\nC018,29,9.9,55,9\nC062,48,17.0,27,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 73\neps: 1.03\nclusters: 4\nnoise: 2\n15 customers: age 45.3 income 18.2 spend 31.5 visits 2.4\n25 customers: age 34.7 income 11.8 spend 55.4 visits 7.2\n18 customers: age 25.1 income 4.4 spend 73.7 visits 12.4\n13 customers: age 56.1 income 25.0 spend 78.7 visits 5.9\nreview: C049 C069",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,48,17.7,30,1\nC002,39,11.2,53,6\nC003,55,23.5,79,4\nC004,21,4.2,77,12\nC005,32,12.2,60,4\nC006,39,8.9,66,9\nC007,32,13.4,48,8\nC008,26,5.4,76,10\nC009,20,3.8,77,15\nC010,28,4.4,74,14\nC011,50,16.0,36,4\nC012,46,19.9,25,5\nC013,49,24.9,72,8\nC014,27,9.7,47,10\nC015,59,25.5,72,4\nC016,29,3.9,62,11\nC017,27,4.6,80,14\nC018,33,11.7,47,7\nC019,33,11.0,47,6\nC020,58,25.3,77,4\nC021,35,11.7,61,7\nC022,43,13.3,57,8\nC023,31,3.5,65,12\nC050,46,15.9,32,3\nC024,21,5.2,75,11\nC025,48,19.6,22,2\nC026,27,3.9,89,9\nC027,31,11.8,58,7\nC028,43,19.0,32,3\nC029,33,10.5,59,8\nC030,43,16.0,27,1\nC031,32,13.4,65,8\nC032,56,25.3,82,6\nC033,38,10.9,63,9\nC027,31,11.8,58,7\nC034,53,25.4,82,7\nC035,18,3.2,77,12\nC027,31,11.8,58,7\nC036,39,13.8,55,7\nC037,33,14.2,51,7\nC038,33,13.4,57,7\nC039,62,24.3,85,9\nC040,39,16.1,33,0\nC041,44,11.1,54,6\nC042,47,20.4,30,2\nC043,36,12.6,51,9\nC044,29,3.4,65,14\nC045,49,15.3,42,3\nC046,30,11.1,58,7\nC047,44,19.6,26,1\nC048,45,17.5,31,2\nC049,60,21.6,20,21\nC050,46,15.9,32,3\nC051,59,24.4,69,5\nC052,36,9.6,52,6\nC053,54,25.0,75,7\nC054,38,21.1,27,1\nC055,36,14.1,53,2\nC056,52,24.5,86,8\nC057,27,5.4,74,14\nC058,21,5.5,77,11\nC059,27,4.3,64,10\nC060,35,11.7,58,8\nC061,60,25.8,81,3\nC062,39,11.5,55,10\nC063,60,25.3,83,7\nC064,30,10.7,48,8\nC065,32,6.8,74,14\nC066,30,11.4,61,7\nC067,26,3.1,70,15\nC068,49,20.7,35,4\nC069,53,14.6,92,6\nC070,45,18.5,44,4\nC071,21,3.0,86,12\nC072,20,6.5,64,14\nC073,52,25.5,80,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 55\neps: 0.90\nclusters: 3\nnoise: 3\n16 customers: age 44.3 income 17.5 spend 32.1 visits 3.2\n18 customers: age 24.8 income 3.8 spend 71.8 visits 12.6\n18 customers: age 54.6 income 25.3 spend 82.2 visits 5.7\nreview: C017 C031 C052",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC001,24,3.4,75,10\nC002,43,16.8,34,5\nC012,28,1.5,70,13\nC003,20,3.6,66,12\nC004,46,23.7,90,4\nC005,51,25.7,76,6\nC006,51,25.7,74,4\nC007,25,2.2,71,12\nC008,18,2.1,68,9\nC009,39,16.5,45,6\nC010,49,18.7,30,4\nC011,41,16.5,29,3\nC012,28,1.5,70,13\nC013,55,27.4,92,5\nC014,43,16.2,29,2\nC015,47,17.6,38,3\nC016,46,21.0,31,4\nC017,66,27.4,97,16\nC018,56,25.7,87,5\nC019,26,3.1,74,14\nC020,57,27.0,70,5\nC021,25,2.9,70,12\nC022,58,23.1,75,8\nC023,29,6.7,75,14\nC024,47,19.7,29,2\nC025,41,17.8,24,4\nC026,48,25.9,88,7\nC027,33,3.5,78,16\nC028,51,22.2,81,6\nC029,57,24.0,81,5\nC030,25,4.2,76,11\nC008,18,2.1,68,9\nC031,57,23.7,54,14\nC032,29,2.6,75,13\nC033,40,14.7,33,3\nC034,22,3.6,69,12\nC035,61,24.7,91,6\nC036,43,16.0,22,3\nC037,29,4.6,73,13\nC038,56,26.4,70,7\nC039,18,4.0,72,13\nC040,40,19.1,34,2\nC041,53,24.5,86,6\nC042,57,26.2,83,5\nC043,51,23.6,82,5\nC044,59,27.5,85,6\nC045,21,4.8,77,13\nC046,56,26.5,80,6\nC047,29,7.0,69,13\nC048,26,5.3,72,13\nC049,60,25.4,89,7\nC050,20,2.8,62,14\nC051,44,14.8,33,1\nC052,42,25.4,52,0\nC053,46,19.6,36,3\nC054,51,19.6,33,4\nC055,49,15.9,34,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 71\neps: 0.97\nclusters: 4\nnoise: 2\n25 customers: age 46.9 income 17.5 spend 30.1 visits 3.1\n16 customers: age 35.8 income 11.8 spend 54.3 visits 7.2\n14 customers: age 24.7 income 4.2 spend 73.8 visits 11.6\n14 customers: age 54.7 income 24.7 spend 82.1 visits 5.9\nreview: C013 C019",
+     "files": {
+      "customers.csv": "customer_id,age,annual_income_lakh,spend_score,visits_per_month\nC064,55,21.3,80,6\nC001,46,18.3,31,3\nC002,59,22.0,82,6\nC003,33,13.0,52,7\nC004,28,3.7,68,10\nC005,31,11.3,46,5\nC006,55,28.0,83,6\nC007,60,24.5,83,7\nC008,25,5.5,73,13\nC002,59,22.0,82,6\nC009,43,17.2,29,4\nC010,38,13.3,52,8\nC011,43,16.7,30,4\nC012,62,20.4,40,4\nC013,65,20.6,29,15\nC014,39,9.7,55,9\nC015,22,6.7,68,10\nC016,32,11.2,46,7\nC017,22,2.5,81,12\nC053,49,16.6,26,4\nC018,53,24.3,82,4\nC019,37,14.6,48,12\nC020,29,5.2,72,12\nC021,50,24.2,80,8\nC022,46,17.6,25,0\nC023,22,4.7,67,11\nC024,36,11.8,49,6\nC025,48,18.7,37,5\nC026,36,11.4,58,9\nC027,56,26.4,78,7\nC028,43,17.5,21,4\nC029,49,15.3,34,3\nC030,49,24.0,80,6\nC031,46,18.6,33,2\nC032,18,5.6,75,14\nC033,48,17.6,26,2\nC034,59,25.5,86,7\nC035,50,15.4,19,2\nC036,45,17.8,34,2\nC037,53,25.1,84,5\nC038,41,10.8,61,6\nC039,23,2.9,68,11\nC040,52,16.3,28,2\nC041,48,19.4,26,1\nC042,53,26.2,87,4\nC043,38,10.7,49,9\nC044,36,11.2,50,8\nC045,33,10.9,63,5\nC046,55,17.8,29,3\nC047,35,11.3,51,5\nC048,48,15.3,34,4\nC049,33,4.8,83,13\nC050,31,12.9,56,8\nC051,27,2.3,79,12\nC052,45,17.9,28,4\nC053,49,16.6,26,4\nC054,42,19.6,27,6\nC055,18,3.6,73,12\nC056,46,19.6,32,5\nC057,46,17.0,41,4\nC058,39,12.0,32,2\nC059,29,2.6,72,9\nC060,54,24.9,88,6\nC061,28,6.9,71,11\nC062,59,23.7,76,7\nC063,45,16.7,32,4\nC064,55,21.3,80,6\nC065,38,12.9,55,8\nC066,44,19.1,26,3\nC067,45,18.3,32,1\nC068,22,1.8,83,13\nC069,41,12.2,67,9\nC070,34,13.4,59,7\nC071,51,26.2,81,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After the duplicates go, eps comes from the 8th-neighbour distances; DBSCAN finds the groups, and the customers in no dense area are listed for review: rows: 59; eps: 1.04; clusters: 4; noise: 3."
+    },
+    {
+     "test": 1,
+     "why": "After the duplicates go, eps comes from the 8th-neighbour distances; DBSCAN finds the groups, and the customers in no dense area are listed for review: rows: 68; eps: 0.98; clusters: 4; noise: 4."
+    },
+    {
+     "test": 2,
+     "why": "After the duplicates go, eps comes from the 8th-neighbour distances; DBSCAN finds the groups, and the customers in no dense area are listed for review: rows: 62; eps: 1.06; clusters: 2; noise: 2."
+    }
+   ],
+   "hints": {
+    "idea": "This is the whole DBSCAN routine: clean, scale, pick min_samples and eps from the data, cluster, read the clusters in raw units, and pass the noise to a person.",
+    "approach": "drop_duplicates first, so a copied row does not count as its own neighbour. min_samples = 2 x 4 columns = 8, and the k-distance uses the same 8.",
+    "outline": "customers = customers.drop_duplicates(); X = StandardScaler().fit_transform(customers[cols]); dist, _ = NearestNeighbors(n_neighbors=8).fit(X).kneighbors(X); eps = round(np.quantile(dist[:, -1], 0.9), 2); labels = DBSCAN(eps=eps, min_samples=8).fit(X).labels_; groupby for the size and the means, sorted by the mean spend; ids of labels == -1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file, drop the duplicates and print the row count.",
+     "Scale the four columns.",
+     "Fit NearestNeighbors(n_neighbors=8), take the last column of the distances, and set eps to its 0.9 quantile rounded to 2 decimals.",
+     "Fit DBSCAN(eps=eps, min_samples=8); print the clusters and the noise count.",
+     "Add the labels as a column, group the non-noise rows by cluster and print the size and the four means, lowest mean spend first.",
+     "Print review: with the noise customer_ids."
+    ],
+    "why": "A copied row would sit at distance 0 from its twin and make two loners look like a pair, so duplicates go first. The rule of thumb min_samples = 2 x columns keeps clusters solid as the number of columns grows. The review list is the useful output: these customers fit no group, and a person decides whether they are mistakes, new kinds of customer or fraud."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.neighbors import NearestNeighbors\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\n\ncustomers = customers.drop_duplicates()\nprint(\"rows:\", len(customers))\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\nX = StandardScaler().fit_transform(customers[cols])\ndist, idx = NearestNeighbors(n_neighbors=8).fit(X).kneighbors(X)\neps = round(float(np.quantile(dist[:, -1], 0.9)), 2)\nprint(f\"eps: {eps:.2f}\")\nlabels = DBSCAN(eps=eps, min_samples=8).fit(X).labels_\nprint(\"clusters:\", len(set(labels)) - (1 if -1 in labels else 0))\nprint(\"noise:\", int((labels == -1).sum()))\ncustomers[\"cluster\"] = labels\nkept = customers[customers[\"cluster\"] != -1]\nprof = kept.groupby(\"cluster\")[cols].mean()\nprof[\"size\"] = kept[\"cluster\"].value_counts()\nfor _, m in prof.sort_values(\"spend_score\").iterrows():\n    print(f\"{int(m['size'])} customers: age {m['age']:.1f} income {m['annual_income_lakh']:.1f} spend {m['spend_score']:.1f} visits {m['visits_per_month']:.1f}\")\nprint(\"review:\", \" \".join(customers.loc[customers[\"cluster\"] == -1, \"customer_id\"]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.cluster import DBSCAN\nfrom sklearn.neighbors import NearestNeighbors\nfrom sklearn.preprocessing import StandardScaler\n\ncustomers = pd.read_csv(\"customers.csv\")\n\ncols = [\"age\", \"annual_income_lakh\", \"spend_score\", \"visits_per_month\"]\n# 1) drop duplicates  2) scale  3) eps from the 8th-neighbour distances\n# 4) DBSCAN  5) read each cluster  6) list the noise customers\n"
+   },
+   "mistake": {
+    "text": "Choosing eps from the k-distance before dropping the duplicates.",
+    "why": "A duplicated customer has a twin at distance 0, so its neighbour distances shrink and the eps and the clusters change. Clean first, then measure."
+   }
+  }
+ ]
+}

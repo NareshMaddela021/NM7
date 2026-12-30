@@ -1,0 +1,97 @@
+{
+ "lesson": "ml-12-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "TfidfVectorizer() then fit_transform(texts); idf_, vocabulary_, get_feature_names_out().",
+   "idf = ln((1 + n) / (1 + df)) + 1, smallest value 1.",
+   "ngram_range=(1, 2): words and pairs. min_df=k: in at least k documents. max_df=0.9: in at most 90 percent. max_features=m: the m most frequent.",
+   "Text plus numbers: ColumnTransformer([(\"w\", TfidfVectorizer(), \"col\"), ...]) with a string, not a list.",
+   "predict on new text with a list: pipe.predict([\"some text\"])."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.feature_extraction.text import TfidfVectorizer\n\nreviews = [\"food came hot and fast\", \"cold food and late\", \"fast rider and hot food\"]\nvec = TfidfVectorizer(ngram_range=(1, 2), min_df=2)\ngrid = vec.fit_transform(reviews)\nprint(vec.get_feature_names_out())\n",
+    "note": "Words and pairs found in at least 2 reviews."
+   },
+   {
+    "code": "print(round(vec.idf_[vec.vocabulary_[\"food\"]], 2))\n",
+    "note": "A word's idf: find its column in vocabulary_ first."
+   },
+   {
+    "code": "prep = ColumnTransformer([\n    (\"review_words\", TfidfVectorizer(max_df=0.9), \"review\"),\n    (\"review_nums\", StandardScaler(), [\"stars\", \"minutes_late\"]),\n])\n",
+    "note": "Text and number columns side by side; the text column is a string."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "[\"text\"] (a list) for a vectorizer in a ColumnTransformer.",
+    "fix": "Use \"text\"; a vectorizer needs one column of strings."
+   },
+   {
+    "mistake": "Fitting the vectorizer on all texts before the split.",
+    "fix": "Keep it inside the Pipeline so idf and vocabulary come from training texts only."
+   },
+   {
+    "mistake": "pipe.predict(\"one message\").",
+    "fix": "Pass a list: pipe.predict([\"one message\"])."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In tf-idf, why does the word the get a small weight?",
+   "options": [
+    "It is short",
+    "It appears in most messages, so its idf is small",
+    "It is removed by default",
+    "It has no letters in common with spam words"
+   ],
+   "answer": 1,
+   "explain": "idf falls as more messages contain the word; a word in every message gets the smallest idf, 1."
+  },
+  {
+   "q": "There are 9 messages and a word appears in 2 of them. What is scikit-learn's idf, ln((1 + n) / (1 + df)) + 1?",
+   "options": [
+    "ln(10 / 3) + 1, about 2.20",
+    "ln(9 / 2), about 1.50",
+    "9 / 2 = 4.5",
+    "1"
+   ],
+   "answer": 0,
+   "explain": "n = 9 and df = 2: ln(10 / 3) + 1 = 1.204 + 1 = 2.204."
+  },
+  {
+   "q": "What does ngram_range=(1, 2) add?",
+   "options": [
+    "Only pairs of words",
+    "Single words and pairs of neighbouring words",
+    "Two copies of each word",
+    "Words of 1 or 2 letters"
+   ],
+   "answer": 1,
+   "explain": "(smallest, largest) = (1, 2): every single word and every pair of words next to each other."
+  },
+  {
+   "q": "TfidfVectorizer(min_df=3) keeps which words?",
+   "options": [
+    "Words used at least 3 times in total",
+    "Words that appear in at least 3 messages",
+    "The 3 most common words",
+    "Words with at least 3 letters"
+   ],
+   "answer": 1,
+   "explain": "min_df counts documents (messages), not uses."
+  },
+  {
+   "q": "In a ColumnTransformer, how should the text column be given to TfidfVectorizer?",
+   "options": [
+    "As a list [\"text\"]",
+    "As a string \"text\"",
+    "As a number 0 only",
+    "It cannot be used in a ColumnTransformer"
+   ],
+   "answer": 1,
+   "explain": "A string gives the vectorizer one column of strings; a list gives a table, and its vocabulary becomes the column name."
+  }
+ ]
+}

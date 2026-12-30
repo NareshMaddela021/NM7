@@ -1,0 +1,635 @@
+{
+ "id": "ml-16-1",
+ "course": "ml",
+ "chapter": 16,
+ "n": 1,
+ "title": "Trend and seasonality",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student reads a monthly series in time order, finds its trend (rolling mean, straight line on t), its seasonal effect per calendar month and the residual, and uses diff, shift(12) and autocorr.",
+ "words": [
+  {
+   "te": "కాల శ్రేణి",
+   "en": "time series",
+   "meaning": "Values written down in time order, one per month (or day, or year); the order matters."
+  },
+  {
+   "te": "ధోరణి",
+   "en": "trend",
+   "meaning": "The long, slow rise or fall of a series, seen after the yearly ups and downs are averaged away."
+  },
+  {
+   "te": "కాలానుగుణత",
+   "en": "seasonality",
+   "meaning": "A pattern that repeats every year (or week): festival months high, monsoon months low."
+  },
+  {
+   "te": "జరిగే సగటు",
+   "en": "rolling mean",
+   "meaning": "The average of a window that slides along the series: rolling(12).mean() for a yearly window."
+  },
+  {
+   "te": "మిగులు",
+   "en": "residual",
+   "meaning": "What is left after trend and season are taken out: the month's surprise."
+  },
+  {
+   "te": "తనతో తనకే సహసంబంధం",
+   "en": "autocorrelation",
+   "meaning": "The correlation of a series with itself some months earlier: autocorr(lag=12)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A line that climbs and a year that repeats",
+   "text": "A కాల శ్రేణి (time series) is values written down in time order: here one sales figure per month for three years. Two things are easy to see. Each year sells more than the one before: that slow climb is the ధోరణి (trend). And inside every year the same months are high (January for Sankranti, October for Dasara) and the same months low (July, the monsoon): that repeating pattern is కాలానుగుణత (seasonality). The code prints the yearly totals and the January and July of each year.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 36 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(1)",
+    "t = np.arange(36)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "sales[\"year\"] = sales[\"month\"].str[:4]",
+    "for year, part in sales.groupby(\"year\"):",
+    "    jan, jul = part[\"sales_lakh\"].iloc[0], part[\"sales_lakh\"].iloc[6]",
+    "    print(year, \"total\", round(part[\"sales_lakh\"].sum(), 1), \"January\", jan, \"July\", jul)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "2022 total 258.9 January 26.0 July 17.8",
+    "2023 total 303.1 January 28.4 July 20.4",
+    "2024 total 343.8 January 32.7 July 23.6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 36 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(1)",
+        "t = np.arange(36)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "sales[\"year\"] = sales[\"month\"].str[:4]",
+        "for year, part in sales.groupby(\"year\"):",
+        "    jan, jul = part[\"sales_lakh\"].iloc[0], part[\"sales_lakh\"].iloc[6]",
+        "    print(year, \"total\", round(part[\"sales_lakh\"].sum(), 1), \"January\", jan, \"July\", jul)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2022 total 258.9 January 26.0 July 17.8",
+        "2023 total 303.1 January 28.4 July 20.4",
+        "2024 total 343.8 January 32.7 July 23.6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why it matters, and the trend with a rolling mean",
+   "text": "Why care? A shop that orders the same stock every month runs out in October and throws away food in July. Power companies, railways and banks plan the same way: they must know the slow trend and the yearly swing separately. The simplest trend is a జరిగే సగటు (rolling mean): rolling(12).mean() averages each month with the 11 before it. Twelve months hold every calendar month once, so the festival highs and the monsoon lows cancel and the climb is left. The first 11 months have no full window, so they are empty.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 36 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(1)",
+    "t = np.arange(36)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "sales[\"trend\"] = y.rolling(12).mean().round(2)",
+    "print(\"months with no value yet:\", sales[\"trend\"].isna().sum())",
+    "print(sales.iloc[[11, 23, 35]].to_string(index=False))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "months with no value yet: 11",
+    "  month  sales_lakh  trend",
+    "2022-12        21.1  21.58",
+    "2023-12        26.2  25.26",
+    "2024-12        29.5  28.65"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 36 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(1)",
+        "t = np.arange(36)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "sales[\"trend\"] = y.rolling(12).mean().round(2)",
+        "print(\"months with no value yet:\", sales[\"trend\"].isna().sum())",
+        "print(sales.iloc[[11, 23, 35]].to_string(index=False))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "months with no value yet: 11",
+        "  month  sales_lakh  trend",
+        "2022-12        21.1  21.58",
+        "2023-12        26.2  25.26",
+        "2024-12        29.5  28.65"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: a straight-line trend",
+   "text": "The rolling mean has no value for the first year. A fitted line has one for every month. Number the months t = 0, 1, 2, ... (never restarting in January) and fit LinearRegression from t to the sales, as in 3.1. Line by line: t becomes a one-column table, fit finds the slope and intercept, coef_[0] is the growth per month and 12 times it the growth per year. predict on t = 36 stretches the line one month past the data. A line assumes the growth is steady; 16.3 and 16.4 handle the rest.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 36 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(1)",
+    "t = np.arange(36)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "line = LinearRegression().fit(t.reshape(-1, 1), y)",
+    "print(\"growth per month:\", round(line.coef_[0], 3))",
+    "print(\"growth per year:\", round(12 * line.coef_[0], 2))",
+    "print(\"trend next month:\", round(line.predict([[36]])[0], 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "growth per month: 0.282",
+    "growth per year: 3.38",
+    "trend next month: 30.38"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 36 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(1)",
+        "t = np.arange(36)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "line = LinearRegression().fit(t.reshape(-1, 1), y)",
+        "print(\"growth per month:\", round(line.coef_[0], 3))",
+        "print(\"growth per year:\", round(12 * line.coef_[0], 2))",
+        "print(\"trend next month:\", round(line.predict([[36]])[0], 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "growth per month: 0.282",
+        "growth per year: 3.38",
+        "trend next month: 30.38"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example: the seasonal effect of each month",
+   "text": "Now the season. Take the trend out: detrended = sales - trend is how far each month sold above or below the line. Group those by calendar month (pd.to_datetime(...).dt.month gives 1 to 12) and average: that is the seasonal effect of each month. Line by line: cal holds the month numbers, groupby(cal).mean() makes 12 averages. January comes out near +5 and July near -5, the pattern the data was made with. The 12 effects add up to about 0: the season moves sales between months, it does not add any.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 36 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(1)",
+    "t = np.arange(36)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+    "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+    "effect = (y - trend).groupby(cal).mean().round(2)",
+    "print(effect.to_dict())",
+    "print(\"sum of the effects:\", round(effect.sum(), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "{1: 5.42, 2: -1.83, 3: 0.13, 4: 0.91, 5: 2.63, 6: -4.45, 7: -4.7, 8: -2.52, 9: -1.17, 10: 3.69, 11: 3.0, 12: -1.11}",
+    "sum of the effects: -0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 36 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(1)",
+        "t = np.arange(36)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+        "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+        "effect = (y - trend).groupby(cal).mean().round(2)",
+        "print(effect.to_dict())",
+        "print(\"sum of the effects:\", round(effect.sum(), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{1: 5.42, 2: -1.83, 3: 0.13, 4: 0.91, 5: 2.63, 6: -4.45, 7: -4.7, 8: -2.52, 9: -1.17, 10: 3.69, 11: 3.0, 12: -1.11}",
+        "sum of the effects: -0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Did June really fall?",
+   "text": "Sales fell from May to June in the last year. Is the shop in trouble? Take each month's seasonal effect away: adjusted = sales - seasonal (seasonally adjusted sales, as government figures are reported). Then compare May and June again. Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 36 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(1)",
+    "t = np.arange(36)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+    "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+    "effect = (y - trend).groupby(cal).mean()",
+    "adjusted = y - cal.map(effect)",
+    "for k in [28, 29]:",
+    "    print(sales[\"month\"][k], \"raw\", y[k], \"adjusted\", round(adjusted[k], 2))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "2024-05 raw 30.7 adjusted 28.07",
+    "2024-06 raw 25.0 adjusted 29.45"
+   ],
+   "guess": {
+    "question": "Raw sales fell from May to June. What happens to the seasonally adjusted sales?",
+    "options": [
+     "They fall even more",
+     "They fall by the same amount",
+     "They rise: June's fall is just the usual monsoon dip"
+    ],
+    "answer": 2,
+    "explain": "June's seasonal effect is about 7 lakh below May's, every year. With that taken out, June sold more than May: the underlying sales grew, as the trend says."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 36 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(1)",
+        "t = np.arange(36)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+        "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+        "effect = (y - trend).groupby(cal).mean()",
+        "adjusted = y - cal.map(effect)",
+        "for k in [28, 29]:",
+        "    print(sales[\"month\"][k], \"raw\", y[k], \"adjusted\", round(adjusted[k], 2))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 36 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(1)",
+        "t = np.arange(36)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+        "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+        "effect = (y - trend).groupby(cal).mean()",
+        "adjusted = y - cal.map(effect)",
+        "for k in [28, 29]:",
+        "    print(sales[\"month\"][k], \"raw\", y[k], \"adjusted\", round(adjusted[k], 2))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2024-05 raw 30.7 adjusted 28.07",
+        "2024-06 raw 25.0 adjusted 29.45"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: averaging raw months on a fast-growing series",
+   "text": "Kiran wants the best month and averages the raw sales per calendar month. On a series that grows fast (here 0.8 lakh a month) the trend leaks in: December comes 11 months after January in every year, so it gets about 8.8 lakh of extra growth. Raw averages say December beats January, which is false: the data was made with January +5 and December -1. The fix is the 16.1 way: remove the trend first, then average per calendar month.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(1)",
+    "t = np.arange(36)",
+    "y = pd.Series(20 + 0.8 * t + np.tile(season, 3) + r.normal(0, 0.6, 36))",
+    "cal = pd.Series(np.tile(np.arange(1, 13), 3))",
+    "",
+    "raw = y.groupby(cal).mean()",
+    "print(\"raw: January\", round(raw[1], 2), \"December\", round(raw[12], 2))",
+    "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+    "fixed = (y - trend).groupby(cal).mean()",
+    "print(\"detrended: January\", round(fixed[1], 2), \"December\", round(fixed[12], 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "raw: January 35.04 December 37.09",
+    "detrended: January 5.43 December -1.13"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(1)",
+        "t = np.arange(36)",
+        "y = pd.Series(20 + 0.8 * t + np.tile(season, 3) + r.normal(0, 0.6, 36))",
+        "cal = pd.Series(np.tile(np.arange(1, 13), 3))",
+        "",
+        "raw = y.groupby(cal).mean()",
+        "print(\"raw: January\", round(raw[1], 2), \"December\", round(raw[12], 2))",
+        "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+        "fixed = (y - trend).groupby(cal).mean()",
+        "print(\"detrended: January\", round(fixed[1], 2), \"December\", round(fixed[12], 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw: January 35.04 December 37.09",
+        "detrended: January 5.43 December -1.13"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Trend, seasonality and the residual",
+   "text": "విడదీయడం (additive decomposition): sales = trend + seasonal + residual. The trend is the slow rise (a rolling mean or a line), the seasonal part repeats every year, and the residual is the surprise left over: a one-off bulk order, a closed week. A big residual marks an unusual month. When the swing grows with the sales (a 10 percent festival bump), use a multiplicative model: sales = trend * seasonal * residual. Libraries do this in one call, for example statsmodels' seasonal_decompose (not in the browser); here we do it by hand.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 36 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(1)",
+    "t = np.arange(36)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "y[20] = y[20] + 6  # a one-off bulk order",
+    "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+    "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+    "seasonal = cal.map((y - trend).groupby(cal).mean())",
+    "resid = y - trend - seasonal",
+    "k = resid.abs().idxmax()",
+    "print(\"residual spread:\", round(resid.std(), 2))",
+    "print(\"most unusual:\", sales[\"month\"][k], round(resid[k], 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "residual spread: 0.88",
+    "most unusual: 2023-09 3.6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 36 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(1)",
+        "t = np.arange(36)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2022-01\", periods=36, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 3) + r.normal(0, 0.6, 36)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "y[20] = y[20] + 6  # a one-off bulk order",
+        "trend = LinearRegression().fit(t.reshape(-1, 1), y).predict(t.reshape(-1, 1))",
+        "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+        "seasonal = cal.map((y - trend).groupby(cal).mean())",
+        "resid = y - trend - seasonal",
+        "k = resid.abs().idxmax()",
+        "print(\"residual spread:\", round(resid.std(), 2))",
+        "print(\"most unusual:\", sales[\"month\"][k], round(resid[k], 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "residual spread: 0.88",
+        "most unusual: 2023-09 3.6"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A time series is values in time order: sort by time, keep each month once, and never shuffle it.",
+  "Trend: a 12-month rolling mean (rolling(12).mean()) or a line fitted on t = 0, 1, 2, ...",
+  "Seasonal effect of a calendar month: the average of sales - trend over all its rows (.dt.month and groupby).",
+  "Residual = sales - trend - seasonal; a big residual is an unusual month.",
+  "diff() is the change from last month, shift(12) gives the same month last year, autocorr(lag=12) tests for a yearly pattern."
+ ],
+ "recap": [
+  "Sales = trend + seasonal + residual: split a series into the slow climb, the yearly pattern and the surprises.",
+  "Remove the trend before you average calendar months, or the later months look better than they are.",
+  "Compare with the same month last year (shift(12)) or use seasonally adjusted numbers before judging a rise or fall."
+ ]
+}

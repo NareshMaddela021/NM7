@@ -1,0 +1,545 @@
+{
+ "id": "ml-12-4",
+ "course": "ml",
+ "chapter": 12,
+ "n": 4,
+ "title": "Text features",
+ "minutes": 13,
+ "video": null,
+ "goal": "The student builds TfidfVectorizer features (idf_, the idf formula), word pairs with ngram_range, vocabulary limits (min_df, max_df, max_features), joins text and numbers and tunes them in a Pipeline.",
+ "words": [
+  {
+   "te": "పదాల సంచి",
+   "en": "bag of words",
+   "meaning": "One column per word; a message becomes its word counts, ignoring word order."
+  },
+  {
+   "te": "పద ప్రాముఖ్యత బరువు",
+   "en": "tf-idf",
+   "meaning": "A word's count in the message times how rare it is in all messages, with each row scaled to length 1."
+  },
+  {
+   "te": "అరుదు స్కోరు",
+   "en": "inverse document frequency",
+   "meaning": "idf = ln((1 + n) / (1 + df)) + 1: big for words in few messages, 1 for a word in all of them."
+  },
+  {
+   "te": "శబ్ద జంటలు",
+   "en": "n-gram",
+   "meaning": "A run of n neighbouring words; ngram_range=(1, 2) keeps single words and pairs."
+  },
+  {
+   "te": "పత్ర పౌనఃపున్యం",
+   "en": "document frequency",
+   "meaning": "In how many messages a word appears; min_df and max_df set limits on it."
+  },
+  {
+   "te": "వచన లక్షణాలు",
+   "en": "text features",
+   "meaning": "Numbers made from text so a model can use it: counts, tf-idf weights, lengths."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Text has to become numbers",
+   "text": "A model needs numbers, but a message is words. In 7.3 CountVectorizer made a bag of words (పదాల సంచి, bag of words): one column per word, each cell how many times the word is in the message. The program shows four messages. Look at the: it is the biggest number in the table, yet it says nothing about spam. Rare words like prize and claim are the real clues. This lesson makes better text features (వచన లక్షణాలు): weights that favour clue words, word pairs and limits on the vocabulary.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "",
+    "msgs = [\"claim your free prize now\",",
+    "        \"are you free for the class now\",",
+    "        \"click the link to claim the prize\",",
+    "        \"the class is in the lab\"]",
+    "cv = CountVectorizer()",
+    "X = cv.fit_transform(msgs)",
+    "table = pd.DataFrame(X.toarray(), columns=cv.get_feature_names_out())",
+    "print(table[[\"the\", \"now\", \"free\", \"claim\", \"prize\", \"class\"]].to_string())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "   the  now  free  claim  prize  class",
+    "0    0    1     1      1      1      0",
+    "1    1    1     1      0      0      1",
+    "2    2    0     0      1      1      0",
+    "3    2    0     0      0      0      1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "",
+        "msgs = [\"claim your free prize now\",",
+        "        \"are you free for the class now\",",
+        "        \"click the link to claim the prize\",",
+        "        \"the class is in the lab\"]",
+        "cv = CountVectorizer()",
+        "X = cv.fit_transform(msgs)",
+        "table = pd.DataFrame(X.toarray(), columns=cv.get_feature_names_out())",
+        "print(table[[\"the\", \"now\", \"free\", \"claim\", \"prize\", \"class\"]].to_string())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   the  now  free  claim  prize  class",
+        "0    0    1     1      1      1      0",
+        "1    1    1     1      0      0      1",
+        "2    2    0     0      1      1      0",
+        "3    2    0     0      0      0      1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "TF-IDF: common words count less",
+   "text": "tf-idf (పద ప్రాముఖ్యత బరువు) multiplies two things. tf: how often the word is in this message. idf (అరుదు స్కోరు): how rare the word is across all messages, ln((1 + n) / (1 + df)) + 1, where n is the number of messages and df how many contain the word. Then each row is scaled to length 1, so long messages do not win just by being long. Line by line: TfidfVectorizer fits the idf_ on all messages; the is in 3 of 4, so its idf is lowest; lab is in one, so its idf is highest. In row 2, the still leads only because it is used twice there; claim and prize, used once, get a fair share.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "msgs = [\"claim your free prize now\",",
+    "        \"are you free for the class now\",",
+    "        \"click the link to claim the prize\",",
+    "        \"the class is in the lab\"]",
+    "tfidf = TfidfVectorizer()",
+    "X = tfidf.fit_transform(msgs)",
+    "names = tfidf.get_feature_names_out()",
+    "for w in [\"the\", \"claim\", \"lab\"]:",
+    "    print(w, \"idf\", round(tfidf.idf_[tfidf.vocabulary_[w]], 3))",
+    "print(\"by hand for the:\", round(np.log((1 + 4) / (1 + 3)) + 1, 3))",
+    "row = X[2].toarray()[0]",
+    "print({names[k]: float(round(row[k], 2)) for k in np.argsort(row)[::-1] if row[k] > 0})"
+   ],
+   "newLine": 8,
+   "answer": [
+    "the idf 1.223",
+    "claim idf 1.511",
+    "lab idf 1.916",
+    "by hand for the: 1.223",
+    "{'the': 0.53, 'to': 0.41, 'link': 0.41, 'click': 0.41, 'claim': 0.33, 'prize': 0.33}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "msgs = [\"claim your free prize now\",",
+        "        \"are you free for the class now\",",
+        "        \"click the link to claim the prize\",",
+        "        \"the class is in the lab\"]",
+        "tfidf = TfidfVectorizer()",
+        "X = tfidf.fit_transform(msgs)",
+        "names = tfidf.get_feature_names_out()",
+        "for w in [\"the\", \"claim\", \"lab\"]:",
+        "    print(w, \"idf\", round(tfidf.idf_[tfidf.vocabulary_[w]], 3))",
+        "print(\"by hand for the:\", round(np.log((1 + 4) / (1 + 3)) + 1, 3))",
+        "row = X[2].toarray()[0]",
+        "print({names[k]: float(round(row[k], 2)) for k in np.argsort(row)[::-1] if row[k] > 0})"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "the idf 1.223",
+        "claim idf 1.511",
+        "lab idf 1.916",
+        "by hand for the: 1.223",
+        "{'the': 0.53, 'to': 0.41, 'link': 0.41, 'click': 0.41, 'claim': 0.33, 'prize': 0.33}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: word pairs and vocabulary limits",
+   "text": "Settings of both vectorizers, line by line. ngram_range=(1, 2) adds pairs of neighbouring words (శబ్ద జంటలు, n-grams): 'not free' and 'claim the' become columns, keeping a little word order. min_df=2 drops words found in fewer than 2 messages; max_df=0.9 drops words in more than 90 percent of them (almost stop words); max_features=m keeps the m most frequent. stop_words=\"english\" (7.4) drops a fixed list. Each line prints how many columns are left.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "msgs = [\"claim your free prize now\", \"are you free for the class now\", \"click the link to claim the prize\",",
+    "        \"the class is in the lab\", \"the prize is not free\", \"claim the free recharge now\"]",
+    "settings = [{}, {\"ngram_range\": (1, 2)}, {\"min_df\": 2}, {\"ngram_range\": (1, 2), \"min_df\": 2},",
+    "            {\"max_df\": 0.6}, {\"max_features\": 5}]",
+    "for s in settings:",
+    "    v = TfidfVectorizer(**s).fit(msgs)",
+    "    print(s, \"columns:\", len(v.vocabulary_))",
+    "pairs = TfidfVectorizer(ngram_range=(1, 2), min_df=2).fit(msgs).get_feature_names_out()",
+    "print(\"kept with pairs and min_df=2:\", list(pairs))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "{} columns: 18",
+    "{'ngram_range': (1, 2)} columns: 44",
+    "{'min_df': 2} columns: 7",
+    "{'ngram_range': (1, 2), 'min_df': 2} columns: 10",
+    "{'max_df': 0.6} columns: 16",
+    "{'max_features': 5} columns: 5",
+    "kept with pairs and min_df=2: ['claim', 'claim the', 'class', 'free', 'is', 'now', 'prize', 'the', 'the class', 'the prize']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "msgs = [\"claim your free prize now\", \"are you free for the class now\", \"click the link to claim the prize\",",
+        "        \"the class is in the lab\", \"the prize is not free\", \"claim the free recharge now\"]",
+        "settings = [{}, {\"ngram_range\": (1, 2)}, {\"min_df\": 2}, {\"ngram_range\": (1, 2), \"min_df\": 2},",
+        "            {\"max_df\": 0.6}, {\"max_features\": 5}]",
+        "for s in settings:",
+        "    v = TfidfVectorizer(**s).fit(msgs)",
+        "    print(s, \"columns:\", len(v.vocabulary_))",
+        "pairs = TfidfVectorizer(ngram_range=(1, 2), min_df=2).fit(msgs).get_feature_names_out()",
+        "print(\"kept with pairs and min_df=2:\", list(pairs))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "{} columns: 18",
+        "{'ngram_range': (1, 2)} columns: 44",
+        "{'min_df': 2} columns: 7",
+        "{'ngram_range': (1, 2), 'min_df': 2} columns: 10",
+        "{'max_df': 0.6} columns: 16",
+        "{'max_features': 5} columns: 5",
+        "kept with pairs and min_df=2: ['claim', 'claim the', 'class', 'free', 'is', 'now', 'prize', 'the', 'the class', 'the prize']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: a tf-idf spam filter and its clue words",
+   "text": "Twelve made-up messages. Line by line: the Pipeline goes from raw text to a label, TfidfVectorizer with word pairs first, then LogisticRegression (any model works on these columns: Naive Bayes, SVMs, trees). After fit, each column has one weight; classes_ is [ham, spam], so positive weights push towards spam. The top words are the clues the filter learnt. Then two new messages are labelled; they go in as a list of strings.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "texts = [\"claim your free prize now\", \"win a free recharge click the link\", \"your KYC is pending click the link\",",
+    "         \"you won a cash prize reply WIN\", \"free movie tickets click now\", \"claim the lucky draw prize today\",",
+    "         \"are you free for the class now\", \"the class is in the lab\", \"call me when you are free\",",
+    "         \"bus is late start slowly\", \"send the lab record photos\", \"happy birthday have a great day\"]",
+    "labels = [\"spam\"] * 6 + [\"ham\"] * 6",
+    "pipe = Pipeline([(\"words\", TfidfVectorizer(ngram_range=(1, 2))), (\"model\", LogisticRegression())])",
+    "pipe.fit(texts, labels)",
+    "w = pipe.named_steps[\"model\"].coef_[0]",
+    "names = pipe.named_steps[\"words\"].get_feature_names_out()",
+    "print(\"spam clues:\", [names[k] for k in np.argsort(w)[::-1][:5]])",
+    "print(pipe.predict([\"claim your prize now\", \"see you in the lab\"]))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "spam clues: ['prize', 'click', 'claim', 'your', 'win']",
+    "['spam' 'ham']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "texts = [\"claim your free prize now\", \"win a free recharge click the link\", \"your KYC is pending click the link\",",
+        "         \"you won a cash prize reply WIN\", \"free movie tickets click now\", \"claim the lucky draw prize today\",",
+        "         \"are you free for the class now\", \"the class is in the lab\", \"call me when you are free\",",
+        "         \"bus is late start slowly\", \"send the lab record photos\", \"happy birthday have a great day\"]",
+        "labels = [\"spam\"] * 6 + [\"ham\"] * 6",
+        "pipe = Pipeline([(\"words\", TfidfVectorizer(ngram_range=(1, 2))), (\"model\", LogisticRegression())])",
+        "pipe.fit(texts, labels)",
+        "w = pipe.named_steps[\"model\"].coef_[0]",
+        "names = pipe.named_steps[\"words\"].get_feature_names_out()",
+        "print(\"spam clues:\", [names[k] for k in np.argsort(w)[::-1][:5]])",
+        "print(pipe.predict([\"claim your prize now\", \"see you in the lab\"]))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "spam clues: ['prize', 'click', 'claim', 'your', 'win']",
+        "['spam' 'ham']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A word in every message",
+   "text": "Ravi's four messages all contain the word hi. He fits TfidfVectorizer and prints the idf of hi and of exam, which appears in just one message. Remember idf = ln((1 + n) / (1 + df)) + 1. Guess the idf of hi.",
+   "program": true,
+   "prompt": [
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "msgs = [\"hi exam tomorrow\", \"hi are you coming\", \"hi call me\", \"hi see you\"]",
+    "tfidf = TfidfVectorizer().fit(msgs)",
+    "for w in [\"hi\", \"exam\"]:",
+    "    print(w, \"idf\", round(tfidf.idf_[tfidf.vocabulary_[w]], 3))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "hi idf 1.0",
+    "exam idf 1.916"
+   ],
+   "guess": {
+    "question": "What is the idf of hi, which is in all 4 messages?",
+    "options": [
+     "0, it is removed",
+     "1.0, the smallest possible",
+     "4.0, the number of messages"
+    ],
+    "answer": 1,
+    "explain": "With df = n the log is ln(5 / 5) = 0, plus 1 gives 1. A word in every message keeps the smallest weight; it is not dropped unless you set max_df or stop words."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "msgs = [\"hi exam tomorrow\", \"hi are you coming\", \"hi call me\", \"hi see you\"]",
+        "tfidf = TfidfVectorizer().fit(msgs)",
+        "for w in [\"hi\", \"exam\"]:",
+        "    print(w, \"idf\", round(tfidf.idf_[tfidf.vocabulary_[w]], 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "msgs = [\"hi exam tomorrow\", \"hi are you coming\", \"hi call me\", \"hi see you\"]",
+        "tfidf = TfidfVectorizer().fit(msgs)",
+        "for w in [\"hi\", \"exam\"]:",
+        "    print(w, \"idf\", round(tfidf.idf_[tfidf.vocabulary_[w]], 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "hi idf 1.0",
+        "exam idf 1.916"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a list for the text column",
+   "text": "Meena joins words and numbers with a ColumnTransformer and writes the text column as [\"text\"], a list, as she would for numbers. A list hands the vectorizer a one-column table, and looping over a table gives its column names, not its messages. The program shows it: given the table, the vectorizer learns one word, text, and makes one row instead of three; inside her ColumnTransformer the row counts then clash and it fails. The fix: name a vectorizer's column with a plain string, \"text\", so it gets one column of strings.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "",
+    "sms = pd.DataFrame({\"text\": [\"claim your free prize now\", \"the class is in the lab\", \"call me now\"],",
+    "                    \"n_chars\": [25, 23, 11]})",
+    "for name, data in [(\"table sms[[\\\"text\\\"]]\", sms[[\"text\"]]), (\"column sms[\\\"text\\\"]\", sms[\"text\"])]:",
+    "    vec = TfidfVectorizer()",
+    "    X = vec.fit_transform(data)",
+    "    print(name, \"rows:\", X.shape[0], \"vocabulary:\", sorted(vec.vocabulary_)[:5])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "table sms[[\"text\"]] rows: 1 vocabulary: ['text']",
+    "column sms[\"text\"] rows: 3 vocabulary: ['call', 'claim', 'class', 'free', 'in']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "",
+        "sms = pd.DataFrame({\"text\": [\"claim your free prize now\", \"the class is in the lab\", \"call me now\"],",
+        "                    \"n_chars\": [25, 23, 11]})",
+        "for name, data in [(\"table sms[[\\\"text\\\"]]\", sms[[\"text\"]]), (\"column sms[\\\"text\\\"]\", sms[\"text\"])]:",
+        "    vec = TfidfVectorizer()",
+        "    X = vec.fit_transform(data)",
+        "    print(name, \"rows:\", X.shape[0], \"vocabulary:\", sorted(vec.vocabulary_)[:5])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "table sms[[\"text\"]] rows: 1 vocabulary: ['text']",
+        "column sms[\"text\"] rows: 3 vocabulary: ['call', 'claim', 'class', 'free', 'in']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Text features",
+   "text": "Text features: turn each message into a row of numbers. Counts (CountVectorizer) or tf-idf (TfidfVectorizer: rare words weigh more, each row scaled to length 1); ngram_range adds word pairs; min_df, max_df, max_features and stop_words control the vocabulary; extra numbers like the length join through a ColumnTransformer with the text column named as a string. Keep the vectorizer in the Pipeline so it is fitted on training texts only, and tune its settings like any other.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.compose import ColumnTransformer",
+    "from sklearn.feature_extraction.text import TfidfVectorizer",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "sms = pd.DataFrame({\"text\": [\"claim your free prize now 5000\", \"the class is in the lab\", \"win cash 1000 click now\", \"call me after the exam\"],",
+    "                    \"label\": [\"spam\", \"ham\", \"spam\", \"ham\"]})",
+    "sms[\"n_digits\"] = sms[\"text\"].str.count(r\"\\d\")",
+    "prep = ColumnTransformer([(\"words\", TfidfVectorizer(ngram_range=(1, 2)), \"text\"), (\"nums\", StandardScaler(), [\"n_digits\"])])",
+    "pipe = Pipeline([(\"prep\", prep), (\"model\", LogisticRegression())]).fit(sms, sms[\"label\"])",
+    "new = pd.DataFrame({\"text\": [\"claim 2000 cash now\"], \"n_digits\": [4]})",
+    "print(\"columns:\", len(prep.get_feature_names_out()), \"prediction:\", pipe.predict(new)[0])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "columns: 38 prediction: spam"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.compose import ColumnTransformer",
+        "from sklearn.feature_extraction.text import TfidfVectorizer",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "sms = pd.DataFrame({\"text\": [\"claim your free prize now 5000\", \"the class is in the lab\", \"win cash 1000 click now\", \"call me after the exam\"],",
+        "                    \"label\": [\"spam\", \"ham\", \"spam\", \"ham\"]})",
+        "sms[\"n_digits\"] = sms[\"text\"].str.count(r\"\\d\")",
+        "prep = ColumnTransformer([(\"words\", TfidfVectorizer(ngram_range=(1, 2)), \"text\"), (\"nums\", StandardScaler(), [\"n_digits\"])])",
+        "pipe = Pipeline([(\"prep\", prep), (\"model\", LogisticRegression())]).fit(sms, sms[\"label\"])",
+        "new = pd.DataFrame({\"text\": [\"claim 2000 cash now\"], \"n_digits\": [4]})",
+        "print(\"columns:\", len(prep.get_feature_names_out()), \"prediction:\", pipe.predict(new)[0])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "columns: 38 prediction: spam"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "TfidfVectorizer: tf times idf, rows scaled to length 1; common words weigh less, rare clue words more.",
+  "idf_ = ln((1 + n) / (1 + df)) + 1; look a word up with vocabulary_[word].",
+  "ngram_range=(1, 2) adds word pairs; min_df, max_df and max_features limit the vocabulary.",
+  "Text and numbers together: ColumnTransformer with the text column named as a string, \"text\".",
+  "Keep the vectorizer inside the Pipeline and tune its settings with words__ keys."
+ ],
+ "recap": [
+  "Text becomes numbers through counts or tf-idf weights of words and word pairs.",
+  "Vocabulary settings trade detail against size and noise.",
+  "Fit the vectorizer on training texts only, inside the Pipeline."
+ ]
+}

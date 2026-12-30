@@ -1,0 +1,622 @@
+{
+ "id": "ml-16-2",
+ "course": "ml",
+ "chapter": 16,
+ "n": 2,
+ "title": "Splitting by time",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student splits a series by time, scores naive and seasonal naive baselines, uses TimeSeriesSplit (gap, walk-forward) with cross_val_score, and keeps every feature to past months only.",
+ "words": [
+  {
+   "te": "కాలక్రమంలో విభజన",
+   "en": "time-based split",
+   "meaning": "Train on the earlier months and test on the later ones; never shuffle a time series."
+  },
+  {
+   "te": "అమాయక అంచనా",
+   "en": "naive forecast",
+   "meaning": "Every future month gets the last known value; the simplest baseline."
+  },
+  {
+   "te": "కాలానుగుణ అమాయక అంచనా",
+   "en": "seasonal naive forecast",
+   "meaning": "Each future month gets the same month last year (shift(12)); the baseline for monthly data."
+  },
+  {
+   "te": "ముందుకు నడిచే పరీక్ష",
+   "en": "walk-forward validation",
+   "meaning": "Test at several cuts in time, each training only on the months before it (TimeSeriesSplit)."
+  },
+  {
+   "te": "భవిష్యత్తును చూడటం",
+   "en": "look-ahead leakage",
+   "meaning": "A split or feature that lets the model use months after the one it predicts."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Tomorrow cannot train today",
+   "text": "In 1.4 we shuffled the rows and cut off a test part. For a కాల శ్రేణి (time series) that is wrong. A forecast is made in the past about the future, so the model must never see a month that comes after the one it predicts. The code splits 48 months two ways. Shuffled, the test months are scattered: the model trains on months on both sides of each test month. Split by time (shuffle=False, or iloc), the test part is the newest months, exactly what the shop will face.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 48 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(24)",
+    "t = np.arange(48)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.model_selection import train_test_split",
+    "",
+    "shuffled = train_test_split(sales, test_size=0.25, random_state=0)[1]",
+    "by_time = train_test_split(sales, test_size=0.25, shuffle=False)[1]",
+    "print(\"shuffled test:\", sorted(shuffled[\"month\"])[:6], \"...\")",
+    "print(\"by time test:\", by_time[\"month\"].iloc[0], \"to\", by_time[\"month\"].iloc[-1])"
+   ],
+   "newLine": 12,
+   "answer": [
+    "shuffled test: ['2021-05', '2021-08', '2021-11', '2021-12', '2023-03', '2023-06'] ...",
+    "by time test: 2024-01 to 2024-12"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 48 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(24)",
+        "t = np.arange(48)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.model_selection import train_test_split",
+        "",
+        "shuffled = train_test_split(sales, test_size=0.25, random_state=0)[1]",
+        "by_time = train_test_split(sales, test_size=0.25, shuffle=False)[1]",
+        "print(\"shuffled test:\", sorted(shuffled[\"month\"])[:6], \"...\")",
+        "print(\"by time test:\", by_time[\"month\"].iloc[0], \"to\", by_time[\"month\"].iloc[-1])"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shuffled test: ['2021-05', '2021-08', '2021-11', '2021-12', '2023-03', '2023-06'] ...",
+        "by time test: 2024-01 to 2024-12"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: the shuffled score lies",
+   "text": "Why it matters: a lending app, a power company or a shop plans with the score you report. Here a tree learns sales from t and the calendar month. With a shuffled split its test MAE is small, because each test month has trained neighbours right next to it. With the time split it must forecast months beyond all it saw, and a tree cannot go above the values it trained on (9.4), so it stays flat while the shop keeps growing. The shuffled number is the one that would mislead the owner.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 48 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(24)",
+    "t = np.arange(48)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.tree import DecisionTreeRegressor",
+    "",
+    "X = pd.DataFrame({\"t\": t, \"cal\": pd.to_datetime(sales[\"month\"]).dt.month})",
+    "for name, kw in [(\"shuffled\", {\"random_state\": 0}), (\"by time\", {\"shuffle\": False})]:",
+    "    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, **kw)",
+    "    tree = DecisionTreeRegressor(max_depth=5, random_state=0).fit(X_tr, y_tr)",
+    "    print(name, \"MAE\", round(np.mean(np.abs(y_te - tree.predict(X_te))), 2))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "shuffled MAE 3.14",
+    "by time MAE 5.05"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 48 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(24)",
+        "t = np.arange(48)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.tree import DecisionTreeRegressor",
+        "",
+        "X = pd.DataFrame({\"t\": t, \"cal\": pd.to_datetime(sales[\"month\"]).dt.month})",
+        "for name, kw in [(\"shuffled\", {\"random_state\": 0}), (\"by time\", {\"shuffle\": False})]:",
+        "    X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, **kw)",
+        "    tree = DecisionTreeRegressor(max_depth=5, random_state=0).fit(X_tr, y_tr)",
+        "    print(name, \"MAE\", round(np.mean(np.abs(y_te - tree.predict(X_te))), 2))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shuffled MAE 3.14",
+        "by time MAE 5.05"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example: two baselines to beat",
+   "text": "Before any model, score the free forecasts on the last 12 months. అమాయక అంచనా (naive forecast): every test month gets the last known value. Seasonal naive: each test month gets the same month last year, y.shift(12). Line by line: test is the last 12 values; y.iloc[-13] is the last training month; y.shift(12).iloc[-12:] are last year's values of the test months, all from training months. On a shop with festival peaks the seasonal naive forecast misses much less. Any model must beat it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 48 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(24)",
+    "t = np.arange(48)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "",
+    "test = y.iloc[-12:]",
+    "naive = y.iloc[-13]",
+    "seasonal = y.shift(12).iloc[-12:]",
+    "print(\"naive MAE:\", round(np.mean(np.abs(test - naive)), 2))",
+    "print(\"seasonal naive MAE:\", round(np.mean(np.abs(test - seasonal)), 2))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "naive MAE: 5.05",
+    "seasonal naive MAE: 3.43"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 48 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(24)",
+        "t = np.arange(48)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "",
+        "test = y.iloc[-12:]",
+        "naive = y.iloc[-13]",
+        "seasonal = y.shift(12).iloc[-12:]",
+        "print(\"naive MAE:\", round(np.mean(np.abs(test - naive)), 2))",
+        "print(\"seasonal naive MAE:\", round(np.mean(np.abs(test - seasonal)), 2))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "naive MAE: 5.05",
+        "seasonal naive MAE: 3.43"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example: TimeSeriesSplit",
+   "text": "One test year can be lucky. TimeSeriesSplit (sklearn.model_selection) is cross-validation for time: each fold trains on all months up to a cut and tests on the next test_size months; then the cut moves forward. It never shuffles, so it needs no random_state. Line by line: split gives row positions; we print each fold's size and months. Then cross_val_score takes it as cv, like KFold in 11.1, here for LinearRegression on t and the 11 month columns from get_dummies.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 48 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(24)",
+    "t = np.arange(48)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.model_selection import TimeSeriesSplit, cross_val_score",
+    "",
+    "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+    "X = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True)",
+    "X[\"t\"] = t",
+    "tss = TimeSeriesSplit(n_splits=4, test_size=6)",
+    "for tr, te in tss.split(X):",
+    "    print(\"train\", len(tr), \"months, test\", sales[\"month\"][te[0]], \"to\", sales[\"month\"][te[-1]])",
+    "s = -cross_val_score(LinearRegression(), X, y, cv=tss, scoring=\"neg_mean_absolute_error\")",
+    "print(\"fold MAEs:\", s.round(2).tolist())"
+   ],
+   "newLine": 18,
+   "answer": [
+    "train 24 months, test 2023-01 to 2023-06",
+    "train 30 months, test 2023-07 to 2023-12",
+    "train 36 months, test 2024-01 to 2024-06",
+    "train 42 months, test 2024-07 to 2024-12",
+    "fold MAEs: [0.66, 1.48, 0.51, 0.69]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 48 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(24)",
+        "t = np.arange(48)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.model_selection import TimeSeriesSplit, cross_val_score",
+        "",
+        "cal = pd.to_datetime(sales[\"month\"]).dt.month",
+        "X = pd.get_dummies(cal, prefix=\"m\", dtype=int, drop_first=True)",
+        "X[\"t\"] = t",
+        "tss = TimeSeriesSplit(n_splits=4, test_size=6)",
+        "for tr, te in tss.split(X):",
+        "    print(\"train\", len(tr), \"months, test\", sales[\"month\"][te[0]], \"to\", sales[\"month\"][te[-1]])",
+        "s = -cross_val_score(LinearRegression(), X, y, cv=tss, scoring=\"neg_mean_absolute_error\")",
+        "print(\"fold MAEs:\", s.round(2).tolist())"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train 24 months, test 2023-01 to 2023-06",
+        "train 30 months, test 2023-07 to 2023-12",
+        "train 36 months, test 2024-01 to 2024-06",
+        "train 42 months, test 2024-07 to 2024-12",
+        "fold MAEs: [0.66, 1.48, 0.51, 0.69]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Ordering two months ahead",
+   "text": "The shop orders stock two months before the month it sells it. So when it forecasts June, the newest month it knows is April. TimeSeriesSplit(..., gap=2) copies this: it leaves 2 months out between each training part and its test part. Here the naive forecast is scored with gap=0 and gap=2. Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 48 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(24)",
+    "t = np.arange(48)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.model_selection import TimeSeriesSplit",
+    "",
+    "for gap in [0, 2]:",
+    "    tss = TimeSeriesSplit(n_splits=4, test_size=3, gap=gap)",
+    "    maes = [np.mean(np.abs(y.iloc[te] - y.iloc[tr[-1]])) for tr, te in tss.split(sales)]",
+    "    print(\"gap\", gap, \"naive MAE\", round(np.mean(maes), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "gap 0 naive MAE 3.32",
+    "gap 2 naive MAE 4.62"
+   ],
+   "guess": {
+    "question": "Which gap gives the naive forecast the bigger MAE?",
+    "options": [
+     "gap 0",
+     "gap 2: its last known value is two months older",
+     "Both the same: gap only drops rows"
+    ],
+    "answer": 1,
+    "explain": "With gap 2 the forecast must jump over two more months of growth and season, so it misses more. That bigger number is the honest one for a business that orders two months ahead."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 48 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(24)",
+        "t = np.arange(48)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.model_selection import TimeSeriesSplit",
+        "",
+        "for gap in [0, 2]:",
+        "    tss = TimeSeriesSplit(n_splits=4, test_size=3, gap=gap)",
+        "    maes = [np.mean(np.abs(y.iloc[te] - y.iloc[tr[-1]])) for tr, te in tss.split(sales)]",
+        "    print(\"gap\", gap, \"naive MAE\", round(np.mean(maes), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 48 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(24)",
+        "t = np.arange(48)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.model_selection import TimeSeriesSplit",
+        "",
+        "for gap in [0, 2]:",
+        "    tss = TimeSeriesSplit(n_splits=4, test_size=3, gap=gap)",
+        "    maes = [np.mean(np.abs(y.iloc[te] - y.iloc[tr[-1]])) for tr, te in tss.split(sales)]",
+        "    print(\"gap\", gap, \"naive MAE\", round(np.mean(maes), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "gap 0 naive MAE 3.32",
+        "gap 2 naive MAE 4.62"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a feature that contains this month",
+   "text": "Kiran adds a 3-month rolling mean as a feature: y.rolling(3).mean(). On row k it averages rows k - 2, k - 1 and k, so it contains the very sales it should forecast. His test MAE looks wonderful, even with a correct time split. When the shop uses it for next month, that month's sales are not known yet, and the model falls apart. The fix: shift first, y.shift(1).rolling(3).mean(), so row k only sees the 3 months before it. Every feature built from the target needs a shift.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "# 48 months of made-up Godavari Stores sales, in lakh",
+    "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+    "r = np.random.RandomState(24)",
+    "t = np.arange(48)",
+    "sales = pd.DataFrame({",
+    "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+    "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+    "})",
+    "y = sales[\"sales_lakh\"]",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "d = pd.DataFrame({\"leaky\": y.rolling(3).mean(), \"honest\": y.shift(1).rolling(3).mean(), \"y\": y}).dropna()",
+    "train, test = d.iloc[:-12], d.iloc[-12:]",
+    "for name in [\"leaky\", \"honest\"]:",
+    "    model = LinearRegression().fit(train[[name]], train[\"y\"])",
+    "    print(name, \"test MAE\", round(np.mean(np.abs(test[\"y\"] - model.predict(test[[name]]))), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "leaky test MAE 2.49",
+    "honest test MAE 3.54"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "# 48 months of made-up Godavari Stores sales, in lakh",
+        "season = [5, -1.5, 0, 1.5, 2.5, -4, -5, -2.5, -1, 3.5, 2.5, -1]",
+        "r = np.random.RandomState(24)",
+        "t = np.arange(48)",
+        "sales = pd.DataFrame({",
+        "    \"month\": pd.period_range(\"2021-01\", periods=48, freq=\"M\").astype(str),",
+        "    \"sales_lakh\": (20 + 0.3 * t + np.tile(season, 4) + r.normal(0, 0.8, 48)).round(1),",
+        "})",
+        "y = sales[\"sales_lakh\"]",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "d = pd.DataFrame({\"leaky\": y.rolling(3).mean(), \"honest\": y.shift(1).rolling(3).mean(), \"y\": y}).dropna()",
+        "train, test = d.iloc[:-12], d.iloc[-12:]",
+        "for name in [\"leaky\", \"honest\"]:",
+        "    model = LinearRegression().fit(train[[name]], train[\"y\"])",
+        "    print(name, \"test MAE\", round(np.mean(np.abs(test[\"y\"] - model.predict(test[[name]]))), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "leaky test MAE 2.49",
+        "honest test MAE 3.54"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Splitting by time",
+   "text": "Splitting by time: train on the past, test on the months after it. Cut with iloc or train_test_split(..., shuffle=False); for many cuts use TimeSeriesSplit (walk-forward, or rolling-origin, evaluation), with gap for the lead time and max_train_size for a sliding window of only the newest months. Always score the naive and seasonal naive baselines on the same months, build features only from earlier months (shift), choose on the training months and test once. The code shows the folds of a sliding window.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.model_selection import TimeSeriesSplit",
+    "",
+    "months = np.arange(36)",
+    "tss = TimeSeriesSplit(n_splits=3, test_size=4, gap=1, max_train_size=18)",
+    "for tr, te in tss.split(months):",
+    "    print(\"train rows\", tr[0], \"to\", tr[-1], \"| test rows\", te[0], \"to\", te[-1])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "train rows 5 to 22 | test rows 24 to 27",
+    "train rows 9 to 26 | test rows 28 to 31",
+    "train rows 13 to 30 | test rows 32 to 35"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.model_selection import TimeSeriesSplit",
+        "",
+        "months = np.arange(36)",
+        "tss = TimeSeriesSplit(n_splits=3, test_size=4, gap=1, max_train_size=18)",
+        "for tr, te in tss.split(months):",
+        "    print(\"train rows\", tr[0], \"to\", tr[-1], \"| test rows\", te[0], \"to\", te[-1])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train rows 5 to 22 | test rows 24 to 27",
+        "train rows 9 to 26 | test rows 28 to 31",
+        "train rows 13 to 30 | test rows 32 to 35"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Never shuffle a time series: train on the earlier months, test on the later ones (iloc, or shuffle=False).",
+  "Score the naive (last value) and seasonal naive (shift(12)) forecasts first; a model must beat them.",
+  "TimeSeriesSplit(n_splits, test_size) gives walk-forward folds for cross_val_score; it needs no random_state.",
+  "gap=k leaves k months between train and test to copy a forecast made k months ahead; max_train_size keeps a sliding window.",
+  "Every feature made from the target must be shifted (y.shift(1).rolling(3).mean()), or it leaks this month's answer."
+ ],
+ "recap": [
+  "Time series are split by date: the past trains, the future tests, and the cut can walk forward with TimeSeriesSplit.",
+  "A shuffled split or an unshifted feature peeks at the future and gives a score the business will never see.",
+  "Compare every model with the naive and seasonal naive forecasts on the same test months."
+ ]
+}

@@ -78,9 +78,9 @@ describe('the course shape', () => {
     expect(COURSE.certificate).toEqual({ title: 'Machine learning, step by step', needs: 'the course exam' });
   });
 
-  it('every file belongs to a lesson in order.json, and Chapters 1 to 11 are finished (3.3 was the sample)', () => {
+  it('every file belongs to a lesson in order.json, and Chapters 1 to 16 are finished (3.3 was the sample)', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    const done = [[1, 7], [2, 7], [3, 7], [4, 4], [5, 5], [6, 5], [7, 4], [8, 4], [9, 5], [10, 7], [11, 5]].flatMap(([c, n]) => Array.from({ length: n }, (_, k) => `ml-${c}-${k + 1}`));
+    const done = [[1, 7], [2, 7], [3, 7], [4, 4], [5, 5], [6, 5], [7, 4], [8, 4], [9, 5], [10, 7], [11, 5], [12, 4], [13, 5], [14, 4], [15, 2], [16, 4]].flatMap(([c, n]) => Array.from({ length: n }, (_, k) => `ml-${c}-${k + 1}`));
     expect([...FINISHED].sort()).toEqual(done.sort()); // file order puts ml-10-1 before ml-2-1
   });
 
@@ -90,10 +90,11 @@ describe('the course shape', () => {
   });
 });
 
-describe('the five course datasets', () => {
-  it('flat prices, loan defaults, telecom churn, shop customers and spam SMS, each a CSV with its columns', () => {
-    expect(DATASETS.datasets.map((d) => [d.id, d.file])).toEqual([['flats', 'flats.csv'], ['loans', 'loans.csv'], ['churn', 'churn.csv'], ['customers', 'customers.csv'], ['sms', 'sms.csv']]);
+describe('the six course datasets', () => {
+  it('flat prices, loan defaults, telecom churn, shop customers, spam SMS and monthly shop sales, each a CSV with its columns', () => {
+    expect(DATASETS.datasets.map((d) => [d.id, d.file])).toEqual([['flats', 'flats.csv'], ['loans', 'loans.csv'], ['churn', 'churn.csv'], ['customers', 'customers.csv'], ['sms', 'sms.csv'], ['sales', 'sales.csv']]);
     expect(DATASET_COLUMNS['flats.csv']).toEqual(['area_sqft', 'bedrooms', 'age_years', 'locality', 'price_lakh']);
+    expect(DATASET_COLUMNS['sales.csv']).toEqual(['month', 'sales_lakh', 'festival']);
     for (const d of DATASETS.datasets) {
       expect(d.sample.split('\n')[0], d.id).toBe(d.columns.map((c) => c.name).join(','));
       expect(d.sample.trim().split('\n').length, d.id).toBeGreaterThanOrEqual(21);

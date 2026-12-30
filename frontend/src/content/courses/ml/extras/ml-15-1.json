@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-15-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Anomaly detection is unsupervised: no label says which rows are wrong.",
+   "One column: z = (x - mean) / std, abs above 3; or IQR fences q1 - 1.5 * iqr and q3 + 1.5 * iqr (robust to several wild values).",
+   "IsolationForest: random cuts isolate odd rows fast. Set contamination and random_state. -1 = odd, 1 = normal.",
+   "LocalOutlierFactor: local density. Scale first. LOF = -negative_outlier_factor_; novelty=True to fit on trusted rows and predict new ones.",
+   "Rank with score_samples when the team can check only a few rows; measure with precision and recall if some labels exist."
+  ],
+  "syntax": [
+   {
+    "code": "bill = churn_table[\"monthly_bill\"]\nzz = (bill - bill.mean()) / bill.std()\nstrange_bill = churn_table[zz.abs() > 3]\n",
+    "note": "z-scores of one column with pandas; abs above 3 is unusual."
+   },
+   {
+    "code": "from sklearn.ensemble import IsolationForest\n\niso = IsolationForest(contamination=0.03, random_state=0)\nmark = iso.fit_predict(table)        # -1 odd, 1 normal\nnormality = iso.score_samples(table)  # lower = more odd\n",
+    "note": "The forest on number columns only (no ids, no label)."
+   },
+   {
+    "code": "from sklearn.neighbors import LocalOutlierFactor\n\ndens = LocalOutlierFactor(n_neighbors=8)\nmark = dens.fit_predict(scaled_table)\nlof_value = -dens.negative_outlier_factor_\n",
+    "note": "LOF on scaled columns; near 1 is normal."
+   },
+   {
+    "code": "guard = Pipeline([(\"sc\", StandardScaler()), (\"lof\", LocalOutlierFactor(novelty=True))])\nguard.fit(trusted_rows)\nverdict = guard.predict(incoming_rows)\n",
+    "note": "Novelty detection: learn normal from trusted rows, judge only new ones."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "LOF or any distance-based detector on raw columns of very different sizes.",
+    "fix": "StandardScaler first (in a Pipeline); IsolationForest does not need it."
+   },
+   {
+    "mistake": "Reading 1 as anomaly.",
+    "fix": "In scikit-learn's detectors -1 is the anomaly and 1 is normal."
+   },
+   {
+    "mistake": "Putting the label (defaulted, churned) into the detector's columns.",
+    "fix": "Keep the label aside and use it only to check the flags."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A column has mean 20 and std 4. Which value has a z-score above 3?",
+   "options": [
+    "30",
+    "33",
+    "8.5",
+    "26"
+   ],
+   "answer": 1,
+   "explain": "z = (33 - 20) / 4 = 3.25. For 30 it is 2.5, for 8.5 it is -2.875 (abs 2.875), for 26 it is 1.5."
+  },
+  {
+   "q": "Two huge typos sit in one column and neither reaches abs(z) = 3. Why?",
+   "options": [
+    "z-scores only work on prices",
+    "The typos pull the mean up and blow up the std, so they hide each other",
+    "The column needs StandardScaler first"
+   ],
+   "answer": 1,
+   "explain": "The mean and std are themselves pulled by the wild values. The IQR fences use quartiles, which barely move, so they still catch both."
+  },
+  {
+   "q": "What does IsolationForest(contamination=0.05) do with 200 rows of perfectly normal data?",
+   "options": [
+    "Flags nothing",
+    "Raises an error",
+    "Flags about 10 rows anyway",
+    "Flags every row"
+   ],
+   "answer": 2,
+   "explain": "contamination is your guess of the odd share; the forest flags that share of the lowest scores, 0.05 * 200 = 10, whatever the data."
+  },
+  {
+   "q": "Why does an isolation forest give an odd row a low score?",
+   "options": [
+    "Random cuts separate it from the rest after only a few cuts",
+    "It is far from the mean in every column",
+    "It has a missing value",
+    "Its label is 1"
+   ],
+   "answer": 0,
+   "explain": "The fewer random cuts needed to leave a row alone, the stranger it is; score_samples is low for such rows."
+  },
+  {
+   "q": "A shop wants to check each day's new loyalty cards against last year's checked customers with LOF. What is needed?",
+   "options": [
+    "fit_predict on all rows every day",
+    "LocalOutlierFactor(novelty=True) fitted on last year's rows, then predict on the new cards",
+    "contamination=0.5"
+   ],
+   "answer": 1,
+   "explain": "novelty=True gives LOF a predict method for new rows, judged against the trusted rows it was fitted on."
+  }
+ ]
+}

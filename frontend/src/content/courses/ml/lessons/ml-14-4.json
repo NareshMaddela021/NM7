@@ -1,0 +1,610 @@
+{
+ "id": "ml-14-4",
+ "course": "ml",
+ "chapter": 14,
+ "n": 4,
+ "title": "Seeing high-dimensional data",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student turns many columns into a 2-D map with PCA (and t-SNE on small samples), colours it by label or cluster, names the axes and checks the map with the share shown, nearest neighbours and trustworthiness.",
+ "words": [
+  {
+   "te": "రెండు అక్షాల పటం",
+   "en": "2-D map",
+   "meaning": "Each row drawn as a point with two coordinates, made from all the columns (an embedding)."
+  },
+  {
+   "te": "అక్షాలకు పేరు పెట్టడం",
+   "en": "reading the axes",
+   "meaning": "Naming PC1 and PC2 from their biggest weights in components_, so the chart can be read."
+  },
+  {
+   "te": "టి-ఎస్ఎన్ఇ పటం",
+   "en": "t-SNE",
+   "meaning": "A map that keeps each point's near neighbours together; good for small samples, but its distances and sizes mean little."
+  },
+  {
+   "te": "పొరుగుల సంఖ్య సూచిక",
+   "en": "perplexity",
+   "meaning": "t-SNE's setting for roughly how many neighbours each point pays attention to; it must be below the number of rows."
+  },
+  {
+   "te": "నమ్మదగినతనం",
+   "en": "trustworthiness",
+   "meaning": "A score from 0 to 1 of how many of a point's map neighbours are really its neighbours in the data."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "You can only see two axes",
+   "text": "A screen has two axes. With 4 columns there are already 6 pairs of columns to scatter-plot, with 30 columns 435, and no single pair shows the whole shape. Seeing high-dimensional data means making one honest 2-D picture of all the columns. Shops look at customer segment maps, telecom teams at pictures of who churns, fraud teams at how fraudulent UPI payments sit next to normal ones, and analysts look at survey or crop data before building any model. The program counts the pairs.",
+   "program": true,
+   "prompt": [
+    "from math import comb",
+    "",
+    "for n in [4, 10, 30]:",
+    "    print(n, \"columns:\", comb(n, 2), \"pairs of columns to plot\")",
+    "",
+    "# one picture of all the columns instead:",
+    "# map = PCA(n_components=2).fit_transform(scaled_table)",
+    "# plt.scatter(map[:, 0], map[:, 1], c=labels)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "4 columns: 6 pairs of columns to plot",
+    "10 columns: 45 pairs of columns to plot",
+    "30 columns: 435 pairs of columns to plot"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "from math import comb",
+        "",
+        "for n in [4, 10, 30]:",
+        "    print(n, \"columns:\", comb(n, 2), \"pairs of columns to plot\")",
+        "",
+        "# one picture of all the columns instead:",
+        "# map = PCA(n_components=2).fit_transform(scaled_table)",
+        "# plt.scatter(map[:, 0], map[:, 1], c=labels)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "4 columns: 6 pairs of columns to plot",
+        "10 columns: 45 pairs of columns to plot",
+        "30 columns: 435 pairs of columns to plot"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A PCA map of the customers",
+   "text": "Twelve Godavari Stores customers, four columns. A Pipeline scales them and keeps 2 PCA components: each customer becomes a point (PC1, PC2). The share printed says how much of the spread the picture shows (14.3), here almost all of it. The weights name the axes: PC1 falls with age and income and grows with visits (young frequent visitors to the right); PC2 is mostly spend_score (big spenders up). In the browser, plt.scatter(m[:, 0], m[:, 1]) draws these points; here we print them.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"age\": [21, 24, 26, 45, 48, 52, 56, 58, 61, 34, 37, 40],",
+    "    \"annual_income_lakh\": [3.0, 4.5, 3.8, 17.0, 19.5, 18.0, 25.0, 27.5, 24.0, 11.0, 12.5, 13.0],",
+    "    \"spend_score\": [80, 72, 85, 28, 35, 30, 78, 82, 75, 55, 50, 58],",
+    "    \"visits_per_month\": [13, 11, 14, 3, 2, 4, 6, 5, 7, 8, 7, 6],",
+    "})",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"pca\", PCA(n_components=2))])",
+    "m = pipe.fit_transform(shop)",
+    "pca = pipe.named_steps[\"pca\"]",
+    "print(\"map shows\", round(100 * pca.explained_variance_ratio_.sum(), 1), \"percent\")",
+    "print(\"PC1 weights\", np.round(pca.components_[0], 2).tolist())",
+    "print(\"PC2 weights\", np.round(pca.components_[1], 2).tolist())",
+    "for i in [0, 3, 6, 9]:",
+    "    print(\"customer\", i + 1, \"at\", np.round(m[i], 2).tolist())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "map shows 98.5 percent",
+    "PC1 weights [-0.54, -0.54, 0.31, 0.56]",
+    "PC2 weights [0.35, 0.38, 0.82, 0.26]",
+    "customer 1 at [2.86, 0.08]",
+    "customer 4 at [-1.42, -1.43]",
+    "customer 7 at [-1.18, 1.48]",
+    "customer 10 at [0.63, -0.56]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"age\": [21, 24, 26, 45, 48, 52, 56, 58, 61, 34, 37, 40],",
+        "    \"annual_income_lakh\": [3.0, 4.5, 3.8, 17.0, 19.5, 18.0, 25.0, 27.5, 24.0, 11.0, 12.5, 13.0],",
+        "    \"spend_score\": [80, 72, 85, 28, 35, 30, 78, 82, 75, 55, 50, 58],",
+        "    \"visits_per_month\": [13, 11, 14, 3, 2, 4, 6, 5, 7, 8, 7, 6],",
+        "})",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"pca\", PCA(n_components=2))])",
+        "m = pipe.fit_transform(shop)",
+        "pca = pipe.named_steps[\"pca\"]",
+        "print(\"map shows\", round(100 * pca.explained_variance_ratio_.sum(), 1), \"percent\")",
+        "print(\"PC1 weights\", np.round(pca.components_[0], 2).tolist())",
+        "print(\"PC2 weights\", np.round(pca.components_[1], 2).tolist())",
+        "for i in [0, 3, 6, 9]:",
+        "    print(\"customer\", i + 1, \"at\", np.round(m[i], 2).tolist())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "map shows 98.5 percent",
+        "PC1 weights [-0.54, -0.54, 0.31, 0.56]",
+        "PC2 weights [0.35, 0.38, 0.82, 0.26]",
+        "customer 1 at [2.86, 0.08]",
+        "customer 4 at [-1.42, -1.43]",
+        "customer 7 at [-1.18, 1.48]",
+        "customer 10 at [0.63, -0.56]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Colour the map by segment",
+   "text": "Now cluster the customers (13.1) on all four scaled columns and use the map only to draw them: each segment is one colour, and its centre on the map is the mean of its points. Four segments appear as four separate clouds: young frequent visitors on the right, rich big spenders top left, careful middle-aged earners bottom left, middle-income regulars in between. plt.scatter(m[:, 0], m[:, 1], c=labels) would colour them.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"age\": [21, 24, 26, 45, 48, 52, 56, 58, 61, 34, 37, 40],",
+    "    \"annual_income_lakh\": [3.0, 4.5, 3.8, 17.0, 19.5, 18.0, 25.0, 27.5, 24.0, 11.0, 12.5, 13.0],",
+    "    \"spend_score\": [80, 72, 85, 28, 35, 30, 78, 82, 75, 55, 50, 58],",
+    "    \"visits_per_month\": [13, 11, 14, 3, 2, 4, 6, 5, 7, 8, 7, 6],",
+    "})",
+    "from sklearn.cluster import KMeans",
+    "",
+    "Z = StandardScaler().fit_transform(shop)",
+    "labels = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(Z)",
+    "m = PCA(n_components=2).fit_transform(Z)",
+    "for c in range(4):",
+    "    centre = m[labels == c].mean(axis=0)",
+    "    ages = shop[\"age\"][labels == c].tolist()",
+    "    print(\"segment\", c, \"centre\", np.round(centre, 2).tolist(), \"ages\", ages)"
+   ],
+   "newLine": 13,
+   "answer": [
+    "segment 0 centre [-1.31, 1.57] ages [56, 58, 61]",
+    "segment 1 centre [2.63, 0.12] ages [21, 24, 26]",
+    "segment 2 centre [-1.59, -1.17] ages [45, 48, 52]",
+    "segment 3 centre [0.26, -0.53] ages [34, 37, 40]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"age\": [21, 24, 26, 45, 48, 52, 56, 58, 61, 34, 37, 40],",
+        "    \"annual_income_lakh\": [3.0, 4.5, 3.8, 17.0, 19.5, 18.0, 25.0, 27.5, 24.0, 11.0, 12.5, 13.0],",
+        "    \"spend_score\": [80, 72, 85, 28, 35, 30, 78, 82, 75, 55, 50, 58],",
+        "    \"visits_per_month\": [13, 11, 14, 3, 2, 4, 6, 5, 7, 8, 7, 6],",
+        "})",
+        "from sklearn.cluster import KMeans",
+        "",
+        "Z = StandardScaler().fit_transform(shop)",
+        "labels = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(Z)",
+        "m = PCA(n_components=2).fit_transform(Z)",
+        "for c in range(4):",
+        "    centre = m[labels == c].mean(axis=0)",
+        "    ages = shop[\"age\"][labels == c].tolist()",
+        "    print(\"segment\", c, \"centre\", np.round(centre, 2).tolist(), \"ages\", ages)"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "segment 0 centre [-1.31, 1.57] ages [56, 58, 61]",
+        "segment 1 centre [2.63, 0.12] ages [21, 24, 26]",
+        "segment 2 centre [-1.59, -1.17] ages [45, 48, 52]",
+        "segment 3 centre [0.26, -0.53] ages [34, 37, 40]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "PCA or t-SNE: which keeps the groups apart?",
+   "text": "Sixty made-up points in 4 groups. Groups C and D sit at the same place along the two biggest directions and differ only along a third. PCA projects straight down onto its two axes; t-SNE (sklearn.manifold.TSNE) moves points until near neighbours in the data are near on the map. The program counts points whose nearest neighbour on the map is from their own group. Guess first.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.manifold import TSNE",
+    "from sklearn.neighbors import NearestNeighbors",
+    "",
+    "r = np.random.RandomState(0)",
+    "centres = np.array([[6, 0, 0, 0], [-6, 0, 0, 0], [0, 4, 1.5, 0], [0, 4, -1.5, 0]])",
+    "X = np.vstack([c + r.normal(0, 0.4, (15, 4)) for c in centres])",
+    "group = np.repeat([0, 1, 2, 3], 15)",
+    "maps = {\"PCA\": PCA(n_components=2).fit_transform(X),",
+    "        \"t-SNE\": TSNE(n_components=2, perplexity=10, random_state=0).fit_transform(X)}",
+    "for name, M in maps.items():",
+    "    nearest = NearestNeighbors(n_neighbors=2).fit(M).kneighbors(M)[1][:, 1]",
+    "    print(name, \"own group:\", int((group[nearest] == group).sum()), \"of\", len(X))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "PCA own group: 47 of 60",
+    "t-SNE own group: 60 of 60"
+   ],
+   "guess": {
+    "question": "Which map keeps every point next to its own group?",
+    "options": [
+     "PCA, because it keeps the most spread",
+     "t-SNE, because it is built to keep neighbours",
+     "Both keep all 60"
+    ],
+    "answer": 1,
+    "explain": "PCA drops the third direction, so groups C and D land on top of each other. t-SNE does not keep spread; it keeps each point's neighbours, so the four groups stay apart."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.manifold import TSNE",
+        "from sklearn.neighbors import NearestNeighbors",
+        "",
+        "r = np.random.RandomState(0)",
+        "centres = np.array([[6, 0, 0, 0], [-6, 0, 0, 0], [0, 4, 1.5, 0], [0, 4, -1.5, 0]])",
+        "X = np.vstack([c + r.normal(0, 0.4, (15, 4)) for c in centres])",
+        "group = np.repeat([0, 1, 2, 3], 15)",
+        "maps = {\"PCA\": PCA(n_components=2).fit_transform(X),",
+        "        \"t-SNE\": TSNE(n_components=2, perplexity=10, random_state=0).fit_transform(X)}",
+        "for name, M in maps.items():",
+        "    nearest = NearestNeighbors(n_neighbors=2).fit(M).kneighbors(M)[1][:, 1]",
+        "    print(name, \"own group:\", int((group[nearest] == group).sum()), \"of\", len(X))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.manifold import TSNE",
+        "from sklearn.neighbors import NearestNeighbors",
+        "",
+        "r = np.random.RandomState(0)",
+        "centres = np.array([[6, 0, 0, 0], [-6, 0, 0, 0], [0, 4, 1.5, 0], [0, 4, -1.5, 0]])",
+        "X = np.vstack([c + r.normal(0, 0.4, (15, 4)) for c in centres])",
+        "group = np.repeat([0, 1, 2, 3], 15)",
+        "maps = {\"PCA\": PCA(n_components=2).fit_transform(X),",
+        "        \"t-SNE\": TSNE(n_components=2, perplexity=10, random_state=0).fit_transform(X)}",
+        "for name, M in maps.items():",
+        "    nearest = NearestNeighbors(n_neighbors=2).fit(M).kneighbors(M)[1][:, 1]",
+        "    print(name, \"own group:\", int((group[nearest] == group).sum()), \"of\", len(X))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "PCA own group: 47 of 60",
+        "t-SNE own group: 60 of 60"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: reading distances on a t-SNE map",
+   "text": "Sneha sees two t-SNE clouds far apart and says those segments are very different. But t-SNE keeps who is next to whom, not how far groups are. Here A and B are only 2 apart in the data and C is 20 away, yet on the t-SNE map A and B end up further apart than A and C. Read t-SNE for which points group together, never for gaps or cloud sizes. Also: TSNE has no transform for new rows, it is slow on big data, and each random_state draws a different map, so set it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.manifold import TSNE",
+    "",
+    "r = np.random.RandomState(2)",
+    "centres = np.array([[0, 0, 0], [2, 0, 0], [20, 0, 0]])",
+    "X = np.vstack([c + r.normal(0, 0.3, (15, 3)) for c in centres])",
+    "g = np.repeat([0, 1, 2], 15)",
+    "M = TSNE(n_components=2, perplexity=10, random_state=0).fit_transform(X)",
+    "",
+    "def gap(points, i, j):",
+    "    return np.linalg.norm(points[g == i].mean(axis=0) - points[g == j].mean(axis=0))",
+    "",
+    "print(\"data:  A-B\", round(gap(X, 0, 1), 1), \"A-C\", round(gap(X, 0, 2), 1))",
+    "print(\"t-SNE: A-B\", round(gap(M, 0, 1), 1), \"A-C\", round(gap(M, 0, 2), 1))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "data:  A-B 2.1 A-C 20.0",
+    "t-SNE: A-B 51.1 A-C 32.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.manifold import TSNE",
+        "",
+        "r = np.random.RandomState(2)",
+        "centres = np.array([[0, 0, 0], [2, 0, 0], [20, 0, 0]])",
+        "X = np.vstack([c + r.normal(0, 0.3, (15, 3)) for c in centres])",
+        "g = np.repeat([0, 1, 2], 15)",
+        "M = TSNE(n_components=2, perplexity=10, random_state=0).fit_transform(X)",
+        "",
+        "def gap(points, i, j):",
+        "    return np.linalg.norm(points[g == i].mean(axis=0) - points[g == j].mean(axis=0))",
+        "",
+        "print(\"data:  A-B\", round(gap(X, 0, 1), 1), \"A-C\", round(gap(X, 0, 2), 1))",
+        "print(\"t-SNE: A-B\", round(gap(M, 0, 1), 1), \"A-C\", round(gap(M, 0, 2), 1))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "data:  A-B 2.1 A-C 20.0",
+        "t-SNE: A-B 51.1 A-C 32.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Checking a map with numbers",
+   "text": "Never trust a picture by eye alone. trustworthiness(Z, M, n_neighbors=5) from sklearn.manifold is 1.0 when every point's 5 nearest neighbours on the map M are also near it in the data, and lower when the map brings strangers together. Here 200 made-up applicants with five loosely linked columns: a 1-D PCA map is poor, 2-D better, 3-D better still; the share of spread shown tells a similar story. Report both numbers under every chart.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.manifold import trustworthiness",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "r = np.random.RandomState(3)",
+    "age = r.randint(22, 60, 200)",
+    "X = np.column_stack([age, age - 22 + r.randint(0, 5, 200), r.uniform(3, 25, 200),",
+    "                     r.uniform(1, 30, 200), r.randint(550, 851, 200)])",
+    "Z = StandardScaler().fit_transform(X)",
+    "for k in [1, 2, 3]:",
+    "    pca = PCA(n_components=k)",
+    "    M = pca.fit_transform(Z)",
+    "    shown = 100 * pca.explained_variance_ratio_.sum()",
+    "    print(k, \"components: shows\", round(shown, 1), \"percent, trust\", round(trustworthiness(Z, M, n_neighbors=5), 3))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "1 components: shows 40.4 percent, trust 0.708",
+    "2 components: shows 62.0 percent, trust 0.836",
+    "3 components: shows 82.3 percent, trust 0.924"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.manifold import trustworthiness",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "r = np.random.RandomState(3)",
+        "age = r.randint(22, 60, 200)",
+        "X = np.column_stack([age, age - 22 + r.randint(0, 5, 200), r.uniform(3, 25, 200),",
+        "                     r.uniform(1, 30, 200), r.randint(550, 851, 200)])",
+        "Z = StandardScaler().fit_transform(X)",
+        "for k in [1, 2, 3]:",
+        "    pca = PCA(n_components=k)",
+        "    M = pca.fit_transform(Z)",
+        "    shown = 100 * pca.explained_variance_ratio_.sum()",
+        "    print(k, \"components: shows\", round(shown, 1), \"percent, trust\", round(trustworthiness(Z, M, n_neighbors=5), 3))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 components: shows 40.4 percent, trust 0.708",
+        "2 components: shows 62.0 percent, trust 0.836",
+        "3 components: shows 82.3 percent, trust 0.924"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Seeing high-dimensional data",
+   "text": "To see many columns: scale them, make a 2-D map (PCA for a faithful, fast, repeatable picture that can place new rows; t-SNE for small samples when you care about who groups with whom), colour it by a label or by clusters found on the full data, name the axes from the weights, and check it with numbers (share shown, trustworthiness, nearest neighbours) before you believe it. Print the coordinates and summaries; plot them with plt.scatter.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.decomposition import PCA",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"age\": [21, 24, 26, 45, 48, 52, 56, 58, 61, 34, 37, 40],",
+    "    \"annual_income_lakh\": [3.0, 4.5, 3.8, 17.0, 19.5, 18.0, 25.0, 27.5, 24.0, 11.0, 12.5, 13.0],",
+    "    \"spend_score\": [80, 72, 85, 28, 35, 30, 78, 82, 75, 55, 50, 58],",
+    "    \"visits_per_month\": [13, 11, 14, 3, 2, 4, 6, 5, 7, 8, 7, 6],",
+    "})",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.manifold import trustworthiness",
+    "",
+    "Z = StandardScaler().fit_transform(shop)",
+    "labels = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(Z)",
+    "pca = PCA(n_components=2)",
+    "m = pca.fit_transform(Z)",
+    "print(\"shows\", round(100 * pca.explained_variance_ratio_.sum(), 1), \"percent\")",
+    "print(\"trust\", round(trustworthiness(Z, m, n_neighbors=3), 3))",
+    "# plt.scatter(m[:, 0], m[:, 1], c=labels); plt.xlabel(\"younger, visits more\"); plt.ylabel(\"spends more\")"
+   ],
+   "newLine": 15,
+   "answer": [
+    "shows 98.5 percent",
+    "trust 0.992"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.decomposition import PCA",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"age\": [21, 24, 26, 45, 48, 52, 56, 58, 61, 34, 37, 40],",
+        "    \"annual_income_lakh\": [3.0, 4.5, 3.8, 17.0, 19.5, 18.0, 25.0, 27.5, 24.0, 11.0, 12.5, 13.0],",
+        "    \"spend_score\": [80, 72, 85, 28, 35, 30, 78, 82, 75, 55, 50, 58],",
+        "    \"visits_per_month\": [13, 11, 14, 3, 2, 4, 6, 5, 7, 8, 7, 6],",
+        "})",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.manifold import trustworthiness",
+        "",
+        "Z = StandardScaler().fit_transform(shop)",
+        "labels = KMeans(n_clusters=4, n_init=10, random_state=0).fit_predict(Z)",
+        "pca = PCA(n_components=2)",
+        "m = pca.fit_transform(Z)",
+        "print(\"shows\", round(100 * pca.explained_variance_ratio_.sum(), 1), \"percent\")",
+        "print(\"trust\", round(trustworthiness(Z, m, n_neighbors=3), 3))",
+        "# plt.scatter(m[:, 0], m[:, 1], c=labels); plt.xlabel(\"younger, visits more\"); plt.ylabel(\"spends more\")"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shows 98.5 percent",
+        "trust 0.992"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A screen shows two axes; a 2-D map turns all the columns into two coordinates per row.",
+  "PCA maps are fast, repeatable and can place new rows with transform; report the share of spread they show and name the axes from the weights.",
+  "Cluster or classify on the full scaled data; use the map only to draw and colour the result.",
+  "t-SNE (TSNE with random_state) keeps neighbours and shows groups clearly on small samples, but its gaps and cloud sizes mean little and it has no transform.",
+  "Check a map with numbers: share shown, nearest neighbours kept, trustworthiness, or a model scored on the map against the full data."
+ ],
+ "recap": [
+  "Scale, map to 2-D, colour by label or cluster, name the axes.",
+  "PCA for an honest straight projection; t-SNE for neighbourhoods in small samples.",
+  "Print the numbers behind the picture and check how far the picture can be trusted."
+ ]
+}

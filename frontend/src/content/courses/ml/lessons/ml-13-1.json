@@ -1,0 +1,570 @@
+{
+ "id": "ml-13-1",
+ "course": "ml",
+ "chapter": 13,
+ "n": 1,
+ "title": "K-means",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student runs k-means by hand (assign, update, stop), uses KMeans with n_init and random_state in a scaled Pipeline, predicts new customers and profiles the groups in raw units.",
+ "words": [
+  {
+   "te": "గుంపులుగా విడదీయడం",
+   "en": "clustering",
+   "meaning": "Splitting rows into groups of similar rows when there is no label."
+  },
+  {
+   "te": "గుంపు",
+   "en": "cluster",
+   "meaning": "One group of rows that are close to each other and far from other groups."
+  },
+  {
+   "te": "గుంపు కేంద్రం",
+   "en": "centroid",
+   "meaning": "The middle of a group: the mean of each column over the group's rows."
+  },
+  {
+   "te": "కె-సగటుల పద్ధతి",
+   "en": "k-means",
+   "meaning": "Repeat: give each row to its nearest of k centres, then move each centre to its group's mean."
+  },
+  {
+   "te": "గుంపు లోపలి దూరాల మొత్తం",
+   "en": "inertia",
+   "meaning": "Sum of squared distances from each row to its own centre; smaller means tighter groups."
+  },
+  {
+   "te": "ప్రారంభాల సంఖ్య",
+   "en": "n_init",
+   "meaning": "How many different starting centres KMeans tries; it keeps the run with the lowest inertia."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Groups without a label",
+   "text": "Godavari Stores has no label saying which customers are alike: this is unsupervised learning (1.2). The program prints eight customers' income and spend score. Even by eye you see three clouds: young low earners who spend a lot, rich careful spenders and a middle group. Clustering means finding such groups automatically. K-means does it with k centres, one per group. Where is it used? A supermarket plans offers per group, a telecom company groups users by data and calls, and a food delivery app draws delivery zones around order clouds.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# eight Godavari Stores customers: income (lakh), spend score",
+    "points = np.array([[3, 85], [4, 78], [2.5, 90], [24, 30],",
+    "                   [26, 22], [22, 35], [12, 55], [14, 50]])",
+    "for inc, sp in points:",
+    "    print(\"income\", inc, \"spend\", sp)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "income 3.0 spend 85.0",
+    "income 4.0 spend 78.0",
+    "income 2.5 spend 90.0",
+    "income 24.0 spend 30.0",
+    "income 26.0 spend 22.0",
+    "income 22.0 spend 35.0",
+    "income 12.0 spend 55.0",
+    "income 14.0 spend 50.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# eight Godavari Stores customers: income (lakh), spend score",
+        "points = np.array([[3, 85], [4, 78], [2.5, 90], [24, 30],",
+        "                   [26, 22], [22, 35], [12, 55], [14, 50]])",
+        "for inc, sp in points:",
+        "    print(\"income\", inc, \"spend\", sp)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "income 3.0 spend 85.0",
+        "income 4.0 spend 78.0",
+        "income 2.5 spend 90.0",
+        "income 24.0 spend 30.0",
+        "income 26.0 spend 22.0",
+        "income 22.0 spend 35.0",
+        "income 12.0 spend 55.0",
+        "income 14.0 spend 50.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Step 1: give each customer to the nearest centre",
+   "text": "K-means starts with k centres; here k = 3 and the starting centres are customers 0, 3 and 6. Line by line: for each centre c, np.sqrt(np.sum((points - c) ** 2, axis=1)) is every customer's distance to it (7.1). np.column_stack puts the three distance columns side by side, one row per customer. np.argmin(dist, axis=1) picks the column with the smallest distance: that number is the customer's group, its label. This is the assignment step.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# eight Godavari Stores customers: income (lakh), spend score",
+    "points = np.array([[3, 85], [4, 78], [2.5, 90], [24, 30],",
+    "                   [26, 22], [22, 35], [12, 55], [14, 50]])",
+    "centres = points[[0, 3, 6]]",
+    "dist = np.column_stack([np.sqrt(np.sum((points - c) ** 2, axis=1)) for c in centres])",
+    "labels = np.argmin(dist, axis=1)",
+    "print(np.round(dist, 1))",
+    "print(\"labels:\", labels)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "[[ 0.  58.9 31.3]",
+    " [ 7.1 52.  24.4]",
+    " [ 5.  63.7 36.3]",
+    " [58.9  0.  27.7]",
+    " [67.1  8.2 35.8]",
+    " [53.5  5.4 22.4]",
+    " [31.3 27.7  0. ]",
+    " [36.7 22.4  5.4]]",
+    "labels: [0 0 0 1 1 1 2 2]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# eight Godavari Stores customers: income (lakh), spend score",
+        "points = np.array([[3, 85], [4, 78], [2.5, 90], [24, 30],",
+        "                   [26, 22], [22, 35], [12, 55], [14, 50]])",
+        "centres = points[[0, 3, 6]]",
+        "dist = np.column_stack([np.sqrt(np.sum((points - c) ** 2, axis=1)) for c in centres])",
+        "labels = np.argmin(dist, axis=1)",
+        "print(np.round(dist, 1))",
+        "print(\"labels:\", labels)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[ 0.  58.9 31.3]",
+        " [ 7.1 52.  24.4]",
+        " [ 5.  63.7 36.3]",
+        " [58.9  0.  27.7]",
+        " [67.1  8.2 35.8]",
+        " [53.5  5.4 22.4]",
+        " [31.3 27.7  0. ]",
+        " [36.7 22.4  5.4]]",
+        "labels: [0 0 0 1 1 1 2 2]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Step 2: move each centre to the middle, and repeat",
+   "text": "Worked example 1. The update step moves each centre to the mean of its customers: points[labels == j].mean(axis=0). Assign again, update again, and stop when no label changes. Inertia is the sum of squared distances from each customer to its own centre (centres[labels] picks each customer's centre); each round lowers it (2426.0, then 941.4). But this start put all three centres in the young cloud: the loop stops in a poor split, with rich and middle customers in one group. A start decides where k-means ends, so KMeans tries several starts.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# eight Godavari Stores customers: income (lakh), spend score",
+    "points = np.array([[3, 85], [4, 78], [2.5, 90], [24, 30],",
+    "                   [26, 22], [22, 35], [12, 55], [14, 50]])",
+    "centres = points[[0, 1, 2]].astype(float)",
+    "labels = None",
+    "for rnd in range(1, 10):",
+    "    dist = np.column_stack([np.sqrt(np.sum((points - c) ** 2, axis=1)) for c in centres])",
+    "    new = np.argmin(dist, axis=1)",
+    "    if labels is not None and (new == labels).all():",
+    "        print(\"round\", rnd, \"no change: stop\")",
+    "        break",
+    "    labels = new",
+    "    centres = np.array([points[labels == j].mean(axis=0) for j in range(3)])",
+    "    inertia = np.sum((points - centres[labels]) ** 2)",
+    "    print(\"round\", rnd, \"labels\", labels, \"inertia\", round(inertia, 1))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "round 1 labels [0 1 2 1 1 1 1 1] inertia 2426.0",
+    "round 2 labels [0 0 2 1 1 1 1 1] inertia 941.4",
+    "round 3 no change: stop"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# eight Godavari Stores customers: income (lakh), spend score",
+        "points = np.array([[3, 85], [4, 78], [2.5, 90], [24, 30],",
+        "                   [26, 22], [22, 35], [12, 55], [14, 50]])",
+        "centres = points[[0, 1, 2]].astype(float)",
+        "labels = None",
+        "for rnd in range(1, 10):",
+        "    dist = np.column_stack([np.sqrt(np.sum((points - c) ** 2, axis=1)) for c in centres])",
+        "    new = np.argmin(dist, axis=1)",
+        "    if labels is not None and (new == labels).all():",
+        "        print(\"round\", rnd, \"no change: stop\")",
+        "        break",
+        "    labels = new",
+        "    centres = np.array([points[labels == j].mean(axis=0) for j in range(3)])",
+        "    inertia = np.sum((points - centres[labels]) ** 2)",
+        "    print(\"round\", rnd, \"labels\", labels, \"inertia\", round(inertia, 1))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "round 1 labels [0 1 2 1 1 1 1 1] inertia 2426.0",
+        "round 2 labels [0 0 2 1 1 1 1 1] inertia 941.4",
+        "round 3 no change: stop"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 2: KMeans in scikit-learn",
+   "text": "KMeans(n_clusters=3, n_init=10, random_state=0) does the loop for you. n_init=10 runs it from 10 different starts and keeps the one with the lowest inertia; random_state fixes those random starts, so every run gives the same groups. After fit: labels_ (one group per row), cluster_centers_ (one centre per group) and inertia_. predict puts a new customer with the nearest centre. The group numbers are only names: describe a group by its centre.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"annual_income_lakh\": [3, 4, 2.5, 24, 26, 22, 12, 14],",
+    "    \"spend_score\": [85, 78, 90, 30, 22, 35, 55, 50],",
+    "})",
+    "model = KMeans(n_clusters=3, n_init=10, random_state=0).fit(shop)",
+    "print(\"labels:\", model.labels_)",
+    "print(\"centres:\", model.cluster_centers_.round(1).tolist())",
+    "print(\"inertia:\", round(model.inertia_, 1))",
+    "new = pd.DataFrame({\"annual_income_lakh\": [23], \"spend_score\": [28]})",
+    "print(\"new customer joins group\", model.predict(new)[0])"
+   ],
+   "newLine": 7,
+   "answer": [
+    "labels: [1 1 1 0 0 0 2 2]",
+    "centres: [[24.0, 29.0], [3.2, 84.3], [13.0, 52.5]]",
+    "inertia: 182.3",
+    "new customer joins group 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"annual_income_lakh\": [3, 4, 2.5, 24, 26, 22, 12, 14],",
+        "    \"spend_score\": [85, 78, 90, 30, 22, 35, 55, 50],",
+        "})",
+        "model = KMeans(n_clusters=3, n_init=10, random_state=0).fit(shop)",
+        "print(\"labels:\", model.labels_)",
+        "print(\"centres:\", model.cluster_centers_.round(1).tolist())",
+        "print(\"inertia:\", round(model.inertia_, 1))",
+        "new = pd.DataFrame({\"annual_income_lakh\": [23], \"spend_score\": [28]})",
+        "print(\"new customer joins group\", model.predict(new)[0])"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "labels: [1 1 1 0 0 0 2 2]",
+        "centres: [[24.0, 29.0], [3.2, 84.3], [13.0, 52.5]]",
+        "inertia: 182.3",
+        "new customer joins group 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Where does the new customer go?",
+   "text": "Two centres are already learned: A at income 4, spend 80 and B at income 24, spend 30. A new customer earns 20 lakh and has spend score 70. Read the code and guess which centre is nearer before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "A = np.array([4, 80])",
+    "B = np.array([24, 30])",
+    "new = np.array([20, 70])",
+    "print(\"distance to A:\", round(np.sqrt(np.sum((new - A) ** 2)), 1))",
+    "print(\"distance to B:\", round(np.sqrt(np.sum((new - B) ** 2)), 1))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "distance to A: 18.9",
+    "distance to B: 40.2"
+   ],
+   "guess": {
+    "question": "Which centre is the new customer (income 20, spend 70) nearer to?",
+    "options": [
+     "B, because the income 20 is close to B's 24",
+     "A, because the spend gap (10 points) is much smaller than the gap to B (40 points)",
+     "Both are at the same distance"
+    ],
+    "answer": 1,
+    "explain": "Distance adds up squared gaps on every column. To A: 16 lakh and 10 points; to B: 4 lakh and 40 points. The 40-point spend gap wins, so A is nearer. On raw numbers spend score counts more than income: the next step shows why that is a problem."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "A = np.array([4, 80])",
+        "B = np.array([24, 30])",
+        "new = np.array([20, 70])",
+        "print(\"distance to A:\", round(np.sqrt(np.sum((new - A) ** 2)), 1))",
+        "print(\"distance to B:\", round(np.sqrt(np.sum((new - B) ** 2)), 1))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "A = np.array([4, 80])",
+        "B = np.array([24, 30])",
+        "new = np.array([20, 70])",
+        "print(\"distance to A:\", round(np.sqrt(np.sum((new - A) ** 2)), 1))",
+        "print(\"distance to B:\", round(np.sqrt(np.sum((new - B) ** 2)), 1))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "distance to A: 18.9",
+        "distance to B: 40.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: clustering raw columns",
+   "text": "Kiran clusters income and spend score without scaling. Spend scores spread over 50 points but incomes over only about 24 lakh, so spend decides the distances. Raw k-means splits careful and big spenders and mixes poor and rich in both groups (mean incomes 11.9 and 15.7). After StandardScaler both columns have spread 1, and the clear income gap now splits the customers (3.6 and 24.0 lakh). The fix is the same as for KNN (7.1): StandardScaler first, in a Pipeline.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"annual_income_lakh\": [3, 4, 2.5, 3.5, 5, 24, 26, 25, 23, 22],",
+    "    \"spend_score\": [40, 88, 55, 80, 62, 45, 86, 58, 90, 70],",
+    "})",
+    "raw = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(shop)",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=2, n_init=10, random_state=0))])",
+    "scaled = pipe.fit_predict(shop)",
+    "for name, labels in [(\"raw\", raw), (\"scaled\", scaled)]:",
+    "    inc = shop.groupby(labels)[\"annual_income_lakh\"].mean().round(1).tolist()",
+    "    spend = shop.groupby(labels)[\"spend_score\"].mean().round(1).tolist()",
+    "    print(name, \"incomes:\", inc, \"spends:\", spend)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "raw incomes: [11.9, 15.7] spends: [52.0, 82.8]",
+    "scaled incomes: [24.0, 3.6] spends: [69.8, 65.0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"annual_income_lakh\": [3, 4, 2.5, 3.5, 5, 24, 26, 25, 23, 22],",
+        "    \"spend_score\": [40, 88, 55, 80, 62, 45, 86, 58, 90, 70],",
+        "})",
+        "raw = KMeans(n_clusters=2, n_init=10, random_state=0).fit_predict(shop)",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=2, n_init=10, random_state=0))])",
+        "scaled = pipe.fit_predict(shop)",
+        "for name, labels in [(\"raw\", raw), (\"scaled\", scaled)]:",
+        "    inc = shop.groupby(labels)[\"annual_income_lakh\"].mean().round(1).tolist()",
+        "    spend = shop.groupby(labels)[\"spend_score\"].mean().round(1).tolist()",
+        "    print(name, \"incomes:\", inc, \"spends:\", spend)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw incomes: [11.9, 15.7] spends: [52.0, 82.8]",
+        "scaled incomes: [24.0, 3.6] spends: [69.8, 65.0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "K-means",
+   "text": "K-means (worked example 3): scale the columns, choose k, start k centres, then repeat assign (nearest centre) and update (mean of the group) until nothing changes. KMeans(n_clusters=k, n_init=10, random_state=0) in a Pipeline after StandardScaler; read labels_, cluster_centers_ (inverse_transform them back to raw units), inertia_; predict new rows; describe each group by the raw means of its rows. Which k to choose is the next lesson.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.cluster import KMeans",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "shop = pd.DataFrame({",
+    "    \"annual_income_lakh\": [3, 4, 2.5, 24, 26, 22, 12, 14, 27, 5],",
+    "    \"spend_score\": [85, 78, 90, 30, 22, 35, 55, 50, 28, 82],",
+    "})",
+    "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+    "shop[\"group\"] = pipe.fit_predict(shop)",
+    "km = pipe.named_steps[\"kmeans\"]",
+    "print(pipe.named_steps[\"scale\"].inverse_transform(km.cluster_centers_).round(1).tolist())",
+    "print(shop.groupby(\"group\").agg(size=(\"spend_score\", \"size\"), spend=(\"spend_score\", \"mean\")))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "[[24.8, 28.8], [3.6, 83.8], [13.0, 52.5]]",
+    "       size  spend",
+    "group             ",
+    "0         4  28.75",
+    "1         4  83.75",
+    "2         2  52.50"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.cluster import KMeans",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "shop = pd.DataFrame({",
+        "    \"annual_income_lakh\": [3, 4, 2.5, 24, 26, 22, 12, 14, 27, 5],",
+        "    \"spend_score\": [85, 78, 90, 30, 22, 35, 55, 50, 28, 82],",
+        "})",
+        "pipe = Pipeline([(\"scale\", StandardScaler()), (\"kmeans\", KMeans(n_clusters=3, n_init=10, random_state=0))])",
+        "shop[\"group\"] = pipe.fit_predict(shop)",
+        "km = pipe.named_steps[\"kmeans\"]",
+        "print(pipe.named_steps[\"scale\"].inverse_transform(km.cluster_centers_).round(1).tolist())",
+        "print(shop.groupby(\"group\").agg(size=(\"spend_score\", \"size\"), spend=(\"spend_score\", \"mean\")))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[24.8, 28.8], [3.6, 83.8], [13.0, 52.5]]",
+        "       size  spend",
+        "group             ",
+        "0         4  28.75",
+        "1         4  83.75",
+        "2         2  52.50"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Clustering finds groups in rows that have no label; a person reads and names the groups.",
+  "K-means repeats two steps: assign each row to its nearest centre, move each centre to the mean of its rows; stop when no label changes.",
+  "Inertia = sum of squared distances to the own centre; every round lowers it or keeps it.",
+  "KMeans(n_clusters=k, n_init=10, random_state=0): labels_, cluster_centers_, inertia_, predict for new rows.",
+  "Scale first (StandardScaler in a Pipeline), leave out IDs, and describe groups by raw means, not by group numbers."
+ ],
+ "recap": [
+  "K-means: k centres, assign to the nearest, move to the mean, repeat until nothing changes.",
+  "Use several starts and a fixed random_state; scale the columns first.",
+  "Read the groups through their raw means and sizes, then name them."
+ ]
+}
