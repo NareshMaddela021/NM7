@@ -1,0 +1,98 @@
+{
+ "lesson": "ml-7-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())]): raw text in, labels out.",
+   "Give it one string per message: df[\"text\"], and predict([message]) with a list.",
+   "classes_ are sorted, so with ham and spam the spam chance is predict_proba column 1.",
+   "Precision of spam matters most: use a stricter threshold than 0.5.",
+   "feature_log_prob_ (row per class) explains which words push towards spam."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.feature_extraction.text import CountVectorizer\nfrom sklearn.naive_bayes import MultinomialNB\nfrom sklearn.pipeline import Pipeline\n\ntagger = Pipeline([(\"vec\", CountVectorizer(stop_words=\"english\")), (\"clf\", MultinomialNB(alpha=0.5))])\n# tagger.fit(tickets[\"body\"], tickets[\"topic\"])\n",
+    "note": "A text classifier in one Pipeline; the same shape sorts support tickets or reviews."
+   },
+   {
+    "code": "import numpy as np\n\nchance = np.array([0.97, 0.55, 0.12, 0.85])\nstrict = np.where(chance >= 0.9, \"spam\", \"ham\")   # only the surest go to spam\n",
+    "note": "Your own threshold on the chances instead of predict's 0.5."
+   },
+   {
+    "code": "# lp = fitted_pipe.named_steps[\"clf\"].feature_log_prob_\n# words = fitted_pipe.named_steps[\"vec\"].get_feature_names_out()\n# pull = lp[1] - lp[0]      positive: pushes towards the second class\n",
+    "note": "Explaining the model: each word's log chance in one class minus the other."
+   },
+   {
+    "code": "from sklearn.metrics import precision_score\n\n# precision_score(true_tags, guessed_tags, pos_label=\"spam\")\n",
+    "note": "With text labels, say which class is positive."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Passing df[[\"text\"]] (double brackets) to CountVectorizer.",
+    "fix": "It reads the column name as one document. Pass df[\"text\"]."
+   },
+   {
+    "mistake": "Judging the filter by accuracy alone.",
+    "fix": "Look at spam precision (real messages lost) and recall (spam let through)."
+   },
+   {
+    "mistake": "Fitting the vectorizer on all messages before splitting.",
+    "fix": "Keep it in the Pipeline and fit on the training messages only."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why does a spam filter usually call a message spam only when P(spam) is above 0.5, like 0.8 or 0.9?",
+   "options": [
+    "To catch more spam",
+    "To keep real messages out of the spam folder (higher precision)",
+    "Because Naive Bayes chances are always below 0.5",
+    "To train faster"
+   ],
+   "answer": 1,
+   "explain": "A real message hidden in spam costs more than a spam in the inbox, so the filter is made stricter: fewer false positives, higher precision."
+  },
+  {
+   "q": "What does CountVectorizer().fit_transform(sms[[\"text\"]]) give for 50 messages?",
+   "options": [
+    "A table with 50 rows",
+    "A table with 1 row: it read the column name as the only document",
+    "An error about missing values"
+   ],
+   "answer": 1,
+   "explain": "A DataFrame is walked over its column names. Pass sms[\"text\"] to get one row per message."
+  },
+  {
+   "q": "The classes are ham and spam. Which column of predict_proba is the chance of spam?",
+   "options": [
+    "Column 0",
+    "Column 1",
+    "It depends on which label comes first in the file"
+   ],
+   "answer": 1,
+   "explain": "classes_ is sorted, ham before spam, so spam is column 1, whatever the order in the file."
+  },
+  {
+   "q": "A word has feature_log_prob_ of -6.0 for ham and -3.5 for spam. What does that say?",
+   "options": [
+    "The word is more common in spam: it pushes a message towards spam",
+    "The word is more common in ham",
+    "The word is a stop word",
+    "The word never appears"
+   ],
+   "answer": 0,
+   "explain": "Spam minus ham is 2.5, positive, so the word is about e ** 2.5 = 12 times more likely in spam."
+  },
+  {
+   "q": "Where should you choose alpha or stop_words for the filter?",
+   "options": [
+    "On the training messages",
+    "On the test messages",
+    "On validation messages, then test once"
+   ],
+   "answer": 2,
+   "explain": "Settings are chosen on validation messages; the test messages give one honest score at the end."
+  }
+ ]
+}

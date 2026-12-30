@@ -1,0 +1,569 @@
+{
+ "id": "ml-4-1",
+ "course": "ml",
+ "chapter": 4,
+ "n": 1,
+ "title": "Why regularise",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why big weights on few rows overfit, measures weight size (L2, L1), adds a penalty lam * sum(w ** 2) to the cost, trains it by gradient descent and chooses lam on validation rows.",
+ "words": [
+  {
+   "te": "క్రమబద్ధీకరణ",
+   "en": "regularisation",
+   "meaning": "Adding a penalty for big weights to the cost so the model stays simple and works on new rows."
+  },
+  {
+   "te": "జరిమానా",
+   "en": "penalty",
+   "meaning": "The extra part of the cost that grows with the size of the weights."
+  },
+  {
+   "te": "జరిమానా బలం",
+   "en": "lambda (alpha)",
+   "meaning": "The number that sets how much big weights cost; 0 switches the penalty off."
+  },
+  {
+   "te": "బరువుల కుదింపు",
+   "en": "shrinkage",
+   "meaning": "The penalty pulling every weight towards 0."
+  },
+  {
+   "te": "వర్గాల మొత్తం",
+   "en": "L2 size",
+   "meaning": "The sum of the squared weights."
+  },
+  {
+   "te": "పరమ విలువల మొత్తం",
+   "en": "L1 size",
+   "meaning": "The sum of the absolute values of the weights."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A curve that learned the noise",
+   "text": "Eight flats in Lake View, four more kept back as test flats. A straight line (degree 1) and a degree 6 curve (3.5) are fitted on the eight. The curve passes closer to the training flats, so its train MSE is lower, but on the test flats it is much worse: it learned the noise. Look at the last number, the size of its weights (sum of their absolute values): over a hundred thousand, against about 25 for the line. Huge weights that cancel each other are the fingerprint of overfitting.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import PolynomialFeatures, StandardScaler",
+    "",
+    "# eight training flats and four test flats: area in 1000 sqft, price in lakh",
+    "x_tr = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+    "y_tr = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+    "x_te = np.array([0.68, 1.00, 1.40, 1.80])",
+    "y_te = np.array([40, 57, 80, 101])",
+    "for d in [1, 6]:",
+    "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)),",
+    "                  (\"scale\", StandardScaler()), (\"lin\", LinearRegression())])",
+    "    m.fit(x_tr.reshape(-1, 1), y_tr)",
+    "    tr = np.mean((m.predict(x_tr.reshape(-1, 1)) - y_tr) ** 2)",
+    "    te = np.mean((m.predict(x_te.reshape(-1, 1)) - y_te) ** 2)",
+    "    size = np.sum(np.abs(m.named_steps[\"lin\"].coef_))",
+    "    print(\"degree\", d, \"train\", round(tr, 1), \"test\", round(te, 1), \"weights\", round(size, 1))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "degree 1 train 7.4 test 0.5 weights 24.7",
+    "degree 6 train 3.8 test 11.5 weights 125930.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures, StandardScaler",
+        "",
+        "# eight training flats and four test flats: area in 1000 sqft, price in lakh",
+        "x_tr = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+        "y_tr = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+        "x_te = np.array([0.68, 1.00, 1.40, 1.80])",
+        "y_te = np.array([40, 57, 80, 101])",
+        "for d in [1, 6]:",
+        "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=d, include_bias=False)),",
+        "                  (\"scale\", StandardScaler()), (\"lin\", LinearRegression())])",
+        "    m.fit(x_tr.reshape(-1, 1), y_tr)",
+        "    tr = np.mean((m.predict(x_tr.reshape(-1, 1)) - y_tr) ** 2)",
+        "    te = np.mean((m.predict(x_te.reshape(-1, 1)) - y_te) ** 2)",
+        "    size = np.sum(np.abs(m.named_steps[\"lin\"].coef_))",
+        "    print(\"degree\", d, \"train\", round(tr, 1), \"test\", round(te, 1), \"weights\", round(size, 1))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "degree 1 train 7.4 test 0.5 weights 24.7",
+        "degree 6 train 3.8 test 11.5 weights 125930.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why it is needed: measure the weights",
+   "text": "క్రమబద్ధీకరణ (regularisation) means: do not let the weights grow without a reason. First we need one number for how big they are. Line by line: the L2 size adds up the squared weights, the L1 size adds up their absolute values. The wild weights give a giant size, the calm ones a small one. The intercept b is never counted: it only lifts the whole line. Used in credit scoring for a lending app, where steady weights matter to explain decisions.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "calm = np.array([24.0, 2.5, -1.5])",
+    "wild = np.array([310.0, -540.0, 260.0])",
+    "for name, w in [(\"calm\", calm), (\"wild\", wild)]:",
+    "    l2 = np.sum(w ** 2)",
+    "    l1 = np.sum(np.abs(w))",
+    "    print(name, \"L2 size\", round(l2, 1), \"L1 size\", round(l1, 1))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "calm L2 size 584.5 L1 size 28.0",
+    "wild L2 size 455300.0 L1 size 1110.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "calm = np.array([24.0, 2.5, -1.5])",
+        "wild = np.array([310.0, -540.0, 260.0])",
+        "for name, w in [(\"calm\", calm), (\"wild\", wild)]:",
+        "    l2 = np.sum(w ** 2)",
+        "    l1 = np.sum(np.abs(w))",
+        "    print(name, \"L2 size\", round(l2, 1), \"L1 size\", round(l1, 1))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "calm L2 size 584.5 L1 size 28.0",
+        "wild L2 size 455300.0 L1 size 1110.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "How it works: add a penalty to the cost",
+   "text": "The cost gets a జరిమానా (penalty): the MSE of 3.2 plus lam times the squared weight: cost = mean((w * x - y) ** 2) + lam * w ** 2. జరిమానా బలం (lambda, written lam) sets how much a big weight costs. The program tries every w from 0 to 90 for a line through zero and keeps the cheapest. With lam = 0 the best w is the plain least squares one; as lam grows the best w moves towards 0. That pull is బరువుల కుదింపు (shrinkage).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+    "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+    "ws = np.arange(0, 90.5, 0.5)",
+    "for lam in [0, 1, 5]:",
+    "    costs = [np.mean((w * x - y) ** 2) + lam * w ** 2 for w in ws]",
+    "    best = ws[np.argmin(costs)]",
+    "    print(\"lam\", lam, \"best w\", best, \"MSE\", round(np.mean((best * x - y) ** 2), 1))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "lam 0 best w 56.5 MSE 7.5",
+    "lam 1 best w 35.5 MSE 758.5",
+    "lam 5 best w 14.5 MSE 3006.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+        "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+        "ws = np.arange(0, 90.5, 0.5)",
+        "for lam in [0, 1, 5]:",
+        "    costs = [np.mean((w * x - y) ** 2) + lam * w ** 2 for w in ws]",
+        "    best = ws[np.argmin(costs)]",
+        "    print(\"lam\", lam, \"best w\", best, \"MSE\", round(np.mean((best * x - y) ** 2), 1))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lam 0 best w 56.5 MSE 7.5",
+        "lam 1 best w 35.5 MSE 758.5",
+        "lam 5 best w 14.5 MSE 3006.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Weight decay: guess what lam does",
+   "text": "Gradient descent (3.3) on the penalised cost needs one change: lam * w ** 2 has the gradient 2 * lam * w, so dw gets + 2 * lam * w. Every step pulls w a little towards 0 (weight decay). db stays as before, because b is not penalised. The program trains with lam = 0 and lam = 2. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+    "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+    "for lam in [0, 2]:",
+    "    w, b = 0.0, 0.0",
+    "    for step in range(3000):",
+    "        error = w * x + b - y",
+    "        w = w - 0.1 * (2 * np.mean(error * x) + 2 * lam * w)",
+    "        b = b - 0.1 * 2 * np.mean(error)",
+    "    mse = np.mean((w * x + b - y) ** 2)",
+    "    print(\"lam\", lam, \"w\", round(w, 2), \"b\", round(b, 2), \"train MSE\", round(mse, 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "lam 0 w 55.81 b 1.01 train MSE 7.42",
+    "lam 2 w 4.99 b 63.27 train MSE 514.36"
+   ],
+   "guess": {
+    "question": "With lam = 2 instead of 0, what happens to w and to the train MSE?",
+    "options": [
+     "w gets smaller and the train MSE goes up",
+     "w gets bigger and the train MSE goes down",
+     "Both stay the same: b soaks up the penalty"
+    ],
+    "answer": 0,
+    "explain": "The penalty pulls w towards 0, so the line is flatter and fits the training flats a little worse (b rises to keep it in the middle). Regularisation always costs some training fit; it pays off on new data."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+        "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+        "for lam in [0, 2]:",
+        "    w, b = 0.0, 0.0",
+        "    for step in range(3000):",
+        "        error = w * x + b - y",
+        "        w = w - 0.1 * (2 * np.mean(error * x) + 2 * lam * w)",
+        "        b = b - 0.1 * 2 * np.mean(error)",
+        "    mse = np.mean((w * x + b - y) ** 2)",
+        "    print(\"lam\", lam, \"w\", round(w, 2), \"b\", round(b, 2), \"train MSE\", round(mse, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+        "y = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+        "for lam in [0, 2]:",
+        "    w, b = 0.0, 0.0",
+        "    for step in range(3000):",
+        "        error = w * x + b - y",
+        "        w = w - 0.1 * (2 * np.mean(error * x) + 2 * lam * w)",
+        "        b = b - 0.1 * 2 * np.mean(error)",
+        "    mse = np.mean((w * x + b - y) ** 2)",
+        "    print(\"lam\", lam, \"w\", round(w, 2), \"b\", round(b, 2), \"train MSE\", round(mse, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lam 0 w 55.81 b 1.01 train MSE 7.42",
+        "lam 2 w 4.99 b 63.27 train MSE 514.36"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: many features at once",
+   "text": "Real models have many weights. Line by line: X is a table of standardised columns, X @ w gives every row's weighted sum at once, and X.T @ error / n gives mean(error * column) for every column at once. The penalty adds 2 * lam * w to all weights together. With 8 rows and 6 power columns, plain least squares overfits (test MSE above 11); this penalised descent with lam = 0.01 keeps the test MSE near 1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.preprocessing import PolynomialFeatures, StandardScaler",
+    "",
+    "# eight training flats and four test flats: area in 1000 sqft, price in lakh",
+    "x_tr = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+    "y_tr = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+    "x_te = np.array([0.68, 1.00, 1.40, 1.80])",
+    "y_te = np.array([40, 57, 80, 101])",
+    "poly, sc = PolynomialFeatures(degree=6, include_bias=False), StandardScaler()",
+    "X_tr = sc.fit_transform(poly.fit_transform(x_tr.reshape(-1, 1)))",
+    "X_te = sc.transform(poly.transform(x_te.reshape(-1, 1)))",
+    "w, b, lam = np.zeros(6), 0.0, 0.01",
+    "for step in range(20000):",
+    "    error = X_tr @ w + b - y_tr",
+    "    w = w - 0.05 * (2 * X_tr.T @ error / len(y_tr) + 2 * lam * w)",
+    "    b = b - 0.05 * 2 * np.mean(error)",
+    "print(\"weights\", np.round(w, 1))",
+    "print(\"train MSE\", round(np.mean((X_tr @ w + b - y_tr) ** 2), 2))",
+    "print(\"test MSE\", round(np.mean((X_te @ w + b - y_te) ** 2), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "weights [16.9  7.4  1.8 -0.7 -0.9  0.2]",
+    "train MSE 7.86",
+    "test MSE 1.34"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.preprocessing import PolynomialFeatures, StandardScaler",
+        "",
+        "# eight training flats and four test flats: area in 1000 sqft, price in lakh",
+        "x_tr = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+        "y_tr = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+        "x_te = np.array([0.68, 1.00, 1.40, 1.80])",
+        "y_te = np.array([40, 57, 80, 101])",
+        "poly, sc = PolynomialFeatures(degree=6, include_bias=False), StandardScaler()",
+        "X_tr = sc.fit_transform(poly.fit_transform(x_tr.reshape(-1, 1)))",
+        "X_te = sc.transform(poly.transform(x_te.reshape(-1, 1)))",
+        "w, b, lam = np.zeros(6), 0.0, 0.01",
+        "for step in range(20000):",
+        "    error = X_tr @ w + b - y_tr",
+        "    w = w - 0.05 * (2 * X_tr.T @ error / len(y_tr) + 2 * lam * w)",
+        "    b = b - 0.05 * 2 * np.mean(error)",
+        "print(\"weights\", np.round(w, 1))",
+        "print(\"train MSE\", round(np.mean((X_tr @ w + b - y_tr) ** 2), 2))",
+        "print(\"test MSE\", round(np.mean((X_te @ w + b - y_te) ** 2), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights [16.9  7.4  1.8 -0.7 -0.9  0.2]",
+        "train MSE 7.86",
+        "test MSE 1.34"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: penalising raw units",
+   "text": "Meena penalises a flat model whose features are in their own units. The area weight is per square foot, so it is tiny (about 0.05) and its square is almost nothing: the penalty would barely touch area and would squeeze bedrooms and age instead. The unit decides who is punished, not the data. The fix: standardise the features first (StandardScaler, 2.5), then every weight is per standard deviation and the penalty is fair.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LinearRegression",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+    "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+    "})",
+    "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+    "raw = LinearRegression().fit(X, y).coef_",
+    "scaled = LinearRegression().fit(StandardScaler().fit_transform(X), y).coef_",
+    "for col, r, s in zip(X.columns, raw, scaled):",
+    "    print(col, \"raw w^2\", round(r ** 2, 4), \"scaled w^2\", round(s ** 2, 1))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "area_sqft raw w^2 0.0028 scaled w^2 323.4",
+    "bedrooms raw w^2 3.8742 scaled w^2 2.5",
+    "age_years raw w^2 0.4236 scaled w^2 14.9"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LinearRegression",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10],",
+        "    \"price_lakh\": [32, 50, 50, 62, 60, 72, 82, 80, 95, 101],",
+        "})",
+        "X, y = flats.drop(columns=\"price_lakh\"), flats[\"price_lakh\"]",
+        "raw = LinearRegression().fit(X, y).coef_",
+        "scaled = LinearRegression().fit(StandardScaler().fit_transform(X), y).coef_",
+        "for col, r, s in zip(X.columns, raw, scaled):",
+        "    print(col, \"raw w^2\", round(r ** 2, 4), \"scaled w^2\", round(s ** 2, 1))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "area_sqft raw w^2 0.0028 scaled w^2 323.4",
+        "bedrooms raw w^2 3.8742 scaled w^2 2.5",
+        "age_years raw w^2 0.4236 scaled w^2 14.9"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Regularisation",
+   "text": "Regularisation: add a penalty for big weights to the cost, so training trades a little training fit for smaller, steadier weights that work better on new rows. Penalty on the squared weights (L2): Ridge, 4.2. On their absolute values (L1): Lasso, 4.3. Both: Elastic Net, 4.4. Scale first, never penalise b, choose lam on validation rows. scikit-learn calls lam alpha; here Ridge(alpha=0.1) tames the degree 6 curve in one fit.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression, Ridge",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import PolynomialFeatures, StandardScaler",
+    "",
+    "# eight training flats and four test flats: area in 1000 sqft, price in lakh",
+    "x_tr = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+    "y_tr = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+    "x_te = np.array([0.68, 1.00, 1.40, 1.80])",
+    "y_te = np.array([40, 57, 80, 101])",
+    "for name, model in [(\"plain\", LinearRegression()), (\"Ridge\", Ridge(alpha=0.1))]:",
+    "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=6, include_bias=False)),",
+    "                  (\"scale\", StandardScaler()), (\"model\", model)])",
+    "    m.fit(x_tr.reshape(-1, 1), y_tr)",
+    "    te = np.mean((m.predict(x_te.reshape(-1, 1)) - y_te) ** 2)",
+    "    print(name, \"test MSE\", round(te, 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "plain test MSE 11.5",
+    "Ridge test MSE 1.49"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression, Ridge",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import PolynomialFeatures, StandardScaler",
+        "",
+        "# eight training flats and four test flats: area in 1000 sqft, price in lakh",
+        "x_tr = np.array([0.60, 0.75, 0.90, 1.10, 1.30, 1.50, 1.70, 1.95])",
+        "y_tr = np.array([33, 46, 50, 64, 70, 88, 92, 112])",
+        "x_te = np.array([0.68, 1.00, 1.40, 1.80])",
+        "y_te = np.array([40, 57, 80, 101])",
+        "for name, model in [(\"plain\", LinearRegression()), (\"Ridge\", Ridge(alpha=0.1))]:",
+        "    m = Pipeline([(\"poly\", PolynomialFeatures(degree=6, include_bias=False)),",
+        "                  (\"scale\", StandardScaler()), (\"model\", model)])",
+        "    m.fit(x_tr.reshape(-1, 1), y_tr)",
+        "    te = np.mean((m.predict(x_te.reshape(-1, 1)) - y_te) ** 2)",
+        "    print(name, \"test MSE\", round(te, 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plain test MSE 11.5",
+        "Ridge test MSE 1.49"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Many features or high powers on few rows let the weights grow huge and chase noise: overfitting.",
+  "Weight size: L2 = sum of squared weights, L1 = sum of absolute weights; the intercept is not counted.",
+  "Penalised cost = MSE + lam * sum(w ** 2); lam = 0 is plain regression, bigger lam shrinks the weights.",
+  "In gradient descent the penalty adds 2 * lam * w to dw (weight decay); db is unchanged.",
+  "Standardise the features first and choose lam on validation rows, never on the test rows."
+ ],
+ "recap": [
+  "Regularisation charges the model for big weights, trading a little training fit for better results on new rows.",
+  "Scale first, leave b alone, and tune the penalty strength on validation rows.",
+  "Ridge (L2), Lasso (L1) and Elastic Net (both) are the next three lessons."
+ ]
+}

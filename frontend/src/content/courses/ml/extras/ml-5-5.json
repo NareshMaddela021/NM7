@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-5-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Imbalanced: one class is rare. First look at the shares: y.mean() for a 0/1 label.",
+   "The lazy model (always the common class) has accuracy = the common share and catches no one.",
+   "Report caught (predicted 1 and really 1) and false alarms (predicted 1, really 0) next to accuracy.",
+   "Split with stratify=y. Fix with class_weight=\"balanced\" or a lower threshold on predict_proba.",
+   "Balanced weight of a class = rows / (number of classes x rows in that class)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nfraud = np.array([0, 0, 0, 1, 0, 0, 0, 0, 0, 0])\nprint(\"rare share:\", fraud.mean())\nprint(\"lazy accuracy:\", np.mean(fraud == 0))\n",
+    "note": "The share of the rare class, and the accuracy of always predicting the common one."
+   },
+   {
+    "code": "guess = np.array([0, 0, 1, 1, 0, 0, 0, 1, 0, 0]) == 1\nreal = fraud == 1\nprint(\"caught:\", (guess & real).sum(), \"false alarms:\", (guess & ~real).sum())\n",
+    "note": "Make True/False masks first; then & and ~ count catches and false alarms."
+   },
+   {
+    "code": "from sklearn.linear_model import LogisticRegression\n\nclf = LogisticRegression(class_weight=\"balanced\")\n# or class_weight={0: 0.6, 1: 3.0}\n",
+    "note": "Weights multiply each row's loss, so the rare class counts more."
+   },
+   {
+    "code": "risk = np.array([0.05, 0.62, 0.28, 0.33, 0.11])\nprint((risk >= 0.25).astype(int))\n",
+    "note": "A lower threshold flags more rows: compare predict_proba's column 1 with your own number."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Calling a model good because its accuracy is 92 percent on data with 92 percent of one class.",
+    "fix": "Compare with the lazy model and count the rare class caught."
+   },
+   {
+    "mistake": "A plain split on rare data, so the test part has almost no positives.",
+    "fix": "Use stratify=y and a test part big enough to hold several of the rare class."
+   },
+   {
+    "mistake": "Using ~ on a 0/1 number column.",
+    "fix": "Turn it into a True/False mask first (col == 1), then ~ flips it."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In a UPI dataset 2 payments in 1,000 are fraud. A model that marks every payment as fine has what accuracy?",
+   "options": [
+    "2 percent",
+    "50 percent",
+    "99.8 percent",
+    "100 percent"
+   ],
+   "answer": 2,
+   "explain": "It is right on the 998 fine payments: 998 / 1000 = 99.8 percent, while catching no fraud. High accuracy, useless model."
+  },
+  {
+   "q": "300 borrowers, 30 defaulted. What weight does class_weight=\"balanced\" give the defaulters?",
+   "options": [
+    "5.0",
+    "0.1",
+    "10.0",
+    "0.56"
+   ],
+   "answer": 0,
+   "explain": "rows / (2 x rows in class) = 300 / (2 x 30) = 5.0. The payers get 300 / (2 x 270), about 0.56."
+  },
+  {
+   "q": "After switching to class_weight=\"balanced\", what usually happens?",
+   "options": [
+    "Accuracy goes up and fewer defaulters are caught",
+    "More defaulters are caught, and there are more false alarms",
+    "Nothing changes; weights only matter for regression"
+   ],
+   "answer": 1,
+   "explain": "The rare class counts more in the cost, so the model flags more rows: more catches, more payers flagged by mistake."
+  },
+  {
+   "q": "Your plain model gives most defaulters probabilities between 0.2 and 0.4. Without retraining, how can you catch more of them?",
+   "options": [
+    "Raise the threshold to 0.7",
+    "Use predict instead of predict_proba",
+    "Drop the defaulters from the test rows",
+    "Lower the threshold, say to 0.2"
+   ],
+   "answer": 3,
+   "explain": "Flag p >= 0.2 instead of p >= 0.5. The model stays the same; only the decision changes."
+  },
+  {
+   "q": "Why use stratify=y when splitting churn data where 8 percent of customers churn?",
+   "options": [
+    "So the test part has about 8 percent churners, not 0 or 20 by chance",
+    "So the model trains faster",
+    "So the classes become 50-50"
+   ],
+   "answer": 0,
+   "explain": "stratify keeps each class's share the same in both parts. It does not balance the classes."
+  }
+ ]
+}

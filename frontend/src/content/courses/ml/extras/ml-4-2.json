@@ -1,0 +1,95 @@
+{
+ "lesson": "ml-4-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Ridge: sum of squared errors + alpha * sum(w ** 2). alpha = 0 is plain least squares.",
+   "Bigger alpha shrinks all weights smoothly; none reach exactly 0; the intercept is free.",
+   "Scale first: Pipeline([(\"scale\", StandardScaler()), (\"ridge\", Ridge(alpha=...))]).",
+   "Choose alpha on validation rows from a range like 0.01, 0.1, 1, 10, 100.",
+   "Good for near-copy features and for keeping flexible models (powers, many columns) calm."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.linear_model import Ridge\n\nreg = Ridge(alpha=3.0)\n# reg.fit(table, target); reg.coef_, reg.intercept_, reg.predict(new_table)\n",
+    "note": "Ridge has the same fit, predict, coef_ and intercept_ as LinearRegression, plus alpha."
+   },
+   {
+    "code": "from sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nrent_model = Pipeline([(\"scale\", StandardScaler()), (\"reg\", Ridge(alpha=3.0))])\n# rent_model.named_steps[\"reg\"].coef_ after fitting\n",
+    "note": "Scale inside the Pipeline so new rows are scaled with the training mean and spread."
+   },
+   {
+    "code": "# the same cost as 4.1's MSE + lam * sum(w ** 2) when\nlam = 3.0 / 50      # alpha / number of rows\n",
+    "note": "scikit-learn's alpha goes with the sum of squared errors; divide by the rows to get lam."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Ridge on raw columns in different units.",
+    "fix": "Put StandardScaler before Ridge in a Pipeline."
+   },
+   {
+    "mistake": "Choosing alpha by the training or test score.",
+    "fix": "Tune on validation rows; the training score always prefers the smallest alpha."
+   },
+   {
+    "mistake": "Expecting Ridge to drop features.",
+    "fix": "Ridge only shrinks. For weights of exactly 0 use Lasso (4.3)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does Ridge add to the sum of squared errors?",
+   "options": [
+    "alpha * sum of absolute weights",
+    "alpha * sum of squared weights",
+    "alpha * the intercept",
+    "Nothing; it only scales the data"
+   ],
+   "answer": 1,
+   "explain": "Ridge is the L2 penalty: alpha times the sum of squared weights. The absolute values are Lasso's."
+  },
+  {
+   "q": "As alpha grows very large, what does a Ridge flat price model predict?",
+   "options": [
+    "0 for every flat",
+    "Exactly what LinearRegression predicts",
+    "About the mean training price for every flat"
+   ],
+   "answer": 2,
+   "explain": "The weights shrink towards 0, but the intercept is not penalised, so predictions approach the mean price."
+  },
+  {
+   "q": "Ridge(alpha=20) is fitted on 40 rows. Which lam in the 4.1 cost MSE + lam * sum(w ** 2) gives the same model?",
+   "options": [
+    "0.5",
+    "20",
+    "800",
+    "2"
+   ],
+   "answer": 0,
+   "explain": "Ridge uses the sum of squared errors; dividing by n = 40 gives the MSE, so lam = alpha / n = 20 / 40 = 0.5."
+  },
+  {
+   "q": "Area in sqft and area in square metres are both in X. What does Ridge do with them?",
+   "options": [
+    "Drops one of them",
+    "Shares the effect between them with moderate weights",
+    "Gives one a huge positive and the other a huge negative weight"
+   ],
+   "answer": 1,
+   "explain": "The penalty makes two moderate weights cheaper than a huge pair that cancels, so Ridge shares the effect. Plain regression can blow up instead."
+  },
+  {
+   "q": "How should alpha be chosen?",
+   "options": [
+    "Always 1, the default",
+    "The value with the lowest training MSE",
+    "The value with the lowest test MSE",
+    "The value with the lowest validation MSE"
+   ],
+   "answer": 3,
+   "explain": "Validation rows (or cross-validation, 11.1) choose alpha. The training MSE always prefers the smallest alpha, and the test rows must stay unseen."
+  }
+ ]
+}

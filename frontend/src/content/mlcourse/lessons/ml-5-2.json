@@ -1,0 +1,1124 @@
+{
+ "lesson": "ml-5-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Applicants as dots by credit score and loan size; a straight boundary line splits the default side from the safe side, and sliding the threshold moves it."
+  },
+  "example": "Meena's lending app flags an applicant when the chance of default is at least 0.3, not 0.5, because one bad loan costs far more than one extra phone check.",
+  "name": "Decision boundary and threshold",
+  "definition": "The boundary is where the model's line z is 0 (probability 0.5); the threshold is the probability at or above which we say class 1, chosen from costs.",
+  "usedIn": "Loan approval cut-offs, UPI fraud alerts, telecom retention offers, hospital screening tests and spam folders, each with its own threshold."
+ },
+ "questions": [
+  {
+   "id": "ml-5-2-q1",
+   "display": "5.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Where is the boundary?",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nFit LogisticRegression() on X = loans[[\"credit_score\"]] and y = defaulted (all rows). The decision boundary is where z = w * credit_score + b is 0 (probability 0.5), so it sits at credit_score = -b / w (w = coef_[0][0], b = intercept_[0]).\nPrint two lines: boundary: <the boundary score, exactly 1 decimal> and default side: <how many applicants the model predicts as 1>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,4.5,17.0,829,12,0\n40,8.0,22.5,813,0,1\n26,18.7,13.4,597,5,1\n39,16.9,1.5,627,6,1\n22,19.7,20.6,649,1,1\n49,6.4,19.6,728,16,1\n53,12.7,22.5,787,1,0\n30,17.9,12.6,674,0,1\n47,11.0,2.7,833,11,0\n32,20.4,22.7,600,8,1\n23,4.1,18.9,632,2,1\n40,3.5,19.5,594,19,1\n58,11.8,9.6,812,21,0\n39,17.1,24.0,709,3,1\n28,24.4,3.2,625,7,1\n27,19.7,11.9,738,6,0\n32,11.1,5.1,775,11,0\n56,22.0,7.2,577,17,1\n55,3.8,15.3,707,19,1\n52,8.6,18.4,712,11,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "boundary: 744.7\ndefault side: 14",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,4.5,17.0,829,12,0\n40,8.0,22.5,813,0,1\n26,18.7,13.4,597,5,1\n39,16.9,1.5,627,6,1\n22,19.7,20.6,649,1,1\n49,6.4,19.6,728,16,1\n53,12.7,22.5,787,1,0\n30,17.9,12.6,674,0,1\n47,11.0,2.7,833,11,0\n32,20.4,22.7,600,8,1\n23,4.1,18.9,632,2,1\n40,3.5,19.5,594,19,1\n58,11.8,9.6,812,21,0\n39,17.1,24.0,709,3,1\n28,24.4,3.2,625,7,1\n27,19.7,11.9,738,6,0\n32,11.1,5.1,775,11,0\n56,22.0,7.2,577,17,1\n55,3.8,15.3,707,19,1\n52,8.6,18.4,712,11,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "boundary: 702.2\ndefault side: 14",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n33,12.8,22.0,690,3,0\n44,3.7,8.1,678,10,1\n34,23.8,21.5,660,3,1\n54,19.9,4.9,694,13,1\n52,7.9,17.9,747,24,0\n55,4.2,4.9,625,11,1\n33,16.7,23.8,763,12,0\n54,12.9,10.6,690,10,0\n42,19.2,23.3,772,11,0\n42,3.8,3.0,720,11,1\n28,14.0,20.3,660,7,1\n42,18.3,22.8,775,21,0\n55,22.7,15.5,569,2,1\n26,11.2,14.0,606,5,1\n30,10.7,16.5,639,4,1\n42,9.4,24.0,779,19,0\n51,5.0,17.7,783,6,1\n24,17.1,10.2,673,2,0\n38,9.9,2.7,718,17,0\n25,20.3,7.3,605,4,1\n30,6.1,3.0,707,9,0\n37,9.3,19.0,838,16,0\n50,23.5,4.0,579,2,1\n30,7.3,13.9,689,9,1\n35,3.2,1.3,769,4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "boundary: 713.9\ndefault side: 17",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,16.4,21.6,804,12,0\n48,16.4,19.6,789,13,0\n33,9.6,2.4,709,12,0\n33,8.6,9.3,571,8,1\n44,18.9,23.5,680,19,1\n43,16.9,22.0,683,6,1\n37,13.6,23.9,698,16,1\n44,10.1,7.6,707,5,0\n47,13.1,7.1,690,17,0\n30,9.2,3.7,585,9,1\n48,18.7,6.0,799,4,0\n55,15.5,14.4,836,16,0\n26,14.1,12.1,563,5,0\n47,23.1,9.8,810,9,0\n46,3.9,24.1,616,8,1\n34,7.4,5.2,648,13,0\n49,17.7,3.6,736,16,0\n47,4.8,7.5,609,15,1\n30,24.2,7.7,746,5,1\n53,10.3,11.5,742,8,1\n54,9.1,1.8,579,12,1\n39,13.2,5.3,832,5,0\n58,11.2,1.3,575,0,1\n39,6.8,21.1,766,18,1\n33,13.9,15.9,744,12,1\n28,4.6,15.9,808,6,0\n46,6.5,7.6,741,20,1\n23,15.8,5.3,620,2,1\n58,18.5,10.8,600,0,0\n51,6.7,20.2,688,13,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "boundary: 708.5\ndefault side: 14",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,20.0,21.9,794,10,0\n48,11.0,13.9,592,23,1\n32,14.9,1.1,693,5,1\n25,19.6,19.3,808,4,0\n22,13.4,17.2,778,1,1\n23,7.0,8.7,605,2,1\n23,4.4,18.6,829,2,0\n43,24.6,16.7,798,14,0\n31,10.0,25.0,612,1,1\n25,19.1,5.4,608,3,1\n39,5.4,13.1,612,3,1\n30,19.6,19.5,828,9,0\n34,12.4,18.6,751,4,0\n48,15.7,16.3,661,1,1\n22,15.5,6.5,627,1,1\n49,19.1,13.1,792,14,0\n56,3.3,23.8,582,9,1\n41,24.5,12.3,621,2,1\n25,8.2,10.4,596,4,1\n41,6.5,1.4,669,17,0\n50,19.5,21.5,653,22,0\n29,19.3,16.6,644,4,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "boundary: 672.2\ndefault side: 11",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n30,20.9,15.2,716,7,0\n51,9.7,3.7,826,15,0\n41,24.7,11.1,662,15,1\n23,7.4,25.0,792,2,0\n56,8.0,12.5,820,7,0\n54,17.6,9.7,605,19,1\n51,11.9,2.9,849,2,0\n39,14.0,4.2,786,18,0\n48,24.4,8.9,679,6,0\n42,23.4,9.1,672,20,1\n57,5.2,18.5,650,20,1\n57,12.4,15.5,668,19,0\n54,4.4,15.7,849,4,0\n30,15.0,23.1,731,9,1\n37,9.5,14.7,748,16,0\n42,7.4,1.0,791,8,0\n25,22.4,5.8,634,4,1\n42,22.8,15.8,783,17,0\n57,17.9,18.5,608,12,0\n57,6.7,8.1,594,17,1\n26,21.7,21.6,577,5,1\n32,18.0,3.3,806,4,0\n33,3.7,12.5,784,12,0\n28,11.3,18.2,694,5,0\n55,6.5,18.9,733,5,0\n44,16.5,18.1,638,3,1\n46,20.4,21.1,710,16,0\n58,3.6,23.9,622,23,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "boundary: 659.0\ndefault side: 7",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,15.1,2.1,820,6,0\n52,6.6,2.7,676,0,0\n32,16.1,14.5,765,0,0\n50,18.3,12.1,568,2,1\n58,11.7,5.7,574,5,1\n43,15.0,19.4,832,22,0\n40,4.2,17.4,753,19,1\n23,18.2,7.3,705,2,0\n46,19.7,19.9,838,16,0\n26,7.7,9.6,651,5,1\n44,15.9,11.1,684,23,0\n37,18.6,20.8,670,2,0\n56,16.1,20.7,698,4,0\n34,11.7,9.1,745,13,0\n50,18.9,8.2,808,23,0\n33,21.2,22.8,682,12,1\n22,16.6,10.5,583,1,0\n24,23.6,22.8,680,3,0\n38,17.4,20.7,763,10,0\n35,6.1,9.6,708,14,1\n46,6.0,14.0,642,1,1\n46,14.2,16.2,761,21,0\n33,24.1,21.5,793,6,0\n23,6.3,5.3,742,2,0\n50,10.5,24.3,602,4,1\n58,5.8,16.6,588,3,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "w is negative (higher scores default less), so every score below the boundary has z above 0 and is predicted to default: boundary: 744.7, default side: 14."
+    },
+    {
+     "test": 1,
+     "why": "w is negative (higher scores default less), so every score below the boundary has z above 0 and is predicted to default: boundary: 702.2, default side: 14."
+    },
+    {
+     "test": 2,
+     "why": "w is negative (higher scores default less), so every score below the boundary has z above 0 and is predicted to default: boundary: 713.9, default side: 17."
+    }
+   ],
+   "hints": {
+    "idea": "The boundary is the place where the model cannot decide: z = 0 and the probability is 0.5. With one feature it is a single score.",
+    "approach": "Solve w * x + b = 0 for x: x = -b / w. model.predict(X) gives 1 for every applicant on the default side.",
+    "outline": "w = model.coef_[0][0]; b = model.intercept_[0]; print(f\"boundary: {-b / w:.1f}\"); print the sum of model.predict(X)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv; X = loans[[\"credit_score\"]], y = defaulted.",
+     "Fit LogisticRegression.",
+     "Read w and b and work out -b / w.",
+     "Count the predicted 1s with model.predict(X).sum().",
+     "Print both lines."
+    ],
+    "why": "A loan policy is easier to explain as a cut-off score than as a formula: below about 690, we expect a default. O(n) to predict."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\"]]\ny = loans[\"defaulted\"]\nmodel = LogisticRegression().fit(X, y)\nw = model.coef_[0][0]\nb = model.intercept_[0]\nprint(f\"boundary: {-b / w:.1f}\")\nprint(f\"default side: {int(model.predict(X).sum())}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\"]]\ny = loans[\"defaulted\"]\nmodel = LogisticRegression().fit(X, y)\n# the boundary score and the number predicted to default\n"
+   },
+   "mistake": {
+    "text": "Writing b / w instead of -b / w.",
+    "why": "w * x + b = 0 gives x = -b / w. Without the minus the boundary lands at a negative score."
+   }
+  },
+  {
+   "id": "ml-5-2-q2",
+   "display": "5.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Lower the threshold",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nFit a Pipeline of StandardScaler() and LogisticRegression() on X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = defaulted (all rows). Take every applicant's probability of default (predict_proba, column 1). An applicant is flagged when the probability is at least the threshold.\nPrint two lines: flagged at 0.5: <count> and flagged at 0.3: <count>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n31,20.6,17.3,680,3,1\n32,21.6,9.2,813,9,0\n58,6.9,12.9,764,24,0\n40,11.5,10.8,608,19,0\n57,9.4,6.6,828,16,0\n28,9.2,8.9,693,5,0\n57,19.7,10.6,790,0,0\n54,14.5,15.8,741,2,0\n55,19.9,11.2,840,11,0\n50,11.3,15.3,731,18,0\n54,14.1,4.2,704,3,0\n23,18.1,18.5,847,2,0\n51,22.0,17.9,561,1,1\n55,11.0,10.1,805,23,0\n44,3.7,11.2,667,17,1\n52,11.2,10.2,753,9,0\n38,9.9,14.1,680,3,1\n26,21.0,8.3,560,5,1\n23,14.9,10.7,810,2,0\n22,18.2,19.7,741,1,1\n32,18.7,4.6,796,3,0\n48,21.6,17.6,674,14,1\n25,3.0,17.2,762,4,1\n58,9.3,19.5,727,11,0\n27,19.2,6.5,768,6,0\n45,14.1,24.1,844,17,0\n45,14.3,7.2,638,7,0\n32,9.9,13.6,752,11,1\n44,8.6,6.2,575,13,1\n31,8.2,15.6,622,10,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "flagged at 0.5: 11\nflagged at 0.3: 15",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n31,20.6,17.3,680,3,1\n32,21.6,9.2,813,9,0\n58,6.9,12.9,764,24,0\n40,11.5,10.8,608,19,0\n57,9.4,6.6,828,16,0\n28,9.2,8.9,693,5,0\n57,19.7,10.6,790,0,0\n54,14.5,15.8,741,2,0\n55,19.9,11.2,840,11,0\n50,11.3,15.3,731,18,0\n54,14.1,4.2,704,3,0\n23,18.1,18.5,847,2,0\n51,22.0,17.9,561,1,1\n55,11.0,10.1,805,23,0\n44,3.7,11.2,667,17,1\n52,11.2,10.2,753,9,0\n38,9.9,14.1,680,3,1\n26,21.0,8.3,560,5,1\n23,14.9,10.7,810,2,0\n22,18.2,19.7,741,1,1\n32,18.7,4.6,796,3,0\n48,21.6,17.6,674,14,1\n25,3.0,17.2,762,4,1\n58,9.3,19.5,727,11,0\n27,19.2,6.5,768,6,0\n45,14.1,24.1,844,17,0\n45,14.3,7.2,638,7,0\n32,9.9,13.6,752,11,1\n44,8.6,6.2,575,13,1\n31,8.2,15.6,622,10,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flagged at 0.5: 18\nflagged at 0.3: 23",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n26,13.6,11.1,644,5,1\n51,8.2,1.3,653,7,1\n30,5.0,21.9,644,2,1\n39,24.1,17.8,754,7,0\n45,11.5,15.8,699,13,1\n23,23.4,23.6,809,2,0\n51,6.0,23.5,613,9,1\n39,14.3,8.5,812,0,0\n25,14.1,17.5,741,4,0\n36,8.4,13.0,794,10,0\n28,7.8,5.0,750,7,0\n22,20.1,9.8,777,1,0\n43,19.4,5.3,728,20,1\n37,24.0,23.6,628,16,1\n30,24.3,23.7,837,6,0\n28,14.2,8.8,660,7,1\n33,17.0,17.7,702,3,0\n41,24.4,21.5,630,20,1\n23,19.7,19.1,801,2,0\n46,5.3,3.3,624,8,1\n49,3.6,17.9,847,7,0\n32,11.0,24.1,774,11,0\n49,14.3,14.6,794,23,0\n30,3.2,2.2,636,9,1\n43,17.3,23.2,614,2,1\n51,16.8,9.7,578,9,1\n32,3.6,2.3,615,7,0\n40,23.0,1.8,846,9,0\n22,4.3,11.1,635,1,0\n47,20.9,24.0,765,12,0\n50,10.5,5.5,609,16,1\n49,8.6,1.3,660,16,0\n28,4.4,8.6,605,6,0\n42,18.9,10.7,746,14,1\n36,21.4,14.9,684,11,0\n27,8.9,16.2,587,6,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flagged at 0.5: 15\nflagged at 0.3: 20",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,17.7,5.4,591,13,1\n48,6.7,10.4,572,17,1\n43,22.4,22.2,608,9,1\n41,19.6,14.9,596,1,1\n37,17.7,19.1,746,16,0\n32,12.3,9.3,616,11,1\n53,18.8,3.9,566,0,1\n54,17.0,23.1,630,2,1\n49,20.0,16.7,762,7,0\n41,24.0,1.0,710,11,0\n54,22.3,3.7,601,20,1\n39,22.3,4.5,839,10,0\n26,23.2,6.6,843,1,0\n53,24.3,1.7,788,19,0\n54,18.3,6.9,766,9,0\n43,15.9,11.1,825,22,0\n28,22.2,23.5,848,7,0\n24,20.4,15.3,664,1,0\n38,16.3,11.5,815,6,0\n45,22.3,11.4,794,23,0\n25,3.1,4.1,569,4,1\n39,18.2,15.5,795,16,0\n57,7.5,6.2,759,20,0\n30,4.3,20.9,713,9,1\n52,12.1,17.7,712,13,0\n24,6.2,3.5,676,3,1\n56,9.9,1.0,636,20,0\n44,24.1,14.6,772,21,0\n51,16.5,19.5,627,10,0\n31,19.9,12.9,822,7,0\n46,18.2,4.6,615,23,0\n48,23.0,5.4,760,9,0\n27,10.3,16.4,602,6,1\n27,11.8,24.1,797,6,0\n30,24.2,12.4,671,9,1\n35,24.6,21.2,722,10,0\n38,13.9,20.9,625,16,1\n33,5.7,20.4,821,12,0\n54,8.0,18.8,604,20,1\n51,9.9,10.9,637,17,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flagged at 0.5: 8\nflagged at 0.3: 15",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n56,9.5,2.3,705,1,0\n37,19.3,24.9,791,9,1\n29,18.6,22.6,588,0,1\n53,13.7,13.8,769,6,0\n47,18.0,24.3,843,1,0\n26,24.0,23.4,823,5,0\n22,14.8,10.3,667,1,1\n54,8.1,10.7,751,3,0\n30,16.5,20.8,602,9,0\n38,9.4,2.2,848,16,0\n46,15.6,20.7,655,12,1\n34,12.5,12.1,740,13,1\n57,12.7,7.2,731,16,0\n47,10.7,24.8,828,21,0\n37,24.4,20.1,836,9,0\n31,4.9,9.3,810,10,0\n23,5.0,5.8,627,2,1\n51,3.3,17.3,846,0,1\n41,24.2,18.5,719,20,1\n54,12.6,12.1,818,21,0\n53,10.8,15.8,561,20,1\n44,15.4,23.4,598,13,1\n30,6.4,13.7,750,5,0\n53,19.8,2.2,785,1,0\n33,17.3,13.4,682,12,0\n31,6.5,7.8,594,1,1\n57,18.3,9.5,795,7,0\n27,16.7,4.7,653,6,0\n33,14.1,15.1,646,2,0\n55,19.3,1.2,784,6,0\n31,10.7,10.5,652,10,0\n43,23.7,5.3,623,13,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flagged at 0.5: 15\nflagged at 0.3: 27",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n26,18.3,11.4,815,5,0\n30,18.1,11.5,689,7,0\n25,14.7,10.8,607,4,1\n43,8.6,6.6,666,1,0\n40,9.8,15.5,795,16,0\n24,22.8,17.1,827,2,0\n42,22.7,15.8,666,21,0\n36,9.8,13.6,574,12,0\n51,24.3,17.0,627,2,1\n46,18.0,13.2,639,0,1\n58,12.1,10.5,725,2,0\n44,4.1,6.1,631,19,0\n49,21.9,1.5,762,3,1\n22,6.6,21.1,832,1,1\n26,8.8,8.5,582,0,1\n42,9.1,23.0,575,20,1\n23,10.3,15.8,668,2,0\n58,23.6,3.0,786,23,0\n29,8.4,22.4,619,8,0\n51,20.4,12.7,809,20,1\n53,4.9,19.1,824,16,0\n44,7.0,1.4,823,22,0\n50,25.0,4.6,663,5,1\n39,11.2,19.6,642,18,0\n32,12.7,7.6,787,11,0\n32,4.2,10.7,582,0,1\n36,14.7,24.1,645,1,1\n40,24.7,5.8,705,3,0\n52,8.2,11.4,745,11,0\n46,5.8,18.3,725,10,1\n39,6.8,9.0,731,14,0\n24,9.5,12.6,650,3,0\n36,10.0,21.5,758,15,1\n55,24.5,7.0,829,18,0\n50,4.5,15.5,780,14,0\n38,13.9,13.8,782,14,0\n48,21.7,8.7,837,19,0\n23,6.3,18.5,591,2,1\n23,11.4,14.7,772,2,0\n44,5.3,13.2,585,20,1\n23,13.7,8.6,570,2,1\n49,16.5,18.5,790,14,1\n57,4.7,17.1,732,24,1\n46,9.4,10.7,769,11,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "flagged at 0.5: 19\nflagged at 0.3: 25",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,9.5,14.4,637,0,1\n39,13.9,18.7,670,18,0\n37,9.2,19.3,735,16,0\n34,3.8,21.6,636,13,1\n57,18.8,12.6,740,16,0\n22,23.2,15.8,662,1,0\n50,8.3,14.9,796,22,0\n32,12.0,14.4,584,5,1\n44,24.4,23.1,790,0,0\n45,19.9,6.8,662,22,1\n55,24.0,20.0,584,13,1\n57,18.5,9.2,720,3,0\n44,14.6,9.1,567,9,0\n33,13.0,10.2,598,9,1\n41,20.2,6.3,633,16,1\n46,23.8,10.8,742,17,0\n27,18.4,11.9,589,4,1\n28,18.2,23.9,828,7,0\n55,17.8,9.0,570,2,1\n35,11.0,19.5,737,14,1\n31,7.1,7.3,682,9,0\n55,18.3,22.1,706,1,0\n23,11.2,14.3,643,2,1\n44,22.6,18.7,669,14,1\n55,4.3,14.4,601,11,1\n45,4.3,14.4,743,10,1\n50,4.5,3.1,613,7,1\n34,24.5,19.1,850,13,0\n38,7.8,5.2,638,17,1\n22,21.9,23.4,745,1,1\n34,20.8,13.0,816,13,0\n50,10.3,10.2,805,8,0\n55,17.7,24.1,786,7,0\n56,21.7,24.7,728,3,0\n44,22.9,8.9,726,23,0\n57,16.7,24.2,692,10,1\n58,5.6,4.2,720,1,0\n39,15.7,12.1,644,17,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every applicant flagged at 0.5 is also flagged at 0.3, plus those with a probability between 0.3 and 0.5, so the lower threshold flags more: flagged at 0.5: 11, flagged at 0.3: 15."
+    },
+    {
+     "test": 1,
+     "why": "Every applicant flagged at 0.5 is also flagged at 0.3, plus those with a probability between 0.3 and 0.5, so the lower threshold flags more: flagged at 0.5: 18, flagged at 0.3: 23."
+    },
+    {
+     "test": 2,
+     "why": "Every applicant flagged at 0.5 is also flagged at 0.3, plus those with a probability between 0.3 and 0.5, so the lower threshold flags more: flagged at 0.5: 15, flagged at 0.3: 20."
+    }
+   ],
+   "hints": {
+    "idea": "predict uses 0.5. You can pick any threshold yourself by comparing the probabilities with it.",
+    "approach": "p = model.predict_proba(X)[:, 1]; (p >= 0.5).sum() and (p >= 0.3).sum().",
+    "outline": "fit the pipeline; p; print both counts with int()."
+   },
+   "tutorial": {
+    "steps": [
+     "Build and fit the pipeline on all rows.",
+     "p = model.predict_proba(X)[:, 1].",
+     "Count p >= 0.5 and p >= 0.3.",
+     "Print both counts."
+    ],
+    "why": "The threshold is a business choice, not part of the model: a cautious lender flags more applicants for a manual check. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X, y)\np = model.predict_proba(X)[:, 1]\nprint(f\"flagged at 0.5: {int((p >= 0.5).sum())}\")\nprint(f\"flagged at 0.3: {int((p >= 0.3).sum())}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X, y)\n# count the applicants flagged at 0.5 and at 0.3\n"
+   },
+   "mistake": {
+    "text": "Comparing model.predict(X) with 0.3.",
+    "why": "predict already gives 0 or 1 (at 0.5), so >= 0.3 changes nothing. Compare the probabilities."
+   }
+  },
+  {
+   "id": "ml-5-2-q3",
+   "display": "5.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Approve or reject",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nFit a Pipeline of StandardScaler() and LogisticRegression() on X = loans[[\"credit_score\", \"loan_lakh\"]] and y = defaulted (all rows). The lender rejects an applicant whose probability of default is at least 0.4.\nFor the three new applicants new = pd.DataFrame({\"credit_score\": [640, 700, 780], \"loan_lakh\": [15.0, 8.0, 20.0]}), in order, print <credit_score>, <loan_lakh>: <probability, 3 decimals> reject, or ... approve.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,3.6,8.7,711,6,1\n28,4.7,14.0,641,7,1\n32,12.4,2.1,763,11,0\n40,9.5,23.6,719,1,1\n46,14.1,7.5,657,17,0\n34,8.3,17.6,822,0,0\n45,4.9,6.6,675,8,1\n50,4.8,8.7,840,24,0\n51,13.3,21.8,757,24,0\n38,5.0,23.7,779,5,1\n28,14.2,4.7,638,2,1\n49,17.5,11.8,685,4,1\n53,4.7,14.1,819,18,0\n55,3.8,19.7,688,11,1\n41,12.7,14.0,590,3,1\n36,16.6,6.5,812,2,0\n22,10.9,14.2,678,1,1\n43,10.8,24.7,717,8,1\n35,4.7,3.3,625,10,1\n33,4.4,8.4,565,4,1\n22,3.7,6.8,725,1,0\n43,24.7,8.4,820,19,0\n28,9.8,4.9,838,5,0\n43,18.2,18.1,607,3,1\n32,18.6,12.6,573,10,1\n32,20.0,5.9,815,4,0\n46,7.4,18.9,578,19,1\n52,13.4,21.1,835,14,0\n29,4.4,18.2,652,4,1\n23,12.6,24.4,601,2,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "640, 15.0: 0.912 reject\n700, 8.0: 0.576 reject\n780, 20.0: 0.454 reject",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,3.6,8.7,711,6,1\n28,4.7,14.0,641,7,1\n32,12.4,2.1,763,11,0\n40,9.5,23.6,719,1,1\n46,14.1,7.5,657,17,0\n34,8.3,17.6,822,0,0\n45,4.9,6.6,675,8,1\n50,4.8,8.7,840,24,0\n51,13.3,21.8,757,24,0\n38,5.0,23.7,779,5,1\n28,14.2,4.7,638,2,1\n49,17.5,11.8,685,4,1\n53,4.7,14.1,819,18,0\n55,3.8,19.7,688,11,1\n41,12.7,14.0,590,3,1\n36,16.6,6.5,812,2,0\n22,10.9,14.2,678,1,1\n43,10.8,24.7,717,8,1\n35,4.7,3.3,625,10,1\n33,4.4,8.4,565,4,1\n22,3.7,6.8,725,1,0\n43,24.7,8.4,820,19,0\n28,9.8,4.9,838,5,0\n43,18.2,18.1,607,3,1\n32,18.6,12.6,573,10,1\n32,20.0,5.9,815,4,0\n46,7.4,18.9,578,19,1\n52,13.4,21.1,835,14,0\n29,4.4,18.2,652,4,1\n23,12.6,24.4,601,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "640, 15.0: 0.677 reject\n700, 8.0: 0.315 approve\n780, 20.0: 0.117 approve",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,4.3,11.1,648,19,1\n47,5.2,23.3,564,11,1\n23,3.9,8.5,642,2,1\n58,18.5,15.1,726,13,0\n33,24.9,11.2,781,12,0\n28,3.0,5.3,768,7,0\n32,3.8,13.8,712,11,1\n51,17.9,16.1,658,9,1\n26,10.2,12.9,747,2,0\n36,10.2,13.5,749,15,0\n22,9.4,19.9,689,1,1\n55,14.2,23.7,758,10,0\n39,10.9,1.4,679,18,0\n26,16.7,16.4,682,3,0\n30,11.6,10.7,638,9,1\n41,18.4,19.6,657,6,1\n23,5.9,5.1,596,2,1\n41,11.6,17.0,743,6,0\n55,22.4,15.1,751,13,0\n35,9.2,1.7,804,4,0\n31,7.3,8.5,617,0,1\n52,14.7,20.9,659,10,1\n32,24.5,4.8,786,11,0\n58,15.5,16.5,621,9,0\n44,6.5,11.0,832,10,0\n48,8.3,3.4,725,24,0\n54,16.4,11.1,741,4,0\n46,20.8,2.2,768,19,1\n40,11.5,10.2,821,15,0\n44,11.0,15.6,846,13,0\n29,3.6,11.1,811,8,0\n24,15.4,6.1,740,3,0\n33,6.1,5.6,641,12,0\n52,9.8,9.1,720,24,0\n31,6.0,8.4,836,2,0\n31,18.8,14.9,699,10,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "640, 15.0: 0.539 reject\n700, 8.0: 0.212 approve\n780, 20.0: 0.196 approve",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,18.2,17.1,761,3,0\n41,16.5,21.4,593,13,1\n34,24.2,12.1,662,13,0\n46,5.2,5.3,659,19,0\n25,8.5,15.9,691,4,1\n48,24.0,2.3,841,14,0\n48,21.1,13.7,750,17,0\n55,13.5,3.5,766,8,1\n46,10.5,18.0,730,8,1\n35,20.0,6.8,684,14,0\n27,24.3,5.0,779,0,0\n54,12.4,3.1,844,19,0\n30,11.7,1.4,728,3,0\n27,9.4,13.1,599,6,1\n35,20.4,20.8,623,14,0\n56,12.2,14.5,797,2,0\n29,7.0,10.2,748,8,0\n22,24.4,5.1,693,1,0\n57,6.3,18.2,648,8,0\n28,21.2,8.7,838,7,0\n46,17.8,20.4,664,24,0\n54,6.5,20.6,582,22,1\n41,14.4,14.3,690,18,0\n32,16.6,24.8,675,2,1\n34,13.9,3.1,584,2,1\n28,8.9,7.3,588,4,0\n24,8.9,12.5,761,3,0\n43,19.9,11.1,603,14,1\n48,6.2,21.8,688,2,1\n34,11.0,17.2,721,4,1\n47,14.9,17.0,843,9,0\n35,15.5,9.5,727,14,0\n30,7.8,23.0,640,9,1\n32,12.4,21.5,743,11,0\n52,9.9,21.6,662,4,1\n37,15.6,13.3,762,9,0\n55,6.0,19.8,818,16,0\n38,23.9,22.6,788,2,0\n34,9.6,10.6,740,11,0\n31,6.7,10.1,770,10,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "640, 15.0: 0.857 reject\n700, 8.0: 0.737 reject\n780, 20.0: 0.339 approve",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,7.3,11.2,645,4,1\n33,23.6,11.2,589,12,1\n42,17.3,21.9,579,21,1\n30,21.4,7.8,666,9,1\n56,11.5,23.6,618,6,1\n28,14.9,5.9,591,7,1\n47,8.8,23.6,765,12,0\n51,13.2,9.5,701,6,0\n52,6.0,12.1,781,16,0\n23,20.6,13.3,560,2,1\n56,6.3,6.8,667,7,1\n43,7.4,20.4,566,13,1\n39,9.4,12.4,663,11,0\n45,11.7,16.7,674,15,1\n23,5.5,2.1,834,2,0\n35,16.9,9.0,839,6,0\n37,12.2,24.5,761,16,0\n49,24.4,22.4,798,4,0\n45,8.8,12.8,597,9,1\n55,22.0,14.2,744,22,1\n54,17.0,9.7,769,23,0\n57,22.4,24.9,680,7,1\n47,14.0,21.4,754,14,1\n53,24.1,2.7,787,5,1\n33,5.5,11.7,802,12,1\n40,7.5,7.2,806,14,0\n47,7.2,11.4,711,24,1\n26,8.6,6.9,803,5,0\n35,3.9,13.9,752,14,0\n55,24.4,7.5,801,18,1\n53,11.1,7.4,597,4,1\n54,17.5,7.1,701,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "640, 15.0: 0.766 reject\n700, 8.0: 0.517 reject\n780, 20.0: 0.129 approve",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n31,12.9,17.2,809,8,0\n30,9.1,17.4,615,9,1\n34,24.3,22.5,579,13,1\n46,19.5,6.3,782,12,0\n32,12.4,19.4,722,11,0\n25,4.9,20.8,593,3,1\n26,6.4,11.6,733,5,1\n42,24.5,20.8,716,4,1\n45,9.6,1.8,782,20,0\n48,16.3,12.8,759,22,0\n27,6.4,19.4,827,6,0\n58,5.2,8.9,595,15,1\n23,6.1,17.1,840,2,0\n28,4.3,5.5,840,7,0\n36,8.3,3.9,650,11,1\n54,14.7,17.8,671,2,1\n45,21.8,18.8,592,22,1\n46,19.0,23.7,791,7,0\n41,11.2,12.9,822,13,0\n34,9.0,13.8,835,5,0\n24,13.3,13.6,604,3,1\n35,24.4,20.8,837,7,0\n30,22.7,11.7,653,6,0\n23,7.3,13.3,798,2,0\n31,9.2,18.9,731,10,0\n48,6.5,5.7,751,11,1\n53,23.6,18.9,618,15,1\n48,14.8,13.1,700,2,0\n37,14.4,10.3,774,1,0\n56,3.8,4.8,675,4,0\n29,20.7,13.8,850,8,0\n36,11.2,14.7,560,14,1\n41,5.1,19.1,651,1,1\n23,22.3,22.7,636,2,0\n26,10.4,8.4,669,4,1\n31,15.8,2.8,580,9,1\n51,11.4,23.4,685,18,1\n28,11.6,15.4,563,7,1\n37,9.2,17.9,732,15,0\n30,17.1,13.2,730,1,0\n37,8.8,20.9,710,16,0\n53,12.9,10.4,736,13,1\n49,16.4,22.3,767,6,0\n40,11.9,21.6,659,13,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "640, 15.0: 0.837 reject\n700, 8.0: 0.448 reject\n780, 20.0: 0.197 approve",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,4.9,18.2,810,6,0\n28,7.1,7.2,758,6,1\n23,19.5,2.1,724,2,0\n35,3.1,6.4,701,5,1\n53,13.1,6.0,752,10,0\n41,7.9,6.2,596,19,1\n39,14.7,6.8,655,6,1\n30,25.0,6.6,672,9,1\n32,10.8,16.4,675,11,1\n46,13.6,20.2,758,1,0\n43,22.4,4.3,813,19,0\n29,8.9,1.5,816,8,0\n44,11.8,2.9,840,19,0\n45,14.6,9.8,848,22,0\n42,16.9,8.6,743,12,0\n46,18.7,13.0,678,5,1\n56,15.4,24.8,598,2,1\n39,6.9,1.3,752,5,0\n25,24.1,19.6,639,4,1\n31,12.9,6.8,589,7,1\n52,20.3,5.4,707,22,0\n57,23.0,24.0,708,4,0\n25,8.9,18.6,746,4,1\n23,12.8,4.9,635,2,0\n49,17.5,9.9,797,0,0\n41,7.7,13.1,773,13,0\n26,7.0,15.4,721,0,1\n32,19.3,1.3,809,2,0\n51,16.0,7.1,708,13,0\n22,10.6,13.5,657,1,1\n32,17.5,21.0,781,2,0\n35,17.6,14.9,591,11,1\n29,23.0,16.6,841,8,0\n44,23.3,3.4,753,15,0\n44,7.6,4.4,806,16,0\n46,17.1,15.7,759,13,0\n52,6.1,10.5,774,5,0\n58,11.7,14.7,800,22,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same three applicants get different probabilities from each file's model; at the 0.4 threshold each one is approved or rejected: 640, 15.0: 0.912 reject; 700, 8.0: 0.576 reject; 780, 20.0: 0.454 reject."
+    },
+    {
+     "test": 1,
+     "why": "The same three applicants get different probabilities from each file's model; at the 0.4 threshold each one is approved or rejected: 640, 15.0: 0.677 reject; 700, 8.0: 0.315 approve; 780, 20.0: 0.117 approve."
+    },
+    {
+     "test": 2,
+     "why": "The same three applicants get different probabilities from each file's model; at the 0.4 threshold each one is approved or rejected: 640, 15.0: 0.539 reject; 700, 8.0: 0.212 approve; 780, 20.0: 0.196 approve."
+    }
+   ],
+   "hints": {
+    "idea": "A threshold turns a probability into a decision: at or above it, reject; below it, approve.",
+    "approach": "p = model.predict_proba(new)[:, 1]; loop over the rows of new and p together.",
+    "outline": "for (_, row), prob in zip(new.iterrows(), p): decision = \"reject\" if prob >= 0.4 else \"approve\"; print(...)."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the pipeline on credit_score and loan_lakh.",
+     "Build the three new applicants as a DataFrame with the same columns.",
+     "p = model.predict_proba(new)[:, 1].",
+     "For each applicant decide reject (p >= 0.4) or approve.",
+     "Print score, loan, probability and the decision."
+    ],
+    "why": "This is the last step of a real loan app: the model gives a chance, the policy threshold gives the answer the applicant sees. O(1) per applicant."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X, y)\nnew = pd.DataFrame({\"credit_score\": [640, 700, 780], \"loan_lakh\": [15.0, 8.0, 20.0]})\np = model.predict_proba(new)[:, 1]\nfor (_, row), prob in zip(new.iterrows(), p):\n    decision = \"reject\" if prob >= 0.4 else \"approve\"\n    print(f\"{int(row['credit_score'])}, {row['loan_lakh']}: {prob:.3f} {decision}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\", \"loan_lakh\"]]\ny = loans[\"defaulted\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X, y)\nnew = pd.DataFrame({\"credit_score\": [640, 700, 780], \"loan_lakh\": [15.0, 8.0, 20.0]})\n# probability of default and the decision at 0.4 for each new applicant\n"
+   },
+   "mistake": {
+    "text": "Rejecting when the probability is below 0.4.",
+    "why": "The probability is the chance of default: a high value is the risky one. Reject at or above the threshold."
+   }
+  },
+  {
+   "id": "ml-5-2-q4",
+   "display": "5.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A boundary with two features",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0).\nFit LogisticRegression() on X = churn[[\"tenure_months\", \"complaints\"]] and y = churned (all rows). With two features the boundary is the line w1 * tenure_months + w2 * complaints + b = 0 (weights from coef_[0], b = intercept_[0]). For a given number of complaints c, the tenure on the boundary is -(b + w2 * c) / w1.\nFor c = 0, 1, 2 and 3 print complaints <c>: <tenure on the boundary, exactly 1 decimal> months.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,859,35,1,prepaid,0\n57,849,51,2,prepaid,0\n53,689,18,1,postpaid,0\n62,679,35,1,prepaid,0\n5,259,6,0,postpaid,1\n32,639,32,0,prepaid,0\n2,769,10,0,postpaid,1\n5,879,32,0,postpaid,0\n30,579,51,3,prepaid,1\n18,329,51,4,prepaid,1\n2,549,35,2,prepaid,1\n4,1169,51,0,postpaid,0\n46,379,9,0,prepaid,0\n33,579,22,2,postpaid,1\n25,679,36,0,prepaid,0\n3,609,2,0,prepaid,1\n33,529,38,0,postpaid,0\n7,889,1,0,postpaid,1\n24,409,3,0,prepaid,0\n22,629,3,0,postpaid,1\n67,349,13,0,postpaid,0\n40,369,52,1,postpaid,0\n65,729,38,1,prepaid,1\n2,719,47,0,prepaid,1\n60,1169,48,1,prepaid,0\n41,1029,51,2,prepaid,1\n26,709,9,2,prepaid,1\n63,549,57,3,prepaid,0\n47,999,27,1,postpaid,0\n9,929,33,1,prepaid,1\n31,959,2,1,postpaid,1\n27,969,29,1,prepaid,0\n41,1189,56,0,prepaid,0\n41,469,7,1,prepaid,1\n19,1159,10,2,prepaid,1\n6,949,29,0,postpaid,1\n65,779,57,0,prepaid,0\n18,359,51,0,postpaid,0\n21,589,36,2,prepaid,1\n62,649,39,2,postpaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "complaints 0: 17.0 months\ncomplaints 1: 30.9 months\ncomplaints 2: 44.8 months\ncomplaints 3: 58.7 months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,859,35,1,prepaid,0\n57,849,51,2,prepaid,0\n53,689,18,1,postpaid,0\n62,679,35,1,prepaid,0\n5,259,6,0,postpaid,1\n32,639,32,0,prepaid,0\n2,769,10,0,postpaid,1\n5,879,32,0,postpaid,0\n30,579,51,3,prepaid,1\n18,329,51,4,prepaid,1\n2,549,35,2,prepaid,1\n4,1169,51,0,postpaid,0\n46,379,9,0,prepaid,0\n33,579,22,2,postpaid,1\n25,679,36,0,prepaid,0\n3,609,2,0,prepaid,1\n33,529,38,0,postpaid,0\n7,889,1,0,postpaid,1\n24,409,3,0,prepaid,0\n22,629,3,0,postpaid,1\n67,349,13,0,postpaid,0\n40,369,52,1,postpaid,0\n65,729,38,1,prepaid,1\n2,719,47,0,prepaid,1\n60,1169,48,1,prepaid,0\n41,1029,51,2,prepaid,1\n26,709,9,2,prepaid,1\n63,549,57,3,prepaid,0\n47,999,27,1,postpaid,0\n9,929,33,1,prepaid,1\n31,959,2,1,postpaid,1\n27,969,29,1,prepaid,0\n41,1189,56,0,prepaid,0\n41,469,7,1,prepaid,1\n19,1159,10,2,prepaid,1\n6,949,29,0,postpaid,1\n65,779,57,0,prepaid,0\n18,359,51,0,postpaid,0\n21,589,36,2,prepaid,1\n62,649,39,2,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "complaints 0: 16.8 months\ncomplaints 1: 26.8 months\ncomplaints 2: 36.7 months\ncomplaints 3: 46.7 months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n22,539,13,2,prepaid,1\n51,849,60,1,prepaid,0\n52,789,19,1,postpaid,0\n16,179,3,0,prepaid,0\n38,1049,37,0,prepaid,1\n52,709,41,1,prepaid,0\n18,1069,28,1,prepaid,1\n19,589,50,1,postpaid,1\n25,679,19,0,prepaid,1\n15,599,31,0,prepaid,0\n55,549,17,0,postpaid,0\n70,1109,13,5,postpaid,0\n56,1069,25,0,prepaid,0\n62,869,59,1,postpaid,0\n37,1139,25,0,prepaid,0\n59,669,53,1,postpaid,1\n14,599,1,1,prepaid,0\n9,489,36,1,prepaid,1\n30,999,17,0,prepaid,0\n48,229,20,1,prepaid,0\n42,619,12,0,postpaid,0\n40,1089,44,0,postpaid,0\n69,1009,55,0,prepaid,0\n68,639,48,1,prepaid,0\n69,969,13,0,postpaid,1\n38,1049,24,1,prepaid,0\n47,579,60,3,prepaid,1\n70,999,24,0,postpaid,0\n37,909,3,3,prepaid,1\n32,399,35,1,postpaid,0\n17,489,3,2,prepaid,0\n8,989,16,1,postpaid,1\n17,1179,13,1,postpaid,1\n69,619,17,0,prepaid,0\n17,659,42,0,prepaid,1\n8,549,38,0,prepaid,1\n22,729,50,1,postpaid,1\n71,979,40,1,postpaid,0\n19,1139,9,1,postpaid,1\n53,429,10,3,postpaid,0\n15,329,7,1,postpaid,0\n22,939,26,0,prepaid,0\n6,819,55,1,prepaid,1\n24,1149,16,0,prepaid,1\n26,269,37,1,prepaid,0\n66,739,13,5,prepaid,1\n37,459,12,0,prepaid,0\n23,709,15,0,prepaid,0\n1,749,40,0,postpaid,1\n21,859,50,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "complaints 0: 13.2 months\ncomplaints 1: 22.5 months\ncomplaints 2: 31.8 months\ncomplaints 3: 41.1 months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n29,699,14,1,postpaid,0\n3,519,46,0,prepaid,0\n48,1079,33,2,prepaid,1\n72,299,55,0,prepaid,0\n9,529,40,0,prepaid,1\n67,569,60,3,prepaid,0\n45,349,48,0,postpaid,0\n12,959,54,1,prepaid,1\n53,1119,1,0,postpaid,0\n31,389,9,0,prepaid,0\n39,1189,11,1,postpaid,0\n19,669,14,0,prepaid,1\n58,489,13,0,prepaid,0\n3,669,18,1,postpaid,0\n22,1179,30,2,prepaid,1\n62,859,4,2,postpaid,0\n58,299,29,3,prepaid,0\n63,1189,14,0,postpaid,0\n61,959,17,0,postpaid,0\n52,749,6,0,prepaid,0\n23,209,49,0,prepaid,0\n47,179,60,0,prepaid,0\n20,189,30,3,prepaid,1\n18,1099,50,1,prepaid,1\n65,459,37,1,postpaid,0\n1,559,56,1,postpaid,0\n42,229,22,1,prepaid,0\n41,289,41,1,prepaid,0\n35,749,17,1,prepaid,0\n58,189,55,0,postpaid,0\n52,479,48,0,postpaid,0\n35,1039,23,0,postpaid,1\n15,1159,36,4,prepaid,1\n24,829,16,1,prepaid,1\n22,879,28,2,postpaid,1\n72,969,45,1,prepaid,0\n71,459,38,0,prepaid,0\n59,959,59,1,postpaid,0\n69,989,4,0,postpaid,0\n67,449,16,3,postpaid,0\n51,149,1,0,postpaid,0\n66,929,32,0,prepaid,0\n7,249,39,1,postpaid,1\n5,239,20,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "complaints 0: 19.1 months\ncomplaints 1: 25.2 months\ncomplaints 2: 31.3 months\ncomplaints 3: 37.3 months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n25,879,16,1,prepaid,1\n5,279,24,0,prepaid,0\n13,1109,15,2,prepaid,1\n12,899,6,2,postpaid,1\n70,519,44,2,postpaid,0\n22,259,59,1,prepaid,0\n29,159,1,0,prepaid,0\n29,749,22,0,prepaid,0\n24,629,40,0,postpaid,0\n5,1059,9,1,prepaid,1\n13,229,5,2,prepaid,1\n40,589,9,2,postpaid,1\n10,769,22,1,prepaid,1\n2,329,6,0,prepaid,1\n46,1079,19,1,prepaid,0\n37,559,39,0,postpaid,0\n53,919,23,2,postpaid,0\n9,1099,24,0,postpaid,1\n58,689,12,0,postpaid,0\n16,739,8,0,postpaid,1\n34,789,48,0,prepaid,0\n57,859,29,2,postpaid,0\n3,599,12,1,postpaid,1\n28,569,52,2,prepaid,0\n22,689,14,1,postpaid,1\n12,219,57,2,prepaid,1\n39,949,21,1,prepaid,0\n56,1009,60,3,prepaid,1\n36,419,4,2,prepaid,1\n33,819,51,0,postpaid,0\n51,489,27,1,prepaid,0\n26,599,36,0,postpaid,1\n24,549,16,0,postpaid,1\n12,1049,21,0,prepaid,1\n55,999,21,1,postpaid,0\n45,569,27,0,prepaid,0\n66,1129,55,0,prepaid,0\n63,1069,59,1,postpaid,0\n55,829,38,2,postpaid,1\n27,359,37,0,prepaid,0\n64,859,4,0,postpaid,0\n15,989,16,0,prepaid,1\n39,259,58,1,prepaid,0\n6,249,27,2,postpaid,1\n46,209,55,1,prepaid,0\n51,769,33,0,prepaid,0\n12,599,11,3,postpaid,0\n19,279,43,3,postpaid,0\n33,539,14,1,postpaid,0\n64,529,35,1,prepaid,0\n45,1059,1,0,prepaid,0\n65,869,7,1,postpaid,0\n19,1069,31,2,prepaid,1\n21,179,37,0,postpaid,0\n31,959,40,2,prepaid,0\n2,279,60,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "complaints 0: 2.5 months\ncomplaints 1: 17.1 months\ncomplaints 2: 31.6 months\ncomplaints 3: 46.2 months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n42,839,9,0,postpaid,0\n62,1059,7,2,prepaid,0\n7,489,29,0,prepaid,1\n38,429,26,0,postpaid,0\n28,1119,46,2,prepaid,1\n33,1009,41,1,prepaid,1\n16,1099,18,0,prepaid,0\n32,1069,34,2,postpaid,0\n21,519,12,1,postpaid,1\n54,159,29,3,postpaid,0\n60,969,35,1,postpaid,0\n66,1139,3,1,prepaid,1\n30,259,23,0,prepaid,0\n43,389,60,0,prepaid,1\n19,679,6,1,postpaid,1\n56,499,45,2,postpaid,0\n29,859,30,0,postpaid,0\n25,419,56,1,prepaid,0\n33,299,56,1,postpaid,1\n68,609,11,1,prepaid,0\n12,299,2,0,postpaid,0\n32,339,6,3,postpaid,0\n39,1169,32,0,prepaid,0\n14,1149,59,4,prepaid,1\n67,1189,7,0,postpaid,0\n16,479,56,0,postpaid,0\n29,319,11,1,prepaid,0\n13,169,18,1,prepaid,1\n1,769,22,0,prepaid,1\n53,439,60,0,prepaid,0\n58,709,34,1,prepaid,0\n49,719,24,0,prepaid,0\n26,749,12,1,prepaid,0\n26,529,51,1,postpaid,1\n48,429,52,0,postpaid,0\n64,459,27,0,postpaid,0\n19,249,41,0,prepaid,0\n15,179,2,1,prepaid,0\n23,489,2,0,postpaid,0\n1,899,43,2,postpaid,1\n49,1149,48,3,postpaid,1\n58,519,39,1,postpaid,1\n33,199,20,0,prepaid,0\n17,939,31,0,postpaid,0\n20,989,37,0,postpaid,0\n31,299,27,2,prepaid,0\n5,719,27,1,prepaid,1\n70,469,13,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "complaints 0: 13.4 months\ncomplaints 1: 27.7 months\ncomplaints 2: 42.1 months\ncomplaints 3: 56.5 months",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n2,1159,7,1,postpaid,1\n3,549,56,1,prepaid,0\n34,889,37,0,prepaid,1\n50,739,51,0,postpaid,0\n5,1009,33,1,postpaid,1\n46,649,32,2,prepaid,1\n29,609,8,2,postpaid,0\n34,419,26,1,prepaid,1\n25,299,17,1,prepaid,1\n22,739,6,0,prepaid,0\n55,1069,38,0,prepaid,0\n57,769,25,2,prepaid,1\n36,409,60,0,prepaid,0\n32,279,44,1,prepaid,0\n58,769,26,1,postpaid,0\n67,669,41,0,postpaid,0\n60,419,4,0,prepaid,0\n17,509,34,4,postpaid,1\n52,559,57,1,postpaid,0\n44,1149,2,1,postpaid,1\n20,1089,22,2,postpaid,0\n43,1009,26,0,postpaid,0\n63,679,45,2,prepaid,0\n44,479,5,1,postpaid,0\n4,969,2,1,prepaid,1\n20,269,60,0,prepaid,0\n22,369,14,1,prepaid,0\n20,909,43,1,prepaid,1\n34,669,54,2,prepaid,1\n7,879,19,1,postpaid,0\n8,749,27,1,prepaid,0\n22,439,44,1,postpaid,0\n53,169,42,2,postpaid,0\n52,699,23,1,prepaid,1\n62,329,38,2,postpaid,0\n65,1009,45,0,postpaid,0\n4,219,35,0,postpaid,1\n23,1089,46,1,prepaid,1\n22,529,50,1,postpaid,0\n40,179,1,1,postpaid,1\n47,389,59,0,prepaid,0\n17,879,59,0,prepaid,1\n20,539,38,0,postpaid,0\n34,449,39,2,postpaid,1\n11,1169,57,2,prepaid,1\n34,729,46,1,prepaid,1\n71,879,58,3,prepaid,0\n30,159,41,0,prepaid,1\n31,199,51,4,postpaid,1\n25,809,18,3,postpaid,1\n65,829,7,0,prepaid,0\n13,949,47,3,prepaid,1\n8,179,10,1,postpaid,1\n11,229,44,1,prepaid,1\n56,549,19,0,postpaid,0\n24,989,43,0,prepaid,0\n35,939,18,1,prepaid,0\n8,1059,38,0,prepaid,1\n41,169,26,0,postpaid,0\n62,399,29,0,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "w1 is negative (long-time customers stay) and w2 positive, so each extra complaint moves the boundary to a longer tenure: more customers fall on the churn side. complaints 0: 17.0 months; complaints 1: 30.9 months; complaints 2: 44.8 months; complaints 3: 58.7 months."
+    },
+    {
+     "test": 1,
+     "why": "w1 is negative (long-time customers stay) and w2 positive, so each extra complaint moves the boundary to a longer tenure: more customers fall on the churn side. complaints 0: 16.8 months; complaints 1: 26.8 months; complaints 2: 36.7 months; complaints 3: 46.7 months."
+    },
+    {
+     "test": 2,
+     "why": "w1 is negative (long-time customers stay) and w2 positive, so each extra complaint moves the boundary to a longer tenure: more customers fall on the churn side. complaints 0: 13.2 months; complaints 1: 22.5 months; complaints 2: 31.8 months; complaints 3: 41.1 months."
+    }
+   ],
+   "hints": {
+    "idea": "On the boundary z = 0. Fix the complaints and solve the line for the tenure.",
+    "approach": "w1, w2 = model.coef_[0]; b = model.intercept_[0]; tenure = -(b + w2 * c) / w1.",
+    "outline": "for c in range(4): print(f\"complaints {c}: {-(b + w2 * c) / w1:.1f} months\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit on tenure_months and complaints.",
+     "Unpack the two weights from coef_[0] and b from intercept_[0].",
+     "For each c from 0 to 3 solve w1 * t + w2 * c + b = 0 for t.",
+     "Print each tenure with 1 decimal."
+    ],
+    "why": "A boundary line can become a simple rule for the retention team: a customer with 2 complaints and less than so many months is likely to leave. O(1)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\nw1, w2 = model.coef_[0]\nb = model.intercept_[0]\nfor c in range(4):\n    tenure = -(b + w2 * c) / w1\n    print(f\"complaints {c}: {tenure:.1f} months\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\n# the tenure on the boundary for 0, 1, 2 and 3 complaints\n"
+   },
+   "mistake": {
+    "text": "Dividing by w2 instead of w1.",
+    "why": "You are solving for the tenure, whose weight is w1. Move everything else to the other side and divide by w1."
+   }
+  },
+  {
+   "id": "ml-5-2-q5",
+   "display": "5.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Caught defaulters and false alarms",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nUse X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = defaulted. Split with train_test_split(X, y, test_size=0.3, random_state=0, stratify=y), fit a Pipeline of StandardScaler() and LogisticRegression() on the training rows and take the test rows' probabilities of default.\nFor threshold 0.5 and then 0.3, flag the test applicants with probability at least the threshold and print threshold <t>: caught <flagged applicants who really defaulted>, false alarms <flagged applicants who paid back>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,10.6,16.5,782,20,0\n52,20.4,21.1,588,10,1\n28,12.0,2.1,584,7,1\n50,19.6,18.5,635,3,1\n45,3.4,17.9,749,24,1\n52,9.8,15.5,669,8,0\n35,4.8,17.7,612,1,1\n44,6.7,21.2,665,1,1\n57,5.5,7.1,836,20,0\n38,7.3,5.7,782,17,0\n52,4.6,8.0,793,12,0\n35,3.9,2.8,626,8,1\n34,16.9,17.2,780,13,0\n39,5.5,17.2,735,6,1\n49,10.3,22.8,768,24,0\n28,3.1,9.5,845,1,0\n52,14.0,23.8,717,15,0\n38,18.4,6.0,667,6,0\n24,22.3,18.0,796,3,0\n41,10.0,8.5,684,12,0\n44,11.8,12.5,829,18,0\n46,7.8,16.1,814,22,0\n41,8.3,4.9,819,14,0\n27,10.6,14.5,651,6,1\n35,3.0,20.0,808,14,1\n39,12.7,12.7,694,1,1\n55,23.9,21.9,772,12,0\n58,18.6,17.4,586,7,1\n36,24.9,22.9,751,10,0\n47,7.6,20.9,755,0,0\n49,24.2,13.2,631,14,1\n55,3.8,13.8,640,14,1\n55,23.4,13.1,588,23,1\n32,20.5,15.2,741,11,0\n40,14.5,11.7,573,3,0\n46,17.0,12.7,706,2,0\n41,8.8,24.1,591,16,1\n50,11.9,14.0,601,0,0\n37,24.0,1.3,640,16,0\n42,8.9,8.5,811,13,0\n41,22.0,6.9,711,19,0\n28,7.6,20.5,745,7,0\n23,22.0,15.0,750,1,0\n40,15.7,11.1,681,18,0\n27,5.9,20.2,575,6,1\n41,5.3,2.6,642,11,1\n35,18.0,5.8,623,1,1\n56,14.5,9.4,736,18,1\n22,22.1,15.4,588,1,1\n46,14.8,18.0,745,9,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "threshold 0.5: caught 6, false alarms 1\nthreshold 0.3: caught 6, false alarms 2",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,10.6,16.5,782,20,0\n52,20.4,21.1,588,10,1\n28,12.0,2.1,584,7,1\n50,19.6,18.5,635,3,1\n45,3.4,17.9,749,24,1\n52,9.8,15.5,669,8,0\n35,4.8,17.7,612,1,1\n44,6.7,21.2,665,1,1\n57,5.5,7.1,836,20,0\n38,7.3,5.7,782,17,0\n52,4.6,8.0,793,12,0\n35,3.9,2.8,626,8,1\n34,16.9,17.2,780,13,0\n39,5.5,17.2,735,6,1\n49,10.3,22.8,768,24,0\n28,3.1,9.5,845,1,0\n52,14.0,23.8,717,15,0\n38,18.4,6.0,667,6,0\n24,22.3,18.0,796,3,0\n41,10.0,8.5,684,12,0\n44,11.8,12.5,829,18,0\n46,7.8,16.1,814,22,0\n41,8.3,4.9,819,14,0\n27,10.6,14.5,651,6,1\n35,3.0,20.0,808,14,1\n39,12.7,12.7,694,1,1\n55,23.9,21.9,772,12,0\n58,18.6,17.4,586,7,1\n36,24.9,22.9,751,10,0\n47,7.6,20.9,755,0,0\n49,24.2,13.2,631,14,1\n55,3.8,13.8,640,14,1\n55,23.4,13.1,588,23,1\n32,20.5,15.2,741,11,0\n40,14.5,11.7,573,3,0\n46,17.0,12.7,706,2,0\n41,8.8,24.1,591,16,1\n50,11.9,14.0,601,0,0\n37,24.0,1.3,640,16,0\n42,8.9,8.5,811,13,0\n41,22.0,6.9,711,19,0\n28,7.6,20.5,745,7,0\n23,22.0,15.0,750,1,0\n40,15.7,11.1,681,18,0\n27,5.9,20.2,575,6,1\n41,5.3,2.6,642,11,1\n35,18.0,5.8,623,1,1\n56,14.5,9.4,736,18,1\n22,22.1,15.4,588,1,1\n46,14.8,18.0,745,9,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold 0.5: caught 5, false alarms 1\nthreshold 0.3: caught 7, false alarms 1",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n50,3.6,6.1,794,11,1\n57,3.7,2.7,821,17,0\n37,12.3,23.2,788,16,0\n29,11.4,3.3,772,8,0\n23,7.4,20.4,783,2,0\n48,12.8,18.8,609,9,1\n39,24.6,11.2,841,10,0\n34,10.4,22.6,832,13,0\n50,22.9,15.4,686,0,0\n35,9.7,13.1,619,14,1\n29,22.0,22.1,577,8,1\n52,22.6,8.7,827,14,0\n57,19.5,8.1,846,22,0\n43,12.6,23.3,807,18,0\n53,9.9,14.3,692,15,1\n23,20.9,4.5,611,2,1\n58,12.2,10.1,578,12,1\n31,4.5,24.3,605,10,1\n41,4.5,11.4,681,13,1\n36,7.4,6.8,809,2,0\n35,7.9,23.6,570,5,1\n34,13.9,5.0,630,6,0\n51,18.2,6.6,813,5,0\n50,11.3,11.0,605,3,1\n38,12.9,20.8,703,17,0\n38,14.6,23.9,681,4,1\n30,16.2,18.8,676,9,1\n34,9.2,17.9,797,5,0\n24,13.6,13.5,631,1,1\n25,6.4,18.4,716,4,1\n31,11.3,13.3,756,10,0\n37,9.4,1.4,624,16,0\n34,10.4,17.4,727,13,0\n30,13.5,2.0,600,9,1\n56,4.1,12.0,765,8,0\n34,11.0,5.7,737,3,0\n48,6.5,18.5,761,16,0\n36,19.8,19.3,565,12,1\n24,3.3,2.1,654,3,1\n57,4.3,3.8,610,11,1\n41,7.2,15.7,816,8,1\n45,3.4,23.0,834,2,1\n28,4.0,16.9,806,7,1\n24,13.0,22.5,838,3,0\n49,6.9,17.8,591,23,1\n34,11.1,22.9,598,13,1\n47,23.1,21.5,684,11,0\n51,16.8,16.9,845,24,0\n52,22.4,19.2,826,9,0\n33,8.2,17.0,725,12,0\n34,12.8,11.1,796,6,0\n36,7.6,18.8,819,15,0\n23,12.0,6.2,637,2,0\n32,6.3,7.9,623,11,1\n29,6.0,16.9,774,8,1\n27,6.1,19.2,603,6,1\n33,3.8,25.0,657,9,1\n36,11.9,14.5,705,8,0\n48,13.3,12.1,586,3,1\n24,20.9,16.0,691,3,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold 0.5: caught 8, false alarms 4\nthreshold 0.3: caught 9, false alarms 5",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,17.9,21.3,749,22,0\n46,21.2,7.3,757,18,0\n33,22.5,8.1,775,9,0\n45,22.7,5.0,574,12,1\n38,14.5,15.6,747,12,1\n43,22.0,22.5,732,22,0\n53,18.0,8.0,667,11,1\n36,9.7,17.9,657,9,1\n45,22.1,6.6,703,3,1\n33,19.0,9.4,667,12,0\n39,20.7,8.2,581,18,1\n27,20.8,15.9,826,6,0\n49,7.7,22.3,603,21,1\n26,4.6,3.2,820,5,0\n48,18.6,14.1,700,15,0\n33,17.0,2.5,717,2,0\n34,7.7,17.8,660,3,1\n51,22.2,14.9,675,19,1\n22,13.6,9.6,756,0,0\n51,22.6,24.0,749,23,0\n32,14.8,9.9,694,11,0\n41,4.8,23.4,690,13,1\n39,22.0,16.8,790,2,0\n46,4.9,5.2,743,20,1\n44,4.8,14.5,658,23,1\n56,15.5,6.6,678,0,0\n28,15.8,15.8,662,7,0\n40,12.9,16.7,785,2,0\n29,23.5,15.2,601,8,1\n55,13.6,6.8,581,15,1\n24,8.5,6.0,560,3,1\n57,21.1,2.3,590,20,1\n24,14.6,3.1,576,3,0\n54,12.6,22.3,614,10,1\n43,18.5,22.5,662,22,1\n56,24.1,18.9,637,20,1\n50,3.1,4.1,617,5,1\n23,10.1,17.9,776,2,1\n33,12.1,1.2,652,12,0\n58,22.5,8.4,789,24,0\n30,3.1,15.0,619,9,1\n43,18.5,8.1,561,18,1\n50,8.8,15.8,586,20,1\n28,13.1,9.9,818,7,0\n55,24.4,22.3,818,3,0\n55,19.9,17.8,570,5,1\n52,15.3,1.9,712,0,1\n33,20.5,2.2,587,12,0\n45,6.3,24.5,672,21,1\n29,13.4,3.5,774,8,0\n35,5.2,15.7,749,3,1\n37,21.0,15.6,834,16,0\n37,23.4,4.6,810,16,0\n45,6.7,5.6,685,5,0\n36,14.9,21.7,667,14,1\n36,21.1,22.2,602,15,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold 0.5: caught 7, false alarms 1\nthreshold 0.3: caught 9, false alarms 1",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,11.0,5.4,577,6,1\n26,14.0,10.1,772,5,0\n47,19.9,15.8,642,22,1\n33,3.1,17.7,732,12,1\n30,15.3,24.6,632,9,1\n23,19.3,14.0,587,2,0\n35,8.9,24.2,601,12,1\n47,16.5,10.2,581,20,1\n34,20.4,21.9,667,13,1\n40,23.7,3.9,588,14,1\n57,21.0,8.6,825,15,0\n55,17.8,20.1,781,2,0\n40,8.3,1.8,597,2,0\n50,19.7,19.6,765,6,0\n52,6.9,15.5,807,23,0\n36,3.8,10.8,586,5,1\n31,5.9,17.9,617,9,1\n30,24.8,7.4,667,6,0\n32,8.1,7.8,830,11,0\n51,24.1,13.2,575,21,1\n31,16.6,22.0,794,7,0\n57,22.5,16.5,587,7,1\n57,9.4,23.0,754,10,1\n44,8.7,15.9,678,17,1\n37,9.6,21.1,662,8,0\n47,19.7,24.0,777,3,0\n51,8.2,2.3,809,15,0\n44,3.6,3.9,771,1,0\n39,24.5,8.5,709,7,0\n34,9.9,20.2,770,13,0\n26,11.8,9.5,747,5,0\n47,15.3,14.4,794,14,0\n25,8.0,16.1,774,4,0\n55,8.0,7.1,784,17,0\n37,5.5,15.1,792,3,0\n56,11.3,13.4,573,14,1\n51,6.0,3.1,774,20,0\n33,6.2,14.5,596,12,1\n33,17.7,22.4,734,12,0\n51,19.2,9.9,757,1,0\n29,19.0,6.1,700,8,0\n31,22.8,14.5,564,10,1\n36,23.6,3.5,742,9,0\n27,10.9,11.4,678,6,1\n25,7.6,9.2,622,1,1\n24,18.4,8.7,739,3,0\n38,13.5,3.7,660,17,0\n35,17.2,9.0,711,10,0\n53,17.6,2.2,581,17,1\n39,10.5,13.3,805,3,0\n27,15.2,22.7,628,5,1\n58,8.5,5.7,603,18,1\n49,4.2,20.9,744,10,1\n22,20.5,20.5,691,1,0\n29,4.0,22.8,728,8,1\n23,6.8,17.9,843,2,0\n52,21.4,23.3,640,1,1\n56,5.2,1.7,657,8,1\n51,17.8,22.5,627,17,0\n46,6.2,3.4,743,17,0\n22,23.3,14.1,644,1,1\n46,6.0,3.2,812,5,0\n35,6.0,16.6,776,14,0\n22,21.4,23.7,639,1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold 0.5: caught 5, false alarms 1\nthreshold 0.3: caught 7, false alarms 2",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n35,18.3,24.5,589,5,1\n49,14.6,8.5,734,13,0\n46,20.1,1.2,807,8,0\n51,24.7,12.9,743,11,0\n40,17.2,1.5,808,10,0\n50,20.1,10.7,781,12,0\n55,3.4,9.6,797,23,0\n40,7.8,12.8,784,19,0\n25,18.6,2.7,625,4,0\n52,16.5,20.4,720,13,1\n56,10.6,5.8,672,21,0\n29,7.5,19.5,600,8,1\n51,24.1,11.9,735,4,1\n28,23.2,15.7,653,7,0\n47,25.0,12.2,726,13,0\n36,20.7,15.5,721,15,1\n32,14.7,15.0,611,11,1\n46,10.8,15.3,685,14,0\n33,8.5,12.6,660,12,1\n45,21.0,24.7,789,4,0\n34,19.5,1.6,583,13,1\n38,12.2,11.5,589,17,1\n39,24.8,18.3,784,0,0\n46,15.8,18.8,606,23,0\n50,17.5,2.6,596,0,0\n43,20.4,24.6,789,15,0\n54,4.2,2.3,588,1,1\n40,17.9,14.0,680,19,0\n51,8.6,19.8,674,12,1\n38,21.6,5.4,806,7,0\n43,8.0,12.1,612,9,1\n43,4.8,16.4,680,18,1\n27,7.9,22.9,637,6,1\n24,20.7,8.8,673,3,0\n46,18.7,24.4,591,2,1\n55,7.6,14.8,807,22,0\n50,4.3,8.8,838,10,0\n56,16.6,24.6,753,18,0\n40,14.5,13.1,691,5,1\n41,5.2,5.7,835,18,0\n56,8.5,3.1,806,0,0\n37,3.6,8.6,823,13,0\n36,10.1,4.9,771,15,0\n45,17.9,1.5,675,14,0\n27,14.7,18.4,642,6,1\n45,6.7,9.2,701,2,0\n49,9.2,23.2,802,11,0\n35,7.3,6.5,737,4,1\n23,19.0,23.9,703,2,1\n30,17.9,23.8,562,9,1\n32,14.5,9.8,643,5,1\n54,22.4,18.3,785,9,0\n38,13.1,12.3,835,0,0\n39,15.7,21.2,811,6,0\n31,23.1,10.6,736,6,0\n44,9.1,7.4,608,4,1\n49,18.7,15.7,686,12,0\n38,9.6,21.7,775,0,0\n54,3.8,8.8,605,16,1\n33,23.1,8.7,773,0,0\n29,17.6,18.9,682,2,1\n24,13.8,13.6,671,3,0\n36,16.1,18.4,717,9,0\n42,9.6,3.6,739,4,0\n38,17.6,24.2,569,17,1\n40,16.6,2.6,584,17,0\n29,10.6,20.2,665,8,1\n41,17.9,1.9,627,20,0\n45,4.1,8.7,589,4,1\n35,11.7,1.7,569,14,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold 0.5: caught 5, false alarms 1\nthreshold 0.3: caught 7, false alarms 4",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n43,5.1,21.0,795,14,1\n45,8.9,24.0,712,12,1\n33,21.4,3.3,649,10,0\n56,12.7,22.1,629,9,1\n23,16.7,18.3,592,2,1\n52,11.1,9.5,750,17,0\n51,10.7,23.4,585,22,1\n40,7.8,20.2,744,19,0\n54,20.3,5.0,576,8,1\n38,4.7,1.7,848,10,0\n53,13.3,5.5,640,22,1\n35,19.1,17.3,612,14,0\n42,4.3,24.8,778,17,1\n58,12.4,12.9,589,20,1\n44,7.9,9.7,760,15,0\n46,13.7,18.9,815,15,0\n41,7.9,10.6,757,17,0\n55,7.6,20.6,739,9,1\n45,12.7,18.4,622,8,1\n23,17.3,21.3,807,2,0\n44,20.5,16.8,731,7,1\n52,11.0,1.7,595,14,1\n52,3.1,10.9,795,21,0\n23,6.7,8.3,815,2,1\n53,4.7,15.9,726,9,1\n50,15.4,19.4,596,9,1\n24,5.7,4.6,564,3,1\n41,11.5,8.0,811,0,0\n31,13.0,2.0,627,10,1\n36,10.2,23.5,792,6,0\n38,20.4,1.7,749,14,0\n47,6.5,7.9,721,10,0\n54,11.2,3.4,731,9,1\n25,8.4,6.9,692,4,0\n42,13.5,10.8,814,6,0\n38,7.2,18.5,714,16,1\n34,21.9,3.7,846,13,0\n22,6.8,22.4,714,1,0\n26,4.3,7.7,614,5,1\n46,22.7,12.8,688,20,1\n44,17.6,10.1,740,21,1\n37,17.2,12.4,819,4,0\n51,21.0,17.5,725,15,0\n31,21.8,12.5,836,10,0\n58,6.0,15.3,669,7,1\n42,16.5,19.8,727,21,0\n47,19.2,1.9,610,23,0\n50,6.8,14.8,685,21,0\n58,24.1,23.7,609,9,1\n34,21.7,10.4,592,13,0\n29,20.2,13.5,607,4,1\n32,10.6,22.6,788,6,1\n38,14.3,16.8,568,17,1\n25,5.3,20.1,775,4,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lowering the threshold from 0.5 to 0.3 catches at least as many defaulters, but also flags more people who would have paid: threshold 0.5: caught 6, false alarms 1; threshold 0.3: caught 6, false alarms 2."
+    },
+    {
+     "test": 1,
+     "why": "Lowering the threshold from 0.5 to 0.3 catches at least as many defaulters, but also flags more people who would have paid: threshold 0.5: caught 5, false alarms 1; threshold 0.3: caught 7, false alarms 1."
+    },
+    {
+     "test": 2,
+     "why": "Lowering the threshold from 0.5 to 0.3 catches at least as many defaulters, but also flags more people who would have paid: threshold 0.5: caught 8, false alarms 4; threshold 0.3: caught 9, false alarms 5."
+    }
+   ],
+   "hints": {
+    "idea": "A threshold trades two kinds of error: missing a defaulter, and wrongly flagging a good borrower. Moving it down catches more of the first and makes more of the second.",
+    "approach": "flag = p >= t; caught = (flag & (y_test == 1)).sum(); false alarms = (flag & (y_test == 0)).sum().",
+    "outline": "split; fit; p = model.predict_proba(X_test)[:, 1]; y_true = y_test.to_numpy(); loop over [0.5, 0.3] and print."
+   },
+   "tutorial": {
+    "steps": [
+     "Split 70/30 with random_state=0 and stratify=y, fit the pipeline on the training rows.",
+     "p = model.predict_proba(X_test)[:, 1] and y_true = y_test.to_numpy().",
+     "For each threshold make the mask flag = p >= t.",
+     "Count flagged defaulters and flagged non-defaulters with &.",
+     "Print one line per threshold."
+    ],
+    "why": "These two counts are what a risk manager weighs when picking a threshold. Chapter 6 gives them names and turns them into metrics. O(test rows) per threshold."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X_train, y_train)\np = model.predict_proba(X_test)[:, 1]\ny_true = y_test.to_numpy()\nfor t in [0.5, 0.3]:\n    flag = p >= t\n    caught = int((flag & (y_true == 1)).sum())\n    alarms = int((flag & (y_true == 0)).sum())\n    print(f\"threshold {t}: caught {caught}, false alarms {alarms}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\n# split, fit, then count caught defaulters and false alarms at 0.5 and 0.3\n"
+   },
+   "mistake": {
+    "text": "Counting all flagged applicants as caught defaulters.",
+    "why": "Some flagged applicants would have paid back. Split the flagged ones by their real label with &."
+   }
+  },
+  {
+   "id": "ml-5-2-q6",
+   "display": "5.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The cheapest threshold",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nUse X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = defaulted. Split with train_test_split(X, y, test_size=0.3, random_state=0, stratify=y): the 30 percent are validation rows. Fit a Pipeline of StandardScaler() and LogisticRegression() on the training rows and take the validation rows' probabilities.\nA missed defaulter (probability below the threshold but defaulted 1) costs 5; a false alarm (flagged but defaulted 0) costs 1. For thresholds 0.1, 0.2, ..., 0.9 work out cost = 5 * missed + 1 * false alarms. Print three lines: best threshold: <the threshold with the lowest cost; the smallest one if tied>, cost: <its cost> and cost at 0.5: <cost>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n57,22.0,2.7,594,10,1\n27,23.3,16.1,826,6,0\n56,13.0,12.4,594,13,1\n56,3.6,18.3,801,17,0\n32,11.1,15.4,770,9,0\n43,17.7,6.7,692,16,0\n32,13.1,2.0,812,11,0\n45,12.4,14.2,775,9,0\n27,8.2,17.8,600,6,1\n25,3.2,19.4,653,4,1\n36,10.2,9.9,712,15,1\n37,21.3,9.3,820,16,0\n49,24.9,9.5,697,24,1\n31,19.7,6.2,680,1,0\n42,21.8,20.4,793,20,0\n56,8.2,6.0,808,2,1\n30,16.4,10.2,698,9,0\n36,16.5,22.8,576,4,1\n26,10.4,11.2,577,5,1\n42,24.9,6.5,816,17,0\n40,12.7,6.4,584,1,1\n46,5.0,8.0,645,2,1\n44,12.9,11.7,771,0,0\n41,3.8,21.0,626,1,1\n38,15.9,12.2,783,17,0\n27,11.1,4.0,665,6,1\n26,15.0,19.1,736,5,0\n50,6.3,1.6,680,20,0\n44,13.1,22.9,848,16,0\n41,7.6,15.3,722,10,1\n48,5.3,21.0,680,11,1\n26,20.7,14.2,596,5,0\n42,19.6,11.9,771,16,0\n33,5.5,11.7,594,5,1\n38,17.7,10.1,703,5,1\n41,24.6,7.3,832,20,0\n36,11.9,9.5,583,10,1\n43,24.8,20.6,641,21,1\n28,14.2,15.7,701,3,1\n53,3.6,15.0,647,0,1\n24,5.5,5.4,618,3,1\n22,19.5,14.1,740,1,1\n34,14.4,24.2,730,3,1\n57,11.6,10.9,683,10,1\n28,23.8,17.6,712,7,0\n50,5.0,18.4,739,22,1\n56,10.8,24.6,818,9,0\n35,21.4,12.1,740,14,1\n46,9.2,5.0,802,3,0\n53,22.0,9.7,813,4,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "best threshold: 0.3\ncost: 4\ncost at 0.5: 13",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n57,22.0,2.7,594,10,1\n27,23.3,16.1,826,6,0\n56,13.0,12.4,594,13,1\n56,3.6,18.3,801,17,0\n32,11.1,15.4,770,9,0\n43,17.7,6.7,692,16,0\n32,13.1,2.0,812,11,0\n45,12.4,14.2,775,9,0\n27,8.2,17.8,600,6,1\n25,3.2,19.4,653,4,1\n36,10.2,9.9,712,15,1\n37,21.3,9.3,820,16,0\n49,24.9,9.5,697,24,1\n31,19.7,6.2,680,1,0\n42,21.8,20.4,793,20,0\n56,8.2,6.0,808,2,1\n30,16.4,10.2,698,9,0\n36,16.5,22.8,576,4,1\n26,10.4,11.2,577,5,1\n42,24.9,6.5,816,17,0\n40,12.7,6.4,584,1,1\n46,5.0,8.0,645,2,1\n44,12.9,11.7,771,0,0\n41,3.8,21.0,626,1,1\n38,15.9,12.2,783,17,0\n27,11.1,4.0,665,6,1\n26,15.0,19.1,736,5,0\n50,6.3,1.6,680,20,0\n44,13.1,22.9,848,16,0\n41,7.6,15.3,722,10,1\n48,5.3,21.0,680,11,1\n26,20.7,14.2,596,5,0\n42,19.6,11.9,771,16,0\n33,5.5,11.7,594,5,1\n38,17.7,10.1,703,5,1\n41,24.6,7.3,832,20,0\n36,11.9,9.5,583,10,1\n43,24.8,20.6,641,21,1\n28,14.2,15.7,701,3,1\n53,3.6,15.0,647,0,1\n24,5.5,5.4,618,3,1\n22,19.5,14.1,740,1,1\n34,14.4,24.2,730,3,1\n57,11.6,10.9,683,10,1\n28,23.8,17.6,712,7,0\n50,5.0,18.4,739,22,1\n56,10.8,24.6,818,9,0\n35,21.4,12.1,740,14,1\n46,9.2,5.0,802,3,0\n53,22.0,9.7,813,4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.4\ncost: 6\ncost at 0.5: 6",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n33,19.6,22.1,621,12,1\n39,22.5,21.4,646,5,1\n41,8.1,9.0,650,6,1\n51,17.9,2.4,783,17,0\n50,5.3,10.0,814,21,0\n48,15.9,14.0,714,21,0\n32,10.7,15.3,840,10,0\n57,16.1,4.8,676,2,1\n35,18.2,24.7,756,14,1\n39,16.8,4.8,604,9,1\n36,10.0,8.4,641,14,1\n44,11.7,16.0,615,17,0\n35,18.7,3.4,605,5,1\n51,16.4,9.0,730,11,0\n41,16.8,1.0,630,20,0\n38,7.6,17.7,720,14,1\n44,24.3,4.9,690,22,0\n29,13.9,1.3,582,8,1\n46,14.4,15.0,708,24,0\n46,18.1,16.5,716,22,1\n37,11.5,14.7,809,10,0\n57,16.9,2.9,588,17,1\n36,8.0,8.2,580,5,1\n37,20.5,16.2,806,16,0\n46,24.6,24.9,741,24,0\n23,8.4,7.2,584,2,1\n29,8.4,23.9,787,8,1\n42,6.5,11.6,831,10,0\n58,17.5,9.4,687,5,0\n54,9.2,7.2,566,18,1\n25,3.2,21.9,585,1,1\n40,9.9,8.0,708,13,0\n40,10.8,10.1,668,19,0\n54,5.5,10.3,687,3,1\n27,11.1,12.6,801,6,0\n41,12.9,11.0,698,20,0\n35,24.5,7.2,661,7,0\n49,3.2,9.1,800,15,0\n38,15.2,8.0,848,17,0\n47,18.3,21.3,716,22,0\n31,7.1,18.2,777,10,0\n52,19.9,22.9,565,11,0\n56,11.5,22.3,564,21,1\n48,19.2,9.0,802,1,0\n54,4.4,16.1,726,15,1\n37,13.1,22.7,598,16,0\n45,15.5,2.9,685,5,0\n24,23.4,14.5,773,3,1\n33,13.5,17.8,598,12,1\n25,23.1,16.7,600,4,0\n55,24.3,15.4,663,24,1\n41,25.0,22.9,650,0,1\n39,15.8,14.0,688,0,1\n36,9.1,23.5,645,6,1\n25,16.0,22.8,734,4,0\n26,9.0,19.1,597,1,1\n27,11.9,17.6,652,6,1\n49,22.6,8.2,664,8,0\n57,20.7,3.0,723,21,0\n45,12.5,23.0,593,3,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.4\ncost: 2\ncost at 0.5: 7",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,9.7,14.7,844,9,0\n23,23.6,20.8,633,2,0\n35,22.3,19.2,597,9,1\n43,14.2,12.4,611,19,1\n32,7.5,23.7,719,10,1\n46,16.1,13.1,562,14,1\n43,10.6,11.5,843,10,1\n37,15.8,13.4,817,16,0\n34,14.1,4.4,825,4,0\n31,4.8,11.4,686,10,1\n31,22.8,4.0,701,10,0\n22,10.3,3.4,702,1,0\n54,19.0,23.0,586,20,1\n47,3.6,14.7,647,3,1\n46,15.0,15.7,709,7,0\n39,12.4,15.8,758,18,1\n37,9.9,4.4,837,5,0\n55,10.4,11.1,724,10,1\n53,10.5,13.7,668,24,0\n47,7.8,5.0,610,16,1\n38,22.4,23.6,783,4,0\n26,4.4,14.4,651,5,1\n39,20.3,13.2,833,5,0\n52,11.5,3.0,684,24,1\n22,24.7,2.8,789,1,0\n58,23.0,14.3,669,14,0\n52,5.9,2.3,795,4,0\n55,14.9,19.8,626,18,0\n28,16.6,2.3,567,7,1\n35,22.6,13.4,579,14,1\n24,5.1,8.6,623,3,0\n26,22.0,7.2,616,5,1\n58,6.3,5.8,850,22,0\n52,22.0,24.6,697,12,0\n54,15.2,21.0,580,0,1\n23,4.2,2.3,822,2,0\n28,16.8,12.7,623,7,1\n37,11.8,19.3,739,16,1\n32,8.2,2.8,605,11,1\n27,7.0,11.7,635,6,1\n42,13.6,8.1,704,3,1\n37,19.4,12.3,623,0,1\n38,15.6,21.0,839,10,0\n25,19.8,8.6,740,4,0\n37,4.1,7.6,713,10,1\n23,18.9,18.7,570,2,1\n40,24.1,1.3,730,8,0\n27,16.2,9.1,591,6,0\n42,7.5,18.1,735,13,1\n28,18.8,17.1,753,7,0\n44,14.2,3.7,674,7,0\n51,12.1,20.4,653,24,1\n39,22.4,8.2,664,0,0\n38,5.3,6.3,850,4,0\n47,18.0,7.4,589,23,1\n23,8.0,13.6,634,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.5\ncost: 1\ncost at 0.5: 1",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n43,5.2,5.6,828,12,0\n44,17.5,15.8,572,21,0\n24,20.8,7.0,817,0,0\n26,17.2,11.7,609,5,1\n44,21.6,8.2,764,9,0\n49,23.8,2.7,639,19,1\n27,3.6,6.3,687,6,1\n42,11.2,14.2,716,6,0\n53,13.1,6.8,816,7,0\n24,23.6,1.5,748,3,0\n35,4.2,14.2,741,14,1\n54,3.3,16.6,759,24,1\n55,14.8,8.3,849,24,0\n38,24.9,3.5,720,17,0\n22,3.7,2.7,676,1,1\n25,22.9,22.7,763,4,0\n47,22.2,20.5,625,23,0\n29,19.9,6.4,635,8,1\n24,17.1,11.0,704,3,0\n52,23.1,24.7,630,2,1\n30,12.1,19.3,828,4,0\n47,4.2,12.3,843,8,0\n54,9.8,9.1,577,23,1\n49,21.4,24.5,802,24,0\n46,22.1,16.6,669,4,0\n26,13.3,17.1,594,5,1\n31,19.6,5.8,587,0,1\n29,19.1,16.2,627,8,1\n29,15.7,18.8,701,8,0\n52,6.4,16.7,723,16,0\n34,4.5,22.0,850,7,0\n33,24.9,7.3,842,4,0\n49,24.3,17.3,579,19,1\n56,17.2,6.7,708,17,0\n54,16.1,21.0,660,13,1\n58,8.1,10.1,564,24,1\n48,14.7,10.5,674,7,1\n26,14.2,10.1,644,5,0\n47,22.7,14.3,663,10,1\n34,13.3,18.9,710,13,0\n42,21.7,3.4,564,10,1\n40,7.5,11.8,818,1,0\n26,14.3,9.9,675,5,1\n46,23.4,4.0,799,16,0\n26,17.6,8.3,714,1,0\n22,19.7,4.6,582,1,1\n26,11.7,18.6,835,2,0\n37,14.0,15.4,621,4,1\n45,23.0,12.9,757,4,0\n36,24.8,12.3,581,15,1\n22,19.8,6.7,712,1,0\n36,15.0,5.0,743,15,0\n27,13.1,7.5,618,6,1\n47,24.5,19.0,579,22,1\n37,13.1,7.2,720,16,0\n37,23.1,14.0,632,16,1\n29,8.2,12.2,711,1,0\n28,22.7,5.1,850,7,0\n27,12.0,19.6,596,6,1\n49,22.4,15.0,642,13,1\n51,20.0,8.3,824,21,0\n37,8.5,3.5,593,16,1\n22,21.7,23.8,627,1,1\n55,5.7,19.7,699,9,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.3\ncost: 10\ncost at 0.5: 17",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n36,9.9,16.1,599,1,1\n54,4.5,20.1,643,14,1\n34,18.1,2.6,619,13,0\n53,16.0,22.1,687,8,1\n52,14.7,18.5,743,19,0\n38,10.3,10.9,822,11,0\n38,10.1,9.3,785,17,0\n29,4.5,5.7,654,2,0\n55,22.2,1.3,829,14,0\n49,4.4,18.1,712,1,1\n25,10.5,17.8,577,4,1\n43,19.8,10.2,728,9,0\n41,19.9,16.2,707,17,0\n22,15.7,3.6,565,1,1\n36,12.5,9.9,674,10,0\n35,4.3,18.0,605,4,1\n26,8.6,20.9,688,5,0\n22,15.3,17.5,722,1,0\n35,16.5,8.1,794,14,0\n34,7.3,5.8,631,13,1\n51,16.8,11.3,641,19,0\n37,7.1,12.3,630,4,1\n45,16.2,14.6,815,14,0\n44,23.9,3.0,773,7,0\n29,8.4,20.6,600,3,1\n33,21.3,15.5,611,1,1\n30,12.5,9.2,618,9,0\n28,19.8,1.1,837,7,0\n25,6.4,19.5,618,4,1\n38,20.4,18.0,646,8,1\n46,24.2,5.1,652,5,1\n58,18.8,19.0,638,8,0\n27,12.1,4.4,770,6,0\n49,13.6,13.0,786,11,0\n44,24.6,3.2,837,4,0\n52,19.1,3.5,711,12,0\n27,12.5,5.9,664,6,0\n58,20.5,5.2,726,3,0\n26,24.9,14.2,624,5,0\n54,19.1,8.5,757,10,1\n28,12.7,4.8,577,2,1\n50,9.0,7.8,815,6,0\n50,22.3,15.7,834,6,0\n44,7.6,14.5,785,7,0\n27,12.0,23.2,669,6,0\n47,7.9,1.2,799,11,0\n34,14.3,21.6,701,13,1\n35,22.2,2.6,820,13,0\n38,5.0,9.0,837,17,0\n35,4.2,23.5,622,14,1\n54,17.7,18.2,832,4,1\n26,13.9,14.7,791,5,0\n58,5.4,2.5,681,23,0\n46,24.6,24.1,635,17,1\n28,23.2,23.4,694,7,1\n44,23.4,11.5,619,16,0\n48,13.9,24.7,722,11,0\n54,5.1,13.3,565,24,1\n50,12.4,6.6,665,20,1\n24,13.1,15.4,572,3,1\n39,3.6,22.6,755,15,1\n58,6.8,3.9,660,1,1\n29,22.9,23.5,649,8,1\n31,10.8,14.1,806,7,0\n38,5.4,21.7,777,17,1\n48,14.0,21.4,563,23,0\n56,23.9,17.1,794,11,0\n54,18.3,6.9,647,13,0\n55,15.7,15.5,710,10,1\n22,13.9,1.3,756,1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.2\ncost: 4\ncost at 0.5: 16",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,18.3,7.2,643,10,0\n26,18.6,21.0,616,5,1\n38,17.2,25.0,829,17,0\n58,10.8,8.0,611,7,0\n31,24.8,8.7,716,3,0\n33,7.9,4.3,790,12,0\n31,9.9,19.4,562,4,1\n49,17.8,19.1,716,0,0\n23,11.8,16.2,566,2,1\n22,9.7,15.0,642,1,1\n28,16.3,19.0,649,7,1\n26,17.2,16.0,722,0,1\n47,19.8,7.4,676,5,0\n31,12.5,24.9,734,5,1\n44,10.8,12.0,800,8,0\n54,5.4,14.6,646,13,1\n55,13.6,16.5,749,22,0\n49,24.9,23.3,664,7,1\n31,14.6,3.7,815,10,0\n41,23.8,17.2,594,9,0\n51,3.4,3.5,609,11,1\n40,23.2,21.2,689,11,0\n57,18.2,20.9,777,24,0\n27,6.8,15.8,776,6,0\n54,24.4,20.8,763,0,0\n54,21.5,9.8,560,10,0\n56,12.0,8.7,645,11,1\n39,20.2,3.6,627,4,1\n40,14.0,10.1,575,19,1\n27,17.3,7.9,670,6,0\n38,14.0,18.0,733,0,1\n41,14.8,22.7,821,2,0\n57,21.6,18.3,692,0,1\n36,14.1,23.5,719,10,0\n36,16.6,10.0,598,12,1\n47,14.8,10.6,570,23,1\n33,3.7,11.4,632,10,1\n36,18.3,9.5,786,10,0\n37,8.5,24.6,752,11,1\n23,7.1,11.5,668,2,0\n49,20.9,23.5,613,17,1\n30,11.9,16.5,739,9,0\n39,14.4,19.0,637,8,0\n41,18.5,24.1,703,12,1\n43,16.2,8.9,659,6,1\n48,15.2,9.4,707,1,0\n46,3.6,13.9,747,17,0\n38,9.8,15.6,600,11,1\n28,19.0,17.4,813,1,0\n42,23.4,10.2,796,2,0\n52,8.3,5.4,628,9,0\n51,5.1,2.5,666,14,1\n32,16.8,3.1,627,11,1\n27,22.6,21.4,637,6,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A missed defaulter costs five times a false alarm, so the cheapest threshold is usually below 0.5: it flags more applicants to miss fewer defaulters. best threshold: 0.3, cost: 4, cost at 0.5: 13."
+    },
+    {
+     "test": 1,
+     "why": "A missed defaulter costs five times a false alarm, so the cheapest threshold is usually below 0.5: it flags more applicants to miss fewer defaulters. best threshold: 0.4, cost: 6, cost at 0.5: 6."
+    },
+    {
+     "test": 2,
+     "why": "A missed defaulter costs five times a false alarm, so the cheapest threshold is usually below 0.5: it flags more applicants to miss fewer defaulters. best threshold: 0.4, cost: 2, cost at 0.5: 7."
+    }
+   ],
+   "hints": {
+    "idea": "When the two errors cost different amounts, 0.5 is rarely the best threshold. Try a list of thresholds and keep the cheapest.",
+    "approach": "for t in thresholds: flag = p >= t; missed = (~flag & (y_val == 1)).sum(); alarms = (flag & (y_val == 0)).sum(); cost = 5 * missed + alarms.",
+    "outline": "keep best_t and best_cost; update only when cost < best_cost (so the smaller threshold wins a tie); print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Split 70/30 and fit on the training rows.",
+     "p = probabilities of the validation rows; y_val as a numpy array.",
+     "Thresholds: [0.1, 0.2, ..., 0.9] (round(k / 10, 1) for k in 1..9).",
+     "For each, count missed defaulters and false alarms and work out the cost.",
+     "Keep the lowest cost (strict <, so ties keep the smaller threshold); also the cost at 0.5; print."
+    ],
+    "why": "Lenders lose far more on a bad loan than on a manual check of a good applicant, so they set the threshold from costs, on validation rows. O(thresholds times rows)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X_train, y_train)\np = model.predict_proba(X_val)[:, 1]\ny_true = y_val.to_numpy()\n\ndef cost(t):\n    flag = p >= t\n    missed = (~flag & (y_true == 1)).sum()\n    alarms = (flag & (y_true == 0)).sum()\n    return int(5 * missed + alarms)\n\nbest_t, best_cost = None, None\nfor k in range(1, 10):\n    t = round(k / 10, 1)\n    c = cost(t)\n    if best_cost is None or c < best_cost:\n        best_t, best_cost = t, c\nprint(f\"best threshold: {best_t}\")\nprint(f\"cost: {best_cost}\")\nprint(f\"cost at 0.5: {cost(0.5)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\n# split, fit, try thresholds 0.1 to 0.9 on the validation rows, keep the cheapest\n"
+   },
+   "mistake": {
+    "text": "Using <= when keeping the best cost.",
+    "why": "Then a later, larger threshold with the same cost replaces the earlier one. The task asks for the smallest threshold on a tie: update only on <."
+   }
+  },
+  {
+   "id": "ml-5-2-q7",
+   "display": "5.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How many to call?",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0).\nFit a Pipeline of StandardScaler() and LogisticRegression() on X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]] and y = churned (all rows) and take every customer's churn probability. The retention team calls every customer flagged at the threshold (probability at least it).\nFor thresholds 0.2, 0.4, 0.6 and 0.8 print <t>: call <share of all customers flagged>%, reach <share of churners who are flagged>%, both in percent with exactly 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n46,549,41,1,postpaid,0\n31,539,1,0,prepaid,0\n13,289,49,0,prepaid,0\n60,489,40,1,prepaid,0\n49,219,1,0,prepaid,0\n24,1169,38,1,prepaid,1\n71,159,36,1,postpaid,0\n65,1149,40,1,prepaid,1\n62,769,57,0,prepaid,0\n41,699,56,1,postpaid,0\n63,1169,44,1,prepaid,1\n43,219,25,0,postpaid,0\n16,349,27,4,postpaid,1\n16,359,8,3,postpaid,1\n70,179,3,3,prepaid,0\n18,919,38,0,postpaid,0\n71,1179,44,2,prepaid,0\n52,919,57,0,prepaid,0\n70,679,53,0,prepaid,0\n40,349,13,0,postpaid,0\n67,469,36,2,postpaid,1\n56,509,14,0,postpaid,0\n22,779,48,1,prepaid,1\n4,159,39,0,postpaid,0\n59,689,52,1,prepaid,0\n42,1059,51,1,prepaid,0\n24,909,45,1,postpaid,1\n18,719,60,3,prepaid,1\n70,519,7,3,postpaid,0\n39,169,13,1,prepaid,1\n11,979,59,0,prepaid,0\n50,1159,6,1,postpaid,0\n63,949,8,3,prepaid,0\n9,1159,9,1,prepaid,1\n29,999,4,0,prepaid,1\n14,979,44,0,postpaid,0\n9,659,45,1,prepaid,1\n14,1099,54,1,prepaid,1\n67,1029,16,1,prepaid,1\n2,1139,44,0,postpaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "0.2: call 72.5%, reach 93.3%\n0.4: call 42.5%, reach 60.0%\n0.6: call 17.5%, reach 40.0%\n0.8: call 5.0%, reach 13.3%",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n46,549,41,1,postpaid,0\n31,539,1,0,prepaid,0\n13,289,49,0,prepaid,0\n60,489,40,1,prepaid,0\n49,219,1,0,prepaid,0\n24,1169,38,1,prepaid,1\n71,159,36,1,postpaid,0\n65,1149,40,1,prepaid,1\n62,769,57,0,prepaid,0\n41,699,56,1,postpaid,0\n63,1169,44,1,prepaid,1\n43,219,25,0,postpaid,0\n16,349,27,4,postpaid,1\n16,359,8,3,postpaid,1\n70,179,3,3,prepaid,0\n18,919,38,0,postpaid,0\n71,1179,44,2,prepaid,0\n52,919,57,0,prepaid,0\n70,679,53,0,prepaid,0\n40,349,13,0,postpaid,0\n67,469,36,2,postpaid,1\n56,509,14,0,postpaid,0\n22,779,48,1,prepaid,1\n4,159,39,0,postpaid,0\n59,689,52,1,prepaid,0\n42,1059,51,1,prepaid,0\n24,909,45,1,postpaid,1\n18,719,60,3,prepaid,1\n70,519,7,3,postpaid,0\n39,169,13,1,prepaid,1\n11,979,59,0,prepaid,0\n50,1159,6,1,postpaid,0\n63,949,8,3,prepaid,0\n9,1159,9,1,prepaid,1\n29,999,4,0,prepaid,1\n14,979,44,0,postpaid,0\n9,659,45,1,prepaid,1\n14,1099,54,1,prepaid,1\n67,1029,16,1,prepaid,1\n2,1139,44,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.2: call 60.0%, reach 100.0%\n0.4: call 38.0%, reach 78.9%\n0.6: call 24.0%, reach 57.9%\n0.8: call 20.0%, reach 52.6%",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,869,38,0,postpaid,1\n30,899,13,4,prepaid,1\n62,809,32,2,prepaid,0\n45,559,4,0,prepaid,0\n49,579,51,1,postpaid,0\n43,939,42,1,prepaid,0\n14,779,16,0,prepaid,0\n36,859,14,1,prepaid,1\n64,579,18,0,postpaid,0\n42,499,52,0,prepaid,0\n54,1089,14,1,postpaid,0\n48,289,11,2,prepaid,1\n43,349,41,2,prepaid,1\n56,709,3,0,prepaid,0\n72,179,7,3,postpaid,0\n38,399,16,0,prepaid,0\n6,729,58,1,prepaid,1\n57,1189,10,0,postpaid,0\n57,879,45,1,prepaid,0\n5,999,60,2,prepaid,1\n21,389,46,2,prepaid,1\n55,1079,19,1,prepaid,0\n23,779,15,0,postpaid,1\n53,829,8,1,postpaid,0\n33,1149,54,1,postpaid,0\n2,779,17,1,prepaid,1\n55,659,7,3,prepaid,1\n43,969,35,0,prepaid,0\n67,889,25,3,prepaid,0\n15,189,37,2,prepaid,1\n24,1129,20,0,prepaid,0\n11,959,15,0,prepaid,1\n65,1079,6,0,postpaid,0\n24,299,48,1,postpaid,0\n20,1199,8,2,prepaid,1\n71,959,34,0,prepaid,0\n20,559,26,4,prepaid,1\n60,609,28,2,prepaid,0\n18,749,44,3,prepaid,1\n11,159,8,0,postpaid,0\n33,169,29,0,prepaid,0\n23,769,36,1,postpaid,1\n19,739,18,0,prepaid,0\n54,1079,38,1,prepaid,0\n33,499,30,1,prepaid,1\n8,159,19,3,prepaid,1\n3,1049,20,0,postpaid,0\n57,609,33,1,postpaid,0\n47,1009,36,0,prepaid,0\n29,169,26,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.2: call 76.1%, reach 100.0%\n0.4: call 69.6%, reach 95.8%\n0.6: call 41.3%, reach 66.7%\n0.8: call 23.9%, reach 45.8%",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n23,469,11,1,prepaid,1\n54,749,56,3,postpaid,1\n2,769,16,1,prepaid,1\n62,409,45,1,prepaid,0\n34,519,40,3,postpaid,1\n4,799,6,0,prepaid,1\n52,709,9,2,prepaid,1\n6,789,55,0,prepaid,0\n66,199,40,3,postpaid,1\n47,829,59,2,postpaid,1\n24,1109,12,0,postpaid,0\n28,1129,53,2,prepaid,1\n64,1059,1,0,prepaid,0\n10,179,12,1,prepaid,1\n13,749,58,1,prepaid,1\n13,149,53,0,prepaid,0\n37,1079,25,1,prepaid,1\n67,339,13,0,prepaid,0\n46,309,12,0,prepaid,0\n22,429,29,2,postpaid,0\n10,559,6,1,prepaid,0\n26,839,55,3,prepaid,1\n16,489,3,1,prepaid,1\n7,989,22,1,postpaid,1\n15,489,32,3,postpaid,1\n65,559,1,1,prepaid,0\n64,679,22,0,postpaid,0\n56,1059,55,2,prepaid,0\n3,279,42,2,prepaid,1\n65,809,20,1,prepaid,0\n24,1029,31,0,prepaid,1\n16,769,22,0,postpaid,0\n29,919,28,3,postpaid,1\n20,929,2,1,postpaid,1\n19,579,2,1,postpaid,0\n28,709,58,0,prepaid,1\n67,1089,10,0,postpaid,0\n17,439,7,1,prepaid,0\n63,799,40,4,prepaid,1\n45,329,13,0,postpaid,0\n3,1079,37,2,prepaid,1\n71,449,37,3,prepaid,0\n51,209,57,1,prepaid,0\n6,1029,14,1,prepaid,1\n60,439,38,0,prepaid,0\n64,929,52,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.2: call 89.3%, reach 100.0%\n0.4: call 64.3%, reach 84.0%\n0.6: call 21.4%, reach 28.0%\n0.8: call 0.0%, reach 0.0%",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n31,589,10,1,prepaid,0\n10,659,41,1,postpaid,1\n40,559,32,0,postpaid,1\n35,1159,16,2,prepaid,1\n42,1099,22,0,prepaid,0\n33,1099,54,0,prepaid,0\n29,799,3,1,prepaid,1\n60,849,21,2,postpaid,0\n48,959,16,3,postpaid,1\n65,739,36,1,postpaid,0\n34,939,57,2,prepaid,1\n7,749,46,0,prepaid,1\n61,659,44,0,prepaid,0\n28,389,52,1,postpaid,1\n3,579,20,1,postpaid,1\n63,369,13,0,postpaid,0\n2,1059,40,1,prepaid,1\n21,889,9,1,prepaid,1\n12,1189,3,0,postpaid,0\n48,899,38,1,postpaid,1\n1,1109,1,0,prepaid,1\n37,249,35,1,prepaid,0\n31,1149,20,1,prepaid,1\n30,359,60,2,postpaid,1\n57,1199,28,2,postpaid,0\n39,299,20,2,postpaid,0\n17,409,31,0,prepaid,1\n55,889,36,2,postpaid,0\n58,169,48,2,prepaid,0\n34,449,21,1,prepaid,1\n65,1169,27,0,postpaid,0\n5,549,51,1,prepaid,0\n55,1019,38,1,prepaid,0\n25,1129,49,0,postpaid,1\n66,1109,7,0,prepaid,0\n23,539,50,0,postpaid,1\n14,189,45,0,prepaid,1\n57,1019,13,1,prepaid,0\n37,1009,32,3,postpaid,0\n11,599,32,0,prepaid,0\n19,879,33,0,prepaid,0\n43,879,11,1,prepaid,0\n19,739,19,0,prepaid,0\n44,969,50,0,postpaid,0\n11,959,8,0,postpaid,0\n50,389,5,2,prepaid,0\n3,169,15,0,postpaid,1\n22,899,50,1,postpaid,1\n33,1029,24,3,postpaid,1\n9,829,33,1,prepaid,0\n4,679,45,1,postpaid,0\n33,289,2,1,prepaid,0\n72,919,7,1,prepaid,0\n1,729,31,1,postpaid,0\n40,649,26,1,prepaid,1\n63,299,5,3,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.2: call 65.0%, reach 95.2%\n0.4: call 43.3%, reach 66.7%\n0.6: call 20.0%, reach 47.6%\n0.8: call 3.3%, reach 9.5%",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,939,1,2,prepaid,1\n62,1129,46,1,postpaid,0\n61,509,29,0,prepaid,0\n15,529,11,0,prepaid,0\n17,669,58,2,prepaid,1\n49,489,45,0,prepaid,0\n4,869,56,2,postpaid,1\n18,509,27,0,postpaid,0\n38,499,22,1,prepaid,1\n49,1139,22,2,postpaid,0\n9,989,27,2,postpaid,1\n40,599,1,0,postpaid,0\n55,1189,59,1,prepaid,0\n17,489,54,0,postpaid,0\n25,979,1,0,prepaid,1\n34,669,50,1,prepaid,1\n4,379,24,1,prepaid,1\n62,349,35,0,prepaid,0\n63,1039,35,1,prepaid,0\n40,1089,32,1,prepaid,0\n33,579,40,2,postpaid,0\n28,1039,7,3,prepaid,1\n23,949,33,1,postpaid,1\n19,849,28,2,postpaid,0\n55,329,27,1,prepaid,0\n14,889,29,1,prepaid,1\n35,269,51,3,prepaid,1\n34,499,42,1,postpaid,0\n45,529,34,1,postpaid,0\n15,839,35,1,prepaid,0\n67,429,6,1,prepaid,0\n20,389,56,1,prepaid,1\n52,239,30,1,postpaid,0\n64,1169,31,1,prepaid,0\n60,839,17,1,prepaid,0\n26,919,1,2,prepaid,0\n3,939,33,2,postpaid,1\n46,869,23,2,prepaid,1\n59,909,23,0,prepaid,0\n69,259,21,0,postpaid,0\n10,179,44,2,postpaid,1\n1,679,13,1,postpaid,0\n62,929,31,2,postpaid,0\n16,639,17,1,postpaid,0\n24,929,37,2,prepaid,0\n45,459,33,3,prepaid,1\n37,959,54,1,postpaid,1\n67,649,24,4,postpaid,0\n55,859,34,2,postpaid,0\n23,1099,3,0,postpaid,0\n4,249,54,0,postpaid,0\n28,1109,29,2,prepaid,1\n25,1119,31,2,prepaid,0\n32,539,30,4,postpaid,1\n54,209,8,2,prepaid,1\n39,429,42,2,postpaid,0\n57,219,15,3,prepaid,0\n28,719,42,1,postpaid,0\n26,679,34,0,prepaid,0\n61,359,11,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0.2: call 68.2%, reach 93.8%\n0.4: call 34.1%, reach 62.5%\n0.6: call 18.2%, reach 31.2%\n0.8: call 2.3%, reach 6.2%",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n34,689,1,0,prepaid,1\n41,749,16,1,postpaid,0\n66,199,18,1,postpaid,0\n69,199,22,3,prepaid,0\n36,469,41,2,postpaid,1\n58,899,27,2,postpaid,0\n10,719,40,0,prepaid,1\n4,679,43,0,postpaid,0\n45,699,1,1,postpaid,1\n37,1099,21,1,postpaid,0\n41,199,7,1,postpaid,0\n67,599,7,1,prepaid,0\n18,1079,18,2,prepaid,0\n16,1039,56,3,prepaid,1\n53,959,48,1,postpaid,1\n67,1059,34,0,postpaid,0\n62,389,2,0,prepaid,0\n71,1129,39,0,postpaid,0\n30,629,12,1,postpaid,0\n64,379,3,0,postpaid,0\n5,439,3,2,postpaid,1\n71,259,13,0,postpaid,0\n45,1009,35,2,prepaid,1\n60,939,21,2,postpaid,1\n58,989,13,2,postpaid,0\n62,719,6,1,prepaid,0\n61,259,44,2,prepaid,0\n28,489,35,1,prepaid,1\n5,199,29,0,postpaid,1\n54,199,33,0,prepaid,1\n49,429,38,2,postpaid,0\n44,289,8,0,prepaid,0\n65,269,43,0,postpaid,0\n3,679,3,0,postpaid,1\n69,859,26,0,prepaid,0\n68,839,5,3,prepaid,1\n21,639,2,2,postpaid,0\n36,189,57,1,prepaid,0\n9,779,25,2,postpaid,1\n35,209,10,0,prepaid,0\n56,749,40,2,prepaid,0\n32,179,49,0,prepaid,0\n14,259,18,0,prepaid,1\n55,329,30,0,postpaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A low threshold calls many customers and reaches most churners; a high one calls few and misses many: 0.2: call 72.5%, reach 93.3%; 0.4: call 42.5%, reach 60.0%; 0.6: call 17.5%, reach 40.0%; 0.8: call 5.0%, reach 13.3%."
+    },
+    {
+     "test": 1,
+     "why": "A low threshold calls many customers and reaches most churners; a high one calls few and misses many: 0.2: call 60.0%, reach 100.0%; 0.4: call 38.0%, reach 78.9%; 0.6: call 24.0%, reach 57.9%; 0.8: call 20.0%, reach 52.6%."
+    },
+    {
+     "test": 2,
+     "why": "A low threshold calls many customers and reaches most churners; a high one calls few and misses many: 0.2: call 76.1%, reach 100.0%; 0.4: call 69.6%, reach 95.8%; 0.6: call 41.3%, reach 66.7%; 0.8: call 23.9%, reach 45.8%."
+    }
+   ],
+   "hints": {
+    "idea": "Every threshold is a different plan for the team: how many calls they must make, and what share of the leavers they reach.",
+    "approach": "flag = p >= t; call = flag.mean() * 100; reach = flag[y == 1].mean() * 100.",
+    "outline": "y = churn[\"churned\"].to_numpy(); loop over [0.2, 0.4, 0.6, 0.8]; print with :.1f."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit the pipeline on the three number features.",
+     "p = model.predict_proba(X)[:, 1]; y as a numpy array.",
+     "For each threshold: flag = p >= t.",
+     "call = share of all customers flagged; reach = share of churners flagged.",
+     "Print both in percent with 1 decimal."
+    ],
+    "why": "A team with 100 callers and 10,000 customers can only call so many: this table lets the manager pick a threshold that fits the team. O(n) per threshold."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"].to_numpy()\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X, y)\np = model.predict_proba(X)[:, 1]\nfor t in [0.2, 0.4, 0.6, 0.8]:\n    flag = p >= t\n    call = flag.mean() * 100\n    reach = flag[y == 1].mean() * 100\n    print(f\"{t}: call {call:.1f}%, reach {reach:.1f}%\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"].to_numpy()\n# fit, then for each threshold the share called and the share of churners reached\n"
+   },
+   "mistake": {
+    "text": "Working out reach as flagged churners divided by all customers.",
+    "why": "Reach asks: of the customers who really left, how many did we call? Divide by the number of churners: flag[y == 1].mean()."
+   }
+  },
+  {
+   "id": "ml-5-2-q8",
+   "display": "5.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which side of the boundary?",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0).\nFit LogisticRegression() on X = churn[[\"tenure_months\", \"complaints\"]] and y = churned (all rows). A customer has tenure_months 24 and complaints 1. Work out by hand z = w1 * 24 + w2 * 1 + b (weights from coef_[0], b = intercept_[0]).\nPrint three lines: z: <z, exactly 2 decimals>, churn side if z >= 0 else stay side, and predict: <model.predict for pd.DataFrame({\"tenure_months\": [24], \"complaints\": [1]})>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n68,649,47,3,prepaid,0\n57,1099,53,1,postpaid,0\n2,629,31,1,postpaid,0\n44,669,1,1,postpaid,0\n62,179,10,1,prepaid,0\n65,359,21,1,prepaid,0\n67,449,57,0,prepaid,0\n67,1029,1,1,prepaid,0\n46,169,57,0,prepaid,1\n3,249,39,0,postpaid,0\n72,419,6,1,prepaid,0\n65,939,56,1,postpaid,0\n19,679,11,0,postpaid,1\n17,889,19,1,postpaid,1\n2,559,49,0,prepaid,1\n4,859,32,2,postpaid,1\n72,1119,59,3,postpaid,1\n54,289,46,0,prepaid,0\n5,929,11,1,prepaid,1\n4,719,40,0,prepaid,1\n45,919,38,0,postpaid,0\n33,279,46,1,prepaid,1\n63,909,8,1,postpaid,0\n33,709,17,3,postpaid,1\n54,699,21,1,prepaid,0\n43,879,49,0,postpaid,0\n59,439,33,1,prepaid,0\n66,209,12,1,prepaid,0\n51,469,36,0,prepaid,0\n16,1049,19,0,prepaid,0\n67,169,46,1,postpaid,0\n64,739,45,1,postpaid,0\n54,509,59,1,prepaid,1\n24,859,46,0,prepaid,1\n29,279,1,2,prepaid,0\n34,219,60,1,postpaid,0\n58,839,15,2,prepaid,1\n10,869,44,0,postpaid,1\n13,209,47,1,prepaid,0\n63,639,26,1,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "z: 0.18\nchurn side\npredict: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n68,649,47,3,prepaid,0\n57,1099,53,1,postpaid,0\n2,629,31,1,postpaid,0\n44,669,1,1,postpaid,0\n62,179,10,1,prepaid,0\n65,359,21,1,prepaid,0\n67,449,57,0,prepaid,0\n67,1029,1,1,prepaid,0\n46,169,57,0,prepaid,1\n3,249,39,0,postpaid,0\n72,419,6,1,prepaid,0\n65,939,56,1,postpaid,0\n19,679,11,0,postpaid,1\n17,889,19,1,postpaid,1\n2,559,49,0,prepaid,1\n4,859,32,2,postpaid,1\n72,1119,59,3,postpaid,1\n54,289,46,0,prepaid,0\n5,929,11,1,prepaid,1\n4,719,40,0,prepaid,1\n45,919,38,0,postpaid,0\n33,279,46,1,prepaid,1\n63,909,8,1,postpaid,0\n33,709,17,3,postpaid,1\n54,699,21,1,prepaid,0\n43,879,49,0,postpaid,0\n59,439,33,1,prepaid,0\n66,209,12,1,prepaid,0\n51,469,36,0,prepaid,0\n16,1049,19,0,prepaid,0\n67,169,46,1,postpaid,0\n64,739,45,1,postpaid,0\n54,509,59,1,prepaid,1\n24,859,46,0,prepaid,1\n29,279,1,2,prepaid,0\n34,219,60,1,postpaid,0\n58,839,15,2,prepaid,1\n10,869,44,0,postpaid,1\n13,209,47,1,prepaid,0\n63,639,26,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: 0.74\nchurn side\npredict: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,619,26,0,postpaid,0\n64,629,24,1,postpaid,0\n7,579,2,0,postpaid,1\n4,1179,31,1,prepaid,1\n20,1099,46,2,postpaid,1\n43,1159,60,0,prepaid,0\n33,569,38,1,postpaid,0\n17,839,8,2,postpaid,1\n23,1099,48,2,prepaid,1\n20,1119,56,0,postpaid,0\n15,769,38,2,prepaid,1\n6,889,21,2,prepaid,1\n65,279,32,1,prepaid,0\n53,1179,51,1,postpaid,0\n35,839,45,0,prepaid,0\n50,309,18,1,prepaid,1\n17,449,2,1,postpaid,1\n51,639,27,1,postpaid,0\n47,879,33,0,prepaid,0\n23,299,50,2,postpaid,1\n54,169,46,2,prepaid,0\n64,1159,23,0,prepaid,0\n17,159,17,2,postpaid,0\n68,799,49,0,prepaid,0\n65,639,28,3,prepaid,1\n70,299,38,0,prepaid,0\n72,259,37,3,postpaid,0\n71,429,2,0,prepaid,0\n57,579,42,1,prepaid,0\n11,749,25,1,prepaid,1\n65,809,46,1,postpaid,0\n37,889,29,2,prepaid,1\n48,879,24,1,prepaid,1\n31,299,51,0,prepaid,0\n28,979,8,0,postpaid,1\n23,489,16,0,postpaid,0\n51,729,36,0,prepaid,1\n21,599,41,1,prepaid,0\n59,1179,5,1,postpaid,0\n61,649,17,1,prepaid,1\n4,169,42,4,prepaid,1\n62,799,21,1,postpaid,0\n34,719,27,2,postpaid,0\n28,869,18,1,prepaid,1\n14,169,14,2,postpaid,1\n4,769,56,1,prepaid,1\n10,239,42,4,prepaid,1\n6,159,12,1,postpaid,1\n33,1119,26,1,prepaid,1\n1,179,38,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: 1.00\nchurn side\npredict: 1",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n16,1039,5,1,postpaid,0\n40,399,22,2,prepaid,1\n39,869,30,1,prepaid,1\n50,1089,50,2,postpaid,0\n42,519,26,1,prepaid,1\n51,1049,52,0,postpaid,0\n65,309,56,0,prepaid,0\n72,329,32,0,postpaid,0\n8,479,42,0,postpaid,1\n38,429,15,1,postpaid,1\n45,889,24,3,postpaid,1\n43,1179,20,2,postpaid,1\n9,489,27,1,prepaid,1\n38,889,41,1,postpaid,1\n30,919,23,0,prepaid,0\n56,869,38,1,prepaid,0\n56,709,39,0,prepaid,0\n69,1009,12,0,prepaid,0\n26,389,54,3,postpaid,1\n15,699,10,0,prepaid,1\n45,869,43,0,prepaid,0\n53,409,56,3,prepaid,0\n33,889,39,1,postpaid,0\n50,559,37,1,prepaid,1\n31,1119,12,2,postpaid,0\n35,439,35,1,prepaid,0\n70,169,34,1,prepaid,0\n48,439,29,1,prepaid,1\n21,869,11,0,postpaid,1\n25,779,54,0,prepaid,0\n38,169,25,2,prepaid,0\n46,709,2,1,prepaid,1\n72,439,9,0,prepaid,0\n55,619,37,2,postpaid,0\n32,1029,41,1,prepaid,1\n45,369,35,0,prepaid,0\n60,529,59,1,prepaid,0\n47,749,46,1,prepaid,1\n25,1149,52,0,prepaid,1\n56,159,29,1,prepaid,1\n62,1009,14,2,prepaid,1\n61,259,28,1,postpaid,1\n65,569,51,2,prepaid,0\n41,1019,30,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: -1.29\nstay side\npredict: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n13,909,23,2,prepaid,1\n56,379,46,2,prepaid,0\n21,999,40,0,prepaid,0\n16,179,41,1,prepaid,0\n25,929,37,2,prepaid,0\n21,1029,25,1,prepaid,0\n8,989,10,3,postpaid,1\n35,519,42,0,prepaid,0\n17,1069,6,2,postpaid,1\n66,909,43,0,prepaid,0\n21,739,38,4,postpaid,1\n62,169,40,2,prepaid,0\n7,539,4,2,prepaid,1\n29,959,55,0,prepaid,0\n70,839,35,0,prepaid,0\n17,549,37,3,prepaid,1\n57,299,50,1,postpaid,1\n19,999,26,1,postpaid,0\n2,159,40,0,prepaid,0\n4,889,25,0,prepaid,1\n35,1139,51,1,postpaid,0\n43,509,44,2,postpaid,0\n61,229,55,0,postpaid,0\n70,629,41,1,postpaid,0\n13,239,51,1,prepaid,1\n72,649,11,0,prepaid,0\n45,679,28,0,postpaid,0\n57,509,30,3,prepaid,0\n18,259,40,1,prepaid,1\n54,509,37,2,prepaid,0\n20,549,26,2,prepaid,0\n2,1189,1,0,prepaid,0\n12,499,44,2,postpaid,0\n57,389,1,1,prepaid,0\n18,769,52,0,prepaid,0\n30,289,6,4,prepaid,1\n16,709,58,0,postpaid,0\n27,479,21,3,postpaid,0\n14,1139,38,2,prepaid,1\n50,409,59,0,postpaid,0\n10,829,50,0,postpaid,0\n72,549,3,1,prepaid,0\n67,649,7,1,postpaid,0\n31,1179,23,1,prepaid,0\n68,1139,6,1,prepaid,0\n33,699,26,1,prepaid,0\n1,829,13,2,prepaid,1\n67,219,45,0,prepaid,0\n57,459,57,1,postpaid,0\n25,429,2,3,postpaid,0\n11,629,16,1,postpaid,1\n41,809,10,0,prepaid,0\n71,449,60,2,prepaid,0\n24,349,45,0,prepaid,0\n63,219,55,1,prepaid,0\n62,219,39,5,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: -0.57\nstay side\npredict: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n25,329,47,3,postpaid,1\n46,1199,36,2,postpaid,1\n34,649,22,0,prepaid,0\n72,449,7,0,postpaid,0\n53,1139,34,0,postpaid,0\n69,1129,52,2,postpaid,0\n28,349,59,1,prepaid,0\n13,199,17,2,prepaid,0\n17,1069,5,2,postpaid,1\n21,449,36,0,postpaid,0\n47,509,49,4,prepaid,1\n33,389,38,0,prepaid,1\n42,739,28,0,prepaid,0\n39,1079,51,0,postpaid,0\n19,689,38,3,prepaid,1\n35,209,57,0,postpaid,0\n12,779,31,0,postpaid,0\n45,399,57,1,prepaid,0\n22,459,12,1,prepaid,1\n6,299,35,0,postpaid,0\n27,879,13,1,postpaid,1\n14,559,50,0,prepaid,1\n47,429,58,2,prepaid,1\n17,989,42,0,postpaid,0\n40,269,26,0,postpaid,0\n20,479,26,0,prepaid,0\n41,989,16,4,prepaid,0\n7,229,20,2,postpaid,0\n54,289,33,0,prepaid,0\n12,989,5,0,postpaid,0\n71,149,10,5,prepaid,1\n61,249,12,1,postpaid,0\n55,259,23,0,postpaid,0\n22,189,1,0,postpaid,0\n12,1059,53,0,prepaid,1\n57,809,50,2,postpaid,0\n25,309,50,1,postpaid,0\n65,559,24,2,prepaid,0\n46,299,16,4,postpaid,1\n55,469,42,0,prepaid,1\n11,249,26,0,prepaid,0\n37,239,28,1,prepaid,0\n45,259,24,1,prepaid,1\n31,309,26,2,prepaid,1\n54,599,23,1,prepaid,0\n30,1009,21,0,postpaid,0\n41,629,1,0,prepaid,1\n8,819,14,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: -0.96\nstay side\npredict: 0",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n18,229,44,0,prepaid,1\n19,229,20,0,prepaid,0\n44,649,31,0,postpaid,0\n69,489,31,3,postpaid,0\n5,949,43,1,prepaid,0\n70,449,13,1,postpaid,0\n67,589,2,2,postpaid,0\n38,799,14,1,prepaid,0\n43,959,12,0,prepaid,0\n63,1159,36,1,postpaid,0\n56,459,39,0,prepaid,0\n21,669,36,2,prepaid,1\n66,379,1,1,prepaid,0\n40,789,42,0,postpaid,0\n34,659,29,1,postpaid,0\n16,329,15,1,postpaid,0\n22,889,43,1,postpaid,0\n37,1059,15,3,prepaid,1\n56,1059,17,1,prepaid,0\n38,489,1,2,prepaid,0\n49,959,12,0,prepaid,0\n60,519,51,1,postpaid,0\n12,739,42,2,postpaid,1\n39,939,49,1,postpaid,0\n64,1059,24,1,prepaid,0\n17,759,28,1,postpaid,0\n46,1139,16,2,prepaid,1\n12,749,52,1,postpaid,0\n10,369,16,3,prepaid,1\n1,409,35,0,prepaid,0\n56,259,7,0,postpaid,0\n49,629,55,0,postpaid,0\n54,529,53,1,prepaid,0\n24,1179,57,2,prepaid,0\n1,729,54,1,postpaid,1\n24,479,59,0,prepaid,0\n68,249,7,1,prepaid,0\n51,809,42,1,postpaid,0\n42,939,56,1,prepaid,0\n19,959,18,2,postpaid,1\n62,539,47,1,prepaid,0\n8,459,38,1,prepaid,1\n23,249,32,2,postpaid,0\n37,1089,13,1,postpaid,1\n1,1129,15,2,prepaid,1\n59,359,21,2,prepaid,0\n30,199,26,3,prepaid,1\n64,589,10,0,prepaid,0\n62,999,42,2,postpaid,0\n28,659,5,0,prepaid,0\n50,519,17,1,prepaid,0\n15,669,56,1,prepaid,0\n63,979,10,1,prepaid,1\n59,1149,14,0,postpaid,0\n71,1019,50,0,postpaid,0\n64,1089,22,0,postpaid,0\n21,1139,33,1,prepaid,1\n50,559,43,3,postpaid,1\n21,709,44,0,postpaid,0\n2,1019,38,0,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z >= 0 means a probability of at least 0.5, which is exactly where predict says 1, so the side and the predicted label always agree: z: 0.18, churn side, predict: 1."
+    },
+    {
+     "test": 1,
+     "why": "z >= 0 means a probability of at least 0.5, which is exactly where predict says 1, so the side and the predicted label always agree: z: 0.74, churn side, predict: 1."
+    },
+    {
+     "test": 2,
+     "why": "z >= 0 means a probability of at least 0.5, which is exactly where predict says 1, so the side and the predicted label always agree: z: 1.00, churn side, predict: 1."
+    }
+   ],
+   "hints": {
+    "idea": "The sign of z tells the side of the boundary: z >= 0 is the class 1 side (probability at least 0.5), z < 0 the class 0 side.",
+    "approach": "w1, w2 = model.coef_[0]; z = w1 * 24 + w2 * 1 + model.intercept_[0].",
+    "outline": "print z with :.2f; print the side; print int(model.predict(new)[0])."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit LogisticRegression on the two columns.",
+     "Read w1, w2 and b.",
+     "z = w1 * 24 + w2 * 1 + b.",
+     "Side: churn side if z >= 0, else stay side.",
+     "Check with model.predict on a one-row DataFrame."
+    ],
+    "why": "The boundary is a line in the (tenure, complaints) plane; the sign of z says on which side a customer falls, with no sigmoid needed. O(1)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\nw1, w2 = model.coef_[0]\nb = model.intercept_[0]\nz = w1 * 24 + w2 * 1 + b\nprint(f\"z: {z:.2f}\")\nprint(\"churn side\" if z >= 0 else \"stay side\")\nnew = pd.DataFrame({\"tenure_months\": [24], \"complaints\": [1]})\nprint(f\"predict: {int(model.predict(new)[0])}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\n# z by hand for tenure 24 and 1 complaint, the side, and predict\n"
+   },
+   "mistake": {
+    "text": "Comparing z with 0.5.",
+    "why": "0.5 is the boundary for the probability. For z, the line's value, the boundary is 0."
+   }
+  },
+  {
+   "id": "ml-5-2-q9",
+   "display": "5.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pick on validation, check on test",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nUse X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = defaulted. Split 60/20/20 (lesson 1.4): first X_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y), then X_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0, stratify=y_rest). Fit a Pipeline of StandardScaler() and LogisticRegression() on the training rows.\nCost = 5 * missed defaulters + 1 * false alarms. Pick the threshold from 0.1, 0.2, ..., 0.9 with the lowest cost on the validation rows (the smallest one if tied). Print four lines: best threshold: <t>, validation cost: <cost>, test cost: <cost at that threshold on the test rows> and test cost at 0.5: <cost>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,9.5,3.2,690,10,0\n50,23.8,16.1,625,18,1\n44,5.2,9.1,670,17,1\n28,4.4,15.0,850,7,1\n37,11.7,2.8,670,16,1\n56,15.5,18.0,772,22,0\n39,8.4,13.1,809,2,0\n51,13.2,6.9,802,7,0\n37,11.5,9.0,658,8,1\n45,6.9,17.1,674,19,1\n49,10.4,2.4,693,14,0\n24,11.2,6.2,630,1,0\n32,22.9,19.4,824,11,0\n33,14.9,16.1,608,12,1\n40,7.2,21.5,610,12,1\n47,16.7,6.2,790,21,0\n53,6.5,5.7,594,10,1\n58,10.3,18.7,582,13,1\n46,24.9,24.9,828,19,0\n29,21.3,24.2,706,8,0\n47,20.3,17.3,650,3,0\n32,13.3,22.3,765,5,0\n34,19.0,1.9,737,13,0\n57,23.6,7.1,802,13,0\n42,8.1,21.6,688,19,1\n34,5.6,17.0,622,13,1\n22,6.7,5.8,560,1,1\n24,14.1,14.9,691,3,0\n58,24.5,13.4,677,1,0\n54,16.2,18.5,717,1,0\n49,19.1,21.6,835,8,0\n34,6.2,19.0,752,13,0\n29,5.3,11.7,608,8,1\n38,14.6,15.3,755,10,1\n22,14.5,23.0,701,1,0\n40,5.2,23.5,793,19,0\n27,23.6,13.8,666,0,1\n50,16.4,9.2,821,16,0\n56,22.8,17.6,787,22,0\n31,7.8,17.9,716,10,0\n49,19.1,9.4,736,22,0\n49,22.5,10.9,641,24,0\n22,6.6,8.9,627,1,1\n54,8.0,7.9,800,20,0\n43,11.7,3.6,776,18,0\n38,4.7,5.7,829,14,0\n29,19.4,20.0,827,4,0\n41,19.8,1.4,811,11,0\n41,15.9,17.2,585,13,1\n45,23.0,16.8,821,9,0\n56,15.5,16.1,734,15,0\n50,11.2,10.7,703,5,1\n28,22.7,17.5,736,7,0\n39,8.1,17.6,760,2,1\n26,19.2,3.0,834,5,0\n37,18.7,8.8,571,9,1\n23,17.8,19.0,685,2,1\n57,13.7,5.3,650,15,1\n36,22.5,21.2,623,8,1\n27,11.1,5.9,612,6,0\n54,4.3,18.7,632,8,1\n43,17.9,13.3,665,6,1\n40,23.4,20.7,701,10,1\n47,16.1,15.1,655,2,0\n47,8.6,10.5,643,23,0\n26,16.6,5.8,700,5,0\n24,21.1,6.8,835,3,0\n24,6.2,16.6,695,3,1\n36,21.8,5.8,568,12,1\n37,24.0,2.2,767,1,0\n36,17.8,18.0,753,15,0\n27,16.6,16.8,567,5,1\n27,19.3,6.8,830,6,0\n47,9.9,22.2,714,2,1\n27,12.7,21.3,562,6,1\n45,11.6,11.8,633,20,0\n42,21.2,11.6,654,6,0\n35,18.5,8.2,750,1,0\n27,16.3,16.2,644,6,1\n23,21.5,24.4,693,2,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "best threshold: 0.2\nvalidation cost: 1\ntest cost: 6\ntest cost at 0.5: 8",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,9.5,3.2,690,10,0\n50,23.8,16.1,625,18,1\n44,5.2,9.1,670,17,1\n28,4.4,15.0,850,7,1\n37,11.7,2.8,670,16,1\n56,15.5,18.0,772,22,0\n39,8.4,13.1,809,2,0\n51,13.2,6.9,802,7,0\n37,11.5,9.0,658,8,1\n45,6.9,17.1,674,19,1\n49,10.4,2.4,693,14,0\n24,11.2,6.2,630,1,0\n32,22.9,19.4,824,11,0\n33,14.9,16.1,608,12,1\n40,7.2,21.5,610,12,1\n47,16.7,6.2,790,21,0\n53,6.5,5.7,594,10,1\n58,10.3,18.7,582,13,1\n46,24.9,24.9,828,19,0\n29,21.3,24.2,706,8,0\n47,20.3,17.3,650,3,0\n32,13.3,22.3,765,5,0\n34,19.0,1.9,737,13,0\n57,23.6,7.1,802,13,0\n42,8.1,21.6,688,19,1\n34,5.6,17.0,622,13,1\n22,6.7,5.8,560,1,1\n24,14.1,14.9,691,3,0\n58,24.5,13.4,677,1,0\n54,16.2,18.5,717,1,0\n49,19.1,21.6,835,8,0\n34,6.2,19.0,752,13,0\n29,5.3,11.7,608,8,1\n38,14.6,15.3,755,10,1\n22,14.5,23.0,701,1,0\n40,5.2,23.5,793,19,0\n27,23.6,13.8,666,0,1\n50,16.4,9.2,821,16,0\n56,22.8,17.6,787,22,0\n31,7.8,17.9,716,10,0\n49,19.1,9.4,736,22,0\n49,22.5,10.9,641,24,0\n22,6.6,8.9,627,1,1\n54,8.0,7.9,800,20,0\n43,11.7,3.6,776,18,0\n38,4.7,5.7,829,14,0\n29,19.4,20.0,827,4,0\n41,19.8,1.4,811,11,0\n41,15.9,17.2,585,13,1\n45,23.0,16.8,821,9,0\n56,15.5,16.1,734,15,0\n50,11.2,10.7,703,5,1\n28,22.7,17.5,736,7,0\n39,8.1,17.6,760,2,1\n26,19.2,3.0,834,5,0\n37,18.7,8.8,571,9,1\n23,17.8,19.0,685,2,1\n57,13.7,5.3,650,15,1\n36,22.5,21.2,623,8,1\n27,11.1,5.9,612,6,0\n54,4.3,18.7,632,8,1\n43,17.9,13.3,665,6,1\n40,23.4,20.7,701,10,1\n47,16.1,15.1,655,2,0\n47,8.6,10.5,643,23,0\n26,16.6,5.8,700,5,0\n24,21.1,6.8,835,3,0\n24,6.2,16.6,695,3,1\n36,21.8,5.8,568,12,1\n37,24.0,2.2,767,1,0\n36,17.8,18.0,753,15,0\n27,16.6,16.8,567,5,1\n27,19.3,6.8,830,6,0\n47,9.9,22.2,714,2,1\n27,12.7,21.3,562,6,1\n45,11.6,11.8,633,20,0\n42,21.2,11.6,654,6,0\n35,18.5,8.2,750,1,0\n27,16.3,16.2,644,6,1\n23,21.5,24.4,693,2,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.1\nvalidation cost: 12\ntest cost: 8\ntest cost at 0.5: 17",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n56,5.4,12.4,745,8,1\n42,17.3,2.1,658,7,1\n54,18.6,23.9,806,13,0\n48,19.5,21.3,809,18,0\n46,9.9,1.8,843,0,0\n25,20.9,11.8,812,1,0\n53,16.2,7.3,850,11,0\n35,19.3,20.0,819,6,0\n34,22.1,11.4,638,1,1\n46,10.1,8.3,654,14,1\n24,17.4,11.9,657,1,1\n48,18.4,12.5,593,18,1\n34,22.9,5.0,841,1,0\n36,21.7,22.5,657,9,1\n42,15.9,21.9,680,21,1\n25,6.8,14.7,755,4,0\n24,9.7,10.6,713,3,0\n33,4.3,16.9,762,9,1\n24,19.2,3.6,626,3,1\n40,24.0,22.4,840,12,0\n31,13.6,20.8,626,0,1\n29,3.8,7.3,599,8,1\n53,10.6,18.8,805,21,0\n49,24.3,15.5,721,23,0\n54,6.2,20.9,569,4,1\n50,15.0,12.1,792,8,1\n50,22.0,19.0,616,4,1\n48,14.3,5.5,593,13,0\n34,10.2,16.4,592,12,1\n28,14.7,7.9,838,5,0\n46,16.5,4.8,833,3,0\n25,24.1,17.0,610,4,1\n22,14.1,5.9,821,1,0\n30,3.0,19.9,785,9,1\n30,7.9,24.6,692,1,1\n54,3.5,17.6,650,14,1\n25,21.8,16.8,742,4,0\n28,8.9,11.6,762,7,0\n51,9.7,19.5,832,9,0\n58,6.1,11.6,790,21,0\n41,4.6,3.1,681,15,1\n31,6.3,14.4,606,10,1\n30,20.9,6.5,827,9,0\n53,3.8,2.8,769,8,0\n24,12.8,19.4,662,3,1\n50,8.0,19.3,701,15,1\n38,14.4,24.1,658,17,1\n34,9.5,20.5,748,0,0\n34,4.0,12.7,789,13,1\n32,10.8,21.4,772,1,1\n49,9.0,19.2,650,7,1\n26,17.7,7.6,618,0,0\n57,14.2,22.4,835,11,0\n29,24.0,23.0,682,8,0\n38,23.6,21.9,595,5,1\n43,17.5,20.4,716,21,0\n56,10.5,14.1,785,10,0\n38,18.3,16.7,828,12,0\n57,19.7,4.6,584,16,1\n58,7.5,5.4,628,9,0\n58,16.6,6.9,599,6,0\n46,9.6,14.9,687,7,1\n55,15.3,23.2,763,23,0\n54,18.9,23.9,819,12,0\n44,8.4,15.6,644,23,0\n42,3.1,10.3,737,15,1\n42,21.7,14.3,759,21,0\n39,5.1,5.4,728,5,1\n48,15.0,5.5,667,13,1\n22,14.6,14.3,826,1,0\n42,4.3,2.9,672,7,0\n32,14.8,4.8,779,3,0\n24,8.5,15.7,799,3,0\n38,11.2,23.3,831,9,0\n36,15.4,6.7,584,15,1\n49,3.6,18.9,627,9,1\n37,14.8,11.7,737,4,1\n37,6.2,2.0,773,11,0\n37,21.8,22.4,754,4,0\n46,21.6,1.3,656,14,0\n43,11.0,14.7,730,0,0\n33,3.4,11.6,809,6,1\n55,4.4,13.6,842,10,0\n49,21.1,9.8,780,1,0\n32,7.6,9.3,711,11,0\n33,12.3,22.6,660,12,0\n35,13.7,11.9,685,14,0\n42,12.5,22.6,586,13,1\n46,24.7,20.9,748,14,0\n52,5.4,9.8,661,6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.1\nvalidation cost: 11\ntest cost: 11\ntest cost at 0.5: 20",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,18.2,17.0,743,4,0\n53,23.9,5.4,592,18,0\n31,16.9,16.5,831,10,0\n41,22.1,24.2,726,20,0\n33,5.2,20.2,748,1,1\n32,15.5,19.4,817,1,0\n51,23.6,6.5,609,13,0\n35,16.2,12.1,740,2,0\n33,7.4,5.1,751,12,1\n37,21.3,12.0,687,7,1\n36,13.0,7.1,606,14,0\n23,6.8,5.8,600,2,0\n43,6.5,11.6,828,4,0\n49,10.0,15.3,688,20,1\n53,22.7,19.2,577,20,1\n30,10.0,21.8,663,9,1\n40,16.9,23.3,771,14,0\n44,18.8,7.9,632,23,0\n33,17.3,17.2,624,12,0\n47,15.2,22.6,731,17,1\n45,18.1,5.3,791,18,0\n25,6.0,16.4,682,4,1\n23,20.3,15.4,561,1,1\n46,6.8,18.4,831,15,0\n48,18.2,7.6,740,7,0\n45,16.9,24.9,840,22,0\n45,11.6,15.0,724,9,0\n43,19.8,5.5,643,22,0\n30,12.6,9.5,745,9,0\n55,12.0,19.4,575,21,1\n43,4.5,17.8,697,21,0\n40,7.3,5.3,806,1,0\n31,6.5,19.8,637,10,1\n33,9.3,16.0,570,12,1\n41,6.5,9.9,640,6,1\n57,22.1,10.0,698,8,0\n25,7.2,1.3,698,4,1\n24,17.9,22.2,822,3,0\n35,18.2,2.4,698,14,1\n53,17.2,22.5,747,21,0\n56,10.5,3.3,748,22,0\n27,4.2,21.9,620,0,1\n31,17.3,17.6,832,10,0\n32,14.2,8.4,621,11,1\n30,13.1,16.6,771,6,1\n47,18.4,1.7,625,5,1\n48,17.9,20.7,721,12,0\n43,17.5,19.4,769,6,0\n33,16.8,4.8,648,0,0\n27,11.4,9.4,627,6,0\n54,23.7,3.5,604,3,1\n56,3.5,5.7,679,4,1\n56,6.5,9.8,821,10,0\n47,5.1,22.9,770,21,0\n38,10.2,8.1,723,8,0\n54,22.1,24.1,802,12,0\n27,5.5,7.3,836,6,0\n44,24.3,18.3,700,2,0\n53,18.9,24.8,617,22,0\n47,9.7,10.2,777,23,0\n29,15.4,20.8,849,5,0\n30,3.6,8.4,617,0,1\n31,7.1,5.6,746,10,0\n56,11.7,21.7,719,16,0\n29,21.6,10.0,682,6,1\n54,5.3,13.6,838,23,0\n30,9.4,6.3,598,9,1\n50,14.4,20.2,583,13,0\n55,8.8,15.3,560,22,1\n28,24.9,14.8,619,3,1\n50,10.7,10.0,597,23,1\n53,3.1,22.7,725,7,1\n32,18.3,18.7,771,7,0\n50,20.5,1.4,796,22,0\n30,21.7,19.7,592,9,1\n33,6.8,4.6,642,0,0\n22,6.5,2.4,805,1,0\n53,15.8,19.0,797,22,0\n38,15.0,16.2,816,3,0\n26,18.5,2.2,673,5,1\n49,15.7,6.5,701,9,1\n22,15.9,22.6,830,1,0\n32,21.1,20.5,801,11,0\n42,8.4,6.6,572,21,1\n23,17.1,23.7,653,1,0\n46,3.6,24.0,766,22,1\n32,23.8,12.1,785,3,0\n39,5.3,2.1,727,0,1\n26,3.8,3.4,845,5,0\n30,13.6,18.1,636,9,0\n27,15.9,12.5,849,6,0\n36,5.5,7.2,801,14,0\n53,10.5,23.9,682,24,0\n42,17.7,10.2,740,19,0\n26,5.5,22.6,610,5,1\n58,13.7,20.9,717,18,0\n43,9.4,3.0,778,10,0\n51,19.7,6.8,753,4,0\n45,22.2,8.5,657,4,0\n51,6.0,8.4,584,14,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.7\nvalidation cost: 1\ntest cost: 11\ntest cost at 0.5: 12",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,14.7,2.9,571,6,1\n57,23.3,7.0,701,7,0\n56,11.3,22.1,598,0,1\n28,24.4,9.7,565,3,1\n39,4.6,17.4,580,16,1\n23,10.4,9.6,772,2,0\n29,4.7,9.7,841,8,0\n23,13.8,9.9,666,2,0\n29,6.7,20.6,814,2,0\n29,24.7,1.3,716,8,0\n57,19.6,22.0,664,14,1\n36,13.3,21.0,793,15,1\n26,23.3,10.3,826,5,0\n32,9.4,1.6,731,11,0\n34,15.1,1.6,604,13,1\n38,11.4,7.9,672,17,0\n40,8.6,18.4,776,2,0\n24,21.5,14.9,620,3,1\n32,13.6,2.4,623,11,1\n23,23.6,14.5,674,2,0\n38,11.8,23.9,593,17,1\n54,7.0,10.5,633,9,1\n51,8.9,3.3,656,18,1\n52,23.1,1.7,654,0,0\n49,6.5,2.0,714,21,0\n36,12.1,6.5,694,7,0\n35,15.3,10.8,817,14,0\n32,6.6,2.5,813,11,0\n55,7.2,9.5,660,10,1\n50,18.5,4.7,749,11,0\n32,6.8,2.2,765,11,0\n39,17.9,23.6,633,18,1\n30,24.1,12.5,657,3,1\n52,5.8,11.8,787,3,0\n39,24.7,17.0,714,0,1\n42,4.1,22.4,576,12,1\n47,20.1,17.5,756,21,0\n43,6.9,1.4,715,19,0\n53,23.6,9.0,840,0,0\n36,5.4,16.0,800,1,0\n24,24.0,20.9,641,3,1\n22,10.4,6.1,771,1,0\n25,17.1,17.9,801,4,0\n28,5.8,20.5,595,7,1\n30,9.4,17.0,631,4,1\n34,20.5,12.7,767,13,0\n45,22.3,8.9,565,15,1\n47,24.2,5.6,761,15,0\n41,7.6,15.4,756,10,0\n22,13.9,21.2,773,1,1\n46,7.4,10.6,766,17,0\n46,13.1,2.6,798,14,0\n33,14.2,7.9,676,4,1\n50,16.0,16.2,633,8,1\n51,10.8,9.5,818,16,0\n47,20.4,5.4,605,8,1\n23,18.0,13.7,571,2,1\n35,10.5,23.4,574,7,1\n54,23.4,7.8,815,1,0\n25,19.1,12.5,648,0,0\n58,19.1,3.5,806,3,0\n47,4.7,19.5,690,4,1\n53,8.5,24.0,795,13,0\n58,20.0,17.7,715,22,0\n22,12.6,7.0,785,1,1\n53,3.3,23.0,703,3,1\n28,14.5,16.1,602,1,1\n49,21.7,6.2,825,1,0\n44,11.6,12.0,574,5,1\n29,10.7,6.5,797,8,0\n37,13.4,9.3,581,16,1\n23,17.7,21.5,629,2,1\n25,24.3,6.1,763,4,0\n56,5.0,17.4,700,10,0\n51,14.1,22.2,683,4,1\n26,10.4,8.0,591,5,1\n30,15.1,7.0,647,2,1\n35,20.4,14.3,738,3,0\n29,10.7,2.8,771,3,0\n22,14.1,3.0,671,1,1\n49,13.2,8.4,824,5,1\n31,24.9,15.0,747,10,0\n49,11.3,18.2,582,19,1\n41,11.3,20.4,656,19,1\n44,22.3,2.2,690,12,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.3\nvalidation cost: 6\ntest cost: 11\ntest cost at 0.5: 13",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,5.6,7.7,740,2,0\n31,16.9,19.4,742,10,0\n39,19.4,15.5,576,18,1\n31,13.3,2.8,779,9,0\n49,20.4,1.0,605,8,1\n56,9.3,23.4,583,9,1\n54,5.4,22.4,786,3,0\n55,8.1,10.9,801,5,0\n49,3.2,24.6,642,0,1\n50,16.5,19.1,682,1,0\n58,14.8,12.0,644,7,0\n39,20.3,20.1,582,13,1\n47,6.8,22.3,836,17,1\n44,13.5,23.3,659,11,1\n29,15.6,14.0,841,8,0\n58,21.9,18.0,686,18,0\n22,14.5,23.8,618,1,1\n24,21.9,24.1,684,3,1\n38,5.8,3.4,727,17,0\n29,12.9,18.0,668,8,1\n27,22.2,12.6,705,6,0\n23,20.2,13.9,728,2,1\n28,9.3,5.3,737,4,0\n49,6.9,5.2,748,21,1\n31,19.5,1.2,677,10,0\n43,13.9,13.2,843,8,0\n29,13.3,13.6,752,7,0\n45,7.5,19.3,718,3,1\n31,10.6,12.5,743,3,0\n32,16.0,2.2,786,11,0\n54,20.1,24.6,744,18,0\n46,12.5,21.5,603,13,1\n33,6.3,15.1,734,12,0\n36,5.2,20.5,810,15,0\n46,19.7,2.5,585,13,1\n42,11.0,13.2,633,13,0\n29,19.1,3.2,816,8,0\n28,3.1,2.2,726,7,0\n32,23.1,10.7,675,1,0\n38,12.8,2.7,799,17,0\n49,23.2,10.9,667,12,0\n42,19.9,18.2,725,3,0\n48,13.7,18.0,601,6,1\n32,10.7,13.5,766,11,0\n23,9.6,10.0,642,1,1\n55,22.3,12.0,828,3,0\n45,23.0,22.3,594,12,1\n31,21.6,22.4,596,10,1\n56,21.5,4.9,732,16,0\n51,9.9,8.5,691,12,0\n57,6.1,10.0,586,0,1\n51,17.6,1.5,762,17,0\n43,8.5,13.5,594,22,1\n36,9.8,6.8,704,15,0\n35,16.7,2.7,584,14,0\n30,13.4,2.4,821,5,0\n24,18.5,6.5,775,3,0\n28,6.3,6.1,631,0,1\n27,8.5,2.9,792,6,1\n29,13.5,23.2,710,8,1\n37,21.8,14.3,702,16,0\n31,24.0,24.2,670,0,1\n58,22.7,16.6,640,7,1\n24,7.5,12.6,804,3,0\n48,17.6,19.1,688,0,1\n48,8.1,8.6,784,22,0\n30,15.5,23.7,626,0,1\n26,23.1,13.2,681,5,0\n43,17.6,13.0,800,14,0\n37,9.1,9.7,787,16,0\n30,21.3,18.3,644,4,0\n36,20.1,10.7,794,15,0\n43,20.0,9.4,729,20,0\n58,20.8,6.2,715,9,0\n41,20.1,19.7,812,18,0\n36,18.9,1.9,653,0,0\n58,3.2,22.4,677,21,1\n23,20.2,3.4,823,2,0\n30,9.9,2.0,706,4,0\n45,9.0,3.7,633,18,0\n27,21.0,15.0,704,6,0\n22,10.6,23.7,744,1,1\n54,3.1,7.0,735,0,0\n43,6.6,24.2,626,10,0\n34,4.1,17.7,671,13,1\n42,14.4,8.3,652,9,0\n28,10.8,20.6,738,7,0\n42,19.9,14.8,646,21,0\n51,18.1,21.4,777,10,0\n58,15.7,11.2,578,5,1\n53,23.5,13.7,650,18,1\n23,3.9,8.4,764,2,0\n57,15.1,15.7,640,11,0\n39,17.0,19.2,816,11,0\n23,17.0,24.6,756,2,0\n41,6.5,7.4,689,20,0\n33,4.1,12.0,624,4,1\n31,13.6,11.0,636,0,1\n47,7.2,20.3,578,15,1\n37,11.2,9.8,668,0,1\n48,21.8,16.3,653,1,0\n35,20.5,6.3,677,13,1\n45,17.5,6.3,647,8,1\n36,10.8,11.6,819,11,0\n23,21.0,17.4,810,2,0\n26,23.5,14.8,743,1,0\n22,6.5,22.4,768,1,1\n51,8.9,11.3,659,8,1\n25,11.9,1.0,697,4,0\n57,19.3,12.0,842,4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.1\nvalidation cost: 14\ntest cost: 5\ntest cost at 0.5: 21",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,12.3,16.5,706,15,1\n32,17.6,17.3,679,2,0\n24,10.1,21.6,817,3,1\n45,3.7,21.6,743,9,1\n36,24.8,6.1,592,9,1\n39,16.2,9.9,612,10,1\n42,20.1,9.9,819,12,0\n56,15.7,19.3,736,24,0\n48,14.6,1.4,827,13,0\n32,4.6,21.9,765,11,1\n44,23.1,10.6,757,2,0\n57,4.7,4.6,700,20,1\n57,4.9,4.4,706,20,1\n56,24.2,4.7,710,9,0\n55,12.4,16.0,788,17,0\n48,22.7,15.4,784,2,0\n31,4.1,7.1,560,10,1\n29,11.5,6.3,760,8,0\n53,19.4,6.8,738,7,0\n28,18.2,11.9,714,7,0\n45,3.9,10.1,713,15,1\n55,15.2,23.9,718,2,0\n29,23.7,8.5,845,8,0\n39,10.8,12.7,819,18,0\n24,5.8,6.7,781,3,0\n32,11.0,15.5,684,6,0\n27,20.1,5.5,755,6,0\n51,10.9,14.7,709,19,0\n23,6.1,3.2,717,2,0\n48,23.9,17.3,682,13,0\n37,18.3,6.5,606,6,1\n53,8.0,11.6,734,22,0\n50,4.4,7.1,606,18,1\n45,14.0,18.9,764,17,0\n31,22.7,24.7,601,1,1\n56,12.4,3.8,712,21,0\n28,24.5,20.6,660,0,1\n41,8.3,6.7,826,7,0\n22,19.4,21.8,673,1,0\n22,14.0,5.9,583,1,1\n28,8.7,3.9,689,7,1\n32,8.9,6.2,565,4,1\n30,12.7,18.2,849,9,0\n46,17.2,22.6,805,12,0\n48,9.7,16.6,762,3,0\n24,4.6,10.9,839,3,0\n52,6.0,14.3,582,18,1\n49,12.7,1.4,761,14,0\n44,18.1,16.8,633,23,1\n42,10.7,1.3,628,10,1\n33,18.7,5.3,779,12,0\n34,20.9,5.0,592,13,1\n50,10.7,22.6,690,12,0\n53,19.8,16.6,747,1,0\n40,24.9,1.1,745,16,0\n28,3.7,11.7,817,7,0\n46,4.0,23.2,660,15,1\n46,4.4,21.6,666,20,0\n29,20.1,13.0,686,5,1\n35,19.3,13.6,749,14,1\n38,24.9,8.5,621,17,1\n32,23.0,1.9,753,11,0\n35,14.5,25.0,826,12,0\n54,13.3,16.7,682,14,0\n36,16.9,19.4,672,7,1\n46,10.3,23.1,799,4,0\n34,11.2,14.3,765,9,0\n43,7.7,6.8,667,22,1\n53,22.2,12.1,601,1,1\n31,18.5,18.3,848,1,0\n35,23.0,6.7,671,14,0\n23,4.3,15.4,630,2,1\n43,23.9,10.4,646,10,0\n39,24.5,14.7,708,4,1\n29,15.8,21.9,617,8,1\n44,23.6,6.3,835,6,0\n52,7.8,12.7,829,9,0\n40,13.3,9.3,621,2,0\n58,19.4,11.3,635,1,0\n38,19.4,18.8,769,17,0\n57,9.9,2.1,721,20,0\n57,10.0,24.2,634,0,1\n48,20.0,23.3,571,12,1\n45,3.9,24.0,632,20,1\n27,12.6,9.7,642,6,0\n39,15.6,2.7,839,18,0\n43,23.4,7.3,590,22,0\n33,17.9,10.5,785,12,0\n40,8.1,12.7,795,10,0\n25,19.2,24.4,614,4,1\n46,18.4,10.0,713,15,0\n23,9.6,12.7,697,2,0\n58,11.2,1.5,598,22,1\n22,19.9,18.1,770,1,0\n49,21.5,4.2,689,13,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The threshold is chosen on the validation rows only; the test rows then give an honest cost, compared with the default 0.5 on the same rows: best threshold: 0.2, validation cost: 1, test cost: 6, test cost at 0.5: 8."
+    },
+    {
+     "test": 1,
+     "why": "The threshold is chosen on the validation rows only; the test rows then give an honest cost, compared with the default 0.5 on the same rows: best threshold: 0.1, validation cost: 12, test cost: 8, test cost at 0.5: 17."
+    },
+    {
+     "test": 2,
+     "why": "The threshold is chosen on the validation rows only; the test rows then give an honest cost, compared with the default 0.5 on the same rows: best threshold: 0.1, validation cost: 11, test cost: 11, test cost at 0.5: 20."
+    }
+   ],
+   "hints": {
+    "idea": "A threshold is a setting you choose, like the degree in 3.5: choose it on validation rows and report it on test rows you have not looked at.",
+    "approach": "Write def cost(p, y_true, t) once and use it for the validation search and for the two test numbers.",
+    "outline": "split twice; fit on train; pv, pt = probabilities of val and test; search thresholds on pv; print cost(pt, ...) at the best and at 0.5."
+   },
+   "tutorial": {
+    "steps": [
+     "Split 80/20 into rest and test, then 75/25 of the rest into train and validation (60/20/20 of all).",
+     "Fit the pipeline on the training rows only.",
+     "Write cost(p, y_true, t) = 5 * missed + false alarms.",
+     "Search thresholds 0.1 to 0.9 on the validation rows (strict <).",
+     "Print the best threshold, its validation cost, and the test costs at it and at 0.5."
+    ],
+    "why": "Choosing the threshold on the test rows would make the test cost look better than it will be on new applicants. O(thresholds times rows)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nX_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=0, stratify=y)\nX_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=0, stratify=y_rest)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X_train, y_train)\n\ndef cost(p, y_true, t):\n    flag = p >= t\n    missed = (~flag & (y_true == 1)).sum()\n    alarms = (flag & (y_true == 0)).sum()\n    return int(5 * missed + alarms)\n\np_val = model.predict_proba(X_val)[:, 1]\np_test = model.predict_proba(X_test)[:, 1]\nbest_t, best_cost = None, None\nfor k in range(1, 10):\n    t = round(k / 10, 1)\n    c = cost(p_val, y_val.to_numpy(), t)\n    if best_cost is None or c < best_cost:\n        best_t, best_cost = t, c\nprint(f\"best threshold: {best_t}\")\nprint(f\"validation cost: {best_cost}\")\nprint(f\"test cost: {cost(p_test, y_test.to_numpy(), best_t)}\")\nprint(f\"test cost at 0.5: {cost(p_test, y_test.to_numpy(), 0.5)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\n# split 60/20/20, fit, choose the threshold on validation, report on test\n"
+   },
+   "mistake": {
+    "text": "Searching the thresholds on the test rows.",
+    "why": "Then the test rows helped choose, and the reported cost is too hopeful. Choose on validation rows, report once on test rows."
+   }
+  },
+  {
+   "id": "ml-5-2-q10",
+   "display": "5.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Check at most a quarter",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nThe risk team can check at most 25 percent of applicants by hand. Use X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = defaulted, split with train_test_split(X, y, test_size=0.3, random_state=0, stratify=y) and fit a Pipeline of StandardScaler() and LogisticRegression() on the training rows.\nOn the TRAINING rows' probabilities, find the smallest threshold from 0.05, 0.10, ..., 0.95 (round(k * 0.05, 2) for k in 1..19) that flags at most 25 percent of the training rows. Then use it on the test rows. Print three lines: threshold: <t, 2 decimals>, test flagged: <share of test rows flagged, in percent, 1 decimal>% and caught: <flagged test defaulters> of <test defaulters>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,5.7,19.8,726,6,1\n57,11.9,24.9,819,0,0\n56,8.7,11.1,840,9,0\n56,23.5,5.0,719,1,1\n28,6.0,11.0,806,7,0\n34,7.7,13.6,755,13,1\n50,13.0,1.5,842,19,0\n30,8.7,8.1,685,9,1\n50,11.9,19.5,593,18,1\n30,3.4,16.8,745,8,1\n43,7.4,13.1,634,0,1\n37,3.3,13.8,848,16,1\n39,10.1,24.1,632,18,1\n54,15.5,19.3,820,15,0\n50,6.7,24.7,610,7,1\n24,6.9,1.7,725,3,0\n38,8.9,24.4,847,17,0\n43,9.8,23.9,589,19,1\n43,15.3,9.9,647,16,1\n36,21.5,17.4,784,15,0\n53,9.9,15.1,745,20,0\n32,17.2,14.5,605,0,1\n34,17.9,22.4,667,11,1\n32,21.3,22.2,605,11,1\n25,23.2,6.1,816,4,0\n41,7.0,2.2,754,17,0\n42,11.1,23.7,646,3,1\n40,17.0,10.3,811,18,0\n26,9.9,3.7,705,5,0\n25,8.1,9.2,564,4,1\n51,18.4,22.3,652,0,1\n55,3.2,4.4,812,2,0\n44,8.1,20.9,793,17,1\n33,7.1,9.8,743,8,0\n46,17.3,9.9,793,5,0\n44,16.3,12.1,759,10,0\n34,24.7,22.2,803,5,0\n27,17.8,20.3,736,6,0\n45,23.5,19.9,827,20,0\n26,12.0,1.2,780,5,1\n27,14.4,14.4,834,6,0\n54,16.2,21.7,587,6,1\n48,9.2,23.0,676,23,1\n22,15.4,12.7,784,1,0\n40,11.3,7.8,804,3,0\n35,8.3,4.1,819,9,0\n55,4.5,16.0,613,23,1\n44,19.6,16.0,774,23,0\n54,11.1,11.0,715,16,1\n52,3.1,17.3,586,2,1\n23,8.4,21.6,740,2,0\n52,8.9,12.9,714,15,1\n41,22.6,16.0,639,20,1\n37,13.5,6.9,840,14,0\n55,15.0,1.3,666,20,0\n35,9.0,10.1,844,14,0\n22,14.5,22.1,574,1,1\n44,9.9,12.8,716,3,0\n47,14.6,5.0,625,20,1\n34,12.1,1.9,823,13,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "threshold: 0.85\ntest flagged: 16.7%\ncaught: 3 of 9",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,5.7,19.8,726,6,1\n57,11.9,24.9,819,0,0\n56,8.7,11.1,840,9,0\n56,23.5,5.0,719,1,1\n28,6.0,11.0,806,7,0\n34,7.7,13.6,755,13,1\n50,13.0,1.5,842,19,0\n30,8.7,8.1,685,9,1\n50,11.9,19.5,593,18,1\n30,3.4,16.8,745,8,1\n43,7.4,13.1,634,0,1\n37,3.3,13.8,848,16,1\n39,10.1,24.1,632,18,1\n54,15.5,19.3,820,15,0\n50,6.7,24.7,610,7,1\n24,6.9,1.7,725,3,0\n38,8.9,24.4,847,17,0\n43,9.8,23.9,589,19,1\n43,15.3,9.9,647,16,1\n36,21.5,17.4,784,15,0\n53,9.9,15.1,745,20,0\n32,17.2,14.5,605,0,1\n34,17.9,22.4,667,11,1\n32,21.3,22.2,605,11,1\n25,23.2,6.1,816,4,0\n41,7.0,2.2,754,17,0\n42,11.1,23.7,646,3,1\n40,17.0,10.3,811,18,0\n26,9.9,3.7,705,5,0\n25,8.1,9.2,564,4,1\n51,18.4,22.3,652,0,1\n55,3.2,4.4,812,2,0\n44,8.1,20.9,793,17,1\n33,7.1,9.8,743,8,0\n46,17.3,9.9,793,5,0\n44,16.3,12.1,759,10,0\n34,24.7,22.2,803,5,0\n27,17.8,20.3,736,6,0\n45,23.5,19.9,827,20,0\n26,12.0,1.2,780,5,1\n27,14.4,14.4,834,6,0\n54,16.2,21.7,587,6,1\n48,9.2,23.0,676,23,1\n22,15.4,12.7,784,1,0\n40,11.3,7.8,804,3,0\n35,8.3,4.1,819,9,0\n55,4.5,16.0,613,23,1\n44,19.6,16.0,774,23,0\n54,11.1,11.0,715,16,1\n52,3.1,17.3,586,2,1\n23,8.4,21.6,740,2,0\n52,8.9,12.9,714,15,1\n41,22.6,16.0,639,20,1\n37,13.5,6.9,840,14,0\n55,15.0,1.3,666,20,0\n35,9.0,10.1,844,14,0\n22,14.5,22.1,574,1,1\n44,9.9,12.8,716,3,0\n47,14.6,5.0,625,20,1\n34,12.1,1.9,823,13,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 0.90\ntest flagged: 14.3%\ncaught: 3 of 11",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n23,17.4,20.4,586,2,1\n56,6.0,10.8,695,22,0\n34,17.1,23.6,675,13,0\n23,11.4,18.2,598,2,1\n51,9.8,11.0,796,21,0\n23,17.3,14.5,601,2,1\n55,21.1,16.0,746,23,1\n39,19.5,23.9,595,0,1\n42,17.2,6.8,619,21,1\n42,23.8,21.2,722,2,1\n28,13.6,15.2,758,7,1\n35,17.6,21.5,615,4,1\n55,9.9,1.1,708,20,1\n54,5.0,2.8,820,11,0\n50,15.3,23.2,784,5,0\n52,23.4,22.8,791,11,0\n52,19.8,24.8,696,12,1\n40,22.3,24.4,570,19,1\n53,18.2,10.3,704,7,0\n53,4.4,1.9,850,0,0\n32,16.1,17.4,687,11,1\n55,10.4,14.3,561,16,1\n43,20.4,10.3,667,4,0\n39,21.0,11.8,739,16,0\n29,3.0,8.0,748,8,1\n24,6.4,6.6,620,3,1\n56,11.7,24.5,600,1,1\n22,22.6,11.5,703,1,0\n51,19.1,16.5,562,13,1\n52,11.5,22.8,738,4,0\n32,11.0,13.4,761,11,0\n32,13.2,13.0,764,3,0\n22,8.6,6.6,706,1,0\n30,16.1,20.0,589,4,1\n44,23.0,1.3,614,1,0\n22,12.9,23.6,787,1,0\n51,13.2,19.2,774,5,0\n30,4.6,24.3,775,9,1\n30,23.5,18.1,774,3,0\n39,18.9,3.6,667,6,1\n28,16.2,7.0,742,7,0\n42,19.8,10.7,832,15,0\n28,14.5,17.0,616,7,1\n49,17.2,8.4,822,0,0\n49,18.6,24.4,658,9,1\n41,4.6,21.1,757,20,1\n27,9.1,14.5,813,6,0\n25,23.1,16.7,643,4,1\n46,18.4,6.3,816,13,0\n28,12.4,10.0,640,7,1\n42,6.5,16.1,736,21,1\n34,19.8,1.6,617,10,1\n53,22.0,12.6,675,21,0\n24,14.3,23.1,714,3,1\n47,4.9,6.5,683,15,1\n57,14.5,4.8,612,18,1\n33,9.0,16.3,588,6,1\n26,21.8,9.1,691,5,0\n23,17.9,18.0,684,2,0\n24,11.5,18.8,593,3,1\n56,15.2,24.8,653,19,1\n35,7.4,22.7,756,14,0\n37,21.0,15.7,626,9,1\n49,21.8,5.6,804,10,0\n43,18.1,7.7,729,19,0\n28,24.3,16.2,768,7,0\n55,20.4,18.8,632,24,1\n40,6.3,5.0,625,9,1\n48,11.7,16.5,613,9,1\n34,19.3,20.1,823,2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 0.70\ntest flagged: 37.5%\ncaught: 6 of 11",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n53,17.9,17.7,739,4,0\n55,16.3,22.4,710,7,1\n24,11.8,16.5,710,3,0\n45,4.2,6.8,761,21,0\n32,14.9,23.7,570,0,1\n32,15.7,17.1,688,4,1\n38,6.6,10.6,622,17,1\n42,24.1,15.3,610,2,1\n27,10.4,16.0,568,6,1\n29,11.2,10.9,842,7,0\n34,17.9,4.5,654,0,0\n34,3.9,2.8,836,13,0\n48,3.2,10.1,835,7,0\n33,9.3,21.7,758,12,0\n40,22.0,11.5,684,13,1\n37,13.0,20.6,842,16,0\n56,4.4,5.1,810,14,0\n50,20.8,11.6,827,22,0\n49,9.2,22.5,797,17,1\n31,22.2,24.7,628,6,1\n22,15.1,2.2,808,1,0\n57,9.9,12.8,634,5,0\n53,3.3,12.2,665,6,1\n41,16.6,1.6,626,4,1\n57,5.5,24.1,577,24,1\n26,23.4,2.8,576,5,1\n36,4.2,1.9,592,10,1\n56,19.4,23.5,844,3,1\n31,12.4,3.0,784,10,0\n41,13.9,10.2,703,15,1\n44,13.2,4.8,662,21,1\n27,19.1,14.5,654,6,1\n53,4.5,7.6,695,1,0\n30,17.0,5.2,818,9,0\n29,10.5,4.4,572,8,1\n24,16.9,1.3,620,2,1\n37,23.8,3.6,757,6,1\n29,22.7,4.6,818,8,0\n23,21.0,5.0,816,2,0\n23,21.6,7.6,832,2,0\n33,22.8,9.3,604,5,0\n55,23.2,5.1,590,3,0\n34,14.0,7.9,608,7,0\n26,24.0,9.6,790,5,0\n25,18.2,24.7,730,0,1\n50,14.1,24.2,603,18,1\n30,22.0,5.0,816,5,0\n52,10.3,22.3,682,22,1\n27,14.4,4.5,625,6,0\n45,13.8,20.8,842,17,0\n38,9.2,15.1,574,11,1\n43,12.7,1.1,588,2,1\n26,11.5,8.7,657,5,1\n44,11.5,9.0,850,14,0\n41,8.3,3.2,697,3,0\n42,14.3,10.0,765,15,0\n39,6.2,5.5,818,15,0\n58,19.9,24.1,657,11,1\n24,17.1,7.6,656,3,1\n27,9.4,7.6,840,6,0\n35,7.5,17.7,737,7,0\n33,3.5,23.9,722,7,1\n28,20.9,5.9,692,6,0\n22,22.5,6.0,757,1,0\n38,22.4,3.8,803,10,0\n37,6.5,4.8,604,5,1\n46,11.6,18.3,774,5,0\n27,8.3,11.7,612,6,0\n49,5.0,7.6,606,2,1\n23,5.0,12.2,667,2,0\n30,21.3,8.8,781,9,0\n27,7.6,14.8,837,6,0\n58,4.7,5.0,582,2,1\n27,4.2,8.1,775,3,1\n47,20.9,17.7,653,9,0\n55,16.3,18.7,847,19,0\n48,21.0,10.5,570,2,1\n37,20.8,3.3,762,16,0\n30,7.7,12.3,680,1,1\n40,21.7,13.0,766,5,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 0.75\ntest flagged: 20.0%\ncaught: 3 of 8",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n57,11.1,4.2,808,6,0\n42,14.1,11.6,630,3,0\n35,3.2,25.0,842,0,1\n50,13.1,7.7,672,2,0\n26,6.6,15.8,784,5,0\n56,18.0,20.1,711,5,0\n25,22.3,6.2,783,4,0\n27,7.8,6.0,695,2,0\n51,22.5,9.3,799,16,0\n49,23.3,21.8,598,16,1\n26,18.5,22.2,849,5,0\n30,11.5,24.3,616,9,1\n37,7.2,4.6,693,16,0\n52,7.4,12.9,605,2,1\n38,12.6,14.2,757,6,1\n42,14.5,21.2,674,16,1\n27,16.3,2.7,835,6,0\n55,20.9,3.5,813,2,0\n44,20.1,13.7,779,3,0\n55,14.2,1.3,659,5,0\n49,6.9,17.3,584,1,1\n33,15.5,2.1,670,12,1\n35,4.6,10.4,574,14,1\n58,23.4,22.9,748,16,0\n57,24.5,24.9,733,24,0\n43,5.6,18.8,663,22,1\n33,19.7,18.2,623,0,1\n51,16.0,22.8,840,6,0\n57,15.7,22.8,712,10,1\n53,22.5,22.8,791,3,0\n46,6.1,5.9,791,22,0\n31,19.7,7.2,597,10,1\n29,9.0,20.6,650,8,1\n32,9.3,16.2,604,11,1\n39,9.3,18.3,616,8,1\n41,22.8,10.4,735,20,0\n50,7.3,18.9,600,10,1\n36,18.7,15.6,802,13,0\n38,23.7,19.9,735,16,0\n35,23.6,14.0,838,7,0\n51,14.7,11.2,694,1,0\n25,6.5,12.4,608,4,1\n49,15.2,11.0,563,23,0\n32,12.4,3.0,671,2,1\n38,23.8,15.0,613,3,1\n50,15.0,15.4,600,10,1\n23,15.2,14.9,645,2,0\n24,11.1,4.5,667,3,1\n23,3.3,9.5,766,2,0\n29,4.8,3.1,630,8,1\n55,11.1,10.3,660,7,0\n51,12.5,23.4,734,7,0\n36,21.9,16.3,822,15,0\n34,23.3,13.4,601,4,1\n28,23.4,12.8,740,7,0\n28,7.2,12.7,743,7,0\n49,5.5,6.0,737,22,0\n51,19.2,13.0,623,14,1\n29,18.8,1.0,664,6,0\n26,16.8,18.5,802,5,0\n23,8.8,17.1,820,2,0\n52,8.3,18.5,785,4,0\n32,24.5,5.2,763,5,0\n37,10.8,14.4,568,16,1\n58,19.0,18.8,695,23,0\n55,23.0,5.2,594,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 0.65\ntest flagged: 29.6%\ncaught: 6 of 10",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n36,3.1,3.8,718,15,0\n57,18.0,20.3,683,12,0\n23,16.4,9.5,798,2,0\n33,6.5,6.9,708,4,0\n31,14.1,13.9,780,1,0\n51,17.3,18.2,816,23,0\n22,10.5,23.8,604,1,1\n46,13.3,21.1,577,1,1\n33,24.9,19.7,727,12,1\n32,13.9,2.2,677,0,0\n28,18.6,23.8,666,5,1\n50,7.5,8.2,834,6,0\n34,11.5,1.5,673,6,0\n23,21.7,8.4,847,2,0\n22,11.3,10.6,633,1,1\n53,8.5,13.2,650,7,1\n44,22.9,16.0,701,11,0\n23,11.2,21.8,847,2,0\n36,21.5,13.0,625,15,1\n31,23.0,22.3,764,4,0\n45,23.3,3.0,751,16,0\n44,3.6,17.1,812,23,0\n33,10.4,17.4,754,12,0\n51,4.9,23.1,752,2,1\n23,23.3,14.8,570,2,1\n48,19.9,19.3,662,12,1\n44,9.4,18.6,757,17,0\n43,16.4,18.4,803,3,0\n32,20.2,17.3,641,0,1\n28,13.1,5.7,810,7,0\n44,7.8,2.1,807,9,0\n50,24.6,17.7,787,10,0\n38,18.5,14.9,816,17,0\n24,4.6,22.2,589,3,1\n28,13.9,8.7,613,0,1\n53,18.1,21.4,733,2,0\n53,24.8,7.2,701,0,0\n39,6.3,19.2,744,18,0\n45,23.2,7.4,592,15,0\n46,10.7,3.9,795,17,0\n57,24.1,24.1,703,14,0\n57,24.7,5.8,630,2,0\n50,21.3,16.9,625,18,1\n50,21.2,18.0,662,1,0\n54,7.6,11.8,828,24,0\n32,11.1,24.1,799,6,0\n37,6.6,24.5,625,12,1\n48,24.8,11.7,734,21,0\n50,4.0,22.7,639,8,1\n24,12.5,5.5,760,3,0\n53,6.5,24.8,704,23,0\n51,6.5,6.5,674,23,0\n46,17.3,3.3,845,12,0\n48,6.0,20.3,774,18,0\n45,15.0,18.3,643,4,0\n54,4.8,8.7,830,15,0\n47,11.2,2.3,662,23,1\n53,12.1,16.2,569,1,1\n35,15.0,6.6,713,14,0\n53,19.9,5.5,602,20,1\n28,8.5,23.0,843,7,0\n52,11.8,14.0,614,23,0\n50,20.8,12.7,674,23,0\n55,12.8,17.3,758,3,0\n33,4.8,10.9,767,12,1\n35,5.3,11.4,688,10,1\n54,20.4,4.4,780,1,0\n51,5.0,14.4,636,6,1\n22,19.5,19.0,791,1,1\n37,24.1,17.6,836,1,0\n28,8.5,21.0,740,7,1\n54,7.5,5.1,837,4,0\n42,20.7,14.1,725,5,0\n36,21.2,5.6,736,4,0\n44,11.1,9.1,777,6,0\n34,11.2,2.2,788,1,0\n45,20.4,12.7,574,13,1\n29,12.9,7.2,625,8,1\n30,15.5,4.1,738,9,0\n35,8.9,14.2,630,2,1\n50,16.6,14.4,740,24,0\n57,18.4,6.2,620,2,1\n31,17.7,14.0,680,10,0\n57,3.6,15.8,731,17,1\n39,11.2,17.9,595,18,0\n52,12.1,20.2,654,1,1\n47,18.8,5.2,788,23,0\n44,6.0,10.0,572,17,1\n24,10.5,1.1,627,3,0\n53,14.3,1.8,782,17,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "threshold: 0.85\ntest flagged: 26.1%\ncaught: 6 of 11",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n35,5.7,10.4,645,3,1\n32,10.9,1.0,631,9,1\n40,14.3,19.2,785,6,0\n50,22.0,14.3,617,9,1\n23,8.2,16.2,643,2,1\n56,24.6,4.7,716,14,0\n38,3.3,13.4,841,11,0\n23,18.7,23.8,643,2,1\n58,19.0,4.5,597,11,1\n42,13.6,21.1,669,21,1\n30,11.6,5.7,593,9,1\n34,15.5,17.6,764,13,0\n48,8.9,22.1,670,13,0\n52,21.1,12.2,634,16,1\n41,19.6,12.6,705,8,0\n28,4.5,16.8,675,3,1\n34,9.4,7.1,605,10,1\n57,6.5,20.3,821,19,0\n55,10.5,18.9,849,15,0\n56,18.3,7.6,717,4,0\n52,22.4,14.3,620,1,0\n39,15.5,16.9,733,14,0\n44,12.3,6.2,732,17,0\n29,20.3,3.2,662,8,0\n41,4.5,4.6,704,11,1\n30,6.8,13.0,625,4,1\n30,22.7,4.5,707,9,0\n31,4.6,15.5,827,6,0\n37,10.9,9.1,792,8,0\n26,15.9,22.5,753,5,0\n39,5.9,4.8,725,11,0\n26,3.6,10.3,567,5,1\n27,3.9,14.3,577,6,1\n28,19.9,13.7,660,7,1\n55,12.9,23.4,850,24,0\n49,13.7,8.4,658,14,1\n31,21.7,1.6,753,10,0\n36,6.8,22.4,570,6,1\n42,21.3,8.6,581,10,1\n51,17.9,17.5,733,10,0\n54,21.9,7.0,655,10,0\n31,4.2,9.7,659,10,0\n57,4.4,10.2,783,7,0\n52,8.6,19.8,832,14,0\n38,16.8,21.8,650,16,1\n28,4.3,3.3,636,7,1\n43,6.5,1.1,755,10,0\n34,23.0,24.3,737,9,0\n54,21.1,21.9,804,15,0\n24,10.3,1.6,596,3,1\n54,14.9,2.3,671,24,1\n51,20.3,7.1,787,6,0\n53,3.5,4.9,591,19,1\n29,22.5,22.9,724,6,0\n40,5.8,9.3,730,11,0\n35,22.7,1.6,697,14,0\n26,7.6,8.6,635,5,1\n39,11.4,22.2,661,0,1\n32,19.5,17.2,579,8,1\n32,25.0,10.4,751,1,0\n46,20.7,6.7,690,6,0\n39,7.0,2.1,780,1,0\n24,6.9,7.6,681,3,1\n49,8.2,7.6,601,20,1\n39,21.6,20.4,759,10,0\n23,18.0,19.4,620,2,1\n53,9.8,5.9,749,2,0\n36,23.5,20.1,720,3,0\n42,24.2,20.4,655,1,1\n57,5.6,13.7,700,1,1\n36,19.3,23.2,696,15,0\n52,18.0,14.9,590,23,1\n55,7.2,13.2,848,23,0\n37,16.9,23.9,586,8,1\n47,20.1,2.2,735,2,0\n52,3.5,16.8,582,20,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Here the threshold comes from the team's capacity, not from 0.5. Picked on the training rows, it flags roughly a quarter of the new test applicants and catches the riskiest defaulters: threshold: 0.85, test flagged: 16.7%, caught: 3 of 9."
+    },
+    {
+     "test": 1,
+     "why": "Here the threshold comes from the team's capacity, not from 0.5. Picked on the training rows, it flags roughly a quarter of the new test applicants and catches the riskiest defaulters: threshold: 0.90, test flagged: 14.3%, caught: 3 of 11."
+    },
+    {
+     "test": 2,
+     "why": "Here the threshold comes from the team's capacity, not from 0.5. Picked on the training rows, it flags roughly a quarter of the new test applicants and catches the riskiest defaulters: threshold: 0.70, test flagged: 37.5%, caught: 6 of 11."
+    }
+   ],
+   "hints": {
+    "idea": "A higher threshold flags fewer people. Walk up the grid and stop at the first threshold whose flagged share fits the team's limit.",
+    "approach": "p_train = model.predict_proba(X_train)[:, 1]; for t in grid: if (p_train >= t).mean() <= 0.25: break.",
+    "outline": "then flag = p_test >= t; share = flag.mean() * 100; caught = (flag & (y_true == 1)).sum(); total = (y_true == 1).sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Split 70/30 and fit on the training rows.",
+     "Probabilities for the training rows and for the test rows.",
+     "Walk the grid 0.05 to 0.95 and stop at the first threshold that flags at most 25 percent of the training rows.",
+     "Flag the test rows with it.",
+     "Print the threshold, the test share flagged and the defaulters caught out of all test defaulters."
+    ],
+    "why": "Real teams are limited by people, not by 0.5. Choosing the threshold from capacity on the training rows and checking it on test rows shows how it will work next month. O(grid times rows)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X_train, y_train)\np_train = model.predict_proba(X_train)[:, 1]\np_test = model.predict_proba(X_test)[:, 1]\nfor k in range(1, 20):\n    t = round(k * 0.05, 2)\n    if (p_train >= t).mean() <= 0.25:\n        break\nflag = p_test >= t\ny_true = y_test.to_numpy()\ncaught = int((flag & (y_true == 1)).sum())\ntotal = int((y_true == 1).sum())\nprint(f\"threshold: {t:.2f}\")\nprint(f\"test flagged: {flag.mean() * 100:.1f}%\")\nprint(f\"caught: {caught} of {total}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\n# split, fit, find the threshold that flags at most 25 percent of the training rows, use it on the test rows\n"
+   },
+   "mistake": {
+    "text": "Walking the grid from the top (0.95 down).",
+    "why": "Many high thresholds flag less than 25 percent; the task wants the smallest that fits, which catches the most defaulters within the limit. Walk up and stop at the first."
+   }
+  },
+  {
+   "id": "ml-5-2-q11",
+   "display": "Assignment 5.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A threshold for the retention offer",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0). Some rows are repeated (on purpose).\nSitara Telecom gives a retention offer worth 200 rupees to every customer it flags; a churner it does not flag costs 1500 rupees of lost revenue. 1. Drop duplicate rows. 2. X = tenure_months, monthly_bill, data_gb, complaints, plan; y = churned. Split 60/20/20: train_test_split(X, y, test_size=0.2, random_state=42, stratify=y), then the rest with test_size=0.25, random_state=42, stratify. 3. Pipeline: a ColumnTransformer (StandardScaler() on the four numbers, OneHotEncoder(handle_unknown=\"ignore\") on plan), then LogisticRegression(); fit on the training rows.\nCost = 200 * flagged customers + 1500 * missed churners. Pick the threshold from 0.1, 0.2, ..., 0.9 with the lowest validation cost (the smallest if tied). Print four lines: best threshold: <t>, validation cost: <rupees>, test cost: <rupees at t> and test cost at 0.5: <rupees>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,959,55,1,postpaid,0\n29,1189,22,1,postpaid,1\n70,639,25,1,postpaid,0\n10,979,34,2,prepaid,1\n7,729,60,0,postpaid,0\n2,709,4,0,prepaid,1\n34,1039,8,1,postpaid,0\n41,649,28,1,prepaid,0\n69,199,52,3,prepaid,0\n42,1099,8,2,prepaid,1\n47,299,35,1,prepaid,0\n29,1059,21,0,prepaid,1\n41,649,28,1,prepaid,0\n61,639,32,2,prepaid,0\n46,199,16,2,postpaid,0\n17,369,44,0,prepaid,0\n61,1169,49,2,prepaid,0\n9,1099,19,3,prepaid,1\n71,309,11,1,prepaid,0\n67,839,1,0,prepaid,0\n41,719,12,0,prepaid,1\n15,509,52,3,postpaid,1\n10,769,20,1,postpaid,1\n63,259,10,2,prepaid,1\n18,789,10,0,postpaid,0\n4,579,18,0,prepaid,1\n57,659,12,1,prepaid,0\n60,449,3,0,postpaid,0\n29,1099,34,1,prepaid,0\n68,439,10,1,prepaid,0\n21,429,7,1,prepaid,1\n15,179,52,1,prepaid,1\n48,709,57,3,postpaid,0\n3,159,42,1,prepaid,0\n55,1129,31,1,postpaid,0\n4,1069,32,1,prepaid,1\n5,829,11,0,prepaid,1\n10,1109,8,0,prepaid,1\n51,559,1,2,postpaid,1\n19,689,44,0,postpaid,1\n8,969,49,4,prepaid,1\n28,309,29,0,prepaid,0\n58,429,35,0,prepaid,0\n49,899,38,1,prepaid,0\n56,1069,38,0,postpaid,0\n35,549,10,4,prepaid,0\n44,419,30,2,prepaid,0\n26,419,4,0,prepaid,0\n33,159,12,0,prepaid,1\n42,889,30,1,prepaid,1\n16,959,22,0,postpaid,1\n42,339,33,0,prepaid,0\n53,559,21,0,postpaid,0\n33,319,1,1,prepaid,0\n62,1029,26,0,postpaid,0\n28,599,17,1,prepaid,0\n57,1169,38,1,prepaid,0\n16,179,58,1,postpaid,0\n48,539,25,2,prepaid,0\n2,529,11,4,postpaid,1\n35,509,28,0,postpaid,0\n70,1049,11,0,postpaid,0\n21,239,49,0,prepaid,0\n6,539,48,0,postpaid,0\n35,269,24,1,prepaid,0\n11,689,11,2,prepaid,1\n63,459,6,1,prepaid,0\n67,1159,38,2,prepaid,1\n66,1029,1,0,prepaid,0\n24,689,60,1,prepaid,1\n27,489,58,1,postpaid,0\n23,399,53,0,prepaid,0\n71,379,47,0,postpaid,0\n31,469,36,4,prepaid,1\n51,529,23,1,prepaid,0\n48,899,31,1,postpaid,1\n70,619,38,2,postpaid,0\n64,479,48,1,prepaid,0\n53,709,58,0,prepaid,0\n20,249,46,0,prepaid,0\n28,949,29,0,prepaid,1\n42,429,56,0,prepaid,0\n4,329,51,1,postpaid,0\n72,1089,31,0,prepaid,0\n19,1059,1,1,postpaid,0\n43,1149,3,1,prepaid,0\n69,719,17,1,postpaid,0\n7,379,18,0,postpaid,0\n18,969,24,1,postpaid,1\n12,999,3,0,prepaid,0\n41,719,12,0,prepaid,1\n70,389,28,1,postpaid,0\n54,959,39,2,postpaid,0\n68,199,12,2,prepaid,0\n55,309,6,1,prepaid,0\n63,529,22,1,prepaid,1\n72,1099,19,2,postpaid,0\n30,679,58,2,postpaid,0\n64,619,45,1,prepaid,0\n43,1139,53,2,postpaid,0\n15,319,3,1,postpaid,1\n28,249,33,1,postpaid,1\n4,839,39,1,postpaid,1\n56,1039,27,1,prepaid,0\n46,219,56,1,prepaid,0\n63,679,49,1,postpaid,0\n71,1029,48,0,prepaid,0\n10,339,43,1,prepaid,0\n22,829,10,3,prepaid,1\n10,329,32,0,prepaid,1\n43,279,55,2,prepaid,1\n33,229,17,0,prepaid,0\n18,969,24,1,postpaid,1\n18,389,15,2,prepaid,1\n34,979,17,1,postpaid,0\n54,239,46,1,prepaid,1\n2,1069,57,0,postpaid,1\n44,199,45,0,prepaid,0\n65,889,37,0,postpaid,0\n4,619,9,0,prepaid,0\n28,309,29,0,prepaid,0\n44,649,41,1,prepaid,0\n50,359,29,2,postpaid,0\n1,869,58,0,prepaid,1\n69,1029,31,1,prepaid,0\n44,919,12,2,prepaid,0\n6,299,44,2,prepaid,1\n64,279,24,1,postpaid,0\n9,1169,52,1,prepaid,1\n31,809,25,0,postpaid,0\n24,749,7,1,prepaid,0\n8,409,21,1,postpaid,1\n19,649,5,2,prepaid,1\n54,1089,27,2,postpaid,1\n43,749,19,1,prepaid,0\n66,399,17,2,postpaid,0\n55,169,18,3,postpaid,0\n59,519,43,0,prepaid,0\n19,179,29,0,prepaid,0\n49,749,41,1,postpaid,0\n12,189,24,0,postpaid,0\n40,319,33,1,postpaid,0\n13,959,26,2,prepaid,1\n11,809,41,3,prepaid,1\n63,1179,60,1,postpaid,0\n37,709,29,1,prepaid,0\n8,749,28,0,prepaid,1\n35,259,13,1,postpaid,0\n51,829,40,2,prepaid,1\n33,649,1,1,prepaid,0\n10,1049,53,4,prepaid,1\n48,379,34,2,postpaid,1\n43,859,47,1,prepaid,0\n43,1059,26,1,prepaid,1\n16,519,60,1,prepaid,1\n33,319,11,0,postpaid,0\n62,609,59,0,prepaid,0\n41,1129,33,1,prepaid,0\n22,699,50,0,prepaid,0\n54,349,26,1,prepaid,0\n23,609,6,1,prepaid,1\n13,1179,3,0,postpaid,1\n69,489,60,1,prepaid,0\n5,349,47,0,postpaid,0\n33,719,19,2,prepaid,1\n70,929,3,2,prepaid,1\n48,209,14,1,postpaid,0\n57,319,21,1,postpaid,0\n2,1029,58,0,postpaid,1\n16,1159,57,0,prepaid,0\n52,359,3,2,prepaid,1\n27,389,60,2,prepaid,1\n66,1029,1,0,prepaid,0\n36,779,2,1,postpaid,0\n35,609,55,1,postpaid,0\n23,799,21,0,postpaid,1\n45,649,45,1,prepaid,0\n5,629,16,2,prepaid,0\n41,419,32,0,postpaid,0\n4,529,47,1,postpaid,1\n14,1039,16,1,postpaid,1\n6,1189,45,1,prepaid,1\n18,809,45,0,postpaid,0\n5,609,17,0,prepaid,1\n68,749,39,0,prepaid,0\n63,289,18,0,prepaid,0\n68,789,14,1,prepaid,0\n30,459,9,0,postpaid,0\n43,669,37,1,postpaid,0\n3,749,49,2,postpaid,1\n12,1049,18,0,postpaid,1\n39,439,8,0,prepaid,0\n57,1079,30,0,prepaid,0\n68,789,27,0,prepaid,0\n53,1129,43,2,prepaid,1\n26,1139,7,1,prepaid,1\n68,759,23,0,prepaid,0\n13,1089,56,0,postpaid,0\n5,1169,2,3,prepaid,1\n2,399,5,1,prepaid,1\n50,729,23,2,postpaid,0\n68,789,14,1,prepaid,0\n8,919,34,2,prepaid,1\n2,719,59,2,prepaid,0\n56,639,27,1,postpaid,1\n41,739,26,1,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "best threshold: 0.1\nvalidation cost: 7500\ntest cost: 7700\ntest cost at 0.5: 9000",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,959,55,1,postpaid,0\n29,1189,22,1,postpaid,1\n70,639,25,1,postpaid,0\n10,979,34,2,prepaid,1\n7,729,60,0,postpaid,0\n2,709,4,0,prepaid,1\n34,1039,8,1,postpaid,0\n41,649,28,1,prepaid,0\n69,199,52,3,prepaid,0\n42,1099,8,2,prepaid,1\n47,299,35,1,prepaid,0\n29,1059,21,0,prepaid,1\n41,649,28,1,prepaid,0\n61,639,32,2,prepaid,0\n46,199,16,2,postpaid,0\n17,369,44,0,prepaid,0\n61,1169,49,2,prepaid,0\n9,1099,19,3,prepaid,1\n71,309,11,1,prepaid,0\n67,839,1,0,prepaid,0\n41,719,12,0,prepaid,1\n15,509,52,3,postpaid,1\n10,769,20,1,postpaid,1\n63,259,10,2,prepaid,1\n18,789,10,0,postpaid,0\n4,579,18,0,prepaid,1\n57,659,12,1,prepaid,0\n60,449,3,0,postpaid,0\n29,1099,34,1,prepaid,0\n68,439,10,1,prepaid,0\n21,429,7,1,prepaid,1\n15,179,52,1,prepaid,1\n48,709,57,3,postpaid,0\n3,159,42,1,prepaid,0\n55,1129,31,1,postpaid,0\n4,1069,32,1,prepaid,1\n5,829,11,0,prepaid,1\n10,1109,8,0,prepaid,1\n51,559,1,2,postpaid,1\n19,689,44,0,postpaid,1\n8,969,49,4,prepaid,1\n28,309,29,0,prepaid,0\n58,429,35,0,prepaid,0\n49,899,38,1,prepaid,0\n56,1069,38,0,postpaid,0\n35,549,10,4,prepaid,0\n44,419,30,2,prepaid,0\n26,419,4,0,prepaid,0\n33,159,12,0,prepaid,1\n42,889,30,1,prepaid,1\n16,959,22,0,postpaid,1\n42,339,33,0,prepaid,0\n53,559,21,0,postpaid,0\n33,319,1,1,prepaid,0\n62,1029,26,0,postpaid,0\n28,599,17,1,prepaid,0\n57,1169,38,1,prepaid,0\n16,179,58,1,postpaid,0\n48,539,25,2,prepaid,0\n2,529,11,4,postpaid,1\n35,509,28,0,postpaid,0\n70,1049,11,0,postpaid,0\n21,239,49,0,prepaid,0\n6,539,48,0,postpaid,0\n35,269,24,1,prepaid,0\n11,689,11,2,prepaid,1\n63,459,6,1,prepaid,0\n67,1159,38,2,prepaid,1\n66,1029,1,0,prepaid,0\n24,689,60,1,prepaid,1\n27,489,58,1,postpaid,0\n23,399,53,0,prepaid,0\n71,379,47,0,postpaid,0\n31,469,36,4,prepaid,1\n51,529,23,1,prepaid,0\n48,899,31,1,postpaid,1\n70,619,38,2,postpaid,0\n64,479,48,1,prepaid,0\n53,709,58,0,prepaid,0\n20,249,46,0,prepaid,0\n28,949,29,0,prepaid,1\n42,429,56,0,prepaid,0\n4,329,51,1,postpaid,0\n72,1089,31,0,prepaid,0\n19,1059,1,1,postpaid,0\n43,1149,3,1,prepaid,0\n69,719,17,1,postpaid,0\n7,379,18,0,postpaid,0\n18,969,24,1,postpaid,1\n12,999,3,0,prepaid,0\n41,719,12,0,prepaid,1\n70,389,28,1,postpaid,0\n54,959,39,2,postpaid,0\n68,199,12,2,prepaid,0\n55,309,6,1,prepaid,0\n63,529,22,1,prepaid,1\n72,1099,19,2,postpaid,0\n30,679,58,2,postpaid,0\n64,619,45,1,prepaid,0\n43,1139,53,2,postpaid,0\n15,319,3,1,postpaid,1\n28,249,33,1,postpaid,1\n4,839,39,1,postpaid,1\n56,1039,27,1,prepaid,0\n46,219,56,1,prepaid,0\n63,679,49,1,postpaid,0\n71,1029,48,0,prepaid,0\n10,339,43,1,prepaid,0\n22,829,10,3,prepaid,1\n10,329,32,0,prepaid,1\n43,279,55,2,prepaid,1\n33,229,17,0,prepaid,0\n18,969,24,1,postpaid,1\n18,389,15,2,prepaid,1\n34,979,17,1,postpaid,0\n54,239,46,1,prepaid,1\n2,1069,57,0,postpaid,1\n44,199,45,0,prepaid,0\n65,889,37,0,postpaid,0\n4,619,9,0,prepaid,0\n28,309,29,0,prepaid,0\n44,649,41,1,prepaid,0\n50,359,29,2,postpaid,0\n1,869,58,0,prepaid,1\n69,1029,31,1,prepaid,0\n44,919,12,2,prepaid,0\n6,299,44,2,prepaid,1\n64,279,24,1,postpaid,0\n9,1169,52,1,prepaid,1\n31,809,25,0,postpaid,0\n24,749,7,1,prepaid,0\n8,409,21,1,postpaid,1\n19,649,5,2,prepaid,1\n54,1089,27,2,postpaid,1\n43,749,19,1,prepaid,0\n66,399,17,2,postpaid,0\n55,169,18,3,postpaid,0\n59,519,43,0,prepaid,0\n19,179,29,0,prepaid,0\n49,749,41,1,postpaid,0\n12,189,24,0,postpaid,0\n40,319,33,1,postpaid,0\n13,959,26,2,prepaid,1\n11,809,41,3,prepaid,1\n63,1179,60,1,postpaid,0\n37,709,29,1,prepaid,0\n8,749,28,0,prepaid,1\n35,259,13,1,postpaid,0\n51,829,40,2,prepaid,1\n33,649,1,1,prepaid,0\n10,1049,53,4,prepaid,1\n48,379,34,2,postpaid,1\n43,859,47,1,prepaid,0\n43,1059,26,1,prepaid,1\n16,519,60,1,prepaid,1\n33,319,11,0,postpaid,0\n62,609,59,0,prepaid,0\n41,1129,33,1,prepaid,0\n22,699,50,0,prepaid,0\n54,349,26,1,prepaid,0\n23,609,6,1,prepaid,1\n13,1179,3,0,postpaid,1\n69,489,60,1,prepaid,0\n5,349,47,0,postpaid,0\n33,719,19,2,prepaid,1\n70,929,3,2,prepaid,1\n48,209,14,1,postpaid,0\n57,319,21,1,postpaid,0\n2,1029,58,0,postpaid,1\n16,1159,57,0,prepaid,0\n52,359,3,2,prepaid,1\n27,389,60,2,prepaid,1\n66,1029,1,0,prepaid,0\n36,779,2,1,postpaid,0\n35,609,55,1,postpaid,0\n23,799,21,0,postpaid,1\n45,649,45,1,prepaid,0\n5,629,16,2,prepaid,0\n41,419,32,0,postpaid,0\n4,529,47,1,postpaid,1\n14,1039,16,1,postpaid,1\n6,1189,45,1,prepaid,1\n18,809,45,0,postpaid,0\n5,609,17,0,prepaid,1\n68,749,39,0,prepaid,0\n63,289,18,0,prepaid,0\n68,789,14,1,prepaid,0\n30,459,9,0,postpaid,0\n43,669,37,1,postpaid,0\n3,749,49,2,postpaid,1\n12,1049,18,0,postpaid,1\n39,439,8,0,prepaid,0\n57,1079,30,0,prepaid,0\n68,789,27,0,prepaid,0\n53,1129,43,2,prepaid,1\n26,1139,7,1,prepaid,1\n68,759,23,0,prepaid,0\n13,1089,56,0,postpaid,0\n5,1169,2,3,prepaid,1\n2,399,5,1,prepaid,1\n50,729,23,2,postpaid,0\n68,789,14,1,prepaid,0\n8,919,34,2,prepaid,1\n2,719,59,2,prepaid,0\n56,639,27,1,postpaid,1\n41,739,26,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.2\nvalidation cost: 8100\ntest cost: 10000\ntest cost at 0.5: 13500",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n25,319,37,0,prepaid,0\n63,299,52,1,postpaid,0\n50,1019,33,0,postpaid,0\n36,1019,20,1,prepaid,1\n55,229,19,1,postpaid,0\n23,1139,24,1,postpaid,1\n52,849,34,1,prepaid,0\n64,1119,51,1,postpaid,0\n38,1109,49,0,postpaid,0\n56,1179,9,1,prepaid,0\n33,269,29,4,prepaid,1\n54,539,44,0,prepaid,0\n68,169,12,0,prepaid,0\n23,429,23,0,prepaid,1\n28,729,11,0,postpaid,0\n9,329,3,2,prepaid,0\n20,1189,8,3,prepaid,1\n30,779,48,1,postpaid,0\n18,609,53,1,prepaid,0\n32,679,53,3,prepaid,1\n50,1059,22,2,prepaid,1\n51,1029,54,1,prepaid,0\n72,1109,15,1,postpaid,0\n41,449,33,1,postpaid,0\n39,359,32,2,prepaid,1\n6,669,52,1,postpaid,1\n27,959,28,2,prepaid,1\n33,699,21,0,prepaid,0\n37,899,6,0,prepaid,0\n59,689,8,2,prepaid,1\n32,569,28,2,prepaid,1\n68,609,51,2,prepaid,0\n14,909,19,1,postpaid,1\n46,189,32,1,postpaid,0\n12,999,27,3,prepaid,1\n65,319,34,0,postpaid,0\n31,919,55,0,postpaid,0\n66,149,32,2,prepaid,0\n53,1009,1,2,postpaid,1\n14,849,56,2,prepaid,1\n42,1189,51,2,postpaid,0\n15,399,57,0,prepaid,0\n60,1029,53,1,prepaid,0\n69,519,35,1,prepaid,0\n61,599,47,2,prepaid,0\n64,589,27,2,postpaid,0\n15,1099,33,0,prepaid,0\n21,479,24,1,postpaid,0\n17,979,52,0,postpaid,1\n3,789,17,2,prepaid,1\n41,449,7,2,prepaid,1\n33,489,47,1,prepaid,0\n22,569,46,3,prepaid,0\n3,849,25,1,postpaid,1\n71,699,38,0,postpaid,0\n60,789,37,2,postpaid,0\n20,1029,41,1,postpaid,0\n57,749,60,4,prepaid,1\n65,689,30,2,prepaid,0\n46,659,31,2,postpaid,0\n13,839,17,2,prepaid,1\n14,979,44,2,prepaid,1\n50,709,53,0,postpaid,0\n6,669,52,1,postpaid,1\n18,719,56,2,prepaid,1\n24,839,26,0,postpaid,0\n18,1139,31,1,postpaid,1\n23,699,59,0,prepaid,0\n41,519,44,2,prepaid,0\n41,999,34,0,postpaid,0\n46,749,34,1,postpaid,0\n64,739,56,2,prepaid,0\n71,1129,39,3,postpaid,1\n13,239,58,1,prepaid,1\n6,529,27,2,postpaid,1\n63,979,38,0,postpaid,0\n11,559,41,0,postpaid,0\n44,849,15,1,postpaid,0\n10,759,10,1,prepaid,1\n42,239,29,1,prepaid,0\n23,219,30,1,prepaid,1\n39,649,57,1,postpaid,0\n52,199,33,1,postpaid,0\n67,1059,7,1,prepaid,0\n36,869,1,2,postpaid,1\n37,1049,2,1,postpaid,1\n20,429,52,1,postpaid,0\n38,229,48,2,postpaid,0\n4,709,45,1,prepaid,1\n9,999,14,2,postpaid,1\n59,309,27,2,postpaid,0\n54,409,32,2,postpaid,0\n25,829,24,1,postpaid,1\n44,939,8,2,postpaid,0\n58,179,30,0,prepaid,0\n60,1169,52,1,postpaid,0\n13,259,57,1,prepaid,1\n42,629,44,1,prepaid,0\n42,539,51,0,postpaid,0\n41,709,19,0,prepaid,1\n64,999,56,2,prepaid,0\n25,529,52,0,postpaid,1\n35,769,50,1,prepaid,0\n8,319,9,1,prepaid,0\n34,769,23,2,postpaid,1\n5,319,53,0,postpaid,1\n48,929,25,1,postpaid,0\n64,249,49,2,prepaid,0\n53,449,35,0,postpaid,0\n63,779,45,1,prepaid,0\n21,469,13,0,prepaid,1\n38,579,52,0,prepaid,0\n67,539,53,1,postpaid,0\n23,609,9,0,prepaid,1\n38,1009,43,1,postpaid,0\n56,799,21,1,postpaid,0\n17,939,14,0,prepaid,0\n39,449,60,1,prepaid,1\n29,249,39,0,prepaid,1\n72,779,60,1,prepaid,0\n68,1009,27,1,prepaid,0\n59,519,27,0,prepaid,0\n43,949,24,0,postpaid,0\n61,529,45,0,postpaid,0\n41,499,23,1,postpaid,1\n53,289,54,0,prepaid,0\n22,949,49,0,postpaid,1\n35,919,31,0,postpaid,0\n15,329,36,0,prepaid,1\n53,519,43,1,prepaid,0\n38,369,42,0,prepaid,0\n66,819,59,0,postpaid,0\n27,759,26,0,postpaid,0\n14,1039,47,1,postpaid,1\n17,739,53,1,postpaid,1\n72,1029,54,4,prepaid,1\n69,1149,7,1,prepaid,0\n68,1049,3,2,postpaid,0\n20,1179,9,0,prepaid,1\n52,689,58,1,prepaid,1\n64,1119,15,0,prepaid,0\n70,969,10,3,postpaid,1\n47,269,29,1,postpaid,0\n9,889,14,1,prepaid,1\n42,599,33,0,prepaid,0\n21,1049,19,0,postpaid,1\n59,309,26,2,prepaid,0\n30,979,14,0,postpaid,0\n31,789,22,1,prepaid,1\n41,579,20,3,postpaid,1\n22,979,5,1,prepaid,1\n15,799,3,2,prepaid,1\n66,989,56,0,postpaid,1\n13,279,33,1,postpaid,0\n25,579,34,1,postpaid,1\n57,789,6,1,postpaid,0\n72,1159,54,0,postpaid,0\n25,629,41,1,prepaid,1\n19,1139,40,2,prepaid,1\n26,659,30,1,prepaid,1\n16,559,43,2,prepaid,1\n45,569,57,0,prepaid,0\n68,959,7,0,prepaid,0\n25,579,34,1,postpaid,1\n40,939,47,0,prepaid,1\n16,299,46,1,prepaid,1\n39,1159,45,0,prepaid,1\n21,249,34,1,prepaid,0\n18,849,45,2,prepaid,1\n32,379,41,0,prepaid,0\n15,469,12,1,prepaid,1\n32,869,51,0,prepaid,1\n57,869,1,1,postpaid,1\n55,559,5,3,prepaid,0\n62,209,41,0,prepaid,0\n65,1049,10,1,postpaid,1\n34,629,42,2,postpaid,1\n69,1169,56,2,postpaid,0\n16,779,29,1,prepaid,1\n49,559,21,0,prepaid,0\n63,909,48,1,postpaid,0\n63,319,29,0,prepaid,0\n70,869,49,1,postpaid,0\n69,1069,2,1,postpaid,0\n14,1119,23,0,prepaid,0\n1,619,1,1,prepaid,1\n12,329,2,0,prepaid,0\n17,709,3,0,prepaid,0\n22,389,12,2,prepaid,1\n35,669,31,1,prepaid,1\n61,589,4,1,prepaid,0\n44,849,15,1,postpaid,0\n15,1139,22,1,prepaid,1\n15,1139,22,1,prepaid,1\n41,369,15,1,postpaid,0\n68,609,51,2,prepaid,0\n4,499,4,0,prepaid,0\n50,1099,49,0,postpaid,0\n23,849,10,0,prepaid,1\n28,629,30,3,prepaid,0\n38,349,32,0,prepaid,0\n24,759,38,2,postpaid,1\n15,359,25,0,prepaid,0\n40,1119,35,1,prepaid,1\n39,1129,23,0,postpaid,0\n3,519,11,0,postpaid,1\n5,999,53,1,prepaid,1\n52,659,23,1,prepaid,0\n4,459,44,1,prepaid,0\n49,1149,52,0,prepaid,0\n34,1169,46,0,prepaid,1\n31,769,36,0,prepaid,0\n32,389,37,1,postpaid,0\n65,969,55,0,prepaid,0\n56,399,2,2,prepaid,1\n36,529,4,0,postpaid,0\n29,979,31,3,postpaid,1\n64,619,5,2,prepaid,0\n64,1109,31,0,postpaid,0\n49,979,11,2,prepaid,1\n72,1029,7,3,prepaid,1\n17,319,28,1,prepaid,1\n52,339,9,1,prepaid,0\n27,749,50,0,prepaid,1\n9,839,33,0,prepaid,1\n41,679,47,0,prepaid,0\n19,509,1,2,postpaid,1\n53,1059,48,0,prepaid,0\n39,279,23,1,postpaid,0\n52,1029,45,3,prepaid,1\n17,1069,3,0,prepaid,1\n45,209,28,1,postpaid,0\n72,559,53,2,postpaid,0\n45,209,28,1,postpaid,0\n67,959,55,0,prepaid,0\n23,699,40,1,prepaid,1\n39,399,10,1,prepaid,0\n55,839,27,1,prepaid,0\n34,589,57,0,postpaid,0\n15,499,10,2,postpaid,0\n16,739,14,2,prepaid,1\n72,329,43,0,postpaid,0\n3,519,11,0,postpaid,1\n47,819,13,1,prepaid,0\n9,329,3,2,prepaid,0\n12,579,19,1,prepaid,1\n42,869,53,0,prepaid,1\n21,1119,22,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.3\nvalidation cost: 6100\ntest cost: 7000\ntest cost at 0.5: 9000",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n9,1169,52,0,postpaid,0\n59,1149,8,0,postpaid,0\n5,809,5,0,prepaid,0\n62,879,3,2,postpaid,0\n58,489,14,1,postpaid,0\n5,209,47,1,prepaid,1\n1,629,34,1,prepaid,1\n57,569,15,2,postpaid,0\n62,719,49,1,prepaid,0\n60,849,4,2,postpaid,0\n39,569,12,0,prepaid,0\n21,1049,38,0,prepaid,0\n70,249,26,5,prepaid,1\n28,1139,40,0,postpaid,0\n7,869,6,1,postpaid,0\n19,999,30,0,postpaid,0\n64,479,24,4,prepaid,1\n45,869,39,0,prepaid,0\n59,469,33,1,postpaid,0\n11,659,5,2,prepaid,1\n69,1189,31,0,postpaid,0\n46,669,57,0,postpaid,0\n38,459,5,3,postpaid,1\n24,669,29,2,postpaid,0\n16,839,6,2,prepaid,1\n6,919,44,1,prepaid,1\n5,1139,43,2,prepaid,1\n40,759,59,3,prepaid,1\n33,249,57,1,prepaid,1\n49,409,11,0,prepaid,0\n57,369,35,2,prepaid,0\n42,999,6,1,prepaid,1\n26,529,17,0,prepaid,0\n37,249,55,2,postpaid,0\n72,249,54,1,prepaid,0\n41,619,51,0,postpaid,0\n16,229,30,3,prepaid,1\n63,1149,52,2,postpaid,0\n64,1149,57,1,prepaid,0\n48,679,45,1,postpaid,0\n33,1049,57,2,postpaid,1\n17,729,25,1,prepaid,0\n62,709,20,1,prepaid,0\n57,569,15,2,postpaid,0\n26,819,40,0,prepaid,1\n67,979,18,0,postpaid,0\n70,229,19,3,prepaid,0\n52,649,24,1,postpaid,0\n42,449,28,2,prepaid,1\n67,1179,34,2,prepaid,0\n60,1039,4,0,prepaid,0\n68,899,37,1,prepaid,0\n35,779,42,1,prepaid,1\n65,299,45,1,postpaid,0\n42,769,31,2,prepaid,1\n64,309,20,0,prepaid,0\n23,149,47,0,postpaid,0\n57,589,50,2,prepaid,0\n48,579,5,2,prepaid,1\n29,349,37,0,prepaid,1\n51,959,22,1,postpaid,0\n44,689,40,2,prepaid,1\n48,1129,24,1,prepaid,0\n15,319,56,1,postpaid,0\n55,1129,50,2,postpaid,1\n32,1149,24,1,prepaid,1\n10,619,30,0,prepaid,0\n39,689,34,0,prepaid,0\n16,1089,33,0,prepaid,0\n14,219,48,2,postpaid,0\n20,1179,60,2,prepaid,1\n4,1029,27,1,postpaid,1\n59,819,28,0,prepaid,0\n10,929,32,1,prepaid,1\n10,319,48,0,postpaid,0\n45,419,21,1,prepaid,1\n48,949,32,2,postpaid,0\n30,979,17,0,prepaid,0\n26,239,28,1,prepaid,1\n16,619,10,2,prepaid,1\n4,1029,27,1,postpaid,1\n14,1039,51,1,postpaid,0\n5,999,15,2,postpaid,1\n52,529,56,1,prepaid,0\n18,1089,4,2,postpaid,1\n49,919,34,1,postpaid,1\n69,1149,57,0,postpaid,1\n46,759,8,0,prepaid,0\n48,579,59,0,prepaid,0\n25,1019,33,0,postpaid,0\n20,449,37,1,postpaid,1\n35,299,25,1,prepaid,0\n33,329,9,0,prepaid,0\n8,309,9,1,prepaid,1\n37,229,31,1,prepaid,0\n31,299,8,2,postpaid,1\n41,819,39,0,prepaid,0\n64,859,46,1,prepaid,0\n28,269,12,1,prepaid,0\n21,769,26,2,postpaid,1\n34,899,7,0,prepaid,0\n31,959,29,1,prepaid,0\n8,919,17,2,postpaid,1\n57,699,30,2,prepaid,1\n23,379,23,0,prepaid,0\n50,619,2,2,prepaid,1\n17,279,44,1,prepaid,1\n8,1179,28,1,postpaid,1\n72,1079,8,1,prepaid,0\n20,1189,47,1,prepaid,1\n44,1099,6,1,postpaid,1\n47,339,52,2,postpaid,0\n49,239,57,2,postpaid,0\n60,849,4,2,postpaid,0\n37,829,32,0,prepaid,0\n1,799,52,2,prepaid,1\n22,1079,36,2,prepaid,1\n28,719,3,2,prepaid,1\n7,979,1,1,postpaid,0\n42,529,50,1,prepaid,0\n27,609,44,0,prepaid,0\n59,819,49,0,prepaid,0\n46,759,8,0,prepaid,0\n11,1049,50,3,prepaid,1\n65,909,40,0,prepaid,0\n20,549,16,2,prepaid,0\n39,349,32,0,prepaid,0\n24,1149,21,0,prepaid,0\n24,299,2,0,prepaid,1\n53,189,43,2,prepaid,1\n49,189,10,2,postpaid,0\n58,509,3,1,prepaid,0\n18,969,47,1,postpaid,0\n37,379,24,2,postpaid,0\n65,539,23,1,prepaid,0\n48,729,60,0,prepaid,0\n30,1119,25,1,postpaid,1\n45,889,1,2,prepaid,1\n1,649,56,2,postpaid,1\n72,709,26,3,prepaid,0\n70,1119,25,1,postpaid,0\n67,629,48,0,postpaid,0\n27,899,53,3,prepaid,1\n36,829,6,0,prepaid,0\n32,489,14,2,prepaid,1\n41,769,28,2,prepaid,0\n10,269,16,0,prepaid,0\n42,1089,36,2,postpaid,1\n36,739,59,1,prepaid,1\n70,959,9,1,prepaid,0\n53,939,44,0,postpaid,0\n39,959,51,2,prepaid,1\n28,1009,21,2,prepaid,1\n21,779,2,2,prepaid,1\n27,819,19,0,prepaid,0\n52,739,44,4,postpaid,0\n17,859,59,1,postpaid,1\n15,1009,30,3,prepaid,1\n36,359,7,0,postpaid,0\n41,1009,30,1,prepaid,1\n12,1139,14,1,postpaid,0\n44,539,32,1,prepaid,1\n20,819,20,1,postpaid,0\n19,1039,8,4,prepaid,1\n69,1019,44,1,prepaid,0\n49,509,38,1,prepaid,0\n11,899,17,2,prepaid,0\n20,889,31,3,prepaid,1\n57,509,49,1,postpaid,0\n44,519,54,2,prepaid,0\n20,829,51,0,prepaid,1\n36,1069,35,0,postpaid,0\n17,1029,2,0,prepaid,1\n43,1049,54,0,postpaid,0\n59,1159,60,2,prepaid,0\n42,979,55,1,prepaid,1\n18,1049,28,3,postpaid,1\n21,1199,51,0,postpaid,0\n26,319,49,0,prepaid,0\n51,259,44,0,prepaid,0\n32,879,38,0,prepaid,0\n26,1089,51,1,prepaid,1\n67,759,23,0,prepaid,0\n25,1019,33,0,postpaid,0\n24,1089,43,3,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.2\nvalidation cost: 6400\ntest cost: 9000\ntest cost at 0.5: 8300",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n18,1149,34,3,prepaid,1\n37,379,6,1,postpaid,0\n68,579,36,1,prepaid,0\n69,309,48,0,postpaid,0\n8,1149,38,1,postpaid,1\n68,289,9,1,prepaid,0\n8,1159,44,2,prepaid,1\n68,289,9,1,prepaid,0\n46,1069,18,0,prepaid,0\n54,439,51,0,prepaid,0\n68,819,36,0,postpaid,0\n9,959,46,0,prepaid,1\n64,919,35,2,prepaid,0\n53,569,24,0,prepaid,0\n62,379,39,0,prepaid,0\n33,1089,52,3,postpaid,1\n1,489,33,0,prepaid,1\n16,909,25,1,prepaid,1\n35,269,30,0,prepaid,0\n22,249,13,2,prepaid,1\n1,689,20,1,postpaid,1\n59,869,34,1,postpaid,0\n28,849,52,2,postpaid,0\n59,869,26,1,prepaid,0\n66,879,10,1,postpaid,0\n51,539,19,0,postpaid,0\n39,849,33,1,postpaid,0\n69,689,36,0,prepaid,0\n60,679,16,2,postpaid,0\n46,1169,47,1,prepaid,0\n55,1039,15,0,prepaid,0\n72,629,15,1,postpaid,0\n47,559,54,2,postpaid,0\n10,789,48,0,prepaid,0\n36,389,28,0,prepaid,0\n25,429,54,1,postpaid,0\n27,409,14,2,prepaid,1\n60,899,44,0,prepaid,1\n69,309,48,0,postpaid,0\n58,839,1,1,postpaid,0\n68,589,33,0,prepaid,0\n11,319,47,0,postpaid,0\n17,929,23,2,postpaid,1\n19,679,20,1,postpaid,0\n12,659,13,1,prepaid,1\n71,399,13,2,prepaid,0\n8,589,8,1,postpaid,0\n21,179,32,0,postpaid,0\n63,899,51,0,postpaid,0\n1,659,35,5,prepaid,1\n54,219,7,0,prepaid,0\n71,1089,3,1,prepaid,1\n40,1109,3,2,postpaid,0\n6,699,49,2,prepaid,1\n37,249,16,1,prepaid,0\n49,319,15,2,prepaid,0\n72,649,9,1,prepaid,0\n43,429,50,0,prepaid,0\n40,309,8,0,postpaid,0\n49,959,10,0,prepaid,0\n14,589,57,3,prepaid,1\n52,249,10,0,prepaid,0\n32,1189,43,0,postpaid,1\n57,989,54,1,postpaid,0\n62,1079,7,0,prepaid,0\n46,669,12,1,prepaid,1\n62,469,12,3,prepaid,1\n70,1039,43,2,postpaid,0\n12,1149,29,2,postpaid,1\n57,519,44,1,prepaid,0\n17,509,29,1,prepaid,1\n43,859,42,1,postpaid,0\n26,439,33,1,prepaid,1\n7,1109,31,0,postpaid,0\n13,969,29,1,prepaid,1\n42,749,5,3,prepaid,1\n11,1089,53,1,postpaid,1\n39,1109,36,1,postpaid,0\n20,869,39,0,postpaid,0\n13,939,50,0,prepaid,1\n23,659,34,0,postpaid,0\n50,1049,36,2,prepaid,1\n64,879,12,1,prepaid,0\n16,1029,28,1,prepaid,1\n64,309,16,0,postpaid,0\n68,679,55,2,prepaid,0\n26,889,22,0,prepaid,1\n5,1179,24,1,prepaid,1\n40,979,43,0,prepaid,1\n20,509,48,1,prepaid,1\n42,499,3,0,prepaid,0\n1,299,52,2,postpaid,1\n19,489,52,1,prepaid,1\n9,1149,54,2,prepaid,1\n30,219,19,2,prepaid,1\n69,909,11,0,prepaid,0\n41,529,14,0,prepaid,0\n1,659,35,5,prepaid,1\n15,229,60,1,prepaid,1\n26,279,55,0,prepaid,0\n50,929,18,1,prepaid,0\n21,939,60,1,prepaid,1\n37,199,49,2,prepaid,1\n59,239,38,0,postpaid,0\n44,519,34,0,prepaid,0\n65,1119,29,1,postpaid,0\n16,689,36,2,postpaid,0\n24,249,12,0,postpaid,0\n60,479,59,4,postpaid,1\n7,679,6,1,prepaid,1\n43,1189,18,3,postpaid,1\n56,189,7,0,postpaid,0\n20,949,9,3,prepaid,1\n3,639,6,2,prepaid,1\n63,209,26,0,postpaid,0\n23,1119,43,2,prepaid,1\n60,449,40,0,prepaid,0\n40,449,39,0,prepaid,0\n8,1159,20,2,prepaid,1\n3,549,51,3,prepaid,1\n32,169,35,3,prepaid,1\n54,689,42,2,prepaid,0\n34,809,37,0,prepaid,0\n10,909,12,0,prepaid,1\n72,299,28,0,postpaid,0\n47,1179,27,1,prepaid,0\n30,669,7,1,prepaid,0\n71,359,8,0,prepaid,0\n40,309,8,0,postpaid,0\n64,679,32,0,prepaid,0\n33,1189,32,0,prepaid,0\n53,219,3,0,prepaid,0\n70,1069,38,1,postpaid,0\n10,169,22,1,postpaid,1\n6,259,11,1,postpaid,1\n52,609,36,1,prepaid,0\n46,759,43,0,postpaid,0\n43,1049,49,1,prepaid,1\n51,1169,52,0,prepaid,0\n6,789,30,0,postpaid,0\n5,249,27,1,prepaid,0\n71,979,37,3,prepaid,1\n33,609,58,0,prepaid,0\n59,649,1,3,postpaid,1\n25,159,11,2,postpaid,0\n22,859,5,0,postpaid,0\n71,969,33,0,prepaid,0\n71,1129,9,0,prepaid,0\n8,329,53,1,prepaid,0\n41,249,60,0,prepaid,0\n8,719,34,0,postpaid,1\n27,779,18,1,postpaid,0\n68,579,36,1,prepaid,0\n12,1089,35,0,postpaid,0\n26,609,23,1,postpaid,0\n44,529,40,2,prepaid,1\n35,589,12,0,prepaid,1\n67,949,37,2,postpaid,0\n68,679,19,0,prepaid,1\n44,1119,49,0,postpaid,1\n1,889,48,1,prepaid,1\n2,619,45,1,postpaid,1\n13,789,28,0,prepaid,1\n39,919,23,1,prepaid,1\n39,369,42,2,prepaid,1\n43,359,25,0,prepaid,0\n24,1179,46,1,postpaid,0\n52,1099,28,0,postpaid,0\n63,919,36,1,prepaid,0\n51,169,28,1,prepaid,0\n30,959,41,1,postpaid,1\n56,739,36,0,prepaid,0\n71,779,6,1,prepaid,0\n67,309,45,2,prepaid,0\n65,689,30,0,prepaid,0\n26,199,38,2,prepaid,1\n49,459,45,2,prepaid,1\n22,359,37,0,prepaid,0\n33,1149,15,0,prepaid,1\n6,549,5,0,prepaid,1\n62,239,15,1,prepaid,0\n47,169,58,0,prepaid,0\n68,289,59,3,prepaid,0\n18,609,45,2,postpaid,1\n57,229,9,1,prepaid,0\n1,929,58,0,postpaid,0\n30,509,12,0,prepaid,0\n68,699,11,1,postpaid,0\n17,749,1,2,prepaid,1\n72,809,38,2,prepaid,0\n53,689,46,0,prepaid,0\n15,549,58,1,prepaid,1\n46,909,11,2,prepaid,1\n51,559,18,1,postpaid,0\n44,419,57,0,prepaid,1\n69,549,6,2,postpaid,0\n40,1119,22,3,prepaid,1\n16,769,5,2,postpaid,1\n38,1099,60,1,postpaid,0\n68,459,16,0,prepaid,0\n38,859,49,1,prepaid,0\n23,849,38,1,prepaid,1\n11,519,13,0,prepaid,1\n3,1079,49,1,prepaid,1\n42,389,59,2,postpaid,1\n58,799,34,1,postpaid,1\n58,839,60,0,prepaid,0\n66,329,11,0,postpaid,0\n30,739,22,0,prepaid,1\n66,179,55,0,prepaid,0\n20,1129,25,3,postpaid,1\n53,1089,53,2,postpaid,0\n24,709,40,0,prepaid,0\n12,579,47,1,prepaid,1\n14,969,57,2,postpaid,0\n40,159,21,2,prepaid,0\n58,389,48,2,prepaid,1\n69,399,25,1,prepaid,0\n12,1159,44,0,prepaid,1\n41,1139,15,1,prepaid,0\n35,719,34,1,prepaid,0\n38,629,15,1,postpaid,0\n66,529,40,0,postpaid,0\n23,769,51,1,prepaid,0\n49,1129,29,2,prepaid,1\n61,609,59,0,prepaid,0\n52,319,27,1,prepaid,0\n26,189,35,1,prepaid,0\n67,809,16,0,postpaid,0\n31,1029,31,3,postpaid,1\n5,999,27,0,prepaid,1\n49,789,24,2,prepaid,1\n18,1039,23,4,prepaid,1\n67,609,49,1,postpaid,0\n46,949,8,1,prepaid,0\n24,379,10,1,prepaid,1\n65,1119,29,1,postpaid,0\n58,369,31,0,postpaid,0\n18,709,18,0,postpaid,1\n29,199,41,5,postpaid,1\n28,609,19,0,prepaid,0\n27,779,18,1,postpaid,0\n59,1119,35,0,postpaid,0\n3,739,2,1,prepaid,1\n66,1059,47,2,postpaid,0\n63,529,29,1,postpaid,1\n26,269,53,1,postpaid,1\n44,679,9,0,postpaid,0\n3,549,51,3,prepaid,1\n19,1119,40,1,prepaid,1\n71,739,33,3,postpaid,0\n47,619,12,0,postpaid,0\n29,989,41,1,prepaid,1\n56,819,59,1,postpaid,0\n67,909,19,3,prepaid,0\n33,609,58,0,prepaid,0\n47,219,23,0,prepaid,0\n7,719,50,0,postpaid,0\n12,779,5,1,postpaid,1\n64,569,49,1,postpaid,0\n52,899,47,1,prepaid,0\n41,299,6,1,postpaid,0\n17,579,50,2,postpaid,1\n17,1029,37,0,prepaid,1\n43,229,50,1,postpaid,0\n68,649,37,1,prepaid,0\n32,1049,26,1,prepaid,1\n2,699,43,2,postpaid,1\n54,579,60,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.3\nvalidation cost: 6400\ntest cost: 6000\ntest cost at 0.5: 12100",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n60,269,9,2,prepaid,0\n16,539,57,1,prepaid,1\n30,1089,42,2,prepaid,1\n43,1079,31,1,postpaid,1\n46,1159,29,0,postpaid,0\n40,679,48,0,prepaid,0\n7,589,41,0,prepaid,0\n66,399,48,1,prepaid,0\n9,169,19,1,prepaid,0\n69,1039,60,2,prepaid,0\n15,399,19,1,postpaid,1\n9,649,11,0,prepaid,0\n24,189,16,1,prepaid,0\n3,669,30,1,prepaid,1\n9,169,19,1,prepaid,0\n34,749,59,1,postpaid,0\n36,579,46,1,prepaid,0\n64,549,52,1,prepaid,0\n70,409,32,1,postpaid,0\n68,309,50,4,prepaid,0\n70,1129,39,1,postpaid,0\n1,559,24,1,postpaid,0\n24,1049,43,1,prepaid,0\n68,479,30,1,postpaid,0\n7,709,34,1,postpaid,0\n32,989,43,1,prepaid,0\n4,479,5,1,prepaid,1\n3,929,10,1,prepaid,1\n30,309,16,1,prepaid,1\n68,489,47,0,postpaid,0\n50,419,50,1,prepaid,0\n53,189,23,2,prepaid,0\n56,1079,26,0,postpaid,0\n41,739,43,0,postpaid,0\n49,649,40,1,prepaid,0\n6,729,51,0,prepaid,1\n31,1069,56,0,prepaid,1\n7,1109,46,0,prepaid,0\n3,749,41,1,postpaid,1\n1,1069,21,2,postpaid,0\n22,989,49,0,prepaid,1\n17,229,30,1,postpaid,0\n5,1139,46,1,postpaid,1\n38,1079,39,1,postpaid,0\n63,609,36,1,prepaid,0\n62,409,10,4,postpaid,0\n18,1019,12,0,prepaid,0\n41,759,54,0,prepaid,0\n44,659,14,0,prepaid,0\n17,659,10,0,postpaid,0\n8,1159,51,0,prepaid,0\n1,349,48,1,postpaid,0\n63,389,43,0,postpaid,0\n63,1179,11,0,postpaid,0\n29,679,44,0,prepaid,0\n8,729,43,1,postpaid,0\n22,979,27,1,postpaid,0\n60,249,11,0,prepaid,0\n57,789,48,1,prepaid,1\n51,439,5,3,postpaid,0\n15,459,22,1,postpaid,0\n67,829,24,2,prepaid,0\n8,689,28,0,postpaid,0\n70,419,15,0,prepaid,0\n13,769,9,1,prepaid,0\n57,1149,46,2,postpaid,0\n43,399,10,2,prepaid,0\n72,599,30,2,postpaid,0\n37,179,45,1,postpaid,0\n45,669,4,2,prepaid,0\n43,539,34,1,prepaid,0\n42,779,32,2,prepaid,1\n5,1109,13,1,postpaid,0\n58,629,12,0,postpaid,0\n30,1179,33,4,postpaid,1\n41,929,38,0,prepaid,0\n41,979,10,1,prepaid,0\n58,939,37,0,prepaid,0\n53,1139,54,3,postpaid,1\n15,289,22,0,postpaid,0\n71,469,21,2,prepaid,0\n38,259,42,1,prepaid,0\n5,929,45,0,postpaid,0\n64,1029,44,2,postpaid,0\n71,819,21,1,postpaid,0\n69,949,20,0,postpaid,0\n52,439,42,2,postpaid,0\n42,449,44,0,postpaid,0\n32,599,20,2,postpaid,0\n52,369,57,3,prepaid,1\n46,739,22,0,prepaid,0\n36,579,46,1,prepaid,0\n5,979,42,2,prepaid,1\n10,469,48,1,prepaid,0\n70,299,44,1,postpaid,0\n16,1099,18,0,postpaid,0\n68,659,54,1,prepaid,0\n59,749,2,0,prepaid,0\n57,879,19,0,prepaid,0\n62,1159,6,0,postpaid,0\n3,469,60,2,prepaid,1\n17,819,43,0,postpaid,0\n49,479,17,2,prepaid,1\n55,329,34,1,prepaid,0\n6,949,51,1,prepaid,1\n24,289,47,1,postpaid,1\n6,579,22,4,prepaid,1\n11,419,27,0,prepaid,0\n64,479,52,0,prepaid,0\n30,1149,33,1,postpaid,0\n58,589,37,1,postpaid,0\n53,1149,41,1,postpaid,0\n34,1029,4,1,prepaid,0\n67,149,14,1,postpaid,0\n56,599,50,2,postpaid,0\n3,1129,8,1,postpaid,1\n15,339,1,1,postpaid,0\n67,829,24,2,prepaid,0\n24,959,37,1,prepaid,0\n31,419,6,1,prepaid,0\n61,169,56,1,prepaid,0\n46,359,16,2,postpaid,0\n30,659,49,3,prepaid,1\n45,329,56,2,postpaid,0\n66,399,48,1,prepaid,0\n17,809,25,1,postpaid,0\n18,359,47,1,postpaid,0\n46,359,16,2,postpaid,0\n60,1009,39,2,prepaid,0\n66,809,59,2,postpaid,0\n31,719,11,3,prepaid,1\n30,1089,42,2,prepaid,1\n40,1069,56,3,prepaid,1\n60,379,34,1,prepaid,0\n14,799,56,1,prepaid,1\n51,329,53,4,prepaid,0\n8,509,23,2,postpaid,1\n37,989,20,1,prepaid,0\n57,1029,28,1,prepaid,0\n25,639,46,2,prepaid,1\n58,639,9,1,prepaid,0\n8,839,34,0,prepaid,1\n58,489,47,4,prepaid,1\n69,249,35,0,prepaid,0\n55,839,45,2,postpaid,0\n3,989,50,1,postpaid,1\n41,889,18,0,postpaid,0\n20,1139,49,0,prepaid,0\n60,979,46,0,postpaid,0\n43,809,31,0,prepaid,1\n54,1189,31,1,postpaid,0\n11,259,32,0,prepaid,1\n39,509,3,3,prepaid,1\n50,599,10,1,postpaid,0\n15,789,34,1,prepaid,1\n19,1009,13,2,prepaid,1\n1,239,6,3,postpaid,1\n66,159,42,2,prepaid,0\n70,1169,27,1,prepaid,0\n45,549,48,1,postpaid,1\n37,829,41,0,prepaid,0\n39,849,28,1,prepaid,0\n54,989,55,0,postpaid,0\n56,1059,24,0,prepaid,0\n16,979,45,1,prepaid,1\n60,429,25,1,postpaid,0\n36,669,22,0,postpaid,0\n60,259,16,1,prepaid,0\n18,919,42,1,prepaid,1\n63,669,60,0,prepaid,0\n19,1149,53,1,postpaid,1\n72,1189,36,2,prepaid,1\n48,269,46,4,postpaid,1\n27,1139,17,1,prepaid,0\n16,489,54,0,prepaid,0\n21,699,7,0,prepaid,1\n47,389,7,2,postpaid,0\n27,409,39,2,prepaid,1\n34,1059,40,1,postpaid,0\n8,899,18,0,prepaid,1\n5,169,45,1,prepaid,1\n27,989,53,0,prepaid,0\n63,909,14,0,postpaid,0\n34,939,31,1,postpaid,0\n10,1169,4,2,prepaid,1\n49,459,14,0,postpaid,0\n42,619,59,0,prepaid,1\n26,1139,9,3,prepaid,1\n26,829,52,0,prepaid,0\n64,299,55,1,prepaid,0\n61,489,38,0,prepaid,0\n39,219,13,0,prepaid,0\n58,959,13,1,prepaid,0\n23,1059,46,1,prepaid,1\n35,399,41,0,prepaid,0\n26,629,5,1,prepaid,0\n25,469,32,1,prepaid,0\n21,879,43,0,postpaid,0\n54,839,1,0,prepaid,0\n31,959,60,1,postpaid,0\n44,189,18,0,prepaid,0\n60,729,12,3,postpaid,1\n29,529,11,0,prepaid,0\n1,509,6,1,prepaid,0\n39,819,10,2,prepaid,1\n29,929,19,2,prepaid,1\n68,349,5,1,prepaid,0\n34,1169,14,0,prepaid,1\n52,719,17,0,postpaid,0\n39,829,13,0,postpaid,0\n54,769,18,2,prepaid,0\n15,289,22,0,postpaid,0\n48,969,27,0,prepaid,0\n21,869,13,2,postpaid,1\n8,519,37,2,prepaid,1\n64,199,19,1,prepaid,0\n65,379,21,3,prepaid,1\n48,729,32,3,prepaid,1\n60,389,60,1,postpaid,0\n4,879,42,0,prepaid,1\n37,859,32,2,postpaid,1\n23,809,13,1,prepaid,0\n5,639,30,0,postpaid,0\n50,689,19,1,prepaid,0\n68,1169,35,1,prepaid,1\n46,169,33,1,postpaid,0\n26,159,55,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best threshold: 0.1\nvalidation cost: 7000\ntest cost: 6400\ntest cost at 0.5: 7500",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n59,739,52,0,prepaid,0\n30,219,8,0,postpaid,1\n7,389,14,1,prepaid,1\n67,389,4,2,prepaid,0\n15,929,42,1,postpaid,1\n10,559,8,0,prepaid,1\n10,329,20,1,prepaid,1\n40,899,25,1,prepaid,1\n71,599,16,1,prepaid,0\n34,539,2,0,postpaid,0\n57,439,22,0,prepaid,0\n45,259,3,0,postpaid,1\n28,1069,24,0,postpaid,0\n44,799,37,2,prepaid,1\n58,1149,27,2,postpaid,0\n66,159,40,1,prepaid,0\n4,809,39,2,prepaid,1\n32,1089,58,3,prepaid,1\n16,1079,48,1,prepaid,1\n54,509,5,1,prepaid,0\n42,739,49,0,prepaid,1\n21,569,19,1,prepaid,1\n56,549,8,1,prepaid,0\n1,1029,21,0,postpaid,1\n71,189,41,0,postpaid,0\n4,849,12,2,prepaid,1\n1,1169,30,1,postpaid,1\n19,969,26,1,prepaid,1\n22,1079,39,1,postpaid,1\n10,209,47,0,prepaid,0\n56,699,45,0,prepaid,0\n68,199,26,2,postpaid,0\n34,279,34,0,prepaid,0\n47,279,55,1,prepaid,0\n2,239,46,0,prepaid,1\n71,889,16,1,prepaid,0\n17,799,22,1,prepaid,1\n46,749,45,1,postpaid,0\n20,399,18,0,prepaid,0\n66,159,40,1,prepaid,0\n34,879,13,1,prepaid,0\n33,289,49,1,postpaid,1\n63,269,48,0,postpaid,1\n70,479,58,1,prepaid,0\n66,599,51,0,postpaid,0\n21,1139,54,1,postpaid,0\n41,279,34,0,prepaid,1\n23,1109,12,1,prepaid,1\n34,439,7,0,prepaid,0\n23,609,37,0,prepaid,0\n32,1119,34,0,prepaid,0\n36,729,29,1,postpaid,0\n39,359,1,1,postpaid,0\n68,869,49,1,prepaid,0\n41,909,53,4,postpaid,0\n33,469,35,2,prepaid,0\n60,749,27,1,prepaid,0\n8,199,15,0,prepaid,1\n65,1059,45,0,prepaid,0\n66,519,38,2,prepaid,1\n2,289,5,1,postpaid,0\n28,1189,9,1,postpaid,1\n71,509,59,3,prepaid,0\n42,989,48,1,postpaid,0\n35,379,34,2,postpaid,1\n34,349,30,0,postpaid,0\n54,509,5,1,prepaid,0\n50,659,8,0,prepaid,0\n13,229,24,1,postpaid,0\n9,299,56,3,postpaid,1\n20,1049,41,0,prepaid,0\n51,979,22,2,prepaid,1\n23,249,58,2,prepaid,0\n60,999,16,0,postpaid,0\n34,999,1,1,postpaid,1\n1,829,16,1,prepaid,1\n41,369,45,0,postpaid,0\n11,539,2,2,prepaid,1\n44,179,40,0,postpaid,0\n72,999,54,2,prepaid,0\n30,539,50,1,postpaid,0\n15,439,47,0,prepaid,0\n56,209,41,1,postpaid,0\n40,169,48,1,prepaid,0\n62,1099,39,0,prepaid,0\n17,529,10,1,postpaid,1\n30,1079,36,3,postpaid,1\n47,1179,2,1,prepaid,0\n43,979,13,0,postpaid,0\n42,1039,50,1,prepaid,0\n23,1029,40,1,postpaid,0\n63,269,11,1,postpaid,0\n56,379,31,0,prepaid,0\n19,239,45,0,postpaid,1\n14,269,34,1,postpaid,0\n28,1009,56,2,prepaid,1\n31,929,60,1,postpaid,0\n56,849,27,1,prepaid,0\n19,819,14,1,prepaid,0\n10,209,51,1,postpaid,0\n42,1069,54,0,prepaid,0\n64,969,56,0,prepaid,0\n70,989,53,1,postpaid,0\n23,709,21,0,postpaid,0\n59,709,8,0,postpaid,0\n50,779,9,3,postpaid,1\n39,199,8,0,prepaid,0\n5,239,51,1,prepaid,1\n24,629,10,0,prepaid,0\n36,339,59,1,prepaid,1\n72,939,56,1,postpaid,0\n70,189,12,2,prepaid,0\n1,219,5,1,postpaid,1\n3,659,20,1,prepaid,0\n17,779,48,1,postpaid,0\n22,389,14,0,postpaid,1\n52,1049,48,2,postpaid,1\n30,539,26,2,prepaid,0\n6,489,26,1,prepaid,1\n26,939,19,2,postpaid,1\n15,709,53,1,postpaid,0\n28,579,28,0,prepaid,1\n28,689,21,0,postpaid,0\n1,529,51,0,prepaid,0\n30,539,26,2,prepaid,0\n5,819,41,0,postpaid,0\n2,289,5,1,postpaid,0\n66,619,57,0,prepaid,0\n5,629,26,1,prepaid,1\n12,1159,54,1,postpaid,0\n12,899,25,0,postpaid,1\n14,279,2,1,postpaid,0\n18,399,50,1,postpaid,0\n38,979,32,1,postpaid,1\n26,799,15,1,postpaid,1\n4,689,58,3,postpaid,1\n35,1039,57,1,postpaid,0\n55,579,19,0,prepaid,0\n24,759,30,0,postpaid,0\n27,879,29,1,postpaid,0\n55,909,5,1,prepaid,1\n17,429,35,2,prepaid,1\n37,1129,6,0,prepaid,1\n67,599,11,0,postpaid,0\n39,659,26,2,postpaid,1\n22,409,5,1,prepaid,1\n27,529,28,0,postpaid,0\n30,579,46,0,prepaid,1\n49,329,10,0,postpaid,0\n1,669,23,0,prepaid,0\n13,189,26,0,prepaid,0\n68,459,22,2,prepaid,0\n30,199,14,0,prepaid,0\n42,259,11,0,prepaid,0\n3,169,32,0,prepaid,1\n41,849,17,0,prepaid,0\n50,1079,32,3,prepaid,1\n40,169,48,1,prepaid,0\n42,189,7,1,postpaid,0\n8,679,13,2,prepaid,1\n55,229,16,1,postpaid,0\n20,619,48,1,prepaid,1\n32,249,18,1,prepaid,0\n61,549,14,0,postpaid,0\n35,879,11,1,postpaid,0\n69,579,2,1,postpaid,0\n71,799,44,0,postpaid,0\n54,619,15,1,prepaid,0\n7,459,47,1,prepaid,1\n53,149,56,2,prepaid,1\n62,419,21,1,postpaid,0\n24,369,25,5,postpaid,1\n22,699,29,1,prepaid,0\n57,429,43,1,postpaid,0\n54,729,2,1,prepaid,0\n22,1069,20,3,postpaid,1\n33,849,24,0,prepaid,0\n56,159,55,0,prepaid,0\n30,499,39,2,prepaid,0\n69,309,41,0,postpaid,0\n60,459,8,1,prepaid,0\n30,499,32,0,postpaid,0\n4,689,58,3,postpaid,1\n37,789,11,0,prepaid,0\n8,599,18,1,prepaid,0\n28,699,29,0,prepaid,0\n50,859,57,1,prepaid,0\n53,1009,28,2,postpaid,0\n41,599,47,1,prepaid,1\n18,899,33,1,prepaid,0\n58,1039,30,0,prepaid,0\n30,749,51,0,prepaid,0\n7,569,49,0,prepaid,0\n72,349,1,2,prepaid,0\n28,989,1,1,postpaid,1\n35,819,31,2,prepaid,0\n65,879,43,2,prepaid,1\n13,919,32,0,prepaid,1\n57,1019,47,0,postpaid,0\n31,769,11,2,prepaid,1\n54,239,5,1,prepaid,0\n55,869,9,1,prepaid,0\n67,629,23,1,prepaid,0\n58,1019,29,2,prepaid,1\n35,469,15,0,prepaid,1\n65,639,36,0,postpaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Losing a churner costs far more than an offer, so the cheapest threshold on the validation rows is low. The test rows then show its cost on new customers, next to the default 0.5: best threshold: 0.1, validation cost: 7500, test cost: 7700, test cost at 0.5: 9000."
+    },
+    {
+     "test": 1,
+     "why": "Losing a churner costs far more than an offer, so the cheapest threshold on the validation rows is low. The test rows then show its cost on new customers, next to the default 0.5: best threshold: 0.2, validation cost: 8100, test cost: 10000, test cost at 0.5: 13500."
+    },
+    {
+     "test": 2,
+     "why": "Losing a churner costs far more than an offer, so the cheapest threshold on the validation rows is low. The test rows then show its cost on new customers, next to the default 0.5: best threshold: 0.3, validation cost: 6100, test cost: 7000, test cost at 0.5: 9000."
+    }
+   ],
+   "hints": {
+    "idea": "Join the workflow (clean, split three ways, pipeline) with this lesson's idea: a threshold chosen from real costs on validation rows.",
+    "approach": "Every flagged customer gets the offer (churner or not), so cost = 200 * flag.sum() + 1500 * (~flag & (y == 1)).sum().",
+    "outline": "drop_duplicates; two splits; ColumnTransformer + LogisticRegression; def cost(p, y_true, t); search on validation; print validation and test costs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv and drop duplicate rows.",
+     "Split 60/20/20 with random_state=42 and stratify.",
+     "Build the ColumnTransformer and the Pipeline; fit on the training rows.",
+     "Write cost(p, y_true, t) = 200 * flagged + 1500 * missed churners.",
+     "Choose the threshold on the validation rows; report the test costs at it and at 0.5."
+    ],
+    "why": "This is how a retention campaign is planned: a probability for each customer, and a threshold set by what the offer and a lost customer cost. O(thresholds times rows)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\").drop_duplicates()\nnums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]\nX = churn[nums + [\"plan\"]]\ny = churn[\"churned\"]\nX_rest, X_test, y_rest, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)\nX_train, X_val, y_train, y_val = train_test_split(X_rest, y_rest, test_size=0.25, random_state=42, stratify=y_rest)\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), nums),\n    (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n])\nmodel = Pipeline([(\"prep\", prep), (\"logreg\", LogisticRegression())])\nmodel.fit(X_train, y_train)\n\ndef cost(p, y_true, t):\n    flag = p >= t\n    missed = (~flag & (y_true == 1)).sum()\n    return int(200 * flag.sum() + 1500 * missed)\n\np_val = model.predict_proba(X_val)[:, 1]\np_test = model.predict_proba(X_test)[:, 1]\nbest_t, best_cost = None, None\nfor k in range(1, 10):\n    t = round(k / 10, 1)\n    c = cost(p_val, y_val.to_numpy(), t)\n    if best_cost is None or c < best_cost:\n        best_t, best_cost = t, c\nprint(f\"best threshold: {best_t}\")\nprint(f\"validation cost: {best_cost}\")\nprint(f\"test cost: {cost(p_test, y_test.to_numpy(), best_t)}\")\nprint(f\"test cost at 0.5: {cost(p_test, y_test.to_numpy(), 0.5)}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\n# 1. clean  2. split 60/20/20  3. pipeline  4. choose the threshold by cost on validation, report on test\n"
+   },
+   "mistake": {
+    "text": "Charging the offer only to flagged churners.",
+    "why": "The company cannot know who would have left: every flagged customer gets the offer and costs 200. Only missed churners cost 1500."
+   }
+  }
+ ]
+}

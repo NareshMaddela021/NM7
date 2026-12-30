@@ -1,0 +1,483 @@
+{
+ "id": "ml-5-2",
+ "course": "ml",
+ "chapter": 5,
+ "n": 2,
+ "title": "Decision boundary and threshold",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student finds the decision boundary (z = 0) with one and two features, sets a threshold on predict_proba, weighs caught cases against false alarms, and picks the threshold from costs on validation rows.",
+ "words": [
+  {
+   "te": "నిర్ణయ సరిహద్దు",
+   "en": "decision boundary",
+   "meaning": "The place where z = 0 and the probability is 0.5; one side is predicted 1, the other 0."
+  },
+  {
+   "te": "హద్దు విలువ",
+   "en": "threshold",
+   "meaning": "The probability at or above which we say class 1; 0.5 by default, chosen from costs."
+  },
+  {
+   "te": "తప్పుడు హెచ్చరిక",
+   "en": "false alarm",
+   "meaning": "A case flagged as class 1 that is really class 0, like a good borrower flagged as risky."
+  },
+  {
+   "te": "తప్పిపోయిన కేసు",
+   "en": "missed case",
+   "meaning": "A real class 1 case below the threshold, like a defaulter who was approved."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The line where the model cannot decide",
+   "text": "Picture applicants as dots on a credit score line, defaulters on the left. The model's line z = w * score + b is 0 at one score: there the probability is exactly 0.5. That point is the decision boundary (నిర్ణయ సరిహద్దు). Line by line: fit as in 5.1, read w and b, solve w * x + b = 0, so x = -b / w. Below it z is positive and predict says 1; above it predict says 0. Used for: a lender's cut-off score.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+    "model = LogisticRegression().fit(X, y)",
+    "w, b = model.coef_[0][0], model.intercept_[0]",
+    "print(\"boundary score:\", round(-b / w, 1))",
+    "new = pd.DataFrame({\"credit_score\": [640, 740]})",
+    "print(\"predict:\", model.predict(new))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "boundary score: 673.7",
+    "predict: [1 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+        "model = LogisticRegression().fit(X, y)",
+        "w, b = model.coef_[0][0], model.intercept_[0]",
+        "print(\"boundary score:\", round(-b / w, 1))",
+        "new = pd.DataFrame({\"credit_score\": [640, 740]})",
+        "print(\"predict:\", model.predict(new))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "boundary score: 673.7",
+        "predict: [1 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example 1: predict is a threshold of 0.5",
+   "text": "predict does not use anything new: it checks the probability against 0.5. Line by line: p holds every applicant's chance of default; (p >= 0.5).astype(int) turns it into labels, and np.all shows they match predict exactly. The threshold (హద్దు విలువ) is ours to choose: at 0.3 more applicants are flagged, because everyone between 0.3 and 0.5 now counts as risky.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+    "model = LogisticRegression().fit(X, y)",
+    "p = model.predict_proba(X)[:, 1]",
+    "print(\"probabilities:\", p.round(2))",
+    "print(\"same as predict:\", np.all((p >= 0.5).astype(int) == model.predict(X)))",
+    "print(\"flagged at 0.5:\", int((p >= 0.5).sum()))",
+    "print(\"flagged at 0.3:\", int((p >= 0.3).sum()))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "probabilities: [0.98 0.93 0.8  0.64 0.25 0.09 0.01 0.   0.95 0.34]",
+    "same as predict: True",
+    "flagged at 0.5: 5",
+    "flagged at 0.3: 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+        "model = LogisticRegression().fit(X, y)",
+        "p = model.predict_proba(X)[:, 1]",
+        "print(\"probabilities:\", p.round(2))",
+        "print(\"same as predict:\", np.all((p >= 0.5).astype(int) == model.predict(X)))",
+        "print(\"flagged at 0.5:\", int((p >= 0.5).sum()))",
+        "print(\"flagged at 0.3:\", int((p >= 0.3).sum()))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "probabilities: [0.98 0.93 0.8  0.64 0.25 0.09 0.01 0.   0.95 0.34]",
+        "same as predict: True",
+        "flagged at 0.5: 5",
+        "flagged at 0.3: 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 2: a boundary line with two features",
+   "text": "With two features the boundary is a line: w1 * tenure + w2 * complaints + b = 0. Line by line: fit on both columns, unpack the two weights, and for 0 to 3 complaints solve for the tenure on the line. A customer of Sitara Telecom with fewer months than that is on the churn side. Each complaint moves the line to longer tenures. With more features it is a flat surface, but the idea is the same: z = 0.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "churn = pd.DataFrame({",
+    "    \"tenure_months\": [2, 5, 8, 12, 20, 30, 40, 50, 6, 24, 36, 60],",
+    "    \"complaints\": [2, 1, 3, 0, 2, 1, 0, 0, 0, 3, 2, 1],",
+    "    \"churned\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0],",
+    "})",
+    "model = LogisticRegression().fit(churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"])",
+    "w1, w2 = model.coef_[0]",
+    "b = model.intercept_[0]",
+    "for c in range(4):",
+    "    print(\"complaints\", c, \"boundary at\", round(-(b + w2 * c) / w1, 1), \"months\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "complaints 0 boundary at 3.3 months",
+    "complaints 1 boundary at 13.5 months",
+    "complaints 2 boundary at 23.7 months",
+    "complaints 3 boundary at 33.9 months"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "churn = pd.DataFrame({",
+        "    \"tenure_months\": [2, 5, 8, 12, 20, 30, 40, 50, 6, 24, 36, 60],",
+        "    \"complaints\": [2, 1, 3, 0, 2, 1, 0, 0, 0, 3, 2, 1],",
+        "    \"churned\": [1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0],",
+        "})",
+        "model = LogisticRegression().fit(churn[[\"tenure_months\", \"complaints\"]], churn[\"churned\"])",
+        "w1, w2 = model.coef_[0]",
+        "b = model.intercept_[0]",
+        "for c in range(4):",
+        "    print(\"complaints\", c, \"boundary at\", round(-(b + w2 * c) / w1, 1), \"months\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "complaints 0 boundary at 3.3 months",
+        "complaints 1 boundary at 13.5 months",
+        "complaints 2 boundary at 23.7 months",
+        "complaints 3 boundary at 33.9 months"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Move the threshold down",
+   "text": "Ravi's fraud team uses the same UPI payment model but changes the threshold from 0.5 to 0.2. Read the code and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# fraud probabilities of ten payments from one model",
+    "p = np.array([0.05, 0.12, 0.25, 0.31, 0.44, 0.48, 0.62, 0.81, 0.09, 0.27])",
+    "fraud = np.array([0, 0, 1, 0, 1, 0, 1, 1, 0, 0])",
+    "for t in [0.5, 0.2]:",
+    "    flag = p >= t",
+    "    caught = int((flag & (fraud == 1)).sum())",
+    "    alarms = int((flag & (fraud == 0)).sum())",
+    "    print(\"threshold\", t, \"flagged\", int(flag.sum()), \"caught\", caught, \"false alarms\", alarms)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "threshold 0.5 flagged 2 caught 2 false alarms 0",
+    "threshold 0.2 flagged 7 caught 4 false alarms 3"
+   ],
+   "guess": {
+    "question": "At threshold 0.2 instead of 0.5, what happens?",
+    "options": [
+     "Fewer payments are flagged",
+     "More payments are flagged: more fraud caught, but more false alarms",
+     "Nothing changes: the model is the same"
+    ],
+    "answer": 1,
+    "explain": "Every payment with a probability between 0.2 and 0.5 is now flagged too. Here that catches all 4 frauds instead of 2, but 3 honest payments are stopped instead of 0. A threshold trades one error for the other."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# fraud probabilities of ten payments from one model",
+        "p = np.array([0.05, 0.12, 0.25, 0.31, 0.44, 0.48, 0.62, 0.81, 0.09, 0.27])",
+        "fraud = np.array([0, 0, 1, 0, 1, 0, 1, 1, 0, 0])",
+        "for t in [0.5, 0.2]:",
+        "    flag = p >= t",
+        "    caught = int((flag & (fraud == 1)).sum())",
+        "    alarms = int((flag & (fraud == 0)).sum())",
+        "    print(\"threshold\", t, \"flagged\", int(flag.sum()), \"caught\", caught, \"false alarms\", alarms)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# fraud probabilities of ten payments from one model",
+        "p = np.array([0.05, 0.12, 0.25, 0.31, 0.44, 0.48, 0.62, 0.81, 0.09, 0.27])",
+        "fraud = np.array([0, 0, 1, 0, 1, 0, 1, 1, 0, 0])",
+        "for t in [0.5, 0.2]:",
+        "    flag = p >= t",
+        "    caught = int((flag & (fraud == 1)).sum())",
+        "    alarms = int((flag & (fraud == 0)).sum())",
+        "    print(\"threshold\", t, \"flagged\", int(flag.sum()), \"caught\", caught, \"false alarms\", alarms)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.5 flagged 2 caught 2 false alarms 0",
+        "threshold 0.2 flagged 7 caught 4 false alarms 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a threshold on predict",
+   "text": "Kiran wants a cautious threshold and writes model.predict(X) >= 0.3. But predict already returns 0 or 1, decided at 0.5, so comparing with 0.3 changes nothing: the count is the same as before. The fix: compare the probabilities, model.predict_proba(X)[:, 1] >= 0.3. Choose the threshold on validation rows, never on the test rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+    "model = LogisticRegression().fit(X, y)",
+    "wrong = model.predict(X) >= 0.3",
+    "right = model.predict_proba(X)[:, 1] >= 0.3",
+    "print(\"wrong, flagged:\", int(wrong.sum()))",
+    "print(\"right, flagged:\", int(right.sum()))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "wrong, flagged: 5",
+    "right, flagged: 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+        "model = LogisticRegression().fit(X, y)",
+        "wrong = model.predict(X) >= 0.3",
+        "right = model.predict_proba(X)[:, 1] >= 0.3",
+        "print(\"wrong, flagged:\", int(wrong.sum()))",
+        "print(\"right, flagged:\", int(right.sum()))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong, flagged: 5",
+        "right, flagged: 6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Decision boundary and threshold",
+   "text": "Decision boundary: where z = 0 and the probability is 0.5; one side is class 1. Threshold: the probability at which we say class 1; 0.5 is only the default. Worked example 3 picks it from costs: a missed defaulter costs 5, a false alarm 1. Line by line: for each threshold count missed defaulters and false alarms on validation rows, cost = 5 * missed + alarms, keep the cheapest. Here a lower threshold wins.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# validation rows: probabilities and real labels",
+    "p = np.array([0.08, 0.15, 0.22, 0.35, 0.41, 0.47, 0.55, 0.66, 0.72, 0.90])",
+    "y = np.array([0, 0, 1, 0, 1, 1, 0, 1, 1, 1])",
+    "for t in [0.2, 0.3, 0.4, 0.5, 0.6]:",
+    "    flag = p >= t",
+    "    missed = int((~flag & (y == 1)).sum())",
+    "    alarms = int((flag & (y == 0)).sum())",
+    "    print(\"threshold\", t, \"cost\", 5 * missed + alarms)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "threshold 0.2 cost 2",
+    "threshold 0.3 cost 7",
+    "threshold 0.4 cost 6",
+    "threshold 0.5 cost 16",
+    "threshold 0.6 cost 15"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# validation rows: probabilities and real labels",
+        "p = np.array([0.08, 0.15, 0.22, 0.35, 0.41, 0.47, 0.55, 0.66, 0.72, 0.90])",
+        "y = np.array([0, 0, 1, 0, 1, 1, 0, 1, 1, 1])",
+        "for t in [0.2, 0.3, 0.4, 0.5, 0.6]:",
+        "    flag = p >= t",
+        "    missed = int((~flag & (y == 1)).sum())",
+        "    alarms = int((flag & (y == 0)).sum())",
+        "    print(\"threshold\", t, \"cost\", 5 * missed + alarms)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.2 cost 2",
+        "threshold 0.3 cost 7",
+        "threshold 0.4 cost 6",
+        "threshold 0.5 cost 16",
+        "threshold 0.6 cost 15"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The decision boundary is where z = w * x + b = 0, so the probability is 0.5; with one feature it is the point -b / w.",
+  "With two features the boundary is a straight line; with more, a flat surface. Its side is the sign of z.",
+  "predict uses threshold 0.5; for another threshold compare predict_proba(X)[:, 1] >= t.",
+  "A lower threshold catches more class 1 cases and makes more false alarms; a higher one the opposite.",
+  "Choose the threshold from what each error costs, on validation rows, and report it on test rows."
+ ],
+ "recap": [
+  "The model gives a probability; the threshold turns it into a decision.",
+  "The boundary is z = 0; moving the threshold trades missed cases for false alarms.",
+  "Pick the threshold by cost on validation rows: p >= t with predict_proba, never predict >= t."
+ ]
+}

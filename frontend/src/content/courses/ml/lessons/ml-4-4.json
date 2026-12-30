@@ -1,0 +1,599 @@
+{
+ "id": "ml-4-4",
+ "course": "ml",
+ "chapter": 4,
+ "n": 4,
+ "title": "Elastic Net",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student fits ElasticNet(alpha, l1_ratio) after StandardScaler, reads its two-part penalty, sees it keep near-copies together while dropping weak features, and tunes both settings on validation rows.",
+ "words": [
+  {
+   "te": "ఎలాస్టిక్ నెట్",
+   "en": "elastic net",
+   "meaning": "Linear regression with a mix of the Lasso (L1) and Ridge (L2) penalties."
+  },
+  {
+   "te": "మిశ్రమ నిష్పత్తి",
+   "en": "l1_ratio",
+   "meaning": "The share of the penalty that is Lasso's: 1 is pure Lasso, near 0 is Ridge-like."
+  },
+  {
+   "te": "సమూహ ప్రభావం",
+   "en": "grouping effect",
+   "meaning": "Related features are kept or dropped together with similar weights."
+  },
+  {
+   "te": "రెండు అమరికల జాలం",
+   "en": "grid of settings",
+   "meaning": "Every alpha tried with every l1_ratio, scored on validation rows."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Ridge shares, Lasso picks, Elastic Net does both",
+   "text": "Ten flats; the columns are area in sqft, the same area in square metres, bedrooms and age, all standardised. Ridge (4.2) shares the area effect between the two copies but never drops anything. Lasso (4.3) keeps one copy and zeroes the other. Elastic Net mixes the two penalties: it keeps both copies with similar weights (the grouping effect), and with a stronger alpha it can still drop weak features. Read the three rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import ElasticNet, Lasso, Ridge",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+    "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+    "bed = np.array([1, 2, 2, 2, 2, 3, 3, 3, 3, 4])",
+    "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+    "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+    "X = StandardScaler().fit_transform(np.column_stack([area, sqm, bed, age]))",
+    "for name, m in [(\"ridge\", Ridge(alpha=1)), (\"lasso\", Lasso(alpha=1)), (\"net\", ElasticNet(alpha=1, l1_ratio=0.5))]:",
+    "    print(name, np.round(m.fit(X, y).coef_, 2) + 0.0)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "ridge [ 7.51  7.46  4.14 -3.25]",
+    "lasso [16.57  0.    2.2  -2.89]",
+    "net [ 5.88  5.85  4.93 -2.23]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import ElasticNet, Lasso, Ridge",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+        "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+        "bed = np.array([1, 2, 2, 2, 2, 3, 3, 3, 3, 4])",
+        "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+        "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+        "X = StandardScaler().fit_transform(np.column_stack([area, sqm, bed, age]))",
+        "for name, m in [(\"ridge\", Ridge(alpha=1)), (\"lasso\", Lasso(alpha=1)), (\"net\", ElasticNet(alpha=1, l1_ratio=0.5))]:",
+        "    print(name, np.round(m.fit(X, y).coef_, 2) + 0.0)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ridge [ 7.51  7.46  4.14 -3.25]",
+        "lasso [16.57  0.    2.2  -2.89]",
+        "net [ 5.88  5.85  4.93 -2.23]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Elastic Net in scikit-learn",
+   "text": "ఎలాస్టిక్ నెట్ (Elastic Net) lowers (1 / (2n)) * sum of squared errors + alpha * l1_ratio * sum(abs(w)) + 0.5 * alpha * (1 - l1_ratio) * sum(w ** 2). Two settings: alpha, the total strength, and మిశ్రమ నిష్పత్తి (l1_ratio), the Lasso share. Line by line: fit ElasticNet(alpha=1, l1_ratio=0.5), then work out each part of the penalty by hand from its weights. Used where features come in related groups, like the many weather readings in a crop yield model.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import ElasticNet",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+    "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+    "bed = np.array([1, 2, 2, 2, 2, 3, 3, 3, 3, 4])",
+    "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+    "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+    "X = StandardScaler().fit_transform(np.column_stack([area, sqm, bed, age]))",
+    "alpha, ratio = 1.0, 0.5",
+    "w = ElasticNet(alpha=alpha, l1_ratio=ratio).fit(X, y).coef_",
+    "l1_part = alpha * ratio * np.sum(np.abs(w))",
+    "l2_part = 0.5 * alpha * (1 - ratio) * np.sum(w ** 2)",
+    "print(\"weights:\", np.round(w, 2))",
+    "print(\"L1 part:\", round(l1_part, 2), \"L2 part:\", round(l2_part, 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "weights: [ 5.88  5.85  4.93 -2.23]",
+    "L1 part: 9.44 L2 part: 24.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import ElasticNet",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+        "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+        "bed = np.array([1, 2, 2, 2, 2, 3, 3, 3, 3, 4])",
+        "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+        "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+        "X = StandardScaler().fit_transform(np.column_stack([area, sqm, bed, age]))",
+        "alpha, ratio = 1.0, 0.5",
+        "w = ElasticNet(alpha=alpha, l1_ratio=ratio).fit(X, y).coef_",
+        "l1_part = alpha * ratio * np.sum(np.abs(w))",
+        "l2_part = 0.5 * alpha * (1 - ratio) * np.sum(w ** 2)",
+        "print(\"weights:\", np.round(w, 2))",
+        "print(\"L1 part:\", round(l1_part, 2), \"L2 part:\", round(l2_part, 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: [ 5.88  5.85  4.93 -2.23]",
+        "L1 part: 9.44 L2 part: 24.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "l1_ratio: a dial from Ridge to Lasso",
+   "text": "How it works: l1_ratio slides the penalty. Near 0 it is mostly the squared (Ridge) part: every weight shrinks, none is dropped. At 1 it is all the absolute (Lasso) part: the most exact zeros. Line by line: the same twelve flats as 4.3, alpha fixed at 2, and l1_ratio walks from 0.1 to 1. Watch the kept count fall as the Lasso share grows. alpha says how hard to penalise; l1_ratio says in which way.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import ElasticNet",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+    "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+    "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+    "})",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+    "y = flats[\"price_lakh\"]",
+    "for ratio in [0.1, 0.5, 0.9, 1.0]:",
+    "    m = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=2, l1_ratio=ratio))]).fit(X, y)",
+    "    w = m.named_steps[\"net\"].coef_",
+    "    print(\"l1_ratio\", ratio, \"kept\", int(np.sum(w != 0)), \"of\", len(w), np.round(w, 1) + 0.0)"
+   ],
+   "newLine": 16,
+   "answer": [
+    "l1_ratio 0.1 kept 6 of 6 [ 5.   4.7 -2.4  0.8 -1.6 -1.9]",
+    "l1_ratio 0.5 kept 6 of 6 [ 6.2  5.6 -2.7  0.3 -1.6 -2. ]",
+    "l1_ratio 0.9 kept 5 of 6 [ 9.1  6.5 -3.7  0.  -1.1 -1.3]",
+    "l1_ratio 1.0 kept 4 of 6 [15.   1.8 -5.8  0.   0.  -0.5]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import ElasticNet",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+        "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+        "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+        "})",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+        "y = flats[\"price_lakh\"]",
+        "for ratio in [0.1, 0.5, 0.9, 1.0]:",
+        "    m = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=2, l1_ratio=ratio))]).fit(X, y)",
+        "    w = m.named_steps[\"net\"].coef_",
+        "    print(\"l1_ratio\", ratio, \"kept\", int(np.sum(w != 0)), \"of\", len(w), np.round(w, 1) + 0.0)"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "l1_ratio 0.1 kept 6 of 6 [ 5.   4.7 -2.4  0.8 -1.6 -1.9]",
+        "l1_ratio 0.5 kept 6 of 6 [ 6.2  5.6 -2.7  0.3 -1.6 -2. ]",
+        "l1_ratio 0.9 kept 5 of 6 [ 9.1  6.5 -3.7  0.  -1.1 -1.3]",
+        "l1_ratio 1.0 kept 4 of 6 [15.   1.8 -5.8  0.   0.  -0.5]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: tune both settings on validation rows",
+   "text": "Worked example. With two settings you try pairs: every alpha with every l1_ratio (a small grid; 11.2 automates it). Each pair is fitted on the training rows and scored on the validation rows; the lowest validation MSE wins. The test rows wait until the end. Here four pairs on the twelve flats.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import ElasticNet",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+    "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+    "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+    "})",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+    "y = flats[\"price_lakh\"]",
+    "X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.33, random_state=0)",
+    "for alpha in [0.1, 1]:",
+    "    for ratio in [0.2, 0.8]:",
+    "        m = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=alpha, l1_ratio=ratio))])",
+    "        m.fit(X_tr, y_tr)",
+    "        mse = np.mean((m.predict(X_val) - y_val) ** 2)",
+    "        print(\"alpha\", alpha, \"l1_ratio\", ratio, \"validation MSE\", round(mse, 1))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "alpha 0.1 l1_ratio 0.2 validation MSE 6.9",
+    "alpha 0.1 l1_ratio 0.8 validation MSE 10.1",
+    "alpha 1 l1_ratio 0.2 validation MSE 13.0",
+    "alpha 1 l1_ratio 0.8 validation MSE 5.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import ElasticNet",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+        "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+        "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+        "})",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+        "y = flats[\"price_lakh\"]",
+        "X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.33, random_state=0)",
+        "for alpha in [0.1, 1]:",
+        "    for ratio in [0.2, 0.8]:",
+        "        m = Pipeline([(\"scale\", StandardScaler()), (\"net\", ElasticNet(alpha=alpha, l1_ratio=ratio))])",
+        "        m.fit(X_tr, y_tr)",
+        "        mse = np.mean((m.predict(X_val) - y_val) ** 2)",
+        "        print(\"alpha\", alpha, \"l1_ratio\", ratio, \"validation MSE\", round(mse, 1))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "alpha 0.1 l1_ratio 0.2 validation MSE 6.9",
+        "alpha 0.1 l1_ratio 0.8 validation MSE 10.1",
+        "alpha 1 l1_ratio 0.2 validation MSE 13.0",
+        "alpha 1 l1_ratio 0.8 validation MSE 5.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "l1_ratio = 1",
+   "text": "Same scaled flats. One model is ElasticNet(alpha=1, l1_ratio=1.0), the other Lasso(alpha=1). Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import ElasticNet, Lasso",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+    "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+    "bed = np.array([1, 2, 2, 2, 2, 3, 3, 3, 3, 4])",
+    "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+    "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+    "X = StandardScaler().fit_transform(np.column_stack([area, sqm, bed, age]))",
+    "print(\"net:  \", np.round(ElasticNet(alpha=1, l1_ratio=1.0).fit(X, y).coef_, 3) + 0.0)",
+    "print(\"lasso:\", np.round(Lasso(alpha=1).fit(X, y).coef_, 3) + 0.0)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "net:   [16.573  0.     2.205 -2.889]",
+    "lasso: [16.573  0.     2.205 -2.889]"
+   ],
+   "guess": {
+    "question": "How do the two sets of weights compare?",
+    "options": [
+     "Elastic Net keeps both area copies; Lasso keeps one",
+     "They are exactly the same",
+     "Elastic Net's weights are all smaller"
+    ],
+    "answer": 1,
+    "explain": "With l1_ratio = 1 the squared part is 1 - 1 = 0, so the cost is exactly Lasso's. Elastic Net is a family with Lasso at one end; the grouping effect needs some L2 share (l1_ratio below 1)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import ElasticNet, Lasso",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+        "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+        "bed = np.array([1, 2, 2, 2, 2, 3, 3, 3, 3, 4])",
+        "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+        "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+        "X = StandardScaler().fit_transform(np.column_stack([area, sqm, bed, age]))",
+        "print(\"net:  \", np.round(ElasticNet(alpha=1, l1_ratio=1.0).fit(X, y).coef_, 3) + 0.0)",
+        "print(\"lasso:\", np.round(Lasso(alpha=1).fit(X, y).coef_, 3) + 0.0)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import ElasticNet, Lasso",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+        "sqm = np.array([61, 74, 84, 93, 106, 112, 125, 140, 148, 163])",
+        "bed = np.array([1, 2, 2, 2, 2, 3, 3, 3, 3, 4])",
+        "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+        "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+        "X = StandardScaler().fit_transform(np.column_stack([area, sqm, bed, age]))",
+        "print(\"net:  \", np.round(ElasticNet(alpha=1, l1_ratio=1.0).fit(X, y).coef_, 3) + 0.0)",
+        "print(\"lasso:\", np.round(Lasso(alpha=1).fit(X, y).coef_, 3) + 0.0)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "net:   [16.573  0.     2.205 -2.889]",
+        "lasso: [16.573  0.     2.205 -2.889]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: copying Ridge's alpha",
+   "text": "Meena found Ridge(alpha=10) works well and copies alpha=10 into Elastic Net. The weights collapse: area drops from 9.8 to 2.5. Ridge's alpha goes with the sum of squared errors, Elastic Net's (and Lasso's) with (1 / (2n)) times it, so the same number is far stronger here. The fix: tune Elastic Net's own alpha on validation rows, usually much smaller numbers like 0.1 to 1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import ElasticNet, Ridge",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+    "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+    "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+    "X = StandardScaler().fit_transform(np.column_stack([area, age]))",
+    "print(\"Ridge(alpha=10):      \", np.round(Ridge(alpha=10).fit(X, y).coef_, 2))",
+    "print(\"ElasticNet(alpha=10): \", np.round(ElasticNet(alpha=10, l1_ratio=0.5).fit(X, y).coef_, 2))",
+    "print(\"ElasticNet(alpha=0.5):\", np.round(ElasticNet(alpha=0.5, l1_ratio=0.5).fit(X, y).coef_, 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "Ridge(alpha=10):       [ 9.81 -2.86]",
+    "ElasticNet(alpha=10):  [ 2.51 -0.32]",
+    "ElasticNet(alpha=0.5): [15.39 -3.64]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import ElasticNet, Ridge",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "area = np.array([650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750])",
+        "age = np.array([20, 5, 12, 3, 15, 8, 2, 18, 6, 10])",
+        "y = np.array([32, 50, 50, 62, 60, 72, 82, 80, 95, 101])",
+        "X = StandardScaler().fit_transform(np.column_stack([area, age]))",
+        "print(\"Ridge(alpha=10):      \", np.round(Ridge(alpha=10).fit(X, y).coef_, 2))",
+        "print(\"ElasticNet(alpha=10): \", np.round(ElasticNet(alpha=10, l1_ratio=0.5).fit(X, y).coef_, 2))",
+        "print(\"ElasticNet(alpha=0.5):\", np.round(ElasticNet(alpha=0.5, l1_ratio=0.5).fit(X, y).coef_, 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Ridge(alpha=10):       [ 9.81 -2.86]",
+        "ElasticNet(alpha=10):  [ 2.51 -0.32]",
+        "ElasticNet(alpha=0.5): [15.39 -3.64]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Elastic Net",
+   "text": "Elastic Net: least squares with both penalties, alpha for the strength and l1_ratio for the mix. It drops weak features like Lasso and keeps groups of related features together like Ridge. Chapter 4 in one line: scale, choose the penalty (Ridge to shrink, Lasso to select, Elastic Net for both), tune its settings on validation rows, test once. Here the three side by side on the twelve flats: how many of six columns each keeps.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import ElasticNet, Lasso, Ridge",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "flats = pd.DataFrame({",
+    "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+    "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+    "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+    "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+    "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+    "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+    "})",
+    "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+    "y = flats[\"price_lakh\"]",
+    "for name, model in [(\"ridge\", Ridge(alpha=10)), (\"lasso\", Lasso(alpha=1)), (\"net\", ElasticNet(alpha=0.5, l1_ratio=0.5))]:",
+    "    w = Pipeline([(\"scale\", StandardScaler()), (\"m\", model)]).fit(X, y).named_steps[\"m\"].coef_",
+    "    print(name, \"kept\", int(np.sum(w != 0)), \"of\", len(w))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "ridge kept 6 of 6",
+    "lasso kept 5 of 6",
+    "net kept 6 of 6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import ElasticNet, Lasso, Ridge",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "flats = pd.DataFrame({",
+        "    \"area_sqft\": [650, 800, 900, 1000, 1150, 1200, 1350, 1500, 1600, 1750, 1100, 1300],",
+        "    \"bedrooms\": [1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 2, 3],",
+        "    \"age_years\": [20, 5, 12, 3, 15, 8, 2, 18, 6, 10, 22, 4],",
+        "    \"locality\": [\"Station Road\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\", \"Station Road\", \"Mango Garden\",",
+        "                 \"Lake View\", \"Station Road\", \"Kaveri Nagar\", \"Lake View\", \"Mango Garden\", \"Kaveri Nagar\"],",
+        "    \"price_lakh\": [30, 54, 50, 68, 55, 72, 87, 75, 102, 106, 52, 84],",
+        "})",
+        "X = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)",
+        "y = flats[\"price_lakh\"]",
+        "for name, model in [(\"ridge\", Ridge(alpha=10)), (\"lasso\", Lasso(alpha=1)), (\"net\", ElasticNet(alpha=0.5, l1_ratio=0.5))]:",
+        "    w = Pipeline([(\"scale\", StandardScaler()), (\"m\", model)]).fit(X, y).named_steps[\"m\"].coef_",
+        "    print(name, \"kept\", int(np.sum(w != 0)), \"of\", len(w))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ridge kept 6 of 6",
+        "lasso kept 5 of 6",
+        "net kept 6 of 6"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Elastic Net lowers (1 / (2n)) * SSE + alpha * l1_ratio * sum(abs(w)) + 0.5 * alpha * (1 - l1_ratio) * sum(w ** 2).",
+  "alpha sets the strength, l1_ratio the mix: 1 is exactly Lasso, near 0 is Ridge-like.",
+  "It drops weak features (L1) but keeps related features together (L2): the grouping effect.",
+  "Its alpha is on Lasso's scale, much smaller than Ridge's for the same effect.",
+  "Scale first and tune alpha and l1_ratio together on validation rows."
+ ],
+ "recap": [
+  "Elastic Net mixes the Ridge and Lasso penalties with two settings, alpha and l1_ratio.",
+  "Use it when features come in related groups and you still want a short list.",
+  "Chapter 4: scale, pick a penalty, tune it on validation rows, test once."
+ ]
+}

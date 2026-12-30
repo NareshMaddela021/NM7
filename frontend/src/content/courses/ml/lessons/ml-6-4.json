@@ -1,0 +1,468 @@
+{
+ "id": "ml-6-4",
+ "course": "ml",
+ "chapter": 6,
+ "n": 4,
+ "title": "ROC curve and AUC",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out TPR and FPR, builds a ROC curve with roc_curve and by hand, reads the AUC as a ranking score, compares models and features with roc_auc_score, and picks a threshold from the curve.",
+ "words": [
+  {
+   "te": "నిజ ధనాత్మక రేటు",
+   "en": "true positive rate",
+   "meaning": "TPR = TP / (TP + FN): the share of real positives flagged; the same as recall."
+  },
+  {
+   "te": "తప్పుడు ధనాత్మక రేటు",
+   "en": "false positive rate",
+   "meaning": "FPR = FP / (FP + TN): the share of real negatives wrongly flagged."
+  },
+  {
+   "te": "ఆర్ఓసీ వక్రం",
+   "en": "ROC curve",
+   "meaning": "TPR plotted against FPR for every threshold, from (0, 0) to (1, 1)."
+  },
+  {
+   "te": "వక్రం కింది వైశాల్యం",
+   "en": "AUC",
+   "meaning": "Area under the ROC curve: the chance a random positive gets a higher score than a random negative."
+  },
+  {
+   "te": "క్రమంలో పెట్టడం",
+   "en": "ranking",
+   "meaning": "Putting rows in order of their score; AUC judges only this order, not the numbers."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Every threshold is a point",
+   "text": "Precision and recall (6.2) belong to one threshold. But which threshold? A ROC curve shows them all at once. For each threshold it asks two things: TPR (true positive rate, the recall): what share of defaulters is flagged? FPR (false positive rate): what share of good borrowers is wrongly flagged? Slide the threshold from high to low and both grow, from (0, 0) where nobody is flagged to (1, 1) where everybody is. A good model climbs fast: high TPR while FPR is still low.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 10 borrowers: 1 = defaulted, and the model's probability",
+    "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+    "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+    "for t in [0.9, 0.65, 0.5, 0.25, 0.05]:",
+    "    pred = (prob >= t).astype(int)",
+    "    tpr = pred[y == 1].mean()",
+    "    fpr = pred[y == 0].mean()",
+    "    print(\"threshold\", t, \"TPR\", round(tpr, 2), \"FPR\", round(fpr, 2))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "threshold 0.9 TPR 0.25 FPR 0.0",
+    "threshold 0.65 TPR 0.5 FPR 0.17",
+    "threshold 0.5 TPR 0.75 FPR 0.33",
+    "threshold 0.25 TPR 1.0 FPR 0.5",
+    "threshold 0.05 TPR 1.0 FPR 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 10 borrowers: 1 = defaulted, and the model's probability",
+        "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+        "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+        "for t in [0.9, 0.65, 0.5, 0.25, 0.05]:",
+        "    pred = (prob >= t).astype(int)",
+        "    tpr = pred[y == 1].mean()",
+        "    fpr = pred[y == 0].mean()",
+        "    print(\"threshold\", t, \"TPR\", round(tpr, 2), \"FPR\", round(fpr, 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.9 TPR 0.25 FPR 0.0",
+        "threshold 0.65 TPR 0.5 FPR 0.17",
+        "threshold 0.5 TPR 0.75 FPR 0.33",
+        "threshold 0.25 TPR 1.0 FPR 0.5",
+        "threshold 0.05 TPR 1.0 FPR 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "roc_curve does the sliding",
+   "text": "Line by line. roc_curve(y, prob) tries every useful threshold and returns three arrays: fpr, tpr and the thresholds, from the highest down. The first threshold is inf, a made-up start where nothing is flagged: the point (0, 0). The curve goes up when a defaulter passes the threshold and right when a good borrower does. roc_auc_score(y, prob) is the area under these points: 1 is a perfect ranking, 0.5 the diagonal of a coin toss.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 10 borrowers: 1 = defaulted, and the model's probability",
+    "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+    "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+    "from sklearn.metrics import roc_auc_score, roc_curve",
+    "",
+    "fpr, tpr, thresholds = roc_curve(y, prob)",
+    "print(\"thresholds:\", thresholds.round(2))",
+    "print(\"FPR:\", fpr.round(2))",
+    "print(\"TPR:\", tpr.round(2))",
+    "print(\"AUC:\", round(roc_auc_score(y, prob), 3))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "thresholds: [ inf 0.95 0.8  0.7  0.6  0.55 0.4  0.1 ]",
+    "FPR: [0.   0.   0.   0.17 0.17 0.33 0.33 1.  ]",
+    "TPR: [0.   0.25 0.5  0.5  0.75 0.75 1.   1.  ]",
+    "AUC: 0.875"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 10 borrowers: 1 = defaulted, and the model's probability",
+        "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+        "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+        "from sklearn.metrics import roc_auc_score, roc_curve",
+        "",
+        "fpr, tpr, thresholds = roc_curve(y, prob)",
+        "print(\"thresholds:\", thresholds.round(2))",
+        "print(\"FPR:\", fpr.round(2))",
+        "print(\"TPR:\", tpr.round(2))",
+        "print(\"AUC:\", round(roc_auc_score(y, prob), 3))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "thresholds: [ inf 0.95 0.8  0.7  0.6  0.55 0.4  0.1 ]",
+        "FPR: [0.   0.   0.   0.17 0.17 0.33 0.33 1.  ]",
+        "TPR: [0.   0.25 0.5  0.5  0.75 0.75 1.   1.  ]",
+        "AUC: 0.875"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: AUC means ranking",
+   "text": "Worked example. The AUC has a plain meaning: pick one defaulter and one good borrower at random; AUC is the chance the defaulter gets the higher probability. The code makes all 4 x 6 = 24 pairs and counts the right-way-round ones: 21 of 24, 0.875, the same number roc_auc_score gave. So AUC does not care about any threshold; it asks whether risky borrowers are ranked above safe ones. A credit team uses it to compare scoring models.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 10 borrowers: 1 = defaulted, and the model's probability",
+    "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+    "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+    "",
+    "pos = prob[y == 1]",
+    "neg = prob[y == 0]",
+    "higher = 0",
+    "for a in pos:",
+    "    for b in neg:",
+    "        if a > b:",
+    "            higher += 1",
+    "pairs = len(pos) * len(neg)",
+    "print(\"pairs:\", pairs, \"right order:\", higher)",
+    "print(\"share:\", round(higher / pairs, 3))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "pairs: 24 right order: 21",
+    "share: 0.875"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 10 borrowers: 1 = defaulted, and the model's probability",
+        "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+        "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+        "",
+        "pos = prob[y == 1]",
+        "neg = prob[y == 0]",
+        "higher = 0",
+        "for a in pos:",
+        "    for b in neg:",
+        "        if a > b:",
+        "            higher += 1",
+        "pairs = len(pos) * len(neg)",
+        "print(\"pairs:\", pairs, \"right order:\", higher)",
+        "print(\"share:\", round(higher / pairs, 3))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pairs: 24 right order: 21",
+        "share: 0.875"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Squash the probabilities",
+   "text": "Ravi halves every probability of the model: 0.8 becomes 0.4, and so on. The order of the borrowers stays the same, only the numbers shrink. Read the code and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 10 borrowers: 1 = defaulted, and the model's probability",
+    "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+    "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+    "from sklearn.metrics import roc_auc_score",
+    "",
+    "half = prob / 2",
+    "print(\"AUC before:\", round(roc_auc_score(y, prob), 3))",
+    "print(\"AUC after:\", round(roc_auc_score(y, half), 3))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "AUC before: 0.875",
+    "AUC after: 0.875"
+   ],
+   "guess": {
+    "question": "What happens to the AUC?",
+    "options": [
+     "It halves too",
+     "It stays the same",
+     "It becomes 0.5"
+    ],
+    "answer": 1,
+    "explain": "AUC depends only on the order of the scores, and halving keeps the order. Precision and recall at a fixed threshold like 0.5 would change a lot, but the AUC does not."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 10 borrowers: 1 = defaulted, and the model's probability",
+        "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+        "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+        "from sklearn.metrics import roc_auc_score",
+        "",
+        "half = prob / 2",
+        "print(\"AUC before:\", round(roc_auc_score(y, prob), 3))",
+        "print(\"AUC after:\", round(roc_auc_score(y, half), 3))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 10 borrowers: 1 = defaulted, and the model's probability",
+        "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+        "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+        "from sklearn.metrics import roc_auc_score",
+        "",
+        "half = prob / 2",
+        "print(\"AUC before:\", round(roc_auc_score(y, prob), 3))",
+        "print(\"AUC after:\", round(roc_auc_score(y, half), 3))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "AUC before: 0.875",
+        "AUC after: 0.875"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: AUC from 0/1 predictions",
+   "text": "Asha passes model.predict(X), the 0/1 labels, to roc_auc_score. That is a single threshold, so the 'curve' is one point joined to the corners, and the AUC comes out lower than the model deserves. The fix: always give roc_auc_score and roc_curve the probabilities, model.predict_proba(X)[:, 1] (or any score where higher means more likely 1).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 10 borrowers: 1 = defaulted, and the model's probability",
+    "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+    "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+    "from sklearn.metrics import roc_auc_score",
+    "",
+    "labels = (prob >= 0.5).astype(int)",
+    "print(\"AUC from 0/1 labels:\", round(roc_auc_score(y, labels), 3))",
+    "print(\"AUC from probabilities:\", round(roc_auc_score(y, prob), 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "AUC from 0/1 labels: 0.708",
+    "AUC from probabilities: 0.875"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 10 borrowers: 1 = defaulted, and the model's probability",
+        "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+        "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+        "from sklearn.metrics import roc_auc_score",
+        "",
+        "labels = (prob >= 0.5).astype(int)",
+        "print(\"AUC from 0/1 labels:\", round(roc_auc_score(y, labels), 3))",
+        "print(\"AUC from probabilities:\", round(roc_auc_score(y, prob), 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "AUC from 0/1 labels: 0.708",
+        "AUC from probabilities: 0.875"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "ROC curve and AUC",
+   "text": "ROC curve: TPR against FPR as the threshold slides from 1 to 0. AUC: the area under it, the chance a random positive outranks a random negative; 0.5 is guessing, 1 perfect, below 0.5 means the score works backwards. Use AUC to compare models before choosing a threshold. Then pick a point on the curve: with equal costs, the largest TPR - FPR (Youden's J); with known costs, the cheapest (6.3).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 10 borrowers: 1 = defaulted, and the model's probability",
+    "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+    "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+    "from sklearn.metrics import roc_curve",
+    "",
+    "fpr, tpr, thresholds = roc_curve(y, prob)",
+    "j = tpr - fpr",
+    "i = np.argmax(j)",
+    "print(\"best threshold:\", thresholds[i], \"TPR\", tpr[i], \"FPR\", round(fpr[i], 3))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "best threshold: 0.4 TPR 1.0 FPR 0.333"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 10 borrowers: 1 = defaulted, and the model's probability",
+        "y    = np.array([1, 1, 0, 1, 0, 1, 0, 0, 0, 0])",
+        "prob = np.array([0.95, 0.8, 0.7, 0.6, 0.55, 0.4, 0.3, 0.2, 0.15, 0.1])",
+        "from sklearn.metrics import roc_curve",
+        "",
+        "fpr, tpr, thresholds = roc_curve(y, prob)",
+        "j = tpr - fpr",
+        "i = np.argmax(j)",
+        "print(\"best threshold:\", thresholds[i], \"TPR\", tpr[i], \"FPR\", round(fpr[i], 3))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "best threshold: 0.4 TPR 1.0 FPR 0.333"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "TPR = TP / (TP + FN) is the recall; FPR = FP / (FP + TN) is the share of negatives wrongly flagged.",
+  "The ROC curve is (FPR, TPR) at every threshold; roc_curve returns fpr, tpr and thresholds (the first is inf).",
+  "AUC = area under it = chance a random positive outranks a random negative. 0.5 guessing, 1 perfect.",
+  "AUC needs scores (predict_proba), not 0/1 labels; it ignores the threshold and depends only on the order.",
+  "Pick a threshold from the curve: largest TPR - FPR (Youden's J) or the lowest cost."
+ ],
+ "recap": [
+  "A ROC curve shows every threshold at once: catch rate against false alarm rate.",
+  "AUC sums the curve in one number that compares models before any threshold is chosen.",
+  "roc_curve and roc_auc_score take the true labels and the probabilities."
+ ]
+}

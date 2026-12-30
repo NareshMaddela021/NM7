@@ -1,0 +1,96 @@
+{
+ "lesson": "ml-7-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Small k: jagged, overfits. Large k: smooth, underfits. k = all rows is the majority-class baseline.",
+   "Choose k on validation rows, never on the training rows or the test rows.",
+   "Odd k for two classes avoids ties.",
+   "Euclidean = sqrt(sum of squared gaps); Manhattan = sum of absolute gaps.",
+   "weights=\"distance\" weights each neighbour by 1 / distance."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nu = np.array([2.0, 7.0, 1.0])\nv = np.array([5.0, 3.0, 1.0])\nstraight = np.sqrt(((u - v) ** 2).sum())   # 5.0\nblocks = np.abs(u - v).sum()               # 7.0\n",
+    "note": "Euclidean and Manhattan distance between two points."
+   },
+   {
+    "code": "from sklearn.neighbors import KNeighborsClassifier\n\nclf = KNeighborsClassifier(n_neighbors=9, metric=\"manhattan\", weights=\"distance\")\n",
+    "note": "The three settings: n_neighbors, metric and weights."
+   },
+   {
+    "code": "results = {}\nfor kk in [3, 5, 9, 15]:\n    # fit a fresh model with n_neighbors=kk on the training part\n    # results[kk] = its score on the validation part\n    pass\n# pick = max(results, key=results.get)\n",
+    "note": "The shape of a search over k: fit on training rows, score on validation rows, keep the best."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Choosing k by training accuracy.",
+    "fix": "k = 1 always wins there. Use validation rows."
+   },
+   {
+    "mistake": "Using an even k like 4 for a yes or no question.",
+    "fix": "A 2-2 vote goes to the first class in sorted order. Use an odd k or weights=\"distance\"."
+   },
+   {
+    "mistake": "Choosing k on the test rows and then reporting that test score.",
+    "fix": "Keep the test rows for one final score after all choices are made on validation rows."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A KNN model with k = 1 has training accuracy 1.00 and test accuracy 0.62. What is happening?",
+   "options": [
+    "Underfitting: k is too large",
+    "Overfitting: each training row is its own neighbour",
+    "The model is perfect",
+    "The data needs no scaling"
+   ],
+   "answer": 1,
+   "explain": "With k = 1 a training row always finds itself, so training accuracy is perfect, but noise is copied and new rows suffer."
+  },
+  {
+   "q": "Two points differ by 6 in one feature and 8 in the other. What are the Euclidean and Manhattan distances?",
+   "options": [
+    "10 and 14",
+    "14 and 10",
+    "10 and 10",
+    "100 and 14"
+   ],
+   "answer": 0,
+   "explain": "Euclidean: sqrt(36 + 64) = 10. Manhattan: 6 + 8 = 14."
+  },
+  {
+   "q": "Why use an odd k for a yes or no classification?",
+   "options": [
+    "Odd k runs faster",
+    "Odd k always gives higher accuracy",
+    "The vote between two classes cannot tie"
+   ],
+   "answer": 2,
+   "explain": "With two classes an odd number of voters always has a majority. With an even k a tie goes to the first class in sorted order."
+  },
+  {
+   "q": "Where should you choose k?",
+   "options": [
+    "On the training rows",
+    "On the test rows",
+    "On validation rows, then test once",
+    "Always use k = 5"
+   ],
+   "answer": 2,
+   "explain": "Validation rows choose settings; the test rows give one honest score at the end."
+  },
+  {
+   "q": "What does weights=\"distance\" change?",
+   "options": [
+    "Each neighbour counts 1 / its distance, so closer ones count more",
+    "The distance becomes Manhattan",
+    "k is chosen automatically",
+    "Far rows are scaled down by StandardScaler"
+   ],
+   "answer": 0,
+   "explain": "It turns the plain vote or average into a weighted one, with weight 1 / distance."
+  }
+ ]
+}

@@ -1,0 +1,667 @@
+{
+ "id": "ml-7-4",
+ "course": "ml",
+ "chapter": 7,
+ "n": 4,
+ "title": "Spam filter with Naive Bayes",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student builds an SMS spam filter as a Pipeline of CountVectorizer and MultinomialNB, scores it with spam precision and recall on held-out messages, chooses a threshold and settings, and explains it with feature_log_prob_.",
+ "words": [
+  {
+   "te": "అవాంఛిత సందేశాల వడపోత",
+   "en": "spam filter",
+   "meaning": "A classifier that decides whether a message is spam or a normal message (ham)."
+  },
+  {
+   "te": "పదకోశం",
+   "en": "vocabulary",
+   "meaning": "All the words CountVectorizer learned from the training messages; one column each."
+  },
+  {
+   "te": "సాధారణ పదాలు",
+   "en": "stop words",
+   "meaning": "Very common words like the and is; stop_words=\"english\" removes them before counting."
+  },
+  {
+   "te": "తప్పుడు హెచ్చరిక",
+   "en": "false positive",
+   "meaning": "A real message wrongly put in the spam folder; the costliest mistake for a spam filter."
+  },
+  {
+   "te": "నిర్ణయ పరిమితి",
+   "en": "threshold",
+   "meaning": "The P(spam) at or above which a message is called spam; higher means stricter."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "From messages to a spam folder",
+   "text": "Every day a phone gets messages like you won a prize, click now, and the owner wants them out of the inbox without losing a single real message. A spam filter is a classifier on text. The plan: CountVectorizer turns each SMS into word counts, MultinomialNB (7.3) learns which words each class uses, and both sit in one Pipeline, so fit and predict take raw text. Here it learns from 14 labelled SMS and sorts three new ones.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "from sklearn.naive_bayes import MultinomialNB",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "train = pd.DataFrame({",
+    "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+    "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+    "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+    "})",
+    "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+    "model.fit(train[\"text\"], train[\"label\"])",
+    "new = [\"claim free cash now\", \"see you after class\", \"click the link\"]",
+    "for m, label in zip(new, model.predict(new)):",
+    "    print(label, \"<-\", m)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "spam <- claim free cash now",
+    "ham <- see you after class",
+    "spam <- click the link"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "train = pd.DataFrame({",
+        "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+        "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+        "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+        "})",
+        "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+        "model.fit(train[\"text\"], train[\"label\"])",
+        "new = [\"claim free cash now\", \"see you after class\", \"click the link\"]",
+        "for m, label in zip(new, model.predict(new)):",
+        "    print(label, \"<-\", m)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "spam <- claim free cash now",
+        "ham <- see you after class",
+        "spam <- click the link"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Score it on messages it never saw",
+   "text": "Why test at all? Because on its own training messages any filter looks great. The six test messages were not used to learn the words. Line by line: predict labels them; confusion_matrix with labels=[\"ham\", \"spam\"] counts the four cases with spam as the positive class (6.1); precision says what share of the spam calls were right, recall what share of the spam was caught (6.2). For a spam filter, precision matters most: a real message in spam can be a missed OTP or a job offer.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "from sklearn.naive_bayes import MultinomialNB",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "train = pd.DataFrame({",
+    "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+    "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+    "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+    "})",
+    "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+    "model.fit(train[\"text\"], train[\"label\"])",
+    "test = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"],",
+    "    \"text\": [\"free cash prize click now\", \"reply now to win\", \"your loan is pending\",",
+    "             \"call me after class\", \"click the link now\", \"bring the notes\"],",
+    "})",
+    "from sklearn.metrics import confusion_matrix, precision_score, recall_score",
+    "pred = model.predict(test[\"text\"])",
+    "print(\"tn fp fn tp:\", confusion_matrix(test[\"label\"], pred, labels=[\"ham\", \"spam\"]).ravel().tolist())",
+    "print(\"precision:\", round(precision_score(test[\"label\"], pred, pos_label=\"spam\"), 2))",
+    "print(\"recall:\", round(recall_score(test[\"label\"], pred, pos_label=\"spam\"), 2))"
+   ],
+   "newLine": 21,
+   "answer": [
+    "tn fp fn tp: [2, 1, 0, 3]",
+    "precision: 0.75",
+    "recall: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "train = pd.DataFrame({",
+        "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+        "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+        "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+        "})",
+        "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+        "model.fit(train[\"text\"], train[\"label\"])",
+        "test = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"free cash prize click now\", \"reply now to win\", \"your loan is pending\",",
+        "             \"call me after class\", \"click the link now\", \"bring the notes\"],",
+        "})",
+        "from sklearn.metrics import confusion_matrix, precision_score, recall_score",
+        "pred = model.predict(test[\"text\"])",
+        "print(\"tn fp fn tp:\", confusion_matrix(test[\"label\"], pred, labels=[\"ham\", \"spam\"]).ravel().tolist())",
+        "print(\"precision:\", round(precision_score(test[\"label\"], pred, pos_label=\"spam\"), 2))",
+        "print(\"recall:\", round(recall_score(test[\"label\"], pred, pos_label=\"spam\"), 2))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "tn fp fn tp: [2, 1, 0, 3]",
+        "precision: 0.75",
+        "recall: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Choose the threshold for the spam folder",
+   "text": "predict cuts at P(spam) = 0.5. A filter can be stricter: send a message to spam only when P(spam) is at least, say, 0.8 (like the threshold in 5.2). Line by line: predict_proba(...)[:, 1] is the spam column (the classes are sorted: ham, spam); for each threshold, flag is True where the chance is high enough; then the program counts the real messages wrongly flagged and the spam caught. A higher threshold hides fewer real messages and lets more spam through.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "from sklearn.naive_bayes import MultinomialNB",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "train = pd.DataFrame({",
+    "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+    "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+    "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+    "})",
+    "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+    "model.fit(train[\"text\"], train[\"label\"])",
+    "test = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"],",
+    "    \"text\": [\"free cash prize click now\", \"reply now to win\", \"your loan is pending\",",
+    "             \"call me after class\", \"click the link now\", \"bring the notes\"],",
+    "})",
+    "p = model.predict_proba(test[\"text\"])[:, 1]",
+    "y = test[\"label\"].to_numpy()",
+    "print(\"P(spam):\", p.round(2).tolist())",
+    "for t in [0.5, 0.8, 0.95]:",
+    "    flag = p >= t",
+    "    print(\"threshold\", t, \"ham flagged\", (flag & (y == \"ham\")).sum(), \"spam caught\", (flag & (y == \"spam\")).sum(), \"of 3\")"
+   ],
+   "newLine": 21,
+   "answer": [
+    "P(spam): [0.98, 0.92, 0.7, 0.09, 0.75, 0.14]",
+    "threshold 0.5 ham flagged 1 spam caught 3 of 3",
+    "threshold 0.8 ham flagged 0 spam caught 2 of 3",
+    "threshold 0.95 ham flagged 0 spam caught 1 of 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "train = pd.DataFrame({",
+        "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+        "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+        "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+        "})",
+        "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+        "model.fit(train[\"text\"], train[\"label\"])",
+        "test = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"free cash prize click now\", \"reply now to win\", \"your loan is pending\",",
+        "             \"call me after class\", \"click the link now\", \"bring the notes\"],",
+        "})",
+        "p = model.predict_proba(test[\"text\"])[:, 1]",
+        "y = test[\"label\"].to_numpy()",
+        "print(\"P(spam):\", p.round(2).tolist())",
+        "for t in [0.5, 0.8, 0.95]:",
+        "    flag = p >= t",
+        "    print(\"threshold\", t, \"ham flagged\", (flag & (y == \"ham\")).sum(), \"spam caught\", (flag & (y == \"spam\")).sum(), \"of 3\")"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "P(spam): [0.98, 0.92, 0.7, 0.09, 0.75, 0.14]",
+        "threshold 0.5 ham flagged 1 spam caught 3 of 3",
+        "threshold 0.8 ham flagged 0 spam caught 2 of 3",
+        "threshold 0.95 ham flagged 0 spam caught 1 of 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: which words make it spam?",
+   "text": "A filter you can explain is a filter you can trust. MultinomialNB keeps feature_log_prob_: for every word, the log of P(word | class), row 0 for ham and row 1 for spam. Spam minus ham gives each word's pull towards spam: positive means spammy, negative means normal. named_steps reaches inside the Pipeline (2.6). The top words here are click, reply and now; the most normal ones are the, class and is. A telecom company can show users exactly why an SMS was flagged.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "from sklearn.naive_bayes import MultinomialNB",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "train = pd.DataFrame({",
+    "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+    "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+    "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+    "})",
+    "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+    "model.fit(train[\"text\"], train[\"label\"])",
+    "import numpy as np",
+    "names = model.named_steps[\"words\"].get_feature_names_out()",
+    "logp = model.named_steps[\"nb\"].feature_log_prob_",
+    "pull = logp[1] - logp[0]",
+    "order = np.argsort(-pull, kind=\"stable\")",
+    "print(\"spammiest:\", [(names[i], float(round(pull[i], 2))) for i in order[:4]])",
+    "print(\"most normal:\", [(names[i], float(round(pull[i], 2))) for i in order[-3:]])"
+   ],
+   "newLine": 17,
+   "answer": [
+    "spammiest: [('click', 1.21), ('reply', 1.21), ('now', 1.03), ('approved', 0.81)]",
+    "most normal: [('the', -0.98), ('class', -0.98), ('is', -1.27)]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "train = pd.DataFrame({",
+        "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+        "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+        "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+        "})",
+        "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+        "model.fit(train[\"text\"], train[\"label\"])",
+        "import numpy as np",
+        "names = model.named_steps[\"words\"].get_feature_names_out()",
+        "logp = model.named_steps[\"nb\"].feature_log_prob_",
+        "pull = logp[1] - logp[0]",
+        "order = np.argsort(-pull, kind=\"stable\")",
+        "print(\"spammiest:\", [(names[i], float(round(pull[i], 2))) for i in order[:4]])",
+        "print(\"most normal:\", [(names[i], float(round(pull[i], 2))) for i in order[-3:]])"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "spammiest: [('click', 1.21), ('reply', 1.21), ('now', 1.03), ('approved', 0.81)]",
+        "most normal: [('the', -0.98), ('class', -0.98), ('is', -1.27)]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Stricter threshold: what moves?",
+   "text": "The same filter and the same six test messages. First the spam calls use 0.5, then 0.95. Guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "from sklearn.naive_bayes import MultinomialNB",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "train = pd.DataFrame({",
+    "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+    "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+    "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+    "})",
+    "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+    "model.fit(train[\"text\"], train[\"label\"])",
+    "test = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"],",
+    "    \"text\": [\"free cash prize click now\", \"reply now to win\", \"your loan is pending\",",
+    "             \"call me after class\", \"click the link now\", \"bring the notes\"],",
+    "})",
+    "p = model.predict_proba(test[\"text\"])[:, 1]",
+    "from sklearn.metrics import precision_score, recall_score",
+    "for t in [0.5, 0.95]:",
+    "    calls = [\"spam\" if q >= t else \"ham\" for q in p]",
+    "    pr = precision_score(test[\"label\"], calls, pos_label=\"spam\", zero_division=0)",
+    "    rc = recall_score(test[\"label\"], calls, pos_label=\"spam\")",
+    "    print(\"threshold\", t, \"precision\", round(pr, 2), \"recall\", round(rc, 2))"
+   ],
+   "newLine": 22,
+   "answer": [
+    "threshold 0.5 precision 0.75 recall 1.0",
+    "threshold 0.95 precision 1.0 recall 0.33"
+   ],
+   "guess": {
+    "question": "Going from 0.5 to 0.95, what happens to spam precision and recall?",
+    "options": [
+     "Both go up",
+     "Precision stays or goes up, recall goes down",
+     "Precision goes down, recall goes up",
+     "Nothing changes"
+    ],
+    "answer": 1,
+    "explain": "A stricter threshold makes fewer spam calls. Those left are the surest, so precision holds or rises, but some spam is no longer caught, so recall falls. That is the trade of 6.5."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "train = pd.DataFrame({",
+        "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+        "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+        "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+        "})",
+        "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+        "model.fit(train[\"text\"], train[\"label\"])",
+        "test = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"free cash prize click now\", \"reply now to win\", \"your loan is pending\",",
+        "             \"call me after class\", \"click the link now\", \"bring the notes\"],",
+        "})",
+        "p = model.predict_proba(test[\"text\"])[:, 1]",
+        "from sklearn.metrics import precision_score, recall_score",
+        "for t in [0.5, 0.95]:",
+        "    calls = [\"spam\" if q >= t else \"ham\" for q in p]",
+        "    pr = precision_score(test[\"label\"], calls, pos_label=\"spam\", zero_division=0)",
+        "    rc = recall_score(test[\"label\"], calls, pos_label=\"spam\")",
+        "    print(\"threshold\", t, \"precision\", round(pr, 2), \"recall\", round(rc, 2))"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "train = pd.DataFrame({",
+        "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+        "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+        "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+        "})",
+        "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+        "model.fit(train[\"text\"], train[\"label\"])",
+        "test = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"free cash prize click now\", \"reply now to win\", \"your loan is pending\",",
+        "             \"call me after class\", \"click the link now\", \"bring the notes\"],",
+        "})",
+        "p = model.predict_proba(test[\"text\"])[:, 1]",
+        "from sklearn.metrics import precision_score, recall_score",
+        "for t in [0.5, 0.95]:",
+        "    calls = [\"spam\" if q >= t else \"ham\" for q in p]",
+        "    pr = precision_score(test[\"label\"], calls, pos_label=\"spam\", zero_division=0)",
+        "    rc = recall_score(test[\"label\"], calls, pos_label=\"spam\")",
+        "    print(\"threshold\", t, \"precision\", round(pr, 2), \"recall\", round(rc, 2))"
+       ],
+       "cur": 22
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.5 precision 0.75 recall 1.0",
+        "threshold 0.95 precision 1.0 recall 0.33"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: double brackets around text",
+   "text": "Kiran writes sms[[\"text\"]], with double brackets, as for features in 1.1. For CountVectorizer that is a mistake: it wants one string per message (a column, sms[\"text\"]). Given a DataFrame, it walks over the column names, so it sees one document, the word text. The count table has 1 row and 1 column, and the model then fails because there are 3 labels for 1 row. The fix: pass sms[\"text\"], single brackets, to the vectorizer and the Pipeline.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "",
+    "sms = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"ham\", \"ham\"],",
+    "    \"text\": [\"free prize click now\", \"see you at class\", \"bus is late\"],",
+    "})",
+    "wrong = CountVectorizer().fit_transform(sms[[\"text\"]])",
+    "right = CountVectorizer().fit_transform(sms[\"text\"])",
+    "print(\"double brackets:\", wrong.shape)",
+    "print(\"single brackets:\", right.shape)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "double brackets: (1, 1)",
+    "single brackets: (3, 11)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "",
+        "sms = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"ham\", \"ham\"],",
+        "    \"text\": [\"free prize click now\", \"see you at class\", \"bus is late\"],",
+        "})",
+        "wrong = CountVectorizer().fit_transform(sms[[\"text\"]])",
+        "right = CountVectorizer().fit_transform(sms[\"text\"])",
+        "print(\"double brackets:\", wrong.shape)",
+        "print(\"single brackets:\", right.shape)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "double brackets: (1, 1)",
+        "single brackets: (3, 11)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Spam filter with Naive Bayes",
+   "text": "A spam filter with Naive Bayes is Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())]) fitted on the text column and the labels of the training messages. Score it on held-out messages with precision and recall of spam (pos_label=\"spam\"), pick a threshold on predict_proba that keeps real messages out of the spam folder, read feature_log_prob_ to explain it, and choose settings like alpha or stop_words on validation messages. Clean first: drop duplicates and empty texts.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "from sklearn.naive_bayes import MultinomialNB",
+    "from sklearn.pipeline import Pipeline",
+    "",
+    "train = pd.DataFrame({",
+    "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+    "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+    "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+    "})",
+    "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+    "model.fit(train[\"text\"], train[\"label\"])",
+    "new = [\"reply now to claim\", \"call me after the match\"]",
+    "for m, q in zip(new, model.predict_proba(new)[:, 1]):",
+    "    print(m + \":\", \"spam\" if q >= 0.8 else \"ham\", round(q, 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "reply now to claim: spam 0.94",
+    "call me after the match: ham 0.05"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "from sklearn.pipeline import Pipeline",
+        "",
+        "train = pd.DataFrame({",
+        "    \"label\": [\"spam\"] * 6 + [\"ham\"] * 8,",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"you won cash call now\",",
+        "             \"kyc pending click the link\", \"win a phone reply win\", \"loan approved reply now\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\",",
+        "             \"call me now\", \"see you at the canteen\", \"the link for class is in the group\", \"did you win the match\"],",
+        "})",
+        "model = Pipeline([(\"words\", CountVectorizer()), (\"nb\", MultinomialNB())])",
+        "model.fit(train[\"text\"], train[\"label\"])",
+        "new = [\"reply now to claim\", \"call me after the match\"]",
+        "for m, q in zip(new, model.predict_proba(new)[:, 1]):",
+        "    print(m + \":\", \"spam\" if q >= 0.8 else \"ham\", round(q, 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "reply now to claim: spam 0.94",
+        "call me after the match: ham 0.05"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The filter is one Pipeline: CountVectorizer then MultinomialNB; fit and predict take the text column (single brackets), predict a list of messages.",
+  "Split with stratify, fit on the training messages only, and score the test messages with precision and recall of spam (pos_label=\"spam\").",
+  "A real message in spam is the worst mistake, so use a threshold above 0.5 on predict_proba column 1 (spam) to protect precision.",
+  "feature_log_prob_[1] - feature_log_prob_[0] shows each word's pull towards spam: it explains the filter.",
+  "Clean first (drop duplicates and empty texts) and choose settings like alpha, stop_words or binary on validation messages."
+ ],
+ "recap": [
+  "A spam filter is Pipeline([CountVectorizer(), MultinomialNB()]) trained on labelled messages.",
+  "Judge it on held-out messages by spam precision and recall, and set the threshold for precision.",
+  "Look at the spammiest words and the mistakes to understand and improve it."
+ ]
+}

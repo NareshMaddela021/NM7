@@ -78,9 +78,9 @@ describe('the course shape', () => {
     expect(COURSE.certificate).toEqual({ title: 'Machine learning, step by step', needs: 'the course exam' });
   });
 
-  it('every file belongs to a lesson in order.json, and Chapters 1 to 3 are finished (3.3 was the sample)', () => {
+  it('every file belongs to a lesson in order.json, and Chapters 1 to 7 are finished (3.3 was the sample)', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    const done = [[1, 7], [2, 7], [3, 7]].flatMap(([c, n]) => Array.from({ length: n }, (_, k) => `ml-${c}-${k + 1}`));
+    const done = [[1, 7], [2, 7], [3, 7], [4, 4], [5, 5], [6, 5], [7, 4]].flatMap(([c, n]) => Array.from({ length: n }, (_, k) => `ml-${c}-${k + 1}`));
     expect(FINISHED).toEqual(done);
   });
 

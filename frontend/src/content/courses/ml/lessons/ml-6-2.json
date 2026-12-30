@@ -1,0 +1,456 @@
+{
+ "id": "ml-6-2",
+ "course": "ml",
+ "chapter": 6,
+ "n": 2,
+ "title": "Accuracy, precision, recall",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out accuracy, precision and recall by hand and with scikit-learn, sees why accuracy misleads on imbalanced data, and moves the threshold to trade precision against recall.",
+ "words": [
+  {
+   "te": "ఖచ్చితత్వ శాతం",
+   "en": "accuracy",
+   "meaning": "(TP + TN) / all rows: the share of all predictions that are right."
+  },
+  {
+   "te": "హెచ్చరికల ఖచ్చితత్వం",
+   "en": "precision",
+   "meaning": "TP / (TP + FP): of the rows the model flagged, the share that are really positive."
+  },
+  {
+   "te": "పట్టుకున్న శాతం",
+   "en": "recall",
+   "meaning": "TP / (TP + FN): of the really positive rows, the share the model flagged. Also called sensitivity."
+  },
+  {
+   "te": "ప్రతికూలాల గుర్తింపు శాతం",
+   "en": "specificity",
+   "meaning": "TN / (TN + FP): of the really negative rows, the share the model left alone (recall of class 0)."
+  },
+  {
+   "te": "అసమతుల్య తరగతులు",
+   "en": "imbalanced classes",
+   "meaning": "One class is much rarer than the other, like defaulters or fraud, so accuracy alone misleads."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Right most of the time, and still bad?",
+   "text": "A lending app's model flags borrowers who may not pay back. How good is it? The first answer is accuracy: the share of borrowers it got right. But think of a model that flags nobody. If only 10 of 100 borrowers default, it is right 90 times out of 100, and it never catches a defaulter. One number is not enough: we need to ask about the flags (were they right?) and about the defaulters (were they caught?). The program counts the four boxes of the confusion matrix from 6.1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 12 borrowers: 1 = defaulted; the model's flags",
+    "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+    "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+    "tp = np.sum((pred == 1) & (y == 1))",
+    "fp = np.sum((pred == 1) & (y == 0))",
+    "fn = np.sum((pred == 0) & (y == 1))",
+    "tn = np.sum((pred == 0) & (y == 0))",
+    "print(\"TP\", tp, \"FP\", fp, \"FN\", fn, \"TN\", tn)",
+    "print(\"accuracy:\", round((tp + tn) / len(y), 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "TP 3 FP 2 FN 1 TN 6",
+    "accuracy: 0.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 12 borrowers: 1 = defaulted; the model's flags",
+        "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+        "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+        "tp = np.sum((pred == 1) & (y == 1))",
+        "fp = np.sum((pred == 1) & (y == 0))",
+        "fn = np.sum((pred == 0) & (y == 1))",
+        "tn = np.sum((pred == 0) & (y == 0))",
+        "print(\"TP\", tp, \"FP\", fp, \"FN\", fn, \"TN\", tn)",
+        "print(\"accuracy:\", round((tp + tn) / len(y), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "TP 3 FP 2 FN 1 TN 6",
+        "accuracy: 0.75"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Precision and recall from the four counts",
+   "text": "Line by line. Precision = TP / (TP + FP): of the borrowers we flagged (5), how many really defaulted (3)? It is about trusting a flag. Recall = TP / (TP + FN): of the borrowers who really defaulted (4), how many did we flag (3)? It is about not missing anyone. Recall is also called the true positive rate or sensitivity. A UPI fraud team wants high recall (catch fraud); a bank that phones every flagged customer also needs high precision (no wasted calls).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 12 borrowers: 1 = defaulted; the model's flags",
+    "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+    "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+    "tp = np.sum((pred == 1) & (y == 1))",
+    "fp = np.sum((pred == 1) & (y == 0))",
+    "fn = np.sum((pred == 0) & (y == 1))",
+    "precision = tp / (tp + fp)",
+    "recall = tp / (tp + fn)",
+    "print(\"flagged:\", tp + fp, \"right:\", tp, \"precision:\", round(precision, 3))",
+    "print(\"defaulters:\", tp + fn, \"caught:\", tp, \"recall:\", round(recall, 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "flagged: 5 right: 3 precision: 0.6",
+    "defaulters: 4 caught: 3 recall: 0.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 12 borrowers: 1 = defaulted; the model's flags",
+        "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+        "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+        "tp = np.sum((pred == 1) & (y == 1))",
+        "fp = np.sum((pred == 1) & (y == 0))",
+        "fn = np.sum((pred == 0) & (y == 1))",
+        "precision = tp / (tp + fp)",
+        "recall = tp / (tp + fn)",
+        "print(\"flagged:\", tp + fp, \"right:\", tp, \"precision:\", round(precision, 3))",
+        "print(\"defaulters:\", tp + fn, \"caught:\", tp, \"recall:\", round(recall, 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "flagged: 5 right: 3 precision: 0.6",
+        "defaulters: 4 caught: 3 recall: 0.75"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: scikit-learn on a loans table",
+   "text": "Worked example. A loans table, split with stratify (1.4), a scaler and logistic regression in a Pipeline (2.6, 5.1), predict the test rows. accuracy_score, precision_score and recall_score do the counting; true values always come first. Read the three numbers together: accuracy says how often it is right overall, precision how far to trust a flag, recall how many defaulters it finds.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.metrics import accuracy_score, precision_score, recall_score",
+    "from sklearn.model_selection import train_test_split",
+    "from sklearn.pipeline import Pipeline",
+    "from sklearn.preprocessing import StandardScaler",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 790, 600, 630, 650, 680, 710, 750, 770, 800, 590, 820],",
+    "    \"loan_lakh\":    [18, 22, 9, 15, 6, 25, 8, 12, 5, 7, 14, 20, 11, 19, 4, 16, 9, 3, 24, 6],",
+    "    \"defaulted\":    [1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\", \"loan_lakh\"]], loans[\"defaulted\"]",
+    "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=0, stratify=y)",
+    "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+    "pred = model.fit(X_train, y_train).predict(X_test)",
+    "print(\"accuracy:\", round(accuracy_score(y_test, pred), 3))",
+    "print(\"precision:\", round(precision_score(y_test, pred), 3))",
+    "print(\"recall:\", round(recall_score(y_test, pred), 3))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "accuracy: 0.875",
+    "precision: 0.75",
+    "recall: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.metrics import accuracy_score, precision_score, recall_score",
+        "from sklearn.model_selection import train_test_split",
+        "from sklearn.pipeline import Pipeline",
+        "from sklearn.preprocessing import StandardScaler",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 690, 700, 720, 740, 760, 790, 600, 630, 650, 680, 710, 750, 770, 800, 590, 820],",
+        "    \"loan_lakh\":    [18, 22, 9, 15, 6, 25, 8, 12, 5, 7, 14, 20, 11, 19, 4, 16, 9, 3, 24, 6],",
+        "    \"defaulted\":    [1, 1, 0, 1, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 1, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\", \"loan_lakh\"]], loans[\"defaulted\"]",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.4, random_state=0, stratify=y)",
+        "model = Pipeline([(\"scale\", StandardScaler()), (\"model\", LogisticRegression())])",
+        "pred = model.fit(X_train, y_train).predict(X_test)",
+        "print(\"accuracy:\", round(accuracy_score(y_test, pred), 3))",
+        "print(\"precision:\", round(precision_score(y_test, pred), 3))",
+        "print(\"recall:\", round(recall_score(y_test, pred), 3))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "accuracy: 0.875",
+        "precision: 0.75",
+        "recall: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Raise the threshold: which goes up?",
+   "text": "The same model gives a default probability for eight borrowers. With threshold 0.5 (5.2) four are flagged. Now the bank raises the threshold to 0.7, so only very risky borrowers are flagged. Read the code and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import precision_score, recall_score",
+    "",
+    "y    = np.array([1, 1, 1, 0, 1, 0, 0, 0])",
+    "prob = np.array([0.92, 0.81, 0.62, 0.58, 0.35, 0.30, 0.12, 0.05])",
+    "for t in [0.5, 0.7]:",
+    "    pred = (prob >= t).astype(int)",
+    "    p = precision_score(y, pred)",
+    "    r = recall_score(y, pred)",
+    "    print(\"threshold\", t, \"precision\", round(p, 2), \"recall\", round(r, 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "threshold 0.5 precision 0.75 recall 0.75",
+    "threshold 0.7 precision 1.0 recall 0.5"
+   ],
+   "guess": {
+    "question": "When the threshold goes from 0.5 to 0.7, what happens?",
+    "options": [
+     "Precision goes up, recall goes down",
+     "Both go up",
+     "Precision goes down, recall goes up"
+    ],
+    "answer": 0,
+    "explain": "Fewer, surer flags: both remaining flags are real defaulters (precision 1.0), but two of the four defaulters are now missed (recall 0.5). Moving the threshold trades one for the other."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import precision_score, recall_score",
+        "",
+        "y    = np.array([1, 1, 1, 0, 1, 0, 0, 0])",
+        "prob = np.array([0.92, 0.81, 0.62, 0.58, 0.35, 0.30, 0.12, 0.05])",
+        "for t in [0.5, 0.7]:",
+        "    pred = (prob >= t).astype(int)",
+        "    p = precision_score(y, pred)",
+        "    r = recall_score(y, pred)",
+        "    print(\"threshold\", t, \"precision\", round(p, 2), \"recall\", round(r, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import precision_score, recall_score",
+        "",
+        "y    = np.array([1, 1, 1, 0, 1, 0, 0, 0])",
+        "prob = np.array([0.92, 0.81, 0.62, 0.58, 0.35, 0.30, 0.12, 0.05])",
+        "for t in [0.5, 0.7]:",
+        "    pred = (prob >= t).astype(int)",
+        "    p = precision_score(y, pred)",
+        "    r = recall_score(y, pred)",
+        "    print(\"threshold\", t, \"precision\", round(p, 2), \"recall\", round(r, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.5 precision 0.75 recall 0.75",
+        "threshold 0.7 precision 1.0 recall 0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting accuracy on rare events",
+   "text": "Arjun's churn model scores 0.9 accuracy and he is happy. But only 1 in 10 Sitara Telecom customers leaves, and a model that says 'stays' for everyone also scores 0.9, with recall 0: it warns about nobody. On imbalanced data, accuracy hides the failure. The fix: always print precision and recall (or the confusion matrix) next to accuracy, and compare with the always-0 baseline.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import accuracy_score, recall_score",
+    "",
+    "y = np.array([0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+    "lazy = np.zeros(len(y), dtype=int)",
+    "print(\"lazy accuracy:\", accuracy_score(y, lazy))",
+    "print(\"lazy recall:\", recall_score(y, lazy))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "lazy accuracy: 0.9",
+    "lazy recall: 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import accuracy_score, recall_score",
+        "",
+        "y = np.array([0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+        "lazy = np.zeros(len(y), dtype=int)",
+        "print(\"lazy accuracy:\", accuracy_score(y, lazy))",
+        "print(\"lazy recall:\", recall_score(y, lazy))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lazy accuracy: 0.9",
+        "lazy recall: 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Accuracy, precision and recall",
+   "text": "Three numbers from the confusion matrix. Accuracy = (TP + TN) / all: how often right. Precision = TP / (TP + FP): how far to trust a flag. Recall = TP / (TP + FN): how many positives are caught. Specificity = TN / (TN + FP) is the recall of class 0. A high threshold favours precision, a low one recall. average=None gives each class's precision and recall at once, class 0 first.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import precision_score, recall_score",
+    "",
+    "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+    "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+    "print(\"precision per class:\", precision_score(y, pred, average=None).round(3))",
+    "print(\"recall per class:\", recall_score(y, pred, average=None).round(3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "precision per class: [0.857 0.6  ]",
+    "recall per class: [0.75 0.75]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import precision_score, recall_score",
+        "",
+        "y    = np.array([1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0])",
+        "pred = np.array([1, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0])",
+        "print(\"precision per class:\", precision_score(y, pred, average=None).round(3))",
+        "print(\"recall per class:\", recall_score(y, pred, average=None).round(3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "precision per class: [0.857 0.6  ]",
+        "recall per class: [0.75 0.75]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Accuracy = (TP + TN) / all: the share right. On imbalanced data a do-nothing model can score high.",
+  "Precision = TP / (TP + FP): of the flags, how many are real.",
+  "Recall = TP / (TP + FN): of the real positives, how many were flagged.",
+  "Raising the threshold usually raises precision and lowers recall; lowering it does the opposite.",
+  "accuracy_score, precision_score, recall_score: true values first; average=None gives one value per class."
+ ],
+ "recap": [
+  "Accuracy alone hides a model that never finds the rare class.",
+  "Precision is about trusting a flag; recall is about not missing a positive.",
+  "The threshold, chosen on validation rows, moves the balance between them."
+ ]
+}

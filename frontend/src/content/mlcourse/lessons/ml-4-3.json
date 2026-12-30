@@ -1,0 +1,1117 @@
+{
+ "lesson": "ml-4-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Lasso's weights against alpha: as alpha grows, one weight after another drops to exactly zero, leaving a short list of features."
+  },
+  "example": "Sneha's flat model has eight columns. Lasso keeps area, age and Station Road and sets the rest to exactly zero: a short list she can explain to a buyer.",
+  "name": "Lasso regression",
+  "definition": "Linear regression that also lowers alpha times the sum of absolute weights, so weak features get a weight of exactly zero.",
+  "usedIn": "Picking the few readings that matter for a crop yield model, short credit scorecards for loan approval, churn drivers at a telecom company."
+ },
+ "questions": [
+  {
+   "id": "ml-4-3-q1",
+   "display": "4.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Your first Lasso model",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]] and y = price_lakh. Fit a Pipeline of StandardScaler() and Lasso(alpha=1.0, tol=1e-6) (steps \"scale\" and \"lasso\") on all rows.\nPrint one line per feature in X's column order: <column>: <weight>, then intercept: <intercept>, all with exactly 2 decimals (a weight of exactly 0 prints as 0.00).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n850,2,12,Lake View,52.3\n1670,3,0,Kaveri Nagar,112.4\n1190,3,3,Station Road,71.1\n1280,2,23,Lake View,61.1\n1130,2,6,Station Road,61.9\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft: 19.68\nbedrooms: 1.90\nage_years: -3.36\nintercept: 73.97",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n810,1,17,Station Road,34.7\n1250,2,16,Lake View,80.2\n1920,4,4,Mango Garden,118.8\n1470,2,3,Mango Garden,88.2\n1010,2,15,Kaveri Nagar,59.0\n850,2,12,Lake View,52.3\n1670,3,0,Kaveri Nagar,112.4\n1190,3,3,Station Road,71.1\n1280,2,23,Lake View,61.1\n1130,2,6,Station Road,61.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 27.24\nbedrooms: 0.74\nage_years: -5.00\nintercept: 88.97",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n770,2,17,Mango Garden,40.5\n1880,4,13,Lake View,118.0\n1940,3,0,Lake View,126.0\n1790,3,3,Lake View,114.5\n1350,3,18,Mango Garden,79.2\n580,1,16,Kaveri Nagar,33.5\n1570,3,24,Station Road,87.4\n1570,3,11,Kaveri Nagar,97.2\n1970,4,4,Lake View,129.9\n1140,2,6,Lake View,74.8\n1990,4,20,Station Road,107.8\n1090,2,9,Lake View,58.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 18.95\nbedrooms: 13.43\nage_years: -3.69\nintercept: 69.79",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1680,3,6,Mango Garden,110.2\n1670,3,13,Mango Garden,93.6\n600,1,0,Station Road,32.6\n1540,3,24,Mango Garden,88.7\n560,1,22,Mango Garden,21.1\n1880,3,24,Station Road,96.1\n1460,3,13,Station Road,85.8\n660,1,19,Station Road,30.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 16.50\nbedrooms: 2.02\nage_years: -4.02\nintercept: 67.51",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,7,Lake View,85.1\n1010,2,11,Kaveri Nagar,70.8\n1720,3,10,Kaveri Nagar,120.4\n1660,3,17,Station Road,86.4\n990,2,21,Mango Garden,60.0\n810,1,10,Lake View,58.9\n670,1,25,Station Road,32.7\n1140,3,21,Lake View,76.2\n830,1,25,Mango Garden,33.4\n1010,2,5,Kaveri Nagar,67.9\n1220,3,3,Lake View,78.6\n740,1,3,Kaveri Nagar,46.7\n910,1,21,Kaveri Nagar,58.7\n1030,2,3,Mango Garden,69.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 24.16\nbedrooms: 0.00\nage_years: -2.47\nintercept: 68.42",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,23,Kaveri Nagar,101.0\n1320,2,17,Lake View,73.7\n710,1,10,Station Road,38.7\n1810,4,15,Mango Garden,104.1\n1570,3,1,Station Road,99.2\n930,1,21,Mango Garden,42.8\n950,2,8,Station Road,53.7\n980,2,5,Station Road,51.9\n1080,2,13,Station Road,50.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft: 21.81\nbedrooms: 1.39\nage_years: -2.78\nintercept: 55.61",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,2,1,Station Road,38.2\n870,2,24,Mango Garden,33.0\n650,2,1,Station Road,32.2\n780,1,18,Station Road,28.9\n1220,2,5,Lake View,56.2\n1010,2,7,Lake View,54.9\n1340,3,12,Kaveri Nagar,68.9\n630,1,1,Kaveri Nagar,34.0\n1230,2,14,Station Road,55.8\n750,2,1,Lake View,40.0\n890,1,16,Kaveri Nagar,36.1\n1630,3,1,Lake View,94.7\n1590,3,23,Lake View,86.2\n1740,3,5,Lake View,105.4\n940,2,12,Station Road,37.3\n1620,3,5,Lake View,87.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lasso shrinks every scaled weight by about alpha and stops at 0 for a weak one; the intercept, not penalised, stays the mean price: area_sqft: 19.68, bedrooms: 1.90, age_years: -3.36, intercept: 73.97."
+    },
+    {
+     "test": 1,
+     "why": "Lasso shrinks every scaled weight by about alpha and stops at 0 for a weak one; the intercept, not penalised, stays the mean price: area_sqft: 27.24, bedrooms: 0.74, age_years: -5.00, intercept: 88.97."
+    },
+    {
+     "test": 2,
+     "why": "Lasso shrinks every scaled weight by about alpha and stops at 0 for a weak one; the intercept, not penalised, stays the mean price: area_sqft: 18.95, bedrooms: 13.43, age_years: -3.69, intercept: 69.79."
+    }
+   ],
+   "hints": {
+    "idea": "Lasso is used exactly like Ridge: Pipeline with a scaler, then coef_ and intercept_ through named_steps.",
+    "approach": "model = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=1.0, tol=1e-6))]).fit(X, y); las = model.named_steps[\"lasso\"].",
+    "outline": "for col, w in zip(X.columns, las.coef_): print(f\"{col}: {w + 0.0:.2f}\"); print(f\"intercept: {las.intercept_:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make X (three columns) and y.",
+     "Build the Pipeline with StandardScaler and Lasso(alpha=1.0, tol=1e-6) and fit it on all rows.",
+     "zip the column names with coef_ and print each weight with 2 decimals.",
+     "Print the intercept."
+    ],
+    "why": "Lasso has the same interface as LinearRegression and Ridge. tol=1e-6 makes its solver finish more exactly than the default, so every computer prints the same digits. Adding + 0.0 turns a negative zero (-0.0) into 0.0 so it prints as 0.00. O(iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=1.0, tol=1e-6))])\nmodel.fit(X, y)\nlasso = model.named_steps[\"lasso\"]\nfor col, w in zip(X.columns, lasso.coef_):\n    print(f\"{col}: {w + 0.0:.2f}\")\nprint(f\"intercept: {lasso.intercept_:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"bedrooms\", \"age_years\"]]\ny = flats[\"price_lakh\"]\n# fit StandardScaler + Lasso(alpha=1.0, tol=1e-6) and print each weight and the intercept\n"
+   },
+   "mistake": {
+    "text": "Calling model.coef_ on the Pipeline.",
+    "why": "The weights live in the Lasso step: model.named_steps[\"lasso\"].coef_."
+   }
+  },
+  {
+   "id": "ml-4-3-q2",
+   "display": "4.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the zero weights",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Fit a Pipeline of StandardScaler() and Lasso(alpha=2, tol=1e-6) on all rows.\nPrint kept: <number of weights that are not 0> and dropped: <number of weights that are exactly 0>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n790,1,11,Lake View,53.3\n1130,2,25,Kaveri Nagar,66.7\n670,2,16,Station Road,39.3\n860,2,8,Mango Garden,53.7\n1160,2,25,Mango Garden,63.2\n1100,2,11,Mango Garden,59.0\n960,2,4,Mango Garden,60.2\n1160,2,19,Lake View,63.6\n1550,3,2,Mango Garden,100.7\n1570,3,15,Lake View,95.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "kept: 4\ndropped: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,16,Kaveri Nagar,37.7\n1510,3,9,Lake View,94.6\n1220,2,4,Mango Garden,68.5\n1950,4,6,Lake View,117.6\n1270,2,12,Mango Garden,68.8\n670,1,9,Kaveri Nagar,40.8\n790,1,11,Lake View,53.3\n1130,2,25,Kaveri Nagar,66.7\n670,2,16,Station Road,39.3\n860,2,8,Mango Garden,53.7\n1160,2,25,Mango Garden,63.2\n1100,2,11,Mango Garden,59.0\n960,2,4,Mango Garden,60.2\n1160,2,19,Lake View,63.6\n1550,3,2,Mango Garden,100.7\n1570,3,15,Lake View,95.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 2\ndropped: 4",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n850,2,4,Mango Garden,51.9\n1040,2,14,Kaveri Nagar,67.2\n870,2,7,Mango Garden,57.6\n1630,3,2,Lake View,106.7\n1670,4,19,Station Road,99.4\n1550,3,23,Lake View,87.7\n1170,2,11,Kaveri Nagar,75.5\n1630,3,9,Lake View,101.6\n1250,2,19,Kaveri Nagar,74.9\n690,1,15,Kaveri Nagar,40.1\n1780,3,21,Kaveri Nagar,101.8\n1680,3,10,Mango Garden,98.9\n1970,4,13,Lake View,123.4\n1000,2,17,Lake View,54.5\n1580,3,19,Lake View,91.5\n1790,3,24,Station Road,97.7\n1930,4,4,Station Road,113.4\n1370,2,6,Kaveri Nagar,90.3\n1280,3,10,Mango Garden,69.2\n1840,3,11,Station Road,105.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 3\ndropped: 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,17,Lake View,116.8\n1620,4,11,Station Road,91.7\n750,1,9,Mango Garden,46.4\n1860,4,12,Station Road,105.7\n1250,2,6,Lake View,70.5\n1370,3,3,Kaveri Nagar,91.4\n1050,2,3,Kaveri Nagar,74.5\n650,1,21,Mango Garden,28.5\n1040,2,0,Kaveri Nagar,77.6\n930,2,3,Station Road,51.6\n1400,3,9,Station Road,83.2\n1780,3,1,Mango Garden,105.2\n2000,4,0,Mango Garden,131.9\n1460,3,10,Kaveri Nagar,93.9\n1180,2,20,Kaveri Nagar,71.0\n700,1,11,Kaveri Nagar,42.8\n1500,3,5,Mango Garden,90.7\n1510,3,3,Kaveri Nagar,104.0\n820,1,7,Kaveri Nagar,55.5\n1920,3,17,Mango Garden,108.3\n960,2,1,Mango Garden,56.4\n1770,3,17,Mango Garden,102.9\n1540,3,20,Lake View,85.9\n750,2,24,Station Road,35.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 4\ndropped: 2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,22,Kaveri Nagar,74.9\n1550,3,6,Station Road,86.9\n1450,3,11,Lake View,95.7\n1970,4,7,Station Road,107.9\n1120,2,11,Station Road,68.1\n1760,3,10,Kaveri Nagar,116.4\n1820,3,13,Kaveri Nagar,102.2\n1660,3,0,Mango Garden,101.6\n1230,2,14,Station Road,64.0\n760,1,21,Lake View,43.6\n550,1,8,Lake View,37.2\n590,1,24,Station Road,17.7\n1680,4,3,Station Road,103.0\n1190,2,21,Station Road,68.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 3\ndropped: 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1810,4,22,Station Road,100.9\n930,2,20,Lake View,53.5\n1650,4,23,Station Road,87.4\n1430,3,9,Kaveri Nagar,95.8\n990,2,4,Lake View,70.0\n1780,3,2,Mango Garden,108.1\n1210,2,6,Kaveri Nagar,78.7\n1430,3,11,Mango Garden,84.0\n1440,3,17,Mango Garden,83.9\n1290,3,12,Station Road,73.9\n1520,3,5,Lake View,98.2\n1800,4,13,Kaveri Nagar,116.7\n1540,3,15,Kaveri Nagar,100.3\n1150,2,5,Mango Garden,70.2\n1580,3,23,Station Road,80.3\n1870,4,19,Lake View,112.4\n590,1,8,Kaveri Nagar,41.1\n1670,3,4,Kaveri Nagar,109.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: 3\ndropped: 1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,1,Mango Garden,64.1\n820,1,23,Station Road,35.8\n1620,3,24,Station Road,79.0\n1650,3,24,Mango Garden,92.0\n1950,4,16,Mango Garden,123.9\n1330,3,3,Mango Garden,82.8\n1960,4,20,Mango Garden,116.9\n1640,3,6,Station Road,89.8\n1840,4,12,Mango Garden,106.6\n730,1,25,Mango Garden,35.4\n1360,3,13,Station Road,78.0\n1890,4,0,Station Road,116.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lasso's penalty on absolute values can push a weak feature's weight all the way to 0, so the model simply stops using it: kept: 4, dropped: 2."
+    },
+    {
+     "test": 1,
+     "why": "Lasso's penalty on absolute values can push a weak feature's weight all the way to 0, so the model simply stops using it: kept: 2, dropped: 4."
+    },
+    {
+     "test": 2,
+     "why": "Lasso's penalty on absolute values can push a weak feature's weight all the way to 0, so the model simply stops using it: kept: 3, dropped: 3."
+    }
+   ],
+   "hints": {
+    "idea": "A weight of exactly 0 means the feature is dropped: Lasso does feature selection as it fits.",
+    "approach": "w = model.named_steps[\"lasso\"].coef_; np.sum(w != 0) counts the kept ones, np.sum(w == 0) the dropped ones.",
+    "outline": "print(\"kept:\", int(np.sum(w != 0))); print(\"dropped:\", int(np.sum(w == 0)))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and one-hot encode locality with get_dummies.",
+     "Fit StandardScaler + Lasso(alpha=2, tol=1e-6) on all rows.",
+     "Count the weights that are not 0 and the ones that are 0.",
+     "Print both counts as whole numbers."
+    ],
+    "why": "Counting zeros is the quickest way to see how many features Lasso thought were worth paying for at this alpha. O(p) after the fit."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=2, tol=1e-6))]).fit(X, y)\nw = model.named_steps[\"lasso\"].coef_\nprint(\"kept:\", int(np.sum(w != 0)))\nprint(\"dropped:\", int(np.sum(w == 0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\n# fit StandardScaler + Lasso(alpha=2, tol=1e-6), then count the kept and the dropped weights\n"
+   },
+   "mistake": {
+    "text": "Counting weights below a small number like 0.5 as dropped.",
+    "why": "Lasso's dropped weights are exactly 0. A small weight is still used; compare with == 0."
+   }
+  },
+  {
+   "id": "ml-4-3-q3",
+   "display": "4.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Which features survive?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Fit a Pipeline of StandardScaler() and Lasso(alpha=3, tol=1e-6) on all rows.\nPrint the names of the columns whose weight is not 0, one per line, in X's column order.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,53.3\n1100,2,17,Kaveri Nagar,68.4\n610,1,22,Station Road,22.9\n1920,4,10,Station Road,112.2\n1140,2,20,Mango Garden,57.2\n1960,4,12,Mango Garden,112.8\n1550,3,0,Lake View,99.9\n890,2,8,Station Road,51.0\n680,1,9,Kaveri Nagar,41.7\n1440,3,9,Kaveri Nagar,98.2\n590,1,11,Mango Garden,27.9\n680,2,21,Station Road,37.0\n1320,2,5,Kaveri Nagar,87.5\n770,1,2,Lake View,61.9\n1130,2,22,Mango Garden,63.7\n1740,3,6,Station Road,101.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "area_sqft\nage_years\nlocality_Lake View\nlocality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,2,Station Road,53.3\n1100,2,17,Kaveri Nagar,68.4\n610,1,22,Station Road,22.9\n1920,4,10,Station Road,112.2\n1140,2,20,Mango Garden,57.2\n1960,4,12,Mango Garden,112.8\n1550,3,0,Lake View,99.9\n890,2,8,Station Road,51.0\n680,1,9,Kaveri Nagar,41.7\n1440,3,9,Kaveri Nagar,98.2\n590,1,11,Mango Garden,27.9\n680,2,21,Station Road,37.0\n1320,2,5,Kaveri Nagar,87.5\n770,1,2,Lake View,61.9\n1130,2,22,Mango Garden,63.7\n1740,3,6,Station Road,101.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft\nbedrooms\nlocality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,24,Station Road,99.1\n700,2,4,Station Road,43.8\n1420,2,3,Kaveri Nagar,89.8\n1350,3,5,Lake View,96.5\n620,1,11,Kaveri Nagar,40.2\n1210,3,9,Mango Garden,77.7\n730,2,10,Station Road,39.9\n880,2,15,Station Road,49.1\n1460,3,11,Lake View,91.8\n1500,3,25,Mango Garden,90.7\n1310,2,19,Station Road,66.7\n560,1,1,Kaveri Nagar,48.1\n1430,3,6,Mango Garden,83.6\n1310,2,25,Lake View,73.5\n690,2,18,Kaveri Nagar,46.9\n1480,3,3,Mango Garden,87.1\n1240,2,8,Station Road,63.3\n1350,3,11,Station Road,74.3\n1570,3,1,Mango Garden,97.9\n740,1,4,Station Road,33.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft\nbedrooms\nage_years",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,22,Lake View,31.1\n920,2,6,Lake View,63.4\n570,1,5,Kaveri Nagar,34.8\n1910,4,10,Lake View,114.9\n1120,2,13,Kaveri Nagar,69.5\n1150,2,6,Kaveri Nagar,79.7\n570,1,11,Lake View,33.6\n1920,4,12,Station Road,114.6\n1980,4,6,Station Road,126.0\n1780,3,4,Mango Garden,102.8\n600,1,1,Lake View,46.3\n1650,3,2,Station Road,100.6\n770,1,11,Station Road,39.8\n890,2,13,Lake View,67.5\n1750,3,21,Mango Garden,100.1\n1910,4,24,Mango Garden,110.6\n1230,3,15,Lake View,78.7\n580,1,16,Station Road,20.5\n1960,4,17,Mango Garden,115.3\n1960,4,11,Lake View,117.1\n1440,3,1,Station Road,91.0\n1900,4,10,Kaveri Nagar,121.2\n1470,3,25,Lake View,87.5\n1070,2,24,Station Road,52.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft\nbedrooms\nlocality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,2,18,Lake View,57.6\n820,1,13,Station Road,37.3\n1540,3,7,Kaveri Nagar,100.9\n710,2,20,Kaveri Nagar,48.3\n690,1,3,Station Road,40.4\n850,1,11,Station Road,45.9\n1360,2,16,Kaveri Nagar,84.3\n1010,2,11,Kaveri Nagar,69.9\n1530,3,4,Lake View,93.4\n730,2,10,Kaveri Nagar,50.8\n790,2,21,Mango Garden,51.4\n1670,3,7,Lake View,104.1\n750,2,11,Station Road,40.0\n1640,3,9,Kaveri Nagar,105.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft\nlocality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1210,2,1,Kaveri Nagar,83.7\n710,1,25,Station Road,26.4\n1540,3,23,Kaveri Nagar,91.8\n1980,4,24,Station Road,107.9\n1050,2,12,Lake View,64.3\n570,1,18,Lake View,30.3\n1320,2,16,Mango Garden,74.7\n800,1,4,Station Road,43.0\n1970,4,13,Kaveri Nagar,127.3\n990,2,4,Mango Garden,57.9\n750,1,9,Kaveri Nagar,46.3\n1710,3,14,Mango Garden,97.7\n1900,4,22,Kaveri Nagar,116.0\n770,2,4,Mango Garden,47.6\n1220,3,9,Lake View,77.4\n1530,3,16,Station Road,84.8\n710,2,19,Station Road,29.9\n1210,2,14,Station Road,68.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "area_sqft\nbedrooms\nage_years",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,1,Mango Garden,101.3\n1080,2,6,Mango Garden,62.9\n600,2,22,Mango Garden,24.5\n890,1,13,Station Road,44.4\n1090,2,14,Station Road,52.1\n1520,3,10,Mango Garden,89.8\n1020,2,18,Mango Garden,57.3\n900,2,20,Mango Garden,56.4\n1050,2,25,Mango Garden,44.5\n1480,3,15,Mango Garden,84.9\n1060,2,23,Station Road,46.6\n1820,3,16,Station Road,92.9\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Area always survives (it drives the price); the localities and bedrooms survive only when their effect is strong enough in these rows: area_sqft, age_years, locality_Lake View, locality_Station Road."
+    },
+    {
+     "test": 1,
+     "why": "Area always survives (it drives the price); the localities and bedrooms survive only when their effect is strong enough in these rows: area_sqft, bedrooms, locality_Station Road."
+    },
+    {
+     "test": 2,
+     "why": "Area always survives (it drives the price); the localities and bedrooms survive only when their effect is strong enough in these rows: area_sqft, bedrooms, age_years."
+    }
+   ],
+   "hints": {
+    "idea": "The surviving features are Lasso's short list: the ones whose effect is worth more than alpha.",
+    "approach": "zip X.columns with the weights and print the names where the weight is not 0.",
+    "outline": "for col, w in zip(X.columns, model.named_steps[\"lasso\"].coef_): if w != 0: print(col)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and one-hot encode locality.",
+     "Fit StandardScaler + Lasso(alpha=3, tol=1e-6) on all rows.",
+     "Walk through the columns and their weights together.",
+     "Print each column whose weight is not 0."
+    ],
+    "why": "Reading the kept features is how Lasso is used for feature selection: a smaller model that is easier to explain to a buyer or a bank. O(p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=3, tol=1e-6))]).fit(X, y)\nfor col, w in zip(X.columns, model.named_steps[\"lasso\"].coef_):\n    if w != 0:\n        print(col)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\n# fit StandardScaler + Lasso(alpha=3, tol=1e-6) and print the columns that are kept\n"
+   },
+   "mistake": {
+    "text": "Printing the columns sorted by weight.",
+    "why": "The task asks for X's column order. Walk the columns and weights together with zip and keep that order."
+   }
+  },
+  {
+   "id": "ml-4-3-q4",
+   "display": "4.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The soft threshold by hand",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Standardise the area by hand, x = (area - mean) / std with numpy's std (so x has mean 0 and std 1), and y = price_lakh.\nFor one standardised feature Lasso's weight has a formula: with z = np.mean(x * (y - y.mean())), the weight is sign(z) * max(abs(z) - alpha, 0): z pulled towards 0 by alpha, and 0 if it would cross. For alpha = 5 and alpha = 40 (in this order) work out the weight by hand and with Lasso(alpha=alpha, tol=1e-6) fitted on x.reshape(-1, 1), y. Print alpha <alpha>: hand <w> lasso <w>, both with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n1390,3,1,Kaveri Nagar,93.4\n1600,3,4,Kaveri Nagar,101.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "alpha 5: hand 12.22 lasso 12.22\nalpha 40: hand 0.00 lasso 0.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n910,1,16,Lake View,46.1\n1520,3,16,Kaveri Nagar,97.3\n1030,2,24,Station Road,49.8\n900,1,17,Kaveri Nagar,57.3\n1120,2,2,Mango Garden,61.0\n910,2,5,Kaveri Nagar,70.2\n1560,3,22,Mango Garden,84.6\n1340,3,15,Kaveri Nagar,85.3\n1390,3,1,Kaveri Nagar,93.4\n1600,3,4,Kaveri Nagar,101.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 5: hand 1.56 lasso 1.56\nalpha 40: hand 0.00 lasso 0.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n790,2,10,Station Road,39.0\n650,1,23,Kaveri Nagar,37.5\n940,2,21,Kaveri Nagar,54.9\n670,1,21,Kaveri Nagar,36.2\n830,1,9,Station Road,38.5\n850,2,18,Station Road,37.1\n880,2,2,Kaveri Nagar,58.8\n590,1,13,Lake View,36.5\n800,1,1,Station Road,47.6\n950,2,2,Lake View,59.8\n800,1,3,Lake View,46.0\n920,1,17,Lake View,49.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 5: hand 21.91 lasso 21.91\nalpha 40: hand 0.00 lasso 0.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n720,1,21,Mango Garden,30.1\n1800,4,23,Mango Garden,98.9\n590,1,11,Station Road,25.4\n630,2,4,Mango Garden,43.8\n1140,2,15,Mango Garden,64.0\n1960,4,24,Mango Garden,112.6\n1200,2,15,Mango Garden,65.3\n930,1,16,Mango Garden,49.6\n1240,2,21,Mango Garden,61.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 5: hand 4.83 lasso 4.83\nalpha 40: hand 0.00 lasso 0.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,2,3,Kaveri Nagar,79.8\n1000,2,25,Station Road,43.9\n1270,2,13,Lake View,77.0\n970,2,21,Station Road,53.5\n1250,3,18,Kaveri Nagar,78.0\n1240,3,18,Mango Garden,68.2\n1240,2,12,Mango Garden,69.8\n1160,2,4,Mango Garden,63.6\n940,2,23,Lake View,42.9\n1060,2,21,Lake View,62.1\n1220,2,8,Lake View,75.7\n1100,2,8,Mango Garden,60.9\n1290,2,25,Station Road,63.7\n1170,2,4,Mango Garden,71.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 5: hand 17.47 lasso 17.47\nalpha 40: hand 0.00 lasso 0.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,0,Station Road,121.5\n1240,2,14,Lake View,71.0\n720,1,14,Kaveri Nagar,53.8\n960,2,24,Mango Garden,46.5\n1190,2,4,Lake View,75.4\n1240,2,8,Lake View,75.7\n1740,3,10,Mango Garden,104.5\n1130,3,2,Mango Garden,71.0\n910,2,11,Mango Garden,50.7\n1600,3,0,Kaveri Nagar,106.8\n1200,2,23,Kaveri Nagar,65.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 5: hand 19.35 lasso 19.35\nalpha 40: hand 0.00 lasso 0.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,19,Mango Garden,94.5\n1120,2,2,Station Road,66.1\n810,2,18,Mango Garden,41.6\n1290,3,24,Kaveri Nagar,79.9\n1810,3,16,Lake View,105.4\n870,2,12,Kaveri Nagar,56.1\n970,2,0,Mango Garden,65.0\n1150,3,3,Station Road,67.2\n690,2,5,Lake View,48.8\n720,2,16,Mango Garden,43.2\n1210,3,2,Kaveri Nagar,83.9\n690,1,15,Station Road,32.2\n1990,4,25,Station Road,111.3\n1560,3,7,Kaveri Nagar,99.7\n1360,2,21,Station Road,71.8\n1970,4,18,Station Road,114.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z is the plain slope for a standardised feature; Lasso subtracts alpha from its size, and when alpha is bigger than z the weight stops at exactly 0: alpha 5: hand 12.22 lasso 12.22 ; alpha 40: hand 0.00 lasso 0.00."
+    },
+    {
+     "test": 1,
+     "why": "z is the plain slope for a standardised feature; Lasso subtracts alpha from its size, and when alpha is bigger than z the weight stops at exactly 0: alpha 5: hand 1.56 lasso 1.56 ; alpha 40: hand 0.00 lasso 0.00."
+    },
+    {
+     "test": 2,
+     "why": "z is the plain slope for a standardised feature; Lasso subtracts alpha from its size, and when alpha is bigger than z the weight stops at exactly 0: alpha 5: hand 21.91 lasso 21.91 ; alpha 40: hand 0.00 lasso 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "Lasso does not shrink by a percent like Ridge; it subtracts a fixed amount, alpha, and stops at 0. That is why weights become exactly 0.",
+    "approach": "z = np.mean(x * (y - y.mean())); hand = np.sign(z) * max(abs(z) - alpha, 0); lasso = Lasso(alpha=alpha, tol=1e-6).fit(x.reshape(-1, 1), y).coef_[0].",
+    "outline": "for alpha in [5, 40]: work out both; print(f\"alpha {alpha}: hand {hand + 0.0:.2f} lasso {las + 0.0:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and standardise the area with numpy (mean 0, std 1).",
+     "Work out z = np.mean(x * (y - y.mean())), the plain slope for this x.",
+     "For alpha 5 and 40: hand weight = sign(z) * max(abs(z) - alpha, 0).",
+     "Fit Lasso(alpha=alpha, tol=1e-6) on x as a table and read coef_[0].",
+     "Print both with 2 decimals."
+    ],
+    "why": "Lasso lowers (1 / (2n)) * sum of squared errors + alpha * sum(abs(w)). For one standardised feature that gives the soft threshold: move z towards 0 by alpha, stop at 0. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\n\nflats = pd.read_csv(\"flats.csv\")\narea = flats[\"area_sqft\"].to_numpy()\nx = (area - area.mean()) / area.std()\ny = flats[\"price_lakh\"].to_numpy()\nz = np.mean(x * (y - y.mean()))\nfor alpha in [5, 40]:\n    hand = np.sign(z) * max(abs(z) - alpha, 0)\n    las = Lasso(alpha=alpha, tol=1e-6).fit(x.reshape(-1, 1), y).coef_[0]\n    print(f\"alpha {alpha}: hand {hand + 0.0:.2f} lasso {las + 0.0:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\n\nflats = pd.read_csv(\"flats.csv\")\narea = flats[\"area_sqft\"].to_numpy()\nx = (area - area.mean()) / area.std()\ny = flats[\"price_lakh\"].to_numpy()\nfor alpha in [5, 40]:\n    hand, las = 0.0, 0.0\n    # work out the soft threshold and fit Lasso\n    print(f\"alpha {alpha}: hand {hand:.2f} lasso {las:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Shrinking by a percent, z * (1 - alpha / 100), as if it were Ridge.",
+    "why": "Lasso subtracts alpha from the size of z and stops at 0; that is what makes weights exactly 0."
+   }
+  },
+  {
+   "id": "ml-4-3-q5",
+   "display": "4.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The Lasso path",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. For alpha in 0.1, 1, 3 and 10 (in this order) fit a Pipeline of StandardScaler() and Lasso(alpha=alpha, tol=1e-6) on all rows. Print one line per alpha: alpha <alpha>: <number of weights that are not 0> of <number of columns> kept.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,9,Lake View,91.3\n1930,3,5,Kaveri Nagar,127.2\n1410,3,3,Station Road,87.5\n910,2,13,Kaveri Nagar,54.8\n1020,2,22,Lake View,60.0\n1590,3,3,Station Road,101.6\n1500,3,23,Lake View,81.5\n1800,4,23,Lake View,113.8\n1820,3,3,Mango Garden,111.9\n730,2,24,Mango Garden,34.9\n800,1,19,Lake View,38.1\n1150,2,14,Kaveri Nagar,76.6\n840,2,20,Station Road,41.5\n660,1,9,Kaveri Nagar,44.6\n980,2,13,Kaveri Nagar,59.8\n900,1,5,Station Road,50.0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "alpha 0.1: 6 of 6 kept\nalpha 1: 5 of 6 kept\nalpha 3: 2 of 6 kept\nalpha 10: 1 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,9,Lake View,91.3\n1930,3,5,Kaveri Nagar,127.2\n1410,3,3,Station Road,87.5\n910,2,13,Kaveri Nagar,54.8\n1020,2,22,Lake View,60.0\n1590,3,3,Station Road,101.6\n1500,3,23,Lake View,81.5\n1800,4,23,Lake View,113.8\n1820,3,3,Mango Garden,111.9\n730,2,24,Mango Garden,34.9\n800,1,19,Lake View,38.1\n1150,2,14,Kaveri Nagar,76.6\n840,2,20,Station Road,41.5\n660,1,9,Kaveri Nagar,44.6\n980,2,13,Kaveri Nagar,59.8\n900,1,5,Station Road,50.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: 6 of 6 kept\nalpha 1: 4 of 6 kept\nalpha 3: 2 of 6 kept\nalpha 10: 1 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1780,3,22,Kaveri Nagar,112.9\n1750,3,5,Mango Garden,120.1\n1050,2,3,Mango Garden,63.5\n1090,2,3,Station Road,60.3\n1630,3,22,Mango Garden,99.6\n740,1,12,Kaveri Nagar,51.2\n1610,3,0,Station Road,99.4\n750,2,8,Kaveri Nagar,55.3\n970,2,11,Lake View,49.2\n1570,3,1,Lake View,102.0\n960,2,6,Station Road,65.5\n1060,2,17,Lake View,62.6\n620,1,21,Lake View,31.7\n1320,2,7,Mango Garden,73.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: 6 of 6 kept\nalpha 1: 5 of 6 kept\nalpha 3: 3 of 6 kept\nalpha 10: 2 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1160,2,23,Lake View,64.3\n1950,4,4,Kaveri Nagar,129.3\n1520,3,20,Mango Garden,80.6\n1660,3,18,Mango Garden,92.8\n1020,2,24,Lake View,55.5\n790,2,8,Station Road,42.8\n1220,2,13,Kaveri Nagar,73.9\n1990,4,2,Station Road,121.3\n1730,3,15,Mango Garden,94.0\n1240,2,11,Lake View,74.5\n860,1,24,Station Road,42.0\n1820,4,20,Mango Garden,109.1\n1170,2,15,Station Road,59.7\n1830,4,19,Kaveri Nagar,119.0\n630,1,8,Mango Garden,32.7\n560,1,5,Mango Garden,30.5\n1920,4,4,Kaveri Nagar,125.1\n1170,2,16,Station Road,66.4\n1430,3,23,Mango Garden,76.1\n960,2,6,Kaveri Nagar,56.0\n1940,3,9,Station Road,111.5\n940,2,2,Lake View,63.8\n1590,3,10,Mango Garden,91.9\n1330,3,25,Lake View,76.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: 4 of 4 kept\nalpha 1: 4 of 4 kept\nalpha 3: 3 of 4 kept\nalpha 10: 2 of 4 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1980,4,2,Station Road,118.7\n1730,3,23,Station Road,88.1\n1370,3,11,Station Road,81.6\n1780,3,15,Mango Garden,110.6\n1830,4,2,Mango Garden,118.4\n1630,3,4,Mango Garden,92.1\n1060,2,11,Station Road,62.4\n980,2,10,Mango Garden,57.1\n860,2,24,Mango Garden,48.6\n1570,3,16,Station Road,88.1\n590,1,22,Mango Garden,15.4\n1120,2,22,Station Road,53.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: 6 of 6 kept\nalpha 1: 5 of 6 kept\nalpha 3: 2 of 6 kept\nalpha 10: 1 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1740,3,23,Mango Garden,93.0\n1450,2,3,Station Road,84.2\n1970,4,17,Kaveri Nagar,126.9\n1160,2,22,Kaveri Nagar,71.8\n1890,4,22,Station Road,104.6\n690,1,20,Mango Garden,36.0\n1630,3,18,Lake View,99.9\n1120,2,0,Mango Garden,72.0\n1200,3,17,Lake View,63.3\n910,2,25,Station Road,40.4\n1200,2,14,Station Road,62.4\n1860,3,23,Kaveri Nagar,114.3\n1690,3,11,Mango Garden,92.3\n1860,3,25,Station Road,108.8\n1340,2,13,Station Road,74.4\n750,2,9,Mango Garden,44.9\n1560,3,8,Mango Garden,91.2\n580,1,16,Station Road,32.9\n1660,3,12,Kaveri Nagar,96.8\n1090,2,1,Kaveri Nagar,80.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: 6 of 6 kept\nalpha 1: 5 of 6 kept\nalpha 3: 2 of 6 kept\nalpha 10: 1 of 6 kept",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,2,5,Station Road,40.9\n1000,2,13,Mango Garden,60.0\n620,1,1,Lake View,42.7\n770,1,0,Station Road,41.9\n1640,4,18,Lake View,99.3\n1120,2,9,Kaveri Nagar,73.8\n1130,2,21,Lake View,66.4\n1060,2,18,Kaveri Nagar,66.7\n990,2,18,Mango Garden,54.0\n1680,3,22,Station Road,90.0\n1580,3,1,Station Road,96.2\n1440,3,24,Kaveri Nagar,89.2\n940,2,15,Lake View,55.9\n1530,3,20,Lake View,89.5\n1670,3,14,Lake View,101.7\n1820,4,14,Mango Garden,110.3\n1880,4,5,Lake View,123.8\n1900,4,18,Mango Garden,109.6\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "As alpha grows, more weights hit exactly 0 and the model keeps fewer features; at a big alpha only the strongest one, area, is left: alpha 0.1: 6 of 6 kept, alpha 1: 5 of 6 kept, alpha 3: 2 of 6 kept, alpha 10: 1 of 6 kept."
+    },
+    {
+     "test": 1,
+     "why": "As alpha grows, more weights hit exactly 0 and the model keeps fewer features; at a big alpha only the strongest one, area, is left: alpha 0.1: 6 of 6 kept, alpha 1: 4 of 6 kept, alpha 3: 2 of 6 kept, alpha 10: 1 of 6 kept."
+    },
+    {
+     "test": 2,
+     "why": "As alpha grows, more weights hit exactly 0 and the model keeps fewer features; at a big alpha only the strongest one, area, is left: alpha 0.1: 6 of 6 kept, alpha 1: 5 of 6 kept, alpha 3: 3 of 6 kept, alpha 10: 2 of 6 kept."
+    }
+   ],
+   "hints": {
+    "idea": "The Lasso path: walk alpha up and watch features drop out one after another.",
+    "approach": "Loop over the alphas; for each fit a fresh Pipeline and count np.sum(w != 0).",
+    "outline": "for alpha in [0.1, 1, 3, 10]: w = ...coef_; print(f\"alpha {alpha}: {int(np.sum(w != 0))} of {X.shape[1]} kept\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and one-hot encode locality.",
+     "Loop over alpha = 0.1, 1, 3, 10.",
+     "Fit StandardScaler + Lasso(alpha=alpha, tol=1e-6) and take the weights.",
+     "Print how many are not 0 out of the number of columns."
+    ],
+    "why": "The order in which features drop out says which ones matter least. It also shows why alpha must be tuned: too big and real effects are gone. O(k * iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nfor alpha in [0.1, 1, 3, 10]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=alpha, tol=1e-6))]).fit(X, y)\n    w = model.named_steps[\"lasso\"].coef_\n    print(f\"alpha {alpha}: {int(np.sum(w != 0))} of {X.shape[1]} kept\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nfor alpha in [0.1, 1, 3, 10]:\n    kept = 0\n    # fit StandardScaler + Lasso(alpha=alpha, tol=1e-6) and count the weights that are not 0\n    print(f\"alpha {alpha}: {kept} of {X.shape[1]} kept\")\n"
+   },
+   "mistake": {
+    "text": "Fitting one model and changing model.alpha without fitting again.",
+    "why": "The weights are only worked out by fit. Fit a fresh Pipeline for each alpha."
+   }
+  },
+  {
+   "id": "ml-4-3-q6",
+   "display": "4.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pick alpha on validation rows",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Split with train_test_split(X, y, test_size=0.3, random_state=0) into training and validation rows.\nFor alpha in 0.1, 0.5, 2 and 5 (in this order) fit a Pipeline of StandardScaler() and Lasso(alpha=alpha, tol=1e-6) on the training rows; print alpha <alpha>: validation MSE <mse> (2 decimals). Then print best alpha: <alpha> (lowest validation MSE) and features kept: <number of non-zero weights of that best model>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,104.0\n560,1,12,Station Road,25.8\n990,2,19,Station Road,56.2\n1210,2,8,Mango Garden,70.3\n1520,3,15,Lake View,98.9\n610,1,0,Mango Garden,43.6\n1420,3,15,Kaveri Nagar,79.5\n750,2,16,Lake View,47.7\n1870,4,3,Station Road,112.2\n1200,2,11,Station Road,60.6\n1610,3,13,Lake View,103.7\n1240,2,0,Station Road,67.1\n1480,2,8,Kaveri Nagar,88.1\n1250,2,12,Kaveri Nagar,73.3\n690,1,15,Kaveri Nagar,40.1\n1950,3,7,Mango Garden,110.4\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "alpha 0.1: validation MSE 25.90\nalpha 0.5: validation MSE 29.50\nalpha 2: validation MSE 51.12\nalpha 5: validation MSE 99.98\nbest alpha: 0.1\nfeatures kept: 5",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1750,3,15,Mango Garden,104.0\n560,1,12,Station Road,25.8\n990,2,19,Station Road,56.2\n1210,2,8,Mango Garden,70.3\n1520,3,15,Lake View,98.9\n610,1,0,Mango Garden,43.6\n1420,3,15,Kaveri Nagar,79.5\n750,2,16,Lake View,47.7\n1870,4,3,Station Road,112.2\n1200,2,11,Station Road,60.6\n1610,3,13,Lake View,103.7\n1240,2,0,Station Road,67.1\n1480,2,8,Kaveri Nagar,88.1\n1250,2,12,Kaveri Nagar,73.3\n690,1,15,Kaveri Nagar,40.1\n1950,3,7,Mango Garden,110.4\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: validation MSE 43.56\nalpha 0.5: validation MSE 49.52\nalpha 2: validation MSE 52.95\nalpha 5: validation MSE 75.04\nbest alpha: 0.1\nfeatures kept: 6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n600,1,19,Station Road,35.2\n970,2,9,Kaveri Nagar,57.7\n590,1,10,Station Road,21.2\n640,2,12,Lake View,43.7\n1270,2,8,Station Road,74.7\n1250,2,19,Lake View,67.2\n770,1,3,Kaveri Nagar,57.7\n1100,2,8,Kaveri Nagar,78.9\n910,2,20,Station Road,38.7\n1580,3,4,Mango Garden,85.2\n810,2,4,Station Road,51.2\n1780,3,3,Mango Garden,113.8\n1260,3,9,Station Road,74.4\n1340,2,17,Lake View,91.0\n1070,2,8,Kaveri Nagar,72.4\n1810,3,2,Mango Garden,120.0\n1290,2,2,Kaveri Nagar,80.4\n1870,4,25,Kaveri Nagar,119.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: validation MSE 18.70\nalpha 0.5: validation MSE 31.61\nalpha 2: validation MSE 35.14\nalpha 5: validation MSE 97.18\nbest alpha: 0.1\nfeatures kept: 6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1350,3,18,Kaveri Nagar,75.6\n1280,2,12,Station Road,70.1\n1340,2,6,Kaveri Nagar,98.8\n1540,3,7,Lake View,96.1\n1380,2,20,Mango Garden,78.9\n1840,4,18,Kaveri Nagar,117.1\n1320,3,0,Lake View,86.9\n830,2,24,Mango Garden,39.8\n1260,2,4,Lake View,87.6\n690,2,14,Lake View,38.7\n710,1,16,Lake View,46.5\n810,2,0,Lake View,59.1\n1360,3,15,Station Road,64.2\n1330,3,22,Lake View,92.5\n1870,4,17,Kaveri Nagar,120.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: validation MSE 55.10\nalpha 0.5: validation MSE 52.82\nalpha 2: validation MSE 144.52\nalpha 5: validation MSE 208.81\nbest alpha: 0.5\nfeatures kept: 6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1100,2,22,Lake View,51.4\n1000,2,8,Mango Garden,46.0\n1760,3,2,Mango Garden,101.6\n1950,4,10,Lake View,124.3\n1490,3,18,Lake View,89.3\n860,2,3,Station Road,48.5\n920,2,7,Kaveri Nagar,59.9\n1840,4,22,Lake View,108.3\n580,1,9,Mango Garden,20.1\n1380,3,4,Lake View,82.7\n910,1,0,Lake View,42.6\n1020,2,15,Kaveri Nagar,72.3\n1050,2,5,Lake View,68.5\n870,2,3,Station Road,48.8\n1440,3,8,Lake View,91.0\n1770,3,25,Kaveri Nagar,111.9\n1030,2,4,Lake View,63.9\n710,1,1,Lake View,48.9\n1940,3,20,Mango Garden,111.3\n1580,3,14,Station Road,89.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: validation MSE 33.16\nalpha 0.5: validation MSE 33.72\nalpha 2: validation MSE 29.92\nalpha 5: validation MSE 36.26\nbest alpha: 2\nfeatures kept: 3",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n870,1,21,Station Road,34.1\n790,2,15,Kaveri Nagar,44.8\n1300,2,10,Station Road,62.6\n1360,3,8,Kaveri Nagar,90.9\n1620,3,15,Mango Garden,94.5\n710,1,19,Kaveri Nagar,40.4\n1250,3,2,Kaveri Nagar,85.9\n800,2,14,Kaveri Nagar,53.2\n1930,4,15,Kaveri Nagar,127.3\n660,1,25,Lake View,34.4\n1830,3,7,Lake View,112.3\n870,1,18,Mango Garden,31.1\n1930,3,22,Mango Garden,109.0\n1670,3,10,Lake View,96.9\n1240,2,18,Mango Garden,72.3\n1310,2,21,Mango Garden,60.6\n1700,3,3,Station Road,107.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "alpha 0.1: validation MSE 6.95\nalpha 0.5: validation MSE 8.17\nalpha 2: validation MSE 29.26\nalpha 5: validation MSE 89.07\nbest alpha: 0.1\nfeatures kept: 6",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,7,Lake View,85.8\n1110,2,8,Lake View,69.5\n1600,3,23,Mango Garden,85.0\n1320,3,7,Mango Garden,80.8\n570,1,2,Mango Garden,36.4\n890,2,12,Kaveri Nagar,51.8\n1060,2,23,Station Road,51.0\n1870,3,23,Station Road,98.3\n1400,2,14,Lake View,75.8\n1130,2,5,Mango Garden,67.2\n1190,2,2,Station Road,68.0\n1320,3,10,Kaveri Nagar,90.3\n610,1,17,Lake View,37.0\n1140,2,14,Kaveri Nagar,63.9\n2000,4,4,Kaveri Nagar,135.0\n820,2,1,Station Road,47.3\n1490,2,22,Kaveri Nagar,85.7\n1120,2,20,Mango Garden,58.7\n1930,4,5,Kaveri Nagar,124.2\n1700,3,20,Mango Garden,97.7\n1950,4,9,Kaveri Nagar,124.5\n1560,3,0,Station Road,93.5\n1830,4,3,Lake View,120.3\n690,1,9,Station Road,34.1\n810,2,5,Station Road,48.8\n1810,4,11,Mango Garden,107.1\n1210,2,3,Lake View,79.5\n1660,3,6,Mango Garden,98.5\n1610,3,15,Station Road,88.9\n940,2,14,Station Road,51.8\n1680,3,21,Kaveri Nagar,103.3\n1670,3,16,Kaveri Nagar,103.7\n1240,3,21,Lake View,75.8\n980,2,12,Lake View,58.2\n1730,4,12,Station Road,104.3\n720,1,22,Lake View,37.9\n1150,2,20,Mango Garden,65.3\n1590,3,8,Station Road,96.1\n960,2,21,Station Road,51.9\n1460,3,2,Mango Garden,91.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The validation rows pick the alpha; the winner's kept count says how short a feature list the data supports: best alpha: 0.1, features kept: 5."
+    },
+    {
+     "test": 1,
+     "why": "The validation rows pick the alpha; the winner's kept count says how short a feature list the data supports: best alpha: 0.1, features kept: 6."
+    },
+    {
+     "test": 2,
+     "why": "The validation rows pick the alpha; the winner's kept count says how short a feature list the data supports: best alpha: 0.1, features kept: 6."
+    }
+   ],
+   "hints": {
+    "idea": "Choose alpha on rows the model did not learn from, then read how many features that model keeps.",
+    "approach": "Keep the best alpha and its fitted model while looping, so you can count its non-zero weights at the end.",
+    "outline": "for alpha in [...]: model = ...fit(X_train, y_train); mse = ...; if better: best, best_mse, best_model = alpha, mse, model. Then count np.sum(best_model.named_steps[\"lasso\"].coef_ != 0)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, one-hot encode locality, split with random_state=0.",
+     "For each alpha fit StandardScaler + Lasso on the training rows.",
+     "Work out and print the validation MSE.",
+     "Keep the best alpha and its model.",
+     "Print the best alpha and how many weights it keeps."
+    ],
+    "why": "In Lasso, alpha chooses both how much to shrink and how many features to keep, so it is tuned on validation rows like every other setting. O(k * iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0)\nbest, best_mse, best_model = None, None, None\nfor alpha in [0.1, 0.5, 2, 5]:\n    model = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=alpha, tol=1e-6))]).fit(X_train, y_train)\n    mse = np.mean((model.predict(X_val) - y_val) ** 2)\n    print(f\"alpha {alpha}: validation MSE {mse:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse, best_model = alpha, mse, model\nprint(\"best alpha:\", best)\nprint(\"features kept:\", int(np.sum(best_model.named_steps[\"lasso\"].coef_ != 0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_val, y_train, y_val = train_test_split(X, y, test_size=0.3, random_state=0)\n# fit one Lasso per alpha on the training rows, score on the validation rows, report the best\n"
+   },
+   "mistake": {
+    "text": "Counting the kept features of the last model fitted instead of the best one.",
+    "why": "The loop ends on alpha 5. Keep a reference to the best model while you loop."
+   }
+  },
+  {
+   "id": "ml-4-3-q7",
+   "display": "4.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Lasso and Ridge side by side",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Fit two Pipelines on all rows, each StandardScaler() then Ridge(alpha=10) or Lasso(alpha=2, tol=1e-6).\nPrint ridge zero weights: <count of weights exactly 0>, lasso zero weights: <count>, then lasso dropped: <the names of the columns whose Lasso weight is 0, in X's column order, joined by \", \"> (or none if it dropped nothing).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,55.9\n1990,4,8,Station Road,122.0\n1300,2,17,Kaveri Nagar,78.1\n1580,3,22,Mango Garden,85.2\n670,1,22,Mango Garden,33.7\n650,1,11,Kaveri Nagar,44.1\n1630,3,24,Kaveri Nagar,98.9\n990,2,13,Lake View,58.8\n1450,2,3,Mango Garden,85.2\n1870,4,0,Lake View,127.4\n1230,2,14,Kaveri Nagar,76.0\n750,2,24,Lake View,41.5\n760,1,8,Mango Garden,42.1\n920,2,2,Station Road,51.3\n1440,3,8,Station Road,79.3\n1100,2,17,Mango Garden,58.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "ridge zero weights: 0\nlasso zero weights: 3\nlasso dropped: bedrooms, locality_Lake View, locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n820,1,8,Kaveri Nagar,55.9\n1990,4,8,Station Road,122.0\n1300,2,17,Kaveri Nagar,78.1\n1580,3,22,Mango Garden,85.2\n670,1,22,Mango Garden,33.7\n650,1,11,Kaveri Nagar,44.1\n1630,3,24,Kaveri Nagar,98.9\n990,2,13,Lake View,58.8\n1450,2,3,Mango Garden,85.2\n1870,4,0,Lake View,127.4\n1230,2,14,Kaveri Nagar,76.0\n750,2,24,Lake View,41.5\n760,1,8,Mango Garden,42.1\n920,2,2,Station Road,51.3\n1440,3,8,Station Road,79.3\n1100,2,17,Mango Garden,58.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge zero weights: 0\nlasso zero weights: 3\nlasso dropped: age_years, locality_Lake View, locality_Mango Garden",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n700,1,5,Mango Garden,35.2\n1400,3,12,Kaveri Nagar,83.8\n650,1,1,Mango Garden,38.8\n910,2,20,Mango Garden,50.5\n1400,3,15,Lake View,80.8\n790,2,19,Lake View,52.6\n1510,3,7,Kaveri Nagar,99.2\n1570,3,17,Mango Garden,87.4\n1490,3,10,Mango Garden,90.0\n610,1,12,Station Road,27.3\n1750,3,11,Lake View,108.9\n1700,3,1,Mango Garden,102.6\n1610,3,21,Mango Garden,87.0\n620,1,13,Station Road,26.6\n1420,3,13,Lake View,86.9\n1160,3,13,Kaveri Nagar,75.6\n1490,3,13,Mango Garden,88.4\n1450,3,6,Station Road,82.4\n1610,3,10,Station Road,92.2\n1750,4,13,Lake View,107.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge zero weights: 0\nlasso zero weights: 1\nlasso dropped: locality_Mango Garden",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1480,3,16,Kaveri Nagar,92.5\n860,1,14,Station Road,56.0\n1670,3,21,Mango Garden,84.7\n1860,3,7,Station Road,111.0\n1190,2,9,Kaveri Nagar,75.2\n910,2,17,Station Road,47.9\n1040,2,1,Station Road,64.8\n630,1,16,Kaveri Nagar,45.0\n1420,2,1,Station Road,62.7\n670,1,23,Mango Garden,35.7\n1610,3,2,Mango Garden,105.0\n1430,2,22,Mango Garden,72.7\n1400,3,17,Lake View,86.2\n1950,3,4,Lake View,118.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge zero weights: 0\nlasso zero weights: 3\nlasso dropped: age_years, locality_Lake View, locality_Mango Garden",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1880,4,11,Lake View,116.3\n1330,2,22,Kaveri Nagar,82.5\n1130,2,10,Station Road,55.5\n960,2,20,Lake View,58.7\n630,1,1,Mango Garden,36.7\n1640,3,5,Station Road,96.0\n1080,2,20,Kaveri Nagar,63.3\n1740,3,17,Mango Garden,98.9\n1480,3,9,Kaveri Nagar,92.9\n1970,4,19,Kaveri Nagar,114.4\n1850,4,14,Station Road,104.7\n1160,3,2,Station Road,70.2\n1180,3,24,Lake View,73.3\n620,1,12,Lake View,33.1\n1400,3,6,Mango Garden,88.5\n1540,3,6,Station Road,89.0\n1210,3,4,Mango Garden,78.5\n710,2,4,Kaveri Nagar,45.1\n1300,3,19,Station Road,70.3\n1930,4,18,Lake View,121.6\n570,1,7,Kaveri Nagar,37.5\n930,2,10,Mango Garden,53.6\n1020,2,6,Lake View,70.2\n1270,3,24,Station Road,61.8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge zero weights: 0\nlasso zero weights: 1\nlasso dropped: locality_Lake View",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1370,2,8,Kaveri Nagar,87.8\n1340,2,23,Mango Garden,71.2\n1090,2,13,Mango Garden,62.5\n1520,3,0,Kaveri Nagar,104.0\n1120,2,25,Mango Garden,55.7\n1630,4,25,Lake View,96.3\n1930,4,23,Kaveri Nagar,116.7\n1990,4,12,Lake View,127.7\n1980,4,4,Mango Garden,126.6\n1440,3,11,Mango Garden,84.7\n1720,3,17,Station Road,93.2\n570,1,13,Lake View,32.8\n1230,3,20,Mango Garden,69.9\n1480,3,2,Mango Garden,93.6\n1940,4,4,Lake View,128.9\n1410,3,20,Station Road,76.4\n1240,2,0,Mango Garden,74.5\n1570,3,15,Mango Garden,90.1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "ridge zero weights: 0\nlasso zero weights: 1\nlasso dropped: locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,10,Station Road,58.8\n1370,3,8,Mango Garden,81.8\n1650,3,1,Mango Garden,97.4\n1740,4,11,Mango Garden,112.0\n1760,3,15,Station Road,100.0\n1680,3,4,Station Road,105.9\n1530,3,20,Mango Garden,85.8\n960,2,20,Station Road,51.3\n1590,3,24,Station Road,82.3\n1540,3,10,Station Road,88.9\n1280,2,2,Station Road,77.4\n1310,2,4,Mango Garden,74.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ridge shrinks every weight but never to exactly 0; Lasso's absolute-value penalty zeroes the weak ones: ridge zero weights: 0, lasso zero weights: 3, lasso dropped: bedrooms, locality_Lake View, locality_Station Road."
+    },
+    {
+     "test": 1,
+     "why": "Ridge shrinks every weight but never to exactly 0; Lasso's absolute-value penalty zeroes the weak ones: ridge zero weights: 0, lasso zero weights: 3, lasso dropped: age_years, locality_Lake View, locality_Mango Garden."
+    },
+    {
+     "test": 2,
+     "why": "Ridge shrinks every weight but never to exactly 0; Lasso's absolute-value penalty zeroes the weak ones: ridge zero weights: 0, lasso zero weights: 1, lasso dropped: locality_Mango Garden."
+    }
+   ],
+   "hints": {
+    "idea": "Squared penalty (Ridge): shrinks, never zero. Absolute penalty (Lasso): shrinks and zeroes.",
+    "approach": "A function weights(model) returns the last step's coef_. Count == 0 for both; collect the names where the Lasso weight is 0.",
+    "outline": "dropped = [c for c, w in zip(X.columns, las) if w == 0]; print(\"lasso dropped:\", \", \".join(dropped) if dropped else \"none\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and one-hot encode locality.",
+     "Fit StandardScaler + Ridge(alpha=10) and StandardScaler + Lasso(alpha=2, tol=1e-6).",
+     "Count the exact zeros in each set of weights.",
+     "List the columns Lasso dropped, or none."
+    ],
+    "why": "The difference between the two penalties shows in one line: Ridge keeps everything a little, Lasso keeps fewer things. Pick Lasso when you want a short list. O(n * p ** 2)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso, Ridge\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\n\n\ndef weights(model):\n    return Pipeline([(\"scale\", StandardScaler()), (\"m\", model)]).fit(X, y).named_steps[\"m\"].coef_\n\n\nrid = weights(Ridge(alpha=10))\nlas = weights(Lasso(alpha=2, tol=1e-6))\nprint(\"ridge zero weights:\", int(np.sum(rid == 0)))\nprint(\"lasso zero weights:\", int(np.sum(las == 0)))\ndropped = [c for c, w in zip(X.columns, las) if w == 0]\nprint(\"lasso dropped:\", \", \".join(dropped) if dropped else \"none\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso, Ridge\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\n# fit Ridge(alpha=10) and Lasso(alpha=2, tol=1e-6) after scaling, count zeros, list what Lasso dropped\n"
+   },
+   "mistake": {
+    "text": "Expecting Ridge with a big alpha to drop features too.",
+    "why": "Ridge's weights get small but stay non-zero. Only the absolute-value penalty makes exact zeros."
+   }
+  },
+  {
+   "id": "ml-4-3-q8",
+   "display": "4.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Two copies of the area",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Make X with two near-copies of the area: area_sqft, and area_sqm = (area_sqft * 0.0929).round() (square metres, rounded to whole numbers); y = price_lakh.\nFit two Pipelines on all rows, each StandardScaler() then Lasso(alpha=1, tol=1e-6) or Ridge(alpha=1). Print lasso: <w_sqft> <w_sqm> and ridge: <w_sqft> <w_sqm>, the weights with exactly 2 decimals, then lasso kept: <the name of the column Lasso kept>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n920,2,0,Kaveri Nagar,69.0\n1070,2,16,Lake View,65.9\n960,2,18,Kaveri Nagar,59.3\n1760,3,5,Lake View,109.3\n1150,2,2,Mango Garden,65.9\n770,2,11,Station Road,45.6\n690,1,15,Kaveri Nagar,46.8\n1140,3,9,Lake View,71.2\n1970,4,21,Mango Garden,111.0\n1540,3,11,Lake View,91.4\n550,1,23,Lake View,30.3\n850,2,14,Mango Garden,53.2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lasso: 22.32 0.00\nridge: 11.25 11.13\nlasso kept: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n920,2,0,Kaveri Nagar,69.0\n1070,2,16,Lake View,65.9\n960,2,18,Kaveri Nagar,59.3\n1760,3,5,Lake View,109.3\n1150,2,2,Mango Garden,65.9\n770,2,11,Station Road,45.6\n690,1,15,Kaveri Nagar,46.8\n1140,3,9,Lake View,71.2\n1970,4,21,Mango Garden,111.0\n1540,3,11,Lake View,91.4\n550,1,23,Lake View,30.3\n850,2,14,Mango Garden,53.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 0.00 20.66\nridge: 10.27 10.52\nlasso kept: area_sqm",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n950,2,13,Lake View,58.3\n1940,4,17,Station Road,117.3\n740,2,4,Kaveri Nagar,53.9\n1060,2,24,Lake View,62.7\n690,1,16,Station Road,32.0\n970,2,6,Kaveri Nagar,70.4\n1190,2,4,Lake View,80.5\n1080,2,14,Lake View,62.9\n740,2,8,Mango Garden,43.7\n740,2,12,Lake View,46.0\n570,1,9,Lake View,32.6\n790,1,1,Mango Garden,47.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 21.55 0.00\nridge: 10.94 10.52\nlasso kept: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n620,1,21,Kaveri Nagar,35.0\n920,2,13,Lake View,56.4\n970,2,0,Lake View,70.3\n1330,3,18,Mango Garden,70.9\n1910,3,15,Kaveri Nagar,116.5\n1360,3,1,Station Road,86.5\n850,2,3,Mango Garden,46.6\n1000,2,11,Kaveri Nagar,67.0\n1740,3,17,Station Road,92.0\n760,2,17,Lake View,44.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 25.19 0.00\nridge: 12.71 12.57\nlasso kept: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,1,3,Kaveri Nagar,53.5\n1510,3,13,Station Road,88.5\n1660,3,14,Kaveri Nagar,106.8\n1740,3,5,Kaveri Nagar,115.9\n940,2,2,Lake View,61.5\n1870,4,22,Lake View,109.8\n1490,3,6,Mango Garden,83.9\n1000,2,18,Mango Garden,51.8\n560,1,7,Station Road,32.1\n1270,3,6,Kaveri Nagar,86.4\n820,1,7,Mango Garden,50.2\n1050,2,25,Mango Garden,48.7\n1990,4,20,Mango Garden,107.3\n1750,4,24,Lake View,105.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 23.34 0.00\nridge: 11.93 11.67\nlasso kept: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,6,Mango Garden,99.5\n1900,3,8,Station Road,113.7\n1190,2,23,Lake View,62.2\n900,2,8,Kaveri Nagar,61.7\n1620,3,25,Kaveri Nagar,103.0\n900,2,10,Mango Garden,56.6\n770,1,4,Station Road,36.2\n1500,3,18,Mango Garden,80.8\n1930,4,6,Mango Garden,118.0\n1150,3,6,Kaveri Nagar,80.6\n1220,2,16,Kaveri Nagar,76.9\n1560,3,5,Station Road,88.2\n1450,3,20,Station Road,80.0\n1710,3,20,Kaveri Nagar,105.4\n880,2,22,Station Road,40.9\n620,1,6,Kaveri Nagar,40.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lasso: 22.82 0.00\nridge: 11.44 11.34\nlasso kept: area_sqft",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,4,11,Mango Garden,109.6\n1260,2,0,Mango Garden,81.1\n1200,2,2,Station Road,71.4\n1020,2,1,Lake View,62.2\n1270,2,9,Kaveri Nagar,81.6\n710,2,21,Mango Garden,36.5\n1350,2,2,Lake View,91.4\n1140,2,13,Mango Garden,63.3\n650,1,15,Lake View,35.4\n1100,2,18,Kaveri Nagar,71.9\n1810,3,0,Mango Garden,114.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With two near-copies, Lasso pays less by keeping one and dropping the other; Ridge pays less by sharing the effect evenly: lasso: 22.32 0.00, ridge: 11.25 11.13, lasso kept: area_sqft."
+    },
+    {
+     "test": 1,
+     "why": "With two near-copies, Lasso pays less by keeping one and dropping the other; Ridge pays less by sharing the effect evenly: lasso: 0.00 20.66, ridge: 10.27 10.52, lasso kept: area_sqm."
+    },
+    {
+     "test": 2,
+     "why": "With two near-copies, Lasso pays less by keeping one and dropping the other; Ridge pays less by sharing the effect evenly: lasso: 21.55 0.00, ridge: 10.94 10.52, lasso kept: area_sqft."
+    }
+   ],
+   "hints": {
+    "idea": "Two columns that carry the same information: an absolute-value penalty prefers one big weight, a squared penalty prefers two half-size ones.",
+    "approach": "A function weights(model) for the Pipeline; then find the name where the Lasso weight is not 0.",
+    "outline": "las = weights(Lasso(alpha=1, tol=1e-6)); rid = weights(Ridge(alpha=1)); kept = [c for c, w in zip(X.columns, las) if w != 0]; print(\"lasso kept:\", kept[0])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and make X with area_sqft and area_sqm.",
+     "Fit StandardScaler + Lasso(alpha=1, tol=1e-6) and take its two weights.",
+     "Fit StandardScaler + Ridge(alpha=1) and take its two weights.",
+     "Print both pairs (add + 0.0 so a zero prints as 0.00) and the name Lasso kept."
+    ],
+    "why": "Near-copy features (3.6) are common: area in two units, income monthly and yearly. Lasso keeps one of them, almost at random; Ridge keeps both. So a Lasso zero does not prove a feature is useless. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso, Ridge\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.DataFrame({\n    \"area_sqft\": flats[\"area_sqft\"],\n    \"area_sqm\": (flats[\"area_sqft\"] * 0.0929).round(),\n})\ny = flats[\"price_lakh\"]\n\n\ndef weights(model):\n    return Pipeline([(\"scale\", StandardScaler()), (\"m\", model)]).fit(X, y).named_steps[\"m\"].coef_\n\n\nlas = weights(Lasso(alpha=1, tol=1e-6))\nrid = weights(Ridge(alpha=1))\nprint(f\"lasso: {las[0] + 0.0:.2f} {las[1] + 0.0:.2f}\")\nprint(f\"ridge: {rid[0]:.2f} {rid[1]:.2f}\")\nkept = [c for c, w in zip(X.columns, las) if w != 0]\nprint(\"lasso kept:\", kept[0])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso, Ridge\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.DataFrame({\n    \"area_sqft\": flats[\"area_sqft\"],\n    \"area_sqm\": (flats[\"area_sqft\"] * 0.0929).round(),\n})\ny = flats[\"price_lakh\"]\n# fit Lasso(alpha=1, tol=1e-6) and Ridge(alpha=1) after scaling, print both pairs of weights and the column Lasso kept\n"
+   },
+   "mistake": {
+    "text": "Reading Lasso's zero for area_sqm as \"square metres do not matter\".",
+    "why": "It matters exactly as much as area_sqft; Lasso just needed only one of the two copies."
+   }
+  },
+  {
+   "id": "ml-4-3-q9",
+   "display": "4.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Lasso as a feature picker",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. X is every column except price_lakh, with locality one-hot encoded by pd.get_dummies(..., columns=[\"locality\"], dtype=int, drop_first=True) (2.4); y = price_lakh. Split with train_test_split(X, y, test_size=0.3, random_state=0).\nFit a Pipeline of StandardScaler() and Lasso(alpha=2, tol=1e-6) on the training rows. Its kept columns are those with a weight that is not 0. Then fit LinearRegression() on the training rows using only the kept columns.\nPrint kept: <kept column names joined by \", \">, then three test MSEs with exactly 2 decimals: all features: <LinearRegression on every column>, lasso: <the Lasso Pipeline>, kept only: <LinearRegression on the kept columns>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1660,3,22,Kaveri Nagar,96.1\n1580,3,23,Mango Garden,86.0\n1670,4,0,Kaveri Nagar,105.0\n790,2,15,Lake View,45.6\n1920,4,16,Station Road,111.5\n730,2,9,Mango Garden,41.0\n980,2,17,Lake View,50.6\n1760,4,21,Kaveri Nagar,111.6\n1740,3,22,Lake View,107.5\n1720,4,10,Station Road,98.6\n1970,4,12,Station Road,113.6\n1000,2,5,Kaveri Nagar,75.7\n1410,3,0,Lake View,102.3\n610,2,13,Lake View,37.6\n1640,3,4,Mango Garden,90.8\n1750,4,2,Station Road,102.3\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "kept: area_sqft, age_years, locality_Mango Garden\nall features: 43.85\nlasso: 89.37\nkept only: 72.13",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1660,3,22,Kaveri Nagar,96.1\n1580,3,23,Mango Garden,86.0\n1670,4,0,Kaveri Nagar,105.0\n790,2,15,Lake View,45.6\n1920,4,16,Station Road,111.5\n730,2,9,Mango Garden,41.0\n980,2,17,Lake View,50.6\n1760,4,21,Kaveri Nagar,111.6\n1740,3,22,Lake View,107.5\n1720,4,10,Station Road,98.6\n1970,4,12,Station Road,113.6\n1000,2,5,Kaveri Nagar,75.7\n1410,3,0,Lake View,102.3\n610,2,13,Lake View,37.6\n1640,3,4,Mango Garden,90.8\n1750,4,2,Station Road,102.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: area_sqft, bedrooms, age_years\nall features: 46.51\nlasso: 41.18\nkept only: 68.61",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n580,1,6,Station Road,34.1\n1930,4,22,Mango Garden,114.3\n900,2,3,Mango Garden,60.0\n970,2,5,Mango Garden,65.6\n960,2,23,Mango Garden,40.1\n1050,2,0,Station Road,61.6\n1930,4,20,Lake View,122.3\n910,2,19,Kaveri Nagar,56.5\n1130,2,16,Kaveri Nagar,74.3\n1760,3,11,Station Road,94.9\n620,1,14,Mango Garden,32.4\n1620,3,5,Station Road,103.5\n1640,3,4,Mango Garden,106.2\n1730,3,12,Mango Garden,101.0\n590,1,12,Mango Garden,26.5\n1950,4,10,Kaveri Nagar,121.1\n1120,2,19,Station Road,59.1\n1040,2,1,Mango Garden,62.4\n1390,2,4,Kaveri Nagar,83.9\n1140,2,22,Mango Garden,62.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: area_sqft, age_years, locality_Station Road\nall features: 69.13\nlasso: 47.39\nkept only: 67.53",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,8,Mango Garden,99.3\n980,2,7,Kaveri Nagar,63.9\n1600,3,21,Kaveri Nagar,91.8\n1270,3,20,Mango Garden,82.1\n830,2,4,Lake View,51.7\n1420,3,17,Kaveri Nagar,87.4\n1900,4,25,Lake View,112.1\n890,2,24,Mango Garden,54.6\n1540,3,8,Mango Garden,87.8\n600,1,10,Station Road,23.9\n1000,2,5,Kaveri Nagar,77.0\n1840,3,13,Station Road,101.5\n1050,2,2,Lake View,72.8\n1210,3,5,Mango Garden,82.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: area_sqft, age_years, locality_Station Road\nall features: 34.99\nlasso: 56.59\nkept only: 44.66",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n840,2,22,Kaveri Nagar,50.6\n1770,3,11,Kaveri Nagar,116.3\n1340,3,9,Mango Garden,71.9\n1450,3,25,Mango Garden,79.7\n1730,3,23,Mango Garden,98.2\n1700,3,0,Lake View,103.9\n1300,2,10,Lake View,74.4\n1270,3,21,Lake View,90.1\n970,1,11,Lake View,60.6\n1340,3,24,Station Road,59.4\n1420,3,0,Lake View,101.1\n980,2,9,Kaveri Nagar,65.2\n1440,3,10,Mango Garden,88.8\n750,1,23,Station Road,40.8\n740,2,16,Kaveri Nagar,39.6\n2000,4,9,Mango Garden,121.5\n1970,4,8,Mango Garden,133.2\n1620,3,11,Lake View,104.4\n1400,2,17,Station Road,79.3\n860,1,2,Mango Garden,57.0\n900,1,2,Station Road,42.4\n600,1,21,Lake View,33.7\n1120,2,21,Kaveri Nagar,71.4\n1630,3,8,Kaveri Nagar,104.0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: area_sqft, bedrooms, locality_Lake View\nall features: 197.61\nlasso: 134.21\nkept only: 118.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,1,10,Kaveri Nagar,47.8\n1670,3,7,Station Road,82.9\n1600,3,21,Mango Garden,100.2\n1240,2,22,Lake View,84.9\n1200,2,9,Kaveri Nagar,70.7\n1290,3,18,Kaveri Nagar,83.2\n860,1,15,Mango Garden,48.1\n1850,4,5,Lake View,117.8\n1030,2,0,Kaveri Nagar,79.2\n1980,4,8,Lake View,131.4\n760,1,8,Station Road,43.5\n1600,3,15,Mango Garden,86.8\n980,2,5,Kaveri Nagar,64.3\n1150,2,15,Lake View,67.4\n1050,2,16,Station Road,48.3\n750,1,10,Kaveri Nagar,53.0\n1290,2,15,Mango Garden,62.3\n1480,3,11,Mango Garden,101.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: area_sqft, bedrooms, age_years, locality_Station Road\nall features: 11.37\nlasso: 24.64\nkept only: 22.06",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1430,3,14,Kaveri Nagar,95.3\n870,2,1,Station Road,53.1\n1630,3,22,Station Road,87.4\n560,1,18,Lake View,29.2\n1440,3,7,Kaveri Nagar,100.6\n1150,2,10,Kaveri Nagar,73.0\n610,1,12,Kaveri Nagar,43.4\n1130,3,25,Kaveri Nagar,75.2\n1280,3,19,Kaveri Nagar,74.6\n1810,3,14,Kaveri Nagar,107.1\n1610,3,0,Station Road,100.3\n950,2,17,Lake View,56.7\n1420,2,24,Kaveri Nagar,78.7\n1690,3,21,Kaveri Nagar,106.3\n860,2,20,Kaveri Nagar,50.6\n590,1,4,Kaveri Nagar,35.6\n920,2,3,Kaveri Nagar,67.0\n1470,3,5,Mango Garden,93.3\n1890,4,14,Lake View,115.4\n1170,2,2,Lake View,85.2\n1330,3,4,Kaveri Nagar,97.5\n1020,2,24,Station Road,44.4\n1250,2,4,Kaveri Nagar,91.2\n660,1,13,Lake View,37.6\n1490,3,19,Station Road,76.3\n1250,2,3,Station Road,74.3\n1570,3,23,Lake View,87.3\n1590,3,0,Kaveri Nagar,111.3\n1450,2,1,Mango Garden,89.5\n1550,3,15,Mango Garden,85.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lasso chooses the short list on the training rows; refitting plain regression on it removes the shrinkage from the kept weights: kept: area_sqft, age_years, locality_Mango Garden, all features: 43.85, lasso: 89.37, kept only: 72.13."
+    },
+    {
+     "test": 1,
+     "why": "Lasso chooses the short list on the training rows; refitting plain regression on it removes the shrinkage from the kept weights: kept: area_sqft, bedrooms, age_years, all features: 46.51, lasso: 41.18, kept only: 68.61."
+    },
+    {
+     "test": 2,
+     "why": "Lasso chooses the short list on the training rows; refitting plain regression on it removes the shrinkage from the kept weights: kept: area_sqft, age_years, locality_Station Road, all features: 69.13, lasso: 47.39, kept only: 67.53."
+    }
+   ],
+   "hints": {
+    "idea": "Lasso can be used only to choose features; a plain model is then fitted on the short list without any shrinkage.",
+    "approach": "kept = [c for c, w in zip(X.columns, coef) if w != 0]; LinearRegression().fit(X_train[kept], y_train).",
+    "outline": "Fit three models, work out np.mean((pred - y_test) ** 2) for each, print the kept list then the three MSEs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv, one-hot encode locality, split with random_state=0.",
+     "Fit StandardScaler + Lasso(alpha=2, tol=1e-6) on the training rows and list the kept columns.",
+     "Fit LinearRegression on all columns and on the kept columns only.",
+     "Work out the three test MSEs.",
+     "Print the kept list and the three MSEs."
+    ],
+    "why": "Lasso then refit is a common recipe: Lasso picks, plain regression estimates. Choosing on training rows only keeps the test rows honest. O(n * p ** 2)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso, LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\nlasso = Pipeline([(\"scale\", StandardScaler()), (\"lasso\", Lasso(alpha=2, tol=1e-6))]).fit(X_train, y_train)\nkept = [c for c, w in zip(X.columns, lasso.named_steps[\"lasso\"].coef_) if w != 0]\nall_lin = LinearRegression().fit(X_train, y_train)\nkept_lin = LinearRegression().fit(X_train[kept], y_train)\n\n\ndef mse(pred):\n    return np.mean((pred - y_test) ** 2)\n\n\nprint(\"kept:\", \", \".join(kept))\nprint(f\"all features: {mse(all_lin.predict(X_test)):.2f}\")\nprint(f\"lasso: {mse(lasso.predict(X_test)):.2f}\")\nprint(f\"kept only: {mse(kept_lin.predict(X_test[kept])):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso, LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = pd.get_dummies(flats.drop(columns=\"price_lakh\"), columns=[\"locality\"], dtype=int, drop_first=True)\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n# fit Lasso to choose columns, refit LinearRegression on them, compare three test MSEs\n"
+   },
+   "mistake": {
+    "text": "Choosing the kept columns with Lasso fitted on all rows.",
+    "why": "Then the test rows helped choose the features (leakage, 2.7). Fit the picker on the training rows only."
+   }
+  },
+  {
+   "id": "ml-4-3-q10",
+   "display": "4.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Lasso on power features",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Use X = flats[[\"area_sqft\", \"age_years\"]] and y = price_lakh; split with train_test_split(X, y, test_size=0.3, random_state=0).\nFit two Pipelines on the training rows, each PolynomialFeatures(degree=3, include_bias=False) (named \"poly\"), StandardScaler(), then LinearRegression() or Lasso(alpha=0.5, max_iter=100000, tol=1e-6) (named \"model\"). The power columns' names come from named_steps[\"poly\"].get_feature_names_out().\nPrint kept: <the power columns with a non-zero Lasso weight, joined by \", \">, then plain test MSE: <mse> and lasso test MSE: <mse> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,14,Station Road,39.4\n830,1,13,Lake View,36.9\n1440,3,12,Mango Garden,72.0\n1390,3,12,Lake View,70.1\n1980,4,1,Lake View,133.5\n870,2,21,Station Road,28.7\n1550,3,18,Station Road,79.5\n1740,3,5,Mango Garden,95.6\n1870,4,8,Mango Garden,116.3\n710,1,20,Kaveri Nagar,32.1\n580,1,5,Mango Garden,30.5\n1180,3,24,Kaveri Nagar,50.0\n1160,2,18,Kaveri Nagar,58.5\n1610,3,1,Lake View,92.6\n1290,2,10,Kaveri Nagar,57.4\n830,1,17,Kaveri Nagar,37.9\n1610,3,14,Mango Garden,92.4\n1530,3,25,Mango Garden,78.5\n1010,2,9,Mango Garden,47.0\n1510,3,9,Kaveri Nagar,86.5\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "kept: area_sqft^2, area_sqft^3, age_years^3\nplain test MSE: 27354.62\nlasso test MSE: 12.39",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,14,Station Road,39.4\n830,1,13,Lake View,36.9\n1440,3,12,Mango Garden,72.0\n1390,3,12,Lake View,70.1\n1980,4,1,Lake View,133.5\n870,2,21,Station Road,28.7\n1550,3,18,Station Road,79.5\n1740,3,5,Mango Garden,95.6\n1870,4,8,Mango Garden,116.3\n710,1,20,Kaveri Nagar,32.1\n580,1,5,Mango Garden,30.5\n1180,3,24,Kaveri Nagar,50.0\n1160,2,18,Kaveri Nagar,58.5\n1610,3,1,Lake View,92.6\n1290,2,10,Kaveri Nagar,57.4\n830,1,17,Kaveri Nagar,37.9\n1610,3,14,Mango Garden,92.4\n1530,3,25,Mango Garden,78.5\n1010,2,9,Mango Garden,47.0\n1510,3,9,Kaveri Nagar,86.5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: age_years, area_sqft^2, area_sqft^3, area_sqft^2 age_years\nplain test MSE: 28.04\nlasso test MSE: 33.92",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,24,Kaveri Nagar,29.2\n1160,2,8,Mango Garden,53.7\n1720,3,21,Mango Garden,96.8\n1550,3,0,Station Road,88.6\n610,1,25,Mango Garden,26.7\n1050,2,22,Kaveri Nagar,45.1\n1860,3,21,Station Road,109.4\n570,1,25,Lake View,28.1\n1970,4,3,Kaveri Nagar,124.3\n1870,3,8,Station Road,115.2\n1770,3,17,Lake View,96.1\n840,1,11,Mango Garden,29.8\n1840,4,10,Station Road,107.8\n1320,3,13,Station Road,59.6\n1090,2,12,Kaveri Nagar,47.9\n1310,2,25,Station Road,58.7\n1290,2,3,Lake View,69.3\n1800,4,25,Lake View,103.1\n1040,2,21,Lake View,44.9\n720,1,4,Lake View,42.0\n1220,2,13,Kaveri Nagar,59.5\n1220,2,9,Lake View,57.9\n1160,2,10,Station Road,51.5\n1880,3,15,Station Road,106.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: area_sqft^3\nplain test MSE: 454.70\nlasso test MSE: 104.91",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1420,3,12,Mango Garden,74.6\n1330,2,11,Station Road,60.9\n1640,3,13,Mango Garden,82.7\n1200,2,16,Mango Garden,50.7\n1190,2,7,Lake View,53.6\n1870,4,2,Kaveri Nagar,120.1\n1370,3,4,Lake View,77.4\n1070,2,20,Kaveri Nagar,54.8\n1820,3,8,Station Road,102.9\n780,2,14,Kaveri Nagar,43.8\n570,1,15,Station Road,21.6\n1020,2,16,Station Road,50.9\n1270,2,8,Mango Garden,58.8\n1320,2,24,Lake View,64.8\n580,1,4,Lake View,27.5\n1820,4,1,Mango Garden,104.0\n1710,3,9,Kaveri Nagar,103.6\n1620,3,8,Mango Garden,89.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: age_years, area_sqft^2, area_sqft^3\nplain test MSE: 20.79\nlasso test MSE: 11.08",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n610,1,15,Station Road,26.7\n670,1,8,Kaveri Nagar,38.1\n1440,3,23,Kaveri Nagar,70.0\n1900,4,19,Lake View,113.0\n1870,4,1,Kaveri Nagar,118.1\n1670,3,25,Station Road,81.2\n1860,3,9,Mango Garden,112.5\n1430,3,7,Mango Garden,70.8\n1160,2,2,Station Road,48.9\n630,1,12,Station Road,30.7\n1620,3,24,Mango Garden,86.6\n1420,3,16,Kaveri Nagar,66.5\n1160,2,9,Kaveri Nagar,57.0\n1660,3,16,Station Road,87.8\n1270,2,9,Kaveri Nagar,61.6\n630,1,4,Kaveri Nagar,40.4\n1190,2,16,Kaveri Nagar,53.2\n1330,3,13,Station Road,62.3\n1660,3,10,Mango Garden,95.3\n1810,3,11,Kaveri Nagar,109.8\n1660,3,20,Mango Garden,86.4\n1720,3,7,Lake View,96.9\n1620,3,7,Kaveri Nagar,92.0\n1850,3,3,Kaveri Nagar,119.9\n570,1,21,Lake View,27.2\n1300,3,5,Mango Garden,61.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: area_sqft, age_years, area_sqft^2, area_sqft age_years^2\nplain test MSE: 166.42\nlasso test MSE: 46.24",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,23,Kaveri Nagar,90.2\n860,1,1,Lake View,57.2\n1820,4,25,Mango Garden,98.5\n1250,3,25,Lake View,77.4\n1830,4,10,Kaveri Nagar,124.3\n1910,4,9,Lake View,122.7\n1890,3,25,Kaveri Nagar,112.4\n1400,3,5,Lake View,89.8\n1140,2,1,Kaveri Nagar,75.5\n930,2,13,Mango Garden,51.9\n1030,2,19,Station Road,58.0\n1560,3,7,Kaveri Nagar,108.6\n1490,3,9,Station Road,81.6\n1820,3,17,Mango Garden,101.8\n880,1,18,Lake View,46.1\n740,1,5,Lake View,53.6\n960,2,25,Kaveri Nagar,57.9\n1410,3,7,Lake View,99.1\n1340,3,16,Lake View,90.7\n1270,2,22,Station Road,63.2\n1040,2,15,Mango Garden,60.5\n1110,2,11,Station Road,67.6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "kept: age_years, area_sqft^2, area_sqft^3, area_sqft^2 age_years\nplain test MSE: 51.31\nlasso test MSE: 14.19",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,9,Mango Garden,89.3\n1240,3,0,Kaveri Nagar,66.5\n1790,3,8,Station Road,101.6\n930,2,6,Kaveri Nagar,48.2\n1030,2,6,Mango Garden,46.0\n1700,3,22,Station Road,88.1\n910,1,16,Station Road,33.8\n1070,2,7,Station Road,40.6\n1890,3,18,Station Road,108.7\n900,1,0,Lake View,46.7\n2000,4,10,Kaveri Nagar,135.2\n1190,3,22,Station Road,47.9\n600,1,2,Kaveri Nagar,37.4\n630,1,22,Station Road,19.0\n1860,3,2,Station Road,106.9\n630,1,3,Lake View,36.7\n950,1,23,Station Road,33.8\n1630,3,3,Kaveri Nagar,98.9\n1470,3,9,Station Road,73.5\n1820,3,21,Mango Garden,102.3\n580,1,18,Station Road,25.5\n560,1,24,Mango Garden,26.5\n1450,3,25,Lake View,73.5\n1510,3,4,Mango Garden,76.5\n650,1,10,Kaveri Nagar,40.0\n1100,2,21,Lake View,50.4\n570,1,19,Lake View,28.8\n1010,2,21,Station Road,38.2\n570,1,5,Mango Garden,34.0\n1810,4,15,Mango Garden,104.9\n830,1,1,Station Road,35.9\n1770,3,22,Kaveri Nagar,110.5\n1270,2,25,Mango Garden,57.4\n1520,3,4,Station Road,75.3\n580,1,13,Kaveri Nagar,35.4\n1360,3,25,Station Road,63.0\n1600,3,19,Lake View,86.9\n1070,2,8,Station Road,46.2\n610,1,14,Station Road,24.7\n980,2,14,Station Road,37.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nine power and product columns are made; Lasso keeps only the few that the prices need, which usually also calms the test error: kept: area_sqft^2, area_sqft^3, age_years^3, plain test MSE: 27354.62, lasso test MSE: 12.39."
+    },
+    {
+     "test": 1,
+     "why": "Nine power and product columns are made; Lasso keeps only the few that the prices need, which usually also calms the test error: kept: age_years, area_sqft^2, area_sqft^3, area_sqft^2 age_years, plain test MSE: 28.04, lasso test MSE: 33.92."
+    },
+    {
+     "test": 2,
+     "why": "Nine power and product columns are made; Lasso keeps only the few that the prices need, which usually also calms the test error: kept: area_sqft^3, plain test MSE: 454.70, lasso test MSE: 104.91."
+    }
+   ],
+   "hints": {
+    "idea": "PolynomialFeatures makes many columns (area, age, their squares, cubes and products); Lasso keeps the few that matter, so the curve stays simple.",
+    "approach": "A function make(model) builds the three-step Pipeline. After fitting the Lasso one, zip get_feature_names_out() with named_steps[\"model\"].coef_.",
+    "outline": "names = lasso.named_steps[\"poly\"].get_feature_names_out(); kept = [n for n, w in zip(names, lasso.named_steps[\"model\"].coef_) if w != 0]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X has area_sqft and age_years; split with random_state=0.",
+     "Write make(model): PolynomialFeatures(3), StandardScaler, then the model.",
+     "Fit the plain and the Lasso Pipelines on the training rows.",
+     "List the power columns Lasso kept by name.",
+     "Print the kept list and both test MSEs."
+    ],
+    "why": "Lasso turns a huge set of made-up columns into a short, readable formula. max_iter=100000 gives its solver enough rounds to settle on correlated power columns. O(iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso, LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n\n\ndef make(model):\n    return Pipeline([\n        (\"poly\", PolynomialFeatures(degree=3, include_bias=False)),\n        (\"scale\", StandardScaler()),\n        (\"model\", model),\n    ])\n\n\nplain = make(LinearRegression()).fit(X_train, y_train)\nlasso = make(Lasso(alpha=0.5, max_iter=100000, tol=1e-6)).fit(X_train, y_train)\nnames = lasso.named_steps[\"poly\"].get_feature_names_out()\nkept = [n for n, w in zip(names, lasso.named_steps[\"model\"].coef_) if w != 0]\nprint(\"kept:\", \", \".join(kept))\nprint(f\"plain test MSE: {np.mean((plain.predict(X_test) - y_test) ** 2):.2f}\")\nprint(f\"lasso test MSE: {np.mean((lasso.predict(X_test) - y_test) ** 2):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import Lasso, LinearRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import PolynomialFeatures, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nX = flats[[\"area_sqft\", \"age_years\"]]\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0)\n# fit the degree 3 curve with LinearRegression and with Lasso, list the kept power columns, compare test MSE\n"
+   },
+   "mistake": {
+    "text": "Leaving max_iter at its default on many correlated columns.",
+    "why": "Lasso's solver may stop before it settles and warn that it did not converge; the weights are then not the true Lasso answer. Give it more iterations."
+   }
+  },
+  {
+   "id": "ml-4-3-q11",
+   "display": "Assignment 4.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A short list of price drivers",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Some prices are missing: drop those rows first (2.2). X is every other column, y = price_lakh. Split with train_test_split(X, y, test_size=0.25, random_state=42), then split the training rows again (test_size=0.25, random_state=42) into fit and validation rows.\nModel: a Pipeline of a ColumnTransformer named \"prep\" (\"num\": StandardScaler() on area_sqft, bedrooms, age_years; \"loc\": OneHotEncoder(handle_unknown=\"ignore\") on locality) and Lasso(alpha=alpha, tol=1e-6) (named \"lasso\"). For alpha in 0.05, 0.5, 2 fit on the fit rows and keep the alpha with the lowest validation MSE. Refit that model on all training rows.\nPrint best alpha: <alpha>, test RMSE: <rmse> (2 decimals), then kept: and one line per kept column name from named_steps[\"prep\"].get_feature_names_out(), in that order.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,114.2\n1300,2,2,Kaveri Nagar,83.2\n640,1,7,Lake View,45.8\n830,1,6,Station Road,45.5\n1290,2,10,Lake View,78.5\n840,2,0,Mango Garden,52.8\n1570,3,4,Lake View,113.0\n670,2,25,Kaveri Nagar,32.8\n620,1,22,Kaveri Nagar,31.0\n1250,2,11,Mango Garden,73.7\n1130,2,10,Station Road,59.3\n1160,2,22,Mango Garden,62.8\n1010,2,9,Station Road,54.0\n590,1,17,Mango Garden,26.9\n1650,3,23,Kaveri Nagar,90.0\n1560,3,5,Kaveri Nagar,108.6\n1670,3,17,Lake View,\n1340,2,6,Lake View,82.4\n1390,3,17,Kaveri Nagar,84.2\n1700,4,8,Kaveri Nagar,118.0\n1860,4,14,Kaveri Nagar,126.2\n1070,2,24,Mango Garden,54.2\n1390,3,25,Kaveri Nagar,87.9\n1450,3,23,Kaveri Nagar,84.6\n1480,2,18,Mango Garden,78.9\n1120,2,10,Kaveri Nagar,71.8\n1440,3,23,Lake View,86.6\n870,2,23,Mango Garden,49.5\n1870,3,7,Lake View,112.0\n780,1,3,Mango Garden,\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "best alpha: 0.05\ntest RMSE: 5.12\nkept:\nnum__area_sqft\nnum__bedrooms\nnum__age_years\nloc__locality_Kaveri Nagar\nloc__locality_Lake View\nloc__locality_Mango Garden\nloc__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1760,4,0,Mango Garden,114.2\n1300,2,2,Kaveri Nagar,83.2\n640,1,7,Lake View,45.8\n830,1,6,Station Road,45.5\n1290,2,10,Lake View,78.5\n840,2,0,Mango Garden,52.8\n1570,3,4,Lake View,113.0\n670,2,25,Kaveri Nagar,32.8\n620,1,22,Kaveri Nagar,31.0\n1250,2,11,Mango Garden,73.7\n1130,2,10,Station Road,59.3\n1160,2,22,Mango Garden,62.8\n1010,2,9,Station Road,54.0\n590,1,17,Mango Garden,26.9\n1650,3,23,Kaveri Nagar,90.0\n1560,3,5,Kaveri Nagar,108.6\n1670,3,17,Lake View,\n1340,2,6,Lake View,82.4\n1390,3,17,Kaveri Nagar,84.2\n1700,4,8,Kaveri Nagar,118.0\n1860,4,14,Kaveri Nagar,126.2\n1070,2,24,Mango Garden,54.2\n1390,3,25,Kaveri Nagar,87.9\n1450,3,23,Kaveri Nagar,84.6\n1480,2,18,Mango Garden,78.9\n1120,2,10,Kaveri Nagar,71.8\n1440,3,23,Lake View,86.6\n870,2,23,Mango Garden,49.5\n1870,3,7,Lake View,112.0\n780,1,3,Mango Garden,\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best alpha: 0.5\ntest RMSE: 6.91\nkept:\nnum__area_sqft\nnum__age_years\nloc__locality_Kaveri Nagar\nloc__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,15,Station Road,59.4\n1040,2,11,Kaveri Nagar,70.4\n1330,3,23,Station Road,63.3\n1680,3,14,Kaveri Nagar,106.1\n980,2,10,Kaveri Nagar,58.8\n1720,3,12,Lake View,96.0\n1760,3,14,Kaveri Nagar,\n1680,3,22,Station Road,104.0\n1380,2,8,Kaveri Nagar,83.9\n800,2,11,Kaveri Nagar,51.2\n1290,2,1,Kaveri Nagar,84.0\n670,1,13,Mango Garden,40.5\n1470,3,6,Station Road,78.0\n580,1,9,Kaveri Nagar,36.6\n1640,4,4,Kaveri Nagar,104.9\n1750,4,10,Mango Garden,117.8\n980,2,10,Kaveri Nagar,65.8\n1450,3,22,Mango Garden,93.0\n980,2,6,Station Road,54.3\n1760,4,21,Mango Garden,102.3\n920,2,13,Kaveri Nagar,61.9\n560,1,21,Station Road,32.4\n1010,2,19,Lake View,58.4\n1740,4,25,Station Road,91.1\n930,2,20,Mango Garden,52.4\n1820,3,9,Kaveri Nagar,124.8\n1670,4,2,Mango Garden,101.5\n1100,2,2,Kaveri Nagar,86.6\n1190,2,25,Station Road,53.1\n1830,4,2,Kaveri Nagar,128.6\n930,2,16,Station Road,59.0\n840,2,1,Lake View,57.0\n1010,2,15,Mango Garden,46.3\n1760,3,10,Kaveri Nagar,108.2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best alpha: 2\ntest RMSE: 7.32\nkept:\nnum__area_sqft\nnum__bedrooms\nnum__age_years",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,2,1,Kaveri Nagar,62.8\n1200,2,13,Lake View,72.0\n1650,3,3,Lake View,99.8\n1000,2,23,Mango Garden,47.0\n1190,2,12,Mango Garden,76.6\n1090,2,4,Station Road,71.4\n640,2,17,Kaveri Nagar,47.5\n580,1,0,Mango Garden,\n610,1,12,Lake View,29.7\n930,2,7,Station Road,52.8\n1320,2,18,Mango Garden,76.9\n660,1,24,Kaveri Nagar,34.8\n1990,4,1,Kaveri Nagar,131.9\n1280,2,11,Station Road,72.1\n1330,3,8,Lake View,84.5\n2000,4,5,Station Road,129.9\n1090,2,14,Kaveri Nagar,70.2\n980,2,0,Lake View,65.2\n1140,2,14,Lake View,73.7\n1250,3,12,Lake View,78.6\n1540,3,8,Station Road,89.7\n960,2,9,Lake View,67.2\n1060,2,10,Mango Garden,\n840,2,13,Station Road,48.0\n1860,3,12,Kaveri Nagar,128.3\n1290,3,10,Kaveri Nagar,82.7\n1740,4,14,Station Road,104.6\n1830,3,18,Kaveri Nagar,113.7\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best alpha: 0.05\ntest RMSE: 8.42\nkept:\nnum__area_sqft\nnum__bedrooms\nnum__age_years\nloc__locality_Kaveri Nagar\nloc__locality_Lake View\nloc__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1360,3,10,Station Road,84.3\n1350,3,25,Station Road,67.6\n1160,2,11,Station Road,54.2\n1470,2,24,Mango Garden,73.2\n690,1,23,Mango Garden,26.1\n1070,2,18,Kaveri Nagar,66.7\n1200,2,2,Lake View,79.1\n940,2,12,Station Road,49.2\n1490,3,23,Mango Garden,84.9\n1910,4,17,Mango Garden,111.2\n770,2,7,Mango Garden,53.8\n910,2,16,Lake View,54.1\n1470,3,22,Lake View,89.5\n1860,3,22,Kaveri Nagar,109.6\n1860,3,11,Kaveri Nagar,\n550,1,1,Kaveri Nagar,47.5\n1440,3,6,Station Road,73.3\n760,2,14,Kaveri Nagar,42.2\n1020,2,23,Lake View,71.5\n630,1,1,Station Road,34.4\n1900,3,0,Kaveri Nagar,130.3\n1210,2,24,Lake View,67.0\n1570,3,13,Lake View,91.9\n590,1,0,Station Road,30.7\n1280,2,17,Kaveri Nagar,74.7\n850,2,9,Kaveri Nagar,49.6\n910,2,22,Station Road,40.9\n730,2,3,Lake View,54.1\n1500,3,25,Lake View,89.9\n610,1,7,Kaveri Nagar,57.9\n800,2,14,Station Road,42.4\n600,1,25,Kaveri Nagar,36.6\n840,1,3,Kaveri Nagar,54.5\n1870,4,19,Kaveri Nagar,113.5\n630,1,0,Kaveri Nagar,48.5\n790,1,17,Lake View,\n1780,3,21,Kaveri Nagar,\n1740,4,4,Lake View,124.2\n1660,3,16,Kaveri Nagar,104.0\n1590,3,1,Kaveri Nagar,111.3\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best alpha: 2\ntest RMSE: 11.44\nkept:\nnum__area_sqft\nnum__bedrooms\nnum__age_years",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1340,3,23,Kaveri Nagar,75.4\n1000,2,16,Mango Garden,52.1\n810,1,6,Kaveri Nagar,47.8\n1680,3,13,Station Road,101.9\n930,1,8,Lake View,40.0\n1130,2,20,Lake View,\n800,2,2,Station Road,41.7\n850,1,17,Station Road,39.0\n1350,3,9,Lake View,87.4\n1040,2,19,Lake View,56.3\n1090,2,18,Station Road,40.9\n1610,3,12,Station Road,106.1\n1420,2,4,Lake View,\n1960,4,1,Lake View,121.9\n1380,3,4,Mango Garden,86.7\n1810,3,17,Station Road,109.3\n1000,2,0,Kaveri Nagar,65.8\n1210,2,21,Station Road,59.1\n1160,2,3,Lake View,77.1\n1940,4,10,Station Road,127.8\n730,1,16,Lake View,39.0\n1980,4,17,Mango Garden,121.9\n1980,4,21,Station Road,115.9\n1950,4,4,Station Road,117.3\n1200,3,0,Mango Garden,72.5\n1740,3,1,Mango Garden,105.1\n640,1,3,Lake View,49.6\n1270,2,11,Kaveri Nagar,82.1\n1510,3,11,Kaveri Nagar,96.3\n970,2,11,Kaveri Nagar,60.1\n1320,2,24,Kaveri Nagar,79.5\n980,2,4,Station Road,67.9\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "best alpha: 0.05\ntest RMSE: 5.06\nkept:\nnum__area_sqft\nnum__bedrooms\nnum__age_years\nloc__locality_Kaveri Nagar\nloc__locality_Lake View\nloc__locality_Mango Garden\nloc__locality_Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,2,2,Station Road,75.2\n1110,2,23,Lake View,64.8\n1770,3,4,Lake View,109.9\n1870,4,15,Lake View,115.7\n900,2,18,Kaveri Nagar,54.9\n830,2,5,Mango Garden,55.7\n1140,2,7,Lake View,71.9\n1600,3,15,Lake View,94.2\n1730,4,5,Station Road,108.3\n560,1,23,Kaveri Nagar,34.8\n960,2,24,Station Road,44.1\n1670,3,19,Lake View,\n1670,3,1,Mango Garden,106.0\n1120,2,3,Station Road,63.0\n1890,4,8,Mango Garden,116.0\n880,2,6,Kaveri Nagar,67.4\n640,1,8,Lake View,40.8\n910,2,12,Station Road,42.5\n1550,3,3,Mango Garden,89.1\n1560,3,17,Station Road,85.1\n1370,2,6,Station Road,82.6\n1150,2,16,Station Road,64.3\n850,1,23,Station Road,\n1560,3,12,Station Road,95.3\n1670,3,8,Kaveri Nagar,106.3\n870,1,21,Lake View,40.4\n830,2,20,Lake View,52.9\n1690,3,1,Station Road,104.0\n1430,3,16,Lake View,83.4\n1890,4,3,Mango Garden,115.4\n770,2,19,Lake View,51.8\n800,1,8,Station Road,42.9\n890,2,20,Lake View,57.5\n1430,3,11,Station Road,72.8\n1560,3,19,Station Road,89.2\n1610,3,1,Kaveri Nagar,109.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "alpha is tuned on validation rows, the test RMSE is reported once, and the kept list is the short story of what drives prices in these flats: best alpha: 0.05, test RMSE: 5.12."
+    },
+    {
+     "test": 1,
+     "why": "alpha is tuned on validation rows, the test RMSE is reported once, and the kept list is the short story of what drives prices in these flats: best alpha: 0.5, test RMSE: 6.91."
+    },
+    {
+     "test": 2,
+     "why": "alpha is tuned on validation rows, the test RMSE is reported once, and the kept list is the short story of what drives prices in these flats: best alpha: 2, test RMSE: 7.32."
+    }
+   ],
+   "hints": {
+    "idea": "This joins cleaning (2.2), the three-way split (1.4), the ColumnTransformer Pipeline (2.6), RMSE (3.7) and Lasso's feature selection.",
+    "approach": "A make(alpha) function returns a fresh Pipeline. Tune on fit/validation rows; refit the best on X_train; zip get_feature_names_out() with the Lasso weights.",
+    "outline": "final = make(best).fit(X_train, y_train); names = final.named_steps[\"prep\"].get_feature_names_out(); w = final.named_steps[\"lasso\"].coef_; print the names where w != 0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv and drop rows with a missing price.",
+     "Split off the test rows, then split the rest into fit and validation rows (random_state=42 both times).",
+     "For each alpha fit make(alpha) on the fit rows and work out the validation MSE; keep the best.",
+     "Refit the best on all training rows and work out the test RMSE.",
+     "Print best alpha, test RMSE, kept: and the kept column names."
+    ],
+    "why": "Lasso gives both a price model and a short, explainable list of what drives the price, the kind of summary an agent in Kaveri Nagar or a bank's valuation team can act on. O(k * iterations * n * p)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import Lasso\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\nflats = flats.dropna(subset=[\"price_lakh\"])\nX = flats.drop(columns=\"price_lakh\")\ny = flats[\"price_lakh\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42)\nX_fit, X_val, y_fit, y_val = train_test_split(X_train, y_train, test_size=0.25, random_state=42)\n\n\ndef make(alpha):\n    prep = ColumnTransformer([\n        (\"num\", StandardScaler(), [\"area_sqft\", \"bedrooms\", \"age_years\"]),\n        (\"loc\", OneHotEncoder(handle_unknown=\"ignore\"), [\"locality\"]),\n    ])\n    return Pipeline([(\"prep\", prep), (\"lasso\", Lasso(alpha=alpha, tol=1e-6))])\n\n\nbest, best_mse = None, None\nfor alpha in [0.05, 0.5, 2]:\n    mse = np.mean((make(alpha).fit(X_fit, y_fit).predict(X_val) - y_val) ** 2)\n    if best_mse is None or mse < best_mse:\n        best, best_mse = alpha, mse\nfinal = make(best).fit(X_train, y_train)\nrmse = np.sqrt(np.mean((final.predict(X_test) - y_test) ** 2))\nprint(\"best alpha:\", best)\nprint(f\"test RMSE: {rmse:.2f}\")\nprint(\"kept:\")\nnames = final.named_steps[\"prep\"].get_feature_names_out()\nfor name, w in zip(names, final.named_steps[\"lasso\"].coef_):\n    if w != 0:\n        print(name)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import Lasso\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nflats = pd.read_csv(\"flats.csv\")\n# drop missing prices, split three ways, tune Lasso's alpha, refit, report the test RMSE and the kept columns\n"
+   },
+   "mistake": {
+    "text": "Reading the kept list from the model fitted on the fit rows only.",
+    "why": "The final model is the one refitted on all training rows; its weights, and so its kept list, can differ."
+   }
+  }
+ ]
+}

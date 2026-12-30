@@ -1,0 +1,571 @@
+{
+ "id": "ml-7-3",
+ "course": "ml",
+ "chapter": 7,
+ "n": 3,
+ "title": "Naive Bayes",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student counts priors and word chances, applies Bayes' rule and the naive product with Laplace smoothing by hand, then uses CountVectorizer with MultinomialNB for text and GaussianNB for numbers.",
+ "words": [
+  {
+   "te": "బేయ్స్ నియమం",
+   "en": "Bayes' rule",
+   "meaning": "P(class | evidence) = P(evidence | class) * P(class) / P(evidence): turns a known chance around."
+  },
+  {
+   "te": "ముందస్తు సంభావ్యత",
+   "en": "prior",
+   "meaning": "How common a class is before looking at the features, like the share of spam messages."
+  },
+  {
+   "te": "తర్వాతి సంభావ్యత",
+   "en": "posterior",
+   "meaning": "The chance of a class after seeing the features, like P(spam | the words)."
+  },
+  {
+   "te": "స్వతంత్రత ఊహ",
+   "en": "independence assumption",
+   "meaning": "The naive part: treat each feature as unrelated to the others within a class, so chances multiply."
+  },
+  {
+   "te": "లాప్లాస్ సున్నితం",
+   "en": "Laplace smoothing",
+   "meaning": "Add 1 to every count (alpha) so a word never seen in a class does not give a chance of 0."
+  },
+  {
+   "te": "పదాల లెక్కింపు",
+   "en": "CountVectorizer",
+   "meaning": "scikit-learn's step that turns each message into a row of word counts, one column per word."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Count, then turn the question around",
+   "text": "Ten SMS on Kiran's phone: 4 spam, 6 ham (a normal message). We want to know: if a message contains the word now, how likely is it spam? Counting gives three pieces first. P(spam) = 0.4, the prior. P(now | spam) = 0.75, read the chance of now given spam: 3 of 4 spam. P(now | ham) = 0.17: 1 of 6 ham. Bayes' rule joins them in the next step.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "sms = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+    "})",
+    "words = sms[\"text\"].str.split()",
+    "is_spam = sms[\"label\"] == \"spam\"",
+    "has_now = words.apply(lambda ws: \"now\" in ws)",
+    "print(\"P(spam) =\", is_spam.mean())",
+    "print(\"P(now | spam) =\", has_now[is_spam].mean())",
+    "print(\"P(now | ham) =\", round(has_now[~is_spam].mean(), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "P(spam) = 0.4",
+    "P(now | spam) = 0.75",
+    "P(now | ham) = 0.17"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "sms = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+        "})",
+        "words = sms[\"text\"].str.split()",
+        "is_spam = sms[\"label\"] == \"spam\"",
+        "has_now = words.apply(lambda ws: \"now\" in ws)",
+        "print(\"P(spam) =\", is_spam.mean())",
+        "print(\"P(now | spam) =\", has_now[is_spam].mean())",
+        "print(\"P(now | ham) =\", round(has_now[~is_spam].mean(), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "P(spam) = 0.4",
+        "P(now | spam) = 0.75",
+        "P(now | ham) = 0.17"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Bayes' rule",
+   "text": "Bayes' rule: P(spam | now) = P(now | spam) * P(spam) / P(now). The bottom, P(now), is every way a message can contain now: spam with now (0.75 * 0.4 = 0.30) plus ham with now (0.17 * 0.6 = 0.10). So P(spam | now) = 0.30 / 0.40 = 0.75. Line by line: top is spam with the word; bottom adds ham with the word; the division is the share of now-messages that are spam. It is just counting the 4 now-messages: 3 are spam.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "sms = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+    "})",
+    "words = sms[\"text\"].str.split()",
+    "is_spam = sms[\"label\"] == \"spam\"",
+    "has_now = words.apply(lambda ws: \"now\" in ws)",
+    "p_spam = is_spam.mean()",
+    "top = has_now[is_spam].mean() * p_spam",
+    "bottom = top + has_now[~is_spam].mean() * (1 - p_spam)",
+    "print(\"P(spam | now) =\", round(top / bottom, 2))",
+    "print(\"check by counting:\", is_spam[has_now].mean())"
+   ],
+   "newLine": 12,
+   "answer": [
+    "P(spam | now) = 0.75",
+    "check by counting: 0.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "sms = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+        "})",
+        "words = sms[\"text\"].str.split()",
+        "is_spam = sms[\"label\"] == \"spam\"",
+        "has_now = words.apply(lambda ws: \"now\" in ws)",
+        "p_spam = is_spam.mean()",
+        "top = has_now[is_spam].mean() * p_spam",
+        "bottom = top + has_now[~is_spam].mean() * (1 - p_spam)",
+        "print(\"P(spam | now) =\", round(top / bottom, 2))",
+        "print(\"check by counting:\", is_spam[has_now].mean())"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "P(spam | now) = 0.75",
+        "check by counting: 0.75"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Naive: multiply the words, smooth the zeros",
+   "text": "A message has many words. Naive Bayes assumes the words are independent of each other, given the class (that is the naive part; it is not really true, yet it works well). Then the chance of the words is a product: score(spam) = P(spam) * P(free | spam) * P(now | spam). One problem: a word never seen in a class gives 0 and wipes out the product. Laplace smoothing adds 1 to every count (and 2 to the class size: present or absent), so nothing is ever 0. The bigger score wins.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "sms = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+    "})",
+    "words = sms[\"text\"].str.split()",
+    "is_spam = sms[\"label\"] == \"spam\"",
+    "",
+    "def score(mask, msg):",
+    "    n = mask.sum()",
+    "    s = n / len(sms)",
+    "    for w in msg.split():",
+    "        with_w = words[mask].apply(lambda ws: w in ws).sum()",
+    "        s *= (with_w + 1) / (n + 2)",
+    "    return s",
+    "",
+    "for msg in [\"free now\", \"free after class\"]:",
+    "    sp, hm = score(is_spam, msg), score(~is_spam, msg)",
+    "    print(msg + \": P(spam) =\", round(sp / (sp + hm), 2))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "free now: P(spam) = 0.78",
+    "free after class: P(spam) = 0.37"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "sms = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+        "})",
+        "words = sms[\"text\"].str.split()",
+        "is_spam = sms[\"label\"] == \"spam\"",
+        "",
+        "def score(mask, msg):",
+        "    n = mask.sum()",
+        "    s = n / len(sms)",
+        "    for w in msg.split():",
+        "        with_w = words[mask].apply(lambda ws: w in ws).sum()",
+        "        s *= (with_w + 1) / (n + 2)",
+        "    return s",
+        "",
+        "for msg in [\"free now\", \"free after class\"]:",
+        "    sp, hm = score(is_spam, msg), score(~is_spam, msg)",
+        "    print(msg + \": P(spam) =\", round(sp / (sp + hm), 2))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "free now: P(spam) = 0.78",
+        "free after class: P(spam) = 0.37"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: CountVectorizer and MultinomialNB",
+   "text": "scikit-learn does the counting for you. CountVectorizer turns text into numbers: fit learns the vocabulary (every word of 2 or more letters, in lower case), and each message becomes a row of word counts. MultinomialNB learns, for each class, how often each word is used, with smoothing alpha=1.0 built in. transform (not fit) turns new messages into the same columns. predict_proba gives [P(ham), P(spam)] in alphabetical class order. This is how a telecom company's spam filter starts.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "sms = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+    "})",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "from sklearn.naive_bayes import MultinomialNB",
+    "",
+    "vec = CountVectorizer()",
+    "X = vec.fit_transform(sms[\"text\"])",
+    "print(\"table:\", X.shape, \"first words:\", vec.get_feature_names_out()[:6].tolist())",
+    "nb = MultinomialNB().fit(X, sms[\"label\"])",
+    "new = [\"free prize click now\", \"see you after class\"]",
+    "X_new = vec.transform(new)",
+    "for m, label, p in zip(new, nb.predict(X_new), nb.predict_proba(X_new)[:, 1]):",
+    "    print(m + \":\", label, round(p, 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "table: (10, 29) first words: ['after', 'are', 'at', 'bus', 'call', 'canteen']",
+    "free prize click now: spam 0.94",
+    "see you after class: ham 0.03"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "sms = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+        "})",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "",
+        "vec = CountVectorizer()",
+        "X = vec.fit_transform(sms[\"text\"])",
+        "print(\"table:\", X.shape, \"first words:\", vec.get_feature_names_out()[:6].tolist())",
+        "nb = MultinomialNB().fit(X, sms[\"label\"])",
+        "new = [\"free prize click now\", \"see you after class\"]",
+        "X_new = vec.transform(new)",
+        "for m, label, p in zip(new, nb.predict(X_new), nb.predict_proba(X_new)[:, 1]):",
+        "    print(m + \":\", label, round(p, 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "table: (10, 29) first words: ['after', 'are', 'at', 'bus', 'call', 'canteen']",
+        "free prize click now: spam 0.94",
+        "see you after class: ham 0.03"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Gaussian Naive Bayes on numbers",
+   "text": "For number features like credit_score, GaussianNB assumes each column follows a bell curve inside each class. It learns each class's share (class_prior_), mean (theta_) and variance (var_) per column. Here defaulters have lower scores on average. A new applicant has a score of 690. Guess before you look.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.naive_bayes import GaussianNB",
+    "",
+    "score = np.array([[600], [620], [640], [660], [700], [720], [740], [760], [780], [800]])",
+    "defaulted = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])",
+    "nb = GaussianNB().fit(score, defaulted)",
+    "print(\"class shares:\", nb.class_prior_.tolist())",
+    "print(\"class means:\", nb.theta_.ravel().tolist())",
+    "p = nb.predict_proba([[690]])[0]",
+    "print(\"P(repay), P(default) for 690:\", np.round(p, 2).tolist())"
+   ],
+   "newLine": 5,
+   "answer": [
+    "class shares: [0.6, 0.4]",
+    "class means: [750.0, 630.0]",
+    "P(repay), P(default) for 690: [0.88, 0.12]"
+   ],
+   "guess": {
+    "question": "690 is 60 away from the defaulters' mean (630) and 60 away from the payers' mean (750). Which way does GaussianNB lean?",
+    "options": [
+     "Default: low scores mean risk",
+     "Repay: payers' scores spread wider and payers are 6 of 10",
+     "Exactly 0.5 each: it is halfway"
+    ],
+    "answer": 1,
+    "explain": "The payers' scores spread from 700 to 800, the defaulters' only from 600 to 660, so 60 away is less unusual for a payer: their bell curve is higher at 690. The prior (6 of 10 paid back) pushes the same way, so P(repay) is 0.88."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.naive_bayes import GaussianNB",
+        "",
+        "score = np.array([[600], [620], [640], [660], [700], [720], [740], [760], [780], [800]])",
+        "defaulted = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])",
+        "nb = GaussianNB().fit(score, defaulted)",
+        "print(\"class shares:\", nb.class_prior_.tolist())",
+        "print(\"class means:\", nb.theta_.ravel().tolist())",
+        "p = nb.predict_proba([[690]])[0]",
+        "print(\"P(repay), P(default) for 690:\", np.round(p, 2).tolist())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.naive_bayes import GaussianNB",
+        "",
+        "score = np.array([[600], [620], [640], [660], [700], [720], [740], [760], [780], [800]])",
+        "defaulted = np.array([1, 1, 1, 1, 0, 0, 0, 0, 0, 0])",
+        "nb = GaussianNB().fit(score, defaulted)",
+        "print(\"class shares:\", nb.class_prior_.tolist())",
+        "print(\"class means:\", nb.theta_.ravel().tolist())",
+        "p = nb.predict_proba([[690]])[0]",
+        "print(\"P(repay), P(default) for 690:\", np.round(p, 2).tolist())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "class shares: [0.6, 0.4]",
+        "class means: [750.0, 630.0]",
+        "P(repay), P(default) for 690: [0.88, 0.12]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no smoothing",
+   "text": "Meena sets alpha almost to 0 (no smoothing) to let the data speak. The word class never appears in spam, so P(class | spam) is 0, and any message with class can never be spam. The message here says free and now twice each, words that point to spam, yet without smoothing P(spam) is 0: one unseen word wipes out all the other evidence. With alpha=1.0 (the default) the spam words win. The fix: keep smoothing on (alpha=1.0, or choose alpha on validation rows), never 0.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "",
+    "sms = pd.DataFrame({",
+    "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+    "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+    "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+    "})",
+    "from sklearn.feature_extraction.text import CountVectorizer",
+    "from sklearn.naive_bayes import MultinomialNB",
+    "",
+    "vec = CountVectorizer()",
+    "X = vec.fit_transform(sms[\"text\"])",
+    "msg = vec.transform([\"free now free now class\"])",
+    "for a in [1e-10, 1.0]:",
+    "    nb = MultinomialNB(alpha=a).fit(X, sms[\"label\"])",
+    "    print(\"alpha\", a, \"P(spam) =\", round(nb.predict_proba(msg)[0][1], 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "alpha 1e-10 P(spam) = 0.0",
+    "alpha 1.0 P(spam) = 0.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "",
+        "sms = pd.DataFrame({",
+        "    \"label\": [\"spam\", \"spam\", \"spam\", \"spam\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\", \"ham\"],",
+        "    \"text\": [\"claim your free prize now\", \"free recharge click now\", \"win cash now\", \"your kyc is pending click the link\",",
+        "             \"are you free after class\", \"bus is late\", \"send the notes\", \"dinner is ready\", \"call me now\", \"see you at the canteen\"],",
+        "})",
+        "from sklearn.feature_extraction.text import CountVectorizer",
+        "from sklearn.naive_bayes import MultinomialNB",
+        "",
+        "vec = CountVectorizer()",
+        "X = vec.fit_transform(sms[\"text\"])",
+        "msg = vec.transform([\"free now free now class\"])",
+        "for a in [1e-10, 1.0]:",
+        "    nb = MultinomialNB(alpha=a).fit(X, sms[\"label\"])",
+        "    print(\"alpha\", a, \"P(spam) =\", round(nb.predict_proba(msg)[0][1], 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "alpha 1e-10 P(spam) = 0.0",
+        "alpha 1.0 P(spam) = 0.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Naive Bayes",
+   "text": "Naive Bayes: for each class, multiply the prior P(class) by P(feature | class) for every feature, as if the features were independent, and pick the class with the biggest score (Bayes' rule). Counts it learns in one pass, so it is very fast and works with little data. MultinomialNB for word counts (with CountVectorizer), GaussianNB for measured numbers. Laplace smoothing (alpha) keeps unseen words from giving 0. Its chances are often too sure, but its answers are often good.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.naive_bayes import GaussianNB",
+    "",
+    "# churn: tenure in months and complaints",
+    "X = np.array([[3, 2], [5, 3], [8, 1], [2, 2], [40, 0], [55, 1], [30, 0], [60, 0]])",
+    "y = np.array([1, 1, 1, 1, 0, 0, 0, 0])",
+    "nb = GaussianNB().fit(X, y)",
+    "print(\"predictions:\", nb.predict([[4, 2], [50, 0]]).tolist())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "predictions: [1, 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.naive_bayes import GaussianNB",
+        "",
+        "# churn: tenure in months and complaints",
+        "X = np.array([[3, 2], [5, 3], [8, 1], [2, 2], [40, 0], [55, 1], [30, 0], [60, 0]])",
+        "y = np.array([1, 1, 1, 1, 0, 0, 0, 0])",
+        "nb = GaussianNB().fit(X, y)",
+        "print(\"predictions:\", nb.predict([[4, 2], [50, 0]]).tolist())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predictions: [1, 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Bayes' rule: P(spam | word) = P(word | spam) * P(spam) / (P(word | spam) * P(spam) + P(word | ham) * P(ham)).",
+  "Naive Bayes multiplies the prior by P(feature | class) for every feature, as if the features were independent, and picks the bigger score.",
+  "Laplace smoothing adds 1 to every count so an unseen word cannot make a class impossible; MultinomialNB(alpha=1.0) does it by default.",
+  "Text: CountVectorizer (fit_transform on the training text, transform on new text) then MultinomialNB. Numbers: GaussianNB (a mean and variance per column per class).",
+  "Naive Bayes trains in one pass, needs no scaling and works with little data; its chances are often too extreme."
+ ],
+ "recap": [
+  "Naive Bayes counts how common each class is and how likely each feature is in it, then multiplies.",
+  "Smoothing keeps unseen words from giving 0; the bigger class score wins.",
+  "MultinomialNB with CountVectorizer for text, GaussianNB for numbers."
+ ]
+}

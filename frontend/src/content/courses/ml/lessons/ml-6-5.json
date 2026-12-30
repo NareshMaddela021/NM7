@@ -1,0 +1,449 @@
+{
+ "id": "ml-6-5",
+ "course": "ml",
+ "chapter": 6,
+ "n": 5,
+ "title": "Precision-recall curve",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student draws and reads the precision-recall curve, works out average precision and its no-skill floor, sees why it beats ROC on rare positives, and picks a threshold from it for a recall target, a precision floor or the best F1.",
+ "words": [
+  {
+   "te": "ప్రెసిషన్-రీకాల్ వక్రం",
+   "en": "precision-recall curve",
+   "meaning": "Precision plotted against recall for every threshold."
+  },
+  {
+   "te": "సగటు ప్రెసిషన్",
+   "en": "average precision",
+   "meaning": "AP: the sum of recall steps times the precision there; one number for the PR curve."
+  },
+  {
+   "te": "నైపుణ్యం లేని గీత",
+   "en": "no-skill baseline",
+   "meaning": "The precision of flagging at random: the share of positives in the data."
+  },
+  {
+   "te": "అరుదైన తరగతి",
+   "en": "rare class",
+   "meaning": "A class with few rows, like fraud or defaults, where precision matters most."
+  },
+  {
+   "te": "పని చేసే బిందువు",
+   "en": "operating point",
+   "meaning": "The threshold chosen from a curve, with the precision and recall it gives."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "When positives are rare",
+   "text": "Fraud, defaults and churn are rare: maybe 3 in 100. Then the question a team asks is: when the model flags someone, is it right? That is precision, and the ROC curve (6.4) never shows it. A precision-recall (PR) curve plots precision against recall at every threshold. At a high threshold only the surest cases are flagged: high precision, low recall. Lower it and recall grows while precision usually falls. The floor is the share of positives: here 3 of 12, 0.25.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 12 customers: 1 = left, and the model's probability",
+    "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+    "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+    "for t in [0.85, 0.65, 0.42, 0.0]:",
+    "    pred = (prob >= t).astype(int)",
+    "    tp = np.sum((pred == 1) & (y == 1))",
+    "    print(\"threshold\", t, \"precision\", round(tp / pred.sum(), 2), \"recall\", round(tp / y.sum(), 2))",
+    "print(\"floor (share of leavers):\", y.mean())"
+   ],
+   "newLine": 5,
+   "answer": [
+    "threshold 0.85 precision 1.0 recall 0.33",
+    "threshold 0.65 precision 0.67 recall 0.67",
+    "threshold 0.42 precision 0.5 recall 1.0",
+    "threshold 0.0 precision 0.25 recall 1.0",
+    "floor (share of leavers): 0.25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 12 customers: 1 = left, and the model's probability",
+        "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+        "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+        "for t in [0.85, 0.65, 0.42, 0.0]:",
+        "    pred = (prob >= t).astype(int)",
+        "    tp = np.sum((pred == 1) & (y == 1))",
+        "    print(\"threshold\", t, \"precision\", round(tp / pred.sum(), 2), \"recall\", round(tp / y.sum(), 2))",
+        "print(\"floor (share of leavers):\", y.mean())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "threshold 0.85 precision 1.0 recall 0.33",
+        "threshold 0.65 precision 0.67 recall 0.67",
+        "threshold 0.42 precision 0.5 recall 1.0",
+        "threshold 0.0 precision 0.25 recall 1.0",
+        "floor (share of leavers): 0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "precision_recall_curve",
+   "text": "Line by line. precision_recall_curve(y, prob) returns precision, recall and thresholds. Unlike roc_curve, the thresholds rise along the arrays, so recall falls. precision and recall have one extra last value, precision 1 and recall 0, the end of the curve with no threshold. Each other position i is one choice: flag everyone with prob >= thresholds[i] and get precision[i] and recall[i]. A churn team reads it like a menu.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 12 customers: 1 = left, and the model's probability",
+    "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+    "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+    "from sklearn.metrics import precision_recall_curve",
+    "",
+    "precision, recall, thresholds = precision_recall_curve(y, prob)",
+    "print(\"thresholds:\", thresholds.round(2))",
+    "print(\"precision:\", precision.round(2))",
+    "print(\"recall:\", recall.round(2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "thresholds: [0.05 0.1  0.2  0.25 0.3  0.4  0.45 0.5  0.6  0.7  0.8  0.9 ]",
+    "precision: [0.25 0.27 0.3  0.33 0.38 0.43 0.5  0.4  0.5  0.67 0.5  1.   1.  ]",
+    "recall: [1.   1.   1.   1.   1.   1.   1.   0.67 0.67 0.67 0.33 0.33 0.  ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 12 customers: 1 = left, and the model's probability",
+        "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+        "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+        "from sklearn.metrics import precision_recall_curve",
+        "",
+        "precision, recall, thresholds = precision_recall_curve(y, prob)",
+        "print(\"thresholds:\", thresholds.round(2))",
+        "print(\"precision:\", precision.round(2))",
+        "print(\"recall:\", recall.round(2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "thresholds: [0.05 0.1  0.2  0.25 0.3  0.4  0.45 0.5  0.6  0.7  0.8  0.9 ]",
+        "precision: [0.25 0.27 0.3  0.33 0.38 0.43 0.5  0.4  0.5  0.67 0.5  1.   1.  ]",
+        "recall: [1.   1.   1.   1.   1.   1.   1.   0.67 0.67 0.67 0.33 0.33 0.  ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example: average precision",
+   "text": "Worked example. Average precision (AP) sums the curve in one number: each time recall steps up, add the step times the precision there. In numpy that is -np.sum(np.diff(recall) * precision[:-1]) (the minus because recall falls along the arrays); average_precision_score gives the same. Read it against the floor, the share of positives: an AP of 0.72 is almost three times the 0.25 of flagging at random.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 12 customers: 1 = left, and the model's probability",
+    "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+    "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+    "from sklearn.metrics import average_precision_score, precision_recall_curve",
+    "",
+    "precision, recall, thresholds = precision_recall_curve(y, prob)",
+    "by_hand = -np.sum(np.diff(recall) * precision[:-1])",
+    "print(\"AP by hand:\", round(by_hand, 3))",
+    "print(\"AP sklearn:\", round(average_precision_score(y, prob), 3))",
+    "print(\"floor:\", y.mean())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "AP by hand: 0.722",
+    "AP sklearn: 0.722",
+    "floor: 0.25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 12 customers: 1 = left, and the model's probability",
+        "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+        "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+        "from sklearn.metrics import average_precision_score, precision_recall_curve",
+        "",
+        "precision, recall, thresholds = precision_recall_curve(y, prob)",
+        "by_hand = -np.sum(np.diff(recall) * precision[:-1])",
+        "print(\"AP by hand:\", round(by_hand, 3))",
+        "print(\"AP sklearn:\", round(average_precision_score(y, prob), 3))",
+        "print(\"floor:\", y.mean())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "AP by hand: 0.722",
+        "AP sklearn: 0.722",
+        "floor: 0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Add many easy stayers",
+   "text": "The same 12 customers, and now 36 more stayers copied from the 9 stayers we have (4 copies of each), so leavers become rarer: 3 in 48. The ranking of each kind of customer does not change. Read the code and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 12 customers: 1 = left, and the model's probability",
+    "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+    "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+    "from sklearn.metrics import average_precision_score, roc_auc_score",
+    "",
+    "stay = y == 0",
+    "y2 = np.concatenate([y] + [y[stay]] * 4)",
+    "prob2 = np.concatenate([prob] + [prob[stay]] * 4)",
+    "for name, yy, pp in [(\"12 rows\", y, prob), (\"48 rows\", y2, prob2)]:",
+    "    print(name, \"ROC AUC\", round(roc_auc_score(yy, pp), 3), \"AP\", round(average_precision_score(yy, pp), 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "12 rows ROC AUC 0.852 AP 0.722",
+    "48 rows ROC AUC 0.852 AP 0.484"
+   ],
+   "guess": {
+    "question": "What happens to ROC AUC and AP?",
+    "options": [
+     "Both fall",
+     "ROC AUC stays the same, AP falls",
+     "Both stay the same",
+     "AP stays the same, ROC AUC falls"
+    ],
+    "answer": 1,
+    "explain": "ROC's FPR is a share of the stayers, and copying them keeps every share the same. Precision counts each wrongly flagged stayer, and there are now five times as many, so AP falls. With rare positives, the PR view shows the pain."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 12 customers: 1 = left, and the model's probability",
+        "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+        "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+        "from sklearn.metrics import average_precision_score, roc_auc_score",
+        "",
+        "stay = y == 0",
+        "y2 = np.concatenate([y] + [y[stay]] * 4)",
+        "prob2 = np.concatenate([prob] + [prob[stay]] * 4)",
+        "for name, yy, pp in [(\"12 rows\", y, prob), (\"48 rows\", y2, prob2)]:",
+        "    print(name, \"ROC AUC\", round(roc_auc_score(yy, pp), 3), \"AP\", round(average_precision_score(yy, pp), 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 12 customers: 1 = left, and the model's probability",
+        "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+        "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+        "from sklearn.metrics import average_precision_score, roc_auc_score",
+        "",
+        "stay = y == 0",
+        "y2 = np.concatenate([y] + [y[stay]] * 4)",
+        "prob2 = np.concatenate([prob] + [prob[stay]] * 4)",
+        "for name, yy, pp in [(\"12 rows\", y, prob), (\"48 rows\", y2, prob2)]:",
+        "    print(name, \"ROC AUC\", round(roc_auc_score(yy, pp), 3), \"AP\", round(average_precision_score(yy, pp), 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "12 rows ROC AUC 0.852 AP 0.722",
+        "48 rows ROC AUC 0.852 AP 0.484"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: AP without its floor",
+   "text": "Priya's fraud model has AP 0.30 and she thinks it is weak. But only 2 of 40 payments are fraud, so random flagging scores 0.05: her model is six times better. Kiran's churn model has AP 0.60 on data where half the customers leave; random scores 0.5, so it is barely better. The fix: always print the share of positives next to AP, and compare APs only on the same rows.",
+   "program": true,
+   "prompt": [
+    "print(\"Priya: AP 0.30, floor\", 2 / 40, \"lift\", round(0.30 / (2 / 40), 1))",
+    "print(\"Kiran: AP 0.60, floor\", 20 / 40, \"lift\", round(0.60 / (20 / 40), 1))"
+   ],
+   "newLine": 1,
+   "answer": [
+    "Priya: AP 0.30, floor 0.05 lift 6.0",
+    "Kiran: AP 0.60, floor 0.5 lift 1.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "print(\"Priya: AP 0.30, floor\", 2 / 40, \"lift\", round(0.30 / (2 / 40), 1))",
+        "print(\"Kiran: AP 0.60, floor\", 20 / 40, \"lift\", round(0.60 / (20 / 40), 1))"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Priya: AP 0.30, floor 0.05 lift 6.0",
+        "Kiran: AP 0.60, floor 0.5 lift 1.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Precision-recall curve",
+   "text": "The PR curve plots precision against recall at every threshold; its floor is the share of positives, and AP sums it up. Prefer it to ROC when positives are rare, because precision feels every false alarm. Use it to choose a threshold: the most precise point that reaches a recall target, the highest recall above a precision floor, or the best F1. Choose on validation rows; report on the test rows.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# 12 customers: 1 = left, and the model's probability",
+    "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+    "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+    "from sklearn.metrics import precision_recall_curve",
+    "",
+    "precision, recall, thresholds = precision_recall_curve(y, prob)",
+    "ok = [i for i in range(len(thresholds)) if recall[i] >= 0.6]",
+    "i = max(ok, key=lambda i: precision[i])",
+    "print(\"recall >= 0.6: threshold\", thresholds[i], \"precision\", round(precision[i], 2), \"recall\", round(recall[i], 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "recall >= 0.6: threshold 0.7 precision 0.67 recall 0.67"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# 12 customers: 1 = left, and the model's probability",
+        "y    = np.array([1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0])",
+        "prob = np.array([0.9, 0.8, 0.7, 0.6, 0.5, 0.45, 0.4, 0.3, 0.25, 0.2, 0.1, 0.05])",
+        "from sklearn.metrics import precision_recall_curve",
+        "",
+        "precision, recall, thresholds = precision_recall_curve(y, prob)",
+        "ok = [i for i in range(len(thresholds)) if recall[i] >= 0.6]",
+        "i = max(ok, key=lambda i: precision[i])",
+        "print(\"recall >= 0.6: threshold\", thresholds[i], \"precision\", round(precision[i], 2), \"recall\", round(recall[i], 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "recall >= 0.6: threshold 0.7 precision 0.67 recall 0.67"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The PR curve: precision against recall at every threshold; precision_recall_curve returns precision, recall, thresholds.",
+  "precision and recall have one more value than thresholds: the end point (1, 0) has no threshold.",
+  "The floor is the share of positives; AP (average_precision_score) sums the curve. Read AP against the floor.",
+  "With rare positives ROC AUC can look good while precision is poor; the PR curve shows it.",
+  "Choose an operating point: best precision for a recall target, best recall above a precision floor, or best F1."
+ ],
+ "recap": [
+  "The PR curve answers: when the model flags someone, how often is it right, at each level of recall?",
+  "AP and its floor sum it up; they move with how rare the positives are.",
+  "Pick the threshold from the curve on validation rows, report on the test rows."
+ ]
+}

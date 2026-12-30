@@ -1,0 +1,99 @@
+{
+ "lesson": "ml-6-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "TPR = TP / (TP + FN) (recall). FPR = FP / (FP + TN).",
+   "ROC curve: (FPR, TPR) for every threshold. The diagonal is a coin toss.",
+   "AUC: area under the ROC curve = P(score of a random positive > score of a random negative).",
+   "AUC below 0.5: the score works backwards; minus the score has AUC 1 - AUC.",
+   "Give roc_curve and roc_auc_score probabilities, never 0/1 labels."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nfraud = np.array([1, 0, 1, 0, 0])\nalert = np.array([1, 1, 0, 0, 0])\nrate_caught = alert[fraud == 1].mean()\nrate_false = alert[fraud == 0].mean()\n",
+    "note": "TPR and FPR by hand for a fraud alert: the mean of the alerts over the real frauds, then over the real normal payments."
+   },
+   {
+    "code": "from sklearn.metrics import roc_auc_score, roc_curve\n# fp_rates, tp_rates, cuts = roc_curve(true_labels, scores)\n# roc_auc_score(true_labels, scores)\n",
+    "note": "The whole curve and its area. scores = predict_proba(...)[:, 1] or any number where higher means more likely 1."
+   },
+   {
+    "code": "# k = np.argmax(tp_rates - fp_rates)\n# cuts[k] is the threshold furthest above the diagonal\n",
+    "note": "Youden's J: a threshold when both mistakes matter equally."
+   },
+   {
+    "code": "# np.trapezoid(heights, x_positions)\n",
+    "note": "Area under points joined by straight lines; x_positions must be in rising order."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Passing predict's 0/1 labels to roc_auc_score.",
+    "fix": "Pass predict_proba(...)[:, 1]; labels give one point and a too-low AUC."
+   },
+   {
+    "mistake": "Reading the first value of roc_curve's thresholds as a probability.",
+    "fix": "It is inf, the starting point (0, 0). Real thresholds follow."
+   },
+   {
+    "mistake": "Thinking a high AUC means good precision on rare events.",
+    "fix": "AUC can look fine while most flags are wrong when positives are rare; check the precision-recall curve (6.5)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A model flags 30 of 100 good borrowers and 40 of 50 defaulters. What are TPR and FPR?",
+   "options": [
+    "TPR 0.8, FPR 0.3",
+    "TPR 0.3, FPR 0.8",
+    "TPR 0.4, FPR 0.3",
+    "TPR 0.8, FPR 0.6"
+   ],
+   "answer": 0,
+   "explain": "TPR = 40 / 50 = 0.8 of the defaulters; FPR = 30 / 100 = 0.3 of the good borrowers."
+  },
+  {
+   "q": "A model has AUC 0.5. What does that mean?",
+   "options": [
+    "It is right half the time at 0.5",
+    "It ranks positives above negatives no better than a coin toss",
+    "It is perfect",
+    "It has half the rows"
+   ],
+   "answer": 1,
+   "explain": "AUC 0.5 is the diagonal: a random positive outranks a random negative only half the time."
+  },
+  {
+   "q": "Every probability of a model is squared (0.8 becomes 0.64). The order does not change. What happens to the AUC?",
+   "options": [
+    "It is squared too",
+    "It falls to 0.5",
+    "It stays the same"
+   ],
+   "answer": 2,
+   "explain": "AUC depends only on the order of the scores."
+  },
+  {
+   "q": "A feature has AUC 0.2 on its own. What is true?",
+   "options": [
+    "It is useless",
+    "It must be removed",
+    "It has a bug",
+    "Its minus has AUC 0.8; it ranks well, the other way round"
+   ],
+   "answer": 3,
+   "explain": "Low values go with the positive class. Flip the sign and it becomes a strong score."
+  },
+  {
+   "q": "Why compare two churn models by AUC before choosing a threshold?",
+   "options": [
+    "AUC looks at every threshold at once, so neither model is judged at a threshold that suits only the other",
+    "AUC is always higher than accuracy",
+    "AUC needs no test rows"
+   ],
+   "answer": 0,
+   "explain": "Each model may need a different threshold. AUC compares their ranking; the threshold is picked afterwards for the winner."
+  }
+ ]
+}

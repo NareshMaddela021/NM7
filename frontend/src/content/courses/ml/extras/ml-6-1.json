@@ -1,0 +1,101 @@
+{
+ "lesson": "ml-6-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Positive = the class you look for (default, churn, spam). TP and TN are right; FP is a false alarm, FN a miss.",
+   "confusion_matrix(y_true, y_pred, labels=[0, 1]) gives [[TN, FP], [FN, TP]]: rows truth, columns prediction.",
+   "tn, fp, fn, tp = cm.ravel(); accuracy = (tn + tp) / (tn + fp + fn + tp).",
+   "Price the mistakes: cost = cost_of_miss x FN + cost_of_alarm x FP. Each threshold gives its own matrix.",
+   "Many classes: a k x k matrix with labels=model.classes_; np.trace(cm) is the right answers; normalize=\"true\" gives row shares."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nis_spam = np.array([1, 0, 0, 1, 1, 0])\nflagged = np.array([1, 0, 1, 0, 1, 0])\nhit = (flagged == 1) & (is_spam == 1)      # TP\nalarm = (flagged == 1) & (is_spam == 0)    # FP\nprint(hit.sum(), alarm.sum())\n",
+    "note": "The boxes by hand: two True/False masks combined with & and ~."
+   },
+   {
+    "code": "from sklearn.metrics import confusion_matrix\n\nbox = confusion_matrix(is_spam, flagged, labels=[0, 1])\nn_tn, n_fp, n_fn, n_tp = box.ravel()\n",
+    "note": "Truth first, prediction second. ravel reads row by row: tn, fp, fn, tp."
+   },
+   {
+    "code": "rupees = 1500 * n_fn + 200 * n_fp\n",
+    "note": "Turn the two kinds of mistake into money with a price for each."
+   },
+   {
+    "code": "shares = confusion_matrix(is_spam, flagged, normalize=\"true\")\n# each row (true class) adds up to 1\n",
+    "note": "Row shares: of the real spam messages, what share was flagged."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "confusion_matrix(y_pred, y_true): FP and FN swap places without any error.",
+    "fix": "Always confusion_matrix(y_true, y_pred), with labels=[0, 1]."
+   },
+   {
+    "mistake": "Unpacking ravel() as tp, fp, fn, tn.",
+    "fix": "The order is tn, fp, fn, tp (row 0 then row 1)."
+   },
+   {
+    "mistake": "Judging two models by accuracy alone.",
+    "fix": "Compare their matrices, or the cost of their FN and FP."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A fraud model flags a payment as fraud, but it was a normal payment. Which box is it in?",
+   "options": [
+    "True positive",
+    "False negative",
+    "False positive",
+    "True negative"
+   ],
+   "answer": 2,
+   "explain": "The model said positive (fraud) and was wrong: a false positive, a false alarm."
+  },
+  {
+   "q": "confusion_matrix(y_true, y_pred) returns [[50, 5], [10, 35]]. How many real positives did the model miss?",
+   "options": [
+    "10",
+    "5",
+    "35",
+    "50"
+   ],
+   "answer": 0,
+   "explain": "Row 1 is the real positives: 10 predicted 0 (FN) and 35 predicted 1 (TP). The misses are 10."
+  },
+  {
+   "q": "With the matrix [[50, 5], [10, 35]], what is the accuracy?",
+   "options": [
+    "0.35",
+    "0.85",
+    "0.50",
+    "0.88"
+   ],
+   "answer": 1,
+   "explain": "(TN + TP) / all = (50 + 35) / 100 = 0.85."
+  },
+  {
+   "q": "You lower a model's threshold from 0.5 to 0.2. What usually happens in the matrix?",
+   "options": [
+    "FN and FP both fall",
+    "Nothing changes",
+    "TP falls and TN rises",
+    "FN falls and FP rises"
+   ],
+   "answer": 3,
+   "explain": "More rows are predicted 1: some misses become catches (FN down, TP up) and some right 'no's become false alarms (TN down, FP up)."
+  },
+  {
+   "q": "In a 4-class BHK matrix, where are the right predictions?",
+   "options": [
+    "In the last row",
+    "On the diagonal, where the true class equals the predicted class",
+    "In the first column",
+    "Spread evenly in every box"
+   ],
+   "answer": 1,
+   "explain": "Row = true class, column = predicted class; right answers have the same row and column, the diagonal. np.trace(cm) adds them."
+  }
+ ]
+}

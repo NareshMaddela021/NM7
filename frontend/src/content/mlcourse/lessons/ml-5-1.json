@@ -1,0 +1,1125 @@
+{
+ "lesson": "ml-5-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A straight line z = w * x + b goes in; the S-shaped sigmoid squeezes it so every output lands between 0 and 1, a probability."
+  },
+  "example": "Priya's lending app does not just say yes or no to Arjun's loan: it says there is a 0.18 chance he stops paying.",
+  "name": "Logistic regression",
+  "definition": "Work out a line z = w * x + b from the features, then pass it through the sigmoid 1 / (1 + e^(-z)) to get the probability of class 1.",
+  "usedIn": "Loan approval at lending apps, telecom churn scores, UPI fraud checks, exam pass or fail predictions, and spam filters on phones."
+ },
+ "questions": [
+  {
+   "id": "ml-5-1-q1",
+   "display": "5.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "From credit score to probability",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nA lending app scores each applicant with the line z = 0.04 * (680 - credit_score) and squashes it into a probability of default with the sigmoid p = 1 / (1 + e^(-z)) (np.exp).\nFor every applicant, in file order, print <credit_score>: <p> with p to exactly 3 decimals (f\"{p:.3f}\").",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,4.5,17.0,829,12,0\n40,8.0,22.5,813,0,1\n26,18.7,13.4,597,5,1\n39,16.9,1.5,627,6,1\n22,19.7,20.6,649,1,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "829: 0.003\n813: 0.005\n597: 0.965\n627: 0.893\n649: 0.776",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,4.5,17.0,829,12,0\n40,8.0,22.5,813,0,1\n26,18.7,13.4,597,5,1\n39,16.9,1.5,627,6,1\n22,19.7,20.6,649,1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "690: 0.401\n678: 0.520\n660: 0.690\n694: 0.364\n747: 0.064\n625: 0.900",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n33,12.8,22.0,690,3,0\n44,3.7,8.1,678,10,1\n34,23.8,21.5,660,3,1\n54,19.9,4.9,694,13,1\n52,7.9,17.9,747,24,0\n55,4.2,4.9,625,11,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "585: 0.978\n614: 0.933\n579: 0.983\n584: 0.979",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,16.4,21.6,585,12,1\n48,16.4,19.6,614,5,1\n31,17.6,22.7,579,10,1\n44,18.0,7.2,584,11,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "794: 0.010\n592: 0.971\n693: 0.373\n808: 0.006\n778: 0.019\n605: 0.953\n829: 0.003",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n46,20.0,21.9,794,10,0\n48,11.0,13.9,592,23,1\n32,14.9,1.1,693,5,1\n25,19.6,19.3,808,4,0\n22,13.4,17.2,778,1,1\n23,7.0,8.7,605,2,1\n23,4.4,18.6,829,2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "760: 0.039\n792: 0.011\n839: 0.002\n794: 0.010\n823: 0.003",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n30,20.9,15.2,760,7,0\n51,9.7,3.7,792,10,1\n41,24.7,11.1,839,6,0\n23,7.4,25.0,794,2,0\n28,9.0,6.5,823,7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "820: 0.004\n676: 0.540\n765: 0.032\n568: 0.989\n574: 0.986\n832: 0.002\n753: 0.051\n705: 0.269",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,15.1,2.1,820,6,0\n52,6.6,2.7,676,0,0\n32,16.1,14.5,765,0,0\n50,18.3,12.1,568,2,1\n58,11.7,5.7,574,5,1\n43,15.0,19.4,832,22,0\n40,4.2,17.4,753,19,1\n23,18.2,7.3,705,2,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Below 680 the line z is positive, so p is above 0.5; above 680 it is negative and p is below 0.5. The sigmoid keeps every p between 0 and 1: 829: 0.003, 813: 0.005, 597: 0.965 ..."
+    },
+    {
+     "test": 1,
+     "why": "Below 680 the line z is positive, so p is above 0.5; above 680 it is negative and p is below 0.5. The sigmoid keeps every p between 0 and 1: 690: 0.401, 678: 0.520, 660: 0.690 ..."
+    },
+    {
+     "test": 2,
+     "why": "Below 680 the line z is positive, so p is above 0.5; above 680 it is negative and p is below 0.5. The sigmoid keeps every p between 0 and 1: 585: 0.978, 614: 0.933, 579: 0.983 ..."
+    }
+   ],
+   "hints": {
+    "idea": "The line can give any number; the sigmoid turns it into a probability between 0 and 1. z = 0 gives exactly 0.5.",
+    "approach": "z = 0.04 * (680 - loans[\"credit_score\"].to_numpy()); p = 1 / (1 + np.exp(-z)).",
+    "outline": "for score, prob in zip(scores, p): print(f\"{score}: {prob:.3f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv and take credit_score as a numpy array.",
+     "Work out the line z for every applicant.",
+     "Squash it: p = 1 / (1 + np.exp(-z)).",
+     "Loop over the scores and probabilities together with zip and print each with 3 decimals."
+    ],
+    "why": "This is the whole idea of logistic regression: a line first, then the sigmoid, so the answer reads as a chance of default. O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nscores = loans[\"credit_score\"].to_numpy()\nz = 0.04 * (680 - scores)\np = 1 / (1 + np.exp(-z))\nfor score, prob in zip(scores, p):\n    print(f\"{score}: {prob:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nloans = pd.read_csv(\"loans.csv\")\nscores = loans[\"credit_score\"].to_numpy()\nz = 0.04 * (680 - scores)\n# squash z into a probability and print one line per applicant\n"
+   },
+   "mistake": {
+    "text": "Writing np.exp(z) instead of np.exp(-z).",
+    "why": "Then a big z gives a probability near 0 instead of near 1: the sigmoid is 1 / (1 + e to the minus z)."
+   }
+  },
+  {
+   "id": "ml-5-1-q2",
+   "display": "5.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A straight line goes past 0 and 1",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nFit LinearRegression() on X = loans[[\"credit_score\"]] and y = defaulted (all rows) and predict the same rows. A probability must stay between 0 and 1; check whether the line does.\nPrint three lines: lowest: <smallest prediction>, highest: <largest prediction> (exactly 2 decimals) and outside 0 to 1: <how many predictions are below 0 or above 1>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,17.7,5.4,591,13,1\n48,6.7,10.4,572,17,1\n43,22.4,22.2,608,9,1\n41,19.6,14.9,596,1,1\n37,17.7,19.1,746,16,0\n32,12.3,9.3,616,11,1\n53,18.8,3.9,566,0,1\n54,17.0,23.1,630,2,1\n49,20.0,16.7,762,7,0\n41,24.0,1.0,710,11,0\n54,22.3,3.7,601,20,1\n39,22.3,4.5,839,10,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "lowest: -0.29\nhighest: 1.12\noutside 0 to 1: 3",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,17.7,5.4,591,13,1\n48,6.7,10.4,572,17,1\n43,22.4,22.2,608,9,1\n41,19.6,14.9,596,1,1\n37,17.7,19.1,746,16,0\n32,12.3,9.3,616,11,1\n53,18.8,3.9,566,0,1\n54,17.0,23.1,630,2,1\n49,20.0,16.7,762,7,0\n41,24.0,1.0,710,11,0\n54,22.3,3.7,601,20,1\n39,22.3,4.5,839,10,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lowest: -0.21\nhighest: 1.15\noutside 0 to 1: 5",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n26,13.6,11.1,644,5,1\n51,8.2,1.3,653,7,1\n30,5.0,21.9,644,2,1\n39,24.1,17.8,754,7,0\n45,11.5,15.8,699,13,1\n23,23.4,23.6,809,2,0\n51,6.0,23.5,613,9,1\n39,14.3,8.5,812,0,0\n25,14.1,17.5,741,4,0\n36,8.4,13.0,794,10,0\n28,7.8,5.0,750,7,0\n22,20.1,9.8,777,1,0\n43,19.4,5.3,728,20,1\n37,24.0,23.6,628,16,1\n30,24.3,23.7,837,6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lowest: -0.08\nhighest: 1.17\noutside 0 to 1: 4",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,17.7,5.4,581,13,1\n48,6.7,10.4,562,17,1\n43,22.4,22.2,598,9,1\n41,19.6,14.9,586,1,1\n37,17.7,19.1,736,16,0\n32,12.3,9.3,606,11,1\n53,18.8,3.9,556,0,1\n54,17.0,23.1,620,2,1\n49,20.0,16.7,752,7,0\n41,24.0,1.0,700,11,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lowest: -0.13\nhighest: 1.03\noutside 0 to 1: 7",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n41,13.6,23.0,790,5,0\n35,24.5,22.4,720,1,0\n26,22.5,21.6,565,5,1\n54,3.0,2.6,809,22,0\n29,24.0,6.7,603,8,1\n37,8.2,24.8,569,16,1\n45,12.5,5.8,578,8,1\n31,13.5,12.8,813,0,0\n56,24.3,15.0,662,11,1\n50,23.1,17.9,820,14,0\n43,21.1,15.6,837,10,0\n26,4.7,12.6,830,5,0\n27,17.3,22.9,674,0,0\n38,21.5,21.5,700,3,1\n28,12.5,17.5,680,7,0\n22,11.7,6.0,748,1,0\n50,10.6,9.5,794,18,0\n54,6.8,12.1,668,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lowest: -0.18\nhighest: 1.05\noutside 0 to 1: 5",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n26,18.3,11.4,815,5,0\n30,18.1,11.5,689,7,0\n25,14.7,10.8,607,4,1\n43,8.6,6.6,666,1,1\n40,9.8,15.5,795,16,0\n24,22.8,17.1,827,2,0\n42,22.7,15.8,666,21,0\n36,9.8,13.6,574,12,1\n51,24.3,17.0,627,2,1\n46,18.0,13.2,639,0,1\n58,12.1,10.5,725,2,0\n44,4.1,6.1,631,19,1\n49,21.9,1.5,762,3,0\n22,6.6,21.1,832,1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "lowest: -0.24\nhighest: 0.93\noutside 0 to 1: 3",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n28,9.5,14.4,637,0,1\n39,13.9,18.7,670,18,0\n37,9.2,19.3,735,16,0\n34,3.8,21.6,636,13,1\n57,18.8,12.6,740,16,0\n22,23.2,15.8,662,1,0\n50,8.3,14.9,796,22,0\n32,12.0,14.4,584,5,1\n44,24.4,23.1,790,0,0\n45,19.9,6.8,662,22,1\n55,24.0,20.0,584,13,1\n57,18.5,9.2,720,3,0\n44,14.6,9.1,567,9,0\n33,13.0,10.2,598,9,1\n41,20.2,6.3,633,16,1\n46,23.8,10.8,742,17,0\n27,18.4,11.9,589,4,1\n28,18.2,23.9,828,7,0\n55,17.8,9.0,570,2,1\n35,11.0,19.5,737,14,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A line keeps going up and down without end: for the safest scores it predicts below 0 and for the riskiest above 1, which no probability can be. lowest: -0.29, highest: 1.12, outside 0 to 1: 3."
+    },
+    {
+     "test": 1,
+     "why": "A line keeps going up and down without end: for the safest scores it predicts below 0 and for the riskiest above 1, which no probability can be. lowest: -0.21, highest: 1.15, outside 0 to 1: 5."
+    },
+    {
+     "test": 2,
+     "why": "A line keeps going up and down without end: for the safest scores it predicts below 0 and for the riskiest above 1, which no probability can be. lowest: -0.08, highest: 1.17, outside 0 to 1: 4."
+    }
+   ],
+   "hints": {
+    "idea": "LinearRegression knows nothing about 0 and 1: it fits a straight line through the 0s and 1s, and a line has no floor and no ceiling.",
+    "approach": "pred = model.predict(X); pred.min(), pred.max(); ((pred < 0) | (pred > 1)).sum().",
+    "outline": "fit; predict; print lowest and highest with :.2f; print the count with int()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv; X = loans[[\"credit_score\"]], y = loans[\"defaulted\"].",
+     "Fit LinearRegression and predict every row.",
+     "Take the smallest and the largest prediction.",
+     "Count the predictions below 0 or above 1 with a mask using |.",
+     "Print the three lines."
+    ],
+    "why": "This is why classification needs a new model: a straight line on a 0/1 target gives values like -0.3 or 1.2 that cannot be read as chances. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\"]]\ny = loans[\"defaulted\"]\npred = LinearRegression().fit(X, y).predict(X)\noutside = ((pred < 0) | (pred > 1)).sum()\nprint(f\"lowest: {pred.min():.2f}\")\nprint(f\"highest: {pred.max():.2f}\")\nprint(f\"outside 0 to 1: {int(outside)}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LinearRegression\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\"]]\ny = loans[\"defaulted\"]\n# fit the line, predict, and check the range\n"
+   },
+   "mistake": {
+    "text": "Using & instead of | in the mask.",
+    "why": "No prediction is below 0 and above 1 at the same time, so & always counts 0. Below 0 OR above 1 is |."
+   }
+  },
+  {
+   "id": "ml-5-1-q3",
+   "display": "5.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fit LogisticRegression",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nFit LogisticRegression() on X = loans[[\"credit_score\"]] and y = defaulted (all rows). Then predict the probability of default for three new applicants with credit scores 600, 700 and 800: build them as pd.DataFrame({\"credit_score\": [600, 700, 800]}) and use predict_proba(new)[:, 1].\nPrint one line per applicant: <score>: <probability> with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,3.6,8.7,711,6,1\n28,4.7,14.0,641,7,1\n32,12.4,2.1,763,11,0\n40,9.5,23.6,719,1,1\n46,14.1,7.5,657,17,0\n34,8.3,17.6,822,0,0\n45,4.9,6.6,675,8,1\n50,4.8,8.7,840,24,0\n51,13.3,21.8,757,24,0\n38,5.0,23.7,779,5,1\n28,14.2,4.7,638,2,1\n49,17.5,11.8,685,4,1\n53,4.7,14.1,819,18,0\n55,3.8,19.7,688,11,1\n41,12.7,14.0,590,3,1\n36,16.6,6.5,812,2,0\n22,10.9,14.2,678,1,1\n43,10.8,24.7,717,8,1\n35,4.7,3.3,625,10,1\n33,4.4,8.4,565,4,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "600: 0.989\n700: 0.809\n800: 0.170",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,3.6,8.7,711,6,1\n28,4.7,14.0,641,7,1\n32,12.4,2.1,763,11,0\n40,9.5,23.6,719,1,1\n46,14.1,7.5,657,17,0\n34,8.3,17.6,822,0,0\n45,4.9,6.6,675,8,1\n50,4.8,8.7,840,24,0\n51,13.3,21.8,757,24,0\n38,5.0,23.7,779,5,1\n28,14.2,4.7,638,2,1\n49,17.5,11.8,685,4,1\n53,4.7,14.1,819,18,0\n55,3.8,19.7,688,11,1\n41,12.7,14.0,590,3,1\n36,16.6,6.5,812,2,0\n22,10.9,14.2,678,1,1\n43,10.8,24.7,717,8,1\n35,4.7,3.3,625,10,1\n33,4.4,8.4,565,4,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "600: 0.967\n700: 0.355\n800: 0.010",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n45,4.3,11.1,648,19,1\n47,5.2,23.3,564,11,1\n23,3.9,8.5,642,2,1\n58,18.5,15.1,726,13,0\n33,24.9,11.2,781,12,0\n28,3.0,5.3,768,7,0\n32,3.8,13.8,712,11,1\n51,17.9,16.1,658,9,1\n26,10.2,12.9,747,2,0\n36,10.2,13.5,749,15,0\n22,9.4,19.9,689,1,1\n55,14.2,23.7,758,10,0\n39,10.9,1.4,679,18,0\n26,16.7,16.4,682,3,0\n30,11.6,10.7,638,9,1\n41,18.4,19.6,657,6,1\n23,5.9,5.1,596,2,1\n41,11.6,17.0,743,6,0\n55,22.4,15.1,751,13,0\n35,9.2,1.7,804,4,0\n31,7.3,8.5,617,0,1\n52,14.7,20.9,659,10,1\n32,24.5,4.8,786,11,0\n58,15.5,16.5,621,9,0\n44,6.5,11.0,832,10,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "600: 0.597\n700: 0.292\n800: 0.103",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,18.2,17.1,761,3,0\n41,16.5,21.4,593,13,1\n34,24.2,12.1,662,13,0\n46,5.2,5.3,659,19,0\n25,8.5,15.9,691,4,1\n48,24.0,2.3,841,14,0\n48,21.1,13.7,750,17,0\n55,13.5,3.5,766,8,1\n46,10.5,18.0,730,8,1\n35,20.0,6.8,684,14,0\n27,24.3,5.0,779,0,0\n54,12.4,3.1,844,19,0\n30,11.7,1.4,728,3,0\n27,9.4,13.1,599,6,1\n35,20.4,20.8,623,14,0\n56,12.2,14.5,797,2,0\n29,7.0,10.2,748,8,0\n22,24.4,5.1,693,1,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "600: 0.757\n700: 0.355\n800: 0.089",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n55,7.3,11.2,645,4,1\n33,23.6,11.2,589,12,1\n42,17.3,21.9,579,21,1\n30,21.4,7.8,666,9,0\n56,11.5,23.6,618,6,1\n28,14.9,5.9,591,7,0\n47,8.8,23.6,765,12,0\n51,13.2,9.5,701,6,0\n52,6.0,12.1,781,16,0\n23,20.6,13.3,560,2,1\n56,6.3,6.8,667,7,1\n43,7.4,20.4,566,13,1\n39,9.4,12.4,663,11,0\n45,11.7,16.7,674,15,0\n23,5.5,2.1,834,2,0\n35,16.9,9.0,839,6,0\n37,12.2,24.5,761,16,0\n49,24.4,22.4,798,4,0\n45,8.8,12.8,597,9,1\n55,22.0,14.2,744,22,0\n54,17.0,9.7,769,23,0\n57,22.4,24.9,680,7,1\n47,14.0,21.4,754,14,0\n53,24.1,2.7,787,5,1\n33,5.5,11.7,802,12,1\n40,7.5,7.2,806,14,0\n47,7.2,11.4,711,24,0\n26,8.6,6.9,803,5,0\n35,3.9,13.9,752,14,0\n55,24.4,7.5,801,18,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "600: 0.767\n700: 0.191\n800: 0.017",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n31,12.9,17.2,809,8,0\n30,9.1,17.4,615,9,1\n34,24.3,22.5,579,13,1\n46,19.5,6.3,782,12,0\n32,12.4,19.4,722,11,0\n25,4.9,20.8,593,3,1\n26,6.4,11.6,733,5,0\n42,24.5,20.8,716,4,1\n45,9.6,1.8,782,20,0\n48,16.3,12.8,759,22,0\n27,6.4,19.4,827,6,0\n58,5.2,8.9,595,15,1\n23,6.1,17.1,840,2,0\n28,4.3,5.5,840,7,0\n36,8.3,3.9,650,11,0\n54,14.7,17.8,671,2,0\n45,21.8,18.8,592,22,0\n46,19.0,23.7,791,7,0\n41,11.2,12.9,822,13,0\n34,9.0,13.8,835,5,0\n24,13.3,13.6,604,3,1\n35,24.4,20.8,837,7,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "600: 0.963\n700: 0.575\n800: 0.067",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,4.9,18.2,810,6,0\n28,7.1,7.2,758,6,1\n23,19.5,2.1,724,2,0\n35,3.1,6.4,701,5,1\n53,13.1,6.0,752,10,0\n41,7.9,6.2,596,19,1\n39,14.7,6.8,655,6,1\n30,25.0,6.6,672,9,1\n32,10.8,16.4,675,11,1\n46,13.6,20.2,758,1,0\n43,22.4,4.3,813,19,0\n29,8.9,1.5,816,8,0\n44,11.8,2.9,840,19,0\n45,14.6,9.8,848,22,0\n42,16.9,8.6,743,12,0\n46,18.7,13.0,678,5,1\n56,15.4,24.8,598,2,1\n39,6.9,1.3,752,5,0\n25,24.1,19.6,639,4,1\n31,12.9,6.8,589,7,1\n52,20.3,5.4,707,22,0\n57,23.0,24.0,708,4,0\n25,8.9,18.6,746,4,1\n23,12.8,4.9,635,2,0\n49,17.5,9.9,797,0,0\n41,7.7,13.1,773,13,0\n26,7.0,15.4,721,0,1\n32,19.3,1.3,809,2,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The model learns from the file that lower scores default more, so the probability falls as the score rises, and every value stays between 0 and 1: 600: 0.989, 700: 0.809, 800: 0.170."
+    },
+    {
+     "test": 1,
+     "why": "The model learns from the file that lower scores default more, so the probability falls as the score rises, and every value stays between 0 and 1: 600: 0.967, 700: 0.355, 800: 0.010."
+    },
+    {
+     "test": 2,
+     "why": "The model learns from the file that lower scores default more, so the probability falls as the score rises, and every value stays between 0 and 1: 600: 0.597, 700: 0.292, 800: 0.103."
+    }
+   ],
+   "hints": {
+    "idea": "LogisticRegression is fitted like LinearRegression, but predict_proba gives probabilities. Its column 1 is the chance of class 1 (default).",
+    "approach": "model = LogisticRegression().fit(X, y); new = pd.DataFrame({\"credit_score\": [600, 700, 800]}); p = model.predict_proba(new)[:, 1].",
+    "outline": "for score, prob in zip([600, 700, 800], p): print(f\"{score}: {prob:.3f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read loans.csv, X with one column credit_score, y = defaulted.",
+     "Fit LogisticRegression on all rows.",
+     "Build the three new applicants as a DataFrame with the same column name.",
+     "predict_proba(new) has two columns, P(0) and P(1); take [:, 1].",
+     "Print each score with its probability."
+    ],
+    "why": "predict_proba is what a lending app shows: not just yes or no, but how likely the default is. Fitting is fast; predicting is O(rows times features)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\"]]\ny = loans[\"defaulted\"]\nmodel = LogisticRegression().fit(X, y)\nnew = pd.DataFrame({\"credit_score\": [600, 700, 800]})\np = model.predict_proba(new)[:, 1]\nfor score, prob in zip([600, 700, 800], p):\n    print(f\"{score}: {prob:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"credit_score\"]]\ny = loans[\"defaulted\"]\n# fit, then the probability of default for 600, 700 and 800\n"
+   },
+   "mistake": {
+    "text": "Taking predict_proba(new)[:, 0].",
+    "why": "Column 0 is the probability of class 0 (paid back). The chance of default, class 1, is column 1."
+   }
+  },
+  {
+   "id": "ml-5-1-q4",
+   "display": "5.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read the weight",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0).\nFit LogisticRegression() on X = churn[[\"complaints\"]] and y = churned (all rows). Its line is z = w * complaints + b, with w = coef_[0][0] and b = intercept_[0].\nPrint three lines: w: <w> and b: <b> with exactly 3 decimals, then more complaints, more churn if w > 0, else more complaints, less churn.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,859,35,1,prepaid,0\n57,849,51,2,prepaid,0\n53,689,18,1,postpaid,0\n62,679,35,1,prepaid,0\n5,259,6,0,postpaid,1\n32,639,32,0,prepaid,0\n2,769,10,0,postpaid,1\n5,879,32,0,postpaid,0\n30,579,51,3,prepaid,1\n18,329,51,4,prepaid,1\n2,549,35,2,prepaid,1\n4,1169,51,0,postpaid,0\n46,379,9,0,prepaid,0\n33,579,22,2,postpaid,1\n25,679,36,0,prepaid,0\n3,609,2,0,prepaid,1\n33,529,38,0,postpaid,0\n7,889,1,0,postpaid,1\n24,409,3,0,prepaid,0\n22,629,3,0,postpaid,1\n67,349,13,0,postpaid,0\n40,369,52,1,postpaid,0\n65,729,38,1,prepaid,1\n2,719,47,0,prepaid,1\n60,1169,48,1,prepaid,0\n41,1029,51,2,prepaid,1\n26,709,9,2,prepaid,1\n63,549,57,3,prepaid,0\n47,999,27,1,postpaid,0\n9,929,33,1,prepaid,1\n31,959,2,1,postpaid,1\n27,969,29,1,prepaid,0\n41,1189,56,0,prepaid,0\n41,469,7,1,prepaid,1\n19,1159,10,2,prepaid,1\n6,949,29,0,postpaid,1\n65,779,57,0,prepaid,0\n18,359,51,0,postpaid,0\n21,589,36,2,prepaid,1\n62,649,39,2,postpaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "w: 0.487\nb: -0.548\nmore complaints, more churn",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n65,859,35,1,prepaid,0\n57,849,51,2,prepaid,0\n53,689,18,1,postpaid,0\n62,679,35,1,prepaid,0\n5,259,6,0,postpaid,1\n32,639,32,0,prepaid,0\n2,769,10,0,postpaid,1\n5,879,32,0,postpaid,0\n30,579,51,3,prepaid,1\n18,329,51,4,prepaid,1\n2,549,35,2,prepaid,1\n4,1169,51,0,postpaid,0\n46,379,9,0,prepaid,0\n33,579,22,2,postpaid,1\n25,679,36,0,prepaid,0\n3,609,2,0,prepaid,1\n33,529,38,0,postpaid,0\n7,889,1,0,postpaid,1\n24,409,3,0,prepaid,0\n22,629,3,0,postpaid,1\n67,349,13,0,postpaid,0\n40,369,52,1,postpaid,0\n65,729,38,1,prepaid,1\n2,719,47,0,prepaid,1\n60,1169,48,1,prepaid,0\n41,1029,51,2,prepaid,1\n26,709,9,2,prepaid,1\n63,549,57,3,prepaid,0\n47,999,27,1,postpaid,0\n9,929,33,1,prepaid,1\n31,959,2,1,postpaid,1\n27,969,29,1,prepaid,0\n41,1189,56,0,prepaid,0\n41,469,7,1,prepaid,1\n19,1159,10,2,prepaid,1\n6,949,29,0,postpaid,1\n65,779,57,0,prepaid,0\n18,359,51,0,postpaid,0\n21,589,36,2,prepaid,1\n62,649,39,2,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w: 1.007\nb: -1.730\nmore complaints, more churn",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n52,1149,43,2,prepaid,1\n24,829,53,2,prepaid,1\n58,699,44,0,prepaid,0\n60,529,47,1,postpaid,0\n51,859,9,0,postpaid,0\n9,169,2,1,prepaid,1\n47,329,17,0,postpaid,0\n6,369,4,0,postpaid,0\n34,559,36,2,prepaid,1\n40,1039,45,0,postpaid,0\n60,719,41,0,prepaid,1\n9,959,44,0,prepaid,1\n8,909,33,2,postpaid,1\n12,499,48,1,postpaid,0\n35,639,37,3,prepaid,1\n15,269,60,0,prepaid,0\n52,739,4,1,prepaid,0\n36,1139,7,0,prepaid,0\n45,459,53,2,postpaid,0\n62,259,57,1,prepaid,0\n70,689,9,1,prepaid,0\n59,489,32,1,prepaid,0\n12,409,2,1,postpaid,1\n2,679,54,0,prepaid,1\n2,709,26,1,postpaid,0\n17,909,24,2,postpaid,0\n59,339,29,1,prepaid,0\n19,519,7,0,postpaid,0\n1,859,57,0,postpaid,0\n7,839,26,2,postpaid,0\n69,1089,59,0,prepaid,0\n3,1049,54,2,prepaid,1\n25,149,46,2,prepaid,0\n33,669,48,3,prepaid,1\n22,409,38,3,prepaid,1\n64,1059,60,1,prepaid,0\n17,1189,30,2,prepaid,0\n46,1159,35,1,prepaid,1\n33,479,18,2,prepaid,1\n32,849,23,0,prepaid,0\n17,1039,9,1,prepaid,0\n50,1059,13,0,prepaid,0\n20,829,46,2,prepaid,1\n63,189,25,0,postpaid,0\n58,179,52,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w: 1.100\nb: -1.240\nmore complaints, more churn",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n69,669,50,0,prepaid,0\n67,849,24,1,prepaid,0\n35,639,36,1,prepaid,1\n48,589,49,1,postpaid,0\n8,849,48,0,prepaid,0\n26,589,55,1,postpaid,0\n59,1159,36,0,postpaid,0\n19,1059,60,0,postpaid,0\n37,989,20,2,prepaid,1\n17,739,15,2,prepaid,1\n14,1089,52,0,postpaid,1\n44,569,21,2,postpaid,0\n24,879,25,0,postpaid,0\n70,359,43,0,prepaid,0\n35,649,36,0,postpaid,0\n34,419,21,3,prepaid,1\n24,439,4,1,prepaid,1\n13,939,59,2,postpaid,1\n31,1119,46,1,postpaid,1\n42,659,44,1,postpaid,0\n32,659,52,1,prepaid,1\n10,1089,7,0,prepaid,1\n29,429,12,1,prepaid,0\n59,339,51,1,postpaid,0\n15,519,58,3,postpaid,1\n54,389,26,0,prepaid,0\n25,629,46,0,prepaid,1\n22,1049,33,0,prepaid,0\n9,609,6,1,prepaid,1\n49,479,29,1,prepaid,0\n43,1049,48,0,prepaid,0\n7,719,54,4,prepaid,1\n11,1089,19,1,prepaid,1\n49,489,47,1,postpaid,0\n24,359,2,0,postpaid,0\n33,189,41,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w: 0.801\nb: -0.865\nmore complaints, more churn",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n21,599,46,1,prepaid,1\n24,859,26,1,postpaid,1\n58,269,57,0,postpaid,0\n37,189,19,1,prepaid,0\n17,1049,9,1,prepaid,1\n3,389,3,0,prepaid,0\n35,249,53,1,prepaid,0\n51,1169,54,3,postpaid,0\n63,669,22,0,prepaid,0\n32,1179,23,0,prepaid,1\n12,749,28,1,postpaid,0\n43,1129,31,1,prepaid,0\n40,859,50,3,prepaid,1\n72,989,60,0,prepaid,0\n37,949,51,2,postpaid,1\n5,339,11,1,prepaid,0\n43,339,32,0,postpaid,0\n3,479,28,0,prepaid,1\n2,149,7,1,prepaid,1\n16,659,5,1,prepaid,0\n25,529,49,2,prepaid,1\n30,569,7,1,postpaid,1\n23,1039,54,2,prepaid,1\n4,939,9,2,postpaid,1\n28,559,1,1,prepaid,0\n57,659,26,1,prepaid,1\n23,559,33,2,postpaid,0\n9,739,9,0,prepaid,1\n54,229,30,2,prepaid,1\n55,1059,23,0,prepaid,0\n60,1029,60,0,prepaid,0\n51,1049,15,1,postpaid,0\n27,909,31,0,prepaid,1\n37,669,6,3,prepaid,1\n7,809,58,1,prepaid,1\n2,929,53,0,postpaid,0\n47,279,9,0,postpaid,0\n55,469,60,0,prepaid,0\n12,509,33,0,postpaid,1\n67,599,20,2,postpaid,0\n32,849,37,0,prepaid,0\n9,209,16,3,postpaid,1\n18,849,34,1,postpaid,1\n3,309,10,2,postpaid,1\n28,279,47,1,prepaid,0\n13,439,45,0,postpaid,0\n64,539,2,0,prepaid,0\n8,389,8,5,prepaid,1\n47,539,60,1,postpaid,1\n16,779,16,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w: 0.457\nb: -0.915\nmore complaints, more churn",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n1,599,5,0,prepaid,0\n30,619,32,1,postpaid,0\n31,919,54,3,prepaid,1\n43,189,22,0,prepaid,1\n23,499,13,0,prepaid,0\n22,299,36,1,prepaid,1\n33,959,44,0,postpaid,1\n2,499,3,3,prepaid,1\n61,1159,50,1,postpaid,0\n69,1189,52,2,prepaid,0\n10,499,51,1,postpaid,0\n56,799,17,0,postpaid,0\n39,1019,50,0,prepaid,1\n57,439,1,1,prepaid,0\n37,189,5,1,postpaid,0\n20,749,2,3,prepaid,1\n55,1129,47,0,prepaid,0\n48,329,26,0,prepaid,0\n3,999,41,0,prepaid,1\n69,349,48,2,postpaid,0\n16,1079,56,1,postpaid,0\n70,909,56,1,prepaid,0\n71,559,2,1,postpaid,0\n72,729,34,2,postpaid,0\n54,729,56,1,prepaid,0\n54,879,52,0,prepaid,0\n15,499,23,1,postpaid,0\n64,1089,52,1,postpaid,0\n29,1009,52,0,prepaid,1\n59,409,33,1,postpaid,0\n38,959,15,0,prepaid,0\n17,799,17,0,prepaid,0\n61,889,4,1,prepaid,0\n6,229,54,1,prepaid,1\n30,709,6,2,prepaid,1\n5,1029,31,3,prepaid,1\n1,359,50,1,prepaid,1\n61,359,59,1,postpaid,0\n14,539,59,0,postpaid,0\n72,409,60,1,prepaid,0\n8,849,32,0,postpaid,1\n23,679,19,3,postpaid,1\n11,949,43,0,prepaid,1\n24,979,59,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "w: 0.824\nb: -1.513\nmore complaints, more churn",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n62,419,53,0,postpaid,0\n28,899,3,2,prepaid,1\n3,449,24,1,prepaid,0\n41,809,2,1,postpaid,1\n64,1189,18,1,prepaid,0\n17,449,39,1,prepaid,1\n31,859,59,1,postpaid,0\n32,219,53,0,postpaid,0\n26,1129,3,1,prepaid,1\n69,249,19,0,prepaid,0\n58,1059,26,0,prepaid,0\n30,509,29,1,prepaid,0\n24,849,32,1,postpaid,0\n30,399,50,2,prepaid,1\n55,1099,1,1,postpaid,1\n43,889,12,2,prepaid,1\n66,889,45,0,prepaid,0\n34,159,11,1,prepaid,0\n34,239,4,0,postpaid,0\n29,769,43,1,postpaid,1\n31,769,45,0,prepaid,0\n8,229,51,0,prepaid,1\n35,699,30,1,prepaid,1\n36,1069,2,1,postpaid,0\n37,279,9,1,prepaid,0\n9,699,7,3,postpaid,1\n14,249,33,3,postpaid,1\n69,219,52,1,prepaid,0\n68,619,9,1,prepaid,0\n71,179,60,2,prepaid,0\n59,359,46,1,prepaid,1\n51,259,1,2,prepaid,0\n52,789,5,0,prepaid,0\n28,429,24,1,prepaid,0\n22,969,19,0,postpaid,1\n35,849,33,1,postpaid,0\n68,369,58,0,postpaid,0\n49,209,13,1,prepaid,0\n64,759,49,3,prepaid,0\n62,299,38,0,postpaid,0\n30,159,57,3,postpaid,1\n51,609,44,1,postpaid,0\n64,209,54,1,postpaid,0\n48,939,35,2,prepaid,0\n52,219,16,0,prepaid,0\n59,749,35,1,postpaid,0\n64,1079,40,1,prepaid,1\n64,419,59,2,postpaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A positive w pushes z, and so the probability, up with every extra complaint; b sets the starting point at 0 complaints: w: 0.487, b: -0.548, more complaints, more churn."
+    },
+    {
+     "test": 1,
+     "why": "A positive w pushes z, and so the probability, up with every extra complaint; b sets the starting point at 0 complaints: w: 1.007, b: -1.730, more complaints, more churn."
+    },
+    {
+     "test": 2,
+     "why": "A positive w pushes z, and so the probability, up with every extra complaint; b sets the starting point at 0 complaints: w: 1.100, b: -1.240, more complaints, more churn."
+    }
+   ],
+   "hints": {
+    "idea": "Logistic regression is a line inside a sigmoid. The weight's sign tells the direction: positive means more of the feature, more chance of class 1.",
+    "approach": "coef_ is a 2-D array (one row per class line), so the weight is model.coef_[0][0]; the intercept is model.intercept_[0].",
+    "outline": "w = model.coef_[0][0]; b = model.intercept_[0]; print both with :.3f; then if w > 0 ... else ..."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv; X = churn[[\"complaints\"]], y = churn[\"churned\"].",
+     "Fit LogisticRegression.",
+     "Take w from coef_[0][0] and b from intercept_[0].",
+     "Print them with 3 decimals.",
+     "Print the direction from the sign of w."
+    ],
+    "why": "The weights are what a telecom analyst explains to the retention team: each complaint raises the churn risk. Reading them is O(1)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\nw = model.coef_[0][0]\nb = model.intercept_[0]\nprint(f\"w: {w:.3f}\")\nprint(f\"b: {b:.3f}\")\nif w > 0:\n    print(\"more complaints, more churn\")\nelse:\n    print(\"more complaints, less churn\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\n# read w and b, print them and the direction\n"
+   },
+   "mistake": {
+    "text": "Writing model.coef_[0] and printing it with :.3f.",
+    "why": "coef_[0] is still an array (one weight per feature); format needs one number, so take coef_[0][0]."
+   }
+  },
+  {
+   "id": "ml-5-1-q5",
+   "display": "5.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The sigmoid by hand matches predict_proba",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0).\nFit LogisticRegression() on X = churn[[\"tenure_months\", \"complaints\"]] and y = churned (all rows). For the FIRST customer only, work out by hand z = w1 * tenure_months + w2 * complaints + b (weights from coef_[0], b = intercept_[0]) and p = 1 / (1 + e^(-z)).\nPrint three lines with exactly 3 decimals: z: <z>, by hand: <p>, predict_proba: <predict_proba of the first row, column 1>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,199,10,3,postpaid,0\n29,659,36,0,postpaid,0\n7,579,14,0,prepaid,1\n29,939,19,0,prepaid,1\n8,819,28,1,prepaid,0\n9,1059,14,0,postpaid,0\n50,629,28,1,postpaid,1\n63,329,52,0,postpaid,0\n27,579,17,0,prepaid,0\n48,1149,39,1,prepaid,0\n57,539,1,1,prepaid,1\n6,359,39,3,prepaid,1\n13,669,48,0,postpaid,1\n48,449,33,1,prepaid,1\n30,739,45,0,postpaid,0\n6,339,30,1,postpaid,1\n62,989,4,0,prepaid,0\n33,309,12,0,prepaid,0\n44,539,9,2,postpaid,1\n9,1169,57,0,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "z: 0.341\nby hand: 0.584\npredict_proba: 0.584",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n58,199,10,3,postpaid,0\n29,659,36,0,postpaid,0\n7,579,14,0,prepaid,1\n29,939,19,0,prepaid,1\n8,819,28,1,prepaid,0\n9,1059,14,0,postpaid,0\n50,629,28,1,postpaid,1\n63,329,52,0,postpaid,0\n27,579,17,0,prepaid,0\n48,1149,39,1,prepaid,0\n57,539,1,1,prepaid,1\n6,359,39,3,prepaid,1\n13,669,48,0,postpaid,1\n48,449,33,1,prepaid,1\n30,739,45,0,postpaid,0\n6,339,30,1,postpaid,1\n62,989,4,0,prepaid,0\n33,309,12,0,prepaid,0\n44,539,9,2,postpaid,1\n9,1169,57,0,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: -1.308\nby hand: 0.213\npredict_proba: 0.213",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n29,179,24,1,postpaid,0\n36,179,36,1,postpaid,0\n43,679,16,2,prepaid,0\n64,859,54,0,prepaid,0\n64,609,38,2,prepaid,0\n39,929,50,3,prepaid,1\n14,199,47,2,prepaid,1\n13,979,56,2,prepaid,1\n50,699,56,1,prepaid,0\n33,1109,13,0,prepaid,0\n37,869,33,2,prepaid,0\n30,149,48,1,postpaid,0\n51,599,32,0,prepaid,0\n16,419,2,1,prepaid,0\n37,589,15,4,prepaid,0\n46,939,10,1,postpaid,1\n29,549,25,0,prepaid,0\n71,489,21,2,prepaid,0\n48,449,39,2,prepaid,1\n71,1149,41,1,prepaid,0\n34,609,59,0,prepaid,0\n39,449,11,2,prepaid,0\n24,429,53,0,prepaid,0\n38,969,11,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: 0.137\nby hand: 0.534\npredict_proba: 0.534",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n26,859,38,1,prepaid,1\n59,659,59,1,prepaid,0\n28,539,27,0,postpaid,0\n23,749,48,1,prepaid,0\n70,749,10,0,prepaid,0\n41,459,44,1,prepaid,0\n3,1059,34,1,postpaid,1\n56,269,16,1,prepaid,0\n18,989,56,2,prepaid,1\n14,739,7,0,postpaid,1\n44,189,60,0,prepaid,0\n5,1139,35,2,prepaid,1\n6,209,30,1,postpaid,0\n30,1089,4,1,prepaid,1\n59,489,52,0,postpaid,0\n1,649,47,1,postpaid,0\n69,1159,59,1,prepaid,0\n42,309,59,0,postpaid,0\n3,989,25,0,postpaid,0\n25,239,13,2,postpaid,1\n25,619,46,1,prepaid,1\n9,469,51,2,postpaid,1\n61,269,3,1,postpaid,0\n2,649,13,2,prepaid,1\n38,509,25,0,prepaid,1\n35,929,36,1,postpaid,0\n30,789,53,2,prepaid,1\n58,389,13,0,postpaid,0\n13,809,29,1,postpaid,1\n35,1149,56,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: -0.411\nby hand: 0.399\npredict_proba: 0.399",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n70,529,24,1,prepaid,0\n69,669,14,0,prepaid,0\n26,949,51,1,prepaid,1\n50,1199,45,2,postpaid,1\n20,629,2,2,prepaid,1\n67,1159,42,1,prepaid,1\n22,389,44,3,prepaid,1\n66,279,39,1,postpaid,0\n10,699,20,1,postpaid,0\n39,159,33,0,postpaid,0\n37,209,6,0,prepaid,0\n49,1079,25,1,postpaid,1\n48,919,6,0,prepaid,1\n25,1159,25,0,postpaid,0\n21,729,7,2,prepaid,1\n21,1189,30,2,postpaid,1\n63,689,27,2,prepaid,0\n47,219,36,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: 0.159\nby hand: 0.540\npredict_proba: 0.540",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n27,1169,30,0,prepaid,1\n55,479,47,0,postpaid,1\n72,159,54,0,prepaid,0\n1,519,44,1,prepaid,1\n11,599,60,0,prepaid,1\n22,629,53,1,prepaid,1\n56,1109,19,0,prepaid,0\n68,889,8,3,prepaid,1\n33,429,12,2,postpaid,1\n8,359,35,2,postpaid,1\n48,489,5,0,prepaid,1\n70,1159,24,2,postpaid,0\n57,1019,8,2,prepaid,0\n51,549,60,2,prepaid,0\n37,809,12,0,prepaid,1\n62,619,51,0,prepaid,0\n37,449,13,1,postpaid,0\n9,449,34,0,postpaid,0\n45,209,49,1,prepaid,0\n39,219,29,1,postpaid,1\n69,879,33,3,postpaid,0\n43,1049,29,1,postpaid,0\n21,569,50,0,postpaid,0\n47,439,35,0,prepaid,0\n29,939,53,1,prepaid,1\n22,239,1,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "z: -1.430\nby hand: 0.193\npredict_proba: 0.193",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n16,1019,44,0,prepaid,0\n58,629,48,2,prepaid,1\n34,879,32,1,prepaid,0\n70,309,11,0,prepaid,0\n45,519,9,5,prepaid,1\n26,1179,11,1,postpaid,0\n35,1179,49,0,postpaid,0\n53,179,31,1,postpaid,0\n2,919,55,0,prepaid,1\n3,579,24,1,prepaid,0\n21,209,47,0,postpaid,0\n37,599,24,1,prepaid,1\n16,939,52,2,postpaid,1\n32,659,54,0,postpaid,0\n28,689,21,1,postpaid,1\n63,389,33,0,postpaid,0\n70,249,49,0,postpaid,0\n16,179,36,0,postpaid,0\n63,189,59,2,prepaid,1\n32,229,7,2,prepaid,0\n37,1129,35,4,prepaid,1\n1,1099,1,2,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "predict_proba does exactly the two steps of this lesson, a line and then the sigmoid, so the hand value and the library value agree: z: 0.341, by hand: 0.584, predict_proba: 0.584."
+    },
+    {
+     "test": 1,
+     "why": "predict_proba does exactly the two steps of this lesson, a line and then the sigmoid, so the hand value and the library value agree: z: -1.308, by hand: 0.213, predict_proba: 0.213."
+    },
+    {
+     "test": 2,
+     "why": "predict_proba does exactly the two steps of this lesson, a line and then the sigmoid, so the hand value and the library value agree: z: 0.137, by hand: 0.534, predict_proba: 0.534."
+    }
+   ],
+   "hints": {
+    "idea": "There is no magic in predict_proba: z is a weighted sum plus the intercept, and the probability is the sigmoid of z.",
+    "approach": "row = X.iloc[0]; w = model.coef_[0]; z = w[0] * row[\"tenure_months\"] + w[1] * row[\"complaints\"] + model.intercept_[0].",
+    "outline": "p = 1 / (1 + np.exp(-z)); lib = model.predict_proba(X.iloc[[0]])[0, 1]; print the three values."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit on two features.",
+     "Take the first row with X.iloc[0].",
+     "z = w1 * tenure + w2 * complaints + b, weights from coef_[0].",
+     "p = 1 / (1 + np.exp(-z)).",
+     "predict_proba(X.iloc[[0]])[0, 1] (double brackets keep it a table) gives the library's value; print all three."
+    ],
+    "why": "Knowing it is just a line in a sigmoid lets you explain any single prediction to a customer care manager. O(features) per row."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\nw = model.coef_[0]\nb = model.intercept_[0]\nrow = X.iloc[0]\nz = w[0] * row[\"tenure_months\"] + w[1] * row[\"complaints\"] + b\np = 1 / (1 + np.exp(-z))\nlib = model.predict_proba(X.iloc[[0]])[0, 1]\nprint(f\"z: {z:.3f}\")\nprint(f\"by hand: {p:.3f}\")\nprint(f\"predict_proba: {lib:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\n# z and p for the first customer by hand, then predict_proba\n"
+   },
+   "mistake": {
+    "text": "Forgetting the intercept b in z.",
+    "why": "Without b the line passes through 0 and the probability is wrong. z = weighted sum + intercept_[0]."
+   }
+  },
+  {
+   "id": "ml-5-1-q6",
+   "display": "5.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Odds per complaint",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0).\nFit LogisticRegression() on X = churn[[\"complaints\"]] and y = churned (all rows). The odds of churning are p / (1 - p). Work out p for 0 complaints and for 1 complaint with predict_proba (a DataFrame with a complaints column), then the odds of each and the ratio odds(1) / odds(0). In logistic regression this ratio is the same as e^w (np.exp(coef_[0][0])).\nPrint four lines with exactly 3 decimals: odds at 0: <odds>, odds at 1: <odds>, ratio: <ratio>, exp(w): <e^w>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n19,339,48,1,prepaid,1\n52,469,58,1,postpaid,1\n11,649,41,1,prepaid,0\n39,639,1,0,prepaid,0\n37,1149,49,2,prepaid,0\n53,619,28,1,postpaid,0\n70,399,31,0,postpaid,0\n44,369,13,1,prepaid,0\n14,399,25,3,prepaid,1\n51,849,43,2,prepaid,0\n47,1019,36,0,postpaid,1\n22,649,47,2,prepaid,1\n23,169,15,0,postpaid,0\n41,799,19,3,postpaid,1\n69,499,30,2,prepaid,0\n50,689,18,1,prepaid,0\n25,1069,30,1,prepaid,1\n63,989,23,1,postpaid,0\n16,879,35,2,prepaid,1\n10,849,52,2,prepaid,1\n70,699,7,1,prepaid,0\n5,719,57,1,postpaid,0\n4,539,46,0,prepaid,0\n33,969,43,1,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "odds at 0: 0.274\nodds at 1: 0.592\nratio: 2.160\nexp(w): 2.160",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n19,339,48,1,prepaid,1\n52,469,58,1,postpaid,1\n11,649,41,1,prepaid,0\n39,639,1,0,prepaid,0\n37,1149,49,2,prepaid,0\n53,619,28,1,postpaid,0\n70,399,31,0,postpaid,0\n44,369,13,1,prepaid,0\n14,399,25,3,prepaid,1\n51,849,43,2,prepaid,0\n47,1019,36,0,postpaid,1\n22,649,47,2,prepaid,1\n23,169,15,0,postpaid,0\n41,799,19,3,postpaid,1\n69,499,30,2,prepaid,0\n50,689,18,1,prepaid,0\n25,1069,30,1,prepaid,1\n63,989,23,1,postpaid,0\n16,879,35,2,prepaid,1\n10,849,52,2,prepaid,1\n70,699,7,1,prepaid,0\n5,719,57,1,postpaid,0\n4,539,46,0,prepaid,0\n33,969,43,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "odds at 0: 0.259\nodds at 1: 0.575\nratio: 2.218\nexp(w): 2.218",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n19,719,10,1,postpaid,1\n38,709,10,0,postpaid,0\n31,1189,9,0,postpaid,0\n58,379,8,0,postpaid,0\n17,789,30,1,prepaid,1\n6,459,52,2,postpaid,1\n70,269,46,0,prepaid,0\n23,249,5,0,prepaid,0\n69,289,25,2,prepaid,0\n11,809,3,1,prepaid,0\n70,889,59,0,postpaid,0\n23,339,35,0,prepaid,0\n35,499,32,0,postpaid,0\n69,309,22,3,postpaid,1\n3,449,54,1,postpaid,1\n68,1019,4,2,prepaid,0\n22,1079,42,2,prepaid,1\n60,1099,60,0,postpaid,0\n50,209,2,2,postpaid,0\n15,1069,3,0,postpaid,0\n1,379,34,1,prepaid,1\n4,229,40,3,prepaid,1\n34,809,7,1,prepaid,1\n3,389,2,1,prepaid,1\n63,329,20,0,postpaid,0\n71,1019,18,1,postpaid,0\n66,579,14,2,prepaid,0\n48,709,28,0,prepaid,0\n33,609,3,0,prepaid,1\n20,479,5,2,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "odds at 0: 0.261\nodds at 1: 0.172\nratio: 0.662\nexp(w): 0.662",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n45,659,24,0,prepaid,0\n71,419,45,2,prepaid,0\n47,1129,38,1,postpaid,0\n31,1089,35,1,prepaid,0\n1,1119,23,0,prepaid,0\n63,479,51,2,prepaid,0\n1,629,47,1,postpaid,1\n68,1099,25,3,postpaid,0\n48,639,8,1,postpaid,0\n71,1189,34,2,postpaid,0\n54,729,60,1,prepaid,1\n49,799,43,0,postpaid,0\n39,319,44,1,prepaid,0\n12,789,29,0,postpaid,1\n51,729,35,0,postpaid,0\n51,739,15,1,prepaid,0\n48,719,55,2,prepaid,0\n67,789,28,1,postpaid,0\n42,319,3,0,postpaid,0\n66,1179,6,2,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "odds at 0: 0.224\nodds at 1: 0.428\nratio: 1.910\nexp(w): 1.910",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n69,959,39,1,prepaid,0\n11,899,9,1,postpaid,1\n16,329,13,4,postpaid,1\n13,539,19,0,postpaid,1\n44,779,8,1,prepaid,0\n42,169,36,3,prepaid,0\n26,409,32,3,prepaid,1\n12,1099,48,1,prepaid,1\n7,379,14,0,prepaid,0\n9,319,17,2,postpaid,1\n69,369,25,0,prepaid,0\n2,1199,23,0,postpaid,1\n50,889,28,0,prepaid,0\n45,499,54,0,prepaid,0\n19,229,32,0,postpaid,0\n28,169,24,4,prepaid,1\n72,179,53,0,prepaid,0\n68,409,17,0,prepaid,0\n61,689,21,0,prepaid,0\n67,489,21,2,prepaid,0\n42,149,26,0,prepaid,0\n17,679,58,2,prepaid,0\n47,1109,16,1,prepaid,0\n6,819,36,0,prepaid,0\n61,569,32,1,postpaid,0\n52,439,9,2,postpaid,0\n24,959,19,0,prepaid,0\n27,1129,8,1,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "odds at 0: 0.075\nodds at 1: 0.264\nratio: 3.536\nexp(w): 3.536",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n47,1059,41,0,prepaid,0\n2,819,34,2,prepaid,1\n27,1059,43,1,postpaid,1\n16,789,34,0,prepaid,0\n23,1109,52,1,prepaid,0\n41,159,19,1,prepaid,0\n46,889,41,1,postpaid,0\n12,369,6,1,postpaid,1\n52,229,1,0,postpaid,0\n58,179,49,0,prepaid,0\n14,319,31,0,postpaid,0\n59,849,15,0,postpaid,0\n47,809,56,1,prepaid,0\n41,909,11,2,postpaid,0\n6,529,6,1,prepaid,1\n16,799,55,1,prepaid,0\n45,1159,40,1,postpaid,0\n48,169,12,1,postpaid,0\n58,449,4,0,prepaid,0\n11,759,10,0,prepaid,0\n64,429,8,1,prepaid,0\n67,259,8,1,postpaid,0\n56,1109,51,0,prepaid,0\n18,459,6,0,prepaid,0\n9,839,1,3,postpaid,1\n36,1179,8,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "odds at 0: 0.583\nodds at 1: 0.886\nratio: 1.519\nexp(w): 1.519",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n21,349,52,0,postpaid,1\n17,1149,30,0,postpaid,1\n33,479,3,2,prepaid,0\n58,269,13,0,prepaid,0\n61,539,24,0,prepaid,0\n33,169,31,0,prepaid,0\n43,579,60,0,prepaid,1\n12,579,11,3,prepaid,1\n11,899,12,3,postpaid,1\n72,829,13,1,prepaid,1\n61,189,35,1,prepaid,0\n24,1099,4,3,prepaid,1\n32,849,2,2,prepaid,1\n47,949,46,0,prepaid,1\n70,209,7,3,postpaid,0\n40,719,37,0,prepaid,1\n48,379,28,0,postpaid,0\n53,159,43,4,prepaid,0\n42,379,3,0,postpaid,0\n44,809,17,1,postpaid,0\n9,539,44,0,prepaid,0\n71,459,6,0,postpaid,0\n26,1109,44,2,prepaid,1\n34,799,35,0,postpaid,0\n57,589,7,0,postpaid,0\n33,199,10,2,postpaid,1\n13,789,15,4,postpaid,1\n42,599,42,0,prepaid,0\n72,599,19,0,prepaid,0\n19,1089,50,0,prepaid,1\n22,999,42,1,prepaid,1\n4,1039,59,0,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each extra complaint multiplies the odds of churning by the same number, e to the w; the ratio and exp(w) agree: odds at 0: 0.274, odds at 1: 0.592, ratio: 2.160, exp(w): 2.160."
+    },
+    {
+     "test": 1,
+     "why": "Each extra complaint multiplies the odds of churning by the same number, e to the w; the ratio and exp(w) agree: odds at 0: 0.259, odds at 1: 0.575, ratio: 2.218, exp(w): 2.218."
+    },
+    {
+     "test": 2,
+     "why": "Each extra complaint multiplies the odds of churning by the same number, e to the w; the ratio and exp(w) agree: odds at 0: 0.261, odds at 1: 0.172, ratio: 0.662, exp(w): 0.662."
+    }
+   ],
+   "hints": {
+    "idea": "Odds compare the chance of yes with the chance of no: p = 0.8 gives odds 4 (4 to 1). In logistic regression one more unit of a feature multiplies the odds by e^w.",
+    "approach": "p = model.predict_proba(pd.DataFrame({\"complaints\": [0, 1]}))[:, 1]; odds = p / (1 - p).",
+    "outline": "ratio = odds[1] / odds[0]; ew = np.exp(model.coef_[0][0]); print four lines with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Fit on complaints.",
+     "Predict p for 0 and 1 complaints in one DataFrame.",
+     "odds = p / (1 - p) for both.",
+     "ratio = odds at 1 / odds at 0.",
+     "np.exp(w) gives the same number; print all four."
+    ],
+    "why": "Analysts report logistic weights as odds ratios: 'each complaint makes churn 2.3 times as likely in odds'. It is O(1) once the model is fitted."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\np = model.predict_proba(pd.DataFrame({\"complaints\": [0, 1]}))[:, 1]\nodds = p / (1 - p)\nprint(f\"odds at 0: {odds[0]:.3f}\")\nprint(f\"odds at 1: {odds[1]:.3f}\")\nprint(f\"ratio: {odds[1] / odds[0]:.3f}\")\nprint(f\"exp(w): {np.exp(model.coef_[0][0]):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"complaints\"]]\ny = churn[\"churned\"]\nmodel = LogisticRegression().fit(X, y)\n# probabilities at 0 and 1 complaints, their odds, the ratio and exp(w)\n"
+   },
+   "mistake": {
+    "text": "Saying one more complaint adds w to the probability.",
+    "why": "w is added to z, not to p. On the probability scale the change depends on where you start; on the odds scale it is always a multiply by e^w."
+   }
+  },
+  {
+   "id": "ml-5-1-q7",
+   "display": "5.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Predicted churn per plan",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0).\nFit a Pipeline of StandardScaler() and LogisticRegression() on X = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]] and y = churned (all rows). Put each customer's predicted churn probability (predict_proba, column 1) in a new column prob.\nFor each plan, in alphabetical order (groupby), print <plan>: predicted <mean prob> actual <churn rate> with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n46,549,41,1,postpaid,0\n31,539,1,0,prepaid,0\n13,289,49,0,prepaid,0\n60,489,40,1,prepaid,0\n49,219,1,0,prepaid,0\n24,1169,38,1,prepaid,1\n71,159,36,1,postpaid,0\n65,1149,40,1,prepaid,1\n62,769,57,0,prepaid,0\n41,699,56,1,postpaid,0\n63,1169,44,1,prepaid,1\n43,219,25,0,postpaid,0\n16,349,27,4,postpaid,1\n16,359,8,3,postpaid,1\n70,179,3,3,prepaid,0\n18,919,38,0,postpaid,0\n71,1179,44,2,prepaid,0\n52,919,57,0,prepaid,0\n70,679,53,0,prepaid,0\n40,349,13,0,postpaid,0\n67,469,36,2,postpaid,1\n56,509,14,0,postpaid,0\n22,779,48,1,prepaid,1\n4,159,39,0,postpaid,0\n59,689,52,1,prepaid,0\n42,1059,51,1,prepaid,0\n24,909,45,1,postpaid,1\n18,719,60,3,prepaid,1\n70,519,7,3,postpaid,0\n39,169,13,1,prepaid,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "postpaid: predicted 0.347 actual 0.308\nprepaid: predicted 0.323 actual 0.353",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n46,549,41,1,postpaid,0\n31,539,1,0,prepaid,0\n13,289,49,0,prepaid,0\n60,489,40,1,prepaid,0\n49,219,1,0,prepaid,0\n24,1169,38,1,prepaid,1\n71,159,36,1,postpaid,0\n65,1149,40,1,prepaid,1\n62,769,57,0,prepaid,0\n41,699,56,1,postpaid,0\n63,1169,44,1,prepaid,1\n43,219,25,0,postpaid,0\n16,349,27,4,postpaid,1\n16,359,8,3,postpaid,1\n70,179,3,3,prepaid,0\n18,919,38,0,postpaid,0\n71,1179,44,2,prepaid,0\n52,919,57,0,prepaid,0\n70,679,53,0,prepaid,0\n40,349,13,0,postpaid,0\n67,469,36,2,postpaid,1\n56,509,14,0,postpaid,0\n22,779,48,1,prepaid,1\n4,159,39,0,postpaid,0\n59,689,52,1,prepaid,0\n42,1059,51,1,prepaid,0\n24,909,45,1,postpaid,1\n18,719,60,3,prepaid,1\n70,519,7,3,postpaid,0\n39,169,13,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "postpaid: predicted 0.245 actual 0.182\nprepaid: predicted 0.452 actual 0.480",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,869,38,0,postpaid,1\n30,899,13,4,prepaid,1\n62,809,32,2,prepaid,0\n45,559,4,0,prepaid,0\n49,579,51,1,postpaid,0\n43,939,42,1,prepaid,0\n14,779,16,0,prepaid,0\n36,859,14,1,prepaid,1\n64,579,18,0,postpaid,0\n42,499,52,0,prepaid,0\n54,1089,14,1,postpaid,0\n48,289,11,2,prepaid,1\n43,349,41,2,prepaid,1\n56,709,3,0,prepaid,0\n72,179,7,3,postpaid,0\n38,399,16,0,prepaid,0\n6,729,58,1,prepaid,1\n57,1189,10,0,postpaid,0\n57,879,45,1,prepaid,0\n5,999,60,2,prepaid,1\n21,389,46,2,prepaid,1\n55,1079,19,1,prepaid,0\n23,779,15,0,postpaid,1\n53,829,8,1,postpaid,0\n33,1149,54,1,postpaid,0\n2,779,17,1,prepaid,1\n55,659,7,3,prepaid,1\n43,969,35,0,prepaid,0\n67,889,25,3,prepaid,0\n15,189,37,2,prepaid,1\n24,1129,20,0,prepaid,0\n11,959,15,0,prepaid,1\n65,1079,6,0,postpaid,0\n24,299,48,1,postpaid,0\n20,1199,8,2,prepaid,1\n71,959,34,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "postpaid: predicted 0.605 actual 0.533\nprepaid: predicted 0.517 actual 0.560",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n23,469,11,1,prepaid,1\n54,749,56,3,postpaid,1\n2,769,16,1,prepaid,1\n62,409,45,1,prepaid,0\n34,519,40,3,postpaid,1\n4,799,6,0,prepaid,1\n52,709,9,2,prepaid,1\n6,789,55,0,prepaid,0\n66,199,40,3,postpaid,1\n47,829,59,2,postpaid,1\n24,1109,12,0,postpaid,0\n28,1129,53,2,prepaid,1\n64,1059,1,0,prepaid,0\n10,179,12,1,prepaid,1\n13,749,58,1,prepaid,1\n13,149,53,0,prepaid,0\n37,1079,25,1,prepaid,1\n67,339,13,0,prepaid,0\n46,309,12,0,prepaid,0\n22,429,29,2,postpaid,0\n10,559,6,1,prepaid,0\n26,839,55,3,prepaid,1\n16,489,3,1,prepaid,1\n7,989,22,1,postpaid,1\n15,489,32,3,postpaid,1\n65,559,1,1,prepaid,0\n64,679,22,0,postpaid,0\n56,1059,55,2,prepaid,0\n3,279,42,2,prepaid,1\n65,809,20,1,prepaid,0\n24,1029,31,0,prepaid,1\n16,769,22,0,postpaid,0\n29,919,28,3,postpaid,1\n20,929,2,1,postpaid,1\n19,579,2,1,postpaid,0\n28,709,58,0,prepaid,1\n67,1089,10,0,postpaid,0\n17,439,7,1,prepaid,0\n63,799,40,4,prepaid,1\n45,329,13,0,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "postpaid: predicted 0.462 actual 0.467\nprepaid: predicted 0.593 actual 0.588",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n31,589,10,1,prepaid,0\n10,659,41,1,postpaid,1\n40,559,32,0,postpaid,1\n35,1159,16,2,prepaid,1\n42,1099,22,0,prepaid,0\n33,1099,54,0,prepaid,0\n29,799,3,1,prepaid,1\n60,849,21,2,postpaid,0\n48,959,16,3,postpaid,1\n65,739,36,1,postpaid,0\n34,939,57,2,prepaid,1\n7,749,46,0,prepaid,1\n61,659,44,0,prepaid,0\n28,389,52,1,postpaid,1\n3,579,20,1,postpaid,1\n63,369,13,0,postpaid,0\n2,1059,40,1,prepaid,1\n21,889,9,1,prepaid,1\n12,1189,3,0,postpaid,0\n48,899,38,1,postpaid,1\n1,1109,1,0,prepaid,1\n37,249,35,1,prepaid,0\n31,1149,20,1,prepaid,1\n30,359,60,2,postpaid,1\n57,1199,28,2,postpaid,0\n39,299,20,2,postpaid,0\n17,409,31,0,prepaid,1\n55,889,36,2,postpaid,0\n58,169,48,2,prepaid,0\n34,449,21,1,prepaid,1\n65,1169,27,0,postpaid,0\n5,549,51,1,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "postpaid: predicted 0.420 actual 0.263\nprepaid: predicted 0.321 actual 0.440",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,939,1,2,prepaid,1\n62,1129,46,1,postpaid,0\n61,509,29,0,prepaid,0\n15,529,11,0,prepaid,0\n17,669,58,2,prepaid,1\n49,489,45,0,prepaid,0\n4,869,56,2,postpaid,1\n18,509,27,0,postpaid,0\n38,499,22,1,prepaid,1\n49,1139,22,2,postpaid,0\n9,989,27,2,postpaid,1\n40,599,1,0,postpaid,0\n55,1189,59,1,prepaid,0\n17,489,54,0,postpaid,0\n25,979,1,0,prepaid,1\n34,669,50,1,prepaid,1\n4,379,24,1,prepaid,1\n62,349,35,0,prepaid,0\n63,1039,35,1,prepaid,0\n40,1089,32,1,prepaid,0\n33,579,40,2,postpaid,0\n28,1039,7,3,prepaid,1\n23,949,33,1,postpaid,1\n19,849,28,2,postpaid,0\n55,329,27,1,prepaid,0\n14,889,29,1,prepaid,1\n35,269,51,3,prepaid,1\n34,499,42,1,postpaid,0\n45,529,34,1,postpaid,0\n15,839,35,1,prepaid,0\n67,429,6,1,prepaid,0\n20,389,56,1,prepaid,1\n52,239,30,1,postpaid,0\n64,1169,31,1,prepaid,0\n60,839,17,1,prepaid,0\n26,919,1,2,prepaid,0\n3,939,33,2,postpaid,1\n46,869,23,2,prepaid,1\n59,909,23,0,prepaid,0\n69,259,21,0,postpaid,0\n10,179,44,2,postpaid,1\n1,679,13,1,postpaid,0\n62,929,31,2,postpaid,0\n16,639,17,1,postpaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "postpaid: predicted 0.378 actual 0.318\nprepaid: predicted 0.355 actual 0.438",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n34,689,1,0,prepaid,1\n41,749,16,1,postpaid,0\n66,199,18,1,postpaid,0\n69,199,22,3,prepaid,0\n36,469,41,2,postpaid,1\n58,899,27,2,postpaid,0\n10,719,40,0,prepaid,1\n4,679,43,0,postpaid,0\n45,699,1,1,postpaid,1\n37,1099,21,1,postpaid,0\n41,199,7,1,postpaid,0\n67,599,7,1,prepaid,0\n18,1079,18,2,prepaid,0\n16,1039,56,3,prepaid,1\n53,959,48,1,postpaid,1\n67,1059,34,0,postpaid,0\n62,389,2,0,prepaid,0\n71,1129,39,0,postpaid,0\n30,629,12,1,postpaid,0\n64,379,3,0,postpaid,0\n5,439,3,2,postpaid,1\n71,259,13,0,postpaid,0\n45,1009,35,2,prepaid,1\n60,939,21,2,postpaid,1\n58,989,13,2,postpaid,0\n62,719,6,1,prepaid,0\n61,259,44,2,prepaid,0\n28,489,35,1,prepaid,1\n5,199,29,0,postpaid,1\n54,199,33,0,prepaid,1\n49,429,38,2,postpaid,0\n44,289,8,0,prepaid,0\n65,269,43,0,postpaid,0\n3,679,3,0,postpaid,1\n69,859,26,0,prepaid,0\n68,839,5,3,prepaid,1\n21,639,2,2,postpaid,0\n36,189,57,1,prepaid,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The mean probability of a group is the churn the model expects there. The plan is not a feature, so the gap to the real rate shows what the plan adds that the model cannot see: postpaid: predicted 0.347 actual 0.308; prepaid: predicted 0.323 actual 0.353."
+    },
+    {
+     "test": 1,
+     "why": "The mean probability of a group is the churn the model expects there. The plan is not a feature, so the gap to the real rate shows what the plan adds that the model cannot see: postpaid: predicted 0.245 actual 0.182; prepaid: predicted 0.452 actual 0.480."
+    },
+    {
+     "test": 2,
+     "why": "The mean probability of a group is the churn the model expects there. The plan is not a feature, so the gap to the real rate shows what the plan adds that the model cannot see: postpaid: predicted 0.605 actual 0.533; prepaid: predicted 0.517 actual 0.560."
+    }
+   ],
+   "hints": {
+    "idea": "A good probability model's average prediction in a group should be near the group's real rate. Here you check it for prepaid and postpaid.",
+    "approach": "churn[\"prob\"] = model.predict_proba(X)[:, 1]; churn.groupby(\"plan\")[[\"prob\", \"churned\"]].mean().",
+    "outline": "for plan, row in table.iterrows(): print(f\"{plan}: predicted {row['prob']:.3f} actual {row['churned']:.3f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Build the Pipeline: scale, then LogisticRegression.",
+     "Fit on the three number features.",
+     "Store predict_proba(X)[:, 1] in churn[\"prob\"].",
+     "Group by plan and take the mean of prob and churned.",
+     "Print one line per plan."
+    ],
+    "why": "Telecom teams plan budgets from expected churn: the sum of the probabilities is the expected number of leavers. O(n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"]\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X, y)\nchurn[\"prob\"] = model.predict_proba(X)[:, 1]\ntable = churn.groupby(\"plan\")[[\"prob\", \"churned\"]].mean()\nfor plan, row in table.iterrows():\n    print(f\"{plan}: predicted {row['prob']:.3f} actual {row['churned']:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\nX = churn[[\"tenure_months\", \"monthly_bill\", \"complaints\"]]\ny = churn[\"churned\"]\n# fit the pipeline, store the probabilities, compare per plan\n"
+   },
+   "mistake": {
+    "text": "Storing model.predict(X) in prob.",
+    "why": "predict gives 0 or 1, so the mean is the share predicted to churn, not the average chance. Use predict_proba(X)[:, 1]."
+   }
+  },
+  {
+   "id": "ml-5-1-q8",
+   "display": "5.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Beat the most common class",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nUse X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = defaulted. Split with train_test_split(X, y, test_size=0.25, random_state=0, stratify=y). Fit a Pipeline of StandardScaler() and LogisticRegression() on the training rows.\nThe baseline predicts the training rows' most common class (y_train.mode()[0]) for everyone. Print two lines with exactly 3 decimals: model accuracy: <share of test rows the model gets right> and baseline accuracy: <share the baseline gets right>.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n25,13.6,20.7,737,4,1\n58,5.4,22.7,740,13,1\n49,7.5,24.9,676,1,1\n52,12.9,12.2,732,19,0\n22,22.7,8.8,657,1,0\n50,24.8,18.4,662,1,0\n42,24.0,2.9,661,21,1\n24,9.4,13.4,667,3,1\n24,21.4,7.6,751,3,0\n58,10.5,17.8,685,13,1\n52,21.8,19.1,619,17,1\n51,23.1,22.0,671,14,1\n38,8.6,11.6,836,13,0\n39,13.5,18.6,692,1,0\n40,14.1,7.6,632,19,1\n58,23.8,14.6,699,22,0\n23,11.6,12.3,754,2,0\n25,17.8,22.5,588,4,1\n42,4.0,11.9,570,16,1\n47,22.8,2.1,786,6,0\n58,21.3,5.2,661,10,0\n26,19.3,6.6,846,5,0\n36,13.1,23.8,626,13,1\n28,7.3,10.6,840,5,1\n31,8.6,3.5,612,10,0\n54,8.1,1.8,750,8,0\n47,15.5,22.1,821,7,0\n58,7.7,13.9,696,4,1\n35,7.2,21.1,793,0,0\n31,12.4,14.3,779,6,0\n25,3.7,16.6,586,0,1\n43,12.2,12.9,774,13,0\n43,19.9,24.9,574,0,1\n57,8.6,10.4,698,15,0\n40,4.0,7.1,697,13,1\n30,21.7,7.6,751,9,0\n29,19.7,18.0,727,8,1\n38,5.8,10.8,834,17,0\n28,4.3,24.0,725,7,1\n27,11.5,12.6,562,1,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "model accuracy: 0.800\nbaseline accuracy: 0.500",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n25,13.6,20.7,737,4,1\n58,5.4,22.7,740,13,1\n49,7.5,24.9,676,1,1\n52,12.9,12.2,732,19,0\n22,22.7,8.8,657,1,0\n50,24.8,18.4,662,1,0\n42,24.0,2.9,661,21,1\n24,9.4,13.4,667,3,1\n24,21.4,7.6,751,3,0\n58,10.5,17.8,685,13,1\n52,21.8,19.1,619,17,1\n51,23.1,22.0,671,14,1\n38,8.6,11.6,836,13,0\n39,13.5,18.6,692,1,0\n40,14.1,7.6,632,19,1\n58,23.8,14.6,699,22,0\n23,11.6,12.3,754,2,0\n25,17.8,22.5,588,4,1\n42,4.0,11.9,570,16,1\n47,22.8,2.1,786,6,0\n58,21.3,5.2,661,10,0\n26,19.3,6.6,846,5,0\n36,13.1,23.8,626,13,1\n28,7.3,10.6,840,5,1\n31,8.6,3.5,612,10,0\n54,8.1,1.8,750,8,0\n47,15.5,22.1,821,7,0\n58,7.7,13.9,696,4,1\n35,7.2,21.1,793,0,0\n31,12.4,14.3,779,6,0\n25,3.7,16.6,586,0,1\n43,12.2,12.9,774,13,0\n43,19.9,24.9,574,0,1\n57,8.6,10.4,698,15,0\n40,4.0,7.1,697,13,1\n30,21.7,7.6,751,9,0\n29,19.7,18.0,727,8,1\n38,5.8,10.8,834,17,0\n28,4.3,24.0,725,7,1\n27,11.5,12.6,562,1,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "model accuracy: 0.833\nbaseline accuracy: 0.583",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n25,4.9,10.6,591,2,1\n36,24.9,21.0,673,11,1\n47,15.4,15.5,625,7,1\n30,10.8,3.2,800,7,0\n25,10.6,9.8,630,4,1\n51,16.4,19.4,605,20,1\n26,10.3,3.3,625,5,0\n30,18.5,3.9,670,9,1\n46,7.2,1.4,613,9,0\n27,5.1,5.0,733,6,0\n25,6.8,16.4,629,4,1\n34,11.9,6.6,579,13,1\n44,9.2,20.7,619,17,1\n41,9.4,9.3,824,20,0\n32,10.4,8.2,767,7,1\n53,18.9,1.8,803,10,0\n26,22.5,9.5,640,5,1\n45,19.8,6.3,825,12,0\n31,20.8,19.1,737,10,0\n50,10.9,3.8,814,4,0\n43,11.6,22.8,645,10,1\n46,20.7,9.2,659,0,1\n36,7.4,1.8,804,15,0\n34,24.7,11.7,737,4,0\n26,3.4,23.3,641,5,1\n32,19.4,21.1,628,11,1\n43,17.6,14.6,827,5,0\n37,24.1,16.4,671,16,1\n35,8.6,20.9,565,14,1\n49,19.6,17.2,749,10,0\n49,24.8,10.7,736,1,0\n31,19.5,23.8,561,5,1\n58,24.0,10.1,808,15,0\n58,9.7,11.3,829,17,0\n58,19.8,8.7,653,3,0\n47,12.7,1.4,614,21,1\n58,13.9,8.7,677,15,1\n49,24.3,1.8,630,16,1\n26,21.4,23.2,833,5,0\n36,7.6,14.4,795,9,0\n33,18.1,12.9,589,0,1\n48,9.3,12.9,632,9,1\n28,18.3,13.4,630,7,1\n45,7.6,1.4,618,21,1\n30,24.2,12.2,822,9,0\n43,22.7,2.9,644,20,0\n22,3.6,16.4,774,1,1\n37,20.3,9.7,608,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "model accuracy: 0.889\nbaseline accuracy: 0.556",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,15.4,21.0,816,8,0\n58,11.5,18.8,766,22,1\n26,4.0,10.3,720,5,1\n47,12.1,20.7,658,6,1\n46,3.6,6.7,614,10,1\n39,19.2,9.3,619,1,1\n25,5.5,9.0,794,4,0\n51,10.5,17.4,643,23,1\n48,19.3,22.5,647,5,1\n26,24.3,23.4,798,2,0\n29,9.8,12.8,584,8,1\n29,8.5,22.5,630,8,1\n31,15.1,1.3,630,10,1\n25,19.4,15.9,824,4,0\n55,14.4,20.6,565,3,1\n25,13.8,4.2,764,4,0\n56,13.9,6.3,698,9,0\n47,7.5,18.5,817,16,0\n56,16.5,3.6,693,16,0\n27,21.0,18.4,656,6,1\n43,4.2,12.4,778,0,0\n24,20.2,2.2,751,0,0\n22,11.8,3.9,595,1,1\n53,11.2,7.4,760,21,0\n40,13.3,14.8,737,9,0\n30,7.3,4.6,607,9,1\n41,19.1,13.3,743,11,0\n50,13.2,9.8,632,8,1\n29,23.4,7.0,740,8,0\n27,5.9,5.6,570,6,1\n39,7.7,8.8,786,2,0\n44,21.5,20.1,641,23,1\n25,7.7,12.6,571,4,1\n30,14.1,7.1,715,9,0\n53,23.8,2.3,720,7,0\n25,18.5,19.7,648,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "model accuracy: 1.000\nbaseline accuracy: 0.636",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n47,13.5,8.6,669,0,0\n32,6.8,7.2,637,8,0\n51,9.5,16.6,647,24,1\n48,13.9,22.6,734,9,0\n55,18.9,14.4,799,20,0\n46,6.2,20.7,596,18,1\n40,7.3,4.5,637,15,0\n27,5.6,4.9,826,6,0\n39,11.2,6.5,850,12,0\n40,6.5,11.0,746,19,0\n45,18.4,20.4,655,9,0\n49,6.5,23.7,573,3,1\n34,20.5,22.6,791,3,0\n35,5.8,13.5,567,4,1\n32,9.2,23.8,775,5,0\n24,6.1,13.0,651,3,0\n37,17.5,12.3,704,14,0\n43,15.0,12.6,809,10,0\n27,18.7,8.6,593,6,1\n28,12.4,9.3,680,7,0\n31,4.9,20.4,791,8,0\n48,8.8,15.5,845,0,0\n44,4.7,12.8,576,8,1\n49,10.5,13.7,633,8,1\n46,12.3,22.2,739,5,0\n31,16.1,15.3,622,10,1\n43,16.7,3.8,722,15,0\n41,10.9,23.5,595,20,1\n51,15.7,10.4,596,21,1\n33,3.3,18.3,561,12,1\n51,11.9,10.8,665,8,1\n44,7.8,14.4,687,7,1\n25,18.7,5.9,576,4,1\n22,8.7,12.4,710,1,0\n43,19.7,24.4,637,13,0\n25,6.8,18.1,768,4,0\n33,18.9,1.9,614,12,0\n40,17.3,17.6,825,2,0\n22,19.5,18.5,750,1,0\n38,5.3,8.6,623,17,1\n34,12.7,13.1,684,8,0\n38,22.5,16.9,584,1,0\n34,10.6,11.4,628,13,0\n27,23.2,18.3,762,6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "model accuracy: 0.923\nbaseline accuracy: 0.538",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n54,14.2,8.2,612,19,1\n55,11.2,9.9,715,23,0\n54,11.9,22.2,649,9,1\n41,15.8,1.4,846,2,0\n58,4.4,11.4,809,18,0\n57,9.0,1.0,761,9,0\n34,14.6,21.3,837,12,0\n56,8.7,3.3,786,12,0\n52,7.8,24.8,581,4,1\n44,20.8,5.6,691,21,0\n55,21.0,2.9,752,13,0\n56,24.0,22.2,828,4,0\n41,7.2,16.1,786,0,0\n38,5.2,5.2,574,17,1\n53,16.2,9.3,741,24,0\n26,3.4,7.3,790,5,0\n30,12.0,24.4,747,3,1\n27,14.9,15.5,569,6,1\n55,6.0,11.6,704,4,1\n51,7.3,13.3,657,20,1\n32,22.3,2.3,749,11,0\n47,12.8,14.7,619,8,1\n22,8.7,14.5,726,1,1\n25,4.5,9.1,599,4,1\n25,22.8,13.7,792,4,0\n46,7.6,19.0,625,8,1\n47,22.7,16.8,797,24,0\n53,16.3,2.3,687,14,0\n53,21.6,7.3,738,6,1\n26,12.3,22.0,744,5,0\n45,20.2,23.0,683,4,1\n52,10.0,6.0,709,13,0\n54,16.8,5.8,811,18,0\n33,19.2,8.9,615,12,1\n30,22.9,23.3,770,1,0\n56,13.8,1.2,606,6,1\n51,7.9,22.5,577,16,1\n36,19.9,2.2,577,0,1\n38,6.2,3.7,769,17,0\n31,5.4,16.1,640,0,1\n27,21.9,13.7,747,6,0\n44,3.4,11.5,639,8,1\n32,14.3,7.7,584,1,1\n48,21.4,13.4,802,23,0\n32,9.5,14.8,598,3,1\n54,8.4,15.9,842,17,0\n47,12.2,13.0,669,6,0\n24,8.1,14.1,836,3,0\n32,8.0,8.1,590,6,1\n24,21.7,15.9,807,2,0\n27,20.5,10.7,743,1,0\n51,13.8,18.5,845,23,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "model accuracy: 1.000\nbaseline accuracy: 0.600",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,24.8,22.9,728,9,0\n34,17.6,15.1,682,13,0\n51,21.5,20.2,676,17,0\n38,9.8,5.3,818,9,0\n34,23.1,18.5,843,13,0\n36,24.7,11.5,652,14,1\n24,18.9,1.2,844,3,0\n48,22.7,13.0,616,4,1\n28,8.3,23.3,809,7,0\n29,9.6,21.4,661,1,1\n56,10.1,20.9,827,24,1\n22,16.4,5.2,781,1,0\n39,12.0,20.8,607,18,1\n29,12.2,20.9,797,8,1\n37,9.8,7.5,811,11,0\n26,3.5,12.2,565,4,1\n34,11.8,4.6,653,9,0\n54,22.2,8.4,706,16,0\n44,5.8,1.9,596,7,0\n24,19.9,24.4,582,3,0\n39,20.4,16.7,794,8,0\n57,13.8,20.5,688,20,0\n55,15.8,5.0,806,5,1\n57,14.3,16.2,565,17,1\n29,14.6,20.0,837,6,0\n47,8.9,9.8,594,16,1\n24,14.3,4.7,820,3,0\n30,6.7,19.8,777,0,1\n46,14.5,23.7,560,12,1\n49,4.0,6.8,703,1,0\n52,15.1,18.8,642,20,1\n28,19.7,20.4,718,7,0\n36,11.5,12.7,591,15,1\n23,4.6,21.9,602,1,1\n22,13.6,22.9,777,1,0\n51,19.2,3.9,654,4,1\n48,6.0,22.3,746,8,0\n46,9.5,22.6,592,24,1\n57,4.9,21.7,834,9,1\n37,20.8,12.2,631,11,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The model uses the credit score and the loan size, so it gets more test applicants right than always saying the most common answer: model accuracy: 0.800, baseline accuracy: 0.500."
+    },
+    {
+     "test": 1,
+     "why": "The model uses the credit score and the loan size, so it gets more test applicants right than always saying the most common answer: model accuracy: 0.833, baseline accuracy: 0.583."
+    },
+    {
+     "test": 2,
+     "why": "The model uses the credit score and the loan size, so it gets more test applicants right than always saying the most common answer: model accuracy: 0.889, baseline accuracy: 0.556."
+    }
+   ],
+   "hints": {
+    "idea": "Accuracy alone means little; always compare with the class baseline from 1.3.",
+    "approach": "pred = model.predict(X_test) (it says 1 when the probability is at least 0.5); np.mean(pred == y_test). Baseline: np.mean(y_test == y_train.mode()[0]).",
+    "outline": "split with stratify=y; fit the pipeline; work out both accuracies; print with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Pick the four number features and the label.",
+     "Split 75/25 with random_state=0 and stratify=y.",
+     "Fit StandardScaler + LogisticRegression on the training rows.",
+     "Model accuracy: np.mean(model.predict(X_test) == y_test).",
+     "Baseline accuracy: np.mean(y_test == y_train.mode()[0]); print both."
+    ],
+    "why": "If a model cannot beat 'nobody defaults', it is not worth deploying. Each accuracy is O(test rows)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X_train, y_train)\nacc = np.mean(model.predict(X_test) == y_test)\nbase = np.mean(y_test == y_train.mode()[0])\nprint(f\"model accuracy: {acc:.3f}\")\nprint(f\"baseline accuracy: {base:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\n# split, fit on the training rows, compare with the baseline\n"
+   },
+   "mistake": {
+    "text": "Taking the baseline's class from the test rows.",
+    "why": "The baseline is a model too: it may only learn from the training rows. Use y_train.mode()[0]."
+   }
+  },
+  {
+   "id": "ml-5-1-q9",
+   "display": "5.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Who is most at risk?",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nUse X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]] and y = defaulted. Split with train_test_split(X, y, test_size=0.3, random_state=0, stratify=y) and fit a Pipeline of StandardScaler() and LogisticRegression() on the training rows. Work out the probability of default of every test applicant.\nPrint the 3 test applicants with the highest probability, highest first, as score <credit_score>, loan <loan_lakh>: <probability> (3 decimals). Then print two lines: defaulters: <mean probability of the test rows with defaulted 1> and non-defaulters: <mean for defaulted 0>, with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,9.5,3.2,690,10,0\n50,23.8,16.1,625,18,1\n44,5.2,9.1,670,17,1\n28,4.4,15.0,850,7,1\n37,11.7,2.8,670,16,1\n56,15.5,18.0,772,22,0\n39,8.4,13.1,809,2,0\n51,13.2,6.9,802,7,0\n37,11.5,9.0,658,8,1\n45,6.9,17.1,674,19,1\n49,10.4,2.4,693,14,0\n24,11.2,6.2,630,1,0\n32,22.9,19.4,824,11,0\n33,14.9,16.1,608,12,1\n40,7.2,21.5,610,12,1\n47,16.7,6.2,790,21,0\n53,6.5,5.7,594,10,1\n58,10.3,18.7,582,13,1\n46,24.9,24.9,828,19,0\n29,21.3,24.2,706,8,0\n47,20.3,17.3,650,3,0\n32,13.3,22.3,765,5,0\n34,19.0,1.9,737,13,0\n57,23.6,7.1,802,13,0\n42,8.1,21.6,688,19,1\n34,5.6,17.0,622,13,1\n22,6.7,5.8,560,1,1\n24,14.1,14.9,691,3,0\n58,24.5,13.4,677,1,0\n54,16.2,18.5,717,1,0\n49,19.1,21.6,835,8,0\n34,6.2,19.0,752,13,0\n29,5.3,11.7,608,8,1\n38,14.6,15.3,755,10,1\n22,14.5,23.0,701,1,0\n40,5.2,23.5,793,19,0\n27,23.6,13.8,666,0,1\n50,16.4,9.2,821,16,0\n56,22.8,17.6,787,22,0\n31,7.8,17.9,716,10,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "score 582, loan 18.7: 0.835\nscore 594, loan 5.7: 0.825\nscore 608, loan 11.7: 0.793\ndefaulters: 0.725\nnon-defaulters: 0.248",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,9.5,3.2,690,10,0\n50,23.8,16.1,625,18,1\n44,5.2,9.1,670,17,1\n28,4.4,15.0,850,7,1\n37,11.7,2.8,670,16,1\n56,15.5,18.0,772,22,0\n39,8.4,13.1,809,2,0\n51,13.2,6.9,802,7,0\n37,11.5,9.0,658,8,1\n45,6.9,17.1,674,19,1\n49,10.4,2.4,693,14,0\n24,11.2,6.2,630,1,0\n32,22.9,19.4,824,11,0\n33,14.9,16.1,608,12,1\n40,7.2,21.5,610,12,1\n47,16.7,6.2,790,21,0\n53,6.5,5.7,594,10,1\n58,10.3,18.7,582,13,1\n46,24.9,24.9,828,19,0\n29,21.3,24.2,706,8,0\n47,20.3,17.3,650,3,0\n32,13.3,22.3,765,5,0\n34,19.0,1.9,737,13,0\n57,23.6,7.1,802,13,0\n42,8.1,21.6,688,19,1\n34,5.6,17.0,622,13,1\n22,6.7,5.8,560,1,1\n24,14.1,14.9,691,3,0\n58,24.5,13.4,677,1,0\n54,16.2,18.5,717,1,0\n49,19.1,21.6,835,8,0\n34,6.2,19.0,752,13,0\n29,5.3,11.7,608,8,1\n38,14.6,15.3,755,10,1\n22,14.5,23.0,701,1,0\n40,5.2,23.5,793,19,0\n27,23.6,13.8,666,0,1\n50,16.4,9.2,821,16,0\n56,22.8,17.6,787,22,0\n31,7.8,17.9,716,10,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "score 569, loan 15.1: 0.944\nscore 621, loan 21.7: 0.778\nscore 620, loan 17.5: 0.695\ndefaulters: 0.643\nnon-defaulters: 0.269",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n25,8.3,20.8,618,4,1\n55,3.5,19.1,688,2,1\n49,21.4,11.7,657,12,1\n58,21.8,18.2,708,13,0\n44,25.0,3.6,674,12,1\n50,17.0,11.7,671,11,1\n26,14.5,15.7,733,1,0\n31,21.1,9.9,619,0,1\n38,22.2,12.7,750,5,1\n38,9.9,16.0,631,17,1\n56,20.9,9.5,627,24,0\n25,10.5,11.0,736,4,0\n53,8.2,12.3,609,9,1\n38,7.1,7.7,580,17,1\n26,14.7,21.6,808,2,0\n30,7.5,5.1,703,6,0\n45,3.5,14.3,760,10,1\n32,24.7,17.9,729,10,0\n24,9.1,2.8,665,3,0\n49,6.5,8.8,818,22,0\n57,10.5,18.4,573,16,1\n36,23.6,1.5,757,15,0\n56,5.8,4.2,651,6,1\n26,12.1,12.5,817,5,0\n56,3.2,14.6,776,13,1\n35,11.4,2.4,776,4,0\n53,20.7,10.9,805,13,0\n33,14.7,1.1,805,12,0\n31,24.9,20.8,585,10,1\n48,20.4,21.7,621,2,1\n52,5.9,15.1,569,16,1\n43,20.9,4.7,750,3,0\n56,5.6,22.2,822,15,0\n29,21.6,17.5,620,8,1\n46,4.2,9.0,702,5,1\n45,15.9,2.6,604,19,0\n30,10.2,14.3,820,9,0\n56,13.3,20.3,815,13,0\n46,19.5,6.6,767,1,0\n40,24.7,23.4,714,8,0\n42,13.3,5.6,686,3,1\n39,17.3,23.3,799,18,0\n30,4.7,12.7,721,9,1\n40,21.6,20.4,705,18,0\n42,6.2,7.7,718,13,0\n54,17.6,17.1,740,3,1\n55,9.9,22.4,598,0,1\n22,17.2,19.0,679,1,0\n36,5.8,8.8,790,15,0\n48,20.6,21.3,735,6,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "score 598, loan 9.6: 0.830\nscore 615, loan 12.2: 0.818\nscore 631, loan 16.7: 0.806\ndefaulters: 0.706\nnon-defaulters: 0.230",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n49,17.5,8.4,645,16,1\n43,12.6,16.7,631,16,1\n33,11.9,12.4,793,12,0\n37,6.5,3.5,598,16,1\n55,4.1,5.2,596,21,1\n55,21.6,7.5,581,24,1\n36,13.3,4.5,648,5,0\n31,13.0,12.2,615,10,1\n25,23.2,3.8,611,0,1\n33,23.5,11.9,676,12,0\n43,17.4,1.3,822,13,0\n43,6.9,11.6,721,3,1\n58,7.8,20.9,822,4,0\n27,9.6,6.2,632,6,1\n30,15.5,11.1,677,9,1\n54,5.7,2.1,640,21,0\n56,3.0,9.8,809,0,1\n38,7.0,24.9,560,12,1\n53,11.2,18.8,570,13,1\n53,3.3,13.8,800,23,0\n36,11.4,5.5,775,5,0\n54,11.9,16.1,740,15,0\n36,5.2,22.2,705,13,1\n45,7.5,5.1,671,19,1\n26,6.4,2.6,736,0,0\n35,7.4,17.6,597,6,1\n41,13.0,5.6,749,17,0\n46,11.8,23.0,707,9,0\n38,17.1,17.8,812,17,0\n50,10.5,4.1,574,16,1\n54,18.4,4.9,708,2,0\n46,17.0,24.2,744,19,0\n41,4.5,11.4,663,7,1\n42,6.5,13.9,696,19,1\n43,22.7,12.3,644,10,1\n29,12.8,24.7,595,8,1\n38,5.1,15.0,831,4,0\n39,19.9,22.3,596,18,1\n38,16.1,9.0,618,17,0\n34,18.5,24.7,756,4,0\n44,4.7,14.7,571,13,1\n52,14.9,9.6,598,11,1\n38,23.0,19.2,729,10,1\n27,11.1,18.3,670,6,1\n40,15.4,22.9,604,19,1\n26,21.1,11.9,573,5,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "score 582, loan 15.8: 0.956\nscore 650, loan 23.5: 0.841\nscore 601, loan 13.0: 0.707\ndefaulters: 0.594\nnon-defaulters: 0.190",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n40,16.4,17.6,710,19,0\n38,11.1,19.3,743,9,0\n36,19.8,10.6,667,15,0\n25,12.2,2.2,822,4,0\n45,9.6,2.5,683,0,0\n22,6.0,21.7,801,1,1\n42,11.2,10.3,570,19,1\n46,8.9,1.4,718,22,0\n54,15.6,5.9,710,15,0\n31,23.5,23.7,825,10,0\n56,20.6,21.2,848,9,0\n30,21.3,4.6,784,9,0\n41,18.9,14.9,796,15,0\n57,17.1,11.8,724,11,0\n47,23.3,18.1,711,1,0\n38,20.6,18.0,591,4,1\n28,13.7,2.1,822,6,0\n43,17.1,14.1,715,0,0\n50,24.3,10.1,605,9,1\n43,7.1,11.5,728,9,1\n36,21.3,16.3,638,5,0\n42,14.3,3.5,717,5,1\n57,4.8,7.8,700,22,1\n24,16.1,24.0,838,3,0\n32,3.4,15.8,582,11,1\n35,19.1,9.3,834,14,0\n44,15.8,20.7,740,1,0\n43,6.7,3.4,594,1,1\n41,20.5,1.4,623,20,1\n32,13.8,9.8,830,1,0\n44,10.7,16.2,600,19,1\n37,19.5,18.7,704,1,0\n54,10.3,21.6,702,10,1\n26,11.2,22.4,732,5,1\n42,15.0,3.6,564,17,1\n27,8.7,3.8,704,4,1\n50,20.2,13.6,805,24,0\n34,8.6,11.6,819,7,0\n29,17.5,23.6,841,8,0\n28,20.4,4.5,621,7,1\n56,4.5,24.8,652,22,1\n46,13.3,23.5,650,18,1\n51,14.6,4.6,647,1,1\n32,22.9,12.2,623,11,1\n51,19.0,19.6,761,20,0\n42,17.2,18.8,704,4,1\n44,15.0,19.0,614,21,0\n46,4.8,8.6,847,24,0\n44,22.8,18.7,696,22,1\n42,17.1,22.3,632,1,1\n40,17.4,17.1,611,19,1\n51,17.5,12.9,815,11,0\n25,13.8,4.1,684,4,0\n41,21.1,13.0,601,2,1\n53,9.3,9.6,830,12,0\n23,12.3,11.2,669,2,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "score 633, loan 1.2: 0.886\nscore 658, loan 12.4: 0.708\nscore 609, loan 14.9: 0.594\ndefaulters: 0.621\nnon-defaulters: 0.181",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n44,8.7,15.8,821,2,0\n24,22.1,18.4,690,3,0\n57,14.2,24.0,571,3,1\n42,22.3,18.3,833,8,0\n28,9.1,16.4,702,5,0\n52,7.7,11.6,720,23,0\n55,20.4,16.7,712,16,0\n41,20.9,24.0,676,11,0\n26,8.2,12.4,658,5,0\n45,11.0,6.9,752,17,0\n51,24.2,17.7,835,8,0\n46,17.8,16.6,815,4,0\n54,18.5,15.2,686,14,0\n58,8.0,13.8,586,1,1\n30,13.5,23.8,755,9,0\n44,4.1,5.4,644,12,1\n58,6.5,7.0,848,20,0\n35,8.8,21.8,821,5,0\n32,6.4,20.0,750,11,0\n33,9.9,1.2,633,2,1\n22,21.8,1.2,762,1,0\n24,23.8,12.8,845,3,0\n32,10.5,20.3,721,0,1\n37,22.9,23.5,784,9,0\n48,10.4,3.9,577,7,1\n40,21.0,1.6,812,17,0\n56,3.1,22.9,591,2,1\n49,4.8,1.3,638,17,1\n54,6.9,5.2,605,11,1\n51,19.1,24.2,839,4,0\n43,15.2,21.3,700,21,0\n58,8.4,17.9,815,12,0\n45,14.1,14.9,609,5,1\n30,21.9,20.9,776,7,0\n39,24.2,1.8,716,15,0\n34,15.8,16.0,835,2,0\n51,16.4,17.8,576,7,0\n43,14.9,9.3,747,1,0\n49,18.5,24.5,812,16,0\n41,20.9,3.9,805,2,0\n36,24.8,13.3,593,0,1\n40,23.8,12.4,687,13,0\n29,15.5,10.1,761,4,0\n40,3.1,10.3,680,19,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "score 577, loan 8.0: 0.960\nscore 657, loan 22.4: 0.955\nscore 658, loan 9.7: 0.875\ndefaulters: 0.739\nnon-defaulters: 0.471",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n42,13.5,22.4,657,1,1\n28,5.0,14.5,684,7,0\n25,14.2,8.3,657,4,1\n46,11.8,18.9,696,24,0\n36,19.4,21.0,798,15,0\n40,5.8,17.0,757,3,1\n37,12.6,20.8,723,14,0\n58,4.0,17.0,778,2,1\n46,10.4,22.3,754,5,1\n23,19.6,22.4,770,2,0\n35,21.3,8.5,561,14,1\n47,24.8,9.8,675,0,1\n40,13.5,14.5,648,17,0\n29,17.1,8.0,577,6,1\n35,5.4,19.1,840,14,0\n36,8.7,23.8,734,9,1\n26,10.3,9.7,658,5,0\n39,9.5,17.7,674,11,1\n35,18.9,1.7,620,14,1\n43,18.9,18.3,776,20,0\n51,21.5,20.9,649,12,1\n46,9.0,7.3,716,7,0\n26,10.9,10.2,743,5,0\n43,22.4,5.4,635,22,1\n46,17.2,22.5,828,18,0\n33,3.4,4.3,844,9,0\n46,19.8,10.3,587,1,1\n38,6.5,5.5,848,17,0\n40,18.8,13.2,647,10,0\n28,19.8,18.7,654,7,0\n37,19.3,5.6,740,10,0\n40,15.2,14.6,849,15,0\n36,8.1,4.2,679,5,1\n46,18.5,1.2,622,8,1\n58,16.4,24.1,788,14,0\n52,22.6,19.2,658,6,1\n30,20.9,15.1,739,9,0\n24,11.1,7.2,606,3,1\n46,11.2,7.3,846,6,0\n31,23.4,18.7,717,10,1\n53,3.0,14.3,703,14,1\n52,21.9,10.1,800,21,0\n36,14.1,5.3,791,8,0\n54,11.7,19.7,660,15,1\n53,24.0,3.4,797,12,0\n57,20.8,16.0,711,15,0\n24,5.6,12.4,562,3,1\n56,3.7,11.1,749,6,1\n41,18.0,8.5,610,20,1\n44,8.2,9.1,758,11,0\n57,22.8,16.7,618,1,1\n42,4.2,12.5,583,11,1\n26,17.0,3.8,712,5,0\n43,11.9,20.8,835,17,0\n41,6.1,8.7,607,17,1\n39,8.8,22.8,832,9,0\n35,23.3,8.9,626,14,0\n37,23.8,2.0,726,16,1\n32,11.2,8.1,777,11,0\n48,21.0,1.3,684,17,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The riskiest applicants have low credit scores and big loans. Real defaulters get a much higher mean probability than those who paid, so the probabilities separate the two groups: defaulters: 0.725; non-defaulters: 0.248."
+    },
+    {
+     "test": 1,
+     "why": "The riskiest applicants have low credit scores and big loans. Real defaulters get a much higher mean probability than those who paid, so the probabilities separate the two groups: defaulters: 0.643; non-defaulters: 0.269."
+    },
+    {
+     "test": 2,
+     "why": "The riskiest applicants have low credit scores and big loans. Real defaulters get a much higher mean probability than those who paid, so the probabilities separate the two groups: defaulters: 0.706; non-defaulters: 0.230."
+    }
+   ],
+   "hints": {
+    "idea": "A probability lets you rank applicants by risk, which a plain yes/no cannot. Then check that real defaulters got higher probabilities on average.",
+    "approach": "test = X_test.copy(); test[\"prob\"] = model.predict_proba(X_test)[:, 1]; test.sort_values(\"prob\", ascending=False).head(3).",
+    "outline": "loop over the top 3 with iterrows and print; then test[\"prob\"][y_test == 1].mean() and [y_test == 0].mean()."
+   },
+   "tutorial": {
+    "steps": [
+     "Split 70/30 with random_state=0 and stratify=y; fit the pipeline on the training rows.",
+     "Copy X_test and add a prob column from predict_proba.",
+     "Sort by prob, largest first, and print the top 3 rows.",
+     "Average prob over test rows that defaulted and over those that did not.",
+     "Print the two means with 3 decimals."
+    ],
+    "why": "A loan officer has time to call only a few applicants: ranking by probability puts the riskiest first. Sorting is O(n log n)."
+   },
+   "solution": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)\nmodel = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())])\nmodel.fit(X_train, y_train)\ntest = X_test.copy()\ntest[\"prob\"] = model.predict_proba(X_test)[:, 1]\nfor _, row in test.sort_values(\"prob\", ascending=False).head(3).iterrows():\n    print(f\"score {int(row['credit_score'])}, loan {row['loan_lakh']}: {row['prob']:.3f}\")\nprint(f\"defaulters: {test['prob'][y_test == 1].mean():.3f}\")\nprint(f\"non-defaulters: {test['prob'][y_test == 0].mean():.3f}\")\n"
+   },
+   "starter": {
+    "python": "import pandas as pd\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\", \"years_employed\"]]\ny = loans[\"defaulted\"]\n# split, fit, rank the test applicants by probability\n"
+   },
+   "mistake": {
+    "text": "Sorting by model.predict instead of the probability.",
+    "why": "predict only says 0 or 1, so many applicants tie. The probability gives a full ranking."
+   }
+  },
+  {
+   "id": "ml-5-1-q10",
+   "display": "5.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Line or logistic on test rows",
+   "prompt": "loans.csv has the columns age, income_lakh, loan_lakh, credit_score, years_employed and defaulted (1 if the borrower stopped paying, else 0).\nUse X = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\"]] and y = defaulted, split with train_test_split(X, y, test_size=0.3, random_state=0, stratify=y). On the training rows fit two Pipelines, both starting with StandardScaler(): one ending in LinearRegression(), one in LogisticRegression().\nOn the test rows: the line's outputs are its predict values, the logistic model's are predict_proba(...)[:, 1]. Each model says default when its output is at least 0.5.\nPrint four lines: line outside 0 to 1: <count of line outputs below 0 or above 1>, logistic outside 0 to 1: <count>, line accuracy: <acc> and logistic accuracy: <acc> (exactly 3 decimals).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n53,15.2,23.9,647,11,1\n35,9.4,14.9,805,0,0\n34,10.7,5.4,671,8,0\n56,16.3,18.5,686,10,0\n45,4.1,4.3,799,8,0\n41,16.0,11.6,663,6,0\n40,10.9,23.9,560,19,1\n39,14.8,23.1,712,4,0\n41,22.0,2.6,663,20,1\n44,13.7,17.3,734,15,1\n44,6.0,22.4,618,15,1\n32,6.9,11.6,563,11,1\n36,9.3,12.0,757,15,0\n46,4.1,16.3,631,5,1\n45,10.6,24.6,606,3,1\n51,6.9,7.5,583,11,1\n52,12.9,20.7,565,17,1\n40,4.8,15.6,702,17,1\n35,11.5,14.2,740,14,0\n33,14.1,15.2,726,9,1\n25,7.3,13.6,756,4,0\n36,16.0,23.5,612,15,1\n42,19.7,10.5,682,11,0\n45,12.6,9.6,626,8,1\n23,12.9,5.3,610,2,1\n51,7.4,6.8,804,16,0\n55,5.4,16.0,768,0,0\n38,23.2,19.7,723,11,0\n34,17.7,8.7,799,13,0\n24,23.0,24.8,594,3,1\n53,17.2,12.1,781,3,0\n46,9.9,18.8,705,21,1\n39,4.9,8.7,695,3,0\n34,18.2,23.0,836,5,0\n56,7.9,1.0,585,14,1\n33,23.2,15.5,770,3,0\n49,23.9,20.5,654,6,1\n51,13.0,5.8,694,11,0\n56,24.5,1.9,638,16,0\n48,24.6,19.0,605,0,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "line outside 0 to 1: 5\nlogistic outside 0 to 1: 0\nline accuracy: 1.000\nlogistic accuracy: 1.000",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n53,15.2,23.9,647,11,1\n35,9.4,14.9,805,0,0\n34,10.7,5.4,671,8,0\n56,16.3,18.5,686,10,0\n45,4.1,4.3,799,8,0\n41,16.0,11.6,663,6,0\n40,10.9,23.9,560,19,1\n39,14.8,23.1,712,4,0\n41,22.0,2.6,663,20,1\n44,13.7,17.3,734,15,1\n44,6.0,22.4,618,15,1\n32,6.9,11.6,563,11,1\n36,9.3,12.0,757,15,0\n46,4.1,16.3,631,5,1\n45,10.6,24.6,606,3,1\n51,6.9,7.5,583,11,1\n52,12.9,20.7,565,17,1\n40,4.8,15.6,702,17,1\n35,11.5,14.2,740,14,0\n33,14.1,15.2,726,9,1\n25,7.3,13.6,756,4,0\n36,16.0,23.5,612,15,1\n42,19.7,10.5,682,11,0\n45,12.6,9.6,626,8,1\n23,12.9,5.3,610,2,1\n51,7.4,6.8,804,16,0\n55,5.4,16.0,768,0,0\n38,23.2,19.7,723,11,0\n34,17.7,8.7,799,13,0\n24,23.0,24.8,594,3,1\n53,17.2,12.1,781,3,0\n46,9.9,18.8,705,21,1\n39,4.9,8.7,695,3,0\n34,18.2,23.0,836,5,0\n56,7.9,1.0,585,14,1\n33,23.2,15.5,770,3,0\n49,23.9,20.5,654,6,1\n51,13.0,5.8,694,11,0\n56,24.5,1.9,638,16,0\n48,24.6,19.0,605,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line outside 0 to 1: 10\nlogistic outside 0 to 1: 0\nline accuracy: 0.933\nlogistic accuracy: 0.933",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n22,11.7,12.1,605,1,1\n29,13.8,23.9,688,8,1\n47,20.8,9.0,718,14,0\n47,21.9,20.1,763,5,0\n29,20.9,23.2,599,5,1\n54,14.4,10.6,701,22,0\n49,9.7,4.5,661,6,1\n28,12.4,3.5,602,7,1\n22,10.6,15.7,756,1,0\n26,21.9,16.1,583,5,1\n52,22.4,17.7,817,2,0\n34,16.7,6.2,792,12,0\n47,7.1,19.9,584,21,1\n37,13.1,13.0,615,9,1\n58,23.9,23.0,714,0,0\n52,20.7,11.3,712,22,0\n58,3.9,2.1,732,18,0\n31,6.9,1.6,668,6,1\n22,5.8,11.1,830,1,0\n36,17.9,14.1,582,12,1\n49,13.9,20.2,672,23,1\n47,11.6,24.5,593,7,1\n23,3.6,19.3,587,2,1\n54,15.6,2.6,788,16,0\n29,4.2,14.4,834,8,0\n31,3.4,19.3,849,10,1\n58,17.1,18.3,594,6,1\n33,21.8,2.7,604,6,1\n36,8.7,16.7,628,3,1\n55,10.6,10.1,583,6,1\n45,14.9,12.2,829,1,0\n22,19.2,7.8,709,1,0\n49,21.6,19.0,750,1,0\n35,12.4,23.2,608,14,1\n23,23.6,22.8,603,2,1\n48,9.0,16.6,585,14,1\n37,3.0,14.9,835,16,0\n51,9.9,4.7,622,18,1\n44,8.3,1.0,821,3,0\n49,4.5,16.8,700,13,1\n45,15.1,18.3,803,7,0\n46,18.8,10.9,601,7,1\n50,11.3,8.5,563,18,1\n31,22.2,21.4,652,6,1\n47,7.3,9.4,677,9,1\n30,11.1,19.2,768,9,0\n52,13.7,17.3,609,14,1\n32,20.7,13.3,620,1,1\n22,22.2,23.0,830,1,0\n32,5.8,21.4,574,10,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line outside 0 to 1: 4\nlogistic outside 0 to 1: 0\nline accuracy: 0.929\nlogistic accuracy: 1.000",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n29,8.7,20.4,758,8,0\n45,5.0,3.0,772,13,0\n35,10.7,15.0,769,14,0\n55,9.3,24.5,675,5,1\n45,16.9,10.0,702,11,0\n52,9.2,4.6,799,21,0\n39,4.3,15.0,584,9,1\n58,8.5,19.5,704,14,1\n52,10.1,22.2,779,3,0\n40,21.9,14.2,842,18,0\n54,20.1,14.2,717,2,1\n50,21.1,4.5,760,3,0\n22,6.4,16.1,655,1,1\n56,9.2,6.2,694,4,0\n28,24.5,7.3,573,7,1\n38,3.2,8.3,601,14,1\n35,14.1,22.1,603,4,1\n36,18.7,12.7,749,4,0\n45,9.0,23.1,566,14,1\n45,13.7,16.2,671,12,0\n47,5.1,22.1,590,4,1\n41,3.0,8.5,609,2,1\n34,9.5,14.9,621,8,1\n57,24.4,21.3,647,14,1\n42,24.1,19.2,789,13,0\n38,15.9,16.8,756,11,0\n54,3.5,24.9,724,15,1\n49,15.8,13.9,778,24,0\n24,21.5,8.1,795,3,0\n49,11.4,24.3,658,9,1\n23,15.5,11.4,570,2,1\n55,19.3,4.6,766,6,0\n28,7.2,4.8,636,7,1\n54,11.4,15.1,668,6,1\n47,13.5,5.8,835,12,0\n55,11.5,3.2,824,8,0\n37,16.8,3.2,808,6,0\n33,15.6,10.5,581,7,1\n37,3.9,9.1,653,2,1\n53,18.8,22.1,767,21,0\n56,4.3,15.6,596,8,1\n54,22.4,10.6,667,0,1\n42,8.8,5.5,826,5,0\n32,3.1,18.5,704,11,1\n27,8.5,10.6,787,6,0\n57,12.0,1.3,587,11,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line outside 0 to 1: 4\nlogistic outside 0 to 1: 0\nline accuracy: 0.941\nlogistic accuracy: 0.941",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n27,5.7,19.8,726,6,1\n57,11.9,24.9,819,0,0\n56,8.7,11.1,840,9,0\n56,23.5,5.0,719,1,0\n28,6.0,11.0,806,7,0\n34,7.7,13.6,755,13,1\n50,13.0,1.5,842,19,0\n30,8.7,8.1,685,9,1\n50,11.9,19.5,593,18,1\n30,3.4,16.8,745,8,1\n43,7.4,13.1,634,0,1\n37,3.3,13.8,848,16,1\n39,10.1,24.1,632,18,1\n54,15.5,19.3,820,15,0\n50,6.7,24.7,610,7,1\n24,6.9,1.7,725,3,0\n38,8.9,24.4,847,17,0\n43,9.8,23.9,589,19,1\n43,15.3,9.9,647,16,1\n36,21.5,17.4,784,15,0\n53,9.9,15.1,745,20,0\n32,17.2,14.5,605,0,1\n34,17.9,22.4,667,11,1\n32,21.3,22.2,605,11,1\n25,23.2,6.1,816,4,0\n41,7.0,2.2,754,17,0\n42,11.1,23.7,646,3,1\n40,17.0,10.3,811,18,0\n26,9.9,3.7,705,5,0\n25,8.1,9.2,564,4,1\n51,18.4,22.3,652,0,1\n55,3.2,4.4,812,2,0\n44,8.1,20.9,793,17,0\n33,7.1,9.8,743,8,0\n46,17.3,9.9,793,5,0\n44,16.3,12.1,759,10,0\n34,24.7,22.2,803,5,0\n27,17.8,20.3,736,6,0\n45,23.5,19.9,827,20,0\n26,12.0,1.2,780,5,0\n27,14.4,14.4,834,6,0\n54,16.2,21.7,587,6,1\n48,9.2,23.0,676,23,1\n22,15.4,12.7,784,1,0\n40,11.3,7.8,804,3,0\n35,8.3,4.1,819,9,0\n55,4.5,16.0,613,23,1\n44,19.6,16.0,774,23,0\n54,11.1,11.0,715,16,1\n52,3.1,17.3,586,2,1\n23,8.4,21.6,740,2,0\n52,8.9,12.9,714,15,1\n41,22.6,16.0,639,20,1\n37,13.5,6.9,840,14,0\n55,15.0,1.3,666,20,0\n35,9.0,10.1,844,14,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line outside 0 to 1: 7\nlogistic outside 0 to 1: 0\nline accuracy: 0.786\nlogistic accuracy: 0.786",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n22,10.2,21.4,848,0,0\n58,4.4,8.1,761,15,0\n41,15.7,7.0,772,20,0\n42,9.4,15.0,655,20,0\n34,6.8,5.0,618,12,1\n29,24.6,19.0,816,8,0\n32,17.0,4.5,643,11,1\n39,14.8,5.2,560,10,1\n57,7.1,3.2,738,10,0\n57,18.1,13.7,845,17,0\n56,15.3,13.2,681,17,1\n46,5.2,19.1,622,5,1\n41,14.8,11.2,576,3,1\n29,5.2,6.6,665,7,1\n49,10.5,24.6,796,18,0\n49,13.2,14.2,733,23,0\n24,9.5,15.8,598,3,1\n51,13.2,6.7,842,8,0\n36,13.4,5.3,740,15,0\n39,4.0,11.3,832,12,0\n24,5.5,22.4,595,3,1\n50,4.7,20.8,744,5,1\n32,23.5,10.1,800,11,0\n47,15.8,15.4,837,21,0\n51,3.1,14.3,585,16,1\n24,13.8,18.7,571,3,1\n28,10.3,20.1,689,7,1\n39,15.0,7.9,575,2,1\n30,18.1,20.6,837,0,0\n25,6.9,5.6,693,4,0\n46,23.9,20.5,582,15,1\n24,15.4,18.1,686,3,0\n50,9.0,17.1,695,13,1\n45,8.0,17.8,811,11,0\n25,17.3,12.9,594,1,1\n50,20.7,22.5,700,23,0\n27,19.5,4.8,718,6,0\n37,19.6,14.2,700,16,0\n39,24.6,24.2,587,2,1\n58,19.0,4.7,846,3,0\n40,7.6,7.3,805,3,0\n58,23.7,10.3,629,12,1\n49,18.9,17.6,660,8,1\n39,11.7,10.6,603,8,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "line outside 0 to 1: 2\nlogistic outside 0 to 1: 0\nline accuracy: 0.778\nlogistic accuracy: 0.778",
+     "files": {
+      "loans.csv": "age,income_lakh,loan_lakh,credit_score,years_employed,defaulted\n48,24.0,11.8,612,10,0\n24,24.4,21.6,732,3,0\n56,19.3,10.3,823,2,0\n46,6.0,5.2,763,10,0\n24,16.3,14.3,676,3,0\n38,11.4,24.9,720,15,1\n36,12.7,9.9,586,15,1\n39,12.6,18.7,701,10,1\n36,17.0,20.7,747,9,0\n46,14.4,15.3,638,18,1\n45,5.5,18.5,572,16,1\n46,4.3,11.7,838,2,0\n56,3.6,5.6,727,22,0\n49,15.1,10.7,582,21,0\n28,11.5,3.0,739,7,1\n22,20.2,17.5,741,1,1\n24,7.3,6.2,597,3,1\n50,20.7,7.0,781,10,0\n40,24.2,16.2,622,18,1\n53,7.8,6.5,721,13,0\n45,10.0,21.3,831,1,0\n44,3.9,9.7,708,8,0\n29,8.0,24.1,773,8,0\n48,23.1,5.1,807,7,0\n51,19.6,14.5,776,21,0\n44,7.2,16.5,790,0,0\n49,7.5,8.4,651,0,1\n58,17.4,3.2,674,23,0\n51,19.6,8.7,699,0,0\n51,24.8,10.1,848,11,0\n37,13.0,18.3,715,16,0\n29,22.9,17.4,621,6,1\n28,8.1,5.6,663,7,0\n25,21.6,24.8,842,4,0\n48,6.6,16.7,783,3,0\n51,16.7,14.0,665,7,0\n45,18.6,19.6,595,18,1\n37,23.8,20.7,620,16,1\n46,9.7,16.1,600,2,1\n31,15.6,20.6,668,10,0\n51,17.1,17.7,838,9,0\n28,11.9,15.9,649,7,1\n49,13.5,13.8,588,21,1\n48,10.2,24.5,682,17,1\n23,19.9,24.8,698,2,1\n38,7.4,6.0,656,16,1\n41,5.3,18.0,725,3,1\n23,18.0,23.4,655,2,1\n57,10.5,15.9,809,20,0\n30,6.5,18.7,729,9,0\n52,14.6,11.7,805,19,0\n38,14.1,10.2,605,15,1\n32,6.1,10.4,750,11,0\n25,4.0,11.3,709,4,0\n23,11.4,22.5,753,2,1\n26,15.7,23.5,823,1,0\n52,20.8,3.1,749,17,0\n48,17.5,23.0,782,18,0\n23,5.5,14.9,608,2,1\n56,9.1,7.9,601,22,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 0.5 as the cut the two models often agree on many rows, but only the logistic model's outputs are real probabilities; the line gives values outside 0 to 1: line outside 0 to 1: 5, logistic outside 0 to 1: 0, line accuracy: 1.000, logistic accuracy: 1.000."
+    },
+    {
+     "test": 1,
+     "why": "With 0.5 as the cut the two models often agree on many rows, but only the logistic model's outputs are real probabilities; the line gives values outside 0 to 1: line outside 0 to 1: 10, logistic outside 0 to 1: 0, line accuracy: 0.933, logistic accuracy: 0.933."
+    },
+    {
+     "test": 2,
+     "why": "With 0.5 as the cut the two models often agree on many rows, but only the logistic model's outputs are real probabilities; the line gives values outside 0 to 1: line outside 0 to 1: 4, logistic outside 0 to 1: 0, line accuracy: 0.929, logistic accuracy: 1.000."
+    }
+   ],
+   "hints": {
+    "idea": "Both models draw a line through the features. LogisticRegression puts it through the sigmoid, so its output is always a probability.",
+    "approach": "line_out = line.predict(X_test); log_out = logit.predict_proba(X_test)[:, 1]; outside = ((out < 0) | (out > 1)).sum(); acc = np.mean((out >= 0.5).astype(int) == y_test).",
+    "outline": "a small helper def report(out) returning the count and the accuracy keeps the code short."
+   },
+   "tutorial": {
+    "steps": [
+     "Split 70/30 with random_state=0 and stratify=y.",
+     "Build two pipelines: scaler + LinearRegression, scaler + LogisticRegression; fit both on the training rows.",
+     "Outputs on the test rows: predict for the line, predict_proba[:, 1] for the logistic model.",
+     "Count outputs outside 0 to 1, and accuracy with output >= 0.5.",
+     "Print the four lines."
+    ],
+    "why": "Even when accuracy is similar, a bank needs a probability it can trust and explain; only the logistic model gives one. O(test rows)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\"]]\ny = loans[\"defaulted\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)\nline = Pipeline([(\"scale\", StandardScaler()), (\"lin\", LinearRegression())]).fit(X_train, y_train)\nlogit = Pipeline([(\"scale\", StandardScaler()), (\"logreg\", LogisticRegression())]).fit(X_train, y_train)\n\ndef report(out):\n    outside = int(((out < 0) | (out > 1)).sum())\n    acc = np.mean((out >= 0.5).astype(int) == y_test)\n    return outside, acc\n\nline_out, line_acc = report(line.predict(X_test))\nlog_out, log_acc = report(logit.predict_proba(X_test)[:, 1])\nprint(f\"line outside 0 to 1: {line_out}\")\nprint(f\"logistic outside 0 to 1: {log_out}\")\nprint(f\"line accuracy: {line_acc:.3f}\")\nprint(f\"logistic accuracy: {log_acc:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.linear_model import LinearRegression, LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nloans = pd.read_csv(\"loans.csv\")\nX = loans[[\"income_lakh\", \"loan_lakh\", \"credit_score\"]]\ny = loans[\"defaulted\"]\n# split, fit both pipelines, compare their outputs on the test rows\n"
+   },
+   "mistake": {
+    "text": "Using logit.predict(X_test) as the logistic output and counting values outside 0 to 1.",
+    "why": "predict gives only 0 or 1 labels. To compare outputs with the line, use the probabilities from predict_proba."
+   }
+  },
+  {
+   "id": "ml-5-1-q11",
+   "display": "Assignment 5.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Churn probability for a new customer",
+   "prompt": "churn.csv has the columns tenure_months, monthly_bill, data_gb, complaints, plan (prepaid or postpaid) and churned (1 if the customer left Sitara Telecom, else 0). Some rows are repeated and some complaints are missing (on purpose).\n1. Drop duplicate rows, then rows with a missing value (lesson 1.7). 2. X = the five columns tenure_months, monthly_bill, data_gb, complaints, plan; y = churned. Split with train_test_split(X, y, test_size=0.25, random_state=42, stratify=y). 3. Build a Pipeline: a ColumnTransformer with StandardScaler() on the four number columns and OneHotEncoder(handle_unknown=\"ignore\") on plan, then LogisticRegression(). Fit it on the training rows.\nPrint four lines: rows: <rows after cleaning>, test accuracy: <acc>, baseline accuracy: <test accuracy of y_train.mode()[0]> (exactly 3 decimals), and new customer: <churn probability, 3 decimals> for pd.DataFrame({\"tenure_months\": [4], \"monthly_bill\": [899], \"data_gb\": [20], \"complaints\": [3], \"plan\": [\"prepaid\"]}).",
+   "packages": [
+    "numpy",
+    "pandas",
+    "scikit-learn"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,959,55,1,postpaid,0\n29,1189,22,1,postpaid,1\n70,639,25,1,postpaid,0\n10,979,34,2,prepaid,1\n7,729,60,0,postpaid,0\n2,709,4,0,prepaid,1\n34,1039,8,1,postpaid,0\n41,649,28,1,prepaid,0\n69,199,52,3,prepaid,0\n42,1099,8,2,prepaid,1\n47,299,35,1,prepaid,0\n29,1059,21,0,prepaid,1\n42,1099,8,2,prepaid,1\n61,639,32,2,prepaid,0\n46,199,16,2,postpaid,0\n17,369,44,0,prepaid,0\n61,1169,49,2,prepaid,0\n9,1099,19,3,prepaid,1\n71,309,11,,prepaid,0\n67,839,1,0,prepaid,0\n15,509,52,3,postpaid,1\n10,769,20,1,postpaid,1\n63,259,10,2,prepaid,1\n18,789,10,0,postpaid,0\n4,579,18,0,prepaid,1\n57,659,12,1,prepaid,0\n60,449,3,0,postpaid,0\n29,1099,34,1,prepaid,0\n68,439,10,1,prepaid,0\n21,429,7,1,prepaid,1\n15,179,52,1,prepaid,1\n48,709,57,,postpaid,0\n3,159,42,1,prepaid,0\n55,1129,31,1,postpaid,0\n4,1069,32,1,prepaid,1\n5,829,11,0,prepaid,1\n10,979,34,2,prepaid,1\n44,419,30,2,prepaid,0\n10,1109,8,0,prepaid,1\n51,559,1,2,postpaid,1\n19,689,44,0,postpaid,1\n8,969,49,4,prepaid,1\n58,429,35,0,prepaid,0\n49,899,38,1,prepaid,0\n56,1069,38,0,postpaid,0\n35,549,10,4,prepaid,0\n44,419,30,2,prepaid,0\n26,419,4,0,prepaid,0\n33,159,12,0,prepaid,1\n42,889,30,1,prepaid,1\n16,959,22,0,postpaid,1\n42,339,33,0,prepaid,0\n53,559,21,0,postpaid,0\n33,319,1,1,prepaid,0\n62,1029,26,0,postpaid,0\n28,599,17,,prepaid,0\n57,1169,38,1,prepaid,0\n16,179,58,1,postpaid,0\n48,539,25,2,prepaid,0\n2,529,11,4,postpaid,1\n35,509,28,0,postpaid,0\n70,1049,11,0,postpaid,0\n21,239,49,0,prepaid,0\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "rows: 57\ntest accuracy: 0.733\nbaseline accuracy: 0.600\nnew customer: 0.910",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,959,55,1,postpaid,0\n29,1189,22,1,postpaid,1\n70,639,25,1,postpaid,0\n10,979,34,2,prepaid,1\n7,729,60,0,postpaid,0\n2,709,4,0,prepaid,1\n34,1039,8,1,postpaid,0\n41,649,28,1,prepaid,0\n69,199,52,3,prepaid,0\n42,1099,8,2,prepaid,1\n47,299,35,1,prepaid,0\n29,1059,21,0,prepaid,1\n42,1099,8,2,prepaid,1\n61,639,32,2,prepaid,0\n46,199,16,2,postpaid,0\n17,369,44,0,prepaid,0\n61,1169,49,2,prepaid,0\n9,1099,19,3,prepaid,1\n71,309,11,,prepaid,0\n67,839,1,0,prepaid,0\n15,509,52,3,postpaid,1\n10,769,20,1,postpaid,1\n63,259,10,2,prepaid,1\n18,789,10,0,postpaid,0\n4,579,18,0,prepaid,1\n57,659,12,1,prepaid,0\n60,449,3,0,postpaid,0\n29,1099,34,1,prepaid,0\n68,439,10,1,prepaid,0\n21,429,7,1,prepaid,1\n15,179,52,1,prepaid,1\n48,709,57,,postpaid,0\n3,159,42,1,prepaid,0\n55,1129,31,1,postpaid,0\n4,1069,32,1,prepaid,1\n5,829,11,0,prepaid,1\n10,979,34,2,prepaid,1\n44,419,30,2,prepaid,0\n10,1109,8,0,prepaid,1\n51,559,1,2,postpaid,1\n19,689,44,0,postpaid,1\n8,969,49,4,prepaid,1\n58,429,35,0,prepaid,0\n49,899,38,1,prepaid,0\n56,1069,38,0,postpaid,0\n35,549,10,4,prepaid,0\n44,419,30,2,prepaid,0\n26,419,4,0,prepaid,0\n33,159,12,0,prepaid,1\n42,889,30,1,prepaid,1\n16,959,22,0,postpaid,1\n42,339,33,0,prepaid,0\n53,559,21,0,postpaid,0\n33,319,1,1,prepaid,0\n62,1029,26,0,postpaid,0\n28,599,17,,prepaid,0\n57,1169,38,1,prepaid,0\n16,179,58,1,postpaid,0\n48,539,25,2,prepaid,0\n2,529,11,4,postpaid,1\n35,509,28,0,postpaid,0\n70,1049,11,0,postpaid,0\n21,239,49,0,prepaid,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 68\ntest accuracy: 0.882\nbaseline accuracy: 0.588\nnew customer: 0.972",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n44,819,2,2,prepaid,0\n69,1079,41,2,prepaid,0\n9,149,27,2,postpaid,1\n49,949,41,0,prepaid,1\n25,919,32,1,postpaid,0\n48,989,53,0,postpaid,0\n40,679,56,2,prepaid,1\n26,789,27,1,prepaid,1\n54,309,9,2,postpaid,0\n57,1099,58,1,prepaid,1\n64,899,37,1,postpaid,0\n15,999,34,0,postpaid,1\n35,529,36,0,prepaid,0\n38,1119,49,0,prepaid,1\n48,579,23,0,prepaid,0\n72,179,24,2,prepaid,0\n40,999,58,0,postpaid,0\n68,569,47,0,prepaid,0\n13,299,6,1,prepaid,1\n32,899,56,2,postpaid,0\n5,859,4,0,postpaid,1\n66,1139,51,0,postpaid,0\n69,299,6,2,prepaid,0\n31,189,7,2,prepaid,1\n19,309,19,,postpaid,0\n27,639,42,1,postpaid,0\n62,459,52,1,prepaid,0\n62,569,11,0,prepaid,0\n60,959,16,0,postpaid,0\n67,209,1,1,prepaid,0\n24,1179,45,2,postpaid,1\n25,1019,6,3,prepaid,1\n8,989,58,0,prepaid,1\n9,1109,3,0,prepaid,1\n14,789,28,0,postpaid,1\n44,699,18,0,postpaid,0\n62,909,52,1,postpaid,0\n29,639,20,2,postpaid,1\n18,849,4,0,prepaid,0\n53,1019,30,0,prepaid,0\n11,729,7,2,postpaid,0\n35,969,43,0,prepaid,1\n57,709,19,3,postpaid,0\n61,819,13,1,prepaid,0\n11,729,7,2,postpaid,0\n2,199,18,0,prepaid,1\n48,989,53,0,postpaid,0\n50,169,19,1,prepaid,1\n11,1029,41,1,prepaid,0\n24,389,46,2,postpaid,0\n72,839,47,0,prepaid,0\n61,169,5,1,prepaid,0\n30,1029,28,2,prepaid,1\n30,599,39,0,prepaid,0\n11,729,7,2,postpaid,0\n51,549,30,0,postpaid,0\n57,1099,58,1,prepaid,1\n55,159,5,1,postpaid,0\n29,819,15,0,postpaid,0\n31,879,55,1,prepaid,1\n30,699,31,1,postpaid,1\n47,629,12,2,prepaid,1\n30,209,5,1,postpaid,0\n26,1079,6,,postpaid,0\n32,799,43,0,prepaid,0\n45,669,15,0,postpaid,0\n24,1149,56,2,prepaid,1\n44,1139,44,0,prepaid,1\n52,1029,44,1,postpaid,0\n56,149,41,4,prepaid,1\n22,1179,37,2,postpaid,1\n3,829,13,3,postpaid,1\n57,429,19,0,postpaid,0\n33,649,17,1,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 52\ntest accuracy: 0.769\nbaseline accuracy: 0.538\nnew customer: 0.984",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n38,279,11,2,prepaid,0\n8,869,53,1,postpaid,0\n70,979,36,0,prepaid,0\n32,689,2,2,prepaid,1\n24,609,56,1,prepaid,1\n65,309,40,2,prepaid,0\n72,389,54,,prepaid,0\n12,879,28,1,postpaid,1\n71,709,59,3,postpaid,0\n33,629,49,0,prepaid,0\n16,479,15,1,prepaid,1\n59,659,38,0,postpaid,0\n9,529,53,3,prepaid,1\n11,969,29,0,postpaid,1\n3,929,10,1,postpaid,1\n37,919,20,1,prepaid,0\n49,1029,4,,prepaid,0\n52,1009,40,1,prepaid,0\n3,859,12,1,prepaid,1\n60,819,50,1,postpaid,0\n55,709,24,2,prepaid,0\n70,559,12,3,prepaid,1\n67,1149,5,0,postpaid,0\n8,579,40,1,prepaid,1\n28,619,39,0,postpaid,0\n65,489,18,0,postpaid,0\n12,209,42,1,prepaid,1\n25,1139,47,0,prepaid,1\n54,599,19,3,prepaid,1\n38,319,6,0,postpaid,0\n52,779,22,1,prepaid,0\n12,879,28,1,postpaid,1\n69,729,34,1,prepaid,0\n63,269,1,2,prepaid,0\n32,649,38,3,prepaid,1\n69,909,28,2,prepaid,0\n50,679,36,0,postpaid,1\n29,619,22,,prepaid,1\n66,789,56,0,postpaid,0\n67,299,20,3,prepaid,0\n8,509,31,0,prepaid,0\n16,519,12,3,prepaid,1\n22,619,31,4,postpaid,1\n36,1149,46,0,prepaid,0\n6,319,55,1,prepaid,1\n43,539,14,2,prepaid,1\n25,709,37,1,postpaid,0\n45,869,35,4,prepaid,1\n66,639,58,1,postpaid,0\n52,1019,18,2,postpaid,0\n22,989,36,0,prepaid,0\n14,1059,52,,postpaid,0\n10,239,25,0,prepaid,0\n65,309,40,2,prepaid,0\n13,539,40,0,postpaid,1\n12,529,37,0,postpaid,0\n9,209,51,2,prepaid,1\n6,649,47,0,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 77\ntest accuracy: 0.700\nbaseline accuracy: 0.500\nnew customer: 0.996",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n20,1059,60,0,prepaid,1\n36,289,57,2,prepaid,1\n49,229,22,2,postpaid,0\n29,169,24,3,prepaid,1\n29,379,24,1,prepaid,1\n52,759,39,4,prepaid,1\n19,329,50,0,postpaid,0\n65,809,12,0,prepaid,0\n39,1199,11,3,prepaid,1\n72,1159,23,1,prepaid,1\n26,979,31,3,prepaid,1\n27,509,48,0,prepaid,0\n67,169,12,2,prepaid,0\n48,909,17,,prepaid,0\n51,379,16,0,prepaid,0\n13,799,4,1,postpaid,1\n17,669,32,1,prepaid,0\n25,1169,57,1,postpaid,0\n69,1069,38,2,postpaid,1\n19,829,29,1,prepaid,1\n4,519,24,0,prepaid,1\n26,979,31,3,prepaid,1\n5,389,37,2,prepaid,1\n61,479,31,0,prepaid,0\n66,549,27,1,prepaid,0\n44,1139,47,1,postpaid,1\n45,939,4,1,prepaid,0\n50,1119,21,,prepaid,0\n51,1079,30,1,prepaid,1\n71,419,9,0,postpaid,0\n35,639,40,4,postpaid,1\n22,1049,12,2,postpaid,1\n57,349,34,1,prepaid,0\n67,849,25,2,postpaid,0\n26,979,31,3,prepaid,1\n1,899,21,1,prepaid,1\n62,169,46,2,prepaid,0\n64,499,41,0,prepaid,0\n64,309,1,0,prepaid,0\n33,1099,48,,prepaid,0\n5,1159,15,0,prepaid,1\n42,879,11,0,postpaid,0\n51,509,52,2,postpaid,0\n55,1069,20,1,postpaid,0\n14,1099,5,1,postpaid,1\n59,1139,54,1,postpaid,0\n58,549,22,0,postpaid,1\n4,419,15,2,prepaid,1\n9,169,47,2,postpaid,1\n34,799,39,1,prepaid,1\n22,499,17,1,prepaid,0\n13,629,58,3,postpaid,0\n32,519,48,3,prepaid,1\n65,889,47,2,prepaid,0\n52,359,45,2,postpaid,0\n16,449,18,1,prepaid,1\n48,759,42,0,prepaid,0\n31,719,33,1,postpaid,0\n18,619,43,2,prepaid,1\n4,649,54,2,prepaid,1\n9,439,29,1,postpaid,0\n29,289,39,2,prepaid,0\n28,1059,34,0,prepaid,1\n12,289,49,3,postpaid,1\n28,779,3,2,postpaid,1\n19,679,48,2,prepaid,1\n64,1169,60,1,prepaid,0\n72,279,9,0,prepaid,0\n39,399,10,0,postpaid,0\n23,709,37,2,prepaid,1\n44,779,33,0,prepaid,0\n41,159,57,1,prepaid,0\n67,549,26,1,postpaid,0\n16,699,5,1,prepaid,1\n55,489,47,3,prepaid,0\n28,239,3,0,postpaid,0\n15,679,24,0,prepaid,0\n29,169,24,3,prepaid,1\n22,999,37,1,postpaid,1\n59,1159,40,3,prepaid,1\n15,679,24,0,prepaid,0\n44,419,55,1,prepaid,0\n11,609,48,0,prepaid,1\n4,419,15,2,prepaid,1\n18,729,57,2,prepaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 61\ntest accuracy: 0.688\nbaseline accuracy: 0.688\nnew customer: 0.896",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n19,459,35,,postpaid,1\n63,629,2,2,prepaid,1\n62,579,20,1,prepaid,0\n21,299,18,0,prepaid,0\n32,1099,18,0,prepaid,0\n42,659,51,,prepaid,0\n50,379,18,1,prepaid,0\n42,769,24,0,postpaid,0\n54,349,45,0,prepaid,0\n63,339,56,3,prepaid,0\n32,499,15,0,prepaid,0\n33,529,59,0,prepaid,0\n58,299,21,3,prepaid,1\n57,519,2,2,postpaid,0\n44,239,14,2,prepaid,0\n36,899,3,0,postpaid,0\n72,1029,5,1,prepaid,0\n38,979,60,2,prepaid,0\n6,999,43,3,prepaid,1\n51,889,26,1,prepaid,0\n14,179,27,2,prepaid,1\n46,399,35,1,prepaid,0\n7,719,22,0,postpaid,0\n23,289,28,0,prepaid,0\n72,819,9,0,prepaid,0\n4,869,18,2,postpaid,1\n3,549,4,1,prepaid,0\n39,959,52,1,prepaid,0\n14,619,58,3,prepaid,1\n27,979,36,1,prepaid,0\n45,999,55,0,prepaid,1\n31,819,46,1,postpaid,0\n71,1149,16,0,prepaid,0\n59,339,36,3,postpaid,0\n20,159,41,0,postpaid,1\n62,579,20,1,prepaid,0\n5,369,41,0,prepaid,1\n7,399,42,1,postpaid,0\n55,769,52,1,postpaid,0\n50,899,56,0,postpaid,0\n9,999,58,1,prepaid,1\n69,369,36,1,postpaid,0\n69,1099,20,1,postpaid,0\n72,1179,6,0,prepaid,0\n2,869,20,1,postpaid,0\n66,199,46,1,postpaid,0\n4,869,18,2,postpaid,1\n69,599,34,1,postpaid,0\n55,869,59,1,postpaid,0\n48,619,38,1,prepaid,0\n48,819,17,0,postpaid,0\n29,999,7,3,prepaid,1\n4,1149,1,2,postpaid,1\n50,549,48,2,prepaid,0\n32,499,15,0,prepaid,0\n39,1119,24,1,prepaid,0\n40,859,7,1,postpaid,1\n28,189,4,0,postpaid,1\n30,1169,25,0,postpaid,0\n55,919,34,1,postpaid,0\n1,869,34,1,postpaid,1\n13,839,24,,prepaid,1\n50,899,31,2,prepaid,1\n32,1069,39,3,prepaid,1\n23,879,13,0,prepaid,0\n24,629,54,0,prepaid,0\n8,1029,13,0,postpaid,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "rows: 68\ntest accuracy: 0.706\nbaseline accuracy: 0.471\nnew customer: 0.850",
+     "files": {
+      "churn.csv": "tenure_months,monthly_bill,data_gb,complaints,plan,churned\n54,749,55,,prepaid,0\n25,649,44,3,prepaid,1\n11,329,57,0,prepaid,1\n4,209,22,1,postpaid,1\n55,1139,11,1,postpaid,0\n8,189,57,1,postpaid,0\n22,379,28,2,prepaid,0\n40,309,25,,prepaid,0\n4,499,56,0,prepaid,1\n5,809,60,0,postpaid,1\n54,889,3,1,prepaid,0\n29,869,51,1,prepaid,0\n58,349,15,2,postpaid,1\n37,689,46,2,prepaid,1\n11,329,57,0,prepaid,1\n61,819,19,1,postpaid,0\n55,729,36,0,postpaid,1\n22,949,1,1,prepaid,1\n4,469,22,,prepaid,1\n20,1169,52,1,prepaid,0\n28,719,54,2,prepaid,1\n68,1189,25,0,postpaid,0\n68,1169,56,2,prepaid,1\n68,539,36,1,prepaid,0\n54,539,58,1,postpaid,0\n12,299,59,0,prepaid,1\n54,639,21,0,postpaid,0\n21,1039,53,1,prepaid,1\n60,659,27,0,prepaid,0\n52,649,37,5,prepaid,0\n72,849,54,2,prepaid,1\n20,1039,42,2,prepaid,0\n63,419,26,0,prepaid,0\n34,289,47,3,prepaid,1\n38,819,6,1,prepaid,1\n25,709,51,1,prepaid,1\n68,389,52,1,postpaid,0\n68,469,53,1,prepaid,0\n22,209,8,3,prepaid,1\n50,679,13,0,prepaid,0\n45,1079,3,2,prepaid,0\n1,249,59,,postpaid,0\n43,1029,27,1,prepaid,0\n25,289,19,1,prepaid,1\n30,1109,45,1,prepaid,1\n34,719,33,0,postpaid,1\n7,779,23,2,postpaid,1\n66,1009,41,1,prepaid,1\n3,699,35,0,prepaid,1\n39,989,23,1,postpaid,0\n5,509,26,0,prepaid,0\n67,969,8,1,postpaid,0\n34,349,18,0,postpaid,0\n6,1009,24,1,postpaid,1\n68,169,20,0,postpaid,0\n60,699,26,1,prepaid,0\n9,499,7,0,prepaid,1\n8,189,57,1,postpaid,0\n11,329,57,0,prepaid,1\n16,709,57,1,postpaid,1\n47,349,23,2,prepaid,1\n67,839,27,2,postpaid,0\n65,739,6,0,prepaid,0\n9,309,21,0,postpaid,1\n30,739,22,2,postpaid,0\n67,1079,47,1,postpaid,0\n35,859,15,1,prepaid,1\n18,609,28,0,postpaid,0\n24,549,34,0,prepaid,0\n25,939,49,0,prepaid,0\n1,249,59,,postpaid,0\n47,659,32,3,postpaid,1\n65,479,12,1,prepaid,0\n7,689,45,2,postpaid,1\n47,349,58,1,prepaid,1\n15,229,21,2,prepaid,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After cleaning, the model is scored against the most-common-class baseline on the test rows, and the new customer (4 months, 3 complaints, prepaid) gets a high churn probability: rows: 57, test accuracy: 0.733, baseline accuracy: 0.600, new customer: 0.910."
+    },
+    {
+     "test": 1,
+     "why": "After cleaning, the model is scored against the most-common-class baseline on the test rows, and the new customer (4 months, 3 complaints, prepaid) gets a high churn probability: rows: 68, test accuracy: 0.882, baseline accuracy: 0.588, new customer: 0.972."
+    },
+    {
+     "test": 2,
+     "why": "After cleaning, the model is scored against the most-common-class baseline on the test rows, and the new customer (4 months, 3 complaints, prepaid) gets a high churn probability: rows: 52, test accuracy: 0.769, baseline accuracy: 0.538, new customer: 0.984."
+    }
+   ],
+   "hints": {
+    "idea": "This is the whole workflow from Chapters 1 and 2 with the new classifier at the end: clean, split, transform, fit, score against a baseline, then predict a probability for a new row.",
+    "approach": "prep = ColumnTransformer([(\"num\", StandardScaler(), nums), (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"])]); model = Pipeline([(\"prep\", prep), (\"logreg\", LogisticRegression())]).",
+    "outline": "drop_duplicates; dropna; split; fit; accuracy and baseline with np.mean; predict_proba(new)[0, 1]; print four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read churn.csv, drop duplicate rows, then dropna(); print the row count later.",
+     "X = the five feature columns, y = churned; split 75/25 with random_state=42 and stratify=y.",
+     "ColumnTransformer: scale the four numbers, one-hot encode plan; Pipeline with LogisticRegression; fit on the training rows.",
+     "Accuracy on the test rows, and the baseline accuracy with the training rows' most common class.",
+     "Build the new customer as a DataFrame with the same columns and print predict_proba(new)[0, 1]."
+    ],
+    "why": "A retention team gets exactly this: a cleaned dataset, a model that beats the baseline, and a churn probability for each customer, so they can call the riskiest first. Fitting is fast; each prediction is O(features)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\").drop_duplicates().dropna()\nnums = [\"tenure_months\", \"monthly_bill\", \"data_gb\", \"complaints\"]\nX = churn[nums + [\"plan\"]]\ny = churn[\"churned\"]\nX_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=42, stratify=y)\nprep = ColumnTransformer([\n    (\"num\", StandardScaler(), nums),\n    (\"plan\", OneHotEncoder(handle_unknown=\"ignore\"), [\"plan\"]),\n])\nmodel = Pipeline([(\"prep\", prep), (\"logreg\", LogisticRegression())])\nmodel.fit(X_train, y_train)\nacc = np.mean(model.predict(X_test) == y_test)\nbase = np.mean(y_test == y_train.mode()[0])\nnew = pd.DataFrame({\"tenure_months\": [4], \"monthly_bill\": [899], \"data_gb\": [20], \"complaints\": [3], \"plan\": [\"prepaid\"]})\nprob = model.predict_proba(new)[0, 1]\nprint(f\"rows: {len(churn)}\")\nprint(f\"test accuracy: {acc:.3f}\")\nprint(f\"baseline accuracy: {base:.3f}\")\nprint(f\"new customer: {prob:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import Pipeline\nfrom sklearn.preprocessing import OneHotEncoder, StandardScaler\n\nchurn = pd.read_csv(\"churn.csv\")\n# 1. clean  2. split  3. pipeline, fit, score, predict the new customer\n"
+   },
+   "mistake": {
+    "text": "Cleaning after the split, or forgetting drop_duplicates.",
+    "why": "A repeated row can land in both train and test (leakage, 2.7), and LogisticRegression cannot fit rows with missing values. Clean first, then split."
+   }
+  }
+ ]
+}

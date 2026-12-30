@@ -1,0 +1,95 @@
+{
+ "lesson": "ml-4-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Lasso: (1 / (2n)) * sum of squared errors + alpha * sum(abs(w)).",
+   "Weak features get a weight of exactly 0; count them with np.sum(coef == 0).",
+   "One standardised feature: weight = sign(z) * max(abs(z) - alpha, 0), z the plain slope.",
+   "Scale first; choose alpha on validation rows; raise max_iter on a convergence warning, lower tol (1e-6) for exact digits.",
+   "Near-copies: Lasso keeps one of them; Ridge shares; Elastic Net (4.4) mixes both."
+  ],
+  "syntax": [
+   {
+    "code": "from sklearn.linear_model import Lasso\n\nsel = Lasso(alpha=0.8, max_iter=5000, tol=1e-6)\n# sel.fit(table, target); sel.coef_ has exact zeros for dropped columns\n",
+    "note": "Lasso has the same fit, predict, coef_ and intercept_ as LinearRegression, plus alpha and max_iter."
+   },
+   {
+    "code": "rent_cols = [\"size\", \"floor\", \"metro_km\"]\nrent_w = [4.1, 0.0, -2.3]\nshort = [c for c, v in zip(rent_cols, rent_w) if v != 0]\n",
+    "note": "Reading the kept columns: pair names with weights and keep the non-zero ones."
+   },
+   {
+    "code": "import numpy as np\n\nslope = -3.2\nfor a in [1.0, 5.0]:\n    print(np.sign(slope) * max(abs(slope) - a, 0) + 0.0)\n",
+    "note": "The soft threshold: subtract a from the size, stop at 0 (here -2.2, then 0)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Lasso on raw columns: the unit decides which features are dropped.",
+    "fix": "Put StandardScaler before Lasso in a Pipeline."
+   },
+   {
+    "mistake": "Reading a zero weight as proof that a feature does not matter.",
+    "fix": "Check for near-copies: Lasso keeps only one of two features that carry the same information."
+   },
+   {
+    "mistake": "Counting small weights as dropped.",
+    "fix": "Dropped means exactly 0: compare with == 0."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which penalty does Lasso add?",
+   "options": [
+    "alpha * sum of squared weights",
+    "alpha * sum of absolute weights",
+    "alpha * number of features"
+   ],
+   "answer": 1,
+   "explain": "Lasso is the L1 penalty: alpha times the sum of absolute values. That is what lets weights reach exactly 0."
+  },
+  {
+   "q": "For one standardised feature the plain slope is z = 6. What is Lasso's weight with alpha = 2, and with alpha = 8?",
+   "options": [
+    "4 and 0",
+    "3 and 0.75",
+    "4 and -2",
+    "6 and 6"
+   ],
+   "answer": 0,
+   "explain": "Soft threshold: max(6 - 2, 0) = 4, and max(6 - 8, 0) = 0. It never crosses to the other side."
+  },
+  {
+   "q": "As alpha grows, what happens to the number of features a Lasso model keeps?",
+   "options": [
+    "It grows",
+    "It stays the same",
+    "It shrinks, until only the strongest are left"
+   ],
+   "answer": 2,
+   "explain": "A bigger alpha subtracts more from every slope, so more weights hit 0. This is the Lasso path."
+  },
+  {
+   "q": "X has area in sqft and the same area in square metres. Lasso keeps sqft and drops square metres. What can you conclude?",
+   "options": [
+    "Square metres have no link to price",
+    "The two carry the same information; Lasso needed only one",
+    "The model is broken",
+    "Square feet are more accurate"
+   ],
+   "answer": 1,
+   "explain": "With near-copies Lasso keeps one, almost at random. The dropped copy matters just as much; use Ridge or Elastic Net to keep both."
+  },
+  {
+   "q": "Lasso warns that it did not converge on 30 power columns. What is the best first fix?",
+   "options": [
+    "Remove the StandardScaler",
+    "Ignore it; the weights are exact",
+    "Set alpha to 0",
+    "Scale the columns and raise max_iter"
+   ],
+   "answer": 3,
+   "explain": "Its solver needs more rounds on many correlated columns. Scaled data and a bigger max_iter let it settle; alpha = 0 would be plain regression."
+  }
+ ]
+}

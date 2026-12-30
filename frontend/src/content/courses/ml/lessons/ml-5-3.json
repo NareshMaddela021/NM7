@@ -1,0 +1,507 @@
+{
+ "id": "ml-5-3",
+ "course": "ml",
+ "chapter": 5,
+ "n": 3,
+ "title": "Log loss",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out log loss by hand and with sklearn's log_loss, compares it with the base-rate baseline, sees that confident mistakes cost the most (and why to clip), and trains logistic regression by gradient descent on the log loss.",
+ "words": [
+  {
+   "te": "లాగ్ నష్టం",
+   "en": "log loss",
+   "meaning": "The mean of -log(probability given to the true class); lower is better, 0 is perfect."
+  },
+  {
+   "te": "క్రాస్ ఎంట్రోపీ",
+   "en": "cross-entropy",
+   "meaning": "Another name for log loss, used in neural networks."
+  },
+  {
+   "te": "ఆధార రేటు",
+   "en": "base rate",
+   "meaning": "The share of class 1 in the training rows; giving it to everyone is the log loss baseline."
+  },
+  {
+   "te": "అతి నమ్మకపు తప్పు",
+   "en": "confident mistake",
+   "meaning": "A very high probability for the wrong class; log loss punishes it most."
+  },
+  {
+   "te": "పరిధిలో కత్తిరించడం",
+   "en": "clipping",
+   "meaning": "np.clip(p, small, 1 - small): keeps probabilities away from exactly 0 and 1 so log never sees 0."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "How wrong is a probability?",
+   "text": "In 3.2 the cost of a line was the MSE. A classifier gives probabilities, so we need a cost for them. Arjun defaulted (y = 1). Four models gave him a chance of default of 0.95, 0.6, 0.2 and 0.01. Line by line: for a 1 the loss is -log(p), the minus log of the chance given to the truth. 0.95 costs 0.05, almost nothing; 0.01 costs 4.6. The surer a model is of the wrong answer, the more it pays. This cost is the log loss (లాగ్ నష్టం).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# Arjun defaulted: y = 1. Four models' probabilities of default",
+    "for p in [0.95, 0.6, 0.2, 0.01]:",
+    "    loss = -np.log(p)",
+    "    print(\"p =\", p, \"loss =\", round(loss, 2))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "p = 0.95 loss = 0.05",
+    "p = 0.6 loss = 0.51",
+    "p = 0.2 loss = 1.61",
+    "p = 0.01 loss = 4.61"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# Arjun defaulted: y = 1. Four models' probabilities of default",
+        "for p in [0.95, 0.6, 0.2, 0.01]:",
+        "    loss = -np.log(p)",
+        "    print(\"p =\", p, \"loss =\", round(loss, 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "p = 0.95 loss = 0.05",
+        "p = 0.6 loss = 0.51",
+        "p = 0.2 loss = 1.61",
+        "p = 0.01 loss = 4.61"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example 1: the log loss of a model",
+   "text": "For a 0 (paid back) the chance given to the truth is 1 - p, so the loss is -log(1 - p). One formula covers both: -(y * log(p) + (1 - y) * log(1 - p)); for a 1 the second part vanishes, for a 0 the first. Line by line: six applicants, their labels and probabilities; row losses; the mean is the log loss. sklearn.metrics.log_loss(y, p) does the same sum: true labels first, probabilities second.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import log_loss",
+    "",
+    "y = np.array([1, 0, 1, 0, 0, 1])",
+    "p = np.array([0.8, 0.3, 0.6, 0.1, 0.4, 0.9])",
+    "row_loss = -(y * np.log(p) + (1 - y) * np.log(1 - p))",
+    "print(\"row losses:\", row_loss.round(3))",
+    "print(\"by hand:\", round(row_loss.mean(), 3))",
+    "print(\"log_loss:\", round(log_loss(y, p), 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "row losses: [0.223 0.357 0.511 0.105 0.511 0.105]",
+    "by hand: 0.302",
+    "log_loss: 0.302"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import log_loss",
+        "",
+        "y = np.array([1, 0, 1, 0, 0, 1])",
+        "p = np.array([0.8, 0.3, 0.6, 0.1, 0.4, 0.9])",
+        "row_loss = -(y * np.log(p) + (1 - y) * np.log(1 - p))",
+        "print(\"row losses:\", row_loss.round(3))",
+        "print(\"by hand:\", round(row_loss.mean(), 3))",
+        "print(\"log_loss:\", round(log_loss(y, p), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "row losses: [0.223 0.357 0.511 0.105 0.511 0.105]",
+        "by hand: 0.302",
+        "log_loss: 0.302"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Worked example 2: model against the baseline",
+   "text": "Is a log loss of 0.4 good? Compare it with the baseline that gives everyone the share of defaulters. Line by line: fit as in 5.1; the model's log loss on the rows; rate = y.mean() given to all; its log loss. Half and half gives 0.693 (log 2). The model must be lower; here it is. Used for: a lending app checks that its risk scores beat the plain default rate, and a farm forecast that its rain chances beat the season average.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.metrics import log_loss",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+    "model = LogisticRegression().fit(X, y)",
+    "print(\"model:\", round(log_loss(y, model.predict_proba(X)[:, 1]), 3))",
+    "rate = y.mean()",
+    "print(\"baseline:\", round(log_loss(y, np.full(len(y), rate)), 3))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "model: 0.327",
+    "baseline: 0.693"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.metrics import log_loss",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+        "model = LogisticRegression().fit(X, y)",
+        "print(\"model:\", round(log_loss(y, model.predict_proba(X)[:, 1]), 3))",
+        "rate = y.mean()",
+        "print(\"baseline:\", round(log_loss(y, np.full(len(y), rate)), 3))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "model: 0.327",
+        "baseline: 0.693"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Same accuracy, different log loss",
+   "text": "Two churn models judge the same five Sitara Telecom customers. Both get four right with threshold 0.5. Model A is wrong on the last customer with 0.55; model B is wrong on him with 0.99. Read the code and guess before you run it.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.metrics import log_loss",
+    "",
+    "y = np.array([1, 0, 1, 0, 0])",
+    "a = np.array([0.8, 0.2, 0.7, 0.3, 0.55])",
+    "b = np.array([0.8, 0.2, 0.7, 0.3, 0.99])",
+    "for name, p in [(\"A\", a), (\"B\", b)]:",
+    "    acc = np.mean((p >= 0.5).astype(int) == y)",
+    "    print(name, \"accuracy\", acc, \"log loss\", round(log_loss(y, p), 3))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "A accuracy 0.8 log loss 0.392",
+    "B accuracy 0.8 log loss 1.153"
+   ],
+   "guess": {
+    "question": "Which model has the lower log loss?",
+    "options": [
+     "A: its mistake is only slightly wrong",
+     "B: it is more confident",
+     "They are equal, because the accuracy is equal"
+    ],
+    "answer": 0,
+    "explain": "Accuracy is 0.8 for both, but B gave the truth (stayed) only 0.01, which costs -log(0.01) = 4.6 on that row; A's mistake costs -log(0.45) = 0.8. A's log loss is 0.39, B's 1.15."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import log_loss",
+        "",
+        "y = np.array([1, 0, 1, 0, 0])",
+        "a = np.array([0.8, 0.2, 0.7, 0.3, 0.55])",
+        "b = np.array([0.8, 0.2, 0.7, 0.3, 0.99])",
+        "for name, p in [(\"A\", a), (\"B\", b)]:",
+        "    acc = np.mean((p >= 0.5).astype(int) == y)",
+        "    print(name, \"accuracy\", acc, \"log loss\", round(log_loss(y, p), 3))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.metrics import log_loss",
+        "",
+        "y = np.array([1, 0, 1, 0, 0])",
+        "a = np.array([0.8, 0.2, 0.7, 0.3, 0.55])",
+        "b = np.array([0.8, 0.2, 0.7, 0.3, 0.99])",
+        "for name, p in [(\"A\", a), (\"B\", b)]:",
+        "    acc = np.mean((p >= 0.5).astype(int) == y)",
+        "    print(name, \"accuracy\", acc, \"log loss\", round(log_loss(y, p), 3))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A accuracy 0.8 log loss 0.392",
+        "B accuracy 0.8 log loss 1.153"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Worked example 3: gradient descent on the log loss",
+   "text": "LogisticRegression lowers the log loss by walking downhill, as in 3.3. With the sigmoid and the log loss the gradients are simple: dw = mean((p - y) * x) and db = mean(p - y), no factor 2. Line by line: scale the score; start at 0; each step works out p from the old w and b, then both gradients, then updates. The loss starts at 0.693 (every p is 0.5) and falls; w becomes negative, as higher scores mean less risk.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "score = np.array([580, 610, 640, 660, 700, 730, 780, 820, 600, 690])",
+    "y = np.array([1, 1, 1, 0, 1, 0, 0, 0, 1, 0])",
+    "x = (score - score.mean()) / score.std()",
+    "w, b, lr = 0.0, 0.0, 0.5",
+    "for step in range(1, 201):",
+    "    p = 1 / (1 + np.exp(-(w * x + b)))",
+    "    if step in (1, 10, 50, 200):",
+    "        loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))",
+    "        print(step, \"loss\", round(loss, 3), \"w\", round(w, 2))",
+    "    w = w - lr * np.mean((p - y) * x)",
+    "    b = b - lr * np.mean(p - y)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "1 loss 0.693 w 0.0",
+    "10 loss 0.43 w -1.08",
+    "50 loss 0.337 w -2.31",
+    "200 loss 0.327 w -3.01"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "score = np.array([580, 610, 640, 660, 700, 730, 780, 820, 600, 690])",
+        "y = np.array([1, 1, 1, 0, 1, 0, 0, 0, 1, 0])",
+        "x = (score - score.mean()) / score.std()",
+        "w, b, lr = 0.0, 0.0, 0.5",
+        "for step in range(1, 201):",
+        "    p = 1 / (1 + np.exp(-(w * x + b)))",
+        "    if step in (1, 10, 50, 200):",
+        "        loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))",
+        "        print(step, \"loss\", round(loss, 3), \"w\", round(w, 2))",
+        "    w = w - lr * np.mean((p - y) * x)",
+        "    b = b - lr * np.mean(p - y)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "1 loss 0.693 w 0.0",
+        "10 loss 0.43 w -1.08",
+        "50 loss 0.337 w -2.31",
+        "200 loss 0.327 w -3.01"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: labels into log_loss",
+   "text": "Sneha writes log_loss(y, model.predict(X)). predict gives 0 or 1, so every wrong row looks 100 percent sure and wrong; scikit-learn clips it to a tiny number, which still costs about 36 per wrong row, so the loss is huge and says nothing about the model. The fix: pass probabilities, model.predict_proba(X)[:, 1]. In hand-written code also clip p with np.clip(p, 1e-15, 1 - 1e-15) so log(0) never happens.",
+   "program": true,
+   "prompt": [
+    "import pandas as pd",
+    "from sklearn.linear_model import LogisticRegression",
+    "from sklearn.metrics import log_loss",
+    "",
+    "loans = pd.DataFrame({",
+    "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+    "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+    "})",
+    "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+    "model = LogisticRegression().fit(X, y)",
+    "print(\"wrong, labels:\", round(log_loss(y, model.predict(X)), 3))",
+    "print(\"right, probabilities:\", round(log_loss(y, model.predict_proba(X)[:, 1]), 3))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "wrong, labels: 7.209",
+    "right, probabilities: 0.327"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import pandas as pd",
+        "from sklearn.linear_model import LogisticRegression",
+        "from sklearn.metrics import log_loss",
+        "",
+        "loans = pd.DataFrame({",
+        "    \"credit_score\": [580, 610, 640, 660, 700, 730, 780, 820, 600, 690],",
+        "    \"defaulted\": [1, 1, 1, 0, 1, 0, 0, 0, 1, 0],",
+        "})",
+        "X, y = loans[[\"credit_score\"]], loans[\"defaulted\"]",
+        "model = LogisticRegression().fit(X, y)",
+        "print(\"wrong, labels:\", round(log_loss(y, model.predict(X)), 3))",
+        "print(\"right, probabilities:\", round(log_loss(y, model.predict_proba(X)[:, 1]), 3))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong, labels: 7.209",
+        "right, probabilities: 0.327"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Log loss",
+   "text": "Log loss (cross-entropy): the mean of -log(the probability given to the true class). 0 is perfect; a 50-50 guess costs 0.693; a confident mistake costs a lot. Logistic regression is trained to make it small, and we compare classifiers by it on validation or test rows, next to the base-rate baseline. Accuracy counts right labels; log loss checks how honest the probabilities are. Clipping keeps it finite.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "p = np.array([1.0, 0.7, 0.0])     # a rule that is sometimes 100 percent sure",
+    "y = np.array([0, 1, 1])",
+    "safe = np.clip(p, 1e-15, 1 - 1e-15)",
+    "loss = -np.mean(y * np.log(safe) + (1 - y) * np.log(1 - safe))",
+    "print(\"clipped log loss:\", round(loss, 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "clipped log loss: 23.15"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "p = np.array([1.0, 0.7, 0.0])     # a rule that is sometimes 100 percent sure",
+        "y = np.array([0, 1, 1])",
+        "safe = np.clip(p, 1e-15, 1 - 1e-15)",
+        "loss = -np.mean(y * np.log(safe) + (1 - y) * np.log(1 - safe))",
+        "print(\"clipped log loss:\", round(loss, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "clipped log loss: 23.15"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Log loss = -mean(y * log(p) + (1 - y) * log(1 - p)): the minus log of the probability given to the truth, averaged.",
+  "0 is perfect; giving everyone 0.5 costs 0.693; a confident mistake costs far more than a hesitant one.",
+  "Compare with the baseline that gives everyone the training base rate; a useful model is lower.",
+  "sklearn.metrics.log_loss(y_true, p) needs probabilities (predict_proba[:, 1]), not labels.",
+  "Logistic regression lowers log loss by gradient descent: dw = mean((p - y) * x), db = mean(p - y)."
+ ],
+ "recap": [
+  "Log loss is the cost of a classifier's probabilities, as the MSE is the cost of a line.",
+  "It punishes confident mistakes most, so it rewards honest probabilities; clip p before taking logs.",
+  "In scikit-learn: log_loss(y_test, model.predict_proba(X_test)[:, 1]), next to the base-rate baseline."
+ ]
+}
