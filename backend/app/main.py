@@ -151,6 +151,7 @@ from app.lessons import admin as lessons_admin
 from app.lessons import agcourse as lessons_agcourse
 from app.lessons import aptitudecourse as lessons_aptitudecourse
 from app.lessons import dacourse as lessons_dacourse
+from app.lessons import dlcourse as lessons_dlcourse
 from app.lessons import dsacourse as lessons_dsacourse
 from app.lessons import exams as lessons_exams
 from app.lessons import excel as lessons_excel
@@ -584,6 +585,7 @@ def create_app() -> FastAPI:
     app.include_router(lessons_excelcourse.me)  # /api/me/excelcourse (the Excel course in course mode, the same API)
     app.include_router(lessons_aptitudecourse.me)  # /api/me/aptitudecourse (the Aptitude course, PR APT-L)
     app.include_router(lessons_mlcourse.me)  # /api/me/mlcourse (the Machine learning course, the same API)
+    app.include_router(lessons_dlcourse.me)  # /api/me/dlcourse (the Deep learning course, the same API)
     app.include_router(lessons_exams.me)  # /api/me/course-exams (nm7 Courses L3: the timed course exam, certificate)
     app.include_router(lessons_exams.grand)  # /api/me/grand-assignments (nm7 Courses L3: one per chapter)
     app.include_router(practice_api_router.me)  # /api/practice-api (Courses, web: the request tester's sandbox)

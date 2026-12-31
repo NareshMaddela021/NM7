@@ -13,16 +13,18 @@ const st = (path) => path.steps.map((s) => [s.id, s.status]);
 describe('the path', () => {
   it('in order: Completed, Continue, Opens after, Locked; Coming soon never blocks', () => {
     const p = programById('data-scientist');
-    const path = pathOf(p, { py: fin, sql: fin, st: part(10, 23), da: part(0, 21), ml: part(0, 92), git: part(3, 32) });
-    expect(st(path)).toEqual([['py', 'done'], ['sql', 'done'], ['st', 'now'], ['da', 'next'], ['ml', 'locked'], ['dl', 'soon'], ['git', 'locked'], ['capstone', 'soon']]);
-    expect(path.steps.map(statusText)).toEqual(['Completed', 'Completed', 'Continue · 10 of 23', 'Opens after Statistics', 'Locked', 'Coming soon', 'Locked', 'Coming soon']);
+    const path = pathOf(p, { py: fin, sql: fin, st: part(10, 23), da: part(0, 21), ml: part(0, 92), dl: part(0, 67), git: part(3, 32) });
+    expect(st(path)).toEqual([['py', 'done'], ['sql', 'done'], ['st', 'now'], ['da', 'next'], ['ml', 'locked'], ['dl', 'locked'], ['git', 'locked'], ['capstone', 'soon']]);
+    expect(path.steps.map(statusText)).toEqual(['Completed', 'Completed', 'Continue · 10 of 23', 'Opens after Statistics', 'Locked', 'Locked', 'Locked', 'Coming soon']);
     expect(path.steps[6].done).toBe(3); // a later course already started keeps its own bar
     expect(path.steps[7].title).toBe('Final project: Data Scientist capstone');
-    expect([path.finished, path.courses, path.lessonsDone, path.lessonsTotal, path.percent]).toEqual([2, 8, 33, 188, 18]);
-    const later = pathOf(p, { py: fin, sql: fin, st: fin, da: fin, ml: part(0, 92), git: part(0, 32) });
-    expect(st(later).slice(4)).toEqual([['ml', 'now'], ['dl', 'soon'], ['git', 'next'], ['capstone', 'soon']]);
-    const last = pathOf(p, { py: fin, sql: fin, st: fin, da: fin, ml: fin, git: part(0, 32) });
-    expect(st(last).slice(4)).toEqual([['ml', 'done'], ['dl', 'soon'], ['git', 'now'], ['capstone', 'soon']]);
+    expect([path.finished, path.courses, path.lessonsDone, path.lessonsTotal, path.percent]).toEqual([2, 8, 33, 255, 13]);
+    const later = pathOf(p, { py: fin, sql: fin, st: fin, da: fin, ml: part(0, 92), dl: part(0, 67), git: part(0, 32) });
+    expect(st(later).slice(4)).toEqual([['ml', 'now'], ['dl', 'next'], ['git', 'locked'], ['capstone', 'soon']]);
+    const dl = pathOf(p, { py: fin, sql: fin, st: fin, da: fin, ml: fin, dl: part(0, 67), git: part(0, 32) });
+    expect(st(dl).slice(4)).toEqual([['ml', 'done'], ['dl', 'now'], ['git', 'next'], ['capstone', 'soon']]);
+    const last = pathOf(p, { py: fin, sql: fin, st: fin, da: fin, ml: fin, dl: fin, git: part(0, 32) });
+    expect(st(last).slice(4)).toEqual([['ml', 'done'], ['dl', 'done'], ['git', 'now'], ['capstone', 'soon']]);
   });
 
   it('a course finished anywhere (or with its certificate) counts in every program', () => {

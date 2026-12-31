@@ -106,6 +106,12 @@ const loadMl = () => {
   if (!mlOrder) mlOrder = import('../../../../lib/mlcourse/load').then((m) => m.ML_LOAD.loadOrder()).then(dsaOrderOf, () => { mlOrder = null; return null; });
   return mlOrder;
 };
+// the Deep learning course's order the same way (content/dlcourse/order.json)
+let dlOrder = null;
+const loadDl = () => {
+  if (!dlOrder) dlOrder = import('../../../../lib/dlcourse/load').then((m) => m.DL_LOAD.loadOrder()).then(dsaOrderOf, () => { dlOrder = null; return null; });
+  return dlOrder;
+};
 
 export const COURSE_MODES = {
   sql: {
@@ -197,7 +203,14 @@ export const COURSE_MODES = {
     sideKey: 'nm7-mlcourse-side', narrowKey: 'nm7-mlcourse-side-narrow', rowsKey: 'nm7-mlcourse-rows', loadOrder: loadMl,
     noGrand: true,
   },
+  // the Deep learning course: the same as Machine learning (Python practice with numpy, no quick check, no grand
+  // assignments); Start here is four videos, 0.1 to 0.4
+  dl: {
+    id: 'dl', base: '/me/courses/dl', brand: 'Deep learning, step by step', topics: false, startLabel: 'Start here · What is deep learning',
+    sideKey: 'nm7-dlcourse-side', narrowKey: 'nm7-dlcourse-side-narrow', rowsKey: 'nm7-dlcourse-rows', loadOrder: loadDl,
+    noGrand: true,
+  },
 };
 /** The course mode courses' addresses (MeLayout: no site menu there). */
-export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude|ml)(\/|$)/;
+export const COURSE_MODE_PATH = /^\/me\/courses\/(sql|dsa|py|js|pe|ge|ag|pm|da|st|pb|excel|aptitude|ml|dl)(\/|$)/;
 export const modeOf = (courseId) => COURSE_MODES[courseId] || COURSE_MODES.sql;

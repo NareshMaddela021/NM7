@@ -1,0 +1,539 @@
+{
+ "id": "dl-13-2",
+ "course": "dl",
+ "chapter": 13,
+ "n": 2,
+ "title": "Self-attention step by step",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out self-attention by hand in numpy (scores, scaling by the square root of d, row softmax, the weighted mix), with query, key and value matrices, and reads the PyTorch call.",
+ "words": [
+  {
+   "te": "స్వీయ శ్రద్ధ",
+   "en": "self-attention",
+   "meaning": "Every word in a sentence looks at every word, itself included, and takes a weighted mix of their vectors as its new vector."
+  },
+  {
+   "te": "సరిపోలిక స్కోరు",
+   "en": "attention score",
+   "meaning": "The dot product of one word's query with another word's key: a bigger score means a closer match."
+  },
+  {
+   "te": "శ్రద్ధ భారాలు",
+   "en": "attention weights",
+   "meaning": "The softmax of a word's scores: one share per word, each from 0 to 1, adding up to 1."
+  },
+  {
+   "te": "ప్రశ్న, తాళం, విలువ",
+   "en": "query, key, value",
+   "meaning": "Three vectors made from each word with learned matrices: the query asks, the keys are matched, the values are mixed."
+  },
+  {
+   "te": "వర్గమూలంతో భాగించడం",
+   "en": "scaled dot product",
+   "meaning": "Dividing every score by the square root of d, the vector length, so softmax does not get too sharp when d is big."
+  },
+  {
+   "te": "సందర్భ వెక్టర్",
+   "en": "contextual vector",
+   "meaning": "A word's new vector after attention: it now carries a little of the words around it."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Every word looks at every word",
+   "text": "ఒక వాక్యంలో ప్రతి పదం మిగతా పదాలన్నింటినీ, తనను తానూ, చూసి తన అర్థాన్ని సరిచేసుకుంటుంది: ఇదే స్వీయ శ్రద్ధ (self-attention). The video's three words are vectors with d = 2 numbers: A [1, 0], B [0, 1], C [1, 1]. A asks: who matches me? The match is the dot product from 1.2, the సరిపోలిక స్కోరు (attention score). Line by line: X holds one word per row (shape 3 x 2), X[0] is A, and X @ a gives A's score with every word at once. A with A is 1, A with B is 0 (nothing shared), A with C is 1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# three words, one vector of d = 2 numbers each (the video's A, B, C)",
+    "X = np.array([[1, 0],    # A",
+    "              [0, 1],    # B",
+    "              [1, 1]])   # C",
+    "a = X[0]",
+    "scores = X @ a           # A with A, A with B, A with C",
+    "print(\"shape of X:\", X.shape)",
+    "print(\"A's scores:\", scores)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "shape of X: (3, 2)",
+    "A's scores: [1 0 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# three words, one vector of d = 2 numbers each (the video's A, B, C)",
+        "X = np.array([[1, 0],    # A",
+        "              [0, 1],    # B",
+        "              [1, 1]])   # C",
+        "a = X[0]",
+        "scores = X @ a           # A with A, A with B, A with C",
+        "print(\"shape of X:\", X.shape)",
+        "print(\"A's scores:\", scores)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shape of X: (3, 2)",
+        "A's scores: [1 0 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Scale the scores, then softmax",
+   "text": "స్కోర్లను నేరుగా వాడం: ముందు వాటిని √d తో భాగిస్తాం, అదే వర్గమూలంతో భాగించడం (scaled dot product). Here d = 2, so each score is divided by 1.414: [1, 0, 1] becomes [0.707, 0, 0.707]. Then softmax from 2.3 turns the scores into శ్రద్ధ భారాలు (attention weights): every weight is between 0 and 1 and they add up to 1. A gives 0.4011 to itself, 0.1978 to B and 0.4011 to C. The video rounds these to 0.4, 0.2 and 0.4; the exact numbers are a little off those, so say about 0.40, 0.20, 0.40.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1, 0], [0, 1], [1, 1]])",
+    "d = X.shape[1]",
+    "scores = X @ X[0] / np.sqrt(d)            # A's scaled scores",
+    "weights = np.exp(scores) / np.exp(scores).sum()",
+    "print(\"scaled scores:\", \" \".join(f\"{s:.3f}\" for s in scores))",
+    "print(\"weights:\", \" \".join(f\"{w:.4f}\" for w in weights))",
+    "print(\"sum of weights:\", round(float(weights.sum()), 4))",
+    "print(\"rounded like the video:\", \" \".join(f\"{w:.1f}\" for w in weights))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "scaled scores: 0.707 0.000 0.707",
+    "weights: 0.4011 0.1978 0.4011",
+    "sum of weights: 1.0",
+    "rounded like the video: 0.4 0.2 0.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1, 0], [0, 1], [1, 1]])",
+        "d = X.shape[1]",
+        "scores = X @ X[0] / np.sqrt(d)            # A's scaled scores",
+        "weights = np.exp(scores) / np.exp(scores).sum()",
+        "print(\"scaled scores:\", \" \".join(f\"{s:.3f}\" for s in scores))",
+        "print(\"weights:\", \" \".join(f\"{w:.4f}\" for w in weights))",
+        "print(\"sum of weights:\", round(float(weights.sum()), 4))",
+        "print(\"rounded like the video:\", \" \".join(f\"{w:.1f}\" for w in weights))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "scaled scores: 0.707 0.000 0.707",
+        "weights: 0.4011 0.1978 0.4011",
+        "sum of weights: 1.0",
+        "rounded like the video: 0.4 0.2 0.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Mix the vectors: the new A",
+   "text": "A యొక్క కొత్త వెక్టర్ అంటే అన్ని పదాల వెక్టర్ల బరువుల మిశ్రమం (weighted mix). New A = 0.4011 x A + 0.1978 x B + 0.4011 x C = [0.8022, 0.5989], about [0.8, 0.6] as in the video. Now A carries some of C and a little of B: a సందర్భ వెక్టర్ (contextual vector). All words at once: S = X @ X.T / √d is the 3 x 3 table of scaled scores, softmax runs on each row (axis=1, keepdims=True), and W @ X gives every new vector. Shapes: X (3, 2), S and W (3, 3), out (3, 2): one new vector per word, the same length as before.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1, 0], [0, 1], [1, 1]])",
+    "names = [\"A\", \"B\", \"C\"]",
+    "S = X @ X.T / np.sqrt(X.shape[1])                    # (3, 3) scores",
+    "W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)  # each row adds to 1",
+    "out = W @ X                                           # (3, 2) new vectors",
+    "for name, w, o in zip(names, W, out):",
+    "    print(name, \"weights\", \" \".join(f\"{v:.2f}\" for v in w), \"new\", \" \".join(f\"{v:.2f}\" for v in o))",
+    "print(\"shapes:\", X.shape, S.shape, out.shape)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "A weights 0.40 0.20 0.40 new 0.80 0.60",
+    "B weights 0.20 0.40 0.40 new 0.60 0.80",
+    "C weights 0.25 0.25 0.50 new 0.75 0.75",
+    "shapes: (3, 2) (3, 3) (3, 2)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1, 0], [0, 1], [1, 1]])",
+        "names = [\"A\", \"B\", \"C\"]",
+        "S = X @ X.T / np.sqrt(X.shape[1])                    # (3, 3) scores",
+        "W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)  # each row adds to 1",
+        "out = W @ X                                           # (3, 2) new vectors",
+        "for name, w, o in zip(names, W, out):",
+        "    print(name, \"weights\", \" \".join(f\"{v:.2f}\" for v in w), \"new\", \" \".join(f\"{v:.2f}\" for v in o))",
+        "print(\"shapes:\", X.shape, S.shape, out.shape)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A weights 0.40 0.20 0.40 new 0.80 0.60",
+        "B weights 0.20 0.40 0.40 new 0.60 0.80",
+        "C weights 0.25 0.25 0.50 new 0.75 0.75",
+        "shapes: (3, 2) (3, 3) (3, 2)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Query, key and value",
+   "text": "నిజమైన transformer లో ప్రతి పదం నుంచి మూడు వెక్టర్లు తయారవుతాయి: ప్రశ్న, తాళం, విలువ (query, key, value). Q = X @ Wq asks, K = X @ Wk is matched against the questions, V = X @ Wv is what gets mixed. Scores are Q @ K.T / √d, and the output is W @ V. Wq, Wk and Wv are weights the network learns by backpropagation (Chapter 4). In the video all three are the identity matrix, so Q = K = V = X, the simplest self-attention. Below, the identity gives the video's numbers again, and a made-up Wv changes only what is mixed, not the weights.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def attend(X, Wq, Wk, Wv):",
+    "    Q, K, V = X @ Wq, X @ Wk, X @ Wv",
+    "    S = Q @ K.T / np.sqrt(K.shape[1])",
+    "    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)",
+    "    return W, W @ V",
+    "",
+    "X = np.array([[1, 0], [0, 1], [1, 1]])",
+    "I = np.eye(2)",
+    "W, out = attend(X, I, I, I)",
+    "print(\"identity: A weights\", np.round(W[0], 2), \"new A\", np.round(out[0], 2))",
+    "Wv = np.array([[2, 0], [0, 1]])          # made up: doubles the first number",
+    "W, out = attend(X, I, I, Wv)",
+    "print(\"other Wv: A weights\", np.round(W[0], 2), \"new A\", np.round(out[0], 2))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "identity: A weights [0.4 0.2 0.4] new A [0.8 0.6]",
+    "other Wv: A weights [0.4 0.2 0.4] new A [1.6 0.6]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def attend(X, Wq, Wk, Wv):",
+        "    Q, K, V = X @ Wq, X @ Wk, X @ Wv",
+        "    S = Q @ K.T / np.sqrt(K.shape[1])",
+        "    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)",
+        "    return W, W @ V",
+        "",
+        "X = np.array([[1, 0], [0, 1], [1, 1]])",
+        "I = np.eye(2)",
+        "W, out = attend(X, I, I, I)",
+        "print(\"identity: A weights\", np.round(W[0], 2), \"new A\", np.round(out[0], 2))",
+        "Wv = np.array([[2, 0], [0, 1]])          # made up: doubles the first number",
+        "W, out = attend(X, I, I, Wv)",
+        "print(\"other Wv: A weights\", np.round(W[0], 2), \"new A\", np.round(out[0], 2))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "identity: A weights [0.4 0.2 0.4] new A [0.8 0.6]",
+        "other Wv: A weights [0.4 0.2 0.4] new A [1.6 0.6]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Where does C look?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Same three words, same steps, now for C = [1, 1]. Read the code and guess before you see the numbers.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1, 0], [0, 1], [1, 1]])",
+    "scores = X @ X[2] / np.sqrt(2)             # C's scaled scores",
+    "weights = np.exp(scores) / np.exp(scores).sum()",
+    "for name, w in zip([\"A\", \"B\", \"C\"], weights):",
+    "    print(\"C gives\", name, f\"{w:.4f}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "C gives A 0.2483",
+    "C gives B 0.2483",
+    "C gives C 0.5035"
+   ],
+   "guess": {
+    "question": "Which word gets the biggest share of C's attention?",
+    "options": [
+     "A, because it comes first",
+     "B, because it is different from C",
+     "C itself",
+     "All three get the same"
+    ],
+    "answer": 2,
+    "explain": "C's dot products are 1 with A, 1 with B and 2 with itself (it shares both numbers with itself). After scaling and softmax C gives 0.2483 to A, 0.2483 to B and 0.5035 to itself."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1, 0], [0, 1], [1, 1]])",
+        "scores = X @ X[2] / np.sqrt(2)             # C's scaled scores",
+        "weights = np.exp(scores) / np.exp(scores).sum()",
+        "for name, w in zip([\"A\", \"B\", \"C\"], weights):",
+        "    print(\"C gives\", name, f\"{w:.4f}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1, 0], [0, 1], [1, 1]])",
+        "scores = X @ X[2] / np.sqrt(2)             # C's scaled scores",
+        "weights = np.exp(scores) / np.exp(scores).sum()",
+        "for name, w in zip([\"A\", \"B\", \"C\"], weights):",
+        "    print(\"C gives\", name, f\"{w:.4f}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "C gives A 0.2483",
+        "C gives B 0.2483",
+        "C gives C 0.5035"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the wrong sum in softmax",
+   "text": "చాలామంది చేసే తప్పు: softmax లో ప్రతి వరుసను దాని మొత్తంతో (row sum) కాకుండా తప్పు దిశలో భాగించడం. Kiran writes np.exp(S) / np.exp(S).sum(axis=1) without keepdims=True. The sums have shape (3,), so numpy divides column j by the sum of row j: the rows no longer add up to 1 (here 0.847, 0.847 and 1.306) and every new vector is a little wrong, with no error message. The fix: keepdims=True (shape (3, 1)), so each row is divided by its own sum. Always check W.sum(axis=1): it must be all ones.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1, 0], [0, 1], [1, 1]])",
+    "S = X @ X.T / np.sqrt(2)",
+    "wrong = np.exp(S) / np.exp(S).sum(axis=1)                 # shape (3,): divides columns",
+    "right = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)  # shape (3, 1): divides rows",
+    "print(\"wrong row sums:\", \" \".join(f\"{v:.3f}\" for v in wrong.sum(axis=1)))",
+    "print(\"right row sums:\", \" \".join(f\"{v:.3f}\" for v in right.sum(axis=1)))",
+    "print(\"new A, wrong:\", \" \".join(f\"{v:.4f}\" for v in wrong[0] @ X), \"right:\", \" \".join(f\"{v:.4f}\" for v in right[0] @ X))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "wrong row sums: 0.847 0.847 1.306",
+    "right row sums: 1.000 1.000 1.000",
+    "new A, wrong: 0.6494 0.4460 right: 0.8022 0.5989"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1, 0], [0, 1], [1, 1]])",
+        "S = X @ X.T / np.sqrt(2)",
+        "wrong = np.exp(S) / np.exp(S).sum(axis=1)                 # shape (3,): divides columns",
+        "right = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)  # shape (3, 1): divides rows",
+        "print(\"wrong row sums:\", \" \".join(f\"{v:.3f}\" for v in wrong.sum(axis=1)))",
+        "print(\"right row sums:\", \" \".join(f\"{v:.3f}\" for v in right.sum(axis=1)))",
+        "print(\"new A, wrong:\", \" \".join(f\"{v:.4f}\" for v in wrong[0] @ X), \"right:\", \" \".join(f\"{v:.4f}\" for v in right[0] @ X))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong row sums: 0.847 0.847 1.306",
+        "right row sums: 1.000 1.000 1.000",
+        "new A, wrong: 0.6494 0.4460 right: 0.8022 0.5989"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Self-attention: softmax(Q K.T / √d) V",
+   "text": "ఇదే స్వీయ శ్రద్ధ (self-attention), పూర్తి సూత్రం: out = softmax(Q @ K.T / √d) @ V, with softmax on each row. One function does it in numpy; subtracting each row's largest score first keeps np.exp from overflowing on big scores and gives the same weights. In PyTorch the same thing is one call, F.scaled_dot_product_attention, shown as comments: PyTorch does not run in this browser, so try those lines in Google Colab. It takes tensors of shape (batch, words, d), divides by √d itself, and gives the new A as about [0.8022, 0.5989].",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def self_attention(X, Wq, Wk, Wv):",
+    "    Q, K, V = X @ Wq, X @ Wk, X @ Wv",
+    "    S = Q @ K.T / np.sqrt(K.shape[1])",
+    "    S = S - S.max(axis=1, keepdims=True)      # safe for big scores",
+    "    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)",
+    "    return W @ V",
+    "",
+    "X = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])",
+    "I = np.eye(2)",
+    "out = self_attention(X, I, I, I)",
+    "print(\"new A:\", \" \".join(f\"{v:.4f}\" for v in out[0]))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn.functional as F",
+    "# X = torch.tensor([[1., 0.], [0., 1.], [1., 1.]])   # (3, 2)",
+    "# x = X.unsqueeze(0)                                   # (1, 3, 2): a batch of one",
+    "# out = F.scaled_dot_product_attention(x, x, x)       # (1, 3, 2)",
+    "# print(out[0, 0])                                    # tensor([0.8022, 0.5989])",
+    "# Wq = torch.nn.Linear(2, 2, bias=False)              # a learned matrix: Q = Wq(X)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "new A: 0.8022 0.5989"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def self_attention(X, Wq, Wk, Wv):",
+        "    Q, K, V = X @ Wq, X @ Wk, X @ Wv",
+        "    S = Q @ K.T / np.sqrt(K.shape[1])",
+        "    S = S - S.max(axis=1, keepdims=True)      # safe for big scores",
+        "    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)",
+        "    return W @ V",
+        "",
+        "X = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])",
+        "I = np.eye(2)",
+        "out = self_attention(X, I, I, I)",
+        "print(\"new A:\", \" \".join(f\"{v:.4f}\" for v in out[0]))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn.functional as F",
+        "# X = torch.tensor([[1., 0.], [0., 1.], [1., 1.]])   # (3, 2)",
+        "# x = X.unsqueeze(0)                                   # (1, 3, 2): a batch of one",
+        "# out = F.scaled_dot_product_attention(x, x, x)       # (1, 3, 2)",
+        "# print(out[0, 0])                                    # tensor([0.8022, 0.5989])",
+        "# Wq = torch.nn.Linear(2, 2, bias=False)              # a learned matrix: Q = Wq(X)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "new A: 0.8022 0.5989"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Self-attention: every word scores every word (itself too) with a dot product, and its new vector is the weighted mix of all the vectors.",
+  "Scaled scores: S = Q @ K.T / √d; softmax on each row (axis=1, keepdims=True) gives weights that add up to 1.",
+  "Output: W @ V, one new vector per word, the same length as before: X (n, d) gives out (n, d).",
+  "Q = X @ Wq, K = X @ Wk, V = X @ Wv with matrices the network learns; with identity matrices Q = K = V = X.",
+  "The video's words A [1, 0], B [0, 1], C [1, 1]: A gives about 0.40, 0.20, 0.40 (exactly 0.4011, 0.1978, 0.4011) and the new A is about [0.80, 0.60]."
+ ],
+ "recap": [
+  "Self-attention is three moves: score with dot products, scale by √d and softmax each row, mix the value vectors with those weights.",
+  "Check the shapes and that every row of weights adds up to 1; subtract the row maximum before np.exp for big scores.",
+  "In PyTorch, F.scaled_dot_product_attention(q, k, v) does the same on tensors of shape (batch, words, d); try it in Google Colab."
+ ]
+}

@@ -51,15 +51,16 @@ describe('the program page', () => {
   it('the path: numbered steps with their pills, the overall bar and the certificate box', () => {
     const d = wrap(createElement(Path, { p: view('data-scientist') }));
     const pills = [...d.querySelectorAll('[data-testid="rp-pill"]')].map((x) => x.textContent);
-    expect(pills).toEqual(['Completed', `Continue · 0 of ${courseById('sql').total}`, 'Opens after SQL', 'Locked', 'Locked', 'Coming soon', 'Locked', 'Coming soon']);
+    expect(pills).toEqual(['Completed', `Continue · 0 of ${courseById('sql').total}`, 'Opens after SQL', 'Locked', 'Locked', 'Locked', 'Locked', 'Coming soon']);
     expect(d.querySelector('[data-testid="rp-finished"]').textContent).toBe('1 of 8 courses finished');
     expect(d.querySelector('[data-testid="rp-percent"]').textContent).toMatch(/^\d+% of the program done$/);
     expect(d.querySelector('[data-testid="rp-step-py"] .rp-meta').textContent).toBe(`${courseById('py').total} lessons · basics to files, functions and classes`);
-    expect(d.querySelector('[data-testid="rp-step-dl"] .rp-mini')).toBeNull(); // not built: no bar
+    expect(d.querySelector('[data-testid="rp-step-dl"] .rp-mini')).not.toBeNull(); // Deep learning is built: Locked, with a bar
+    expect(d.querySelector('[data-testid="rp-step-capstone"] .rp-mini')).toBeNull(); // not built: no bar
     const cert = d.querySelector('[data-testid="rp-cert"]').textContent;
     expect(cert).toContain('Data Scientist certificate');
     expect(cert).toContain('Pass each course exam (85%) and the final project. Your certificate goes on your nm7 resume.');
-    expect(cert).toContain('0 of 6 course certificates');
+    expect(cert).toContain('0 of 7 course certificates');
   });
 
   it('the optional course says so', () => {

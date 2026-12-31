@@ -891,6 +891,7 @@ CODE_KEYS = {
     "excel": "excelcourse_keys.json",  # PR EXCEL-L: the Excel course in course mode (its old blocks E1 to E3 above)
     "aptitude": "aptitudecourse_keys.json",  # PR APT-L: the Aptitude course in course mode (old blocks A1 to A3 above)
     "ml": "mlcourse_keys.json",  # the Machine learning course (Python with numpy, pandas and scikit-learn)
+    "dl": "dlcourse_keys.json",  # the Deep learning course (numpy practice; PyTorch shown to read, run in Colab)
 }
 
 

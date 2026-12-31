@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-13-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Self-attention: score every pair of words, softmax each row, mix the vectors with those weights.",
+   "Scaled scores: Q @ K.T / √d, where d is the length of a key vector.",
+   "Softmax per row: np.exp(S) / np.exp(S).sum(axis=1, keepdims=True); subtract the row maximum first for big scores.",
+   "Q = X @ Wq, K = X @ Wk, V = X @ Wv; the output W @ V has one row per word.",
+   "Shapes: X (n, d), scores and weights (n, n), output (n, d). Every row of weights adds up to 1."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ntokens = np.array([[2.0, 1.0], [0.0, 3.0]])\nsim = tokens @ tokens.T / np.sqrt(tokens.shape[1])\nprint(np.round(sim, 2))\n",
+    "note": "The table of scaled scores: entry (i, j) is word i's dot product with word j, divided by √d."
+   },
+   {
+    "code": "e = np.exp(sim - sim.max(axis=1, keepdims=True))\nshare = e / e.sum(axis=1, keepdims=True)\n",
+    "note": "Row softmax that never overflows: subtract each row's largest score, then divide by the row sum. Each row of share adds up to 1."
+   },
+   {
+    "code": "mixed = share @ tokens\n# mixed[i] is word i's new vector\n",
+    "note": "The weighted mix: one new vector per word, the same length as the old ones."
+   },
+   {
+    "code": "Wq = np.array([[1.0, 0.5], [0.0, 1.0]])\nquery = tokens @ Wq\n# keys = tokens @ Wk; vals = tokens @ Wv\n",
+    "note": "Query, key and value come from the same words through three learned matrices."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch.nn.functional as F\n# y = F.scaled_dot_product_attention(q, k, v)  # q, k, v: (batch, words, d)\n",
+    "note": "PyTorch's one call does the scaling, the softmax and the mix. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Dividing by np.exp(S).sum(axis=1) without keepdims=True: the rows no longer add up to 1.",
+    "fix": "Use keepdims=True so each row is divided by its own sum, and check that W.sum(axis=1) is all ones."
+   },
+   {
+    "mistake": "Forgetting to divide by √d: with long vectors the softmax puts almost all the weight on one word.",
+    "fix": "Divide the scores by np.sqrt(d) before the softmax."
+   },
+   {
+    "mistake": "np.exp on big scores gives inf and then nan.",
+    "fix": "Subtract each row's largest score first; the weights stay the same."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Words A [1, 0], B [0, 1] and C [1, 1] use Q = K = V = X. What are A's scores before scaling?",
+   "options": [
+    "1, 0, 1",
+    "1, 1, 2",
+    "0, 1, 1",
+    "1, 0, 2"
+   ],
+   "answer": 0,
+   "explain": "Dot products of A with A, B and C: 1 x 1 + 0 x 0 = 1, 1 x 0 + 0 x 1 = 0, 1 x 1 + 0 x 1 = 1."
+  },
+  {
+   "q": "In scaled dot-product attention with vectors of length d = 16, what is every score divided by?",
+   "options": [
+    "16",
+    "4",
+    "256",
+    "Nothing"
+   ],
+   "answer": 1,
+   "explain": "The scores are divided by the square root of d: √16 = 4. This keeps the softmax from becoming too sharp."
+  },
+  {
+   "q": "A sentence has 5 words and each word vector has 8 numbers. What is the shape of the attention weights table?",
+   "options": [
+    "(5, 8)",
+    "(8, 8)",
+    "(5, 5)",
+    "(8, 5)"
+   ],
+   "answer": 2,
+   "explain": "There is one weight for every pair of words: 5 words by 5 words. The output W @ V is (5, 8) again."
+  },
+  {
+   "q": "A word's attention weights are 0.5, 0.25 and 0.25 for value vectors [2, 0], [0, 4] and [0, 0]. What is its new vector?",
+   "options": [
+    "[2, 4]",
+    "[1, 1]",
+    "[0.5, 1]",
+    "[0.67, 1.33]"
+   ],
+   "answer": 1,
+   "explain": "The weighted mix: 0.5 x [2, 0] + 0.25 x [0, 4] + 0.25 x [0, 0] = [1, 0] + [0, 1] + [0, 0] = [1, 1]."
+  },
+  {
+   "q": "Your weights table W has rows that add up to 0.97, 0.97 and 1.08. What went wrong?",
+   "options": [
+    "The scores were not scaled",
+    "Wv is wrong",
+    "The words were in the wrong order",
+    "The softmax divided by the sums without keepdims=True"
+   ],
+   "answer": 3,
+   "explain": "Without keepdims=True the row sums have shape (n,) and numpy divides column j by the sum of row j, so the rows stop adding up to 1. Scaling or Wv never change the row sums."
+  }
+ ]
+}

@@ -1,0 +1,935 @@
+{
+ "lesson": "dl-13-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three words A, B and C as dots; A shares its attention as about 0.40 to itself, 0.20 to B and 0.40 to C, and its new vector is the mix, about [0.80, 0.60]."
+  },
+  "example": "In the review బ్యాటరీ చాలా బాగుంది, the word బాగుంది (good) gets its meaning from బ్యాటరీ next to it. Self-attention lets every word look at the other words and pull in what matches.",
+  "name": "Self-attention",
+  "definition": "Each word scores every word with a dot product, scales by the square root of d, turns the scores into weights with softmax and takes the weighted mix of the value vectors.",
+  "usedIn": "Every transformer: Telugu and English translation and voice typing apps, review sorting on shopping sites, and the chat assistants on bank and government service websites."
+ },
+ "questions": [
+  {
+   "id": "dl-13-2-q1",
+   "display": "13.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The first word's scores",
+   "prompt": "The input is words as vectors: the first line is n d (n words, d numbers each); then n lines, each a name and its d numbers, like A 1 0.\nWith Q = K = V = X (no learned matrices yet), the first word's attention score with each word is the dot product of their vectors. Print one line per word, in the input order: the name and the score with exactly 2 decimals (f\"{s:.2f}\"), like A 1.00.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\nA 1 0\nB 0 1\nC 1 1\n",
+     "out": "A 1.00\nB 0.00\nC 1.00"
+    },
+    {
+     "in": "4 2\nrice 0 -2\namma 2 -2\nrain -1 1\nroad 0 -1\n",
+     "out": "rice 4.00\namma 4.00\nrain -2.00\nroad 2.00"
+    },
+    {
+     "in": "4 2\nbus 1 -1\nphone 1 3\nmoon 3 3\nrain -1 -1\n",
+     "out": "bus 2.00\nphone -2.00\nmoon 0.00\nrain 0.00"
+    },
+    {
+     "in": "3 2\nmoon 2 -1\nbus -2 1\nrice 3 3\n",
+     "out": "moon 5.00\nbus -5.00\nrice 3.00"
+    },
+    {
+     "in": "5 3\nrain -1 -2 3\nexam 3 -1 -2\nkite -2 1 1\nroad 2 1 -2\namma 2 3 1\n",
+     "out": "rain 14.00\nexam -7.00\nkite 3.00\nroad -10.00\namma -5.00"
+    },
+    {
+     "in": "4 2\nroad -1 -1\nkite -1 3\nbus 0 3\nrain 3 -1\n",
+     "out": "road 2.00\nkite -2.00\nbus -3.00\nrain -2.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first word is A [1, 0]. Each line is its dot product with one word: A 1.00; B 0.00; C 1.00."
+    },
+    {
+     "test": 1,
+     "why": "The first word is rice [0, -2]. Each line is its dot product with one word: rice 4.00; amma 4.00; rain -2.00; road 2.00."
+    },
+    {
+     "test": 2,
+     "why": "The first word is bus [1, -1]. Each line is its dot product with one word: bus 2.00; phone -2.00; moon 0.00; rain 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "A score is a dot product: multiply matching numbers and add (1.2). The first word is X[0].",
+    "approach": "Build X as a numpy array with one row per word. X @ X[0] gives the first word's dot product with every row at once.",
+    "outline": "Read n, d; read names and rows; X = np.array(rows); scores = X @ X[0]; print each name with its score."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the first line and split it into n and d.",
+     "Read n lines: the first item is the name, the rest are numbers. Keep the names and a list of rows.",
+     "X = np.array(rows) has one word per row.",
+     "scores = X @ X[0]: one dot product per word.",
+     "Print each name and score with 2 decimals."
+    ],
+    "why": "The dot product is the raw attention score: it is big when two vectors point the same way. X @ X[0] works out all n scores in one line. Time O(n d), memory O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\nscores = X @ X[0]\nfor name, s in zip(names, scores):\n    print(f\"{name} {s:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\n# work out the first word's dot product with every word, then print one line per word\nfor name in names:\n    print(f\"{name} {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using X[0] * X (number by number) and printing a whole array per word.",
+    "why": "A score is one number per pair: the sum of the products. Use @ (or np.dot), which multiplies and adds."
+   }
+  },
+  {
+   "id": "dl-13-2-q2",
+   "display": "13.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The table of scaled scores",
+   "prompt": "The input is words as vectors: the first line is n d (n words, d numbers each); then n lines, each a name and its d numbers, like A 1 0.\nWork out the scaled score of every pair of words: S = X @ X.T / sqrt(d) (Q = K = V = X). Print one line per word: its name, then its row of S, each number with exactly 2 decimals and spaces between, like A 0.71 0.00 0.71.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\nA 1 0\nB 0 1\nC 1 1\n",
+     "out": "A 0.71 0.00 0.71\nB 0.00 0.71 0.71\nC 0.71 0.71 1.41"
+    },
+    {
+     "in": "5 2\nbus 3 -2\nkite 1 2\ntea 3 0\nphone 2 1\namma -2 -2\n",
+     "out": "bus 9.19 -0.71 6.36 2.83 -1.41\nkite -0.71 3.54 2.12 2.83 -4.24\ntea 6.36 2.12 6.36 4.24 -4.24\nphone 2.83 2.83 4.24 3.54 -4.24\namma -1.41 -4.24 -4.24 -4.24 5.66"
+    },
+    {
+     "in": "4 4\nbus 2 0 -1 3\nexam 3 3 -1 1\nmoon 3 2 -2 -2\nphone -2 -1 -2 -2\n",
+     "out": "bus 7.00 5.00 1.00 -4.00\nexam 5.00 10.00 7.50 -4.50\nmoon 1.00 7.50 10.50 0.00\nphone -4.00 -4.50 0.00 6.50"
+    },
+    {
+     "in": "3 2\nkite -1 1\namma -2 3\nexam 3 0\n",
+     "out": "kite 1.41 3.54 -2.12\namma 3.54 9.19 -4.24\nexam -2.12 -4.24 6.36"
+    },
+    {
+     "in": "4 3\namma 3 3 -1\nexam 2 -2 -1\nphone 1 1 -2\nrice 0 2 -1\n",
+     "out": "amma 10.97 0.58 4.62 4.04\nexam 0.58 5.20 1.15 -1.73\nphone 4.62 1.15 3.46 2.31\nrice 4.04 -1.73 2.31 2.89"
+    },
+    {
+     "in": "5 3\nroad 2 0 1\namma 3 1 0\ntea 3 -2 -1\nmoon 2 1 2\nrain -2 -1 -1\n",
+     "out": "road 2.89 3.46 2.89 3.46 -2.89\namma 3.46 5.77 4.04 4.04 -4.04\ntea 2.89 4.04 8.08 1.15 -1.73\nmoon 3.46 4.04 1.15 5.20 -4.04\nrain -2.89 -4.04 -1.73 -4.04 3.46"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row is one word's dot products divided by sqrt(d) = 1.414. The first row: A 0.71 0.00 0.71."
+    },
+    {
+     "test": 1,
+     "why": "Each row is one word's dot products divided by sqrt(d) = 1.414. The first row: bus 9.19 -0.71 6.36 2.83 -1.41."
+    },
+    {
+     "test": 2,
+     "why": "Each row is one word's dot products divided by sqrt(d) = 2.000. The first row: bus 7.00 5.00 1.00 -4.00."
+    }
+   ],
+   "hints": {
+    "idea": "Entry (i, j) of X @ X.T is word i's dot product with word j. Scaling divides every entry by the square root of d.",
+    "approach": "X has shape (n, d), so X @ X.T has shape (n, n). Divide by np.sqrt(d).",
+    "outline": "S = X @ X.T / np.sqrt(d); for each name and row: print the name and the row joined with spaces, each :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, the names and the rows into X.",
+     "X @ X.T gives every pair's dot product: an n by n table.",
+     "Divide the whole table by np.sqrt(d).",
+     "Print each row after its word's name, 2 decimals per number."
+    ],
+    "why": "Dividing by the square root of d keeps scores from growing just because vectors are longer, so the softmax later stays smooth. The table is the same across the diagonal here because Q and K are the same. Time O(n * n * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\nS = X @ X.T / np.sqrt(d)\nfor name, row in zip(names, S):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\nS = X @ X.T\n# scale the table, then print it one row per word\nfor name, row in zip(names, S):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Dividing by d instead of the square root of d.",
+    "why": "Scaled dot-product attention divides by np.sqrt(d): for d = 4 that is 2, not 4."
+   }
+  },
+  {
+   "id": "dl-13-2-q3",
+   "display": "13.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Scores into attention weights",
+   "prompt": "One word's scaled attention scores are given on one line, separated by spaces. Turn them into attention weights with softmax: weight = exp(score) / (sum of exp of all the scores). Print the weights on one line, in the same order, each with exactly 3 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.707 0 0.707\n",
+     "out": "0.401 0.198 0.401"
+    },
+    {
+     "in": "1 2 3\n",
+     "out": "0.090 0.245 0.665"
+    },
+    {
+     "in": "-1 -2.5 1\n",
+     "out": "0.116 0.026 0.858"
+    },
+    {
+     "in": "0.5 3\n",
+     "out": "0.076 0.924"
+    },
+    {
+     "in": "-1 3 -2.5 2.5 -2.5\n",
+     "out": "0.011 0.612 0.003 0.371 0.003"
+    },
+    {
+     "in": "1.5 -2 -3 -2.5 2 -3\n",
+     "out": "0.368 0.011 0.004 0.007 0.606 0.004"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exp of each score, divided by the total of the exps: 0.401 0.198 0.401. The weights add up to 1 and keep the order of the scores."
+    },
+    {
+     "test": 1,
+     "why": "exp of each score, divided by the total of the exps: 0.090 0.245 0.665. The weights add up to 1 and keep the order of the scores."
+    },
+    {
+     "test": 2,
+     "why": "exp of each score, divided by the total of the exps: 0.116 0.026 0.858. The weights add up to 1 and keep the order of the scores."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax (2.3) makes every number positive with exp, then divides by the total so they add up to 1.",
+    "approach": "Make a numpy array of the scores; np.exp(scores) / np.exp(scores).sum().",
+    "outline": "scores = np.array(...); weights = np.exp(scores) / np.exp(scores).sum(); print the weights joined with spaces, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line and turn each piece into a float in a numpy array.",
+     "np.exp(scores) makes every score positive; bigger scores stay bigger.",
+     "Divide by their sum so the weights add up to 1.",
+     "Print them with 3 decimals on one line."
+    ],
+    "why": "Attention weights must be shares: from 0 to 1 and adding up to 1, so the new vector is a proper mix. Softmax keeps the order of the scores (the best match gets the most). Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nscores = np.array([float(v) for v in input().split()])\nweights = np.exp(scores) / np.exp(scores).sum()\nprint(\" \".join(f\"{w:.3f}\" for w in weights))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nscores = np.array([float(v) for v in input().split()])\n# turn the scores into weights that add up to 1\nprint(\" \".join(f\"{s:.3f}\" for s in scores))\n"
+   },
+   "mistake": {
+    "text": "Dividing each score by the sum of the scores, without exp.",
+    "why": "Scores can be 0 or negative, so plain shares break (a sum of 0, negative weights). Softmax uses exp first."
+   }
+  },
+  {
+   "id": "dl-13-2-q4",
+   "display": "13.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The first word's new vector",
+   "prompt": "The input is words as vectors: the first line is n d (n words, d numbers each); then n lines, each a name and its d numbers, like A 1 0.\nRun self-attention for the first word only, with Q = K = V = X: its scores with every word (dot products), divided by sqrt(d), softmax into weights, then the weighted mix of all the word vectors. Print the first word's new vector on one line, each number with exactly 2 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\nA 1 0\nB 0 1\nC 1 1\n",
+     "out": "0.80 0.60"
+    },
+    {
+     "in": "3 4\nroad 2 1 -1 -2\nexam -1 -1 -1 3\nmoon 1 1 1 3\n",
+     "out": "2.00 1.00 -1.00 -1.99"
+    },
+    {
+     "in": "5 3\nexam 2 -1 2\nbus -2 0 1\nkite -2 -2 0\ntea -2 1 -2\nrice 1 2 -2\n",
+     "out": "1.99 -1.00 1.99"
+    },
+    {
+     "in": "3 4\nbus 1 2 2 1\nphone 0 -1 3 -1\nmoon 3 -2 -1 2\n",
+     "out": "0.98 1.90 2.02 0.95"
+    },
+    {
+     "in": "4 4\nroad 1 0 2 2\nphone -1 0 -1 -2\nbus 3 3 -2 3\nrain 2 3 0 3\n",
+     "out": "1.50 1.28 0.99 2.43"
+    },
+    {
+     "in": "3 2\namma -2 2\nphone 1 3\nrice 1 -1\n",
+     "out": "-1.83 2.06"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's words: weights 0.4011, 0.1978, 0.4011, so the new A is 0.4011 x [1, 0] + 0.1978 x [0, 1] + 0.4011 x [1, 1] = 0.80 0.60."
+    },
+    {
+     "test": 1,
+     "why": "Scale the first word's scores by sqrt(d), softmax them, and mix the rows of X with those weights: 2.00 1.00 -1.00 -1.99."
+    },
+    {
+     "test": 2,
+     "why": "Scale the first word's scores by sqrt(d), softmax them, and mix the rows of X with those weights: 1.99 -1.00 1.99."
+    }
+   ],
+   "hints": {
+    "idea": "Three moves: score, scale and softmax, mix. The mix is the sum of weight times vector over all words.",
+    "approach": "scores = X @ X[0] / np.sqrt(d); weights by softmax; new = weights @ X (shape (d,)).",
+    "outline": "scores; weights = np.exp(scores) / np.exp(scores).sum(); new = weights @ X; print new joined with spaces, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, the names and X.",
+     "scores = X @ X[0] / np.sqrt(d): the first word's scaled scores.",
+     "weights = np.exp(scores) / np.exp(scores).sum().",
+     "new = weights @ X mixes the rows of X with those weights.",
+     "Print the d numbers of new with 2 decimals."
+    ],
+    "why": "This is the whole of self-attention for one word: it becomes a mix of the words it matches. With the video's A, B, C the weights are 0.4011, 0.1978, 0.4011 and the new A is about [0.80, 0.60]. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\nscores = X @ X[0] / np.sqrt(d)\nweights = np.exp(scores) / np.exp(scores).sum()\nnew = weights @ X\nprint(\" \".join(f\"{v:.2f}\" for v in new))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\n# scores, scaling, softmax, then the weighted mix of the rows of X\nnew = X[0]\nprint(\" \".join(f\"{v:.2f}\" for v in new))\n"
+   },
+   "mistake": {
+    "text": "Mixing with weights * X and printing a table.",
+    "why": "weights has shape (n,) and X (n, d): weights @ X adds up the weighted rows and gives the d numbers of the new vector."
+   }
+  },
+  {
+   "id": "dl-13-2-q5",
+   "display": "13.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Every word at once",
+   "prompt": "The input is words as vectors: the first line is n d (n words, d numbers each); then n lines, each a name and its d numbers, like A 1 0. Some numbers may be halves like 0.5.\nRun self-attention for all words at once with Q = K = V = X: S = X @ X.T / sqrt(d), softmax on each row of S, then out = W @ X. Print one line per word: its name and its new vector, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\nA 1 0\nB 0 1\nC 1 1\n",
+     "out": "A 0.80 0.60\nB 0.60 0.80\nC 0.75 0.75"
+    },
+    {
+     "in": "5 4\nkite 3 2 3 2\nphone 2 1 2 2.5\nexam 1 0 1 2.5\nroad 2 3.5 0 -1\ntea 2 0 1 3.5\n",
+     "out": "kite 2.96 1.96 2.96 2.02\nphone 2.77 1.68 2.67 2.20\nexam 2.22 0.79 1.79 2.78\nroad 2.04 3.43 0.13 -0.87\ntea 2.25 0.72 1.72 2.89"
+    },
+    {
+     "in": "4 2\nexam 1 0\ntea 2.5 2\nrice -2 0\nmoon -1 2.5\n",
+     "out": "exam 1.82 1.50\ntea 2.48 1.99\nrice -1.77 0.49\nmoon -0.90 2.42"
+    },
+    {
+     "in": "5 4\nexam 2.5 -2 1 3.5\nrice -1 1.5 3 3\nmoon 2.5 -2 3 2\nroad 3 -2 0.5 0\nbus -2 -1.5 -1.5 0\n",
+     "out": "exam 2.50 -2.00 1.33 3.24\nrice -0.99 1.49 3.00 3.00\nmoon 2.50 -2.00 2.63 2.26\nroad 2.71 -2.00 1.52 1.50\nbus -1.97 -1.50 -1.48 0.01"
+    },
+    {
+     "in": "5 2\nbus 1 -1.5\nmoon -1.5 -1\ntea 2 -2\nrice 1 0\namma 3 0\n",
+     "out": "bus 1.87 -1.52\nmoon -1.05 -1.05\ntea 2.07 -1.58\nrice 2.18 -0.69\namma 2.85 -0.23"
+    },
+    {
+     "in": "5 2\nexam -1 3\ntea 2 -1\nbus 0 -1\nphone -1 2\nrain -1 -0.5\n",
+     "out": "exam -1.00 2.89\ntea 1.85 -0.99\nbus 0.39 -0.67\nphone -1.00 2.78\nrain -0.58 0.19"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every row of the weights table adds up to 1 and mixes the vectors: A 0.80 0.60; B 0.60 0.80; C 0.75 0.75."
+    },
+    {
+     "test": 1,
+     "why": "Every row of the weights table adds up to 1 and mixes the vectors: kite 2.96 1.96 2.96 2.02; phone 2.77 1.68 2.67 2.20; exam 2.22 0.79 1.79 2.78; road 2.04 3.43 0.13 -0.87; tea 2.25 0.72 1.72 2.89."
+    },
+    {
+     "test": 2,
+     "why": "Every row of the weights table adds up to 1 and mixes the vectors: exam 1.82 1.50; tea 2.48 1.99; rice -1.77 0.49; moon -0.90 2.42."
+    }
+   ],
+   "hints": {
+    "idea": "Row i of the weights table is word i's softmax. The new vectors are W @ X, one row per word.",
+    "approach": "np.exp(S) / np.exp(S).sum(axis=1, keepdims=True) divides every row by its own sum. Check that W.sum(axis=1) is all ones.",
+    "outline": "S = X @ X.T / np.sqrt(d); W = row softmax with keepdims=True; out = W @ X; print name and row, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, the names and X.",
+     "S = X @ X.T / np.sqrt(d) is the n by n table of scaled scores.",
+     "Row softmax: W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True).",
+     "out = W @ X: one new vector per word.",
+     "Print each name with its row of out."
+    ],
+    "why": "Doing all words with matrices is how real transformers work: one matrix product for the scores, one for the mix. keepdims=True keeps the sums as a column, so each row is divided by its own sum. Time O(n * n * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\nS = X @ X.T / np.sqrt(d)\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nout = W @ X\nfor name, row in zip(names, out):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\n# every word at once: the score table, row softmax, then W @ X\nout = X\nfor name, row in zip(names, out):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "np.exp(S).sum(axis=1) without keepdims=True.",
+    "why": "The sums then have shape (n,) and divide the columns, not the rows: the weights stop adding up to 1 and every new vector is a little wrong."
+   }
+  },
+  {
+   "id": "dl-13-2-q6",
+   "display": "13.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Who does each word look at?",
+   "prompt": "The input is words as vectors: the first line is n d (n words, d numbers each); then n lines, each a name and its d numbers, like A 1 0.\nWith Q = K = V = X, scaled by sqrt(d) and a softmax on each row, find for every word the word that gets its biggest attention weight (it may be itself). Print one line per word: <name> looks at <name> <weight>, the weight with exactly 2 decimals. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5 3\nrain 3 2 3\namma 2 1 -1\nphone -1 0 -2\nkite 1 -2 -2\ntea 1 1 -1\n",
+     "out": "rain looks at rain 1.00\namma looks at amma 0.50\nphone looks at phone 0.68\nkite looks at kite 0.94\ntea looks at amma 0.45"
+    },
+    {
+     "in": "3 3\nrice -2 2 -1\nexam -1 2 3\nphone 3 0 2\n",
+     "out": "rice looks at rice 0.97\nexam looks at exam 1.00\nphone looks at phone 1.00"
+    },
+    {
+     "in": "4 4\nmoon 2 1 -2 -2\namma 0 2 0 0\ntea 0 -2 3 3\nbus 0 3 3 0\n",
+     "out": "moon looks at moon 1.00\namma looks at bus 0.66\ntea looks at tea 1.00\nbus looks at bus 1.00"
+    },
+    {
+     "in": "3 4\nrain 2 -2 -2 3\nroad 1 0 -2 1\nbus 0 3 -2 -2\n",
+     "out": "rain looks at rain 1.00\nroad looks at rain 0.80\nbus looks at bus 1.00"
+    },
+    {
+     "in": "5 4\nrain 0 3 -1 -2\namma 2 -2 -1 3\nmoon 2 -1 -1 0\ntea 2 1 2 0\nbus -1 -2 0 3\n",
+     "out": "rain looks at rain 1.00\namma looks at amma 0.97\nmoon looks at amma 0.59\ntea looks at tea 0.95\nbus looks at bus 0.82"
+    },
+    {
+     "in": "5 3\nmoon 3 1 1\nrain 0 1 2\nexam 1 2 -2\namma -2 3 -1\nroad 1 -2 0\n",
+     "out": "moon looks at moon 0.98\nrain looks at rain 0.69\nexam looks at exam 0.83\namma looks at amma 0.99\nroad looks at road 0.89"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each word's biggest entry in its row of the weights table: rain looks at rain 1.00; amma looks at amma 0.50; phone looks at phone 0.68; kite looks at kite 0.94; tea looks at amma 0.45."
+    },
+    {
+     "test": 1,
+     "why": "Each word's biggest entry in its row of the weights table: rice looks at rice 0.97; exam looks at exam 1.00; phone looks at phone 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Each word's biggest entry in its row of the weights table: moon looks at moon 1.00; amma looks at bus 0.66; tea looks at tea 1.00; bus looks at bus 1.00."
+    }
+   ],
+   "hints": {
+    "idea": "Each row of the weights table belongs to one word. Its biggest entry is the word it attends to most.",
+    "approach": "Build the full weights table W, then np.argmax(W[i]) gives the position of word i's biggest weight.",
+    "outline": "W = row softmax of X @ X.T / np.sqrt(d); for each i: j = np.argmax(W[i]); print names[i], names[j] and W[i, j]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, the names and X.",
+     "Work out S and the row softmax W.",
+     "For each word i, j = int(np.argmax(W[i])).",
+     "Print the two names and W[i, j] with 2 decimals."
+    ],
+    "why": "Reading the weights table shows what the model links together: a word that shares numbers with another gives it more weight. A word does not always look at itself most. Time O(n * n * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\nS = X @ X.T / np.sqrt(d)\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nfor i, name in enumerate(names):\n    j = int(np.argmax(W[i]))\n    print(f\"{name} looks at {names[j]} {W[i, j]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n\n# the weights table, then for each word the word with its biggest weight\nfor name in names:\n    print(f\"{name} looks at {name} {1:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking np.argmax over the whole table, or over a column.",
+    "why": "Word i's weights are row i. Use np.argmax(W[i]) (or W.argmax(axis=1)) for each word."
+   }
+  },
+  {
+   "id": "dl-13-2-q7",
+   "display": "13.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Query, key and value matrices",
+   "prompt": "The input is words as vectors: the first line is n d (n words, d numbers each); then n lines, each a name and its d numbers, like A 1 0. Then three d by d matrices follow, Wq, Wk and Wv, each as d lines of d numbers.\nMake Q = X @ Wq, K = X @ Wk and V = X @ Wv. Scores are Q @ K.T / sqrt(d), softmax on each row gives W, and the output is W @ V. Print one line per word: its name and its output vector, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\nroad 2 1\nbus 2 2\nphone -1 2\n1 0\n0 1\n1 0\n0 1\n1 0\n0 1\n",
+     "out": "road 1.97 1.67\nbus 1.97 1.81\nphone -0.61 1.97"
+    },
+    {
+     "in": "3 2\nphone -1 1\nrain 2 2\nmoon 1 0\n-1 0\n0 2\n1 0\n-1 0\n0 1\n2 2\n",
+     "out": "phone 1.37 2.53\nrain 2.08 1.28\nmoon 2.18 1.89"
+    },
+    {
+     "in": "3 3\nrice 2 2 1\nroad 0 1 2\ntea 2 0 -1\n1 2 2\n-1 2 2\n2 0 1\n0 0 -1\n1 1 2\n2 1 0\n-1 2 -1\n2 1 1\n1 1 -1\n",
+     "out": "rice 3.76 3.96 -1.00\nroad 3.85 3.60 -1.00\ntea 3.50 5.00 -1.00"
+    },
+    {
+     "in": "3 3\namma 1 -1 0\nphone 0 2 0\nbus 0 0 2\n1 0 1\n-1 -1 -1\n2 0 2\n2 -1 1\n-1 -1 -1\n1 1 -1\n-1 -1 1\n0 0 2\n-1 2 0\n",
+     "out": "amma -1.01 -0.95 -0.99\nphone -0.00 0.00 4.00\nbus -1.00 -1.00 -1.00"
+    },
+    {
+     "in": "4 2\ntea 1 -1\namma 1 1\nbus 2 0\nkite 1 2\n-1 2\n2 2\n0 1\n1 1\n0 1\n1 1\n",
+     "out": "tea -0.86 0.24\namma 1.94 2.96\nbus 0.99 2.43\nkite 2.00 3.00"
+    },
+    {
+     "in": "3 2\namma 2 1\nexam 1 1\nmoon -1 1\n1 0\n-1 1\n2 0\n-1 1\n1 -1\n2 2\n",
+     "out": "amma 3.77 0.23\nexam 2.67 1.33\nmoon 1.01 2.99"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "All three matrices are the identity, so Q = K = V = X and this is plain self-attention: road 1.97 1.67; bus 1.97 1.81; phone -0.61 1.97."
+    },
+    {
+     "test": 1,
+     "why": "Q, K and V come from the three matrices; the weights mix the rows of V: phone 1.37 2.53; rain 2.08 1.28; moon 2.18 1.89."
+    },
+    {
+     "test": 2,
+     "why": "Q, K and V come from the three matrices; the weights mix the rows of V: rice 3.76 3.96 -1.00; road 3.85 3.60 -1.00; tea 3.50 5.00 -1.00."
+    }
+   ],
+   "hints": {
+    "idea": "The query of word i is matched against the key of every word; the weights mix the value vectors, not X.",
+    "approach": "Read each matrix with d calls of input(). Q, K, V = X @ Wq, X @ Wk, X @ Wv; S = Q @ K.T / np.sqrt(d).",
+    "outline": "Read X, Wq, Wk, Wv; Q, K, V; S; W = row softmax; out = W @ V; print name and row, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, the names and X.",
+     "Read Wq, Wk and Wv: d lines each.",
+     "Q = X @ Wq, K = X @ Wk, V = X @ Wv.",
+     "S = Q @ K.T / np.sqrt(d) and W = row softmax of S.",
+     "out = W @ V; print each name with its row."
+    ],
+    "why": "Learned matrices let the model decide what to look for (queries), what to be found by (keys) and what to pass on (values). With identity matrices it is the plain Q = K = V = X attention. Time O(n d d + n n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nWq = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWk = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWv = np.array([[float(v) for v in input().split()] for _ in range(d)])\n\nQ, K, V = X @ Wq, X @ Wk, X @ Wv\nS = Q @ K.T / np.sqrt(d)\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nout = W @ V\nfor name, row in zip(names, out):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nWq = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWk = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWv = np.array([[float(v) for v in input().split()] for _ in range(d)])\n\n# make Q, K and V, then scores, row softmax and W @ V\nout = X @ Wv\nfor name, row in zip(names, out):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Mixing X with the weights (W @ X) instead of the values.",
+    "why": "The weights choose how much of each value vector to take: out = W @ V."
+   }
+  },
+  {
+   "id": "dl-13-2-q8",
+   "display": "13.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Big scores without overflow",
+   "prompt": "A long sentence can give very big scores. The first line is n; then n lines, each a row of n scaled scores (numbers like 1250.5).\nTurn each row into attention weights with softmax, without overflow: np.exp(1250) is too big for a float and gives inf, then nan. Subtract the row's largest score from every score in that row first (the weights stay the same). Print the weights table, one row per line, each weight with exactly 3 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2\n1452.5 1453.5\n1452.5 1456.5\n",
+     "out": "0.269 0.731\n0.018 0.982"
+    },
+    {
+     "in": "4\n1143.5 1145 1147.5 1147\n1144 1145 1146 1145.5\n1143.5 1143 1146.5 1144\n1146 1145 1147 1151\n",
+     "out": "0.011 0.048 0.586 0.355\n0.064 0.174 0.474 0.287\n0.043 0.026 0.861 0.071\n0.007 0.002 0.018 0.973"
+    },
+    {
+     "in": "3\n1696.5 1702 1701\n1698 1697 1695\n1694.5 1699 1695.5\n",
+     "out": "0.003 0.729 0.268\n0.705 0.259 0.035\n0.011 0.960 0.029"
+    },
+    {
+     "in": "4\n1453.5 1458 1455.5 1457\n1452.5 1456.5 1452.5 1452\n1451.5 1454 1452.5 1457.5\n1451 1454.5 1457 1458\n",
+     "out": "0.008 0.684 0.056 0.252\n0.017 0.954 0.017 0.011\n0.002 0.029 0.006 0.962\n0.001 0.022 0.263 0.715"
+    },
+    {
+     "in": "2\n1934 1931.5\n1928.5 1933\n",
+     "out": "0.924 0.076\n0.011 0.989"
+    },
+    {
+     "in": "4\n1439 1437.5 1438 1435\n1435 1440.5 1441 1435\n1434.5 1437.5 1435.5 1439\n1438.5 1437 1440 1439.5\n",
+     "out": "0.621 0.139 0.229 0.011\n0.002 0.376 0.621 0.002\n0.009 0.176 0.024 0.791\n0.119 0.026 0.532 0.323"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After subtracting each row's maximum the biggest score is 0, so np.exp is safe: 0.269 0.731; 0.018 0.982."
+    },
+    {
+     "test": 1,
+     "why": "After subtracting each row's maximum the biggest score is 0, so np.exp is safe: 0.011 0.048 0.586 0.355; 0.064 0.174 0.474 0.287; 0.043 0.026 0.861 0.071; 0.007 0.002 0.018 0.973."
+    },
+    {
+     "test": 2,
+     "why": "After subtracting each row's maximum the biggest score is 0, so np.exp is safe: 0.003 0.729 0.268; 0.705 0.259 0.035; 0.011 0.960 0.029."
+    }
+   ],
+   "hints": {
+    "idea": "exp(a - m) / sum(exp(b - m)) is the same as exp(a) / sum(exp(b)): the exp(-m) cancels.",
+    "approach": "S - S.max(axis=1, keepdims=True) makes the biggest score in each row 0, so np.exp never sees a big number.",
+    "outline": "S = S - S.max(axis=1, keepdims=True); W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True); print each row, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n rows into an array S.",
+     "Subtract each row's maximum: S - S.max(axis=1, keepdims=True).",
+     "Now every row's biggest score is 0 and np.exp stays between 0 and 1.",
+     "Row softmax as before, then print each row with 3 decimals."
+    ],
+    "why": "Every real softmax (PyTorch's too) subtracts the maximum first. It changes nothing in the answer, because the same factor cancels on top and bottom, but it stops inf and nan. Time O(n * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nS = np.array([[float(v) for v in input().split()] for _ in range(n)])\nS = S - S.max(axis=1, keepdims=True)\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nfor row in W:\n    print(\" \".join(f\"{w:.3f}\" for w in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nS = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nfor row in W:\n    print(\" \".join(f\"{w:.3f}\" for w in row))\n"
+   },
+   "mistake": {
+    "text": "Running np.exp on the raw scores.",
+    "why": "np.exp(1000) is inf, and inf / inf is nan. Subtract each row's maximum first."
+   }
+  },
+  {
+   "id": "dl-13-2-q9",
+   "display": "13.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Attention inside one review",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (Telugu and English product reviews). The input gives word vectors: the first line is d, then one line per word: the word and its d numbers.\nTake the first review's text, make it lowercase, replace commas with spaces and split it into words; keep only the words that are in the table, in order. Run self-attention on them (Q = K = V = the word vectors, scaled by sqrt(d), softmax on each row). For each kept word print: <word> looks at <word> <weight>, the word with its biggest weight and that weight with exactly 3 decimals. The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,Phone is not good,negative\n2,en,Cooker whistle works well and it cooks fast,positive\n3,en,\"Very good quality, battery works well\",positive\n4,en,\"Mixer motor is weak, bad product\",negative\n5,en,Saree colour is lovely and the cloth is soft,positive\n6,en,Bad screen and weak battery,negative\n"
+   },
+   "tests": [
+    {
+     "in": "3\nbad -2 1 0\nbattery 0 1 2\ncolour 0 1 1\nfast 1 0 1\ngood 2 0 1\nlovely 2 1 0\nnot -1 2 0\nphone 0 1 2\nscreen 0 1 2\nsoft 1 1 1\nvery 1 1 0\nweak -1 1 1\nwell 1 1 0\nworks 1 0 1\n",
+     "out": "phone looks at phone 0.739\nnot looks at not 0.837\ngood looks at good 0.837",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Phone is not good,negative\n2,en,Cooker whistle works well and it cooks fast,positive\n3,en,\"Very good quality, battery works well\",positive\n4,en,\"Mixer motor is weak, bad product\",negative\n5,en,Saree colour is lovely and the cloth is soft,positive\n6,en,Bad screen and weak battery,negative\n"
+     }
+    },
+    {
+     "in": "3\ncracked -2 1 -0.5\nfast 0.5 0.5 1.5\nhappy 1.5 0.5 -0.5\nmoney 0 1.5 0.5\nscreen 0 1 2.5\nstrong 1.5 1 0.5\nwaste -2 -0.5 1.5\nచాలా 1.5 0.5 0\nడబ్బులు 0 1.5 1\nపాడైంది -1.5 1 1\nఫోన్ 0 1 2.5\nబాగా 2 0 1\nబాలేదు -2 0.5 1\nబ్యాటరీ 0.5 1.5 2\nవేడెక్కుతోంది -1.5 1 1\nవేస్ట్ -2 0 1\nసంతోషంగా 2 0.5 0.5\n",
+     "out": "బ్యాటరీ looks at బ్యాటరీ 0.810\nబాలేదు looks at బాలేదు 0.558\nచాలా looks at చాలా 0.590\nవేడెక్కుతోంది looks at బాలేదు 0.443",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,en,\"Screen cracked in one week, waste of money\",negative\n3,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n4,en,\"Strong bag and fast delivery, happy\",positive\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n"
+     }
+    },
+    {
+     "in": "3\ncold -0.5 0.5 1\ndamaged -2 1.5 1.5\nlate -1 0.5 -0.5\nnot -1 2 0.5\nsafe 1.5 0.5 1\nstrong 0.5 0.5 1\nక్వాలిటీ -0.5 1 2\nచాలా 1.5 1.5 0.5\nబాగుంది 2 -0.5 1.5\nసూపర్ 2 1.5 0.5\n",
+     "out": "క్వాలిటీ looks at క్వాలిటీ 0.734\nసూపర్ looks at సూపర్ 0.540\nచాలా looks at సూపర్ 0.500\nబాగుంది looks at బాగుంది 0.702",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n2,te,చీర రంగు చాలా బాగుంది,positive\n3,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n4,en,Delivery was late and the box was damaged,negative\n5,en,\"Charger heats up a lot, not safe\",negative\n6,en,Water bottle is strong and keeps water cold,positive\n"
+     }
+    },
+    {
+     "in": "3\nbad -3 1 0\nbattery 1 1 3\nscreen 0 2 1\nweak -1 0 1\nక్వాలిటీ -1 0 3\nచాలా 1 1 0\nడబ్బులు 0 0 0\nబాగుంది 3 1 2\nబాలేదు -2 1 1\nవేస్ట్ -3 1 1\nసూపర్ 1 2 1\n",
+     "out": "క్వాలిటీ looks at క్వాలిటీ 0.972\nసూపర్ looks at బాగుంది 0.583\nచాలా looks at బాగుంది 0.518\nబాగుంది looks at బాగుంది 0.978",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n2,en,Bad screen and weak battery,negative\n3,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "3\nbattery -1 1 3\ncold 0 1 1\ncolour -1 2 0\nfast 2 0 1\ngood 2 0 0\nhappy 2 1 0\nlovely 2 0 0\nphone 0 0 2\nsilent 2 1 1\nsoft 1 0 0\nstrong 1 1 1\nvery 2 0 0\nగట్టిగా 1 1 1\n",
+     "out": "colour looks at colour 0.953\nlovely looks at lovely 0.743\nsoft looks at lovely 0.575",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Saree colour is lovely and the cloth is soft,positive\n2,en,\"Strong bag and fast delivery, happy\",positive\n3,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n4,en,\"Very happy, the fan is silent and strong\",positive\n5,en,\"Battery lasts two days, very good phone\",positive\n6,en,Water bottle is strong and keeps water cold,positive\n"
+     }
+    },
+    {
+     "in": "3\nbad -2 2 1\nbattery 1 2 2\ncracked -2 2 -1\ndamaged -3 1 1\ngood 1 0 1\nlate -1 1 1\nmoney 0 1 1\nphone 0 1 2\nscreen 1 2 3\nvery 2 1 -1\nwaste -2 1 2\nబాలేదు -2 0 1\n",
+     "out": "screen looks at screen 0.985\ncracked looks at cracked 0.936\nwaste looks at waste 0.791\nmoney looks at screen 0.628",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Screen cracked in one week, waste of money\",negative\n2,te,మిక్సర్ మోటార్ బాలేదు,negative\n3,en,\"Late delivery and damaged box, very bad\",negative\n4,en,\"Battery lasts two days, very good phone\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The first review keeps 3 table words. Each line is a word's biggest attention weight: phone looks at phone 0.739; not looks at not 0.837; good looks at good 0.837."
+    },
+    {
+     "test": 1,
+     "why": "The first review keeps 4 table words. Each line is a word's biggest attention weight: బ్యాటరీ looks at బ్యాటరీ 0.810; బాలేదు looks at బాలేదు 0.558; చాలా looks at చాలా 0.590; వేడెక్కుతోంది looks at బాలేదు 0.443."
+    },
+    {
+     "test": 2,
+     "why": "The first review keeps 4 table words. Each line is a word's biggest attention weight: క్వాలిటీ looks at క్వాలిటీ 0.734; సూపర్ looks at సూపర్ 0.540; చాలా looks at సూపర్ 0.500; బాగుంది looks at బాగుంది 0.702."
+    }
+   ],
+   "hints": {
+    "idea": "Read the table into a dict, word to list of numbers, until input() raises EOFError. Words not in the table are skipped.",
+    "approach": "X = np.array([table[w] for w in words]) has one row per kept word. Then the weights table and np.argmax per row.",
+    "outline": "words = [w for w in text.lower().replace(\",\", \" \").split() if w in table]; X; S = X @ X.T / np.sqrt(d); W; argmax per row; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, then read word lines into a dict until EOFError.",
+     "Read reviews.csv with pandas and take text.iloc[0].",
+     "Lowercase, replace commas with spaces, split, keep the words in the table.",
+     "X from the kept words; S = X @ X.T / np.sqrt(d); row softmax W.",
+     "For each word, j = np.argmax(W[i]); print the word, words[j] and W[i, j] with 3 decimals."
+    ],
+    "why": "This is how a language model reads a review: each word looks at the others and pulls in what matches. In a real model the vectors come from training (12.2), here from the table. Time O(k * k * d) for k kept words."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\ntext = reviews[\"text\"].iloc[0]\nwords = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\nX = np.array([table[w] for w in words])\nS = X @ X.T / np.sqrt(d)\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nfor i, w in enumerate(words):\n    j = int(np.argmax(W[i]))\n    print(f\"{w} looks at {words[j]} {W[i, j]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\ntext = reviews[\"text\"].iloc[0]\nwords = text.split()\n# keep the words in the table, run self-attention, print each word's top word\nfor w in words:\n    print(f\"{w} looks at {w} {1:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Splitting the text without removing commas, so a word with a comma stuck to it is not found in the table.",
+    "why": "Replace commas with spaces before split(), and lowercase English words first."
+   }
+  },
+  {
+   "id": "dl-13-2-q10",
+   "display": "13.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Same word, different neighbours",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input's first line is a word; the second line is d; then one line per word of the table: the word and its d numbers.\nFind the first two reviews (in file order) whose kept words (lowercase, commas made spaces, only table words) include the given word. Run self-attention on each review's kept words (Q = K = V, scaled by sqrt(d), row softmax) and take the given word's new vector. Print review <review_id>: <vector> for each of the two (2 decimals per number), then cosine <c>, the cosine similarity of the two new vectors (12.2) with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,en,\"Very good quality, battery works well\",positive\n3,en,\"Strong bag and fast delivery, happy\",positive\n4,en,Bad screen and weak battery,negative\n"
+   },
+   "tests": [
+    {
+     "in": "battery\n3\nbad -2 1 0\nbattery 0 1 2\nfast 1 0 1\ngood 2 0 1\nhappy 2 1 0\nscreen 0 1 2\nstrong 1 1 1\nvery 1 1 0\nweak -1 1 1\nwell 1 1 0\nworks 1 0 1\nచాలా 1 1 0\nబాలేదు -2 0 1\nబ్యాటరీ 0 1 2\nవేడెక్కుతోంది -1 1 1\n",
+     "out": "review 2: 0.47 0.77 1.52\nreview 4: -0.21 1.00 1.79\ncosine 0.931",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,en,\"Very good quality, battery works well\",positive\n3,en,\"Strong bag and fast delivery, happy\",positive\n4,en,Bad screen and weak battery,negative\n"
+     }
+    },
+    {
+     "in": "phone\n3\nbad -2 1 0\nbattery 0 1 2\ngood 2 0 1\nnot -1 2 0\nphone 0 1 2\nvery 1 1 0\nweak -1 1 1\nచాలా 1 1 0\nబాలేదు -2 0 1\nబ్యాటరీ 0 1 2\nవేడెక్కుతోంది -1 1 1\n",
+     "out": "review 2: 0.13 1.00 1.61\nreview 4: 0.20 0.92 1.84\ncosine 0.996",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,en,Phone is not good,negative\n3,en,\"Mixer motor is weak, bad product\",negative\n4,en,\"Battery lasts two days, very good phone\",positive\n"
+     }
+    },
+    {
+     "in": "చాలా\n3\ndamaged -2.5 0.5 1.5\nlate -0.5 1 -0.5\nnot -1.5 2.5 0\nsafe 0.5 0 0.5\nచాలా 1.5 1 -0.5\nబాగుంది 1.5 0.5 1\nబాలేదు -2 0 1\nబ్యాటరీ 0.5 1.5 2\nవేడెక్కుతోంది -1.5 1 0.5\n",
+     "out": "review 2: 1.13 1.09 0.07\nreview 4: 1.50 0.84 -0.01\ncosine 0.965",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Charger heats up a lot, not safe\",negative\n2,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n3,en,Delivery was late and the box was damaged,negative\n4,te,చీర రంగు చాలా బాగుంది,positive\n"
+     }
+    },
+    {
+     "in": "very\n3\nbad -2 1 0\nbattery -0.5 1 1.5\nfast 1 0 0.5\ngood 2.5 -0.5 1.5\nhappy 2.5 1 0\nphone 0.5 0.5 2\nsilent 0.5 0 1\nstrong 1 1 1\nvery 1.5 1 0.5\nweak -1 0.5 1\nwell 1.5 1 0.5\nworks 1 0 1.5\nక్వాలిటీ 0.5 1.5 2.5\nసంతోషంగా 1.5 0.5 0\n",
+     "out": "review 2: 1.62 0.27 1.25\nreview 6: 1.85 0.93 0.37\ncosine 0.854",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n2,en,\"Battery lasts two days, very good phone\",positive\n3,en,Cooker whistle works well and it cooks fast,positive\n4,en,\"Mixer motor is weak, bad product\",negative\n5,en,\"Strong bag and fast delivery, happy\",positive\n6,en,\"Very happy, the fan is silent and strong\",positive\n"
+     }
+    },
+    {
+     "in": "బాగుంది\n3\ncold 0 0.5 1\ngood 2 0 1\nnot -1 2 -0.5\nphone -0.5 1 2\nstrong 1 0.5 1\nక్వాలిటీ 0 1 2\nచాలా 1 1 0\nబాగుంది 2 0.5 0.5\nబాలేదు -2.5 0 1.5\nబ్యాటరీ 0 1 1.5\nవేడెక్కుతోంది -1 1 1\nసూపర్ 2 1 0.5\n",
+     "out": "review 2: 1.75 0.81 0.54\nreview 5: 1.76 0.62 0.38\ncosine 0.993",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n3,en,Phone is not good,negative\n4,en,Water bottle is strong and keeps water cold,positive\n5,te,చీర రంగు చాలా బాగుంది,positive\n"
+     }
+    },
+    {
+     "in": "good\n3\nbattery -0.5 1 2\ndamaged -2.5 1 0.5\ngood 2.5 0.5 1\nhappy 2.5 1.5 0\nlate -1.5 1 0\nsilent 1.5 -0.5 0.5\nstrong 1 1 1.5\nvery 1.5 0.5 0\nwell 1 1 0\nworks 1 -0.5 1\nఆలస్యం -1 1 0.5\nచాలా 0.5 1.5 0\nపాడైంది -2 1.5 1.5\nవేడెక్కుతోంది -0.5 1.5 1.5\n",
+     "out": "review 2: 2.29 0.40 0.84\nreview 6: 2.16 0.47 0.86\ncosine 0.999",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n2,en,\"Good fan, very silent at night\",positive\n3,en,\"Very happy, the fan is silent and strong\",positive\n4,en,Delivery was late and the box was damaged,negative\n5,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n6,en,\"Very good quality, battery works well\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The word gets a different new vector in each review because its neighbours differ: review 2: 0.47 0.77 1.52; review 4: -0.21 1.00 1.79; cosine 0.931."
+    },
+    {
+     "test": 1,
+     "why": "The word gets a different new vector in each review because its neighbours differ: review 2: 0.13 1.00 1.61; review 4: 0.20 0.92 1.84; cosine 0.996."
+    },
+    {
+     "test": 2,
+     "why": "The word gets a different new vector in each review because its neighbours differ: review 2: 1.13 1.09 0.07; review 4: 1.50 0.84 -0.01; cosine 0.965."
+    }
+   ],
+   "hints": {
+    "idea": "The word starts with one vector in the table, but after attention its vector depends on the review around it.",
+    "approach": "Keep a list of (review_id, words) for reviews that contain the word; stop at two. The word's row in W @ X is words.index(word).",
+    "outline": "For each of the two reviews: X, S, W, new = (W @ X)[words.index(target)], print; cosine = a @ b / (np.linalg.norm(a) * np.linalg.norm(b))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the word, d and the table (until EOFError).",
+     "Go through reviews.csv in order and keep the first two reviews whose kept words include the word.",
+     "For each: X, the scaled scores, row softmax W and the new vectors W @ X.",
+     "Take the row of the given word and print it with the review_id.",
+     "Print the cosine of the two new vectors with 3 decimals."
+    ],
+    "why": "Before attention a word has one vector everywhere; after attention it has a contextual vector that depends on its neighbours, so the cosine drops below 1. This is why transformers understand a word from its sentence. Time O(total words * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ntarget = input().strip()\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\nfound = []\nfor rid, text in zip(reviews[\"review_id\"], reviews[\"text\"]):\n    words = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\n    if target in words:\n        found.append((rid, words))\n    if len(found) == 2:\n        break\nvecs = []\nfor rid, words in found:\n    X = np.array([table[w] for w in words])\n    S = X @ X.T / np.sqrt(d)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    new = (W @ X)[words.index(target)]\n    vecs.append(new)\n    print(f\"review {rid}:\", \" \".join(f\"{v:.2f}\" for v in new))\na, b = vecs\nprint(f\"cosine {a @ b / (np.linalg.norm(a) * np.linalg.norm(b)):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ntarget = input().strip()\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\n# find the first two reviews whose known words include target,\n# run self-attention on each, print target's new vector and the cosine\nv = np.array(table[target])\nprint(\"review 1:\", \" \".join(f\"{x:.2f}\" for x in v))\nprint(\"review 2:\", \" \".join(f\"{x:.2f}\" for x in v))\nprint(f\"cosine {1:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the word's table vector instead of its new vector.",
+    "why": "The new vector is the word's row of W @ X for that review; the table vector is the same in every review."
+   }
+  },
+  {
+   "id": "dl-13-2-q11",
+   "display": "Assignment 13.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Attention-pooled review scores",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative). The input's first line is d; the second line is a sentiment direction (d numbers); then one line per word: the word and its d numbers. Every review has at least one word in the table.\nFor every review: keep its table words (lowercase, commas made spaces), run self-attention (Q = K = V, scaled by sqrt(d), row softmax with the row maximum subtracted), average the new vectors into one sentence vector, and score = sentence vector @ direction. Predict positive if score > 0, else negative. Print one line per review: <review_id> <score> <prediction>, the score with exactly 2 decimals. Last print correct <k> of <n>: how many predictions match label.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+   },
+   "tests": [
+    {
+     "in": "3\n1 0 0\ncracked -2 1 0\ngood 2 0 1\nmoney 0 1 1\nscreen 0 1 2\nsilent 1 0 1\nvery 1 1 0\nwaste -2 0 1\nwrong -2 1 0\nక్వాలిటీ 0 1 2\nచాలా 1 1 0\nతప్పు -2 1 0\nఫోన్ 0 1 2\nబాగా 2 0 1\nబాగుంది 2 0 1\nసంతోషంగా 2 1 0\nసూపర్ 2 1 0\n",
+     "out": "1 1.53 positive\n2 -2.00 negative\n3 1.67 positive\n4 -2.00 negative\n5 1.37 positive\n6 -1.10 negative\n7 1.36 positive\ncorrect 7 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+     }
+    },
+    {
+     "in": "3\n1 0 0\nbad -1.5 1 0\nbattery 0.5 1 1.5\ncold 0.5 1 0.5\ndamaged -2.5 1 1\ngood 2.5 0 1.5\nlate -1 1 0\nnot -1 1.5 0\nphone 0 1 2\nstrong 1.5 1 1.5\nvery 1 1 0\nwrong -1.5 1 0\nఆలస్యం -1 1 -0.5\nక్వాలిటీ 0.5 0.5 1.5\nచాలా 1 1 0\nడబ్బులు 0 1 1\nపాడైంది -2 1 1\nఫోన్ -0.5 0.5 2\nబాలేదు -2.5 0 0.5\nబ్యాటరీ 0 1.5 2\nవేడెక్కుతోంది -1 1 0.5\nవేస్ట్ -1.5 0 1\nసంతోషంగా 1.5 1.5 0.5\n",
+     "out": "1 -1.50 negative\n2 1.26 positive\n3 -1.49 negative\n4 -2.50 negative\n5 -1.71 negative\n6 -1.21 negative\n7 1.25 positive\n8 0.73 positive\n9 1.12 positive\n10 -0.81 negative\ncorrect 9 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Size was wrong and the return took a month,negative\n2,en,\"Battery lasts two days, very good phone\",positive\n3,en,\"Late delivery and damaged box, very bad\",negative\n4,te,మిక్సర్ మోటార్ బాలేదు,negative\n5,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n6,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n7,en,Water bottle is strong and keeps water cold,positive\n8,en,Phone is not good,negative\n9,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n10,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n"
+     }
+    },
+    {
+     "in": "3\n1 0.5 0\nbad -2 1 0\ncold 0.5 1 1\ncolour 0 1 0.5\ndamaged -2 0.5 1.5\ngood 1.5 -0.5 0.5\nlate -1 1 0\nlovely 1.5 1.5 0.5\nnot -1 1.5 0.5\nphone 0.5 0.5 2\nsoft 0.5 1 1\nstrong 1 1 1\nvery 1.5 1 0.5\nweak -1 1.5 1\nwrong -2 1 0\nక్వాలిటీ 0.5 1 2\nగట్టిగా 1.5 1 1\nచాలా 1 1 0\nబాగుంది 2.5 0 1\nసూపర్ 1.5 1 -0.5\n",
+     "out": "1 1.28 positive\n2 1.68 positive\n3 0.58 positive\n4 2.00 positive\n5 1.89 positive\n6 -1.43 negative\n7 -1.50 negative\n8 -0.94 negative\ncorrect 7 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Water bottle is strong and keeps water cold,positive\n2,en,\"Lovely colour, very soft\",positive\n3,en,Phone is not good,negative\n4,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n5,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n6,en,Delivery was late and the box was damaged,negative\n7,en,Size was wrong and the return took a month,negative\n8,en,\"Mixer motor is weak, bad product\",negative\n"
+     }
+    },
+    {
+     "in": "3\n1 -0.5 0\nbad -2 1.5 0\nbattery 0.5 1 2\ndamaged -2 0.5 1.5\nlate -1 1 0\nphone 0 1.5 1.5\nscreen 0 1 2.5\nvery 1.5 0.5 0\nwaste -1.5 0.5 0.5\nweak -1.5 1 1\nగట్టిగా 1.5 1.5 0.5\nచాలా 1 1.5 0\nబాగా 2 -0.5 1\nబాగుంది 2 -0.5 1.5\nబాలేదు -2.5 -0.5 0.5\nవేడెక్కుతోంది -1 1 1\n",
+     "out": "1 -1.05 negative\n2 1.44 positive\n3 -2.06 negative\n4 -2.25 negative\n5 -0.61 negative\n6 0.75 positive\n7 1.40 positive\n8 -1.28 negative\n9 -1.59 negative\ncorrect 9 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery is weak and the phone is slow, waste\",negative\n2,te,చీర రంగు చాలా బాగుంది,positive\n3,en,Delivery was late and the box was damaged,negative\n4,te,మిక్సర్ మోటార్ బాలేదు,negative\n5,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n6,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n7,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n8,en,Bad screen and weak battery,negative\n9,en,\"Late delivery and damaged box, very bad\",negative\n"
+     }
+    },
+    {
+     "in": "3\n1 0.5 0\nbad -1.5 1 0\nbattery 0 1 2.5\ncolour -0.5 1.5 0.5\ndamaged -2 0.5 1\ngood 2.5 0 1.5\nlate -1 1 -0.5\nlovely 2 0.5 0\nnot -0.5 1.5 -0.5\nphone 0.5 1 2\nscreen -0.5 1 2\nsoft 1 1 1\nvery 1 1.5 0\nwaste -2 0.5 1\nweak -1 1 0.5\nక్వాలిటీ 0 1 2\nచాలా 1 1 0.5\nడబ్బులు 0 0.5 1\nపాడైంది -1.5 1 1\nఫోన్ 0.5 1.5 2\nబాగుంది 2.5 0 0.5\nవేస్ట్ -2 0.5 1\nసూపర్ 2 1 0.5\n",
+     "out": "1 -0.08 negative\n2 2.23 positive\n3 1.43 positive\n4 1.54 positive\n5 -0.11 negative\n6 -0.30 negative\n7 1.90 positive\n8 1.46 positive\n9 -0.56 negative\ncorrect 8 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Bad screen and weak battery,negative\n2,te,చీర రంగు చాలా బాగుంది,positive\n3,en,Saree colour is lovely and the cloth is soft,positive\n4,en,\"Lovely colour, very soft\",positive\n5,en,\"Battery is weak and the phone is slow, waste\",negative\n6,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n8,en,Phone is not good,negative\n9,en,\"Late delivery and damaged box, very bad\",negative\n"
+     }
+    },
+    {
+     "in": "3\n1 0.5 0\nbad -2 1 0.5\nbattery 0 0.5 1.5\ncolour -0.5 1 1\ndamaged -2.5 1 1\nfast 1 -0.5 0.5\ngood 2.5 0 1\nhappy 1.5 1 -0.5\nlate -1.5 1.5 0\nlovely 2 1 0.5\nmoney 0.5 0.5 1\nphone 0 0.5 1.5\nscreen 0 1.5 2\nsoft 1.5 0.5 1\nvery 1.5 1.5 0.5\nweak -0.5 1 0.5\nwell 1.5 1 0\nworks 1 0 1.5\nwrong -2 1 -0.5\nక్వాలిటీ 0 1.5 2.5\nగట్టిగా 1 0.5 1\nచాలా 0.5 0.5 0\nఫోన్ 0 1.5 1.5\nబాగుంది 2 -0.5 0.5\nబ్యాటరీ 0 0.5 2\nసంతోషంగా 2 1.5 0\nసూపర్ 2 0.5 0\n",
+     "out": "1 1.51 positive\n2 -0.72 negative\n3 1.69 positive\n4 -0.09 negative\n5 1.30 positive\n6 -1.50 negative\n7 1.60 positive\n8 1.91 positive\n9 1.25 positive\n10 1.23 positive\ncorrect 10 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Value for money, I am happy with this bag\",positive\n2,en,\"Late delivery and damaged box, very bad\",negative\n3,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n4,en,Bad screen and weak battery,negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,en,Size was wrong and the return took a month,negative\n7,en,\"Battery lasts two days, very good phone\",positive\n8,en,\"Lovely colour, very soft\",positive\n9,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n10,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each review's sentence vector is scored against the direction (positive above 0); 7 of 7 predictions match the labels."
+    },
+    {
+     "test": 1,
+     "why": "Each review's sentence vector is scored against the direction (positive above 0); 9 of 10 predictions match the labels."
+    },
+    {
+     "test": 2,
+     "why": "Each review's sentence vector is scored against the direction (positive above 0); 7 of 8 predictions match the labels."
+    }
+   ],
+   "hints": {
+    "idea": "Mean pooling: the sentence vector is the average of the words' new vectors, (W @ X).mean(axis=0).",
+    "approach": "Write the attention steps once inside the loop over reviews; compare each prediction with the label column to count the right ones.",
+    "outline": "Read d, direction, table; for each review: words, X, S, S - row max, W, sentence = (W @ X).mean(axis=0), score, guess; count; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, the direction and the table.",
+     "Loop over review_id, text and label together with zip.",
+     "Keep the table words, build X and run self-attention with the row maximum subtracted.",
+     "sentence = (W @ X).mean(axis=0); score = sentence @ direction; positive if score > 0.",
+     "Print each review's line, then correct k of n."
+    ],
+    "why": "Attention then averaging (mean pooling) turns a review into one vector; Chapter 14's models do the same with learned vectors and many layers. Counting right answers keeps us honest: a word like not can fool a model this simple. Time O(total words * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ndirection = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\nright = 0\nfor rid, text, label in zip(reviews[\"review_id\"], reviews[\"text\"], reviews[\"label\"]):\n    words = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\n    X = np.array([table[w] for w in words])\n    S = X @ X.T / np.sqrt(d)\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    sentence = (W @ X).mean(axis=0)\n    score = sentence @ direction\n    guess = \"positive\" if score > 0 else \"negative\"\n    right += guess == label\n    print(rid, f\"{score:.2f}\", guess)\nprint(f\"correct {right} of {len(reviews)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ndirection = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\n# for each review: known words, self-attention, mean of the new vectors, score = mean @ direction\nfor rid in reviews[\"review_id\"]:\n    print(rid, f\"{0:.2f}\", \"positive\")\nprint(f\"correct 0 of {len(reviews)}\")\n"
+   },
+   "mistake": {
+    "text": "Averaging the table vectors (X.mean(axis=0)) and skipping attention.",
+    "why": "The task asks for the mean of the new vectors W @ X, so each word first takes in its neighbours."
+   }
+  }
+ ]
+}

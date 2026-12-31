@@ -359,6 +359,7 @@ COURSE_TITLES = {
     "st": "Statistics, step by step",
     "pb": "Power BI, step by step",
     "ml": "Machine learning, step by step",
+    "dl": "Deep learning, step by step",
     "excel": "Excel for data analysts",
     "web": "How the web works and APIs",
     "aptitude": "Aptitude, visually",
