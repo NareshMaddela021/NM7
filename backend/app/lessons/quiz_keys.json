@@ -8405,6 +8405,116 @@
         "answer": 1,
         "why": "After the last real word the LSTM only reads padding, yet its state keeps moving. Read H at length - 1 = 2 (for a batch H[np.arange(n), lengths - 1]); PyTorch's pack_padded_sequence does the same."
       }
+    ],
+    "dl-q13": [
+      {
+        "answer": 1,
+        "why": "Scores keys @ query = 2, 0, 2. Softmax: e^2 / (2e^2 + 1) = 0.47 twice and 1 / (2e^2 + 1) = 0.06. Answer = 0.47 x [10, 0] + 0.06 x [0, 10] + 0.47 x [4, 4] = [6.56, 2.51]. Equal weights would be the plain mean; scores used as weights skip softmax."
+      },
+      {
+        "answer": 0,
+        "why": "Divided by 2: [2, 1], softmax e^2 / (e^2 + e^1) = 0.73. Without: [4, 2], e^4 / (e^4 + e^2) = 0.88. Dividing by the square root of d keeps the softmax from getting too sharp."
+      },
+      {
+        "answer": 2,
+        "why": "dh = 768 / 12 = 64. Wq, Wk, Wv and Wo with biases: 4 x (768 x 768 + 768) = 2,362,368, whatever the number of heads. 199,680 would be 12 tiny 64 x 64 heads; 589,824 is one matrix without its bias."
+      },
+      {
+        "answer": 3,
+        "why": "Mean 5, variance (9 + 1 + 1 + 9) / 4 = 5, so divide (row - 5) by the square root of 5 (2.24): -1.34, -0.45, 0.45, 1.34. [-3, -1, 1, 3] only subtracts the mean; the others divide by the sum or the max."
+      },
+      {
+        "answer": 0,
+        "why": "Pair rates are 1 and 1 / 10000 ** (2 / 4) = 0.01. Position 1: sin 1 = 0.84, cos 1 = 0.54, sin 0.01 = 0.01, cos 0.01 = 1.00. [0, 1, 0, 1] is position 0; the last option forgets the cosine."
+      }
+    ],
+    "dl-q14": [
+      {
+        "answer": 1,
+        "why": "An encoder lets every word see every word: 5 x 5 = 25. The causal mask np.tril keeps the lower triangle: 1 + 2 + 3 + 4 + 5 = 15. 10 forgets that each word sees itself."
+      },
+      {
+        "answer": 2,
+        "why": "A fill-mask share is a softmax over the whole vocabulary, so all shares add up to 100: 100 - (54 + 18 + 7 + 4) = 17 percent goes to other words. 46 leaves out everything but coffee; 28 leaves out only tea and the rest."
+      },
+      {
+        "answer": 0,
+        "why": "The sentence reads well, but it is false. GPT-style models learn which word is likely next, not which facts are true, so what they write must be checked."
+      },
+      {
+        "answer": 3,
+        "why": "Softmax of the two logits: e^2.3 / (e^-1.2 + e^2.3) = 0.971 for position 1, and id2label names position 1 POSITIVE. The score is the share, not the raw logit, and it says how sure the model is, not that it is right."
+      },
+      {
+        "answer": 2,
+        "why": "One review moves accuracy by 100 / 12 = 8.3 points, so a small test set is noisy: 11, then 6, then 12. The model and letter-piece counting both got 12 of 12, a tie on few reviews; never claim 100 percent."
+      }
+    ],
+    "dl-q15": [
+      {
+        "answer": 1,
+        "why": "Differences -0.1, 0.1, 0, 0.2; squares 0.01, 0.01, 0, 0.04; their mean is 0.06 / 4 = 0.015. 0.100 is the mean absolute difference; 0.060 forgets to divide by 4."
+      },
+      {
+        "answer": 2,
+        "why": "The error is squared, so dividing pixels by 16 divides it by 16 x 16 = 256: 6.4 / 256 = 0.025, the video's PCA number. 0.4 divides by 16 only. Compare errors only on the same scale."
+      },
+      {
+        "answer": 0,
+        "why": "D loss = -mean(log [0.8, 0.6]) - mean(log [0.7, 0.9]) = 0.37 + 0.23 = 0.60. G loss = -mean(log [0.3, 0.1]) = 1.75: the checker is winning, so the generator's loss is high."
+      },
+      {
+        "answer": 2,
+        "why": "Real digits differ a lot from each other; fakes that are nearly all alike (small mean pairwise distance) show mode collapse."
+      },
+      {
+        "answer": 1,
+        "why": "alpha_bar = 0.9 x 0.8 x 0.7 = 0.504 (np.cumprod of 1 - betas). x_3 = 0.71 x 2 + 0.70 x (-1) = 0.72. Using only the last beta (0.3) gives 1.13: the mistake of 15.3."
+      }
+    ],
+    "dl-q16": [
+      {
+        "answer": 1,
+        "why": "Report the median, 10 ms: one slow warm-up-like run (30) pulls the mean to 12.2. Throughput = 32 rows / 0.010 s = 3,200 rows per second. 100 forgets the 32 rows in the batch."
+      },
+      {
+        "answer": 2,
+        "why": "Inference is eval mode (dropout off, batch norm with running values) and no gradients (less memory). The other pairs belong to training or saving."
+      },
+      {
+        "answer": 3,
+        "why": "In Python True is also an int, so a check with isinstance alone lets it slip through; the lesson's check refuses bool and answers 400 with a clear message. A server should never crash on bad input."
+      },
+      {
+        "answer": 0,
+        "why": "scale = 1.53 / 255 = 0.006; zero point = round(-128 + 166.7) = 39; q = round(0.25 / 0.006) + 39 = 42 + 39 = 81. Back to floats: (81 - 39) x 0.006 = 0.252. 42 forgets the zero point."
+      },
+      {
+        "answer": 1,
+        "why": "2.68 / 0.68 = 3.9 (biases and file bookkeeping keep it from exactly 4), and accuracy fell by 0.2 points. Always measure accuracy before and after quantising."
+      }
+    ],
+    "dl-q17": [
+      {
+        "answer": 0,
+        "why": "Overall (48 + 24 + 12) / 100 = 84 percent; blight 12 / 20 = 60 percent. A good overall number can hide a weak rare class, so report per class."
+      },
+      {
+        "answer": 1,
+        "why": "0.91 is above the threshold, so the app names the class and how sure it is. It never suggests a treatment: every answer ends by sending the farmer to the local agriculture office."
+      },
+      {
+        "answer": 0,
+        "why": "Tokens good, battery, bad, screen: 2 - 1 - 2 + 1 = 0, so the first review is not above 0 (negative). good battery: 2 - 1 = 1, positive. The comma becomes a space and Good becomes good."
+      },
+      {
+        "answer": 2,
+        "why": "(5.5 - 3.4) / 5.5 = 38 percent and (5.5 - 1.4) / 5.5 = 75 percent. The video's demand and weather were simulated, and the model was given tomorrow's actual temperature instead of a forecast, so real-life error would be higher."
+      },
+      {
+        "answer": 3,
+        "why": "Subtract the max, exponentiate and divide: [0.67, 0.24, 0.09]. Cross-entropy is -log of the right class's share: -log 0.67 = 0.41. 2.41 is the loss if the right class were 2."
+      }
     ]
   }
 }

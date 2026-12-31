@@ -1,0 +1,594 @@
+{
+ "id": "dl-13-4",
+ "course": "dl",
+ "chapter": 13,
+ "n": 4,
+ "title": "The transformer block",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a transformer block in numpy (multi-head attention, add and layer norm, feed-forward, add and layer norm) and counts its weights: 3,152,384 for d 512, 8 heads, feed-forward 2048.",
+ "words": [
+  {
+   "te": "transformer దిమ్మ",
+   "en": "transformer block",
+   "meaning": "Attention, add and layer norm, feed-forward, add and layer norm; it keeps the shape (n, d), so blocks stack."
+  },
+  {
+   "te": "అవశేష కలయిక",
+   "en": "residual connection",
+   "meaning": "Adding a part's input to its output, x + part(x), as in ResNet (10.1), so nothing is lost and training stays easy."
+  },
+  {
+   "te": "పొర సాధారణీకరణ",
+   "en": "layer norm",
+   "meaning": "Normalising each word's own d numbers to mean 0 and variance 1, then gamma and beta; it does not use the other words."
+  },
+  {
+   "te": "ముందుకు పోయే భాగం",
+   "en": "feed-forward",
+   "meaning": "A two-layer network, ReLU(x @ W1 + b1) @ W2 + b2, used on every word separately with the same weights."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The block, part by part",
+   "text": "Transformer అనేది ఒకే రకమైన దిమ్మలు (blocks) ఒకదానిపై ఒకటి పేర్చినది. ఒక transformer దిమ్మ (transformer block) లో నాలుగు భాగాలు: multi-head attention (13.3) పదాలను కలుపుతుంది; కలపడం మరియు సాధారణీకరణ (add and layer norm); feed-forward ప్రతి పదాన్ని విడిగా మారుస్తుంది; మళ్లీ add and layer norm. లైన్ వారీగా: n = 5 పదాలు, d = 8. Feed-forward మధ్యలో f = 32 (సాధారణంగా 4 x d) కి పెరిగి మళ్లీ d కి తగ్గుతుంది. ముఖ్యమైనది: block లోకి (5, 8) వెళ్తే బయటకూ (5, 8) వస్తుంది, అందుకే blocks ను ఎన్నైనా పేర్చొచ్చు. అనువాద apps, Telugu voice typing, chat assistants అన్నీ ఇలాంటి blocks పేర్చినవే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n, d, f = 5, 8, 32                 # words, model size, feed-forward size",
+    "X = np.zeros((n, d))",
+    "print(\"input:\", X.shape)",
+    "print(\"after attention:\", (n, d))",
+    "print(\"after add and norm:\", (n, d))",
+    "print(\"inside feed-forward:\", (n, f))",
+    "print(\"after feed-forward:\", (n, d))",
+    "print(\"after add and norm:\", (n, d))",
+    "print(\"ratio f / d:\", f // d)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "input: (5, 8)",
+    "after attention: (5, 8)",
+    "after add and norm: (5, 8)",
+    "inside feed-forward: (5, 32)",
+    "after feed-forward: (5, 8)",
+    "after add and norm: (5, 8)",
+    "ratio f / d: 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n, d, f = 5, 8, 32                 # words, model size, feed-forward size",
+        "X = np.zeros((n, d))",
+        "print(\"input:\", X.shape)",
+        "print(\"after attention:\", (n, d))",
+        "print(\"after add and norm:\", (n, d))",
+        "print(\"inside feed-forward:\", (n, f))",
+        "print(\"after feed-forward:\", (n, d))",
+        "print(\"after add and norm:\", (n, d))",
+        "print(\"ratio f / d:\", f // d)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "input: (5, 8)",
+        "after attention: (5, 8)",
+        "after add and norm: (5, 8)",
+        "inside feed-forward: (5, 32)",
+        "after feed-forward: (5, 8)",
+        "after add and norm: (5, 8)",
+        "ratio f / d: 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Add, then layer norm",
+   "text": "Attention జవాబును పాత వెక్టర్ కు కలుపుతాం: s = x + a. ఇది 10.1 లోని దాటు దారి (skip connection), అవశేష కలయిక (residual): పాత సమాచారం పోదు, gradients సులభంగా వెనక్కి వెళ్తాయి. తర్వాత పొర సాధారణీకరణ (layer norm): ప్రతి పదం వరుసను దాని సొంత mean మరియు variance తో normalise చేస్తాం. 7.5 లోని batch norm ఒక feature ను batch మొత్తం మీద చేస్తుంది; layer norm ఒక పదం యొక్క d సంఖ్యల మీద, కాబట్టి ఒక్క పదం ఉన్నా పనిచేస్తుంది. లైన్ వారీగా: mean, var axis=1 తో, eps = 1e-5 (PyTorch లాగే) సున్నాతో భాగించకుండా. ఫలితం: mean 0, std దాదాపు 1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def layer_norm(Z, eps=1e-5):",
+    "    m = Z.mean(axis=1, keepdims=True)              # each word's mean",
+    "    v = Z.var(axis=1, keepdims=True)               # each word's variance",
+    "    return (Z - m) / np.sqrt(v + eps)",
+    "",
+    "x = np.array([[2.0, 0.0, 1.0, 3.0]])           # one word",
+    "a = np.array([[0.5, 1.0, -1.0, 0.5]])          # attention's answer for it",
+    "s = x + a                                      # add: the residual",
+    "y = layer_norm(s)",
+    "print(\"x + a:\", \" \".join(f\"{v:.2f}\" for v in s[0]))",
+    "print(\"normed:\", \" \".join(f\"{v:.3f}\" for v in y[0]))",
+    "print(\"mean\", f\"{y.mean():.3f}\", \"std\", f\"{y.std():.3f}\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "x + a: 2.50 1.00 0.00 3.50",
+    "normed: 0.557 -0.557 -1.300 1.300",
+    "mean 0.000 std 1.000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def layer_norm(Z, eps=1e-5):",
+        "    m = Z.mean(axis=1, keepdims=True)              # each word's mean",
+        "    v = Z.var(axis=1, keepdims=True)               # each word's variance",
+        "    return (Z - m) / np.sqrt(v + eps)",
+        "",
+        "x = np.array([[2.0, 0.0, 1.0, 3.0]])           # one word",
+        "a = np.array([[0.5, 1.0, -1.0, 0.5]])          # attention's answer for it",
+        "s = x + a                                      # add: the residual",
+        "y = layer_norm(s)",
+        "print(\"x + a:\", \" \".join(f\"{v:.2f}\" for v in s[0]))",
+        "print(\"normed:\", \" \".join(f\"{v:.3f}\" for v in y[0]))",
+        "print(\"mean\", f\"{y.mean():.3f}\", \"std\", f\"{y.std():.3f}\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "x + a: 2.50 1.00 0.00 3.50",
+        "normed: 0.557 -0.557 -1.300 1.300",
+        "mean 0.000 std 1.000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The feed-forward part, one word at a time",
+   "text": "ముందుకు పోయే భాగం (feed-forward) 3.2 లోని రెండు పొరల network: ReLU(x @ W1 + b1) @ W2 + b2. అవే W1, W2 ప్రతి పదానికీ వాడతాం. Attention పదాల మధ్య సమాచారం పంచుతుంది; feed-forward ప్రతి పదం తన దగ్గరున్న సమాచారాన్ని లోతుగా మారుస్తుంది. లైన్ వారీగా: rng = np.random.default_rng(0) తో ఉదాహరణ బరువులు, W1 (4, 8), W2 (8, 4). ffn(X) shape (3, 4). తర్వాత మూడవ పదాన్ని మాత్రమే మారుస్తాం: మొదటి రెండు వరుసలు మారవు ([False, False, True]). అంటే feed-forward లో పదాలు ఒకదాన్ని ఒకటి చూడవు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "d, f = 4, 8",
+    "W1, b1 = rng.normal(0, 0.5, (d, f)), np.zeros(f)",
+    "W2, b2 = rng.normal(0, 0.5, (f, d)), np.zeros(d)",
+    "",
+    "def ffn(X):",
+    "    return np.maximum(0, X @ W1 + b1) @ W2 + b2",
+    "",
+    "X = np.array([[1.0, 0.0, 2.0, -1.0], [0.0, 1.0, 1.0, 0.0], [2.0, 2.0, 0.0, 1.0]])",
+    "Y = ffn(X)",
+    "X2 = X.copy()",
+    "X2[2] = [-1.0, 0.0, 0.0, 3.0]                  # change only the third word",
+    "Y2 = ffn(X2)",
+    "print(\"shape:\", Y.shape)",
+    "print(\"rows changed:\", [bool(r) for r in np.abs(Y2 - Y).sum(axis=1) > 0])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "shape: (3, 4)",
+    "rows changed: [False, False, True]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "d, f = 4, 8",
+        "W1, b1 = rng.normal(0, 0.5, (d, f)), np.zeros(f)",
+        "W2, b2 = rng.normal(0, 0.5, (f, d)), np.zeros(d)",
+        "",
+        "def ffn(X):",
+        "    return np.maximum(0, X @ W1 + b1) @ W2 + b2",
+        "",
+        "X = np.array([[1.0, 0.0, 2.0, -1.0], [0.0, 1.0, 1.0, 0.0], [2.0, 2.0, 0.0, 1.0]])",
+        "Y = ffn(X)",
+        "X2 = X.copy()",
+        "X2[2] = [-1.0, 0.0, 0.0, 3.0]                  # change only the third word",
+        "Y2 = ffn(X2)",
+        "print(\"shape:\", Y.shape)",
+        "print(\"rows changed:\", [bool(r) for r in np.abs(Y2 - Y).sum(axis=1) > 0])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shape: (3, 4)",
+        "rows changed: [False, False, True]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "One whole block in numpy",
+   "text": "ఇప్పుడు నాలుగు భాగాలు కలిపి ఒక block. PyTorch మొదట్లో (default) వాడే క్రమం: x1 = layer_norm(X + attention(X)), out = layer_norm(x1 + ffn(x1)). లైన్ వారీగా: mha() 13.3 లోని multi-head attention (Wq, Wk, Wv, Wo, h = 2). ffn() పై step లోనిదే. gamma = 1, beta = 0 (మొదలులో PyTorch విలువలు) కాబట్టి layer_norm లో వాటిని వదిలేశాం. బరువులన్నీ seeded rng నుంచి ఉదాహరణ సంఖ్యలు. ఫలితం: shape (3, 4) లోపలికి, (3, 4) బయటకు, ప్రతి వరుస mean 0, std దాదాపు 1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "n, d, h, f = 3, 4, 2, 8",
+    "Wq, Wk, Wv, Wo = (rng.normal(0, 0.5, (d, d)) for _ in range(4))",
+    "W1, W2 = rng.normal(0, 0.5, (d, f)), rng.normal(0, 0.5, (f, d))",
+    "ln = lambda Z: (Z - Z.mean(1, keepdims=True)) / np.sqrt(Z.var(1, keepdims=True) + 1e-5)",
+    "split = lambda M: M.reshape(n, h, d // h).transpose(1, 0, 2)",
+    "",
+    "def mha(X):",
+    "    Q, K, V = split(X @ Wq), split(X @ Wk), split(X @ Wv)",
+    "    S = Q @ K.transpose(0, 2, 1) / np.sqrt(d // h)",
+    "    W = np.exp(S - S.max(2, keepdims=True))",
+    "    W = W / W.sum(2, keepdims=True)",
+    "    return (W @ V).transpose(1, 0, 2).reshape(n, d) @ Wo",
+    "",
+    "def block(X):",
+    "    x1 = ln(X + mha(X))                         # attention, add and norm",
+    "    return ln(x1 + np.maximum(0, x1 @ W1) @ W2)  # feed-forward, add and norm",
+    "",
+    "X = np.array([[1.0, 0.0, 2.0, -1.0], [0.0, 1.0, 1.0, 0.0], [2.0, 2.0, 0.0, 1.0]])",
+    "out = block(X)",
+    "print(\"shape:\", X.shape, \"to\", out.shape)",
+    "print(\"first word:\", \" \".join(f\"{v:.3f}\" for v in out[0]))",
+    "print(\"row means:\", \" \".join(f\"{round(v, 3) + 0.0:.3f}\" for v in out.mean(axis=1)))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "shape: (3, 4) to (3, 4)",
+    "first word: 0.111 -0.736 1.587 -0.963",
+    "row means: 0.000 0.000 0.000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "n, d, h, f = 3, 4, 2, 8",
+        "Wq, Wk, Wv, Wo = (rng.normal(0, 0.5, (d, d)) for _ in range(4))",
+        "W1, W2 = rng.normal(0, 0.5, (d, f)), rng.normal(0, 0.5, (f, d))",
+        "ln = lambda Z: (Z - Z.mean(1, keepdims=True)) / np.sqrt(Z.var(1, keepdims=True) + 1e-5)",
+        "split = lambda M: M.reshape(n, h, d // h).transpose(1, 0, 2)",
+        "",
+        "def mha(X):",
+        "    Q, K, V = split(X @ Wq), split(X @ Wk), split(X @ Wv)",
+        "    S = Q @ K.transpose(0, 2, 1) / np.sqrt(d // h)",
+        "    W = np.exp(S - S.max(2, keepdims=True))",
+        "    W = W / W.sum(2, keepdims=True)",
+        "    return (W @ V).transpose(1, 0, 2).reshape(n, d) @ Wo",
+        "",
+        "def block(X):",
+        "    x1 = ln(X + mha(X))                         # attention, add and norm",
+        "    return ln(x1 + np.maximum(0, x1 @ W1) @ W2)  # feed-forward, add and norm",
+        "",
+        "X = np.array([[1.0, 0.0, 2.0, -1.0], [0.0, 1.0, 1.0, 0.0], [2.0, 2.0, 0.0, 1.0]])",
+        "out = block(X)",
+        "print(\"shape:\", X.shape, \"to\", out.shape)",
+        "print(\"first word:\", \" \".join(f\"{v:.3f}\" for v in out[0]))",
+        "print(\"row means:\", \" \".join(f\"{round(v, 3) + 0.0:.3f}\" for v in out.mean(axis=1)))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shape: (3, 4) to (3, 4)",
+        "first word: 0.111 -0.736 1.587 -0.963",
+        "row means: 0.000 0.000 0.000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Where are the 3,152,384 weights?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. వీడియోలోని block: d = 512, 8 heads, feed-forward 2048. Code ప్రతి భాగం బరువులను లెక్కపెడుతుంది: attention 4 x (d x d + d), feed-forward రెండు పొరలు, రెండు layer norms ప్రతిదానికీ gamma, beta. ఏ భాగంలో ఎక్కువ బరువులు ఉన్నాయో సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "d, h, f = 512, 8, 2048",
+    "attention = 4 * (d * d + d)",
+    "feed_forward = d * f + f + f * d + d",
+    "norms = 2 * (d + d)                            # gamma and beta, twice",
+    "total = attention + feed_forward + norms",
+    "print(\"attention:\", attention)",
+    "print(\"feed-forward:\", feed_forward)",
+    "print(\"layer norms:\", norms)",
+    "print(\"total:\", total)",
+    "print(\"feed-forward share:\", round(100 * feed_forward / total, 1), \"percent\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "attention: 1050624",
+    "feed-forward: 2099712",
+    "layer norms: 2048",
+    "total: 3152384",
+    "feed-forward share: 66.6 percent"
+   ],
+   "guess": {
+    "question": "Which part of the block holds the most weights?",
+    "options": [
+     "Multi-head attention",
+     "The two layer norms",
+     "The feed-forward part",
+     "They are about equal"
+    ],
+    "answer": 2,
+    "explain": "The feed-forward part has 512 x 2048 + 2048 + 2048 x 512 + 512 = 2,099,712 weights, two thirds of the block's 3,152,384. Attention has 1,050,624 and the two layer norms only 2,048."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d, h, f = 512, 8, 2048",
+        "attention = 4 * (d * d + d)",
+        "feed_forward = d * f + f + f * d + d",
+        "norms = 2 * (d + d)                            # gamma and beta, twice",
+        "total = attention + feed_forward + norms",
+        "print(\"attention:\", attention)",
+        "print(\"feed-forward:\", feed_forward)",
+        "print(\"layer norms:\", norms)",
+        "print(\"total:\", total)",
+        "print(\"feed-forward share:\", round(100 * feed_forward / total, 1), \"percent\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d, h, f = 512, 8, 2048",
+        "attention = 4 * (d * d + d)",
+        "feed_forward = d * f + f + f * d + d",
+        "norms = 2 * (d + d)                            # gamma and beta, twice",
+        "total = attention + feed_forward + norms",
+        "print(\"attention:\", attention)",
+        "print(\"feed-forward:\", feed_forward)",
+        "print(\"layer norms:\", norms)",
+        "print(\"total:\", total)",
+        "print(\"feed-forward share:\", round(100 * feed_forward / total, 1), \"percent\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "attention: 1050624",
+        "feed-forward: 2099712",
+        "layer norms: 2048",
+        "total: 3152384",
+        "feed-forward share: 66.6 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: norm over the wrong axis",
+   "text": "చాలామంది చేసే తప్పు: layer norm లో axis=0 వాడటం. అది 7.5 లోని batch norm లాగా ఒక్కో సంఖ్యను అన్ని పదాల మీద normalise చేస్తుంది: ప్రతి పదం వరుస mean 0 కాదు (0.194, -0.183, -0.012), ఒక పదం జవాబు మిగతా పదాల మీద ఆధారపడుతుంది. Meena ఒకే పదం వాక్యం ఇస్తే అన్ని సంఖ్యలు 0 అవుతాయి. సరిదిద్దడం: axis=1, keepdims=True: ప్రతి పదం తన d సంఖ్యల మీదే. ఎప్పుడూ ప్రతి వరుస mean 0 ఉందో చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "S = np.array([[3.0, 1.0, 0.0, 4.0], [1.0, 1.0, 2.0, 0.0], [0.0, 2.0, 1.0, 1.0]])",
+    "wrong = (S - S.mean(axis=0)) / np.sqrt(S.var(axis=0) + 1e-5)",
+    "right = (S - S.mean(axis=1, keepdims=True)) / np.sqrt(S.var(axis=1, keepdims=True) + 1e-5)",
+    "print(\"wrong row means:\", \" \".join(f\"{v:.3f}\" for v in wrong.mean(axis=1)))",
+    "print(\"right row means:\", \" \".join(f\"{v:.3f}\" for v in right.mean(axis=1)))",
+    "one = S[:1]                                    # a sentence of one word",
+    "print(\"one word, wrong axis:\", (one - one.mean(axis=0)).tolist())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "wrong row means: 0.194 -0.183 -0.012",
+    "right row means: 0.000 0.000 0.000",
+    "one word, wrong axis: [[0.0, 0.0, 0.0, 0.0]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "S = np.array([[3.0, 1.0, 0.0, 4.0], [1.0, 1.0, 2.0, 0.0], [0.0, 2.0, 1.0, 1.0]])",
+        "wrong = (S - S.mean(axis=0)) / np.sqrt(S.var(axis=0) + 1e-5)",
+        "right = (S - S.mean(axis=1, keepdims=True)) / np.sqrt(S.var(axis=1, keepdims=True) + 1e-5)",
+        "print(\"wrong row means:\", \" \".join(f\"{v:.3f}\" for v in wrong.mean(axis=1)))",
+        "print(\"right row means:\", \" \".join(f\"{v:.3f}\" for v in right.mean(axis=1)))",
+        "one = S[:1]                                    # a sentence of one word",
+        "print(\"one word, wrong axis:\", (one - one.mean(axis=0)).tolist())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong row means: 0.194 -0.183 -0.012",
+        "right row means: 0.000 0.000 0.000",
+        "one word, wrong axis: [[0.0, 0.0, 0.0, 0.0]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The transformer block",
+   "text": "ఇదే transformer దిమ్మ (transformer block): attention, add and layer norm, feed-forward, add and layer norm. వీడియోలో PyTorch run లో ఒక block (d = 512, 8 heads, feed-forward 2048) కి 3,152,384 బరువులు. కింద PyTorch లో nn.TransformerEncoderLayer తో అదే లెక్క, భాగాలవారీగా: 1,050,624 + 2,099,712 + 2,048. ఇవి comments: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. చిన్న block (4, 2 heads, 8) కి (1, 5, 4) ఇస్తే (1, 5, 4) వస్తుంది. BERT లాంటి models ఇలాంటి 12 blocks పేర్చినవి (14.1).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def block_weights(d, h, f):",
+    "    assert d % h == 0",
+    "    return 4 * (d * d + d) + (d * f + f + f * d + d) + 4 * d",
+    "",
+    "print(\"one block:\", block_weights(512, 8, 2048))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# block = nn.TransformerEncoderLayer(d_model=512, nhead=8, dim_feedforward=2048)",
+    "# count = lambda m: sum(p.numel() for p in m.parameters())",
+    "# print(count(block))                                 # 3152384",
+    "# print(count(block.self_attn))                       # 1050624",
+    "# print(count(block.linear1) + count(block.linear2))  # 2099712",
+    "# print(count(block.norm1) + count(block.norm2))      # 2048",
+    "# small = nn.TransformerEncoderLayer(4, 2, 8, dropout=0.0, batch_first=True)",
+    "# x = torch.randn(1, 5, 4)                            # (batch, words, d)",
+    "# print(small(x).shape)                               # torch.Size([1, 5, 4])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "one block: 3152384"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def block_weights(d, h, f):",
+        "    assert d % h == 0",
+        "    return 4 * (d * d + d) + (d * f + f + f * d + d) + 4 * d",
+        "",
+        "print(\"one block:\", block_weights(512, 8, 2048))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# block = nn.TransformerEncoderLayer(d_model=512, nhead=8, dim_feedforward=2048)",
+        "# count = lambda m: sum(p.numel() for p in m.parameters())",
+        "# print(count(block))                                 # 3152384",
+        "# print(count(block.self_attn))                       # 1050624",
+        "# print(count(block.linear1) + count(block.linear2))  # 2099712",
+        "# print(count(block.norm1) + count(block.norm2))      # 2048",
+        "# small = nn.TransformerEncoderLayer(4, 2, 8, dropout=0.0, batch_first=True)",
+        "# x = torch.randn(1, 5, 4)                            # (batch, words, d)",
+        "# print(small(x).shape)                               # torch.Size([1, 5, 4])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one block: 3152384"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A transformer block: x1 = layer_norm(X + attention(X)), then out = layer_norm(x1 + feed_forward(x1)); the shape (n, d) stays the same.",
+  "Layer norm works on each word's row (axis=1): subtract its mean, divide by the square root of its variance plus 1e-5, then gamma and beta.",
+  "The feed-forward part is ReLU(x @ W1 + b1) @ W2 + b2 on every word separately; f is usually 4 x d.",
+  "Weights: attention 4 x (d x d + d), feed-forward d x f + f + f x d + d, two layer norms 4 x d.",
+  "The video's block (d 512, 8 heads, feed-forward 2048) has 3,152,384 weights: 1,050,624 + 2,099,712 + 2,048."
+ ],
+ "recap": [
+  "Attention mixes the words; feed-forward thinks about each word; add and norm keep the old information and steady numbers.",
+  "The feed-forward part holds about two thirds of a block's weights.",
+  "In PyTorch: nn.TransformerEncoderLayer(512, 8, 2048) has 3,152,384 parameters; try it in Google Colab."
+ ]
+}

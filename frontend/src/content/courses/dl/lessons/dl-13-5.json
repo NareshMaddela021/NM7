@@ -1,0 +1,618 @@
+{
+ "id": "dl-13-5",
+ "course": "dl",
+ "chapter": 13,
+ "n": 5,
+ "title": "Positional encoding",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees that attention alone ignores word order, builds sine and cosine positional encodings in numpy, adds them to word vectors and checks that order now changes the result.",
+ "words": [
+  {
+   "te": "స్థాన సంకేతం",
+   "en": "positional encoding",
+   "meaning": "A vector for each position in a sentence, added to the word vectors so attention can tell word order."
+  },
+  {
+   "te": "పదాల క్రమం",
+   "en": "word order",
+   "meaning": "Which word comes first: Ravi called Asha and Asha called Ravi have the same words in a different order."
+  },
+  {
+   "te": "sine మరియు cosine codes",
+   "en": "sinusoidal positions",
+   "meaning": "Position pos, pair i: sin and cos of pos / 10000 ** (2i / d); fast-changing pairs first, slow ones last."
+  },
+  {
+   "te": "నేర్చుకునే స్థానాలు",
+   "en": "learned positions",
+   "meaning": "A table of position vectors trained like word embeddings, as in BERT and GPT."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Attention does not see order",
+   "text": "Ravi called Asha మరియు Asha called Ravi: పదాలు అవే, అర్థం వేరు. కానీ 13.2 లోని attention కి పదాల క్రమం (order) తెలియదు. లైన్ వారీగా: X లో మూడు పదాలు. X[::-1] అదే పదాలు తిరగబడిన క్రమంలో. attention() రెండింటికీ కొత్త vectors ఇస్తుంది: అవే వరుసలు, తిరగబడిన క్రమంలో మాత్రమే. వాటి సగటు (mean, 12.2 లాగా) రెండు వాక్యాలకూ ఒకటే: same: True. అంటే model కి రెండు వాక్యాలూ ఒకటే. RNN (11.2) పదాలను వరుసగా చదువుతుంది కాబట్టి క్రమం దానికి సహజంగా తెలుసు; attention ఒకేసారి అన్నీ చూస్తుంది, క్రమం చెప్పాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def attention(X):                         # 13.2, Q = K = V = X",
+    "    S = X @ X.T / np.sqrt(X.shape[1])",
+    "    W = np.exp(S - S.max(axis=1, keepdims=True))",
+    "    return (W / W.sum(axis=1, keepdims=True)) @ X",
+    "",
+    "X = np.array([[2.0, 0.0, 1.0, 0.0],      # Ravi",
+    "              [0.0, 1.0, 0.0, 1.0],      # called",
+    "              [1.0, 0.0, 2.0, 1.0]])     # Asha",
+    "a = attention(X).mean(axis=0)              # Ravi called Asha",
+    "b = attention(X[::-1]).mean(axis=0)        # Asha called Ravi",
+    "print(\"in order:\", \" \".join(f\"{v:.3f}\" for v in a))",
+    "print(\"reversed:\", \" \".join(f\"{v:.3f}\" for v in b))",
+    "print(\"same:\", bool(np.allclose(a, b)))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "in order: 1.140 0.204 1.248 0.656",
+    "reversed: 1.140 0.204 1.248 0.656",
+    "same: True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def attention(X):                         # 13.2, Q = K = V = X",
+        "    S = X @ X.T / np.sqrt(X.shape[1])",
+        "    W = np.exp(S - S.max(axis=1, keepdims=True))",
+        "    return (W / W.sum(axis=1, keepdims=True)) @ X",
+        "",
+        "X = np.array([[2.0, 0.0, 1.0, 0.0],      # Ravi",
+        "              [0.0, 1.0, 0.0, 1.0],      # called",
+        "              [1.0, 0.0, 2.0, 1.0]])     # Asha",
+        "a = attention(X).mean(axis=0)              # Ravi called Asha",
+        "b = attention(X[::-1]).mean(axis=0)        # Asha called Ravi",
+        "print(\"in order:\", \" \".join(f\"{v:.3f}\" for v in a))",
+        "print(\"reversed:\", \" \".join(f\"{v:.3f}\" for v in b))",
+        "print(\"same:\", bool(np.allclose(a, b)))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "in order: 1.140 0.204 1.248 0.656",
+        "reversed: 1.140 0.204 1.248 0.656",
+        "same: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why not just add the position number?",
+   "text": "సులభమైన ఆలోచన: ప్రతి పదానికి దాని స్థానం సంఖ్య 0, 1, 2, ... కలపడం. లైన్ వారీగా: పద vectors లో సంఖ్యలు దాదాపు -2 నుంచి 2. 500 పదాల review లో చివరి పదానికి 499 కలిపితే పదం అర్థం పూర్తిగా మునిగిపోతుంది. పరిష్కారంగా స్థానం / పొడవు (pos / n) వాడితే, 0.5 అంటే 4 పదాల వాక్యంలో 2 వ స్థానం, 10 పదాల వాక్యంలో 5 వ స్థానం: ఒకే సంఖ్య, వేరే స్థానం. మనకు కావాలి: (1) ఎప్పుడూ చిన్న సంఖ్యలు, (2) ఒక స్థానానికి ఎప్పుడూ ఒకే code, (3) దగ్గరి స్థానాలకు దగ్గరి codes.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "word = np.array([1.5, -0.5, 2.0, 0.5])     # a word's numbers are small",
+    "print(\"word + position 499:\", \" \".join(f\"{v:g}\" for v in word + 499))",
+    "for n in (4, 10):",
+    "    pos = np.arange(n)",
+    "    print(\"length\", n, \"pos / n:\", \" \".join(f\"{v:.2f}\" for v in pos / n))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "word + position 499: 500.5 498.5 501 499.5",
+    "length 4 pos / n: 0.00 0.25 0.50 0.75",
+    "length 10 pos / n: 0.00 0.10 0.20 0.30 0.40 0.50 0.60 0.70 0.80 0.90"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "word = np.array([1.5, -0.5, 2.0, 0.5])     # a word's numbers are small",
+        "print(\"word + position 499:\", \" \".join(f\"{v:g}\" for v in word + 499))",
+        "for n in (4, 10):",
+        "    pos = np.arange(n)",
+        "    print(\"length\", n, \"pos / n:\", \" \".join(f\"{v:.2f}\" for v in pos / n))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "word + position 499: 500.5 498.5 501 499.5",
+        "length 4 pos / n: 0.00 0.25 0.50 0.75",
+        "length 10 pos / n: 0.00 0.10 0.20 0.30 0.40 0.50 0.60 0.70 0.80 0.90"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Sine and cosine positions",
+   "text": "Transformer పేపర్ లోని పరిష్కారం: స్థాన సంకేతం (positional encoding), sine మరియు cosine తో. స్థానం pos, జత i (columns 2i, 2i + 1) కి కోణం pos / 10000^(2i / d). సరి column లో sin, బేసి column లో cos. లైన్ వారీగా: pos shape (n, 1), rate ఒక్కో జతకు ఒకటి: [1, 0.01] (d = 4). pos * rate (n, 2) కోణాలు. P[:, 0::2] సరి columns, P[:, 1::2] బేసి columns. గడియారం ముళ్లు లాగా: మొదటి జత సెకండ్ల ముల్లు (వేగంగా మారుతుంది), చివరి జత గంటల ముల్లు (నెమ్మదిగా). విలువలన్నీ -1 నుంచి 1 మధ్య, ఒక స్థానానికి ఎప్పుడూ ఒకే code.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def positions(n, d):",
+    "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+    "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+    "    P = np.zeros((n, d))",
+    "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+    "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+    "    return P",
+    "",
+    "P = positions(6, 4)",
+    "print(\"rates:\", \" \".join(f\"{r:g}\" for r in 1 / 10000 ** (np.arange(0, 4, 2) / 4)))",
+    "for p, row in enumerate(P):",
+    "    print(\"position\", p, \" \".join(f\"{v:.3f}\" for v in row))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "rates: 1 0.01",
+    "position 0 0.000 1.000 0.000 1.000",
+    "position 1 0.841 0.540 0.010 1.000",
+    "position 2 0.909 -0.416 0.020 1.000",
+    "position 3 0.141 -0.990 0.030 1.000",
+    "position 4 -0.757 -0.654 0.040 0.999",
+    "position 5 -0.959 0.284 0.050 0.999"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def positions(n, d):",
+        "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+        "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+        "    P = np.zeros((n, d))",
+        "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+        "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+        "    return P",
+        "",
+        "P = positions(6, 4)",
+        "print(\"rates:\", \" \".join(f\"{r:g}\" for r in 1 / 10000 ** (np.arange(0, 4, 2) / 4)))",
+        "for p, row in enumerate(P):",
+        "    print(\"position\", p, \" \".join(f\"{v:.3f}\" for v in row))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rates: 1 0.01",
+        "position 0 0.000 1.000 0.000 1.000",
+        "position 1 0.841 0.540 0.010 1.000",
+        "position 2 0.909 -0.416 0.020 1.000",
+        "position 3 0.141 -0.990 0.030 1.000",
+        "position 4 -0.757 -0.654 0.040 0.999",
+        "position 5 -0.959 0.284 0.050 0.999"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Add the positions: now order matters",
+   "text": "ఈ codes ను పద vectors కు కలుపుతాం (concatenate కాదు, కలపడం): X + P. Shape మారదు (n, d). లైన్ వారీగా: forward అంటే Ravi called Asha పదాలకు 0, 1, 2 స్థానాలు. backward లో X[::-1] కి అవే 0, 1, 2 స్థానాలు కలుపుతాం: ఇప్పుడు Asha కి స్థానం 0. Attention తర్వాత సగట్లు వేరు: same: False. అంటే model ఇప్పుడు రెండు వాక్యాలను వేరుగా చూస్తుంది. భారతదేశంలో Telugu-English అనువాద apps లో, Telugu voice assistants లో, review sorting లో, ఎవరు ఎవరికి call చేశారు, not ఏ పదం ముందు ఉంది అనేది అర్థానికి ముఖ్యం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def attention(X):                         # 13.2, Q = K = V = X",
+    "    S = X @ X.T / np.sqrt(X.shape[1])",
+    "    W = np.exp(S - S.max(axis=1, keepdims=True))",
+    "    return (W / W.sum(axis=1, keepdims=True)) @ X",
+    "",
+    "def positions(n, d):",
+    "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+    "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+    "    P = np.zeros((n, d))",
+    "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+    "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+    "    return P",
+    "",
+    "X = np.array([[2.0, 0.0, 1.0, 0.0],      # Ravi",
+    "              [0.0, 1.0, 0.0, 1.0],      # called",
+    "              [1.0, 0.0, 2.0, 1.0]])     # Asha",
+    "P = positions(3, 4)",
+    "a = attention(X + P).mean(axis=0)          # Ravi called Asha",
+    "b = attention(X[::-1] + P).mean(axis=0)    # Asha called Ravi",
+    "print(\"in order:\", \" \".join(f\"{v:.3f}\" for v in a))",
+    "print(\"reversed:\", \" \".join(f\"{v:.3f}\" for v in b))",
+    "print(\"same:\", bool(np.allclose(a, b)))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "in order: 1.661 0.407 1.276 1.767",
+    "reversed: 1.663 0.604 1.193 1.634",
+    "same: False"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def attention(X):                         # 13.2, Q = K = V = X",
+        "    S = X @ X.T / np.sqrt(X.shape[1])",
+        "    W = np.exp(S - S.max(axis=1, keepdims=True))",
+        "    return (W / W.sum(axis=1, keepdims=True)) @ X",
+        "",
+        "def positions(n, d):",
+        "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+        "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+        "    P = np.zeros((n, d))",
+        "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+        "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+        "    return P",
+        "",
+        "X = np.array([[2.0, 0.0, 1.0, 0.0],      # Ravi",
+        "              [0.0, 1.0, 0.0, 1.0],      # called",
+        "              [1.0, 0.0, 2.0, 1.0]])     # Asha",
+        "P = positions(3, 4)",
+        "a = attention(X + P).mean(axis=0)          # Ravi called Asha",
+        "b = attention(X[::-1] + P).mean(axis=0)    # Asha called Ravi",
+        "print(\"in order:\", \" \".join(f\"{v:.3f}\" for v in a))",
+        "print(\"reversed:\", \" \".join(f\"{v:.3f}\" for v in b))",
+        "print(\"same:\", bool(np.allclose(a, b)))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "in order: 1.661 0.407 1.276 1.767",
+        "reversed: 1.663 0.604 1.193 1.634",
+        "same: False"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which position looks most like position 2?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఈ code d = 16 తో 6 స్థానాల codes తీసుకుని, స్థానం 2 code కి ప్రతి స్థానం code తో dot product చూపుతుంది. చివరి వరుస: స్థానాలు 0 మరియు 1 మధ్య, 3 మరియు 4 మధ్య dot products. Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def positions(n, d):",
+    "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+    "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+    "    P = np.zeros((n, d))",
+    "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+    "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+    "    return P",
+    "",
+    "P = positions(6, 16)",
+    "for p in range(6):",
+    "    print(\"2 with\", p, f\"{P[2] @ P[p]:.3f}\")",
+    "print(\"0 with 1:\", f\"{P[0] @ P[1]:.3f}\", \"3 with 4:\", f\"{P[3] @ P[4]:.3f}\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "2 with 0 6.368",
+    "2 with 1 7.485",
+    "2 with 2 8.000",
+    "2 with 3 7.485",
+    "2 with 4 6.368",
+    "2 with 5 5.543",
+    "0 with 1: 7.485 3 with 4: 7.485"
+   ],
+   "guess": {
+    "question": "Which positions give position 2 the biggest dot products?",
+    "options": [
+     "Position 0 and the far ones",
+     "Position 2 itself, then its neighbours 1 and 3",
+     "All positions the same",
+     "Position 5, the last one"
+    ],
+    "answer": 1,
+    "explain": "A code's dot product with itself is d / 2 = 8 (each sin and cos pair adds sin squared plus cos squared = 1). Neighbours are close behind and far positions are lower. The dot product depends only on the distance: 0 with 1 equals 3 with 4."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def positions(n, d):",
+        "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+        "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+        "    P = np.zeros((n, d))",
+        "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+        "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+        "    return P",
+        "",
+        "P = positions(6, 16)",
+        "for p in range(6):",
+        "    print(\"2 with\", p, f\"{P[2] @ P[p]:.3f}\")",
+        "print(\"0 with 1:\", f\"{P[0] @ P[1]:.3f}\", \"3 with 4:\", f\"{P[3] @ P[4]:.3f}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def positions(n, d):",
+        "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+        "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+        "    P = np.zeros((n, d))",
+        "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+        "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+        "    return P",
+        "",
+        "P = positions(6, 16)",
+        "for p in range(6):",
+        "    print(\"2 with\", p, f\"{P[2] @ P[p]:.3f}\")",
+        "print(\"0 with 1:\", f\"{P[0] @ P[1]:.3f}\", \"3 with 4:\", f\"{P[3] @ P[4]:.3f}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 with 0 6.368",
+        "2 with 1 7.485",
+        "2 with 2 8.000",
+        "2 with 3 7.485",
+        "2 with 4 6.368",
+        "2 with 5 5.543",
+        "0 with 1: 7.485 3 with 4: 7.485"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: sine only, column index",
+   "text": "చాలామంది చేసే తప్పు: ప్రతి column j కి np.sin(pos / 10000 ** (j / d)) వాడటం: cos లేదు, జత సంఖ్య 2i బదులు column j. Kiran ఇలా రాశాడు. ఫలితం: స్థానం 0 code అంతా సున్నాలు (sin 0 = 0), కాబట్టి మొదటి పదానికి స్థాన సమాచారం అసలు రాదు; rates కూడా తప్పు. సరైనదిలో స్థానం 0 code [0, 1, 0, 1]. సరిదిద్దడం: సరి columns కు sin, బేసి columns కు cos, ఒక జతలో రెండు columns కి ఒకే rate. పేపర్ సూత్రంతో ఒక వరుస చేతితో పోల్చి చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def positions(n, d):",
+    "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+    "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+    "    P = np.zeros((n, d))",
+    "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+    "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+    "    return P",
+    "",
+    "d, pos = 4, np.arange(3).reshape(-1, 1)",
+    "wrong = np.sin(pos / 10000 ** (np.arange(d) / d))   # sine only, column index",
+    "right = positions(3, d)",
+    "print(\"wrong position 0:\", wrong[0].tolist())",
+    "print(\"right position 0:\", right[0].tolist())",
+    "print(\"wrong position 1:\", \" \".join(f\"{v:.3f}\" for v in wrong[1]))",
+    "print(\"right position 1:\", \" \".join(f\"{v:.3f}\" for v in right[1]))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "wrong position 0: [0.0, 0.0, 0.0, 0.0]",
+    "right position 0: [0.0, 1.0, 0.0, 1.0]",
+    "wrong position 1: 0.841 0.100 0.010 0.001",
+    "right position 1: 0.841 0.540 0.010 1.000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def positions(n, d):",
+        "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+        "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+        "    P = np.zeros((n, d))",
+        "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+        "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+        "    return P",
+        "",
+        "d, pos = 4, np.arange(3).reshape(-1, 1)",
+        "wrong = np.sin(pos / 10000 ** (np.arange(d) / d))   # sine only, column index",
+        "right = positions(3, d)",
+        "print(\"wrong position 0:\", wrong[0].tolist())",
+        "print(\"right position 0:\", right[0].tolist())",
+        "print(\"wrong position 1:\", \" \".join(f\"{v:.3f}\" for v in wrong[1]))",
+        "print(\"right position 1:\", \" \".join(f\"{v:.3f}\" for v in right[1]))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong position 0: [0.0, 0.0, 0.0, 0.0]",
+        "right position 0: [0.0, 1.0, 0.0, 1.0]",
+        "wrong position 1: 0.841 0.100 0.010 0.001",
+        "right position 1: 0.841 0.540 0.010 1.000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Positional encoding",
+   "text": "ఇదే స్థాన సంకేతం (positional encoding): ప్రతి స్థానానికి sine, cosine తో ఒక స్థిరమైన code, attention కి ముందు పద vectors కు కలుపుతాం. నేర్చుకోవలసిన బరువులు లేవు, ఎంత పొడవైన వాక్యానికైనా పనిచేస్తుంది. BERT, GPT లాంటి models (14.1) బదులుగా నేర్చుకునే స్థానాల పట్టిక (learned positions) వాడతాయి: nn.Embedding(512, 768), embedding table (12.2) లాగే. కింద PyTorch లో రెండూ, comments గా: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. pe[1] numpy positions(6, 4)[1] కి సమానం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def positions(n, d):",
+    "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+    "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+    "    P = np.zeros((n, d))",
+    "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+    "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+    "    return P",
+    "",
+    "print(\"position 1:\", \" \".join(f\"{v:.4f}\" for v in positions(6, 4)[1]))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import math",
+    "# import torch",
+    "# n, d = 6, 4",
+    "# pos = torch.arange(n).unsqueeze(1)                     # (6, 1)",
+    "# rate = torch.exp(torch.arange(0, d, 2) * (-math.log(10000.0) / d))",
+    "# pe = torch.zeros(n, d)",
+    "# pe[:, 0::2] = torch.sin(pos * rate)",
+    "# pe[:, 1::2] = torch.cos(pos * rate)",
+    "# print(pe[1])                                           # tensor([0.8415, 0.5403, 0.0100, 0.9999])",
+    "# learned = torch.nn.Embedding(512, 768)                 # BERT-style learned positions",
+    "# print(learned.weight.shape)                            # torch.Size([512, 768])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "position 1: 0.8415 0.5403 0.0100 1.0000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def positions(n, d):",
+        "    pos = np.arange(n).reshape(-1, 1)          # (n, 1)",
+        "    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)",
+        "    P = np.zeros((n, d))",
+        "    P[:, 0::2] = np.sin(pos * rate)            # even columns",
+        "    P[:, 1::2] = np.cos(pos * rate)            # odd columns",
+        "    return P",
+        "",
+        "print(\"position 1:\", \" \".join(f\"{v:.4f}\" for v in positions(6, 4)[1]))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import math",
+        "# import torch",
+        "# n, d = 6, 4",
+        "# pos = torch.arange(n).unsqueeze(1)                     # (6, 1)",
+        "# rate = torch.exp(torch.arange(0, d, 2) * (-math.log(10000.0) / d))",
+        "# pe = torch.zeros(n, d)",
+        "# pe[:, 0::2] = torch.sin(pos * rate)",
+        "# pe[:, 1::2] = torch.cos(pos * rate)",
+        "# print(pe[1])                                           # tensor([0.8415, 0.5403, 0.0100, 0.9999])",
+        "# learned = torch.nn.Embedding(512, 768)                 # BERT-style learned positions",
+        "# print(learned.weight.shape)                            # torch.Size([512, 768])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "position 1: 0.8415 0.5403 0.0100 1.0000"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Attention alone ignores order: reversing the words only reverses the output rows, so a pooled sentence vector does not change.",
+  "Positional encoding gives each position a fixed vector: column 2i = sin(pos / 10000 ** (2i / d)), column 2i + 1 = cos of the same angle.",
+  "Add it to the word vectors before attention: X + P keeps the shape (n, d).",
+  "Values stay between -1 and 1, each position has the same code in every sentence, and nearby positions have similar codes.",
+  "BERT and GPT style models learn their position table instead, like a word embedding table."
+ ],
+ "recap": [
+  "Without positions, Ravi called Asha and Asha called Ravi look the same to attention.",
+  "Sine and cosine positions: one fast and one slow clock hand per pair of columns, added to each word.",
+  "In PyTorch the table is built with torch.sin and torch.cos, or learned with nn.Embedding; try it in Google Colab."
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-13-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Block: x1 = LN(X + MHA(X)); out = LN(x1 + FFN(x1)). Input and output are both (n, d).",
+   "Layer norm per row: (z - mean) / sqrt(var + 1e-5) with axis=1 and keepdims=True, then times gamma plus beta.",
+   "FFN(x) = ReLU(x @ W1 + b1) @ W2 + b2, the same weights for every word.",
+   "Counts: attention 4(d d + d); feed-forward 2 d f + f + d; norms 4 d.",
+   "d 512, 8 heads, f 2048: 3,152,384 weights in one block (the video's number)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nT = np.array([[1.0, 5.0, 3.0], [2.0, 2.0, 8.0]])\nmu = T.mean(axis=1, keepdims=True)\nsd = np.sqrt(T.var(axis=1, keepdims=True) + 1e-5)\nprint(np.round((T - mu) / sd, 2))\n",
+    "note": "Each row normalised on its own: mean 0, standard deviation about 1."
+   },
+   {
+    "code": "H = np.maximum(0, T @ np.ones((3, 6)))\nprint(H.shape)\n",
+    "note": "The feed-forward part widens each row to f numbers with ReLU, then narrows it back with a second matrix."
+   },
+   {
+    "code": "# skip connection: keep the input and add the part's answer\n# z = x + part(x)\n",
+    "note": "The residual (10.1): the part only has to learn a change to x."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# from torch import nn\n# block = nn.TransformerEncoderLayer(512, 8, 2048)\n# sum(p.numel() for p in block.parameters())   # 3152384\n",
+    "note": "PyTorch's encoder block; by default it adds then normalises (norm_first=False)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Layer norm with axis=0: each word's result depends on the other words.",
+    "fix": "Normalise each row: axis=1, keepdims=True."
+   },
+   {
+    "mistake": "Forgetting the residual: LN(attention(X)) instead of LN(X + attention(X)).",
+    "fix": "Add the input back before every layer norm."
+   },
+   {
+    "mistake": "Counting a block without the biases or the layer norms' gamma and beta.",
+    "fix": "Each matrix has a bias, and each layer norm has 2 x d numbers."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In which order does a PyTorch encoder block (default settings) do its parts?",
+   "options": [
+    "Feed-forward, attention, norm",
+    "Attention, add and norm, feed-forward, add and norm",
+    "Norm, norm, attention, feed-forward",
+    "Attention, feed-forward, then one norm"
+   ],
+   "answer": 1,
+   "explain": "x1 = LN(X + attention(X)); out = LN(x1 + FFN(x1)). With norm_first=True PyTorch would normalise before each part instead."
+  },
+  {
+   "q": "A word's row after adding is [1, 2, 3, 6]. After layer norm (gamma 1, beta 0), what is its mean?",
+   "options": [
+    "3",
+    "1",
+    "6",
+    "0"
+   ],
+   "answer": 3,
+   "explain": "Layer norm subtracts the row's own mean (3) and divides by its spread, so the row's mean becomes 0."
+  },
+  {
+   "q": "How many weights does the feed-forward part have for d = 8 and f = 32?",
+   "options": [
+    "552",
+    "512",
+    "256",
+    "544"
+   ],
+   "answer": 0,
+   "explain": "8 x 32 + 32 + 32 x 8 + 8 = 256 + 32 + 256 + 8 = 552."
+  },
+  {
+   "q": "The video's block has d 512, 8 heads and feed-forward 2048. How many weights does it have?",
+   "options": [
+    "1,050,624",
+    "2,099,712",
+    "3,152,384",
+    "3,145,728"
+   ],
+   "answer": 2,
+   "explain": "1,050,624 (attention) + 2,099,712 (feed-forward) + 2,048 (two layer norms) = 3,152,384."
+  },
+  {
+   "q": "Why can transformer blocks be stacked one on top of another?",
+   "options": [
+    "Each block makes the sentence shorter",
+    "Each block's output has the same shape (n, d) as its input",
+    "Each block has no weights",
+    "Blocks only work on one word"
+   ],
+   "answer": 1,
+   "explain": "Attention, the feed-forward part, the adds and the norms all keep (n, d), so the next block takes the output as its input."
+  }
+ ]
+}

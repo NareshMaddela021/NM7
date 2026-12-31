@@ -1,0 +1,606 @@
+{
+ "id": "dl-17-2",
+ "course": "dl",
+ "chapter": 17,
+ "n": 2,
+ "title": "Project - review sentiment",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds review sentiment end to end in numpy on Telugu and English reviews: a word-score baseline, letter pieces, a trained sigmoid neuron, and an honest comparison on new reviews.",
+ "words": [
+  {
+   "te": "సమీక్షల భావం",
+   "en": "review sentiment",
+   "meaning": "Whether a review says something good (positive) or bad (negative) about a product."
+  },
+  {
+   "te": "సాధారణ పద్ధతి",
+   "en": "simple baseline",
+   "meaning": "A method with no training or very little, put next to the model so you know what the model must beat."
+  },
+  {
+   "te": "పదాల సంచి",
+   "en": "bag of words",
+   "meaning": "A review as counts of each vocabulary word, ignoring the order of the words."
+  },
+  {
+   "te": "అక్షర ముక్కలు",
+   "en": "letter pieces",
+   "meaning": "Short runs of letters inside a word, like 3 letters at a time; they match different endings of the same Telugu word."
+  },
+  {
+   "te": "నిజాయితీ పోలిక",
+   "en": "honest comparison",
+   "meaning": "Scoring every method on the same new reviews and reporting ties and small test sizes as they are."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The project: reviews in two languages",
+   "text": "ఈ project లో ఒక made-up shopping site కోసం సమీక్షల భావం (review sentiment) app కడతాం: సమీక్ష positive నా negative నా. సమీక్షలు సగం తెలుగు, సగం English. లైన్ వారీగా: train లో 8 సమీక్షలు, test లో 4, label 1 positive, 0 negative. tok అనేది course నియమం: చిన్న అక్షరాలు, comma ను space గా, తర్వాత split (12.1). మొదటి తెలుగు సమీక్ష tokens చూడండి. Project ప్రణాళిక: ముందు ఒక సాధారణ పద్ధతి (simple baseline), తర్వాత model, రెండింటినీ కొత్త సమీక్షలపై పక్కపక్కన పోల్చడం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "train = [(\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\", 1), (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", 0),",
+    "         (\"చీర రంగు చాలా బాగుంది\", 1), (\"మిక్సర్ మోటార్ బాలేదు\", 0),",
+    "         (\"Battery lasts two days, very good phone\", 1), (\"Screen cracked in one week, waste of money\", 0),",
+    "         (\"Good fan, very silent at night\", 1), (\"Mixer motor is weak, bad product\", 0)]",
+    "test = [(\"ఛార్జర్ చాలా వేడెక్కుతోంది\", 0), (\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\", 1),",
+    "        (\"Charger heats up a lot, not safe\", 0), (\"Saree colour is lovely and the cloth is soft\", 1)]",
+    "tok = lambda t: t.lower().replace(\",\", \" \").split()",
+    "print(\"train:\", len(train), \"test:\", len(test))",
+    "print(\"positive in train:\", sum(y for _, y in train))",
+    "print(\"tokens:\", tok(train[0][0]))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "train: 8 test: 4",
+    "positive in train: 4",
+    "tokens: ['బ్యాటరీ', 'చాలా', 'బాగుంది', 'ఫోన్', 'సూపర్']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "train = [(\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\", 1), (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", 0),",
+        "         (\"చీర రంగు చాలా బాగుంది\", 1), (\"మిక్సర్ మోటార్ బాలేదు\", 0),",
+        "         (\"Battery lasts two days, very good phone\", 1), (\"Screen cracked in one week, waste of money\", 0),",
+        "         (\"Good fan, very silent at night\", 1), (\"Mixer motor is weak, bad product\", 0)]",
+        "test = [(\"ఛార్జర్ చాలా వేడెక్కుతోంది\", 0), (\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\", 1),",
+        "        (\"Charger heats up a lot, not safe\", 0), (\"Saree colour is lovely and the cloth is soft\", 1)]",
+        "tok = lambda t: t.lower().replace(\",\", \" \").split()",
+        "print(\"train:\", len(train), \"test:\", len(test))",
+        "print(\"positive in train:\", sum(y for _, y in train))",
+        "print(\"tokens:\", tok(train[0][0]))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train: 8 test: 4",
+        "positive in train: 4",
+        "tokens: ['బ్యాటరీ', 'చాలా', 'బాగుంది', 'ఫోన్', 'సూపర్']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A simple baseline: word scores",
+   "text": "మొదట ఒక సాధారణ పద్ధతి (simple baseline): ఏ నేర్చుకునే బరువులూ లేవు, లెక్కలు మాత్రమే. లైన్ వారీగా: score అనే dict లో ప్రతి పదానికి positive సమీక్షలో కనిపిస్తే +1, negative లో కనిపిస్తే -1. కొత్త సమీక్ష score = దాని పదాల score ల మొత్తం; 0 కంటే ఎక్కువైతే positive. ఫలితం: 4 లో 2 సరైనవి. మొదటి test సమీక్ష తప్పు: 'చాలా' (very) training లో రెండు positive సమీక్షల్లో ఉంది, కాబట్టి 'ఛార్జర్ చాలా వేడెక్కుతోంది' positive అయిపోయింది. చివరి English సమీక్ష కూడా తప్పు: 'is' అనే సాధారణ పదం training లో ఒక negative సమీక్షలో మాత్రమే ఉంది, ఇక్కడ రెండుసార్లు వచ్చింది: score -2. పదాల అర్థం కాదు, లెక్క మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "train = [(\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\", 1), (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", 0),",
+    "         (\"చీర రంగు చాలా బాగుంది\", 1), (\"మిక్సర్ మోటార్ బాలేదు\", 0),",
+    "         (\"Battery lasts two days, very good phone\", 1), (\"Screen cracked in one week, waste of money\", 0),",
+    "         (\"Good fan, very silent at night\", 1), (\"Mixer motor is weak, bad product\", 0)]",
+    "test = [(\"ఛార్జర్ చాలా వేడెక్కుతోంది\", 0), (\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\", 1),",
+    "        (\"Charger heats up a lot, not safe\", 0), (\"Saree colour is lovely and the cloth is soft\", 1)]",
+    "tok = lambda t: t.lower().replace(\",\", \" \").split()",
+    "score = {}",
+    "for text, y in train:",
+    "    for w in tok(text):",
+    "        score[w] = score.get(w, 0) + (1 if y == 1 else -1)",
+    "right = 0",
+    "for text, y in test:",
+    "    s = sum(score.get(w, 0) for w in tok(text))",
+    "    right += int((s > 0) == (y == 1))",
+    "    print(s, \"positive\" if s > 0 else \"negative\", \"true:\", \"positive\" if y else \"negative\")",
+    "print(\"baseline right\", right, \"of\", len(test))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "2 positive true: negative",
+    "2 positive true: positive",
+    "0 negative true: negative",
+    "-2 negative true: positive",
+    "baseline right 2 of 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "train = [(\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\", 1), (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", 0),",
+        "         (\"చీర రంగు చాలా బాగుంది\", 1), (\"మిక్సర్ మోటార్ బాలేదు\", 0),",
+        "         (\"Battery lasts two days, very good phone\", 1), (\"Screen cracked in one week, waste of money\", 0),",
+        "         (\"Good fan, very silent at night\", 1), (\"Mixer motor is weak, bad product\", 0)]",
+        "test = [(\"ఛార్జర్ చాలా వేడెక్కుతోంది\", 0), (\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\", 1),",
+        "        (\"Charger heats up a lot, not safe\", 0), (\"Saree colour is lovely and the cloth is soft\", 1)]",
+        "tok = lambda t: t.lower().replace(\",\", \" \").split()",
+        "score = {}",
+        "for text, y in train:",
+        "    for w in tok(text):",
+        "        score[w] = score.get(w, 0) + (1 if y == 1 else -1)",
+        "right = 0",
+        "for text, y in test:",
+        "    s = sum(score.get(w, 0) for w in tok(text))",
+        "    right += int((s > 0) == (y == 1))",
+        "    print(s, \"positive\" if s > 0 else \"negative\", \"true:\", \"positive\" if y else \"negative\")",
+        "print(\"baseline right\", right, \"of\", len(test))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 positive true: negative",
+        "2 positive true: positive",
+        "0 negative true: negative",
+        "-2 negative true: positive",
+        "baseline right 2 of 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Letter pieces catch Telugu word endings",
+   "text": "తెలుగులో ఒకే మాట చాలా రూపాల్లో వస్తుంది: పాడైపోయాయి, పాడైంది. పదాల పద్ధతికి 'పాడైంది' కొత్త పదం, దాని score 0. అక్షర ముక్కలు (letter pieces, 12.1) ఇక్కడ సహాయం చేస్తాయి. లైన్ వారీగా: pieces(w) పదంలో వరుసగా 3 అక్షరాల ముక్కలు ఇస్తుంది (Python string లో ఒక్కో అక్షరం, గుణింతం గుర్తులు కూడా వేరు అక్షరాలుగా లెక్కిస్తారు). రెండు రూపాల ఉమ్మడి ముక్కలు set & తో. 14.3 వీడియోలో ఇదే ఆలోచన: అక్షర ముక్కల లెక్కింపు (letter-piece counting) 12 లో 12 సరిగ్గా చెప్పింది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def pieces(w):",
+    "    return [w] if len(w) < 3 else [w[i:i + 3] for i in range(len(w) - 2)]",
+    "",
+    "old, new = \"పాడైపోయాయి\", \"పాడైంది\"",
+    "print(\"pieces of the new word:\", pieces(new))",
+    "shared = sorted(set(pieces(old)) & set(pieces(new)))",
+    "print(\"shared with the training word:\", shared)",
+    "print(\"same whole word?\", old == new)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "pieces of the new word: ['పాడ', 'ాడై', 'డైం', 'ైంద', 'ంది']",
+    "shared with the training word: ['పాడ', 'ాడై']",
+    "same whole word? False"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def pieces(w):",
+        "    return [w] if len(w) < 3 else [w[i:i + 3] for i in range(len(w) - 2)]",
+        "",
+        "old, new = \"పాడైపోయాయి\", \"పాడైంది\"",
+        "print(\"pieces of the new word:\", pieces(new))",
+        "shared = sorted(set(pieces(old)) & set(pieces(new)))",
+        "print(\"shared with the training word:\", shared)",
+        "print(\"same whole word?\", old == new)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pieces of the new word: ['పాడ', 'ాడై', 'డైం', 'ైంద', 'ంది']",
+        "shared with the training word: ['పాడ', 'ాడై']",
+        "same whole word? False"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The model: one sigmoid neuron on word counts",
+   "text": "ఇప్పుడు నేర్చుకునే model: పదాల లెక్కల వెక్టర్ (bag of words) మీద ఒక sigmoid neuron (2.3, 3.3). లైన్ వారీగా: vocab training పదాలు మాత్రమే, sorted. counts(t) ప్రతి పదం ఎన్నిసార్లు వచ్చిందో; vocab లో లేని పదం వదిలేస్తాం. Loop లో p = sigmoid(X @ w + b), binary cross-entropy gradient (p - y) / n, తర్వాత w, b update. ఫలితం: training లో 8 / 8, కొత్త సమీక్షల్లో 2 / 4. 12.3 లోని LSTM ఇదే పని పదాల క్రమంతో చేస్తుంది; ఇంత చిన్న data పై క్రమం పెద్దగా సహాయం చేయదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "train = [(\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\", 1), (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", 0),",
+    "         (\"చీర రంగు చాలా బాగుంది\", 1), (\"మిక్సర్ మోటార్ బాలేదు\", 0),",
+    "         (\"Battery lasts two days, very good phone\", 1), (\"Screen cracked in one week, waste of money\", 0),",
+    "         (\"Good fan, very silent at night\", 1), (\"Mixer motor is weak, bad product\", 0)]",
+    "test = [(\"ఛార్జర్ చాలా వేడెక్కుతోంది\", 0), (\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\", 1),",
+    "        (\"Charger heats up a lot, not safe\", 0), (\"Saree colour is lovely and the cloth is soft\", 1)]",
+    "tok = lambda t: t.lower().replace(\",\", \" \").split()",
+    "vocab = sorted({w for t, _ in train for w in tok(t)})",
+    "ix = {w: i for i, w in enumerate(vocab)}",
+    "def counts(t):",
+    "    x = np.zeros(len(vocab))",
+    "    for w in tok(t):",
+    "        if w in ix:",
+    "            x[ix[w]] += 1",
+    "    return x",
+    "X, y = np.array([counts(t) for t, _ in train]), np.array([l for _, l in train])",
+    "Xt, yt = np.array([counts(t) for t, _ in test]), np.array([l for _, l in test])",
+    "w, b = np.zeros(len(vocab)), 0.0",
+    "for epoch in range(200):",
+    "    p = 1 / (1 + np.exp(-(X @ w + b)))",
+    "    g = (p - y) / len(y)",
+    "    w -= 1.0 * X.T @ g",
+    "    b -= 1.0 * g.sum()",
+    "print(\"vocabulary:\", len(vocab))",
+    "print(\"train right\", int(((X @ w + b > 0) == y).sum()), \"of\", len(y))",
+    "print(\"test right\", int(((Xt @ w + b > 0) == yt).sum()), \"of\", len(yt))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "vocabulary: 38",
+    "train right 8 of 8",
+    "test right 2 of 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "train = [(\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\", 1), (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", 0),",
+        "         (\"చీర రంగు చాలా బాగుంది\", 1), (\"మిక్సర్ మోటార్ బాలేదు\", 0),",
+        "         (\"Battery lasts two days, very good phone\", 1), (\"Screen cracked in one week, waste of money\", 0),",
+        "         (\"Good fan, very silent at night\", 1), (\"Mixer motor is weak, bad product\", 0)]",
+        "test = [(\"ఛార్జర్ చాలా వేడెక్కుతోంది\", 0), (\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\", 1),",
+        "        (\"Charger heats up a lot, not safe\", 0), (\"Saree colour is lovely and the cloth is soft\", 1)]",
+        "tok = lambda t: t.lower().replace(\",\", \" \").split()",
+        "vocab = sorted({w for t, _ in train for w in tok(t)})",
+        "ix = {w: i for i, w in enumerate(vocab)}",
+        "def counts(t):",
+        "    x = np.zeros(len(vocab))",
+        "    for w in tok(t):",
+        "        if w in ix:",
+        "            x[ix[w]] += 1",
+        "    return x",
+        "X, y = np.array([counts(t) for t, _ in train]), np.array([l for _, l in train])",
+        "Xt, yt = np.array([counts(t) for t, _ in test]), np.array([l for _, l in test])",
+        "w, b = np.zeros(len(vocab)), 0.0",
+        "for epoch in range(200):",
+        "    p = 1 / (1 + np.exp(-(X @ w + b)))",
+        "    g = (p - y) / len(y)",
+        "    w -= 1.0 * X.T @ g",
+        "    b -= 1.0 * g.sum()",
+        "print(\"vocabulary:\", len(vocab))",
+        "print(\"train right\", int(((X @ w + b > 0) == y).sum()), \"of\", len(y))",
+        "print(\"test right\", int(((Xt @ w + b > 0) == yt).sum()), \"of\", len(yt))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "vocabulary: 38",
+        "train right 8 of 8",
+        "test right 2 of 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Twelve of twelve, twice",
+   "text": "ఇప్పుడు మీరు ఊహించండి. 14.3 వీడియోలో 40 సమీక్షలతో fine-tuning: ముందు 12 లో 6, తర్వాత 12 లో 12. కానీ సాధారణ అక్షర ముక్కల లెక్కింపు కూడా 12 లో 12. Project report లో ఏమి రాయాలి? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "video = {\"before fine-tuning\": 6, \"after fine-tuning\": 12, \"letter-piece counting\": 12}",
+    "n = 12",
+    "for name, right in video.items():",
+    "    print(name, right, \"of\", n)",
+    "print(\"one review is worth\", round(100 / n, 1), \"percent\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "before fine-tuning 6 of 12",
+    "after fine-tuning 12 of 12",
+    "letter-piece counting 12 of 12",
+    "one review is worth 8.3 percent"
+   ],
+   "guess": {
+    "question": "What is the honest line for the project report?",
+    "options": [
+     "The fine-tuned model is 100 percent accurate",
+     "Both got 12 of 12: a tie on a tiny test; we need more test reviews to tell them apart",
+     "Fine-tuning is better because the model is bigger",
+     "Letter pieces are better because they are simpler"
+    ],
+    "answer": 1,
+    "explain": "12 reviews are too few: one review is 8.3 percent. Both methods tie, so no one can claim 100 percent accuracy or that fine-tuning beat the simple method."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "video = {\"before fine-tuning\": 6, \"after fine-tuning\": 12, \"letter-piece counting\": 12}",
+        "n = 12",
+        "for name, right in video.items():",
+        "    print(name, right, \"of\", n)",
+        "print(\"one review is worth\", round(100 / n, 1), \"percent\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "video = {\"before fine-tuning\": 6, \"after fine-tuning\": 12, \"letter-piece counting\": 12}",
+        "n = 12",
+        "for name, right in video.items():",
+        "    print(name, right, \"of\", n)",
+        "print(\"one review is worth\", round(100 / n, 1), \"percent\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before fine-tuning 6 of 12",
+        "after fine-tuning 12 of 12",
+        "letter-piece counting 12 of 12",
+        "one review is worth 8.3 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: scoring on the training reviews",
+   "text": "చాలామంది చేసే తప్పు: model ను అది నేర్చుకున్న సమీక్షలపైనే పరీక్షించి 'చాలా బాగుంది' అనుకోవడం. లైన్ వారీగా: అదే పదాల score baseline. Training సమీక్షలపై: 8 / 8, ప్రతి పదం score అవే సమీక్షల నుంచి వచ్చింది కాబట్టి. కొత్త సమీక్షలపై: 2 / 4. Kiran report లో మొదటి సంఖ్య రాస్తే అది మోసం, అనుకోకుండానైనా. సరిదిద్దడం: training కు ముందే కొన్ని సమీక్షలు పక్కన పెట్టి (train / test), report లో కొత్త సమీక్షల సంఖ్యే రాయండి, పరీక్ష ఎంత చిన్నదో కూడా చెప్పండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "train = [(\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\", 1), (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", 0),",
+    "         (\"చీర రంగు చాలా బాగుంది\", 1), (\"మిక్సర్ మోటార్ బాలేదు\", 0),",
+    "         (\"Battery lasts two days, very good phone\", 1), (\"Screen cracked in one week, waste of money\", 0),",
+    "         (\"Good fan, very silent at night\", 1), (\"Mixer motor is weak, bad product\", 0)]",
+    "test = [(\"ఛార్జర్ చాలా వేడెక్కుతోంది\", 0), (\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\", 1),",
+    "        (\"Charger heats up a lot, not safe\", 0), (\"Saree colour is lovely and the cloth is soft\", 1)]",
+    "tok = lambda t: t.lower().replace(\",\", \" \").split()",
+    "score = {}",
+    "for text, y in train:",
+    "    for w in tok(text):",
+    "        score[w] = score.get(w, 0) + (1 if y == 1 else -1)",
+    "def right(rows):",
+    "    return sum(int((sum(score.get(w, 0) for w in tok(t)) > 0) == (y == 1)) for t, y in rows)",
+    "print(\"on the training reviews:\", right(train), \"of\", len(train))",
+    "print(\"on new reviews:\", right(test), \"of\", len(test))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "on the training reviews: 8 of 8",
+    "on new reviews: 2 of 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "train = [(\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\", 1), (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", 0),",
+        "         (\"చీర రంగు చాలా బాగుంది\", 1), (\"మిక్సర్ మోటార్ బాలేదు\", 0),",
+        "         (\"Battery lasts two days, very good phone\", 1), (\"Screen cracked in one week, waste of money\", 0),",
+        "         (\"Good fan, very silent at night\", 1), (\"Mixer motor is weak, bad product\", 0)]",
+        "test = [(\"ఛార్జర్ చాలా వేడెక్కుతోంది\", 0), (\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\", 1),",
+        "        (\"Charger heats up a lot, not safe\", 0), (\"Saree colour is lovely and the cloth is soft\", 1)]",
+        "tok = lambda t: t.lower().replace(\",\", \" \").split()",
+        "score = {}",
+        "for text, y in train:",
+        "    for w in tok(text):",
+        "        score[w] = score.get(w, 0) + (1 if y == 1 else -1)",
+        "def right(rows):",
+        "    return sum(int((sum(score.get(w, 0) for w in tok(t)) > 0) == (y == 1)) for t, y in rows)",
+        "print(\"on the training reviews:\", right(train), \"of\", len(train))",
+        "print(\"on new reviews:\", right(test), \"of\", len(test))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "on the training reviews: 8 of 8",
+        "on new reviews: 2 of 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Review sentiment, end to end, next to a baseline",
+   "text": "ఇదే సమీక్షల భావం project: tokens, ఒక సాధారణ baseline, ఒక model, కొత్త సమీక్షలపై రెండింటి పోలిక, భాష వారీగా లెక్కలు, నిజాయితీ report. లైన్ వారీగా: numpy భాగం 12.3 లోని LSTM model బరువులను లెక్కిస్తుంది: Embedding 50 x 16, LSTM 4 x (32 x (16 + 32) + 2 x 32), Linear 32 + 1. PyTorch భాగం అదే model ను నిర్మించి 2 సమీక్షల (ఒక్కొక్కటి 6 token ids) output shape చూపిస్తుంది. కింది lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "vocab, dim, units = 50, 16, 32",
+    "emb = vocab * dim",
+    "lstm = 4 * (units * (dim + units) + 2 * units)",
+    "head = units + 1",
+    "print(\"weights:\", emb, lstm, head, \"total\", emb + lstm + head)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# class ReviewModel(nn.Module):",
+    "#     def __init__(self):",
+    "#         super().__init__()",
+    "#         self.emb = nn.Embedding(50, 16)",
+    "#         self.lstm = nn.LSTM(16, 32, batch_first=True)",
+    "#         self.head = nn.Linear(32, 1)",
+    "#     def forward(self, ids):",
+    "#         out, (h, c) = self.lstm(self.emb(ids))",
+    "#         return torch.sigmoid(self.head(h[-1]))",
+    "# model = ReviewModel()",
+    "# ids = torch.randint(1, 50, (2, 6))",
+    "# print(tuple(model(ids).shape))   # (2, 1)",
+    "# print(sum(p.numel() for p in model.parameters()))   # 7233"
+   ],
+   "newLine": 3,
+   "answer": [
+    "weights: 800 6400 33 total 7233"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "vocab, dim, units = 50, 16, 32",
+        "emb = vocab * dim",
+        "lstm = 4 * (units * (dim + units) + 2 * units)",
+        "head = units + 1",
+        "print(\"weights:\", emb, lstm, head, \"total\", emb + lstm + head)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# class ReviewModel(nn.Module):",
+        "#     def __init__(self):",
+        "#         super().__init__()",
+        "#         self.emb = nn.Embedding(50, 16)",
+        "#         self.lstm = nn.LSTM(16, 32, batch_first=True)",
+        "#         self.head = nn.Linear(32, 1)",
+        "#     def forward(self, ids):",
+        "#         out, (h, c) = self.lstm(self.emb(ids))",
+        "#         return torch.sigmoid(self.head(h[-1]))",
+        "# model = ReviewModel()",
+        "# ids = torch.randint(1, 50, (2, 6))",
+        "# print(tuple(model(ids).shape))   # (2, 1)",
+        "# print(sum(p.numel() for p in model.parameters()))   # 7233"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: 800 6400 33 total 7233"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Tokens with the course rule: text.lower().replace(\",\", \" \").split(); the vocabulary comes from the training reviews only.",
+  "A simple baseline (word scores or letter-piece counts) goes next to every model.",
+  "Letter pieces match different endings of a Telugu word, like పాడైపోయాయి and పాడైంది.",
+  "The model here: a sigmoid neuron on word counts, trained with the binary cross-entropy gradient (p - y) / n.",
+  "The 14.3 video: 6 of 12 before fine-tuning, 12 of 12 after, and letter-piece counting also 12 of 12: a tie, never 100 percent accuracy."
+ ],
+ "recap": [
+  "Score every method on the same new reviews, per language too, and say how many reviews the test had.",
+  "When a simple method ties the model, say so; a tiny test cannot separate them.",
+  "In PyTorch the 12.3 model is Embedding, LSTM and Linear with a sigmoid; try it in Google Colab."
+ ]
+}

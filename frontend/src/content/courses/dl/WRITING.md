@@ -48,12 +48,12 @@ the course data, and those numbers are whatever the generator prints.
 | 11.4 Electricity demand forecast | error: last hour 4.23, linear 1.84, RNN 1.97, LSTM 1.82. Nearly a tie with linear: say so honestly, the LSTM is not clearly better |
 | 13.2 Self-attention step by step | words A [1, 0], B [0, 1], C [1, 1]: A's weights about 0.4, 0.2, 0.4 and new A about [0.8, 0.6] (exactly 0.4011, 0.1978, 0.4011 and [0.8022, 0.5989] with Q = K = V = X and scores divided by the square root of 2) |
 | 13.4 The transformer block | one block has 3,152,384 weights (d_model 512, 8 heads, feed-forward 2048) |
-| 14.1 BERT and GPT families | fill-mask: coffee 54 percent, tea 18 percent |
-| 14.2 Hugging Face pipelines | "Wow, it broke in one day" is called POSITIVE 99.9 percent: sarcasm fails |
-| 14.3 Fine-tuning for Telugu reviews | 40 training reviews: 6 of 12 right before, 12 of 12 after; simple letter-piece counting also gets 12 of 12, so never claim 100 percent accuracy or that fine-tuning beat the simple method |
+| 14.1 BERT and GPT families | fill-mask with `distilbert-base-uncased` on "I drink a cup of [MASK] every morning.": coffee 54 percent, tea 18 percent, water 7 percent, wine 4 percent. `distilgpt2` wrote "Hyderabad is famous for its high-speed rail network": fluent but false (teach that a decoder learns the next word, not facts) |
+| 14.2 Hugging Face pipelines | `distilbert-base-uncased-finetuned-sst-2-english` called "Wow, it broke in one day" POSITIVE 99.9 percent: sarcasm fails |
+| 14.3 Fine-tuning for Telugu reviews | `distilbert-base-multilingual-cased`, AdamW lr 3e-5, batch 8, 8 epochs, 40 training reviews, 12 test reviews right: 6 before, 11 after epoch 1, 6 after epoch 2, 12 after epoch 4, 12 after epoch 8 (the dip shows how noisy 12 test reviews are); simple letter-piece counting also gets 12 of 12, so never claim 100 percent accuracy or that fine-tuning beat the simple method |
 | 15.1 Autoencoders | rebuild error 0.018 (autoencoder) vs 0.025 (PCA), both with 8 numbers |
 | 16.3 Making models smaller | file 2.68 MB to 0.68 MB in 8-bit; accuracy 91.4 percent to 91.2 percent |
-| 17.3 Project - demand forecast | day-ahead error: yesterday 5.5, linear + weather 3.4, LSTM + weather 1.4. Say that the demand is made up and the weather is real |
+| 17.3 Project - demand forecast | day-ahead error: yesterday 5.5, linear + weather 3.4, LSTM + weather 1.4. Say that the demand and the weather are both made up (simulated), and that the model was given tomorrow's actual (simulated) temperature instead of a forecast, so in real life the error would be higher. Never call the weather real |
 
 Checked with the torch interpreter (section 8), may be used: `nn.TransformerEncoderLayer(512, 8, 2048)` has
 3,152,384 weights = 4 x (512 x 512 + 512) = 1,050,624 for attention (`nn.MultiheadAttention(512, 8)`) + 512 x 2048 +
@@ -128,24 +128,24 @@ more or less, change its row in the same pull request.
 | 12.1 Tokens | The course rule `text.lower().replace(",", " ").split()`, a vocabulary (`<pad>` 0, `<unk>` 1, then new training words in order), token ids with `vocab.get(w, 1)`, padding at the end and cutting to L, letter pieces `word[i:i + k]`, a word-count review sorter (baseline); `pad_sequence` read only |
 | 12.2 Word embeddings | An embedding table (`E[ids]`, equal to one-hot vectors times E), cosine similarity between words, averaging the real word vectors (a mask on `<pad>`), a sigmoid score; a training step changes only the rows of the batch's words (`np.add.at`); `nn.Embedding(V, d, padding_idx=0)` read only |
 | 12.3 Review sentiment with an LSTM | Reviews data: tokens, embeddings, an LSTM step with the four gates from `np.split`, the state at the last real word `H[np.arange(n), lengths - 1]`, a sigmoid, accuracy per language next to baselines (always one label, word counts); our own PyTorch runs reported as such; `nn.LSTM`, `pack_padded_sequence` read only |
-| 13.1 Attention idea | A query compared with keys, softmax of scores into weights, a weighted average of values |
+| 13.1 Attention idea | A query compared with keys by dot product (`keys @ query`), softmax of the scores into weights, a weighted average of the values (`weights @ values`); a soft lookup vs a dict's hard lookup; a closeness score `-(q - k) ** 2` for single numbers; sharper scores give a near hard lookup; attention pooling of a review's word vectors; one query unscaled (scaling in 13.2); `torch.softmax(..., dim=0)` read only |
 | 13.2 Self-attention step by step | Every word attends to every word: `Q K.T / np.sqrt(d)`, row softmax with `keepdims=True` (row max subtracted), `weights @ V`; Q, K, V from three matrices; `F.scaled_dot_product_attention` read only |
-| 13.3 Multi-head attention | Splitting d into h heads, attention per head, concatenating, the output matrix; weight counts |
-| 13.4 The transformer block | Attention, add and layer norm, feed-forward, add and layer norm; the 3,152,384 count (section 1) |
-| 13.5 Positional encoding | Sine and cosine positions, adding them to word vectors, why attention alone ignores order |
-| 14.1 BERT and GPT families | Encoder vs decoder, masked word vs next word; fill-mask result (section 1); `pipeline("fill-mask")` read only |
-| 14.2 Hugging Face pipelines | `pipeline("sentiment-analysis")` read only; its limits (sarcasm, section 1); scoring outputs in numpy |
-| 14.3 Fine-tuning for Telugu reviews | A small labelled set, train / test, before vs after, a simple baseline that ties (section 1) |
-| 15.1 Autoencoders | Encoder to a small code, decoder back, rebuild error; compared with PCA (section 1) |
-| 15.2 GANs idea | Generator and discriminator, the two losses, a game; no training code in practice |
-| 15.3 Diffusion models idea | Adding noise step by step, a model that removes noise; the noise schedule by hand in numpy |
-| 16.1 Inference vs training | `model.eval()`, `torch.no_grad()`, no dropout and fixed batch norm at inference, timing a forward pass |
-| 16.2 A prediction API | JSON request and response, input checks, the forward pass in a function; FastAPI read only |
-| 16.3 Making models smaller | 8-bit quantisation by hand (scale, round, clip, back), size in bytes, accuracy before and after (section 1) |
-| 17.1 Project - crop disease app | End to end on leaves; the agriculture office rule (section 2) |
-| 17.2 Project - review sentiment | End to end on reviews, Telugu and English, a simple baseline next to the model |
-| 17.3 Project - demand forecast | End to end on power with temperature; the video's day-ahead numbers (section 1) |
-| 17.4 Deep learning interview questions | Short model answers; numpy coding tasks (softmax, cross-entropy, a backprop step, convolution, attention); Keras once, next to PyTorch, for comparison |
+| 13.3 Multi-head attention | Splitting d into h heads with `reshape(n, h, dh).transpose(1, 0, 2)` (never `reshape(h, n, dh)`), attention per head scaled by `np.sqrt(dh)`, joining with `transpose(1, 0, 2).reshape(n, d)`, the output matrix Wo; weight count `4 x (d x d + d)` whatever h is; `nn.MultiheadAttention` read only |
+| 13.4 The transformer block | Attention, add and layer norm, feed-forward, add and layer norm (`x1 = LN(X + MHA(X))`, `out = LN(x1 + FFN(x1))`); layer norm by hand per row (axis=1, eps 1e-5, gamma and beta); the residual (10.1's skip); the feed-forward part `ReLU(x @ W1 + b1) @ W2 + b2` per word; weight counts and the 3,152,384 count (section 1); `nn.TransformerEncoderLayer` read only |
+| 13.5 Positional encoding | Why attention alone ignores order (`X[::-1]` gives the same mean); sine and cosine positions (`pos / 10000 ** (2i / d)`, sin in even columns, cos in odd columns), adding them to word vectors; nearby positions look alike (dot products); learned positions (`nn.Embedding(512, d)`) read only |
+| 14.1 BERT and GPT families | Encoder vs decoder (which word may see which: all ones vs `np.tril`), masked word vs next word; the causal mask with `np.where(mask, S, -1e9)`; fill-mask shares as a softmax over the whole vocabulary; greedy next-word writing and beam search with log shares; WordPiece-style pieces with `##`; fluent is not true (section 1); `pipeline("fill-mask")` and `pipeline("text-generation")` read only |
+| 14.2 Hugging Face pipelines | A pipeline as tokenizer, model and post-processing; logits to label and score in numpy (row softmax, argmax, `id2label`); a confidence threshold that sends unsure answers to a person; a sure answer can be wrong (sarcasm, section 1); accuracy per language (Telugu letters are Unicode 0C00 to 0C7F); `pipeline("sentiment-analysis")`, `AutoTokenizer`, `AutoModelForSequenceClassification` read only |
+| 14.3 Fine-tuning for Telugu reviews | A small labelled set, train / test, a new random classification head trained in numpy (the head only, like 10.2), before vs after, a letter-piece baseline that ties (section 1); what one test review is worth (100 / m) and the chance `p ** m` of m of m; `AutoModelForSequenceClassification(..., num_labels=2)` and `AdamW` read only |
+| 15.1 Autoencoders | Encoder to a small code, decoder back, the rebuild error `np.mean((x - rebuilt) ** 2)` (per row with axis=1) and anomaly flags; PCA as the best linear squeeze with `np.linalg.svd` (`P = Vt[:k].T`); a linear autoencoder trained by gradient descent ties PCA at best; errors compared on the same scale (pixels / 16); compared with PCA (section 1); an autoencoder in `nn.Sequential` read only |
+| 15.2 GANs idea | Generator and discriminator, the two binary cross-entropy losses (discriminator `-mean(log D(real)) - mean(log(1 - D(fake)))`, generator `-mean(log D(fake))`, not the saturating `log(1 - D(fake))`), a game in turns, the balance point (1.386 and 0.693), the best discriminator `real / (real + fake)`, mode collapse by mean pairwise distance; deepfake warning; PyTorch training code read only |
+| 15.3 Diffusion models idea | Adding noise step by step (`sqrt(1 - beta) x + sqrt(beta) eps`), the noise schedule `np.linspace` and `alpha_bar = np.cumprod(1 - betas)`, one jump to step t, the model guesses the noise (MSE), rebuilding x0 from a guess, one reverse step; fake photo warning; PyTorch read only |
+| 16.1 Inference vs training | Training vs inference, eval mode (no dropout, batch norm with running mean and variance), `torch.no_grad()` and memory; timing with `time.perf_counter()`, latency as the median and the 95th percentile (`np.percentile`), throughput in rows per second; `model.eval()`, `model.train()` read only |
+| 16.2 A prediction API | JSON request and response (`json.loads`, `json.dumps`), input checks (present, a number but not bool, in range), status codes 200 / 400 (422 in FastAPI), the forward pass in a function with saved scaling, batch requests with errors by index, a request log health report; FastAPI, pydantic `Field` and `TestClient` read only |
+| 16.3 Making models smaller | 8-bit quantisation by hand (scale `(hi - lo) / 255` with 0 in the range, zero point, round, clip, back to floats), the rounding error at most scale / 2, n-bit levels, one scale per output column, outliers, size in bytes (`nbytes`, count x bytes per number), accuracy before and after (section 1); `quantize_dynamic` read only |
+| 17.1 Project - crop disease app | End to end on leaves: class balance, standardising with the training mean and std (a std of 0 becomes 1) kept with the weights, a softmax classifier, per-class right answers and the confusion table, an always-the-same baseline, a confidence threshold, a hidden layer compared; the app's answer with the agriculture office rule (section 2) |
+| 17.2 Project - review sentiment | End to end on reviews, Telugu and English: tokens and ids with an unknown token, a word-score baseline and a letter-piece baseline, one sigmoid neuron on word counts, right answers per language, never scoring on training reviews; the model next to a simple baseline; the 12.3 model counted, `nn.LSTM` read only |
+| 17.3 Project - demand forecast | End to end on power with temperature: days with `reshape(-1, 24)`, day-ahead rows with only known features, the yesterday baseline, linear + weather, a time-ordered split, holidays, peak hours, a small network next to the line; the video's day-ahead numbers and what they assumed (section 1) |
+| 17.4 Deep learning interview questions | Short model answers; numpy coding tasks (stable softmax, cross-entropy, a backprop step with a gradient check, convolution, self-attention, multi-head attention, a 2-layer network with mini-batches and early stopping); Keras once, next to PyTorch, for comparison (read only, not run here) |
 
 Conventions every lesson keeps (13.2 depends on them):
 
@@ -279,10 +279,12 @@ note), 1 to 3 mistakes, and exactly 5 MCQs with 3 or 4 options, one right answer
   lessons, no answers in the file. The answers go in `backend/app/lessons/quiz_keys.json` under `quizzes.dl-q13`.
   Until a chapter's quiz is written, the chapter lists no quiz.
 - The final exam (`content/courses/dl/exam.json`): it opens only when every chapter is done, 85 percent to pass, 3
-  tries, 24 hours between. Passing it earns the course certificate "Deep learning, step by step". Questions per
-  chapter `dl-ch<n>-m1` ... (3 per chapter, 51 in all); a try takes a mix of them. The answers are copied by
-  `scripts/lesson_extras.py` to `backend/app/lessons/course_tests.json` and the server marks the paper. Every number in
-  a question is computed by a script.
+  tries, 24 hours between. Passing it earns the course certificate "Deep learning, step by step". The bank has 51
+  multiple-choice questions, 3 per chapter (ids `dl-ch<n>-m1` to `-m3`); a try takes 34 of them in 80 minutes, 2 from
+  every chapter (`settings.mix`, one rule per chapter). The answers are in the file but no browser code imports it:
+  `scripts/lesson_extras.py` copies it to `backend/app/lessons/course_tests.json` and the server marks the paper. Every
+  number in a question is computed and checked by a script, like the chapter quizzes, and no exam question repeats a
+  chapter quiz question.
 
 ## 12. Checks
 

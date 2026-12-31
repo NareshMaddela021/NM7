@@ -1,0 +1,995 @@
+{
+ "lesson": "dl-17-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A farmer's phone photo of a tomato leaf turns into 5 numbers; the app answers 'looks like leaf_spot, 82 percent sure' and adds: take the leaf to the local agriculture office."
+  },
+  "example": "Ravi photographs a spotted chilli leaf; the app measures it, says leaf_spot with how sure it is, and tells him to take the leaf to the local agriculture office for diagnosis and treatment.",
+  "name": "Project: crop disease app",
+  "definition": "An end-to-end app that scales a leaf's measurements, runs a trained classifier, answers with a label and its confidence, and always sends the farmer to the agriculture office.",
+  "usedIn": "Crop photo apps for tomato, chilli and paddy farmers, farmer help desks and field staff tools in Andhra Pradesh and Telangana villages."
+ },
+ "questions": [
+  {
+   "id": "dl-17-1-q1",
+   "display": "17.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How balanced are the leaves?",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge, label. The features are the five number columns in that order; the classes are healthy 0, leaf_spot 1, blight 2.\nThe input is an empty line. For healthy, leaf_spot and blight in that order, print <name> <count> <share> percent, the share of all leaves with 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,201,0.11,0,1.3,0,healthy\nchilli,169,0.01,0,0.1,0,healthy\ntomato,211,0.19,1,0.1,0,healthy\npaddy,163,0.09,9,4.4,0,leaf_spot\ntomato,135,0.09,0,0.1,0,healthy\npaddy,199,0.08,0,0.1,0,healthy\npaddy,149,0.2,21,2.1,0,leaf_spot\ntomato,195,0.08,4,1.4,0,healthy\ntomato,105,0.31,4,4.4,1,blight\npaddy,79,0.25,11,4.6,1,blight\nchilli,178,0.13,0,0.8,0,healthy\npaddy,162,0.06,0,0.1,0,healthy\npaddy,186,0.08,3,3.2,0,healthy\npaddy,108,0.16,18,1.4,0,leaf_spot\nchilli,132,0.17,2,0.4,0,leaf_spot\npaddy,156,0.01,0,0.5,0,healthy\ntomato,145,0.04,14,3.2,0,leaf_spot\nchilli,145,0.13,7,1.0,0,leaf_spot\nchilli,162,0.01,0,0.1,0,healthy\nchilli,162,0.16,3,1.3,0,healthy\npaddy,121,0.13,25,0.7,1,leaf_spot\npaddy,161,0.04,17,3.5,0,leaf_spot\npaddy,127,0.1,13,0.2,0,leaf_spot\ntomato,179,0.15,0,0.7,0,healthy\ntomato,119,0.37,14,6.1,1,blight\npaddy,192,0.09,0,2.1,0,healthy\n"
+   },
+   "tests": [
+    {
+     "in": "\n",
+     "out": "healthy 14 53.8 percent\nleaf_spot 9 34.6 percent\nblight 3 11.5 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,201,0.11,0,1.3,0,healthy\nchilli,169,0.01,0,0.1,0,healthy\ntomato,211,0.19,1,0.1,0,healthy\npaddy,163,0.09,9,4.4,0,leaf_spot\ntomato,135,0.09,0,0.1,0,healthy\npaddy,199,0.08,0,0.1,0,healthy\npaddy,149,0.2,21,2.1,0,leaf_spot\ntomato,195,0.08,4,1.4,0,healthy\ntomato,105,0.31,4,4.4,1,blight\npaddy,79,0.25,11,4.6,1,blight\nchilli,178,0.13,0,0.8,0,healthy\npaddy,162,0.06,0,0.1,0,healthy\npaddy,186,0.08,3,3.2,0,healthy\npaddy,108,0.16,18,1.4,0,leaf_spot\nchilli,132,0.17,2,0.4,0,leaf_spot\npaddy,156,0.01,0,0.5,0,healthy\ntomato,145,0.04,14,3.2,0,leaf_spot\nchilli,145,0.13,7,1.0,0,leaf_spot\nchilli,162,0.01,0,0.1,0,healthy\nchilli,162,0.16,3,1.3,0,healthy\npaddy,121,0.13,25,0.7,1,leaf_spot\npaddy,161,0.04,17,3.5,0,leaf_spot\npaddy,127,0.1,13,0.2,0,leaf_spot\ntomato,179,0.15,0,0.7,0,healthy\ntomato,119,0.37,14,6.1,1,blight\npaddy,192,0.09,0,2.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "healthy 11 52.4 percent\nleaf_spot 9 42.9 percent\nblight 1 4.8 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,119,0.36,11,8.5,0,blight\nchilli,172,0.18,14,2.4,0,leaf_spot\ntomato,140,0.12,7,0.6,0,healthy\npaddy,164,0.02,0,0.1,0,healthy\npaddy,165,0.25,14,0.1,0,leaf_spot\nchilli,140,0.01,2,2.1,0,healthy\npaddy,219,0.07,1,0.1,0,healthy\npaddy,215,0.06,1,0.1,0,healthy\nchilli,160,0.16,12,0.9,0,leaf_spot\npaddy,107,0.26,21,3.5,0,leaf_spot\nchilli,147,0.11,3,1.4,0,healthy\npaddy,198,0.01,0,0.9,0,healthy\ntomato,178,0.03,3,0.1,0,healthy\ntomato,133,0.01,2,0.1,0,healthy\npaddy,195,0.14,2,0.1,0,healthy\nchilli,158,0.15,7,2.6,0,leaf_spot\nchilli,140,0.14,10,0.5,0,leaf_spot\ntomato,166,0.17,1,0.1,0,healthy\nchilli,178,0.08,21,0.5,0,leaf_spot\npaddy,126,0.11,16,3.0,0,leaf_spot\ntomato,170,0.2,11,2.3,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "healthy 10 35.7 percent\nleaf_spot 12 42.9 percent\nblight 6 21.4 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,149,0.11,11,0.1,0,leaf_spot\nchilli,57,0.35,9,7.3,0,blight\ntomato,164,0.19,25,3.2,0,leaf_spot\npaddy,141,0.15,7,2.2,0,leaf_spot\nchilli,192,0.01,0,0.1,0,healthy\nchilli,115,0.1,20,4.0,0,leaf_spot\nchilli,100,0.3,8,2.3,0,blight\nchilli,145,0.11,5,0.1,0,healthy\ntomato,169,0.15,21,1.5,0,leaf_spot\nchilli,168,0.19,10,0.4,0,leaf_spot\nchilli,136,0.22,25,2.2,0,leaf_spot\ntomato,119,0.17,5,0.8,0,leaf_spot\nchilli,145,0.32,6,8.6,0,blight\npaddy,155,0.14,20,3.2,0,leaf_spot\npaddy,79,0.4,12,9.2,1,blight\nchilli,153,0.09,8,1.7,0,healthy\ntomato,141,0.13,0,0.1,0,healthy\npaddy,100,0.31,5,4.7,1,blight\npaddy,167,0.04,0,0.1,0,healthy\nchilli,209,0.08,6,1.5,0,healthy\npaddy,161,0.15,0,0.4,0,healthy\nchilli,140,0.13,7,0.1,0,healthy\npaddy,165,0.14,12,2.6,0,leaf_spot\nchilli,184,0.07,16,3.7,0,leaf_spot\npaddy,214,0.09,0,2.9,0,healthy\nchilli,199,0.01,0,0.1,0,healthy\ntomato,75,0.26,4,9.7,1,blight\npaddy,130,0.12,18,3.7,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "healthy 7 63.6 percent\nleaf_spot 3 27.3 percent\nblight 1 9.1 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.11,27,0.2,0,leaf_spot\ntomato,189,0.08,0,1.2,0,healthy\ntomato,149,0.1,0,1.5,0,healthy\nchilli,116,0.01,5,0.1,0,healthy\ntomato,198,0.12,0,0.1,0,healthy\ntomato,168,0.15,1,0.1,0,healthy\npaddy,96,0.27,0,3.3,0,blight\npaddy,145,0.09,8,2.6,0,healthy\npaddy,89,0.07,16,5.3,0,leaf_spot\ntomato,196,0.01,0,0.7,0,healthy\ntomato,123,0.15,15,2.0,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "healthy 14 66.7 percent\nleaf_spot 7 33.3 percent\nblight 0 0.0 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,129,0.01,2,0.1,0,healthy\npaddy,188,0.06,7,0.1,0,healthy\ntomato,149,0.1,6,3.3,0,leaf_spot\ntomato,178,0.09,1,0.1,0,healthy\nchilli,195,0.13,4,0.1,0,healthy\nchilli,106,0.09,10,2.7,1,leaf_spot\nchilli,178,0.23,10,4.4,0,leaf_spot\nchilli,137,0.14,28,3.0,0,leaf_spot\npaddy,199,0.15,0,0.1,0,healthy\nchilli,187,0.03,1,0.6,0,healthy\npaddy,199,0.09,0,1.7,0,healthy\ntomato,223,0.06,0,0.1,0,healthy\npaddy,162,0.01,24,2.9,0,leaf_spot\npaddy,202,0.07,24,2.2,0,leaf_spot\npaddy,132,0.06,5,0.1,0,healthy\ntomato,191,0.09,6,0.1,0,healthy\nchilli,161,0.01,0,2.0,0,healthy\npaddy,176,0.01,2,0.1,0,healthy\nchilli,189,0.05,3,1.8,0,healthy\nchilli,155,0.25,7,1.2,0,leaf_spot\npaddy,196,0.02,0,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "healthy 16 53.3 percent\nleaf_spot 10 33.3 percent\nblight 4 13.3 percent",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,117,0.33,9,6.7,0,blight\ntomato,73,0.31,11,5.4,0,blight\nchilli,196,0.16,0,0.1,0,healthy\ntomato,189,0.23,10,1.5,0,leaf_spot\nchilli,118,0.23,5,4.2,0,leaf_spot\npaddy,90,0.3,5,5.2,0,blight\ntomato,169,0.05,5,0.7,0,healthy\nchilli,134,0.04,8,2.3,0,healthy\ntomato,138,0.18,2,0.1,0,leaf_spot\npaddy,181,0.03,5,3.4,0,leaf_spot\nchilli,206,0.05,1,0.1,0,healthy\ntomato,146,0.11,0,0.1,0,healthy\ntomato,136,0.12,0,0.2,0,healthy\npaddy,214,0.13,5,0.1,0,healthy\ntomato,122,0.21,18,2.1,0,leaf_spot\nchilli,179,0.12,0,0.1,0,healthy\ntomato,153,0.11,6,0.1,0,healthy\ntomato,210,0.01,0,1.4,0,healthy\ntomato,175,0.17,12,3.3,0,leaf_spot\ntomato,155,0.03,13,0.1,0,leaf_spot\ntomato,171,0.17,3,2.4,0,healthy\ntomato,166,0.06,7,0.1,0,healthy\npaddy,137,0.13,12,4.0,0,leaf_spot\npaddy,93,0.27,10,6.5,0,blight\nchilli,170,0.07,0,0.1,0,healthy\nchilli,123,0.15,19,3.2,0,leaf_spot\nchilli,205,0.07,0,0.1,0,healthy\npaddy,193,0.01,0,1.8,0,healthy\npaddy,136,0.27,27,2.1,0,leaf_spot\ntomato,224,0.09,0,0.1,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counting the labels in this file: healthy 14 53.8 percent; leaf_spot 9 34.6 percent; blight 3 11.5 percent."
+    },
+    {
+     "test": 1,
+     "why": "Counting the labels in this file: healthy 11 52.4 percent; leaf_spot 9 42.9 percent; blight 1 4.8 percent."
+    },
+    {
+     "test": 2,
+     "why": "Counting the labels in this file: healthy 10 35.7 percent; leaf_spot 12 42.9 percent; blight 6 21.4 percent."
+    }
+   ],
+   "hints": {
+    "idea": "Check the class balance before you train: a rare class needs per-class checks.",
+    "approach": "np.bincount(y, minlength=3) counts the labels 0, 1, 2.",
+    "outline": "Read the CSV; y as 0, 1, 2; counts; print name, count and 100 * count / total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read leaves.csv.",
+     "Turn each label into 0, 1 or 2.",
+     "Count with np.bincount.",
+     "Print each class with its share."
+    ],
+    "why": "If blight is only a small share, a model can look accurate while missing it. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\ncounts = np.bincount(y, minlength=3)\nfor name, c in zip(NAMES, counts):\n    print(name, int(c), f\"{100 * c / len(y):.1f}\", \"percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\n# for each class in NAMES order: name, count, share of all leaves in percent (1 decimal)\nfor name in NAMES:\n    print(name, 0, f\"{0:.1f}\", \"percent\")\n"
+   },
+   "mistake": {
+    "text": "Printing the classes in the order they first appear.",
+    "why": "The task asks for healthy, leaf_spot, blight in that order, whatever the file's order."
+   }
+  },
+  {
+   "id": "dl-17-1-q2",
+   "display": "17.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Scale one leaf",
+   "prompt": "Line 1: the five training means. Line 2: the five training stds. Line 3: m. Then m leaves, five numbers each (green_mean, yellow_share, spot_count, spot_size_mm, dry_edge).\nA std of 0 becomes 1. Print each leaf scaled, (leaf - mean) / std, five numbers with 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "140.5 0.14 5.5 3.0 0.17\n33.9 0.1 6.4 2.8 0.37\n2\n104 0.41 5 7.8 0\n152 0.05 0 0.7 0\n",
+     "out": "-1.08 2.70 -0.08 1.71 -0.46\n0.34 -0.90 -0.86 -0.82 -0.46"
+    },
+    {
+     "in": "136.8 0.13 8.7 2.1 0.11\n35.9 0.12 6.4 2.2 0.3\n4\n171 0.19 14 1.5 1\n88 0.22 9 6.5 0\n169 0.05 1 0.6 0\n164 0.05 0 0.2 0\n",
+     "out": "0.95 0.50 0.83 -0.27 2.97\n-1.36 0.75 0.05 2.00 -0.37\n0.90 -0.67 -1.20 -0.68 -0.37\n0.76 -0.67 -1.36 -0.86 -0.37"
+    },
+    {
+     "in": "157.2 0.16 6.7 3.9 0.12\n32.8 0.05 6.3 3.2 0.3\n3\n144 0.2 14 1.7 0\n102 0.24 9 5.5 0\n110 0.36 8 8.5 0\n",
+     "out": "-0.40 0.80 1.16 -0.69 -0.40\n-1.68 1.60 0.37 0.50 -0.40\n-1.44 4.00 0.21 1.44 -0.40"
+    },
+    {
+     "in": "150.1 0.14 7.0 3.6 0.07\n34.4 0.11 5.1 3.4 0.3\n3\n100 0.25 8 4.3 0\n137 0.16 24 1.7 0\n145 0.08 8 2.9 0\n",
+     "out": "-1.46 1.00 0.20 0.21 -0.23\n-0.38 0.18 3.33 -0.56 -0.23\n-0.15 -0.55 0.20 -0.21 -0.23"
+    },
+    {
+     "in": "147.9 0.17 7.2 3.5 0.12\n35.6 0.11 7.0 2.4 0.3\n2\n108 0.41 5 5.2 1\n121 0.11 23 3.0 0\n",
+     "out": "-1.12 2.18 -0.31 0.71 2.93\n-0.76 -0.55 2.26 -0.21 -0.40"
+    },
+    {
+     "in": "154.3 0.18 4.4 3.7 0.09\n21.8 0.1 5.3 2.7 0.3\n1\n128 0.32 4 5.5 0\n",
+     "out": "-1.21 1.40 -0.08 0.67 -0.30"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each leaf minus the means, divided by the stds (0 becomes 1): -1.08 2.70 -0.08 1.71 -0.46; 0.34 -0.90 -0.86 -0.82 -0.46."
+    },
+    {
+     "test": 1,
+     "why": "Each leaf minus the means, divided by the stds (0 becomes 1): 0.95 0.50 0.83 -0.27 2.97; -1.36 0.75 0.05 2.00 -0.37; 0.90 -0.67 -1.20 -0.68 -0.37; 0.76 -0.67 -1.36 -0.86 -0.37."
+    },
+    {
+     "test": 2,
+     "why": "Each leaf minus the means, divided by the stds (0 becomes 1): -0.40 0.80 1.16 -0.69 -0.40; -1.68 1.60 0.37 0.50 -0.40; -1.44 4.00 0.21 1.44 -0.40."
+    }
+   ],
+   "hints": {
+    "idea": "New photos are scaled with the training numbers, never their own.",
+    "approach": "Replace zero stds with 1 first: sd[sd == 0] = 1.",
+    "outline": "Read mu and sd; fix sd; for each leaf print (leaf - mu) / sd."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the means and stds.",
+     "Replace a 0 std by 1.",
+     "Read the m leaves.",
+     "Print each scaled leaf."
+    ],
+    "why": "This is what the app does with every new photo before the model sees it. Time O(m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef read_rows(n):\n    return np.array([[float(v) for v in input().split()] for _ in range(n)])\n\nmu = np.array([float(v) for v in input().split()])\nsd = np.array([float(v) for v in input().split()])\nsd[sd == 0] = 1\nm = int(input())\nfor leaf in read_rows(m):\n    print(\" \".join(f\"{v:.2f}\" for v in (leaf - mu) / sd))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef read_rows(n):\n    return np.array([[float(v) for v in input().split()] for _ in range(n)])\n\nmu = np.array([float(v) for v in input().split()])\nsd = np.array([float(v) for v in input().split()])\nm = int(input())\nfor leaf in read_rows(m):\n    # (leaf - mu) / sd, with a std of 0 replaced by 1\n    print(\" \".join(f\"{v:.2f}\" for v in leaf - mu))\n"
+   },
+   "mistake": {
+    "text": "Dividing by a std of 0.",
+    "why": "A column that never changed in training has std 0; the guard turns it into 1."
+   }
+  },
+  {
+   "id": "dl-17-1-q3",
+   "display": "17.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "From scores to the app's answer",
+   "prompt": "Line 1: m. Then m lines, each three scores (logits) for healthy, leaf_spot and blight.\nFor each line take the softmax and print <class> <probability> percent for the biggest class (1 decimal). Then print the line: For a real diagnosis and treatment, take the leaf to the local agriculture office.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "2\n0.2 1.1 3.0\n2.5 0.4 -1.0\n",
+     "out": "blight 82.6 percent\nhealthy 86.8 percent\nFor a real diagnosis and treatment, take the leaf to the local agriculture office."
+    },
+    {
+     "in": "4\n2.9 2.9 -1.6\n-2.9 -1.3 2.7\n-1.2 -0.9 0.6\n-1.0 1.1 -1.9\n",
+     "out": "healthy 49.7 percent\nblight 97.8 percent\nblight 72.0 percent\nleaf_spot 85.3 percent\nFor a real diagnosis and treatment, take the leaf to the local agriculture office."
+    },
+    {
+     "in": "1\n-2.9 3.2 3.3\n",
+     "out": "blight 52.4 percent\nFor a real diagnosis and treatment, take the leaf to the local agriculture office."
+    },
+    {
+     "in": "4\n3.6 3.1 2.9\n-1.8 -0.6 1.7\n3.2 1.2 0.7\n-0.4 1.1 1.4\n",
+     "out": "healthy 47.5 percent\nblight 88.5 percent\nhealthy 82.1 percent\nblight 52.5 percent\nFor a real diagnosis and treatment, take the leaf to the local agriculture office."
+    },
+    {
+     "in": "3\n-1.1 2.8 -2.0\n1.8 -0.3 1.3\n3.5 -2.3 2.7\n",
+     "out": "leaf_spot 97.2 percent\nhealthy 57.8 percent\nhealthy 68.9 percent\nFor a real diagnosis and treatment, take the leaf to the local agriculture office."
+    },
+    {
+     "in": "1\n0.0 2.2 2.9\n",
+     "out": "blight 64.4 percent\nFor a real diagnosis and treatment, take the leaf to the local agriculture office."
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Softmax of each score line, biggest class: blight 82.6 percent; healthy 86.8 percent; then the office line."
+    },
+    {
+     "test": 1,
+     "why": "Softmax of each score line, biggest class: healthy 49.7 percent; blight 97.8 percent; blight 72.0 percent; leaf_spot 85.3 percent; then the office line."
+    },
+    {
+     "test": 2,
+     "why": "Softmax of each score line, biggest class: blight 52.4 percent; then the office line."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax (3.3) turns scores into probabilities that add up to 1.",
+    "approach": "Subtract the max before np.exp; the biggest probability belongs to the biggest score.",
+    "outline": "For each line: e = np.exp(s - s.max()); p = e / e.sum(); print the class and 100 * p.max(); finally the office line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read m.",
+     "For each line compute the softmax.",
+     "Print the class and its probability in percent.",
+     "Print the office line at the end."
+    ],
+    "why": "The app shows a label and how sure it is, and always sends the farmer to the agriculture office. Time O(m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nOFFICE = \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"\n\nm = int(input())\nfor _ in range(m):\n    s = np.array([float(v) for v in input().split()])\n    e = np.exp(s - s.max())\n    p = e / e.sum()\n    k = int(p.argmax())\n    print(NAMES[k], f\"{100 * p[k]:.1f}\", \"percent\")\nprint(OFFICE)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nOFFICE = \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"\n\nm = int(input())\nfor _ in range(m):\n    s = np.array([float(v) for v in input().split()])\n    # softmax of the scores; the biggest class and its probability in percent\n    k = int(s.argmax())\n    print(NAMES[k], f\"{100 * s[k]:.1f}\", \"percent\")\nprint(OFFICE)\n"
+   },
+   "mistake": {
+    "text": "Printing the score as the probability.",
+    "why": "A score of 3.0 is not 3 percent or 300 percent; turn scores into probabilities with softmax first."
+   }
+  },
+  {
+   "id": "dl-17-1-q4",
+   "display": "17.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The always-the-same baseline",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge, label. The features are the five number columns in that order; the classes are healthy 0, leaf_spot 1, blight 2.\nThe input is n. Find the most common label in the first n rows and predict it for every later row. Print always <label>, then test accuracy <a> percent (1 decimal), then blight caught <k> of <b> (blight rows after n that the baseline calls blight).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,174,0.24,22,1.5,0,leaf_spot\npaddy,150,0.02,6,2.1,0,healthy\npaddy,56,0.31,2,10.6,0,blight\ntomato,152,0.24,10,2.4,0,leaf_spot\ntomato,155,0.11,1,0.1,0,healthy\nchilli,127,0.03,1,0.1,0,healthy\ntomato,196,0.01,2,0.4,0,healthy\ntomato,184,0.09,3,0.7,0,healthy\nchilli,172,0.15,0,2.5,0,healthy\ntomato,163,0.08,17,2.5,0,leaf_spot\nchilli,137,0.05,14,1.1,0,leaf_spot\npaddy,199,0.01,5,0.1,0,healthy\ntomato,92,0.15,28,0.1,0,leaf_spot\nchilli,143,0.08,6,0.7,0,healthy\nchilli,199,0.01,3,0.2,0,healthy\ntomato,160,0.04,0,1.6,0,healthy\nchilli,118,0.32,10,4.0,0,blight\nchilli,68,0.23,1,5.9,0,blight\nchilli,52,0.22,11,5.5,1,blight\ntomato,126,0.47,13,9.1,0,blight\npaddy,137,0.12,24,2.4,0,leaf_spot\nchilli,97,0.39,7,2.8,1,blight\nchilli,160,0.22,21,0.7,0,leaf_spot\ntomato,193,0.04,0,0.5,0,healthy\ntomato,138,0.09,3,1.6,0,healthy\npaddy,50,0.19,5,6.3,1,blight\nchilli,181,0.09,1,3.2,0,healthy\npaddy,167,0.19,10,5.6,0,leaf_spot\npaddy,201,0.15,26,0.2,0,leaf_spot\ntomato,186,0.01,5,0.2,0,healthy\npaddy,155,0.17,5,1.9,0,leaf_spot\nchilli,193,0.03,0,0.9,0,healthy\ntomato,127,0.13,16,1.9,0,leaf_spot\npaddy,155,0.07,5,2.4,0,healthy\ntomato,196,0.08,0,0.1,0,healthy\ntomato,138,0.09,17,4.9,0,leaf_spot\nchilli,167,0.11,20,2.7,0,leaf_spot\ntomato,157,0.01,0,0.1,0,healthy\ntomato,181,0.17,7,0.1,0,healthy\nchilli,153,0.06,21,3.6,0,leaf_spot\npaddy,137,0.17,5,4.5,0,blight\npaddy,136,0.12,15,4.8,0,leaf_spot\npaddy,178,0.01,2,0.1,0,healthy\nchilli,154,0.16,4,1.1,0,healthy\npaddy,217,0.14,0,1.1,0,healthy\ntomato,211,0.07,2,0.1,0,healthy\npaddy,127,0.04,0,0.9,0,healthy\npaddy,104,0.16,28,3.5,0,leaf_spot\ntomato,176,0.02,4,0.9,0,healthy\npaddy,164,0.07,5,0.1,0,healthy\ntomato,224,0.04,0,0.1,0,healthy\npaddy,141,0.01,0,0.6,0,healthy\nchilli,138,0.01,25,4.0,0,leaf_spot\ntomato,105,0.17,11,3.4,0,leaf_spot\n"
+   },
+   "tests": [
+    {
+     "in": "30\n",
+     "out": "always healthy\ntest accuracy 58.3 percent\nblight caught 0 of 1",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,174,0.24,22,1.5,0,leaf_spot\npaddy,150,0.02,6,2.1,0,healthy\npaddy,56,0.31,2,10.6,0,blight\ntomato,152,0.24,10,2.4,0,leaf_spot\ntomato,155,0.11,1,0.1,0,healthy\nchilli,127,0.03,1,0.1,0,healthy\ntomato,196,0.01,2,0.4,0,healthy\ntomato,184,0.09,3,0.7,0,healthy\nchilli,172,0.15,0,2.5,0,healthy\ntomato,163,0.08,17,2.5,0,leaf_spot\nchilli,137,0.05,14,1.1,0,leaf_spot\npaddy,199,0.01,5,0.1,0,healthy\ntomato,92,0.15,28,0.1,0,leaf_spot\nchilli,143,0.08,6,0.7,0,healthy\nchilli,199,0.01,3,0.2,0,healthy\ntomato,160,0.04,0,1.6,0,healthy\nchilli,118,0.32,10,4.0,0,blight\nchilli,68,0.23,1,5.9,0,blight\nchilli,52,0.22,11,5.5,1,blight\ntomato,126,0.47,13,9.1,0,blight\npaddy,137,0.12,24,2.4,0,leaf_spot\nchilli,97,0.39,7,2.8,1,blight\nchilli,160,0.22,21,0.7,0,leaf_spot\ntomato,193,0.04,0,0.5,0,healthy\ntomato,138,0.09,3,1.6,0,healthy\npaddy,50,0.19,5,6.3,1,blight\nchilli,181,0.09,1,3.2,0,healthy\npaddy,167,0.19,10,5.6,0,leaf_spot\npaddy,201,0.15,26,0.2,0,leaf_spot\ntomato,186,0.01,5,0.2,0,healthy\npaddy,155,0.17,5,1.9,0,leaf_spot\nchilli,193,0.03,0,0.9,0,healthy\ntomato,127,0.13,16,1.9,0,leaf_spot\npaddy,155,0.07,5,2.4,0,healthy\ntomato,196,0.08,0,0.1,0,healthy\ntomato,138,0.09,17,4.9,0,leaf_spot\nchilli,167,0.11,20,2.7,0,leaf_spot\ntomato,157,0.01,0,0.1,0,healthy\ntomato,181,0.17,7,0.1,0,healthy\nchilli,153,0.06,21,3.6,0,leaf_spot\npaddy,137,0.17,5,4.5,0,blight\npaddy,136,0.12,15,4.8,0,leaf_spot\npaddy,178,0.01,2,0.1,0,healthy\nchilli,154,0.16,4,1.1,0,healthy\npaddy,217,0.14,0,1.1,0,healthy\ntomato,211,0.07,2,0.1,0,healthy\npaddy,127,0.04,0,0.9,0,healthy\npaddy,104,0.16,28,3.5,0,leaf_spot\ntomato,176,0.02,4,0.9,0,healthy\npaddy,164,0.07,5,0.1,0,healthy\ntomato,224,0.04,0,0.1,0,healthy\npaddy,141,0.01,0,0.6,0,healthy\nchilli,138,0.01,25,4.0,0,leaf_spot\ntomato,105,0.17,11,3.4,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "36\n",
+     "out": "always healthy\ntest accuracy 40.0 percent\nblight caught 0 of 4",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,169,0.02,0,0.1,0,healthy\npaddy,215,0.01,0,0.2,0,healthy\ntomato,182,0.05,2,2.8,0,healthy\nchilli,111,0.22,12,1.7,0,leaf_spot\npaddy,154,0.08,6,0.1,0,healthy\ntomato,129,0.22,13,0.7,0,leaf_spot\nchilli,173,0.17,0,0.1,0,healthy\nchilli,133,0.32,5,7.7,0,blight\npaddy,77,0.32,0,4.9,1,blight\ntomato,159,0.11,13,2.4,0,leaf_spot\npaddy,174,0.13,14,1.3,0,leaf_spot\nchilli,202,0.1,6,2.0,0,healthy\nchilli,72,0.48,3,6.4,1,blight\nchilli,119,0.35,11,4.1,0,blight\nchilli,173,0.05,3,0.1,0,healthy\npaddy,189,0.01,7,1.7,0,healthy\ntomato,118,0.14,0,0.1,0,healthy\ntomato,143,0.14,17,3.8,0,leaf_spot\ntomato,177,0.11,2,0.3,0,healthy\nchilli,207,0.05,0,3.2,0,healthy\nchilli,121,0.17,27,2.0,0,leaf_spot\npaddy,169,0.04,1,0.1,0,healthy\ntomato,153,0.11,20,4.4,1,leaf_spot\nchilli,128,0.31,11,9.7,0,blight\npaddy,175,0.11,3,2.4,0,healthy\nchilli,188,0.05,0,2.8,0,healthy\ntomato,133,0.15,24,3.8,0,leaf_spot\ntomato,110,0.48,0,6.6,0,blight\ntomato,152,0.15,18,4.1,0,leaf_spot\ntomato,168,0.07,6,0.7,0,healthy\ntomato,134,0.11,6,1.4,0,leaf_spot\nchilli,187,0.05,0,0.1,0,healthy\ntomato,141,0.12,0,0.1,0,healthy\nchilli,108,0.15,12,1.3,0,leaf_spot\nchilli,181,0.13,6,3.3,0,leaf_spot\ntomato,220,0.09,0,0.1,0,healthy\ntomato,152,0.03,10,0.8,0,leaf_spot\npaddy,174,0.13,3,0.1,0,healthy\npaddy,201,0.1,7,3.1,0,leaf_spot\npaddy,61,0.19,2,9.8,1,blight\nchilli,157,0.04,6,0.1,0,healthy\npaddy,164,0.03,3,2.6,0,healthy\npaddy,57,0.29,7,5.1,0,blight\npaddy,77,0.45,5,5.1,1,blight\ntomato,161,0.07,7,1.0,0,healthy\ntomato,154,0.01,17,2.6,0,leaf_spot\npaddy,130,0.07,7,3.3,0,leaf_spot\ntomato,193,0.07,2,1.6,0,healthy\npaddy,70,0.28,12,7.5,1,blight\npaddy,170,0.19,27,2.1,0,leaf_spot\ntomato,141,0.04,2,1.8,0,healthy\n"
+     }
+    },
+    {
+     "in": "25\n",
+     "out": "always healthy\ntest accuracy 17.6 percent\nblight caught 0 of 5",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,165,0.17,1,0.7,0,healthy\ntomato,175,0.01,6,1.4,0,healthy\nchilli,113,0.21,10,9.1,0,blight\npaddy,206,0.07,0,0.3,0,healthy\nchilli,94,0.3,4,8.0,1,blight\nchilli,108,0.29,9,6.9,1,blight\nchilli,193,0.11,20,2.8,0,leaf_spot\ntomato,160,0.17,13,0.1,0,leaf_spot\ntomato,161,0.23,16,3.5,0,leaf_spot\npaddy,158,0.01,1,0.1,0,healthy\nchilli,137,0.24,21,0.7,0,leaf_spot\nchilli,108,0.17,12,4.3,1,leaf_spot\ntomato,96,0.43,11,2.8,1,blight\ntomato,98,0.31,2,5.3,1,blight\nchilli,137,0.32,0,5.0,0,blight\npaddy,148,0.11,22,2.6,0,leaf_spot\ntomato,179,0.23,20,1.7,0,leaf_spot\nchilli,174,0.15,20,3.3,0,leaf_spot\npaddy,150,0.01,0,0.1,0,healthy\ntomato,209,0.04,0,2.4,0,healthy\npaddy,156,0.04,0,0.7,0,healthy\nchilli,159,0.14,27,0.6,0,leaf_spot\npaddy,175,0.01,0,0.1,0,healthy\npaddy,216,0.09,3,0.5,0,healthy\ntomato,187,0.01,0,0.7,0,healthy\nchilli,154,0.05,5,4.1,0,leaf_spot\npaddy,215,0.01,6,1.0,0,healthy\npaddy,167,0.07,28,3.8,0,leaf_spot\nchilli,154,0.18,0,1.4,0,healthy\ntomato,130,0.08,21,1.2,0,leaf_spot\nchilli,90,0.33,10,6.0,1,blight\ntomato,106,0.21,10,2.1,0,leaf_spot\nchilli,148,0.19,26,4.2,0,leaf_spot\npaddy,145,0.27,4,7.7,1,blight\npaddy,134,0.09,13,1.5,0,leaf_spot\nchilli,77,0.17,11,7.3,1,blight\npaddy,178,0.14,6,3.3,0,leaf_spot\npaddy,72,0.24,12,8.0,1,blight\npaddy,101,0.07,11,0.4,0,leaf_spot\nchilli,226,0.08,0,0.3,0,healthy\ntomato,155,0.14,15,4.7,0,leaf_spot\nchilli,113,0.3,4,5.6,0,blight\n"
+     }
+    },
+    {
+     "in": "40\n",
+     "out": "always healthy\ntest accuracy 38.9 percent\nblight caught 0 of 2",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,164,0.04,0,0.1,0,healthy\nchilli,144,0.1,10,3.1,0,leaf_spot\ntomato,111,0.09,24,3.4,0,leaf_spot\ntomato,187,0.17,0,0.5,0,healthy\npaddy,191,0.2,17,2.6,0,leaf_spot\nchilli,131,0.01,6,0.1,0,healthy\nchilli,155,0.17,16,0.6,0,leaf_spot\ntomato,205,0.09,3,2.8,0,healthy\nchilli,187,0.06,3,0.1,0,healthy\ntomato,182,0.17,0,0.1,0,healthy\npaddy,180,0.01,0,2.0,0,healthy\nchilli,106,0.36,4,5.9,1,blight\npaddy,131,0.19,7,4.9,1,blight\npaddy,169,0.03,3,0.4,0,healthy\nchilli,164,0.09,0,0.5,0,healthy\npaddy,172,0.01,1,0.4,0,healthy\nchilli,146,0.08,14,4.8,0,leaf_spot\ntomato,180,0.1,0,1.3,0,healthy\ntomato,182,0.16,5,0.1,0,healthy\ntomato,176,0.01,0,0.5,0,healthy\ntomato,172,0.04,5,1.1,0,healthy\npaddy,177,0.06,0,2.5,0,healthy\npaddy,150,0.33,5,8.5,1,blight\npaddy,91,0.2,10,10.6,0,blight\nchilli,131,0.02,5,0.1,0,healthy\nchilli,152,0.04,3,0.1,0,healthy\npaddy,150,0.1,18,2.4,0,leaf_spot\npaddy,207,0.07,5,0.1,0,healthy\npaddy,178,0.11,2,0.5,0,healthy\npaddy,200,0.02,9,1.9,0,leaf_spot\nchilli,97,0.29,7,5.2,0,blight\npaddy,150,0.18,12,2.5,1,leaf_spot\ntomato,102,0.11,7,9.5,1,blight\npaddy,179,0.2,14,4.6,0,leaf_spot\npaddy,167,0.15,10,1.3,0,leaf_spot\nchilli,137,0.11,0,0.1,0,healthy\nchilli,104,0.07,20,3.2,0,leaf_spot\ntomato,154,0.33,12,6.7,1,blight\nchilli,143,0.18,22,3.3,0,leaf_spot\npaddy,100,0.06,22,0.7,0,leaf_spot\ntomato,137,0.08,11,1.4,0,leaf_spot\npaddy,67,0.19,11,5.1,1,blight\ntomato,99,0.12,17,0.1,0,leaf_spot\nchilli,202,0.09,5,2.6,0,healthy\ntomato,130,0.01,18,4.8,0,leaf_spot\npaddy,163,0.15,12,3.0,0,leaf_spot\ntomato,113,0.2,4,2.1,0,leaf_spot\npaddy,140,0.1,13,4.5,0,leaf_spot\nchilli,75,0.33,10,7.1,1,blight\npaddy,166,0.03,10,2.3,0,leaf_spot\npaddy,188,0.04,1,1.0,0,healthy\npaddy,143,0.15,1,2.9,0,healthy\npaddy,173,0.18,6,1.1,0,healthy\nchilli,134,0.01,7,1.1,0,healthy\ntomato,134,0.11,23,4.2,0,leaf_spot\ntomato,151,0.17,24,2.5,0,leaf_spot\ntomato,187,0.15,0,0.1,0,healthy\npaddy,171,0.01,5,2.2,0,healthy\n"
+     }
+    },
+    {
+     "in": "32\n",
+     "out": "always healthy\ntest accuracy 51.6 percent\nblight caught 0 of 8",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,138,0.02,6,2.0,0,healthy\nchilli,77,0.28,3,6.6,0,blight\npaddy,155,0.16,0,0.1,0,healthy\npaddy,85,0.49,5,3.7,0,blight\ntomato,187,0.17,0,0.1,0,healthy\nchilli,146,0.2,7,2.6,0,leaf_spot\npaddy,150,0.01,0,0.1,0,healthy\ntomato,189,0.09,0,0.1,0,healthy\npaddy,133,0.38,8,6.2,0,blight\ntomato,112,0.1,12,2.5,0,leaf_spot\nchilli,121,0.38,12,6.5,1,blight\npaddy,118,0.15,9,3.0,0,leaf_spot\nchilli,134,0.22,11,0.4,0,leaf_spot\ntomato,133,0.07,0,0.1,0,healthy\nchilli,133,0.06,27,5.0,0,leaf_spot\nchilli,121,0.02,0,0.1,0,healthy\nchilli,199,0.07,6,3.0,0,healthy\ntomato,157,0.14,4,0.1,0,healthy\ntomato,139,0.11,16,4.2,0,leaf_spot\ntomato,175,0.18,0,0.1,0,healthy\ntomato,115,0.3,9,6.4,1,blight\nchilli,162,0.01,1,0.1,0,healthy\npaddy,177,0.18,16,3.2,0,leaf_spot\nchilli,172,0.06,3,2.6,0,leaf_spot\ntomato,126,0.02,0,2.9,0,healthy\npaddy,91,0.05,20,2.1,0,leaf_spot\npaddy,84,0.28,4,9.7,0,blight\npaddy,67,0.47,7,3.1,1,blight\ntomato,132,0.05,26,3.4,0,leaf_spot\ntomato,117,0.13,10,3.4,0,leaf_spot\ntomato,87,0.37,6,3.7,1,blight\ntomato,98,0.09,15,0.4,0,leaf_spot\npaddy,124,0.2,25,0.1,0,leaf_spot\nchilli,182,0.01,0,0.4,0,healthy\nchilli,188,0.19,11,0.3,0,leaf_spot\npaddy,194,0.01,0,1.6,0,healthy\nchilli,193,0.02,6,2.7,0,healthy\npaddy,191,0.02,0,2.1,0,healthy\nchilli,130,0.42,4,5.3,0,blight\ntomato,180,0.16,0,0.1,0,healthy\npaddy,165,0.11,1,2.3,0,healthy\nchilli,138,0.11,4,0.1,0,healthy\npaddy,95,0.27,4,8.1,0,blight\nchilli,200,0.11,1,0.3,0,healthy\ntomato,177,0.08,4,0.1,0,healthy\npaddy,97,0.38,9,5.9,1,blight\ntomato,59,0.33,2,9.0,0,blight\npaddy,146,0.15,8,3.6,0,leaf_spot\npaddy,193,0.07,5,1.6,0,healthy\npaddy,185,0.07,0,1.9,0,healthy\npaddy,181,0.06,13,2.9,0,leaf_spot\ntomato,133,0.21,8,0.4,0,leaf_spot\ntomato,82,0.2,3,5.4,1,blight\nchilli,145,0.06,0,0.9,0,healthy\npaddy,119,0.15,22,1.6,0,leaf_spot\ntomato,99,0.46,4,5.0,1,blight\nchilli,176,0.08,4,0.1,0,healthy\nchilli,202,0.01,0,3.1,0,healthy\nchilli,178,0.03,2,0.6,0,healthy\npaddy,153,0.09,2,0.1,0,healthy\npaddy,87,0.42,7,4.9,0,blight\nchilli,70,0.32,5,6.0,0,blight\npaddy,170,0.14,21,1.5,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "28\n",
+     "out": "always healthy\ntest accuracy 68.2 percent\nblight caught 0 of 5",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,108,0.16,21,4.4,1,leaf_spot\nchilli,189,0.1,0,0.9,0,healthy\npaddy,205,0.07,0,0.1,0,healthy\ntomato,152,0.09,5,2.6,0,healthy\nchilli,88,0.21,13,10.8,0,blight\ntomato,198,0.03,0,0.5,0,healthy\nchilli,87,0.22,14,2.6,0,leaf_spot\ntomato,134,0.31,3,7.2,0,blight\nchilli,191,0.12,0,2.4,0,healthy\npaddy,108,0.3,7,6.0,1,blight\ntomato,162,0.17,11,4.0,0,leaf_spot\nchilli,120,0.22,1,5.4,1,blight\npaddy,164,0.07,13,3.8,0,leaf_spot\ntomato,111,0.21,1,6.4,1,blight\nchilli,134,0.17,2,0.1,0,healthy\npaddy,128,0.28,12,5.5,1,blight\ntomato,159,0.08,25,4.2,0,leaf_spot\npaddy,67,0.26,1,4.7,1,blight\nchilli,114,0.34,2,5.1,1,blight\ntomato,178,0.14,0,0.6,0,healthy\npaddy,160,0.01,0,1.0,0,healthy\npaddy,122,0.4,10,3.7,0,blight\npaddy,193,0.18,0,2.5,0,healthy\npaddy,153,0.14,19,5.3,0,leaf_spot\nchilli,200,0.03,0,0.1,0,healthy\ntomato,203,0.01,0,0.1,0,healthy\nchilli,194,0.13,3,0.1,0,healthy\ntomato,214,0.19,4,0.1,0,healthy\ntomato,148,0.16,6,0.1,0,healthy\ntomato,147,0.07,7,1.1,0,healthy\ntomato,195,0.14,0,0.1,0,healthy\ntomato,135,0.31,8,5.5,1,blight\npaddy,131,0.36,6,6.9,1,blight\nchilli,203,0.12,0,0.1,0,healthy\nchilli,168,0.01,0,0.7,0,healthy\nchilli,191,0.07,0,0.1,0,healthy\nchilli,141,0.01,6,2.7,0,leaf_spot\ntomato,159,0.09,0,0.3,0,healthy\ntomato,198,0.02,0,0.1,0,healthy\nchilli,198,0.14,0,0.1,0,healthy\ntomato,155,0.25,8,6.7,0,blight\ntomato,207,0.01,0,2.1,0,healthy\npaddy,98,0.01,17,4.8,0,leaf_spot\npaddy,194,0.09,1,2.1,0,healthy\nchilli,68,0.27,5,10.9,1,blight\nchilli,70,0.4,8,5.9,0,blight\ntomato,172,0.01,3,1.3,0,healthy\ntomato,117,0.01,0,0.4,0,healthy\npaddy,141,0.16,5,1.8,0,healthy\nchilli,144,0.01,0,0.1,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With n = 30: always healthy; test accuracy 58.3 percent; blight caught 0 of 1."
+    },
+    {
+     "test": 1,
+     "why": "With n = 36: always healthy; test accuracy 40.0 percent; blight caught 0 of 4."
+    },
+    {
+     "test": 2,
+     "why": "With n = 25: always healthy; test accuracy 17.6 percent; blight caught 0 of 5."
+    }
+   ],
+   "hints": {
+    "idea": "A baseline tells you what a model must beat.",
+    "approach": "np.bincount(y[:n]).argmax() is the most common label.",
+    "outline": "major; test = y[n:]; accuracy = mean(test == major); blight caught is the blight count only if major is blight."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and n.",
+     "Find the most common training label.",
+     "Score it on the rows after n.",
+     "Count the blight rows it catches."
+    ],
+    "why": "A high baseline accuracy can still catch no sick leaf: per-class numbers show it. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nn = int(input())\nmajor = int(np.bincount(y[:n], minlength=3).argmax())\ntest = y[n:]\nprint(\"always\", NAMES[major])\nprint(\"test accuracy\", f\"{100 * np.mean(test == major):.1f}\", \"percent\")\nprint(\"blight caught\", int(((test == 2) & (major == 2)).sum()), \"of\", int((test == 2).sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nn = int(input())\n# the most common label among the first n rows; predict it for every later row\nmajor = 0\ntest = y[n:]\nprint(\"always\", NAMES[major])\nprint(\"test accuracy\", f\"{0:.1f}\", \"percent\")\nprint(\"blight caught\", 0, \"of\", int((test == 2).sum()))\n"
+   },
+   "mistake": {
+    "text": "Finding the most common label over the whole file.",
+    "why": "Only the training rows (the first n) may decide the baseline."
+   }
+  },
+  {
+   "id": "dl-17-1-q5",
+   "display": "17.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Confusion table and per-class counts",
+   "prompt": "Line 1: the true labels, line 2: the app's labels (healthy, leaf_spot or blight, the same count).\nMake the 3 x 3 table: row = true class, column = predicted class, both in the order healthy, leaf_spot, blight. For each class print <name> <three counts> right <k> of <n>, then overall right <k> of <total>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "healthy healthy leaf_spot blight blight leaf_spot healthy\nhealthy leaf_spot leaf_spot blight healthy leaf_spot healthy\n",
+     "out": "healthy 2 1 0 right 2 of 3\nleaf_spot 0 2 0 right 2 of 2\nblight 1 0 1 right 1 of 2\noverall right 5 of 7"
+    },
+    {
+     "in": "blight healthy healthy leaf_spot blight blight healthy healthy leaf_spot blight blight\nblight blight healthy leaf_spot blight blight healthy healthy healthy blight leaf_spot\n",
+     "out": "healthy 3 0 1 right 3 of 4\nleaf_spot 1 1 0 right 1 of 2\nblight 0 1 4 right 4 of 5\noverall right 8 of 11"
+    },
+    {
+     "in": "leaf_spot blight leaf_spot healthy leaf_spot healthy\nleaf_spot blight leaf_spot healthy leaf_spot healthy\n",
+     "out": "healthy 2 0 0 right 2 of 2\nleaf_spot 0 3 0 right 3 of 3\nblight 0 0 1 right 1 of 1\noverall right 6 of 6"
+    },
+    {
+     "in": "healthy blight leaf_spot leaf_spot healthy leaf_spot blight healthy blight\nhealthy blight leaf_spot leaf_spot healthy leaf_spot healthy healthy blight\n",
+     "out": "healthy 3 0 0 right 3 of 3\nleaf_spot 0 3 0 right 3 of 3\nblight 1 0 2 right 2 of 3\noverall right 8 of 9"
+    },
+    {
+     "in": "blight leaf_spot healthy leaf_spot blight healthy healthy healthy leaf_spot\nblight leaf_spot healthy leaf_spot blight healthy healthy healthy blight\n",
+     "out": "healthy 4 0 0 right 4 of 4\nleaf_spot 0 2 1 right 2 of 3\nblight 0 0 2 right 2 of 2\noverall right 8 of 9"
+    },
+    {
+     "in": "blight leaf_spot blight healthy blight healthy blight healthy blight leaf_spot\nblight leaf_spot blight healthy leaf_spot healthy blight healthy blight leaf_spot\n",
+     "out": "healthy 3 0 0 right 3 of 3\nleaf_spot 0 2 0 right 2 of 2\nblight 0 1 4 right 4 of 5\noverall right 9 of 10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Rows are true classes, columns predicted: healthy 2 1 0 right 2 of 3; leaf_spot 0 2 0 right 2 of 2; blight 1 0 1 right 1 of 2; overall right 5 of 7."
+    },
+    {
+     "test": 1,
+     "why": "Rows are true classes, columns predicted: healthy 3 0 1 right 3 of 4; leaf_spot 1 1 0 right 1 of 2; blight 0 1 4 right 4 of 5; overall right 8 of 11."
+    },
+    {
+     "test": 2,
+     "why": "Rows are true classes, columns predicted: healthy 2 0 0 right 2 of 2; leaf_spot 0 3 0 right 3 of 3; blight 0 0 1 right 1 of 1; overall right 6 of 6."
+    }
+   ],
+   "hints": {
+    "idea": "The confusion table shows which class is mistaken for which.",
+    "approach": "table[true, pred] += 1 for each pair; the diagonal is the right answers.",
+    "outline": "Fill the table; for each row print its counts, the diagonal and the row sum; overall: np.trace."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both label lines.",
+     "Count each (true, predicted) pair.",
+     "Print each row with right k of n.",
+     "Print the overall right count."
+    ],
+    "why": "For the farmer, blight called healthy is the worst mistake: the table shows it in row blight, column healthy. Time O(m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\ntrue = [NAMES.index(v) for v in input().split()]\npred = [NAMES.index(v) for v in input().split()]\ntable = np.zeros((3, 3), dtype=int)\nfor t, p in zip(true, pred):\n    table[t, p] += 1\nfor k, name in enumerate(NAMES):\n    print(name, \" \".join(str(int(v)) for v in table[k]), \"right\", int(table[k, k]), \"of\", int(table[k].sum()))\nprint(\"overall right\", int(np.trace(table)), \"of\", len(true))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\ntrue = [NAMES.index(v) for v in input().split()]\npred = [NAMES.index(v) for v in input().split()]\ntable = np.zeros((3, 3), dtype=int)\n# count each (true, predicted) pair in table[true, pred]\nfor k, name in enumerate(NAMES):\n    print(name, \" \".join(str(int(v)) for v in table[k]), \"right\", int(table[k, k]), \"of\", int(table[k].sum()))\nprint(\"overall right\", int(np.trace(table)), \"of\", len(true))\n"
+   },
+   "mistake": {
+    "text": "Swapping rows and columns.",
+    "why": "Rows are the true class; columns are what the app said."
+   }
+  },
+  {
+   "id": "dl-17-1-q6",
+   "display": "17.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The app's network: one forward pass",
+   "prompt": "Line 1: h. Then W1 (5 lines of h numbers), b1 (h numbers), W2 (h lines of 3 numbers), b2 (3 numbers), then m and m scaled leaves (5 numbers each).\nFor each leaf compute H = ReLU(leaf W1 + b1), scores = H W2 + b2 and the row softmax. Print the three probabilities (3 decimals) and the class name (healthy, leaf_spot, blight).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2\n-0.4 0.7\n0.1 -0.7\n-0.7 0.3\n-0.8 -0.1\n0.8 -0.0\n0.1 -0.3\n0.6 0.7 1.5\n1.2 0.2 1.3\n0.1 -0.2 -0.3\n1\n-1.5 0.1 -0.5 1.6 1.9\n",
+     "out": "0.250 0.211 0.539 blight"
+    },
+    {
+     "in": "3\n0.8 0.8 -0.4\n-0.9 -1.0 -0.3\n0.8 -0.5 0.1\n-0.6 0.4 0.9\n-0.2 0.1 -0.8\n0.2 -0.4 -0.4\n1.1 1.1 0.2\n0.9 0.2 -0.1\n0.9 -0.1 -1.0\n0.0 -0.2 0.1\n2\n2.0 0.2 0.6 1.4 1.4\n-0.9 -1.1 0.3 -1.3 -0.6\n",
+     "out": "0.704 0.216 0.079 healthy\n0.481 0.394 0.125 healthy"
+    },
+    {
+     "in": "4\n-0.1 -0.6 -0.9 -0.7\n0.9 -1.0 0.9 -0.1\n0.3 -0.3 -0.2 0.1\n0.3 0.6 1.0 0.5\n1.0 0.7 0.5 0.6\n0.3 0.3 0.3 0.2\n-0.4 1.1 -0.7\n-0.2 0.4 -0.1\n0.1 0.5 -0.1\n1.3 -1.1 -0.9\n-0.4 0.1 0.1\n3\n-0.6 -1.2 -0.6 0.5 1.1\n0.3 -1.3 -0.4 -1.7 0.5\n-1.5 2.0 1.9 1.0 0.1\n",
+     "out": "0.615 0.354 0.031 healthy\n0.179 0.498 0.322 leaf_spot\n0.065 0.934 0.000 leaf_spot"
+    },
+    {
+     "in": "3\n0.3 0.6 -0.9\n0.3 0.6 0.9\n-0.7 -0.2 0.6\n-0.8 0.2 -0.7\n0.3 0.5 -0.5\n0.2 -0.1 0.2\n-0.4 -1.2 1.2\n-0.1 1.3 0.4\n-0.6 0.7 1.2\n-0.3 -0.4 0.2\n3\n-0.9 0.9 1.2 1.0 -1.6\n0.5 0.1 -1.9 0.2 -0.1\n-0.6 -1.3 1.8 -1.1 1.5\n",
+     "out": "0.005 0.127 0.868 blight\n0.037 0.024 0.940 blight\n0.115 0.249 0.635 blight"
+    },
+    {
+     "in": "3\n-0.8 0.3 -0.3\n0.3 -0.2 0.2\n-0.5 -0.2 -0.4\n0.8 -0.8 0.0\n-0.9 -0.7 0.0\n-0.2 0.5 -0.1\n-0.5 0.4 0.0\n-1.0 -1.1 0.2\n-1.5 1.5 -1.4\n0.2 0.5 -0.0\n3\n-1.4 -0.8 0.5 1.4 0.3\n1.2 -1.1 1.7 0.7 -1.3\n0.5 -0.1 -0.4 1.6 -0.5\n",
+     "out": "0.147 0.626 0.228 leaf_spot\n0.191 0.231 0.578 blight\n0.145 0.629 0.227 leaf_spot"
+    },
+    {
+     "in": "2\n0.6 0.1\n0.2 -0.6\n0.8 -0.1\n-0.4 0.2\n-0.8 -0.6\n0.5 -0.4\n0.5 0.2 -0.7\n0.1 0.6 -0.7\n0.2 -0.1 0.2\n3\n1.5 1.4 1.6 0.0 1.3\n-0.8 0.7 -1.8 -1.1 -1.7\n-1.0 -1.0 -0.1 -0.5 -1.7\n",
+     "out": "0.659 0.275 0.066 healthy\n0.462 0.305 0.232 healthy\n0.506 0.440 0.054 healthy"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "ReLU hidden layer, output scores, softmax: 0.250 0.211 0.539 blight."
+    },
+    {
+     "test": 1,
+     "why": "ReLU hidden layer, output scores, softmax: 0.704 0.216 0.079 healthy; 0.481 0.394 0.125 healthy."
+    },
+    {
+     "test": 2,
+     "why": "ReLU hidden layer, output scores, softmax: 0.615 0.354 0.031 healthy; 0.179 0.498 0.322 leaf_spot; 0.065 0.934 0.000 leaf_spot."
+    }
+   ],
+   "hints": {
+    "idea": "This is the app's model answering: Linear, ReLU, Linear, softmax.",
+    "approach": "Stack the leaves into Z (m, 5): H = np.maximum(0, Z @ W1 + b1), S = H @ W2 + b2.",
+    "outline": "Read everything; H; S; softmax with the row max subtracted; print each row and its argmax name."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h and the weights.",
+     "Read the m leaves.",
+     "Hidden layer with ReLU.",
+     "Output scores and row softmax.",
+     "Print probabilities and the class."
+    ],
+    "why": "The same forward pass PyTorch's nn.Sequential(nn.Linear(5, h), nn.ReLU(), nn.Linear(h, 3)) does in the app. Time O(m h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\n\ndef read_rows(n):\n    return np.array([[float(v) for v in input().split()] for _ in range(n)])\n\nh = int(input())\nW1 = read_rows(5)\nb1 = np.array([float(v) for v in input().split()])\nW2 = read_rows(h)\nb2 = np.array([float(v) for v in input().split()])\nm = int(input())\nZ = read_rows(m)\nH = np.maximum(0, Z @ W1 + b1)\nS = H @ W2 + b2\nE = np.exp(S - S.max(axis=1, keepdims=True))\nP = E / E.sum(axis=1, keepdims=True)\nfor p in P:\n    print(\" \".join(f\"{v:.3f}\" for v in p), NAMES[int(p.argmax())])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\n\ndef read_rows(n):\n    return np.array([[float(v) for v in input().split()] for _ in range(n)])\n\nh = int(input())\nW1 = read_rows(5)\nb1 = np.array([float(v) for v in input().split()])\nW2 = read_rows(h)\nb2 = np.array([float(v) for v in input().split()])\nm = int(input())\nZ = read_rows(m)\n# hidden layer with ReLU, then the output layer, then a row softmax\nS = Z @ W1 @ W2\nfor p in S:\n    print(\" \".join(f\"{v:.3f}\" for v in p), NAMES[int(p.argmax())])\n"
+   },
+   "mistake": {
+    "text": "Forgetting the ReLU.",
+    "why": "Without it the two layers are one straight-line layer (3.2)."
+   }
+  },
+  {
+   "id": "dl-17-1-q7",
+   "display": "17.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Sure or not sure",
+   "prompt": "Line 1: the threshold t. Line 2: m. Then m lines of three probabilities (healthy, leaf_spot, blight).\nFor leaf k (from 1): if its biggest probability is at least t print leaf <k> <class>, else leaf <k> not sure: take a clearer photo. Then print sure answers <s> of <m>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0.6\n3\n0.05 0.13 0.82\n0.40 0.45 0.15\n0.70 0.20 0.10\n",
+     "out": "leaf 1 blight\nleaf 2 not sure: take a clearer photo\nleaf 3 healthy\nsure answers 2 of 3"
+    },
+    {
+     "in": "0.5\n3\n0.44 0.30 0.26\n0.69 0.16 0.15\n0.43 0.42 0.15\n",
+     "out": "leaf 1 not sure: take a clearer photo\nleaf 2 healthy\nleaf 3 not sure: take a clearer photo\nsure answers 1 of 3"
+    },
+    {
+     "in": "0.5\n6\n0.38 0.23 0.39\n0.14 0.53 0.33\n0.58 0.26 0.16\n0.30 0.28 0.42\n0.40 0.54 0.06\n0.05 0.74 0.21\n",
+     "out": "leaf 1 not sure: take a clearer photo\nleaf 2 leaf_spot\nleaf 3 healthy\nleaf 4 not sure: take a clearer photo\nleaf 5 leaf_spot\nleaf 6 leaf_spot\nsure answers 4 of 6"
+    },
+    {
+     "in": "0.7\n6\n0.06 0.65 0.29\n0.28 0.16 0.56\n0.38 0.26 0.36\n0.57 0.14 0.29\n0.33 0.46 0.21\n0.25 0.10 0.65\n",
+     "out": "leaf 1 not sure: take a clearer photo\nleaf 2 not sure: take a clearer photo\nleaf 3 not sure: take a clearer photo\nleaf 4 not sure: take a clearer photo\nleaf 5 not sure: take a clearer photo\nleaf 6 not sure: take a clearer photo\nsure answers 0 of 6"
+    },
+    {
+     "in": "0.6\n5\n0.40 0.16 0.44\n0.04 0.45 0.51\n0.05 0.32 0.63\n0.37 0.29 0.34\n0.49 0.32 0.19\n",
+     "out": "leaf 1 not sure: take a clearer photo\nleaf 2 not sure: take a clearer photo\nleaf 3 blight\nleaf 4 not sure: take a clearer photo\nleaf 5 not sure: take a clearer photo\nsure answers 1 of 5"
+    },
+    {
+     "in": "0.7\n5\n0.38 0.25 0.37\n0.13 0.32 0.55\n0.27 0.32 0.41\n0.29 0.35 0.36\n0.44 0.18 0.38\n",
+     "out": "leaf 1 not sure: take a clearer photo\nleaf 2 not sure: take a clearer photo\nleaf 3 not sure: take a clearer photo\nleaf 4 not sure: take a clearer photo\nleaf 5 not sure: take a clearer photo\nsure answers 0 of 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Threshold 0.6: leaf 1 blight; leaf 2 not sure: take a clearer photo; leaf 3 healthy; sure answers 2 of 3."
+    },
+    {
+     "test": 1,
+     "why": "Threshold 0.5: leaf 1 not sure: take a clearer photo; leaf 2 healthy; leaf 3 not sure: take a clearer photo; sure answers 1 of 3."
+    },
+    {
+     "test": 2,
+     "why": "Threshold 0.5: leaf 1 not sure: take a clearer photo; leaf 2 leaf_spot; leaf 3 healthy; leaf 4 not sure: take a clearer photo; leaf 5 leaf_spot; leaf 6 leaf_spot; sure answers 4 of 6."
+    }
+   ],
+   "hints": {
+    "idea": "A good app says when it does not know.",
+    "approach": "p.max() >= t decides; p.argmax() names the class.",
+    "outline": "Loop over the leaves; count the sure ones; print each line and the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read t and m.",
+     "For each leaf compare the biggest probability with t.",
+     "Print the class or not sure.",
+     "Print how many were sure."
+    ],
+    "why": "A higher threshold gives fewer but safer answers; the rest are asked for a clearer photo. Time O(m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nt = float(input())\nm = int(input())\nsure = 0\nfor k in range(1, m + 1):\n    p = np.array([float(v) for v in input().split()])\n    if p.max() >= t:\n        sure += 1\n        print(\"leaf\", k, NAMES[int(p.argmax())])\n    else:\n        print(\"leaf\", k, \"not sure: take a clearer photo\")\nprint(\"sure answers\", sure, \"of\", m)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nt = float(input())\nm = int(input())\nfor k in range(1, m + 1):\n    p = np.array([float(v) for v in input().split()])\n    # below the threshold t the app is not sure\n    print(\"leaf\", k, NAMES[int(p.argmax())])\nprint(\"sure answers\", m, \"of\", m)\n"
+   },
+   "mistake": {
+    "text": "Using > instead of >= at the threshold.",
+    "why": "The rule says at least t: a probability equal to t counts as sure."
+   }
+  },
+  {
+   "id": "dl-17-1-q8",
+   "display": "17.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Score a saved model on the test leaves",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge, label. The features are the five number columns in that order; the classes are healthy 0, leaf_spot 1, blight 2.\nLine 1: n. Then a saved softmax layer: W (5 lines of 3 numbers) and b (3 numbers). Scale every row with the mean and std (np.std) of the first n rows; a std of 0 becomes 1. Predict the rows after n with argmax(row W + b). Print test right <k> of <t>, then for each class <name> right <k> of <n>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,205,0.14,2,0.3,0,healthy\ntomato,110,0.09,20,1.1,0,leaf_spot\ntomato,137,0.17,14,2.0,0,leaf_spot\ntomato,129,0.29,0,4.2,1,blight\nchilli,160,0.04,4,3.3,0,leaf_spot\nchilli,118,0.07,14,2.6,0,leaf_spot\nchilli,127,0.31,7,6.9,0,blight\npaddy,125,0.1,18,0.2,0,leaf_spot\ntomato,193,0.01,29,4.0,0,leaf_spot\npaddy,111,0.26,9,6.0,1,blight\nchilli,129,0.37,16,5.4,1,blight\npaddy,122,0.22,2,5.6,1,blight\npaddy,160,0.18,0,2.0,0,healthy\nchilli,183,0.11,0,2.3,0,healthy\nchilli,138,0.18,0,0.1,0,healthy\npaddy,138,0.29,10,4.3,1,blight\ntomato,78,0.26,8,7.3,1,blight\npaddy,116,0.25,20,1.7,1,leaf_spot\ntomato,118,0.06,17,1.1,0,leaf_spot\ntomato,117,0.35,4,7.2,1,blight\ntomato,134,0.06,0,1.6,0,healthy\npaddy,140,0.14,9,2.3,0,leaf_spot\ntomato,171,0.06,6,1.7,0,healthy\ntomato,153,0.03,2,0.1,0,healthy\nchilli,173,0.1,6,0.1,0,healthy\npaddy,125,0.12,25,1.9,0,leaf_spot\ntomato,139,0.09,12,2.0,0,leaf_spot\npaddy,141,0.09,19,1.9,0,leaf_spot\nchilli,125,0.22,15,3.7,0,leaf_spot\ntomato,140,0.17,14,2.7,0,leaf_spot\ntomato,148,0.16,13,3.0,0,leaf_spot\npaddy,168,0.01,0,0.1,0,healthy\npaddy,141,0.26,10,8.6,0,blight\ntomato,215,0.06,1,0.3,0,healthy\nchilli,86,0.26,11,5.0,0,blight\ntomato,153,0.13,0,0.1,0,healthy\nchilli,175,0.07,6,2.7,0,healthy\npaddy,175,0.04,22,4.8,0,leaf_spot\npaddy,217,0.02,6,0.1,0,healthy\npaddy,160,0.11,0,1.0,0,healthy\ntomato,122,0.09,0,0.1,0,healthy\ntomato,120,0.2,10,5.0,0,leaf_spot\npaddy,159,0.01,0,0.1,0,healthy\npaddy,130,0.48,8,9.2,0,blight\ntomato,195,0.13,20,2.8,0,leaf_spot\npaddy,189,0.02,0,0.1,0,healthy\nchilli,131,0.44,3,8.7,0,blight\npaddy,190,0.06,4,0.1,0,healthy\nchilli,136,0.09,22,0.7,0,leaf_spot\ntomato,107,0.14,21,0.8,0,leaf_spot\nchilli,172,0.15,0,1.6,0,healthy\n"
+   },
+   "tests": [
+    {
+     "in": "30\n1.0 0.0 -1.0\n-1.0 0.0 1.0\n-0.5 1.0 -0.5\n-1.0 -0.5 1.5\n0.0 0.0 0.5\n-0.3 0.2 0.0\n",
+     "out": "test right 19 of 21\nhealthy right 11 of 11\nleaf_spot right 4 of 6\nblight right 4 of 4",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,205,0.14,2,0.3,0,healthy\ntomato,110,0.09,20,1.1,0,leaf_spot\ntomato,137,0.17,14,2.0,0,leaf_spot\ntomato,129,0.29,0,4.2,1,blight\nchilli,160,0.04,4,3.3,0,leaf_spot\nchilli,118,0.07,14,2.6,0,leaf_spot\nchilli,127,0.31,7,6.9,0,blight\npaddy,125,0.1,18,0.2,0,leaf_spot\ntomato,193,0.01,29,4.0,0,leaf_spot\npaddy,111,0.26,9,6.0,1,blight\nchilli,129,0.37,16,5.4,1,blight\npaddy,122,0.22,2,5.6,1,blight\npaddy,160,0.18,0,2.0,0,healthy\nchilli,183,0.11,0,2.3,0,healthy\nchilli,138,0.18,0,0.1,0,healthy\npaddy,138,0.29,10,4.3,1,blight\ntomato,78,0.26,8,7.3,1,blight\npaddy,116,0.25,20,1.7,1,leaf_spot\ntomato,118,0.06,17,1.1,0,leaf_spot\ntomato,117,0.35,4,7.2,1,blight\ntomato,134,0.06,0,1.6,0,healthy\npaddy,140,0.14,9,2.3,0,leaf_spot\ntomato,171,0.06,6,1.7,0,healthy\ntomato,153,0.03,2,0.1,0,healthy\nchilli,173,0.1,6,0.1,0,healthy\npaddy,125,0.12,25,1.9,0,leaf_spot\ntomato,139,0.09,12,2.0,0,leaf_spot\npaddy,141,0.09,19,1.9,0,leaf_spot\nchilli,125,0.22,15,3.7,0,leaf_spot\ntomato,140,0.17,14,2.7,0,leaf_spot\ntomato,148,0.16,13,3.0,0,leaf_spot\npaddy,168,0.01,0,0.1,0,healthy\npaddy,141,0.26,10,8.6,0,blight\ntomato,215,0.06,1,0.3,0,healthy\nchilli,86,0.26,11,5.0,0,blight\ntomato,153,0.13,0,0.1,0,healthy\nchilli,175,0.07,6,2.7,0,healthy\npaddy,175,0.04,22,4.8,0,leaf_spot\npaddy,217,0.02,6,0.1,0,healthy\npaddy,160,0.11,0,1.0,0,healthy\ntomato,122,0.09,0,0.1,0,healthy\ntomato,120,0.2,10,5.0,0,leaf_spot\npaddy,159,0.01,0,0.1,0,healthy\npaddy,130,0.48,8,9.2,0,blight\ntomato,195,0.13,20,2.8,0,leaf_spot\npaddy,189,0.02,0,0.1,0,healthy\nchilli,131,0.44,3,8.7,0,blight\npaddy,190,0.06,4,0.1,0,healthy\nchilli,136,0.09,22,0.7,0,leaf_spot\ntomato,107,0.14,21,0.8,0,leaf_spot\nchilli,172,0.15,0,1.6,0,healthy\n"
+     }
+    },
+    {
+     "in": "25\n-0.5 0.6 0.9\n-0.3 0.4 0.1\n-0.9 -0.0 0.8\n-0.2 0.3 -0.2\n0.6 -0.4 0.1\n-0.1 0.3 0.1\n",
+     "out": "test right 11 of 31\nhealthy right 10 of 15\nleaf_spot right 1 of 10\nblight right 0 of 6",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,146,0.13,13,5.8,0,leaf_spot\npaddy,135,0.15,20,5.0,0,leaf_spot\nchilli,82,0.17,10,5.9,0,blight\ntomato,137,0.31,1,6.1,0,blight\npaddy,114,0.01,5,2.5,0,healthy\ntomato,141,0.14,20,2.5,0,leaf_spot\npaddy,136,0.15,20,4.3,0,leaf_spot\npaddy,175,0.12,6,0.7,0,healthy\ntomato,174,0.26,15,4.6,0,leaf_spot\ntomato,156,0.02,0,0.1,0,healthy\ntomato,150,0.18,8,2.0,0,leaf_spot\npaddy,180,0.22,14,3.0,0,leaf_spot\npaddy,153,0.18,0,0.1,0,healthy\npaddy,155,0.26,16,8.3,0,blight\npaddy,100,0.25,13,4.9,0,blight\ntomato,85,0.4,6,8.6,0,blight\npaddy,120,0.16,23,0.5,0,leaf_spot\nchilli,126,0.07,20,3.5,0,leaf_spot\nchilli,161,0.07,14,0.3,0,leaf_spot\nchilli,207,0.05,6,2.2,0,healthy\npaddy,131,0.13,18,2.5,0,leaf_spot\nchilli,167,0.05,0,0.5,0,healthy\ntomato,119,0.36,7,9.4,0,blight\ntomato,123,0.14,8,3.0,0,leaf_spot\nchilli,134,0.08,0,2.4,0,healthy\npaddy,148,0.15,0,0.2,0,healthy\nchilli,156,0.06,3,2.4,0,healthy\ntomato,126,0.13,6,3.9,0,blight\npaddy,179,0.09,5,2.0,0,healthy\npaddy,127,0.28,4,2.0,0,leaf_spot\nchilli,144,0.13,13,3.7,0,leaf_spot\npaddy,181,0.01,0,0.1,0,healthy\nchilli,138,0.1,26,4.7,0,leaf_spot\npaddy,141,0.11,11,0.1,0,leaf_spot\ntomato,98,0.24,2,4.7,1,blight\ntomato,128,0.33,16,10.4,1,blight\ntomato,95,0.22,2,4.8,0,blight\ntomato,144,0.21,10,5.9,0,leaf_spot\nchilli,131,0.15,0,0.2,0,healthy\nchilli,144,0.14,0,0.1,0,healthy\nchilli,63,0.38,10,7.7,1,blight\ntomato,204,0.08,3,1.1,0,healthy\ntomato,126,0.33,7,7.3,1,blight\npaddy,162,0.15,0,1.9,0,healthy\ntomato,124,0.12,16,0.1,0,leaf_spot\ntomato,187,0.23,16,5.8,0,leaf_spot\nchilli,159,0.11,2,0.1,0,healthy\ntomato,185,0.16,0,0.1,0,healthy\ntomato,193,0.02,3,1.0,0,healthy\ntomato,167,0.16,1,0.1,0,healthy\ntomato,166,0.12,5,1.2,0,healthy\nchilli,109,0.08,21,0.1,0,leaf_spot\npaddy,155,0.02,0,0.1,0,healthy\ntomato,151,0.17,18,5.7,1,leaf_spot\ntomato,175,0.01,6,0.1,0,healthy\ntomato,141,0.11,22,0.1,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "25\n0.8 0.7 -0.9\n0.4 0.3 0.4\n0.6 -0.6 -0.6\n0.7 0.8 -0.6\n-0.3 -0.6 -0.7\n0.1 -0.2 0.3\n",
+     "out": "test right 1 of 17\nhealthy right 1 of 11\nleaf_spot right 0 of 5\nblight right 0 of 1",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,185,0.04,0,0.1,0,healthy\npaddy,198,0.17,0,1.1,0,healthy\ntomato,153,0.01,2,0.1,0,healthy\npaddy,199,0.01,6,0.1,0,healthy\nchilli,162,0.12,15,3.4,0,leaf_spot\npaddy,211,0.16,3,0.1,0,healthy\nchilli,133,0.45,6,8.1,0,blight\nchilli,122,0.06,15,2.4,0,leaf_spot\nchilli,201,0.01,0,2.2,0,healthy\nchilli,66,0.26,1,3.9,0,blight\ntomato,218,0.17,1,1.7,0,healthy\npaddy,195,0.04,2,0.1,0,healthy\npaddy,83,0.3,7,6.1,1,blight\nchilli,170,0.06,2,0.1,0,healthy\nchilli,96,0.3,2,6.6,0,blight\ntomato,186,0.01,0,0.1,0,healthy\ntomato,98,0.28,8,6.5,1,blight\nchilli,139,0.1,5,0.1,0,healthy\nchilli,169,0.08,6,1.3,0,leaf_spot\npaddy,181,0.03,0,0.3,0,healthy\ntomato,180,0.01,2,0.1,0,healthy\ntomato,162,0.01,4,1.3,0,healthy\npaddy,150,0.2,18,4.5,0,leaf_spot\nchilli,191,0.04,5,2.1,0,healthy\ntomato,154,0.11,0,1.5,0,healthy\ntomato,96,0.24,10,7.0,0,blight\npaddy,185,0.04,0,0.1,0,healthy\ntomato,123,0.13,0,0.1,0,healthy\npaddy,203,0.17,0,0.1,0,healthy\nchilli,149,0.01,0,1.6,0,healthy\ntomato,133,0.01,1,1.8,0,healthy\npaddy,132,0.19,8,2.2,0,leaf_spot\npaddy,200,0.01,7,2.4,0,healthy\ntomato,162,0.14,1,0.1,0,healthy\nchilli,149,0.16,10,2.9,0,leaf_spot\ntomato,154,0.01,0,0.1,0,healthy\npaddy,205,0.05,2,0.1,0,healthy\ntomato,148,0.07,18,2.5,0,leaf_spot\nchilli,144,0.26,17,2.2,0,leaf_spot\npaddy,205,0.04,1,0.1,0,healthy\nchilli,147,0.01,1,2.8,0,healthy\npaddy,105,0.16,26,3.5,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "30\n-0.2 0.6 -0.7\n-0.2 -0.7 0.9\n-0.6 0.3 -0.6\n-0.1 0.8 0.2\n0.2 0.6 0.4\n-0.3 0.1 -0.0\n",
+     "out": "test right 19 of 21\nhealthy right 6 of 7\nleaf_spot right 8 of 8\nblight right 5 of 6",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,204,0.21,8,2.7,0,leaf_spot\ntomato,140,0.15,25,0.6,0,leaf_spot\nchilli,219,0.01,0,0.1,0,healthy\npaddy,158,0.06,1,0.1,0,healthy\npaddy,136,0.25,8,2.8,0,leaf_spot\npaddy,145,0.08,17,2.7,0,leaf_spot\ntomato,170,0.12,0,0.1,0,healthy\nchilli,124,0.11,1,0.1,0,healthy\nchilli,160,0.01,5,0.1,0,healthy\ntomato,138,0.11,4,1.4,0,leaf_spot\ntomato,182,0.01,0,2.5,0,healthy\nchilli,166,0.18,11,1.4,0,leaf_spot\nchilli,102,0.39,13,3.7,1,blight\nchilli,200,0.04,2,0.1,0,healthy\ntomato,89,0.29,7,6.4,1,blight\npaddy,175,0.12,0,0.1,0,healthy\nchilli,103,0.19,3,3.9,0,leaf_spot\npaddy,64,0.35,4,6.3,1,blight\ntomato,185,0.09,5,2.3,0,healthy\npaddy,104,0.34,10,9.7,1,blight\nchilli,146,0.03,0,0.1,0,healthy\npaddy,97,0.15,29,0.9,0,leaf_spot\npaddy,161,0.01,16,1.9,0,leaf_spot\nchilli,188,0.11,0,0.1,0,healthy\nchilli,163,0.01,5,0.1,0,healthy\nchilli,129,0.27,8,3.9,0,blight\ntomato,191,0.14,22,1.5,0,leaf_spot\ntomato,105,0.1,19,3.5,0,leaf_spot\ntomato,137,0.15,3,4.8,0,leaf_spot\nchilli,97,0.09,21,0.3,0,leaf_spot\ntomato,170,0.09,0,1.6,0,healthy\ntomato,177,0.06,5,1.6,0,healthy\ntomato,113,0.32,8,7.1,1,blight\ntomato,137,0.05,6,0.8,0,healthy\nchilli,168,0.08,0,0.1,0,healthy\ntomato,145,0.23,12,6.3,0,blight\npaddy,177,0.23,11,4.0,0,leaf_spot\npaddy,148,0.25,7,4.8,0,blight\nchilli,131,0.27,11,5.4,0,blight\ntomato,126,0.05,17,3.8,0,leaf_spot\nchilli,70,0.5,10,6.1,0,blight\npaddy,178,0.21,22,2.9,0,leaf_spot\npaddy,95,0.09,25,0.1,0,leaf_spot\ntomato,168,0.17,22,2.9,0,leaf_spot\ntomato,187,0.11,0,0.1,0,healthy\npaddy,143,0.01,3,0.1,0,healthy\nchilli,169,0.05,26,1.9,0,leaf_spot\npaddy,105,0.19,7,9.8,0,blight\ntomato,148,0.09,10,2.1,0,leaf_spot\nchilli,171,0.12,4,0.1,0,healthy\nchilli,126,0.07,26,1.7,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "35\n-0.0 -0.7 0.5\n-0.3 0.1 0.2\n0.8 -0.9 -0.5\n-0.6 0.1 0.2\n-0.1 -0.9 -0.2\n-0.1 0.3 0.2\n",
+     "out": "test right 2 of 16\nhealthy right 0 of 5\nleaf_spot right 1 of 6\nblight right 1 of 5",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,207,0.13,0,2.2,0,healthy\nchilli,107,0.14,8,3.3,0,leaf_spot\nchilli,125,0.13,23,0.1,0,leaf_spot\nchilli,160,0.14,3,0.1,0,healthy\ntomato,48,0.15,5,5.6,1,blight\nchilli,159,0.12,0,2.7,0,healthy\nchilli,153,0.02,0,1.5,0,healthy\nchilli,135,0.33,4,9.6,0,blight\nchilli,193,0.01,0,0.1,0,healthy\npaddy,140,0.01,1,1.0,0,healthy\nchilli,171,0.03,0,0.7,0,healthy\nchilli,135,0.01,5,0.1,0,healthy\npaddy,106,0.2,14,2.9,0,leaf_spot\npaddy,210,0.01,0,0.4,0,healthy\ntomato,140,0.22,10,2.9,0,leaf_spot\ntomato,103,0.02,16,2.4,0,leaf_spot\npaddy,98,0.29,6,8.6,1,blight\nchilli,86,0.32,6,4.6,1,blight\npaddy,58,0.23,7,6.2,1,blight\npaddy,93,0.33,13,9.6,1,blight\npaddy,91,0.26,6,9.7,0,blight\ntomato,188,0.01,3,0.4,0,healthy\npaddy,169,0.01,0,0.5,0,healthy\nchilli,161,0.06,8,1.8,0,leaf_spot\nchilli,117,0.35,14,8.5,0,blight\nchilli,162,0.05,5,0.1,0,healthy\ntomato,167,0.02,0,0.5,0,healthy\npaddy,123,0.16,11,5.0,1,blight\nchilli,177,0.07,13,0.7,0,leaf_spot\nchilli,86,0.32,0,8.5,1,blight\nchilli,185,0.02,1,0.1,0,healthy\npaddy,89,0.41,3,6.0,0,blight\ntomato,176,0.01,0,0.1,0,healthy\nchilli,140,0.11,0,0.1,0,healthy\nchilli,188,0.1,0,2.2,0,healthy\npaddy,133,0.27,19,3.2,0,leaf_spot\nchilli,183,0.06,5,1.0,0,healthy\nchilli,186,0.01,3,2.1,0,healthy\npaddy,213,0.04,0,3.0,0,healthy\ntomato,107,0.39,9,8.4,0,blight\nchilli,139,0.17,18,1.6,0,leaf_spot\ntomato,104,0.17,13,0.8,0,leaf_spot\npaddy,137,0.24,16,4.9,0,leaf_spot\npaddy,95,0.16,8,9.1,0,blight\ntomato,150,0.01,0,1.7,0,healthy\ntomato,114,0.19,10,1.7,0,leaf_spot\npaddy,72,0.2,14,5.9,1,blight\npaddy,130,0.25,0,1.0,0,leaf_spot\ntomato,222,0.15,4,0.1,0,healthy\nchilli,129,0.21,4,6.5,0,blight\nchilli,129,0.42,2,5.1,1,blight\n"
+     }
+    },
+    {
+     "in": "30\n0.1 -0.6 0.5\n-0.7 0.0 0.2\n0.6 0.5 -0.0\n0.8 -0.7 0.4\n0.2 -0.3 0.0\n0.2 0.1 0.3\n",
+     "out": "test right 5 of 15\nhealthy right 0 of 5\nleaf_spot right 1 of 5\nblight right 4 of 5",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,122,0.17,8,3.6,0,leaf_spot\ntomato,183,0.16,0,0.1,0,healthy\npaddy,128,0.2,23,3.3,0,leaf_spot\npaddy,79,0.18,0,5.6,0,blight\ntomato,70,0.27,11,6.6,1,blight\ntomato,115,0.45,14,5.6,0,blight\ntomato,108,0.19,13,0.2,0,leaf_spot\ntomato,101,0.21,9,5.2,0,blight\nchilli,54,0.38,2,5.2,0,blight\npaddy,147,0.11,0,0.1,0,healthy\ntomato,206,0.04,3,2.3,0,healthy\nchilli,165,0.01,8,0.1,0,healthy\ntomato,184,0.06,0,0.1,0,healthy\ntomato,65,0.3,9,4.9,0,blight\ntomato,130,0.02,20,2.3,0,leaf_spot\nchilli,110,0.32,14,5.0,0,blight\npaddy,219,0.14,0,0.1,0,healthy\npaddy,132,0.13,14,4.6,0,leaf_spot\nchilli,139,0.2,1,2.5,0,leaf_spot\npaddy,119,0.11,14,1.4,0,leaf_spot\nchilli,147,0.15,20,3.4,0,leaf_spot\ntomato,188,0.11,0,2.1,0,healthy\npaddy,133,0.1,27,2.5,0,leaf_spot\npaddy,191,0.01,7,0.1,0,healthy\ntomato,127,0.18,25,4.3,0,leaf_spot\ntomato,178,0.01,0,1.9,0,healthy\ntomato,116,0.06,21,4.9,0,leaf_spot\npaddy,134,0.16,13,2.8,0,leaf_spot\npaddy,133,0.34,11,4.6,0,blight\nchilli,152,0.22,1,6.2,0,blight\nchilli,147,0.35,10,2.3,1,blight\npaddy,220,0.02,0,1.6,0,healthy\nchilli,155,0.1,1,0.1,0,healthy\nchilli,110,0.31,13,4.6,1,blight\ntomato,156,0.17,0,0.6,0,healthy\npaddy,130,0.22,4,5.8,0,blight\nchilli,129,0.04,15,3.5,1,leaf_spot\nchilli,136,0.12,13,1.3,0,leaf_spot\npaddy,134,0.05,1,0.1,0,healthy\nchilli,161,0.29,9,9.3,0,blight\ntomato,176,0.06,23,1.1,0,leaf_spot\nchilli,84,0.39,9,5.2,0,blight\npaddy,196,0.05,6,2.2,0,healthy\ntomato,156,0.05,9,3.9,0,leaf_spot\npaddy,165,0.01,14,1.0,0,leaf_spot\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Test rows scaled with the first 30 rows' numbers, then argmax: test right 19 of 21; healthy right 11 of 11; leaf_spot right 4 of 6; blight right 4 of 4."
+    },
+    {
+     "test": 1,
+     "why": "Test rows scaled with the first 25 rows' numbers, then argmax: test right 11 of 31; healthy right 10 of 15; leaf_spot right 1 of 10; blight right 0 of 6."
+    },
+    {
+     "test": 2,
+     "why": "Test rows scaled with the first 25 rows' numbers, then argmax: test right 1 of 17; healthy right 1 of 11; leaf_spot right 0 of 5; blight right 0 of 1."
+    }
+   ],
+   "hints": {
+    "idea": "The saved weights only work on rows scaled the way training did.",
+    "approach": "scale(X[:n], X[n:]) uses the first n rows' mean and std.",
+    "outline": "Read W and b; scale the test rows; pred = argmax; count right overall and per class."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file, n, W and b.",
+     "Scale the rows after n with the first n rows' numbers.",
+     "Predict with argmax.",
+     "Print the right counts."
+    ],
+    "why": "Loading a model means loading its scaling numbers too (6.3). Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\n\ndef scale(Xtr, X):\n    mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)\n    sd[sd == 0] = 1\n    return (X - mu) / sd\n\ndef read_rows(n):\n    return np.array([[float(v) for v in input().split()] for _ in range(n)])\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nn = int(input())\nW = read_rows(5)\nb = np.array([float(v) for v in input().split()])\nZte = scale(X[:n], X[n:])\npred = (Zte @ W + b).argmax(axis=1)\ntest = y[n:]\nprint(\"test right\", int((pred == test).sum()), \"of\", len(test))\nfor k, name in enumerate(NAMES):\n    m = test == k\n    print(name, \"right\", int((pred[m] == k).sum()), \"of\", int(m.sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\n\ndef scale(Xtr, X):\n    mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)\n    sd[sd == 0] = 1\n    return (X - mu) / sd\n\ndef read_rows(n):\n    return np.array([[float(v) for v in input().split()] for _ in range(n)])\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nn = int(input())\nW = read_rows(5)\nb = np.array([float(v) for v in input().split()])\n# scale the test rows with the training rows' numbers, then score\npred = (X[n:] @ W + b).argmax(axis=1)\ntest = y[n:]\nprint(\"test right\", int((pred == test).sum()), \"of\", len(test))\nfor k, name in enumerate(NAMES):\n    m = test == k\n    print(name, \"right\", int((pred[m] == k).sum()), \"of\", int(m.sum()))\n"
+   },
+   "mistake": {
+    "text": "Feeding raw, unscaled leaves to W.",
+    "why": "green_mean around 150 swamps every other number; scale first."
+   }
+  },
+  {
+   "id": "dl-17-1-q9",
+   "display": "17.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Train the leaf classifier",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge, label. The features are the five number columns in that order; the classes are healthy 0, leaf_spot 1, blight 2.\nThe input is n epochs lr. Scale every row with the mean and std (np.std) of the first n rows; a std of 0 becomes 1. Train a softmax layer from zeros (W 5 x 3, b) with full-batch gradient descent: dZ = (softmax(ZW + b) - Y) / n, W -= lr Z.T dZ, b -= lr times dZ summed over rows (row softmax with the row max subtracted). Train on the first n rows. Print train accuracy <a> percent and test accuracy <b> percent (rows after n, 1 decimal), then for each class <name> right <k> of <n> on the test rows.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,239,0.01,0,0.1,0,healthy\nchilli,169,0.26,0,4.5,0,blight\ntomato,127,0.17,12,9.3,1,blight\ntomato,121,0.22,14,9.0,1,blight\nchilli,112,0.21,3,3.7,1,blight\ntomato,98,0.39,14,7.8,0,blight\ntomato,124,0.09,0,0.7,0,healthy\ntomato,156,0.04,0,2.1,0,healthy\npaddy,164,0.15,18,2.1,0,leaf_spot\nchilli,111,0.23,9,7.8,0,blight\npaddy,182,0.01,3,2.4,0,healthy\npaddy,168,0.12,21,2.4,0,leaf_spot\npaddy,144,0.1,9,0.1,0,leaf_spot\nchilli,127,0.23,14,0.6,0,leaf_spot\ntomato,163,0.11,8,1.9,0,leaf_spot\ntomato,161,0.11,8,0.1,0,healthy\ntomato,132,0.23,0,0.1,0,healthy\ntomato,84,0.22,2,0.1,1,leaf_spot\npaddy,121,0.18,12,1.9,0,leaf_spot\nchilli,113,0.34,5,10.8,1,blight\npaddy,158,0.09,4,1.8,0,healthy\nchilli,180,0.13,3,2.0,0,healthy\npaddy,51,0.25,16,9.2,0,blight\ntomato,142,0.38,6,6.9,0,blight\ntomato,105,0.04,15,0.1,0,leaf_spot\nchilli,130,0.01,3,0.6,0,healthy\nchilli,154,0.29,18,0.5,0,leaf_spot\nchilli,219,0.12,0,0.1,0,healthy\ntomato,55,0.36,0,6.3,1,blight\npaddy,222,0.01,3,0.1,0,healthy\nchilli,82,0.25,0,5.0,0,blight\nchilli,40,0.49,15,9.7,0,blight\ntomato,128,0.03,29,1.0,0,leaf_spot\nchilli,236,0.18,0,2.9,0,healthy\ntomato,213,0.17,3,1.2,0,healthy\npaddy,92,0.27,2,7.0,1,blight\nchilli,110,0.21,18,5.7,0,leaf_spot\npaddy,141,0.01,9,0.1,0,healthy\nchilli,181,0.18,21,3.1,0,leaf_spot\nchilli,178,0.31,2,4.8,0,leaf_spot\npaddy,114,0.1,31,0.1,0,leaf_spot\npaddy,203,0.11,0,0.1,0,healthy\ntomato,228,0.14,0,0.1,0,healthy\npaddy,129,0.45,0,9.3,0,blight\npaddy,141,0.1,9,4.5,0,leaf_spot\ntomato,149,0.05,4,4.3,0,leaf_spot\n"
+   },
+   "tests": [
+    {
+     "in": "30 300 0.5\n",
+     "out": "train accuracy 96.7 percent\ntest accuracy 81.2 percent\nhealthy right 4 of 5\nleaf_spot right 5 of 7\nblight right 4 of 4",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,239,0.01,0,0.1,0,healthy\nchilli,169,0.26,0,4.5,0,blight\ntomato,127,0.17,12,9.3,1,blight\ntomato,121,0.22,14,9.0,1,blight\nchilli,112,0.21,3,3.7,1,blight\ntomato,98,0.39,14,7.8,0,blight\ntomato,124,0.09,0,0.7,0,healthy\ntomato,156,0.04,0,2.1,0,healthy\npaddy,164,0.15,18,2.1,0,leaf_spot\nchilli,111,0.23,9,7.8,0,blight\npaddy,182,0.01,3,2.4,0,healthy\npaddy,168,0.12,21,2.4,0,leaf_spot\npaddy,144,0.1,9,0.1,0,leaf_spot\nchilli,127,0.23,14,0.6,0,leaf_spot\ntomato,163,0.11,8,1.9,0,leaf_spot\ntomato,161,0.11,8,0.1,0,healthy\ntomato,132,0.23,0,0.1,0,healthy\ntomato,84,0.22,2,0.1,1,leaf_spot\npaddy,121,0.18,12,1.9,0,leaf_spot\nchilli,113,0.34,5,10.8,1,blight\npaddy,158,0.09,4,1.8,0,healthy\nchilli,180,0.13,3,2.0,0,healthy\npaddy,51,0.25,16,9.2,0,blight\ntomato,142,0.38,6,6.9,0,blight\ntomato,105,0.04,15,0.1,0,leaf_spot\nchilli,130,0.01,3,0.6,0,healthy\nchilli,154,0.29,18,0.5,0,leaf_spot\nchilli,219,0.12,0,0.1,0,healthy\ntomato,55,0.36,0,6.3,1,blight\npaddy,222,0.01,3,0.1,0,healthy\nchilli,82,0.25,0,5.0,0,blight\nchilli,40,0.49,15,9.7,0,blight\ntomato,128,0.03,29,1.0,0,leaf_spot\nchilli,236,0.18,0,2.9,0,healthy\ntomato,213,0.17,3,1.2,0,healthy\npaddy,92,0.27,2,7.0,1,blight\nchilli,110,0.21,18,5.7,0,leaf_spot\npaddy,141,0.01,9,0.1,0,healthy\nchilli,181,0.18,21,3.1,0,leaf_spot\nchilli,178,0.31,2,4.8,0,leaf_spot\npaddy,114,0.1,31,0.1,0,leaf_spot\npaddy,203,0.11,0,0.1,0,healthy\ntomato,228,0.14,0,0.1,0,healthy\npaddy,129,0.45,0,9.3,0,blight\npaddy,141,0.1,9,4.5,0,leaf_spot\ntomato,149,0.05,4,4.3,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "36 200 0.3\n",
+     "out": "train accuracy 94.4 percent\ntest accuracy 86.7 percent\nhealthy right 8 of 8\nleaf_spot right 3 of 5\nblight right 2 of 2",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,189,0.22,15,4.6,0,leaf_spot\ntomato,172,0.28,18,4.7,0,leaf_spot\ntomato,245,0.14,0,2.2,0,healthy\ntomato,65,0.3,6,4.5,0,blight\nchilli,85,0.16,26,3.8,0,leaf_spot\nchilli,190,0.13,0,2.0,0,healthy\nchilli,223,0.18,0,0.1,0,healthy\npaddy,167,0.21,8,0.1,0,leaf_spot\ntomato,201,0.01,5,0.6,0,healthy\nchilli,212,0.16,4,2.3,0,healthy\ntomato,52,0.25,7,4.6,0,blight\npaddy,147,0.25,5,4.5,0,leaf_spot\npaddy,148,0.01,4,3.0,0,healthy\npaddy,121,0.26,5,1.0,0,leaf_spot\ntomato,183,0.21,6,0.1,0,healthy\nchilli,155,0.39,16,8.1,0,blight\nchilli,70,0.35,5,5.5,0,blight\nchilli,126,0.05,9,0.1,0,healthy\ntomato,198,0.11,0,0.1,0,healthy\nchilli,148,0.08,0,5.6,0,leaf_spot\ntomato,127,0.25,12,0.1,0,leaf_spot\ntomato,152,0.17,10,0.1,0,leaf_spot\nchilli,106,0.45,14,3.3,0,blight\ntomato,203,0.01,1,1.2,0,healthy\npaddy,194,0.07,1,1.9,0,healthy\nchilli,175,0.18,17,5.1,1,blight\ntomato,221,0.21,2,0.1,0,healthy\ntomato,213,0.01,8,3.2,0,healthy\nchilli,99,0.45,4,4.9,0,blight\nchilli,142,0.1,7,0.1,0,leaf_spot\nchilli,193,0.01,0,0.1,0,healthy\npaddy,140,0.01,7,1.5,0,healthy\nchilli,161,0.28,23,4.2,0,leaf_spot\ntomato,92,0.19,0,8.2,0,blight\ntomato,164,0.14,0,1.9,0,healthy\npaddy,169,0.01,0,0.1,0,healthy\nchilli,136,0.01,4,0.1,0,healthy\ntomato,107,0.18,19,0.3,0,leaf_spot\npaddy,121,0.33,17,6.0,0,blight\ntomato,160,0.39,10,6.5,0,blight\npaddy,219,0.1,0,2.7,0,healthy\nchilli,169,0.01,16,0.3,0,leaf_spot\ntomato,119,0.04,19,3.9,0,leaf_spot\npaddy,163,0.09,32,0.1,0,leaf_spot\npaddy,204,0.11,3,0.1,0,healthy\npaddy,135,0.16,26,2.5,1,leaf_spot\npaddy,146,0.1,2,0.1,0,healthy\npaddy,150,0.01,4,3.4,0,healthy\nchilli,209,0.15,4,3.1,0,healthy\ntomato,159,0.08,2,1.8,0,healthy\ntomato,135,0.01,6,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "25 400 0.5\n",
+     "out": "train accuracy 92.0 percent\ntest accuracy 95.7 percent\nhealthy right 8 of 8\nleaf_spot right 7 of 7\nblight right 7 of 8",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,163,0.15,1,2.7,0,healthy\nchilli,145,0.01,4,0.1,0,healthy\ntomato,134,0.09,6,0.3,0,healthy\ntomato,147,0.43,3,5.2,1,blight\npaddy,109,0.1,9,4.3,1,blight\npaddy,199,0.17,0,1.0,0,healthy\ntomato,158,0.06,4,1.3,1,leaf_spot\ntomato,218,0.1,0,1.1,0,healthy\ntomato,200,0.14,3,0.1,0,healthy\nchilli,98,0.46,1,9.1,0,blight\npaddy,138,0.17,9,2.5,0,leaf_spot\ntomato,148,0.01,9,1.6,0,healthy\nchilli,107,0.01,18,0.1,0,leaf_spot\nchilli,212,0.01,0,0.1,0,healthy\npaddy,136,0.03,0,0.1,0,healthy\nchilli,167,0.2,3,0.1,0,leaf_spot\ntomato,162,0.02,8,1.5,0,leaf_spot\nchilli,107,0.25,12,0.5,0,leaf_spot\nchilli,140,0.01,2,0.3,0,healthy\nchilli,218,0.22,8,0.1,0,healthy\npaddy,174,0.25,11,2.3,0,leaf_spot\npaddy,172,0.15,1,0.1,0,healthy\nchilli,203,0.11,2,0.1,0,healthy\npaddy,161,0.21,21,0.3,0,leaf_spot\nchilli,54,0.21,2,5.2,0,blight\ntomato,93,0.25,18,8.2,1,blight\nchilli,193,0.1,0,0.1,0,healthy\npaddy,213,0.22,5,0.1,0,healthy\nchilli,112,0.33,11,8.5,1,blight\ntomato,125,0.11,0,0.1,0,healthy\nchilli,179,0.04,10,0.1,0,healthy\nchilli,153,0.01,0,0.1,0,healthy\ntomato,74,0.5,15,5.1,0,blight\ntomato,111,0.18,13,9.8,0,blight\nchilli,118,0.07,0,0.1,0,healthy\npaddy,166,0.17,7,3.1,0,leaf_spot\ntomato,134,0.1,22,0.1,0,leaf_spot\npaddy,153,0.18,27,6.3,0,leaf_spot\npaddy,177,0.09,0,3.6,0,healthy\npaddy,203,0.24,15,3.3,0,leaf_spot\npaddy,199,0.14,16,3.4,0,leaf_spot\ntomato,167,0.03,8,0.1,0,healthy\nchilli,84,0.17,9,5.1,0,blight\nchilli,139,0.21,5,3.6,0,blight\nchilli,68,0.38,0,7.3,0,blight\nchilli,214,0.17,8,5.8,0,leaf_spot\ntomato,193,0.01,17,2.5,0,leaf_spot\npaddy,59,0.25,1,2.0,1,blight\n"
+     }
+    },
+    {
+     "in": "40 150 0.8\n",
+     "out": "train accuracy 100.0 percent\ntest accuracy 100.0 percent\nhealthy right 5 of 5\nleaf_spot right 6 of 6\nblight right 4 of 4",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,153,0.28,6,4.4,0,leaf_spot\nchilli,150,0.31,4,6.3,0,blight\npaddy,158,0.23,12,2.2,0,leaf_spot\nchilli,86,0.1,12,1.7,0,leaf_spot\npaddy,195,0.01,11,4.7,0,leaf_spot\ntomato,125,0.17,15,2.6,0,leaf_spot\npaddy,228,0.01,5,0.1,0,healthy\npaddy,76,0.37,11,4.9,0,blight\ntomato,169,0.01,0,0.1,0,healthy\npaddy,137,0.46,16,8.6,1,blight\nchilli,182,0.12,1,3.8,0,leaf_spot\ntomato,167,0.14,8,0.4,0,healthy\npaddy,188,0.01,0,0.1,0,healthy\npaddy,116,0.23,7,6.0,0,blight\ntomato,119,0.01,22,0.6,0,leaf_spot\nchilli,137,0.23,14,3.9,1,blight\npaddy,127,0.39,7,2.0,1,blight\npaddy,146,0.46,1,9.0,0,blight\nchilli,150,0.21,27,3.4,0,leaf_spot\nchilli,62,0.22,9,4.3,1,blight\npaddy,219,0.01,0,0.1,0,healthy\npaddy,162,0.14,12,2.9,0,leaf_spot\ntomato,201,0.01,0,0.1,0,healthy\npaddy,144,0.16,23,2.2,0,leaf_spot\npaddy,173,0.07,15,1.9,0,leaf_spot\ntomato,85,0.28,9,7.8,1,blight\ntomato,159,0.09,29,2.0,0,leaf_spot\npaddy,187,0.01,5,0.1,0,healthy\npaddy,111,0.34,12,3.3,1,blight\nchilli,178,0.01,19,1.3,0,leaf_spot\nchilli,228,0.2,2,0.1,0,healthy\npaddy,146,0.19,12,4.1,0,leaf_spot\ntomato,181,0.05,4,0.8,0,healthy\ntomato,202,0.15,0,0.2,0,healthy\nchilli,238,0.01,0,2.1,0,healthy\npaddy,69,0.12,7,4.6,1,blight\ntomato,108,0.16,27,0.3,0,leaf_spot\ntomato,134,0.37,0,1.9,1,blight\npaddy,187,0.04,19,1.2,0,leaf_spot\npaddy,188,0.07,0,0.1,0,healthy\ntomato,121,0.12,15,0.3,0,leaf_spot\npaddy,141,0.15,8,1.1,0,leaf_spot\nchilli,219,0.01,7,1.0,0,healthy\npaddy,160,0.17,0,0.7,0,healthy\npaddy,117,0.16,9,9.8,0,blight\npaddy,124,0.16,15,5.4,0,leaf_spot\ntomato,112,0.13,15,3.8,0,leaf_spot\nchilli,48,0.25,3,3.0,0,blight\nchilli,185,0.12,0,0.1,0,healthy\npaddy,55,0.41,3,9.5,0,blight\ntomato,232,0.04,0,0.1,0,healthy\ntomato,120,0.26,21,0.4,0,leaf_spot\ntomato,87,0.15,6,4.6,1,blight\ntomato,171,0.06,8,0.1,0,healthy\ntomato,92,0.01,6,1.2,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "32 300 0.2\n",
+     "out": "train accuracy 100.0 percent\ntest accuracy 93.8 percent\nhealthy right 10 of 10\nleaf_spot right 2 of 3\nblight right 3 of 3",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,109,0.01,0,1.1,0,healthy\nchilli,130,0.2,14,3.6,0,leaf_spot\nchilli,163,0.18,1,6.8,0,blight\ntomato,108,0.05,0,0.9,0,healthy\nchilli,134,0.3,11,5.5,1,blight\ntomato,195,0.11,4,0.6,0,healthy\ntomato,196,0.06,6,3.5,0,healthy\nchilli,71,0.2,12,8.6,0,blight\npaddy,174,0.11,0,0.1,0,healthy\nchilli,190,0.19,20,4.0,0,leaf_spot\nchilli,89,0.05,17,5.3,0,leaf_spot\npaddy,197,0.01,0,0.8,0,healthy\ntomato,139,0.3,14,5.9,0,leaf_spot\ntomato,162,0.21,0,1.9,0,healthy\ntomato,111,0.32,12,7.4,0,blight\npaddy,179,0.09,15,1.9,0,leaf_spot\ntomato,41,0.23,12,6.2,0,blight\nchilli,206,0.13,25,2.3,0,leaf_spot\npaddy,109,0.05,21,2.8,0,leaf_spot\npaddy,189,0.14,0,2.7,0,healthy\ntomato,137,0.18,4,0.7,0,healthy\npaddy,147,0.24,7,3.7,1,blight\ntomato,191,0.09,11,3.9,1,leaf_spot\nchilli,76,0.4,12,4.2,1,blight\ntomato,72,0.31,3,4.0,0,blight\npaddy,136,0.17,0,3.0,0,healthy\npaddy,104,0.01,0,0.1,0,healthy\npaddy,127,0.01,8,0.1,0,healthy\npaddy,152,0.26,19,2.0,0,leaf_spot\ntomato,179,0.02,9,2.7,0,healthy\npaddy,173,0.11,10,0.1,0,healthy\nchilli,105,0.01,5,3.1,1,leaf_spot\npaddy,211,0.01,1,0.1,0,healthy\nchilli,192,0.24,0,1.2,0,healthy\npaddy,222,0.21,0,0.1,0,healthy\nchilli,192,0.01,0,1.8,0,healthy\nchilli,226,0.11,2,2.5,0,healthy\ntomato,193,0.05,3,0.1,0,healthy\ntomato,161,0.1,14,0.1,0,leaf_spot\ntomato,111,0.34,15,9.7,0,blight\npaddy,171,0.01,6,1.2,0,healthy\npaddy,190,0.04,0,3.8,0,healthy\nchilli,144,0.01,2,0.1,0,healthy\nchilli,76,0.17,3,2.7,1,blight\nchilli,104,0.08,10,3.8,0,leaf_spot\npaddy,140,0.21,0,3.6,0,healthy\npaddy,42,0.17,3,4.1,0,blight\nchilli,143,0.07,28,4.9,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "28 250 0.5\n",
+     "out": "train accuracy 78.6 percent\ntest accuracy 86.4 percent\nhealthy right 11 of 11\nleaf_spot right 5 of 7\nblight right 3 of 4",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,51,0.17,8,6.2,1,blight\ntomato,147,0.09,3,2.6,0,leaf_spot\ntomato,202,0.16,4,0.1,0,leaf_spot\npaddy,155,0.18,0,1.1,0,healthy\nchilli,147,0.23,18,4.0,0,leaf_spot\ntomato,119,0.06,0,2.5,1,leaf_spot\npaddy,194,0.01,7,1.9,0,healthy\nchilli,198,0.01,1,3.2,0,healthy\npaddy,127,0.01,4,0.1,0,healthy\nchilli,171,0.05,12,2.5,0,leaf_spot\nchilli,169,0.18,2,1.8,0,healthy\ntomato,206,0.1,12,3.0,0,leaf_spot\ntomato,143,0.11,0,0.1,0,healthy\ntomato,164,0.04,5,1.1,0,leaf_spot\npaddy,131,0.08,1,0.1,0,healthy\nchilli,155,0.01,0,0.1,0,healthy\npaddy,217,0.1,2,2.5,0,healthy\nchilli,170,0.19,1,2.6,0,healthy\npaddy,101,0.27,6,4.3,0,leaf_spot\ntomato,97,0.11,17,2.1,0,leaf_spot\npaddy,110,0.07,0,0.1,0,leaf_spot\ntomato,103,0.4,1,11.4,1,blight\npaddy,133,0.32,23,0.1,0,leaf_spot\ntomato,215,0.01,6,3.7,0,healthy\nchilli,143,0.14,7,2.6,0,healthy\nchilli,153,0.19,0,0.1,0,healthy\nchilli,202,0.01,0,1.6,0,healthy\npaddy,184,0.11,5,2.3,0,healthy\nchilli,161,0.25,14,5.3,0,leaf_spot\npaddy,217,0.15,2,0.1,0,healthy\npaddy,120,0.01,1,0.1,0,healthy\npaddy,146,0.02,16,1.5,0,leaf_spot\npaddy,80,0.35,2,6.1,0,blight\nchilli,63,0.52,1,8.2,1,blight\nchilli,149,0.17,15,3.1,0,leaf_spot\nchilli,88,0.27,2,5.2,0,leaf_spot\ntomato,149,0.01,3,1.2,0,healthy\ntomato,187,0.21,0,6.3,0,leaf_spot\ntomato,140,0.23,0,1.6,0,healthy\nchilli,188,0.15,4,0.1,0,healthy\npaddy,176,0.01,0,3.1,0,healthy\nchilli,99,0.36,10,7.6,0,blight\ntomato,165,0.09,0,1.9,0,healthy\npaddy,164,0.25,5,4.7,1,blight\npaddy,173,0.17,0,2.3,0,healthy\npaddy,110,0.13,0,0.1,0,healthy\nchilli,133,0.16,5,0.1,0,leaf_spot\npaddy,112,0.19,29,2.7,0,leaf_spot\nchilli,207,0.01,0,0.1,0,healthy\npaddy,214,0.07,0,0.1,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30 300 0.5: train accuracy 96.7 percent; test accuracy 81.2 percent; healthy right 4 of 5; leaf_spot right 5 of 7; blight right 4 of 4."
+    },
+    {
+     "test": 1,
+     "why": "With 36 200 0.3: train accuracy 94.4 percent; test accuracy 86.7 percent; healthy right 8 of 8; leaf_spot right 3 of 5; blight right 2 of 2."
+    },
+    {
+     "test": 2,
+     "why": "With 25 400 0.5: train accuracy 92.0 percent; test accuracy 95.7 percent; healthy right 8 of 8; leaf_spot right 7 of 7; blight right 7 of 8."
+    }
+   ],
+   "hints": {
+    "idea": "The whole training part of the project: scale, train, check.",
+    "approach": "Write scale and train once; predictions are argmax of Z @ W + b.",
+    "outline": "Scale; W, b = train(...); accuracies; per-class counts on the test rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the settings.",
+     "Scale with the first n rows.",
+     "Train the softmax layer.",
+     "Print train and test accuracy.",
+     "Print right answers per class."
+    ],
+    "why": "A big gap between train and test accuracy is overfitting (8.1); per-class counts show which disease is missed. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\n\ndef scale(Xtr, X):\n    mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)\n    sd[sd == 0] = 1\n    return (X - mu) / sd\n\n\ndef softmax(S):\n    E = np.exp(S - S.max(axis=1, keepdims=True))\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef train(Z, y, epochs, lr):\n    Y = np.eye(3)[y]\n    W, b = np.zeros((Z.shape[1], 3)), np.zeros(3)\n    for _ in range(epochs):\n        dZ = (softmax(Z @ W + b) - Y) / len(Z)\n        W -= lr * Z.T @ dZ\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nn, epochs, lr = input().split()\nn, epochs, lr = int(n), int(epochs), float(lr)\nZtr, Zte = scale(X[:n], X[:n]), scale(X[:n], X[n:])\nW, b = train(Ztr, y[:n], epochs, lr)\ntr = (Ztr @ W + b).argmax(axis=1)\npred = (Zte @ W + b).argmax(axis=1)\ntest = y[n:]\nprint(\"train accuracy\", f\"{100 * np.mean(tr == y[:n]):.1f}\", \"percent\")\nprint(\"test accuracy\", f\"{100 * np.mean(pred == test):.1f}\", \"percent\")\nfor k, name in enumerate(NAMES):\n    m = test == k\n    print(name, \"right\", int((pred[m] == k).sum()), \"of\", int(m.sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\n\ndef scale(Xtr, X):\n    mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)\n    sd[sd == 0] = 1\n    return (X - mu) / sd\n\n\ndef softmax(S):\n    E = np.exp(S - S.max(axis=1, keepdims=True))\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef train(Z, y, epochs, lr):\n    Y = np.eye(3)[y]\n    W, b = np.zeros((Z.shape[1], 3)), np.zeros(3)\n    for _ in range(epochs):\n        dZ = (softmax(Z @ W + b) - Y) / len(Z)\n        W -= lr * Z.T @ dZ\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nn, epochs, lr = input().split()\nn, epochs, lr = int(n), int(epochs), float(lr)\n# scale with the first n rows, train on them, score train and test, then per class on the test rows\ntest = y[n:]\nprint(\"train accuracy\", f\"{0:.1f}\", \"percent\")\nprint(\"test accuracy\", f\"{0:.1f}\", \"percent\")\nfor k, name in enumerate(NAMES):\n    print(name, \"right\", 0, \"of\", int((test == k).sum()))\n"
+   },
+   "mistake": {
+    "text": "Scaling the test rows with their own mean and std.",
+    "why": "Use the training rows' mean and std for both."
+   }
+  },
+  {
+   "id": "dl-17-1-q10",
+   "display": "17.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Does a hidden layer help?",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge, label. The features are the five number columns in that order; the classes are healthy 0, leaf_spot 1, blight 2.\nThe input is n h epochs lr. Scale every row with the mean and std (np.std) of the first n rows; a std of 0 becomes 1. Model 1: Train a softmax layer from zeros (W 5 x 3, b) with full-batch gradient descent: dZ = (softmax(ZW + b) - Y) / n, W -= lr Z.T dZ, b -= lr times dZ summed over rows (row softmax with the row max subtracted). Model 2: a 5-h-3 network with ReLU: rng = np.random.default_rng(0), W1 = rng.normal(0, sqrt(2 / 5), (5, h)), then W2 = rng.normal(0, sqrt(2 / h), (h, 3)), zero biases, the same full-batch gradient descent through both layers. Print softmax layer <a> percent, hidden layer <h> <b> percent (test accuracy, 1 decimal) and better: <hidden layer, softmax layer or tie>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,135,0.26,17,9.6,1,blight\nchilli,214,0.26,2,2.3,0,healthy\nchilli,175,0.24,14,0.1,1,leaf_spot\npaddy,78,0.19,0,6.1,0,blight\npaddy,228,0.01,0,2.0,0,healthy\npaddy,172,0.24,16,5.0,1,blight\nchilli,124,0.34,12,6.4,1,blight\ntomato,107,0.25,8,6.3,1,blight\npaddy,173,0.03,18,0.1,0,leaf_spot\nchilli,124,0.32,14,5.9,1,blight\nchilli,87,0.02,4,1.0,0,leaf_spot\ntomato,169,0.14,6,4.6,0,leaf_spot\ntomato,47,0.19,6,5.6,0,blight\nchilli,230,0.09,3,2.4,0,healthy\npaddy,92,0.01,22,3.3,0,leaf_spot\npaddy,85,0.27,2,7.9,1,blight\nchilli,100,0.21,6,0.6,0,leaf_spot\nchilli,161,0.15,27,0.1,0,leaf_spot\nchilli,174,0.05,15,4.6,0,leaf_spot\nchilli,205,0.29,2,1.5,0,leaf_spot\nchilli,211,0.01,4,3.4,0,healthy\npaddy,78,0.35,17,7.5,0,blight\ntomato,201,0.07,15,4.5,0,leaf_spot\npaddy,217,0.24,0,0.1,0,healthy\ntomato,146,0.03,0,0.1,0,healthy\ntomato,130,0.18,27,4.6,0,leaf_spot\ntomato,120,0.06,33,6.7,0,leaf_spot\nchilli,221,0.2,0,3.0,0,healthy\nchilli,189,0.23,7,7.1,0,leaf_spot\ntomato,142,0.15,0,1.9,0,healthy\ntomato,146,0.11,13,4.5,0,leaf_spot\ntomato,224,0.05,2,2.5,0,healthy\npaddy,206,0.05,0,0.1,0,healthy\ntomato,193,0.19,0,0.6,0,healthy\npaddy,109,0.36,16,8.4,1,blight\nchilli,108,0.07,0,2.4,0,leaf_spot\nchilli,69,0.16,5,5.9,1,blight\npaddy,180,0.15,9,0.1,0,healthy\ntomato,163,0.21,12,2.5,0,healthy\npaddy,232,0.01,5,3.2,0,healthy\ntomato,211,0.2,9,0.1,0,healthy\nchilli,221,0.19,0,0.1,0,healthy\npaddy,70,0.14,5,7.3,1,blight\nchilli,69,0.35,15,7.7,0,blight\nchilli,64,0.3,16,2.1,0,leaf_spot\ntomato,83,0.28,20,3.1,0,leaf_spot\npaddy,202,0.01,1,0.5,0,healthy\npaddy,140,0.01,2,0.1,0,healthy\nchilli,204,0.04,10,6.8,0,leaf_spot\nchilli,181,0.09,22,4.0,0,leaf_spot\npaddy,139,0.16,6,3.6,0,healthy\npaddy,145,0.05,8,0.3,0,healthy\npaddy,116,0.29,9,8.0,1,blight\nchilli,170,0.14,0,0.1,0,healthy\npaddy,202,0.01,0,0.1,0,healthy\ntomato,137,0.01,28,3.6,0,leaf_spot\ntomato,175,0.01,14,2.0,0,leaf_spot\nchilli,28,0.44,5,7.1,1,blight\nchilli,139,0.03,8,0.1,0,healthy\ntomato,130,0.15,1,1.0,0,healthy\ntomato,160,0.17,0,0.1,0,healthy\ntomato,147,0.01,0,0.1,0,healthy\ntomato,172,0.08,6,1.5,0,healthy\npaddy,163,0.06,0,0.1,0,healthy\n"
+   },
+   "tests": [
+    {
+     "in": "30 6 300 0.3\n",
+     "out": "softmax layer 73.5 percent\nhidden layer 6 70.6 percent\nbetter: softmax layer",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,135,0.26,17,9.6,1,blight\nchilli,214,0.26,2,2.3,0,healthy\nchilli,175,0.24,14,0.1,1,leaf_spot\npaddy,78,0.19,0,6.1,0,blight\npaddy,228,0.01,0,2.0,0,healthy\npaddy,172,0.24,16,5.0,1,blight\nchilli,124,0.34,12,6.4,1,blight\ntomato,107,0.25,8,6.3,1,blight\npaddy,173,0.03,18,0.1,0,leaf_spot\nchilli,124,0.32,14,5.9,1,blight\nchilli,87,0.02,4,1.0,0,leaf_spot\ntomato,169,0.14,6,4.6,0,leaf_spot\ntomato,47,0.19,6,5.6,0,blight\nchilli,230,0.09,3,2.4,0,healthy\npaddy,92,0.01,22,3.3,0,leaf_spot\npaddy,85,0.27,2,7.9,1,blight\nchilli,100,0.21,6,0.6,0,leaf_spot\nchilli,161,0.15,27,0.1,0,leaf_spot\nchilli,174,0.05,15,4.6,0,leaf_spot\nchilli,205,0.29,2,1.5,0,leaf_spot\nchilli,211,0.01,4,3.4,0,healthy\npaddy,78,0.35,17,7.5,0,blight\ntomato,201,0.07,15,4.5,0,leaf_spot\npaddy,217,0.24,0,0.1,0,healthy\ntomato,146,0.03,0,0.1,0,healthy\ntomato,130,0.18,27,4.6,0,leaf_spot\ntomato,120,0.06,33,6.7,0,leaf_spot\nchilli,221,0.2,0,3.0,0,healthy\nchilli,189,0.23,7,7.1,0,leaf_spot\ntomato,142,0.15,0,1.9,0,healthy\ntomato,146,0.11,13,4.5,0,leaf_spot\ntomato,224,0.05,2,2.5,0,healthy\npaddy,206,0.05,0,0.1,0,healthy\ntomato,193,0.19,0,0.6,0,healthy\npaddy,109,0.36,16,8.4,1,blight\nchilli,108,0.07,0,2.4,0,leaf_spot\nchilli,69,0.16,5,5.9,1,blight\npaddy,180,0.15,9,0.1,0,healthy\ntomato,163,0.21,12,2.5,0,healthy\npaddy,232,0.01,5,3.2,0,healthy\ntomato,211,0.2,9,0.1,0,healthy\nchilli,221,0.19,0,0.1,0,healthy\npaddy,70,0.14,5,7.3,1,blight\nchilli,69,0.35,15,7.7,0,blight\nchilli,64,0.3,16,2.1,0,leaf_spot\ntomato,83,0.28,20,3.1,0,leaf_spot\npaddy,202,0.01,1,0.5,0,healthy\npaddy,140,0.01,2,0.1,0,healthy\nchilli,204,0.04,10,6.8,0,leaf_spot\nchilli,181,0.09,22,4.0,0,leaf_spot\npaddy,139,0.16,6,3.6,0,healthy\npaddy,145,0.05,8,0.3,0,healthy\npaddy,116,0.29,9,8.0,1,blight\nchilli,170,0.14,0,0.1,0,healthy\npaddy,202,0.01,0,0.1,0,healthy\ntomato,137,0.01,28,3.6,0,leaf_spot\ntomato,175,0.01,14,2.0,0,leaf_spot\nchilli,28,0.44,5,7.1,1,blight\nchilli,139,0.03,8,0.1,0,healthy\ntomato,130,0.15,1,1.0,0,healthy\ntomato,160,0.17,0,0.1,0,healthy\ntomato,147,0.01,0,0.1,0,healthy\ntomato,172,0.08,6,1.5,0,healthy\npaddy,163,0.06,0,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "36 8 300 0.2\n",
+     "out": "softmax layer 78.9 percent\nhidden layer 8 78.9 percent\nbetter: tie",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,240,0.26,4,4.4,0,healthy\npaddy,214,0.04,11,4.0,0,healthy\npaddy,155,0.01,12,0.1,0,healthy\npaddy,167,0.23,25,4.3,0,leaf_spot\nchilli,246,0.09,0,0.1,0,healthy\nchilli,219,0.01,0,0.1,0,healthy\nchilli,115,0.02,16,0.1,0,leaf_spot\nchilli,55,0.21,1,5.7,0,blight\nchilli,221,0.01,0,4.3,0,healthy\npaddy,139,0.01,3,0.1,0,healthy\ntomato,148,0.38,5,9.7,0,blight\npaddy,197,0.11,6,0.1,0,healthy\nchilli,129,0.08,0,0.1,0,healthy\nchilli,97,0.17,8,1.4,0,leaf_spot\nchilli,145,0.41,18,6.0,1,blight\nchilli,163,0.04,3,0.4,0,healthy\npaddy,184,0.02,26,0.1,0,leaf_spot\ntomato,147,0.06,0,1.3,0,healthy\npaddy,127,0.5,5,6.4,1,blight\npaddy,78,0.51,3,8.2,0,blight\nchilli,181,0.03,5,0.1,0,healthy\npaddy,106,0.01,0,4.5,0,leaf_spot\npaddy,199,0.08,0,4.2,0,healthy\npaddy,162,0.14,0,0.1,0,healthy\nchilli,207,0.06,10,0.1,0,healthy\nchilli,161,0.23,13,0.1,0,leaf_spot\nchilli,119,0.08,9,4.2,0,leaf_spot\nchilli,145,0.25,0,0.1,0,healthy\nchilli,144,0.28,22,4.5,0,leaf_spot\nchilli,169,0.19,8,0.1,0,healthy\ntomato,175,0.13,0,1.7,0,healthy\ntomato,188,0.1,23,3.5,1,leaf_spot\ntomato,80,0.01,6,5.7,0,leaf_spot\ntomato,232,0.11,0,0.1,0,healthy\npaddy,90,0.19,16,2.6,0,blight\npaddy,145,0.15,14,0.3,0,leaf_spot\npaddy,169,0.03,17,0.1,0,leaf_spot\nchilli,138,0.41,11,6.3,0,blight\ntomato,250,0.18,3,0.1,0,healthy\ntomato,159,0.04,0,0.1,0,healthy\ntomato,200,0.06,8,1.0,0,healthy\npaddy,117,0.21,15,0.1,0,leaf_spot\ntomato,161,0.06,16,6.1,0,leaf_spot\npaddy,164,0.28,3,0.1,0,leaf_spot\ntomato,147,0.07,0,0.1,0,healthy\nchilli,166,0.01,2,0.2,0,healthy\ntomato,132,0.3,7,2.8,1,blight\nchilli,139,0.35,7,4.8,1,blight\npaddy,139,0.05,0,0.1,0,leaf_spot\npaddy,248,0.01,9,3.5,0,healthy\npaddy,106,0.2,4,3.5,0,healthy\nchilli,185,0.16,12,5.2,0,blight\ntomato,223,0.01,5,0.1,0,healthy\npaddy,126,0.12,12,0.1,0,leaf_spot\nchilli,209,0.08,0,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "25 4 400 0.3\n",
+     "out": "softmax layer 81.8 percent\nhidden layer 4 69.7 percent\nbetter: softmax layer",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,210,0.17,1,1.1,0,healthy\nchilli,191,0.3,29,5.4,0,leaf_spot\ntomato,183,0.15,9,0.1,0,healthy\npaddy,183,0.17,3,0.1,0,healthy\npaddy,99,0.06,0,5.3,0,blight\npaddy,124,0.35,9,0.1,0,leaf_spot\npaddy,111,0.21,26,0.4,0,leaf_spot\nchilli,161,0.01,0,0.1,0,healthy\nchilli,235,0.12,8,0.1,0,healthy\npaddy,195,0.21,9,0.1,0,healthy\ntomato,134,0.19,0,0.1,0,healthy\ntomato,61,0.44,0,8.4,1,blight\nchilli,52,0.42,10,8.5,0,blight\ntomato,110,0.32,11,0.7,0,blight\nchilli,86,0.29,0,11.1,0,blight\ntomato,135,0.07,10,0.1,0,leaf_spot\npaddy,202,0.16,0,0.1,0,healthy\ntomato,135,0.01,0,0.1,0,healthy\nchilli,182,0.33,8,1.7,0,leaf_spot\ntomato,172,0.26,16,0.6,0,leaf_spot\ntomato,138,0.01,0,0.1,0,healthy\ntomato,113,0.14,9,0.1,0,leaf_spot\npaddy,142,0.58,3,7.5,0,blight\npaddy,113,0.44,14,6.1,1,blight\nchilli,182,0.01,4,0.1,0,healthy\npaddy,153,0.14,4,2.7,0,healthy\ntomato,131,0.21,1,0.1,0,healthy\ntomato,84,0.17,27,0.6,0,leaf_spot\nchilli,145,0.02,5,0.1,0,healthy\npaddy,130,0.33,19,3.0,0,leaf_spot\ntomato,135,0.14,1,0.1,0,healthy\ntomato,139,0.29,10,1.7,0,blight\nchilli,115,0.4,14,7.2,0,blight\nchilli,224,0.19,1,2.7,0,healthy\npaddy,91,0.25,26,2.2,0,leaf_spot\ntomato,98,0.34,2,3.6,0,leaf_spot\ntomato,82,0.28,8,3.0,0,blight\npaddy,198,0.01,0,0.1,0,healthy\npaddy,130,0.11,0,0.1,0,healthy\ntomato,215,0.01,5,0.1,0,healthy\ntomato,123,0.11,6,0.3,0,healthy\npaddy,113,0.35,10,4.3,0,blight\ntomato,216,0.13,0,0.1,0,healthy\npaddy,187,0.04,15,0.5,0,leaf_spot\ntomato,101,0.36,12,12.5,0,blight\nchilli,143,0.21,0,3.5,0,healthy\npaddy,150,0.04,12,0.1,0,leaf_spot\nchilli,129,0.32,9,10.2,1,blight\nchilli,172,0.01,0,0.1,0,healthy\ntomato,210,0.09,1,2.3,0,healthy\nchilli,168,0.3,12,7.2,0,leaf_spot\npaddy,138,0.11,5,4.4,0,leaf_spot\nchilli,143,0.04,1,1.5,0,healthy\ntomato,178,0.28,2,2.0,0,leaf_spot\ntomato,124,0.33,15,5.7,0,blight\npaddy,95,0.14,20,1.6,0,leaf_spot\npaddy,154,0.49,1,8.5,1,blight\nchilli,143,0.21,0,5.5,0,blight\n"
+     }
+    },
+    {
+     "in": "40 6 200 0.3\n",
+     "out": "softmax layer 90.5 percent\nhidden layer 6 90.5 percent\nbetter: tie",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,134,0.02,31,1.3,0,leaf_spot\npaddy,137,0.21,8,5.9,1,blight\npaddy,132,0.19,1,9.9,1,blight\nchilli,153,0.21,4,4.7,0,blight\nchilli,177,0.19,1,0.1,0,healthy\ntomato,191,0.01,6,0.1,0,healthy\nchilli,146,0.42,6,9.1,0,blight\npaddy,188,0.01,6,0.3,0,healthy\npaddy,209,0.17,3,0.1,0,healthy\ntomato,159,0.11,0,2.8,0,healthy\ntomato,147,0.12,14,2.7,0,leaf_spot\ntomato,153,0.04,28,0.9,0,leaf_spot\ntomato,174,0.01,8,0.1,0,healthy\nchilli,87,0.18,6,5.9,1,blight\nchilli,103,0.38,4,6.8,0,blight\ntomato,155,0.24,11,3.9,0,leaf_spot\nchilli,63,0.18,11,5.6,0,blight\ntomato,156,0.1,7,0.1,0,leaf_spot\npaddy,131,0.19,13,10.1,1,blight\nchilli,160,0.03,19,0.1,0,leaf_spot\nchilli,208,0.01,8,0.1,0,healthy\ntomato,153,0.01,27,4.9,0,leaf_spot\nchilli,200,0.22,0,0.1,0,healthy\npaddy,217,0.18,0,0.1,0,healthy\ntomato,148,0.15,18,0.7,0,leaf_spot\ntomato,180,0.24,0,0.1,0,healthy\nchilli,75,0.15,13,0.1,0,leaf_spot\nchilli,156,0.23,19,6.9,0,leaf_spot\ntomato,147,0.01,4,0.1,0,healthy\npaddy,95,0.03,12,3.5,0,leaf_spot\nchilli,104,0.16,16,4.1,0,leaf_spot\npaddy,79,0.2,14,11.5,1,blight\npaddy,94,0.11,11,5.1,0,leaf_spot\ntomato,159,0.19,6,0.1,0,healthy\npaddy,116,0.22,0,2.7,1,blight\nchilli,227,0.04,0,0.1,0,healthy\nchilli,104,0.28,17,4.9,0,leaf_spot\npaddy,164,0.08,0,4.5,0,leaf_spot\nchilli,118,0.36,0,8.2,1,blight\ntomato,76,0.23,9,7.5,0,blight\npaddy,143,0.12,9,0.1,0,healthy\nchilli,101,0.41,17,8.5,0,blight\nchilli,108,0.4,14,9.9,0,blight\nchilli,216,0.2,0,0.1,0,healthy\nchilli,120,0.09,7,3.8,0,healthy\nchilli,172,0.17,7,0.1,0,healthy\nchilli,174,0.1,20,1.4,0,leaf_spot\ntomato,138,0.02,0,0.1,0,healthy\nchilli,144,0.14,0,0.1,0,healthy\npaddy,187,0.01,6,2.7,0,healthy\npaddy,207,0.19,3,1.1,0,healthy\nchilli,96,0.51,9,6.3,1,blight\npaddy,168,0.01,7,0.1,0,healthy\npaddy,203,0.21,18,0.1,0,leaf_spot\npaddy,166,0.26,8,4.5,0,leaf_spot\nchilli,111,0.29,17,0.2,0,leaf_spot\nchilli,191,0.25,22,1.2,0,leaf_spot\ntomato,197,0.18,8,1.7,0,healthy\nchilli,143,0.34,1,6.5,1,blight\npaddy,210,0.1,1,3.8,0,healthy\nchilli,247,0.01,4,0.3,0,healthy\n"
+     }
+    },
+    {
+     "in": "32 5 300 0.2\n",
+     "out": "softmax layer 80.8 percent\nhidden layer 5 80.8 percent\nbetter: tie",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,188,0.01,0,0.1,0,healthy\ntomato,175,0.01,0,0.1,0,healthy\nchilli,155,0.01,25,5.8,0,leaf_spot\nchilli,80,0.15,0,0.2,0,leaf_spot\npaddy,40,0.42,18,6.0,0,blight\npaddy,196,0.01,3,3.5,0,healthy\npaddy,119,0.35,0,4.3,1,blight\nchilli,173,0.36,12,11.3,0,blight\npaddy,89,0.1,27,0.1,0,leaf_spot\npaddy,81,0.07,22,1.8,0,leaf_spot\nchilli,60,0.37,5,6.4,1,blight\npaddy,122,0.05,4,2.4,0,leaf_spot\ntomato,219,0.23,0,0.1,0,healthy\ntomato,121,0.11,11,6.6,0,blight\nchilli,253,0.02,0,3.4,0,healthy\npaddy,109,0.16,22,0.1,0,leaf_spot\npaddy,186,0.01,16,1.2,0,leaf_spot\ntomato,234,0.05,0,0.1,0,healthy\npaddy,155,0.01,2,0.1,0,healthy\nchilli,181,0.09,0,3.7,0,healthy\npaddy,113,0.08,26,5.4,0,leaf_spot\npaddy,113,0.26,11,6.5,0,blight\nchilli,245,0.12,0,0.1,0,healthy\ntomato,82,0.3,0,5.3,0,blight\ntomato,178,0.23,7,0.8,0,leaf_spot\nchilli,220,0.18,27,1.6,1,leaf_spot\npaddy,143,0.19,2,0.1,0,healthy\nchilli,232,0.23,7,0.1,0,healthy\npaddy,194,0.17,0,0.1,0,healthy\ntomato,129,0.01,0,4.2,0,healthy\ntomato,183,0.14,0,0.1,0,healthy\ntomato,114,0.07,3,4.4,0,healthy\nchilli,233,0.19,0,2.9,0,healthy\ntomato,235,0.01,0,2.3,0,healthy\nchilli,215,0.03,6,4.7,0,leaf_spot\ntomato,180,0.01,15,2.5,0,leaf_spot\ntomato,144,0.15,6,0.1,0,healthy\nchilli,107,0.51,5,10.0,0,blight\npaddy,127,0.18,0,0.1,0,healthy\ntomato,120,0.01,6,0.8,0,leaf_spot\ntomato,110,0.07,0,0.1,0,healthy\npaddy,194,0.01,16,3.7,0,leaf_spot\ntomato,61,0.32,2,6.7,0,blight\nchilli,190,0.03,8,0.1,0,healthy\ntomato,83,0.19,9,4.9,0,blight\nchilli,190,0.01,1,0.1,0,healthy\npaddy,163,0.01,19,5.5,0,leaf_spot\ntomato,139,0.05,0,0.2,0,healthy\npaddy,164,0.18,10,0.1,0,healthy\nchilli,81,0.22,17,3.2,0,leaf_spot\npaddy,202,0.08,14,2.1,0,leaf_spot\ntomato,234,0.01,2,2.2,0,healthy\npaddy,145,0.16,11,2.4,0,leaf_spot\npaddy,162,0.01,0,0.1,0,healthy\npaddy,141,0.26,0,0.1,0,healthy\ntomato,177,0.31,14,2.8,0,blight\ntomato,192,0.04,23,4.5,0,leaf_spot\nchilli,131,0.32,14,3.9,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "28 8 250 0.3\n",
+     "out": "softmax layer 87.5 percent\nhidden layer 8 75.0 percent\nbetter: softmax layer",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,176,0.19,10,0.1,0,healthy\nchilli,186,0.01,23,2.8,0,leaf_spot\ntomato,61,0.28,10,7.3,0,blight\ntomato,145,0.49,0,7.4,1,blight\npaddy,157,0.38,0,2.7,0,blight\npaddy,174,0.06,21,1.3,0,leaf_spot\ntomato,144,0.26,23,0.1,0,leaf_spot\nchilli,130,0.28,14,6.9,0,leaf_spot\nchilli,110,0.22,1,7.8,0,blight\npaddy,184,0.01,0,0.1,0,healthy\ntomato,107,0.01,11,3.1,0,healthy\nchilli,223,0.02,7,2.7,0,healthy\npaddy,171,0.01,0,3.3,0,healthy\ntomato,151,0.01,8,3.8,0,healthy\ntomato,199,0.2,0,0.1,0,healthy\ntomato,94,0.3,16,3.4,0,blight\npaddy,131,0.01,9,0.7,0,healthy\ntomato,159,0.27,15,1.9,1,blight\npaddy,83,0.01,0,3.8,0,leaf_spot\nchilli,205,0.04,4,0.1,0,healthy\nchilli,181,0.02,29,4.8,0,leaf_spot\npaddy,119,0.08,26,5.4,0,leaf_spot\npaddy,183,0.05,5,5.1,0,leaf_spot\nchilli,145,0.31,0,5.6,0,blight\ntomato,123,0.24,16,4.5,1,blight\nchilli,204,0.02,18,3.6,0,leaf_spot\ntomato,92,0.01,11,2.6,0,leaf_spot\ntomato,115,0.3,14,6.5,1,blight\ntomato,161,0.25,27,0.1,0,leaf_spot\nchilli,171,0.14,8,0.1,0,healthy\nchilli,55,0.21,11,9.7,0,blight\npaddy,141,0.18,17,0.1,0,leaf_spot\nchilli,135,0.01,0,0.1,0,healthy\nchilli,143,0.4,1,10.9,1,blight\npaddy,224,0.01,5,0.1,0,healthy\npaddy,250,0.14,0,1.8,0,healthy\ntomato,189,0.14,18,2.1,0,leaf_spot\ntomato,190,0.03,16,0.7,0,leaf_spot\npaddy,224,0.14,0,0.1,0,healthy\nchilli,213,0.04,10,3.1,0,healthy\npaddy,171,0.12,9,0.1,0,healthy\ntomato,195,0.01,0,0.6,0,healthy\npaddy,138,0.07,24,1.9,0,leaf_spot\npaddy,216,0.02,12,0.1,0,healthy\npaddy,140,0.11,17,0.1,0,leaf_spot\ntomato,217,0.08,17,3.2,0,leaf_spot\ntomato,102,0.1,14,1.8,0,leaf_spot\nchilli,141,0.02,0,4.4,0,healthy\ntomato,148,0.08,8,0.1,0,healthy\npaddy,231,0.22,3,3.8,0,healthy\ntomato,137,0.2,23,0.1,0,leaf_spot\npaddy,161,0.12,9,0.1,0,leaf_spot\nchilli,130,0.24,0,4.8,1,blight\nchilli,144,0.43,13,11.2,1,blight\ntomato,146,0.08,0,0.1,0,healthy\ntomato,157,0.07,19,5.5,0,leaf_spot\ntomato,159,0.18,8,0.1,0,healthy\ntomato,119,0.23,8,0.1,0,healthy\nchilli,52,0.36,3,7.0,0,blight\ntomato,203,0.16,0,0.1,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30 6 300 0.3: softmax layer 73.5 percent; hidden layer 6 70.6 percent; better: softmax layer."
+    },
+    {
+     "test": 1,
+     "why": "With 36 8 300 0.2: softmax layer 78.9 percent; hidden layer 8 78.9 percent; better: tie."
+    },
+    {
+     "test": 2,
+     "why": "With 25 4 400 0.3: softmax layer 81.8 percent; hidden layer 4 69.7 percent; better: softmax layer."
+    }
+   ],
+   "hints": {
+    "idea": "Deep learning is not always better: compare honestly on the same test rows.",
+    "approach": "Backprop (4.3): dS = (P - Y) / n, dH = dS @ W2.T * (H > 0), then the four updates.",
+    "outline": "Train both with the same epochs and lr; score both; print and compare."
+   },
+   "tutorial": {
+    "steps": [
+     "Read and scale.",
+     "Train the softmax layer.",
+     "Train the 5-h-3 network with He starts from seed 0.",
+     "Score both on the test rows.",
+     "Print the comparison."
+    ],
+    "why": "On five clean measured numbers a softmax layer is often as good; a network helps when classes need curved borders. Report what the test rows say. Time O(epochs n h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\n\ndef scale(Xtr, X):\n    mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)\n    sd[sd == 0] = 1\n    return (X - mu) / sd\n\n\ndef softmax(S):\n    E = np.exp(S - S.max(axis=1, keepdims=True))\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef train(Z, y, epochs, lr):\n    Y = np.eye(3)[y]\n    W, b = np.zeros((Z.shape[1], 3)), np.zeros(3)\n    for _ in range(epochs):\n        dZ = (softmax(Z @ W + b) - Y) / len(Z)\n        W -= lr * Z.T @ dZ\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\n\ndef train_net(Z, y, h, epochs, lr):\n    rng = np.random.default_rng(0)\n    W1 = rng.normal(0, np.sqrt(2 / Z.shape[1]), (Z.shape[1], h))\n    b1 = np.zeros(h)\n    W2 = rng.normal(0, np.sqrt(2 / h), (h, 3))\n    b2 = np.zeros(3)\n    Y = np.eye(3)[y]\n    for _ in range(epochs):\n        H = np.maximum(0, Z @ W1 + b1)\n        dS = (softmax(H @ W2 + b2) - Y) / len(Z)\n        dH = dS @ W2.T * (H > 0)\n        W2 -= lr * H.T @ dS\n        b2 -= lr * dS.sum(axis=0)\n        W1 -= lr * Z.T @ dH\n        b1 -= lr * dH.sum(axis=0)\n    return W1, b1, W2, b2\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nn, h, epochs, lr = input().split()\nn, h, epochs, lr = int(n), int(h), int(epochs), float(lr)\nZtr, Zte = scale(X[:n], X[:n]), scale(X[:n], X[n:])\ntest = y[n:]\nW, b = train(Ztr, y[:n], epochs, lr)\na1 = 100 * np.mean((Zte @ W + b).argmax(axis=1) == test)\nW1, b1, W2, b2 = train_net(Ztr, y[:n], h, epochs, lr)\na2 = 100 * np.mean((np.maximum(0, Zte @ W1 + b1) @ W2 + b2).argmax(axis=1) == test)\nprint(\"softmax layer\", f\"{a1:.1f}\", \"percent\")\nprint(\"hidden layer\", h, f\"{a2:.1f}\", \"percent\")\nprint(\"better:\", \"hidden layer\" if a2 > a1 else \"softmax layer\" if a1 > a2 else \"tie\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\n\ndef scale(Xtr, X):\n    mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)\n    sd[sd == 0] = 1\n    return (X - mu) / sd\n\n\ndef softmax(S):\n    E = np.exp(S - S.max(axis=1, keepdims=True))\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef train(Z, y, epochs, lr):\n    Y = np.eye(3)[y]\n    W, b = np.zeros((Z.shape[1], 3)), np.zeros(3)\n    for _ in range(epochs):\n        dZ = (softmax(Z @ W + b) - Y) / len(Z)\n        W -= lr * Z.T @ dZ\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\n\ndef train_net(Z, y, h, epochs, lr):\n    rng = np.random.default_rng(0)\n    W1 = rng.normal(0, np.sqrt(2 / Z.shape[1]), (Z.shape[1], h))\n    b1 = np.zeros(h)\n    W2 = rng.normal(0, np.sqrt(2 / h), (h, 3))\n    b2 = np.zeros(3)\n    Y = np.eye(3)[y]\n    for _ in range(epochs):\n        H = np.maximum(0, Z @ W1 + b1)\n        dS = (softmax(H @ W2 + b2) - Y) / len(Z)\n        dH = dS @ W2.T * (H > 0)\n        W2 -= lr * H.T @ dS\n        b2 -= lr * dS.sum(axis=0)\n        W1 -= lr * Z.T @ dH\n        b1 -= lr * dH.sum(axis=0)\n    return W1, b1, W2, b2\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nn, h, epochs, lr = input().split()\nn, h, epochs, lr = int(n), int(h), int(epochs), float(lr)\nZtr, Zte = scale(X[:n], X[:n]), scale(X[:n], X[n:])\ntest = y[n:]\nW, b = train(Ztr, y[:n], epochs, lr)\na1 = 100 * np.mean((Zte @ W + b).argmax(axis=1) == test)\n# train the 5-h-3 network with train_net and score it on the test rows\na2 = 0.0\nprint(\"softmax layer\", f\"{a1:.1f}\", \"percent\")\nprint(\"hidden layer\", h, f\"{a2:.1f}\", \"percent\")\nprint(\"better:\", \"hidden layer\" if a2 > a1 else \"softmax layer\" if a1 > a2 else \"tie\")\n"
+   },
+   "mistake": {
+    "text": "Drawing W1 and W2 from two generators.",
+    "why": "Use one rng = np.random.default_rng(0): W1 first, then W2."
+   }
+  },
+  {
+   "id": "dl-17-1-q11",
+   "display": "Assignment 17.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The app's report on new leaves",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge, label. The features are the five number columns in that order; the classes are healthy 0, leaf_spot 1, blight 2.\nThe input is n epochs lr t. Scale every row with the mean and std (np.std) of the first n rows; a std of 0 becomes 1. Train a softmax layer from zeros (W 5 x 3, b) with full-batch gradient descent: dZ = (softmax(ZW + b) - Y) / n, W -= lr Z.T dZ, b -= lr times dZ summed over rows (row softmax with the row max subtracted). Train on the first n rows. For every later row (leaf number = row number from 1) take the softmax probabilities: if the biggest is at least t print leaf <k> <class> <p> percent (1 decimal), else leaf <k> not sure: take a clearer photo. Then print sure answers <s> of <m> right <r>, and finally: For a real diagnosis and treatment, take the leaf to the local agriculture office.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,158,0.01,0,0.1,0,healthy\ntomato,181,0.12,0,0.3,0,healthy\ntomato,198,0.01,0,0.1,0,healthy\npaddy,184,0.01,0,3.5,0,healthy\nchilli,97,0.38,16,6.6,0,blight\ntomato,131,0.01,0,3.2,0,healthy\npaddy,183,0.01,0,0.1,0,healthy\nchilli,183,0.15,6,0.1,0,leaf_spot\npaddy,189,0.06,5,0.7,0,healthy\npaddy,80,0.28,7,7.6,0,blight\npaddy,138,0.17,0,1.0,0,healthy\npaddy,70,0.31,7,9.6,1,blight\nchilli,205,0.1,1,2.0,0,healthy\ntomato,125,0.29,1,9.7,1,blight\npaddy,142,0.22,13,6.0,0,leaf_spot\npaddy,165,0.07,1,0.4,0,healthy\npaddy,94,0.32,3,8.3,1,blight\npaddy,202,0.16,0,3.4,0,healthy\npaddy,113,0.2,12,5.6,0,leaf_spot\nchilli,90,0.33,1,5.2,1,blight\ntomato,120,0.16,3,2.8,0,healthy\nchilli,174,0.2,1,0.1,0,healthy\npaddy,145,0.19,5,0.1,0,healthy\nchilli,188,0.25,7,1.0,0,leaf_spot\ntomato,141,0.22,9,9.2,1,blight\nchilli,247,0.02,0,2.9,0,healthy\nchilli,231,0.18,7,1.2,0,healthy\nchilli,118,0.18,3,1.1,0,leaf_spot\nchilli,97,0.07,17,4.2,0,leaf_spot\ntomato,135,0.24,20,3.7,0,leaf_spot\npaddy,186,0.09,3,1.7,0,healthy\nchilli,166,0.01,3,1.3,0,healthy\npaddy,141,0.05,10,5.3,0,leaf_spot\npaddy,157,0.08,19,2.2,0,leaf_spot\nchilli,166,0.18,6,2.2,0,leaf_spot\npaddy,204,0.07,0,1.5,0,healthy\nchilli,139,0.5,0,3.1,1,blight\npaddy,207,0.18,0,3.7,0,healthy\nchilli,151,0.05,3,1.4,0,healthy\ntomato,231,0.05,0,1.2,0,healthy\nchilli,168,0.16,25,2.6,0,leaf_spot\ntomato,109,0.3,3,8.7,0,blight\nchilli,184,0.08,18,0.6,0,leaf_spot\npaddy,194,0.12,8,0.8,0,leaf_spot\nchilli,69,0.1,19,5.2,0,leaf_spot\nchilli,135,0.26,24,2.0,0,leaf_spot\nchilli,185,0.09,3,0.1,0,healthy\nchilli,165,0.01,0,0.1,0,healthy\n"
+   },
+   "tests": [
+    {
+     "in": "30 300 0.5 0.6\n",
+     "out": "leaf 31 healthy 97.6 percent\nleaf 32 healthy 97.9 percent\nleaf 33 leaf_spot 83.2 percent\nleaf 34 leaf_spot 100.0 percent\nleaf 35 not sure: take a clearer photo\nleaf 36 healthy 99.9 percent\nleaf 37 blight 100.0 percent\nleaf 38 healthy 99.7 percent\nleaf 39 healthy 94.9 percent\nleaf 40 healthy 100.0 percent\nleaf 41 leaf_spot 100.0 percent\nleaf 42 blight 99.5 percent\nleaf 43 leaf_spot 100.0 percent\nleaf 44 not sure: take a clearer photo\nleaf 45 leaf_spot 99.9 percent\nleaf 46 leaf_spot 100.0 percent\nleaf 47 healthy 96.3 percent\nleaf 48 healthy 99.7 percent\nsure answers 16 of 18 right 16\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,158,0.01,0,0.1,0,healthy\ntomato,181,0.12,0,0.3,0,healthy\ntomato,198,0.01,0,0.1,0,healthy\npaddy,184,0.01,0,3.5,0,healthy\nchilli,97,0.38,16,6.6,0,blight\ntomato,131,0.01,0,3.2,0,healthy\npaddy,183,0.01,0,0.1,0,healthy\nchilli,183,0.15,6,0.1,0,leaf_spot\npaddy,189,0.06,5,0.7,0,healthy\npaddy,80,0.28,7,7.6,0,blight\npaddy,138,0.17,0,1.0,0,healthy\npaddy,70,0.31,7,9.6,1,blight\nchilli,205,0.1,1,2.0,0,healthy\ntomato,125,0.29,1,9.7,1,blight\npaddy,142,0.22,13,6.0,0,leaf_spot\npaddy,165,0.07,1,0.4,0,healthy\npaddy,94,0.32,3,8.3,1,blight\npaddy,202,0.16,0,3.4,0,healthy\npaddy,113,0.2,12,5.6,0,leaf_spot\nchilli,90,0.33,1,5.2,1,blight\ntomato,120,0.16,3,2.8,0,healthy\nchilli,174,0.2,1,0.1,0,healthy\npaddy,145,0.19,5,0.1,0,healthy\nchilli,188,0.25,7,1.0,0,leaf_spot\ntomato,141,0.22,9,9.2,1,blight\nchilli,247,0.02,0,2.9,0,healthy\nchilli,231,0.18,7,1.2,0,healthy\nchilli,118,0.18,3,1.1,0,leaf_spot\nchilli,97,0.07,17,4.2,0,leaf_spot\ntomato,135,0.24,20,3.7,0,leaf_spot\npaddy,186,0.09,3,1.7,0,healthy\nchilli,166,0.01,3,1.3,0,healthy\npaddy,141,0.05,10,5.3,0,leaf_spot\npaddy,157,0.08,19,2.2,0,leaf_spot\nchilli,166,0.18,6,2.2,0,leaf_spot\npaddy,204,0.07,0,1.5,0,healthy\nchilli,139,0.5,0,3.1,1,blight\npaddy,207,0.18,0,3.7,0,healthy\nchilli,151,0.05,3,1.4,0,healthy\ntomato,231,0.05,0,1.2,0,healthy\nchilli,168,0.16,25,2.6,0,leaf_spot\ntomato,109,0.3,3,8.7,0,blight\nchilli,184,0.08,18,0.6,0,leaf_spot\npaddy,194,0.12,8,0.8,0,leaf_spot\nchilli,69,0.1,19,5.2,0,leaf_spot\nchilli,135,0.26,24,2.0,0,leaf_spot\nchilli,185,0.09,3,0.1,0,healthy\nchilli,165,0.01,0,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "36 200 0.3 0.7\n",
+     "out": "leaf 37 leaf_spot 90.2 percent\nleaf 38 healthy 98.8 percent\nleaf 39 leaf_spot 83.4 percent\nleaf 40 not sure: take a clearer photo\nleaf 41 healthy 83.8 percent\nleaf 42 healthy 98.6 percent\nleaf 43 healthy 98.6 percent\nleaf 44 healthy 78.3 percent\nleaf 45 healthy 96.0 percent\nleaf 46 healthy 98.3 percent\nleaf 47 not sure: take a clearer photo\nleaf 48 blight 85.9 percent\nleaf 49 not sure: take a clearer photo\nleaf 50 healthy 98.7 percent\nsure answers 11 of 14 right 11\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,200,0.11,16,0.1,0,leaf_spot\npaddy,192,0.01,1,0.2,0,healthy\npaddy,156,0.09,17,4.4,0,leaf_spot\ntomato,150,0.05,10,0.1,0,healthy\npaddy,124,0.01,22,0.1,0,leaf_spot\nchilli,126,0.08,5,2.2,0,healthy\ntomato,166,0.02,8,0.1,0,healthy\nchilli,132,0.1,22,4.5,0,leaf_spot\nchilli,94,0.13,12,4.2,1,blight\npaddy,148,0.16,9,5.5,0,leaf_spot\ntomato,176,0.01,3,3.0,0,healthy\nchilli,44,0.37,3,5.1,0,blight\npaddy,212,0.01,0,2.3,0,healthy\nchilli,194,0.11,0,0.1,0,healthy\nchilli,128,0.25,24,6.5,0,leaf_spot\npaddy,178,0.21,8,0.1,0,healthy\nchilli,137,0.38,11,7.7,0,blight\npaddy,113,0.04,8,4.5,0,leaf_spot\npaddy,134,0.05,16,2.8,0,leaf_spot\npaddy,56,0.25,0,6.8,1,blight\npaddy,125,0.01,14,2.9,0,leaf_spot\ntomato,161,0.07,3,1.9,0,healthy\npaddy,146,0.24,10,4.3,0,leaf_spot\ntomato,140,0.11,0,0.1,0,healthy\ntomato,66,0.27,9,6.4,0,blight\ntomato,143,0.12,1,0.1,0,healthy\npaddy,201,0.01,0,2.8,0,healthy\npaddy,181,0.03,0,0.1,0,leaf_spot\nchilli,188,0.07,16,5.0,0,leaf_spot\ntomato,76,0.38,1,5.5,0,blight\npaddy,92,0.2,0,8.0,0,blight\ntomato,93,0.25,7,6.3,0,blight\npaddy,102,0.21,5,0.1,0,healthy\npaddy,109,0.13,2,5.0,0,blight\npaddy,169,0.01,0,3.4,0,healthy\npaddy,161,0.01,0,2.9,0,healthy\ntomato,125,0.24,17,5.3,0,leaf_spot\nchilli,130,0.05,0,0.1,0,healthy\npaddy,140,0.2,17,0.1,0,leaf_spot\ntomato,162,0.09,11,0.1,0,leaf_spot\ntomato,183,0.11,7,0.2,0,healthy\nchilli,203,0.19,0,0.1,0,healthy\ntomato,183,0.01,0,0.1,0,healthy\nchilli,142,0.15,9,0.1,0,healthy\ntomato,213,0.2,1,1.0,0,healthy\npaddy,154,0.17,0,0.3,0,healthy\npaddy,114,0.17,6,3.1,0,healthy\ntomato,70,0.31,9,2.1,0,blight\ntomato,111,0.18,10,3.9,0,leaf_spot\nchilli,154,0.13,0,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "25 400 0.5 0.6\n",
+     "out": "leaf 26 healthy 100.0 percent\nleaf 27 leaf_spot 98.7 percent\nleaf 28 healthy 99.8 percent\nleaf 29 blight 99.3 percent\nleaf 30 leaf_spot 72.5 percent\nleaf 31 healthy 100.0 percent\nleaf 32 not sure: take a clearer photo\nleaf 33 leaf_spot 99.9 percent\nleaf 34 leaf_spot 99.9 percent\nleaf 35 healthy 99.5 percent\nleaf 36 healthy 72.4 percent\nleaf 37 healthy 99.2 percent\nleaf 38 healthy 96.8 percent\nleaf 39 leaf_spot 86.5 percent\nleaf 40 leaf_spot 99.9 percent\nleaf 41 healthy 94.9 percent\nleaf 42 blight 68.3 percent\nleaf 43 blight 99.3 percent\nleaf 44 healthy 98.1 percent\nleaf 45 blight 86.7 percent\nsure answers 19 of 20 right 16\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,108,0.08,0,2.1,0,healthy\ntomato,108,0.1,0,1.4,0,healthy\ntomato,123,0.14,19,2.4,0,leaf_spot\ntomato,175,0.15,10,4.4,0,leaf_spot\nchilli,123,0.03,6,2.6,0,leaf_spot\ntomato,156,0.07,16,5.4,0,leaf_spot\ntomato,148,0.09,13,0.3,0,leaf_spot\ntomato,159,0.21,4,0.1,0,healthy\nchilli,207,0.01,4,1.4,0,healthy\nchilli,117,0.11,4,6.6,1,blight\npaddy,114,0.19,6,0.1,0,healthy\npaddy,153,0.12,0,2.0,0,healthy\nchilli,150,0.13,0,0.6,0,healthy\ntomato,102,0.12,7,7.7,1,blight\npaddy,160,0.51,11,4.7,1,blight\npaddy,154,0.19,18,4.8,0,leaf_spot\ntomato,128,0.36,0,7.3,1,blight\ntomato,149,0.06,5,0.1,0,healthy\ntomato,110,0.2,23,2.9,0,leaf_spot\ntomato,163,0.01,7,0.1,0,healthy\npaddy,119,0.18,6,0.1,0,healthy\nchilli,158,0.09,3,1.3,0,healthy\ntomato,81,0.37,14,10.3,0,blight\nchilli,111,0.2,17,2.9,0,leaf_spot\nchilli,174,0.13,8,5.0,0,leaf_spot\npaddy,200,0.22,1,0.1,0,healthy\nchilli,161,0.17,11,4.6,0,leaf_spot\nchilli,183,0.01,3,0.1,0,healthy\npaddy,113,0.31,5,10.2,0,blight\nchilli,163,0.06,7,2.7,0,leaf_spot\ntomato,125,0.12,0,0.1,0,healthy\npaddy,163,0.01,7,1.3,0,healthy\ntomato,101,0.12,19,4.8,0,leaf_spot\ntomato,160,0.06,12,3.9,0,leaf_spot\npaddy,132,0.01,2,0.1,0,healthy\nchilli,105,0.2,0,3.6,0,healthy\nchilli,201,0.13,8,0.1,0,healthy\nchilli,174,0.15,2,3.8,0,healthy\npaddy,77,0.25,15,1.8,0,blight\nchilli,94,0.01,13,3.9,0,leaf_spot\npaddy,171,0.02,3,2.2,0,leaf_spot\nchilli,131,0.08,15,9.5,1,blight\nchilli,122,0.23,12,4.7,1,blight\nchilli,212,0.05,8,0.1,0,healthy\npaddy,101,0.06,3,2.7,1,leaf_spot\n"
+     }
+    },
+    {
+     "in": "40 150 0.8 0.8\n",
+     "out": "leaf 41 leaf_spot 92.7 percent\nleaf 42 leaf_spot 99.4 percent\nleaf 43 leaf_spot 99.0 percent\nleaf 44 blight 87.1 percent\nleaf 45 leaf_spot 98.1 percent\nleaf 46 leaf_spot 99.5 percent\nleaf 47 healthy 97.5 percent\nleaf 48 healthy 99.5 percent\nleaf 49 healthy 99.8 percent\nsure answers 9 of 9 right 8\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,120,0.11,14,2.0,0,leaf_spot\ntomato,201,0.01,8,1.2,0,healthy\npaddy,185,0.17,16,5.0,0,leaf_spot\ntomato,90,0.16,17,3.4,0,leaf_spot\npaddy,198,0.01,8,0.1,0,healthy\nchilli,110,0.31,0,7.2,1,blight\npaddy,119,0.26,3,4.9,0,blight\ntomato,169,0.14,20,1.1,0,leaf_spot\npaddy,79,0.25,11,6.2,0,leaf_spot\npaddy,201,0.15,6,2.8,0,healthy\npaddy,129,0.06,9,1.9,0,healthy\ntomato,113,0.19,0,2.7,0,healthy\npaddy,171,0.14,0,1.9,0,healthy\nchilli,146,0.46,1,10.1,0,blight\ntomato,173,0.07,4,0.1,0,healthy\nchilli,211,0.01,7,3.0,0,healthy\ntomato,207,0.07,8,0.1,0,leaf_spot\npaddy,137,0.22,8,3.3,1,blight\npaddy,190,0.1,0,0.1,0,healthy\npaddy,210,0.01,0,2.4,0,healthy\npaddy,132,0.2,3,8.5,1,blight\ntomato,54,0.34,14,5.3,0,blight\ntomato,165,0.03,7,2.6,0,healthy\nchilli,146,0.01,3,3.0,0,healthy\nchilli,192,0.01,4,0.1,0,healthy\nchilli,108,0.17,11,6.5,1,blight\ntomato,215,0.01,0,2.2,0,healthy\npaddy,63,0.33,15,6.6,0,blight\npaddy,141,0.11,12,1.2,0,leaf_spot\ntomato,117,0.03,25,3.5,0,leaf_spot\npaddy,216,0.01,5,4.1,0,healthy\ntomato,148,0.07,3,0.1,0,healthy\ntomato,174,0.05,10,6.0,0,leaf_spot\npaddy,157,0.14,13,4.1,0,leaf_spot\nchilli,180,0.25,11,1.0,0,leaf_spot\npaddy,67,0.31,4,9.1,1,blight\npaddy,166,0.12,0,3.0,0,healthy\ntomato,161,0.08,1,0.6,0,healthy\npaddy,198,0.02,4,0.1,0,healthy\npaddy,165,0.11,14,0.4,0,leaf_spot\nchilli,144,0.03,14,0.2,0,leaf_spot\npaddy,100,0.05,17,2.2,0,leaf_spot\nchilli,136,0.11,15,0.1,0,leaf_spot\ntomato,120,0.15,13,1.1,1,leaf_spot\nchilli,192,0.31,14,1.6,0,leaf_spot\npaddy,137,0.28,19,0.5,0,leaf_spot\npaddy,133,0.18,0,2.5,0,healthy\ntomato,158,0.15,0,1.6,0,healthy\nchilli,219,0.01,2,3.5,0,healthy\n"
+     }
+    },
+    {
+     "in": "32 300 0.2 0.6\n",
+     "out": "leaf 33 healthy 89.6 percent\nleaf 34 not sure: take a clearer photo\nleaf 35 blight 99.9 percent\nleaf 36 blight 77.6 percent\nleaf 37 healthy 99.9 percent\nleaf 38 healthy 99.8 percent\nleaf 39 not sure: take a clearer photo\nleaf 40 not sure: take a clearer photo\nleaf 41 blight 100.0 percent\nleaf 42 healthy 91.6 percent\nsure answers 7 of 10 right 6\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,146,0.01,7,2.8,0,healthy\ntomato,216,0.01,5,0.1,0,healthy\ntomato,133,0.07,0,0.1,0,healthy\nchilli,192,0.14,0,0.1,0,healthy\ntomato,55,0.26,14,1.5,0,blight\ntomato,188,0.06,0,1.5,0,healthy\nchilli,165,0.31,0,5.3,1,blight\nchilli,121,0.03,10,0.9,0,leaf_spot\ntomato,134,0.13,13,0.1,0,leaf_spot\nchilli,93,0.11,14,7.7,1,blight\ntomato,177,0.1,19,5.7,0,leaf_spot\nchilli,98,0.03,12,1.7,0,leaf_spot\npaddy,146,0.18,19,2.5,0,leaf_spot\nchilli,166,0.09,0,0.1,0,healthy\nchilli,137,0.12,4,2.5,0,healthy\nchilli,173,0.01,0,0.1,0,healthy\nchilli,129,0.22,17,1.1,0,leaf_spot\ntomato,115,0.17,22,5.4,0,leaf_spot\ntomato,238,0.04,2,0.1,0,healthy\npaddy,173,0.08,9,0.1,0,healthy\ntomato,132,0.26,4,0.2,0,leaf_spot\npaddy,143,0.22,0,3.8,0,healthy\npaddy,165,0.02,0,0.1,0,healthy\nchilli,103,0.17,15,0.9,0,leaf_spot\ntomato,142,0.01,10,0.1,0,healthy\ntomato,206,0.08,1,3.2,0,healthy\nchilli,194,0.01,0,3.0,0,healthy\npaddy,76,0.09,8,7.5,0,blight\npaddy,123,0.14,10,0.1,0,healthy\ntomato,112,0.32,0,8.1,1,blight\npaddy,54,0.27,12,9.0,0,blight\npaddy,236,0.15,1,0.3,0,healthy\ntomato,187,0.14,7,0.1,0,healthy\nchilli,127,0.2,9,4.6,0,leaf_spot\nchilli,66,0.4,11,2.9,1,blight\ntomato,68,0.03,7,4.8,0,leaf_spot\ntomato,240,0.01,4,0.1,0,healthy\nchilli,216,0.05,2,0.1,0,healthy\nchilli,94,0.2,10,2.3,0,leaf_spot\ntomato,156,0.34,10,6.2,0,blight\ntomato,73,0.39,7,9.8,1,blight\nchilli,208,0.1,9,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "28 250 0.5 0.7\n",
+     "out": "leaf 29 leaf_spot 100.0 percent\nleaf 30 healthy 99.4 percent\nleaf 31 blight 96.5 percent\nleaf 32 healthy 100.0 percent\nleaf 33 leaf_spot 84.1 percent\nleaf 34 healthy 100.0 percent\nleaf 35 blight 73.0 percent\nleaf 36 healthy 100.0 percent\nleaf 37 leaf_spot 94.0 percent\nleaf 38 leaf_spot 99.0 percent\nleaf 39 healthy 99.9 percent\nleaf 40 healthy 98.3 percent\nleaf 41 not sure: take a clearer photo\nleaf 42 leaf_spot 94.8 percent\nleaf 43 blight 99.7 percent\nleaf 44 healthy 99.2 percent\nsure answers 15 of 16 right 14\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,165,0.01,22,3.8,0,leaf_spot\ntomato,58,0.48,10,7.3,0,blight\ntomato,177,0.03,0,0.1,0,healthy\ntomato,188,0.01,3,1.0,0,healthy\nchilli,200,0.15,7,0.1,0,healthy\ntomato,82,0.3,12,8.3,1,blight\nchilli,49,0.2,10,1.5,1,blight\npaddy,105,0.01,6,2.4,0,leaf_spot\nchilli,116,0.02,6,0.7,0,healthy\nchilli,160,0.22,3,3.1,0,healthy\ntomato,184,0.15,4,1.9,0,healthy\nchilli,144,0.15,9,1.2,1,leaf_spot\nchilli,110,0.33,14,8.3,1,blight\npaddy,196,0.06,4,0.1,0,healthy\nchilli,67,0.18,0,3.3,0,blight\npaddy,165,0.01,8,0.1,0,healthy\npaddy,187,0.05,7,1.0,0,healthy\npaddy,215,0.07,0,0.1,0,healthy\nchilli,198,0.14,0,0.1,0,healthy\npaddy,149,0.01,0,0.1,0,healthy\npaddy,161,0.19,10,2.5,0,blight\ntomato,89,0.19,8,8.2,1,blight\npaddy,151,0.03,29,6.0,0,leaf_spot\nchilli,173,0.05,0,0.1,0,healthy\nchilli,187,0.03,0,0.1,0,healthy\ntomato,172,0.01,0,0.1,0,healthy\npaddy,144,0.16,12,4.4,0,leaf_spot\ntomato,156,0.01,5,1.5,0,healthy\npaddy,216,0.1,29,1.0,0,leaf_spot\nchilli,177,0.15,6,0.1,0,healthy\ntomato,140,0.23,0,7.2,0,blight\npaddy,195,0.19,0,0.1,0,healthy\npaddy,134,0.03,9,2.8,0,healthy\ntomato,157,0.02,0,0.1,0,healthy\nchilli,162,0.21,6,9.2,1,blight\ntomato,190,0.14,0,1.3,0,healthy\ntomato,134,0.11,12,4.0,1,leaf_spot\nchilli,165,0.08,19,1.8,0,leaf_spot\npaddy,191,0.18,3,0.1,0,healthy\npaddy,172,0.01,1,3.9,0,healthy\npaddy,143,0.15,11,6.9,0,blight\nchilli,170,0.12,15,3.9,0,leaf_spot\ntomato,77,0.26,1,3.6,0,blight\nchilli,187,0.01,7,0.1,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30 300 0.5 0.6: leaf 31 healthy 97.6 percent; leaf 32 healthy 97.9 percent; leaf 33 leaf_spot 83.2 percent; leaf 34 leaf_spot 100.0 percent; leaf 35 not sure: take a clearer photo; leaf 36 healthy 99.9 percent; leaf 37 blight 100.0 percent; leaf 38 healthy 99.7 percent; leaf 39 healthy 94.9 per"
+    },
+    {
+     "test": 1,
+     "why": "With 36 200 0.3 0.7: leaf 37 leaf_spot 90.2 percent; leaf 38 healthy 98.8 percent; leaf 39 leaf_spot 83.4 percent; leaf 40 not sure: take a clearer photo; leaf 41 healthy 83.8 percent; leaf 42 healthy 98.6 percent; leaf 43 healthy 98.6 percent; leaf 44 healthy 78.3 percent; leaf 45 healthy 96.0 perc"
+    },
+    {
+     "test": 2,
+     "why": "With 25 400 0.5 0.6: leaf 26 healthy 100.0 percent; leaf 27 leaf_spot 98.7 percent; leaf 28 healthy 99.8 percent; leaf 29 blight 99.3 percent; leaf 30 leaf_spot 72.5 percent; leaf 31 healthy 100.0 percent; leaf 32 not sure: take a clearer photo; leaf 33 leaf_spot 99.9 percent; leaf 34 leaf_spot 99.9"
+    }
+   ],
+   "hints": {
+    "idea": "The whole app: train, then answer every new leaf the way a farmer would see it.",
+    "approach": "softmax(scale(X[:n], X[n:]) @ W + b) gives one probability row per new leaf; row number n + k + 1.",
+    "outline": "Train; probabilities; loop with the threshold; count sure and right sure answers; print the office line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the settings.",
+     "Scale and train on the first n rows.",
+     "Probabilities for the later rows.",
+     "Answer each leaf or say not sure.",
+     "Print the summary and the office line."
+    ],
+    "why": "The right count among sure answers is the number to watch: a sure but wrong answer misleads a farmer. The app never names a treatment. Time O(epochs n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\n\ndef scale(Xtr, X):\n    mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)\n    sd[sd == 0] = 1\n    return (X - mu) / sd\n\n\ndef softmax(S):\n    E = np.exp(S - S.max(axis=1, keepdims=True))\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef train(Z, y, epochs, lr):\n    Y = np.eye(3)[y]\n    W, b = np.zeros((Z.shape[1], 3)), np.zeros(3)\n    for _ in range(epochs):\n        dZ = (softmax(Z @ W + b) - Y) / len(Z)\n        W -= lr * Z.T @ dZ\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nOFFICE = \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"\nn, epochs, lr, t = input().split()\nn, epochs, lr, t = int(n), int(epochs), float(lr), float(t)\nW, b = train(scale(X[:n], X[:n]), y[:n], epochs, lr)\nP = softmax(scale(X[:n], X[n:]) @ W + b)\nsure = right = 0\nfor k, p in enumerate(P):\n    c = int(p.argmax())\n    if p[c] >= t:\n        sure += 1\n        right += int(c == y[n + k])\n        print(\"leaf\", n + k + 1, NAMES[c], f\"{100 * p[c]:.1f}\", \"percent\")\n    else:\n        print(\"leaf\", n + k + 1, \"not sure: take a clearer photo\")\nprint(\"sure answers\", sure, \"of\", len(P), \"right\", right)\nprint(OFFICE)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nNAMES = [\"healthy\", \"leaf_spot\", \"blight\"]\nFEATURES = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\n\n\ndef scale(Xtr, X):\n    mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)\n    sd[sd == 0] = 1\n    return (X - mu) / sd\n\n\ndef softmax(S):\n    E = np.exp(S - S.max(axis=1, keepdims=True))\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef train(Z, y, epochs, lr):\n    Y = np.eye(3)[y]\n    W, b = np.zeros((Z.shape[1], 3)), np.zeros(3)\n    for _ in range(epochs):\n        dZ = (softmax(Z @ W + b) - Y) / len(Z)\n        W -= lr * Z.T @ dZ\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\ndf = pd.read_csv(\"leaves.csv\")\nX = df[FEATURES].to_numpy(dtype=float)\ny = np.array([NAMES.index(v) for v in df[\"label\"]])\nOFFICE = \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"\nn, epochs, lr, t = input().split()\nn, epochs, lr, t = int(n), int(epochs), float(lr), float(t)\nW, b = train(scale(X[:n], X[:n]), y[:n], epochs, lr)\n# probabilities for the rows after n; answer or say not sure; count sure answers and right sure answers\nfor k in range(n, len(y)):\n    print(\"leaf\", k + 1, \"not sure: take a clearer photo\")\nprint(\"sure answers\", 0, \"of\", len(y) - n, \"right\", 0)\nprint(OFFICE)\n"
+   },
+   "mistake": {
+    "text": "Counting right answers among all leaves, including the not-sure ones.",
+    "why": "The summary counts right answers only among the sure ones."
+   }
+  }
+ ]
+}

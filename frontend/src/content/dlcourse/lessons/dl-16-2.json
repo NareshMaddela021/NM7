@@ -1,0 +1,908 @@
+{
+ "lesson": "dl-16-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A phone app sends a JSON request with a flat's area, bedrooms and age; the server checks it, runs the network and sends back a JSON response with the price."
+  },
+  "example": "A made-up flats app sends {\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10} and gets back {\"price_lakh\": 73.34}; a request with a missing field gets a clear error instead.",
+  "name": "A prediction API",
+  "definition": "A function behind an address that takes a JSON request, checks the input, runs the model's forward pass and returns a JSON response.",
+  "usedIn": "Crop photo apps that ask a server for an answer, UPI fraud checks during a payment, review sorting on shopping sites and demand forecasts for power companies."
+ },
+ "questions": [
+  {
+   "id": "dl-16-2-q1",
+   "display": "16.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Read a JSON request",
+   "prompt": "The input line is a JSON request for a flat, like {\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}; it may have more keys, in any order.\nUse json.loads to get a dict. Print three lines in this order: area_sqft <v>, bedrooms <v>, age_years <v> (print the value as Python prints it), then fields <n>, the number of keys in the request.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}\n",
+     "out": "area_sqft 1200\nbedrooms 2\nage_years 10\nfields 3"
+    },
+    {
+     "in": "{\"locality\": \"Mango Garden\", \"bedrooms\": 2, \"area_sqft\": 1280.5, \"age_years\": 9}\n",
+     "out": "area_sqft 1280.5\nbedrooms 2\nage_years 9\nfields 4"
+    },
+    {
+     "in": "{\"area_sqft\": 1280.5, \"locality\": \"Kaveri Nagar\", \"floor\": 3, \"age_years\": 12, \"bedrooms\": 2}\n",
+     "out": "area_sqft 1280.5\nbedrooms 2\nage_years 12\nfields 5"
+    },
+    {
+     "in": "{\"locality\": \"Mango Garden\", \"bedrooms\": 4, \"area_sqft\": 1850.5, \"age_years\": 0}\n",
+     "out": "area_sqft 1850.5\nbedrooms 4\nage_years 0\nfields 4"
+    },
+    {
+     "in": "{\"age_years\": 0, \"floor\": 9, \"area_sqft\": 1330.5, \"locality\": \"Lake View\", \"bedrooms\": 3}\n",
+     "out": "area_sqft 1330.5\nbedrooms 3\nage_years 0\nfields 5"
+    },
+    {
+     "in": "{\"age_years\": 7, \"bedrooms\": 4, \"area_sqft\": 1880.5, \"locality\": \"Kaveri Nagar\"}\n",
+     "out": "area_sqft 1880.5\nbedrooms 4\nage_years 7\nfields 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "json.loads gives a dict; the three fields: area_sqft 1200; bedrooms 2; age_years 10; fields 3."
+    },
+    {
+     "test": 1,
+     "why": "json.loads gives a dict; the three fields: area_sqft 1280.5; bedrooms 2; age_years 9; fields 4."
+    },
+    {
+     "test": 2,
+     "why": "json.loads gives a dict; the three fields: area_sqft 1280.5; bedrooms 2; age_years 12; fields 5."
+    }
+   ],
+   "hints": {
+    "idea": "JSON text in braces becomes a Python dict; each field is data[name].",
+    "approach": "import json; data = json.loads(input()); len(data) counts the keys.",
+    "outline": "Parse; loop over the three names in order and print name and value; print fields len(data)."
+   },
+   "tutorial": {
+    "steps": [
+     "import json and read the line.",
+     "data = json.loads(line).",
+     "For each of area_sqft, bedrooms, age_years print the name and data[name].",
+     "Print fields and len(data)."
+    ],
+    "why": "Every API starts here: the request is text, json.loads turns it into a dict, and the order of the keys in the text does not matter. Time O(size of the text)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\ndata = json.loads(input())\nfor name in [\"area_sqft\", \"bedrooms\", \"age_years\"]:\n    print(name, data[name])\nprint(\"fields\", len(data))\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\ntext = input()\n# turn the text into a dict with json.loads, then print the three fields and the number of keys\nfor name in [\"area_sqft\", \"bedrooms\", \"age_years\"]:\n    print(name, 0)\nprint(\"fields\", 0)\n"
+   },
+   "mistake": {
+    "text": "Splitting the text on commas and colons by hand.",
+    "why": "That breaks on spaces, quotes and nested values; json.loads reads any valid JSON correctly."
+   }
+  },
+  {
+   "id": "dl-16-2-q2",
+   "display": "16.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Is every field there?",
+   "prompt": "The first line has the required field names, separated by spaces. The second line is a JSON request.\nPrint ok if every required name is a key of the request. Otherwise print missing followed by the missing names in the order of the first line, separated by spaces. Extra keys in the request are fine.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "area_sqft bedrooms age_years\n{\"area_sqft\": 1200, \"bedrooms\": 2}\n",
+     "out": "missing age_years"
+    },
+    {
+     "in": "area_sqft bedrooms age_years locality\n{\"area_sqft\": 29, \"age_years\": 43, \"extra\": 1}\n",
+     "out": "missing bedrooms locality"
+    },
+    {
+     "in": "area_sqft bedrooms age_years\n{\"area_sqft\": 48, \"bedrooms\": 35, \"age_years\": 15, \"extra\": 1}\n",
+     "out": "ok"
+    },
+    {
+     "in": "green_mean yellow_share spot_count spot_size_mm dry_edge\n{\"yellow_share\": 6, \"spot_size_mm\": 46, \"dry_edge\": 44, \"extra\": 1}\n",
+     "out": "missing green_mean spot_count"
+    },
+    {
+     "in": "temp_c holiday hour\n{\"temp_c\": 39, \"hour\": 3, \"extra\": 1}\n",
+     "out": "missing holiday"
+    },
+    {
+     "in": "area_sqft age_years\n{\"extra\": 1}\n",
+     "out": "missing area_sqft age_years"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Required: area_sqft bedrooms age_years. Result: missing age_years."
+    },
+    {
+     "test": 1,
+     "why": "Required: area_sqft bedrooms age_years locality. Result: missing bedrooms locality."
+    },
+    {
+     "test": 2,
+     "why": "Required: area_sqft bedrooms age_years. Result: ok."
+    }
+   ],
+   "hints": {
+    "idea": "A field is there when its name is a key of the dict: name in data.",
+    "approach": "A list comprehension over the required names keeps the order.",
+    "outline": "required = input().split(); data = json.loads(input()); missing = [n for n in required if n not in data]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names with split().",
+     "Parse the request with json.loads.",
+     "missing = [n for n in required if n not in data].",
+     "Print ok, or missing and the names."
+    ],
+    "why": "Naming every missing field at once tells the app exactly what to fix. Time O(k)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\nrequired = input().split()\ndata = json.loads(input())\nmissing = [name for name in required if name not in data]\nif missing:\n    print(\"missing\", \" \".join(missing))\nelse:\n    print(\"ok\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\nrequired = input().split()\ndata = json.loads(input())\n# collect the required names that are not keys of data, in the required order\nprint(\"ok\")\n"
+   },
+   "mistake": {
+    "text": "Checking data[name] and catching nothing.",
+    "why": "data[name] for a missing key raises KeyError and stops the program; use name in data first."
+   }
+  },
+  {
+   "id": "dl-16-2-q3",
+   "display": "16.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Price from saved scaling",
+   "prompt": "The input lines: the feature names; their saved means; their saved stds; the weights w; the bias b; y_mean y_std; then a JSON request (keys in any order).\nTake x in the order of the names, scale z = (x - mean) / std, compute z @ w + b, and undo the target scaling: price = (z @ w + b) * y_std + y_mean. Print price_lakh <p> with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "area_sqft bedrooms age_years\n1428 3 11\n367.3 0.8 7.5\n0.85 0.12 -0.15\n0.0\n86.7 23.2\n{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}\n",
+     "out": "price_lakh 71.44"
+    },
+    {
+     "in": "area_sqft bedrooms age_years\n1319 3 14\n369.6 0.8 7.5\n0.864 0.179 -0.167\n0.097\n79.6 21.5\n{\"area_sqft\": 1050, \"age_years\": 12, \"bedrooms\": 2}\n",
+     "out": "price_lakh 64.31"
+    },
+    {
+     "in": "area_sqft bedrooms age_years\n1317 2 12\n414.2 0.9 7.5\n0.904 0.073 -0.151\n-0.048\n81 26.1\n{\"area_sqft\": 1560, \"age_years\": 4, \"bedrooms\": 3}\n",
+     "out": "price_lakh 99.91"
+    },
+    {
+     "in": "area_sqft bedrooms age_years\n1465 3 13\n403.1 0.8 7.9\n0.908 0.06 -0.144\n0.02\n88.1 26.5\n{\"bedrooms\": 4, \"age_years\": 5, \"area_sqft\": 1950}\n",
+     "out": "price_lakh 123.43"
+    },
+    {
+     "in": "area_sqft bedrooms age_years\n1285 2 14\n440.7 0.9 8.5\n0.836 0.062 -0.173\n-0.023\n77.9 31.7\n{\"bedrooms\": 3, \"age_years\": 18, \"area_sqft\": 1350}\n",
+     "out": "price_lakh 80.68"
+    },
+    {
+     "in": "area_sqft bedrooms age_years\n1267 2 13\n414.9 0.9 8\n0.945 0.061 -0.193\n-0.03\n75.6 25.8\n{\"area_sqft\": 700, \"bedrooms\": 1, \"age_years\": 6}\n",
+     "out": "price_lakh 44.12"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scale with the saved numbers, the linear model, then times y_std plus y_mean: price_lakh 71.44."
+    },
+    {
+     "test": 1,
+     "why": "Scale with the saved numbers, the linear model, then times y_std plus y_mean: price_lakh 64.31."
+    },
+    {
+     "test": 2,
+     "why": "Scale with the saved numbers, the linear model, then times y_std plus y_mean: price_lakh 99.91."
+    }
+   ],
+   "hints": {
+    "idea": "The model was trained on scaled numbers, so every request is scaled with the same saved numbers (6.3).",
+    "approach": "x = np.array([data[n] for n in names], dtype=float) puts the features in the model's order.",
+    "outline": "Read the lines; parse; x; z; price; print with 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read names, mean, std, w, b and y_mean y_std.",
+     "Parse the request and build x in the names order.",
+     "z = (x - mean) / std.",
+     "price = (z @ w + b) * y_std + y_mean.",
+     "Print price_lakh with 2 decimals."
+    ],
+    "why": "Scaling with the saved numbers is part of the model: without it the same weights give a wrong price. Taking x in the names order makes the key order of the request not matter. Time O(d)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\nnames = input().split()\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ny_mean, y_std = map(float, input().split())\ndata = json.loads(input())\n\nx = np.array([data[n] for n in names], dtype=float)\nz = (x - mean) / std\nprice = (z @ w + b) * y_std + y_mean\nprint(f\"price_lakh {price:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\nnames = input().split()\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ny_mean, y_std = map(float, input().split())\ndata = json.loads(input())\n\nx = np.array([data[n] for n in names], dtype=float)\n# scale x, the linear model on the scaled inputs, then undo the target scaling\nprice = 0.0\nprint(f\"price_lakh {price:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Building x from data.values().",
+    "why": "The request's keys can come in any order; take them by name in the model's order."
+   }
+  },
+  {
+   "id": "dl-16-2-q4",
+   "display": "16.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Range checks",
+   "prompt": "The first line is k. Then k lines name lo hi: a field and its smallest and largest allowed value. The last line is a JSON request.\nFor each of the k fields, in order, print the name and one word or two: missing (not in the request), too small (below lo), too large (above hi) or ok. lo and hi themselves are allowed.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\n{\"area_sqft\": 12000, \"bedrooms\": 2}\n",
+     "out": "area_sqft too large\nbedrooms ok\nage_years missing"
+    },
+    {
+     "in": "3\ngreen_mean 0 255\nyellow_share 0 1\nspot_count 0 60\n{\"green_mean\": 300, \"yellow_share\": 0.2, \"spot_count\": 5}\n",
+     "out": "green_mean too large\nyellow_share ok\nspot_count ok"
+    },
+    {
+     "in": "3\ntemp_c -5 50\nholiday 0 1\nhour 0 23\n{\"temp_c\": 31.5, \"holiday\": 0, \"hour\": 24}\n",
+     "out": "temp_c ok\nholiday ok\nhour too large"
+    },
+    {
+     "in": "3\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\n{\"area_sqft\": 150, \"bedrooms\": 0, \"age_years\": 5}\n",
+     "out": "area_sqft too small\nbedrooms too small\nage_years ok"
+    },
+    {
+     "in": "2\nspot_size_mm 0 20\ndry_edge 0 1\n{\"dry_edge\": 1}\n",
+     "out": "spot_size_mm missing\ndry_edge ok"
+    },
+    {
+     "in": "4\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\nfloor 0 40\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": -2, \"floor\": 3}\n",
+     "out": "area_sqft ok\nbedrooms ok\nage_years too small\nfloor ok"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each field in order: area_sqft too large; bedrooms ok; age_years missing."
+    },
+    {
+     "test": 1,
+     "why": "Each field in order: green_mean too large; yellow_share ok; spot_count ok."
+    },
+    {
+     "test": 2,
+     "why": "Each field in order: temp_c ok; holiday ok; hour too large."
+    }
+   ],
+   "hints": {
+    "idea": "A range check compares a value with both ends; missing comes first because a missing value cannot be compared.",
+    "approach": "Keep the limits as a list of (name, lo, hi) with float ends.",
+    "outline": "Read k and the limits; parse; for each: missing, too small, too large, else ok."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, then k lines into (name, float(lo), float(hi)).",
+     "Parse the request.",
+     "For each limit check name in data first.",
+     "Then compare with lo and hi; print the result."
+    ],
+    "why": "A typo like 12000 instead of 1200 is still a number, so only a range check catches it. Time O(k)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\nk = int(input())\nlimits = []\nfor _ in range(k):\n    name, lo, hi = input().split()\n    limits.append((name, float(lo), float(hi)))\ndata = json.loads(input())\n\nfor name, lo, hi in limits:\n    if name not in data:\n        print(name, \"missing\")\n    elif data[name] < lo:\n        print(name, \"too small\")\n    elif data[name] > hi:\n        print(name, \"too large\")\n    else:\n        print(name, \"ok\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\nk = int(input())\nlimits = []\nfor _ in range(k):\n    name, lo, hi = input().split()\n    limits.append((name, float(lo), float(hi)))\ndata = json.loads(input())\n\nfor name, lo, hi in limits:\n    # missing, too small, too large or ok\n    print(name, \"ok\")\n"
+   },
+   "mistake": {
+    "text": "Using < hi instead of > hi for too large, or refusing lo and hi themselves.",
+    "why": "The allowed range includes both ends: only v < lo is too small and only v > hi is too large."
+   }
+  },
+  {
+   "id": "dl-16-2-q5",
+   "display": "16.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A predict function that validates",
+   "prompt": "The first line is k, then k lines name lo hi (whole numbers). Then the weights w (k numbers) and the bias b of a linear model on the raw fields. Then one request per line, until the input ends.\nFor each request print json.dumps(response, sort_keys=True). If the text is not valid JSON: {\"status\": 400, \"error\": \"not valid JSON\"}. Else check the fields in order and stop at the first problem: \"<name> is missing\", \"<name> must be a number\" (text, or True or False) or \"<name> must be from <lo> to <hi>\"; respond with status 400 and that error. Else {\"price_lakh\": <x @ w + b rounded to 2>, \"status\": 200}.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\n0.06 2.5 -0.6\n6.0\n{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}\n{\"area_sqft\": 1200, \"bedrooms\": 2}\n{\"area_sqft\": \"1200\", \"bedrooms\": 2, \"age_years\": 10}\n{\"area_sqft\": 12000, \"bedrooms\": 2, \"age_years\": 10}\n",
+     "out": "{\"price_lakh\": 77.0, \"status\": 200}\n{\"error\": \"age_years is missing\", \"status\": 400}\n{\"error\": \"area_sqft must be a number\", \"status\": 400}\n{\"error\": \"area_sqft must be from 200 to 10000\", \"status\": 400}"
+    },
+    {
+     "in": "3\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\n0.058 3.5 -0.7\n9.2\n{\"bedrooms\": 3, \"age_years\": 19}\n{\"area_sqft\": 1310, \"bedrooms\": \"3\", \"age_years\": 6}\n{\"area_sqft\": 720, \"bedrooms\": 1, \"age_years\": true}\n{\"area_sqft\": 1280, \"bedrooms\": 2, \"age_years\": 21}\n{\"area_sqft\": 900, \"bedrooms\": 2,\n",
+     "out": "{\"error\": \"area_sqft is missing\", \"status\": 400}\n{\"error\": \"bedrooms must be a number\", \"status\": 400}\n{\"error\": \"age_years must be a number\", \"status\": 400}\n{\"price_lakh\": 75.74, \"status\": 200}\n{\"error\": \"not valid JSON\", \"status\": 400}"
+    },
+    {
+     "in": "3\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\n0.068 3.5 -0.46\n5.1\n{\"area_sqft\": 1570, \"bedrooms\": true, \"age_years\": 2}\n{\"area_sqft\": 1020, \"bedrooms\": 2, \"age_years\": 9}\n{\"area_sqft\": 15000, \"bedrooms\": 2, \"age_years\": 5}\n{\"area_sqft\": 1830, \"bedrooms\": 3}\n{\"area_sqft\": 900, \"bedrooms\": 2,\n",
+     "out": "{\"error\": \"bedrooms must be a number\", \"status\": 400}\n{\"price_lakh\": 77.32, \"status\": 200}\n{\"error\": \"area_sqft must be from 200 to 10000\", \"status\": 400}\n{\"error\": \"age_years is missing\", \"status\": 400}\n{\"error\": \"not valid JSON\", \"status\": 400}"
+    },
+    {
+     "in": "3\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\n0.048 3.4 -0.3\n10.7\n{\"area_sqft\": 660, \"bedrooms\": 1, \"age_years\": 2}\n{\"area_sqft\": 880, \"bedrooms\": 0, \"age_years\": 5}\n{\"area_sqft\": 1550, \"bedrooms\": 3, \"age_years\": \"11\"}\n{\"area_sqft\": 1860, \"bedrooms\": 8, \"age_years\": 2}\n{\"area_sqft\": 900, \"bedrooms\": 2, \"age_years\": 23}\n",
+     "out": "{\"price_lakh\": 45.18, \"status\": 200}\n{\"error\": \"bedrooms must be from 1 to 6\", \"status\": 400}\n{\"error\": \"age_years must be a number\", \"status\": 400}\n{\"error\": \"bedrooms must be from 1 to 6\", \"status\": 400}\n{\"price_lakh\": 53.8, \"status\": 200}"
+    },
+    {
+     "in": "3\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\n0.049 2.4 -0.56\n3.7\n{\"area_sqft\": 620, \"bedrooms\": \"1\", \"age_years\": 14}\n{\"area_sqft\": 1590, \"bedrooms\": 3, \"age_years\": 7}\n{\"area_sqft\": 900, \"bedrooms\": true, \"age_years\": 21}\n{\"area_sqft\": 12000, \"bedrooms\": 3, \"age_years\": 20}\n",
+     "out": "{\"error\": \"bedrooms must be a number\", \"status\": 400}\n{\"price_lakh\": 84.89, \"status\": 200}\n{\"error\": \"bedrooms must be a number\", \"status\": 400}\n{\"error\": \"area_sqft must be from 200 to 10000\", \"status\": 400}"
+    },
+    {
+     "in": "3\narea_sqft 200 10000\nbedrooms 1 6\nage_years 0 100\n0.059 3.4 -0.52\n4.3\n{\"area_sqft\": 1640, \"bedrooms\": 3, \"age_years\": \"20\"}\n{\"area_sqft\": 1930, \"bedrooms\": 4}\n{\"area_sqft\": 900, \"bedrooms\": 2,\n{\"area_sqft\": 1220, \"bedrooms\": 2, \"age_years\": 8}\n{\"area_sqft\": 1260, \"bedrooms\": 8, \"age_years\": 16}\n",
+     "out": "{\"error\": \"age_years must be a number\", \"status\": 400}\n{\"error\": \"age_years is missing\", \"status\": 400}\n{\"error\": \"not valid JSON\", \"status\": 400}\n{\"price_lakh\": 78.92, \"status\": 200}\n{\"error\": \"bedrooms must be from 1 to 6\", \"status\": 400}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "First request: {\"price_lakh\": 77.0, \"status\": 200}; ...; 4 responses in all."
+    },
+    {
+     "test": 1,
+     "why": "First request: {\"error\": \"area_sqft is missing\", \"status\": 400}; ...; 5 responses in all."
+    },
+    {
+     "test": 2,
+     "why": "First request: {\"error\": \"bedrooms must be a number\", \"status\": 400}; ...; 5 responses in all."
+    }
+   ],
+   "hints": {
+    "idea": "Every request gets an answer: a price or a clear error. The server never crashes.",
+    "approach": "Write check(data) that returns a message or None, and predict(text) that returns the response dict. isinstance(v, bool) must be refused on its own.",
+    "outline": "Read limits, w, b; loop over lines: try json.loads (except json.JSONDecodeError); check; predict; print json.dumps(..., sort_keys=True)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and the limits (int lo and hi), then w and b.",
+     "Write check(data): missing, then a number (not bool), then the range.",
+     "Write predict(text): JSONDecodeError gives not valid JSON; a problem gives 400; else 200 with the rounded price.",
+     "Read lines until EOFError and print each response with sort_keys=True."
+    ],
+    "why": "This is the core of a real prediction API. Checking in a fixed order and stopping at the first problem gives one clear message; sort_keys makes the text the same every time. Time O(requests k)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\nk = int(input())\nlimits = []\nfor _ in range(k):\n    name, lo, hi = input().split()\n    limits.append((name, int(lo), int(hi)))\nw = np.array([float(v) for v in input().split()])\nb = float(input())\n\n\ndef check(data):\n    for name, lo, hi in limits:\n        if name not in data:\n            return f\"{name} is missing\"\n        v = data[name]\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            return f\"{name} must be a number\"\n        if not lo <= v <= hi:\n            return f\"{name} must be from {lo} to {hi}\"\n    return None\n\n\ndef predict(text):\n    try:\n        data = json.loads(text)\n    except json.JSONDecodeError:\n        return {\"status\": 400, \"error\": \"not valid JSON\"}\n    problem = check(data)\n    if problem:\n        return {\"status\": 400, \"error\": problem}\n    x = np.array([data[name] for name, _, _ in limits], dtype=float)\n    return {\"status\": 200, \"price_lakh\": round(float(x @ w + b), 2)}\n\n\nwhile True:\n    try:\n        text = input()\n    except EOFError:\n        break\n    if text.strip():\n        print(json.dumps(predict(text), sort_keys=True))\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\nk = int(input())\nlimits = []\nfor _ in range(k):\n    name, lo, hi = input().split()\n    limits.append((name, int(lo), int(hi)))\nw = np.array([float(v) for v in input().split()])\nb = float(input())\n\n\ndef predict(text):\n    # parse the JSON (400 \"not valid JSON\" if it fails), check each field in the limits order, then the model\n    return {\"status\": 200, \"price_lakh\": 0.0}\n\n\nwhile True:\n    try:\n        text = input()\n    except EOFError:\n        break\n    if text.strip():\n        print(json.dumps(predict(text), sort_keys=True))\n"
+   },
+   "mistake": {
+    "text": "Writing isinstance(v, int) alone as the number check.",
+    "why": "True and False pass that check in Python and become 1 and 0; refuse bool first."
+   }
+  },
+  {
+   "id": "dl-16-2-q6",
+   "display": "16.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A batch request",
+   "prompt": "The limits are fixed: area_sqft 200 to 10000, bedrooms 1 to 6, age_years 0 to 100. The input lines: w (3 numbers) and b of a linear model on the raw fields; then one JSON request {\"flats\": [...]} with a list of flats.\nCheck each flat on its own, as in 16.2.5 (missing, a number, the range, in the order area_sqft, bedrooms, age_years). Build {\"predictions\": [{\"index\": i, \"price_lakh\": p}], \"errors\": [{\"index\": i, \"error\": message}]} with i counted from 0 and p = x @ w + b rounded to 2. Print json.dumps(out, sort_keys=True).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.06 2.5 -0.6\n6.0\n{\"flats\": [{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}, {\"area_sqft\": 900, \"bedrooms\": 2}, {\"area_sqft\": 1600, \"bedrooms\": 3, \"age_years\": 4}]}\n",
+     "out": "{\"errors\": [{\"error\": \"age_years is missing\", \"index\": 1}], \"predictions\": [{\"index\": 0, \"price_lakh\": 77.0}, {\"index\": 2, \"price_lakh\": 107.1}]}"
+    },
+    {
+     "in": "0.056 1.7 -0.71\n11.1\n{\"flats\": [{\"area_sqft\": 780, \"bedrooms\": 1, \"age_years\": 4}, {\"area_sqft\": 1210, \"bedrooms\": 2, \"age_years\": 2}, {\"area_sqft\": 1680, \"bedrooms\": 3, \"age_years\": 16}, {\"area_sqft\": 1750, \"bedrooms\": 8, \"age_years\": 5}]}\n",
+     "out": "{\"errors\": [{\"error\": \"bedrooms must be from 1 to 6\", \"index\": 3}], \"predictions\": [{\"index\": 0, \"price_lakh\": 53.64}, {\"index\": 1, \"price_lakh\": 80.84}, {\"index\": 2, \"price_lakh\": 98.92}]}"
+    },
+    {
+     "in": "0.055 2.4 -0.74\n2.2\n{\"flats\": [{\"area_sqft\": 820, \"bedrooms\": 2, \"age_years\": 5}, {\"area_sqft\": 1970, \"bedrooms\": 3, \"age_years\": 150}, {\"area_sqft\": 1490, \"bedrooms\": 3, \"age_years\": 10}, {\"area_sqft\": 1690, \"bedrooms\": 3, \"age_years\": 8}]}\n",
+     "out": "{\"errors\": [{\"error\": \"age_years must be from 0 to 100\", \"index\": 1}], \"predictions\": [{\"index\": 0, \"price_lakh\": 48.4}, {\"index\": 2, \"price_lakh\": 83.95}, {\"index\": 3, \"price_lakh\": 96.43}]}"
+    },
+    {
+     "in": "0.058 3.5 -0.57\n11.2\n{\"flats\": [{\"area_sqft\": 1890, \"bedrooms\": 4, \"age_years\": 13}, {\"area_sqft\": 1800, \"bedrooms\": 3, \"age_years\": 120}, {\"area_sqft\": 1590, \"bedrooms\": 3, \"age_years\": 25}, {\"area_sqft\": 1610, \"bedrooms\": 3, \"age_years\": 21}, {\"area_sqft\": 1150, \"bedrooms\": 2, \"age_years\": true}]}\n",
+     "out": "{\"errors\": [{\"error\": \"age_years must be from 0 to 100\", \"index\": 1}, {\"error\": \"age_years must be a number\", \"index\": 4}], \"predictions\": [{\"index\": 0, \"price_lakh\": 127.41}, {\"index\": 2, \"price_lakh\": 99.67}, {\"index\": 3, \"price_lakh\": 103.11}]}"
+    },
+    {
+     "in": "0.046 3.2 -0.79\n6.3\n{\"flats\": [{\"area_sqft\": true, \"bedrooms\": 3, \"age_years\": 22}, {\"area_sqft\": 1970, \"bedrooms\": 4, \"age_years\": 13}, {\"area_sqft\": 1130, \"age_years\": 6}, {\"area_sqft\": 1230, \"bedrooms\": 2, \"age_years\": 17}, {\"area_sqft\": 960, \"bedrooms\": 2, \"age_years\": 8}, {\"area_sqft\": 650, \"bedrooms\": 1, \"age_years\": 22}]}\n",
+     "out": "{\"errors\": [{\"error\": \"area_sqft must be a number\", \"index\": 0}, {\"error\": \"bedrooms is missing\", \"index\": 2}], \"predictions\": [{\"index\": 1, \"price_lakh\": 99.45}, {\"index\": 3, \"price_lakh\": 55.85}, {\"index\": 4, \"price_lakh\": 50.54}, {\"index\": 5, \"price_lakh\": 22.02}]}"
+    },
+    {
+     "in": "0.048 2.9 -0.48\n10.8\n{\"flats\": [{\"area_sqft\": 1300, \"bedrooms\": 3, \"age_years\": 15}, {\"area_sqft\": 1590, \"bedrooms\": 3, \"age_years\": 20}, {\"area_sqft\": 1620, \"bedrooms\": 3, \"age_years\": 18}, {\"area_sqft\": \"1740\", \"bedrooms\": 3, \"age_years\": 7}]}\n",
+     "out": "{\"errors\": [{\"error\": \"area_sqft must be a number\", \"index\": 3}], \"predictions\": [{\"index\": 0, \"price_lakh\": 74.7}, {\"index\": 1, \"price_lakh\": 86.22}, {\"index\": 2, \"price_lakh\": 88.62}]}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 flats get prices and 1 get an error with its index, all in one response."
+    },
+    {
+     "test": 1,
+     "why": "3 flats get prices and 1 get an error with its index, all in one response."
+    },
+    {
+     "test": 2,
+     "why": "3 flats get prices and 1 get an error with its index, all in one response."
+    }
+   ],
+   "hints": {
+    "idea": "One bad flat must not spoil the others: report it by its index and answer the rest.",
+    "approach": "Loop with enumerate over request[\"flats\"]; append to one of the two lists.",
+    "outline": "Read w, b and the request; for i, flat: check; error or prediction; print json.dumps(out, sort_keys=True)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b and the JSON line.",
+     "Write check(flat) with the fixed limits.",
+     "For each flat with its index: append an error or a prediction.",
+     "Print the dict with sort_keys=True."
+    ],
+    "why": "Apps often send many rows at once (a shopping site's whole cart, a power company's meters). Answering per item with indexes keeps the good answers and tells exactly which items to fix. Time O(n)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\nlimits = [(\"area_sqft\", 200, 10000), (\"bedrooms\", 1, 6), (\"age_years\", 0, 100)]\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nrequest = json.loads(input())\n\n\ndef check(data):\n    for name, lo, hi in limits:\n        if name not in data:\n            return f\"{name} is missing\"\n        v = data[name]\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            return f\"{name} must be a number\"\n        if not lo <= v <= hi:\n            return f\"{name} must be from {lo} to {hi}\"\n    return None\n\n\nout = {\"predictions\": [], \"errors\": []}\nfor i, flat in enumerate(request[\"flats\"]):\n    problem = check(flat)\n    if problem:\n        out[\"errors\"].append({\"index\": i, \"error\": problem})\n        continue\n    x = np.array([flat[name] for name, _, _ in limits], dtype=float)\n    out[\"predictions\"].append({\"index\": i, \"price_lakh\": round(float(x @ w + b), 2)})\nprint(json.dumps(out, sort_keys=True))\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\nlimits = [(\"area_sqft\", 200, 10000), (\"bedrooms\", 1, 6), (\"age_years\", 0, 100)]\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nrequest = json.loads(input())\n\nout = {\"predictions\": [], \"errors\": []}\nfor i, flat in enumerate(request[\"flats\"]):\n    # check the flat; an error goes to out[\"errors\"] with its index, a price to out[\"predictions\"]\n    pass\nprint(json.dumps(out, sort_keys=True))\n"
+   },
+   "mistake": {
+    "text": "Stopping at the first bad flat and returning one error.",
+    "why": "The other flats were fine; the app would have to send them again. Check each item on its own."
+   }
+  },
+  {
+   "id": "dl-16-2-q7",
+   "display": "16.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The forward pass inside the API",
+   "prompt": "The input lines: the saved means (3), the saved stds (3), W1 as 3 lines of m numbers, b1 (m), w2 (m), b2, y_mean y_std. Then one JSON request per line, until the input ends, each with area_sqft, bedrooms and age_years.\nFor each request: x = [area_sqft, bedrooms, age_years], z = (x - mean) / std, h = ReLU(z @ W1 + b1), price = (h @ w2 + b2) * y_std + y_mean. Print price_lakh <p> with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1428 3 11\n367.3 0.8 7.5\n-0.67 0.23 0.75 -0.08\n-0.07 0.11 0.73 0.79\n0.18 -1.03 -0.42 -0.15\n0.76 0.25 -0.64 -0.2\n-1.35 -0.21 0.65 -0.48\n1.12\n86.7 23.2\n{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}\n{\"area_sqft\": 1800, \"bedrooms\": 3, \"age_years\": 2}\n",
+     "out": "price_lakh 73.34\nprice_lakh 113.71"
+    },
+    {
+     "in": "1389 3 12\n391.2 0.8 7.6\n0.31 -0.56 -0.21\n0.42 -0.52 -0.64\n-0.11 0.7 -0.53\n-0.37 -0.17 0.37\n1.36 -0.86 -0.7\n0.19\n83.7 24.8\n{\"area_sqft\": 1550, \"bedrooms\": 3, \"age_years\": 23}\n{\"area_sqft\": 740, \"bedrooms\": 1, \"age_years\": 9}\n",
+     "out": "price_lakh 75.34\nprice_lakh 6.51"
+    },
+    {
+     "in": "1311 2 14\n363 0.6 6.7\n0.01 -0.9 0.08 0.59 0.16\n0.84 -0.44 0.49 0.85 0.15\n0.08 -0.27 0.42 0.64 0.8\n0.37 0.06 0.22 -0.14 0\n-1.05 0.37 -0.65 -1.3 0.6\n-0.08\n78.2 22.4\n{\"area_sqft\": 1870, \"bedrooms\": 4, \"age_years\": 17}\n{\"area_sqft\": 940, \"bedrooms\": 2, \"age_years\": 4}\n{\"area_sqft\": 1630, \"bedrooms\": 3, \"age_years\": 23}\n",
+     "out": "price_lakh -129.26\nprice_lakh 82.22\nprice_lakh -49.91"
+    },
+    {
+     "in": "1340 3 11\n421 1 8\n0.67 -0.23 -0.22 0.51 -0.25\n-0.37 0.72 0.2 0.43 0.56\n0.93 0.3 0.84 -0.59 0.52\n-0.23 0.57 0.46 0.36 -0.09\n0.08 -0.03 -0.08 0.58 0.14\n-0.3\n80.5 25.7\n{\"area_sqft\": 850, \"bedrooms\": 2, \"age_years\": 10}\n{\"area_sqft\": 1020, \"bedrooms\": 2, \"age_years\": 23}\n",
+     "out": "price_lakh 71.88\nprice_lakh 72.22"
+    },
+    {
+     "in": "1181 2 12\n390.5 0.9 8.2\n-0.92 0.98 0.82 -0.68 0.32\n-0.21 -0.05 -0.38 -0.49 0.46\n-0.86 -0.05 -0.31 -0.76 0.26\n0.78 0.7 0.34 0.1 -0.09\n-1.01 -0.1 -0.64 -1.32 -1.16\n-0.01\n71.4 24.7\n{\"area_sqft\": 1310, \"bedrooms\": 3, \"age_years\": 10}\n{\"area_sqft\": 1830, \"bedrooms\": 4, \"age_years\": 19}\n{\"area_sqft\": 770, \"bedrooms\": 1, \"age_years\": 12}\n",
+     "out": "price_lakh 39.99\nprice_lakh 8.09\nprice_lakh -22.63"
+    },
+    {
+     "in": "1277 2 11\n390.5 0.8 7.6\n0.06 -0.03 0.06 -0.86\n-0.67 -0.23 -0.4 -0.58\n-0.03 0.38 0.48 0.4\n0.11 -0.06 0.07 0.38\n-0.98 1.36 0.22 -1.06\n0.37\n78.8 25.2\n{\"area_sqft\": 1920, \"bedrooms\": 4, \"age_years\": 5}\n{\"area_sqft\": 880, \"bedrooms\": 2, \"age_years\": 0}\n",
+     "out": "price_lakh 88.12\nprice_lakh 67.80"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scale, ReLU hidden layer, output, unscale: price_lakh 73.34; price_lakh 113.71."
+    },
+    {
+     "test": 1,
+     "why": "Scale, ReLU hidden layer, output, unscale: price_lakh 75.34; price_lakh 6.51."
+    },
+    {
+     "test": 2,
+     "why": "Scale, ReLU hidden layer, output, unscale: price_lakh -129.26; price_lakh 82.22; price_lakh -49.91."
+    }
+   ],
+   "hints": {
+    "idea": "The model's weights and scaling are read once; then the same function runs for every request.",
+    "approach": "Write price(x) once; loop over the request lines until EOFError.",
+    "outline": "Read the model; def price(x); loop: json.loads, x, print price."
+   },
+   "tutorial": {
+    "steps": [
+     "Read mean, std, the 3 lines of W1, b1, w2, b2, y_mean y_std.",
+     "Write price(x): scale, hidden layer with ReLU, output, unscale.",
+     "Read requests until the input ends.",
+     "Print price_lakh with 2 decimals for each."
+    ],
+    "why": "This is step 3's function with the weights read from input: load once at start-up, forward pass per request. The first example is the lesson's own model: 73.34 for Asha's flat. Time O(requests m)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb1 = np.array([float(v) for v in input().split()])\nw2 = np.array([float(v) for v in input().split()])\nb2 = float(input())\ny_mean, y_std = map(float, input().split())\n\n\ndef price(x):\n    z = (x - mean) / std\n    h = np.maximum(0, z @ W1 + b1)\n    return float((h @ w2 + b2) * y_std + y_mean)\n\n\nwhile True:\n    try:\n        text = input()\n    except EOFError:\n        break\n    if text.strip():\n        data = json.loads(text)\n        x = np.array([data[\"area_sqft\"], data[\"bedrooms\"], data[\"age_years\"]], dtype=float)\n        print(f\"price_lakh {price(x):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb1 = np.array([float(v) for v in input().split()])\nw2 = np.array([float(v) for v in input().split()])\nb2 = float(input())\ny_mean, y_std = map(float, input().split())\n\n\ndef price(x):\n    # scale, hidden layer with ReLU, output, undo the target scaling\n    return 0.0\n\n\nwhile True:\n    try:\n        text = input()\n    except EOFError:\n        break\n    if text.strip():\n        data = json.loads(text)\n        x = np.array([data[\"area_sqft\"], data[\"bedrooms\"], data[\"age_years\"]], dtype=float)\n        print(f\"price_lakh {price(x):.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting to undo the target scaling.",
+    "why": "The network was trained to predict the scaled price; multiply by y_std and add y_mean to get lakh."
+   }
+  },
+  {
+   "id": "dl-16-2-q8",
+   "display": "16.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A leaf-photo API answer",
+   "prompt": "The input lines: the feature names (green_mean yellow_share spot_count spot_size_mm dry_edge); their means; their stds; W as 5 lines of 3 numbers; b (3); then one JSON request per line, until the input ends.\nFor each request: z = (x - mean) / std, logits = z @ W + b, softmax (subtract the max). The classes are healthy, leaf_spot, blight in that order. Print json.dumps of {\"label\": <largest>, \"confidence\": <its share rounded to 2>, \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"} with sort_keys=True.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "green_mean yellow_share spot_count spot_size_mm dry_edge\n137.94 0.17 7.94 3.28 0.06\n35.47 0.11 6.75 2.88 0.23\n1.05 0.56 -1.61\n-1.02 -0.56 1.57\n-2.27 2.87 -0.6\n-1.63 -0.29 1.92\n0.14 -0.49 0.35\n-0.96 1.4 -0.44\n{\"green_mean\": 153, \"yellow_share\": 0.03, \"spot_count\": 4, \"spot_size_mm\": 1.3, \"dry_edge\": 0}\n{\"green_mean\": 160, \"yellow_share\": 0.2, \"spot_count\": 10, \"spot_size_mm\": 1.1, \"dry_edge\": 0}\n",
+     "out": "{\"confidence\": 0.9, \"label\": \"healthy\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 0.94, \"label\": \"leaf_spot\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}"
+    },
+    {
+     "in": "green_mean yellow_share spot_count spot_size_mm dry_edge\n140.72 0.18 7.92 3.17 0.06\n33.16 0.11 6.71 2.65 0.23\n1.83 -0.45 -1.39\n-1.52 -0.61 2.13\n-2.05 1.89 0.16\n-1.43 -0.83 2.26\n0.14 -0.55 0.41\n-1.02 1.38 -0.36\n{\"green_mean\": 92, \"yellow_share\": 0.41, \"spot_count\": 5, \"spot_size_mm\": 7.2, \"dry_edge\": 0}\n{\"green_mean\": 158, \"yellow_share\": 0.08, \"spot_count\": 7, \"spot_size_mm\": 2.6, \"dry_edge\": 0}\n{\"green_mean\": 130, \"yellow_share\": 0.05, \"spot_count\": 0, \"spot_size_mm\": 0.3, \"dry_edge\": 0}\n",
+     "out": "{\"confidence\": 1.0, \"label\": \"blight\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 0.53, \"label\": \"healthy\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 0.96, \"label\": \"healthy\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}"
+    },
+    {
+     "in": "green_mean yellow_share spot_count spot_size_mm dry_edge\n144.86 0.17 7.78 3.34 0.25\n33.93 0.11 6.85 2.65 0.43\n1.42 -0.52 -0.9\n-1 -0.54 1.54\n-2.33 2.56 -0.22\n-1.15 -0.66 1.81\n0.2 -1.25 1.05\n-0.83 1.22 -0.39\n{\"green_mean\": 190, \"yellow_share\": 0.14, \"spot_count\": 0, \"spot_size_mm\": 1.2, \"dry_edge\": 0}\n{\"green_mean\": 120, \"yellow_share\": 0.35, \"spot_count\": 9, \"spot_size_mm\": 3.8, \"dry_edge\": 0}\n{\"green_mean\": 130, \"yellow_share\": 0.15, \"spot_count\": 15, \"spot_size_mm\": 1.1, \"dry_edge\": 0}\n",
+     "out": "{\"confidence\": 1.0, \"label\": \"healthy\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 0.66, \"label\": \"blight\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 1.0, \"label\": \"leaf_spot\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}"
+    },
+    {
+     "in": "green_mean yellow_share spot_count spot_size_mm dry_edge\n142.06 0.17 9.17 3.16 0.06\n34.36 0.12 7.65 2.49 0.23\n0.83 0.41 -1.24\n-0.82 -0.67 1.49\n-2.32 2.96 -0.64\n-1.09 -0.81 1.9\n0.06 -0.3 0.24\n-0.51 0.67 -0.16\n{\"green_mean\": 161, \"yellow_share\": 0.12, \"spot_count\": 8, \"spot_size_mm\": 4.8, \"dry_edge\": 0}\n{\"green_mean\": 179, \"yellow_share\": 0.06, \"spot_count\": 1, \"spot_size_mm\": 0.1, \"dry_edge\": 0}\n",
+     "out": "{\"confidence\": 0.43, \"label\": \"leaf_spot\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 0.99, \"label\": \"healthy\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}"
+    },
+    {
+     "in": "green_mean yellow_share spot_count spot_size_mm dry_edge\n139.03 0.17 8.44 3.11 0.19\n36.04 0.11 7.64 2.43 0.4\n1.47 -0.35 -1.12\n-1.4 -0.39 1.79\n-1.93 2.84 -0.91\n-1.22 -0.52 1.75\n0.05 -0.89 0.84\n-0.87 1.3 -0.43\n{\"green_mean\": 124, \"yellow_share\": 0.25, \"spot_count\": 4, \"spot_size_mm\": 6.1, \"dry_edge\": 0}\n{\"green_mean\": 124, \"yellow_share\": 0.08, \"spot_count\": 10, \"spot_size_mm\": 1.4, \"dry_edge\": 0}\n{\"green_mean\": 198, \"yellow_share\": 0.07, \"spot_count\": 0, \"spot_size_mm\": 0.1, \"dry_edge\": 0}\n",
+     "out": "{\"confidence\": 0.99, \"label\": \"blight\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 0.95, \"label\": \"leaf_spot\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 1.0, \"label\": \"healthy\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}"
+    },
+    {
+     "in": "green_mean yellow_share spot_count spot_size_mm dry_edge\n141.83 0.17 7.39 3.06 0.14\n32.6 0.12 6.51 2.69 0.35\n1.72 0.28 -2\n-1.03 -0.52 1.55\n-2.42 2.92 -0.5\n-1.02 -0.56 1.57\n-0.03 -0.39 0.41\n-1.07 1.49 -0.42\n{\"green_mean\": 163, \"yellow_share\": 0.06, \"spot_count\": 0, \"spot_size_mm\": 2.1, \"dry_edge\": 0}\n{\"green_mean\": 152, \"yellow_share\": 0.15, \"spot_count\": 13, \"spot_size_mm\": 0.4, \"dry_edge\": 0}\n",
+     "out": "{\"confidence\": 0.99, \"label\": \"healthy\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}\n{\"confidence\": 1.0, \"label\": \"leaf_spot\", \"note\": \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"}"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "First request: softmax gives healthy with share 0.9; every answer carries the agriculture office note."
+    },
+    {
+     "test": 1,
+     "why": "First request: softmax gives blight with share 1.0; every answer carries the agriculture office note."
+    },
+    {
+     "test": 2,
+     "why": "First request: softmax gives healthy with share 1.0; every answer carries the agriculture office note."
+    }
+   ],
+   "hints": {
+    "idea": "The response carries the answer, how sure the model is, and the note that sends the farmer to the local agriculture office.",
+    "approach": "x = np.array([data[n] for n in names], dtype=float); softmax as in 3.3.",
+    "outline": "Read the model; def answer(data); loop over lines; print json.dumps(answer(...), sort_keys=True)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read names, means, stds, W (5 lines) and b.",
+     "For each request take x in the names order and scale it.",
+     "logits, softmax with the max subtracted, argmax.",
+     "Build the dict with the label, the rounded share and the note; print it with sort_keys=True."
+    ],
+    "why": "The model only sorts photos into three groups for learning. It never says what to spray or how much: every answer tells the farmer to take the leaf to the local agriculture office for a real diagnosis and treatment. Time O(requests)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\nnames = input().split()\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nW = np.array([[float(v) for v in input().split()] for _ in range(len(names))])\nb = np.array([float(v) for v in input().split()])\nlabels = [\"healthy\", \"leaf_spot\", \"blight\"]\nNOTE = \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"\n\n\ndef answer(data):\n    x = np.array([data[n] for n in names], dtype=float)\n    logits = (x - mean) / std @ W + b\n    e = np.exp(logits - logits.max())\n    p = e / e.sum()\n    k = int(p.argmax())\n    return {\"label\": labels[k], \"confidence\": round(float(p[k]), 2), \"note\": NOTE}\n\n\nwhile True:\n    try:\n        text = input()\n    except EOFError:\n        break\n    if text.strip():\n        print(json.dumps(answer(json.loads(text)), sort_keys=True))\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\nnames = input().split()\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nW = np.array([[float(v) for v in input().split()] for _ in range(len(names))])\nb = np.array([float(v) for v in input().split()])\nlabels = [\"healthy\", \"leaf_spot\", \"blight\"]\nNOTE = \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"\n\n\ndef answer(data):\n    # scale the features, logits, softmax; the label with the largest share, its share as confidence, the note\n    return {\"label\": labels[0], \"confidence\": 0.0, \"note\": NOTE}\n\n\nwhile True:\n    try:\n        text = input()\n    except EOFError:\n        break\n    if text.strip():\n        print(json.dumps(answer(json.loads(text)), sort_keys=True))\n"
+   },
+   "mistake": {
+    "text": "Returning only the label.",
+    "why": "The app also needs the confidence (to warn when the model is unsure) and the note to the agriculture office in every answer."
+   }
+  },
+  {
+   "id": "dl-16-2-q9",
+   "display": "16.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Flats API on a CSV of requests",
+   "prompt": "flats.csv has area_sqft, bedrooms, age_years, locality and price_lakh; each row is a request, some with typing mistakes. The input lines: the saved means (3), the saved stds (3), w (3), then b y_mean y_std.\nThe limits are area_sqft 200 to 10000, bedrooms 1 to 6, age_years 0 to 100. For each row (numbered from 1) check the fields in that order; at the first value out of range print flat <i> error <name> must be from <lo> to <hi>. Else price = ((x - mean) / std @ w + b) * y_std + y_mean and print flat <i> price <p>. Then answered <a> rejected <r>, and MAE <m>: the mean absolute error between price and price_lakh over the answered rows. 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,4,3,Lake View,125.0\n1370,3,2,Mango Garden,92.4\n930,2,5,Kaveri Nagar,59.4\n1920,4,18,Kaveri Nagar,113.5\n1400,0,16,Kaveri Nagar,91.7\n1330,0,10,Mango Garden,85.7\n1410,3,13,Kaveri Nagar,84.9\n1350,3,20,Kaveri Nagar,83.0\n1500,3,16,Mango Garden,86.1\n1150,2,-3,Kaveri Nagar,65.8\n"
+   },
+   "tests": [
+    {
+     "in": "1311 2 12\n409.6 0.9 6.7\n1.046 -0.063 -0.175\n0.04 79.1 25\n",
+     "out": "flat 1 price 116.89\nflat 2 price 88.65\nflat 3 price 60.35\nflat 4 price 111.56\nflat 5 error bedrooms must be from 1 to 6\nflat 6 error bedrooms must be from 1 to 6\nflat 7 price 84.02\nflat 8 price 75.62\nflat 9 price 87.80\nflat 10 error age_years must be from 0 to 100\nanswered 7 rejected 3\nMAE 3.53",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1850,4,3,Lake View,125.0\n1370,3,2,Mango Garden,92.4\n930,2,5,Kaveri Nagar,59.4\n1920,4,18,Kaveri Nagar,113.5\n1400,0,16,Kaveri Nagar,91.7\n1330,0,10,Mango Garden,85.7\n1410,3,13,Kaveri Nagar,84.9\n1350,3,20,Kaveri Nagar,83.0\n1500,3,16,Mango Garden,86.1\n1150,2,-3,Kaveri Nagar,65.8\n"
+     }
+    },
+    {
+     "in": "1155 2 14\n404.1 0.9 6.6\n0.807 0.175 -0.112\n-0.032 67.8 25.2\n",
+     "out": "flat 1 price 55.77\nflat 2 price 38.69\nflat 3 price 55.62\nflat 4 error area_sqft must be from 200 to 10000\nflat 5 price 101.16\nflat 6 price 36.33\nflat 7 price 96.10\nflat 8 error bedrooms must be from 1 to 6\nflat 9 price 81.05\nflat 10 price 46.44\nflat 11 price 100.45\nflat 12 price 98.59\nanswered 10 rejected 2\nMAE 4.74",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1000,2,22,Lake View,52.9\n690,1,14,Kaveri Nagar,45.4\n980,2,20,Station Road,54.5\n15000,3,23,Kaveri Nagar,96.1\n1660,3,5,Kaveri Nagar,112.0\n660,1,16,Lake View,40.5\n1670,3,18,Mango Garden,103.9\n1070,8,2,Mango Garden,74.8\n1320,3,12,Kaveri Nagar,79.5\n840,2,25,Kaveri Nagar,41.6\n1680,3,9,Kaveri Nagar,107.9\n1660,3,11,Mango Garden,98.6\n"
+     }
+    },
+    {
+     "in": "1177 2 10\n372.2 0.7 7.5\n0.933 0.017 -0.174\n-0.017 73.5 23.2\n",
+     "out": "flat 1 price 115.89\nflat 2 error area_sqft must be from 200 to 10000\nflat 3 price 70.91\nflat 4 error bedrooms must be from 1 to 6\nflat 5 price 73.56\nflat 6 price 106.83\nflat 7 price 60.98\nflat 8 error bedrooms must be from 1 to 6\nflat 9 price 99.69\nanswered 6 rejected 3\nMAE 4.28",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1810,4,1,Lake View,116.4\n0,3,16,Station Road,77.9\n1130,2,9,Station Road,67.2\n1190,9,14,Station Road,66.2\n1120,2,3,Lake View,69.4\n1830,4,20,Station Road,99.0\n950,2,8,Station Road,58.4\n1400,9,7,Mango Garden,91.9\n1680,3,16,Kaveri Nagar,106.6\n"
+     }
+    },
+    {
+     "in": "1381 3 13\n393 0.7 7.6\n0.923 0.023 -0.213\n0.02 83.8 24.3\n",
+     "out": "flat 1 price 52.39\nflat 2 price 110.85\nflat 3 price 113.19\nflat 4 price 63.47\nflat 5 price 83.31\nflat 6 error area_sqft must be from 200 to 10000\nflat 7 price 35.06\nflat 8 price 62.20\nflat 9 price 48.68\nflat 10 error area_sqft must be from 200 to 10000\nflat 11 price 110.13\nanswered 9 rejected 2\nMAE 4.70",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n860,2,15,Kaveri Nagar,52.9\n1930,3,20,Lake View,112.5\n1780,3,4,Mango Garden,120.3\n1090,2,18,Kaveri Nagar,69.9\n1340,3,11,Station Road,79.8\n0,3,0,Kaveri Nagar,106.7\n630,1,20,Kaveri Nagar,33.5\n1020,2,14,Kaveri Nagar,60.8\n630,1,0,Station Road,35.7\n120,3,22,Lake View,109.7\n1810,3,11,Kaveri Nagar,117.3\n"
+     }
+    },
+    {
+     "in": "1291 2 12\n422.4 0.8 7.1\n0.717 0.205 -0.173\n-0.086 77.4 28.1\n",
+     "out": "flat 1 price 62.70\nflat 2 price 65.96\nflat 3 price 58.49\nflat 4 price 76.72\nflat 5 price 41.85\nflat 6 price 76.72\nflat 7 price 63.93\nflat 8 price 126.17\nflat 9 price 123.70\nflat 10 price 47.31\nflat 11 price 117.36\nflat 12 error area_sqft must be from 200 to 10000\nflat 13 price 65.90\nflat 14 error bedrooms must be from 1 to 6\nanswered 12 rejected 2\nMAE 3.15",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n890,2,2,Mango Garden,57.1\n1030,2,7,Lake View,63.8\n1060,2,20,Mango Garden,62.4\n1320,3,22,Kaveri Nagar,77.7\n690,1,8,Mango Garden,47.8\n1320,3,22,Mango Garden,71.7\n930,2,3,Kaveri Nagar,61.7\n1890,4,0,Station Road,124.0\n1910,4,5,Mango Garden,124.8\n790,1,7,Mango Garden,47.9\n1820,4,8,Kaveri Nagar,120.6\n120,3,10,Lake View,88.9\n1000,2,5,Station Road,61.1\n1080,9,20,Station Road,55.5\n"
+     }
+    },
+    {
+     "in": "1352 3 16\n382 0.7 7.8\n0.844 0.108 -0.243\n0.072 79.4 26.7\n",
+     "out": "flat 1 price 57.59\nflat 2 error area_sqft must be from 200 to 10000\nflat 3 price 70.52\nflat 4 price 86.33\nflat 5 error bedrooms must be from 1 to 6\nflat 6 price 102.77\nflat 7 price 85.17\nflat 8 error area_sqft must be from 200 to 10000\nflat 9 price 109.11\nflat 10 price 93.67\nanswered 7 rejected 3\nMAE 5.43",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,21,Station Road,51.3\n22000,2,22,Mango Garden,54.4\n1140,2,9,Station Road,61.7\n1310,3,7,Lake View,81.8\n1320,8,13,Lake View,81.3\n1490,3,0,Lake View,98.6\n1530,3,24,Kaveri Nagar,90.7\n120,2,22,Kaveri Nagar,60.9\n1950,3,25,Kaveri Nagar,116.6\n1660,3,23,Station Road,92.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "flat 1 price 116.89; ... answered 7 rejected 3; MAE 3.53."
+    },
+    {
+     "test": 1,
+     "why": "flat 1 price 55.77; ... answered 10 rejected 2; MAE 4.74."
+    },
+    {
+     "test": 2,
+     "why": "flat 1 price 115.89; ... answered 6 rejected 3; MAE 4.28."
+    }
+   ],
+   "hints": {
+    "idea": "A bad request must be refused, not answered with a wild price; the MAE then measures the model only on good rows.",
+    "approach": "Loop with df.iterrows(); find the first field out of range; else scale, predict, unscale.",
+    "outline": "Read; for each row: check; print error or price and keep the error; print counts and MAE."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four input lines and the CSV.",
+     "For each row check area_sqft, bedrooms and age_years against the limits.",
+     "Print the first problem, or predict the price and keep abs(price - price_lakh).",
+     "Print answered and rejected counts.",
+     "Print the MAE of the answered rows."
+    ],
+    "why": "A row with 22000 sqft would get a price far outside anything the model saw in training; refusing it keeps the answers honest, and the MAE over good rows is the model's real error. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb, y_mean, y_std = map(float, input().split())\nlimits = [(\"area_sqft\", 200, 10000), (\"bedrooms\", 1, 6), (\"age_years\", 0, 100)]\ndf = pd.read_csv(\"flats.csv\")\n\nerrors = []\nfor i, row in df.iterrows():\n    problem = None\n    for name, lo, hi in limits:\n        if not lo <= row[name] <= hi:\n            problem = f\"{name} must be from {lo} to {hi}\"\n            break\n    if problem:\n        print(f\"flat {i + 1} error {problem}\")\n        continue\n    x = np.array([row[name] for name, _, _ in limits], dtype=float)\n    p = ((x - mean) / std @ w + b) * y_std + y_mean\n    errors.append(abs(p - row[\"price_lakh\"]))\n    print(f\"flat {i + 1} price {p:.2f}\")\nprint(f\"answered {len(errors)} rejected {len(df) - len(errors)}\")\nprint(f\"MAE {np.mean(errors):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb, y_mean, y_std = map(float, input().split())\nlimits = [(\"area_sqft\", 200, 10000), (\"bedrooms\", 1, 6), (\"age_years\", 0, 100)]\ndf = pd.read_csv(\"flats.csv\")\n\nfor i, row in df.iterrows():\n    # check the three fields against limits (the first problem only); else scale, predict and unscale\n    print(f\"flat {i + 1} price {0:.2f}\")\nprint(f\"answered {len(df)} rejected {0}\")\nprint(f\"MAE {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Including the rejected rows in the MAE.",
+    "why": "Rejected rows got no price; the MAE is over the answered rows only."
+   }
+  },
+  {
+   "id": "dl-16-2-q10",
+   "display": "16.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A health report from the request log",
+   "prompt": "Each input line is one logged request: the time it took in ms, a space, then the request text. The limits are area_sqft 200 to 10000, bedrooms 1 to 6, age_years 0 to 100, and the check is 16.2.5's (not valid JSON; is missing; must be a number; must be from lo to hi, first problem only, fields in that order).\nPrint requests <n>, ok <a> and rejected <r>. Then, for each different error message in alphabetical order, a line <count> <message>. Then median ms <m> and p95 ms <p> (np.percentile(ms, 95)) over all requests, 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "39.5 {\"area_sqft\": 1810, \"age_years\": 1}\n28.8 {\"area_sqft\": 1200, \"bedrooms\": 2\n38.2 {\"area_sqft\": 640, \"bedrooms\": 1, \"age_years\": 20}\n6.4 {\"area_sqft\": 1450, \"bedrooms\": 3, \"age_years\": \"2\"}\n6.4 {\"area_sqft\": 720, \"bedrooms\": 1, \"age_years\": 17}\n29.1 {\"area_sqft\": 1200, \"bedrooms\": 2\n4.6 {\"area_sqft\": 1040, \"bedrooms\": 2, \"age_years\": 5}\n8.0 {\"area_sqft\": 1310, \"bedrooms\": 3, \"age_years\": 120}\n8.1 {\"area_sqft\": 1840, \"bedrooms\": 4, \"age_years\": 18}\n7.7 {\"area_sqft\": 1630, \"age_years\": 20}\n8.6 {\"area_sqft\": 1930, \"bedrooms\": 4, \"age_years\": 20}\n4.6 {\"area_sqft\": 1840, \"bedrooms\": 3, \"age_years\": 14}\n8.2 {\"area_sqft\": 1170, \"bedrooms\": 2, \"age_years\": -2}\n3.0 {\"area_sqft\": 930, \"bedrooms\": 2, \"age_years\": 24}\n",
+     "out": "requests 14\nok 7\nrejected 7\n1 age_years must be a number\n2 age_years must be from 0 to 100\n2 bedrooms is missing\n2 not valid JSON\nmedian ms 8.05\np95 ms 38.66"
+    },
+    {
+     "in": "22.7 {\"area_sqft\": 1550, \"bedrooms\": 3, \"age_years\": 4}\n4.8 {\"area_sqft\": 1200, \"bedrooms\": 2\n7.1 {\"area_sqft\": 930, \"bedrooms\": \"2\", \"age_years\": 0}\n4.8 {\"area_sqft\": 1940, \"bedrooms\": 4, \"age_years\": 22}\n7.5 {\"area_sqft\": 1180, \"bedrooms\": 2, \"age_years\": 0}\n6.1 {\"area_sqft\": 760, \"age_years\": 20}\n6.9 {\"area_sqft\": 1850, \"bedrooms\": 3, \"age_years\": \"4\"}\n5.2 {\"area_sqft\": 1590, \"bedrooms\": 3, \"age_years\": 13}\n6.1 {\"area_sqft\": 1140, \"bedrooms\": 2, \"age_years\": 19}\n8.6 {\"area_sqft\": 1030, \"bedrooms\": 2, \"age_years\": 6}\n",
+     "out": "requests 10\nok 6\nrejected 4\n1 age_years must be a number\n1 bedrooms is missing\n1 bedrooms must be a number\n1 not valid JSON\nmedian ms 6.50\np95 ms 16.35"
+    },
+    {
+     "in": "3.9 {\"area_sqft\": 1590, \"bedrooms\": 3, \"age_years\": true}\n5.2 {\"area_sqft\": 1710, \"bedrooms\": \"3\", \"age_years\": 4}\n8.0 {\"area_sqft\": 960, \"bedrooms\": 2, \"age_years\": 22}\n3.5 {\"area_sqft\": 830, \"bedrooms\": 2, \"age_years\": 150}\n6.8 {\"area_sqft\": 1480, \"bedrooms\": 3, \"age_years\": 8}\n7.9 {\"area_sqft\": 1310, \"bedrooms\": 3, \"age_years\": 18}\n6.4 {\"area_sqft\": 690, \"bedrooms\": 1, \"age_years\": 3}\n8.7 {\"area_sqft\": 1690, \"bedrooms\": 3, \"age_years\": 18}\n6.6 {\"area_sqft\": 670, \"bedrooms\": 1, \"age_years\": 11}\n5.4 {\"area_sqft\": 1390, \"bedrooms\": 3, \"age_years\": 13}\n3.7 {\"area_sqft\": true, \"bedrooms\": 1, \"age_years\": 21}\n",
+     "out": "requests 11\nok 7\nrejected 4\n1 age_years must be a number\n1 age_years must be from 0 to 100\n1 area_sqft must be a number\n1 bedrooms must be a number\nmedian ms 6.40\np95 ms 8.35"
+    },
+    {
+     "in": "8.3 {\"area_sqft\": 860, \"bedrooms\": 2, \"age_years\": 18}\n6.7 {\"area_sqft\": 1050, \"bedrooms\": 2, \"age_years\": 2}\n20.7 {\"area_sqft\": 1000, \"bedrooms\": 2, \"age_years\": 5}\n33.6 {\"area_sqft\": 1200, \"bedrooms\": 2\n7.2 {\"area_sqft\": 1200, \"bedrooms\": 2\n22.0 {\"area_sqft\": 1140, \"bedrooms\": 2, \"age_years\": 18}\n7.4 {\"area_sqft\": 1360, \"bedrooms\": 3, \"age_years\": 150}\n3.4 {\"area_sqft\": 150, \"bedrooms\": 1, \"age_years\": 23}\n7.0 {\"area_sqft\": 1900, \"bedrooms\": 4, \"age_years\": 23}\n4.0 {\"area_sqft\": 1640, \"bedrooms\": 3, \"age_years\": 7}\n4.1 {\"area_sqft\": 1730, \"bedrooms\": 3, \"age_years\": 2}\n6.6 {\"area_sqft\": 610, \"bedrooms\": 1, \"age_years\": 9}\n3.9 {\"area_sqft\": 980, \"bedrooms\": \"2\", \"age_years\": 13}\n6.5 {\"area_sqft\": 1610, \"bedrooms\": 3, \"age_years\": 21}\n",
+     "out": "requests 14\nok 9\nrejected 5\n1 age_years must be from 0 to 100\n1 area_sqft must be from 200 to 10000\n1 bedrooms must be a number\n2 not valid JSON\nmedian ms 6.85\np95 ms 26.06"
+    },
+    {
+     "in": "3.8 {\"area_sqft\": 50, \"bedrooms\": 2, \"age_years\": 17}\n6.6 {\"area_sqft\": 1450, \"bedrooms\": 3, \"age_years\": true}\n4.1 {\"area_sqft\": 1560, \"bedrooms\": true, \"age_years\": 23}\n7.2 {\"area_sqft\": 1370, \"bedrooms\": 3, \"age_years\": 6}\n7.7 {\"area_sqft\": 1690, \"bedrooms\": 3, \"age_years\": 7}\n6.4 {\"area_sqft\": 15000, \"bedrooms\": 2, \"age_years\": 24}\n8.6 {\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": \"25\"}\n3.7 {\"area_sqft\": 1220, \"bedrooms\": 2, \"age_years\": 5}\n3.5 {\"area_sqft\": true, \"bedrooms\": 2, \"age_years\": 6}\n4.4 {\"area_sqft\": 1010, \"bedrooms\": 0, \"age_years\": 25}\n35.7 {\"area_sqft\": 1690, \"bedrooms\": 3, \"age_years\": 1}\n5.8 {\"area_sqft\": 1580, \"bedrooms\": 3, \"age_years\": 3}\n4.0 {\"area_sqft\": 1050, \"bedrooms\": 2, \"age_years\": 15}\n8.8 {\"area_sqft\": 730, \"bedrooms\": 1, \"age_years\": \"5\"}\n",
+     "out": "requests 14\nok 6\nrejected 8\n3 age_years must be a number\n1 area_sqft must be a number\n2 area_sqft must be from 200 to 10000\n1 bedrooms must be a number\n1 bedrooms must be from 1 to 6\nmedian ms 6.10\np95 ms 18.21"
+    },
+    {
+     "in": "7.5 {\"area_sqft\": 1730, \"bedrooms\": 3, \"age_years\": 22}\n6.3 {\"area_sqft\": 1870, \"bedrooms\": 3, \"age_years\": 17}\n4.8 {\"area_sqft\": 1400, \"bedrooms\": 3, \"age_years\": 11}\n7.9 {\"area_sqft\": 12000, \"bedrooms\": 3, \"age_years\": 7}\n29.0 {\"area_sqft\": 870, \"bedrooms\": 2, \"age_years\": true}\n8.5 {\"area_sqft\": 970, \"bedrooms\": 2, \"age_years\": -5}\n3.6 {\"area_sqft\": 650, \"bedrooms\": 1, \"age_years\": 1}\n7.2 {\"area_sqft\": 890, \"bedrooms\": 2, \"age_years\": 20}\n5.3 {\"area_sqft\": 1460, \"bedrooms\": 3, \"age_years\": 13}\n",
+     "out": "requests 9\nok 6\nrejected 3\n1 age_years must be a number\n1 age_years must be from 0 to 100\n1 area_sqft must be from 200 to 10000\nmedian ms 7.20\np95 ms 20.80"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "requests 14, ok 7, rejected 7; then the errors by message and median ms 8.05, p95 ms 38.66."
+    },
+    {
+     "test": 1,
+     "why": "requests 10, ok 6, rejected 4; then the errors by message and median ms 6.50, p95 ms 16.35."
+    },
+    {
+     "test": 2,
+     "why": "requests 11, ok 7, rejected 4; then the errors by message and median ms 6.40, p95 ms 8.35."
+    }
+   ],
+   "hints": {
+    "idea": "A service is watched by counting what goes wrong and how long answers take; this joins 16.1's latency with this lesson's checks.",
+    "approach": "line.split(maxsplit=1) separates the time from the JSON text, which has spaces inside. Count messages in a dict.",
+    "outline": "Loop over lines: time; try json.loads; check; count; then print counts, sorted messages, median and p95."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines until the input ends; split each into the time and the text with maxsplit=1.",
+     "Parse with json.loads (JSONDecodeError gives not valid JSON) and run the check.",
+     "Count ok requests and each error message.",
+     "Print the three counts and the sorted messages.",
+     "Print the median and the 95th percentile of the times."
+    ],
+    "why": "A health report shows which mistakes apps make most (so the app can be fixed) and whether answers stay fast. Time O(n log n)."
+   },
+   "solution": {
+    "python": "import json\nimport numpy as np\n\nlimits = [(\"area_sqft\", 200, 10000), (\"bedrooms\", 1, 6), (\"age_years\", 0, 100)]\n\n\ndef check(data):\n    for name, lo, hi in limits:\n        if name not in data:\n            return f\"{name} is missing\"\n        v = data[name]\n        if isinstance(v, bool) or not isinstance(v, (int, float)):\n            return f\"{name} must be a number\"\n        if not lo <= v <= hi:\n            return f\"{name} must be from {lo} to {hi}\"\n    return None\n\n\nms, reasons = [], {}\nok = 0\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if not line.strip():\n        continue\n    t, text = line.split(maxsplit=1)\n    ms.append(float(t))\n    try:\n        problem = check(json.loads(text))\n    except json.JSONDecodeError:\n        problem = \"not valid JSON\"\n    if problem:\n        reasons[problem] = reasons.get(problem, 0) + 1\n    else:\n        ok += 1\nprint(\"requests\", len(ms))\nprint(\"ok\", ok)\nprint(\"rejected\", len(ms) - ok)\nfor problem in sorted(reasons):\n    print(reasons[problem], problem)\nprint(f\"median ms {np.median(ms):.2f}\")\nprint(f\"p95 ms {np.percentile(ms, 95):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import json\nimport numpy as np\n\nlimits = [(\"area_sqft\", 200, 10000), (\"bedrooms\", 1, 6), (\"age_years\", 0, 100)]\n\nms = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if not line.strip():\n        continue\n    t, text = line.split(maxsplit=1)\n    ms.append(float(t))\n    # check the request (JSON, missing, a number, the range) and count the reasons\nprint(\"requests\", len(ms))\nprint(\"ok\", 0)\nprint(\"rejected\", 0)\nprint(f\"median ms {0:.2f}\")\nprint(f\"p95 ms {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Splitting the line on every space.",
+    "why": "The JSON text has spaces inside; split only once with maxsplit=1."
+   }
+  },
+  {
+   "id": "dl-16-2-q11",
+   "display": "Assignment 16.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A leaf-photo API for farmers",
+   "prompt": "leaves.csv has crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label; each row is a photo's measurements sent to the API. The input lines: the means (5), the stds (5) of green_mean, yellow_share, spot_count, spot_size_mm, dry_edge; W as 5 lines of 3; b (3); a threshold.\nFor each row (numbered from 1): scale, logits = z @ W + b, softmax; classes healthy, leaf_spot, blight. If the largest share is below the threshold print leaf <i> not sure <share>; else leaf <i> <label> <share>. Shares with 2 decimals. Then answered <a>, not sure <u>, correct <c> of <a> (answered rows whose label matches the CSV), and last the line: For a real diagnosis and treatment, take the leaf to the local agriculture office.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,177,0.11,20,6.6,0,leaf_spot\nchilli,40,0.26,3,9.6,0,blight\ntomato,50,0.38,16,2.3,1,blight\nchilli,153,0.02,8,3.5,0,healthy\ntomato,124,0.12,12,6.3,1,leaf_spot\nchilli,171,0.18,6,1.1,0,healthy\ntomato,131,0.18,3,6.2,1,blight\ntomato,138,0.16,0,3.3,0,healthy\npaddy,162,0.01,0,3.1,0,healthy\npaddy,99,0.21,19,0.7,0,leaf_spot\npaddy,77,0.3,0,4.6,1,blight\npaddy,111,0.07,7,0.1,0,leaf_spot\ntomato,201,0.04,7,3.0,0,healthy\npaddy,120,0.05,17,4.3,0,leaf_spot\npaddy,95,0.39,6,11.6,1,blight\n"
+   },
+   "tests": [
+    {
+     "in": "133.33 0.16 7.73 3.12 0.24\n32.46 0.11 6.67 2.56 0.43\n1.67 0.17 -1.84\n-1.09 -0.9 1.99\n-1.97 1.66 0.31\n-1.99 0.12 1.87\n-0.51 -0.22 0.73\n-1.26 1.88 -0.61\n0.7\n",
+     "out": "leaf 1 leaf_spot 1.00\nleaf 2 blight 1.00\nleaf 3 blight 1.00\nleaf 4 leaf_spot 0.91\nleaf 5 not sure 0.51\nleaf 6 healthy 0.79\nleaf 7 blight 0.95\nleaf 8 healthy 0.75\nleaf 9 healthy 0.94\nleaf 10 leaf_spot 0.97\nleaf 11 blight 1.00\nleaf 12 leaf_spot 0.72\nleaf 13 healthy 0.70\nleaf 14 leaf_spot 1.00\nleaf 15 blight 1.00\nanswered 14\nnot sure 1\ncorrect 13 of 14\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,177,0.11,20,6.6,0,leaf_spot\nchilli,40,0.26,3,9.6,0,blight\ntomato,50,0.38,16,2.3,1,blight\nchilli,153,0.02,8,3.5,0,healthy\ntomato,124,0.12,12,6.3,1,leaf_spot\nchilli,171,0.18,6,1.1,0,healthy\ntomato,131,0.18,3,6.2,1,blight\ntomato,138,0.16,0,3.3,0,healthy\npaddy,162,0.01,0,3.1,0,healthy\npaddy,99,0.21,19,0.7,0,leaf_spot\npaddy,77,0.3,0,4.6,1,blight\npaddy,111,0.07,7,0.1,0,leaf_spot\ntomato,201,0.04,7,3.0,0,healthy\npaddy,120,0.05,17,4.3,0,leaf_spot\npaddy,95,0.39,6,11.6,1,blight\n"
+     }
+    },
+    {
+     "in": "139.76 0.17 7.8 3.24 0.24\n34.24 0.12 6.57 2.82 0.43\n1.53 -0.51 -1.01\n-1.26 -0.47 1.73\n-2.23 2.62 -0.39\n-0.92 -0.9 1.82\n-0.36 -0.39 0.75\n-0.8 1.39 -0.59\n0.8\n",
+     "out": "leaf 1 leaf_spot 1.00\nleaf 2 leaf_spot 0.99\nleaf 3 not sure 0.75\nleaf 4 not sure 0.68\nleaf 5 leaf_spot 1.00\nleaf 6 healthy 0.89\nleaf 7 leaf_spot 0.95\nleaf 8 blight 1.00\nleaf 9 healthy 0.98\nleaf 10 healthy 0.99\nleaf 11 blight 1.00\nleaf 12 healthy 1.00\nleaf 13 healthy 1.00\nleaf 14 blight 0.97\nleaf 15 leaf_spot 0.96\nanswered 13\nnot sure 2\ncorrect 12 of 13\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,128,0.13,18,5.0,0,leaf_spot\ntomato,195,0.22,16,1.0,0,leaf_spot\nchilli,84,0.33,14,3.9,0,blight\ntomato,152,0.21,16,8.5,0,blight\npaddy,75,0.01,23,2.3,0,leaf_spot\nchilli,104,0.04,0,2.6,0,healthy\nchilli,138,0.02,10,3.6,0,leaf_spot\npaddy,103,0.4,1,6.3,0,blight\nchilli,159,0.1,2,0.9,0,healthy\ntomato,152,0.01,0,3.5,0,healthy\npaddy,90,0.35,0,5.6,0,blight\nchilli,163,0.06,0,2.8,0,healthy\npaddy,170,0.01,0,0.1,0,healthy\nchilli,65,0.18,13,7.9,1,blight\ntomato,138,0.19,9,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "140.27 0.17 7.51 2.91 0.18\n29.78 0.11 6.63 2.34 0.38\n0.78 0.88 -1.67\n-1.98 0.11 1.87\n-1.85 2.47 -0.63\n-1.6 -0.36 1.96\n-0.73 0.21 0.52\n-1.39 2.07 -0.69\n0.6\n",
+     "out": "leaf 1 leaf_spot 0.80\nleaf 2 healthy 0.75\nleaf 3 healthy 0.89\nleaf 4 blight 1.00\nleaf 5 leaf_spot 0.92\nleaf 6 leaf_spot 1.00\nleaf 7 leaf_spot 0.77\nleaf 8 healthy 0.92\nleaf 9 leaf_spot 1.00\nleaf 10 blight 0.91\nleaf 11 blight 1.00\nleaf 12 blight 1.00\nleaf 13 leaf_spot 1.00\nleaf 14 leaf_spot 0.92\nleaf 15 blight 1.00\nanswered 15\nnot sure 0\ncorrect 12 of 15\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,204,0.12,7,1.8,0,healthy\npaddy,131,0.05,7,0.1,0,healthy\npaddy,114,0.01,6,1.1,0,leaf_spot\nchilli,62,0.24,9,7.0,0,blight\npaddy,202,0.18,7,1.7,0,healthy\ntomato,134,0.19,16,1.5,0,leaf_spot\ntomato,84,0.13,17,4.9,0,leaf_spot\ntomato,164,0.01,6,0.1,0,healthy\ntomato,148,0.23,20,1.5,0,leaf_spot\npaddy,134,0.34,9,4.8,1,blight\npaddy,98,0.52,4,7.4,0,blight\npaddy,146,0.44,0,7.9,0,blight\ntomato,185,0.05,25,3.4,0,leaf_spot\ntomato,198,0.16,9,0.1,0,leaf_spot\npaddy,68,0.28,6,9.5,1,blight\n"
+     }
+    },
+    {
+     "in": "139.04 0.16 7.51 3.16 0.13\n32.17 0.12 6.75 2.77 0.34\n1.21 0.24 -1.45\n-1.19 -0.11 1.31\n-2.35 3.03 -0.68\n-1.21 -0.74 1.95\n0.15 -0.63 0.49\n-0.85 1.03 -0.17\n0.75\n",
+     "out": "leaf 1 healthy 0.99\nleaf 2 not sure 0.74\nleaf 3 leaf_spot 1.00\nleaf 4 healthy 0.96\nleaf 5 healthy 0.78\nleaf 6 blight 1.00\nleaf 7 blight 0.95\nleaf 8 blight 0.98\nleaf 9 blight 0.99\nleaf 10 blight 0.87\nleaf 11 leaf_spot 0.99\nleaf 12 blight 1.00\nleaf 13 leaf_spot 1.00\nleaf 14 leaf_spot 1.00\nleaf 15 healthy 1.00\nleaf 16 blight 1.00\nanswered 15\nnot sure 1\ncorrect 14 of 15\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,159,0.13,0,1.7,0,healthy\npaddy,145,0.16,7,0.1,0,healthy\npaddy,104,0.19,18,1.4,0,leaf_spot\nchilli,117,0.01,0,2.5,0,healthy\npaddy,221,0.09,7,3.4,0,healthy\ntomato,72,0.36,0,3.1,1,blight\npaddy,146,0.25,8,4.3,1,blight\ntomato,117,0.21,16,8.7,1,blight\ntomato,73,0.3,6,4.0,0,blight\nchilli,102,0.27,17,5.4,1,leaf_spot\nchilli,74,0.1,19,3.3,0,leaf_spot\ntomato,75,0.4,9,5.8,1,blight\nchilli,154,0.2,25,0.1,0,leaf_spot\npaddy,192,0.15,26,4.4,0,leaf_spot\ntomato,187,0.01,0,0.1,0,healthy\nchilli,86,0.48,4,5.8,1,blight\n"
+     }
+    },
+    {
+     "in": "136.6 0.17 6.64 3.11 0.18\n33.86 0.12 5.61 2.53 0.38\n1.48 -0.15 -1.33\n-0.78 -0.78 1.56\n-2.48 2.68 -0.21\n-1.2 -0.63 1.83\n0.08 -0.64 0.56\n-0.78 1.22 -0.44\n0.85\n",
+     "out": "leaf 1 not sure 0.74\nleaf 2 leaf_spot 1.00\nleaf 3 leaf_spot 1.00\nleaf 4 not sure 0.63\nleaf 5 leaf_spot 0.95\nleaf 6 not sure 0.70\nleaf 7 leaf_spot 0.98\nleaf 8 healthy 1.00\nleaf 9 not sure 0.72\nleaf 10 leaf_spot 0.87\nleaf 11 not sure 0.80\nleaf 12 leaf_spot 1.00\nleaf 13 healthy 1.00\nleaf 14 blight 1.00\nleaf 15 leaf_spot 1.00\nleaf 16 healthy 0.90\nanswered 11\nnot sure 5\ncorrect 8 of 11\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,139,0.19,12,9.0,0,blight\nchilli,179,0.01,19,2.9,0,leaf_spot\nchilli,119,0.13,16,4.3,0,blight\ntomato,186,0.01,6,3.5,0,healthy\nchilli,155,0.01,9,0.1,0,healthy\ntomato,145,0.25,4,1.3,1,blight\ntomato,112,0.08,13,5.7,0,leaf_spot\ntomato,160,0.22,0,0.1,0,healthy\ntomato,197,0.13,9,0.1,0,leaf_spot\npaddy,169,0.01,8,2.4,0,healthy\npaddy,91,0.01,5,4.5,0,leaf_spot\ntomato,202,0.1,30,0.1,0,leaf_spot\ntomato,209,0.12,0,0.1,0,healthy\npaddy,100,0.44,7,8.2,1,blight\ntomato,195,0.15,19,5.0,0,leaf_spot\npaddy,167,0.03,4,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "141.42 0.16 7.58 3.35 0.13\n29.06 0.12 6.78 2.86 0.34\n1.23 0.35 -1.58\n-1.06 -0.43 1.48\n-2.39 3.02 -0.63\n-0.94 -0.63 1.57\n0.01 -0.8 0.79\n-0.85 1.15 -0.3\n0.65\n",
+     "out": "leaf 1 blight 1.00\nleaf 2 blight 0.68\nleaf 3 leaf_spot 1.00\nleaf 4 healthy 0.99\nleaf 5 not sure 0.61\nleaf 6 blight 1.00\nleaf 7 leaf_spot 1.00\nleaf 8 blight 0.90\nleaf 9 healthy 1.00\nleaf 10 leaf_spot 1.00\nleaf 11 blight 0.97\nleaf 12 not sure 0.50\nleaf 13 leaf_spot 0.77\nleaf 14 healthy 1.00\nanswered 12\nnot sure 2\ncorrect 11 of 12\nFor a real diagnosis and treatment, take the leaf to the local agriculture office.",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,119,0.52,14,2.6,1,blight\npaddy,130,0.21,1,3.5,0,leaf_spot\nchilli,93,0.19,22,1.2,0,leaf_spot\nchilli,186,0.2,0,3.3,0,healthy\nchilli,230,0.01,10,0.2,0,healthy\npaddy,88,0.41,7,5.3,1,blight\npaddy,121,0.19,20,4.2,0,leaf_spot\nchilli,154,0.26,12,5.0,1,blight\nchilli,210,0.01,0,0.1,0,healthy\ntomato,123,0.22,24,3.7,0,leaf_spot\npaddy,96,0.16,4,4.4,0,blight\ntomato,108,0.17,13,6.7,0,blight\nchilli,158,0.3,13,6.8,0,leaf_spot\npaddy,163,0.01,0,0.1,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "leaf 1 leaf_spot 1.00; ... answered 14, not sure 1, correct 13 of 14."
+    },
+    {
+     "test": 1,
+     "why": "leaf 1 leaf_spot 1.00; ... answered 13, not sure 2, correct 12 of 13."
+    },
+    {
+     "test": 2,
+     "why": "leaf 1 leaf_spot 0.80; ... answered 15, not sure 0, correct 12 of 15."
+    }
+   ],
+   "hints": {
+    "idea": "An honest API says when it is not sure, and always sends the farmer to the local agriculture office for a real diagnosis.",
+    "approach": "The 16.2.8 forward pass per row, plus a threshold check and counters.",
+    "outline": "Read the model and the threshold; loop over rows: softmax, not sure or answer, count; print the counts and the note."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the means, stds, W, b and the threshold; read the CSV.",
+     "For each row: x in the feature order, scale, logits, softmax.",
+     "Below the threshold: not sure; else the label, and count it right if it matches.",
+     "Print each row's line.",
+     "Print answered, not sure, correct and the agriculture office line."
+    ],
+    "why": "Measured on the answered rows only, the accuracy is higher than on all rows, so report how many were not sure too. The model never names a treatment; a real diagnosis comes from the local agriculture office. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nW = np.array([[float(v) for v in input().split()] for _ in range(5)])\nb = np.array([float(v) for v in input().split()])\nthreshold = float(input())\nnames = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\nlabels = [\"healthy\", \"leaf_spot\", \"blight\"]\ndf = pd.read_csv(\"leaves.csv\")\n\nanswered = unsure = right = 0\nfor i, row in df.iterrows():\n    x = np.array([row[n] for n in names], dtype=float)\n    logits = (x - mean) / std @ W + b\n    e = np.exp(logits - logits.max())\n    p = e / e.sum()\n    k = int(p.argmax())\n    if p[k] < threshold:\n        unsure += 1\n        print(f\"leaf {i + 1} not sure {p[k]:.2f}\")\n        continue\n    answered += 1\n    right += labels[k] == row[\"label\"]\n    print(f\"leaf {i + 1} {labels[k]} {p[k]:.2f}\")\nprint(\"answered\", answered)\nprint(\"not sure\", unsure)\nprint(f\"correct {right} of {answered}\")\nprint(\"For a real diagnosis and treatment, take the leaf to the local agriculture office.\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nmean = np.array([float(v) for v in input().split()])\nstd = np.array([float(v) for v in input().split()])\nW = np.array([[float(v) for v in input().split()] for _ in range(5)])\nb = np.array([float(v) for v in input().split()])\nthreshold = float(input())\nnames = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\nlabels = [\"healthy\", \"leaf_spot\", \"blight\"]\ndf = pd.read_csv(\"leaves.csv\")\n\nfor i, row in df.iterrows():\n    # scale, logits, softmax; below the threshold say not sure, else the label and its share\n    print(f\"leaf {i + 1} not sure {0:.2f}\")\nprint(\"answered\", 0)\nprint(\"not sure\", len(df))\nprint(f\"correct {0} of {0}\")\nprint(\"For a real diagnosis and treatment, take the leaf to the local agriculture office.\")\n"
+   },
+   "mistake": {
+    "text": "Counting the not sure rows as wrong answers in correct of answered.",
+    "why": "Not sure rows got no label; correct counts only the answered rows, and not sure is reported on its own line."
+   }
+  }
+ ]
+}

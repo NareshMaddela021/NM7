@@ -1,0 +1,596 @@
+{
+ "id": "dl-17-1",
+ "course": "dl",
+ "chapter": 17,
+ "n": 1,
+ "title": "Project - crop disease app",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds the crop leaf app end to end in numpy: scale with training numbers, train a softmax classifier, count right answers per class, answer with a confidence threshold and the agriculture office line.",
+ "words": [
+  {
+   "te": "మొదటి నుంచి చివరి వరకు ప్రాజెక్టు",
+   "en": "end-to-end project",
+   "meaning": "One program that goes from the raw data to the answer a user sees: read, scale, train, check, answer."
+  },
+  {
+   "te": "తరగతి వారీ ఖచ్చితత్వం",
+   "en": "per-class accuracy",
+   "meaning": "Right answers counted separately for each class, so a rare class like blight is not hidden by the common one."
+  },
+  {
+   "te": "నమ్మక పరిమితి",
+   "en": "confidence threshold",
+   "meaning": "If the biggest probability is below it, the app says it is not sure instead of guessing."
+  },
+  {
+   "te": "స్థానిక వ్యవసాయ కార్యాలయం",
+   "en": "local agriculture office",
+   "meaning": "Where a farmer takes the leaf for a real diagnosis and treatment advice; the app never gives a treatment."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The project: a leaf photo in, an answer out",
+   "text": "ఈ project లో మనం ఒక పంట ఆకు app ను మొదటి నుంచి చివరి వరకు కడతాం. రైతు ఫోన్ ఫోటో ముందే 5 కొలతలుగా మారింది: green_mean, yellow_share, spot_count, spot_size_mm, dry_edge. App మూడు తరగతుల్లో ఒకటి చెబుతుంది: healthy, leaf_spot, blight. లైన్ వారీగా: Xtr లో made-up farms నుంచి 12 ఆకులు, ytr లో వాటి labels (0, 1, 2). np.bincount ప్రతి తరగతి లెక్క ఇస్తుంది: తరగతి సమతుల్యత (class balance) ముందే చూడాలి (9.5). చివరి వరుస app నియమం: ఏ మందు పేరూ చెప్పదు, ఆకును స్థానిక వ్యవసాయ కార్యాలయానికి తీసుకెళ్లమని చెబుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Xtr = np.array([",
+    "    [182, 0.04, 0, 0.6, 0], [178, 0.09, 0, 0.6, 0], [95, 0.22, 7, 8.2, 0],",
+    "    [111, 0.36, 4, 7.9, 1], [171, 0.06, 0, 0.6, 0], [136, 0.1, 22, 1.8, 0],",
+    "    [173, 0.06, 1, 0.6, 0], [178, 0.07, 0, 0.1, 0], [161, 0.14, 6, 2.4, 0],",
+    "    [164, 0.18, 10, 2.8, 0], [122, 0.11, 15, 2.8, 0], [80, 0.32, 6, 6.8, 1]])",
+    "ytr = np.array([0, 0, 2, 2, 0, 1, 0, 0, 1, 1, 1, 2])",
+    "names = [\"healthy\", \"leaf_spot\", \"blight\"]",
+    "counts = np.bincount(ytr, minlength=3)",
+    "print(\"leaves:\", Xtr.shape[0], \"numbers per leaf:\", Xtr.shape[1])",
+    "for name, c in zip(names, counts):",
+    "    print(name, c)",
+    "print(\"app answer: a label, how sure, and the agriculture office line\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "leaves: 12 numbers per leaf: 5",
+    "healthy 5",
+    "leaf_spot 4",
+    "blight 3",
+    "app answer: a label, how sure, and the agriculture office line"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Xtr = np.array([",
+        "    [182, 0.04, 0, 0.6, 0], [178, 0.09, 0, 0.6, 0], [95, 0.22, 7, 8.2, 0],",
+        "    [111, 0.36, 4, 7.9, 1], [171, 0.06, 0, 0.6, 0], [136, 0.1, 22, 1.8, 0],",
+        "    [173, 0.06, 1, 0.6, 0], [178, 0.07, 0, 0.1, 0], [161, 0.14, 6, 2.4, 0],",
+        "    [164, 0.18, 10, 2.8, 0], [122, 0.11, 15, 2.8, 0], [80, 0.32, 6, 6.8, 1]])",
+        "ytr = np.array([0, 0, 2, 2, 0, 1, 0, 0, 1, 1, 1, 2])",
+        "names = [\"healthy\", \"leaf_spot\", \"blight\"]",
+        "counts = np.bincount(ytr, minlength=3)",
+        "print(\"leaves:\", Xtr.shape[0], \"numbers per leaf:\", Xtr.shape[1])",
+        "for name, c in zip(names, counts):",
+        "    print(name, c)",
+        "print(\"app answer: a label, how sure, and the agriculture office line\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "leaves: 12 numbers per leaf: 5",
+        "healthy 5",
+        "leaf_spot 4",
+        "blight 3",
+        "app answer: a label, how sure, and the agriculture office line"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Scale with the training leaves' numbers",
+   "text": "సంఖ్యల పరిమాణాలు చాలా వేరు: green_mean 80 నుంచి 182, yellow_share 0.04 నుంచి 0.36. అందుకే ప్రమాణీకరణ (standardising) చేస్తాం. లైన్ వారీగా: mu, sd training ఆకుల నుంచి మాత్రమే, ప్రతి column కు ఒకటి. sd[sd == 0] = 1 అనేది రక్షణ: ఒక column ఎప్పుడూ మారకపోతే (ఉదాహరణకు అన్ని ఆకుల్లో dry_edge 0) సున్నాతో భాగించకుండా. Ztr = (Xtr - mu) / sd: ఇప్పుడు ప్రతి column సగటు 0, విస్తరణ 1. App లో కొత్త ఫోటోకు కూడా ఇదే mu, sd వాడాలి, కాబట్టి వాటిని బరువులతో పాటు దాచుకోవాలి (6.3).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Xtr = np.array([",
+    "    [182, 0.04, 0, 0.6, 0], [178, 0.09, 0, 0.6, 0], [95, 0.22, 7, 8.2, 0],",
+    "    [111, 0.36, 4, 7.9, 1], [171, 0.06, 0, 0.6, 0], [136, 0.1, 22, 1.8, 0],",
+    "    [173, 0.06, 1, 0.6, 0], [178, 0.07, 0, 0.1, 0], [161, 0.14, 6, 2.4, 0],",
+    "    [164, 0.18, 10, 2.8, 0], [122, 0.11, 15, 2.8, 0], [80, 0.32, 6, 6.8, 1]])",
+    "ytr = np.array([0, 0, 2, 2, 0, 1, 0, 0, 1, 1, 1, 2])",
+    "mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)",
+    "sd[sd == 0] = 1                    # a column that never changes",
+    "Ztr = (Xtr - mu) / sd",
+    "print(\"mu:\", np.round(mu, 2))",
+    "print(\"sd:\", np.round(sd, 2))",
+    "print(\"first leaf scaled:\", np.round(Ztr[0], 2))",
+    "print(\"column means now:\", np.round(Ztr.mean(axis=0), 2) + 0.0)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "mu: [145.92   0.15   5.92   2.93   0.17]",
+    "sd: [34.28  0.1   6.63  2.87  0.37]",
+    "first leaf scaled: [ 1.05 -1.05 -0.89 -0.81 -0.45]",
+    "column means now: [0. 0. 0. 0. 0.]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Xtr = np.array([",
+        "    [182, 0.04, 0, 0.6, 0], [178, 0.09, 0, 0.6, 0], [95, 0.22, 7, 8.2, 0],",
+        "    [111, 0.36, 4, 7.9, 1], [171, 0.06, 0, 0.6, 0], [136, 0.1, 22, 1.8, 0],",
+        "    [173, 0.06, 1, 0.6, 0], [178, 0.07, 0, 0.1, 0], [161, 0.14, 6, 2.4, 0],",
+        "    [164, 0.18, 10, 2.8, 0], [122, 0.11, 15, 2.8, 0], [80, 0.32, 6, 6.8, 1]])",
+        "ytr = np.array([0, 0, 2, 2, 0, 1, 0, 0, 1, 1, 1, 2])",
+        "mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)",
+        "sd[sd == 0] = 1                    # a column that never changes",
+        "Ztr = (Xtr - mu) / sd",
+        "print(\"mu:\", np.round(mu, 2))",
+        "print(\"sd:\", np.round(sd, 2))",
+        "print(\"first leaf scaled:\", np.round(Ztr[0], 2))",
+        "print(\"column means now:\", np.round(Ztr.mean(axis=0), 2) + 0.0)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mu: [145.92   0.15   5.92   2.93   0.17]",
+        "sd: [34.28  0.1   6.63  2.87  0.37]",
+        "first leaf scaled: [ 1.05 -1.05 -0.89 -0.81 -0.45]",
+        "column means now: [0. 0. 0. 0. 0.]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Train the classifier and count right answers per class",
+   "text": "ఇప్పుడు softmax పొర (softmax layer) ను gradient descent తో నేర్పుతాం (4.2, 5.4 లోని అదే loop). లైన్ వారీగా: Y = np.eye(3)[ytr] one-hot. ప్రతి epoch లో S = Ztr @ W + b, row max తీసి softmax, dZ = (P - Y) / n, తర్వాత W, b update. పరీక్ష ఆకులను training mu, sd తోనే scale చేస్తాం. చివర మొత్తం సరైనవి మాత్రమే కాదు, ప్రతి తరగతికి విడిగా లెక్కిస్తాం: blight ఆకులు తప్పిపోతే రైతుకు నష్టం ఎక్కువ. గమనిక: ఇక్కడ పరీక్ష ఆకులు 6 మాత్రమే; ఇంత చిన్న పరీక్షతో app ను నమ్మలేం, practice లో పెద్ద files వాడతాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Xtr = np.array([",
+    "    [182, 0.04, 0, 0.6, 0], [178, 0.09, 0, 0.6, 0], [95, 0.22, 7, 8.2, 0],",
+    "    [111, 0.36, 4, 7.9, 1], [171, 0.06, 0, 0.6, 0], [136, 0.1, 22, 1.8, 0],",
+    "    [173, 0.06, 1, 0.6, 0], [178, 0.07, 0, 0.1, 0], [161, 0.14, 6, 2.4, 0],",
+    "    [164, 0.18, 10, 2.8, 0], [122, 0.11, 15, 2.8, 0], [80, 0.32, 6, 6.8, 1]])",
+    "ytr = np.array([0, 0, 2, 2, 0, 1, 0, 0, 1, 1, 1, 2])",
+    "Xte = np.array([",
+    "    [104, 0.41, 5, 7.8, 0], [122, 0.14, 6, 2.5, 0], [104, 0.28, 7, 6.5, 0],",
+    "    [161, 0.09, 14, 1.6, 0], [130, 0.11, 24, 1.5, 0], [152, 0.05, 0, 0.7, 0]])",
+    "yte = np.array([2, 1, 2, 1, 1, 0])",
+    "names = [\"healthy\", \"leaf_spot\", \"blight\"]",
+    "mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)",
+    "Ztr, Zte = (Xtr - mu) / sd, (Xte - mu) / sd",
+    "W, b, Y = np.zeros((5, 3)), np.zeros(3), np.eye(3)[ytr]",
+    "for epoch in range(300):",
+    "    S = Ztr @ W + b",
+    "    P = np.exp(S - S.max(axis=1, keepdims=True))",
+    "    P = P / P.sum(axis=1, keepdims=True)",
+    "    dZ = (P - Y) / len(Ztr)",
+    "    W -= 0.5 * Ztr.T @ dZ",
+    "    b -= 0.5 * dZ.sum(axis=0)",
+    "pred = (Zte @ W + b).argmax(axis=1)",
+    "print(\"train right\", int(((Ztr @ W + b).argmax(axis=1) == ytr).sum()), \"of\", len(ytr))",
+    "print(\"test right\", int((pred == yte).sum()), \"of\", len(yte))",
+    "for k, name in enumerate(names):",
+    "    m = yte == k",
+    "    print(name, \"right\", int((pred[m] == k).sum()), \"of\", int(m.sum()))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "train right 12 of 12",
+    "test right 6 of 6",
+    "healthy right 1 of 1",
+    "leaf_spot right 3 of 3",
+    "blight right 2 of 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Xtr = np.array([",
+        "    [182, 0.04, 0, 0.6, 0], [178, 0.09, 0, 0.6, 0], [95, 0.22, 7, 8.2, 0],",
+        "    [111, 0.36, 4, 7.9, 1], [171, 0.06, 0, 0.6, 0], [136, 0.1, 22, 1.8, 0],",
+        "    [173, 0.06, 1, 0.6, 0], [178, 0.07, 0, 0.1, 0], [161, 0.14, 6, 2.4, 0],",
+        "    [164, 0.18, 10, 2.8, 0], [122, 0.11, 15, 2.8, 0], [80, 0.32, 6, 6.8, 1]])",
+        "ytr = np.array([0, 0, 2, 2, 0, 1, 0, 0, 1, 1, 1, 2])",
+        "Xte = np.array([",
+        "    [104, 0.41, 5, 7.8, 0], [122, 0.14, 6, 2.5, 0], [104, 0.28, 7, 6.5, 0],",
+        "    [161, 0.09, 14, 1.6, 0], [130, 0.11, 24, 1.5, 0], [152, 0.05, 0, 0.7, 0]])",
+        "yte = np.array([2, 1, 2, 1, 1, 0])",
+        "names = [\"healthy\", \"leaf_spot\", \"blight\"]",
+        "mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)",
+        "Ztr, Zte = (Xtr - mu) / sd, (Xte - mu) / sd",
+        "W, b, Y = np.zeros((5, 3)), np.zeros(3), np.eye(3)[ytr]",
+        "for epoch in range(300):",
+        "    S = Ztr @ W + b",
+        "    P = np.exp(S - S.max(axis=1, keepdims=True))",
+        "    P = P / P.sum(axis=1, keepdims=True)",
+        "    dZ = (P - Y) / len(Ztr)",
+        "    W -= 0.5 * Ztr.T @ dZ",
+        "    b -= 0.5 * dZ.sum(axis=0)",
+        "pred = (Zte @ W + b).argmax(axis=1)",
+        "print(\"train right\", int(((Ztr @ W + b).argmax(axis=1) == ytr).sum()), \"of\", len(ytr))",
+        "print(\"test right\", int((pred == yte).sum()), \"of\", len(yte))",
+        "for k, name in enumerate(names):",
+        "    m = yte == k",
+        "    print(name, \"right\", int((pred[m] == k).sum()), \"of\", int(m.sum()))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train right 12 of 12",
+        "test right 6 of 6",
+        "healthy right 1 of 1",
+        "leaf_spot right 3 of 3",
+        "blight right 2 of 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The app's answer: a label, how sure, and the office",
+   "text": "Model probabilities ఇస్తుంది; app వాటిని రైతుకు అర్థమయ్యే మాటగా మారుస్తుంది. లైన్ వారీగా: app_answer(p) లో k = అతి పెద్ద probability. అది sure (ఇక్కడ 0.6) కంటే తక్కువైతే app ఊహించదు: 'స్పష్టమైన ఫోటో మళ్లీ తీయండి' అంటుంది. లేకపోతే label మరియు ఎంత నమ్మకం (percent). ప్రతి జవాబు తర్వాత OFFICE వరుస తప్పనిసరి: ఈ app నేర్చుకోడానికి మాత్రమే, ఏ మందు, ఏ మోతాదు చెప్పదు. ఇక్కడి రెండు probability వరుసలు ఉదాహరణలు (an example), model నుంచి రాలేదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "names = [\"healthy\", \"leaf_spot\", \"blight\"]",
+    "OFFICE = \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"",
+    "",
+    "def app_answer(p, sure=0.6):",
+    "    k = int(p.argmax())",
+    "    if p[k] < sure:",
+    "        return \"not sure: take a clearer photo in daylight\"",
+    "    return f\"looks like {names[k]}, {100 * p[k]:.0f} percent sure\"",
+    "",
+    "for p in [np.array([0.05, 0.13, 0.82]), np.array([0.40, 0.45, 0.15])]:",
+    "    print(app_answer(p))",
+    "    print(OFFICE)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "looks like blight, 82 percent sure",
+    "For a real diagnosis and treatment, take the leaf to the local agriculture office.",
+    "not sure: take a clearer photo in daylight",
+    "For a real diagnosis and treatment, take the leaf to the local agriculture office."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "names = [\"healthy\", \"leaf_spot\", \"blight\"]",
+        "OFFICE = \"For a real diagnosis and treatment, take the leaf to the local agriculture office.\"",
+        "",
+        "def app_answer(p, sure=0.6):",
+        "    k = int(p.argmax())",
+        "    if p[k] < sure:",
+        "        return \"not sure: take a clearer photo in daylight\"",
+        "    return f\"looks like {names[k]}, {100 * p[k]:.0f} percent sure\"",
+        "",
+        "for p in [np.array([0.05, 0.13, 0.82]), np.array([0.40, 0.45, 0.15])]:",
+        "    print(app_answer(p))",
+        "    print(OFFICE)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "looks like blight, 82 percent sure",
+        "For a real diagnosis and treatment, take the leaf to the local agriculture office.",
+        "not sure: take a clearer photo in daylight",
+        "For a real diagnosis and treatment, take the leaf to the local agriculture office."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "An app that always says healthy",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక ఊరిలో 100 ఆకుల్లో 80 healthy, 12 leaf_spot, 8 blight. ఒక సోమరి app ఏ ఫోటోకైనా 'healthy' అంటుంది. దాని accuracy ఎంత? అది ఎన్ని blight ఆకులను పట్టుకుంటుంది? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "y = np.array([0] * 80 + [1] * 12 + [2] * 8)",
+    "pred = np.zeros(100, dtype=int)            # always healthy",
+    "print(\"accuracy:\", round(100 * float((pred == y).mean()), 1), \"percent\")",
+    "print(\"blight caught:\", int(((pred == 2) & (y == 2)).sum()), \"of\", int((y == 2).sum()))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "accuracy: 80.0 percent",
+    "blight caught: 0 of 8"
+   ],
+   "guess": {
+    "question": "What accuracy does the always-healthy app get, and how many blight leaves does it catch?",
+    "options": [
+     "0 percent, it is always wrong",
+     "80 percent, and it catches 0 of 8 blight leaves",
+     "100 percent on healthy leaves, so 100 percent",
+     "33 percent, one class of three"
+    ],
+    "answer": 1,
+    "explain": "It is right on the 80 healthy leaves, so 80 percent, yet it never catches a sick leaf. That is why the project reports right answers per class, not only one accuracy."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.array([0] * 80 + [1] * 12 + [2] * 8)",
+        "pred = np.zeros(100, dtype=int)            # always healthy",
+        "print(\"accuracy:\", round(100 * float((pred == y).mean()), 1), \"percent\")",
+        "print(\"blight caught:\", int(((pred == 2) & (y == 2)).sum()), \"of\", int((y == 2).sum()))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "y = np.array([0] * 80 + [1] * 12 + [2] * 8)",
+        "pred = np.zeros(100, dtype=int)            # always healthy",
+        "print(\"accuracy:\", round(100 * float((pred == y).mean()), 1), \"percent\")",
+        "print(\"blight caught:\", int(((pred == 2) & (y == 2)).sum()), \"of\", int((y == 2).sum()))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "accuracy: 80.0 percent",
+        "blight caught: 0 of 8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: scaling new leaves with their own numbers",
+   "text": "చాలామంది చేసే తప్పు: కొత్త ఆకుల batch ను దాని సొంత mean, std తో scale చేయడం. లైన్ వారీగా: blight లో మూడు blight ఆకులు. right = training mu, sd తో: green_mean z విలువలు [-1.22 -1.22 -1.46], అంటే 'పచ్చదనం చాలా తక్కువ', blight గుర్తు స్పష్టం. Arjun చేసిన wrong = batch సొంత సంఖ్యలతో: [ 0.71  0.71 -1.41], మొదటి రెండు ఆకులు ఇప్పుడు 'సగటు కంటే పచ్చగా' కనిపిస్తాయి, blight గుర్తు మాయమైంది. ఒకే ఆకు వస్తే దాని std 0, సున్నాతో భాగింపు కూడా. సరిదిద్దడం: training నుంచి వచ్చిన mu, sd ను బరువులతో దాచి, ప్రతి కొత్త ఫోటోకు అవే వాడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Xtr = np.array([",
+    "    [182, 0.04, 0, 0.6, 0], [178, 0.09, 0, 0.6, 0], [95, 0.22, 7, 8.2, 0],",
+    "    [111, 0.36, 4, 7.9, 1], [171, 0.06, 0, 0.6, 0], [136, 0.1, 22, 1.8, 0],",
+    "    [173, 0.06, 1, 0.6, 0], [178, 0.07, 0, 0.1, 0], [161, 0.14, 6, 2.4, 0],",
+    "    [164, 0.18, 10, 2.8, 0], [122, 0.11, 15, 2.8, 0], [80, 0.32, 6, 6.8, 1]])",
+    "ytr = np.array([0, 0, 2, 2, 0, 1, 0, 0, 1, 1, 1, 2])",
+    "blight = np.array([[104, 0.41, 5, 7.8, 0], [104, 0.28, 7, 6.5, 0], [96, 0.22, 8, 6.5, 0]])",
+    "mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)",
+    "right = (blight[:, 0] - mu[0]) / sd[0]",
+    "wrong = (blight[:, 0] - blight[:, 0].mean()) / blight[:, 0].std()",
+    "print(\"green z, training numbers:\", np.round(right, 2))",
+    "print(\"green z, batch's own numbers:\", np.round(wrong, 2))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "green z, training numbers: [-1.22 -1.22 -1.46]",
+    "green z, batch's own numbers: [ 0.71  0.71 -1.41]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Xtr = np.array([",
+        "    [182, 0.04, 0, 0.6, 0], [178, 0.09, 0, 0.6, 0], [95, 0.22, 7, 8.2, 0],",
+        "    [111, 0.36, 4, 7.9, 1], [171, 0.06, 0, 0.6, 0], [136, 0.1, 22, 1.8, 0],",
+        "    [173, 0.06, 1, 0.6, 0], [178, 0.07, 0, 0.1, 0], [161, 0.14, 6, 2.4, 0],",
+        "    [164, 0.18, 10, 2.8, 0], [122, 0.11, 15, 2.8, 0], [80, 0.32, 6, 6.8, 1]])",
+        "ytr = np.array([0, 0, 2, 2, 0, 1, 0, 0, 1, 1, 1, 2])",
+        "blight = np.array([[104, 0.41, 5, 7.8, 0], [104, 0.28, 7, 6.5, 0], [96, 0.22, 8, 6.5, 0]])",
+        "mu, sd = Xtr.mean(axis=0), Xtr.std(axis=0)",
+        "right = (blight[:, 0] - mu[0]) / sd[0]",
+        "wrong = (blight[:, 0] - blight[:, 0].mean()) / blight[:, 0].std()",
+        "print(\"green z, training numbers:\", np.round(right, 2))",
+        "print(\"green z, batch's own numbers:\", np.round(wrong, 2))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "green z, training numbers: [-1.22 -1.22 -1.46]",
+        "green z, batch's own numbers: [ 0.71  0.71 -1.41]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The crop disease app, end to end",
+   "text": "ఇదే పంట వ్యాధి app project: ఆకు కొలతలు, training సంఖ్యలతో scale, ఒక network, softmax, ఒక స్పష్టమైన జవాబు, చివరగా స్థానిక వ్యవసాయ కార్యాలయం వరుస. లైన్ వారీగా: sizes [5, 16, 3] ఉన్న network కు బరువుల లెక్క 5 x 16 + 16 + 16 x 3 + 3. PyTorch భాగం అదే network: nn.Sequential, model.eval(), torch.no_grad(), softmax, మరియు state_dict తో పాటు mu, sd కూడా దాచడం. కింది lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes = [5, 16, 3]",
+    "count = sum(a * b + b for a, b in zip(sizes[:-1], sizes[1:]))",
+    "print(\"weights in the 5-16-3 network:\", count)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import io",
+    "# import torch",
+    "# from torch import nn",
+    "# torch.manual_seed(0)",
+    "# model = nn.Sequential(nn.Linear(5, 16), nn.ReLU(), nn.Linear(16, 3))",
+    "# print(sum(p.numel() for p in model.parameters()))   # 147",
+    "# x = torch.tensor([[-1.2, 1.9, -0.3, 1.6, -0.5]])     # one scaled leaf",
+    "# model.eval()",
+    "# with torch.no_grad():",
+    "#     p = torch.softmax(model(x), dim=1)",
+    "# print(tuple(p.shape), round(float(p.sum()), 4))   # (1, 3) 1.0",
+    "# buf = io.BytesIO()",
+    "# torch.save({\"model\": model.state_dict(), \"mu\": [140.5, 0.14], \"sd\": [33.9, 0.1]}, buf)",
+    "# print(\"saved\", buf.tell() > 0)   # saved True"
+   ],
+   "newLine": 3,
+   "answer": [
+    "weights in the 5-16-3 network: 147"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes = [5, 16, 3]",
+        "count = sum(a * b + b for a, b in zip(sizes[:-1], sizes[1:]))",
+        "print(\"weights in the 5-16-3 network:\", count)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import io",
+        "# import torch",
+        "# from torch import nn",
+        "# torch.manual_seed(0)",
+        "# model = nn.Sequential(nn.Linear(5, 16), nn.ReLU(), nn.Linear(16, 3))",
+        "# print(sum(p.numel() for p in model.parameters()))   # 147",
+        "# x = torch.tensor([[-1.2, 1.9, -0.3, 1.6, -0.5]])     # one scaled leaf",
+        "# model.eval()",
+        "# with torch.no_grad():",
+        "#     p = torch.softmax(model(x), dim=1)",
+        "# print(tuple(p.shape), round(float(p.sum()), 4))   # (1, 3) 1.0",
+        "# buf = io.BytesIO()",
+        "# torch.save({\"model\": model.state_dict(), \"mu\": [140.5, 0.14], \"sd\": [33.9, 0.1]}, buf)",
+        "# print(\"saved\", buf.tell() > 0)   # saved True"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights in the 5-16-3 network: 147"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The app: 5 leaf numbers in; healthy, leaf_spot or blight out, with how sure it is.",
+  "Scale with the training leaves' mean and std (a std of 0 becomes 1), and keep them with the weights for new photos.",
+  "Report right answers per class: an always-healthy app can score high and still miss every blight leaf.",
+  "Below a confidence threshold the app says it is not sure and asks for a clearer photo.",
+  "The app never names a treatment: for a real diagnosis and treatment, the farmer takes the leaf to the local agriculture office."
+ ],
+ "recap": [
+  "A project joins earlier lessons: scaling, softmax, training, per-class checks, an answer for a person.",
+  "Keep the training mean and std with the model, and test on leaves the model never saw.",
+  "The model only sorts photos for learning; the local agriculture office gives the real diagnosis and treatment."
+ ]
+}

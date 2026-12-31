@@ -1,0 +1,567 @@
+{
+ "id": "dl-14-3",
+ "course": "dl",
+ "chapter": 14,
+ "n": 3,
+ "title": "Fine-tuning for Telugu reviews",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student fine-tunes a classification head on a small labelled set in numpy, measures before and after on separate test reviews, compares with a letter-piece baseline, and reports the result honestly.",
+ "words": [
+  {
+   "te": "మళ్లీ కొంచెం నేర్పడం",
+   "en": "fine-tuning",
+   "meaning": "Training a pretrained model a little more, with a small learning rate, on a small labelled set for our own task."
+  },
+  {
+   "te": "వర్గీకరణ తల",
+   "en": "classification head",
+   "meaning": "The new last layer on top of a pretrained body that turns its sentence vector into one logit per label; it starts random."
+  },
+  {
+   "te": "బహుభాషా మోడల్",
+   "en": "multilingual model",
+   "meaning": "A pretrained model that learned from text in many languages, Telugu included."
+  },
+  {
+   "te": "సాధారణ పోలిక మోడల్",
+   "en": "baseline",
+   "meaning": "A simple method (like counting letter pieces) to compare against, so we know if the big model adds anything."
+  },
+  {
+   "te": "పరీక్ష reviews",
+   "en": "test set",
+   "meaning": "Labelled reviews kept apart and never trained on, used only to measure the model."
+  },
+  {
+   "te": "అక్షర ముక్కలు",
+   "en": "letter pieces",
+   "meaning": "Runs of 3 letters inside each word (12.1): బాగుంది and బాగా share the piece బాగ."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "result",
+   "title": "The plan: 40 reviews to learn from, 12 to test",
+   "text": "ముందే నేర్చిన మోడల్ (pretrained model) ను మన చిన్న పనికి మళ్లీ కొంచెం నేర్పడమే fine-tuning. వీడియోలో 40 labelled తెలుగు, English reviews తో నేర్పి, వేరే 12 reviews మీద పరీక్షించారు. వీడియో ఫలితాలు: fine-tuning ముందు 12 లో 6 సరైనవి, తర్వాత 12 లో 12. కానీ సాధారణ అక్షర ముక్కల లెక్క (letter-piece counting) కూడా 12 లో 12 తెచ్చింది. లైన్ వారీగా: 100 / 12 అంటే ఒక్క test review విలువ 8.3 points: ఒక్క తప్పు 100 ను 91.7 చేస్తుంది. తెలుగు reviews వచ్చే ఒక చిన్న దుకాణం, ఒక జిల్లా helpline ఇలాగే కొద్ది labelled data తో మొదలుపెడతాయి.",
+   "program": true,
+   "prompt": [
+    "train_n, test_n = 40, 12",
+    "print(\"one test review is worth\", round(100 / test_n, 1), \"points\")",
+    "video = {\"before fine-tuning\": 6, \"after fine-tuning\": 12, \"letter-piece counting\": 12}",
+    "for name, right in video.items():",
+    "    print(f\"{name}: {right} of {test_n} = {100 * right / test_n:.0f} percent\")",
+    "print(\"one mistake would give\", round(100 * 11 / test_n, 1), \"percent\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "one test review is worth 8.3 points",
+    "before fine-tuning: 6 of 12 = 50 percent",
+    "after fine-tuning: 12 of 12 = 100 percent",
+    "letter-piece counting: 12 of 12 = 100 percent",
+    "one mistake would give 91.7 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "train_n, test_n = 40, 12",
+        "print(\"one test review is worth\", round(100 / test_n, 1), \"points\")",
+        "video = {\"before fine-tuning\": 6, \"after fine-tuning\": 12, \"letter-piece counting\": 12}",
+        "for name, right in video.items():",
+        "    print(f\"{name}: {right} of {test_n} = {100 * right / test_n:.0f} percent\")",
+        "print(\"one mistake would give\", round(100 * 11 / test_n, 1), \"percent\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one test review is worth 8.3 points",
+        "before fine-tuning: 6 of 12 = 50 percent",
+        "after fine-tuning: 12 of 12 = 100 percent",
+        "letter-piece counting: 12 of 12 = 100 percent",
+        "one mistake would give 91.7 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Before fine-tuning: the new head is a coin toss",
+   "text": "ముందే నేర్చిన BERT ప్రతి వాక్యానికి ఒక వెక్టర్ ఇస్తుంది; దాని పైన మన రెండు labels కోసం ఒక కొత్త వర్గీకరణ తల (classification head) పెడతాం. ఆ తల బరువులు యాదృచ్ఛికం (random), అందుకే నేర్పక ముందు అది నాణెం ఎగరేసినట్టే: వీడియోలో 12 లో 6. లైన్ వారీగా: ఇది ఒక ఉదాహరణ. H లో 52 reviews కు d = 4 సంఖ్యల వెక్టర్లు (made up), y వాటి labels; మొదటి 40 నేర్చుకోవడానికి, చివరి 12 పరీక్షకు. W చిన్న random బరువులు, shape (4, 2). H @ W + b రెండు logits, argmax label. ఇక్కడ 12 లో 6 సరైనవి: దాదాపు సగం, అదృష్టం మీద ఆధారపడినది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(5)",
+    "# an example: sentence vectors (d = 4) for 52 reviews from a pretrained body, and made-up labels",
+    "H = rng.normal(0, 1, (52, 4))",
+    "y = (H[:, 0] + 0.5 * H[:, 1] > 0).astype(int)      # 1 = positive",
+    "H_train, y_train, H_test, y_test = H[:40], y[:40], H[40:], y[40:]",
+    "W = rng.normal(0, 0.02, (4, 2))                    # the new head: small random weights",
+    "b = np.zeros(2)",
+    "pred = (H_test @ W + b).argmax(axis=1)",
+    "print(\"before: right\", int((pred == y_test).sum()), \"of\", len(y_test))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "before: right 6 of 12"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(5)",
+        "# an example: sentence vectors (d = 4) for 52 reviews from a pretrained body, and made-up labels",
+        "H = rng.normal(0, 1, (52, 4))",
+        "y = (H[:, 0] + 0.5 * H[:, 1] > 0).astype(int)      # 1 = positive",
+        "H_train, y_train, H_test, y_test = H[:40], y[:40], H[40:], y[40:]",
+        "W = rng.normal(0, 0.02, (4, 2))                    # the new head: small random weights",
+        "b = np.zeros(2)",
+        "pred = (H_test @ W + b).argmax(axis=1)",
+        "print(\"before: right\", int((pred == y_test).sum()), \"of\", len(y_test))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before: right 6 of 12"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Fine-tuning: small steps on our own labels",
+   "text": "మళ్లీ నేర్పడం (fine-tuning) అంటే అదే శిక్షణ loop (5.4): forward, cross-entropy loss, gradient, చిన్న అడుగు. లైన్ వారీగా: ముందు step లోని అదే H, W. softmax తో P, Y one-hot. dZ = (P - Y) / n (4.2). H_train.T @ dZ బరువుల gradient. lr = 0.5 తో 200 epochs. నష్టం (loss) తగ్గుతుంది, test సరైనవి పెరుగుతాయి: 12 లో 12. ఇక్కడ తల మాత్రమే నేర్చుకుంటుంది (10.2 లాగా). నిజమైన fine-tuning లో BERT బరువులు కూడా చాలా చిన్న learning rate (వీడియోలో 3e-5) తో కొంచెం కదులుతాయి, ఎందుకంటే పెద్ద అడుగులు ముందే నేర్చినది చెరిపేస్తాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(5)",
+    "H = rng.normal(0, 1, (52, 4))",
+    "y = (H[:, 0] + 0.5 * H[:, 1] > 0).astype(int)",
+    "H_train, y_train, H_test, y_test = H[:40], y[:40], H[40:], y[40:]",
+    "W = rng.normal(0, 0.02, (4, 2))",
+    "b = np.zeros(2)",
+    "Y = np.eye(2)[y_train]",
+    "for epoch in range(201):",
+    "    Z = H_train @ W + b",
+    "    Z = Z - Z.max(axis=1, keepdims=True)",
+    "    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+    "    if epoch % 100 == 0:",
+    "        print(\"epoch\", epoch, \"loss\", round(float(-np.log(P[np.arange(40), y_train]).mean()), 3))",
+    "    dZ = (P - Y) / 40",
+    "    W -= 0.5 * H_train.T @ dZ",
+    "    b -= 0.5 * dZ.sum(axis=0)",
+    "pred = (H_test @ W + b).argmax(axis=1)",
+    "print(\"after: right\", int((pred == y_test).sum()), \"of\", len(y_test))"
+   ],
+   "newLine": 16,
+   "answer": [
+    "epoch 0 loss 0.694",
+    "epoch 100 loss 0.073",
+    "epoch 200 loss 0.052",
+    "after: right 12 of 12"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(5)",
+        "H = rng.normal(0, 1, (52, 4))",
+        "y = (H[:, 0] + 0.5 * H[:, 1] > 0).astype(int)",
+        "H_train, y_train, H_test, y_test = H[:40], y[:40], H[40:], y[40:]",
+        "W = rng.normal(0, 0.02, (4, 2))",
+        "b = np.zeros(2)",
+        "Y = np.eye(2)[y_train]",
+        "for epoch in range(201):",
+        "    Z = H_train @ W + b",
+        "    Z = Z - Z.max(axis=1, keepdims=True)",
+        "    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+        "    if epoch % 100 == 0:",
+        "        print(\"epoch\", epoch, \"loss\", round(float(-np.log(P[np.arange(40), y_train]).mean()), 3))",
+        "    dZ = (P - Y) / 40",
+        "    W -= 0.5 * H_train.T @ dZ",
+        "    b -= 0.5 * dZ.sum(axis=0)",
+        "pred = (H_test @ W + b).argmax(axis=1)",
+        "print(\"after: right\", int((pred == y_test).sum()), \"of\", len(y_test))"
+       ],
+       "cur": 16
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 0 loss 0.694",
+        "epoch 100 loss 0.073",
+        "epoch 200 loss 0.052",
+        "after: right 12 of 12"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A simple baseline: counting letter pieces",
+   "text": "పెద్ద మోడల్ ను నమ్మే ముందు ఒక సాధారణ పోలిక మోడల్ (baseline) తో పోల్చాలి. 12.1 లోని అక్షర ముక్కలు (letter pieces): ప్రతి పదంలో వరుసగా 3 అక్షరాలు. లైన్ వారీగా: pieces() ఆ ముక్కలు ఇస్తుంది (3 లేదా తక్కువ అక్షరాల పదం మొత్తం ఒక ముక్క). count ప్రతి label కు ప్రతి ముక్క ఎన్నిసార్లు వచ్చిందో లెక్కిస్తుంది. ఒక review score = దాని ప్రతి ముక్కకు (positive లో దాని వాటా - negative లో దాని వాటా) x 100 మొత్తం. 0 కంటే ఎక్కువైతే positive. బాగుంది, బాగా రెండింటిలో బాగ ముక్క ఉంది, అందుకే తెలుగు పదాల రూపాలు మారినా పనిచేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def pieces(text):",
+    "    out = []",
+    "    for w in text.lower().replace(\",\", \" \").split():",
+    "        out += [w] if len(w) <= 3 else [w[i:i + 3] for i in range(len(w) - 2)]",
+    "    return out",
+    "",
+    "train = [(\"బ్యాటరీ చాలా బాగుంది\", \"positive\"), (\"Very good phone\", \"positive\"),",
+    "         (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", \"negative\"), (\"Bad screen, waste of money\", \"negative\"),",
+    "         (\"చీర రంగు బాగుంది\", \"positive\"), (\"Fan is good and silent\", \"positive\"),",
+    "         (\"ఛార్జర్ బాలేదు\", \"negative\"), (\"Box was damaged, bad\", \"negative\")]",
+    "count = {\"positive\": {}, \"negative\": {}}",
+    "for text, label in train:",
+    "    for p in pieces(text):",
+    "        count[label][p] = count[label].get(p, 0) + 1",
+    "total = {lab: sum(c.values()) for lab, c in count.items()}",
+    "for text in [\"ఫోన్ బాగా పనిచేస్తుంది\", \"The box came damaged\", \"మిక్సర్ బాలేదు\"]:",
+    "    s = sum(100 * count[\"positive\"].get(p, 0) / total[\"positive\"]",
+    "            - 100 * count[\"negative\"].get(p, 0) / total[\"negative\"] for p in pieces(text))",
+    "    print(f\"{s:.2f}\", \"positive\" if s > 0 else \"negative\", \"-\", text)"
+   ],
+   "newLine": 15,
+   "answer": [
+    "14.58 positive - ఫోన్ బాగా పనిచేస్తుంది",
+    "-12.50 negative - The box came damaged",
+    "-16.67 negative - మిక్సర్ బాలేదు"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def pieces(text):",
+        "    out = []",
+        "    for w in text.lower().replace(\",\", \" \").split():",
+        "        out += [w] if len(w) <= 3 else [w[i:i + 3] for i in range(len(w) - 2)]",
+        "    return out",
+        "",
+        "train = [(\"బ్యాటరీ చాలా బాగుంది\", \"positive\"), (\"Very good phone\", \"positive\"),",
+        "         (\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\", \"negative\"), (\"Bad screen, waste of money\", \"negative\"),",
+        "         (\"చీర రంగు బాగుంది\", \"positive\"), (\"Fan is good and silent\", \"positive\"),",
+        "         (\"ఛార్జర్ బాలేదు\", \"negative\"), (\"Box was damaged, bad\", \"negative\")]",
+        "count = {\"positive\": {}, \"negative\": {}}",
+        "for text, label in train:",
+        "    for p in pieces(text):",
+        "        count[label][p] = count[label].get(p, 0) + 1",
+        "total = {lab: sum(c.values()) for lab, c in count.items()}",
+        "for text in [\"ఫోన్ బాగా పనిచేస్తుంది\", \"The box came damaged\", \"మిక్సర్ బాలేదు\"]:",
+        "    s = sum(100 * count[\"positive\"].get(p, 0) / total[\"positive\"]",
+        "            - 100 * count[\"negative\"].get(p, 0) / total[\"negative\"] for p in pieces(text))",
+        "    print(f\"{s:.2f}\", \"positive\" if s > 0 else \"negative\", \"-\", text)"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "14.58 positive - ఫోన్ బాగా పనిచేస్తుంది",
+        "-12.50 negative - The box came damaged",
+        "-16.67 negative - మిక్సర్ బాలేదు"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Both got 12 of 12: which is better?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. వీడియోలో fine-tuned model 12 లో 12, అక్షర ముక్కల లెక్క కూడా 12 లో 12. రెండూ ఒకే reviews సరిగ్గా చెప్పాయి. ఏది మంచిది? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "test_n = 12",
+    "fine_tuned, counting = 12, 12       # the video's results",
+    "print(\"difference:\", fine_tuned - counting, \"reviews\")",
+    "print(\"one review is worth\", round(100 / test_n, 1), \"points\")",
+    "print(\"verdict: a tie on 12 test reviews\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "difference: 0 reviews",
+    "one review is worth 8.3 points",
+    "verdict: a tie on 12 test reviews"
+   ],
+   "guess": {
+    "question": "On the same 12 test reviews the fine-tuned model and letter-piece counting both get 12 of 12. What can we say?",
+    "options": [
+     "The fine-tuned model is better because it is bigger",
+     "Counting is better because it is simpler",
+     "Both are 100 percent accurate on all reviews",
+     "It is a tie here; 12 reviews are too few to tell them apart"
+    ],
+    "answer": 3,
+    "explain": "Same score on the same 12 reviews is a tie. To tell them apart we need many more test reviews, especially harder ones (sarcasm, mixed Telugu and English, new products)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "test_n = 12",
+        "fine_tuned, counting = 12, 12       # the video's results",
+        "print(\"difference:\", fine_tuned - counting, \"reviews\")",
+        "print(\"one review is worth\", round(100 / test_n, 1), \"points\")",
+        "print(\"verdict: a tie on 12 test reviews\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "test_n = 12",
+        "fine_tuned, counting = 12, 12       # the video's results",
+        "print(\"difference:\", fine_tuned - counting, \"reviews\")",
+        "print(\"one review is worth\", round(100 / test_n, 1), \"points\")",
+        "print(\"verdict: a tie on 12 test reviews\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "difference: 0 reviews",
+        "one review is worth 8.3 points",
+        "verdict: a tie on 12 test reviews"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: \"12 of 12, so 100 percent accurate\"",
+   "text": "చాలామంది చేసే తప్పు: 12 లో 12 చూసి \"మా model 100 percent ఖచ్చితమైనది\" అని చెప్పడం. లైన్ వారీగా: ఒక model నిజంగా ప్రతి review ను p వంతు సరిగ్గా చెబితే, 12 వరుసగా సరైనవి వచ్చే అవకాశం p ** 12. నిజమైన accuracy 90 percent ఉన్న model కూడా 0.28 అవకాశంతో 12 లో 12 తెస్తుంది; 80 percent model కూడా 0.07. అంటే 12 లో 12 నుంచి 100 percent అని చెప్పలేం. సరిదిద్దడం: \"మా 12 test reviews లో 12 సరైనవి\" అని ఖచ్చితంగా చెప్పండి, ఎక్కువ test reviews సేకరించండి, ఒక baseline తో పక్కపక్కనే పోల్చండి.",
+   "program": true,
+   "prompt": [
+    "for p in [0.8, 0.9, 0.95, 0.99]:",
+    "    print(f\"true accuracy {round(100 * p)} percent: chance of 12 of 12 = {p ** 12:.2f}\")"
+   ],
+   "newLine": 1,
+   "answer": [
+    "true accuracy 80 percent: chance of 12 of 12 = 0.07",
+    "true accuracy 90 percent: chance of 12 of 12 = 0.28",
+    "true accuracy 95 percent: chance of 12 of 12 = 0.54",
+    "true accuracy 99 percent: chance of 12 of 12 = 0.89"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "for p in [0.8, 0.9, 0.95, 0.99]:",
+        "    print(f\"true accuracy {round(100 * p)} percent: chance of 12 of 12 = {p ** 12:.2f}\")"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "true accuracy 80 percent: chance of 12 of 12 = 0.07",
+        "true accuracy 90 percent: chance of 12 of 12 = 0.28",
+        "true accuracy 95 percent: chance of 12 of 12 = 0.54",
+        "true accuracy 99 percent: chance of 12 of 12 = 0.89"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Fine-tuning for Telugu reviews",
+   "text": "ఇదే fine-tuning: బహుభాషా model (multilingual model) కు కొత్త తల పెట్టి, 40 labelled reviews తో చిన్న learning rate తో నేర్పడం, వేరే test reviews మీద ముందు, తర్వాత కొలిచి, baseline తో పోల్చడం. వీడియోలో distilbert-base-multilingual-cased ను AdamW (lr 3e-5), batch 8 తో 8 epochs నేర్పారు. 12 లో సరైనవి: ముందు 6, epoch 1 తర్వాత 11, epoch 2 తర్వాత 6, epoch 4, 8 తర్వాత 12. Epoch 2 లో 6 కి పడి మళ్లీ లేచింది: ఇంత చిన్న test set లో సంఖ్యలు ఎగిరి పడతాయి (noisy). అక్షర ముక్కల లెక్క కూడా 12: ఇది టై, 100 percent కాదు. కింది Hugging Face lines చదవడానికి మాత్రమే: Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "report = [(\"before fine-tuning\", 6), (\"after epoch 1\", 11), (\"after epoch 2\", 6), (\"after epoch 4\", 12),",
+    "          (\"after epoch 8\", 12), (\"letter-piece counting\", 12)]",
+    "for name, right in report:",
+    "    print(f\"{name}: {right} of 12 test reviews\")    # the video's results",
+    "print(\"claim: a tie with the simple baseline on 12 reviews; not 100 percent\")",
+    "",
+    "# Hugging Face, to read (try it in Google Colab; the model downloads there):",
+    "# import torch",
+    "# from transformers import AutoTokenizer, AutoModelForSequenceClassification",
+    "# name = \"distilbert-base-multilingual-cased\"     # the video's model",
+    "# tok = AutoTokenizer.from_pretrained(name)",
+    "# model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=2)  # new random head",
+    "# enc = tok(train_texts, padding=True, truncation=True, return_tensors=\"pt\")   # 40 reviews",
+    "# y = torch.tensor(train_labels)                     # 0 negative, 1 positive",
+    "# opt = torch.optim.AdamW(model.parameters(), lr=3e-5)",
+    "# for epoch in range(8):",
+    "#     model.train()",
+    "#     for k in range(0, 40, 8):                      # batches of 8 reviews",
+    "#         out = model(**{n: t[k:k + 8] for n, t in enc.items()}, labels=y[k:k + 8])",
+    "#         opt.zero_grad()",
+    "#         out.loss.backward()                        # out.loss is the cross-entropy",
+    "#         opt.step()",
+    "# model.eval()",
+    "# with torch.no_grad():",
+    "#     pred = model(**tok(test_texts, padding=True, return_tensors=\"pt\")).logits.argmax(dim=-1)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "before fine-tuning: 6 of 12 test reviews",
+    "after epoch 1: 11 of 12 test reviews",
+    "after epoch 2: 6 of 12 test reviews",
+    "after epoch 4: 12 of 12 test reviews",
+    "after epoch 8: 12 of 12 test reviews",
+    "letter-piece counting: 12 of 12 test reviews",
+    "claim: a tie with the simple baseline on 12 reviews; not 100 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "report = [(\"before fine-tuning\", 6), (\"after epoch 1\", 11), (\"after epoch 2\", 6), (\"after epoch 4\", 12),",
+        "          (\"after epoch 8\", 12), (\"letter-piece counting\", 12)]",
+        "for name, right in report:",
+        "    print(f\"{name}: {right} of 12 test reviews\")    # the video's results",
+        "print(\"claim: a tie with the simple baseline on 12 reviews; not 100 percent\")",
+        "",
+        "# Hugging Face, to read (try it in Google Colab; the model downloads there):",
+        "# import torch",
+        "# from transformers import AutoTokenizer, AutoModelForSequenceClassification",
+        "# name = \"distilbert-base-multilingual-cased\"     # the video's model",
+        "# tok = AutoTokenizer.from_pretrained(name)",
+        "# model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=2)  # new random head",
+        "# enc = tok(train_texts, padding=True, truncation=True, return_tensors=\"pt\")   # 40 reviews",
+        "# y = torch.tensor(train_labels)                     # 0 negative, 1 positive",
+        "# opt = torch.optim.AdamW(model.parameters(), lr=3e-5)",
+        "# for epoch in range(8):",
+        "#     model.train()",
+        "#     for k in range(0, 40, 8):                      # batches of 8 reviews",
+        "#         out = model(**{n: t[k:k + 8] for n, t in enc.items()}, labels=y[k:k + 8])",
+        "#         opt.zero_grad()",
+        "#         out.loss.backward()                        # out.loss is the cross-entropy",
+        "#         opt.step()",
+        "# model.eval()",
+        "# with torch.no_grad():",
+        "#     pred = model(**tok(test_texts, padding=True, return_tensors=\"pt\")).logits.argmax(dim=-1)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before fine-tuning: 6 of 12 test reviews",
+        "after epoch 1: 11 of 12 test reviews",
+        "after epoch 2: 6 of 12 test reviews",
+        "after epoch 4: 12 of 12 test reviews",
+        "after epoch 8: 12 of 12 test reviews",
+        "letter-piece counting: 12 of 12 test reviews",
+        "claim: a tie with the simple baseline on 12 reviews; not 100 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Fine-tuning: put a new classification head on a pretrained model and train a little more on our own labelled reviews, with a small learning rate.",
+  "Before fine-tuning the head is random, so it is a coin toss: the video's model got 6 of 12 test reviews right.",
+  "In the video distilbert-base-multilingual-cased was fine-tuned on 40 reviews (AdamW, lr 3e-5, batch 8, 8 epochs): 11, 6, 12 and 12 of 12 after epochs 1, 2, 4 and 8, and letter-piece counting also got 12 of 12: a tie.",
+  "With 12 test reviews one review is worth 8.3 points, so results jump (the video's dip to 6 after epoch 2); a model with 90 percent true accuracy still gets 12 of 12 about 28 times in 100.",
+  "Keep test reviews apart from training, compare with a baseline, and say exactly what was measured: never claim 100 percent accuracy."
+ ],
+ "recap": [
+  "Fine-tuning = a new head + a few epochs of the usual training loop on a small labelled set, measured on reviews it never saw.",
+  "The video: 6 of 12 before, 12 of 12 after, and letter-piece counting also 12 of 12, so on so few reviews it is a tie.",
+  "Report \"12 of 12 on our 12 test reviews\", collect more test reviews, and keep a simple baseline next to the big model."
+ ]
+}

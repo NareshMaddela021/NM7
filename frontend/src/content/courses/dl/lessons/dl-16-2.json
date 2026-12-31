@@ -1,0 +1,694 @@
+{
+ "id": "dl-16-2",
+ "course": "dl",
+ "chapter": 16,
+ "n": 2,
+ "title": "A prediction API",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes a prediction function that reads a JSON request, checks every field, runs the forward pass and returns a JSON-like dict with a status, and reads the same API in FastAPI.",
+ "words": [
+  {
+   "te": "అభ్యర్థన",
+   "en": "request",
+   "meaning": "What an app sends to the model's server: here a JSON text with the input fields, like a flat's area, bedrooms and age."
+  },
+  {
+   "te": "జవాబు",
+   "en": "response",
+   "meaning": "What the server sends back: a JSON text with the prediction, or an error message that says what was wrong."
+  },
+  {
+   "te": "ఇన్‌పుట్ తనిఖీ",
+   "en": "input validation",
+   "meaning": "Checking every request before the model sees it: each field present, a number, inside its allowed range."
+  },
+  {
+   "te": "స్థితి కోడ్",
+   "en": "status code",
+   "meaning": "A number with every response: 200 means it worked, 400 (or FastAPI's 422) means the request was wrong, 500 means the server failed."
+  },
+  {
+   "te": "జేసన్",
+   "en": "JSON",
+   "meaning": "A text format for dicts and lists that every language reads: json.loads turns the text into a dict, json.dumps turns a dict into text."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "An app asks, the model answers",
+   "text": "ఒక app మన model ను నేరుగా నడపదు: అది ఒక అభ్యర్థన (request) పంపుతుంది, model ఉన్న server ఒక జవాబు (response) తిరిగి పంపుతుంది. ఈ మాటల ఒప్పందమే API. రెండూ JSON text లో ఉంటాయి. ఉదాహరణకు ఒక flats app Asha flat వివరాలు పంపి ధర అడుగుతుంది. లైన్ వారీగా: request ఒక text string; json.loads దాన్ని Python dict గా మారుస్తుంది; data[\"area_sqft\"] తో ఒక field చదువుతాం; జవాబు కూడా dict, json.dumps దాన్ని తిరిగి text గా చేస్తుంది. ఇక్కడి ధర 73.34 ను step 3 లోని model లెక్కిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "request = '{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}'   # text from the app",
+    "data = json.loads(request)              # text into a dict",
+    "print(type(data).__name__, data[\"area_sqft\"], data[\"bedrooms\"], data[\"age_years\"])",
+    "response = {\"price_lakh\": 73.34}       # the model's answer (step 3 works it out)",
+    "text = json.dumps(response)             # a dict back into text",
+    "print(text)",
+    "print(type(text).__name__)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "dict 1200 2 10",
+    "{\"price_lakh\": 73.34}",
+    "str"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "request = '{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}'   # text from the app",
+        "data = json.loads(request)              # text into a dict",
+        "print(type(data).__name__, data[\"area_sqft\"], data[\"bedrooms\"], data[\"age_years\"])",
+        "response = {\"price_lakh\": 73.34}       # the model's answer (step 3 works it out)",
+        "text = json.dumps(response)             # a dict back into text",
+        "print(text)",
+        "print(type(text).__name__)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dict 1200 2 10",
+        "{\"price_lakh\": 73.34}",
+        "str"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Check the input first",
+   "text": "Model కు పంపే ముందు ప్రతి request ను తనిఖీ చేయాలి: ఇదే ఇన్‌పుట్ తనిఖీ (input validation). Field లేకపోవచ్చు, number బదులు text రావచ్చు, 1200 బదులు 12000 అని typo ఉండవచ్చు. లైన్ వారీగా: LIMITS ప్రతి field కు అనుమతించిన పరిధి; check() ప్రతి field కు మూడు ప్రశ్నలు అడుగుతుంది: ఉందా? number యేనా? పరిధిలో ఉందా? Python లో True కూడా int లాగా పనిచేస్తుంది, అందుకే bool ను విడిగా తిరస్కరిస్తాం. ఏ సమస్యా లేకపోతే None. నాలుగు requests కు నాలుగు జవాబులు క్రింద ఉన్నాయి.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "",
+    "LIMITS = {\"area_sqft\": (200, 10000), \"bedrooms\": (1, 6), \"age_years\": (0, 100)}",
+    "",
+    "def check(data):",
+    "    for name, (lo, hi) in LIMITS.items():",
+    "        if name not in data:",
+    "            return f\"{name} is missing\"",
+    "        v = data[name]",
+    "        if isinstance(v, bool) or not isinstance(v, (int, float)):",
+    "            return f\"{name} must be a number\"",
+    "        if not lo <= v <= hi:",
+    "            return f\"{name} must be from {lo} to {hi}\"",
+    "    return None",
+    "",
+    "for text in ['{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}',",
+    "             '{\"area_sqft\": 1200, \"bedrooms\": 2}',",
+    "             '{\"area_sqft\": \"1200\", \"bedrooms\": 2, \"age_years\": 10}',",
+    "             '{\"area_sqft\": 12000, \"bedrooms\": 2, \"age_years\": 10}']:",
+    "    print(check(json.loads(text)))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "None",
+    "age_years is missing",
+    "area_sqft must be a number",
+    "area_sqft must be from 200 to 10000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "",
+        "LIMITS = {\"area_sqft\": (200, 10000), \"bedrooms\": (1, 6), \"age_years\": (0, 100)}",
+        "",
+        "def check(data):",
+        "    for name, (lo, hi) in LIMITS.items():",
+        "        if name not in data:",
+        "            return f\"{name} is missing\"",
+        "        v = data[name]",
+        "        if isinstance(v, bool) or not isinstance(v, (int, float)):",
+        "            return f\"{name} must be a number\"",
+        "        if not lo <= v <= hi:",
+        "            return f\"{name} must be from {lo} to {hi}\"",
+        "    return None",
+        "",
+        "for text in ['{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}',",
+        "             '{\"area_sqft\": 1200, \"bedrooms\": 2}',",
+        "             '{\"area_sqft\": \"1200\", \"bedrooms\": 2, \"age_years\": 10}',",
+        "             '{\"area_sqft\": 12000, \"bedrooms\": 2, \"age_years\": 10}']:",
+        "    print(check(json.loads(text)))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "None",
+        "age_years is missing",
+        "area_sqft must be a number",
+        "area_sqft must be from 200 to 10000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The forward pass in one function",
+   "text": "Model యొక్క forward pass ఒక function లో ఉంటుంది; server మొదలైనప్పుడు weights ఒక్కసారి load అవుతాయి, ప్రతి request కు కాదు. ఇక్కడి weights course లోని flats మీద 6.2 లాగా నేర్చిన ఒక చిన్న 3-4-1 network వి (round చేశాం). లైన్ వారీగా: MEAN, STD training లోని scaling numbers (6.3 లో వీటిని weights తో పాటు దాచాం); price() scale చేసి, hidden layer, ReLU, చివరి layer, target scaling ను తిరిగి చేస్తుంది. 1200 sqft, 2 bedrooms, 10 ఏళ్ళ flat కు 73.34 లక్షలు. PyTorch లోనూ అదే జవాబు: క్రింది comments ను Google Colab లో ప్రయత్నించండి (nn.Linear weight (out, in), అందుకే W1.T).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "MEAN, STD = np.array([1428.0, 3.0, 11.0]), np.array([367.3, 0.8, 7.5])",
+    "Y_MEAN, Y_STD = 86.7, 23.2",
+    "W1 = np.array([[-0.67, 0.23, 0.75, -0.08], [-0.07, 0.11, 0.73, 0.79], [0.18, -1.03, -0.42, -0.15]])",
+    "b1 = np.array([0.76, 0.25, -0.64, -0.2])",
+    "w2, b2 = np.array([-1.35, -0.21, 0.65, -0.48]), 1.12",
+    "",
+    "def price(x):",
+    "    z = (x - MEAN) / STD                          # scale as in training (6.2)",
+    "    h = np.maximum(0, z @ W1 + b1)",
+    "    return float((h @ w2 + b2) * Y_STD + Y_MEAN)  # undo the target scaling",
+    "",
+    "print(\"price_lakh:\", round(price(np.array([1200.0, 2.0, 10.0])), 2))",
+    "print(\"price_lakh:\", round(price(np.array([1800.0, 3.0, 2.0])), 2))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# model = nn.Sequential(nn.Linear(3, 4), nn.ReLU(), nn.Linear(4, 1))",
+    "# W1 = torch.tensor([[-0.67, 0.23, 0.75, -0.08], [-0.07, 0.11, 0.73, 0.79], [0.18, -1.03, -0.42, -0.15]])",
+    "# with torch.no_grad():",
+    "#     model[0].weight.copy_(W1.T)                    # nn.Linear keeps (out, in)",
+    "#     model[0].bias.copy_(torch.tensor([0.76, 0.25, -0.64, -0.2]))",
+    "#     model[2].weight.copy_(torch.tensor([[-1.35, -0.21, 0.65, -0.48]]))",
+    "#     model[2].bias.fill_(1.12)",
+    "# model.eval()",
+    "# z = (torch.tensor([[1200., 2., 10.]]) - torch.tensor([1428., 3., 11.])) / torch.tensor([367.3, 0.8, 7.5])",
+    "# with torch.no_grad():",
+    "#     y = model(z)",
+    "# print(round(y.item() * 23.2 + 86.7, 2))          # 73.34"
+   ],
+   "newLine": 9,
+   "answer": [
+    "price_lakh: 73.34",
+    "price_lakh: 113.71"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "MEAN, STD = np.array([1428.0, 3.0, 11.0]), np.array([367.3, 0.8, 7.5])",
+        "Y_MEAN, Y_STD = 86.7, 23.2",
+        "W1 = np.array([[-0.67, 0.23, 0.75, -0.08], [-0.07, 0.11, 0.73, 0.79], [0.18, -1.03, -0.42, -0.15]])",
+        "b1 = np.array([0.76, 0.25, -0.64, -0.2])",
+        "w2, b2 = np.array([-1.35, -0.21, 0.65, -0.48]), 1.12",
+        "",
+        "def price(x):",
+        "    z = (x - MEAN) / STD                          # scale as in training (6.2)",
+        "    h = np.maximum(0, z @ W1 + b1)",
+        "    return float((h @ w2 + b2) * Y_STD + Y_MEAN)  # undo the target scaling",
+        "",
+        "print(\"price_lakh:\", round(price(np.array([1200.0, 2.0, 10.0])), 2))",
+        "print(\"price_lakh:\", round(price(np.array([1800.0, 3.0, 2.0])), 2))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# model = nn.Sequential(nn.Linear(3, 4), nn.ReLU(), nn.Linear(4, 1))",
+        "# W1 = torch.tensor([[-0.67, 0.23, 0.75, -0.08], [-0.07, 0.11, 0.73, 0.79], [0.18, -1.03, -0.42, -0.15]])",
+        "# with torch.no_grad():",
+        "#     model[0].weight.copy_(W1.T)                    # nn.Linear keeps (out, in)",
+        "#     model[0].bias.copy_(torch.tensor([0.76, 0.25, -0.64, -0.2]))",
+        "#     model[2].weight.copy_(torch.tensor([[-1.35, -0.21, 0.65, -0.48]]))",
+        "#     model[2].bias.fill_(1.12)",
+        "# model.eval()",
+        "# z = (torch.tensor([[1200., 2., 10.]]) - torch.tensor([1428., 3., 11.])) / torch.tensor([367.3, 0.8, 7.5])",
+        "# with torch.no_grad():",
+        "#     y = model(z)",
+        "# print(round(y.item() * 23.2 + 86.7, 2))          # 73.34"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "price_lakh: 73.34",
+        "price_lakh: 113.71"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Request in, response out, with a status code",
+   "text": "ఇప్పుడు అన్నీ కలిపి ఒక handle() function: text లోపలికి, ఒక స్థితి కోడ్ (status code), ఒక dict బయటికి. 200 అంటే సరే, 400 అంటే తప్పు request. Code చిన్నగా ఉండాలని ఇక్కడ price ఒక ఉదాహరణ linear model (an example), check() step 2 లోనిదే (పేర్లు మాత్రమే చూసే చిన్న రూపం). లైన్ వారీగా: json.loads విఫలమైతే JSONDecodeError, మనం 400 \"not valid JSON\" ఇస్తాం; check() ఏదైనా సమస్య చెబితే 400 తో ఆ message; లేకపోతే 200 తో price_lakh, 2 decimals కు round. Server ఎప్పుడూ crash కాకూడదు: ప్రతి తప్పుకూ ఒక స్పష్టమైన జవాబు.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import numpy as np",
+    "",
+    "NAMES = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "",
+    "def check(data):",
+    "    missing = [n for n in NAMES if n not in data]",
+    "    return f\"{missing[0]} is missing\" if missing else None",
+    "",
+    "def price(x):                                    # an example linear model",
+    "    return float(x @ np.array([0.06, 2.5, -0.6]) + 6.0)",
+    "",
+    "def handle(text):",
+    "    try:",
+    "        data = json.loads(text)",
+    "    except json.JSONDecodeError:",
+    "        return 400, {\"error\": \"not valid JSON\"}",
+    "    problem = check(data)",
+    "    if problem:",
+    "        return 400, {\"error\": problem}",
+    "    x = np.array([data[n] for n in NAMES], dtype=float)",
+    "    return 200, {\"price_lakh\": round(price(x), 2)}",
+    "",
+    "for text in ['{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}', '{\"area_sqft\": 1200', '{\"bedrooms\": 2}']:",
+    "    status, body = handle(text)",
+    "    print(status, json.dumps(body))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "200 {\"price_lakh\": 77.0}",
+    "400 {\"error\": \"not valid JSON\"}",
+    "400 {\"error\": \"area_sqft is missing\"}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import numpy as np",
+        "",
+        "NAMES = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "",
+        "def check(data):",
+        "    missing = [n for n in NAMES if n not in data]",
+        "    return f\"{missing[0]} is missing\" if missing else None",
+        "",
+        "def price(x):                                    # an example linear model",
+        "    return float(x @ np.array([0.06, 2.5, -0.6]) + 6.0)",
+        "",
+        "def handle(text):",
+        "    try:",
+        "        data = json.loads(text)",
+        "    except json.JSONDecodeError:",
+        "        return 400, {\"error\": \"not valid JSON\"}",
+        "    problem = check(data)",
+        "    if problem:",
+        "        return 400, {\"error\": problem}",
+        "    x = np.array([data[n] for n in NAMES], dtype=float)",
+        "    return 200, {\"price_lakh\": round(price(x), 2)}",
+        "",
+        "for text in ['{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}', '{\"area_sqft\": 1200', '{\"bedrooms\": 2}']:",
+        "    status, body = handle(text)",
+        "    print(status, json.dumps(body))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "200 {\"price_lakh\": 77.0}",
+        "400 {\"error\": \"not valid JSON\"}",
+        "400 {\"error\": \"area_sqft is missing\"}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Three flats, one of them wrong",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక app ఒకే request లో మూడు flats పంపింది; రెండో flat లో age_years లేదు. handle_batch() ప్రతి flat ను విడిగా తనిఖీ చేస్తుంది. Code చదివి, జవాబు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import numpy as np",
+    "",
+    "NAMES = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+    "",
+    "def handle_batch(flats):",
+    "    out = {\"predictions\": [], \"errors\": []}",
+    "    for i, f in enumerate(flats):",
+    "        missing = [n for n in NAMES if n not in f]",
+    "        if missing:",
+    "            out[\"errors\"].append({\"index\": i, \"error\": f\"{missing[0]} is missing\"})",
+    "            continue",
+    "        x = np.array([f[n] for n in NAMES], dtype=float)",
+    "        p = float(x @ np.array([0.06, 2.5, -0.6]) + 6.0)     # the example model",
+    "        out[\"predictions\"].append({\"index\": i, \"price_lakh\": round(p, 2)})",
+    "    return out",
+    "",
+    "flats = [{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10},",
+    "         {\"area_sqft\": 900, \"bedrooms\": 2},",
+    "         {\"area_sqft\": 1600, \"bedrooms\": 3, \"age_years\": 4}]",
+    "body = handle_batch(flats)",
+    "print(len(body[\"predictions\"]), \"prices,\", len(body[\"errors\"]), \"error\")",
+    "print(json.dumps(body[\"errors\"]))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "2 prices, 1 error",
+    "[{\"index\": 1, \"error\": \"age_years is missing\"}]"
+   ],
+   "guess": {
+    "question": "What comes back for the three flats?",
+    "options": [
+     "One error for the whole request, no prices",
+     "Three prices, with age 0 for the second flat",
+     "Two prices and one error for index 1",
+     "The server crashes with a KeyError"
+    ],
+    "answer": 2,
+    "explain": "handle_batch checks each flat on its own: flats 0 and 2 get prices, flat 1 gets an error naming age_years and its index, so the app knows which one to fix. Nothing crashes and no value is made up."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import numpy as np",
+        "",
+        "NAMES = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "",
+        "def handle_batch(flats):",
+        "    out = {\"predictions\": [], \"errors\": []}",
+        "    for i, f in enumerate(flats):",
+        "        missing = [n for n in NAMES if n not in f]",
+        "        if missing:",
+        "            out[\"errors\"].append({\"index\": i, \"error\": f\"{missing[0]} is missing\"})",
+        "            continue",
+        "        x = np.array([f[n] for n in NAMES], dtype=float)",
+        "        p = float(x @ np.array([0.06, 2.5, -0.6]) + 6.0)     # the example model",
+        "        out[\"predictions\"].append({\"index\": i, \"price_lakh\": round(p, 2)})",
+        "    return out",
+        "",
+        "flats = [{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10},",
+        "         {\"area_sqft\": 900, \"bedrooms\": 2},",
+        "         {\"area_sqft\": 1600, \"bedrooms\": 3, \"age_years\": 4}]",
+        "body = handle_batch(flats)",
+        "print(len(body[\"predictions\"]), \"prices,\", len(body[\"errors\"]), \"error\")",
+        "print(json.dumps(body[\"errors\"]))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import numpy as np",
+        "",
+        "NAMES = [\"area_sqft\", \"bedrooms\", \"age_years\"]",
+        "",
+        "def handle_batch(flats):",
+        "    out = {\"predictions\": [], \"errors\": []}",
+        "    for i, f in enumerate(flats):",
+        "        missing = [n for n in NAMES if n not in f]",
+        "        if missing:",
+        "            out[\"errors\"].append({\"index\": i, \"error\": f\"{missing[0]} is missing\"})",
+        "            continue",
+        "        x = np.array([f[n] for n in NAMES], dtype=float)",
+        "        p = float(x @ np.array([0.06, 2.5, -0.6]) + 6.0)     # the example model",
+        "        out[\"predictions\"].append({\"index\": i, \"price_lakh\": round(p, 2)})",
+        "    return out",
+        "",
+        "flats = [{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10},",
+        "         {\"area_sqft\": 900, \"bedrooms\": 2},",
+        "         {\"area_sqft\": 1600, \"bedrooms\": 3, \"age_years\": 4}]",
+        "body = handle_batch(flats)",
+        "print(len(body[\"predictions\"]), \"prices,\", len(body[\"errors\"]), \"error\")",
+        "print(json.dumps(body[\"errors\"]))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 prices, 1 error",
+        "[{\"index\": 1, \"error\": \"age_years is missing\"}]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: trusting the input",
+   "text": "చాలామంది చేసే తప్పు: request ను తనిఖీ చేయకుండా నేరుగా model కు ఇవ్వడం. Kiran యొక్క predict_unchecked() కు రెండు సమస్యలు. 1200 బదులు 12000 అని typo చేస్తే అది నిశ్శబ్దంగా ఒక పిచ్చి ధర ఇస్తుంది, ఏ హెచ్చరికా లేదు. ఒక field లేకపోతే KeyError తో server crash అవుతుంది, app కు అర్థంలేని 500 error వస్తుంది. లైన్ వారీగా: try / except తో crash ను పట్టుకుని చూపిస్తున్నాం. సరిదిద్దడం: ముందు check() (step 2), తప్పుకు 400 తో స్పష్టమైన message, సరైన request కు మాత్రమే model.",
+   "program": true,
+   "prompt": [
+    "import json",
+    "import numpy as np",
+    "",
+    "def predict_unchecked(data):",
+    "    x = np.array([data[\"area_sqft\"], data[\"bedrooms\"], data[\"age_years\"]], dtype=float)",
+    "    return round(float(x @ np.array([0.06, 2.5, -0.6]) + 6.0), 2)   # the example model",
+    "",
+    "for text in ['{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}',",
+    "             '{\"area_sqft\": 12000, \"bedrooms\": 2, \"age_years\": 10}',",
+    "             '{\"area_sqft\": 1200, \"bedrooms\": 2}']:",
+    "    try:",
+    "        print(\"price_lakh:\", predict_unchecked(json.loads(text)))",
+    "    except KeyError as e:",
+    "        print(\"server crash: KeyError\", e)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "price_lakh: 77.0",
+    "price_lakh: 725.0",
+    "server crash: KeyError 'age_years'"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import json",
+        "import numpy as np",
+        "",
+        "def predict_unchecked(data):",
+        "    x = np.array([data[\"area_sqft\"], data[\"bedrooms\"], data[\"age_years\"]], dtype=float)",
+        "    return round(float(x @ np.array([0.06, 2.5, -0.6]) + 6.0), 2)   # the example model",
+        "",
+        "for text in ['{\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10}',",
+        "             '{\"area_sqft\": 12000, \"bedrooms\": 2, \"age_years\": 10}',",
+        "             '{\"area_sqft\": 1200, \"bedrooms\": 2}']:",
+        "    try:",
+        "        print(\"price_lakh:\", predict_unchecked(json.loads(text)))",
+        "    except KeyError as e:",
+        "        print(\"server crash: KeyError\", e)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "price_lakh: 77.0",
+        "price_lakh: 725.0",
+        "server crash: KeyError 'age_years'"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A prediction API with FastAPI",
+   "text": "ఇదే ఒక prediction API: JSON request, input checks, function లో forward pass, JSON response. నిజమైన server కు Python లో FastAPI ఎక్కువగా వాడతారు: క్రింది comments ను Google Colab లో ప్రయత్నించండి (fastapi లేకపోతే pip install). Flat class లో Field(gt=..., le=...) పరిధులు చెబుతాయి; FastAPI తానే తనిఖీ చేసి తప్పు request కు 422 ఇస్తుంది. @app.post(\"/predict\") ఆ function ను ఒక address కు కలుపుతుంది. TestClient తో server లేకుండానే request పంపి చూడవచ్చు. గమనిక: FastAPI \"1200\" వంటి text ను number గా మార్చి అంగీకరిస్తుంది; మన step 2 check దాన్ని తిరస్కరిస్తుంది. మీ API ఏది చేయాలో ముందే నిర్ణయించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "MEAN, STD = np.array([1428.0, 3.0, 11.0]), np.array([367.3, 0.8, 7.5])",
+    "Y_MEAN, Y_STD = 86.7, 23.2",
+    "W1 = np.array([[-0.67, 0.23, 0.75, -0.08], [-0.07, 0.11, 0.73, 0.79], [0.18, -1.03, -0.42, -0.15]])",
+    "b1 = np.array([0.76, 0.25, -0.64, -0.2])",
+    "w2, b2 = np.array([-1.35, -0.21, 0.65, -0.48]), 1.12",
+    "",
+    "def price(x):",
+    "    z = (x - MEAN) / STD                          # scale as in training (6.2)",
+    "    h = np.maximum(0, z @ W1 + b1)",
+    "    return float((h @ w2 + b2) * Y_STD + Y_MEAN)  # undo the target scaling",
+    "",
+    "print(\"price_lakh:\", round(price(np.array([1200.0, 2.0, 10.0])), 2))",
+    "",
+    "# FastAPI, to read (try it in Google Colab, under the code above):",
+    "# from fastapi import FastAPI",
+    "# from fastapi.testclient import TestClient",
+    "# from pydantic import BaseModel, Field",
+    "# app = FastAPI()",
+    "# class Flat(BaseModel):",
+    "#     area_sqft: float = Field(ge=200, le=10000)",
+    "#     bedrooms: int = Field(ge=1, le=6)",
+    "#     age_years: float = Field(ge=0, le=100)",
+    "# @app.post(\"/predict\")",
+    "# def predict(flat: Flat):",
+    "#     x = np.array([flat.area_sqft, flat.bedrooms, flat.age_years])",
+    "#     return {\"price_lakh\": round(price(x), 2)}",
+    "# client = TestClient(app)",
+    "# r = client.post(\"/predict\", json={\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10})",
+    "# print(r.status_code, r.json())        # 200 {'price_lakh': 73.34}",
+    "# r = client.post(\"/predict\", json={\"area_sqft\": 1200, \"bedrooms\": 2})",
+    "# print(r.status_code)                  # 422"
+   ],
+   "newLine": 7,
+   "answer": [
+    "price_lakh: 73.34"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "MEAN, STD = np.array([1428.0, 3.0, 11.0]), np.array([367.3, 0.8, 7.5])",
+        "Y_MEAN, Y_STD = 86.7, 23.2",
+        "W1 = np.array([[-0.67, 0.23, 0.75, -0.08], [-0.07, 0.11, 0.73, 0.79], [0.18, -1.03, -0.42, -0.15]])",
+        "b1 = np.array([0.76, 0.25, -0.64, -0.2])",
+        "w2, b2 = np.array([-1.35, -0.21, 0.65, -0.48]), 1.12",
+        "",
+        "def price(x):",
+        "    z = (x - MEAN) / STD                          # scale as in training (6.2)",
+        "    h = np.maximum(0, z @ W1 + b1)",
+        "    return float((h @ w2 + b2) * Y_STD + Y_MEAN)  # undo the target scaling",
+        "",
+        "print(\"price_lakh:\", round(price(np.array([1200.0, 2.0, 10.0])), 2))",
+        "",
+        "# FastAPI, to read (try it in Google Colab, under the code above):",
+        "# from fastapi import FastAPI",
+        "# from fastapi.testclient import TestClient",
+        "# from pydantic import BaseModel, Field",
+        "# app = FastAPI()",
+        "# class Flat(BaseModel):",
+        "#     area_sqft: float = Field(ge=200, le=10000)",
+        "#     bedrooms: int = Field(ge=1, le=6)",
+        "#     age_years: float = Field(ge=0, le=100)",
+        "# @app.post(\"/predict\")",
+        "# def predict(flat: Flat):",
+        "#     x = np.array([flat.area_sqft, flat.bedrooms, flat.age_years])",
+        "#     return {\"price_lakh\": round(price(x), 2)}",
+        "# client = TestClient(app)",
+        "# r = client.post(\"/predict\", json={\"area_sqft\": 1200, \"bedrooms\": 2, \"age_years\": 10})",
+        "# print(r.status_code, r.json())        # 200 {'price_lakh': 73.34}",
+        "# r = client.post(\"/predict\", json={\"area_sqft\": 1200, \"bedrooms\": 2})",
+        "# print(r.status_code)                  # 422"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "price_lakh: 73.34"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An API is the agreement between an app and the model's server: a JSON request in, a JSON response out.",
+  "json.loads turns request text into a dict; json.dumps turns the response dict back into text.",
+  "Check every field before the model: present, a number (not text, not True or False), inside its range. Answer a bad request with 400 and a clear message; never crash.",
+  "Load the weights and the scaling numbers once when the server starts; the forward pass is a function called for every request.",
+  "FastAPI (to read, try it in Google Colab) checks the fields with a pydantic class and Field limits, answers 422 for bad input, and TestClient tries it without a server."
+ ],
+ "recap": [
+  "A prediction API: parse JSON, check the input, scale, forward pass, undo the scaling, return a dict with the answer or an error.",
+  "In a batch request, check each item on its own and report errors by index.",
+  "Never trust the input: a missing field crashes the server and a typo gives a wild prediction with no warning."
+ ]
+}

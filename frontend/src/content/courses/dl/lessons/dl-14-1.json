@@ -1,0 +1,612 @@
+{
+ "id": "dl-14-1",
+ "course": "dl",
+ "chapter": 14,
+ "n": 1,
+ "title": "BERT and GPT families",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student tells the two families of pretrained transformers apart (BERT reads both ways and fills a [MASK], GPT reads left to right and writes the next word) and works out their scores in numpy.",
+ "words": [
+  {
+   "te": "చదివే మోడల్",
+   "en": "encoder",
+   "meaning": "A transformer whose words see the words on both sides; BERT is one. Good for understanding and sorting text."
+  },
+  {
+   "te": "రాసే మోడల్",
+   "en": "decoder",
+   "meaning": "A transformer whose words see only themselves and the words before; GPT is one. Good for writing text word by word."
+  },
+  {
+   "te": "ఖాళీ నింపడం",
+   "en": "fill-mask",
+   "meaning": "Hide a word with [MASK] and guess it from the words on both sides: how BERT is pretrained."
+  },
+  {
+   "te": "తర్వాతి పదం అంచనా",
+   "en": "next-word prediction",
+   "meaning": "Guess the next word from the words so far: how GPT is pretrained and how it writes."
+  },
+  {
+   "te": "ముందే నేర్చిన మోడల్",
+   "en": "pretrained model",
+   "meaning": "A model already trained on a huge amount of text, ready to use or to fine-tune for a small task."
+  },
+  {
+   "te": "భవిష్యత్ ముసుగు",
+   "en": "causal mask",
+   "meaning": "A lower-triangle mask that gives later words a huge minus score, so their attention weight becomes 0."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Two families: one reads both ways, one reads left to right",
+   "text": "BERT, GPT రెండూ 13.4 లోని transformer blocks తోనే తయారవుతాయి; తేడా ఒక్కటే: ఏ పదం ఏ పదాన్ని చూడగలదు. BERT ఒక చదివే మోడల్ (encoder): ప్రతి పదం ఎడమ, కుడి రెండు వైపుల పదాలనూ చూస్తుంది. GPT ఒక రాసే మోడల్ (decoder): ప్రతి పదం తనను, తన ముందు ఉన్న పదాలను మాత్రమే చూస్తుంది. లైన్ వారీగా: bert లో అన్నీ 1, అంటే అన్ని జతలు కనిపిస్తాయి. np.tril() ఒక matrix లో వికర్ణం (diagonal) పైన ఉన్నవాటిని 0 చేస్తుంది: gpt లో వరుస i కి మొదటి i + 1 స్థానాలే 1. అందుకే GPT లో tea అనే పదం the, tea మాత్రమే చూస్తుంది, తర్వాత వచ్చే is, hot ను చూడదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "words = [\"the\", \"tea\", \"is\", \"hot\"]",
+    "n = len(words)",
+    "bert = np.ones((n, n), dtype=int)            # encoder: every word sees every word",
+    "gpt = np.tril(np.ones((n, n), dtype=int))    # decoder: itself and the words before",
+    "print(\"BERT (encoder) sees:\")",
+    "print(bert)",
+    "print(\"GPT (decoder) sees:\")",
+    "print(gpt)",
+    "print(\"in GPT, tea sees:\", [w for w, s in zip(words, gpt[1]) if s])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "BERT (encoder) sees:",
+    "[[1 1 1 1]",
+    " [1 1 1 1]",
+    " [1 1 1 1]",
+    " [1 1 1 1]]",
+    "GPT (decoder) sees:",
+    "[[1 0 0 0]",
+    " [1 1 0 0]",
+    " [1 1 1 0]",
+    " [1 1 1 1]]",
+    "in GPT, tea sees: ['the', 'tea']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "words = [\"the\", \"tea\", \"is\", \"hot\"]",
+        "n = len(words)",
+        "bert = np.ones((n, n), dtype=int)            # encoder: every word sees every word",
+        "gpt = np.tril(np.ones((n, n), dtype=int))    # decoder: itself and the words before",
+        "print(\"BERT (encoder) sees:\")",
+        "print(bert)",
+        "print(\"GPT (decoder) sees:\")",
+        "print(gpt)",
+        "print(\"in GPT, tea sees:\", [w for w, s in zip(words, gpt[1]) if s])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "BERT (encoder) sees:",
+        "[[1 1 1 1]",
+        " [1 1 1 1]",
+        " [1 1 1 1]",
+        " [1 1 1 1]]",
+        "GPT (decoder) sees:",
+        "[[1 0 0 0]",
+        " [1 1 0 0]",
+        " [1 1 1 0]",
+        " [1 1 1 1]]",
+        "in GPT, tea sees: ['the', 'tea']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "BERT fills a blank: fill-mask",
+   "text": "BERT ను ముందే నేర్పడానికి (pretraining) వాక్యాల్లో కొన్ని పదాలను [MASK] తో దాచి, ఆ దాచిన పదాన్ని రెండు వైపుల పదాల నుంచి ఊహించమంటారు: ఇదే ఖాళీ నింపడం (fill-mask). మోడల్ పద జాబితాలోని (vocabulary) ప్రతి పదానికి ఒక score ఇస్తుంది; 3.3 లోని softmax వాటిని వాటాలుగా మారుస్తుంది. లైన్ వారీగా: ఇది ఒక ఉదాహరణ, ఐదు పదాల జాబితా, scores మనమే పెట్టినవి. scores.max() తీసివేసి np.exp, మొత్తంతో భాగిస్తే p వస్తుంది. sorted() పెద్ద వాటా ముందు వచ్చేలా సర్దుతుంది. కింద PyTorch lines అదే పని: torch.softmax, torch.topk (పెద్ద k విలువలు, వాటి స్థానాలు). PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# an example: made-up scores for \"I drink a cup of [MASK] every morning.\"",
+    "words = [\"coffee\", \"tea\", \"milk\", \"water\", \"juice\"]",
+    "scores = np.array([3.6, 2.5, 1.9, 1.2, 0.4])",
+    "p = np.exp(scores - scores.max())",
+    "p = p / p.sum()",
+    "for w, s in sorted(zip(words, p), key=lambda t: -t[1]):",
+    "    print(f\"{w} {100 * s:.1f} percent\")",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# scores = torch.tensor([3.6, 2.5, 1.9, 1.2, 0.4])",
+    "# p = torch.softmax(scores, dim=0)",
+    "# top = torch.topk(p, 2)",
+    "# print(top.indices.tolist())                      # [0, 1]",
+    "# print([round(v, 3) for v in top.values.tolist()])  # [0.607, 0.202]"
+   ],
+   "newLine": 5,
+   "answer": [
+    "coffee 60.7 percent",
+    "tea 20.2 percent",
+    "milk 11.1 percent",
+    "water 5.5 percent",
+    "juice 2.5 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# an example: made-up scores for \"I drink a cup of [MASK] every morning.\"",
+        "words = [\"coffee\", \"tea\", \"milk\", \"water\", \"juice\"]",
+        "scores = np.array([3.6, 2.5, 1.9, 1.2, 0.4])",
+        "p = np.exp(scores - scores.max())",
+        "p = p / p.sum()",
+        "for w, s in sorted(zip(words, p), key=lambda t: -t[1]):",
+        "    print(f\"{w} {100 * s:.1f} percent\")",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# scores = torch.tensor([3.6, 2.5, 1.9, 1.2, 0.4])",
+        "# p = torch.softmax(scores, dim=0)",
+        "# top = torch.topk(p, 2)",
+        "# print(top.indices.tolist())                      # [0, 1]",
+        "# print([round(v, 3) for v in top.values.tolist()])  # [0.607, 0.202]"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "coffee 60.7 percent",
+        "tea 20.2 percent",
+        "milk 11.1 percent",
+        "water 5.5 percent",
+        "juice 2.5 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "GPT writes the next word",
+   "text": "GPT ను నేర్పే పని వేరు: ఇప్పటివరకు ఉన్న పదాల నుంచి తర్వాతి పదం అంచనా (next-word prediction). ఒక పదం రాసి, దాన్ని కలిపి, మళ్లీ తర్వాతి పదం: ఇలాగే GPT వాక్యాలు రాస్తుంది. లైన్ వారీగా: S ఒక ఉదాహరణ పట్టిక; వరుస = ఇప్పటి పదం, నిలువు వరుస = తర్వాతి పదం score. loop లో ఇప్పటి పదం వరుసను తీసుకుని softmax చేసి, np.argmax తో పెద్ద వాటా ఉన్న పదాన్ని ఎంచుకుంటాం: ఇదే అత్యాశ ఎంపిక (greedy). నిజమైన GPT ముందు ఉన్న అన్ని పదాలను attention తో చూస్తుంది; ఇక్కడ సులభం కోసం చివరి పదం మాత్రమే. తెలుగు keyboard లో తర్వాతి పదం సూచనలు, chat assistants ఇదే పని చేస్తాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "vocab = [\"the\", \"tea\", \"is\", \"hot\", \"sweet\", \".\"]",
+    "# an example next-word table: row = this word, column = score of each next word",
+    "S = np.array([[0, 3, 0, 0, 0, 0],      # after the",
+    "              [0, 0, 3, 0, 0, 1],      # after tea",
+    "              [1, 0, 0, 2.5, 2, 0],    # after is",
+    "              [0, 0, 0, 0, 0, 3],      # after hot",
+    "              [0, 0, 0, 0, 0, 3],      # after sweet",
+    "              [2, 0, 0, 0, 0, 0]])     # after .",
+    "word = \"the\"",
+    "out = [word]",
+    "for _ in range(4):",
+    "    row = S[vocab.index(word)]",
+    "    p = np.exp(row - row.max()) / np.exp(row - row.max()).sum()",
+    "    word = vocab[int(np.argmax(p))]",
+    "    out.append(word)",
+    "    print(f\"next: {word} with {p.max():.2f}\")",
+    "print(\" \".join(out))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "next: tea with 0.80",
+    "next: is with 0.75",
+    "next: hot with 0.48",
+    "next: . with 0.80",
+    "the tea is hot ."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "vocab = [\"the\", \"tea\", \"is\", \"hot\", \"sweet\", \".\"]",
+        "# an example next-word table: row = this word, column = score of each next word",
+        "S = np.array([[0, 3, 0, 0, 0, 0],      # after the",
+        "              [0, 0, 3, 0, 0, 1],      # after tea",
+        "              [1, 0, 0, 2.5, 2, 0],    # after is",
+        "              [0, 0, 0, 0, 0, 3],      # after hot",
+        "              [0, 0, 0, 0, 0, 3],      # after sweet",
+        "              [2, 0, 0, 0, 0, 0]])     # after .",
+        "word = \"the\"",
+        "out = [word]",
+        "for _ in range(4):",
+        "    row = S[vocab.index(word)]",
+        "    p = np.exp(row - row.max()) / np.exp(row - row.max()).sum()",
+        "    word = vocab[int(np.argmax(p))]",
+        "    out.append(word)",
+        "    print(f\"next: {word} with {p.max():.2f}\")",
+        "print(\" \".join(out))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "next: tea with 0.80",
+        "next: is with 0.75",
+        "next: hot with 0.48",
+        "next: . with 0.80",
+        "the tea is hot ."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Inside GPT: attention with a mask",
+   "text": "GPT లోపల 13.2 లాంటి స్వీయ శ్రద్ధ (self-attention) నే ఉంటుంది, ఒక్క మార్పుతో: భవిష్యత్ ముసుగు (causal mask). తర్వాత వచ్చే పదాలకు score చాలా పెద్ద minus (-1e9) పెడతాం; softmax తర్వాత వాటి భారం 0. లైన్ వారీగా: S మూడు పదాల ఉదాహరణ scores (√d తో ఇప్పటికే భాగించినవి). np.where(mask, S, -1e9) అంటే mask లో True ఉన్నచోట S, False ఉన్నచోట -1e9. తర్వాత ప్రతి వరుసకు softmax (వరుస max తీసివేసి). BERT లో మొదటి పదం మూడింటినీ చూస్తుంది; GPT లో మొదటి పదం తనకే 1.00 ఇస్తుంది. నేర్చుకునేటప్పుడు తర్వాతి పదాన్ని చూసి కాపీ కొట్టకుండా ఈ ముసుగే కాపాడుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "S = np.array([[2.0, 1.0, 0.5],",
+    "              [1.0, 2.0, 1.5],",
+    "              [0.5, 1.5, 2.0]])        # example scores, already divided by sqrt(d)",
+    "mask = np.tril(np.ones((3, 3), dtype=bool))",
+    "S_gpt = np.where(mask, S, -1e9)        # a later word gets a huge minus score",
+    "for name, T in [(\"BERT\", S), (\"GPT\", S_gpt)]:",
+    "    T = T - T.max(axis=1, keepdims=True)",
+    "    W = np.exp(T) / np.exp(T).sum(axis=1, keepdims=True)",
+    "    print(name)",
+    "    for row in W:",
+    "        print(\" \".join(f\"{v:.2f}\" for v in row))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "BERT",
+    "0.63 0.23 0.14",
+    "0.19 0.51 0.31",
+    "0.12 0.33 0.55",
+    "GPT",
+    "1.00 0.00 0.00",
+    "0.27 0.73 0.00",
+    "0.12 0.33 0.55"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "S = np.array([[2.0, 1.0, 0.5],",
+        "              [1.0, 2.0, 1.5],",
+        "              [0.5, 1.5, 2.0]])        # example scores, already divided by sqrt(d)",
+        "mask = np.tril(np.ones((3, 3), dtype=bool))",
+        "S_gpt = np.where(mask, S, -1e9)        # a later word gets a huge minus score",
+        "for name, T in [(\"BERT\", S), (\"GPT\", S_gpt)]:",
+        "    T = T - T.max(axis=1, keepdims=True)",
+        "    W = np.exp(T) / np.exp(T).sum(axis=1, keepdims=True)",
+        "    print(name)",
+        "    for row in W:",
+        "        print(\" \".join(f\"{v:.2f}\" for v in row))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "BERT",
+        "0.63 0.23 0.14",
+        "0.19 0.51 0.31",
+        "0.12 0.33 0.55",
+        "GPT",
+        "1.00 0.00 0.00",
+        "0.27 0.73 0.00",
+        "0.12 0.33 0.55"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many pairs can GPT look at?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఆరు పదాల వాక్యం. BERT లో ప్రతి పదం ఆరు పదాలనూ చూస్తుంది. GPT లో మొదటి పదం ఒక్కటి, రెండో పదం రెండు, అలా ఆరో పదం ఆరు. మొత్తం ఎన్ని (పదం, పదం) జతలు? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n = 6",
+    "bert = np.ones((n, n), dtype=int)",
+    "gpt = np.tril(np.ones((n, n), dtype=int))",
+    "print(\"BERT pairs:\", bert.sum())",
+    "print(\"GPT pairs:\", gpt.sum())"
+   ],
+   "newLine": 5,
+   "answer": [
+    "BERT pairs: 36",
+    "GPT pairs: 21"
+   ],
+   "guess": {
+    "question": "In a sentence of 6 words, how many (word, word) pairs may GPT look at?",
+    "options": [
+     "36",
+     "21",
+     "15",
+     "6"
+    ],
+    "answer": 1,
+    "explain": "Word k sees k words (itself and the ones before), so 1 + 2 + 3 + 4 + 5 + 6 = 21. BERT sees all 6 x 6 = 36 pairs."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n = 6",
+        "bert = np.ones((n, n), dtype=int)",
+        "gpt = np.tril(np.ones((n, n), dtype=int))",
+        "print(\"BERT pairs:\", bert.sum())",
+        "print(\"GPT pairs:\", gpt.sum())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n = 6",
+        "bert = np.ones((n, n), dtype=int)",
+        "gpt = np.tril(np.ones((n, n), dtype=int))",
+        "print(\"BERT pairs:\", bert.sum())",
+        "print(\"GPT pairs:\", gpt.sum())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "BERT pairs: 36",
+        "GPT pairs: 21"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: shares of only the top words",
+   "text": "చాలామంది చేసే తప్పు: పెద్ద రెండు scores మాత్రమే తీసుకుని వాటికే మళ్లీ softmax చేయడం. Arjun అలా చేసి coffee కి 75 percent అంటాడు. కానీ fill-mask వాటా మొత్తం పద జాబితాపై (vocabulary) లెక్క: ఇక్కడ 8 పదాలు, నిజమైన BERT లో 30,522 పదాలు. సరైన వాటాలు 0.55, 0.18; రెండూ కలిపి 0.73 మాత్రమే, మిగతా వాటా వేరే పదాలది. సరిదిద్దడం: ముందు అన్ని పదాలపై softmax, తర్వాతే పెద్దవి ఎంచుకోండి. ఒక pipeline ఇచ్చే score కూడా ఇలాగే లెక్కిస్తారు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# an example: scores for the [MASK] over a small vocabulary of 8 words",
+    "vocab = [\"coffee\", \"tea\", \"milk\", \"water\", \"juice\", \"rice\", \"bus\", \"pen\"]",
+    "scores = np.array([3.2, 2.1, 1.6, 1.4, 0.9, -1.0, -2.0, -2.5])",
+    "p = np.exp(scores - scores.max())",
+    "p = p / p.sum()",
+    "print(\"right, over all 8 words:\", \" \".join(f\"{v:.2f}\" for v in p[:2]))",
+    "top2 = scores[:2]",
+    "q = np.exp(top2 - top2.max())",
+    "q = q / q.sum()",
+    "print(\"wrong, softmax of the top 2 only:\", \" \".join(f\"{v:.2f}\" for v in q))",
+    "print(\"the right top 2 add up to:\", round(float(p[:2].sum()), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "right, over all 8 words: 0.55 0.18",
+    "wrong, softmax of the top 2 only: 0.75 0.25",
+    "the right top 2 add up to: 0.73"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# an example: scores for the [MASK] over a small vocabulary of 8 words",
+        "vocab = [\"coffee\", \"tea\", \"milk\", \"water\", \"juice\", \"rice\", \"bus\", \"pen\"]",
+        "scores = np.array([3.2, 2.1, 1.6, 1.4, 0.9, -1.0, -2.0, -2.5])",
+        "p = np.exp(scores - scores.max())",
+        "p = p / p.sum()",
+        "print(\"right, over all 8 words:\", \" \".join(f\"{v:.2f}\" for v in p[:2]))",
+        "top2 = scores[:2]",
+        "q = np.exp(top2 - top2.max())",
+        "q = q / q.sum()",
+        "print(\"wrong, softmax of the top 2 only:\", \" \".join(f\"{v:.2f}\" for v in q))",
+        "print(\"the right top 2 add up to:\", round(float(p[:2].sum()), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "right, over all 8 words: 0.55 0.18",
+        "wrong, softmax of the top 2 only: 0.75 0.25",
+        "the right top 2 add up to: 0.73"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The BERT family and the GPT family",
+   "text": "ఇవే రెండు కుటుంబాలు. BERT కుటుంబం (encoders: BERT, DistilBERT): రెండు వైపులా చదివి ఖాళీ నింపుతాయి; reviews వర్గీకరణ, search కు. GPT కుటుంబం (decoders): తర్వాతి పదం రాస్తాయి; రాయడం, chat కు. వీడియో ఫలితాలు: distilbert-base-uncased కు 'I drink a cup of [MASK] every morning.' ఇస్తే coffee 54, tea 18, water 7, wine 4 percent. distilgpt2 రాసింది: 'Hyderabad is famous for its high-speed rail network'. వాక్యం చక్కగా ఉంది కానీ నిజం కాదు: GPT తర్వాతి పదం ఎలా వస్తుందో నేర్చింది, నిజాలు కాదు; దాని మాటలు సరిచూడండి. కింది Hugging Face lines చదవడానికి మాత్రమే: Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "families = {",
+    "    \"encoder, BERT family\": \"reads both ways; learns by fill-mask; sorts and tags text\",",
+    "    \"decoder, GPT family\": \"reads left to right; learns the next word; writes text\",",
+    "}",
+    "for name, what in families.items():",
+    "    print(name, \"-\", what)",
+    "video = {\"coffee\": 0.54, \"tea\": 0.18, \"water\": 0.07, \"wine\": 0.04}   # the video's distilbert-base-uncased run",
+    "print(\"video:\", \", \".join(f\"{w} {round(100 * p)} percent\" for w, p in video.items()))",
+    "print(\"top four together:\", round(100 * sum(video.values())), \"percent; the rest goes to other words\")",
+    "",
+    "# Hugging Face, to read (try it in Google Colab; the models download there):",
+    "# from transformers import pipeline",
+    "# fill = pipeline(\"fill-mask\", model=\"distilbert-base-uncased\")   # the video's model",
+    "# out = fill(\"I drink a cup of [MASK] every morning.\")   # the video's sentence",
+    "# for r in out[:4]:",
+    "#     print(r[\"token_str\"], round(r[\"score\"], 2))",
+    "# # the video's run: coffee 0.54, tea 0.18, water 0.07, wine 0.04",
+    "# write = pipeline(\"text-generation\", model=\"distilgpt2\")   # the video's model",
+    "# print(write(\"Hyderabad is famous for\", max_new_tokens=8)[0][\"generated_text\"])",
+    "# # the video's run wrote: Hyderabad is famous for its high-speed rail network (fluent, but false)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "encoder, BERT family - reads both ways; learns by fill-mask; sorts and tags text",
+    "decoder, GPT family - reads left to right; learns the next word; writes text",
+    "video: coffee 54 percent, tea 18 percent, water 7 percent, wine 4 percent",
+    "top four together: 83 percent; the rest goes to other words"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "families = {",
+        "    \"encoder, BERT family\": \"reads both ways; learns by fill-mask; sorts and tags text\",",
+        "    \"decoder, GPT family\": \"reads left to right; learns the next word; writes text\",",
+        "}",
+        "for name, what in families.items():",
+        "    print(name, \"-\", what)",
+        "video = {\"coffee\": 0.54, \"tea\": 0.18, \"water\": 0.07, \"wine\": 0.04}   # the video's distilbert-base-uncased run",
+        "print(\"video:\", \", \".join(f\"{w} {round(100 * p)} percent\" for w, p in video.items()))",
+        "print(\"top four together:\", round(100 * sum(video.values())), \"percent; the rest goes to other words\")",
+        "",
+        "# Hugging Face, to read (try it in Google Colab; the models download there):",
+        "# from transformers import pipeline",
+        "# fill = pipeline(\"fill-mask\", model=\"distilbert-base-uncased\")   # the video's model",
+        "# out = fill(\"I drink a cup of [MASK] every morning.\")   # the video's sentence",
+        "# for r in out[:4]:",
+        "#     print(r[\"token_str\"], round(r[\"score\"], 2))",
+        "# # the video's run: coffee 0.54, tea 0.18, water 0.07, wine 0.04",
+        "# write = pipeline(\"text-generation\", model=\"distilgpt2\")   # the video's model",
+        "# print(write(\"Hyderabad is famous for\", max_new_tokens=8)[0][\"generated_text\"])",
+        "# # the video's run wrote: Hyderabad is famous for its high-speed rail network (fluent, but false)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "encoder, BERT family - reads both ways; learns by fill-mask; sorts and tags text",
+        "decoder, GPT family - reads left to right; learns the next word; writes text",
+        "video: coffee 54 percent, tea 18 percent, water 7 percent, wine 4 percent",
+        "top four together: 83 percent; the rest goes to other words"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "BERT and GPT are both stacks of transformer blocks (13.4); the difference is which words each word may see.",
+  "BERT is an encoder: every word sees both sides. It is pretrained by fill-mask, guessing words hidden as [MASK].",
+  "GPT is a decoder: a causal mask (np.tril) lets each word see only itself and the words before. It is pretrained by guessing the next word.",
+  "A fill-mask score is a softmax share over the whole vocabulary: in the video, distilbert-base-uncased gave coffee 54, tea 18, water 7 and wine 4 percent.",
+  "GPT writes by repeating: score every next word, pick one (greedy picks the biggest), add it, go again.",
+  "Fluent is not true: in the video distilgpt2 wrote \"Hyderabad is famous for its high-speed rail network\". GPT learned which word comes next, not facts, so check what it writes."
+ ],
+ "recap": [
+  "Encoder (BERT family): reads both ways, fills a [MASK], good for sorting and understanding text.",
+  "Decoder (GPT family): reads left to right with a causal mask, guesses the next word, good for writing.",
+  "Scores become shares with softmax over the whole vocabulary; in Colab, pipeline(\"fill-mask\") and pipeline(\"text-generation\") run real models."
+ ]
+}

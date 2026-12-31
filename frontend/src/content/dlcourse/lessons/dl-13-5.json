@@ -1,0 +1,935 @@
+{
+ "lesson": "dl-13-5",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Ravi called Asha and Asha called Ravi side by side; without position codes attention gives both the same vector, with sine and cosine codes added they differ."
+  },
+  "example": "Ravi called Asha and Asha called Ravi use the same three words; a Telugu voice assistant must know who called whom, so each word also carries a code for where it sits.",
+  "name": "Positional encoding",
+  "definition": "A fixed sine and cosine vector for each position, added to the word vectors before attention, because attention alone ignores word order.",
+  "usedIn": "Every transformer: Telugu-English translation apps, Telugu voice assistants, review sorting on shopping apps and reading long forms."
+ },
+ "questions": [
+  {
+   "id": "dl-13-5-q1",
+   "display": "13.5.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One position's code",
+   "prompt": "The input line is pos d (d is even).\nThe positional encoding of position pos (counting from 0) has, for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d)). Print the d numbers of position pos on one line, each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 4\n",
+     "out": "0.841 0.540 0.010 1.000"
+    },
+    {
+     "in": "3 6\n",
+     "out": "0.141 -0.990 0.139 0.990 0.006 1.000"
+    },
+    {
+     "in": "2 8\n",
+     "out": "0.909 -0.416 0.199 0.980 0.020 1.000 0.002 1.000"
+    },
+    {
+     "in": "5 4\n",
+     "out": "-0.959 0.284 0.050 0.999"
+    },
+    {
+     "in": "10 6\n",
+     "out": "-0.544 -0.839 0.448 0.894 0.022 1.000"
+    },
+    {
+     "in": "7 2\n",
+     "out": "0.657 0.754"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pairs of sin and cos of pos / 10000 ** (2i / d): 0.841 0.540 0.010 1.000."
+    },
+    {
+     "test": 1,
+     "why": "Pairs of sin and cos of pos / 10000 ** (2i / d): 0.141 -0.990 0.139 0.990 0.006 1.000."
+    },
+    {
+     "test": 2,
+     "why": "Pairs of sin and cos of pos / 10000 ** (2i / d): 0.909 -0.416 0.199 0.980 0.020 1.000 0.002 1.000."
+    }
+   ],
+   "hints": {
+    "idea": "Each pair of columns has its own angle rate; the first number of a pair is sin, the second cos.",
+    "approach": "Loop i over 0, 2, 4, ... up to d: angle = pos / 10000 ** (i / d); add np.sin(angle) and np.cos(angle).",
+    "outline": "Read pos, d; row = []; for i in range(0, d, 2): angle; row += [sin, cos]; print, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read pos and d.",
+     "Loop i over range(0, d, 2): i is the pair's first column, 2i in the formula.",
+     "angle = pos / 10000 ** (i / d).",
+     "Append np.sin(angle) and np.cos(angle).",
+     "Print the row with 3 decimals."
+    ],
+    "why": "Every position gets the same code in every sentence, made of numbers between -1 and 1. Position 0 is always [0, 1, 0, 1, ...]. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\npos, d = map(int, input().split())\nrow = []\nfor i in range(0, d, 2):\n    angle = pos / 10000 ** (i / d)\n    row += [np.sin(angle), np.cos(angle)]\nprint(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\npos, d = map(int, input().split())\n# for each pair of columns: sin and cos of pos / 10000 ** (2i / d)\nrow = [0.0] * d\nprint(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Using sin for every column.",
+    "why": "Even columns use sin and odd columns cos of the same angle."
+   }
+  },
+  {
+   "id": "dl-13-5-q2",
+   "display": "13.5.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The angle rates",
+   "prompt": "The input is d (even).\nFor each pair of columns i = 0, 1, ..., d / 2 - 1, the angle rate is 1 / 10000 ** (2i / d) and the wavelength (how many positions before the pair repeats) is 2 pi / rate. Print one line per pair: pair <i> rate <r> wavelength <w>, the rate with exactly 6 decimals and the wavelength with exactly 2.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 1e-06,
+   "tests": [
+    {
+     "in": "4\n",
+     "out": "pair 0 rate 1.000000 wavelength 6.28\npair 1 rate 0.010000 wavelength 628.32"
+    },
+    {
+     "in": "8\n",
+     "out": "pair 0 rate 1.000000 wavelength 6.28\npair 1 rate 0.100000 wavelength 62.83\npair 2 rate 0.010000 wavelength 628.32\npair 3 rate 0.001000 wavelength 6283.19"
+    },
+    {
+     "in": "6\n",
+     "out": "pair 0 rate 1.000000 wavelength 6.28\npair 1 rate 0.046416 wavelength 135.37\npair 2 rate 0.002154 wavelength 2916.40"
+    },
+    {
+     "in": "12\n",
+     "out": "pair 0 rate 1.000000 wavelength 6.28\npair 1 rate 0.215443 wavelength 29.16\npair 2 rate 0.046416 wavelength 135.37\npair 3 rate 0.010000 wavelength 628.32\npair 4 rate 0.002154 wavelength 2916.40\npair 5 rate 0.000464 wavelength 13536.71"
+    },
+    {
+     "in": "16\n",
+     "out": "pair 0 rate 1.000000 wavelength 6.28\npair 1 rate 0.316228 wavelength 19.87\npair 2 rate 0.100000 wavelength 62.83\npair 3 rate 0.031623 wavelength 198.69\npair 4 rate 0.010000 wavelength 628.32\npair 5 rate 0.003162 wavelength 1986.92\npair 6 rate 0.001000 wavelength 6283.19\npair 7 rate 0.000316 wavelength 19869.18"
+    },
+    {
+     "in": "10\n",
+     "out": "pair 0 rate 1.000000 wavelength 6.28\npair 1 rate 0.158489 wavelength 39.64\npair 2 rate 0.025119 wavelength 250.14\npair 3 rate 0.003981 wavelength 1578.26\npair 4 rate 0.000631 wavelength 9958.18"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each pair turns slower than the one before: pair 0 rate 1.000000 wavelength 6.28; pair 1 rate 0.010000 wavelength 628.32."
+    },
+    {
+     "test": 1,
+     "why": "Each pair turns slower than the one before: pair 0 rate 1.000000 wavelength 6.28; pair 1 rate 0.100000 wavelength 62.83; pair 2 rate 0.010000 wavelength 628.32; pair 3 rate 0.001000 wavelength 6283.19."
+    },
+    {
+     "test": 2,
+     "why": "Each pair turns slower than the one before: pair 0 rate 1.000000 wavelength 6.28; pair 1 rate 0.046416 wavelength 135.37; pair 2 rate 0.002154 wavelength 2916.40."
+    }
+   ],
+   "hints": {
+    "idea": "The first pair turns fastest (rate 1); each next pair turns slower, like the hands of a clock.",
+    "approach": "For pair i the column is c = 2i; rate = 1 / 10000 ** (c / d); wavelength = 2 * np.pi / rate.",
+    "outline": "Read d; for i, c in enumerate(range(0, d, 2)): rate; print pair i, rate :.6f, wavelength :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d.",
+     "Loop over the pairs: c = 0, 2, 4, ...",
+     "rate = 1 / 10000 ** (c / d).",
+     "wavelength = 2 * np.pi / rate.",
+     "Print the line."
+    ],
+    "why": "Fast pairs tell nearby positions apart; slow pairs tell far ones apart. Together they give every position its own code. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nd = int(input())\nfor i, c in enumerate(range(0, d, 2)):\n    rate = 1 / 10000 ** (c / d)\n    print(f\"pair {i} rate {rate:.6f} wavelength {2 * np.pi / rate:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd = int(input())\n# one rate per pair of columns: 1 / 10000 ** (2i / d); wavelength 2 pi / rate\nfor i in range(d // 2):\n    print(f\"pair {i} rate {1:.6f} wavelength {2 * np.pi:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using i instead of 2i in the power.",
+    "why": "The power is the pair's column 2i over d: rates go down to about 1 / 10000 at the last pair."
+   }
+  },
+  {
+   "id": "dl-13-5-q3",
+   "display": "13.5.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Add the positions",
+   "prompt": "The first line is n d (d even). Then n lines: the word vectors X, one per position, in order.\nThe positional encoding of position pos (counting from 0) has, for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d)). Add each row's position code to it. Print the n rows of X + positions, each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 4\n2 0 1 0\n0 1 0 1\n1 0 2 1\n",
+     "out": "2.000 1.000 1.000 1.000\n0.841 1.540 0.010 2.000\n1.909 -0.416 2.020 2.000"
+    },
+    {
+     "in": "4 4\n0 3 -2 1\n0 -2 2 -1\n0 3 0 0\n0 0 0 2\n",
+     "out": "0.000 4.000 -2.000 2.000\n0.841 -1.460 2.010 -0.000\n0.909 2.584 0.020 1.000\n0.141 -0.990 0.030 3.000"
+    },
+    {
+     "in": "4 4\n0 -2 -1 0\n-2 0 2 -2\n0 0 3 0\n3 0 -2 -1\n",
+     "out": "0.000 -1.000 -1.000 1.000\n-1.159 0.540 2.010 -1.000\n0.909 -0.416 3.020 1.000\n3.141 -0.990 -1.970 -0.000"
+    },
+    {
+     "in": "2 2\n3 -1\n3 3\n",
+     "out": "3.000 0.000\n3.841 3.540"
+    },
+    {
+     "in": "5 6\n-2 -2 3 1 3 1\n3 0 -1 -2 -1 3\n0 -1 -1 1 2 -1\n0 0 -2 -1 0 -2\n-1 3 3 -1 1 -2\n",
+     "out": "-2.000 -1.000 3.000 2.000 3.000 2.000\n3.841 0.540 -0.954 -1.001 -0.998 4.000\n0.909 -1.416 -0.907 1.996 2.004 -0.000\n0.141 -0.990 -1.861 -0.010 0.006 -1.000\n-1.757 2.346 3.185 -0.017 1.009 -1.000"
+    },
+    {
+     "in": "5 2\n-2 3\n-1 0\n2 -1\n-2 1\n1 0\n",
+     "out": "-2.000 4.000\n-0.159 0.540\n2.909 -1.416\n-1.859 0.010\n0.243 -0.654"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row plus its position's code: 2.000 1.000 1.000 1.000; 0.841 1.540 0.010 2.000; 1.909 -0.416 2.020 2.000."
+    },
+    {
+     "test": 1,
+     "why": "Each row plus its position's code: 0.000 4.000 -2.000 2.000; 0.841 -1.460 2.010 -0.000; 0.909 2.584 0.020 1.000; 0.141 -0.990 0.030 3.000."
+    },
+    {
+     "test": 2,
+     "why": "Each row plus its position's code: 0.000 -1.000 -1.000 1.000; -1.159 0.540 2.010 -1.000; 0.909 -0.416 3.020 1.000; 3.141 -0.990 -1.970 -0.000."
+    }
+   ],
+   "hints": {
+    "idea": "Row 0 gets position 0's code, row 1 position 1's, and so on.",
+    "approach": "Build the (n, d) table: pos as a column (n, 1), rates for the pairs, sin in columns 0::2 and cos in 1::2. Then X + P.",
+    "outline": "P = table; out = X + P; print each row, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d and X.",
+     "pos = np.arange(n).reshape(-1, 1); rate = 1 / 10000 ** (np.arange(0, d, 2) / d).",
+     "P[:, 0::2] = np.sin(pos * rate); P[:, 1::2] = np.cos(pos * rate).",
+     "out = X + P; print with 3 decimals."
+    ],
+    "why": "Adding keeps the shape (n, d), so attention takes X + P just like X. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef positions(n, d):\n    pos = np.arange(n).reshape(-1, 1)\n    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)\n    P = np.zeros((n, d))\n    P[:, 0::2] = np.sin(pos * rate)\n    P[:, 1::2] = np.cos(pos * rate)\n    return P\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nout = X + positions(n, d)\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# add each row's position code\nout = X\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Joining with np.hstack, which gives (n, 2d).",
+    "why": "Positional encodings are added, not joined: X + P."
+   }
+  },
+  {
+   "id": "dl-13-5-q4",
+   "display": "13.5.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Attention ignores order",
+   "prompt": "The first line is n d: n words of d numbers each (d is even). Then n lines, each a name and its d numbers.\nRun self-attention (13.2: Q = K = V = X, scores / sqrt(d), row softmax, weights @ X) on X and on X in reversed order (X[::-1]). Average each output's rows. Print in order <numbers>, then reversed <numbers> (3 decimals each), then same if the two averages are equal (np.allclose), else different.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 4\nRavi 2 0 1 0\ncalled 0 1 0 1\nAsha 1 0 2 1\n",
+     "out": "in order 1.140 0.204 1.248 0.656\nreversed 1.140 0.204 1.248 0.656\nsame"
+    },
+    {
+     "in": "5 2\nkite -1 2\nphone -1 1\nmoon -1 -1\namma 2 -2\nroad 2 2\n",
+     "out": "in order 0.379 0.537\nreversed 0.379 0.537\nsame"
+    },
+    {
+     "in": "4 2\nmoon 0 3\nroad 2 2\nbus 2 -2\nrain -2 -1\n",
+     "out": "in order 0.464 0.525\nreversed 0.464 0.525\nsame"
+    },
+    {
+     "in": "4 4\nrice 0 0 -1 3\nkite -1 1 3 -1\nphone 0 3 2 1\namma -1 -2 0 1\n",
+     "out": "in order -0.444 0.632 0.964 1.099\nreversed -0.444 0.632 0.964 1.099\nsame"
+    },
+    {
+     "in": "5 2\nrice 0 3\nroad 2 2\nmoon 0 0\ntea -1 -2\nrain 1 0\n",
+     "out": "in order 0.480 0.984\nreversed 0.480 0.984\nsame"
+    },
+    {
+     "in": "4 4\nkite 2 2 1 0\namma 3 2 0 -1\nrice -1 -1 0 2\nbus -1 -2 -1 2\n",
+     "out": "in order 0.878 0.142 -0.235 0.623\nreversed 0.878 0.142 -0.235 0.623\nsame"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The lesson's sentence: reversing only reverses the rows, so the averages match: in order 1.140 0.204 1.248 0.656; reversed 1.140 0.204 1.248 0.656; same."
+    },
+    {
+     "test": 1,
+     "why": "Reversed words give the same average: in order 0.379 0.537; reversed 0.379 0.537; same."
+    },
+    {
+     "test": 2,
+     "why": "Reversed words give the same average: in order 0.464 0.525; reversed 0.464 0.525; same."
+    }
+   ],
+   "hints": {
+    "idea": "Reversing the words reverses the rows of the weights table and of the output, nothing else.",
+    "approach": "attention(X)[1].mean(axis=0) and attention(X[::-1])[1].mean(axis=0); np.allclose to compare.",
+    "outline": "a, b; print in order a; print reversed b; print same or different."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, the names and X.",
+     "Write a self-attention function that returns W @ X.",
+     "a = mean of attention(X); b = mean of attention(X[::-1]).",
+     "Print both with 3 decimals.",
+     "Print same if np.allclose(a, b), else different."
+    ],
+    "why": "This is why transformers need positions: without them Ravi called Asha and Asha called Ravi give the same sentence vector. Time O(n n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef attention(X):\n    S = X @ X.T / np.sqrt(X.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ X\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\na = attention(X)[1].mean(axis=0)\nb = attention(X[::-1])[1].mean(axis=0)\nprint(\"in order\", \" \".join(f\"{v:.3f}\" for v in a))\nprint(\"reversed\", \" \".join(f\"{v:.3f}\" for v in b))\nprint(\"same\" if np.allclose(a, b) else \"different\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n# self-attention on X and on X[::-1]; the mean of each output\na = X.mean(axis=0)\nprint(\"in order\", \" \".join(f\"{v:.3f}\" for v in a))\nprint(\"reversed\", \" \".join(f\"{v:.3f}\" for v in a))\nprint(\"same\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the outputs row by row.",
+    "why": "The rows come out in a different order; compare the averages, which do not depend on order."
+   }
+  },
+  {
+   "id": "dl-13-5-q5",
+   "display": "13.5.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The position table",
+   "prompt": "The input line is n d (d even).\nThe positional encoding of position pos (counting from 0) has, for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d)). Print the table for positions 0 to n - 1: one line per position, the position number then its d numbers with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 4\n",
+     "out": "0 0.000 1.000 0.000 1.000\n1 0.841 0.540 0.010 1.000\n2 0.909 -0.416 0.020 1.000\n3 0.141 -0.990 0.030 1.000"
+    },
+    {
+     "in": "3 6\n",
+     "out": "0 0.000 1.000 0.000 1.000 0.000 1.000\n1 0.841 0.540 0.046 0.999 0.002 1.000\n2 0.909 -0.416 0.093 0.996 0.004 1.000"
+    },
+    {
+     "in": "5 2\n",
+     "out": "0 0.000 1.000\n1 0.841 0.540\n2 0.909 -0.416\n3 0.141 -0.990\n4 -0.757 -0.654"
+    },
+    {
+     "in": "6 4\n",
+     "out": "0 0.000 1.000 0.000 1.000\n1 0.841 0.540 0.010 1.000\n2 0.909 -0.416 0.020 1.000\n3 0.141 -0.990 0.030 1.000\n4 -0.757 -0.654 0.040 0.999\n5 -0.959 0.284 0.050 0.999"
+    },
+    {
+     "in": "2 8\n",
+     "out": "0 0.000 1.000 0.000 1.000 0.000 1.000 0.000 1.000\n1 0.841 0.540 0.100 0.995 0.010 1.000 0.001 1.000"
+    },
+    {
+     "in": "4 6\n",
+     "out": "0 0.000 1.000 0.000 1.000 0.000 1.000\n1 0.841 0.540 0.046 0.999 0.002 1.000\n2 0.909 -0.416 0.093 0.996 0.004 1.000\n3 0.141 -0.990 0.139 0.990 0.006 1.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One row per position: 0 0.000 1.000 0.000 1.000; 1 0.841 0.540 0.010 1.000; 2 0.909 -0.416 0.020 1.000; 3 0.141 -0.990 0.030 1.000."
+    },
+    {
+     "test": 1,
+     "why": "One row per position: 0 0.000 1.000 0.000 1.000 0.000 1.000; 1 0.841 0.540 0.046 0.999 0.002 1.000; 2 0.909 -0.416 0.093 0.996 0.004 1.000."
+    },
+    {
+     "test": 2,
+     "why": "One row per position: 0 0.000 1.000; 1 0.841 0.540; 2 0.909 -0.416; 3 0.141 -0.990; 4 -0.757 -0.654."
+    }
+   ],
+   "hints": {
+    "idea": "All positions at once: angles = positions (as a column) times the rates (as a row).",
+    "approach": "pos = np.arange(n).reshape(-1, 1); rate = 1 / 10000 ** (np.arange(0, d, 2) / d); pos * rate is (n, d / 2).",
+    "outline": "P = zeros; P[:, 0::2] = np.sin(pos * rate); P[:, 1::2] = np.cos(pos * rate); print p and the row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and d.",
+     "pos as a column, rate as a row.",
+     "angles = pos * rate (broadcasting).",
+     "Fill even columns with sin, odd with cos.",
+     "Print each position and its row."
+    ],
+    "why": "Making the whole table with arrays is how real code does it (no loops). The first columns change fast down the table, the last ones slowly. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef positions(n, d):\n    pos = np.arange(n).reshape(-1, 1)\n    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)\n    P = np.zeros((n, d))\n    P[:, 0::2] = np.sin(pos * rate)\n    P[:, 1::2] = np.cos(pos * rate)\n    return P\n\nn, d = map(int, input().split())\nfor p, row in enumerate(positions(n, d)):\n    print(p, \" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\n# the whole table: one row per position\nfor p in range(n):\n    print(p, \" \".join(f\"{0:.3f}\" for _ in range(d)))\n"
+   },
+   "mistake": {
+    "text": "Writing sin into columns 0 to d / 2 and cos into the rest.",
+    "why": "Sin and cos alternate: 0::2 for sin, 1::2 for cos."
+   }
+  },
+  {
+   "id": "dl-13-5-q6",
+   "display": "13.5.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Nearby positions look alike",
+   "prompt": "The first line is d p (d even). The second line has some steps k.\nThe positional encoding of position pos (counting from 0) has, for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d)). For each k print k and the dot product of position p's code with position p + k's code, exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "16 2\n0 1 2 3\n",
+     "out": "0 8.000\n1 7.485\n2 6.368\n3 5.543"
+    },
+    {
+     "in": "16 10\n2 3 4 7\n",
+     "out": "2 6.368\n3 5.543\n4 5.560\n7 5.892"
+    },
+    {
+     "in": "8 6\n0 3 10\n",
+     "out": "0 4.000\n3 1.965\n10 1.696"
+    },
+    {
+     "in": "32 20\n3 4 6 10\n",
+     "out": "3 12.272\n4 11.662\n6 11.892\n10 10.059"
+    },
+    {
+     "in": "8 4\n0 4 6 8\n",
+     "out": "0 4.000\n4 2.267\n6 3.784\n8 2.548"
+    },
+    {
+     "in": "8 7\n0 6 8\n",
+     "out": "0 4.000\n6 3.784\n8 2.548"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "At k = 0 the dot product is d / 2; it depends only on the step k, not on p: 0 8.000; 1 7.485; 2 6.368; 3 5.543."
+    },
+    {
+     "test": 1,
+     "why": "At k = 0 the dot product is d / 2; it depends only on the step k, not on p: 2 6.368; 3 5.543; 4 5.560; 7 5.892."
+    },
+    {
+     "test": 2,
+     "why": "At k = 0 the dot product is d / 2; it depends only on the step k, not on p: 0 4.000; 3 1.965; 10 1.696."
+    }
+   ],
+   "hints": {
+    "idea": "sin a sin b + cos a cos b = cos(a - b), so the dot product depends only on the distance k.",
+    "approach": "Build the table up to position p + max(k); then P[p] @ P[p + k].",
+    "outline": "P = table of p + max(ks) + 1 positions; for k: print k and P[p] @ P[p + k], :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, p and the steps.",
+     "Build the table with p + max(ks) + 1 rows.",
+     "For each k: P[p] @ P[p + k].",
+     "Print k and the dot product with 3 decimals."
+    ],
+    "why": "With k = 0 the dot product is d / 2; it falls as positions move apart, and it is the same for any p. So attention can tell near from far words. Time O(d (p + k))."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef positions(n, d):\n    pos = np.arange(n).reshape(-1, 1)\n    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)\n    P = np.zeros((n, d))\n    P[:, 0::2] = np.sin(pos * rate)\n    P[:, 1::2] = np.cos(pos * rate)\n    return P\n\nd, p = map(int, input().split())\nks = [int(v) for v in input().split()]\nP = positions(p + max(ks) + 1, d)\nfor k in ks:\n    print(k, f\"{P[p] @ P[p + k]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd, p = map(int, input().split())\nks = [int(v) for v in input().split()]\n# dot product of position p's code with position p + k's code\nfor k in ks:\n    print(k, f\"{d / 2:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Building the table with only p + max(k) rows.",
+    "why": "Positions start at 0, so p + k needs a table of p + max(k) + 1 rows."
+   }
+  },
+  {
+   "id": "dl-13-5-q7",
+   "display": "13.5.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Now order matters",
+   "prompt": "The first line is n d: n words of d numbers each (d is even). Then n lines, each a name and its d numbers.\nThe positional encoding of position pos (counting from 0) has, for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d)). Add positions 0 to n - 1 to X, and also to the reversed sentence X[::-1] (its first word gets position 0). Run self-attention (scores / sqrt(d), row softmax, weights @ input) on each and average the output rows. Print in order <numbers>, reversed <numbers> (3 decimals) and same or different (np.allclose).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 4\nRavi 2 0 1 0\ncalled 0 1 0 1\nAsha 1 0 2 1\n",
+     "out": "in order 1.661 0.407 1.276 1.767\nreversed 1.663 0.604 1.193 1.634\ndifferent"
+    },
+    {
+     "in": "3 6\nrice -2 1 0 1 3 0\nexam 1 1 1 1 1 0\nrain -2 2 -2 2 0 -2\n",
+     "out": "in order -0.565 1.729 -0.305 2.321 1.439 0.354\nreversed -0.515 1.747 -0.366 2.358 1.308 0.281\ndifferent"
+    },
+    {
+     "in": "5 6\nphone -2 3 0 3 1 0\nrain 1 2 1 -1 1 0\ntea 0 -2 2 3 -2 -1\nroad 2 0 1 -2 1 1\nrice 0 2 3 -2 -2 2\n",
+     "out": "in order 0.273 0.945 1.509 1.292 -0.260 1.427\nreversed 0.410 1.040 1.645 1.078 -0.465 1.635\ndifferent"
+    },
+    {
+     "in": "3 2\nrain 3 0\nroad 0 1\nrice -2 0\n",
+     "out": "in order 1.476 0.667\nreversed 1.298 0.441\ndifferent"
+    },
+    {
+     "in": "4 2\nexam 3 1\nmoon 3 2\nrice -1 1\ntea -2 2\n",
+     "out": "in order 1.853 1.921\nreversed 1.129 2.134\ndifferent"
+    },
+    {
+     "in": "5 4\nroad 0 1 0 -2\nphone 2 0 0 -1\nrain -1 3 1 3\nbus 1 2 2 -2\nrice -2 -1 0 -1\n",
+     "out": "in order 0.279 0.869 0.679 0.553\nreversed 0.366 1.128 0.779 0.542\ndifferent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The lesson's sentence with positions: now the two orders differ: in order 1.661 0.407 1.276 1.767; reversed 1.663 0.604 1.193 1.634; different."
+    },
+    {
+     "test": 1,
+     "why": "Positions make the two orders differ: in order -0.565 1.729 -0.305 2.321 1.439 0.354; reversed -0.515 1.747 -0.366 2.358 1.308 0.281; different."
+    },
+    {
+     "test": 2,
+     "why": "Positions make the two orders differ: in order 0.273 0.945 1.509 1.292 -0.260 1.427; reversed 0.410 1.040 1.645 1.078 -0.465 1.635; different."
+    }
+   ],
+   "hints": {
+    "idea": "Positions belong to places: after reversing, a different word sits at position 0.",
+    "approach": "P = table(n, d); a = mean of attention(X + P); b = mean of attention(X[::-1] + P).",
+    "outline": "P; a; b; print both; print same or different."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, the names and X.",
+     "Build the position table P for n positions.",
+     "a = mean of attention(X + P).",
+     "b = mean of attention(X[::-1] + P).",
+     "Print a, b and same or different."
+    ],
+    "why": "With positions added the two orders give different sentence vectors, so a model can learn that who called whom matters. Time O(n n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef positions(n, d):\n    pos = np.arange(n).reshape(-1, 1)\n    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)\n    P = np.zeros((n, d))\n    P[:, 0::2] = np.sin(pos * rate)\n    P[:, 1::2] = np.cos(pos * rate)\n    return P\n\ndef attention(X):\n    S = X @ X.T / np.sqrt(X.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ X\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nP = positions(n, d)\na = attention(X + P)[1].mean(axis=0)\nb = attention(X[::-1] + P)[1].mean(axis=0)\nprint(\"in order\", \" \".join(f\"{v:.3f}\" for v in a))\nprint(\"reversed\", \" \".join(f\"{v:.3f}\" for v in b))\nprint(\"same\" if np.allclose(a, b) else \"different\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef attention(X):\n    S = X @ X.T / np.sqrt(X.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ X\n\nn, d = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n# add the positions to X and to X[::-1] before attention\na = attention(X)[1].mean(axis=0)\nb = attention(X[::-1])[1].mean(axis=0)\nprint(\"in order\", \" \".join(f\"{v:.3f}\" for v in a))\nprint(\"reversed\", \" \".join(f\"{v:.3f}\" for v in b))\nprint(\"same\" if np.allclose(a, b) else \"different\")\n"
+   },
+   "mistake": {
+    "text": "Reversing X + P (adding the positions first).",
+    "why": "Then the positions move with the words and the order is lost again. Reverse X, then add P."
+   }
+  },
+  {
+   "id": "dl-13-5-q8",
+   "display": "13.5.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find the position",
+   "prompt": "The first line is d max_len (d even). Then some lines, each a vector of d numbers: a position's code, rounded and slightly changed.\nThe positional encoding of position pos (counting from 0) has, for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d)). For each vector print the position from 0 to max_len - 1 whose code is closest to it (the smallest sum of squared differences).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "6 18\n0.191 -1.04 0.139 1.04 -0.044 1\n0.989 -0.146 0.413 0.932 -0.033 1.05\n0 1.05 -0.05 0.95 -0.05 0.95\n",
+     "out": "3\n8\n0"
+    },
+    {
+     "in": "4 25\n0.141 -0.94 -0.02 1.05\n-0.807 -0.654 0.09 0.999\n",
+     "out": "3\n4"
+    },
+    {
+     "in": "6 13\n0.939 -0.146 0.413 0.882 0.017 0.95\n-0.279 0.91 0.225 0.961 -0.037 1\n",
+     "out": "8\n6"
+    },
+    {
+     "in": "8 27\n-0.009 -1.05 0.858 -0.589 0.268 0.926 -0.028 1.05\n-0.544 -0.889 0.791 0.59 0.05 0.945 0.06 1.05\n",
+     "out": "22\n10"
+    },
+    {
+     "in": "8 28\n0.707 0.804 0.594 0.815 0.07 0.948 -0.043 0.95\n-0.338 -0.908 1.05 0.021 0.159 1.037 -0.034 1\n-0.487 0.794 0.982 0.362 0.12 0.993 -0.038 0.95\n",
+     "out": "7\n16\n12"
+    },
+    {
+     "in": "4 35\n0.891 0.49 -0.04 0.95\n0.362 -0.861 0.04 0.996\n0.041 -1 0.168 0.926\n",
+     "out": "1\n9\n22"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The closest code in the table: 3; 8; 0."
+    },
+    {
+     "test": 1,
+     "why": "The closest code in the table: 3; 4."
+    },
+    {
+     "test": 2,
+     "why": "The closest code in the table: 8; 6."
+    }
+   ],
+   "hints": {
+    "idea": "Every position has its own code, so a code can be read back to its position.",
+    "approach": "Build the table P of max_len rows; ((P - v) ** 2).sum(axis=1) gives one distance per position; np.argmin picks the closest.",
+    "outline": "P = table; for each vector v: print int(np.argmin(((P - v) ** 2).sum(axis=1)))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d and max_len; build the table P.",
+     "Read vectors until EOFError.",
+     "Squared distance from v to every row of P.",
+     "Print the position with the smallest distance."
+    ],
+    "why": "This shows that sine and cosine codes are all different: nothing is lost by adding them, the position can still be found. Time O(max_len d) per vector."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef positions(n, d):\n    pos = np.arange(n).reshape(-1, 1)\n    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)\n    P = np.zeros((n, d))\n    P[:, 0::2] = np.sin(pos * rate)\n    P[:, 1::2] = np.cos(pos * rate)\n    return P\n\nd, max_len = map(int, input().split())\nP = positions(max_len, d)\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if parts:\n        v = np.array([float(x) for x in parts])\n        print(int(np.argmin(((P - v) ** 2).sum(axis=1))))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd, max_len = map(int, input().split())\n# build the table of max_len positions; for each vector print the closest position\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if parts:\n        print(0)\n"
+   },
+   "mistake": {
+    "text": "Taking np.argmax of the dot products.",
+    "why": "Dot products also grow with how long a vector is; the closest code is the one with the smallest squared distance."
+   }
+  },
+  {
+   "id": "dl-13-5-q9",
+   "display": "13.5.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Positions in a review",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input's first line is d (even); then one line per word: the word and its d numbers.\nTake the first review: lowercase, commas made spaces, split, keep the table words in order. Add positions 0, 1, 2, ... (for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d))) to their vectors. Run self-attention (scores / sqrt(d), row softmax). For each kept word print <i> <word> looks at <j> <word> <weight>: its position, the position and word with its biggest weight, and that weight (3 decimals). The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,Bad screen and weak battery,negative\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,te,మిక్సర్ మోటార్ బాలేదు,negative\n4,en,\"Battery lasts two days, very good phone\",positive\n"
+   },
+   "tests": [
+    {
+     "in": "4\nbad -2 1 0 0\nbattery 0 1 2 1\ngood 2 0 1 -1\nphone 0 1 2 -1\nscreen 0 1 2 -1\nvery 1 1 0 0\nweak -1 1 1 0\nబాగుంది 2 0 1 -1\nబాలేదు -2 0 1 0\n",
+     "out": "0 bad looks at 0 bad 0.922\n1 screen looks at 1 screen 0.709\n2 weak looks at 3 battery 0.415\n3 battery looks at 3 battery 0.762",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Bad screen and weak battery,negative\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,te,మిక్సర్ మోటార్ బాలేదు,negative\n4,en,\"Battery lasts two days, very good phone\",positive\n"
+     }
+    },
+    {
+     "in": "4\nbad -2.5 1.5 -0.5 0\nbattery -0.5 1 1.5 1\ndamaged -2 1.5 1 1.5\nfast 1.5 0 1 0.5\nlate -0.5 1.5 -0.5 -1.5\nscreen 0 1.5 2 -1\nvery 1.5 1 -0.5 -0.5\nweak -0.5 1.5 1 0\nwell 1.5 1.5 0 -1\nworks 0.5 -0.5 1.5 -0.5\n",
+     "out": "0 late looks at 0 late 0.747\n1 damaged looks at 1 damaged 0.958\n2 very looks at 2 very 0.936\n3 bad looks at 3 bad 0.615",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Late delivery and damaged box, very bad\",negative\n2,en,Bad screen and weak battery,negative\n3,en,Cooker whistle works well and it cooks fast,positive\n"
+     }
+    },
+    {
+     "in": "4\ngood 1.5 -0.5 1 -0.5\nhappy 2 1.5 0 -0.5\nmoney 0.5 0.5 0.5 0\nnot -1 2.5 -0.5 -0.5\nphone 0 1 2 -1\nsafe 1 0.5 1 -0.5\nచాలా 1.5 1 -0.5 -1.5\nతప్పు -1.5 1.5 0 1\nబాగుంది 1.5 0 0.5 -1\n",
+     "out": "0 phone looks at 0 phone 0.797\n1 not looks at 1 not 0.910\n2 good looks at 2 good 0.976",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Phone is not good,negative\n2,en,\"Charger heats up a lot, not safe\",negative\n3,en,\"Value for money, I am happy with this bag\",positive\n4,te,చీర రంగు చాలా బాగుంది,positive\n5,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "4\nbattery -0.5 1 1.5 0.5\ncold 0 1 1.5 -0.5\nfast 0.5 0.5 0.5 0\ngood 2 -0.5 1 -1.5\nphone -0.5 1 2 -0.5\nstrong 1 1 1 -1\nvery 1 1.5 -0.5 -0.5\nwell 1 1.5 0.5 -1\nworks 0.5 0.5 1 -1\nగట్టిగా 1 1 0.5 -0.5\nచాలా 0.5 1 0 -0.5\nబాలేదు -2.5 0 1 -0.5\nబ్యాటరీ 0 1 2 1.5\nవేడెక్కుతోంది -0.5 1.5 0.5 0.5\n",
+     "out": "0 battery looks at 0 battery 0.864\n1 very looks at 1 very 0.857\n2 good looks at 2 good 0.972\n3 phone looks at 3 phone 0.504",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,en,Cooker whistle works well and it cooks fast,positive\n3,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n4,en,Water bottle is strong and keeps water cold,positive\n5,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n"
+     }
+    },
+    {
+     "in": "4\nbattery -0.5 1 1.5 1.5\nfast 1 0 0.5 0\nhappy 2 1 0 -0.5\nmoney 0 1.5 0.5 0\nphone 0.5 1.5 1.5 -1\nsilent 1 0.5 1.5 0.5\nstrong 0.5 1.5 0.5 -0.5\nvery 1.5 0.5 0.5 0\nwaste -1.5 0 0.5 -0.5\nweak -1 1 1 0.5\nక్వాలిటీ -0.5 0.5 2 0.5\nసంతోషంగా 2 1 -0.5 1\n",
+     "out": "0 strong looks at 0 strong 0.778\n1 fast looks at 2 happy 0.573\n2 happy looks at 2 happy 0.775",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Strong bag and fast delivery, happy\",positive\n2,en,\"Value for money, I am happy with this bag\",positive\n3,en,\"Very happy, the fan is silent and strong\",positive\n4,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n5,en,\"Battery is weak and the phone is slow, waste\",negative\n"
+     }
+    },
+    {
+     "in": "4\nbad -2 1 0 0\nbattery 0.5 1 2.5 1\nfast 0.5 -0.5 1 0\ngood 2.5 0 0.5 -1\nhappy 1.5 1.5 0 -0.5\nmoney 0 0.5 1 0.5\nnot -1 2 0 0\nsafe 0.5 0 1.5 -0.5\nscreen 0.5 1 2 -1\nstrong 1 1 1 -1\nvery 1 1 0 -0.5\nweak -1.5 1 0.5 -0.5\nwell 1 1 0.5 -0.5\nworks 1 0.5 0.5 -0.5\nక్వాలిటీ 0 1 2 1\nసంతోషంగా 2 0.5 -0.5 1\n",
+     "out": "0 strong looks at 0 strong 0.601\n1 fast looks at 1 fast 0.402\n2 happy looks at 2 happy 0.691",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Strong bag and fast delivery, happy\",positive\n2,en,Bad screen and weak battery,negative\n3,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n4,en,\"Very good quality, battery works well\",positive\n5,en,\"Value for money, I am happy with this bag\",positive\n6,en,\"Charger heats up a lot, not safe\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each kept word's top position after adding positions: 0 bad looks at 0 bad 0.922; 1 screen looks at 1 screen 0.709; 2 weak looks at 3 battery 0.415; 3 battery looks at 3 battery 0.762."
+    },
+    {
+     "test": 1,
+     "why": "Each kept word's top position after adding positions: 0 late looks at 0 late 0.747; 1 damaged looks at 1 damaged 0.958; 2 very looks at 2 very 0.936; 3 bad looks at 3 bad 0.615."
+    },
+    {
+     "test": 2,
+     "why": "Each kept word's top position after adding positions: 0 phone looks at 0 phone 0.797; 1 not looks at 1 not 0.910; 2 good looks at 2 good 0.976."
+    }
+   ],
+   "hints": {
+    "idea": "The same word at two positions now has two different vectors, so it can look at different words.",
+    "approach": "X = np.array([table[w] for w in words]) + positions(len(words), d); W from the scaled row softmax; np.argmax(W[i]).",
+    "outline": "Read d and the table; words; X + P; W; for i: j = argmax; print i, word, j, words[j], W[i, j]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d and the table (until EOFError).",
+     "Read reviews.csv; clean the first review and keep the table words.",
+     "X = word vectors + positions.",
+     "W = row softmax of X @ X.T / np.sqrt(d).",
+     "Print each word's position, top position, top word and weight."
+    ],
+    "why": "Positions are added before the first block of every transformer. Words keep their meaning but gain where they sit, which changes the weights. Time O(k k d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef positions(n, d):\n    pos = np.arange(n).reshape(-1, 1)\n    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)\n    P = np.zeros((n, d))\n    P[:, 0::2] = np.sin(pos * rate)\n    P[:, 1::2] = np.cos(pos * rate)\n    return P\n\ndef attention(X):\n    S = X @ X.T / np.sqrt(X.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ X\n\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\nwords = [w for w in reviews[\"text\"].iloc[0].lower().replace(\",\", \" \").split() if w in table]\nX = np.array([table[w] for w in words]) + positions(len(words), d)\nW, _ = attention(X)\nfor i, w in enumerate(words):\n    j = int(np.argmax(W[i]))\n    print(f\"{i} {w} looks at {j} {words[j]} {W[i, j]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\nwords = reviews[\"text\"].iloc[0].split()\n# keep the table words, add positions, self-attention, each word's top position\nfor i, w in enumerate(words):\n    print(f\"{i} {w} looks at {i} {w} {1:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding positions by the word's place in the raw text, counting the skipped words.",
+    "why": "Positions count the kept words in order: 0, 1, 2, ..."
+   }
+  },
+  {
+   "id": "dl-13-5-q10",
+   "display": "13.5.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Reversed reviews",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input's first line is d (even); then one line per word: the word and its d numbers. Every review has at least one table word.\nFor every review keep its table words (lowercase, commas made spaces). Work out the average of the self-attention output (scores / sqrt(d), row softmax, weights @ input) for the words in order and for the words reversed, both with positions 0 to k - 1 added (for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d))). Print <review_id> <k> <a> <b>: the number of kept words, the distance (np.linalg.norm) between the two averages with positions, and the same distance without positions, both 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,మిక్సర్ మోటార్ బాలేదు,negative\n2,en,\"Battery is weak and the phone is slow, waste\",negative\n3,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n4,en,\"Lovely colour, very soft\",positive\n5,en,Phone is not good,negative\n6,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n7,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "4\nbattery 0 1 2 1\ncolour 0 1 1 0\ngood 2 0 1 -1\nlovely 2 1 0 0\nnot -1 2 0 0\nphone 0 1 2 -1\nsoft 1 1 1 -1\nvery 1 1 0 0\nwaste -2 0 1 0\nweak -1 1 1 0\nచాలా 1 1 0 -1\nడబ్బులు 0 1 1 -1\nపాడైంది -2 1 1 0\nఫోన్ 0 1 2 -1\nబాగా 2 0 1 -1\nబాగుంది 2 0 1 -1\nబాలేదు -2 0 1 0\nవేస్ట్ -2 0 1 1\n",
+     "out": "1 1 0.000 0.000\n2 4 0.449 0.000\n3 2 0.381 0.000\n4 4 0.307 0.000\n5 3 0.127 0.000\n6 1 0.000 0.000\n7 4 0.348 0.000",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,మిక్సర్ మోటార్ బాలేదు,negative\n2,en,\"Battery is weak and the phone is slow, waste\",negative\n3,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n4,en,\"Lovely colour, very soft\",positive\n5,en,Phone is not good,negative\n6,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n7,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "4\nbad -2 1 0.5 0\nbattery 0 1 2 0.5\nscreen 0 1 2 -1.5\nweak -1 0.5 0.5 0\nక్వాలిటీ 0.5 1.5 2.5 1\nచాలా 1 0.5 0 -1.5\nడబ్బులు 0 1 1 -1\nపాడైంది -2 0.5 1.5 0\nఫోన్ -0.5 1 2 -0.5\nబాగుంది 2 0.5 1.5 -1.5\nబాలేదు -1.5 0.5 1 -0.5\nబ్యాటరీ 0 1 2.5 1\nవేస్ట్ -2 0 1.5 1\nసూపర్ 2 1.5 -0.5 -0.5\n",
+     "out": "1 4 0.560 0.000\n2 4 0.297 0.000\n3 4 0.363 0.000\n4 5 0.266 0.000",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n2,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n3,en,Bad screen and weak battery,negative\n4,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n"
+     }
+    },
+    {
+     "in": "4\nbattery -0.5 1 2 1\ngood 2.5 0 1 -1\nnot -0.5 1.5 0 0\nphone -0.5 1 2 -1\nwaste -2 0.5 1 0\nweak -1 0.5 0.5 0\nఆలస్యం -1 0.5 0 -1\nక్వాలిటీ -0.5 0.5 2 1.5\nగట్టిగా 0.5 1 1 0.5\nచాలా 1 1 0 -1\nపాడైంది -2 1 1 0\nఫోన్ -0.5 1 1.5 -1\nబాగుంది 2 0 1 -1.5\nబ్యాటరీ 0.5 1.5 2 1\nసూపర్ 2.5 1 -0.5 0.5\n",
+     "out": "1 5 0.343 0.000\n2 3 0.353 0.000\n3 4 0.465 0.000\n4 4 0.498 0.000\n5 2 0.682 0.000\n6 1 0.000 0.000",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n2,en,Phone is not good,negative\n3,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n4,en,\"Battery is weak and the phone is slow, waste\",negative\n5,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n6,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n"
+     }
+    },
+    {
+     "in": "4\nbattery 0 1 2 1\ngood 3 -1 1 -1\nnot -2 3 0 0\nphone 0 2 2 -2\nsafe 2 0 0 -1\nvery 2 1 0 -1\nwaste -3 -1 1 0\nweak -2 2 1 -1\nఫోన్ 0 0 2 -1\nబాగా 1 -1 1 0\nసంతోషంగా 1 0 1 1\n",
+     "out": "1 4 0.258 0.000\n2 4 0.287 0.000\n3 2 0.264 0.000\n4 3 0.239 0.000",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery is weak and the phone is slow, waste\",negative\n2,en,\"Battery lasts two days, very good phone\",positive\n3,en,\"Charger heats up a lot, not safe\",negative\n4,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n"
+     }
+    },
+    {
+     "in": "4\nbad -2 1 -1 -1\ndamaged -2 1 1 0\nlate 0 1 1 -2\nstopped -2 1 2 1\nvery 1 0 0 0\nworking 0 0 2 2\nక్వాలిటీ 1 1 2 2\nసంతోషంగా 2 1 1 1\n",
+     "out": "1 2 0.360 0.000\n2 2 0.288 0.000\n3 4 0.327 0.000",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n2,en,Earphones stopped working after three days,negative\n3,en,\"Late delivery and damaged box, very bad\",negative\n"
+     }
+    },
+    {
+     "in": "4\nnot -1 3 1 0\nsafe 0 0 1 -1\nఆలస్యం -1 1 -1 -1\nచాలా 1 2 -1 -1\nపాడైంది -1 1 2 -1\nబాగా 3 -1 1 -1\n",
+     "out": "1 2 0.353 0.000\n2 2 0.052 0.000\n3 2 0.453 0.000",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n2,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n3,en,\"Charger heats up a lot, not safe\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Distances with and without positions: 1 1 0.000 0.000; 2 4 0.449 0.000; 3 2 0.381 0.000; 4 4 0.307 0.000; 5 3 0.127 0.000; 6 1 0.000 0.000; 7 4 0.348 0.000."
+    },
+    {
+     "test": 1,
+     "why": "Distances with and without positions: 1 4 0.560 0.000; 2 4 0.297 0.000; 3 4 0.363 0.000; 4 5 0.266 0.000."
+    },
+    {
+     "test": 2,
+     "why": "Distances with and without positions: 1 5 0.343 0.000; 2 3 0.353 0.000; 3 4 0.465 0.000; 4 4 0.498 0.000; 5 2 0.682 0.000; 6 1 0.000 0.000."
+    }
+   ],
+   "hints": {
+    "idea": "Without positions the distance is always 0; with positions it is 0 only for a single word or a palindrome.",
+    "approach": "For each review: X; P = positions(k, d); four attention runs; np.linalg.norm of the differences.",
+    "outline": "Loop over the reviews: words, X, P, with_p, without; print rid, k, both distances."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d and the table.",
+     "Loop over review_id and text.",
+     "X from the kept words; P for k positions.",
+     "with = norm(mean attention(X + P) - mean attention(X[::-1] + P)).",
+     "without = the same without P; print the line."
+    ],
+    "why": "This measures how much word order now changes a review's vector. A one-word review has nothing to reorder, so both distances are 0. Time O(total words * k * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef positions(n, d):\n    pos = np.arange(n).reshape(-1, 1)\n    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)\n    P = np.zeros((n, d))\n    P[:, 0::2] = np.sin(pos * rate)\n    P[:, 1::2] = np.cos(pos * rate)\n    return P\n\ndef attention(X):\n    S = X @ X.T / np.sqrt(X.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ X\n\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\nfor rid, text in zip(reviews[\"review_id\"], reviews[\"text\"]):\n    words = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\n    X = np.array([table[w] for w in words])\n    P = positions(len(words), d)\n    with_p = np.linalg.norm(attention(X + P)[1].mean(axis=0) - attention(X[::-1] + P)[1].mean(axis=0))\n    without = np.linalg.norm(attention(X)[1].mean(axis=0) - attention(X[::-1])[1].mean(axis=0))\n    print(rid, len(words), f\"{with_p:.3f}\", f\"{without:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\n# for each review: pooled attention vector in order and reversed, with and without positions\nfor rid in reviews[\"review_id\"]:\n    print(rid, 0, f\"{0:.3f}\", f\"{0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Reversing X + P instead of X.",
+    "why": "Reverse the words, then add the positions, so position 0 goes to the new first word."
+   }
+  },
+  {
+   "id": "dl-13-5-q11",
+   "display": "Assignment 13.5",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Order-aware review scores",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input's first line is d (even), the second a scale s, the third a sentiment direction (d numbers); then one line per word: the word and its d numbers. Every review has a table word.\nFor every review: X = its table words' vectors (lowercase, commas made spaces); add s times the positions 0 to k - 1 (for each pair of columns 2i and 2i + 1: sin(pos / 10000 ** (2i / d)) and cos(pos / 10000 ** (2i / d))); self-attention (scores / sqrt(d), row softmax with the max subtracted, weights @ input); average the rows; score = average @ direction; positive if score > 0. Print <review_id> <score> <prediction> (2 decimals). Then with positions correct <k> of <n> and without positions correct <k> of <n> (the same with s = 0).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+   },
+   "tests": [
+    {
+     "in": "4\n1\n1 0 0 0\ncracked -2 1 0 -1\ngood 2 0 1 -1\nmoney 0 1 1 0\nscreen 0 1 2 -1\nsilent 1 0 1 1\nvery 1 1 0 0\nwaste -2 0 1 0\nwrong -2 1 0 1\nక్వాలిటీ 0 1 2 1\nచాలా 1 1 0 -1\nతప్పు -2 1 0 1\nఫోన్ 0 1 2 -1\nబాగా 2 0 1 -1\nబాగుంది 2 0 1 -1\nసంతోషంగా 2 1 0 1\nసూపర్ 2 1 0 0\n",
+     "out": "1 1.91 positive\n2 -2.00 negative\n3 2.20 positive\n4 -2.00 negative\n5 2.00 positive\n6 -0.45 negative\n7 1.85 positive\nwith positions correct 7 of 7\nwithout positions correct 7 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+     }
+    },
+    {
+     "in": "4\n1\n1 0 0 0\nbad -1.5 1 -0.5 -0.5\nbattery -0.5 1 2 1\ncolour 0 1 1 -0.5\ndamaged -1.5 1.5 1 1\nfast 1.5 0 0.5 0\ngood 2 0 1.5 -1\nhappy 2 1.5 0 -1\nlate -1 1 -0.5 -1.5\nlovely 2 1 0.5 -0.5\nphone 0.5 1 2 -0.5\nsilent 0.5 -0.5 1 1\nsoft 0.5 1 1 -1\nstrong 1 1.5 0.5 -1.5\nvery 1 1 -0.5 0\nక్వాలిటీ -0.5 1 2 1.5\nచాలా 1 1 0.5 -1\nబాగుంది 2 0 0.5 -1.5\nసూపర్ 2.5 1.5 0 0.5\n",
+     "out": "1 1.61 positive\n2 -0.26 negative\n3 2.23 positive\n4 1.29 positive\n5 1.94 positive\n6 1.75 positive\n7 2.04 positive\nwith positions correct 7 of 7\nwithout positions correct 7 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Lovely colour, very soft\",positive\n2,en,\"Late delivery and damaged box, very bad\",negative\n3,en,\"Strong bag and fast delivery, happy\",positive\n4,en,\"Battery lasts two days, very good phone\",positive\n5,en,Saree colour is lovely and the cloth is soft,positive\n6,en,\"Good fan, very silent at night\",positive\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+     }
+    },
+    {
+     "in": "4\n0.5\n1 0.5 0 0\nbad -2 0 0 -1\nbattery 0 1 3 2\nfast 1 0 1 -1\ngood 3 1 0 -1\nnot -2 3 0 1\nsafe 1 0 2 -1\nscreen 0 1 2 -1\nsilent 0 1 0 2\nvery 2 2 -1 0\nweak -1 2 2 0\nwell 1 1 0 -1\nworks 1 1 2 -1\nక్వాలిటీ 1 2 3 2\nచాలా 1 1 0 0\nఫోన్ 1 0 2 0\nబాగా 2 1 1 -1\nబాగుంది 2 0 1 -1\nబాలేదు -1 0 0 1\nబ్యాటరీ 0 0 3 1\nసంతోషంగా 2 0 1 1\nసూపర్ 3 2 -1 -1\n",
+     "out": "1 0.05 positive\n2 2.56 positive\n3 2.31 positive\n4 -0.75 negative\n5 0.64 positive\n6 1.88 positive\n7 2.40 positive\n8 2.90 positive\n9 1.74 positive\nwith positions correct 7 of 9\nwithout positions correct 8 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Bad screen and weak battery,negative\n2,en,\"Very good quality, battery works well\",positive\n3,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n4,te,మిక్సర్ మోటార్ బాలేదు,negative\n5,en,\"Charger heats up a lot, not safe\",negative\n6,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n7,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n8,en,\"Good fan, very silent at night\",positive\n9,en,Cooker whistle works well and it cooks fast,positive\n"
+     }
+    },
+    {
+     "in": "4\n1\n1 0.5 0 0.5\nbattery 0.5 0.5 2 0.5\ncolour -0.5 0.5 1 0\nhappy 2 1.5 -0.5 -1\nlovely 1.5 1 -0.5 0.5\nmoney 0 1.5 0.5 -0.5\nnot -1 2 0.5 0\nphone 0 1 1.5 -1\nsafe 0.5 0.5 1 -1\nsilent 1 0 1.5 1.5\nsoft 1 0.5 1.5 -1.5\nstrong 1 1.5 0.5 -1\nvery 0.5 1.5 0.5 0.5\nwaste -2 0 1 -0.5\nweak -1.5 1 1.5 0\nచాలా 1 1 -0.5 -1\nడబ్బులు 0 1 0.5 -1\nపాడైంది -2 1 1 0\nఫోన్ 0 0.5 1.5 -1.5\nబాగుంది 2 0.5 1 -1.5\nబాలేదు -2.5 0.5 1 0.5\nబ్యాటరీ -0.5 1 2 1\nవేడెక్కుతోంది -0.5 0.5 1.5 0.5\nవేస్ట్ -2 -0.5 1 0.5\n",
+     "out": "1 0.66 positive\n2 2.50 positive\n3 3.13 positive\n4 1.30 positive\n5 -1.00 negative\n6 2.43 positive\n7 2.99 positive\n8 1.15 positive\n9 -0.21 negative\nwith positions correct 6 of 9\nwithout positions correct 8 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery is weak and the phone is slow, waste\",negative\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,en,\"Very happy, the fan is silent and strong\",positive\n4,en,\"Charger heats up a lot, not safe\",negative\n5,te,మిక్సర్ మోటార్ బాలేదు,negative\n6,en,Saree colour is lovely and the cloth is soft,positive\n7,en,\"Value for money, I am happy with this bag\",positive\n8,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n9,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "4\n0.5\n1 -0.5 0 0.5\nbad -1 1 1 0\nbattery 0 1 1 1\ncolour 0 1 1 0\ndamaged -2 0 2 0\nfast 1 1 1 -1\nhappy 2 1 0 -1\nlate -1 1 0 -1\nlovely 3 1 1 0\nphone 0 1 3 -1\nsoft 2 1 2 0\nstrong 0 2 1 -2\nvery 1 1 1 0\nwaste -3 0 2 1\nweak -2 1 2 1\nచాలా 1 0 0 0\nబాలేదు -3 0 2 1\nవేడెక్కుతోంది -1 0 2 -1\n",
+     "out": "1 -1.67 negative\n2 -1.17 negative\n3 -0.17 negative\n4 2.07 positive\n5 -2.50 negative\n6 -0.86 negative\n7 -0.14 negative\nwith positions correct 6 of 7\nwithout positions correct 6 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Delivery was late and the box was damaged,negative\n2,en,\"Battery is weak and the phone is slow, waste\",negative\n3,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n4,en,\"Lovely colour, very soft\",positive\n5,te,మిక్సర్ మోటార్ బాలేదు,negative\n6,en,\"Late delivery and damaged box, very bad\",negative\n7,en,\"Strong bag and fast delivery, happy\",positive\n"
+     }
+    },
+    {
+     "in": "4\n0.5\n1 -0.5 0 0\ngood 1.5 -0.5 1 -1\nhappy 2 1 0 -0.5\nmoney 0.5 0.5 1 0\nsilent 1.5 -0.5 1.5 1\nvery 1.5 0.5 -0.5 -0.5\nక్వాలిటీ 0 1 2.5 1\nగట్టిగా 1.5 0.5 1 0\nడబ్బులు 0 1 1 -1.5\nతప్పు -2.5 1 -0.5 1\nపాడైంది -2 0.5 1 0\nఫోన్ 0 1.5 1.5 -1\nబాలేదు -1.5 -0.5 1 0\nవేస్ట్ -1.5 0 1 1\n",
+     "out": "1 -0.77 negative\n2 1.00 positive\n3 1.27 positive\n4 1.92 positive\n5 -1.11 negative\n6 -3.25 negative\nwith positions correct 6 of 6\nwithout positions correct 6 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n2,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n3,en,\"Value for money, I am happy with this bag\",positive\n4,en,\"Good fan, very silent at night\",positive\n5,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n6,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every review scored with positions added: with positions correct 7 of 7; without positions correct 7 of 7."
+    },
+    {
+     "test": 1,
+     "why": "Every review scored with positions added: with positions correct 7 of 7; without positions correct 7 of 7."
+    },
+    {
+     "test": 2,
+     "why": "Every review scored with positions added: with positions correct 7 of 9; without positions correct 8 of 9."
+    }
+   ],
+   "hints": {
+    "idea": "Scaling the positions sets how loud the order is next to the word meanings.",
+    "approach": "Write positions() and attention() once; in the loop compute the score with X + s * P and with X alone.",
+    "outline": "Read d, s, direction, table; loop: X, score with positions, score without, guesses, counts; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, s, the direction and the table.",
+     "Loop over review_id, text and label.",
+     "X from the kept words; P = positions(k, d).",
+     "score = mean of attention(X + s * P) @ direction; also without positions.",
+     "Count both against label; print the lines and the two counts."
+    ],
+    "why": "Positions add order but also noise: here nothing is learned, so the count may go up or down. Real models learn how to use positions during training. Time O(total words * k * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef positions(n, d):\n    pos = np.arange(n).reshape(-1, 1)\n    rate = 1 / 10000 ** (np.arange(0, d, 2) / d)\n    P = np.zeros((n, d))\n    P[:, 0::2] = np.sin(pos * rate)\n    P[:, 1::2] = np.cos(pos * rate)\n    return P\n\ndef attention(X):\n    S = X @ X.T / np.sqrt(X.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ X\n\nd = int(input())\ns = float(input())\ndirection = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\nright_with = right_without = 0\nfor rid, text, label in zip(reviews[\"review_id\"], reviews[\"text\"], reviews[\"label\"]):\n    words = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\n    X = np.array([table[w] for w in words])\n    score = attention(X + s * positions(len(words), d))[1].mean(axis=0) @ direction\n    plain = attention(X)[1].mean(axis=0) @ direction\n    guess = \"positive\" if score > 0 else \"negative\"\n    right_with += guess == label\n    right_without += (\"positive\" if plain > 0 else \"negative\") == label\n    print(rid, f\"{score:.2f}\", guess)\nprint(f\"with positions correct {right_with} of {len(reviews)}\")\nprint(f\"without positions correct {right_without} of {len(reviews)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ns = float(input())\ndirection = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\n# for each review: X + s * positions, self-attention, mean, score = mean @ direction\nfor rid in reviews[\"review_id\"]:\n    print(rid, f\"{0:.2f}\", \"positive\")\nprint(f\"with positions correct 0 of {len(reviews)}\")\nprint(f\"without positions correct 0 of {len(reviews)}\")\n"
+   },
+   "mistake": {
+    "text": "Adding positions after attention.",
+    "why": "Positions go in before attention: attention(X + s * P), so the weights can use them."
+   }
+  }
+ ]
+}

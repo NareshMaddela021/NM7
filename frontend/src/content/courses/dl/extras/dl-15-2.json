@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-15-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Generator: noise z to a fake, for example sigmoid(z @ Wg + bg) for pixels in 0 to 1.",
+   "Discriminator: D(x) = sigmoid(x @ wd + bd), the probability that x is real.",
+   "D loss = -mean(log D(real)) - mean(log(1 - D(fake))); G loss = -mean(log D(fake)).",
+   "Balance: D = 0.5 everywhere, losses 1.386 and 0.693. Best D for shares: real / (real + fake).",
+   "Mode collapse: fakes with little variety; compare mean pairwise distances."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nnoise = np.random.default_rng(1).normal(size=(2, 3))\nprint(noise.shape)\n",
+    "note": "Seeded noise: the generator's input. Each row becomes one fake."
+   },
+   {
+    "code": "import numpy as np\n\nprob = np.array([0.6, 0.95, 0.3])\nprint(-np.log(prob))\n",
+    "note": "-log p for each probability: small when p is near 1, big when p is near 0. Both GAN losses are means of terms like these."
+   },
+   {
+    "code": "import numpy as np\n\na, b = np.array([0.2, 0.3]), np.array([0.6, 0.1])\nprint(a / (a + b))\n",
+    "note": "Shares divided by their sum per position: the form of the best discriminator."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# d_loss = bce(D(real), ones) + bce(D(fake.detach()), zeros)\n# g_loss = bce(D(fake), ones)\n",
+    "note": "The two losses with nn.BCELoss; the generator labels its fakes 1. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Training the generator on log(1 - D(fake)).",
+    "fix": "Its slope is tiny when D(fake) is small; use -mean(log D(fake)) (fakes labelled 1 in BCE)."
+   },
+   {
+    "mistake": "Thinking a falling generator loss alone means better fakes.",
+    "fix": "Look at both losses together and at the fakes themselves: their quality and their variety."
+   },
+   {
+    "mistake": "Letting the discriminator's step change the generator.",
+    "fix": "In PyTorch use fake.detach() for the discriminator's loss."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does a GAN's discriminator output for a picture?",
+   "options": [
+    "A new picture",
+    "The probability that the picture is real",
+    "Random noise",
+    "The generator's loss"
+   ],
+   "answer": 1,
+   "explain": "The discriminator is a classifier with a sigmoid output: the probability that its input is a real sample."
+  },
+  {
+   "q": "D(real) = [0.9, 0.9] and D(fake) = [0.1, 0.1]. What is the discriminator loss -mean(log D(real)) - mean(log(1 - D(fake)))?",
+   "options": [
+    "0.105",
+    "0.211",
+    "1.386",
+    "4.605"
+   ],
+   "answer": 1,
+   "explain": "-log 0.9 = 0.105 for the real part and -log(1 - 0.1) = 0.105 for the fake part: 0.211 in all."
+  },
+  {
+   "q": "At the balance point the discriminator gives 0.5 to everything. What is the generator loss -mean(log D(fake))?",
+   "options": [
+    "0",
+    "0.5",
+    "1.386",
+    "0.693"
+   ],
+   "answer": 3,
+   "explain": "-log 0.5 = log 2 = 0.693. The discriminator's loss is then 2 log 2 = 1.386."
+  },
+  {
+   "q": "Why is -log D(fake) used for the generator instead of log(1 - D(fake))?",
+   "options": [
+    "It gives a strong push when the fakes are bad (D(fake) small)",
+    "It is faster to compute",
+    "It makes D stronger",
+    "It removes the need for a discriminator"
+   ],
+   "answer": 0,
+   "explain": "At D(fake) = 0.01 the slope of -log p is about -100 but that of log(1 - p) only about -1, so the old form barely moves the generator early on."
+  },
+  {
+   "q": "A GAN trained on digits makes only 1s, all almost the same. What is this called?",
+   "options": [
+    "Overfitting the discriminator",
+    "Mode collapse",
+    "Vanishing gradients",
+    "Data augmentation"
+   ],
+   "answer": 1,
+   "explain": "Mode collapse: the generator found one kind of fake that fools the checker and keeps making it; the fakes have little variety."
+  }
+ ]
+}

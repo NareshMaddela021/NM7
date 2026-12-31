@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-16-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Bytes = count x bytes per number: float32 4, float16 2, int8 1.",
+   "scale = (hi - lo) / 255, with lo <= 0 <= hi.",
+   "zp = round(-128 - lo / scale); q = clip(round(w / scale) + zp, -128, 127).",
+   "Back: (q - zp) x scale; error at most scale / 2.",
+   "Measure test accuracy before and after quantising."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\na = np.array([300.0, -300.0, 12.6])\nprint(np.clip(np.round(a), -128, 127).astype(np.int8))\n",
+    "note": "Round, then clip into the int8 range, then store as int8. Without np.clip, astype wraps big values around."
+   },
+   {
+    "code": "import numpy as np\n\nv = np.zeros(1000, dtype=np.float32)\nprint(v.nbytes, v.astype(np.int8).nbytes)\n",
+    "note": "nbytes gives the memory of an array: 4 bytes per float32, 1 per int8."
+   },
+   {
+    "code": "step = 0.02\ncode, zero = 37, -5\nprint(round((code - zero) * step, 4))\n",
+    "note": "Going back from an integer code to a float: subtract the zero point, multiply by the step."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# small = torch.ao.quantization.quantize_dynamic(model, {nn.Linear}, dtype=torch.qint8)\n",
+    "note": "One line makes every Linear layer's weights 8-bit. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Taking the range from one side only, or skipping np.clip: values outside -128 to 127 wrap around and flip sign.",
+    "fix": "Use lo = min(w.min(), 0) and hi = max(w.max(), 0), and clip before astype(np.int8)."
+   },
+   {
+    "mistake": "Forgetting the zero point when going back to floats.",
+    "fix": "back = (q - zp) * scale; work in float (q.astype(float)) so the subtraction does not overflow int8."
+   },
+   {
+    "mistake": "Claiming the smaller model is just as good without measuring.",
+    "fix": "Compare test accuracy (or error) before and after, as the video does: 91.4 percent to 91.2 percent."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A model has 500,000 weights stored as float32. About how big is the file, and how big in 8-bit?",
+   "options": [
+    "2 MB and 0.5 MB",
+    "0.5 MB and 2 MB",
+    "4 MB and 1 MB",
+    "2 MB and 1 MB"
+   ],
+   "answer": 0,
+   "explain": "500,000 x 4 bytes = 2,000,000 bytes = 2 MB; at 1 byte each it is 0.5 MB, plus a little bookkeeping."
+  },
+  {
+   "q": "Weights range from -0.5 to 1.0. What is the 8-bit scale?",
+   "options": [
+    "1.0 / 255",
+    "1.5 / 127",
+    "1.5 / 255",
+    "0.5 / 255"
+   ],
+   "answer": 2,
+   "explain": "scale = (hi - lo) / 255 = (1.0 - (-0.5)) / 255 = 1.5 / 255, about 0.00588."
+  },
+  {
+   "q": "After quantising with scale 0.01, what is the largest possible rounding error of a weight inside the range?",
+   "options": [
+    "0.01",
+    "0.005",
+    "0.0001",
+    "There is no limit"
+   ],
+   "answer": 1,
+   "explain": "Rounding moves a value at most half a step: 0.01 / 2 = 0.005."
+  },
+  {
+   "q": "Why can one weight of 8.0 among weights near 0.5 hurt quantisation?",
+   "options": [
+    "int8 cannot store 8.0",
+    "It changes the zero point to 8",
+    "It makes the file bigger",
+    "The range grows, so every step is bigger and the small weights lose precision"
+   ],
+   "answer": 3,
+   "explain": "256 steps must now cover up to 8.0, so the scale is much bigger and the small weights round more coarsely."
+  },
+  {
+   "q": "In the video, what happened after 8-bit quantisation?",
+   "options": [
+    "2.68 MB to 0.68 MB, accuracy 91.4 percent to 91.2 percent",
+    "2.68 MB to 1.34 MB, accuracy unchanged",
+    "0.68 MB to 2.68 MB",
+    "2.68 MB to 0.68 MB, accuracy 91.4 percent to 81.2 percent"
+   ],
+   "answer": 0,
+   "explain": "The video's PyTorch run made the file about 4 times smaller (2.68 MB to 0.68 MB) for a small accuracy drop (91.4 percent to 91.2 percent)."
+  }
+ ]
+}

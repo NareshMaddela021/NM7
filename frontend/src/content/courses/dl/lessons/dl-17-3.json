@@ -1,0 +1,571 @@
+{
+ "id": "dl-17-3",
+ "course": "dl",
+ "chapter": 17,
+ "n": 3,
+ "title": "Project - demand forecast",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a day-ahead demand forecast in numpy on the power data: day rows with known features, a yesterday baseline, linear + weather, a time-ordered split, and the video's results read honestly.",
+ "words": [
+  {
+   "te": "రోజు ముందు అంచనా",
+   "en": "day-ahead forecast",
+   "meaning": "Forecasting all 24 hours of tomorrow at a fixed time today, using only what is known by then."
+  },
+  {
+   "te": "నిన్నటి పద్ధతి",
+   "en": "yesterday baseline",
+   "meaning": "The forecast for each hour of tomorrow is the demand at the same hour today."
+  },
+  {
+   "te": "వాతావరణ లక్షణాలు",
+   "en": "weather features",
+   "meaning": "The temperature forecast for tomorrow and today's temperature at the same hour, given to the model."
+  },
+  {
+   "te": "సమయ క్రమ విభజన",
+   "en": "time-ordered split",
+   "meaning": "Older days train the model and later days test it; never shuffle days or train on a test day."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The project: plan tomorrow's 24 hours today",
+   "text": "ఒక made-up town కు విద్యుత్ ఇచ్చే power distribution company ప్రతి రోజు మధ్యాహ్నం, రేపటి 24 గంటల డిమాండ్ ను ముందే అంచనా వేయాలి: ఎంత విద్యుత్ కొనాలో, ఏ plant నడపాలో అప్పుడే నిర్ణయిస్తారు. ఇదే రోజు ముందు అంచనా (day-ahead forecast). లైన్ వారీగా: d లో 4 రోజుల గంట గంట demand (MW). మొదటి baseline 'నిన్నటిలాగే' (yesterday): రేపటి గంట h = ఈ రోజు గంట h. np.abs(...).mean() సగటు పరమ దోషం (MAE, 11.1). Peak గంట కూడా చూస్తాం: సాయంత్రం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "d = np.array([",
+    "    [50.2, 44.3, 39.7, 38.2, 39.1, 36.7, 46.3, 51.5, 59.3, 67.7, 61.9, 63.8, 62.3, 63.0, 60.3, 68.7, 65.0, 67.6, 68.7, 72.3, 73.9, 67.5, 59.0, 57.5],",
+    "    [48.0, 41.6, 38.8, 38.7, 39.5, 37.0, 46.4, 49.6, 57.3, 64.8, 58.3, 62.5, 61.7, 65.4, 60.7, 63.8, 63.5, 66.8, 70.3, 71.7, 72.1, 65.1, 56.8, 54.1],",
+    "    [47.0, 44.7, 37.2, 38.1, 36.9, 39.6, 48.5, 50.6, 57.9, 65.5, 62.1, 61.3, 61.9, 62.5, 59.5, 64.1, 66.1, 67.9, 67.4, 72.6, 71.9, 66.7, 57.1, 54.0],",
+    "    [44.0, 38.4, 34.5, 33.8, 31.2, 32.1, 40.1, 47.9, 56.3, 59.3, 56.1, 58.5, 58.1, 54.6, 58.3, 61.7, 58.8, 63.8, 65.3, 65.6, 68.4, 63.2, 55.1, 48.5]])",
+    "pred = d[2]                       # day 3 forecast: same hour on day 2",
+    "print(\"yesterday baseline MAE for day 3:\", round(float(np.abs(pred - d[3]).mean()), 2))",
+    "print(\"peak hour of day 3:\", int(d[3].argmax()), \"at\", d[3].max(), \"MW\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "yesterday baseline MAE for day 3: 4.48",
+    "peak hour of day 3: 20 at 68.4 MW"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d = np.array([",
+        "    [50.2, 44.3, 39.7, 38.2, 39.1, 36.7, 46.3, 51.5, 59.3, 67.7, 61.9, 63.8, 62.3, 63.0, 60.3, 68.7, 65.0, 67.6, 68.7, 72.3, 73.9, 67.5, 59.0, 57.5],",
+        "    [48.0, 41.6, 38.8, 38.7, 39.5, 37.0, 46.4, 49.6, 57.3, 64.8, 58.3, 62.5, 61.7, 65.4, 60.7, 63.8, 63.5, 66.8, 70.3, 71.7, 72.1, 65.1, 56.8, 54.1],",
+        "    [47.0, 44.7, 37.2, 38.1, 36.9, 39.6, 48.5, 50.6, 57.9, 65.5, 62.1, 61.3, 61.9, 62.5, 59.5, 64.1, 66.1, 67.9, 67.4, 72.6, 71.9, 66.7, 57.1, 54.0],",
+        "    [44.0, 38.4, 34.5, 33.8, 31.2, 32.1, 40.1, 47.9, 56.3, 59.3, 56.1, 58.5, 58.1, 54.6, 58.3, 61.7, 58.8, 63.8, 65.3, 65.6, 68.4, 63.2, 55.1, 48.5]])",
+        "pred = d[2]                       # day 3 forecast: same hour on day 2",
+        "print(\"yesterday baseline MAE for day 3:\", round(float(np.abs(pred - d[3]).mean()), 2))",
+        "print(\"peak hour of day 3:\", int(d[3].argmax()), \"at\", d[3].max(), \"MW\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "yesterday baseline MAE for day 3: 4.48",
+        "peak hour of day 3: 20 at 68.4 MW"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Day-ahead rows: only what is known today",
+   "text": "Day-ahead లో ఒక నియమం: అంచనా వేసే సమయానికి తెలిసిన సంఖ్యలే వాడాలి. రేపటి గంట h కు మనకు తెలిసినవి: ఈ రోజు అదే గంట demand, రేపటి ఉష్ణోగ్రత అంచనా (weather forecast), ఈ రోజు అదే గంట ఉష్ణోగ్రత. రేపటి 'గత గంట' demand మనకు తెలియదు, అది ఇంకా జరగలేదు. లైన్ వారీగా: feats(k) మూడు columns ను np.column_stack తో కలుపుతుంది: 24 వరుసలు, 3 columns. y = d[k] లక్ష్యం. రోజు 1, 2 వరుసలను np.vstack తో కలిపితే 48 training వరుసలు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "d = np.array([",
+    "    [50.2, 44.3, 39.7, 38.2, 39.1, 36.7, 46.3, 51.5, 59.3, 67.7, 61.9, 63.8, 62.3, 63.0, 60.3, 68.7, 65.0, 67.6, 68.7, 72.3, 73.9, 67.5, 59.0, 57.5],",
+    "    [48.0, 41.6, 38.8, 38.7, 39.5, 37.0, 46.4, 49.6, 57.3, 64.8, 58.3, 62.5, 61.7, 65.4, 60.7, 63.8, 63.5, 66.8, 70.3, 71.7, 72.1, 65.1, 56.8, 54.1],",
+    "    [47.0, 44.7, 37.2, 38.1, 36.9, 39.6, 48.5, 50.6, 57.9, 65.5, 62.1, 61.3, 61.9, 62.5, 59.5, 64.1, 66.1, 67.9, 67.4, 72.6, 71.9, 66.7, 57.1, 54.0],",
+    "    [44.0, 38.4, 34.5, 33.8, 31.2, 32.1, 40.1, 47.9, 56.3, 59.3, 56.1, 58.5, 58.1, 54.6, 58.3, 61.7, 58.8, 63.8, 65.3, 65.6, 68.4, 63.2, 55.1, 48.5]])",
+    "t = np.array([",
+    "    [26.1, 25.2, 23.1, 24.2, 24.5, 24.9, 26.8, 27.1, 29.8, 31.9, 31.6, 33.8, 34.8, 35.6, 36.1, 37.6, 36.3, 36.9, 35.9, 33.6, 32.7, 30.0, 28.7, 27.7],",
+    "    [26.1, 25.2, 23.6, 24.8, 25.4, 24.9, 27.0, 27.3, 29.8, 32.6, 31.3, 33.8, 35.4, 36.7, 36.6, 38.2, 37.3, 37.1, 35.8, 33.6, 32.8, 30.1, 28.6, 28.3],",
+    "    [24.1, 23.5, 21.2, 21.9, 22.9, 23.1, 25.2, 25.2, 27.9, 29.9, 29.9, 31.3, 32.7, 34.4, 33.9, 36.2, 35.2, 35.2, 33.9, 32.0, 30.6, 28.3, 26.5, 26.0],",
+    "    [24.8, 24.6, 22.5, 23.5, 23.5, 24.5, 26.3, 26.5, 28.3, 30.8, 30.7, 32.9, 33.2, 34.8, 35.6, 36.4, 36.2, 35.2, 34.2, 32.6, 31.1, 28.9, 28.2, 27.4]])",
+    "def feats(k):            # rows for day k, known by noon of day k - 1",
+    "    return np.column_stack([d[k - 1], t[k], t[k - 1]])",
+    "X = np.vstack([feats(1), feats(2)])",
+    "y = np.concatenate([d[1], d[2]])",
+    "print(\"training rows:\", X.shape, \"targets:\", y.shape)",
+    "print(\"hour 18 of day 2:\", feats(2)[18].tolist(), \"target\", d[2][18])"
+   ],
+   "newLine": 13,
+   "answer": [
+    "training rows: (48, 3) targets: (48,)",
+    "hour 18 of day 2: [70.3, 33.9, 35.8] target 67.4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d = np.array([",
+        "    [50.2, 44.3, 39.7, 38.2, 39.1, 36.7, 46.3, 51.5, 59.3, 67.7, 61.9, 63.8, 62.3, 63.0, 60.3, 68.7, 65.0, 67.6, 68.7, 72.3, 73.9, 67.5, 59.0, 57.5],",
+        "    [48.0, 41.6, 38.8, 38.7, 39.5, 37.0, 46.4, 49.6, 57.3, 64.8, 58.3, 62.5, 61.7, 65.4, 60.7, 63.8, 63.5, 66.8, 70.3, 71.7, 72.1, 65.1, 56.8, 54.1],",
+        "    [47.0, 44.7, 37.2, 38.1, 36.9, 39.6, 48.5, 50.6, 57.9, 65.5, 62.1, 61.3, 61.9, 62.5, 59.5, 64.1, 66.1, 67.9, 67.4, 72.6, 71.9, 66.7, 57.1, 54.0],",
+        "    [44.0, 38.4, 34.5, 33.8, 31.2, 32.1, 40.1, 47.9, 56.3, 59.3, 56.1, 58.5, 58.1, 54.6, 58.3, 61.7, 58.8, 63.8, 65.3, 65.6, 68.4, 63.2, 55.1, 48.5]])",
+        "t = np.array([",
+        "    [26.1, 25.2, 23.1, 24.2, 24.5, 24.9, 26.8, 27.1, 29.8, 31.9, 31.6, 33.8, 34.8, 35.6, 36.1, 37.6, 36.3, 36.9, 35.9, 33.6, 32.7, 30.0, 28.7, 27.7],",
+        "    [26.1, 25.2, 23.6, 24.8, 25.4, 24.9, 27.0, 27.3, 29.8, 32.6, 31.3, 33.8, 35.4, 36.7, 36.6, 38.2, 37.3, 37.1, 35.8, 33.6, 32.8, 30.1, 28.6, 28.3],",
+        "    [24.1, 23.5, 21.2, 21.9, 22.9, 23.1, 25.2, 25.2, 27.9, 29.9, 29.9, 31.3, 32.7, 34.4, 33.9, 36.2, 35.2, 35.2, 33.9, 32.0, 30.6, 28.3, 26.5, 26.0],",
+        "    [24.8, 24.6, 22.5, 23.5, 23.5, 24.5, 26.3, 26.5, 28.3, 30.8, 30.7, 32.9, 33.2, 34.8, 35.6, 36.4, 36.2, 35.2, 34.2, 32.6, 31.1, 28.9, 28.2, 27.4]])",
+        "def feats(k):            # rows for day k, known by noon of day k - 1",
+        "    return np.column_stack([d[k - 1], t[k], t[k - 1]])",
+        "X = np.vstack([feats(1), feats(2)])",
+        "y = np.concatenate([d[1], d[2]])",
+        "print(\"training rows:\", X.shape, \"targets:\", y.shape)",
+        "print(\"hour 18 of day 2:\", feats(2)[18].tolist(), \"target\", d[2][18])"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "training rows: (48, 3) targets: (48,)",
+        "hour 18 of day 2: [70.3, 33.9, 35.8] target 67.4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Linear + weather against yesterday",
+   "text": "ఇప్పుడు ML course లోని linear regression ను ఈ వరుసలపై నేర్పుతాం (6.2 లాగే sklearn). లైన్ వారీగా: LinearRegression().fit(X, y) రోజులు 1, 2 పై. రోజు 3 ను feats(3) తో అంచనా. రెండు MAE లు: yesterday 4.48, linear + weather 3.09. ఉష్ణోగ్రత పెరిగితే fan, AC ఎక్కువ, demand ఎక్కువ: line ఆ సంబంధాన్ని నేర్చుకుంటుంది. ఇది ఒక చిన్న ఉదాహరణ (an example): ఒక్క పరీక్ష రోజు మాత్రమే, ఫలితం రోజు రోజుకు మారుతుంది. Practice లో చాలా రోజులపై లెక్కిస్తాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "d = np.array([",
+    "    [50.2, 44.3, 39.7, 38.2, 39.1, 36.7, 46.3, 51.5, 59.3, 67.7, 61.9, 63.8, 62.3, 63.0, 60.3, 68.7, 65.0, 67.6, 68.7, 72.3, 73.9, 67.5, 59.0, 57.5],",
+    "    [48.0, 41.6, 38.8, 38.7, 39.5, 37.0, 46.4, 49.6, 57.3, 64.8, 58.3, 62.5, 61.7, 65.4, 60.7, 63.8, 63.5, 66.8, 70.3, 71.7, 72.1, 65.1, 56.8, 54.1],",
+    "    [47.0, 44.7, 37.2, 38.1, 36.9, 39.6, 48.5, 50.6, 57.9, 65.5, 62.1, 61.3, 61.9, 62.5, 59.5, 64.1, 66.1, 67.9, 67.4, 72.6, 71.9, 66.7, 57.1, 54.0],",
+    "    [44.0, 38.4, 34.5, 33.8, 31.2, 32.1, 40.1, 47.9, 56.3, 59.3, 56.1, 58.5, 58.1, 54.6, 58.3, 61.7, 58.8, 63.8, 65.3, 65.6, 68.4, 63.2, 55.1, 48.5]])",
+    "t = np.array([",
+    "    [26.1, 25.2, 23.1, 24.2, 24.5, 24.9, 26.8, 27.1, 29.8, 31.9, 31.6, 33.8, 34.8, 35.6, 36.1, 37.6, 36.3, 36.9, 35.9, 33.6, 32.7, 30.0, 28.7, 27.7],",
+    "    [26.1, 25.2, 23.6, 24.8, 25.4, 24.9, 27.0, 27.3, 29.8, 32.6, 31.3, 33.8, 35.4, 36.7, 36.6, 38.2, 37.3, 37.1, 35.8, 33.6, 32.8, 30.1, 28.6, 28.3],",
+    "    [24.1, 23.5, 21.2, 21.9, 22.9, 23.1, 25.2, 25.2, 27.9, 29.9, 29.9, 31.3, 32.7, 34.4, 33.9, 36.2, 35.2, 35.2, 33.9, 32.0, 30.6, 28.3, 26.5, 26.0],",
+    "    [24.8, 24.6, 22.5, 23.5, 23.5, 24.5, 26.3, 26.5, 28.3, 30.8, 30.7, 32.9, 33.2, 34.8, 35.6, 36.4, 36.2, 35.2, 34.2, 32.6, 31.1, 28.9, 28.2, 27.4]])",
+    "def feats(k):            # rows for day k, known by noon of day k - 1",
+    "    return np.column_stack([d[k - 1], t[k], t[k - 1]])",
+    "model = LinearRegression().fit(np.vstack([feats(1), feats(2)]), np.concatenate([d[1], d[2]]))",
+    "lin = model.predict(feats(3))",
+    "print(\"yesterday MAE:\", round(float(np.abs(d[2] - d[3]).mean()), 2))",
+    "print(\"linear + weather MAE:\", round(float(np.abs(lin - d[3]).mean()), 2))"
+   ],
+   "newLine": 14,
+   "answer": [
+    "yesterday MAE: 4.48",
+    "linear + weather MAE: 3.09"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "d = np.array([",
+        "    [50.2, 44.3, 39.7, 38.2, 39.1, 36.7, 46.3, 51.5, 59.3, 67.7, 61.9, 63.8, 62.3, 63.0, 60.3, 68.7, 65.0, 67.6, 68.7, 72.3, 73.9, 67.5, 59.0, 57.5],",
+        "    [48.0, 41.6, 38.8, 38.7, 39.5, 37.0, 46.4, 49.6, 57.3, 64.8, 58.3, 62.5, 61.7, 65.4, 60.7, 63.8, 63.5, 66.8, 70.3, 71.7, 72.1, 65.1, 56.8, 54.1],",
+        "    [47.0, 44.7, 37.2, 38.1, 36.9, 39.6, 48.5, 50.6, 57.9, 65.5, 62.1, 61.3, 61.9, 62.5, 59.5, 64.1, 66.1, 67.9, 67.4, 72.6, 71.9, 66.7, 57.1, 54.0],",
+        "    [44.0, 38.4, 34.5, 33.8, 31.2, 32.1, 40.1, 47.9, 56.3, 59.3, 56.1, 58.5, 58.1, 54.6, 58.3, 61.7, 58.8, 63.8, 65.3, 65.6, 68.4, 63.2, 55.1, 48.5]])",
+        "t = np.array([",
+        "    [26.1, 25.2, 23.1, 24.2, 24.5, 24.9, 26.8, 27.1, 29.8, 31.9, 31.6, 33.8, 34.8, 35.6, 36.1, 37.6, 36.3, 36.9, 35.9, 33.6, 32.7, 30.0, 28.7, 27.7],",
+        "    [26.1, 25.2, 23.6, 24.8, 25.4, 24.9, 27.0, 27.3, 29.8, 32.6, 31.3, 33.8, 35.4, 36.7, 36.6, 38.2, 37.3, 37.1, 35.8, 33.6, 32.8, 30.1, 28.6, 28.3],",
+        "    [24.1, 23.5, 21.2, 21.9, 22.9, 23.1, 25.2, 25.2, 27.9, 29.9, 29.9, 31.3, 32.7, 34.4, 33.9, 36.2, 35.2, 35.2, 33.9, 32.0, 30.6, 28.3, 26.5, 26.0],",
+        "    [24.8, 24.6, 22.5, 23.5, 23.5, 24.5, 26.3, 26.5, 28.3, 30.8, 30.7, 32.9, 33.2, 34.8, 35.6, 36.4, 36.2, 35.2, 34.2, 32.6, 31.1, 28.9, 28.2, 27.4]])",
+        "def feats(k):            # rows for day k, known by noon of day k - 1",
+        "    return np.column_stack([d[k - 1], t[k], t[k - 1]])",
+        "model = LinearRegression().fit(np.vstack([feats(1), feats(2)]), np.concatenate([d[1], d[2]]))",
+        "lin = model.predict(feats(3))",
+        "print(\"yesterday MAE:\", round(float(np.abs(d[2] - d[3]).mean()), 2))",
+        "print(\"linear + weather MAE:\", round(float(np.abs(lin - d[3]).mean()), 2))"
+       ],
+       "cur": 14
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "yesterday MAE: 4.48",
+        "linear + weather MAE: 3.09"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The video's result: yesterday, linear, LSTM",
+   "text": "వీడియోలోని PyTorch run ఫలితం (రోజు ముందు MAE, MW లో): yesterday 5.5, linear + weather 3.4, LSTM + weather 1.4. జాగ్రత్త: వీడియోలో demand, ఉష్ణోగ్రత రెండూ made-up (simulated). అదీ కాక model కు రేపటి ఉష్ణోగ్రత అంచనా (forecast) బదులు రేపటి అసలు (simulated) ఉష్ణోగ్రత ఇచ్చారు; నిజ జీవితంలో అంచనా కూడా తప్పుతుంది, కాబట్టి దోషం ఇంకా ఎక్కువ ఉంటుంది. ఇక్కడి practice files లో కూడా రెండూ made-up. లైన్ వారీగా: yesterday కంటే ఎంత శాతం తగ్గిందో లెక్కిస్తాం. 11.4 లో గంట ముందు LSTM, linear దాదాపు సమానం; ఇక్కడ రోజంతా ఆకారం, ఉష్ణోగ్రత కలిపి LSTM స్పష్టంగా గెలిచింది. ఇది ఒక made-up town: ప్రతి చోటా ఇలాగే అవుతుందని చెప్పలేం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "video = {\"yesterday\": 5.5, \"linear + weather\": 3.4, \"LSTM + weather\": 1.4}",
+    "base = video[\"yesterday\"]",
+    "print(\"yesterday\", base, \"MW\")",
+    "for name in [\"linear + weather\", \"LSTM + weather\"]:",
+    "    mae = video[name]",
+    "    print(name, mae, \"MW, lower than yesterday by\", round(100 * (base - mae) / base), \"percent\")",
+    "print(\"demand and weather: both made up (simulated)\")",
+    "print(\"temperature given: tomorrow's actual simulated value, not a forecast, so real-life error would be higher\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "yesterday 5.5 MW",
+    "linear + weather 3.4 MW, lower than yesterday by 38 percent",
+    "LSTM + weather 1.4 MW, lower than yesterday by 75 percent",
+    "demand and weather: both made up (simulated)",
+    "temperature given: tomorrow's actual simulated value, not a forecast, so real-life error would be higher"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "video = {\"yesterday\": 5.5, \"linear + weather\": 3.4, \"LSTM + weather\": 1.4}",
+        "base = video[\"yesterday\"]",
+        "print(\"yesterday\", base, \"MW\")",
+        "for name in [\"linear + weather\", \"LSTM + weather\"]:",
+        "    mae = video[name]",
+        "    print(name, mae, \"MW, lower than yesterday by\", round(100 * (base - mae) / base), \"percent\")",
+        "print(\"demand and weather: both made up (simulated)\")",
+        "print(\"temperature given: tomorrow's actual simulated value, not a forecast, so real-life error would be higher\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "yesterday 5.5 MW",
+        "linear + weather 3.4 MW, lower than yesterday by 38 percent",
+        "LSTM + weather 1.4 MW, lower than yesterday by 75 percent",
+        "demand and weather: both made up (simulated)",
+        "temperature given: tomorrow's actual simulated value, not a forecast, so real-life error would be higher"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Yesterday was a holiday",
+   "text": "ఇప్పుడు మీరు ఊహించండి. h లో శుక్ర, శని, ఆది (సెలవు), సోమ రోజుల demand. శుక్ర నుంచి శని ని yesterday baseline తో అంచనా వేస్తే ఒక MAE. ఆది సెలవు నుంచి సోమ ని అంచనా వేస్తే? దోషం పెద్దదా, చిన్నదా, దాదాపు అంతేనా? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "h = np.array([",
+    "    [48.1, 41.9, 38.7, 38.5, 36.4, 37.3, 44.5, 50.4, 58.1, 62.8, 60.2, 61.4, 60.3, 60.9, 58.2, 62.7, 65.7, 67.2, 69.1, 70.4, 71.8, 67.0, 57.4, 54.5],",
+    "    [50.4, 44.2, 39.7, 39.9, 38.8, 38.2, 46.1, 53.0, 60.4, 64.0, 62.7, 64.9, 62.7, 62.3, 61.3, 66.5, 65.3, 68.9, 70.4, 72.6, 72.6, 68.2, 59.2, 54.2],",
+    "    [39.4, 33.8, 32.0, 29.3, 31.4, 29.7, 37.0, 40.3, 48.1, 53.8, 50.0, 51.4, 51.0, 51.8, 48.3, 53.7, 53.9, 56.5, 57.9, 58.7, 60.8, 58.6, 48.8, 46.5],",
+    "    [46.1, 39.9, 35.6, 33.4, 33.8, 35.7, 43.6, 47.3, 56.4, 60.5, 58.1, 59.9, 58.3, 59.5, 56.2, 59.9, 61.3, 63.3, 64.2, 67.5, 68.6, 62.6, 55.1, 51.3]])",
+    "print(\"Friday to Saturday MAE:\", round(float(np.abs(h[1] - h[0]).mean()), 2))",
+    "print(\"Sunday holiday to Monday MAE:\", round(float(np.abs(h[3] - h[2]).mean()), 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "Friday to Saturday MAE: 1.85",
+    "Sunday holiday to Monday MAE: 6.48"
+   ],
+   "guess": {
+    "question": "Predicting Monday with the Sunday holiday's demand: how does the error compare with Friday to Saturday?",
+    "options": [
+     "Much bigger: a holiday has a different day shape",
+     "Much smaller",
+     "About the same",
+     "Zero, Monday is like every Monday"
+    ],
+    "answer": 0,
+    "explain": "Offices and shops are shut on the holiday, so its daytime demand is lower; copying it to a working Monday misses by much more. Calendar features (holiday flags) help a model here."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "h = np.array([",
+        "    [48.1, 41.9, 38.7, 38.5, 36.4, 37.3, 44.5, 50.4, 58.1, 62.8, 60.2, 61.4, 60.3, 60.9, 58.2, 62.7, 65.7, 67.2, 69.1, 70.4, 71.8, 67.0, 57.4, 54.5],",
+        "    [50.4, 44.2, 39.7, 39.9, 38.8, 38.2, 46.1, 53.0, 60.4, 64.0, 62.7, 64.9, 62.7, 62.3, 61.3, 66.5, 65.3, 68.9, 70.4, 72.6, 72.6, 68.2, 59.2, 54.2],",
+        "    [39.4, 33.8, 32.0, 29.3, 31.4, 29.7, 37.0, 40.3, 48.1, 53.8, 50.0, 51.4, 51.0, 51.8, 48.3, 53.7, 53.9, 56.5, 57.9, 58.7, 60.8, 58.6, 48.8, 46.5],",
+        "    [46.1, 39.9, 35.6, 33.4, 33.8, 35.7, 43.6, 47.3, 56.4, 60.5, 58.1, 59.9, 58.3, 59.5, 56.2, 59.9, 61.3, 63.3, 64.2, 67.5, 68.6, 62.6, 55.1, 51.3]])",
+        "print(\"Friday to Saturday MAE:\", round(float(np.abs(h[1] - h[0]).mean()), 2))",
+        "print(\"Sunday holiday to Monday MAE:\", round(float(np.abs(h[3] - h[2]).mean()), 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "h = np.array([",
+        "    [48.1, 41.9, 38.7, 38.5, 36.4, 37.3, 44.5, 50.4, 58.1, 62.8, 60.2, 61.4, 60.3, 60.9, 58.2, 62.7, 65.7, 67.2, 69.1, 70.4, 71.8, 67.0, 57.4, 54.5],",
+        "    [50.4, 44.2, 39.7, 39.9, 38.8, 38.2, 46.1, 53.0, 60.4, 64.0, 62.7, 64.9, 62.7, 62.3, 61.3, 66.5, 65.3, 68.9, 70.4, 72.6, 72.6, 68.2, 59.2, 54.2],",
+        "    [39.4, 33.8, 32.0, 29.3, 31.4, 29.7, 37.0, 40.3, 48.1, 53.8, 50.0, 51.4, 51.0, 51.8, 48.3, 53.7, 53.9, 56.5, 57.9, 58.7, 60.8, 58.6, 48.8, 46.5],",
+        "    [46.1, 39.9, 35.6, 33.4, 33.8, 35.7, 43.6, 47.3, 56.4, 60.5, 58.1, 59.9, 58.3, 59.5, 56.2, 59.9, 61.3, 63.3, 64.2, 67.5, 68.6, 62.6, 55.1, 51.3]])",
+        "print(\"Friday to Saturday MAE:\", round(float(np.abs(h[1] - h[0]).mean()), 2))",
+        "print(\"Sunday holiday to Monday MAE:\", round(float(np.abs(h[3] - h[2]).mean()), 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Friday to Saturday MAE: 1.85",
+        "Sunday holiday to Monday MAE: 6.48"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: training on the day you test",
+   "text": "చాలామంది చేసే తప్పు: పరీక్ష రోజును కూడా training లో పెట్టడం. లైన్ వారీగా: honest model రోజులు 1, 2 పై నేర్చుకుని రోజు 3 పై MAE 3.09. Sneha model రోజులు 1, 2, 3 పై నేర్చుకుంది, తర్వాత అదే రోజు 3 పై MAE 2.09: సంఖ్య బాగుంది, కానీ అది భవిష్యత్తు చూసింది. రేపు నిజంగా వచ్చినప్పుడు ఈ సంఖ్య నిలవదు. సరిదిద్దడం: సమయ క్రమంలో విభజించండి (11.1): పాత రోజులు training, తర్వాతి రోజులు పరీక్ష. Shuffle చేయకండి, పరీక్ష రోజులు ఏ రూపంలోనూ training లోకి రాకూడదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "d = np.array([",
+    "    [50.2, 44.3, 39.7, 38.2, 39.1, 36.7, 46.3, 51.5, 59.3, 67.7, 61.9, 63.8, 62.3, 63.0, 60.3, 68.7, 65.0, 67.6, 68.7, 72.3, 73.9, 67.5, 59.0, 57.5],",
+    "    [48.0, 41.6, 38.8, 38.7, 39.5, 37.0, 46.4, 49.6, 57.3, 64.8, 58.3, 62.5, 61.7, 65.4, 60.7, 63.8, 63.5, 66.8, 70.3, 71.7, 72.1, 65.1, 56.8, 54.1],",
+    "    [47.0, 44.7, 37.2, 38.1, 36.9, 39.6, 48.5, 50.6, 57.9, 65.5, 62.1, 61.3, 61.9, 62.5, 59.5, 64.1, 66.1, 67.9, 67.4, 72.6, 71.9, 66.7, 57.1, 54.0],",
+    "    [44.0, 38.4, 34.5, 33.8, 31.2, 32.1, 40.1, 47.9, 56.3, 59.3, 56.1, 58.5, 58.1, 54.6, 58.3, 61.7, 58.8, 63.8, 65.3, 65.6, 68.4, 63.2, 55.1, 48.5]])",
+    "t = np.array([",
+    "    [26.1, 25.2, 23.1, 24.2, 24.5, 24.9, 26.8, 27.1, 29.8, 31.9, 31.6, 33.8, 34.8, 35.6, 36.1, 37.6, 36.3, 36.9, 35.9, 33.6, 32.7, 30.0, 28.7, 27.7],",
+    "    [26.1, 25.2, 23.6, 24.8, 25.4, 24.9, 27.0, 27.3, 29.8, 32.6, 31.3, 33.8, 35.4, 36.7, 36.6, 38.2, 37.3, 37.1, 35.8, 33.6, 32.8, 30.1, 28.6, 28.3],",
+    "    [24.1, 23.5, 21.2, 21.9, 22.9, 23.1, 25.2, 25.2, 27.9, 29.9, 29.9, 31.3, 32.7, 34.4, 33.9, 36.2, 35.2, 35.2, 33.9, 32.0, 30.6, 28.3, 26.5, 26.0],",
+    "    [24.8, 24.6, 22.5, 23.5, 23.5, 24.5, 26.3, 26.5, 28.3, 30.8, 30.7, 32.9, 33.2, 34.8, 35.6, 36.4, 36.2, 35.2, 34.2, 32.6, 31.1, 28.9, 28.2, 27.4]])",
+    "def feats(k):            # rows for day k, known by noon of day k - 1",
+    "    return np.column_stack([d[k - 1], t[k], t[k - 1]])",
+    "honest = LinearRegression().fit(np.vstack([feats(1), feats(2)]), np.concatenate([d[1], d[2]]))",
+    "leak = LinearRegression().fit(np.vstack([feats(1), feats(2), feats(3)]), np.concatenate([d[1], d[2], d[3]]))",
+    "for name, m in [(\"honest\", honest), (\"trained on day 3 too\", leak)]:",
+    "    print(name, \"MAE:\", round(float(np.abs(m.predict(feats(3)) - d[3]).mean()), 2))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "honest MAE: 3.09",
+    "trained on day 3 too MAE: 2.09"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "d = np.array([",
+        "    [50.2, 44.3, 39.7, 38.2, 39.1, 36.7, 46.3, 51.5, 59.3, 67.7, 61.9, 63.8, 62.3, 63.0, 60.3, 68.7, 65.0, 67.6, 68.7, 72.3, 73.9, 67.5, 59.0, 57.5],",
+        "    [48.0, 41.6, 38.8, 38.7, 39.5, 37.0, 46.4, 49.6, 57.3, 64.8, 58.3, 62.5, 61.7, 65.4, 60.7, 63.8, 63.5, 66.8, 70.3, 71.7, 72.1, 65.1, 56.8, 54.1],",
+        "    [47.0, 44.7, 37.2, 38.1, 36.9, 39.6, 48.5, 50.6, 57.9, 65.5, 62.1, 61.3, 61.9, 62.5, 59.5, 64.1, 66.1, 67.9, 67.4, 72.6, 71.9, 66.7, 57.1, 54.0],",
+        "    [44.0, 38.4, 34.5, 33.8, 31.2, 32.1, 40.1, 47.9, 56.3, 59.3, 56.1, 58.5, 58.1, 54.6, 58.3, 61.7, 58.8, 63.8, 65.3, 65.6, 68.4, 63.2, 55.1, 48.5]])",
+        "t = np.array([",
+        "    [26.1, 25.2, 23.1, 24.2, 24.5, 24.9, 26.8, 27.1, 29.8, 31.9, 31.6, 33.8, 34.8, 35.6, 36.1, 37.6, 36.3, 36.9, 35.9, 33.6, 32.7, 30.0, 28.7, 27.7],",
+        "    [26.1, 25.2, 23.6, 24.8, 25.4, 24.9, 27.0, 27.3, 29.8, 32.6, 31.3, 33.8, 35.4, 36.7, 36.6, 38.2, 37.3, 37.1, 35.8, 33.6, 32.8, 30.1, 28.6, 28.3],",
+        "    [24.1, 23.5, 21.2, 21.9, 22.9, 23.1, 25.2, 25.2, 27.9, 29.9, 29.9, 31.3, 32.7, 34.4, 33.9, 36.2, 35.2, 35.2, 33.9, 32.0, 30.6, 28.3, 26.5, 26.0],",
+        "    [24.8, 24.6, 22.5, 23.5, 23.5, 24.5, 26.3, 26.5, 28.3, 30.8, 30.7, 32.9, 33.2, 34.8, 35.6, 36.4, 36.2, 35.2, 34.2, 32.6, 31.1, 28.9, 28.2, 27.4]])",
+        "def feats(k):            # rows for day k, known by noon of day k - 1",
+        "    return np.column_stack([d[k - 1], t[k], t[k - 1]])",
+        "honest = LinearRegression().fit(np.vstack([feats(1), feats(2)]), np.concatenate([d[1], d[2]]))",
+        "leak = LinearRegression().fit(np.vstack([feats(1), feats(2), feats(3)]), np.concatenate([d[1], d[2], d[3]]))",
+        "for name, m in [(\"honest\", honest), (\"trained on day 3 too\", leak)]:",
+        "    print(name, \"MAE:\", round(float(np.abs(m.predict(feats(3)) - d[3]).mean()), 2))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "honest MAE: 3.09",
+        "trained on day 3 too MAE: 2.09"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Demand forecast, end to end",
+   "text": "ఇదే రోజు ముందు demand అంచనా project: రోజుల వారీ వరుసలు, ఆ సమయానికి తెలిసిన features మాత్రమే, yesterday baseline, linear + weather, సమయ క్రమ విభజన, MAE తో నిజాయితీ పోలిక. లైన్ వారీగా: numpy భాగం LSTM బరువులను లెక్కిస్తుంది: ప్రతి గంటకు 2 inputs (ఈ రోజు demand, రేపటి ఉష్ణోగ్రత), 32 units: 4 x (32 x (2 + 32) + 2 x 32), తర్వాత ప్రతి గంటకు Linear(32, 1). PyTorch భాగం 24 గంటల sequence ఇచ్చి 24 అంచనాలు తీస్తుంది. కింది lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "inputs, units = 2, 32",
+    "lstm = 4 * (units * (inputs + units) + 2 * units)",
+    "print(\"LSTM weights:\", lstm, \"head:\", units + 1, \"total:\", lstm + units + 1)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# class DayAhead(nn.Module):",
+    "#     def __init__(self):",
+    "#         super().__init__()",
+    "#         self.lstm = nn.LSTM(2, 32, batch_first=True)",
+    "#         self.head = nn.Linear(32, 1)",
+    "#     def forward(self, x):            # x: (days, 24 hours, 2)",
+    "#         out, _ = self.lstm(x)",
+    "#         return self.head(out).squeeze(-1)   # (days, 24)",
+    "# model = DayAhead()",
+    "# x = torch.zeros(5, 24, 2)",
+    "# print(tuple(model(x).shape))   # (5, 24)",
+    "# print(sum(p.numel() for p in model.parameters()))   # 4641"
+   ],
+   "newLine": 3,
+   "answer": [
+    "LSTM weights: 4608 head: 33 total: 4641"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "inputs, units = 2, 32",
+        "lstm = 4 * (units * (inputs + units) + 2 * units)",
+        "print(\"LSTM weights:\", lstm, \"head:\", units + 1, \"total:\", lstm + units + 1)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# class DayAhead(nn.Module):",
+        "#     def __init__(self):",
+        "#         super().__init__()",
+        "#         self.lstm = nn.LSTM(2, 32, batch_first=True)",
+        "#         self.head = nn.Linear(32, 1)",
+        "#     def forward(self, x):            # x: (days, 24 hours, 2)",
+        "#         out, _ = self.lstm(x)",
+        "#         return self.head(out).squeeze(-1)   # (days, 24)",
+        "# model = DayAhead()",
+        "# x = torch.zeros(5, 24, 2)",
+        "# print(tuple(model(x).shape))   # (5, 24)",
+        "# print(sum(p.numel() for p in model.parameters()))   # 4641"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "LSTM weights: 4608 head: 33 total: 4641"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Day-ahead: at a fixed time today, forecast all 24 hours of tomorrow using only what is known then.",
+  "Features per hour of tomorrow: today's demand at that hour, tomorrow's temperature forecast, today's temperature at that hour.",
+  "Baseline: yesterday (same hour of the day before). Compare every model with it by MAE on later days.",
+  "The video's result: yesterday 5.5, linear + weather 3.4, LSTM + weather 1.4 MW. Demand and weather were both made up, and the model was given tomorrow's actual (simulated) temperature instead of a forecast, so real-life error would be higher.",
+  "Split by time and never train on a test day; holidays change a day's shape."
+ ],
+ "recap": [
+  "A forecast is only as honest as its features: nothing from the future, not even one hour.",
+  "In 11.4 the LSTM nearly tied a line one hour ahead; a day ahead with weather, the video's LSTM was clearly better, on made-up data and with tomorrow's actual temperature instead of a forecast.",
+  "In PyTorch: an LSTM over the 24 hours and a Linear head per hour; try it in Google Colab."
+ ]
+}

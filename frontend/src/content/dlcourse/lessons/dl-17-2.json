@@ -1,0 +1,1009 @@
+{
+ "lesson": "dl-17-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Telugu and English reviews from a made-up shopping site go to two methods side by side, a word-score baseline and a trained model, and both are scored on the same new reviews."
+  },
+  "example": "Meena's shop on a made-up shopping site gets 200 reviews a day in Telugu and English; the app marks each positive or negative, and the report shows the model next to a simple baseline.",
+  "name": "Project: review sentiment",
+  "definition": "An end-to-end review sorter: tokens, a simple baseline, a trained model, and an honest comparison on new Telugu and English reviews.",
+  "usedIn": "Review sorting on shopping apps, complaint triage at service desks, and feedback dashboards for shops and restaurants in Telugu-speaking towns."
+ },
+ "questions": [
+  {
+   "id": "dl-17-2-q1",
+   "display": "17.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Reviews per language and label",
+   "prompt": "reviews.csv has review_id, lang (te or en), text and label (positive or negative). The input is an empty line.\nPrint te positive <k>, te negative <k>, en positive <k>, en negative <k> (one per line), then total <n>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n2,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n3,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n4,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n5,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n6,en,Water bottle is strong and keeps water cold,positive\n7,en,Cloth is thin and colour faded after one wash,negative\n8,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n9,en,\"Battery is weak and the phone is slow, waste\",negative\n10,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n11,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n12,en,Sound is clear and the battery lasts long,positive\n13,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n16,en,\"Fan makes noise at night, bad\",negative\n17,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n18,en,\"Very good quality, battery works well\",positive\n19,en,\"Wrong colour came, waste of money\",negative\n20,en,\"Fast charging, very happy with this phone\",positive\n21,en,\"Not good, very bad charger\",negative\n22,en,Cooker whistle works well and it cooks fast,positive\n23,en,Phone is not good,negative\n24,en,\"Late delivery and damaged box, very bad\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "\n",
+     "out": "te positive 9\nte negative 3\nen positive 5\nen negative 7\ntotal 24",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n2,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n3,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n4,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n5,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n6,en,Water bottle is strong and keeps water cold,positive\n7,en,Cloth is thin and colour faded after one wash,negative\n8,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n9,en,\"Battery is weak and the phone is slow, waste\",negative\n10,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n11,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n12,en,Sound is clear and the battery lasts long,positive\n13,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n16,en,\"Fan makes noise at night, bad\",negative\n17,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n18,en,\"Very good quality, battery works well\",positive\n19,en,\"Wrong colour came, waste of money\",negative\n20,en,\"Fast charging, very happy with this phone\",positive\n21,en,\"Not good, very bad charger\",negative\n22,en,Cooker whistle works well and it cooks fast,positive\n23,en,Phone is not good,negative\n24,en,\"Late delivery and damaged box, very bad\",negative\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "te positive 4\nte negative 6\nen positive 5\nen negative 5\ntotal 20",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Not bad, very good mixer\",positive\n2,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n3,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n4,en,\"Fast charging, very happy with this phone\",positive\n5,en,Delivery was late and the box was damaged,negative\n6,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n7,te,మిక్సర్ మోటార్ బాలేదు,negative\n8,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n9,en,Cooker is strong and safe,positive\n10,en,\"The bottle leaks, not happy\",negative\n11,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n12,en,\"Charger heats up a lot, not safe\",negative\n13,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n14,te,చీర రంగు చాలా బాగుంది,positive\n15,en,\"Good fan, very silent at night\",positive\n16,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n17,en,\"Wrong colour came, waste of money\",negative\n18,en,Cooker whistle works well and it cooks fast,positive\n19,en,Bad screen and weak battery,negative\n20,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "te positive 8\nte negative 7\nen positive 10\nen negative 6\ntotal 31",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n2,en,\"Lovely colour, very soft\",positive\n3,en,\"Battery is weak and the phone is slow, waste\",negative\n4,en,\"Strong bag and fast delivery, happy\",positive\n5,en,\"Very happy, the fan is silent and strong\",positive\n6,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n7,en,Water bottle is strong and keeps water cold,positive\n8,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n9,en,\"Fast charging, very happy with this phone\",positive\n10,en,\"Screen cracked in one week, waste of money\",negative\n11,en,Cooker whistle works well and it cooks fast,positive\n12,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n13,en,\"Not bad, very good mixer\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n16,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n17,en,\"Mixer motor is weak, bad product\",negative\n18,en,Saree colour is lovely and the cloth is soft,positive\n19,en,Size was wrong and the return took a month,negative\n20,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n21,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n22,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n23,en,Good price and good sound,positive\n24,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n25,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n26,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n27,en,\"Good fan, very silent at night\",positive\n28,en,\"Wrong colour came, waste of money\",negative\n29,en,Bad screen and weak battery,negative\n30,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n31,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "te positive 8\nte negative 10\nen positive 10\nen negative 9\ntotal 37",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Fast charging, very happy with this phone\",positive\n2,en,\"Battery lasts two days, very good phone\",positive\n3,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n4,en,\"Fan makes noise at night, bad\",negative\n5,en,Good price and good sound,positive\n6,en,\"Not bad, very good mixer\",positive\n7,en,\"Screen cracked in one week, waste of money\",negative\n8,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n9,en,\"Strong bag and fast delivery, happy\",positive\n10,en,\"The bottle leaks, not happy\",negative\n11,en,\"Late delivery and damaged box, very bad\",negative\n12,en,Delivery was late and the box was damaged,negative\n13,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n14,en,\"Good fan, very silent at night\",positive\n15,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n16,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n17,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n18,en,\"Mixer motor is weak, bad product\",negative\n19,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n20,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n21,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n22,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n23,en,Cooker is strong and safe,positive\n24,en,\"Value for money, I am happy with this bag\",positive\n25,en,\"Very good quality, battery works well\",positive\n26,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n27,en,\"Not good, very bad charger\",negative\n28,en,Size was wrong and the return took a month,negative\n29,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n30,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n31,en,\"Battery is weak and the phone is slow, waste\",negative\n32,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n33,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n34,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n35,en,Saree colour is lovely and the cloth is soft,positive\n36,te,మిక్సర్ మోటార్ బాలేదు,negative\n37,te,చీర రంగు చాలా బాగుంది,positive\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "te positive 3\nte negative 5\nen positive 5\nen negative 3\ntotal 16",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n2,en,Good price and good sound,positive\n3,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n4,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n5,en,Cooker is strong and safe,positive\n6,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n7,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,\"Mixer motor is weak, bad product\",negative\n10,en,\"Lovely colour, very soft\",positive\n11,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n12,en,\"Screen cracked in one week, waste of money\",negative\n13,en,\"Battery is weak and the phone is slow, waste\",negative\n14,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n15,en,\"Not bad, very good mixer\",positive\n16,en,\"Very good quality, battery works well\",positive\n"
+     }
+    },
+    {
+     "in": "\n",
+     "out": "te positive 11\nte negative 10\nen positive 10\nen negative 11\ntotal 42",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n4,en,Good price and good sound,positive\n5,en,Cooker whistle works well and it cooks fast,positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n8,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n9,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n10,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n11,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n12,en,\"Value for money, I am happy with this bag\",positive\n13,en,\"Charger heats up a lot, not safe\",negative\n14,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n15,en,\"Fast charging, very happy with this phone\",positive\n16,en,\"Lovely colour, very soft\",positive\n17,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n18,en,\"Very happy, the fan is silent and strong\",positive\n19,en,Phone is not good,negative\n20,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n21,en,\"Late delivery and damaged box, very bad\",negative\n22,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n23,en,\"Battery lasts two days, very good phone\",positive\n24,en,\"Not good, very bad charger\",negative\n25,en,\"Fan makes noise at night, bad\",negative\n26,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n27,en,Earphones stopped working after three days,negative\n28,te,మిక్సర్ మోటార్ బాలేదు,negative\n29,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n30,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n31,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n32,en,Cloth is thin and colour faded after one wash,negative\n33,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n34,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n35,en,\"The bottle leaks, not happy\",negative\n36,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n37,en,Water bottle is strong and keeps water cold,positive\n38,en,Cooker is strong and safe,positive\n39,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n40,en,\"Strong bag and fast delivery, happy\",positive\n41,en,Size was wrong and the return took a month,negative\n42,en,\"Battery is weak and the phone is slow, waste\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counting rows by language and label: te positive 9; te negative 3; en positive 5; en negative 7; total 24."
+    },
+    {
+     "test": 1,
+     "why": "Counting rows by language and label: te positive 4; te negative 6; en positive 5; en negative 5; total 20."
+    },
+    {
+     "test": 2,
+     "why": "Counting rows by language and label: te positive 8; te negative 7; en positive 10; en negative 6; total 31."
+    }
+   ],
+   "hints": {
+    "idea": "Check the balance of languages and labels before building anything.",
+    "approach": "Loop over the two languages and the two labels and count the rows that match both.",
+    "outline": "Read the CSV; for lang in te, en; for label positive, negative; count; print; then the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read reviews.csv.",
+     "Count the rows for each language and label.",
+     "Print the four counts.",
+     "Print the total."
+    ],
+    "why": "If one language had almost no negative reviews, per-language numbers would mean little. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nfor lang in [\"te\", \"en\"]:\n    for lab, name in [(1, \"positive\"), (0, \"negative\")]:\n        print(lang, name, sum(1 for l, v in zip(langs, y) if l == lang and v == lab))\nprint(\"total\", len(y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\n# for te then en: positive count, negative count\nfor lang in [\"te\", \"en\"]:\n    for lab, name in [(1, \"positive\"), (0, \"negative\")]:\n        print(lang, name, 0)\nprint(\"total\", len(y))\n"
+   },
+   "mistake": {
+    "text": "Counting the labels without looking at the language.",
+    "why": "The task wants four counts: each language with each label."
+   }
+  },
+  {
+   "id": "dl-17-2-q2",
+   "display": "17.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Token ids with an unknown token",
+   "prompt": "Line 1: the vocabulary words. Line 2: m. Then m reviews.\nTokens: text.lower().replace(\",\", \" \").split(). The id of a word is its place in the vocabulary counting from 1; a word not in it gets 0 (unknown). Print each review's ids on one line, then unknown tokens <k> (all reviews).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "చాలా బాగుంది ఫోన్ battery good\n2\nబ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\nBattery is good, phone is slow\n",
+     "out": "0 1 2 3 0\n4 0 5 0 0 0\nunknown tokens 6"
+    },
+    {
+     "in": "a charger heats lot not safe up ఉంది ఎక్కువ గట్టిగా\n3\nBad screen and weak battery\nCloth is thin and colour faded after one wash\nఛార్జర్ చాలా వేడెక్కుతోంది\n",
+     "out": "0 0 0 0 0\n0 0 0 0 0 0 0 0 0\n0 0 0\nunknown tokens 17"
+    },
+    {
+     "in": "after bad charger charging days earphones fast good happy not\n3\nPhone is not good\nMixer motor is weak, bad product\nబ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\n",
+     "out": "0 0 10 8\n0 0 0 0 2 0\n0 0 0 0 0\nunknown tokens 12"
+    },
+    {
+     "in": "and cooker is safe strong ఎక్కువ కి క్వాలిటీ చాలా ఛార్జర్ డబ్బులు తప్పు\n3\nBattery lasts two days, very good phone\nWater bottle is strong and keeps water cold\nఫ్యాన్ బాగుంది, శబ్దం లేదు\n",
+     "out": "0 0 0 0 0 0 0\n0 0 3 5 1 0 0 0\n0 0 0 0\nunknown tokens 16"
+    },
+    {
+     "in": "and bad battery bottle cold days\n2\nమిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\nడెలివరీ ఆలస్యం, బాక్స్ పాడైంది\n",
+     "out": "0 0 0 0\n0 0 0 0\nunknown tokens 8"
+    },
+    {
+     "in": "am and bag battery cloth colour for happy i\n4\nPhone is not good\nసైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\nSaree colour is lovely and the cloth is soft\nCooker whistle works well and it cooks fast\n",
+     "out": "0 0 0 0\n0 0 0 0 0 0 0\n0 6 0 0 2 0 5 0 0\n0 0 0 0 2 0 0 0\nunknown tokens 24"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ids from the vocabulary, 0 for unknown: 0 1 2 3 0; 4 0 5 0 0 0; unknown tokens 6."
+    },
+    {
+     "test": 1,
+     "why": "Ids from the vocabulary, 0 for unknown: 0 0 0 0 0; 0 0 0 0 0 0 0 0 0; 0 0 0; unknown tokens 17."
+    },
+    {
+     "test": 2,
+     "why": "Ids from the vocabulary, 0 for unknown: 0 0 10 8; 0 0 0 0 2 0; 0 0 0 0 0; unknown tokens 12."
+    }
+   ],
+   "hints": {
+    "idea": "Models work with numbers: each token becomes an id (12.1).",
+    "approach": "A dict {word: place + 1}; .get(word, 0) gives 0 for unknown words.",
+    "outline": "Build the dict; for each review tokenise, map to ids, count the zeros, print; print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary and build the id table.",
+     "Tokenise each review.",
+     "Turn tokens into ids, 0 for unknown.",
+     "Print the ids and the unknown count."
+    ],
+    "why": "Many unknown tokens on new Telugu reviews is a sign that word endings vary; letter pieces help. Time O(total tokens)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\nvocab = input().split()\nix = {w: i + 1 for i, w in enumerate(vocab)}\nm = int(input())\nunknown = 0\nfor _ in range(m):\n    ids = [ix.get(w, 0) for w in tok(input())]\n    unknown += ids.count(0)\n    print(\" \".join(str(i) for i in ids))\nprint(\"unknown tokens\", unknown)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\nvocab = input().split()\nm = int(input())\nfor _ in range(m):\n    # id = place in the vocabulary from 1; 0 for a word not in it\n    print(\" \".join(\"1\" for w in tok(input())))\nprint(\"unknown tokens\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting ids from 0.",
+    "why": "Id 0 is kept for unknown words; the first vocabulary word is 1."
+   }
+  },
+  {
+   "id": "dl-17-2-q3",
+   "display": "17.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Letter pieces of a word",
+   "prompt": "Line 1: m. Then m words (Telugu or English).\nThe letter pieces of a token are its runs of 3 characters, w[i:i + 3] for i from 0 to len(w) - 3, or the token itself when it is shorter than 3. For each word print the number of pieces, then the pieces, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3\nపాడైంది\nok\ngood\n",
+     "out": "5 పాడ ాడై డైం ైంద ంది\n1 ok\n2 goo ood"
+    },
+    {
+     "in": "3\nవేడెక్కుతోంది\ncracked\nసంతోషంగా\n",
+     "out": "11 వేడ ేడె డెక ెక్ క్క ్కు కుత ుతో తోం ోంద ంది\n5 cra rac ack cke ked\n6 సంత ంతో తోష ోషం షంగ ంగా"
+    },
+    {
+     "in": "4\nవేస్ట్\ncharger\nబాగుంది\nlovely\n",
+     "out": "4 వేస ేస్ స్ట ్ట్\n5 cha har arg rge ger\n5 బాగ ాగు గుం ుంద ంది\n4 lov ove vel ely"
+    },
+    {
+     "in": "3\nబాగుంది\nfan\nఆలస్యం\n",
+     "out": "5 బాగ ాగు గుం ుంద ంది\n1 fan\n4 ఆలస లస్ స్య ్యం"
+    },
+    {
+     "in": "3\nఆలస్యం\nసంతోషంగా\nfan\n",
+     "out": "4 ఆలస లస్ స్య ్యం\n6 సంత ంతో తోష ోషం షంగ ంగా\n1 fan"
+    },
+    {
+     "in": "3\nబాలేదు\nడెలివరీ\nok\n",
+     "out": "4 బాల ాలే లేద ేదు\n5 డెల ెలి లివ ివర వరీ\n1 ok"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "3-character runs of each word: 5 పాడ ాడై డైం ైంద ంది; 1 ok; 2 goo ood."
+    },
+    {
+     "test": 1,
+     "why": "3-character runs of each word: 11 వేడ ేడె డెక ెక్ క్క ్కు కుత ుతో తోం ోంద ంది; 5 cra rac ack cke ked; 6 సంత ంతో తోష ోషం షంగ ంగా."
+    },
+    {
+     "test": 2,
+     "why": "3-character runs of each word: 4 వేస ేస్ స్ట ్ట్; 5 cha har arg rge ger; 5 బాగ ాగు గుం ుంద ంది; 4 lov ove vel ely."
+    }
+   ],
+   "hints": {
+    "idea": "Letter pieces let different forms of a word share parts.",
+    "approach": "Slices w[i:i + 3] for i in range(len(w) - 2); a short word is its own piece.",
+    "outline": "pieces(w); print len and the joined pieces."
+   },
+   "tutorial": {
+    "steps": [
+     "Read m.",
+     "For each word make its 3-letter pieces.",
+     "Print the count and the pieces."
+    ],
+    "why": "Telugu vowel signs are characters of their own, so a Telugu word has more pieces than its letters look. Time O(total length)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef pieces(w):\n    return [w] if len(w) < 3 else [w[i:i + 3] for i in range(len(w) - 2)]\n\nm = int(input())\nfor _ in range(m):\n    w = input().strip()\n    print(len(pieces(w)), \" \".join(pieces(w)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef pieces(w):\n    return [w] if len(w) < 3 else [w[i:i + 3] for i in range(len(w) - 2)]\n\nm = int(input())\nfor _ in range(m):\n    w = input().strip()\n    # how many 3-letter pieces, then the pieces\n    print(1, w)\n"
+   },
+   "mistake": {
+    "text": "Using range(len(w)) and getting short pieces at the end.",
+    "why": "The last full piece starts at len(w) - 3, so use range(len(w) - 2)."
+   }
+  },
+  {
+   "id": "dl-17-2-q4",
+   "display": "17.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Right k of n, and what one review is worth",
+   "prompt": "Line 1: the true labels, line 2: the predicted labels (positive or negative, same count).\nPrint right <k> of <n>, accuracy <a> percent and one review is worth <w> percent (100 / n), both with 1 decimal.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "positive negative negative positive positive negative positive negative positive negative positive negative\npositive negative positive positive positive negative positive negative negative negative positive negative\n",
+     "out": "right 10 of 12\naccuracy 83.3 percent\none review is worth 8.3 percent"
+    },
+    {
+     "in": "positive negative negative positive positive positive positive negative\npositive positive negative positive positive positive positive negative\n",
+     "out": "right 7 of 8\naccuracy 87.5 percent\none review is worth 12.5 percent"
+    },
+    {
+     "in": "positive positive negative positive positive positive positive negative positive positive positive positive positive negative positive\nnegative positive negative positive negative negative negative negative positive positive positive negative positive negative positive\n",
+     "out": "right 10 of 15\naccuracy 66.7 percent\none review is worth 6.7 percent"
+    },
+    {
+     "in": "positive negative negative positive positive positive positive negative positive positive negative negative positive positive negative positive negative negative positive positive\npositive negative negative positive positive negative positive negative positive positive negative negative positive positive negative positive negative negative positive positive\n",
+     "out": "right 19 of 20\naccuracy 95.0 percent\none review is worth 5.0 percent"
+    },
+    {
+     "in": "negative positive negative positive positive positive positive positive positive\nnegative negative negative positive positive positive positive positive positive\n",
+     "out": "right 8 of 9\naccuracy 88.9 percent\none review is worth 11.1 percent"
+    },
+    {
+     "in": "positive positive negative positive positive positive negative positive positive positive negative positive positive negative negative negative positive positive negative negative negative negative negative positive\npositive positive negative positive negative positive positive negative positive positive negative positive positive negative negative negative positive positive positive negative negative negative negative positive\n",
+     "out": "right 20 of 24\naccuracy 83.3 percent\none review is worth 4.2 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Matching labels: right 10 of 12; accuracy 83.3 percent; one review is worth 8.3 percent."
+    },
+    {
+     "test": 1,
+     "why": "Matching labels: right 7 of 8; accuracy 87.5 percent; one review is worth 12.5 percent."
+    },
+    {
+     "test": 2,
+     "why": "Matching labels: right 10 of 15; accuracy 66.7 percent; one review is worth 6.7 percent."
+    }
+   ],
+   "hints": {
+    "idea": "On a small test one review moves the accuracy a lot.",
+    "approach": "Count matching pairs with zip.",
+    "outline": "k = matches; print k of n, 100 k / n and 100 / n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read both lines.",
+     "Count the matches.",
+     "Print right k of n.",
+     "Print the accuracy and the worth of one review."
+    ],
+    "why": "With 12 reviews one review is 8.3 percent: that is why 12 of 12 is not proof of 100 percent accuracy. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ntrue = input().split()\npred = input().split()\nn = len(true)\nk = sum(1 for a, b in zip(true, pred) if a == b)\nprint(\"right\", k, \"of\", n)\nprint(\"accuracy\", f\"{100 * k / n:.1f}\", \"percent\")\nprint(\"one review is worth\", f\"{100 / n:.1f}\", \"percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ntrue = input().split()\npred = input().split()\nn = len(true)\n# count the matches\nk = n\nprint(\"right\", k, \"of\", n)\nprint(\"accuracy\", f\"{100 * k / n:.1f}\", \"percent\")\nprint(\"one review is worth\", f\"{0:.1f}\", \"percent\")\n"
+   },
+   "mistake": {
+    "text": "Reporting only the percent.",
+    "why": "Always give k of n too, so the reader sees how small the test is."
+   }
+  },
+  {
+   "id": "dl-17-2-q5",
+   "display": "17.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Word-score baseline",
+   "prompt": "reviews.csv has review_id, lang (te or en), text and label (positive or negative). The input is n.\nTokens: text.lower().replace(\",\", \" \").split(). Score of a feature: +1 for every time it appears in a positive training review, -1 for every time in a negative one. A review is positive if the sum of its features' scores is above 0, else negative (features never seen count 0). Learn the scores from the first n reviews and predict the rest. Print word scores right <k> of <t>, then te right <k> of <t> and en right <k> of <t> on those reviews.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n2,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n3,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n4,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n5,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n6,en,Cooker is strong and safe,positive\n7,en,\"Very good quality, battery works well\",positive\n8,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n9,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n10,en,\"Good fan, very silent at night\",positive\n11,en,Bad screen and weak battery,negative\n12,en,\"Not bad, very good mixer\",positive\n13,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n14,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n15,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n16,en,\"Fan makes noise at night, bad\",negative\n17,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n18,en,\"Screen cracked in one week, waste of money\",negative\n19,en,Sound is clear and the battery lasts long,positive\n20,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n21,en,\"Fast charging, very happy with this phone\",positive\n22,en,\"Late delivery and damaged box, very bad\",negative\n23,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n24,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n25,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n26,en,Cooker whistle works well and it cooks fast,positive\n27,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n28,en,Size was wrong and the return took a month,negative\n29,te,మిక్సర్ మోటార్ బాలేదు,negative\n30,en,Saree colour is lovely and the cloth is soft,positive\n31,en,Good price and good sound,positive\n32,en,\"Wrong colour came, waste of money\",negative\n33,en,\"Value for money, I am happy with this bag\",positive\n34,en,Water bottle is strong and keeps water cold,positive\n35,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n36,en,Delivery was late and the box was damaged,negative\n37,en,Earphones stopped working after three days,negative\n38,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n39,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n40,en,\"Not good, very bad charger\",negative\n41,en,\"Battery lasts two days, very good phone\",positive\n42,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "30\n",
+     "out": "word scores right 10 of 12\nte right 3 of 4\nen right 7 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n2,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n3,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n4,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n5,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n6,en,Cooker is strong and safe,positive\n7,en,\"Very good quality, battery works well\",positive\n8,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n9,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n10,en,\"Good fan, very silent at night\",positive\n11,en,Bad screen and weak battery,negative\n12,en,\"Not bad, very good mixer\",positive\n13,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n14,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n15,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n16,en,\"Fan makes noise at night, bad\",negative\n17,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n18,en,\"Screen cracked in one week, waste of money\",negative\n19,en,Sound is clear and the battery lasts long,positive\n20,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n21,en,\"Fast charging, very happy with this phone\",positive\n22,en,\"Late delivery and damaged box, very bad\",negative\n23,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n24,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n25,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n26,en,Cooker whistle works well and it cooks fast,positive\n27,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n28,en,Size was wrong and the return took a month,negative\n29,te,మిక్సర్ మోటార్ బాలేదు,negative\n30,en,Saree colour is lovely and the cloth is soft,positive\n31,en,Good price and good sound,positive\n32,en,\"Wrong colour came, waste of money\",negative\n33,en,\"Value for money, I am happy with this bag\",positive\n34,en,Water bottle is strong and keeps water cold,positive\n35,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n36,en,Delivery was late and the box was damaged,negative\n37,en,Earphones stopped working after three days,negative\n38,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n39,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n40,en,\"Not good, very bad charger\",negative\n41,en,\"Battery lasts two days, very good phone\",positive\n42,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "28\n",
+     "out": "word scores right 10 of 14\nte right 4 of 7\nen right 6 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n2,en,\"Not bad, very good mixer\",positive\n3,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n4,te,మిక్సర్ మోటార్ బాలేదు,negative\n5,en,Bad screen and weak battery,negative\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,en,\"Not good, very bad charger\",negative\n8,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n9,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n10,en,\"Battery is weak and the phone is slow, waste\",negative\n11,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n12,en,Phone is not good,negative\n13,en,Saree colour is lovely and the cloth is soft,positive\n14,en,Water bottle is strong and keeps water cold,positive\n15,en,Cooker whistle works well and it cooks fast,positive\n16,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n17,en,Delivery was late and the box was damaged,negative\n18,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n19,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n20,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n21,en,\"Battery lasts two days, very good phone\",positive\n22,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n23,en,Good price and good sound,positive\n24,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n25,en,\"Very happy, the fan is silent and strong\",positive\n26,en,\"The bottle leaks, not happy\",negative\n27,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n28,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n29,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n30,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n31,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n32,en,Cooker is strong and safe,positive\n33,en,\"Lovely colour, very soft\",positive\n34,te,చీర రంగు చాలా బాగుంది,positive\n35,en,\"Late delivery and damaged box, very bad\",negative\n36,en,\"Charger heats up a lot, not safe\",negative\n37,en,\"Value for money, I am happy with this bag\",positive\n38,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n39,en,Sound is clear and the battery lasts long,positive\n40,en,\"Wrong colour came, waste of money\",negative\n41,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n42,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "34\n",
+     "out": "word scores right 7 of 11\nte right 2 of 3\nen right 5 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n2,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n3,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n4,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n5,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n6,en,Saree colour is lovely and the cloth is soft,positive\n7,en,\"Late delivery and damaged box, very bad\",negative\n8,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n9,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n10,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n11,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n12,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n13,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n14,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n15,en,\"Battery is weak and the phone is slow, waste\",negative\n16,en,\"Charger heats up a lot, not safe\",negative\n17,en,\"Screen cracked in one week, waste of money\",negative\n18,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n19,en,Water bottle is strong and keeps water cold,positive\n20,en,Cooker is strong and safe,positive\n21,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n22,en,Phone is not good,negative\n23,en,\"Battery lasts two days, very good phone\",positive\n24,en,\"Not bad, very good mixer\",positive\n25,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n26,en,\"Lovely colour, very soft\",positive\n27,en,Sound is clear and the battery lasts long,positive\n28,en,Bad screen and weak battery,negative\n29,en,\"Not good, very bad charger\",negative\n30,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n31,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n32,en,\"Mixer motor is weak, bad product\",negative\n33,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n34,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n35,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n36,en,\"Value for money, I am happy with this bag\",positive\n37,en,Cooker whistle works well and it cooks fast,positive\n38,en,\"Fast charging, very happy with this phone\",positive\n39,te,మిక్సర్ మోటార్ బాలేదు,negative\n40,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n41,en,\"Wrong colour came, waste of money\",negative\n42,en,Cloth is thin and colour faded after one wash,negative\n43,en,\"Good fan, very silent at night\",positive\n44,en,\"Very good quality, battery works well\",positive\n45,en,\"The bottle leaks, not happy\",negative\n"
+     }
+    },
+    {
+     "in": "26\n",
+     "out": "word scores right 12 of 16\nte right 4 of 5\nen right 8 of 11",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Cloth is thin and colour faded after one wash,negative\n2,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n3,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n4,en,\"Battery is weak and the phone is slow, waste\",negative\n5,en,\"Fan makes noise at night, bad\",negative\n6,en,Delivery was late and the box was damaged,negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n8,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n9,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n10,en,\"Fast charging, very happy with this phone\",positive\n11,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n12,en,\"Not good, very bad charger\",negative\n13,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n14,en,Cooker whistle works well and it cooks fast,positive\n15,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n16,en,\"Screen cracked in one week, waste of money\",negative\n17,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n18,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n19,en,\"Lovely colour, very soft\",positive\n20,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n21,te,మిక్సర్ మోటార్ బాలేదు,negative\n22,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n23,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n24,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n25,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n26,en,Saree colour is lovely and the cloth is soft,positive\n27,en,Bad screen and weak battery,negative\n28,en,Cooker is strong and safe,positive\n29,en,Good price and good sound,positive\n30,en,\"Strong bag and fast delivery, happy\",positive\n31,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n32,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n33,en,\"Value for money, I am happy with this bag\",positive\n34,en,\"Mixer motor is weak, bad product\",negative\n35,en,Earphones stopped working after three days,negative\n36,en,\"Good fan, very silent at night\",positive\n37,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n38,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n39,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n40,en,\"Wrong colour came, waste of money\",negative\n41,en,Phone is not good,negative\n42,en,\"Late delivery and damaged box, very bad\",negative\n"
+     }
+    },
+    {
+     "in": "32\n",
+     "out": "word scores right 9 of 13\nte right 5 of 5\nen right 4 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Late delivery and damaged box, very bad\",negative\n2,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n3,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n4,en,Cloth is thin and colour faded after one wash,negative\n5,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n6,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n7,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n8,en,Good price and good sound,positive\n9,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n10,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n11,en,Phone is not good,negative\n12,en,\"Charger heats up a lot, not safe\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,en,\"Not good, very bad charger\",negative\n15,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n16,en,\"Very good quality, battery works well\",positive\n17,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n18,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n19,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n20,en,\"Battery lasts two days, very good phone\",positive\n21,en,\"Fast charging, very happy with this phone\",positive\n22,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n23,en,\"The bottle leaks, not happy\",negative\n24,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n25,en,Sound is clear and the battery lasts long,positive\n26,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n27,en,Cooker whistle works well and it cooks fast,positive\n28,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n29,en,\"Screen cracked in one week, waste of money\",negative\n30,en,\"Battery is weak and the phone is slow, waste\",negative\n31,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n32,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n33,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n34,en,Cooker is strong and safe,positive\n35,en,Size was wrong and the return took a month,negative\n36,te,మిక్సర్ మోటార్ బాలేదు,negative\n37,en,\"Value for money, I am happy with this bag\",positive\n38,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n39,en,\"Fan makes noise at night, bad\",negative\n40,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n41,en,Water bottle is strong and keeps water cold,positive\n42,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n43,en,\"Very happy, the fan is silent and strong\",positive\n44,en,\"Mixer motor is weak, bad product\",negative\n45,en,\"Wrong colour came, waste of money\",negative\n"
+     }
+    },
+    {
+     "in": "30\n",
+     "out": "word scores right 9 of 16\nte right 6 of 9\nen right 3 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,మిక్సర్ మోటార్ బాలేదు,negative\n2,en,Bad screen and weak battery,negative\n3,en,\"Battery is weak and the phone is slow, waste\",negative\n4,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n5,en,Sound is clear and the battery lasts long,positive\n6,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n7,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n8,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n9,en,\"Very happy, the fan is silent and strong\",positive\n10,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n11,en,\"Mixer motor is weak, bad product\",negative\n12,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n13,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n14,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n15,en,\"Screen cracked in one week, waste of money\",negative\n16,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n17,en,Saree colour is lovely and the cloth is soft,positive\n18,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n19,en,Earphones stopped working after three days,negative\n20,en,Cooker is strong and safe,positive\n21,en,\"Lovely colour, very soft\",positive\n22,en,\"Wrong colour came, waste of money\",negative\n23,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n24,en,\"Not good, very bad charger\",negative\n25,en,Cloth is thin and colour faded after one wash,negative\n26,en,\"Very good quality, battery works well\",positive\n27,en,Water bottle is strong and keeps water cold,positive\n28,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n29,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n30,en,Phone is not good,negative\n31,en,Delivery was late and the box was damaged,negative\n32,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n33,te,చీర రంగు చాలా బాగుంది,positive\n34,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n35,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n36,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n37,en,Cooker whistle works well and it cooks fast,positive\n38,en,Good price and good sound,positive\n39,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n40,en,Size was wrong and the return took a month,negative\n41,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n42,en,\"Late delivery and damaged box, very bad\",negative\n43,en,\"Good fan, very silent at night\",positive\n44,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n45,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n46,en,\"The bottle leaks, not happy\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30: word scores right 10 of 12; te right 3 of 4; en right 7 of 8."
+    },
+    {
+     "test": 1,
+     "why": "With 28: word scores right 10 of 14; te right 4 of 7; en right 6 of 7."
+    },
+    {
+     "test": 2,
+     "why": "With 34: word scores right 7 of 11; te right 2 of 3; en right 5 of 8."
+    }
+   ],
+   "hints": {
+    "idea": "A baseline with no training loop: just counting.",
+    "approach": "A dict of scores from the training rows; each test review sums its tokens' scores.",
+    "outline": "word_scores; baseline; right count; per language."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and n.",
+     "Build the word scores from the first n reviews.",
+     "Predict the later reviews.",
+     "Print the right counts, overall and per language."
+    ],
+    "why": "This is the number a model must beat. On reviews where a common word like చాలా appears in both moods, it fails. Time O(total tokens)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef word_scores(texts, y, feats):\n    score = {}\n    for t, lab in zip(texts, y):\n        for f in feats(t):\n            score[f] = score.get(f, 0) + (1 if lab == 1 else -1)\n    return score\n\n\ndef baseline(texts, score, feats):\n    return np.array([1 if sum(score.get(f, 0) for f in feats(t)) > 0 else 0 for t in texts])\n\n\ndef per_lang(pred, y, langs):\n    for lang in [\"te\", \"en\"]:\n        m = np.array([l == lang for l in langs])\n        print(lang, \"right\", int((pred[m] == y[m]).sum()), \"of\", int(m.sum()))\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn = int(input())\nscore = word_scores(texts[:n], y[:n], tok)\npred = baseline(texts[n:], score, tok)\nprint(\"word scores right\", int((pred == y[n:]).sum()), \"of\", len(pred))\nper_lang(pred, y[n:], langs[n:])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef word_scores(texts, y, feats):\n    score = {}\n    for t, lab in zip(texts, y):\n        for f in feats(t):\n            score[f] = score.get(f, 0) + (1 if lab == 1 else -1)\n    return score\n\n\ndef baseline(texts, score, feats):\n    return np.array([1 if sum(score.get(f, 0) for f in feats(t)) > 0 else 0 for t in texts])\n\n\ndef per_lang(pred, y, langs):\n    for lang in [\"te\", \"en\"]:\n        m = np.array([l == lang for l in langs])\n        print(lang, \"right\", int((pred[m] == y[m]).sum()), \"of\", int(m.sum()))\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn = int(input())\n# word scores from the first n reviews, then the baseline on the rest\npred = np.ones(len(y) - n, dtype=int)\nprint(\"word scores right\", int((pred == y[n:]).sum()), \"of\", len(pred))\nper_lang(pred, y[n:], langs[n:])\n"
+   },
+   "mistake": {
+    "text": "Scoring each word once per review instead of every time it appears.",
+    "why": "The rule counts every appearance: a word twice in a positive review adds 2."
+   }
+  },
+  {
+   "id": "dl-17-2-q6",
+   "display": "17.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Letter-piece baseline",
+   "prompt": "reviews.csv has review_id, lang (te or en), text and label (positive or negative). The input is n.\nTokens: text.lower().replace(\",\", \" \").split(). The letter pieces of a token are its runs of 3 characters, w[i:i + 3] for i from 0 to len(w) - 3, or the token itself when it is shorter than 3. Score of a piece: +1 for every time it appears in a positive training review, -1 for every time in a negative one. A review is positive if the sum of its pieces' scores is above 0, else negative (pieces never seen count 0). Learn from the first n reviews and predict the rest. Print letter pieces right <k> of <t>, then te right <k> of <t> and en right <k> of <t> on those reviews.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Very good quality, battery works well\",positive\n2,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n3,en,Cooker is strong and safe,positive\n4,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n5,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n6,en,Water bottle is strong and keeps water cold,positive\n7,en,\"The bottle leaks, not happy\",negative\n8,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n9,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n10,en,\"Late delivery and damaged box, very bad\",negative\n11,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n12,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n13,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n14,en,Good price and good sound,positive\n15,en,\"Battery lasts two days, very good phone\",positive\n16,en,\"Fast charging, very happy with this phone\",positive\n17,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n18,en,Cloth is thin and colour faded after one wash,negative\n19,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n20,en,\"Very happy, the fan is silent and strong\",positive\n21,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n22,en,Bad screen and weak battery,negative\n23,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n24,te,మిక్సర్ మోటార్ బాలేదు,negative\n25,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n26,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n27,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n28,en,\"Screen cracked in one week, waste of money\",negative\n29,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n30,en,\"Not bad, very good mixer\",positive\n31,en,\"Strong bag and fast delivery, happy\",positive\n32,en,Phone is not good,negative\n33,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n34,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n35,en,\"Wrong colour came, waste of money\",negative\n36,en,Delivery was late and the box was damaged,negative\n37,en,Cooker whistle works well and it cooks fast,positive\n38,en,Earphones stopped working after three days,negative\n39,en,\"Good fan, very silent at night\",positive\n40,en,\"Mixer motor is weak, bad product\",negative\n41,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n"
+   },
+   "tests": [
+    {
+     "in": "30\n",
+     "out": "letter pieces right 7 of 11\nte right 2 of 3\nen right 5 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Very good quality, battery works well\",positive\n2,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n3,en,Cooker is strong and safe,positive\n4,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n5,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n6,en,Water bottle is strong and keeps water cold,positive\n7,en,\"The bottle leaks, not happy\",negative\n8,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n9,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n10,en,\"Late delivery and damaged box, very bad\",negative\n11,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n12,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n13,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n14,en,Good price and good sound,positive\n15,en,\"Battery lasts two days, very good phone\",positive\n16,en,\"Fast charging, very happy with this phone\",positive\n17,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n18,en,Cloth is thin and colour faded after one wash,negative\n19,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n20,en,\"Very happy, the fan is silent and strong\",positive\n21,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n22,en,Bad screen and weak battery,negative\n23,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n24,te,మిక్సర్ మోటార్ బాలేదు,negative\n25,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n26,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n27,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n28,en,\"Screen cracked in one week, waste of money\",negative\n29,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n30,en,\"Not bad, very good mixer\",positive\n31,en,\"Strong bag and fast delivery, happy\",positive\n32,en,Phone is not good,negative\n33,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n34,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n35,en,\"Wrong colour came, waste of money\",negative\n36,en,Delivery was late and the box was damaged,negative\n37,en,Cooker whistle works well and it cooks fast,positive\n38,en,Earphones stopped working after three days,negative\n39,en,\"Good fan, very silent at night\",positive\n40,en,\"Mixer motor is weak, bad product\",negative\n41,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n"
+     }
+    },
+    {
+     "in": "28\n",
+     "out": "letter pieces right 8 of 11\nte right 5 of 6\nen right 3 of 5",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n2,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n3,en,\"Charger heats up a lot, not safe\",negative\n4,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n5,en,\"Not bad, very good mixer\",positive\n6,en,Good price and good sound,positive\n7,en,\"Strong bag and fast delivery, happy\",positive\n8,en,\"The bottle leaks, not happy\",negative\n9,en,\"Value for money, I am happy with this bag\",positive\n10,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n11,en,\"Battery is weak and the phone is slow, waste\",negative\n12,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n13,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n14,en,\"Not good, very bad charger\",negative\n15,en,Cooker is strong and safe,positive\n16,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n17,en,\"Wrong colour came, waste of money\",negative\n18,en,\"Mixer motor is weak, bad product\",negative\n19,en,\"Late delivery and damaged box, very bad\",negative\n20,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n21,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n22,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n23,en,Saree colour is lovely and the cloth is soft,positive\n24,en,\"Fast charging, very happy with this phone\",positive\n25,en,Bad screen and weak battery,negative\n26,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n27,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n28,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n29,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n30,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n31,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n32,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n33,en,Earphones stopped working after three days,negative\n34,en,Cloth is thin and colour faded after one wash,negative\n35,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n36,te,మిక్సర్ మోటార్ బాలేదు,negative\n37,en,\"Fan makes noise at night, bad\",negative\n38,en,\"Screen cracked in one week, waste of money\",negative\n39,en,Water bottle is strong and keeps water cold,positive\n"
+     }
+    },
+    {
+     "in": "34\n",
+     "out": "letter pieces right 7 of 13\nte right 5 of 6\nen right 2 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n2,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n3,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n4,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n5,en,Size was wrong and the return took a month,negative\n6,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n7,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n8,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n9,te,మిక్సర్ మోటార్ బాలేదు,negative\n10,en,\"Very happy, the fan is silent and strong\",positive\n11,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n12,en,Water bottle is strong and keeps water cold,positive\n13,en,Cooker whistle works well and it cooks fast,positive\n14,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n15,en,\"Very good quality, battery works well\",positive\n16,en,Earphones stopped working after three days,negative\n17,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n18,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n19,en,\"Wrong colour came, waste of money\",negative\n20,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n21,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n22,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n23,en,Sound is clear and the battery lasts long,positive\n24,en,\"Late delivery and damaged box, very bad\",negative\n25,en,Good price and good sound,positive\n26,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n27,en,\"Charger heats up a lot, not safe\",negative\n28,en,\"Not bad, very good mixer\",positive\n29,en,\"The bottle leaks, not happy\",negative\n30,en,\"Battery lasts two days, very good phone\",positive\n31,te,చీర రంగు చాలా బాగుంది,positive\n32,en,\"Value for money, I am happy with this bag\",positive\n33,en,\"Good fan, very silent at night\",positive\n34,en,\"Strong bag and fast delivery, happy\",positive\n35,en,\"Fast charging, very happy with this phone\",positive\n36,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n37,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n38,en,\"Battery is weak and the phone is slow, waste\",negative\n39,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n40,en,Saree colour is lovely and the cloth is soft,positive\n41,en,Cloth is thin and colour faded after one wash,negative\n42,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n43,en,\"Mixer motor is weak, bad product\",negative\n44,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n45,en,\"Not good, very bad charger\",negative\n46,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n47,en,\"Fan makes noise at night, bad\",negative\n"
+     }
+    },
+    {
+     "in": "26\n",
+     "out": "letter pieces right 5 of 12\nte right 2 of 4\nen right 3 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Sound is clear and the battery lasts long,positive\n2,en,\"The bottle leaks, not happy\",negative\n3,en,\"Good fan, very silent at night\",positive\n4,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n5,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n6,en,\"Very happy, the fan is silent and strong\",positive\n7,en,\"Very good quality, battery works well\",positive\n8,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n9,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n10,en,\"Battery is weak and the phone is slow, waste\",negative\n11,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n12,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n13,en,\"Value for money, I am happy with this bag\",positive\n14,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n15,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n16,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n17,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n18,en,Delivery was late and the box was damaged,negative\n19,en,Good price and good sound,positive\n20,en,Earphones stopped working after three days,negative\n21,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n22,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n23,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n24,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n25,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n26,en,Cooker is strong and safe,positive\n27,en,\"Strong bag and fast delivery, happy\",positive\n28,en,\"Battery lasts two days, very good phone\",positive\n29,en,Phone is not good,negative\n30,en,\"Charger heats up a lot, not safe\",negative\n31,en,Size was wrong and the return took a month,negative\n32,en,\"Lovely colour, very soft\",positive\n33,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n34,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n35,en,\"Fan makes noise at night, bad\",negative\n36,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n37,en,\"Wrong colour came, waste of money\",negative\n38,te,మిక్సర్ మోటార్ బాలేదు,negative\n"
+     }
+    },
+    {
+     "in": "32\n",
+     "out": "letter pieces right 9 of 16\nte right 5 of 7\nen right 4 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n2,en,\"The bottle leaks, not happy\",negative\n3,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n4,en,Size was wrong and the return took a month,negative\n5,en,Cooker is strong and safe,positive\n6,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n7,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n8,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n9,en,\"Lovely colour, very soft\",positive\n10,en,\"Very good quality, battery works well\",positive\n11,en,\"Good fan, very silent at night\",positive\n12,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n13,en,Cloth is thin and colour faded after one wash,negative\n14,en,\"Fast charging, very happy with this phone\",positive\n15,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n16,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n17,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n18,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n19,te,మిక్సర్ మోటార్ బాలేదు,negative\n20,en,\"Fan makes noise at night, bad\",negative\n21,en,\"Wrong colour came, waste of money\",negative\n22,en,\"Battery lasts two days, very good phone\",positive\n23,en,\"Screen cracked in one week, waste of money\",negative\n24,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n25,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n26,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n27,en,\"Mixer motor is weak, bad product\",negative\n28,en,Saree colour is lovely and the cloth is soft,positive\n29,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n30,en,\"Charger heats up a lot, not safe\",negative\n31,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n32,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n33,en,\"Strong bag and fast delivery, happy\",positive\n34,en,Good price and good sound,positive\n35,en,\"Very happy, the fan is silent and strong\",positive\n36,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n37,en,\"Value for money, I am happy with this bag\",positive\n38,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n39,en,\"Not bad, very good mixer\",positive\n40,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n41,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n42,en,\"Late delivery and damaged box, very bad\",negative\n43,en,\"Battery is weak and the phone is slow, waste\",negative\n44,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n45,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n46,en,Water bottle is strong and keeps water cold,positive\n47,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n48,en,Bad screen and weak battery,negative\n"
+     }
+    },
+    {
+     "in": "30\n",
+     "out": "letter pieces right 7 of 14\nte right 4 of 7\nen right 3 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n2,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n3,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n4,en,Cloth is thin and colour faded after one wash,negative\n5,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n6,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n7,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n8,en,\"Strong bag and fast delivery, happy\",positive\n9,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n10,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n11,en,\"Good fan, very silent at night\",positive\n12,en,\"The bottle leaks, not happy\",negative\n13,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n14,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n15,en,Cooker is strong and safe,positive\n16,te,చీర రంగు చాలా బాగుంది,positive\n17,en,\"Mixer motor is weak, bad product\",negative\n18,en,Bad screen and weak battery,negative\n19,en,\"Wrong colour came, waste of money\",negative\n20,en,Cooker whistle works well and it cooks fast,positive\n21,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n22,en,\"Not good, very bad charger\",negative\n23,te,మిక్సర్ మోటార్ బాలేదు,negative\n24,en,\"Fast charging, very happy with this phone\",positive\n25,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n26,en,Phone is not good,negative\n27,en,Saree colour is lovely and the cloth is soft,positive\n28,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n29,en,Earphones stopped working after three days,negative\n30,en,\"Fan makes noise at night, bad\",negative\n31,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n32,en,\"Not bad, very good mixer\",positive\n33,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n34,en,\"Screen cracked in one week, waste of money\",negative\n35,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n36,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n37,en,\"Very happy, the fan is silent and strong\",positive\n38,en,Sound is clear and the battery lasts long,positive\n39,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n40,en,\"Value for money, I am happy with this bag\",positive\n41,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n42,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n43,en,\"Late delivery and damaged box, very bad\",negative\n44,en,\"Very good quality, battery works well\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30: letter pieces right 7 of 11; te right 2 of 3; en right 5 of 8."
+    },
+    {
+     "test": 1,
+     "why": "With 28: letter pieces right 8 of 11; te right 5 of 6; en right 3 of 5."
+    },
+    {
+     "test": 2,
+     "why": "With 34: letter pieces right 7 of 13; te right 5 of 6; en right 2 of 7."
+    }
+   ],
+   "hints": {
+    "idea": "The same counting, over letter pieces instead of whole words.",
+    "approach": "The features of a review: [p for w in tok(t) for p in pieces(w)].",
+    "outline": "Scores of pieces; sum per test review; right counts overall and per language."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and n.",
+     "Turn each review into its letter pieces.",
+     "Score the pieces on the training reviews.",
+     "Predict and print the right counts."
+    ],
+    "why": "Pieces match పాడైంది with పాడైపోయాయి; they can also match unrelated words that share letters. Compare with 17.2.5 on the same file. Time O(total letters)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef pieces(w):\n    return [w] if len(w) < 3 else [w[i:i + 3] for i in range(len(w) - 2)]\n\n\ndef word_scores(texts, y, feats):\n    score = {}\n    for t, lab in zip(texts, y):\n        for f in feats(t):\n            score[f] = score.get(f, 0) + (1 if lab == 1 else -1)\n    return score\n\n\ndef baseline(texts, score, feats):\n    return np.array([1 if sum(score.get(f, 0) for f in feats(t)) > 0 else 0 for t in texts])\n\n\ndef per_lang(pred, y, langs):\n    for lang in [\"te\", \"en\"]:\n        m = np.array([l == lang for l in langs])\n        print(lang, \"right\", int((pred[m] == y[m]).sum()), \"of\", int(m.sum()))\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn = int(input())\nfeats = lambda t: [p for w in tok(t) for p in pieces(w)]\nscore = word_scores(texts[:n], y[:n], feats)\npred = baseline(texts[n:], score, feats)\nprint(\"letter pieces right\", int((pred == y[n:]).sum()), \"of\", len(pred))\nper_lang(pred, y[n:], langs[n:])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef pieces(w):\n    return [w] if len(w) < 3 else [w[i:i + 3] for i in range(len(w) - 2)]\n\n\ndef word_scores(texts, y, feats):\n    score = {}\n    for t, lab in zip(texts, y):\n        for f in feats(t):\n            score[f] = score.get(f, 0) + (1 if lab == 1 else -1)\n    return score\n\n\ndef baseline(texts, score, feats):\n    return np.array([1 if sum(score.get(f, 0) for f in feats(t)) > 0 else 0 for t in texts])\n\n\ndef per_lang(pred, y, langs):\n    for lang in [\"te\", \"en\"]:\n        m = np.array([l == lang for l in langs])\n        print(lang, \"right\", int((pred[m] == y[m]).sum()), \"of\", int(m.sum()))\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn = int(input())\n# the same scores, counted over the 3-letter pieces of every token\nscore = word_scores(texts[:n], y[:n], tok)\npred = baseline(texts[n:], score, tok)\nprint(\"letter pieces right\", int((pred == y[n:]).sum()), \"of\", len(pred))\nper_lang(pred, y[n:], langs[n:])\n"
+   },
+   "mistake": {
+    "text": "Taking pieces of the whole review text with spaces.",
+    "why": "Make pieces inside each token, so no piece crosses a space."
+   }
+  },
+  {
+   "id": "dl-17-2-q7",
+   "display": "17.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One sigmoid neuron answers",
+   "prompt": "Line 1: the vocabulary. Line 2: one weight per vocabulary word. Line 3: the bias b. Line 4: m. Then m reviews.\nTokens: text.lower().replace(\",\", \" \").split(). x = the count of each vocabulary word in the review (other words skipped). Print p = sigmoid(x w + b) with 3 decimals and positive (p at least 0.5) or negative.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "చాలా బాగుంది బాలేదు good bad\n0.4 1.5 -1.6 1.2 -1.3\n0.1\n2\nచీర రంగు చాలా బాగుంది\nMixer motor is weak, bad product\n",
+     "out": "0.881 positive\n0.231 negative"
+    },
+    {
+     "in": "after and cloth colour cooker cooks\n1.4 0.3 0.2 -0.8 0.3 1.1\n0.0\n3\nafter cloth\nafter cloth\nand colour\n",
+     "out": "0.832 positive\n0.832 positive\n0.378 negative"
+    },
+    {
+     "in": "and battery cooker is phone safe slow\n-1.4 0.6 0.6 1.0 -0.4 0.4 -1.5\n0.1\n3\nLate delivery and damaged box, very bad\nis and\nis phone\n",
+     "out": "0.214 negative\n0.426 negative\n0.668 positive"
+    },
+    {
+     "in": "and bad bag battery delivery fan fast\n-0.7 -0.6 -0.8 -0.3 0.9 1.4 -0.9\n0.4\n4\nbattery delivery\ndelivery fast\nand delivery\nfast bag\n",
+     "out": "0.731 positive\n0.599 positive\n0.646 positive\n0.214 negative"
+    },
+    {
+     "in": "ఆలస్యం కి క్వాలిటీ చాలా డబ్బులు\n-0.9 0.9 1.1 -1.0 -1.2\n-0.1\n4\nఆలస్యం కి\nఫ్యాన్ బాగుంది, శబ్దం లేదు\nVery happy, the fan is silent and strong\nచీర రంగు చాలా బాగుంది\n",
+     "out": "0.475 negative\n0.475 negative\n0.475 negative\n0.250 negative"
+    },
+    {
+     "in": "after and bad bottle box cold\n0.9 -0.7 1.3 0.9 -1.1 -0.9\n0.2\n2\nఛార్జర్ పనిచేయడం లేదు, వేస్ట్\nStrong bag and fast delivery, happy\n",
+     "out": "0.550 positive\n0.378 negative"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counts of vocabulary words, then sigmoid: 0.881 positive; 0.231 negative."
+    },
+    {
+     "test": 1,
+     "why": "Counts of vocabulary words, then sigmoid: 0.832 positive; 0.832 positive; 0.378 negative."
+    },
+    {
+     "test": 2,
+     "why": "Counts of vocabulary words, then sigmoid: 0.214 negative; 0.426 negative; 0.668 positive."
+    }
+   ],
+   "hints": {
+    "idea": "A trained neuron is just a weight per word and a bias.",
+    "approach": "Build x with a dict {word: place}; p = 1 / (1 + np.exp(-(x @ w + b))).",
+    "outline": "For each review: counts, p, label."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary, weights and bias.",
+     "For each review count the vocabulary words.",
+     "Compute p.",
+     "Print p and the label."
+    ],
+    "why": "A positive weight pushes towards positive; words not in the vocabulary change nothing. Time O(m vocab)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\nvocab = input().split()\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nix = {v: i for i, v in enumerate(vocab)}\nm = int(input())\nfor _ in range(m):\n    x = np.zeros(len(vocab))\n    for t in tok(input()):\n        if t in ix:\n            x[ix[t]] += 1\n    p = 1 / (1 + np.exp(-(x @ w + b)))\n    print(f\"{p:.3f}\", \"positive\" if p >= 0.5 else \"negative\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\nvocab = input().split()\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nm = int(input())\nfor _ in range(m):\n    text = input()\n    # counts of the vocabulary words, then sigmoid(x @ w + b)\n    p = 0.5\n    print(f\"{p:.3f}\", \"positive\" if p >= 0.5 else \"negative\")\n"
+   },
+   "mistake": {
+    "text": "Using 1 for a word however many times it appears.",
+    "why": "x holds counts: a word twice adds its weight twice."
+   }
+  },
+  {
+   "id": "dl-17-2-q8",
+   "display": "17.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Right answers per language",
+   "prompt": "reviews.csv has review_id, lang (te or en), text and label (positive or negative). The input line holds one predicted label per row of the file, in order.\nPrint te right <k> of <t> <a> percent, then en right <k> of <t> <a> percent (1 decimal), then all right <k> of <n>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n2,en,\"Value for money, I am happy with this bag\",positive\n3,en,\"Fan makes noise at night, bad\",negative\n4,en,\"The bottle leaks, not happy\",negative\n5,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n6,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n8,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n9,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n10,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n11,en,\"Charger heats up a lot, not safe\",negative\n12,en,\"Battery lasts two days, very good phone\",positive\n13,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n14,en,Phone is not good,negative\n15,en,\"Mixer motor is weak, bad product\",negative\n16,en,Cooker whistle works well and it cooks fast,positive\n"
+   },
+   "tests": [
+    {
+     "in": "positive positive negative positive positive positive positive negative negative positive negative positive positive positive negative positive\n",
+     "out": "te right 5 of 8 62.5 percent\nen right 6 of 8 75.0 percent\nall right 11 of 16",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n2,en,\"Value for money, I am happy with this bag\",positive\n3,en,\"Fan makes noise at night, bad\",negative\n4,en,\"The bottle leaks, not happy\",negative\n5,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n6,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n8,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n9,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n10,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n11,en,\"Charger heats up a lot, not safe\",negative\n12,en,\"Battery lasts two days, very good phone\",positive\n13,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n14,en,Phone is not good,negative\n15,en,\"Mixer motor is weak, bad product\",negative\n16,en,Cooker whistle works well and it cooks fast,positive\n"
+     }
+    },
+    {
+     "in": "negative positive negative negative positive positive positive positive negative negative negative positive positive\n",
+     "out": "te right 4 of 6 66.7 percent\nen right 5 of 7 71.4 percent\nall right 9 of 13",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,మిక్సర్ మోటార్ బాలేదు,negative\n2,te,చీర రంగు చాలా బాగుంది,positive\n3,en,\"Very happy, the fan is silent and strong\",positive\n4,en,Size was wrong and the return took a month,negative\n5,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n6,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n7,en,Water bottle is strong and keeps water cold,positive\n8,en,Sound is clear and the battery lasts long,positive\n9,en,Earphones stopped working after three days,negative\n10,en,\"Charger heats up a lot, not safe\",negative\n11,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n12,en,Phone is not good,negative\n13,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n"
+     }
+    },
+    {
+     "in": "negative positive negative positive positive negative negative negative negative positive negative negative negative negative positive positive negative positive positive\n",
+     "out": "te right 6 of 9 66.7 percent\nen right 6 of 10 60.0 percent\nall right 12 of 19",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Late delivery and damaged box, very bad\",negative\n2,en,Cooker is strong and safe,positive\n3,en,\"Battery lasts two days, very good phone\",positive\n4,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n5,en,\"Not good, very bad charger\",negative\n6,en,\"The bottle leaks, not happy\",negative\n7,te,చీర రంగు చాలా బాగుంది,positive\n8,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n9,en,\"Fast charging, very happy with this phone\",positive\n10,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n11,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n12,en,Earphones stopped working after three days,negative\n13,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n14,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n15,en,\"Good fan, very silent at night\",positive\n16,en,\"Lovely colour, very soft\",positive\n17,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n18,en,\"Battery is weak and the phone is slow, waste\",negative\n19,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n"
+     }
+    },
+    {
+     "in": "positive negative negative positive negative positive positive positive positive positive\n",
+     "out": "te right 5 of 5 100.0 percent\nen right 5 of 5 100.0 percent\nall right 10 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n2,en,\"Not good, very bad charger\",negative\n3,en,Phone is not good,negative\n4,en,\"Very happy, the fan is silent and strong\",positive\n5,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n6,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n7,en,Water bottle is strong and keeps water cold,positive\n8,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n9,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n10,en,\"Not bad, very good mixer\",positive\n"
+     }
+    },
+    {
+     "in": "negative positive negative negative positive positive positive negative positive negative positive positive positive negative negative negative positive\n",
+     "out": "te right 5 of 8 62.5 percent\nen right 5 of 9 55.6 percent\nall right 10 of 17",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n2,en,Good price and good sound,positive\n3,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n4,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n7,en,Phone is not good,negative\n8,en,Size was wrong and the return took a month,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,en,\"Battery is weak and the phone is slow, waste\",negative\n11,en,\"Screen cracked in one week, waste of money\",negative\n12,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n13,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n14,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n15,en,Sound is clear and the battery lasts long,positive\n16,en,\"Very good quality, battery works well\",positive\n17,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n"
+     }
+    },
+    {
+     "in": "negative positive negative negative positive negative negative negative negative negative negative negative positive positive positive negative negative negative negative positive\n",
+     "out": "te right 6 of 10 60.0 percent\nen right 6 of 10 60.0 percent\nall right 12 of 20",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,te,చీర రంగు చాలా బాగుంది,positive\n3,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n4,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n5,en,Phone is not good,negative\n6,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n7,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n8,en,Earphones stopped working after three days,negative\n9,en,Sound is clear and the battery lasts long,positive\n10,en,Cloth is thin and colour faded after one wash,negative\n11,en,Delivery was late and the box was damaged,negative\n12,en,\"The bottle leaks, not happy\",negative\n13,en,Cooker is strong and safe,positive\n14,en,Saree colour is lovely and the cloth is soft,positive\n15,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n16,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n17,en,\"Fast charging, very happy with this phone\",positive\n18,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n19,en,Cooker whistle works well and it cooks fast,positive\n20,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Per-language masks: te right 5 of 8 62.5 percent; en right 6 of 8 75.0 percent; all right 11 of 16."
+    },
+    {
+     "test": 1,
+     "why": "Per-language masks: te right 4 of 6 66.7 percent; en right 5 of 7 71.4 percent; all right 9 of 13."
+    },
+    {
+     "test": 2,
+     "why": "Per-language masks: te right 6 of 9 66.7 percent; en right 6 of 10 60.0 percent; all right 12 of 19."
+    }
+   ],
+   "hints": {
+    "idea": "A model can be good in English and weak in Telugu; one number hides that.",
+    "approach": "Boolean masks per language: pred[m] == y[m].",
+    "outline": "Read; for te and en: mask, count, percent; then all."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the predictions.",
+     "Mask the Telugu rows; count right.",
+     "Same for English.",
+     "Print the overall count."
+    ],
+    "why": "Most text models see far more English than Telugu; per-language numbers show it. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\npred = np.array([1 if v == \"positive\" else 0 for v in input().split()])\nfor lang in [\"te\", \"en\"]:\n    m = np.array([l == lang for l in langs])\n    k = int((pred[m] == y[m]).sum())\n    print(lang, \"right\", k, \"of\", int(m.sum()), f\"{100 * k / m.sum():.1f}\", \"percent\")\nprint(\"all right\", int((pred == y).sum()), \"of\", len(y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\npred = np.array([1 if v == \"positive\" else 0 for v in input().split()])\n# right answers among the Telugu rows, then the English rows\nfor lang in [\"te\", \"en\"]:\n    print(lang, \"right\", 0, \"of\", 0, f\"{0:.1f}\", \"percent\")\nprint(\"all right\", int((pred == y).sum()), \"of\", len(y))\n"
+   },
+   "mistake": {
+    "text": "Dividing by all rows for each language.",
+    "why": "Each language's percent is out of that language's rows."
+   }
+  },
+  {
+   "id": "dl-17-2-q9",
+   "display": "17.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Train the sentiment neuron",
+   "prompt": "reviews.csv has review_id, lang (te or en), text and label (positive or negative). The input is n epochs lr.\nTokens: text.lower().replace(\",\", \" \").split(). The model: vocabulary = the sorted set of features in the first n reviews; x = the count of each vocabulary feature in a review (others skipped); one sigmoid neuron from w = 0, b = 0, full-batch gradient descent for epochs steps: p = 1 / (1 + exp(-(Xw + b))), g = (p - y) / n, w -= lr X.T g, b -= lr times g summed; positive if xw + b > 0. Print train right <k> of <n>, test right <k> of <t> (the later reviews), then te right <k> of <t> and en right <k> of <t> on those reviews.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,en,\"Charger heats up a lot, not safe\",negative\n4,en,\"Late delivery and damaged box, very bad\",negative\n5,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n6,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n7,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n8,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n9,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n10,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n11,en,Water bottle is strong and keeps water cold,positive\n12,en,Sound is clear and the battery lasts long,positive\n13,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n14,en,\"Not bad, very good mixer\",positive\n15,en,Size was wrong and the return took a month,negative\n16,en,\"Fan makes noise at night, bad\",negative\n17,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n18,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n19,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n20,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n21,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n22,en,\"Very good quality, battery works well\",positive\n23,en,Cooker is strong and safe,positive\n24,en,\"Good fan, very silent at night\",positive\n25,en,\"Mixer motor is weak, bad product\",negative\n26,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n27,en,\"Screen cracked in one week, waste of money\",negative\n28,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n29,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n30,en,\"The bottle leaks, not happy\",negative\n31,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n32,en,Cloth is thin and colour faded after one wash,negative\n33,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n34,en,Delivery was late and the box was damaged,negative\n35,te,చీర రంగు చాలా బాగుంది,positive\n36,en,Good price and good sound,positive\n37,en,Bad screen and weak battery,negative\n38,en,\"Not good, very bad charger\",negative\n39,en,\"Wrong colour came, waste of money\",negative\n40,en,\"Value for money, I am happy with this bag\",positive\n41,en,\"Very happy, the fan is silent and strong\",positive\n42,en,Saree colour is lovely and the cloth is soft,positive\n43,te,మిక్సర్ మోటార్ బాలేదు,negative\n44,en,Earphones stopped working after three days,negative\n45,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n"
+   },
+   "tests": [
+    {
+     "in": "30 300 0.5\n",
+     "out": "train right 30 of 30\ntest right 11 of 15\nte right 4 of 5\nen right 7 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,en,\"Charger heats up a lot, not safe\",negative\n4,en,\"Late delivery and damaged box, very bad\",negative\n5,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n6,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n7,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n8,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n9,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n10,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n11,en,Water bottle is strong and keeps water cold,positive\n12,en,Sound is clear and the battery lasts long,positive\n13,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n14,en,\"Not bad, very good mixer\",positive\n15,en,Size was wrong and the return took a month,negative\n16,en,\"Fan makes noise at night, bad\",negative\n17,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n18,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n19,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n20,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n21,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n22,en,\"Very good quality, battery works well\",positive\n23,en,Cooker is strong and safe,positive\n24,en,\"Good fan, very silent at night\",positive\n25,en,\"Mixer motor is weak, bad product\",negative\n26,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n27,en,\"Screen cracked in one week, waste of money\",negative\n28,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n29,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n30,en,\"The bottle leaks, not happy\",negative\n31,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n32,en,Cloth is thin and colour faded after one wash,negative\n33,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n34,en,Delivery was late and the box was damaged,negative\n35,te,చీర రంగు చాలా బాగుంది,positive\n36,en,Good price and good sound,positive\n37,en,Bad screen and weak battery,negative\n38,en,\"Not good, very bad charger\",negative\n39,en,\"Wrong colour came, waste of money\",negative\n40,en,\"Value for money, I am happy with this bag\",positive\n41,en,\"Very happy, the fan is silent and strong\",positive\n42,en,Saree colour is lovely and the cloth is soft,positive\n43,te,మిక్సర్ మోటార్ బాలేదు,negative\n44,en,Earphones stopped working after three days,negative\n45,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n"
+     }
+    },
+    {
+     "in": "28 200 1.0\n",
+     "out": "train right 28 of 28\ntest right 11 of 13\nte right 7 of 8\nen right 4 of 5",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n2,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n3,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n4,en,\"Value for money, I am happy with this bag\",positive\n5,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n6,en,Phone is not good,negative\n7,te,మిక్సర్ మోటార్ బాలేదు,negative\n8,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n9,en,\"Not bad, very good mixer\",positive\n10,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n11,en,Cooker whistle works well and it cooks fast,positive\n12,en,Good price and good sound,positive\n13,en,\"Screen cracked in one week, waste of money\",negative\n14,en,Water bottle is strong and keeps water cold,positive\n15,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n16,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n17,en,\"Wrong colour came, waste of money\",negative\n18,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n19,en,Bad screen and weak battery,negative\n20,en,\"Very happy, the fan is silent and strong\",positive\n21,en,\"Battery is weak and the phone is slow, waste\",negative\n22,en,\"Battery lasts two days, very good phone\",positive\n23,en,Cooker is strong and safe,positive\n24,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n25,en,Delivery was late and the box was damaged,negative\n26,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n27,en,\"Late delivery and damaged box, very bad\",negative\n28,en,\"Charger heats up a lot, not safe\",negative\n29,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n30,en,Sound is clear and the battery lasts long,positive\n31,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n32,en,Saree colour is lovely and the cloth is soft,positive\n33,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n34,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n35,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n36,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n37,en,\"Good fan, very silent at night\",positive\n38,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n39,en,Cloth is thin and colour faded after one wash,negative\n40,en,\"Mixer motor is weak, bad product\",negative\n41,te,చీర రంగు చాలా బాగుంది,positive\n"
+     }
+    },
+    {
+     "in": "34 300 0.5\n",
+     "out": "train right 34 of 34\ntest right 12 of 15\nte right 4 of 7\nen right 8 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Very good quality, battery works well\",positive\n2,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n3,en,\"Lovely colour, very soft\",positive\n4,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n5,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n6,te,చీర రంగు చాలా బాగుంది,positive\n7,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n8,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n9,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n10,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n11,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n12,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n13,en,\"The bottle leaks, not happy\",negative\n14,en,\"Value for money, I am happy with this bag\",positive\n15,en,\"Battery is weak and the phone is slow, waste\",negative\n16,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n17,en,Cloth is thin and colour faded after one wash,negative\n18,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n19,en,Bad screen and weak battery,negative\n20,en,\"Very happy, the fan is silent and strong\",positive\n21,en,\"Not bad, very good mixer\",positive\n22,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n23,en,\"Mixer motor is weak, bad product\",negative\n24,en,\"Wrong colour came, waste of money\",negative\n25,en,\"Late delivery and damaged box, very bad\",negative\n26,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n27,en,Cooker is strong and safe,positive\n28,en,Sound is clear and the battery lasts long,positive\n29,en,\"Not good, very bad charger\",negative\n30,en,\"Charger heats up a lot, not safe\",negative\n31,en,Size was wrong and the return took a month,negative\n32,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n33,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n34,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n35,en,\"Strong bag and fast delivery, happy\",positive\n36,en,\"Fan makes noise at night, bad\",negative\n37,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n38,en,Cooker whistle works well and it cooks fast,positive\n39,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n40,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n41,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n42,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n43,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n44,en,\"Fast charging, very happy with this phone\",positive\n45,en,Water bottle is strong and keeps water cold,positive\n46,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n47,en,\"Good fan, very silent at night\",positive\n48,en,Delivery was late and the box was damaged,negative\n49,en,Saree colour is lovely and the cloth is soft,positive\n"
+     }
+    },
+    {
+     "in": "26 400 0.3\n",
+     "out": "train right 26 of 26\ntest right 9 of 14\nte right 4 of 5\nen right 5 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n2,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n3,en,\"Late delivery and damaged box, very bad\",negative\n4,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n5,en,Delivery was late and the box was damaged,negative\n6,en,\"Mixer motor is weak, bad product\",negative\n7,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n8,en,\"Very good quality, battery works well\",positive\n9,en,\"Not good, very bad charger\",negative\n10,en,\"Value for money, I am happy with this bag\",positive\n11,en,\"Fan makes noise at night, bad\",negative\n12,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n15,en,Saree colour is lovely and the cloth is soft,positive\n16,en,Phone is not good,negative\n17,en,Earphones stopped working after three days,negative\n18,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n19,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n20,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n21,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n22,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n23,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n24,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n25,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n26,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n27,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n28,en,\"Fast charging, very happy with this phone\",positive\n29,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n30,en,Cooker is strong and safe,positive\n31,en,\"Charger heats up a lot, not safe\",negative\n32,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n33,en,Cloth is thin and colour faded after one wash,negative\n34,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n35,en,\"Battery is weak and the phone is slow, waste\",negative\n36,en,\"Very happy, the fan is silent and strong\",positive\n37,en,\"Wrong colour came, waste of money\",negative\n38,te,చీర రంగు చాలా బాగుంది,positive\n39,en,\"Battery lasts two days, very good phone\",positive\n40,en,Sound is clear and the battery lasts long,positive\n"
+     }
+    },
+    {
+     "in": "32 250 0.8\n",
+     "out": "train right 32 of 32\ntest right 12 of 12\nte right 6 of 6\nen right 6 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Saree colour is lovely and the cloth is soft,positive\n2,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n3,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n4,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n5,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n6,en,\"Very good quality, battery works well\",positive\n7,en,\"Very happy, the fan is silent and strong\",positive\n8,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n9,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n10,en,\"Battery is weak and the phone is slow, waste\",negative\n11,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n12,en,Cooker whistle works well and it cooks fast,positive\n13,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n14,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n15,te,చీర రంగు చాలా బాగుంది,positive\n16,en,\"Charger heats up a lot, not safe\",negative\n17,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n18,en,\"Late delivery and damaged box, very bad\",negative\n19,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n20,en,Sound is clear and the battery lasts long,positive\n21,te,మిక్సర్ మోటార్ బాలేదు,negative\n22,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n23,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n24,en,\"Wrong colour came, waste of money\",negative\n25,en,\"Fan makes noise at night, bad\",negative\n26,en,\"The bottle leaks, not happy\",negative\n27,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n28,en,Delivery was late and the box was damaged,negative\n29,en,\"Fast charging, very happy with this phone\",positive\n30,en,\"Screen cracked in one week, waste of money\",negative\n31,en,Bad screen and weak battery,negative\n32,en,\"Not bad, very good mixer\",positive\n33,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n34,en,Earphones stopped working after three days,negative\n35,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n36,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n37,en,\"Battery lasts two days, very good phone\",positive\n38,en,Cooker is strong and safe,positive\n39,en,Good price and good sound,positive\n40,en,\"Good fan, very silent at night\",positive\n41,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n42,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n43,en,\"Mixer motor is weak, bad product\",negative\n44,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n"
+     }
+    },
+    {
+     "in": "30 150 1.0\n",
+     "out": "train right 30 of 30\ntest right 12 of 13\nte right 4 of 5\nen right 8 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n2,en,\"Screen cracked in one week, waste of money\",negative\n3,te,మిక్సర్ మోటార్ బాలేదు,negative\n4,en,Cooker whistle works well and it cooks fast,positive\n5,en,\"Strong bag and fast delivery, happy\",positive\n6,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n7,en,Sound is clear and the battery lasts long,positive\n8,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n9,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n10,en,Cloth is thin and colour faded after one wash,negative\n11,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n12,en,\"Very good quality, battery works well\",positive\n13,en,\"Not bad, very good mixer\",positive\n14,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n15,en,Size was wrong and the return took a month,negative\n16,en,\"Fast charging, very happy with this phone\",positive\n17,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n18,en,Delivery was late and the box was damaged,negative\n19,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n20,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n23,en,\"Not good, very bad charger\",negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n25,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n26,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n27,en,\"Mixer motor is weak, bad product\",negative\n28,en,\"Lovely colour, very soft\",positive\n29,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n30,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n31,te,చీర రంగు చాలా బాగుంది,positive\n32,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n33,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n34,en,Bad screen and weak battery,negative\n35,en,\"Late delivery and damaged box, very bad\",negative\n36,en,\"Battery lasts two days, very good phone\",positive\n37,en,Saree colour is lovely and the cloth is soft,positive\n38,en,Phone is not good,negative\n39,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n40,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n41,en,\"Value for money, I am happy with this bag\",positive\n42,en,\"Fan makes noise at night, bad\",negative\n43,en,\"Battery is weak and the phone is slow, waste\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30 300 0.5: train right 30 of 30; test right 11 of 15; te right 4 of 5; en right 7 of 10."
+    },
+    {
+     "test": 1,
+     "why": "With 28 200 1.0: train right 28 of 28; test right 11 of 13; te right 7 of 8; en right 4 of 5."
+    },
+    {
+     "test": 2,
+     "why": "With 34 300 0.5: train right 34 of 34; test right 12 of 15; te right 4 of 7; en right 8 of 8."
+    }
+   ],
+   "hints": {
+    "idea": "The model part of the project: bag of words and one sigmoid neuron.",
+    "approach": "Write train_neuron(texts, y, feats, epochs, lr) that returns a predict function.",
+    "outline": "Train on the first n; score the first n and the rest; per language on the rest."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and the settings.",
+     "Build the vocabulary from the training reviews.",
+     "Train the neuron.",
+     "Score train and test.",
+     "Print per language."
+    ],
+    "why": "Train right is near n; test right is the honest number. The gap shows how much the neuron memorised. Time O(epochs n vocab)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef train_neuron(texts, y, feats, epochs, lr):\n    vocab = sorted({f for t in texts for f in feats(t)})\n    ix = {f: i for i, f in enumerate(vocab)}\n\n    def vec(t):\n        x = np.zeros(len(vocab))\n        for f in feats(t):\n            if f in ix:\n                x[ix[f]] += 1\n        return x\n\n    X = np.array([vec(t) for t in texts])\n    w, b = np.zeros(len(vocab)), 0.0\n    for _ in range(epochs):\n        p = 1 / (1 + np.exp(-(X @ w + b)))\n        g = (p - y) / len(y)\n        w -= lr * X.T @ g\n        b -= lr * g.sum()\n    return lambda ts: np.array([1 if vec(t) @ w + b > 0 else 0 for t in ts])\n\n\ndef per_lang(pred, y, langs):\n    for lang in [\"te\", \"en\"]:\n        m = np.array([l == lang for l in langs])\n        print(lang, \"right\", int((pred[m] == y[m]).sum()), \"of\", int(m.sum()))\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn, epochs, lr = input().split()\nn, epochs, lr = int(n), int(epochs), float(lr)\nmodel = train_neuron(texts[:n], y[:n], tok, epochs, lr)\nprint(\"train right\", int((model(texts[:n]) == y[:n]).sum()), \"of\", n)\npred = model(texts[n:])\nprint(\"test right\", int((pred == y[n:]).sum()), \"of\", len(pred))\nper_lang(pred, y[n:], langs[n:])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef train_neuron(texts, y, feats, epochs, lr):\n    vocab = sorted({f for t in texts for f in feats(t)})\n    ix = {f: i for i, f in enumerate(vocab)}\n\n    def vec(t):\n        x = np.zeros(len(vocab))\n        for f in feats(t):\n            if f in ix:\n                x[ix[f]] += 1\n        return x\n\n    X = np.array([vec(t) for t in texts])\n    w, b = np.zeros(len(vocab)), 0.0\n    for _ in range(epochs):\n        p = 1 / (1 + np.exp(-(X @ w + b)))\n        g = (p - y) / len(y)\n        w -= lr * X.T @ g\n        b -= lr * g.sum()\n    return lambda ts: np.array([1 if vec(t) @ w + b > 0 else 0 for t in ts])\n\n\ndef per_lang(pred, y, langs):\n    for lang in [\"te\", \"en\"]:\n        m = np.array([l == lang for l in langs])\n        print(lang, \"right\", int((pred[m] == y[m]).sum()), \"of\", int(m.sum()))\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn, epochs, lr = input().split()\nn, epochs, lr = int(n), int(epochs), float(lr)\n# train the neuron on the first n reviews (word counts), score train and test\npred = np.zeros(len(y) - n, dtype=int)\nprint(\"train right\", 0, \"of\", n)\nprint(\"test right\", int((pred == y[n:]).sum()), \"of\", len(pred))\nper_lang(pred, y[n:], langs[n:])\n"
+   },
+   "mistake": {
+    "text": "Building the vocabulary from all reviews.",
+    "why": "Only the first n reviews may give the vocabulary."
+   }
+  },
+  {
+   "id": "dl-17-2-q10",
+   "display": "17.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Words or letter pieces for the neuron?",
+   "prompt": "reviews.csv has review_id, lang (te or en), text and label (positive or negative). The input is n epochs lr.\nTokens: text.lower().replace(\",\", \" \").split(). The letter pieces of a token are its runs of 3 characters, w[i:i + 3] for i from 0 to len(w) - 3, or the token itself when it is shorter than 3. The model: vocabulary = the sorted set of features in the first n reviews; x = the count of each vocabulary feature in a review (others skipped); one sigmoid neuron from w = 0, b = 0, full-batch gradient descent for epochs steps: p = 1 / (1 + exp(-(Xw + b))), g = (p - y) / n, w -= lr X.T g, b -= lr times g summed; positive if xw + b > 0. Train the neuron twice: on word counts, then on letter-piece counts. For each print <words or letter pieces> right <k> of <t> on the later reviews, then te right <k> of <t> and en right <k> of <t> on those reviews.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Charger heats up a lot, not safe\",negative\n2,en,\"Good fan, very silent at night\",positive\n3,en,Cooker whistle works well and it cooks fast,positive\n4,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n5,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n6,en,Good price and good sound,positive\n7,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n8,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n9,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n10,en,Water bottle is strong and keeps water cold,positive\n11,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n12,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n13,en,\"Very good quality, battery works well\",positive\n14,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n15,te,మిక్సర్ మోటార్ బాలేదు,negative\n16,en,\"Screen cracked in one week, waste of money\",negative\n17,en,\"The bottle leaks, not happy\",negative\n18,en,\"Lovely colour, very soft\",positive\n19,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n20,en,Sound is clear and the battery lasts long,positive\n21,en,\"Fast charging, very happy with this phone\",positive\n22,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n23,en,\"Mixer motor is weak, bad product\",negative\n24,en,\"Not good, very bad charger\",negative\n25,en,\"Battery is weak and the phone is slow, waste\",negative\n26,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n27,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n28,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n29,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n30,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n31,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n32,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n33,en,Delivery was late and the box was damaged,negative\n34,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n35,en,Earphones stopped working after three days,negative\n36,en,\"Value for money, I am happy with this bag\",positive\n37,en,\"Very happy, the fan is silent and strong\",positive\n38,en,\"Strong bag and fast delivery, happy\",positive\n39,en,Cooker is strong and safe,positive\n40,en,Cloth is thin and colour faded after one wash,negative\n41,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "30 300 0.5\n",
+     "out": "words right 9 of 11\nte right 4 of 4\nen right 5 of 7\nletter pieces right 8 of 11\nte right 4 of 4\nen right 4 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Charger heats up a lot, not safe\",negative\n2,en,\"Good fan, very silent at night\",positive\n3,en,Cooker whistle works well and it cooks fast,positive\n4,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n5,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n6,en,Good price and good sound,positive\n7,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n8,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n9,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n10,en,Water bottle is strong and keeps water cold,positive\n11,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n12,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n13,en,\"Very good quality, battery works well\",positive\n14,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n15,te,మిక్సర్ మోటార్ బాలేదు,negative\n16,en,\"Screen cracked in one week, waste of money\",negative\n17,en,\"The bottle leaks, not happy\",negative\n18,en,\"Lovely colour, very soft\",positive\n19,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n20,en,Sound is clear and the battery lasts long,positive\n21,en,\"Fast charging, very happy with this phone\",positive\n22,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n23,en,\"Mixer motor is weak, bad product\",negative\n24,en,\"Not good, very bad charger\",negative\n25,en,\"Battery is weak and the phone is slow, waste\",negative\n26,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n27,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n28,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n29,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n30,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n31,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n32,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n33,en,Delivery was late and the box was damaged,negative\n34,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n35,en,Earphones stopped working after three days,negative\n36,en,\"Value for money, I am happy with this bag\",positive\n37,en,\"Very happy, the fan is silent and strong\",positive\n38,en,\"Strong bag and fast delivery, happy\",positive\n39,en,Cooker is strong and safe,positive\n40,en,Cloth is thin and colour faded after one wash,negative\n41,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "28 200 1.0\n",
+     "out": "words right 13 of 16\nte right 7 of 9\nen right 6 of 7\nletter pieces right 12 of 16\nte right 8 of 9\nen right 4 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n2,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,en,\"Mixer motor is weak, bad product\",negative\n5,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n6,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n7,en,Bad screen and weak battery,negative\n8,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n9,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n10,en,\"Not bad, very good mixer\",positive\n11,en,\"Very good quality, battery works well\",positive\n12,en,\"Value for money, I am happy with this bag\",positive\n13,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n14,en,\"Good fan, very silent at night\",positive\n15,en,Size was wrong and the return took a month,negative\n16,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n17,en,\"Fast charging, very happy with this phone\",positive\n18,en,Earphones stopped working after three days,negative\n19,en,Cooker is strong and safe,positive\n20,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n21,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n22,en,Phone is not good,negative\n23,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n24,en,\"Late delivery and damaged box, very bad\",negative\n25,en,\"Lovely colour, very soft\",positive\n26,en,Saree colour is lovely and the cloth is soft,positive\n27,en,\"Not good, very bad charger\",negative\n28,te,మిక్సర్ మోటార్ బాలేదు,negative\n29,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n30,en,\"Fan makes noise at night, bad\",negative\n31,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n32,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n33,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n34,en,\"Screen cracked in one week, waste of money\",negative\n35,en,Delivery was late and the box was damaged,negative\n36,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n37,en,Cloth is thin and colour faded after one wash,negative\n38,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n39,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n40,en,\"Very happy, the fan is silent and strong\",positive\n41,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n42,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n43,en,Cooker whistle works well and it cooks fast,positive\n44,en,Good price and good sound,positive\n"
+     }
+    },
+    {
+     "in": "34 300 0.5\n",
+     "out": "words right 9 of 13\nte right 4 of 6\nen right 5 of 7\nletter pieces right 9 of 13\nte right 6 of 6\nen right 3 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n3,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n4,en,\"Battery is weak and the phone is slow, waste\",negative\n5,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n6,en,\"Wrong colour came, waste of money\",negative\n7,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n8,en,Good price and good sound,positive\n9,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n10,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n11,en,\"Value for money, I am happy with this bag\",positive\n12,en,Sound is clear and the battery lasts long,positive\n13,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n14,en,\"Good fan, very silent at night\",positive\n15,en,\"Fan makes noise at night, bad\",negative\n16,en,Delivery was late and the box was damaged,negative\n17,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n18,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n19,te,చీర రంగు చాలా బాగుంది,positive\n20,en,\"Charger heats up a lot, not safe\",negative\n21,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n22,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n23,en,\"Not good, very bad charger\",negative\n24,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n25,en,\"Very happy, the fan is silent and strong\",positive\n26,en,Phone is not good,negative\n27,en,\"Late delivery and damaged box, very bad\",negative\n28,en,\"Strong bag and fast delivery, happy\",positive\n29,te,మిక్సర్ మోటార్ బాలేదు,negative\n30,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n31,en,\"Not bad, very good mixer\",positive\n32,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n33,en,Water bottle is strong and keeps water cold,positive\n34,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n35,en,\"Fast charging, very happy with this phone\",positive\n36,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n37,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n38,en,Saree colour is lovely and the cloth is soft,positive\n39,en,\"Mixer motor is weak, bad product\",negative\n40,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n41,en,\"Lovely colour, very soft\",positive\n42,en,Cooker is strong and safe,positive\n43,en,\"The bottle leaks, not happy\",negative\n44,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n45,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n46,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n47,en,Earphones stopped working after three days,negative\n"
+     }
+    },
+    {
+     "in": "26 400 0.3\n",
+     "out": "words right 13 of 16\nte right 7 of 7\nen right 6 of 9\nletter pieces right 12 of 16\nte right 7 of 7\nen right 5 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Screen cracked in one week, waste of money\",negative\n2,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n3,en,\"Battery is weak and the phone is slow, waste\",negative\n4,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n5,en,Delivery was late and the box was damaged,negative\n6,en,Bad screen and weak battery,negative\n7,en,Water bottle is strong and keeps water cold,positive\n8,en,\"Charger heats up a lot, not safe\",negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n11,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n12,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n13,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n14,en,\"Fan makes noise at night, bad\",negative\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n17,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n18,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n19,en,Cooker is strong and safe,positive\n20,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n21,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n24,en,\"Very happy, the fan is silent and strong\",positive\n25,en,Sound is clear and the battery lasts long,positive\n26,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n27,en,\"Value for money, I am happy with this bag\",positive\n28,en,Good price and good sound,positive\n29,te,మిక్సర్ మోటార్ బాలేదు,negative\n30,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n31,en,\"Not good, very bad charger\",negative\n32,te,చీర రంగు చాలా బాగుంది,positive\n33,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n34,en,\"Fast charging, very happy with this phone\",positive\n35,en,\"Wrong colour came, waste of money\",negative\n36,en,Cloth is thin and colour faded after one wash,negative\n37,en,\"Lovely colour, very soft\",positive\n38,en,\"The bottle leaks, not happy\",negative\n39,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n40,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n41,en,\"Late delivery and damaged box, very bad\",negative\n42,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n"
+     }
+    },
+    {
+     "in": "32 250 0.8\n",
+     "out": "words right 11 of 15\nte right 5 of 7\nen right 6 of 8\nletter pieces right 12 of 15\nte right 6 of 7\nen right 6 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n2,en,Bad screen and weak battery,negative\n3,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n4,en,\"Fast charging, very happy with this phone\",positive\n5,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n6,en,Cooker whistle works well and it cooks fast,positive\n7,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n8,en,\"The bottle leaks, not happy\",negative\n9,te,మిక్సర్ మోటార్ బాలేదు,negative\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n12,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n13,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n14,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n15,en,Water bottle is strong and keeps water cold,positive\n16,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n17,en,\"Not good, very bad charger\",negative\n18,en,\"Screen cracked in one week, waste of money\",negative\n19,en,Saree colour is lovely and the cloth is soft,positive\n20,en,Earphones stopped working after three days,negative\n21,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n22,en,\"Charger heats up a lot, not safe\",negative\n23,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n24,en,\"Strong bag and fast delivery, happy\",positive\n25,en,Good price and good sound,positive\n26,en,Cloth is thin and colour faded after one wash,negative\n27,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n28,en,\"Lovely colour, very soft\",positive\n29,en,\"Wrong colour came, waste of money\",negative\n30,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n31,en,\"Not bad, very good mixer\",positive\n32,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n33,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n34,en,\"Very good quality, battery works well\",positive\n35,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n36,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n37,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n38,en,\"Battery is weak and the phone is slow, waste\",negative\n39,en,\"Fan makes noise at night, bad\",negative\n40,en,Cooker is strong and safe,positive\n41,en,Sound is clear and the battery lasts long,positive\n42,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n43,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n44,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n45,en,Delivery was late and the box was damaged,negative\n46,en,Phone is not good,negative\n47,en,\"Good fan, very silent at night\",positive\n"
+     }
+    },
+    {
+     "in": "30 150 1.0\n",
+     "out": "words right 11 of 15\nte right 7 of 7\nen right 4 of 8\nletter pieces right 9 of 15\nte right 6 of 7\nen right 3 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Size was wrong and the return took a month,negative\n2,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n3,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n4,en,\"The bottle leaks, not happy\",negative\n5,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n6,en,\"Not bad, very good mixer\",positive\n7,en,\"Screen cracked in one week, waste of money\",negative\n8,en,\"Charger heats up a lot, not safe\",negative\n9,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n10,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n11,en,Good price and good sound,positive\n12,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n13,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n14,en,Cooker whistle works well and it cooks fast,positive\n15,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n16,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n17,en,\"Wrong colour came, waste of money\",negative\n18,en,Phone is not good,negative\n19,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n20,en,\"Mixer motor is weak, bad product\",negative\n21,en,\"Good fan, very silent at night\",positive\n22,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n23,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n24,en,\"Fan makes noise at night, bad\",negative\n25,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n26,en,\"Late delivery and damaged box, very bad\",negative\n27,en,\"Battery is weak and the phone is slow, waste\",negative\n28,en,\"Value for money, I am happy with this bag\",positive\n29,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n30,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n31,en,\"Not good, very bad charger\",negative\n32,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n33,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n34,en,Saree colour is lovely and the cloth is soft,positive\n35,en,Delivery was late and the box was damaged,negative\n36,en,\"Strong bag and fast delivery, happy\",positive\n37,en,\"Very good quality, battery works well\",positive\n38,en,Water bottle is strong and keeps water cold,positive\n39,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n40,en,\"Fast charging, very happy with this phone\",positive\n41,en,Cloth is thin and colour faded after one wash,negative\n42,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n43,te,చీర రంగు చాలా బాగుంది,positive\n44,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n45,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30 300 0.5: words right 9 of 11; te right 4 of 4; en right 5 of 7; letter pieces right 8 of 11; te right 4 of 4; en right 4 of 7."
+    },
+    {
+     "test": 1,
+     "why": "With 28 200 1.0: words right 13 of 16; te right 7 of 9; en right 6 of 7; letter pieces right 12 of 16; te right 8 of 9; en right 4 of 7."
+    },
+    {
+     "test": 2,
+     "why": "With 34 300 0.5: words right 9 of 13; te right 4 of 6; en right 5 of 7; letter pieces right 9 of 13; te right 6 of 6; en right 3 of 7."
+    }
+   ],
+   "hints": {
+    "idea": "Same model, different features: does Telugu gain from pieces?",
+    "approach": "Pass the feature function into train_neuron: tok, or lambda t: [p for w in tok(t) for p in pieces(w)].",
+    "outline": "For each way: train, predict the rest, print overall and per language."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and settings.",
+     "Train on words; score.",
+     "Train on letter pieces; score.",
+     "Print both with per-language counts."
+    ],
+    "why": "On some files pieces help Telugu, on others they add noise; the per-language lines show where. Time O(epochs n vocab)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef pieces(w):\n    return [w] if len(w) < 3 else [w[i:i + 3] for i in range(len(w) - 2)]\n\n\ndef train_neuron(texts, y, feats, epochs, lr):\n    vocab = sorted({f for t in texts for f in feats(t)})\n    ix = {f: i for i, f in enumerate(vocab)}\n\n    def vec(t):\n        x = np.zeros(len(vocab))\n        for f in feats(t):\n            if f in ix:\n                x[ix[f]] += 1\n        return x\n\n    X = np.array([vec(t) for t in texts])\n    w, b = np.zeros(len(vocab)), 0.0\n    for _ in range(epochs):\n        p = 1 / (1 + np.exp(-(X @ w + b)))\n        g = (p - y) / len(y)\n        w -= lr * X.T @ g\n        b -= lr * g.sum()\n    return lambda ts: np.array([1 if vec(t) @ w + b > 0 else 0 for t in ts])\n\n\ndef per_lang(pred, y, langs):\n    for lang in [\"te\", \"en\"]:\n        m = np.array([l == lang for l in langs])\n        print(lang, \"right\", int((pred[m] == y[m]).sum()), \"of\", int(m.sum()))\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn, epochs, lr = input().split()\nn, epochs, lr = int(n), int(epochs), float(lr)\nways = {\"words\": tok, \"letter pieces\": lambda t: [p for w in tok(t) for p in pieces(w)]}\nfor name, feats in ways.items():\n    pred = train_neuron(texts[:n], y[:n], feats, epochs, lr)(texts[n:])\n    print(name, \"right\", int((pred == y[n:]).sum()), \"of\", len(pred))\n    per_lang(pred, y[n:], langs[n:])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef pieces(w):\n    return [w] if len(w) < 3 else [w[i:i + 3] for i in range(len(w) - 2)]\n\n\ndef train_neuron(texts, y, feats, epochs, lr):\n    vocab = sorted({f for t in texts for f in feats(t)})\n    ix = {f: i for i, f in enumerate(vocab)}\n\n    def vec(t):\n        x = np.zeros(len(vocab))\n        for f in feats(t):\n            if f in ix:\n                x[ix[f]] += 1\n        return x\n\n    X = np.array([vec(t) for t in texts])\n    w, b = np.zeros(len(vocab)), 0.0\n    for _ in range(epochs):\n        p = 1 / (1 + np.exp(-(X @ w + b)))\n        g = (p - y) / len(y)\n        w -= lr * X.T @ g\n        b -= lr * g.sum()\n    return lambda ts: np.array([1 if vec(t) @ w + b > 0 else 0 for t in ts])\n\n\ndef per_lang(pred, y, langs):\n    for lang in [\"te\", \"en\"]:\n        m = np.array([l == lang for l in langs])\n        print(lang, \"right\", int((pred[m] == y[m]).sum()), \"of\", int(m.sum()))\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn, epochs, lr = input().split()\nn, epochs, lr = int(n), int(epochs), float(lr)\npred = train_neuron(texts[:n], y[:n], tok, epochs, lr)(texts[n:])\nprint(\"words\", \"right\", int((pred == y[n:]).sum()), \"of\", len(pred))\nper_lang(pred, y[n:], langs[n:])\n# the same neuron on letter-piece counts\n"
+   },
+   "mistake": {
+    "text": "Comparing on different test reviews.",
+    "why": "Both ways must be scored on the same later reviews."
+   }
+  },
+  {
+   "id": "dl-17-2-q11",
+   "display": "Assignment 17.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "The model next to the baseline",
+   "prompt": "reviews.csv has review_id, lang (te or en), text and label (positive or negative). The input is n epochs lr.\nTokens: text.lower().replace(\",\", \" \").split(). Baseline: Score of a feature: +1 for every time it appears in a positive training review, -1 for every time in a negative one. A review is positive if the sum of its features' scores is above 0, else negative (features never seen count 0). The model: vocabulary = the sorted set of features in the first n reviews; x = the count of each vocabulary feature in a review (others skipped); one sigmoid neuron from w = 0, b = 0, full-batch gradient descent for epochs steps: p = 1 / (1 + exp(-(Xw + b))), g = (p - y) / n, w -= lr X.T g, b -= lr times g summed; positive if xw + b > 0. Use words for both, learn from the first n reviews. Print baseline right <k> of <t>, model right <k> of <t>, then for each later review where they disagree: review <review_id> model <label> baseline <label> true <label>. Last line: model better, baseline better, or tie: we need more test reviews.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,Cloth is thin and colour faded after one wash,negative\n2,en,Cooker is strong and safe,positive\n3,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n4,te,చీర రంగు చాలా బాగుంది,positive\n5,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n6,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n7,en,\"Very good quality, battery works well\",positive\n8,en,Bad screen and weak battery,negative\n9,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n10,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n11,en,\"Screen cracked in one week, waste of money\",negative\n12,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n13,en,Cooker whistle works well and it cooks fast,positive\n14,te,మిక్సర్ మోటార్ బాలేదు,negative\n15,en,\"Good fan, very silent at night\",positive\n16,en,Sound is clear and the battery lasts long,positive\n17,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n18,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n19,en,Good price and good sound,positive\n20,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n21,en,Phone is not good,negative\n22,en,\"Strong bag and fast delivery, happy\",positive\n23,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n24,en,Delivery was late and the box was damaged,negative\n25,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n26,en,\"Battery is weak and the phone is slow, waste\",negative\n27,en,\"Battery lasts two days, very good phone\",positive\n28,en,\"Very happy, the fan is silent and strong\",positive\n29,en,\"Value for money, I am happy with this bag\",positive\n30,en,Earphones stopped working after three days,negative\n31,en,\"Fast charging, very happy with this phone\",positive\n32,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n33,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n34,en,Size was wrong and the return took a month,negative\n35,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n36,en,\"Not good, very bad charger\",negative\n37,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n38,en,\"Fan makes noise at night, bad\",negative\n39,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n40,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n41,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n42,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n43,en,\"Charger heats up a lot, not safe\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "30 300 0.5\n",
+     "out": "baseline right 9 of 13\nmodel right 12 of 13\nreview 36 model negative baseline positive true negative\nreview 38 model negative baseline positive true negative\nreview 39 model negative baseline positive true negative\nmodel better",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Cloth is thin and colour faded after one wash,negative\n2,en,Cooker is strong and safe,positive\n3,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n4,te,చీర రంగు చాలా బాగుంది,positive\n5,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n6,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n7,en,\"Very good quality, battery works well\",positive\n8,en,Bad screen and weak battery,negative\n9,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n10,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n11,en,\"Screen cracked in one week, waste of money\",negative\n12,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n13,en,Cooker whistle works well and it cooks fast,positive\n14,te,మిక్సర్ మోటార్ బాలేదు,negative\n15,en,\"Good fan, very silent at night\",positive\n16,en,Sound is clear and the battery lasts long,positive\n17,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n18,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n19,en,Good price and good sound,positive\n20,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n21,en,Phone is not good,negative\n22,en,\"Strong bag and fast delivery, happy\",positive\n23,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n24,en,Delivery was late and the box was damaged,negative\n25,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n26,en,\"Battery is weak and the phone is slow, waste\",negative\n27,en,\"Battery lasts two days, very good phone\",positive\n28,en,\"Very happy, the fan is silent and strong\",positive\n29,en,\"Value for money, I am happy with this bag\",positive\n30,en,Earphones stopped working after three days,negative\n31,en,\"Fast charging, very happy with this phone\",positive\n32,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n33,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n34,en,Size was wrong and the return took a month,negative\n35,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n36,en,\"Not good, very bad charger\",negative\n37,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n38,en,\"Fan makes noise at night, bad\",negative\n39,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n40,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n41,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n42,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n43,en,\"Charger heats up a lot, not safe\",negative\n"
+     }
+    },
+    {
+     "in": "28 200 1.0\n",
+     "out": "baseline right 12 of 15\nmodel right 11 of 15\nreview 33 model positive baseline negative true positive\nreview 34 model negative baseline positive true positive\nreview 39 model negative baseline positive true positive\nbaseline better",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n2,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n3,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n4,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n5,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n6,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n7,en,\"Charger heats up a lot, not safe\",negative\n8,en,\"Very good quality, battery works well\",positive\n9,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n10,en,\"Fan makes noise at night, bad\",negative\n11,en,\"Very happy, the fan is silent and strong\",positive\n12,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n13,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n14,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n15,en,\"Screen cracked in one week, waste of money\",negative\n16,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n17,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n18,en,\"Lovely colour, very soft\",positive\n19,en,\"Not good, very bad charger\",negative\n20,en,\"Not bad, very good mixer\",positive\n21,en,\"Battery is weak and the phone is slow, waste\",negative\n22,en,Saree colour is lovely and the cloth is soft,positive\n23,en,\"Mixer motor is weak, bad product\",negative\n24,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n25,en,\"Fast charging, very happy with this phone\",positive\n26,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n27,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n28,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n29,en,Good price and good sound,positive\n30,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n31,en,Cooker whistle works well and it cooks fast,positive\n32,en,Phone is not good,negative\n33,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n34,en,Cooker is strong and safe,positive\n35,en,\"Wrong colour came, waste of money\",negative\n36,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n37,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n38,en,Delivery was late and the box was damaged,negative\n39,en,Sound is clear and the battery lasts long,positive\n40,en,Earphones stopped working after three days,negative\n41,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n42,en,\"The bottle leaks, not happy\",negative\n43,en,\"Battery lasts two days, very good phone\",positive\n"
+     }
+    },
+    {
+     "in": "34 300 0.5\n",
+     "out": "baseline right 9 of 16\nmodel right 10 of 16\nreview 36 model negative baseline positive true negative\nmodel better",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n2,en,\"Charger heats up a lot, not safe\",negative\n3,en,\"Battery lasts two days, very good phone\",positive\n4,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n5,en,Sound is clear and the battery lasts long,positive\n6,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n7,en,\"Not bad, very good mixer\",positive\n8,en,Cooker whistle works well and it cooks fast,positive\n9,en,\"Strong bag and fast delivery, happy\",positive\n10,en,\"Late delivery and damaged box, very bad\",negative\n11,en,\"Lovely colour, very soft\",positive\n12,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n13,en,Cooker is strong and safe,positive\n14,en,Size was wrong and the return took a month,negative\n15,en,\"Very happy, the fan is silent and strong\",positive\n16,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n17,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n18,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n19,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n20,en,\"The bottle leaks, not happy\",negative\n21,en,\"Good fan, very silent at night\",positive\n22,en,Good price and good sound,positive\n23,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n24,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n25,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n26,te,చీర రంగు చాలా బాగుంది,positive\n27,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n28,en,\"Very good quality, battery works well\",positive\n29,en,Earphones stopped working after three days,negative\n30,en,\"Not good, very bad charger\",negative\n31,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n32,en,Water bottle is strong and keeps water cold,positive\n33,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n34,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n35,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n36,en,\"Fan makes noise at night, bad\",negative\n37,te,మిక్సర్ మోటార్ బాలేదు,negative\n38,en,\"Mixer motor is weak, bad product\",negative\n39,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n40,en,\"Battery is weak and the phone is slow, waste\",negative\n41,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n42,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n43,en,Bad screen and weak battery,negative\n44,en,Delivery was late and the box was damaged,negative\n45,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n46,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n47,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n48,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n49,en,Cloth is thin and colour faded after one wash,negative\n50,en,Saree colour is lovely and the cloth is soft,positive\n"
+     }
+    },
+    {
+     "in": "26 400 0.3\n",
+     "out": "baseline right 7 of 10\nmodel right 7 of 10\ntie: we need more test reviews",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Charger heats up a lot, not safe\",negative\n2,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n3,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n4,en,Cooker is strong and safe,positive\n5,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n6,en,\"Wrong colour came, waste of money\",negative\n7,en,Cooker whistle works well and it cooks fast,positive\n8,te,చీర రంగు చాలా బాగుంది,positive\n9,en,Good price and good sound,positive\n10,en,\"Battery lasts two days, very good phone\",positive\n11,en,\"Value for money, I am happy with this bag\",positive\n12,en,Delivery was late and the box was damaged,negative\n13,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n14,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n15,en,\"Not good, very bad charger\",negative\n16,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n17,en,\"Fast charging, very happy with this phone\",positive\n18,te,మిక్సర్ మోటార్ బాలేదు,negative\n19,en,Bad screen and weak battery,negative\n20,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n21,en,\"The bottle leaks, not happy\",negative\n22,en,Size was wrong and the return took a month,negative\n23,en,Cloth is thin and colour faded after one wash,negative\n24,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n25,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n26,en,\"Very good quality, battery works well\",positive\n27,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n28,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n29,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n30,en,Earphones stopped working after three days,negative\n31,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n32,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n33,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n34,en,\"Good fan, very silent at night\",positive\n35,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n36,en,Phone is not good,negative\n"
+     }
+    },
+    {
+     "in": "32 250 0.8\n",
+     "out": "baseline right 8 of 13\nmodel right 10 of 13\nreview 37 model negative baseline positive true negative\nreview 42 model positive baseline negative true positive\nmodel better",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n3,en,Earphones stopped working after three days,negative\n4,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n5,en,\"Late delivery and damaged box, very bad\",negative\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n8,te,చీర రంగు చాలా బాగుంది,positive\n9,en,Size was wrong and the return took a month,negative\n10,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n11,en,Bad screen and weak battery,negative\n12,en,Good price and good sound,positive\n13,en,Cloth is thin and colour faded after one wash,negative\n14,en,\"Lovely colour, very soft\",positive\n15,en,\"Very good quality, battery works well\",positive\n16,en,\"Fan makes noise at night, bad\",negative\n17,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n18,en,Water bottle is strong and keeps water cold,positive\n19,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n20,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n21,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n22,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n23,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n24,en,\"Good fan, very silent at night\",positive\n25,en,\"Battery is weak and the phone is slow, waste\",negative\n26,en,\"Not bad, very good mixer\",positive\n27,en,\"Mixer motor is weak, bad product\",negative\n28,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n29,en,\"Very happy, the fan is silent and strong\",positive\n30,en,Cooker whistle works well and it cooks fast,positive\n31,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n32,en,\"Wrong colour came, waste of money\",negative\n33,en,\"Battery lasts two days, very good phone\",positive\n34,en,Delivery was late and the box was damaged,negative\n35,en,Phone is not good,negative\n36,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n37,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n38,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n39,en,\"Value for money, I am happy with this bag\",positive\n40,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n41,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n42,en,Cooker is strong and safe,positive\n43,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n44,en,Sound is clear and the battery lasts long,positive\n45,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n"
+     }
+    },
+    {
+     "in": "30 150 1.0\n",
+     "out": "baseline right 11 of 16\nmodel right 11 of 16\nreview 31 model negative baseline positive true positive\nreview 35 model negative baseline positive true negative\ntie: we need more test reviews",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Phone is not good,negative\n2,en,\"Wrong colour came, waste of money\",negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,en,Size was wrong and the return took a month,negative\n5,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n6,en,\"Very good quality, battery works well\",positive\n7,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n8,en,Cooker whistle works well and it cooks fast,positive\n9,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n10,en,\"Lovely colour, very soft\",positive\n11,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n14,te,మిక్సర్ మోటార్ బాలేదు,negative\n15,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n16,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n19,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n20,en,\"Fan makes noise at night, bad\",negative\n21,en,Saree colour is lovely and the cloth is soft,positive\n22,en,\"Late delivery and damaged box, very bad\",negative\n23,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n24,en,Bad screen and weak battery,negative\n25,en,Earphones stopped working after three days,negative\n26,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n27,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n28,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n29,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n30,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n31,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n32,en,\"Charger heats up a lot, not safe\",negative\n33,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n34,en,Good price and good sound,positive\n35,en,Cloth is thin and colour faded after one wash,negative\n36,en,Sound is clear and the battery lasts long,positive\n37,en,\"Very happy, the fan is silent and strong\",positive\n38,en,Water bottle is strong and keeps water cold,positive\n39,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n40,en,\"Mixer motor is weak, bad product\",negative\n41,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n42,en,\"Not good, very bad charger\",negative\n43,en,\"Fast charging, very happy with this phone\",positive\n44,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n45,en,\"The bottle leaks, not happy\",negative\n46,en,\"Not bad, very good mixer\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30 300 0.5: baseline right 9 of 13; model right 12 of 13; review 36 model negative baseline positive true negative; review 38 model negative baseline positive true negative; review 39 model negative baseline positive true negative; model better."
+    },
+    {
+     "test": 1,
+     "why": "With 28 200 1.0: baseline right 12 of 15; model right 11 of 15; review 33 model positive baseline negative true positive; review 34 model negative baseline positive true positive; review 39 model negative baseline positive true positive; baseline better."
+    },
+    {
+     "test": 2,
+     "why": "With 34 300 0.5: baseline right 9 of 16; model right 10 of 16; review 36 model negative baseline positive true negative; model better."
+    }
+   ],
+   "hints": {
+    "idea": "The project report: two methods, the same new reviews, the disagreements, an honest verdict.",
+    "approach": "Compute both predictions as 0/1 arrays; zip them with the ids to list disagreements.",
+    "outline": "base; model; counts; loop over disagreements; verdict from the two counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the file and settings.",
+     "Baseline predictions.",
+     "Model predictions.",
+     "Print counts and disagreements.",
+     "Print the verdict."
+    ],
+    "why": "Reading the disagreements shows what each method gets that the other misses; on a few dozen reviews a tie or a one-review win is not a real difference. Time O(epochs n vocab)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef word_scores(texts, y, feats):\n    score = {}\n    for t, lab in zip(texts, y):\n        for f in feats(t):\n            score[f] = score.get(f, 0) + (1 if lab == 1 else -1)\n    return score\n\n\ndef baseline(texts, score, feats):\n    return np.array([1 if sum(score.get(f, 0) for f in feats(t)) > 0 else 0 for t in texts])\n\n\ndef train_neuron(texts, y, feats, epochs, lr):\n    vocab = sorted({f for t in texts for f in feats(t)})\n    ix = {f: i for i, f in enumerate(vocab)}\n\n    def vec(t):\n        x = np.zeros(len(vocab))\n        for f in feats(t):\n            if f in ix:\n                x[ix[f]] += 1\n        return x\n\n    X = np.array([vec(t) for t in texts])\n    w, b = np.zeros(len(vocab)), 0.0\n    for _ in range(epochs):\n        p = 1 / (1 + np.exp(-(X @ w + b)))\n        g = (p - y) / len(y)\n        w -= lr * X.T @ g\n        b -= lr * g.sum()\n    return lambda ts: np.array([1 if vec(t) @ w + b > 0 else 0 for t in ts])\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn, epochs, lr = input().split()\nn, epochs, lr = int(n), int(epochs), float(lr)\nids = list(df[\"review_id\"])\nbase = baseline(texts[n:], word_scores(texts[:n], y[:n], tok), tok)\nmodel = train_neuron(texts[:n], y[:n], tok, epochs, lr)(texts[n:])\nname = lambda v: \"positive\" if v == 1 else \"negative\"\nkb, km = int((base == y[n:]).sum()), int((model == y[n:]).sum())\nprint(\"baseline right\", kb, \"of\", len(base))\nprint(\"model right\", km, \"of\", len(model))\nfor i, b, m, t in zip(ids[n:], base, model, y[n:]):\n    if b != m:\n        print(\"review\", i, \"model\", name(m), \"baseline\", name(b), \"true\", name(t))\nprint(\"model better\" if km > kb else \"baseline better\" if kb > km else \"tie: we need more test reviews\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\n\ndef tok(t):\n    return t.lower().replace(\",\", \" \").split()\n\n\ndef word_scores(texts, y, feats):\n    score = {}\n    for t, lab in zip(texts, y):\n        for f in feats(t):\n            score[f] = score.get(f, 0) + (1 if lab == 1 else -1)\n    return score\n\n\ndef baseline(texts, score, feats):\n    return np.array([1 if sum(score.get(f, 0) for f in feats(t)) > 0 else 0 for t in texts])\n\n\ndef train_neuron(texts, y, feats, epochs, lr):\n    vocab = sorted({f for t in texts for f in feats(t)})\n    ix = {f: i for i, f in enumerate(vocab)}\n\n    def vec(t):\n        x = np.zeros(len(vocab))\n        for f in feats(t):\n            if f in ix:\n                x[ix[f]] += 1\n        return x\n\n    X = np.array([vec(t) for t in texts])\n    w, b = np.zeros(len(vocab)), 0.0\n    for _ in range(epochs):\n        p = 1 / (1 + np.exp(-(X @ w + b)))\n        g = (p - y) / len(y)\n        w -= lr * X.T @ g\n        b -= lr * g.sum()\n    return lambda ts: np.array([1 if vec(t) @ w + b > 0 else 0 for t in ts])\n\ndf = pd.read_csv(\"reviews.csv\")\ntexts, langs = list(df[\"text\"]), list(df[\"lang\"])\ny = np.array([1 if v == \"positive\" else 0 for v in df[\"label\"]])\nn, epochs, lr = input().split()\nn, epochs, lr = int(n), int(epochs), float(lr)\nids = list(df[\"review_id\"])\nbase = baseline(texts[n:], word_scores(texts[:n], y[:n], tok), tok)\n# train the neuron, compare with the baseline, list the reviews where they disagree, then the verdict\nprint(\"baseline right\", int((base == y[n:]).sum()), \"of\", len(base))\nprint(\"model right\", 0, \"of\", len(base))\nprint(\"tie: we need more test reviews\")\n"
+   },
+   "mistake": {
+    "text": "Declaring a winner from a one-review difference without saying how small the test is.",
+    "why": "Print k of t for both; a reader can then judge the size of the difference."
+   }
+  }
+ ]
+}

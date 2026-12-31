@@ -1,0 +1,582 @@
+{
+ "id": "dl-13-3",
+ "course": "dl",
+ "chapter": 13,
+ "n": 3,
+ "title": "Multi-head attention",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student splits word vectors into heads, runs scaled attention in each head, joins the heads and applies the output matrix in numpy, and counts the weights 4 x (d x d + d).",
+ "words": [
+  {
+   "te": "బహుళ శిరస్సుల శ్రద్ధ",
+   "en": "multi-head attention",
+   "meaning": "Several attentions side by side on pieces of the word vectors, joined again and mixed by an output matrix."
+  },
+  {
+   "te": "శిరస్సు",
+   "en": "head",
+   "meaning": "One attention working on dh = d / h numbers of every word; each head can look for a different link."
+  },
+  {
+   "te": "జోడించడం",
+   "en": "concatenate",
+   "meaning": "Putting the heads' answers side by side so each word has d numbers again."
+  },
+  {
+   "te": "ఫలిత మాత్రిక",
+   "en": "output matrix Wo",
+   "meaning": "A learned d x d matrix applied after joining the heads, so the heads' findings are mixed together."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Split the vector into heads",
+   "text": "13.2 లో ఒక పదానికి ఒకే శ్రద్ధ భారాల వరుస ఉంది: ఒకే రకమైన చూపు. కానీ Ravi bought phone today లో Ravi కి రెండు ప్రశ్నలు: ఏమి కొన్నాడు? ఎప్పుడు? బహుళ శిరస్సుల శ్రద్ధ (multi-head attention) ప్రతి పదం వెక్టర్ ను h ముక్కలుగా, అంటే శిరస్సులు (heads) గా, విడదీస్తుంది. లైన్ వారీగా: X shape (4, 4), d = 4, h = 2 కాబట్టి ఒక్కో head కి dh = d / h = 2 సంఖ్యలు. X.reshape(4, 2, 2) ప్రతి వరుసను రెండు ముక్కలు చేస్తుంది. .transpose(1, 0, 2) heads ను ముందుకు తెస్తుంది: shape (2, 4, 2). Head 0 ప్రతి పదం మొదటి 2 సంఖ్యలు, head 1 చివరి 2.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[2, 0, 0, 1],    # Ravi",
+    "              [0, 1, 1, 0],    # bought",
+    "              [2, 1, 0, 0],    # phone",
+    "              [0, 0, 1, 2]])   # today",
+    "n, d = X.shape",
+    "h = 2",
+    "dh = d // h                                     # numbers per head",
+    "heads = X.reshape(n, h, dh).transpose(1, 0, 2)  # (h, n, dh)",
+    "print(\"shape:\", heads.shape)",
+    "print(\"head 0:\", heads[0].tolist())",
+    "print(\"head 1:\", heads[1].tolist())"
+   ],
+   "newLine": 10,
+   "answer": [
+    "shape: (2, 4, 2)",
+    "head 0: [[2, 0], [0, 1], [2, 1], [0, 0]]",
+    "head 1: [[0, 1], [1, 0], [0, 0], [1, 2]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[2, 0, 0, 1],    # Ravi",
+        "              [0, 1, 1, 0],    # bought",
+        "              [2, 1, 0, 0],    # phone",
+        "              [0, 0, 1, 2]])   # today",
+        "n, d = X.shape",
+        "h = 2",
+        "dh = d // h                                     # numbers per head",
+        "heads = X.reshape(n, h, dh).transpose(1, 0, 2)  # (h, n, dh)",
+        "print(\"shape:\", heads.shape)",
+        "print(\"head 0:\", heads[0].tolist())",
+        "print(\"head 1:\", heads[1].tolist())"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shape: (2, 4, 2)",
+        "head 0: [[2, 0], [0, 1], [2, 1], [0, 0]]",
+        "head 1: [[0, 1], [1, 0], [0, 0], [1, 2]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Attention in every head",
+   "text": "ఇప్పుడు ప్రతి head లో విడిగా 13.2 లోని self-attention చేస్తాం: scores ను √dh తో భాగించి, వరుస softmax, తర్వాత W @ head. లైన్ వారీగా: attend() ఒక head యొక్క (n, dh) ముక్క తీసుకుని భారాలు, కొత్త vectors ఇస్తుంది. for loop రెండు heads కోసం. Ravi వరుస చూడండి: head 0 లో Ravi తనకూ phone కూ 0.47, 0.47 ఇస్తుంది (ఏమి కొన్నాడు). Head 1 లో today కి 0.51 ఇస్తుంది (ఎప్పుడు). ఒకే పదం, రెండు heads, రెండు వేర్వేరు చూపులు. నిజమైన model లో ఈ చూపులు training లో నేర్చుకుంటుంది; ఇక్కడ సంఖ్యలు ఉదాహరణ కోసం చేతితో ఎంచుకున్నవి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def attend(Z):                                  # Z: one head, (n, dh)",
+    "    S = Z @ Z.T / np.sqrt(Z.shape[1])",
+    "    S = S - S.max(axis=1, keepdims=True)",
+    "    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)",
+    "    return W, W @ Z",
+    "",
+    "X = np.array([[2, 0, 0, 1],    # Ravi",
+    "              [0, 1, 1, 0],    # bought",
+    "              [2, 1, 0, 0],    # phone",
+    "              [0, 0, 1, 2]])   # today",
+    "heads = X.reshape(4, 2, 2).transpose(1, 0, 2)",
+    "for j in range(2):",
+    "    W, out = attend(heads[j])",
+    "    print(\"head\", j, \"Ravi's weights:\", \" \".join(f\"{w:.2f}\" for w in W[0]))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "head 0 Ravi's weights: 0.47 0.03 0.47 0.03",
+    "head 1 Ravi's weights: 0.25 0.12 0.12 0.51"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def attend(Z):                                  # Z: one head, (n, dh)",
+        "    S = Z @ Z.T / np.sqrt(Z.shape[1])",
+        "    S = S - S.max(axis=1, keepdims=True)",
+        "    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)",
+        "    return W, W @ Z",
+        "",
+        "X = np.array([[2, 0, 0, 1],    # Ravi",
+        "              [0, 1, 1, 0],    # bought",
+        "              [2, 1, 0, 0],    # phone",
+        "              [0, 0, 1, 2]])   # today",
+        "heads = X.reshape(4, 2, 2).transpose(1, 0, 2)",
+        "for j in range(2):",
+        "    W, out = attend(heads[j])",
+        "    print(\"head\", j, \"Ravi's weights:\", \" \".join(f\"{w:.2f}\" for w in W[0]))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "head 0 Ravi's weights: 0.47 0.03 0.47 0.03",
+        "head 1 Ravi's weights: 0.25 0.12 0.12 0.51"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Join the heads and mix them",
+   "text": "ప్రతి head ఒక (n, dh) జవాబు ఇస్తుంది. వాటిని పక్కపక్కన కలిపి (concatenate) మళ్లీ (n, d) చేస్తాం. తర్వాత ఒక output matrix Wo (d, d) తో గుణిస్తాం: అది heads నుంచి వచ్చిన సమాచారాన్ని కలుపుతుంది. లైన్ వారీగా: outs లో రెండు heads జవాబులు, shape (2, 4, 2). outs.transpose(1, 0, 2).reshape(4, 4) మొదటి step ని వెనక్కి చేస్తుంది: concat shape (4, 4). Wo ఇక్కడ ఉదాహరణకు ఒక made-up matrix; నిజంగా అది నేర్చుకున్న బరువులు. Ravi కొత్త వెక్టర్ లో ఇప్పుడు phone సమాచారం, today సమాచారం రెండూ ఉన్నాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def attend(Z):",
+    "    S = Z @ Z.T / np.sqrt(Z.shape[1])",
+    "    W = np.exp(S - S.max(axis=1, keepdims=True))",
+    "    return (W / W.sum(axis=1, keepdims=True)) @ Z",
+    "",
+    "X = np.array([[2, 0, 0, 1],    # Ravi",
+    "              [0, 1, 1, 0],    # bought",
+    "              [2, 1, 0, 0],    # phone",
+    "              [0, 0, 1, 2]])   # today",
+    "heads = X.reshape(4, 2, 2).transpose(1, 0, 2)",
+    "outs = np.array([attend(Z) for Z in heads])     # (2, 4, 2)",
+    "concat = outs.transpose(1, 0, 2).reshape(4, 4)  # (4, 4)",
+    "Wo = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 1]])",
+    "final = concat @ Wo",
+    "print(\"concat Ravi:\", \" \".join(f\"{v:.2f}\" for v in concat[0]))",
+    "print(\"final Ravi:\", \" \".join(f\"{v:.2f}\" for v in final[0]))",
+    "print(\"shapes:\", outs.shape, concat.shape, final.shape)"
+   ],
+   "newLine": 13,
+   "answer": [
+    "concat Ravi: 1.89 0.50 0.63 1.26",
+    "final Ravi: 3.15 0.50 0.63 1.26",
+    "shapes: (2, 4, 2) (4, 4) (4, 4)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def attend(Z):",
+        "    S = Z @ Z.T / np.sqrt(Z.shape[1])",
+        "    W = np.exp(S - S.max(axis=1, keepdims=True))",
+        "    return (W / W.sum(axis=1, keepdims=True)) @ Z",
+        "",
+        "X = np.array([[2, 0, 0, 1],    # Ravi",
+        "              [0, 1, 1, 0],    # bought",
+        "              [2, 1, 0, 0],    # phone",
+        "              [0, 0, 1, 2]])   # today",
+        "heads = X.reshape(4, 2, 2).transpose(1, 0, 2)",
+        "outs = np.array([attend(Z) for Z in heads])     # (2, 4, 2)",
+        "concat = outs.transpose(1, 0, 2).reshape(4, 4)  # (4, 4)",
+        "Wo = np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, 1]])",
+        "final = concat @ Wo",
+        "print(\"concat Ravi:\", \" \".join(f\"{v:.2f}\" for v in concat[0]))",
+        "print(\"final Ravi:\", \" \".join(f\"{v:.2f}\" for v in final[0]))",
+        "print(\"shapes:\", outs.shape, concat.shape, final.shape)"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "concat Ravi: 1.89 0.50 0.63 1.26",
+        "final Ravi: 3.15 0.50 0.63 1.26",
+        "shapes: (2, 4, 2) (4, 4) (4, 4)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Learned matrices and the weight count",
+   "text": "నిజమైన multi-head attention లో ముందు Q = X @ Wq, K = X @ Wk, V = X @ Wv (13.2), తర్వాతే heads గా విడదీస్తాం. చివర Wo. నాలుగు matrices ప్రతిదీ (d, d), ప్రతిదానికీ d పొడవు bias: మొత్తం బరువులు 4 x (d x d + d). లైన్ వారీగా: rng = np.random.default_rng(0) తో ఉదాహరణ బరువులు. split() ఒక (n, d) ను (h, n, dh) చేస్తుంది. Q, K, V heads, ప్రతి head లో scores √dh తో, softmax, @ V. d = 4 కి 80 బరువులు. d = 512 (వీడియోలోని పెద్ద model పరిమాణం) కి 1,050,624. Output shape ఎప్పుడూ input shape (n, d) నే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "n, d, h = 4, 4, 2",
+    "X = rng.normal(0, 1, (n, d))",
+    "Wq, Wk, Wv, Wo = (rng.normal(0, 0.5, (d, d)) for _ in range(4))",
+    "bq, bk, bv, bo = (np.zeros(d) for _ in range(4))",
+    "",
+    "def split(M):",
+    "    return M.reshape(n, h, d // h).transpose(1, 0, 2)",
+    "",
+    "Q, K, V = split(X @ Wq + bq), split(X @ Wk + bk), split(X @ Wv + bv)",
+    "S = Q @ K.transpose(0, 2, 1) / np.sqrt(d // h)      # (h, n, n)",
+    "W = np.exp(S - S.max(axis=2, keepdims=True))",
+    "W = W / W.sum(axis=2, keepdims=True)",
+    "out = (W @ V).transpose(1, 0, 2).reshape(n, d) @ Wo + bo",
+    "print(\"out shape:\", out.shape)",
+    "count = 4 * (d * d + d)",
+    "print(\"weights for d = 4:\", count)",
+    "print(\"weights for d = 512:\", 4 * (512 * 512 + 512))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "out shape: (4, 4)",
+    "weights for d = 4: 80",
+    "weights for d = 512: 1050624"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "n, d, h = 4, 4, 2",
+        "X = rng.normal(0, 1, (n, d))",
+        "Wq, Wk, Wv, Wo = (rng.normal(0, 0.5, (d, d)) for _ in range(4))",
+        "bq, bk, bv, bo = (np.zeros(d) for _ in range(4))",
+        "",
+        "def split(M):",
+        "    return M.reshape(n, h, d // h).transpose(1, 0, 2)",
+        "",
+        "Q, K, V = split(X @ Wq + bq), split(X @ Wk + bk), split(X @ Wv + bv)",
+        "S = Q @ K.transpose(0, 2, 1) / np.sqrt(d // h)      # (h, n, n)",
+        "W = np.exp(S - S.max(axis=2, keepdims=True))",
+        "W = W / W.sum(axis=2, keepdims=True)",
+        "out = (W @ V).transpose(1, 0, 2).reshape(n, d) @ Wo + bo",
+        "print(\"out shape:\", out.shape)",
+        "count = 4 * (d * d + d)",
+        "print(\"weights for d = 4:\", count)",
+        "print(\"weights for d = 512:\", 4 * (512 * 512 + 512))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "out shape: (4, 4)",
+        "weights for d = 4: 80",
+        "weights for d = 512: 1050624"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Do more heads cost more weights?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. d = 512 ఉంచి, heads సంఖ్య 1, 2, 8 గా మారుస్తున్నాం. ప్రతి head కి Q, K, V లకు (d, dh) ముక్కలు, చివర Wo (d, d). Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "d = 512",
+    "for h in (1, 2, 8):",
+    "    dh = d // h",
+    "    per_head = 3 * (d * dh + dh)              # q, k, v pieces of one head",
+    "    total = h * per_head + d * d + d          # all heads, then Wo and its bias",
+    "    print(\"heads\", h, \"dh\", dh, \"weights\", total)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "heads 1 dh 512 weights 1050624",
+    "heads 2 dh 256 weights 1050624",
+    "heads 8 dh 64 weights 1050624"
+   ],
+   "guess": {
+    "question": "How does the weight count change from 1 head to 8 heads at d = 512?",
+    "options": [
+     "8 times more",
+     "It stays the same: 1,050,624",
+     "8 times fewer",
+     "It doubles"
+    ],
+    "answer": 1,
+    "explain": "8 heads of 64 numbers use the same d x d matrices cut into 8 pieces: h x d x dh = d x d. So the count is 4 x (512 x 512 + 512) = 1,050,624 for any number of heads; only the way the numbers are grouped changes."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d = 512",
+        "for h in (1, 2, 8):",
+        "    dh = d // h",
+        "    per_head = 3 * (d * dh + dh)              # q, k, v pieces of one head",
+        "    total = h * per_head + d * d + d          # all heads, then Wo and its bias",
+        "    print(\"heads\", h, \"dh\", dh, \"weights\", total)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d = 512",
+        "for h in (1, 2, 8):",
+        "    dh = d // h",
+        "    per_head = 3 * (d * dh + dh)              # q, k, v pieces of one head",
+        "    total = h * per_head + d * d + d          # all heads, then Wo and its bias",
+        "    print(\"heads\", h, \"dh\", dh, \"weights\", total)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "heads 1 dh 512 weights 1050624",
+        "heads 2 dh 256 weights 1050624",
+        "heads 8 dh 64 weights 1050624"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the wrong reshape",
+   "text": "చాలామంది చేసే తప్పు: heads కోసం X.reshape(h, n, dh) నేరుగా వాడటం. Numpy సంఖ్యలను వరుస క్రమంలో నింపుతుంది కాబట్టి తప్పు head 0 లో Ravi మొత్తం వెక్టర్, bought మొత్తం వెక్టర్ వస్తాయి: పదాలు కలగలిసిపోతాయి, error రాదు. సరిదిద్దడం: ముందు reshape(n, h, dh) (ప్రతి పదాన్ని ముక్కలు చేయడం), తర్వాత transpose(1, 0, 2). Shapes ఒకటే (2, 4, 2), కానీ సంఖ్యలు వేరు. ఎప్పుడూ ఒక head లో ఒక పదం వరుస ఆ పదం సంఖ్యలే కావాలని చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[2, 0, 0, 1],    # Ravi",
+    "              [0, 1, 1, 0],    # bought",
+    "              [2, 1, 0, 0],    # phone",
+    "              [0, 0, 1, 2]])   # today",
+    "wrong = X.reshape(2, 4, 2)                         # mixes the words",
+    "right = X.reshape(4, 2, 2).transpose(1, 0, 2)      # cuts each word",
+    "print(\"wrong head 0:\", wrong[0].tolist())",
+    "print(\"right head 0:\", right[0].tolist())",
+    "print(\"same shape:\", wrong.shape == right.shape)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "wrong head 0: [[2, 0], [0, 1], [0, 1], [1, 0]]",
+    "right head 0: [[2, 0], [0, 1], [2, 1], [0, 0]]",
+    "same shape: True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[2, 0, 0, 1],    # Ravi",
+        "              [0, 1, 1, 0],    # bought",
+        "              [2, 1, 0, 0],    # phone",
+        "              [0, 0, 1, 2]])   # today",
+        "wrong = X.reshape(2, 4, 2)                         # mixes the words",
+        "right = X.reshape(4, 2, 2).transpose(1, 0, 2)      # cuts each word",
+        "print(\"wrong head 0:\", wrong[0].tolist())",
+        "print(\"right head 0:\", right[0].tolist())",
+        "print(\"same shape:\", wrong.shape == right.shape)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong head 0: [[2, 0], [0, 1], [0, 1], [1, 0]]",
+        "right head 0: [[2, 0], [0, 1], [2, 1], [0, 0]]",
+        "same shape: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Multi-head attention",
+   "text": "ఇదే బహుళ శిరస్సుల శ్రద్ధ (multi-head attention): Q, K, V చేయడం, h heads గా విడదీయడం, ప్రతి head లో √dh తో scaled attention, heads ను కలపడం (concatenate), Wo తో గుణించడం. కింద PyTorch లో nn.MultiheadAttention, comments గా: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. batch_first=True అంటే shape (batch, words, d). in_proj_weight లో Wq, Wk, Wv ఒకే (3d, d) matrix గా ఉంటాయి. numel() లెక్క 4 x (d x d + d): d = 4 కి 80, d = 512, 8 heads కి 1,050,624. జవాబు shape input shape నే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def count_mha(d, h):",
+    "    assert d % h == 0, \"d must split evenly into heads\"",
+    "    return 4 * (d * d + d)",
+    "",
+    "print(\"d 4, 2 heads:\", count_mha(4, 2))",
+    "print(\"d 512, 8 heads:\", count_mha(512, 8))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# torch.manual_seed(0)",
+    "# mha = nn.MultiheadAttention(embed_dim=4, num_heads=2, batch_first=True)",
+    "# x = torch.randn(1, 4, 4)                       # (batch, words, d)",
+    "# out, w = mha(x, x, x)                          # query, key, value",
+    "# print(out.shape)                               # torch.Size([1, 4, 4])",
+    "# print(w.shape)                                 # torch.Size([1, 4, 4])",
+    "# print(mha.in_proj_weight.shape)                # torch.Size([12, 4])",
+    "# print(sum(p.numel() for p in mha.parameters()))  # 80",
+    "# big = nn.MultiheadAttention(512, 8)",
+    "# print(sum(p.numel() for p in big.parameters()))  # 1050624"
+   ],
+   "newLine": 3,
+   "answer": [
+    "d 4, 2 heads: 80",
+    "d 512, 8 heads: 1050624"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def count_mha(d, h):",
+        "    assert d % h == 0, \"d must split evenly into heads\"",
+        "    return 4 * (d * d + d)",
+        "",
+        "print(\"d 4, 2 heads:\", count_mha(4, 2))",
+        "print(\"d 512, 8 heads:\", count_mha(512, 8))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# torch.manual_seed(0)",
+        "# mha = nn.MultiheadAttention(embed_dim=4, num_heads=2, batch_first=True)",
+        "# x = torch.randn(1, 4, 4)                       # (batch, words, d)",
+        "# out, w = mha(x, x, x)                          # query, key, value",
+        "# print(out.shape)                               # torch.Size([1, 4, 4])",
+        "# print(w.shape)                                 # torch.Size([1, 4, 4])",
+        "# print(mha.in_proj_weight.shape)                # torch.Size([12, 4])",
+        "# print(sum(p.numel() for p in mha.parameters()))  # 80",
+        "# big = nn.MultiheadAttention(512, 8)",
+        "# print(sum(p.numel() for p in big.parameters()))  # 1050624"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "d 4, 2 heads: 80",
+        "d 512, 8 heads: 1050624"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Multi-head attention splits each word vector of d numbers into h heads of dh = d / h numbers; d must divide evenly.",
+  "Split with reshape(n, h, dh).transpose(1, 0, 2) to get (h, n, dh); never reshape(h, n, dh) directly.",
+  "Each head runs scaled attention on its own piece, divided by the square root of dh, so each head can look at different words.",
+  "Join the heads back to (n, d) and multiply by the output matrix Wo; the output has the input's shape.",
+  "Weights: Wq, Wk, Wv and Wo with biases, 4 x (d x d + d), whatever h is: 1,050,624 for d = 512 with 8 heads."
+ ],
+ "recap": [
+  "Several heads look for several links at once (what, when, who) for the same number of weights as one head.",
+  "The recipe: project with Wq, Wk, Wv, split into heads, attend in each, concatenate, multiply by Wo.",
+  "In PyTorch: nn.MultiheadAttention(d, h, batch_first=True) with mha(x, x, x); try it in Google Colab."
+ ]
+}

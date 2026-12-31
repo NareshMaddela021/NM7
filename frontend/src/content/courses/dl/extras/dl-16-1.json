@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-16-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Training changes weights; inference is a forward pass only.",
+   "Eval mode: no dropout, batch norm uses running mean and variance.",
+   "Train mode on one row: batch norm gives beta (PyTorch raises an error).",
+   "torch.no_grad() keeps nothing for backward: less memory, faster.",
+   "Latency: median and 95th percentile of many timed runs; throughput = rows / seconds."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nz = np.array([0.4, -1.2, 2.0])\nm, v = np.array([0.0, -1.0, 1.0]), np.array([1.0, 4.0, 0.25])\nprint(np.round((z - m) / np.sqrt(v + 1e-5), 2))\n",
+    "note": "Batch norm in eval mode uses the saved running mean and variance, not the batch's (gamma 1 and beta 0 here)."
+   },
+   {
+    "code": "import time\nt0 = time.perf_counter()\n# ... the forward pass ...\nelapsed_ms = (time.perf_counter() - t0) * 1000\n",
+    "note": "Timing a run: read the clock before and after. Repeat many times; the first run is often slower (warm-up)."
+   },
+   {
+    "code": "import numpy as np\n\nruns = np.array([12.0, 5.1, 5.3, 4.9, 5.0])\nprint(np.median(runs), np.percentile(runs, 90))\n",
+    "note": "The median ignores one slow run; a high percentile shows how slow the slow requests get."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# model.eval()\n# with torch.no_grad():\n#     pred = model(x)\n# model.train()   # before training again\n",
+    "note": "The two lines every PyTorch prediction needs. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Predicting with the model still in train mode: answers change from call to call and depend on the other rows in the batch.",
+    "fix": "Call model.eval() before predicting (numpy: pass train=False); call model.train() before training again."
+   },
+   {
+    "mistake": "Reporting the mean of timings that include a slow first run.",
+    "fix": "Time many runs and report the median (and the 95th percentile) per batch and per row."
+   },
+   {
+    "mistake": "Predicting without torch.no_grad(): PyTorch keeps every layer's values for a backward pass that never comes.",
+    "fix": "Wrap prediction in torch.no_grad() (or torch.inference_mode())."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which steps happen at inference time?",
+   "options": [
+    "Forward, loss, backward, step",
+    "Forward pass only",
+    "Backward pass only",
+    "Loss and step only"
+   ],
+   "answer": 1,
+   "explain": "Inference answers new rows: the forward pass only. Loss, backward and the update belong to training."
+  },
+  {
+   "q": "In eval mode, what does a batch norm layer use to normalise a row?",
+   "options": [
+    "The mean and variance of the current batch",
+    "The row's own mean",
+    "The running mean and variance saved during training",
+    "Nothing: batch norm is switched off"
+   ],
+   "answer": 2,
+   "explain": "Eval mode uses the running mean and variance kept during training, so one row gives the same answer whatever else is in the batch."
+  },
+  {
+   "q": "A model with dropout gives a different answer each time for the same photo. What is the most likely cause?",
+   "options": [
+    "The model is still in train mode",
+    "The learning rate is too high",
+    "The photo is too small",
+    "Batch norm is in eval mode"
+   ],
+   "answer": 0,
+   "explain": "In train mode dropout draws a new random mask every call. model.eval() switches dropout off."
+  },
+  {
+   "q": "A batch of 50 rows takes 20 ms (median). How many rows per second is that?",
+   "options": [
+    "1000",
+    "400",
+    "2500",
+    "2.5"
+   ],
+   "answer": 2,
+   "explain": "20 ms is 0.02 seconds, so 50 / 0.02 = 2500 rows per second; that is 0.4 ms per row."
+  },
+  {
+   "q": "Why is inference lighter on memory than training?",
+   "options": [
+    "It uses smaller weights",
+    "Nothing is kept for a backward pass and no gradients are stored",
+    "It skips the activation functions",
+    "It always uses one row"
+   ],
+   "answer": 1,
+   "explain": "Training keeps every layer's values and a gradient per weight for backward; inference only needs the current layer's input and output."
+  }
+ ]
+}

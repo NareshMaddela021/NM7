@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-16-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "json.loads(text) gives a dict; json.dumps(d, sort_keys=True) gives text.",
+   "Validate: present, a number (isinstance, but not bool), inside its range.",
+   "Bad request: status 400 and {\"error\": message}; good: 200 and the prediction.",
+   "Load weights and scaling once; scale, forward, unscale per request.",
+   "FastAPI: a pydantic class with Field limits, @app.post, TestClient to try it."
+  ],
+  "syntax": [
+   {
+    "code": "import json\n\nd = json.loads('{\"city\": \"Vijayawada\", \"units\": 3}')\nprint(d[\"units\"] + 1)\nprint(json.dumps({\"ok\": True, \"n\": 4}, sort_keys=True))\n",
+    "note": "Text to dict and dict to text. sort_keys=True prints the keys in a fixed order."
+   },
+   {
+    "code": "v = True\nprint(isinstance(v, (int, float)))          # True: bool counts as int\nprint(isinstance(v, bool) or not isinstance(v, (int, float)))\n",
+    "note": "A number check that also refuses True and False."
+   },
+   {
+    "code": "import json\ntry:\n    json.loads('{\"units\": 3')\nexcept json.JSONDecodeError:\n    print(\"not valid JSON\")\n",
+    "note": "Broken text raises JSONDecodeError: catch it and answer with an error instead of crashing."
+   },
+   {
+    "code": "# FastAPI, to read (try it in Google Colab)\n# class Meter(BaseModel):\n#     units: float = Field(ge=0, le=500)\n# @app.post(\"/bill\")\n# def bill(m: Meter):\n#     return {\"amount\": 6.5 * m.units}\n",
+    "note": "FastAPI checks the field types and limits itself and answers 422 for bad input."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sending the request straight to the model: a missing field crashes the server, a typo gives a wild answer.",
+    "fix": "Check each field (present, a number, in range) and answer 400 with a message that names the field."
+   },
+   {
+    "mistake": "Loading the weights from the file inside the predict function, for every request.",
+    "fix": "Load once when the server starts; the function only does the forward pass."
+   },
+   {
+    "mistake": "Forgetting the scaling: raw inputs into a model trained on scaled inputs.",
+    "fix": "Save the mean and std with the weights (6.3) and scale every request the same way; undo the target scaling."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What does json.loads('{\"bedrooms\": 2}') give in Python?",
+   "options": [
+    "The text unchanged",
+    "A dict with the key bedrooms and the value 2",
+    "A list [2]",
+    "A numpy array"
+   ],
+   "answer": 1,
+   "explain": "json.loads turns JSON text into Python objects: an object in braces becomes a dict, so data[\"bedrooms\"] is 2."
+  },
+  {
+   "q": "A request has \"area_sqft\": \"1200\" (in quotes). What should a strict input check say?",
+   "options": [
+    "It is fine: 1200 is a number",
+    "Round it to 1000",
+    "area_sqft must be a number",
+    "Use 0 instead"
+   ],
+   "answer": 2,
+   "explain": "In quotes it is text, not a number. A strict check refuses it with a clear message (FastAPI by default converts such text to a number: decide which you want)."
+  },
+  {
+   "q": "Why is True refused by a number check that uses isinstance?",
+   "options": [
+    "Because in Python True is also an int, so isinstance(True, int) is True and it would slip through",
+    "Because True is a string",
+    "Because JSON has no True",
+    "It is not refused"
+   ],
+   "answer": 0,
+   "explain": "bool is a kind of int in Python, so the check must refuse bool on its own: isinstance(v, bool) or not isinstance(v, (int, float))."
+  },
+  {
+   "q": "Which status code fits a request with a missing field?",
+   "options": [
+    "200",
+    "500",
+    "301",
+    "400"
+   ],
+   "answer": 3,
+   "explain": "400 means the request was wrong (FastAPI uses 422 for failed field checks). 500 means the server itself failed, which a good API avoids with checks."
+  },
+  {
+   "q": "Where should the model's weights be loaded in a prediction API?",
+   "options": [
+    "Once, when the server starts",
+    "Inside the predict function, for every request",
+    "In the app on the phone",
+    "They are not needed"
+   ],
+   "answer": 0,
+   "explain": "Loading the file for every request is slow. Load once at start-up; each request only runs the forward pass."
+  }
+ ]
+}

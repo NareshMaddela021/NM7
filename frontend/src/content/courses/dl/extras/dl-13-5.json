@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-13-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Angle for position pos and pair i: pos / 10000 ** (2i / d).",
+   "Even columns: sin of the angle; odd columns: cos of the same angle.",
+   "Position 0 is [0, 1, 0, 1, ...]; every value is between -1 and 1.",
+   "Add, do not join: X + P, the same shape as X.",
+   "A code's dot product with itself is d / 2; it falls as positions get farther apart."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nrate = 1 / 10000 ** (np.arange(0, 8, 2) / 8)\nprint(np.round(rate, 4))\n",
+    "note": "One rate per pair of columns for d = 8: from 1 (fast) down to small (slow)."
+   },
+   {
+    "code": "angles = np.arange(3).reshape(-1, 1) * rate\nprint(angles.shape)\n",
+    "note": "Positions as a column times the rates gives every angle at once: (positions, pairs)."
+   },
+   {
+    "code": "T = np.zeros((3, 8))\nT[:, 0::2] = np.sin(angles)\nT[:, 1::2] = np.cos(angles)\n",
+    "note": "0::2 picks the even columns and 1::2 the odd ones."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch\n# learned = torch.nn.Embedding(512, 768)   # learned positions, BERT style\n# x = words + learned(torch.arange(n))\n",
+    "note": "Learned positions are a trained table, used the same way: added to the word vectors."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Sine on every column with the column index j: position 0 becomes all zeros.",
+    "fix": "sin on even columns and cos on odd columns, with the pair index 2i in the rate."
+   },
+   {
+    "mistake": "Adding the plain position number 0, 1, 2, ...: it drowns the word's numbers in long texts.",
+    "fix": "Use sine and cosine codes, which stay between -1 and 1."
+   },
+   {
+    "mistake": "Reversing the words and also reversing the position codes.",
+    "fix": "Positions belong to places, not words: the first word always gets position 0."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Two sentences have the same words in a different order. Without positions, what does self-attention plus averaging give?",
+   "options": [
+    "The same sentence vector for both",
+    "Different vectors",
+    "An error",
+    "Zeros"
+   ],
+   "answer": 0,
+   "explain": "Attention gives the same new rows, only in a different order, so their average is the same: attention alone ignores order."
+  },
+  {
+   "q": "What is the positional encoding of position 0 with d = 4?",
+   "options": [
+    "[0, 0, 0, 0]",
+    "[1, 1, 1, 1]",
+    "[0, 1, 0, 1]",
+    "[1, 0, 1, 0]"
+   ],
+   "answer": 2,
+   "explain": "All angles are 0: sin 0 = 0 in the even columns and cos 0 = 1 in the odd columns."
+  },
+  {
+   "q": "With d = 4, what is the angle rate of the second pair (columns 2 and 3)?",
+   "options": [
+    "1",
+    "0.0001",
+    "0.1",
+    "0.01"
+   ],
+   "answer": 3,
+   "explain": "1 / 10000 ** (2 / 4) = 1 / 100 = 0.01. The first pair's rate is 1 / 10000 ** 0 = 1."
+  },
+  {
+   "q": "How are the position codes combined with the word vectors?",
+   "options": [
+    "Multiplied",
+    "Added: X + P, so the shape stays (n, d)",
+    "Joined side by side to (n, 2d)",
+    "Used only in the output layer"
+   ],
+   "answer": 1,
+   "explain": "The codes are added to the word vectors before attention; the shape does not change."
+  },
+  {
+   "q": "Why not simply add the position number 0, 1, 2, ... to each word?",
+   "options": [
+    "Numbers cannot be added to vectors",
+    "Position numbers are always 0",
+    "Attention would then ignore the words",
+    "In a long text big numbers like 499 drown the word's small numbers"
+   ],
+   "answer": 3,
+   "explain": "Word vectors hold numbers near -2 to 2; adding 499 swamps them. Sine and cosine codes stay between -1 and 1."
+  }
+ ]
+}

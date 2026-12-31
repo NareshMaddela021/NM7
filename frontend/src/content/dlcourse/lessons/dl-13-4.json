@@ -1,0 +1,888 @@
+{
+ "lesson": "dl-13-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A tall box of four layers: multi-head attention, add and norm, feed-forward, add and norm; five word vectors go in at the bottom and five come out at the top."
+  },
+  "example": "A Telugu voice typing app stacks such blocks: in each one, every word looks at the others, then each word is worked on by itself, and the sizes never change.",
+  "name": "The transformer block",
+  "definition": "Attention, add and layer norm, feed-forward, add and layer norm; the video's block (512, 8 heads, 2048) has 3,152,384 weights.",
+  "usedIn": "BERT and GPT style models: Telugu-English translation, voice typing, chat assistants on service websites and review sorting on shopping apps."
+ },
+ "questions": [
+  {
+   "id": "dl-13-4-q1",
+   "display": "13.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Add: the residual",
+   "prompt": "The first line is n d. Then n lines: the input X (one word per line, d numbers). Then n more lines: the attention's answer A for the same words.\nThe residual connection adds the input back: X + A. Print the n rows of X + A, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 5\n-1 3 2 3 3\n3 -1 -2 3 1\n-2 1 -1 1 -1\n0.4 2 1.8 -1.6 0.9\n1.9 1.1 1.2 -0.8 -1.7\n0.3 0.5 0.6 0.7 0.9\n",
+     "out": "-0.60 5.00 3.80 1.40 3.90\n4.90 0.10 -0.80 2.20 -0.70\n-1.70 1.50 -0.40 1.70 -0.10"
+    },
+    {
+     "in": "4 5\n0 3 0 3 0\n-1 3 2 1 3\n2 0 3 0 2\n0 2 -2 -2 1\n-1.1 0.8 0.8 1.9 -1.3\n1.6 -1.1 -0.9 -0.3 -1.2\n0.9 -1.4 1.1 -2 1.3\n-1.2 0.5 0.4 0.8 0.1\n",
+     "out": "-1.10 3.80 0.80 4.90 -1.30\n0.60 1.90 1.10 0.70 1.80\n2.90 -1.40 4.10 -2.00 3.30\n-1.20 2.50 -1.60 -1.20 1.10"
+    },
+    {
+     "in": "4 3\n2 2 -2\n2 -1 0\n0 2 1\n-1 0 -2\n-1.7 1.5 -1.3\n0 0.1 1.7\n-0.6 1.7 -0.6\n-1.3 1.8 -1\n",
+     "out": "0.30 3.50 -3.30\n2.00 -0.90 1.70\n-0.60 3.70 0.40\n-2.30 1.80 -3.00"
+    },
+    {
+     "in": "2 5\n0 1 3 -2 -2\n2 1 2 2 3\n-1.6 1.4 1.3 -1.6 -0.7\n1.6 -0.2 1.9 -0.3 0.5\n",
+     "out": "-1.60 2.40 4.30 -3.60 -2.70\n3.60 0.80 3.90 1.70 3.50"
+    },
+    {
+     "in": "3 5\n0 -1 1 3 1\n2 -1 1 3 1\n0 0 -2 0 -2\n1.1 2 0.4 -1.6 0\n-1.2 0.9 -1.9 -1.3 1.5\n1.6 -1.9 -1 -1.8 -1.5\n",
+     "out": "1.10 1.00 1.40 1.40 1.00\n0.80 -0.10 -0.90 1.70 2.50\n1.60 -1.90 -3.00 -1.80 -3.50"
+    },
+    {
+     "in": "3 3\n2 0 -2\n-2 3 -1\n3 1 2\n-2 0.5 1.3\n2 -0.9 0.9\n1 0.3 0.6\n",
+     "out": "0.00 0.50 -0.70\n0.00 2.10 -0.10\n4.00 1.30 2.60"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each number of X plus the same place of A: -0.60 5.00 3.80 1.40 3.90; 4.90 0.10 -0.80 2.20 -0.70; -1.70 1.50 -0.40 1.70 -0.10."
+    },
+    {
+     "test": 1,
+     "why": "Each number of X plus the same place of A: -1.10 3.80 0.80 4.90 -1.30; 0.60 1.90 1.10 0.70 1.80; 2.90 -1.40 4.10 -2.00 3.30; -1.20 2.50 -1.60 -1.20 1.10."
+    },
+    {
+     "test": 2,
+     "why": "Each number of X plus the same place of A: 0.30 3.50 -3.30; 2.00 -0.90 1.70; -0.60 3.70 0.40; -2.30 1.80 -3.00."
+    }
+   ],
+   "hints": {
+    "idea": "The residual (skip connection, 10.1) keeps the old vector and adds the change: x + part(x).",
+    "approach": "Read X and A as two (n, d) arrays; X + A adds them number by number.",
+    "outline": "Read n, d, X and A; out = X + A; print each row, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and d.",
+     "Read n lines into X, then n lines into A.",
+     "out = X + A.",
+     "Print each row with 2 decimals."
+    ],
+    "why": "Adding the input back means attention only has to learn a change, and nothing the word already knew is lost. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nA = np.array([[float(v) for v in input().split()] for _ in range(n)])\nout = X + A\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nA = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# the residual: add the attention answer to the input\nout = A\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Printing A alone.",
+    "why": "The block's next step uses X + A, not the attention answer by itself."
+   }
+  },
+  {
+   "id": "dl-13-4-q2",
+   "display": "13.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Layer norm of one word",
+   "prompt": "One line gives one word's d numbers.\nLayer norm (gamma 1, beta 0): subtract their mean, then divide by the square root of (their variance + 0.00001). Use the plain variance (np.var, dividing by d). Print the d results on one line, each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2.5 1 0 3.5\n",
+     "out": "0.557 -0.557 -1.300 1.300"
+    },
+    {
+     "in": "1 -1.5 3 -3 3.5 2\n",
+     "out": "0.071 -0.990 0.919 -1.626 1.131 0.495"
+    },
+    {
+     "in": "1 -2 2\n",
+     "out": "0.392 -1.373 0.981"
+    },
+    {
+     "in": "-1.5 -2.5 -3 -0.5 1.5 -0.5\n",
+     "out": "-0.281 -0.955 -1.292 0.393 1.741 0.393"
+    },
+    {
+     "in": "-2.5 2 2.5 0 2.5 -1.5\n",
+     "out": "-1.516 0.758 1.011 -0.253 1.011 -1.011"
+    },
+    {
+     "in": "-1.5 -2 -0.5 -1.5 2.5 3\n",
+     "out": "-0.750 -1.000 -0.250 -0.750 1.250 1.500"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Subtract the mean, divide by the square root of the variance + 0.00001: 0.557 -0.557 -1.300 1.300."
+    },
+    {
+     "test": 1,
+     "why": "Subtract the mean, divide by the square root of the variance + 0.00001: 0.071 -0.990 0.919 -1.626 1.131 0.495."
+    },
+    {
+     "test": 2,
+     "why": "Subtract the mean, divide by the square root of the variance + 0.00001: 0.392 -1.373 0.981."
+    }
+   ],
+   "hints": {
+    "idea": "A word's row becomes mean 0 and spread about 1, whatever its size was.",
+    "approach": "z.mean() and z.var() for the row; (z - mean) / np.sqrt(var + 1e-5).",
+    "outline": "z = np.array(...); y = (z - z.mean()) / np.sqrt(z.var() + 1e-5); print, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the numbers into a numpy array z.",
+     "Work out z.mean() and z.var().",
+     "y = (z - mean) / np.sqrt(var + 1e-5).",
+     "Print y with 3 decimals."
+    ],
+    "why": "Layer norm keeps the numbers going into the next part at a steady size, so deep stacks train well. The 1e-5 stops a division by 0 when all numbers are equal. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\ny = (z - z.mean()) / np.sqrt(z.var() + 1e-5)\nprint(\" \".join(f\"{v:.3f}\" for v in y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\n# subtract the mean, divide by the square root of (variance + 1e-5)\ny = z - z.mean()\nprint(\" \".join(f\"{v:.3f}\" for v in y))\n"
+   },
+   "mistake": {
+    "text": "Dividing by the variance instead of its square root.",
+    "why": "Normalising divides by the standard deviation: np.sqrt(var + 1e-5)."
+   }
+  },
+  {
+   "id": "dl-13-4-q3",
+   "display": "13.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the feed-forward weights",
+   "prompt": "Each input line is d f: the model size and the feed-forward size.\nThe feed-forward part is ReLU(x @ W1 + b1) @ W2 + b2 with W1 (d, f), b1 (f), W2 (f, d) and b2 (d). Print d f and its number of weights for each line.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "512 2048\n768 3072\n4 8\n",
+     "out": "512 2048 2099712\n768 3072 4722432\n4 8 76"
+    },
+    {
+     "in": "1024 2048\n32 64\n128 512\n",
+     "out": "1024 2048 4197376\n32 64 4192\n128 512 131712"
+    },
+    {
+     "in": "1024 4096\n256 1024\n16 32\n64 256\n",
+     "out": "1024 4096 8393728\n256 1024 525568\n16 32 1072\n64 256 33088"
+    },
+    {
+     "in": "64 128\n128 256\n256 512\n1024 2048\n",
+     "out": "64 128 16576\n128 256 65920\n256 512 262912\n1024 2048 4197376"
+    },
+    {
+     "in": "16 64\n128 256\n",
+     "out": "16 64 2128\n128 256 65920"
+    },
+    {
+     "in": "16 64\n256 1024\n384 768\n64 256\n",
+     "out": "16 64 2128\n256 1024 525568\n384 768 590976\n64 256 33088"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "512 x 2048 + 2048 + 2048 x 512 + 512 = 2,099,712, the feed-forward part of the video's block. 512 2048 2099712; 768 3072 4722432; 4 8 76."
+    },
+    {
+     "test": 1,
+     "why": "d x f + f + f x d + d for each line: 1024 2048 4197376; 32 64 4192; 128 512 131712."
+    },
+    {
+     "test": 2,
+     "why": "d x f + f + f x d + d for each line: 1024 4096 8393728; 256 1024 525568; 16 32 1072; 64 256 33088."
+    }
+   ],
+   "hints": {
+    "idea": "Count each matrix and each bias: rows times columns, plus the bias lengths.",
+    "approach": "d * f + f + f * d + d.",
+    "outline": "Read lines until EOFError; print d, f and d * f + f + f * d + d."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines until input() raises EOFError.",
+     "Split each into d and f.",
+     "count = d * f + f + f * d + d.",
+     "Print d, f and count."
+    ],
+    "why": "With f = 4 x d this is about 8 d squared, twice the attention's 4 d squared: the feed-forward part is the biggest part of a block. For 512 and 2048 it is 2,099,712. Time O(1) per line."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if parts:\n        d, f = int(parts[0]), int(parts[1])\n        print(d, f, d * f + f + f * d + d)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if parts:\n        d, f = int(parts[0]), int(parts[1])\n        # W1 and b1, W2 and b2\n        print(d, f, d * f)\n"
+   },
+   "mistake": {
+    "text": "Forgetting the biases b1 and b2.",
+    "why": "b1 has f numbers and b2 has d numbers; they are weights too."
+   }
+  },
+  {
+   "id": "dl-13-4-q4",
+   "display": "13.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Feed-forward for one word",
+   "prompt": "The first line is d f. The second line is one word's vector x (d numbers). Then W1 (d lines of f numbers), b1 (one line of f), W2 (f lines of d numbers) and b2 (one line of d).\nWork out the feed-forward part for the word: ReLU(x @ W1 + b1) @ W2 + b2, with ReLU(z) = max(0, z). Print the d results on one line, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 5\n2 0\n-1 0 -1 0 0.5\n0.5 1 1 0.5 1\n-1 -1 0.5 0.5 0.5\n0 0\n0 0\n0.5 0\n0 -1\n0 0\n0.5 0\n",
+     "out": "0.50 -0.50"
+    },
+    {
+     "in": "2 4\n1 1\n0 -1 0 0\n0 1 0 0\n0.5 -1 -1 0\n0 0\n1 -1\n0 1\n0 0.5\n-0.5 0.5\n",
+     "out": "-0.50 0.50"
+    },
+    {
+     "in": "3 4\n0 -1 0\n0 0 -1 0\n0.5 1 -1 0\n-1 0 0 0\n0.5 -1 0 0.5\n1 0 1\n0 -1 -1\n0.5 0 -1\n-1 0.5 0\n-0.5 0 0\n",
+     "out": "-0.50 0.25 -1.00"
+    },
+    {
+     "in": "3 3\n-2 1 -1\n-1 0.5 1\n0.5 0.5 0\n1 0 1\n-1 0.5 0.5\n-1 -1 0\n-1 1 0\n-1 0.5 0\n-0.5 -0.5 -0.5\n",
+     "out": "-1.00 -1.00 -0.50"
+    },
+    {
+     "in": "2 4\n3 -1\n0 0 0.5 1\n0 0.5 0 0.5\n-1 0 0 0\n0 0.5\n0 -1\n0 0\n-1 0.5\n0 0\n",
+     "out": "-2.50 1.25"
+    },
+    {
+     "in": "3 3\n-2 -1 2\n0 0 0\n0 -1 0\n0 0.5 0\n0 0.5 0.5\n0.5 1 1\n1 0 1\n0.5 1 1\n0 0.5 0\n",
+     "out": "2.75 1.00 3.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Widen with W1 and ReLU, narrow with W2: 0.50 -0.50."
+    },
+    {
+     "test": 1,
+     "why": "Widen with W1 and ReLU, narrow with W2: -0.50 0.50."
+    },
+    {
+     "test": 2,
+     "why": "Widen with W1 and ReLU, narrow with W2: -0.50 0.25 -1.00."
+    }
+   ],
+   "hints": {
+    "idea": "Two layers (3.2): widen to f numbers with ReLU, then back to d.",
+    "approach": "hidden = np.maximum(0, x @ W1 + b1) has f numbers; y = hidden @ W2 + b2 has d.",
+    "outline": "Read d, f, x, W1, b1, W2, b2; y = np.maximum(0, x @ W1 + b1) @ W2 + b2; print, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, f and x.",
+     "Read W1 with d calls of input(), then b1.",
+     "Read W2 with f calls of input(), then b2.",
+     "hidden = np.maximum(0, x @ W1 + b1); y = hidden @ W2 + b2.",
+     "Print y with 2 decimals."
+    ],
+    "why": "The feed-forward part is a small network applied to each word by itself, after attention has mixed in the other words. Time O(d f)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nd, f = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(f)])\nb2 = np.array([float(v) for v in input().split()])\ny = np.maximum(0, x @ W1 + b1) @ W2 + b2\nprint(\" \".join(f\"{v:.2f}\" for v in y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd, f = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(f)])\nb2 = np.array([float(v) for v in input().split()])\n# ReLU(x @ W1 + b1) @ W2 + b2\ny = x @ W1 @ W2\nprint(\" \".join(f\"{v:.2f}\" for v in y))\n"
+   },
+   "mistake": {
+    "text": "Leaving out the ReLU.",
+    "why": "Without it the two layers are one linear map; ReLU (2.3) makes the part non-linear."
+   }
+  },
+  {
+   "id": "dl-13-4-q5",
+   "display": "13.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Layer norm with gamma and beta",
+   "prompt": "The first line is n d. Then n lines of d numbers (one word each). Then a line of d gamma numbers and a line of d beta numbers.\nNormalise every word's row on its own (subtract the row's mean, divide by the square root of the row's variance + 0.00001), then multiply by gamma and add beta, number by number. Print the n rows, each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 4\n2 3 -2 -2\n-2 2 -2 -1\n1 2 1 2\n1 1 1 1\n0 0 0 0\n",
+     "out": "0.768 1.207 -0.988 -0.988\n-0.762 1.677 -0.762 -0.152\n-1.000 1.000 -1.000 1.000"
+    },
+    {
+     "in": "2 3\n1 -2 2\n1 3 1\n0.5 1 1\n0 0.5 0.5\n",
+     "out": "0.196 -0.873 1.481\n-0.354 1.914 -0.207"
+    },
+    {
+     "in": "4 4\n3 2 -2 0\n3 0 1 1\n3 1 0 1\n3 0 -2 0\n1.5 1 2 1\n0 0 0 1\n",
+     "out": "1.758 0.651 -2.864 0.609\n2.409 -1.147 -0.459 0.771\n2.409 -0.229 -2.294 0.771\n2.310 -0.140 -2.521 0.860"
+    },
+    {
+     "in": "3 4\n1 0 0 -2\n-1 -2 -2 0\n0 2 2 3\n2 2 1 0.5\n0 1 -0.5 0.5\n",
+     "out": "2.294 1.459 -0.271 -0.303\n0.603 -0.809 -1.405 1.254\n-3.212 1.459 -0.271 1.074"
+    },
+    {
+     "in": "3 4\n-1 2 1 3\n3 -2 -2 -1\n0 -1 1 1\n2 0.5 1.5 0.5\n-0.5 -0.5 0 -0.5\n",
+     "out": "-3.543 -0.246 -0.254 0.092\n2.895 -0.864 -1.091 -0.621\n-1.103 -1.254 1.357 -0.048"
+    },
+    {
+     "in": "2 4\n0 -1 3 3\n-2 -2 -2 3\n0.5 2 2 2\n0 0 1 0\n",
+     "out": "-0.350 -2.521 2.960 1.960\n-0.289 -1.155 -0.155 3.464"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row normalised, then times gamma plus beta: 0.768 1.207 -0.988 -0.988; -0.762 1.677 -0.762 -0.152; -1.000 1.000 -1.000 1.000."
+    },
+    {
+     "test": 1,
+     "why": "Each row normalised, then times gamma plus beta: 0.196 -0.873 1.481; -0.354 1.914 -0.207."
+    },
+    {
+     "test": 2,
+     "why": "Each row normalised, then times gamma plus beta: 1.758 0.651 -2.864 0.609; 2.409 -1.147 -0.459 0.771; 2.409 -0.229 -2.294 0.771; 2.310 -0.140 -2.521 0.860."
+    }
+   ],
+   "hints": {
+    "idea": "Gamma and beta are learned: they let the model choose each number's scale and shift after normalising.",
+    "approach": "Row means and variances with axis=1 and keepdims=True; gamma and beta (d,) broadcast over the rows.",
+    "outline": "Read X, gamma, beta; m, v per row; out = (X - m) / np.sqrt(v + 1e-5) * gamma + beta; print, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d and X.",
+     "Read gamma and beta.",
+     "m = X.mean(axis=1, keepdims=True), v = X.var(axis=1, keepdims=True).",
+     "out = (X - m) / np.sqrt(v + 1e-5) * gamma + beta.",
+     "Print each row with 3 decimals."
+    ],
+    "why": "nn.LayerNorm(d) does exactly this, starting with gamma = 1 and beta = 0. Each row uses only its own numbers, so a sentence of one word works too. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\nout = layer_norm(X) * gamma + beta\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\n# normalise each row, then times gamma plus beta\nout = X * gamma + beta\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Using axis=0, the mean of each column.",
+    "why": "That is batch norm's direction (7.5). Layer norm uses each row: axis=1."
+   }
+  },
+  {
+   "id": "dl-13-4-q6",
+   "display": "13.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Count a whole block",
+   "prompt": "Each input line is d h f: model size, heads and feed-forward size.\nFor each line print: d h f attention <a> feedforward <b> norms <c> total <t>, where attention = 4 x (d x d + d), feedforward = d x f + f + f x d + d, norms = 4 x d (two layer norms, gamma and beta each) and total is their sum. If d does not divide by h, print d h f not possible.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "512 8 2048\n768 12 3072\n100 3 400\n",
+     "out": "512 8 2048 attention 1050624 feedforward 2099712 norms 2048 total 3152384\n768 12 3072 attention 2362368 feedforward 4722432 norms 3072 total 7087872\n100 3 400 not possible"
+    },
+    {
+     "in": "96 8 192\n256 2 1024\n256 4 1024\n",
+     "out": "96 8 192 attention 37248 feedforward 37152 norms 384 total 74784\n256 2 1024 attention 263168 feedforward 525568 norms 1024 total 789760\n256 4 1024 attention 263168 feedforward 525568 norms 1024 total 789760"
+    },
+    {
+     "in": "128 8 256\n1024 4 4096\n96 8 384\n1024 4 4096\n",
+     "out": "128 8 256 attention 66048 feedforward 65920 norms 512 total 132480\n1024 4 4096 attention 4198400 feedforward 8393728 norms 4096 total 12596224\n96 8 384 attention 37248 feedforward 74208 norms 384 total 111840\n1024 4 4096 attention 4198400 feedforward 8393728 norms 4096 total 12596224"
+    },
+    {
+     "in": "384 2 1536\n50 4 200\n128 8 256\n",
+     "out": "384 2 1536 attention 591360 feedforward 1181568 norms 1536 total 1774464\n50 4 200 not possible\n128 8 256 attention 66048 feedforward 65920 norms 512 total 132480"
+    },
+    {
+     "in": "256 3 1024\n1024 2 2048\n50 3 200\n",
+     "out": "256 3 1024 not possible\n1024 2 2048 attention 4198400 feedforward 4197376 norms 4096 total 8399872\n50 3 200 not possible"
+    },
+    {
+     "in": "384 2 1536\n50 2 200\n384 8 1536\n",
+     "out": "384 2 1536 attention 591360 feedforward 1181568 norms 1536 total 1774464\n50 2 200 attention 10200 feedforward 20250 norms 200 total 30650\n384 8 1536 attention 591360 feedforward 1181568 norms 1536 total 1774464"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The video's block: 1,050,624 + 2,099,712 + 2,048 = 3,152,384. 768 12 3072 attention 2362368 feedforward 4722432 norms 3072 total 7087872; 100 3 400 not possible."
+    },
+    {
+     "test": 1,
+     "why": "Attention, feed-forward and the norms add up: 96 8 192 attention 37248 feedforward 37152 norms 384 total 74784; 256 2 1024 attention 263168 feedforward 525568 norms 1024 total 789760; 256 4 1024 attention 263168 feedforward 525568 norms 1024 total 789760."
+    },
+    {
+     "test": 2,
+     "why": "Attention, feed-forward and the norms add up: 128 8 256 attention 66048 feedforward 65920 norms 512 total 132480; 1024 4 4096 attention 4198400 feedforward 8393728 norms 4096 total 12596224; 96 8 384 attention 37248 feedforward 74208 norms 384 total 111840; 1024 4 4096 attention 4198400 feedforward "
+    }
+   ],
+   "hints": {
+    "idea": "A block has three groups of weights: multi-head attention, the feed-forward part and two layer norms.",
+    "approach": "Check d % h first. Then the three counts and their sum.",
+    "outline": "Loop over lines: if d % h: not possible; else a, b, c and a + b + c; print the line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines until EOFError and split into d, h and f.",
+     "If d % h is not 0, print not possible.",
+     "attention = 4 * (d * d + d); feedforward = d * f + f + f * d + d; norms = 4 * d.",
+     "Print every count and the total."
+    ],
+    "why": "For d 512, 8 heads and f 2048 this gives 1,050,624 + 2,099,712 + 2,048 = 3,152,384, the video's number, which PyTorch's nn.TransformerEncoderLayer confirms. Time O(1) per line."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if not parts:\n        continue\n    d, h, f = map(int, parts)\n    if d % h != 0:\n        print(d, h, f, \"not possible\")\n        continue\n    att = 4 * (d * d + d)\n    ff = d * f + f + f * d + d\n    norms = 4 * d\n    print(d, h, f, \"attention\", att, \"feedforward\", ff, \"norms\", norms, \"total\", att + ff + norms)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if not parts:\n        continue\n    d, h, f = map(int, parts)\n    # attention, feed-forward and the two layer norms\n    print(d, h, f, \"attention\", 0, \"feedforward\", 0, \"norms\", 0, \"total\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting the layer norms as d each.",
+    "why": "Each layer norm has gamma and beta, d numbers each: 2 x d, and a block has two of them."
+   }
+  },
+  {
+   "id": "dl-13-4-q7",
+   "display": "13.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Add and norm",
+   "prompt": "The first line is n d. Then n lines: the input X. Then n lines: the attention's answer A.\nWork out layer_norm(X + A) with gamma 1 and beta 0: add, then normalise every row on its own (row mean, row variance + 0.00001). Print the n rows, each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 4\n-2 1 -1 2\n-1 1 2 -1\n-1.9 1.1 -0.2 1.2\n-0.9 0.3 -1.2 1.8\n",
+     "out": "-1.412 0.733 -0.447 1.126\n-1.709 0.835 0.437 0.437"
+    },
+    {
+     "in": "3 5\n2 2 0 3 1\n0 2 -2 3 -1\n-1 2 3 2 -1\n0.7 -1 -0.6 1.2 1.1\n-1.8 -1.8 1.3 0.1 -1.8\n1.8 -0.9 -0.1 -1.1 1.1\n",
+     "out": "0.508 -0.545 -1.536 1.437 0.136\n-0.693 0.297 -0.148 1.732 -1.188\n-0.386 -0.064 1.865 -0.279 -1.136"
+    },
+    {
+     "in": "2 3\n-2 3 -2\n-2 1 1\n-1.8 0.2 1.5\n1.6 0.2 -0.9\n",
+     "out": "-1.201 1.247 -0.047\n-1.047 1.347 -0.299"
+    },
+    {
+     "in": "4 4\n3 0 -2 2\n0 2 -1 3\n2 3 0 -1\n-1 1 2 3\n1.8 -1.8 1.5 -1.4\n-0.7 0.1 -0.8 0\n1.5 1.9 0.4 0.3\n-1.9 1.4 1.3 0\n",
+     "out": "1.627 -1.041 -0.515 -0.071\n-0.687 0.738 -1.247 1.196\n0.651 1.270 -0.718 -1.203\n-1.718 0.375 0.731 0.612"
+    },
+    {
+     "in": "3 3\n-1 2 -2\n3 2 0\n-2 2 2\n-1.1 -0.6 -0.4\n0.4 1.3 -0.5\n-1.9 -1.4 0.5\n",
+     "out": "-0.618 1.411 -0.792\n0.734 0.679 -1.414\n-1.354 0.323 1.031"
+    },
+    {
+     "in": "3 5\n-2 -1 1 -2 0\n-2 -1 2 1 -2\n2 -1 3 2 0\n-1 -1 -1 0.3 1.3\n-0.2 -1 -1.2 0.2 -0.1\n1.8 1.8 -0.5 -1 1.3\n",
+     "out": "-1.253 -0.600 0.705 -0.404 1.553\n-0.879 -0.747 1.088 1.351 -0.813\n1.704 -0.958 0.550 -0.781 -0.515"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "X + A, then each row normalised; every row's mean is 0: -1.412 0.733 -0.447 1.126; -1.709 0.835 0.437 0.437."
+    },
+    {
+     "test": 1,
+     "why": "X + A, then each row normalised; every row's mean is 0: 0.508 -0.545 -1.536 1.437 0.136; -0.693 0.297 -0.148 1.732 -1.188; -0.386 -0.064 1.865 -0.279 -1.136."
+    },
+    {
+     "test": 2,
+     "why": "X + A, then each row normalised; every row's mean is 0: -1.201 1.247 -0.047; -1.047 1.347 -0.299."
+    }
+   ],
+   "hints": {
+    "idea": "Add and norm is one step of the block: the residual, then layer norm on each word.",
+    "approach": "S = X + A; then the row-wise layer norm with axis=1 and keepdims=True.",
+    "outline": "Read X and A; out = layer_norm(X + A); print each row, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, X and A.",
+     "S = X + A.",
+     "Normalise each row of S with its own mean and variance.",
+     "Print the rows with 3 decimals."
+    ],
+    "why": "This is the first add and norm of the block. Every output row has mean 0, so check that as you go. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nA = np.array([[float(v) for v in input().split()] for _ in range(n)])\nout = layer_norm(X + A)\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nA = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# add, then layer norm\nout = layer_norm(A)\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "layer_norm(A) + X.",
+    "why": "Add first, then normalise: layer_norm(X + A)."
+   }
+  },
+  {
+   "id": "dl-13-4-q8",
+   "display": "13.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Feed-forward with add and norm",
+   "prompt": "The first line is n d f. Then n lines: X (one word each, d numbers). Then W1 (d lines of f), b1 (one line), W2 (f lines of d), b2 (one line).\nWork out the second half of a block: ff = ReLU(X @ W1 + b1) @ W2 + b2 for every word, then layer_norm(X + ff) with gamma 1, beta 0 (row mean, row variance + 0.00001). Print the n rows, each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 4 3\n-2 0 -1 1\n1 -2 3 -2\n1 0 1 -2\n0.5 0 0.5\n0.5 -1 0\n0 0.5 -1\n0 0 0.5\n-1 -1 0\n-1 0 0 -1\n-1 -1 -1 1\n0 0.5 -1 1\n-0.5 0.5 0 0\n",
+     "out": "-1.270 0.731 -0.654 1.193\n-0.397 -1.457 0.927 0.927\n0.426 0.426 0.853 -1.706"
+    },
+    {
+     "in": "3 3 3\n2 2 3\n1 3 -1\n-2 -1 1\n-1 0 0.5\n-1 0 0\n-1 1 0.5\n0.5 -1 -1\n1 0.5 1\n0 0.5 1\n-1 0 0.5\n0 0.5 0\n",
+     "out": "-1.279 0.116 1.162\n-0.091 1.267 -1.177\n-0.797 -0.613 1.410"
+    },
+    {
+     "in": "2 3 4\n-2 -1 -2\n0 -1 2\n0 -1 1 1\n0.5 -1 -1 1\n0 0.5 -1 -1\n0 -1 0.5 0.5\n1 0.5 0.5\n-1 1 -1\n-1 0 -1\n0 -1 0\n0.5 0.5 -0.5\n",
+     "out": "-0.488 1.393 -0.906\n-1.414 0.707 0.707"
+    },
+    {
+     "in": "2 3 5\n-2 2 1\n0 0 3\n0 -1 1 0 0\n0.5 1 -1 1 0\n1 0 0 1 0\n0 0 -1 0.5 0\n0 1 1\n0 -1 0\n0 0 0.5\n-1 0.5 -1\n1 0 0\n0 0.5 0\n",
+     "out": "-1.325 1.091 0.234\n-1.346 1.049 0.297"
+    },
+    {
+     "in": "3 4 4\n3 1 -1 1\n-1 -1 -2 0\n2 3 -1 -1\n-1 1 1 1\n0 1 0 0\n0.5 -1 0 0\n0 0 0 0\n0 0.5 0.5 0\n-1 0.5 -1 1\n0.5 1 0 -1\n0 0 -1 0.5\n0 0.5 0 0\n0 0.5 -0.5 0\n",
+     "out": "0.731 1.219 -1.174 -0.775\n0.199 0.996 -1.659 0.465\n0.538 1.362 -0.788 -1.111"
+    },
+    {
+     "in": "2 3 4\n3 1 2\n0 3 2\n0 0 0.5 0\n0 1 1 0\n1 0.5 0 0\n0 -1 0.5 0\n0 0 0.5\n1 0.5 0\n0 1 0\n1 -1 -1\n-0.5 0.5 0.5\n",
+     "out": "-0.707 1.414 -0.707\n-0.889 1.397 -0.508"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The feed-forward answer is added to X and each row normalised: -1.270 0.731 -0.654 1.193; -0.397 -1.457 0.927 0.927; 0.426 0.426 0.853 -1.706."
+    },
+    {
+     "test": 1,
+     "why": "The feed-forward answer is added to X and each row normalised: -1.279 0.116 1.162; -0.091 1.267 -1.177; -0.797 -0.613 1.410."
+    },
+    {
+     "test": 2,
+     "why": "The feed-forward answer is added to X and each row normalised: -0.488 1.393 -0.906; -1.414 0.707 0.707."
+    }
+   ],
+   "hints": {
+    "idea": "The same W1, W2 act on every row of X at once: X @ W1 is (n, f).",
+    "approach": "ff = np.maximum(0, X @ W1 + b1) @ W2 + b2; then the row layer norm of X + ff.",
+    "outline": "Read; ff; out = layer_norm(X + ff); print, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, f and X.",
+     "Read W1, b1, W2, b2.",
+     "ff = np.maximum(0, X @ W1 + b1) @ W2 + b2: one row per word.",
+     "out = layer_norm(X + ff).",
+     "Print each row with 3 decimals."
+    ],
+    "why": "This is the block's second half. The feed-forward part never mixes words; only attention does. Time O(n d f)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d, f = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(f)])\nb2 = np.array([float(v) for v in input().split()])\nff = np.maximum(0, X @ W1 + b1) @ W2 + b2\nout = layer_norm(X + ff)\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d, f = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(f)])\nb2 = np.array([float(v) for v in input().split()])\n# feed-forward on every word, add X, layer norm\nout = layer_norm(X)\nfor row in out:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Normalising ff alone and forgetting X.",
+    "why": "The residual adds the input back: layer_norm(X + ff)."
+   }
+  },
+  {
+   "id": "dl-13-4-q9",
+   "display": "13.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "One full block, one head",
+   "prompt": "The first line is n d f. Then n lines: a name and d numbers (X). Then Wq, Wk, Wv and Wo (d lines of d numbers each), then W1 (d lines of f), b1, W2 (f lines of d) and b2.\nRun one transformer block with one head: Q, K, V = X @ Wq, X @ Wk, X @ Wv; weights = row softmax of Q @ K.T / sqrt(d); att = (weights @ V) @ Wo; x1 = layer_norm(X + att); out = layer_norm(x1 + ReLU(x1 @ W1 + b1) @ W2 + b2). Layer norm per row, gamma 1, beta 0, variance + 0.00001. Print one line per word: name and its d numbers, 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 3 3\namma -2 -1 -1\nexam 3 -2 1\nrice -2 2 -1\n1 0 0\n0 1 0\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n1 0 0\n0 1 0\n0 0 1\n0 0 -1\n1 -1 0.5\n0 0 0\n0.5 -1 -1\n0.5 1 0\n0 0 0\n0 1 0\n0 0 0\n",
+     "out": "amma -1.04 1.35 -0.31\nexam 1.14 -1.30 0.16\nrice -0.62 1.41 -0.79"
+    },
+    {
+     "in": "2 3 4\nkite 0 -1 1\nroad 2 3 3\n1 0 -1\n0 0 0\n0.5 -1 0\n0 0 0\n-1 0 0\n0.5 -1 0\n1 0 0\n0 0 0\n-1 0.5 0.5\n1 1 1\n-1 1 1\n0.5 0 1\n0 1 1 -1\n0 1 0.5 -1\n-1 -1 0 0\n-1 -1 0.5 0\n0 -1 0\n0 0 0\n-1 0.5 1\n-1 -1 0.5\n0.5 -0.5 0.5\n",
+     "out": "kite -0.56 -0.84 1.40\nroad -0.94 -0.45 1.39"
+    },
+    {
+     "in": "3 3 4\ntea -1 2 3\nphone 1 -1 -1\nrain 0 1 1\n1 0 1\n0 0.5 -1\n0 1 0\n-1 -1 0.5\n0.5 -1 0\n0.5 0.5 -1\n0.5 0 0\n0 -1 0\n1 0.5 -1\n0.5 0 -1\n0 1 1\n0.5 0 -1\n-1 1 0.5 0.5\n0 -1 1 0.5\n1 0 0 1\n0.5 0.5 -1 -1\n0 1 -1\n0.5 1 1\n0 0 0.5\n1 1 -1\n-0.5 0 0\n",
+     "out": "tea -0.71 1.41 -0.71\nphone 1.11 0.21 -1.32\nrain -0.71 1.41 -0.71"
+    },
+    {
+     "in": "2 3 3\nmoon 2 0 -2\nexam 3 2 3\n-1 -1 0\n0.5 0 0.5\n0.5 0 1\n0.5 0 0\n1 -1 1\n-1 0 0\n0 0 0\n0.5 0 0.5\n0 0 0\n0 0 -1\n1 -1 0\n0 1 0\n0 0 1\n0 1 0.5\n1 0 0\n0.5 0 0\n0 0 1\n-1 0.5 1\n0 0 0\n0 0 0.5\n",
+     "out": "moon 0.47 0.92 -1.39\nexam -0.51 1.40 -0.89"
+    },
+    {
+     "in": "2 4 4\namma 1 -1 -2 -2\nkite -1 2 2 -1\n0 1 0.5 -1\n0.5 1 1 0\n-1 0.5 0 0\n-1 -1 0 0.5\n0.5 0 -1 0\n1 0 0.5 0\n0.5 1 0 0\n0 1 1 -1\n0 0 0.5 -1\n0.5 0 1 0.5\n0 0.5 0 0.5\n0.5 1 0 -1\n0.5 -1 0 -1\n-1 0 0 0\n-1 -1 -1 1\n0.5 0 0.5 0\n0.5 0 0 0.5\n0.5 0 0 -1\n0 -1 0 0\n0.5 0 -1 0.5\n-1 0.5 -1 0\n0 1 0 0\n0 0 0.5 0.5\n-1 0 0 0\n0 0 0 0\n0 0 0 -0.5\n",
+     "out": "amma 1.50 -1.30 0.00 -0.21\nkite -0.55 -0.35 1.71 -0.81"
+    },
+    {
+     "in": "2 4 3\ntea -1 1 3 2\nexam 3 2 -1 0\n0.5 1 0.5 0\n0 -1 0.5 0\n-1 0 0.5 -1\n0 0.5 0 1\n0 -1 0 0\n0 1 0.5 1\n0 1 -1 1\n0.5 0 1 -1\n-1 1 -1 0\n0 0 0 0\n-1 0 0 0.5\n0 -1 0 0\n-1 0 0 1\n0 1 -1 0\n-1 0 0 0\n0.5 0 0.5 1\n1 0 -1\n0 1 0\n1 1 -1\n0 0.5 0.5\n0 0.5 -1\n-1 -1 -1 0.5\n-1 -1 -1 0\n0 1 0.5 0.5\n0 -0.5 0 0\n",
+     "out": "tea 1.21 0.77 -0.97 -1.00\nexam 0.72 -1.56 -0.16 1.01"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Attention with add and norm, then feed-forward with add and norm: amma -1.04 1.35 -0.31; exam 1.14 -1.30 0.16; rice -0.62 1.41 -0.79."
+    },
+    {
+     "test": 1,
+     "why": "Attention with add and norm, then feed-forward with add and norm: kite -0.56 -0.84 1.40; road -0.94 -0.45 1.39."
+    },
+    {
+     "test": 2,
+     "why": "Attention with add and norm, then feed-forward with add and norm: tea -0.71 1.41 -0.71; phone 1.11 0.21 -1.32; rain -0.71 1.41 -0.71."
+    }
+   ],
+   "hints": {
+    "idea": "Two halves: attention with add and norm, then feed-forward with add and norm. The second half takes x1, not X.",
+    "approach": "Write layer_norm once. Attention as in 13.2 with Wq, Wk, Wv, then @ Wo.",
+    "outline": "Read all; Q, K, V; S; W; att; x1 = layer_norm(X + att); out = layer_norm(x1 + ffn(x1)); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, f, the names and X.",
+     "Read Wq, Wk, Wv, Wo, then W1, b1, W2, b2.",
+     "Attention: S = Q @ K.T / np.sqrt(d), row softmax, att = (W @ V) @ Wo.",
+     "x1 = layer_norm(X + att).",
+     "out = layer_norm(x1 + np.maximum(0, x1 @ W1 + b1) @ W2 + b2); print."
+    ],
+    "why": "This is a whole encoder block, the same as nn.TransformerEncoderLayer with one head, no dropout and gamma 1, beta 0. Every output row has mean 0. Time O(n n d + n d d + n d f)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d, f = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nWq, Wk, Wv, Wo = (np.array([[float(v) for v in input().split()] for _ in range(d)]) for _ in range(4))\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(f)])\nb2 = np.array([float(v) for v in input().split()])\nQ, K, V = X @ Wq, X @ Wk, X @ Wv\nS = Q @ K.T / np.sqrt(d)\nS = S - S.max(axis=1, keepdims=True)\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nx1 = layer_norm(X + (W @ V) @ Wo)\nout = layer_norm(x1 + np.maximum(0, x1 @ W1 + b1) @ W2 + b2)\nfor name, row in zip(names, out):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d, f = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nWq, Wk, Wv, Wo = (np.array([[float(v) for v in input().split()] for _ in range(d)]) for _ in range(4))\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(f)])\nb2 = np.array([float(v) for v in input().split()])\n# attention (one head), add and norm, feed-forward, add and norm\nout = layer_norm(X)\nfor name, row in zip(names, out):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Feeding X instead of x1 into the feed-forward half.",
+    "why": "The halves are in a row: the feed-forward part works on x1, the output of the first add and norm."
+   }
+  },
+  {
+   "id": "dl-13-4-q10",
+   "display": "13.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A stack of blocks",
+   "prompt": "The first line is n d h f L: words, model size, heads (d divides by h), feed-forward size and the number of blocks. Then n lines of d numbers (X).\nMake rng = np.random.default_rng(0). For each block, draw in this order: Wq, Wk, Wv, Wo, each rng.normal(0, 0.5, (d, d)); then W1 = rng.normal(0, 0.5, (d, f)); then W2 = rng.normal(0, 0.5, (f, d)). No biases; layer norm gamma 1, beta 0, variance + 0.00001. Each block: multi-head attention (13.3: project, split into h heads, scores / sqrt(d / h), row softmax, join, @ Wo), x1 = layer_norm(X + att), X = layer_norm(x1 + ReLU(x1 @ W1) @ W2). Print the final n rows, 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 4 2 4 1\n-2 2 3 3\n1 -2 -2 0\n",
+     "out": "-1.02 0.49 1.40 -0.87\n-1.06 -0.69 0.22 1.53"
+    },
+    {
+     "in": "3 4 2 8 1\n3 1 3 3\n-1 1 0 -2\n-2 3 -1 1\n",
+     "out": "-0.94 -0.94 1.42 0.46\n0.30 1.41 -1.34 -0.37\n-0.89 1.17 -1.09 0.81"
+    },
+    {
+     "in": "4 4 2 8 3\n1 0 0 1\n-1 3 2 1\n0 0 -2 1\n-1 -1 2 -1\n",
+     "out": "1.59 -0.93 0.12 -0.78\n1.38 0.41 -0.51 -1.29\n-1.19 1.38 -0.67 0.48\n1.39 -1.30 0.38 -0.48"
+    },
+    {
+     "in": "3 4 1 8 2\n2 2 2 -1\n1 -2 1 0\n-2 0 3 3\n",
+     "out": "1.14 0.81 -1.24 -0.71\n1.66 -1.02 -0.23 -0.41\n1.30 -1.51 0.14 0.07"
+    },
+    {
+     "in": "2 4 2 4 2\n0 1 2 3\n-1 2 0 -1\n",
+     "out": "-1.46 1.04 -0.38 0.80\n-0.85 1.68 -0.65 -0.18"
+    },
+    {
+     "in": "2 4 1 8 3\n0 0 -1 -1\n2 -2 -1 -1\n",
+     "out": "0.27 1.52 -0.99 -0.80\n1.07 0.92 -1.06 -0.94"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The rows after the last block: -1.02 0.49 1.40 -0.87; -1.06 -0.69 0.22 1.53."
+    },
+    {
+     "test": 1,
+     "why": "The rows after the last block: -0.94 -0.94 1.42 0.46; 0.30 1.41 -1.34 -0.37; -0.89 1.17 -1.09 0.81."
+    },
+    {
+     "test": 2,
+     "why": "The rows after the last block: 1.59 -0.93 0.12 -0.78; 1.38 0.41 -0.51 -1.29; -1.19 1.38 -0.67 0.48; 1.39 -1.30 0.38 -0.48."
+    }
+   ],
+   "hints": {
+    "idea": "One block's output is the next block's input; each block has its own weights.",
+    "approach": "Draw the six matrices inside the loop over blocks, in the given order, from one rng made once before the loop.",
+    "outline": "rng once; for each block: draw; Q, K, V split; S; W; att; x1; X = layer_norm(x1 + ffn(x1)); print X."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, h, f, L and X.",
+     "rng = np.random.default_rng(0), once.",
+     "Loop L times: draw Wq, Wk, Wv, Wo, W1, W2 in that order.",
+     "Multi-head attention, add and norm, feed-forward, add and norm.",
+     "Set X to the block's output; after the loop print X."
+    ],
+    "why": "Stacking works because each block keeps the shape (n, d). Real models stack 6, 12 or more blocks; here random weights only show the plumbing, they have learned nothing. Time O(L (n n d + n d d + n d f))."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d, h, f, L = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nrng = np.random.default_rng(0)\ndh = d // h\n\n\ndef split(M):\n    return M.reshape(n, h, dh).transpose(1, 0, 2)\n\n\nfor _ in range(L):\n    Wq, Wk, Wv, Wo = (rng.normal(0, 0.5, (d, d)) for _ in range(4))\n    W1 = rng.normal(0, 0.5, (d, f))\n    W2 = rng.normal(0, 0.5, (f, d))\n    Q, K, V = split(X @ Wq), split(X @ Wk), split(X @ Wv)\n    S = Q @ K.transpose(0, 2, 1) / np.sqrt(dh)\n    S = S - S.max(axis=2, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=2, keepdims=True)\n    att = (W @ V).transpose(1, 0, 2).reshape(n, d) @ Wo\n    x1 = layer_norm(X + att)\n    X = layer_norm(x1 + np.maximum(0, x1 @ W1) @ W2)\nfor row in X:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef layer_norm(Z):\n    m = Z.mean(axis=1, keepdims=True)\n    v = Z.var(axis=1, keepdims=True)\n    return (Z - m) / np.sqrt(v + 1e-5)\n\nn, d, h, f, L = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nrng = np.random.default_rng(0)\n# for each of the L blocks: draw Wq, Wk, Wv, Wo, W1, W2 in this order, then run the block\nfor row in layer_norm(X):\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Making a new rng inside the loop.",
+    "why": "Then every block draws the same weights. Make rng once, before the loop, and draw in the stated order."
+   }
+  },
+  {
+   "id": "dl-13-4-q11",
+   "display": "Assignment 13.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Weights of a small review model",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input line is d h f L: model size, heads, feed-forward size and number of blocks.\nA review model: an embedding table (12.2) of V x d numbers, where V is the number of different words in all the reviews (lowercase, commas made spaces, split) plus 2 (padding and unknown, 12.1); then L transformer blocks; then a classifier d x 2 + 2 (positive, negative). Print vocabulary V, embedding, one block, blocks (L blocks), classifier, total and feed-forward share <p> percent (all the blocks' feed-forward weights as a percent of the total, 1 decimal). If d does not divide by h print not possible.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n8,en,\"Value for money, I am happy with this bag\",positive\n"
+   },
+   "tests": [
+    {
+     "in": "64 8 256 2\n",
+     "out": "vocabulary 51\nembedding 3264\none block 49984\nblocks 99968\nclassifier 130\ntotal 103362\nfeed-forward share 64.0 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n8,en,\"Value for money, I am happy with this bag\",positive\n"
+     }
+    },
+    {
+     "in": "512 8 2048 6\n",
+     "out": "vocabulary 35\nembedding 17920\none block 3152384\nblocks 18914304\nclassifier 1026\ntotal 18933250\nfeed-forward share 66.5 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n2,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n3,en,Earphones stopped working after three days,negative\n4,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n5,te,చీర రంగు చాలా బాగుంది,positive\n6,en,Water bottle is strong and keeps water cold,positive\n7,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n"
+     }
+    },
+    {
+     "in": "128 2 512 2\n",
+     "out": "vocabulary 42\nembedding 5376\none block 198272\nblocks 396544\nclassifier 258\ntotal 402178\nfeed-forward share 65.5 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n2,en,\"Screen cracked in one week, waste of money\",negative\n3,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n4,en,\"Strong bag and fast delivery, happy\",positive\n5,en,\"Charger heats up a lot, not safe\",negative\n6,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n7,en,Phone is not good,negative\n"
+     }
+    },
+    {
+     "in": "64 8 256 1\n",
+     "out": "vocabulary 58\nembedding 3712\none block 49984\nblocks 49984\nclassifier 130\ntotal 53826\nfeed-forward share 61.5 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Size was wrong and the return took a month,negative\n2,en,Phone is not good,negative\n3,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n4,en,\"Strong bag and fast delivery, happy\",positive\n5,en,Saree colour is lovely and the cloth is soft,positive\n6,en,\"Battery lasts two days, very good phone\",positive\n7,en,\"Mixer motor is weak, bad product\",negative\n8,te,చీర రంగు చాలా బాగుంది,positive\n9,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n10,en,Bad screen and weak battery,negative\n11,en,Cooker whistle works well and it cooks fast,positive\n12,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n"
+     }
+    },
+    {
+     "in": "64 8 256 2\n",
+     "out": "vocabulary 32\nembedding 2048\none block 49984\nblocks 99968\nclassifier 130\ntotal 102146\nfeed-forward share 64.8 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Delivery was late and the box was damaged,negative\n2,en,\"Good fan, very silent at night\",positive\n3,en,\"Very good quality, battery works well\",positive\n4,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n5,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "32 4 128 2\n",
+     "out": "vocabulary 37\nembedding 1184\none block 12704\nblocks 25408\nclassifier 66\ntotal 26658\nfeed-forward share 62.7 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,చీర రంగు చాలా బాగుంది,positive\n2,en,\"Late delivery and damaged box, very bad\",negative\n3,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n4,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n5,en,\"Lovely colour, very soft\",positive\n6,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n7,en,\"Mixer motor is weak, bad product\",negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The reviews give the vocabulary; the blocks give most of the weights: vocabulary 51; embedding 3264; one block 49984; blocks 99968; classifier 130; total 103362; feed-forward share 64.0 percent."
+    },
+    {
+     "test": 1,
+     "why": "The reviews give the vocabulary; the blocks give most of the weights: vocabulary 35; embedding 17920; one block 3152384; blocks 18914304; classifier 1026; total 18933250; feed-forward share 66.5 percent."
+    },
+    {
+     "test": 2,
+     "why": "The reviews give the vocabulary; the blocks give most of the weights: vocabulary 42; embedding 5376; one block 198272; blocks 396544; classifier 258; total 402178; feed-forward share 65.5 percent."
+    }
+   ],
+   "hints": {
+    "idea": "A block's count does not depend on the data; the embedding table does, through the vocabulary.",
+    "approach": "Build a set of words over every text; V = len(set) + 2. Block = 4(d d + d) + (d f + f + f d + d) + 4 d.",
+    "outline": "Read sizes and the CSV; vocab; counts; print the seven lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, h, f, L and reviews.csv.",
+     "Make the vocabulary: a set of the cleaned words of every review; V = its size + 2.",
+     "embedding = V * d; one block as in 13.4.6; blocks = L * one.",
+     "classifier = d * 2 + 2; total = the sum.",
+     "Print every line; the feed-forward share with 1 decimal."
+    ],
+    "why": "This joins the tokens and embeddings of Chapter 12 with the blocks of this chapter. With small vocabularies almost all the weights sit in the blocks, and most of those in the feed-forward parts. Time O(total words)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd, h, f, L = map(int, input().split())\nreviews = pd.read_csv(\"reviews.csv\")\nvocab = set()\nfor text in reviews[\"text\"]:\n    vocab.update(text.lower().replace(\",\", \" \").split())\nV = len(vocab) + 2\nemb = V * d\nif d % h != 0:\n    print(\"not possible\")\nelse:\n    one = 4 * (d * d + d) + (d * f + f + f * d + d) + 4 * d\n    head = d * 2 + 2\n    total = emb + L * one + head\n    print(\"vocabulary\", V)\n    print(\"embedding\", emb)\n    print(\"one block\", one)\n    print(\"blocks\", L * one)\n    print(\"classifier\", head)\n    print(\"total\", total)\n    ff = L * (d * f + f + f * d + d)\n    print(f\"feed-forward share {100 * ff / total:.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd, h, f, L = map(int, input().split())\nreviews = pd.read_csv(\"reviews.csv\")\n# vocabulary from the texts (plus padding and unknown), then every part's weight count\nprint(\"vocabulary\", 0)\nprint(\"embedding\", 0)\nprint(\"one block\", 0)\nprint(\"blocks\", 0)\nprint(\"classifier\", 0)\nprint(\"total\", 0)\nprint(f\"feed-forward share {0:.1f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Counting the words with repeats (len of all words).",
+    "why": "The vocabulary has each different word once: use a set, then add 2 for padding and unknown."
+   }
+  }
+ ]
+}

@@ -1,0 +1,907 @@
+{
+ "lesson": "dl-13-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Ravi bought phone today, with two heads: in head 0 Ravi's thickest line goes to phone, in head 1 to today; the two answers are joined and mixed."
+  },
+  "example": "In Ravi bought phone today, one head links Ravi with phone (what he bought) and another links Ravi with today (when), in the same layer.",
+  "name": "Multi-head attention",
+  "definition": "Split every word vector into h heads, run scaled attention in each head, join the heads and multiply by an output matrix; 4 x (d x d + d) weights.",
+  "usedIn": "Every transformer: Telugu-English translation, Telugu voice typing, chat assistants on service websites and review sorting on shopping apps."
+ },
+ "questions": [
+  {
+   "id": "dl-13-3-q1",
+   "display": "13.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Split into heads",
+   "prompt": "The first line is n d h: n word vectors of d numbers and h heads (d divides by h). Then n lines of d whole numbers.\nSplit every vector into h heads of dh = d / h numbers: head 0 gets the first dh numbers of every word, head 1 the next dh, and so on. For each head print head <j>, then its n rows (one per word, numbers as whole numbers separated by spaces).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4 4 2\n2 0 0 1\n0 1 1 0\n2 1 0 0\n0 0 1 2\n",
+     "out": "head 0\n2 0\n0 1\n2 1\n0 0\nhead 1\n0 1\n1 0\n0 0\n1 2"
+    },
+    {
+     "in": "3 6 3\n0 2 0 2 3 2\n3 3 -2 3 -2 0\n3 0 0 -1 -2 1\n",
+     "out": "head 0\n0 2\n3 3\n3 0\nhead 1\n0 2\n-2 3\n0 -1\nhead 2\n3 2\n-2 0\n-2 1"
+    },
+    {
+     "in": "2 4 2\n-2 0 -1 -2\n1 0 3 2\n",
+     "out": "head 0\n-2 0\n1 0\nhead 1\n-1 -2\n3 2"
+    },
+    {
+     "in": "2 4 2\n2 -1 2 -2\n3 0 -2 0\n",
+     "out": "head 0\n2 -1\n3 0\nhead 1\n2 -2\n-2 0"
+    },
+    {
+     "in": "2 6 3\n-2 2 1 1 -1 -1\n0 -2 1 1 1 3\n",
+     "out": "head 0\n-2 2\n0 -2\nhead 1\n1 1\n1 1\nhead 2\n-1 -1\n1 3"
+    },
+    {
+     "in": "4 6 3\n2 2 3 -2 2 1\n1 1 2 -1 1 0\n-1 2 1 1 0 1\n1 0 2 -2 -1 2\n",
+     "out": "head 0\n2 2\n1 1\n-1 2\n1 0\nhead 1\n3 -2\n2 -1\n1 1\n2 -2\nhead 2\n2 1\n1 0\n0 1\n-1 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each head takes its dh numbers from every word: head 0; 2 0; 0 1; 2 1; 0 0; head 1; 0 1; 1 0; 0 0; 1 2."
+    },
+    {
+     "test": 1,
+     "why": "Each head takes its dh numbers from every word: head 0; 0 2; 3 3; 3 0; head 1; 0 2; -2 3; 0 -1; head 2; 3 2; -2 0; -2 1."
+    },
+    {
+     "test": 2,
+     "why": "Each head takes its dh numbers from every word: head 0; -2 0; 1 0; head 1; -1 -2; 3 2."
+    }
+   ],
+   "hints": {
+    "idea": "Head j of a word is the slice from j x dh to (j + 1) x dh of its vector.",
+    "approach": "X.reshape(n, h, dh) cuts each row into h pieces; .transpose(1, 0, 2) puts the heads first: (h, n, dh).",
+    "outline": "Read n, d, h and X; heads = X.reshape(n, h, d // h).transpose(1, 0, 2); for each j print head j and its rows with f\"{v:g}\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, h and the n rows into X.",
+     "dh = d // h.",
+     "heads = X.reshape(n, h, dh).transpose(1, 0, 2).",
+     "For each head: print head j, then each row with f\"{v:g}\"."
+    ],
+    "why": "Splitting gives each head its own small piece of every word, so each head can run attention on its own. The reshape then transpose order keeps every word's numbers together. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d, h = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ndh = d // h\nheads = X.reshape(n, h, dh).transpose(1, 0, 2)\nfor j in range(h):\n    print(\"head\", j)\n    for row in heads[j]:\n        print(\" \".join(f\"{v:g}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, h = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# split every row into h pieces of d // h numbers; print each head's rows\nfor j in range(h):\n    print(\"head\", j)\n    for row in X:\n        print(\" \".join(f\"{v:g}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "X.reshape(h, n, dh) directly.",
+    "why": "numpy fills in row order, so head 0 then holds whole words. Reshape to (n, h, dh), then transpose."
+   }
+  },
+  {
+   "id": "dl-13-3-q2",
+   "display": "13.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Head size and scale",
+   "prompt": "Each input line is d h: a model size and a number of heads.\nFor each line print d, h, the head size dh = d / h and the square root of dh with exactly 3 decimals (each head divides its scores by it), like 512 8 64 8.000. If d does not divide evenly by h, print d h not possible.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "512 8\n768 12\n100 3\n",
+     "out": "512 8 64 8.000\n768 12 64 8.000\n100 3 not possible"
+    },
+    {
+     "in": "64 3\n128 1\n384 4\n",
+     "out": "64 3 not possible\n128 1 128 11.314\n384 4 96 9.798"
+    },
+    {
+     "in": "96 4\n512 3\n512 8\n96 2\n",
+     "out": "96 4 24 4.899\n512 3 not possible\n512 8 64 8.000\n96 2 48 6.928"
+    },
+    {
+     "in": "128 12\n128 3\n64 2\n512 12\n128 1\n",
+     "out": "128 12 not possible\n128 3 not possible\n64 2 32 5.657\n512 12 not possible\n128 1 128 11.314"
+    },
+    {
+     "in": "96 3\n1024 12\n384 6\n128 3\n128 16\n",
+     "out": "96 3 32 5.657\n1024 12 not possible\n384 6 64 8.000\n128 3 not possible\n128 16 8 2.828"
+    },
+    {
+     "in": "256 12\n64 8\n512 8\n",
+     "out": "256 12 not possible\n64 8 8 2.828\n512 8 64 8.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "dh = d / h and its square root, or not possible: 512 8 64 8.000; 768 12 64 8.000; 100 3 not possible."
+    },
+    {
+     "test": 1,
+     "why": "dh = d / h and its square root, or not possible: 64 3 not possible; 128 1 128 11.314; 384 4 96 9.798."
+    },
+    {
+     "test": 2,
+     "why": "dh = d / h and its square root, or not possible: 96 4 24 4.899; 512 3 not possible; 512 8 64 8.000; 96 2 48 6.928."
+    }
+   ],
+   "hints": {
+    "idea": "Every head gets the same number of numbers, so d must divide by h.",
+    "approach": "Read lines until EOFError; d % h != 0 means not possible; else dh = d // h and np.sqrt(dh).",
+    "outline": "Loop: read d, h; if d % h: print not possible; else print d, h, dh, f\"{np.sqrt(dh):.3f}\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines until input() raises EOFError.",
+     "Split each into d and h.",
+     "If d % h is not 0, print not possible.",
+     "Else dh = d // h; print d, h, dh and its square root with 3 decimals."
+    ],
+    "why": "Each head's vectors have dh numbers, so each head scales its scores by the square root of dh, not of d. BERT-size models use d = 768 with 12 heads of 64. Time O(1) per line."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if not parts:\n        continue\n    d, h = int(parts[0]), int(parts[1])\n    if d % h != 0:\n        print(d, h, \"not possible\")\n    else:\n        dh = d // h\n        print(d, h, dh, f\"{np.sqrt(dh):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if not parts:\n        continue\n    d, h = int(parts[0]), int(parts[1])\n    # the head size and the number its scores are divided by, or not possible\n    print(d, h, d, f\"{np.sqrt(d):.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the square root of d.",
+    "why": "A head's dot products are over dh numbers, so the scale is np.sqrt(d // h)."
+   }
+  },
+  {
+   "id": "dl-13-3-q3",
+   "display": "13.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Join the heads",
+   "prompt": "The first line is h n dh: h heads, n words, dh numbers per head. Then h blocks of n lines: block j is head j's answer, one row of dh numbers per word.\nJoin the heads side by side: word i's new row is head 0's row i, then head 1's row i, and so on (h x dh numbers). Print the n joined rows, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 4 1\n-0.9\n-0.6\n-2\n2.4\n-0.5\n1.8\n-0.9\n1.2\n0.9\n-0.3\n0.9\n0.9\n",
+     "out": "-0.90 -0.50 0.90\n-0.60 1.80 -0.30\n-2.00 -0.90 0.90\n2.40 1.20 0.90"
+    },
+    {
+     "in": "3 4 2\n0 -0.3\n2.8 0.1\n0 -0.2\n0.9 0.9\n1.9 1.3\n2.1 2.1\n2.5 -1.8\n-0.8 -1.5\n1.5 -0.7\n1.5 1.3\n2.1 2.7\n0.7 -1.3\n",
+     "out": "0.00 -0.30 1.90 1.30 1.50 -0.70\n2.80 0.10 2.10 2.10 1.50 1.30\n0.00 -0.20 2.50 -1.80 2.10 2.70\n0.90 0.90 -0.80 -1.50 0.70 -1.30"
+    },
+    {
+     "in": "3 4 2\n-0.3 0.3\n-1.8 -1.2\n2.6 1.8\n-1.9 -0.4\n2.3 2\n1.4 -0.6\n2.4 -0.4\n0.7 0.6\n0 -1.1\n1 2.7\n2 -0.9\n0.9 -0.6\n",
+     "out": "-0.30 0.30 2.30 2.00 0.00 -1.10\n-1.80 -1.20 1.40 -0.60 1.00 2.70\n2.60 1.80 2.40 -0.40 2.00 -0.90\n-1.90 -0.40 0.70 0.60 0.90 -0.60"
+    },
+    {
+     "in": "3 3 2\n2.7 1.4\n-1.9 -0.7\n-1.9 1.8\n2 1.6\n1.3 0.4\n-0.6 -1.1\n-1.8 0.5\n0.7 -1.8\n2.4 1.5\n",
+     "out": "2.70 1.40 2.00 1.60 -1.80 0.50\n-1.90 -0.70 1.30 0.40 0.70 -1.80\n-1.90 1.80 -0.60 -1.10 2.40 1.50"
+    },
+    {
+     "in": "3 3 2\n1.8 -0.8\n-1.2 -1.7\n1.4 2.7\n-1.9 -0.9\n-0.5 0.6\n-0.7 0.4\n1.2 -1.8\n0.9 0\n-1.9 -1.5\n",
+     "out": "1.80 -0.80 -1.90 -0.90 1.20 -1.80\n-1.20 -1.70 -0.50 0.60 0.90 0.00\n1.40 2.70 -0.70 0.40 -1.90 -1.50"
+    },
+    {
+     "in": "3 3 1\n2.1\n1.9\n1.6\n2.3\n1.8\n-0.9\n-1.1\n1.6\n-1.4\n",
+     "out": "2.10 2.30 -1.10\n1.90 1.80 1.60\n1.60 -0.90 -1.40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each word's head rows side by side: -0.90 -0.50 0.90; -0.60 1.80 -0.30; -2.00 -0.90 0.90; 2.40 1.20 0.90."
+    },
+    {
+     "test": 1,
+     "why": "Each word's head rows side by side: 0.00 -0.30 1.90 1.30 1.50 -0.70; 2.80 0.10 2.10 2.10 1.50 1.30; 0.00 -0.20 2.50 -1.80 2.10 2.70; 0.90 0.90 -0.80 -1.50 0.70 -1.30."
+    },
+    {
+     "test": 2,
+     "why": "Each word's head rows side by side: -0.30 0.30 2.30 2.00 0.00 -1.10; -1.80 -1.20 1.40 -0.60 1.00 2.70; 2.60 1.80 2.40 -0.40 2.00 -0.90; -1.90 -0.40 0.70 0.60 0.90 -0.60."
+    }
+   ],
+   "hints": {
+    "idea": "Joining (concatenating) undoes the split: each word gets back d = h x dh numbers.",
+    "approach": "outs has shape (h, n, dh); outs.transpose(1, 0, 2) is (n, h, dh); .reshape(n, h * dh) joins.",
+    "outline": "Read h, n, dh and the blocks into outs; concat = outs.transpose(1, 0, 2).reshape(n, h * dh); print each row, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h, n and dh.",
+     "Read h blocks of n rows into an array of shape (h, n, dh).",
+     "transpose(1, 0, 2) to (n, h, dh), then reshape to (n, h * dh).",
+     "Print each row with 2 decimals."
+    ],
+    "why": "After attention in every head, each word has h small answers; joining puts them in one row so the next layer sees all of them. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nh, n, dh = map(int, input().split())\nouts = np.array([[[float(v) for v in input().split()] for _ in range(n)] for _ in range(h)])\nconcat = outs.transpose(1, 0, 2).reshape(n, h * dh)\nfor row in concat:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nh, n, dh = map(int, input().split())\nouts = np.array([[[float(v) for v in input().split()] for _ in range(n)] for _ in range(h)])\n# put the heads side by side: one row of h * dh numbers per word\nfor row in outs[0]:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "outs.reshape(n, h * dh) without the transpose.",
+    "why": "That glues head 0's rows together first and mixes up the words. Transpose to (n, h, dh) first."
+   }
+  },
+  {
+   "id": "dl-13-3-q4",
+   "display": "13.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the weights",
+   "prompt": "Each input line is d h bias: a model size, a number of heads and yes or no (whether the matrices have biases).\nMulti-head attention has four d x d matrices: Wq, Wk, Wv and Wo; with biases each also has d bias numbers. Print d h and the number of weights for each line. If d does not divide by h, print d h not possible.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "512 8 yes\n768 12 no\n100 3 yes\n",
+     "out": "512 8 1050624\n768 12 2359296\n100 3 not possible"
+    },
+    {
+     "in": "128 6 yes\n96 16 no\n128 4 yes\n128 1 yes\n",
+     "out": "128 6 not possible\n96 16 36864\n128 4 66048\n128 1 66048"
+    },
+    {
+     "in": "512 16 no\n64 16 no\n1024 12 yes\n96 12 no\n",
+     "out": "512 16 1048576\n64 16 16384\n1024 12 not possible\n96 12 36864"
+    },
+    {
+     "in": "100 2 yes\n64 2 yes\n1024 12 yes\n256 4 yes\n100 2 no\n",
+     "out": "100 2 40400\n64 2 16640\n1024 12 not possible\n256 4 263168\n100 2 40000"
+    },
+    {
+     "in": "64 16 no\n256 3 no\n64 12 yes\n",
+     "out": "64 16 16384\n256 3 not possible\n64 12 not possible"
+    },
+    {
+     "in": "768 3 yes\n64 4 no\n384 2 yes\n",
+     "out": "768 3 2362368\n64 4 16384\n384 2 591360"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "4 x d x d, plus 4 x d with biases; h never changes it: 512 8 1050624; 768 12 2359296; 100 3 not possible."
+    },
+    {
+     "test": 1,
+     "why": "4 x d x d, plus 4 x d with biases; h never changes it: 128 6 not possible; 96 16 36864; 128 4 66048; 128 1 66048."
+    },
+    {
+     "test": 2,
+     "why": "4 x d x d, plus 4 x d with biases; h never changes it: 512 16 1048576; 64 16 16384; 1024 12 not possible; 96 12 36864."
+    }
+   ],
+   "hints": {
+    "idea": "The heads share the four matrices cut into pieces, so h does not change the count.",
+    "approach": "4 x d x d, plus 4 x d when bias is yes. Check d % h first.",
+    "outline": "Loop over lines: if d % h: not possible; count = 4 * d * d (+ 4 * d); print d, h, count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines until EOFError.",
+     "Split into d, h and bias.",
+     "If d % h is not 0, print not possible.",
+     "count = 4 * d * d, plus 4 * d if bias is yes; print d, h, count."
+    ],
+    "why": "Counting weights shows where the size of a model comes from. For d = 512 with biases the count is 1,050,624 for any number of heads, the attention part of the 13.4 block. Time O(1) per line."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if not parts:\n        continue\n    d, h, bias = int(parts[0]), int(parts[1]), parts[2]\n    if d % h != 0:\n        print(d, h, \"not possible\")\n        continue\n    count = 4 * d * d\n    if bias == \"yes\":\n        count += 4 * d\n    print(d, h, count)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if not parts:\n        continue\n    d, h, bias = int(parts[0]), int(parts[1]), parts[2]\n    # Wq, Wk, Wv, Wo (and their biases when bias is yes)\n    print(d, h, d * d)\n"
+   },
+   "mistake": {
+    "text": "Multiplying by h.",
+    "why": "8 heads of 64 numbers use the same 512 x 512 matrices, so the count does not grow with h."
+   }
+  },
+  {
+   "id": "dl-13-3-q5",
+   "display": "13.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Attention in each head",
+   "prompt": "The first line is n d h: n words, d numbers each, h heads (d divides by h). Then n lines, each a name and its d numbers.\nSplit X into h heads of dh = d / h numbers. In each head run self-attention with Q = K = V = the head's piece: scores divided by sqrt(dh), softmax on each row. Print one line per head: head <j> and the first word's weights in that head, each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 4 2\nRavi 2 0 0 1\nbought 0 1 1 0\nphone 2 1 0 0\ntoday 0 0 1 2\n",
+     "out": "head 0 0.472 0.028 0.472 0.028\nhead 1 0.249 0.123 0.123 0.505"
+    },
+    {
+     "in": "4 6 2\ntea 3 -1 0 3 2 2\nkite 1 -2 0 3 1 -1\nphone -2 -2 0 3 2 1\nbus 1 2 3 -1 3 3\n",
+     "out": "head 0 0.942 0.053 0.000 0.005\nhead 1 0.749 0.007 0.236 0.007"
+    },
+    {
+     "in": "3 4 2\nkite 3 -2 1 -2\ntea -2 1 1 2\nexam -2 -2 0 3\n",
+     "out": "head 0 1.000 0.000 0.000\nhead 1 0.996 0.003 0.000"
+    },
+    {
+     "in": "3 4 2\namma -2 -2 0 3\nbus -2 -2 0 -1\nexam 2 3 2 -1\n",
+     "out": "head 0 0.500 0.500 0.000\nhead 1 1.000 0.000 0.000"
+    },
+    {
+     "in": "5 9 3\nphone 2 1 0 -2 1 -1 2 -2 2\nrice -1 3 -2 1 1 1 0 -1 -2\nkite 2 2 2 2 3 -1 -2 1 -2\ntea 2 2 1 -1 0 -2 -1 2 -1\nrain -1 -1 -1 -2 2 -1 3 0 2\n",
+     "out": "head 0 0.214 0.021 0.381 0.381 0.002\nhead 1 0.319 0.003 0.010 0.100 0.568\nhead 2 0.760 0.000 0.000 0.000 0.240"
+    },
+    {
+     "in": "3 9 3\nrice 2 3 -2 1 0 -2 3 -1 -2\nkite 3 2 -2 -2 -1 -2 -1 2 -2\ntea 3 -2 2 0 3 0 3 -1 -1\n",
+     "out": "head 0 0.640 0.360 0.000\nhead 1 0.811 0.144 0.045\nhead 2 0.760 0.000 0.240"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The lesson's sentence: in head 0 Ravi looks at itself and phone, in head 1 mostly at today: head 0 0.472 0.028 0.472 0.028; head 1 0.249 0.123 0.123 0.505."
+    },
+    {
+     "test": 1,
+     "why": "Each head's first-word weights, from its own piece of the vectors: head 0 0.942 0.053 0.000 0.005; head 1 0.749 0.007 0.236 0.007."
+    },
+    {
+     "test": 2,
+     "why": "Each head's first-word weights, from its own piece of the vectors: head 0 1.000 0.000 0.000; head 1 0.996 0.003 0.000."
+    }
+   ],
+   "hints": {
+    "idea": "Each head has its own (n, n) weights table from its own piece of the vectors.",
+    "approach": "heads = X.reshape(n, h, dh).transpose(1, 0, 2); for each head Z: S = Z @ Z.T / np.sqrt(dh), row softmax; print row 0.",
+    "outline": "Split; for j: S, W = row softmax; print head j and W[0], :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, h, the names and X.",
+     "Split into heads of dh numbers.",
+     "In each head: S = Z @ Z.T / np.sqrt(dh), subtract the row max, row softmax.",
+     "Print head j and the first row of W."
+    ],
+    "why": "The same word can look at different words in different heads because each head sees different numbers. With the lesson's sentence Ravi looks at phone in head 0 and at today in head 1. Time O(h n n dh)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef attend(Z):\n    S = Z @ Z.T / np.sqrt(Z.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ Z\n\nn, d, h = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\ndh = d // h\nheads = X.reshape(n, h, dh).transpose(1, 0, 2)\nfor j in range(h):\n    W, _ = attend(heads[j])\n    print(f\"head {j}\", \" \".join(f\"{w:.3f}\" for w in W[0]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, h = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n# split into heads; in each head, the first word's attention weights\nfor j in range(h):\n    print(f\"head {j}\", \" \".join(f\"{1 / n:.3f}\" for _ in range(n)))\n"
+   },
+   "mistake": {
+    "text": "Dividing by np.sqrt(d).",
+    "why": "A head's vectors have dh numbers; use np.sqrt(dh)."
+   }
+  },
+  {
+   "id": "dl-13-3-q6",
+   "display": "13.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Join and the output matrix",
+   "prompt": "The first line is h n dh. Then h blocks of n lines (head j's answer, dh numbers per word). Then d = h x dh lines of d numbers: the output matrix Wo.\nJoin the heads side by side into an (n, d) array and multiply it by Wo. Print the n rows of the result, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 2 1\n-0.7\n-1.3\n-1.6\n-1.3\n1 0\n0 1\n",
+     "out": "-0.70 -1.60\n-1.30 -1.30"
+    },
+    {
+     "in": "2 3 2\n2.5 -0.3\n0.5 -0.7\n-0.1 2.2\n-1.4 -0.7\n-1.3 2\n0.1 1.7\n2 -1 -1 0\n-1 1 2 -1\n-1 0 2 1\n0 -1 1 -1\n",
+     "out": "6.70 -2.10 -6.60 -0.40\n3.00 -3.20 -2.50 -2.60\n-2.50 0.60 6.40 -3.80"
+    },
+    {
+     "in": "3 2 2\n0 -0.1\n2.6 -0.7\n2.7 2.7\n1.2 0.3\n0.4 -0.8\n0 -1\n0 1 -1 1 1 2\n2 1 1 -1 0 1\n0 0 0 -1 0 2\n-1 0 2 -1 1 -1\n1 2 0 0 0 -1\n2 1 0 0 -1 -1\n",
+     "out": "-4.10 -0.10 5.30 -5.30 3.50 3.00\n-3.70 0.90 -2.70 1.80 3.90 7.60"
+    },
+    {
+     "in": "2 3 1\n-0.1\n1.4\n2.1\n-1.8\n-0.4\n-0.4\n0 1\n-1 0\n",
+     "out": "1.80 -0.10\n0.40 1.40\n0.40 2.10"
+    },
+    {
+     "in": "2 3 2\n1.3 -0.9\n1.3 2.1\n-1.6 0.9\n0.4 2.3\n2.9 0.9\n2.4 -1.9\n1 1 -1 2\n-1 2 2 -1\n0 0 0 2\n1 -1 0 0\n",
+     "out": "4.50 -2.80 -3.10 4.30\n0.10 4.60 2.90 6.30\n-4.40 2.10 3.40 0.70"
+    },
+    {
+     "in": "3 2 2\n-0.1 2.9\n0.5 2.9\n-0.9 -1.7\n1.5 0.3\n1.2 1.3\n1.3 0.2\n2 2 -1 1 -1 2\n1 0 2 -1 0 -1\n2 2 1 0 0 -1\n2 -1 0 1 2 2\n-1 -1 2 0 2 1\n-1 -1 1 0 -1 1\n",
+     "out": "-5.00 -2.80 8.70 -4.70 -2.20 -3.10\n6.00 2.20 9.60 -2.10 2.50 -1.30"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Join the heads, then multiply by Wo: -0.70 -1.60; -1.30 -1.30."
+    },
+    {
+     "test": 1,
+     "why": "Join the heads, then multiply by Wo: 6.70 -2.10 -6.60 -0.40; 3.00 -3.20 -2.50 -2.60; -2.50 0.60 6.40 -3.80."
+    },
+    {
+     "test": 2,
+     "why": "Join the heads, then multiply by Wo: -4.10 -0.10 5.30 -5.30 3.50 3.00; -3.70 0.90 -2.70 1.80 3.90 7.60."
+    }
+   ],
+   "hints": {
+    "idea": "Joining gives each word d numbers; Wo mixes the heads' numbers together.",
+    "approach": "concat = outs.transpose(1, 0, 2).reshape(n, d); final = concat @ Wo.",
+    "outline": "Read h, n, dh, the blocks and Wo; concat; final = concat @ Wo; print rows, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h, n, dh; d = h * dh.",
+     "Read the h blocks into outs, then d lines into Wo.",
+     "concat = outs.transpose(1, 0, 2).reshape(n, d).",
+     "final = concat @ Wo; print each row with 2 decimals."
+    ],
+    "why": "Without Wo the heads would stay in separate columns; with it every output number can use what every head found. Time O(n d d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nh, n, dh = map(int, input().split())\nd = h * dh\nouts = np.array([[[float(v) for v in input().split()] for _ in range(n)] for _ in range(h)])\nWo = np.array([[float(v) for v in input().split()] for _ in range(d)])\nconcat = outs.transpose(1, 0, 2).reshape(n, d)\nfinal = concat @ Wo\nfor row in final:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nh, n, dh = map(int, input().split())\nd = h * dh\nouts = np.array([[[float(v) for v in input().split()] for _ in range(n)] for _ in range(h)])\nWo = np.array([[float(v) for v in input().split()] for _ in range(d)])\n# join the heads into (n, d), then multiply by Wo\nfor row in outs[0]:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Wo @ concat.",
+    "why": "concat is (n, d) and Wo (d, d): the words are rows, so it is concat @ Wo."
+   }
+  },
+  {
+   "id": "dl-13-3-q7",
+   "display": "13.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Multi-head attention without projections",
+   "prompt": "The first line is n d h: n words, d numbers each, h heads (d divides by h). Then n lines, each a name and its d numbers. Then d lines of d numbers: the output matrix Wo.\nSplit X into h heads, run self-attention in each head (Q = K = V = the head's piece, scores divided by sqrt(dh), row softmax, weights @ piece), join the heads and multiply by Wo. Print one line per word: its name and its d numbers, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 4 2\nbus 0 1 -1 -1\ntea 2 1 -1 0\nrain -1 1 2 -1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n",
+     "out": "bus 0.33 1.00 -0.78 -0.69\ntea 1.85 1.00 -0.83 -0.53\nrain -0.47 1.00 1.94 -0.99"
+    },
+    {
+     "in": "4 4 2\nphone 1 0 0 2\nrain 1 2 1 1\namma 2 0 2 -1\nroad -1 2 1 0\n1 1 1 0\n-1 1 1 0\n1 1 0 1\n0 -1 -1 1\n",
+     "out": "phone 1.03 0.50 0.25 1.94\nrain -0.18 2.48 1.65 1.67\namma 3.14 4.61 2.77 1.06\nroad -1.20 2.74 1.40 1.33"
+    },
+    {
+     "in": "3 6 3\namma 2 -1 0 -1 2 2\nmoon 2 2 1 1 0 -1\nrice 1 0 -1 -1 2 -1\n-1 -1 1 0 -1 1\n1 1 1 0 0 1\n1 1 -1 0 1 -1\n-1 0 -1 0 -1 1\n-1 -1 1 0 1 1\n0 1 1 0 1 1\n",
+     "out": "amma -4.07 -2.90 6.36 0.00 2.50 4.80\nmoon -1.01 -1.14 2.65 0.00 -1.66 4.04\nrice -2.98 -4.60 4.94 0.00 -0.28 3.09"
+    },
+    {
+     "in": "3 6 3\nphone 0 -1 1 -1 1 0\nrain -1 2 1 -1 -1 1\nrice -1 0 2 1 1 0\n-1 -1 -1 1 0 -1\n-1 0 0 0 1 -1\n1 1 -1 -1 -1 -1\n-1 1 -1 -1 1 0\n1 1 1 -1 -1 1\n-1 0 0 0 -1 -1\n",
+     "out": "phone 3.33 1.76 0.57 -1.76 -3.17 0.33\nrain -0.49 0.97 -0.21 -0.97 -0.13 -3.49\nrice 1.98 4.27 -1.10 -4.27 -1.39 -1.02"
+    },
+    {
+     "in": "4 6 3\nmoon 0 -1 0 2 1 1\namma -1 -1 0 1 2 0\nphone 2 2 2 2 1 2\nrice -1 1 1 0 2 -1\n-1 -1 -1 -1 1 -1\n0 1 0 0 0 -1\n0 0 0 -1 1 -1\n1 1 0 0 0 0\n0 0 0 1 0 1\n0 0 -1 1 -1 -1\n",
+     "out": "moon 2.27 1.63 -0.58 1.87 -0.54 0.49\namma 2.34 1.64 0.80 1.57 0.23 2.48\nphone -0.03 1.97 -3.58 -1.14 2.25 -6.32\nrice 1.85 2.55 1.03 0.60 1.35 1.01"
+    },
+    {
+     "in": "3 6 3\nmoon 1 2 -1 1 0 2\nkite 0 0 1 0 2 1\namma 2 -1 2 -1 1 0\n1 -1 -1 -1 0 1\n1 1 0 -1 0 -1\n1 -1 1 0 1 0\n0 -1 -1 0 1 0\n1 0 1 0 -1 0\n0 0 -1 1 0 1\n",
+     "out": "moon 2.57 0.73 -3.86 -1.14 -0.29 0.86\nkite 4.51 -1.59 1.73 -0.33 -0.78 1.67\namma 4.35 -3.80 1.43 -0.17 -0.44 3.66"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Wo is the identity here, so the answer is the joined heads: bus 0.33 1.00 -0.78 -0.69; tea 1.85 1.00 -0.83 -0.53; rain -0.47 1.00 1.94 -0.99."
+    },
+    {
+     "test": 1,
+     "why": "Attention in each head, join, multiply by Wo: phone 1.03 0.50 0.25 1.94; rain -0.18 2.48 1.65 1.67; amma 3.14 4.61 2.77 1.06; road -1.20 2.74 1.40 1.33."
+    },
+    {
+     "test": 2,
+     "why": "Attention in each head, join, multiply by Wo: amma -4.07 -2.90 6.36 0.00 2.50 4.80; moon -1.01 -1.14 2.65 0.00 -1.66 4.04; rice -2.98 -4.60 4.94 0.00 -0.28 3.09."
+    }
+   ],
+   "hints": {
+    "idea": "Split, attend in each head, join, Wo: the recipe without Wq, Wk, Wv.",
+    "approach": "outs = np.array([attention output of each head]) has shape (h, n, dh); join with transpose(1, 0, 2).reshape(n, d).",
+    "outline": "Read; split; outs; final = joined @ Wo; print name and row, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, h, the names, X and Wo.",
+     "Split X into heads.",
+     "In each head: weights by scaled row softmax, answer = W @ Z.",
+     "Join the answers to (n, d); multiply by Wo.",
+     "Print each name and row."
+    ],
+    "why": "This is multi-head attention with identity Wq, Wk and Wv: each head mixes its own piece of the words by its own weights. Time O(h n n dh + n d d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef attend(Z):\n    S = Z @ Z.T / np.sqrt(Z.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ Z\n\nn, d, h = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nWo = np.array([[float(v) for v in input().split()] for _ in range(d)])\ndh = d // h\nheads = X.reshape(n, h, dh).transpose(1, 0, 2)\nouts = np.array([attend(Z)[1] for Z in heads])\nfinal = outs.transpose(1, 0, 2).reshape(n, d) @ Wo\nfor name, row in zip(names, final):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, h = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nWo = np.array([[float(v) for v in input().split()] for _ in range(d)])\n# split into heads, attention in each, join, multiply by Wo\nfinal = X @ Wo\nfor name, row in zip(names, final):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Running one attention on the whole of X.",
+    "why": "That is one head. Split first, so each head gets its own weights table."
+   }
+  },
+  {
+   "id": "dl-13-3-q8",
+   "display": "13.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "What each head looks at",
+   "prompt": "The first line is n d h: n words, d numbers each, h heads (d divides by h). Then n lines, each a name and its d numbers.\nSplit X into h heads and run self-attention in each head (Q = K = V = the head's piece, scores divided by sqrt(dh), row softmax). For each head print head <j>: then, for every word in order, the name of the word it gives its biggest weight, separated by spaces. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3 4 2\ntea 2 -1 1 -2\namma 3 2 3 1\nroad -1 0 3 -2\n",
+     "out": "head 0: tea amma road\nhead 1: road amma road"
+    },
+    {
+     "in": "4 6 2\ntea -1 -1 2 0 -1 -1\nroad 3 3 3 0 -2 2\namma -1 2 -2 0 3 -2\nrain 2 3 2 3 1 1\n",
+     "out": "head 0: tea road amma road\nhead 1: tea road amma rain"
+    },
+    {
+     "in": "3 9 3\nmoon -1 0 -2 0 -2 -1 3 -1 -2\nrain 2 -2 1 2 0 -2 3 3 -1\ntea 2 1 0 -2 3 3 2 2 -1\n",
+     "out": "head 0: moon rain tea\nhead 1: moon rain tea\nhead 2: moon rain rain"
+    },
+    {
+     "in": "3 4 2\nbus -2 3 3 3\nrain 2 0 2 -1\ntea -1 3 2 3\n",
+     "out": "head 0: bus rain bus\nhead 1: bus rain bus"
+    },
+    {
+     "in": "4 6 2\nrain 2 -1 1 -2 -1 2\ntea 1 2 -1 1 -1 2\namma 3 0 -2 0 0 2\nphone 1 2 3 1 0 3\n",
+     "out": "head 0: rain tea amma phone\nhead 1: rain phone phone phone"
+    },
+    {
+     "in": "4 9 3\nmoon 3 3 -1 1 2 1 -1 -1 3\nbus -2 -1 3 -1 1 -2 0 0 -2\nrice -1 2 3 -2 2 2 3 3 2\nphone 3 0 3 -2 0 -1 1 3 0\n",
+     "out": "head 0: moon bus rice phone\nhead 1: moon bus rice phone\nhead 2: moon bus rice rice"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The word with each word's biggest weight, per head: head 0: tea amma road; head 1: road amma road."
+    },
+    {
+     "test": 1,
+     "why": "The word with each word's biggest weight, per head: head 0: tea road amma road; head 1: tea road amma rain."
+    },
+    {
+     "test": 2,
+     "why": "The word with each word's biggest weight, per head: head 0: moon rain tea; head 1: moon rain tea; head 2: moon rain rain."
+    }
+   ],
+   "hints": {
+    "idea": "Row i of a head's weights table belongs to word i; its biggest entry is the word it looks at most in that head.",
+    "approach": "For each head: W = row softmax; W.argmax(axis=1) gives one position per word.",
+    "outline": "Split; for j: W; print head j: and names[k] for each k in W.argmax(axis=1)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, h, the names and X.",
+     "Split into heads.",
+     "In each head work out the weights table W.",
+     "For each row take np.argmax; print the names after head j:."
+    ],
+    "why": "Looking at the heads' favourite words is how people study what a transformer learned: one head may follow the next word, another the subject. Time O(h n n dh)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef attend(Z):\n    S = Z @ Z.T / np.sqrt(Z.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ Z\n\nn, d, h = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\ndh = d // h\nheads = X.reshape(n, h, dh).transpose(1, 0, 2)\nfor j in range(h):\n    W, _ = attend(heads[j])\n    print(f\"head {j}:\", \" \".join(names[int(np.argmax(r))] for r in W))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, h = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\n# for each head, the word each word gives its biggest weight\nfor j in range(h):\n    print(f\"head {j}:\", \" \".join(names))\n"
+   },
+   "mistake": {
+    "text": "Taking np.argmax over the whole table.",
+    "why": "Each word has its own row: use W.argmax(axis=1)."
+   }
+  },
+  {
+   "id": "dl-13-3-q9",
+   "display": "13.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Full multi-head attention",
+   "prompt": "The first line is n d h: n words, d numbers each, h heads (d divides by h). Then n lines, each a name and its d numbers. Then four d x d matrices, Wq, Wk, Wv and Wo, each as d lines of d numbers (no biases).\nMake Q = X @ Wq, K = X @ Wk, V = X @ Wv. Split each into h heads of dh numbers. In each head: scores Q @ K.T / sqrt(dh), row softmax, weights @ V. Join the heads and multiply by Wo. Print one line per word: its name and its d numbers, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4 4 2\nroad 0 0 1 0\nrain 2 -1 -1 0\nkite -1 -1 0 -1\namma 2 1 0 2\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n1 0 0 0\n0 1 0 0\n0 0 1 0\n0 0 0 1\n",
+     "out": "road 0.75 -0.25 0.34 0.22\nrain 1.92 -0.60 -0.34 0.22\nkite -0.50 -0.78 0.00 -0.36\namma 1.95 0.59 0.00 1.75"
+    },
+    {
+     "in": "4 4 2\ntea 1 1 1 0\nphone -1 1 0 1\nrice 1 1 2 -1\nrain -1 2 1 2\n-1 0 0 1\n0.5 1 0.5 0\n-1 -1 0 0.5\n1 0 0.5 0\n1 0 0 0\n0 -1 1 0.5\n1 -1 1 1\n1 -1 0.5 1\n0 0 0.5 0.5\n-1 0 0 0.5\n0 -1 -1 0.5\n0 0 1 -1\n1 0.5 0 -1\n-1 1 0 0\n0.5 0.5 -1 0.5\n0 1 0.5 0.5\n",
+     "out": "tea -0.56 -1.49 -0.74 0.88\nphone -0.04 -1.28 1.45 1.19\nrice -0.78 -1.23 -0.81 0.84\nrain 0.32 -2.07 0.18 0.97"
+    },
+    {
+     "in": "3 6 3\nkite -1 0 0 1 0 2\namma -1 2 2 1 0 1\nrain 2 0 2 -1 0 0\n0 0 1 0 0 0\n0 0 1 -1 0 1\n0 0 0 0 1 0\n-1 0 0.5 0 0.5 -1\n0 0.5 -1 0.5 -1 0.5\n-1 0 0 0 0 0\n0 0.5 0.5 1 1 1\n-1 1 -1 0 0 0.5\n0 0 0 0 0 0\n0.5 -1 0 0.5 0 1\n1 0 1 0 0 0\n-1 0 0.5 0 -1 0.5\n0.5 0 0 -1 -1 0.5\n-1 1 0.5 0 0 1\n0 1 -1 0 0.5 0.5\n0.5 0 0 0 -1 1\n0 0 -1 0 0 0\n0 1 1 1 0.5 0\n1 0.5 0.5 0 -1 0\n0.5 -1 0.5 0 0 0.5\n-1 -1 -1 0.5 1 0\n-1 0 -1 0 0.5 0.5\n0.5 -1 1 0 0 0.5\n0 0 0.5 0 -1 0.5\n",
+     "out": "kite -0.80 -5.92 0.87 0.04 1.30 3.83\namma -3.41 -6.60 -2.15 0.77 3.30 3.91\nrain 1.83 -1.95 2.37 -0.25 -1.61 1.70"
+    },
+    {
+     "in": "4 4 2\nexam 0 -1 2 2\nroad 2 1 -1 -1\ntea -1 2 0 1\nphone 0 0 2 -1\n0.5 0 1 0.5\n0 0 0 -1\n0.5 0 1 1\n1 0 0 0\n0.5 0 0.5 1\n0 0 0.5 0\n0 0.5 -1 0.5\n1 0.5 1 -1\n0 1 1 0.5\n1 0 0 0\n-1 -1 -1 0\n0.5 1 0 1\n0 0.5 1 1\n0.5 0.5 0 0\n0.5 -1 0.5 1\n1 0.5 1 -1\n",
+     "out": "exam 1.51 -3.87 -0.28 1.22\nroad -0.15 0.85 -0.10 -1.85\ntea 0.37 1.82 0.11 -2.78\nphone 1.37 -3.17 1.37 2.86"
+    },
+    {
+     "in": "4 4 2\ntea 2 0 2 0\nphone 2 2 1 0\nroad 1 -1 1 -1\nkite -1 2 2 1\n-1 1 0 0\n-1 -1 0 -1\n1 1 1 0\n0 0.5 -1 0.5\n1 0.5 0.5 0\n0 0 0 0\n0.5 0 0 -1\n-1 0 -1 0\n0 1 0.5 0.5\n1 0 0 -1\n0 0 0 -1\n-1 0 0 1\n0 1 -1 0.5\n0 0.5 0 0\n1 0 0.5 1\n0 1 1 -1\n",
+     "out": "tea 0.74 0.81 -1.54 2.20\nphone 0.76 -0.78 -1.90 2.54\nroad 0.72 0.62 -1.35 2.08\nkite 0.75 0.09 -1.46 2.30"
+    },
+    {
+     "in": "3 4 2\nroad 0 2 0 2\nmoon -1 0 0 0\nphone 1 0 0 1\n1 -1 0 0\n0 -1 0.5 0\n-1 0 0 0.5\n0.5 1 1 0\n1 0 0.5 1\n0.5 -1 1 1\n0 0.5 0.5 1\n-1 0 1 0.5\n0 0.5 1 -1\n0.5 0 1 0\n0.5 0 0 -1\n0 0 1 0.5\n0 0 0 0\n1 -1 1 -1\n0 0 -1 0\n-1 0.5 1 0\n",
+     "out": "road -0.86 0.37 -2.87 -0.13\nmoon -0.65 0.40 -1.31 0.15\nphone -0.60 0.20 -2.57 -0.19"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Project, split, attend per head, join and Wo: road 0.75 -0.25 0.34 0.22; rain 1.92 -0.60 -0.34 0.22; kite -0.50 -0.78 0.00 -0.36; amma 1.95 0.59 0.00 1.75."
+    },
+    {
+     "test": 1,
+     "why": "Project, split, attend per head, join and Wo: tea -0.56 -1.49 -0.74 0.88; phone -0.04 -1.28 1.45 1.19; rice -0.78 -1.23 -0.81 0.84; rain 0.32 -2.07 0.18 0.97."
+    },
+    {
+     "test": 2,
+     "why": "Project, split, attend per head, join and Wo: kite -0.80 -5.92 0.87 0.04 1.30 3.83; amma -3.41 -6.60 -2.15 0.77 3.30 3.91; rain 1.83 -1.95 2.37 -0.25 -1.61 1.70."
+    }
+   ],
+   "hints": {
+    "idea": "Project first, then split: the heads cut Q, K and V, not X.",
+    "approach": "split(M) = M.reshape(n, h, dh).transpose(1, 0, 2). With (h, n, dh) arrays, Q @ K.transpose(0, 2, 1) gives every head's (n, n) scores at once.",
+    "outline": "Read; Q, K, V split; S = Q @ K.transpose(0, 2, 1) / np.sqrt(dh); softmax over axis 2; (W @ V).transpose(1, 0, 2).reshape(n, d) @ Wo; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, h, the names, X and the four matrices.",
+     "Q, K, V = X @ Wq, X @ Wk, X @ Wv; split each into heads.",
+     "S = Q @ K.transpose(0, 2, 1) / np.sqrt(dh): shape (h, n, n).",
+     "Softmax over the last axis (subtract its max, keepdims=True).",
+     "Join W @ V back to (n, d), multiply by Wo, print."
+    ],
+    "why": "This is what nn.MultiheadAttention computes (without biases): the whole layer in a few array operations. With all four matrices the identity it is the split-and-join of 13.3.7 with Wo = I. Time O(n d d + h n n dh)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d, h = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nWq, Wk, Wv, Wo = (np.array([[float(v) for v in input().split()] for _ in range(d)]) for _ in range(4))\ndh = d // h\n\n\ndef split(M):\n    return M.reshape(n, h, dh).transpose(1, 0, 2)\n\n\nQ, K, V = split(X @ Wq), split(X @ Wk), split(X @ Wv)\nS = Q @ K.transpose(0, 2, 1) / np.sqrt(dh)\nS = S - S.max(axis=2, keepdims=True)\nW = np.exp(S) / np.exp(S).sum(axis=2, keepdims=True)\nout = (W @ V).transpose(1, 0, 2).reshape(n, d) @ Wo\nfor name, row in zip(names, out):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, h = map(int, input().split())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nX = np.array(rows)\nWq, Wk, Wv, Wo = (np.array([[float(v) for v in input().split()] for _ in range(d)]) for _ in range(4))\n# Q, K, V; split into heads; scaled attention per head; join; @ Wo\nout = X @ Wv @ Wo\nfor name, row in zip(names, out):\n    print(name, \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Splitting X into heads and then multiplying each head by Wq.",
+    "why": "Wq is (d, d) and mixes all d numbers; project the whole X first, then split."
+   }
+  },
+  {
+   "id": "dl-13-3-q10",
+   "display": "13.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Heads inside a review",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input's first line is h, the second d (d divides by h); then one line per word of a table: the word and its d numbers.\nTake the first review: lowercase, replace commas with spaces, split, keep the table words in order. Split their vectors into h heads and run self-attention in each head (scores divided by sqrt(dh), row softmax). For each head print head <j>, then one line per kept word: <word> looks at <word> <weight>, the word with its biggest weight in that head (3 decimals). The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,Phone is not good,negative\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n4,en,Saree colour is lovely and the cloth is soft,positive\n5,en,\"Charger heats up a lot, not safe\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "2\n4\ncolour 0.5 0.5 1 0\ngood 2 -0.5 1.5 -0.5\nlovely 2 0.5 0.5 0\nnot -1 2.5 0.5 -0.5\nphone 0 0.5 2 -1\nsafe 1 0.5 1 -1.5\nsoft 1.5 1 1 -0.5\nఆలస్యం -1.5 1.5 0.5 -1\nపాడైంది -2.5 0.5 1.5 -0.5\nబాగుంది 1.5 0.5 0.5 -1\n",
+     "out": "head 0\nphone looks at not 0.544\nnot looks at not 0.985\ngood looks at good 0.956\nhead 1\nphone looks at phone 0.699\nnot looks at phone 0.456\ngood looks at phone 0.601",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Phone is not good,negative\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n4,en,Saree colour is lovely and the cloth is soft,positive\n5,en,\"Charger heats up a lot, not safe\",negative\n"
+     }
+    },
+    {
+     "in": "2\n4\nbad -2 1 0 0\nbattery -0.5 0.5 2 1\ncolour 0.5 1 0.5 0\ngood 1.5 -0.5 0.5 -1.5\nlovely 1.5 1 0 0.5\nnot -1.5 1.5 0 0\nphone -0.5 1 1.5 -1\nsafe 0.5 0 1 -1.5\nscreen -0.5 1 2 -1\nsilent 1.5 0 1 0.5\nsoft 1 1.5 1 -1.5\nvery 1 0.5 0.5 0\nweak -1.5 0.5 1 0.5\n",
+     "out": "head 0\ncolour looks at soft 0.412\nlovely looks at lovely 0.458\nsoft looks at soft 0.444\nhead 1\ncolour looks at soft 0.394\nlovely looks at lovely 0.429\nsoft looks at soft 0.832",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Saree colour is lovely and the cloth is soft,positive\n2,en,\"Good fan, very silent at night\",positive\n3,en,Bad screen and weak battery,negative\n4,en,\"Charger heats up a lot, not safe\",negative\n5,en,Phone is not good,negative\n"
+     }
+    },
+    {
+     "in": "2\n4\nbattery 0 1 2.5 1\ngood 2.5 -0.5 0.5 -0.5\nphone 0 0.5 1.5 -1\nvery 1.5 1.5 -0.5 0\nwell 0.5 0.5 0 -1\nworks 1 -0.5 1.5 -1\nగట్టిగా 1 1 0.5 0\n",
+     "out": "head 0\nbattery looks at very 0.410\nvery looks at very 0.651\ngood looks at good 0.909\nphone looks at very 0.330\nhead 1\nbattery looks at battery 0.949\nvery looks at very 0.393\ngood looks at phone 0.379\nphone looks at phone 0.499",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n3,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n4,en,\"Very good quality, battery works well\",positive\n"
+     }
+    },
+    {
+     "in": "2\n4\nbad -2.5 1.5 0.5 0\nbattery -0.5 0.5 2.5 1\ncolour 0.5 1 0.5 0\nlovely 2.5 1.5 -0.5 0\nscreen 0 1 1.5 -1\nsoft 1 0.5 0.5 -1\nweak -1 0.5 1.5 0\nగట్టిగా 0.5 0.5 1 -0.5\nతప్పు -2.5 1 0 1\n",
+     "out": "head 0\nbad looks at bad 0.960\nscreen looks at bad 0.372\nweak looks at bad 0.642\nbattery looks at bad 0.475\nhead 1\nbad looks at battery 0.345\nscreen looks at screen 0.423\nweak looks at battery 0.552\nbattery looks at battery 0.877",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Bad screen and weak battery,negative\n2,en,\"Mixer motor is weak, bad product\",negative\n3,en,Saree colour is lovely and the cloth is soft,positive\n4,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n5,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "2\n4\nbad -2 1 0 -1\ngood 2 -1 1 0\nnot -1 2 1 0\nphone 0 0 1 -1\nweak -1 2 0 -1\nచాలా 0 2 0 -1\nడబ్బులు 0 1 0 0\nపాడైంది -2 2 1 -1\nఫోన్ -1 0 1 -2\nబాగా 2 1 0 -1\nబాగుంది 3 -1 1 -1\nవేస్ట్ -1 0 2 0\nసంతోషంగా 1 0 0 2\n",
+     "out": "head 0\nఫోన్ looks at ఫోన్ 0.734\nబాగా looks at బాగా 0.887\nసంతోషంగా looks at బాగా 0.620\nhead 1\nఫోన్ looks at ఫోన్ 0.892\nబాగా looks at ఫోన్ 0.644\nసంతోషంగా looks at సంతోషంగా 0.982",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n2,en,Phone is not good,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,en,\"Mixer motor is weak, bad product\",negative\n5,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n6,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "2\n4\nbattery 0 1 1.5 0.5\ndamaged -2 1 1.5 1.5\ngood 1.5 0 1.5 -1.5\nlate -1 0.5 0.5 -1\nphone 0 1 1.5 -1.5\nvery 1 1 0.5 -0.5\nక్వాలిటీ -0.5 1 2 1.5\nచాలా 1 1.5 0 -0.5\nడబ్బులు 0 1 1 -1.5\nపాడైంది -2 1.5 1 0.5\nఫోన్ 0.5 1.5 2 -1\nబాగుంది 2 0 1 -1\nవేస్ట్ -1.5 0 1 1\nసూపర్ 1.5 1 0 -0.5\n",
+     "out": "head 0\nక్వాలిటీ looks at క్వాలిటీ 0.395\nసూపర్ looks at సూపర్ 0.358\nచాలా looks at చాలా 0.407\nబాగుంది looks at బాగుంది 0.566\nhead 1\nక్వాలిటీ looks at క్వాలిటీ 0.970\nసూపర్ looks at బాగుంది 0.324\nచాలా looks at బాగుంది 0.324\nబాగుంది looks at బాగుంది 0.491",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n2,en,\"Battery lasts two days, very good phone\",positive\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n5,en,Delivery was late and the box was damaged,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each head links the review's words in its own way: head 0; phone looks at not 0.544; not looks at not 0.985; good looks at good 0.956; head 1; phone looks at phone 0.699; not looks at phone 0.456; good looks at phone 0.601."
+    },
+    {
+     "test": 1,
+     "why": "Each head links the review's words in its own way: head 0; colour looks at soft 0.412; lovely looks at lovely 0.458; soft looks at soft 0.444; head 1; colour looks at soft 0.394; lovely looks at lovely 0.429; soft looks at soft 0.832."
+    },
+    {
+     "test": 2,
+     "why": "Each head links the review's words in its own way: head 0; battery looks at very 0.410; very looks at very 0.651; good looks at good 0.909; phone looks at very 0.330; head 1; battery looks at battery 0.949; very looks at very 0.393; good looks at phone 0.379; phone looks at phone 0.499."
+    }
+   ],
+   "hints": {
+    "idea": "The same review gives a different weights table in every head.",
+    "approach": "X from the kept words; heads = X.reshape(n, h, dh).transpose(1, 0, 2); argmax per row in each head.",
+    "outline": "Read h, d, the table; the first review's kept words; X; heads; for j: W, then for each word np.argmax(W[i])."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h, d and the table (until EOFError).",
+     "Read reviews.csv; clean the first review and keep the table words.",
+     "X has one row per kept word; split into heads.",
+     "In each head: scaled row softmax W.",
+     "Print head j, then each word with its top word and weight."
+    ],
+    "why": "In a trained model different heads link different words (a word to its object, a negation to what it negates). Here the vectors come from a small table, but the steps are the real ones. Time O(h k k dh)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef attend(Z):\n    S = Z @ Z.T / np.sqrt(Z.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ Z\n\nh = int(input())\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\ntext = reviews[\"text\"].iloc[0]\nwords = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\nX = np.array([table[w] for w in words])\nn = len(words)\nheads = X.reshape(n, h, d // h).transpose(1, 0, 2)\nfor j in range(h):\n    W, _ = attend(heads[j])\n    print(f\"head {j}\")\n    for i, w in enumerate(words):\n        k = int(np.argmax(W[i]))\n        print(f\"{w} looks at {words[k]} {W[i, k]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\nd = int(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\nwords = reviews[\"text\"].iloc[0].split()\n# keep the table words, split into heads, attention per head, top word per word\nfor j in range(h):\n    print(f\"head {j}\")\n    for w in words:\n        print(f\"{w} looks at {w} {1:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Using np.sqrt(d) in each head.",
+    "why": "Each head's vectors have d / h numbers: divide by np.sqrt(d // h)."
+   }
+  },
+  {
+   "id": "dl-13-3-q11",
+   "display": "Assignment 13.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Multi-head review scores",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input's first line is h, the second d, the third a sentiment direction (d numbers); then one line per word: the word and its d numbers. Every review has a table word.\nFor every review: keep its table words, split into h heads, self-attention in each head (scores / sqrt(dh), row softmax with the max subtracted, weights @ piece), join the heads, average the rows, score = that average @ direction; positive if score > 0. Print <review_id> <score> <prediction> (2 decimals). Then heads correct <k> of <n>, and one head correct <k> of <n> for the same rule with one attention over all d numbers (scores / sqrt(d)).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+   },
+   "tests": [
+    {
+     "in": "2\n4\n1 0 0 0\ncracked -2 1 0 -1\ngood 2 0 1 -1\nmoney 0 1 1 0\nscreen 0 1 2 -1\nsilent 1 0 1 1\nvery 1 1 0 0\nwaste -2 0 1 0\nwrong -2 1 0 1\nక్వాలిటీ 0 1 2 1\nచాలా 1 1 0 -1\nతప్పు -2 1 0 1\nఫోన్ 0 1 2 -1\nబాగా 2 0 1 -1\nబాగుంది 2 0 1 -1\nసంతోషంగా 2 1 0 1\nసూపర్ 2 1 0 0\n",
+     "out": "1 1.53 positive\n2 -2.00 negative\n3 1.65 positive\n4 -2.00 negative\n5 1.69 positive\n6 -1.36 negative\n7 1.59 positive\nheads correct 7 of 7\none head correct 7 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+     }
+    },
+    {
+     "in": "2\n4\n1 0 0 0\nbad -1.5 1 -0.5 -0.5\nbattery -0.5 1 2 1\ncolour 0 1 1 -0.5\ndamaged -1.5 1.5 1 1\nfast 1.5 0 0.5 0\ngood 2 0 1.5 -1\nhappy 2 1.5 0 -1\nlate -1 1 -0.5 -1.5\nlovely 2 1 0.5 -0.5\nphone 0.5 1 2 -0.5\nsilent 0.5 -0.5 1 1\nsoft 0.5 1 1 -1\nstrong 1 1.5 0.5 -1.5\nvery 1 1 -0.5 0\nక్వాలిటీ -0.5 1 2 1.5\nచాలా 1 1 0.5 -1\nబాగుంది 2 0 0.5 -1.5\nసూపర్ 2.5 1.5 0 0.5\n",
+     "out": "1 1.21 positive\n2 -0.97 negative\n3 1.70 positive\n4 0.96 positive\n5 1.23 positive\n6 1.46 positive\n7 1.85 positive\nheads correct 7 of 7\none head correct 7 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Lovely colour, very soft\",positive\n2,en,\"Late delivery and damaged box, very bad\",negative\n3,en,\"Strong bag and fast delivery, happy\",positive\n4,en,\"Battery lasts two days, very good phone\",positive\n5,en,Saree colour is lovely and the cloth is soft,positive\n6,en,\"Good fan, very silent at night\",positive\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+     }
+    },
+    {
+     "in": "2\n4\n1 0 0 0.5\nbad -1 1 0 -1\nbattery -1 2 2 1\nfast 1 0 1 0\ngood 2 0 2 0\nhappy 2 0 0 0\nnot 0 2 -1 1\nsafe 1 0 1 -1\nscreen 1 0 2 -1\nstrong 1 2 1 0\nvery 0 1 1 1\nweak -2 2 1 1\nwell 2 1 0 -1\nworks 1 -1 1 0\nక్వాలిటీ -1 1 3 2\nచాలా 1 1 0 -1\nడబ్బులు 0 1 0 0\nపాడైంది -1 2 1 0\nఫోన్ 1 1 3 -2\nబాలేదు -3 -1 2 0\nబ్యాటరీ 0 0 2 0\nవేడెక్కుతోంది 0 1 0 1\nవేస్ట్ -3 1 2 1\n",
+     "out": "1 -0.71 negative\n2 -1.73 negative\n3 -1.16 negative\n4 -1.73 negative\n5 1.12 positive\n6 0.36 positive\n7 1.43 positive\nheads correct 6 of 7\none head correct 6 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n3,en,Bad screen and weak battery,negative\n4,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n5,en,\"Very good quality, battery works well\",positive\n6,en,\"Charger heats up a lot, not safe\",negative\n7,en,\"Strong bag and fast delivery, happy\",positive\n"
+     }
+    },
+    {
+     "in": "2\n4\n1 -0.5 0 0.5\ncolour -0.5 0.5 1.5 0\nfast 0.5 0 1 0\nhappy 2 1 -0.5 -1\nlovely 2 1 0.5 0\nsilent 1 -0.5 0.5 1\nsoft 1 1 1.5 -0.5\nstrong 1 1.5 1.5 -1\nvery 1 1.5 -0.5 0\nwell 1.5 1.5 0 -1.5\nworks 1.5 0 1 -1\nwrong -2 0.5 0.5 1\nఆలస్యం -1 0.5 -0.5 -1.5\nక్వాలిటీ 0 0.5 2 0.5\nచాలా 0.5 1 -0.5 -1\nపాడైంది -2.5 0.5 1 0\nబాగుంది 1.5 0 1 -0.5\nసూపర్ 2 1 -0.5 -0.5\n",
+     "out": "1 -1.75 negative\n2 0.89 positive\n3 0.70 positive\n4 0.62 positive\n5 0.48 positive\n6 -2.94 negative\nheads correct 6 of 6\none head correct 6 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Size was wrong and the return took a month,negative\n2,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n3,en,\"Very happy, the fan is silent and strong\",positive\n4,en,\"Lovely colour, very soft\",positive\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n"
+     }
+    },
+    {
+     "in": "2\n4\n1 0.5 0 0.5\nbad -2.5 0.5 -0.5 -0.5\nbattery 0.5 0.5 1.5 1\nfast 1 0.5 1.5 0\ngood 2 0.5 0.5 -1\nhappy 2.5 1 0 -1\nphone 0.5 0.5 1.5 -1.5\nsilent 1 0.5 1.5 1\nstrong 0.5 1 0.5 -1\nvery 1.5 1 0.5 0\nwaste -2 0.5 1 0\nweak -1.5 1 1 0.5\nఆలస్యం -1 1 0 -0.5\nపాడైంది -2 1 1 0\nబాగుంది 2 -0.5 1 -0.5\n",
+     "out": "1 -1.35 negative\n2 2.13 positive\n3 1.50 positive\n4 2.08 positive\n5 -0.68 negative\n6 -1.91 negative\nheads correct 6 of 6\none head correct 6 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n2,en,\"Strong bag and fast delivery, happy\",positive\n3,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n4,en,\"Good fan, very silent at night\",positive\n5,en,\"Battery is weak and the phone is slow, waste\",negative\n6,en,\"Mixer motor is weak, bad product\",negative\n"
+     }
+    },
+    {
+     "in": "2\n4\n1 0 0 0.5\ncolour 0 0 2 0\ncracked -3 1 -1 -1\ndamaged -1 1 2 1\ngood 2 1 1 -2\nlate -1 1 0 0\nlovely 3 1 -1 1\nmoney 1 1 1 0\nnot 0 3 1 0\nphone 1 2 2 -1\nscreen 1 1 2 -1\nsoft 2 0 1 -1\nvery 0 2 -1 0\nwaste -1 1 1 0\nచాలా 1 2 0 0\nతప్పు -2 2 0 1\nబాలేదు -2 0 1 0\nబ్యాటరీ 0 2 2 0\nవేడెక్కుతోంది -1 0 1 0\n",
+     "out": "1 -0.49 negative\n2 1.92 positive\n3 -1.31 negative\n4 -0.63 negative\n5 -1.50 negative\n6 0.07 positive\nheads correct 5 of 6\none head correct 5 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,en,\"Lovely colour, very soft\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,en,Delivery was late and the box was damaged,negative\n5,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n6,en,Phone is not good,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every review is scored against the direction: heads correct 7 of 7; one head correct 7 of 7."
+    },
+    {
+     "test": 1,
+     "why": "Every review is scored against the direction: heads correct 7 of 7; one head correct 7 of 7."
+    },
+    {
+     "test": 2,
+     "why": "Every review is scored against the direction: heads correct 6 of 7; one head correct 6 of 7."
+    }
+   ],
+   "hints": {
+    "idea": "Write one attention function and use it on every head and on the whole X.",
+    "approach": "Inside the loop over reviews: heads = X.reshape(n, h, d // h).transpose(1, 0, 2); join; mean over words; compare both predictions with label.",
+    "outline": "Read h, d, direction, table; loop: words, X, multi-head score and one-head score, guesses, counts; print lines and counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h, d, the direction and the table.",
+     "Loop over review_id, text and label.",
+     "Kept words, X, heads, attention per head, join, mean, score.",
+     "Also one-head attention on X, mean, score.",
+     "Count both against label; print each review, then the two counts."
+    ],
+    "why": "Multi-head attention lets each head mix words by a different part of their meaning. Without learned matrices the gain may be small or none, so we count both honestly. Time O(total words * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef attend(Z):\n    S = Z @ Z.T / np.sqrt(Z.shape[1])\n    S = S - S.max(axis=1, keepdims=True)\n    W = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\n    return W, W @ Z\n\nh = int(input())\nd = int(input())\ndirection = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\nright_heads = right_one = 0\nfor rid, text, label in zip(reviews[\"review_id\"], reviews[\"text\"], reviews[\"label\"]):\n    words = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\n    X = np.array([table[w] for w in words])\n    n = len(words)\n    heads = X.reshape(n, h, d // h).transpose(1, 0, 2)\n    outs = np.array([attend(Z)[1] for Z in heads])\n    multi = outs.transpose(1, 0, 2).reshape(n, d).mean(axis=0) @ direction\n    one = attend(X)[1].mean(axis=0) @ direction\n    guess = \"positive\" if multi > 0 else \"negative\"\n    right_heads += guess == label\n    right_one += (\"positive\" if one > 0 else \"negative\") == label\n    print(rid, f\"{multi:.2f}\", guess)\nprint(f\"heads correct {right_heads} of {len(reviews)}\")\nprint(f\"one head correct {right_one} of {len(reviews)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\nd = int(input())\ndirection = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\n# for each review: multi-head attention (no matrices), mean of the new vectors, score = mean @ direction\nfor rid in reviews[\"review_id\"]:\n    print(rid, f\"{0:.2f}\", \"positive\")\nprint(f\"heads correct 0 of {len(reviews)}\")\nprint(f\"one head correct 0 of {len(reviews)}\")\n"
+   },
+   "mistake": {
+    "text": "Averaging the heads' weights tables instead of their answers.",
+    "why": "Each head's answer is W @ piece; join the answers and then average the words."
+   }
+  }
+ ]
+}

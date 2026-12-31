@@ -1,0 +1,623 @@
+{
+ "id": "dl-16-3",
+ "course": "dl",
+ "chapter": 16,
+ "n": 3,
+ "title": "Making models smaller",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student shrinks a model with 8-bit quantisation by hand (scale, zero point, round, clip, back to floats), works out file sizes from counts, and measures the accuracy before and after.",
+ "words": [
+  {
+   "te": "క్వాంటైజేషన్",
+   "en": "quantisation",
+   "meaning": "Storing each weight as a small integer (8 bits) plus one scale per layer, instead of a 32-bit float: about 4 times smaller."
+  },
+  {
+   "te": "స్కేల్",
+   "en": "scale",
+   "meaning": "The size of one integer step: (hi - lo) / 255 for 8 bits. A weight is about (q - zero point) x scale."
+  },
+  {
+   "te": "జీరో పాయింట్",
+   "en": "zero point",
+   "meaning": "The integer that stands for 0.0, so that zero is stored exactly. PyTorch uses 0 for weights (symmetric)."
+  },
+  {
+   "te": "8-బిట్ పూర్ణాంకం",
+   "en": "8-bit integer (int8)",
+   "meaning": "A whole number from -128 to 127 stored in one byte."
+  },
+  {
+   "te": "రౌండింగ్ లోపం",
+   "en": "rounding error",
+   "meaning": "The difference between a weight and its value after quantising and going back: at most half a step."
+  },
+  {
+   "te": "ఫైల్ పరిమాణం",
+   "en": "file size",
+   "meaning": "Bytes on disk: the number of weights times the bytes per number, plus a little bookkeeping. Here 1 MB = 1,000,000 bytes."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Fewer bytes per number",
+   "text": "ఒక model file అంటే దాని weights. ప్రతి weight ఒక float32 number, 4 bytes. ప్రతి weight ను 1 byte (8-bit integer) లో దాచితే file దాదాపు 4 రెట్లు చిన్నది అవుతుంది: ఇదే క్వాంటైజేషన్ (quantisation). ఒక రైతు phone లో internet లేకుండా leaf photo app నడవాలంటే చిన్న model అవసరం. లైన్ వారీగా: sizes ఒక digits network; weights, biases ను 3.1 లాగా లెక్కిస్తాం; float32 అయితే bytes = 4 x count, int8 అయితే bytes = count. ఇక్కడ MB అంటే 10 లక్షల bytes. వీడియోలోని PyTorch run లో model file 2.68 MB నుంచి 8-bit లో 0.68 MB కు తగ్గింది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes = [64, 256, 10]                     # a digits network",
+    "weights = sum(a * b for a, b in zip(sizes, sizes[1:]))",
+    "biases = sum(sizes[1:])",
+    "count = weights + biases",
+    "print(\"numbers:\", count)",
+    "print(\"float32 bytes:\", 4 * count)",
+    "print(\"int8 bytes:\", 1 * count)",
+    "print(\"float32 MB:\", round(4 * count / 1_000_000, 3))",
+    "print(\"the video: 2.68 MB to 0.68 MB, smaller by\", round(2.68 / 0.68, 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "numbers: 19210",
+    "float32 bytes: 76840",
+    "int8 bytes: 19210",
+    "float32 MB: 0.077",
+    "the video: 2.68 MB to 0.68 MB, smaller by 3.94"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes = [64, 256, 10]                     # a digits network",
+        "weights = sum(a * b for a, b in zip(sizes, sizes[1:]))",
+        "biases = sum(sizes[1:])",
+        "count = weights + biases",
+        "print(\"numbers:\", count)",
+        "print(\"float32 bytes:\", 4 * count)",
+        "print(\"int8 bytes:\", 1 * count)",
+        "print(\"float32 MB:\", round(4 * count / 1_000_000, 3))",
+        "print(\"the video: 2.68 MB to 0.68 MB, smaller by\", round(2.68 / 0.68, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numbers: 19210",
+        "float32 bytes: 76840",
+        "int8 bytes: 19210",
+        "float32 MB: 0.077",
+        "the video: 2.68 MB to 0.68 MB, smaller by 3.94"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Scale and zero point",
+   "text": "8-bit integer కు -128 నుంచి 127 వరకు 256 విలువలే ఉంటాయి. Weights యొక్క పరిధి [lo, hi] ను ఈ 256 మెట్లకు పంచుతాం. ఒక మెట్టు ఎంత పెద్దదో అదే స్కేల్ (scale) = (hi - lo) / 255. 0.0 ఏ integer అవుతుందో అదే జీరో పాయింట్ (zero point). లైన్ వారీగా: lo, hi లో 0 ఎప్పుడూ ఉండేలా min, max తీసుకుంటాం, అప్పుడు 0 సరిగ్గా ఒక integer అవుతుంది; q = round(w / scale) + zp, తర్వాత np.clip తో -128 నుంచి 127 లోకి, చివరగా np.int8. చిన్న weight -0.62 కు -128, పెద్దది 0.91 కు 127.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def quantise(w):",
+    "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+    "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+    "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+    "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+    "    return q, scale, zp",
+    "",
+    "w = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+    "q, scale, zp = quantise(w)",
+    "print(\"scale:\", round(float(scale), 6))",
+    "print(\"zero point:\", zp)",
+    "print(\"q:\", q)",
+    "print(\"0.0 becomes:\", int(np.round(0.0 / scale) + zp))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "scale: 0.006",
+    "zero point: -25",
+    "q: [ 127 -128  -17   30  -55]",
+    "0.0 becomes: -25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def quantise(w):",
+        "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+        "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+        "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+        "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+        "    return q, scale, zp",
+        "",
+        "w = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+        "q, scale, zp = quantise(w)",
+        "print(\"scale:\", round(float(scale), 6))",
+        "print(\"zero point:\", zp)",
+        "print(\"q:\", q)",
+        "print(\"0.0 becomes:\", int(np.round(0.0 / scale) + zp))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "scale: 0.006",
+        "zero point: -25",
+        "q: [ 127 -128  -17   30  -55]",
+        "0.0 becomes: -25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Back to floats: the rounding error",
+   "text": "Model నడిచేటప్పుడు integer ను తిరిగి float గా మారుస్తాం: back = (q - zp) x scale. ఇది అసలు weight కు దగ్గరగా ఉంటుంది కానీ సమానం కాదు: ఆ తేడాయే రౌండింగ్ లోపం (rounding error). లైన్ వారీగా: quantise() step 2 లోనిదే; back లో ప్రతి weight దగ్గరి మెట్టుకు వెళ్ళింది; np.abs(w - back) ప్రతి weight లోపం. Round చేయడం వల్ల ఏ లోపం కూడా సగం మెట్టు (scale / 2) కంటే ఎక్కువ ఉండదు. ఇక్కడ పెద్ద లోపం 0.002, సగం మెట్టు 0.003.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def quantise(w):",
+    "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+    "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+    "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+    "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+    "    return q, scale, zp",
+    "",
+    "w = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+    "q, scale, zp = quantise(w)",
+    "back = (q.astype(float) - zp) * scale",
+    "print(\"back:\", \" \".join(f\"{v:.4f}\" for v in back))",
+    "print(\"largest error:\", round(float(np.abs(w - back).max()), 4))",
+    "print(\"half a step:\", round(float(scale / 2), 4))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "back: 0.9120 -0.6180 0.0480 0.3300 -0.1800",
+    "largest error: 0.002",
+    "half a step: 0.003"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def quantise(w):",
+        "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+        "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+        "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+        "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+        "    return q, scale, zp",
+        "",
+        "w = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+        "q, scale, zp = quantise(w)",
+        "back = (q.astype(float) - zp) * scale",
+        "print(\"back:\", \" \".join(f\"{v:.4f}\" for v in back))",
+        "print(\"largest error:\", round(float(np.abs(w - back).max()), 4))",
+        "print(\"half a step:\", round(float(scale / 2), 4))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "back: 0.9120 -0.6180 0.0480 0.3300 -0.1800",
+        "largest error: 0.002",
+        "half a step: 0.003"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Does the answer change?",
+   "text": "Weights కొంచెం మారితే model జవాబు మారుతుందా? లైన్ వారీగా: X మూడు rows, W ఒక 4 x 3 layer (ఉదాహరణ numbers); W ను 8-bit చేసి తిరిగి float చేసి, రెండింటితో logits లెక్కిస్తాం. Logits లో తేడా చాలా చిన్నది, మూడు rows కూ class మారలేదు. నిజమైన model లోనూ ఇదే జరుగుతుంది: వీడియోలోని PyTorch run లో accuracy 91.4 శాతం నుంచి 91.2 శాతం కు మాత్రమే తగ్గింది, file 2.68 MB నుంచి 0.68 MB. కొద్దిగా accuracy కోల్పోయి నాలుగు రెట్లు చిన్న file: చాలా phones, చిన్న servers కు ఇది మంచి బేరం. ఎప్పుడూ ముందు, తర్వాత accuracy కొలవండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def quantise(w):",
+    "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+    "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+    "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+    "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+    "    return q, scale, zp",
+    "",
+    "X = np.array([[0.2, 0.9, 0.4, 0.1], [0.8, 0.1, 0.5, 0.7], [0.3, 0.3, 0.9, 0.6]])",
+    "W = np.array([[0.91, -0.62, 0.05], [0.33, -0.18, 0.74], [-0.45, 0.27, 0.12], [0.08, 0.56, -0.39]])",
+    "q, scale, zp = quantise(W)",
+    "W8 = (q.astype(float) - zp) * scale",
+    "logits, logits8 = X @ W, X @ W8",
+    "print(\"largest logit change:\", round(float(np.abs(logits - logits8).max()), 4))",
+    "print(\"classes float:\", logits.argmax(axis=1))",
+    "print(\"classes 8-bit:\", logits8.argmax(axis=1))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "largest logit change: 0.0022",
+    "classes float: [2 0 1]",
+    "classes 8-bit: [2 0 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def quantise(w):",
+        "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+        "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+        "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+        "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+        "    return q, scale, zp",
+        "",
+        "X = np.array([[0.2, 0.9, 0.4, 0.1], [0.8, 0.1, 0.5, 0.7], [0.3, 0.3, 0.9, 0.6]])",
+        "W = np.array([[0.91, -0.62, 0.05], [0.33, -0.18, 0.74], [-0.45, 0.27, 0.12], [0.08, 0.56, -0.39]])",
+        "q, scale, zp = quantise(W)",
+        "W8 = (q.astype(float) - zp) * scale",
+        "logits, logits8 = X @ W, X @ W8",
+        "print(\"largest logit change:\", round(float(np.abs(logits - logits8).max()), 4))",
+        "print(\"classes float:\", logits.argmax(axis=1))",
+        "print(\"classes 8-bit:\", logits8.argmax(axis=1))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "largest logit change: 0.0022",
+        "classes float: [2 0 1]",
+        "classes 8-bit: [2 0 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "One very big weight",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అవే చిన్న weights, కానీ ఇప్పుడు ఒక weight 8.0 (ఒక outlier). పరిధి [lo, hi] మొత్తం weights నుంచే వస్తుంది. Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def quantise(w):",
+    "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+    "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+    "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+    "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+    "    return q, scale, zp",
+    "",
+    "small = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+    "for w in [small, np.append(small, 8.0)]:",
+    "    q, scale, zp = quantise(w)",
+    "    back = (q.astype(float) - zp) * scale",
+    "    err = np.abs(w - back)[:5].mean()           # the five small weights only",
+    "    print(\"scale\", round(float(scale), 4), \"error of the small weights\", round(float(err), 4))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "scale 0.006 error of the small weights 0.0012",
+    "scale 0.0338 error of the small weights 0.0099"
+   ],
+   "guess": {
+    "question": "What happens to the rounding error of the five small weights when the weight 8.0 is added?",
+    "options": [
+     "It stays the same: they did not change",
+     "It gets much bigger, because the step (scale) gets much bigger",
+     "It gets smaller, because there are more weights",
+     "It becomes 0"
+    ],
+    "answer": 1,
+    "explain": "The range now reaches 8.0, so 256 steps cover a much wider range: the scale grows from about 0.006 to about 0.034 and the small weights' mean error grows about eight times (0.0012 to 0.0099). One outlier spoils the precision of all the others."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def quantise(w):",
+        "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+        "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+        "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+        "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+        "    return q, scale, zp",
+        "",
+        "small = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+        "for w in [small, np.append(small, 8.0)]:",
+        "    q, scale, zp = quantise(w)",
+        "    back = (q.astype(float) - zp) * scale",
+        "    err = np.abs(w - back)[:5].mean()           # the five small weights only",
+        "    print(\"scale\", round(float(scale), 4), \"error of the small weights\", round(float(err), 4))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def quantise(w):",
+        "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+        "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+        "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+        "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+        "    return q, scale, zp",
+        "",
+        "small = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+        "for w in [small, np.append(small, 8.0)]:",
+        "    q, scale, zp = quantise(w)",
+        "    back = (q.astype(float) - zp) * scale",
+        "    err = np.abs(w - back)[:5].mean()           # the five small weights only",
+        "    print(\"scale\", round(float(scale), 4), \"error of the small weights\", round(float(err), 4))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "scale 0.006 error of the small weights 0.0012",
+        "scale 0.0338 error of the small weights 0.0099"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a range that misses the negatives",
+   "text": "చాలామంది చేసే తప్పు: పరిధిని ఒక వైపే తీసుకోవడం, clip మరచిపోవడం. Kiran scale = w.max() / 127 వాడాడు, కానీ -2.4 అనే weight max కంటే దూరంగా ఉంది. -2.4 / scale = -254, ఇది int8 పరిధి బయట. np.int8 గా మార్చినప్పుడు numpy ఏ error ఇవ్వకుండా చుట్టి (wrap) 2 చేస్తుంది: అతి పెద్ద negative weight ఇప్పుడు చిన్న positive! Model నిశ్శబ్దంగా తప్పు జవాబులు ఇస్తుంది. సరిదిద్దడం: పరిధి min, max రెండింటినీ (0 తో సహా) కవర్ చేయాలి, astype ముందు np.clip(..., -128, 127). క్రింద సరైన quantise() తో -2.4 దాదాపు అలాగే తిరిగి వస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def quantise(w):",
+    "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+    "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+    "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+    "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+    "    return q, scale, zp",
+    "",
+    "w = np.array([0.5, -2.4, 0.25, 1.2])",
+    "scale = w.max() / 127                            # wrong: only the top end",
+    "q_wrong = np.round(w / scale).astype(np.int8)    # wrong: no clip",
+    "print(\"wrong q:\", q_wrong)",
+    "print(\"wrong back:\", \" \".join(f\"{v:.3f}\" for v in q_wrong * scale))",
+    "q, s, zp = quantise(w)",
+    "print(\"right back:\", \" \".join(f\"{v:.3f}\" for v in (q.astype(float) - zp) * s))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "wrong q: [ 53   2  26 127]",
+    "wrong back: 0.501 0.019 0.246 1.200",
+    "right back: 0.494 -2.400 0.254 1.200"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def quantise(w):",
+        "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+        "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+        "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+        "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+        "    return q, scale, zp",
+        "",
+        "w = np.array([0.5, -2.4, 0.25, 1.2])",
+        "scale = w.max() / 127                            # wrong: only the top end",
+        "q_wrong = np.round(w / scale).astype(np.int8)    # wrong: no clip",
+        "print(\"wrong q:\", q_wrong)",
+        "print(\"wrong back:\", \" \".join(f\"{v:.3f}\" for v in q_wrong * scale))",
+        "q, s, zp = quantise(w)",
+        "print(\"right back:\", \" \".join(f\"{v:.3f}\" for v in (q.astype(float) - zp) * s))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong q: [ 53   2  26 127]",
+        "wrong back: 0.501 0.019 0.246 1.200",
+        "right back: 0.494 -2.400 0.254 1.200"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Quantisation: 8-bit weights in PyTorch",
+   "text": "ఇదే క్వాంటైజేషన్ (quantisation): scale, round, clip, తిరిగి float. ప్రతి layer కు ఒక scale, ఒక zero point సరిపోతాయి. PyTorch లో quantize_dynamic ఒక్క line లో Linear layers weights ను 8-bit చేస్తుంది: క్రింది comments ను Google Colab లో ప్రయత్నించండి. PyTorch weights కు zero point 0 వాడుతుంది (symmetric). ఈ చిన్న ఉదాహరణ model లో file 79,069 నుంచి 23,565 bytes (biases, file bookkeeping చిన్నవి కావు, అందుకే 4 రెట్లు కాదు); వీడియోలోని పెద్ద model లో 2.68 MB నుంచి 0.68 MB, accuracy 91.4 నుంచి 91.2 శాతం. కొత్త PyTorch ఈ పని torchao library కి మారుతోందని ఒక హెచ్చరిక చూపిస్తుంది; ఆలోచన అదే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def quantise(w):",
+    "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+    "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+    "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+    "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+    "    return q, scale, zp",
+    "",
+    "w = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+    "q, scale, zp = quantise(w)",
+    "print(\"bytes:\", w.astype(np.float32).nbytes, \"then\", q.nbytes)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import io",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# torch.manual_seed(0)",
+    "# model = nn.Sequential(nn.Linear(64, 256), nn.ReLU(), nn.Linear(256, 10)).eval()",
+    "# small = torch.ao.quantization.quantize_dynamic(model, {nn.Linear}, dtype=torch.qint8)",
+    "# def size_bytes(m):",
+    "#     buf = io.BytesIO()",
+    "#     torch.save(m.state_dict(), buf)",
+    "#     return buf.getbuffer().nbytes",
+    "# print(size_bytes(model), size_bytes(small))      # 79069 23565",
+    "# w = small[0].weight()                            # the 8-bit weights",
+    "# print(w.dtype, w.q_zero_point())                 # torch.qint8 0",
+    "# x = torch.rand(5, 64)",
+    "# with torch.no_grad():",
+    "#     print(torch.equal(model(x).argmax(1), small(x).argmax(1)))   # True"
+   ],
+   "newLine": 9,
+   "answer": [
+    "bytes: 20 then 5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def quantise(w):",
+        "    lo, hi = min(w.min(), 0.0), max(w.max(), 0.0)    # the range always holds 0",
+        "    scale = (hi - lo) / 255                          # 256 steps from -128 to 127",
+        "    zp = int(np.clip(np.round(-128 - lo / scale), -128, 127))",
+        "    q = np.clip(np.round(w / scale) + zp, -128, 127).astype(np.int8)",
+        "    return q, scale, zp",
+        "",
+        "w = np.array([0.91, -0.62, 0.05, 0.33, -0.18])",
+        "q, scale, zp = quantise(w)",
+        "print(\"bytes:\", w.astype(np.float32).nbytes, \"then\", q.nbytes)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import io",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# torch.manual_seed(0)",
+        "# model = nn.Sequential(nn.Linear(64, 256), nn.ReLU(), nn.Linear(256, 10)).eval()",
+        "# small = torch.ao.quantization.quantize_dynamic(model, {nn.Linear}, dtype=torch.qint8)",
+        "# def size_bytes(m):",
+        "#     buf = io.BytesIO()",
+        "#     torch.save(m.state_dict(), buf)",
+        "#     return buf.getbuffer().nbytes",
+        "# print(size_bytes(model), size_bytes(small))      # 79069 23565",
+        "# w = small[0].weight()                            # the 8-bit weights",
+        "# print(w.dtype, w.q_zero_point())                 # torch.qint8 0",
+        "# x = torch.rand(5, 64)",
+        "# with torch.no_grad():",
+        "#     print(torch.equal(model(x).argmax(1), small(x).argmax(1)))   # True"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "bytes: 20 then 5"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "File size = the number of weights x the bytes per number: float32 is 4 bytes, int8 is 1 byte, so 8-bit weights are about 4 times smaller.",
+  "8-bit quantisation: scale = (hi - lo) / 255 with the range holding 0, zero point = round(-128 - lo / scale), q = clip(round(w / scale) + zp, -128, 127).",
+  "Back to floats: (q - zp) x scale; each weight's rounding error is at most half a step (scale / 2).",
+  "One outlier widens the range and makes every other weight less precise; a range that misses the negatives (and no clip) wraps values and flips signs.",
+  "The video's PyTorch run: the file went from 2.68 MB to 0.68 MB in 8-bit and the accuracy from 91.4 percent to 91.2 percent. Always measure accuracy before and after."
+ ],
+ "recap": [
+  "Quantisation trades a little precision for a much smaller, often faster model: scale, round, clip, and back to floats when it runs.",
+  "Check the size with counts and bytes, and check the accuracy on test rows before and after.",
+  "In PyTorch, torch.ao.quantization.quantize_dynamic makes Linear weights 8-bit in one line; try it in Google Colab."
+ ]
+}
