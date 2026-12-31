@@ -70,23 +70,46 @@ def test_the_file_matches_the_frontend_copy_and_the_owners_list():
 
 def test_statuses_in_order_and_coming_soon_never_blocks():
     p = R.program("data-scientist")
-    path = R.path(p, prog(py="finished", sql="finished", st=(10, 23), da=(0, 21), ml=(0, 92), git=(3, 32)))
+    path = R.path(p, prog(py="finished", sql="finished", st=(10, 23), da=(0, 21), ml=(0, 92), dl=(0, 67), git=(3, 32)))
     assert statuses(path) == [("py", "done"), ("sql", "done"), ("st", "now"), ("da", "next"), ("ml", "locked"),
-                              ("dl", "soon"), ("git", "locked"), ("capstone", "soon")]  # fmt: skip
+                              ("dl", "locked"), ("git", "locked"), ("capstone", "soon")]  # fmt: skip
     st = path["steps"][2]
     assert (st["done"], st["total"]) == (10, 23)
     assert path["steps"][3]["after"] == "Statistics"
     assert path["steps"][6]["done"] == 3  # a later course already started keeps its own progress bar
     assert path["steps"][7]["title"] == "Final project: Data Scientist capstone"
     assert path["finished"] == 2 and path["courses"] == 8
-    assert (path["lessonsDone"], path["lessonsTotal"]) == (10 + 10 + 10 + 0 + 0 + 3, 10 + 10 + 23 + 21 + 92 + 32)
-    assert path["percent"] == round(33 * 100 / 188)
-    # Data analysis finished: Machine learning (built) is the current one, Git opens after it
-    path = R.path(p, prog(py="finished", sql="finished", st="finished", da="finished", ml=(0, 92), git=(0, 32)))
-    assert statuses(path)[4:] == [("ml", "now"), ("dl", "soon"), ("git", "next"), ("capstone", "soon")]
-    # every built course before the placeholder finished: Git (after DL, Coming soon) is the current one
-    path = R.path(p, prog(py="finished", sql="finished", st="finished", da="finished", ml="finished", git=(0, 32)))
-    assert statuses(path)[4:] == [("ml", "done"), ("dl", "soon"), ("git", "now"), ("capstone", "soon")]
+    assert (path["lessonsDone"], path["lessonsTotal"]) == (
+        10 + 10 + 10 + 0 + 0 + 0 + 3,
+        10 + 10 + 23 + 21 + 92 + 67 + 32,
+    )
+    assert path["percent"] == round(33 * 100 / 255)
+    # Data analysis finished: Machine learning (built) is the current one, Deep learning opens after it
+    path = R.path(
+        p, prog(py="finished", sql="finished", st="finished", da="finished", ml=(0, 92), dl=(0, 67), git=(0, 32))
+    )
+    assert statuses(path)[4:] == [("ml", "now"), ("dl", "next"), ("git", "locked"), ("capstone", "soon")]
+    # Machine learning finished: Deep learning (built) is the current one, Git opens after it
+    path = R.path(
+        p, prog(py="finished", sql="finished", st="finished", da="finished", ml="finished", dl=(0, 67), git=(0, 32))
+    )
+    assert statuses(path)[4:] == [("ml", "done"), ("dl", "now"), ("git", "next"), ("capstone", "soon")]
+    # every course finished but Git: Git is the current one, the capstone is Coming soon
+    path = R.path(
+        p, prog(py="finished", sql="finished", st="finished", da="finished", ml="finished", dl="finished", git=(0, 32))
+    )
+    assert statuses(path)[4:] == [("ml", "done"), ("dl", "done"), ("git", "now"), ("capstone", "soon")]
+    # Coming soon never blocks: in Data Engineer, Git (built) is the current one past three Coming soon courses
+    path = R.path(
+        R.program("data-engineer"), prog(py="finished", sql="finished", dsa="finished", da="finished", git=(0, 32))
+    )
+    assert statuses(path)[4:] == [
+        ("de", "soon"),
+        ("cloud", "soon"),
+        ("mlops", "soon"),
+        ("git", "now"),
+        ("capstone", "soon"),
+    ]
 
 
 def test_a_course_finished_anywhere_counts_in_every_program():
@@ -166,8 +189,8 @@ async def test_my_programs_with_statuses_and_no_price(make_client, outbox, db, p
     assert ds["steps"][1]["done"] == 10 and ds["steps"][1]["total"] == 64
     assert ds["price"] is None and ds["buyable"] is False and ds["owned"] is False
     assert ds["pay"] == "5 to 9 LPA" and ds["firstCourse"] == "py" and ds["started"] is True
-    # py, sql, st, da, ml and git are built
-    assert ds["certificate"]["earned"] is False and ds["certificate"]["coursesNeeded"] == 6
+    # py, sql, st, da, ml, dl and git are built
+    assert ds["certificate"]["earned"] is False and ds["certificate"]["coursesNeeded"] == 7
     assert one(body, "data-analyst")["finished"] == 1  # Python, finished in the other program too
     # no price: the order is refused
     r = await c.post("/api/orders", json={"planId": "program:data-scientist", "addons": []})

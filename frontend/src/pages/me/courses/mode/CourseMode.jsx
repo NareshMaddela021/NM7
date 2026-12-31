@@ -52,7 +52,7 @@ const EXCEL_SCREENS = { ...DSA_SCREENS, video: XlVideo, coding: XlCoding, assign
 const AptVideo = lazy(lazyRetry(() => import('./dsa/AptVideoScreen')));
 const AptCoding = lazy(lazyRetry(() => import('./dsa/AptCodingScreen')));
 const APT_SCREENS = { ...DSA_SCREENS, video: AptVideo, coding: AptCoding, assignment: AptCoding };
-const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS, js: DSA_SCREENS, pe: DSA_SCREENS, ge: DSA_SCREENS, ag: DSA_SCREENS, pm: DSA_SCREENS, da: DSA_SCREENS, st: DSA_SCREENS, pb: DSA_SCREENS, excel: EXCEL_SCREENS, aptitude: APT_SCREENS, ml: DSA_SCREENS }; // PLAN PY: the Python (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis) course uses the DSA screens
+const SCREENS_OF = { sql: SCREENS, dsa: DSA_SCREENS, py: DSA_SCREENS, js: DSA_SCREENS, pe: DSA_SCREENS, ge: DSA_SCREENS, ag: DSA_SCREENS, pm: DSA_SCREENS, da: DSA_SCREENS, st: DSA_SCREENS, pb: DSA_SCREENS, excel: EXCEL_SCREENS, aptitude: APT_SCREENS, ml: DSA_SCREENS, dl: DSA_SCREENS }; // PLAN PY: the Python (and JavaScript, Prompt engineering, GenAI engineering, Agentic AI, AI product management, Data analysis) course uses the DSA screens
 
 export const PHONE = '(max-width: 899px)';
 /** A2: the screens whose Mark as complete waits until the screen says so (the readings: until scrolled to the end). */

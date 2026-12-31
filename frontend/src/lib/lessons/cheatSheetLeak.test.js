@@ -17,6 +17,7 @@ import PB_ORDER from '../../content/pbcourse/order.json';
 import EXCEL_ORDER from '../../content/excelcourse/order.json';
 import APT_ORDER from '../../content/aptitudecourse/order.json';
 import ML_ORDER from '../../content/mlcourse/order.json';
+import DL_ORDER from '../../content/dlcourse/order.json';
 
 const DSA_EXTRAS = import.meta.glob('../../content/courses/dsa/extras/*.json', { eager: true, import: 'default' });
 const SQL_EXTRAS = import.meta.glob('../../content/courses/sql/extras/*.json', { eager: true, import: 'default' });
@@ -36,6 +37,8 @@ const APT_EXTRAS = import.meta.glob('../../content/courses/aptitude/extras/*.jso
 const APT_LESSONS = import.meta.glob('../../content/aptitudecourse/lessons/*.json', { eager: true, import: 'default' });
 const ML_EXTRAS = import.meta.glob('../../content/courses/ml/extras/*.json', { eager: true, import: 'default' });
 const ML_LESSONS = import.meta.glob('../../content/mlcourse/lessons/*.json', { eager: true, import: 'default' });
+const DL_EXTRAS = import.meta.glob('../../content/courses/dl/extras/*.json', { eager: true, import: 'default' });
+const DL_LESSONS = import.meta.glob('../../content/dlcourse/lessons/*.json', { eager: true, import: 'default' });
 const APT_RULE = { equationsIn, equationsOf: (q) => questionEquations(q.solve), normal: normalEquation };
 
 const idOf = (path) => path.match(/([^/]+)\.json$/)[1];
@@ -52,6 +55,9 @@ const COURSES = [
   // the Machine learning course: Python with numpy, pandas and scikit-learn (lib/mlcourse/solutions.test.js also runs
   // every example against every problem); the course grows from its sample lesson 3.3
   { course: 'ml', extras: byId(ML_EXTRAS), lessons: byId(ML_LESSONS), display: displayOf(ML_ORDER), engine: 'code', least: 1 },
+  // the Deep learning course: Python with numpy (lib/dlcourse/solutions.test.js also runs every example against every
+  // problem); the course grows from its sample lesson 13.2
+  { course: 'dl', extras: byId(DL_EXTRAS), lessons: byId(DL_LESSONS), display: displayOf(DL_ORDER), engine: 'code', least: 1 },
   { course: 'sql', extras: byId(SQL_EXTRAS), lessons: byId(SQL_LESSONS), display: displayOf(SQL_ORDER), engine: 'sql' },
   // the Power BI course: nothing runs (DAX measures and written answers are scored by a checklist), so a task leaks
   // when a cheat sheet example as it is would pass it; the course grows from its sample lesson 3.3
