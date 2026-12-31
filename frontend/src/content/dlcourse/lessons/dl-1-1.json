@@ -1,0 +1,925 @@
+{
+ "lesson": "dl-1-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A handwritten 2 drawn as an 8 by 8 grid of numbers, next to the same 64 numbers in one long row, and a table of flats with one flat per row."
+  },
+  "example": "A phone photo of a PIN code on a handwritten form is, for the computer, just a grid of numbers. A network reads it as a vector of pixels.",
+  "name": "Vectors and matrices",
+  "definition": "A vector is a list of numbers along one axis; a matrix is a table of rows and columns. Data is a matrix with one example per row.",
+  "usedIn": "Every network: pixels of crop leaf photos, word vectors of Telugu reviews, hourly power readings, and the weights of every layer."
+ },
+ "questions": [
+  {
+   "id": "dl-1-1-q1",
+   "display": "1.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Rows, columns and values",
+   "prompt": "The input is a matrix, one row per line, numbers separated by spaces, until the input ends.\nPut it into a numpy array X. Print shape <rows> <columns>, then values <how many numbers in all>, like shape 2 3 and values 6.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "-4 8 4\n-3 -7 5\n",
+     "out": "shape 2 3\nvalues 6"
+    },
+    {
+     "in": "-2 2\n2 -4\n-3 8\n5 7\n",
+     "out": "shape 4 2\nvalues 8"
+    },
+    {
+     "in": "-7 -3 -8 9 3\n-5 6 6 -3 3\n-8 -1 1 -9 5\n",
+     "out": "shape 3 5\nvalues 15"
+    },
+    {
+     "in": "8 4 1 9\n",
+     "out": "shape 1 4\nvalues 4"
+    },
+    {
+     "in": "-2\n-2\n-3\n-1\n3\n",
+     "out": "shape 5 1\nvalues 5"
+    },
+    {
+     "in": "0 -3 2\n0 -8 -2\n-3 -8 -9\n-5 -5 6\n7 6 -1\n3 3 -1\n",
+     "out": "shape 6 3\nvalues 18"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The input has 2 lines of 3 numbers, so the matrix is 2 by 3 and holds 6 values."
+    },
+    {
+     "test": 1,
+     "why": "The input has 4 lines of 2 numbers, so the matrix is 4 by 2 and holds 8 values."
+    },
+    {
+     "test": 2,
+     "why": "The input has 3 lines of 5 numbers, so the matrix is 3 by 5 and holds 15 values."
+    }
+   ],
+   "hints": {
+    "idea": "A matrix's shape is (rows, columns); X.size is rows x columns.",
+    "approach": "Read the lines into a list of lists, then X = np.array(rows). X.shape[0] and X.shape[1] are the two sizes.",
+    "outline": "Read until EOFError; X = np.array(rows); print shape and X.size."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines with input() until EOFError, keeping each row as a list of numbers.",
+     "X = np.array(rows) makes the matrix.",
+     "X.shape[0] is the number of rows and X.shape[1] the number of columns.",
+     "X.size counts all the numbers."
+    ],
+    "why": "Every deep learning bug hunt starts with the shape. X.shape tells you how many examples (rows) and features (columns) you have. Time O(r c)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nrows = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rows.append([float(v) for v in line.split()])\nX = np.array(rows)\nprint(\"shape\", X.shape[0], X.shape[1])\nprint(\"values\", X.size)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nrows = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rows.append([float(v) for v in line.split()])\nX = np.array(rows)\n# print the number of rows and columns, then how many values there are\nprint(\"shape\", 0, 0)\nprint(\"values\", 0)\n"
+   },
+   "mistake": {
+    "text": "Printing X.shape directly, which shows (2, 3) with brackets and a comma.",
+    "why": "Print the two numbers on their own: X.shape[0], X.shape[1]."
+   }
+  },
+  {
+   "id": "dl-1-1-q2",
+   "display": "1.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pixels into a grid",
+   "prompt": "The first line is r c; the second line has r x c whole numbers. Reshape them into r rows of c numbers (row by row, as numpy's reshape does) and print one row per line, numbers separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "2 3\n7 2 9 9 4 14\n",
+     "out": "7 2 9\n9 4 14"
+    },
+    {
+     "in": "4 2\n4 5 1 11 10 7 5 15\n",
+     "out": "4 5\n1 11\n10 7\n5 15"
+    },
+    {
+     "in": "3 4\n13 9 10 16 0 4 2 1 7 5 14 13\n",
+     "out": "13 9 10 16\n0 4 2 1\n7 5 14 13"
+    },
+    {
+     "in": "2 5\n16 9 7 15 11 16 9 15 2 2\n",
+     "out": "16 9 7 15 11\n16 9 15 2 2"
+    },
+    {
+     "in": "8 8\n9 10 16 12 4 15 11 2 5 10 14 0 5 12 10 9 8 2 13 1 5 8 4 8 6 9 16 16 4 16 12 5 15 1 4 4 8 13 10 4 16 2 14 10 10 11 16 2 15 0 13 2 4 4 13 6 13 9 16 15 9 5 2 10\n",
+     "out": "9 10 16 12 4 15 11 2\n5 10 14 0 5 12 10 9\n8 2 13 1 5 8 4 8\n6 9 16 16 4 16 12 5\n15 1 4 4 8 13 10 4\n16 2 14 10 10 11 16 2\n15 0 13 2 4 4 13 6\n13 9 16 15 9 5 2 10"
+    },
+    {
+     "in": "6 1\n11 11 14 4 13 9\n",
+     "out": "11\n11\n14\n4\n13\n9"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "reshape(2, 3) keeps the numbers in order and cuts them into 2 rows of 3: the first row is 7 2 9."
+    },
+    {
+     "test": 1,
+     "why": "reshape(4, 2) keeps the numbers in order and cuts them into 4 rows of 2: the first row is 4 5."
+    },
+    {
+     "test": 2,
+     "why": "reshape(3, 4) keeps the numbers in order and cuts them into 3 rows of 4: the first row is 13 9 10 16."
+    }
+   ],
+   "hints": {
+    "idea": "reshape keeps the order of the numbers and only cuts them into rows.",
+    "approach": "v = np.array(...); M = v.reshape(r, c); then loop over the rows of M.",
+    "outline": "Read r, c and v; M = v.reshape(r, c); for row in M: print the numbers joined with spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Read r and c from the first line.",
+     "Read the second line into a numpy array v.",
+     "M = v.reshape(r, c).",
+     "Print each row of M, numbers joined with spaces."
+    ],
+    "why": "A digit picture arrives as 64 numbers in one row of digits.csv; reshape(8, 8) shows it as a picture. The numbers stay the same, only the shape changes. Time O(r c)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nr, c = map(int, input().split())\nv = np.array([int(x) for x in input().split()])\nM = v.reshape(r, c)\nfor row in M:\n    print(\" \".join(str(x) for x in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nr, c = map(int, input().split())\nv = np.array([int(x) for x in input().split()])\n# reshape v into r rows of c numbers and print one row per line\nprint(\" \".join(str(x) for x in v))\n"
+   },
+   "mistake": {
+    "text": "Swapping r and c in reshape: reshape(c, r) gives a different grid.",
+    "why": "The first number is the number of rows. reshape(r, c) gives r rows of c."
+   }
+  },
+  {
+   "id": "dl-1-1-q3",
+   "display": "1.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Scale the pixels",
+   "prompt": "One line of pixel values from 0 to 16 (digits.csv style), separated by spaces. Networks learn better on numbers from 0 to 1, so divide every pixel by 16. Print the scaled pixels on one line, each with exactly 4 decimals, separated by spaces (a pixel over 16 never needs more).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "9 5 1 3 12\n",
+     "out": "0.5625 0.3125 0.0625 0.1875 0.7500"
+    },
+    {
+     "in": "3 9 14 8 14 5 1 1\n",
+     "out": "0.1875 0.5625 0.8750 0.5000 0.8750 0.3125 0.0625 0.0625"
+    },
+    {
+     "in": "4 10 11 10 11 13\n",
+     "out": "0.2500 0.6250 0.6875 0.6250 0.6875 0.8125"
+    },
+    {
+     "in": "7 2 8 9\n",
+     "out": "0.4375 0.1250 0.5000 0.5625"
+    },
+    {
+     "in": "12 0 7 0 16 14 5 5\n",
+     "out": "0.7500 0.0000 0.4375 0.0000 1.0000 0.8750 0.3125 0.3125"
+    },
+    {
+     "in": "1 13 4 5 0 13 15\n",
+     "out": "0.0625 0.8125 0.2500 0.3125 0.0000 0.8125 0.9375"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each pixel divided by 16: 0.5625 0.3125 0.0625 0.1875 0.7500. Every value now lies from 0 to 1."
+    },
+    {
+     "test": 1,
+     "why": "Each pixel divided by 16: 0.1875 0.5625 0.8750 0.5000 0.8750 0.3125 0.0625 0.0625. Every value now lies from 0 to 1."
+    },
+    {
+     "test": 2,
+     "why": "Each pixel divided by 16: 0.2500 0.6250 0.6875 0.6250 0.6875 0.8125. Every value now lies from 0 to 1."
+    }
+   ],
+   "hints": {
+    "idea": "Dividing a numpy array by a number divides every element.",
+    "approach": "pixels / 16 gives a new array of the same shape.",
+    "outline": "pixels = np.array(...); scaled = pixels / 16; print each with :.4f joined by spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Split the line and make a numpy array of floats.",
+     "scaled = pixels / 16, element-wise.",
+     "Print the scaled values with 4 decimals."
+    ],
+    "why": "Element-wise maths needs no loop: numpy applies / 16 to every pixel. Scaling inputs to 0 to 1 is the first step of every digits network in this course. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\npixels = np.array([float(v) for v in input().split()])\nscaled = pixels / 16\nprint(\" \".join(f\"{v:.4f}\" for v in scaled))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\npixels = np.array([float(v) for v in input().split()])\n# divide every pixel by 16 and print them with 4 decimals\nprint(\" \".join(f\"{v:.4f}\" for v in pixels))\n"
+   },
+   "mistake": {
+    "text": "Dividing by 255, as for phone photos.",
+    "why": "The digits data runs from 0 to 16, so divide by 16 to get 0 to 1."
+   }
+  },
+  {
+   "id": "dl-1-1-q4",
+   "display": "1.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Matrix times vector",
+   "prompt": "The first line is r c; then r lines of c numbers, one row of the matrix X per line. The last line has c numbers: the vector w.\nPrint X @ w: one number per row of X, one per line, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\n2 4\n-2 2\n-3 -3\n-1.5 -1.5\n",
+     "out": "-9.00\n0.00\n9.00"
+    },
+    {
+     "in": "2 3\n2 -1 -4\n3 -2 3\n-0.5 -0.5 2\n",
+     "out": "-8.50\n5.50"
+    },
+    {
+     "in": "4 3\n2 -3 4\n-1 -5 -1\n0 3 3\n4 4 3\n-1.5 2 0\n",
+     "out": "-9.00\n-8.50\n6.00\n2.00"
+    },
+    {
+     "in": "3 4\n-3 -1 -2 -3\n3 3 1 1\n-5 1 5 -3\n0 1 -1 -2\n",
+     "out": "7.00\n0.00\n2.00"
+    },
+    {
+     "in": "5 2\n4 5\n-5 0\n1 -3\n2 0\n-4 2\n1 1.5\n",
+     "out": "11.50\n-5.00\n-3.50\n2.00\n-1.00"
+    },
+    {
+     "in": "2 2\n-1 4\n0 3\n2 -0.5\n",
+     "out": "-4.00\n-1.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Row 0: 2 x -1.5 + 4 x -1.5 = -9.00. X @ w does the same for every row."
+    },
+    {
+     "test": 1,
+     "why": "Row 0: 2 x -0.5 + -1 x -0.5 + -4 x 2 = -8.50. X @ w does the same for every row."
+    },
+    {
+     "test": 2,
+     "why": "Row 0: 2 x -1.5 + -3 x 2 + 4 x 0 = -9.00. X @ w does the same for every row."
+    }
+   ],
+   "hints": {
+    "idea": "X @ w multiplies each row of X by w number by number and adds: one answer per row.",
+    "approach": "Read X with r calls of input(), then w. (r, c) @ (c,) gives r numbers.",
+    "outline": "Read r, c, X and w; out = X @ w; print each value with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read r and c, then the r rows into X.",
+     "Read w from the last line.",
+     "out = X @ w: shape (r,).",
+     "Print each value of out with 2 decimals."
+    ],
+    "why": "Matrix @ vector is the main move of every layer: each row (an example) gets one score. Time O(r c)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nr, c = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(r)])\nw = np.array([float(v) for v in input().split()])\nout = X @ w\nfor v in out:\n    print(f\"{v:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nr, c = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(r)])\nw = np.array([float(v) for v in input().split()])\n# multiply X by w (multiply and add, row by row) and print one number per row\nfor row in X:\n    print(f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using X * w, which multiplies number by number and gives a table.",
+    "why": "@ multiplies and adds, giving one number per row."
+   }
+  },
+  {
+   "id": "dl-1-1-q5",
+   "display": "1.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Prices for many flats",
+   "prompt": "The first line has four numbers: w_area w_bed w_age b (an example model of flat prices in lakh). Then one flat per line until the input ends: area_sqft bedrooms age_years.\nPredict every flat at once with X @ w + b. Print each prediction on its own line with exactly 2 decimals, in input order. Last print highest <k> <price>: the flat with the highest prediction, counting flats from 1, and its price with 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.05 3 -0.4 5\n1780 4 8\n870 2 10\n1440 3 7\n",
+     "out": "102.80\n50.50\n83.20\nhighest 1 102.80"
+    },
+    {
+     "in": "0.06 2 -0.5 0\n1320 3 20\n1430 3 10\n1470 3 11\n1770 3 11\n",
+     "out": "75.20\n86.80\n88.70\n106.70\nhighest 4 106.70"
+    },
+    {
+     "in": "0.055 2.5 -0.6 4\n1890 4 5\n1030 2 13\n1570 3 16\n1100 2 20\n1970 3 22\n",
+     "out": "114.95\n57.85\n88.25\n57.50\n106.65\nhighest 1 114.95"
+    },
+    {
+     "in": "0.05 4 -0.3 -2\n1030 2 4\n1560 3 9\n640 1 1\n670 1 1\n",
+     "out": "56.30\n85.30\n33.70\n35.20\nhighest 2 85.30"
+    },
+    {
+     "in": "0.045 3.5 -0.7 8\n1780 4 25\n1090 2 1\n1550 3 22\n680 1 25\n1910 3 5\n740 1 23\n",
+     "out": "84.60\n63.35\n72.85\n24.60\n100.95\n28.70\nhighest 5 100.95"
+    },
+    {
+     "in": "0.062 1.5 -0.45 2.5\n980 2 8\n1800 4 17\n1630 3 18\n",
+     "out": "62.66\n112.45\n99.96\nhighest 2 112.45"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "X @ w + b gives one price per flat: 102.80, 50.50, 83.20. The largest is flat 1 102.80."
+    },
+    {
+     "test": 1,
+     "why": "X @ w + b gives one price per flat: 75.20, 86.80, 88.70, 106.70. The largest is flat 4 106.70."
+    },
+    {
+     "test": 2,
+     "why": "X @ w + b gives one price per flat: 114.95, 57.85, 88.25, 57.50, 106.65. The largest is flat 1 114.95."
+    }
+   ],
+   "hints": {
+    "idea": "Stack the flats into a matrix X (n, 3) and the three weights into w (3,).",
+    "approach": "pred = X @ w + b; np.argmax(pred) is the position of the largest (from 0).",
+    "outline": "Read w and b; read flats until EOFError; X = np.array(rows); pred = X @ w + b; print each; top = np.argmax(pred); print top + 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the first line into w_area, w_bed, w_age and b.",
+     "Read the flats into a list of rows, then X = np.array(rows).",
+     "pred = X @ w + b gives every price at once.",
+     "Print each prediction, then np.argmax(pred) + 1 and its price."
+    ],
+    "why": "A layer of a network does exactly this: one weight vector, one bias, all examples in one matrix product. Counting from 1 for people, from 0 for Python. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw_area, w_bed, w_age, b = [float(v) for v in input().split()]\nw = np.array([w_area, w_bed, w_age])\nrows = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rows.append([float(v) for v in line.split()])\nX = np.array(rows)\npred = X @ w + b\nfor p in pred:\n    print(f\"{p:.2f}\")\ntop = int(np.argmax(pred))\nprint(f\"highest {top + 1} {pred[top]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw_area, w_bed, w_age, b = [float(v) for v in input().split()]\nw = np.array([w_area, w_bed, w_age])\nrows = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rows.append([float(v) for v in line.split()])\nX = np.array(rows)\n# predict every flat with X @ w + b, print each, then the flat with the highest prediction\nprint(\"highest 1 0.00\")\n"
+   },
+   "mistake": {
+    "text": "Printing np.argmax(pred) without adding 1.",
+    "why": "argmax counts from 0, but the task counts flats from 1."
+   }
+  },
+  {
+   "id": "dl-1-1-q6",
+   "display": "1.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Error, squared error and the mean",
+   "prompt": "Line 1: predicted prices; line 2: actual prices (lakh), the same number of each.\nWork out, element-wise: error = predicted - actual and squared = error x error. Print error then the errors, squared then the squares (each with exactly 2 decimals, separated by spaces), then mse <value>: the mean of the squares with 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "73.7 114.9 64.2\n79.3 118.4 68.8\n",
+     "out": "error -5.60 -3.50 -4.60\nsquared 31.36 12.25 21.16\nmse 21.59"
+    },
+    {
+     "in": "56.1 41.8 99 60.5\n53.2 47.2 93.4 58.9\n",
+     "out": "error 2.90 -5.40 5.60 1.60\nsquared 8.41 29.16 31.36 2.56\nmse 17.87"
+    },
+    {
+     "in": "47.3 33.3 45.3 119.5 44.9\n51.5 36.1 47.8 117.7 50.3\n",
+     "out": "error -4.20 -2.80 -2.50 1.80 -5.40\nsquared 17.64 7.84 6.25 3.24 29.16\nmse 12.83"
+    },
+    {
+     "in": "96.9 89.2 59.7\n98.1 94.1 59.5\n",
+     "out": "error -1.20 -4.90 0.20\nsquared 1.44 24.01 0.04\nmse 8.50"
+    },
+    {
+     "in": "70.4 91.1 31.4 29 66.5 48.3\n75.1 92.1 31.3 33.9 64.1 53.4\n",
+     "out": "error -4.70 -1.00 0.10 -4.90 2.40 -5.10\nsquared 22.09 1.00 0.01 24.01 5.76 26.01\nmse 13.15"
+    },
+    {
+     "in": "102.9 29.5 49.4 97.4\n108.4 30.4 44.7 92.7\n",
+     "out": "error -5.50 -0.90 4.70 4.70\nsquared 30.25 0.81 22.09 22.09\nmse 18.81"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "error = pred - actual, number by number; squared = error * error; the mse is the mean of the squares: 21.59."
+    },
+    {
+     "test": 1,
+     "why": "error = pred - actual, number by number; squared = error * error; the mse is the mean of the squares: 17.87."
+    },
+    {
+     "test": 2,
+     "why": "error = pred - actual, number by number; squared = error * error; the mse is the mean of the squares: 12.83."
+    }
+   ],
+   "hints": {
+    "idea": "Subtracting two arrays of the same shape works position by position.",
+    "approach": "err = pred - actual; sq = err * err (or err ** 2); sq.mean().",
+    "outline": "Read both lines into arrays; err; sq; print the three lines with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two lines into numpy arrays.",
+     "err = pred - actual, element-wise.",
+     "sq = err * err, element-wise.",
+     "Print the errors, the squares and sq.mean()."
+    ],
+    "why": "This is the mean squared error from the ML course, done with element-wise maths: no loop. 3.3 uses it as a network's loss. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\npred = np.array([float(v) for v in input().split()])\nactual = np.array([float(v) for v in input().split()])\nerr = pred - actual\nsq = err * err\nprint(\"error \" + \" \".join(f\"{v:.2f}\" for v in err))\nprint(\"squared \" + \" \".join(f\"{v:.2f}\" for v in sq))\nprint(f\"mse {sq.mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\npred = np.array([float(v) for v in input().split()])\nactual = np.array([float(v) for v in input().split()])\n# work out the error, the squared error and their mean, element-wise\nprint(\"error\")\nprint(\"squared\")\nprint(\"mse 0.00\")\n"
+   },
+   "mistake": {
+    "text": "Subtracting the other way, actual - predicted.",
+    "why": "The task says error = predicted - actual; the squares are the same but the signs of the errors flip."
+   }
+  },
+  {
+   "id": "dl-1-1-q7",
+   "display": "1.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rows and columns on request",
+   "prompt": "The first line is r c; then r lines of c numbers, one row of the matrix X per line. The numbers are whole numbers. Then one request per line until the input ends: row k or col k (k counts from 0).\nFor each request print it and the values, like row 1: 4 5 6 (numbers separated by spaces).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3 3\n2 12 18\n9 16 10\n5 14 10\nrow 1\nrow 0\nrow 2\n",
+     "out": "row 1: 9 16 10\nrow 0: 2 12 18\nrow 2: 5 14 10"
+    },
+    {
+     "in": "2 4\n8 16 6 4\n7 4 14 0\nrow 1\ncol 2\nrow 1\n",
+     "out": "row 1: 7 4 14 0\ncol 2: 6 14\nrow 1: 7 4 14 0"
+    },
+    {
+     "in": "4 2\n6 11\n2 0\n18 5\n5 5\ncol 1\nrow 2\ncol 1\n",
+     "out": "col 1: 11 0 5 5\nrow 2: 18 5\ncol 1: 11 0 5 5"
+    },
+    {
+     "in": "3 5\n12 17 7 2 9\n5 2 11 19 2\n11 9 16 2 7\nrow 0\ncol 1\nrow 2\n",
+     "out": "row 0: 12 17 7 2 9\ncol 1: 17 2 9\nrow 2: 11 9 16 2 7"
+    },
+    {
+     "in": "5 3\n17 3 17\n2 3 13\n10 3 18\n5 1 9\n8 8 15\nrow 1\ncol 0\nrow 2\n",
+     "out": "row 1: 2 3 13\ncol 0: 17 2 10 5 8\nrow 2: 10 3 18"
+    },
+    {
+     "in": "4 4\n16 9 2 7\n15 4 13 17\n12 3 4 17\n9 9 0 11\ncol 1\ncol 3\nrow 1\n",
+     "out": "col 1: 9 4 3 9\ncol 3: 7 17 17 11\nrow 1: 15 4 13 17"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "row k is X[k] and col k is X[:, k] (counting from 0): row 1: 9 16 10; row 0: 2 12 18; row 2: 5 14 10."
+    },
+    {
+     "test": 1,
+     "why": "row k is X[k] and col k is X[:, k] (counting from 0): row 1: 7 4 14 0; col 2: 6 14; row 1: 7 4 14 0."
+    },
+    {
+     "test": 2,
+     "why": "row k is X[k] and col k is X[:, k] (counting from 0): col 1: 11 0 5 5; row 2: 18 5; col 1: 11 0 5 5."
+    }
+   ],
+   "hints": {
+    "idea": "Row k is X[k]; column k is X[:, k] (or row k of X.T).",
+    "approach": "Split each request into the word and k; pick X[k] or X[:, k].",
+    "outline": "Read r, c, X; loop until EOFError: kind, k = input().split(); vals = X[int(k)] if kind == 'row' else X[:, int(k)]; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read r, c and the matrix X.",
+     "Read requests until EOFError.",
+     "row k: X[int(k)]. col k: X[:, int(k)].",
+     "Print the request, a colon and the values."
+    ],
+    "why": "Rows are examples and columns are features: X[k] is one flat, X[:, k] is one feature of every flat. Mixing them up is a very common bug. Time O(r + c) per request."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nr, c = map(int, input().split())\nX = np.array([[int(v) for v in input().split()] for _ in range(r)])\nwhile True:\n    try:\n        kind, k = input().split()\n    except EOFError:\n        break\n    vals = X[int(k)] if kind == \"row\" else X[:, int(k)]\n    print(kind, k + \":\", \" \".join(str(v) for v in vals))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nr, c = map(int, input().split())\nX = np.array([[int(v) for v in input().split()] for _ in range(r)])\nwhile True:\n    try:\n        kind, k = input().split()\n    except EOFError:\n        break\n    # take row k or column k of X\n    print(kind, k + \":\")\n"
+   },
+   "mistake": {
+    "text": "Using X[k] for a column.",
+    "why": "X[k] always gives row k. A column needs X[:, k]."
+   }
+  },
+  {
+   "id": "dl-1-1-q8",
+   "display": "1.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Mirror a digit across its diagonal",
+   "prompt": "One line of 64 pixel values (0 to 16), an 8 x 8 digit picture read row by row.\nReshape it to 8 x 8, transpose it (rows become columns), and draw the result: 8 lines of 8 characters, # for a pixel of 8 or more and . for less.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0 0 7 14 16 16 0 0 0 13 13 0 0 8 16 0 0 0 0 0 0 10 11 0 0 0 0 0 13 16 0 0 0 0 0 12 13 0 2 0 0 0 13 15 0 0 5 0 0 16 12 0 1 0 0 0 0 14 15 16 15 12 14 0\n",
+     "out": "........\n.#....##\n.#...###\n#...##.#\n#..##..#\n####...#\n.##....#\n........"
+    },
+    {
+     "in": "3 0 0 0 12 10 0 3 0 0 0 12 9 16 4 0 0 0 11 0 16 16 0 0 0 16 0 3 15 15 3 0 0 15 16 16 13 16 13 0 0 0 0 0 12 16 0 0 0 0 0 0 15 10 0 0 0 0 1 6 15 13 2 0\n",
+     "out": "........\n...##...\n..#.#...\n.#..#...\n########\n########\n....#...\n........"
+    },
+    {
+     "in": "0 0 9 9 12 15 0 0 0 14 13 0 0 0 0 0 0 16 14 0 0 0 0 0 0 11 10 16 16 15 0 0 0 7 15 0 0 8 16 0 0 16 9 0 0 12 16 2 0 16 14 0 0 9 11 0 0 0 9 16 11 16 0 0\n",
+     "out": "........\n.###.##.\n########\n#..#...#\n#..#...#\n#..#####\n....###.\n........"
+    },
+    {
+     "in": "0 0 15 14 13 10 0 0 7 16 13 0 4 9 11 4 0 12 14 0 0 12 8 0 2 0 13 15 14 16 0 0 0 14 16 0 0 14 16 0 0 11 16 0 0 16 10 0 0 12 16 0 0 13 14 0 0 2 12 16 16 15 0 0\n",
+     "out": "........\n.##.###.\n########\n#..#...#\n#..#...#\n########\n.##.###.\n........"
+    },
+    {
+     "in": "0 0 0 14 16 3 0 0 0 5 13 16 10 0 2 0 0 14 0 14 13 0 0 0 0 0 0 15 16 0 0 4 0 0 0 10 10 3 0 0 0 0 0 16 15 0 0 0 0 0 3 12 10 0 0 0 0 16 12 13 13 9 15 0\n",
+     "out": "........\n..#....#\n.#.....#\n########\n########\n.......#\n.......#\n........"
+    },
+    {
+     "in": "0 0 10 11 12 14 0 0 0 16 13 0 0 12 10 0 0 0 0 0 0 9 11 0 0 4 0 10 14 15 0 0 0 0 0 0 0 8 16 0 3 0 0 0 0 12 16 0 0 11 14 0 4 15 14 2 0 0 16 16 14 13 0 4\n",
+     "out": "........\n.#....#.\n##....##\n#..#...#\n#..#...#\n########\n.##.###.\n........"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pic.T turns the picture across its top-left to bottom-right diagonal: the first column of the picture becomes the first row, ........."
+    },
+    {
+     "test": 1,
+     "why": "pic.T turns the picture across its top-left to bottom-right diagonal: the first column of the picture becomes the first row, ........."
+    },
+    {
+     "test": 2,
+     "why": "pic.T turns the picture across its top-left to bottom-right diagonal: the first column of the picture becomes the first row, ........."
+    }
+   ],
+   "hints": {
+    "idea": "The transpose of a picture mirrors it across the line from top-left to bottom-right.",
+    "approach": "pic = pixels.reshape(8, 8); flip = pic.T; then draw each row of flip.",
+    "outline": "pixels; pic = pixels.reshape(8, 8); for row in pic.T: print(''.join('#' if v >= 8 else '.' for v in row))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the 64 numbers into an array.",
+     "reshape(8, 8) makes the picture.",
+     "pic.T swaps rows and columns.",
+     "Draw each row of pic.T with # and ."
+    ],
+    "why": "Seeing a picture move when you transpose it makes the shape idea concrete: row i, column j becomes row j, column i. 8.5 moves pictures to make more training data. Time O(64)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\npixels = np.array([int(v) for v in input().split()])\npic = pixels.reshape(8, 8)\nflip = pic.T\nfor row in flip:\n    print(\"\".join(\"#\" if v >= 8 else \".\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\npixels = np.array([int(v) for v in input().split()])\npic = pixels.reshape(8, 8)\n# turn the picture across its diagonal (rows become columns), then draw it\nfor row in pic:\n    print(\"\".join(\"#\" if v >= 8 else \".\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Drawing the picture before transposing.",
+    "why": "Apply .T first, then draw the rows of the result."
+   }
+  },
+  {
+   "id": "dl-1-1-q9",
+   "display": "1.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Average picture of one digit",
+   "prompt": "digits.csv has the columns p0 to p63 (pixels) and digit. The input is one digit d.\nMake X, the matrix of the 64 pixel columns (one picture per row). Print X shape <rows> <columns>. Keep the rows whose digit is d and print pictures of <d> <count>. Then average those pictures pixel by pixel (the mean of each column), reshape the mean to 8 x 8 and draw it: 8 lines, # for a mean of 8 or more, . for less.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,8,16,10,12,13,15,0,0,8,12,4,0,0,0,0,0,9,11,0,0,0,0,3,0,13,13,11,11,16,0,0,1,0,0,0,0,10,16,0,0,7,0,0,0,13,12,0,0,13,12,2,5,16,11,0,0,0,12,13,14,13,0,5,5\n0,0,2,0,10,9,0,0,0,0,0,14,14,16,0,0,0,0,16,0,14,13,0,0,0,16,0,0,15,15,0,0,0,14,13,15,16,14,16,4,0,0,0,0,11,16,0,0,0,1,0,0,13,9,0,0,0,0,2,5,9,16,3,0,4\n0,0,12,9,15,16,0,0,0,15,16,0,0,0,0,0,0,14,15,0,0,0,0,0,0,12,12,15,14,12,0,0,0,8,16,0,0,12,10,0,0,16,14,0,0,13,15,2,0,16,14,0,0,13,11,0,0,0,15,16,11,14,0,0,6\n0,6,7,11,10,9,0,0,0,8,14,0,0,8,10,0,0,10,0,0,0,0,9,3,1,14,0,0,0,0,11,0,0,14,0,0,0,0,9,0,0,15,0,0,0,0,16,0,0,13,13,0,0,11,16,0,0,0,13,12,10,16,0,0,0\n0,5,14,16,13,14,0,0,0,14,14,0,4,10,16,0,0,15,12,0,0,16,13,0,0,0,11,16,16,13,4,0,0,13,16,0,0,14,13,0,0,13,15,0,0,16,16,0,0,11,11,0,0,9,16,0,0,0,15,16,14,16,0,0,8\n0,0,16,13,12,12,3,0,0,8,15,0,0,13,15,0,0,16,0,0,0,0,10,0,0,8,0,1,0,0,16,5,0,13,0,0,0,0,10,0,0,12,0,0,0,0,9,0,0,13,11,0,0,11,13,0,0,0,14,10,11,11,0,0,0\n0,0,7,12,13,12,0,0,0,13,16,0,0,16,12,0,0,8,11,0,0,14,12,0,3,0,12,15,7,11,14,0,0,0,0,0,0,9,16,0,0,0,0,7,0,9,12,0,1,0,0,0,12,10,0,0,0,0,15,16,13,0,0,0,9\n0,0,12,8,15,16,0,0,2,16,11,0,1,7,15,0,0,12,11,0,0,12,13,0,1,0,11,12,15,14,0,0,0,12,13,0,0,16,16,0,0,12,16,0,0,16,12,0,0,15,16,0,0,15,11,0,0,0,12,16,13,13,0,0,8\n0,12,11,16,10,11,10,0,2,0,0,0,0,10,11,0,0,0,0,3,16,13,0,0,0,0,0,0,8,12,0,0,0,0,1,13,9,0,0,0,0,0,0,14,9,0,0,0,0,2,16,13,0,0,0,0,0,0,11,13,0,0,0,0,7\n0,4,10,16,16,13,0,0,0,14,16,0,0,14,11,0,0,0,0,0,0,8,12,0,0,0,0,0,14,13,0,0,0,0,0,15,13,0,0,3,0,0,14,8,0,0,0,0,7,14,12,0,0,0,0,0,0,13,14,11,11,16,12,0,2\n0,0,10,11,15,16,0,0,0,11,15,0,0,8,16,0,0,0,0,0,0,15,10,0,0,0,0,0,15,15,0,0,0,0,0,15,14,0,3,0,0,0,16,13,0,0,5,0,0,15,11,0,0,0,0,0,0,11,15,16,12,12,14,0,2\n0,0,11,8,14,16,0,0,0,14,11,0,0,12,13,0,0,0,0,0,0,12,9,0,1,4,0,13,13,12,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,13,16,0,0,11,16,0,0,11,8,4,0,1,15,15,16,13,0,0,3\n"
+   },
+   "tests": [
+    {
+     "in": "2\n",
+     "out": "X shape 12 64\npictures of 2 2\n..####..\n.##..##.\n.....##.\n....##..\n...##...\n..##....\n.##.....\n.######.",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,8,16,10,12,13,15,0,0,8,12,4,0,0,0,0,0,9,11,0,0,0,0,3,0,13,13,11,11,16,0,0,1,0,0,0,0,10,16,0,0,7,0,0,0,13,12,0,0,13,12,2,5,16,11,0,0,0,12,13,14,13,0,5,5\n0,0,2,0,10,9,0,0,0,0,0,14,14,16,0,0,0,0,16,0,14,13,0,0,0,16,0,0,15,15,0,0,0,14,13,15,16,14,16,4,0,0,0,0,11,16,0,0,0,1,0,0,13,9,0,0,0,0,2,5,9,16,3,0,4\n0,0,12,9,15,16,0,0,0,15,16,0,0,0,0,0,0,14,15,0,0,0,0,0,0,12,12,15,14,12,0,0,0,8,16,0,0,12,10,0,0,16,14,0,0,13,15,2,0,16,14,0,0,13,11,0,0,0,15,16,11,14,0,0,6\n0,6,7,11,10,9,0,0,0,8,14,0,0,8,10,0,0,10,0,0,0,0,9,3,1,14,0,0,0,0,11,0,0,14,0,0,0,0,9,0,0,15,0,0,0,0,16,0,0,13,13,0,0,11,16,0,0,0,13,12,10,16,0,0,0\n0,5,14,16,13,14,0,0,0,14,14,0,4,10,16,0,0,15,12,0,0,16,13,0,0,0,11,16,16,13,4,0,0,13,16,0,0,14,13,0,0,13,15,0,0,16,16,0,0,11,11,0,0,9,16,0,0,0,15,16,14,16,0,0,8\n0,0,16,13,12,12,3,0,0,8,15,0,0,13,15,0,0,16,0,0,0,0,10,0,0,8,0,1,0,0,16,5,0,13,0,0,0,0,10,0,0,12,0,0,0,0,9,0,0,13,11,0,0,11,13,0,0,0,14,10,11,11,0,0,0\n0,0,7,12,13,12,0,0,0,13,16,0,0,16,12,0,0,8,11,0,0,14,12,0,3,0,12,15,7,11,14,0,0,0,0,0,0,9,16,0,0,0,0,7,0,9,12,0,1,0,0,0,12,10,0,0,0,0,15,16,13,0,0,0,9\n0,0,12,8,15,16,0,0,2,16,11,0,1,7,15,0,0,12,11,0,0,12,13,0,1,0,11,12,15,14,0,0,0,12,13,0,0,16,16,0,0,12,16,0,0,16,12,0,0,15,16,0,0,15,11,0,0,0,12,16,13,13,0,0,8\n0,12,11,16,10,11,10,0,2,0,0,0,0,10,11,0,0,0,0,3,16,13,0,0,0,0,0,0,8,12,0,0,0,0,1,13,9,0,0,0,0,0,0,14,9,0,0,0,0,2,16,13,0,0,0,0,0,0,11,13,0,0,0,0,7\n0,4,10,16,16,13,0,0,0,14,16,0,0,14,11,0,0,0,0,0,0,8,12,0,0,0,0,0,14,13,0,0,0,0,0,15,13,0,0,3,0,0,14,8,0,0,0,0,7,14,12,0,0,0,0,0,0,13,14,11,11,16,12,0,2\n0,0,10,11,15,16,0,0,0,11,15,0,0,8,16,0,0,0,0,0,0,15,10,0,0,0,0,0,15,15,0,0,0,0,0,15,14,0,3,0,0,0,16,13,0,0,5,0,0,15,11,0,0,0,0,0,0,11,15,16,12,12,14,0,2\n0,0,11,8,14,16,0,0,0,14,11,0,0,12,13,0,0,0,0,0,0,12,9,0,1,4,0,13,13,12,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,13,16,0,0,11,16,0,0,11,8,4,0,1,15,15,16,13,0,0,3\n"
+     }
+    },
+    {
+     "in": "7\n",
+     "out": "X shape 13 64\npictures of 7 1\n.######.\n.....##.\n....##..\n....##..\n...##...\n...##...\n..##....\n..##....",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,11,12,14,10,0,0,0,14,14,0,0,13,14,0,0,10,12,0,0,11,11,0,0,0,16,13,14,14,11,0,0,0,3,0,0,10,11,3,8,0,5,0,0,12,9,0,0,0,0,0,15,15,0,7,0,0,13,13,12,0,0,0,9\n0,0,15,13,14,13,0,0,2,13,11,1,0,0,0,0,0,7,16,2,0,0,0,0,0,16,15,14,16,13,0,0,0,12,16,0,0,14,13,0,0,16,11,0,0,11,16,1,0,11,16,0,4,11,7,0,0,0,16,16,14,10,0,0,6\n0,0,0,0,13,11,0,0,0,0,0,11,9,14,0,0,0,0,12,0,16,15,0,0,0,16,0,0,11,9,0,0,0,15,14,13,16,16,16,0,0,0,0,0,8,16,0,0,0,0,0,0,15,11,0,0,0,0,2,4,12,13,7,0,4\n0,0,10,13,11,11,0,0,0,13,16,0,0,16,9,0,0,11,14,0,0,16,14,0,1,0,10,11,9,14,14,0,0,0,0,0,0,10,14,0,0,0,0,5,0,12,15,4,0,0,0,0,12,11,0,0,0,0,15,16,13,0,0,0,9\n0,3,14,13,14,16,0,0,0,14,15,0,0,13,16,0,0,13,15,0,0,13,16,0,0,0,10,16,13,15,0,0,0,16,12,0,0,11,13,0,0,10,15,0,0,15,14,0,0,13,11,0,0,10,15,4,0,0,14,14,16,13,0,2,8\n0,0,0,14,13,1,0,0,0,7,11,16,13,0,0,0,0,16,0,16,16,0,0,0,0,0,0,16,14,0,0,3,0,0,0,11,10,0,0,0,0,0,0,16,12,0,0,0,0,0,0,12,12,0,0,0,0,13,11,16,14,12,13,3,1\n0,0,11,14,9,12,0,0,0,8,10,0,0,10,13,0,0,11,0,0,0,0,10,3,0,13,0,0,0,0,12,0,0,8,0,0,0,0,10,0,0,12,0,0,0,0,15,0,0,13,16,0,0,13,16,0,0,0,14,11,12,16,0,0,0\n2,0,0,0,13,13,0,0,0,8,0,14,14,11,0,0,0,0,13,0,14,16,0,0,0,12,7,0,13,16,0,2,0,12,16,12,11,12,11,0,0,3,0,0,8,10,0,0,0,0,0,0,14,10,0,0,0,1,0,0,14,13,0,0,4\n0,0,16,14,10,16,1,0,0,13,14,0,0,16,15,0,0,16,0,0,0,0,10,0,0,12,4,4,0,0,13,4,0,15,0,0,1,0,15,0,0,10,0,4,0,0,14,0,0,16,11,0,3,10,15,0,0,0,13,7,16,11,0,0,0\n0,3,11,12,13,16,0,0,0,15,16,0,0,16,9,0,0,0,0,0,0,8,13,0,0,0,0,0,10,10,0,1,0,0,0,14,16,0,0,0,0,0,16,9,0,0,0,0,2,16,12,0,0,0,0,0,0,7,13,9,12,15,16,0,2\n0,12,9,14,9,10,14,0,1,0,0,0,0,10,15,0,0,0,0,3,14,9,0,1,0,0,0,0,8,11,0,0,0,0,0,10,13,0,0,4,0,0,0,16,11,0,0,0,0,0,16,15,0,0,0,4,0,0,9,12,0,0,0,0,7\n0,0,14,10,11,14,0,0,7,14,9,0,3,10,11,0,0,8,13,0,0,13,10,0,0,0,11,14,12,13,0,0,0,16,16,0,0,16,15,0,0,11,16,0,0,14,13,0,0,12,14,0,0,16,15,0,0,2,9,15,16,16,0,0,8\n0,11,16,12,14,16,9,0,0,10,11,4,0,0,0,0,0,9,13,0,0,0,0,0,0,11,12,16,13,13,0,0,0,0,0,0,0,9,12,0,0,3,0,0,0,15,15,0,0,11,12,0,6,13,10,0,0,0,16,12,16,10,0,4,5\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "X shape 14 64\npictures of 4 1\n....##..\n.#.###..\n..#.##..\n.#..##..\n.######.\n....##..\n....#...\n....##..",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,16,12,10,13,16,0,0,0,2,0,0,13,13,0,0,0,0,0,12,16,0,0,0,0,0,0,13,11,0,0,0,0,0,16,11,0,0,0,0,0,0,10,16,0,7,0,0,0,13,12,0,0,3,2,0,0,13,15,0,0,0,0,7\n0,0,7,14,15,14,0,0,6,15,16,0,0,14,16,0,0,0,0,0,0,13,12,0,0,0,0,0,13,14,0,0,0,0,0,16,10,0,2,0,0,0,16,14,0,0,5,0,1,16,11,0,0,0,0,0,0,14,12,14,16,15,14,0,2\n0,12,11,16,10,13,10,0,3,4,0,0,0,10,14,0,0,4,0,1,12,12,0,3,0,0,0,2,11,13,0,0,0,0,0,14,13,0,0,0,0,4,0,14,8,0,0,0,2,0,12,16,0,0,0,0,0,0,12,8,0,0,0,0,7\n0,0,0,11,16,1,0,0,0,2,11,16,15,0,1,0,0,16,0,15,16,0,2,0,0,0,0,16,13,0,0,1,0,3,0,10,10,4,0,0,0,0,0,16,14,0,0,0,0,0,0,9,8,0,0,0,0,16,8,13,10,10,16,0,1\n0,0,12,14,8,10,0,0,0,13,14,4,0,16,12,0,0,10,11,0,0,11,16,0,5,0,13,10,9,14,16,0,0,0,0,0,0,7,15,0,0,0,0,4,1,12,14,0,1,0,0,0,10,13,0,0,0,0,14,16,12,0,0,0,9\n0,0,11,14,12,11,0,0,2,15,13,0,2,11,14,2,0,13,9,0,0,9,9,0,0,0,12,16,16,16,0,0,0,16,16,0,0,14,13,0,0,7,16,0,0,15,10,0,0,16,16,0,0,11,16,0,0,0,8,16,16,16,0,0,8\n0,0,0,12,12,0,1,0,0,1,12,16,13,0,0,0,1,16,0,14,16,0,0,0,0,0,0,13,11,0,0,0,0,0,2,15,13,0,0,0,0,0,0,7,12,0,0,0,0,0,4,15,14,7,0,1,0,12,16,12,13,14,16,0,1\n0,4,9,13,16,13,0,0,2,15,13,0,0,15,13,0,0,0,0,0,0,13,13,0,0,0,0,1,11,9,0,0,0,0,0,15,15,0,0,4,0,0,16,12,0,0,0,0,6,14,10,0,0,0,0,2,0,7,16,9,11,16,16,0,2\n0,1,13,14,12,14,0,0,3,16,16,0,0,13,15,0,0,15,16,0,0,16,15,0,0,0,15,16,16,16,0,0,0,14,14,0,0,14,14,0,0,15,16,0,0,13,14,0,0,12,10,0,0,12,16,0,0,3,15,13,16,13,0,0,8\n0,0,11,11,14,16,0,0,2,16,8,0,0,0,0,0,0,10,13,5,0,0,0,0,0,13,12,13,16,9,0,0,0,10,12,0,0,12,15,0,0,16,13,0,0,11,14,2,0,13,16,0,1,12,7,0,0,0,16,16,14,11,4,0,6\n0,0,11,16,12,12,0,0,0,11,9,0,0,14,12,0,0,0,0,0,0,14,14,0,0,0,1,12,16,12,0,0,0,0,0,0,0,16,12,0,0,0,0,0,0,11,14,0,0,12,10,0,0,16,12,0,0,2,14,8,15,8,0,0,3\n1,0,0,0,16,12,0,3,0,8,0,12,12,13,0,0,2,0,16,0,15,14,0,0,0,13,1,0,14,15,0,0,0,15,14,9,10,10,11,0,0,3,0,0,10,13,0,0,0,0,0,0,12,7,0,0,0,0,0,0,15,13,0,0,4\n0,0,15,12,13,12,0,0,0,15,13,0,3,10,14,0,0,13,11,0,0,12,14,0,0,0,14,15,15,11,13,0,0,0,0,0,0,10,15,4,3,0,4,0,0,8,11,0,0,0,0,0,11,11,0,2,0,0,16,13,11,0,0,0,9\n0,0,15,16,7,16,0,0,0,8,16,0,0,13,16,0,0,15,0,0,0,0,15,0,0,9,0,6,0,0,11,4,0,15,0,0,0,0,12,0,0,11,0,0,0,0,14,0,0,16,9,0,0,13,16,0,0,0,9,11,16,10,0,0,0\n"
+     }
+    },
+    {
+     "in": "0\n",
+     "out": "X shape 15 64\npictures of 0 2\n..####..\n.##..##.\n.#....#.\n.#....#.\n.#....#.\n.#....#.\n.##..##.\n..####..",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,9,11,13,16,0,0,0,16,12,0,2,15,12,0,0,0,1,0,0,12,9,0,0,7,0,9,16,13,0,0,0,0,0,0,0,8,16,0,0,0,0,0,0,8,13,0,0,13,14,0,3,15,13,0,0,0,13,13,13,15,0,0,3\n0,2,12,16,13,12,0,0,0,10,15,0,0,9,9,0,0,12,0,0,0,0,11,4,0,8,0,0,0,0,15,0,0,13,0,0,0,0,9,0,1,12,0,0,0,0,16,0,0,11,16,0,0,8,13,3,0,0,14,13,13,16,0,0,0\n0,0,0,12,15,0,0,0,2,2,7,16,13,0,1,0,0,16,0,16,14,4,0,1,0,0,1,16,14,0,0,0,0,0,0,13,9,2,0,0,0,0,0,16,15,0,0,0,0,0,0,15,9,0,0,0,0,13,11,16,12,13,12,0,1\n0,15,12,16,13,14,16,0,0,16,13,1,0,0,0,0,0,16,16,0,0,0,1,0,0,13,16,10,12,13,2,0,2,0,0,0,0,14,16,0,0,0,0,0,2,12,10,0,0,11,14,0,2,15,10,0,0,0,12,10,16,13,0,3,5\n0,0,11,13,16,14,0,0,1,12,15,0,0,14,16,0,0,0,2,0,0,15,10,0,0,0,0,0,13,15,0,0,0,0,0,12,10,0,0,0,0,0,14,16,0,0,2,0,0,16,11,0,0,0,0,0,0,14,15,16,16,12,11,0,2\n0,1,13,14,11,16,0,0,0,16,16,0,3,12,16,0,0,12,15,0,0,16,13,0,0,0,16,14,16,13,0,0,0,16,14,0,0,11,13,0,0,12,16,0,0,12,12,0,0,11,14,0,0,9,16,0,0,0,13,16,16,12,0,0,8\n0,0,14,16,8,16,0,0,0,11,13,0,0,16,14,0,0,16,0,0,0,0,10,0,0,8,0,4,0,0,12,7,0,11,0,0,0,0,11,4,0,10,0,4,0,0,10,0,0,13,11,0,1,12,16,0,0,0,14,12,16,13,0,0,0\n0,0,12,11,9,16,2,0,4,15,13,0,0,0,0,0,0,9,15,1,0,0,0,0,0,15,13,14,14,8,0,0,0,7,15,0,0,11,16,0,0,16,14,0,0,13,14,1,0,13,13,0,3,12,9,0,0,0,13,16,16,8,0,0,6\n0,12,16,8,12,12,12,0,0,7,11,3,0,0,0,0,0,8,15,0,0,0,0,0,0,10,12,13,9,12,0,0,0,0,0,0,0,8,14,0,0,5,0,0,0,11,14,0,0,10,13,3,3,16,12,0,0,0,10,13,10,13,0,4,5\n0,13,11,16,10,9,11,0,0,0,0,0,0,11,12,0,0,2,0,0,16,9,0,0,0,0,0,0,14,11,0,0,0,0,0,11,7,0,0,0,0,0,0,15,9,0,0,0,0,0,16,16,0,0,0,0,0,0,14,14,0,0,0,0,7\n0,0,16,16,16,11,0,0,0,16,8,0,0,10,13,0,0,14,13,0,0,9,15,0,0,0,14,16,11,14,9,0,0,0,0,0,0,9,11,4,4,0,4,2,0,14,9,0,0,0,0,0,12,12,0,4,0,4,16,9,16,0,0,0,9\n0,0,0,0,16,15,0,0,0,7,0,13,12,7,0,0,0,0,14,0,15,16,0,0,0,13,4,0,14,16,0,0,0,10,16,9,7,13,14,0,0,2,0,0,14,13,0,0,0,0,0,0,11,12,0,0,0,0,0,0,15,7,0,0,4\n0,0,9,15,14,15,0,0,0,11,7,0,0,15,11,0,0,0,0,0,0,8,15,0,0,0,0,10,13,12,0,0,0,0,0,0,0,12,12,0,0,0,0,0,3,16,14,0,0,14,11,0,0,16,16,0,0,4,12,12,13,12,0,0,3\n0,0,8,12,11,12,0,0,0,16,16,0,3,16,13,0,0,12,15,0,0,13,13,0,1,0,14,13,13,16,16,0,0,0,0,0,0,11,16,0,0,0,0,2,1,9,9,0,2,0,0,0,12,13,0,0,0,0,16,13,10,0,0,0,9\n0,0,9,11,15,16,0,0,0,13,14,0,0,0,0,0,0,15,12,0,0,0,0,0,0,15,14,14,16,12,0,0,0,12,16,0,0,13,13,0,0,16,11,0,0,12,15,2,0,12,11,0,0,11,12,0,0,2,11,15,12,14,0,0,6\n"
+     }
+    },
+    {
+     "in": "1\n",
+     "out": "X shape 16 64\npictures of 1 2\n...##...\n..###...\n.#.##...\n...##...\n...##...\n...##...\n...##...\n.######.",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,16,15,0,0,0,8,0,15,13,10,0,0,0,0,11,0,12,16,0,0,4,10,6,0,12,16,0,0,0,9,16,13,12,9,11,0,0,0,0,0,11,13,0,0,0,0,0,0,13,13,0,0,0,0,0,0,13,13,0,0,4\n0,10,8,10,11,9,16,0,0,13,14,0,0,0,0,0,0,15,16,4,0,0,0,0,0,16,14,11,10,12,0,0,6,0,0,0,0,16,14,0,0,0,0,0,0,16,8,0,0,12,11,0,0,16,8,0,0,0,9,13,16,15,0,0,5\n0,15,8,16,9,7,13,0,1,0,0,0,0,10,12,0,0,2,0,0,13,13,0,0,0,0,0,0,14,12,0,0,0,0,0,11,7,0,0,1,0,0,0,16,13,0,0,0,0,0,16,15,0,0,0,0,0,0,8,10,0,0,0,0,7\n0,9,14,9,16,14,14,0,0,12,10,4,0,0,0,0,0,9,10,0,0,0,0,0,4,16,9,11,13,12,0,0,0,0,2,0,0,13,16,0,0,7,0,0,0,10,12,0,0,12,9,0,6,11,7,0,0,0,11,7,10,12,0,5,5\n0,0,0,13,10,0,0,0,0,0,12,16,8,0,0,0,2,16,0,10,12,0,0,0,0,0,0,9,10,0,0,0,0,0,0,15,10,0,0,0,0,0,0,7,12,0,0,0,0,0,2,14,8,7,0,5,0,12,14,12,16,16,13,0,1\n0,0,8,16,10,13,0,3,0,12,12,0,0,14,10,0,0,14,0,0,0,0,14,4,0,13,0,0,0,0,11,0,0,11,0,0,0,0,8,0,0,15,0,0,0,0,16,0,0,9,16,0,0,10,16,0,0,0,12,11,7,16,0,0,0\n0,0,0,14,13,4,0,0,0,6,12,16,10,0,1,0,0,13,0,16,16,0,0,0,0,0,0,16,16,0,0,3,0,0,0,10,11,2,0,0,0,0,0,15,16,0,0,0,0,0,0,10,8,0,0,0,0,16,9,11,9,8,12,0,1\n0,5,10,15,13,15,0,0,0,13,14,0,0,16,13,0,0,0,0,0,0,12,13,0,0,0,0,2,9,9,0,0,0,0,0,10,16,0,0,1,0,0,14,8,0,0,3,0,7,16,10,0,0,0,0,0,0,11,16,15,15,13,12,0,2\n0,0,11,11,13,16,0,0,3,16,8,0,0,0,0,0,0,8,16,2,0,0,0,0,0,15,9,12,12,14,0,0,0,10,12,0,0,10,11,0,0,16,14,0,0,15,13,5,0,10,12,0,0,11,10,2,0,0,15,14,15,13,0,0,6\n0,0,14,13,10,16,0,0,0,15,13,0,1,10,14,0,0,2,0,0,0,12,11,0,0,2,0,12,16,10,0,0,0,0,1,0,0,12,16,0,0,0,0,0,0,8,13,0,0,9,16,0,5,13,8,3,0,0,16,16,13,15,0,3,3\n0,0,11,14,10,13,4,0,0,12,7,0,0,15,8,0,0,0,0,0,0,10,15,0,0,0,0,14,14,11,0,0,0,0,0,0,0,16,7,0,0,0,0,0,0,14,11,0,0,12,12,0,0,15,16,0,0,7,13,9,16,8,0,0,3\n0,0,14,16,10,16,3,0,0,10,16,0,0,14,12,0,0,15,0,0,0,0,12,2,0,7,0,5,0,0,12,5,0,10,0,3,0,0,16,3,0,12,0,2,0,0,13,0,0,16,12,0,0,10,16,0,0,0,14,11,13,9,0,0,0\n0,1,16,14,14,16,0,0,0,14,13,0,0,13,16,0,0,14,15,0,0,14,16,0,0,0,14,16,16,14,0,0,0,13,12,0,0,9,15,0,0,15,16,0,3,13,12,0,0,11,14,0,0,7,13,0,2,0,12,14,16,15,0,0,8\n0,0,12,7,13,12,0,0,0,16,15,0,0,0,0,0,0,16,15,0,0,0,0,0,0,15,13,16,12,9,0,3,3,10,15,3,0,12,12,0,0,16,10,0,0,13,14,2,0,16,11,4,0,14,12,0,0,0,10,16,13,13,0,0,6\n0,0,13,9,14,10,4,0,2,16,9,0,2,12,10,4,0,14,13,0,2,15,11,0,0,0,16,10,13,16,0,0,0,14,16,0,0,16,16,0,0,13,16,0,0,13,11,0,0,13,13,0,0,14,13,0,0,3,12,16,13,16,0,0,8\n0,0,9,13,16,14,0,0,5,12,16,0,0,8,16,0,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,0,0,0,11,15,0,1,0,0,0,15,11,0,1,6,0,1,15,15,0,0,0,0,0,0,11,15,14,12,16,10,0,2\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "X shape 17 64\npictures of 6 2\n..####..\n.##.....\n.##.....\n.#####..\n.##..##.\n.##..##.\n.##..##.\n..####..",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,14,16,0,0,0,6,0,14,15,12,0,0,0,0,14,0,13,14,0,0,0,9,4,0,13,16,0,0,0,10,15,10,12,11,11,0,0,6,0,0,13,14,0,0,0,0,0,0,12,12,0,0,0,0,0,0,13,11,0,0,4\n0,2,11,14,12,14,0,0,0,13,16,0,0,10,14,0,0,8,0,0,0,0,9,1,0,12,0,0,0,0,16,0,0,9,0,0,2,0,9,0,0,11,0,0,0,0,16,0,0,8,13,0,0,7,16,0,0,0,11,12,8,15,0,0,0\n0,0,0,11,13,2,0,0,0,3,10,16,11,0,3,0,0,16,0,16,16,0,0,0,0,0,0,12,16,0,0,4,0,0,0,13,9,0,0,0,0,0,0,15,16,0,0,0,0,0,0,13,11,0,0,0,0,16,12,13,13,9,14,0,1\n0,13,9,16,12,12,13,0,2,0,0,0,0,9,14,0,0,0,0,4,16,10,0,0,0,0,0,0,12,16,3,0,0,0,0,11,10,0,0,0,0,0,0,15,10,0,0,0,0,0,13,16,0,0,0,0,0,0,10,8,0,0,0,0,7\n0,0,0,0,12,13,0,0,0,0,0,14,10,16,3,0,0,0,15,0,13,15,0,0,0,13,0,0,15,13,0,0,2,16,12,16,16,14,16,0,0,0,0,0,14,15,0,0,0,0,0,0,14,8,0,0,0,0,3,6,11,13,3,3,4\n0,0,12,14,10,14,0,0,7,14,7,0,0,0,0,0,0,11,14,3,0,0,0,0,0,16,11,12,12,11,0,0,0,12,15,0,0,10,13,0,0,12,10,0,0,16,15,1,0,14,14,0,0,10,11,0,0,0,15,16,16,10,0,0,6\n0,0,9,13,16,16,0,2,2,11,16,0,0,9,15,0,0,0,0,0,0,9,16,0,3,0,0,0,14,14,0,0,0,0,0,12,9,0,4,0,0,0,15,12,0,0,1,0,0,14,11,0,0,0,0,3,0,10,16,13,13,15,12,0,2\n0,0,16,16,14,16,0,0,4,16,9,0,2,12,10,0,0,11,13,0,0,11,16,0,0,0,16,15,11,13,13,0,0,0,0,0,0,10,12,2,5,3,5,0,0,11,11,0,0,0,0,0,11,16,0,5,0,0,15,11,11,0,0,0,9\n0,0,10,16,12,16,0,0,0,14,7,0,0,15,12,0,0,0,0,0,0,10,16,4,0,0,0,13,15,11,0,0,0,0,0,0,0,14,7,4,0,0,0,0,0,15,15,0,0,10,11,0,0,14,13,0,3,3,8,13,13,10,0,0,3\n0,0,11,8,14,16,0,0,0,15,15,0,0,10,16,0,0,0,0,0,0,15,12,0,0,6,0,12,13,11,0,0,0,0,0,0,0,12,15,4,0,0,0,0,0,12,16,0,0,10,16,0,2,14,9,2,0,0,15,13,16,16,0,0,3\n0,16,14,8,12,10,13,0,0,0,0,0,0,9,11,0,0,0,0,0,11,14,0,0,0,0,0,0,12,10,0,0,0,0,0,13,15,0,0,0,0,0,0,8,16,0,8,0,0,0,14,8,0,0,0,4,0,0,14,11,0,0,0,0,7\n0,0,15,9,9,16,0,0,2,15,12,0,0,0,0,0,3,16,11,0,0,0,0,0,0,14,10,12,12,10,0,0,0,10,15,0,0,7,15,0,0,15,13,0,0,15,16,4,0,16,12,0,0,12,12,0,0,0,10,16,12,14,0,0,6\n0,0,11,16,9,10,0,0,0,14,12,0,0,14,14,0,0,7,16,0,4,15,15,0,1,0,15,13,12,14,16,0,0,0,0,0,0,11,16,0,0,0,0,6,4,13,10,0,5,0,0,0,8,10,0,0,0,0,15,16,10,0,0,0,9\n0,1,8,12,14,16,0,0,0,16,16,0,0,15,8,0,0,0,0,0,0,12,14,0,0,0,0,0,13,13,4,0,0,0,0,13,14,0,2,4,0,0,13,10,0,0,0,0,7,16,11,0,0,0,0,2,3,12,16,9,16,14,16,0,2\n0,1,16,16,15,13,0,0,0,14,14,0,0,9,13,0,0,11,13,0,0,16,14,0,0,0,12,16,14,16,0,0,2,16,12,0,0,13,15,0,0,11,16,0,0,11,16,0,0,12,11,4,0,10,16,0,0,0,9,14,12,14,0,0,8\n0,0,0,14,15,0,0,0,0,0,11,14,12,0,0,0,3,12,0,14,16,0,0,0,0,0,0,13,9,0,3,0,0,3,0,16,7,0,0,0,0,0,1,9,11,0,0,0,0,0,3,10,9,6,0,1,0,15,13,13,16,15,11,0,1\n0,13,14,14,13,8,14,0,0,12,13,3,0,0,3,0,0,16,16,0,3,0,5,0,0,15,16,9,11,9,0,0,5,0,0,0,0,16,14,0,0,0,0,0,0,12,9,0,0,12,16,0,0,15,8,0,0,0,13,15,16,16,0,0,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "X shape 12 64: one row per picture, 64 pixel columns. pictures of 2 2; their mean picture, with # for a mean of 8 or more, has first row ..####..."
+    },
+    {
+     "test": 1,
+     "why": "X shape 13 64: one row per picture, 64 pixel columns. pictures of 7 1; their mean picture, with # for a mean of 8 or more, has first row .######.."
+    },
+    {
+     "test": 2,
+     "why": "X shape 14 64: one row per picture, 64 pixel columns. pictures of 4 1; their mean picture, with # for a mean of 8 or more, has first row ....##..."
+    }
+   ],
+   "hints": {
+    "idea": "A boolean mask X[y == d] keeps the rows of one digit. mean(axis=0) averages each column.",
+    "approach": "X = df[[f'p{k}' for k in range(64)]].to_numpy(); y = df['digit'].to_numpy(); mine = X[y == d]; mine.mean(axis=0).reshape(8, 8).",
+    "outline": "Read d and the CSV; X and y; print the shape; mine; print the count; mean picture; draw."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, then the CSV with pandas.",
+     "X: the 64 pixel columns as a numpy matrix; y: the digit column.",
+     "Print X's shape, then keep mine = X[y == d] and print how many.",
+     "mean = mine.mean(axis=0).reshape(8, 8).",
+     "Draw the mean picture with # and ."
+    ],
+    "why": "The average picture is what a very simple model would remember about a digit. The data is a matrix (pictures, pixels): one row per example, as every network in this course expects. Time O(n x 64)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ndf = pd.read_csv(\"digits.csv\")\nX = df[[f\"p{k}\" for k in range(64)]].to_numpy()\ny = df[\"digit\"].to_numpy()\nprint(\"X shape\", X.shape[0], X.shape[1])\nmine = X[y == d]\nprint(\"pictures of\", d, len(mine))\nmean = mine.mean(axis=0).reshape(8, 8)\nfor row in mean:\n    print(\"\".join(\"#\" if v >= 8 else \".\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\ndf = pd.read_csv(\"digits.csv\")\n# X: the 64 pixel columns as a matrix; keep the rows of digit d; average them and draw an 8 by 8 picture\nprint(\"X shape 0 64\")\n"
+   },
+   "mistake": {
+    "text": "Averaging with mean(axis=1), across the pixels of each picture.",
+    "why": "axis=1 gives one number per picture. The average picture needs one number per pixel: axis=0."
+   }
+  },
+  {
+   "id": "dl-1-1-q10",
+   "display": "1.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Ink in each row of every picture",
+   "prompt": "digits.csv has the columns p0 to p63 and digit; there is no other input. For each picture (in file order): reshape its 64 pixels to 8 x 8 and work out the ink of each of its 8 rows with a matrix @ vector: pic @ np.ones(8). Print <digit> row <r> <ink>: the row with the most ink (0 to 7) and that ink as a whole number. The tests have no ties. Last print average and the mean ink of each of the 8 rows over all pictures, each with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,10,14,0,0,0,0,7,9,15,11,0,6,0,0,16,0,13,16,0,0,0,0,0,0,12,16,0,0,0,0,0,0,12,12,0,0,0,0,0,0,14,13,0,0,0,0,0,0,14,8,0,0,0,0,16,13,12,8,10,14,0,1\n0,0,12,8,10,16,0,0,0,16,15,0,0,0,0,0,0,16,15,0,0,4,0,0,0,15,9,16,16,9,0,0,1,12,16,0,0,13,14,0,0,16,10,0,0,14,16,3,0,16,9,0,0,11,15,0,0,0,9,13,10,16,0,0,6\n0,0,11,12,9,16,0,0,0,14,12,0,0,16,13,0,0,7,15,0,4,16,16,0,5,0,15,13,9,16,16,0,0,0,0,0,0,9,12,2,4,0,0,6,2,10,14,0,2,0,0,0,9,11,0,0,0,0,16,15,14,0,0,0,9\n0,0,9,16,14,16,0,0,3,11,14,0,0,8,15,0,0,0,0,0,0,12,15,0,0,0,0,0,16,14,0,0,0,0,0,11,12,0,2,0,0,0,16,15,0,0,1,0,0,15,12,0,0,0,0,0,0,10,11,16,14,16,11,2,2\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "1 row 7 73\n6 row 3 65\n9 row 3 74\n2 row 7 80\naverage 43.25 46.25 41.25 49.25 32.00 38.50 30.50 61.50",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,10,14,0,0,0,0,7,9,15,11,0,6,0,0,16,0,13,16,0,0,0,0,0,0,12,16,0,0,0,0,0,0,12,12,0,0,0,0,0,0,14,13,0,0,0,0,0,0,14,8,0,0,0,0,16,13,12,8,10,14,0,1\n0,0,12,8,10,16,0,0,0,16,15,0,0,0,0,0,0,16,15,0,0,4,0,0,0,15,9,16,16,9,0,0,1,12,16,0,0,13,14,0,0,16,10,0,0,14,16,3,0,16,9,0,0,11,15,0,0,0,9,13,10,16,0,0,6\n0,0,11,12,9,16,0,0,0,14,12,0,0,16,13,0,0,7,15,0,4,16,16,0,5,0,15,13,9,16,16,0,0,0,0,0,0,9,12,2,4,0,0,6,2,10,14,0,2,0,0,0,9,11,0,0,0,0,16,15,14,0,0,0,9\n0,0,9,16,14,16,0,0,3,11,14,0,0,8,15,0,0,0,0,0,0,12,15,0,0,0,0,0,16,14,0,0,0,0,0,11,12,0,2,0,0,0,16,15,0,0,1,0,0,15,12,0,0,0,0,0,0,10,11,16,14,16,11,2,2\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "0 row 0 59\n3 row 7 61\n1 row 7 72\n4 row 4 85\n8 row 3 62\naverage 41.80 47.80 38.00 41.00 45.00 31.80 42.20 53.80",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,16,12,16,1,0,0,7,12,0,0,14,16,0,0,14,0,0,0,0,14,0,0,10,0,0,0,0,15,1,0,16,0,0,0,1,14,0,0,14,0,0,0,0,10,0,0,13,13,3,0,13,13,0,0,0,12,7,12,12,0,0,0\n0,0,12,8,15,14,0,0,0,16,12,0,0,15,10,0,0,0,0,0,0,13,9,0,0,7,0,15,16,12,0,0,0,0,0,0,0,12,14,0,0,0,0,0,0,8,13,0,0,7,16,0,5,11,9,2,0,0,16,16,12,16,0,1,3\n0,0,0,14,13,0,0,0,0,6,10,14,10,0,2,0,0,16,0,13,16,0,0,0,0,0,0,15,13,0,0,4,0,0,0,14,12,2,0,0,0,0,0,16,13,0,0,3,0,0,1,13,13,0,0,0,0,13,11,11,10,11,16,0,1\n0,0,0,0,12,9,0,0,0,0,0,12,10,16,0,0,0,0,15,0,16,16,0,0,0,12,0,0,14,9,0,0,0,12,15,16,14,15,13,0,0,0,0,2,9,16,0,0,0,0,0,0,12,12,0,0,0,0,1,3,14,13,6,4,4\n0,0,15,8,15,15,0,0,5,16,12,0,0,7,14,3,0,10,14,0,0,13,11,0,0,3,16,15,15,13,0,0,0,13,14,0,0,12,16,0,0,11,15,0,0,15,14,0,0,13,15,0,0,16,11,0,0,1,11,11,13,16,0,0,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "3 row 7 59\n9 row 3 63\n7 row 0 73\n5 row 0 72\n1 row 7 72\n8 row 3 60\naverage 56.17 45.17 38.83 48.67 32.17 33.83 36.33 52.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,13,14,14,16,0,0,0,16,10,0,0,15,16,0,0,0,0,0,0,13,11,0,0,6,0,10,12,14,3,0,2,3,0,0,0,11,15,0,0,0,0,0,0,12,13,0,0,7,15,0,2,13,9,0,0,0,13,14,15,15,0,2,3\n0,0,9,16,11,14,0,0,0,13,16,0,0,16,12,0,0,10,13,3,0,15,16,0,2,0,12,10,9,14,16,0,0,0,0,0,0,11,13,0,0,0,0,4,3,11,15,2,0,0,0,0,9,15,0,0,0,0,15,16,16,0,0,0,9\n0,14,15,8,12,11,13,0,0,0,0,0,0,12,13,3,0,2,0,0,10,14,0,0,0,0,0,0,15,13,0,0,0,0,0,14,10,0,0,0,0,0,0,13,16,0,3,4,0,0,15,10,0,0,0,0,0,0,10,15,0,0,0,0,7\n0,9,14,14,11,11,13,0,0,13,13,0,0,0,4,0,0,16,14,3,0,0,0,0,0,11,14,13,13,13,0,0,1,0,0,0,0,12,15,0,0,0,0,0,0,13,11,0,0,9,12,0,0,14,14,0,0,3,13,12,12,15,0,0,5\n0,0,4,10,16,2,0,0,0,3,13,15,13,0,3,0,0,15,0,13,16,0,0,0,0,0,0,16,14,0,0,2,0,0,0,15,12,4,0,0,0,4,0,16,14,0,0,0,0,0,0,14,8,0,0,0,0,15,8,13,12,10,14,0,1\n0,0,14,13,12,14,0,0,1,16,14,0,0,7,11,3,0,11,12,0,0,13,13,0,0,0,16,12,16,16,0,0,0,12,16,0,0,14,12,1,0,7,13,0,0,15,14,0,0,11,15,0,0,13,13,0,0,1,9,15,15,14,0,0,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "6 row 3 62\n9 row 3 69\n3 row 7 63\n1 row 7 73\naverage 44.00 43.00 37.75 49.75 31.50 37.00 36.75 60.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,9,14,12,0,0,0,16,14,0,0,0,0,2,0,16,12,0,4,0,0,0,0,15,8,12,12,15,0,0,0,7,16,0,0,13,13,0,0,16,9,0,0,15,14,5,0,15,10,0,0,10,15,3,0,0,12,16,12,16,0,0,6\n0,0,12,13,13,13,0,0,0,12,13,0,0,16,11,0,0,12,16,0,0,16,13,0,1,0,14,14,8,16,16,0,0,2,1,0,0,13,11,0,0,0,0,4,1,13,14,0,2,0,0,0,8,9,0,0,0,0,16,16,16,0,0,0,9\n0,0,12,13,12,14,0,0,0,13,14,0,0,9,10,0,0,0,0,0,0,10,7,0,0,6,0,9,15,11,0,0,0,0,0,0,0,10,16,3,0,0,0,0,0,13,16,0,0,11,12,0,2,13,8,3,0,0,15,16,12,16,0,4,3\n0,0,0,11,16,2,0,0,0,2,10,15,15,0,0,0,0,13,0,16,16,0,0,0,0,0,0,13,14,0,0,0,0,0,0,13,8,0,0,0,0,0,0,16,12,0,0,0,0,0,0,13,11,0,0,2,0,16,7,13,12,9,16,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "4 row 4 81\n8 row 4 63\n7 row 0 75\n5 row 0 83\n6 row 3 68\naverage 53.80 37.40 34.00 49.40 51.60 37.80 42.00 42.60",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,11,12,0,0,4,0,0,15,10,16,0,0,0,0,13,0,16,15,0,0,2,16,0,0,14,15,0,0,0,12,13,12,16,16,12,0,0,0,0,0,8,13,0,0,0,0,0,0,15,7,0,0,0,0,0,4,9,12,5,3,4\n0,0,10,9,14,10,0,0,1,13,15,0,2,12,14,3,0,9,10,0,0,11,11,0,0,0,13,10,13,16,0,0,0,16,16,1,0,16,14,0,0,13,16,0,0,15,13,0,0,16,16,0,0,11,15,0,0,2,13,12,15,16,0,0,8\n0,13,16,13,8,12,13,0,0,0,4,1,0,8,10,1,0,0,0,0,11,14,0,0,0,0,0,0,13,10,0,0,0,0,0,16,12,0,0,0,0,0,0,8,15,0,4,0,0,0,14,11,0,0,0,0,1,0,9,12,0,0,0,0,7\n0,15,14,14,15,9,16,0,0,15,15,2,0,0,0,0,0,16,15,1,0,0,1,0,0,16,16,7,11,7,0,0,4,0,0,0,0,14,12,0,0,0,0,0,0,16,10,0,0,11,16,0,0,11,11,0,0,0,8,10,12,14,0,0,5\n0,0,10,8,11,16,0,0,0,16,10,0,0,0,0,0,0,16,11,0,0,0,0,0,0,16,8,15,16,13,0,0,0,13,15,1,0,12,15,0,0,16,11,0,0,13,16,2,0,16,15,0,0,9,16,0,0,0,13,16,13,14,0,0,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "5 row 0 75\n1 row 7 75\n7 row 0 81\n3 row 7 63\n8 row 1 61\n0 row 0 58\naverage 58.17 43.00 35.33 41.50 32.50 32.50 44.50 53.83",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,11,13,10,16,9,16,0,0,16,12,2,0,0,0,0,0,16,16,4,0,0,5,0,0,16,12,7,13,10,0,0,4,0,0,0,0,16,16,0,0,0,0,0,0,12,14,0,0,15,14,0,0,10,13,0,0,0,8,14,14,16,0,0,5\n0,0,0,11,16,0,0,0,0,1,11,14,11,0,5,0,0,14,0,13,16,0,0,0,0,0,0,16,12,0,0,3,0,0,0,14,12,1,0,0,0,0,0,14,16,0,0,0,0,0,0,15,10,0,0,0,0,15,8,16,13,11,12,0,1\n0,14,16,14,9,12,16,0,0,0,0,0,0,11,14,4,0,0,0,0,8,14,0,0,0,0,0,0,14,15,0,0,0,0,0,14,13,0,0,0,0,0,0,12,16,0,4,0,0,0,13,10,0,0,0,0,2,0,14,16,0,0,0,0,7\n0,0,15,13,16,15,0,0,0,12,12,0,0,14,10,0,0,0,0,0,0,10,13,0,0,5,0,9,14,12,0,0,0,0,0,0,0,12,16,0,0,0,0,0,0,12,16,0,0,10,16,0,3,11,13,4,0,0,16,16,14,14,0,3,3\n0,0,15,11,12,11,0,0,3,16,9,0,3,13,13,4,0,14,12,0,0,13,14,0,0,0,11,15,16,16,0,0,0,13,15,0,0,16,12,0,0,8,16,0,0,14,9,0,0,16,16,0,0,12,15,0,0,2,12,13,14,16,0,0,8\n0,1,12,16,10,15,4,0,0,8,16,0,0,12,12,0,0,14,0,0,0,0,16,0,3,11,0,3,0,0,11,5,0,11,0,0,0,0,10,0,0,14,0,4,0,0,14,0,0,15,15,0,0,7,14,0,3,0,10,10,12,9,0,0,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For each picture pic @ np.ones(8) adds up each row's ink; the first picture's best row: 1 row 7 73. Then the mean ink per row: average 43.25 46.25 41.25 49.25 32.00 38.50 30.50 61.50."
+    },
+    {
+     "test": 1,
+     "why": "For each picture pic @ np.ones(8) adds up each row's ink; the first picture's best row: 0 row 0 59. Then the mean ink per row: average 41.80 47.80 38.00 41.00 45.00 31.80 42.20 53.80."
+    },
+    {
+     "test": 2,
+     "why": "For each picture pic @ np.ones(8) adds up each row's ink; the first picture's best row: 3 row 7 59. Then the mean ink per row: average 56.17 45.17 38.83 48.67 32.17 33.83 36.33 52.00."
+    }
+   ],
+   "hints": {
+    "idea": "pic @ np.ones(8) multiplies each row by eight ones and adds: the row sums.",
+    "approach": "Loop over the rows of X with the digit; ink = pic @ np.ones(8); np.argmax(ink); keep a running total for the average.",
+    "outline": "X; total = np.zeros(8); for pixels, d: pic; ink; total += ink; print d, argmax, max; avg = total / n; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV and make X from the 64 pixel columns.",
+     "For each picture: pic = pixels.reshape(8, 8).",
+     "ink = pic @ np.ones(8): 8 row sums.",
+     "Print the digit, np.argmax(ink) and ink.max().",
+     "Add ink to a running total; at the end print total / number of pictures with 2 decimals."
+    ],
+    "why": "Multiplying by a vector of ones is a neat trick: it adds up each row. A layer's weights are just other numbers in place of the ones. Time O(n x 64)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"digits.csv\")\nX = df[[f\"p{k}\" for k in range(64)]].to_numpy()\nones = np.ones(8)\ntotal = np.zeros(8)\nfor pixels, d in zip(X, df[\"digit\"]):\n    pic = pixels.reshape(8, 8)\n    ink = pic @ ones                  # one number per row of the picture\n    total = total + ink\n    print(d, \"row\", int(np.argmax(ink)), int(ink.max()))\navg = total / len(X)\nprint(\"average \" + \" \".join(f\"{v:.2f}\" for v in avg))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"digits.csv\")\nX = df[[f\"p{k}\" for k in range(64)]].to_numpy()\nfor pixels, d in zip(X, df[\"digit\"]):\n    pic = pixels.reshape(8, 8)\n    # the ink of each row is pic @ np.ones(8); find the row with the most ink\n    print(d, \"row\", 0, 0)\n"
+   },
+   "mistake": {
+    "text": "Using pixels @ np.ones(64), which gives the whole picture's ink.",
+    "why": "Reshape to 8 x 8 first; then pic @ np.ones(8) gives one sum per row."
+   }
+  },
+  {
+   "id": "dl-1-1-q11",
+   "display": "Assignment 1.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Scaled flat prices by locality",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input's first line has three divisors, one per feature (like 1000 1 10); the second line has w_area w_bed w_age b.\nMake X from the three feature columns (n, 3). Print X shape <n> 3. Scale it element-wise, Xs = X / divisors, predict pred = Xs @ w + b and work out error = pred - price_lakh. For each locality in alphabetical order print <locality> <count> <mean error> (2 decimals). Last print mean absolute error <value> (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,3,19,Mango Garden,77.3\n790,1,6,Mango Garden,45.2\n1840,4,4,Lake View,119.7\n1220,2,14,Kaveri Nagar,72.4\n1760,3,0,Station Road,111.3\n750,1,13,Lake View,38.3\n1450,3,7,Lake View,89.9\n680,1,15,Kaveri Nagar,46.3\n690,1,21,Lake View,32.7\n1820,3,10,Kaveri Nagar,117.6\n"
+   },
+   "tests": [
+    {
+     "in": "1000 1 10\n58 2.5 -6 6\n",
+     "out": "X shape 10 3\nKaveri Nagar 3 -3.65\nLake View 4 3.31\nMango Garden 2 5.18\nStation Road 1 4.28\nmean absolute error 4.07",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,3,19,Mango Garden,77.3\n790,1,6,Mango Garden,45.2\n1840,4,4,Lake View,119.7\n1220,2,14,Kaveri Nagar,72.4\n1760,3,0,Station Road,111.3\n750,1,13,Lake View,38.3\n1450,3,7,Lake View,89.9\n680,1,15,Kaveri Nagar,46.3\n690,1,21,Lake View,32.7\n1820,3,10,Kaveri Nagar,117.6\n"
+     }
+    },
+    {
+     "in": "1000 1 10\n55 3 -5 8\n",
+     "out": "X shape 12 3\nKaveri Nagar 2 -2.50\nLake View 4 2.69\nMango Garden 6 -0.85\nmean absolute error 3.55",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,13,Mango Garden,89.9\n1000,2,4,Lake View,67.6\n1610,3,4,Lake View,100.0\n1600,3,16,Mango Garden,102.6\n1930,3,6,Mango Garden,116.5\n750,1,16,Mango Garden,43.6\n1680,3,25,Lake View,96.7\n820,2,0,Kaveri Nagar,66.4\n1320,3,13,Lake View,75.5\n1750,3,18,Mango Garden,109.4\n1780,3,4,Kaveri Nagar,110.6\n1380,3,11,Mango Garden,89.7\n"
+     }
+    },
+    {
+     "in": "100 1 1\n5.6 2.8 -0.6 5\n",
+     "out": "X shape 9 3\nLake View 1 4.02\nMango Garden 4 -5.65\nStation Road 4 4.34\nmean absolute error 4.89",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,4,Station Road,92.9\n1090,2,25,Mango Garden,62.0\n1030,2,8,Station Road,62.6\n1870,3,22,Mango Garden,111.0\n1320,3,18,Lake View,72.5\n750,1,1,Mango Garden,54.6\n1200,2,6,Station Road,70.9\n690,1,18,Mango Garden,41.4\n1050,2,17,Station Road,49.8\n"
+     }
+    },
+    {
+     "in": "1000 1 5\n60 2 -3 4\n",
+     "out": "X shape 14 3\nKaveri Nagar 3 -3.77\nLake View 3 -0.83\nMango Garden 5 -0.40\nStation Road 3 4.77\nmean absolute error 3.56",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1620,3,21,Station Road,91.1\n960,2,20,Lake View,47.6\n1020,2,4,Station Road,66.8\n1890,4,20,Mango Garden,119.3\n1250,2,18,Kaveri Nagar,76.8\n1720,3,4,Mango Garden,110.3\n1790,3,21,Kaveri Nagar,104.9\n1700,3,15,Kaveri Nagar,109.6\n1810,3,6,Mango Garden,114.8\n670,1,23,Lake View,36.0\n750,1,20,Lake View,43.9\n870,2,13,Mango Garden,51.5\n1230,2,7,Mango Garden,75.3\n1080,2,25,Station Road,47.0\n"
+     }
+    },
+    {
+     "in": "500 1 10\n29 2.6 -6.2 7\n",
+     "out": "X shape 11 3\nKaveri Nagar 3 -0.85\nLake View 3 6.27\nMango Garden 2 4.15\nStation Road 3 7.13\nmean absolute error 5.05",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1570,3,20,Station Road,87.0\n1200,2,13,Kaveri Nagar,77.2\n1300,3,3,Station Road,78.8\n1010,2,2,Kaveri Nagar,70.9\n1400,3,0,Lake View,87.9\n760,1,23,Mango Garden,34.0\n1130,2,3,Station Road,70.5\n1650,3,21,Mango Garden,94.6\n1170,2,7,Lake View,67.3\n1030,2,12,Lake View,62.2\n1050,2,1,Kaveri Nagar,70.2\n"
+     }
+    },
+    {
+     "in": "1000 2 10\n57 5 -5.5 6\n",
+     "out": "X shape 13 3\nKaveri Nagar 6 -1.06\nLake View 1 2.54\nMango Garden 1 -5.46\nStation Road 5 8.24\nmean absolute error 5.05",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n900,2,20,Kaveri Nagar,58.5\n1870,3,11,Lake View,111.5\n940,2,24,Kaveri Nagar,49.2\n1620,3,0,Mango Garden,111.3\n1200,2,14,Station Road,61.8\n1620,3,12,Station Road,88.6\n920,2,22,Kaveri Nagar,53.9\n1060,2,20,Kaveri Nagar,59.1\n1960,3,7,Kaveri Nagar,119.8\n1440,3,14,Station Road,83.5\n1290,2,24,Station Road,62.4\n920,2,24,Kaveri Nagar,51.9\n1050,2,8,Station Road,59.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each feature is divided by its divisor, then Xs @ w + b. Mean error per locality: Kaveri Nagar 3 -3.65; Lake View 4 3.31; Mango Garden 2 5.18; Station Road 1 4.28. mean absolute error 4.07."
+    },
+    {
+     "test": 1,
+     "why": "Each feature is divided by its divisor, then Xs @ w + b. Mean error per locality: Kaveri Nagar 2 -2.50; Lake View 4 2.69; Mango Garden 6 -0.85. mean absolute error 3.55."
+    },
+    {
+     "test": 2,
+     "why": "Each feature is divided by its divisor, then Xs @ w + b. Mean error per locality: Lake View 1 4.02; Mango Garden 4 -5.65; Station Road 4 4.34. mean absolute error 4.89."
+    }
+   ],
+   "hints": {
+    "idea": "X / div divides column j by div[j]: a matrix divided by a vector of its column count works column by column.",
+    "approach": "err = Xs @ w + b - price. A mask (df['locality'] == loc).to_numpy() picks one locality's errors.",
+    "outline": "Read div, w, b; X; Xs; pred; err; for loc in sorted(unique): mean of err[mask]; np.abs(err).mean()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the divisors and the weights with the bias.",
+     "X = the three feature columns as a float matrix; print its shape.",
+     "Xs = X / div; pred = Xs @ w + b; err = pred - price.",
+     "For each locality in sorted order: count and mean error.",
+     "Print the mean of np.abs(err)."
+    ],
+    "why": "Scaling features so they are about the same size is what every network needs (6.2). The per-locality mean error shows where an example model is too high or too low, the first step of judging any model. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndiv = np.array([float(v) for v in input().split()])\nvals = [float(v) for v in input().split()]\nw, b = np.array(vals[:3]), vals[3]\ndf = pd.read_csv(\"flats.csv\")\nX = df[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy(dtype=float)\nXs = X / div\npred = Xs @ w + b\nerr = pred - df[\"price_lakh\"].to_numpy()\nprint(\"X shape\", X.shape[0], X.shape[1])\nfor loc in sorted(df[\"locality\"].unique()):\n    e = err[(df[\"locality\"] == loc).to_numpy()]\n    print(loc, len(e), f\"{e.mean():.2f}\")\nprint(f\"mean absolute error {np.abs(err).mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndiv = np.array([float(v) for v in input().split()])\nvals = [float(v) for v in input().split()]\ndf = pd.read_csv(\"flats.csv\")\n# scale the three features, predict with Xs @ w + b, then the mean error per locality\nprint(\"X shape 0 3\")\n"
+   },
+   "mistake": {
+    "text": "Scaling after predicting, or scaling the prices too.",
+    "why": "Only the three features are divided; the prediction is in lakh and is compared with price_lakh directly."
+   }
+  }
+ ]
+}

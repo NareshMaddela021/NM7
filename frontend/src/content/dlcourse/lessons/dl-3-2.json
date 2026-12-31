@@ -1,0 +1,928 @@
+{
+ "lesson": "dl-3-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Inputs flow left to right: the input layer, a hidden layer with ReLU, and the output layer. Each layer's output is the next layer's input."
+  },
+  "example": "XOR ను ఒక్క perceptron నేర్చుకోలేదు (2.4). రెండు hidden neurons తో ఒక forward pass: x1 + x2 మరియు x1 + x2 - 1, ReLU, తర్వాత h1 - 2 x h2. నాలుగు inputs కీ 0, 1, 1, 0 వస్తుంది.",
+  "name": "Forward pass",
+  "definition": "Sending the input through the layers in order: each hidden layer works out ReLU(A @ W + b), and the last layer gives the scores or the prediction.",
+  "usedIn": "Every time a network answers: a crop photo app sorting a leaf, a power company's demand forecast, a shopping app scoring a review, a form reader reading a PIN code."
+ },
+ "questions": [
+  {
+   "id": "dl-3-2-q1",
+   "display": "3.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The hidden layer",
+   "prompt": "The first line is n_in n_h n_out (inputs, hidden neurons, outputs). The second line is one example x. Then n_in lines give W1 (n_h numbers each), one line b1, n_h lines W2 (n_out numbers each) and one line b2.\nWork out the hidden layer h = max(0, x @ W1 + b1) (ReLU). Print h on one line, each number with exactly 2 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 3 1\n1 2\n1 -1 2\n0.5 0 -1\n0 0 1\n2\n1\n-1\n0.5\n",
+     "out": "2.00 0.00 1.00"
+    },
+    {
+     "in": "3 3 3\n-3 3.5 -3\n3 3 -2\n3 -1 -2\n0 -3 -1\n-3 -3 1\n-3 2 -2\n0 -3 0\n-3 -3 1\n-1 -2 -2\n",
+     "out": "0.00 0.00 3.00"
+    },
+    {
+     "in": "3 3 3\n0.5 3 -1\n1 -3 3\n-3 1 -1\n-2 -1 -1\n-3 -2 2\n0 3 -1\n0 2 -3\n3 0 -3\n3 -2 0\n",
+     "out": "0.00 0.50 1.50"
+    },
+    {
+     "in": "2 4 2\n1 -1.5\n0 1 2 -1\n-2 3 3 1\n-2 1 2 3\n-1 2\n-1 -2\n1 -2\n-3 0\n-3 -3\n",
+     "out": "1.00 0.00 0.00 0.50"
+    },
+    {
+     "in": "3 3 3\n-0.5 3 1\n-2 -3 -3\n1 2 -2\n2 1 3\n-1 0 -2\n-3 0 -1\n-2 2 -2\n-2 1 0\n-3 0 2\n",
+     "out": "5.00 8.50 0.00"
+    },
+    {
+     "in": "2 2 1\n-3 2\n0 1\n0 -3\n2 2\n1\n-2\n0\n",
+     "out": "2.00 0.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z1 = x @ W1 + b1, then ReLU turns the negative numbers into 0: 2.00 0.00 1.00."
+    },
+    {
+     "test": 1,
+     "why": "z1 = x @ W1 + b1, then ReLU turns the negative numbers into 0: 0.00 0.00 3.00."
+    },
+    {
+     "test": 2,
+     "why": "z1 = x @ W1 + b1, then ReLU turns the negative numbers into 0: 0.00 0.50 1.50."
+    }
+   ],
+   "hints": {
+    "idea": "The hidden layer is a layer (3.1) followed by ReLU (2.3).",
+    "approach": "x @ W1 + b1 gives n_h numbers; np.maximum(0, ...) keeps the positive ones.",
+    "outline": "Read everything; h = np.maximum(0, x @ W1 + b1); print h with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three sizes and x.",
+     "Read W1 (n_in lines) and b1; read W2 and b2 too (they are in the input).",
+     "z1 = x @ W1 + b1.",
+     "h = np.maximum(0, z1); print it."
+    ],
+    "why": "The hidden layer's numbers are new features made from the inputs. ReLU switches off the neurons with negative sums. Time O(n_in x n_h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nh = np.maximum(0, x @ W1 + b1)\nprint(\" \".join(f\"{v:.2f}\" for v in h))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\n# the hidden layer: x @ W1 + b1, then ReLU\nh = x @ W1\nprint(\" \".join(f\"{v:.2f}\" for v in h))\n"
+   },
+   "mistake": {
+    "text": "Forgetting ReLU, so negative numbers stay.",
+    "why": "A hidden layer always has its activation: np.maximum(0, z1)."
+   }
+  },
+  {
+   "id": "dl-3-2-q2",
+   "display": "3.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One forward pass",
+   "prompt": "The first line is n_in n_h n_out (inputs, hidden neurons, outputs). The second line is one example x. Then n_in lines give W1 (n_h numbers each), one line b1, n_h lines W2 (n_out numbers each) and one line b2.\nDo the whole forward pass: h = max(0, x @ W1 + b1), then out = h @ W2 + b2 (no activation on the last layer). Print out on one line, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 3 1\n1 2\n1 -1 2\n0.5 0 -1\n0 0 1\n2\n1\n-1\n0.5\n",
+     "out": "3.50"
+    },
+    {
+     "in": "3 4 1\n3.5 -3 3.5\n3 -3 -1 0\n1 3 -1 2\n-2 3 1 -2\n0 -1 1 -3\n-3\n1\n-1\n3\n3\n",
+     "out": "-2.50"
+    },
+    {
+     "in": "3 2 2\n-0.5 2 -3\n-2 -2\n-3 3\n-2 0\n-2 -3\n1 -3\n3 3\n1 2\n",
+     "out": "13.00 14.00"
+    },
+    {
+     "in": "2 3 1\n-0.5 0.5\n1 -3 1\n3 0 0\n-1 3 2\n3\n2\n-2\n-1\n",
+     "out": "5.00"
+    },
+    {
+     "in": "3 4 1\n-0.5 -2 2.5\n1 -3 2 -1\n1 1 -3 3\n1 1 -1 -1\n-3 -2 1 3\n0\n-1\n0\n2\n-3\n",
+     "out": "-3.00"
+    },
+    {
+     "in": "2 4 2\n3.5 -2.5\n1 -3 -1 0\n-2 2 2 -2\n-3 2 2 -3\n3 3\n1 2\n-2 0\n3 3\n3 -3\n",
+     "out": "25.50 19.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The hidden values (after ReLU) go into the output layer, h @ W2 + b2: 3.50."
+    },
+    {
+     "test": 1,
+     "why": "The hidden values (after ReLU) go into the output layer, h @ W2 + b2: -2.50."
+    },
+    {
+     "test": 2,
+     "why": "The hidden values (after ReLU) go into the output layer, h @ W2 + b2: 13.00 14.00."
+    }
+   ],
+   "hints": {
+    "idea": "Two layers in a row: the output of the first is the input of the second.",
+    "approach": "First the hidden layer with ReLU, then h @ W2 + b2.",
+    "outline": "h = np.maximum(0, x @ W1 + b1); out = h @ W2 + b2; print with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes, x, W1, b1, W2 and b2.",
+     "h = np.maximum(0, x @ W1 + b1).",
+     "out = h @ W2 + b2.",
+     "Print out with 2 decimals."
+    ],
+    "why": "This is the forward pass of a one-hidden-layer network, the basic shape of most networks. Time O(n_in x n_h + n_h x n_out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nh = np.maximum(0, x @ W1 + b1)\nout = h @ W2 + b2\nprint(\" \".join(f\"{v:.2f}\" for v in out))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\n# hidden layer with ReLU, then the output layer\nout = b2\nprint(\" \".join(f\"{v:.2f}\" for v in out))\n"
+   },
+   "mistake": {
+    "text": "Using x @ W2 for the second layer.",
+    "why": "The second layer reads the hidden values h, which have n_h numbers, so it is h @ W2."
+   }
+  },
+  {
+   "id": "dl-3-2-q3",
+   "display": "3.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Shapes through a network",
+   "prompt": "The first line is n, the number of examples in a batch. The second line gives the layer sizes, like 64 32 10 (the input size, then each layer's neurons).\nPrint input <n> <first size>, then for each layer j (from 1): layer <j> <rows> <columns>, the shape of that layer's output.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4\n2 3 1\n",
+     "out": "input 4 2\nlayer 1 4 3\nlayer 2 4 1"
+    },
+    {
+     "in": "5\n64 32 10\n",
+     "out": "input 5 64\nlayer 1 5 32\nlayer 2 5 10"
+    },
+    {
+     "in": "8\n64 128 64 10\n",
+     "out": "input 8 64\nlayer 1 8 128\nlayer 2 8 64\nlayer 3 8 10"
+    },
+    {
+     "in": "1\n3 5 2\n",
+     "out": "input 1 3\nlayer 1 1 5\nlayer 2 1 2"
+    },
+    {
+     "in": "16\n100 20\n",
+     "out": "input 16 100\nlayer 1 16 20"
+    },
+    {
+     "in": "3\n4 8 8 8 2\n",
+     "out": "input 3 4\nlayer 1 3 8\nlayer 2 3 8\nlayer 3 3 8\nlayer 4 3 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The rows stay 4; each layer gives its number of neurons as columns: input 4 2; layer 1 4 3; layer 2 4 1."
+    },
+    {
+     "test": 1,
+     "why": "The rows stay 5; each layer gives its number of neurons as columns: input 5 64; layer 1 5 32; layer 2 5 10."
+    },
+    {
+     "test": 2,
+     "why": "The rows stay 8; each layer gives its number of neurons as columns: input 8 64; layer 1 8 128; layer 2 8 64; layer 3 8 10."
+    }
+   ],
+   "hints": {
+    "idea": "Each layer turns (n, in) into (n, out): the rows stay, the columns become the layer's size.",
+    "approach": "You can build zero arrays of the right shapes and multiply them, or just use the sizes.",
+    "outline": "A = np.zeros((n, sizes[0])); for each layer: A = A @ np.zeros((in, out)); print A.shape."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the list of sizes.",
+     "Print the input shape: n and sizes[0].",
+     "For each neighbouring pair of sizes, the output has n rows and sizes[j + 1] columns.",
+     "Print one line per layer."
+    ],
+    "why": "Following shapes layer by layer is how you plan and debug a network before any training. Time O(number of layers) with the sizes."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nsizes = [int(v) for v in input().split()]\nA = np.zeros((n, sizes[0]))\nprint(\"input\", A.shape[0], A.shape[1])\nfor j in range(len(sizes) - 1):\n    W = np.zeros((sizes[j], sizes[j + 1]))\n    A = A @ W\n    print(f\"layer {j + 1}\", A.shape[0], A.shape[1])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nsizes = [int(v) for v in input().split()]\nprint(\"input\", n, sizes[0])\n# one line per layer: the shape of its output\n"
+   },
+   "mistake": {
+    "text": "Printing the weight matrix shape (in, out) instead of the output shape (n, out).",
+    "why": "The question asks for what comes out of each layer: n rows, out columns."
+   }
+  },
+  {
+   "id": "dl-3-2-q4",
+   "display": "3.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A probability at the end",
+   "prompt": "The first line is n_in n_h n_out (inputs, hidden neurons, outputs). The second line is one example x. Then n_in lines give W1 (n_h numbers each), one line b1, n_h lines W2 (n_out numbers each) and one line b2. Here n_out is 1.\nDo the forward pass (ReLU on the hidden layer, none on the output layer) to get one score z, then turn it into a probability with sigmoid (2.3): p = 1 / (1 + exp(-z)). Print probability <p> with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 4 1\n-0.5 1\n3 -2 -1 0\n-2 1 0 2\n-3 -1 0 2\n-3\n-2\n-2\n0\n-2\n",
+     "out": "probability 0.007"
+    },
+    {
+     "in": "3 2 1\n1.5 0 -0.5\n2 -3\n-2 0\n1 -1\n-3 1\n0\n2\n-3\n",
+     "out": "probability 0.047"
+    },
+    {
+     "in": "2 2 1\n2 -2\n-1 0\n-2 3\n0 0\n2\n3\n-1\n",
+     "out": "probability 0.953"
+    },
+    {
+     "in": "3 2 1\n-0.5 -1 2.5\n-2 -3\n0 -2\n-2 2\n-3 -1\n-3\n0\n-1\n",
+     "out": "probability 0.269"
+    },
+    {
+     "in": "3 2 1\n1 2.5 2\n-3 -3\n-2 -2\n1 3\n1 -3\n3\n-2\n-2\n",
+     "out": "probability 0.119"
+    },
+    {
+     "in": "2 3 1\n3 3\n-3 -3 1\n-2 3 -2\n-3 -2 -3\n0\n2\n-1\n2\n",
+     "out": "probability 0.881"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The forward pass gives one score z; sigmoid 1 / (1 + exp(-z)) turns it into a number between 0 and 1: probability 0.007."
+    },
+    {
+     "test": 1,
+     "why": "The forward pass gives one score z; sigmoid 1 / (1 + exp(-z)) turns it into a number between 0 and 1: probability 0.047."
+    },
+    {
+     "test": 2,
+     "why": "The forward pass gives one score z; sigmoid 1 / (1 + exp(-z)) turns it into a number between 0 and 1: probability 0.953."
+    }
+   ],
+   "hints": {
+    "idea": "A yes or no question (a positive review? a fraud?) ends with one neuron and a sigmoid.",
+    "approach": "out has one number, out[0]; np.exp(-z) works on it.",
+    "outline": "h; z = (h @ W2 + b2)[0]; p = 1 / (1 + np.exp(-z)); print with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the network and x.",
+     "h = np.maximum(0, x @ W1 + b1).",
+     "z = (h @ W2 + b2)[0].",
+     "p = 1 / (1 + np.exp(-z)); print it with 3 decimals."
+    ],
+    "why": "Sigmoid squeezes any score into 0 to 1, so the network's answer reads as a probability. 3.3 uses it for the binary loss. Time O(n_in x n_h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nh = np.maximum(0, x @ W1 + b1)\nz = h @ W2 + b2\np = 1 / (1 + np.exp(-z[0]))\nprint(f\"probability {p:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nh = np.maximum(0, x @ W1 + b1)\nz = h @ W2 + b2\n# turn the score into a probability with sigmoid\nprint(f\"probability {z[0]:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Putting sigmoid on the hidden layer instead of ReLU, and none at the end.",
+    "why": "Here the hidden layer uses ReLU and only the last score goes through sigmoid."
+   }
+  },
+  {
+   "id": "dl-3-2-q5",
+   "display": "3.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Is it XOR?",
+   "prompt": "The first line is n_in n_h n_out. Then n_in lines give W1 (n_h numbers each), one line b1, n_h lines W2 (n_out numbers each) and one line b2. Here n_in is 2 and n_out is 1.\nRun the network (ReLU on the hidden layer) on the four inputs [0, 0], [0, 1], [1, 0], [1, 1] in that order. Print one line per input: x1 x2 <out> (out with exactly 2 decimals). Last print XOR yes if every output is within 0.25 of XOR's answer (0, 1, 1, 0), else XOR no.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 2 1\n1 1\n1 1\n0 -1\n1\n-2\n0\n",
+     "out": "0 0 0.00\n0 1 1.00\n1 0 1.00\n1 1 0.00\nXOR yes"
+    },
+    {
+     "in": "2 2 1\n1 1\n1 1\n0 -1\n1\n-1\n0\n",
+     "out": "0 0 0.00\n0 1 1.00\n1 0 1.00\n1 1 1.00\nXOR no"
+    },
+    {
+     "in": "2 2 1\n1 -1\n-1 1\n0 0\n0.9\n0.9\n0.05\n",
+     "out": "0 0 0.05\n0 1 0.95\n1 0 0.95\n1 1 0.05\nXOR yes"
+    },
+    {
+     "in": "2 2 1\n2 1\n2 1\n0 -1\n0.5\n-1.5\n0\n",
+     "out": "0 0 0.00\n0 1 1.00\n1 0 1.00\n1 1 0.50\nXOR no"
+    },
+    {
+     "in": "2 2 1\n1 1\n1 1\n-0.5 -1.5\n1\n-2\n0.5\n",
+     "out": "0 0 0.50\n0 1 1.00\n1 0 1.00\n1 1 1.00\nXOR no"
+    },
+    {
+     "in": "2 3 1\n1 -1 1\n-1 1 1\n0 0 -1\n1\n1\n-1\n0.1\n",
+     "out": "0 0 0.10\n0 1 1.10\n1 0 1.10\n1 1 -0.90\nXOR no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The four outputs are 0.00, 1.00, 1.00, 0.00; XOR needs 0, 1, 1, 0 (each within 0.25): XOR yes."
+    },
+    {
+     "test": 1,
+     "why": "The four outputs are 0.00, 1.00, 1.00, 1.00; XOR needs 0, 1, 1, 0 (each within 0.25): XOR no."
+    },
+    {
+     "test": 2,
+     "why": "The four outputs are 0.05, 0.95, 0.95, 0.05; XOR needs 0, 1, 1, 0 (each within 0.25): XOR yes."
+    }
+   ],
+   "hints": {
+    "idea": "XOR is 1 when exactly one input is 1. A hidden layer can make it, as the lesson's hand weights show.",
+    "approach": "Put the four inputs in a (4, 2) array and do the forward pass for all at once; compare with np.abs(out - target) <= 0.25.",
+    "outline": "X; out = (np.maximum(0, X @ W1 + b1) @ W2 + b2)[:, 0]; print each; np.all(...) decides yes or no."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the weights.",
+     "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]]) and target = [0, 1, 1, 0].",
+     "Forward pass for the batch; take column 0.",
+     "Print the four lines.",
+     "Print XOR yes or XOR no."
+    ],
+    "why": "Checking a network against a truth table is the simplest test of whether it does what you want. Here some weights solve XOR and some do not. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\ntarget = np.array([0, 1, 1, 0])\nout = (np.maximum(0, X @ W1 + b1) @ W2 + b2)[:, 0]\nfor x, o in zip(X, out):\n    print(x[0], x[1], f\"{o:.2f}\")\nprint(\"XOR yes\" if np.all(np.abs(out - target) <= 0.25) else \"XOR no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\n# forward pass for the four inputs, then compare with XOR's 0 1 1 0\nfor x in X:\n    print(x[0], x[1], f\"{0:.2f}\")\nprint(\"XOR yes\")\n"
+   },
+   "mistake": {
+    "text": "Rounding the outputs before comparing, so 0.6 counts as 1.",
+    "why": "The rule is within 0.25 of the answer: use np.abs(out - target) <= 0.25."
+   }
+  },
+  {
+   "id": "dl-3-2-q6",
+   "display": "3.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A batch forward pass",
+   "prompt": "The first line is n n_in n_h n_out. Then n lines give the examples X (n_in numbers each), n_in lines W1, one line b1, n_h lines W2 and one line b2.\nDo the forward pass for the whole batch at once (ReLU on the hidden layer, none on the output). Print one line per example with its n_out outputs, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2 3 1\n1 2\n0 1\n2 -1\n1 -1 2\n0.5 0 -1\n0 0 1\n2\n1\n-1\n0.5\n",
+     "out": "3.50\n1.50\n-2.50"
+    },
+    {
+     "in": "3 2 3 2\n3.5 0.5\n3 3\n-1.5 2.5\n-2 -3 -1\n1 0 1\n0 0 3\n1 -1\n1 3\n0 1\n-2 1\n",
+     "out": "-2.00 1.00\n-2.00 4.00\n8.00 16.00"
+    },
+    {
+     "in": "3 3 2 1\n-1.5 0.5 -1\n-1 -1.5 0\n2 2.5 2\n-3 -3\n1 0\n2 0\n1 2\n3\n1\n0\n",
+     "out": "18.50\n12.50\n4.50"
+    },
+    {
+     "in": "3 3 4 1\n-1 2 2\n-2 2.5 1\n3 -1.5 -3\n3 -2 2 0\n1 2 -2 -3\n0 -2 2 -3\n-1 1 1 -1\n1\n0\n3\n0\n1\n",
+     "out": "1.00\n1.00\n19.50"
+    },
+    {
+     "in": "2 2 3 2\n0 3\n3 2\n-1 0 -2\n3 0 -2\n3 -1 3\n-2 3\n2 1\n-1 -2\n3 3\n",
+     "out": "-21.00 39.00\n-9.00 21.00"
+    },
+    {
+     "in": "2 3 3 3\n-1.5 2 0.5\n0 0 2\n-1 2 2\n-3 2 2\n-1 2 0\n2 2 2\n3 -2 -3\n2 -2 3\n0 2 -2\n1 -2 -1\n",
+     "out": "9.00 -4.00 5.00\n13.00 -10.00 13.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every row goes through the hidden layer (ReLU) and the output layer: 3.50; 1.50; -2.50."
+    },
+    {
+     "test": 1,
+     "why": "Every row goes through the hidden layer (ReLU) and the output layer: -2.00 1.00; -2.00 4.00; 8.00 16.00."
+    },
+    {
+     "test": 2,
+     "why": "Every row goes through the hidden layer (ReLU) and the output layer: 18.50; 12.50; 4.50."
+    }
+   ],
+   "hints": {
+    "idea": "The same two lines work for one example or many: X @ W1 has one row per example.",
+    "approach": "H = np.maximum(0, X @ W1 + b1) is (n, n_h); H @ W2 + b2 is (n, n_out).",
+    "outline": "Read X and the weights; H; out; print each row with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes and X.",
+     "Read W1, b1, W2 and b2.",
+     "H = np.maximum(0, X @ W1 + b1).",
+     "out = H @ W2 + b2; print each row."
+    ],
+    "why": "Real training always runs batches; the code is the same as for one example. Time O(n x (n_in x n_h + n_h x n_out))."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, n_in, n_h, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nH = np.maximum(0, X @ W1 + b1)\nout = H @ W2 + b2\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, n_in, n_h, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nout = X @ W1 + b1\n# the hidden layer needs ReLU, and then the output layer\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Looping over rows and forgetting ReLU inside the loop.",
+    "why": "Write the batch version once: two matrix products and one np.maximum."
+   }
+  },
+  {
+   "id": "dl-3-2-q7",
+   "display": "3.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Predicted class for each row",
+   "prompt": "The first line is n n_in n_h n_out. Then n lines give the examples X (n_in numbers each), n_in lines W1, one line b1, n_h lines W2 and one line b2. The last line gives the n_out class names.\nDo the forward pass (ReLU hidden, none at the end). For each example print row <i>: <name> (i from 1), the class with the biggest output. Then print each class name with how many rows were given that class, in the order of the names. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4 2 4 3\n3 -2.5\n0.5 1.5\n3.5 3.5\n2.5 -2.5\n3 2 -2 2\n-2 2 -3 2\n2 1 -1 0\n-2 1 -2\n0 3 3\n1 -2 -1\n-2 2 3\n2 1 2\nhealthy leaf_spot blight\n",
+     "out": "row 1: leaf_spot\nrow 2: blight\nrow 3: leaf_spot\nrow 4: leaf_spot\nhealthy 0\nleaf_spot 3\nblight 1"
+    },
+    {
+     "in": "3 3 2 3\n2 -1 1.5\n-1.5 -1 -0.5\n-1 3 -1.5\n1 -2\n-1 -3\n-1 3\n-1 -2\n2 1 2\n3 3 -2\n-3 -2 1\nhealthy leaf_spot blight\n",
+     "out": "row 1: leaf_spot\nrow 2: leaf_spot\nrow 3: blight\nhealthy 0\nleaf_spot 2\nblight 1"
+    },
+    {
+     "in": "3 2 4 4\n2.5 2\n1 -3\n2.5 -1.5\n2 -2 -2 -3\n2 2 3 3\n1 -3 0 1\n-1 -2 -3 -1\n-2 -1 2 1\n-3 0 -1 3\n-2 2 3 0\n1 -1 -3 0\nzero one two three\n",
+     "out": "row 1: three\nrow 2: zero\nrow 3: zero\nzero 2\none 0\ntwo 0\nthree 1"
+    },
+    {
+     "in": "3 3 2 3\n-2 2 3.5\n-3 -3 -2.5\n-1 -1.5 3.5\n-1 -2\n-1 -1\n2 2\n-2 1\n-3 2 3\n0 -3 -3\n0 2 1\nhealthy leaf_spot blight\n",
+     "out": "row 1: blight\nrow 2: healthy\nrow 3: blight\nhealthy 1\nleaf_spot 0\nblight 2"
+    },
+    {
+     "in": "3 3 3 4\n-2 1.5 -1\n-2 2.5 3\n1.5 3 3\n3 -2 -1\n2 -3 0\n-2 2 3\n1 0 -2\n2 -3 -3 0\n2 1 1 1\n-2 -1 3 0\n3 -2 1 0\nzero one two three\n",
+     "out": "row 1: zero\nrow 2: two\nrow 3: zero\nzero 2\none 0\ntwo 1\nthree 0"
+    },
+    {
+     "in": "3 2 4 3\n1.5 -3\n2 2\n-1.5 -1.5\n-1 0 0 -2\n3 0 1 0\n-2 2 1 2\n1 0 -2\n-2 -1 1\n2 3 -1\n-3 0 -2\n-3 -3 0\nhealthy leaf_spot blight\n",
+     "out": "row 1: blight\nrow 2: leaf_spot\nrow 3: leaf_spot\nhealthy 0\nleaf_spot 2\nblight 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The biggest output of each row names its class: row 1: leaf_spot; row 2: blight; row 3: leaf_spot; row 4: leaf_spot; healthy 0; leaf_spot 3; blight 1."
+    },
+    {
+     "test": 1,
+     "why": "The biggest output of each row names its class: row 1: leaf_spot; row 2: leaf_spot; row 3: blight; healthy 0; leaf_spot 2; blight 1."
+    },
+    {
+     "test": 2,
+     "why": "The biggest output of each row names its class: row 1: three; row 2: zero; row 3: zero; zero 2; one 0; two 0; three 1."
+    }
+   ],
+   "hints": {
+    "idea": "A classifier has one output per class; the biggest one is its answer.",
+    "approach": "out.argmax(axis=1) or np.argmax per row; pred.count(name) counts.",
+    "outline": "out = forward pass; pred = [names[argmax of row]]; print rows; for each name print the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes, X, the weights and the names.",
+     "Forward pass for the batch.",
+     "For each row, the name at np.argmax(row).",
+     "Print the rows, then each name with its count."
+    ],
+    "why": "This is how a digit or crop network gives its answer: the forward pass makes one score per class and the largest wins. Time O(n x network size)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, n_in, n_h, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\nnames = input().split()\nout = np.maximum(0, X @ W1 + b1) @ W2 + b2\npred = [names[int(np.argmax(row))] for row in out]\nfor i, p in enumerate(pred, start=1):\n    print(f\"row {i}: {p}\")\nfor name in names:\n    print(name, pred.count(name))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, n_in, n_h, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\nnames = input().split()\n# forward pass, then the class with the biggest output for each row\nfor i in range(1, n + 1):\n    print(f\"row {i}: {names[0]}\")\nfor name in names:\n    print(name, 0)\n"
+   },
+   "mistake": {
+    "text": "Using np.argmax over the whole table.",
+    "why": "Each row needs its own argmax: out.argmax(axis=1)."
+   }
+  },
+  {
+   "id": "dl-3-2-q8",
+   "display": "3.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Two layers into one",
+   "prompt": "The first line is n_in n_h n_out. Then n_in lines give W1 (n_h numbers each), one line b1, n_h lines W2 (n_out numbers each) and one line b2.\nThere is NO activation between the two layers. Show that they are just one layer: work out W = W1 @ W2 and b = b1 @ W2 + b2. Print W (n_in lines, n_out numbers each) and then b <numbers>, every number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 2 1\n1 1\n1 1\n0 -1\n1\n-2\n0\n",
+     "out": "-1.00\n-1.00\nb 2.00"
+    },
+    {
+     "in": "2 2 1\n-2 -2\n-2 -1\n-1 -3\n2\n3\n3\n",
+     "out": "-10.00\n-7.00\nb -8.00"
+    },
+    {
+     "in": "2 2 1\n1 0\n-3 0\n1 3\n3\n3\n2\n",
+     "out": "3.00\n-9.00\nb 14.00"
+    },
+    {
+     "in": "2 3 2\n0 -1 -1\n-3 3 2\n-3 3 1\n-3 -2\n1 -1\n-1 2\n-1 0\n",
+     "out": "0.00 -1.00\n10.00 7.00\nb 10.00 5.00"
+    },
+    {
+     "in": "2 2 2\n2 -2\n-2 1\n0 -1\n1 3\n2 0\n3 3\n",
+     "out": "-2.00 6.00\n0.00 -6.00\nb 1.00 3.00"
+    },
+    {
+     "in": "2 3 1\n3 2 2\n1 1 -3\n-1 -3 1\n-2\n-3\n1\n0\n",
+     "out": "-10.00\n-8.00\nb 12.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "W = W1 @ W2 and b = b1 @ W2 + b2 give one layer with the same outputs as the two layers without ReLU: -1.00; -1.00; b 2.00."
+    },
+    {
+     "test": 1,
+     "why": "W = W1 @ W2 and b = b1 @ W2 + b2 give one layer with the same outputs as the two layers without ReLU: -10.00; -7.00; b -8.00."
+    },
+    {
+     "test": 2,
+     "why": "W = W1 @ W2 and b = b1 @ W2 + b2 give one layer with the same outputs as the two layers without ReLU: 3.00; -9.00; b 14.00."
+    }
+   ],
+   "hints": {
+    "idea": "(x @ W1 + b1) @ W2 + b2 = x @ (W1 @ W2) + (b1 @ W2 + b2).",
+    "approach": "W1 @ W2 has shape (n_in, n_out); b1 @ W2 + b2 has shape (n_out,).",
+    "outline": "Read the weights; W = W1 @ W2; b = b1 @ W2 + b2; print the rows, then b."
+   },
+   "tutorial": {
+    "steps": [
+     "Read W1, b1, W2 and b2.",
+     "W = W1 @ W2.",
+     "b = b1 @ W2 + b2.",
+     "Print the rows of W and then b."
+    ],
+    "why": "This is why activations matter: without them, any number of layers is one straight-line layer, and depth buys nothing. Time O(n_in x n_h x n_out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\nW = W1 @ W2\nb = b1 @ W2 + b2\nfor row in W:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\nprint(\"b\", \" \".join(f\"{v:.2f}\" for v in b))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_h, n_out = map(int, input().split())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(n_h)])\nb2 = np.array([float(v) for v in input().split()])\n\n# one layer that does the same as the two layers without activation\nW = W1\nb = b1\nfor row in W:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\nprint(\"b\", \" \".join(f\"{v:.2f}\" for v in b))\n"
+   },
+   "mistake": {
+    "text": "Writing b = b1 + b2.",
+    "why": "b1 also passes through the second layer's weights: b = b1 @ W2 + b2."
+   }
+  },
+  {
+   "id": "dl-3-2-q9",
+   "display": "3.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A price network for flats",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input's first line is h; then 3 lines give W1 (h numbers each), one line b1, h lines W2 (1 number each) and one line b2.\nMake three features per flat: area_sqft / 1000, bedrooms and age_years / 10. Do the forward pass (ReLU on the hidden layer, none on the output) to predict price_lakh. Print one line per flat: <area_sqft> <locality> predicted <p> actual <a> (p and a with exactly 2 decimals). Last print mean absolute error <e> with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,18,Mango Garden,50.9\n1050,2,11,Lake View,59.8\n1520,3,16,Kaveri Nagar,93.9\n1110,2,11,Lake View,63.7\n1690,3,3,Station Road,103.9\n1710,3,10,Mango Garden,98.8\n"
+   },
+   "tests": [
+    {
+     "in": "2\n60 10\n5 0\n-3 0\n0 -5\n1\n1\n0\n",
+     "out": "960 Mango Garden predicted 66.80 actual 50.90\n1050 Lake View predicted 75.20 actual 59.80\n1520 Kaveri Nagar predicted 111.60 actual 93.90\n1110 Lake View predicted 79.40 actual 63.70\n1690 Station Road predicted 127.40 actual 103.90\n1710 Mango Garden predicted 126.70 actual 98.80\nmean absolute error 19.35",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,18,Mango Garden,50.9\n1050,2,11,Lake View,59.8\n1520,3,16,Kaveri Nagar,93.9\n1110,2,11,Lake View,63.7\n1690,3,3,Station Road,103.9\n1710,3,10,Mango Garden,98.8\n"
+     }
+    },
+    {
+     "in": "2\n50 0\n0 2\n-2 0\n0 -5\n1\n1\n-5\n",
+     "out": "1860 Mango Garden predicted 89.00 actual 115.60\n1650 Station Road predicted 77.70 actual 98.50\n1130 Lake View predicted 49.30 actual 63.90\n1940 Mango Garden predicted 92.80 actual 119.60\n1860 Mango Garden predicted 89.00 actual 115.10\n1490 Kaveri Nagar predicted 68.70 actual 93.00\nmean absolute error 23.20",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1860,3,0,Mango Garden,115.6\n1650,3,4,Station Road,98.5\n1130,2,11,Lake View,63.9\n1940,3,1,Mango Garden,119.6\n1860,3,0,Mango Garden,115.1\n1490,3,9,Kaveri Nagar,93.0\n"
+     }
+    },
+    {
+     "in": "3\n65 0 5\n3 2 0\n-3 0 -1\n0 -10 1\n1\n1\n1\n5\n",
+     "out": "1250 Kaveri Nagar predicted 98.10 actual 82.00\n1070 Kaveri Nagar predicted 84.90 actual 69.80\n1620 Kaveri Nagar predicted 128.00 actual 110.20\n1470 Kaveri Nagar predicted 115.10 actual 90.20\n1250 Kaveri Nagar predicted 97.70 actual 81.50\n1610 Station Road predicted 122.90 actual 84.50\n1640 Kaveri Nagar predicted 129.80 actual 110.50\nmean absolute error 21.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1250,3,11,Kaveri Nagar,82.0\n1070,2,5,Kaveri Nagar,69.8\n1620,3,1,Kaveri Nagar,110.2\n1470,3,7,Kaveri Nagar,90.2\n1250,3,12,Kaveri Nagar,81.5\n1610,3,12,Station Road,84.5\n1640,3,0,Kaveri Nagar,110.5\n"
+     }
+    },
+    {
+     "in": "2\n55 0\n3 0\n-3 0\n0 -5\n1\n1\n-5\n",
+     "out": "1940 Lake View predicted 110.40 actual 124.90\n1850 Kaveri Nagar predicted 103.95 actual 116.20\n1270 Mango Garden predicted 67.55 actual 73.90\n1240 Station Road predicted 64.40 actual 69.80\n1250 Station Road predicted 69.45 actual 74.10\n1240 Kaveri Nagar predicted 65.60 actual 80.40\n1280 Kaveri Nagar predicted 73.20 actual 83.40\n1690 Mango Garden predicted 93.65 actual 97.60\nmean absolute error 9.01",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,3,1,Lake View,124.9\n1850,3,6,Kaveri Nagar,116.2\n1270,2,11,Mango Garden,73.9\n1240,2,16,Station Road,69.8\n1250,2,1,Station Road,74.1\n1240,2,12,Kaveri Nagar,80.4\n1280,3,4,Kaveri Nagar,83.4\n1690,3,11,Mango Garden,97.6\n"
+     }
+    },
+    {
+     "in": "3\n50 10 5\n0 2 0\n-3 0 0\n0 -10 1\n1\n1\n1\n0\n",
+     "out": "1510 Kaveri Nagar predicted 91.55 actual 97.70\n620 Station Road predicted 33.90 actual 34.50\n1920 Mango Garden predicted 121.50 actual 118.30\n1200 Station Road predicted 68.50 actual 69.60\n1260 Kaveri Nagar predicted 78.00 actual 80.60\n1130 Lake View predicted 65.45 actual 64.40\n1090 Kaveri Nagar predicted 64.65 actual 73.20\n1650 Mango Garden predicted 101.25 actual 97.30\nmean absolute error 3.40",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,12,Kaveri Nagar,97.7\n620,1,4,Station Road,34.5\n1920,3,1,Mango Garden,118.3\n1200,2,15,Station Road,69.6\n1260,3,3,Kaveri Nagar,80.6\n1130,2,10,Lake View,64.4\n1090,2,4,Kaveri Nagar,73.2\n1650,3,10,Mango Garden,97.3\n"
+     }
+    },
+    {
+     "in": "3\n55 0 5\n5 2 0\n-4 0 -1\n0 -5 1\n1\n1\n1\n0\n",
+     "out": "1610 Station Road predicted 111.10 actual 98.10\n990 Lake View predicted 61.40 actual 63.00\n1730 Mango Garden predicted 115.30 actual 100.40\n1490 Kaveri Nagar predicted 100.40 actual 96.50\n1890 Lake View predicted 124.40 actual 111.50\n1070 Lake View predicted 70.20 actual 60.50\nmean absolute error 9.33",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1610,3,5,Station Road,98.1\n990,2,18,Lake View,63.0\n1730,3,11,Mango Garden,100.4\n1490,3,12,Kaveri Nagar,96.5\n1890,4,26,Lake View,111.5\n1070,2,10,Lake View,60.5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Features area / 1000, bedrooms, age / 10 go through the hidden layer and the output: 960 Mango Garden predicted 66.80 actual 50.90; ... mean absolute error 19.35."
+    },
+    {
+     "test": 1,
+     "why": "Features area / 1000, bedrooms, age / 10 go through the hidden layer and the output: 1860 Mango Garden predicted 89.00 actual 115.60; ... mean absolute error 23.20."
+    },
+    {
+     "test": 2,
+     "why": "Features area / 1000, bedrooms, age / 10 go through the hidden layer and the output: 1250 Kaveri Nagar predicted 98.10 actual 82.00; ... mean absolute error 21.11."
+    }
+   ],
+   "hints": {
+    "idea": "A regression network ends with one neuron and no activation; its output is the price.",
+    "approach": "np.column_stack builds F (rows x 3). After the forward pass take column 0. The error is the mean of |pred - actual|.",
+    "outline": "F; pred = (np.maximum(0, F @ W1 + b1) @ W2 + b2)[:, 0]; print each flat; np.abs(pred - y).mean()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h, W1, b1, W2 and b2.",
+     "Read flats.csv; F = column_stack of the three scaled features.",
+     "pred = forward pass, column 0.",
+     "Print each flat's line.",
+     "Print the mean absolute error."
+    ],
+    "why": "The weights here are made up, so the error shows how far a hand-made network is from the prices; training (Chapter 4 and 6.2) moves the weights to make it small. Time O(rows x h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\nflats = pd.read_csv(\"flats.csv\")\nF = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"], flats[\"age_years\"] / 10])\npred = (np.maximum(0, F @ W1 + b1) @ W2 + b2)[:, 0]\nfor area, loc, p, a in zip(flats[\"area_sqft\"], flats[\"locality\"], pred, flats[\"price_lakh\"]):\n    print(f\"{area} {loc} predicted {p:.2f} actual {a:.2f}\")\nprint(f\"mean absolute error {np.abs(pred - flats['price_lakh'].to_numpy()).mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\nflats = pd.read_csv(\"flats.csv\")\n# three features, the hidden layer with ReLU, the output layer, then the error\nfor area, loc, a in zip(flats[\"area_sqft\"], flats[\"locality\"], flats[\"price_lakh\"]):\n    print(f\"{area} {loc} predicted {0:.2f} actual {a:.2f}\")\nprint(f\"mean absolute error {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Feeding the raw area (like 1200) so the hidden values explode.",
+    "why": "Scale the inputs as asked: area / 1000 and age / 10."
+   }
+  },
+  {
+   "id": "dl-3-2-q10",
+   "display": "3.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "An untrained digits network",
+   "prompt": "digits.csv has the columns p0 to p63 (pixels 0 to 16) and digit. The input is one line: h, the number of hidden neurons.\nX = pixels / 16. Make the weights exactly so: rng = np.random.default_rng(0); W1 = rng.normal(0, 0.1, size=(64, h)); W2 = rng.normal(0, 0.1, size=(h, 10)); b1 and b2 are zeros. Forward pass: out = max(0, X @ W1 + b1) @ W2 + b2, 10 scores per picture; the prediction is the digit with the biggest score.\nPrint one line per row: row <i>: predicted <p> true <d> (i from 1), then correct <c> of <n>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,13,15,2,0,0,0,6,10,15,12,0,1,0,0,16,0,16,16,0,0,0,0,0,0,16,15,0,0,2,0,0,0,14,11,0,0,0,2,0,0,15,15,0,0,0,0,0,0,11,10,0,0,0,0,16,10,14,13,9,13,0,1\n0,14,15,9,11,13,16,0,0,0,0,0,0,13,11,1,0,0,0,0,9,16,0,0,0,0,0,0,12,11,0,0,0,0,0,16,14,0,0,0,0,0,0,13,15,0,5,0,0,0,11,9,0,0,0,3,0,0,11,14,0,0,0,0,7\n0,0,0,2,13,8,0,0,0,0,0,11,12,14,0,0,0,0,11,0,16,12,0,0,0,15,0,0,13,12,0,0,0,14,12,15,16,16,15,0,0,0,0,0,10,15,0,0,0,0,0,0,12,12,0,0,0,0,0,4,10,15,4,0,4\n0,0,11,15,10,13,1,0,0,13,10,0,0,12,13,0,0,0,0,0,0,12,16,0,0,0,0,10,16,12,0,0,0,0,0,0,0,16,8,0,0,0,0,0,0,14,14,0,0,12,11,0,0,16,15,0,0,4,11,10,16,10,0,0,3\n0,0,13,16,11,15,1,0,0,10,15,0,0,14,13,0,0,15,0,0,0,0,11,0,0,12,0,1,0,0,16,3,0,13,0,0,0,0,13,0,0,11,0,2,0,0,11,0,0,16,13,0,0,10,14,0,0,0,13,10,14,12,0,0,0\n0,4,8,16,16,16,0,0,0,16,15,0,0,16,13,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,11,16,0,0,0,0,0,16,12,0,0,0,0,5,16,11,0,0,0,0,0,0,9,14,12,14,15,16,0,2\n0,0,13,16,10,15,0,0,0,12,15,0,0,14,16,0,0,15,0,0,0,0,12,0,0,11,0,3,0,0,14,2,0,15,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,14,0,0,12,15,0,0,0,13,11,16,12,0,0,0\n0,0,14,12,13,13,0,0,2,14,11,0,1,10,12,0,0,11,13,0,0,14,10,0,0,0,14,13,15,16,0,2,0,13,16,0,0,15,15,0,0,11,16,0,0,12,13,0,0,16,16,0,0,13,12,0,0,3,10,16,16,16,0,0,8\n"
+   },
+   "tests": [
+    {
+     "in": "8\n",
+     "out": "row 1: predicted 4 true 1\nrow 2: predicted 4 true 7\nrow 3: predicted 4 true 4\nrow 4: predicted 4 true 3\nrow 5: predicted 5 true 0\nrow 6: predicted 7 true 2\nrow 7: predicted 5 true 0\nrow 8: predicted 4 true 8\ncorrect 1 of 8",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,13,15,2,0,0,0,6,10,15,12,0,1,0,0,16,0,16,16,0,0,0,0,0,0,16,15,0,0,2,0,0,0,14,11,0,0,0,2,0,0,15,15,0,0,0,0,0,0,11,10,0,0,0,0,16,10,14,13,9,13,0,1\n0,14,15,9,11,13,16,0,0,0,0,0,0,13,11,1,0,0,0,0,9,16,0,0,0,0,0,0,12,11,0,0,0,0,0,16,14,0,0,0,0,0,0,13,15,0,5,0,0,0,11,9,0,0,0,3,0,0,11,14,0,0,0,0,7\n0,0,0,2,13,8,0,0,0,0,0,11,12,14,0,0,0,0,11,0,16,12,0,0,0,15,0,0,13,12,0,0,0,14,12,15,16,16,15,0,0,0,0,0,10,15,0,0,0,0,0,0,12,12,0,0,0,0,0,4,10,15,4,0,4\n0,0,11,15,10,13,1,0,0,13,10,0,0,12,13,0,0,0,0,0,0,12,16,0,0,0,0,10,16,12,0,0,0,0,0,0,0,16,8,0,0,0,0,0,0,14,14,0,0,12,11,0,0,16,15,0,0,4,11,10,16,10,0,0,3\n0,0,13,16,11,15,1,0,0,10,15,0,0,14,13,0,0,15,0,0,0,0,11,0,0,12,0,1,0,0,16,3,0,13,0,0,0,0,13,0,0,11,0,2,0,0,11,0,0,16,13,0,0,10,14,0,0,0,13,10,14,12,0,0,0\n0,4,8,16,16,16,0,0,0,16,15,0,0,16,13,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,11,16,0,0,0,0,0,16,12,0,0,0,0,5,16,11,0,0,0,0,0,0,9,14,12,14,15,16,0,2\n0,0,13,16,10,15,0,0,0,12,15,0,0,14,16,0,0,15,0,0,0,0,12,0,0,11,0,3,0,0,14,2,0,15,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,14,0,0,12,15,0,0,0,13,11,16,12,0,0,0\n0,0,14,12,13,13,0,0,2,14,11,0,1,10,12,0,0,11,13,0,0,14,10,0,0,0,14,13,15,16,0,2,0,13,16,0,0,15,15,0,0,11,16,0,0,12,13,0,0,16,16,0,0,13,12,0,0,3,10,16,16,16,0,0,8\n"
+     }
+    },
+    {
+     "in": "16\n",
+     "out": "row 1: predicted 7 true 0\nrow 2: predicted 7 true 0\nrow 3: predicted 4 true 7\nrow 4: predicted 4 true 8\nrow 5: predicted 9 true 5\nrow 6: predicted 7 true 0\nrow 7: predicted 4 true 3\nrow 8: predicted 9 true 9\nrow 9: predicted 7 true 0\nrow 10: predicted 9 true 5\ncorrect 1 of 10",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,16,10,16,1,0,0,12,15,0,0,14,14,0,0,16,0,0,0,0,15,0,0,10,0,3,0,0,12,3,0,13,0,0,0,2,13,0,0,11,0,2,0,0,10,0,0,15,14,0,0,12,16,0,0,0,12,10,15,11,0,0,0\n0,0,14,16,10,15,3,0,0,8,16,0,0,15,15,0,0,16,0,0,0,0,13,0,0,10,0,1,0,0,12,4,0,13,0,0,0,0,15,0,0,9,0,2,0,0,12,0,0,14,14,0,0,10,14,0,0,0,11,10,15,10,0,0,0\n0,14,12,15,10,12,13,0,4,0,0,0,0,12,14,0,0,0,0,1,16,12,0,0,0,0,0,0,10,13,0,0,0,0,0,10,8,0,0,0,0,0,0,16,13,0,0,0,0,0,13,16,0,0,0,0,0,0,10,13,0,0,0,2,7\n0,0,13,11,10,11,0,0,2,16,10,0,2,12,10,0,0,12,12,0,0,11,12,0,0,0,12,12,16,16,0,0,0,15,16,0,0,16,13,0,0,8,16,0,0,15,11,0,0,14,16,0,0,14,14,0,0,0,8,16,15,16,0,0,8\n0,10,16,10,14,14,12,0,0,10,12,5,0,0,0,0,0,8,13,0,0,0,0,0,0,11,12,16,10,14,0,0,0,0,0,0,0,11,15,0,0,2,0,0,0,15,16,0,0,12,14,0,5,13,12,0,0,0,13,10,15,11,0,2,5\n0,0,15,15,10,14,1,0,0,12,15,0,0,16,16,0,0,14,0,0,0,0,11,0,0,12,0,1,0,0,13,4,0,13,0,0,0,0,13,0,0,10,0,2,0,0,10,0,0,16,12,0,0,10,14,0,0,0,11,10,14,10,0,0,0\n0,0,10,10,11,15,0,0,0,14,11,0,0,10,14,0,0,0,0,0,0,11,9,0,0,5,0,13,16,14,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,12,14,0,0,10,16,0,4,16,11,2,0,0,16,16,13,16,0,3,3\n0,0,10,15,10,13,0,0,0,12,14,0,0,15,12,0,0,8,11,0,0,16,15,0,1,0,12,13,10,15,16,0,0,0,0,0,0,10,15,0,0,0,0,4,1,10,11,0,2,0,0,0,10,10,0,0,0,0,16,16,13,0,0,0,9\n0,1,15,16,9,15,0,0,0,12,13,0,0,14,13,0,0,14,0,0,0,0,14,0,0,10,0,5,0,0,15,3,0,12,0,0,0,0,13,0,0,9,0,2,0,0,14,0,0,16,12,2,0,8,16,0,0,0,9,12,12,9,0,0,0\n0,10,15,11,14,14,10,0,0,9,14,5,0,0,0,0,0,10,11,0,0,0,0,0,0,13,12,13,11,16,0,0,0,0,0,0,0,11,16,0,0,4,0,0,0,13,16,0,0,13,13,0,3,12,10,0,0,0,13,10,14,11,0,3,5\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "row 1: predicted 3 true 6\nrow 2: predicted 9 true 6\nrow 3: predicted 4 true 9\nrow 4: predicted 4 true 9\nrow 5: predicted 3 true 1\nrow 6: predicted 4 true 7\nrow 7: predicted 4 true 7\nrow 8: predicted 9 true 3\ncorrect 0 of 8",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,13,10,14,16,0,0,0,15,11,0,0,0,0,0,0,16,11,0,0,0,0,0,0,15,9,14,16,10,0,0,0,10,16,0,0,12,11,0,0,16,9,0,2,14,14,1,0,15,12,0,0,10,14,0,0,0,13,16,12,16,0,0,6\n0,0,15,15,13,16,0,0,3,16,10,0,0,0,0,0,0,10,14,1,0,0,0,0,0,15,11,13,15,13,0,0,0,9,15,0,0,13,15,0,0,14,12,0,0,14,16,5,0,13,14,0,2,11,10,0,0,0,16,14,16,10,0,0,6\n0,0,16,12,16,14,0,0,0,16,11,0,0,13,11,0,0,13,14,0,0,10,14,0,0,0,16,15,12,12,13,0,0,0,0,0,0,9,14,4,4,0,3,0,0,11,14,0,0,0,0,0,14,16,0,5,0,0,16,9,13,0,0,0,9\n0,0,8,16,13,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,15,16,0,5,0,12,14,11,15,16,0,0,0,0,0,0,12,14,0,1,0,0,3,3,12,14,0,2,0,0,0,10,13,0,0,0,0,16,15,12,0,0,0,9\n0,0,0,14,11,0,0,0,0,1,13,14,8,0,0,0,2,13,0,12,15,0,0,0,0,0,0,12,12,0,0,0,0,0,0,14,10,0,0,0,0,0,0,11,11,0,0,0,0,0,1,12,9,6,0,3,0,11,15,9,16,16,13,0,1\n0,16,16,11,11,13,16,0,0,0,2,0,0,12,13,3,0,0,0,0,9,15,0,0,0,0,0,0,13,13,0,0,0,0,0,16,14,0,0,0,0,0,0,11,16,0,5,0,0,0,14,10,0,0,0,2,0,0,13,13,0,0,0,0,7\n0,12,11,16,10,10,11,1,4,0,0,0,0,13,15,0,0,1,0,0,14,12,0,0,0,0,0,0,11,14,0,0,0,0,0,11,10,0,0,0,0,0,0,14,10,0,0,0,0,0,14,16,0,0,0,0,0,0,11,12,0,0,0,0,7\n0,0,10,11,11,15,0,0,0,14,13,0,0,14,14,0,0,0,0,0,0,11,10,0,0,4,0,11,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,14,0,5,12,12,0,0,0,16,16,15,16,0,2,3\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "row 1: predicted 4 true 0\nrow 2: predicted 4 true 5\nrow 3: predicted 4 true 6\nrow 4: predicted 4 true 5\nrow 5: predicted 4 true 5\nrow 6: predicted 4 true 5\nrow 7: predicted 4 true 8\nrow 8: predicted 4 true 3\nrow 9: predicted 4 true 7\nrow 10: predicted 4 true 9\ncorrect 0 of 10",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,3,8,12,12,12,0,0,0,9,13,0,0,9,11,0,0,10,0,0,0,0,13,2,0,11,0,0,0,0,13,0,0,11,0,0,0,0,11,0,0,13,0,0,0,0,16,0,0,12,16,0,0,10,16,0,0,0,12,12,10,14,0,0,0\n0,10,16,11,14,14,12,0,0,11,12,3,0,0,0,0,0,10,12,0,0,0,0,0,0,15,12,14,8,14,0,0,0,0,0,0,0,11,16,0,0,4,0,0,0,13,15,0,0,13,13,0,7,14,10,0,0,0,13,9,13,12,0,1,5\n0,0,10,11,10,16,0,0,0,16,13,0,0,0,0,0,0,14,12,0,0,0,0,0,0,14,10,15,16,12,0,0,2,10,16,0,0,12,14,0,0,16,12,0,0,15,16,3,0,16,12,0,0,10,13,0,0,0,12,16,10,16,0,0,6\n0,11,15,11,13,14,12,0,0,12,12,5,0,0,0,0,0,11,12,0,0,0,0,0,0,13,14,14,10,15,0,0,0,0,0,0,0,9,15,0,0,5,0,0,0,13,16,0,0,11,12,0,4,16,8,0,0,0,13,9,12,11,0,5,5\n0,12,11,12,14,12,16,0,0,12,14,0,0,0,0,0,0,15,16,1,0,0,1,0,0,16,16,11,12,10,0,0,6,0,0,0,0,16,15,0,0,0,0,0,0,13,11,0,0,13,15,0,0,12,10,0,0,0,9,12,16,14,0,0,5\n0,11,16,11,14,12,11,0,0,10,12,5,0,0,0,0,0,9,14,0,0,0,0,0,0,15,12,16,10,15,0,0,0,0,0,0,0,9,15,0,0,5,0,0,0,11,13,0,0,11,13,0,6,14,11,0,0,0,13,10,13,11,0,3,5\n0,0,13,11,12,13,0,0,4,16,12,0,3,11,12,1,0,13,11,0,0,12,12,0,0,0,13,13,13,16,0,0,0,16,16,0,0,13,15,0,0,8,16,0,0,15,10,0,0,15,14,0,0,13,13,0,0,1,11,14,16,16,0,0,8\n0,0,13,12,13,16,0,0,0,13,12,0,0,12,13,0,0,0,0,0,2,14,8,0,0,5,0,11,14,12,0,0,0,0,0,0,0,13,16,0,0,0,0,1,0,12,15,0,0,10,14,0,3,16,11,3,0,0,16,16,13,16,0,0,3\n0,13,16,11,10,12,16,0,0,0,1,0,0,10,12,0,0,0,0,0,11,14,0,0,0,0,0,0,12,13,0,0,0,0,0,14,11,0,0,0,0,0,0,11,16,0,5,0,0,0,13,12,0,0,0,2,0,0,11,12,0,0,0,0,7\n0,0,12,12,14,13,0,0,0,15,10,0,1,13,11,0,0,11,13,0,0,12,15,0,0,0,16,16,12,10,14,0,0,0,0,0,0,10,13,6,5,0,3,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,14,11,14,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "12\n",
+     "out": "row 1: predicted 5 true 5\nrow 2: predicted 1 true 2\nrow 3: predicted 1 true 0\nrow 4: predicted 1 true 2\nrow 5: predicted 5 true 6\nrow 6: predicted 1 true 0\nrow 7: predicted 5 true 8\nrow 8: predicted 1 true 7\nrow 9: predicted 5 true 6\nrow 10: predicted 8 true 7\nrow 11: predicted 1 true 3\ncorrect 1 of 11",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,10,16,9,12,13,14,0,0,9,12,6,0,0,0,0,0,11,12,0,0,0,0,0,0,13,14,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,16,0,0,11,11,0,3,16,10,0,0,0,13,12,15,10,0,5,5\n0,3,10,15,14,16,0,0,0,16,15,0,0,16,11,0,0,1,2,0,0,11,12,0,0,0,0,0,11,12,0,0,0,0,2,11,15,0,0,0,0,0,13,8,0,0,0,0,7,16,13,0,0,0,0,0,0,12,16,12,14,15,16,0,2\n0,1,8,13,9,10,0,0,0,8,11,0,0,11,12,0,0,12,0,0,0,2,11,0,0,13,0,0,0,0,14,0,0,10,0,0,0,0,10,0,2,13,0,0,0,0,16,0,0,9,16,0,0,10,15,0,0,0,14,12,10,12,0,0,0\n0,5,8,15,15,15,0,0,0,16,14,0,0,15,9,0,0,0,0,0,0,11,12,0,0,0,0,0,13,11,0,0,0,0,0,14,14,0,0,1,0,0,14,9,0,0,0,0,5,16,9,0,0,0,0,0,0,10,14,12,12,14,15,0,2\n0,0,14,11,12,16,0,0,7,14,8,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,13,16,11,0,0,0,9,15,0,0,9,15,0,0,13,12,0,0,15,16,4,0,15,12,0,4,11,10,0,0,0,14,16,14,9,0,0,6\n0,5,10,13,11,11,0,0,0,9,12,0,0,11,14,0,0,10,0,0,0,0,12,1,0,12,0,0,0,0,12,0,0,11,0,0,0,0,12,0,0,15,0,0,0,0,16,0,0,11,15,0,0,10,15,0,0,0,12,10,10,14,0,0,0\n0,0,12,12,13,13,0,0,2,15,13,0,1,10,13,2,0,9,10,0,0,10,11,0,0,0,16,11,15,14,0,0,0,15,16,1,0,16,13,0,0,11,16,0,0,14,11,0,0,14,16,0,1,14,13,0,0,1,10,14,16,15,0,0,8\n0,12,14,11,11,11,15,0,0,0,1,0,0,11,10,1,0,0,0,0,9,16,0,0,0,0,0,0,12,11,0,0,0,0,0,16,13,0,0,0,0,0,0,9,16,0,5,0,0,0,13,11,0,0,0,3,0,0,12,14,0,0,0,0,7\n0,0,14,12,12,16,0,0,5,16,9,0,0,0,0,0,0,11,15,3,0,0,0,0,0,14,12,15,15,9,0,0,0,10,16,0,0,11,11,0,0,13,12,0,0,14,16,3,0,13,14,0,2,13,10,0,0,0,16,15,14,12,0,0,6\n0,13,9,15,10,9,11,0,1,0,0,0,0,11,13,0,0,2,0,0,15,11,0,0,0,0,0,0,10,13,0,0,0,0,0,11,10,0,0,1,0,0,0,15,10,0,0,0,0,0,15,14,0,0,0,0,0,0,10,10,0,0,0,0,7\n0,0,12,13,15,16,0,0,0,15,13,0,0,12,13,0,0,0,0,0,0,13,12,0,0,4,0,12,15,11,0,0,0,0,0,0,0,9,15,0,0,0,0,0,0,11,16,0,0,12,14,0,3,12,13,2,0,0,16,16,15,16,0,2,3\n"
+     }
+    },
+    {
+     "in": "16\n",
+     "out": "row 1: predicted 1 true 6\nrow 2: predicted 9 true 9\nrow 3: predicted 1 true 4\nrow 4: predicted 4 true 1\nrow 5: predicted 4 true 7\nrow 6: predicted 4 true 7\nrow 7: predicted 1 true 6\nrow 8: predicted 1 true 4\nrow 9: predicted 4 true 8\nrow 10: predicted 7 true 0\nrow 11: predicted 4 true 0\nrow 12: predicted 7 true 0\ncorrect 1 of 12",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,16,13,11,16,0,0,5,14,9,0,0,0,0,0,0,11,16,4,0,0,0,0,0,16,12,14,15,12,0,0,0,9,16,0,0,13,13,0,0,16,12,0,0,14,16,3,0,14,14,0,4,11,10,0,0,0,16,15,15,13,0,0,6\n0,0,14,15,15,11,0,0,0,16,11,0,1,15,10,0,0,13,13,0,0,12,14,0,0,0,14,15,12,11,11,0,0,0,0,0,0,11,16,5,3,0,3,0,0,9,10,0,0,0,0,0,13,14,0,4,0,0,14,11,15,0,0,0,9\n0,0,0,0,11,10,0,0,0,0,0,12,12,14,0,0,0,0,13,0,14,13,0,0,0,16,0,0,14,13,0,0,0,15,14,14,16,14,14,0,0,0,0,0,10,16,0,0,0,0,0,0,12,8,0,0,0,0,0,4,13,15,3,0,4\n0,0,0,12,16,2,0,0,0,4,12,16,13,0,3,0,0,16,0,15,16,0,0,0,0,0,0,16,16,0,0,2,0,0,0,14,11,1,0,0,0,0,0,16,16,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,10,8,16,0,1\n0,14,13,11,8,10,14,0,0,0,1,0,0,11,13,0,0,0,0,0,13,16,0,0,0,0,0,0,10,11,0,0,0,0,0,16,12,0,0,0,0,0,0,13,14,0,5,0,0,0,13,9,0,0,0,3,0,0,12,15,0,0,0,0,7\n0,14,16,11,8,13,16,0,0,0,1,0,0,11,11,1,0,0,0,0,9,15,0,0,0,0,0,0,11,11,0,0,0,0,0,16,10,0,0,0,0,0,0,12,16,0,5,0,0,0,13,12,0,0,0,3,0,0,14,16,0,0,0,0,7\n0,0,10,11,10,16,0,0,0,15,13,0,0,0,0,0,0,14,14,0,0,0,0,0,0,14,11,15,15,12,0,0,0,10,16,0,0,9,14,0,0,16,12,0,0,15,16,3,0,15,11,0,0,12,13,0,0,0,14,15,12,16,0,0,6\n0,0,0,0,11,10,0,0,0,0,0,10,14,16,0,0,0,0,13,0,16,13,0,0,0,13,0,0,14,11,0,0,0,15,14,13,16,16,15,0,0,0,0,0,12,14,0,0,0,0,0,0,13,12,0,0,0,0,3,4,14,15,3,0,4\n0,5,15,16,11,14,0,0,0,15,15,0,0,12,16,0,0,14,15,0,0,16,16,0,0,0,14,14,15,14,0,0,0,16,14,0,0,9,12,0,0,12,16,0,0,11,14,0,0,10,13,0,0,10,16,0,0,0,10,16,13,16,0,0,8\n0,0,15,15,10,14,1,0,0,9,15,0,0,13,15,0,0,14,0,0,0,0,13,0,0,10,0,3,0,0,12,4,0,14,0,0,0,0,11,0,0,11,0,2,0,0,14,0,0,15,12,0,0,10,16,0,0,0,11,10,14,10,0,0,0\n0,3,10,16,9,12,0,0,0,8,13,0,0,11,10,0,2,11,0,0,0,0,9,2,0,11,0,0,0,0,15,0,0,9,0,0,0,0,12,0,0,13,0,0,0,1,14,0,0,8,14,0,0,10,15,0,0,0,14,11,12,16,0,0,0\n0,0,13,16,10,14,1,0,0,9,13,0,0,13,13,0,0,15,0,0,0,0,13,0,0,8,0,4,0,0,15,4,0,13,0,0,0,0,14,0,0,10,0,2,0,0,12,0,0,15,11,0,0,10,16,0,0,0,9,9,14,11,0,0,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Random weights from default_rng(0): the untrained network only guesses, correct 1 of 8."
+    },
+    {
+     "test": 1,
+     "why": "Random weights from default_rng(0): the untrained network only guesses, correct 1 of 10."
+    },
+    {
+     "test": 2,
+     "why": "Random weights from default_rng(0): the untrained network only guesses, correct 0 of 8."
+    }
+   ],
+   "hints": {
+    "idea": "A network that has not learned yet still does a forward pass; its answers are guesses.",
+    "approach": "Make W1 first and then W2 from the same rng; out.argmax(axis=1) gives the predicted digits.",
+    "outline": "X, y; rng; W1; W2; out; pred = out.argmax(axis=1); print rows; (pred == y).sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h; read the CSV; X = pixels / 16; y = digit.",
+     "rng = np.random.default_rng(0); W1, then W2.",
+     "out = np.maximum(0, X @ W1) @ W2 (biases are zero).",
+     "pred = out.argmax(axis=1); print each row.",
+     "Print how many are right."
+    ],
+    "why": "Before training, a network is a random function: it gets about one in ten digits right. The whole of Chapter 4 is about changing W1 and W2 so this count goes up. Time O(rows x 64 x h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nrng = np.random.default_rng(0)\nW1 = rng.normal(0, 0.1, size=(64, h))\nW2 = rng.normal(0, 0.1, size=(h, 10))\nb1, b2 = np.zeros(h), np.zeros(10)\nout = np.maximum(0, X @ W1 + b1) @ W2 + b2\npred = out.argmax(axis=1)\nfor i, (p, d) in enumerate(zip(pred, y), start=1):\n    print(f\"row {i}: predicted {p} true {d}\")\nprint(f\"correct {int((pred == y).sum())} of {len(y)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\n# W1 then W2 from default_rng(0), the forward pass, the biggest output per row\nfor i, d in enumerate(y, start=1):\n    print(f\"row {i}: predicted 0 true {d}\")\nprint(f\"correct 0 of {len(y)}\")\n"
+   },
+   "mistake": {
+    "text": "Making W2 before W1, or with a new generator.",
+    "why": "The order of the random draws matters: one rng, W1 first, then W2."
+   }
+  },
+  {
+   "id": "dl-3-2-q11",
+   "display": "Assignment 3.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A hand-made leaf network",
+   "prompt": "leaves.csv has the columns crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label (healthy, leaf_spot or blight). This is for learning only: for a real diagnosis a farmer takes the leaf to the local agriculture office.\nThe input's first line is h; then 4 lines give W1 (h numbers each), one line b1, h lines W2 (3 numbers each, for healthy, leaf_spot, blight) and one line b2.\nFeatures per leaf, in order: yellow_share, spot_count / 10, spot_size_mm / 10, dry_edge. Forward pass with ReLU on the hidden layer; the biggest of the three outputs is the predicted label. Print one line per leaf: leaf <i>: predicted <p> true <t>. Then for each label in the order healthy, leaf_spot, blight: <label> right <r> of <n> (n leaves with that true label). Last print correct <c> of <total>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,173,0.06,0,0.6,0,healthy\ntomato,100,0.25,6,7.7,0,blight\ntomato,127,0.08,16,2.6,0,leaf_spot\npaddy,91,0.25,7,6.5,0,blight\ntomato,80,0.33,6,6.8,1,blight\nchilli,173,0.05,3,1.1,0,healthy\ntomato,85,0.33,4,7.0,1,blight\npaddy,166,0.03,1,0.6,0,healthy\ntomato,109,0.23,5,7.3,1,blight\npaddy,183,0.06,0,1.1,0,healthy\n"
+   },
+   "tests": [
+    {
+     "in": "2\n0 0\n1 0\n0 1\n0 0\n-0.2 -0.4\n-2 2 0\n-2 -4 4\n0.5 0 0\n",
+     "out": "leaf 1: predicted healthy true healthy\nleaf 2: predicted blight true blight\nleaf 3: predicted leaf_spot true leaf_spot\nleaf 4: predicted blight true blight\nleaf 5: predicted blight true blight\nleaf 6: predicted healthy true healthy\nleaf 7: predicted blight true blight\nleaf 8: predicted healthy true healthy\nleaf 9: predicted blight true blight\nleaf 10: predicted healthy true healthy\nhealthy right 4 of 4\nleaf_spot right 1 of 1\nblight right 5 of 5\ncorrect 10 of 10",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,173,0.06,0,0.6,0,healthy\ntomato,100,0.25,6,7.7,0,blight\ntomato,127,0.08,16,2.6,0,leaf_spot\npaddy,91,0.25,7,6.5,0,blight\ntomato,80,0.33,6,6.8,1,blight\nchilli,173,0.05,3,1.1,0,healthy\ntomato,85,0.33,4,7.0,1,blight\npaddy,166,0.03,1,0.6,0,healthy\ntomato,109,0.23,5,7.3,1,blight\npaddy,183,0.06,0,1.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "3\n0 0 0\n1 0 0\n0 1 0\n0 0.5 0.5\n-0.2 -0.5 -0.5\n-2 2 0\n-2 -4 5\n-1 0 0\n0.8 0 0\n",
+     "out": "leaf 1: predicted healthy true healthy\nleaf 2: predicted blight true blight\nleaf 3: predicted leaf_spot true leaf_spot\nleaf 4: predicted healthy true healthy\nleaf 5: predicted blight true blight\nleaf 6: predicted leaf_spot true leaf_spot\nleaf 7: predicted healthy true healthy\nleaf 8: predicted leaf_spot true leaf_spot\nleaf 9: predicted leaf_spot true leaf_spot\nleaf 10: predicted healthy true healthy\nleaf 11: predicted healthy true healthy\nleaf 12: predicted healthy true healthy\nleaf 13: predicted healthy true healthy\nleaf 14: predicted leaf_spot true leaf_spot\nhealthy right 7 of 7\nleaf_spot right 5 of 5\nblight right 2 of 2\ncorrect 14 of 14",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,153,0.08,1,0.7,0,healthy\npaddy,99,0.29,9,6.7,0,blight\npaddy,156,0.11,7,2.2,0,leaf_spot\nchilli,183,0.1,1,0.1,0,healthy\ntomato,97,0.2,5,8.5,1,blight\ntomato,135,0.13,19,1.7,0,leaf_spot\ntomato,190,0.13,1,0.8,0,healthy\ntomato,127,0.14,5,2.5,0,leaf_spot\npaddy,156,0.12,12,1.1,0,leaf_spot\ntomato,147,0.05,0,0.5,0,healthy\nchilli,178,0.09,3,0.4,0,healthy\nchilli,168,0.06,3,1.1,0,healthy\nchilli,178,0.07,0,0.6,0,healthy\ntomato,117,0.13,6,2.3,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "3\n0 0 0\n1 0 0\n0 1 0\n0 0 0.5\n-0.3 -0.3 -0.5\n-2 2 0\n-2 -4 4\n-1 0 1\n0.3 0 0\n",
+     "out": "leaf 1: predicted healthy true healthy\nleaf 2: predicted blight true blight\nleaf 3: predicted leaf_spot true leaf_spot\nleaf 4: predicted healthy true healthy\nleaf 5: predicted healthy true healthy\nleaf 6: predicted blight true blight\nleaf 7: predicted leaf_spot true healthy\nleaf 8: predicted leaf_spot true leaf_spot\nleaf 9: predicted healthy true healthy\nleaf 10: predicted healthy true healthy\nleaf 11: predicted healthy true healthy\nhealthy right 6 of 7\nleaf_spot right 2 of 2\nblight right 2 of 2\ncorrect 10 of 11",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,173,0.06,3,0.8,0,healthy\ntomato,102,0.18,8,8.7,1,blight\ntomato,122,0.14,16,2.6,0,leaf_spot\ntomato,190,0.13,0,0.8,0,healthy\ntomato,147,0.05,0,0.9,0,healthy\ntomato,104,0.24,2,7.7,1,blight\nchilli,182,0.13,4,0.4,0,healthy\npaddy,166,0.06,16,1.1,0,leaf_spot\nchilli,183,0.04,0,0.6,0,healthy\ntomato,195,0.11,1,0.3,0,healthy\nchilli,181,0.0,1,0.2,0,healthy\n"
+     }
+    },
+    {
+     "in": "3\n0 0 1\n1 0 0\n0 1 0\n0 0 0\n-0.2 -0.5 -0.5\n-2 2 0\n-2 -4 3\n0 0 1\n0.5 0 0\n",
+     "out": "leaf 1: predicted healthy true healthy\nleaf 2: predicted healthy true healthy\nleaf 3: predicted blight true blight\nleaf 4: predicted blight true blight\nleaf 5: predicted leaf_spot true leaf_spot\nleaf 6: predicted healthy true healthy\nleaf 7: predicted leaf_spot true leaf_spot\nleaf 8: predicted leaf_spot true leaf_spot\nleaf 9: predicted leaf_spot true leaf_spot\nleaf 10: predicted blight true blight\nleaf 11: predicted leaf_spot true leaf_spot\nleaf 12: predicted blight true blight\nleaf 13: predicted leaf_spot true blight\nhealthy right 3 of 3\nleaf_spot right 5 of 5\nblight right 4 of 5\ncorrect 12 of 13",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,178,0.07,0,0.6,0,healthy\nchilli,182,0.09,0,0.7,0,healthy\ntomato,75,0.33,7,6.6,1,blight\ntomato,109,0.44,4,7.6,0,blight\ntomato,141,0.07,24,1.3,0,leaf_spot\ntomato,158,0.08,0,1.0,0,healthy\ntomato,136,0.13,24,1.8,0,leaf_spot\npaddy,161,0.14,5,2.2,0,leaf_spot\ntomato,127,0.13,4,2.3,0,leaf_spot\nchilli,116,0.39,5,7.9,1,blight\ntomato,131,0.13,23,1.3,0,leaf_spot\ntomato,102,0.2,5,8.7,1,blight\ntomato,97,0.33,7,5.7,0,blight\n"
+     }
+    },
+    {
+     "in": "3\n0 0 1\n1 0 0\n0 1 0\n0 0 0\n-0.2 -0.4 -0.5\n-2 2 0\n-2 -4 4\n-1 0 1\n0.3 0 0\n",
+     "out": "leaf 1: predicted healthy true healthy\nleaf 2: predicted healthy true healthy\nleaf 3: predicted healthy true healthy\nleaf 4: predicted healthy true healthy\nleaf 5: predicted leaf_spot true leaf_spot\nleaf 6: predicted leaf_spot true leaf_spot\nleaf 7: predicted blight true blight\nleaf 8: predicted healthy true healthy\nleaf 9: predicted blight true blight\nleaf 10: predicted leaf_spot true leaf_spot\nhealthy right 5 of 5\nleaf_spot right 3 of 3\nblight right 2 of 2\ncorrect 10 of 10",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,181,0.03,2,0.4,0,healthy\nchilli,182,0.07,0,0.7,0,healthy\ntomato,200,0.1,0,0.1,0,healthy\npaddy,166,0.06,2,0.6,0,healthy\npaddy,161,0.08,16,1.4,0,leaf_spot\ntomato,140,0.19,19,1.4,0,leaf_spot\ntomato,90,0.19,5,8.0,0,blight\nchilli,183,0.06,1,0.1,0,healthy\ntomato,107,0.24,6,8.9,1,blight\ntomato,157,0.09,11,3.4,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "3\n0 0 2\n1 0 0\n0 1 0\n0 0 0.5\n-0.1 -0.4 -0.5\n-2 2 0\n-2 -4 5\n-1 0 1\n0.8 0 0\n",
+     "out": "leaf 1: predicted healthy true healthy\nleaf 2: predicted leaf_spot true leaf_spot\nleaf 3: predicted healthy true healthy\nleaf 4: predicted blight true blight\nleaf 5: predicted blight true blight\nleaf 6: predicted leaf_spot true leaf_spot\nleaf 7: predicted healthy true healthy\nleaf 8: predicted healthy true healthy\nleaf 9: predicted blight true blight\nleaf 10: predicted blight true blight\nleaf 11: predicted blight true blight\nleaf 12: predicted healthy true healthy\nleaf 13: predicted blight true blight\nhealthy right 5 of 5\nleaf_spot right 2 of 2\nblight right 6 of 6\ncorrect 13 of 13",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,178,0.07,0,0.4,0,healthy\ntomato,117,0.08,13,3.0,0,leaf_spot\nchilli,178,0.07,2,0.8,0,healthy\ntomato,99,0.21,3,7.7,1,blight\npaddy,104,0.31,8,6.3,0,blight\npaddy,171,0.16,14,1.7,0,leaf_spot\nchilli,178,0.04,0,0.3,0,healthy\npaddy,183,0.06,0,0.4,0,healthy\ntomato,100,0.23,9,8.0,0,blight\ntomato,104,0.42,5,8.0,0,blight\ntomato,103,0.27,6,4.7,1,blight\npaddy,166,0.06,2,0.8,0,healthy\ntomato,107,0.18,5,8.9,1,blight\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Four features, ReLU hidden layer, the biggest of three outputs: healthy right 4 of 4; leaf_spot right 1 of 1; blight right 5 of 5; correct 10 of 10."
+    },
+    {
+     "test": 1,
+     "why": "Four features, ReLU hidden layer, the biggest of three outputs: healthy right 7 of 7; leaf_spot right 5 of 5; blight right 2 of 2; correct 14 of 14."
+    },
+    {
+     "test": 2,
+     "why": "Four features, ReLU hidden layer, the biggest of three outputs: healthy right 6 of 7; leaf_spot right 2 of 2; blight right 2 of 2; correct 10 of 11."
+    }
+   ],
+   "hints": {
+    "idea": "The hidden neurons are made by hand: one fires for many spots, one for big spots. The output layer turns them into three class scores.",
+    "approach": "Build F with np.column_stack, do the forward pass, map each row's argmax to a name; count per true label.",
+    "outline": "F; out; pred; print leaves; for each name: the rows whose true label is name, how many predicted right; total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h and the weights.",
+     "Read leaves.csv and build the four features.",
+     "Forward pass; pred = names[argmax] for each row.",
+     "Print each leaf's line.",
+     "Print per-label right counts and the total."
+    ],
+    "why": "This joins the chapter so far: features from a course CSV, a hidden layer with ReLU, an output layer with one score per class, and an honest per-class count. A model like this only sorts photos; it never replaces the agriculture office. Time O(rows x h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(4)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\nleaves = pd.read_csv(\"leaves.csv\")\nF = np.column_stack([leaves[\"yellow_share\"], leaves[\"spot_count\"] / 10, leaves[\"spot_size_mm\"] / 10, leaves[\"dry_edge\"]])\nout = np.maximum(0, F @ W1 + b1) @ W2 + b2\nnames = [\"healthy\", \"leaf_spot\", \"blight\"]\npred = [names[int(np.argmax(row))] for row in out]\nfor i, (p, t) in enumerate(zip(pred, leaves[\"label\"]), start=1):\n    print(f\"leaf {i}: predicted {p} true {t}\")\nfor name in names:\n    rows = [p == t for p, t in zip(pred, leaves[\"label\"]) if t == name]\n    print(f\"{name} right {sum(rows)} of {len(rows)}\")\nprint(f\"correct {sum(p == t for p, t in zip(pred, leaves['label']))} of {len(pred)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(4)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\nleaves = pd.read_csv(\"leaves.csv\")\nnames = [\"healthy\", \"leaf_spot\", \"blight\"]\n# four features, the forward pass, the biggest output names the class\nfor i, t in enumerate(leaves[\"label\"], start=1):\n    print(f\"leaf {i}: predicted healthy true {t}\")\nfor name in names:\n    print(f\"{name} right 0 of 0\")\nprint(f\"correct 0 of {len(leaves)}\")\n"
+   },
+   "mistake": {
+    "text": "Counting right per predicted label instead of per true label.",
+    "why": "For each label, look at the leaves whose TRUE label it is, and count how many were predicted right."
+   }
+  }
+ ]
+}

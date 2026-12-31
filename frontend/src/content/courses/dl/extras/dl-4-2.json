@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-4-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Chain rule backwards: gradient at a step = gradient arriving from above times the step's local gradient.",
+   "Local gradients: sigmoid s * (1 - s); tanh 1 - t ** 2; ReLU (z > 0); MSE 2 * (pred - target).",
+   "Through w * x: the weight gets upstream * x, the input gets upstream * w.",
+   "Softmax plus cross-entropy: dZ = P - Y (Y one-hot).",
+   "Gradient check: (L(w + h) - L(w)) / h with a tiny h must match."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nt = np.tanh(0.8)\nlocal = 1 - t ** 2\nprint(round(float(local), 4))\n",
+    "note": "The local gradient of tanh, written with its own output t."
+   },
+   {
+    "code": "up = 1.5          # gradient arriving from above\nweight, inp = 0.4, 3.0\ngrad_weight = up * inp\ngrad_inp = up * weight\n",
+    "note": "Through a product weight * inp: each side gets the upstream gradient times the other side."
+   },
+   {
+    "code": "probs = np.array([0.1, 0.6, 0.3])\nonehot = np.eye(3)[2]\nprint(probs - onehot)\n",
+    "note": "Softmax plus cross-entropy: the gradient at the scores is the probabilities minus the one-hot label."
+   },
+   {
+    "code": "f = lambda v: np.tanh(v) ** 2\nv, step = 0.3, 1e-6\nprint(round((f(v + step) - f(v)) / step, 4))\n",
+    "note": "A tiny-step slope to check any gradient formula."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# loss.backward()     # backpropagation for every weight\n# print(w.grad)\n",
+    "note": "PyTorch keeps the forward steps and runs the chain rule backwards for you (Chapter 5)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Leaving out an activation's local gradient in the chain.",
+    "fix": "Every forward step needs one factor on the way back; check with a tiny step."
+   },
+   {
+    "mistake": "Using the ReLU output instead of z for the mask, or forgetting the mask.",
+    "fix": "Multiply the gradient by (z > 0) for the layer's own z."
+   },
+   {
+    "mistake": "Writing Y - P for softmax plus cross-entropy.",
+    "fix": "The gradient is P - Y; with Y - P gradient descent walks uphill."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "L = (a - y) ** 2, a = sigmoid(z), z = w * x. Which product is dL/dw?",
+   "options": [
+    "2 * (a - y) * x",
+    "2 * (a - y) * a * (1 - a) * x",
+    "a * (1 - a) * x",
+    "2 * (a - y) * w"
+   ],
+   "answer": 1,
+   "explain": "Multiply the local gradients from the loss back to w: dL/da = 2 * (a - y), da/dz = a * (1 - a), dz/dw = x."
+  },
+  {
+   "q": "A ReLU unit had z = -2 in the forward pass. The gradient arriving at its output is 3. What gradient passes back to z?",
+   "options": [
+    "3",
+    "-6",
+    "-2",
+    "0"
+   ],
+   "answer": 3,
+   "explain": "ReLU's local gradient is 0 when z is not above 0, so nothing passes back: 3 x 0 = 0."
+  },
+  {
+   "q": "Softmax gives P = [0.2, 0.5, 0.3] and the right class is 2. What is dZ?",
+   "options": [
+    "[0.2, 0.5, -0.7]",
+    "[-0.8, -0.5, 0.7]",
+    "[0.2, 0.5, 0.3]",
+    "[0.2, -0.5, 0.3]"
+   ],
+   "answer": 0,
+   "explain": "Y = [0, 0, 1], so dZ = P - Y = [0.2, 0.5, 0.3 - 1] = [0.2, 0.5, -0.7]."
+  },
+  {
+   "q": "Why is backpropagation faster than a tiny-step check for every weight?",
+   "options": [
+    "It uses less memory",
+    "One backward pass gives every weight's gradient; tiny steps need one extra forward pass per weight",
+    "It skips the loss",
+    "It is not faster"
+   ],
+   "answer": 1,
+   "explain": "A network with a million weights would need a million extra forward passes for tiny steps. Backpropagation reuses the forward values and gets all the gradients in one pass back."
+  },
+  {
+   "q": "In a layer out = w * h, the gradient arriving at out is g. What does the layer send down to h?",
+   "options": [
+    "g * h",
+    "g",
+    "g * w",
+    "w * h"
+   ],
+   "answer": 2,
+   "explain": "The local gradient of w * h with respect to h is w, so the layer below receives g * w. The weight itself gets g * h."
+  }
+ ]
+}

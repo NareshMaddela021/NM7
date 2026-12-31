@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-2-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Prediction: 1 if w @ x + b > 0, else 0 (a step neuron).",
+   "Update after each row: error = y - pred; w += lr * error * x; b += lr * error.",
+   "error is 0 (right), +1 (said 0, should be 1) or -1 (said 1, should be 0).",
+   "It finishes when an epoch has 0 mistakes; that only happens when one line can split the classes.",
+   "XOR cannot be split by one line: a hidden layer is needed (Chapter 3)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nP = np.array([[2, 1], [0, 3], [1, 1]])\ncoef = np.array([1.0, -0.5])\nprint((P @ coef - 0.25 > 0).astype(int))\n",
+    "note": "Step predictions for a batch of rows: True or False turned into 1 or 0."
+   },
+   {
+    "code": "err = 1 - 0\nrow = np.array([2.0, 1.0])\ncoef = coef + 0.25 * err * row\n",
+    "note": "One correction: the weights move towards the row when the answer should have been 1."
+   },
+   {
+    "code": "# x2 on the line w1 x1 + w2 x2 + c = 0:\n# x2 = -(w1 * x1 + c) / w2\n",
+    "note": "Points on the decision line; one side is 1, the other is 0."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch\n# (torch.tensor([[1., 1.]]) @ torch.tensor([1.0, 0.5]) - 1.0 > 0).int()   # tensor([1], dtype=torch.int32)\n",
+    "note": "The same step prediction on tensors. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Updating w but not b.",
+    "fix": "Add b += lr * error too; without it the line must pass through the origin and even AND can fail."
+   },
+   {
+    "mistake": "Updating even when the answer was right.",
+    "fix": "Multiply by error = y - pred, which is 0 for a right answer, so nothing changes."
+   },
+   {
+    "mistake": "Training XOR for more epochs and hoping it ends.",
+    "fix": "One line cannot split XOR. Count the mistakes per epoch: they never reach 0. Use a hidden layer (3.2)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A perceptron has w = [2, -1] and b = -0.5. What does it say for x = [1, 1]?",
+   "options": [
+    "0",
+    "1",
+    "0.5",
+    "-0.5"
+   ],
+   "answer": 1,
+   "explain": "z = 2 x 1 + (-1) x 1 - 0.5 = 0.5, which is above 0, so the step gives 1."
+  },
+  {
+   "q": "With lr = 0.5, the perceptron said 1 for x = [1, 0] but the answer is 0. What happens to w?",
+   "options": [
+    "w goes up by [0.5, 0]",
+    "Nothing changes",
+    "w goes down by [0.5, 0.5]",
+    "w goes down by [0.5, 0]"
+   ],
+   "answer": 3,
+   "explain": "error = 0 - 1 = -1, so w += 0.5 x -1 x [1, 0], which lowers w by [0.5, 0]. The bias also goes down by 0.5."
+  },
+  {
+   "q": "Which gate can a single perceptron never learn?",
+   "options": [
+    "AND",
+    "OR",
+    "XOR",
+    "NAND"
+   ],
+   "answer": 2,
+   "explain": "XOR's 1s are at [0, 1] and [1, 0], its 0s at [0, 0] and [1, 1]: no straight line splits them."
+  },
+  {
+   "q": "What does one epoch mean in perceptron training?",
+   "options": [
+    "One pass over every training row",
+    "One weight update",
+    "One row",
+    "Training until no mistakes"
+   ],
+   "answer": 0,
+   "explain": "An epoch is one full pass over the data; several updates can happen inside it."
+  },
+  {
+   "q": "Training stops after an epoch with 0 mistakes. When will that never happen?",
+   "options": [
+    "When lr is 0.5",
+    "When the data cannot be split by one straight line",
+    "When the weights start at 0",
+    "When there are only 4 rows"
+   ],
+   "answer": 1,
+   "explain": "If one line can split the classes the rule finds one in a finite number of steps. If not, like XOR, there is always a mistake."
+  }
+ ]
+}

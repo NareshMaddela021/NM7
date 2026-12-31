@@ -1,0 +1,934 @@
+{
+ "lesson": "dl-4-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A two-layer network drawn as boxes X, W1, ReLU, W2, softmax; under it the backward pass with the shape of every gradient written next to its weight."
+  },
+  "example": "Kiran writes the backward pass of a two-layer network himself: P - Y at the top, a few matrix products, a ReLU mask, and the network learns XOR, the puzzle one perceptron could not solve.",
+  "name": "Backprop by hand",
+  "definition": "The backward pass of a network written with matrix products: dZ at each layer, dW = input.T @ dZ / n, db, and dZ @ W.T with the activation's mask for the layer below.",
+  "usedIn": "Inside every deep learning library; engineers write it by hand to check a new layer, and deep learning job interviews often ask for it."
+ },
+ "questions": [
+  {
+   "id": "dl-4-3-q1",
+   "display": "4.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Output layer gradients",
+   "prompt": "The first input line is n h k. Then n lines of H (the hidden layer's outputs, h numbers each), n lines of P (the softmax outputs, k numbers each) and one line with the n right classes.\nWork out dZ2 = P - Y (Y one-hot), dW2 = H.T @ dZ2 / n and db2 = dZ2.sum(axis=0) / n. Print dW2 on its own line, then the h rows of dW2, then db2 followed by its k numbers. Every number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 2 2\n1 0\n0.5 2\n0.6 0.4\n0.3 0.7\n0 0\n",
+     "out": "dW2\n-0.375 0.375\n-0.700 0.700\ndb2 -0.550 0.550"
+    },
+    {
+     "in": "3 3 2\n1 0.5 0\n0 1 2\n2 0 1\n0.9 0.1\n0.2 0.8\n0.5 0.5\n1 1 0\n",
+     "out": "dW2\n-0.033 0.033\n0.217 -0.217\n-0.033 0.033\ndb2 0.200 -0.200"
+    },
+    {
+     "in": "4 3 2\n0.3 1.7 1.3\n1.7 1.9 0.1\n1.7 0 0\n0 1.7 0.9\n0.04 0.96\n0.57 0.43\n0.06 0.94\n0.52 0.48\n1 0 0 0\n",
+     "out": "dW2\n-0.579 0.579\n-0.391 0.391\n-0.106 0.106\ndb2 -0.453 0.452"
+    },
+    {
+     "in": "4 3 3\n0.1 2 1.6\n0 0.7 0.8\n1.4 0 1\n0.5 1.7 0\n0.31 0.28 0.41\n0.55 0.11 0.34\n0.48 0.43 0.09\n0.23 0.15 0.62\n0 0 1 0\n",
+     "out": "dW2\n0.054 -0.174 0.119\n-0.751 0.223 0.528\n-0.246 -0.009 0.255\ndb2 -0.357 -0.008 0.365"
+    },
+    {
+     "in": "2 3 2\n1.9 0.5 0\n0.2 0 0\n0.25 0.75\n0.04 0.96\n0 1\n",
+     "out": "dW2\n-0.708 0.708\n-0.188 0.188\n0.000 0.000\ndb2 -0.355 0.355"
+    },
+    {
+     "in": "2 3 3\n1.6 0 0.9\n0 0.8 0\n0.27 0.22 0.5\n0.09 0.88 0.04\n2 0\n",
+     "out": "dW2\n0.216 0.176 -0.400\n-0.364 0.352 0.016\n0.122 0.099 -0.225\ndb2 -0.320 0.550 -0.230"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "dZ2 = P - Y; dW2 = H.T @ dZ2 / n gives the rows -0.375 0.375; -0.700 0.700; and db2 -0.550 0.550."
+    },
+    {
+     "test": 1,
+     "why": "dZ2 = P - Y; dW2 = H.T @ dZ2 / n gives the rows -0.033 0.033; 0.217 -0.217; -0.033 0.033; and db2 0.200 -0.200."
+    },
+    {
+     "test": 2,
+     "why": "dZ2 = P - Y; dW2 = H.T @ dZ2 / n gives the rows -0.579 0.579; -0.391 0.391; -0.106 0.106; and db2 -0.453 0.452."
+    }
+   ],
+   "hints": {
+    "idea": "The weight gradient of a layer is its input transposed times the gradient at its output, divided by n.",
+    "approach": "Y[np.arange(n), labels] = 1 builds the one-hot rows. H.T @ dZ2 has shape (h, k), like W2.",
+    "outline": "Read H, P and labels; Y; dZ2 = P - Y; dW2 = H.T @ dZ2 / n; db2 = dZ2.sum(axis=0) / n; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, h, k, then H, P and the labels.",
+     "Make Y with a 1 at each row's label.",
+     "dZ2 = P - Y.",
+     "dW2 = H.T @ dZ2 / n and db2 = dZ2.sum(axis=0) / n.",
+     "Print dW2 row by row and db2."
+    ],
+    "why": "Each entry dW2[i, j] adds up, over the batch, how much hidden unit i was on times how wrong output j was. That is one matrix product. Time O(n * h * k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, h, k = map(int, input().split())\nH = np.array([[float(v) for v in input().split()] for _ in range(n)])\nP = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = [int(v) for v in input().split()]\nY = np.zeros((n, k))\nY[np.arange(n), y] = 1\ndZ2 = P - Y\ndW2 = H.T @ dZ2 / n\ndb2 = dZ2.sum(axis=0) / n\nprint(\"dW2\")\nfor r in dW2:\n    print(\" \".join(f\"{v:.3f}\" for v in r))\nprint(\"db2\", \" \".join(f\"{v:.3f}\" for v in db2))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, h, k = map(int, input().split())\nH = np.array([[float(v) for v in input().split()] for _ in range(n)])\nP = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = [int(v) for v in input().split()]\n# dZ2 = P - Y, dW2 = H.T @ dZ2 / n, db2 = dZ2.sum(axis=0) / n\nprint(\"dW2\")\nfor r in np.zeros((h, k)):\n    print(\" \".join(f\"{v:.3f}\" for v in r))\nprint(\"db2\", \" \".join(f\"{v:.3f}\" for v in np.zeros(k)))\n"
+   },
+   "mistake": {
+    "text": "Writing dZ2.T @ H.",
+    "why": "That gives (k, h), the transpose of W2's shape. The gradient must have W2's shape (h, k): H.T @ dZ2."
+   }
+  },
+  {
+   "id": "dl-4-3-q2",
+   "display": "4.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The ReLU mask",
+   "prompt": "The first input line is n h. Then n lines of dH (the gradient arriving at a ReLU layer's output) and n lines of Z1 (the layer's input before ReLU), h numbers each.\nThe ReLU passes the gradient only where Z1 > 0: dZ1 = dH where Z1 > 0, else 0. Print the n rows of dZ1, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 3\n0.5 -1 2\n1 1 1\n0.4 -0.2 1.5\n-0.3 2 0.1\n",
+     "out": "0.50 0.00 2.00\n0.00 1.00 1.00"
+    },
+    {
+     "in": "3 2\n1 2\n3 4\n5 6\n-1 1\n1 -1\n2 2\n",
+     "out": "0.00 2.00\n3.00 0.00\n5.00 6.00"
+    },
+    {
+     "in": "4 3\n-1.9 0.4 -0.8\n0.9 0.9 -0.7\n-1.5 -1.1 0.4\n-1.7 -1.2 -1.4\n-0.8 1 1.9\n-0.5 -1.9 -1.3\n1.9 -1.3 0.9\n-1.9 -0.2 -1\n",
+     "out": "0.00 0.40 -0.80\n0.00 0.00 0.00\n-1.50 0.00 0.40\n0.00 0.00 0.00"
+    },
+    {
+     "in": "3 4\n1.2 -1.7 -1.2 -1.4\n-1 -0.8 0.3 2\n1 -1.2 -2 1.7\n2 1.9 -0.5 -0.9\n-0.7 1 0.5 -1.3\n-1.3 -0.3 -1.3 1.8\n",
+     "out": "1.20 -1.70 0.00 0.00\n0.00 -0.80 0.30 0.00\n0.00 0.00 0.00 1.70"
+    },
+    {
+     "in": "3 3\n-1.5 -1.7 1\n0.4 0.1 0.5\n1.6 -0.2 1.4\n1.9 0.4 -1.8\n1.8 -1.4 -1\n0.4 2 -0.6\n",
+     "out": "-1.50 -1.70 0.00\n0.40 0.00 0.00\n1.60 -0.20 0.00"
+    },
+    {
+     "in": "3 3\n-1.9 1.3 1.9\n-1 1.5 -1.6\n-0.1 -1.3 0.6\n-0.2 1.2 -0.7\n-0.5 0.4 -0.6\n1.8 1.3 1.6\n",
+     "out": "0.00 1.30 0.00\n0.00 1.50 0.00\n-0.10 -1.30 0.60"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the entries with Z1 > 0 keep their gradient; the rest become 0: 0.50 0.00 2.00; 0.00 1.00 1.00."
+    },
+    {
+     "test": 1,
+     "why": "Only the entries with Z1 > 0 keep their gradient; the rest become 0: 0.00 2.00; 3.00 0.00; 5.00 6.00."
+    },
+    {
+     "test": 2,
+     "why": "Only the entries with Z1 > 0 keep their gradient; the rest become 0: 0.00 0.40 -0.80; 0.00 0.00 0.00; -1.50 0.00 0.40; 0.00 0.00 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "ReLU's local gradient is 1 where its input was above 0 and 0 elsewhere.",
+    "approach": "(Z1 > 0) is a table of True and False; np.where(Z1 > 0, dH, 0.0) keeps dH only where it is True.",
+    "outline": "Read dH and Z1; dZ1 = np.where(Z1 > 0, dH, 0.0); print each row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and h, then the n rows of dH and the n rows of Z1.",
+     "Build the mask Z1 > 0.",
+     "dZ1 = np.where(Z1 > 0, dH, 0.0) (or dH * (Z1 > 0)).",
+     "Print each row with 2 decimals."
+    ],
+    "why": "A ReLU unit that was off for an example did not affect the loss for that example, so it gets no gradient from it. Units that are off for every example stop learning: a dead ReLU. Time O(n * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, h = map(int, input().split())\ndH = np.array([[float(v) for v in input().split()] for _ in range(n)])\nZ1 = np.array([[float(v) for v in input().split()] for _ in range(n)])\ndZ1 = np.where(Z1 > 0, dH, 0.0)\nfor r in dZ1:\n    print(\" \".join(f\"{v:.2f}\" for v in r))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, h = map(int, input().split())\ndH = np.array([[float(v) for v in input().split()] for _ in range(n)])\nZ1 = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# the gradient passes only where Z1 > 0\nfor r in dH:\n    print(\" \".join(f\"{v:.2f}\" for v in r))\n"
+   },
+   "mistake": {
+    "text": "Masking with dH > 0 instead of Z1 > 0.",
+    "why": "The mask comes from the forward pass: where the unit's input Z1 was above 0. The sign of the gradient does not matter."
+   }
+  },
+  {
+   "id": "dl-4-3-q3",
+   "display": "4.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Send the gradient down",
+   "prompt": "The first input line is n k h. Then n lines of dZ2 (the gradient at a layer's output, k numbers each) and h lines of W2 (the layer's weights, k numbers each; the layer computes Z2 = H @ W2 + b2).\nWork out the gradient at the layer's input, dH = dZ2 @ W2.T. Print its n rows, each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 2 3\n0.2 -0.2\n-0.4 0.4\n1 -1\n1 -0.5\n-1 1\n",
+     "out": "0.400 0.300 -0.400\n-0.800 -0.600 0.800"
+    },
+    {
+     "in": "3 2 2\n0.5 -0.5\n-0.1 0.1\n0.3 -0.3\n2 0\n0 2\n",
+     "out": "1.000 -1.000\n-0.200 0.200\n0.600 -0.600"
+    },
+    {
+     "in": "3 2 4\n0.13 0.45\n0.24 -0.33\n0.44 0.34\n1.1 -0.1\n0.4 -0.1\n-0.3 -1.3\n0.4 0.7\n",
+     "out": "0.098 0.007 -0.624 0.367\n0.297 0.129 0.357 -0.135\n0.450 0.142 -0.574 0.414"
+    },
+    {
+     "in": "3 3 4\n-0.16 -0.04 0.24\n0.47 0.17 0.24\n-0.49 -0.16 0.12\n-0.4 1.3 -1.4\n0.6 -0.8 1.3\n1.5 -0.6 -0.2\n1 0.6 0.5\n",
+     "out": "-0.324 0.248 -0.264 -0.064\n-0.303 0.458 0.555 0.692\n-0.180 -0.010 -0.663 -0.526"
+    },
+    {
+     "in": "2 2 3\n-0.13 -0.17\n-0.48 0.12\n1.2 -0.1\n0.1 -1.1\n-1.4 -0.9\n",
+     "out": "-0.139 0.174 0.335\n-0.588 -0.180 0.564"
+    },
+    {
+     "in": "2 2 4\n0.12 -0.27\n-0.1 0.05\n1.5 -1.3\n0.4 1.3\n-0.6 1.5\n1.2 -1.4\n",
+     "out": "0.531 -0.303 -0.477 0.522\n-0.215 0.025 0.135 -0.190"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "dZ2 @ W2.T gives one row per example and one number per hidden unit: 0.400 0.300 -0.400; -0.800 -0.600 0.800."
+    },
+    {
+     "test": 1,
+     "why": "dZ2 @ W2.T gives one row per example and one number per hidden unit: 1.000 -1.000; -0.200 0.200; 0.600 -0.600."
+    },
+    {
+     "test": 2,
+     "why": "dZ2 @ W2.T gives one row per example and one number per hidden unit: 0.098 0.007 -0.624 0.367; 0.297 0.129 0.357 -0.135; 0.450 0.142 -0.574 0.414."
+    }
+   ],
+   "hints": {
+    "idea": "H[i, a] reaches every output j through W2[a, j], so its gradient is the sum over j of dZ2[i, j] * W2[a, j].",
+    "approach": "That sum for every row and unit at once is dZ2 @ W2.T: (n, k) @ (k, h) gives (n, h), like H.",
+    "outline": "Read dZ2 and W2; dH = dZ2 @ W2.T; print each row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, k, h, the n rows of dZ2 and the h rows of W2.",
+     "dH = dZ2 @ W2.T.",
+     "Print the n rows with 3 decimals."
+    ],
+    "why": "This is how the gradient travels to the layer below. No division by n here: dZ2 already belongs to each row, and the division happens once in the weight gradients. Time O(n * k * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, k, h = map(int, input().split())\ndZ2 = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\ndH = dZ2 @ W2.T\nfor r in dH:\n    print(\" \".join(f\"{v:.3f}\" for v in r))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, k, h = map(int, input().split())\ndZ2 = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\n# send the gradient down through W2: the result has n rows and h columns\nfor r in np.zeros((n, h)):\n    print(\" \".join(f\"{v:.3f}\" for v in r))\n"
+   },
+   "mistake": {
+    "text": "Writing dZ2 @ W2.",
+    "why": "W2 is (h, k), so dZ2 (n, k) @ W2 does not fit. The transpose W2.T (k, h) gives the shape of H."
+   }
+  },
+  {
+   "id": "dl-4-3-q4",
+   "display": "4.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Gradient shapes",
+   "prompt": "The input line is n d h k: a batch of n rows with d inputs, a hidden layer of h units and k classes (Z1 = X @ W1 + b1, H = ReLU(Z1), P = softmax(H @ W2 + b2)).\nPrint the shape of each of these as a Python tuple, one per line, as <name> <shape>: X, W1, b1, Z1, H, W2, P, dZ2, dW2, dH, dW1, db1. For example W1 (2, 3) and b1 (3,).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4 2 3 2\n",
+     "out": "X (4, 2)\nW1 (2, 3)\nb1 (3,)\nZ1 (4, 3)\nH (4, 3)\nW2 (3, 2)\nP (4, 2)\ndZ2 (4, 2)\ndW2 (3, 2)\ndH (4, 3)\ndW1 (2, 3)\ndb1 (3,)"
+    },
+    {
+     "in": "32 64 16 10\n",
+     "out": "X (32, 64)\nW1 (64, 16)\nb1 (16,)\nZ1 (32, 16)\nH (32, 16)\nW2 (16, 10)\nP (32, 10)\ndZ2 (32, 10)\ndW2 (16, 10)\ndH (32, 16)\ndW1 (64, 16)\ndb1 (16,)"
+    },
+    {
+     "in": "20 5 8 3\n",
+     "out": "X (20, 5)\nW1 (5, 8)\nb1 (8,)\nZ1 (20, 8)\nH (20, 8)\nW2 (8, 3)\nP (20, 3)\ndZ2 (20, 3)\ndW2 (8, 3)\ndH (20, 8)\ndW1 (5, 8)\ndb1 (8,)"
+    },
+    {
+     "in": "1 3 4 2\n",
+     "out": "X (1, 3)\nW1 (3, 4)\nb1 (4,)\nZ1 (1, 4)\nH (1, 4)\nW2 (4, 2)\nP (1, 2)\ndZ2 (1, 2)\ndW2 (4, 2)\ndH (1, 4)\ndW1 (3, 4)\ndb1 (4,)"
+    },
+    {
+     "in": "100 784 128 10\n",
+     "out": "X (100, 784)\nW1 (784, 128)\nb1 (128,)\nZ1 (100, 128)\nH (100, 128)\nW2 (128, 10)\nP (100, 10)\ndZ2 (100, 10)\ndW2 (128, 10)\ndH (100, 128)\ndW1 (784, 128)\ndb1 (128,)"
+    },
+    {
+     "in": "8 64 32 10\n",
+     "out": "X (8, 64)\nW1 (64, 32)\nb1 (32,)\nZ1 (8, 32)\nH (8, 32)\nW2 (32, 10)\nP (8, 10)\ndZ2 (8, 10)\ndW2 (32, 10)\ndH (8, 32)\ndW1 (64, 32)\ndb1 (32,)"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For n d h k = 4 2 3 2: every gradient copies its owner's shape, so dW1 (2, 3) like W1 and dW2 (3, 2) like W2."
+    },
+    {
+     "test": 1,
+     "why": "For n d h k = 32 64 16 10: every gradient copies its owner's shape, so dW1 (64, 16) like W1 and dW2 (16, 10) like W2."
+    },
+    {
+     "test": 2,
+     "why": "For n d h k = 20 5 8 3: every gradient copies its owner's shape, so dW1 (5, 8) like W1 and dW2 (8, 3) like W2."
+    }
+   ],
+   "hints": {
+    "idea": "Every gradient has the shape of the thing it belongs to.",
+    "approach": "Write the shapes as tuples: (n, d) for X, (d, h) for W1, (h,) for b1, and so on; print(name, shape) prints a tuple the Python way.",
+    "outline": "Make a list of (name, shape) pairs and print each."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, h and k.",
+     "Write down each shape: X (n, d), W1 (d, h), b1 (h,), Z1 and H (n, h), W2 (h, k), P and dZ2 (n, k).",
+     "Gradients copy their owners: dW2 like W2, dH like H, dW1 like W1, db1 like b1.",
+     "Print them in the order asked."
+    ],
+    "why": "Checking shapes is the fastest way to find a wrong product in a backward pass: if dW1 does not have W1's shape, the formula is wrong. For 64 pixels, 16 hidden units and 10 digits, dW1 is (64, 16) whatever the batch size. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d, h, k = map(int, input().split())\nshapes = [(\"X\", (n, d)), (\"W1\", (d, h)), (\"b1\", (h,)), (\"Z1\", (n, h)), (\"H\", (n, h)), (\"W2\", (h, k)),\n          (\"P\", (n, k)), (\"dZ2\", (n, k)), (\"dW2\", (h, k)), (\"dH\", (n, h)), (\"dW1\", (d, h)), (\"db1\", (h,))]\nfor name, s in shapes:\n    print(name, s)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, h, k = map(int, input().split())\n# X is (n, d); work out every other shape\nfor name in [\"X\", \"W1\", \"b1\", \"Z1\", \"H\", \"W2\", \"P\", \"dZ2\", \"dW2\", \"dH\", \"dW1\", \"db1\"]:\n    print(name, (n, d))\n"
+   },
+   "mistake": {
+    "text": "Giving dW1 the batch size in its shape.",
+    "why": "The batch is summed away in X.T @ dZ1, so dW1 is (d, h), like W1, for any n."
+   }
+  },
+  {
+   "id": "dl-4-3-q5",
+   "display": "4.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The full backward pass",
+   "prompt": "The input describes a two-layer network and a batch: the first line is n d h k (rows, inputs, hidden ReLU units, classes); then n lines of X, one line with the n labels, d lines of W1 (h numbers each), one line b1, h lines of W2 (k numbers each), one line b2.\nRun the forward pass (Z1 = X @ W1 + b1, H = ReLU, Z2 = H @ W2 + b2, row softmax P, mean cross-entropy loss) and the backward pass: dZ2 = P - Y, dW2 = H.T @ dZ2 / n, db2 = dZ2.sum(axis=0) / n, dZ1 = (dZ2 @ W2.T) masked by Z1 > 0, dW1 = X.T @ dZ1 / n, db1 = dZ1.sum(axis=0) / n. Print loss <L>, then dW1, db1, dW2 and db2, each name on its own line followed by its rows (a bias is one row). Every number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 2 3 2\n0 0\n0 1\n1 0\n1 1\n0 1 1 0\n1 -1 0.5\n-1 1 0.5\n0.1 0.1 -0.6\n1 -1\n1 -0.5\n-1 1\n0 0\n",
+     "out": "loss 1.402\ndW1\n0.145 -0.229 0.305\n-0.305 0.086 0.305\ndb1\n-0.062 -0.069 0.305\ndW2\n0.222 -0.222\n0.205 -0.205\n-0.061 0.061\ndb2\n0.179 -0.179"
+    },
+    {
+     "in": "3 2 3 3\n1 -0.1\n1.3 0.9\n1.4 1.2\n0 2 2\n0.5 -0.6 -0.2\n0.1 0.3 0.3\n-0.1 -0.1 -0.2\n0.4 -0.8 0.1\n0.2 0.3 -0.7\n0.3 0.3 -0.8\n0 0 0\n",
+     "out": "loss 0.987\ndW1\n-0.174 0.000 0.000\n-0.016 0.000 0.000\ndb1\n-0.164 0.000 0.000\ndW2\n0.123 0.121 -0.244\n0.000 0.000 0.000\n0.000 0.000 0.000\ndb2\n0.094 0.214 -0.308"
+    },
+    {
+     "in": "4 2 2 3\n0.9 -0.6\n1.7 -1\n1.6 -0.7\n1.3 -0.2\n1 0 1 1\n0.1 0.6\n-0.2 -0.5\n-0.1 -0.1\n-0.6 0.9 -0.3\n-0.5 0.4 -0.4\n0 0 0\n",
+     "out": "loss 0.946\ndW1\n-0.075 -0.068\n-0.065 -0.029\ndb1\n-0.165 -0.116\ndW2\n-0.040 0.008 0.032\n-0.173 -0.040 0.213\ndb2\n-0.063 -0.153 0.216"
+    },
+    {
+     "in": "3 3 2 2\n-0.9 0.4 0.5\n1.6 -0.8 0.2\n-0.9 -0.9 1.4\n0 1 1\n0.2 0.7\n1 -0.8\n0.2 0.6\n0.3 0.3\n0.5 -0.1\n0.4 0.9\n0 0\n",
+     "out": "loss 0.415\ndW1\n0.073 -0.014\n-0.033 0.086\n-0.041 -0.090\ndb1\n-0.082 -0.100\ndW2\n-0.084 0.084\n0.327 -0.327\ndb2\n0.065 -0.065"
+    },
+    {
+     "in": "3 2 3 2\n-0.6 -0.1\n0.1 -0.9\n1 0.8\n1 0 0\n-0.9 0.9 0.7\n-0.3 -0.2 0.6\n0.3 0.4 -0.1\n0.3 0.2\n-0.9 0.4\n-0.3 -0.7\n0 0\n",
+     "out": "loss 1.092\ndW1\n-0.013 0.351 -0.099\n0.019 -0.014 -0.079\ndb1\n-0.006 0.622 -0.099\ndW2\n0.040 -0.040\n-0.437 0.437\n-0.267 0.267\ndb2\n-0.305 0.305"
+    },
+    {
+     "in": "2 2 2 3\n1.3 1.6\n1.1 1.6\n2 0\n0.6 -0.6\n0.3 -0.3\n0.5 0.3\n0.2 -0.2 -0.3\n-0.4 -0.1 0.8\n0 0 0\n",
+     "out": "loss 1.100\ndW1\n0.067 0.000\n0.056 0.000\ndb1\n0.035 0.000\ndW2\n0.059 0.445 -0.505\n0.000 0.000 0.000\ndb2\n0.017 0.262 -0.279"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The output layer first, then down through W2.T and the mask: loss 1.402; dW1 starts 0.145 -0.229 0.305."
+    },
+    {
+     "test": 1,
+     "why": "The output layer first, then down through W2.T and the mask: loss 0.987; dW1 starts -0.174 0.000 0.000."
+    },
+    {
+     "test": 2,
+     "why": "The output layer first, then down through W2.T and the mask: loss 0.946; dW1 starts -0.075 -0.068."
+    }
+   ],
+   "hints": {
+    "idea": "Backprop by hand: the output layer first, then down through W2.T and the ReLU mask to the first layer.",
+    "approach": "Keep Z1 and H from the forward pass. Use the same four rules for each layer.",
+    "outline": "Read everything; forward; dZ2; dW2, db2; dZ1 = np.where(Z1 > 0, dZ2 @ W2.T, 0.0); dW1, db1; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, h, k, X, the labels, W1, b1, W2 and b2.",
+     "Forward: Z1, H, Z2, row softmax P (max subtracted), loss.",
+     "Output layer: dZ2 = P - Y, dW2, db2.",
+     "Hidden layer: dZ1 = (dZ2 @ W2.T) where Z1 > 0, else 0; dW1, db1.",
+     "Print the loss and the four gradients."
+    ],
+    "why": "These six lines are the whole backward pass of a two-layer network; PyTorch's loss.backward() gives the same numbers. Time O(n * (d * h + h * k))."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d, h, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\n\ndef forward(W1, b1, W2, b2):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    Z2 = H @ W2 + b2\n    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n    P = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(P[np.arange(len(X)), y], 1e-12, 1)))\n    return Z1, H, P, loss\n\ndef backward(Z1, H, P, W2):\n    m = len(X)\n    dZ2 = P - np.eye(W2.shape[1])[y]\n    dW2 = H.T @ dZ2 / m\n    db2 = dZ2.sum(axis=0) / m\n    dZ1 = np.where(Z1 > 0, dZ2 @ W2.T, 0.0)\n    dW1 = X.T @ dZ1 / m\n    db1 = dZ1.sum(axis=0) / m\n    return dW1, db1, dW2, db2\n\ndef show(name, M):\n    print(name)\n    for r in np.atleast_2d(M):\n        print(\" \".join(f\"{v:.3f}\" for v in r))\n\nZ1, H, P, loss = forward(W1, b1, W2, b2)\ndW1, db1, dW2, db2 = backward(Z1, H, P, W2)\nprint(f\"loss {loss:.3f}\")\nshow(\"dW1\", dW1)\nshow(\"db1\", db1)\nshow(\"dW2\", dW2)\nshow(\"db2\", db2)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, h, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\n\ndef forward(W1, b1, W2, b2):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    Z2 = H @ W2 + b2\n    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n    P = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(P[np.arange(len(X)), y], 1e-12, 1)))\n    return Z1, H, P, loss\n\ndef show(name, M):\n    print(name)\n    for r in np.atleast_2d(M):\n        print(\" \".join(f\"{v:.3f}\" for v in r))\n\nZ1, H, P, loss = forward(W1, b1, W2, b2)\n# the backward pass: dZ2, dW2, db2, then dZ1 with the ReLU mask, dW1, db1\nprint(f\"loss {loss:.3f}\")\nshow(\"dW1\", np.zeros_like(W1))\nshow(\"db1\", np.zeros_like(b1))\nshow(\"dW2\", np.zeros_like(W2))\nshow(\"db2\", np.zeros_like(b2))\n"
+   },
+   "mistake": {
+    "text": "Using H instead of Z1 for the mask, or X instead of H for dW2.",
+    "why": "Each weight's gradient uses that layer's own input: H for W2, X for W1. The mask uses Z1 > 0 (the same as H > 0, but Z1 is clearer)."
+   }
+  },
+  {
+   "id": "dl-4-3-q6",
+   "display": "4.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One training step",
+   "prompt": "The first input line is the learning rate lr. Then: The input describes a two-layer network and a batch: the first line is n d h k (rows, inputs, hidden ReLU units, classes); then n lines of X, one line with the n labels, d lines of W1 (h numbers each), one line b1, h lines of W2 (k numbers each), one line b2.\nWork out the loss (forward pass, mean cross-entropy) and print before <loss>. Then run the backward pass (dZ2 = P - Y, dW2 = H.T @ dZ2 / n, db2, dZ1 with the ReLU mask, dW1 = X.T @ dZ1 / n, db1), update all four with w -= lr * dw, and print after <loss> for the new weights. Both with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.5\n4 2 3 2\n0 0\n0 1\n1 0\n1 1\n0 1 1 0\n1 -1 0.5\n-1 1 0.5\n0.1 0.1 -0.6\n1 -1\n1 -0.5\n-1 1\n0 0\n",
+     "out": "before 1.402\nafter 1.109"
+    },
+    {
+     "in": "0.5\n3 2 2 3\n0.8 0.3\n1.5 0.7\n0.6 1.6\n1 0 1\n-0.2 0.1\n-0.1 -0.3\n-0.3 -0.1\n0.6 -0.1 0.6\n0.9 -0.4 -0.7\n0 0 0\n",
+     "out": "before 1.099\nafter 0.997"
+    },
+    {
+     "in": "0.5\n4 3 3 2\n0.7 -0.2 -1\n-1 1.5 -0.1\n1.7 1.4 1.5\n1.9 1.6 1.6\n1 1 1 1\n-0.6 0.4 -0.3\n0.8 -0.8 0.6\n0.7 -0.2 -0.6\n0.4 -0.1 -0.5\n1 0.9\n1 0.3\n0.4 -0.6\n0 0\n",
+     "out": "before 0.937\nafter 0.260"
+    },
+    {
+     "in": "0.5\n2 2 3 2\n0.1 1.3\n0.9 0.5\n1 1\n0.3 0.6 -0.5\n-0.4 0.3 0.5\n-0.2 -0.2 0.1\n0.9 -0.2\n0.1 -0.9\n-0.2 -0.6\n0 0\n",
+     "out": "before 0.980\nafter 0.446"
+    },
+    {
+     "in": "0.1\n4 3 2 2\n0.7 0.7 0.1\n1.7 -0.8 1.3\n1.9 2 -0.1\n-0.5 1.8 1.4\n0 1 0 0\n-0.6 -0.9\n0.4 -0.6\n0.4 -0.4\n0.2 0.1\n-0.1 -0.1\n-1 0.3\n0 0\n",
+     "out": "before 0.693\nafter 0.670"
+    },
+    {
+     "in": "0.5\n3 3 2 3\n1.9 0.9 1.6\n0.1 0.5 1.2\n0.8 0.5 1.4\n1 1 1\n0.8 0.3\n-0.1 1\n-0.7 0.2\n0.3 -0.5\n-0.6 0.7 0.7\n0.6 -0.7 -0.1\n0 0 0\n",
+     "out": "before 1.489\nafter 0.606"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With lr = 0.5: one forward, backward and update moves the loss from 1.402 to 1.109."
+    },
+    {
+     "test": 1,
+     "why": "With lr = 0.5: one forward, backward and update moves the loss from 1.099 to 0.997."
+    },
+    {
+     "test": 2,
+     "why": "With lr = 0.5: one forward, backward and update moves the loss from 0.937 to 0.260."
+    }
+   ],
+   "hints": {
+    "idea": "A training step is forward, backward, update. A small enough step makes the loss smaller.",
+    "approach": "Write the forward pass as a function of the weights so you can call it again after the update.",
+    "outline": "forward; print before; backward; update W1, b1, W2, b2; forward again; print after."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr and the network.",
+     "Write forward(W1, b1, W2, b2) that returns Z1, H, P and the loss.",
+     "Print the loss before.",
+     "Backward pass for the four gradients; update every weight.",
+     "Forward again with the new weights; print the loss after."
+    ],
+    "why": "This is the loop body of all of deep learning. Every training run you will write in PyTorch repeats exactly these three moves, thousands of times. Time O(n * (d * h + h * k))."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr = float(input())\nn, d, h, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\n\ndef forward(W1, b1, W2, b2):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    Z2 = H @ W2 + b2\n    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n    P = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(P[np.arange(len(X)), y], 1e-12, 1)))\n    return Z1, H, P, loss\n\ndef backward(Z1, H, P, W2):\n    m = len(X)\n    dZ2 = P - np.eye(W2.shape[1])[y]\n    dW2 = H.T @ dZ2 / m\n    db2 = dZ2.sum(axis=0) / m\n    dZ1 = np.where(Z1 > 0, dZ2 @ W2.T, 0.0)\n    dW1 = X.T @ dZ1 / m\n    db1 = dZ1.sum(axis=0) / m\n    return dW1, db1, dW2, db2\n\nZ1, H, P, loss = forward(W1, b1, W2, b2)\nprint(f\"before {loss:.3f}\")\ndW1, db1, dW2, db2 = backward(Z1, H, P, W2)\nW1, b1, W2, b2 = W1 - lr * dW1, b1 - lr * db1, W2 - lr * dW2, b2 - lr * db2\nprint(f\"after {forward(W1, b1, W2, b2)[3]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr = float(input())\nn, d, h, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\n\ndef forward(W1, b1, W2, b2):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    Z2 = H @ W2 + b2\n    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n    P = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(P[np.arange(len(X)), y], 1e-12, 1)))\n    return Z1, H, P, loss\n\nZ1, H, P, loss = forward(W1, b1, W2, b2)\nprint(f\"before {loss:.3f}\")\n# backward, update all four, forward again\nprint(f\"after {loss:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating W2 before working out dZ1 with W2.T.",
+    "why": "dZ1 needs the old W2. Work out all four gradients first, then update."
+   }
+  },
+  {
+   "id": "dl-4-3-q7",
+   "display": "4.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Gradient check for W1",
+   "prompt": "The input describes a two-layer network and a batch: the first line is n d h k (rows, inputs, hidden ReLU units, classes); then n lines of X, one line with the n labels, d lines of W1 (h numbers each), one line b1, h lines of W2 (k numbers each), one line b2.\nWork out dW1 by backprop (dZ2 = P - Y, dZ1 = (dZ2 @ W2.T) masked by Z1 > 0, dW1 = X.T @ dZ1 / n) and check every entry with a tiny step h = 0.000001: copy W1, add h to entry [i, j], and the tiny-step slope is (loss with the copy - loss) / h, the loss being the mean cross-entropy. Print one line per entry, i then j from 0: W1[i,j] <backprop> <tiny step>, both with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 2 3 2\n0 0\n0 1\n1 0\n1 1\n0 1 1 0\n1 -1 0.5\n-1 1 0.5\n0.1 0.1 -0.6\n1 -1\n1 -0.5\n-1 1\n0 0\n",
+     "out": "W1[0,0] 0.1448 0.1448\nW1[0,1] -0.2290 -0.2290\nW1[0,2] 0.3053 0.3053\nW1[1,0] -0.3053 -0.3053\nW1[1,1] 0.0856 0.0856\nW1[1,2] 0.3053 0.3053"
+    },
+    {
+     "in": "4 3 3 2\n-0.7 1.1 -0.1\n0.3 0.4 0.2\n-0.3 -0.2 0.6\n1.6 0.2 -0.6\n1 1 0 0\n0.9 -0.2 0.5\n0.5 0.2 0.5\n-0.6 -0.3 0.8\n-0.5 0.4 -0.3\n0.1 -0.7\n-0.7 -0.8\n0.1 -0.8\n0 0\n",
+     "out": "W1[0,0] -0.0708 -0.0708\nW1[0,1] -0.0101 -0.0101\nW1[0,2] -0.0421 -0.0421\nW1[1,0] -0.0089 -0.0089\nW1[1,1] 0.0212 0.0212\nW1[1,2] 0.0401 0.0401\nW1[2,0] 0.0266 0.0266\nW1[2,1] -0.0026 -0.0026\nW1[2,2] 0.0549 0.0549"
+    },
+    {
+     "in": "4 2 2 2\n0.8 -0.8\n0.5 1.5\n1.7 0.9\n0.7 -0.5\n0 0 1 1\n-0.9 -0.8\n0.6 0.9\n-0.5 -0.2\n-1 0.9\n-0.2 -0.1\n0 0\n",
+     "out": "W1[0,0] 0.0000 0.0000\nW1[0,1] 0.0065 0.0065\nW1[1,0] 0.0000 0.0000\nW1[1,1] 0.0195 0.0195"
+    },
+    {
+     "in": "4 2 2 3\n1.7 0.3\n1.9 0.1\n-0.2 1\n-0.7 -0.7\n1 0 1 0\n0.7 0.6\n-0.3 0.5\n-0.1 -0.5\n-0.4 -0.6 -0.3\n-0.7 0.3 -0.1\n0 0 0\n",
+     "out": "W1[0,0] 0.0536 0.0536\nW1[0,1] 0.1220 0.1220\nW1[1,0] 0.0114 0.0114\nW1[1,1] -0.0141 -0.0141"
+    },
+    {
+     "in": "3 3 2 3\n-0.5 1.5 1.1\n1.4 1.7 -0.3\n0.6 -1 0.5\n1 0 2\n-0.1 -0.5\n-0.5 0.3\n-0.5 0.8\n0.4 0.3\n0.4 0.3 0.5\n-0.4 -0.2 0.6\n0 0 0\n",
+     "out": "W1[0,0] -0.0187 -0.0187\nW1[0,1] -0.2062 -0.2062\nW1[1,0] 0.0311 0.0311\nW1[1,1] 0.4680 0.4680\nW1[2,0] -0.0155 -0.0155\nW1[2,1] 0.1111 0.1111"
+    },
+    {
+     "in": "4 3 3 3\n-0.2 1 -0.4\n1.9 0.7 -0.3\n-0.4 0.7 -0.3\n0.6 1.2 0.4\n0 1 0 1\n0.7 0.1 0.3\n-0.9 -0.9 0.9\n-0.8 -0.6 0.4\n-0.1 0.1 0.2\n0.9 -0.8 0.5\n0.3 -0.9 0.5\n0.1 0.4 -0.4\n0 0 0\n",
+     "out": "W1[0,0] 0.6017 0.6017\nW1[0,1] 0.0000 0.0000\nW1[0,2] -0.1980 -0.1980\nW1[1,0] 0.2217 0.2217\nW1[1,1] 0.0000 0.0000\nW1[1,2] -0.1200 -0.1200\nW1[2,0] -0.0950 -0.0950\nW1[2,1] 0.0000 0.0000\nW1[2,2] 0.0028 0.0028"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Backprop and the tiny step agree for every entry: W1[0,0] 0.1448 0.1448; W1[0,1] -0.2290 -0.2290; W1[0,2] 0.3053 0.3053; W1[1,0] -0.3053 -0.3053; W1[1,1] 0.0856 0.0856; W1[1,2] 0.3053 0.3053."
+    },
+    {
+     "test": 1,
+     "why": "Backprop and the tiny step agree for every entry: W1[0,0] -0.0708 -0.0708; W1[0,1] -0.0101 -0.0101; W1[0,2] -0.0421 -0.0421; W1[1,0] -0.0089 -0.0089; W1[1,1] 0.0212 0.0212; W1[1,2] 0.0401 0.0401; W1[2,0] 0.0266 0.0266; W1[2,1] -0.0026 -0.0026; W1[2,2] 0.0549 0.0549."
+    },
+    {
+     "test": 2,
+     "why": "Backprop and the tiny step agree for every entry: W1[0,0] 0.0000 0.0000; W1[0,1] 0.0065 0.0065; W1[1,0] 0.0000 0.0000; W1[1,1] 0.0195 0.0195."
+    }
+   ],
+   "hints": {
+    "idea": "A gradient check: the backprop value and the tiny-step slope must agree to a few decimals.",
+    "approach": "Write forward as a function of W1 that returns the loss; call it once with W1 and once with each changed copy.",
+    "outline": "forward; backward for dW1; for i, j: W = W1.copy(); W[i, j] += h; tiny = (loss(W) - loss) / h; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the network; write forward(W1, b1, W2, b2) returning the loss and what backprop needs.",
+     "Backprop dW1.",
+     "For each i and j, copy W1, add h to one entry, work out the loss again.",
+     "tiny = (new loss - loss) / h.",
+     "Print W1[i,j] with both numbers."
+    ],
+    "why": "This is the check engineers run when they write a new layer by hand: if the numbers disagree, the backward pass has a bug. The tests keep every Z1 away from 0, where ReLU has a corner and a tiny step can disagree. Time O(d * h) forward passes."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d, h, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\n\ndef forward(W1, b1, W2, b2):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    Z2 = H @ W2 + b2\n    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n    P = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(P[np.arange(len(X)), y], 1e-12, 1)))\n    return Z1, H, P, loss\n\ndef backward(Z1, H, P, W2):\n    m = len(X)\n    dZ2 = P - np.eye(W2.shape[1])[y]\n    dW2 = H.T @ dZ2 / m\n    db2 = dZ2.sum(axis=0) / m\n    dZ1 = np.where(Z1 > 0, dZ2 @ W2.T, 0.0)\n    dW1 = X.T @ dZ1 / m\n    db1 = dZ1.sum(axis=0) / m\n    return dW1, db1, dW2, db2\n\nZ1, H, P, loss = forward(W1, b1, W2, b2)\ndW1 = backward(Z1, H, P, W2)[0]\nstep = 1e-6\nfor i in range(d):\n    for j in range(h):\n        W = W1.copy()\n        W[i, j] += step\n        tiny = (forward(W, b1, W2, b2)[3] - loss) / step\n        print(f\"W1[{i},{j}] {dW1[i, j]:.4f} {tiny:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, h, k = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\n\ndef forward(W1, b1, W2, b2):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    Z2 = H @ W2 + b2\n    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n    P = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(P[np.arange(len(X)), y], 1e-12, 1)))\n    return Z1, H, P, loss\n\nZ1, H, P, loss = forward(W1, b1, W2, b2)\nstep = 1e-6\n# backprop dW1, and for every entry the tiny-step slope\nfor i in range(d):\n    for j in range(h):\n        print(f\"W1[{i},{j}] {0:.4f} {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Changing W1 itself instead of a copy.",
+    "why": "W1[i, j] += h without a copy leaves W1 changed for every later entry and for the backprop. Copy first."
+   }
+  },
+  {
+   "id": "dl-4-3-q8",
+   "display": "4.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Train XOR by hand",
+   "prompt": "The first input line is h lr steps; the second the four labels for the inputs X = [[0, 0], [0, 1], [1, 0], [1, 1]] (in that order).\nrng = np.random.default_rng(0); W1 = rng.normal(0, 1, (2, h)), then W2 = rng.normal(0, 1, (h, 2)); b1 and b2 zeros. Train with full-batch gradient descent for steps steps (forward, backward as in this lesson with n = 4, update all four with lr). Print step 0 loss <L> (before any update) and step <steps> loss <L> (after the last update), with exactly 3 decimals, then predictions followed by the argmax of P for the four rows (after the last update), and right <k> of 4.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 0.5 1000\n0 1 1 0\n",
+     "out": "step 0 loss 1.439\nstep 1000 loss 0.002\npredictions 0 1 1 0\nright 4 of 4"
+    },
+    {
+     "in": "3 0.5 200\n0 1 1 0\n",
+     "out": "step 0 loss 0.709\nstep 200 loss 0.029\npredictions 0 1 1 0\nright 4 of 4"
+    },
+    {
+     "in": "4 0.1 300\n0 1 1 0\n",
+     "out": "step 0 loss 1.439\nstep 300 loss 0.191\npredictions 0 1 1 0\nright 4 of 4"
+    },
+    {
+     "in": "6 0.5 500\n0 1 1 1\n",
+     "out": "step 0 loss 0.277\nstep 500 loss 0.003\npredictions 0 1 1 1\nright 4 of 4"
+    },
+    {
+     "in": "4 1 400\n1 0 0 1\n",
+     "out": "step 0 loss 1.443\nstep 400 loss 0.003\npredictions 1 0 0 1\nright 4 of 4"
+    },
+    {
+     "in": "2 0.5 300\n0 1 1 0\n",
+     "out": "step 0 loss 0.722\nstep 300 loss 0.693\npredictions 0 1 0 1\nright 2 of 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "h lr steps = 4 0.5 1000: step 0 loss 1.439, step 1000 loss 0.002; predictions 0 1 1 0, right 4 of 4."
+    },
+    {
+     "test": 1,
+     "why": "h lr steps = 3 0.5 200: step 0 loss 0.709, step 200 loss 0.029; predictions 0 1 1 0, right 4 of 4."
+    },
+    {
+     "test": 2,
+     "why": "h lr steps = 4 0.1 300: step 0 loss 1.439, step 300 loss 0.191; predictions 0 1 1 0, right 4 of 4."
+    }
+   ],
+   "hints": {
+    "idea": "A training loop is the training step in a for loop; the network starts from seeded random weights.",
+    "approach": "Draw W1 before W2 from the same rng. Work out the loss at the top of each pass so the last pass reports the trained weights.",
+    "outline": "rng; W1, W2; for i in range(steps + 1): forward; print at 0 and steps; break at steps; backward; update. Then predictions."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the first line and the labels; X is fixed.",
+     "rng = np.random.default_rng(0); draw W1 then W2; zero biases.",
+     "Loop i from 0 to steps: forward and loss; print at i = 0 and i = steps; stop at steps.",
+     "Otherwise backward and update all four.",
+     "Print the argmax of P per row and how many are right."
+    ],
+    "why": "A hidden layer with backprop learns XOR, which one perceptron cannot (2.4). Not every size works: with few hidden units a ReLU can die and the network gets stuck, which is why real networks use more units and careful starting weights (7.4). Time O(steps * h)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nh, lr, steps = input().split()\nh, lr, steps = int(h), float(lr), int(steps)\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)\ny = np.array([int(v) for v in input().split()])\nY = np.eye(2)[y]\nrng = np.random.default_rng(0)\nW1, b1 = rng.normal(0, 1, (2, h)), np.zeros(h)\nW2, b2 = rng.normal(0, 1, (h, 2)), np.zeros(2)\nfor i in range(steps + 1):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    Z2 = H @ W2 + b2\n    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n    P = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(P[np.arange(4), y], 1e-12, 1)))\n    if i == 0 or i == steps:\n        print(f\"step {i} loss {loss:.3f}\")\n    if i == steps:\n        break\n    dZ2 = P - Y\n    dZ1 = np.where(Z1 > 0, dZ2 @ W2.T, 0.0)\n    W2, b2 = W2 - lr * H.T @ dZ2 / 4, b2 - lr * dZ2.sum(axis=0) / 4\n    W1, b1 = W1 - lr * X.T @ dZ1 / 4, b1 - lr * dZ1.sum(axis=0) / 4\npred = P.argmax(axis=1)\nprint(\"predictions\", \" \".join(str(v) for v in pred))\nprint(\"right\", int((pred == y).sum()), \"of 4\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nh, lr, steps = input().split()\nh, lr, steps = int(h), float(lr), int(steps)\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)\ny = np.array([int(v) for v in input().split()])\nrng = np.random.default_rng(0)\nW1, b1 = rng.normal(0, 1, (2, h)), np.zeros(h)\nW2, b2 = rng.normal(0, 1, (h, 2)), np.zeros(2)\n# train steps full-batch steps; print the loss at step 0 and at step steps\nprint(f\"step 0 loss {0:.3f}\")\nprint(f\"step {steps} loss {0:.3f}\")\nprint(\"predictions 0 0 0 0\")\nprint(\"right 0 of 4\")\n"
+   },
+   "mistake": {
+    "text": "Drawing W2 before W1, or from a new generator.",
+    "why": "Seeded numbers come in order: W1 first, then W2, from the same rng, or the weights differ from the expected ones."
+   }
+  },
+  {
+   "id": "dl-4-3-q9",
+   "display": "4.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Digits with two layers",
+   "prompt": "digits.csv has the pixel columns p0 to p63 (0 to 16) and digit. The input line is hidden lr epochs. X = pixels / 16, y = digit.\nrng = np.random.default_rng(0); W1 = rng.normal(0, 0.1, (64, hidden)), then W2 = rng.normal(0, 0.1, (hidden, 10)); zero biases. Train full batch for epochs updates with the backward pass of this lesson (ReLU hidden layer, softmax with mean cross-entropy, gradients divided by n). Print loss at epoch 0 <L> (before training), loss at epoch <epochs> <L> (after the last update) with exactly 3 decimals, and right <k> of <n>: rows whose argmax of P equals the digit, with the trained weights.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+   },
+   "tests": [
+    {
+     "in": "16 0.5 200\n",
+     "out": "loss at epoch 0 2.294\nloss at epoch 200 0.005\nright 20 of 20",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "8 0.5 100\n",
+     "out": "loss at epoch 0 2.313\nloss at epoch 100 0.049\nright 22 of 22",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,15,16,10,15,1,0,6,10,15,0,0,14,15,0,6,16,0,0,0,0,13,0,0,10,6,3,0,0,14,4,0,13,6,0,0,0,9,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n6,0,10,14,16,16,0,0,3,13,15,0,0,11,16,6,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,6,15,16,14,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,6,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,4,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,15,0,0,0\n0,0,12,10,12,9,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,15,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,0,11,10,9,11,0,0,3\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,10,14,16,16,0,0,3,9,15,0,0,11,16,0,0,0,0,0,0,12,16,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,4,4,4,0,16,12,0,0,0,6,0,0,13,14,16,15,15,13,0,2\n0,0,0,6,11,10,0,6,0,0,0,12,12,16,0,0,0,0,16,0,16,14,0,0,0,11,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,4,0,0,1,4,12,11,4,0,4\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,16,13,12,13,0,0,4,15,11,0,1,13,16,0,0,13,13,0,0,12,8,0,0,0,16,9,12,16,12,0,6,0,0,0,0,10,14,5,9,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "16 1 150\n",
+     "out": "loss at epoch 0 2.296\nloss at epoch 150 0.003\nright 22 of 22",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,11,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,16,11,0,0,12,15,0,0,0,11,10,15,11,0,0,3\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,6,15,16,0,0,0,12,16,10,10,10,16,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,15,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,10,0,0,16,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n4,3,10,14,11,12,0,0,0,6,13,0,0,16,12,0,0,11,0,0,0,0,11,2,6,11,0,0,0,0,14,0,0,7,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,16,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,16,0,0,4,0,12,15,13,0,0,0,4,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,4,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n"
+     }
+    },
+    {
+     "in": "12 0.5 300\n",
+     "out": "loss at epoch 0 2.321\nloss at epoch 300 0.003\nright 18 of 18",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,10,0,0,0,13,16,16,16,0,0,0,16,14,0,4,11,16,6,0,12,16,4,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,15,14,15,12,0,0,0,10,16,0,0,10,16,0,0,10,11,0,0,15,10,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,8,16,0,0,1,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,4,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,16,15,11,0,0,6\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,16,0,12,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,6,0,4,11,16,0,0,0,0,0,0,12,10,0,6,0,0,1,4,12,15,4,0,4\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n"
+     }
+    },
+    {
+     "in": "10 0.8 120\n",
+     "out": "loss at epoch 0 2.326\nloss at epoch 120 0.007\nright 21 of 21",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,10,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,14,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,6,0,6,16,15,12,12,6,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,4,16,10,13,16,0,0,0,15,16,0,0,12,16,0,0,16,16,0,0,16,16,0,0,0,13,16,16,16,0,4,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,4,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,16,16,16,16,0,0,0,16,14,0,0,11,16,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,9,15,0,0,8\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,16,12,16,0,0,5,16,10,4,4,0,0,0,0,10,14,3,0,0,0,0,0,16,12,14,15,11,0,0,0,10,15,0,0,11,7,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,12,16,12,13,1,6,0,13,10,0,0,9,11,0,0,0,0,0,0,7,16,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n"
+     }
+    },
+    {
+     "in": "20 0.5 80\n",
+     "out": "loss at epoch 0 2.343\nloss at epoch 80 0.021\nright 25 of 25",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n6,0,16,13,12,16,0,0,5,16,10,0,0,0,0,6,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,11,16,2,0,0,0,4,10,16,12,4,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,15,1,0,0,0,0,0,15,15,0,4,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,14,13,12,16,0,0,5,16,14,0,0,0,4,0,0,10,14,9,0,4,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,16,0,0,0,16,15,15,11,0,0,6\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,0,4,11,16,2,0,6,0,4,10,16,12,0,3,0,0,16,0,16,10,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,6,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,5,10,15,0,1\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,12,11,13,13,11,16,0,0,14,8,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,2,0,0,11,13,12,16,0,0,5\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,3,10,14,11,12,0,0,6,4,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,14,16,16,13,0,0,0,15,11,0,1,13,6,0,0,13,13,0,0,12,14,0,0,4,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,14,11,12,0,0,6,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,6,11,6,0,0,0,14,0,0,5,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,16,13,0,0,0,0,0,9,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,7,8,16,15,15,13,0,2\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hidden lr epochs = 16 0.5 200: the loss falls from 2.294 to 0.005, and the network gets 20 of 20 training digits right."
+    },
+    {
+     "test": 1,
+     "why": "hidden lr epochs = 8 0.5 100: the loss falls from 2.313 to 0.049, and the network gets 22 of 22 training digits right."
+    },
+    {
+     "test": 2,
+     "why": "hidden lr epochs = 16 1 150: the loss falls from 2.296 to 0.003, and the network gets 22 of 22 training digits right."
+    }
+   ],
+   "hints": {
+    "idea": "This is a real two-layer digit classifier, trained by your own backward pass.",
+    "approach": "Write train() that loops epochs + 1 times: work out P and the loss first, keep the loss, and update only if more epochs remain.",
+    "outline": "Read data; draw W1 then W2; loop with forward, loss, backward, update; print first and last loss and the right answers."
+   },
+   "tutorial": {
+    "steps": [
+     "Read hidden, lr and epochs; read digits.csv; X = pixels / 16; y.",
+     "Draw W1 then W2 from the rng; zero biases.",
+     "Loop epochs + 1 times: forward and loss; on the last pass stop before updating.",
+     "Backward: dZ2, dW2, db2, dZ1 with the mask, dW1, db1; update.",
+     "Print the two losses and the right answers from the last forward pass."
+    ],
+    "why": "64 inputs, a hidden layer and 10 outputs is the network Chapter 6 trains in PyTorch. Here every gradient is yours. These are training rows only, so a high count is not yet proof that the network reads new digits. Time O(epochs * n * 64 * hidden)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, lr, epochs = input().split()\nhidden, lr, epochs = int(hidden), float(lr), int(epochs)\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nrng = np.random.default_rng(0)\nW1, b1 = rng.normal(0, 0.1, (64, hidden)), np.zeros(hidden)\nW2, b2 = rng.normal(0, 0.1, (hidden, 10)), np.zeros(10)\n\ndef train(X, y, k, W1, b1, W2, b2, lr, epochs):\n    n = len(X)\n    Y = np.eye(k)[y]\n    losses = []\n    for _ in range(epochs + 1):\n        Z1 = X @ W1 + b1\n        H = np.maximum(0, Z1)\n        Z2 = H @ W2 + b2\n        E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n        P = E / E.sum(axis=1, keepdims=True)\n        losses.append(-np.mean(np.log(np.clip(P[np.arange(n), y], 1e-12, 1))))\n        dZ2 = P - Y\n        dZ1 = np.where(Z1 > 0, dZ2 @ W2.T, 0.0)\n        dW2, db2 = H.T @ dZ2 / n, dZ2.sum(axis=0) / n\n        dW1, db1 = X.T @ dZ1 / n, dZ1.sum(axis=0) / n\n        W1, b1, W2, b2 = W1 - lr * dW1, b1 - lr * db1, W2 - lr * dW2, b2 - lr * db2\n    return losses, P.argmax(axis=1)\n\nlosses, pred = train(X, y, 10, W1, b1, W2, b2, lr, epochs)\nprint(f\"loss at epoch 0 {losses[0]:.3f}\")\nprint(f\"loss at epoch {epochs} {losses[-1]:.3f}\")\nprint(\"right\", int((pred == y).sum()), \"of\", len(y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, lr, epochs = input().split()\nhidden, lr, epochs = int(hidden), float(lr), int(epochs)\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nrng = np.random.default_rng(0)\nW1, b1 = rng.normal(0, 0.1, (64, hidden)), np.zeros(hidden)\nW2, b2 = rng.normal(0, 0.1, (hidden, 10)), np.zeros(10)\n# full-batch training with backprop by hand\nprint(f\"loss at epoch 0 {np.log(10):.3f}\")\nprint(f\"loss at epoch {epochs} {np.log(10):.3f}\")\nprint(\"right\", 0, \"of\", len(y))\n"
+   },
+   "mistake": {
+    "text": "Reporting the accuracy from the weights before the last update.",
+    "why": "Work out P with the final weights (the extra forward pass at the end) before counting right answers."
+   }
+  },
+  {
+   "id": "dl-4-3-q10",
+   "display": "4.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Crop leaves with two layers",
+   "prompt": "leaves.csv has the columns crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label (healthy, leaf_spot, blight: classes 0, 1, 2). The input line is hidden lr epochs.\nTake the five number columns, standardise each one as in the Machine learning course ((value - column mean) / column std, numpy's std), y = class numbers. rng = np.random.default_rng(0); W1 = rng.normal(0, 0.5, (5, hidden)), then W2 = rng.normal(0, 0.5, (hidden, 3)); zero biases. Train full batch for epochs updates (ReLU hidden layer, softmax, mean cross-entropy, gradients divided by n). Print loss <first> then <last> (before training and after the last update, 3 decimals), then for each class in order: <label> <right> of <count>, counting rows of that class whose argmax of P (trained weights) is that class.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.04,0,0.6,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,97,0.33,9,6.2,0,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+   },
+   "tests": [
+    {
+     "in": "6 0.5 200\n",
+     "out": "loss 1.144 then 0.011\nhealthy 10 of 10\nleaf_spot 10 of 10\nblight 10 of 10",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.04,0,0.6,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,97,0.33,9,6.2,0,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+     }
+    },
+    {
+     "in": "4 0.3 100\n",
+     "out": "loss 1.322 then 0.046\nhealthy 10 of 10\nleaf_spot 8 of 8\nblight 7 of 7",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,195,0.06,1,0.8,0,healthy\nchilli,102,0.29,3,6.9,0,blight\nchilli,182,0.04,0,0.6,0,healthy\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,171,0.06,0,0.6,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\npaddy,178,0.09,0,0.6,0,healthy\nchilli,111,0.36,4,7.9,1,blight\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,186,0.03,0,0.2,0,healthy\nchilli,179,0.07,2,0.4,0,healthy\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,97,0.33,9,6.2,0,blight\ntomato,80,0.32,6,6.8,1,blight\ntomato,195,0.1,1,0.3,0,healthy\ntomato,190,0.1,1,0.2,0,healthy\npaddy,184,0.03,2,0.7,0,healthy\nchilli,129,0.14,10,2.7,0,leaf_spot\ntomato,104,0.24,4,7.5,1,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\ntomato,108,0.3,6,4.5,1,blight\n"
+     }
+    },
+    {
+     "in": "8 0.5 50\n",
+     "out": "loss 1.363 then 0.025\nhealthy 9 of 9\nleaf_spot 11 of 11\nblight 11 of 11",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,97,0.33,9,6.2,0,blight\npaddy,89,0.3,9,7.0,0,blight\ntomato,153,0.08,2,0.5,0,healthy\ntomato,152,0.05,0,0.7,0,healthy\npaddy,161,0.09,14,1.6,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,182,0.04,0,0.6,0,healthy\ntomato,104,0.41,5,7.8,0,blight\ntomato,94,0.31,9,5.5,1,blight\nchilli,178,0.07,0,0.1,0,healthy\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\npaddy,104,0.28,7,6.5,0,blight\ntomato,157,0.2,9,2.7,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,172,0.16,15,1.5,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.24,4,7.5,1,blight\ntomato,80,0.21,8,4.3,0,blight\ntomato,105,0.39,3,6.8,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,115,0.4,5,6.8,0,blight\npaddy,171,0.06,0,0.6,0,healthy\nchilli,186,0.03,0,0.2,0,healthy\ntomato,152,0.1,13,3.4,0,leaf_spot\npaddy,161,0.14,6,2.4,0,leaf_spot\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,155,0.13,23,1.8,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "5 0.2 300\n",
+     "out": "loss 1.169 then 0.009\nhealthy 7 of 7\nleaf_spot 8 of 8\nblight 8 of 8",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,140,0.1,19,1.8,0,leaf_spot\ntomato,152,0.1,13,3.4,0,leaf_spot\npaddy,161,0.09,14,1.6,0,leaf_spot\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,133,0.08,15,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\ntomato,159,0.1,0,0.5,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\nchilli,173,0.06,1,0.6,0,healthy\ntomato,102,0.21,6,8.7,1,blight\ntomato,153,0.08,2,0.5,0,healthy\npaddy,152,0.19,21,2.0,0,leaf_spot\ntomato,104,0.24,4,7.5,1,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.41,5,7.8,0,blight\ntomato,108,0.3,6,4.5,1,blight\ntomato,95,0.22,7,8.2,0,blight\npaddy,161,0.14,6,2.4,0,leaf_spot\npaddy,176,0.07,2,0.6,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,105,0.27,6,5.2,0,blight\ntomato,97,0.33,9,6.2,0,blight\npaddy,104,0.28,7,6.5,0,blight\n"
+     }
+    },
+    {
+     "in": "6 0.5 150\n",
+     "out": "loss 1.137 then 0.017\nhealthy 11 of 11\nleaf_spot 7 of 7\nblight 10 of 10",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,111,0.36,4,7.9,1,blight\npaddy,104,0.28,7,6.5,0,blight\npaddy,178,0.09,0,0.6,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\ntomato,97,0.33,9,6.2,0,blight\npaddy,172,0.07,2,0.6,0,healthy\ntomato,104,0.24,4,7.5,1,blight\nchilli,182,0.04,0,0.6,0,healthy\nchilli,139,0.13,20,2.4,0,leaf_spot\npaddy,176,0.05,1,0.7,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\ntomato,104,0.41,5,7.8,0,blight\npaddy,96,0.22,8,6.5,0,blight\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\ntomato,130,0.11,24,1.5,0,leaf_spot\npaddy,117,0.31,8,5.0,0,blight\ntomato,95,0.22,7,8.2,0,blight\ntomato,178,0.09,1,0.8,0,healthy\ntomato,80,0.32,6,6.8,1,blight\ntomato,152,0.05,0,0.7,0,healthy\ntomato,108,0.41,6,7.0,0,blight\npaddy,162,0.15,15,1.0,0,leaf_spot\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,155,0.07,0,0.6,0,healthy\ntomato,195,0.1,1,0.3,0,healthy\nchilli,164,0.18,10,2.8,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "3 0.4 250\n",
+     "out": "loss 0.958 then 0.010\nhealthy 8 of 8\nleaf_spot 7 of 7\nblight 6 of 6",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,172,0.11,21,2.7,0,leaf_spot\ntomato,104,0.24,4,7.5,1,blight\nchilli,157,0.03,1,0.4,0,healthy\nchilli,173,0.06,1,0.6,0,healthy\nchilli,164,0.18,10,2.8,0,leaf_spot\nchilli,178,0.07,0,0.1,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,182,0.1,2,0.9,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,124,0.12,17,2.6,0,leaf_spot\nchilli,111,0.36,4,7.9,1,blight\npaddy,96,0.22,8,6.5,0,blight\ntomato,152,0.05,0,0.7,0,healthy\ntomato,97,0.33,9,6.2,0,blight\ntomato,80,0.32,6,6.8,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\nchilli,175,0.07,0,0.2,0,healthy\ntomato,153,0.08,2,0.5,0,healthy\npaddy,156,0.03,2,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\npaddy,136,0.12,24,2.4,0,leaf_spot\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hidden lr epochs = 6 0.5 200: loss 1.144 then 0.011; per class healthy 10 of 10, leaf_spot 10 of 10, blight 10 of 10."
+    },
+    {
+     "test": 1,
+     "why": "hidden lr epochs = 4 0.3 100: loss 1.322 then 0.046; per class healthy 10 of 10, leaf_spot 8 of 8, blight 7 of 7."
+    },
+    {
+     "test": 2,
+     "why": "hidden lr epochs = 8 0.5 50: loss 1.363 then 0.025; per class healthy 9 of 9, leaf_spot 11 of 11, blight 11 of 11."
+    }
+   ],
+   "hints": {
+    "idea": "Standardising puts green_mean (around 150) and yellow_share (around 0.1) on the same scale, so one learning rate suits every weight.",
+    "approach": "Per-class counts: ((pred == c) & (y == c)).sum() and (y == c).sum().",
+    "outline": "Read; standardise; y; draw W1 then W2; train epochs + 1 passes; print the losses and the three class lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the input line and leaves.csv.",
+     "F = the five columns as floats; X = (F - F.mean(axis=0)) / F.std(axis=0).",
+     "y = the class number of each label.",
+     "Draw the weights and train as in problem 9 with 3 classes.",
+     "Print the first and last loss, then healthy, leaf_spot and blight lines."
+    ],
+    "why": "Per-class counts show which disease the network confuses, something one overall number hides. This model only sorts leaf measurements for learning; for a real diagnosis and treatment the farmer takes the leaf to the local agriculture office. Time O(epochs * n * hidden)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, lr, epochs = input().split()\nhidden, lr, epochs = int(hidden), float(lr), int(epochs)\nleaves = pd.read_csv(\"leaves.csv\")\ncols = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\nF = leaves[cols].to_numpy(dtype=float)\nX = (F - F.mean(axis=0)) / F.std(axis=0)\nclasses = [\"healthy\", \"leaf_spot\", \"blight\"]\ny = np.array([classes.index(v) for v in leaves[\"label\"]])\nrng = np.random.default_rng(0)\nW1, b1 = rng.normal(0, 0.5, (5, hidden)), np.zeros(hidden)\nW2, b2 = rng.normal(0, 0.5, (hidden, 3)), np.zeros(3)\n\ndef train(X, y, k, W1, b1, W2, b2, lr, epochs):\n    n = len(X)\n    Y = np.eye(k)[y]\n    losses = []\n    for _ in range(epochs + 1):\n        Z1 = X @ W1 + b1\n        H = np.maximum(0, Z1)\n        Z2 = H @ W2 + b2\n        E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))\n        P = E / E.sum(axis=1, keepdims=True)\n        losses.append(-np.mean(np.log(np.clip(P[np.arange(n), y], 1e-12, 1))))\n        dZ2 = P - Y\n        dZ1 = np.where(Z1 > 0, dZ2 @ W2.T, 0.0)\n        dW2, db2 = H.T @ dZ2 / n, dZ2.sum(axis=0) / n\n        dW1, db1 = X.T @ dZ1 / n, dZ1.sum(axis=0) / n\n        W1, b1, W2, b2 = W1 - lr * dW1, b1 - lr * db1, W2 - lr * dW2, b2 - lr * db2\n    return losses, P.argmax(axis=1)\n\nlosses, pred = train(X, y, 3, W1, b1, W2, b2, lr, epochs)\nprint(f\"loss {losses[0]:.3f} then {losses[-1]:.3f}\")\nfor c, name in enumerate(classes):\n    print(name, int(((pred == c) & (y == c)).sum()), \"of\", int((y == c).sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, lr, epochs = input().split()\nhidden, lr, epochs = int(hidden), float(lr), int(epochs)\nleaves = pd.read_csv(\"leaves.csv\")\ncols = [\"green_mean\", \"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]\nclasses = [\"healthy\", \"leaf_spot\", \"blight\"]\n# standardise, draw W1 then W2, train, then count the right answers per class\nprint(f\"loss {0:.3f} then {0:.3f}\")\nfor name in classes:\n    print(name, 0, \"of\", 0)\n"
+   },
+   "mistake": {
+    "text": "Standardising with the mean and std of the whole table at once.",
+    "why": "Each column has its own scale: use axis=0 so every column gets its own mean and std."
+   }
+  },
+  {
+   "id": "dl-4-3-q11",
+   "display": "Assignment 4.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Flat prices with two layers",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input line is hidden lr epochs. Features X: area_sqft / 1000, bedrooms, age_years / 10; target y = price_lakh / 100.\nrng = np.random.default_rng(0); W1 = rng.normal(0, 0.5, (3, hidden)), then W2 = rng.normal(0, 0.5, (hidden, 1)); zero biases. The network is yhat = ReLU(X @ W1 + b1) @ W2 + b2 with the MSE loss; at the output the gradient is d = 2 * (yhat - y) / n (an (n, 1) column), then dW2 = H.T @ d, db2 = d.sum(axis=0), dZ1 = (d @ W2.T) masked by Z1 > 0, dW1 = X.T @ dZ1, db1 = dZ1.sum(axis=0). Train for epochs updates. Print loss at epoch 0 <L> and loss at epoch <epochs> <L> (4 decimals), mse in lakh <MSE of yhat * 100 against the prices> (2 decimals), and first flat <predicted> lakh, really <price> (1 decimal).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,3,Station Road,36.2\n650,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,97.5\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n1870,3,3,Station Road,104.2\n1640,3,0,Kaveri Nagar,110.0\n1090,2,10,Lake View,62.1\n1760,4,23,Kaveri Nagar,102.7\n1210,2,1,Station Road,73.2\n1890,4,25,Lake View,110.0\n990,2,18,Lake View,63.0\n1500,3,15,Kaveri Nagar,92.2\n1680,3,14,Kaveri Nagar,113.0\n1260,3,3,Kaveri Nagar,82.1\n1950,4,23,Lake View,118.8\n1230,3,12,Kaveri Nagar,80.2\n1630,3,12,Station Road,85.0\n1050,2,5,Kaveri Nagar,70.0\n1200,3,22,Mango Garden,62.3\n1310,2,10,Mango Garden,76.2\n940,2,17,Mango Garden,50.3\n1110,2,22,Station Road,59.5\n1690,3,11,Mango Garden,98.1\n1240,2,11,Kaveri Nagar,81.9\n1650,3,4,Station Road,100.0\n1220,2,15,Station Road,69.2\n1920,3,0,Lake View,124.1\n1510,3,8,Kaveri Nagar,94.2\n1680,4,16,Station Road,98.5\n"
+   },
+   "tests": [
+    {
+     "in": "8 0.1 500\n",
+     "out": "loss at epoch 0 1.3187\nloss at epoch 500 0.0067\nmse in lakh 67.38\nfirst flat 43.2 lakh, really 36.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,3,Station Road,36.2\n650,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,97.5\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n1870,3,3,Station Road,104.2\n1640,3,0,Kaveri Nagar,110.0\n1090,2,10,Lake View,62.1\n1760,4,23,Kaveri Nagar,102.7\n1210,2,1,Station Road,73.2\n1890,4,25,Lake View,110.0\n990,2,18,Lake View,63.0\n1500,3,15,Kaveri Nagar,92.2\n1680,3,14,Kaveri Nagar,113.0\n1260,3,3,Kaveri Nagar,82.1\n1950,4,23,Lake View,118.8\n1230,3,12,Kaveri Nagar,80.2\n1630,3,12,Station Road,85.0\n1050,2,5,Kaveri Nagar,70.0\n1200,3,22,Mango Garden,62.3\n1310,2,10,Mango Garden,76.2\n940,2,17,Mango Garden,50.3\n1110,2,22,Station Road,59.5\n1690,3,11,Mango Garden,98.1\n1240,2,11,Kaveri Nagar,81.9\n1650,3,4,Station Road,100.0\n1220,2,15,Station Road,69.2\n1920,3,0,Lake View,124.1\n1510,3,8,Kaveri Nagar,94.2\n1680,4,16,Station Road,98.5\n"
+     }
+    },
+    {
+     "in": "4 0.1 300\n",
+     "out": "loss at epoch 0 7.3115\nloss at epoch 300 0.0461\nmse in lakh 460.54\nfirst flat 88.6 lakh, really 94.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,8,Kaveri Nagar,94.2\n1110,2,22,Station Road,59.5\n1870,3,5,Kaveri Nagar,119.0\n1240,2,11,Kaveri Nagar,81.9\n1310,2,10,Mango Garden,76.2\n1210,2,1,Station Road,73.2\n1530,3,12,Kaveri Nagar,97.5\n1690,3,11,Mango Garden,98.1\n1950,4,23,Lake View,118.8\n1650,3,4,Station Road,100.0\n1870,3,3,Station Road,104.2\n1230,3,12,Kaveri Nagar,80.2\n990,2,18,Lake View,63.0\n1760,4,23,Kaveri Nagar,102.7\n1900,3,0,Mango Garden,117.6\n1890,4,25,Lake View,110.0\n1630,3,12,Station Road,85.0\n1500,3,15,Kaveri Nagar,92.2\n1220,2,15,Station Road,69.2\n1090,2,10,Lake View,62.1\n1680,4,16,Station Road,98.5\n1260,3,3,Kaveri Nagar,82.1\n1050,2,5,Kaveri Nagar,70.0\n1920,3,0,Lake View,124.1\n660,1,3,Station Road,36.2\n"
+     }
+    },
+    {
+     "in": "8 0.05 1000\n",
+     "out": "loss at epoch 0 1.1008\nloss at epoch 1000 0.0023\nmse in lakh 22.93\nfirst flat 67.5 lakh, really 62.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,10,Lake View,62.1\n1680,4,16,Station Road,98.5\n1210,2,1,Station Road,73.2\n1220,2,15,Station Road,69.2\n1230,3,12,Kaveri Nagar,80.2\n1630,3,12,Station Road,85.0\n1690,3,11,Mango Garden,98.1\n940,2,17,Mango Garden,50.3\n1640,3,0,Kaveri Nagar,110.0\n650,1,7,Mango Garden,49.1\n1050,2,5,Kaveri Nagar,70.0\n1510,3,8,Kaveri Nagar,94.2\n1870,3,3,Station Road,104.2\n990,2,18,Lake View,63.0\n1500,3,15,Kaveri Nagar,92.2\n"
+     }
+    },
+    {
+     "in": "6 0.1 400\n",
+     "out": "loss at epoch 0 0.0532\nloss at epoch 400 0.0051\nmse in lakh 51.47\nfirst flat 98.6 lakh, really 98.1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,11,Mango Garden,98.1\n1220,2,15,Station Road,69.2\n1640,3,0,Kaveri Nagar,110.0\n1920,3,0,Lake View,124.1\n1680,3,14,Kaveri Nagar,113.0\n1260,3,3,Kaveri Nagar,82.1\n1950,4,23,Lake View,118.8\n1680,4,16,Station Road,98.5\n1870,3,3,Station Road,104.2\n1500,3,15,Kaveri Nagar,92.2\n1760,4,23,Kaveri Nagar,102.7\n1210,2,1,Station Road,73.2\n650,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,97.5\n1510,3,8,Kaveri Nagar,94.2\n1890,4,25,Lake View,110.0\n1230,3,12,Kaveri Nagar,80.2\n1110,2,22,Station Road,59.5\n990,2,18,Lake View,63.0\n1310,2,10,Mango Garden,76.2\n1090,2,10,Lake View,62.1\n1240,2,11,Kaveri Nagar,81.9\n1200,3,22,Mango Garden,62.3\n1630,3,12,Station Road,85.0\n"
+     }
+    },
+    {
+     "in": "10 0.08 600\n",
+     "out": "loss at epoch 0 0.3576\nloss at epoch 600 0.0077\nmse in lakh 76.77\nfirst flat 47.0 lakh, really 36.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,3,Station Road,36.2\n1870,3,5,Kaveri Nagar,119.0\n1760,4,23,Kaveri Nagar,102.7\n1900,3,0,Mango Garden,117.6\n1640,3,0,Kaveri Nagar,110.0\n1260,3,3,Kaveri Nagar,82.1\n1230,3,12,Kaveri Nagar,80.2\n1090,2,10,Lake View,62.1\n1870,3,3,Station Road,104.2\n1950,4,23,Lake View,118.8\n1530,3,12,Kaveri Nagar,97.5\n1680,4,16,Station Road,98.5\n1500,3,15,Kaveri Nagar,92.2\n1630,3,12,Station Road,85.0\n1310,2,10,Mango Garden,76.2\n1240,2,11,Kaveri Nagar,81.9\n1920,3,0,Lake View,124.1\n1220,2,15,Station Road,69.2\n1680,3,14,Kaveri Nagar,113.0\n1650,3,4,Station Road,100.0\n1200,3,22,Mango Garden,62.3\n1690,3,11,Mango Garden,98.1\n990,2,18,Lake View,63.0\n1510,3,8,Kaveri Nagar,94.2\n"
+     }
+    },
+    {
+     "in": "5 0.1 200\n",
+     "out": "loss at epoch 0 2.1092\nloss at epoch 200 0.0080\nmse in lakh 80.21\nfirst flat 90.5 lakh, really 80.2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1230,3,12,Kaveri Nagar,80.2\n1200,3,22,Mango Garden,62.3\n1090,2,10,Lake View,62.1\n1240,2,11,Kaveri Nagar,81.9\n940,2,17,Mango Garden,50.3\n1870,3,3,Station Road,104.2\n1310,2,10,Mango Garden,76.2\n1530,3,12,Kaveri Nagar,97.5\n1890,4,25,Lake View,110.0\n1690,3,11,Mango Garden,98.1\n1760,4,23,Kaveri Nagar,102.7\n1220,2,15,Station Road,69.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hidden lr epochs = 8 0.1 500: 1.3187 to 0.0067 in scaled units, mse in lakh 67.38; first flat 43.2 lakh, really 36.2."
+    },
+    {
+     "test": 1,
+     "why": "hidden lr epochs = 4 0.1 300: 7.3115 to 0.0461 in scaled units, mse in lakh 460.54; first flat 88.6 lakh, really 94.2."
+    },
+    {
+     "test": 2,
+     "why": "hidden lr epochs = 8 0.05 1000: 1.1008 to 0.0023 in scaled units, mse in lakh 22.93; first flat 67.5 lakh, really 62.1."
+    }
+   ],
+   "hints": {
+    "idea": "A regression network: the same backward pass with the MSE gradient at the output instead of P - Y. Here the division by n is already in d.",
+    "approach": "Keep yhat as a column (n, 1) for the products, or as a vector for the loss; [:, 0] and [:, None] switch between them.",
+    "outline": "Read; X, y; draw W1 then W2; loop epochs + 1: forward, loss, print at 0, stop at the last, backward, update; print the rest."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the input line and flats.csv; build X (3 columns) and y = price / 100.",
+     "Draw W1 then W2; zero biases.",
+     "Loop: Z1, H, yhat, loss; print the loss at epoch 0; stop after the last forward pass.",
+     "Backward: d = 2 * (yhat - y) / n as a column, dW2, db2, dZ1 with the mask, dW1, db1; update.",
+     "Print the last loss, the MSE in lakh (multiply back by 100) and the first flat's prediction."
+    ],
+    "why": "Scaling the target to around 1 keeps the gradients small; multiplying by 100 at the end gives prices in lakh again, the undo step Chapter 6 uses. The output layer has no activation because a price can be any number. Time O(epochs * n * hidden)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, lr, epochs = input().split()\nhidden, lr, epochs = int(hidden), float(lr), int(epochs)\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"], flats[\"age_years\"] / 10])\ny = flats[\"price_lakh\"].to_numpy() / 100\nn = len(y)\nrng = np.random.default_rng(0)\nW1, b1 = rng.normal(0, 0.5, (3, hidden)), np.zeros(hidden)\nW2, b2 = rng.normal(0, 0.5, (hidden, 1)), np.zeros(1)\nfor i in range(epochs + 1):\n    Z1 = X @ W1 + b1\n    H = np.maximum(0, Z1)\n    yhat = (H @ W2 + b2)[:, 0]\n    loss = np.mean((yhat - y) ** 2)\n    if i == 0:\n        print(f\"loss at epoch 0 {loss:.4f}\")\n    if i == epochs:\n        break\n    d = (2 * (yhat - y) / n)[:, None]\n    dZ1 = np.where(Z1 > 0, d @ W2.T, 0.0)\n    W2, b2 = W2 - lr * H.T @ d, b2 - lr * d.sum(axis=0)\n    W1, b1 = W1 - lr * X.T @ dZ1, b1 - lr * dZ1.sum(axis=0)\nprint(f\"loss at epoch {epochs} {loss:.4f}\")\nprint(f\"mse in lakh {np.mean((yhat * 100 - y * 100) ** 2):.2f}\")\nprint(f\"first flat {yhat[0] * 100:.1f} lakh, really {y[0] * 100:.1f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, lr, epochs = input().split()\nhidden, lr, epochs = int(hidden), float(lr), int(epochs)\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"], flats[\"age_years\"] / 10])\ny = flats[\"price_lakh\"].to_numpy() / 100\nrng = np.random.default_rng(0)\nW1, b1 = rng.normal(0, 0.5, (3, hidden)), np.zeros(hidden)\nW2, b2 = rng.normal(0, 0.5, (hidden, 1)), np.zeros(1)\n# MSE network: d = 2 * (yhat - y) / n at the output, then backprop by hand\nprint(f\"loss at epoch 0 {0:.4f}\")\nprint(f\"loss at epoch {epochs} {0:.4f}\")\nprint(f\"mse in lakh {0:.2f}\")\nprint(f\"first flat {0:.1f} lakh, really {y[0] * 100:.1f}\")\n"
+   },
+   "mistake": {
+    "text": "Reporting the MSE in scaled units as if it were lakh.",
+    "why": "The model learned price / 100; multiply predictions and targets by 100 before working out the error in lakh."
+   }
+  }
+ ]
+}

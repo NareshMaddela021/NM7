@@ -1,0 +1,930 @@
+{
+ "lesson": "dl-2-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Four corners of a square: for AND one straight line cuts off the [1, 1] corner; for XOR the two 1s sit on opposite corners and no single line can split them."
+  },
+  "example": "Asha's perceptron learns to tell a handwritten 0 from a 1 on PIN code forms by fixing its weights after every wrong answer: w += lr * (y - pred) * x.",
+  "name": "Perceptron",
+  "definition": "One neuron with a step (1 if w @ x + b > 0, else 0), trained by w += lr * (y - pred) * x and b += lr * (y - pred). It can only draw one straight line.",
+  "usedIn": "The first learning machine and the base of every network: simple yes or no checks on forms, early handwriting readers, and inside today's layers."
+ },
+ "questions": [
+  {
+   "id": "dl-2-4-q1",
+   "display": "2.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Perceptron predictions",
+   "prompt": "Line 1: weights w. Line 2: bias b. Line 3: n. Then n rows of inputs.\nThe perceptron says 1 when w @ x + b > 0, else 0. Print the n predictions (0 or 1) on one line, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "1 1\n-1.5\n4\n0 0\n0 1\n1 0\n1 1\n",
+     "out": "0 0 0 1"
+    },
+    {
+     "in": "1 1\n-0.5\n4\n0 0\n0 1\n1 0\n1 1\n",
+     "out": "0 1 1 1"
+    },
+    {
+     "in": "-1 -0.5 -1 -0.5\n-0.75\n6\n-2 -1 1 -3\n4 4 -2 -3\n-1 4 4 1\n4 -2 1 -1\n2 1 -2 2\n-3 0 2 2\n",
+     "out": "1 0 0 0 0 0"
+    },
+    {
+     "in": "0 -1.5 -0.5 -1\n1.75\n3\n1 1 1 0\n-2 4 -1 -1\n2 4 0 -1\n",
+     "out": "0 0 0"
+    },
+    {
+     "in": "2 -0.5 2\n-0.25\n5\n-2 -1 1\n2 0 3\n0 1 3\n-2 4 2\n2 1 -1\n",
+     "out": "0 1 1 0 1"
+    },
+    {
+     "in": "0.5 -0.5 0.5 -2\n-1.75\n6\n4 2 4 4\n-2 -3 -2 2\n3 3 4 3\n3 0 1 1\n2 1 -1 2\n-2 -3 1 -3\n",
+     "out": "0 0 0 0 0 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z = X @ w + b for each row with w = [1, 1] and b = -1.5; above 0 gives 1: 0 0 0 1."
+    },
+    {
+     "test": 1,
+     "why": "z = X @ w + b for each row with w = [1, 1] and b = -0.5; above 0 gives 1: 0 1 1 1."
+    },
+    {
+     "test": 2,
+     "why": "z = X @ w + b for each row with w = [-1, -0.5, -1, -0.5] and b = -0.75; above 0 gives 1: 1 0 0 0 0 0."
+    }
+   ],
+   "hints": {
+    "idea": "A perceptron is a neuron followed by a step at 0.",
+    "approach": "X @ w + b > 0 gives True or False for every row; .astype(int) makes them 1 or 0.",
+    "outline": "X; pred = (X @ w + b > 0).astype(int); print joined."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b, n and the rows into X.",
+     "z = X @ w + b.",
+     "pred = (z > 0).astype(int).",
+     "Print the predictions separated by spaces."
+    ],
+    "why": "The perceptron turns the neuron's score into a decision. z exactly 0 gives 0, because the rule is strictly above 0. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\npred = (X @ w + b > 0).astype(int)\nprint(\" \".join(str(p) for p in pred))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# 1 when w @ x + b is above 0, else 0, for every row\nprint(\" \".join(\"0\" for _ in range(n)))\n"
+   },
+   "mistake": {
+    "text": "Using >= 0, so a row with z = 0 becomes 1.",
+    "why": "The rule here is strictly above 0: z = 0 gives 0."
+   }
+  },
+  {
+   "id": "dl-2-4-q2",
+   "display": "2.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One update",
+   "prompt": "Line 1: an input row x. Line 2: its true answer y (0 or 1). Line 3: weights w. Line 4: bias b. Line 5: learning rate lr.\nThe perceptron says 1 when w @ x + b > 0, else 0. After each row: error = y - prediction; w = w + lr * error * x; b = b + lr * error. Print pred <prediction before the update>, then w and the new weights, then b and the new bias, with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1 1\n1\n0 0\n0\n0.5\n",
+     "out": "pred 0\nw 0.50 0.50\nb 0.50"
+    },
+    {
+     "in": "1 0\n0\n1 0.5\n-0.5\n0.5\n",
+     "out": "pred 1\nw 0.50 0.50\nb -1.00"
+    },
+    {
+     "in": "2 1\n1\n1 1\n0\n0.25\n",
+     "out": "pred 1\nw 1.00 1.00\nb 0.00"
+    },
+    {
+     "in": "4 2 4\n0\n-2 -1 -1\n-0.25\n0.25\n",
+     "out": "pred 0\nw -2.00 -1.00 -1.00\nb -0.25"
+    },
+    {
+     "in": "-3 0\n1\n0 1.5\n-0.25\n0.5\n",
+     "out": "pred 0\nw -1.50 1.50\nb 0.25"
+    },
+    {
+     "in": "0 1 4\n1\n-2 -0.5 0.5\n0.25\n1\n",
+     "out": "pred 1\nw -2.00 -0.50 0.50\nb 0.25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Before the update it says 0 and the answer is 1, so error = 1; w and b move by lr x error (x and 1): w 0.50 0.50, b 0.50."
+    },
+    {
+     "test": 1,
+     "why": "Before the update it says 1 and the answer is 0, so error = -1; w and b move by lr x error (x and 1): w 0.50 0.50, b -1.00."
+    },
+    {
+     "test": 2,
+     "why": "Before the update it says 1 and the answer is 1, so error = 0; w and b move by lr x error (x and 1): w 1.00 1.00, b 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "error is 0 when right, +1 when it said 0 but should say 1, -1 the other way.",
+    "approach": "Predict first with the old w and b, then update both with the same error.",
+    "outline": "pred; error = y - pred; w = w + lr * error * x; b = b + lr * error; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, y, w, b and lr.",
+     "pred = 1 if w @ x + b > 0 else 0.",
+     "error = y - pred.",
+     "w = w + lr * error * x and b = b + lr * error.",
+     "Print pred, the new w and the new b."
+    ],
+    "why": "One update moves the line towards the row it got wrong (or away, for a wrong 1). A right answer has error 0 and changes nothing. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = int(input())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nlr = float(input())\npred = 1 if w @ x + b > 0 else 0\nerror = y - pred\nw = w + lr * error * x\nb = b + lr * error\nprint(\"pred\", pred)\nprint(\"w\", \" \".join(f\"{v:.2f}\" for v in w))\nprint(f\"b {b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = int(input())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nlr = float(input())\npred = 1 if w @ x + b > 0 else 0\n# the perceptron rule: error = y - pred, then move w and b\nprint(\"pred\", pred)\nprint(\"w\", \" \".join(f\"{v:.2f}\" for v in w))\nprint(f\"b {b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating b by lr * error * x.",
+    "why": "The bias has no input of its own (think of its input as 1): b += lr * error."
+   }
+  },
+  {
+   "id": "dl-2-4-q3",
+   "display": "2.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Do these weights make the gate?",
+   "prompt": "Line 1: two weights w. Line 2: bias b. Line 3: the four answers a gate should give for the inputs [0, 0], [0, 1], [1, 0], [1, 1], in that order.\nThe perceptron says 1 when w @ x + b > 0, else 0. Print pred and the four predictions, then works if all four match, else fails <how many are wrong>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "1 1\n-1.5\n0 0 0 1\n",
+     "out": "pred 0 0 0 1\nworks"
+    },
+    {
+     "in": "1 1\n-0.5\n0 0 0 1\n",
+     "out": "pred 0 1 1 1\nfails 2"
+    },
+    {
+     "in": "-1 -1\n1.5\n1 1 1 0\n",
+     "out": "pred 1 1 1 0\nworks"
+    },
+    {
+     "in": "1 1\n0.5\n1 0 0 0\n",
+     "out": "pred 1 1 1 1\nfails 3"
+    },
+    {
+     "in": "2 2\n-1\n0 1 1 1\n",
+     "out": "pred 0 1 1 1\nworks"
+    },
+    {
+     "in": "1 -1\n0\n0 1 1 0\n",
+     "out": "pred 0 0 1 0\nfails 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The four corners give pred 0 0 0 1 against the wanted 0 0 0 1: works."
+    },
+    {
+     "test": 1,
+     "why": "The four corners give pred 0 1 1 1 against the wanted 0 0 0 1: fails 2."
+    },
+    {
+     "test": 2,
+     "why": "The four corners give pred 1 1 1 0 against the wanted 1 1 1 0: works."
+    }
+   ],
+   "hints": {
+    "idea": "Try the perceptron on the four corners and compare with the wanted answers.",
+    "approach": "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]]); np.sum(pred != want) counts the wrong ones.",
+    "outline": "pred = (X @ w + b > 0).astype(int); wrong = np.sum(pred != want); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b and the wanted answers.",
+     "Make X with the four rows in the given order.",
+     "pred = (X @ w + b > 0).astype(int).",
+     "Print pred, then works or fails and the count."
+    ],
+    "why": "Hand weights can make AND (w = [1, 1], b = -1.5) or OR (b = -0.5). Checking all four corners is how you test any gate. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nwant = np.array([int(v) for v in input().split()])\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\npred = (X @ w + b > 0).astype(int)\nprint(\"pred\", \" \".join(str(p) for p in pred))\nwrong = int(np.sum(pred != want))\nprint(\"works\" if wrong == 0 else f\"fails {wrong}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nwant = np.array([int(v) for v in input().split()])\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\n# predict the four rows, compare with want\nprint(\"pred\", \"0 0 0 0\")\nprint(\"works\")\n"
+   },
+   "mistake": {
+    "text": "Writing the rows in another order, like [1, 1] first.",
+    "why": "The answers are given for [0, 0], [0, 1], [1, 0], [1, 1]; the predictions must be in the same order."
+   }
+  },
+  {
+   "id": "dl-2-4-q4",
+   "display": "2.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Points on the decision line",
+   "prompt": "Line 1: w1 w2 b of a perceptron with two inputs (w2 is never 0). Line 2: some x1 values.\nThe decision line is where w1 * x1 + w2 * x2 + b = 0. For each x1 print x1 (as given, f\"{x1:g}\") and the x2 on the line with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1 0.5 -1\n0 0.5 2\n",
+     "out": "0 2.00\n0.5 1.00\n2 -2.00"
+    },
+    {
+     "in": "1 1 -1.5\n0 1 2\n",
+     "out": "0 1.50\n1 0.50\n2 -0.50"
+    },
+    {
+     "in": "2 2 1\n0 1\n",
+     "out": "0 -0.50\n1 -1.50"
+    },
+    {
+     "in": "-1 1 -2\n-1 1 3\n",
+     "out": "-1 1.00\n1 3.00\n3 5.00"
+    },
+    {
+     "in": "1 1 -4\n-1 0.5\n",
+     "out": "-1 5.00\n0.5 3.50"
+    },
+    {
+     "in": "-2 -2 4\n-1 0.5 3\n",
+     "out": "-1 3.00\n0.5 1.50\n3 -1.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "x2 = -(w1 x1 + b) / w2 for each x1: 0 2.00; 0.5 1.00; 2 -2.00."
+    },
+    {
+     "test": 1,
+     "why": "x2 = -(w1 x1 + b) / w2 for each x1: 0 1.50; 1 0.50; 2 -0.50."
+    },
+    {
+     "test": 2,
+     "why": "x2 = -(w1 x1 + b) / w2 for each x1: 0 -0.50; 1 -1.50."
+    }
+   ],
+   "hints": {
+    "idea": "Solve w1 x1 + w2 x2 + b = 0 for x2.",
+    "approach": "x2 = -(w1 * x1 + b) / w2.",
+    "outline": "for x1 in xs: print(x1, -(w1 * x1 + b) / w2)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w1, w2, b and the x1 values.",
+     "For each x1: x2 = -(w1 * x1 + b) / w2.",
+     "Print x1 and x2 with 2 decimals."
+    ],
+    "why": "The line is where z = 0: one side is 1 and the other is 0. Plotting a few points of it shows what the perceptron has learned. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw1, w2, b = [float(v) for v in input().split()]\nxs = [float(v) for v in input().split()]\nfor x1 in xs:\n    x2 = -(w1 * x1 + b) / w2\n    print(f\"{x1:g} {x2:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw1, w2, b = [float(v) for v in input().split()]\nxs = [float(v) for v in input().split()]\nfor x1 in xs:\n    # on the line w1 * x1 + w2 * x2 + b = 0: solve for x2\n    print(f\"{x1:g} {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting the minus sign: (w1 * x1 + b) / w2.",
+    "why": "Move w1 x1 + b to the other side first: w2 x2 = -(w1 x1 + b)."
+   }
+  },
+  {
+   "id": "dl-2-4-q5",
+   "display": "2.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One epoch, row by row",
+   "prompt": "Line 1: lr. Line 2: starting weights w. Line 3: starting bias b. Line 4: n. Then n rows: the inputs, then the answer (0 or 1).\nThe perceptron says 1 when w @ x + b > 0, else 0. After each row: error = y - prediction; w = w + lr * error * x; b = b + lr * error. Go through the rows once in order. After each row print the weights and the bias on one line (exactly 2 decimals, separated by spaces). Last print mistakes <how many rows were wrong>.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.5\n0 0\n0\n4\n0 0 1\n0 1 1\n1 0 1\n1 1 1\n",
+     "out": "0.00 0.00 0.50\n0.00 0.00 0.50\n0.00 0.00 0.50\n0.00 0.00 0.50\nmistakes 1"
+    },
+    {
+     "in": "0.5\n0 0\n0\n4\n0 0 0\n0 1 0\n1 0 0\n1 1 1\n",
+     "out": "0.00 0.00 0.00\n0.00 0.00 0.00\n0.00 0.00 0.00\n0.50 0.50 0.50\nmistakes 1"
+    },
+    {
+     "in": "0.25\n-1 0.5 1\n0\n4\n0 -1 1 0\n3 -1 2 0\n0 3 -1 0\n2 2 2 0\n",
+     "out": "-1.00 0.75 0.75 -0.25\n-1.00 0.75 0.75 -0.25\n-1.00 0.00 1.00 -0.50\n-1.00 0.00 1.00 -0.50\nmistakes 2"
+    },
+    {
+     "in": "0.5\n1 -0.5 -0.5\n-1\n5\n0 2 1 0\n-1 3 -1 1\n3 0 1 0\n3 -2 -1 1\n2 0 3 0\n",
+     "out": "1.00 -0.50 -0.50 -1.00\n0.50 1.00 -1.00 -0.50\n0.50 1.00 -1.00 -0.50\n2.00 0.00 -1.50 0.00\n2.00 0.00 -1.50 0.00\nmistakes 2"
+    },
+    {
+     "in": "1\n0 0.5 -0.5\n1\n3\n2 3 2 0\n3 2 -2 1\n-2 3 -2 0\n",
+     "out": "-2.00 -2.50 -2.50 0.00\n1.00 -0.50 -4.50 1.00\n3.00 -3.50 -2.50 0.00\nmistakes 3"
+    },
+    {
+     "in": "0.25\n0.5 -0.5 1\n-1\n5\n0 3 -1 1\n2 0 3 0\n0 -2 -1 0\n1 0 -1 1\n3 -2 -1 1\n",
+     "out": "0.50 0.25 0.75 -0.75\n0.00 0.25 0.00 -1.00\n0.00 0.25 0.00 -1.00\n0.25 0.25 -0.25 -0.75\n1.00 -0.25 -0.50 -0.50\nmistakes 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Weights and bias after each row: 0.00 0.00 0.50; 0.00 0.00 0.50; 0.00 0.00 0.50; 0.00 0.00 0.50. mistakes 1."
+    },
+    {
+     "test": 1,
+     "why": "Weights and bias after each row: 0.00 0.00 0.00; 0.00 0.00 0.00; 0.00 0.00 0.00; 0.50 0.50 0.50. mistakes 1."
+    },
+    {
+     "test": 2,
+     "why": "Weights and bias after each row: -1.00 0.75 0.75 -0.25; -1.00 0.75 0.75 -0.25; -1.00 0.00 1.00 -0.50; -1.00 0.00 1.00 -0.50. mistakes 2."
+    }
+   ],
+   "hints": {
+    "idea": "Each row uses the weights left by the row before it.",
+    "approach": "nums[:-1] are the inputs, nums[-1] the answer. Count a mistake when error is not 0.",
+    "outline": "loop rows: predict, error, count, update, print; then print mistakes."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr, w, b and n.",
+     "For each row: x = nums[:-1], y = nums[-1].",
+     "error = y - prediction; count it if not 0.",
+     "Update w and b, then print them.",
+     "Print mistakes and the count."
+    ],
+    "why": "Watching one epoch row by row shows the line moving only on mistakes. The order of the rows matters: a different order can give different weights. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr = float(input())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nmistakes = 0\nfor _ in range(n):\n    nums = [float(v) for v in input().split()]\n    x, y = np.array(nums[:-1]), int(nums[-1])\n    error = y - (1 if w @ x + b > 0 else 0)\n    if error != 0:\n        mistakes += 1\n    w = w + lr * error * x\n    b = b + lr * error\n    print(\" \".join(f\"{v:.2f}\" for v in w), f\"{b:.2f}\")\nprint(\"mistakes\", mistakes)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr = float(input())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nfor _ in range(n):\n    nums = [float(v) for v in input().split()]\n    x, y = np.array(nums[:-1]), int(nums[-1])\n    # predict, then the perceptron rule\n    print(\" \".join(f\"{v:.2f}\" for v in w), f\"{b:.2f}\")\nprint(\"mistakes\", 0)\n"
+   },
+   "mistake": {
+    "text": "Working out all predictions first and updating afterwards.",
+    "why": "The perceptron updates after each row, and the next row uses the new weights."
+   }
+  },
+  {
+   "id": "dl-2-4-q6",
+   "display": "2.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Train a gate",
+   "prompt": "Line 1: a gate: AND, OR, NAND, NOR or XOR. Line 2: lr and a largest number of epochs.\nThe inputs are [0, 0], [0, 1], [1, 0], [1, 1] in that order, with the gate's answers. Start from w = [0, 0], b = 0. The perceptron says 1 when w @ x + b > 0, else 0. After each row: error = y - prediction; w = w + lr * error * x; b = b + lr * error. Train epoch by epoch and stop after the first epoch with no mistakes: print learned in <epoch> epochs (counting from 1) and w <w1> <w2> b <b> (exactly 2 decimals). If no epoch up to the largest is clean, print not learned in <largest> epochs.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "OR\n0.5 10\n",
+     "out": "learned in 4 epochs\nw 0.50 0.50 b 0.00"
+    },
+    {
+     "in": "XOR\n0.5 10\n",
+     "out": "not learned in 10 epochs"
+    },
+    {
+     "in": "AND\n1 20\n",
+     "out": "learned in 6 epochs\nw 2.00 1.00 b -2.00"
+    },
+    {
+     "in": "NAND\n0.5 20\n",
+     "out": "learned in 6 epochs\nw -1.00 -0.50 b 1.50"
+    },
+    {
+     "in": "NOR\n0.25 15\n",
+     "out": "learned in 4 epochs\nw -0.25 -0.25 b 0.25"
+    },
+    {
+     "in": "XOR\n1 25\n",
+     "out": "not learned in 25 epochs"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "OR trained from zeros with lr 0.5: learned in 4 epochs, w 0.50 0.50 b 0.00."
+    },
+    {
+     "test": 1,
+     "why": "XOR trained from zeros with lr 0.5: not learned in 10 epochs."
+    },
+    {
+     "test": 2,
+     "why": "AND trained from zeros with lr 1: learned in 6 epochs, w 2.00 1.00 b -2.00."
+    }
+   ],
+   "hints": {
+    "idea": "Keep a table of the gates' answers. The loop over epochs stops on a clean epoch.",
+    "approach": "Write one function for an epoch that returns new w, b and its mistakes. for ... else runs the else when the loop never breaks.",
+    "outline": "gates dict; for epoch: w, b, m = epoch(...); if m == 0: print and break; else: print not learned."
+   },
+   "tutorial": {
+    "steps": [
+     "Make a dictionary of the five gates' answers.",
+     "Read the gate, lr and the largest number of epochs.",
+     "Write train_epoch(X, y, w, b, lr) that returns w, b and the mistakes.",
+     "Loop over epochs; on 0 mistakes print the epoch and the weights and stop.",
+     "If the loop ends without a clean epoch, print not learned."
+    ],
+    "why": "AND, OR, NAND and NOR each have a line that splits their corners, so the rule finds one in a few epochs. XOR never ends: that is the perceptron's limit. Time O(epochs)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef train_epoch(X, y, w, b, lr):\n    mistakes = 0\n    for x, t in zip(X, y):\n        error = t - (1 if w @ x + b > 0 else 0)\n        if error != 0:\n            mistakes += 1\n            w = w + lr * error * x\n            b = b + lr * error\n    return w, b, mistakes\n\ngates = {\"AND\": [0, 0, 0, 1], \"OR\": [0, 1, 1, 1], \"NAND\": [1, 1, 1, 0], \"NOR\": [1, 0, 0, 0], \"XOR\": [0, 1, 1, 0]}\nname = input().strip()\nlr, max_epochs = input().split()\nlr, max_epochs = float(lr), int(max_epochs)\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\ny = gates[name]\nw, b = np.zeros(2), 0.0\nfor epoch in range(1, max_epochs + 1):\n    w, b, mistakes = train_epoch(X, y, w, b, lr)\n    if mistakes == 0:\n        print(f\"learned in {epoch} epochs\")\n        print(f\"w {w[0]:.2f} {w[1]:.2f} b {b:.2f}\")\n        break\nelse:\n    print(f\"not learned in {max_epochs} epochs\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ngates = {\"AND\": [0, 0, 0, 1], \"OR\": [0, 1, 1, 1], \"NAND\": [1, 1, 1, 0], \"NOR\": [1, 0, 0, 0], \"XOR\": [0, 1, 1, 0]}\nname = input().strip()\nlr, max_epochs = input().split()\nlr, max_epochs = float(lr), int(max_epochs)\nX = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])\n# train from zeros, epoch by epoch, until an epoch has no mistakes\nprint(f\"learned in {1} epochs\")\nprint(f\"w {0:.2f} {0:.2f} b {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Counting the epochs from 0.",
+    "why": "The first epoch is epoch 1. With range(1, max_epochs + 1) the number printed is right."
+   }
+  },
+  {
+   "id": "dl-2-4-q7",
+   "display": "2.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Can one line split them?",
+   "prompt": "Line 1: n. Then n points: x1 x2 and a label (0 or 1).\nThe perceptron says 1 when w @ x + b > 0, else 0. Try every line with w1, w2 and b from -2 to 2 in steps of 0.5 (9 values each) and find the most points one line gets right. Print best <k> of <n>, then one line splits them: yes if k equals n, else no.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4\n0 0 0\n0 1 1\n1 0 1\n1 1 0\n",
+     "out": "best 3 of 4\none line splits them: no"
+    },
+    {
+     "in": "4\n0 0 0\n0 1 0\n1 0 0\n1 1 1\n",
+     "out": "best 4 of 4\none line splits them: yes"
+    },
+    {
+     "in": "5\n0 0 0\n2 2 1\n1 3 1\n3 0 0\n2 1 1\n",
+     "out": "best 5 of 5\none line splits them: yes"
+    },
+    {
+     "in": "6\n0 0 1\n1 1 0\n2 2 1\n1 2 0\n2 0 1\n0 2 0\n",
+     "out": "best 5 of 6\none line splits them: no"
+    },
+    {
+     "in": "5\n-1 -1 0\n1 1 0\n-1 1 1\n1 -1 1\n0 0 0\n",
+     "out": "best 4 of 5\none line splits them: no"
+    },
+    {
+     "in": "3\n0 0 0\n1 1 1\n2 2 0\n",
+     "out": "best 2 of 3\none line splits them: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Of the 729 grid lines the best gets 3 of 4 right, so a line splits them: no."
+    },
+    {
+     "test": 1,
+     "why": "Of the 729 grid lines the best gets 4 of 4 right, so a line splits them: yes."
+    },
+    {
+     "test": 2,
+     "why": "Of the 729 grid lines the best gets 5 of 5 right, so a line splits them: yes."
+    }
+   ],
+   "hints": {
+    "idea": "A brute-force search over a small grid of lines.",
+    "approach": "np.arange(-2, 2.5, 0.5) gives the 9 values. Three nested loops try all 729 lines.",
+    "outline": "grid; best = 0; for w1, w2, b: pred; best = max(best, right); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the points; X = the first two columns, y = the labels.",
+     "grid = np.arange(-2, 2.5, 0.5).",
+     "For every w1, w2, b: pred = (X @ [w1, w2] + b > 0).astype(int).",
+     "Keep the most right answers.",
+     "Print best and whether a line splits them."
+    ],
+    "why": "This checks the perceptron's limit directly: for XOR the best line gets 3 of 4. A grid only tries some lines, but for small integer points like these it is enough to show the limit. Time O(729 n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nX, y = rows[:, :2], rows[:, 2].astype(int)\ngrid = np.arange(-2, 2.5, 0.5)\nbest = 0\nfor w1 in grid:\n    for w2 in grid:\n        for b in grid:\n            pred = (X @ np.array([w1, w2]) + b > 0).astype(int)\n            best = max(best, int(np.sum(pred == y)))\nprint(f\"best {best} of {n}\")\nprint(\"one line splits them:\", \"yes\" if best == n else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nX, y = rows[:, :2], rows[:, 2].astype(int)\ngrid = np.arange(-2, 2.5, 0.5)\n# try every w1, w2 and b from the grid; keep the most rows right\nprint(f\"best {n} of {n}\")\nprint(\"one line splits them:\", \"yes\")\n"
+   },
+   "mistake": {
+    "text": "Using np.arange(-2, 2, 0.5), which stops at 1.5.",
+    "why": "arange leaves out the end value, so use 2.5 as the end to include 2."
+   }
+  },
+  {
+   "id": "dl-2-4-q8",
+   "display": "2.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Mistakes per epoch",
+   "prompt": "Line 1: lr and a number of epochs E. Line 2: n. Then n rows: d inputs, then the answer (0 or 1).\nStart from zero weights and bias 0. The perceptron says 1 when w @ x + b > 0, else 0. After each row: error = y - prediction; w = w + lr * error * x; b = b + lr * error. Run all E epochs over the rows in order (do not stop early). Print mistakes and the number of mistakes in each epoch, separated by spaces; then w and the final weights, and b <bias> (exactly 2 decimals).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.5 6\n4\n0 0 0\n0 1 1\n1 0 1\n1 1 1\n",
+     "out": "mistakes 1 2 1 0 0 0\nw 0.50 0.50\nb 0.00"
+    },
+    {
+     "in": "0.5 6\n4\n0 0 0\n0 1 1\n1 0 1\n1 1 0\n",
+     "out": "mistakes 2 3 4 4 4 4\nw -0.50 0.00\nb 0.50"
+    },
+    {
+     "in": "0.25 5\n4\n1 1 1\n2 -2 1\n0 1 0\n0 1 0\n",
+     "out": "mistakes 2 0 0 0 0\nw 0.25 0.00\nb 0.00"
+    },
+    {
+     "in": "0.5 5\n4\n-1 1 3 1\n-1 3 2 0\n-1 3 -1 1\n3 -2 3 0\n",
+     "out": "mistakes 3 2 2 3 3\nw -1.50 0.50 -1.00\nb 1.50"
+    },
+    {
+     "in": "0.25 8\n6\n-1 3 0\n-1 3 1\n2 2 1\n-1 3 1\n-1 1 1\n3 2 0\n",
+     "out": "mistakes 2 4 3 3 4 3 2 2\nw -0.50 0.50\nb 0.25"
+    },
+    {
+     "in": "1 6\n4\n-1 -1 -1 1\n-1 -1 0 0\n0 0 1 1\n0 -2 -1 1\n",
+     "out": "mistakes 3 3 1 3 2 0\nw 2.00 0.00 -1.00\nb 2.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counts per epoch 1 2 1 0 0 0; final w 0.50 0.50, b 0.00."
+    },
+    {
+     "test": 1,
+     "why": "Counts per epoch 2 3 4 4 4 4; final w -0.50 0.00, b 0.50."
+    },
+    {
+     "test": 2,
+     "why": "Counts per epoch 2 0 0 0 0; final w 0.25 0.00, b 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "The mistakes per epoch are the perceptron's learning curve.",
+    "approach": "np.zeros(d) for the weights, where d = number of columns minus 1. Keep a list of mistakes per epoch.",
+    "outline": "X, y; w, b zeros; for each epoch: run the rows, count, update; append; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr, E, n and the rows.",
+     "X = rows[:, :-1], y = rows[:, -1] as int.",
+     "w = np.zeros(d), b = 0.",
+     "For each of the E epochs: go through the rows, update on mistakes, count them, store the count.",
+     "Print the counts, the weights and the bias."
+    ],
+    "why": "If the counts reach 0 and stay there, one line splits the data. If they keep bouncing, the data cannot be split by a line, and more epochs will not help. Time O(E n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef train_epoch(X, y, w, b, lr):\n    mistakes = 0\n    for x, t in zip(X, y):\n        error = t - (1 if w @ x + b > 0 else 0)\n        if error != 0:\n            mistakes += 1\n            w = w + lr * error * x\n            b = b + lr * error\n    return w, b, mistakes\n\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nX, y = rows[:, :-1], rows[:, -1].astype(int)\nw, b = np.zeros(X.shape[1]), 0.0\nhistory = []\nfor _ in range(epochs):\n    w, b, mistakes = train_epoch(X, y, w, b, lr)\n    history.append(mistakes)\nprint(\"mistakes\", \" \".join(str(m) for m in history))\nprint(\"w\", \" \".join(f\"{v:.2f}\" for v in w))\nprint(f\"b {b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nX, y = rows[:, :-1], rows[:, -1].astype(int)\nw, b = np.zeros(X.shape[1]), 0.0\n# run every epoch (do not stop early) and count the mistakes in each\nprint(\"mistakes\", \" \".join(\"0\" for _ in range(epochs)))\nprint(\"w\", \" \".join(f\"{v:.2f}\" for v in w))\nprint(f\"b {b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Stopping the loop at the first clean epoch.",
+    "why": "This task prints every epoch. After a clean epoch nothing changes, so the remaining counts are 0."
+   }
+  },
+  {
+   "id": "dl-2-4-q9",
+   "display": "2.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Tell two digits apart on digits.csv",
+   "prompt": "digits.csv has the pixel columns p0 to p63 (0 to 16) and digit. Line 1 of the input: a b lr E: two digits, a learning rate and a number of epochs.\nKeep the rows whose digit is a or b, in file order. Inputs: the 64 pixels divided by 16. Answer: 1 for digit b, 0 for digit a. Start from 64 zero weights and bias 0. The perceptron says 1 when w @ x + b > 0, else 0. After each row: error = y - prediction; w = w + lr * error * x; b = b + lr * error. Run all E epochs. Print mistakes and the count of each epoch, then training accuracy <right> of <rows> with the final weights.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+   },
+   "tests": [
+    {
+     "in": "0 1 1 4\n",
+     "out": "mistakes 2 0 0 0\ntraining accuracy 4 of 4",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "3 8 1 4\n",
+     "out": "mistakes 4 2 1 0\ntraining accuracy 4 of 4",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n"
+     }
+    },
+    {
+     "in": "4 9 1 3\n",
+     "out": "mistakes 1 1 0\ntraining accuracy 4 of 4",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n"
+     }
+    },
+    {
+     "in": "1 7 1 6\n",
+     "out": "mistakes 1 1 0 0 0 0\ntraining accuracy 4 of 4",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n"
+     }
+    },
+    {
+     "in": "2 5 0.5 6\n",
+     "out": "mistakes 2 0 0 0 0 0\ntraining accuracy 4 of 4",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n"
+     }
+    },
+    {
+     "in": "5 9 0.5 5\n",
+     "out": "mistakes 2 0 0 0 0\ntraining accuracy 4 of 4",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Digit 0 is 0 and digit 1 is 1. Mistakes per epoch 2 0 0 0; at the end training accuracy 4 of 4."
+    },
+    {
+     "test": 1,
+     "why": "Digit 3 is 0 and digit 8 is 1. Mistakes per epoch 4 2 1 0; at the end training accuracy 4 of 4."
+    },
+    {
+     "test": 2,
+     "why": "Digit 4 is 0 and digit 9 is 1. Mistakes per epoch 1 1 0; at the end training accuracy 4 of 4."
+    }
+   ],
+   "hints": {
+    "idea": "This is the perceptron on real pictures: 64 inputs instead of 2.",
+    "approach": "digits[digits[\"digit\"].isin([a, b])] keeps the two digits; (part[\"digit\"] == b) gives the answers.",
+    "outline": "part; X = pixels / 16; y; train E epochs with a mistakes list; final predictions; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, b, lr and E; read digits.csv.",
+     "part = the rows of digits a and b; X = the 64 pixel columns / 16; y = 1 for digit b.",
+     "w = np.zeros(64), b = 0; run E epochs, counting mistakes.",
+     "Print the mistakes per epoch.",
+     "pred = (X @ w + b > 0).astype(int); print training accuracy."
+    ],
+    "why": "Two digit shapes are often split by one line in 64 dimensions, so the mistakes drop to 0 quickly: a perceptron could sort 0s from 1s on PIN code forms. Telling all ten digits apart needs more neurons (6.1). Time O(E n 64)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef train_epoch(X, y, w, b, lr):\n    mistakes = 0\n    for x, t in zip(X, y):\n        error = t - (1 if w @ x + b > 0 else 0)\n        if error != 0:\n            mistakes += 1\n            w = w + lr * error * x\n            b = b + lr * error\n    return w, b, mistakes\n\na, b_digit, lr, epochs = input().split()\na, b_digit, lr, epochs = int(a), int(b_digit), float(lr), int(epochs)\ndigits = pd.read_csv(\"digits.csv\")\npart = digits[digits[\"digit\"].isin([a, b_digit])]\nX = part[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\ny = (part[\"digit\"] == b_digit).astype(int).to_numpy()\nw, b = np.zeros(64), 0.0\nhistory = []\nfor _ in range(epochs):\n    w, b, mistakes = train_epoch(X, y, w, b, lr)\n    history.append(mistakes)\nprint(\"mistakes\", \" \".join(str(m) for m in history))\npred = (X @ w + b > 0).astype(int)\nprint(\"training accuracy\", int(np.sum(pred == y)), \"of\", len(y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\na, b_digit, lr, epochs = input().split()\na, b_digit, lr, epochs = int(a), int(b_digit), float(lr), int(epochs)\ndigits = pd.read_csv(\"digits.csv\")\n# keep the rows of the two digits; X = pixels / 16; y = 1 for the second digit\n# train a perceptron from zeros in file order, counting mistakes per epoch\nprint(\"mistakes\", \" \".join(\"0\" for _ in range(epochs)))\nprint(\"training accuracy\", 0, \"of\", 0)\n"
+   },
+   "mistake": {
+    "text": "Using the digit numbers 0 to 9 as the answer.",
+    "why": "The perceptron answers 0 or 1: make y = 1 for digit b and 0 for digit a."
+   }
+  },
+  {
+   "id": "dl-2-4-q10",
+   "display": "2.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Healthy or not: a perceptron on leaves.csv",
+   "prompt": "leaves.csv has the columns crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label (healthy, leaf_spot or blight). Line 1 of the input: lr and a number of epochs E.\nInputs: green_mean, spot_count and dry_edge. Answer: 1 when the label is not healthy, else 0. Start from zero weights and bias 0. The perceptron says 1 when w @ x + b > 0, else 0. After each row: error = y - prediction; w = w + lr * error * x; b = b + lr * error. Run all E epochs over the rows in file order. Print mistakes and the count of each epoch. Then with the final weights print, for healthy, leaf_spot and blight in that order, <label> <right> of <count>. The model only sorts leaves for learning: for a real diagnosis and treatment, a farmer takes the leaf to the local agriculture office.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.04,0,0.6,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,97,0.33,9,6.2,0,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+   },
+   "tests": [
+    {
+     "in": "1 8\n",
+     "out": "mistakes 17 14 12 17 0 0 0 0\nhealthy 10 of 10\nleaf_spot 10 of 10\nblight 10 of 10",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.04,0,0.6,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,97,0.33,9,6.2,0,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+     }
+    },
+    {
+     "in": "1 9\n",
+     "out": "mistakes 5 5 6 7 5 6 7 4 5\nhealthy 0 of 4\nleaf_spot 6 of 6\nblight 4 of 4",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,153,0.08,2,0.5,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,104,0.24,4,7.5,1,blight\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,111,0.36,4,7.9,1,blight\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\nchilli,164,0.18,10,2.8,0,leaf_spot\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,136,0.1,22,1.8,0,leaf_spot\npaddy,96,0.22,8,6.5,0,blight\ntomato,108,0.3,6,4.5,1,blight\n"
+     }
+    },
+    {
+     "in": "0.5 6\n",
+     "out": "mistakes 9 3 0 0 0 0\nhealthy 5 of 5\nleaf_spot 5 of 5\nblight 4 of 4",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,130,0.11,24,1.5,0,leaf_spot\npaddy,161,0.14,6,2.4,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\ntomato,108,0.3,6,4.5,1,blight\nchilli,164,0.18,10,2.8,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,104,0.41,5,7.8,0,blight\ntomato,153,0.08,2,0.5,0,healthy\ntomato,95,0.22,7,8.2,0,blight\ntomato,102,0.21,6,8.7,1,blight\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\n"
+     }
+    },
+    {
+     "in": "1 10\n",
+     "out": "mistakes 13 15 15 10 0 0 0 0 0 0\nhealthy 6 of 6\nleaf_spot 6 of 6\nblight 9 of 9",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\npaddy,161,0.14,6,2.4,0,leaf_spot\npaddy,96,0.22,8,6.5,0,blight\nchilli,186,0.03,0,0.2,0,healthy\nchilli,111,0.36,4,7.9,1,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\ntomato,104,0.24,4,7.5,1,blight\nchilli,178,0.07,0,0.1,0,healthy\ntomato,102,0.21,6,8.7,1,blight\npaddy,104,0.28,7,6.5,0,blight\ntomato,108,0.3,6,4.5,1,blight\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "1 6\n",
+     "out": "mistakes 8 7 7 7 7 2\nhealthy 4 of 4\nleaf_spot 4 of 5\nblight 3 of 3",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,108,0.3,6,4.5,1,blight\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,186,0.03,0,0.2,0,healthy\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,182,0.04,0,0.6,0,healthy\npaddy,171,0.06,0,0.6,0,healthy\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,135,0.16,17,1.2,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "0.5 6\n",
+     "out": "mistakes 9 10 8 11 10 10\nhealthy 8 of 8\nleaf_spot 0 of 5\nblight 0 of 6",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,153,0.08,2,0.5,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.14,6,2.4,0,leaf_spot\ntomato,95,0.22,7,8.2,0,blight\ntomato,195,0.1,1,0.3,0,healthy\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,97,0.33,9,6.2,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\nchilli,111,0.36,4,7.9,1,blight\nchilli,186,0.03,0,0.2,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\ntomato,104,0.24,4,7.5,1,blight\nchilli,173,0.06,1,0.6,0,healthy\ntomato,122,0.11,15,2.8,0,leaf_spot\npaddy,171,0.06,0,0.6,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mistakes per epoch 17 14 12 17 0 0 0 0. Right calls per label with the final line: healthy 10 of 10; leaf_spot 10 of 10; blight 10 of 10."
+    },
+    {
+     "test": 1,
+     "why": "Mistakes per epoch 5 5 6 7 5 6 7 4 5. Right calls per label with the final line: healthy 0 of 4; leaf_spot 6 of 6; blight 4 of 4."
+    },
+    {
+     "test": 2,
+     "why": "Mistakes per epoch 9 3 0 0 0 0. Right calls per label with the final line: healthy 5 of 5; leaf_spot 5 of 5; blight 4 of 4."
+    }
+   ],
+   "hints": {
+    "idea": "Three inputs, one line (a flat plane) between healthy and sick leaves.",
+    "approach": "y = (leaves[\"label\"] != \"healthy\").astype(int). For the per-label counts use a mask per label.",
+    "outline": "X; y; train with a mistakes list; pred; for each label: mask; right = np.sum(pred[mask] == y[mask]); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr and E; read leaves.csv.",
+     "X = green_mean, spot_count, dry_edge as floats; y = 1 when not healthy.",
+     "Train E epochs from zeros, keeping the mistakes per epoch; print them.",
+     "pred with the final weights.",
+     "For each label: how many of its leaves are called right, of how many."
+    ],
+    "why": "green_mean is in the hundreds while dry_edge is 0 or 1, so the big input moves the line the most at every update and training can wobble. Scaling inputs (6.2) fixes that. Counting right calls per label shows which kind of leaf the line gets wrong. Time O(E n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef train_epoch(X, y, w, b, lr):\n    mistakes = 0\n    for x, t in zip(X, y):\n        error = t - (1 if w @ x + b > 0 else 0)\n        if error != 0:\n            mistakes += 1\n            w = w + lr * error * x\n            b = b + lr * error\n    return w, b, mistakes\n\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nleaves = pd.read_csv(\"leaves.csv\")\nX = leaves[[\"green_mean\", \"spot_count\", \"dry_edge\"]].to_numpy().astype(float)\ny = (leaves[\"label\"] != \"healthy\").astype(int).to_numpy()\nw, b = np.zeros(3), 0.0\nhistory = []\nfor _ in range(epochs):\n    w, b, mistakes = train_epoch(X, y, w, b, lr)\n    history.append(mistakes)\nprint(\"mistakes\", \" \".join(str(m) for m in history))\npred = (X @ w + b > 0).astype(int)\nfor label in [\"healthy\", \"leaf_spot\", \"blight\"]:\n    mask = (leaves[\"label\"] == label).to_numpy()\n    print(label, int(np.sum(pred[mask] == y[mask])), \"of\", int(mask.sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nleaves = pd.read_csv(\"leaves.csv\")\n# inputs green_mean, spot_count, dry_edge; y = 1 when the label is not healthy\n# train from zeros for every epoch; then count right calls per label\nprint(\"mistakes\", \" \".join(\"0\" for _ in range(epochs)))\nfor label in [\"healthy\", \"leaf_spot\", \"blight\"]:\n    print(label, 0, \"of\", 0)\n"
+   },
+   "mistake": {
+    "text": "Training on the label text.",
+    "why": "The perceptron needs numbers: 1 for not healthy and 0 for healthy."
+   }
+  },
+  {
+   "id": "dl-2-4-q11",
+   "display": "Assignment 2.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A perceptron on review words",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative), in Telugu and English. Line 1 of the input: good words. Line 2: bad words. Line 3: lr and a number of epochs E.\nSplit each text with text.lower().replace(\",\", \" \").split(). Two inputs per review: how many of its words are good words, how many are bad words. Answer: 1 for positive. Start from zero weights and bias 0. The perceptron says 1 when w @ x + b > 0, else 0. After each row: error = y - prediction; w = w + lr * error * x; b = b + lr * error. Run all E epochs in file order. Print mistakes and the count of each epoch; then w <w1> <w2> b <b> (exactly 2 decimals); then wrong <review_id> for each review the final perceptron gets wrong, in file order; last correct <k> of <n>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "good very lovely well soft fast బాగుంది సూపర్ బాగా\ncracked waste stopped late damaged బాలేదు వేస్ట్ పాడైపోయాయి\n1 5\n",
+     "out": "mistakes 6 4 4 4 4\nw 2.00 -2.00 b 0.00\nwrong 17\nwrong 18\nwrong 21\nwrong 22\ncorrect 20 of 24",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "సూపర్ soft బాగుంది well\nవేస్ట్ late పాడైపోయాయి cracked బాలేదు\n1 3\n",
+     "out": "mistakes 7 5 6\nw 1.00 0.00 b 0.00\nwrong 1\nwrong 4\nwrong 6\nwrong 9\ncorrect 8 of 12",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n3,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n4,en,Water bottle is strong and keeps water cold,positive\n5,en,\"Charger heats up a lot, not safe\",negative\n6,en,\"Value for money, I am happy with this bag\",positive\n7,en,Saree colour is lovely and the cloth is soft,positive\n8,te,చీర రంగు చాలా బాగుంది,positive\n9,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n10,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n11,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n12,en,Cooker whistle works well and it cooks fast,positive\n"
+     }
+    },
+    {
+     "in": "soft బాగా సూపర్ well very fast బాగుంది lovely\nwaste పాడైపోయాయి late బాలేదు వేస్ట్\n1 6\n",
+     "out": "mistakes 4 2 2 2 2 2\nw 2.00 -1.00 b 0.00\nwrong 4\nwrong 7\ncorrect 9 of 11",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Delivery was late and the box was damaged,negative\n2,en,\"Charger heats up a lot, not safe\",negative\n3,en,Saree colour is lovely and the cloth is soft,positive\n4,en,\"Value for money, I am happy with this bag\",positive\n5,en,\"Good fan, very silent at night\",positive\n6,te,మిక్సర్ మోటార్ బాలేదు,negative\n7,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n8,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n9,en,Size was wrong and the return took a month,negative\n10,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n11,en,\"Mixer motor is weak, bad product\",negative\n"
+     }
+    },
+    {
+     "in": "సూపర్ soft lovely బాగా\nwaste పాడైపోయాయి late stopped వేస్ట్ cracked damaged\n0.5 6\n",
+     "out": "mistakes 6 6 6 6 6 6\nw 0.50 0.00 b 0.00\nwrong 1\nwrong 2\nwrong 4\nwrong 5\nwrong 6\nwrong 13\ncorrect 8 of 14",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n2,te,చీర రంగు చాలా బాగుంది,positive\n3,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n4,en,\"Good fan, very silent at night\",positive\n5,en,\"Value for money, I am happy with this bag\",positive\n6,en,\"Battery lasts two days, very good phone\",positive\n7,en,Size was wrong and the return took a month,negative\n8,en,Delivery was late and the box was damaged,negative\n9,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n10,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n11,en,\"Charger heats up a lot, not safe\",negative\n12,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n13,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n14,en,\"Mixer motor is weak, bad product\",negative\n"
+     }
+    },
+    {
+     "in": "soft బాగుంది very well lovely\nwaste వేస్ట్ పాడైపోయాయి బాలేదు cracked stopped damaged late\n1 6\n",
+     "out": "mistakes 6 2 2 2 2 2\nw 1.00 -2.00 b 0.00\nwrong 4\nwrong 8\ncorrect 9 of 11",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Mixer motor is weak, bad product\",negative\n4,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n5,en,\"Screen cracked in one week, waste of money\",negative\n6,te,మిక్సర్ మోటార్ బాలేదు,negative\n7,en,Saree colour is lovely and the cloth is soft,positive\n8,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n9,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n10,en,Size was wrong and the return took a month,negative\n11,en,\"Battery lasts two days, very good phone\",positive\n"
+     }
+    },
+    {
+     "in": "soft fast very well సూపర్ lovely బాగుంది\nపాడైపోయాయి వేస్ట్ damaged cracked stopped late\n0.5 6\n",
+     "out": "mistakes 4 4 4 4 4 4\nw 0.50 0.00 b 0.00\nwrong 3\nwrong 6\nwrong 7\ncorrect 9 of 12",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,మిక్సర్ మోటార్ బాలేదు,negative\n2,en,\"Battery lasts two days, very good phone\",positive\n3,en,\"Value for money, I am happy with this bag\",positive\n4,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n5,en,\"Good fan, very silent at night\",positive\n6,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n7,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n8,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n9,en,\"Charger heats up a lot, not safe\",negative\n10,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n11,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n12,en,Cooker whistle works well and it cooks fast,positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mistakes per epoch 6 4 4 4 4; final w 2.00 -2.00 b 0.00; missed: 17, 18, 21, 22; correct 20 of 24."
+    },
+    {
+     "test": 1,
+     "why": "Mistakes per epoch 7 5 6; final w 1.00 0.00 b 0.00; missed: 1, 4, 6, 9; correct 8 of 12."
+    },
+    {
+     "test": 2,
+     "why": "Mistakes per epoch 4 2 2 2 2 2; final w 2.00 -1.00 b 0.00; missed: 4, 7; correct 9 of 11."
+    }
+   ],
+   "hints": {
+    "idea": "Counting good and bad words turns text into two numbers a perceptron can use.",
+    "approach": "sum(w in good for w in words) counts the good words. Keep the words as sets for quick checks.",
+    "outline": "counts per review; X; y; train E epochs; print mistakes, weights; final predictions; list the wrong ones; correct k of n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the good words and bad words into sets, then lr and E.",
+     "For every review: split the text, count good and bad words: one row [good, bad].",
+     "y = 1 for positive. Train E epochs from zeros, keeping the mistakes.",
+     "Print the mistakes per epoch and the final w and b.",
+     "Predict every review; print wrong and its review_id for each miss, then correct k of n."
+    ],
+    "why": "Word counts and one line already sort many reviews in both languages. A review with none of the listed words gets z = b only, so it always gets the same answer; better text features come in Chapter 12. Time O(E n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef train_epoch(X, y, w, b, lr):\n    mistakes = 0\n    for x, t in zip(X, y):\n        error = t - (1 if w @ x + b > 0 else 0)\n        if error != 0:\n            mistakes += 1\n            w = w + lr * error * x\n            b = b + lr * error\n    return w, b, mistakes\n\ngood = set(input().split())\nbad = set(input().split())\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nreviews = pd.read_csv(\"reviews.csv\")\nrows = []\nfor text in reviews[\"text\"]:\n    words = text.lower().replace(\",\", \" \").split()\n    rows.append([sum(w in good for w in words), sum(w in bad for w in words)])\nX = np.array(rows, dtype=float)\ny = (reviews[\"label\"] == \"positive\").astype(int).to_numpy()\nw, b = np.zeros(2), 0.0\nhistory = []\nfor _ in range(epochs):\n    w, b, mistakes = train_epoch(X, y, w, b, lr)\n    history.append(mistakes)\nprint(\"mistakes\", \" \".join(str(m) for m in history))\nprint(f\"w {w[0]:.2f} {w[1]:.2f} b {b:.2f}\")\npred = (X @ w + b > 0).astype(int)\nfor rid, p, t in zip(reviews[\"review_id\"], pred, y):\n    if p != t:\n        print(\"wrong\", rid)\nprint(\"correct\", int(np.sum(pred == y)), \"of\", len(y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ngood = set(input().split())\nbad = set(input().split())\nlr, epochs = input().split()\nlr, epochs = float(lr), int(epochs)\nreviews = pd.read_csv(\"reviews.csv\")\n# two inputs per review: how many good words, how many bad words; y = 1 for positive\n# train a perceptron from zeros, then list the wrong reviews\nprint(\"mistakes\", \" \".join(\"0\" for _ in range(epochs)))\nprint(f\"w {0:.2f} {0:.2f} b {0:.2f}\")\nprint(\"correct\", 0, \"of\", len(reviews))\n"
+   },
+   "mistake": {
+    "text": "Splitting with text.split() only, so good, stays different from good.",
+    "why": "Lowercase and replace commas with spaces first, as the task says, so every word matches the lists."
+   }
+  }
+ ]
+}

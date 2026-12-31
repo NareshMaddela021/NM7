@@ -1,0 +1,930 @@
+{
+ "lesson": "dl-2-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Lines of z against one input: a bigger weight makes the line steeper, a negative weight turns it down, and changing the bias lifts or lowers the whole line."
+  },
+  "example": "Priya's price neuron gives -0.8 lakh for every year of a flat's age (a negative weight) and starts from a base of 10 lakh (the bias); for four flats at once she writes X @ w + b.",
+  "name": "Weights and bias",
+  "definition": "Each weight sets how strongly and in which direction its input moves the output (tilt); the bias moves every output by the same amount (shift).",
+  "usedIn": "Every layer of a network: price apps explaining each feature's share, power demand per hour, scoring a batch of UPI payments or crop photos at once."
+ },
+ "questions": [
+  {
+   "id": "dl-2-2-q1",
+   "display": "2.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Weight and bias from two points",
+   "prompt": "A neuron has one input: z = w * x + b. Each input line is one point the neuron gives: x and z. Two lines, with different x.\nFind the weight w (the slope) and the bias b (z at x = 0). Print w = <w> and b = <b>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0 1\n4 9\n",
+     "out": "w = 2.00\nb = 1.00"
+    },
+    {
+     "in": "1.5 101\n2.5 151\n",
+     "out": "w = 50.00\nb = 26.00"
+    },
+    {
+     "in": "9 -23.5\n-3 -5.5\n",
+     "out": "w = -1.50\nb = -10.00"
+    },
+    {
+     "in": "4 -13\n2 -10\n",
+     "out": "w = -1.50\nb = -7.00"
+    },
+    {
+     "in": "6 -5\n5 -5.5\n",
+     "out": "w = 0.50\nb = -8.00"
+    },
+    {
+     "in": "-2 6\n-1 3\n",
+     "out": "w = -3.00\nb = 0.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The slope is (9 - 1) / (4 - 0), so w = 2.00; then b = 1 - w x 0, so b = 1.00."
+    },
+    {
+     "test": 1,
+     "why": "The slope is (151 - 101) / (2.5 - 1.5), so w = 50.00; then b = 101 - w x 1.5, so b = 26.00."
+    },
+    {
+     "test": 2,
+     "why": "The slope is (-5.5 - -23.5) / (-3 - 9), so w = -1.50; then b = -23.5 - w x 9, so b = -10.00."
+    }
+   ],
+   "hints": {
+    "idea": "The weight is the slope: how much z changes per 1 of x. The bias is what is left at x = 0.",
+    "approach": "w = (z2 - z1) / (x2 - x1); then b = z1 - w * x1.",
+    "outline": "Read both points; w = rise over run; b = z1 - w * x1; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x1, z1 and x2, z2.",
+     "w = (z2 - z1) / (x2 - x1): the change in z per 1 of x.",
+     "b = z1 - w * x1, so that the line passes through the first point.",
+     "Print w and b with 2 decimals."
+    ],
+    "why": "A one-input neuron is a straight line, and two points fix a line. This is what the weight (slope) and the bias (where x = 0 cuts the line) mean. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx1, z1 = [float(v) for v in input().split()]\nx2, z2 = [float(v) for v in input().split()]\nw = (z2 - z1) / (x2 - x1)\nb = z1 - w * x1\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx1, z1 = [float(v) for v in input().split()]\nx2, z2 = [float(v) for v in input().split()]\n# the weight is the slope between the two points; the bias is z at x = 0\nw = 0\nb = 0\nprint(f\"w = {w:.2f}\")\nprint(f\"b = {b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing b = z1, the z of the first point.",
+    "why": "b is z at x = 0, not at x1. Unless x1 is 0, subtract w * x1."
+   }
+  },
+  {
+   "id": "dl-2-2-q2",
+   "display": "2.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A batch in one line",
+   "prompt": "Line 1: a neuron's weights w (d numbers). Line 2: its bias b. Line 3: n. Then n rows of d inputs: the batch X.\nWork out z = X @ w + b for the whole batch. Print shape and the shape of z (like shape (4,)), then all the z values on one line, each with exactly 2 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "50 8 -0.8\n10\n4\n0.66 1 3\n1.53 3 12\n1.9 3 0\n1.09 2 10\n",
+     "out": "shape (4,)\n48.60 100.90 129.00 72.50"
+    },
+    {
+     "in": "-3 5.5\n0\n3\n5.5 -2\n0 6\n0 6\n",
+     "out": "shape (3,)\n-27.50 33.00 33.00"
+    },
+    {
+     "in": "1 -4 0\n3\n2\n2.5 -1.5 1.5\n-3.5 5 4\n",
+     "out": "shape (2,)\n11.50 -20.50"
+    },
+    {
+     "in": "2.5 3.5 2 -4\n-2\n6\n4.5 -3.5 -0.5 4.5\n-1.5 1 3.5 4.5\n6 6 -3.5 -3\n5 -3 4.5 0\n3 -3 1 -3\n5.5 -2.5 4.5 -2.5\n",
+     "out": "shape (6,)\n-22.00 -13.25 39.00 9.00 9.00 22.00"
+    },
+    {
+     "in": "2 -1.5\n-2\n6\n1 -1\n3 -1.5\n-3 5.5\n1.5 4\n-3.5 5.5\n-1 6.5\n",
+     "out": "shape (6,)\n1.50 6.25 -16.25 -5.00 -17.25 -13.75"
+    },
+    {
+     "in": "3.5 -0.5 -3 5.5\n5\n5\n1.5 3.5 0.5 3\n0 -3.5 3 -1\n2.5 1.5 -4 5\n-2 5 1.5 4.5\n0.5 -1.5 4 3\n",
+     "out": "shape (5,)\n23.50 -7.75 52.50 15.75 12.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "X has 4 rows, so z has one number per row, shape (4,): 48.60 100.90 129.00 72.50."
+    },
+    {
+     "test": 1,
+     "why": "X has 3 rows, so z has one number per row, shape (3,): -27.50 33.00 33.00."
+    },
+    {
+     "test": 2,
+     "why": "X has 2 rows, so z has one number per row, shape (2,): 11.50 -20.50."
+    }
+   ],
+   "hints": {
+    "idea": "Each row is one example. X @ w gives one dot product per row; b is added to each.",
+    "approach": "Read the rows into a 2-D numpy array X of shape (n, d). z.shape gives a tuple like (4,).",
+    "outline": "X = np.array(rows); z = X @ w + b; print(\"shape\", z.shape); print the values joined by spaces."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b and n.",
+     "Read the n rows into X (a list of lists, then np.array).",
+     "z = X @ w + b.",
+     "Print shape and z.shape, then the values with 2 decimals."
+    ],
+    "why": "Networks always work on batches: one matrix product scores every row at once, far faster than a Python loop. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nz = X @ w + b\nprint(\"shape\", z.shape)\nprint(\" \".join(f\"{v:.2f}\" for v in z))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# one z per row, in one line of numpy\nz = np.zeros(n)\nprint(\"shape\", z.shape)\nprint(\" \".join(f\"{v:.2f}\" for v in z))\n"
+   },
+   "mistake": {
+    "text": "Writing w @ X.",
+    "why": "X is (n, d) with the rows as examples, so the product is X @ w, which gives (n,). w @ X fails unless d equals n."
+   }
+  },
+  {
+   "id": "dl-2-2-q3",
+   "display": "2.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Contributions and the bias",
+   "prompt": "Line 1: the input names. Line 2: the inputs x. Line 3: the weights w (same order). Line 4: the bias b.\nPrint each input's contribution w[i] * x[i] as <name> <contribution>, then bias <b>, then z <z> where z is the sum of the contributions plus the bias. Every number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "area bedrooms age\n1.5 3 10\n50 8 -0.8\n10\n",
+     "out": "area 75.00\nbedrooms 24.00\nage -8.00\nbias 10.00\nz 101.00"
+    },
+    {
+     "in": "night rooms yellow\n2.5 -1 -1\n0 5.5 -1\n-3\n",
+     "out": "night 0.00\nrooms -5.50\nyellow 1.00\nbias -3.00\nz -7.50"
+    },
+    {
+     "in": "rooms amount temp yellow\n-0.5 1.5 -1.5 5\n6 -2 4 -0.5\n-5\n",
+     "out": "rooms -3.00\namount -3.00\ntemp -6.00\nyellow -2.50\nbias -5.00\nz -19.50"
+    },
+    {
+     "in": "age yellow temp night\n-2 1.5 -2 -2\n0.5 3.5 -3 6.5\n1\n",
+     "out": "age -1.00\nyellow 5.25\ntemp 6.00\nnight -13.00\nbias 1.00\nz -1.75"
+    },
+    {
+     "in": "amount age holiday night temp\n5.5 -2.5 4 2 1\n-2.5 2.5 5.5 4.5 1\n2\n",
+     "out": "amount -13.75\nage -6.25\nholiday 22.00\nnight 9.00\ntemp 1.00\nbias 2.00\nz 14.00"
+    },
+    {
+     "in": "temp amount\n4.5 3\n-4 2\n-1\n",
+     "out": "temp -18.00\namount 6.00\nbias -1.00\nz -13.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Weight times value for each input: area 75.00; bedrooms 24.00; age -8.00. Plus the bias 10.00 gives z 101.00."
+    },
+    {
+     "test": 1,
+     "why": "Weight times value for each input: night 0.00; rooms -5.50; yellow 1.00. Plus the bias -3.00 gives z -7.50."
+    },
+    {
+     "test": 2,
+     "why": "Weight times value for each input: rooms -3.00; amount -3.00; temp -6.00; yellow -2.50. Plus the bias -5.00 gives z -19.50."
+    }
+   ],
+   "hints": {
+    "idea": "A contribution is one input's part of z: its weight times its value.",
+    "approach": "contrib = w * x gives all of them at once (element-wise). z = contrib.sum() + b.",
+    "outline": "names; x; w; b; contrib = w * x; print each; print bias; print z."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names, x, w and b.",
+     "contrib = w * x.",
+     "Print each name with its contribution.",
+     "Print bias and b, then z = contrib.sum() + b."
+    ],
+    "why": "Showing contributions explains a prediction: a price app can say how much of the price comes from the area and how much the age took away. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nnames = input().split()\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ncontrib = w * x\nfor name, c in zip(names, contrib):\n    print(name, f\"{c:.2f}\")\nprint(\"bias\", f\"{b:.2f}\")\nprint(\"z\", f\"{contrib.sum() + b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nnames = input().split()\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\n# each input's contribution is its weight times its value\nfor name in names:\n    print(name, f\"{0:.2f}\")\nprint(\"bias\", f\"{b:.2f}\")\nprint(\"z\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing w (the weights) as the contributions.",
+    "why": "A weight alone does not say how much an input added; multiply it by the input's value."
+   }
+  },
+  {
+   "id": "dl-2-2-q4",
+   "display": "2.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Will the shapes fit?",
+   "prompt": "Line 1: n d, the shape of a batch X. Line 2: k, how many numbers the weight vector w has.\nX @ w works only when X has as many columns as w has numbers. If it works, print the shape of X @ w + b (like (5,)). If not, print error: X has <d> columns but w has <k> numbers.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "5 3\n3\n",
+     "out": "(5,)"
+    },
+    {
+     "in": "4 64\n10\n",
+     "out": "error: X has 64 columns but w has 10 numbers"
+    },
+    {
+     "in": "100 2\n2\n",
+     "out": "(100,)"
+    },
+    {
+     "in": "7 4\n7\n",
+     "out": "error: X has 4 columns but w has 7 numbers"
+    },
+    {
+     "in": "12 64\n64\n",
+     "out": "(12,)"
+    },
+    {
+     "in": "3 5\n4\n",
+     "out": "error: X has 5 columns but w has 4 numbers"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "X is (5, 3) and w has 3 numbers: they fit, so the result has one number per row: (5,)."
+    },
+    {
+     "test": 1,
+     "why": "X is (4, 64) and w has 10 numbers: 64 columns cannot meet 10 weights, so: error: X has 64 columns but w has 10 numbers."
+    },
+    {
+     "test": 2,
+     "why": "X is (100, 2) and w has 2 numbers: they fit, so the result has one number per row: (100,)."
+    }
+   ],
+   "hints": {
+    "idea": "(n, d) @ (k,) needs d == k, and then gives n numbers.",
+    "approach": "Make X = np.ones((n, d)) and w = np.ones(k), and print (X @ w + 1).shape when d == k.",
+    "outline": "if d == k: print((np.ones((n, d)) @ np.ones(k) + 1).shape) else: print the error line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d and k.",
+     "Check d == k.",
+     "If yes, build arrays of those shapes and print the shape of X @ w + 1.",
+     "If no, print the error line with d and k."
+    ],
+    "why": "Most bugs in deep learning code are shape bugs. Checking (n, d) @ (d,) gives (n,) before you run a model saves a lot of time. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nk = int(input())\nX = np.ones((n, d))\nw = np.ones(k)\nif d == k:\n    z = X @ w + 1\n    print(z.shape)\nelse:\n    print(f\"error: X has {d} columns but w has {k} numbers\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nk = int(input())\n# X @ w works only when the columns of X match the numbers in w\nprint((n, d))\n"
+   },
+   "mistake": {
+    "text": "Comparing n with k instead of d with k.",
+    "why": "w has one number per input (column), not per row. The columns d must match k."
+   }
+  },
+  {
+   "id": "dl-2-2-q5",
+   "display": "2.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Same input, other units",
+   "prompt": "Line 1: weights w. Line 2: bias b. Line 3: i and f: input i (counting from 1) will now be measured in units f times bigger, so its new value is x[i] / f (like sqft to 1000 sqft with f = 1000). Line 4: one row of inputs x in the old units.\nFind the new weight for input i that keeps z exactly the same. Print new weight <w>, z old <z> (old weights, old inputs) and z new <z> (new weight, new input), each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.05 8 -0.8\n10\n1 1000\n1500 3 10\n",
+     "out": "new weight 50.00\nz old 101.00\nz new 101.00"
+    },
+    {
+     "in": "50 8 -0.8\n10\n3 12\n1.5 3 24\n",
+     "out": "new weight -9.60\nz old 89.80\nz new 89.80"
+    },
+    {
+     "in": "0.5 -3 -0.5 2.5\n-4\n3 1000\n1 15 17 1.5\n",
+     "out": "new weight -500.00\nz old -53.25\nz new -53.25"
+    },
+    {
+     "in": "0.5 -4 -3 -0.5\n-2\n3 0.1\n6.5 8 20 14.5\n",
+     "out": "new weight -0.30\nz old -98.00\nz new -98.00"
+    },
+    {
+     "in": "-1.5 -3 -1\n5\n2 1000\n9 10 18\n",
+     "out": "new weight -3000.00\nz old -56.50\nz new -56.50"
+    },
+    {
+     "in": "6.5 -1.5\n-3\n1 100\n2 19.5\n",
+     "out": "new weight 650.00\nz old -19.25\nz new -19.25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Input 1 is divided by 1000, so its weight is multiplied by 1000: new weight 50.00. z stays the same: 101.00 and 101.00."
+    },
+    {
+     "test": 1,
+     "why": "Input 3 is divided by 12, so its weight is multiplied by 12: new weight -9.60. z stays the same: 89.80 and 89.80."
+    },
+    {
+     "test": 2,
+     "why": "Input 3 is divided by 1000, so its weight is multiplied by 1000: new weight -500.00. z stays the same: -53.25 and -53.25."
+    }
+   ],
+   "hints": {
+    "idea": "The contribution w[i] * x[i] must not change when x[i] is divided by f.",
+    "approach": "If the input gets f times smaller, the weight must get f times bigger: w[i] * f.",
+    "outline": "w2 = w.copy(); w2[i] = w[i] * f; x2 = x.copy(); x2[i] = x[i] / f; print new weight, w @ x + b, w2 @ x2 + b."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b, i, f and x; use i - 1 as the position.",
+     "w2 = w.copy() and w2[i - 1] = w[i - 1] * f.",
+     "x2 = x.copy() and x2[i - 1] = x[i - 1] / f.",
+     "Print the new weight and both z values: they must match."
+    ],
+    "why": "A weight's size depends on the units of its input: area in sqft needs a weight 1000 times smaller than area in 1000 sqft for the same flat. That is why raw weights cannot be compared. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nparts = input().split()\ni, f = int(parts[0]) - 1, float(parts[1])\nx = np.array([float(v) for v in input().split()])\nw2 = w.copy()\nw2[i] = w[i] * f\nx2 = x.copy()\nx2[i] = x[i] / f\nprint(f\"new weight {w2[i]:.2f}\")\nprint(f\"z old {w @ x + b:.2f}\")\nprint(f\"z new {w2 @ x2 + b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nparts = input().split()\ni, f = int(parts[0]) - 1, float(parts[1])\nx = np.array([float(v) for v in input().split()])\n# input i is now measured in units f times bigger: x[i] / f. Which weight keeps z the same?\nprint(f\"new weight {w[i]:.2f}\")\nprint(f\"z old {w @ x + b:.2f}\")\nprint(f\"z new {w @ x + b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the weight by f.",
+    "why": "The input got f times smaller, so the weight must get f times bigger to keep weight x input the same."
+   }
+  },
+  {
+   "id": "dl-2-2-q6",
+   "display": "2.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The best bias for fixed weights",
+   "prompt": "Line 1: weights w (d numbers). Line 2: n. Then n rows: d inputs followed by the true value.\nKeep w fixed and choose the bias that gives the smallest mean squared error: it is the mean of (true value - X @ w). Print b = <b> and MSE = <mse> with that bias, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "50 8 -0.8\n3\n0.66 1 3 36.2\n1.53 3 12 97.5\n1.9 3 0 117.6\n",
+     "out": "b = 0.93\nMSE = 16.22"
+    },
+    {
+     "in": "2 4.5\n5\n-3 5 2\n-0.5 -1.5 -1\n-4 2.5 -2\n1 0.5 18\n1.5 -2.5 1\n",
+     "out": "b = 2.00\nMSE = 107.60"
+    },
+    {
+     "in": "2 -2 -3\n5\n-1 -1 6.5 1\n3 3 3.5 1\n3.5 0 -2 7\n5 4.5 3 9\n2 -1 1 -7\n",
+     "out": "b = 6.60\nMSE = 151.94"
+    },
+    {
+     "in": "5.5 -4 1\n5\n-4 0 -4 2\n1 -3.5 -0.5 -9\n4.5 1.5 -3 3\n5 4 5 -6\n4.5 4.5 4.5 17\n",
+     "out": "b = -5.90\nMSE = 419.16"
+    },
+    {
+     "in": "-1 -4 -1\n5\n-2 -0.5 -1.5 -5\n0 -4 1.5 -1\n1 6.5 0 -9\n0.5 -3 6 8\n6 2.5 6 6\n",
+     "out": "b = 4.50\nMSE = 272.70"
+    },
+    {
+     "in": "-2 4\n6\n-0.5 -2 13\n-3.5 4 13\n4 0.5 -10\n2.5 0 -5\n5.5 0 16\n-2.5 -2 -2\n",
+     "out": "b = 5.67\nMSE = 175.56"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The leftovers true - X @ w average to the best shift: b = 0.93; with it MSE = 16.22."
+    },
+    {
+     "test": 1,
+     "why": "The leftovers true - X @ w average to the best shift: b = 2.00; with it MSE = 107.60."
+    },
+    {
+     "test": 2,
+     "why": "The leftovers true - X @ w average to the best shift: b = 6.60; with it MSE = 151.94."
+    }
+   ],
+   "hints": {
+    "idea": "Shifting by the bias moves every prediction by the same amount. The best shift makes the errors average to zero.",
+    "approach": "rows[:, :-1] is X and rows[:, -1] is y. b = np.mean(y - X @ w).",
+    "outline": "rows; X, y; b = mean(y - X @ w); mse = mean((X @ w + b - y) ** 2); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, n and the rows into a numpy array.",
+     "X = rows[:, :-1], y = rows[:, -1].",
+     "b = np.mean(y - X @ w).",
+     "mse = np.mean((X @ w + b - y) ** 2); print b and the MSE."
+    ],
+    "why": "The bias alone can fix a neuron that is too high or too low everywhere. With the weights fixed, the mean of the leftovers is the best shift for the squared error. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nX, y = rows[:, :-1], rows[:, -1]\nb = np.mean(y - X @ w)\nmse = np.mean((X @ w + b - y) ** 2)\nprint(f\"b = {b:.2f}\")\nprint(f\"MSE = {mse:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nn = int(input())\nrows = np.array([[float(v) for v in input().split()] for _ in range(n)])\nX, y = rows[:, :-1], rows[:, -1]\n# the best bias makes the errors average to zero\nb = 0\nmse = np.mean((X @ w + b - y) ** 2)\nprint(f\"b = {b:.2f}\")\nprint(f\"MSE = {mse:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using np.mean(X @ w - y).",
+    "why": "That is the best bias with the wrong sign. The bias is added to X @ w, so it must be the mean of y - X @ w."
+   }
+  },
+  {
+   "id": "dl-2-2-q7",
+   "display": "2.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Rank the rows",
+   "prompt": "Line 1: weights w. Line 2: bias b. Line 3: n. Then n lines: a name and that row's d inputs.\nScore the whole batch with z = X @ w + b. Print the names from the biggest z to the smallest, each as <name> <z> with exactly 2 decimals. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "50 8 -0.8\n10\n4\nkaveri 0.66 1 3\nlake 1.53 3 12\nmango 1.9 3 0\nstation 1.09 2 10\n",
+     "out": "mango 129.00\nlake 100.90\nstation 72.50\nkaveri 48.60"
+    },
+    {
+     "in": "6.5 4.5 4\n5\n3\npriya 1 6 3\nsneha -3.5 6.5 0\nasha -1 4 4.5\n",
+     "out": "priya 50.50\nasha 34.50\nsneha 11.50"
+    },
+    {
+     "in": "0 -3.5\n0\n4\nsneha 6.5 6.5\nmeena 6 -1\nasha 2 -2\nravi 0 0\n",
+     "out": "asha 7.00\nmeena 3.50\nravi 0.00\nsneha -22.75"
+    },
+    {
+     "in": "-0.5 2 6 -2\n-3\n3\nmeena 1 -3 -3 -3.5\nsneha -4 -1.5 0 6.5\nravi -4 0.5 6 5.5\n",
+     "out": "ravi 25.00\nsneha -17.00\nmeena -20.50"
+    },
+    {
+     "in": "1.5 3\n5\n4\nravi -2 0.5\npriya 1.5 3\narjun 6 3\nkiran 1 -0.5\n",
+     "out": "arjun 23.00\npriya 16.25\nkiran 5.00\nravi 3.50"
+    },
+    {
+     "in": "-1.5 -3.5\n-1\n3\nkiran 5.5 -4\nmeena 2 -2\nasha 0.5 0\n",
+     "out": "kiran 4.75\nmeena 3.00\nasha -1.75"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z for every row, sorted from the biggest: mango 129.00; lake 100.90; station 72.50; kaveri 48.60."
+    },
+    {
+     "test": 1,
+     "why": "z for every row, sorted from the biggest: priya 50.50; asha 34.50; sneha 11.50."
+    },
+    {
+     "test": 2,
+     "why": "z for every row, sorted from the biggest: asha 7.00; meena 3.50; ravi 0.00; sneha -22.75."
+    }
+   ],
+   "hints": {
+    "idea": "Score all rows at once, then sort by the score.",
+    "approach": "np.argsort(-z) gives the positions from the biggest z to the smallest.",
+    "outline": "names, rows; z = np.array(rows) @ w + b; for i in np.argsort(-z): print names[i], z[i]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b, n, then the names and rows.",
+     "z = np.array(rows) @ w + b.",
+     "order = np.argsort(-z) (biggest first).",
+     "Print each name with its z in that order."
+    ],
+    "why": "Ranking by a neuron's score is how a power company could list the riskiest hours or a shopping app the most urgent reviews. Time O(n d + n log n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nz = np.array(rows) @ w + b\nfor i in np.argsort(-z):\n    print(names[i], f\"{z[i]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\n# z for every row, then print the names from the biggest z to the smallest\nfor name in names:\n    print(name, f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "np.argsort(z) without the minus.",
+    "why": "argsort sorts from smallest to biggest. Sort -z, or reverse the order, to get the biggest first."
+   }
+  },
+  {
+   "id": "dl-2-2-q8",
+   "display": "2.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which way does each weight push?",
+   "prompt": "Line 1: input names. Line 2: weights w. Line 3: bias b. Line 4: n. Then n rows of inputs (the batch X).\nFor each input print <name> <way> <mean contribution>: way is raises if its weight is positive, lowers if negative, no effect if 0; the mean contribution is the mean of w[i] * X[:, i] over the rows. Then print bias <b> and mean z <mean of X @ w + b>. Numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "area bedrooms age\n50 8 -0.8\n10\n4\n0.66 1 3\n1.53 3 12\n1.9 3 0\n1.09 2 10\n",
+     "out": "area raises 64.75\nbedrooms raises 18.00\nage lowers -5.00\nbias 10.00\nmean z 87.75"
+    },
+    {
+     "in": "temp yellow\n4 2\n-1\n4\n2 -2\n-1 0\n2 -1\n3 -1\n",
+     "out": "temp raises 6.00\nyellow raises -2.00\nbias -1.00\nmean z 3.00"
+    },
+    {
+     "in": "amount rain holiday night\n0 -3 3 6.5\n-4\n3\n5.5 -3 0 -4\n-1 2 0 -0.5\n-1.5 3.5 2 -4\n",
+     "out": "amount no effect 0.00\nrain lowers -2.50\nholiday raises 2.00\nnight raises -18.42\nbias -4.00\nmean z -22.92"
+    },
+    {
+     "in": "holiday spots rain rooms\n3 4 6.5 3\n-3\n4\n-2.5 2 -2.5 3.5\n5 2 0.5 1\n-3 6.5 3 6\n2.5 -4 -1 -2.5\n",
+     "out": "holiday raises 1.50\nspots raises 6.50\nrain raises 0.00\nrooms raises 6.00\nbias -3.00\nmean z 11.00"
+    },
+    {
+     "in": "rooms spots temp yellow\n2 0.5 3 0.5\n0\n5\n6 -2 6.5 -3.5\n-3.5 6 3 2\n-3 -3 2.5 6\n2 0 -3.5 1.5\n-4 -1 6 4\n",
+     "out": "rooms raises -1.00\nspots raises 0.00\ntemp raises 8.70\nyellow raises 1.00\nbias 0.00\nmean z 8.70"
+    },
+    {
+     "in": "night rain spots temp\n-3 -2 1 -1.5\n4\n4\n3.5 1 2.5 0\n1 -3.5 -2 -1\n6.5 1.5 4.5 2.5\n3.5 -1.5 -4 -0.5\n",
+     "out": "night lowers -10.88\nrain lowers 1.25\nspots raises 0.25\ntemp lowers -0.38\nbias 4.00\nmean z -5.75"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sign of each weight and its mean contribution: area raises 64.75; bedrooms raises 18.00; age lowers -5.00. The contributions plus the bias give the mean z 87.75."
+    },
+    {
+     "test": 1,
+     "why": "Sign of each weight and its mean contribution: temp raises 6.00; yellow raises -2.00. The contributions plus the bias give the mean z 3.00."
+    },
+    {
+     "test": 2,
+     "why": "Sign of each weight and its mean contribution: amount no effect 0.00; rain lowers -2.50; holiday raises 2.00; night raises -18.42. The contributions plus the bias give the mean z -22.92."
+    }
+   ],
+   "hints": {
+    "idea": "The sign of a weight gives the direction. The mean contribution says how big that push is on this data.",
+    "approach": "X[:, i] is column i (input i for every row). np.mean(X[:, i] * w[i]).",
+    "outline": "For each i: way from the sign of w[i]; mean of X[:, i] * w[i]; print. Then bias and np.mean(X @ w + b)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names, w, b, n and the rows into X.",
+     "For each input i: decide raises, lowers or no effect from w[i].",
+     "Mean contribution: np.mean(X[:, i] * w[i]).",
+     "Print bias, then the mean of X @ w + b. It equals the sum of the mean contributions plus b."
+    ],
+    "why": "The mean z splits into the mean contributions plus the bias, so these lines explain where an average prediction comes from. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nnames = input().split()\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nfor i, name in enumerate(names):\n    way = \"raises\" if w[i] > 0 else \"lowers\" if w[i] < 0 else \"no effect\"\n    print(name, way, f\"{np.mean(X[:, i] * w[i]):.2f}\")\nprint(\"bias\", f\"{b:.2f}\")\nprint(\"mean z\", f\"{np.mean(X @ w + b):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nnames = input().split()\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# for each input: raises, lowers or no effect (the sign of its weight), and its mean contribution\nfor name in names:\n    print(name, \"raises\", f\"{0:.2f}\")\nprint(\"bias\", f\"{b:.2f}\")\nprint(\"mean z\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the mean of each row instead of each column.",
+    "why": "A contribution belongs to one input, which is a column: X[:, i], not X[i]."
+   }
+  },
+  {
+   "id": "dl-2-2-q9",
+   "display": "2.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A demand neuron on power.csv",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday (1 on a holiday, else 0), one row per hour. Line 1 of the input: two weights, for temp_c and holiday. Line 2: the bias.\nPredict every hour's demand_mw with a batch z = X @ w + b. Print MAE <mae>, then mean error <mean of prediction - demand_mw> (positive means the neuron guesses too high on average), then worst <time> <prediction> <demand_mw> for the hour with the biggest absolute error. Numbers with exactly 2 decimals; the tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n"
+   },
+   "tests": [
+    {
+     "in": "1.5 -6\n10\n",
+     "out": "MAE 3.97\nmean error 1.30\nworst 2025-05-10 05:00 45.25 35.40",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n"
+     }
+    },
+    {
+     "in": "1.8 -4\n5\n",
+     "out": "MAE 5.97\nmean error 5.45\nworst 2025-05-10 05:00 47.30 35.40",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n"
+     }
+    },
+    {
+     "in": "1 -8\n2\n",
+     "out": "MAE 24.88\nmean error -24.88\nworst 2025-05-10 18:00 36.00 66.80",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n"
+     }
+    },
+    {
+     "in": "1 -4\n-2\n",
+     "out": "MAE 27.00\nmean error -27.00\nworst 2025-05-10 20:00 28.90 70.10",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n"
+     }
+    },
+    {
+     "in": "1 -8\n16\n",
+     "out": "MAE 11.05\nmean error -10.51\nworst 2025-05-10 20:00 46.90 70.10",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n"
+     }
+    },
+    {
+     "in": "1.8 -6\n9\n",
+     "out": "MAE 6.57\nmean error 4.82\nworst 2025-05-11 05:00 45.48 29.60",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One neuron for every hour: MAE 3.97, mean error 1.30. The hour with the biggest miss: 2025-05-10 05:00 45.25 35.40 (time, prediction, real demand)."
+    },
+    {
+     "test": 1,
+     "why": "One neuron for every hour: MAE 5.97, mean error 5.45. The hour with the biggest miss: 2025-05-10 05:00 47.30 35.40 (time, prediction, real demand)."
+    },
+    {
+     "test": 2,
+     "why": "One neuron for every hour: MAE 24.88, mean error -24.88. The hour with the biggest miss: 2025-05-10 18:00 36.00 66.80 (time, prediction, real demand)."
+    }
+   ],
+   "hints": {
+    "idea": "One matrix product scores every hour. The errors are prediction minus demand.",
+    "approach": "X = power[[\"temp_c\", \"holiday\"]].to_numpy(); err = X @ w + b - y. np.argmax(np.abs(err)) finds the worst hour.",
+    "outline": "X, y; pred = X @ w + b; err; print MAE, mean error, the worst hour's time, prediction and demand."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w and b; read power.csv with pandas.",
+     "X = the temp_c and holiday columns; y = demand_mw.",
+     "pred = X @ w + b; err = pred - y.",
+     "Print the MAE and the mean error.",
+     "i = np.argmax(np.abs(err)); print its time, pred[i] and y[i]."
+    ],
+    "why": "A mean error far from 0 says the bias is off; a big worst hour says the inputs miss something (night hours need little power even when it is warm). One neuron sees only temperature and holidays, not the time of day. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\npower = pd.read_csv(\"power.csv\")\nX = power[[\"temp_c\", \"holiday\"]].to_numpy()\ny = power[\"demand_mw\"].to_numpy()\npred = X @ w + b\nerr = pred - y\nprint(f\"MAE {np.mean(np.abs(err)):.2f}\")\nprint(f\"mean error {np.mean(err):.2f}\")\ni = int(np.argmax(np.abs(err)))\nprint(\"worst\", power[\"time\"].iloc[i], f\"{pred[i]:.2f}\", f\"{y[i]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\npower = pd.read_csv(\"power.csv\")\n# X: temp_c and holiday for every hour; predictions X @ w + b; errors against demand_mw\nprint(f\"MAE {0:.2f}\")\nprint(f\"mean error {0:.2f}\")\nprint(\"worst\", power[\"time\"].iloc[0], f\"{0:.2f}\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Reading the time column into X.",
+    "why": "time is text like 2025-05-10 14:00; only temp_c and holiday are inputs. Print time only for the worst hour."
+   }
+  },
+  {
+   "id": "dl-2-2-q10",
+   "display": "2.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A weight picture on digits.csv",
+   "prompt": "digits.csv has the pixel columns p0 to p63 (an 8 x 8 picture, values 0 to 16, row by row) and digit. The input gives a neuron's 64 weights as an 8 x 8 picture: 8 lines of 8 numbers, then one line with the bias.\nScale the pixels by dividing by 16, so each is between 0 and 1, and score every picture with z = X @ w + b, w being the 64 weights row by row. Print digit <d> <mean z> for every digit in the file, smallest digit first, then top row <row> digit <d> <z> for the picture with the biggest z (rows count from 1). Numbers with exactly 2 decimals; the tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+   },
+   "tests": [
+    {
+     "in": "-0.5 -0.5 0.5 0.5 0.5 0.5 -0.5 -0.5\n-0.5 0 0.5 -0.5 -0.5 0.5 0.5 -0.5\n-0.5 0.5 -0.5 -0.5 -0.5 -0.5 0.5 -0.5\n-0.5 0.5 -0.5 -0.5 -0.5 -0.5 0.5 -0.5\n-0.5 0.5 -0.5 -0.5 -0.5 -0.5 0.5 -0.5\n-0.5 0.5 -0.5 -0.5 -0.5 -0.5 0.5 -0.5\n-0.5 0.5 0.5 -0.5 -0.5 0 0.5 -0.5\n-0.5 -0.5 0.5 0 0.5 0.5 -0.5 -0.5\n-2\n",
+     "out": "digit 0 6.22\ndigit 1 -4.95\ndigit 2 -0.08\ndigit 3 1.94\ndigit 4 -4.62\ndigit 5 0.23\ndigit 6 1.11\ndigit 7 -3.45\ndigit 8 1.23\ndigit 9 -0.16\ntop row 5 digit 0 6.47",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "-0.5 0.5 -0.5 -0.5 1 0.5 -0.5 0.5\n-0.5 1 0.5 0 0 0.5 -1 1\n0 0.5 0.5 0 0 0 -0.5 0\n-1 0 0.5 -0.5 0.5 0.5 -0.5 0.5\n-0.5 -1 -1 -0.5 0.5 -0.5 0 0\n0 1 -0.5 -1 1 0 0.5 -1\n0 0 1 0 1 0.5 0.5 0.5\n0.5 0 1 -1 -1 -1 -1 -1\n2\n",
+     "out": "digit 1 1.88\ndigit 2 1.00\ndigit 4 3.02\ndigit 5 4.75\ndigit 6 4.06\ndigit 7 3.09\ndigit 8 2.34\ndigit 9 3.88\ntop row 6 digit 5 4.75",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n"
+     }
+    },
+    {
+     "in": "-1 1 1 -1 -1 -1 0.5 0.5\n0 -0.5 -0.5 1 0.5 -1 -0.5 1\n1 -0.5 -1 0 0 -1 0 0\n-0.5 -0.5 1 0.5 -1 0.5 0.5 0.5\n-0.5 0 1 -1 1 0 0.5 -1\n1 -1 0.5 1 -0.5 -0.5 -0.5 0.5\n0 0.5 -0.5 1 -1 -0.5 0.5 0\n0.5 1 -0.5 -0.5 -1 0.5 1 0.5\n1\n",
+     "out": "digit 0 -4.39\ndigit 1 0.47\ndigit 2 -2.94\ndigit 3 -5.94\ndigit 4 -3.47\ndigit 5 -2.73\ndigit 6 -3.72\ndigit 7 -1.44\ndigit 8 -3.88\ndigit 9 -6.45\ntop row 12 digit 1 0.47",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "-0.5 1 1 1 0.5 1 1 -1\n-1 0.5 -0.5 -0.5 1 -1 1 0\n1 1 1 0 -0.5 0.5 -0.5 -0.5\n-0.5 -0.5 0 0.5 1 1 -1 0\n-1 -0.5 1 -1 0.5 -0.5 0.5 1\n0 0 0 1 0 0.5 -0.5 0.5\n-1 1 -0.5 1 0 -1 -1 1\n1 0 0.5 0 0 0.5 -1 -1\n-3\n",
+     "out": "digit 0 -1.66\ndigit 1 0.31\ndigit 2 2.39\ndigit 3 1.33\ndigit 4 0.38\ndigit 5 4.00\ndigit 6 4.00\ndigit 7 4.22\ndigit 8 5.03\ndigit 9 2.47\ntop row 10 digit 8 5.03",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n"
+     }
+    },
+    {
+     "in": "-0.5 -1 0.5 0 -0.5 -0.5 1 1\n-1 -0.5 1 -0.5 0.5 0 -1 0.5\n1 -1 -1 -1 0 1 1 1\n-1 -0.5 0.5 -1 -0.5 1 1 0.5\n1 -1 -0.5 0.5 -1 1 -0.5 0.5\n0.5 0.5 -0.5 0 1 -1 1 1\n0.5 -1 1 0.5 1 0.5 -1 -1\n-0.5 0.5 -1 0.5 0 0 1 -0.5\n-2\n",
+     "out": "digit 0 -2.66\ndigit 1 -2.36\ndigit 2 -1.81\ndigit 3 -1.75\ndigit 4 -2.84\ndigit 7 0.53\ndigit 8 -5.09\ndigit 9 -1.03\ntop row 3 digit 7 0.53",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n"
+     }
+    },
+    {
+     "in": "0.5 0 1 -1 1 -0.5 -0.5 1\n0 -0.5 -1 0 1 0 -0.5 0.5\n1 0.5 0 -0.5 -0.5 0 -1 0.5\n0 1 -0.5 0 0.5 -0.5 0 -1\n1 0.5 0.5 0 0 -0.5 -1 -1\n-0.5 -0.5 1 0 -0.5 1 0 0\n-1 -1 -0.5 1 -1 -0.5 0 -0.5\n1 -0.5 -0.5 -0.5 -1 1 -0.5 0.5\n-2\n",
+     "out": "digit 1 -4.23\ndigit 2 -6.69\ndigit 3 -6.95\ndigit 4 -1.78\ndigit 5 -5.17\ndigit 7 -3.78\ndigit 8 -5.50\ntop row 9 digit 4 -1.41",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean score per digit: 0 6.22; 1 -4.95; 2 -0.08; 3 1.94; 4 -4.62; 5 0.23; 6 1.11; 7 -3.45; 8 1.23; 9 -0.16. Best match: top row 5 digit 0 6.47."
+    },
+    {
+     "test": 1,
+     "why": "Mean score per digit: 1 1.88; 2 1.00; 4 3.02; 5 4.75; 6 4.06; 7 3.09; 8 2.34; 9 3.88. Best match: top row 6 digit 5 4.75."
+    },
+    {
+     "test": 2,
+     "why": "Mean score per digit: 0 -4.39; 1 0.47; 2 -2.94; 3 -5.94; 4 -3.47; 5 -2.73; 6 -3.72; 7 -1.44; 8 -3.88; 9 -6.45. Best match: top row 12 digit 1 0.47."
+    }
+   ],
+   "hints": {
+    "idea": "The weights as a picture: positive weights where this neuron wants ink, negative where it wants none. A picture that matches the weight picture gets a big z.",
+    "approach": "Read 8 lines of 8 numbers into an (8, 8) array, then .reshape(64) to line them up with p0 to p63.",
+    "outline": "w = 8 x 8 array reshaped to 64; X = digits[p0..p63] / 16; z = X @ w + b; mean z per digit; argmax row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the 8 weight lines and reshape them to 64 numbers; read the bias.",
+     "Read digits.csv; X = the 64 pixel columns divided by 16.",
+     "z = X @ w + b, one number per picture.",
+     "For each digit in sorted order print its mean z.",
+     "Print the row (from 1), digit and z of the biggest z."
+    ],
+    "why": "A neuron on pictures is a template: its 64 weights form a picture, and z measures how well an image matches it. Convolutional networks (Chapter 9) slide small weight pictures like this over an image. Time O(64 n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([[float(v) for v in input().split()] for _ in range(8)]).reshape(64)\nb = float(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits[[f\"p{k}\" for k in range(64)]].to_numpy() / 16\nz = X @ w + b\ndigits[\"z\"] = z\nfor d in sorted(digits[\"digit\"].unique()):\n    print(\"digit\", d, f\"{digits.loc[digits['digit'] == d, 'z'].mean():.2f}\")\ni = int(np.argmax(z))\nprint(\"top row\", i + 1, \"digit\", digits[\"digit\"].iloc[i], f\"{z[i]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([[float(v) for v in input().split()] for _ in range(8)]).reshape(64)\nb = float(input())\ndigits = pd.read_csv(\"digits.csv\")\n# X: the 64 pixel columns divided by 16; z = X @ w + b; mean z per digit; the row with the biggest z\nfor d in sorted(digits[\"digit\"].unique()):\n    print(\"digit\", d, f\"{0:.2f}\")\nprint(\"top row\", 1, \"digit\", digits[\"digit\"].iloc[0], f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the pixels from 0 to 16 without dividing by 16.",
+    "why": "The task scales them to 0 to 1 first; without it every z is far too big."
+   }
+  },
+  {
+   "id": "dl-2-2-q11",
+   "display": "Assignment 2.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Tilt or shift: which change helps most?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input: line 1 three weights (for area in 1000 sqft, bedrooms, age_years), line 2 the bias, line 3 m, then m lines, each one change: area, bedrooms or age with a new weight, or bias with a new bias (like age -1.5 or bias 4).\nPrint start MAE <mae> for the given neuron on all flats. Then try each change on its own (from the starting neuron) and print <what> <value> MAE <mae>. Last print best <what> <value> for the change with the smallest MAE if it beats the start, else best no change. MAEs with exactly 2 decimals; the tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,15,Kaveri Nagar,92.2\n940,2,17,Mango Garden,50.3\n1890,4,25,Lake View,110.0\n1680,3,14,Kaveri Nagar,113.0\n1870,3,5,Kaveri Nagar,119.0\n1210,2,1,Station Road,73.2\n1050,2,5,Kaveri Nagar,70.0\n1870,3,3,Station Road,104.2\n1690,3,11,Mango Garden,98.1\n1950,4,23,Lake View,118.8\n1230,3,12,Kaveri Nagar,80.2\n1260,3,3,Kaveri Nagar,82.1\n1510,3,8,Kaveri Nagar,94.2\n1640,3,0,Kaveri Nagar,110.0\n1200,3,22,Mango Garden,62.3\n1220,2,15,Station Road,69.2\n1900,3,0,Mango Garden,117.6\n1530,3,12,Kaveri Nagar,97.5\n"
+   },
+   "tests": [
+    {
+     "in": "50 8 -0.8\n10\n4\narea 55\nbedrooms 4\nage -1.5\nbias 0\n",
+     "out": "start MAE 8.37\narea 55 MAE 15.22\nbedrooms 4 MAE 5.77\nage -1.5 MAE 7.26\nbias 0 MAE 4.87\nbest bias 0",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,15,Kaveri Nagar,92.2\n940,2,17,Mango Garden,50.3\n1890,4,25,Lake View,110.0\n1680,3,14,Kaveri Nagar,113.0\n1870,3,5,Kaveri Nagar,119.0\n1210,2,1,Station Road,73.2\n1050,2,5,Kaveri Nagar,70.0\n1870,3,3,Station Road,104.2\n1690,3,11,Mango Garden,98.1\n1950,4,23,Lake View,118.8\n1230,3,12,Kaveri Nagar,80.2\n1260,3,3,Kaveri Nagar,82.1\n1510,3,8,Kaveri Nagar,94.2\n1640,3,0,Kaveri Nagar,110.0\n1200,3,22,Mango Garden,62.3\n1220,2,15,Station Road,69.2\n1900,3,0,Mango Garden,117.6\n1530,3,12,Kaveri Nagar,97.5\n"
+     }
+    },
+    {
+     "in": "50 2 -0.3\n-4\n3\narea 58\nbedrooms 6\nbias 18\n",
+     "out": "start MAE 14.77\narea 58 MAE 5.64\nbedrooms 6 MAE 5.91\nbias 18 MAE 7.45\nbest area 58",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,3,22,Mango Garden,62.3\n1500,3,15,Kaveri Nagar,92.2\n1890,4,25,Lake View,110.0\n1680,4,16,Station Road,98.5\n1650,3,4,Station Road,100.0\n1260,3,3,Kaveri Nagar,82.1\n1210,2,1,Station Road,73.2\n1630,3,12,Station Road,85.0\n650,1,7,Mango Garden,49.1\n940,2,17,Mango Garden,50.3\n1110,2,22,Station Road,59.5\n1220,2,15,Station Road,69.2\n1530,3,12,Kaveri Nagar,97.5\n1870,3,3,Station Road,104.2\n1240,2,11,Kaveri Nagar,81.9\n1690,3,11,Mango Garden,98.1\n"
+     }
+    },
+    {
+     "in": "50 8 -1\n-1\n4\nbias 12\nage -1.2\nbedrooms 6\narea 52\n",
+     "out": "start MAE 7.58\nbias 12 MAE 8.35\nage -1.2 MAE 9.24\nbedrooms 6 MAE 12.21\narea 52 MAE 6.40\nbest area 52",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,2,11,Kaveri Nagar,81.9\n1680,3,14,Kaveri Nagar,113.0\n1890,4,25,Lake View,110.0\n1630,3,12,Station Road,85.0\n1680,4,16,Station Road,98.5\n1950,4,23,Lake View,118.8\n1870,3,5,Kaveri Nagar,119.0\n990,2,18,Lake View,63.0\n650,1,7,Mango Garden,49.1\n1210,2,1,Station Road,73.2\n1640,3,0,Kaveri Nagar,110.0\n1090,2,10,Lake View,62.1\n1760,4,23,Kaveri Nagar,102.7\n1900,3,0,Mango Garden,117.6\n1920,3,0,Lake View,124.1\n1310,2,10,Mango Garden,76.2\n1690,3,11,Mango Garden,98.1\n1050,2,5,Kaveri Nagar,70.0\n1260,3,3,Kaveri Nagar,82.1\n"
+     }
+    },
+    {
+     "in": "55 5 -1\n13\n4\nbias 7\nage -2\narea 62\nbedrooms 6\n",
+     "out": "start MAE 10.51\nbias 7 MAE 7.23\nage -2 MAE 11.09\narea 62 MAE 18.80\nbedrooms 6 MAE 12.60\nbest bias 7",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1200,3,22,Mango Garden,62.3\n1630,3,12,Station Road,85.0\n650,1,7,Mango Garden,49.1\n1090,2,10,Lake View,62.1\n1050,2,5,Kaveri Nagar,70.0\n1260,3,3,Kaveri Nagar,82.1\n660,1,3,Station Road,36.2\n1920,3,0,Lake View,124.1\n1890,4,25,Lake View,110.0\n990,2,18,Lake View,63.0\n1680,4,16,Station Road,98.5\n1870,3,3,Station Road,104.2\n"
+     }
+    },
+    {
+     "in": "60 2 -0.5\n13\n4\narea 48\nbias -1\nbedrooms 6\nage -1.2\n",
+     "out": "start MAE 10.81\narea 48 MAE 8.37\nbias -1 MAE 4.53\nbedrooms 6 MAE 22.81\nage -1.2 MAE 7.45\nbest bias -1",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1950,4,23,Lake View,118.8\n1240,2,11,Kaveri Nagar,81.9\n1760,4,23,Kaveri Nagar,102.7\n1650,3,4,Station Road,100.0\n1890,4,25,Lake View,110.0\n1690,3,11,Mango Garden,98.1\n990,2,18,Lake View,63.0\n1500,3,15,Kaveri Nagar,92.2\n1870,3,5,Kaveri Nagar,119.0\n1210,2,1,Station Road,73.2\n"
+     }
+    },
+    {
+     "in": "55 8 -0.8\n3\n4\narea 62\nbias 13\nbedrooms 0\nbias 14\n",
+     "out": "start MAE 9.01\narea 62 MAE 17.07\nbias 13 MAE 17.08\nbedrooms 0 MAE 14.01\nbias 14 MAE 18.08\nbest no change",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,8,Kaveri Nagar,94.2\n1110,2,22,Station Road,59.5\n1220,2,15,Station Road,69.2\n990,2,18,Lake View,63.0\n1760,4,23,Kaveri Nagar,102.7\n1870,3,3,Station Road,104.2\n1260,3,3,Kaveri Nagar,82.1\n1890,4,25,Lake View,110.0\n650,1,7,Mango Garden,49.1\n660,1,3,Station Road,36.2\n940,2,17,Mango Garden,50.3\n1240,2,11,Kaveri Nagar,81.9\n1680,4,16,Station Road,98.5\n1950,4,23,Lake View,118.8\n1920,3,0,Lake View,124.1\n1210,2,1,Station Road,73.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "From start MAE 8.37, each change alone: area 55 MAE 15.22; bedrooms 4 MAE 5.77; age -1.5 MAE 7.26; bias 0 MAE 4.87. Smallest: best bias 0."
+    },
+    {
+     "test": 1,
+     "why": "From start MAE 14.77, each change alone: area 58 MAE 5.64; bedrooms 6 MAE 5.91; bias 18 MAE 7.45. Smallest: best area 58."
+    },
+    {
+     "test": 2,
+     "why": "From start MAE 7.58, each change alone: bias 12 MAE 8.35; age -1.2 MAE 9.24; bedrooms 6 MAE 12.21; area 52 MAE 6.40. Smallest: best area 52."
+    }
+   ],
+   "hints": {
+    "idea": "A weight change tilts the neuron along one input; a bias change shifts all predictions. Try each and measure.",
+    "approach": "Write a small function mae(w, b). For each change, copy w (w.copy()) so changes do not pile up.",
+    "outline": "X, y; mae(w, b); start; for each change: w2, b2 from a copy; mae; print; keep the smallest; print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the weights, bias and m; read flats.csv; X = area_sqft / 1000, bedrooms, age_years; y = price_lakh.",
+     "Write mae(w, b) = mean of abs(X @ w + b - y) and print the start MAE.",
+     "For each change: copy w and b, apply only this change, work out the MAE and print it.",
+     "Keep the change with the smallest MAE that is below the start.",
+     "Print best and that change, or best no change."
+    ],
+    "why": "Tilting and shifting by hand is what training does automatically: Chapter 4's gradient descent finds which way to move every weight and the bias at once. Time O(m n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nm = int(input())\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"], flats[\"age_years\"]])\ny = flats[\"price_lakh\"].to_numpy()\nmae = lambda w, b: np.mean(np.abs(X @ w + b - y))\nprint(f\"start MAE {mae(w, b):.2f}\")\nspots = {\"area\": 0, \"bedrooms\": 1, \"age\": 2}\nbest, best_mae = None, mae(w, b)\nfor _ in range(m):\n    what, value = input().split()\n    w2, b2 = w.copy(), b\n    if what == \"bias\":\n        b2 = float(value)\n    else:\n        w2[spots[what]] = float(value)\n    e = mae(w2, b2)\n    print(what, value, f\"MAE {e:.2f}\")\n    if e < best_mae:\n        best, best_mae = f\"{what} {value}\", e\nprint(\"best\", best if best else \"no change\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nm = int(input())\nflats = pd.read_csv(\"flats.csv\")\n# X: area_sqft / 1000, bedrooms, age_years; MAE of X @ w + b against price_lakh\nprint(f\"start MAE {0:.2f}\")\nfor _ in range(m):\n    what, value = input().split()\n    # try this one change on its own\n    print(what, value, f\"MAE {0:.2f}\")\nprint(\"best\", \"no change\")\n"
+   },
+   "mistake": {
+    "text": "Changing w itself instead of a copy, so the second change starts from the first.",
+    "why": "Each change is tried on its own from the starting neuron: use w2 = w.copy() each time."
+   }
+  }
+ ]
+}

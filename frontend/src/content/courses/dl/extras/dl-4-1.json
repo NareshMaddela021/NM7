@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-4-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Loss (MSE): np.mean((pred - target) ** 2), one number for how wrong the model is.",
+   "Gradients for pred = w * x + b: dw = 2 * mean(err * x), db = 2 * mean(err), err = pred - target.",
+   "Update: w -= lr * dw (minus: against the gradient).",
+   "Learning rate: too big makes the loss grow, too small makes it crawl.",
+   "Keep every loss in a list: the loss curve shows whether training works."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nsize = np.array([1.0, 2.0, 3.0])\ncost = np.array([2.5, 4.0, 6.5])\nslope = 1.5\nerr = slope * size - cost\nprint(round(float(np.mean(err ** 2)), 3))\n",
+    "note": "The MSE loss of one guess for the slope: square every error, then take the mean."
+   },
+   {
+    "code": "g_slope = 2 * np.mean(err * size)\ng_shift = 2 * np.mean(err)\n",
+    "note": "The two gradients of the MSE for a line: each is the mean of the error times what the weight multiplies (1 for the bias)."
+   },
+   {
+    "code": "step_size = 0.05\nslope = slope - step_size * g_slope\n",
+    "note": "One gradient descent step: move against the gradient by the learning rate times the gradient."
+   },
+   {
+    "code": "history = [9.1, 4.2, 2.6, 2.1, 2.0]\nprint(int(np.argmin(history)), history[-1] < history[0])\n",
+    "note": "Reading a loss curve: np.argmin gives the step with the lowest loss; the last loss should be below the first."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# loss.backward()            # fills w.grad\n# with torch.no_grad():\n#     w -= lr * w.grad\n",
+    "note": "PyTorch works out the gradient for you (Chapter 5); the step is the same. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing w += lr * dw: the loss grows every step.",
+    "fix": "Step against the gradient: w -= lr * dw."
+   },
+   {
+    "mistake": "Changing w first and then working out db with the new w.",
+    "fix": "Work out every gradient from the old weights first, then change all the weights."
+   },
+   {
+    "mistake": "A learning rate so big that the loss jumps up and up.",
+    "fix": "Make it smaller (divide by 10) until the loss curve falls."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "At the current weight, dw = -40. What should gradient descent do to w?",
+   "options": [
+    "Make w bigger",
+    "Make w smaller",
+    "Leave w as it is",
+    "Set w to 0"
+   ],
+   "answer": 0,
+   "explain": "A negative slope means the loss falls as w grows. The step w -= lr * dw subtracts a negative number, so w gets bigger."
+  },
+  {
+   "q": "w = 5, dw = 20 and the learning rate is 0.1. What is w after one step?",
+   "options": [
+    "7",
+    "3",
+    "4.9",
+    "25"
+   ],
+   "answer": 1,
+   "explain": "w -= lr * dw gives 5 - 0.1 x 20 = 5 - 2 = 3."
+  },
+  {
+   "q": "Your loss curve goes 50, 80, 200, 900. What is the most likely cause?",
+   "options": [
+    "Too few epochs",
+    "The data is too small",
+    "The model is too simple",
+    "The learning rate is too big (or the sign of the step is wrong)"
+   ],
+   "answer": 3,
+   "explain": "A loss that grows every step means each step goes uphill or jumps over the valley: check the minus sign and make the learning rate smaller."
+  },
+  {
+   "q": "For pred = w * x + b with the MSE loss, which is db?",
+   "options": [
+    "2 * mean(error * x)",
+    "mean(error ** 2)",
+    "2 * mean(error)",
+    "error * x"
+   ],
+   "answer": 2,
+   "explain": "The bias multiplies 1, so its gradient is 2 * mean(error * 1) = 2 * mean(error). 2 * mean(error * x) is dw."
+  },
+  {
+   "q": "Why work out both dw and db before changing w and b?",
+   "options": [
+    "It is faster",
+    "Both gradients belong to the same point (the old w and b); changing w first gives a wrong db",
+    "numpy needs it",
+    "It does not matter"
+   ],
+   "answer": 1,
+   "explain": "The gradient is the slope at the point where you stand. If w changes first, db is worked out at a different point and the step is not true gradient descent."
+  }
+ ]
+}

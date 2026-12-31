@@ -1,0 +1,571 @@
+{
+ "id": "dl-4-1",
+ "course": "dl",
+ "chapter": 4,
+ "n": 1,
+ "title": "Gradient descent recap",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student recalls gradient descent in numpy for a neuron on flat prices: the MSE loss, its gradients, the step w -= lr * dw, the learning rate and the loss curve.",
+ "words": [
+  {
+   "te": "నష్టం",
+   "en": "loss",
+   "meaning": "One number that says how wrong the model is on the data, like the mean squared error; training makes it small."
+  },
+  {
+   "te": "ప్రవణత",
+   "en": "gradient",
+   "meaning": "The slope of the loss for each weight: its sign says which way the loss goes up, its size how steeply."
+  },
+  {
+   "te": "నేర్చుకునే వేగం",
+   "en": "learning rate",
+   "meaning": "The small number lr that sets how big each step is: w -= lr * dw."
+  },
+  {
+   "te": "ప్రవణత అవరోహణ",
+   "en": "gradient descent",
+   "meaning": "Repeat: work out the gradient, step every weight a little against it, until the loss stops falling."
+  },
+  {
+   "te": "నష్టం వక్రరేఖ",
+   "en": "loss curve",
+   "meaning": "The loss after every step or epoch, drawn or printed in order: it should fall and then flatten."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The loss is a valley",
+   "text": "ఒక network నేర్చుకోవడం అంటే తన బరువులను (weights) కొంచెం కొంచెం మార్చి తప్పును తగ్గించుకోవడం. ఆ తప్పును కొలిచే సంఖ్యే నష్టం (loss): 3.3 లోని MSE. ఇక్కడ ఒక్క neuron, price = w * x, x అంటే వెయ్యి చదరపు అడుగుల్లో area. కోడ్ లో x, y ఐదు flats. for loop ప్రతి w కి np.mean((w * x - y) ** 2) లెక్కిస్తుంది. w = 20 వద్ద loss 3073.2, w = 60 వద్ద 13.7, w = 80 వద్ద మళ్ళీ 653.2. అంటే loss ఒక లోయ (valley): దాని అడుగు w = 60 దగ్గర ఉంది. ప్రతి w ను ప్రయత్నించకుండా ఆ అడుగును చేరే పద్ధతే gradient descent.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+    "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+    "for w in [20, 40, 60, 80]:",
+    "    loss = np.mean((w * x - y) ** 2)",
+    "    print(\"w\", w, \"loss\", round(float(loss), 1))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "w 20 loss 3073.2",
+    "w 40 loss 820.3",
+    "w 60 loss 13.7",
+    "w 80 loss 653.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+        "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+        "for w in [20, 40, 60, 80]:",
+        "    loss = np.mean((w * x - y) ** 2)",
+        "    print(\"w\", w, \"loss\", round(float(loss), 1))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w 20 loss 3073.2",
+        "w 40 loss 820.3",
+        "w 60 loss 13.7",
+        "w 80 loss 653.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The gradient says which way is downhill",
+   "text": "మనం ఉన్న చోట లోయ ఎటు వాలుతుందో చెప్పేది ప్రవణత (gradient): 1.3 లోని slope. MSE కి రెండు slopes: dw = 2 * mean(error * x), db = 2 * mean(error), ఇక్కడ error = w * x + b - y. కోడ్ లో ప్రతి w కి error, dw, db లెక్కిస్తాం (b = 0). w = 20 వద్ద dw = -148.80: మైనస్ అంటే w పెంచితే loss తగ్గుతుంది. w = 80 వద్ద dw = 68.13: ప్లస్ అంటే w తగ్గించాలి. కాబట్టి ఎప్పుడూ gradient కి వ్యతిరేక దిశలో నడవాలి. అడుగు దగ్గర (w = 60) dw చిన్నది, -4.18 మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+    "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+    "b = 0.0",
+    "for w in [20, 60, 80]:",
+    "    error = w * x + b - y",
+    "    dw = 2 * np.mean(error * x)",
+    "    db = 2 * np.mean(error)",
+    "    print(\"w\", w, \"dw\", f\"{dw:.2f}\", \"db\", f\"{db:.2f}\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "w 20 dw -148.80 db -103.52",
+    "w 60 dw -4.18 db -1.28",
+    "w 80 dw 68.13 db 49.84"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+        "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+        "b = 0.0",
+        "for w in [20, 60, 80]:",
+        "    error = w * x + b - y",
+        "    dw = 2 * np.mean(error * x)",
+        "    db = 2 * np.mean(error)",
+        "    print(\"w\", w, \"dw\", f\"{dw:.2f}\", \"db\", f\"{db:.2f}\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "w 20 dw -148.80 db -103.52",
+        "w 60 dw -4.18 db -1.28",
+        "w 80 dw 68.13 db 49.84"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "One step: w -= lr * dw",
+   "text": "ఒక అడుగు (update) ఇలా: w -= lr * dw, b -= lr * db. lr అంటే నేర్చుకునే వేగం (learning rate): అడుగు ఎంత పెద్దదో అది చెబుతుంది, ఇక్కడ 0.1. ముందు రెండు gradients పాత w, b తోనే లెక్కించాలి, తర్వాతే రెండింటినీ మార్చాలి. w = 0, b = 0 నుంచి మొదలుపెడితే loss 6772.22. ఒకే ఒక అడుగు తర్వాత w = 22.11, b = 15.46 అయ్యి loss 1488.89 కి పడిపోతుంది. అదే gradient descent లోని ఒక అడుగు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+    "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+    "w, b, lr = 0.0, 0.0, 0.1",
+    "error = w * x + b - y",
+    "print(\"loss before\", round(float(np.mean(error ** 2)), 2))",
+    "dw = 2 * np.mean(error * x)",
+    "db = 2 * np.mean(error)",
+    "w -= lr * dw",
+    "b -= lr * db",
+    "print(\"w\", round(w, 2), \"b\", round(b, 2))",
+    "print(\"loss after\", round(float(np.mean((w * x + b - y) ** 2)), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "loss before 6772.22",
+    "w 22.11 b 15.46",
+    "loss after 1488.89"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+        "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+        "w, b, lr = 0.0, 0.0, 0.1",
+        "error = w * x + b - y",
+        "print(\"loss before\", round(float(np.mean(error ** 2)), 2))",
+        "dw = 2 * np.mean(error * x)",
+        "db = 2 * np.mean(error)",
+        "w -= lr * dw",
+        "b -= lr * db",
+        "print(\"w\", round(w, 2), \"b\", round(b, 2))",
+        "print(\"loss after\", round(float(np.mean((w * x + b - y) ** 2)), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "loss before 6772.22",
+        "w 22.11 b 15.46",
+        "loss after 1488.89"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Many steps: the loss curve",
+   "text": "అదే అడుగును for loop లో మళ్ళీ మళ్ళీ వేస్తాం. ప్రతి అడుగు తర్వాత loss ను losses list లో దాచుకుంటాం: అదే నష్టం వక్రరేఖ (loss curve). మొదట loss వేగంగా పడుతుంది (6772.22 నుంచి 10 అడుగుల్లో 111.62), తర్వాత నెమ్మదిగా (200 అడుగుల తర్వాత 4.81). w 65.18 వైపు, b -5.79 వైపు కదులుతాయి. loss ఇంకా తగ్గుతుంటే ఇంకా అడుగులు వేయవచ్చు. ఒక flats app ధరలు ఊహించే model ఇలానే నేర్చుకుంటుంది, పెద్ద network ల్లో లక్షల బరువులతో.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+    "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+    "w, b, lr = 0.0, 0.0, 0.1",
+    "losses = []",
+    "for step in range(201):",
+    "    error = w * x + b - y",
+    "    losses.append(np.mean(error ** 2))",
+    "    dw, db = 2 * np.mean(error * x), 2 * np.mean(error)",
+    "    w, b = w - lr * dw, b - lr * db",
+    "for step in [0, 10, 50, 200]:",
+    "    print(\"step\", step, \"loss\", round(float(losses[step]), 2))",
+    "print(\"w\", round(w, 2), \"b\", round(b, 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "step 0 loss 6772.22",
+    "step 10 loss 111.62",
+    "step 50 loss 42.65",
+    "step 200 loss 4.81",
+    "w 65.18 b -5.79"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+        "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+        "w, b, lr = 0.0, 0.0, 0.1",
+        "losses = []",
+        "for step in range(201):",
+        "    error = w * x + b - y",
+        "    losses.append(np.mean(error ** 2))",
+        "    dw, db = 2 * np.mean(error * x), 2 * np.mean(error)",
+        "    w, b = w - lr * dw, b - lr * db",
+        "for step in [0, 10, 50, 200]:",
+        "    print(\"step\", step, \"loss\", round(float(losses[step]), 2))",
+        "print(\"w\", round(w, 2), \"b\", round(b, 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step 0 loss 6772.22",
+        "step 10 loss 111.62",
+        "step 50 loss 42.65",
+        "step 200 loss 4.81",
+        "w 65.18 b -5.79"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What if the step is too big?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అదే ఐదు flats, అదే కోడ్, కానీ learning rate 0.1 బదులు 0.5. పది అడుగులు వేస్తే loss ఏమవుతుంది? సమాధానం చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+    "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+    "w, b, lr = 0.0, 0.0, 0.5",
+    "for step in range(11):",
+    "    error = w * x + b - y",
+    "    if step % 5 == 0:",
+    "        print(\"step\", step, \"loss\", round(float(np.mean(error ** 2))))",
+    "    w, b = w - lr * 2 * np.mean(error * x), b - lr * 2 * np.mean(error)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "step 0 loss 6772",
+    "step 5 loss 1727270",
+    "step 10 loss 450008563"
+   ],
+   "guess": {
+    "question": "With learning rate 0.5 instead of 0.1, what happens to the loss in 10 steps?",
+    "options": [
+     "It falls faster than with 0.1",
+     "It grows bigger and bigger",
+     "It stays the same",
+     "It falls to exactly 0"
+    ],
+    "answer": 1,
+    "explain": "Each step jumps right over the bottom of the valley and lands higher on the other side, so the loss grows every step (about 6772 at step 0, 1727270 at step 5 and 450008563 at step 10). A learning rate that is too big makes gradient descent blow up."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+        "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+        "w, b, lr = 0.0, 0.0, 0.5",
+        "for step in range(11):",
+        "    error = w * x + b - y",
+        "    if step % 5 == 0:",
+        "        print(\"step\", step, \"loss\", round(float(np.mean(error ** 2))))",
+        "    w, b = w - lr * 2 * np.mean(error * x), b - lr * 2 * np.mean(error)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+        "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+        "w, b, lr = 0.0, 0.0, 0.5",
+        "for step in range(11):",
+        "    error = w * x + b - y",
+        "    if step % 5 == 0:",
+        "        print(\"step\", step, \"loss\", round(float(np.mean(error ** 2))))",
+        "    w, b = w - lr * 2 * np.mean(error * x), b - lr * 2 * np.mean(error)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step 0 loss 6772",
+        "step 5 loss 1727270",
+        "step 10 loss 450008563"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the wrong sign",
+   "text": "చాలామంది చేసే తప్పు: w -= lr * dw బదులు w += lr * dw రాయడం. అప్పుడు మనం gradient దిశలోనే, అంటే ఎత్తుకు, నడుస్తాం. కోడ్ లో step అనే function రెండు గుర్తులతో 5 అడుగులు వేస్తుంది. సరైన మైనస్ తో loss 6772.22 నుంచి 128.63 కి తగ్గుతుంది. తప్పు ప్లస్ తో 526794.96 కి పెరుగుతుంది, error message కూడా రాదు. సరిచేయడం: ఎప్పుడూ మైనస్, gradient కి వ్యతిరేకంగా. loss curve పెరుగుతుంటే ముందు ఈ గుర్తునే చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+    "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+    "",
+    "def train(sign, steps=5, lr=0.1):",
+    "    w = b = 0.0",
+    "    for _ in range(steps):",
+    "        error = w * x + b - y",
+    "        w = w + sign * lr * 2 * np.mean(error * x)",
+    "        b = b + sign * lr * 2 * np.mean(error)",
+    "    return round(float(np.mean((w * x + b - y) ** 2)), 2)",
+    "",
+    "print(\"minus (right):\", train(-1))",
+    "print(\"plus (wrong):\", train(+1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "minus (right): 128.63",
+    "plus (wrong): 526794.96"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+        "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+        "",
+        "def train(sign, steps=5, lr=0.1):",
+        "    w = b = 0.0",
+        "    for _ in range(steps):",
+        "        error = w * x + b - y",
+        "        w = w + sign * lr * 2 * np.mean(error * x)",
+        "        b = b + sign * lr * 2 * np.mean(error)",
+        "    return round(float(np.mean((w * x + b - y) ** 2)), 2)",
+        "",
+        "print(\"minus (right):\", train(-1))",
+        "print(\"plus (wrong):\", train(+1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "minus (right): 128.63",
+        "plus (wrong): 526794.96"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Gradient descent: w -= lr * dw, again and again",
+   "text": "ఇదే ప్రవణత అవరోహణ (gradient descent): loss, gradient, w -= lr * dw, మళ్ళీ మళ్ళీ. ML course లో నేర్చుకున్నదే; Deep learning లో తేడా ఒక్కటే, బరువులు లక్షల్లో ఉంటాయి, వాటి gradients ను backpropagation (4.2) లెక్కిస్తుంది. కోడ్ లో gd అనే function పూర్తి loop. PyTorch లో loss.backward() gradients ఇస్తుంది (Chapter 5): ఆ lines comments గా ఉన్నాయి, ఎందుకంటే PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి. అక్కడ w.grad = -221.11, మన numpy dw తో సమానం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def gd(x, y, lr, steps):",
+    "    w = b = 0.0",
+    "    for _ in range(steps):",
+    "        error = w * x + b - y",
+    "        w, b = w - lr * 2 * np.mean(error * x), b - lr * 2 * np.mean(error)",
+    "    return w, b",
+    "",
+    "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+    "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+    "print(\"dw at w = 0:\", round(2 * float(np.mean((0 * x - y) * x)), 2))",
+    "w, b = gd(x, y, 0.1, 200)",
+    "print(\"after 200 steps: w\", round(w, 2), \"b\", round(b, 2))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# x = torch.tensor([0.66, 1.53, 1.09, 1.90, 1.21])",
+    "# y = torch.tensor([36.2, 97.5, 62.1, 117.6, 73.2])",
+    "# w = torch.tensor(0.0, requires_grad=True)",
+    "# b = torch.tensor(0.0, requires_grad=True)",
+    "# loss = ((w * x + b - y) ** 2).mean()",
+    "# loss.backward()                       # PyTorch works out dw and db",
+    "# print(round(w.grad.item(), 2))         # -221.11",
+    "# print(round(b.grad.item(), 2))         # -154.64",
+    "# with torch.no_grad():",
+    "#     w -= 0.1 * w.grad                    # the same step: w -= lr * dw",
+    "# print(round(w.item(), 2))              # 22.11"
+   ],
+   "newLine": 6,
+   "answer": [
+    "dw at w = 0: -221.11",
+    "after 200 steps: w 65.15 b -5.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def gd(x, y, lr, steps):",
+        "    w = b = 0.0",
+        "    for _ in range(steps):",
+        "        error = w * x + b - y",
+        "        w, b = w - lr * 2 * np.mean(error * x), b - lr * 2 * np.mean(error)",
+        "    return w, b",
+        "",
+        "x = np.array([0.66, 1.53, 1.09, 1.90, 1.21])    # area in 1000 sq ft",
+        "y = np.array([36.2, 97.5, 62.1, 117.6, 73.2])   # price in lakh",
+        "print(\"dw at w = 0:\", round(2 * float(np.mean((0 * x - y) * x)), 2))",
+        "w, b = gd(x, y, 0.1, 200)",
+        "print(\"after 200 steps: w\", round(w, 2), \"b\", round(b, 2))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# x = torch.tensor([0.66, 1.53, 1.09, 1.90, 1.21])",
+        "# y = torch.tensor([36.2, 97.5, 62.1, 117.6, 73.2])",
+        "# w = torch.tensor(0.0, requires_grad=True)",
+        "# b = torch.tensor(0.0, requires_grad=True)",
+        "# loss = ((w * x + b - y) ** 2).mean()",
+        "# loss.backward()                       # PyTorch works out dw and db",
+        "# print(round(w.grad.item(), 2))         # -221.11",
+        "# print(round(b.grad.item(), 2))         # -154.64",
+        "# with torch.no_grad():",
+        "#     w -= 0.1 * w.grad                    # the same step: w -= lr * dw",
+        "# print(round(w.item(), 2))              # 22.11"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dw at w = 0: -221.11",
+        "after 200 steps: w 65.15 b -5.75"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Learning means changing the weights a little at a time so the loss gets smaller.",
+  "The gradient is the slope of the loss for each weight; for MSE dw = 2 * mean(error * x) and db = 2 * mean(error).",
+  "One step: w -= lr * dw and b -= lr * db, with both gradients worked out from the old w and b first.",
+  "The learning rate sets the step size: too small is slow, too big jumps over the valley and the loss grows.",
+  "A loss curve that falls and flattens means training works; a rising curve means a wrong sign or a too big learning rate."
+ ],
+ "recap": [
+  "Gradient descent: loss, gradient, step against the gradient, again and again.",
+  "Check the loss curve: it must fall. If it rises, check the minus sign and make the learning rate smaller.",
+  "Deep learning uses the same step for millions of weights; backpropagation (4.2) finds their gradients, and PyTorch's loss.backward() does it for you (try it in Google Colab)."
+ ]
+}

@@ -1,0 +1,527 @@
+{
+ "id": "dl-3-2",
+ "course": "dl",
+ "chapter": 3,
+ "n": 2,
+ "title": "Forward pass",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student runs a network layer after layer in numpy (hidden layer with ReLU, output layer), tracks the shapes, solves XOR with hand weights and sees why activations are needed.",
+ "words": [
+  {
+   "te": "ముందుకు లెక్కించడం",
+   "en": "forward pass",
+   "meaning": "Sending the input through every layer in order, each layer's output being the next layer's input, to get the network's output."
+  },
+  {
+   "te": "దాచిన పొర",
+   "en": "hidden layer",
+   "meaning": "A layer between the input and the output; we never see its values directly, it makes new features for the next layer."
+  },
+  {
+   "te": "చివరి పొర",
+   "en": "output layer",
+   "meaning": "The last layer: its outputs are the network's answer (a price, or one score per class). It usually has no ReLU."
+  },
+  {
+   "te": "కొత్త లక్షణాలు",
+   "en": "learned features",
+   "meaning": "The hidden layer's numbers: new measurements made from the inputs, like 'both inputs are on' in XOR."
+  },
+  {
+   "te": "పొరల కలయిక",
+   "en": "stacking layers",
+   "meaning": "Putting layers one after another. Without an activation in between, two layers are no better than one."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Layer after layer",
+   "text": "ముందుకు లెక్కించడం (forward pass) అంటే input ని మొదటి పొర నుంచి చివరి పొర వరకు ఒక్కో పొరగా పంపడం. మొదటి పొర output ఏ మనకు నేరుగా కనిపించదు, అందుకే దాన్ని దాచిన పొర (hidden layer) అంటారు. ఇక్కడ x = [1.0, 2.0] కి: z1 = x @ W1 + b1 (3 సంఖ్యలు), h = ReLU(z1) తో రుణ సంఖ్యలు 0 అవుతాయి (2.3), తర్వాత out = h @ W2 + b2. ఒక పొర output తర్వాతి పొరకు input. లైన్ వారీగా: z1 లో -1.0 ఉంది, h లో అది 0.0 అయింది, చివరి output ఒకే సంఖ్య.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([1.0, 2.0])",
+    "W1 = np.array([[1.0, -1.0, 2.0],      # layer 1: 2 inputs, 3 neurons",
+    "               [0.5, 0.0, -1.0]])",
+    "b1 = np.array([0.0, 0.0, 1.0])",
+    "W2 = np.array([[2.0], [1.0], [-1.0]])  # layer 2: 3 inputs, 1 neuron",
+    "b2 = np.array([0.5])",
+    "",
+    "z1 = x @ W1 + b1",
+    "h = np.maximum(0, z1)                  # ReLU",
+    "out = h @ W2 + b2",
+    "print(\"z1:\", z1)",
+    "print(\"h: \", h)",
+    "print(\"out:\", out)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "z1: [ 2. -1.  1.]",
+    "h:  [2. 0. 1.]",
+    "out: [3.5]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([1.0, 2.0])",
+        "W1 = np.array([[1.0, -1.0, 2.0],      # layer 1: 2 inputs, 3 neurons",
+        "               [0.5, 0.0, -1.0]])",
+        "b1 = np.array([0.0, 0.0, 1.0])",
+        "W2 = np.array([[2.0], [1.0], [-1.0]])  # layer 2: 3 inputs, 1 neuron",
+        "b2 = np.array([0.5])",
+        "",
+        "z1 = x @ W1 + b1",
+        "h = np.maximum(0, z1)                  # ReLU",
+        "out = h @ W2 + b2",
+        "print(\"z1:\", z1)",
+        "print(\"h: \", h)",
+        "print(\"out:\", out)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "z1: [ 2. -1.  1.]",
+        "h:  [2. 0. 1.]",
+        "out: [3.5]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Shapes through the network",
+   "text": "ప్రతి పొర తర్వాత ఆకారం (shape) మారుతుంది, వరుసల సంఖ్య మాత్రం మారదు. చిన్న network: 4 flats, 2 inputs, 3 hidden neurons, 1 output: (4, 2) నుంచి (4, 3), తర్వాత (4, 1). అంకెల (digits) network: 5 బొమ్మలు, 64 pixels, 32 hidden, 10 outputs (ఒక్కో అంకెకు ఒకటి): (5, 64), (5, 32), (5, 10). Code లో ఒక loop ప్రతి పొర W, b ను తీసుకుని ఆకారం print చేస్తుంది. ఇక్కడ numbers అన్నీ సున్నాలే, మనం shapes మాత్రమే చూస్తున్నాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def show_shapes(n, sizes):",
+    "    A = np.zeros((n, sizes[0]))",
+    "    print(\"input\", A.shape)",
+    "    for j in range(len(sizes) - 1):",
+    "        W = np.zeros((sizes[j], sizes[j + 1]))",
+    "        b = np.zeros(sizes[j + 1])",
+    "        A = np.maximum(0, A @ W + b)",
+    "        print(\"after layer\", j + 1, A.shape)",
+    "",
+    "show_shapes(4, [2, 3, 1])     # flats",
+    "show_shapes(5, [64, 32, 10])  # digits"
+   ],
+   "newLine": 8,
+   "answer": [
+    "input (4, 2)",
+    "after layer 1 (4, 3)",
+    "after layer 2 (4, 1)",
+    "input (5, 64)",
+    "after layer 1 (5, 32)",
+    "after layer 2 (5, 10)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def show_shapes(n, sizes):",
+        "    A = np.zeros((n, sizes[0]))",
+        "    print(\"input\", A.shape)",
+        "    for j in range(len(sizes) - 1):",
+        "        W = np.zeros((sizes[j], sizes[j + 1]))",
+        "        b = np.zeros(sizes[j + 1])",
+        "        A = np.maximum(0, A @ W + b)",
+        "        print(\"after layer\", j + 1, A.shape)",
+        "",
+        "show_shapes(4, [2, 3, 1])     # flats",
+        "show_shapes(5, [64, 32, 10])  # digits"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "input (4, 2)",
+        "after layer 1 (4, 3)",
+        "after layer 2 (4, 1)",
+        "input (5, 64)",
+        "after layer 1 (5, 32)",
+        "after layer 2 (5, 10)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "XOR solved with a hidden layer",
+   "text": "2.4 లో ఒక్క perceptron XOR నేర్చుకోలేకపోయింది: ఒకే సరళ రేఖ (straight line) చాలదు. రెండు hidden neurons తో చేతితో పెట్టిన weights తో అది సాధ్యం. మొదటి neuron x1 + x2 లెక్కిస్తుంది, రెండవది x1 + x2 - 1, ReLU తర్వాత అది రెండూ 1 అయినప్పుడే 1 అవుతుంది. Output = h1 - 2 x h2. కాబట్టి [1, 1] కి 2 - 2 = 0, [0, 1] కి 1 - 0 = 1. నాలుగు inputs కీ సరిగ్గా XOR: 0, 1, 1, 0. Hidden layer కొత్త లక్షణాలను (features) తయారు చేసింది, వాటి మీద ఒక రేఖ చాలు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "W1 = np.array([[1, 1],",
+    "               [1, 1]])",
+    "b1 = np.array([0, -1])",
+    "W2 = np.array([[1], [-2]])",
+    "b2 = np.array([0])",
+    "",
+    "H = np.maximum(0, X @ W1 + b1)   # hidden layer, (4, 2)",
+    "out = H @ W2 + b2                # (4, 1)",
+    "for x, h, o in zip(X, H, out):",
+    "    print(\"x\", x, \"hidden\", h, \"out\", o[0])"
+   ],
+   "newLine": 9,
+   "answer": [
+    "x [0 0] hidden [0 0] out 0",
+    "x [0 1] hidden [1 0] out 1",
+    "x [1 0] hidden [1 0] out 1",
+    "x [1 1] hidden [2 1] out 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "W1 = np.array([[1, 1],",
+        "               [1, 1]])",
+        "b1 = np.array([0, -1])",
+        "W2 = np.array([[1], [-2]])",
+        "b2 = np.array([0])",
+        "",
+        "H = np.maximum(0, X @ W1 + b1)   # hidden layer, (4, 2)",
+        "out = H @ W2 + b2                # (4, 1)",
+        "for x, h, o in zip(X, H, out):",
+        "    print(\"x\", x, \"hidden\", h, \"out\", o[0])"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "x [0 0] hidden [0 0] out 0",
+        "x [0 1] hidden [1 0] out 1",
+        "x [1 0] hidden [1 0] out 1",
+        "x [1 1] hidden [2 1] out 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which class wins?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక రైతు ఫోన్ నుంచి వచ్చిన ఆకు (leaf) కొలతలు: పసుపు భాగం (yellow share) 0.3, మచ్చలు 6, మచ్చ పరిమాణం 7 mm. ఒక చిన్న network (weights ఉదాహరణకు చేతితో పెట్టినవి) మూడు outputs ఇస్తుంది: healthy, leaf_spot, blight. Code చదివి ఏ output పెద్దదో ఊహించండి. ఇది నేర్చుకోవడానికి మాత్రమే: నిజమైన నిర్ధారణకు రైతు స్థానిక వ్యవసాయ కార్యాలయానికి వెళ్ళాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.3, 0.6, 0.7])      # yellow share, spots / 10, spot size (mm) / 10",
+    "W1 = np.array([[0.0, 0.0],",
+    "               [1.0, 0.0],",
+    "               [0.0, 1.0]])",
+    "b1 = np.array([-0.2, -0.4])        # hidden: many spots, big spots",
+    "W2 = np.array([[-2.0, 2.0, 0.0],",
+    "               [-2.0, -4.0, 4.0]])",
+    "b2 = np.array([0.5, 0.0, 0.0])",
+    "h = np.maximum(0, x @ W1 + b1)",
+    "out = h @ W2 + b2",
+    "for name, v in zip([\"healthy\", \"leaf_spot\", \"blight\"], out):",
+    "    print(name, round(float(v), 2))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "healthy -0.9",
+    "leaf_spot -0.4",
+    "blight 1.2"
+   ],
+   "guess": {
+    "question": "Which of the three outputs is the biggest for this leaf?",
+    "options": [
+     "healthy",
+     "leaf_spot",
+     "blight",
+     "All three are equal"
+    ],
+    "answer": 2,
+    "explain": "The hidden values are 0.6 - 0.2 = 0.4 (many spots) and 0.7 - 0.4 = 0.3 (big spots). Then healthy = 0.5 - 0.8 - 0.6 = -0.9, leaf_spot = 0.8 - 1.2 = -0.4 and blight = 4 x 0.3 = 1.2."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.3, 0.6, 0.7])      # yellow share, spots / 10, spot size (mm) / 10",
+        "W1 = np.array([[0.0, 0.0],",
+        "               [1.0, 0.0],",
+        "               [0.0, 1.0]])",
+        "b1 = np.array([-0.2, -0.4])        # hidden: many spots, big spots",
+        "W2 = np.array([[-2.0, 2.0, 0.0],",
+        "               [-2.0, -4.0, 4.0]])",
+        "b2 = np.array([0.5, 0.0, 0.0])",
+        "h = np.maximum(0, x @ W1 + b1)",
+        "out = h @ W2 + b2",
+        "for name, v in zip([\"healthy\", \"leaf_spot\", \"blight\"], out):",
+        "    print(name, round(float(v), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.3, 0.6, 0.7])      # yellow share, spots / 10, spot size (mm) / 10",
+        "W1 = np.array([[0.0, 0.0],",
+        "               [1.0, 0.0],",
+        "               [0.0, 1.0]])",
+        "b1 = np.array([-0.2, -0.4])        # hidden: many spots, big spots",
+        "W2 = np.array([[-2.0, 2.0, 0.0],",
+        "               [-2.0, -4.0, 4.0]])",
+        "b2 = np.array([0.5, 0.0, 0.0])",
+        "h = np.maximum(0, x @ W1 + b1)",
+        "out = h @ W2 + b2",
+        "for name, v in zip([\"healthy\", \"leaf_spot\", \"blight\"], out):",
+        "    print(name, round(float(v), 2))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "healthy -0.9",
+        "leaf_spot -0.4",
+        "blight 1.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no activation between layers",
+   "text": "చాలామంది చేసే తప్పు: పొరల మధ్య ReLU మర్చిపోవడం. అప్పుడు రెండు పొరలు కలిసి ఒకే పొర అవుతాయి: (x @ W1 + b1) @ W2 + b2 = x @ (W1 @ W2) + (b1 @ W2 + b2). అంటే మళ్ళీ ఒక సరళ రేఖ, XOR రాదు: ఇక్కడ outputs 2, 1, 1, 0 వచ్చాయి, 0, 1, 1, 0 కాదు. Code చివరి line ఆ ఒక్క పొర W1 @ W2, b1 @ W2 + b2 కూడా అవే outputs ఇస్తుందని చూపిస్తుంది. సరిచేయడం: ప్రతి hidden layer తర్వాత activation (ReLU) పెట్టండి; చివరి output పొరకు మాత్రం అవసరం లేదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "W1, b1 = np.array([[1, 1], [1, 1]]), np.array([0, -1])",
+    "W2, b2 = np.array([[1], [-2]]), np.array([0])",
+    "",
+    "no_relu = (X @ W1 + b1) @ W2 + b2",
+    "with_relu = np.maximum(0, X @ W1 + b1) @ W2 + b2",
+    "one_layer = X @ (W1 @ W2) + (b1 @ W2 + b2)",
+    "print(\"without ReLU:\", no_relu.ravel())",
+    "print(\"with ReLU:   \", with_relu.ravel())",
+    "print(\"one layer:   \", one_layer.ravel())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "without ReLU: [2 1 1 0]",
+    "with ReLU:    [0 1 1 0]",
+    "one layer:    [2 1 1 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "W1, b1 = np.array([[1, 1], [1, 1]]), np.array([0, -1])",
+        "W2, b2 = np.array([[1], [-2]]), np.array([0])",
+        "",
+        "no_relu = (X @ W1 + b1) @ W2 + b2",
+        "with_relu = np.maximum(0, X @ W1 + b1) @ W2 + b2",
+        "one_layer = X @ (W1 @ W2) + (b1 @ W2 + b2)",
+        "print(\"without ReLU:\", no_relu.ravel())",
+        "print(\"with ReLU:   \", with_relu.ravel())",
+        "print(\"one layer:   \", one_layer.ravel())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "without ReLU: [2 1 1 0]",
+        "with ReLU:    [0 1 1 0]",
+        "one layer:    [2 1 1 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The forward pass",
+   "text": "ఇదే ముందుకు లెక్కించడం (forward pass): ప్రతి పొరలో A = activation(A @ W + b), చివరి పొరకు activation లేదు. ఒక function forward(X, layers) ఒక loop తో ఏ network నైనా లెక్కిస్తుంది; ఇక్కడ XOR network మళ్ళీ 0, 1, 1, 0 ఇస్తుంది. PyTorch లో ఇదే nn.Sequential: Linear, ReLU, Linear. దాని weights (out, in) ఆకారంలో ఉంటాయి కాబట్టి మన W1.T ను copy చేస్తాం. PyTorch ఈ browser లో run కాదు: ఆ lines Google Colab లో try చేయండి. Training (Chapter 4) ఈ weights ను మనం పెట్టకుండా data నుంచి నేర్చుకుంటుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def forward(X, layers):",
+    "    A = X",
+    "    for k, (W, b) in enumerate(layers):",
+    "        A = A @ W + b",
+    "        if k < len(layers) - 1:      # hidden layers only",
+    "            A = np.maximum(0, A)",
+    "    return A",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "xor = [(np.array([[1, 1], [1, 1]]), np.array([0, -1])),",
+    "       (np.array([[1], [-2]]), np.array([0]))]",
+    "print(\"XOR:\", forward(X, xor).ravel())",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# net = torch.nn.Sequential(torch.nn.Linear(2, 2), torch.nn.ReLU(), torch.nn.Linear(2, 1))",
+    "# with torch.no_grad():",
+    "#     net[0].weight.copy_(torch.tensor([[1., 1.], [1., 1.]]))   # (out, in) = W1.T",
+    "#     net[0].bias.copy_(torch.tensor([0., -1.]))",
+    "#     net[2].weight.copy_(torch.tensor([[1., -2.]]))            # W2.T",
+    "#     net[2].bias.zero_()",
+    "# X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])",
+    "# print(net(X).detach().ravel())   # tensor([0., 1., 1., 0.])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "XOR: [0 1 1 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def forward(X, layers):",
+        "    A = X",
+        "    for k, (W, b) in enumerate(layers):",
+        "        A = A @ W + b",
+        "        if k < len(layers) - 1:      # hidden layers only",
+        "            A = np.maximum(0, A)",
+        "    return A",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "xor = [(np.array([[1, 1], [1, 1]]), np.array([0, -1])),",
+        "       (np.array([[1], [-2]]), np.array([0]))]",
+        "print(\"XOR:\", forward(X, xor).ravel())",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# net = torch.nn.Sequential(torch.nn.Linear(2, 2), torch.nn.ReLU(), torch.nn.Linear(2, 1))",
+        "# with torch.no_grad():",
+        "#     net[0].weight.copy_(torch.tensor([[1., 1.], [1., 1.]]))   # (out, in) = W1.T",
+        "#     net[0].bias.copy_(torch.tensor([0., -1.]))",
+        "#     net[2].weight.copy_(torch.tensor([[1., -2.]]))            # W2.T",
+        "#     net[2].bias.zero_()",
+        "# X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])",
+        "# print(net(X).detach().ravel())   # tensor([0., 1., 1., 0.])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "XOR: [0 1 1 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Forward pass: A = ReLU(A @ W + b) for every hidden layer, then out = A @ W + b for the last layer.",
+  "Each layer's output is the next layer's input; the number of rows never changes: (n, 2), (n, 3), (n, 1).",
+  "A hidden layer makes new features; with them XOR becomes easy: hand weights W1 = [[1, 1], [1, 1]], b1 = [0, -1], W2 = [1, -2] give 0, 1, 1, 0.",
+  "Without an activation between layers, two layers collapse into one: x @ (W1 @ W2) + (b1 @ W2 + b2).",
+  "In PyTorch a forward pass is net(X) for nn.Sequential(Linear, ReLU, Linear); its weights are stored as (out, in)."
+ ],
+ "recap": [
+  "A forward pass is a loop: multiply by W, add b, apply ReLU, and repeat; no ReLU on the last layer.",
+  "Track the shapes layer by layer, and never forget the activation between layers, or depth is lost.",
+  "PyTorch does the same with nn.Sequential and net(X); try it in Google Colab."
+ ]
+}

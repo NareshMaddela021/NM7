@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-3-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Hidden layer: multiply by the first weight matrix, add its bias, then ReLU (np.maximum with 0) on every number.",
+   "Output layer: out = H @ W2 + b2 (no ReLU on the last layer for scores or prices).",
+   "Shapes: (n, in), then (n, hidden), then (n, out). Rows stay the same.",
+   "Two layers with no activation between them collapse into one layer: the two weight matrices multiply into one, so the hidden layer adds nothing.",
+   "PyTorch: nn.Sequential(nn.Linear(in, h), nn.ReLU(), nn.Linear(h, out)); call net(X)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nz = np.array([[-1.5, 0.0, 2.0]])\nprint(np.maximum(0, z))   # [[0. 0. 2.]]\n",
+    "note": "ReLU on a whole table at once: negatives become 0."
+   },
+   {
+    "code": "sizes = [64, 32, 10]\nfor a, c in zip(sizes[:-1], sizes[1:]):\n    print(a, \"to\", c)\n",
+    "note": "Walk over neighbouring layer sizes with zip: each pair is one layer's (in, out)."
+   },
+   {
+    "code": "def relu(z):\n    return np.maximum(0, z)\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n",
+    "note": "The two activations used most in this chapter: ReLU for hidden layers, sigmoid for a yes or no probability at the end."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch\n# net = torch.nn.Sequential(torch.nn.Linear(2, 2), torch.nn.ReLU(), torch.nn.Linear(2, 1))\n# out = net(X)   # X: a float tensor of shape (n, 2)\n",
+    "note": "The same forward pass in PyTorch. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "No activation between layers: the network is no better than one layer and cannot learn XOR.",
+    "fix": "Put ReLU after every hidden layer."
+   },
+   {
+    "mistake": "ReLU on the last layer of a price model, so it can never predict below 0 or learn negative scores.",
+    "fix": "Leave the output layer without ReLU (a sigmoid only when you need a probability; softmax for many classes comes in 3.3)."
+   },
+   {
+    "mistake": "Feeding X into the second layer instead of the hidden values.",
+    "fix": "Each layer reads the previous layer's output: H @ W2, not X @ W2."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A network has sizes 64, 32, 10 and gets a batch of 8 pictures. What shape does the hidden layer give?",
+   "options": [
+    "(8, 64)",
+    "(32, 10)",
+    "(8, 32)",
+    "(64, 32)"
+   ],
+   "answer": 2,
+   "explain": "Rows stay 8 (examples); the hidden layer has 32 neurons: (8, 64) @ (64, 32) gives (8, 32)."
+  },
+  {
+   "q": "With W1 = [[1, 1], [1, 1]], b1 = [0, -1], ReLU and W2 = [1, -2], b2 = 0, what is the output for x = [1, 1]?",
+   "options": [
+    "2",
+    "1",
+    "-1",
+    "0"
+   ],
+   "answer": 3,
+   "explain": "Hidden: [1 + 1 + 0, 1 + 1 - 1] = [2, 1]; ReLU keeps both. Output: 2 x 1 + 1 x (-2) = 0, as XOR needs."
+  },
+  {
+   "q": "Why do we put ReLU between layers?",
+   "options": [
+    "Without it, stacked layers are the same as one layer",
+    "It makes the numbers smaller",
+    "PyTorch needs it to run",
+    "It counts the weights"
+   ],
+   "answer": 0,
+   "explain": "Without an activation, (x @ W1 + b1) @ W2 + b2 is x @ (W1 @ W2) + a bias: one straight-line layer again."
+  },
+  {
+   "q": "Two layers without activation have W1 of shape (3, 4) and W2 of shape (4, 2). The single layer that does the same has W of shape:",
+   "options": [
+    "(4, 4)",
+    "(3, 2)",
+    "(3, 4)",
+    "(2, 3)"
+   ],
+   "answer": 1,
+   "explain": "W = W1 @ W2: (3, 4) @ (4, 2) gives (3, 2), from 3 inputs straight to 2 outputs."
+  },
+  {
+   "q": "A flat price network ends with ReLU. What can go wrong?",
+   "options": [
+    "Nothing",
+    "It gives two prices",
+    "It can never output a negative number, and a neuron stuck below 0 gives 0",
+    "The shapes stop matching"
+   ],
+   "answer": 2,
+   "explain": "ReLU cuts everything below 0. The last layer of a regression network usually has no activation."
+  }
+ ]
+}

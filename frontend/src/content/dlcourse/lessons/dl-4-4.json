@@ -1,0 +1,931 @@
+{
+ "lesson": "dl-4-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A tall stack of layers; the gradient arrow coming down from the loss gets thinner layer by layer (vanishing) or thicker and thicker (exploding)."
+  },
+  "example": "Meena stacks ten sigmoid layers for a crop photo model. The top layers learn, the first layers hardly move: the gradient that reaches them is about a millionth of what left the loss.",
+  "name": "Vanishing and exploding gradients",
+  "definition": "In a deep network the gradient is a product of many slopes; below 1 it shrinks to almost 0 (vanishing), above 1 it grows huge (exploding).",
+  "usedIn": "Why deep image models for crop photos use ReLU, why forecasting models for electricity demand clip gradients, and why very deep networks add skip connections."
+ },
+ "questions": [
+  {
+   "id": "dl-4-4-q1",
+   "display": "4.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Layers until the gradient fades or explodes",
+   "prompt": "The input line is s limit: every layer multiplies the gradient by the same factor s (s is not 1), starting from a gradient of 1.\nIf s < 1, count how many layers it takes until the gradient is below limit; if s > 1, until it is above limit. Print layers <count>, then vanishing (s < 1) or exploding (s > 1).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0.25 0.001\n",
+     "out": "layers 5\nvanishing"
+    },
+    {
+     "in": "1.5 1000\n",
+     "out": "layers 18\nexploding"
+    },
+    {
+     "in": "0.9 0.01\n",
+     "out": "layers 44\nvanishing"
+    },
+    {
+     "in": "2 100000\n",
+     "out": "layers 17\nexploding"
+    },
+    {
+     "in": "0.5 0.0001\n",
+     "out": "layers 14\nvanishing"
+    },
+    {
+     "in": "1.1 50\n",
+     "out": "layers 42\nexploding"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With s limit = 0.25 0.001: multiplying 1 by s again and again crosses the limit after 5 layers: vanishing."
+    },
+    {
+     "test": 1,
+     "why": "With s limit = 1.5 1000: multiplying 1 by s again and again crosses the limit after 18 layers: exploding."
+    },
+    {
+     "test": 2,
+     "why": "With s limit = 0.9 0.01: multiplying 1 by s again and again crosses the limit after 44 layers: vanishing."
+    }
+   ],
+   "hints": {
+    "idea": "The gradient after n layers is s ** n. Multiply layer by layer and count.",
+    "approach": "A while loop: keep multiplying by s while the gradient has not yet crossed the limit.",
+    "outline": "g = 1; layers = 0; while not crossed: g *= s; layers += 1; print layers and the word."
+   },
+   "tutorial": {
+    "steps": [
+     "Read s and limit as floats.",
+     "Start with g = 1 and layers = 0.",
+     "While g has not crossed the limit (g >= limit for s < 1, g <= limit for s > 1): g = g * s; layers += 1.",
+     "Print layers and vanishing or exploding."
+    ],
+    "why": "With s = 0.25 (sigmoid's best slope) only 5 layers bring a gradient below 0.001. With s = 1.5 it passes 1000 in 18 layers. Deep networks need factors close to 1. Time O(layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ns, limit = map(float, input().split())\ng, layers = 1.0, 0\nwhile (s < 1 and g >= limit) or (s > 1 and g <= limit):\n    g = g * s\n    layers += 1\nprint(\"layers\", layers)\nprint(\"vanishing\" if s < 1 else \"exploding\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ns, limit = map(float, input().split())\n# multiply 1 by s layer by layer until it goes below the limit (s < 1) or above it (s > 1)\nprint(\"layers\", 0)\nprint(\"vanishing\")\n"
+   },
+   "mistake": {
+    "text": "Stopping one layer early by counting before multiplying.",
+    "why": "Multiply first, then count, and check the limit after each multiplication."
+   }
+  },
+  {
+   "id": "dl-4-4-q2",
+   "display": "4.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Clip each value",
+   "prompt": "The first input line is c; the second a gradient g (numbers separated by spaces).\nClip every value to lie between -c and c (np.clip). Print the clipped values on one line, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\n30 -40 2\n",
+     "out": "5.00 -5.00 2.00"
+    },
+    {
+     "in": "1\n0.5 -3 1.2 -0.7\n",
+     "out": "0.50 -1.00 1.00 -0.70"
+    },
+    {
+     "in": "1\n1.7 0.7 4.5 3.2\n",
+     "out": "1.00 0.70 1.00 1.00"
+    },
+    {
+     "in": "3\n3.1 -1 -5.7 -1.8 -2\n",
+     "out": "3.00 -1.00 -3.00 -1.80 -2.00"
+    },
+    {
+     "in": "3\n-3.6 4.4 1.1 -1.4 3.5 2.7\n",
+     "out": "-3.00 3.00 1.10 -1.40 3.00 2.70"
+    },
+    {
+     "in": "0.5\n-1.9 4.8 -5.5 2.2 1.7 0.1\n",
+     "out": "-0.50 0.50 -0.50 0.50 0.50 0.10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With c = 5 every value is cut into the range -c to c: 5.00 -5.00 2.00."
+    },
+    {
+     "test": 1,
+     "why": "With c = 1 every value is cut into the range -c to c: 0.50 -1.00 1.00 -0.70."
+    },
+    {
+     "test": 2,
+     "why": "With c = 1 every value is cut into the range -c to c: 1.00 0.70 1.00 1.00."
+    }
+   ],
+   "hints": {
+    "idea": "Clipping each value caps every number on its own.",
+    "approach": "np.clip(g, -c, c) does it for the whole array.",
+    "outline": "c; g; print np.clip(g, -c, c) with 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read c and g.",
+     "np.clip(g, -c, c).",
+     "Print with 2 decimals."
+    ],
+    "why": "Value clipping is the simplest guard against exploding gradients. Its weakness: big entries are cut more than small ones, so the direction of the step changes (compare problem 3). Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nc = float(input())\ng = np.array([float(v) for v in input().split()])\nprint(\" \".join(f\"{v:.2f}\" for v in np.clip(g, -c, c)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nc = float(input())\ng = np.array([float(v) for v in input().split()])\n# keep every value between -c and c\nprint(\" \".join(f\"{v:.2f}\" for v in g))\n"
+   },
+   "mistake": {
+    "text": "Clipping only the big positive values with min(g, c).",
+    "why": "Negative values can be too big too: the range is -c to c."
+   }
+  },
+  {
+   "id": "dl-4-4-q3",
+   "display": "4.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Clip by norm",
+   "prompt": "The first input line is c; the second a gradient g.\nWork out the norm np.linalg.norm(g). If it is above c, scale g to g * c / norm; otherwise keep g. Print norm before <norm>, clipped followed by the values of g, and norm after <norm>, all with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\n30 -40\n",
+     "out": "norm before 50.00\nclipped 3.00 -4.00\nnorm after 5.00"
+    },
+    {
+     "in": "10\n3 4\n",
+     "out": "norm before 5.00\nclipped 3.00 4.00\nnorm after 5.00"
+    },
+    {
+     "in": "5\n0.7 2.4 0.6 4.5\n",
+     "out": "norm before 5.18\nclipped 0.68 2.32 0.58 4.34\nnorm after 5.00"
+    },
+    {
+     "in": "5\n5.7 1.6 4.3\n",
+     "out": "norm before 7.32\nclipped 3.89 1.09 2.94\nnorm after 5.00"
+    },
+    {
+     "in": "2\n-5.9 -0.3\n",
+     "out": "norm before 5.91\nclipped -2.00 -0.10\nnorm after 2.00"
+    },
+    {
+     "in": "1\n1.1 -1.9 0.7\n",
+     "out": "norm before 2.30\nclipped 0.48 -0.82 0.30\nnorm after 1.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "c = 5: norm before 50.00; it is above c, so g is scaled by c / norm: clipped 3.00 -4.00, norm after 5.00."
+    },
+    {
+     "test": 1,
+     "why": "c = 10: norm before 5.00; it is not above c, so g stays: clipped 3.00 4.00, norm after 5.00."
+    },
+    {
+     "test": 2,
+     "why": "c = 5: norm before 5.18; it is above c, so g is scaled by c / norm: clipped 0.68 2.32 0.58 4.34, norm after 5.00."
+    }
+   ],
+   "hints": {
+    "idea": "Clipping by norm keeps the direction and shortens the length to c.",
+    "approach": "The norm is the length of the vector (1.2). Multiply by c / norm only when the norm is above c.",
+    "outline": "norm; print it; if norm > c: g = g * c / norm; print g and its new norm."
+   },
+   "tutorial": {
+    "steps": [
+     "Read c and g.",
+     "norm = np.linalg.norm(g); print it.",
+     "If norm > c, g = g * c / norm.",
+     "Print g and np.linalg.norm(g)."
+    ],
+    "why": "This is what PyTorch's clip_grad_norm_ does: the step goes the same way, only shorter. RNNs for electricity demand (Chapter 11) use it on every step. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nc = float(input())\ng = np.array([float(v) for v in input().split()])\nnorm = np.linalg.norm(g)\nprint(f\"norm before {norm:.2f}\")\nif norm > c:\n    g = g * c / norm\nprint(\"clipped\", \" \".join(f\"{v:.2f}\" for v in g))\nprint(f\"norm after {np.linalg.norm(g):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nc = float(input())\ng = np.array([float(v) for v in input().split()])\n# if the norm is above c, scale g so its norm is c\nprint(f\"norm before {0:.2f}\")\nprint(\"clipped\", \" \".join(f\"{v:.2f}\" for v in g))\nprint(f\"norm after {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Always scaling g to length c, even when it is shorter.",
+    "why": "Clipping only shortens. A gradient already below c stays as it is."
+   }
+  },
+  {
+   "id": "dl-4-4-q4",
+   "display": "4.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Sigmoid factors through depth",
+   "prompt": "The first input line has the z of each layer's sigmoid unit (from the first layer to the last); the second line the weight of each layer.\nGoing back through a layer multiplies the gradient by its weight times the sigmoid slope s * (1 - s) at its z. Print factors followed by each layer's factor (4 decimals), then gradient at layer 1 <product of all factors> with exactly 6 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.0001,
+   "tests": [
+    {
+     "in": "0 0 0 0\n1 1 1 1\n",
+     "out": "factors 0.2500 0.2500 0.2500 0.2500\ngradient at layer 1 0.003906"
+    },
+    {
+     "in": "0.5 -1 2 0\n2 1.5 3 0.5\n",
+     "out": "factors 0.4700 0.2949 0.3150 0.1250\ngradient at layer 1 0.005458"
+    },
+    {
+     "in": "1.2 1.1 1.4 1.7\n3.1 1.1 2.1 3.5\n",
+     "out": "factors 0.5515 0.2061 0.3332 0.4571\ngradient at layer 1 0.017314"
+    },
+    {
+     "in": "1 -1 -1.6 2\n1.5 1 3 2.8\n",
+     "out": "factors 0.2949 0.1966 0.4193 0.2940\ngradient at layer 1 0.007147"
+    },
+    {
+     "in": "-1.2 1.2 -1.5 1.2\n0.5 1.7 2.1 1.1\n",
+     "out": "factors 0.0889 0.3024 0.3132 0.1957\ngradient at layer 1 0.001649"
+    },
+    {
+     "in": "-2 0.2 -1.9 -1.4 -1.4\n2.9 2.2 3.1 2.9 3.6\n",
+     "out": "factors 0.3045 0.5445 0.3509 0.4602 0.5713\ngradient at layer 1 0.015293"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each factor is w * s * (1 - s): 0.2500 0.2500 0.2500 0.2500; their product is the gradient at layer 1 0.003906."
+    },
+    {
+     "test": 1,
+     "why": "Each factor is w * s * (1 - s): 0.4700 0.2949 0.3150 0.1250; their product is the gradient at layer 1 0.005458."
+    },
+    {
+     "test": 2,
+     "why": "Each factor is w * s * (1 - s): 0.5515 0.2061 0.3332 0.4571; their product is the gradient at layer 1 0.017314."
+    }
+   ],
+   "hints": {
+    "idea": "Each layer contributes w * s * (1 - s); the chain rule multiplies them all.",
+    "approach": "Work on arrays: s = sigmoid(z) for all layers, factors = w * s * (1 - s), np.prod(factors).",
+    "outline": "z, w; s; factors; print factors; print np.prod(factors)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the z values and the weights.",
+     "s = 1 / (1 + np.exp(-z)).",
+     "factors = w * s * (1 - s).",
+     "Print the factors with 4 decimals and their product with 6."
+    ],
+    "why": "Even with weights of 1 and every z = 0 each factor is 0.25, so four layers give 0.0039. Bigger weights help a little, but a big z makes the slope tiny. Time O(layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\ns = 1 / (1 + np.exp(-z))\nfactors = w * s * (1 - s)\nprint(\"factors\", \" \".join(f\"{f:.4f}\" for f in factors))\nprint(f\"gradient at layer 1 {np.prod(factors):.6f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\n# each layer's factor is its weight times the sigmoid slope at its z\nprint(\"factors\", \" \".join(f\"{f:.4f}\" for f in w))\nprint(f\"gradient at layer 1 {np.prod(w):.6f}\")\n"
+   },
+   "mistake": {
+    "text": "Multiplying the sigmoid outputs s instead of the slopes s * (1 - s).",
+    "why": "The chain rule uses each step's local gradient: for sigmoid that is s * (1 - s), not s."
+   }
+  },
+  {
+   "id": "dl-4-4-q5",
+   "display": "4.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Sigmoid, tanh or ReLU through a chain",
+   "prompt": "The first input line is x; the second the weights w1 ... wL of a chain of single units: z_i = w_i * h_(i-1), h_i = act(z_i), with h_0 = x.\nFor each activation in this order, sigmoid, tanh and relu, work out the gradient of the last h with respect to x: the product over the layers of w_i * slope(z_i) (sigmoid s * (1 - s), tanh 1 - tanh(z) ** 2, relu 1 if z > 0 else 0). Print <name> <gradient> for each, with exactly 5 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 1e-05,
+   "tests": [
+    {
+     "in": "1\n1 1 1 1 1\n",
+     "out": "sigmoid 0.00049\ntanh 0.09610\nrelu 1.00000"
+    },
+    {
+     "in": "0.5\n2 1.5 0.8 1.2\n",
+     "out": "sigmoid 0.00525\ntanh 0.17549\nrelu 2.88000"
+    },
+    {
+     "in": "0.2\n2.1 0.5 1.4 1.9\n",
+     "out": "sigmoid 0.00583\ntanh 1.63917\nrelu 2.79300"
+    },
+    {
+     "in": "1\n2 1.6 1.6 2.2\n",
+     "out": "sigmoid 0.00407\ntanh 0.00192\nrelu 11.26400"
+    },
+    {
+     "in": "0.8\n2.1 1.6 2.1 0.5 0.7\n",
+     "out": "sigmoid 0.00041\ntanh 0.00368\nrelu 2.46960"
+    },
+    {
+     "in": "0.6\n1.8 0.5 0.5 1.9 2.1\n",
+     "out": "sigmoid 0.00054\ntanh 0.30436\nrelu 1.79550"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "x = 1: the same weights give sigmoid 0.00049, tanh 0.09610 and relu 1.00000."
+    },
+    {
+     "test": 1,
+     "why": "x = 0.5: the same weights give sigmoid 0.00525, tanh 0.17549 and relu 2.88000."
+    },
+    {
+     "test": 2,
+     "why": "x = 0.2: the same weights give sigmoid 0.00583, tanh 1.63917 and relu 2.79300."
+    }
+   ],
+   "hints": {
+    "idea": "Run the chain forward for one activation, multiplying w_i * slope(z_i) as you go.",
+    "approach": "Keep the activation and its slope in a dict; one loop over the dict, one loop over the weights.",
+    "outline": "for name, (act, slope): h = x; g = 1; for wi in w: z = wi * h; g *= wi * slope(z); h = act(z); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x and the weights.",
+     "For each activation set h = x and g = 1.",
+     "For each weight: z = w_i * h, g = g * w_i * slope(z), h = act(z).",
+     "Print the name and g with 5 decimals."
+    ],
+    "why": "With the same weights the sigmoid chain passes the least gradient, tanh more, and ReLU passes the product of the weights untouched (when every z is above 0). That is why deep networks use ReLU. Time O(L)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = float(input())\nw = np.array([float(v) for v in input().split()])\nacts = {\n    \"sigmoid\": (lambda z: 1 / (1 + np.exp(-z)), lambda z: (1 / (1 + np.exp(-z))) * (1 - 1 / (1 + np.exp(-z)))),\n    \"tanh\": (np.tanh, lambda z: 1 - np.tanh(z) ** 2),\n    \"relu\": (lambda z: max(0.0, z), lambda z: 1.0 if z > 0 else 0.0),\n}\nfor name, (act, slope) in acts.items():\n    h, g = x, 1.0\n    for wi in w:\n        z = wi * h\n        g = g * wi * slope(z)\n        h = act(z)\n    print(name, f\"{g:.5f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = float(input())\nw = np.array([float(v) for v in input().split()])\n# for each activation: h = act(w_i * h) layer by layer, and the gradient multiplies w_i * slope(z_i)\nfor name in [\"sigmoid\", \"tanh\", \"relu\"]:\n    print(name, f\"{1:.5f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out the slope at h instead of at z.",
+    "why": "The local gradient belongs to the activation's input: slope(z_i), with z_i = w_i * h_(i-1)."
+   }
+  },
+  {
+   "id": "dl-4-4-q6",
+   "display": "4.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Gradient sizes in a deep network",
+   "prompt": "The input is three lines: depth width, then scale, then the activation name (sigmoid, tanh or relu).\nrng = np.random.default_rng(0); Ws = [rng.normal(0, scale / np.sqrt(width), (width, width)) for each of the depth layers], then x = rng.normal(0, 1, width). Forward: z = h @ W, h = act(z), keeping every z. Backward from g = ones(width): for each layer from the last, g = (g * slope(z)) @ W.T and record np.linalg.norm(g). Print layer <i> <norm> for i = 1 (the first layer) to depth, each norm as f\"{v:.3e}\", then vanishing if norm at layer 1 / norm at the last layer < 0.01, exploding if > 100, else stable.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "10 8\n1\nsigmoid\n",
+     "out": "layer 1 1.225e-07\nlayer 2 8.066e-07\nlayer 3 4.701e-06\nlayer 4 1.670e-05\nlayer 5 6.570e-05\nlayer 6 3.070e-04\nlayer 7 2.131e-03\nlayer 8 1.307e-02\nlayer 9 8.384e-02\nlayer 10 8.857e-01\nvanishing"
+    },
+    {
+     "in": "10 8\n1.414\nrelu\n",
+     "out": "layer 1 3.382e-01\nlayer 2 5.923e-01\nlayer 3 8.013e-01\nlayer 4 1.462e+00\nlayer 5 1.475e+00\nlayer 6 1.159e+00\nlayer 7 1.266e+00\nlayer 8 7.687e-01\nlayer 9 1.978e+00\nlayer 10 2.110e+00\nstable"
+    },
+    {
+     "in": "12 8\n3\nrelu\n",
+     "out": "layer 1 1.641e+03\nlayer 2 1.375e+03\nlayer 3 4.603e+02\nlayer 4 1.777e+02\nlayer 5 1.528e+02\nlayer 6 1.905e+02\nlayer 7 2.415e+02\nlayer 8 8.040e+01\nlayer 9 5.300e+01\nlayer 10 3.109e+01\nlayer 11 3.707e+01\nlayer 12 1.139e+01\nexploding"
+    },
+    {
+     "in": "6 8\n1\ntanh\n",
+     "out": "layer 1 1.198e+00\nlayer 2 1.090e+00\nlayer 3 1.204e+00\nlayer 4 1.216e+00\nlayer 5 8.521e-01\nlayer 6 8.757e-01\nstable"
+    },
+    {
+     "in": "12 6\n0.5\ntanh\n",
+     "out": "layer 1 2.077e-04\nlayer 2 4.687e-04\nlayer 3 1.035e-03\nlayer 4 2.732e-03\nlayer 5 7.153e-03\nlayer 6 1.434e-02\nlayer 7 3.205e-02\nlayer 8 5.357e-02\nlayer 9 7.600e-02\nlayer 10 2.028e-01\nlayer 11 3.968e-01\nlayer 12 7.727e-01\nvanishing"
+    },
+    {
+     "in": "10 8\n4\nrelu\n",
+     "out": "layer 1 1.110e+04\nlayer 2 6.871e+03\nlayer 3 3.286e+03\nlayer 4 2.119e+03\nlayer 5 7.560e+02\nlayer 6 2.099e+02\nlayer 7 8.110e+01\nlayer 8 1.740e+01\nlayer 9 1.583e+01\nlayer 10 5.969e+00\nexploding"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "depth width = 10 8: layer 1 gets 1.225e-07, the last layer 8.857e-01: vanishing."
+    },
+    {
+     "test": 1,
+     "why": "depth width = 10 8: layer 1 gets 3.382e-01, the last layer 2.110e+00: stable."
+    },
+    {
+     "test": 2,
+     "why": "depth width = 12 8: layer 1 gets 1.641e+03, the last layer 1.139e+01: exploding."
+    }
+   ],
+   "hints": {
+    "idea": "The norm of the gradient arriving at each layer shows whether it shrinks or grows with depth.",
+    "approach": "Keep the z values in a list on the way forward; walk the weights and zs in reverse on the way back. Reverse the recorded norms at the end.",
+    "outline": "Weights; x; forward with zs; backward recording norms; reverse; print; ratio decides the word."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three lines; draw the depth weight matrices, then x, from the rng.",
+     "Forward: for each W, z = h @ W, keep z, h = act(z).",
+     "Backward: g = ones; for W, z in reverse: g = (g * slope(z)) @ W.T; record its norm.",
+     "Reverse the list so layer 1 is first; print every norm with .3e.",
+     "Compare layer 1 with the last layer: vanishing, exploding or stable."
+    ],
+    "why": "This is the experiment from the lesson: sigmoid shrinks the gradient layer by layer, ReLU with weights of the right size keeps it, and too big weights make it explode. Chapter 7 chooses the scale on purpose (7.4). Time O(depth * width * width)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndepth, width = map(int, input().split())\nscale = float(input())\nact_name = input().strip()\nrng = np.random.default_rng(0)\nWs = [rng.normal(0, scale / np.sqrt(width), (width, width)) for _ in range(depth)]\nx = rng.normal(0, 1, width)\nsig = lambda z: 1 / (1 + np.exp(-z))\nif act_name == \"sigmoid\":\n    act, slope = sig, lambda z: sig(z) * (1 - sig(z))\nelif act_name == \"tanh\":\n    act, slope = np.tanh, lambda z: 1 - np.tanh(z) ** 2\nelse:\n    act, slope = lambda z: np.maximum(0, z), lambda z: (z > 0) * 1.0\nh, zs = x, []\nfor W in Ws:\n    z = h @ W\n    zs.append(z)\n    h = act(z)\ng, sizes = np.ones(width), []\nfor W, z in zip(Ws[::-1], zs[::-1]):\n    g = (g * slope(z)) @ W.T\n    sizes.append(np.linalg.norm(g))\nsizes = sizes[::-1]\nfor i, s in enumerate(sizes, start=1):\n    print(\"layer\", i, f\"{s:.3e}\")\nratio = sizes[0] / sizes[-1]\nprint(\"vanishing\" if ratio < 0.01 else \"exploding\" if ratio > 100 else \"stable\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndepth, width = map(int, input().split())\nscale = float(input())\nact_name = input().strip()\nrng = np.random.default_rng(0)\nWs = [rng.normal(0, scale / np.sqrt(width), (width, width)) for _ in range(depth)]\nx = rng.normal(0, 1, width)\n# forward through the layers keeping every z, then backward from a gradient of ones\nfor i in range(1, depth + 1):\n    print(\"layer\", i, f\"{1:.3e}\")\nprint(\"stable\")\n"
+   },
+   "mistake": {
+    "text": "Multiplying by the slope after the product with W.T.",
+    "why": "Back through a layer the order is: first the activation's slope at its z, then the weights: (g * slope(z)) @ W.T."
+   }
+  },
+  {
+   "id": "dl-4-4-q7",
+   "display": "4.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A clipped update",
+   "prompt": "The first input line is lr c; the second the weights w; the third the gradient g (same length).\nClip g by norm with limit c (if its norm is above c, g = g * c / norm), then update w = w - lr * g. Print clipped yes or clipped no, then w followed by the new weights with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.1 5\n1 2\n30 -40\n",
+     "out": "clipped yes\nw 0.700 2.400"
+    },
+    {
+     "in": "0.5 10\n0.5 0.5 0.5\n1 2 2\n",
+     "out": "clipped no\nw 0.000 -0.500 -0.500"
+    },
+    {
+     "in": "0.5 2\n0.7 0.3 0.9 0.4\n-1.1 -5.1 1.8 -0.3\n",
+     "out": "clipped yes\nw 0.899 1.223 0.574 0.454"
+    },
+    {
+     "in": "0.01 1\n-0.5 -1.5 -0.4 1.4\n-6.1 -3.6 -1 4.7\n",
+     "out": "clipped yes\nw -0.493 -1.496 -0.399 1.395"
+    },
+    {
+     "in": "0.01 5\n1 -1.5\n-7.9 -3.8\n",
+     "out": "clipped yes\nw 1.045 -1.478"
+    },
+    {
+     "in": "0.1 1\n-0.2 0.4 -0.8 -0.7\n-6.7 -2.7 -3.1 -4.3\n",
+     "out": "clipped yes\nw -0.125 0.430 -0.765 -0.652"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "lr c = 0.1 5: clipped yes; the step is lr times the (clipped) gradient: w 0.700 2.400."
+    },
+    {
+     "test": 1,
+     "why": "lr c = 0.5 10: clipped no; the step is lr times the (clipped) gradient: w 0.000 -0.500 -0.500."
+    },
+    {
+     "test": 2,
+     "why": "lr c = 0.5 2: clipped yes; the step is lr times the (clipped) gradient: w 0.899 1.223 0.574 0.454."
+    }
+   ],
+   "hints": {
+    "idea": "Clipping sits between the backward pass and the update.",
+    "approach": "Work out the norm once; remember whether it was above c; scale g only then.",
+    "outline": "norm; clipped = norm > c; if clipped: g = g * c / norm; w = w - lr * g; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr, c, w and g.",
+     "norm = np.linalg.norm(g); clipped = norm > c.",
+     "If clipped, g = g * c / norm.",
+     "w = w - lr * g.",
+     "Print yes or no and the new weights."
+    ],
+    "why": "With clipping, the longest step a weight vector can take is lr * c, however wild the gradient: training cannot jump into nan. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nlr, c = map(float, input().split())\nw = np.array([float(v) for v in input().split()])\ng = np.array([float(v) for v in input().split()])\nnorm = np.linalg.norm(g)\nclipped = norm > c\nif clipped:\n    g = g * c / norm\nw = w - lr * g\nprint(\"clipped\", \"yes\" if clipped else \"no\")\nprint(\"w\", \" \".join(f\"{v:.3f}\" for v in w))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nlr, c = map(float, input().split())\nw = np.array([float(v) for v in input().split()])\ng = np.array([float(v) for v in input().split()])\n# clip g by norm first, then w = w - lr * g\nw = w - lr * g\nprint(\"clipped\", \"no\")\nprint(\"w\", \" \".join(f\"{v:.3f}\" for v in w))\n"
+   },
+   "mistake": {
+    "text": "Clipping the weights w instead of g.",
+    "why": "Clipping protects the step, so it acts on the gradient. The weights are only changed by the update."
+   }
+  },
+  {
+   "id": "dl-4-4-q8",
+   "display": "4.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find the exploding steps",
+   "prompt": "The first input line is c; the second the gradient norm of each training step (step 1 first).\nPrint clipped <k> of <n> (how many norms are above c), largest <norm> at step <s> (the biggest norm and its step, counting from 1), and mean after clipping <m>: the mean of the norms once every norm above c is cut to c. Numbers with decimals have exactly 2.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5\n1.2 0.8 3.4 55.1 2.2 7.9\n",
+     "out": "clipped 2 of 6\nlargest 55.10 at step 4\nmean after clipping 2.93"
+    },
+    {
+     "in": "1\n0.4 0.6 0.3 0.9\n",
+     "out": "clipped 0 of 4\nlargest 0.90 at step 4\nmean after clipping 0.55"
+    },
+    {
+     "in": "10\n0.42 0.32 68.58 3.57 3.29 0.82 2.97 55.51\n",
+     "out": "clipped 2 of 8\nlargest 68.58 at step 3\nmean after clipping 3.92"
+    },
+    {
+     "in": "10\n0.38 2.63 1.19 3.4 165.82\n",
+     "out": "clipped 1 of 5\nlargest 165.82 at step 5\nmean after clipping 3.52"
+    },
+    {
+     "in": "2\n112.82 0.57 3.32 0.47 3.99 2.98\n",
+     "out": "clipped 4 of 6\nlargest 112.82 at step 1\nmean after clipping 1.51"
+    },
+    {
+     "in": "2\n98.69 2.32 22.96 2.47 2.5\n",
+     "out": "clipped 5 of 5\nlargest 98.69 at step 1\nmean after clipping 2.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "c = 5: clipped 2 of 6; largest 55.10 at step 4; capping the big norms at c gives a mean after clipping 2.93."
+    },
+    {
+     "test": 1,
+     "why": "c = 1: clipped 0 of 4; largest 0.90 at step 4; capping the big norms at c gives a mean after clipping 0.55."
+    },
+    {
+     "test": 2,
+     "why": "c = 10: clipped 2 of 8; largest 68.58 at step 3; capping the big norms at c gives a mean after clipping 3.92."
+    }
+   ],
+   "hints": {
+    "idea": "Watching gradient norms during training shows when they explode; clipping caps each at c.",
+    "approach": "norms > c gives a True/False array whose sum counts the steps; np.minimum(norms, c) caps them.",
+    "outline": "over = norms > c; print over.sum(); print norms.max() and np.argmax + 1; print np.minimum(norms, c).mean()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read c and the norms into an array.",
+     "Count the norms above c.",
+     "Find the largest norm and its step (np.argmax + 1).",
+     "Cap the norms at c with np.minimum and print their mean."
+    ],
+    "why": "A few huge spikes among normal steps are typical of exploding gradients in sequence models; clipping only touches those steps and leaves the rest alone. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nc = float(input())\nnorms = np.array([float(v) for v in input().split()])\nover = norms > c\nprint(\"clipped\", int(over.sum()), \"of\", len(norms))\nprint(f\"largest {norms.max():.2f} at step {int(np.argmax(norms)) + 1}\")\nprint(f\"mean after clipping {np.minimum(norms, c).mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nc = float(input())\nnorms = np.array([float(v) for v in input().split()])\n# count the steps above c, find the largest, and the mean once every norm is at most c\nprint(\"clipped\", 0, \"of\", len(norms))\nprint(f\"largest {norms[0]:.2f} at step 1\")\nprint(f\"mean after clipping {norms.mean():.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the step with np.argmax without adding 1.",
+    "why": "Python counts from 0, the steps from 1: the first step is step 1."
+   }
+  },
+  {
+   "id": "dl-4-4-q9",
+   "display": "4.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Deep digits: where the gradient goes",
+   "prompt": "digits.csv has the pixel columns p0 to p63 (0 to 16) and digit. The input line is hidden layers. X = pixels / 16, y = digit. The network has layer sizes [64] + [hidden] * layers + [10], no biases.\nrng = np.random.default_rng(0); for each pair of neighbouring sizes (a, b) draw rng.normal(0, 1 / np.sqrt(a), (a, b)), in order. Run one forward and one backward pass on all rows (hidden layers use the activation, the last layer softmax with mean cross-entropy: d = P - Y at the top, dW = input.T @ d / n, and d = (d @ W.T) * slope(z) going down), once with sigmoid and once with relu hidden layers, the same weights. For each print <name> followed by the norm of every dW (first layer first) as f\"{v:.3e}\", then <name> first / last <norm of the first dW / norm of the last dW> in the same format.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+   },
+   "tests": [
+    {
+     "in": "16 4\n",
+     "out": "sigmoid 2.135e-03 1.750e-03 6.841e-03 3.034e-02 1.296e-01\nsigmoid first / last 1.648e-02\nrelu 2.065e-01 5.994e-02 4.771e-02 5.931e-02 3.402e-02\nrelu first / last 6.071e+00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "8 6\n",
+     "out": "sigmoid 6.516e-05 6.884e-05 3.708e-04 1.785e-03 6.158e-03 3.259e-02 1.877e-01\nsigmoid first / last 3.472e-04\nrelu 3.006e-02 1.294e-02 2.254e-02 9.920e-03 7.396e-03 1.482e-02 8.157e-03\nrelu first / last 3.685e+00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,10,0,5,0,12,14,10,0,0,0,0,13,0,15,9,6,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,14,0,0,0,0,0,4,15,10,0,0,4\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,4,0,16,16,15,16,0,0,0,15,16,0,0,15,15,0,0,10,12,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,10,16,0,0,8\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,14,13,16,13,0,6,0,15,7,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,4,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,8,16,0,5,0,0,16,16,7,0,0,0,9\n1,0,0,0,16,15,0,0,0,5,6,12,14,10,0,0,0,0,13,0,15,16,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,4,14,6,0,0,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n1,0,0,0,16,15,0,0,0,5,0,6,14,10,0,0,0,0,13,0,15,15,0,0,0,10,10,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,3,10,16,15,16,0,0,0,16,15,0,0,16,16,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,6,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,3,10,14,5,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,4,0,11,8,0,11,0,0,0,0,14,0,0,11,4,0,0,0,6,0,0,13,6,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,16,10,10,14,0,0,0\n0,0,12,10,12,15,0,0,0,16,13,0,0,4,0,0,0,12,13,0,0,0,0,0,0,14,11,8,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,6,15,16,3,0,15,8,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n"
+     }
+    },
+    {
+     "in": "16 3\n",
+     "out": "sigmoid 2.047e-02 3.908e-02 2.608e-01 9.898e-01\nsigmoid first / last 2.068e-02\nrelu 3.194e-01 1.484e-01 1.170e-01 1.028e-01\nrelu first / last 3.108e+00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,7,0,0,0,0,0,15,16,1,0,0,2,0,0,10,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,16,11,0,0,16,14,6,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,6,0,0,0,0,0,11,16,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,16,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,16,16,11,14,16,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,6,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,9,14,10,0,6,0,13,10,13,11,0,3,5\n0,0,0,11,16,2,0,0,0,0,14,16,12,0,9,0,0,16,0,10,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,6,4,0,12,16,0,0,0,0,16,10,14,11,10,15,0,1\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n"
+     }
+    },
+    {
+     "in": "12 5\n",
+     "out": "sigmoid 6.444e-04 9.395e-04 3.690e-03 1.591e-02 6.118e-02 3.665e-01\nsigmoid first / last 1.758e-03\nrelu 1.750e-01 7.398e-02 6.316e-02 8.722e-02 3.869e-02 5.715e-02\nrelu first / last 3.062e+00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,12,11,13,13,11,16,0,6,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,6,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,8,16,0,0,5\n0,12,11,16,13,11,16,0,0,14,14,7,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,6,0,0,4,14,15,6,0,0,0,0,0,15,11,0,0,12,16,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,11,13,12,0,0,0,14,9,0,0,12,7,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,16,11,0,3,14,11,1,0,0,16,12,16,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,6,4,0,14,13,15,16,0,0,0,16,16,0,0,16,15,0,0,10,16,0,0,14,11,0,4,14,16,0,0,14,14,0,0,1,10,14,16,16,0,4,8\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,6,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,6,10,14,5,5,0,4,0,0,11,8,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,0,11,10,0,0,0,0,0,12,16,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,8,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,0,0,4,0,16,15,10,16,15,14,0,1\n0,14,11,16,12,14,11,0,3,0,0,0,4,12,16,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,4,0,1,0,0,0,16,11,0,0,0,4,0,15,16,0,0,0,0,0,0,11,11,4,0,0,0,7\n"
+     }
+    },
+    {
+     "in": "10 8\n",
+     "out": "sigmoid 1.054e-05 2.546e-05 1.208e-04 6.369e-04 2.031e-03 6.595e-03 4.268e-02 1.119e-01 3.286e-01\nsigmoid first / last 3.207e-05\nrelu 1.066e-02 3.199e-03 3.041e-03 3.177e-03 2.294e-03 2.865e-03 2.673e-03 1.592e-03 1.487e-03\nrelu first / last 7.166e+00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,4,0,0,0,0,0,7,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,16,14,0,1\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,6,0,1,0,0,0,16,13,0,0,0,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,4,2\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,14,13,12,12,0,0,5,16,14,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,6,0,16,15,15,11,0,6,6\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,12,6,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,11,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,6,0,0,16,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,16,11,0,0,0\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,9,0,15,15,0,6,0,16,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,4,0,0,0,15,10,0,0,4\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n"
+     }
+    },
+    {
+     "in": "16 6\n",
+     "out": "sigmoid 2.376e-04 2.968e-04 1.326e-03 6.801e-03 2.001e-02 1.066e-01 5.421e-01\nsigmoid first / last 4.382e-04\nrelu 1.261e-01 4.339e-02 3.549e-02 3.551e-02 1.887e-02 1.888e-02 2.750e-02\nrelu first / last 4.587e+00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,6,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,16,0,0,15,16,3,4,15,12,0,0,11,14,0,0,0,12,16,12,10,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,12,11,9,13,11,16,6,0,14,14,1,0,0,0,0,0,15,16,1,0,0,0,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,9,11,0,0,16,14,0,0,7,11,6,0,0,11,13,14,16,0,0,5\n0,0,10,16,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,10,12,0,1,0,0,0,16,16,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,9,15,13,0,2\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,16,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,16,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,6,16,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,12,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,4,0,0,0,0,11,13,0,0,0,0,4,11,10,0,0,0,0,0,13,16,0,0,1,0,6,15,10,0,0,4,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,4,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,8,16,0,6,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,0,0,0,11,10,0,4,0,0,0,12,12,16,0,0,0,0,9,6,16,8,0,0,0,15,6,0,14,12,0,0,0,15,14,14,16,16,15,4,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,5,4,12,15,4,0,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hidden layers = 16 4: the first layer gets 1.648e-02 of the last layer's gradient with sigmoid and 6.071e+00 with relu."
+    },
+    {
+     "test": 1,
+     "why": "hidden layers = 8 6: the first layer gets 3.472e-04 of the last layer's gradient with sigmoid and 3.685e+00 with relu."
+    },
+    {
+     "test": 2,
+     "why": "hidden layers = 16 3: the first layer gets 2.068e-02 of the last layer's gradient with sigmoid and 3.108e+00 with relu."
+    }
+   ],
+   "hints": {
+    "idea": "The same weights with two activations show how much gradient reaches the first layer.",
+    "approach": "Keep each layer's input (X, then every h) and each z on the way forward; on the way back use input.T @ d / n and multiply d by the slope at z.",
+    "outline": "Draw the weights; write grads(X, y, Ws, act, slope); run it for sigmoid and relu; print norms and the ratio."
+   },
+   "tutorial": {
+    "steps": [
+     "Read hidden and layers; read digits.csv; X = pixels / 16.",
+     "sizes = [64] + [hidden] * layers + [10]; draw one weight matrix per pair of sizes.",
+     "Forward: keep the inputs and z of every hidden layer; the last layer gives softmax P.",
+     "Backward: d = P - Y; dW_last = h.T @ d / n; then d = (d @ W.T) * slope(z) and dW = input.T @ d / n for each layer below.",
+     "Print the norms and the first / last ratio for sigmoid, then relu."
+    ],
+    "why": "With sigmoid the first layer's gradient is a small fraction of the last layer's; with ReLU the gap is much smaller. On real deep image models this gap decides whether the early layers, which find edges and spots, learn at all. Time O(n * depth * hidden * hidden)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, layers = map(int, input().split())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nsizes = [64] + [hidden] * layers + [10]\nrng = np.random.default_rng(0)\nWs = [rng.normal(0, 1 / np.sqrt(a), (a, b)) for a, b in zip(sizes, sizes[1:])]\n\ndef grads(X, y, Ws, act, slope):\n    n = len(X)\n    h, hs, zs = X, [X], []\n    for W in Ws[:-1]:\n        z = h @ W\n        zs.append(z)\n        h = act(z)\n        hs.append(h)\n    Z = h @ Ws[-1]\n    E = np.exp(Z - Z.max(axis=1, keepdims=True))\n    Pr = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(Pr[np.arange(n), y], 1e-12, 1)))\n    d = Pr - np.eye(10)[y]\n    out = [hs[-1].T @ d / n]\n    for i in range(len(Ws) - 2, -1, -1):\n        d = (d @ Ws[i + 1].T) * slope(zs[i])\n        out.append(hs[i].T @ d / n)\n    return out[::-1], loss, Pr\n\nsig = lambda z: 1 / (1 + np.exp(-z))\nACTS = {\"sigmoid\": (sig, lambda z: sig(z) * (1 - sig(z))), \"relu\": (lambda z: np.maximum(0, z), lambda z: (z > 0) * 1.0)}\n\nfor name, (act, slope) in ACTS.items():\n    dWs = grads(X, y, Ws, act, slope)[0]\n    norms = [np.linalg.norm(dW) for dW in dWs]\n    print(name, \" \".join(f\"{v:.3e}\" for v in norms))\n    print(f\"{name} first / last {norms[0] / norms[-1]:.3e}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, layers = map(int, input().split())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nsizes = [64] + [hidden] * layers + [10]\nrng = np.random.default_rng(0)\nWs = [rng.normal(0, 1 / np.sqrt(a), (a, b)) for a, b in zip(sizes, sizes[1:])]\n# one forward and backward pass with sigmoid, then with ReLU; the norm of every dW\nfor name in [\"sigmoid\", \"relu\"]:\n    print(name, \" \".join(f\"{1:.3e}\" for _ in Ws))\n    print(f\"{name} first / last {1:.3e}\")\n"
+   },
+   "mistake": {
+    "text": "Multiplying by the slope at the last layer, which has no hidden activation.",
+    "why": "The output layer goes straight into softmax: its d is P - Y. The slope factor is used only for hidden layers."
+   }
+  },
+  {
+   "id": "dl-4-4-q10",
+   "display": "4.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Clipping saves an exploding training run",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input line is lr steps c. Use x = area_sqft / 100 (not scaled down enough on purpose) and y = price_lakh; the model is price = w * x + b with the MSE loss.\nTrain twice from w = b = 0 for steps steps: once without clipping and once clipping the gradient vector [dw, db] by norm c before each update (dw = 2 * mean(error * x), db = 2 * mean(error)). After each update work out the loss; if it is above 100000000 stop that run. Print no clipping: diverged at step <s> or no clipping: loss <L> w <w> b <b>, then clipping: in the same way. Loss with exactly 2 decimals, w and b with 3.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,3,Station Road,36.2\n650,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,97.5\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n1870,3,3,Station Road,104.2\n1640,3,0,Kaveri Nagar,110.0\n1090,2,10,Lake View,62.1\n1760,4,23,Kaveri Nagar,102.7\n1210,2,1,Station Road,73.2\n1890,4,25,Lake View,110.0\n990,2,18,Lake View,63.0\n1500,3,15,Kaveri Nagar,92.2\n1680,3,14,Kaveri Nagar,113.0\n1260,3,3,Kaveri Nagar,82.1\n1950,4,23,Lake View,118.8\n1230,3,12,Kaveri Nagar,80.2\n1630,3,12,Station Road,85.0\n1050,2,5,Kaveri Nagar,70.0\n1200,3,22,Mango Garden,62.3\n1310,2,10,Mango Garden,76.2\n940,2,17,Mango Garden,50.3\n1110,2,22,Station Road,59.5\n1690,3,11,Mango Garden,98.1\n1240,2,11,Kaveri Nagar,81.9\n1650,3,4,Station Road,100.0\n1220,2,15,Station Road,69.2\n1920,3,0,Lake View,124.1\n1510,3,8,Kaveri Nagar,94.2\n1680,4,16,Station Road,98.5\n"
+   },
+   "tests": [
+    {
+     "in": "0.01 100 10\n",
+     "out": "no clipping: diverged at step 4\nclipping: loss 41.98 w 5.988 b 0.383",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,3,Station Road,36.2\n650,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,97.5\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n1870,3,3,Station Road,104.2\n1640,3,0,Kaveri Nagar,110.0\n1090,2,10,Lake View,62.1\n1760,4,23,Kaveri Nagar,102.7\n1210,2,1,Station Road,73.2\n1890,4,25,Lake View,110.0\n990,2,18,Lake View,63.0\n1500,3,15,Kaveri Nagar,92.2\n1680,3,14,Kaveri Nagar,113.0\n1260,3,3,Kaveri Nagar,82.1\n1950,4,23,Lake View,118.8\n1230,3,12,Kaveri Nagar,80.2\n1630,3,12,Station Road,85.0\n1050,2,5,Kaveri Nagar,70.0\n1200,3,22,Mango Garden,62.3\n1310,2,10,Mango Garden,76.2\n940,2,17,Mango Garden,50.3\n1110,2,22,Station Road,59.5\n1690,3,11,Mango Garden,98.1\n1240,2,11,Kaveri Nagar,81.9\n1650,3,4,Station Road,100.0\n1220,2,15,Station Road,69.2\n1920,3,0,Lake View,124.1\n1510,3,8,Kaveri Nagar,94.2\n1680,4,16,Station Road,98.5\n"
+     }
+    },
+    {
+     "in": "0.001 200 10\n",
+     "out": "no clipping: loss 44.38 w 6.038 b 0.540\nclipping: loss 3178.24 w 1.995 b 0.140",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1090,2,10,Lake View,62.1\n1050,2,5,Kaveri Nagar,70.0\n990,2,18,Lake View,63.0\n650,1,7,Mango Garden,49.1\n1890,4,25,Lake View,110.0\n1630,3,12,Station Road,85.0\n1680,3,14,Kaveri Nagar,113.0\n1530,3,12,Kaveri Nagar,97.5\n1900,3,0,Mango Garden,117.6\n1240,2,11,Kaveri Nagar,81.9\n1500,3,15,Kaveri Nagar,92.2\n1230,3,12,Kaveri Nagar,80.2\n660,1,3,Station Road,36.2\n1220,2,15,Station Road,69.2\n1760,4,23,Kaveri Nagar,102.7\n1110,2,22,Station Road,59.5\n"
+     }
+    },
+    {
+     "in": "0.005 300 50\n",
+     "out": "no clipping: diverged at step 51\nclipping: loss 32.56 w 5.911 b 0.127",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,8,Kaveri Nagar,94.2\n1760,4,23,Kaveri Nagar,102.7\n1870,3,3,Station Road,104.2\n1230,3,12,Kaveri Nagar,80.2\n1310,2,10,Mango Garden,76.2\n1680,3,14,Kaveri Nagar,113.0\n1260,3,3,Kaveri Nagar,82.1\n1680,4,16,Station Road,98.5\n1500,3,15,Kaveri Nagar,92.2\n1210,2,1,Station Road,73.2\n1650,3,4,Station Road,100.0\n1900,3,0,Mango Garden,117.6\n660,1,3,Station Road,36.2\n1200,3,22,Mango Garden,62.3\n990,2,18,Lake View,63.0\n1090,2,10,Lake View,62.1\n"
+     }
+    },
+    {
+     "in": "0.02 100 20\n",
+     "out": "no clipping: diverged at step 3\nclipping: loss 53.65 w 6.396 b 0.264",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1500,3,15,Kaveri Nagar,92.2\n1760,4,23,Kaveri Nagar,102.7\n1110,2,22,Station Road,59.5\n1230,3,12,Kaveri Nagar,80.2\n1050,2,5,Kaveri Nagar,70.0\n1690,3,11,Mango Garden,98.1\n1310,2,10,Mango Garden,76.2\n1900,3,0,Mango Garden,117.6\n1220,2,15,Station Road,69.2\n660,1,3,Station Road,36.2\n1200,3,22,Mango Garden,62.3\n1890,4,25,Lake View,110.0\n650,1,7,Mango Garden,49.1\n990,2,18,Lake View,63.0\n1510,3,8,Kaveri Nagar,94.2\n1090,2,10,Lake View,62.1\n1640,3,0,Kaveri Nagar,110.0\n1680,3,14,Kaveri Nagar,113.0\n1920,3,0,Lake View,124.1\n1950,4,23,Lake View,118.8\n1870,3,5,Kaveri Nagar,119.0\n"
+     }
+    },
+    {
+     "in": "0.01 300 5\n",
+     "out": "no clipping: diverged at step 5\nclipping: loss 42.13 w 5.969 b 0.635",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n990,2,18,Lake View,63.0\n1530,3,12,Kaveri Nagar,97.5\n1630,3,12,Station Road,85.0\n1230,3,12,Kaveri Nagar,80.2\n660,1,3,Station Road,36.2\n940,2,17,Mango Garden,50.3\n650,1,7,Mango Garden,49.1\n1090,2,10,Lake View,62.1\n1310,2,10,Mango Garden,76.2\n1210,2,1,Station Road,73.2\n1900,3,0,Mango Garden,117.6\n1200,3,22,Mango Garden,62.3\n1760,4,23,Kaveri Nagar,102.7\n1870,3,3,Station Road,104.2\n1510,3,8,Kaveri Nagar,94.2\n1220,2,15,Station Road,69.2\n1680,3,14,Kaveri Nagar,113.0\n1240,2,11,Kaveri Nagar,81.9\n1650,3,4,Station Road,100.0\n1690,3,11,Mango Garden,98.1\n"
+     }
+    },
+    {
+     "in": "0.008 150 30\n",
+     "out": "no clipping: diverged at step 6\nclipping: loss 41.04 w 6.234 b 0.296",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1900,3,0,Mango Garden,117.6\n650,1,7,Mango Garden,49.1\n1310,2,10,Mango Garden,76.2\n990,2,18,Lake View,63.0\n1870,3,5,Kaveri Nagar,119.0\n1630,3,12,Station Road,85.0\n1510,3,8,Kaveri Nagar,94.2\n1090,2,10,Lake View,62.1\n660,1,3,Station Road,36.2\n1690,3,11,Mango Garden,98.1\n1950,4,23,Lake View,118.8\n1640,3,0,Kaveri Nagar,110.0\n940,2,17,Mango Garden,50.3\n1230,3,12,Kaveri Nagar,80.2\n1760,4,23,Kaveri Nagar,102.7\n1050,2,5,Kaveri Nagar,70.0\n1240,2,11,Kaveri Nagar,81.9\n1220,2,15,Station Road,69.2\n1530,3,12,Kaveri Nagar,97.5\n1210,2,1,Station Road,73.2\n1650,3,4,Station Road,100.0\n1110,2,22,Station Road,59.5\n1920,3,0,Lake View,124.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "lr steps c = 0.01 100 10: no clipping: diverged at step 4; clipping: loss 41.98 w 5.988 b 0.383."
+    },
+    {
+     "test": 1,
+     "why": "lr steps c = 0.001 200 10: no clipping: loss 44.38 w 6.038 b 0.540; clipping: loss 3178.24 w 1.995 b 0.140."
+    },
+    {
+     "test": 2,
+     "why": "lr steps c = 0.005 300 50: no clipping: diverged at step 51; clipping: loss 32.56 w 5.911 b 0.127."
+    }
+   ],
+   "hints": {
+    "idea": "Big inputs make big gradients; with the same learning rate the steps overshoot more and more. Clipping caps every step at lr * c.",
+    "approach": "Write train(clip) once and call it with False and True. Return the text to print, so a diverged run can stop early.",
+    "outline": "x, y; def train(clip): loop steps: error, g = [dw, db], clip if asked, update, loss, stop if above 1e8; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lr, steps and c; read flats.csv; x = area_sqft / 100.",
+     "Write train(clip) starting from w = b = 0.",
+     "Each step: error; g = np.array([dw, db]); if clip and its norm > c, g = g * c / norm; update.",
+     "Work out the new loss; if it is above 1e8 return diverged at step s.",
+     "After the loop return the loss, w and b; print both runs."
+    ],
+    "why": "Clipping turns a run that blows up into one that slowly settles, without touching the learning rate. The cleaner fix is to scale the input (area / 1000, as in 4.1), and the clipped run is a safety net, not a replacement for good scaling. Time O(steps * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, steps, c = input().split()\nlr, steps, c = float(lr), int(steps), float(c)\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 100\ny = flats[\"price_lakh\"].to_numpy()\n\ndef train(clip):\n    w = b = 0.0\n    for step in range(1, steps + 1):\n        error = w * x + b - y\n        g = np.array([2 * np.mean(error * x), 2 * np.mean(error)])\n        norm = np.linalg.norm(g)\n        if clip and norm > c:\n            g = g * c / norm\n        w, b = w - lr * g[0], b - lr * g[1]\n        loss = np.mean((w * x + b - y) ** 2)\n        if loss > 1e8:\n            return f\"diverged at step {step}\"\n    return f\"loss {loss:.2f} w {w:.3f} b {b:.3f}\"\n\nprint(\"no clipping:\", train(False))\nprint(\"clipping:\", train(True))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nlr, steps, c = input().split()\nlr, steps, c = float(lr), int(steps), float(c)\nflats = pd.read_csv(\"flats.csv\")\nx = flats[\"area_sqft\"].to_numpy() / 100\ny = flats[\"price_lakh\"].to_numpy()\n# train twice from w = b = 0: without clipping (stop when the loss passes 1e8) and with clipping by norm c\nprint(\"no clipping:\", \"diverged at step 1\")\nprint(\"clipping:\", f\"loss {0:.2f} w {0:.3f} b {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Clipping dw and db separately, each by c.",
+    "why": "Clip by norm treats [dw, db] as one vector: its length is cut to c and its direction kept."
+   }
+  },
+  {
+   "id": "dl-4-4-q11",
+   "display": "Assignment 4.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Deep sigmoid against deep ReLU",
+   "prompt": "digits.csv has the pixel columns p0 to p63 (0 to 16) and digit. The input line is hidden layers lr epochs. X = pixels / 16, y = digit; layer sizes [64] + [hidden] * layers + [10], no biases; draw the weights as in problem 9 (rng.normal(0, 1 / np.sqrt(a), (a, b)) for each pair, in order) once.\nFor sigmoid, then relu hidden layers, start from a copy of those weights and train full batch for epochs updates (forward, backward as in problem 9, W -= lr * dW for every layer). Print one line each: <name>: first layer gradient <norm of the first layer's dW in epoch 0, .3e> loss <mean cross-entropy after training, 3 decimals> right <k> of <n> (argmax of P after training equals the digit).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+   },
+   "tests": [
+    {
+     "in": "16 4 0.5 300\n",
+     "out": "sigmoid: first layer gradient 2.135e-03 loss 2.301 right 8 of 20\nrelu: first layer gradient 2.065e-01 loss 1.474 right 8 of 20",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "16 3 0.5 200\n",
+     "out": "sigmoid: first layer gradient 1.485e-02 loss 2.099 right 5 of 25\nrelu: first layer gradient 3.354e-01 loss 0.001 right 25 of 25",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n1,0,0,0,16,15,0,10,0,5,0,12,14,10,0,0,0,0,13,0,15,9,6,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,14,0,0,0,0,0,4,15,10,0,0,4\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,4,0,16,16,15,16,0,0,0,15,16,0,0,15,15,0,0,10,12,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,10,16,0,0,8\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,14,13,16,13,0,6,0,15,7,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,4,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,8,16,0,5,0,0,16,16,7,0,0,0,9\n1,0,0,0,16,15,0,0,0,5,6,12,14,10,0,0,0,0,13,0,15,16,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,4,14,6,0,0,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n1,0,0,0,16,15,0,0,0,5,0,6,14,10,0,0,0,0,13,0,15,15,0,0,0,10,10,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,3,10,16,15,16,0,0,0,16,15,0,0,16,16,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,6,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,3,10,14,5,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,4,0,11,8,0,11,0,0,0,0,14,0,0,11,4,0,0,0,6,0,0,13,6,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,16,10,10,14,0,0,0\n0,0,12,10,12,15,0,0,0,16,13,0,0,4,0,0,0,12,13,0,0,0,0,0,0,14,11,8,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,6,15,16,3,0,15,8,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n"
+     }
+    },
+    {
+     "in": "12 4 0.3 200\n",
+     "out": "sigmoid: first layer gradient 3.818e-03 loss 2.082 right 4 of 16\nrelu: first layer gradient 2.264e-01 loss 0.187 right 14 of 16",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,12,11,13,13,11,16,0,0,14,14,7,0,0,0,0,0,15,16,1,0,0,2,0,0,10,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,16,11,0,0,16,14,6,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,6,0,0,0,0,0,11,16,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,16,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,16,16,11,14,16,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,6,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,9,14,10,0,6,0,13,10,13,11,0,3,5\n0,0,0,11,16,2,0,0,0,0,14,16,12,0,9,0,0,16,0,10,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,6,4,0,12,16,0,0,0,0,16,10,14,11,10,15,0,1\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n"
+     }
+    },
+    {
+     "in": "16 3 0.5 300\n",
+     "out": "sigmoid: first layer gradient 2.400e-02 loss 1.248 right 16 of 23\nrelu: first layer gradient 3.462e-01 loss 0.000 right 23 of 23",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,12,11,13,13,11,16,0,6,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,6,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,8,16,0,0,5\n0,12,11,16,13,11,16,0,0,14,14,7,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,6,0,0,4,14,15,6,0,0,0,0,0,15,11,0,0,12,16,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,12,11,13,12,0,0,0,14,9,0,0,12,7,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,16,11,0,3,14,11,1,0,0,16,12,16,16,0,2,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,6,4,0,14,13,15,16,0,0,0,16,16,0,0,16,15,0,0,10,16,0,0,14,11,0,4,14,16,0,0,14,14,0,0,1,10,14,16,16,0,4,8\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,6,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,6,10,14,5,5,0,4,0,0,11,8,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,0,11,10,0,0,0,0,0,12,16,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,8,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,0,0,4,0,16,15,10,16,15,14,0,1\n0,14,11,16,12,14,11,0,3,0,0,0,4,12,16,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,4,0,1,0,0,0,16,11,0,0,0,4,0,15,16,0,0,0,0,0,0,11,11,4,0,0,0,7\n"
+     }
+    },
+    {
+     "in": "10 3 0.5 150\n",
+     "out": "sigmoid: first layer gradient 8.661e-03 loss 2.255 right 12 of 23\nrelu: first layer gradient 1.040e-01 loss 1.080 right 15 of 23",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,14,15,11,10,12,16,0,0,0,1,0,0,11,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,13,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,0,15,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,14,11,0,0,0\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,4,0,0,0,0,0,7,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,16,14,0,1\n0,0,12,11,13,16,0,0,0,14,13,0,0,12,13,0,0,0,0,0,0,12,10,0,0,4,0,12,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,15,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,12,11,13,13,11,16,0,0,14,14,1,0,0,0,0,0,15,16,1,0,0,2,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,15,11,0,0,12,14,0,0,13,11,0,0,0,11,13,14,16,0,0,5\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,0,11,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,1,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,14,16,0,0,14,14,0,0,1,10,14,16,16,0,0,8\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,6,0,1,0,0,0,16,13,0,0,0,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,4,2\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,14,11,16,12,10,11,0,3,0,0,0,0,12,14,0,0,2,0,1,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,13,0,15,15,0,0,0,10,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,10,0,0,4\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,14,13,12,12,0,0,5,16,14,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,6,0,16,15,15,11,0,6,6\n0,0,0,0,11,10,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,0,14,12,0,0,0,15,14,14,16,16,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,1,4,12,15,4,0,4\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,12,6,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,11,16,10,15,1,0,0,10,15,0,0,14,15,0,0,16,0,0,0,0,13,0,0,10,0,3,0,0,14,4,0,13,0,6,0,0,16,0,0,11,0,2,0,0,12,0,0,15,12,0,0,10,16,0,0,0,11,10,16,11,0,0,0\n0,0,12,16,12,13,1,0,0,13,10,0,0,13,11,0,0,0,0,0,0,11,15,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,14,13,0,0,12,11,0,0,16,15,0,0,4,11,10,15,11,0,0,3\n1,0,0,0,16,15,0,0,0,5,0,12,14,10,0,0,0,0,9,0,15,15,0,6,0,16,4,0,15,16,0,0,0,12,16,10,10,10,14,0,0,3,0,0,11,12,0,0,0,0,0,0,13,10,0,0,4,0,0,0,15,10,0,0,4\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n"
+     }
+    },
+    {
+     "in": "16 5 0.5 300\n",
+     "out": "sigmoid: first layer gradient 9.350e-04 loss 1.987 right 4 of 18\nrelu: first layer gradient 1.725e-01 loss 1.136 right 9 of 18",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,14,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,1,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,13,0,2\n0,10,16,11,14,14,12,0,0,10,12,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,14,10,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,15,0,0,11,12,0,5,14,10,0,0,0,13,10,13,11,0,3,5\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,6,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,16,0,0,15,16,3,4,15,12,0,0,11,14,0,0,0,12,16,12,10,0,0,6\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,15,10,0,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,12,11,9,13,11,16,6,0,14,14,1,0,0,0,0,0,15,16,1,0,0,0,0,0,14,15,10,12,10,0,0,4,0,0,0,0,14,15,0,0,0,0,0,0,9,11,0,0,16,14,0,0,7,11,6,0,0,11,13,14,16,0,0,5\n0,0,10,16,16,16,0,0,3,13,15,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,10,12,0,1,0,0,0,16,16,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,9,15,13,0,2\n0,0,14,13,12,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,10,15,0,0,11,13,0,0,15,12,0,0,14,16,4,0,13,14,0,2,11,10,0,0,0,16,15,15,11,0,0,6\n0,0,0,12,16,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,16,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,12,10,12,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,14,11,14,15,12,0,0,0,10,16,0,0,10,13,0,0,16,11,0,0,15,16,3,0,15,12,0,0,11,14,0,0,0,12,16,12,16,0,0,6\n0,0,0,11,16,2,0,0,0,4,10,16,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,12,11,1,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,16,10,14,11,10,15,0,1\n0,3,10,14,11,12,0,0,0,10,13,0,0,11,12,0,6,16,0,0,0,0,11,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,16,0,0,10,12,0,0,10,16,0,0,0,14,10,10,14,0,0,0\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,11,0,4,0,0,0,0,11,13,0,0,0,0,4,11,10,0,0,0,0,0,13,16,0,0,1,0,6,15,10,0,0,4,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,4,16,16,13,16,0,0,0,15,15,0,0,12,16,0,0,13,15,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,0,13,13,0,0,10,12,0,0,10,16,0,0,0,12,16,15,15,0,0,8\n0,0,12,11,12,13,0,0,4,16,12,0,2,10,12,4,0,11,11,0,0,12,11,0,0,0,14,13,15,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,14,11,0,0,8,16,0,6,14,14,0,0,1,10,14,16,16,0,0,8\n0,0,0,12,13,0,0,0,0,1,13,16,10,0,0,0,3,15,0,12,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,12,11,4,0,4,0,12,15,10,16,15,14,0,1\n0,0,14,13,16,13,0,0,0,15,11,0,1,13,12,0,0,13,13,0,0,12,14,0,0,0,16,15,12,12,12,0,0,0,0,0,0,10,14,5,5,0,4,0,0,11,12,0,0,0,0,0,14,14,0,5,0,0,16,11,13,0,0,0,9\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,12,0,0,10,13,0,0,14,15,0,3,0,13,13,10,14,16,0,0,0,0,0,0,10,14,0,0,0,0,4,1,12,12,0,2,0,0,0,11,12,0,0,0,0,16,15,13,0,0,0,9\n0,0,0,0,11,10,0,4,0,0,0,12,12,16,0,0,0,0,9,6,16,8,0,0,0,15,6,0,14,12,0,0,0,15,14,14,16,16,15,4,0,0,0,0,11,16,0,0,0,0,0,0,12,10,0,0,0,0,5,4,12,15,4,0,4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "hidden layers lr epochs = 16 4 0.5 300: sigmoid: first layer gradient 2.135e-03 loss 2.301 right 8 of 20; relu: first layer gradient 2.065e-01 loss 1.474 right 8 of 20."
+    },
+    {
+     "test": 1,
+     "why": "hidden layers lr epochs = 16 3 0.5 200: sigmoid: first layer gradient 1.485e-02 loss 2.099 right 5 of 25; relu: first layer gradient 3.354e-01 loss 0.001 right 25 of 25."
+    },
+    {
+     "test": 2,
+     "why": "hidden layers lr epochs = 12 4 0.3 200: sigmoid: first layer gradient 3.818e-03 loss 2.082 right 4 of 16; relu: first layer gradient 2.264e-01 loss 0.187 right 14 of 16."
+    }
+   ],
+   "hints": {
+    "idea": "Same data, same starting weights, same learning rate: only the activation differs, so any gap comes from the gradients.",
+    "approach": "Copy the starting weights for each activation ([W.copy() for W in start]) so the second run does not start from the first run's result.",
+    "outline": "Draw start; grads function; for each activation: copy, train epochs times, keep the first gradient norm, final loss and right count; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the input line and digits.csv; X = pixels / 16.",
+     "Draw the starting weights once.",
+     "For each activation copy them and train: grads, then W -= lr * dW for every layer.",
+     "Keep the first layer's gradient norm in epoch 0.",
+     "After training work out the loss and the right answers; print the line."
+    ],
+    "why": "With the same weights and learning rate the sigmoid network starts with a much smaller first-layer gradient, and in every test here it ends with the higher loss. ReLU is not magic: with a learning rate that is too big its units can die and the network gets stuck too, so the learning rate still matters (7.2). Time O(epochs * n * depth * hidden * hidden)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, layers, lr, epochs = input().split()\nhidden, layers, lr, epochs = int(hidden), int(layers), float(lr), int(epochs)\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nsizes = [64] + [hidden] * layers + [10]\nrng = np.random.default_rng(0)\nstart = [rng.normal(0, 1 / np.sqrt(a), (a, b)) for a, b in zip(sizes, sizes[1:])]\n\ndef grads(X, y, Ws, act, slope):\n    n = len(X)\n    h, hs, zs = X, [X], []\n    for W in Ws[:-1]:\n        z = h @ W\n        zs.append(z)\n        h = act(z)\n        hs.append(h)\n    Z = h @ Ws[-1]\n    E = np.exp(Z - Z.max(axis=1, keepdims=True))\n    Pr = E / E.sum(axis=1, keepdims=True)\n    loss = -np.mean(np.log(np.clip(Pr[np.arange(n), y], 1e-12, 1)))\n    d = Pr - np.eye(10)[y]\n    out = [hs[-1].T @ d / n]\n    for i in range(len(Ws) - 2, -1, -1):\n        d = (d @ Ws[i + 1].T) * slope(zs[i])\n        out.append(hs[i].T @ d / n)\n    return out[::-1], loss, Pr\n\nsig = lambda z: 1 / (1 + np.exp(-z))\nACTS = {\"sigmoid\": (sig, lambda z: sig(z) * (1 - sig(z))), \"relu\": (lambda z: np.maximum(0, z), lambda z: (z > 0) * 1.0)}\n\nfor name, (act, slope) in ACTS.items():\n    Ws = [W.copy() for W in start]\n    for epoch in range(epochs):\n        dWs, loss, Pr = grads(X, y, Ws, act, slope)\n        if epoch == 0:\n            first = np.linalg.norm(dWs[0])\n        Ws = [W - lr * dW for W, dW in zip(Ws, dWs)]\n    loss, Pr = grads(X, y, Ws, act, slope)[1:]\n    right = int((Pr.argmax(axis=1) == y).sum())\n    print(f\"{name}: first layer gradient {first:.3e} loss {loss:.3f} right {right} of {len(y)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nhidden, layers, lr, epochs = input().split()\nhidden, layers, lr, epochs = int(hidden), int(layers), float(lr), int(epochs)\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nsizes = [64] + [hidden] * layers + [10]\nrng = np.random.default_rng(0)\nstart = [rng.normal(0, 1 / np.sqrt(a), (a, b)) for a, b in zip(sizes, sizes[1:])]\n# train a copy of the same weights with sigmoid and with ReLU hidden layers\nfor name in [\"sigmoid\", \"relu\"]:\n    print(f\"{name}: first layer gradient {0:.3e} loss {np.log(10):.3f} right 0 of {len(y)}\")\n"
+   },
+   "mistake": {
+    "text": "Training the second activation from the first activation's trained weights.",
+    "why": "Each run must start from the same copy of the starting weights, or the comparison is not fair."
+   }
+  }
+ ]
+}

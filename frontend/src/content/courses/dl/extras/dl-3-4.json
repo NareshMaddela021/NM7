@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-3-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Depth = number of layers; width = neurons per layer.",
+   "Weights of a network: the sum over layers of in x out + out.",
+   "One ReLU layer with n neurons on one input: at most n + 1 straight pieces.",
+   "Each tent layer doubles the pieces: depth k gives 2 to the power k.",
+   "Without ReLU between them, many layers are one straight-line layer."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nv = np.array([0.0, 1.0, 4.0, 9.0])\nprint(np.diff(v))            # [1. 3. 5.]\nprint(np.diff(np.diff(v)))   # [2. 2.]\n",
+    "note": "np.diff gives the change from each value to the next; twice gives how the change changes."
+   },
+   {
+    "code": "pairs = list(zip([4, 6, 2][:-1], [4, 6, 2][1:]))\nprint(pairs)   # [(4, 6), (6, 2)]\n",
+    "note": "Neighbouring layer sizes as (in, out) pairs."
+   },
+   {
+    "code": "g = np.linspace(0, 2, 5)\nprint(g)   # [0.  0.5 1.  1.5 2. ]\n",
+    "note": "An evenly spaced grid of x values to look at a curve."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch.nn as nn\n# net = nn.Sequential(nn.Linear(8, 4), nn.ReLU(), nn.Linear(4, 1))\n# print(sum(p.numel() for p in net.parameters()))   # 41\n",
+    "note": "Count the learned numbers of a PyTorch model. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Adding layers with no activation between them and expecting more power.",
+    "fix": "Put ReLU after every hidden layer; otherwise the layers collapse into one."
+   },
+   {
+    "mistake": "Thinking more layers always means more weights.",
+    "fix": "Count them: a deep, narrow network can be much smaller than a shallow, wide one."
+   },
+   {
+    "mistake": "Thinking deeper is always better.",
+    "fix": "Deep networks are harder to train and need more data; start small and add depth when it helps."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A one-hidden-layer ReLU network on one input has 5 hidden neurons. At most how many straight pieces can its curve have?",
+   "options": [
+    "5",
+    "6",
+    "10",
+    "32"
+   ],
+   "answer": 1,
+   "explain": "Each ReLU neuron adds at most one bend, so n neurons give at most n + 1 pieces: 6."
+  },
+  {
+   "q": "The tent layer (2 neurons) is stacked 4 times. How many pieces does the curve have on 0 to 1?",
+   "options": [
+    "8",
+    "4",
+    "16",
+    "9"
+   ],
+   "answer": 2,
+   "explain": "Each tent layer doubles the pieces: 2, 4, 8, 16. That is 8 neurons; one wide layer would need 15."
+  },
+  {
+   "q": "How many weights does a network with sizes 10, 20, 5 have?",
+   "options": [
+    "305",
+    "300",
+    "325",
+    "250"
+   ],
+   "answer": 2,
+   "explain": "10 x 20 + 20 = 220 and 20 x 5 + 5 = 105; 220 + 105 = 325."
+  },
+  {
+   "q": "Three layers are stacked with no activation in between. What can they do?",
+   "options": [
+    "More than one layer, because they are deeper",
+    "Only what one layer can do",
+    "Nothing at all",
+    "Only XOR"
+   ],
+   "answer": 1,
+   "explain": "Without activations the layers multiply into one matrix: the result is still one straight-line layer."
+  },
+  {
+   "q": "Why can a deep network need fewer weights than a wide one for the same task?",
+   "options": [
+    "Because deep layers have no biases",
+    "Because PyTorch shares weights",
+    "Because later layers re-use the features earlier layers found",
+    "Because deep networks skip the input"
+   ],
+   "answer": 2,
+   "explain": "Features on features: each layer builds on the previous one, like the tent folds doubling the pieces."
+  }
+ ]
+}

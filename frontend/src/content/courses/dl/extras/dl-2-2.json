@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-2-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "One input: z = w * x + b is a line; w is the slope, b is z at x = 0.",
+   "Bigger weight: steeper; negative weight: the line goes down; bias: moves the whole line.",
+   "Contribution of input i: w[i] * x[i]; z = sum of contributions + b.",
+   "Batch: X (n, d) @ w (d,) + b gives (n,).",
+   "A weight's size depends on units, so compare contributions instead."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nt = np.array([0, 1, 2, 3])\nline = 1.5 * t - 2\nprint(np.diff(line))\n",
+    "note": "The steps between neighbouring outputs of a one-input neuron are all equal to the weight."
+   },
+   {
+    "code": "M = np.array([[1.0, 2.0], [3.0, 0.5], [0.0, 4.0]])\ncoef = np.array([2.0, -1.0])\nscores = M @ coef + 0.5\nprint(scores.shape)\n",
+    "note": "A batch of 3 rows with 2 inputs: one score per row, shape (3,)."
+   },
+   {
+    "code": "parts = M[0] * coef\nprint(parts, parts.sum() + 0.5)\n",
+    "note": "One row's contributions; adding them and the bias gives that row's score."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch\n# lin = torch.nn.Linear(2, 1)\n# lin.weight.shape  # torch.Size([1, 2]): (out, in)\n",
+    "note": "PyTorch stores the weights as (out, in) and works out X @ weight.T + bias. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing w @ X for a batch X of shape (n, d).",
+    "fix": "The rows are examples: X @ w. w @ X needs w to have n numbers and gives a different thing (or an error)."
+   },
+   {
+    "mistake": "Calling an input unimportant because its weight is small.",
+    "fix": "Look at the contribution w[i] * x[i]; a small weight on a big input (area in sqft) can be the biggest part of z."
+   },
+   {
+    "mistake": "Adding the bias once to the sum of all rows instead of to each row.",
+    "fix": "X @ w + b adds b to every row's z; numpy does it for you when b is one number."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A one-input neuron has w = 3 and b = -2. What is z at x = 0 and how much does z grow for each 1 added to x?",
+   "options": [
+    "-2 and 3",
+    "3 and -2",
+    "1 and 3",
+    "0 and 1"
+   ],
+   "answer": 0,
+   "explain": "At x = 0 only the bias is left: z = -2. Each 1 added to x adds w = 3 to z."
+  },
+  {
+   "q": "You change only the bias from 4 to 9. What happens to the outputs?",
+   "options": [
+    "They get steeper",
+    "Nothing changes",
+    "Every output goes up by 5",
+    "Only the first output changes"
+   ],
+   "answer": 2,
+   "explain": "The bias is added to every output, so all of them move up by 9 - 4 = 5. The slope stays the same."
+  },
+  {
+   "q": "X has shape (8, 4) and w has 4 numbers. What is the shape of X @ w + b?",
+   "options": [
+    "(4,)",
+    "(8, 4)",
+    "(4, 8)",
+    "(8,)"
+   ],
+   "answer": 3,
+   "explain": "One dot product per row: 8 rows give 8 numbers, shape (8,)."
+  },
+  {
+   "q": "A price neuron has a weight of -1.2 on age in years. What does that mean?",
+   "options": [
+    "Each extra year lowers the price by 1.2",
+    "Older flats cost more",
+    "Age is not used",
+    "The bias is -1.2"
+   ],
+   "answer": 0,
+   "explain": "A negative weight lowers z as the input grows: each year adds -1.2 to the price."
+  },
+  {
+   "q": "Area in sqft has weight 0.06 and bedrooms has weight 6. For a 1,500 sqft flat with 3 bedrooms, which contributes more?",
+   "options": [
+    "Bedrooms, its weight is 100 times bigger",
+    "Area: 90 against 18",
+    "They contribute the same",
+    "Neither, only the bias counts"
+   ],
+   "answer": 1,
+   "explain": "Contributions are weight times input: 0.06 x 1500 = 90 and 6 x 3 = 18. The raw weights mislead because the units differ."
+  }
+ ]
+}

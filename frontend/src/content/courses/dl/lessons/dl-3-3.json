@@ -1,0 +1,525 @@
+{
+ "id": "dl-3-3",
+ "course": "dl",
+ "chapter": 3,
+ "n": 3,
+ "title": "Loss functions",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student works out MSE, a safe row softmax, cross-entropy and binary cross-entropy in numpy, picks the right-class probabilities correctly, and reads PyTorch's loss functions.",
+ "words": [
+  {
+   "te": "నష్ట ఫలం",
+   "en": "loss function",
+   "meaning": "One number that says how wrong the network is on some examples; training changes the weights to make it smaller."
+  },
+  {
+   "te": "సగటు వర్గ దోషం",
+   "en": "mean squared error",
+   "meaning": "The mean of (prediction - truth) squared: the loss for predicting numbers like prices."
+  },
+  {
+   "te": "మృదు గరిష్ఠం",
+   "en": "softmax",
+   "meaning": "exp of each score divided by the sum of the exps in its row: turns scores into probabilities that add up to 1."
+  },
+  {
+   "te": "అడ్డ ఎంట్రోపీ",
+   "en": "cross-entropy",
+   "meaning": "Minus the natural log of the probability the model gave to the right class: small when sure and right, big when sure and wrong."
+  },
+  {
+   "te": "ద్విమాన అడ్డ ఎంట్రోపీ",
+   "en": "binary cross-entropy",
+   "meaning": "Cross-entropy for yes or no answers: -(y log p + (1 - y) log(1 - p)) with p from a sigmoid."
+  },
+  {
+   "te": "స్కోర్లు",
+   "en": "logits",
+   "meaning": "The raw scores of the last layer, before softmax; they can be any numbers."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "How wrong is the network?",
+   "text": "నష్ట ఫలం (loss function) ఒకే ఒక సంఖ్య ఇస్తుంది: network ఎంత తప్పుగా ఉందో. చిన్నది అయితే మంచిది. Training (Chapter 4) ఈ సంఖ్యను తగ్గించడానికే weights మారుస్తుంది. సంఖ్యలు అంచనా వేసే పనికి (flat price లాంటివి) సగటు వర్గ దోషం (mean squared error, MSE), ML course లోని cost లాంటిదే. లైన్ వారీగా: errors = అంచనా - నిజం, ప్రతి error ను వర్గం (square) చేస్తాం, తర్వాత సగటు. ఇక్కడ మూడు flats: 10 lakh తప్పు 100 అవుతుంది, అందుకే పెద్ద తప్పులకు MSE ఎక్కువ శిక్ష వేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "actual = np.array([62.1, 97.5, 49.1])      # price_lakh of three flats",
+    "pred = np.array([60.0, 100.0, 59.1])        # the network's guesses",
+    "errors = pred - actual",
+    "print(\"errors:\", np.round(errors, 1))",
+    "print(\"squared:\", np.round(errors ** 2, 2))",
+    "print(\"MSE:\", round(float((errors ** 2).mean()), 3))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "errors: [-2.1  2.5 10. ]",
+    "squared: [  4.41   6.25 100.  ]",
+    "MSE: 36.887"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "actual = np.array([62.1, 97.5, 49.1])      # price_lakh of three flats",
+        "pred = np.array([60.0, 100.0, 59.1])        # the network's guesses",
+        "errors = pred - actual",
+        "print(\"errors:\", np.round(errors, 1))",
+        "print(\"squared:\", np.round(errors ** 2, 2))",
+        "print(\"MSE:\", round(float((errors ** 2).mean()), 3))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "errors: [-2.1  2.5 10. ]",
+        "squared: [  4.41   6.25 100.  ]",
+        "MSE: 36.887"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Softmax: scores into probabilities",
+   "text": "తరగతుల (classes) పనికి చివరి పొర ఒక్కో class కి ఒక score ఇస్తుంది, వాటిని logits అంటారు. మృదు గరిష్ఠం (softmax) వాటిని సంభావ్యతలు (probabilities) గా మారుస్తుంది: exp తో అన్నీ ధనాత్మకం, తర్వాత వరుస మొత్తంతో భాగిస్తాం. ముందుగా ప్రతి వరుస గరిష్ఠాన్ని (row max) తీసివేస్తాం: ఫలితం మారదు, కానీ exp పెద్ద సంఖ్యలతో overflow కాదు. లైన్ వారీగా: Z (2, 3) రెండు ఆకులకు healthy, leaf_spot, blight scores; keepdims=True తో ప్రతి వరుస తన మొత్తంతోనే భాగించబడుతుంది. చివరి print: ప్రతి వరుస మొత్తం 1.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Z = np.array([[2.0, 1.0, 0.1],      # leaf 1: healthy, leaf_spot, blight",
+    "              [0.5, 2.5, 0.3]])     # leaf 2",
+    "Z = Z - Z.max(axis=1, keepdims=True)   # safe: the biggest score becomes 0",
+    "E = np.exp(Z)",
+    "P = E / E.sum(axis=1, keepdims=True)",
+    "for row in P:",
+    "    print(\" \".join(f\"{p:.3f}\" for p in row))",
+    "print(\"row sums:\", P.sum(axis=1))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "0.659 0.242 0.099",
+    "0.109 0.802 0.089",
+    "row sums: [1. 1.]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Z = np.array([[2.0, 1.0, 0.1],      # leaf 1: healthy, leaf_spot, blight",
+        "              [0.5, 2.5, 0.3]])     # leaf 2",
+        "Z = Z - Z.max(axis=1, keepdims=True)   # safe: the biggest score becomes 0",
+        "E = np.exp(Z)",
+        "P = E / E.sum(axis=1, keepdims=True)",
+        "for row in P:",
+        "    print(\" \".join(f\"{p:.3f}\" for p in row))",
+        "print(\"row sums:\", P.sum(axis=1))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.659 0.242 0.099",
+        "0.109 0.802 0.089",
+        "row sums: [1. 1.]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Cross-entropy: minus log of the right class",
+   "text": "తరగతుల పనికి నష్టం: అడ్డ ఎంట్రోపీ (cross-entropy) = -log(p[y]), సరైన class కి model ఇచ్చిన సంభావ్యత మీద మాత్రమే. సరైన class కి 0.9 ఇస్తే నష్టం 0.105, చిన్నది; 0.1 ఇస్తే 2.303; 0.01 ఇస్తే 4.605. అంటే నమ్మకంగా తప్పు చెబితే పెద్ద శిక్ష. Batch కి: P[np.arange(n), y] ప్రతి వరుస నుంచి దాని సరైన class సంభావ్యతను తీస్తుంది, తర్వాత -log, సగటు. ఇక్కడ మొదటి ఆకు healthy (0), రెండవది leaf_spot (1). np.log అంటే సహజ log (natural log).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "for p in [0.9, 0.5, 0.1, 0.01]:",
+    "    print(\"p of the right class\", p, \"loss\", round(float(-np.log(p)), 3))",
+    "",
+    "P = np.array([[0.659, 0.242, 0.099],     # the softmax of the last step",
+    "              [0.109, 0.802, 0.089]])",
+    "y = np.array([0, 1])                     # right classes",
+    "right = P[np.arange(len(y)), y]          # one probability per row",
+    "print(\"right-class probabilities:\", right)",
+    "print(\"mean cross-entropy:\", round(float(-np.log(right).mean()), 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "p of the right class 0.9 loss 0.105",
+    "p of the right class 0.5 loss 0.693",
+    "p of the right class 0.1 loss 2.303",
+    "p of the right class 0.01 loss 4.605",
+    "right-class probabilities: [0.659 0.802]",
+    "mean cross-entropy: 0.319"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for p in [0.9, 0.5, 0.1, 0.01]:",
+        "    print(\"p of the right class\", p, \"loss\", round(float(-np.log(p)), 3))",
+        "",
+        "P = np.array([[0.659, 0.242, 0.099],     # the softmax of the last step",
+        "              [0.109, 0.802, 0.089]])",
+        "y = np.array([0, 1])                     # right classes",
+        "right = P[np.arange(len(y)), y]          # one probability per row",
+        "print(\"right-class probabilities:\", right)",
+        "print(\"mean cross-entropy:\", round(float(-np.log(right).mean()), 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "p of the right class 0.9 loss 0.105",
+        "p of the right class 0.5 loss 0.693",
+        "p of the right class 0.1 loss 2.303",
+        "p of the right class 0.01 loss 4.605",
+        "right-class probabilities: [0.659 0.802]",
+        "mean cross-entropy: 0.319"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Binary cross-entropy for yes or no",
+   "text": "అవును లేదా కాదు పనికి (ఒక review positive నా? ఒక UPI చెల్లింపు మోసమా?) ఒకే sigmoid output p వస్తుంది (2.3). ద్విమాన అడ్డ ఎంట్రోపీ (binary cross-entropy): y = 1 అయితే -log(p), y = 0 అయితే -log(1 - p). ఒకే సూత్రంలో: -(y log p + (1 - y) log(1 - p)). లైన్ వారీగా: మూడు reviews, model సంభావ్యతలు 0.9, 0.2, 0.6; నిజాలు positive, negative, negative. మూడవది తప్పు (0.6 అని చెప్పింది, నిజం 0), అందుకే దాని నష్టం పెద్దది. log(0) కాకుండా np.clip తో p ను 1e-12 మరియు 1 - 1e-12 మధ్య ఉంచుతాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "p = np.array([0.9, 0.2, 0.6])     # model: probability of positive",
+    "y = np.array([1, 0, 0])           # truth: positive, negative, negative",
+    "p = np.clip(p, 1e-12, 1 - 1e-12)",
+    "losses = -(y * np.log(p) + (1 - y) * np.log(1 - p))",
+    "print(\"each:\", \" \".join(f\"{v:.3f}\" for v in losses))",
+    "print(\"mean:\", round(float(losses.mean()), 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "each: 0.105 0.223 0.916",
+    "mean: 0.415"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "p = np.array([0.9, 0.2, 0.6])     # model: probability of positive",
+        "y = np.array([1, 0, 0])           # truth: positive, negative, negative",
+        "p = np.clip(p, 1e-12, 1 - 1e-12)",
+        "losses = -(y * np.log(p) + (1 - y) * np.log(1 - p))",
+        "print(\"each:\", \" \".join(f\"{v:.3f}\" for v in losses))",
+        "print(\"mean:\", round(float(losses.mean()), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "each: 0.105 0.223 0.916",
+        "mean: 0.415"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Sure and wrong, or unsure and right?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. రెండు models, రెండు అంకెల (digits) బొమ్మలు. Model A రెండింటికీ సరైన class కి 0.6 ఇస్తుంది. Model B మొదటిదానికి 0.99 ఇస్తుంది, కానీ రెండవదానికి 0.2 మాత్రమే. ఎవరి సగటు cross-entropy తక్కువ? Code చదివి ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "a = np.array([0.6, 0.6])     # model A: probability of the right digit",
+    "b = np.array([0.99, 0.2])    # model B",
+    "print(\"A:\", round(float(-np.log(a).mean()), 3))",
+    "print(\"B:\", round(float(-np.log(b).mean()), 3))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "A: 0.511",
+    "B: 0.81"
+   ],
+   "guess": {
+    "question": "Which model has the lower mean cross-entropy?",
+    "options": [
+     "Model B, because 0.99 is almost perfect",
+     "Model A, the steady one",
+     "They are the same",
+     "It cannot be worked out"
+    ],
+    "answer": 1,
+    "explain": "A: -log 0.6 = 0.511 for both, mean 0.511. B: -log 0.99 = 0.010 and -log 0.2 = 1.609, mean 0.810. One low probability for the right class costs more than a very sure right answer saves."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "a = np.array([0.6, 0.6])     # model A: probability of the right digit",
+        "b = np.array([0.99, 0.2])    # model B",
+        "print(\"A:\", round(float(-np.log(a).mean()), 3))",
+        "print(\"B:\", round(float(-np.log(b).mean()), 3))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "a = np.array([0.6, 0.6])     # model A: probability of the right digit",
+        "b = np.array([0.99, 0.2])    # model B",
+        "print(\"A:\", round(float(-np.log(a).mean()), 3))",
+        "print(\"B:\", round(float(-np.log(b).mean()), 3))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "A: 0.511",
+        "B: 0.81"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: P[:, y] instead of P[rows, y]",
+   "text": "చాలామంది చేసే తప్పు: సరైన class సంభావ్యతలను P[:, y] తో తీయడం. అది ప్రతి వరుస నుంచి y లోని అన్ని columns తీసి ఒక (n, n) పట్టిక ఇస్తుంది, error లేకుండా. దాని సగటు తప్పు నష్టం: ఇక్కడ 1.425, నిజం 0.364. సరిచేయడం: P[np.arange(n), y], అంటే వరుస i నుంచి column y[i] మాత్రమే. ఎప్పుడూ ఆకారం (shape) చూడండి: right ఆకారం (n,) ఉండాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "P = np.array([[0.7, 0.2, 0.1],",
+    "              [0.1, 0.8, 0.1],",
+    "              [0.2, 0.2, 0.6]])",
+    "y = np.array([0, 1, 2])",
+    "wrong = P[:, y]                          # (3, 3): every row, every label",
+    "right = P[np.arange(len(y)), y]          # (3,): row i, column y[i]",
+    "print(\"shapes:\", wrong.shape, right.shape)",
+    "print(\"wrong loss:\", round(float(-np.log(wrong).mean()), 3))",
+    "print(\"right loss:\", round(float(-np.log(right).mean()), 3))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "shapes: (3, 3) (3,)",
+    "wrong loss: 1.425",
+    "right loss: 0.364"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "P = np.array([[0.7, 0.2, 0.1],",
+        "              [0.1, 0.8, 0.1],",
+        "              [0.2, 0.2, 0.6]])",
+        "y = np.array([0, 1, 2])",
+        "wrong = P[:, y]                          # (3, 3): every row, every label",
+        "right = P[np.arange(len(y)), y]          # (3,): row i, column y[i]",
+        "print(\"shapes:\", wrong.shape, right.shape)",
+        "print(\"wrong loss:\", round(float(-np.log(wrong).mean()), 3))",
+        "print(\"right loss:\", round(float(-np.log(right).mean()), 3))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shapes: (3, 3) (3,)",
+        "wrong loss: 1.425",
+        "right loss: 0.364"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Loss functions: MSE, softmax cross-entropy, binary cross-entropy",
+   "text": "ఇవే మూడు ముఖ్యమైన నష్ట ఫలాలు: సంఖ్యలకు MSE, చాలా classes కి softmax తర్వాత cross-entropy, అవును / కాదు కి binary cross-entropy. numpy function softmax_ce scores (logits) నుంచి నేరుగా నష్టం లెక్కిస్తుంది, np.clip తో log(0) రాదు. PyTorch లో F.cross_entropy కూడా logits నే తీసుకుంటుంది, softmax లోపలే చేస్తుంది: దానికి softmax ఇవ్వకండి. PyTorch ఈ browser లో run కాదు: ఆ lines Google Colab లో try చేయండి; అదే 0.3185 ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def softmax_ce(Z, y):",
+    "    Z = Z - Z.max(axis=1, keepdims=True)",
+    "    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+    "    right = np.clip(P[np.arange(len(y)), y], 1e-12, 1)",
+    "    return -np.log(right).mean()",
+    "",
+    "Z = np.array([[2.0, 1.0, 0.1], [0.5, 2.5, 0.3]])",
+    "y = np.array([0, 1])",
+    "print(\"cross-entropy:\", round(float(softmax_ce(Z, y)), 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn.functional as F",
+    "# Z = torch.tensor([[2.0, 1.0, 0.1], [0.5, 2.5, 0.3]])   # logits, not probabilities",
+    "# y = torch.tensor([0, 1])",
+    "# print(round(F.cross_entropy(Z, y).item(), 4))          # 0.3185",
+    "# p, t = torch.tensor([0.9, 0.2, 0.6]), torch.tensor([1., 0., 0.])",
+    "# print(round(F.binary_cross_entropy(p, t).item(), 3))    # 0.415",
+    "# print(F.mse_loss(torch.tensor([60., 100.]), torch.tensor([62., 97.])).item())   # 6.5"
+   ],
+   "newLine": 5,
+   "answer": [
+    "cross-entropy: 0.3185"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def softmax_ce(Z, y):",
+        "    Z = Z - Z.max(axis=1, keepdims=True)",
+        "    P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+        "    right = np.clip(P[np.arange(len(y)), y], 1e-12, 1)",
+        "    return -np.log(right).mean()",
+        "",
+        "Z = np.array([[2.0, 1.0, 0.1], [0.5, 2.5, 0.3]])",
+        "y = np.array([0, 1])",
+        "print(\"cross-entropy:\", round(float(softmax_ce(Z, y)), 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn.functional as F",
+        "# Z = torch.tensor([[2.0, 1.0, 0.1], [0.5, 2.5, 0.3]])   # logits, not probabilities",
+        "# y = torch.tensor([0, 1])",
+        "# print(round(F.cross_entropy(Z, y).item(), 4))          # 0.3185",
+        "# p, t = torch.tensor([0.9, 0.2, 0.6]), torch.tensor([1., 0., 0.])",
+        "# print(round(F.binary_cross_entropy(p, t).item(), 3))    # 0.415",
+        "# print(F.mse_loss(torch.tensor([60., 100.]), torch.tensor([62., 97.])).item())   # 6.5"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cross-entropy: 0.3185"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A loss is one number for how wrong the network is; training makes it smaller.",
+  "Numbers (prices, demand): MSE = mean of (pred - actual) squared.",
+  "Classes: softmax each row (subtract the row max, exp, divide by the row sum with keepdims=True), then cross-entropy = -log(p of the right class).",
+  "Yes or no: binary cross-entropy -(y log p + (1 - y) log(1 - p)); clip p away from 0 and 1 first.",
+  "Take the right-class probabilities with P[np.arange(n), y], never P[:, y].",
+  "PyTorch's F.cross_entropy takes logits and does the softmax itself."
+ ],
+ "recap": [
+  "Pick the loss by the task: MSE for numbers, softmax with cross-entropy for classes, binary cross-entropy for yes or no.",
+  "Cross-entropy punishes a sure wrong answer hard: -log 0.01 is 4.6, -log 0.9 is 0.1.",
+  "In PyTorch: F.mse_loss, F.cross_entropy (logits in) and F.binary_cross_entropy; try them in Google Colab."
+ ]
+}

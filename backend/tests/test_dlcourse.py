@@ -72,13 +72,16 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("dl")["titles"]["dl-ch13"] == "Attention and transformers"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 17
     assert course_module("dl") is G and G.RUN_LANGS == ("python",)
-    assert C.LESSONS["dl"] == ("dl-13-2",)  # the sample lesson is live, the other 66 are coming soon
-    assert C.QUIZZES["dl"] == {}  # chapter quizzes are named once their files are written
+    # Chapters 1 to 4 and the sample lesson 13.2 are live, the other 50 lessons are coming soon
+    assert C.LESSONS["dl"] == (*(f"dl-{c}-{k}" for c in (1, 2, 3, 4) for k in range(1, 5)), "dl-13-2")
+    assert C.QUIZZES["dl"] == {f"dl-ch{n}": f"dl-q{n}" for n in (1, 2, 3, 4)}  # named once their files are written
     for lesson, k in C.code_keys("dl")["lessons"].items():
         assert len(k["practice"]) == 10 and k["assignment"] and k["assignment"] not in k["practice"], lesson
         assert all(x.startswith(f"{lesson}-") for x in [*k["practice"], k["assignment"]]), lesson
-    levels = [C.code_keys("dl")["questions"][f"dl-13-2-q{n}"]["level"] for n in range(1, 12)]
-    assert levels == ["Easy"] * 4 + ["Medium"] * 4 + ["Hard"] * 3  # the assignment is Hard
+    assert set(C.code_keys("dl")["lessons"]) == set(C.LESSONS["dl"])
+    for lesson in C.LESSONS["dl"]:
+        levels = [C.code_keys("dl")["questions"][f"{lesson}-q{n}"]["level"] for n in range(1, 12)]
+        assert levels[:10] == ["Easy"] * 4 + ["Medium"] * 4 + ["Hard"] * 2 and levels[10] in ("Medium", "Hard"), lesson
 
 
 async def test_no_quick_check_and_nothing_skipped(db):

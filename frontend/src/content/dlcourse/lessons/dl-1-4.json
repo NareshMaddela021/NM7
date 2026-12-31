@@ -1,0 +1,934 @@
+{
+ "lesson": "dl-1-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three boxes in a row, milk to cups to rupees, with the rate of each arrow written on it (8 cups per litre, 10 rupees per cup) and 80 rupees per litre for the whole chain."
+  },
+  "example": "At a tea stall, one litre of milk makes 8 cups and each cup brings 10 rupees, so one more litre brings 80 rupees. Rates along a chain multiply.",
+  "name": "The chain rule",
+  "definition": "The slope of a function of a function is the outer slope times the inner slope; for a longer chain, multiply the slopes of all the links.",
+  "usedIn": "Backpropagation in every network: training crop photo readers, Telugu voice models, review sorters and power demand forecasts."
+ },
+ "questions": [
+  {
+   "id": "dl-1-4-q1",
+   "display": "1.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Multiply the local slopes",
+   "prompt": "One line: the local slopes of the links of a chain, in order. Print the slope of the whole chain (the product of the local slopes) with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "-2.5 -3\n",
+     "out": "7.500"
+    },
+    {
+     "in": "3.5 -1 -3\n",
+     "out": "10.500"
+    },
+    {
+     "in": "3.5 3.5 3 -3.5\n",
+     "out": "-128.625"
+    },
+    {
+     "in": "-2.5 -4\n",
+     "out": "10.000"
+    },
+    {
+     "in": "-1 -2.5 1.5\n",
+     "out": "3.750"
+    },
+    {
+     "in": "-3 -2.5 3 -0.5\n",
+     "out": "-11.250"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Multiply the local slopes -2.5, -3: 7.500."
+    },
+    {
+     "test": 1,
+     "why": "Multiply the local slopes 3.5, -1, -3: 10.500."
+    },
+    {
+     "test": 2,
+     "why": "Multiply the local slopes 3.5, 3.5, 3, -3.5: -128.625."
+    }
+   ],
+   "hints": {
+    "idea": "Along a chain, rates multiply.",
+    "approach": "np.prod(slopes) multiplies every number in an array.",
+    "outline": "slopes = np.array(...); print np.prod(slopes) with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the slopes into a numpy array.",
+     "Multiply them all with np.prod (or a loop).",
+     "Print with 3 decimals."
+    ],
+    "why": "Litres to cups to rupees: 8 cups per litre times 10 rupees per cup. A network's layers are links in the same way. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nslopes = np.array([float(v) for v in input().split()])\nprint(f\"{np.prod(slopes):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nslopes = np.array([float(v) for v in input().split()])\n# the slope of the whole chain is the product of the local slopes\nprint(f\"{slopes.sum():.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding the local slopes.",
+    "why": "The chain rule multiplies: 8 cups per litre and 10 rupees per cup give 80 rupees per litre, not 18."
+   }
+  },
+  {
+   "id": "dl-1-4-q2",
+   "display": "1.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Inside and outside",
+   "prompt": "One line: a b x for y = (a x + b) squared. Print four lines, each with exactly 2 decimals: u <inner value a x + b>, outer <2u>, inner <a> and slope <outer x inner>.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 1 2.5\n",
+     "out": "u 8.50\nouter 17.00\ninner 3.00\nslope 51.00"
+    },
+    {
+     "in": "-3.5 5 0.5\n",
+     "out": "u 3.25\nouter 6.50\ninner -3.50\nslope -22.75"
+    },
+    {
+     "in": "3 -5 -2.5\n",
+     "out": "u -12.50\nouter -25.00\ninner 3.00\nslope -75.00"
+    },
+    {
+     "in": "3 -4 3\n",
+     "out": "u 5.00\nouter 10.00\ninner 3.00\nslope 30.00"
+    },
+    {
+     "in": "-4 -4 2.5\n",
+     "out": "u -14.00\nouter -28.00\ninner -4.00\nslope 112.00"
+    },
+    {
+     "in": "2 5 -1.5\n",
+     "out": "u 2.00\nouter 4.00\ninner 2.00\nslope 8.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "u = 3 x 2.5 + 1 = 8.50; outer slope 2u = 17.00; inner slope a = 3.00; slope 51.00."
+    },
+    {
+     "test": 1,
+     "why": "u = -3.5 x 0.5 + 5 = 3.25; outer slope 2u = 6.50; inner slope a = -3.50; slope -22.75."
+    },
+    {
+     "test": 2,
+     "why": "u = 3 x -2.5 + -5 = -12.50; outer slope 2u = -25.00; inner slope a = 3.00; slope -75.00."
+    }
+   ],
+   "hints": {
+    "idea": "The inner function is u = a x + b, the outer is u squared.",
+    "approach": "Outer slope 2u (rule of 1.3), inner slope a (rule of 1.3).",
+    "outline": "u = a * x + b; outer = 2 * u; inner = a; print the four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, b, x.",
+     "u = a * x + b.",
+     "outer = 2 * u; inner = a.",
+     "Print u, outer, inner and outer * inner."
+    ],
+    "why": "Splitting a function into an inside and an outside is how every slope in a network is found, one layer at a time. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, b, x = map(float, input().split())\nu = a * x + b\nouter = 2 * u\ninner = a\nprint(f\"u {u:.2f}\")\nprint(f\"outer {outer:.2f}\")\nprint(f\"inner {inner:.2f}\")\nprint(f\"slope {outer * inner:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, b, x = map(float, input().split())\nu = a * x + b\n# outer slope of u squared, inner slope of a * x + b, and their product\nprint(f\"u {u:.2f}\")\nprint(f\"outer {0:.2f}\")\nprint(f\"inner {0:.2f}\")\nprint(f\"slope {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Working out the outer slope as 2x.",
+    "why": "The outer function is u squared, so its slope is 2u, taken at u = a x + b."
+   }
+  },
+  {
+   "id": "dl-1-4-q3",
+   "display": "1.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Check the chain rule by a tiny step",
+   "prompt": "Line 1: a b for f(x) = (a x + b) squared. Line 2: some x values.\nFor each x print x <x> rule <slope> step <slope>: the chain rule 2(a x + b) x a and the tiny-step slope (f(x + h) - f(x)) / h with h = 0.00001, both with exactly 3 decimals, x as :g writes it.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "-2.5 -2\n-2 -2.5\n",
+     "out": "x -2 rule -15.000 step -15.000\nx -2.5 rule -21.250 step -21.250"
+    },
+    {
+     "in": "2 -4\n-2 -1 1.5\n",
+     "out": "x -2 rule -32.000 step -32.000\nx -1 rule -24.000 step -24.000\nx 1.5 rule -4.000 step -4.000"
+    },
+    {
+     "in": "-2.5 1\n-0.5 1.5 0.5 1.5\n",
+     "out": "x -0.5 rule -11.250 step -11.250\nx 1.5 rule 13.750 step 13.750\nx 0.5 rule 1.250 step 1.250\nx 1.5 rule 13.750 step 13.750"
+    },
+    {
+     "in": "3 -5\n0 2\n",
+     "out": "x 0 rule -30.000 step -30.000\nx 2 rule 6.000 step 6.000"
+    },
+    {
+     "in": "-3 2\n1.5 2 -0.5\n",
+     "out": "x 1.5 rule 15.000 step 15.000\nx 2 rule 24.000 step 24.000\nx -0.5 rule -21.000 step -21.000"
+    },
+    {
+     "in": "2 4\n-2.5 -2 -0.5 2.5\n",
+     "out": "x -2.5 rule -4.000 step -4.000\nx -2 rule 0.000 step 0.000\nx -0.5 rule 12.000 step 12.000\nx 2.5 rule 36.000 step 36.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The chain rule 2(ax + b) x a and the tiny step agree: x -2 rule -15.000 step -15.000; x -2.5 rule -21.250 step -21.250."
+    },
+    {
+     "test": 1,
+     "why": "The chain rule 2(ax + b) x a and the tiny step agree: x -2 rule -32.000 step -32.000; x -1 rule -24.000 step -24.000; x 1.5 rule -4.000 step -4.000."
+    },
+    {
+     "test": 2,
+     "why": "The chain rule 2(ax + b) x a and the tiny step agree: x -0.5 rule -11.250 step -11.250; x 1.5 rule 13.750 step 13.750; x 0.5 rule 1.250 step 1.250; x 1.5 rule 13.750 step 13.750."
+    }
+   ],
+   "hints": {
+    "idea": "The two numbers should agree to about 3 decimals.",
+    "approach": "Write f(x) once; rule = 2 * (a * x + b) * a; step = (f(x + h) - f(x)) / h.",
+    "outline": "Read a, b, xs; def f; for each x: rule, step; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, b and the x values.",
+     "Write f(x) = (a * x + b) ** 2.",
+     "rule = 2 * (a * x + b) * a.",
+     "step = (f(x + h) - f(x)) / h.",
+     "Print both for each x."
+    ],
+    "why": "A tiny step is the safety net for any slope worked out by hand; deep learning people call it a gradient check (4.3). Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, b = map(float, input().split())\nxs = [float(v) for v in input().split()]\nh = 0.00001\n\ndef f(x):\n    return (a * x + b) ** 2\n\nfor x in xs:\n    rule = 2 * (a * x + b) * a\n    step = (f(x + h) - f(x)) / h\n    print(f\"x {x:g} rule {rule:.3f} step {step:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, b = map(float, input().split())\nxs = [float(v) for v in input().split()]\nh = 0.00001\nfor x in xs:\n    # the chain rule, then the tiny-step slope of (a * x + b) squared\n    print(f\"x {x:g} rule {0:.3f} step {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Using h = 1 for the tiny step.",
+    "why": "A big h measures the curve far away; use h = 0.00001 as the task says."
+   }
+  },
+  {
+   "id": "dl-1-4-q4",
+   "display": "1.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The slope of a squared error for w",
+   "prompt": "One example per line until the input ends: x y w. The model is pred = w * x (no b) and the loss is (w * x - y) squared.\nFor each line print err <w * x - y> dw <slope of the loss for w>, both with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1.5 98 56\n0.6 106 68\n",
+     "out": "err -14.00 dw -42.00\nerr -65.20 dw -78.24"
+    },
+    {
+     "in": "1.5 85 41\n1.4 80 86\n1.8 103 37\n",
+     "out": "err -23.50 dw -70.50\nerr 40.40 dw 113.12\nerr -36.40 dw -131.04"
+    },
+    {
+     "in": "1 91 53\n1.4 80 53\n0.9 75 77\n1.6 33 78\n",
+     "out": "err -38.00 dw -76.00\nerr -5.80 dw -16.24\nerr -5.70 dw -10.26\nerr 91.80 dw 293.76"
+    },
+    {
+     "in": "1.3 55 37\n1.9 67 69\n",
+     "out": "err -6.90 dw -17.94\nerr 64.10 dw 243.58"
+    },
+    {
+     "in": "1.5 96 52\n0.8 103 69\n1.3 47 62\n",
+     "out": "err -18.00 dw -54.00\nerr -47.80 dw -76.48\nerr 33.60 dw 87.36"
+    },
+    {
+     "in": "1.5 115 53\n0.7 93 70\n1.1 103 56\n1.2 94 42\n",
+     "out": "err -35.50 dw -106.50\nerr -44.00 dw -61.60\nerr -41.40 dw -91.08\nerr -43.60 dw -104.64"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "err = w * x - y; dw = 2 * err * x (outer 2 err, inner x): err -14.00 dw -42.00; err -65.20 dw -78.24."
+    },
+    {
+     "test": 1,
+     "why": "err = w * x - y; dw = 2 * err * x (outer 2 err, inner x): err -23.50 dw -70.50; err 40.40 dw 113.12; err -36.40 dw -131.04."
+    },
+    {
+     "test": 2,
+     "why": "err = w * x - y; dw = 2 * err * x (outer 2 err, inner x): err -38.00 dw -76.00; err -5.80 dw -16.24; err -5.70 dw -10.26; err 91.80 dw 293.76."
+    }
+   ],
+   "hints": {
+    "idea": "Outer: the loss is err squared, slope 2 err. Inner: err = w * x - y, slope x for w.",
+    "approach": "dw = 2 * err * x.",
+    "outline": "Loop until EOFError; err = w * x - y; dw = 2 * err * x; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, y, w lines until EOFError.",
+     "err = w * x - y.",
+     "dw = 2 * err * x (outer times inner).",
+     "Print err and dw."
+    ],
+    "why": "This is one weight's gradient for one flat, the very number gradient descent needs. Time O(1) per line."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        x, y, w = map(float, input().split())\n    except EOFError:\n        break\n    err = w * x - y\n    dw = 2 * err * x\n    print(f\"err {err:.2f} dw {dw:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        x, y, w = map(float, input().split())\n    except EOFError:\n        break\n    err = w * x - y\n    # chain rule: slope of err squared for err, times slope of err for w\n    print(f\"err {err:.2f} dw {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing dw = 2 * err and forgetting the inner slope x.",
+    "why": "err depends on w through w * x, so multiply by x."
+   }
+  },
+  {
+   "id": "dl-1-4-q5",
+   "display": "1.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A chain of straight-line links",
+   "prompt": "Line 1: a start value x. Then one link per line until the input ends: a b, meaning t becomes a x t + b.\nRun x through the links in order and print the value after each link with exactly 2 decimals, one per line. Then print slope <value> (the product of the a's, 3 decimals) and check <value>: the tiny-step slope of the whole chain at x (h = 0.00001), 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1\n1.5 0\n-2 -2\n",
+     "out": "1.50\n-5.00\nslope -3.000\ncheck -3.000"
+    },
+    {
+     "in": "2\n1.5 -3\n-2 -2\n0.5 4\n",
+     "out": "0.00\n-2.00\n3.00\nslope -1.500\ncheck -1.500"
+    },
+    {
+     "in": "-3\n2 -1\n-2.5 0\n1 4\n-3 1\n",
+     "out": "-7.00\n17.50\n21.50\n-63.50\nslope 15.000\ncheck 15.000"
+    },
+    {
+     "in": "3\n0.5 -2\n0 -1\n",
+     "out": "-0.50\n-1.00\nslope 0.000\ncheck 0.000"
+    },
+    {
+     "in": "2\n-1 2\n0 3\n-3 2\n",
+     "out": "0.00\n3.00\n-7.00\nslope 0.000\ncheck 0.000"
+    },
+    {
+     "in": "0\n-1.5 0\n-2.5 -4\n3 -2\n0 1\n",
+     "out": "0.00\n-4.00\n-14.00\n1.00\nslope 0.000\ncheck 0.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The values after each link: 1.50, -5.00. The slope -3.000 is the product of the a's, and the tiny step gives -3.000."
+    },
+    {
+     "test": 1,
+     "why": "The values after each link: 0.00, -2.00, 3.00. The slope -1.500 is the product of the a's, and the tiny step gives -1.500."
+    },
+    {
+     "test": 2,
+     "why": "The values after each link: -7.00, 17.50, 21.50, -63.50. The slope 15.000 is the product of the a's, and the tiny step gives 15.000."
+    }
+   ],
+   "hints": {
+    "idea": "Each link's local slope is its a; the whole chain's slope is their product.",
+    "approach": "A function run(t) that applies all links lets you take the tiny step on the whole chain.",
+    "outline": "Read x and the links; print each value; np.prod of the a's; (run(x + h) - run(x)) / h."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, then the links into a list.",
+     "Apply the links one by one, printing each value.",
+     "slope = the product of the a's.",
+     "check = (run(x + h) - run(x)) / h.",
+     "Print slope and check."
+    ],
+    "why": "A stack of straight-line layers is still a straight line: its slope is the product of the a's, the same at every x. 2.3 shows why networks need a bend (an activation) between layers. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = float(input())\nlinks = []\nwhile True:\n    try:\n        a, b = map(float, input().split())\n    except EOFError:\n        break\n    links.append((a, b))\n\ndef run(t):\n    for a, b in links:\n        t = a * t + b\n    return t\n\nt = x\nfor a, b in links:\n    t = a * t + b\n    print(f\"{t:.2f}\")\nslope = np.prod([a for a, b in links])\nh = 0.00001\nprint(f\"slope {slope:.3f}\")\nprint(f\"check {(run(x + h) - run(x)) / h:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = float(input())\nlinks = []\nwhile True:\n    try:\n        a, b = map(float, input().split())\n    except EOFError:\n        break\n    links.append((a, b))\n# print the value after each link, the slope (product of the local slopes) and a tiny-step check\nprint(f\"slope {0:.3f}\")\nprint(f\"check {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Multiplying the b's too.",
+    "why": "The slope of a x t + b for t is a; b only shifts the value."
+   }
+  },
+  {
+   "id": "dl-1-4-q6",
+   "display": "1.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Slopes for w and b of one flat",
+   "prompt": "One line: x y w b (x the area in 1000 sqft, y the price in lakh). The model is pred = w * x + b, err = pred - y and loss = err squared.\nPrint pred, err, loss, dw and db, one per line, like pred 65.00, each with exactly 2 decimals: dw and db are the slopes of the loss for w and for b by the chain rule.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.9 53 39 -8\n",
+     "out": "pred 27.10\nerr -25.90\nloss 670.81\ndw -46.62\ndb -51.80"
+    },
+    {
+     "in": "1.1 50 76 6\n",
+     "out": "pred 89.60\nerr 39.60\nloss 1568.16\ndw 87.12\ndb 79.20"
+    },
+    {
+     "in": "1.3 75 57 6\n",
+     "out": "pred 80.10\nerr 5.10\nloss 26.01\ndw 13.26\ndb 10.20"
+    },
+    {
+     "in": "1.5 46 77 2\n",
+     "out": "pred 117.50\nerr 71.50\nloss 5112.25\ndw 214.50\ndb 143.00"
+    },
+    {
+     "in": "1.8 37 40 -4\n",
+     "out": "pred 68.00\nerr 31.00\nloss 961.00\ndw 111.60\ndb 62.00"
+    },
+    {
+     "in": "1.2 107 33 -9\n",
+     "out": "pred 30.60\nerr -76.40\nloss 5836.96\ndw -183.36\ndb -152.80"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pred 27.10, err -25.90, loss 670.81; dw = 2 * err * x and db = 2 * err: dw -46.62, db -51.80."
+    },
+    {
+     "test": 1,
+     "why": "pred 89.60, err 39.60, loss 1568.16; dw = 2 * err * x and db = 2 * err: dw 87.12, db 79.20."
+    },
+    {
+     "test": 2,
+     "why": "pred 80.10, err 5.10, loss 26.01; dw = 2 * err * x and db = 2 * err: dw 13.26, db 10.20."
+    }
+   ],
+   "hints": {
+    "idea": "loss depends on err, err on pred, pred on w and b.",
+    "approach": "dw = 2 * err * x and db = 2 * err (the slope of pred for b is 1).",
+    "outline": "Read the four numbers; pred; err; loss; dw; db; print five lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, y, w and b.",
+     "pred = w * x + b; err = pred - y; loss = err ** 2.",
+     "dw = 2 * err * x.",
+     "db = 2 * err.",
+     "Print the five lines."
+    ],
+    "why": "Three links, two weights: the same outer slope 2 err is shared, and each weight brings its own inner slope. Backprop reuses shared pieces the same way. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx, y, w, b = map(float, input().split())\npred = w * x + b\nerr = pred - y\nloss = err ** 2\ndw = 2 * err * x\ndb = 2 * err\nprint(f\"pred {pred:.2f}\")\nprint(f\"err {err:.2f}\")\nprint(f\"loss {loss:.2f}\")\nprint(f\"dw {dw:.2f}\")\nprint(f\"db {db:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx, y, w, b = map(float, input().split())\npred = w * x + b\nerr = pred - y\nloss = err ** 2\n# the chain rule for w and for b\nprint(f\"pred {pred:.2f}\")\nprint(f\"err {err:.2f}\")\nprint(f\"loss {loss:.2f}\")\nprint(f\"dw {0:.2f}\")\nprint(f\"db {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using err = y - pred and keeping the same formulas.",
+    "why": "Then the signs of dw and db flip. Keep err = pred - y, as the task says."
+   }
+  },
+  {
+   "id": "dl-1-4-q7",
+   "display": "1.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Slopes of a mean squared error",
+   "prompt": "Line 1: x values; line 2: y values; line 3: w b. The cost is the mean of (w * x + b - y) squared over all rows.\nPrint cost <value>, then dw <value> db <value> (the chain rule, mean of the per-row slopes), then check dw <value>: the tiny-step slope of the cost for w with h = 0.000001. All with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1.5 1.9 1.8\n87 110.7 104.5\n57 -7\n",
+     "out": "cost 79.940\ndw -31.087 db -17.867\ncheck dw -31.087"
+    },
+    {
+     "in": "0.7 1 0.7 1.4\n35.1 55.9 34.2 77.4\n70 4\n",
+     "out": "cost 401.655\ndw 39.115 db 39.700\ncheck dw 39.115"
+    },
+    {
+     "in": "0.6 0.8 0.6 1.2 1.7\n32.8 36.8 36.4 63.5 99\n56 -6\n",
+     "out": "cost 41.962\ndw -10.488 db -9.640\ncheck dw -10.488"
+    },
+    {
+     "in": "1.6 1.1 1.5\n86.3 60.9 85.9\n53 -10\n",
+     "out": "cost 186.657\ndw -37.907 db -27.000\ncheck dw -37.907"
+    },
+    {
+     "in": "0.7 0.8 1.1 1.6\n30.9 49.9 59.4 92\n64 -2\n",
+     "out": "cost 73.415\ndw 15.555 db 14.300\ncheck dw 15.555"
+    },
+    {
+     "in": "0.6 0.9 1.5 0.7 1.4\n30 48.4 86.7 41.7 75.3\n77 -5\n",
+     "out": "cost 350.556\ndw 40.108 db 34.240\ncheck dw 40.108"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The slopes of a mean are the means of the per-row slopes: dw -31.087 db -17.867; the tiny step agrees, check dw -31.087."
+    },
+    {
+     "test": 1,
+     "why": "The slopes of a mean are the means of the per-row slopes: dw 39.115 db 39.700; the tiny step agrees, check dw 39.115."
+    },
+    {
+     "test": 2,
+     "why": "The slopes of a mean are the means of the per-row slopes: dw -10.488 db -9.640; the tiny step agrees, check dw -10.488."
+    }
+   ],
+   "hints": {
+    "idea": "The slope of a mean is the mean of the slopes.",
+    "approach": "err = w * x + b - y; dw = np.mean(2 * err * x); db = np.mean(2 * err).",
+    "outline": "Read x, y, w, b; cost(w, b); err; dw; db; tiny step for w; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the three lines.",
+     "err = w * x + b - y, element-wise.",
+     "dw = np.mean(2 * err * x); db = np.mean(2 * err).",
+     "The tiny step changes only w in cost(w, b).",
+     "Print the three lines."
+    ],
+    "why": "These are exactly the gradients gradient descent used in the ML course; now you know they come from the chain rule. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nw, b = map(float, input().split())\n\ndef cost(w, b):\n    return np.mean((w * x + b - y) ** 2)\n\nerr = w * x + b - y\ndw = np.mean(2 * err * x)\ndb = np.mean(2 * err)\nh = 0.000001\nprint(f\"cost {cost(w, b):.3f}\")\nprint(f\"dw {dw:.3f} db {db:.3f}\")\nprint(f\"check dw {(cost(w + h, b) - cost(w, b)) / h:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nw, b = map(float, input().split())\nerr = w * x + b - y\n# the cost is the mean of err squared; its slopes are the means of the per-row slopes\nprint(f\"cost {0:.3f}\")\nprint(f\"dw {0:.3f} db {0:.3f}\")\nprint(f\"check dw {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Using np.sum instead of np.mean for the slopes.",
+    "why": "The cost is a mean, so its slope is the mean of the per-row slopes (the sum would be n times too big)."
+   }
+  },
+  {
+   "id": "dl-1-4-q8",
+   "display": "1.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Right or wrong slope?",
+   "prompt": "Line 1: a b for y = (a x + b) squared. Then one claim per line until the input ends: x claimed_slope.\nFor each claim print x <x> right if the claim is within 0.01 of the true slope (by the chain rule), else x <x> wrong <true slope> with 2 decimals. x as :g writes it.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "-3 -3\n0 14\n1.5 45\n2.5 -21\n",
+     "out": "x 0 wrong 18.00\nx 1.5 right\nx 2.5 wrong 63.00"
+    },
+    {
+     "in": "-2.5 -1\n0 6\n-2 8\n2.5 36.25\n1 14.5\n",
+     "out": "x 0 wrong 5.00\nx -2 wrong -20.00\nx 2.5 right\nx 1 wrong 17.50"
+    },
+    {
+     "in": "-2.5 0\n-1 -12.5\n-2 -25\n1.5 -7.5\n",
+     "out": "x -1 right\nx -2 right\nx 1.5 wrong 18.75"
+    },
+    {
+     "in": "-1.5 -1\n2.5 14.25\n1.5 -6.5\n-1 -5.5\n0 3\n",
+     "out": "x 2.5 right\nx 1.5 wrong 9.75\nx -1 wrong -1.50\nx 0 right"
+    },
+    {
+     "in": "3 1\n2.5 51\n1.5 11\n0 9\n",
+     "out": "x 2.5 right\nx 1.5 wrong 33.00\nx 0 wrong 6.00"
+    },
+    {
+     "in": "-3 -3\n0.5 29\n-1 -0\n1.5 45\n-2.5 -27\n",
+     "out": "x 0.5 wrong 27.00\nx -1 right\nx 1.5 right\nx -2.5 right"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The true slope is 2(ax + b) x a; a claim within 0.01 is right: x 0 wrong 18.00; x 1.5 right; x 2.5 wrong 63.00."
+    },
+    {
+     "test": 1,
+     "why": "The true slope is 2(ax + b) x a; a claim within 0.01 is right: x 0 wrong 5.00; x -2 wrong -20.00; x 2.5 right; x 1 wrong 17.50."
+    },
+    {
+     "test": 2,
+     "why": "The true slope is 2(ax + b) x a; a claim within 0.01 is right: x -1 right; x -2 right; x 1.5 wrong 18.75."
+    }
+   ],
+   "hints": {
+    "idea": "The true slope is 2(a x + b) x a.",
+    "approach": "Compare with abs(claim - true) < 0.01.",
+    "outline": "Read a, b; loop until EOFError; true; if close print right, else wrong and true."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a and b.",
+     "Read claims until EOFError.",
+     "true = 2 * (a * x + b) * a.",
+     "Print right or wrong with the true slope."
+    ],
+    "why": "Some claims forget the inner slope a, a very common slip. Checking claims against the rule (or a tiny step) is how bugs in hand-written gradients are caught. Time O(1) per claim."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, b = map(float, input().split())\nwhile True:\n    try:\n        x, claim = map(float, input().split())\n    except EOFError:\n        break\n    true = 2 * (a * x + b) * a\n    if abs(claim - true) < 0.01:\n        print(f\"x {x:g} right\")\n    else:\n        print(f\"x {x:g} wrong {true:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, b = map(float, input().split())\nwhile True:\n    try:\n        x, claim = map(float, input().split())\n    except EOFError:\n        break\n    # work out the true slope of (a * x + b) squared and compare it with the claim\n    print(f\"x {x:g} right\")\n"
+   },
+   "mistake": {
+    "text": "Comparing with == instead of a tolerance.",
+    "why": "Slopes are decimals; compare with abs(claim - true) < 0.01."
+   }
+  },
+  {
+   "id": "dl-1-4-q9",
+   "display": "1.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two features on the flats file",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input is w1 w2 b.\nMake X with two columns, area_sqft / 1000 and bedrooms, and y = price_lakh. The model is X @ w + b with w = [w1, w2], and the cost is the mean of (X @ w + b - y) squared. Print cost <value>, then dw1 <value> dw2 <value> db <value> by the chain rule, then check dw1 <value>: the tiny-step slope for w1 (h = 0.000001). All with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,2,10,Station Road,66.1\n880,2,5,Lake View,61.5\n640,1,3,Kaveri Nagar,45.1\n620,1,16,Lake View,27.2\n840,2,23,Station Road,42.0\n1650,3,4,Lake View,105.5\n1560,3,4,Kaveri Nagar,106.1\n1320,3,22,Mango Garden,78.8\n"
+   },
+   "tests": [
+    {
+     "in": "66 3 4\n",
+     "out": "cost 315.31\ndw1 35.87 dw2 69.78 db 32.05\ncheck dw1 35.87",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,2,10,Station Road,66.1\n880,2,5,Lake View,61.5\n640,1,3,Kaveri Nagar,45.1\n620,1,16,Lake View,27.2\n840,2,23,Station Road,42.0\n1650,3,4,Lake View,105.5\n1560,3,4,Kaveri Nagar,106.1\n1320,3,22,Mango Garden,78.8\n"
+     }
+    },
+    {
+     "in": "50 0 1\n",
+     "out": "cost 102.49\ndw1 -18.17 dw2 -35.98 db -14.07\ncheck dw1 -18.17",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n630,1,23,Mango Garden,32.4\n910,2,22,Kaveri Nagar,51.7\n970,2,7,Kaveri Nagar,63.3\n1130,2,20,Mango Garden,65.5\n720,1,25,Station Road,30.7\n1670,3,7,Mango Garden,104.3\n1340,3,20,Station Road,71.9\n1330,3,16,Mango Garden,79.6\n700,1,15,Lake View,42.9\n"
+     }
+    },
+    {
+     "in": "52 2 0\n",
+     "out": "cost 128.08\ndw1 -25.76 dw2 -51.80 db -18.25\ncheck dw1 -25.76",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1060,2,0,Station Road,67.0\n1330,3,2,Kaveri Nagar,96.0\n1590,3,10,Mango Garden,94.9\n1130,2,19,Mango Garden,60.7\n1000,2,2,Kaveri Nagar,74.0\n1040,2,14,Station Road,62.3\n1950,4,18,Mango Garden,122.7\n1410,3,10,Lake View,81.3\n1590,3,17,Kaveri Nagar,99.9\n1680,3,22,Kaveri Nagar,103.0\n"
+     }
+    },
+    {
+     "in": "41 1 1\n",
+     "out": "cost 392.08\ndw1 -46.34 dw2 -94.12 db -34.94\ncheck dw1 -46.34",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,24,Station Road,80.2\n1170,2,15,Station Road,60.4\n1080,2,3,Kaveri Nagar,68.7\n1170,2,24,Kaveri Nagar,69.7\n950,2,19,Station Road,49.3\n1020,2,18,Mango Garden,64.6\n1330,3,8,Lake View,81.1\n630,1,12,Station Road,31.8\n960,2,11,Station Road,57.1\n1440,3,18,Mango Garden,82.8\n1860,4,0,Lake View,121.8\n"
+     }
+    },
+    {
+     "in": "35 1 10\n",
+     "out": "cost 742.28\ndw1 -73.79 dw2 -135.34 db -48.50\ncheck dw1 -73.79",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1940,4,7,Lake View,118.5\n1170,2,12,Kaveri Nagar,78.7\n600,1,11,Kaveri Nagar,41.3\n1500,3,2,Station Road,96.9\n1980,3,21,Station Road,110.2\n1970,3,6,Kaveri Nagar,130.9\n820,2,5,Lake View,54.6\n1700,3,2,Kaveri Nagar,112.3\n850,2,2,Kaveri Nagar,57.9\n900,2,9,Station Road,51.6\n810,2,14,Kaveri Nagar,55.4\n1380,3,22,Station Road,79.4\n"
+     }
+    },
+    {
+     "in": "67 3 -8\n",
+     "out": "cost 183.71\ndw1 37.10 dw2 68.14 db 24.26\ncheck dw1 37.10",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,21,Lake View,68.2\n1740,3,21,Lake View,95.5\n1710,3,3,Mango Garden,105.5\n1480,3,1,Mango Garden,98.3\n1810,3,15,Kaveri Nagar,110.0\n1500,3,19,Station Road,77.3\n940,2,12,Station Road,56.3\n1150,2,24,Lake View,65.3\n1650,3,23,Mango Garden,97.2\n1590,3,16,Lake View,92.0\n1730,3,16,Station Road,102.8\n1370,3,3,Station Road,79.7\n1090,2,16,Lake View,64.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "err = X @ w + b - y; dw = 2 X.T @ err / n; db = 2 mean(err). cost 315.31; dw1 35.87 dw2 69.78 db 32.05; the tiny step gives check dw1 35.87."
+    },
+    {
+     "test": 1,
+     "why": "err = X @ w + b - y; dw = 2 X.T @ err / n; db = 2 mean(err). cost 102.49; dw1 -18.17 dw2 -35.98 db -14.07; the tiny step gives check dw1 -18.17."
+    },
+    {
+     "test": 2,
+     "why": "err = X @ w + b - y; dw = 2 X.T @ err / n; db = 2 mean(err). cost 128.08; dw1 -25.76 dw2 -51.80 db -18.25; the tiny step gives check dw1 -25.76."
+    }
+   ],
+   "hints": {
+    "idea": "For each row the slope for w_j is 2 err x_j; the cost's slope is the mean over the rows.",
+    "approach": "With matrices: err = X @ w + b - y; dw = 2 * X.T @ err / n; db = 2 * err.mean(). X.T @ err adds err * x_j over the rows for each column j.",
+    "outline": "Read CSV; X = np.column_stack([...]); y; w; err; dw; db; tiny step on w1; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X with two columns; y.",
+     "Read w1, w2, b; w = np.array([w1, w2]).",
+     "err = X @ w + b - y.",
+     "dw = 2 * X.T @ err / n; db = 2 * err.mean().",
+     "The tiny step changes only w1; print the three lines."
+    ],
+    "why": "X.T @ err gives every weight's slope in one line; this is the same formula a dense layer's backward pass uses (4.3). Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nX = np.column_stack([df[\"area_sqft\"].to_numpy() / 1000, df[\"bedrooms\"].to_numpy()])\ny = df[\"price_lakh\"].to_numpy()\nw1, w2, b = map(float, input().split())\nw = np.array([w1, w2])\nn = len(y)\n\ndef cost(w, b):\n    return np.mean((X @ w + b - y) ** 2)\n\nerr = X @ w + b - y\ndw = 2 * X.T @ err / n\ndb = 2 * err.mean()\nh = 0.000001\nprint(f\"cost {cost(w, b):.2f}\")\nprint(f\"dw1 {dw[0]:.2f} dw2 {dw[1]:.2f} db {db:.2f}\")\nprint(f\"check dw1 {(cost(w + np.array([h, 0]), b) - cost(w, b)) / h:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nw1, w2, b = map(float, input().split())\n# X: area in 1000 sqft and bedrooms; err = X @ w + b - price; slopes by the chain rule, then a tiny-step check\nprint(f\"cost {0:.2f}\")\nprint(f\"dw1 {0:.2f} dw2 {0:.2f} db {0:.2f}\")\nprint(f\"check dw1 {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing X @ err instead of X.T @ err.",
+    "why": "X is (n, 2) and err is (n,), so the slopes need X.T @ err, shape (2,)."
+   }
+  },
+  {
+   "id": "dl-1-4-q10",
+   "display": "1.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A two-link model on the power data",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday. The input is w b v.\nUse x = temp_c / 10 and y = demand_mw / 10. The model has two links: u = w * x + b, then pred = v * u. The cost is the mean of (pred - y) squared. Print cost <value>, then dw <value> db <value> dv <value> (the chain rule), all with exactly 3 decimals. Last print largest <name>: w, b or v, the weight whose slope is biggest in size. The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,46.9,25.3,1\n2025-06-02 02:00,36.3,21.8,1\n2025-06-02 04:00,35.4,23.7,1\n2025-06-02 06:00,41.0,25.6,1\n2025-06-02 08:00,56.6,28.4,1\n2025-06-02 10:00,56.1,30.3,1\n2025-06-02 12:00,61.0,33.5,1\n2025-06-02 14:00,56.5,35.3,1\n2025-06-02 16:00,63.9,35.5,1\n2025-06-02 18:00,66.7,34.5,1\n2025-06-02 20:00,71.6,31.4,1\n2025-06-02 22:00,53.7,27.1,1\n"
+   },
+   "tests": [
+    {
+     "in": "1.1 1.5 2.5\n",
+     "out": "cost 41.963\ndw 95.291 db 32.225 dv 61.263\nlargest w",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,46.9,25.3,1\n2025-06-02 02:00,36.3,21.8,1\n2025-06-02 04:00,35.4,23.7,1\n2025-06-02 06:00,41.0,25.6,1\n2025-06-02 08:00,56.6,28.4,1\n2025-06-02 10:00,56.1,30.3,1\n2025-06-02 12:00,61.0,33.5,1\n2025-06-02 14:00,56.5,35.3,1\n2025-06-02 16:00,63.9,35.5,1\n2025-06-02 18:00,66.7,34.5,1\n2025-06-02 20:00,71.6,31.4,1\n2025-06-02 22:00,53.7,27.1,1\n"
+     }
+    },
+    {
+     "in": "1.2 0 1.9\n",
+     "out": "cost 3.996\ndw 22.951 db 7.266 dv 14.495\nlargest w",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-05 00:00,45.6,26.3,1\n2025-06-05 03:00,32.4,24.9,1\n2025-06-05 06:00,39.8,27.0,1\n2025-06-05 09:00,58.3,32.4,1\n2025-06-05 12:00,56.0,35.1,1\n2025-06-05 15:00,61.2,38.3,1\n2025-06-05 18:00,62.2,35.6,1\n2025-06-05 21:00,61.3,30.3,1\n"
+     }
+    },
+    {
+     "in": "1.6 0.5 2.2\n",
+     "out": "cost 38.654\ndw 78.491 db 27.065 dv 63.236\nlargest w",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-08 00:00,43.1,24.1,1\n2025-06-08 02:00,33.1,20.9,1\n2025-06-08 04:00,30.1,22.7,1\n2025-06-08 06:00,41.4,24.5,1\n2025-06-08 08:00,49.4,28.0,1\n2025-06-08 10:00,52.6,29.2,1\n2025-06-08 12:00,55.0,32.9,1\n2025-06-08 14:00,55.0,34.0,1\n2025-06-08 16:00,55.4,34.6,1\n2025-06-08 18:00,62.1,33.5,1\n2025-06-08 20:00,66.0,30.9,1\n2025-06-08 22:00,53.1,26.3,1\n"
+     }
+    },
+    {
+     "in": "1 -0.2 2.9\n",
+     "out": "cost 2.849\ndw 26.849 db 9.017 dv 8.636\nlargest w",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-11 00:00,53.2,23.8,0\n2025-06-11 03:00,40.3,22.0,0\n2025-06-11 06:00,50.1,24.7,0\n2025-06-11 09:00,70.0,30.1,0\n2025-06-11 12:00,67.5,32.2,0\n2025-06-11 15:00,70.1,35.5,0\n2025-06-11 18:00,74.5,34.0,0\n2025-06-11 21:00,71.4,28.0,0\n"
+     }
+    },
+    {
+     "in": "0.5 1.2 1.3\n",
+     "out": "cost 4.833\ndw -15.284 db -5.319 dv -10.789\nlargest w",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-14 00:00,48.6,23.5,0\n2025-06-14 02:00,36.0,20.1,0\n2025-06-14 04:00,36.0,21.5,0\n2025-06-14 06:00,43.0,24.1,0\n2025-06-14 08:00,54.5,26.3,0\n2025-06-14 10:00,55.7,28.3,0\n2025-06-14 12:00,59.1,31.4,0\n2025-06-14 14:00,57.6,32.5,0\n2025-06-14 16:00,64.0,33.9,0\n2025-06-14 18:00,66.9,32.8,0\n2025-06-14 20:00,67.9,29.1,0\n2025-06-14 22:00,57.0,25.1,0\n"
+     }
+    },
+    {
+     "in": "1.4 1.9 1.6\n",
+     "out": "cost 18.494\ndw 38.876 db 13.627 dv 50.199\nlargest v",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-17 00:00,45.8,24.2,0\n2025-06-17 03:00,33.6,21.3,0\n2025-06-17 06:00,38.5,24.6,0\n2025-06-17 09:00,58.4,29.5,0\n2025-06-17 12:00,57.4,31.6,0\n2025-06-17 15:00,55.6,35.4,0\n2025-06-17 18:00,61.7,32.5,0\n2025-06-17 21:00,59.1,27.5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Two links: u = w x + b, pred = v u. cost 41.963; dw 95.291 db 32.225 dv 61.263; largest w: the slope for w is the biggest in size."
+    },
+    {
+     "test": 1,
+     "why": "Two links: u = w x + b, pred = v u. cost 3.996; dw 22.951 db 7.266 dv 14.495; largest w: the slope for w is the biggest in size."
+    },
+    {
+     "test": 2,
+     "why": "Two links: u = w x + b, pred = v u. cost 38.654; dw 78.491 db 27.065 dv 63.236; largest w: the slope for w is the biggest in size."
+    }
+   ],
+   "hints": {
+    "idea": "dv: the slope of pred for v is u. dw: pred for u is v, and u for w is x. db: v times 1.",
+    "approach": "err = pred - y; dv = mean(2 err u); dw = mean(2 err v x); db = mean(2 err v).",
+    "outline": "Read CSV and w, b, v; u; pred; err; cost; dw, db, dv; the name with the biggest abs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read power.csv; x and y.",
+     "u = w * x + b; pred = v * u; err = pred - y.",
+     "cost = np.mean(err ** 2).",
+     "dw = np.mean(2 * err * v * x); db = np.mean(2 * err * v); dv = np.mean(2 * err * u).",
+     "Print the slopes and the name of the biggest in size."
+    ],
+    "why": "This is a tiny two-layer network without an activation: the slope for the first layer's w passes through the second layer's v. That passing back is backpropagation (4.2). Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"power.csv\")\nx = df[\"temp_c\"].to_numpy() / 10\ny = df[\"demand_mw\"].to_numpy() / 10\nw, b, v = map(float, input().split())\nu = w * x + b                 # first link\npred = v * u                  # second link\nerr = pred - y\ncost = np.mean(err ** 2)\ndv = np.mean(2 * err * u)\ndw = np.mean(2 * err * v * x)\ndb = np.mean(2 * err * v)\nprint(f\"cost {cost:.3f}\")\nprint(f\"dw {dw:.3f} db {db:.3f} dv {dv:.3f}\")\ngrads = {\"w\": dw, \"b\": db, \"v\": dv}\nbig = max(grads, key=lambda k: abs(grads[k]))\nprint(\"largest\", big)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"power.csv\")\nw, b, v = map(float, input().split())\n# u = w * x + b, pred = v * u; the slopes of the mean squared error for w, b and v\nprint(f\"cost {0:.3f}\")\nprint(f\"dw {0:.3f} db {0:.3f} dv {0:.3f}\")\nprint(\"largest w\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting v in dw and db.",
+    "why": "w and b reach the cost through pred = v * u, so their slopes are multiplied by v."
+   }
+  },
+  {
+   "id": "dl-1-4-q11",
+   "display": "Assignment 1.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Gradient steps on flat prices",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input is w b lr steps.\nUse x = area_sqft / 1000, y = price_lakh, the model w * x + b and the cost = the mean of (w * x + b - y) squared. Print start cost <value>. Then do steps steps of gradient descent (from the ML course): work out dw and db by the chain rule, then w = w - lr x dw and b = b - lr x db. After each step print step <k> cost <value> w <value> b <value>. All with exactly 3 decimals. Last print final dw rule <value> tiny step <value> (2 decimals): the chain-rule slope for w at the final w and b and the tiny-step slope (h = 0.000001).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1960,3,14,Mango Garden,116.0\n1350,3,23,Kaveri Nagar,76.7\n1590,3,14,Kaveri Nagar,101.6\n1570,3,1,Kaveri Nagar,107.6\n1960,4,24,Lake View,108.6\n860,2,19,Station Road,45.8\n1780,3,10,Mango Garden,111.4\n1530,3,25,Station Road,77.9\n"
+   },
+   "tests": [
+    {
+     "in": "32 -1 0.2 3\n",
+     "out": "start cost 2094.608\nstep 1 cost 444.275 w 60.989 b 16.520\nstep 2 cost 146.328 w 48.868 b 8.769\nstep 3 cost 92.330 w 54.204 b 11.755\nfinal dw rule 10.40 tiny step 10.40",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1960,3,14,Mango Garden,116.0\n1350,3,23,Kaveri Nagar,76.7\n1590,3,14,Kaveri Nagar,101.6\n1570,3,1,Kaveri Nagar,107.6\n1960,4,24,Lake View,108.6\n860,2,19,Station Road,45.8\n1780,3,10,Mango Garden,111.4\n1530,3,25,Station Road,77.9\n"
+     }
+    },
+    {
+     "in": "63 -5 0.05 4\n",
+     "out": "start cost 37.857\nstep 1 cost 34.123 w 63.370 b -4.719\nstep 2 cost 32.113 w 63.640 b -4.513\nstep 3 cost 31.032 w 63.839 b -4.361\nstep 4 cost 30.449 w 63.984 b -4.250\nfinal dw rule -2.13 tiny step -2.13",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1600,3,7,Kaveri Nagar,107.4\n780,1,4,Station Road,44.2\n670,1,4,Mango Garden,46.4\n1660,3,16,Mango Garden,103.0\n1310,3,19,Kaveri Nagar,76.6\n1800,4,5,Station Road,112.4\n1410,3,19,Lake View,77.3\n1190,2,7,Mango Garden,76.7\n860,2,11,Station Road,46.9\n"
+     }
+    },
+    {
+     "in": "30 6 0.2 5\n",
+     "out": "start cost 1019.567\nstep 1 cost 112.808 w 44.817 b 17.236\nstep 2 cost 107.810 w 45.988 b 17.197\nstep 3 cost 104.948 w 46.504 b 16.638\nstep 4 cost 102.210 w 46.980 b 16.067\nstep 5 cost 99.587 w 47.445 b 15.506\nfinal dw rule -2.27 tiny step -2.27",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1150,2,16,Station Road,58.9\n650,1,9,Lake View,39.3\n1160,2,9,Station Road,61.0\n1830,4,16,Kaveri Nagar,116.3\n1560,3,6,Lake View,94.7\n660,1,12,Station Road,28.1\n1160,2,6,Lake View,71.6\n1340,3,9,Mango Garden,89.8\n830,2,9,Lake View,51.3\n1100,2,2,Kaveri Nagar,73.1\n"
+     }
+    },
+    {
+     "in": "42 -5 0.1 3\n",
+     "out": "start cost 1062.284\nstep 1 cost 258.475 w 50.766 b 0.867\nstep 2 cost 98.929 w 54.774 b 3.314\nstep 3 cost 66.482 w 56.667 b 4.243\nfinal dw rule -9.52 tiny step -9.52",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n730,1,22,Kaveri Nagar,35.3\n660,1,21,Mango Garden,36.5\n1900,4,10,Kaveri Nagar,127.9\n670,1,11,Lake View,33.5\n1230,2,16,Mango Garden,75.5\n1660,3,0,Mango Garden,112.2\n1930,4,0,Lake View,120.1\n1010,2,2,Station Road,63.8\n1100,2,3,Station Road,63.8\n1520,3,10,Lake View,88.0\n1690,3,9,Kaveri Nagar,103.3\n"
+     }
+    },
+    {
+     "in": "67 -5 0.2 4\n",
+     "out": "start cost 77.564\nstep 1 cost 54.598 w 64.470 b -6.806\nstep 2 cost 54.501 w 64.539 b -6.640\nstep 3 cost 54.463 w 64.480 b -6.575\nstep 4 cost 54.427 w 64.429 b -6.507\nfinal dw rule 0.25 tiny step 0.25",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1140,2,20,Lake View,59.2\n850,2,8,Mango Garden,54.9\n660,1,23,Mango Garden,28.1\n1960,3,18,Lake View,117.9\n1260,2,12,Station Road,71.1\n1180,2,13,Station Road,60.3\n1410,3,5,Mango Garden,94.2\n1750,3,2,Kaveri Nagar,111.2\n750,1,13,Mango Garden,46.7\n1690,3,24,Lake View,101.1\n1370,3,21,Lake View,75.1\n790,1,6,Kaveri Nagar,58.3\n"
+     }
+    },
+    {
+     "in": "44 -3 0.05 5\n",
+     "out": "start cost 527.828\nstep 1 cost 328.154 w 46.716 b -1.000\nstep 2 cost 214.467 w 48.785 b 0.484\nstep 3 cost 149.675 w 50.364 b 1.578\nstep 4 cost 112.688 w 51.575 b 2.379\nstep 5 cost 91.515 w 52.507 b 2.958\nfinal dw rule -14.45 tiny step -14.45",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,2,7,Mango Garden,77.2\n610,1,3,Station Road,40.2\n1100,2,11,Lake View,71.9\n680,1,15,Kaveri Nagar,35.7\n870,2,12,Mango Garden,50.3\n1080,2,12,Kaveri Nagar,67.1\n1330,3,8,Lake View,85.3\n1140,2,15,Station Road,56.4\n660,1,25,Lake View,24.6\n1970,4,25,Mango Garden,120.6\n1090,2,10,Station Road,57.3\n1480,3,25,Kaveri Nagar,82.2\n1860,3,8,Mango Garden,119.3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each step moves w and b against their slopes and the cost falls: start cost 2094.608, then step 1 cost 444.275 w 60.989 b 16.520. At the end final dw rule 10.40 tiny step 10.40."
+    },
+    {
+     "test": 1,
+     "why": "Each step moves w and b against their slopes and the cost falls: start cost 37.857, then step 1 cost 34.123 w 63.370 b -4.719. At the end final dw rule -2.13 tiny step -2.13."
+    },
+    {
+     "test": 2,
+     "why": "Each step moves w and b against their slopes and the cost falls: start cost 1019.567, then step 1 cost 112.808 w 44.817 b 17.236. At the end final dw rule -2.27 tiny step -2.27."
+    }
+   ],
+   "hints": {
+    "idea": "Each step needs the slopes at the current w and b, worked out before either one changes.",
+    "approach": "err = w * x + b - y; dw = np.mean(2 * err * x); db = np.mean(2 * err); then update both.",
+    "outline": "Read CSV and the four numbers; print start cost; loop steps: err, dw, db, update, print; final check."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; x and y; w, b, lr, steps.",
+     "Print the starting cost.",
+     "Each step: err, dw and db from the same w and b.",
+     "w = w - lr * dw; b = b - lr * db; print the cost, w and b.",
+     "At the end compare the chain-rule dw with a tiny step."
+    ],
+    "why": "The chain rule gives the slopes; gradient descent uses them. Checking the final slope with a tiny step makes sure the gradients are right before trusting the training. Time O(n x steps)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nx = df[\"area_sqft\"].to_numpy() / 1000\ny = df[\"price_lakh\"].to_numpy()\nw, b, lr, steps = input().split()\nw, b, lr, steps = float(w), float(b), float(lr), int(steps)\n\ndef cost(w, b):\n    return np.mean((w * x + b - y) ** 2)\n\nprint(f\"start cost {cost(w, b):.3f}\")\nfor k in range(1, steps + 1):\n    err = w * x + b - y\n    dw = np.mean(2 * err * x)\n    db = np.mean(2 * err)\n    w = w - lr * dw\n    b = b - lr * db\n    print(f\"step {k} cost {cost(w, b):.3f} w {w:.3f} b {b:.3f}\")\nerr = w * x + b - y\nh = 0.000001\nrule = np.mean(2 * err * x)\nstep = (cost(w + h, b) - cost(w, b)) / h\nprint(f\"final dw rule {rule:.2f} tiny step {step:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nw, b, lr, steps = input().split()\nw, b, lr, steps = float(w), float(b), float(lr), int(steps)\n# each step: err, dw and db by the chain rule, then move w and b against the slopes\nprint(f\"start cost {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating w first and then working out db with the new w.",
+    "why": "Work out dw and db from the same err, then change w and b."
+   }
+  }
+ ]
+}

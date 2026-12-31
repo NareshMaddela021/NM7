@@ -1,0 +1,931 @@
+{
+ "lesson": "dl-3-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three loss meters: squared error for a price, minus log of the right class's probability for digits, and binary cross-entropy for a yes or no review."
+  },
+  "example": "Network ఒక flat ధర 60 lakh అని చెప్పింది, నిజం 62.1: తప్పు 2.1, వర్గం 4.41. ఒక ఆకు నిజంగా healthy, model healthy కి 0.66 ఇచ్చింది: నష్టం -ln 0.66 = 0.415.",
+  "name": "Loss functions",
+  "definition": "One number for how wrong the network is: mean squared error for numbers, softmax with cross-entropy for classes, binary cross-entropy for yes or no.",
+  "usedIn": "Training every model: demand forecasts at a power company (MSE), crop photo and digit readers (cross-entropy), UPI fraud flags and review sorting (binary cross-entropy)."
+ },
+ "questions": [
+  {
+   "id": "dl-3-3-q1",
+   "display": "3.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Mean squared error",
+   "prompt": "The first line has the network's predictions and the second line the true values (the same count, separated by spaces), for example flat prices in lakh.\nPrint mse <m>: the mean of (prediction - true) squared, with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "60 100 59.1\n62.1 97.5 49.1\n",
+     "out": "mse 36.887"
+    },
+    {
+     "in": "112.5 67 96.5 57\n110.5 65 98 53\n",
+     "out": "mse 6.562"
+    },
+    {
+     "in": "94.5 114.5 66.5 98 44 120\n86.5 116 68 96 36 116\n",
+     "out": "mse 25.417"
+    },
+    {
+     "in": "39 74 64.5 46\n45 70 66 38\n",
+     "out": "mse 29.562"
+    },
+    {
+     "in": "99.5 24.5 108.5 79\n95.5 30.5 114.5 80.5\n",
+     "out": "mse 22.562"
+    },
+    {
+     "in": "37 43.5 27.5\n38.5 45 30.5\n",
+     "out": "mse 4.500"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Subtract, square every error, take the mean: mse 36.887."
+    },
+    {
+     "test": 1,
+     "why": "Subtract, square every error, take the mean: mse 6.562."
+    },
+    {
+     "test": 2,
+     "why": "Subtract, square every error, take the mean: mse 25.417."
+    }
+   ],
+   "hints": {
+    "idea": "MSE: subtract, square, take the mean.",
+    "approach": "Make two numpy arrays and work on them all at once: ((pred - actual) ** 2).mean().",
+    "outline": "pred; actual; mse = ((pred - actual) ** 2).mean(); print with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two lines into numpy arrays.",
+     "errors = pred - actual.",
+     "Square them with ** 2.",
+     "Take .mean() and print it with 3 decimals."
+    ],
+    "why": "MSE is the loss for numbers. Squaring makes every error positive and big errors count much more. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\npred = np.array([float(v) for v in input().split()])\nactual = np.array([float(v) for v in input().split()])\nmse = ((pred - actual) ** 2).mean()\nprint(f\"mse {mse:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\npred = np.array([float(v) for v in input().split()])\nactual = np.array([float(v) for v in input().split()])\n# square the errors, then take the mean\nmse = (pred - actual).mean()\nprint(f\"mse {mse:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the mean of the errors without squaring.",
+    "why": "Positive and negative errors cancel out; square them first."
+   }
+  },
+  {
+   "id": "dl-3-3-q2",
+   "display": "3.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Softmax of one row",
+   "prompt": "One line gives the scores (logits) of the classes for one example.\nTurn them into probabilities with softmax: subtract the biggest score from every score, take exp, and divide by the sum. Print the probabilities on one line, each with exactly 3 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 1 0.1\n",
+     "out": "0.659 0.242 0.099"
+    },
+    {
+     "in": "0.5 2.5 0.3\n",
+     "out": "0.109 0.802 0.089"
+    },
+    {
+     "in": "3 4 4\n",
+     "out": "0.155 0.422 0.422"
+    },
+    {
+     "in": "4.5 4.5 2.5 0.5\n",
+     "out": "0.464 0.464 0.063 0.009"
+    },
+    {
+     "in": "2 -1 4.5 -2 1\n",
+     "out": "0.073 0.004 0.895 0.001 0.027"
+    },
+    {
+     "in": "3.5 4.5 3.5 2.5 -1\n",
+     "out": "0.196 0.533 0.196 0.072 0.002"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "exp of each score (after subtracting the biggest), divided by their sum; the probabilities add up to 1: 0.659 0.242 0.099."
+    },
+    {
+     "test": 1,
+     "why": "exp of each score (after subtracting the biggest), divided by their sum; the probabilities add up to 1: 0.109 0.802 0.089."
+    },
+    {
+     "test": 2,
+     "why": "exp of each score (after subtracting the biggest), divided by their sum; the probabilities add up to 1: 0.155 0.422 0.422."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax makes every score positive with exp and then divides by the total, so they add up to 1.",
+    "approach": "z - z.max() first; then np.exp(z) / np.exp(z).sum().",
+    "outline": "z; z = z - z.max(); p = np.exp(z) / np.exp(z).sum(); print with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the scores into a numpy array.",
+     "Subtract z.max().",
+     "p = np.exp(z) / np.exp(z).sum().",
+     "Print p with 3 decimals."
+    ],
+    "why": "Softmax keeps the order of the scores (the biggest score gets the biggest probability) and gives shares that add up to 1. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\nz = z - z.max()\np = np.exp(z) / np.exp(z).sum()\nprint(\" \".join(f\"{v:.3f}\" for v in p))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\n# exp of each score, divided by the sum of the exps\np = z / z.sum()\nprint(\" \".join(f\"{v:.3f}\" for v in p))\n"
+   },
+   "mistake": {
+    "text": "Dividing the scores by their sum without exp.",
+    "why": "Scores can be 0 or negative; exp first makes them all positive."
+   }
+  },
+  {
+   "id": "dl-3-3-q3",
+   "display": "3.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cross-entropy for one example",
+   "prompt": "The first line gives the probabilities the model gave to each class (they add up to 1). The second line is the right class's number y (counting from 0).\nPrint loss <l>: the cross-entropy -ln(p[y]) (natural log) with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.659 0.242 0.099\n0\n",
+     "out": "loss 0.417"
+    },
+    {
+     "in": "0.106 0.785 0.109\n2\n",
+     "out": "loss 2.216"
+    },
+    {
+     "in": "0.24 0.14 0.29 0.33\n3\n",
+     "out": "loss 1.109"
+    },
+    {
+     "in": "0.21 0.42 0.11 0.26\n0\n",
+     "out": "loss 1.561"
+    },
+    {
+     "in": "0.67 0.33\n0\n",
+     "out": "loss 0.400"
+    },
+    {
+     "in": "0.44 0.56\n1\n",
+     "out": "loss 0.580"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The right class is 0, its probability is 0.659; -ln(0.659) gives loss 0.417."
+    },
+    {
+     "test": 1,
+     "why": "The right class is 2, its probability is 0.109; -ln(0.109) gives loss 2.216."
+    },
+    {
+     "test": 2,
+     "why": "The right class is 3, its probability is 0.33; -ln(0.33) gives loss 1.109."
+    }
+   ],
+   "hints": {
+    "idea": "Only the right class's probability matters: the loss is minus its natural log.",
+    "approach": "np.log is the natural log; p[y] picks the right probability.",
+    "outline": "p; y = int(input()); loss = -np.log(p[y]); print with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the probabilities into an array.",
+     "Read y as an int.",
+     "loss = -np.log(p[y]).",
+     "Print it with 3 decimals."
+    ],
+    "why": "The closer p[y] is to 1, the smaller -ln(p[y]): 1 gives 0, 0.5 gives 0.693, 0.1 gives 2.303. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\np = np.array([float(v) for v in input().split()])\ny = int(input())\nloss = -np.log(p[y])\nprint(f\"loss {loss:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\np = np.array([float(v) for v in input().split()])\ny = int(input())\n# minus the natural log of the right class's probability\nprint(f\"loss {1 - p[y]:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Using np.log10.",
+    "why": "Cross-entropy here uses the natural log, np.log."
+   }
+  },
+  {
+   "id": "dl-3-3-q4",
+   "display": "3.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Binary cross-entropy",
+   "prompt": "The first line gives the model's probabilities p (each between 0 and 1, not 0 or 1) that each review is positive. The second line gives the truth y: 1 for positive, 0 for negative.\nPrint bce <b>: the mean of -(y ln p + (1 - y) ln(1 - p)), with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.9 0.2 0.6\n1 0 0\n",
+     "out": "bce 0.415"
+    },
+    {
+     "in": "0.24 0.57 0.07\n0 0 1\n",
+     "out": "bce 1.259"
+    },
+    {
+     "in": "0.07 0.8 0.31\n0 0 1\n",
+     "out": "bce 0.951"
+    },
+    {
+     "in": "0.16 0.68 0.44 0.08 0.9\n0 0 1 1 1\n",
+     "out": "bce 0.953"
+    },
+    {
+     "in": "0.72 0.21 0.47 0.17 0.48\n1 1 1 1 0\n",
+     "out": "bce 1.014"
+    },
+    {
+     "in": "0.72 0.3 0.21\n1 0 0\n",
+     "out": "bce 0.307"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each review costs -ln(p) if y = 1 and -ln(1 - p) if y = 0; the mean is bce 0.415."
+    },
+    {
+     "test": 1,
+     "why": "Each review costs -ln(p) if y = 1 and -ln(1 - p) if y = 0; the mean is bce 1.259."
+    },
+    {
+     "test": 2,
+     "why": "Each review costs -ln(p) if y = 1 and -ln(1 - p) if y = 0; the mean is bce 0.951."
+    }
+   ],
+   "hints": {
+    "idea": "For y = 1 only -ln p counts; for y = 0 only -ln(1 - p).",
+    "approach": "Write the formula once on whole arrays; y * ... switches the right half on.",
+    "outline": "p; y; losses = -(y * np.log(p) + (1 - y) * np.log(1 - p)); print the mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Read p and y as arrays.",
+     "losses = -(y * np.log(p) + (1 - y) * np.log(1 - p)).",
+     "Take losses.mean().",
+     "Print it with 3 decimals."
+    ],
+    "why": "Binary cross-entropy is the loss for one sigmoid output: positive or negative, fraud or not. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\np = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\nlosses = -(y * np.log(p) + (1 - y) * np.log(1 - p))\nprint(f\"bce {losses.mean():.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\np = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\n# -(y log p + (1 - y) log(1 - p)), then the mean\nlosses = -np.log(p)\nprint(f\"bce {losses.mean():.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Using -np.log(p) for every row.",
+    "why": "For a negative review (y = 0) the loss is -ln(1 - p)."
+   }
+  },
+  {
+   "id": "dl-3-3-q5",
+   "display": "3.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Softmax for a batch with big scores",
+   "prompt": "The first line is n; then n lines, each a row of scores (numbers like 1002.5). np.exp(1000) is too big for a float.\nApply softmax to each row without overflow: subtract the row's largest score from every score in the row first. Print one line per row, each probability with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2\n1002 1001 1000.1\n800.5 802.5 800.3\n",
+     "out": "0.659 0.242 0.099\n0.109 0.802 0.089"
+    },
+    {
+     "in": "3\n964 967 965 964.5\n963.5 965.5 968.5 965\n969.5 966 967.5 968.5\n",
+     "out": "0.039 0.789 0.107 0.065\n0.006 0.046 0.920 0.028\n0.652 0.020 0.088 0.240"
+    },
+    {
+     "in": "2\n1026 1025.5 1029\n1028 1026.5 1029.5\n",
+     "out": "0.046 0.028 0.926\n0.175 0.039 0.786"
+    },
+    {
+     "in": "2\n965.5 964 967.5 965\n967.5 967 967 963\n",
+     "out": "0.108 0.024 0.802 0.066\n0.450 0.273 0.273 0.005"
+    },
+    {
+     "in": "3\n1588 1592 1593 1592.5\n1587.5 1590.5 1588 1587.5\n1590.5 1588 1588 1587\n",
+     "out": "0.003 0.186 0.505 0.306\n0.042 0.846 0.069 0.042\n0.837 0.069 0.069 0.025"
+    },
+    {
+     "in": "3\n1866.5 1868.5\n1862 1866\n1862 1868\n",
+     "out": "0.119 0.881\n0.018 0.982\n0.002 0.998"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "After subtracting each row's maximum the biggest score is 0, so np.exp is safe: 0.659 0.242 0.099; 0.109 0.802 0.089."
+    },
+    {
+     "test": 1,
+     "why": "After subtracting each row's maximum the biggest score is 0, so np.exp is safe: 0.039 0.789 0.107 0.065; 0.006 0.046 0.920 0.028; 0.652 0.020 0.088 0.240."
+    },
+    {
+     "test": 2,
+     "why": "After subtracting each row's maximum the biggest score is 0, so np.exp is safe: 0.046 0.028 0.926; 0.175 0.039 0.786."
+    }
+   ],
+   "hints": {
+    "idea": "exp(a - m) / sum(exp(b - m)) equals exp(a) / sum(exp(b)): the shift cancels.",
+    "approach": "Z - Z.max(axis=1, keepdims=True), then the row softmax with keepdims=True.",
+    "outline": "Z; Z -= row max; P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True); print rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the rows into Z.",
+     "Subtract Z.max(axis=1, keepdims=True).",
+     "P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True).",
+     "Print each row with 3 decimals."
+    ],
+    "why": "Every real softmax subtracts the maximum first; without it np.exp gives inf and the probabilities become nan. Time O(n x k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\nZ = Z - Z.max(axis=1, keepdims=True)\nP = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\nfor row in P:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# row softmax that does not overflow\nP = Z / Z.sum(axis=1, keepdims=True)\nfor row in P:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Subtracting the maximum of the whole table.",
+    "why": "Each row needs its own maximum; another row's maximum may still leave huge numbers."
+   }
+  },
+  {
+   "id": "dl-3-3-q6",
+   "display": "3.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Cross-entropy from scores",
+   "prompt": "The first line is n k (examples, classes). Then n lines of k scores (logits), and a last line with the n right classes (0 to k - 1).\nFor each example: softmax its scores (row max subtracted) and its loss -ln(p of its right class). Print each loss on its own line with exactly 3 decimals, then mean <m>.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 3\n2 1 0.1\n0.5 2.5 0.3\n0 1\n",
+     "out": "0.417\n0.220\nmean 0.319"
+    },
+    {
+     "in": "3 3\n-1 0.5 2\n2 3.5 0.5\n-1 0 -2\n1 2 0\n",
+     "out": "1.741\n3.241\n1.408\nmean 2.130"
+    },
+    {
+     "in": "3 3\n-2 -0.5 1\n0.5 -1.5 1.5\n2 3 3\n2 1 2\n",
+     "out": "0.241\n3.349\n0.862\nmean 1.484"
+    },
+    {
+     "in": "3 3\n-1.5 -1.5 2\n-2 0.5 1\n0 1 3.5\n1 1 0\n",
+     "out": "3.559\n1.005\n3.606\nmean 2.723"
+    },
+    {
+     "in": "2 4\n-2 1 3.5 1\n-1.5 2.5 -0.5 -1\n1 1\n",
+     "out": "2.656\n0.094\nmean 1.375"
+    },
+    {
+     "in": "3 3\n0.5 0.5 3\n0.5 -2 3\n0.5 -1 3.5\n0 0 2\n",
+     "out": "2.652\n2.585\n0.059\nmean 1.765"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Softmax per row, then -ln of the right class's probability: 0.417; 0.220; mean 0.319."
+    },
+    {
+     "test": 1,
+     "why": "Softmax per row, then -ln of the right class's probability: 1.741; 3.241; 1.408; mean 2.130."
+    },
+    {
+     "test": 2,
+     "why": "Softmax per row, then -ln of the right class's probability: 0.241; 3.349; 0.862; mean 1.484."
+    }
+   ],
+   "hints": {
+    "idea": "The full classification loss: scores, softmax, pick the right class, minus log.",
+    "approach": "P[np.arange(n), y] picks one probability per row.",
+    "outline": "Z; Z -= row max; P; losses = -np.log(P[np.arange(n), y]); print each and the mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, k, Z and y.",
+     "Row softmax with the row max subtracted.",
+     "right = P[np.arange(n), y].",
+     "losses = -np.log(right); print each, then the mean."
+    ],
+    "why": "This is what PyTorch's F.cross_entropy works out from the logits, one loss per example and their mean. Time O(n x k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, k = map(int, input().split())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nZ = Z - Z.max(axis=1, keepdims=True)\nP = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\nlosses = -np.log(P[np.arange(n), y])\nfor v in losses:\n    print(f\"{v:.3f}\")\nprint(f\"mean {losses.mean():.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, k = map(int, input().split())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\n# softmax per row, then -log of each row's right-class probability\nlosses = np.zeros(n)\nfor v in losses:\n    print(f\"{v:.3f}\")\nprint(f\"mean {losses.mean():.3f}\")\n"
+   },
+   "mistake": {
+    "text": "P[:, y], which gives an n by n table.",
+    "why": "Use P[np.arange(n), y]: row i, column y[i]."
+   }
+  },
+  {
+   "id": "dl-3-3-q7",
+   "display": "3.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which model is better?",
+   "prompt": "The first line is n k. Then n lines give model A's class probabilities, n lines model B's, and the last line the n right classes.\nFor each model print <A or B> loss <l> accuracy <r> of <n>: l is the mean cross-entropy (natural log, 3 decimals), r how many rows have their biggest probability on the right class. Last print lower loss: <A or B>.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 3\n0.6 0.3 0.1\n0.2 0.6 0.2\n0.99 0.005 0.005\n0.5 0.2 0.3\n0 1\n",
+     "out": "A loss 0.511 accuracy 2 of 2\nB loss 0.810 accuracy 1 of 2\nlower loss: A"
+    },
+    {
+     "in": "3 2\n0.44 0.56\n0.33 0.67\n0.67 0.33\n0.57 0.43\n0.4 0.6\n0.45 0.55\n1 1 0\n",
+     "out": "A loss 0.460 accuracy 3 of 3\nB loss 0.718 accuracy 1 of 3\nlower loss: A"
+    },
+    {
+     "in": "3 2\n0.82 0.18\n0.25 0.75\n0.25 0.75\n0.44 0.56\n0.2 0.8\n0.8 0.2\n1 1 0\n",
+     "out": "A loss 1.130 accuracy 1 of 3\nB loss 0.342 accuracy 3 of 3\nlower loss: B"
+    },
+    {
+     "in": "4 3\n0.09 0.73 0.18\n0.42 0.26 0.32\n0.32 0.21 0.47\n0.33 0.17 0.5\n0.56 0.25 0.19\n0.14 0.29 0.57\n0.2 0.45 0.35\n0.33 0.28 0.39\n1 2 2 0\n",
+     "out": "A loss 0.829 accuracy 2 of 4\nB loss 1.027 accuracy 1 of 4\nlower loss: A"
+    },
+    {
+     "in": "2 2\n0.67 0.33\n0.56 0.44\n0.67 0.33\n0.25 0.75\n1 0\n",
+     "out": "A loss 0.844 accuracy 1 of 2\nB loss 1.247 accuracy 0 of 2\nlower loss: A"
+    },
+    {
+     "in": "4 2\n0.82 0.18\n0.12 0.88\n0.56 0.44\n0.55 0.45\n0.46 0.54\n0.6 0.4\n0.82 0.18\n0.6 0.4\n1 0 0 0\n",
+     "out": "A loss 1.253 accuracy 2 of 4\nB loss 0.459 accuracy 4 of 4\nlower loss: B"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A loss 0.511 accuracy 2 of 2; B loss 0.810 accuracy 1 of 2; lower loss: A. The loss looks at how sure each model was, not only at right or wrong."
+    },
+    {
+     "test": 1,
+     "why": "A loss 0.460 accuracy 3 of 3; B loss 0.718 accuracy 1 of 3; lower loss: A. The loss looks at how sure each model was, not only at right or wrong."
+    },
+    {
+     "test": 2,
+     "why": "A loss 1.130 accuracy 1 of 3; B loss 0.342 accuracy 3 of 3; lower loss: B. The loss looks at how sure each model was, not only at right or wrong."
+    }
+   ],
+   "hints": {
+    "idea": "Accuracy counts only right or wrong; the loss also sees how sure the model was.",
+    "approach": "For each model: -np.log(P[np.arange(n), y]).mean() and (P.argmax(axis=1) == y).sum().",
+    "outline": "Read A, B, y; loop over the two models; keep the losses; print the lower one."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, k, the two tables and y.",
+     "For each model, the mean cross-entropy.",
+     "For each model, the number of rows whose argmax equals y.",
+     "Print the two lines, then the model with the lower loss."
+    ],
+    "why": "Two models can have the same accuracy and very different losses. Training uses the loss because it changes smoothly as the weights change. Time O(n x k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, k = map(int, input().split())\nA = np.array([[float(v) for v in input().split()] for _ in range(n)])\nB = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\nresults = {}\nfor name, P in ((\"A\", A), (\"B\", B)):\n    loss = -np.log(P[np.arange(n), y]).mean()\n    right = int((P.argmax(axis=1) == y).sum())\n    results[name] = loss\n    print(f\"{name} loss {loss:.3f} accuracy {right} of {n}\")\nprint(\"lower loss:\", min(results, key=results.get))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, k = map(int, input().split())\nA = np.array([[float(v) for v in input().split()] for _ in range(n)])\nB = np.array([[float(v) for v in input().split()] for _ in range(n)])\ny = np.array([int(v) for v in input().split()])\n# each model's mean cross-entropy and how many rows its biggest probability gets right\nprint(f\"A loss {0:.3f} accuracy 0 of {n}\")\nprint(f\"B loss {0:.3f} accuracy 0 of {n}\")\nprint(\"lower loss: A\")\n"
+   },
+   "mistake": {
+    "text": "Choosing the better model by accuracy only.",
+    "why": "The task asks for the lower loss; a model that is sure and wrong once can lose on loss even with the same accuracy."
+   }
+  },
+  {
+   "id": "dl-3-3-q8",
+   "display": "3.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Clip before the log",
+   "prompt": "The first line gives probabilities p of positive; some are exactly 0 or 1. The second line gives y (1 or 0).\nClip p to the range 1e-12 to 1 - 1e-12 (np.clip), then work out each binary cross-entropy -(y ln p + (1 - y) ln(1 - p)). Print the losses on one line with exactly 3 decimals each, then mean <m>.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "0.9 0 1 0.6\n1 1 0 0\n",
+     "out": "0.105 27.631 27.631 0.916\nmean 14.071"
+    },
+    {
+     "in": "0.61 0.58 0.52 1 0.91 0.14\n1 0 0 1 1 1\n",
+     "out": "0.494 0.868 0.734 0.000 0.094 1.966\nmean 0.693"
+    },
+    {
+     "in": "0.3 1 0.74 0 1 0\n0 0 1 0 1 0\n",
+     "out": "0.357 27.631 0.301 0.000 0.000 0.000\nmean 4.715"
+    },
+    {
+     "in": "0.53 1 0 1 1 0\n1 1 1 0 1 0\n",
+     "out": "0.635 0.000 27.631 27.631 0.000 0.000\nmean 9.316"
+    },
+    {
+     "in": "0 0.44 0 1 0.81\n0 1 0 0 1\n",
+     "out": "0.000 0.821 0.000 27.631 0.211\nmean 5.733"
+    },
+    {
+     "in": "0 0.24 0.67 0 0 1\n1 0 1 0 0 1\n",
+     "out": "27.631 0.274 0.400 0.000 0.000 0.000\nmean 4.718"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Clipping keeps log away from 0: a sure wrong answer costs about 27.631 instead of inf. 0.105 27.631 27.631 0.916; mean 14.071."
+    },
+    {
+     "test": 1,
+     "why": "Clipping keeps log away from 0: a sure wrong answer costs about 27.631 instead of inf. 0.494 0.868 0.734 0.000 0.094 1.966; mean 0.693."
+    },
+    {
+     "test": 2,
+     "why": "Clipping keeps log away from 0: a sure wrong answer costs about 27.631 instead of inf. 0.357 27.631 0.301 0.000 0.000 0.000; mean 4.715."
+    }
+   ],
+   "hints": {
+    "idea": "ln(0) is minus infinity, so a probability of exactly 0 or 1 breaks the loss unless it is clipped.",
+    "approach": "p = np.clip(p, 1e-12, 1 - 1e-12) before the formula.",
+    "outline": "p; y; clip; losses; print them and their mean."
+   },
+   "tutorial": {
+    "steps": [
+     "Read p and y.",
+     "p = np.clip(p, 1e-12, 1 - 1e-12).",
+     "losses = -(y * np.log(p) + (1 - y) * np.log(1 - p)).",
+     "Print the losses and the mean."
+    ],
+    "why": "Clipping is a guard every library uses. A sure wrong answer now costs about 27.6 instead of infinity, so training can still go on. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\np = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\np = np.clip(p, 1e-12, 1 - 1e-12)\nlosses = -(y * np.log(p) + (1 - y) * np.log(1 - p))\nprint(\" \".join(f\"{v:.3f}\" for v in losses))\nprint(f\"mean {losses.mean():.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\np = np.array([float(v) for v in input().split()])\ny = np.array([float(v) for v in input().split()])\n# clip p first, or log(0) breaks the loss\nlosses = np.zeros(len(p))\nprint(\" \".join(f\"{v:.3f}\" for v in losses))\nprint(f\"mean {losses.mean():.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Clipping only at 0 and forgetting 1.",
+    "why": "With p = 1 and y = 0 the loss needs ln(1 - p); clip the top to 1 - 1e-12 too."
+   }
+  },
+  {
+   "id": "dl-3-3-q9",
+   "display": "3.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Loss of a flat price network",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input's first line is h; then 3 lines give W1 (h numbers each), one line b1, h lines W2 (1 number each) and one line b2.\nFeatures: area_sqft / 1000, bedrooms, age_years / 10. Forward pass (ReLU hidden, no activation at the end) predicts price_lakh. Print mse <m> over all flats, then one line per locality in alphabetical order: <locality> <mse of its flats>, then worst: <locality with the biggest mse>. All numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,18,Mango Garden,50.9\n1050,2,11,Lake View,59.8\n1520,3,16,Kaveri Nagar,93.9\n1110,2,11,Lake View,63.7\n1690,3,3,Station Road,103.9\n1710,3,10,Mango Garden,98.8\n1630,3,5,Station Road,97.3\n1490,3,13,Kaveri Nagar,96.5\n970,2,17,Lake View,61.7\n"
+   },
+   "tests": [
+    {
+     "in": "2\n60 10\n5 0\n-3 0\n0 -5\n1\n1\n0\n",
+     "out": "mse 361.21\nKaveri Nagar 253.25\nLake View 173.62\nMango Garden 515.61\nStation Road 596.17\nworst: Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n960,2,18,Mango Garden,50.9\n1050,2,11,Lake View,59.8\n1520,3,16,Kaveri Nagar,93.9\n1110,2,11,Lake View,63.7\n1690,3,3,Station Road,103.9\n1710,3,10,Mango Garden,98.8\n1630,3,5,Station Road,97.3\n1490,3,13,Kaveri Nagar,96.5\n970,2,17,Lake View,61.7\n"
+     }
+    },
+    {
+     "in": "2\n55 20\n5 0\n-4 0\n0 -10\n1\n1\n5\n",
+     "out": "mse 798.85\nKaveri Nagar 459.10\nLake View 1184.04\nMango Garden 892.51\nStation Road 475.24\nworst: Lake View",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1910,4,24,Lake View,111.2\n1880,3,0,Lake View,121.0\n1880,3,0,Mango Garden,114.9\n1990,4,23,Lake View,119.7\n1070,2,5,Kaveri Nagar,70.8\n1700,3,15,Kaveri Nagar,113.8\n1850,3,6,Kaveri Nagar,116.2\n1270,2,11,Mango Garden,73.9\n1240,2,16,Station Road,69.8\n"
+     }
+    },
+    {
+     "in": "3\n65 0 5\n3 0 0\n-3 0 0\n0 -10 1\n1\n1\n1\n-5\n",
+     "out": "mse 314.47\nKaveri Nagar 156.04\nLake View 353.44\nMango Garden 412.09\nStation Road 438.76\nworst: Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,2,15,Station Road,66.4\n1510,3,8,Kaveri Nagar,94.7\n1950,4,23,Lake View,118.8\n1670,3,3,Station Road,100.7\n1250,2,0,Station Road,74.1\n1220,3,21,Mango Garden,63.8\n1610,3,13,Station Road,83.5\n1720,3,14,Kaveri Nagar,115.7\n1720,4,22,Kaveri Nagar,101.9\n1680,3,15,Kaveri Nagar,114.5\n"
+     }
+    },
+    {
+     "in": "2\n65 20\n0 0\n-2 0\n0 -5\n1\n0.5\n-5\n",
+     "out": "mse 284.20\nKaveri Nagar 165.69\nLake View 135.48\nMango Garden 337.56\nStation Road 465.49\nworst: Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1670,3,11,Station Road,86.6\n1230,2,1,Station Road,73.9\n1610,3,5,Station Road,98.1\n990,2,18,Lake View,63.0\n1730,3,11,Mango Garden,100.4\n1490,3,12,Kaveri Nagar,96.5\n1890,4,26,Lake View,111.5\n1070,2,10,Lake View,60.5\n1130,2,10,Lake View,63.9\n1630,3,13,Station Road,85.5\n1180,3,21,Mango Garden,59.8\n1740,4,23,Kaveri Nagar,101.0\n"
+     }
+    },
+    {
+     "in": "2\n60 20\n3 0\n-3 0\n0 -10\n1\n1\n5\n",
+     "out": "mse 1070.45\nKaveri Nagar 1391.29\nLake View 1413.76\nMango Garden 772.81\nStation Road 1333.67\nworst: Lake View",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1990,4,23,Lake View,121.7\n940,2,16,Mango Garden,51.8\n1270,2,11,Mango Garden,75.4\n1730,3,11,Mango Garden,98.9\n1610,3,5,Station Road,97.1\n1740,4,23,Kaveri Nagar,102.0\n1700,4,17,Station Road,99.2\n960,2,17,Mango Garden,49.9\n"
+     }
+    },
+    {
+     "in": "3\n60 10 5\n5 0 0\n-3 0 0\n0 -5 1\n1\n1\n-1\n-5\n",
+     "out": "mse 29.73\nKaveri Nagar 10.87\nLake View 37.82\nMango Garden 139.24\nStation Road 19.55\nworst: Mango Garden",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1110,2,11,Lake View,61.7\n1240,3,23,Mango Garden,65.9\n1070,2,21,Station Road,58.9\n620,1,2,Station Road,33.5\n1490,3,11,Kaveri Nagar,95.0\n1170,2,0,Station Road,70.3\n1300,3,4,Kaveri Nagar,83.2\n1190,2,0,Station Road,71.5\n1190,2,1,Station Road,70.5\n1260,2,15,Station Road,71.0\n1070,2,6,Kaveri Nagar,69.8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Squared errors of the network's prices, their mean overall and per locality: mse 361.21; Kaveri Nagar 253.25; Lake View 173.62; Mango Garden 515.61; Station Road 596.17; worst: Station Road."
+    },
+    {
+     "test": 1,
+     "why": "Squared errors of the network's prices, their mean overall and per locality: mse 798.85; Kaveri Nagar 459.10; Lake View 1184.04; Mango Garden 892.51; Station Road 475.24; worst: Lake View."
+    },
+    {
+     "test": 2,
+     "why": "Squared errors of the network's prices, their mean overall and per locality: mse 314.47; Kaveri Nagar 156.04; Lake View 353.44; Mango Garden 412.09; Station Road 438.76; worst: Station Road."
+    }
+   ],
+   "hints": {
+    "idea": "The loss can be split by group to see where a model is weakest.",
+    "approach": "Square the errors once; pd.Series(sq).groupby(flats[\"locality\"]).mean() gives each locality's MSE, sorted by name.",
+    "outline": "F; pred; sq = (pred - y) ** 2; print sq.mean(); groupby mean; print each; idxmax."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h and the weights; read flats.csv.",
+     "F and the forward pass; take column 0.",
+     "sq = (pred - price) ** 2; print its mean.",
+     "Group sq by locality and print each mean.",
+     "Print the locality with the biggest one."
+    ],
+    "why": "Looking at the loss per group is how teams find that a model is fine for one area and bad for another. Time O(rows x h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\nflats = pd.read_csv(\"flats.csv\")\nF = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"], flats[\"age_years\"] / 10])\npred = (np.maximum(0, F @ W1 + b1) @ W2 + b2)[:, 0]\nsq = (pred - flats[\"price_lakh\"].to_numpy()) ** 2\nprint(f\"mse {sq.mean():.2f}\")\nby_loc = pd.Series(sq).groupby(flats[\"locality\"]).mean()\nfor loc, v in by_loc.items():\n    print(f\"{loc} {v:.2f}\")\nprint(\"worst:\", by_loc.idxmax())\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb1 = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(h)])\nb2 = np.array([float(v) for v in input().split()])\nflats = pd.read_csv(\"flats.csv\")\n# predict each price, square the errors, the mean overall and per locality\nprint(f\"mse {0:.2f}\")\nprint(\"worst:\", flats[\"locality\"].iloc[0])\n"
+   },
+   "mistake": {
+    "text": "Averaging the localities' MSEs to get the overall MSE.",
+    "why": "Localities have different numbers of flats; the overall MSE is the mean over all flats."
+   }
+  },
+  {
+   "id": "dl-3-3-q10",
+   "display": "3.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Cross-entropy of an untrained digits network",
+   "prompt": "digits.csv has the columns p0 to p63 and digit. The input is one line: h, the number of hidden neurons.\nX = pixels / 16. rng = np.random.default_rng(0); W1 = rng.normal(0, 0.1, size=(64, h)); W2 = rng.normal(0, 0.1, size=(h, 10)); biases are zero. Scores Z = max(0, X @ W1) @ W2; softmax each row (row max subtracted); loss = -ln(p of the true digit), with p clipped to at least 1e-12.\nPrint mean loss <m>, then guessing loss <ln 10>, then worst row <i> digit <d> loss <l> for the row with the biggest loss (i from 1). Numbers with exactly 3 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,13,15,2,0,0,0,6,10,15,12,0,1,0,0,16,0,16,16,0,0,0,0,0,0,16,15,0,0,2,0,0,0,14,11,0,0,0,2,0,0,15,15,0,0,0,0,0,0,11,10,0,0,0,0,16,10,14,13,9,13,0,1\n0,14,15,9,11,13,16,0,0,0,0,0,0,13,11,1,0,0,0,0,9,16,0,0,0,0,0,0,12,11,0,0,0,0,0,16,14,0,0,0,0,0,0,13,15,0,5,0,0,0,11,9,0,0,0,3,0,0,11,14,0,0,0,0,7\n0,0,0,2,13,8,0,0,0,0,0,11,12,14,0,0,0,0,11,0,16,12,0,0,0,15,0,0,13,12,0,0,0,14,12,15,16,16,15,0,0,0,0,0,10,15,0,0,0,0,0,0,12,12,0,0,0,0,0,4,10,15,4,0,4\n0,0,11,15,10,13,1,0,0,13,10,0,0,12,13,0,0,0,0,0,0,12,16,0,0,0,0,10,16,12,0,0,0,0,0,0,0,16,8,0,0,0,0,0,0,14,14,0,0,12,11,0,0,16,15,0,0,4,11,10,16,10,0,0,3\n0,0,13,16,11,15,1,0,0,10,15,0,0,14,13,0,0,15,0,0,0,0,11,0,0,12,0,1,0,0,16,3,0,13,0,0,0,0,13,0,0,11,0,2,0,0,11,0,0,16,13,0,0,10,14,0,0,0,13,10,14,12,0,0,0\n0,4,8,16,16,16,0,0,0,16,15,0,0,16,13,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,11,16,0,0,0,0,0,16,12,0,0,0,0,5,16,11,0,0,0,0,0,0,9,14,12,14,15,16,0,2\n0,0,13,16,10,15,0,0,0,12,15,0,0,14,16,0,0,15,0,0,0,0,12,0,0,11,0,3,0,0,14,2,0,15,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,14,0,0,12,15,0,0,0,13,11,16,12,0,0,0\n0,0,14,12,13,13,0,0,2,14,11,0,1,10,12,0,0,11,13,0,0,14,10,0,0,0,14,13,15,16,0,2,0,13,16,0,0,15,15,0,0,11,16,0,0,12,13,0,0,16,16,0,0,13,12,0,0,3,10,16,16,16,0,0,8\n"
+   },
+   "tests": [
+    {
+     "in": "8\n",
+     "out": "mean loss 2.310\nguessing loss 2.303\nworst row 4 digit 3 loss 2.475",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,13,15,2,0,0,0,6,10,15,12,0,1,0,0,16,0,16,16,0,0,0,0,0,0,16,15,0,0,2,0,0,0,14,11,0,0,0,2,0,0,15,15,0,0,0,0,0,0,11,10,0,0,0,0,16,10,14,13,9,13,0,1\n0,14,15,9,11,13,16,0,0,0,0,0,0,13,11,1,0,0,0,0,9,16,0,0,0,0,0,0,12,11,0,0,0,0,0,16,14,0,0,0,0,0,0,13,15,0,5,0,0,0,11,9,0,0,0,3,0,0,11,14,0,0,0,0,7\n0,0,0,2,13,8,0,0,0,0,0,11,12,14,0,0,0,0,11,0,16,12,0,0,0,15,0,0,13,12,0,0,0,14,12,15,16,16,15,0,0,0,0,0,10,15,0,0,0,0,0,0,12,12,0,0,0,0,0,4,10,15,4,0,4\n0,0,11,15,10,13,1,0,0,13,10,0,0,12,13,0,0,0,0,0,0,12,16,0,0,0,0,10,16,12,0,0,0,0,0,0,0,16,8,0,0,0,0,0,0,14,14,0,0,12,11,0,0,16,15,0,0,4,11,10,16,10,0,0,3\n0,0,13,16,11,15,1,0,0,10,15,0,0,14,13,0,0,15,0,0,0,0,11,0,0,12,0,1,0,0,16,3,0,13,0,0,0,0,13,0,0,11,0,2,0,0,11,0,0,16,13,0,0,10,14,0,0,0,13,10,14,12,0,0,0\n0,4,8,16,16,16,0,0,0,16,15,0,0,16,13,0,0,0,0,0,0,11,13,0,0,0,0,0,11,10,0,0,0,0,0,11,16,0,0,0,0,0,16,12,0,0,0,0,5,16,11,0,0,0,0,0,0,9,14,12,14,15,16,0,2\n0,0,13,16,10,15,0,0,0,12,15,0,0,14,16,0,0,15,0,0,0,0,12,0,0,11,0,3,0,0,14,2,0,15,0,0,0,0,13,0,0,11,0,2,0,0,12,0,0,15,14,0,0,12,15,0,0,0,13,11,16,12,0,0,0\n0,0,14,12,13,13,0,0,2,14,11,0,1,10,12,0,0,11,13,0,0,14,10,0,0,0,14,13,15,16,0,2,0,13,16,0,0,15,15,0,0,11,16,0,0,12,13,0,0,16,16,0,0,13,12,0,0,3,10,16,16,16,0,0,8\n"
+     }
+    },
+    {
+     "in": "16\n",
+     "out": "mean loss 2.299\nguessing loss 2.303\nworst row 4 digit 8 loss 2.412",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,16,10,16,1,0,0,12,15,0,0,14,14,0,0,16,0,0,0,0,15,0,0,10,0,3,0,0,12,3,0,13,0,0,0,2,13,0,0,11,0,2,0,0,10,0,0,15,14,0,0,12,16,0,0,0,12,10,15,11,0,0,0\n0,0,14,16,10,15,3,0,0,8,16,0,0,15,15,0,0,16,0,0,0,0,13,0,0,10,0,1,0,0,12,4,0,13,0,0,0,0,15,0,0,9,0,2,0,0,12,0,0,14,14,0,0,10,14,0,0,0,11,10,15,10,0,0,0\n0,14,12,15,10,12,13,0,4,0,0,0,0,12,14,0,0,0,0,1,16,12,0,0,0,0,0,0,10,13,0,0,0,0,0,10,8,0,0,0,0,0,0,16,13,0,0,0,0,0,13,16,0,0,0,0,0,0,10,13,0,0,0,2,7\n0,0,13,11,10,11,0,0,2,16,10,0,2,12,10,0,0,12,12,0,0,11,12,0,0,0,12,12,16,16,0,0,0,15,16,0,0,16,13,0,0,8,16,0,0,15,11,0,0,14,16,0,0,14,14,0,0,0,8,16,15,16,0,0,8\n0,10,16,10,14,14,12,0,0,10,12,5,0,0,0,0,0,8,13,0,0,0,0,0,0,11,12,16,10,14,0,0,0,0,0,0,0,11,15,0,0,2,0,0,0,15,16,0,0,12,14,0,5,13,12,0,0,0,13,10,15,11,0,2,5\n0,0,15,15,10,14,1,0,0,12,15,0,0,16,16,0,0,14,0,0,0,0,11,0,0,12,0,1,0,0,13,4,0,13,0,0,0,0,13,0,0,10,0,2,0,0,10,0,0,16,12,0,0,10,14,0,0,0,11,10,14,10,0,0,0\n0,0,10,10,11,15,0,0,0,14,11,0,0,10,14,0,0,0,0,0,0,11,9,0,0,5,0,13,16,14,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,12,14,0,0,10,16,0,4,16,11,2,0,0,16,16,13,16,0,3,3\n0,0,10,15,10,13,0,0,0,12,14,0,0,15,12,0,0,8,11,0,0,16,15,0,1,0,12,13,10,15,16,0,0,0,0,0,0,10,15,0,0,0,0,4,1,10,11,0,2,0,0,0,10,10,0,0,0,0,16,16,13,0,0,0,9\n0,1,15,16,9,15,0,0,0,12,13,0,0,14,13,0,0,14,0,0,0,0,14,0,0,10,0,5,0,0,15,3,0,12,0,0,0,0,13,0,0,9,0,2,0,0,14,0,0,16,12,2,0,8,16,0,0,0,9,12,12,9,0,0,0\n0,10,15,11,14,14,10,0,0,9,14,5,0,0,0,0,0,10,11,0,0,0,0,0,0,13,12,13,11,16,0,0,0,0,0,0,0,11,16,0,0,4,0,0,0,13,16,0,0,13,13,0,3,12,10,0,0,0,13,10,14,11,0,3,5\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "mean loss 2.305\nguessing loss 2.303\nworst row 4 digit 8 loss 2.382",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,14,12,0,0,0,0,1,13,16,9,0,0,0,3,13,0,10,14,0,0,0,0,0,0,13,12,0,0,0,0,0,0,16,11,0,0,0,0,0,0,8,15,0,0,0,0,0,3,12,11,4,0,2,0,13,13,11,16,14,15,0,1\n0,0,9,13,11,13,0,0,0,15,14,0,0,16,10,0,0,9,13,0,0,14,16,0,3,0,11,13,12,16,16,0,0,0,0,0,0,10,14,0,0,0,0,5,3,12,12,0,0,0,0,0,11,11,0,0,0,0,16,15,15,0,0,0,9\n0,8,16,12,14,16,10,0,0,8,12,4,0,0,0,0,0,9,12,0,0,0,0,0,0,14,14,14,11,14,0,0,0,1,0,0,0,11,15,0,0,4,0,0,0,13,16,0,0,11,12,0,4,15,9,0,0,0,12,8,15,11,0,1,5\n0,0,12,11,11,13,0,0,3,16,13,0,4,8,12,2,0,11,13,0,0,11,10,0,0,0,13,13,13,14,0,0,0,13,15,0,0,15,16,0,0,11,16,0,0,16,11,0,0,14,16,0,0,14,14,0,0,3,10,15,16,16,0,0,8\n0,0,12,10,12,15,0,0,0,16,15,0,0,0,0,0,0,16,13,0,0,0,0,0,0,13,13,14,13,13,0,0,0,8,16,0,0,10,13,0,0,16,11,0,0,16,16,3,0,16,13,0,0,11,15,0,0,0,12,16,12,16,0,0,6\n0,8,16,11,16,13,12,0,0,10,13,5,0,0,0,0,0,11,12,0,0,0,0,0,0,13,11,15,11,14,0,0,0,0,0,0,0,11,13,0,0,2,0,0,0,13,16,0,0,12,12,0,6,16,8,2,0,0,11,8,12,11,0,5,5\n0,0,11,15,13,13,0,0,0,14,16,0,0,14,12,0,0,10,12,0,0,15,16,0,3,0,15,13,10,16,16,0,0,0,0,0,0,12,14,0,0,0,0,2,2,12,12,0,2,0,0,0,10,14,0,0,0,0,16,15,11,0,0,0,9\n1,0,14,12,12,16,0,0,0,15,11,0,0,0,0,0,0,16,13,0,0,0,0,0,0,16,9,14,16,11,0,0,0,8,14,0,0,10,13,0,0,15,9,0,0,16,16,1,0,15,13,0,2,13,14,0,0,0,12,16,13,16,0,0,6\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "mean loss 2.373\nguessing loss 2.303\nworst row 10 digit 3 loss 2.516",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n2,0,0,0,16,14,0,0,0,5,0,12,13,11,0,0,0,0,13,0,14,15,0,0,0,12,4,0,15,14,0,0,0,11,14,10,10,10,12,0,0,5,0,0,12,12,0,0,0,0,0,0,13,11,0,0,0,0,0,0,15,9,0,0,4\n0,0,0,12,15,0,0,0,0,2,13,16,9,0,0,0,5,16,0,12,16,0,0,0,0,0,0,10,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,5,12,11,4,0,4,0,14,14,8,16,13,16,0,1\n0,0,10,11,13,15,0,0,0,15,11,0,0,10,15,0,0,0,0,0,0,13,10,0,0,4,0,10,16,15,0,0,0,0,0,0,0,10,14,0,0,0,0,0,0,13,16,0,0,10,15,0,3,15,11,2,0,0,14,16,16,16,0,2,3\n0,0,0,12,11,0,0,0,0,1,14,14,12,0,0,0,1,13,0,14,15,0,0,0,0,0,0,11,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,3,10,12,4,0,4,0,12,15,8,16,15,16,0,1\n0,0,16,11,16,13,0,0,0,15,13,0,3,14,13,0,0,11,13,0,0,11,14,0,0,0,16,15,12,12,12,0,0,0,2,0,0,11,15,4,4,0,6,0,0,9,14,0,0,0,0,0,12,14,0,7,0,0,16,11,11,0,0,0,9\n0,0,10,15,11,13,0,0,0,14,14,0,0,16,11,0,0,10,13,0,0,12,16,0,3,0,15,13,8,12,16,0,0,0,0,0,0,12,12,0,0,0,0,6,0,12,14,0,2,0,0,0,13,11,0,0,0,0,15,16,15,0,0,0,9\n0,0,11,11,13,15,0,0,0,12,14,0,2,12,13,0,0,0,0,0,0,10,10,0,0,5,0,11,16,13,0,0,0,0,0,0,0,11,14,0,1,0,0,0,0,10,16,0,0,9,16,0,1,16,9,0,0,0,16,16,15,16,0,2,3\n0,0,0,14,15,0,0,0,0,3,13,16,9,0,0,0,3,15,0,14,15,0,0,0,0,0,0,9,12,0,0,0,0,0,0,16,9,0,0,0,0,0,0,12,13,0,0,0,0,0,3,11,11,2,0,4,0,13,14,8,16,15,16,0,1\n0,3,10,12,9,13,0,0,0,10,13,0,0,11,10,0,0,13,0,0,0,0,12,3,0,13,0,0,0,0,15,0,0,12,0,0,0,0,8,0,0,15,0,0,0,0,16,0,0,9,16,0,0,11,15,0,0,0,13,10,10,12,0,0,0\n0,0,12,11,11,16,0,0,0,14,13,0,0,10,11,0,0,0,0,0,0,13,10,0,1,2,0,14,16,14,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,10,16,0,0,10,16,0,3,14,12,1,0,0,16,16,15,16,0,4,3\n0,3,8,15,15,16,0,0,0,16,16,0,0,16,11,0,0,0,0,0,0,9,11,0,0,0,0,0,11,10,0,0,0,0,0,11,16,0,0,0,0,0,15,9,0,0,0,0,5,15,11,0,2,0,0,0,0,8,16,11,12,15,16,0,2\n"
+     }
+    },
+    {
+     "in": "12\n",
+     "out": "mean loss 2.383\nguessing loss 2.303\nworst row 6 digit 4 loss 2.530",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,2,10,15,11,14,0,0,0,11,13,0,0,10,10,0,0,11,0,0,0,0,13,3,0,9,0,0,0,0,13,0,0,13,0,0,0,0,9,0,0,11,0,0,0,0,16,0,0,10,16,0,0,10,16,0,0,0,12,8,10,16,0,0,0\n0,0,8,12,16,16,0,0,1,12,15,0,0,10,14,0,0,0,0,0,0,14,15,0,0,0,0,0,15,16,0,0,0,0,0,14,12,0,0,0,0,0,16,13,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,16,15,15,11,0,2\n0,14,14,12,10,10,16,0,0,0,0,0,0,10,11,0,0,0,0,0,13,15,0,0,0,0,0,0,13,13,0,0,0,0,0,16,11,0,0,0,0,0,0,9,16,0,4,0,0,0,11,13,0,0,0,2,0,0,13,14,0,0,0,0,7\n0,0,0,0,9,11,0,0,0,0,0,12,12,16,0,0,0,0,13,0,16,14,0,0,0,15,0,1,14,13,0,0,0,16,14,14,14,16,15,0,0,0,0,0,13,16,0,0,0,0,0,0,12,9,0,0,0,0,2,4,12,16,6,0,4\n0,0,14,16,12,15,3,0,0,12,15,0,0,12,14,0,0,16,0,0,0,0,11,0,0,11,0,1,0,0,15,3,0,12,0,2,0,0,13,0,0,9,0,1,0,0,13,0,0,14,12,0,0,10,16,0,0,0,11,10,15,9,0,0,0\n0,0,0,0,10,9,0,0,0,0,0,11,12,14,0,0,0,0,14,0,16,14,0,0,0,16,0,0,15,12,0,0,0,15,14,14,16,14,16,0,0,0,0,0,13,16,0,0,0,0,0,0,12,10,0,0,0,0,2,4,12,14,2,0,4\n0,0,16,16,10,16,3,0,0,12,15,0,0,12,14,0,0,16,0,0,0,1,13,0,0,12,0,5,0,0,14,6,0,11,0,0,0,0,11,0,0,11,0,2,0,0,12,0,0,15,12,0,0,12,14,0,0,0,11,9,12,11,0,0,0\n0,0,0,10,16,3,0,0,0,5,10,16,14,0,3,0,0,14,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,14,11,2,0,0,0,0,0,15,15,0,0,0,0,0,0,12,10,0,0,0,0,14,10,16,11,10,15,0,1\n1,0,0,0,15,15,0,0,0,5,0,12,14,9,0,0,0,0,14,0,14,16,0,0,0,10,2,0,15,14,0,0,0,12,14,11,10,10,16,0,0,3,0,0,11,12,0,0,0,0,0,0,13,8,0,0,0,0,0,0,14,11,0,0,4\n0,0,15,14,16,14,0,0,0,13,9,0,1,13,13,0,0,15,11,0,0,13,14,0,0,0,14,15,11,11,11,0,0,0,0,0,0,11,14,5,5,0,3,0,0,11,12,0,0,0,0,0,16,14,0,5,0,0,16,12,14,0,0,0,9\n0,0,11,12,13,15,0,0,0,12,12,0,0,12,11,0,0,0,0,0,0,14,8,0,0,3,0,12,13,12,0,0,0,0,1,0,0,11,16,0,0,0,0,0,0,12,16,0,0,11,16,0,5,14,11,1,0,0,16,16,14,14,0,1,3\n"
+     }
+    },
+    {
+     "in": "16\n",
+     "out": "mean loss 2.266\nguessing loss 2.303\nworst row 2 digit 8 loss 2.412",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,13,12,16,0,0,5,15,12,0,0,0,0,0,0,12,15,5,0,0,0,0,0,16,13,13,15,13,0,0,0,11,16,0,0,11,13,0,0,16,14,0,0,16,16,4,0,11,13,0,1,11,10,0,0,0,16,16,14,10,0,0,6\n0,0,10,11,12,11,0,0,4,14,13,0,3,8,11,1,0,13,11,0,0,12,10,0,0,0,15,13,16,14,0,0,0,15,16,0,0,15,15,0,0,10,15,0,0,16,9,0,0,12,16,0,0,15,13,0,0,2,11,16,16,16,0,0,8\n0,0,0,12,16,3,0,0,0,4,11,15,12,0,3,0,0,16,0,16,16,0,0,0,0,0,0,13,14,0,0,0,0,0,0,14,11,0,0,0,0,0,0,15,16,0,0,0,0,0,0,13,10,0,0,0,0,15,10,12,13,9,16,0,1\n0,3,10,15,16,14,0,0,0,14,15,0,0,16,11,0,0,0,0,0,0,10,15,0,0,0,0,0,9,11,0,0,0,0,0,13,16,0,0,1,0,0,15,12,2,0,0,0,5,15,11,0,0,0,0,0,0,10,16,12,14,15,15,0,2\n0,0,8,13,13,13,0,0,0,16,14,0,0,16,10,0,0,8,12,0,0,14,13,0,3,0,15,13,12,15,16,2,0,0,0,0,0,10,14,0,0,0,0,4,1,13,11,0,2,0,0,0,9,12,0,0,0,0,16,14,13,0,0,0,9\n0,2,0,0,11,11,0,0,0,0,0,11,14,14,0,0,0,0,13,0,16,13,0,0,0,16,0,0,14,10,0,0,0,16,15,13,16,16,15,0,0,0,0,0,13,15,0,0,0,0,0,0,12,10,0,0,0,0,1,2,11,15,6,0,4\n0,0,0,11,14,4,0,0,0,4,11,14,12,0,3,0,0,16,0,16,14,0,0,0,0,0,0,13,15,0,0,2,0,0,0,12,12,1,0,0,0,0,0,14,16,0,0,0,0,0,0,12,8,0,0,0,0,16,10,12,10,12,15,0,1\n0,0,0,11,12,0,0,0,0,0,13,16,9,0,0,0,4,15,0,12,15,0,0,0,0,0,1,9,14,0,0,0,0,0,0,16,10,0,0,0,0,0,0,9,15,0,0,0,0,0,5,12,10,4,0,2,0,10,15,10,15,13,14,0,1\n0,0,15,13,16,11,0,0,0,14,9,0,0,15,14,0,0,11,13,0,0,13,12,0,0,0,16,15,13,12,12,0,0,2,0,0,0,11,16,5,3,0,4,0,0,11,12,2,0,0,0,0,12,12,0,3,0,0,16,13,14,0,0,0,9\n0,0,0,10,16,2,0,0,0,4,8,16,11,0,3,0,0,16,0,16,14,0,0,0,0,0,0,13,14,0,0,0,0,0,0,11,11,2,0,0,0,0,0,14,15,0,0,0,0,0,0,13,11,0,0,0,0,16,10,14,10,10,15,0,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "An untrained network's mean loss is close to ln 10 = 2.303, the loss of guessing 1 in 10: mean loss 2.310; guessing loss 2.303; worst row 4 digit 3 loss 2.475."
+    },
+    {
+     "test": 1,
+     "why": "An untrained network's mean loss is close to ln 10 = 2.303, the loss of guessing 1 in 10: mean loss 2.299; guessing loss 2.303; worst row 4 digit 8 loss 2.412."
+    },
+    {
+     "test": 2,
+     "why": "An untrained network's mean loss is close to ln 10 = 2.303, the loss of guessing 1 in 10: mean loss 2.305; guessing loss 2.303; worst row 4 digit 8 loss 2.382."
+    }
+   ],
+   "hints": {
+    "idea": "A network that knows nothing gives about 1 in 10 to each digit, so its loss is about ln 10 = 2.303.",
+    "approach": "The forward pass from 3.2, then softmax and cross-entropy from this lesson; np.argmax(losses) finds the worst row.",
+    "outline": "X, y; rng; W1; W2; Z; softmax; losses; print mean, np.log(10) and the worst row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h, and the CSV; X = pixels / 16.",
+     "rng, W1, then W2.",
+     "Z = np.maximum(0, X @ W1) @ W2; row softmax.",
+     "losses = -np.log(np.clip(P[np.arange(n), y], 1e-12, 1)).",
+     "Print the mean, ln 10 and the worst row."
+    ],
+    "why": "Before training the loss sits near ln 10; watching it fall below that is the first sign that a network is learning (Chapter 6). Time O(rows x 64 x h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nrng = np.random.default_rng(0)\nW1 = rng.normal(0, 0.1, size=(64, h))\nW2 = rng.normal(0, 0.1, size=(h, 10))\nZ = np.maximum(0, X @ W1) @ W2\nZ = Z - Z.max(axis=1, keepdims=True)\nP = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\nlosses = -np.log(np.clip(P[np.arange(len(y)), y], 1e-12, 1))\nprint(f\"mean loss {losses.mean():.3f}\")\nprint(f\"guessing loss {np.log(10):.3f}\")\ni = int(np.argmax(losses))\nprint(f\"worst row {i + 1} digit {y[i]} loss {losses[i]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\n# the random network, softmax, cross-entropy per row\nprint(f\"mean loss {0:.3f}\")\nprint(f\"guessing loss {np.log(10):.3f}\")\nprint(f\"worst row 1 digit {y[0]} loss {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the digit's position in the row instead of the digit itself as the class.",
+    "why": "Column d of the scores belongs to digit d, so P[i, y[i]] is the true digit's probability."
+   }
+  },
+  {
+   "id": "dl-3-3-q11",
+   "display": "Assignment 3.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Review scores and binary cross-entropy",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative). The input's first line is a number a; the second line lists good words and the third line bad words.\nFor each review: words = text.lower().replace(\",\", \" \").split(); score = (number of words that are good words) - (number that are bad words); p = 1 / (1 + exp(-a x score)); y = 1 for positive, else 0. Its loss is the binary cross-entropy with p clipped to 1e-12 to 1 - 1e-12. Print one line per review: <review_id> <p> <loss> (3 decimals each). Then mean loss <m> (3 decimals) and correct <c> of <n>, where the prediction is positive when p > 0.5.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n5,en,\"Mixer motor is weak, bad product\",negative\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "1\nfast good happy lovely soft well works బాగా బాగుంది సూపర్\nbad cracked late weak పాడైంది పాడైపోయాయి బాలేదు వేస్ట్\n",
+     "out": "1 0.731 0.313\n2 0.500 0.693\n3 0.731 0.313\n4 0.269 0.313\n5 0.119 0.127\n6 0.269 0.313\n7 0.500 0.693\nmean loss 0.395\ncorrect 7 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n5,en,\"Mixer motor is weak, bad product\",negative\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "2\ngood happy lovely soft works బాగా బాగుంది\nbad cracked damaged late not stopped waste weak పాడైంది పాడైపోయాయి బాలేదు వేస్ట్\n",
+     "out": "1 0.119 0.127\n2 0.119 0.127\n3 0.881 0.127\n4 0.500 0.693\n5 0.881 0.127\n6 0.881 0.127\n7 0.018 0.018\n8 0.881 0.127\nmean loss 0.184\ncorrect 8 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n3,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n4,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,en,\"Battery lasts two days, very good phone\",positive\n7,en,\"Mixer motor is weak, bad product\",negative\n8,te,చీర రంగు చాలా బాగుంది,positive\n"
+     }
+    },
+    {
+     "in": "1\nfast good happy lovely soft strong well works బాగా బాగుంది సూపర్\nbad late not stopped waste weak పాడైంది పాడైపోయాయి బాలేదు వేస్ట్\n",
+     "out": "1 0.119 0.127\n2 0.269 0.313\n3 0.881 0.127\n4 0.500 0.693\n5 0.119 0.127\n6 0.269 0.313\n7 0.881 0.127\n8 0.119 0.127\n9 0.731 0.313\nmean loss 0.252\ncorrect 9 of 9",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Late delivery and damaged box, very bad\",negative\n2,en,\"Not good, waste of money\",negative\n3,en,\"Lovely colour, very soft\",positive\n4,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n5,en,\"Mixer motor is weak, bad product\",negative\n6,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n7,en,Saree colour is lovely and the cloth is soft,positive\n8,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n9,en,\"Good fan, very silent at night\",positive\n"
+     }
+    },
+    {
+     "in": "1.5\nfast good lovely soft strong well works బాగా బాగుంది సూపర్\nbad cracked damaged late not stopped waste weak పాడైంది పాడైపోయాయి బాలేదు వేస్ట్\n",
+     "out": "1 0.047 0.049\n2 0.182 0.201\n3 0.047 0.049\n4 0.818 0.201\n5 0.500 0.693\n6 0.953 0.049\n7 0.953 0.049\n8 0.953 0.049\n9 0.182 0.201\n10 0.500 0.693\nmean loss 0.223\ncorrect 9 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n2,en,Earphones stopped working after three days,negative\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n5,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n6,en,Saree colour is lovely and the cloth is soft,positive\n7,en,\"Strong bag and fast delivery, happy\",positive\n8,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n9,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n10,en,Good phone but the battery is bad,negative\n"
+     }
+    },
+    {
+     "in": "2\nlovely soft strong well works బాగా బాగుంది సూపర్\nbad cracked late stopped weak పాడైంది పాడైపోయాయి వేస్ట్\n",
+     "out": "1 0.119 0.127\n2 0.500 0.693\n3 0.982 0.018\n4 0.982 0.018\n5 0.119 0.127\n6 0.119 0.127\n7 0.500 0.693\n8 0.500 0.693\nmean loss 0.312\ncorrect 7 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n2,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n3,en,\"Very good quality, battery works well\",positive\n4,en,Saree colour is lovely and the cloth is soft,positive\n5,en,Earphones stopped working after three days,negative\n6,en,Delivery was late and the box was damaged,negative\n7,en,\"Charger heats up a lot, not safe\",negative\n8,en,\"Good fan, very silent at night\",positive\n"
+     }
+    },
+    {
+     "in": "2\nfast good happy lovely soft strong well works బాగా బాగుంది సూపర్\nbad cracked damaged late not stopped waste weak పాడైంది పాడైపోయాయి బాలేదు వేస్ట్\n",
+     "out": "1 0.500 0.693\n2 0.119 0.127\n3 0.998 0.002\n4 0.119 0.127\n5 0.500 0.693\n6 0.119 0.127\nmean loss 0.295\ncorrect 4 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n2,en,Earphones stopped working after three days,negative\n3,en,\"Very good quality, battery works well\",positive\n4,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n5,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n6,en,\"Not good, waste of money\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "score = good words - bad words, p = sigmoid(1 x score), then binary cross-entropy per review: mean loss 0.395, correct 7 of 7."
+    },
+    {
+     "test": 1,
+     "why": "score = good words - bad words, p = sigmoid(2 x score), then binary cross-entropy per review: mean loss 0.184, correct 8 of 8."
+    },
+    {
+     "test": 2,
+     "why": "score = good words - bad words, p = sigmoid(1 x score), then binary cross-entropy per review: mean loss 0.252, correct 9 of 9."
+    }
+   ],
+   "hints": {
+    "idea": "A word count is a tiny model; sigmoid turns its score into a probability, and binary cross-entropy says how good those probabilities are.",
+    "approach": "Count with sum(w in good for w in words). A score of 0 gives p = 0.5, which counts as negative.",
+    "outline": "Read a, good, bad; loop over the rows; score; p; y; loss; print; mean and count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a and the two word lists (as sets).",
+     "Read reviews.csv and loop over review_id, text and label.",
+     "Split the text the course's way and count good and bad words.",
+     "p = sigmoid(a x score); loss with clipping; print the line.",
+     "Print the mean loss and the number right."
+    ],
+    "why": "This joins the chapter: a score, a sigmoid output and a loss. A bigger a makes the model surer: right answers cost less, wrong ones cost more. The words not and but fool this model, which the loss shows. Time O(total words)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\na = float(input())\ngood = set(input().split())\nbad = set(input().split())\nreviews = pd.read_csv(\"reviews.csv\")\nlosses, right = [], 0\nfor rid, text, label in zip(reviews[\"review_id\"], reviews[\"text\"], reviews[\"label\"]):\n    words = text.lower().replace(\",\", \" \").split()\n    score = sum(w in good for w in words) - sum(w in bad for w in words)\n    p = 1 / (1 + np.exp(-a * score))\n    y = 1 if label == \"positive\" else 0\n    q = np.clip(p, 1e-12, 1 - 1e-12)\n    loss = -(y * np.log(q) + (1 - y) * np.log(1 - q))\n    losses.append(loss)\n    right += (p > 0.5) == (y == 1)\n    print(f\"{rid} {p:.3f} {loss:.3f}\")\nprint(f\"mean loss {np.mean(losses):.3f}\")\nprint(f\"correct {right} of {len(reviews)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\na = float(input())\ngood = set(input().split())\nbad = set(input().split())\nreviews = pd.read_csv(\"reviews.csv\")\n# per review: score = good words - bad words, p = sigmoid(a * score), binary cross-entropy\nfor rid in reviews[\"review_id\"]:\n    print(f\"{rid} {0.5:.3f} {0:.3f}\")\nprint(f\"mean loss {0:.3f}\")\nprint(f\"correct 0 of {len(reviews)}\")\n"
+   },
+   "mistake": {
+    "text": "Counting the same word list for both good and bad, or forgetting to lowercase.",
+    "why": "English words in the lists are lowercase; lowercase the text and replace commas first."
+   }
+  }
+ ]
+}

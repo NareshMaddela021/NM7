@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-4-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Batch rows are examples; a layer is A @ W + b; gradients are divided by n because the loss is a mean.",
+   "Weight gradient: input.T @ dZ / n (shape of W). Bias gradient: dZ.sum(axis=0) / n.",
+   "Gradient to the layer below: dZ @ W.T (shape of that layer's output).",
+   "ReLU: multiply by (Z > 0); sigmoid: by A * (1 - A).",
+   "Training step: forward, backward, then every weight -= lr * its gradient."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nacts = np.array([[1.0, 0.0], [2.0, 1.0], [0.5, 3.0]])   # (3 examples, 2 units)\ngrad_out = np.array([[0.2], [-0.1], [0.3]])             # (3, 1)\ngrad_w = acts.T @ grad_out / len(acts)\nprint(grad_w.shape)\n",
+    "note": "A weight gradient: the layer's input transposed times the gradient at its output, divided by the batch size."
+   },
+   {
+    "code": "pre = np.array([[0.5, -1.0], [-0.2, 2.0]])\nupstream = np.array([[1.0, 1.0], [1.0, 1.0]])\nprint(upstream * (pre > 0))\n",
+    "note": "The ReLU mask: the gradient passes only where the unit's input was above 0."
+   },
+   {
+    "code": "weights = np.array([[0.5, -0.5, 1.0], [1.0, 0.0, -1.0]])   # (2 in, 3 out)\nback = np.array([[0.1, 0.2, -0.1]]) @ weights.T          # (1, 2)\n",
+    "note": "Passing a gradient down: multiply by the transposed weights; the result has the shape of the layer's input."
+   },
+   {
+    "code": "def num_slope(f, M, i, j, h=1e-6):\n    M2 = M.copy()\n    M2[i, j] += h\n    return (f(M2) - f(M)) / h\n",
+    "note": "A gradient check for one entry of a weight matrix: copy, move one number by h, compare the loss change."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# loss = F.cross_entropy(logits, labels)   # softmax and the mean loss\n# loss.backward()\n# print(W2.grad)                           # the same as H.T @ (P - Y) / n\n",
+    "note": "PyTorch's backward pass gives the same gradients as the hand-written one. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing H @ dZ2 or dZ2 @ H.T for dW2: a shape error or a wrong matrix.",
+    "fix": "dW2 = H.T @ dZ2 / n; check that dW2.shape == W2.shape."
+   },
+   {
+    "mistake": "Forgetting the ReLU mask in the hidden layer.",
+    "fix": "dZ1 = dH * (Z1 > 0), with Z1 kept from the forward pass."
+   },
+   {
+    "mistake": "Dividing by n twice (once in dZ2, again in dW2).",
+    "fix": "Divide once: either dZ2 = (P - Y) / n, or dW2 = H.T @ dZ2 / n, not both."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "H is (8, 5) and dZ2 is (8, 3). Which line gives dW2 for a mean loss over the 8 rows?",
+   "options": [
+    "H @ dZ2 / 8",
+    "dZ2 @ H / 8",
+    "H.T @ dZ2 / 8",
+    "dZ2.T @ H / 8"
+   ],
+   "answer": 2,
+   "explain": "H.T (5, 8) @ dZ2 (8, 3) gives (5, 3), the shape of W2; dividing by 8 matches the mean loss. dZ2.T @ H gives (3, 5), the transpose."
+  },
+  {
+   "q": "Z1 = [[0.4, -1.2], [-0.3, 0.8]] and dH = [[2, 2], [2, 2]]. What is dZ1?",
+   "options": [
+    "[[2, 2], [2, 2]]",
+    "[[2, 0], [0, 2]]",
+    "[[0, 2], [2, 0]]",
+    "[[0.8, -2.4], [-0.6, 1.6]]"
+   ],
+   "answer": 1,
+   "explain": "The ReLU mask is 1 where Z1 > 0: [[1, 0], [0, 1]]. dH times the mask gives [[2, 0], [0, 2]]."
+  },
+  {
+   "q": "Which shape does the gradient dH = dZ2 @ W2.T always have?",
+   "options": [
+    "The shape of W2",
+    "The shape of H",
+    "The shape of X",
+    "(n, n)"
+   ],
+   "answer": 1,
+   "explain": "dH is the gradient of the loss for every entry of H, so it has H's shape: (n, hidden)."
+  },
+  {
+   "q": "Your gradient check gives 0.312 for a weight but your backprop gives 0.874. What do you do?",
+   "options": [
+    "Trust backprop, it is exact",
+    "Lower the learning rate",
+    "Look for a bug in the backward pass, like a missing mask or a wrong transpose",
+    "Use more data"
+   ],
+   "answer": 2,
+   "explain": "A tiny-step slope and a correct backprop agree to a few decimals. A big gap means the backward code is wrong; a missing activation mask or a wrong transpose are the usual causes."
+  },
+  {
+   "q": "In one training step, what is the right order?",
+   "options": [
+    "Forward, backward, update",
+    "Update, forward, backward",
+    "Backward, forward, update",
+    "Forward, update, backward"
+   ],
+   "answer": 0,
+   "explain": "The forward pass makes the values the backward pass needs; the backward pass gives the gradients; only then are the weights changed."
+  }
+ ]
+}

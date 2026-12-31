@@ -1,0 +1,931 @@
+{
+ "lesson": "dl-2-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three inputs of a flat (area, bedrooms, age) flow into one circle; each line carries a weight; the circle adds them with a bias and gives one number z."
+  },
+  "example": "Ravi's neuron for a flat in Kaveri Nagar: 1.5 thousand sqft x 50 + 3 bedrooms x 8 + 10 years x -0.8 + 10 = 101 lakh (made-up weights).",
+  "name": "One neuron",
+  "definition": "A unit that multiplies each input by its weight, adds the products and adds a bias: z = w @ x + b, one number out.",
+  "usedIn": "Every neural network: price estimates for flats, risk scores in UPI payment checks, scores for crop leaf photos and product reviews."
+ },
+ "questions": [
+  {
+   "id": "dl-2-1-q1",
+   "display": "2.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The weighted sum",
+   "prompt": "The first line is a neuron's inputs x (d numbers); the second line is its weights w (d numbers, the same order).\nPrint the weighted sum w @ x (no bias yet) with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1.5 3 10\n50 8 -0.8\n",
+     "out": "91.00"
+    },
+    {
+     "in": "2 1 4\n0.5 -1 0.25\n",
+     "out": "1.00"
+    },
+    {
+     "in": "2 6.5 -1\n3 4.5 4.5\n",
+     "out": "30.75"
+    },
+    {
+     "in": "-3.5 5\n-2 -1\n",
+     "out": "2.00"
+    },
+    {
+     "in": "2 2\n-4 4\n",
+     "out": "0.00"
+    },
+    {
+     "in": "6 1.5\n-2.5 -4\n",
+     "out": "-21.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Products of matching numbers: 1.5 x 50 + 3 x 8 + 10 x -0.8 = 91.00."
+    },
+    {
+     "test": 1,
+     "why": "Products of matching numbers: 2 x 0.5 + 1 x -1 + 4 x 0.25 = 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Products of matching numbers: 2 x 3 + 6.5 x 4.5 + -1 x 4.5 = 30.75."
+    }
+   ],
+   "hints": {
+    "idea": "Multiply each input by its weight and add the products. This is the dot product from 1.2.",
+    "approach": "Read both lines into numpy arrays; w @ x gives the sum of products in one step.",
+    "outline": "x = array of line 1; w = array of line 2; print(f\"{w @ x:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the first line into a numpy array x.",
+     "Read the second line into w.",
+     "w @ x multiplies matching numbers and adds them.",
+     "Print it with 2 decimals."
+    ],
+    "why": "The weighted sum is the heart of every neuron: each input counts as much as its weight says. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\ns = w @ x\nprint(f\"{s:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\n# multiply each input by its weight and add the products\ns = 0\nprint(f\"{s:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing x * w, the list of products, instead of their sum.",
+    "why": "x * w gives d numbers; the neuron adds them into one number. Use w @ x (or (x * w).sum())."
+   }
+  },
+  {
+   "id": "dl-2-1-q2",
+   "display": "2.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Add the bias",
+   "prompt": "The first line is a neuron's inputs x; the second line its weights w (same order); the third line its bias b.\nPrint z = w @ x + b as z = <z> with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1.5 3 10\n50 8 -0.8\n10\n",
+     "out": "z = 101.00"
+    },
+    {
+     "in": "2 0 1\n0.02 1.5 2\n-2\n",
+     "out": "z = 0.04"
+    },
+    {
+     "in": "-2.5 -2 1.5\n-4 6 2\n-5\n",
+     "out": "z = -4.00"
+    },
+    {
+     "in": "1 2\n-0.5 -3\n3\n",
+     "out": "z = -3.50"
+    },
+    {
+     "in": "-4 -4 6.5 2.5 2.5\n1 -2 3.5 -2 4\n5\n",
+     "out": "z = 36.75"
+    },
+    {
+     "in": "-1 1\n1 2\n5\n",
+     "out": "z = 6.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Weighted sum 1.5 x 50 + 3 x 8 + 10 x -0.8, then plus the bias 10: z = 101.00."
+    },
+    {
+     "test": 1,
+     "why": "Weighted sum 2 x 0.02 + 0 x 1.5 + 1 x 2, then plus the bias -2: z = 0.04."
+    },
+    {
+     "test": 2,
+     "why": "Weighted sum -2.5 x -4 + -2 x 6 + 1.5 x 2, then plus the bias -5: z = -4.00."
+    }
+   ],
+   "hints": {
+    "idea": "A neuron's output is the weighted sum plus the bias.",
+    "approach": "Read b with float(input()), then z = w @ x + b.",
+    "outline": "x; w; b; z = w @ x + b; print(f\"z = {z:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x and w into numpy arrays.",
+     "Read b as a float.",
+     "z = w @ x + b.",
+     "Print z = and the value with 2 decimals."
+    ],
+    "why": "The bias lets the output be something other than 0 when all inputs are 0, like a base price. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nz = w @ x + b\nprint(f\"z = {z:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\n# the weighted sum, then the bias\nz = w @ x\nprint(f\"z = {z:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding b to every input before the dot product: w @ (x + b).",
+    "why": "That adds b times the sum of the weights. The bias is added once, after the sum."
+   }
+  },
+  {
+   "id": "dl-2-1-q3",
+   "display": "2.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The input that counts most",
+   "prompt": "The first line is the input names; the second the inputs x; the third the weights w (same order).\nFind the input whose product w[i] * x[i] is biggest in size (ignore the sign). Print its name and that product (with its sign) with exactly 2 decimals. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "area bedrooms age\n1.5 3 10\n50 8 -0.8\n",
+     "out": "area 75.00"
+    },
+    {
+     "in": "rooms yellow new_phone rain\n5.5 -3.5 -1.5 0\n4 5.5 5.5 5\n",
+     "out": "rooms 22.00"
+    },
+    {
+     "in": "rooms temp spots amount night\n4 -0.5 1 1.5 6\n-3 6.5 3 -4 3\n",
+     "out": "night 18.00"
+    },
+    {
+     "in": "night amount spots\n-4 -3.5 5\n2 -0.5 1\n",
+     "out": "night -8.00"
+    },
+    {
+     "in": "age rooms spots\n3.5 5 3\n5 5 6.5\n",
+     "out": "rooms 25.00"
+    },
+    {
+     "in": "age night rooms rain\n5.5 4 -3.5 -0.5\n2 -3 -3 5\n",
+     "out": "night -12.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Products x * w are 75, 24, -8; the biggest in size is area 75.00."
+    },
+    {
+     "test": 1,
+     "why": "Products x * w are 22, -19.25, -8.25, 0; the biggest in size is rooms 22.00."
+    },
+    {
+     "test": 2,
+     "why": "Products x * w are -12, -3.25, 3, -6, 18; the biggest in size is night 18.00."
+    }
+   ],
+   "hints": {
+    "idea": "The contribution of an input is its product with its weight. Size means the absolute value.",
+    "approach": "products = x * w; np.abs(products) gives sizes; np.argmax picks the position of the biggest.",
+    "outline": "products = x * w; i = np.argmax(np.abs(products)); print(names[i], products[i] with :.2f)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names (split the line), x and w.",
+     "products = x * w: one contribution per input.",
+     "i = int(np.argmax(np.abs(products))).",
+     "Print names[i] and products[i] with 2 decimals."
+    ],
+    "why": "A big weight alone does not make an input important: its product with the input does. A weight of 50 on area 1.5 gives 75; a weight of -0.8 on age 10 gives -8. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nnames = input().split()\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nproducts = x * w\ni = int(np.argmax(np.abs(products)))\nprint(names[i], f\"{products[i]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nnames = input().split()\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\n# find the input whose product with its weight is biggest in size (ignore the sign)\nprint(names[0], f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Picking the biggest weight instead of the biggest product.",
+    "why": "An input counts as weight times input. A big weight on a small input can matter less than a small weight on a big one."
+   }
+  },
+  {
+   "id": "dl-2-1-q4",
+   "display": "2.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Change one input",
+   "prompt": "Line 1: inputs x. Line 2: weights w. Line 3: bias b. Line 4: i and a new value (i counts from 1).\nWork out z = w @ x + b, then set input i to the new value and work out z again. Print three lines, each with exactly 2 decimals: before <z>, after <z>, change <after - before>.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1.5 3 10\n50 8 -0.8\n10\n3 20\n",
+     "out": "before 101.00\nafter 93.00\nchange -8.00"
+    },
+    {
+     "in": "40 1 1\n0.02 1.5 2\n-2\n1 10\n",
+     "out": "before 2.30\nafter 1.70\nchange -0.60"
+    },
+    {
+     "in": "4.5 5 5 -4 -2.5\n6.5 -4 4 5 6\n0\n2 2\n",
+     "out": "before -5.75\nafter 6.25\nchange 12.00"
+    },
+    {
+     "in": "1.5 6 -3\n-2 6 1.5\n-5\n1 -5\n",
+     "out": "before 23.50\nafter 36.50\nchange 13.00"
+    },
+    {
+     "in": "0 6.5 -3.5 1 2.5\n-1 4 1 -1 1\n5\n2 -6\n",
+     "out": "before 29.00\nafter -21.00\nchange -50.00"
+    },
+    {
+     "in": "3 3 0 -1\n6 4 -3 2.5\n2\n3 -6\n",
+     "out": "before 29.50\nafter 47.50\nchange 18.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Input 3 goes from 10 to 20; its weight is -0.8, so z changes by weight x change: -8.00."
+    },
+    {
+     "test": 1,
+     "why": "Input 1 goes from 40 to 10; its weight is 0.02, so z changes by weight x change: -0.60."
+    },
+    {
+     "test": 2,
+     "why": "Input 2 goes from 5 to 2; its weight is -4, so z changes by weight x change: 12.00."
+    }
+   ],
+   "hints": {
+    "idea": "Only one product changes, so the change in z is the weight times the change in that input.",
+    "approach": "Copy x (x.copy()) before changing it, so you still have the old one.",
+    "outline": "before = w @ x + b; x2 = x.copy(); x2[i - 1] = new; after = w @ x2 + b; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, w, b and the line with i and the new value.",
+     "before = w @ x + b.",
+     "x2 = x.copy(); x2[i - 1] = new (Python counts from 0).",
+     "after = w @ x2 + b; print before, after and after - before."
+    ],
+    "why": "This shows what a weight means: z moves by the weight for every 1 the input moves. It is also the slope of z with respect to that input (1.3). Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nparts = input().split()\ni, new = int(parts[0]) - 1, float(parts[1])\nbefore = w @ x + b\nx2 = x.copy()\nx2[i] = new\nafter = w @ x2 + b\nprint(f\"before {before:.2f}\")\nprint(f\"after {after:.2f}\")\nprint(f\"change {after - before:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nparts = input().split()\ni, new = int(parts[0]) - 1, float(parts[1])\nbefore = w @ x + b\n# copy x, change input i, work out z again\nafter = before\nprint(f\"before {before:.2f}\")\nprint(f\"after {after:.2f}\")\nprint(f\"change {after - before:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Changing x[i] instead of x[i - 1].",
+    "why": "The input says i counts from 1; Python lists and arrays count from 0, so input 1 is x[0]."
+   }
+  },
+  {
+   "id": "dl-2-1-q5",
+   "display": "2.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One neuron, many flats",
+   "prompt": "Line 1: a neuron's weights w (d numbers). Line 2: its bias b. Line 3: n. Then n lines, each one row of d inputs.\nUse the same neuron on every row. Print z for each row with exactly 2 decimals, one per line, then highest row <k>: the row (counting from 1) with the biggest z. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "50 8 -0.8\n10\n3\n0.66 1 3\n1.53 3 12\n1.9 3 0\n",
+     "out": "48.60\n100.90\n129.00\nhighest row 3"
+    },
+    {
+     "in": "-1 4 3 -3.5\n-3\n4\n3.5 1.5 6 -3\n-2.5 0 3 -1\n1 -3 -1 -2\n0.5 5.5 -1 -2\n",
+     "out": "28.00\n12.00\n-12.00\n22.50\nhighest row 1"
+    },
+    {
+     "in": "-0.5 1 4.5 -1\n-1\n4\n-3.5 2.5 5 -4\n-1 3 4 1\n-4 1.5 2 6\n4 3 -4 3\n",
+     "out": "29.75\n19.50\n5.50\n-21.00\nhighest row 1"
+    },
+    {
+     "in": "-2.5 -1.5 0.5 1.5\n-5\n5\n3.5 -1.5 -2 -1\n-2 -3 -3 -1\n-1 -3 -1 -2.5\n2 4 -3.5 1\n6.5 2.5 3.5 2\n",
+     "out": "-14.00\n1.50\n-2.25\n-16.25\n-20.25\nhighest row 2"
+    },
+    {
+     "in": "-1.5 6.5 0 0\n-3\n4\n0.5 6 0.5 0.5\n0 3.5 -2 -1.5\n2.5 6 -0.5 2\n-3 3.5 1 -4\n",
+     "out": "35.25\n19.75\n32.25\n24.25\nhighest row 1"
+    },
+    {
+     "in": "1 -4 -0.5\n-2\n5\n-0.5 1.5 -1\n3.5 1 2.5\n5 -2 3.5\n1 6.5 6\n6 -3 -1\n",
+     "out": "-8.00\n-3.75\n9.25\n-30.00\n16.50\nhighest row 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The same w and b on every row gives 48.60, 100.90, 129.00; the biggest is on row 3."
+    },
+    {
+     "test": 1,
+     "why": "The same w and b on every row gives 28.00, 12.00, -12.00, 22.50; the biggest is on row 1."
+    },
+    {
+     "test": 2,
+     "why": "The same w and b on every row gives 29.75, 19.50, 5.50, -21.00; the biggest is on row 1."
+    }
+   ],
+   "hints": {
+    "idea": "The weights and the bias stay the same; only the inputs change from row to row.",
+    "approach": "Keep each z in a list as you go; np.argmax on the list gives the position of the biggest.",
+    "outline": "Read w, b, n; loop n times: x, z = w @ x + b, print, keep; print highest row argmax + 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b and n.",
+     "For each of the n rows: read x and work out z = w @ x + b.",
+     "Print z with 2 decimals and add it to a list.",
+     "After the loop print highest row and np.argmax of the list plus 1."
+    ],
+    "why": "A trained neuron is used on many rows, like scoring every flat on a site with one set of weights. 2.2 does all rows at once with X @ w + b. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nzs = []\nfor _ in range(n):\n    x = np.array([float(v) for v in input().split()])\n    z = w @ x + b\n    zs.append(z)\n    print(f\"{z:.2f}\")\nprint(\"highest row\", int(np.argmax(zs)) + 1)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nfor _ in range(n):\n    x = np.array([float(v) for v in input().split()])\n    # z for this row\n    print(f\"{0:.2f}\")\nprint(\"highest row\", 1)\n"
+   },
+   "mistake": {
+    "text": "Printing the position from np.argmax as it is.",
+    "why": "np.argmax counts from 0; the rows are counted from 1, so add 1."
+   }
+  },
+  {
+   "id": "dl-2-1-q6",
+   "display": "2.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Find the bias",
+   "prompt": "Line 1: weights w. Line 2: inputs x1. Line 3: a target number: the neuron must give exactly this for x1. Line 4: inputs x2.\nChoose the bias b so that w @ x1 + b equals the target, then use that neuron on x2. Print b = <b> and z = <z for x2>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "50 8 -0.8\n1.5 3 10\n101\n0.66 1 3\n",
+     "out": "b = 10.00\nz = 48.60"
+    },
+    {
+     "in": "-1.5 6\n-2 5\n18\n-0.5 0\n",
+     "out": "b = -15.00\nz = -14.25"
+    },
+    {
+     "in": "-1 2 0\n-3.5 1.5 2\n-8\n-3 3 -1.5\n",
+     "out": "b = -14.50\nz = -5.50"
+    },
+    {
+     "in": "3 2 -3 4\n-2 -3 -4 -4\n13\n-2 -4 -3 3.5\n",
+     "out": "b = 29.00\nz = 38.00"
+    },
+    {
+     "in": "1 2 3\n-2 6 -0.5\n39\n-1.5 2 4.5\n",
+     "out": "b = 30.50\nz = 46.50"
+    },
+    {
+     "in": "2 -2.5 4.5\n-3 -1 3.5\n33\n-1 3.5 -1\n",
+     "out": "b = 20.75\nz = 5.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "w @ x1 + b must equal 101, so b = 10.00. The same neuron on the second row: z = 48.60."
+    },
+    {
+     "test": 1,
+     "why": "w @ x1 + b must equal 18, so b = -15.00. The same neuron on the second row: z = -14.25."
+    },
+    {
+     "test": 2,
+     "why": "w @ x1 + b must equal -8, so b = -14.50. The same neuron on the second row: z = -5.50."
+    }
+   ],
+   "hints": {
+    "idea": "w @ x1 + b = target, so b = target - w @ x1.",
+    "approach": "Work out b first from x1, then z for x2 with the same w and that b.",
+    "outline": "b = target - w @ x1; z = w @ x2 + b; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, x1, the target and x2.",
+     "b = target - w @ x1.",
+     "z = w @ x2 + b.",
+     "Print b = and z = with 2 decimals."
+    ],
+    "why": "The bias shifts every output by the same amount. Fixing one known answer fixes b; then the weights decide how other inputs differ. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nx1 = np.array([float(v) for v in input().split()])\ntarget = float(input())\nx2 = np.array([float(v) for v in input().split()])\nb = target - w @ x1\nprint(f\"b = {b:.2f}\")\nprint(f\"z = {w @ x2 + b:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nx1 = np.array([float(v) for v in input().split()])\ntarget = float(input())\nx2 = np.array([float(v) for v in input().split()])\n# choose b so that w @ x1 + b equals target, then use it for x2\nb = 0\nprint(f\"b = {b:.2f}\")\nprint(f\"z = {w @ x2 + b:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing b = w @ x1 - target.",
+    "why": "That has the wrong sign: check that w @ x1 + b gives the target back."
+   }
+  },
+  {
+   "id": "dl-2-1-q7",
+   "display": "2.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How wrong is the neuron?",
+   "prompt": "Line 1: weights w (d numbers). Line 2: bias b. Line 3: n. Then n lines, each d inputs followed by the true value.\nFor each row print the prediction z = w @ x + b and its error z - true, each with exactly 2 decimals, on one line. Then print MAE <mae>: the mean of the absolute errors, with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "50 8 -0.8\n10\n3\n0.66 1 3 36.2\n1.53 3 12 97.5\n1.9 3 0 117.6\n",
+     "out": "48.60 12.40\n100.90 3.40\n129.00 11.40\nMAE 9.07"
+    },
+    {
+     "in": "1 4 -3.5\n-3\n4\n-1 -2.5 -0.5 -3\n5.5 5 6 -4\n-4 6 5 -3\n-2 2 3 10\n",
+     "out": "-12.25 -9.25\n1.50 5.50\n-0.50 2.50\n-7.50 -17.50\nMAE 8.69"
+    },
+    {
+     "in": "6 2 2.5\n5\n5\n6.5 4 -2.5 5\n1.5 2 1 -1\n3.5 2.5 4 12\n-1.5 3.5 -3 -7\n2 3 5 10\n",
+     "out": "45.75 40.75\n20.50 21.50\n41.00 29.00\n-4.50 2.50\n35.50 25.50\nMAE 23.85"
+    },
+    {
+     "in": "3.5 5 2.5\n1\n3\n2 -0.5 0 5\n0 -4 -3 2\n-3 3 3.5 4\n",
+     "out": "5.50 0.50\n-26.50 -28.50\n14.25 10.25\nMAE 13.08"
+    },
+    {
+     "in": "0.5 -1.5\n-4\n5\n-0.5 2 -7\n4.5 -3 2\n-1.5 5.5 11\n3.5 -0.5 4\n-0.5 6 11\n",
+     "out": "-7.25 -0.25\n2.75 0.75\n-13.00 -24.00\n-1.50 -5.50\n-13.25 -24.25\nMAE 10.95"
+    },
+    {
+     "in": "-1 2.5 -3 0\n-5\n5\n-1 2 -3.5 3 -8\n0.5 4 -4 4 -6\n2.5 3 -3 0 0\n6.5 1.5 -3.5 5 5\n5.5 0 -1.5 4.5 12\n",
+     "out": "11.50 19.50\n16.50 22.50\n9.00 9.00\n2.75 -2.25\n-6.00 -18.00\nMAE 14.25"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each line is a prediction and its error (prediction minus true value); the mean of the error sizes is 9.07."
+    },
+    {
+     "test": 1,
+     "why": "Each line is a prediction and its error (prediction minus true value); the mean of the error sizes is 8.69."
+    },
+    {
+     "test": 2,
+     "why": "Each line is a prediction and its error (prediction minus true value); the mean of the error sizes is 23.85."
+    }
+   ],
+   "hints": {
+    "idea": "The last number on a row is the true value, the rest are the inputs.",
+    "approach": "nums[:-1] are the inputs and nums[-1] the true value. Keep the errors in a list and use np.mean(np.abs(errors)).",
+    "outline": "Loop: x, y; pred; error = pred - y; print; keep; MAE at the end."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b and n.",
+     "For each row: the first d numbers are x, the last is the true value y.",
+     "pred = w @ x + b and error = pred - y; print both.",
+     "MAE = np.mean(np.abs(errors)); print it."
+    ],
+    "why": "Before learning weights we need a way to say how wrong a neuron is. The mean absolute error from the Machine learning course does that in the same units as the target. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nerrors = []\nfor _ in range(n):\n    nums = [float(v) for v in input().split()]\n    x, y = np.array(nums[:-1]), nums[-1]\n    pred = w @ x + b\n    errors.append(pred - y)\n    print(f\"{pred:.2f} {pred - y:.2f}\")\nprint(f\"MAE {np.mean(np.abs(errors)):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nfor _ in range(n):\n    nums = [float(v) for v in input().split()]\n    x, y = np.array(nums[:-1]), nums[-1]\n    # the prediction and its error (prediction minus true value)\n    print(f\"{0:.2f} {0:.2f}\")\nprint(f\"MAE {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Averaging the errors without np.abs, so too high and too low cancel out.",
+    "why": "An error of +10 and one of -10 average to 0, but the neuron was wrong both times. Take the absolute value first."
+   }
+  },
+  {
+   "id": "dl-2-1-q8",
+   "display": "2.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Try weights, keep the best",
+   "prompt": "A neuron with one input: z = w * x + b. Line 1: b. Line 2: the inputs xs. Line 3: the true values ys (same count). Line 4: candidate weights.\nFor every candidate w print w <w> MSE <mse>: the mean squared error of w * xs + b against ys, the weight as given (f\"{w:g}\") and the MSE with exactly 2 decimals. Then print best w <w>: the candidate with the smallest MSE. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "10\n0.66 1.53 1.9 1.09\n36.2 97.5 117.6 62.1\n40 50 60 70\n",
+     "out": "w 40 MSE 440.63\nw 50 MSE 82.94\nw 60 MSE 103.98\nw 70 MSE 503.74\nbest w 50"
+    },
+    {
+     "in": "0\n8 2 7 3 2 6\n27 6 24 10 9 17\n3 4 8 9\n",
+     "out": "w 3 MSE 4.83\nw 4 MSE 16.50\nw 8 MSE 616.50\nw 9 MSE 904.83\nbest w 3"
+    },
+    {
+     "in": "0\n7 5 4 9\n17 9 7 17\n5 6 8 9\n",
+     "out": "w 5 MSE 383.25\nw 6 MSE 681.00\nw 8 MSE 1533.00\nw 9 MSE 2087.25\nbest w 5"
+    },
+    {
+     "in": "-1\n1 7 5 8\n4 16 12 13\n1 2 7 9\n",
+     "out": "w 1 MSE 54.00\nw 2 MSE 7.75\nw 7 MSE 819.00\nw 9 MSE 1630.00\nbest w 2"
+    },
+    {
+     "in": "3\n2 7 3 4 2 8\n8 14 12 13 7 19\n1 3 4 6\n",
+     "out": "w 1 MSE 27.50\nw 3 MSE 28.83\nw 4 MSE 102.50\nw 6 MSE 395.83\nbest w 1"
+    },
+    {
+     "in": "0\n3 1 1 6 3\n8 6 4 20 12\n2 3 8 9\n",
+     "out": "w 2 MSE 24.80\nw 3 MSE 4.80\nw 8 MSE 240.80\nw 9 MSE 355.20\nbest w 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "MSE for each candidate: w 40 MSE 440.63; w 50 MSE 82.94; w 60 MSE 103.98; w 70 MSE 503.74. The smallest gives best w 50."
+    },
+    {
+     "test": 1,
+     "why": "MSE for each candidate: w 3 MSE 4.83; w 4 MSE 16.50; w 8 MSE 616.50; w 9 MSE 904.83. The smallest gives best w 3."
+    },
+    {
+     "test": 2,
+     "why": "MSE for each candidate: w 5 MSE 383.25; w 6 MSE 681.00; w 8 MSE 1533.00; w 9 MSE 2087.25. The smallest gives best w 5."
+    }
+   ],
+   "hints": {
+    "idea": "The MSE is the mean of (prediction - true) squared, as in the Machine learning course.",
+    "approach": "With numpy arrays, w * xs + b - ys gives all errors at once; square, then np.mean.",
+    "outline": "for w in cands: mse = np.mean((w * xs + b - ys) ** 2); print; remember the smallest; print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read b, xs, ys and the candidates.",
+     "For each candidate: predictions w * xs + b.",
+     "mse = np.mean((predictions - ys) ** 2); print it.",
+     "Keep the candidate with the smallest mse and print it at the end."
+    ],
+    "why": "This is learning by trying: pick the weight that makes the error smallest. Gradient descent (Chapter 4) does the same far faster, by following the slope instead of trying every value. Time O(k n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nb = float(input())\nxs = np.array([float(v) for v in input().split()])\nys = np.array([float(v) for v in input().split()])\ncands = [float(v) for v in input().split()]\nbest, best_mse = None, None\nfor w in cands:\n    mse = np.mean((w * xs + b - ys) ** 2)\n    print(f\"w {w:g} MSE {mse:.2f}\")\n    if best_mse is None or mse < best_mse:\n        best, best_mse = w, mse\nprint(f\"best w {best:g}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nb = float(input())\nxs = np.array([float(v) for v in input().split()])\nys = np.array([float(v) for v in input().split()])\ncands = [float(v) for v in input().split()]\nfor w in cands:\n    # predictions w * xs + b, then the mean squared error\n    print(f\"w {w:g} MSE {0:.2f}\")\nprint(f\"best w {cands[0]:g}\")\n"
+   },
+   "mistake": {
+    "text": "Choosing the candidate with the biggest MSE, or comparing errors without squaring.",
+    "why": "A smaller MSE means a better fit. Square the errors so positive and negative errors do not cancel."
+   }
+  },
+  {
+   "id": "dl-2-1-q9",
+   "display": "2.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A price neuron on flats.csv",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. Line 1 of the input: three weights for the inputs area in 1000 sqft (area_sqft / 1000), bedrooms and age_years, in that order. Line 2: the bias.\nPredict every flat with z = w @ x + b. For each locality in alphabetical order print <locality> <mean prediction> <mean price_lakh>, both with exactly 2 decimals. Last print MAE <mae> over all flats with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,3,3,Kaveri Nagar,82.1\n1500,3,15,Kaveri Nagar,92.2\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n990,2,18,Lake View,63.0\n650,1,7,Mango Garden,49.1\n1640,3,0,Kaveri Nagar,110.0\n1220,2,15,Station Road,69.2\n1870,3,3,Station Road,104.2\n1110,2,22,Station Road,59.5\n1680,4,16,Station Road,98.5\n1200,3,22,Mango Garden,62.3\n1230,3,12,Kaveri Nagar,80.2\n1920,3,0,Lake View,124.1\n"
+   },
+   "tests": [
+    {
+     "in": "50 8 -0.8\n10\n",
+     "out": "Kaveri Nagar 103.40 96.70\nLake View 95.55 93.55\nMango Garden 83.43 76.33\nStation Road 94.30 82.85\nMAE 8.34",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1260,3,3,Kaveri Nagar,82.1\n1500,3,15,Kaveri Nagar,92.2\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n990,2,18,Lake View,63.0\n650,1,7,Mango Garden,49.1\n1640,3,0,Kaveri Nagar,110.0\n1220,2,15,Station Road,69.2\n1870,3,3,Station Road,104.2\n1110,2,22,Station Road,59.5\n1680,4,16,Station Road,98.5\n1200,3,22,Mango Garden,62.3\n1230,3,12,Kaveri Nagar,80.2\n1920,3,0,Lake View,124.1\n"
+     }
+    },
+    {
+     "in": "55 8 -0.5\n-1\n",
+     "out": "Kaveri Nagar 106.98 101.85\nLake View 94.53 93.55\nMango Garden 82.05 76.20\nStation Road 102.73 90.57\nMAE 7.91",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1650,3,4,Station Road,100.0\n990,2,18,Lake View,63.0\n1530,3,12,Kaveri Nagar,97.5\n1680,3,14,Kaveri Nagar,113.0\n1920,3,0,Lake View,124.1\n1210,2,1,Station Road,73.2\n1510,3,8,Kaveri Nagar,94.2\n1310,2,10,Mango Garden,76.2\n1760,4,23,Kaveri Nagar,102.7\n1680,4,16,Station Road,98.5\n"
+     }
+    },
+    {
+     "in": "50 6 -0.5\n14\n",
+     "out": "Kaveri Nagar 108.42 103.73\nLake View 124.00 117.63\nMango Garden 95.88 82.07\nStation Road 97.60 82.42\nMAE 10.35",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1950,4,23,Lake View,118.8\n1890,4,25,Lake View,110.0\n1870,3,3,Station Road,104.2\n1680,4,16,Station Road,98.5\n1210,2,1,Station Road,73.2\n1530,3,12,Kaveri Nagar,97.5\n1650,3,4,Station Road,100.0\n1920,3,0,Lake View,124.1\n1680,3,14,Kaveri Nagar,113.0\n1900,3,0,Mango Garden,117.6\n940,2,17,Mango Garden,50.3\n1200,3,22,Mango Garden,62.3\n660,1,3,Station Road,36.2\n1760,4,23,Kaveri Nagar,102.7\n1230,3,12,Kaveri Nagar,80.2\n1870,3,5,Kaveri Nagar,119.0\n1640,3,0,Kaveri Nagar,110.0\n1690,3,11,Mango Garden,98.1\n"
+     }
+    },
+    {
+     "in": "60 8 -0.5\n15\n",
+     "out": "Kaveri Nagar 123.84 94.26\nLake View 117.80 93.55\nMango Garden 117.45 80.20\nStation Road 105.60 75.47\nMAE 30.11",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1530,3,12,Kaveri Nagar,97.5\n1650,3,4,Station Road,100.0\n1260,3,3,Kaveri Nagar,82.1\n1920,3,0,Lake View,124.1\n990,2,18,Lake View,63.0\n1690,3,11,Mango Garden,98.1\n1220,2,15,Station Road,69.2\n1870,3,5,Kaveri Nagar,119.0\n1050,2,5,Kaveri Nagar,70.0\n1210,2,1,Station Road,73.2\n1200,3,22,Mango Garden,62.3\n1110,2,22,Station Road,59.5\n1760,4,23,Kaveri Nagar,102.7\n"
+     }
+    },
+    {
+     "in": "50 4 -0.2\n-3\n",
+     "out": "Kaveri Nagar 80.97 93.88\nLake View 103.75 117.05\nMango Garden 64.12 71.42\nStation Road 61.50 63.47\nMAE 9.55",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n660,1,3,Station Road,36.2\n1310,2,10,Mango Garden,76.2\n1200,3,22,Mango Garden,62.3\n1890,4,25,Lake View,110.0\n650,1,7,Mango Garden,49.1\n1260,3,3,Kaveri Nagar,82.1\n1870,3,5,Kaveri Nagar,119.0\n1630,3,12,Station Road,85.0\n1220,2,15,Station Road,69.2\n1230,3,12,Kaveri Nagar,80.2\n1510,3,8,Kaveri Nagar,94.2\n1920,3,0,Lake View,124.1\n1690,3,11,Mango Garden,98.1\n"
+     }
+    },
+    {
+     "in": "50 6 -1\n-5\n",
+     "out": "Kaveri Nagar 79.67 97.03\nLake View 51.50 62.10\nMango Garden 69.00 80.90\nStation Road 58.50 68.47\nMAE 13.61",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1690,3,11,Mango Garden,98.1\n1200,3,22,Mango Garden,62.3\n1310,2,10,Mango Garden,76.2\n1260,3,3,Kaveri Nagar,82.1\n1900,3,0,Mango Garden,117.6\n1680,3,14,Kaveri Nagar,113.0\n660,1,3,Station Road,36.2\n1090,2,10,Lake View,62.1\n1230,3,12,Kaveri Nagar,80.2\n940,2,17,Mango Garden,50.3\n1220,2,15,Station Road,69.2\n1640,3,0,Kaveri Nagar,110.0\n1510,3,8,Kaveri Nagar,94.2\n1650,3,4,Station Road,100.0\n1760,4,23,Kaveri Nagar,102.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One neuron for every flat, averaged per locality: Kaveri Nagar 103.40 96.70; Lake View 95.55 93.55; Mango Garden 83.43 76.33; Station Road 94.30 82.85. Overall MAE 8.34."
+    },
+    {
+     "test": 1,
+     "why": "One neuron for every flat, averaged per locality: Kaveri Nagar 106.98 101.85; Lake View 94.53 93.55; Mango Garden 82.05 76.20; Station Road 102.73 90.57. Overall MAE 7.91."
+    },
+    {
+     "test": 2,
+     "why": "One neuron for every flat, averaged per locality: Kaveri Nagar 108.42 103.73; Lake View 124.00 117.63; Mango Garden 95.88 82.07; Station Road 97.60 82.42. Overall MAE 10.35."
+    }
+   ],
+   "hints": {
+    "idea": "Build one input row per flat: [area_sqft / 1000, bedrooms, age_years]. The neuron is the same for every flat.",
+    "approach": "np.column_stack puts the three columns side by side. Store the predictions as a new column, then filter by locality.",
+    "outline": "X = column_stack(...); preds = [w @ x + b for x in X]; flats['pred'] = preds; per sorted locality: means; MAE."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w and b; read flats.csv with pandas.",
+     "X = np.column_stack([area_sqft / 1000, bedrooms, age_years]).",
+     "preds: w @ x + b for every row x of X; add them as a column.",
+     "For each locality in sorted order print the mean prediction and the mean price.",
+     "MAE = mean of abs(preds - price_lakh)."
+    ],
+    "why": "Grouping the errors by locality shows where a single neuron is off: one weight per feature cannot know that Kaveri Nagar costs more than Lake View. Better inputs or more neurons (Chapter 3) fix that. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"], flats[\"age_years\"]])\npreds = np.array([w @ x + b for x in X])\nflats[\"pred\"] = preds\nfor loc in sorted(flats[\"locality\"].unique()):\n    part = flats[flats[\"locality\"] == loc]\n    print(loc, f\"{part['pred'].mean():.2f}\", f\"{part['price_lakh'].mean():.2f}\")\nprint(f\"MAE {np.mean(np.abs(preds - flats['price_lakh'].to_numpy())):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nflats = pd.read_csv(\"flats.csv\")\n# inputs per flat: area_sqft / 1000, bedrooms, age_years; prediction = w @ x + b\nfor loc in sorted(flats[\"locality\"].unique()):\n    print(loc, f\"{0:.2f}\", f\"{0:.2f}\")\nprint(f\"MAE {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using area_sqft as it is.",
+    "why": "The weights are for area in 1000 sqft. 1530 sqft must become 1.53, or the area product is 1000 times too big."
+   }
+  },
+  {
+   "id": "dl-2-1-q10",
+   "display": "2.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A leaf score neuron on leaves.csv",
+   "prompt": "leaves.csv has the columns crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label (healthy, leaf_spot or blight). Line 1 of the input: four weights for yellow_share, spot_count, spot_size_mm and dry_edge, in that order. Line 2: the bias.\nScore every leaf with z = w @ x + b. Print the mean z of each label in the order healthy, leaf_spot, blight: <label> <mean z>. Then print top <row> <crop> <label> <z> for the leaf with the biggest z (rows count from 1 in file order). Numbers with exactly 2 decimals; the tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,152,0.05,0,0.7,0,healthy\ntomato,97,0.33,9,6.2,0,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,108,0.3,6,4.5,1,blight\nchilli,178,0.07,0,0.1,0,healthy\ntomato,152,0.1,13,3.4,0,leaf_spot\npaddy,161,0.14,6,2.4,0,leaf_spot\npaddy,96,0.22,8,6.5,0,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,130,0.11,24,1.5,0,leaf_spot\nchilli,182,0.04,0,0.6,0,healthy\ntomato,80,0.32,6,6.8,1,blight\n"
+   },
+   "tests": [
+    {
+     "in": "10 0.2 0.5 2\n-2\n",
+     "out": "healthy -1.09\nleaf_spot 3.31\nblight 6.50\ntop 14 tomato blight 7.80",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,152,0.05,0,0.7,0,healthy\ntomato,97,0.33,9,6.2,0,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,108,0.3,6,4.5,1,blight\nchilli,178,0.07,0,0.1,0,healthy\ntomato,152,0.1,13,3.4,0,leaf_spot\npaddy,161,0.14,6,2.4,0,leaf_spot\npaddy,96,0.22,8,6.5,0,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,130,0.11,24,1.5,0,leaf_spot\nchilli,182,0.04,0,0.6,0,healthy\ntomato,80,0.32,6,6.8,1,blight\n"
+     }
+    },
+    {
+     "in": "5 0.3 0.7 3\n-1\n",
+     "out": "healthy 0.08\nleaf_spot 5.93\nblight 9.15\ntop 10 tomato blight 10.94",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,80,0.32,6,6.8,1,blight\nchilli,111,0.36,4,7.9,1,blight\ntomato,195,0.1,1,0.3,0,healthy\ntomato,130,0.11,24,1.5,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,97,0.33,9,6.2,0,blight\npaddy,178,0.09,0,0.6,0,healthy\ntomato,102,0.21,6,8.7,1,blight\npaddy,104,0.28,7,6.5,0,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,104,0.24,4,7.5,1,blight\ntomato,104,0.41,5,7.8,0,blight\nchilli,178,0.07,0,0.1,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "8 0.1 0.3 1\n-4\n",
+     "out": "healthy -3.08\nleaf_spot -0.87\nblight 1.68\ntop 8 chilli blight 2.65",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,102,0.21,6,8.7,1,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\npaddy,96,0.22,8,6.5,0,blight\ntomato,136,0.1,22,1.8,0,leaf_spot\npaddy,171,0.06,0,0.6,0,healthy\ntomato,195,0.1,1,0.3,0,healthy\nchilli,111,0.36,4,7.9,1,blight\npaddy,166,0.19,14,1.5,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\n"
+     }
+    },
+    {
+     "in": "12 0.1 0.3 3\n-4\n",
+     "out": "healthy -2.97\nleaf_spot -0.68\nblight 3.47\ntop 7 chilli blight 6.09",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,122,0.14,6,2.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\nchilli,182,0.04,0,0.6,0,healthy\ntomato,152,0.05,0,0.7,0,healthy\npaddy,171,0.06,0,0.6,0,healthy\nchilli,111,0.36,4,7.9,1,blight\ntomato,97,0.33,9,6.2,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\ntomato,95,0.22,7,8.2,0,blight\ntomato,153,0.08,2,0.5,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,102,0.21,6,8.7,1,blight\nchilli,186,0.03,0,0.2,0,healthy\n"
+     }
+    },
+    {
+     "in": "8 0.1 0.3 3\n-3\n",
+     "out": "healthy -2.05\nleaf_spot 0.21\nblight 2.93\ntop 5 tomato blight 4.89",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,97,0.33,9,6.2,0,blight\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.1,13,3.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,102,0.21,6,8.7,1,blight\nchilli,182,0.1,2,0.9,0,healthy\npaddy,96,0.22,8,6.5,0,blight\ntomato,153,0.08,2,0.5,0,healthy\npaddy,161,0.09,14,1.6,0,leaf_spot\nchilli,178,0.07,0,0.1,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "5 0.1 0.7 2\n-2\n",
+     "out": "healthy -1.16\nleaf_spot 1.53\nblight 5.33\ntop 13 tomato blight 6.96",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,153,0.08,2,0.5,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,195,0.1,1,0.3,0,healthy\npaddy,161,0.09,14,1.6,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\ntomato,152,0.05,0,0.7,0,healthy\nchilli,173,0.06,1,0.6,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,152,0.1,13,3.4,0,leaf_spot\npaddy,166,0.19,14,1.5,0,leaf_spot\npaddy,96,0.22,8,6.5,0,blight\ntomato,80,0.32,6,6.8,1,blight\ntomato,122,0.11,15,2.8,0,leaf_spot\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\nchilli,178,0.07,0,0.1,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean score per label: healthy -1.09; leaf_spot 3.31; blight 6.50. The leaf with the biggest z: row 14 tomato blight 7.80."
+    },
+    {
+     "test": 1,
+     "why": "Mean score per label: healthy 0.08; leaf_spot 5.93; blight 9.15. The leaf with the biggest z: row 10 tomato blight 10.94."
+    },
+    {
+     "test": 2,
+     "why": "Mean score per label: healthy -3.08; leaf_spot -0.87; blight 1.68. The leaf with the biggest z: row 8 chilli blight 2.65."
+    }
+   ],
+   "hints": {
+    "idea": "A good score neuron gives sick leaves a higher z than healthy ones. The mean per label shows whether it does.",
+    "approach": "leaves[[...]].to_numpy() gives an (n, 4) array of inputs. Add z as a column, then filter by label.",
+    "outline": "X; z for every row; leaves['z'] = z; for each label: mean; i = argmax(z); print top row i + 1 and its crop, label, z."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the weights and bias; read leaves.csv.",
+     "X = the four columns as a numpy array.",
+     "z = w @ x + b for each row; store it as a column.",
+     "Print the mean z of each label in the given order.",
+     "Find the row with the biggest z and print its number (from 1), crop, label and z."
+    ],
+    "why": "A neuron only scores; it does not diagnose. Here it only sorts leaves for learning. For a real diagnosis and treatment, a farmer takes the leaf to the local agriculture office. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nleaves = pd.read_csv(\"leaves.csv\")\nX = leaves[[\"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]].to_numpy()\nz = np.array([w @ x + b for x in X])\nleaves[\"z\"] = z\nfor label in [\"healthy\", \"leaf_spot\", \"blight\"]:\n    print(label, f\"{leaves.loc[leaves['label'] == label, 'z'].mean():.2f}\")\ni = int(np.argmax(z))\nprint(\"top\", i + 1, leaves[\"crop\"].iloc[i], leaves[\"label\"].iloc[i], f\"{z[i]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nleaves = pd.read_csv(\"leaves.csv\")\n# z = w @ x + b for each leaf (yellow_share, spot_count, spot_size_mm, dry_edge)\nfor label in [\"healthy\", \"leaf_spot\", \"blight\"]:\n    print(label, f\"{0:.2f}\")\nprint(\"top\", 1, leaves[\"crop\"].iloc[0], leaves[\"label\"].iloc[0], f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using all the columns, crop and label included, as inputs.",
+    "why": "Only the four named measurement columns are inputs. crop and label are text, and the label is the answer, not an input."
+   }
+  },
+  {
+   "id": "dl-2-1-q11",
+   "display": "Assignment 2.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Best of three price neurons",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input has three lines, one neuron each: a name, then three weights (for area in 1000 sqft, bedrooms, age_years) and the bias, like guess1 50 8 -0.8 10.\nFor each neuron predict every flat with z = w @ x + b and print <name> MAE <mae> with exactly 2 decimals. Last print best <name>: the neuron with the smallest MAE. The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1220,2,15,Station Road,69.2\n1920,3,0,Lake View,124.1\n1680,3,14,Kaveri Nagar,113.0\n1870,3,3,Station Road,104.2\n1260,3,3,Kaveri Nagar,82.1\n650,1,7,Mango Garden,49.1\n1870,3,5,Kaveri Nagar,119.0\n1760,4,23,Kaveri Nagar,102.7\n1230,3,12,Kaveri Nagar,80.2\n1210,2,1,Station Road,73.2\n1530,3,12,Kaveri Nagar,97.5\n1500,3,15,Kaveri Nagar,92.2\n1090,2,10,Lake View,62.1\n990,2,18,Lake View,63.0\n1890,4,25,Lake View,110.0\n1050,2,5,Kaveri Nagar,70.0\n1240,2,11,Kaveri Nagar,81.9\n1690,3,11,Mango Garden,98.1\n660,1,3,Station Road,36.2\n"
+   },
+   "tests": [
+    {
+     "in": "guess1 50 8 -0.8 10\nguess2 60 2 -0.5 0\nguess3 45 10 -1 15\n",
+     "out": "guess1 MAE 7.65\nguess2 MAE 5.24\nguess3 MAE 8.51\nbest guess2",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1220,2,15,Station Road,69.2\n1920,3,0,Lake View,124.1\n1680,3,14,Kaveri Nagar,113.0\n1870,3,3,Station Road,104.2\n1260,3,3,Kaveri Nagar,82.1\n650,1,7,Mango Garden,49.1\n1870,3,5,Kaveri Nagar,119.0\n1760,4,23,Kaveri Nagar,102.7\n1230,3,12,Kaveri Nagar,80.2\n1210,2,1,Station Road,73.2\n1530,3,12,Kaveri Nagar,97.5\n1500,3,15,Kaveri Nagar,92.2\n1090,2,10,Lake View,62.1\n990,2,18,Lake View,63.0\n1890,4,25,Lake View,110.0\n1050,2,5,Kaveri Nagar,70.0\n1240,2,11,Kaveri Nagar,81.9\n1690,3,11,Mango Garden,98.1\n660,1,3,Station Road,36.2\n"
+     }
+    },
+    {
+     "in": "asha 45 8 -1 6\nravi 40 0 -0.5 3\nmeena 65 5 0 0\n",
+     "out": "asha MAE 8.09\nravi MAE 32.94\nmeena MAE 19.94\nbest asha",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1110,2,22,Station Road,59.5\n1510,3,8,Kaveri Nagar,94.2\n1870,3,3,Station Road,104.2\n1630,3,12,Station Road,85.0\n1530,3,12,Kaveri Nagar,97.5\n1210,2,1,Station Road,73.2\n1680,3,14,Kaveri Nagar,113.0\n1920,3,0,Lake View,124.1\n990,2,18,Lake View,63.0\n650,1,7,Mango Garden,49.1\n1900,3,0,Mango Garden,117.6\n1950,4,23,Lake View,118.8\n1310,2,10,Mango Garden,76.2\n1260,3,3,Kaveri Nagar,82.1\n1220,2,15,Station Road,69.2\n1650,3,4,Station Road,100.0\n1760,4,23,Kaveri Nagar,102.7\n"
+     }
+    },
+    {
+     "in": "ravi 65 0 -0.8 2\nkiran 40 8 -0.3 1\narjun 55 10 -1 19\n",
+     "out": "ravi MAE 7.45\nkiran MAE 10.88\narjun MAE 25.81\nbest ravi",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,4,25,Lake View,110.0\n1630,3,12,Station Road,85.0\n1650,3,4,Station Road,100.0\n1500,3,15,Kaveri Nagar,92.2\n1760,4,23,Kaveri Nagar,102.7\n660,1,3,Station Road,36.2\n650,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,97.5\n1230,3,12,Kaveri Nagar,80.2\n1240,2,11,Kaveri Nagar,81.9\n1690,3,11,Mango Garden,98.1\n1680,3,14,Kaveri Nagar,113.0\n1210,2,1,Station Road,73.2\n"
+     }
+    },
+    {
+     "in": "priya 55 10 -0.3 -5\nmeena 55 2 -1 9\nasha 45 5 -1 9\n",
+     "out": "priya MAE 9.73\nmeena MAE 5.23\nasha MAE 10.95\nbest meena",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1510,3,8,Kaveri Nagar,94.2\n1220,2,15,Station Road,69.2\n1310,2,10,Mango Garden,76.2\n1870,3,5,Kaveri Nagar,119.0\n1900,3,0,Mango Garden,117.6\n940,2,17,Mango Garden,50.3\n1200,3,22,Mango Garden,62.3\n1260,3,3,Kaveri Nagar,82.1\n1920,3,0,Lake View,124.1\n1050,2,5,Kaveri Nagar,70.0\n1680,3,14,Kaveri Nagar,113.0\n1680,4,16,Station Road,98.5\n650,1,7,Mango Garden,49.1\n1240,2,11,Kaveri Nagar,81.9\n1090,2,10,Lake View,62.1\n"
+     }
+    },
+    {
+     "in": "kiran 45 0 -1 17\nravi 50 8 0 19\narjun 40 2 -0.3 6\n",
+     "out": "kiran MAE 15.73\nravi MAE 24.93\narjun MAE 21.14\nbest kiran",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1870,3,3,Station Road,104.2\n1110,2,22,Station Road,59.5\n1890,4,25,Lake View,110.0\n1870,3,5,Kaveri Nagar,119.0\n1050,2,5,Kaveri Nagar,70.0\n1220,2,15,Station Road,69.2\n1680,4,16,Station Road,98.5\n1310,2,10,Mango Garden,76.2\n1650,3,4,Station Road,100.0\n990,2,18,Lake View,63.0\n650,1,7,Mango Garden,49.1\n1900,3,0,Mango Garden,117.6\n"
+     }
+    },
+    {
+     "in": "ravi 60 10 -0.5 16\narjun 65 0 -0.8 9\nkiran 60 5 0 1\n",
+     "out": "ravi MAE 35.47\narjun MAE 8.46\nkiran MAE 12.19\nbest arjun",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1050,2,5,Kaveri Nagar,70.0\n660,1,3,Station Road,36.2\n1690,3,11,Mango Garden,98.1\n1920,3,0,Lake View,124.1\n1240,2,11,Kaveri Nagar,81.9\n1640,3,0,Kaveri Nagar,110.0\n1110,2,22,Station Road,59.5\n1220,2,15,Station Road,69.2\n1870,3,5,Kaveri Nagar,119.0\n1870,3,3,Station Road,104.2\n1310,2,10,Mango Garden,76.2\n1890,4,25,Lake View,110.0\n1680,3,14,Kaveri Nagar,113.0\n1650,3,4,Station Road,100.0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each neuron's mean absolute error on the same flats: guess1 MAE 7.65; guess2 MAE 5.24; guess3 MAE 8.51. The smallest wins: best guess2."
+    },
+    {
+     "test": 1,
+     "why": "Each neuron's mean absolute error on the same flats: asha MAE 8.09; ravi MAE 32.94; meena MAE 19.94. The smallest wins: best asha."
+    },
+    {
+     "test": 2,
+     "why": "Each neuron's mean absolute error on the same flats: ravi MAE 7.45; kiran MAE 10.88; arjun MAE 25.81. The smallest wins: best ravi."
+    }
+   ],
+   "hints": {
+    "idea": "Build the inputs once, then score each neuron on the same flats.",
+    "approach": "parts = input().split(): parts[0] is the name, parts[1:4] the weights, parts[4] the bias.",
+    "outline": "X from flats; for each of 3 lines: name, w, b, preds, MAE, print; keep the smallest; print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; X = column_stack of area_sqft / 1000, bedrooms, age_years; y = price_lakh.",
+     "For each of the three lines: name, w and b.",
+     "Predictions w @ x + b for every flat; MAE against y.",
+     "Print the name and the MAE; remember the smallest.",
+     "Print best and its name."
+    ],
+    "why": "Comparing neurons by their error on the same data is how we choose between models; training (Chapter 4) searches through all weights for the smallest error instead of three guesses. Time O(3 n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\nX = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"], flats[\"age_years\"]])\ny = flats[\"price_lakh\"].to_numpy()\nbest, best_mae = None, None\nfor _ in range(3):\n    parts = input().split()\n    name = parts[0]\n    w = np.array([float(v) for v in parts[1:4]])\n    b = float(parts[4])\n    preds = np.array([w @ x + b for x in X])\n    mae = np.mean(np.abs(preds - y))\n    print(name, \"MAE\", f\"{mae:.2f}\")\n    if best_mae is None or mae < best_mae:\n        best, best_mae = name, mae\nprint(\"best\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nflats = pd.read_csv(\"flats.csv\")\n# for each of the 3 neurons: name w1 w2 w3 b; predict every flat, then the MAE\nfor _ in range(3):\n    parts = input().split()\n    print(parts[0], \"MAE\", f\"{0:.2f}\")\nprint(\"best\", \"?\")\n"
+   },
+   "mistake": {
+    "text": "Reading the bias from the weights line position 3 instead of 4.",
+    "why": "The line is name w1 w2 w3 b: after the name come three weights, then the bias at position 4."
+   }
+  }
+ ]
+}

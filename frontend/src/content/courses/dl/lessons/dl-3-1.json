@@ -1,0 +1,482 @@
+{
+ "id": "dl-3-1",
+ "course": "dl",
+ "chapter": 3,
+ "n": 1,
+ "title": "Layers",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a layer from neurons: a weight matrix (in, out) and a bias per neuron, works out X @ W + b for a batch, checks shapes and counts the weights, and reads nn.Linear.",
+ "words": [
+  {
+   "te": "పొర",
+   "en": "layer",
+   "meaning": "Many neurons side by side that all read the same inputs; together they give one output per neuron."
+  },
+  {
+   "te": "బరువుల మాత్రిక",
+   "en": "weight matrix",
+   "meaning": "A layer's weights in one table of shape (inputs, neurons): column j holds neuron j's weights."
+  },
+  {
+   "te": "బయాస్ వెక్టర్",
+   "en": "bias vector",
+   "meaning": "One bias per neuron, shape (neurons,), added to every row of X @ W."
+  },
+  {
+   "te": "పూర్తిగా కలిసిన పొర",
+   "en": "dense layer",
+   "meaning": "A layer where every neuron reads every input: X @ W + b. Also called fully connected or linear."
+  },
+  {
+   "te": "పొర పరిమాణం",
+   "en": "layer size",
+   "meaning": "The number of neurons in a layer, which is also the number of outputs it gives for each example."
+  },
+  {
+   "te": "పరామితుల లెక్క",
+   "en": "parameter count",
+   "meaning": "How many numbers a layer learns: inputs x neurons weights plus one bias per neuron."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Many neurons side by side",
+   "text": "ఒక్క neuron (2.1) ఒకే ఒక సంఖ్య ఇస్తుంది. చాలా neurons ని పక్కపక్కనే పెట్టి, అన్నీ ఒకే input చదివేలా చేస్తే అదే ఒక పొర (layer). ఇక్కడ ఒక flat కి x = [1.2, 2.0]: వెయ్యిల sqft లో area, bedrooms. మూడు neurons తమ సొంత weights, bias తో x ని చదువుతాయి. ప్రతి neuron weights ను ఒక నిలువు వరుస (column) గా np.column_stack పేర్చితే బరువుల మాత్రిక (weight matrix) W వస్తుంది, ఆకారం (2, 3): 2 inputs, 3 neurons. మూడు biases కలిపి b. అప్పుడు x @ W + b ఒకే లైన్‌లో మూడు outputs ఇస్తుంది, ఒక్కొక్కటిగా లెక్కించిన వాటికి సరిగ్గా సమానం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([1.2, 2.0])          # one flat: area (thousand sqft), bedrooms",
+    "w1, b1 = np.array([10.0, 5.0]), 1.0",
+    "w2, b2 = np.array([-2.0, 4.0]), 0.0",
+    "w3, b3 = np.array([3.0, -1.0]), 2.0",
+    "print(\"one by one:\", round(x @ w1 + b1, 2), round(x @ w2 + b2, 2), round(x @ w3 + b3, 2))",
+    "",
+    "W = np.column_stack([w1, w2, w3])  # one column per neuron",
+    "b = np.array([b1, b2, b3])",
+    "print(\"W shape:\", W.shape)",
+    "print(\"as a layer:\", x @ W + b)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "one by one: 23.0 5.6 3.6",
+    "W shape: (2, 3)",
+    "as a layer: [23.   5.6  3.6]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([1.2, 2.0])          # one flat: area (thousand sqft), bedrooms",
+        "w1, b1 = np.array([10.0, 5.0]), 1.0",
+        "w2, b2 = np.array([-2.0, 4.0]), 0.0",
+        "w3, b3 = np.array([3.0, -1.0]), 2.0",
+        "print(\"one by one:\", round(x @ w1 + b1, 2), round(x @ w2 + b2, 2), round(x @ w3 + b3, 2))",
+        "",
+        "W = np.column_stack([w1, w2, w3])  # one column per neuron",
+        "b = np.array([b1, b2, b3])",
+        "print(\"W shape:\", W.shape)",
+        "print(\"as a layer:\", x @ W + b)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one by one: 23.0 5.6 3.6",
+        "W shape: (2, 3)",
+        "as a layer: [23.   5.6  3.6]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A whole batch at once",
+   "text": "నిజంగా మనం ఒక్కో ఉదాహరణను విడిగా పంపం: చాలా వరుసలను (rows) ఒకేసారి పంపుతాం, దాన్ని batch అంటారు (2.2). X లో ఒక్కో వరుస ఒక flat, ఆకారం (4, 2). X @ W ఆకారం (4, 2) @ (2, 3) అంటే (4, 3): ప్రతి flat కి 3 outputs. మధ్యలోని 2 లు సరిపోవాలి, అదే నియమం. b ఆకారం (3,) మాత్రమే, కానీ numpy దాన్ని ప్రతి వరుసకూ కలుపుతుంది (broadcasting). లైన్ వారీగా: మొదటి print X, W, out ఆకారాలు, తర్వాత ప్రతి flat కి వచ్చిన మూడు సంఖ్యలు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1.2, 2.0],     # 4 flats, 2 inputs each",
+    "              [0.6, 1.0],",
+    "              [1.8, 3.0],",
+    "              [1.5, 3.0]])",
+    "W = np.array([[10.0, -2.0, 3.0],",
+    "              [5.0, 4.0, -1.0]])",
+    "b = np.array([1.0, 0.0, 2.0])",
+    "out = X @ W + b                # b is added to every row",
+    "print(\"shapes:\", X.shape, W.shape, b.shape, out.shape)",
+    "for row in out:",
+    "    print(\" \".join(f\"{v:.1f}\" for v in row))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "shapes: (4, 2) (2, 3) (3,) (4, 3)",
+    "23.0 5.6 3.6",
+    "12.0 2.8 2.8",
+    "34.0 8.4 4.4",
+    "31.0 9.0 3.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1.2, 2.0],     # 4 flats, 2 inputs each",
+        "              [0.6, 1.0],",
+        "              [1.8, 3.0],",
+        "              [1.5, 3.0]])",
+        "W = np.array([[10.0, -2.0, 3.0],",
+        "              [5.0, 4.0, -1.0]])",
+        "b = np.array([1.0, 0.0, 2.0])",
+        "out = X @ W + b                # b is added to every row",
+        "print(\"shapes:\", X.shape, W.shape, b.shape, out.shape)",
+        "for row in out:",
+        "    print(\" \".join(f\"{v:.1f}\" for v in row))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shapes: (4, 2) (2, 3) (3,) (4, 3)",
+        "23.0 5.6 3.6",
+        "12.0 2.8 2.8",
+        "34.0 8.4 4.4",
+        "31.0 9.0 3.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Counting a layer's weights",
+   "text": "ఒక పొరలో ఎన్ని సంఖ్యలు నేర్చుకోవాలి? W లో in x out weights, b లో out biases: మొత్తం in x out + out, దీన్ని పరామితుల లెక్క (parameter count) అంటారు. ఉదాహరణకు చేతిరాత అంకెల (digits) బొమ్మలో 64 pixels ఉంటాయి. 64 inputs నుంచి 10 neurons ఉన్న పొరకు 64 x 10 + 10 = 650. 64 నుంచి 32 కి 2,080. Flats యొక్క 2 inputs నుంచి 3 neurons కి కేవలం 9. Code లో ప్రతి పొర పరిమాణం (layer size) జత (in, out) గా ఉంది; W.size అంటే W లోని సంఖ్యల సంఖ్య.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "for n_in, n_out in [(2, 3), (64, 10), (64, 32), (32, 10)]:",
+    "    W = np.zeros((n_in, n_out))",
+    "    b = np.zeros(n_out)",
+    "    print(f\"{n_in} inputs, {n_out} neurons: {W.size} weights + {b.size} biases = {W.size + b.size}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "2 inputs, 3 neurons: 6 weights + 3 biases = 9",
+    "64 inputs, 10 neurons: 640 weights + 10 biases = 650",
+    "64 inputs, 32 neurons: 2048 weights + 32 biases = 2080",
+    "32 inputs, 10 neurons: 320 weights + 10 biases = 330"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for n_in, n_out in [(2, 3), (64, 10), (64, 32), (32, 10)]:",
+        "    W = np.zeros((n_in, n_out))",
+        "    b = np.zeros(n_out)",
+        "    print(f\"{n_in} inputs, {n_out} neurons: {W.size} weights + {b.size} biases = {W.size + b.size}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2 inputs, 3 neurons: 6 weights + 3 biases = 9",
+        "64 inputs, 10 neurons: 640 weights + 10 biases = 650",
+        "64 inputs, 32 neurons: 2048 weights + 32 biases = 2080",
+        "32 inputs, 10 neurons: 320 weights + 10 biases = 330"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What shape comes out?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక UPI మోసం తనిఖీ (fraud check) model ఒకేసారి 5 లావాదేవీలు (transactions) చదువుతుంది, ఒక్కోదానికి 64 సంఖ్యలు. పొరలో 16 neurons ఉన్నాయి. Code చదివి, numbers చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.ones((5, 64))         # 5 transactions, 64 numbers each (made up)",
+    "W = np.full((64, 16), 0.1)   # 64 inputs, 16 neurons",
+    "b = np.zeros(16)",
+    "out = X @ W + b",
+    "print(\"out shape:\", out.shape)",
+    "print(\"weights in the layer:\", W.size + b.size)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "out shape: (5, 16)",
+    "weights in the layer: 1040"
+   ],
+   "guess": {
+    "question": "X is (5, 64) and W is (64, 16). What is the shape of X @ W + b?",
+    "options": [
+     "(64, 16)",
+     "(5, 16)",
+     "(5, 64)",
+     "(16, 5)"
+    ],
+    "answer": 1,
+    "explain": "The inner sizes 64 and 64 match and drop out; the rows of X (5 examples) and the columns of W (16 neurons) stay: (5, 16). The layer has 64 x 16 + 16 = 1,040 weights."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.ones((5, 64))         # 5 transactions, 64 numbers each (made up)",
+        "W = np.full((64, 16), 0.1)   # 64 inputs, 16 neurons",
+        "b = np.zeros(16)",
+        "out = X @ W + b",
+        "print(\"out shape:\", out.shape)",
+        "print(\"weights in the layer:\", W.size + b.size)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.ones((5, 64))         # 5 transactions, 64 numbers each (made up)",
+        "W = np.full((64, 16), 0.1)   # 64 inputs, 16 neurons",
+        "b = np.zeros(16)",
+        "out = X @ W + b",
+        "print(\"out shape:\", out.shape)",
+        "print(\"weights in the layer:\", W.size + b.size)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "out shape: (5, 16)",
+        "weights in the layer: 1040"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: W the wrong way round",
+   "text": "చాలామంది చేసే తప్పు: W ను (neurons, inputs) ఆకారంలో, అంటే (3, 2) గా రాయడం. అప్పుడు X @ W లో మధ్య సంఖ్యలు 2, 3 సరిపోవు, numpy ValueError ఇస్తుంది. ఇక్కడ try / except ఆ error ను పట్టుకుని ఒక చిన్న సందేశం print చేస్తుంది. సరిచేయడం: W.T (transpose, 1.1) తో (2, 3) చేయండి, లేదా మొదటి నుంచే (in, out) గా రాయండి. గుర్తుంచుకోండి: PyTorch యొక్క nn.Linear తన weight ను (out, in) గా దాచి X @ W.T + b లెక్కిస్తుంది, మన course లో మాత్రం W ఎప్పుడూ (in, out).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1.2, 2.0], [0.6, 1.0]])",
+    "W_wrong = np.array([[10.0, 5.0],     # one ROW per neuron: (3, 2)",
+    "                    [-2.0, 4.0],",
+    "                    [3.0, -1.0]])",
+    "try:",
+    "    print(X @ W_wrong)",
+    "except ValueError:",
+    "    print(\"error: X has\", X.shape[1], \"columns but W has\", W_wrong.shape[0], \"rows\")",
+    "W = W_wrong.T                          # (2, 3): one column per neuron",
+    "print(\"fixed shape:\", (X @ W).shape)",
+    "print(X @ W)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "error: X has 2 columns but W has 3 rows",
+    "fixed shape: (2, 3)",
+    "[[22.   5.6  1.6]",
+    " [11.   2.8  0.8]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1.2, 2.0], [0.6, 1.0]])",
+        "W_wrong = np.array([[10.0, 5.0],     # one ROW per neuron: (3, 2)",
+        "                    [-2.0, 4.0],",
+        "                    [3.0, -1.0]])",
+        "try:",
+        "    print(X @ W_wrong)",
+        "except ValueError:",
+        "    print(\"error: X has\", X.shape[1], \"columns but W has\", W_wrong.shape[0], \"rows\")",
+        "W = W_wrong.T                          # (2, 3): one column per neuron",
+        "print(\"fixed shape:\", (X @ W).shape)",
+        "print(X @ W)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error: X has 2 columns but W has 3 rows",
+        "fixed shape: (2, 3)",
+        "[[22.   5.6  1.6]",
+        " [11.   2.8  0.8]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A dense layer: X @ W + b",
+   "text": "ఇదే పూర్తిగా కలిసిన పొర (dense layer): ప్రతి neuron ప్రతి input ని చదువుతుంది. ఒక function dense(X, W, b) చాలు: (n, in) @ (in, out) + (out,) ఇస్తుంది (n, out). ఇక్కడ 5 digit బొమ్మలు, 64 pixels, 10 neurons: output (5, 10), weights 650. PyTorch లో ఇదే torch.nn.Linear(64, 10). దాని weight ఆకారం (10, 64), అంటే మనదానికి తిరగబడింది, bias (10,), మొత్తం 650 పరామితులు. PyTorch ఈ browser లో run కాదు: ఆ lines ను comments గా చూపాం, Google Colab లో try చేయండి. Shapes మాత్రం మనవే: 5 వరుసలు లోపలికి, (5, 10) బయటికి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def dense(X, W, b):",
+    "    return X @ W + b                # (n, in) @ (in, out) + (out,) gives (n, out)",
+    "",
+    "X = np.ones((5, 64))                # 5 digit pictures, 64 pixels each",
+    "W = np.zeros((64, 10))              # 64 inputs, 10 neurons",
+    "b = np.zeros(10)",
+    "print(\"output shape:\", dense(X, W, b).shape)",
+    "print(\"weights:\", W.size + b.size)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# layer = torch.nn.Linear(64, 10)                      # 64 inputs, 10 neurons",
+    "# print(layer.weight.shape)                            # torch.Size([10, 64])",
+    "# print(layer.bias.shape)                              # torch.Size([10])",
+    "# print(sum(p.numel() for p in layer.parameters()))    # 650",
+    "# print(layer(torch.zeros(5, 64)).shape)               # torch.Size([5, 10])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "output shape: (5, 10)",
+    "weights: 650"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def dense(X, W, b):",
+        "    return X @ W + b                # (n, in) @ (in, out) + (out,) gives (n, out)",
+        "",
+        "X = np.ones((5, 64))                # 5 digit pictures, 64 pixels each",
+        "W = np.zeros((64, 10))              # 64 inputs, 10 neurons",
+        "b = np.zeros(10)",
+        "print(\"output shape:\", dense(X, W, b).shape)",
+        "print(\"weights:\", W.size + b.size)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# layer = torch.nn.Linear(64, 10)                      # 64 inputs, 10 neurons",
+        "# print(layer.weight.shape)                            # torch.Size([10, 64])",
+        "# print(layer.bias.shape)                              # torch.Size([10])",
+        "# print(sum(p.numel() for p in layer.parameters()))    # 650",
+        "# print(layer(torch.zeros(5, 64)).shape)               # torch.Size([5, 10])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "output shape: (5, 10)",
+        "weights: 650"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A layer is many neurons that read the same inputs; each neuron's weights are one column of W.",
+  "Shapes: X is (n, in), W is (in, out), b is (out,); X @ W + b is (n, out), one row per example and one column per neuron.",
+  "The inner sizes must match: X's columns equal W's rows, or numpy raises a ValueError.",
+  "A layer has in x out weights plus out biases: 64 inputs and 10 neurons give 650.",
+  "PyTorch's nn.Linear(in, out) keeps its weight as (out, in) and works out X @ W.T + b; the count is the same."
+ ],
+ "recap": [
+  "A layer = a weight matrix W (in, out) and a bias vector b (out,): out = X @ W + b for a whole batch at once.",
+  "Count a layer's numbers as in x out + out, and check shapes before you multiply.",
+  "In PyTorch the same layer is torch.nn.Linear(in, out); try it in Google Colab."
+ ]
+}

@@ -44,7 +44,7 @@
    "stage": "picture",
    "label": "concept",
    "title": "Every word looks at every word",
-   "text": "ఒక వాక్యంలో ప్రతి పదం మిగతా పదాలన్నింటినీ, తనను తానూ, చూసి తన అర్థాన్ని సరిచేసుకుంటుంది: ఇదే స్వీయ శ్రద్ధ (self-attention). The video's three words are vectors with d = 2 numbers: A [1, 0], B [0, 1], C [1, 1]. A asks: who matches me? The match is the dot product from 1.2, the సరిపోలిక స్కోరు (attention score). Line by line: X holds one word per row (shape 3 x 2), X[0] is A, and X @ a gives A's score with every word at once. A with A is 1, A with B is 0 (nothing shared), A with C is 1.",
+   "text": "ఒక వాక్యంలో ప్రతి పదం మిగతా పదాలన్నింటినీ, తనను తానూ, చూసి తన అర్థాన్ని సరిచేసుకుంటుంది: ఇదే స్వీయ శ్రద్ధ (self-attention). వీడియోలోని మూడు పదాలు d = 2 సంఖ్యల vectors: A [1, 0], B [0, 1], C [1, 1]. A అడుగుతుంది: నాకు ఎవరు సరిపోతారు? ఆ సరిపోలిక 1.2 లోని dot product, దాన్నే సరిపోలిక స్కోరు (attention score) అంటాం. లైన్ వారీగా: X లో ఒక్కో వరుసకు ఒక పదం (shape 3 x 2), X[0] అంటే A, X @ a ఒకేసారి A కి ప్రతి పదంతో score ఇస్తుంది. A తో A 1, A తో B 0 (ఏమీ పంచుకోవు), A తో C 1.",
    "program": true,
    "prompt": [
     "import numpy as np",
@@ -102,7 +102,7 @@
    "stage": "code",
    "label": "concept",
    "title": "Scale the scores, then softmax",
-   "text": "స్కోర్లను నేరుగా వాడం: ముందు వాటిని √d తో భాగిస్తాం, అదే వర్గమూలంతో భాగించడం (scaled dot product). Here d = 2, so each score is divided by 1.414: [1, 0, 1] becomes [0.707, 0, 0.707]. Then softmax from 2.3 turns the scores into శ్రద్ధ భారాలు (attention weights): every weight is between 0 and 1 and they add up to 1. A gives 0.4011 to itself, 0.1978 to B and 0.4011 to C. The video rounds these to 0.4, 0.2 and 0.4; the exact numbers are a little off those, so say about 0.40, 0.20, 0.40.",
+   "text": "స్కోర్లను నేరుగా వాడం: ముందు వాటిని √d తో భాగిస్తాం, అదే వర్గమూలంతో భాగించడం (scaled dot product). ఇక్కడ d = 2, కాబట్టి ప్రతి score ను 1.414 తో భాగిస్తాం: [1, 0, 1] నుంచి [0.707, 0, 0.707] వస్తుంది. తర్వాత 3.3 లోని softmax ఆ scores ను శ్రద్ధ భారాలు (attention weights) గా మారుస్తుంది: ప్రతి weight 0 కి 1 కి మధ్య, అన్నీ కలిపితే 1. A తనకు 0.4011, B కి 0.1978, C కి 0.4011 ఇస్తుంది. వీడియో వీటిని 0.4, 0.2, 0.4 గా round చేస్తుంది; అసలు సంఖ్యలు కొంచెం వేరు, కాబట్టి సుమారు 0.40, 0.20, 0.40 అనండి.",
    "program": true,
    "prompt": [
     "import numpy as np",
@@ -164,7 +164,7 @@
    "stage": "code",
    "label": "result",
    "title": "Mix the vectors: the new A",
-   "text": "A యొక్క కొత్త వెక్టర్ అంటే అన్ని పదాల వెక్టర్ల బరువుల మిశ్రమం (weighted mix). New A = 0.4011 x A + 0.1978 x B + 0.4011 x C = [0.8022, 0.5989], about [0.8, 0.6] as in the video. Now A carries some of C and a little of B: a సందర్భ వెక్టర్ (contextual vector). All words at once: S = X @ X.T / √d is the 3 x 3 table of scaled scores, softmax runs on each row (axis=1, keepdims=True), and W @ X gives every new vector. Shapes: X (3, 2), S and W (3, 3), out (3, 2): one new vector per word, the same length as before.",
+   "text": "A యొక్క కొత్త వెక్టర్ అంటే అన్ని పదాల వెక్టర్ల బరువుల మిశ్రమం (weighted mix). కొత్త A = 0.4011 x A + 0.1978 x B + 0.4011 x C = [0.8022, 0.5989], వీడియోలో లాగే సుమారు [0.8, 0.6]. ఇప్పుడు A లో C కొంత, B కొద్దిగా కలిశాయి: ఇదే సందర్భ వెక్టర్ (contextual vector). అన్ని పదాలకు ఒకేసారి: S = X @ X.T / √d అనేది scaled scores యొక్క 3 x 3 పట్టిక, softmax ప్రతి వరుస మీద నడుస్తుంది (axis=1, keepdims=True), W @ X ప్రతి కొత్త vector ఇస్తుంది. ఆకారాలు: X (3, 2), S, W (3, 3), out (3, 2): ప్రతి పదానికి ఒక కొత్త vector, ముందున్న పొడవే.",
    "program": true,
    "prompt": [
     "import numpy as np",
@@ -226,7 +226,7 @@
    "stage": "code",
    "label": "concept",
    "title": "Query, key and value",
-   "text": "నిజమైన transformer లో ప్రతి పదం నుంచి మూడు వెక్టర్లు తయారవుతాయి: ప్రశ్న, తాళం, విలువ (query, key, value). Q = X @ Wq asks, K = X @ Wk is matched against the questions, V = X @ Wv is what gets mixed. Scores are Q @ K.T / √d, and the output is W @ V. Wq, Wk and Wv are weights the network learns by backpropagation (Chapter 4). In the video all three are the identity matrix, so Q = K = V = X, the simplest self-attention. Below, the identity gives the video's numbers again, and a made-up Wv changes only what is mixed, not the weights.",
+   "text": "నిజమైన transformer లో ప్రతి పదం నుంచి మూడు వెక్టర్లు తయారవుతాయి: ప్రశ్న, తాళం, విలువ (query, key, value). Q = X @ Wq అడుగుతుంది, K = X @ Wk ని ప్రశ్నలతో పోలుస్తాం, V = X @ Wv కలిపే విషయం. Scores Q @ K.T / √d, output W @ V. Wq, Wk, Wv లను network backpropagation (Chapter 4) తో నేర్చుకుంటుంది. వీడియోలో మూడూ identity matrix, కాబట్టి Q = K = V = X: ఇదే సరళమైన self-attention. కింద identity మళ్ళీ వీడియో సంఖ్యలే ఇస్తుంది; ఉదాహరణకు తయారు చేసిన Wv కలిపే విషయాన్ని మాత్రమే మారుస్తుంది, weights ను కాదు.",
    "program": true,
    "prompt": [
     "import numpy as np",
@@ -294,7 +294,7 @@
    "stage": "code",
    "label": "guess",
    "title": "Where does C look?",
-   "text": "ఇప్పుడు మీరు ఊహించండి. Same three words, same steps, now for C = [1, 1]. Read the code and guess before you see the numbers.",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అవే మూడు పదాలు, అవే అడుగులు, ఇప్పుడు C = [1, 1] కోసం. Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
    "program": true,
    "prompt": [
     "import numpy as np",
@@ -389,7 +389,7 @@
    "stage": "code",
    "label": "mistake",
    "title": "A common mistake: the wrong sum in softmax",
-   "text": "చాలామంది చేసే తప్పు: softmax లో ప్రతి వరుసను దాని మొత్తంతో (row sum) కాకుండా తప్పు దిశలో భాగించడం. Kiran writes np.exp(S) / np.exp(S).sum(axis=1) without keepdims=True. The sums have shape (3,), so numpy divides column j by the sum of row j: the rows no longer add up to 1 (here 0.847, 0.847 and 1.306) and every new vector is a little wrong, with no error message. The fix: keepdims=True (shape (3, 1)), so each row is divided by its own sum. Always check W.sum(axis=1): it must be all ones.",
+   "text": "చాలామంది చేసే తప్పు: softmax లో ప్రతి వరుసను దాని మొత్తంతో (row sum) కాకుండా తప్పు దిశలో భాగించడం. Kiran keepdims=True లేకుండా np.exp(S) / np.exp(S).sum(axis=1) రాస్తాడు. మొత్తాల shape (3,), కాబట్టి numpy నిలువు వరుస j ను వరుస j మొత్తంతో భాగిస్తుంది: వరుసలు ఇక 1 కి కలవవు (ఇక్కడ 0.847, 0.847, 1.306), ప్రతి కొత్త vector కొంచెం తప్పు, ఏ error message రాదు. సరిదిద్దడం: keepdims=True (shape (3, 1)), అప్పుడు ప్రతి వరుస తన మొత్తంతోనే భాగించబడుతుంది. ఎప్పుడూ W.sum(axis=1) చూడండి: అన్నీ 1 ఉండాలి.",
    "program": true,
    "prompt": [
     "import numpy as np",
@@ -447,7 +447,7 @@
    "stage": "name",
    "label": "concept",
    "title": "Self-attention: softmax(Q K.T / √d) V",
-   "text": "ఇదే స్వీయ శ్రద్ధ (self-attention), పూర్తి సూత్రం: out = softmax(Q @ K.T / √d) @ V, with softmax on each row. One function does it in numpy; subtracting each row's largest score first keeps np.exp from overflowing on big scores and gives the same weights. In PyTorch the same thing is one call, F.scaled_dot_product_attention, shown as comments: PyTorch does not run in this browser, so try those lines in Google Colab. It takes tensors of shape (batch, words, d), divides by √d itself, and gives the new A as about [0.8022, 0.5989].",
+   "text": "ఇదే స్వీయ శ్రద్ధ (self-attention), పూర్తి సూత్రం: out = softmax(Q @ K.T / √d) @ V, softmax ప్రతి వరుస మీద. Numpy లో ఒక్క function దీన్ని చేస్తుంది; ముందు ప్రతి వరుస గరిష్ఠ score ను తీసివేస్తే పెద్ద scores మీద np.exp overflow కాదు, weights అవే వస్తాయి. PyTorch లో ఇదే ఒక్క call, F.scaled_dot_product_attention, comments గా చూపాం: PyTorch ఈ browser లో నడవదు, ఆ lines ను Google Colab లో ప్రయత్నించండి. అది (batch, words, d) shape tensors తీసుకుంటుంది, √d తో తానే భాగిస్తుంది, కొత్త A ని సుమారు [0.8022, 0.5989] గా ఇస్తుంది.",
    "program": true,
    "prompt": [
     "import numpy as np",

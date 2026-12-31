@@ -1,0 +1,538 @@
+{
+ "id": "dl-2-3",
+ "course": "dl",
+ "chapter": 2,
+ "n": 3,
+ "title": "Activation functions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out step, sigmoid, tanh and ReLU in numpy, sees why stacked linear neurons stay linear and a bend is needed, and reads the PyTorch calls.",
+ "words": [
+  {
+   "te": "సక్రియ ప్రమేయం",
+   "en": "activation function",
+   "meaning": "A small function applied to a neuron's z, a = f(z), that bends the straight line."
+  },
+  {
+   "te": "మెట్టు ప్రమేయం",
+   "en": "step function",
+   "meaning": "1 if z > 0, else 0: a hard yes or no, with slope 0 everywhere else."
+  },
+  {
+   "te": "సిగ్మాయిడ్",
+   "en": "sigmoid",
+   "meaning": "1 / (1 + e^(-z)): squeezes any z into a share between 0 and 1; 0.5 at z = 0."
+  },
+  {
+   "te": "టాన్‌హెచ్",
+   "en": "tanh",
+   "meaning": "Like sigmoid but from -1 to 1, with 0 at z = 0."
+  },
+  {
+   "te": "రెలూ",
+   "en": "ReLU",
+   "meaning": "np.maximum(0, z): negative z becomes 0, positive z stays as it is."
+  },
+  {
+   "te": "అరేఖీయం",
+   "en": "non-linear",
+   "meaning": "Not a straight line: the slope changes along the way, which lets stacked neurons learn curves."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Four ways to bend z",
+   "text": "న్యూరాన్ z = w @ x + b ఇచ్చిన తర్వాత, దాన్ని ఒక సక్రియ ప్రమేయం (activation function) గుండా పంపుతాం: a = f(z). ముఖ్యమైనవి నాలుగు. మెట్టు ప్రమేయం (step): z > 0 అయితే 1, లేకపోతే 0. sigmoid: 1 / (1 + e^(-z)), ఎప్పుడూ 0 కి 1 కి మధ్య. tanh: -1 కి 1 కి మధ్య. ReLU: np.maximum(0, z), ప్రతికూలం అయితే 0, లేకపోతే z అలాగే. లైన్ వారీగా: z లో ఐదు scores. ప్రతి function numpy లో ఒక్క లైన్, అన్ని z లకు ఒకేసారి (element-wise). పట్టికలో ప్రతి వరుస ఒక function. z = 0 వద్ద sigmoid సరిగ్గా 0.5, tanh 0, ReLU 0 అని గమనించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "z = np.array([-3, -1, 0, 1, 3])",
+    "step = (z > 0).astype(int)",
+    "sigmoid = 1 / (1 + np.exp(-z))",
+    "tanh = np.tanh(z)",
+    "relu = np.maximum(0, z)",
+    "print(\"z:      \", z)",
+    "print(\"step:   \", step)",
+    "print(\"sigmoid:\", np.round(sigmoid, 2))",
+    "print(\"tanh:   \", np.round(tanh, 2))",
+    "print(\"relu:   \", relu)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "z:       [-3 -1  0  1  3]",
+    "step:    [0 0 0 1 1]",
+    "sigmoid: [0.05 0.27 0.5  0.73 0.95]",
+    "tanh:    [-1.   -0.76  0.    0.76  1.  ]",
+    "relu:    [0 0 0 1 3]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "z = np.array([-3, -1, 0, 1, 3])",
+        "step = (z > 0).astype(int)",
+        "sigmoid = 1 / (1 + np.exp(-z))",
+        "tanh = np.tanh(z)",
+        "relu = np.maximum(0, z)",
+        "print(\"z:      \", z)",
+        "print(\"step:   \", step)",
+        "print(\"sigmoid:\", np.round(sigmoid, 2))",
+        "print(\"tanh:   \", np.round(tanh, 2))",
+        "print(\"relu:   \", relu)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "z:       [-3 -1  0  1  3]",
+        "step:    [0 0 0 1 1]",
+        "sigmoid: [0.05 0.27 0.5  0.73 0.95]",
+        "tanh:    [-1.   -0.76  0.    0.76  1.  ]",
+        "relu:    [0 0 0 1 3]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Sigmoid turns a score into a share",
+   "text": "2.1 లో payment check neuron మూడు scores ఇచ్చింది: -1.96, 2.3, -0.2. ఇవి ఏ పరిధిలోనైనా ఉండొచ్చు, అర్థం చేసుకోవడం కష్టం. sigmoid వాటిని 0 నుంచి 1 మధ్యకు తెస్తుంది: 0.12, 0.91, 0.45. దీన్ని 'అనుమానం ఎంత' అనే ఒక వాటా (share) లా చదవొచ్చు, 0.5 పైన ఉంటే బ్యాంక్ ఆ payment ని మళ్లీ చూస్తుంది అనుకోండి (ఉదాహరణ మాత్రమే). లైన్ వారీగా: def sigmoid సూత్రం; scores array; np.round రెండు దశాంశాలు. tanh అదే ఆకారం కానీ -1 నుంచి 1 వరకు: నిజానికి tanh(z) = 2 x sigmoid(2z) - 1, చివరి లైన్ దీన్ని చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def sigmoid(z):",
+    "    return 1 / (1 + np.exp(-z))",
+    "",
+    "scores = np.array([-1.96, 2.3, -0.2])     # the payment scores from 2.1",
+    "share = sigmoid(scores)",
+    "print(\"sigmoid:\", np.round(share, 2))",
+    "print(\"checked again (above 0.5):\", share > 0.5)",
+    "print(\"tanh:\", np.round(np.tanh(scores), 2))",
+    "print(\"2 * sigmoid(2z) - 1:\", np.round(2 * sigmoid(2 * scores) - 1, 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "sigmoid: [0.12 0.91 0.45]",
+    "checked again (above 0.5): [False  True False]",
+    "tanh: [-0.96  0.98 -0.2 ]",
+    "2 * sigmoid(2z) - 1: [-0.96  0.98 -0.2 ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def sigmoid(z):",
+        "    return 1 / (1 + np.exp(-z))",
+        "",
+        "scores = np.array([-1.96, 2.3, -0.2])     # the payment scores from 2.1",
+        "share = sigmoid(scores)",
+        "print(\"sigmoid:\", np.round(share, 2))",
+        "print(\"checked again (above 0.5):\", share > 0.5)",
+        "print(\"tanh:\", np.round(np.tanh(scores), 2))",
+        "print(\"2 * sigmoid(2z) - 1:\", np.round(2 * sigmoid(2 * scores) - 1, 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sigmoid: [0.12 0.91 0.45]",
+        "checked again (above 0.5): [False  True False]",
+        "tanh: [-0.96  0.98 -0.2 ]",
+        "2 * sigmoid(2z) - 1: [-0.96  0.98 -0.2 ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "ReLU: only the hot hours add demand",
+   "text": "ReLU = np.maximum(0, z): ప్రతికూల భాగాన్ని 0 చేస్తుంది, ధన భాగాన్ని అలాగే ఉంచుతుంది. ఒక పట్టణం power company ఉదాహరణ: 30 డిగ్రీల పైన మాత్రమే ACల వల్ల అదనపు demand వస్తుంది, ప్రతి డిగ్రీకి 2.5 MW అనుకుందాం (ఉదాహరణ సంఖ్యలు). లైన్ వారీగా: temps ఐదు గంటల ఉష్ణోగ్రతలు. temps - 30 అంటే 30 కంటే ఎంత ఎక్కువ (చల్లని గంటలకు ప్రతికూలం). np.maximum(0, ...) చల్లని గంటలను 0 చేస్తుంది. 2.5 తో గుణిస్తే అదనపు MW. 24, 28 డిగ్రీలకు 0, 35 కి 12.5. ఒక సరళ రేఖ (linear) ఇది చేయలేదు: అది చల్లని గంటల్లో demand ని తగ్గించేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "temps = np.array([24, 28, 31, 35, 40])",
+    "above = temps - 30",
+    "extra = 2.5 * np.maximum(0, above)      # ReLU: cold hours add nothing",
+    "line = 2.5 * above                       # no activation: a straight line",
+    "print(\"above 30:\", above)",
+    "print(\"with ReLU:\", extra)",
+    "print(\"straight line:\", line)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "above 30: [-6 -2  1  5 10]",
+    "with ReLU: [ 0.   0.   2.5 12.5 25. ]",
+    "straight line: [-15.   -5.    2.5  12.5  25. ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "temps = np.array([24, 28, 31, 35, 40])",
+        "above = temps - 30",
+        "extra = 2.5 * np.maximum(0, above)      # ReLU: cold hours add nothing",
+        "line = 2.5 * above                       # no activation: a straight line",
+        "print(\"above 30:\", above)",
+        "print(\"with ReLU:\", extra)",
+        "print(\"straight line:\", line)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "above 30: [-6 -2  1  5 10]",
+        "with ReLU: [ 0.   0.   2.5 12.5 25. ]",
+        "straight line: [-15.   -5.    2.5  12.5  25. ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Why a bend is needed",
+   "text": "activation లేకుండా న్యూరాన్లను ఎన్ని పేర్చినా ఫలితం ఒక్క సరళ రేఖే. రెండు linear neurons: మొదటిది 2x - 1, రెండోది దాని ఫలితాన్ని 3 తో గుణించి 4 కలుపుతుంది. కలిపి 3(2x - 1) + 4 = 6x + 1, ఒక్క neuron! లైన్ వారీగా: h = 2 * xs - 1 మొదటి neuron. two = 3 * h + 4 రెండోది. np.diff పక్క తేడాలు: అన్నీ 6, అంటే వంపు లేదు. మధ్యలో ReLU పెడితే తేడాలు 0, 0, 3, 6, అంటే రేఖ వంగింది (bend). ఇలాంటి వంపులు కలిపితేనే network వంకర ఆకారాలను (curves) నేర్చుకోగలదు. అందుకే అరేఖీయ (non-linear) activation అవసరం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "xs = np.array([-2, -1, 0, 1, 2])",
+    "h = 2 * xs - 1                    # first neuron",
+    "two = 3 * h + 4                   # second neuron on top",
+    "one = 6 * xs + 1                  # one neuron does the same",
+    "bent = 3 * np.maximum(0, h) + 4   # ReLU in between",
+    "print(\"two linear:\", two, \"steps\", np.diff(two))",
+    "print(\"one linear:\", one)",
+    "print(\"with ReLU: \", bent, \"steps\", np.diff(bent))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "two linear: [-11  -5   1   7  13] steps [6 6 6 6]",
+    "one linear: [-11  -5   1   7  13]",
+    "with ReLU:  [ 4  4  4  7 13] steps [0 0 3 6]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "xs = np.array([-2, -1, 0, 1, 2])",
+        "h = 2 * xs - 1                    # first neuron",
+        "two = 3 * h + 4                   # second neuron on top",
+        "one = 6 * xs + 1                  # one neuron does the same",
+        "bent = 3 * np.maximum(0, h) + 4   # ReLU in between",
+        "print(\"two linear:\", two, \"steps\", np.diff(two))",
+        "print(\"one linear:\", one)",
+        "print(\"with ReLU: \", bent, \"steps\", np.diff(bent))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "two linear: [-11  -5   1   7  13] steps [6 6 6 6]",
+        "one linear: [-11  -5   1   7  13]",
+        "with ReLU:  [ 4  4  4  7 13] steps [0 0 3 6]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What happens at z = 0?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. z = 0 అంటే న్యూరాన్ ఏ వైపూ మొగ్గలేదు. నాలుగు functions z = 0 వద్ద ఏమి ఇస్తాయి? ముఖ్యంగా sigmoid ఏమి ఇస్తుంది? code చదివి ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "z = 0.0",
+    "print(\"step:\", int(z > 0))",
+    "print(\"sigmoid:\", 1 / (1 + np.exp(-z)))",
+    "print(\"tanh:\", float(np.tanh(z)))",
+    "print(\"relu:\", float(np.maximum(0, z)))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "step: 0",
+    "sigmoid: 0.5",
+    "tanh: 0.0",
+    "relu: 0.0"
+   ],
+   "guess": {
+    "question": "What does sigmoid give at z = 0?",
+    "options": [
+     "0",
+     "1",
+     "0.5",
+     "0.25"
+    ],
+    "answer": 2,
+    "explain": "At z = 0, e^(-0) = 1, so sigmoid = 1 / (1 + 1) = 0.5: exactly half way between 0 and 1. Step and ReLU give 0, and tanh gives 0."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "z = 0.0",
+        "print(\"step:\", int(z > 0))",
+        "print(\"sigmoid:\", 1 / (1 + np.exp(-z)))",
+        "print(\"tanh:\", float(np.tanh(z)))",
+        "print(\"relu:\", float(np.maximum(0, z)))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "z = 0.0",
+        "print(\"step:\", int(z > 0))",
+        "print(\"sigmoid:\", 1 / (1 + np.exp(-z)))",
+        "print(\"tanh:\", float(np.tanh(z)))",
+        "print(\"relu:\", float(np.maximum(0, z)))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step: 0",
+        "sigmoid: 0.5",
+        "tanh: 0.0",
+        "relu: 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: max instead of np.maximum",
+   "text": "చాలామంది చేసే తప్పు: ReLU కోసం Python max(0, z) లేదా np.max(z) వాడటం. Kiran max(0, z) రాశాడు: z ఒక array అయితే Python 'z > 0 నిజమా?' అని ఒకే జవాబు అడుగుతుంది, అది ValueError ఇస్తుంది. Meena np.max(z) రాసింది: అది మొత్తం array లో అతి పెద్ద ఒక్క సంఖ్య (3.0) ఇస్తుంది, ReLU కాదు, ఏ error రాదు. లైన్ వారీగా: try/except ఆ error పేరును ముద్రిస్తుంది; np.maximum(0, z) ప్రతి సంఖ్యను విడిగా 0 తో పోల్చి పెద్దది ఉంచుతుంది. పరిష్కారం (fix): ReLU కి ఎప్పుడూ np.maximum(0, z); output shape input shape లాగే ఉందో చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "z = np.array([-2.0, 0.5, 3.0])",
+    "try:",
+    "    a = max(0, z)",
+    "except ValueError as e:",
+    "    print(\"max(0, z) fails:\", type(e).__name__)",
+    "print(\"np.max(z):\", np.max(z), \"(one number, not ReLU)\")",
+    "a = np.maximum(0, z)",
+    "print(\"np.maximum(0, z):\", a, \"shape\", a.shape)"
+   ],
+   "newLine": 8,
+   "answer": [
+    "max(0, z) fails: ValueError",
+    "np.max(z): 3.0 (one number, not ReLU)",
+    "np.maximum(0, z): [0.  0.5 3. ] shape (3,)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "z = np.array([-2.0, 0.5, 3.0])",
+        "try:",
+        "    a = max(0, z)",
+        "except ValueError as e:",
+        "    print(\"max(0, z) fails:\", type(e).__name__)",
+        "print(\"np.max(z):\", np.max(z), \"(one number, not ReLU)\")",
+        "a = np.maximum(0, z)",
+        "print(\"np.maximum(0, z):\", a, \"shape\", a.shape)"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "max(0, z) fails: ValueError",
+        "np.max(z): 3.0 (one number, not ReLU)",
+        "np.maximum(0, z): [0.  0.5 3. ] shape (3,)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Activation functions: a = f(z)",
+   "text": "ఇదే సక్రియ ప్రమేయం (activation function): a = f(z), న్యూరాన్ మొత్తాన్ని వంచే ఒక చిన్న function. hidden layers లో ఎక్కువగా ReLU, 0 నుంచి 1 వాటా కావాలంటే sigmoid. step ఎందుకు వాడం? 1.3 లోని చిన్న అడుగు (tiny step) తో వాలు (slope) చూస్తే step వాలు 0: weight ని ఏ దిశలో మార్చాలో చెప్పదు, కాబట్టి network నేర్చుకోలేదు (Chapter 4). sigmoid, tanh, ReLU కి వాలు ఉంది. PyTorch లో torch.sigmoid, torch.tanh, torch.relu (లేదా nn.ReLU()) ఇవే చేస్తాయి: comments ను Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "acts = {\"step\": lambda z: float(z > 0), \"sigmoid\": lambda z: 1 / (1 + np.exp(-z)),",
+    "        \"tanh\": np.tanh, \"relu\": lambda z: np.maximum(0.0, z)}",
+    "z, h = 0.5, 0.0001",
+    "for name, f in acts.items():",
+    "    slope = (f(z + h) - f(z)) / h        # 1.3: slope by a tiny step",
+    "    print(f\"{name:>7}: a = {float(f(z)):.3f}, slope = {float(slope):.3f}\")",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# z = torch.tensor([-2.0, 0.0, 2.0])",
+    "# print(torch.sigmoid(z))             # tensor([0.1192, 0.5000, 0.8808])",
+    "# print(torch.tanh(z))                # tensor([-0.9640,  0.0000,  0.9640])",
+    "# print(torch.relu(z))                # tensor([0., 0., 2.])",
+    "# print(torch.nn.ReLU()(z))           # tensor([0., 0., 2.])"
+   ],
+   "newLine": 6,
+   "answer": [
+    "   step: a = 1.000, slope = 0.000",
+    "sigmoid: a = 0.622, slope = 0.235",
+    "   tanh: a = 0.462, slope = 0.786",
+    "   relu: a = 0.500, slope = 1.000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "acts = {\"step\": lambda z: float(z > 0), \"sigmoid\": lambda z: 1 / (1 + np.exp(-z)),",
+        "        \"tanh\": np.tanh, \"relu\": lambda z: np.maximum(0.0, z)}",
+        "z, h = 0.5, 0.0001",
+        "for name, f in acts.items():",
+        "    slope = (f(z + h) - f(z)) / h        # 1.3: slope by a tiny step",
+        "    print(f\"{name:>7}: a = {float(f(z)):.3f}, slope = {float(slope):.3f}\")",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# z = torch.tensor([-2.0, 0.0, 2.0])",
+        "# print(torch.sigmoid(z))             # tensor([0.1192, 0.5000, 0.8808])",
+        "# print(torch.tanh(z))                # tensor([-0.9640,  0.0000,  0.9640])",
+        "# print(torch.relu(z))                # tensor([0., 0., 2.])",
+        "# print(torch.nn.ReLU()(z))           # tensor([0., 0., 2.])"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "   step: a = 1.000, slope = 0.000",
+        "sigmoid: a = 0.622, slope = 0.235",
+        "   tanh: a = 0.462, slope = 0.786",
+        "   relu: a = 0.500, slope = 1.000"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An activation function bends a neuron's output: a = f(z) with z = w @ x + b.",
+  "Step: 1 if z > 0 else 0. Sigmoid: 1 / (1 + np.exp(-z)), between 0 and 1. Tanh: np.tanh(z), between -1 and 1.",
+  "ReLU: np.maximum(0, z), element by element; it is the usual choice inside networks.",
+  "Without a non-linear activation, stacked neurons collapse into one straight line (one neuron).",
+  "Step has slope 0, so it cannot tell a weight which way to move; sigmoid, tanh and ReLU have slopes.",
+  "For ReLU on arrays use np.maximum, never max or np.max."
+ ],
+ "recap": [
+  "A neuron is now two moves: z = w @ x + b, then a = f(z) with step, sigmoid, tanh or ReLU.",
+  "The bend is the point: linear layers stacked are still linear; ReLU between them makes curves possible.",
+  "PyTorch has torch.sigmoid, torch.tanh, torch.relu and nn.ReLU(); try them in Google Colab."
+ ]
+}

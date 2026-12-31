@@ -1,0 +1,927 @@
+{
+ "lesson": "dl-2-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Four small curves side by side: step jumps from 0 to 1, sigmoid rises smoothly from 0 to 1, tanh from -1 to 1, and ReLU is flat at 0 then rises in a straight line."
+  },
+  "example": "A town's power company adds load only above 30 degrees: extra = 2.5 x np.maximum(0, temp - 30), so 24 degrees adds 0 MW and 35 degrees adds 12.5 MW (example numbers).",
+  "name": "Activation functions",
+  "definition": "A function applied to a neuron's z, a = f(z): step, sigmoid (0 to 1), tanh (-1 to 1) or ReLU (np.maximum(0, z)); it bends the straight line.",
+  "usedIn": "Every network: ReLU in the layers of crop photo and handwriting models, sigmoid for the chance a payment is fraud or a review is positive."
+ },
+ "questions": [
+  {
+   "id": "dl-2-3-q1",
+   "display": "2.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Sigmoid of each score",
+   "prompt": "The input is one line of scores z.\nPrint the sigmoid of each, 1 / (1 + e^(-z)), with exactly 3 decimals, on one line separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "-1.96 2.3 -0.2\n",
+     "out": "0.123 0.909 0.450"
+    },
+    {
+     "in": "0 1 -1\n",
+     "out": "0.500 0.731 0.269"
+    },
+    {
+     "in": "-3 -4 0.5 2.5\n",
+     "out": "0.047 0.018 0.622 0.924"
+    },
+    {
+     "in": "3 -4 -0.5 3 -4\n",
+     "out": "0.953 0.018 0.378 0.953 0.018"
+    },
+    {
+     "in": "-3 3.5\n",
+     "out": "0.047 0.971"
+    },
+    {
+     "in": "-4 4 2.5 1.5 -3.5\n",
+     "out": "0.018 0.982 0.924 0.818 0.029"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For z = -1.96 2.3 -0.2: e^(-z) is worked out for each, then 1 / (1 + e^(-z)) gives 0.123 0.909 0.450. Positive z gives more than 0.5."
+    },
+    {
+     "test": 1,
+     "why": "For z = 0 1 -1: e^(-z) is worked out for each, then 1 / (1 + e^(-z)) gives 0.500 0.731 0.269. Positive z gives more than 0.5."
+    },
+    {
+     "test": 2,
+     "why": "For z = -3 -4 0.5 2.5: e^(-z) is worked out for each, then 1 / (1 + e^(-z)) gives 0.047 0.018 0.622 0.924. Positive z gives more than 0.5."
+    }
+   ],
+   "hints": {
+    "idea": "Sigmoid squeezes any number into 0 to 1: big positive z gives near 1, big negative near 0.",
+    "approach": "np.exp works on a whole array: 1 / (1 + np.exp(-z)).",
+    "outline": "z = array; p = 1 / (1 + np.exp(-z)); print joined with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the scores into a numpy array z.",
+     "p = 1 / (1 + np.exp(-z)).",
+     "Print every value with 3 decimals, separated by spaces."
+    ],
+    "why": "Sigmoid turns a neuron's score into a share between 0 and 1, which we can read like a chance. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\np = 1 / (1 + np.exp(-z))\nprint(\" \".join(f\"{v:.3f}\" for v in p))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\n# sigmoid: 1 / (1 + e to the power -z), for every z\np = z\nprint(\" \".join(f\"{v:.3f}\" for v in p))\n"
+   },
+   "mistake": {
+    "text": "Writing np.exp(z) instead of np.exp(-z).",
+    "why": "Without the minus the curve is flipped: sigmoid(2) would be about 0.12 instead of 0.88."
+   }
+  },
+  {
+   "id": "dl-2-3-q2",
+   "display": "2.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "ReLU on a list",
+   "prompt": "The input is one line of numbers z.\nApply ReLU to each (negative numbers become 0, the rest stay) and print them with exactly 2 decimals on one line, separated by spaces. Then print zeros <count>: how many outputs are 0.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "-3 -1 0.5 2 4\n",
+     "out": "0.00 0.00 0.50 2.00 4.00\nzeros 2"
+    },
+    {
+     "in": "1 4 -1 -2.5\n",
+     "out": "1.00 4.00 0.00 0.00\nzeros 2"
+    },
+    {
+     "in": "-2.5 2.5 -3.5\n",
+     "out": "0.00 2.50 0.00\nzeros 2"
+    },
+    {
+     "in": "-0.5 1 -2 -2.5 2 -1.5 3\n",
+     "out": "0.00 1.00 0.00 0.00 2.00 0.00 3.00\nzeros 4"
+    },
+    {
+     "in": "-3.5 2.5 2\n",
+     "out": "0.00 2.50 2.00\nzeros 1"
+    },
+    {
+     "in": "-1.5 -0.5 -4\n",
+     "out": "0.00 0.00 0.00\nzeros 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Negatives become 0 and the rest stay: 0.00 0.00 0.50 2.00 4.00; zeros 2."
+    },
+    {
+     "test": 1,
+     "why": "Negatives become 0 and the rest stay: 1.00 4.00 0.00 0.00; zeros 2."
+    },
+    {
+     "test": 2,
+     "why": "Negatives become 0 and the rest stay: 0.00 2.50 0.00; zeros 2."
+    }
+   ],
+   "hints": {
+    "idea": "ReLU is max(0, z) for every number.",
+    "approach": "np.maximum(0, z) does it for the whole array; np.sum(a == 0) counts the zeros.",
+    "outline": "a = np.maximum(0, z); print values; print zeros and the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read z into a numpy array.",
+     "a = np.maximum(0, z).",
+     "Print a with 2 decimals.",
+     "Print zeros and int(np.sum(a == 0))."
+    ],
+    "why": "ReLU is the most used activation in hidden layers: cheap to work out and it keeps a slope of 1 for positive z. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\na = np.maximum(0, z)\nprint(\" \".join(f\"{v:.2f}\" for v in a))\nprint(\"zeros\", int(np.sum(a == 0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\n# ReLU keeps positives and turns negatives into 0\na = z\nprint(\" \".join(f\"{v:.2f}\" for v in a))\nprint(\"zeros\", 0)\n"
+   },
+   "mistake": {
+    "text": "Using np.max(0, z) or max(0, z).",
+    "why": "np.max finds one largest number and Python's max fails on arrays. np.maximum compares number by number."
+   }
+  },
+  {
+   "id": "dl-2-3-q3",
+   "display": "2.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Step outputs with a threshold",
+   "prompt": "Line 1: scores z. Line 2: a threshold t.\nThe step function gives 1 when z is above t, else 0. Print the outputs on one line, separated by spaces. The tests have no score equal to t.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "-1.96 2.3 -0.2\n0\n",
+     "out": "0 1 0"
+    },
+    {
+     "in": "0.12 0.91 0.45 0.6\n0.5\n",
+     "out": "0 1 0 1"
+    },
+    {
+     "in": "-3 -2.5 4 -1.5\n0.25\n",
+     "out": "0 0 1 0"
+    },
+    {
+     "in": "-2.5 2.5 -1.5 -4 3\n1.25\n",
+     "out": "0 1 0 0 1"
+    },
+    {
+     "in": "-1.5 2.5 -3 -0.5 0.5 2.5\n-0.75\n",
+     "out": "0 1 0 1 1 1"
+    },
+    {
+     "in": "-3.5 0.5 -2.5 -4 -2\n1.25\n",
+     "out": "0 0 0 0 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each score compared with t = 0: above gives 1, below gives 0: 0 1 0."
+    },
+    {
+     "test": 1,
+     "why": "Each score compared with t = 0.5: above gives 1, below gives 0: 0 1 0 1."
+    },
+    {
+     "test": 2,
+     "why": "Each score compared with t = 0.25: above gives 1, below gives 0: 0 0 1 0."
+    }
+   ],
+   "hints": {
+    "idea": "A step is a hard yes or no: 1 above the threshold, 0 below.",
+    "approach": "z > t gives True or False for each score; int() turns them into 1 or 0.",
+    "outline": "print(\" \".join(str(int(v > t)) for v in z))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read z and t.",
+     "For each score: 1 if it is above t, else 0.",
+     "Print the 0s and 1s separated by spaces."
+    ],
+    "why": "The step function is the oldest activation (the perceptron, 2.4). It gives clean decisions, but its slope is 0, which is why training uses smooth functions. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\nt = float(input())\nprint(\" \".join(str(int(v > t)) for v in z))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])\nt = float(input())\n# 1 when z is above the threshold t, else 0\nprint(\" \".join(\"0\" for v in z))\n"
+   },
+   "mistake": {
+    "text": "Using z >= t and z > t as if they were the same.",
+    "why": "Here 1 means strictly above t. The tests avoid z equal to t, but keep the rule exact."
+   }
+  },
+  {
+   "id": "dl-2-3-q4",
+   "display": "2.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "tanh and sigmoid are cousins",
+   "prompt": "The input is one line of scores z.\nFor each z print tanh <np.tanh(z)> check <2 * sigmoid(2 * z) - 1>, both with exactly 3 decimals. The two numbers should match.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "-1 0 1\n",
+     "out": "tanh -0.762 check -0.762\ntanh 0.000 check 0.000\ntanh 0.762 check 0.762"
+    },
+    {
+     "in": "3 -1 -1 -0.5 -2\n",
+     "out": "tanh 0.995 check 0.995\ntanh -0.762 check -0.762\ntanh -0.762 check -0.762\ntanh -0.462 check -0.462\ntanh -0.964 check -0.964"
+    },
+    {
+     "in": "1 -1 1 -1 2.5\n",
+     "out": "tanh 0.762 check 0.762\ntanh -0.762 check -0.762\ntanh 0.762 check 0.762\ntanh -0.762 check -0.762\ntanh 0.987 check 0.987"
+    },
+    {
+     "in": "-1 -2\n",
+     "out": "tanh -0.762 check -0.762\ntanh -0.964 check -0.964"
+    },
+    {
+     "in": "-2.5 1.5 0.5 -2.5\n",
+     "out": "tanh -0.987 check -0.987\ntanh 0.905 check 0.905\ntanh 0.462 check 0.462\ntanh -0.987 check -0.987"
+    },
+    {
+     "in": "1.5 3 0.5 -3\n",
+     "out": "tanh 0.905 check 0.905\ntanh 0.995 check 0.995\ntanh 0.462 check 0.462\ntanh -0.995 check -0.995"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "np.tanh and 2 * sigmoid(2z) - 1 agree for every z: tanh -0.762 check -0.762; tanh 0.000 check 0.000; tanh 0.762 check 0.762."
+    },
+    {
+     "test": 1,
+     "why": "np.tanh and 2 * sigmoid(2z) - 1 agree for every z: tanh 0.995 check 0.995; tanh -0.762 check -0.762; tanh -0.762 check -0.762; tanh -0.462 check -0.462; tanh -0.964 check -0.964."
+    },
+    {
+     "test": 2,
+     "why": "np.tanh and 2 * sigmoid(2z) - 1 agree for every z: tanh 0.762 check 0.762; tanh -0.762 check -0.762; tanh 0.762 check 0.762; tanh -0.762 check -0.762; tanh 0.987 check 0.987."
+    }
+   ],
+   "hints": {
+    "idea": "tanh is a stretched and shifted sigmoid: from -1 to 1 instead of 0 to 1.",
+    "approach": "Write sigmoid as a small function, then 2 * sigmoid(2 * z) - 1.",
+    "outline": "for each z: print np.tanh(z) and 2 * sigmoid(2 * z) - 1 with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the scores.",
+     "Write def sigmoid(z): return 1 / (1 + np.exp(-z)).",
+     "For each z print np.tanh(z) and 2 * sigmoid(2 * z) - 1."
+    ],
+    "why": "Seeing that tanh is a sigmoid in disguise helps: both are smooth S-shapes, tanh is centred on 0, which often helps layers learn. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\nz = np.array([float(v) for v in input().split()])\nfor v in z:\n    print(f\"tanh {np.tanh(v):.3f} check {2 * sigmoid(2 * v) - 1:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\nz = np.array([float(v) for v in input().split()])\nfor v in z:\n    # np.tanh(v), and 2 * sigmoid(2 * v) - 1\n    print(f\"tanh {0:.3f} check {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing 2 * sigmoid(z) - 1 (without doubling z).",
+    "why": "That curve is flatter than tanh. The identity needs sigmoid(2z)."
+   }
+  },
+  {
+   "id": "dl-2-3-q5",
+   "display": "2.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A neuron with an activation",
+   "prompt": "Line 1: inputs x. Line 2: weights w. Line 3: bias b. Line 4: the activation: step, sigmoid, tanh or relu.\nWork out z = w @ x + b, then a = f(z) (step gives 1 if z > 0 else 0). Print z <z> and a <a>, each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "40 1 1\n0.02 1.5 2\n-2\nsigmoid\n",
+     "out": "z 2.300\na 0.909"
+    },
+    {
+     "in": "1.5 3 10\n0.5 -1 0.2\n-1\nrelu\n",
+     "out": "z -1.250\na 0.000"
+    },
+    {
+     "in": "2 1\n1 -0.5\n0.25\nstep\n",
+     "out": "z 1.750\na 1.000"
+    },
+    {
+     "in": "-2 4\n0 0.5\n1\ntanh\n",
+     "out": "z 3.000\na 0.995"
+    },
+    {
+     "in": "0 -3 -2\n-1.5 -1.5 1\n-1\nrelu\n",
+     "out": "z 1.500\na 1.500"
+    },
+    {
+     "in": "-2 -2\n1 -0.5\n0\nstep\n",
+     "out": "z -1.000\na 0.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z = w @ x + b gives 2.300; the activation sigmoid turns it into 0.909."
+    },
+    {
+     "test": 1,
+     "why": "z = w @ x + b gives -1.250; the activation relu turns it into 0.000."
+    },
+    {
+     "test": 2,
+     "why": "z = w @ x + b gives 1.750; the activation step turns it into 1.000."
+    }
+   ],
+   "hints": {
+    "idea": "A full neuron is two moves: the weighted sum, then the activation.",
+    "approach": "Use if / elif on the activation's name, or a dictionary from names to small functions.",
+    "outline": "z = w @ x + b; choose f by name; a = f(z); print both with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, w, b and the activation name (strip the line).",
+     "z = w @ x + b.",
+     "Pick the activation by its name and work out a.",
+     "Print z and a with 3 decimals."
+    ],
+    "why": "This is the whole neuron of a real network: a weighted sum and a bend. Changing only the activation changes what the output means: a yes or no, a share, or a positive amount. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nact = input().strip()\nz = w @ x + b\nif act == \"step\":\n    a = 1.0 if z > 0 else 0.0\nelif act == \"sigmoid\":\n    a = 1 / (1 + np.exp(-z))\nelif act == \"tanh\":\n    a = np.tanh(z)\nelse:\n    a = max(0.0, z)\nprint(f\"z {z:.3f}\")\nprint(f\"a {a:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nact = input().strip()\nz = w @ x + b\n# apply the activation named in act: step, sigmoid, tanh or relu\na = z\nprint(f\"z {z:.3f}\")\nprint(f\"a {a:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Applying the activation to each input before the sum.",
+    "why": "The activation is applied once, to z, after w @ x + b."
+   }
+  },
+  {
+   "id": "dl-2-3-q6",
+   "display": "2.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Slope by a tiny step",
+   "prompt": "Line 1: an activation name: step, sigmoid, tanh or relu. Line 2: some z values (never 0).\nFor each z print z (as given, f\"{z:g}\") and the slope of the activation there by a tiny step h = 0.0001: (f(z + h) - f(z)) / h, with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "sigmoid\n-2 0.5 3\n",
+     "out": "-2 0.105\n0.5 0.235\n3 0.045"
+    },
+    {
+     "in": "relu\n-1.5 2\n",
+     "out": "-1.5 0.000\n2 1.000"
+    },
+    {
+     "in": "step\n-1 1\n",
+     "out": "-1 0.000\n1 0.000"
+    },
+    {
+     "in": "tanh\n-1 1.5 3 3\n",
+     "out": "-1 0.420\n1.5 0.181\n3 0.010\n3 0.010"
+    },
+    {
+     "in": "sigmoid\n-3 1.5\n",
+     "out": "-3 0.045\n1.5 0.149"
+    },
+    {
+     "in": "relu\n-2.5 -0.5 -3 -2\n",
+     "out": "-2.5 0.000\n-0.5 0.000\n-3 0.000\n-2 0.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Slopes of sigmoid by a tiny step at each z: -2 0.105; 0.5 0.235; 3 0.045."
+    },
+    {
+     "test": 1,
+     "why": "Slopes of relu by a tiny step at each z: -1.5 0.000; 2 1.000."
+    },
+    {
+     "test": 2,
+     "why": "Slopes of step by a tiny step at each z: -1 0.000; 1 0.000."
+    }
+   ],
+   "hints": {
+    "idea": "The slope says how much the output moves for a tiny move of z (1.3).",
+    "approach": "Keep the four activations in a dictionary of small functions, then use the one named in line 1.",
+    "outline": "f = acts[name]; for z: print z and (f(z + h) - f(z)) / h."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the name and the z values.",
+     "Make a dictionary: step, sigmoid, tanh, relu to functions of one number.",
+     "f = acts[name]; h = 0.0001.",
+     "For each z print z and (f(z + h) - f(z)) / h with 3 decimals."
+    ],
+    "why": "Training needs slopes (Chapter 4). Step's slope is 0 everywhere, so it gives no direction; sigmoid's is at most 0.25 and fades for big z; ReLU's is 1 for positive z and 0 for negative z. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nname = input().strip()\nzs = [float(v) for v in input().split()]\nacts = {\n    \"step\": lambda z: 1.0 if z > 0 else 0.0,\n    \"sigmoid\": lambda z: 1 / (1 + np.exp(-z)),\n    \"tanh\": np.tanh,\n    \"relu\": lambda z: max(0.0, z),\n}\nf = acts[name]\nh = 0.0001\nfor z in zs:\n    print(f\"{z:g} {(f(z + h) - f(z)) / h:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nname = input().strip()\nzs = [float(v) for v in input().split()]\nh = 0.0001\nfor z in zs:\n    # slope = (f(z + h) - f(z)) / h for the named activation f\n    print(f\"{z:g} {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by 2h or forgetting to divide by h.",
+    "why": "The slope by a tiny step is the change in f divided by the change in z, which is h."
+   }
+  },
+  {
+   "id": "dl-2-3-q7",
+   "display": "2.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "ReLU on a batch",
+   "prompt": "Line 1: weights w. Line 2: bias b. Line 3: n. Then n rows of inputs.\nWork out a = ReLU(X @ w + b) for the whole batch. Print the n outputs on one line with exactly 2 decimals, separated by spaces, then switched off <k> of <n>: how many outputs are 0.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0.5 -1 0.2\n-1\n4\n1.5 3 10\n2 0 1\n4 1 0\n0 2 5\n",
+     "out": "0.00 0.20 0.00 0.00\nswitched off 3 of 4"
+    },
+    {
+     "in": "-1 1.5 -1\n-1\n3\n2 1 5\n-1 4 5\n2 1 4\n",
+     "out": "0.00 1.00 0.00\nswitched off 2 of 3"
+    },
+    {
+     "in": "1 0.5 1 -0.5\n1\n4\n-2 1 2 0\n-4 3 2 1\n-1 4 -2 -1\n1 2 2 -4\n",
+     "out": "1.50 0.00 0.50 7.00\nswitched off 1 of 4"
+    },
+    {
+     "in": "1 0\n1\n5\n-2 5\n2 1\n-1 1\n-4 0\n3 -2\n",
+     "out": "0.00 3.00 0.00 0.00 4.00\nswitched off 3 of 5"
+    },
+    {
+     "in": "0.5 0 -1.5\n2\n5\n5 2 5\n-2 3 -1\n2 -3 3\n-4 2 2\n0 -4 -4\n",
+     "out": "0.00 2.50 0.00 0.00 8.00\nswitched off 3 of 5"
+    },
+    {
+     "in": "-0.5 1 1\n0\n6\n-2 -2 5\n-3 5 4\n3 4 -3\n-3 2 3\n-2 0 -3\n5 -4 4\n",
+     "out": "4.00 10.50 0.00 6.50 0.00 0.00\nswitched off 3 of 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z = X @ w + b, then negatives become 0: 0.00 0.20 0.00 0.00; switched off 3 of 4."
+    },
+    {
+     "test": 1,
+     "why": "z = X @ w + b, then negatives become 0: 0.00 1.00 0.00; switched off 2 of 3."
+    },
+    {
+     "test": 2,
+     "why": "z = X @ w + b, then negatives become 0: 1.50 0.00 0.50 7.00; switched off 1 of 4."
+    }
+   ],
+   "hints": {
+    "idea": "First the batch z = X @ w + b, then ReLU on all of it.",
+    "approach": "np.maximum(0, X @ w + b); np.sum(a == 0) counts the switched-off outputs.",
+    "outline": "X; a = np.maximum(0, X @ w + b); print; count zeros."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b, n and the rows into X.",
+     "a = np.maximum(0, X @ w + b).",
+     "Print the outputs with 2 decimals.",
+     "Print switched off, the count of zeros, of and n."
+    ],
+    "why": "A ReLU neuron is silent (0) for some rows and active for others: that on/off pattern across many neurons is how a network splits its inputs into regions. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\na = np.maximum(0, X @ w + b)\nprint(\" \".join(f\"{v:.2f}\" for v in a))\nprint(\"switched off\", int(np.sum(a == 0)), \"of\", n)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nn = int(input())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# z for the batch, then ReLU; count the outputs that are 0\na = X @ w + b\nprint(\" \".join(f\"{v:.2f}\" for v in a))\nprint(\"switched off\", 0, \"of\", n)\n"
+   },
+   "mistake": {
+    "text": "Applying ReLU to the inputs X before the weighted sum.",
+    "why": "ReLU acts on z, the output of the sum: np.maximum(0, X @ w + b)."
+   }
+  },
+  {
+   "id": "dl-2-3-q8",
+   "display": "2.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Two linear neurons are still one",
+   "prompt": "Line 1: w1 b1 w2 b2: a first neuron h = w1 * x + b1 and a second on top, w2 * h + b2. Line 2: some x values in increasing order.\nPrint one neuron: w <w> b <b>, the single neuron that equals the two stacked (no activation). Then linear: and the stacked outputs, with ReLU: and the outputs of w2 * ReLU(h) + b2. Last print straight with ReLU: yes if all slopes between neighbouring points are equal, else no. Numbers with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 -1 3 4\n-2 -1 0 1 2\n",
+     "out": "one neuron: w 6.00 b 1.00\nlinear: -11.00 -5.00 1.00 7.00 13.00\nwith ReLU: 4.00 4.00 4.00 7.00 13.00\nstraight with ReLU: no"
+    },
+    {
+     "in": "1 5 2 0\n-2 -1 0 1\n",
+     "out": "one neuron: w 2.00 b 10.00\nlinear: 6.00 8.00 10.00 12.00\nwith ReLU: 6.00 8.00 10.00 12.00\nstraight with ReLU: yes"
+    },
+    {
+     "in": "1.5 0 -2 -4\n-6 0 3 6\n",
+     "out": "one neuron: w -3.00 b -4.00\nlinear: 14.00 -4.00 -13.00 -22.00\nwith ReLU: -4.00 -4.00 -13.00 -22.00\nstraight with ReLU: no"
+    },
+    {
+     "in": "1.5 1 2.5 -4\n-6 -4 -1 3\n",
+     "out": "one neuron: w 3.75 b -1.50\nlinear: -24.00 -16.50 -5.25 9.75\nwith ReLU: -4.00 -4.00 -4.00 9.75\nstraight with ReLU: no"
+    },
+    {
+     "in": "-1 -2 2 -3\n-6 -5 -2 -1 1\n",
+     "out": "one neuron: w -2.00 b -7.00\nlinear: 5.00 3.00 -3.00 -5.00 -9.00\nwith ReLU: 5.00 3.00 -3.00 -3.00 -3.00\nstraight with ReLU: no"
+    },
+    {
+     "in": "1.5 3 2.5 4\n-5 -4 3 6\n",
+     "out": "one neuron: w 3.75 b 11.50\nlinear: -7.25 -3.50 22.75 34.00\nwith ReLU: 4.00 4.00 22.75 34.00\nstraight with ReLU: no"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "one neuron: w 6.00 b 1.00. The stacked lines give -11.00 -5.00 1.00 7.00 13.00; with ReLU 4.00 4.00 4.00 7.00 13.00, straight with ReLU: no."
+    },
+    {
+     "test": 1,
+     "why": "one neuron: w 2.00 b 10.00. The stacked lines give 6.00 8.00 10.00 12.00; with ReLU 6.00 8.00 10.00 12.00, straight with ReLU: yes."
+    },
+    {
+     "test": 2,
+     "why": "one neuron: w -3.00 b -4.00. The stacked lines give 14.00 -4.00 -13.00 -22.00; with ReLU -4.00 -4.00 -13.00 -22.00, straight with ReLU: no."
+    }
+   ],
+   "hints": {
+    "idea": "w2 * (w1 x + b1) + b2 = (w2 w1) x + (w2 b1 + b2): still one line.",
+    "approach": "np.diff(out) / np.diff(xs) gives the slopes between neighbours; np.allclose checks they are all equal.",
+    "outline": "lin; bent with np.maximum; print the combined w and b; print both lists; compare slopes."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w1, b1, w2, b2 and the xs.",
+     "Print the combined weight w2 * w1 and bias w2 * b1 + b2.",
+     "lin = w2 * (w1 * xs + b1) + b2 and bent = w2 * np.maximum(0, w1 * xs + b1) + b2; print both.",
+     "slopes = np.diff(bent) / np.diff(xs); yes if np.allclose(slopes, slopes[0]) else no."
+    ],
+    "why": "This is the reason for activations: without them depth adds nothing. With ReLU the line can bend where h crosses 0, and many bends make curves. If h never crosses 0 among the xs, the ReLU output is still straight there. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nw1, b1, w2, b2 = [float(v) for v in input().split()]\nxs = np.array([float(v) for v in input().split()])\nlin = w2 * (w1 * xs + b1) + b2\nbent = w2 * np.maximum(0, w1 * xs + b1) + b2\nprint(f\"one neuron: w {w2 * w1:.2f} b {w2 * b1 + b2:.2f}\")\nprint(\"linear:\", \" \".join(f\"{v:.2f}\" for v in lin))\nprint(\"with ReLU:\", \" \".join(f\"{v:.2f}\" for v in bent))\nslopes = np.diff(bent) / np.diff(xs)\nprint(\"straight with ReLU:\", \"yes\" if np.allclose(slopes, slopes[0]) else \"no\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nw1, b1, w2, b2 = [float(v) for v in input().split()]\nxs = np.array([float(v) for v in input().split()])\n# first neuron w1 * x + b1, then w2 * that + b2; and the same with ReLU in between\nprint(f\"one neuron: w {0:.2f} b {0:.2f}\")\nprint(\"linear:\", \" \".join(f\"{0:.2f}\" for v in xs))\nprint(\"with ReLU:\", \" \".join(f\"{0:.2f}\" for v in xs))\nprint(\"straight with ReLU:\", \"yes\")\n"
+   },
+   "mistake": {
+    "text": "Comparing np.diff(bent) values without dividing by np.diff(xs).",
+    "why": "When the xs are not evenly spaced, equal steps in output do not mean equal slopes. Divide by the steps in x."
+   }
+  },
+  {
+   "id": "dl-2-3-q9",
+   "display": "2.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Chance of disease with a sigmoid",
+   "prompt": "leaves.csv has the columns crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label (healthy, leaf_spot or blight). Line 1 of the input: four weights for yellow_share, spot_count, spot_size_mm and dry_edge. Line 2: the bias.\nFor every leaf work out p = sigmoid(w @ x + b), the neuron's share for not healthy. Print the mean p of each label in the order healthy, leaf_spot, blight with exactly 3 decimals. Then call a leaf sick when p > 0.5 and print correct <k> of <n>: how many leaves are called right (sick for leaf_spot and blight, not sick for healthy). The model only sorts leaves for learning: for a real diagnosis and treatment, a farmer takes the leaf to the local agriculture office.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.04,0,0.6,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,97,0.33,9,6.2,0,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+   },
+   "tests": [
+    {
+     "in": "8 0.2 0.5 1\n-3\n",
+     "out": "healthy 0.116\nleaf_spot 0.844\nblight 0.988\ncorrect 30 of 30",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.04,0,0.6,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,97,0.33,9,6.2,0,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+     }
+    },
+    {
+     "in": "6 0.2 0.5 1\n-3.5\n",
+     "out": "healthy 0.063\nleaf_spot 0.837\nblight 0.969\ncorrect 15 of 15",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,136,0.1,22,1.8,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\ntomato,153,0.08,2,0.5,0,healthy\ntomato,104,0.24,4,7.5,1,blight\nchilli,178,0.07,0,0.1,0,healthy\ntomato,122,0.11,15,2.8,0,leaf_spot\npaddy,178,0.09,0,0.6,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,108,0.3,6,4.5,1,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,195,0.1,1,0.3,0,healthy\ntomato,95,0.22,7,8.2,0,blight\ntomato,80,0.32,6,6.8,1,blight\ntomato,97,0.33,9,6.2,0,blight\n"
+     }
+    },
+    {
+     "in": "4 0.3 0.2 0.5\n-3\n",
+     "out": "healthy 0.087\nleaf_spot 0.806\nblight 0.845\ncorrect 16 of 17",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,97,0.33,9,6.2,0,blight\nchilli,173,0.06,1,0.6,0,healthy\npaddy,104,0.28,7,6.5,0,blight\ntomato,108,0.3,6,4.5,1,blight\nchilli,186,0.03,0,0.2,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\ntomato,122,0.11,15,2.8,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,95,0.22,7,8.2,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,161,0.09,14,1.6,0,leaf_spot\nchilli,111,0.36,4,7.9,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,152,0.05,0,0.7,0,healthy\ntomato,130,0.11,24,1.5,0,leaf_spot\npaddy,96,0.22,8,6.5,0,blight\ntomato,80,0.32,6,6.8,1,blight\n"
+     }
+    },
+    {
+     "in": "4 0.15 0.5 1.5\n-2\n",
+     "out": "healthy 0.210\nleaf_spot 0.878\nblight 0.990\ncorrect 12 of 12",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,178,0.09,0,0.6,0,healthy\ntomato,152,0.1,13,3.4,0,leaf_spot\nchilli,186,0.03,0,0.2,0,healthy\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,108,0.3,6,4.5,1,blight\npaddy,171,0.06,0,0.6,0,healthy\nchilli,111,0.36,4,7.9,1,blight\nchilli,182,0.1,2,0.9,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,104,0.41,5,7.8,0,blight\n"
+     }
+    },
+    {
+     "in": "6 0.3 0.3 0.5\n-4\n",
+     "out": "healthy 0.033\nleaf_spot 0.826\nblight 0.861\ncorrect 15 of 16",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,104,0.24,4,7.5,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\npaddy,166,0.19,14,1.5,0,leaf_spot\nchilli,186,0.03,0,0.2,0,healthy\ntomato,102,0.21,6,8.7,1,blight\npaddy,96,0.22,8,6.5,0,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,136,0.1,22,1.8,0,leaf_spot\npaddy,161,0.14,6,2.4,0,leaf_spot\ntomato,108,0.3,6,4.5,1,blight\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\n"
+     }
+    },
+    {
+     "in": "6 0.1 0.3 1\n-4\n",
+     "out": "healthy 0.039\nleaf_spot 0.197\nblight 0.703\ncorrect 9 of 13",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,153,0.08,2,0.5,0,healthy\npaddy,161,0.09,14,1.6,0,leaf_spot\npaddy,96,0.22,8,6.5,0,blight\ntomato,80,0.32,6,6.8,1,blight\ntomato,108,0.3,6,4.5,1,blight\npaddy,178,0.09,0,0.6,0,healthy\ntomato,122,0.14,6,2.5,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,95,0.22,7,8.2,0,blight\npaddy,161,0.14,6,2.4,0,leaf_spot\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,111,0.36,4,7.9,1,blight\nchilli,182,0.04,0,0.6,0,healthy\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean share for each label: healthy 0.116; leaf_spot 0.844; blight 0.988. With p > 0.5 called sick: correct 30 of 30."
+    },
+    {
+     "test": 1,
+     "why": "Mean share for each label: healthy 0.063; leaf_spot 0.837; blight 0.969. With p > 0.5 called sick: correct 15 of 15."
+    },
+    {
+     "test": 2,
+     "why": "Mean share for each label: healthy 0.087; leaf_spot 0.806; blight 0.845. With p > 0.5 called sick: correct 16 of 17."
+    }
+   ],
+   "hints": {
+    "idea": "A batch z = X @ w + b, then the sigmoid gives one share per leaf.",
+    "approach": "sick = (leaves[\"label\"] != \"healthy\").to_numpy(); compare it with p > 0.5.",
+    "outline": "X; p; mean p per label; guess = p > 0.5; correct = np.sum(guess == sick); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w and b; read leaves.csv.",
+     "X = the four columns; p = 1 / (1 + np.exp(-(X @ w + b))).",
+     "Print the mean p of each label in the given order.",
+     "sick = label is not healthy; guess = p > 0.5.",
+     "Print correct, np.sum(guess == sick), of and the number of leaves."
+    ],
+    "why": "A sigmoid neuron is logistic regression from the Machine learning course: a weighted sum, then a share. Mean p per label shows whether the weights separate the classes before we count right answers. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nleaves = pd.read_csv(\"leaves.csv\")\nX = leaves[[\"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]].to_numpy()\np = 1 / (1 + np.exp(-(X @ w + b)))\nsick = (leaves[\"label\"] != \"healthy\").to_numpy()\nfor label in [\"healthy\", \"leaf_spot\", \"blight\"]:\n    print(label, f\"{p[(leaves['label'] == label).to_numpy()].mean():.3f}\")\nguess = p > 0.5\nprint(\"correct\", int(np.sum(guess == sick)), \"of\", len(p))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nleaves = pd.read_csv(\"leaves.csv\")\nX = leaves[[\"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]].to_numpy()\np = X @ w + b    # turn z into a share between 0 and 1\nsick = (leaves[\"label\"] != \"healthy\").to_numpy()\nfor label in [\"healthy\", \"leaf_spot\", \"blight\"]:\n    print(label, f\"{0:.3f}\")\nprint(\"correct\", 0, \"of\", len(p))\n"
+   },
+   "mistake": {
+    "text": "Comparing p > 0.5 with the label text.",
+    "why": "The label is a word; make a True or False column first: label != healthy."
+   }
+  },
+  {
+   "id": "dl-2-3-q10",
+   "display": "2.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A ReLU for hot hours",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday. Line 1 of the input: t0 w b for a ReLU model, demand = b + w * max(0, temp_c - t0) (extra load only above t0 degrees). Line 2: wl bl for a straight line, demand = bl + wl * temp_c.\nPredict every hour with both. Print relu MAE <mae>, linear MAE <mae> (exactly 2 decimals), better <relu or linear> for the smaller MAE, and hours above <count of hours with temp_c above t0>. The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+   },
+   "tests": [
+    {
+     "in": "30 2.5 45\n1.2 15\n",
+     "out": "relu MAE 8.70\nlinear MAE 6.59\nbetter linear\nhours above 21",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+     }
+    },
+    {
+     "in": "28 1.5 45\n1.5 25\n",
+     "out": "relu MAE 10.99\nlinear MAE 18.00\nbetter relu\nhours above 3",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n"
+     }
+    },
+    {
+     "in": "28 3 38\n1.2 25\n",
+     "out": "relu MAE 9.04\nlinear MAE 10.56\nbetter relu\nhours above 8",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n"
+     }
+    },
+    {
+     "in": "31 2 48\n1 6\n",
+     "out": "relu MAE 11.24\nlinear MAE 17.91\nbetter relu\nhours above 9",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n"
+     }
+    },
+    {
+     "in": "28 1.5 42\n1.5 23\n",
+     "out": "relu MAE 8.01\nlinear MAE 17.54\nbetter relu\nhours above 9",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n"
+     }
+    },
+    {
+     "in": "29 2.5 45\n1.5 10\n",
+     "out": "relu MAE 7.95\nlinear MAE 5.78\nbetter linear\nhours above 12",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both models on every hour: relu MAE 8.70 and linear MAE 6.59, so better linear; hours above 21 t0 = 30."
+    },
+    {
+     "test": 1,
+     "why": "Both models on every hour: relu MAE 10.99 and linear MAE 18.00, so better relu; hours above 3 t0 = 28."
+    },
+    {
+     "test": 2,
+     "why": "Both models on every hour: relu MAE 9.04 and linear MAE 10.56, so better relu; hours above 8 t0 = 28."
+    }
+   ],
+   "hints": {
+    "idea": "The ReLU model is flat below t0 and climbs above it, like air conditioners switching on.",
+    "approach": "np.maximum(0, temp - t0) works on the whole column at once.",
+    "outline": "temp, y; relu_pred; line_pred; both MAEs; print; better; count temp > t0."
+   },
+   "tutorial": {
+    "steps": [
+     "Read t0, w, b and wl, bl; read power.csv.",
+     "temp = temp_c and y = demand_mw as numpy arrays.",
+     "relu_pred = b + w * np.maximum(0, temp - t0); line_pred = bl + wl * temp.",
+     "Print both MAEs and the better model.",
+     "Print hours above and np.sum(temp > t0)."
+    ],
+    "why": "Real demand is not a straight line in temperature: below some point heat adds nothing. One ReLU gives that bend; a straight line cannot. Whether it wins on these hours is for the numbers to say. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nt0, w, b = [float(v) for v in input().split()]\nwl, bl = [float(v) for v in input().split()]\npower = pd.read_csv(\"power.csv\")\ntemp = power[\"temp_c\"].to_numpy()\ny = power[\"demand_mw\"].to_numpy()\nrelu_pred = b + w * np.maximum(0, temp - t0)\nline_pred = bl + wl * temp\ne1 = np.mean(np.abs(relu_pred - y))\ne2 = np.mean(np.abs(line_pred - y))\nprint(f\"relu MAE {e1:.2f}\")\nprint(f\"linear MAE {e2:.2f}\")\nprint(\"better\", \"relu\" if e1 < e2 else \"linear\")\nprint(\"hours above\", int(np.sum(temp > t0)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nt0, w, b = [float(v) for v in input().split()]\nwl, bl = [float(v) for v in input().split()]\npower = pd.read_csv(\"power.csv\")\n# ReLU model: b + w * max(0, temp_c - t0); straight line: bl + wl * temp_c\nprint(f\"relu MAE {0:.2f}\")\nprint(f\"linear MAE {0:.2f}\")\nprint(\"better\", \"relu\")\nprint(\"hours above\", 0)\n"
+   },
+   "mistake": {
+    "text": "Writing np.maximum(0, temp) - t0.",
+    "why": "The bend is at t0: subtract first, then ReLU: np.maximum(0, temp - t0)."
+   }
+  },
+  {
+   "id": "dl-2-3-q11",
+   "display": "Assignment 2.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pick a threshold for the sigmoid",
+   "prompt": "leaves.csv has the columns crop, green_mean, yellow_share, spot_count, spot_size_mm, dry_edge and label. Line 1 of the input: four weights for yellow_share, spot_count, spot_size_mm and dry_edge. Line 2: the bias. Line 3: some thresholds.\nWork out p = sigmoid(w @ x + b) for every leaf; sick means the label is not healthy. For each threshold t flag the leaves with p > t and print t <t> caught <sick flagged> of <sick> false alarms <healthy flagged> of <healthy> correct <right calls>, t as given (f\"{t:g}\"). Last print best t <t>: the threshold with the most correct calls; the tests have no ties. The model only sorts leaves for learning: for a real diagnosis and treatment, a farmer takes the leaf to the local agriculture office.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.04,0,0.6,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,97,0.33,9,6.2,0,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+   },
+   "tests": [
+    {
+     "in": "2 0.05 0.2 1\n-2\n0.3 0.5 0.7\n",
+     "out": "t 0.3 caught 18 of 20 false alarms 0 of 10 correct 28\nt 0.5 caught 10 of 20 false alarms 0 of 10 correct 20\nt 0.7 caught 4 of 20 false alarms 0 of 10 correct 14\nbest t 0.3",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\nchilli,182,0.04,0,0.6,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\ntomato,95,0.22,7,8.2,0,blight\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\ntomato,136,0.1,22,1.8,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\npaddy,104,0.28,7,6.5,0,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,152,0.05,0,0.7,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,195,0.1,1,0.3,0,healthy\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\ntomato,108,0.3,6,4.5,1,blight\ntomato,97,0.33,9,6.2,0,blight\nchilli,186,0.03,0,0.2,0,healthy\ntomato,104,0.24,4,7.5,1,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+     }
+    },
+    {
+     "in": "4 0.05 0.1 1\n-2\n0.4 0.7 0.8\n",
+     "out": "t 0.4 caught 6 of 8 false alarms 0 of 5 correct 11\nt 0.7 caught 3 of 8 false alarms 0 of 5 correct 8\nt 0.8 caught 0 of 8 false alarms 0 of 5 correct 5\nbest t 0.4",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,136,0.1,22,1.8,0,leaf_spot\ntomato,122,0.14,6,2.5,0,leaf_spot\nchilli,173,0.06,1,0.6,0,healthy\ntomato,152,0.1,13,3.4,0,leaf_spot\npaddy,178,0.09,0,0.6,0,healthy\ntomato,152,0.05,0,0.7,0,healthy\ntomato,102,0.21,6,8.7,1,blight\ntomato,95,0.22,7,8.2,0,blight\nchilli,182,0.04,0,0.6,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\npaddy,96,0.22,8,6.5,0,blight\ntomato,80,0.32,6,6.8,1,blight\ntomato,104,0.24,4,7.5,1,blight\n"
+     }
+    },
+    {
+     "in": "4 0.05 0.2 1\n-2.5\n0.2 0.6 0.7\n",
+     "out": "t 0.2 caught 16 of 16 false alarms 0 of 8 correct 24\nt 0.6 caught 6 of 16 false alarms 0 of 8 correct 14\nt 0.7 caught 5 of 16 false alarms 0 of 8 correct 13\nbest t 0.2",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,95,0.22,7,8.2,0,blight\ntomato,153,0.08,2,0.5,0,healthy\ntomato,152,0.1,13,3.4,0,leaf_spot\nchilli,178,0.07,0,0.1,0,healthy\npaddy,161,0.14,6,2.4,0,leaf_spot\npaddy,178,0.09,0,0.6,0,healthy\npaddy,171,0.06,0,0.6,0,healthy\nchilli,182,0.04,0,0.6,0,healthy\nchilli,111,0.36,4,7.9,1,blight\nchilli,186,0.03,0,0.2,0,healthy\nchilli,173,0.06,1,0.6,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\npaddy,96,0.22,8,6.5,0,blight\ntomato,102,0.21,6,8.7,1,blight\ntomato,97,0.33,9,6.2,0,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\ntomato,135,0.16,17,1.2,0,leaf_spot\ntomato,80,0.32,6,6.8,1,blight\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,104,0.24,4,7.5,1,blight\npaddy,161,0.09,14,1.6,0,leaf_spot\ntomato,104,0.41,5,7.8,0,blight\ntomato,122,0.11,15,2.8,0,leaf_spot\nchilli,164,0.18,10,2.8,0,leaf_spot\n"
+     }
+    },
+    {
+     "in": "2 0.05 0.1 1\n-2\n0.3 0.4 0.5 0.6\n",
+     "out": "t 0.3 caught 11 of 12 false alarms 0 of 8 correct 19\nt 0.4 caught 4 of 12 false alarms 0 of 8 correct 12\nt 0.5 caught 3 of 12 false alarms 0 of 8 correct 11\nt 0.6 caught 2 of 12 false alarms 0 of 8 correct 10\nbest t 0.3",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,102,0.21,6,8.7,1,blight\ntomato,195,0.1,1,0.3,0,healthy\npaddy,161,0.09,14,1.6,0,leaf_spot\npaddy,96,0.22,8,6.5,0,blight\nchilli,182,0.04,0,0.6,0,healthy\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,104,0.41,5,7.8,0,blight\nchilli,178,0.07,0,0.1,0,healthy\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,153,0.08,2,0.5,0,healthy\nchilli,186,0.03,0,0.2,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\nchilli,182,0.1,2,0.9,0,healthy\ntomato,130,0.11,24,1.5,0,leaf_spot\ntomato,136,0.1,22,1.8,0,leaf_spot\ntomato,108,0.3,6,4.5,1,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,135,0.16,17,1.2,0,leaf_spot\nchilli,111,0.36,4,7.9,1,blight\npaddy,171,0.06,0,0.6,0,healthy\n"
+     }
+    },
+    {
+     "in": "2 0.05 0.3 1\n-1.5\n0.3 0.5 0.9\n",
+     "out": "t 0.3 caught 10 of 10 false alarms 0 of 2 correct 12\nt 0.5 caught 9 of 10 false alarms 0 of 2 correct 11\nt 0.9 caught 1 of 10 false alarms 0 of 2 correct 3\nbest t 0.3",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\ntomato,95,0.22,7,8.2,0,blight\ntomato,152,0.1,13,3.4,0,leaf_spot\ntomato,122,0.11,15,2.8,0,leaf_spot\ntomato,104,0.41,5,7.8,0,blight\ntomato,135,0.16,17,1.2,0,leaf_spot\npaddy,166,0.19,14,1.5,0,leaf_spot\ntomato,102,0.21,6,8.7,1,blight\ntomato,108,0.3,6,4.5,1,blight\ntomato,122,0.14,6,2.5,0,leaf_spot\nchilli,178,0.07,0,0.1,0,healthy\nchilli,186,0.03,0,0.2,0,healthy\npaddy,96,0.22,8,6.5,0,blight\n"
+     }
+    },
+    {
+     "in": "4 0.05 0.1 1\n-2.5\n0.2 0.7 0.8\n",
+     "out": "t 0.2 caught 9 of 10 false alarms 0 of 3 correct 12\nt 0.7 caught 1 of 10 false alarms 0 of 3 correct 4\nt 0.8 caught 0 of 10 false alarms 0 of 3 correct 3\nbest t 0.2",
+     "files": {
+      "leaves.csv": "crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label\npaddy,104,0.28,7,6.5,0,blight\npaddy,166,0.19,14,1.5,0,leaf_spot\nchilli,182,0.1,2,0.9,0,healthy\npaddy,178,0.09,0,0.6,0,healthy\npaddy,161,0.09,14,1.6,0,leaf_spot\npaddy,161,0.14,6,2.4,0,leaf_spot\ntomato,95,0.22,7,8.2,0,blight\ntomato,104,0.41,5,7.8,0,blight\nchilli,111,0.36,4,7.9,1,blight\ntomato,130,0.11,24,1.5,0,leaf_spot\nchilli,178,0.07,0,0.1,0,healthy\ntomato,102,0.21,6,8.7,1,blight\ntomato,122,0.11,15,2.8,0,leaf_spot\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counts per threshold: t 0.3 caught 18 of 20, 28 right; t 0.5 caught 10 of 20, 20 right; t 0.7 caught 4 of 20, 14 right. best t 0.3."
+    },
+    {
+     "test": 1,
+     "why": "Counts per threshold: t 0.4 caught 6 of 8, 11 right; t 0.7 caught 3 of 8, 8 right; t 0.8 caught 0 of 8, 5 right. best t 0.4."
+    },
+    {
+     "test": 2,
+     "why": "Counts per threshold: t 0.2 caught 16 of 16, 24 right; t 0.6 caught 6 of 16, 14 right; t 0.7 caught 5 of 16, 13 right. best t 0.2."
+    }
+   ],
+   "hints": {
+    "idea": "A lower threshold catches more sick leaves but raises more false alarms; the counts show the trade.",
+    "approach": "flag = p > t is a True or False array; flag & sick counts the caught ones, flag & ~sick the false alarms.",
+    "outline": "p, sick; for t: flag; caught; alarms; correct = np.sum(flag == sick); print; keep the best; print best t."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, b and the thresholds; read leaves.csv; p for every leaf.",
+     "sick = (label != healthy) as a numpy array.",
+     "For each t: flag = p > t; caught = np.sum(flag & sick); alarms = np.sum(flag & ~sick).",
+     "correct = np.sum(flag == sick); print the line.",
+     "Print the threshold with the most correct calls."
+    ],
+    "why": "Choosing where to cut a sigmoid is a real decision: missing a sick leaf and raising a false alarm cost different things, so a team picks the threshold from counts like these, not 0.5 by habit. Time O(k n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nleaves = pd.read_csv(\"leaves.csv\")\nX = leaves[[\"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]].to_numpy()\np = 1 / (1 + np.exp(-(X @ w + b)))\nsick = (leaves[\"label\"] != \"healthy\").to_numpy()\nts = [float(v) for v in input().split()]\nbest, best_k = None, -1\nfor t in ts:\n    flag = p > t\n    caught = int(np.sum(flag & sick))\n    alarms = int(np.sum(flag & ~sick))\n    k = int(np.sum(flag == sick))\n    print(f\"t {t:g} caught {caught} of {int(sick.sum())} false alarms {alarms} of {int((~sick).sum())} correct {k}\")\n    if k > best_k:\n        best, best_k = t, k\nprint(f\"best t {best:g}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw = np.array([float(v) for v in input().split()])\nb = float(input())\nleaves = pd.read_csv(\"leaves.csv\")\nX = leaves[[\"yellow_share\", \"spot_count\", \"spot_size_mm\", \"dry_edge\"]].to_numpy()\np = 1 / (1 + np.exp(-(X @ w + b)))\nsick = (leaves[\"label\"] != \"healthy\").to_numpy()\nts = [float(v) for v in input().split()]\nfor t in ts:\n    # flag the leaves with p > t; count sick ones caught, healthy ones flagged, and all correct\n    print(f\"t {t:g} caught 0 of 0 false alarms 0 of 0 correct 0\")\nprint(f\"best t {ts[0]:g}\")\n"
+   },
+   "mistake": {
+    "text": "Using and or or on arrays (flag and sick).",
+    "why": "Python's and needs one True or False. For arrays use & and ~, element by element."
+   }
+  }
+ ]
+}

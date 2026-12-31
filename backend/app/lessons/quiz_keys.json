@@ -8141,6 +8141,94 @@
         "answer": 3,
         "why": "There are 2 x 3 = 6 defaulter-payer pairs. 0.9 beats all 3 payers and 0.6 beats 0.2 and 0.1, so 5 pairs are ranked the right way: 5 / 6 = 0.83, the same as roc_auc_score."
       }
+    ],
+    "dl-q1": [
+      {
+        "answer": 1,
+        "why": "X @ w multiplies and adds along the 64 pixels, so one number per picture: (32,). X.T swaps rows and columns: (64, 32). The middle sizes must match: (32, 64) @ (64,)."
+      },
+      {
+        "answer": 3,
+        "why": "a @ b = 3 x 4 + 4 x 3 = 24. Both lengths are 5 (np.linalg.norm), so the cosine is 24 / (5 x 5) = 0.96: almost the same direction. 0.48 forgets one length."
+      },
+      {
+        "answer": 0,
+        "why": "(26.01 - 25) / 0.1 = 10.1. The rule for x squared gives 2x = 10 exactly; a smaller h such as 0.00001 gets closer to 10."
+      },
+      {
+        "answer": 2,
+        "why": "Inner u = 2x + 3 = 5 with slope 2; outer u squared has slope 2u = 10. Multiply the local slopes: 10 x 2 = 20. 10 is only the outer slope."
+      },
+      {
+        "answer": 1,
+        "why": "pred = 7, err = -3. The loss's slope for err is 2 x err = -6, err's slope for pred is 1, pred's slope for w is x = 2 and for b is 1: dw = -12, db = -6. Both negative, so w and b should grow."
+      }
+    ],
+    "dl-q2": [
+      {
+        "answer": 3,
+        "why": "0.5 x 2 + (-1) x 1 + 2 x 3 = 1 - 1 + 6 = 6, plus the bias 1 gives 7. 6 forgets the bias."
+      },
+      {
+        "answer": 0,
+        "why": "The contributions w * x are 60, 12 and -5; with b = 5, z = 72. Compare contributions, not raw inputs: age has the biggest number but pulls z down by 5. 82 forgets the minus sign on age."
+      },
+      {
+        "answer": 0,
+        "why": "ReLU = np.maximum(0, z) turns negatives into 0 and keeps the rest. Sigmoid = 1 / (1 + e^(-z)) squeezes each z into 0 to 1, with exactly 0.5 at z = 0. [0, 0, 1] is the step function."
+      },
+      {
+        "answer": 2,
+        "why": "out = 3(2x + 1) - 4 = 6x + 3 - 4 = 6x - 1: still one straight line. That is why a non-linear activation such as ReLU is needed between layers."
+      },
+      {
+        "answer": 3,
+        "why": "z = 0, so pred = 0 and error = y - pred = 1. The rule w += lr * error * x gives [0.5, 0.5], and b += lr * error gives 0.5. Only a wrong answer changes the weights."
+      }
+    ],
+    "dl-q3": [
+      {
+        "answer": 1,
+        "why": "Each layer has in x out weights plus out biases: 64 x 32 + 32 = 2,080 and 32 x 10 + 10 = 330, together 2,410. 2,368 forgets the biases; 2,080 is the first layer only."
+      },
+      {
+        "answer": 0,
+        "why": "z1 = x @ W1 + b1 = [1, 1] + [0, -3] = [1, -2]. ReLU gives h = [1, 0], so out = 1 x 2 + 0 x 5 + 1 = 3. Without ReLU: 1 x 2 + (-2) x 5 + 1 = -7."
+      },
+      {
+        "answer": 2,
+        "why": "Softmax gives [0.67, 0.24, 0.09] (e^2, e^1, e^0 divided by their sum). The right class has p = 0.24, and -log(0.24) = 1.41. 0.41 is the loss for healthy, the wrong class."
+      },
+      {
+        "answer": 1,
+        "why": "For y = 0 the loss is -log(1 - p) = -log(0.1) = 2.30: a confident wrong answer costs a lot. 0.11 is -log(0.9), the loss if the review had been positive."
+      },
+      {
+        "answer": 2,
+        "why": "Wide: 64 x 256 + 256 + 256 x 10 + 10 = 19,210. Deep: three layers of 64 x 64 + 64 = 4,160 and 64 x 10 + 10 = 650, together 13,130. Depth builds features on features with fewer numbers."
+      }
+    ],
+    "dl-q4": [
+      {
+        "answer": 3,
+        "why": "err = [1 - 3, 2 - 5] = [-2, -3], so dw = 2 x mean([-2, -6]) = -8 and db = 2 x mean([-2, -3]) = -5. w -= 0.1 x (-8) gives 1.8 and b -= 0.1 x (-5) gives 0.5. Adding the gradient gives 0.2 and -0.5."
+      },
+      {
+        "answer": 0,
+        "why": "Y is one-hot [0, 0, 1], so dZ = [0.7, 0.2, 0.1 - 1] = [0.7, 0.2, -0.9]. The right class's score goes up (negative gradient), the others go down. [-0.3, 0.2, 0.1] uses class 0."
+      },
+      {
+        "answer": 1,
+        "why": "ReLU's local gradient is 1 where Z1 > 0 and 0 elsewhere, so dZ1 = dH * (Z1 > 0) = [0.5, 0, 0.3]. Forgetting the mask passes -0.2 through a unit that was switched off."
+      },
+      {
+        "answer": 2,
+        "why": "H is (100, 8) and dZ2 is (100, 3), so H.T @ dZ2 is (8, 3), the same shape as W2. dZ1 is (100, 8) and summing over the rows gives (8,), the same shape as b1. A gradient always has its weight's shape."
+      },
+      {
+        "answer": 3,
+        "why": "The norm is 10, more than 5, so g * 5 / 10 = [3, 4]: same direction, length 5. np.clip cuts each number to 5 and gives [5, 5], which changes the direction."
+      }
     ]
   }
 }

@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-1-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Chain rule: slope of f(g(x)) = slope of f at g(x) x slope of g at x.",
+   "Write each link with its local slope, then multiply them all.",
+   "(a x + b) squared: slope 2(a x + b) x a.",
+   "Squared error of w * x + b: dw = 2 * err * x, db = 2 * err; for many rows, take the mean.",
+   "A tiny step (f(x + h) - f(x)) / h checks the answer."
+  ],
+  "syntax": [
+   {
+    "code": "t = 4\ninner = 5 * t - 2           # 18\nprint(2 * inner * 5)        # slope of (5t - 2) squared: 180\n",
+    "note": "Outer slope 2 x inner value, times the inner slope 5."
+   },
+   {
+    "code": "slopes = [3.0, 0.5, 4.0]\ntotal = 1.0\nfor s in slopes:\n    total = total * s\nprint(total)               # 6.0\n",
+    "note": "A chain of three links: multiply the local slopes."
+   },
+   {
+    "code": "f = lambda t: (5 * t - 2) ** 2\nprint(round((f(4 + 0.00001) - f(4)) / 0.00001, 2))   # about 180\n",
+    "note": "The tiny-step check for the first example."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab; Chapter 5.2)\n# t = torch.tensor(4.0, requires_grad=True)\n# ((5 * t - 2) ** 2).backward(); print(t.grad)   # tensor(180.)\n",
+    "note": "Autograd uses the chain rule for you. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Taking only the outer slope (2u) and forgetting to multiply by the inner slope.",
+    "fix": "Write every link; multiply all local slopes; check with a tiny step."
+   },
+   {
+    "mistake": "Working out the outer slope at x instead of at the inner value u.",
+    "fix": "The outer slope is taken where the outer function is: at u = g(x)."
+   },
+   {
+    "mistake": "For many rows, adding the per-row slopes when the cost is a mean.",
+    "fix": "If the cost is the mean of the losses, its slope is the mean of the per-row slopes."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Milk makes 6 cups per litre and each cup sells for 12 rupees. How many rupees does one more litre bring?",
+   "options": [
+    "18",
+    "72",
+    "2",
+    "6"
+   ],
+   "answer": 1,
+   "explain": "Rates along a chain multiply: 6 cups per litre x 12 rupees per cup = 72 rupees per litre."
+  },
+  {
+   "q": "What is the slope of (4x + 1) squared at x = 1?",
+   "options": [
+    "10",
+    "40",
+    "20",
+    "25"
+   ],
+   "answer": 1,
+   "explain": "u = 5; outer slope 2u = 10; inner slope 4; 10 x 4 = 40."
+  },
+  {
+   "q": "A chain has local slopes 2, 0.5 and 3. What is the slope of the whole chain?",
+   "options": [
+    "5.5",
+    "1",
+    "3",
+    "6"
+   ],
+   "answer": 2,
+   "explain": "Multiply the local slopes: 2 x 0.5 x 3 = 3."
+  },
+  {
+   "q": "pred = w * x + b, err = pred - y, loss = err squared. With x = 2 and err = 3, what is the slope of the loss for w?",
+   "options": [
+    "12",
+    "6",
+    "3",
+    "18"
+   ],
+   "answer": 0,
+   "explain": "dloss/derr = 2 * err = 6; derr/dw = x = 2; 6 x 2 = 12."
+  },
+  {
+   "q": "Your hand slope is 14 but a tiny step gives 42. What is the most likely mistake?",
+   "options": [
+    "The tiny step is too big",
+    "You forgot to multiply by the inner slope (3)",
+    "The function has no slope",
+    "You should add the slopes"
+   ],
+   "answer": 1,
+   "explain": "42 = 14 x 3: the outer slope 14 was right, but the inner slope 3 was left out."
+  }
+ ]
+}

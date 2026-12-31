@@ -1,0 +1,927 @@
+{
+ "lesson": "dl-3-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Three neurons stand side by side and all read the same two inputs of a flat; their weights become the three columns of one weight matrix W."
+  },
+  "example": "ఒక flat యొక్క area, bedrooms ను మూడు neurons ఒకేసారి చదువుతాయి: ఒకటి size చూస్తుంది, ఒకటి rooms, ఒకటి రెండూ. ఆ మూడు కలిస్తే ఒక layer, ఒకే x @ W + b తో మూడు outputs.",
+  "name": "Layer",
+  "definition": "Many neurons that read the same inputs: a weight matrix W of shape (inputs, neurons) and a bias per neuron, out = X @ W + b.",
+  "usedIn": "Every neural network: reading handwritten PIN codes on postal forms, UPI fraud checks, crop photo apps and Telugu voice assistants are all layers in a row."
+ },
+ "questions": [
+  {
+   "id": "dl-3-1-q1",
+   "display": "3.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count a layer's weights",
+   "prompt": "The input is one line: n_in n_out, the number of inputs and the number of neurons of one dense layer.\nPrint three lines: weights <w> (the numbers in W), biases <b> (the numbers in b) and total <t>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "64 10\n",
+     "out": "weights 640\nbiases 10\ntotal 650"
+    },
+    {
+     "in": "2 3\n",
+     "out": "weights 6\nbiases 3\ntotal 9"
+    },
+    {
+     "in": "64 32\n",
+     "out": "weights 2048\nbiases 32\ntotal 2080"
+    },
+    {
+     "in": "12 1\n",
+     "out": "weights 12\nbiases 1\ntotal 13"
+    },
+    {
+     "in": "100 50\n",
+     "out": "weights 5000\nbiases 50\ntotal 5050"
+    },
+    {
+     "in": "7 5\n",
+     "out": "weights 35\nbiases 5\ntotal 40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "64 inputs x 10 neurons = 640 weights, plus one bias per neuron (10): total 650."
+    },
+    {
+     "test": 1,
+     "why": "2 inputs x 3 neurons = 6 weights, plus one bias per neuron (3): total 9."
+    },
+    {
+     "test": 2,
+     "why": "64 inputs x 32 neurons = 2048 weights, plus one bias per neuron (32): total 2080."
+    }
+   ],
+   "hints": {
+    "idea": "W has one weight for every input and neuron pair; b has one bias per neuron.",
+    "approach": "Make W = np.zeros((n_in, n_out)) and b = np.zeros(n_out); .size counts their numbers.",
+    "outline": "Read n_in, n_out; W and b of zeros; print W.size, b.size and their sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two numbers with map(int, input().split()).",
+     "W = np.zeros((n_in, n_out)) has the layer's shape; b = np.zeros(n_out).",
+     "W.size is n_in x n_out; b.size is n_out.",
+     "Print the three lines."
+    ],
+    "why": "Counting numbers tells you how big a model is and how much data it may need. The rule in x out + out holds for every dense layer. Time O(1) with the formula."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nW = np.zeros((n_in, n_out))\nb = np.zeros(n_out)\nprint(\"weights\", W.size)\nprint(\"biases\", b.size)\nprint(\"total\", W.size + b.size)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\n# one weight per (input, neuron) pair and one bias per neuron\nprint(\"weights\", 0)\nprint(\"biases\", 0)\nprint(\"total\", 0)\n"
+   },
+   "mistake": {
+    "text": "Forgetting the biases, so the total is only n_in x n_out.",
+    "why": "Each neuron also learns one bias: add n_out."
+   }
+  },
+  {
+   "id": "dl-3-1-q2",
+   "display": "3.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One example through a layer",
+   "prompt": "The first line is n_in n_out. The second line is one example x (n_in numbers). Then n_in lines give W (each line n_out numbers: row i is input i's weights to every neuron), and the last line is b (n_out numbers).\nPrint the layer's output x @ W + b on one line, each number with exactly 2 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 3\n1.2 2\n10 -2 3\n5 4 -1\n1 0 2\n",
+     "out": "23.00 5.60 3.60"
+    },
+    {
+     "in": "2 4\n-3 -2\n-2 -3 1 -2\n2 3 -2 -2\n2 -3 2 -3\n",
+     "out": "4.00 0.00 3.00 7.00"
+    },
+    {
+     "in": "2 2\n1 1\n1 -3\n-3 -3\n3 0\n",
+     "out": "1.00 -6.00"
+    },
+    {
+     "in": "3 2\n-1.5 -1 -1.5\n-2 0\n1 2\n1 -3\n-3 3\n",
+     "out": "-2.50 5.50"
+    },
+    {
+     "in": "2 3\n-1.5 3\n0 -3 -3\n2 1 3\n0 2 3\n",
+     "out": "6.00 9.50 16.50"
+    },
+    {
+     "in": "2 2\n3 -0.5\n2 3\n-2 0\n-3 -1\n",
+     "out": "4.00 8.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "x @ W adds up each input times its weight for every neuron (column of W), then b is added: 23.00 5.60 3.60."
+    },
+    {
+     "test": 1,
+     "why": "x @ W adds up each input times its weight for every neuron (column of W), then b is added: 4.00 0.00 3.00 7.00."
+    },
+    {
+     "test": 2,
+     "why": "x @ W adds up each input times its weight for every neuron (column of W), then b is added: 1.00 -6.00."
+    }
+   ],
+   "hints": {
+    "idea": "Neuron j's output is x @ W[:, j] + b[j]; x @ W does all neurons at once.",
+    "approach": "Read x as a vector and W with n_in calls of input(); then x @ W + b.",
+    "outline": "Read the shapes, x, W and b; out = x @ W + b; print with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n_in and n_out.",
+     "Read x as a numpy array.",
+     "Read n_in lines into W, then b.",
+     "out = x @ W + b and print it with 2 decimals."
+    ],
+    "why": "One matrix product works out every neuron of the layer for this example. Time O(n_in x n_out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\n\nout = x @ W + b\nprint(\" \".join(f\"{v:.2f}\" for v in out))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_out = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\n\n# work out the layer's outputs for x\nout = b\nprint(\" \".join(f\"{v:.2f}\" for v in out))\n"
+   },
+   "mistake": {
+    "text": "Writing W @ x.",
+    "why": "W is (n_in, n_out) and x is (n_in,): the product is x @ W. W @ x only works when n_in equals n_out, and then gives the wrong numbers."
+   }
+  },
+  {
+   "id": "dl-3-1-q3",
+   "display": "3.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A batch through a layer",
+   "prompt": "The first line is n n_in n_out. Then n lines give X (one example per line, n_in numbers), n_in lines give W (n_out numbers each) and the last line is b.\nWork out X @ W + b for the whole batch and print one line per example, each number with exactly 2 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "4 2 3\n1.2 2\n0.6 1\n1.8 3\n1.5 3\n10 -2 3\n5 4 -1\n1 0 2\n",
+     "out": "23.00 5.60 3.60\n12.00 2.80 2.80\n34.00 8.40 4.40\n31.00 9.00 3.50"
+    },
+    {
+     "in": "3 3 3\n1.5 2 -1\n2 3 -2\n1 -0.5 -1.5\n3 1 -1\n2 -3 2\n0 -1 -1\n2 3 -2\n",
+     "out": "10.50 -0.50 1.50\n14.00 -2.00 4.00\n4.00 7.00 -2.50"
+    },
+    {
+     "in": "2 3 2\n3.5 0 1\n-0.5 2.5 -1.5\n-2 2\n3 -2\n0 -3\n0 1\n",
+     "out": "-7.00 5.00\n8.50 -0.50"
+    },
+    {
+     "in": "4 3 3\n1 1.5 -3\n3 2 3\n-1 3 -0.5\n-2.5 -1 -2.5\n1 3 1\n-3 1 -2\n3 -2 3\n3 -1 2\n",
+     "out": "-9.50 9.50 -9.00\n9.00 4.00 10.00\n-8.50 0.00 -6.50\n-4.00 -4.50 -6.00"
+    },
+    {
+     "in": "2 3 4\n2 2 0.5\n-2 0.5 3\n-2 -1 -3 1\n3 -1 2 -2\n-1 2 0 1\n3 -2 -3 3\n",
+     "out": "4.50 -5.00 -5.00 1.50\n5.50 5.50 4.00 3.00"
+    },
+    {
+     "in": "4 2 4\n0.5 -1.5\n-0.5 2.5\n1.5 3.5\n3.5 0\n-1 -1 1 -2\n0 3 2 -1\n-2 0 -3 3\n",
+     "out": "-2.50 -5.00 -5.50 3.50\n-1.50 8.00 1.50 1.50\n-3.50 9.00 5.50 -3.50\n-5.50 -3.50 0.50 -4.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row of X goes through the same W and b: 23.00 5.60 3.60; 12.00 2.80 2.80; 34.00 8.40 4.40; 31.00 9.00 3.50."
+    },
+    {
+     "test": 1,
+     "why": "Each row of X goes through the same W and b: 10.50 -0.50 1.50; 14.00 -2.00 4.00; 4.00 7.00 -2.50."
+    },
+    {
+     "test": 2,
+     "why": "Each row of X goes through the same W and b: -7.00 5.00; 8.50 -0.50."
+    }
+   ],
+   "hints": {
+    "idea": "A batch is many rows; X @ W + b works on all of them at once and adds b to every row.",
+    "approach": "X is (n, n_in), W is (n_in, n_out), so out is (n, n_out).",
+    "outline": "Read X, W, b; out = X @ W + b; loop over the rows and print each with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, n_in and n_out.",
+     "Read n lines into X and n_in lines into W.",
+     "Read b.",
+     "out = X @ W + b; print each row."
+    ],
+    "why": "Batches make deep learning fast: one matrix product does every example and every neuron. Time O(n x n_in x n_out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, n_in, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\n\nout = X @ W + b\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, n_in, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\n\n# the whole batch through the layer, one line per row\nout = X[:, :n_out]\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Adding b only to the first row.",
+    "why": "Numpy broadcasting adds the (n_out,) vector b to every row of X @ W; just write X @ W + b."
+   }
+  },
+  {
+   "id": "dl-3-1-q4",
+   "display": "3.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Will the shapes fit?",
+   "prompt": "The input has two lines: X r c (the shape of X) and W i o (the shape of W).\nIf X @ W can be worked out, print output <r> <o> (the shape of X @ W). If not, print exactly: error: X has <c> columns but W has <i> rows",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "X 5 64\nW 64 16\n",
+     "out": "output 5 16"
+    },
+    {
+     "in": "X 3 2\nW 3 2\n",
+     "out": "error: X has 2 columns but W has 3 rows"
+    },
+    {
+     "in": "X 32 64\nW 64 10\n",
+     "out": "output 32 10"
+    },
+    {
+     "in": "X 4 8\nW 4 8\n",
+     "out": "error: X has 8 columns but W has 4 rows"
+    },
+    {
+     "in": "X 10 3\nW 3 1\n",
+     "out": "output 10 1"
+    },
+    {
+     "in": "X 1 12\nW 12 6\n",
+     "out": "output 1 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "X 5 64 and W 64 16: the inner sizes match, so the rows of X and the columns of W stay."
+    },
+    {
+     "test": 1,
+     "why": "X 3 2 and W 3 2: the inner sizes differ, so X @ W cannot be worked out."
+    },
+    {
+     "test": 2,
+     "why": "X 32 64 and W 64 10: the inner sizes match, so the rows of X and the columns of W stay."
+    }
+   ],
+   "hints": {
+    "idea": "X @ W needs X's columns to equal W's rows: (r, c) @ (i, o) needs c == i.",
+    "approach": "Read each line with split() and skip the first word (X or W).",
+    "outline": "Read r, c and i, o; if c == i print the output shape, else the error line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the first line and take r and c.",
+     "Read the second line and take i and o.",
+     "Compare c with i.",
+     "Print output r o, or the error line."
+    ],
+    "why": "Checking shapes before multiplying is the first thing to do when a network breaks: most errors are a shape that does not fit. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nr, c = map(int, input().split()[1:])\ni, o = map(int, input().split()[1:])\nif c == i:\n    print(\"output\", r, o)\nelse:\n    print(f\"error: X has {c} columns but W has {i} rows\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nr, c = map(int, input().split()[1:])\ni, o = map(int, input().split()[1:])\n# check that the inner sizes match\nprint(\"output\", r, c)\n"
+   },
+   "mistake": {
+    "text": "Comparing the rows of X with the rows of W.",
+    "why": "The inner sizes must match: the columns of X (c) and the rows of W (i)."
+   }
+  },
+  {
+   "id": "dl-3-1-q5",
+   "display": "3.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A layer with ReLU",
+   "prompt": "The first line is n n_in n_out. Then n lines give X, n_in lines give W and the last line is b.\nWork out the layer with a ReLU activation (2.3): out = max(0, X @ W + b). Print one line per example, each number with exactly 2 decimals. Last print zeros <z> of <m>: how many outputs are 0 out of all the outputs.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 3 4\n-1.5 -0.5 2\n-3 -3 1\n0 2.5 -2\n-3 0 -2 -1\n3 0 3 -3\n-3 -1 0 -1\n3 -1 -1 -2\n",
+     "out": "0.00 0.00 0.50 0.00\n0.00 0.00 0.00 9.00\n16.50 1.00 6.50 0.00\nzeros 7 of 12"
+    },
+    {
+     "in": "4 3 3\n3 -2 3\n3.5 -3 2.5\n-1 0 2\n3.5 3.5 2.5\n-2 3 0\n-3 3 1\n-2 2 -2\n-3 3 0\n",
+     "out": "0.00 12.00 0.00\n0.00 9.50 0.00\n0.00 4.00 0.00\n0.00 29.00 0.00\nzeros 8 of 12"
+    },
+    {
+     "in": "4 3 3\n-3 -2.5 2\n0.5 -2.5 3.5\n0.5 3 -1.5\n0 0.5 3\n2 -3 2\n3 2 2\n-1 -2 -2\n-3 0 3\n",
+     "out": "0.00 0.00 0.00\n0.00 0.00 0.00\n8.50 7.50 13.00\n0.00 0.00 0.00\nzeros 9 of 12"
+    },
+    {
+     "in": "3 2 4\n0 -1\n-2 -3\n3 2\n3 0 -2 3\n2 3 2 1\n-1 0 -2 1\n",
+     "out": "0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00\n12.00 6.00 0.00 12.00\nzeros 9 of 12"
+    },
+    {
+     "in": "3 2 3\n-2.5 1.5\n2 -2\n0.5 -0.5\n0 3 -1\n3 -1 1\n0 3 2\n",
+     "out": "4.50 0.00 6.00\n0.00 11.00 0.00\n0.00 5.00 1.00\nzeros 4 of 9"
+    },
+    {
+     "in": "3 3 2\n-2 -1 -1.5\n3.5 3.5 2\n0.5 1.5 3\n3 0\n0 -1\n-2 2\n0 0\n",
+     "out": "0.00 0.00\n6.50 0.50\n0.00 4.50\nzeros 3 of 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "ReLU turns every negative output into 0: 0.00 0.00 0.50 0.00; 0.00 0.00 0.00 9.00; 16.50 1.00 6.50 0.00. zeros 7 of 12."
+    },
+    {
+     "test": 1,
+     "why": "ReLU turns every negative output into 0: 0.00 12.00 0.00; 0.00 9.50 0.00; 0.00 4.00 0.00; 0.00 29.00 0.00. zeros 8 of 12."
+    },
+    {
+     "test": 2,
+     "why": "ReLU turns every negative output into 0: 0.00 0.00 0.00; 0.00 0.00 0.00; 8.50 7.50 13.00; 0.00 0.00 0.00. zeros 9 of 12."
+    }
+   ],
+   "hints": {
+    "idea": "ReLU keeps positive numbers and turns negative ones into 0: np.maximum(0, z).",
+    "approach": "Apply np.maximum(0, X @ W + b) to the whole table; (out == 0).sum() counts the zeros.",
+    "outline": "Read X, W, b; out = np.maximum(0, X @ W + b); print the rows; print zeros and out.size."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, n_in, n_out, X, W and b.",
+     "z = X @ W + b, then out = np.maximum(0, z).",
+     "Print each row with 2 decimals.",
+     "Count the zeros with (out == 0).sum() and print them with out.size."
+    ],
+    "why": "A layer is usually a dense part and an activation. Counting zeros shows how many neurons are switched off for these examples. Time O(n x n_in x n_out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, n_in, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\n\nout = np.maximum(0, X @ W + b)\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\nprint(f\"zeros {int((out == 0).sum())} of {out.size}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, n_in, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\n\nout = X @ W + b\n# apply ReLU, then count the outputs that are 0\nfor row in out:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\nprint(f\"zeros 0 of {out.size}\")\n"
+   },
+   "mistake": {
+    "text": "Using max(0, z) (the Python built-in) on an array.",
+    "why": "Python's max compares the whole array and fails; np.maximum works number by number."
+   }
+  },
+  {
+   "id": "dl-3-1-q6",
+   "display": "3.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Weights layer by layer",
+   "prompt": "The input is one line of layer sizes, like 64 32 10: the input size, then each layer's number of neurons.\nFor each layer j (from 1) print: layer <j>: <in> inputs, <out> neurons, <count> weights, where count = in x out + out. Last print total <t>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "64 32 10\n",
+     "out": "layer 1: 64 inputs, 32 neurons, 2080 weights\nlayer 2: 32 inputs, 10 neurons, 330 weights\ntotal 2410"
+    },
+    {
+     "in": "2 3 2\n",
+     "out": "layer 1: 2 inputs, 3 neurons, 9 weights\nlayer 2: 3 inputs, 2 neurons, 8 weights\ntotal 17"
+    },
+    {
+     "in": "64 128 64 10\n",
+     "out": "layer 1: 64 inputs, 128 neurons, 8320 weights\nlayer 2: 128 inputs, 64 neurons, 8256 weights\nlayer 3: 64 inputs, 10 neurons, 650 weights\ntotal 17226"
+    },
+    {
+     "in": "4 8 8 8 2\n",
+     "out": "layer 1: 4 inputs, 8 neurons, 40 weights\nlayer 2: 8 inputs, 8 neurons, 72 weights\nlayer 3: 8 inputs, 8 neurons, 72 weights\nlayer 4: 8 inputs, 2 neurons, 18 weights\ntotal 202"
+    },
+    {
+     "in": "10 5\n",
+     "out": "layer 1: 10 inputs, 5 neurons, 55 weights\ntotal 55"
+    },
+    {
+     "in": "64 16 16 16 10\n",
+     "out": "layer 1: 64 inputs, 16 neurons, 1040 weights\nlayer 2: 16 inputs, 16 neurons, 272 weights\nlayer 3: 16 inputs, 16 neurons, 272 weights\nlayer 4: 16 inputs, 10 neurons, 170 weights\ntotal 1754"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each layer has inputs x neurons + neurons numbers: layer 1: 64 inputs, 32 neurons, 2080 weights; layer 2: 32 inputs, 10 neurons, 330 weights; total 2410."
+    },
+    {
+     "test": 1,
+     "why": "Each layer has inputs x neurons + neurons numbers: layer 1: 2 inputs, 3 neurons, 9 weights; layer 2: 3 inputs, 2 neurons, 8 weights; total 17."
+    },
+    {
+     "test": 2,
+     "why": "Each layer has inputs x neurons + neurons numbers: layer 1: 64 inputs, 128 neurons, 8320 weights; layer 2: 128 inputs, 64 neurons, 8256 weights; layer 3: 64 inputs, 10 neurons, 650 weights; total 17226."
+    }
+   ],
+   "hints": {
+    "idea": "Layer j reads sizes[j - 1] numbers and has sizes[j] neurons.",
+    "approach": "Loop j over range(len(sizes) - 1) and take the pair sizes[j], sizes[j + 1].",
+    "outline": "For each pair: count = n_in * n_out + n_out; add it to total; print the line; then print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes into a list of ints.",
+     "Loop over neighbouring pairs.",
+     "count = n_in * n_out + n_out; total += count.",
+     "Print each layer's line, then the total."
+    ],
+    "why": "A network is layers in a row, and the output size of one layer is the input size of the next. This count is what PyTorch prints for parameters(). Time O(number of layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\ntotal = 0\nfor j in range(len(sizes) - 1):\n    n_in, n_out = sizes[j], sizes[j + 1]\n    count = n_in * n_out + n_out\n    total += count\n    print(f\"layer {j + 1}: {n_in} inputs, {n_out} neurons, {count} weights\")\nprint(\"total\", total)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\ntotal = 0\nfor j in range(len(sizes) - 1):\n    n_in, n_out = sizes[j], sizes[j + 1]\n    count = n_in * n_out\n    print(f\"layer {j + 1}: {n_in} inputs, {n_out} neurons, {count} weights\")\nprint(\"total\", total)\n"
+   },
+   "mistake": {
+    "text": "Treating the first number as a layer of neurons.",
+    "why": "The first number is the input size: 64 32 10 has two layers, 64 to 32 and 32 to 10."
+   }
+  },
+  {
+   "id": "dl-3-1-q7",
+   "display": "3.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Build W from neurons",
+   "prompt": "The first line is k n_in: k neurons, each reading n_in inputs. Then k lines, one per neuron: its n_in weights and then its bias. The last line is one example x (n_in numbers).\nBuild W (one column per neuron) and b. Print three lines: W shape <rows> <cols>, then the outputs x @ W + b (2 decimals each, separated by spaces), then biggest: neuron <j> (counting from 1).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\n10 5 1\n-2 4 0\n3 -1 2\n1.2 2\n",
+     "out": "W shape 2 3\n23.00 5.60 3.60\nbiggest: neuron 1"
+    },
+    {
+     "in": "2 2\n-1 1 -1\n-1 3 3\n-1 3.5\n",
+     "out": "W shape 2 2\n3.50 14.50\nbiggest: neuron 2"
+    },
+    {
+     "in": "4 4\n3 1 3 3 2\n-2 1 1 1 1\n3 -2 -1 -2 1\n-1 3 0 1 0\n1.5 1 -1 2\n",
+     "out": "W shape 4 4\n10.50 0.00 0.50 3.50\nbiggest: neuron 1"
+    },
+    {
+     "in": "2 4\n-2 0 1 2 3\n2 3 2 -2 0\n0 -2 -2 1.5\n",
+     "out": "W shape 4 2\n4.00 -13.00\nbiggest: neuron 1"
+    },
+    {
+     "in": "3 3\n-2 3 0 -1\n-3 0 -1 2\n3 -2 2 -2\n0 -1.5 -3\n",
+     "out": "W shape 3 3\n-5.50 5.00 -5.00\nbiggest: neuron 2"
+    },
+    {
+     "in": "4 3\n-1 3 -2 3\n-3 3 2 1\n-1 3 -2 -3\n-3 -3 3 -3\n3 1.5 -2.5\n",
+     "out": "W shape 3 4\n9.50 -8.50 3.50 -24.00\nbiggest: neuron 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each line is one neuron; its weights become one column of W and its bias one entry of b. Outputs 23.00 5.60 3.60, so the biggest is neuron 1."
+    },
+    {
+     "test": 1,
+     "why": "Each line is one neuron; its weights become one column of W and its bias one entry of b. Outputs 3.50 14.50, so the biggest is neuron 2."
+    },
+    {
+     "test": 2,
+     "why": "Each line is one neuron; its weights become one column of W and its bias one entry of b. Outputs 10.50 0.00 0.50 3.50, so the biggest is neuron 1."
+    }
+   ],
+   "hints": {
+    "idea": "Each line is one neuron. Its weights are one column of W, so W has shape (n_in, k).",
+    "approach": "Keep the weight vectors in a list and use np.column_stack; the biases go into b.",
+    "outline": "Read the k lines; ws and bs; W = np.column_stack(ws); out = x @ W + b; np.argmax(out) + 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and n_in.",
+     "For each neuron line: the first n_in numbers are weights, the last is the bias.",
+     "W = np.column_stack(ws), b = np.array(bs).",
+     "out = x @ W + b; print the shape, the outputs and argmax + 1."
+    ],
+    "why": "This is the step from 2.1 (one neuron) to 3.1 (a layer): stacking neurons as columns turns many dot products into one matrix product. Time O(k x n_in)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nk, n_in = map(int, input().split())\nws, bs = [], []\nfor _ in range(k):\n    vals = [float(v) for v in input().split()]\n    ws.append(np.array(vals[:n_in]))\n    bs.append(vals[n_in])\nx = np.array([float(v) for v in input().split()])\nW = np.column_stack(ws)\nb = np.array(bs)\nout = x @ W + b\nprint(\"W shape\", W.shape[0], W.shape[1])\nprint(\" \".join(f\"{v:.2f}\" for v in out))\nprint(\"biggest: neuron\", int(np.argmax(out)) + 1)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk, n_in = map(int, input().split())\nrows = [[float(v) for v in input().split()] for _ in range(k)]\nx = np.array([float(v) for v in input().split()])\n# each line is one neuron: its weights, then its bias. Build W (one column per neuron) and b\nW = np.zeros((n_in, k))\nb = np.zeros(k)\nout = x @ W + b\nprint(\"W shape\", W.shape[0], W.shape[1])\nprint(\" \".join(f\"{v:.2f}\" for v in out))\nprint(\"biggest: neuron\", 1)\n"
+   },
+   "mistake": {
+    "text": "np.array(ws), which puts one neuron per row, shape (k, n_in).",
+    "why": "That is W.T. Use np.column_stack(ws) (or np.array(ws).T) so x @ W works."
+   }
+  },
+  {
+   "id": "dl-3-1-q8",
+   "display": "3.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Each row's strongest neuron",
+   "prompt": "The first line is n n_in n_out. Then n lines give X, n_in lines give W, one line gives b, and the last line gives the n_out neurons' names.\nWork out X @ W + b. For each example print the name of the neuron with the biggest output and that output with exactly 2 decimals. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5 3 4\n-3 0 -2.5\n-2 -2 -0.5\n-1.5 -1 2\n-2.5 -2 1\n3.5 0 2.5\n-1 2 -3 2\n1 -2 -2 1\n-3 -2 2 2\n1 2 2 -3\nline loop dot edge\n",
+     "out": "line 11.50\ndot 11.00\ndot 12.50\ndot 15.50\nedge 9.00"
+    },
+    {
+     "in": "4 3 2\n-1 -1 -1\n2 -1 0.5\n2.5 0 1\n-2.5 1.5 3\n3 0\n0 -3\n1 1\n2 1\ncorner dot\n",
+     "out": "dot 3.00\ncorner 8.50\ncorner 10.50\ndot -0.50"
+    },
+    {
+     "in": "5 2 2\n-2 -3\n3.5 0.5\n0.5 0\n0.5 0\n-2 2\n-1 -1\n-3 -1\n-1 2\ncorner edge\n",
+     "out": "corner 10.00\nedge -2.00\nedge 1.50\nedge 1.50\nedge 2.00"
+    },
+    {
+     "in": "2 3 3\n-3 1.5 -3\n0 0 3.5\n-1 -1 -2\n1 -1 -1\n-1 -2 -3\n-2 -1 1\nedge corner loop\n",
+     "out": "loop 14.50\nedge -5.50"
+    },
+    {
+     "in": "5 2 3\n1 -0.5\n-3 0\n-2.5 1.5\n-0.5 1.5\n-2.5 -1.5\n3 3 -1\n-1 -3 3\n3 -1 3\ncurve edge loop\n",
+     "out": "curve 6.50\nloop 6.00\nloop 10.00\nloop 8.00\nloop 1.00"
+    },
+    {
+     "in": "4 2 3\n1.5 -0.5\n-2 -1.5\n-2 -2\n3 -2\n-1 -3 3\n-1 2 -1\n0 0 -1\ncurve line loop\n",
+     "out": "loop 4.00\ncurve 3.50\ncurve 4.00\nloop 10.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "For each row, the neuron with the biggest output: line 11.50; dot 11.00; dot 12.50; dot 15.50; edge 9.00."
+    },
+    {
+     "test": 1,
+     "why": "For each row, the neuron with the biggest output: dot 3.00; corner 8.50; corner 10.50; dot -0.50."
+    },
+    {
+     "test": 2,
+     "why": "For each row, the neuron with the biggest output: corner 10.00; edge -2.00; edge 1.50; edge 1.50; edge 2.00."
+    }
+   ],
+   "hints": {
+    "idea": "Row i of the output table is example i; its biggest entry is the strongest neuron.",
+    "approach": "np.argmax(row) gives the position of the biggest number in a row.",
+    "outline": "out = X @ W + b; for each row: j = np.argmax(row); print names[j] and row[j]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, n_in, n_out, X, W, b and the names.",
+     "out = X @ W + b.",
+     "For each row j = int(np.argmax(row)).",
+     "Print names[j] and row[j] with 2 decimals."
+    ],
+    "why": "A classifier's last layer has one neuron per class, and the biggest output is its answer. Time O(n x n_in x n_out)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, n_in, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\nnames = input().split()\nout = X @ W + b\nfor row in out:\n    j = int(np.argmax(row))\n    print(names[j], f\"{row[j]:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, n_in, n_out = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nW = np.array([[float(v) for v in input().split()] for _ in range(n_in)])\nb = np.array([float(v) for v in input().split()])\nnames = input().split()\nout = X @ W + b\n# for each row, the neuron with the biggest output\nfor row in out:\n    print(names[0], f\"{row[0]:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking np.argmax(out) over the whole table.",
+    "why": "That gives one position in the flattened table. Use the argmax of each row."
+   }
+  },
+  {
+   "id": "dl-3-1-q9",
+   "display": "3.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A random layer on digits",
+   "prompt": "digits.csv has the columns p0 to p63 (pixels 0 to 16 of an 8 x 8 handwritten digit) and digit. The input is one line: h, the number of hidden neurons.\nScale the pixels: X = pixels / 16. Make the layer's weights with a seeded generator, exactly so: rng = np.random.default_rng(0); W = rng.normal(0, 0.1, size=(64, h)); b = np.zeros(h). Work out A = max(0, X @ W + b) (ReLU).\nPrint shape <rows> <h>, then for each neuron j (from 1): neuron <j> mean <m> active <a>, with m the mean of column j of A (exactly 3 decimals) and a the number of rows where it is above 0.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,11,16,14,0,0,0,16,10,0,0,12,12,2,0,14,11,0,0,12,14,0,0,0,16,15,12,12,11,0,0,0,0,0,0,11,14,5,5,0,6,0,0,11,13,0,0,0,0,0,14,13,0,5,0,0,14,11,13,0,0,0,9\n0,0,12,10,13,15,0,0,0,14,13,0,0,14,13,0,0,0,0,0,0,12,10,0,0,3,0,14,15,12,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,11,16,0,0,10,15,0,2,16,11,0,2,0,16,16,16,16,0,2,3\n0,15,15,10,9,13,15,0,0,0,1,0,0,11,11,3,0,0,0,0,12,16,0,0,0,0,0,0,14,14,0,0,0,0,0,15,11,0,0,0,0,0,0,12,16,0,4,0,0,0,13,10,0,0,0,2,0,0,13,13,0,0,0,0,7\n0,0,16,13,12,16,0,0,5,16,11,0,0,0,0,0,0,10,14,4,0,0,0,0,0,13,11,14,15,11,0,0,0,10,13,2,0,12,15,0,0,14,11,0,0,12,16,2,0,14,12,0,1,13,10,0,0,0,15,14,15,9,2,0,6\n0,0,0,11,16,0,0,0,0,4,10,16,11,0,5,0,0,16,0,16,16,0,0,0,0,0,0,13,16,0,0,4,0,0,0,12,10,3,0,0,0,0,0,15,13,0,0,0,0,0,0,10,8,0,0,0,0,16,10,12,12,10,16,0,1\n0,0,0,0,13,8,0,0,0,0,0,13,11,15,0,0,0,0,13,0,16,14,0,0,0,13,0,0,14,11,0,0,0,15,14,14,16,14,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,9,0,0,0,0,0,5,14,15,4,0,4\n0,16,13,16,12,8,10,0,2,0,0,0,0,11,13,0,0,2,0,0,15,11,0,0,0,0,0,0,12,11,0,0,0,0,0,10,9,0,0,1,0,0,0,16,10,0,0,0,0,0,14,16,0,0,0,0,0,0,11,10,0,0,0,0,7\n0,1,0,0,10,11,0,0,0,0,0,13,12,14,0,0,0,0,12,0,16,13,0,0,0,15,0,0,14,11,0,0,0,14,13,14,15,16,14,0,0,0,0,0,11,16,0,0,0,0,0,0,14,9,0,0,0,2,1,6,12,15,6,0,4\n0,0,0,10,16,0,0,0,0,4,10,14,13,0,4,0,0,16,0,16,16,1,0,0,0,0,0,15,16,0,0,0,0,0,0,11,9,1,0,0,0,0,0,16,15,0,0,0,0,0,0,12,12,0,0,0,0,14,12,14,10,10,15,0,1\n0,0,14,13,13,16,0,0,3,16,9,0,0,0,0,0,0,11,14,3,0,0,0,0,0,16,12,14,16,9,0,0,0,9,14,0,0,11,13,0,0,15,12,0,0,13,16,3,0,15,16,0,3,11,8,0,0,0,16,15,16,9,0,0,6\n0,0,13,13,12,16,0,0,0,12,13,0,0,12,12,0,0,0,0,0,0,10,10,0,0,6,0,12,15,14,0,0,0,0,0,0,0,13,16,0,0,0,0,0,0,11,16,0,0,10,13,0,1,14,11,0,0,0,16,16,15,16,0,2,3\n0,0,8,16,10,14,0,0,0,14,16,0,0,16,12,0,0,10,15,0,0,14,15,0,1,0,13,13,12,16,16,0,0,0,0,0,0,8,16,0,0,0,0,4,0,14,12,0,4,0,0,0,11,13,0,0,0,0,16,15,14,0,0,0,9\n0,16,9,16,14,8,9,0,4,0,0,0,0,12,13,0,0,2,0,1,16,11,0,0,0,0,0,0,11,12,0,0,0,0,0,11,12,0,0,1,0,0,0,15,12,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n"
+   },
+   "tests": [
+    {
+     "in": "3\n",
+     "out": "shape 13 3\nneuron 1 mean 0.000 active 0\nneuron 2 mean 0.031 active 2\nneuron 3 mean 0.301 active 10",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,11,16,14,0,0,0,16,10,0,0,12,12,2,0,14,11,0,0,12,14,0,0,0,16,15,12,12,11,0,0,0,0,0,0,11,14,5,5,0,6,0,0,11,13,0,0,0,0,0,14,13,0,5,0,0,14,11,13,0,0,0,9\n0,0,12,10,13,15,0,0,0,14,13,0,0,14,13,0,0,0,0,0,0,12,10,0,0,3,0,14,15,12,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,11,16,0,0,10,15,0,2,16,11,0,2,0,16,16,16,16,0,2,3\n0,15,15,10,9,13,15,0,0,0,1,0,0,11,11,3,0,0,0,0,12,16,0,0,0,0,0,0,14,14,0,0,0,0,0,15,11,0,0,0,0,0,0,12,16,0,4,0,0,0,13,10,0,0,0,2,0,0,13,13,0,0,0,0,7\n0,0,16,13,12,16,0,0,5,16,11,0,0,0,0,0,0,10,14,4,0,0,0,0,0,13,11,14,15,11,0,0,0,10,13,2,0,12,15,0,0,14,11,0,0,12,16,2,0,14,12,0,1,13,10,0,0,0,15,14,15,9,2,0,6\n0,0,0,11,16,0,0,0,0,4,10,16,11,0,5,0,0,16,0,16,16,0,0,0,0,0,0,13,16,0,0,4,0,0,0,12,10,3,0,0,0,0,0,15,13,0,0,0,0,0,0,10,8,0,0,0,0,16,10,12,12,10,16,0,1\n0,0,0,0,13,8,0,0,0,0,0,13,11,15,0,0,0,0,13,0,16,14,0,0,0,13,0,0,14,11,0,0,0,15,14,14,16,14,15,0,0,0,0,0,11,16,0,0,0,0,0,0,12,9,0,0,0,0,0,5,14,15,4,0,4\n0,16,13,16,12,8,10,0,2,0,0,0,0,11,13,0,0,2,0,0,15,11,0,0,0,0,0,0,12,11,0,0,0,0,0,10,9,0,0,1,0,0,0,16,10,0,0,0,0,0,14,16,0,0,0,0,0,0,11,10,0,0,0,0,7\n0,1,0,0,10,11,0,0,0,0,0,13,12,14,0,0,0,0,12,0,16,13,0,0,0,15,0,0,14,11,0,0,0,14,13,14,15,16,14,0,0,0,0,0,11,16,0,0,0,0,0,0,14,9,0,0,0,2,1,6,12,15,6,0,4\n0,0,0,10,16,0,0,0,0,4,10,14,13,0,4,0,0,16,0,16,16,1,0,0,0,0,0,15,16,0,0,0,0,0,0,11,9,1,0,0,0,0,0,16,15,0,0,0,0,0,0,12,12,0,0,0,0,14,12,14,10,10,15,0,1\n0,0,14,13,13,16,0,0,3,16,9,0,0,0,0,0,0,11,14,3,0,0,0,0,0,16,12,14,16,9,0,0,0,9,14,0,0,11,13,0,0,15,12,0,0,13,16,3,0,15,16,0,3,11,8,0,0,0,16,15,16,9,0,0,6\n0,0,13,13,12,16,0,0,0,12,13,0,0,12,12,0,0,0,0,0,0,10,10,0,0,6,0,12,15,14,0,0,0,0,0,0,0,13,16,0,0,0,0,0,0,11,16,0,0,10,13,0,1,14,11,0,0,0,16,16,15,16,0,2,3\n0,0,8,16,10,14,0,0,0,14,16,0,0,16,12,0,0,10,15,0,0,14,15,0,1,0,13,13,12,16,16,0,0,0,0,0,0,8,16,0,0,0,0,4,0,14,12,0,4,0,0,0,11,13,0,0,0,0,16,15,14,0,0,0,9\n0,16,9,16,14,8,9,0,4,0,0,0,0,12,13,0,0,2,0,1,16,11,0,0,0,0,0,0,11,12,0,0,0,0,0,11,12,0,0,1,0,0,0,15,12,0,0,0,0,0,15,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n"
+     }
+    },
+    {
+     "in": "4\n",
+     "out": "shape 8 4\nneuron 1 mean 0.055 active 2\nneuron 2 mean 0.249 active 7\nneuron 3 mean 0.000 active 0\nneuron 4 mean 0.463 active 8",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,10,16,13,12,14,14,0,0,11,11,5,0,0,0,0,0,10,12,0,0,0,0,0,0,12,12,14,11,15,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,11,15,0,0,13,14,0,3,14,8,0,0,2,12,8,15,11,0,1,5\n0,0,9,16,10,14,0,0,0,12,12,0,0,16,14,0,0,12,15,0,0,14,15,0,5,0,11,14,10,14,15,0,0,0,0,0,0,9,14,0,0,0,0,4,2,11,12,0,3,0,0,0,10,10,0,0,0,0,16,15,13,0,0,0,9\n0,0,11,16,10,13,0,0,0,14,12,0,0,12,13,0,0,0,0,0,0,12,16,0,0,0,0,10,14,14,0,0,0,0,0,0,0,14,12,0,0,0,0,0,0,13,12,0,0,12,12,0,0,16,16,0,0,2,12,10,13,11,0,0,3\n0,3,10,16,12,11,0,0,2,11,13,0,0,9,12,0,0,11,0,0,0,0,10,3,0,10,0,0,0,0,12,0,0,11,0,0,0,0,11,0,0,12,0,0,0,0,16,0,0,9,16,0,0,8,16,0,0,0,16,8,8,14,0,0,0\n3,0,2,0,16,13,0,0,0,3,0,14,16,9,0,2,0,0,12,0,16,13,0,0,0,10,3,0,15,14,0,0,0,12,15,9,12,10,14,0,1,3,0,0,11,14,0,0,0,0,0,0,11,9,0,0,0,0,0,0,16,10,0,0,4\n0,0,0,11,15,2,0,0,0,4,10,16,13,0,2,0,0,16,0,16,15,0,0,0,0,0,0,15,16,0,0,3,0,0,0,12,12,0,0,0,0,0,0,15,16,1,0,0,0,0,0,11,11,0,0,0,0,16,10,13,9,10,15,0,1\n0,0,12,8,10,15,0,0,0,16,12,0,0,0,0,0,0,14,12,0,0,0,0,0,0,14,12,14,16,10,0,0,0,8,16,0,0,10,12,0,0,16,11,0,0,15,16,1,0,13,10,0,0,13,14,0,0,0,12,15,12,16,0,0,6\n0,0,0,10,16,2,0,0,0,4,12,16,12,0,4,0,0,15,0,16,16,0,0,0,0,0,0,15,15,0,0,0,0,0,0,12,11,1,0,0,0,0,0,15,16,0,0,0,0,0,0,14,12,0,0,0,0,16,9,14,11,10,15,0,1\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "shape 14 2\nneuron 1 mean 0.016 active 2\nneuron 2 mean 0.374 active 14",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,13,11,16,0,0,5,16,10,0,0,0,0,0,0,10,14,3,0,0,0,0,0,16,12,16,16,11,0,0,0,10,16,0,0,11,12,0,0,16,10,0,0,14,16,5,0,11,14,0,3,11,12,0,0,0,15,16,16,11,0,0,6\n0,12,15,10,10,10,16,0,0,0,0,0,2,11,12,1,0,0,0,0,12,14,0,0,0,0,0,0,12,14,0,0,0,0,0,16,12,0,0,0,0,0,0,9,16,0,5,0,0,0,13,12,0,0,0,3,0,0,12,14,0,0,0,0,7\n0,0,14,15,8,14,1,0,0,12,14,0,0,12,16,0,0,16,0,0,0,0,13,0,0,10,1,3,0,0,12,2,0,13,0,0,0,0,12,0,0,12,0,0,0,0,13,0,0,16,10,0,0,10,16,0,0,0,12,9,15,12,0,0,0\n0,0,12,11,12,13,0,0,4,16,12,0,0,11,12,1,0,13,11,0,0,12,10,0,0,0,14,14,15,14,0,0,0,16,16,0,0,16,13,0,0,8,16,0,0,14,10,0,0,15,16,0,0,12,14,0,0,2,12,12,16,16,0,0,8\n0,0,12,11,13,14,0,0,0,13,15,0,0,12,14,0,0,0,0,0,1,10,12,0,0,4,0,10,14,12,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,11,14,0,5,14,11,1,0,0,16,16,15,16,0,2,3\n0,16,12,16,12,11,13,0,5,0,0,1,0,13,14,0,0,1,0,3,13,11,0,0,0,0,0,0,10,13,0,0,0,0,0,10,11,0,0,1,0,0,0,16,13,0,0,0,0,0,16,15,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,0,13,16,12,14,0,0,0,13,9,0,0,14,11,0,0,0,0,0,0,9,13,0,0,0,0,13,15,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,15,12,0,0,10,10,0,0,14,16,0,0,4,11,9,14,9,0,0,3\n0,11,11,12,13,12,16,0,0,14,16,1,0,0,1,0,0,15,14,2,0,0,2,0,0,15,15,11,11,9,0,0,4,0,0,0,0,16,16,0,0,0,0,0,0,15,11,0,0,12,13,0,0,15,11,0,0,0,13,13,14,14,0,0,5\n0,0,13,13,12,14,0,0,0,15,13,0,0,12,12,0,0,0,0,0,0,12,10,0,0,6,0,12,15,14,0,0,0,0,0,0,0,12,16,0,0,0,0,0,0,9,14,0,0,11,16,0,4,13,11,0,0,0,14,15,14,16,0,2,3\n0,0,12,11,12,13,0,0,4,16,13,0,3,9,10,1,0,12,10,0,0,13,11,0,0,0,15,15,13,16,0,0,0,15,16,0,0,15,15,0,0,10,16,0,0,16,11,0,0,13,16,0,0,15,15,0,0,1,10,14,16,16,0,0,8\n0,0,11,16,11,15,0,0,0,14,14,0,0,16,12,0,0,10,15,0,0,14,15,0,2,0,11,12,10,12,16,0,0,0,1,0,0,10,15,0,0,0,0,4,3,14,14,0,4,0,0,0,9,10,0,0,0,0,14,13,12,0,0,0,9\n2,0,0,0,15,14,0,0,0,4,0,12,15,9,0,0,0,0,11,0,15,15,0,0,0,10,4,0,16,14,0,0,0,13,16,10,10,9,14,0,2,1,0,0,12,12,0,0,0,0,0,0,15,8,0,0,0,0,0,0,14,10,0,0,4\n0,11,11,13,13,9,16,0,0,13,14,1,0,0,0,0,0,16,16,1,0,0,2,0,0,14,14,10,12,10,0,0,5,0,0,0,0,14,14,0,0,0,0,0,0,14,11,0,0,10,14,0,0,13,10,0,0,0,11,13,16,16,0,0,5\n0,11,16,10,14,13,13,0,0,10,12,5,0,0,0,0,0,11,11,0,0,0,0,0,0,12,11,16,10,16,0,0,0,0,0,0,0,13,14,0,0,6,0,0,0,12,15,0,0,13,12,0,5,15,9,0,0,0,14,9,13,11,0,3,5\n"
+     }
+    },
+    {
+     "in": "3\n",
+     "out": "shape 14 3\nneuron 1 mean 0.000 active 0\nneuron 2 mean 0.024 active 2\nneuron 3 mean 0.282 active 11",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,11,11,16,0,0,3,16,11,0,0,0,0,0,0,12,16,1,0,0,0,0,0,15,11,14,16,11,0,0,0,10,15,0,0,11,12,0,0,15,11,0,0,16,16,3,0,13,15,0,3,11,12,0,0,0,16,15,16,9,0,0,6\n0,0,14,13,16,13,0,0,0,13,11,0,3,12,11,0,0,13,14,0,0,12,14,0,0,0,16,14,14,11,12,0,0,0,0,0,0,8,15,3,3,0,6,0,0,10,11,0,0,0,0,0,13,12,0,5,0,0,16,11,15,0,0,0,9\n0,14,16,11,10,12,16,0,0,0,1,0,0,12,9,1,0,0,0,0,13,14,0,0,0,0,0,0,12,13,0,0,0,0,0,16,13,0,0,0,0,0,0,10,14,0,3,0,0,0,14,11,0,0,0,2,0,0,12,14,0,0,0,0,7\n0,11,16,13,14,13,11,0,0,8,11,5,0,0,0,0,0,8,12,0,0,0,0,0,0,13,14,14,10,15,0,0,0,0,0,0,0,11,15,0,0,2,0,0,0,11,13,0,0,13,14,0,5,16,11,0,0,0,13,10,11,9,0,3,5\n0,1,8,14,13,12,0,0,0,9,13,0,0,12,12,0,0,9,0,0,0,0,13,2,0,11,0,0,0,0,12,0,0,13,0,0,0,0,8,0,0,13,0,0,0,0,15,0,0,12,15,0,0,10,16,0,0,0,14,12,8,14,0,0,0\n0,0,13,11,12,15,0,1,0,12,12,0,0,14,14,0,0,0,0,0,0,14,10,0,0,5,0,12,13,12,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,16,0,0,10,16,2,3,16,12,0,0,0,16,15,15,15,0,2,3\n1,4,15,14,13,14,0,0,0,16,15,0,0,13,16,0,0,14,15,0,0,14,15,0,0,0,15,16,16,16,0,0,0,16,14,0,0,12,13,0,0,10,16,0,0,14,14,0,0,11,11,0,0,10,16,0,2,0,13,14,15,15,0,0,8\n0,14,11,15,12,12,11,0,1,0,0,0,0,14,13,0,0,2,0,1,16,13,0,0,0,0,0,0,9,12,0,0,0,0,0,14,10,0,0,1,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,13,12,0,0,0,1,7\n0,0,9,15,11,13,0,0,0,12,14,0,0,16,10,0,0,10,12,0,0,14,15,0,4,0,13,15,8,12,16,0,0,0,0,0,0,9,14,0,0,0,0,5,0,12,14,0,2,0,0,0,12,12,0,0,0,0,16,15,14,0,0,0,9\n0,0,14,14,12,16,0,0,7,16,11,0,0,0,0,0,0,12,14,3,0,0,0,0,0,15,12,14,15,11,0,0,0,11,15,0,0,9,15,0,0,15,13,0,0,12,15,2,0,15,14,0,2,10,10,0,2,0,16,16,16,11,0,0,6\n0,0,0,14,13,0,0,0,0,1,13,16,9,0,0,0,5,15,0,10,16,0,0,0,0,0,0,13,14,0,0,0,0,0,0,16,9,0,0,0,0,0,0,10,14,0,0,0,0,0,5,12,10,2,0,5,0,10,14,10,16,13,14,0,1\n0,12,12,12,13,11,15,0,0,14,13,2,0,0,0,0,0,16,16,2,0,0,3,0,0,14,15,10,12,10,0,0,4,0,0,0,0,15,14,0,0,0,0,0,0,15,11,0,0,14,14,0,0,13,11,0,0,0,11,11,14,14,0,0,5\n0,0,11,9,12,14,0,0,0,14,13,0,2,0,0,0,0,16,14,0,0,0,0,0,0,13,11,13,15,12,0,0,0,8,16,0,0,10,13,0,0,16,13,0,0,15,16,3,0,13,12,0,0,10,16,0,0,0,10,16,14,15,0,0,6\n0,0,0,14,13,0,0,0,0,1,13,16,10,0,0,0,2,15,0,12,16,0,0,0,0,0,0,10,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,9,13,0,0,0,0,0,1,12,11,3,0,6,0,12,16,9,16,15,14,0,1\n"
+     }
+    },
+    {
+     "in": "5\n",
+     "out": "shape 10 5\nneuron 1 mean 0.056 active 4\nneuron 2 mean 0.008 active 2\nneuron 3 mean 0.416 active 10\nneuron 4 mean 0.000 active 0\nneuron 5 mean 0.200 active 7",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,5,8,14,10,14,0,0,0,10,11,1,0,13,12,0,0,13,0,0,0,0,11,4,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,15,1,0,9,16,0,0,12,16,0,0,0,14,10,11,14,0,0,0\n1,11,16,10,16,14,12,0,0,10,12,3,0,0,0,0,0,10,12,1,0,0,0,0,0,15,14,12,12,14,0,0,0,0,0,0,0,12,13,0,0,6,0,0,0,13,15,0,0,13,12,0,4,15,11,0,0,0,14,9,13,11,0,3,5\n0,14,13,16,11,9,12,0,2,0,0,0,0,12,15,0,0,1,0,0,16,12,0,0,0,0,0,0,9,14,0,0,0,0,0,10,8,0,0,0,0,0,0,14,11,0,0,0,0,0,15,16,0,0,0,0,0,0,11,12,0,0,0,0,7\n0,0,0,0,16,15,0,0,0,7,0,10,14,10,0,0,0,0,13,0,15,16,0,0,0,12,6,0,13,16,0,0,0,13,14,10,9,8,16,0,0,3,0,0,11,11,0,0,0,0,0,0,15,9,0,0,0,0,0,0,14,8,0,0,4\n0,0,12,12,12,14,0,0,7,14,8,0,0,0,0,0,0,9,12,3,0,0,0,1,0,16,11,14,13,11,0,0,0,8,15,0,0,10,13,0,1,16,12,0,0,16,15,2,0,14,14,0,3,12,8,0,0,0,15,15,15,12,0,0,6\n0,10,16,11,15,16,12,0,0,12,13,6,0,0,0,0,0,8,10,0,0,0,0,0,0,11,12,14,10,16,0,0,0,0,0,0,0,9,13,0,0,5,0,0,0,13,15,0,0,12,13,0,3,14,10,0,0,0,14,10,11,11,0,3,5\n0,12,16,12,10,12,16,0,0,0,2,0,0,11,11,0,0,0,0,0,9,16,0,0,0,0,0,0,10,15,0,0,0,0,0,16,10,0,0,0,0,0,0,12,14,0,5,0,0,0,15,10,0,0,0,3,0,0,10,12,0,0,0,0,7\n0,0,12,10,12,16,0,0,0,16,14,0,0,0,0,0,0,16,15,0,0,0,0,0,0,15,13,14,15,12,0,0,0,11,16,0,0,8,15,0,0,16,12,0,0,15,14,3,0,13,12,0,0,13,16,0,0,0,14,16,12,16,0,0,6\n0,0,12,16,10,11,1,0,0,13,9,0,0,13,13,0,0,0,0,0,0,11,13,0,0,1,0,12,16,14,0,0,0,0,0,0,0,15,10,0,0,0,0,0,0,16,15,0,0,11,13,0,0,16,13,0,0,4,11,11,16,13,0,0,3\n0,0,12,15,12,16,0,0,5,14,10,0,0,0,0,0,0,10,13,1,0,0,0,0,0,15,12,13,16,11,0,1,0,8,14,0,0,9,14,0,0,15,11,0,0,16,15,4,0,13,15,0,2,12,9,0,0,0,15,15,16,11,0,0,6\n"
+     }
+    },
+    {
+     "in": "2\n",
+     "out": "shape 10 2\nneuron 1 mean 0.030 active 2\nneuron 2 mean 0.364 active 10",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,10,10,15,0,0,0,14,12,0,0,0,0,0,0,14,12,0,0,0,0,2,0,12,13,14,14,12,0,0,0,12,16,0,0,12,11,0,0,16,11,0,0,15,16,3,0,16,10,0,0,10,12,0,0,0,12,15,12,14,0,0,6\n0,14,11,16,14,9,9,0,5,0,0,0,0,14,15,0,0,2,0,1,14,11,0,0,0,0,0,0,9,15,0,0,0,0,0,14,12,0,0,0,0,0,0,16,13,0,0,0,0,0,15,16,0,0,0,2,0,0,9,11,0,0,0,0,7\n0,0,13,11,11,13,0,0,5,16,12,0,3,10,12,1,0,13,11,0,0,14,13,0,0,0,14,13,16,16,0,0,0,16,16,0,0,15,13,0,0,9,16,0,0,12,11,0,0,15,15,0,0,12,14,0,0,0,9,12,16,16,0,0,8\n0,0,10,14,16,16,0,0,5,14,16,0,0,9,16,0,0,0,0,0,0,13,15,0,0,0,0,0,13,16,0,0,0,0,0,14,12,0,0,0,0,0,16,15,0,2,5,0,0,16,13,0,0,0,0,0,0,13,14,14,15,15,12,0,2\n0,12,16,11,10,11,14,0,0,0,0,0,0,9,11,1,0,0,0,0,11,16,0,0,0,0,0,0,12,14,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,7,0,0,0,15,12,0,0,0,3,0,0,11,14,0,0,0,0,7\n0,12,11,12,13,11,16,0,0,14,14,2,0,0,0,0,0,16,16,0,0,0,1,0,0,14,16,12,11,12,0,0,3,0,0,0,0,14,16,0,0,0,0,0,0,16,11,0,0,12,12,0,0,11,13,0,0,0,13,15,14,14,0,0,5\n0,10,9,12,12,9,16,0,0,13,12,0,0,0,0,0,0,13,16,1,0,0,1,0,0,14,15,9,11,10,0,0,6,0,0,0,0,16,16,0,0,0,0,0,0,13,9,0,0,14,14,0,0,11,11,0,0,0,11,13,12,16,0,0,5\n0,2,8,14,11,11,0,0,0,10,13,0,0,9,14,0,0,11,0,0,0,0,12,2,0,11,0,0,0,0,13,0,0,11,0,0,0,0,10,0,0,12,0,0,0,0,16,0,0,10,16,0,0,10,14,0,0,0,14,10,12,14,0,0,0\n0,3,9,13,14,16,0,0,0,16,16,0,0,16,12,0,0,0,0,0,0,11,11,0,0,0,0,0,12,12,0,0,1,0,0,11,16,0,0,1,0,0,15,10,0,0,0,0,7,16,10,0,0,0,0,0,0,12,14,11,14,13,13,0,2\n0,4,14,16,13,16,0,0,0,15,14,0,0,14,16,0,0,12,15,0,0,16,16,0,0,0,13,15,16,16,0,0,0,16,12,0,0,11,12,0,0,12,16,0,0,13,11,0,0,11,11,0,0,10,15,0,0,0,13,16,15,14,0,0,8\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pixels divided by 16, W from default_rng(0).normal(0, 0.1), ReLU; each neuron's mean output and how many rows it is above 0: neuron 1 mean 0.000 active 0; neuron 2 mean 0.031 active 2."
+    },
+    {
+     "test": 1,
+     "why": "Pixels divided by 16, W from default_rng(0).normal(0, 0.1), ReLU; each neuron's mean output and how many rows it is above 0: neuron 1 mean 0.055 active 2; neuron 2 mean 0.249 active 7."
+    },
+    {
+     "test": 2,
+     "why": "Pixels divided by 16, W from default_rng(0).normal(0, 0.1), ReLU; each neuron's mean output and how many rows it is above 0: neuron 1 mean 0.016 active 2; neuron 2 mean 0.374 active 14."
+    }
+   ],
+   "hints": {
+    "idea": "A new network starts with small random weights; a seed makes them the same every time.",
+    "approach": "Drop the digit column, divide by 16, make W with rng.normal(0, 0.1, size=(64, h)), then the layer and ReLU.",
+    "outline": "X; rng; W; b; A = np.maximum(0, X @ W + b); print the shape; for each column: A[:, j].mean() and (A[:, j] > 0).sum()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read h.",
+     "X = digits.drop(columns=\"digit\").to_numpy() / 16.",
+     "rng = np.random.default_rng(0); W = rng.normal(0, 0.1, size=(64, h)).",
+     "A = np.maximum(0, X @ W + b).",
+     "Print the shape and each neuron's mean and active count."
+    ],
+    "why": "This is how a real network starts: small random weights, scaled inputs and one forward step through a layer. With random weights some neurons give 0 for every picture (ReLU switches them off), which is one reason careful starting weights matter (7.4). Time O(rows x 64 x h)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\nrng = np.random.default_rng(0)\nW = rng.normal(0, 0.1, size=(64, h))\nb = np.zeros(h)\nA = np.maximum(0, X @ W + b)\nprint(\"shape\", A.shape[0], A.shape[1])\nfor j in range(h):\n    print(f\"neuron {j + 1} mean {A[:, j].mean():.3f} active {int((A[:, j] > 0).sum())}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nh = int(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy()\n# scale by 16, make W with the seeded generator, run the layer with ReLU\nA = np.zeros((len(X), h))\nprint(\"shape\", A.shape[0], A.shape[1])\nfor j in range(h):\n    print(f\"neuron {j + 1} mean {A[:, j].mean():.3f} active {int((A[:, j] > 0).sum())}\")\n"
+   },
+   "mistake": {
+    "text": "Making W with rng.normal(size=(h, 64)) or using np.random.rand without a seed.",
+    "why": "The shape must be (64, h) and the numbers must come from default_rng(0) in this order, or every number changes."
+   }
+  },
+  {
+   "id": "dl-3-1-q10",
+   "display": "3.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which locality lights each neuron?",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input's first line is k (the number of neurons); then 3 lines give W (k numbers each) and the last line b.\nMake three features per flat: area_sqft / 1000, bedrooms and age_years / 10, in that order. Work out A = max(0, F @ W + b). For each neuron j (from 1) find the locality with the highest mean output and print neuron <j>: <locality> <mean>, the mean with exactly 2 decimals. The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,3,23,Mango Garden,59.8\n1700,3,14,Kaveri Nagar,113.8\n1920,3,1,Mango Garden,118.3\n1910,3,6,Kaveri Nagar,123.0\n990,2,19,Lake View,62.5\n1520,3,16,Kaveri Nagar,93.4\n1190,3,11,Kaveri Nagar,79.1\n1270,3,13,Kaveri Nagar,82.8\n1670,3,10,Mango Garden,98.4\n1660,4,17,Station Road,95.8\n1660,3,0,Kaveri Nagar,109.8\n1880,3,0,Lake View,123.0\n690,1,8,Mango Garden,53.6\n650,1,6,Mango Garden,48.6\n1470,3,7,Kaveri Nagar,91.7\n"
+   },
+   "tests": [
+    {
+     "in": "2\n1 0\n0 1\n0 -1\n0 0\n",
+     "out": "neuron 1: Station Road 1.66\nneuron 2: Station Road 2.30",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1180,3,23,Mango Garden,59.8\n1700,3,14,Kaveri Nagar,113.8\n1920,3,1,Mango Garden,118.3\n1910,3,6,Kaveri Nagar,123.0\n990,2,19,Lake View,62.5\n1520,3,16,Kaveri Nagar,93.4\n1190,3,11,Kaveri Nagar,79.1\n1270,3,13,Kaveri Nagar,82.8\n1670,3,10,Mango Garden,98.4\n1660,4,17,Station Road,95.8\n1660,3,0,Kaveri Nagar,109.8\n1880,3,0,Lake View,123.0\n690,1,8,Mango Garden,53.6\n650,1,6,Mango Garden,48.6\n1470,3,7,Kaveri Nagar,91.7\n"
+     }
+    },
+    {
+     "in": "3\n2 -1 0\n-0.5 1 0\n0 0 1\n0 0 -0.5\n",
+     "out": "neuron 1: Lake View 2.04\nneuron 2: Lake View 1.60\nneuron 3: Lake View 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1190,2,2,Station Road,71.5\n1870,4,25,Lake View,107.3\n960,2,17,Mango Garden,51.9\n650,1,6,Mango Garden,47.6\n1180,3,23,Mango Garden,61.8\n1920,3,0,Lake View,122.6\n670,1,8,Mango Garden,52.1\n1870,3,4,Kaveri Nagar,118.5\n610,1,7,Mango Garden,46.6\n1510,3,7,Kaveri Nagar,94.2\n1650,3,12,Mango Garden,94.3\n1830,3,4,Station Road,103.5\n1670,3,13,Station Road,85.6\n1130,2,21,Station Road,59.1\n"
+     }
+    },
+    {
+     "in": "2\n1 0.5\n2 2\n-0.5 -2\n0 -1\n",
+     "out": "neuron 1: Lake View 8.71\nneuron 2: Kaveri Nagar 4.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1670,3,3,Station Road,99.7\n1280,3,3,Kaveri Nagar,81.9\n1900,3,0,Mango Garden,119.1\n1310,2,10,Mango Garden,76.7\n1480,3,16,Kaveri Nagar,91.0\n1550,3,11,Kaveri Nagar,98.3\n1300,3,2,Kaveri Nagar,85.2\n1150,2,22,Station Road,61.6\n1700,3,15,Kaveri Nagar,115.8\n1850,3,6,Kaveri Nagar,116.2\n1930,4,26,Lake View,110.8\n1950,4,23,Lake View,118.3\n"
+     }
+    },
+    {
+     "in": "2\n1 -0.5\n2 0.5\n0 -0.5\n-0.5 0.5\n",
+     "out": "neuron 1: Lake View 7.40\nneuron 2: Lake View 1.00",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n640,1,4,Station Road,34.6\n1700,3,14,Kaveri Nagar,115.8\n1250,3,13,Kaveri Nagar,80.0\n1900,3,1,Lake View,122.3\n1200,3,23,Mango Garden,62.3\n1670,3,10,Mango Garden,98.4\n1460,3,16,Kaveri Nagar,89.2\n980,2,18,Mango Garden,53.9\n1670,3,5,Station Road,100.7\n1150,2,23,Station Road,61.1\n1640,3,0,Kaveri Nagar,111.5\n"
+     }
+    },
+    {
+     "in": "2\n2 2\n0.5 0.5\n2 -2\n-0.5 -1\n",
+     "out": "neuron 1: Lake View 8.37\nneuron 2: Lake View 1.47",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n650,1,8,Mango Garden,50.6\n610,1,6,Mango Garden,46.6\n1550,3,9,Kaveri Nagar,97.2\n1660,3,13,Kaveri Nagar,110.2\n670,1,7,Mango Garden,49.1\n1530,3,12,Kaveri Nagar,96.0\n650,1,7,Mango Garden,47.6\n1920,3,1,Lake View,122.6\n1910,4,24,Lake View,114.9\n1210,3,13,Kaveri Nagar,79.4\n1550,3,9,Kaveri Nagar,98.2\n1930,4,23,Lake View,118.1\n1530,3,11,Kaveri Nagar,99.0\n610,1,6,Mango Garden,47.6\n"
+     }
+    },
+    {
+     "in": "2\n1 0\n2 1\n0.5 -2\n-0.5 -0.5\n",
+     "out": "neuron 1: Lake View 8.54\nneuron 2: Station Road 1.83",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1250,2,0,Station Road,76.1\n650,1,7,Mango Garden,49.6\n1090,2,5,Kaveri Nagar,72.7\n1030,2,18,Lake View,65.0\n1910,3,2,Station Road,106.9\n970,2,19,Lake View,60.2\n1910,4,23,Lake View,115.9\n1890,4,26,Lake View,109.5\n1260,3,4,Kaveri Nagar,81.6\n1950,4,23,Lake View,118.3\n1610,3,3,Station Road,97.1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Features area / 1000, bedrooms, age / 10; ReLU of F @ W + b; the locality with the highest mean per neuron: neuron 1: Station Road 1.66; neuron 2: Station Road 2.30."
+    },
+    {
+     "test": 1,
+     "why": "Features area / 1000, bedrooms, age / 10; ReLU of F @ W + b; the locality with the highest mean per neuron: neuron 1: Lake View 2.04; neuron 2: Lake View 1.60; neuron 3: Lake View 1.00."
+    },
+    {
+     "test": 2,
+     "why": "Features area / 1000, bedrooms, age / 10; ReLU of F @ W + b; the locality with the highest mean per neuron: neuron 1: Lake View 8.71; neuron 2: Kaveri Nagar 4.00."
+    }
+   ],
+   "hints": {
+    "idea": "Each neuron reacts to some kinds of flats more than others; averaging its outputs per locality shows which.",
+    "approach": "np.column_stack builds F; pd.Series(A[:, j]).groupby(flats[\"locality\"]).mean() gives the mean per locality.",
+    "outline": "F; A = np.maximum(0, F @ W + b); for each j: means = ...groupby...mean(); print means.idxmax() and means.max()."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, W (3 lines) and b.",
+     "Read flats.csv and build F with the three scaled features.",
+     "A = np.maximum(0, F @ W + b).",
+     "For each neuron, group its column by locality and take the mean.",
+     "Print the locality with the biggest mean and that mean."
+    ],
+    "why": "Looking at what makes each neuron fire is how people read a trained network. Here the weights are given, so you can see one neuron likes big flats and another old ones. Time O(rows x k)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\nW = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb = np.array([float(v) for v in input().split()])\nflats = pd.read_csv(\"flats.csv\")\nF = np.column_stack([flats[\"area_sqft\"] / 1000, flats[\"bedrooms\"], flats[\"age_years\"] / 10])\nA = np.maximum(0, F @ W + b)\nfor j in range(k):\n    means = pd.Series(A[:, j]).groupby(flats[\"locality\"]).mean()\n    print(f\"neuron {j + 1}: {means.idxmax()} {means.max():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\nW = np.array([[float(v) for v in input().split()] for _ in range(3)])\nb = np.array([float(v) for v in input().split()])\nflats = pd.read_csv(\"flats.csv\")\n# features, the layer with ReLU, then each neuron's mean output per locality\nfor j in range(k):\n    print(f\"neuron {j + 1}: {flats['locality'].iloc[0]} {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Grouping the raw prices or the features instead of the neuron's outputs.",
+    "why": "Group the column A[:, j] (after ReLU) by locality."
+   }
+  },
+  {
+   "id": "dl-3-1-q11",
+   "display": "Assignment 3.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A layer made from class averages",
+   "prompt": "digits.csv has the columns p0 to p63 and digit. The input is one line: t, the number of training rows (the first t rows); the rest are test rows. Every test digit appears in the training rows.\nScale X = pixels / 16. Let classes be the sorted digits seen in the training rows, and M the mean training picture of each class (one row per class). Build a layer: W = M.T (shape 64 x classes) and b = -0.5 x (sum of squares of each mean). Scores = X_test @ W + b; the prediction is the class with the biggest score.\nPrint W shape <64> <k>, then one line per test row: row <i>: predicted <p> true <d> (i counts rows of the file from 1), then correct <c> of <n>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,9,15,16,14,0,0,3,14,15,0,0,11,15,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,13,14,0,0,0,0,0,16,13,0,0,4,0,0,14,12,0,0,0,0,0,0,12,14,14,15,15,13,0,2\n0,10,11,13,13,12,14,0,0,14,13,1,0,0,0,0,0,15,16,2,0,0,2,0,0,14,16,10,13,8,0,1,6,0,0,0,0,12,15,0,0,0,0,0,0,13,9,0,0,11,14,0,0,11,13,0,0,0,11,13,14,15,0,0,5\n0,3,9,13,15,16,0,0,0,16,14,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,9,0,0,0,0,0,12,16,0,0,1,0,0,16,9,0,0,0,0,5,15,13,0,0,0,0,0,0,10,16,14,16,16,15,0,2\n0,0,11,16,14,13,1,0,0,15,8,0,0,13,9,0,0,0,0,0,0,10,15,0,0,0,0,12,16,16,0,0,0,0,0,0,0,16,9,0,0,0,0,0,0,16,15,0,0,10,10,0,0,16,14,0,0,3,13,12,14,11,0,0,3\n0,0,8,14,16,16,0,0,1,13,15,0,0,9,16,0,0,0,0,0,0,14,13,0,0,0,0,0,16,14,0,0,0,0,0,14,12,0,2,0,0,0,15,12,0,0,3,0,0,15,12,0,0,2,0,0,0,13,13,14,16,15,14,0,2\n0,0,11,13,15,15,0,0,0,15,13,0,0,14,12,0,0,0,0,0,0,12,10,0,0,4,0,11,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,1,12,16,0,0,10,16,0,1,14,11,1,0,0,16,16,16,16,0,0,3\n0,11,15,9,14,14,12,0,0,9,12,3,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,13,12,13,0,0,0,0,0,0,0,12,13,0,0,6,0,0,0,15,13,0,0,13,12,0,5,12,10,0,0,0,15,10,13,9,0,1,5\n0,10,16,12,16,12,10,0,0,10,14,5,0,0,0,0,0,9,10,0,0,0,0,0,0,13,12,12,12,14,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,16,0,0,13,11,0,5,13,11,0,0,0,11,10,11,11,0,4,5\n0,0,12,15,12,13,1,0,0,12,9,0,0,12,13,0,0,0,0,0,0,9,16,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,9,0,0,0,0,0,0,12,14,0,0,12,10,0,0,16,15,0,0,4,12,12,15,12,0,0,3\n0,0,13,11,12,16,0,0,0,14,13,0,0,11,11,2,0,0,0,0,0,12,9,0,0,4,0,11,16,11,0,0,0,0,0,0,0,12,16,0,0,0,0,0,0,9,15,0,0,10,15,0,3,16,11,3,0,0,16,15,16,16,0,2,3\n0,14,11,13,13,12,16,0,0,14,14,0,0,0,0,0,0,14,16,2,0,0,3,0,0,13,16,11,13,10,0,0,2,0,0,0,0,15,15,0,0,0,0,0,0,16,11,0,0,12,14,0,0,11,10,0,0,0,10,14,15,16,0,0,5\n0,10,11,12,13,10,16,0,0,15,16,0,0,0,1,0,0,15,16,3,1,0,1,0,0,13,15,10,12,8,0,0,4,0,0,0,0,14,14,0,0,0,0,0,0,15,13,0,0,11,14,0,0,13,10,0,0,0,13,13,13,14,0,0,5\n0,10,16,12,14,16,12,0,0,9,11,5,0,0,0,0,1,10,14,0,0,0,0,0,0,11,12,15,10,16,0,0,0,0,0,0,0,12,16,0,0,4,0,0,0,13,15,0,0,13,12,0,3,13,12,0,0,0,13,8,13,11,0,3,5\n0,0,8,16,16,15,0,0,2,11,16,0,0,13,16,2,0,0,0,0,0,13,14,0,0,0,0,0,16,16,0,0,0,0,0,15,12,0,1,0,0,0,15,13,0,0,4,0,2,16,12,0,0,0,0,0,0,11,12,15,16,14,13,0,2\n0,0,12,14,11,11,0,0,0,11,10,0,0,12,11,1,0,0,0,0,0,12,15,0,0,0,0,12,15,15,0,0,0,0,0,0,0,15,11,0,0,0,0,0,0,14,15,0,0,12,11,0,0,15,13,0,0,4,11,8,16,13,0,0,3\n"
+   },
+   "tests": [
+    {
+     "in": "9\n",
+     "out": "W shape 64 3\nrow 10: predicted 3 true 3\nrow 11: predicted 5 true 5\nrow 12: predicted 5 true 5\nrow 13: predicted 5 true 5\nrow 14: predicted 2 true 2\nrow 15: predicted 3 true 3\ncorrect 6 of 6",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,9,15,16,14,0,0,3,14,15,0,0,11,15,0,0,0,0,0,0,12,13,0,0,0,0,0,15,16,0,0,0,0,0,13,14,0,0,0,0,0,16,13,0,0,4,0,0,14,12,0,0,0,0,0,0,12,14,14,15,15,13,0,2\n0,10,11,13,13,12,14,0,0,14,13,1,0,0,0,0,0,15,16,2,0,0,2,0,0,14,16,10,13,8,0,1,6,0,0,0,0,12,15,0,0,0,0,0,0,13,9,0,0,11,14,0,0,11,13,0,0,0,11,13,14,15,0,0,5\n0,3,9,13,15,16,0,0,0,16,14,0,0,16,11,0,0,0,0,0,0,11,13,0,0,0,0,0,11,9,0,0,0,0,0,12,16,0,0,1,0,0,16,9,0,0,0,0,5,15,13,0,0,0,0,0,0,10,16,14,16,16,15,0,2\n0,0,11,16,14,13,1,0,0,15,8,0,0,13,9,0,0,0,0,0,0,10,15,0,0,0,0,12,16,16,0,0,0,0,0,0,0,16,9,0,0,0,0,0,0,16,15,0,0,10,10,0,0,16,14,0,0,3,13,12,14,11,0,0,3\n0,0,8,14,16,16,0,0,1,13,15,0,0,9,16,0,0,0,0,0,0,14,13,0,0,0,0,0,16,14,0,0,0,0,0,14,12,0,2,0,0,0,15,12,0,0,3,0,0,15,12,0,0,2,0,0,0,13,13,14,16,15,14,0,2\n0,0,11,13,15,15,0,0,0,15,13,0,0,14,12,0,0,0,0,0,0,12,10,0,0,4,0,11,15,13,0,0,0,0,0,0,0,11,16,0,0,0,0,0,1,12,16,0,0,10,16,0,1,14,11,1,0,0,16,16,16,16,0,0,3\n0,11,15,9,14,14,12,0,0,9,12,3,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,13,12,13,0,0,0,0,0,0,0,12,13,0,0,6,0,0,0,15,13,0,0,13,12,0,5,12,10,0,0,0,15,10,13,9,0,1,5\n0,10,16,12,16,12,10,0,0,10,14,5,0,0,0,0,0,9,10,0,0,0,0,0,0,13,12,12,12,14,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,16,0,0,13,11,0,5,13,11,0,0,0,11,10,11,11,0,4,5\n0,0,12,15,12,13,1,0,0,12,9,0,0,12,13,0,0,0,0,0,0,9,16,0,0,0,0,12,16,14,0,0,0,0,0,0,0,15,9,0,0,0,0,0,0,12,14,0,0,12,10,0,0,16,15,0,0,4,12,12,15,12,0,0,3\n0,0,13,11,12,16,0,0,0,14,13,0,0,11,11,2,0,0,0,0,0,12,9,0,0,4,0,11,16,11,0,0,0,0,0,0,0,12,16,0,0,0,0,0,0,9,15,0,0,10,15,0,3,16,11,3,0,0,16,15,16,16,0,2,3\n0,14,11,13,13,12,16,0,0,14,14,0,0,0,0,0,0,14,16,2,0,0,3,0,0,13,16,11,13,10,0,0,2,0,0,0,0,15,15,0,0,0,0,0,0,16,11,0,0,12,14,0,0,11,10,0,0,0,10,14,15,16,0,0,5\n0,10,11,12,13,10,16,0,0,15,16,0,0,0,1,0,0,15,16,3,1,0,1,0,0,13,15,10,12,8,0,0,4,0,0,0,0,14,14,0,0,0,0,0,0,15,13,0,0,11,14,0,0,13,10,0,0,0,13,13,13,14,0,0,5\n0,10,16,12,14,16,12,0,0,9,11,5,0,0,0,0,1,10,14,0,0,0,0,0,0,11,12,15,10,16,0,0,0,0,0,0,0,12,16,0,0,4,0,0,0,13,15,0,0,13,12,0,3,13,12,0,0,0,13,8,13,11,0,3,5\n0,0,8,16,16,15,0,0,2,11,16,0,0,13,16,2,0,0,0,0,0,13,14,0,0,0,0,0,16,16,0,0,0,0,0,15,12,0,1,0,0,0,15,13,0,0,4,0,2,16,12,0,0,0,0,0,0,11,12,15,16,14,13,0,2\n0,0,12,14,11,11,0,0,0,11,10,0,0,12,11,1,0,0,0,0,0,12,15,0,0,0,0,12,15,15,0,0,0,0,0,0,0,15,11,0,0,0,0,0,0,14,15,0,0,12,11,0,0,15,13,0,0,4,11,8,16,13,0,0,3\n"
+     }
+    },
+    {
+     "in": "12\n",
+     "out": "W shape 64 4\nrow 13: predicted 1 true 1\nrow 14: predicted 5 true 5\nrow 15: predicted 1 true 1\nrow 16: predicted 2 true 2\nrow 17: predicted 9 true 9\nrow 18: predicted 5 true 5\ncorrect 6 of 6",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,10,15,16,16,0,0,3,13,16,0,0,13,16,0,0,0,0,0,0,13,13,0,0,0,0,0,13,16,0,0,0,0,0,12,11,0,1,0,0,0,14,14,0,0,4,0,0,14,12,0,0,0,0,0,0,13,14,16,13,13,12,0,2\n0,4,11,15,15,15,0,0,0,15,16,0,0,16,9,0,0,0,0,0,0,10,15,0,0,0,0,0,12,9,0,0,0,0,0,13,16,0,0,1,0,0,15,9,0,0,0,0,5,14,11,0,0,0,0,0,0,8,16,12,14,15,16,0,2\n0,12,11,13,11,11,16,0,0,12,16,1,0,0,0,0,0,16,16,1,0,0,2,0,0,14,14,12,13,10,0,0,4,0,0,0,0,15,15,0,0,0,0,0,0,16,11,0,0,12,14,0,0,14,11,0,0,0,11,15,12,16,0,0,5\n0,11,16,11,14,12,13,0,0,9,12,4,0,0,0,0,0,10,12,0,0,0,1,0,0,13,12,13,10,16,0,0,0,0,0,0,0,11,15,0,0,4,0,0,0,13,14,0,0,11,12,0,5,12,10,0,0,0,13,9,13,13,0,3,5\n0,0,0,10,16,3,0,0,0,5,11,16,11,0,3,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,11,13,2,0,0,0,0,0,15,13,0,0,0,0,0,0,12,12,0,0,0,0,16,11,14,13,11,13,0,1\n0,0,14,14,15,13,0,0,0,13,13,0,1,15,14,0,0,13,15,0,0,14,14,0,0,0,14,16,11,12,10,0,0,0,0,0,0,12,15,3,4,0,4,0,0,9,14,0,0,0,0,0,14,14,0,5,0,0,16,12,15,0,0,0,9\n0,0,0,12,11,0,0,0,0,2,12,15,10,0,0,0,2,15,0,11,15,0,0,0,0,0,0,9,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,14,0,0,0,0,0,3,11,11,6,0,4,0,14,15,9,15,15,14,0,1\n0,0,10,16,16,16,0,0,2,13,15,0,0,11,16,0,0,1,1,0,0,10,11,0,0,0,0,0,16,16,0,0,0,0,0,13,12,0,2,0,0,0,15,11,0,0,4,0,0,16,11,0,0,0,0,0,0,13,13,16,15,13,15,0,2\n0,0,0,12,14,0,0,0,0,1,11,16,10,0,0,0,3,15,0,13,15,0,0,0,0,0,0,12,13,0,0,0,0,0,0,16,10,0,0,0,0,0,0,10,13,0,0,0,0,0,4,10,9,4,0,5,0,11,15,11,15,14,14,0,1\n0,0,8,14,12,13,0,0,0,16,16,0,0,14,12,0,0,12,13,0,0,14,15,0,5,0,13,13,8,15,15,0,0,0,0,0,0,12,12,0,0,0,0,2,1,12,10,0,2,0,0,0,11,13,0,0,0,0,16,14,15,0,0,0,9\n0,0,10,15,9,11,0,0,0,16,14,0,0,15,11,0,0,10,12,0,0,15,15,0,2,0,14,13,10,14,16,0,0,0,0,0,0,11,13,0,0,0,0,2,1,11,13,0,0,0,0,0,11,12,0,0,0,0,16,14,14,0,0,0,9\n0,8,16,13,14,12,10,0,0,10,13,5,0,0,0,0,2,11,12,0,0,0,0,0,0,13,12,14,12,16,0,0,0,0,0,0,0,10,15,0,0,4,0,0,0,13,15,0,0,10,10,0,6,16,12,0,0,0,13,9,15,10,0,1,5\n0,0,0,12,14,0,0,0,0,1,13,14,10,0,0,0,3,15,0,12,16,0,0,0,0,0,0,11,10,0,0,0,0,0,0,16,11,0,0,0,0,0,0,10,12,0,0,0,0,0,4,12,10,4,0,4,0,12,15,11,16,13,15,0,1\n0,10,14,13,13,15,11,0,0,10,14,3,0,0,0,0,0,12,10,0,0,0,0,0,0,15,10,15,10,15,0,0,0,0,0,0,0,13,15,0,0,4,0,0,0,11,13,0,0,13,13,0,5,14,12,0,0,0,14,11,11,12,0,5,5\n0,0,0,10,14,0,0,0,1,0,13,15,12,0,0,0,3,13,0,12,14,2,0,0,0,0,0,12,12,0,0,0,0,0,0,16,10,0,0,0,0,0,0,12,13,0,0,0,0,0,1,14,9,2,0,5,0,12,15,8,15,15,12,0,1\n0,0,10,15,16,16,0,0,5,13,13,0,0,11,16,0,0,0,0,0,0,12,13,0,0,0,0,0,16,16,0,0,0,0,0,13,14,0,1,0,0,0,16,12,0,0,4,0,0,16,12,0,0,0,0,0,0,13,14,15,13,16,13,0,2\n0,0,14,12,15,13,0,0,0,15,11,0,2,15,12,0,0,12,13,0,0,12,15,2,0,0,16,15,14,10,12,2,0,0,0,0,0,9,16,6,4,0,4,0,0,9,12,0,1,0,0,0,15,14,0,4,0,0,14,11,15,0,0,0,9\n0,10,16,10,14,13,12,0,0,10,14,6,0,0,0,0,0,12,13,0,0,0,0,0,0,13,10,14,9,16,0,0,0,0,0,0,0,12,15,0,0,6,0,0,0,13,15,0,0,11,11,0,6,13,10,0,0,0,13,9,13,11,0,3,5\n"
+     }
+    },
+    {
+     "in": "9\n",
+     "out": "W shape 64 3\nrow 10: predicted 7 true 7\nrow 11: predicted 7 true 7\nrow 12: predicted 0 true 0\nrow 13: predicted 7 true 7\nrow 14: predicted 7 true 7\ncorrect 5 of 5",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,3,10,14,11,11,0,0,0,10,13,0,0,11,13,0,0,11,0,0,0,0,11,1,0,11,0,0,0,0,13,0,0,9,0,0,0,0,10,0,0,13,0,0,0,0,14,0,0,11,16,0,0,10,16,0,0,2,14,10,10,14,0,0,0\n0,14,13,14,10,9,13,0,5,0,0,0,0,10,14,0,0,2,0,0,15,12,0,0,0,0,0,0,9,12,0,0,0,0,0,12,8,2,0,0,0,0,0,16,11,0,0,0,0,0,15,16,0,0,0,0,0,0,10,11,0,0,0,0,7\n0,0,0,10,14,4,0,0,0,4,10,15,12,0,4,0,0,16,0,16,16,0,0,0,0,0,0,15,16,0,0,1,0,1,0,11,10,1,0,0,0,0,0,14,14,0,0,0,0,0,0,10,8,0,0,0,0,16,10,15,10,10,16,0,1\n0,3,11,14,10,14,0,0,0,11,14,0,0,13,12,0,0,11,0,0,0,0,9,2,0,11,0,0,0,0,14,0,0,11,0,0,0,0,10,0,0,13,0,0,0,0,14,0,0,10,16,0,0,10,16,0,0,0,16,10,10,14,0,0,0\n0,0,14,16,9,15,0,0,0,10,16,0,0,14,15,0,0,16,0,0,0,0,11,0,0,10,0,5,0,0,12,4,0,15,0,0,0,0,14,0,0,9,0,4,0,0,12,1,0,16,12,0,0,9,16,0,0,0,9,10,14,11,0,0,0\n0,0,0,9,16,0,0,0,0,3,11,14,14,0,1,0,0,16,0,16,16,0,0,0,0,0,0,15,15,0,0,2,0,0,0,11,10,0,0,0,0,0,0,15,16,0,0,0,0,0,0,10,11,0,0,0,0,16,12,15,10,12,16,0,1\n0,15,15,13,10,11,16,0,0,0,1,0,0,11,9,1,0,0,0,0,10,15,0,0,0,0,0,0,11,11,0,0,0,0,0,15,12,0,0,0,0,0,0,11,16,0,3,0,0,0,15,13,0,0,0,3,0,0,12,13,0,0,0,0,7\n0,0,0,12,15,0,0,0,0,3,13,16,10,0,0,0,3,13,0,12,14,0,0,0,0,0,0,11,13,0,0,0,0,0,0,16,12,0,0,0,0,0,0,10,11,0,0,0,0,0,3,11,12,4,0,4,0,12,16,10,16,13,16,0,1\n0,14,13,9,11,12,14,0,0,0,3,0,0,12,13,1,0,0,0,0,12,16,0,0,0,0,0,0,12,15,0,0,0,0,0,16,12,0,0,0,0,0,0,11,15,0,5,0,0,2,13,13,0,0,0,2,0,0,10,12,0,0,0,0,7\n0,15,10,16,13,11,13,0,4,0,0,0,0,10,15,0,0,2,0,3,13,11,0,0,0,0,0,0,11,14,0,0,0,0,0,12,10,0,0,3,0,0,0,16,13,0,0,0,0,0,13,14,0,0,0,0,0,0,13,11,0,0,0,0,7\n0,16,16,13,12,12,14,0,0,0,1,0,0,9,13,0,0,0,0,0,9,16,0,0,0,0,0,0,12,14,0,0,0,0,0,16,14,0,0,0,0,0,0,11,16,0,5,0,0,0,13,10,0,0,0,2,0,0,13,16,0,0,0,0,7\n0,3,11,13,11,10,0,0,0,10,14,0,0,10,14,0,0,9,0,0,0,0,11,2,0,13,0,0,0,0,15,0,0,11,0,0,0,0,9,1,0,13,0,0,0,0,16,0,0,9,16,0,0,10,16,0,0,0,14,11,10,14,0,0,0\n0,14,16,11,10,13,15,0,0,0,1,0,0,11,12,1,0,0,0,0,10,16,0,0,0,0,0,0,11,12,0,0,0,0,0,16,11,0,0,0,0,0,0,9,16,0,5,0,0,0,13,10,0,1,0,3,0,0,12,12,0,0,0,0,7\n0,13,9,16,10,9,11,0,4,0,0,0,0,11,12,0,0,4,0,1,14,12,0,0,0,0,0,0,9,13,0,0,0,2,0,12,11,0,0,3,0,0,0,16,10,0,0,0,0,0,13,16,0,0,0,0,0,0,11,11,0,0,0,0,7\n"
+     }
+    },
+    {
+     "in": "9\n",
+     "out": "W shape 64 3\nrow 10: predicted 7 true 7\nrow 11: predicted 7 true 7\nrow 12: predicted 1 true 1\nrow 13: predicted 7 true 7\nrow 14: predicted 1 true 1\nrow 15: predicted 1 true 1\ncorrect 6 of 6",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,15,14,13,11,13,15,0,0,0,1,0,0,9,11,1,0,0,0,0,11,15,0,0,0,0,0,0,12,12,0,0,0,0,0,16,12,0,0,0,0,0,0,13,16,0,6,0,0,0,14,13,0,0,0,0,0,0,14,15,0,0,0,0,7\n0,0,0,9,16,1,0,0,0,4,10,14,10,0,1,0,0,16,0,16,15,0,0,0,0,0,0,13,14,0,0,2,0,0,0,10,10,2,0,0,0,0,0,13,15,0,0,0,0,0,0,13,8,2,0,0,0,14,11,15,13,8,16,0,1\n0,0,16,13,12,15,0,0,3,16,8,2,0,0,0,0,0,11,14,5,0,0,0,0,0,15,12,14,16,11,0,0,0,10,13,0,0,11,13,0,0,15,13,0,0,13,14,2,0,11,13,0,2,11,10,0,0,0,16,13,13,12,0,0,6\n0,0,0,11,14,0,0,0,0,3,12,16,8,0,0,0,3,15,0,14,13,0,0,0,0,0,0,10,12,0,0,0,0,0,0,16,11,0,0,0,0,0,0,11,14,0,0,0,0,0,3,11,12,4,0,2,0,12,15,10,16,14,12,0,1\n0,0,0,12,13,0,0,0,0,2,12,16,10,0,0,1,3,15,0,11,15,0,0,0,0,0,1,10,12,0,0,0,0,0,0,16,12,0,0,0,0,0,0,10,13,0,0,0,0,0,3,11,12,3,0,4,0,12,15,10,14,15,13,0,1\n0,14,10,16,14,9,11,0,1,0,1,0,0,14,14,0,0,3,0,3,14,10,0,0,0,0,0,0,10,13,0,0,0,0,0,12,10,0,0,1,0,0,0,16,13,0,0,0,0,0,14,16,0,0,0,0,0,0,9,11,0,0,0,0,7\n0,0,11,11,10,15,0,0,0,16,13,0,0,0,0,0,0,15,15,0,0,0,0,0,0,14,12,12,16,13,0,0,0,8,14,0,0,10,13,0,0,16,11,0,0,16,15,5,0,15,12,0,0,11,14,0,0,0,10,15,11,16,0,0,6\n0,0,10,12,12,15,0,0,0,16,12,0,0,0,0,0,0,16,13,0,0,0,0,0,0,16,11,14,16,13,0,0,0,10,16,0,0,10,13,0,0,16,9,0,0,14,15,3,0,16,14,0,0,11,14,0,0,0,12,16,13,16,0,0,6\n0,14,11,16,12,11,10,0,3,0,0,0,0,13,14,0,0,0,0,1,13,10,0,0,0,0,2,0,11,13,0,0,0,0,0,10,9,0,0,3,0,0,0,14,9,0,0,0,0,0,15,15,0,0,0,0,0,0,11,11,0,0,0,0,7\n0,12,14,11,10,10,15,0,0,0,1,0,0,11,11,1,0,0,0,0,10,16,0,0,0,0,0,0,12,11,0,0,0,0,0,16,12,0,0,0,0,2,0,13,15,0,6,0,0,0,11,9,0,0,0,4,0,0,11,13,0,0,0,0,7\n0,15,11,16,12,11,9,0,4,0,0,0,0,12,14,0,0,4,0,3,15,12,0,0,0,0,0,0,11,13,0,0,0,0,0,10,12,0,0,2,0,0,0,15,11,0,0,0,0,0,16,16,0,0,0,0,0,0,12,9,0,0,0,0,7\n0,0,0,11,14,2,0,0,0,5,10,16,14,0,2,0,0,15,0,15,16,0,0,0,0,0,0,16,14,0,0,2,0,0,0,12,13,3,0,0,0,0,0,15,13,0,0,0,0,0,0,14,10,0,0,0,0,16,9,14,13,8,16,0,1\n0,14,16,10,10,12,14,0,0,0,0,0,0,11,10,1,0,0,0,0,11,15,0,0,0,0,0,0,11,13,0,0,0,0,0,16,12,0,0,0,0,0,0,11,15,0,5,0,0,0,13,9,0,0,0,2,0,0,13,14,0,0,0,0,7\n0,0,0,10,16,0,0,0,0,3,8,16,13,0,5,0,0,15,0,14,16,0,0,0,0,0,0,15,16,0,0,2,0,0,0,12,13,3,0,0,0,0,0,15,15,0,0,0,0,0,0,12,8,0,0,0,0,14,11,14,11,9,14,0,1\n0,0,0,12,15,0,0,0,0,0,12,16,8,0,0,0,4,13,0,14,14,0,0,0,0,0,0,9,12,0,0,0,0,0,0,16,8,0,0,0,0,0,0,10,14,0,0,0,0,0,4,11,12,2,0,4,0,12,16,11,16,15,14,0,1\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "W shape 64 4\nrow 9: predicted 0 true 0\nrow 10: predicted 4 true 4\nrow 11: predicted 9 true 9\nrow 12: predicted 4 true 4\nrow 13: predicted 4 true 4\nrow 14: predicted 9 true 9\ncorrect 6 of 6",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,10,8,0,0,0,0,0,12,13,14,0,0,0,0,13,0,14,16,0,0,0,15,0,0,15,13,0,0,0,16,14,14,14,16,15,0,0,0,0,0,13,16,0,0,0,0,0,0,14,9,0,0,0,0,0,3,14,16,5,0,4\n0,0,16,14,12,16,3,0,0,10,13,0,0,14,14,0,0,16,0,0,0,2,13,0,0,10,0,3,0,0,14,4,0,13,0,0,0,0,13,0,0,13,0,0,0,0,13,0,0,16,13,0,0,9,14,0,0,0,10,10,12,9,0,0,0\n0,0,12,16,12,12,1,0,0,13,10,0,0,15,12,0,0,0,0,0,0,10,16,0,0,0,0,12,16,14,0,0,0,0,0,0,0,13,10,0,0,0,0,0,0,12,12,0,0,14,11,0,0,16,16,0,0,4,12,12,15,11,0,0,3\n0,0,15,13,14,13,0,0,0,15,11,0,3,12,11,0,0,13,12,0,0,14,13,0,0,0,16,13,13,13,11,0,0,0,0,0,0,8,14,5,5,0,2,0,0,11,11,0,0,0,0,0,13,13,0,5,0,0,16,13,13,0,0,0,9\n0,0,13,14,10,16,3,0,0,8,14,0,0,12,16,0,0,16,0,0,0,0,11,0,0,10,0,1,0,0,14,6,0,11,0,0,0,0,13,0,0,9,0,4,0,0,12,0,0,16,13,0,2,10,16,0,0,0,11,10,14,10,0,0,0\n0,0,0,0,16,14,0,0,0,6,0,13,14,10,0,0,0,0,11,0,15,13,0,0,0,11,3,0,15,16,0,0,0,14,14,10,11,12,15,0,0,3,0,0,9,12,0,0,0,0,0,0,13,10,0,0,0,0,0,0,13,10,0,0,4\n0,0,13,11,13,16,0,0,0,15,13,0,0,11,15,0,0,0,0,0,0,11,10,0,0,4,0,12,16,13,0,0,0,0,0,0,0,11,15,0,0,0,0,0,0,9,16,0,0,11,16,0,3,16,9,1,0,0,16,15,15,16,0,4,3\n0,0,16,14,16,13,0,0,0,15,11,0,0,13,12,0,0,13,13,0,0,12,15,0,0,0,15,14,13,12,12,0,0,0,0,0,0,10,16,7,3,0,4,0,0,11,14,0,0,0,0,0,14,14,0,7,0,0,16,11,13,0,0,0,9\n0,0,14,16,12,13,0,0,0,11,13,0,0,13,16,0,0,16,0,0,0,0,12,0,0,11,0,2,0,0,14,3,1,13,0,0,0,0,11,0,0,12,0,1,0,0,11,0,0,14,12,0,0,8,14,0,0,0,9,10,13,12,0,0,0\n0,0,0,0,13,10,0,0,0,0,0,12,10,14,0,0,0,0,14,0,16,14,0,0,0,15,0,0,14,12,0,0,0,16,14,15,16,14,14,0,0,0,0,0,11,15,0,0,0,0,0,0,10,12,0,0,0,0,1,4,10,14,6,0,4\n0,0,11,15,13,13,0,0,0,14,14,0,0,14,14,0,0,9,13,0,0,12,16,0,3,0,14,12,10,12,16,2,0,0,0,0,0,12,13,0,0,0,0,4,0,14,13,0,4,0,0,0,11,14,0,0,0,0,16,13,13,0,0,0,9\n0,0,0,0,12,8,0,0,0,0,0,13,11,16,0,0,0,0,11,0,16,14,0,0,0,15,0,0,12,12,0,0,0,15,14,14,16,16,16,0,0,0,0,0,9,16,0,0,0,0,0,0,12,10,0,0,0,0,3,5,12,16,5,0,4\n1,0,0,0,16,15,0,0,0,3,0,11,14,8,0,0,0,0,15,0,16,13,0,0,0,12,4,0,15,16,0,0,0,12,15,9,10,12,16,0,0,2,0,0,13,10,0,0,0,0,0,0,11,12,0,0,0,0,0,0,13,10,0,0,4\n0,0,13,15,16,13,0,0,0,16,10,0,0,15,11,0,0,13,13,0,0,12,15,0,0,0,16,15,12,10,11,0,0,0,0,0,0,10,14,5,6,0,6,0,0,11,12,0,0,0,0,0,13,12,0,5,0,0,15,11,13,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "15\n",
+     "out": "W shape 64 5\nrow 16: predicted 2 true 2\nrow 17: predicted 2 true 2\nrow 18: predicted 6 true 6\nrow 19: predicted 2 true 2\ncorrect 4 of 4",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n1,0,0,0,16,16,0,0,0,4,0,13,14,12,0,0,0,0,13,0,15,16,0,0,0,8,2,0,15,16,0,0,0,14,16,9,9,10,14,0,0,4,0,0,11,11,0,0,0,0,0,0,14,9,0,0,0,0,0,0,16,10,0,0,4\n0,0,0,0,9,9,0,0,0,0,0,12,12,14,0,0,0,0,14,0,16,13,0,0,0,13,0,0,14,13,0,0,0,16,15,16,14,16,16,0,0,0,0,0,11,16,0,0,0,0,0,0,11,12,0,0,0,0,3,4,12,15,4,0,4\n0,4,11,13,16,15,0,0,0,14,15,0,0,16,12,0,0,0,0,0,0,10,15,0,0,0,0,0,11,11,0,0,0,0,0,13,16,0,0,0,0,0,13,9,0,0,0,0,5,13,11,0,0,0,0,0,0,11,16,12,16,16,16,0,2\n0,0,8,14,12,13,0,0,0,16,14,0,0,16,12,0,0,9,11,0,0,16,15,0,1,0,15,13,10,12,14,0,0,0,0,0,0,8,15,0,0,0,0,4,1,12,13,0,0,0,0,0,12,12,0,0,0,0,14,13,15,0,0,0,9\n0,0,13,9,11,15,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,0,13,11,14,16,12,0,0,0,10,16,0,0,10,13,0,2,16,11,0,0,16,15,3,0,15,14,0,0,12,15,0,0,0,10,16,12,15,0,0,6\n0,0,11,16,9,11,0,0,0,15,13,0,0,16,12,0,2,12,13,0,0,12,13,0,3,0,15,14,8,14,16,0,0,0,0,0,0,12,14,0,0,0,0,6,0,14,12,0,0,0,0,0,9,11,0,0,0,0,16,16,12,0,0,0,9\n0,0,12,16,12,14,2,0,0,13,11,0,0,13,11,0,0,0,0,0,0,9,16,0,0,0,0,13,14,16,0,0,0,0,0,0,0,16,10,0,0,0,0,0,0,14,13,0,0,12,12,0,0,16,16,0,0,3,10,8,16,11,0,0,3\n0,3,10,15,15,16,0,0,0,16,15,0,0,16,13,0,0,0,0,0,0,10,14,0,0,0,0,0,13,12,0,0,0,0,0,12,16,0,0,2,0,0,15,9,0,0,0,0,5,15,10,0,0,0,0,0,0,9,16,14,12,14,16,0,2\n0,0,14,12,11,14,0,0,0,14,15,0,0,12,12,0,0,0,0,0,0,12,8,0,0,3,0,12,15,15,0,0,0,0,0,0,0,12,16,0,0,0,0,0,0,13,14,0,0,10,16,0,4,14,11,0,0,0,16,16,16,16,0,4,3\n0,0,14,12,11,16,0,0,7,15,8,0,0,0,0,0,0,8,15,3,0,0,0,0,0,15,10,14,16,12,0,0,0,10,14,0,0,10,15,0,0,15,12,0,0,14,14,3,0,12,14,0,1,12,9,0,0,0,16,16,15,11,0,0,6\n0,0,0,0,12,8,0,0,0,0,0,12,12,16,0,0,0,0,15,0,16,14,0,0,0,16,0,0,15,12,0,0,0,15,14,13,14,16,13,0,0,0,0,0,13,15,0,0,0,0,0,0,10,10,0,0,0,0,1,4,13,14,4,0,4\n0,0,13,16,13,12,0,0,0,12,9,0,0,11,11,0,0,0,0,0,0,10,16,0,0,0,0,11,16,14,0,0,0,2,0,0,0,16,10,0,0,0,0,0,0,16,13,0,0,10,13,0,0,16,15,0,0,2,9,10,14,10,0,0,3\n0,0,11,8,12,13,0,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,2,14,9,14,16,10,0,0,0,12,16,0,0,8,13,0,0,15,11,0,0,15,16,3,0,13,12,0,0,9,14,0,0,0,10,16,12,16,0,0,6\n0,0,10,15,12,13,0,0,0,14,16,0,0,16,12,0,0,10,13,0,0,14,13,1,2,0,11,12,9,15,14,0,0,0,0,0,0,10,14,0,0,0,0,3,1,12,12,0,3,0,0,0,11,10,0,0,0,0,16,16,15,0,0,0,9\n0,5,9,13,15,14,0,0,0,16,16,0,0,16,13,0,0,0,0,0,0,11,12,0,0,0,0,0,10,11,0,0,0,0,0,13,15,0,0,1,0,0,16,10,0,0,0,0,4,13,11,0,0,0,0,0,0,8,14,10,14,15,14,0,2\n0,2,11,14,13,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,9,11,0,0,0,0,0,10,9,0,0,0,0,0,13,15,0,0,2,0,0,14,10,0,0,0,0,4,15,9,0,0,0,0,0,0,10,16,12,13,13,16,0,2\n0,5,9,16,15,16,0,0,0,16,16,0,0,16,11,0,0,0,0,0,0,12,13,0,0,0,0,0,11,8,0,0,0,0,0,12,16,0,0,3,0,0,15,11,0,0,0,0,5,15,11,0,0,0,0,0,0,11,14,12,12,14,13,0,2\n0,0,12,12,12,16,2,0,0,16,11,0,0,0,0,0,0,16,14,0,0,0,0,0,0,14,9,14,15,11,0,0,0,10,14,0,0,10,14,0,0,16,9,0,0,14,15,2,0,13,12,0,0,9,15,0,0,0,10,16,11,16,0,0,6\n0,0,11,16,16,16,0,0,5,15,16,0,0,11,15,0,0,0,0,0,0,13,11,0,0,0,0,0,16,14,0,0,0,0,0,12,12,0,1,0,0,0,16,11,0,0,6,0,0,14,11,0,0,0,0,0,0,11,12,14,15,16,14,0,2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "W's columns are the mean training pictures of the 3 digits seen in the first 9 rows; the biggest score wins: correct 6 of 6."
+    },
+    {
+     "test": 1,
+     "why": "W's columns are the mean training pictures of the 4 digits seen in the first 12 rows; the biggest score wins: correct 6 of 6."
+    },
+    {
+     "test": 2,
+     "why": "W's columns are the mean training pictures of the 3 digits seen in the first 9 rows; the biggest score wins: correct 5 of 5."
+    }
+   ],
+   "hints": {
+    "idea": "A layer can be built by hand: each column is a template picture, and x @ w is big when x looks like it. The bias -0.5 x |m| squared makes this the same as choosing the nearest mean.",
+    "approach": "Use boolean masks to take the training rows of each class and .mean(axis=0). W = M.T, b = -0.5 * (M ** 2).sum(axis=1).",
+    "outline": "Split by t; classes; M; W; b; scores = Xte @ W + b; argmax per row gives classes[j]; count right."
+   },
+   "tutorial": {
+    "steps": [
+     "Read t and the CSV; X = pixels / 16 and y = digit.",
+     "Split into the first t rows (train) and the rest (test).",
+     "classes = sorted(set(ytr)); M = mean picture per class.",
+     "W = M.T and b = -0.5 * (M ** 2).sum(axis=1).",
+     "Scores for the test rows; the argmax gives the predicted class; print each row and the count."
+    ],
+    "why": "This joins the whole lesson: a weight matrix with one column per neuron, a bias per neuron, a batch through X @ W + b and the biggest output as the answer. Here the weights come from averages; in Chapter 4 a network learns them. Time O(rows x 64 x classes)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nt = int(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\nXtr, ytr, Xte, yte = X[:t], y[:t], X[t:], y[t:]\nclasses = sorted(set(ytr.tolist()))\nM = np.array([Xtr[ytr == c].mean(axis=0) for c in classes])\nW = M.T\nb = -0.5 * (M ** 2).sum(axis=1)\nprint(\"W shape\", W.shape[0], W.shape[1])\nscores = Xte @ W + b\nright = 0\nfor i, (row, true) in enumerate(zip(scores, yte), start=t + 1):\n    pred = classes[int(np.argmax(row))]\n    right += pred == true\n    print(f\"row {i}: predicted {pred} true {true}\")\nprint(f\"correct {right} of {len(yte)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nt = int(input())\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\ny = digits[\"digit\"].to_numpy()\n# W: one column per digit class (the mean training picture); b = -0.5 * squared length of each mean\nprint(\"W shape\", 64, 0)\nprint(f\"correct 0 of {len(y) - t}\")\n"
+   },
+   "mistake": {
+    "text": "Making W = M (classes x 64), so Xte @ W fails.",
+    "why": "One column per class: W = M.T has shape (64, classes)."
+   }
+  }
+ ]
+}

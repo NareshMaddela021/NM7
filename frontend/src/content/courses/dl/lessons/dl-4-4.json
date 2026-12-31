@@ -1,0 +1,550 @@
+{
+ "id": "dl-4-4",
+ "course": "dl",
+ "chapter": 4,
+ "n": 4,
+ "title": "Vanishing and exploding gradients",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees in numpy why gradients shrink or grow through depth (products of slopes, sigmoid's 0.25, ReLU's 1), measures them layer by layer and clips them by value and by norm.",
+ "words": [
+  {
+   "te": "కనుమరుగయ్యే ప్రవణత",
+   "en": "vanishing gradient",
+   "meaning": "A gradient that becomes almost 0 in the first layers because it is multiplied by many small slopes on the way back."
+  },
+  {
+   "te": "పేలిపోయే ప్రవణత",
+   "en": "exploding gradient",
+   "meaning": "A gradient that becomes huge in the first layers because it is multiplied by many big factors; the weights jump and the loss becomes nan."
+  },
+  {
+   "te": "ప్రవణత కత్తిరింపు",
+   "en": "gradient clipping",
+   "meaning": "Making a gradient no longer than a limit c before the update: g * c / norm when the norm is above c."
+  },
+  {
+   "te": "లోతు",
+   "en": "depth",
+   "meaning": "The number of layers a gradient has to pass through from the loss to a weight."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A product of many slopes",
+   "text": "4.2 లో చూశాం: మొదటి పొర gradient అంటే పై నుంచి కింద వరకు అన్ని local gradients గుణకారం. ప్రతి పొర 0.25 తో గుణిస్తే? 10 పొరల తర్వాత 0.25 ** 10 = 9.54e-07, దాదాపు సున్నా: ఇదే కనుమరుగయ్యే ప్రవణత (vanishing gradient). ప్రతి పొర 1.5 తో గుణిస్తే 20 పొరల తర్వాత 3.33e+03: ఇదే పేలిపోయే ప్రవణత (exploding gradient). కోడ్ లో for loop ప్రతి లోతుకు (depth) రెండు గుణకారాలు ముద్రిస్తుంది. e-07 అంటే దశాంశం తర్వాత 7 స్థానాలు జరపడం. లోతైన network లో కింది పొరలు నేర్చుకోవడం కష్టమయ్యేది అందుకే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "for depth in [1, 5, 10, 20]:",
+    "    small = 0.25 ** depth",
+    "    big = 1.5 ** depth",
+    "    print(\"depth\", depth, \"0.25 gives\", f\"{small:.2e}\", \"1.5 gives\", f\"{big:.2e}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "depth 1 0.25 gives 2.50e-01 1.5 gives 1.50e+00",
+    "depth 5 0.25 gives 9.77e-04 1.5 gives 7.59e+00",
+    "depth 10 0.25 gives 9.54e-07 1.5 gives 5.77e+01",
+    "depth 20 0.25 gives 9.09e-13 1.5 gives 3.33e+03"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for depth in [1, 5, 10, 20]:",
+        "    small = 0.25 ** depth",
+        "    big = 1.5 ** depth",
+        "    print(\"depth\", depth, \"0.25 gives\", f\"{small:.2e}\", \"1.5 gives\", f\"{big:.2e}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 1 0.25 gives 2.50e-01 1.5 gives 1.50e+00",
+        "depth 5 0.25 gives 9.77e-04 1.5 gives 7.59e+00",
+        "depth 10 0.25 gives 9.54e-07 1.5 gives 5.77e+01",
+        "depth 20 0.25 gives 9.09e-13 1.5 gives 3.33e+03"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Sigmoid's slope is at most 0.25",
+   "text": "ఎందుకు 0.25? sigmoid local gradient s * (1 - s) (4.2). z = 0 వద్ద అది అత్యధికంగా 0.25, z = 6 వద్ద 0.0025 మాత్రమే. కాబట్టి ప్రతి sigmoid పొర gradient ను కనీసం 4 రెట్లు చిన్నది చేస్తుంది. ReLU (2.3) slope z > 0 అయితే సరిగ్గా 1: gradient చిన్నది కాకుండా అలాగే వెళ్తుంది. అందుకే ఈ రోజుల్లో లోతైన networks hidden పొరల్లో ReLU వాడతాయి. కోడ్ లో z విలువల array కి రెండు slopes ఒకేసారి లెక్కిస్తాం. tanh slope 1 - t ** 2 అత్యధికంగా 1, కానీ పెద్ద z వద్ద అదీ సున్నాకు దగ్గర.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "z = np.array([-6.0, -2.0, 0.0, 2.0, 6.0])",
+    "s = 1 / (1 + np.exp(-z))",
+    "sig_slope = s * (1 - s)",
+    "relu_slope = (z > 0).astype(float)",
+    "print(\"sigmoid slope\", np.round(sig_slope, 4))",
+    "print(\"relu slope   \", relu_slope)",
+    "print(\"largest sigmoid slope\", sig_slope.max())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "sigmoid slope [0.0025 0.105  0.25   0.105  0.0025]",
+    "relu slope    [0. 0. 0. 1. 1.]",
+    "largest sigmoid slope 0.25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "z = np.array([-6.0, -2.0, 0.0, 2.0, 6.0])",
+        "s = 1 / (1 + np.exp(-z))",
+        "sig_slope = s * (1 - s)",
+        "relu_slope = (z > 0).astype(float)",
+        "print(\"sigmoid slope\", np.round(sig_slope, 4))",
+        "print(\"relu slope   \", relu_slope)",
+        "print(\"largest sigmoid slope\", sig_slope.max())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sigmoid slope [0.0025 0.105  0.25   0.105  0.0025]",
+        "relu slope    [0. 0. 0. 1. 1.]",
+        "largest sigmoid slope 0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Ten layers: sigmoid fades, ReLU keeps going",
+   "text": "ఇప్పుడు నిజమైన 10 పొరల network, ఒక్కో పొరలో 8 units, seeded rng తో బరువులు. layer_grads function forward లో ప్రతి z ను దాచుకుని, backward లో ప్రతి పొర దగ్గర gradient పరిమాణం (np.linalg.norm) ముద్రిస్తుంది. sigmoid తో పై పొర 8.86e-01, మొదటి పొర 1.23e-07: దాదాపు సున్నా, అంటే మొదటి పొరలు నేర్చుకోవు. ReLU తో (బరువులు √2 రెట్లు, 7.4 లో కారణం) మొదటి పొర 3.39e-01, పై పొర 2.11e+00: అదే స్థాయిలో. ఒక digit reader కి 3 పొరలు చాలు, కానీ crop photo network కి 50 పొరలు ఉండొచ్చు: అక్కడ ఈ తేడా చాలా పెద్దది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "width, depth = 8, 10",
+    "Ws = [rng.normal(0, 1 / np.sqrt(width), (width, width)) for _ in range(depth)]",
+    "x = rng.normal(0, 1, width)",
+    "",
+    "def layer_grads(act, slope, scale):",
+    "    h, zs = x, []",
+    "    for W in Ws:                       # forward, keep every z",
+    "        z = h @ (scale * W)",
+    "        zs.append(z)",
+    "        h = act(z)",
+    "    g, sizes = np.ones(width), []",
+    "    for W, z in zip(Ws[::-1], zs[::-1]):   # backward",
+    "        g = (g * slope(z)) @ (scale * W).T",
+    "        sizes.append(np.linalg.norm(g))",
+    "    return sizes[::-1]                 # layer 1 first",
+    "",
+    "sig = lambda z: 1 / (1 + np.exp(-z))",
+    "relu = lambda z: np.maximum(0, z)",
+    "s_sizes = layer_grads(sig, lambda z: sig(z) * (1 - sig(z)), 1.0)",
+    "r_sizes = layer_grads(relu, lambda z: (z > 0) * 1.0, np.sqrt(2))",
+    "print(\"sigmoid layer 1\", f\"{s_sizes[0]:.2e}\", \"layer 10\", f\"{s_sizes[-1]:.2e}\")",
+    "print(\"relu    layer 1\", f\"{r_sizes[0]:.2e}\", \"layer 10\", f\"{r_sizes[-1]:.2e}\")"
+   ],
+   "newLine": 20,
+   "answer": [
+    "sigmoid layer 1 1.23e-07 layer 10 8.86e-01",
+    "relu    layer 1 3.39e-01 layer 10 2.11e+00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "width, depth = 8, 10",
+        "Ws = [rng.normal(0, 1 / np.sqrt(width), (width, width)) for _ in range(depth)]",
+        "x = rng.normal(0, 1, width)",
+        "",
+        "def layer_grads(act, slope, scale):",
+        "    h, zs = x, []",
+        "    for W in Ws:                       # forward, keep every z",
+        "        z = h @ (scale * W)",
+        "        zs.append(z)",
+        "        h = act(z)",
+        "    g, sizes = np.ones(width), []",
+        "    for W, z in zip(Ws[::-1], zs[::-1]):   # backward",
+        "        g = (g * slope(z)) @ (scale * W).T",
+        "        sizes.append(np.linalg.norm(g))",
+        "    return sizes[::-1]                 # layer 1 first",
+        "",
+        "sig = lambda z: 1 / (1 + np.exp(-z))",
+        "relu = lambda z: np.maximum(0, z)",
+        "s_sizes = layer_grads(sig, lambda z: sig(z) * (1 - sig(z)), 1.0)",
+        "r_sizes = layer_grads(relu, lambda z: (z > 0) * 1.0, np.sqrt(2))",
+        "print(\"sigmoid layer 1\", f\"{s_sizes[0]:.2e}\", \"layer 10\", f\"{s_sizes[-1]:.2e}\")",
+        "print(\"relu    layer 1\", f\"{r_sizes[0]:.2e}\", \"layer 10\", f\"{r_sizes[-1]:.2e}\")"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sigmoid layer 1 1.23e-07 layer 10 8.86e-01",
+        "relu    layer 1 3.39e-01 layer 10 2.11e+00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Ten sigmoid layers at their best",
+   "text": "ఇప్పుడు మీరు ఊహించండి. 10 sigmoid పొరలు, ప్రతి బరువు 1, ప్రతి z = 0 (sigmoid slope అత్యధికంగా ఉండే చోటు). పై నుంచి gradient 1 వస్తే మొదటి పొరకు ఎంత చేరుతుంది? కోడ్ చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "g = 1.0",
+    "for layer in range(10):",
+    "    g = g * 0.25 * 1.0        # sigmoid slope at z = 0, times the weight 1",
+    "print(\"gradient at layer 1:\", f\"{g:.7f}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "gradient at layer 1: 0.0000010"
+   ],
+   "guess": {
+    "question": "Ten sigmoid layers, every weight 1 and every z = 0 (the best case). A gradient of 1 at the top reaches layer 1 as about:",
+    "options": [
+     "0.25",
+     "0.025",
+     "0.000001",
+     "2.5"
+    ],
+    "answer": 2,
+    "explain": "Each layer multiplies by 0.25, so 0.25 ** 10 = 0.00000095, about one millionth. Even in the best case the first layers get almost no signal."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "g = 1.0",
+        "for layer in range(10):",
+        "    g = g * 0.25 * 1.0        # sigmoid slope at z = 0, times the weight 1",
+        "print(\"gradient at layer 1:\", f\"{g:.7f}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "g = 1.0",
+        "for layer in range(10):",
+        "    g = g * 0.25 * 1.0        # sigmoid slope at z = 0, times the weight 1",
+        "print(\"gradient at layer 1:\", f\"{g:.7f}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "gradient at layer 1: 0.0000010"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Exploding gradients and clipping",
+   "text": "బరువులు పెద్దవైతే వ్యతిరేకం జరుగుతుంది. కోడ్ లో ReLU పొరల బరువులు 3 రెట్లు: మొదటి పొర gradient పరిమాణం 624.9, ఒక్క అడుగుతో బరువులు ఎక్కడికో ఎగిరిపోతాయి, loss చాలా పెద్దదై చివరికి nan కావచ్చు. పరిష్కారం ప్రవణత కత్తిరింపు (gradient clipping). norm ద్వారా: norm > c అయితే g = g * c / norm, దిశ అలాగే ఉంటుంది, పొడవు మాత్రమే c అవుతుంది. ఇక్కడ c = 5: clipped norm 5.0. RNN లు (Chapter 11), electricity demand లాంటి పొడవైన sequences లో ఇది తప్పనిసరి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "width, depth = 8, 10",
+    "Ws = [rng.normal(0, 1 / np.sqrt(width), (width, width)) for _ in range(depth)]",
+    "x = rng.normal(0, 1, width)",
+    "",
+    "def layer_grads(act, slope, scale):",
+    "    h, zs = x, []",
+    "    for W in Ws:                       # forward, keep every z",
+    "        z = h @ (scale * W)",
+    "        zs.append(z)",
+    "        h = act(z)",
+    "    g, sizes = np.ones(width), []",
+    "    for W, z in zip(Ws[::-1], zs[::-1]):   # backward",
+    "        g = (g * slope(z)) @ (scale * W).T",
+    "        sizes.append(np.linalg.norm(g))",
+    "    return sizes[::-1]                 # layer 1 first",
+    "",
+    "sig = lambda z: 1 / (1 + np.exp(-z))",
+    "relu = lambda z: np.maximum(0, z)",
+    "sizes = layer_grads(relu, lambda z: (z > 0) * 1.0, 3.0)",
+    "print(\"big weights: layer 1\", f\"{sizes[0]:.1f}\", \"layer 10\", f\"{sizes[-1]:.1f}\")",
+    "g = np.array([30.0, -40.0])           # a gradient with norm 50",
+    "c = 5.0",
+    "norm = np.linalg.norm(g)",
+    "if norm > c:",
+    "    g = g * c / norm",
+    "print(\"clipped\", g, \"norm\", np.linalg.norm(g))"
+   ],
+   "newLine": 26,
+   "answer": [
+    "big weights: layer 1 624.9 layer 10 4.5",
+    "clipped [ 3. -4.] norm 5.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "width, depth = 8, 10",
+        "Ws = [rng.normal(0, 1 / np.sqrt(width), (width, width)) for _ in range(depth)]",
+        "x = rng.normal(0, 1, width)",
+        "",
+        "def layer_grads(act, slope, scale):",
+        "    h, zs = x, []",
+        "    for W in Ws:                       # forward, keep every z",
+        "        z = h @ (scale * W)",
+        "        zs.append(z)",
+        "        h = act(z)",
+        "    g, sizes = np.ones(width), []",
+        "    for W, z in zip(Ws[::-1], zs[::-1]):   # backward",
+        "        g = (g * slope(z)) @ (scale * W).T",
+        "        sizes.append(np.linalg.norm(g))",
+        "    return sizes[::-1]                 # layer 1 first",
+        "",
+        "sig = lambda z: 1 / (1 + np.exp(-z))",
+        "relu = lambda z: np.maximum(0, z)",
+        "sizes = layer_grads(relu, lambda z: (z > 0) * 1.0, 3.0)",
+        "print(\"big weights: layer 1\", f\"{sizes[0]:.1f}\", \"layer 10\", f\"{sizes[-1]:.1f}\")",
+        "g = np.array([30.0, -40.0])           # a gradient with norm 50",
+        "c = 5.0",
+        "norm = np.linalg.norm(g)",
+        "if norm > c:",
+        "    g = g * c / norm",
+        "print(\"clipped\", g, \"norm\", np.linalg.norm(g))"
+       ],
+       "cur": 26
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "big weights: layer 1 624.9 layer 10 4.5",
+        "clipped [ 3. -4.] norm 5.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a bigger learning rate",
+   "text": "చాలామంది చేసే తప్పు: కింది పొరలు నేర్చుకోవడం లేదని learning rate ను 1000 రెట్లు పెంచడం. Arjun అదే చేస్తాడు. step 3 లోని sigmoid network లో మొదటి పొర gradient 1.23e-07, పై పొర 0.886. lr = 0.1 తో మొదటి పొర అడుగు 1.2e-08, పై పొర అడుగు 0.09. lr = 100 తో మొదటి పొర అడుగు 1.2e-05 మాత్రమే, కానీ పై పొర అడుగు 88.60: పై పొర ఎగిరిపోతుంది. ఒకే lr రెండింటికీ సరిపోదు. సరిచేయడం: hidden పొరల్లో ReLU, మంచి ప్రారంభ బరువులు (7.4), batch norm (7.5), skip connections (10.1).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "grad_first, grad_top = 1.23e-07, 0.886   # the sigmoid network of step 3",
+    "for lr in [0.1, 100.0]:",
+    "    step_first = lr * grad_first",
+    "    step_top = lr * grad_top",
+    "    print(\"lr\", lr, \"first layer step\", f\"{step_first:.1e}\", \"top layer step\", f\"{step_top:.2f}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "lr 0.1 first layer step 1.2e-08 top layer step 0.09",
+    "lr 100.0 first layer step 1.2e-05 top layer step 88.60"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "grad_first, grad_top = 1.23e-07, 0.886   # the sigmoid network of step 3",
+        "for lr in [0.1, 100.0]:",
+        "    step_first = lr * grad_first",
+        "    step_top = lr * grad_top",
+        "    print(\"lr\", lr, \"first layer step\", f\"{step_first:.1e}\", \"top layer step\", f\"{step_top:.2f}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lr 0.1 first layer step 1.2e-08 top layer step 0.09",
+        "lr 100.0 first layer step 1.2e-05 top layer step 88.60"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Vanishing and exploding gradients",
+   "text": "ఇవే కనుమరుగయ్యే, పేలిపోయే ప్రవణతలు (vanishing and exploding gradients): లోతులో చాలా local gradients గుణించడం వల్ల gradient సున్నా వైపు లేదా అనంతం వైపు వెళ్తుంది. నివారణలు: ReLU, సరైన ప్రారంభ బరువులు, clipping. కోడ్ లో clip_by_norm మన function. PyTorch లో loss.backward() తర్వాత, optimizer step ముందు torch.nn.utils.clip_grad_norm_ ఇదే చేస్తుంది. ఆ lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి. అది కత్తిరించే ముందు norm 50 అని ఇచ్చి, grad ను [3, -4] చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def clip_by_norm(g, c):",
+    "    norm = np.linalg.norm(g)",
+    "    return g * c / norm if norm > c else g",
+    "",
+    "print(\"numpy:\", clip_by_norm(np.array([30.0, -40.0]), 5.0))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# w = torch.tensor([1.0, 2.0], requires_grad=True)",
+    "# loss = 30 * w[0] - 40 * w[1]",
+    "# loss.backward()                                  # w.grad is [30, -40]",
+    "# total = torch.nn.utils.clip_grad_norm_([w], max_norm=5.0)",
+    "# print(round(total.item(), 1))                    # 50.0",
+    "# print([round(v, 4) for v in w.grad.tolist()])    # [3.0, -4.0]"
+   ],
+   "newLine": 3,
+   "answer": [
+    "numpy: [ 3. -4.]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def clip_by_norm(g, c):",
+        "    norm = np.linalg.norm(g)",
+        "    return g * c / norm if norm > c else g",
+        "",
+        "print(\"numpy:\", clip_by_norm(np.array([30.0, -40.0]), 5.0))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# w = torch.tensor([1.0, 2.0], requires_grad=True)",
+        "# loss = 30 * w[0] - 40 * w[1]",
+        "# loss.backward()                                  # w.grad is [30, -40]",
+        "# total = torch.nn.utils.clip_grad_norm_([w], max_norm=5.0)",
+        "# print(round(total.item(), 1))                    # 50.0",
+        "# print([round(v, 4) for v in w.grad.tolist()])    # [3.0, -4.0]"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numpy: [ 3. -4.]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "The gradient at an early layer is a product of the local gradients of every layer above it.",
+  "Sigmoid's slope is at most 0.25, so each sigmoid layer shrinks the gradient at least 4 times: it vanishes in deep networks.",
+  "ReLU's slope is 1 where it is on, so the gradient keeps its size; hidden layers of deep networks use ReLU.",
+  "Big weights multiply the gradient up and it explodes; clipping by norm (g * c / norm when the norm is above c) keeps the step safe.",
+  "A bigger learning rate does not fix vanishing gradients: it blows up the top layers first."
+ ],
+ "recap": [
+  "Deep means many multiplications on the way back: below 1 they vanish, above 1 they explode.",
+  "Use ReLU in hidden layers, sensible starting weights (7.4) and clip by norm when gradients are big.",
+  "In PyTorch, torch.nn.utils.clip_grad_norm_ clips after loss.backward(); try it in Google Colab."
+ ]
+}
