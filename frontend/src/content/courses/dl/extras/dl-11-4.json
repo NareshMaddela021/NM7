@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-11-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Time split first; mean and std from the training part only.",
+   "Scale: s = (x - mean) / std. Undo: s * std + mean.",
+   "Score every model on the same test hours, in MW.",
+   "Baselines: last hour, linear on the window.",
+   "Video: last hour 4.23, linear 1.84, RNN 1.97, LSTM 1.82: nearly a tie between linear and LSTM."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nhist = np.array([40.0, 50.0, 60.0])\nmu, sd = hist.mean(), hist.std()\nprint((np.array([55.0]) - mu) / sd)\n",
+    "note": "Scale new values with the statistics of the training part."
+   },
+   {
+    "code": "from sklearn.linear_model import LinearRegression\n\nreg = LinearRegression()\n# reg.fit(train_windows, train_targets); reg.predict(test_windows)\n",
+    "note": "The linear baseline from the ML course: one weight per hour of the window."
+   },
+   {
+    "code": "def pct_below(base, err):\n    return 100 * (base - err) / base\n\nprint(round(pct_below(10.0, 7.5), 1))   # 25.0\n",
+    "note": "How much lower an error is than the baseline's, in percent."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# lstm = nn.LSTM(1, 32, batch_first=True); head = nn.Linear(32, 1)\n# seq, (h_n, c_n) = lstm(x)   # x (batch, 24, 1)\n# y = head(h_n[-1])           # (batch, 1)\n",
+    "note": "A forecaster: the LSTM's last hidden state goes into a linear layer."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reporting the MAE of scaled numbers as if it were MW.",
+    "fix": "Undo the scaling (pred * std + mean) before the MAE."
+   },
+   {
+    "mistake": "Taking mean and std from all hours, test included.",
+    "fix": "Use the training hours only, so the test stays unseen."
+   },
+   {
+    "mistake": "Calling 1.82 against 1.84 a clear win for the LSTM.",
+    "fix": "A 1 percent gap is nearly a tie; prefer the simpler model unless the gap is clear."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In the video, the last hour's error is 4.23 MW and the linear model's 1.84 MW. About how much lower is the linear error?",
+   "options": [
+    "About 23 percent",
+    "About 44 percent",
+    "About 57 percent",
+    "About 230 percent"
+   ],
+   "answer": 2,
+   "explain": "(4.23 - 1.84) / 4.23 = 0.565, about 57 percent lower."
+  },
+  {
+   "q": "The video's LSTM has MAE 1.82 MW and the linear model 1.84 MW. What is the honest summary?",
+   "options": [
+    "The LSTM is clearly better",
+    "Nearly a tie: the LSTM is not clearly better",
+    "The linear model is clearly better",
+    "Both are worse than the last hour"
+   ],
+   "answer": 1,
+   "explain": "0.02 MW is about 1 percent. That is nearly a tie, so the extra size of the LSTM is not clearly worth it."
+  },
+  {
+   "q": "A forecast in scaled units is 0.5; the training mean is 50 MW and std 10 MW. What is it in MW?",
+   "options": [
+    "50.5",
+    "55",
+    "5",
+    "45"
+   ],
+   "answer": 1,
+   "explain": "Undo the scaling: 0.5 x 10 + 50 = 55 MW."
+  },
+  {
+   "q": "Where should the mean and std for scaling come from?",
+   "options": [
+    "All the hours",
+    "The test hours",
+    "The training hours only",
+    "Any one day"
+   ],
+   "answer": 2,
+   "explain": "Only the training hours: using the test hours would let the test leak into training."
+  },
+  {
+   "q": "In the video, which model had the highest error of the three learned models (linear, RNN, LSTM)?",
+   "options": [
+    "Linear",
+    "RNN",
+    "LSTM",
+    "They were equal"
+   ],
+   "answer": 1,
+   "explain": "The RNN's 1.97 MW is above linear's 1.84 and the LSTM's 1.82. A deep model is not automatically better."
+  }
+ ]
+}

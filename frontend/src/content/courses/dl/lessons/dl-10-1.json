@@ -1,0 +1,607 @@
+{
+ "id": "dl-10-1",
+ "course": "dl",
+ "chapter": 10,
+ "n": 1,
+ "title": "LeNet to ResNet",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student follows the CNN family from LeNet through AlexNet and VGG to ResNet, counts their weights, and computes a residual block out = ReLU(F(x) + x) and its gradient in numpy.",
+ "words": [
+  {
+   "te": "గ్రహణ క్షేత్రం",
+   "en": "receptive field",
+   "meaning": "The patch of the input picture that one output number depends on. Two 3 x 3 layers see a 5 x 5 patch."
+  },
+  {
+   "te": "లోతైన సాదా నెట్‌వర్క్",
+   "en": "plain deep network",
+   "meaning": "Many layers stacked one after another with no shortcuts; very deep ones train badly."
+  },
+  {
+   "te": "దాటవేసే దారి",
+   "en": "skip connection",
+   "meaning": "A path that carries a block's input past its layers and adds it to their output: out = F(x) + x."
+  },
+  {
+   "te": "అవశేష బ్లాక్",
+   "en": "residual block",
+   "meaning": "Two layers F with a skip around them; the layers only learn the change F(x) to add to x."
+  },
+  {
+   "te": "ప్రొజెక్షన్ దారి",
+   "en": "projection shortcut",
+   "meaning": "When the block changes the size, the skip multiplies x by a matrix (a 1 x 1 conv in a CNN) so the shapes match."
+  },
+  {
+   "te": "అవశేష నెట్‌వర్క్",
+   "en": "ResNet",
+   "meaning": "A network made of residual blocks; ResNet18 has 11,689,512 weights and ends in a 512 to 1000 dense layer."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "LeNet: the first famous CNN",
+   "text": "1998 లో వచ్చిన LeNet చేతిరాత అంకెలను (బ్యాంకు చెక్కులు, పిన్ కోడ్‌లు) చదివిన మొదటి ప్రసిద్ధ CNN. దాని ఆకారం: 32 x 32 బొమ్మ, 5 x 5 conv తో 6 filters (28 x 28), pooling (14 x 14), 16 filters (10 x 10), pooling (5 x 5), తర్వాత 16 x 5 x 5 = 400 numbers నుంచి dense layers 120, 84, 10. లైన్ వారీగా: conv_weights ఒక conv layer బరువులు లెక్కిస్తుంది (9.4): k x k x c_in x c_out filters, ప్రతి filter కు ఒక bias. dense_weights అదే పని dense layer కు (3.1). మొత్తం LeNet కి 61,706 బరువులు మాత్రమే: ఈ రోజు ఫోన్ లో ఉండే model కంటే చాలా చిన్నది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def conv_weights(k, c_in, c_out):",
+    "    return k * k * c_in * c_out + c_out      # filters, plus one bias each",
+    "",
+    "def dense_weights(n_in, n_out):",
+    "    return n_in * n_out + n_out",
+    "",
+    "layers = [(\"conv 5x5, 1 to 6\", conv_weights(5, 1, 6)),",
+    "          (\"conv 5x5, 6 to 16\", conv_weights(5, 6, 16)),",
+    "          (\"dense 400 to 120\", dense_weights(400, 120)),",
+    "          (\"dense 120 to 84\", dense_weights(120, 84)),",
+    "          (\"dense 84 to 10\", dense_weights(84, 10))]",
+    "for name, w in layers:",
+    "    print(name, w)",
+    "print(\"LeNet total:\", sum(w for _, w in layers))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "conv 5x5, 1 to 6 156",
+    "conv 5x5, 6 to 16 2416",
+    "dense 400 to 120 48120",
+    "dense 120 to 84 10164",
+    "dense 84 to 10 850",
+    "LeNet total: 61706"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def conv_weights(k, c_in, c_out):",
+        "    return k * k * c_in * c_out + c_out      # filters, plus one bias each",
+        "",
+        "def dense_weights(n_in, n_out):",
+        "    return n_in * n_out + n_out",
+        "",
+        "layers = [(\"conv 5x5, 1 to 6\", conv_weights(5, 1, 6)),",
+        "          (\"conv 5x5, 6 to 16\", conv_weights(5, 6, 16)),",
+        "          (\"dense 400 to 120\", dense_weights(400, 120)),",
+        "          (\"dense 120 to 84\", dense_weights(120, 84)),",
+        "          (\"dense 84 to 10\", dense_weights(84, 10))]",
+        "for name, w in layers:",
+        "    print(name, w)",
+        "print(\"LeNet total:\", sum(w for _, w in layers))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "conv 5x5, 1 to 6 156",
+        "conv 5x5, 6 to 16 2416",
+        "dense 400 to 120 48120",
+        "dense 120 to 84 10164",
+        "dense 84 to 10 850",
+        "LeNet total: 61706"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "AlexNet and VGG: deeper, with small filters",
+   "text": "2012 లో AlexNet పెద్ద photo పోటీ (ImageNet, 1000 classes) గెలిచింది: ReLU (2.3), dropout (8.2), GPU లపై శిక్షణ; 61,100,840 బరువులు. 2014 లో VGG ఒకే ఆలోచన వాడింది: 5 x 5 బదులు రెండు 3 x 3 filters. ఎందుకు? రెండు 3 x 3 layers కలిసి 5 x 5 patch నే చూస్తాయి, అదే గ్రహణ క్షేత్రం (receptive field), కానీ బరువులు తక్కువ. లైన్ వారీగా: C = 64 channels; one_5x5 ఒక layer; two_3x3 రెండు layers; తేడా 28,608 బరువులు. view loop: ప్రతి 3 x 3 layer చూసే patch ను 2 పెంచుతుంది. VGG16 లో 138,357,544 బరువులు (torchvision లో లెక్కించాం).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def conv_weights(k, c_in, c_out):",
+    "    return k * k * c_in * c_out + c_out",
+    "",
+    "C = 64",
+    "one_5x5 = conv_weights(5, C, C)",
+    "two_3x3 = 2 * conv_weights(3, C, C)",
+    "print(\"one 5x5 layer:\", one_5x5)",
+    "print(\"two 3x3 layers:\", two_3x3)",
+    "print(\"saved:\", one_5x5 - two_3x3)",
+    "view = 1",
+    "for k in [3, 3]:",
+    "    view += k - 1                  # each 3x3 layer widens the view by 2",
+    "print(\"two 3x3 layers see a\", view, \"x\", view, \"patch\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "one 5x5 layer: 102464",
+    "two 3x3 layers: 73856",
+    "saved: 28608",
+    "two 3x3 layers see a 5 x 5 patch"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def conv_weights(k, c_in, c_out):",
+        "    return k * k * c_in * c_out + c_out",
+        "",
+        "C = 64",
+        "one_5x5 = conv_weights(5, C, C)",
+        "two_3x3 = 2 * conv_weights(3, C, C)",
+        "print(\"one 5x5 layer:\", one_5x5)",
+        "print(\"two 3x3 layers:\", two_3x3)",
+        "print(\"saved:\", one_5x5 - two_3x3)",
+        "view = 1",
+        "for k in [3, 3]:",
+        "    view += k - 1                  # each 3x3 layer widens the view by 2",
+        "print(\"two 3x3 layers see a\", view, \"x\", view, \"patch\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one 5x5 layer: 102464",
+        "two 3x3 layers: 73856",
+        "saved: 28608",
+        "two 3x3 layers see a 5 x 5 patch"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The skip connection: out = F(x) + x",
+   "text": "చాలా లోతైన సాదా నెట్‌వర్క్ (plain deep network) training data మీద కూడా బాగా నేర్చుకోలేకపోయింది. 2015 లో ResNet ఒక చిన్న మార్పు చేసింది: block లోపలి layers ఇచ్చే F(x) కు input x ను తిరిగి కలపడం. ఇదే దాటవేసే దారి (skip connection), ఆ block ఒక అవశేష బ్లాక్ (residual block). లైన్ వారీగా: h = ReLU(x @ W1) మొదటి layer; F = h @ W2 రెండవది; out = ReLU(F + x). F తో పోలిస్తే out లో x మిగిలి ఉంటుంది. చివరి line: అన్ని బరువులు సున్నా అయితే block x నే తిరిగి ఇస్తుంది. అంటే ఒక block కు 'ఏమీ మార్చకు' అనేది నేర్చుకోవడం చాలా సులభం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([1.0, 0.5, 2.0])",
+    "W1 = np.array([[0.2, -0.1, 0.0], [0.4, 0.3, -0.2], [-0.1, 0.2, 0.1]])",
+    "W2 = np.array([[0.5, 0.0, -0.3], [-0.2, 0.1, 0.4], [0.1, -0.4, 0.2]])",
+    "h = np.maximum(0, x @ W1)           # first layer of the block",
+    "F = h @ W2                          # second layer: F(x)",
+    "out = np.maximum(0, F + x)          # add the input back, then ReLU",
+    "print(\"F(x):\", \" \".join(f\"{v:.3f}\" for v in F))",
+    "print(\"out: \", \" \".join(f\"{v:.3f}\" for v in out))",
+    "Z = np.zeros((3, 3))",
+    "same = np.maximum(0, np.maximum(0, x @ Z) @ Z + x)",
+    "print(\"all-zero block:\", \" \".join(f\"{v:.3f}\" for v in same))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "F(x): 0.020 0.005 0.140",
+    "out:  1.020 0.505 2.140",
+    "all-zero block: 1.000 0.500 2.000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([1.0, 0.5, 2.0])",
+        "W1 = np.array([[0.2, -0.1, 0.0], [0.4, 0.3, -0.2], [-0.1, 0.2, 0.1]])",
+        "W2 = np.array([[0.5, 0.0, -0.3], [-0.2, 0.1, 0.4], [0.1, -0.4, 0.2]])",
+        "h = np.maximum(0, x @ W1)           # first layer of the block",
+        "F = h @ W2                          # second layer: F(x)",
+        "out = np.maximum(0, F + x)          # add the input back, then ReLU",
+        "print(\"F(x):\", \" \".join(f\"{v:.3f}\" for v in F))",
+        "print(\"out: \", \" \".join(f\"{v:.3f}\" for v in out))",
+        "Z = np.zeros((3, 3))",
+        "same = np.maximum(0, np.maximum(0, x @ Z) @ Z + x)",
+        "print(\"all-zero block:\", \" \".join(f\"{v:.3f}\" for v in same))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "F(x): 0.020 0.005 0.140",
+        "out:  1.020 0.505 2.140",
+        "all-zero block: 1.000 0.500 2.000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Why skips help the gradient",
+   "text": "4.4 లో చూశాం: chain rule (1.4) లో slopes గుణకారం అవుతాయి, చిన్న slopes చాలా layers లో గుణిస్తే gradient మాయమవుతుంది. out = F(x) + x కు slope F' + 1. లైన్ వారీగా: s 20 blocks లో F యొక్క slopes, seeded rng తో -0.2 నుంచి 0.2 మధ్య (ఉదాహరణ సంఖ్యలు). సాదా network లో gradient = s ల గుణకారం: 2.1e-21, దాదాపు సున్నా. skips తో gradient = (1 + s) ల గుణకారం: 0.93, 1 కి దగ్గర. loop: లోతు పెరిగే కొద్దీ సాదా gradient కూలిపోతుంది, skip ఉన్నది నిలబడుతుంది. అందుకే ResNet 18, 50, 152 layers వరకు train అవుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "s = rng.uniform(-0.2, 0.2, 20)        # slope of F in each of 20 blocks",
+    "plain = np.prod(s)                    # chain rule: multiply the slopes",
+    "residual = np.prod(1 + s)             # out = F(x) + x has slope F' + 1",
+    "print(\"plain, 20 layers:\", f\"{abs(plain):.1e}\")",
+    "print(\"with skips:\", round(float(residual), 3))",
+    "for depth in [2, 5, 10]:",
+    "    p = abs(np.prod(s[:depth]))",
+    "    r = np.prod(1 + s[:depth])",
+    "    print(depth, \"blocks: plain\", f\"{p:.1e}\", \"skips\", round(float(r), 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "plain, 20 layers: 2.1e-21",
+    "with skips: 0.93",
+    "2 blocks: plain 5.0e-03 skips 0.958",
+    "5 blocks: plain 2.2e-05 skips 0.71",
+    "10 blocks: plain 4.4e-11 skips 1.124"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "s = rng.uniform(-0.2, 0.2, 20)        # slope of F in each of 20 blocks",
+        "plain = np.prod(s)                    # chain rule: multiply the slopes",
+        "residual = np.prod(1 + s)             # out = F(x) + x has slope F' + 1",
+        "print(\"plain, 20 layers:\", f\"{abs(plain):.1e}\")",
+        "print(\"with skips:\", round(float(residual), 3))",
+        "for depth in [2, 5, 10]:",
+        "    p = abs(np.prod(s[:depth]))",
+        "    r = np.prod(1 + s[:depth])",
+        "    print(depth, \"blocks: plain\", f\"{p:.1e}\", \"skips\", round(float(r), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "plain, 20 layers: 2.1e-21",
+        "with skips: 0.93",
+        "2 blocks: plain 5.0e-03 skips 0.958",
+        "5 blocks: plain 2.2e-05 skips 0.71",
+        "10 blocks: plain 4.4e-11 skips 1.124"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many weights does the skip add?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ResNet18 లో ఒక block: 64 channels, రెండు 3 x 3 convs (bias=False, ఎందుకంటే తర్వాత batch norm ఉంది, 7.5), ప్రతి batch norm కు gamma, beta (2 x 64). Skip connection కి ఎన్ని బరువులు కావాలి? సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "C = 64",
+    "conv = 3 * 3 * C * C             # bias=False: batch norm follows (7.5)",
+    "bn = 2 * C                       # gamma and beta",
+    "block = 2 * conv + 2 * bn",
+    "skip = 0                         # out = F(x) + x is just an addition",
+    "print(\"one block:\", block)",
+    "print(\"the skip adds:\", skip)",
+    "print(\"two blocks (ResNet18's first stage):\", 2 * (block + skip))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "one block: 73984",
+    "the skip adds: 0",
+    "two blocks (ResNet18's first stage): 147968"
+   ],
+   "guess": {
+    "question": "How many weights does a skip connection add when x and F(x) have the same shape?",
+    "options": [
+     "0",
+     "4,096",
+     "36,864",
+     "73,984"
+    ],
+    "answer": 0,
+    "explain": "The skip is only an addition, F(x) + x: it has no weights at all. The block's 73,984 weights are the two convs (2 x 36,864) and the two batch norms (2 x 128)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "C = 64",
+        "conv = 3 * 3 * C * C             # bias=False: batch norm follows (7.5)",
+        "bn = 2 * C                       # gamma and beta",
+        "block = 2 * conv + 2 * bn",
+        "skip = 0                         # out = F(x) + x is just an addition",
+        "print(\"one block:\", block)",
+        "print(\"the skip adds:\", skip)",
+        "print(\"two blocks (ResNet18's first stage):\", 2 * (block + skip))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "C = 64",
+        "conv = 3 * 3 * C * C             # bias=False: batch norm follows (7.5)",
+        "bn = 2 * C                       # gamma and beta",
+        "block = 2 * conv + 2 * bn",
+        "skip = 0                         # out = F(x) + x is just an addition",
+        "print(\"one block:\", block)",
+        "print(\"the skip adds:\", skip)",
+        "print(\"two blocks (ResNet18's first stage):\", 2 * (block + skip))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "one block: 73984",
+        "the skip adds: 0",
+        "two blocks (ResNet18's first stage): 147968"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the shapes do not match",
+   "text": "చాలామంది చేసే తప్పు: block channels మార్చినప్పుడు కూడా F(x) + x నేరుగా కలపడం. Arjun block 3 numbers తీసుకుని 4 ఇస్తుంది, కాబట్టి F + x విఫలం: shapes (4,), (3,) ను numpy కలపలేదు. CNN లో ఒక stage channels ను రెట్టింపు చేసినప్పుడు (64 నుంచి 128) లేదా బొమ్మను సగం చేసినప్పుడు ఇదే జరుగుతుంది. సరిదిద్దడం: ప్రొజెక్షన్ దారి (projection shortcut), shape (3, 4) ఉన్న matrix Ws, అప్పుడు x @ Ws కి 4 numbers; ResNet దీనికి 1 x 1 conv వాడుతుంది. లైన్ వారీగా: try block numpy error చూపిస్తుంది; Ws x ను మొదటి 3 స్థానాల్లోకి కాపీ చేస్తుంది; ఇప్పుడు shapes సరిపోతాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([1.0, 0.5, 2.0])",
+    "W1 = np.full((3, 4), 0.1)",
+    "W2 = np.full((4, 4), 0.2)",
+    "F = np.maximum(0, x @ W1) @ W2           # 4 numbers: the block changed the size",
+    "try:",
+    "    out = F + x",
+    "except ValueError as e:",
+    "    print(\"error:\", str(e).strip())",
+    "Ws = np.array([[1.0, 0, 0, 0], [0, 1.0, 0, 0], [0, 0, 1.0, 0]])   # projection, 3 to 4",
+    "out = np.maximum(0, F + x @ Ws)",
+    "print(\"shapes:\", F.shape, (x @ Ws).shape)",
+    "print(\"with projection:\", \" \".join(f\"{v:.2f}\" for v in out))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "error: operands could not be broadcast together with shapes (4,) (3,)",
+    "shapes: (4,) (4,)",
+    "with projection: 1.28 0.78 2.28 0.28"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([1.0, 0.5, 2.0])",
+        "W1 = np.full((3, 4), 0.1)",
+        "W2 = np.full((4, 4), 0.2)",
+        "F = np.maximum(0, x @ W1) @ W2           # 4 numbers: the block changed the size",
+        "try:",
+        "    out = F + x",
+        "except ValueError as e:",
+        "    print(\"error:\", str(e).strip())",
+        "Ws = np.array([[1.0, 0, 0, 0], [0, 1.0, 0, 0], [0, 0, 1.0, 0]])   # projection, 3 to 4",
+        "out = np.maximum(0, F + x @ Ws)",
+        "print(\"shapes:\", F.shape, (x @ Ws).shape)",
+        "print(\"with projection:\", \" \".join(f\"{v:.2f}\" for v in out))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error: operands could not be broadcast together with shapes (4,) (3,)",
+        "shapes: (4,) (4,)",
+        "with projection: 1.28 0.78 2.28 0.28"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "ResNet: a stack of residual blocks",
+   "text": "ఇదే ResNet, అవశేష నెట్‌వర్క్ (ResNet): out = ReLU(F(x) + x) blocks ను వరుసగా పేర్చడం; channels మారితే projection. LeNet (చిన్న, అంకెలు), AlexNet (ReLU, GPU), VGG (3 x 3 stacks), ResNet (skips) ఈ నాలుగు ఆలోచనలే ఈ రోజు crop photo, face match models లోపల ఉన్నాయి. numpy function ఒక block. PyTorch lines comments గా ఉన్నాయి: PyTorch ఈ browser లో నడవదు, Google Colab లో try చేయండి. Block లో + x ఒక్కటే కొత్తది. torchvision యొక్క resnet18 ను weights=None తో లెక్కించాం: 11,689,512 బరువులు, చివరి layer fc 512 నుంచి 1000 classes. Colab లో weights=\"DEFAULT\" pretrained బరువులు download చేస్తుంది (10.2).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def residual_block(x, W1, W2, Ws=None):",
+    "    F = np.maximum(0, x @ W1) @ W2",
+    "    skip = x if Ws is None else x @ Ws",
+    "    return np.maximum(0, F + skip)",
+    "",
+    "x = np.array([[1.0, 0.5, 2.0]])",
+    "W1 = np.array([[0.2, -0.1, 0.0], [0.4, 0.3, -0.2], [-0.1, 0.2, 0.1]])",
+    "W2 = np.array([[0.5, 0.0, -0.3], [-0.2, 0.1, 0.4], [0.1, -0.4, 0.2]])",
+    "out = residual_block(residual_block(x, W1, W2), W1, W2)   # two blocks",
+    "print(\"after two blocks:\", \" \".join(f\"{v:.3f}\" for v in out[0]))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# from torchvision import models",
+    "# class Block(nn.Module):",
+    "#     def __init__(self, c):",
+    "#         super().__init__()",
+    "#         self.conv1 = nn.Conv2d(c, c, 3, padding=1)",
+    "#         self.conv2 = nn.Conv2d(c, c, 3, padding=1)",
+    "#     def forward(self, x):",
+    "#         return torch.relu(self.conv2(torch.relu(self.conv1(x))) + x)",
+    "# x = torch.zeros(1, 64, 8, 8)",
+    "# print(Block(64)(x).shape)   # torch.Size([1, 64, 8, 8])",
+    "# net = models.resnet18(weights=None)   # in Colab, weights=\"DEFAULT\" loads the pretrained weights",
+    "# print(sum(p.numel() for p in net.parameters()))   # 11689512",
+    "# print(net.fc)   # Linear(in_features=512, out_features=1000, bias=True)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "after two blocks: 1.032 0.508 2.296"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def residual_block(x, W1, W2, Ws=None):",
+        "    F = np.maximum(0, x @ W1) @ W2",
+        "    skip = x if Ws is None else x @ Ws",
+        "    return np.maximum(0, F + skip)",
+        "",
+        "x = np.array([[1.0, 0.5, 2.0]])",
+        "W1 = np.array([[0.2, -0.1, 0.0], [0.4, 0.3, -0.2], [-0.1, 0.2, 0.1]])",
+        "W2 = np.array([[0.5, 0.0, -0.3], [-0.2, 0.1, 0.4], [0.1, -0.4, 0.2]])",
+        "out = residual_block(residual_block(x, W1, W2), W1, W2)   # two blocks",
+        "print(\"after two blocks:\", \" \".join(f\"{v:.3f}\" for v in out[0]))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# from torchvision import models",
+        "# class Block(nn.Module):",
+        "#     def __init__(self, c):",
+        "#         super().__init__()",
+        "#         self.conv1 = nn.Conv2d(c, c, 3, padding=1)",
+        "#         self.conv2 = nn.Conv2d(c, c, 3, padding=1)",
+        "#     def forward(self, x):",
+        "#         return torch.relu(self.conv2(torch.relu(self.conv1(x))) + x)",
+        "# x = torch.zeros(1, 64, 8, 8)",
+        "# print(Block(64)(x).shape)   # torch.Size([1, 64, 8, 8])",
+        "# net = models.resnet18(weights=None)   # in Colab, weights=\"DEFAULT\" loads the pretrained weights",
+        "# print(sum(p.numel() for p in net.parameters()))   # 11689512",
+        "# print(net.fc)   # Linear(in_features=512, out_features=1000, bias=True)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "after two blocks: 1.032 0.508 2.296"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "LeNet (1998): two 5 x 5 conv layers with pooling and three dense layers, 61,706 weights, for handwritten digits.",
+  "AlexNet (2012) went deeper with ReLU, dropout and GPUs; VGG (2014) used stacks of 3 x 3 filters: two 3 x 3 layers see a 5 x 5 patch with fewer weights.",
+  "ResNet (2015): a residual block adds its input back, out = ReLU(F(x) + x); the skip has no weights.",
+  "The slope of F(x) + x is F' + 1, so the gradient does not vanish through many blocks the way a product of small slopes does.",
+  "When the block changes the size, the skip uses a projection: x @ Ws (a 1 x 1 conv in a CNN).",
+  "torchvision's resnet18 (counted with weights=None) has 11,689,512 weights and a last layer fc of 512 to 1000."
+ ],
+ "recap": [
+  "Each famous CNN added one idea: LeNet the conv-pool pattern, AlexNet depth with ReLU and GPUs, VGG small filters, ResNet skips.",
+  "A residual block learns only the change F(x) and adds x back; the + x keeps the gradient alive in deep networks.",
+  "Count weights layer by layer: k x k x c_in x c_out (+ c_out bias) for a conv, and 0 for a skip; try torchvision's models in Google Colab."
+ ]
+}

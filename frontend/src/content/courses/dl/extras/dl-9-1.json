@@ -1,0 +1,98 @@
+{
+ "lesson": "dl-9-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Flat position of pixel (r, c) in a w-wide picture: r x w + c; the pixel below is w places later.",
+   "A dense layer's output does not change if the pixels and the weight rows are shuffled the same way.",
+   "Weight sharing: the same k x k filter is used at every place in the picture.",
+   "Dense layer weights: in x out + out. Conv layer weights: out_channels x (in_channels x k x k + 1).",
+   "The video: dense 8,970 weights (97 percent centred, 45 percent shifted); CNN 5,130 weights (98 and 61 percent).",
+   "The video's CNN: Conv2d(1, 16, 3, padding=1), ReLU, MaxPool2d(2), Conv2d(16, 32, 3, padding=1), ReLU, AdaptiveMaxPool2d(1), Flatten, Linear(32, 10); Adam, lr 0.003, 20 epochs."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ngrid = np.arange(12).reshape(3, 4)\nprint(grid.reshape(-1))\n",
+    "note": "Flattening reads the rows one after another: row 1 starts right after the end of row 0."
+   },
+   {
+    "code": "piece = grid[1:3, 0:2]\nprint(piece.shape)\n",
+    "note": "A small window of the picture: rows 1 to 2, columns 0 to 1. A filter is multiplied with windows like this."
+   },
+   {
+    "code": "order = np.random.default_rng(5).permutation(4)\nprint(order)\n",
+    "note": "A seeded permutation: one fixed way of shuffling positions, the same every run."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# layer = nn.Conv2d(1, 16, 3, padding=1)\n# print(sum(p.numel() for p in layer.parameters()))   # 160\n",
+    "note": "16 filters of 3 x 3 on 1 channel, each with a bias: 16 x (9 + 1) = 160 weights, whatever the picture size."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Counting weights without the biases (8,832 instead of 8,970 for the video's dense net).",
+    "fix": "Add one bias per output unit or per filter."
+   },
+   {
+    "mistake": "Thinking a CNN is fully shift-proof.",
+    "fix": "The video's CNN still fell from 98 to 61 percent on shifted digits; augmentation (8.5) still helps."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In an 8 x 8 picture flattened to 64 numbers, pixel (2, 5) is at which position?",
+   "options": [
+    "21",
+    "25",
+    "13",
+    "40"
+   ],
+   "answer": 0,
+   "explain": "Row 2 starts at 2 x 8 = 16, plus column 5: 21."
+  },
+  {
+   "q": "Every picture's 64 pixels are shuffled the same fixed way before training a dense network. What happens to its accuracy?",
+   "options": [
+    "It falls to chance",
+    "It stays the same",
+    "It rises a lot",
+    "Training fails with an error"
+   ],
+   "answer": 1,
+   "explain": "A dense layer has no idea which inputs are neighbours; shuffling inputs just shuffles which weight meets which pixel, so it learns equally well."
+  },
+  {
+   "q": "How many weights does nn.Conv2d(16, 32, 3) have?",
+   "options": [
+    "4,608",
+    "320",
+    "4,640",
+    "9,248"
+   ],
+   "answer": 2,
+   "explain": "Each of 32 filters has 16 x 3 x 3 = 144 weights and a bias: 32 x 145 = 4,640."
+  },
+  {
+   "q": "What did the video's PyTorch run find on shifted digits?",
+   "options": [
+    "Dense 45 percent, CNN 61 percent",
+    "Dense 97 percent, CNN 98 percent",
+    "Both 90 percent",
+    "Dense 61 percent, CNN 45 percent"
+   ],
+   "answer": 0,
+   "explain": "Trained on centred digits, the dense net got 45 percent on shifted ones and the CNN 61 percent: better, but not solved."
+  },
+  {
+   "q": "Why does a conv layer's weight count not grow with the picture size?",
+   "options": [
+    "It skips most pixels",
+    "Its filters are shared over every place",
+    "It uses only one channel",
+    "PyTorch hides the extra weights"
+   ],
+   "answer": 1,
+   "explain": "The same small filter is slid over the whole picture, so a bigger picture needs no new weights."
+  }
+ ]
+}

@@ -1,0 +1,100 @@
+{
+ "lesson": "dl-12-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Pipeline: text, ids (12.1), E[ids] (12.2), LSTM states (11.3), the last real state, sigmoid, a label.",
+   "LSTM step: z = [x, h] @ W + b split into i, f, g, o; c = f * c + i * tanh(g); h = o * tanh(c).",
+   "Last real state with padding at the end: index lengths - 1, never the last column.",
+   "Accuracy on the test reviews, per language, and next to always one label and a word-count baseline."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nS = np.arange(12).reshape(2, 3, 2)   # 2 reviews, 3 places, hidden 2\nlens = np.array([1, 3])\nlast = S[np.arange(2), lens - 1]\n# [[0, 1], [10, 11]]\n",
+    "note": "Pick each review's state at its own last real word."
+   },
+   {
+    "code": "z = np.array([0.2, -1.0, 0.5, 0.3, 1.2, 0.0, -0.4, 0.8])\ngi, gf, gg, go = np.split(z, 4)   # input, forget, cell, output\n",
+    "note": "np.split cuts the 4 * hs numbers into the four gates, in PyTorch's order."
+   },
+   {
+    "code": "probs = np.array([0.8, 0.3, 0.6])\ntruth = np.array([1, 1, 0])\nacc = np.mean((probs >= 0.5) == truth)\n",
+    "note": "Accuracy: threshold the probabilities, compare with the labels, take the mean."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab): a training loop for ReviewLSTM\n# model = ReviewLSTM(len(vocab))\n# opt = torch.optim.Adam(model.parameters(), lr=0.01)\n# loss_fn = nn.BCEWithLogitsLoss()           # sigmoid and binary cross-entropy together\n# for epoch in range(200):\n#     opt.zero_grad()\n#     loss = loss_fn(model(Xtr, Ltr), ytr)\n#     loss.backward()\n#     opt.step()\n# model.eval()\n# with torch.no_grad():\n#     p_test = torch.sigmoid(model(Xte, Lte))\n",
+    "note": "The loop of 5.4 with the model of this lesson; BCEWithLogitsLoss takes the logit, so the sigmoid is only used for predictions. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading H[:, -1] on a batch padded at the end: the state after the padding, so the answer depends on the batch.",
+    "fix": "Keep the lengths and read H[np.arange(n), lengths - 1] (or use pack_padded_sequence)."
+   },
+   {
+    "mistake": "Reporting the training accuracy (16 of 16) as the model's quality.",
+    "fix": "Report the test accuracy, per language, next to a baseline."
+   },
+   {
+    "mistake": "Claiming the LSTM is better when it ties a word-count baseline.",
+    "fix": "Say it honestly: on this little data it is not better; more data or a pretrained model (Chapter 14) is needed."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why can an average of word vectors not tell not bad, very good from not good, very bad?",
+   "options": [
+    "The words are in Telugu",
+    "Both reviews have the same words, and an average ignores their order",
+    "The vectors are too short",
+    "An average always gives zero"
+   ],
+   "answer": 1,
+   "explain": "The same four words in a different order give the same sum and the same average. A sequence model reads them in order."
+  },
+  {
+   "q": "In an LSTM step, what does c = f * c + i * tanh(g) do?",
+   "options": [
+    "Picks the next word",
+    "Keeps part of the old cell state (forget gate) and adds part of the new content (input gate)",
+    "Pads the review",
+    "Turns the state into a probability"
+   ],
+   "answer": 1,
+   "explain": "f near 1 keeps the old memory, i near 1 lets the new content in. h = o * tanh(c) is what the next step and the classifier see."
+  },
+  {
+   "q": "A batch is padded at the end. Review 0 has 3 real words out of 6 places. Which state should the classifier read?",
+   "options": [
+    "H[0, 5]",
+    "H[0, 0]",
+    "H[0, 2]",
+    "The mean of H[0]"
+   ],
+   "answer": 2,
+   "explain": "The last real word is at position length - 1 = 2. After it the LSTM only reads padding and its state still changes."
+  },
+  {
+   "q": "8 test reviews, 4 positive. An LSTM gets 4 right. What is the honest reading?",
+   "options": [
+    "50 percent: no better than always saying one label",
+    "It works, 4 is half",
+    "The test set is wrong",
+    "The LSTM is better than any baseline"
+   ],
+   "answer": 0,
+   "explain": "Always positive also gets 4 of 8. A model must beat such a baseline to be worth using."
+  },
+  {
+   "q": "Our run on the 24 course reviews: 16 of 16 training reviews right, 4 of 8 test reviews. Most test tokens were unknown. What helps most?",
+   "options": [
+    "More epochs",
+    "A bigger hidden size",
+    "More training reviews, or a model pretrained on lots of text (Chapter 14)",
+    "Reading H[:, -1]"
+   ],
+   "answer": 2,
+   "explain": "The model already learned the training reviews; it fails because test words were never seen. More data or pretrained knowledge fixes that, more training does not."
+  }
+ ]
+}

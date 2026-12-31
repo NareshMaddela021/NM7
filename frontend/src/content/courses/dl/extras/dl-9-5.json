@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-9-5",
+ "cheatSheet": {
+  "keyPoints": [
+   "Labels: healthy, leaf_spot, blight; keep this order when you print per-class results.",
+   "df[\"label\"].value_counts() gives the class counts.",
+   "Scale: X / [255, 1, 25, 10, 1] for green_mean, yellow_share, spot_count, spot_size_mm, dry_edge.",
+   "Per-class accuracy: for each class c, mean of pred == c over the rows where true == c.",
+   "Never a spray, chemical or dose. Always: take the leaf to the local agriculture office."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ncodes = np.array([[0, 2], [1, 0]])\nprint((codes == 1).mean())\n",
+    "note": "The share of cells with one code: a comparison gives True and False, the mean counts the Trues."
+   },
+   {
+    "code": "names = [\"healthy\", \"leaf_spot\", \"blight\"]\nprint(names.index(\"blight\"))\n",
+    "note": "Turn a label into its class number for np.eye(3)[y]."
+   },
+   {
+    "code": "grid = np.zeros((3, 3), dtype=int)\ngrid[2, 0] += 1\nprint(grid.sum(axis=1))\n",
+    "note": "A count table: add 1 at [row, column]; row sums are the totals per row."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# layer = nn.Conv2d(3, 16, 3, padding=1)\n# print(tuple(layer(torch.zeros(1, 3, 64, 64)).shape))   # (1, 16, 64, 64)\n",
+    "note": "A colour leaf photo has 3 channels; 16 filters give 16 maps of the same size."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reporting only the overall accuracy when blight is rare.",
+    "fix": "Print each class's correct of total and the confusion count."
+   },
+   {
+    "mistake": "Training on raw columns where green_mean is in the hundreds.",
+    "fix": "Scale every column to about 0 to 1 first, with the same numbers for test leaves."
+   },
+   {
+    "mistake": "Letting the app suggest a treatment.",
+    "fix": "The app only shows the predicted class and sends the farmer to the local agriculture office."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A test set has 60 healthy, 25 leaf_spot and 15 blight leaves. What does a model that always says healthy score?",
+   "options": [
+    "33.3 percent",
+    "60 percent",
+    "85 percent",
+    "0 percent"
+   ],
+   "answer": 1,
+   "explain": "It is right on the 60 healthy leaves: 60 of 100. It finds no blight at all."
+  },
+  {
+   "q": "Blight row of the confusion count: 2 predicted healthy, 5 leaf_spot, 3 blight. Blight's per-class accuracy?",
+   "options": [
+    "30 percent",
+    "50 percent",
+    "3 percent",
+    "70 percent"
+   ],
+   "answer": 0,
+   "explain": "3 right out of 2 + 5 + 3 = 10 blight leaves."
+  },
+  {
+   "q": "What should the app say after predicting blight?",
+   "options": [
+    "The name of a spray and how much to use",
+    "The predicted class, and to take the leaf to the local agriculture office for a real diagnosis and treatment",
+    "Nothing, the farmer can decide",
+    "To remove the whole crop"
+   ],
+   "answer": 1,
+   "explain": "The model is for learning and a first hint only; treatment advice comes from the local agriculture office."
+  },
+  {
+   "q": "Why divide green_mean by 255 before training?",
+   "options": [
+    "To make it a percent",
+    "So all columns are on similar scales and gradient descent behaves",
+    "Because pandas needs it",
+    "To remove the healthy leaves"
+   ],
+   "answer": 1,
+   "explain": "Unscaled, the big column dominates the gradient and training jumps around; scaled columns let one learning rate work for all."
+  },
+  {
+   "q": "A filter with 8 in the middle and -1 around it is slid over the brown cells. Where is its answer biggest?",
+   "options": [
+    "On a lone brown cell",
+    "In the middle of a big brown patch",
+    "On green cells",
+    "It is the same everywhere"
+   ],
+   "answer": 0,
+   "explain": "A lone brown cell gives 8 - 0 = 8; in a big patch the 8 neighbours subtract 8 and give 0."
+  }
+ ]
+}

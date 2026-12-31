@@ -1,0 +1,516 @@
+{
+ "id": "dl-11-1",
+ "course": "dl",
+ "chapter": 11,
+ "n": 1,
+ "title": "Why order matters",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student turns an hourly series into sliding windows (X, y) with slices, splits them by time, and measures last-hour and other simple baselines with the mean absolute error on the power data.",
+ "words": [
+  {
+   "te": "క్రమం",
+   "en": "sequence",
+   "meaning": "Values that come one after another in time, like hourly demand; their order carries information."
+  },
+  {
+   "te": "కదిలే కిటికీ",
+   "en": "sliding window",
+   "meaning": "The last w values before a time step, used as the input; it moves one step on for the next row."
+  },
+  {
+   "te": "వెనుకటి విలువ",
+   "en": "lag",
+   "meaning": "A value from k steps earlier; lag 1 is the last hour, lag 24 the same hour yesterday."
+  },
+  {
+   "te": "ఆధార అంచనా",
+   "en": "baseline",
+   "meaning": "A very simple prediction, like the last hour's value, that a model must beat to be useful."
+  },
+  {
+   "te": "సగటు దోషం",
+   "en": "mean absolute error",
+   "meaning": "MAE: the average of the absolute differences between predictions and real values, in the data's own units."
+  },
+  {
+   "te": "కాల విభజన",
+   "en": "time split",
+   "meaning": "Train on the earlier part of a sequence and test on the later part, never on shuffled rows."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The same numbers, in order and shuffled",
+   "text": "విలువలు ఒక వరుస క్రమంలో వచ్చినప్పుడు ఆ క్రమమే (sequence) సమాచారం. ఇవి power.csv లోని ఒక made-up town యొక్క మొదటి 12 గంటల విద్యుత్ డిమాండ్ (MW). క్రమంలో పక్క పక్క గంటలు దగ్గరగా ఉంటాయి: సగటున గంటకు 3.91 MW మాత్రమే మారుతుంది. లైన్ వారీగా: np.diff ప్రతి గంట నుంచి దాని ముందు గంటను తీసివేస్తుంది; np.abs, mean కలిసి సగటు మార్పు ఇస్తాయి; rng (seed 0) అవే 12 సంఖ్యలను కలగలుపుతుంది (shuffle). కలగలిపాక సగటు మార్పు 12.76 MW కి ఎగురుతుంది, కానీ సగటు (mean) మారదు. ML course models వరుసలను ఒకదానితో ఒకటి సంబంధం లేనివిగా చూస్తాయి, కాబట్టి ఈ shuffle ను గమనించవు; sequence లో మాత్రం క్రమమే సమాచారం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# the first 12 hours of power.csv (10 May), in MW",
+    "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8])",
+    "rng = np.random.default_rng(0)",
+    "mixed = rng.permutation(demand)",
+    "print(\"in order, average change per hour:\", round(float(np.abs(np.diff(demand)).mean()), 2))",
+    "print(\"shuffled, average change per hour:\", round(float(np.abs(np.diff(mixed)).mean()), 2))",
+    "print(\"mean in order and shuffled:\", round(float(demand.mean()), 2), round(float(mixed.mean()), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "in order, average change per hour: 3.91",
+    "shuffled, average change per hour: 12.76",
+    "mean in order and shuffled: 46.64 46.64"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# the first 12 hours of power.csv (10 May), in MW",
+        "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8])",
+        "rng = np.random.default_rng(0)",
+        "mixed = rng.permutation(demand)",
+        "print(\"in order, average change per hour:\", round(float(np.abs(np.diff(demand)).mean()), 2))",
+        "print(\"shuffled, average change per hour:\", round(float(np.abs(np.diff(mixed)).mean()), 2))",
+        "print(\"mean in order and shuffled:\", round(float(demand.mean()), 2), round(float(mixed.mean()), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "in order, average change per hour: 3.91",
+        "shuffled, average change per hour: 12.76",
+        "mean in order and shuffled: 46.64 46.64"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A window of past hours and the next hour",
+   "text": "తర్వాతి గంటను అంచనా వేయడానికి గత కొన్ని గంటల విలువలను ఒక కిటికీ (window) గా తీసుకుంటాం; తర్వాతి గంట విలువే లక్ష్యం (target). కిటికీ పరిమాణం w = 3 అయితే గంటలు 0, 1, 2 input, గంట 3 లక్ష్యం. లైన్ వారీగా: t = w నుంచి మొదలు; demand[t - w:t] అంటే t కి ముందున్న w గంటల ముక్క (slice తన ముగింపుకు ముందే ఆగుతుంది, కాబట్టి t లోపల లేదు); demand[t] లక్ష్యం. ప్రతి అడుగులో కిటికీ ఒక గంట ముందుకు జరుగుతుంది: ఇదే కదిలే కిటికీ (sliding window). మొదటి కిటికీ 47.0 40.9 36.4, దాని లక్ష్యం 35.9.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8])",
+    "w = 3",
+    "for t in range(w, w + 4):",
+    "    window = demand[t - w:t]",
+    "    print(\"hours\", t - w, \"to\", t - 1, \":\", \" \".join(str(v) for v in window), \"target\", demand[t])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "hours 0 to 2 : 47.0 40.9 36.4 target 35.9",
+    "hours 1 to 3 : 40.9 36.4 35.9 target 35.4",
+    "hours 2 to 4 : 36.4 35.9 35.4 target 35.4",
+    "hours 3 to 5 : 35.9 35.4 35.4 target 43.3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8])",
+        "w = 3",
+        "for t in range(w, w + 4):",
+        "    window = demand[t - w:t]",
+        "    print(\"hours\", t - w, \"to\", t - 1, \":\", \" \".join(str(v) for v in window), \"target\", demand[t])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "hours 0 to 2 : 47.0 40.9 36.4 target 35.9",
+        "hours 1 to 3 : 40.9 36.4 35.9 target 35.4",
+        "hours 2 to 4 : 36.4 35.9 35.4 target 35.4",
+        "hours 3 to 5 : 35.9 35.4 35.4 target 43.3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Every window at once: X and y",
+   "text": "అన్ని కిటికీలను వరుసలుగా పేర్చితే ML course లాంటి పట్టిక (X, y) వస్తుంది. లైన్ వారీగా: loop ప్రతి కిటికీని, దాని లక్ష్యాన్ని జాబితాల్లో చేరుస్తుంది; np.array ఆ జాబితాలను X (ఒక్కో వరుసలో ఒక కిటికీ), y (ఒక్కో వరుసలో ఒక లక్ష్యం) గా మారుస్తుంది. 12 గంటలు, w = 3 అయితే 12 - 3 = 9 కిటికీలు: X shape (9, 3), y shape (9,), 1.1 లాగే (rows, columns). ఇప్పుడు ML course లోని లేదా Chapter 6 లోని ఏ model అయినా X, y నుంచి నేర్చుకోవచ్చు. భారతదేశంలో ఒక విద్యుత్ పంపిణీ సంస్థ (power distribution company) తన meter readings తో సరిగ్గా ఇదే పట్టిక కట్టి, తర్వాతి గంట సరఫరాను ప్లాన్ చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8])",
+    "w = 3",
+    "X, y = [], []",
+    "for t in range(w, len(demand)):",
+    "    X.append(demand[t - w:t])",
+    "    y.append(demand[t])",
+    "X, y = np.array(X), np.array(y)",
+    "print(\"X shape:\", X.shape, \"y shape:\", y.shape)",
+    "print(\"row 0:\", \" \".join(str(v) for v in X[0]), \"target\", y[0])",
+    "print(\"last row:\", \" \".join(str(v) for v in X[-1]), \"target\", y[-1])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "X shape: (9, 3) y shape: (9,)",
+    "row 0: 47.0 40.9 36.4 target 35.9",
+    "last row: 56.0 62.1 58.6 target 59.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8])",
+        "w = 3",
+        "X, y = [], []",
+        "for t in range(w, len(demand)):",
+        "    X.append(demand[t - w:t])",
+        "    y.append(demand[t])",
+        "X, y = np.array(X), np.array(y)",
+        "print(\"X shape:\", X.shape, \"y shape:\", y.shape)",
+        "print(\"row 0:\", \" \".join(str(v) for v in X[0]), \"target\", y[0])",
+        "print(\"last row:\", \" \".join(str(v) for v in X[-1]), \"target\", y[-1])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "X shape: (9, 3) y shape: (9,)",
+        "row 0: 47.0 40.9 36.4 target 35.9",
+        "last row: 56.0 62.1 58.6 target 59.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The last-hour baseline",
+   "text": "ఏ model అయినా ముందు ఒక సులువైన ఆధార అంచనా (baseline) ను ఓడించాలి. అన్నిటికంటే సులువైనది: తర్వాతి గంట కూడా గత గంట లాగే ఉంటుంది, అంటే 1 గంట వెనుకటి విలువ (lag). లైన్ వారీగా: X[:, -1] చివరి column, అంటే ప్రతి కిటికీలో తాజా గంట; ప్రతి కిటికీ దోషం = అంచనా - లక్ష్యం; np.abs(...).mean() సగటు దోషం (mean absolute error, MAE), MW లో. ఇక్కడ last-hour baseline సగటున 3.6 MW తప్పుతుంది, కిటికీ సగటు 6.33 MW: రాత్రి డిమాండ్ తగ్గుతూ, ఉదయం పెరుగుతూ ఉంటుంది, సగటు వెనకబడుతుంది, అందుకే అది ఇంకా చెడ్డది. ఈ సంఖ్యలను ఓడిస్తేనే network ఉపయోగం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8])",
+    "w = 3",
+    "X = np.array([demand[t - w:t] for t in range(w, len(demand))])",
+    "y = demand[w:]",
+    "last = X[:, -1]                 # the most recent hour",
+    "avg = X.mean(axis=1)            # the average of the window",
+    "print(\"last-hour MAE:\", round(float(np.abs(last - y).mean()), 2), \"MW\")",
+    "print(\"window-average MAE:\", round(float(np.abs(avg - y).mean()), 2), \"MW\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "last-hour MAE: 3.6 MW",
+    "window-average MAE: 6.33 MW"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8])",
+        "w = 3",
+        "X = np.array([demand[t - w:t] for t in range(w, len(demand))])",
+        "y = demand[w:]",
+        "last = X[:, -1]                 # the most recent hour",
+        "avg = X.mean(axis=1)            # the average of the window",
+        "print(\"last-hour MAE:\", round(float(np.abs(last - y).mean()), 2), \"MW\")",
+        "print(\"window-average MAE:\", round(float(np.abs(avg - y).mean()), 2), \"MW\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "last-hour MAE: 3.6 MW",
+        "window-average MAE: 6.33 MW"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many windows in two days?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. power.csv sample లో 48 గంటలు ఉన్నాయి. కిటికీ w = 6 గంటలు, లక్ష్యం తర్వాతి గంట అయితే X లో ఎన్ని వరుసలు వస్తాయి, దాని shape ఎంత? Run చేసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "hours = np.arange(48)            # stand-ins for 48 hourly values",
+    "w = 6",
+    "X = np.array([hours[t - w:t] for t in range(w, len(hours))])",
+    "y = hours[w:]",
+    "print(\"X shape:\", X.shape)",
+    "print(\"y shape:\", y.shape)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "X shape: (42, 6)",
+    "y shape: (42,)"
+   ],
+   "guess": {
+    "question": "What is the shape of X?",
+    "options": [
+     "(48, 6)",
+     "(42, 6)",
+     "(43, 6)",
+     "(8, 6)"
+    ],
+    "answer": 1,
+    "explain": "The first target is hour 6 and the last is hour 47, so there are 48 - 6 = 42 targets, one window of 6 each: X is (42, 6) and y is (42,)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "hours = np.arange(48)            # stand-ins for 48 hourly values",
+        "w = 6",
+        "X = np.array([hours[t - w:t] for t in range(w, len(hours))])",
+        "y = hours[w:]",
+        "print(\"X shape:\", X.shape)",
+        "print(\"y shape:\", y.shape)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "hours = np.arange(48)            # stand-ins for 48 hourly values",
+        "w = 6",
+        "X = np.array([hours[t - w:t] for t in range(w, len(hours))])",
+        "y = hours[w:]",
+        "print(\"X shape:\", X.shape)",
+        "print(\"y shape:\", y.shape)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "X shape: (42, 6)",
+        "y shape: (42,)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: a shuffled train and test split",
+   "text": "చాలామంది చేసే తప్పు: ML course లాగా వరుసలను shuffle చేసి train, test గా విడగొట్టడం. Sequence లో అలా చేస్తే ఒక test గంట తర్వాతి గంటలు training లోకి వెళ్తాయి: model భవిష్యత్తును ముందే చూసింది, దాని test error నిజ వాడకంలో ఎప్పటికీ రానంత బాగా కనిపిస్తుంది. లైన్ వారీగా: కాల క్రమంలో 20 కిటికీలు; తప్పు split యాదృచ్ఛికంగా 5 ను test గా తీసుకుంటుంది; ఏ test కిటికీ తర్వాతి కిటికీ (ఒక గంట తర్వాత) training లో ఉందో లెక్కిస్తాం: 4 of 5. సరిదిద్దడం: కాల విభజన (time split) వాడండి: మొదటి 15 కిటికీలు train, చివరి 5 test, కాబట్టి ఏ training గంటా test గంట తర్వాత రాదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "idx = np.arange(20)                       # windows in time order",
+    "rng = np.random.default_rng(0)",
+    "test_wrong = rng.permutation(idx)[:5]    # random split",
+    "train_wrong = np.setdiff1d(idx, test_wrong)",
+    "leaks = sum(int(t + 1 in train_wrong) for t in test_wrong)",
+    "print(\"random test windows:\", np.sort(test_wrong), \"later hour in train:\", leaks)",
+    "train_right, test_right = idx[:15], idx[15:]   # time split",
+    "print(\"time split: train ends at\", train_right[-1], \"test starts at\", test_right[0])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "random test windows: [ 2  4  6 13 19] later hour in train: 4",
+    "time split: train ends at 14 test starts at 15"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "idx = np.arange(20)                       # windows in time order",
+        "rng = np.random.default_rng(0)",
+        "test_wrong = rng.permutation(idx)[:5]    # random split",
+        "train_wrong = np.setdiff1d(idx, test_wrong)",
+        "leaks = sum(int(t + 1 in train_wrong) for t in test_wrong)",
+        "print(\"random test windows:\", np.sort(test_wrong), \"later hour in train:\", leaks)",
+        "train_right, test_right = idx[:15], idx[15:]   # time split",
+        "print(\"time split: train ends at\", train_right[-1], \"test starts at\", test_right[0])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "random test windows: [ 2  4  6 13 19] later hour in train: 4",
+        "time split: train ends at 14 test starts at 15"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Sequences, sliding windows and baselines",
+   "text": "ఇదే క్రమం ఎందుకు ముఖ్యమో: ఒక sequence ను కదిలే కిటికీలుగా (sliding windows) మార్చి, తర్వాతి విలువను లక్ష్యంగా పెట్టి, కాల క్రమంలో train, test విడగొట్టి, last-hour baseline తో పోలుస్తాం. కింది function ఏ కిటికీ పరిమాణానికైనా X, y కడుతుంది. PyTorch లో tensor.unfold(0, w, 1) ఒక్క call లో w విలువల ప్రతి కిటికీ ఇస్తుంది; ఆ lines comments, ఎందుకంటే PyTorch ఈ browser లో నడవదు: Google Colab లో ప్రయత్నించండి. తర్వాతి పాఠాలు (11.2, 11.3) ఒక కిటికీని గంట గంటకూ చదివి, ముందు వచ్చినదాన్ని గుర్తుంచుకునే networks కడతాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def make_windows(series, w):",
+    "    X = np.array([series[t - w:t] for t in range(w, len(series))])",
+    "    return X, series[w:]",
+    "",
+    "d = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4])",
+    "X, y = make_windows(d, 3)",
+    "print(X.shape, y.shape, \"last-hour MAE\", round(float(np.abs(X[:, -1] - y).mean()), 2))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# d = torch.tensor([47.0, 40.9, 36.4, 35.9, 35.4, 35.4])",
+    "# X = d[:-1].unfold(0, 3, 1)        # every window of 3 values",
+    "# y = d[3:]",
+    "# print(X.shape, y.shape)           # torch.Size([3, 3]) torch.Size([3])",
+    "# print(X[0], y[0])                 # tensor([47.0000, 40.9000, 36.4000]) tensor(35.9000)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "(3, 3) (3,) last-hour MAE 0.33"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def make_windows(series, w):",
+        "    X = np.array([series[t - w:t] for t in range(w, len(series))])",
+        "    return X, series[w:]",
+        "",
+        "d = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4])",
+        "X, y = make_windows(d, 3)",
+        "print(X.shape, y.shape, \"last-hour MAE\", round(float(np.abs(X[:, -1] - y).mean()), 2))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# d = torch.tensor([47.0, 40.9, 36.4, 35.9, 35.4, 35.4])",
+        "# X = d[:-1].unfold(0, 3, 1)        # every window of 3 values",
+        "# y = d[3:]",
+        "# print(X.shape, y.shape)           # torch.Size([3, 3]) torch.Size([3])",
+        "# print(X[0], y[0])                 # tensor([47.0000, 40.9000, 36.4000]) tensor(35.9000)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "(3, 3) (3,) last-hour MAE 0.33"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "In a sequence the order is information: neighbouring hours are close, and shuffling destroys that.",
+  "A sliding window of w past values is the input and the next value is the target: X[i] = series[t - w:t], y[i] = series[t].",
+  "A series of n values gives n - w windows: X is (n - w, w) and y is (n - w,).",
+  "Baselines first: the last hour (lag 1), the same hour yesterday (lag 24), the window average. MAE = np.abs(pred - y).mean(), in MW.",
+  "Split by time: train on the earlier windows, test on the later ones; a shuffled split lets the model see the future."
+ ],
+ "recap": [
+  "Make windows with slices: series[t - w:t] for the input, series[t] for the target.",
+  "Measure the last-hour baseline's MAE before any model; a model is useful only if it beats it.",
+  "Never shuffle a time series before splitting: the test part must come after the training part."
+ ]
+}

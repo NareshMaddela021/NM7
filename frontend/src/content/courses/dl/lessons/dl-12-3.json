@@ -1,0 +1,678 @@
+{
+ "id": "dl-12-3",
+ "course": "dl",
+ "chapter": 12,
+ "n": 3,
+ "title": "Review sentiment with an LSTM",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student follows a review through ids, embeddings and an LSTM in numpy, reads the last real state into a sigmoid, measures accuracy against baselines and reads a PyTorch LSTM and its real run.",
+ "words": [
+  {
+   "te": "క్రమ నమూనా",
+   "en": "sequence model",
+   "meaning": "A model that reads the words one by one in order, like an RNN or an LSTM, so not bad and bad not differ."
+  },
+  {
+   "te": "చివరి స్థితి",
+   "en": "last hidden state",
+   "meaning": "The LSTM's h after the review's last real word: one vector that sums up the review."
+  },
+  {
+   "te": "ఎంబెడింగ్ పొర",
+   "en": "embedding layer",
+   "meaning": "The learned table that turns ids into word vectors before the LSTM (12.2)."
+  },
+  {
+   "te": "ఖచ్చితత్వం",
+   "en": "accuracy",
+   "meaning": "Right predictions divided by all predictions, counted on test reviews the model never trained on."
+  },
+  {
+   "te": "పోలిక పద్ధతి",
+   "en": "baseline",
+   "meaning": "A simple method (always one label, word counts) that a model must beat to be worth it."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Same words, different meaning",
+   "text": "12.2 లో review వెక్టర్ అంటే పదాల సగటు. కానీ సగటుకు పదాల క్రమం తెలియదు. not bad, very good (బాగుంది) మరియు not good, very bad (బాలేదు): ఒకే నాలుగు పదాలు, వ్యతిరేక అర్థాలు. లైన్ వారీగా: 12.1 నియమంతో ids, E[ids] వెక్టర్లు, mean(axis=0) సగటు. sorted(ids) రెండింటికీ ఒకటే, కాబట్టి సగటులు కూడా సరిగ్గా సమానం ([-0.05, 0.425]). సగటు మీద పనిచేసే ఏ model అయినా ఈ రెండు reviews కి ఒకే జవాబు ఇస్తుంది. 11.1 లో చూశాం: క్రమం ముఖ్యం. అందుకే పదాలను ఒక్కొక్కటిగా, క్రమంలో చదివే క్రమ నమూనా (sequence model), LSTM (11.3), కావాలి. ఎక్కడ: shopping app లో తెలుగు, ఇంగ్లీష్ reviews ని మంచి, చెడుగా వేరు చేయడం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"not\": 2, \"bad\": 3, \"very\": 4, \"good\": 5}",
+    "E = np.array([[0.0, 0.0], [0.1, 0.1], [-0.3, 0.8], [-1.0, 0.1], [0.1, 0.6], [1.0, 0.2]])",
+    "for text in [\"not bad, very good\", \"not good, very bad\"]:",
+    "    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+    "    mean = E[ids].mean(axis=0)",
+    "    print(text, \"| ids\", ids, \"| sorted\", sorted(ids), \"| mean\", np.round(mean, 3).tolist())"
+   ],
+   "newLine": 5,
+   "answer": [
+    "not bad, very good | ids [2, 3, 4, 5] | sorted [2, 3, 4, 5] | mean [-0.05, 0.425]",
+    "not good, very bad | ids [2, 5, 4, 3] | sorted [2, 3, 4, 5] | mean [-0.05, 0.425]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"not\": 2, \"bad\": 3, \"very\": 4, \"good\": 5}",
+        "E = np.array([[0.0, 0.0], [0.1, 0.1], [-0.3, 0.8], [-1.0, 0.1], [0.1, 0.6], [1.0, 0.2]])",
+        "for text in [\"not bad, very good\", \"not good, very bad\"]:",
+        "    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+        "    mean = E[ids].mean(axis=0)",
+        "    print(text, \"| ids\", ids, \"| sorted\", sorted(ids), \"| mean\", np.round(mean, 3).tolist())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "not bad, very good | ids [2, 3, 4, 5] | sorted [2, 3, 4, 5] | mean [-0.05, 0.425]",
+        "not good, very bad | ids [2, 5, 4, 3] | sorted [2, 3, 4, 5] | mean [-0.05, 0.425]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "An LSTM reads the review word by word",
+   "text": "LSTM (11.3) ఒక్కో పదం వెక్టర్ x ని తీసుకుని, ఇప్పటివరకు చదివిన దాని సారాంశం h ని, cell state c ని మారుస్తుంది. లైన్ వారీగా: x, పాత h కలిపి W తో గుణించి z; np.split నాలుగు gates: input i, forget f, కొత్త విషయం g, output o. sigmoid (2.3) gates ను 0 నుంచి 1 మధ్య ఉంచుతుంది; c = f * c + i * tanh(g) పాతది ఎంత ఉంచాలి, కొత్తది ఎంత చేర్చాలి; h = o * tanh(c). ప్రతి పదం తర్వాత h ని states లో దాస్తాం. W, b ఇక్కడ ఉదాహరణకు seed 0 తో యాదృచ్ఛికం, శిక్షణ లేదు. అయినా రెండు reviews చివరి స్థితులు (last hidden state) వేరు: [-0.238, -0.012], [-0.036, -0.071]. అంటే LSTM క్రమాన్ని చూస్తుంది; శిక్షణ ఈ తేడాను మంచి, చెడుగా మారుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def lstm(vectors, W, b, hs):",
+    "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+    "    for x in vectors:                        # one word at a time",
+    "        z = np.concatenate([x, h]) @ W + b",
+    "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+    "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+    "        c = f * c + i * np.tanh(g)           # the cell state",
+    "        h = o * np.tanh(c)                   # the hidden state",
+    "        states.append(h)",
+    "    return np.array(states)",
+    "",
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"not\": 2, \"bad\": 3, \"very\": 4, \"good\": 5}",
+    "E = np.array([[0.0, 0.0], [0.1, 0.1], [-0.3, 0.8], [-1.0, 0.1], [0.1, 0.6], [1.0, 0.2]])",
+    "rng = np.random.default_rng(0)",
+    "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+    "for text in [\"not bad, very good\", \"not good, very bad\"]:",
+    "    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+    "    H = lstm(E[ids], W, b, 2)",
+    "    print(text, \"| states\", H.shape, \"| last\", np.round(H[-1], 3).tolist())"
+   ],
+   "newLine": 6,
+   "answer": [
+    "not bad, very good | states (4, 2) | last [-0.238, -0.012]",
+    "not good, very bad | states (4, 2) | last [-0.036, -0.071]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def lstm(vectors, W, b, hs):",
+        "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+        "    for x in vectors:                        # one word at a time",
+        "        z = np.concatenate([x, h]) @ W + b",
+        "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+        "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+        "        c = f * c + i * np.tanh(g)           # the cell state",
+        "        h = o * np.tanh(c)                   # the hidden state",
+        "        states.append(h)",
+        "    return np.array(states)",
+        "",
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"not\": 2, \"bad\": 3, \"very\": 4, \"good\": 5}",
+        "E = np.array([[0.0, 0.0], [0.1, 0.1], [-0.3, 0.8], [-1.0, 0.1], [0.1, 0.6], [1.0, 0.2]])",
+        "rng = np.random.default_rng(0)",
+        "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+        "for text in [\"not bad, very good\", \"not good, very bad\"]:",
+        "    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+        "    H = lstm(E[ids], W, b, 2)",
+        "    print(text, \"| states\", H.shape, \"| last\", np.round(H[-1], 3).tolist())"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "not bad, very good | states (4, 2) | last [-0.238, -0.012]",
+        "not good, very bad | states (4, 2) | last [-0.036, -0.071]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "From the last state to a label and accuracy",
+   "text": "Review మొత్తం చదివాక చివరి స్థితి h ఒకే వెక్టర్: దాని మీద ఒక neuron, p = sigmoid(h @ w + b), review positive అయ్యే సంభావ్యత. p >= 0.5 అయితే positive. శిక్షణలో loss 3.3 లోని binary cross-entropy. తర్వాత test reviews మీద ఖచ్చితత్వం (accuracy): ఎన్ని సరిగ్గా వచ్చాయి. లైన్ వారీగా: p, labels, lang ఎనిమిది test reviews వి (ఇవి ఉదాహరణ సంఖ్యలు, ఏ run నుంచీ కావు); pred = p >= 0.5; right సరిపోలినవి; మొత్తం, భాష వారీగా లెక్క. ఇక్కడ మొత్తం 75.0 percent, కానీ te, en వేరు వేరుగా చూస్తే తేడా కనిపిస్తుంది. ఎప్పుడూ ఒకే జవాబు చెప్పే పద్ధతి (always positive) ఎంత తెస్తుందో కూడా లెక్కిస్తాం: దానికంటే మెరుగైతేనే model ఉపయోగం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "p = np.array([0.91, 0.12, 0.65, 0.40, 0.78, 0.55, 0.30, 0.20])   # example numbers",
+    "y = np.array([1, 0, 1, 1, 1, 0, 0, 0])                          # 1 = positive",
+    "lang = np.array([\"en\", \"en\", \"te\", \"te\", \"en\", \"te\", \"en\", \"te\"])",
+    "pred = (p >= 0.5).astype(int)",
+    "right = pred == y",
+    "print(\"correct\", right.sum(), \"of\", len(y), f\"= {100 * right.mean():.1f} percent\")",
+    "for l in [\"te\", \"en\"]:",
+    "    print(l, \"correct\", right[lang == l].sum(), \"of\", (lang == l).sum())",
+    "print(\"always positive\", (y == 1).sum(), \"of\", len(y))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "correct 6 of 8 = 75.0 percent",
+    "te correct 2 of 4",
+    "en correct 4 of 4",
+    "always positive 4 of 8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "p = np.array([0.91, 0.12, 0.65, 0.40, 0.78, 0.55, 0.30, 0.20])   # example numbers",
+        "y = np.array([1, 0, 1, 1, 1, 0, 0, 0])                          # 1 = positive",
+        "lang = np.array([\"en\", \"en\", \"te\", \"te\", \"en\", \"te\", \"en\", \"te\"])",
+        "pred = (p >= 0.5).astype(int)",
+        "right = pred == y",
+        "print(\"correct\", right.sum(), \"of\", len(y), f\"= {100 * right.mean():.1f} percent\")",
+        "for l in [\"te\", \"en\"]:",
+        "    print(l, \"correct\", right[lang == l].sum(), \"of\", (lang == l).sum())",
+        "print(\"always positive\", (y == 1).sum(), \"of\", len(y))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "correct 6 of 8 = 75.0 percent",
+        "te correct 2 of 4",
+        "en correct 4 of 4",
+        "always positive 4 of 8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which state should the classifier read?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Batch లో reviews ని 12.1 లా చివర 0 లతో నింపుతాం. phone బాగుంది కి రెండే పదాలు, padding తో పొడవు 5. LSTM ఐదు స్థానాలూ చదువుతుంది, <pad> వెక్టర్ సున్నా అయినా bias, పాత h వల్ల స్థితి మారుతూనే ఉంటుంది. లైన్ వారీగా: ఒకే lstm function, X లో ఒక padded review; ప్రతి స్థానం స్థితి print; lengths = (X != 0).sum() నిజమైన పదాలు. Classifier ఏ స్థానం స్థితిని చదవాలి? కోడ్ చదివి, జవాబు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def lstm(vectors, W, b, hs):",
+    "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+    "    for x in vectors:                        # one word at a time",
+    "        z = np.concatenate([x, h]) @ W + b",
+    "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+    "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+    "        c = f * c + i * np.tanh(g)           # the cell state",
+    "        h = o * np.tanh(c)                   # the hidden state",
+    "        states.append(h)",
+    "    return np.array(states)",
+    "",
+    "E = np.array([[0.0, 0.0], [0.1, 0.1], [0.0, 0.9], [0.8, 0.2]])   # <pad> <unk> phone బాగుంది",
+    "rng = np.random.default_rng(0)",
+    "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+    "X = np.array([2, 3, 0, 0, 0])            # phone బాగుంది <pad> <pad> <pad>",
+    "H = lstm(E[X], W, b, 2)",
+    "for t, h in enumerate(H):",
+    "    print(\"position\", t, np.round(h, 3).tolist())",
+    "print(\"real words:\", (X != 0).sum(), \"so read position\", (X != 0).sum() - 1)"
+   ],
+   "newLine": 17,
+   "answer": [
+    "position 0 [-0.115, -0.015]",
+    "position 1 [-0.223, 0.001]",
+    "position 2 [-0.093, -0.037]",
+    "position 3 [-0.042, -0.035]",
+    "position 4 [-0.018, -0.026]",
+    "real words: 2 so read position 1"
+   ],
+   "guess": {
+    "question": "The review phone బాగుంది is padded to 5 places. Which position's state is the summary of the review?",
+    "options": [
+     "Position 4, the last one",
+     "Position 1, the last real word",
+     "The average of all 5",
+     "Position 0, the first word"
+    ],
+    "answer": 1,
+    "explain": "After the last real word (position 1: [-0.223, 0.001]) the LSTM only reads padding, yet its state keeps moving (position 4: [-0.018, -0.026]). Read position length - 1."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def lstm(vectors, W, b, hs):",
+        "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+        "    for x in vectors:                        # one word at a time",
+        "        z = np.concatenate([x, h]) @ W + b",
+        "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+        "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+        "        c = f * c + i * np.tanh(g)           # the cell state",
+        "        h = o * np.tanh(c)                   # the hidden state",
+        "        states.append(h)",
+        "    return np.array(states)",
+        "",
+        "E = np.array([[0.0, 0.0], [0.1, 0.1], [0.0, 0.9], [0.8, 0.2]])   # <pad> <unk> phone బాగుంది",
+        "rng = np.random.default_rng(0)",
+        "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+        "X = np.array([2, 3, 0, 0, 0])            # phone బాగుంది <pad> <pad> <pad>",
+        "H = lstm(E[X], W, b, 2)",
+        "for t, h in enumerate(H):",
+        "    print(\"position\", t, np.round(h, 3).tolist())",
+        "print(\"real words:\", (X != 0).sum(), \"so read position\", (X != 0).sum() - 1)"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def lstm(vectors, W, b, hs):",
+        "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+        "    for x in vectors:                        # one word at a time",
+        "        z = np.concatenate([x, h]) @ W + b",
+        "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+        "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+        "        c = f * c + i * np.tanh(g)           # the cell state",
+        "        h = o * np.tanh(c)                   # the hidden state",
+        "        states.append(h)",
+        "    return np.array(states)",
+        "",
+        "E = np.array([[0.0, 0.0], [0.1, 0.1], [0.0, 0.9], [0.8, 0.2]])   # <pad> <unk> phone బాగుంది",
+        "rng = np.random.default_rng(0)",
+        "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+        "X = np.array([2, 3, 0, 0, 0])            # phone బాగుంది <pad> <pad> <pad>",
+        "H = lstm(E[X], W, b, 2)",
+        "for t, h in enumerate(H):",
+        "    print(\"position\", t, np.round(h, 3).tolist())",
+        "print(\"real words:\", (X != 0).sum(), \"so read position\", (X != 0).sum() - 1)"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "position 0 [-0.115, -0.015]",
+        "position 1 [-0.223, 0.001]",
+        "position 2 [-0.093, -0.037]",
+        "position 3 [-0.042, -0.035]",
+        "position 4 [-0.018, -0.026]",
+        "real words: 2 so read position 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: reading the state after the padding",
+   "text": "చాలామంది చేసే తప్పు: H[:, -1], అంటే చివరి column స్థితి చదవడం. Ravi అలా చేశాడు. అప్పుడు ఒకే review కి batch ను బట్టి వేరే జవాబు: పొడవు 2 batch లో 0.390, పొడవు 6 batch లో 0.501. లైన్ వారీగా: ఒకే review ని రెండు పొడవులకు pad చేసి, తప్పు (H[-1]), సరైన (H[length - 1]) స్థితుల నుంచి p లెక్కిస్తాం; w, b ఉదాహరణకు. సరైన విధానం రెండు batch లలోనూ 0.390. సరిదిద్దడం: lengths ను దాచి, H[np.arange(n), lengths - 1] తీయండి; PyTorch లో pack_padded_sequence అదే చేస్తుంది. ఇంకో మార్గం: ముందు వైపు pad చేయడం, కానీ ఈ course చివర pad చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def lstm(vectors, W, b, hs):",
+    "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+    "    for x in vectors:                        # one word at a time",
+    "        z = np.concatenate([x, h]) @ W + b",
+    "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+    "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+    "        c = f * c + i * np.tanh(g)           # the cell state",
+    "        h = o * np.tanh(c)                   # the hidden state",
+    "        states.append(h)",
+    "    return np.array(states)",
+    "",
+    "E = np.array([[0.0, 0.0], [0.1, 0.1], [0.0, 0.9], [0.8, 0.2]])",
+    "rng = np.random.default_rng(0)",
+    "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+    "w, b_out = np.array([2.0, -1.0]), 0.0      # an example output neuron",
+    "sig = lambda z: 1 / (1 + np.exp(-z))",
+    "for X in [np.array([2, 3]), np.array([2, 3, 0, 0, 0, 0])]:",
+    "    H = lstm(E[X], W, b, 2)",
+    "    length = (X != 0).sum()",
+    "    wrong, right = sig(H[-1] @ w + b_out), sig(H[length - 1] @ w + b_out)",
+    "    print(\"padded to\", len(X), f\"wrong p {wrong:.3f}\", f\"right p {right:.3f}\")"
+   ],
+   "newLine": 20,
+   "answer": [
+    "padded to 2 wrong p 0.390 right p 0.390",
+    "padded to 6 wrong p 0.501 right p 0.390"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def lstm(vectors, W, b, hs):",
+        "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+        "    for x in vectors:                        # one word at a time",
+        "        z = np.concatenate([x, h]) @ W + b",
+        "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+        "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+        "        c = f * c + i * np.tanh(g)           # the cell state",
+        "        h = o * np.tanh(c)                   # the hidden state",
+        "        states.append(h)",
+        "    return np.array(states)",
+        "",
+        "E = np.array([[0.0, 0.0], [0.1, 0.1], [0.0, 0.9], [0.8, 0.2]])",
+        "rng = np.random.default_rng(0)",
+        "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+        "w, b_out = np.array([2.0, -1.0]), 0.0      # an example output neuron",
+        "sig = lambda z: 1 / (1 + np.exp(-z))",
+        "for X in [np.array([2, 3]), np.array([2, 3, 0, 0, 0, 0])]:",
+        "    H = lstm(E[X], W, b, 2)",
+        "    length = (X != 0).sum()",
+        "    wrong, right = sig(H[-1] @ w + b_out), sig(H[length - 1] @ w + b_out)",
+        "    print(\"padded to\", len(X), f\"wrong p {wrong:.3f}\", f\"right p {right:.3f}\")"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "padded to 2 wrong p 0.390 right p 0.390",
+        "padded to 6 wrong p 0.501 right p 0.390"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The real run on the course reviews",
+   "text": "ఇది వీడియో ఫలితం కాదు: మేము ఈ PyTorch model ని (seed 0, Adam, 200 epochs) నిజంగా run చేసి, అది print చేసినవే ఇక్కడ రాశాం. reviews.csv లో 24 reviews: మొదటి 16 శిక్షణ, చివరి 8 test. శిక్షణ reviews: 16 of 16, test: 4 of 8 మాత్రమే. ఎందుకు? test లోని 46 of 54 టోకెన్లు training లో లేవు: అవన్నీ <unk> అయ్యాయి. 12.1 పద లెక్క పద్ధతి కూడా 4 of 8, ఎప్పుడూ negative చెప్పినా 4 of 8. రెండో run: 60 reviews (Assignment 12.1 రెండో example file), 44 శిక్షణ, 16 test: LSTM 12 of 16, పద లెక్క పద్ధతి కూడా 12 of 16: సమానం; ఒకే label చెప్తే 8 of 16: రెండూ దానికంటే మెరుగు, ఒకదానికంటే ఒకటి కాదు. నిజాయితీగా: చిన్న data లో LSTM సాధారణ పద్ధతి కంటే మెరుగు కాదు. model కోడ్ comments లో ఉంది: Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "# what our PyTorch runs printed (test reviews right; see the text)",
+    "runs = {\"24 reviews, LSTM\": (4, 8), \"24 reviews, word count\": (4, 8),",
+    "        \"60 reviews, LSTM\": (12, 16), \"60 reviews, word count\": (12, 16)}",
+    "for name, (right, n) in runs.items():",
+    "    print(name, f\"{100 * right / n:.1f} percent\")",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# torch.manual_seed(0)",
+    "# class ReviewLSTM(nn.Module):",
+    "#     def __init__(self, vocab_size, dim=8, hidden=16):",
+    "#         super().__init__()",
+    "#         self.emb = nn.Embedding(vocab_size, dim, padding_idx=0)",
+    "#         self.lstm = nn.LSTM(dim, hidden, batch_first=True)",
+    "#         self.out = nn.Linear(hidden, 1)",
+    "#     def forward(self, X, lengths):",
+    "#         H, _ = self.lstm(self.emb(X))                 # (batch, words, hidden)",
+    "#         last = H[torch.arange(len(X)), lengths - 1]   # each review's last real word",
+    "#         return self.out(last).squeeze(1)              # one logit per review",
+    "# model = ReviewLSTM(80)                                  # vocabulary of the 16 reviews",
+    "# X = torch.tensor([[17, 18, 19, 0], [12, 10, 1, 1]])",
+    "# lengths = torch.tensor([3, 4])",
+    "# print(model(X, lengths).shape)                     # torch.Size([2])",
+    "# print(sum(p.numel() for p in model.parameters()))  # 2321"
+   ],
+   "newLine": 3,
+   "answer": [
+    "24 reviews, LSTM 50.0 percent",
+    "24 reviews, word count 50.0 percent",
+    "60 reviews, LSTM 75.0 percent",
+    "60 reviews, word count 75.0 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# what our PyTorch runs printed (test reviews right; see the text)",
+        "runs = {\"24 reviews, LSTM\": (4, 8), \"24 reviews, word count\": (4, 8),",
+        "        \"60 reviews, LSTM\": (12, 16), \"60 reviews, word count\": (12, 16)}",
+        "for name, (right, n) in runs.items():",
+        "    print(name, f\"{100 * right / n:.1f} percent\")",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# torch.manual_seed(0)",
+        "# class ReviewLSTM(nn.Module):",
+        "#     def __init__(self, vocab_size, dim=8, hidden=16):",
+        "#         super().__init__()",
+        "#         self.emb = nn.Embedding(vocab_size, dim, padding_idx=0)",
+        "#         self.lstm = nn.LSTM(dim, hidden, batch_first=True)",
+        "#         self.out = nn.Linear(hidden, 1)",
+        "#     def forward(self, X, lengths):",
+        "#         H, _ = self.lstm(self.emb(X))                 # (batch, words, hidden)",
+        "#         last = H[torch.arange(len(X)), lengths - 1]   # each review's last real word",
+        "#         return self.out(last).squeeze(1)              # one logit per review",
+        "# model = ReviewLSTM(80)                                  # vocabulary of the 16 reviews",
+        "# X = torch.tensor([[17, 18, 19, 0], [12, 10, 1, 1]])",
+        "# lengths = torch.tensor([3, 4])",
+        "# print(model(X, lengths).shape)                     # torch.Size([2])",
+        "# print(sum(p.numel() for p in model.parameters()))  # 2321"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "24 reviews, LSTM 50.0 percent",
+        "24 reviews, word count 50.0 percent",
+        "60 reviews, LSTM 75.0 percent",
+        "60 reviews, word count 75.0 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Review sentiment with an LSTM",
+   "text": "ఇదే LSTM తో review భావం (sentiment): టోకెన్లు, ids (12.1), ఎంబెడింగ్ పొర (12.2), పదాలను క్రమంలో చదివే LSTM, చివరి నిజమైన పదం స్థితి, sigmoid neuron, test reviews మీద accuracy, పక్కనే ఒక సాధారణ పద్ధతి. కోడ్: ఒక function predict, numpy లో మొత్తం దారి. PyTorch లో nn.LSTM(8, 16, batch_first=True) (batch, words, 8) ని (batch, words, 16) స్థితులుగా మారుస్తుంది; pack_padded_sequence తో అది ప్రతి review నిజమైన పొడవు దగ్గరే ఆగుతుంది. LSTM weights 4 x 16 x (8 + 16 + 2) = 1,664, 11.3 సూత్రమే. ఆ lines comments: Google Colab లో ప్రయత్నించండి. చిన్న data లో గెలవకపోతే pretrained models (Chapter 14) కావాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def lstm(vectors, W, b, hs):",
+    "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+    "    for x in vectors:                        # one word at a time",
+    "        z = np.concatenate([x, h]) @ W + b",
+    "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+    "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+    "        c = f * c + i * np.tanh(g)           # the cell state",
+    "        h = o * np.tanh(c)                   # the hidden state",
+    "        states.append(h)",
+    "    return np.array(states)",
+    "",
+    "def predict(text, vocab, E, W, b, w, b_out):",
+    "    ids = [vocab.get(t, 1) for t in text.lower().replace(\",\", \" \").split()]",
+    "    h = lstm(E[ids], W, b, len(w))[-1]       # no padding here, so -1 is the last word",
+    "    return 1 / (1 + np.exp(-(h @ w + b_out)))",
+    "",
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"not\": 2, \"bad\": 3, \"very\": 4, \"good\": 5}",
+    "E = np.array([[0.0, 0.0], [0.1, 0.1], [-0.3, 0.8], [-1.0, 0.1], [0.1, 0.6], [1.0, 0.2]])",
+    "rng = np.random.default_rng(0)",
+    "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+    "print(f\"{predict('not bad, very good', vocab, E, W, b, np.array([2.0, -1.0]), 0.0):.3f}\")",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# from torch.nn.utils.rnn import pack_padded_sequence",
+    "# torch.manual_seed(0)",
+    "# lstm = nn.LSTM(8, 16, batch_first=True)",
+    "# x = torch.randn(2, 5, 8)                          # 2 reviews, 5 places, d = 8",
+    "# H, (h_n, c_n) = lstm(x)",
+    "# print(H.shape, h_n.shape)                         # torch.Size([2, 5, 16]) torch.Size([1, 2, 16])",
+    "# packed = pack_padded_sequence(x, torch.tensor([3, 5]), batch_first=True, enforce_sorted=False)",
+    "# _, (h_last, _) = lstm(packed)",
+    "# print(torch.allclose(h_last[0, 0], H[0, 2]))      # True",
+    "# print(sum(p.numel() for p in lstm.parameters()))  # 1664"
+   ],
+   "newLine": 15,
+   "answer": [
+    "0.386"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def lstm(vectors, W, b, hs):",
+        "    h, c, states = np.zeros(hs), np.zeros(hs), []",
+        "    for x in vectors:                        # one word at a time",
+        "        z = np.concatenate([x, h]) @ W + b",
+        "        i, f, g, o = np.split(z, 4)          # input, forget, cell, output",
+        "        i, f, o = 1 / (1 + np.exp(-i)), 1 / (1 + np.exp(-f)), 1 / (1 + np.exp(-o))",
+        "        c = f * c + i * np.tanh(g)           # the cell state",
+        "        h = o * np.tanh(c)                   # the hidden state",
+        "        states.append(h)",
+        "    return np.array(states)",
+        "",
+        "def predict(text, vocab, E, W, b, w, b_out):",
+        "    ids = [vocab.get(t, 1) for t in text.lower().replace(\",\", \" \").split()]",
+        "    h = lstm(E[ids], W, b, len(w))[-1]       # no padding here, so -1 is the last word",
+        "    return 1 / (1 + np.exp(-(h @ w + b_out)))",
+        "",
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"not\": 2, \"bad\": 3, \"very\": 4, \"good\": 5}",
+        "E = np.array([[0.0, 0.0], [0.1, 0.1], [-0.3, 0.8], [-1.0, 0.1], [0.1, 0.6], [1.0, 0.2]])",
+        "rng = np.random.default_rng(0)",
+        "W, b = rng.normal(0, 0.5, size=(2 + 2, 8)), np.zeros(8)   # d = 2, hs = 2 (an example)",
+        "print(f\"{predict('not bad, very good', vocab, E, W, b, np.array([2.0, -1.0]), 0.0):.3f}\")",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# from torch.nn.utils.rnn import pack_padded_sequence",
+        "# torch.manual_seed(0)",
+        "# lstm = nn.LSTM(8, 16, batch_first=True)",
+        "# x = torch.randn(2, 5, 8)                          # 2 reviews, 5 places, d = 8",
+        "# H, (h_n, c_n) = lstm(x)",
+        "# print(H.shape, h_n.shape)                         # torch.Size([2, 5, 16]) torch.Size([1, 2, 16])",
+        "# packed = pack_padded_sequence(x, torch.tensor([3, 5]), batch_first=True, enforce_sorted=False)",
+        "# _, (h_last, _) = lstm(packed)",
+        "# print(torch.allclose(h_last[0, 0], H[0, 2]))      # True",
+        "# print(sum(p.numel() for p in lstm.parameters()))  # 1664"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.386"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An average of word vectors cannot see order: not bad, very good and not good, very bad give the same average.",
+  "An LSTM reads the word vectors in order; its last hidden state, through one sigmoid neuron, gives p(positive).",
+  "With padding at the end, read the state at each review's last real word: H[np.arange(n), lengths - 1], not H[:, -1].",
+  "Measure accuracy on test reviews, per language too, next to baselines (always one label, word counts).",
+  "Our PyTorch runs on 24 and 60 course reviews: the LSTM learned the training reviews fully but tied with simple word counting on the test reviews."
+ ],
+ "recap": [
+  "Text sentiment with an LSTM: tokens and ids, an embedding layer, the LSTM reading in order, the last real state, a sigmoid.",
+  "Check the model honestly: test reviews only, per language, and next to a simple baseline; on little data the LSTM did not win.",
+  "In PyTorch: nn.Embedding, nn.LSTM(batch_first=True) and the state at lengths - 1 (or pack_padded_sequence); try it in Google Colab."
+ ]
+}

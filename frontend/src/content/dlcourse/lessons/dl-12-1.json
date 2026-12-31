@@ -1,0 +1,948 @@
+{
+ "lesson": "dl-12-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "The review బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్ cut into 5 tokens, each with its number from the vocabulary, then padded with 0s to one length."
+  },
+  "example": "A shopping site gets reviews in Telugu and English. Before any model can read them, every review becomes a list of token ids: బ్యాటరీ is 9, చాలా is 10, and a word never seen before is 1 (<unk>).",
+  "name": "Tokens and token ids",
+  "definition": "Cutting text into tokens, numbering them with a vocabulary built from training text, mapping new words to <unk> and padding to one length.",
+  "usedIn": "Review sorting on shopping apps, Telugu voice assistants, reading handwritten forms, chat assistants: every text model starts here."
+ },
+ "questions": [
+  {
+   "id": "dl-12-1-q1",
+   "display": "12.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Split a review into tokens",
+   "prompt": "The input is one review (English or Telugu). Split it into tokens with the course rule: lowercase, replace every comma with a space, split on spaces (text.lower().replace(\",\", \" \").split()). Print tokens <n> with the number of tokens, then each token on its own line, in order.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "Battery lasts two days, very good phone\n",
+     "out": "tokens 7\nbattery\nlasts\ntwo\ndays\nvery\ngood\nphone"
+    },
+    {
+     "in": "ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\n",
+     "out": "tokens 5\nధరకు\nతగ్గ\nక్వాలిటీ\nసంతోషంగా\nఉంది"
+    },
+    {
+     "in": "Value for money, I am happy with this bag\n",
+     "out": "tokens 9\nvalue\nfor\nmoney\ni\nam\nhappy\nwith\nthis\nbag"
+    },
+    {
+     "in": "Strong bag and fast delivery, happy\n",
+     "out": "tokens 6\nstrong\nbag\nand\nfast\ndelivery\nhappy"
+    },
+    {
+     "in": "బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\n",
+     "out": "tokens 6\nబాటిల్\nగట్టిగా\nఉంది\nనీళ్లు\nచల్లగా\nఉంటాయి"
+    },
+    {
+     "in": "చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\n",
+     "out": "tokens 6\nచీర\nచాలా\nమెత్తగా\nఉంది\nరంగు\nబాగుంది"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lowercase, commas to spaces, split: tokens 7, which are battery lasts two days very good phone."
+    },
+    {
+     "test": 1,
+     "why": "Lowercase, commas to spaces, split: tokens 5, which are ధరకు తగ్గ క్వాలిటీ సంతోషంగా ఉంది."
+    },
+    {
+     "test": 2,
+     "why": "Lowercase, commas to spaces, split: tokens 9, which are value for money i am happy with this bag."
+    }
+   ],
+   "hints": {
+    "idea": "A token is one word here. lower() changes English letters only; Telugu has no capitals.",
+    "approach": "One line does it: tokens = text.lower().replace(\",\", \" \").split(). len(tokens) is the count.",
+    "outline": "text = input(); tokens = the course rule; print(\"tokens\", len(tokens)); print each token."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the review with input().",
+     "Lowercase it and replace commas with spaces.",
+     "split() cuts it at the spaces.",
+     "Print the count, then one token per line."
+    ],
+    "why": "Every later step (ids, embeddings, an LSTM) starts from tokens, so the rule must be the same in training and in use. Time O(length of the text)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ntext = input()\ntokens = text.lower().replace(\",\", \" \").split()\nprint(\"tokens\", len(tokens))\nfor t in tokens:\n    print(t)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ntext = input()\ntokens = text.split()\n# use the course rule: lowercase, commas to spaces, then split\nprint(\"tokens\", len(tokens))\nfor t in tokens:\n    print(t)\n"
+   },
+   "mistake": {
+    "text": "Using text.split() alone.",
+    "why": "Good and good become two different words, and days, keeps its comma, so the vocabulary later misses them."
+   }
+  },
+  {
+   "id": "dl-12-1-q2",
+   "display": "12.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Build a vocabulary",
+   "prompt": "The first line is n; then n training reviews, one per line. Build a vocabulary: <pad> gets 0, <unk> gets 1, then every token (course rule: lowercase, commas to spaces, split) that is not in it yet gets the next number, in the order it first appears. Print size <V>, then one line per entry in id order: <id> <token>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "2\nBattery lasts two days, very good phone\nబ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\n",
+     "out": "size 14\n0 <pad>\n1 <unk>\n2 battery\n3 lasts\n4 two\n5 days\n6 very\n7 good\n8 phone\n9 బ్యాటరీ\n10 చాలా\n11 బాగుంది\n12 ఫోన్\n13 సూపర్"
+    },
+    {
+     "in": "3\nScreen cracked in one week, waste of money\nక్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\nCooker whistle works well and it cooks fast\n",
+     "out": "size 22\n0 <pad>\n1 <unk>\n2 screen\n3 cracked\n4 in\n5 one\n6 week\n7 waste\n8 of\n9 money\n10 క్వాలిటీ\n11 బాలేదు\n12 డబ్బులు\n13 వేస్ట్\n14 cooker\n15 whistle\n16 works\n17 well\n18 and\n19 it\n20 cooks\n21 fast"
+    },
+    {
+     "in": "3\nబ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\nక్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\nచీర రంగు చాలా బాగుంది\n",
+     "out": "size 13\n0 <pad>\n1 <unk>\n2 బ్యాటరీ\n3 చాలా\n4 బాగుంది\n5 ఫోన్\n6 సూపర్\n7 క్వాలిటీ\n8 బాలేదు\n9 డబ్బులు\n10 వేస్ట్\n11 చీర\n12 రంగు"
+    },
+    {
+     "in": "3\nBattery is weak and the phone is slow, waste\nLovely colour, very soft\nఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది\n",
+     "out": "size 18\n0 <pad>\n1 <unk>\n2 battery\n3 is\n4 weak\n5 and\n6 the\n7 phone\n8 slow\n9 waste\n10 lovely\n11 colour\n12 very\n13 soft\n14 ఇయర్‌ఫోన్స్\n15 సౌండ్\n16 చాలా\n17 బాగుంది"
+    },
+    {
+     "in": "4\nరంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\nఫ్యాన్ బాగుంది, శబ్దం లేదు\nఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\nస్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\n",
+     "out": "size 20\n0 <pad>\n1 <unk>\n2 రంగు\n3 తప్పు\n4 వచ్చింది\n5 డబ్బులు\n6 వేస్ట్\n7 ఫ్యాన్\n8 బాగుంది\n9 శబ్దం\n10 లేదు\n11 ఫోన్\n12 చాలా\n13 వేగంగా\n14 ఛార్జ్\n15 అవుతుంది\n16 స్క్రీన్\n17 బాగాలేదు\n18 నెమ్మదిగా\n19 ఉంది"
+    },
+    {
+     "in": "2\nPhone is not good\nఛార్జర్ చాలా వేడెక్కుతోంది\n",
+     "out": "size 9\n0 <pad>\n1 <unk>\n2 phone\n3 is\n4 not\n5 good\n6 ఛార్జర్\n7 చాలా\n8 వేడెక్కుతోంది"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "<pad> is 0 and <unk> is 1; every new word gets the next number as it first appears: size 14, the last word is 13 సూపర్."
+    },
+    {
+     "test": 1,
+     "why": "<pad> is 0 and <unk> is 1; every new word gets the next number as it first appears: size 22, the last word is 21 fast."
+    },
+    {
+     "test": 2,
+     "why": "<pad> is 0 and <unk> is 1; every new word gets the next number as it first appears: size 13, the last word is 12 రంగు."
+    }
+   ],
+   "hints": {
+    "idea": "A dict keeps its keys in the order they were added. len(vocab) is always the next free number.",
+    "approach": "Start with {\"<pad>\": 0, \"<unk>\": 1}; for every token, if it is not in the dict, vocab[w] = len(vocab).",
+    "outline": "n; vocab; two loops over reviews and tokens; print(\"size\", len(vocab)); for w, i in vocab.items(): print(i, w)."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n.",
+     "Start the dict with <pad> 0 and <unk> 1.",
+     "For each review, tokenise with the course rule.",
+     "Add each new token with vocab[w] = len(vocab).",
+     "Print the size and each id with its token."
+    ],
+    "why": "The vocabulary is how a model turns words into numbers. Building it once from the training reviews and keeping it fixed means the same word always gets the same id. Time O(total tokens)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\nfor _ in range(n):\n    for w in input().lower().replace(\",\", \" \").split():\n        if w not in vocab:\n            vocab[w] = len(vocab)\nprint(\"size\", len(vocab))\nfor w, i in vocab.items():\n    print(i, w)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\nfor _ in range(n):\n    text = input()\n    # add each new token of text with the next free number\nprint(\"size\", len(vocab))\nfor w, i in vocab.items():\n    print(i, w)\n"
+   },
+   "mistake": {
+    "text": "Starting the new words at 0.",
+    "why": "0 and 1 are kept for <pad> and <unk>; the first real word is 2."
+   }
+  },
+  {
+   "id": "dl-12-1-q3",
+   "display": "12.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Text to token ids",
+   "prompt": "The first line is the vocabulary's words, separated by spaces: the first word has id 2, the next 3, and so on (0 is <pad>, 1 is <unk>). The second line is a review. Tokenise it with the course rule and print its ids on one line, separated by spaces; a token not in the vocabulary gets 1. Then print unknown <k>, the number of 1s.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "battery lasts two days very good phone\nVery good battery, phone heats up\n",
+     "out": "6 7 2 8 1 1\nunknown 2"
+    },
+    {
+     "in": "బ్యాటరీ చాలా బాగుంది ఫోన్ సూపర్\nఫోన్ చాలా బాగా పనిచేస్తుంది\n",
+     "out": "5 3 1 1\nunknown 2"
+    },
+    {
+     "in": "ఫ్యాన్ నిద్ర బాగుంది పట్టడం ఎక్కువ లేదు శబ్దం\nఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\n",
+     "out": "2 8 6 3 5 7\nunknown 0"
+    },
+    {
+     "in": "the fast and this clear charging lasts phone\nఛార్జర్ చాలా వేడెక్కుతోంది\n",
+     "out": "1 1 1\nunknown 3"
+    },
+    {
+     "in": "ఇయర్‌ఫోన్స్ రంగు మూడు కే ఉంది రోజుల్లో పలచగా క్లాత్\nక్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\n",
+     "out": "9 8 6 1 1 5 3 1\nunknown 3"
+    },
+    {
+     "in": "fan size a month strong and very was\nఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\n",
+     "out": "1 1 1 1 1 1\nunknown 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each token's number in the vocabulary (the first word is 2); words not in it get 1: 6 7 2 8 1 1, so unknown 2."
+    },
+    {
+     "test": 1,
+     "why": "Each token's number in the vocabulary (the first word is 2); words not in it get 1: 5 3 1 1, so unknown 2."
+    },
+    {
+     "test": 2,
+     "why": "Each token's number in the vocabulary (the first word is 2); words not in it get 1: 2 8 6 3 5 7, so unknown 0."
+    }
+   ],
+   "hints": {
+    "idea": "vocab.get(w, 1) gives the id, or 1 for a word the vocabulary does not have.",
+    "approach": "Build the dict from the first line: vocab[w] = len(vocab) for each word after <pad> and <unk>.",
+    "outline": "vocab; text = input(); ids = [vocab.get(w, 1) for w in the course rule tokens]; print ids; print(\"unknown\", ids.count(1))."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the vocabulary dict from the first line, starting at 2.",
+     "Read the review and tokenise it.",
+     "ids = [vocab.get(w, 1) for w in tokens].",
+     "Print the ids and how many are 1."
+    ],
+    "why": "Unknown words do not crash the model and keep their place in the review; the network learns one vector for them. Counting them tells you how well the vocabulary covers new text. Time O(tokens)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\nfor w in input().split():\n    vocab[w] = len(vocab)\ntext = input()\nids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]\nprint(\" \".join(str(i) for i in ids))\nprint(\"unknown\", ids.count(1))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\nfor w in input().split():\n    vocab[w] = len(vocab)\ntext = input()\n# turn every token of text into its id (unknown words get 1)\nids = []\nprint(\" \".join(str(i) for i in ids))\nprint(\"unknown\", ids.count(1))\n"
+   },
+   "mistake": {
+    "text": "vocab[w] for every token.",
+    "why": "A new word raises KeyError. vocab.get(w, 1) maps it to <unk>."
+   }
+  },
+  {
+   "id": "dl-12-1-q4",
+   "display": "12.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Pad or cut to one length",
+   "prompt": "The first line is L; then one line per review, its token ids separated by spaces. Make every row exactly L ids: keep the first L ids, and if it is shorter, add 0s (<pad>) at the end. Print each row on its own line, ids separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "6\n9 10 11 12 13\n12 10 1 1\n2 3 4 5 6 7 8\n",
+     "out": "9 10 11 12 13 0\n12 10 1 1 0 0\n2 3 4 5 6 7"
+    },
+    {
+     "in": "4\n5 8\n3 7 9 2 6\n4 4 1 9\n",
+     "out": "5 8 0 0\n3 7 9 2\n4 4 1 9"
+    },
+    {
+     "in": "6\n20 16 28 8 26 18 8 26 20\n36 11 5\n35\n21 2 16\n8 5\n",
+     "out": "20 16 28 8 26 18\n36 11 5 0 0 0\n35 0 0 0 0 0\n21 2 16 0 0 0\n8 5 0 0 0 0"
+    },
+    {
+     "in": "5\n14 8 33 32 27 20 22\n39 15 15 14 4 36 11 26\n",
+     "out": "14 8 33 32 27\n39 15 15 14 4"
+    },
+    {
+     "in": "4\n6\n27 9 2 5\n24 31 33 25 31 26 18 11\n",
+     "out": "6 0 0 0\n27 9 2 5\n24 31 33 25"
+    },
+    {
+     "in": "7\n19 28 32\n5 23 38 40 24 21 3\n36 30 34\n37 39 40 9 31 36\n",
+     "out": "19 28 32 0 0 0 0\n5 23 38 40 24 21 3\n36 30 34 0 0 0 0\n37 39 40 9 31 36 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row is cut to its first L ids, then 0s fill it up to L: 9 10 11 12 13 0; 12 10 1 1 0 0; 2 3 4 5 6 7."
+    },
+    {
+     "test": 1,
+     "why": "Each row is cut to its first L ids, then 0s fill it up to L: 5 8 0 0; 3 7 9 2; 4 4 1 9."
+    },
+    {
+     "test": 2,
+     "why": "Each row is cut to its first L ids, then 0s fill it up to L: 20 16 28 8 26 18; 36 11 5 0 0 0; 35 0 0 0 0 0; 21 2 16 0 0 0; 8 5 0 0 0 0."
+    }
+   ],
+   "hints": {
+    "idea": "Padding adds the <pad> id 0 at the end; cutting keeps ids[:L].",
+    "approach": "cut = ids[:L]; padded = cut + [0] * (L - len(cut)). The list times a number repeats it.",
+    "outline": "L; read rows until EOFError; for each: cut, pad, print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read L.",
+     "Read the rows until input() raises EOFError.",
+     "cut = ids[:L].",
+     "Add L - len(cut) zeros and print the row."
+    ],
+    "why": "A batch is one rectangle (reviews, L) so that the network can work on all reviews at once. Time O(rows * L)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nL = int(input())\nrows = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rows.append([int(v) for v in line.split()])\n\nfor ids in rows:\n    cut = ids[:L]\n    padded = cut + [0] * (L - len(cut))\n    print(\" \".join(str(i) for i in padded))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nL = int(input())\nrows = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rows.append([int(v) for v in line.split()])\n\nfor ids in rows:\n    # cut to L ids, then add 0s at the end up to L\n    print(\" \".join(str(i) for i in ids))\n"
+   },
+   "mistake": {
+    "text": "Adding zeros at the front, or padding with 1.",
+    "why": "This course pads at the end with 0; 1 is <unk>, a real (unknown) word."
+   }
+  },
+  {
+   "id": "dl-12-1-q5",
+   "display": "12.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Keep the frequent words",
+   "prompt": "The first line is m, the second n; then n reviews. Count every token (course rule) over all the reviews. Keep only the tokens seen at least m times; give them ids 2, 3, ... from the most frequent to the least (equal counts keep the order in which the words first appeared). Print size <V> (kept words plus <pad> and <unk>), then one line per kept word: <id> <token> <count>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "2\n4\nGood fan, very good\nBad fan, very bad\nVery good phone\nGood phone\n",
+     "out": "size 7\n2 good 4\n3 very 3\n4 fan 2\n5 bad 2\n6 phone 2"
+    },
+    {
+     "in": "2\n8\nమిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\nస్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\nకుక్కర్ బాగుంది, చాలా సురక్షితం\nక్వాలిటీ సూపర్, చాలా బాగుంది\nBad screen and weak battery\nచీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\nSound is clear and the battery lasts long\nLate delivery and damaged box, very bad\n",
+     "out": "size 8\n2 బాగుంది 4\n3 చాలా 3\n4 and 3\n5 ఉంది 2\n6 bad 2\n7 battery 2"
+    },
+    {
+     "in": "2\n6\nCooker whistle works well and it cooks fast\nFast charging, very happy with this phone\nఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\nస్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\nScreen cracked in one week, waste of money\nDelivery was late and the box was damaged\n",
+     "out": "size 7\n2 and 2\n3 fast 2\n4 ఫోన్ 2\n5 ఉంది 2\n6 was 2"
+    },
+    {
+     "in": "2\n8\nమిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\nఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి\nడెలివరీ చాలా ఆలస్యం, బాగాలేదు\nGood fan, very silent at night\nSaree colour is lovely and the cloth is soft\nఛార్జర్ చాలా వేడెక్కుతోంది\nబ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\nకుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\n",
+     "out": "size 7\n2 చాలా 4\n3 వేగంగా 2\n4 పనిచేస్తుంది 2\n5 is 2\n6 వేడెక్కుతోంది 2"
+    },
+    {
+     "in": "2\n9\nPhone is not good\nEarphones stopped working after three days\nMixer motor is weak, bad product\nCooker is strong and safe\nStrong bag and fast delivery, happy\nరంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\nCharger heats up a lot, not safe\nVery happy, the fan is silent and strong\nసౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\n",
+     "out": "size 8\n2 is 4\n3 strong 3\n4 and 3\n5 not 2\n6 safe 2\n7 happy 2"
+    },
+    {
+     "in": "2\n8\nStrong bag and fast delivery, happy\nBad screen and weak battery\nచీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\nస్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\nబాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\nఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\nScreen cracked in one week, waste of money\nCloth is thin and colour faded after one wash\n",
+     "out": "size 8\n2 and 3\n3 ఉంది 3\n4 screen 2\n5 ఫోన్ 2\n6 సంతోషంగా 2\n7 one 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Counts over all the texts; only words seen at least m times stay, most frequent first: size 7; 2 good 4; 3 very 3; 4 fan 2; 5 bad 2; 6 phone 2."
+    },
+    {
+     "test": 1,
+     "why": "Counts over all the texts; only words seen at least m times stay, most frequent first: size 8; 2 బాగుంది 4; 3 చాలా 3; 4 and 3; 5 ఉంది 2; 6 bad 2; 7 battery 2."
+    },
+    {
+     "test": 2,
+     "why": "Counts over all the texts; only words seen at least m times stay, most frequent first: size 7; 2 and 2; 3 fast 2; 4 ఫోన్ 2; 5 ఉంది 2; 6 was 2."
+    }
+   ],
+   "hints": {
+    "idea": "Rare words teach a model little and make the vocabulary big; real vocabularies keep words above a minimum count.",
+    "approach": "Count with a dict (it keeps first-appearance order). sorted or list.sort with key=lambda w: -counts[w] is stable, so ties keep that order.",
+    "outline": "m, n; counts; kept = [w for w in counts if counts[w] >= m]; kept.sort(key=lambda w: -counts[w]); print size and each line."
+   },
+   "tutorial": {
+    "steps": [
+     "Read m and n.",
+     "Count every token of every review in a dict.",
+     "Keep the tokens with a count of at least m.",
+     "Sort them by count, highest first; the sort is stable.",
+     "Print the size and each id, token and count."
+    ],
+    "why": "Dropping rare words keeps the vocabulary small; the dropped words become <unk>, which is the price. Time O(tokens + V log V)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nm = int(input())\nn = int(input())\ncounts = {}\nfor _ in range(n):\n    for w in input().lower().replace(\",\", \" \").split():\n        counts[w] = counts.get(w, 0) + 1\nkept = [w for w in counts if counts[w] >= m]\nkept.sort(key=lambda w: -counts[w])\nprint(\"size\", len(kept) + 2)\nfor i, w in enumerate(kept, start=2):\n    print(i, w, counts[w])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nm = int(input())\nn = int(input())\ncounts = {}\nfor _ in range(n):\n    text = input()\n    # count every token of text\nkept = []\n# keep words seen at least m times, most frequent first\nprint(\"size\", len(kept) + 2)\nfor i, w in enumerate(kept, start=2):\n    print(i, w, counts[w])\n"
+   },
+   "mistake": {
+    "text": "Sorting by the word itself or by count from low to high.",
+    "why": "The most frequent kept word gets id 2; sort by -count."
+   }
+  },
+  {
+   "id": "dl-12-1-q6",
+   "display": "12.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Shared letter pieces",
+   "prompt": "The first line is k; the second line has known words, separated by spaces; the third line is a new word. A word's letter pieces are word[i:i + k] for every start i (a word of k letters or fewer is one piece: itself). Print pieces followed by the new word's pieces in order, separated by spaces. Then for each known word print <word> shared <s>, the number of different pieces it shares with the new word. Last print closest <word>, the known word with the most shared pieces (the tests have no ties).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3\nబాగుంది బాలేదు\nబాగాలేదు\n",
+     "out": "pieces బాగ ాగా గాల ాలే లేద ేదు\nబాగుంది shared 1\nబాలేదు shared 3\nclosest బాలేదు"
+    },
+    {
+     "in": "3\nworking works cracked\nworked\n",
+     "out": "pieces wor ork rke ked\nworking shared 2\nworks shared 2\ncracked shared 1\nclosest working"
+    },
+    {
+     "in": "2\nపనిచేస్తుంది వేడెక్కుతోంది సంతోషంగా\nపనిచేయడం\n",
+     "out": "pieces పన ని ిచ చే ేయ యడ డం\nపనిచేస్తుంది shared 4\nవేడెక్కుతోంది shared 0\nసంతోషంగా shared 0\nclosest పనిచేస్తుంది"
+    },
+    {
+     "in": "3\nబ్యాటరీ ఛార్జర్ డెలివరీ\nబ్యాటరీలు\n",
+     "out": "pieces బ్య ్యా యాట ాటర టరీ రీల ీలు\nబ్యాటరీ shared 5\nఛార్జర్ shared 0\nడెలివరీ shared 0\nclosest బ్యాటరీ"
+    },
+    {
+     "in": "2\ncharging charger cheap\ncharged\n",
+     "out": "pieces ch ha ar rg ge ed\ncharging shared 4\ncharger shared 5\ncheap shared 1\nclosest charger"
+    },
+    {
+     "in": "4\nపాడైంది పాడైపోయాయి బాగుంది\nపాడైపోయింది\n",
+     "out": "pieces పాడై ాడైప డైపో ైపోయ పోయి ోయిం యింద ింది\nపాడైంది shared 1\nపాడైపోయాయి shared 4\nబాగుంది shared 0\nclosest పాడైపోయాయి"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "pieces బాగ ాగా గాల ాలే లేద ేదు. Shared pieces per known word: బాగుంది shared 1; బాలేదు shared 3. The most shared: బాలేదు."
+    },
+    {
+     "test": 1,
+     "why": "pieces wor ork rke ked. Shared pieces per known word: working shared 2; works shared 2; cracked shared 1. The most shared: working."
+    },
+    {
+     "test": 2,
+     "why": "pieces పన ని ిచ చే ేయ యడ డం. Shared pieces per known word: పనిచేస్తుంది shared 4; వేడెక్కుతోంది shared 0; సంతోషంగా shared 0. The most shared: పనిచేస్తుంది."
+    }
+   ],
+   "hints": {
+    "idea": "Python counts every code point as a letter, so a Telugu vowel sign is its own letter and some pieces start with one.",
+    "approach": "A set of pieces per word; set(a) & set(b) gives the shared ones and len counts them.",
+    "outline": "def pieces(word, k); print the new word's pieces; for each known word: len(set & set); keep the best; print closest."
+   },
+   "tutorial": {
+    "steps": [
+     "Write pieces(word, k) with a list comprehension and the short-word case.",
+     "Print the new word's pieces.",
+     "For each known word, count the shared pieces with two sets.",
+     "Keep the word with the biggest count and print it last."
+    ],
+    "why": "A new word is <unk> to a word vocabulary, but its pieces are often known: that is why real models use pieces (Chapter 14). Time O(words * letters)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef pieces(word, k):\n    if len(word) <= k:\n        return [word]\n    return [word[i:i + k] for i in range(len(word) - k + 1)]\n\nk = int(input())\nknown = input().split()\nnew = input().strip()\nprint(\"pieces\", \" \".join(pieces(new, k)))\nbest, best_n = None, -1\nfor w in known:\n    n = len(set(pieces(new, k)) & set(pieces(w, k)))\n    print(w, \"shared\", n)\n    if n > best_n:\n        best, best_n = w, n\nprint(\"closest\", best)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk = int(input())\nknown = input().split()\nnew = input().strip()\n# the pieces of k letters of new, then the shared pieces with each known word\nprint(\"pieces\", new)\nfor w in known:\n    print(w, \"shared\", 0)\nprint(\"closest\", known[0])\n"
+   },
+   "mistake": {
+    "text": "Counting repeated pieces twice, or comparing lists with ==.",
+    "why": "Count different shared pieces with a set intersection."
+   }
+  },
+  {
+   "id": "dl-12-1-q7",
+   "display": "12.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A padded batch from reviews",
+   "prompt": "The first line is the vocabulary's words (ids from 2 in that order; 0 is <pad>, 1 is <unk>). Every next line is a review. Turn each review into ids (course rule, unknown words 1), pad every row with 0s at the end to the length of the longest review, and make a numpy array. Print shape <rows> <columns>, then each row's ids separated by spaces, then lengths followed by each review's number of real ids (not 0).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "battery lasts two days very good phone బ్యాటరీ చాలా బాగుంది ఫోన్ సూపర్\nVery good phone, good battery\nఫోన్ చాలా బాగా పనిచేస్తుంది\nGood\n",
+     "out": "shape 3 5\n6 7 8 7 2\n12 10 1 1 0\n7 0 0 0 0\nlengths 5 4 1"
+    },
+    {
+     "in": "charger heats up a lot not safe రంగు తప్పు వచ్చింది డబ్బులు వేస్ట్ mixer motor is weak bad product sound clear and the battery lasts long\nSound is clear and the battery lasts long\nబ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\nక్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\nఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\n",
+     "out": "shape 4 8\n20 16 21 22 23 24 25 26\n1 1 1 1 1 0 0 0\n1 1 12 13 0 0 0 0\n1 1 1 1 1 1 0 0\nlengths 8 5 4 6"
+    },
+    {
+     "in": "not good very bad charger lovely colour soft fan silent at night క్వాలిటీ సూపర్ చాలా బాగుంది\nక్వాలిటీ సూపర్, చాలా బాగుంది\nFast charging, very happy with this phone\n",
+     "out": "shape 2 7\n14 15 16 17 0 0 0\n1 1 4 1 1 1 1\nlengths 4 7"
+    },
+    {
+     "in": "ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది saree colour is lovely and the cloth soft screen cracked in one week waste of money మిక్సర్ మోటార్ బాలేదు\nమిక్సర్ మోటార్ బాలేదు\nCooker whistle works well and it cooks fast\nఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\nThe bottle leaks, not happy\n",
+     "out": "shape 4 8\n22 23 24 0 0 0 0 0\n1 1 1 1 10 1 1 1\n1 1 1 1 1 1 0 0\n11 1 1 1 1 0 0 0\nlengths 3 8 6 5"
+    },
+    {
+     "in": "fast charging very happy with this phone sound is clear and the battery lasts long ఫోన్ చాలా బాగుంది వేగంగా ఛార్జ్ అవుతుంది ఇయర్‌ఫోన్స్ సౌండ్\nఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది\nBattery lasts two days, very good phone\nక్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\n",
+     "out": "shape 3 7\n23 24 18 19 0 0 0\n14 15 1 1 4 1 8\n1 1 1 1 0 0 0\nlengths 4 7 4"
+    },
+    {
+     "in": "ధరకు తగ్గ క్వాలిటీ సంతోషంగా ఉంది డెలివరీ ఆలస్యం బాక్స్ పాడైంది ఫోన్ స్క్రీన్ డబ్బులు వేస్ట్ చాలా బాగాలేదు\nడెలివరీ చాలా ఆలస్యం, బాగాలేదు\nరంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\n",
+     "out": "shape 2 5\n7 15 8 16 0\n1 1 1 13 14\nlengths 4 5"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Ids per review, padded to the longest one: shape 3 5; lengths 5 4 1."
+    },
+    {
+     "test": 1,
+     "why": "Ids per review, padded to the longest one: shape 4 8; lengths 8 5 4 6."
+    },
+    {
+     "test": 2,
+     "why": "Ids per review, padded to the longest one: shape 2 7; lengths 4 7."
+    }
+   ],
+   "hints": {
+    "idea": "The longest review sets L, so nothing is cut. (X != 0).sum(axis=1) counts the real ids per row.",
+    "approach": "L = max(len(ids) for ids in batch); X = np.array([ids + [0] * (L - len(ids)) for ids in batch]).",
+    "outline": "vocab; batch of id lists until EOFError; L; X; print shape, rows and lengths."
+   },
+   "tutorial": {
+    "steps": [
+     "Make the vocabulary dict from the first line.",
+     "Read the reviews until EOFError and turn each into ids.",
+     "L is the longest list; pad every list to L.",
+     "X = np.array(...); print X.shape, the rows, and (X != 0).sum(axis=1)."
+    ],
+    "why": "This is the exact input an embedding layer and an LSTM take: a (batch, words) array of ids and the real lengths, which 12.3 needs to read the right state. Time O(rows * L)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\nfor w in input().split():\n    vocab[w] = len(vocab)\nbatch = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        batch.append([vocab.get(w, 1) for w in line.lower().replace(\",\", \" \").split()])\nL = max(len(ids) for ids in batch)\nX = np.array([ids + [0] * (L - len(ids)) for ids in batch])\nprint(\"shape\", X.shape[0], X.shape[1])\nfor row in X:\n    print(\" \".join(str(int(v)) for v in row))\nprint(\"lengths\", \" \".join(str(int(v)) for v in (X != 0).sum(axis=1)))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\nfor w in input().split():\n    vocab[w] = len(vocab)\nbatch = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    # turn line into ids and keep them in batch\n# pad every row with 0s to the longest length, then print\nprint(\"shape\", 0, 0)\n"
+   },
+   "mistake": {
+    "text": "Counting lengths with len(row) after padding.",
+    "why": "After padding every row has length L; count the non-zero ids instead."
+   }
+  },
+  {
+   "id": "dl-12-1-q8",
+   "display": "12.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Unknown words by language",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input is k: the first k rows are training reviews, the rest are test reviews. Collect every training token (course rule). For the test reviews of each language, te first, then en, count the tokens and how many are not among the training tokens. Print <lang> unknown <u> of <t> <p> percent, with p = 100 * u / t and exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "16\n",
+     "out": "te unknown 19 of 21 90.48 percent\nen unknown 27 of 33 81.82 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "te unknown 4 of 9 44.44 percent\nen unknown 8 of 11 72.73 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Value for money, I am happy with this bag\",positive\n2,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n3,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n4,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n5,en,Phone is not good,negative\n6,en,\"Very good quality, battery works well\",positive\n7,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n8,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n9,en,\"Fan makes noise at night, bad\",negative\n10,en,\"Not bad, very good mixer\",positive\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "te unknown 12 of 14 85.71 percent\nen unknown 14 of 18 77.78 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Very happy, the fan is silent and strong\",positive\n2,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n3,en,\"Value for money, I am happy with this bag\",positive\n4,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n5,en,\"The bottle leaks, not happy\",negative\n6,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n7,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n8,en,\"Wrong colour came, waste of money\",negative\n9,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n10,en,\"Battery lasts two days, very good phone\",positive\n11,en,\"Not good, very bad charger\",negative\n12,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n"
+     }
+    },
+    {
+     "in": "10\n",
+     "out": "te unknown 5 of 10 50.00 percent\nen unknown 9 of 14 64.29 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Mixer motor is weak, bad product\",negative\n2,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n3,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n4,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n5,en,\"Strong bag and fast delivery, happy\",positive\n6,en,\"Not good, very bad charger\",negative\n7,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n8,en,\"Very good quality, battery works well\",positive\n9,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n10,en,\"Good fan, very silent at night\",positive\n11,en,\"Charger heats up a lot, not safe\",negative\n12,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n13,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n14,en,\"Battery lasts two days, very good phone\",positive\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "te unknown 11 of 15 73.33 percent\nen unknown 4 of 7 57.14 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Not bad, very good mixer\",positive\n2,en,\"Late delivery and damaged box, very bad\",negative\n3,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n4,en,Delivery was late and the box was damaged,negative\n5,te,చీర రంగు చాలా బాగుంది,positive\n6,en,\"Strong bag and fast delivery, happy\",positive\n7,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n8,en,\"Fast charging, very happy with this phone\",positive\n9,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n10,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "te unknown 14 of 18 77.78 percent\nen unknown 12 of 14 85.71 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n2,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n3,en,\"Battery lasts two days, very good phone\",positive\n4,en,Cooker whistle works well and it cooks fast,positive\n5,en,Delivery was late and the box was damaged,negative\n6,en,Cloth is thin and colour faded after one wash,negative\n7,en,Earphones stopped working after three days,negative\n8,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n9,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n10,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n11,en,\"Not bad, very good mixer\",positive\n12,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n13,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n14,en,\"Value for money, I am happy with this bag\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Tokens of the later reviews that never appear in the first ones: te unknown 19 of 21 90.48 percent; en unknown 27 of 33 81.82 percent."
+    },
+    {
+     "test": 1,
+     "why": "Tokens of the later reviews that never appear in the first ones: te unknown 4 of 9 44.44 percent; en unknown 8 of 11 72.73 percent."
+    },
+    {
+     "test": 2,
+     "why": "Tokens of the later reviews that never appear in the first ones: te unknown 12 of 14 85.71 percent; en unknown 14 of 18 77.78 percent."
+    }
+   ],
+   "hints": {
+    "idea": "A word the training reviews never had becomes <unk> later. The share of such words tells you how much a model will be blind to.",
+    "approach": "df.iloc[:k] and df.iloc[k:] split the rows; test[test[\"lang\"] == lang] keeps one language.",
+    "outline": "k; df; a set of training tokens; for lang in te, en: count tokens and unknown ones in the test texts; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and reviews.csv.",
+     "Split the rows: the first k train, the rest test.",
+     "Put every training token in a set.",
+     "For te then en: count test tokens and those not in the set.",
+     "Print the counts and the percent with 2 decimals."
+    ],
+    "why": "With few reviews many test words are new, and more so in Telugu, where one word has many forms. That is what makes small text models weak (12.3). Time O(tokens)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\ndf = pd.read_csv(\"reviews.csv\")\ntrain, test = df.iloc[:k], df.iloc[k:]\nknown = set()\nfor text in train[\"text\"]:\n    known.update(text.lower().replace(\",\", \" \").split())\nfor lang in [\"te\", \"en\"]:\n    total = unknown = 0\n    for text in test[test[\"lang\"] == lang][\"text\"]:\n        for w in text.lower().replace(\",\", \" \").split():\n            total += 1\n            unknown += w not in known\n    print(lang, \"unknown\", unknown, \"of\", total, f\"{100 * unknown / total:.2f}\", \"percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\ndf = pd.read_csv(\"reviews.csv\")\ntrain, test = df.iloc[:k], df.iloc[k:]\n# the set of training tokens, then for each language count the test tokens and the unknown ones\nfor lang in [\"te\", \"en\"]:\n    print(lang, \"unknown\", 0, \"of\", 0, f\"{0:.2f}\", \"percent\")\n"
+   },
+   "mistake": {
+    "text": "Using all rows for the training set.",
+    "why": "The training words must come from the first k rows only; test words are what the model has not seen."
+   }
+  },
+  {
+   "id": "dl-12-1-q9",
+   "display": "12.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Encode the reviews file",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input is k and L. Build a vocabulary from the first k reviews (<pad> 0, <unk> 1, then new tokens of the course rule in order of first appearance). Print vocabulary <V>. Then for every later review print its review_id and its ids cut or padded to L (0s at the end), separated by spaces. Last print unknown share <p> percent: the percent of the later reviews' tokens (before cutting) that got id 1, with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "16 6\n",
+     "out": "vocabulary 80\n17 1 1 21 1 1 1\n18 1 1 22 1 1 0\n19 1 1 1 1 1 1\n20 1 10 1 0 0 0\n21 1 1 50 1 30 1\n22 1 1 1 1 1 1\n23 1 58 1 30 52 1\n24 1 1 1 1 1 1\nunknown share 85.19 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "4 6\n",
+     "out": "vocabulary 22\n5 16 18 1 1 17 19\n6 1 1 4 1 1 1\n7 4 2 1 1 1 1\n8 1 1 1 1 1 1\n9 1 1 18 19 0 0\n10 1 1 1 1 1 1\nunknown share 76.32 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,\"Screen cracked in one week, waste of money\",negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n5,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n6,en,\"Fast charging, very happy with this phone\",positive\n7,en,\"Very good quality, battery works well\",positive\n8,en,Size was wrong and the return took a month,negative\n9,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n10,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n"
+     }
+    },
+    {
+     "in": "6 5\n",
+     "out": "vocabulary 30\n7 1 1 1 1 1\n8 1 29 1 1 0\n9 1 1 19 1 1\n10 1 1 1 1 1\n11 1 1 24 1 1\n12 1 1 1 1 1\nunknown share 89.19 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n2,te,మిక్సర్ మోటార్ బాలేదు,negative\n3,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n4,en,Cooker whistle works well and it cooks fast,positive\n5,en,Phone is not good,negative\n6,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n7,en,\"Wrong colour came, waste of money\",negative\n8,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n9,en,\"Late delivery and damaged box, very bad\",negative\n10,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n11,en,\"Mixer motor is weak, bad product\",negative\n12,en,\"Charger heats up a lot, not safe\",negative\n"
+     }
+    },
+    {
+     "in": "8 6\n",
+     "out": "vocabulary 37\n9 1 1 1 36 27 0\n10 1 1 27 1 1 1\n11 1 1 1 1 0 0\n12 10 1 1 1 1 0\n13 1 1 1 1 1 1\n14 1 1 1 1 1 24\nunknown share 85.71 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Cooker is strong and safe,positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,Good price and good sound,positive\n4,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n5,en,\"The bottle leaks, not happy\",negative\n6,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n7,en,Size was wrong and the return took a month,negative\n8,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n9,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n10,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n11,en,\"Lovely colour, very soft\",positive\n12,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n13,en,\"Fan makes noise at night, bad\",negative\n14,en,\"Value for money, I am happy with this bag\",positive\n"
+     }
+    },
+    {
+     "in": "10 6\n",
+     "out": "vocabulary 43\n11 1 7 16 1 18 14\n12 1 16 1 18 7 1\n13 1 4 1 0 0 0\n14 1 16 1 1 0 0\nunknown share 60.00 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n2,en,\"Wrong colour came, waste of money\",negative\n3,en,\"Very happy, the fan is silent and strong\",positive\n4,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n5,te,మిక్సర్ మోటార్ బాలేదు,negative\n6,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n7,en,Cooker is strong and safe,positive\n8,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n9,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n10,en,Cooker whistle works well and it cooks fast,positive\n11,en,Saree colour is lovely and the cloth is soft,positive\n12,en,Cloth is thin and colour faded after one wash,negative\n13,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n14,en,Phone is not good,negative\n"
+     }
+    },
+    {
+     "in": "4 5\n",
+     "out": "vocabulary 23\n5 6 7 1 2 1\n6 1 10 1 1 1\n7 1 1 1 1 1\n8 1 1 1 1 18\n9 1 1 17 1 1\n10 1 10 1 1 0\nunknown share 79.49 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n3,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n4,en,\"The bottle leaks, not happy\",negative\n5,en,\"Very good quality, battery works well\",positive\n6,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n7,en,\"Value for money, I am happy with this bag\",positive\n8,en,Delivery was late and the box was damaged,negative\n9,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n10,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The vocabulary comes from the first reviews only (vocabulary 80); each later review becomes L ids. unknown share 85.19 percent."
+    },
+    {
+     "test": 1,
+     "why": "The vocabulary comes from the first reviews only (vocabulary 22); each later review becomes L ids. unknown share 76.32 percent."
+    },
+    {
+     "test": 2,
+     "why": "The vocabulary comes from the first reviews only (vocabulary 30); each later review becomes L ids. unknown share 89.19 percent."
+    }
+   ],
+   "hints": {
+    "idea": "This is the full 12.1 workflow on a file: train vocabulary, ids for new text, one length, and a check of how much is unknown.",
+    "approach": "Tokenise every text once into a list. The vocabulary loop uses the first k lists; the ids use vocab.get(w, 1).",
+    "outline": "k, L; df; tokens; vocab from tokens[:k]; for each later review: ids, count, cut and pad, print; print the unknown share."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, L and reviews.csv; tokenise every text.",
+     "Build the vocabulary from the first k token lists.",
+     "For each later review, ids = [vocab.get(w, 1) ...]; add to the token and unknown counts.",
+     "Cut to L, pad with 0, print with the review_id.",
+     "Print the unknown share with 2 decimals."
+    ],
+    "why": "A model sees only ids, so this file is everything an LSTM in 12.3 would get. The unknown share shows how much of the test text is invisible to a vocabulary built on few reviews. Time O(tokens)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk, L = map(int, input().split())\ndf = pd.read_csv(\"reviews.csv\")\ntokens = [t.lower().replace(\",\", \" \").split() for t in df[\"text\"]]\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\nfor ws in tokens[:k]:\n    for w in ws:\n        if w not in vocab:\n            vocab[w] = len(vocab)\nprint(\"vocabulary\", len(vocab))\ntotal = unknown = 0\nfor rid, ws in zip(df[\"review_id\"].iloc[k:], tokens[k:]):\n    ids = [vocab.get(w, 1) for w in ws]\n    total += len(ids)\n    unknown += ids.count(1)\n    cut = ids[:L]\n    print(rid, \" \".join(str(i) for i in cut + [0] * (L - len(cut))))\nprint(f\"unknown share {100 * unknown / total:.2f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk, L = map(int, input().split())\ndf = pd.read_csv(\"reviews.csv\")\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\n# vocabulary from the first k reviews; then every later review as L padded ids\nprint(\"vocabulary\", len(vocab))\nfor rid in df[\"review_id\"].iloc[k:]:\n    print(rid, \" \".join(\"0\" for _ in range(L)))\nprint(f\"unknown share {0:.2f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Counting unknown ids after cutting to L.",
+    "why": "The task counts every token of the later reviews, before cutting."
+   }
+  },
+  {
+   "id": "dl-12-1-q10",
+   "display": "12.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Letter pieces cover new words",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input is k and p. The first k rows are training reviews. Collect the training tokens (course rule) and all their letter pieces of p letters (word[i:i + p]; a word of p letters or fewer is one piece). For the later reviews of each language, te first, then en: the percent of tokens not among the training tokens, and the percent of the tokens' pieces (every piece of every token, repeats counted) not among the training pieces. Print <lang> words unknown <a> percent pieces unknown <b> percent, both with exactly 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "16 3\n",
+     "out": "te words unknown 90.48 percent pieces unknown 78.31 percent\nen words unknown 81.82 percent pieces unknown 74.29 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "4 2\n",
+     "out": "te words unknown 71.43 percent pieces unknown 45.78 percent\nen words unknown 70.00 percent pieces unknown 53.52 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n2,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n3,en,\"Fast charging, very happy with this phone\",positive\n4,en,Cooker is strong and safe,positive\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n7,en,Bad screen and weak battery,negative\n8,en,\"Battery lasts two days, very good phone\",positive\n9,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n10,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "6 2\n",
+     "out": "te words unknown 94.44 percent pieces unknown 58.06 percent\nen words unknown 80.00 percent pieces unknown 40.82 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Cooker whistle works well and it cooks fast,positive\n2,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n3,en,\"Not good, very bad charger\",negative\n4,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n5,en,\"Fast charging, very happy with this phone\",positive\n6,en,\"Battery is weak and the phone is slow, waste\",negative\n7,en,Cloth is thin and colour faded after one wash,negative\n8,en,\"Wrong colour came, waste of money\",negative\n9,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n10,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n11,te,చీర రంగు చాలా బాగుంది,positive\n12,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n"
+     }
+    },
+    {
+     "in": "8 2\n",
+     "out": "te words unknown 70.00 percent pieces unknown 39.29 percent\nen words unknown 78.57 percent pieces unknown 53.85 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Delivery was late and the box was damaged,negative\n2,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n3,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n4,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n5,en,Size was wrong and the return took a month,negative\n6,te,చీర రంగు చాలా బాగుంది,positive\n7,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n8,en,Cooker is strong and safe,positive\n9,en,\"The bottle leaks, not happy\",negative\n10,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n11,en,Water bottle is strong and keeps water cold,positive\n12,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n13,en,Cloth is thin and colour faded after one wash,negative\n14,en,Earphones stopped working after three days,negative\n"
+     }
+    },
+    {
+     "in": "12 3\n",
+     "out": "te words unknown 60.00 percent pieces unknown 25.00 percent\nen words unknown 77.27 percent pieces unknown 61.82 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Mixer motor is weak, bad product\",negative\n2,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n3,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n4,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n5,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n6,te,చీర రంగు చాలా బాగుంది,positive\n7,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n8,en,\"Wrong colour came, waste of money\",negative\n9,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n10,en,\"Charger heats up a lot, not safe\",negative\n11,en,Cooker whistle works well and it cooks fast,positive\n12,en,\"Strong bag and fast delivery, happy\",positive\n13,en,\"Battery lasts two days, very good phone\",positive\n14,en,Size was wrong and the return took a month,negative\n15,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n16,en,\"Very good quality, battery works well\",positive\n"
+     }
+    },
+    {
+     "in": "10 3\n",
+     "out": "te words unknown 61.54 percent pieces unknown 66.67 percent\nen words unknown 25.00 percent pieces unknown 14.29 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Size was wrong and the return took a month,negative\n2,en,Earphones stopped working after three days,negative\n3,en,\"Fast charging, very happy with this phone\",positive\n4,en,\"Wrong colour came, waste of money\",negative\n5,en,\"Not good, very bad charger\",negative\n6,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n7,en,Bad screen and weak battery,negative\n8,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n9,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n10,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n11,en,Phone is not good,negative\n12,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n13,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n14,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Unknown words and unknown letter pieces in the later reviews: te words unknown 90.48 percent pieces unknown 78.31 percent; en words unknown 81.82 percent pieces unknown 74.29 percent. Pieces are seen more often than whole words."
+    },
+    {
+     "test": 1,
+     "why": "Unknown words and unknown letter pieces in the later reviews: te words unknown 71.43 percent pieces unknown 45.78 percent; en words unknown 70.00 percent pieces unknown 53.52 percent. Pieces are seen more often than whole words."
+    },
+    {
+     "test": 2,
+     "why": "Unknown words and unknown letter pieces in the later reviews: te words unknown 94.44 percent pieces unknown 58.06 percent; en words unknown 80.00 percent pieces unknown 40.82 percent. Pieces are seen more often than whole words."
+    }
+   ],
+   "hints": {
+    "idea": "A word is unknown if it was never seen whole; a piece is unknown only if no training word had it.",
+    "approach": "Keep two sets from the training tokens: words and pieces. For the test tokens count words and pieces, and the unknown ones of each.",
+    "outline": "def pieces; k, p; two sets; for lang in te, en: four counters over the test tokens; print two percents."
+   },
+   "tutorial": {
+    "steps": [
+     "Write pieces(word, p).",
+     "From the first k reviews, fill a set of words and a set of pieces.",
+     "For each language, go through the test tokens.",
+     "Count words and unknown words; for every piece, count pieces and unknown pieces.",
+     "Print both percents with 2 decimals."
+    ],
+    "why": "Most new words still share pieces with known words, so a model that reads pieces is blind to much less. This is why modern tokenisers use pieces (subwords) and why 14.3's simple letter-piece counting works well. Time O(letters)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef pieces(word, p):\n    if len(word) <= p:\n        return [word]\n    return [word[i:i + p] for i in range(len(word) - p + 1)]\n\nk, p = map(int, input().split())\ndf = pd.read_csv(\"reviews.csv\")\ntrain, test = df.iloc[:k], df.iloc[k:]\nwords, parts = set(), set()\nfor text in train[\"text\"]:\n    for w in text.lower().replace(\",\", \" \").split():\n        words.add(w)\n        parts.update(pieces(w, p))\nfor lang in [\"te\", \"en\"]:\n    nw = uw = npc = upc = 0\n    for text in test[test[\"lang\"] == lang][\"text\"]:\n        for w in text.lower().replace(\",\", \" \").split():\n            nw += 1\n            uw += w not in words\n            for piece in pieces(w, p):\n                npc += 1\n                upc += piece not in parts\n    print(lang, f\"words unknown {100 * uw / nw:.2f} percent\", f\"pieces unknown {100 * upc / npc:.2f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk, p = map(int, input().split())\ndf = pd.read_csv(\"reviews.csv\")\ntrain, test = df.iloc[:k], df.iloc[k:]\n# the training words and their pieces of p letters; then, per language,\n# the share of test words and of test pieces that were never seen\nfor lang in [\"te\", \"en\"]:\n    print(lang, f\"words unknown {0:.2f} percent\", f\"pieces unknown {0:.2f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Counting a piece as unknown when its whole word is unknown.",
+    "why": "Check each piece against the set of training pieces on its own."
+   }
+  },
+  {
+   "id": "dl-12-1-q11",
+   "display": "Assignment 12.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A word-count review sorter",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative). The input is k: the first k rows are training reviews, the rest test reviews. Give every training token (course rule) a score: +1 for every time it appears in a positive training review, -1 for every time in a negative one. A test review's score is the sum of its tokens' scores (unknown words add 0); guess positive if the score is above 0, else negative. Print <review_id> <score> <guess> for each test review, then correct <c> of <n>, then always positive <a> of <n>: how many test reviews a program that always says positive gets right.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "16\n",
+     "out": "17 -1 negative\n18 -1 negative\n19 0 negative\n20 3 positive\n21 2 positive\n22 0 negative\n23 -1 negative\n24 0 negative\ncorrect 4 of 8\nalways positive 4 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "44\n",
+     "out": "45 5 positive\n46 -1 negative\n47 9 positive\n48 -1 negative\n49 5 positive\n50 -1 negative\n51 4 positive\n52 3 positive\n53 3 positive\n54 4 positive\n55 5 positive\n56 -3 negative\n57 3 positive\n58 4 positive\n59 7 positive\n60 5 positive\ncorrect 12 of 16\nalways positive 8 of 16",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n25,en,\"Very good quality, battery works well\",positive\n26,en,Bad screen and weak battery,negative\n27,en,\"Lovely colour, very soft\",positive\n28,en,Phone is not good,negative\n29,en,\"Strong bag and fast delivery, happy\",positive\n30,en,\"Late delivery and damaged box, very bad\",negative\n31,en,\"Battery is weak and the phone is slow, waste\",negative\n32,en,\"Very happy, the fan is silent and strong\",positive\n33,en,\"Not bad, very good mixer\",positive\n34,en,\"Not good, very bad charger\",negative\n35,en,Good price and good sound,positive\n36,en,Cloth is thin and colour faded after one wash,negative\n37,en,\"Fast charging, very happy with this phone\",positive\n38,en,\"The bottle leaks, not happy\",negative\n39,en,Cooker is strong and safe,positive\n40,en,\"Wrong colour came, waste of money\",negative\n41,en,Sound is clear and the battery lasts long,positive\n42,en,\"Fan makes noise at night, bad\",negative\n43,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n44,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n45,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n46,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n47,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n48,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n49,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n50,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n51,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n52,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n53,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n54,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n55,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n56,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n57,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n58,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n59,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n60,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "7 -1 negative\n8 4 positive\n9 3 positive\n10 -4 negative\n11 1 positive\n12 1 positive\ncorrect 1 of 6\nalways positive 3 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n2,en,Delivery was late and the box was damaged,negative\n3,en,Saree colour is lovely and the cloth is soft,positive\n4,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n5,te,చీర రంగు చాలా బాగుంది,positive\n6,en,\"Not good, very bad charger\",negative\n7,en,\"Strong bag and fast delivery, happy\",positive\n8,en,Cloth is thin and colour faded after one wash,negative\n9,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n10,en,\"Not bad, very good mixer\",positive\n11,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n12,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n"
+     }
+    },
+    {
+     "in": "8\n",
+     "out": "9 -1 negative\n10 0 negative\n11 1 positive\n12 -1 negative\ncorrect 1 of 4\nalways positive 2 of 4",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Fast charging, very happy with this phone\",positive\n2,en,Phone is not good,negative\n3,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n4,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n5,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n6,en,\"Value for money, I am happy with this bag\",positive\n7,en,Good price and good sound,positive\n8,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n9,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n10,en,Cloth is thin and colour faded after one wash,negative\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n"
+     }
+    },
+    {
+     "in": "6\n",
+     "out": "7 5 positive\n8 0 negative\n9 0 negative\n10 1 positive\ncorrect 2 of 4\nalways positive 0 of 4",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Not bad, very good mixer\",positive\n2,en,Earphones stopped working after three days,negative\n3,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n4,en,\"Good fan, very silent at night\",positive\n5,en,Bad screen and weak battery,negative\n6,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n7,en,\"Not good, very bad charger\",negative\n8,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n9,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n10,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "10\n",
+     "out": "11 2 positive\n12 0 negative\n13 0 negative\n14 -1 negative\n15 7 positive\n16 0 negative\ncorrect 5 of 6\nalways positive 1 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n2,en,\"Value for money, I am happy with this bag\",positive\n3,en,Good price and good sound,positive\n4,en,\"Late delivery and damaged box, very bad\",negative\n5,en,Saree colour is lovely and the cloth is soft,positive\n6,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n7,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n8,en,Cooker is strong and safe,positive\n9,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n10,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n11,en,\"Wrong colour came, waste of money\",negative\n12,te,మిక్సర్ మోటార్ బాలేదు,negative\n13,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n14,en,Delivery was late and the box was damaged,negative\n15,en,\"Very happy, the fan is silent and strong\",positive\n16,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Word scores from the training reviews, summed for each test review: correct 4 of 8, and always positive 4 of 8 (the honest check)."
+    },
+    {
+     "test": 1,
+     "why": "Word scores from the training reviews, summed for each test review: correct 12 of 16, and always positive 8 of 16 (the honest check)."
+    },
+    {
+     "test": 2,
+     "why": "Word scores from the training reviews, summed for each test review: correct 1 of 6, and always positive 3 of 6 (the honest check)."
+    }
+   ],
+   "hints": {
+    "idea": "This is a counting baseline: no network, only how often each word sat in good or bad reviews.",
+    "approach": "A dict of scores from the training rows; zip the test columns to score, guess and compare with label.",
+    "outline": "k; df; split; scores; for each test review: total, guess, count right and positives, print; print the two totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and reviews.csv; split the rows.",
+     "For each training review add +1 or -1 to each of its tokens' scores.",
+     "For each test review sum its tokens' scores (score.get(w, 0)).",
+     "Guess positive above 0, else negative; count the right guesses and the positive labels.",
+     "Print each review's line, then the two totals."
+    ],
+    "why": "Always compare a model with a simple baseline on the same test reviews. In 12.3 the LSTM is compared with exactly this sorter; on few reviews neither may beat always saying one label, and saying so honestly matters. Time O(tokens)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\ndf = pd.read_csv(\"reviews.csv\")\ntrain, test = df.iloc[:k], df.iloc[k:]\nscore = {}\nfor text, label in zip(train[\"text\"], train[\"label\"]):\n    s = 1 if label == \"positive\" else -1\n    for w in text.lower().replace(\",\", \" \").split():\n        score[w] = score.get(w, 0) + s\nright = always = 0\nfor rid, text, label in zip(test[\"review_id\"], test[\"text\"], test[\"label\"]):\n    total = sum(score.get(w, 0) for w in text.lower().replace(\",\", \" \").split())\n    guess = \"positive\" if total > 0 else \"negative\"\n    right += guess == label\n    always += label == \"positive\"\n    print(rid, total, guess)\nprint(\"correct\", right, \"of\", len(test))\nprint(\"always positive\", always, \"of\", len(test))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\ndf = pd.read_csv(\"reviews.csv\")\ntrain, test = df.iloc[:k], df.iloc[k:]\nscore = {}\n# each training token: +1 for every time it is in a positive review, -1 in a negative one\nfor rid in test[\"review_id\"]:\n    print(rid, 0, \"negative\")\nprint(\"correct\", 0, \"of\", len(test))\nprint(\"always positive\", 0, \"of\", len(test))\n"
+   },
+   "mistake": {
+    "text": "Checking the sorter on the training reviews.",
+    "why": "It has seen those words with their labels; only the test reviews show how it does on new text."
+   }
+  }
+ ]
+}

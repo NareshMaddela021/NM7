@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-12-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Table E: shape (V, d), V * d weights; row 0 is <pad>.",
+   "Lookup: E[ids] for a list, E[X] for a padded (batch, words) array gives (batch, words, d).",
+   "Cosine similarity: a @ b / (np.linalg.norm(a) * np.linalg.norm(b)).",
+   "Mean pooling without the padding: mask = X != 0, sum of E[X] * mask[:, :, None] over axis 1, divided by mask.sum(axis=1).",
+   "Learning: the gradient reaches only the rows that were looked up; np.add.at adds it once per occurrence."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ntab = np.array([[0.0, 0.0], [0.5, 0.5], [1.0, -1.0]])\nrows = tab[[2, 2, 1]]\n# shape (3, 2): word 2 twice, then word 1\n",
+    "note": "Row indexing with a list of ids: the lookup."
+   },
+   {
+    "code": "u, v = np.array([1.0, 2.0]), np.array([2.0, 4.1])\nsim = u @ v / (np.linalg.norm(u) * np.linalg.norm(v))\n# close to 1: almost the same direction\n",
+    "note": "Cosine similarity ignores the length of the vectors, only their direction."
+   },
+   {
+    "code": "ids2d = np.array([[2, 1, 0]])\nkeep = ids2d != 0\nmean = (tab[ids2d] * keep[:, :, None]).sum(axis=1) / keep.sum(axis=1)[:, None]\n",
+    "note": "Average of the real words only: the <pad> rows are zeroed and not counted."
+   },
+   {
+    "code": "grad = np.zeros_like(tab)\nnp.add.at(grad, [2, 2, 1], np.array([0.1, 0.0]))\n# row 2 gets 0.2, row 1 gets 0.1\n",
+    "note": "np.add.at adds once per id, so a repeated word collects its gradient twice; grad[ids] += ... would not."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# emb = torch.nn.Embedding(num_words, d, padding_idx=0)\n# vectors = emb(ids)   # ids (batch, words) gives (batch, words, d)\n",
+    "note": "PyTorch's embedding table; the padding row stays 0. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "E[X].mean(axis=1) on a padded batch: the <pad> zeros pull the average down and it changes with the padding length.",
+    "fix": "Sum with a mask (X != 0) and divide by the number of real words."
+   },
+   {
+    "mistake": "Comparing words by their ids (4 is close to 5).",
+    "fix": "Ids are only names; compare the vectors with cosine similarity."
+   },
+   {
+    "mistake": "grad[ids] += g for a review with a repeated word: the repeat is added only once.",
+    "fix": "Use np.add.at(grad, ids, g)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A vocabulary has 5,000 words and every word vector has 64 numbers. How many weights does the embedding table have?",
+   "options": [
+    "5,064",
+    "320,000",
+    "64",
+    "5,000"
+   ],
+   "answer": 1,
+   "explain": "One row of 64 numbers per word: 5,000 x 64 = 320,000 weights, all learned in training."
+  },
+  {
+   "q": "E has shape (7, 3) and X is a padded batch of shape (2, 4). What is the shape of E[X]?",
+   "options": [
+    "(2, 4)",
+    "(7, 3)",
+    "(2, 3)",
+    "(2, 4, 3)"
+   ],
+   "answer": 3,
+   "explain": "Every id in the (2, 4) array is replaced by its row of 3 numbers, so (2, 4, 3). Averaging over the words then gives (2, 3)."
+  },
+  {
+   "q": "Two word vectors have cosine similarity -0.98. What does that say?",
+   "options": [
+    "They point in almost opposite directions, like good and bad",
+    "They are the same word",
+    "They are unrelated",
+    "One of them is <pad>"
+   ],
+   "answer": 0,
+   "explain": "Cosine near 1 means the same direction, near 0 unrelated, near -1 opposite. A sentiment dimension puts good and bad on opposite sides."
+  },
+  {
+   "q": "A review has 2 real words and is padded to 6. Sneha averages all 6 rows. Compared with the right average, her vector is:",
+   "options": [
+    "The same",
+    "Twice as big",
+    "One third as big",
+    "Always zero"
+   ],
+   "answer": 2,
+   "explain": "The 4 pad rows are 0, so the sum is the same but it is divided by 6 instead of 2: one third of the right average."
+  },
+  {
+   "q": "After one training step on the review phone phone good, which rows of E change and how?",
+   "options": [
+    "Every row the same",
+    "phone and good; phone's row gets the update twice",
+    "Only good",
+    "phone and good, by the same amount"
+   ],
+   "answer": 1,
+   "explain": "Only looked-up rows get a gradient, and a word that appears twice collects it twice (np.add.at adds once per occurrence)."
+  }
+ ]
+}

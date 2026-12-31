@@ -8317,6 +8317,94 @@
         "answer": 2,
         "why": "Each training digit gives itself plus 5 copies: 200 x 6 = 1,200 rows. Test rows are never augmented, so 50 stay. 1,000 forgets the original pictures."
       }
+    ],
+    "dl-q9": [
+      {
+        "answer": 1,
+        "why": "Dense: 4,160 + 4,160 + 650 = 8,970. CNN: 16 x (9 + 1) + 32 x (16 x 9 + 1) + 32 x 10 + 10 = 160 + 4,640 + 330 = 5,130. 8,832 and 5,072 forget the biases; 9,930 would need flatten instead of the global max pooling."
+      },
+      {
+        "answer": 2,
+        "why": "(n - k + 2p) // s + 1 = (28 - 5 + 4) // 2 + 1 = 13 + 1 = 14, rounded down. 24 is stride 1 with no padding; 12 forgets the padding."
+      },
+      {
+        "answer": 0,
+        "why": "Each 2 x 2 block keeps its biggest number: 5, 2, 4, 7. Global max pooling keeps the biggest number of the whole map, 7. The means (2.75 ... and 2.375) are average pooling; the video's CNN ends in global max pooling."
+      },
+      {
+        "answer": 3,
+        "why": "The conv gives 8 - 3 + 1 = 6, so (8, 6, 6); pooling gives (8, 3, 3); flatten gives 72. Weights: 8 x (9 + 1) = 80 for the conv and 72 x 10 + 10 = 730 for the Linear layer, 810 in all. 128 is what padding=1 would give."
+      },
+      {
+        "answer": 0,
+        "why": "(60 + 20 + 6) / 100 = 86 percent, but blight is only 6 of 15 = 40 percent, and always saying healthy already gets 60 percent. Look at every class; and the app always sends the farmer to the local agriculture office."
+      }
+    ],
+    "dl-q10": [
+      {
+        "answer": 0,
+        "why": "One 5 x 5 layer: 25 x 64 x 64 + 64 = 102,464. Two 3 x 3 layers: 2 x (9 x 64 x 64 + 64) = 73,856, 28,608 fewer, and one more ReLU in between. 1,600 and 1,152 forget the channels."
+      },
+      {
+        "answer": 0,
+        "why": "Without skips the slopes multiply: 0.1 x -0.2 x 0.1 = -0.002, almost nothing is left. With skips each slope is 1 + F': 1.1 x 0.8 x 1.1 = 0.968, so the gradient stays near 1."
+      },
+      {
+        "answer": 3,
+        "why": "A dense layer has n_in x n_out + n_out: 512 x 5 + 5 = 2,565. 2,560 forgets the 5 biases. The 11 million body weights stay frozen, which is why a few hundred photos can be enough."
+      },
+      {
+        "answer": 1,
+        "why": "A step is lr x gradient: 0.0001 x 0.5 = 0.00005 for the body and 0.001 x 0.5 = 0.0005 for the head, ten times more. The small body lr keeps what pretraining learned."
+      },
+      {
+        "answer": 2,
+        "why": "With few photos, borrow the pretrained body: train the head on frozen features, then fine-tune the last layers gently. A random head's big gradients would harm the body if it were unfrozen at once."
+      }
+    ],
+    "dl-q11": [
+      {
+        "answer": 2,
+        "why": "The first window is hours 0 to 4 and its target is hour 5; the last target is hour 29. That is 30 - 5 = 25 windows: X is (25, 5) and y is (25,)."
+      },
+      {
+        "answer": 0,
+        "why": "Predictions 40, 42, 45, 44 for the targets 42, 45, 44, 50 miss by 2, 3, 1 and 6. The mean of the sizes is 12 / 4 = 3.0 MW. -2.5 keeps the signs, so misses cancel; 12 is the sum."
+      },
+      {
+        "answer": 1,
+        "why": "One set is H x (d + H + 2) = 16 x (2 + 16 + 2) = 320 (PyTorch keeps two biases). An LSTM has 4 sets: 1,280; a GRU 3: 960. 304 is the count with one bias; 1,120 and 4,480 are the video's counts for 1 input and 32 units."
+      },
+      {
+        "answer": 2,
+        "why": "c = f x c_old + i x g = 1.8 + 0.1 = 1.90, then h = o x tanh(c) = 0.5 x 0.956 = 0.48. 0.95 forgets the tanh; 2.10 forgets the forget gate."
+      },
+      {
+        "answer": 3,
+        "why": "(1.84 - 1.82) / 1.84 is about 1.1 percent: nearly a tie. Both beat the last hour by far (linear about 57 percent lower), the plain RNN is a little worse than linear, and with the same error the small linear model is cheaper and easier to check."
+      }
+    ],
+    "dl-q12": [
+      {
+        "answer": 0,
+        "why": "lower() and the comma rule give good phone bad camera. camera is not in the vocabulary, so vocab.get(w, 1) gives <unk> 1. The course pads with 0 at the end: [2, 3, 5, 1, 0, 0]."
+      },
+      {
+        "answer": 2,
+        "why": "One row of 50 numbers per word: 5,000 x 50 = 250,000. An embedding table has no bias. Rows are looked up with E[ids], so only the rows of the words in a batch change in a step."
+      },
+      {
+        "answer": 1,
+        "why": "The dot product is 3 x 4 + 4 x 3 = 24, and both lengths are 5, so 24 / 25 = 0.96: almost the same direction, though the languages differ. 24 is the dot product before dividing."
+      },
+      {
+        "answer": 3,
+        "why": "Average only the real words: ([1, 0] + [0, 1]) / 2 = [0.5, 0.5]. The plain mean also divides by the two padding rows, [0.25, 0.25], so the same review would change with the batch's padding."
+      },
+      {
+        "answer": 1,
+        "why": "After the last real word the LSTM only reads padding, yet its state keeps moving. Read H at length - 1 = 2 (for a batch H[np.arange(n), lengths - 1]); PyTorch's pack_padded_sequence does the same."
+      }
     ]
   }
 }

@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-10-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Freeze the body, replace the head, train the head: the three moves of transfer learning.",
+   "Frozen body = fixed feature extractor: features = ReLU(X @ W_body + b_body), computed once.",
+   "New head weights: features x classes + classes.",
+   "Same preparation as in pretraining: the same scaling, and the same mean and std.",
+   "Transfer helps most when we have few examples and the old task looks like ours."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nimgs = np.array([[0.2, 0.9], [0.7, 0.1]])\nbody_W = np.array([[1.0, 0.0, -1.0], [0.0, 1.0, 1.0]])\nfeats = np.maximum(0, imgs @ body_W)\n",
+    "note": "A frozen layer turns each row into features; its weights are never updated."
+   },
+   {
+    "code": "head_W = np.zeros((feats.shape[1], 4))\nhead_b = np.zeros(4)\n",
+    "note": "The new head starts from zeros: features in, one score per new class out."
+   },
+   {
+    "code": "params = 2048 * 4 + 4\n",
+    "note": "Weights of a dense head: n_in x n_out + n_out."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# for p in model.parameters():\n#     p.requires_grad = False\n# model.fc = nn.Linear(model.fc.in_features, 3)\n# opt = torch.optim.Adam(model.fc.parameters(), lr=1e-3)\n",
+    "note": "Freeze everything, then the new fc is the only part with requires_grad = True."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Feeding new photos with a different scaling from pretraining.",
+    "fix": "Use the same steps as pretraining: the same divide, mean and std (weights.transforms() in torchvision)."
+   },
+   {
+    "mistake": "Giving the optimiser all of model.parameters() and forgetting to freeze.",
+    "fix": "Set requires_grad = False on the body, and pass only the head's parameters to the optimiser."
+   },
+   {
+    "mistake": "Keeping the old 1000-class head for 3 classes.",
+    "fix": "Replace it: model.fc = nn.Linear(512, 3)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In transfer learning with a frozen body, what is trained?",
+   "options": [
+    "Only the new head",
+    "Every weight",
+    "Only the first layer",
+    "Nothing"
+   ],
+   "answer": 0,
+   "explain": "The body keeps its pretrained weights (frozen); only the new last layer for our classes learns."
+  },
+  {
+   "q": "A frozen body gives 512 features and we have 5 classes. How many weights does the new head have?",
+   "options": [
+    "2,560",
+    "2,565",
+    "517",
+    "512"
+   ],
+   "answer": 1,
+   "explain": "512 x 5 = 2,560 weights plus 5 biases = 2,565."
+  },
+  {
+   "q": "Why can we compute the frozen body's features only once?",
+   "options": [
+    "Because the features are random",
+    "Because the head is small",
+    "Because the body's weights do not change during training",
+    "Because softmax is fast"
+   ],
+   "answer": 2,
+   "explain": "A frozen body gives the same features every epoch, so we work them out once and reuse them."
+  },
+  {
+   "q": "The body was pretrained on pixels divided by 255. What happens if you feed raw pixels 0 to 255?",
+   "options": [
+    "Nothing: networks adapt",
+    "The features are far too big and predictions can be wrong, with no error",
+    "PyTorch stops with an error",
+    "Training becomes faster"
+   ],
+   "answer": 1,
+   "explain": "The body only knows inputs scaled like in pretraining; raw pixels give features 255 times bigger and the head's scores go wrong silently."
+  },
+  {
+   "q": "When does transfer learning help the most?",
+   "options": [
+    "With millions of our own photos and a very different task",
+    "Only for text",
+    "Only when the head is bigger than the body",
+    "With few photos of our own and a task like the pretraining one"
+   ],
+   "answer": 3,
+   "explain": "A pretrained body saves the most when we cannot collect much data and its learned features fit our task."
+  }
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-11-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Window: the w values before time t; target: the value at t (or h steps later).",
+   "n values, window w, one step ahead: n - w windows.",
+   "Lag k baseline: predict the value k steps back. Lag 1 = last hour, lag 24 = same hour yesterday.",
+   "MAE = mean of the absolute errors, in the data's units (MW for power).",
+   "Time split: earlier windows train, later windows test. Never shuffle first."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nseries = np.array([10.0, 12.0, 11.0, 15.0, 14.0])\nprint(series[1:4])   # values 1, 2 and 3 (the slice stops before 4)\n",
+    "note": "A slice series[a:b] takes positions a up to b - 1: exactly a window of b - a values."
+   },
+   {
+    "code": "steps = np.diff(series)\nprint(steps)   # each value minus the one before\n",
+    "note": "np.diff gives the change from one step to the next; it has one value fewer."
+   },
+   {
+    "code": "guess = np.array([11.0, 12.0])\nreal = np.array([12.5, 11.0])\nprint(np.abs(guess - real).mean())   # 1.25\n",
+    "note": "MAE: the average size of the misses, ignoring their sign."
+   },
+   {
+    "code": "cut = int(len(series) * 0.8)\nfirst, later = series[:cut], series[cut:]\n",
+    "note": "A time split: the first part for training, the later part for testing."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch\n# windows = torch.arange(10.0).unfold(0, 4, 1)   # shape (7, 4)\n",
+    "note": "unfold(0, size, step) makes every window of a 1-D tensor in one call."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Shuffling the windows before a train and test split.",
+    "fix": "Split by time: train on the first part, test on the last part."
+   },
+   {
+    "mistake": "Putting the target inside its own window: series[t - w:t + 1].",
+    "fix": "The window ends before t: series[t - w:t]; the target is series[t]."
+   },
+   {
+    "mistake": "Reporting a model's error without a baseline next to it.",
+    "fix": "Always print the last-hour baseline's MAE on the same test hours."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A series has 100 hourly values. With a window of 24 hours and the next hour as the target, how many windows are there?",
+   "options": [
+    "100",
+    "77",
+    "76",
+    "24"
+   ],
+   "answer": 2,
+   "explain": "The first target is hour 24 and the last is hour 99: 100 - 24 = 76 windows."
+  },
+  {
+   "q": "Which slice is the window of the 3 hours before hour t?",
+   "options": [
+    "s[t - 3:t]",
+    "s[t - 3:t + 1]",
+    "s[t:t + 3]",
+    "s[t - 2:t]"
+   ],
+   "answer": 0,
+   "explain": "s[t - 3:t] takes t - 3, t - 2 and t - 1; a slice stops before its end, so hour t (the target) is not inside."
+  },
+  {
+   "q": "The last 4 hours were 50, 52, 55, 58 MW. What does the last-hour baseline predict for the next hour?",
+   "options": [
+    "53.75",
+    "58",
+    "61",
+    "55"
+   ],
+   "answer": 1,
+   "explain": "The last-hour baseline (lag 1) predicts the most recent value, 58 MW."
+  },
+  {
+   "q": "Predictions 40, 50, 60 MW; real 42, 47, 60 MW. What is the MAE?",
+   "options": [
+    "5",
+    "2.5",
+    "1.67",
+    "0"
+   ],
+   "answer": 2,
+   "explain": "The absolute errors are 2, 3 and 0; their mean is 5 / 3 = 1.67 MW."
+  },
+  {
+   "q": "Why is a random train and test split wrong for hourly demand?",
+   "options": [
+    "It makes training slower",
+    "Training then holds hours that come after test hours, so the model has seen the future",
+    "Random numbers need a seed",
+    "The test set gets too small"
+   ],
+   "answer": 1,
+   "explain": "With a random split, the hour right after a test hour is often in training; the test error then looks better than real forecasting. Split by time."
+  }
+ ]
+}

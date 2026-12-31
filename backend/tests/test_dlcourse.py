@@ -72,8 +72,8 @@ def test_the_catalog_follows_the_course_order():
     assert C.code_keys("dl")["titles"]["dl-ch13"] == "Attention and transformers"
     assert [c["lang"] for c in order["chapters"]] == ["python"] * 17
     assert course_module("dl") is G and G.RUN_LANGS == ("python",)
-    # Chapters 1 to 8 and the sample lesson 13.2 are live, the other 32 lessons are coming soon
-    sizes = {1: 4, 2: 4, 3: 4, 4: 4, 5: 5, 6: 3, 7: 5, 8: 5}
+    # Chapters 1 to 12 and the sample lesson 13.2 are live, the other 17 lessons are coming soon
+    sizes = {1: 4, 2: 4, 3: 4, 4: 4, 5: 5, 6: 3, 7: 5, 8: 5, 9: 5, 10: 3, 11: 4, 12: 3}
     assert C.LESSONS["dl"] == (*(f"dl-{c}-{k}" for c, n in sizes.items() for k in range(1, n + 1)), "dl-13-2")
     assert C.QUIZZES["dl"] == {f"dl-ch{n}": f"dl-q{n}" for n in sizes}  # named once their files are written
     for lesson, k in C.code_keys("dl")["lessons"].items():

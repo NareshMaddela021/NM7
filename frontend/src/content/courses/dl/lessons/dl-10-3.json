@@ -1,0 +1,566 @@
+{
+ "id": "dl-10-3",
+ "course": "dl",
+ "chapter": 10,
+ "n": 3,
+ "title": "Fine-tuning a pretrained model",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student fine-tunes a pretrained network: unfreezes the last layers, uses a small learning rate for them and a bigger one for the head, trains in two stages, and compares frozen and fine-tuned in numpy.",
+ "words": [
+  {
+   "te": "సూక్ష్మ సర్దుబాటు",
+   "en": "fine-tuning",
+   "meaning": "Training some pretrained layers a little on our own data, together with the new head, instead of keeping them frozen."
+  },
+  {
+   "te": "అన్‌ఫ్రీజ్ చేయడం",
+   "en": "unfreezing",
+   "meaning": "Letting frozen weights learn again (requires_grad = True), usually only the last layers."
+  },
+  {
+   "te": "చిన్న అభ్యాస రేటు",
+   "en": "small learning rate",
+   "meaning": "Steps 10 to 100 times smaller for pretrained layers, so their knowledge is adjusted, not wiped out."
+  },
+  {
+   "te": "పొరల వారీ అభ్యాస రేట్లు",
+   "en": "layer-wise learning rates",
+   "meaning": "A different learning rate for each group of layers; in PyTorch, optimiser param groups."
+  },
+  {
+   "te": "రెండు దశల శిక్షణ",
+   "en": "two-stage training",
+   "meaning": "First train the new head with the body frozen, then unfreeze the last layers and train on with small steps."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Three ways to use a pretrained model",
+   "text": "సూక్ష్మ సర్దుబాటు (fine-tuning) అంటే pretrained body లో కొంత భాగాన్ని కూడా మన data మీద కొంచెం మార్చడం. మూడు దారులు: (1) body మొత్తం freeze, head మాత్రమే (10.2); (2) చివరి layers ను unfreeze చేసి head తో పాటు train చేయడం; (3) అన్నీ train చేయడం. ఎందుకు చివరి layers? మొదటి layers అంచులు, రంగులు వంటి సాధారణ విషయాలు నేర్చుకుంటాయి; చివరి layers ImageNet కు ప్రత్యేకమైనవి, మన పనికి కొంచెం మార్చాలి. లైన్ వారీగా: resnet18 లో layer4 బరువులు, 3 classes head; ప్రతి దారిలో ఎన్ని train అవుతాయో, మొత్తంలో ఎంత శాతమో.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "total = 11178051              # resnet18 with a new 3-class head (10.2)",
+    "head = 512 * 3 + 3",
+    "layer4 = 8393728              # the last stage (10.1)",
+    "for name, w in [(\"head only\", head), (\"layer4 + head\", layer4 + head), (\"everything\", total)]:",
+    "    print(name, w, round(100 * w / total, 3), \"percent\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "head only 1539 0.014 percent",
+    "layer4 + head 8395267 75.105 percent",
+    "everything 11178051 100.0 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "total = 11178051              # resnet18 with a new 3-class head (10.2)",
+        "head = 512 * 3 + 3",
+        "layer4 = 8393728              # the last stage (10.1)",
+        "for name, w in [(\"head only\", head), (\"layer4 + head\", layer4 + head), (\"everything\", total)]:",
+        "    print(name, w, round(100 * w / total, 3), \"percent\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "head only 1539 0.014 percent",
+        "layer4 + head 8395267 75.105 percent",
+        "everything 11178051 100.0 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A small learning rate keeps what was learned",
+   "text": "Pretrained బరువులు ఇప్పటికే మంచి స్థానంలో ఉన్నాయి; పెద్ద అడుగులు వేస్తే ఆ జ్ఞానం పోతుంది. అందుకే fine-tuning లో చిన్న అభ్యాస రేటు (small learning rate) వాడతాం. లైన్ వారీగా: w_pre పాత పని (old task) కు సరిపోయే బరువు, y = 2x. కొత్త data y = 2.2x కొంచెం వేరు. ప్రతి lr తో 10 gradient steps (4.1). lr 0.01 తో w మెల్లగా 2.2 వైపు కదులుతుంది, పాత error చిన్నగానే ఉంటుంది. lr 0.3 తో ప్రతి అడుగు అవతలి వైపుకు దూకి పెరుగుతుంది (7.2): w పూర్తిగా చెడిపోతుంది, కొత్త, పాత errors రెండూ పెద్దవి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([1.0, 2.0, 3.0])",
+    "y_old, y_new = 2.0 * x, 2.2 * x       # old task and new task (made up)",
+    "w_pre = 2.0                            # pretrained: fits the old task",
+    "for lr in [0.01, 0.3]:",
+    "    w = w_pre",
+    "    for _ in range(10):",
+    "        w -= lr * 2 * np.mean((w * x - y_new) * x)",
+    "    new_err = np.mean((w * x - y_new) ** 2)",
+    "    old_err = np.mean((w * x - y_old) ** 2)",
+    "    print(\"lr\", lr, \"w\", round(w, 3), \"new error\", round(new_err, 3), \"old error\", round(old_err, 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "lr 0.01 w 2.125 new error 0.026 old error 0.073",
+    "lr 0.3 w -69.209 new error 23796.708 old error 23663.597"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([1.0, 2.0, 3.0])",
+        "y_old, y_new = 2.0 * x, 2.2 * x       # old task and new task (made up)",
+        "w_pre = 2.0                            # pretrained: fits the old task",
+        "for lr in [0.01, 0.3]:",
+        "    w = w_pre",
+        "    for _ in range(10):",
+        "        w -= lr * 2 * np.mean((w * x - y_new) * x)",
+        "    new_err = np.mean((w * x - y_new) ** 2)",
+        "    old_err = np.mean((w * x - y_old) ** 2)",
+        "    print(\"lr\", lr, \"w\", round(w, 3), \"new error\", round(new_err, 3), \"old error\", round(old_err, 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lr 0.01 w 2.125 new error 0.026 old error 0.073",
+        "lr 0.3 w -69.209 new error 23796.708 old error 23663.597"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Two learning rates: body slow, head fast",
+   "text": "కొత్త head సున్నాల నుంచి మొదలవుతుంది, దానికి పెద్ద lr కావాలి; pretrained body కు చిన్న lr. ఇవే పొరల వారీ అభ్యాస రేట్లు (layer-wise learning rates). లైన్ వారీగా: params లో రెండు గుంపులు, ఒక్కోదానికి తన బరువులు, gradient, lr. ఒకే gradient 0.5 అయినా body 0.0001 x 0.5 కదులుతుంది, head 0.001 x 0.5 కదులుతుంది: పది రెట్లు తేడా. సాధారణంగా body lr head lr కంటే 10 నుంచి 100 రెట్లు చిన్నది (ఉదాహరణ సంఖ్యలు; మీ data మీద validation తో ఎంచుకోండి, 8.1). PyTorch లో ఇదే optimiser param groups.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "params = {",
+    "    \"body\": {\"w\": np.array([0.80, -0.30]), \"grad\": np.array([0.5, 0.5]), \"lr\": 0.0001},",
+    "    \"head\": {\"w\": np.array([0.00, 0.00]), \"grad\": np.array([0.5, 0.5]), \"lr\": 0.001},",
+    "}",
+    "for name, g in params.items():",
+    "    g[\"w\"] = g[\"w\"] - g[\"lr\"] * g[\"grad\"]",
+    "    print(name, \"lr\", g[\"lr\"], \"new w\", \" \".join(f\"{v:.5f}\" for v in g[\"w\"]))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "body lr 0.0001 new w 0.79995 -0.30005",
+    "head lr 0.001 new w -0.00050 -0.00050"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "params = {",
+        "    \"body\": {\"w\": np.array([0.80, -0.30]), \"grad\": np.array([0.5, 0.5]), \"lr\": 0.0001},",
+        "    \"head\": {\"w\": np.array([0.00, 0.00]), \"grad\": np.array([0.5, 0.5]), \"lr\": 0.001},",
+        "}",
+        "for name, g in params.items():",
+        "    g[\"w\"] = g[\"w\"] - g[\"lr\"] * g[\"grad\"]",
+        "    print(name, \"lr\", g[\"lr\"], \"new w\", \" \".join(f\"{v:.5f}\" for v in g[\"w\"]))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "body lr 0.0001 new w 0.79995 -0.30005",
+        "head lr 0.001 new w -0.00050 -0.00050"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Frozen or fine-tuned: a tiny network",
+   "text": "ఇప్పుడు ఒక చిన్న network తో రెండు దారులు పోల్చుదాం. లైన్ వారీగా: X లో 6 photos, 2 numbers ఒక్కోటి; y రెండు classes. W1_pre ముందే నేర్చుకున్న body (ఉదాహరణ సంఖ్యలు). run ముందు head ను (w2, b2) సున్నాల నుంచి lr 1.0 తో train చేస్తుంది, body ని lr_body తో. lr_body = 0 అంటే frozen (10.2). Sigmoid, binary cross-entropy (3.3); dH = outer(dz, w2) * (H > 0) అనేది 4.3 లోని backprop. ఫలితం: fine-tuning loss ను కొంచెం తగ్గిస్తుంది, body కొద్దిగా కదిలింది. ఈ చిన్న data మీద తేడా చిన్నదే: fine-tuning కు ఎక్కువ data కావాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1.0, 0.2], [0.9, 0.4], [0.2, 1.0], [0.1, 0.8], [0.7, 0.6], [0.5, 0.7]])",
+    "y = np.array([1, 1, 0, 0, 0, 1])",
+    "W1_pre = np.array([[1.0, -0.5, 0.3], [-0.4, 1.0, 0.2]])   # pretrained body (made up)",
+    "def run(lr_body, steps=300):",
+    "    W1, w2, b2 = W1_pre.copy(), np.zeros(3), 0.0",
+    "    for _ in range(steps):",
+    "        H = np.maximum(0, X @ W1)",
+    "        dz = (1 / (1 + np.exp(-(H @ w2 + b2))) - y) / len(X)",
+    "        dH = np.outer(dz, w2) * (H > 0)",
+    "        w2, b2 = w2 - 1.0 * H.T @ dz, b2 - 1.0 * dz.sum()",
+    "        W1 = W1 - lr_body * X.T @ dH",
+    "    p = 1 / (1 + np.exp(-(np.maximum(0, X @ W1) @ w2 + b2)))",
+    "    loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))",
+    "    return loss, np.abs(W1 - W1_pre).max()",
+    "",
+    "for name, lr_body in [(\"frozen\", 0.0), (\"fine-tuned\", 0.1)]:",
+    "    loss, moved = run(lr_body)",
+    "    print(name, \"loss\", round(float(loss), 3), \"body moved\", round(float(moved), 3))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "frozen loss 0.411 body moved 0.0",
+    "fine-tuned loss 0.387 body moved 0.385"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1.0, 0.2], [0.9, 0.4], [0.2, 1.0], [0.1, 0.8], [0.7, 0.6], [0.5, 0.7]])",
+        "y = np.array([1, 1, 0, 0, 0, 1])",
+        "W1_pre = np.array([[1.0, -0.5, 0.3], [-0.4, 1.0, 0.2]])   # pretrained body (made up)",
+        "def run(lr_body, steps=300):",
+        "    W1, w2, b2 = W1_pre.copy(), np.zeros(3), 0.0",
+        "    for _ in range(steps):",
+        "        H = np.maximum(0, X @ W1)",
+        "        dz = (1 / (1 + np.exp(-(H @ w2 + b2))) - y) / len(X)",
+        "        dH = np.outer(dz, w2) * (H > 0)",
+        "        w2, b2 = w2 - 1.0 * H.T @ dz, b2 - 1.0 * dz.sum()",
+        "        W1 = W1 - lr_body * X.T @ dH",
+        "    p = 1 / (1 + np.exp(-(np.maximum(0, X @ W1) @ w2 + b2)))",
+        "    loss = -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))",
+        "    return loss, np.abs(W1 - W1_pre).max()",
+        "",
+        "for name, lr_body in [(\"frozen\", 0.0), (\"fine-tuned\", 0.1)]:",
+        "    loss, moved = run(lr_body)",
+        "    print(name, \"loss\", round(float(loss), 3), \"body moved\", round(float(moved), 3))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "frozen loss 0.411 body moved 0.0",
+        "fine-tuned loss 0.387 body moved 0.385"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How many weights train now?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ResNet18 లో body freeze చేసి, చివరి stage layer4 (8,393,728 బరువులు) ను unfreeze చేసి, 3 classes కు కొత్త head పెట్టాం. ఇప్పుడు మొత్తం ఎన్ని బరువులు train అవుతాయి? సంఖ్య చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "layer4 = 8393728",
+    "head = 512 * 3 + 3",
+    "print(\"trainable:\", layer4 + head)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "trainable: 8395267"
+   ],
+   "guess": {
+    "question": "Layer4 (8,393,728 weights) is unfrozen and a new 512 to 3 head is added. How many weights train?",
+    "options": [
+     "1,539",
+     "8,393,728",
+     "8,395,267",
+     "11,178,051"
+    ],
+    "answer": 2,
+    "explain": "The unfrozen stage and the new head both train: 8,393,728 + (512 x 3 + 3) = 8,393,728 + 1,539 = 8,395,267. The other 2.8 million stay frozen."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "layer4 = 8393728",
+        "head = 512 * 3 + 3",
+        "print(\"trainable:\", layer4 + head)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "layer4 = 8393728",
+        "head = 512 * 3 + 3",
+        "print(\"trainable:\", layer4 + head)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "trainable: 8395267"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: unfreezing before the head has learned",
+   "text": "చాలామంది చేసే తప్పు: కొత్త head ఇంకా random గా ఉన్నప్పుడే body ని unfreeze చేయడం. మొదటి అడుగుల్లో random head తప్పులు పెద్దవి; ఆ పెద్ద gradients body కి వెళ్లి pretrained బరువులను అనవసరంగా కదిలిస్తాయి. లైన్ వారీగా: body_moved ముందు stage1 steps head మాత్రమే, తర్వాత 20 steps body కూడా (lr 1.0) train చేసి, body ఎంత దూరం కదిలిందో ఇస్తుంది. Random head తో వెంటనే unfreeze చేస్తే body 0.803 కదిలింది; head ముందు 300 steps నేర్చుకున్నాక 0.284 మాత్రమే. సరిదిద్దడం: రెండు దశల శిక్షణ (two-stage training): మొదట frozen body తో head, తర్వాత చివరి layers ను చిన్న lr తో unfreeze.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1.0, 0.2], [0.9, 0.4], [0.2, 1.0], [0.1, 0.8], [0.7, 0.6], [0.5, 0.7]])",
+    "y = np.array([1, 1, 0, 0, 0, 1])",
+    "W1_pre = np.array([[1.0, -0.5, 0.3], [-0.4, 1.0, 0.2]])   # pretrained body (made up)",
+    "def body_moved(stage1, w2, lr_body=1.0):",
+    "    W1, b2 = W1_pre.copy(), 0.0",
+    "    for s in range(stage1 + 20):              # then 20 steps with the body unfrozen",
+    "        H = np.maximum(0, X @ W1)",
+    "        dz = (1 / (1 + np.exp(-(H @ w2 + b2))) - y) / len(X)",
+    "        dH = np.outer(dz, w2) * (H > 0)",
+    "        w2, b2 = w2 - 1.0 * H.T @ dz, b2 - 1.0 * dz.sum()",
+    "        if s >= stage1:",
+    "            W1 = W1 - lr_body * X.T @ dH",
+    "    return round(float(np.abs(W1 - W1_pre).max()), 3)",
+    "",
+    "rng = np.random.default_rng(0)",
+    "print(\"unfrozen at once, random head:\", body_moved(0, rng.normal(0, 2.0, 3)))",
+    "print(\"head trained first:\", body_moved(300, np.zeros(3)))"
+   ],
+   "newLine": 12,
+   "answer": [
+    "unfrozen at once, random head: 0.803",
+    "head trained first: 0.284"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1.0, 0.2], [0.9, 0.4], [0.2, 1.0], [0.1, 0.8], [0.7, 0.6], [0.5, 0.7]])",
+        "y = np.array([1, 1, 0, 0, 0, 1])",
+        "W1_pre = np.array([[1.0, -0.5, 0.3], [-0.4, 1.0, 0.2]])   # pretrained body (made up)",
+        "def body_moved(stage1, w2, lr_body=1.0):",
+        "    W1, b2 = W1_pre.copy(), 0.0",
+        "    for s in range(stage1 + 20):              # then 20 steps with the body unfrozen",
+        "        H = np.maximum(0, X @ W1)",
+        "        dz = (1 / (1 + np.exp(-(H @ w2 + b2))) - y) / len(X)",
+        "        dH = np.outer(dz, w2) * (H > 0)",
+        "        w2, b2 = w2 - 1.0 * H.T @ dz, b2 - 1.0 * dz.sum()",
+        "        if s >= stage1:",
+        "            W1 = W1 - lr_body * X.T @ dH",
+        "    return round(float(np.abs(W1 - W1_pre).max()), 3)",
+        "",
+        "rng = np.random.default_rng(0)",
+        "print(\"unfrozen at once, random head:\", body_moved(0, rng.normal(0, 2.0, 3)))",
+        "print(\"head trained first:\", body_moved(300, np.zeros(3)))"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "unfrozen at once, random head: 0.803",
+        "head trained first: 0.284"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Fine-tuning: unfreeze the last layers, small learning rate",
+   "text": "ఇదే సూక్ష్మ సర్దుబాటు (fine-tuning): ముందు frozen body తో head, తర్వాత చివరి layers ను unfreeze చేసి చిన్న lr తో, head కు కొంచెం పెద్ద lr తో train. numpy function రెండు దశలనూ చేస్తుంది. PyTorch lines comments గా ఉన్నాయి: Google Colab లో try చేయండి. torchvision.models.resnet18 ను weights=None తో లెక్కించాం; Colab లో weights=\"DEFAULT\" pretrained బరువులు ఇస్తుంది. layer4 కు requires_grad = True; Adam కు రెండు param groups: layer4 కు 1e-4, fc కు 1e-3. ఎక్కువ data, పాత పనికి దూరమైన పని అయితే ఎక్కువ layers unfreeze చేయండి; తక్కువ data అయితే head మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[1.0, 0.2], [0.9, 0.4], [0.2, 1.0], [0.1, 0.8], [0.7, 0.6], [0.5, 0.7]])",
+    "y = np.array([1, 1, 0, 0, 0, 1])",
+    "W1_pre = np.array([[1.0, -0.5, 0.3], [-0.4, 1.0, 0.2]])   # pretrained body (made up)",
+    "def fine_tune(stage1, stage2, lr_body):",
+    "    W1, w2, b2 = W1_pre.copy(), np.zeros(3), 0.0",
+    "    for step in range(stage1 + stage2):",
+    "        H = np.maximum(0, X @ W1)",
+    "        dz = (1 / (1 + np.exp(-(H @ w2 + b2))) - y) / len(X)",
+    "        dH = np.outer(dz, w2) * (H > 0)",
+    "        w2, b2 = w2 - 1.0 * H.T @ dz, b2 - 1.0 * dz.sum()",
+    "        if step >= stage1:                    # stage 2: the body moves too",
+    "            W1 = W1 - lr_body * X.T @ dH",
+    "    p = 1 / (1 + np.exp(-(np.maximum(0, X @ W1) @ w2 + b2)))",
+    "    return round(float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))), 3)",
+    "print(\"stage 1, head only:\", fine_tune(300, 0, 0.1))",
+    "print(\"stage 2, body too:\", fine_tune(300, 300, 0.1))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# from torchvision import models",
+    "# model = models.resnet18(weights=None)   # in Colab, weights=\"DEFAULT\" loads the pretrained weights",
+    "# for p in model.parameters():",
+    "#     p.requires_grad = False",
+    "# for p in model.layer4.parameters():",
+    "#     p.requires_grad = True             # unfreeze the last stage",
+    "# model.fc = nn.Linear(512, 3)",
+    "# print(sum(p.numel() for p in model.parameters() if p.requires_grad))   # 8395267",
+    "# opt = torch.optim.Adam([{\"params\": model.layer4.parameters(), \"lr\": 1e-4},",
+    "#                         {\"params\": model.fc.parameters(), \"lr\": 1e-3}])",
+    "# print([g[\"lr\"] for g in opt.param_groups])   # [0.0001, 0.001]"
+   ],
+   "newLine": 12,
+   "answer": [
+    "stage 1, head only: 0.411",
+    "stage 2, body too: 0.385"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[1.0, 0.2], [0.9, 0.4], [0.2, 1.0], [0.1, 0.8], [0.7, 0.6], [0.5, 0.7]])",
+        "y = np.array([1, 1, 0, 0, 0, 1])",
+        "W1_pre = np.array([[1.0, -0.5, 0.3], [-0.4, 1.0, 0.2]])   # pretrained body (made up)",
+        "def fine_tune(stage1, stage2, lr_body):",
+        "    W1, w2, b2 = W1_pre.copy(), np.zeros(3), 0.0",
+        "    for step in range(stage1 + stage2):",
+        "        H = np.maximum(0, X @ W1)",
+        "        dz = (1 / (1 + np.exp(-(H @ w2 + b2))) - y) / len(X)",
+        "        dH = np.outer(dz, w2) * (H > 0)",
+        "        w2, b2 = w2 - 1.0 * H.T @ dz, b2 - 1.0 * dz.sum()",
+        "        if step >= stage1:                    # stage 2: the body moves too",
+        "            W1 = W1 - lr_body * X.T @ dH",
+        "    p = 1 / (1 + np.exp(-(np.maximum(0, X @ W1) @ w2 + b2)))",
+        "    return round(float(-np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))), 3)",
+        "print(\"stage 1, head only:\", fine_tune(300, 0, 0.1))",
+        "print(\"stage 2, body too:\", fine_tune(300, 300, 0.1))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# from torchvision import models",
+        "# model = models.resnet18(weights=None)   # in Colab, weights=\"DEFAULT\" loads the pretrained weights",
+        "# for p in model.parameters():",
+        "#     p.requires_grad = False",
+        "# for p in model.layer4.parameters():",
+        "#     p.requires_grad = True             # unfreeze the last stage",
+        "# model.fc = nn.Linear(512, 3)",
+        "# print(sum(p.numel() for p in model.parameters() if p.requires_grad))   # 8395267",
+        "# opt = torch.optim.Adam([{\"params\": model.layer4.parameters(), \"lr\": 1e-4},",
+        "#                         {\"params\": model.fc.parameters(), \"lr\": 1e-3}])",
+        "# print([g[\"lr\"] for g in opt.param_groups])   # [0.0001, 0.001]"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "stage 1, head only: 0.411",
+        "stage 2, body too: 0.385"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Fine-tuning: after the new head is trained, unfreeze the last layers and train them a little on our data.",
+  "Early layers hold general features (edges, colours) and usually stay frozen; the last layers are the most task-specific.",
+  "Use a small learning rate for pretrained layers (often 10 to 100 times smaller than the head's); a big one wipes out what they learned.",
+  "Two stages: head first with the body frozen, then unfreeze; a random head's big gradients would harm the body.",
+  "ResNet18 with layer4 unfrozen and a 3-class head trains 8,395,267 weights; PyTorch gives each group its own lr with optimiser param groups."
+ ],
+ "recap": [
+  "Frozen body (10.2) for few photos; fine-tune the last layers when there is more data or the task is further from the pretraining.",
+  "Train the head first, then unfreeze the last layers with a small learning rate, and check validation results to choose.",
+  "In PyTorch (try it in Google Colab): requires_grad = True on model.layer4, and torch.optim.Adam with two param groups."
+ ]
+}

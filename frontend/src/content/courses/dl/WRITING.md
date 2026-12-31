@@ -43,7 +43,7 @@ the course data, and those numbers are whatever the generator prints.
 | 8.2 Dropout | test accuracy 88.4 percent without dropout, 89.2 percent with |
 | 8.3 Weight decay | test loss 0.403 without, 0.350 with |
 | 8.5 Data augmentation | shifted digits: 45 percent without augmentation, 90 percent with |
-| 9.1 Why images need CNNs | CNN 5,130 weights, 98 percent centred / 61 percent shifted; dense 8,970 weights, 97 percent / 45 percent |
+| 9.1 Why images need CNNs | CNN 5,130 weights, 98 percent centred / 61 percent shifted; dense 8,970 weights, 97 percent / 45 percent. The CNN is `Conv2d(1, 16, 3, padding=1)`, ReLU, `MaxPool2d(2)`, `Conv2d(16, 32, 3, padding=1)`, ReLU, `AdaptiveMaxPool2d(1)` (global MAX pooling, not average), Flatten, `Linear(32, 10)`, trained with Adam, lr 0.003, 20 epochs; the dense net is 64-64-64-10 |
 | 11.3 LSTM and GRU | with 32 units: RNN 1,120, GRU 3,360, LSTM 4,480 weights |
 | 11.4 Electricity demand forecast | error: last hour 4.23, linear 1.84, RNN 1.97, LSTM 1.82. Nearly a tie with linear: say so honestly, the LSTM is not clearly better |
 | 13.2 Self-attention step by step | words A [1, 0], B [0, 1], C [1, 1]: A's weights about 0.4, 0.2, 0.4 and new A about [0.8, 0.6] (exactly 0.4011, 0.1978, 0.4011 and [0.8022, 0.5989] with Q = K = V = X and scores divided by the square root of 2) |
@@ -113,21 +113,21 @@ more or less, change its row in the same pull request.
 | 8.3 Weight decay | Loss + lam * sum of squared weights, `dw + 2 * lam * w`, the bias not decayed, lam chosen by validation; `weight_decay=` in the optimiser (it plays the part of 2 * lam; `AdamW` named once) |
 | 8.4 Early stopping | Patience, `min_delta`, keep the best weights (`w.copy()`; `copy.deepcopy(model.state_dict())` read only), stop after k epochs without improvement, stopping on accuracy |
 | 8.5 Data augmentation | Shifting, flipping and noise on 8 x 8 digits with `np.roll` and a seeded rng; split first, then augment training rows only |
-| 9.1 Why images need CNNs | Dense layers do not know neighbours; a shifted digit breaks a dense net; weight sharing; weight counts |
-| 9.2 Convolution and filters | 2-D convolution by hand (slide, multiply, sum), edge filters, output size `(n - k + 2p) / s + 1`, padding, stride |
-| 9.3 Pooling | Max and average pooling by hand, output size, what pooling keeps |
-| 9.4 Building a CNN | Conv, ReLU, pool, flatten, dense; shapes and weight counts layer by layer; `nn.Conv2d`, `nn.MaxPool2d` |
-| 9.5 Crop disease classifier | Leaves data end to end, class balance, per-class accuracy, the agriculture office rule (section 2) |
-| 10.1 LeNet to ResNet | LeNet, AlexNet, VGG, ResNet ideas; the skip connection `out = F(x) + x`; counting weights |
-| 10.2 Transfer learning | Pretrained features, freezing layers, a new head; numpy: a fixed feature matrix plus a trained last layer |
-| 10.3 Fine-tuning a pretrained model | Unfreezing the last layers, a small learning rate; `torchvision.models` read only |
-| 11.1 Why order matters | Sequences, windows of past values, building (X, y) with slices, a lag baseline; the power data |
-| 11.2 Recurrent networks | Hidden state `h = tanh(x @ Wx + h @ Wh + b)` step by step, unrolling, weight count |
-| 11.3 LSTM and GRU | Gates (forget, input, output; update, reset) with sigmoid, the cell state; weight counts (section 1) |
-| 11.4 Electricity demand forecast | Scaling, windows, baselines (last hour, linear), MAE; the honest near-tie (section 1) |
-| 12.1 Tokens | Splitting text into words and letter pieces, a vocabulary, token ids, unknown token, padding |
-| 12.2 Word embeddings | An embedding table (`E[ids]`), cosine similarity between words, averaging word vectors |
-| 12.3 Review sentiment with an LSTM | Reviews data: tokens, embeddings, a sequence model's last state, a sigmoid, accuracy |
+| 9.1 Why images need CNNs | Dense layers do not know neighbours (flat position `r * w + c`, the pixel below is w places on); shuffling pixels and weight rows together changes nothing; a shifted digit breaks a dense net; weight sharing; weight counts (dense `i x o + o`, conv `cout x (cin x k x k + 1)`); a nearest-template classifier; the video's CNN read only (it ends in global max pooling, `nn.AdaptiveMaxPool2d(1)`, taught in 9.3) |
+| 9.2 Convolution and filters | 2-D convolution by hand (slide, multiply, sum), edge filters (`v` and `v.T`), output size `(n - k + 2p) // s + 1` (rounded down), padding with `np.pad`, stride, `range(n - k + 1)`; several channels summed with one bias; the strongest place with `np.unravel_index`; `F.conv2d` read only |
+| 9.3 Pooling | Max and average pooling by hand (loops and the reshape trick, `axis=(1, 3)`), output size `(n - k) // s + 1`, what pooling keeps when a stroke moves; global average pooling `maps.mean(axis=(1, 2))` and global max pooling `maps.max(axis=(1, 2))` (the video's CNN); `nn.MaxPool2d`, `nn.AvgPool2d`, `nn.AdaptiveAvgPool2d(1)`, `nn.AdaptiveMaxPool2d(1)` read only |
+| 9.4 Building a CNN | Conv, ReLU, pool, global pooling or flatten, dense; shapes and weight counts layer by layer; a conv layer with many channels and filters (`np.pad(x, ((0, 0), (p, p), (p, p)))`); a whole forward pass in numpy; `nn.Conv2d`, `nn.MaxPool2d`; features divided by fixed numbers |
+| 9.5 Crop disease classifier | Leaves data end to end, class balance and the majority baseline, scaling by fixed divisors, a softmax model, per-class accuracy and the confusion count, nearest class mean, a spot filter, the app message with the agriculture office rule (section 2) |
+| 10.1 LeNet to ResNet | LeNet, AlexNet, VGG (two 3 x 3 layers see a 5 x 5 patch, the receptive field), ResNet ideas; the skip connection `out = ReLU(F(x) + x)` and its gradient `1 + F'`; a projection skip `x @ Ws` (a 1 x 1 conv) when sizes change; counting weights; `torchvision.models` counted with `weights=None`, read only |
+| 10.2 Transfer learning | Pretrained features, freezing layers (`requires_grad = False`, read only), a new head; numpy: a fixed feature matrix computed once plus a trained softmax head; frozen and trained weight counts; inputs prepared exactly as in pretraining |
+| 10.3 Fine-tuning a pretrained model | Unfreezing the last layers, a small learning rate, a bigger one for the head (layer-wise learning rates, optimiser param groups read only), two-stage training (head first, then unfreeze), forgetting the old task; `torchvision.models` read only |
+| 11.1 Why order matters | Sequences, windows of past values, building (X, y) with slices, a time split; baselines: last hour (lag 1), same hour yesterday (lag 24), the window average; the mean absolute error (MAE) `np.abs(pred - y).mean()`; error by horizon; the power data; `tensor.unfold` read only |
+| 11.2 Recurrent networks | Hidden state `h = tanh(x @ Wx + h @ Wh + b)` step by step, unrolling, an output at every step (many-to-many), a batch of sequences (`h` is (n, H)), the gradient through time as a product of slopes, weight count `d * H + H * H + H` (+ H in PyTorch); `nn.RNN` read only |
+| 11.3 LSTM and GRU | Gates (forget, input, output; update, reset) with sigmoid, the cell state, the GRU in PyTorch's form, the gates side by side in PyTorch's order i, f, g, o; weight counts `H * (d + H + 2)` per set, also for stacked layers (section 1); `nn.LSTM`, `nn.GRU` read only |
+| 11.4 Electricity demand forecast | Scaling with the training hours only, windows, baselines (last hour, linear with scikit-learn's `LinearRegression`), MAE in MW (taught in 11.1), a temperature feature, forecasting several hours ahead, an honest results table; the honest near-tie (section 1); the forecaster `nn.LSTM(1, 32)` + `nn.Linear(32, 1)` (4,513 weights) read only |
+| 12.1 Tokens | The course rule `text.lower().replace(",", " ").split()`, a vocabulary (`<pad>` 0, `<unk>` 1, then new training words in order), token ids with `vocab.get(w, 1)`, padding at the end and cutting to L, letter pieces `word[i:i + k]`, a word-count review sorter (baseline); `pad_sequence` read only |
+| 12.2 Word embeddings | An embedding table (`E[ids]`, equal to one-hot vectors times E), cosine similarity between words, averaging the real word vectors (a mask on `<pad>`), a sigmoid score; a training step changes only the rows of the batch's words (`np.add.at`); `nn.Embedding(V, d, padding_idx=0)` read only |
+| 12.3 Review sentiment with an LSTM | Reviews data: tokens, embeddings, an LSTM step with the four gates from `np.split`, the state at the last real word `H[np.arange(n), lengths - 1]`, a sigmoid, accuracy per language next to baselines (always one label, word counts); our own PyTorch runs reported as such; `nn.LSTM`, `pack_padded_sequence` read only |
 | 13.1 Attention idea | A query compared with keys, softmax of scores into weights, a weighted average of values |
 | 13.2 Self-attention step by step | Every word attends to every word: `Q K.T / np.sqrt(d)`, row softmax with `keepdims=True` (row max subtracted), `weights @ V`; Q, K, V from three matrices; `F.scaled_dot_product_attention` read only |
 | 13.3 Multi-head attention | Splitting d into h heads, attention per head, concatenating, the output matrix; weight counts |

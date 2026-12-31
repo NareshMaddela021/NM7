@@ -1,0 +1,913 @@
+{
+ "lesson": "dl-11-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A row of five boxes, one per hour, all labelled with the same Wx, Wh and b; a line h runs from each box into the next, and the last h goes into the forecast."
+  },
+  "example": "A power company's forecast reads the last 24 hours one hour at a time; after each hour the network updates what it remembers, and after hour 24 it says how much power hour 25 needs.",
+  "name": "Recurrent network (RNN)",
+  "definition": "A network that reads a sequence step by step with shared weights, updating a hidden state h = tanh(x @ Wx + h @ Wh + b) that remembers the past.",
+  "usedIn": "Hourly electricity demand forecasts, Telugu speech recognition, sensor streams from farm pumps and fraud checks on a stream of UPI payments."
+ },
+ "questions": [
+  {
+   "id": "dl-11-2-q1",
+   "display": "11.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One step of a one-unit RNN",
+   "prompt": "The input is one line: x h wx wh b (the input, the old hidden state and the three weights of a one-unit RNN).\nPrint the new hidden state h = tanh(wx * x + wh * h + b) with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 0 1 0.5 0\n",
+     "out": "0.7616"
+    },
+    {
+     "in": "0 0.7616 1 0.5 0\n",
+     "out": "0.3634"
+    },
+    {
+     "in": "1.4 0.1 0.5 -0.4 0.3\n",
+     "out": "0.7443"
+    },
+    {
+     "in": "-0.4 0.8 -0.9 0.4 -0.2\n",
+     "out": "0.4462"
+    },
+    {
+     "in": "1.2 0.6 0.3 -0.3 -0.2\n",
+     "out": "-0.0200"
+    },
+    {
+     "in": "-0.8 0.6 0.5 0.4 -0.1\n",
+     "out": "-0.2543"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "tanh(1 x 1 + 0.5 x 0 + 0) = tanh(1.0000) = 0.7616."
+    },
+    {
+     "test": 1,
+     "why": "tanh(1 x 0 + 0.5 x 0.7616 + 0) = tanh(0.3808) = 0.3634."
+    },
+    {
+     "test": 2,
+     "why": "tanh(0.5 x 1.4 + -0.4 x 0.1 + 0.3) = tanh(0.9600) = 0.7443."
+    }
+   ],
+   "hints": {
+    "idea": "One RNN step is a neuron (2.1) with one more input: the old hidden state, with its own weight wh.",
+    "approach": "Add wx * x, wh * h and b, then np.tanh.",
+    "outline": "Read the five numbers; new_h = np.tanh(wx * x + wh * h + b); print with 4 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five numbers from one line.",
+     "Add the input part, the memory part and the bias.",
+     "Apply np.tanh.",
+     "Print with 4 decimals."
+    ],
+    "why": "This one line is the whole RNN: everything else is running it again and again with the same weights. tanh keeps h between -1 and 1. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx, h, wx, wh, b = [float(v) for v in input().split()]\nnew_h = np.tanh(wx * x + wh * h + b)\nprint(f\"{new_h:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx, h, wx, wh, b = [float(v) for v in input().split()]\n# one RNN step: the new h from the input and the old h\nnew_h = wx * x + b\nprint(f\"{new_h:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out wh * h.",
+    "why": "Without the old state the unit has no memory; it is just a neuron."
+   }
+  },
+  {
+   "id": "dl-11-2-q2",
+   "display": "11.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Unroll one unit over a sequence",
+   "prompt": "The first line is wx wh b of a one-unit RNN. The second line is a sequence of inputs.\nStart with h = 0 and run one step h = tanh(wx * x + wh * h + b) per input, in order. After each step print step <t> h <h> (t from 1, h with 4 decimals).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 0.5 0\n1 0 0 0\n",
+     "out": "step 1 h 0.7616\nstep 2 h 0.3634\nstep 3 h 0.1797\nstep 4 h 0.0896"
+    },
+    {
+     "in": "-0.9 -0.7 -0.7\n0.2 0.8 -1.4 -1.8\n",
+     "out": "step 1 h -0.7064\nstep 2 h -0.7285\nstep 3 h 0.7894\nstep 4 h 0.3517"
+    },
+    {
+     "in": "-0.7 -0.2 -0.1\n-1.8 -0.2 1 1.6 -0.8 0.2\n",
+     "out": "step 1 h 0.8210\nstep 2 h -0.1236\nstep 3 h -0.6500\nstep 4 h -0.7969\nstep 5 h 0.5507\nstep 6 h -0.3365"
+    },
+    {
+     "in": "0.9 0.5 -0.5\n-0.6 -0.2 -0.4\n",
+     "out": "step 1 h -0.7779\nstep 2 h -0.7891\nstep 3 h -0.8495"
+    },
+    {
+     "in": "-0.4 0.5 0.4\n-0.8 -1.4 0.4 -1.4\n",
+     "out": "step 1 h 0.6169\nstep 2 h 0.8534\nstep 3 h 0.5828\nstep 4 h 0.8487"
+    },
+    {
+     "in": "-0.6 0.9 0.2\n1.4 -1.2 1.4\n",
+     "out": "step 1 h -0.5649\nstep 2 h 0.3898\nstep 3 h -0.2814"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "step 1 h 0.7616; step 2 h 0.3634; step 3 h 0.1797; step 4 h 0.0896."
+    },
+    {
+     "test": 1,
+     "why": "step 1 h -0.7064; step 2 h -0.7285; step 3 h 0.7894; step 4 h 0.3517."
+    },
+    {
+     "test": 2,
+     "why": "step 1 h 0.8210; step 2 h -0.1236; step 3 h -0.6500; step 4 h -0.7969; step 5 h 0.5507; step 6 h -0.3365."
+    }
+   ],
+   "hints": {
+    "idea": "Unrolling: the same three weights at every step; each new h becomes the old h of the next step.",
+    "approach": "h = 0.0 before the loop; inside the loop update h and print it.",
+    "outline": "h = 0.0; for t, x in enumerate(seq, start=1): h = np.tanh(wx * x + wh * h + b); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read wx, wh, b and the sequence.",
+     "Set h = 0.0 once, before the loop.",
+     "For each input, update h with the step.",
+     "Print the step number and h with 4 decimals."
+    ],
+    "why": "Watching h step by step shows the memory: an early input still moves h several steps later, by a factor of about wh each step. Time O(T)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwx, wh, b = [float(v) for v in input().split()]\nseq = [float(v) for v in input().split()]\nh = 0.0\nfor t, x in enumerate(seq, start=1):\n    h = np.tanh(wx * x + wh * h + b)\n    print(f\"step {t} h {h:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwx, wh, b = [float(v) for v in input().split()]\nseq = [float(v) for v in input().split()]\n# start h at 0 and run one step per value\nfor t, x in enumerate(seq, start=1):\n    h = np.tanh(wx * x + b)\n    print(f\"step {t} h {h:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Setting h = 0 inside the loop.",
+    "why": "Then each step forgets the past; start h once, before the loop."
+   }
+  },
+  {
+   "id": "dl-11-2-q3",
+   "display": "11.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the RNN's weights",
+   "prompt": "The input is one line: d H (input features and hidden units of an RNN).\nPrint five lines: Wx <count>, Wh <count>, b <count>, total <count> (the three added) and pytorch <count> (PyTorch keeps a second bias vector of H numbers).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "1 3\n",
+     "out": "Wx 3\nWh 9\nb 3\ntotal 15\npytorch 18"
+    },
+    {
+     "in": "1 32\n",
+     "out": "Wx 32\nWh 1024\nb 32\ntotal 1088\npytorch 1120"
+    },
+    {
+     "in": "17 64\n",
+     "out": "Wx 1088\nWh 4096\nb 64\ntotal 5248\npytorch 5312"
+    },
+    {
+     "in": "6 16\n",
+     "out": "Wx 96\nWh 256\nb 16\ntotal 368\npytorch 384"
+    },
+    {
+     "in": "3 4\n",
+     "out": "Wx 12\nWh 16\nb 4\ntotal 32\npytorch 36"
+    },
+    {
+     "in": "17 128\n",
+     "out": "Wx 2176\nWh 16384\nb 128\ntotal 18688\npytorch 18816"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Wx 1 x 3, Wh 3 x 3, b 3: 15; PyTorch adds a second bias of 3: 18."
+    },
+    {
+     "test": 1,
+     "why": "Wx 1 x 32, Wh 32 x 32, b 32: 1088; PyTorch adds a second bias of 32: 1120."
+    },
+    {
+     "test": 2,
+     "why": "Wx 17 x 64, Wh 64 x 64, b 64: 5248; PyTorch adds a second bias of 64: 5312."
+    }
+   ],
+   "hints": {
+    "idea": "Wx takes d inputs to H units, Wh takes H units to H units, b has one number per unit.",
+    "approach": "Wx: d * H, Wh: H * H, b: H. PyTorch: one more H for the second bias.",
+    "outline": "Print d * H, H * H, H, their sum, and the sum plus H."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d and H.",
+     "Wx has d * H weights and Wh has H * H.",
+     "b has H.",
+     "Print the total, then the PyTorch total with + H."
+    ],
+    "why": "The count does not depend on the length of the sequence: the weights are shared by every step. Wh grows with H squared, so wide RNNs get big fast. nn.RNN(1, 32) has 1,120. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nd, H = map(int, input().split())\nprint(\"Wx\", d * H)\nprint(\"Wh\", H * H)\nprint(\"b\", H)\nprint(\"total\", d * H + H * H + H)\nprint(\"pytorch\", d * H + H * H + 2 * H)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd, H = map(int, input().split())\n# Wx is (d, H), Wh is (H, H), b has H numbers; PyTorch keeps a second bias\nprint(\"Wx\", d * H)\nprint(\"Wh\", d * H)\nprint(\"b\", H)\nprint(\"total\", 0)\nprint(\"pytorch\", 0)\n"
+   },
+   "mistake": {
+    "text": "Counting Wh as d * H.",
+    "why": "Wh maps the hidden state to itself: it is H by H, whatever d is."
+   }
+  },
+  {
+   "id": "dl-11-2-q4",
+   "display": "11.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One step with vectors",
+   "prompt": "The first line is d H. Then: x (d numbers), the old h (H numbers), Wx (d lines of H numbers), Wh (H lines of H numbers) and b (H numbers).\nPrint the new hidden state h = tanh(x @ Wx + h @ Wh + b) on one line, each number with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 3\n-0.9\n0 0 0\n0.5 -0.4 0.8\n0.3 0.1 0\n-0.2 0.4 0.1\n0 0.2 0.5\n0 0.1 -0.1\n",
+     "out": "-0.4219 0.4301 -0.6751"
+    },
+    {
+     "in": "3 2\n0.4 0.6 -0.2\n0.4 0.7\n0.2 0.8\n-0.3 0.1\n-0.7 -0.7\n-0.5 0.5\n0.5 -0.7\n-0.5 0.2\n",
+     "out": "-0.3004 0.4053"
+    },
+    {
+     "in": "2 4\n1.8 -0.6\n0.5 0.2 0.4 0.3\n-0.5 -0.8 0.5 0.9\n0.3 0.6 -0.8 0.9\n-0.1 0.1 -0.9 0.6\n0.7 -0.1 0.2 -0.8\n0.1 -0.4 0.1 0.6\n0.6 0.5 0.6 0.6\n-0.5 0.4 -0.2 0.9\n",
+     "out": "-0.8538 -0.8810 0.7574 0.9876"
+    },
+    {
+     "in": "3 3\n-1 1.8 0.2\n0.1 0.1 -0.2\n-0.3 -0.4 0.7\n-0.2 0.2 0.3\n-0.7 0.6 -0.3\n0.5 0.1 0.9\n-0.8 -0.1 -0.9\n-0.7 -0.2 -0.8\n0.9 -0.2 0.2\n",
+     "out": "0.6696 0.6169 0.1391"
+    },
+    {
+     "in": "3 2\n-0.6 0.8 1\n0.5 0.5\n-0.7 0.6\n-0.3 0.6\n-0.5 0.9\n0.9 -0.7\n0.1 -0.8\n-0.2 0.4\n",
+     "out": "-0.0200 0.5850"
+    },
+    {
+     "in": "3 2\n-1.4 -0.6 -1.2\n0.3 -0.8\n0.5 -0.5\n0.8 0.2\n-0.6 0.2\n0.6 -0.3\n0.2 -0.6\n-0.7 -0.2\n",
+     "out": "-0.8144 0.4854"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "-0.4219 0.4301 -0.6751."
+    },
+    {
+     "test": 1,
+     "why": "-0.3004 0.4053."
+    },
+    {
+     "test": 2,
+     "why": "-0.8538 -0.8810 0.7574 0.9876."
+    }
+   ],
+   "hints": {
+    "idea": "x @ Wx has H numbers, h @ Wh has H numbers, b has H numbers: add them and take tanh.",
+    "approach": "Read each matrix with a list of input() lines; np.array makes it a matrix.",
+    "outline": "x, h, Wx, Wh, b; h = np.tanh(x @ Wx + h @ Wh + b); print joined with spaces, :.4f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d and H.",
+     "Read x and the old h.",
+     "Read Wx (d lines) and Wh (H lines), then b.",
+     "h = np.tanh(x @ Wx + h @ Wh + b).",
+     "Print the H numbers with 4 decimals."
+    ],
+    "why": "Every RNN step in every library is this line. Checking the shapes ((d,) @ (d, H) and (H,) @ (H, H)) catches most bugs. Time O(dH + H * H)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nd, H = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nh = np.array([float(v) for v in input().split()])\nWx = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nh = np.tanh(x @ Wx + h @ Wh + b)\nprint(\" \".join(f\"{v:.4f}\" for v in h))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd, H = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nh = np.array([float(v) for v in input().split()])\nWx = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\n# one step: h = tanh(x @ Wx + h @ Wh + b)\nh = np.tanh(x @ Wx + b)\nprint(\" \".join(f\"{v:.4f}\" for v in h))\n"
+   },
+   "mistake": {
+    "text": "Writing Wh @ h instead of h @ Wh.",
+    "why": "With rows as examples (our convention) the vector goes on the left: h @ Wh. Wh @ h uses the transposed matrix and gives other numbers."
+   }
+  },
+  {
+   "id": "dl-11-2-q5",
+   "display": "11.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Unroll and forecast",
+   "prompt": "The first line is d H T. Then T lines, one input vector (d numbers) per time step; Wx (d lines of H); Wh (H lines of H); b (H numbers); wy (H numbers); by (one number).\nStart with h = zeros, run the RNN over the T steps, then the output y = h @ wy + by. Print h followed by the final h (4 decimals each) and y <y> (4 decimals).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 3 5\n-0.9\n-1.2\n-0.1\n1\n1.3\n0.5 -0.4 0.8\n0.3 0.1 0\n-0.2 0.4 0.1\n0 0.2 0.5\n0 0.1 -0.1\n0.6 -0.5 0.9\n0.1\n",
+     "out": "h 0.6821 -0.4211 0.8059\ny 1.4451"
+    },
+    {
+     "in": "1 3 3\n0.8\n-0.4\n-1.6\n-0.7 -0.4 -0.3\n0.5 -0.4 -0.4\n-0.7 -0.3 0.1\n0.7 -0.4 -0.9\n0.8 0.4 -0.3\n0.4 0.9 -0.6\n-0.6\n",
+     "out": "h 0.9625 0.4896 -0.1844\ny 0.3363"
+    },
+    {
+     "in": "2 4 5\n1.8 0.6\n0.8 -1.6\n1.6 -1.4\n0.4 -1.4\n-1.8 1.8\n-0.2 -0.3 -0.4 0.3\n0.2 0.2 0.7 -0.5\n-0.8 0.5 -0.3 -0.7\n0.7 -0.3 0.1 -0.7\n0.2 -0.5 0.2 -0.2\n0.7 -0.1 0.9 0.7\n0.1 0.3 -0.2 -0.2\n-0.5 0.5 -0.4 -0.8\n0.6\n",
+     "out": "h 0.9237 0.8583 0.9873 -0.7993\ny 0.8118"
+    },
+    {
+     "in": "1 3 3\n0.2\n-0.6\n0.8\n0.7 0.6 0.2\n-0.8 -0.8 0.4\n-0.8 -0.7 0.2\n0.3 0.3 0.4\n0.9 0.7 0.9\n0.6 0.2 -0.5\n0.2\n",
+     "out": "h 0.9858 0.9727 0.8188\ny 0.5766"
+    },
+    {
+     "in": "2 4 6\n-1.6 -0.8\n-1.8 -1.8\n1.6 1.6\n-0.8 -1\n0.4 1.6\n1.8 1.2\n-0.7 0.7 0.1 0.1\n-0.7 -0.7 0.9 0.1\n0.2 0.1 0.7 -0.6\n0.6 0.4 0.5 -0.7\n-0.3 -0.2 0.7 -0.2\n-0.5 -0.8 -0.3 0.5\n0.2 -0.6 -0.9 -0.2\n-0.4 0.3 0.2 0.2\n0.8\n",
+     "out": "h -0.9891 -0.5224 -0.3072 0.7681\ny 1.1311"
+    },
+    {
+     "in": "1 4 5\n0.4\n1.2\n-1\n-0.8\n0.8\n0.1 0.8 0.6 0.2\n0.8 0.1 -0.8 0.4\n-0.4 -0.5 -0.4 -0.6\n0.7 0.2 -0.9 0.7\n-0.8 0.7 -0.7 0.2\n-0.7 0.8 -0.9 0.6\n0.2 -0.9 0.5 -0.7\n-0.5\n",
+     "out": "h -0.6065 0.8797 0.0023 0.6839\ny -1.8906"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "h 0.6821 -0.4211 0.8059; y 1.4451."
+    },
+    {
+     "test": 1,
+     "why": "h 0.9625 0.4896 -0.1844; y 0.3363."
+    },
+    {
+     "test": 2,
+     "why": "h 0.9237 0.8583 0.9873 -0.7993; y 0.8118."
+    }
+   ],
+   "hints": {
+    "idea": "Unroll: one step per row of the input, then one output layer on the last h.",
+    "approach": "h = np.zeros(H); for t in range(T): h = np.tanh(X[t] @ Wx + h @ Wh + b). Then h @ wy + by.",
+    "outline": "Read everything; loop; print h, then y."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, H, T and the T input rows.",
+     "Read Wx, Wh, b, wy and by.",
+     "h = np.zeros(H), then loop over the T rows.",
+     "y = h @ wy + by.",
+     "Print h and y with 4 decimals."
+    ],
+    "why": "This is a whole many-to-one RNN: read a sequence, give one number. With scaled demand as input, y is the scaled forecast for the next hour. Time O(T (dH + H * H))."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nd, H, T = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(T)])\nWx = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nwy = np.array([float(v) for v in input().split()])\nby = float(input())\nh = np.zeros(H)\nfor t in range(T):\n    h = np.tanh(X[t] @ Wx + h @ Wh + b)\nprint(\"h\", \" \".join(f\"{v:.4f}\" for v in h))\nprint(f\"y {h @ wy + by:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd, H, T = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(T)])\nWx = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nwy = np.array([float(v) for v in input().split()])\nby = float(input())\n# unroll over the T steps, then the output layer\nh = np.zeros(H)\nprint(\"h\", \" \".join(f\"{v:.4f}\" for v in h))\nprint(f\"y {h @ wy + by:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using X @ Wx on the whole sequence and one tanh.",
+    "why": "The steps must run one after another, because each needs the h of the step before."
+   }
+  },
+  {
+   "id": "dl-11-2-q6",
+   "display": "11.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "An output at every step",
+   "prompt": "The first line is H. Then a sequence of inputs (one number per step) on one line; Wx (H numbers, for the 1 input feature); Wh (H lines of H); b (H numbers); wy (H numbers); by (one number).\nStart with h = zeros. After every step compute the output y = h @ wy + by. Print all the outputs on one line, each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2\n-1.6 -0.4 1 0.2 0.8\n-0.3 -0.1\n0.5 0.2\n0.3 0.8\n-0.8 -0.4\n0.1 0.5\n-0.4\n",
+     "out": "-0.549 -0.744 -0.889 -0.914 -0.930"
+    },
+    {
+     "in": "3\n-0.8 -0.6 -0.4 -1.8 0.4 1.2\n0.7 -0.6 0.2\n-0.1 -0.9 -0.1\n-0.2 0.1 -0.5\n0.8 -0.6 -0.4\n0.3 0.4 -0.6\n0.6 0.4 0.9\n0.2\n",
+     "out": "-0.247 -0.416 -0.356 -0.683 -0.015 0.117"
+    },
+    {
+     "in": "2\n1.2 -0.4 1.6 1.8\n-0.9 -0.2\n0.2 0.3\n0.8 0.7\n0.4 0.4\n0.1 0.8\n0.6\n",
+     "out": "0.668 0.978 0.946 0.707"
+    },
+    {
+     "in": "2\n-1.4 -0.6 -0.6 -0.2 -0.2\n0.3 0.4\n-0.7 0.1\n-0.9 0.8\n0.4 -0.3\n-0.9 0.3\n0.6\n",
+     "out": "0.409 -0.267 -0.023 -0.207 -0.079"
+    },
+    {
+     "in": "2\n1.8 1.4 1 0.8\n0.3 -0.6\n0.4 -0.2\n0.9 -0.4\n-0.5 -0.9\n-0.9 0.9\n0.8\n",
+     "out": "-0.102 0.668 0.885 0.927"
+    },
+    {
+     "in": "2\n-1.6 1 1.8 -1.6\n-0.2 -0.9\n-0.7 0.5\n-0.5 0.8\n0.4 0.1\n0.8 -0.3\n-0.3\n",
+     "out": "-0.080 -0.847 0.240 0.069"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "-0.549 -0.744 -0.889 -0.914 -0.930."
+    },
+    {
+     "test": 1,
+     "why": "-0.247 -0.416 -0.356 -0.683 -0.015 0.117."
+    },
+    {
+     "test": 2,
+     "why": "0.668 0.978 0.946 0.707."
+    }
+   ],
+   "hints": {
+    "idea": "A many-to-many RNN gives a forecast after every step, from the same output layer.",
+    "approach": "With one input feature, x * Wx is the input part: a number times a vector of H.",
+    "outline": "h = zeros; for x in seq: h = np.tanh(x * Wx + h @ Wh + b); keep h @ wy + by; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read H, the sequence and the weights.",
+     "h = np.zeros(H) once.",
+     "For each input: update h, then y = h @ wy + by.",
+     "Keep each y in a list.",
+     "Print them with 3 decimals."
+    ],
+    "why": "PyTorch's out tensor holds h after every step; an output layer on it gives one forecast per hour, like a forecast that updates every hour as new readings come in. Time O(T * H * H)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nH = int(input())\nseq = [float(v) for v in input().split()]\nWx = np.array([float(v) for v in input().split()])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nwy = np.array([float(v) for v in input().split()])\nby = float(input())\nh = np.zeros(H)\nouts = []\nfor x in seq:\n    h = np.tanh(x * Wx + h @ Wh + b)\n    outs.append(h @ wy + by)\nprint(\" \".join(f\"{y:.3f}\" for y in outs))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nH = int(input())\nseq = [float(v) for v in input().split()]\nWx = np.array([float(v) for v in input().split()])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nwy = np.array([float(v) for v in input().split()])\nby = float(input())\n# an output y = h @ wy + by after every step\nouts = [by for x in seq]\nprint(\" \".join(f\"{y:.3f}\" for y in outs))\n"
+   },
+   "mistake": {
+    "text": "Printing only the last output.",
+    "why": "This task wants the output after every step: append y inside the loop."
+   }
+  },
+  {
+   "id": "dl-11-2-q7",
+   "display": "11.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A batch of sequences at once",
+   "prompt": "The first line is n T H: n sequences of T steps, one input feature each, and H hidden units. Then n lines of T numbers (one sequence per line); Wx (H numbers); Wh (H lines of H); b (H numbers).\nRun all n sequences together: h has shape (n, H), starting at zeros, and step t uses column t of the inputs. Print sequence <i> followed by its final h, for i from 1, each number with 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 5 3\n0.2 -1.4 -0.4 0.8 0.4\n1.4 1.2 1.8 1 0.6\n-0.7 -0.3 -0.2\n-0.8 0.3 -0.7\n0.2 -0.1 -0.8\n0.8 -0.1 0.8\n-0.7 0.9 0.4\n",
+     "out": "sequence 1 -0.479 0.495 0.247\nsequence 2 -0.200 0.486 0.710"
+    },
+    {
+     "in": "4 5 2\n-1 0.6 1.8 -1.8 1.8\n1.4 0.4 0.2 1 -1.2\n1.8 0.2 -0.6 -1.8 1.6\n0.8 -1.4 -1.8 -0.6 1.8\n0.6 -0.2\n0.3 0.2\n-0.9 0.1\n-0.5 -0.3\n",
+     "out": "sequence 1 0.250 -0.650\nsequence 2 -0.590 -0.035\nsequence 3 0.225 -0.669\nsequence 4 0.585 -0.693"
+    },
+    {
+     "in": "3 5 2\n1.6 1.8 0.6 0.4 0.2\n-1.2 -1.2 -0.2 -0.8 -0.2\n-0.8 -0.4 -1.4 -1.8 -1.4\n-0.5 0.8\n-0.7 -0.9\n-0.7 0.8\n-0.4 -0.6\n",
+     "out": "sequence 1 -0.535 0.635\nsequence 2 -0.050 -0.969\nsequence 3 0.494 -0.996"
+    },
+    {
+     "in": "3 3 2\n1.6 0.6 0.4\n0.6 -1.4 -1.8\n-0.6 -1.4 1.2\n0.4 0.9\n0.5 -0.3\n0.2 -0.6\n0.5 -0.9\n",
+     "out": "sequence 1 0.735 -0.349\nsequence 2 -0.312 -0.963\nsequence 3 0.628 0.650"
+    },
+    {
+     "in": "2 3 3\n0.4 1 -0.2\n-0.8 0.2 -0.4\n-0.6 0.8 0.6\n-0.9 -0.7 -0.7\n-0.8 -0.3 0.5\n-0.9 0.5 0.6\n-0.6 0.9 0.5\n",
+     "out": "sequence 1 -0.860 0.922 0.972\nsequence 2 -0.761 0.822 0.913"
+    },
+    {
+     "in": "4 5 3\n-0.2 1.6 1.4 1 0.6\n1.6 -0.8 -1.2 -0.4 -1.8\n0.8 0.2 -1.4 -1 -1.2\n-1.2 0.6 0.6 1.6 -0.2\n-0.1 -0.2 -0.1\n-0.4 -0.1 0.5\n-0.9 -0.2 0.1\n0.9 -0.2 0.1\n0.1 0.9 -0.2\n",
+     "out": "sequence 1 -0.557 0.672 -0.540\nsequence 2 -0.375 0.843 -0.260\nsequence 3 -0.366 0.794 -0.317\nsequence 4 -0.411 0.761 -0.502"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "sequence 1 -0.479 0.495 0.247; sequence 2 -0.200 0.486 0.710."
+    },
+    {
+     "test": 1,
+     "why": "sequence 1 0.250 -0.650; sequence 2 -0.590 -0.035; sequence 3 0.225 -0.669; sequence 4 0.585 -0.693."
+    },
+    {
+     "test": 2,
+     "why": "sequence 1 -0.535 0.635; sequence 2 -0.050 -0.969; sequence 3 0.494 -0.996."
+    }
+   ],
+   "hints": {
+    "idea": "A batch runs the same steps for many sequences at once: one row of h per sequence.",
+    "approach": "X[:, t:t + 1] is column t as an (n, 1) array; times Wx (H,) gives (n, H). h @ Wh keeps (n, H).",
+    "outline": "h = np.zeros((n, H)); for t in range(T): h = np.tanh(X[:, t:t + 1] * Wx + h @ Wh + b); print each row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, T, H and the n sequences into X (n, T).",
+     "Read Wx, Wh and b.",
+     "h = np.zeros((n, H)).",
+     "For each t: h = np.tanh(X[:, t:t + 1] * Wx + h @ Wh + b).",
+     "Print each row of h."
+    ],
+    "why": "Training uses batches of windows; doing them together with matrices is how PyTorch's (batch, steps, features) input works. Each row gives the same answer as running that sequence alone. Time O(T n H H)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, T, H = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nWx = np.array([float(v) for v in input().split()])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nh = np.zeros((n, H))\nfor t in range(T):\n    h = np.tanh(X[:, t:t + 1] * Wx + h @ Wh + b)\nfor i in range(n):\n    print(f\"sequence {i + 1}\", \" \".join(f\"{v:.3f}\" for v in h[i]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, T, H = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nWx = np.array([float(v) for v in input().split()])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\n# h has one row per sequence: (n, H); step all sequences together\nh = np.zeros((n, H))\nfor i in range(n):\n    print(f\"sequence {i + 1}\", \" \".join(f\"{v:.3f}\" for v in h[i]))\n"
+   },
+   "mistake": {
+    "text": "Using X[:, t] (shape (n,)) times Wx (shape (H,)).",
+    "why": "Shapes (n,) and (H,) do not broadcast into (n, H); take X[:, t:t + 1] so the column is (n, 1)."
+   }
+  },
+  {
+   "id": "dl-11-2-q8",
+   "display": "11.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "How long is the memory?",
+   "prompt": "The first line is wx wh b of a one-unit RNN. The next two lines are two sequences of the same length that differ only in their first value.\nRun the RNN on both (h starts at 0). After each step print step <t> gap <g>: the absolute difference between the two h values (4 decimals). Last print fades below 0.01 at step <t>, the first step whose gap is below 0.01, or fades below 0.01 at step never.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 0.5 0\n2 0 0 0 0 0 0 0 0 0\n-2 0 0 0 0 0 0 0 0 0\n",
+     "out": "step 1 gap 1.9281\nstep 2 gap 0.8957\nstep 3 gap 0.4405\nstep 4 gap 0.2194\nstep 5 gap 0.1096\nstep 6 gap 0.0548\nstep 7 gap 0.0274\nstep 8 gap 0.0137\nstep 9 gap 0.0068\nstep 10 gap 0.0034\nfades below 0.01 at step 9"
+    },
+    {
+     "in": "1 0.5 0.05\n2 0.3 0.1 0.9 0.5 -0.2 -0.4 0.3 -0.3\n0 0.3 0.1 0.9 0.5 -0.2 -0.4 0.3 -0.3\n",
+     "out": "step 1 gap 0.9174\nstep 2 gap 0.3241\nstep 3 gap 0.1374\nstep 4 gap 0.0230\nstep 5 gap 0.0052\nstep 6 gap 0.0025\nstep 7 gap 0.0012\nstep 8 gap 0.0005\nstep 9 gap 0.0003\nfades below 0.01 at step 5"
+    },
+    {
+     "in": "1 0.7 -0.35\n2 0.9 0.6 -0.9 0.8 -0.3\n-2 0.9 0.6 -0.9 0.8 -0.3\n",
+     "out": "step 1 gap 1.9108\nstep 2 gap 0.9702\nstep 3 gap 0.5292\nstep 4 gap 0.1671\nstep 5 gap 0.1164\nstep 6 gap 0.0521\nfades below 0.01 at step never"
+    },
+    {
+     "in": "1 0.5 0.2\n1 0.3 0.6 0.2 0.8 0.3\n-1 0.3 0.6 0.2 0.8 0.3\n",
+     "out": "step 1 gap 1.4977\nstep 2 gap 0.5580\nstep 3 gap 0.1137\nstep 4 gap 0.0325\nstep 5 gap 0.0040\nstep 6 gap 0.0009\nfades below 0.01 at step 5"
+    },
+    {
+     "in": "1 0.5 -0.4\n1.5 -0.7 0.7 -0.1 0.7 0.9\n-2 -0.7 0.7 -0.1 0.7 0.9\n",
+     "out": "step 1 gap 1.7842\nstep 2 gap 0.3162\nstep 3 gap 0.1568\nstep 4 gap 0.0593\nstep 5 gap 0.0296\nstep 6 gap 0.0113\nfades below 0.01 at step never"
+    },
+    {
+     "in": "1 0.9 0.25\n1 -0.4 0.8 0.1 -0.8\n-1 -0.4 0.8 0.1 -0.8\n",
+     "out": "step 1 gap 1.4834\nstep 2 gap 1.1645\nstep 3 gap 0.4552\nstep 4 gap 0.1827\nstep 5 gap 0.1621\nfades below 0.01 at step never"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "step 1 gap 1.9281; step 2 gap 0.8957; step 3 gap 0.4405; step 4 gap 0.2194; step 5 gap 0.1096; step 6 gap 0.0548; step 7 gap 0.0274; step 8 gap 0.0137; step 9 gap 0.0068; step 10 gap 0.0034; fades below 0.01 at step 9."
+    },
+    {
+     "test": 1,
+     "why": "step 1 gap 0.9174; step 2 gap 0.3241; step 3 gap 0.1374; step 4 gap 0.0230; step 5 gap 0.0052; step 6 gap 0.0025; step 7 gap 0.0012; step 8 gap 0.0005; step 9 gap 0.0003; fades below 0.01 at step 5."
+    },
+    {
+     "test": 2,
+     "why": "step 1 gap 1.9108; step 2 gap 0.9702; step 3 gap 0.5292; step 4 gap 0.1671; step 5 gap 0.1164; step 6 gap 0.0521; fades below 0.01 at step never."
+    }
+   ],
+   "hints": {
+    "idea": "The two runs differ only because of the first input; the gap shows how much the RNN still remembers it.",
+    "approach": "Run both in the same loop with zip; keep the first t with gap < 0.01.",
+    "outline": "ha = hc = 0; for each pair of inputs: update both, gap = abs(ha - hc), print; remember the first gap below 0.01."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the weights and the two sequences.",
+     "Start ha and hc at 0.",
+     "In one loop update both hidden states.",
+     "Print the gap after each step.",
+     "Print the first step with a gap below 0.01, or never."
+    ],
+    "why": "A plain RNN forgets fast: the gap shrinks by about wh times the tanh slope each step. That short memory is why LSTM and GRU (11.3) were invented. Time O(T)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwx, wh, b = [float(v) for v in input().split()]\na = [float(v) for v in input().split()]\nc = [float(v) for v in input().split()]\nha, hc = 0.0, 0.0\nfade = None\nfor t, (xa, xc) in enumerate(zip(a, c), start=1):\n    ha = np.tanh(wx * xa + wh * ha + b)\n    hc = np.tanh(wx * xc + wh * hc + b)\n    gap = abs(ha - hc)\n    print(f\"step {t} gap {gap:.4f}\")\n    if fade is None and gap < 0.01:\n        fade = t\nprint(\"fades below 0.01 at step\", fade if fade else \"never\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwx, wh, b = [float(v) for v in input().split()]\na = [float(v) for v in input().split()]\nc = [float(v) for v in input().split()]\n# run both sequences side by side; print the gap between their h after every step\nfor t in range(1, len(a) + 1):\n    print(f\"step {t} gap {0:.4f}\")\nprint(\"fades below 0.01 at step never\")\n"
+   },
+   "mistake": {
+    "text": "Stopping the loop when the gap first falls below 0.01.",
+    "why": "Print every step's gap; only remember the first step that falls below 0.01."
+   }
+  },
+  {
+   "id": "dl-11-2-q9",
+   "display": "11.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The gradient through time",
+   "prompt": "The first line is wx wh b of a one-unit RNN. The second line is a sequence of inputs.\nRun the RNN from h = 0. The slope of h_t with respect to the starting state is the product of the local slopes wh * (1 - h_k ** 2) for k = 1 to t (the chain rule, 1.4, with tanh's slope 1 - tanh squared, 4.4). After each step print step <t> h <h> grad <g> (4 decimals each). Last print gradient below 0.01 at step <t> (the first step with |grad| below 0.01) or gradient below 0.01 at step never.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 0.5 0\n1 0 0 0 0 0\n",
+     "out": "step 1 h 0.7616 grad 0.2100\nstep 2 h 0.3634 grad 0.0911\nstep 3 h 0.1797 grad 0.0441\nstep 4 h 0.0896 grad 0.0219\nstep 5 h 0.0448 grad 0.0109\nstep 6 h 0.0224 grad 0.0055\ngradient below 0.01 at step 6"
+    },
+    {
+     "in": "-0.9 0.5 0.1\n-0.4 1.4 -1 0.6 -0.2 0.2\n",
+     "out": "step 1 h 0.4301 grad 0.4075\nstep 2 h -0.7375 grad 0.0929\nstep 3 h 0.5589 grad 0.0320\nstep 4 h -0.1592 grad 0.0156\nstep 5 h 0.1978 grad 0.0075\nstep 6 h 0.0189 grad 0.0037\ngradient below 0.01 at step 5"
+    },
+    {
+     "in": "0.5 1.5 0.15\n1.2 1 -1 -1.4\n",
+     "out": "step 1 h 0.6351 grad 0.8949\nstep 2 h 0.9221 grad 0.2010\nstep 3 h 0.7752 grad 0.1204\nstep 4 h 0.5460 grad 0.1267\ngradient below 0.01 at step never"
+    },
+    {
+     "in": "-0.3 0.9 0.4\n-1.2 0.8 -1.2 -1.6 -0.8 1.4 1 -0.4\n",
+     "out": "step 1 h 0.6411 grad 0.5301\nstep 2 h 0.6273 grad 0.2894\nstep 3 h 0.8679 grad 0.0643\nstep 4 h 0.9304 grad 0.0078\nstep 5 h 0.9010 grad 0.0013\nstep 6 h 0.6589 grad 0.0007\nstep 7 h 0.5999 grad 0.0004\nstep 8 h 0.7856 grad 0.0001\ngradient below 0.01 at step 4"
+    },
+    {
+     "in": "-0.4 2 0.05\n1 -0.8 1.2 -1.8 1 -0.4 0.8\n",
+     "out": "step 1 h -0.3364 grad 1.7737\nstep 2 h -0.2938 grad 3.2411\nstep 3 h -0.7689 grad 2.6498\nstep 4 h -0.6457 grad 3.0903\nstep 5 h -0.9277 grad 0.8619\nstep 6 h -0.9282 grad 0.2386\nstep 7 h -0.9720 grad 0.0264\ngradient below 0.01 at step never"
+    },
+    {
+     "in": "-0.2 0.8 -0.05\n1.6 1 -0.6 0.8\n",
+     "out": "step 1 h -0.3540 grad 0.6998\nstep 2 h -0.4878 grad 0.4266\nstep 3 h -0.3097 grad 0.3085\nstep 4 h -0.4283 grad 0.2016\ngradient below 0.01 at step never"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "step 1 h 0.7616 grad 0.2100; step 2 h 0.3634 grad 0.0911; step 3 h 0.1797 grad 0.0441; step 4 h 0.0896 grad 0.0219; step 5 h 0.0448 grad 0.0109; step 6 h 0.0224 grad 0.0055; gradient below 0.01 at step 6."
+    },
+    {
+     "test": 1,
+     "why": "step 1 h 0.4301 grad 0.4075; step 2 h -0.7375 grad 0.0929; step 3 h 0.5589 grad 0.0320; step 4 h -0.1592 grad 0.0156; step 5 h 0.1978 grad 0.0075; step 6 h 0.0189 grad 0.0037; gradient below 0.01 at step 5."
+    },
+    {
+     "test": 2,
+     "why": "step 1 h 0.6351 grad 0.8949; step 2 h 0.9221 grad 0.2010; step 3 h 0.7752 grad 0.1204; step 4 h 0.5460 grad 0.1267; gradient below 0.01 at step never."
+    }
+   ],
+   "hints": {
+    "idea": "Each step multiplies the gradient by its local slope: wh times the tanh slope at that step, 1 - h ** 2.",
+    "approach": "Keep grad = 1.0 before the loop and multiply it by wh * (1 - h ** 2) right after computing the new h.",
+    "outline": "h, grad = 0, 1; for each x: h = tanh(...); grad *= wh * (1 - h ** 2); print; remember the first |grad| < 0.01."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the weights and the sequence.",
+     "Set h = 0.0 and grad = 1.0.",
+     "For each input: new h, then grad *= wh * (1 - h ** 2).",
+     "Print the step, h and grad with 4 decimals.",
+     "Print the first step where abs(grad) < 0.01, or never."
+    ],
+    "why": "Backpropagation through time multiplies one local slope per step. With |wh| below 1 and tanh's slope at most 1 the product shrinks fast: the vanishing gradient of 4.4, now through time. With a big wh it can explode instead. This is why plain RNNs cannot learn long memories. Time O(T)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwx, wh, b = [float(v) for v in input().split()]\nseq = [float(v) for v in input().split()]\nh, grad = 0.0, 1.0\nbelow = None\nfor t, x in enumerate(seq, start=1):\n    h = np.tanh(wx * x + wh * h + b)\n    grad *= wh * (1 - h ** 2)\n    print(f\"step {t} h {h:.4f} grad {grad:.4f}\")\n    if below is None and abs(grad) < 0.01:\n        below = t\nprint(\"gradient below 0.01 at step\", below if below else \"never\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwx, wh, b = [float(v) for v in input().split()]\nseq = [float(v) for v in input().split()]\n# the slope of h_t with respect to h_0: multiply wh * (1 - h ** 2) at every step\nh, grad = 0.0, 1.0\nfor t, x in enumerate(seq, start=1):\n    h = np.tanh(wx * x + wh * h + b)\n    print(f\"step {t} h {h:.4f} grad {grad:.4f}\")\nprint(\"gradient below 0.01 at step never\")\n"
+   },
+   "mistake": {
+    "text": "Multiplying by wh only and forgetting tanh's slope.",
+    "why": "The chain rule needs the slope of tanh at that step too: 1 - h ** 2, which makes the product even smaller."
+   }
+  },
+  {
+   "id": "dl-11-2-q10",
+   "display": "11.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "An RNN forecast on power.csv",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday, one row per hour in time order (a made-up town). The input is w H, then the RNN's weights: Wx (H numbers, 1 input feature), Wh (H lines of H), b (H numbers), wy (H numbers) and by.\nScale demand_mw with the mean and std of the whole column (s = (demand - mean) / std). Build next-hour windows of w scaled hours. Run the RNN on all windows at once (h starts at zeros), forecast y = h @ wy + by and undo the scaling (y * std + mean). Print first forecast <v> MW (2 decimals), rnn mae <m>, last hour mae <m> (both in MW, on the same targets, 2 decimals) and better <rnn or last hour>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+   },
+   "tests": [
+    {
+     "in": "3 2\n0.8 0.3\n0.5 0\n0.2 0.4\n0 0\n1.2 0.4\n0.05\n",
+     "out": "first forecast 38.09 MW\nrnn mae 5.25\nlast hour mae 3.54\nbetter last hour",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+     }
+    },
+    {
+     "in": "5 2\n0.5 -0.7\n0.2 -0.5\n-0.8 -0.9\n-0.2 0.2\n0.3 -0.8\n-0.05\n",
+     "out": "first forecast 44.65 MW\nrnn mae 6.28\nlast hour mae 3.57\nbetter last hour",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,48.1,25.6,0\n2025-06-02 01:00,44.3,25.0,0\n2025-06-02 02:00,40.3,23.6,0\n2025-06-02 03:00,39.4,23.8,0\n2025-06-02 04:00,38.2,24.7,0\n2025-06-02 05:00,39.1,24.6,0\n2025-06-02 06:00,48.7,26.6,0\n2025-06-02 07:00,52.0,27.0,0\n2025-06-02 08:00,58.0,29.3,0\n2025-06-02 09:00,63.5,32.0,0\n2025-06-02 10:00,61.1,30.7,0\n2025-06-02 11:00,61.2,33.7,0\n2025-06-02 12:00,62.7,34.8,0\n2025-06-02 13:00,62.2,36.0,0\n2025-06-02 14:00,59.9,35.5,0\n2025-06-02 15:00,65.0,37.2,0\n2025-06-02 16:00,65.1,36.0,0\n2025-06-02 17:00,66.6,36.7,0\n2025-06-02 18:00,69.5,35.4,0\n2025-06-02 19:00,72.0,33.1,0\n2025-06-02 20:00,72.7,32.4,0\n2025-06-02 21:00,68.7,30.5,0\n2025-06-02 22:00,58.4,28.9,0\n2025-06-02 23:00,56.6,28.0,0\n2025-06-03 00:00,46.1,24.0,0\n2025-06-03 01:00,39.1,22.7,0\n2025-06-03 02:00,33.4,20.2,0\n2025-06-03 03:00,36.3,21.8,0\n2025-06-03 04:00,34.0,22.1,0\n2025-06-03 05:00,35.9,22.5,0\n2025-06-03 06:00,40.7,24.2,0\n2025-06-03 07:00,47.7,24.3,0\n2025-06-03 08:00,53.4,27.2,0\n2025-06-03 09:00,60.5,29.5,0\n2025-06-03 10:00,58.7,29.0,0\n2025-06-03 11:00,55.5,30.6,0\n2025-06-03 12:00,57.8,32.3,0\n2025-06-03 13:00,56.4,33.1,0\n2025-06-03 14:00,55.1,33.5,0\n2025-06-03 15:00,60.1,34.9,0\n2025-06-03 16:00,59.9,34.5,0\n2025-06-03 17:00,63.5,34.3,0\n2025-06-03 18:00,65.6,33.4,0\n2025-06-03 19:00,67.2,31.2,0\n2025-06-03 20:00,66.4,29.5,0\n2025-06-03 21:00,64.1,27.2,0\n2025-06-03 22:00,53.8,25.6,0\n2025-06-03 23:00,51.8,25.3,0\n2025-06-04 00:00,48.8,25.4,0\n2025-06-04 01:00,40.1,24.8,0\n2025-06-04 02:00,36.0,22.5,0\n2025-06-04 03:00,37.6,23.3,0\n2025-06-04 04:00,36.7,24.5,0\n2025-06-04 05:00,36.3,24.3,0\n2025-06-04 06:00,44.1,26.7,0\n2025-06-04 07:00,50.4,26.7,0\n2025-06-04 08:00,58.7,29.4,0\n2025-06-04 09:00,63.1,31.6,0\n2025-06-04 10:00,60.2,30.4,0\n2025-06-04 11:00,61.8,33.6,0\n2025-06-04 12:00,59.6,34.6,0\n2025-06-04 13:00,60.2,35.7,0\n2025-06-04 14:00,57.7,35.2,0\n2025-06-04 15:00,60.2,37.4,0\n2025-06-04 16:00,62.1,36.0,0\n2025-06-04 17:00,68.1,36.4,0\n2025-06-04 18:00,68.8,34.8,0\n2025-06-04 19:00,69.4,32.5,0\n2025-06-04 20:00,70.6,32.5,0\n2025-06-04 21:00,64.9,29.5,0\n2025-06-04 22:00,58.7,28.3,0\n2025-06-04 23:00,55.0,28.2,0\n2025-06-05 00:00,49.1,25.4,0\n2025-06-05 01:00,42.1,24.3,0\n2025-06-05 02:00,38.9,22.0,0\n2025-06-05 03:00,38.8,23.5,0\n2025-06-05 04:00,36.0,24.3,0\n2025-06-05 05:00,37.2,23.8,0\n2025-06-05 06:00,44.4,25.7,0\n2025-06-05 07:00,50.3,26.5,0\n2025-06-05 08:00,57.0,28.9,0\n2025-06-05 09:00,64.1,30.5,0\n2025-06-05 10:00,60.7,30.1,0\n2025-06-05 11:00,60.5,32.2,0\n2025-06-05 12:00,62.2,33.8,0\n2025-06-05 13:00,59.7,35.3,0\n2025-06-05 14:00,58.0,34.7,0\n2025-06-05 15:00,64.6,36.6,0\n2025-06-05 16:00,64.1,35.9,0\n2025-06-05 17:00,65.5,36.0,0\n2025-06-05 18:00,69.2,34.9,0\n2025-06-05 19:00,69.9,32.8,0\n2025-06-05 20:00,72.2,32.0,0\n2025-06-05 21:00,66.0,29.5,0\n2025-06-05 22:00,58.4,27.7,0\n2025-06-05 23:00,56.4,27.5,0\n"
+     }
+    },
+    {
+     "in": "4 3\n0.3 0.9 0.5\n-0.4 -0.5 0.7\n-0.7 0.7 0.7\n0.8 0.6 0.9\n0.1 -0.15 0.1\n0.7 0.6 -0.3\n0.25\n",
+     "out": "first forecast 49.77 MW\nrnn mae 6.09\nlast hour mae 3.74\nbetter last hour",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,46.3,26.3,0\n2025-06-02 01:00,39.6,25.5,0\n2025-06-02 02:00,34.4,23.5,0\n2025-06-02 03:00,35.4,24.1,0\n2025-06-02 04:00,32.5,24.7,0\n2025-06-02 05:00,33.0,24.5,0\n2025-06-02 06:00,41.5,27.0,0\n2025-06-02 07:00,45.2,27.3,0\n2025-06-02 08:00,54.8,29.6,0\n2025-06-02 09:00,60.0,31.7,0\n2025-06-02 10:00,57.9,31.7,0\n2025-06-02 11:00,58.7,33.9,0\n2025-06-02 12:00,57.6,34.6,0\n2025-06-02 13:00,59.2,36.2,0\n2025-06-02 14:00,55.8,35.7,0\n2025-06-02 15:00,61.0,37.5,0\n2025-06-02 16:00,61.0,36.5,0\n2025-06-02 17:00,63.8,36.0,0\n2025-06-02 18:00,65.7,35.9,0\n2025-06-02 19:00,67.7,33.5,0\n2025-06-02 20:00,69.9,32.6,0\n2025-06-02 21:00,66.0,30.5,0\n2025-06-02 22:00,55.8,28.6,0\n2025-06-02 23:00,51.3,27.6,0\n2025-06-03 00:00,45.8,24.4,0\n2025-06-03 01:00,39.5,23.3,0\n2025-06-03 02:00,34.7,20.6,0\n2025-06-03 03:00,34.1,21.7,0\n2025-06-03 04:00,31.4,22.2,0\n2025-06-03 05:00,30.5,22.4,0\n2025-06-03 06:00,41.5,24.3,0\n2025-06-03 07:00,47.5,25.1,0\n2025-06-03 08:00,53.6,27.1,0\n2025-06-03 09:00,59.5,30.0,0\n2025-06-03 10:00,56.5,28.9,0\n2025-06-03 11:00,57.9,31.4,0\n2025-06-03 12:00,58.5,32.7,0\n2025-06-03 13:00,58.4,33.8,0\n2025-06-03 14:00,55.4,33.8,0\n2025-06-03 15:00,59.5,35.8,0\n2025-06-03 16:00,59.0,34.3,0\n2025-06-03 17:00,63.3,34.4,0\n2025-06-03 18:00,65.6,33.6,0\n2025-06-03 19:00,63.8,30.9,0\n2025-06-03 20:00,67.6,29.9,0\n2025-06-03 21:00,59.6,27.8,0\n2025-06-03 22:00,54.3,26.8,0\n2025-06-03 23:00,49.9,25.6,0\n"
+     }
+    },
+    {
+     "in": "2 3\n-0.1 0.4 -0.9\n0.1 -0.2 -0.3\n-0.9 -0.3 0.9\n0.5 0.8 0.4\n0.3 -0.45 0.4\n-0.1 -0.4 -0.6\n-0.45\n",
+     "out": "first forecast 44.90 MW\nrnn mae 7.93\nlast hour mae 3.69\nbetter last hour",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,47.3,24.4,0\n2025-06-02 01:00,41.6,23.8,0\n2025-06-02 02:00,35.8,21.9,0\n2025-06-02 03:00,33.9,22.2,0\n2025-06-02 04:00,35.1,23.1,0\n2025-06-02 05:00,33.9,23.7,0\n2025-06-02 06:00,43.1,25.6,0\n2025-06-02 07:00,47.8,25.7,0\n2025-06-02 08:00,56.7,28.3,0\n2025-06-02 09:00,61.7,30.7,0\n2025-06-02 10:00,57.0,30.3,0\n2025-06-02 11:00,59.6,32.5,0\n2025-06-02 12:00,58.3,33.0,0\n2025-06-02 13:00,61.1,34.1,0\n2025-06-02 14:00,56.8,34.8,0\n2025-06-02 15:00,61.6,36.5,0\n2025-06-02 16:00,63.1,35.3,0\n2025-06-02 17:00,66.0,35.6,0\n2025-06-02 18:00,66.6,33.7,0\n2025-06-02 19:00,67.5,32.3,0\n2025-06-02 20:00,71.2,31.4,0\n2025-06-02 21:00,64.6,28.8,0\n2025-06-02 22:00,56.0,27.2,0\n2025-06-02 23:00,52.1,26.4,0\n2025-06-03 00:00,52.3,26.3,0\n2025-06-03 01:00,44.7,24.4,0\n2025-06-03 02:00,40.0,23.2,0\n2025-06-03 03:00,41.7,23.9,0\n2025-06-03 04:00,39.8,24.5,0\n2025-06-03 05:00,40.5,24.6,0\n2025-06-03 06:00,48.0,27.0,0\n2025-06-03 07:00,51.8,26.4,0\n2025-06-03 08:00,59.9,29.0,0\n2025-06-03 09:00,64.4,31.0,0\n2025-06-03 10:00,61.1,30.9,0\n2025-06-03 11:00,61.3,33.6,0\n2025-06-03 12:00,60.8,33.9,0\n2025-06-03 13:00,62.7,35.6,0\n2025-06-03 14:00,62.8,35.9,0\n2025-06-03 15:00,67.3,37.6,0\n2025-06-03 16:00,65.7,36.4,0\n2025-06-03 17:00,68.3,36.3,0\n2025-06-03 18:00,72.5,35.7,0\n2025-06-03 19:00,72.0,33.6,0\n2025-06-03 20:00,72.7,32.4,0\n2025-06-03 21:00,69.6,30.2,0\n2025-06-03 22:00,60.1,28.5,0\n2025-06-03 23:00,54.3,28.3,0\n2025-06-04 00:00,48.3,23.7,0\n2025-06-04 01:00,41.0,22.9,0\n2025-06-04 02:00,36.9,21.2,0\n2025-06-04 03:00,39.4,22.1,0\n2025-06-04 04:00,37.9,23.0,0\n2025-06-04 05:00,36.2,22.6,0\n2025-06-04 06:00,46.1,25.2,0\n2025-06-04 07:00,49.8,24.8,0\n2025-06-04 08:00,58.8,27.8,0\n2025-06-04 09:00,65.0,29.5,0\n2025-06-04 10:00,58.6,29.0,0\n2025-06-04 11:00,60.5,31.4,0\n2025-06-04 12:00,61.2,32.7,0\n2025-06-04 13:00,62.6,33.9,0\n2025-06-04 14:00,60.2,33.6,0\n2025-06-04 15:00,64.5,35.8,0\n2025-06-04 16:00,63.7,34.5,0\n2025-06-04 17:00,66.3,34.2,0\n2025-06-04 18:00,68.6,33.4,0\n2025-06-04 19:00,71.2,31.6,0\n2025-06-04 20:00,70.9,30.2,0\n2025-06-04 21:00,64.9,28.6,0\n2025-06-04 22:00,57.8,26.6,0\n2025-06-04 23:00,55.7,26.2,0\n2025-06-05 00:00,47.0,24.1,0\n2025-06-05 01:00,41.2,22.9,0\n2025-06-05 02:00,37.3,21.8,0\n2025-06-05 03:00,35.3,21.9,0\n2025-06-05 04:00,33.8,22.6,0\n2025-06-05 05:00,34.1,22.6,0\n2025-06-05 06:00,41.4,24.6,0\n2025-06-05 07:00,48.3,24.8,0\n2025-06-05 08:00,57.3,27.3,0\n2025-06-05 09:00,62.3,29.7,0\n2025-06-05 10:00,58.4,29.8,0\n2025-06-05 11:00,58.5,31.8,0\n2025-06-05 12:00,57.0,32.6,0\n2025-06-05 13:00,56.9,33.8,0\n2025-06-05 14:00,57.1,34.3,0\n2025-06-05 15:00,62.9,35.5,0\n2025-06-05 16:00,64.3,35.2,0\n2025-06-05 17:00,64.4,35.1,0\n2025-06-05 18:00,62.9,33.4,0\n2025-06-05 19:00,68.0,31.3,0\n2025-06-05 20:00,69.0,30.6,0\n2025-06-05 21:00,64.0,27.9,0\n2025-06-05 22:00,54.9,26.3,0\n2025-06-05 23:00,52.7,26.7,0\n"
+     }
+    },
+    {
+     "in": "3 3\n0.5 0.3 0.4\n-0.9 -0.1 0.4\n0.3 0.6 0.4\n0.9 0.1 0.9\n0.45 0.1 -0.3\n-0.9 0.1 -0.5\n0.35\n",
+     "out": "first forecast 70.60 MW\nrnn mae 16.04\nlast hour mae 3.66\nbetter last hour",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,45.1,24.8,0\n2025-06-02 01:00,40.1,23.1,0\n2025-06-02 02:00,34.1,21.5,0\n2025-06-02 03:00,34.9,22.1,0\n2025-06-02 04:00,33.0,23.1,0\n2025-06-02 05:00,36.9,23.7,0\n2025-06-02 06:00,43.7,25.7,0\n2025-06-02 07:00,48.3,25.6,0\n2025-06-02 08:00,55.0,27.5,0\n2025-06-02 09:00,62.3,29.7,0\n2025-06-02 10:00,58.5,29.7,0\n2025-06-02 11:00,59.5,32.4,0\n2025-06-02 12:00,58.1,32.9,0\n2025-06-02 13:00,61.9,34.7,0\n2025-06-02 14:00,55.9,34.2,0\n2025-06-02 15:00,62.2,36.3,0\n2025-06-02 16:00,62.1,35.0,0\n2025-06-02 17:00,61.7,34.6,0\n2025-06-02 18:00,65.5,33.6,0\n2025-06-02 19:00,65.4,31.6,0\n2025-06-02 20:00,69.9,31.2,0\n2025-06-02 21:00,64.7,28.8,0\n2025-06-02 22:00,53.8,26.7,0\n2025-06-02 23:00,51.8,26.2,0\n2025-06-03 00:00,44.2,22.4,0\n2025-06-03 01:00,38.4,21.3,0\n2025-06-03 02:00,34.2,20.0,0\n2025-06-03 03:00,32.7,20.5,0\n2025-06-03 04:00,32.3,21.0,0\n2025-06-03 05:00,32.3,20.8,0\n2025-06-03 06:00,40.7,23.3,0\n2025-06-03 07:00,47.0,23.9,0\n2025-06-03 08:00,53.9,25.9,0\n2025-06-03 09:00,61.4,28.3,0\n2025-06-03 10:00,56.1,27.6,0\n2025-06-03 11:00,57.5,30.1,0\n2025-06-03 12:00,56.2,30.9,0\n2025-06-03 13:00,58.7,32.6,0\n2025-06-03 14:00,55.0,32.7,0\n2025-06-03 15:00,62.1,33.6,0\n2025-06-03 16:00,61.4,32.9,0\n2025-06-03 17:00,62.9,32.8,0\n2025-06-03 18:00,65.7,31.3,0\n2025-06-03 19:00,65.9,30.1,0\n2025-06-03 20:00,68.2,28.7,0\n2025-06-03 21:00,62.7,26.1,0\n2025-06-03 22:00,52.9,24.9,0\n2025-06-03 23:00,51.1,24.7,0\n2025-06-04 00:00,50.1,25.4,0\n2025-06-04 01:00,44.1,24.4,0\n2025-06-04 02:00,39.5,22.8,0\n2025-06-04 03:00,41.6,23.4,0\n2025-06-04 04:00,39.2,23.9,0\n2025-06-04 05:00,39.4,24.5,0\n2025-06-04 06:00,45.6,26.0,0\n2025-06-04 07:00,54.4,26.0,0\n2025-06-04 08:00,59.3,28.9,0\n2025-06-04 09:00,65.5,31.6,0\n2025-06-04 10:00,62.2,31.1,0\n2025-06-04 11:00,62.7,32.7,0\n2025-06-04 12:00,62.8,33.6,0\n2025-06-04 13:00,64.3,35.7,0\n2025-06-04 14:00,64.5,35.7,0\n2025-06-04 15:00,66.8,36.9,0\n2025-06-04 16:00,65.9,36.4,0\n2025-06-04 17:00,70.3,35.5,0\n2025-06-04 18:00,68.4,34.6,0\n2025-06-04 19:00,72.2,32.7,0\n2025-06-04 20:00,72.8,32.1,0\n2025-06-04 21:00,70.6,29.5,0\n2025-06-04 22:00,60.1,28.3,0\n2025-06-04 23:00,55.6,27.0,0\n2025-06-05 00:00,47.9,24.1,0\n2025-06-05 01:00,41.7,23.5,0\n2025-06-05 02:00,37.7,21.1,0\n2025-06-05 03:00,37.4,21.7,0\n2025-06-05 04:00,36.4,22.4,0\n2025-06-05 05:00,36.8,23.1,0\n2025-06-05 06:00,42.7,25.2,0\n2025-06-05 07:00,53.9,25.6,0\n2025-06-05 08:00,56.1,27.7,0\n2025-06-05 09:00,65.8,29.5,0\n2025-06-05 10:00,60.5,29.1,0\n2025-06-05 11:00,60.2,31.8,0\n2025-06-05 12:00,60.3,32.4,0\n2025-06-05 13:00,60.5,33.8,0\n2025-06-05 14:00,60.4,34.5,0\n2025-06-05 15:00,62.7,35.5,0\n2025-06-05 16:00,65.3,35.1,0\n2025-06-05 17:00,65.4,34.4,0\n2025-06-05 18:00,65.7,33.4,0\n2025-06-05 19:00,71.4,31.4,0\n2025-06-05 20:00,72.2,30.7,0\n2025-06-05 21:00,64.5,28.1,0\n2025-06-05 22:00,59.7,26.6,0\n2025-06-05 23:00,53.0,26.5,0\n"
+     }
+    },
+    {
+     "in": "3 3\n-0.1 -0.9 -0.3\n-0.6 0.9 0.4\n-0.9 -0.2 0.9\n0.5 0.3 0.2\n-0.45 -0.35 0.45\n-0.7 -0.2 -0.1\n0.1\n",
+     "out": "first forecast 56.68 MW\nrnn mae 8.14\nlast hour mae 3.92\nbetter last hour",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,49.1,24.3,0\n2025-06-02 01:00,41.8,22.9,0\n2025-06-02 02:00,39.7,21.6,0\n2025-06-02 03:00,37.9,22.3,0\n2025-06-02 04:00,37.6,23.1,0\n2025-06-02 05:00,36.1,23.5,0\n2025-06-02 06:00,43.8,24.8,0\n2025-06-02 07:00,51.0,24.8,0\n2025-06-02 08:00,59.4,27.1,0\n2025-06-02 09:00,66.3,29.6,0\n2025-06-02 10:00,61.4,29.2,0\n2025-06-02 11:00,63.1,32.1,0\n2025-06-02 12:00,62.9,32.2,0\n2025-06-02 13:00,61.9,33.8,0\n2025-06-02 14:00,60.6,33.6,0\n2025-06-02 15:00,64.6,36.1,0\n2025-06-02 16:00,65.3,34.3,0\n2025-06-02 17:00,66.0,34.9,0\n2025-06-02 18:00,69.0,33.6,0\n2025-06-02 19:00,70.0,31.2,0\n2025-06-02 20:00,70.3,30.1,0\n2025-06-02 21:00,66.8,27.8,0\n2025-06-02 22:00,59.7,26.4,0\n2025-06-02 23:00,54.9,26.3,0\n2025-06-03 00:00,43.8,25.1,0\n2025-06-03 01:00,40.5,24.1,0\n2025-06-03 02:00,36.1,22.4,0\n2025-06-03 03:00,33.9,23.3,0\n2025-06-03 04:00,35.2,23.9,0\n2025-06-03 05:00,33.2,23.8,0\n2025-06-03 06:00,42.0,26.3,0\n2025-06-03 07:00,46.5,26.0,0\n2025-06-03 08:00,55.2,28.5,0\n2025-06-03 09:00,60.4,30.3,0\n2025-06-03 10:00,58.7,29.9,0\n2025-06-03 11:00,59.7,32.9,0\n2025-06-03 12:00,56.4,33.5,0\n2025-06-03 13:00,60.5,35.2,0\n2025-06-03 14:00,53.0,35.0,0\n2025-06-03 15:00,63.9,36.0,0\n2025-06-03 16:00,60.4,35.8,0\n2025-06-03 17:00,62.8,35.6,0\n2025-06-03 18:00,64.3,34.2,0\n2025-06-03 19:00,65.9,32.6,0\n2025-06-03 20:00,68.7,31.5,0\n2025-06-03 21:00,63.0,29.5,0\n2025-06-03 22:00,53.6,28.1,0\n2025-06-03 23:00,49.1,27.5,0\n2025-06-04 00:00,48.4,24.7,0\n2025-06-04 01:00,41.5,23.6,0\n2025-06-04 02:00,38.2,21.8,0\n2025-06-04 03:00,37.5,22.6,0\n2025-06-04 04:00,36.4,23.2,0\n2025-06-04 05:00,34.8,23.1,0\n2025-06-04 06:00,43.7,25.2,0\n2025-06-04 07:00,50.6,25.7,0\n2025-06-04 08:00,54.9,28.1,0\n2025-06-04 09:00,62.3,30.3,0\n2025-06-04 10:00,58.8,29.0,0\n2025-06-04 11:00,61.3,32.0,0\n2025-06-04 12:00,57.7,33.1,0\n2025-06-04 13:00,59.3,33.6,0\n2025-06-04 14:00,56.2,34.2,0\n2025-06-04 15:00,62.9,35.3,0\n2025-06-04 16:00,62.5,34.5,0\n2025-06-04 17:00,66.5,34.4,0\n2025-06-04 18:00,65.4,33.6,0\n2025-06-04 19:00,68.9,32.0,0\n2025-06-04 20:00,72.8,30.4,0\n2025-06-04 21:00,65.2,28.5,0\n2025-06-04 22:00,55.2,27.1,0\n2025-06-04 23:00,53.7,26.0,0\n2025-06-05 00:00,47.9,25.9,0\n2025-06-05 01:00,41.8,24.5,0\n2025-06-05 02:00,37.0,22.9,0\n2025-06-05 03:00,40.0,23.8,0\n2025-06-05 04:00,36.9,24.2,0\n2025-06-05 05:00,37.6,24.5,0\n2025-06-05 06:00,44.0,26.8,0\n2025-06-05 07:00,51.1,26.6,0\n2025-06-05 08:00,60.6,29.3,0\n2025-06-05 09:00,64.3,31.7,0\n2025-06-05 10:00,61.5,31.6,0\n2025-06-05 11:00,62.9,33.6,0\n2025-06-05 12:00,63.6,34.8,0\n2025-06-05 13:00,62.8,36.0,0\n2025-06-05 14:00,60.4,35.8,0\n2025-06-05 15:00,66.7,37.8,0\n2025-06-05 16:00,64.6,36.9,0\n2025-06-05 17:00,68.5,36.4,0\n2025-06-05 18:00,68.9,35.7,0\n2025-06-05 19:00,71.6,32.8,0\n2025-06-05 20:00,72.3,32.0,0\n2025-06-05 21:00,64.6,30.5,0\n2025-06-05 22:00,57.4,28.0,0\n2025-06-05 23:00,56.3,27.5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "first forecast 38.09 MW; rnn mae 5.25; last hour mae 3.54; better last hour."
+    },
+    {
+     "test": 1,
+     "why": "first forecast 44.65 MW; rnn mae 6.28; last hour mae 3.57; better last hour."
+    },
+    {
+     "test": 2,
+     "why": "first forecast 49.77 MW; rnn mae 6.09; last hour mae 3.74; better last hour."
+    }
+   ],
+   "hints": {
+    "idea": "The network works on scaled numbers; the error must be in MW, so undo the scaling before comparing.",
+    "approach": "X (windows, w) of scaled values; step t uses X[:, t:t + 1]; the targets are demand[w:] in MW.",
+    "outline": "scale; X; h = zeros((len(X), H)); for t in range(w): step; pred = (h @ wy + by) * std + mean; two MAEs; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, H, the weights and power.csv.",
+     "Scale demand with its mean and std.",
+     "Windows of w scaled hours; targets demand[w:] in MW.",
+     "Run the RNN over the w steps for all windows; forecast and unscale.",
+     "Print the first forecast, the two MAEs and the better one."
+    ],
+    "why": "These weights are not trained, so the RNN usually loses to the last hour: a network is only as good as its training (11.4). The pipeline, scale, window, run, unscale, compare, is the same one a trained model uses. Time O(n w H H)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw, H = map(int, input().split())\nWx = np.array([float(v) for v in input().split()])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nwy = np.array([float(v) for v in input().split()])\nby = float(input())\ndf = pd.read_csv(\"power.csv\")\ndemand = df[\"demand_mw\"].to_numpy(dtype=float)\nmean, std = demand.mean(), demand.std()\ns = (demand - mean) / std\nX = np.array([s[t - w:t] for t in range(w, len(s))])\ny = demand[w:]\nh = np.zeros((len(X), H))\nfor t in range(w):\n    h = np.tanh(X[:, t:t + 1] * Wx + h @ Wh + b)\npred = (h @ wy + by) * std + mean\nrnn = np.abs(pred - y).mean()\nlast = np.abs(demand[w - 1:-1] - y).mean()\nprint(f\"first forecast {pred[0]:.2f} MW\")\nprint(f\"rnn mae {rnn:.2f}\")\nprint(f\"last hour mae {last:.2f}\")\nprint(\"better\", \"rnn\" if rnn < last else \"last hour\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw, H = map(int, input().split())\nWx = np.array([float(v) for v in input().split()])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nwy = np.array([float(v) for v in input().split()])\nby = float(input())\ndf = pd.read_csv(\"power.csv\")\ndemand = df[\"demand_mw\"].to_numpy(dtype=float)\n# scale, windows, run the RNN on all windows at once, output, undo the scaling, MAE\nprint(f\"first forecast {demand.mean():.2f} MW\")\nprint(f\"rnn mae {0:.2f}\")\nprint(f\"last hour mae {0:.2f}\")\nprint(\"better rnn\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the scaled forecast with demand in MW.",
+    "why": "Undo the scaling first: pred = y * std + mean."
+   }
+  },
+  {
+   "id": "dl-11-2-q11",
+   "display": "Assignment 11.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Train the RNN's output layer",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday, one row per hour in time order (a made-up town). The input is w H epochs lr.\nMake the RNN's weights with rng = np.random.default_rng(0): Wx = rng.normal(0, 0.5, H), then Wh = rng.normal(0, 0.3, (H, H)); b = zeros. Build next-hour windows of w hours; the last 24 windows are the test. Scale with the mean and std of the training hours (the first cut + w rows, cut = number of training windows). Run the RNN on all scaled windows. Train only wy and by (start at zeros) by gradient descent on the MSE of the scaled training targets for epochs steps with learning rate lr. Print epoch 1 train mse <m> (before the first update) and epoch <epochs> train mse <m> (after the last; 4 decimals), rnn test mae <m> and last hour test mae <m> (MW, 2 decimals), better <rnn or last hour>.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,45.4,22.5,0\n2025-06-02 01:00,39.7,21.8,0\n2025-06-02 02:00,35.3,20.3,0\n2025-06-02 03:00,36.2,20.2,0\n2025-06-02 04:00,33.9,21.6,0\n2025-06-02 05:00,35.0,21.6,0\n2025-06-02 06:00,39.8,23.6,0\n2025-06-02 07:00,48.5,23.4,0\n2025-06-02 08:00,55.2,26.2,0\n2025-06-02 09:00,61.1,28.1,0\n2025-06-02 10:00,56.5,28.4,0\n2025-06-02 11:00,59.6,30.4,0\n2025-06-02 12:00,58.0,31.1,0\n2025-06-02 13:00,56.7,32.7,0\n2025-06-02 14:00,54.8,33.0,0\n2025-06-02 15:00,60.4,34.3,0\n2025-06-02 16:00,62.0,33.1,0\n2025-06-02 17:00,62.7,33.5,0\n2025-06-02 18:00,63.9,32.2,0\n2025-06-02 19:00,67.4,30.6,0\n2025-06-02 20:00,67.9,28.6,0\n2025-06-02 21:00,63.2,27.2,0\n2025-06-02 22:00,54.8,25.6,0\n2025-06-02 23:00,53.0,24.8,0\n2025-06-03 00:00,46.5,23.6,0\n2025-06-03 01:00,36.8,21.8,0\n2025-06-03 02:00,32.8,20.4,0\n2025-06-03 03:00,33.7,20.8,0\n2025-06-03 04:00,33.7,22.2,0\n2025-06-03 05:00,32.4,21.7,0\n2025-06-03 06:00,38.9,23.4,0\n2025-06-03 07:00,48.8,24.6,0\n2025-06-03 08:00,52.9,26.2,0\n2025-06-03 09:00,60.7,28.8,0\n2025-06-03 10:00,56.6,28.5,0\n2025-06-03 11:00,56.0,30.7,0\n2025-06-03 12:00,56.2,31.9,0\n2025-06-03 13:00,56.6,33.4,0\n2025-06-03 14:00,56.6,33.3,0\n2025-06-03 15:00,61.7,34.2,0\n2025-06-03 16:00,61.3,34.0,0\n2025-06-03 17:00,61.6,33.4,0\n2025-06-03 18:00,61.2,32.3,0\n2025-06-03 19:00,67.6,30.9,0\n2025-06-03 20:00,68.9,29.0,0\n2025-06-03 21:00,62.1,26.9,0\n2025-06-03 22:00,55.9,25.9,0\n2025-06-03 23:00,50.0,24.9,0\n2025-06-04 00:00,43.9,24.6,0\n2025-06-04 01:00,39.8,22.9,0\n2025-06-04 02:00,32.7,21.6,0\n2025-06-04 03:00,33.2,22.2,0\n2025-06-04 04:00,34.0,22.9,0\n2025-06-04 05:00,31.2,23.0,0\n2025-06-04 06:00,40.5,24.7,0\n2025-06-04 07:00,48.8,25.3,0\n2025-06-04 08:00,53.5,27.9,0\n2025-06-04 09:00,58.6,30.1,0\n2025-06-04 10:00,56.3,29.6,0\n2025-06-04 11:00,57.7,31.3,0\n2025-06-04 12:00,56.3,32.9,0\n2025-06-04 13:00,59.5,33.9,0\n2025-06-04 14:00,56.3,33.7,0\n2025-06-04 15:00,58.9,35.2,0\n2025-06-04 16:00,57.7,35.0,0\n2025-06-04 17:00,60.3,34.1,0\n2025-06-04 18:00,63.5,33.3,0\n2025-06-04 19:00,64.3,31.8,0\n2025-06-04 20:00,65.4,30.2,0\n2025-06-04 21:00,62.9,28.3,0\n2025-06-04 22:00,51.4,26.2,0\n2025-06-04 23:00,50.0,25.8,0\n2025-06-05 00:00,49.1,26.0,0\n2025-06-05 01:00,46.0,25.5,0\n2025-06-05 02:00,39.7,22.9,0\n2025-06-05 03:00,36.2,23.8,0\n2025-06-05 04:00,39.5,25.0,0\n2025-06-05 05:00,38.5,24.7,0\n2025-06-05 06:00,45.4,26.5,0\n2025-06-05 07:00,51.0,27.0,0\n2025-06-05 08:00,58.6,29.1,0\n2025-06-05 09:00,64.8,31.7,0\n2025-06-05 10:00,60.3,31.3,0\n2025-06-05 11:00,63.3,33.7,0\n2025-06-05 12:00,61.9,34.8,0\n2025-06-05 13:00,63.0,35.7,0\n2025-06-05 14:00,59.2,35.8,0\n2025-06-05 15:00,65.2,37.4,0\n2025-06-05 16:00,66.1,36.7,0\n2025-06-05 17:00,70.6,36.9,0\n2025-06-05 18:00,70.7,35.9,0\n2025-06-05 19:00,72.7,33.7,0\n2025-06-05 20:00,75.4,32.1,0\n2025-06-05 21:00,70.0,30.2,0\n2025-06-05 22:00,58.4,28.6,0\n2025-06-05 23:00,56.7,27.9,0\n2025-06-06 00:00,49.2,26.8,0\n2025-06-06 01:00,42.1,24.8,0\n2025-06-06 02:00,37.8,22.9,0\n2025-06-06 03:00,37.7,23.8,0\n2025-06-06 04:00,37.1,24.5,0\n2025-06-06 05:00,37.8,25.4,0\n2025-06-06 06:00,42.2,26.7,0\n2025-06-06 07:00,50.5,26.9,0\n2025-06-06 08:00,58.6,29.7,0\n2025-06-06 09:00,61.8,31.8,0\n2025-06-06 10:00,61.1,31.5,0\n2025-06-06 11:00,61.8,33.9,0\n2025-06-06 12:00,61.5,34.9,0\n2025-06-06 13:00,61.3,36.2,0\n2025-06-06 14:00,60.3,35.7,0\n2025-06-06 15:00,65.0,37.9,0\n2025-06-06 16:00,67.3,37.1,0\n2025-06-06 17:00,66.5,36.6,0\n2025-06-06 18:00,67.3,35.7,0\n2025-06-06 19:00,70.8,33.7,0\n2025-06-06 20:00,71.0,32.2,0\n2025-06-06 21:00,67.3,30.1,0\n2025-06-06 22:00,57.9,28.4,0\n2025-06-06 23:00,56.1,28.5,0\n"
+   },
+   "tests": [
+    {
+     "in": "6 8 300 0.1\n",
+     "out": "epoch 1 train mse 0.9263\nepoch 300 train mse 0.1139\nrnn test mae 2.52\nlast hour test mae 3.10\nbetter rnn",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,45.4,22.5,0\n2025-06-02 01:00,39.7,21.8,0\n2025-06-02 02:00,35.3,20.3,0\n2025-06-02 03:00,36.2,20.2,0\n2025-06-02 04:00,33.9,21.6,0\n2025-06-02 05:00,35.0,21.6,0\n2025-06-02 06:00,39.8,23.6,0\n2025-06-02 07:00,48.5,23.4,0\n2025-06-02 08:00,55.2,26.2,0\n2025-06-02 09:00,61.1,28.1,0\n2025-06-02 10:00,56.5,28.4,0\n2025-06-02 11:00,59.6,30.4,0\n2025-06-02 12:00,58.0,31.1,0\n2025-06-02 13:00,56.7,32.7,0\n2025-06-02 14:00,54.8,33.0,0\n2025-06-02 15:00,60.4,34.3,0\n2025-06-02 16:00,62.0,33.1,0\n2025-06-02 17:00,62.7,33.5,0\n2025-06-02 18:00,63.9,32.2,0\n2025-06-02 19:00,67.4,30.6,0\n2025-06-02 20:00,67.9,28.6,0\n2025-06-02 21:00,63.2,27.2,0\n2025-06-02 22:00,54.8,25.6,0\n2025-06-02 23:00,53.0,24.8,0\n2025-06-03 00:00,46.5,23.6,0\n2025-06-03 01:00,36.8,21.8,0\n2025-06-03 02:00,32.8,20.4,0\n2025-06-03 03:00,33.7,20.8,0\n2025-06-03 04:00,33.7,22.2,0\n2025-06-03 05:00,32.4,21.7,0\n2025-06-03 06:00,38.9,23.4,0\n2025-06-03 07:00,48.8,24.6,0\n2025-06-03 08:00,52.9,26.2,0\n2025-06-03 09:00,60.7,28.8,0\n2025-06-03 10:00,56.6,28.5,0\n2025-06-03 11:00,56.0,30.7,0\n2025-06-03 12:00,56.2,31.9,0\n2025-06-03 13:00,56.6,33.4,0\n2025-06-03 14:00,56.6,33.3,0\n2025-06-03 15:00,61.7,34.2,0\n2025-06-03 16:00,61.3,34.0,0\n2025-06-03 17:00,61.6,33.4,0\n2025-06-03 18:00,61.2,32.3,0\n2025-06-03 19:00,67.6,30.9,0\n2025-06-03 20:00,68.9,29.0,0\n2025-06-03 21:00,62.1,26.9,0\n2025-06-03 22:00,55.9,25.9,0\n2025-06-03 23:00,50.0,24.9,0\n2025-06-04 00:00,43.9,24.6,0\n2025-06-04 01:00,39.8,22.9,0\n2025-06-04 02:00,32.7,21.6,0\n2025-06-04 03:00,33.2,22.2,0\n2025-06-04 04:00,34.0,22.9,0\n2025-06-04 05:00,31.2,23.0,0\n2025-06-04 06:00,40.5,24.7,0\n2025-06-04 07:00,48.8,25.3,0\n2025-06-04 08:00,53.5,27.9,0\n2025-06-04 09:00,58.6,30.1,0\n2025-06-04 10:00,56.3,29.6,0\n2025-06-04 11:00,57.7,31.3,0\n2025-06-04 12:00,56.3,32.9,0\n2025-06-04 13:00,59.5,33.9,0\n2025-06-04 14:00,56.3,33.7,0\n2025-06-04 15:00,58.9,35.2,0\n2025-06-04 16:00,57.7,35.0,0\n2025-06-04 17:00,60.3,34.1,0\n2025-06-04 18:00,63.5,33.3,0\n2025-06-04 19:00,64.3,31.8,0\n2025-06-04 20:00,65.4,30.2,0\n2025-06-04 21:00,62.9,28.3,0\n2025-06-04 22:00,51.4,26.2,0\n2025-06-04 23:00,50.0,25.8,0\n2025-06-05 00:00,49.1,26.0,0\n2025-06-05 01:00,46.0,25.5,0\n2025-06-05 02:00,39.7,22.9,0\n2025-06-05 03:00,36.2,23.8,0\n2025-06-05 04:00,39.5,25.0,0\n2025-06-05 05:00,38.5,24.7,0\n2025-06-05 06:00,45.4,26.5,0\n2025-06-05 07:00,51.0,27.0,0\n2025-06-05 08:00,58.6,29.1,0\n2025-06-05 09:00,64.8,31.7,0\n2025-06-05 10:00,60.3,31.3,0\n2025-06-05 11:00,63.3,33.7,0\n2025-06-05 12:00,61.9,34.8,0\n2025-06-05 13:00,63.0,35.7,0\n2025-06-05 14:00,59.2,35.8,0\n2025-06-05 15:00,65.2,37.4,0\n2025-06-05 16:00,66.1,36.7,0\n2025-06-05 17:00,70.6,36.9,0\n2025-06-05 18:00,70.7,35.9,0\n2025-06-05 19:00,72.7,33.7,0\n2025-06-05 20:00,75.4,32.1,0\n2025-06-05 21:00,70.0,30.2,0\n2025-06-05 22:00,58.4,28.6,0\n2025-06-05 23:00,56.7,27.9,0\n2025-06-06 00:00,49.2,26.8,0\n2025-06-06 01:00,42.1,24.8,0\n2025-06-06 02:00,37.8,22.9,0\n2025-06-06 03:00,37.7,23.8,0\n2025-06-06 04:00,37.1,24.5,0\n2025-06-06 05:00,37.8,25.4,0\n2025-06-06 06:00,42.2,26.7,0\n2025-06-06 07:00,50.5,26.9,0\n2025-06-06 08:00,58.6,29.7,0\n2025-06-06 09:00,61.8,31.8,0\n2025-06-06 10:00,61.1,31.5,0\n2025-06-06 11:00,61.8,33.9,0\n2025-06-06 12:00,61.5,34.9,0\n2025-06-06 13:00,61.3,36.2,0\n2025-06-06 14:00,60.3,35.7,0\n2025-06-06 15:00,65.0,37.9,0\n2025-06-06 16:00,67.3,37.1,0\n2025-06-06 17:00,66.5,36.6,0\n2025-06-06 18:00,67.3,35.7,0\n2025-06-06 19:00,70.8,33.7,0\n2025-06-06 20:00,71.0,32.2,0\n2025-06-06 21:00,67.3,30.1,0\n2025-06-06 22:00,57.9,28.4,0\n2025-06-06 23:00,56.1,28.5,0\n"
+     }
+    },
+    {
+     "in": "4 8 400 0.05\n",
+     "out": "epoch 1 train mse 0.9431\nepoch 400 train mse 0.1068\nrnn test mae 2.63\nlast hour test mae 3.64\nbetter rnn",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,46.8,22.6,0\n2025-06-02 01:00,40.3,22.2,0\n2025-06-02 02:00,37.6,19.6,0\n2025-06-02 03:00,35.5,20.9,0\n2025-06-02 04:00,34.7,21.4,0\n2025-06-02 05:00,37.7,21.5,0\n2025-06-02 06:00,44.3,23.6,0\n2025-06-02 07:00,48.7,23.4,0\n2025-06-02 08:00,52.5,26.5,0\n2025-06-02 09:00,62.0,28.3,0\n2025-06-02 10:00,59.5,27.9,0\n2025-06-02 11:00,60.1,30.0,0\n2025-06-02 12:00,62.1,31.6,0\n2025-06-02 13:00,60.5,33.0,0\n2025-06-02 14:00,58.2,32.6,0\n2025-06-02 15:00,61.1,33.9,0\n2025-06-02 16:00,60.9,33.2,0\n2025-06-02 17:00,64.2,33.7,0\n2025-06-02 18:00,67.4,32.6,0\n2025-06-02 19:00,68.0,30.3,0\n2025-06-02 20:00,66.4,28.7,0\n2025-06-02 21:00,62.3,26.7,0\n2025-06-02 22:00,55.2,25.4,0\n2025-06-02 23:00,54.2,24.7,0\n2025-06-03 00:00,46.9,25.7,0\n2025-06-03 01:00,43.9,24.1,0\n2025-06-03 02:00,37.1,22.9,0\n2025-06-03 03:00,35.9,23.3,0\n2025-06-03 04:00,35.9,23.7,0\n2025-06-03 05:00,36.3,23.8,0\n2025-06-03 06:00,44.1,26.2,0\n2025-06-03 07:00,48.1,26.6,0\n2025-06-03 08:00,56.2,28.6,0\n2025-06-03 09:00,64.4,30.9,0\n2025-06-03 10:00,57.6,30.4,0\n2025-06-03 11:00,63.3,33.1,0\n2025-06-03 12:00,59.6,34.2,0\n2025-06-03 13:00,61.6,35.5,0\n2025-06-03 14:00,58.4,35.6,0\n2025-06-03 15:00,64.8,36.5,0\n2025-06-03 16:00,65.2,35.5,0\n2025-06-03 17:00,67.5,36.1,0\n2025-06-03 18:00,67.8,35.0,0\n2025-06-03 19:00,71.5,33.0,0\n2025-06-03 20:00,71.6,32.0,0\n2025-06-03 21:00,66.3,29.4,0\n2025-06-03 22:00,57.8,27.8,0\n2025-06-03 23:00,53.7,27.3,0\n2025-06-04 00:00,47.3,25.0,0\n2025-06-04 01:00,43.3,24.5,0\n2025-06-04 02:00,36.3,22.4,0\n2025-06-04 03:00,36.6,23.5,0\n2025-06-04 04:00,36.6,23.9,0\n2025-06-04 05:00,34.5,24.5,0\n2025-06-04 06:00,44.1,26.0,0\n2025-06-04 07:00,51.5,26.0,0\n2025-06-04 08:00,55.8,28.5,0\n2025-06-04 09:00,62.0,30.9,0\n2025-06-04 10:00,57.5,31.1,0\n2025-06-04 11:00,62.3,33.1,0\n2025-06-04 12:00,58.8,33.7,0\n2025-06-04 13:00,59.9,35.7,0\n2025-06-04 14:00,57.5,34.8,0\n2025-06-04 15:00,63.7,36.6,0\n2025-06-04 16:00,62.1,35.8,0\n2025-06-04 17:00,66.3,36.0,0\n2025-06-04 18:00,69.8,35.2,0\n2025-06-04 19:00,67.6,32.8,0\n2025-06-04 20:00,69.1,31.5,0\n2025-06-04 21:00,63.8,29.4,0\n2025-06-04 22:00,57.6,28.4,0\n2025-06-04 23:00,53.1,27.5,0\n2025-06-05 00:00,46.8,25.4,0\n2025-06-05 01:00,42.6,24.4,0\n2025-06-05 02:00,40.7,23.2,0\n2025-06-05 03:00,38.6,23.4,0\n2025-06-05 04:00,36.9,23.9,0\n2025-06-05 05:00,38.7,24.1,0\n2025-06-05 06:00,47.8,25.9,0\n2025-06-05 07:00,52.6,26.7,0\n2025-06-05 08:00,57.1,29.2,0\n2025-06-05 09:00,64.1,31.2,0\n2025-06-05 10:00,62.4,30.9,0\n2025-06-05 11:00,64.5,33.3,0\n2025-06-05 12:00,62.0,33.9,0\n2025-06-05 13:00,64.0,35.8,0\n2025-06-05 14:00,60.5,35.3,0\n2025-06-05 15:00,65.4,37.1,0\n2025-06-05 16:00,66.2,36.1,0\n2025-06-05 17:00,68.0,35.9,0\n2025-06-05 18:00,67.7,34.8,0\n2025-06-05 19:00,73.3,32.7,0\n2025-06-05 20:00,72.1,31.5,0\n2025-06-05 21:00,68.3,29.7,0\n2025-06-05 22:00,59.2,28.2,0\n2025-06-05 23:00,54.6,27.4,0\n"
+     }
+    },
+    {
+     "in": "3 4 100 0.05\n",
+     "out": "epoch 1 train mse 0.9872\nepoch 100 train mse 0.4233\nrnn test mae 5.98\nlast hour test mae 3.55\nbetter last hour",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,46.5,25.3,0\n2025-06-02 01:00,42.3,24.3,0\n2025-06-02 02:00,38.3,22.0,0\n2025-06-02 03:00,35.9,22.7,0\n2025-06-02 04:00,36.9,23.7,0\n2025-06-02 05:00,34.0,23.8,0\n2025-06-02 06:00,43.9,25.5,0\n2025-06-02 07:00,49.1,25.5,0\n2025-06-02 08:00,57.1,28.7,0\n2025-06-02 09:00,62.6,30.6,0\n2025-06-02 10:00,58.7,29.8,0\n2025-06-02 11:00,59.5,32.8,0\n2025-06-02 12:00,59.4,33.3,0\n2025-06-02 13:00,62.9,35.2,0\n2025-06-02 14:00,57.7,34.6,0\n2025-06-02 15:00,62.9,36.4,0\n2025-06-02 16:00,67.7,35.8,0\n2025-06-02 17:00,65.4,35.1,0\n2025-06-02 18:00,68.5,34.1,0\n2025-06-02 19:00,70.3,32.6,0\n2025-06-02 20:00,70.6,30.8,0\n2025-06-02 21:00,67.7,29.0,0\n2025-06-02 22:00,57.2,27.1,0\n2025-06-02 23:00,56.0,26.7,0\n2025-06-03 00:00,47.5,22.2,0\n2025-06-03 01:00,40.7,21.2,0\n2025-06-03 02:00,40.2,19.0,0\n2025-06-03 03:00,35.3,19.7,0\n2025-06-03 04:00,37.0,21.2,0\n2025-06-03 05:00,35.4,20.7,0\n2025-06-03 06:00,44.2,22.5,0\n2025-06-03 07:00,49.8,23.0,0\n2025-06-03 08:00,59.2,26.0,0\n2025-06-03 09:00,61.9,27.3,0\n2025-06-03 10:00,59.1,27.1,0\n2025-06-03 11:00,59.4,29.4,0\n2025-06-03 12:00,58.5,30.8,0\n2025-06-03 13:00,61.1,32.3,0\n2025-06-03 14:00,56.1,32.1,0\n2025-06-03 15:00,64.7,34.0,0\n2025-06-03 16:00,62.5,32.4,0\n2025-06-03 17:00,64.5,33.0,0\n2025-06-03 18:00,70.7,31.7,0\n2025-06-03 19:00,67.4,29.1,0\n2025-06-03 20:00,71.2,28.5,0\n2025-06-03 21:00,65.1,26.6,0\n2025-06-03 22:00,56.1,24.9,0\n2025-06-03 23:00,52.6,24.4,0\n2025-06-04 00:00,48.1,26.8,0\n2025-06-04 01:00,38.5,26.5,0\n2025-06-04 02:00,36.3,24.1,0\n2025-06-04 03:00,34.5,24.6,0\n2025-06-04 04:00,35.9,25.4,0\n2025-06-04 05:00,37.1,26.1,0\n2025-06-04 06:00,44.6,27.8,0\n2025-06-04 07:00,49.0,28.1,0\n2025-06-04 08:00,56.7,30.0,0\n2025-06-04 09:00,60.0,32.6,0\n2025-06-04 10:00,58.5,32.5,0\n2025-06-04 11:00,58.1,34.2,0\n2025-06-04 12:00,58.4,35.0,0\n2025-06-04 13:00,59.3,36.6,0\n2025-06-04 14:00,56.7,36.7,0\n2025-06-04 15:00,64.9,38.6,0\n2025-06-04 16:00,63.1,37.0,0\n2025-06-04 17:00,63.2,37.5,0\n2025-06-04 18:00,66.0,36.6,0\n2025-06-04 19:00,68.1,34.8,0\n2025-06-04 20:00,72.9,33.6,0\n2025-06-04 21:00,63.7,31.5,0\n2025-06-04 22:00,58.2,29.6,0\n2025-06-04 23:00,55.3,29.0,0\n2025-06-05 00:00,46.6,22.1,0\n2025-06-05 01:00,41.8,21.8,0\n2025-06-05 02:00,37.1,19.6,0\n2025-06-05 03:00,35.7,20.0,0\n2025-06-05 04:00,36.8,21.0,0\n2025-06-05 05:00,37.0,21.7,0\n2025-06-05 06:00,44.1,23.2,0\n2025-06-05 07:00,47.5,23.2,0\n2025-06-05 08:00,53.3,26.2,0\n2025-06-05 09:00,63.9,27.7,0\n2025-06-05 10:00,57.8,27.5,0\n2025-06-05 11:00,60.1,30.2,0\n2025-06-05 12:00,57.7,31.1,0\n2025-06-05 13:00,61.7,32.3,0\n2025-06-05 14:00,58.0,32.1,0\n2025-06-05 15:00,61.4,33.3,0\n2025-06-05 16:00,63.8,32.9,0\n2025-06-05 17:00,64.8,32.3,0\n2025-06-05 18:00,66.2,32.2,0\n2025-06-05 19:00,70.6,29.4,0\n2025-06-05 20:00,70.0,28.2,0\n2025-06-05 21:00,63.8,26.9,0\n2025-06-05 22:00,55.6,24.9,0\n2025-06-05 23:00,53.0,24.4,0\n2025-06-06 00:00,49.4,25.6,0\n2025-06-06 01:00,44.3,25.3,0\n2025-06-06 02:00,40.2,22.8,0\n2025-06-06 03:00,41.6,23.5,0\n2025-06-06 04:00,39.7,24.6,0\n2025-06-06 05:00,40.2,24.9,0\n2025-06-06 06:00,48.4,26.7,0\n2025-06-06 07:00,53.0,26.8,0\n2025-06-06 08:00,61.5,28.9,0\n2025-06-06 09:00,66.4,31.7,0\n2025-06-06 10:00,62.1,31.5,0\n2025-06-06 11:00,65.5,33.1,0\n2025-06-06 12:00,63.8,34.1,0\n2025-06-06 13:00,62.4,35.3,0\n2025-06-06 14:00,62.0,36.2,0\n2025-06-06 15:00,64.8,36.9,0\n2025-06-06 16:00,69.1,36.7,0\n2025-06-06 17:00,68.9,36.7,0\n2025-06-06 18:00,71.9,35.0,0\n2025-06-06 19:00,72.6,32.9,0\n2025-06-06 20:00,73.6,32.3,0\n2025-06-06 21:00,67.4,29.9,0\n2025-06-06 22:00,62.3,28.8,0\n2025-06-06 23:00,55.6,27.6,0\n2025-06-07 00:00,50.6,25.5,0\n2025-06-07 01:00,45.5,25.1,0\n2025-06-07 02:00,40.6,23.0,0\n2025-06-07 03:00,39.6,24.2,0\n2025-06-07 04:00,37.5,25.0,0\n2025-06-07 05:00,39.1,25.3,0\n2025-06-07 06:00,48.3,27.0,0\n2025-06-07 07:00,54.0,27.1,0\n2025-06-07 08:00,58.2,28.9,0\n2025-06-07 09:00,65.7,31.4,0\n2025-06-07 10:00,62.0,31.4,0\n2025-06-07 11:00,63.2,32.9,0\n2025-06-07 12:00,62.8,34.3,0\n2025-06-07 13:00,63.6,35.2,0\n2025-06-07 14:00,60.9,35.5,0\n2025-06-07 15:00,64.0,37.3,0\n2025-06-07 16:00,65.2,36.3,0\n2025-06-07 17:00,68.4,36.0,0\n2025-06-07 18:00,67.7,35.5,0\n2025-06-07 19:00,74.0,32.7,0\n2025-06-07 20:00,73.5,31.8,0\n2025-06-07 21:00,67.5,29.6,0\n2025-06-07 22:00,59.7,28.0,0\n2025-06-07 23:00,58.4,27.7,0\n"
+     }
+    },
+    {
+     "in": "8 4 400 0.05\n",
+     "out": "epoch 1 train mse 0.9433\nepoch 400 train mse 0.1320\nrnn test mae 3.35\nlast hour test mae 3.42\nbetter rnn",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,47.9,22.8,0\n2025-06-02 01:00,38.5,21.7,0\n2025-06-02 02:00,33.3,19.2,0\n2025-06-02 03:00,34.8,20.6,0\n2025-06-02 04:00,33.6,20.7,0\n2025-06-02 05:00,35.9,21.8,0\n2025-06-02 06:00,42.8,22.9,0\n2025-06-02 07:00,49.6,23.6,0\n2025-06-02 08:00,58.5,26.3,0\n2025-06-02 09:00,61.2,28.3,0\n2025-06-02 10:00,57.4,27.8,0\n2025-06-02 11:00,60.3,29.6,0\n2025-06-02 12:00,58.1,30.6,0\n2025-06-02 13:00,60.9,32.3,0\n2025-06-02 14:00,59.9,32.7,0\n2025-06-02 15:00,62.2,33.8,0\n2025-06-02 16:00,60.9,33.1,0\n2025-06-02 17:00,65.6,33.2,0\n2025-06-02 18:00,66.1,32.1,0\n2025-06-02 19:00,68.1,29.6,0\n2025-06-02 20:00,68.6,28.9,0\n2025-06-02 21:00,63.4,26.4,0\n2025-06-02 22:00,55.1,25.3,0\n2025-06-02 23:00,51.9,24.3,0\n2025-06-03 00:00,48.1,26.4,0\n2025-06-03 01:00,42.8,25.7,0\n2025-06-03 02:00,36.7,24.2,0\n2025-06-03 03:00,37.5,24.8,0\n2025-06-03 04:00,35.3,25.9,0\n2025-06-03 05:00,36.9,26.1,0\n2025-06-03 06:00,43.0,27.8,0\n2025-06-03 07:00,50.0,27.6,0\n2025-06-03 08:00,56.7,30.0,0\n2025-06-03 09:00,61.6,32.2,0\n2025-06-03 10:00,58.6,31.8,0\n2025-06-03 11:00,58.9,33.8,0\n2025-06-03 12:00,59.4,35.7,0\n2025-06-03 13:00,61.1,36.3,0\n2025-06-03 14:00,58.4,37.1,0\n2025-06-03 15:00,64.0,38.0,0\n2025-06-03 16:00,63.2,37.3,0\n2025-06-03 17:00,65.9,36.9,0\n2025-06-03 18:00,66.5,36.7,0\n2025-06-03 19:00,70.0,33.8,0\n2025-06-03 20:00,68.5,32.9,0\n2025-06-03 21:00,65.5,30.9,0\n2025-06-03 22:00,55.5,29.5,0\n2025-06-03 23:00,53.2,29.0,0\n2025-06-04 00:00,43.4,22.7,0\n2025-06-04 01:00,38.4,21.7,0\n2025-06-04 02:00,33.1,19.6,0\n2025-06-04 03:00,35.4,20.1,0\n2025-06-04 04:00,33.9,21.6,0\n2025-06-04 05:00,29.6,21.2,0\n2025-06-04 06:00,40.4,23.7,0\n2025-06-04 07:00,44.2,23.7,0\n2025-06-04 08:00,51.3,26.1,0\n2025-06-04 09:00,60.0,27.8,0\n2025-06-04 10:00,56.5,28.0,0\n2025-06-04 11:00,56.0,30.2,0\n2025-06-04 12:00,55.8,31.1,0\n2025-06-04 13:00,57.1,32.8,0\n2025-06-04 14:00,54.9,32.5,0\n2025-06-04 15:00,58.9,34.2,0\n2025-06-04 16:00,59.8,33.1,0\n2025-06-04 17:00,63.0,33.5,0\n2025-06-04 18:00,63.8,32.0,0\n2025-06-04 19:00,65.7,29.5,0\n2025-06-04 20:00,65.6,28.7,0\n2025-06-04 21:00,59.9,27.1,0\n2025-06-04 22:00,53.7,24.8,0\n2025-06-04 23:00,51.1,25.0,0\n2025-06-05 00:00,46.5,26.3,0\n2025-06-05 01:00,39.6,25.5,0\n2025-06-05 02:00,36.9,23.5,0\n2025-06-05 03:00,35.3,24.0,0\n2025-06-05 04:00,36.5,24.8,0\n2025-06-05 05:00,36.8,25.5,0\n2025-06-05 06:00,45.4,27.0,0\n2025-06-05 07:00,48.6,27.0,0\n2025-06-05 08:00,54.5,29.8,0\n2025-06-05 09:00,62.3,32.0,0\n2025-06-05 10:00,60.9,31.9,0\n2025-06-05 11:00,60.7,33.8,0\n2025-06-05 12:00,58.2,34.3,0\n2025-06-05 13:00,59.6,36.5,0\n2025-06-05 14:00,58.3,36.4,0\n2025-06-05 15:00,61.6,38.2,0\n2025-06-05 16:00,63.8,37.3,0\n2025-06-05 17:00,63.5,36.4,0\n2025-06-05 18:00,67.2,35.6,0\n2025-06-05 19:00,71.4,34.1,0\n2025-06-05 20:00,69.8,32.4,0\n2025-06-05 21:00,64.1,30.5,0\n2025-06-05 22:00,56.1,28.9,0\n2025-06-05 23:00,53.3,28.6,0\n2025-06-06 00:00,49.6,23.4,0\n2025-06-06 01:00,42.5,22.3,0\n2025-06-06 02:00,37.3,21.3,0\n2025-06-06 03:00,37.6,21.6,0\n2025-06-06 04:00,37.4,22.6,0\n2025-06-06 05:00,38.6,23.1,0\n2025-06-06 06:00,45.2,24.7,0\n2025-06-06 07:00,50.5,24.4,0\n2025-06-06 08:00,58.3,27.3,0\n2025-06-06 09:00,64.3,29.2,0\n2025-06-06 10:00,60.8,29.3,0\n2025-06-06 11:00,62.5,30.7,0\n2025-06-06 12:00,58.3,32.1,0\n2025-06-06 13:00,63.5,33.1,0\n2025-06-06 14:00,60.6,34.0,0\n2025-06-06 15:00,66.6,35.5,0\n2025-06-06 16:00,63.5,34.3,0\n2025-06-06 17:00,66.1,33.9,0\n2025-06-06 18:00,70.8,33.1,0\n2025-06-06 19:00,70.0,30.9,0\n2025-06-06 20:00,74.9,30.2,0\n2025-06-06 21:00,65.2,27.8,0\n2025-06-06 22:00,58.7,25.7,0\n2025-06-06 23:00,56.0,25.8,0\n2025-06-07 00:00,45.7,25.0,0\n2025-06-07 01:00,41.1,24.0,0\n2025-06-07 02:00,34.1,21.7,0\n2025-06-07 03:00,33.8,22.4,0\n2025-06-07 04:00,34.2,23.1,0\n2025-06-07 05:00,32.9,23.1,0\n2025-06-07 06:00,42.4,24.8,0\n2025-06-07 07:00,45.1,25.6,0\n2025-06-07 08:00,54.7,28.0,0\n2025-06-07 09:00,61.6,29.9,0\n2025-06-07 10:00,57.7,29.3,0\n2025-06-07 11:00,60.4,31.8,0\n2025-06-07 12:00,57.0,32.6,0\n2025-06-07 13:00,58.6,34.3,0\n2025-06-07 14:00,57.1,34.7,0\n2025-06-07 15:00,61.4,35.6,0\n2025-06-07 16:00,60.8,34.7,0\n2025-06-07 17:00,64.0,34.5,0\n2025-06-07 18:00,67.0,34.3,0\n2025-06-07 19:00,69.2,31.9,0\n2025-06-07 20:00,68.1,31.0,0\n2025-06-07 21:00,62.2,28.4,0\n2025-06-07 22:00,56.1,27.3,0\n2025-06-07 23:00,50.9,26.4,0\n2025-06-08 00:00,42.2,26.6,1\n2025-06-08 01:00,36.7,25.4,1\n2025-06-08 02:00,34.8,23.7,1\n2025-06-08 03:00,31.7,23.7,1\n2025-06-08 04:00,30.7,25.0,1\n2025-06-08 05:00,32.8,25.6,1\n2025-06-08 06:00,38.8,26.7,1\n2025-06-08 07:00,41.4,26.8,1\n2025-06-08 08:00,50.7,29.5,1\n2025-06-08 09:00,56.1,31.6,1\n2025-06-08 10:00,52.6,31.9,1\n2025-06-08 11:00,53.2,33.6,1\n2025-06-08 12:00,53.4,34.3,1\n2025-06-08 13:00,53.9,35.7,1\n2025-06-08 14:00,51.4,36.2,1\n2025-06-08 15:00,55.7,37.9,1\n2025-06-08 16:00,57.3,36.6,1\n2025-06-08 17:00,59.7,37.1,1\n2025-06-08 18:00,59.3,35.6,1\n2025-06-08 19:00,62.2,33.2,1\n2025-06-08 20:00,64.6,32.6,1\n2025-06-08 21:00,60.2,30.8,1\n2025-06-08 22:00,52.0,28.8,1\n2025-06-08 23:00,49.4,28.0,1\n"
+     }
+    },
+    {
+     "in": "5 16 100 0.05\n",
+     "out": "epoch 1 train mse 0.9723\nepoch 100 train mse 0.1684\nrnn test mae 3.89\nlast hour test mae 3.58\nbetter last hour",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,49.8,26.5,0\n2025-06-02 01:00,41.8,26.0,0\n2025-06-02 02:00,40.4,24.2,0\n2025-06-02 03:00,38.4,24.8,0\n2025-06-02 04:00,36.3,25.3,0\n2025-06-02 05:00,36.6,26.0,0\n2025-06-02 06:00,45.8,27.2,0\n2025-06-02 07:00,51.9,27.9,0\n2025-06-02 08:00,57.4,29.9,0\n2025-06-02 09:00,63.8,32.6,0\n2025-06-02 10:00,61.1,31.8,0\n2025-06-02 11:00,60.8,34.4,0\n2025-06-02 12:00,60.6,35.7,0\n2025-06-02 13:00,62.9,37.2,0\n2025-06-02 14:00,58.6,36.4,0\n2025-06-02 15:00,66.4,38.3,0\n2025-06-02 16:00,65.3,37.7,0\n2025-06-02 17:00,68.1,36.9,0\n2025-06-02 18:00,68.3,36.1,0\n2025-06-02 19:00,73.3,34.6,0\n2025-06-02 20:00,74.6,33.6,0\n2025-06-02 21:00,65.8,31.4,0\n2025-06-02 22:00,58.1,29.3,0\n2025-06-02 23:00,56.2,29.2,0\n2025-06-03 00:00,45.6,25.3,0\n2025-06-03 01:00,41.0,24.9,0\n2025-06-03 02:00,35.7,22.6,0\n2025-06-03 03:00,34.8,23.8,0\n2025-06-03 04:00,34.8,24.4,0\n2025-06-03 05:00,36.2,24.9,0\n2025-06-03 06:00,42.9,26.0,0\n2025-06-03 07:00,47.4,26.7,0\n2025-06-03 08:00,55.0,28.6,0\n2025-06-03 09:00,60.2,31.0,0\n2025-06-03 10:00,58.1,31.1,0\n2025-06-03 11:00,58.6,32.7,0\n2025-06-03 12:00,60.5,33.6,0\n2025-06-03 13:00,59.5,35.7,0\n2025-06-03 14:00,56.0,35.3,0\n2025-06-03 15:00,63.9,37.5,0\n2025-06-03 16:00,63.5,36.2,0\n2025-06-03 17:00,65.0,36.0,0\n2025-06-03 18:00,66.4,35.1,0\n2025-06-03 19:00,69.3,32.8,0\n2025-06-03 20:00,69.7,31.7,0\n2025-06-03 21:00,60.6,29.2,0\n2025-06-03 22:00,57.0,28.2,0\n2025-06-03 23:00,51.8,27.7,0\n2025-06-04 00:00,42.2,23.1,0\n2025-06-04 01:00,36.9,22.0,0\n2025-06-04 02:00,32.3,21.1,0\n2025-06-04 03:00,31.2,21.6,0\n2025-06-04 04:00,31.8,22.2,0\n2025-06-04 05:00,29.3,22.8,0\n2025-06-04 06:00,41.9,23.9,0\n2025-06-04 07:00,45.7,24.8,0\n2025-06-04 08:00,51.9,26.6,0\n2025-06-04 09:00,57.8,28.8,0\n2025-06-04 10:00,54.4,28.5,0\n2025-06-04 11:00,54.7,30.8,0\n2025-06-04 12:00,56.0,32.1,0\n2025-06-04 13:00,57.3,33.8,0\n2025-06-04 14:00,54.2,33.5,0\n2025-06-04 15:00,61.1,35.0,0\n2025-06-04 16:00,59.1,34.3,0\n2025-06-04 17:00,61.4,33.5,0\n2025-06-04 18:00,63.6,33.0,0\n2025-06-04 19:00,62.8,31.2,0\n2025-06-04 20:00,66.8,29.9,0\n2025-06-04 21:00,58.6,27.7,0\n2025-06-04 22:00,52.1,26.1,0\n2025-06-04 23:00,50.9,25.8,0\n2025-06-05 00:00,51.4,25.0,0\n2025-06-05 01:00,43.6,24.3,0\n2025-06-05 02:00,39.2,21.8,0\n2025-06-05 03:00,37.3,22.3,0\n2025-06-05 04:00,39.1,24.0,0\n2025-06-05 05:00,37.2,23.4,0\n2025-06-05 06:00,45.9,25.4,0\n2025-06-05 07:00,52.2,25.7,0\n2025-06-05 08:00,59.0,27.9,0\n2025-06-05 09:00,65.6,30.1,0\n2025-06-05 10:00,60.8,29.6,0\n2025-06-05 11:00,61.2,31.9,0\n2025-06-05 12:00,62.5,33.2,0\n2025-06-05 13:00,64.2,35.1,0\n2025-06-05 14:00,59.3,34.8,0\n2025-06-05 15:00,63.5,36.6,0\n2025-06-05 16:00,65.6,35.2,0\n2025-06-05 17:00,67.0,35.6,0\n2025-06-05 18:00,68.6,34.4,0\n2025-06-05 19:00,69.5,32.0,0\n2025-06-05 20:00,71.3,31.2,0\n2025-06-05 21:00,66.1,28.6,0\n2025-06-05 22:00,59.6,27.0,0\n2025-06-05 23:00,54.4,27.0,0\n2025-06-06 00:00,50.7,24.4,0\n2025-06-06 01:00,41.4,24.0,0\n2025-06-06 02:00,38.5,21.8,0\n2025-06-06 03:00,36.6,22.8,0\n2025-06-06 04:00,36.3,23.3,0\n2025-06-06 05:00,35.6,23.5,0\n2025-06-06 06:00,43.5,25.1,0\n2025-06-06 07:00,49.2,25.9,0\n2025-06-06 08:00,55.8,28.1,0\n2025-06-06 09:00,63.5,30.6,0\n2025-06-06 10:00,60.1,30.3,0\n2025-06-06 11:00,60.6,31.8,0\n2025-06-06 12:00,60.6,33.3,0\n2025-06-06 13:00,61.6,34.3,0\n2025-06-06 14:00,58.2,34.5,0\n2025-06-06 15:00,63.3,36.4,0\n2025-06-06 16:00,61.3,35.2,0\n2025-06-06 17:00,67.0,35.3,0\n2025-06-06 18:00,68.6,34.0,0\n2025-06-06 19:00,69.6,31.9,0\n2025-06-06 20:00,70.4,30.8,0\n2025-06-06 21:00,68.0,29.1,0\n2025-06-06 22:00,57.8,27.2,0\n2025-06-06 23:00,55.6,26.7,0\n"
+     }
+    },
+    {
+     "in": "10 8 100 0.1\n",
+     "out": "epoch 1 train mse 0.9641\nepoch 100 train mse 0.0963\nrnn test mae 2.98\nlast hour test mae 3.70\nbetter rnn",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,47.9,23.1,0\n2025-06-02 01:00,41.1,22.5,0\n2025-06-02 02:00,35.8,19.7,0\n2025-06-02 03:00,35.6,21.4,0\n2025-06-02 04:00,34.5,21.4,0\n2025-06-02 05:00,33.2,21.6,0\n2025-06-02 06:00,43.8,24.0,0\n2025-06-02 07:00,49.4,23.8,0\n2025-06-02 08:00,56.2,26.8,0\n2025-06-02 09:00,64.6,28.9,0\n2025-06-02 10:00,59.0,28.1,0\n2025-06-02 11:00,58.6,30.9,0\n2025-06-02 12:00,59.8,31.9,0\n2025-06-02 13:00,59.0,33.1,0\n2025-06-02 14:00,58.1,32.8,0\n2025-06-02 15:00,64.4,34.6,0\n2025-06-02 16:00,63.2,33.3,0\n2025-06-02 17:00,65.4,33.9,0\n2025-06-02 18:00,67.3,32.1,0\n2025-06-02 19:00,69.8,30.6,0\n2025-06-02 20:00,69.1,28.9,0\n2025-06-02 21:00,66.1,27.1,0\n2025-06-02 22:00,53.8,26.0,0\n2025-06-02 23:00,53.3,25.5,0\n2025-06-03 00:00,45.7,24.4,0\n2025-06-03 01:00,40.3,23.0,0\n2025-06-03 02:00,32.3,20.8,0\n2025-06-03 03:00,33.0,22.0,0\n2025-06-03 04:00,33.4,23.0,0\n2025-06-03 05:00,31.7,22.7,0\n2025-06-03 06:00,41.6,24.9,0\n2025-06-03 07:00,47.4,25.2,0\n2025-06-03 08:00,56.0,27.9,0\n2025-06-03 09:00,57.4,29.5,0\n2025-06-03 10:00,56.6,29.4,0\n2025-06-03 11:00,58.8,31.3,0\n2025-06-03 12:00,57.6,32.3,0\n2025-06-03 13:00,56.6,34.0,0\n2025-06-03 14:00,57.1,34.5,0\n2025-06-03 15:00,62.8,35.8,0\n2025-06-03 16:00,61.2,34.3,0\n2025-06-03 17:00,64.0,35.0,0\n2025-06-03 18:00,66.0,33.4,0\n2025-06-03 19:00,67.7,31.2,0\n2025-06-03 20:00,66.6,30.4,0\n2025-06-03 21:00,63.2,28.5,0\n2025-06-03 22:00,55.9,26.4,0\n2025-06-03 23:00,51.0,26.1,0\n2025-06-04 00:00,39.8,22.8,0\n2025-06-04 01:00,39.0,21.3,0\n2025-06-04 02:00,32.1,19.8,0\n2025-06-04 03:00,32.1,20.3,0\n2025-06-04 04:00,32.3,21.2,0\n2025-06-04 05:00,30.7,21.8,0\n2025-06-04 06:00,40.8,23.4,0\n2025-06-04 07:00,44.5,23.4,0\n2025-06-04 08:00,52.0,26.0,0\n2025-06-04 09:00,54.5,28.3,0\n2025-06-04 10:00,53.4,28.1,0\n2025-06-04 11:00,52.0,29.7,0\n2025-06-04 12:00,54.2,31.6,0\n2025-06-04 13:00,54.4,32.7,0\n2025-06-04 14:00,53.0,32.7,0\n2025-06-04 15:00,57.6,34.1,0\n2025-06-04 16:00,56.1,32.9,0\n2025-06-04 17:00,61.4,33.6,0\n2025-06-04 18:00,64.9,32.6,0\n2025-06-04 19:00,64.5,30.6,0\n2025-06-04 20:00,65.1,28.6,0\n2025-06-04 21:00,60.2,27.0,0\n2025-06-04 22:00,53.6,25.4,0\n2025-06-04 23:00,49.0,24.9,0\n2025-06-05 00:00,45.1,23.3,0\n2025-06-05 01:00,39.2,21.6,0\n2025-06-05 02:00,35.1,19.6,0\n2025-06-05 03:00,35.0,20.8,0\n2025-06-05 04:00,33.4,21.1,0\n2025-06-05 05:00,34.5,21.7,0\n2025-06-05 06:00,42.5,24.1,0\n2025-06-05 07:00,47.9,23.8,0\n2025-06-05 08:00,55.6,25.9,0\n2025-06-05 09:00,61.5,28.7,0\n2025-06-05 10:00,56.5,28.1,0\n2025-06-05 11:00,57.7,30.2,0\n2025-06-05 12:00,56.4,31.0,0\n2025-06-05 13:00,57.9,32.5,0\n2025-06-05 14:00,56.6,32.6,0\n2025-06-05 15:00,59.4,34.0,0\n2025-06-05 16:00,62.6,33.7,0\n2025-06-05 17:00,64.8,33.7,0\n2025-06-05 18:00,66.5,32.2,0\n2025-06-05 19:00,67.7,30.4,0\n2025-06-05 20:00,65.4,29.0,0\n2025-06-05 21:00,64.1,27.3,0\n2025-06-05 22:00,57.3,25.3,0\n2025-06-05 23:00,52.1,25.1,0\n2025-06-06 00:00,44.4,22.5,0\n2025-06-06 01:00,35.7,21.3,0\n2025-06-06 02:00,30.0,19.5,0\n2025-06-06 03:00,31.3,19.7,0\n2025-06-06 04:00,32.3,20.7,0\n2025-06-06 05:00,31.2,20.9,0\n2025-06-06 06:00,38.9,22.7,0\n2025-06-06 07:00,44.6,22.7,0\n2025-06-06 08:00,52.2,25.4,0\n2025-06-06 09:00,56.8,27.8,0\n2025-06-06 10:00,54.9,27.1,0\n2025-06-06 11:00,55.1,29.3,0\n2025-06-06 12:00,57.8,30.8,0\n2025-06-06 13:00,53.1,31.9,0\n2025-06-06 14:00,54.5,32.0,0\n2025-06-06 15:00,57.7,33.1,0\n2025-06-06 16:00,59.8,32.2,0\n2025-06-06 17:00,60.9,32.1,0\n2025-06-06 18:00,63.3,31.8,0\n2025-06-06 19:00,63.7,29.5,0\n2025-06-06 20:00,65.1,28.4,0\n2025-06-06 21:00,59.8,26.6,0\n2025-06-06 22:00,50.1,24.2,0\n2025-06-06 23:00,48.9,24.3,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "epoch 1 train mse 0.9263; epoch 300 train mse 0.1139; rnn test mae 2.52; last hour test mae 3.10; better rnn."
+    },
+    {
+     "test": 1,
+     "why": "epoch 1 train mse 0.9431; epoch 400 train mse 0.1068; rnn test mae 2.63; last hour test mae 3.64; better rnn."
+    },
+    {
+     "test": 2,
+     "why": "epoch 1 train mse 0.9872; epoch 100 train mse 0.4233; rnn test mae 5.98; last hour test mae 3.55; better last hour."
+    }
+   ],
+   "hints": {
+    "idea": "The RNN's own weights stay fixed; its last hidden states are features, and a linear output layer learns from them.",
+    "approach": "Gradient of the MSE: g = 2 * (p - y) / n; wy -= lr * H.T @ g; by -= lr * g.sum() (4.1).",
+    "outline": "rng and weights; windows and cut; scale with demand[:cut + w]; run the RNN; loop epochs; unscale the test forecasts; MAEs."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four numbers and power.csv; make Wx, Wh and b with the seeded rng in that order.",
+     "Windows X, targets y; cut = len(y) - 24.",
+     "Scale with the training hours' mean and std; run the RNN on all windows.",
+     "Gradient descent on wy and by with the training states; print the MSE at epoch 1 and at the end.",
+     "Unscale the test forecasts; print both test MAEs and the better one."
+    ],
+    "why": "Training only the output layer is a cheap way to use an RNN; full training (11.4) also changes Wx and Wh by backpropagation through time. Scaling with the training hours only keeps the test hours unseen. Comparing with the last hour keeps the result honest. Time O(n w H H + epochs n H)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw, H, epochs, lr = input().split()\nw, H, epochs, lr = int(w), int(H), int(epochs), float(lr)\ndf = pd.read_csv(\"power.csv\")\ndemand = df[\"demand_mw\"].to_numpy(dtype=float)\nrng = np.random.default_rng(0)\nWx = rng.normal(0, 0.5, H)\nWh = rng.normal(0, 0.3, (H, H))\nb = np.zeros(H)\nX = np.array([demand[t - w:t] for t in range(w, len(demand))])\ny = demand[w:]\ncut = len(y) - 24\nmean, std = demand[:cut + w].mean(), demand[:cut + w].std()\nXs, ys = (X - mean) / std, (y - mean) / std\nh = np.zeros((len(Xs), H))\nfor t in range(w):\n    h = np.tanh(Xs[:, t:t + 1] * Wx + h @ Wh + b)\nHtr, Hte = h[:cut], h[cut:]\nwy, by = np.zeros(H), 0.0\nfor epoch in range(1, epochs + 1):\n    p = Htr @ wy + by\n    if epoch == 1:\n        print(f\"epoch 1 train mse {((p - ys[:cut]) ** 2).mean():.4f}\")\n    g = 2 * (p - ys[:cut]) / cut\n    wy -= lr * Htr.T @ g\n    by -= lr * g.sum()\nprint(f\"epoch {epochs} train mse {((Htr @ wy + by - ys[:cut]) ** 2).mean():.4f}\")\npred = (Hte @ wy + by) * std + mean\nrnn = np.abs(pred - y[cut:]).mean()\nlast = np.abs(X[cut:, -1] - y[cut:]).mean()\nprint(f\"rnn test mae {rnn:.2f}\")\nprint(f\"last hour test mae {last:.2f}\")\nprint(\"better\", \"rnn\" if rnn < last else \"last hour\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nw, H, epochs, lr = input().split()\nw, H, epochs, lr = int(w), int(H), int(epochs), float(lr)\ndf = pd.read_csv(\"power.csv\")\ndemand = df[\"demand_mw\"].to_numpy(dtype=float)\nrng = np.random.default_rng(0)\nWx = rng.normal(0, 0.5, H)\nWh = rng.normal(0, 0.3, (H, H))\nb = np.zeros(H)\n# windows; the last 24 are the test; scale with the training hours; run the RNN;\n# train wy and by with gradient descent on the training states; MAE in MW\nprint(f\"epoch 1 train mse {0:.4f}\")\nprint(f\"epoch {epochs} train mse {0:.4f}\")\nprint(f\"rnn test mae {0:.2f}\")\nprint(f\"last hour test mae {0:.2f}\")\nprint(\"better last hour\")\n"
+   },
+   "mistake": {
+    "text": "Scaling with the mean and std of the whole file.",
+    "why": "The test hours must stay unseen: take the mean and std from the training hours only."
+   }
+  }
+ ]
+}

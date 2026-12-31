@@ -1,0 +1,97 @@
+{
+ "lesson": "dl-10-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Unfreeze from the end: the head first, then the last block, then more only if needed.",
+   "Body learning rate small (often 10 to 100 times below the head's).",
+   "Two stages: head with the body frozen, then the last layers too.",
+   "Watch validation loss (8.1, 8.4): fine-tuning on little data can overfit.",
+   "Pretrained weights: weights=\"DEFAULT\" in Colab; weights=None builds the same model with random weights."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ngroups = {\"block\": 1e-4, \"head\": 1e-3}\nweights = {\"block\": np.array([0.4, -0.2]), \"head\": np.array([0.1, 0.0])}\nsteps = {\"block\": np.array([0.3, 0.1]), \"head\": np.array([0.3, 0.1])}\nfor g in groups:\n    weights[g] -= groups[g] * steps[g]\n",
+    "note": "Each group of layers takes its own learning rate."
+   },
+   {
+    "code": "moved = np.linalg.norm(np.array([0.41, -0.2]) - np.array([0.4, -0.2]))\n",
+    "note": "How far fine-tuning moved a weight vector: the length of the difference."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# for p in model.layer4.parameters():\n#     p.requires_grad = True\n# opt = torch.optim.Adam([{\"params\": model.layer4.parameters(), \"lr\": 1e-4},\n#                         {\"params\": model.fc.parameters(), \"lr\": 1e-3}])\n",
+    "note": "Unfreeze the last stage and give it a smaller learning rate than the new head."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Unfreezing everything at once with the head's learning rate.",
+    "fix": "Unfreeze only the last layers and give them a learning rate 10 to 100 times smaller."
+   },
+   {
+    "mistake": "Unfreezing while the new head is still random.",
+    "fix": "Train the head with the body frozen first; then unfreeze."
+   },
+   {
+    "mistake": "Fine-tuning on very few photos and trusting the training accuracy.",
+    "fix": "Keep a validation set; with few photos a frozen body is often as good or better."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is fine-tuning?",
+   "options": [
+    "Training only a new head on a frozen body",
+    "Training some pretrained layers a little on our data, together with the head",
+    "Training a network from random weights",
+    "Removing layers to make the model smaller"
+   ],
+   "answer": 1,
+   "explain": "Fine-tuning lets some pretrained layers (usually the last ones) change a little, unlike pure feature extraction where the body stays frozen."
+  },
+  {
+   "q": "Why do we use a small learning rate for the pretrained layers?",
+   "options": [
+    "So training is faster",
+    "Because small rates always give lower loss",
+    "So their useful knowledge is adjusted, not wiped out",
+    "PyTorch needs it"
+   ],
+   "answer": 2,
+   "explain": "The pretrained weights already sit in a good place; big steps push them far away and the learned features are lost."
+  },
+  {
+   "q": "Which layers are usually unfrozen first?",
+   "options": [
+    "The last layers before the head",
+    "The first layers",
+    "Every second layer",
+    "The batch norm layers only"
+   ],
+   "answer": 0,
+   "explain": "Early layers hold general features like edges that suit any photo; the last layers are the most specific to the old task."
+  },
+  {
+   "q": "Head lr is 0.001 and the body lr is 100 times smaller. A body weight's gradient is 0.2. How much does it move in one step?",
+   "options": [
+    "0.0002",
+    "0.02",
+    "0.00002",
+    "0.000002"
+   ],
+   "answer": 3,
+   "explain": "Body lr = 0.001 / 100 = 0.00001; the step is 0.00001 x 0.2 = 0.000002."
+  },
+  {
+   "q": "Why train the new head first, before unfreezing?",
+   "options": [
+    "The head trains faster alone",
+    "A random head sends big, noisy gradients into the pretrained body",
+    "The body cannot be unfrozen later",
+    "It saves memory"
+   ],
+   "answer": 1,
+   "explain": "Until the head has learned, its errors are big, and their gradients would push the pretrained weights around. Two stages protect the body."
+  }
+ ]
+}

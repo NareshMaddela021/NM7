@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-11-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Step: h = tanh(x @ Wx + h @ Wh + b); h starts as zeros.",
+   "The same weights at every time step (unrolling).",
+   "Shapes: Wx (d, H), Wh (H, H), b (H,); batch h is (n, H).",
+   "Weights: d * H + H * H + H; PyTorch has two biases, + H more.",
+   "Forecast: y = last h @ wy + by."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nstate = np.zeros(2)\nprint(np.tanh(np.array([0.5, -0.5]) + state))\n",
+    "note": "tanh keeps every hidden number between -1 and 1; the state starts as zeros."
+   },
+   {
+    "code": "A = np.array([[0.2, 0.0], [0.1, 0.3]])\nprint(state @ A)   # the old state through a (2, 2) matrix\n",
+    "note": "The hidden-to-hidden matrix is square: H in, H out."
+   },
+   {
+    "code": "seq = np.array([[0.1], [0.4], [-0.2]])   # 3 steps, 1 feature\nfor row in seq:\n    print(row.shape)   # (1,) each step\n",
+    "note": "A sequence is a (steps, features) array; loop over its rows in time order."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# rnn = nn.RNN(input_size=1, hidden_size=32, batch_first=True)\n# out, h_n = rnn(x)   # x (batch, steps, 1); out (batch, steps, 32); h_n (1, batch, 32)\n",
+    "note": "nn.RNN runs the whole loop; out has h for every step, h_n only the last."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Setting h to zeros inside the loop over time.",
+    "fix": "Start h once per sequence; the loop only updates it."
+   },
+   {
+    "mistake": "New weights for every time step.",
+    "fix": "One Wx, Wh and b shared by all steps: that is what makes it recurrent."
+   },
+   {
+    "mistake": "Thinking a longer sequence needs more weights.",
+    "fix": "The count is d * H + H * H + H (+ H in PyTorch) for any length."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "One unit: wx = 1, wh = 0.5, b = 0, old h = 0.8, input x = 0. What is the new h?",
+   "options": [
+    "0.4",
+    "tanh(0.4), about 0.38",
+    "0.8",
+    "0"
+   ],
+   "answer": 1,
+   "explain": "h = tanh(1 x 0 + 0.5 x 0.8 + 0) = tanh(0.4) = 0.3799."
+  },
+  {
+   "q": "An RNN has 4 input features and 16 hidden units. What is the shape of Wh?",
+   "options": [
+    "(4, 16)",
+    "(16, 4)",
+    "(16, 16)",
+    "(4, 4)"
+   ],
+   "answer": 2,
+   "explain": "Wh takes the hidden state (16 numbers) to the new hidden state (16 numbers): (16, 16). Wx is (4, 16)."
+  },
+  {
+   "q": "How many weights does nn.RNN(1, 32) have in PyTorch?",
+   "options": [
+    "1,088",
+    "1,120",
+    "1,056",
+    "4,480"
+   ],
+   "answer": 1,
+   "explain": "1 x 32 + 32 x 32 + 32 = 1,088, plus a second bias of 32 in PyTorch: 1,120. (4,480 is the LSTM's count, 11.3.)"
+  },
+  {
+   "q": "The same RNN reads a 10-hour sequence and then a 100-hour sequence. How many weights does it use for the 100 hours?",
+   "options": [
+    "10 times more",
+    "The same number",
+    "100 times more",
+    "It depends on the data"
+   ],
+   "answer": 1,
+   "explain": "The weights are shared by every step: the loop is longer, the weights are the same."
+  },
+  {
+   "q": "What does Wh do?",
+   "options": [
+    "Takes the input to the hidden units",
+    "Carries the old hidden state into the new one: the memory",
+    "Makes the output",
+    "Scales the data"
+   ],
+   "answer": 1,
+   "explain": "Wh multiplies the previous h. With Wh = 0 the RNN forgets everything before the current step."
+  }
+ ]
+}

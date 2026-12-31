@@ -1,0 +1,604 @@
+{
+ "id": "dl-9-4",
+ "course": "dl",
+ "chapter": 9,
+ "n": 4,
+ "title": "Building a CNN",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student plans a CNN layer by layer (shapes and weight counts), writes a multi-channel conv layer and a whole forward pass in numpy, and reads the same model in PyTorch with nn.Conv2d and nn.MaxPool2d.",
+ "words": [
+  {
+   "te": "ప్రణాళిక",
+   "en": "architecture (plan)",
+   "meaning": "The list of layers in order, with each layer's size; written before any training."
+  },
+  {
+   "te": "ఛానెల్స్",
+   "en": "channels",
+   "meaning": "The stack of maps at one point: 1 for a grey picture, 3 for colour, and one per filter after a conv layer."
+  },
+  {
+   "te": "ముందుకు ప్రయాణం",
+   "en": "forward pass",
+   "meaning": "Sending a picture through every layer in order to get the scores at the end."
+  },
+  {
+   "te": "శరీరం మరియు తల",
+   "en": "body and head",
+   "meaning": "The body is the conv, ReLU and pool stages that make features; the head is the Linear layer that turns them into class scores."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The plan: shapes layer by layer",
+   "text": "CNN ను కట్టే ముందు ప్రణాళిక (plan): ప్రతి layer తర్వాత shape (channels, rows, cols) ఎంత, బరువులు ఎన్ని. ఇది 9.1 లోని వీడియో CNN. లైన్ వారీగా: plan లో ప్రతి వరుస ఒక layer. conv: channels = filters సంఖ్య, పరిమాణం (n - k + 2p) // s + 1 (9.2), బరువులు cout x (cin x k x k + 1). relu: shape మారదు. pool: పరిమాణం సగం (9.3). gmp (global max pooling, 9.3): ప్రతి map లో అతి పెద్ద సంఖ్య. linear: in x out + out. చివరికి (10,): 10 అంకెల scores, మొత్తం 5130 బరువులు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "plan = [(\"conv\", 16, 3, 1), (\"relu\",), (\"pool\", 2), (\"conv\", 32, 3, 1), (\"relu\",), (\"gmp\",), (\"linear\", 10)]",
+    "c, n, total = 1, 8, 0                      # 1 channel, 8 x 8 picture",
+    "for layer in plan:",
+    "    w = 0",
+    "    if layer[0] == \"conv\":",
+    "        cout, k, p = layer[1:]",
+    "        w, c, n = cout * (c * k * k + 1), cout, (n - k + 2 * p) + 1",
+    "    elif layer[0] == \"pool\":",
+    "        n = (n - layer[1]) // layer[1] + 1",
+    "    elif layer[0] == \"gmp\":",
+    "        n = 1",
+    "    elif layer[0] == \"linear\":",
+    "        w, c = c * layer[1] + layer[1], layer[1]",
+    "    total += w",
+    "    print(layer[0], (c, n, n) if layer[0] in (\"conv\", \"relu\", \"pool\") else (c,), \"weights\", w)",
+    "print(\"total\", total)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "conv (16, 8, 8) weights 160",
+    "relu (16, 8, 8) weights 0",
+    "pool (16, 4, 4) weights 0",
+    "conv (32, 4, 4) weights 4640",
+    "relu (32, 4, 4) weights 0",
+    "gmp (32,) weights 0",
+    "linear (10,) weights 330",
+    "total 5130"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "plan = [(\"conv\", 16, 3, 1), (\"relu\",), (\"pool\", 2), (\"conv\", 32, 3, 1), (\"relu\",), (\"gmp\",), (\"linear\", 10)]",
+        "c, n, total = 1, 8, 0                      # 1 channel, 8 x 8 picture",
+        "for layer in plan:",
+        "    w = 0",
+        "    if layer[0] == \"conv\":",
+        "        cout, k, p = layer[1:]",
+        "        w, c, n = cout * (c * k * k + 1), cout, (n - k + 2 * p) + 1",
+        "    elif layer[0] == \"pool\":",
+        "        n = (n - layer[1]) // layer[1] + 1",
+        "    elif layer[0] == \"gmp\":",
+        "        n = 1",
+        "    elif layer[0] == \"linear\":",
+        "        w, c = c * layer[1] + layer[1], layer[1]",
+        "    total += w",
+        "    print(layer[0], (c, n, n) if layer[0] in (\"conv\", \"relu\", \"pool\") else (c,), \"weights\", w)",
+        "print(\"total\", total)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "conv (16, 8, 8) weights 160",
+        "relu (16, 8, 8) weights 0",
+        "pool (16, 4, 4) weights 0",
+        "conv (32, 4, 4) weights 4640",
+        "relu (32, 4, 4) weights 0",
+        "gmp (32,) weights 0",
+        "linear (10,) weights 330",
+        "total 5130"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A conv layer with many channels and many filters",
+   "text": "ఒక conv layer లో చాలా filters ఉంటాయి, ప్రతి filter అన్ని input channels ను చూస్తుంది (9.2). లైన్ వారీగా: x shape (2, 4, 4): 2 channels. W shape (3, 2, 3, 3): 3 filters, ఒక్కొక్కటి 2 x 3 x 3; rng = np.random.default_rng(0) తో -1, 0, 1 విలువలు. b ప్రతి filter కు ఒక bias. np.pad(x, ((0, 0), (1, 1), (1, 1))) channels కు కాదు, rows, cols కు మాత్రమే padding. ప్రతి filter o, ప్రతి స్థానం (r, c) కు: (xp[:, r:r + 3, c:c + 3] * W[o]).sum() + b[o]. ఫలితం (3, 4, 4): ఒక్కో filter కు ఒక map.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def conv_layer(x, W, b, p):",
+    "    cout, cin, k, _ = W.shape",
+    "    xp = np.pad(x, ((0, 0), (p, p), (p, p)))     # pad rows and columns only",
+    "    n = xp.shape[1] - k + 1",
+    "    out = np.zeros((cout, n, n))",
+    "    for o in range(cout):",
+    "        for r in range(n):",
+    "            for c in range(n):",
+    "                out[o, r, c] = (xp[:, r:r + k, c:c + k] * W[o]).sum() + b[o]",
+    "    return out",
+    "",
+    "x = np.arange(32).reshape(2, 4, 4) % 5          # 2 channels of 4 x 4",
+    "rng = np.random.default_rng(0)",
+    "W = rng.integers(-1, 2, size=(3, 2, 3, 3))       # 3 filters, each 2 x 3 x 3",
+    "b = np.array([0, 1, -1])",
+    "out = conv_layer(x, W, b, 1)",
+    "print(\"in\", x.shape, \"weights\", W.shape, \"out\", out.shape)",
+    "print(\"filter 0, first row:\", out[0, 0])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "in (2, 4, 4) weights (3, 2, 3, 3) out (3, 4, 4)",
+    "filter 0, first row: [-3. -5. -4. -6.]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def conv_layer(x, W, b, p):",
+        "    cout, cin, k, _ = W.shape",
+        "    xp = np.pad(x, ((0, 0), (p, p), (p, p)))     # pad rows and columns only",
+        "    n = xp.shape[1] - k + 1",
+        "    out = np.zeros((cout, n, n))",
+        "    for o in range(cout):",
+        "        for r in range(n):",
+        "            for c in range(n):",
+        "                out[o, r, c] = (xp[:, r:r + k, c:c + k] * W[o]).sum() + b[o]",
+        "    return out",
+        "",
+        "x = np.arange(32).reshape(2, 4, 4) % 5          # 2 channels of 4 x 4",
+        "rng = np.random.default_rng(0)",
+        "W = rng.integers(-1, 2, size=(3, 2, 3, 3))       # 3 filters, each 2 x 3 x 3",
+        "b = np.array([0, 1, -1])",
+        "out = conv_layer(x, W, b, 1)",
+        "print(\"in\", x.shape, \"weights\", W.shape, \"out\", out.shape)",
+        "print(\"filter 0, first row:\", out[0, 0])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "in (2, 4, 4) weights (3, 2, 3, 3) out (3, 4, 4)",
+        "filter 0, first row: [-3. -5. -4. -6.]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The whole forward pass in numpy",
+   "text": "ఇప్పుడు మొత్తం ముందుకు ప్రయాణం (forward pass), digits.csv లోని 4 మీద, చిన్న CNN: 4 filters, pool, 8 filters, global average pooling (gap), Linear(8, 10). బరువులు rng తో యాదృచ్ఛికం (ఇంకా శిక్షణ లేదు). లైన్ వారీగా: conv() 9.2 పద్ధతి, ప్రతి filter కు. np.maximum(0, ...) ReLU. reshape(4, 4, 2, 4, 2).max(axis=(2, 4)) ప్రతి map కు 2 x 2 max pool. h2.mean(axis=(1, 2)) gap. g @ Wl + bl 10 scores, softmax (3.3) సంభావ్యతలు. శిక్షణ లేదు కాబట్టి సంభావ్యతలు దాదాపు సమానం; శిక్షణ (backprop, Chapter 4 మరియు 5) వీటిని మారుస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "four = np.array([",
+    "    [0, 0, 0, 0, 11, 10, 0, 0],",
+    "    [0, 0, 0, 12, 12, 16, 0, 0],",
+    "    [0, 0, 13, 0, 16, 14, 0, 0],",
+    "    [0, 15, 0, 0, 14, 12, 0, 0],",
+    "    [0, 15, 14, 14, 16, 16, 15, 0],",
+    "    [0, 0, 0, 0, 11, 16, 0, 0],",
+    "    [0, 0, 0, 0, 12, 10, 0, 0],",
+    "    [0, 0, 1, 4, 12, 15, 4, 0]])",
+    "def conv(x, W, p):",
+    "    xp = np.pad(x, ((0, 0), (p, p), (p, p)))",
+    "    n = xp.shape[1] - 2",
+    "    return np.array([[[(xp[:, r:r + 3, c:c + 3] * w).sum() for c in range(n)] for r in range(n)] for w in W])",
+    "",
+    "rng = np.random.default_rng(0)",
+    "W1, W2 = rng.normal(0, 0.3, (4, 1, 3, 3)), rng.normal(0, 0.3, (8, 4, 3, 3))",
+    "Wl, bl = rng.normal(0, 0.3, (8, 10)), np.zeros(10)",
+    "x = four[None] / 16                                   # (1, 8, 8)",
+    "h1 = np.maximum(0, conv(x, W1, 1))                     # (4, 8, 8)",
+    "p1 = h1.reshape(4, 4, 2, 4, 2).max(axis=(2, 4))       # (4, 4, 4)",
+    "h2 = np.maximum(0, conv(p1, W2, 1))                    # (8, 4, 4)",
+    "g = h2.mean(axis=(1, 2))                               # (8,)",
+    "z = g @ Wl + bl                                        # (10,)",
+    "prob = np.exp(z - z.max()) / np.exp(z - z.max()).sum()",
+    "print(\"shapes:\", x.shape, h1.shape, p1.shape, h2.shape, g.shape, z.shape)",
+    "print(\"probabilities add to\", round(float(prob.sum()), 3), \"biggest\", round(float(prob.max()), 3))"
+   ],
+   "newLine": 21,
+   "answer": [
+    "shapes: (1, 8, 8) (4, 8, 8) (4, 4, 4) (8, 4, 4) (8,) (10,)",
+    "probabilities add to 1.0 biggest 0.122"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "four = np.array([",
+        "    [0, 0, 0, 0, 11, 10, 0, 0],",
+        "    [0, 0, 0, 12, 12, 16, 0, 0],",
+        "    [0, 0, 13, 0, 16, 14, 0, 0],",
+        "    [0, 15, 0, 0, 14, 12, 0, 0],",
+        "    [0, 15, 14, 14, 16, 16, 15, 0],",
+        "    [0, 0, 0, 0, 11, 16, 0, 0],",
+        "    [0, 0, 0, 0, 12, 10, 0, 0],",
+        "    [0, 0, 1, 4, 12, 15, 4, 0]])",
+        "def conv(x, W, p):",
+        "    xp = np.pad(x, ((0, 0), (p, p), (p, p)))",
+        "    n = xp.shape[1] - 2",
+        "    return np.array([[[(xp[:, r:r + 3, c:c + 3] * w).sum() for c in range(n)] for r in range(n)] for w in W])",
+        "",
+        "rng = np.random.default_rng(0)",
+        "W1, W2 = rng.normal(0, 0.3, (4, 1, 3, 3)), rng.normal(0, 0.3, (8, 4, 3, 3))",
+        "Wl, bl = rng.normal(0, 0.3, (8, 10)), np.zeros(10)",
+        "x = four[None] / 16                                   # (1, 8, 8)",
+        "h1 = np.maximum(0, conv(x, W1, 1))                     # (4, 8, 8)",
+        "p1 = h1.reshape(4, 4, 2, 4, 2).max(axis=(2, 4))       # (4, 4, 4)",
+        "h2 = np.maximum(0, conv(p1, W2, 1))                    # (8, 4, 4)",
+        "g = h2.mean(axis=(1, 2))                               # (8,)",
+        "z = g @ Wl + bl                                        # (10,)",
+        "prob = np.exp(z - z.max()) / np.exp(z - z.max()).sum()",
+        "print(\"shapes:\", x.shape, h1.shape, p1.shape, h2.shape, g.shape, z.shape)",
+        "print(\"probabilities add to\", round(float(prob.sum()), 3), \"biggest\", round(float(prob.max()), 3))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shapes: (1, 8, 8) (4, 8, 8) (4, 4, 4) (8, 4, 4) (8,) (10,)",
+        "probabilities add to 1.0 biggest 0.122"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Where the weights are",
+   "text": "బరువులు ఎక్కడ ఉన్నాయి? Conv layers లో మరియు చివరి Linear లో మాత్రమే; ReLU, pooling లకు బరువులు లేవు. లైన్ వారీగా: conv_w() మరియు lin_w() 9.1 సూత్రాలు. వీడియో CNN: 160 + 4640 + 330 = 5130. Global max pooling బదులు flatten వాడితే (32 x 4 x 4 = 512 సంఖ్యలు) చివరి Linear(512, 10) కే 5130 బరువులు, మొత్తం 9930. Global pooling (max అయినా సగటు అయినా) బరువులు ఆదా చేస్తుంది, మరియు map లో ఎక్కడ కనిపించినా ఒకేలా లెక్కిస్తుంది. ఎక్కువ బరువులు అంటే ఎక్కువ data అవసరం (Chapter 8 overfitting).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def conv_w(cin, cout, k):",
+    "    return cout * (cin * k * k + 1)",
+    "",
+    "def lin_w(i, o):",
+    "    return i * o + o",
+    "",
+    "body = conv_w(1, 16, 3) + conv_w(16, 32, 3)",
+    "with_global = body + lin_w(32, 10)",
+    "with_flatten = body + lin_w(32 * 4 * 4, 10)",
+    "print(\"conv layers:\", conv_w(1, 16, 3), conv_w(16, 32, 3))",
+    "print(\"with global max pooling:\", with_global)",
+    "print(\"with flatten:\", with_flatten)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "conv layers: 160 4640",
+    "with global max pooling: 5130",
+    "with flatten: 9930"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def conv_w(cin, cout, k):",
+        "    return cout * (cin * k * k + 1)",
+        "",
+        "def lin_w(i, o):",
+        "    return i * o + o",
+        "",
+        "body = conv_w(1, 16, 3) + conv_w(16, 32, 3)",
+        "with_global = body + lin_w(32, 10)",
+        "with_flatten = body + lin_w(32 * 4 * 4, 10)",
+        "print(\"conv layers:\", conv_w(1, 16, 3), conv_w(16, 32, 3))",
+        "print(\"with global max pooling:\", with_global)",
+        "print(\"with flatten:\", with_flatten)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "conv layers: 160 4640",
+        "with global max pooling: 5130",
+        "with flatten: 9930"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "No padding, then pooling",
+   "text": "ఇప్పుడు మీరు ఊహించండి. 8 x 8 digit మీద 16 filters (3 x 3), padding లేదు, తర్వాత 2 x 2 max pooling. ఫలితం shape ఎంత? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n = 8",
+    "after_conv = (n - 3 + 2 * 0) // 1 + 1",
+    "after_pool = (after_conv - 2) // 2 + 1",
+    "print(\"after conv:\", (16, after_conv, after_conv))",
+    "print(\"after pool:\", (16, after_pool, after_pool))",
+    "print(\"flatten:\", 16 * after_pool * after_pool)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "after conv: (16, 6, 6)",
+    "after pool: (16, 3, 3)",
+    "flatten: 144"
+   ],
+   "guess": {
+    "question": "What shape comes out of the pooling?",
+    "options": [
+     "(16, 4, 4)",
+     "(16, 3, 3)",
+     "(16, 6, 6)",
+     "(1, 3, 3)"
+    ],
+    "answer": 1,
+    "explain": "Without padding the conv gives 8 - 3 + 1 = 6, so (16, 6, 6); 2 x 2 pooling halves it to (16, 3, 3). The 16 channels stay. Flattened: 144 numbers."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n = 8",
+        "after_conv = (n - 3 + 2 * 0) // 1 + 1",
+        "after_pool = (after_conv - 2) // 2 + 1",
+        "print(\"after conv:\", (16, after_conv, after_conv))",
+        "print(\"after pool:\", (16, after_pool, after_pool))",
+        "print(\"flatten:\", 16 * after_pool * after_pool)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n = 8",
+        "after_conv = (n - 3 + 2 * 0) // 1 + 1",
+        "after_pool = (after_conv - 2) // 2 + 1",
+        "print(\"after conv:\", (16, after_conv, after_conv))",
+        "print(\"after pool:\", (16, after_pool, after_pool))",
+        "print(\"flatten:\", 16 * after_pool * after_pool)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "after conv: (16, 6, 6)",
+        "after pool: (16, 3, 3)",
+        "flatten: 144"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the wrong size for the Linear layer",
+   "text": "చాలామంది చేసే తప్పు: flatten తర్వాత Linear layer input పరిమాణాన్ని ఊహించి రాయడం. Arjun padding=1 తో 16 x 4 x 4 = 256 అని Linear(256, 10) రాశాడు; తర్వాత padding తీసేశాడు. ఇప్పుడు flatten 144 సంఖ్యలే ఇస్తుంది: shapes సరిపోవు, PyTorch లో error. Code లో ఆ రెండు సంఖ్యలను సూత్రంతో పోల్చాం. సరిదిద్దడం: ప్రతి layer తర్వాత shape ను సూత్రంతో లెక్కించండి, లేదా Colab లో torch.zeros(1, 1, 8, 8) ను body ద్వారా పంపి .shape చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def flat_size(n, filters, k, p):",
+    "    conv = (n - k + 2 * p) + 1",
+    "    pool = (conv - 2) // 2 + 1",
+    "    return filters * pool * pool",
+    "",
+    "linear_in = 256                       # written when padding was 1",
+    "for p in [1, 0]:",
+    "    got = flat_size(8, 16, 3, p)",
+    "    print(f\"padding {p}: flatten gives {got}, Linear expects {linear_in}:\", \"ok\" if got == linear_in else \"mismatch\")"
+   ],
+   "newLine": 8,
+   "answer": [
+    "padding 1: flatten gives 256, Linear expects 256: ok",
+    "padding 0: flatten gives 144, Linear expects 256: mismatch"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def flat_size(n, filters, k, p):",
+        "    conv = (n - k + 2 * p) + 1",
+        "    pool = (conv - 2) // 2 + 1",
+        "    return filters * pool * pool",
+        "",
+        "linear_in = 256                       # written when padding was 1",
+        "for p in [1, 0]:",
+        "    got = flat_size(8, 16, 3, p)",
+        "    print(f\"padding {p}: flatten gives {got}, Linear expects {linear_in}:\", \"ok\" if got == linear_in else \"mismatch\")"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "padding 1: flatten gives 256, Linear expects 256: ok",
+        "padding 0: flatten gives 144, Linear expects 256: mismatch"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Building a CNN: conv, ReLU, pool, then the head",
+   "text": "ఇదే CNN కట్టడం: conv, ReLU, pool దశలను పేర్చడం (body), చివర global pooling లేదా flatten, తర్వాత Linear తల (head). ప్రతి దశ తర్వాత shape, బరువులు లెక్కించండి. PyTorch లో nn.Conv2d(cin, cout, k, padding=p), nn.MaxPool2d(2), nn.AdaptiveMaxPool2d(1) (వీడియో CNN; సగటుకు nn.AdaptiveAvgPool2d(1)), nn.Linear. కింది lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి. Loop ప్రతి layer తర్వాత shape చూపిస్తుంది. Training loop 5.4 లాంటిదే: nn.CrossEntropyLoss, optimizer, backward, step.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "print(\"numpy plan: (1, 8, 8) (16, 8, 8) (16, 4, 4) (32, 4, 4) (32,) (10,)\")",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# model = nn.Sequential(",
+    "#     nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),",
+    "#     nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(),",
+    "#     nn.AdaptiveMaxPool2d(1), nn.Flatten(), nn.Linear(32, 10))",
+    "# x = torch.zeros(1, 1, 8, 8)",
+    "# shapes = []",
+    "# for layer in model:",
+    "#     x = layer(x)",
+    "#     shapes.append(tuple(x.shape))",
+    "# print(shapes[0], shapes[2], shapes[3], shapes[6], shapes[7])   # (1, 16, 8, 8) (1, 16, 4, 4) (1, 32, 4, 4) (1, 32) (1, 10)",
+    "# print(sum(p.numel() for p in model.parameters()))              # 5130",
+    "# print(tuple(model[3].weight.shape), tuple(model[3].bias.shape))  # (32, 16, 3, 3) (32,)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "numpy plan: (1, 8, 8) (16, 8, 8) (16, 4, 4) (32, 4, 4) (32,) (10,)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "print(\"numpy plan: (1, 8, 8) (16, 8, 8) (16, 4, 4) (32, 4, 4) (32,) (10,)\")",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# model = nn.Sequential(",
+        "#     nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),",
+        "#     nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(),",
+        "#     nn.AdaptiveMaxPool2d(1), nn.Flatten(), nn.Linear(32, 10))",
+        "# x = torch.zeros(1, 1, 8, 8)",
+        "# shapes = []",
+        "# for layer in model:",
+        "#     x = layer(x)",
+        "#     shapes.append(tuple(x.shape))",
+        "# print(shapes[0], shapes[2], shapes[3], shapes[6], shapes[7])   # (1, 16, 8, 8) (1, 16, 4, 4) (1, 32, 4, 4) (1, 32) (1, 10)",
+        "# print(sum(p.numel() for p in model.parameters()))              # 5130",
+        "# print(tuple(model[3].weight.shape), tuple(model[3].bias.shape))  # (32, 16, 3, 3) (32,)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numpy plan: (1, 8, 8) (16, 8, 8) (16, 4, 4) (32, 4, 4) (32,) (10,)"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A CNN: conv, ReLU, pool stages (the body), then global pooling (max, as in the video, or average) or flatten, then a Linear head.",
+  "Shapes are (channels, rows, cols): conv sets channels to its filter count and size to (n - k + 2p) // s + 1; pooling halves the size; ReLU changes nothing.",
+  "A conv layer's weights have shape (cout, cin, k, k) plus cout biases: cout x (cin x k x k + 1).",
+  "Only conv and Linear layers have weights. The video's CNN: 160 + 4,640 + 330 = 5,130.",
+  "The Linear layer's input size must equal the flattened size: work it out from the shapes, never guess."
+ ],
+ "recap": [
+  "Plan the shapes and weight counts first; then the forward pass is just the layers in order.",
+  "Global pooling before the head saves weights: 5,130 with the video's global max pooling against 9,930 with flatten.",
+  "In PyTorch, nn.Sequential(nn.Conv2d(...), nn.ReLU(), nn.MaxPool2d(2), ...) builds it; pass torch.zeros(1, 1, 8, 8) through to check shapes. Try it in Google Colab."
+ ]
+}

@@ -1,0 +1,602 @@
+{
+ "id": "dl-9-1",
+ "course": "dl",
+ "chapter": 9,
+ "n": 1,
+ "title": "Why images need CNNs",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why a dense layer does not know neighbouring pixels (flattening, shuffling, shifting), what weight sharing is, and counts the video's networks: dense 8,970 and CNN 5,130 weights.",
+ "words": [
+  {
+   "te": "చదును చేయడం",
+   "en": "flatten",
+   "meaning": "Turning an 8 x 8 picture into one row of 64 numbers, row after row; a dense layer needs this and loses who is next to whom."
+  },
+  {
+   "te": "పొరుగు pixels",
+   "en": "neighbouring pixels",
+   "meaning": "Pixels right next to each other (left, right, above, below); together they make strokes, edges and spots."
+  },
+  {
+   "te": "బరువుల పంపకం",
+   "en": "weight sharing",
+   "meaning": "Using the same small set of weights (a filter) at every place in the picture, instead of new weights for every pixel."
+  },
+  {
+   "te": "జరుపుడు",
+   "en": "shift",
+   "meaning": "Moving the picture a pixel or two left, right, up or down; a person sees the same digit, a dense layer sees new numbers."
+  },
+  {
+   "te": "సంవలన నెట్‌వర్క్",
+   "en": "convolutional neural network (CNN)",
+   "meaning": "A network whose first layers slide small shared filters over the picture; it uses neighbours and needs far fewer weights."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A picture is a grid, a dense layer sees a list",
+   "text": "చిత్రం అంటే pixels యొక్క గ్రిడ్ (grid): పక్క పక్కన ఉన్న pixels కలిసి ఒక గీతను, ఒక మూలను చూపిస్తాయి. Dense network మాత్రం ముందు చిత్రాన్ని 64 సంఖ్యల వరుసగా చదును (flatten) చేస్తుంది. లైన్ వారీగా: two అనేది digits.csv లోని 2, 8 x 8 array. two.reshape(-1) దాన్ని 64 సంఖ్యలుగా చేస్తుంది. Pixel (3, 4) వరుసలో 3 x 8 + 4 = 28 వ స్థానం. దాని కుడి పొరుగు pixel (neighbour) 29 వ స్థానం, కానీ కింది పొరుగు pixel 36 వ స్థానం: 8 స్థానాల దూరం. Dense layer కు ఈ 64 స్థానాలు కేవలం వేర్వేరు inputs; ఏవి పొరుగువో దానికి తెలియదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "two = np.array([",
+    "    [0, 0, 10, 14, 16, 16, 0, 0],",
+    "    [3, 13, 15, 0, 0, 11, 16, 0],",
+    "    [0, 0, 0, 0, 0, 12, 13, 0],",
+    "    [0, 0, 0, 0, 15, 16, 0, 0],",
+    "    [0, 0, 0, 14, 12, 0, 1, 0],",
+    "    [0, 0, 16, 13, 0, 0, 4, 0],",
+    "    [0, 16, 12, 0, 0, 0, 0, 0],",
+    "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+    "flat = two.reshape(-1)          # what a dense layer gets: 64 numbers",
+    "r, c = 3, 4",
+    "i = r * 8 + c",
+    "print(\"shape:\", two.shape, \"then\", flat.shape)",
+    "print(\"pixel (3, 4) is at\", i, \"value\", flat[i])",
+    "print(\"right neighbour at\", i + 1, \"value\", flat[i + 1])",
+    "print(\"neighbour below at\", i + 8, \"value\", flat[i + 8])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "shape: (8, 8) then (64,)",
+    "pixel (3, 4) is at 28 value 15",
+    "right neighbour at 29 value 16",
+    "neighbour below at 36 value 12"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "two = np.array([",
+        "    [0, 0, 10, 14, 16, 16, 0, 0],",
+        "    [3, 13, 15, 0, 0, 11, 16, 0],",
+        "    [0, 0, 0, 0, 0, 12, 13, 0],",
+        "    [0, 0, 0, 0, 15, 16, 0, 0],",
+        "    [0, 0, 0, 14, 12, 0, 1, 0],",
+        "    [0, 0, 16, 13, 0, 0, 4, 0],",
+        "    [0, 16, 12, 0, 0, 0, 0, 0],",
+        "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+        "flat = two.reshape(-1)          # what a dense layer gets: 64 numbers",
+        "r, c = 3, 4",
+        "i = r * 8 + c",
+        "print(\"shape:\", two.shape, \"then\", flat.shape)",
+        "print(\"pixel (3, 4) is at\", i, \"value\", flat[i])",
+        "print(\"right neighbour at\", i + 1, \"value\", flat[i + 1])",
+        "print(\"neighbour below at\", i + 8, \"value\", flat[i + 8])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shape: (8, 8) then (64,)",
+        "pixel (3, 4) is at 28 value 15",
+        "right neighbour at 29 value 16",
+        "neighbour below at 36 value 12"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Shuffle the pixels: a dense layer does not notice",
+   "text": "ఒక ప్రయోగం: అన్ని చిత్రాల pixels ను ఒకే విధంగా కలగలిపితే (shuffle), మనకు చిత్రం గజిబిజి అవుతుంది. Dense layer కు మాత్రం తేడా ఉండదు. లైన్ వారీగా: rng = np.random.default_rng(0) తో perm అనే ఒక స్థిర క్రమం (permutation) తీసుకుంటాం. W అనేది 3 units ఉన్న dense layer బరువులు. x @ W అసలు output. Pixels ను perm తో, W వరుసలను కూడా అదే perm తో మార్చితే output సరిగ్గా అదే వస్తుంది. అంటే shuffle చేసిన చిత్రాలపై dense network అంతే బాగా నేర్చుకుంటుంది: అది పొరుగు pixels ను అసలు వాడటం లేదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "two = np.array([",
+    "    [0, 0, 10, 14, 16, 16, 0, 0],",
+    "    [3, 13, 15, 0, 0, 11, 16, 0],",
+    "    [0, 0, 0, 0, 0, 12, 13, 0],",
+    "    [0, 0, 0, 0, 15, 16, 0, 0],",
+    "    [0, 0, 0, 14, 12, 0, 1, 0],",
+    "    [0, 0, 16, 13, 0, 0, 4, 0],",
+    "    [0, 16, 12, 0, 0, 0, 0, 0],",
+    "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+    "x = two.reshape(-1)",
+    "rng = np.random.default_rng(0)",
+    "perm = rng.permutation(64)              # one fixed shuffle of the 64 places",
+    "W = rng.integers(-2, 3, size=(64, 3))   # a dense layer with 3 units",
+    "print(\"in order:      \", x @ W)",
+    "print(\"both shuffled: \", x[perm] @ W[perm])",
+    "print(\"shuffled picture, first row:\", x[perm][:8])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "in order:       [231 -56 109]",
+    "both shuffled:  [231 -56 109]",
+    "shuffled picture, first row: [ 0 12  0  3  0  0  0 16]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "two = np.array([",
+        "    [0, 0, 10, 14, 16, 16, 0, 0],",
+        "    [3, 13, 15, 0, 0, 11, 16, 0],",
+        "    [0, 0, 0, 0, 0, 12, 13, 0],",
+        "    [0, 0, 0, 0, 15, 16, 0, 0],",
+        "    [0, 0, 0, 14, 12, 0, 1, 0],",
+        "    [0, 0, 16, 13, 0, 0, 4, 0],",
+        "    [0, 16, 12, 0, 0, 0, 0, 0],",
+        "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+        "x = two.reshape(-1)",
+        "rng = np.random.default_rng(0)",
+        "perm = rng.permutation(64)              # one fixed shuffle of the 64 places",
+        "W = rng.integers(-2, 3, size=(64, 3))   # a dense layer with 3 units",
+        "print(\"in order:      \", x @ W)",
+        "print(\"both shuffled: \", x[perm] @ W[perm])",
+        "print(\"shuffled picture, first row:\", x[perm][:8])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "in order:       [231 -56 109]",
+        "both shuffled:  [231 -56 109]",
+        "shuffled picture, first row: [ 0 12  0  3  0  0  0 16]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Move the digit: a dense unit fails, a sliding filter does not",
+   "text": "ఇప్పుడు 2 ను ఒక pixel కుడివైపుకు జరుపుదాం. లైన్ వారీగా: template అనేది '2' ను నేర్చుకున్న ఒక dense unit బరువులు (2 చిత్రమే, పొడవు 1 కి). మధ్యలో ఉన్న 2 కు score 69.3, జరిపిన 2 కు 44.1 మాత్రమే: unit బరువులు ఒక్కో స్థానానికి కట్టుబడి ఉన్నాయి. తర్వాత f అనేది 3 x 3 ముక్క (కింది ఎడమ మూల). best() దాన్ని చిత్రం మీద ప్రతి స్థానానికి జరిపి (slide) పెద్ద score తీసుకుంటుంది. జరిపిన 2 కూ అదే score: అవే 9 బరువులు ప్రతి స్థానంలో వాడటం, ఇదే బరువుల పంపకం (weight sharing). భారతదేశంలో PIN code అంకెలు చదివే form readers, రైతుల ఫోన్ ఆకు ఫోటోలు: వస్తువు ఎక్కడ ఉన్నా గుర్తించాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "two = np.array([",
+    "    [0, 0, 10, 14, 16, 16, 0, 0],",
+    "    [3, 13, 15, 0, 0, 11, 16, 0],",
+    "    [0, 0, 0, 0, 0, 12, 13, 0],",
+    "    [0, 0, 0, 0, 15, 16, 0, 0],",
+    "    [0, 0, 0, 14, 12, 0, 1, 0],",
+    "    [0, 0, 16, 13, 0, 0, 4, 0],",
+    "    [0, 16, 12, 0, 0, 0, 0, 0],",
+    "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+    "def shift(img, dx, dy):",
+    "    out = np.roll(img, (dy, dx), axis=(0, 1))",
+    "    if dx > 0: out[:, :dx] = 0",
+    "    if dx < 0: out[:, dx:] = 0",
+    "    return out",
+    "",
+    "template = two / np.linalg.norm(two)    # a dense unit that learned this 2",
+    "moved = shift(two, 1, 0)",
+    "print(\"dense unit, centred:\", round(float((two * template).sum()), 1))",
+    "print(\"dense unit, moved:\", round(float((moved * template).sum()), 1))",
+    "f = two[5:8, 1:4]                        # a 3 x 3 piece: the bottom-left corner",
+    "def best(img):",
+    "    s = [(img[r:r + 3, c:c + 3] * f).sum() for r in range(6) for c in range(6)]",
+    "    return int(max(s))",
+    "print(\"sliding filter, centred:\", best(two))",
+    "print(\"sliding filter, moved:\", best(moved))"
+   ],
+   "newLine": 17,
+   "answer": [
+    "dense unit, centred: 69.3",
+    "dense unit, moved: 44.1",
+    "sliding filter, centred: 1446",
+    "sliding filter, moved: 1446"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "two = np.array([",
+        "    [0, 0, 10, 14, 16, 16, 0, 0],",
+        "    [3, 13, 15, 0, 0, 11, 16, 0],",
+        "    [0, 0, 0, 0, 0, 12, 13, 0],",
+        "    [0, 0, 0, 0, 15, 16, 0, 0],",
+        "    [0, 0, 0, 14, 12, 0, 1, 0],",
+        "    [0, 0, 16, 13, 0, 0, 4, 0],",
+        "    [0, 16, 12, 0, 0, 0, 0, 0],",
+        "    [0, 13, 14, 16, 15, 15, 13, 0]])",
+        "def shift(img, dx, dy):",
+        "    out = np.roll(img, (dy, dx), axis=(0, 1))",
+        "    if dx > 0: out[:, :dx] = 0",
+        "    if dx < 0: out[:, dx:] = 0",
+        "    return out",
+        "",
+        "template = two / np.linalg.norm(two)    # a dense unit that learned this 2",
+        "moved = shift(two, 1, 0)",
+        "print(\"dense unit, centred:\", round(float((two * template).sum()), 1))",
+        "print(\"dense unit, moved:\", round(float((moved * template).sum()), 1))",
+        "f = two[5:8, 1:4]                        # a 3 x 3 piece: the bottom-left corner",
+        "def best(img):",
+        "    s = [(img[r:r + 3, c:c + 3] * f).sum() for r in range(6) for c in range(6)]",
+        "    return int(max(s))",
+        "print(\"sliding filter, centred:\", best(two))",
+        "print(\"sliding filter, moved:\", best(moved))"
+       ],
+       "cur": 17
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dense unit, centred: 69.3",
+        "dense unit, moved: 44.1",
+        "sliding filter, centred: 1446",
+        "sliding filter, moved: 1446"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The video's two networks: 8,970 and 5,130 weights",
+   "text": "వీడియోలో రెండు networks ను 8 x 8 digits మీద PyTorch run లో పోల్చారు. Dense network: 64 నుంచి 64, 64, తర్వాత 10. CNN: 16 filters (3 x 3, padding 1), ReLU, 2 x 2 max pool, 32 filters, ReLU, ప్రతి map లో అతి పెద్ద సంఖ్య ఒక్కటే (global max pooling, 9.3 లో), Linear(32, 10). వీడియోలో CNN ను Adam (lr 0.003, 7.1) తో 20 epochs train చేశారు. లైన్ వారీగా: dense(i, o) = i x o + o (3.1). conv(cin, cout, k) = cout x (cin x k x k + 1): ఒక్కో filter కు cin x k x k బరువులు, ఒక bias. మొత్తాలు 8,970 మరియు 5,130. వీడియో ఫలితం: dense మధ్యలో ఉన్న digits పై 97 percent, జరిపిన digits పై 45 percent. CNN తక్కువ బరువులతో 98 percent మరియు 61 percent: మెరుగు, కానీ పూర్తి కాదు; 8.5 లోని augmentation ఇంకా అవసరమే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def dense(i, o):",
+    "    return i * o + o",
+    "",
+    "def conv(cin, cout, k):",
+    "    return cout * (cin * k * k + 1)",
+    "",
+    "dense_net = [dense(64, 64), dense(64, 64), dense(64, 10)]",
+    "cnn = [conv(1, 16, 3), conv(16, 32, 3), dense(32, 10)]",
+    "print(\"dense layers:\", dense_net, \"total\", sum(dense_net))",
+    "print(\"cnn layers:\", cnn, \"total\", sum(cnn))",
+    "print(\"video: dense 97 percent centred, 45 percent shifted\")",
+    "print(\"video: cnn 98 percent centred, 61 percent shifted\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "dense layers: [4160, 4160, 650] total 8970",
+    "cnn layers: [160, 4640, 330] total 5130",
+    "video: dense 97 percent centred, 45 percent shifted",
+    "video: cnn 98 percent centred, 61 percent shifted"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def dense(i, o):",
+        "    return i * o + o",
+        "",
+        "def conv(cin, cout, k):",
+        "    return cout * (cin * k * k + 1)",
+        "",
+        "dense_net = [dense(64, 64), dense(64, 64), dense(64, 10)]",
+        "cnn = [conv(1, 16, 3), conv(16, 32, 3), dense(32, 10)]",
+        "print(\"dense layers:\", dense_net, \"total\", sum(dense_net))",
+        "print(\"cnn layers:\", cnn, \"total\", sum(cnn))",
+        "print(\"video: dense 97 percent centred, 45 percent shifted\")",
+        "print(\"video: cnn 98 percent centred, 61 percent shifted\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dense layers: [4160, 4160, 650] total 8970",
+        "cnn layers: [160, 4640, 330] total 5130",
+        "video: dense 97 percent centred, 45 percent shifted",
+        "video: cnn 98 percent centred, 61 percent shifted"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A bigger photo",
+   "text": "ఇప్పుడు మీరు ఊహించండి. రైతు ఫోన్ నుంచి వచ్చిన ఆకు ఫోటో 8 x 8 కాదు; ఉదాహరణకు 64 x 64 (బూడిద రంగు). ఒక dense layer 64 units కు, ఒక conv layer 16 filters (3 x 3) తో. Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "for n in [8, 64]:",
+    "    dense = n * n * 64 + 64          # every pixel to every one of 64 units",
+    "    conv = 16 * (3 * 3 + 1)          # 16 filters of 3 x 3, each with a bias",
+    "    print(f\"{n} x {n}: dense {dense} conv {conv}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "8 x 8: dense 4160 conv 160",
+    "64 x 64: dense 262208 conv 160"
+   ],
+   "guess": {
+    "question": "The photo grows from 8 x 8 to 64 x 64. What happens to the conv layer's weights?",
+    "options": [
+     "They grow 64 times",
+     "They stay 160",
+     "They grow 8 times",
+     "They become 0"
+    ],
+    "answer": 1,
+    "explain": "A filter's 9 weights and bias are shared over every place in the picture, so the count does not depend on the picture size: 160 for both. The dense layer grows from 4,160 to 262,208."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for n in [8, 64]:",
+        "    dense = n * n * 64 + 64          # every pixel to every one of 64 units",
+        "    conv = 16 * (3 * 3 + 1)          # 16 filters of 3 x 3, each with a bias",
+        "    print(f\"{n} x {n}: dense {dense} conv {conv}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for n in [8, 64]:",
+        "    dense = n * n * 64 + 64          # every pixel to every one of 64 units",
+        "    conv = 16 * (3 * 3 + 1)          # 16 filters of 3 x 3, each with a bias",
+        "    print(f\"{n} x {n}: dense {dense} conv {conv}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "8 x 8: dense 4160 conv 160",
+        "64 x 64: dense 262208 conv 160"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting the biases",
+   "text": "చాలామంది చేసే తప్పు: బరువులు లెక్కపెట్టేటప్పుడు bias లను మర్చిపోవడం. Ravi dense network ను 64 x 64 + 64 x 64 + 64 x 10 అని లెక్కించి 8832 అంటాడు. ప్రతి Linear layer కు ప్రతి output unit కు ఒక bias ఉంటుంది: 64 + 64 + 10 = 138 ఎక్కువ. సరైన మొత్తం 8970, వీడియోలో చెప్పిన 8,970. Conv layer లోనూ ప్రతి filter కు ఒక bias: 16 x 9 కాదు, 16 x (9 + 1) = 160. సరిదిద్దడం: ప్రతి layer కు in x out + out, ప్రతి conv కు cout x (cin x k x k + 1).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes = [64, 64, 64, 10]",
+    "wrong = sum(a * b for a, b in zip(sizes, sizes[1:]))",
+    "right = sum(a * b + b for a, b in zip(sizes, sizes[1:]))",
+    "print(\"without biases:\", wrong)",
+    "print(\"with biases:\", right)",
+    "print(\"first conv without and with:\", 16 * 9, 16 * (9 + 1))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "without biases: 8832",
+    "with biases: 8970",
+    "first conv without and with: 144 160"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes = [64, 64, 64, 10]",
+        "wrong = sum(a * b for a, b in zip(sizes, sizes[1:]))",
+        "right = sum(a * b + b for a, b in zip(sizes, sizes[1:]))",
+        "print(\"without biases:\", wrong)",
+        "print(\"with biases:\", right)",
+        "print(\"first conv without and with:\", 16 * 9, 16 * (9 + 1))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "without biases: 8832",
+        "with biases: 8970",
+        "first conv without and with: 144 160"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Convolutional network: small filters, shared over the picture",
+   "text": "ఇదే convolutional network (CNN) ఆలోచన: చిన్న filters చిత్రం మీద జరుగుతూ (slide) పొరుగు pixels ను కలిసి చూస్తాయి, అవే బరువులు ప్రతి స్థానంలో వాడతాయి. అందుకే బరువులు తక్కువ, వస్తువు కొంచెం జరిగినా గుర్తిస్తుంది. Convolution 9.2 లో, pooling 9.3 లో, మొత్తం CNN 9.4 లో చేతితో చేస్తాం. కింద ఉన్నది వీడియోలోని రెండు networks, PyTorch లో, comments గా: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. numel() బరువులు లెక్కపెడుతుంది: 8970 మరియు 5130. ఒక batch (5, 1, 8, 8) ఇస్తే రెండూ (5, 10) scores ఇస్తాయి. cnn[:6] అంటే nn.AdaptiveMaxPool2d(1) వరకు: ప్రతి map ఒక సంఖ్య, (5, 32, 1, 1). చివరి లైన్ వీడియోలోని optimizer: Adam, lr 0.003.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "layers = [(\"conv 1 to 16\", 16 * (1 * 9 + 1)), (\"conv 16 to 32\", 32 * (16 * 9 + 1)), (\"linear 32 to 10\", 32 * 10 + 10)]",
+    "for name, n in layers:",
+    "    print(name, n)",
+    "print(\"cnn total\", sum(n for _, n in layers))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# dense = nn.Sequential(nn.Flatten(), nn.Linear(64, 64), nn.ReLU(),",
+    "#                       nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))",
+    "# cnn = nn.Sequential(nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),",
+    "#                     nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(),",
+    "#                     nn.AdaptiveMaxPool2d(1), nn.Flatten(), nn.Linear(32, 10))",
+    "# print(sum(p.numel() for p in dense.parameters()))   # 8970",
+    "# print(sum(p.numel() for p in cnn.parameters()))     # 5130",
+    "# x = torch.zeros(5, 1, 8, 8)                         # 5 pictures, 1 channel, 8 x 8",
+    "# print(tuple(dense(x).shape), tuple(cnn(x).shape))   # (5, 10) (5, 10)",
+    "# print(tuple(cnn[:6](x).shape))                      # (5, 32, 1, 1)",
+    "# opt = torch.optim.Adam(cnn.parameters(), lr=0.003)  # the video: Adam, 20 epochs"
+   ],
+   "newLine": 3,
+   "answer": [
+    "conv 1 to 16 160",
+    "conv 16 to 32 4640",
+    "linear 32 to 10 330",
+    "cnn total 5130"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "layers = [(\"conv 1 to 16\", 16 * (1 * 9 + 1)), (\"conv 16 to 32\", 32 * (16 * 9 + 1)), (\"linear 32 to 10\", 32 * 10 + 10)]",
+        "for name, n in layers:",
+        "    print(name, n)",
+        "print(\"cnn total\", sum(n for _, n in layers))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# dense = nn.Sequential(nn.Flatten(), nn.Linear(64, 64), nn.ReLU(),",
+        "#                       nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))",
+        "# cnn = nn.Sequential(nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),",
+        "#                     nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(),",
+        "#                     nn.AdaptiveMaxPool2d(1), nn.Flatten(), nn.Linear(32, 10))",
+        "# print(sum(p.numel() for p in dense.parameters()))   # 8970",
+        "# print(sum(p.numel() for p in cnn.parameters()))     # 5130",
+        "# x = torch.zeros(5, 1, 8, 8)                         # 5 pictures, 1 channel, 8 x 8",
+        "# print(tuple(dense(x).shape), tuple(cnn(x).shape))   # (5, 10) (5, 10)",
+        "# print(tuple(cnn[:6](x).shape))                      # (5, 32, 1, 1)",
+        "# opt = torch.optim.Adam(cnn.parameters(), lr=0.003)  # the video: Adam, 20 epochs"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "conv 1 to 16 160",
+        "conv 16 to 32 4640",
+        "linear 32 to 10 330",
+        "cnn total 5130"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A dense layer gets the picture flattened to 64 numbers: the pixel below is 8 places away and nothing tells the layer they are neighbours.",
+  "Shuffle every picture's pixels the same way and a dense network learns just as well: it does not use the picture's layout.",
+  "A dense unit's weights are tied to places: move the digit one pixel and its score drops. A small filter slid over the picture finds the pattern anywhere.",
+  "Weight sharing: one filter's k x k weights and bias are reused at every place, so the count does not grow with the picture.",
+  "Counts with biases: dense i x o + o; conv cout x (cin x k x k + 1). The video's dense net has 8,970 weights, its CNN 5,130.",
+  "The video's PyTorch run: dense 97 percent centred, 45 percent shifted; CNN 98 percent centred, 61 percent shifted."
+ ],
+ "recap": [
+  "Pictures have neighbours; a dense layer throws that away when it flattens, so it learns every place separately.",
+  "A CNN slides small shared filters: fewer weights (5,130 against 8,970 in the video) and better on moved digits (61 against 45 percent), though not perfect.",
+  "In PyTorch, nn.Conv2d builds the filters and sum(p.numel() for p in model.parameters()) counts the weights; try it in Google Colab."
+ ]
+}
