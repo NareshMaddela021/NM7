@@ -1,0 +1,572 @@
+{
+ "id": "dl-10-2",
+ "course": "dl",
+ "chapter": 10,
+ "n": 2,
+ "title": "Transfer learning",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student reuses a pretrained network: freezes its body as a fixed feature extractor, trains a new softmax head in numpy, counts frozen and trained weights, and reads the torchvision code.",
+ "words": [
+  {
+   "te": "ముందే శిక్షణ పొందిన మోడల్",
+   "en": "pretrained model",
+   "meaning": "A network someone already trained on a big dataset, such as ImageNet's photos of 1000 classes."
+  },
+  {
+   "te": "బదిలీ అభ్యాసం",
+   "en": "transfer learning",
+   "meaning": "Reusing what a pretrained network learned for a new task, usually by keeping its body and training a new last layer."
+  },
+  {
+   "te": "స్తంభింపచేయడం",
+   "en": "freezing",
+   "meaning": "Keeping some weights fixed during training: no gradient step changes them (requires_grad = False in PyTorch)."
+  },
+  {
+   "te": "లక్షణాలు తీసే భాగం",
+   "en": "feature extractor",
+   "meaning": "The frozen body: it turns each photo into a row of features, once, and never changes."
+  },
+  {
+   "te": "కొత్త తల",
+   "en": "new head",
+   "meaning": "A new last layer from the body's features to our own classes; the only part that is trained."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Borrow what another network learned",
+   "text": "ముందే శిక్షణ పొందిన మోడల్ (pretrained model) అంటే ఎవరో పెద్ద data మీద ఇప్పటికే train చేసిన network: ఉదాహరణకు ImageNet లోని 1000 classes photos మీద ResNet18. దాని లోపలి layers అంచులు, ఆకృతులు, ఆకారాలు గుర్తించడం నేర్చుకున్నాయి; అవి మన crop photos కూ పనికొస్తాయి. బదిలీ అభ్యాసం (transfer learning): ఆ body ని అలాగే ఉంచి, చివరి layer మాత్రమే మన classes కు కొత్తగా పెట్టడం. లైన్ వారీగా: total resnet18 బరువులు (10.1); old_head 512 నుంచి 1000; body మిగిలినది; new_head 512 నుంచి 3 (healthy, leaf spot, blight). మనం train చేసేది 0.014 percent మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "total = 11689512                  # resnet18's weights (10.1)",
+    "old_head = 512 * 1000 + 1000      # fc: 512 features to 1000 ImageNet classes",
+    "body = total - old_head",
+    "new_head = 512 * 3 + 3            # healthy, leaf spot, blight",
+    "print(\"body (frozen):\", body)",
+    "print(\"old head (thrown away):\", old_head)",
+    "print(\"new head (trained):\", new_head)",
+    "print(\"share trained:\", round(100 * new_head / (body + new_head), 3), \"percent\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "body (frozen): 11176512",
+    "old head (thrown away): 513000",
+    "new head (trained): 1539",
+    "share trained: 0.014 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "total = 11689512                  # resnet18's weights (10.1)",
+        "old_head = 512 * 1000 + 1000      # fc: 512 features to 1000 ImageNet classes",
+        "body = total - old_head",
+        "new_head = 512 * 3 + 3            # healthy, leaf spot, blight",
+        "print(\"body (frozen):\", body)",
+        "print(\"old head (thrown away):\", old_head)",
+        "print(\"new head (trained):\", new_head)",
+        "print(\"share trained:\", round(100 * new_head / (body + new_head), 3), \"percent\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "body (frozen): 11176512",
+        "old head (thrown away): 513000",
+        "new head (trained): 1539",
+        "share trained: 0.014 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A frozen body gives features",
+   "text": "స్తంభింపచేయడం (freezing) అంటే body బరువులు training లో మారకుండా ఉంచడం. అప్పుడు body ఒక లక్షణాలు తీసే భాగం (feature extractor): ప్రతి photo కు కొన్ని numbers (features) ఇస్తుంది. లైన్ వారీగా: X లో 6 photos, ఒక్కోదానికి 4 numbers (ఉదాహరణ సంఖ్యలు). W_body, b_body ముందే నేర్చుకున్నవి అనుకుందాం. F = ReLU(X @ W_body + b_body) ఒక్కసారి లెక్కిస్తే చాలు: body మారదు కాబట్టి ప్రతి epoch లో మళ్లీ లెక్కించనక్కర్లేదు. Shape (6, 4) నుంచి (6, 3): ఒక్కో photo కు 3 features.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0.9, 0.1, 0.2, 0.0],    # 6 photos, 4 numbers each (made up)",
+    "              [0.8, 0.2, 0.1, 0.1],",
+    "              [0.3, 0.7, 0.6, 0.2],",
+    "              [0.2, 0.8, 0.7, 0.1],",
+    "              [0.1, 0.3, 0.2, 0.9],",
+    "              [0.2, 0.2, 0.3, 0.8]])",
+    "W_body = np.array([[1.0, -0.5, 0.0], [-0.5, 1.0, 0.0], [0.0, 0.5, -0.5], [-0.5, 0.0, 1.0]])",
+    "b_body = np.array([0.0, 0.0, 0.1])",
+    "F = np.maximum(0, X @ W_body + b_body)    # the frozen body: run it once",
+    "print(\"X:\", X.shape, \"features:\", F.shape)",
+    "for row in F:",
+    "    print(\" \".join(f\"{v:.2f}\" for v in row))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "X: (6, 4) features: (6, 3)",
+    "0.85 0.00 0.00",
+    "0.65 0.00 0.15",
+    "0.00 0.85 0.00",
+    "0.00 1.05 0.00",
+    "0.00 0.35 0.90",
+    "0.00 0.25 0.75"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0.9, 0.1, 0.2, 0.0],    # 6 photos, 4 numbers each (made up)",
+        "              [0.8, 0.2, 0.1, 0.1],",
+        "              [0.3, 0.7, 0.6, 0.2],",
+        "              [0.2, 0.8, 0.7, 0.1],",
+        "              [0.1, 0.3, 0.2, 0.9],",
+        "              [0.2, 0.2, 0.3, 0.8]])",
+        "W_body = np.array([[1.0, -0.5, 0.0], [-0.5, 1.0, 0.0], [0.0, 0.5, -0.5], [-0.5, 0.0, 1.0]])",
+        "b_body = np.array([0.0, 0.0, 0.1])",
+        "F = np.maximum(0, X @ W_body + b_body)    # the frozen body: run it once",
+        "print(\"X:\", X.shape, \"features:\", F.shape)",
+        "for row in F:",
+        "    print(\" \".join(f\"{v:.2f}\" for v in row))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "X: (6, 4) features: (6, 3)",
+        "0.85 0.00 0.00",
+        "0.65 0.00 0.15",
+        "0.00 0.85 0.00",
+        "0.00 1.05 0.00",
+        "0.00 0.35 0.90",
+        "0.00 0.25 0.75"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Train only the new head",
+   "text": "కొత్త తల (new head) అంటే features నుంచి మన classes కు ఒక softmax layer (3.3): దాన్ని మాత్రమే gradient descent (4.1) తో train చేస్తాం. లైన్ వారీగా: F పై step లోని features; y లో 3 classes; W, b సున్నాలతో మొదలు, కాబట్టి loss ln 3 = 1.099. ప్రతి step లో dZ = (P - Y) / n, W -= lr * F.T @ dZ: body కి gradient అసలు వెళ్లదు. 200 steps తర్వాత loss 0.01 కు తగ్గింది. చివరి line: W_body మారలేదని np.array_equal చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "F = np.array([[0.85, 0.00, 0.00], [0.65, 0.00, 0.15], [0.00, 0.85, 0.00],   # features from",
+    "              [0.00, 1.05, 0.00], [0.00, 0.35, 0.90], [0.00, 0.25, 0.75]])  # the step before",
+    "y = np.array([0, 0, 1, 1, 2, 2])",
+    "W_body = np.ones((4, 3))",
+    "frozen = W_body.copy()",
+    "W, b = np.zeros((3, 3)), np.zeros(3)",
+    "Y = np.eye(3)[y]",
+    "def probs(F, W, b):",
+    "    Z = F @ W + b",
+    "    E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+    "    return E / E.sum(axis=1, keepdims=True)",
+    "def loss(P):",
+    "    return -np.mean(np.log(P[np.arange(len(y)), y]))",
+    "print(\"loss before:\", round(float(loss(probs(F, W, b))), 3))",
+    "for _ in range(200):",
+    "    dZ = (probs(F, W, b) - Y) / len(F)",
+    "    W -= 2.0 * F.T @ dZ",
+    "    b -= 2.0 * dZ.sum(axis=0)",
+    "P = probs(F, W, b)",
+    "print(\"loss after:\", round(float(loss(P)), 3))",
+    "print(\"predictions:\", P.argmax(axis=1))",
+    "print(\"body unchanged:\", np.array_equal(W_body, frozen))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "loss before: 1.099",
+    "loss after: 0.01",
+    "predictions: [0 0 1 1 2 2]",
+    "body unchanged: True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "F = np.array([[0.85, 0.00, 0.00], [0.65, 0.00, 0.15], [0.00, 0.85, 0.00],   # features from",
+        "              [0.00, 1.05, 0.00], [0.00, 0.35, 0.90], [0.00, 0.25, 0.75]])  # the step before",
+        "y = np.array([0, 0, 1, 1, 2, 2])",
+        "W_body = np.ones((4, 3))",
+        "frozen = W_body.copy()",
+        "W, b = np.zeros((3, 3)), np.zeros(3)",
+        "Y = np.eye(3)[y]",
+        "def probs(F, W, b):",
+        "    Z = F @ W + b",
+        "    E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+        "    return E / E.sum(axis=1, keepdims=True)",
+        "def loss(P):",
+        "    return -np.mean(np.log(P[np.arange(len(y)), y]))",
+        "print(\"loss before:\", round(float(loss(probs(F, W, b))), 3))",
+        "for _ in range(200):",
+        "    dZ = (probs(F, W, b) - Y) / len(F)",
+        "    W -= 2.0 * F.T @ dZ",
+        "    b -= 2.0 * dZ.sum(axis=0)",
+        "P = probs(F, W, b)",
+        "print(\"loss after:\", round(float(loss(P)), 3))",
+        "print(\"predictions:\", P.argmax(axis=1))",
+        "print(\"body unchanged:\", np.array_equal(W_body, frozen))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "loss before: 1.099",
+        "loss after: 0.01",
+        "predictions: [0 0 1 1 2 2]",
+        "body unchanged: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why it works with few photos",
+   "text": "ఒక జిల్లాలో వ్యవసాయ సహాయకులు ఒక్కో వ్యాధికి 100 photos మాత్రమే సేకరించగలరు అనుకుందాం. మొత్తం ResNet18 ను మొదటి నుంచి train చేస్తే ఒక్కో photo కు 37 వేలకు పైగా బరువులు: overfitting (8.1) ఖాయం. Frozen body తో head కు 1,539 బరువులే: ఒక్కో photo కు 5 కంటే తక్కువ. లైన్ వారీగా: photos = 3 classes x 100; ratio = నేర్చుకోవాల్సిన బరువులు / photos. ఇదే కారణంగా భారత్ లో చాలా బృందాలు transfer learning వాడతాయి: crop photo apps, చేతిరాత forms చదవడం, తెలుగు voice, shopping site reviews. పెద్ద data సేకరించడం ఖరీదు; pretrained body ఉచితంగా ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "photos = 3 * 100                    # 100 photos per class (an example)",
+    "everything = 11178051               # resnet18 with a 3-class head, all trained",
+    "head_only = 512 * 3 + 3",
+    "for name, w in [(\"train everything\", everything), (\"frozen body, new head\", head_only)]:",
+    "    print(name, w, \"weights,\", round(w / photos, 1), \"per photo\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "train everything 11178051 weights, 37260.2 per photo",
+    "frozen body, new head 1539 weights, 5.1 per photo"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "photos = 3 * 100                    # 100 photos per class (an example)",
+        "everything = 11178051               # resnet18 with a 3-class head, all trained",
+        "head_only = 512 * 3 + 3",
+        "for name, w in [(\"train everything\", everything), (\"frozen body, new head\", head_only)]:",
+        "    print(name, w, \"weights,\", round(w / photos, 1), \"per photo\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train everything 11178051 weights, 37260.2 per photo",
+        "frozen body, new head 1539 weights, 5.1 per photo"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How big is the new head?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ResNet50 body చివర 2048 features ఇస్తుంది. మనకు 4 classes (healthy, leaf spot, blight, ఇంకా 'photo స్పష్టంగా లేదు'). కొత్త head లో ఎన్ని బరువులు train అవుతాయి? సంఖ్య చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "features = 2048           # what resnet50's body gives per photo",
+    "classes = 4",
+    "head = features * classes + classes",
+    "print(\"new head weights:\", head)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "new head weights: 8196"
+   ],
+   "guess": {
+    "question": "A frozen body gives 2048 features and there are 4 classes. How many weights does the new head train?",
+    "options": [
+     "2,048",
+     "8,196",
+     "8,192",
+     "25,557,032"
+    ],
+    "answer": 1,
+    "explain": "A dense layer has n_in x n_out + n_out weights: 2048 x 4 = 8,192 plus 4 biases = 8,196. The 25 million body weights stay frozen."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "features = 2048           # what resnet50's body gives per photo",
+        "classes = 4",
+        "head = features * classes + classes",
+        "print(\"new head weights:\", head)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "features = 2048           # what resnet50's body gives per photo",
+        "classes = 4",
+        "head = features * classes + classes",
+        "print(\"new head weights:\", head)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "new head weights: 8196"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: scaling the input differently",
+   "text": "చాలామంది చేసే తప్పు: pretraining లో వాడిన scaling మర్చిపోవడం. ఇక్కడ body pixels ను 16 తో భాగించి (0 నుంచి 1) నేర్చుకుంది, కానీ Priya raw pixels (0 నుంచి 16) ఇస్తుంది. Features చాలా పెద్దవి అవుతాయి (0.52 బదులు 12.90), head scores మారి, prediction class 0 నుంచి class 1 కు మారుతుంది; ఏ error message రాదు. లైన్ వారీగా: loop రెండు రకాల input లను ఒకే body, head గుండా పంపుతుంది. సరిదిద్దడం: కొత్త photos ను pretraining లో లాగే సిద్ధం చేయాలి. torchvision models కు Colab లో weights.transforms() అదే resize, అదే ImageNet mean, std ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "raw = np.array([0.0, 8.0, 16.0, 4.0])          # one picture's pixels, 0 to 16",
+    "W_body = np.array([[0.5, -0.2], [0.3, 0.4], [-0.4, 0.6], [0.2, 0.1]])",
+    "b_body = np.array([0.1, -0.3])",
+    "W_head = np.array([[2.0, -1.0], [-1.0, 1.0]])",
+    "b_head = np.array([1.5, 0.0])",
+    "for name, x in [(\"right (pixels / 16)\", raw / 16), (\"wrong (raw pixels)\", raw)]:",
+    "    f = np.maximum(0, x @ W_body + b_body)",
+    "    scores = f @ W_head + b_head",
+    "    print(name, \"features\", \" \".join(f\"{v:.2f}\" for v in f), \"class\", int(scores.argmax()))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "right (pixels / 16) features 0.00 0.52 class 0",
+    "wrong (raw pixels) features 0.00 12.90 class 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "raw = np.array([0.0, 8.0, 16.0, 4.0])          # one picture's pixels, 0 to 16",
+        "W_body = np.array([[0.5, -0.2], [0.3, 0.4], [-0.4, 0.6], [0.2, 0.1]])",
+        "b_body = np.array([0.1, -0.3])",
+        "W_head = np.array([[2.0, -1.0], [-1.0, 1.0]])",
+        "b_head = np.array([1.5, 0.0])",
+        "for name, x in [(\"right (pixels / 16)\", raw / 16), (\"wrong (raw pixels)\", raw)]:",
+        "    f = np.maximum(0, x @ W_body + b_body)",
+        "    scores = f @ W_head + b_head",
+        "    print(name, \"features\", \" \".join(f\"{v:.2f}\" for v in f), \"class\", int(scores.argmax()))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "right (pixels / 16) features 0.00 0.52 class 0",
+        "wrong (raw pixels) features 0.00 12.90 class 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Transfer learning: a frozen body and a new head",
+   "text": "ఇదే బదిలీ అభ్యాసం (transfer learning): pretrained body ని freeze చేసి, పాత head తీసేసి, మన classes కు కొత్త head పెట్టి దాన్ని మాత్రమే train చేయడం. numpy function head ను train చేస్తుంది. PyTorch lines comments గా ఉన్నాయి: Google Colab లో try చేయండి. requires_grad = False తో అన్ని బరువులు freeze; model.fc = nn.Linear(512, 3) కొత్తది, అది మాత్రమే train అవుతుంది (1,539). ఇక్కడ weights=None తో లెక్కించాం; Colab లో weights=\"DEFAULT\" నిజమైన ImageNet బరువులు load చేస్తుంది, అప్పుడే transfer పనిచేస్తుంది. Optimizer కు head parameters మాత్రమే ఇస్తాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def train_head(F, y, classes, steps, lr):",
+    "    W, b, Y = np.zeros((F.shape[1], classes)), np.zeros(classes), np.eye(classes)[y]",
+    "    for _ in range(steps):",
+    "        Z = F @ W + b",
+    "        E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+    "        dZ = (E / E.sum(axis=1, keepdims=True) - Y) / len(F)",
+    "        W, b = W - lr * F.T @ dZ, b - lr * dZ.sum(axis=0)",
+    "    return W, b",
+    "",
+    "F = np.array([[0.9, 0.1], [0.8, 0.0], [0.1, 0.7], [0.0, 0.9]])   # frozen features",
+    "W, b = train_head(F, np.array([0, 0, 1, 1]), 2, 100, 1.0)",
+    "print(\"head predicts:\", (F @ W + b).argmax(axis=1))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# from torchvision import models",
+    "# model = models.resnet18(weights=None)   # in Colab, weights=\"DEFAULT\" loads the ImageNet weights",
+    "# for p in model.parameters():",
+    "#     p.requires_grad = False            # freeze the body",
+    "# model.fc = nn.Linear(512, 3)           # new head: healthy, leaf spot, blight",
+    "# print(sum(p.numel() for p in model.parameters() if p.requires_grad))   # 1539",
+    "# print(sum(p.numel() for p in model.parameters()))   # 11178051",
+    "# opt = torch.optim.Adam(model.fc.parameters(), lr=1e-3)",
+    "# model.eval()",
+    "# print(model(torch.zeros(2, 3, 224, 224)).shape)   # torch.Size([2, 3])"
+   ],
+   "newLine": 8,
+   "answer": [
+    "head predicts: [0 0 1 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def train_head(F, y, classes, steps, lr):",
+        "    W, b, Y = np.zeros((F.shape[1], classes)), np.zeros(classes), np.eye(classes)[y]",
+        "    for _ in range(steps):",
+        "        Z = F @ W + b",
+        "        E = np.exp(Z - Z.max(axis=1, keepdims=True))",
+        "        dZ = (E / E.sum(axis=1, keepdims=True) - Y) / len(F)",
+        "        W, b = W - lr * F.T @ dZ, b - lr * dZ.sum(axis=0)",
+        "    return W, b",
+        "",
+        "F = np.array([[0.9, 0.1], [0.8, 0.0], [0.1, 0.7], [0.0, 0.9]])   # frozen features",
+        "W, b = train_head(F, np.array([0, 0, 1, 1]), 2, 100, 1.0)",
+        "print(\"head predicts:\", (F @ W + b).argmax(axis=1))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# from torchvision import models",
+        "# model = models.resnet18(weights=None)   # in Colab, weights=\"DEFAULT\" loads the ImageNet weights",
+        "# for p in model.parameters():",
+        "#     p.requires_grad = False            # freeze the body",
+        "# model.fc = nn.Linear(512, 3)           # new head: healthy, leaf spot, blight",
+        "# print(sum(p.numel() for p in model.parameters() if p.requires_grad))   # 1539",
+        "# print(sum(p.numel() for p in model.parameters()))   # 11178051",
+        "# opt = torch.optim.Adam(model.fc.parameters(), lr=1e-3)",
+        "# model.eval()",
+        "# print(model(torch.zeros(2, 3, 224, 224)).shape)   # torch.Size([2, 3])"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "head predicts: [0 0 1 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A pretrained model (for example ResNet18 on ImageNet) has learned edges, textures and shapes that help on new photos too.",
+  "Transfer learning: freeze the body, throw away the old head, put a new head for our classes and train only that.",
+  "A frozen body is a fixed feature extractor: compute F = body(X) once and train the head on F for every epoch.",
+  "ResNet18 with a 3-class head trains 512 x 3 + 3 = 1,539 weights of 11,178,051: few photos are enough.",
+  "New photos must be prepared exactly as in pretraining (the same scaling, mean and std).",
+  "PyTorch: requires_grad = False for the body, model.fc = nn.Linear(512, 3), and the optimiser gets only model.fc's parameters."
+ ],
+ "recap": [
+  "Transfer learning borrows a pretrained body and trains a small new head, so a few hundred photos can be enough.",
+  "In numpy: F = ReLU(X @ W_body + b_body) once, then softmax regression on F; the body never gets a gradient.",
+  "In PyTorch (try it in Google Colab): models.resnet18(weights=\"DEFAULT\"), freeze, replace fc, train fc."
+ ]
+}

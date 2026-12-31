@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-11-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Gate = sigmoid(score): 0 shuts, 1 opens.",
+   "LSTM: c = f * c + i * g; h = o * tanh(c).",
+   "GRU: h = (1 - z) * n + z * h_old, n uses r * (Wh h).",
+   "PyTorch order: LSTM i, f, g, o; GRU r, z, n.",
+   "Weights per set: H * (d + H + 2) in PyTorch; GRU 3 sets, LSTM 4."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ndef sigmoid(s):\n    return 1 / (1 + np.exp(-s))\n\nprint(sigmoid(np.array([-2.0, 2.0])))\n",
+    "note": "Every gate is a sigmoid: numbers from 0 to 1."
+   },
+   {
+    "code": "z = np.arange(8.0)   # 4 blocks of H = 2\nprint(z[0:2], z[2:4], z[4:6], z[6:8])\n",
+    "note": "With all four LSTM gates in one vector, slice it into blocks of H."
+   },
+   {
+    "code": "keep = 0.9\nmemory = 1.0\nfor _ in range(5):\n    memory = keep * memory\nprint(round(memory, 4))\n",
+    "note": "A forget gate near 1 keeps memory for many steps: it only shrinks by the gate each step."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# lstm = nn.LSTM(1, 32, batch_first=True)\n# out, (h_n, c_n) = lstm(x)   # x (batch, steps, 1)\n# gru = nn.GRU(1, 32, batch_first=True)\n# out, h_n = gru(x)\n",
+    "note": "The LSTM returns its cell state too; the GRU has only h."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using tanh for a gate: it can be negative and flips the memory.",
+    "fix": "Gates use sigmoid (0 to 1); only candidates and tanh(c) use tanh."
+   },
+   {
+    "mistake": "Counting one bias per gate for a PyTorch layer.",
+    "fix": "PyTorch keeps two bias vectors: H * (d + H + 2) per set."
+   },
+   {
+    "mistake": "Mixing up the GRU's z: h = z * n + (1 - z) * h_old.",
+    "fix": "In PyTorch's form z keeps the old state: h = (1 - z) * n + z * h_old."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "An LSTM has c_old = 4, forget gate f = 0.5, input gate i = 1 and candidate g = 0.5. What is the new c?",
+   "options": [
+    "2.5",
+    "2.0",
+    "4.5",
+    "1.0"
+   ],
+   "answer": 0,
+   "explain": "c = f * c_old + i * g = 0.5 x 4 + 1 x 0.5 = 2.5."
+  },
+  {
+   "q": "Why do gates use sigmoid?",
+   "options": [
+    "It is faster than tanh",
+    "Its output is from 0 to 1, a share of how much to let through",
+    "It can be negative",
+    "It has no slope"
+   ],
+   "answer": 1,
+   "explain": "A gate multiplies a value by a share: 0 blocks it, 1 lets it all through. tanh could go negative and flip the value."
+  },
+  {
+   "q": "How many weights does nn.GRU(1, 32) have in PyTorch?",
+   "options": [
+    "1,120",
+    "4,480",
+    "3,264",
+    "3,360"
+   ],
+   "answer": 3,
+   "explain": "3 sets of 32 x (1 + 32 + 2) = 1,120 each: 3,360. The LSTM has 4 sets, 4,480."
+  },
+  {
+   "q": "In a GRU (PyTorch form), the update gate z is 1. What is the new h?",
+   "options": [
+    "The candidate n",
+    "The old h, unchanged",
+    "0",
+    "Half of each"
+   ],
+   "answer": 1,
+   "explain": "h = (1 - z) * n + z * h_old = 0 x n + 1 x h_old: the GRU keeps its old state."
+  },
+  {
+   "q": "What does the LSTM have that the GRU does not?",
+   "options": [
+    "Gates",
+    "A hidden state",
+    "A separate cell state c and an output gate",
+    "Shared weights over time"
+   ],
+   "answer": 2,
+   "explain": "Both have gates, a hidden state and shared weights. Only the LSTM keeps a separate cell state c with an output gate deciding how much of it to show."
+  }
+ ]
+}

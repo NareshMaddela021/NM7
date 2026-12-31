@@ -1,0 +1,558 @@
+{
+ "id": "dl-11-2",
+ "course": "dl",
+ "chapter": 11,
+ "n": 2,
+ "title": "Recurrent networks",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student runs a recurrent network by hand in numpy: one step h = tanh(x @ Wx + h @ Wh + b), unrolling over a sequence with shared weights, the output layer, and counting its weights.",
+ "words": [
+  {
+   "te": "పునరావృత నెట్‌వర్క్",
+   "en": "recurrent network",
+   "meaning": "RNN: a network that reads a sequence one step at a time with the same weights and carries a hidden state from step to step."
+  },
+  {
+   "te": "దాచిన స్థితి",
+   "en": "hidden state",
+   "meaning": "The vector h the RNN carries forward: its memory of everything it has read so far."
+  },
+  {
+   "te": "విప్పడం",
+   "en": "unrolling",
+   "meaning": "Writing the RNN out as one copy of the same step per time step, all sharing the same weights."
+  },
+  {
+   "te": "దాచిన యూనిట్లు",
+   "en": "hidden units",
+   "meaning": "The numbers in the hidden state; H units means h has H numbers."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A network with a memory",
+   "text": "పునరావృత నెట్‌వర్క్ (recurrent network, RNN) ఒక్కో అడుగుకు ఒక విలువ చదువుతుంది, మరియు ఇప్పటివరకు చూసినదాన్ని ఒక దాచిన స్థితి (hidden state) h లో గుర్తుంచుకుంటుంది. ఒక్క unit కు: h = tanh(wx * x + wh * h + b), tanh 2.3 నుంచి. లైన్ వారీగా: h 0 తో మొదలు; ప్రతి అడుగులో కొత్త h కొత్త input (wx * x) ని, పాత h (wh * h) ని కలుపుతుంది. Input అడుగు 1 లో 1, తర్వాత 0; అయినా h 0 కంటే పైనే ఉంటుంది: 0.7616, తర్వాత 0.3634, 0.1797, 0.0896. Network ఇంకా ఆ 1 ను గుర్తుంచుకుంది; wh = 0.5 కాబట్టి జ్ఞాపకం ప్రతి అడుగుకూ దాదాపు సగం తగ్గుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "wx, wh, b = 1.0, 0.5, 0.0",
+    "h = 0.0",
+    "for t, x in enumerate([1.0, 0.0, 0.0, 0.0], start=1):",
+    "    h = np.tanh(wx * x + wh * h + b)",
+    "    print(\"step\", t, \"input\", x, \"h\", round(float(h), 4))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "step 1 input 1.0 h 0.7616",
+    "step 2 input 0.0 h 0.3634",
+    "step 3 input 0.0 h 0.1797",
+    "step 4 input 0.0 h 0.0896"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "wx, wh, b = 1.0, 0.5, 0.0",
+        "h = 0.0",
+        "for t, x in enumerate([1.0, 0.0, 0.0, 0.0], start=1):",
+        "    h = np.tanh(wx * x + wh * h + b)",
+        "    print(\"step\", t, \"input\", x, \"h\", round(float(h), 4))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step 1 input 1.0 h 0.7616",
+        "step 2 input 0.0 h 0.3634",
+        "step 3 input 0.0 h 0.1797",
+        "step 4 input 0.0 h 0.0896"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One step with vectors",
+   "text": "నిజమైన RNN లో h ఒక వెక్టర్: ఇక్కడ 3 దాచిన యూనిట్లు (hidden units). ఒక అడుగు h = tanh(x @ Wx + h @ Wh + b): 3.1 లోని layer కే ఇంకో పదం (term) కలిపినది. లైన్ వారీగా: x ఒక గంట input, 1 feature, shape (1,); Wx (1, 3) input ను 3 units కు తీసుకెళ్తుంది; Wh (3, 3) పాత h ను కొత్తదానికి; b (3,) bias. మొదట్లో పాత h సున్నాలు, కాబట్టి h @ Wh 0, మొదటి అడుగు కేవలం tanh(x @ Wx + b). Shapes: (1,) @ (1, 3) ఇచ్చేది (3,), (3,) @ (3, 3) ఇచ్చేది (3,).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Wx = np.array([[0.5, -0.4, 0.8]])               # (1, 3): input to hidden",
+    "Wh = np.array([[0.3, 0.1, 0.0],",
+    "               [-0.2, 0.4, 0.1],",
+    "               [0.0, 0.2, 0.5]])                # (3, 3): hidden to hidden",
+    "b = np.array([0.0, 0.1, -0.1])                  # (3,)",
+    "x = np.array([-0.9])                            # one hour, 1 feature",
+    "h = np.zeros(3)                                 # nothing seen yet",
+    "h = np.tanh(x @ Wx + h @ Wh + b)",
+    "print(\"x @ Wx:\", np.round(x @ Wx, 2), \"shape\", (x @ Wx).shape)",
+    "print(\"new h:\", np.round(h, 4), \"shape\", h.shape)"
+   ],
+   "newLine": 10,
+   "answer": [
+    "x @ Wx: [-0.45  0.36 -0.72] shape (3,)",
+    "new h: [-0.4219  0.4301 -0.6751] shape (3,)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Wx = np.array([[0.5, -0.4, 0.8]])               # (1, 3): input to hidden",
+        "Wh = np.array([[0.3, 0.1, 0.0],",
+        "               [-0.2, 0.4, 0.1],",
+        "               [0.0, 0.2, 0.5]])                # (3, 3): hidden to hidden",
+        "b = np.array([0.0, 0.1, -0.1])                  # (3,)",
+        "x = np.array([-0.9])                            # one hour, 1 feature",
+        "h = np.zeros(3)                                 # nothing seen yet",
+        "h = np.tanh(x @ Wx + h @ Wh + b)",
+        "print(\"x @ Wx:\", np.round(x @ Wx, 2), \"shape\", (x @ Wx).shape)",
+        "print(\"new h:\", np.round(h, 4), \"shape\", h.shape)"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "x @ Wx: [-0.45  0.36 -0.72] shape (3,)",
+        "new h: [-0.4219  0.4301 -0.6751] shape (3,)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Unrolling over five hours",
+   "text": "ఒకే weights తో ప్రతి గంటకూ అదే అడుగును పునరావృతం చేయడాన్ని విప్పడం (unrolling) అంటారు: 5 గంటలకు 5 అడుగులు, కానీ ఒకే Wx, Wh, b. లైన్ వారీగా: x లో 5 గంటల scaled demand (6.2 లాగే: సగటు తీసివేసి, std తో భాగించినది); loop ప్రతి వరుస x[t] కు అడుగు నడుపుతుంది, ఒక అడుగు h తర్వాతి అడుగుకు పాత h అవుతుంది. చివరి గంట తర్వాత h మొత్తం 5 గంటల సారాంశం; output layer y = h @ wy + by దాన్ని ఒక సంఖ్యగా చేస్తుంది: గంట 6 కు scaled అంచనా (ఇక్కడ weights ఉదాహరణ, శిక్షణ లేదు).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Wx = np.array([[0.5, -0.4, 0.8]])               # (1, 3): input to hidden",
+    "Wh = np.array([[0.3, 0.1, 0.0],",
+    "               [-0.2, 0.4, 0.1],",
+    "               [0.0, 0.2, 0.5]])                # (3, 3): hidden to hidden",
+    "b = np.array([0.0, 0.1, -0.1])                  # (3,)",
+    "x = np.array([[-0.9], [-1.2], [-0.1], [1.0], [1.3]])   # 5 hours of scaled demand, (5, 1)",
+    "wy, by = np.array([0.6, -0.5, 0.9]), 0.1        # output layer (an example)",
+    "h = np.zeros(3)",
+    "for t in range(len(x)):",
+    "    h = np.tanh(x[t] @ Wx + h @ Wh + b)",
+    "    print(\"hour\", t + 1, \"h\", \" \".join(f\"{v:.4f}\" for v in h))",
+    "print(\"forecast (scaled):\", round(float(h @ wy + by), 4))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "hour 1 h -0.4219 0.4301 -0.6751",
+    "hour 2 h -0.6710 0.5189 -0.8751",
+    "hour 3 h -0.3409 0.1050 -0.5122",
+    "hour 4 h 0.3599 -0.3752 0.4255",
+    "hour 5 h 0.6821 -0.4211 0.8059",
+    "forecast (scaled): 1.4451"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Wx = np.array([[0.5, -0.4, 0.8]])               # (1, 3): input to hidden",
+        "Wh = np.array([[0.3, 0.1, 0.0],",
+        "               [-0.2, 0.4, 0.1],",
+        "               [0.0, 0.2, 0.5]])                # (3, 3): hidden to hidden",
+        "b = np.array([0.0, 0.1, -0.1])                  # (3,)",
+        "x = np.array([[-0.9], [-1.2], [-0.1], [1.0], [1.3]])   # 5 hours of scaled demand, (5, 1)",
+        "wy, by = np.array([0.6, -0.5, 0.9]), 0.1        # output layer (an example)",
+        "h = np.zeros(3)",
+        "for t in range(len(x)):",
+        "    h = np.tanh(x[t] @ Wx + h @ Wh + b)",
+        "    print(\"hour\", t + 1, \"h\", \" \".join(f\"{v:.4f}\" for v in h))",
+        "print(\"forecast (scaled):\", round(float(h @ wy + by), 4))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "hour 1 h -0.4219 0.4301 -0.6751",
+        "hour 2 h -0.6710 0.5189 -0.8751",
+        "hour 3 h -0.3409 0.1050 -0.5122",
+        "hour 4 h 0.3599 -0.3752 0.4255",
+        "hour 5 h 0.6821 -0.4211 0.8059",
+        "forecast (scaled): 1.4451"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Counting the weights",
+   "text": "ఒక RNN లో బరువుల సంఖ్య sequence పొడవు మీద ఆధారపడదు: 5 గంటలైనా 500 గంటలైనా అదే Wx, Wh, b. d input features, H hidden units ఉంటే: Wx లో d x H, Wh లో H x H, b లో H బరువులు. లైన్ వారీగా: count ఇచ్చేది d * H + H * H + H; PyTorch రెండు bias వెక్టర్లు (bias_ih, bias_hh) ఉంచుతుంది, కాబట్టి ఇంకో H. పైన 3 units కు: 3 + 9 + 3 = 15, PyTorch లో 18. 1 input, 32 units కు: 32 + 1,024 + 32 = 1,088, PyTorch లో 1,120: 11.3 లో GRU, LSTM తో పోల్చే RNN సంఖ్య ఇదే. Wh మాత్రం H వర్గంతో (H squared) పెరుగుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def count(d, H):",
+    "    return d * H + H * H + H",
+    "",
+    "for d, H in [(1, 3), (1, 32), (8, 64)]:",
+    "    print(\"d\", d, \"H\", H, \"weights\", count(d, H), \"with two biases\", count(d, H) + H)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "d 1 H 3 weights 15 with two biases 18",
+    "d 1 H 32 weights 1088 with two biases 1120",
+    "d 8 H 64 weights 4672 with two biases 4736"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def count(d, H):",
+        "    return d * H + H * H + H",
+        "",
+        "for d, H in [(1, 3), (1, 32), (8, 64)]:",
+        "    print(\"d\", d, \"H\", H, \"weights\", count(d, H), \"with two biases\", count(d, H) + H)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "d 1 H 3 weights 15 with two biases 18",
+        "d 1 H 32 weights 1088 with two biases 1120",
+        "d 8 H 64 weights 4672 with two biases 4736"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What if Wh is zero?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. రెండు sequences మొదటి గంటలో మాత్రమే వేరు: [2, 0, 0] మరియు [-2, 0, 0]. ఒక unit, wx = 1, b = 0. వాటిని wh = 0.8 తో, wh = 0 తో నడుపుతాం. ఊహించండి: wh = 0 అయితే రెండు చివరి h విలువలు ఒకటేనా?",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def last_h(seq, wh):",
+    "    h = 0.0",
+    "    for x in seq:",
+    "        h = np.tanh(1.0 * x + wh * h)",
+    "    return round(float(h), 4)",
+    "",
+    "for wh in [0.8, 0.0]:",
+    "    print(\"wh\", wh, \"final h\", last_h([2, 0, 0], wh), \"and\", last_h([-2, 0, 0], wh))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "wh 0.8 final h 0.4762 and -0.4762",
+    "wh 0.0 final h 0.0 and 0.0"
+   ],
+   "guess": {
+    "question": "With wh = 0, what are the two final h values?",
+    "options": [
+     "Different, like with wh = 0.8",
+     "The same: both 0",
+     "Both 1",
+     "The code fails"
+    ],
+    "answer": 1,
+    "explain": "With wh = 0 the new h uses only the current input, which is 0 at the last step, so both end at tanh(0) = 0. Wh is the memory: with wh = 0.8 the first hour still shows at the end (0.4762 and -0.4762)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def last_h(seq, wh):",
+        "    h = 0.0",
+        "    for x in seq:",
+        "        h = np.tanh(1.0 * x + wh * h)",
+        "    return round(float(h), 4)",
+        "",
+        "for wh in [0.8, 0.0]:",
+        "    print(\"wh\", wh, \"final h\", last_h([2, 0, 0], wh), \"and\", last_h([-2, 0, 0], wh))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def last_h(seq, wh):",
+        "    h = 0.0",
+        "    for x in seq:",
+        "        h = np.tanh(1.0 * x + wh * h)",
+        "    return round(float(h), 4)",
+        "",
+        "for wh in [0.8, 0.0]:",
+        "    print(\"wh\", wh, \"final h\", last_h([2, 0, 0], wh), \"and\", last_h([-2, 0, 0], wh))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wh 0.8 final h 0.4762 and -0.4762",
+        "wh 0.0 final h 0.0 and 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: resetting h inside the loop",
+   "text": "చాలామంది చేసే తప్పు: h = np.zeros(3) ను loop లోపల రాయడం. అప్పుడు ప్రతి గంట సున్నాల నుంచి మొదలవుతుంది, పాత h పోతుంది, చివరి h కేవలం చివరి గంట మీదే ఆధారపడుతుంది: network కు జ్ఞాపకం లేదు, అది ఒక dense layer మాత్రమే. లైన్ వారీగా: తప్పు loop ప్రతి అడుగు ముందు h ను సున్నాలు చేస్తుంది; సరైన loop ఆ పని loop కి ముందు ఒక్కసారే చేస్తుంది. రెండు చివరి స్థితులు వేరు, తప్పుది సరిగ్గా tanh(x[4] @ Wx + b). సరిదిద్దడం: ప్రతి sequence కు h ను ఒక్కసారే, కాల loop బయట మొదలుపెట్టండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Wx = np.array([[0.5, -0.4, 0.8]])               # (1, 3): input to hidden",
+    "Wh = np.array([[0.3, 0.1, 0.0],",
+    "               [-0.2, 0.4, 0.1],",
+    "               [0.0, 0.2, 0.5]])                # (3, 3): hidden to hidden",
+    "b = np.array([0.0, 0.1, -0.1])                  # (3,)",
+    "x = np.array([[-0.9], [-1.2], [-0.1], [1.0], [1.3]])   # 5 hours of scaled demand, (5, 1)",
+    "for t in range(len(x)):",
+    "    h_wrong = np.zeros(3)                       # reset every hour",
+    "    h_wrong = np.tanh(x[t] @ Wx + h_wrong @ Wh + b)",
+    "h = np.zeros(3)                                 # once per sequence",
+    "for t in range(len(x)):",
+    "    h = np.tanh(x[t] @ Wx + h @ Wh + b)",
+    "print(\"wrong:\", np.round(h_wrong, 4))",
+    "print(\"right:\", np.round(h, 4))",
+    "print(\"last hour alone:\", np.round(np.tanh(x[4] @ Wx + b), 4))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "wrong: [ 0.5717 -0.3969  0.7352]",
+    "right: [ 0.6821 -0.4211  0.8059]",
+    "last hour alone: [ 0.5717 -0.3969  0.7352]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Wx = np.array([[0.5, -0.4, 0.8]])               # (1, 3): input to hidden",
+        "Wh = np.array([[0.3, 0.1, 0.0],",
+        "               [-0.2, 0.4, 0.1],",
+        "               [0.0, 0.2, 0.5]])                # (3, 3): hidden to hidden",
+        "b = np.array([0.0, 0.1, -0.1])                  # (3,)",
+        "x = np.array([[-0.9], [-1.2], [-0.1], [1.0], [1.3]])   # 5 hours of scaled demand, (5, 1)",
+        "for t in range(len(x)):",
+        "    h_wrong = np.zeros(3)                       # reset every hour",
+        "    h_wrong = np.tanh(x[t] @ Wx + h_wrong @ Wh + b)",
+        "h = np.zeros(3)                                 # once per sequence",
+        "for t in range(len(x)):",
+        "    h = np.tanh(x[t] @ Wx + h @ Wh + b)",
+        "print(\"wrong:\", np.round(h_wrong, 4))",
+        "print(\"right:\", np.round(h, 4))",
+        "print(\"last hour alone:\", np.round(np.tanh(x[4] @ Wx + b), 4))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: [ 0.5717 -0.3969  0.7352]",
+        "right: [ 0.6821 -0.4211  0.8059]",
+        "last hour alone: [ 0.5717 -0.3969  0.7352]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The recurrent network",
+   "text": "ఇదే పునరావృత నెట్‌వర్క్ (RNN): h = tanh(x @ Wx + h @ Wh + b) ను ప్రతి అడుగుకూ ఒకే weights తో పునరావృతం చేస్తుంది, చివరి h మొత్తం sequence ను గుర్తుంచుకుంటుంది. PyTorch లో ఇది nn.RNN(1, 3, batch_first=True): x shape (batch, hours, features), out లో ప్రతి గంట h, h_n లో చివరి h. PyTorch Wx, Wh లను తిప్పి (transposed) (3, 1), (3, 3) గా దాస్తుంది, రెండు biases ఉంచుతుంది. కింద PyTorch RNN కు అవే సంఖ్యలు ఇస్తే మన loop ఇచ్చిన చివరి h నే ఇస్తుంది. ఆ lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "Wx = np.array([[0.5, -0.4, 0.8]])               # (1, 3): input to hidden",
+    "Wh = np.array([[0.3, 0.1, 0.0],",
+    "               [-0.2, 0.4, 0.1],",
+    "               [0.0, 0.2, 0.5]])                # (3, 3): hidden to hidden",
+    "b = np.array([0.0, 0.1, -0.1])                  # (3,)",
+    "x = np.array([[-0.9], [-1.2], [-0.1], [1.0], [1.3]])   # 5 hours of scaled demand, (5, 1)",
+    "h = np.zeros(3)",
+    "for t in range(len(x)):",
+    "    h = np.tanh(x[t] @ Wx + h @ Wh + b)",
+    "print(\"numpy last h:\", np.round(h, 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# rnn = nn.RNN(1, 3, batch_first=True)",
+    "# print(sum(p.numel() for p in rnn.parameters()))   # 18",
+    "# with torch.no_grad():",
+    "#     rnn.weight_ih_l0.copy_(torch.tensor([[0.5], [-0.4], [0.8]]))   # Wx.T",
+    "#     rnn.weight_hh_l0.copy_(torch.tensor([[0.3, -0.2, 0.0], [0.1, 0.4, 0.2], [0.0, 0.1, 0.5]]))   # Wh.T",
+    "#     rnn.bias_ih_l0.copy_(torch.tensor([0.0, 0.1, -0.1]))",
+    "#     rnn.bias_hh_l0.zero_()",
+    "#     x = torch.tensor([[[-0.9], [-1.2], [-0.1], [1.0], [1.3]]])   # (1, 5, 1)",
+    "#     out, h_n = rnn(x)",
+    "# print(out.shape, h_n.shape)   # torch.Size([1, 5, 3]) torch.Size([1, 1, 3])",
+    "# print(h_n[0, 0])             # tensor([ 0.6821, -0.4211,  0.8059])"
+   ],
+   "newLine": 11,
+   "answer": [
+    "numpy last h: [ 0.6821 -0.4211  0.8059]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "Wx = np.array([[0.5, -0.4, 0.8]])               # (1, 3): input to hidden",
+        "Wh = np.array([[0.3, 0.1, 0.0],",
+        "               [-0.2, 0.4, 0.1],",
+        "               [0.0, 0.2, 0.5]])                # (3, 3): hidden to hidden",
+        "b = np.array([0.0, 0.1, -0.1])                  # (3,)",
+        "x = np.array([[-0.9], [-1.2], [-0.1], [1.0], [1.3]])   # 5 hours of scaled demand, (5, 1)",
+        "h = np.zeros(3)",
+        "for t in range(len(x)):",
+        "    h = np.tanh(x[t] @ Wx + h @ Wh + b)",
+        "print(\"numpy last h:\", np.round(h, 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# rnn = nn.RNN(1, 3, batch_first=True)",
+        "# print(sum(p.numel() for p in rnn.parameters()))   # 18",
+        "# with torch.no_grad():",
+        "#     rnn.weight_ih_l0.copy_(torch.tensor([[0.5], [-0.4], [0.8]]))   # Wx.T",
+        "#     rnn.weight_hh_l0.copy_(torch.tensor([[0.3, -0.2, 0.0], [0.1, 0.4, 0.2], [0.0, 0.1, 0.5]]))   # Wh.T",
+        "#     rnn.bias_ih_l0.copy_(torch.tensor([0.0, 0.1, -0.1]))",
+        "#     rnn.bias_hh_l0.zero_()",
+        "#     x = torch.tensor([[[-0.9], [-1.2], [-0.1], [1.0], [1.3]]])   # (1, 5, 1)",
+        "#     out, h_n = rnn(x)",
+        "# print(out.shape, h_n.shape)   # torch.Size([1, 5, 3]) torch.Size([1, 1, 3])",
+        "# print(h_n[0, 0])             # tensor([ 0.6821, -0.4211,  0.8059])"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numpy last h: [ 0.6821 -0.4211  0.8059]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An RNN reads one step at a time and carries a hidden state h: h = tanh(x @ Wx + h @ Wh + b), starting from zeros.",
+  "Unrolling: the same Wx, Wh and b at every step; the h of one step is the old h of the next.",
+  "Shapes: x (d,), Wx (d, H), Wh (H, H), b (H,), h (H,). For a batch, X_t is (n, d) and h is (n, H).",
+  "The last h summarises the sequence; an output layer y = h @ wy + by gives the forecast.",
+  "Weights: d * H + H * H + H, whatever the length of the sequence; PyTorch adds a second bias (+ H): 1,120 for 1 input and 32 units."
+ ],
+ "recap": [
+  "One RNN step is a dense layer that also takes the previous hidden state.",
+  "Start h once per sequence, then loop over time with the same weights; Wh is the memory.",
+  "In PyTorch nn.RNN(d, H, batch_first=True) takes (batch, steps, d) and gives out and h_n; try it in Google Colab."
+ ]
+}

@@ -1,0 +1,533 @@
+{
+ "id": "dl-9-3",
+ "course": "dl",
+ "chapter": 9,
+ "n": 3,
+ "title": "Pooling",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student does max and average pooling by hand in numpy (loops and the reshape trick), works out pooled sizes, sees what pooling keeps when a stroke moves, and uses global average and global max pooling.",
+ "words": [
+  {
+   "te": "సమూహీకరణ",
+   "en": "pooling",
+   "meaning": "Cutting a feature map into small blocks and keeping one number per block, so the map gets smaller."
+  },
+  {
+   "te": "గరిష్ఠ సమూహీకరణ",
+   "en": "max pooling",
+   "meaning": "Keeping the biggest number of each block: the strongest answer of the filter there."
+  },
+  {
+   "te": "సగటు సమూహీకరణ",
+   "en": "average pooling",
+   "meaning": "Keeping the mean of each block: a smoother summary of the filter's answers."
+  },
+  {
+   "te": "సంపూర్ణ సగటు సమూహీకరణ",
+   "en": "global average pooling",
+   "meaning": "Turning each whole feature map into one number, its mean; nn.AdaptiveAvgPool2d(1) in PyTorch."
+  },
+  {
+   "te": "సంపూర్ణ గరిష్ఠ సమూహీకరణ",
+   "en": "global max pooling",
+   "meaning": "Turning each whole feature map into one number, its largest value; nn.AdaptiveMaxPool2d(1) in PyTorch, used by the video's CNN in 9.1."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Max pooling: keep the strongest answer",
+   "text": "సమూహీకరణ (pooling) అంటే లక్షణ పటాన్ని (feature map) చిన్న blocks గా విభజించి, ప్రతి block కు ఒకే సంఖ్య ఉంచడం. గరిష్ఠ సమూహీకరణ (max pooling) లో ఆ ఒక్క సంఖ్య block లోని అతి పెద్దది. లైన్ వారీగా: m ఒక 4 x 4 పటం. m[0:2, 0:2] ఎగువ ఎడమ 2 x 2 block, దాని max 5. నాలుగు blocks, నాలుగు max లు: 5, 2, 4, 7. పటం 4 x 4 నుంచి 2 x 2 అయింది: 16 సంఖ్యలు 4 అయ్యాయి, కానీ ప్రతి block లోని బలమైన జవాబు మిగిలింది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "m = np.array([[1, 3, 0, 2],",
+    "              [5, 2, 1, 0],",
+    "              [0, 4, 7, 1],",
+    "              [2, 1, 3, 6]])",
+    "print(\"top-left block:\", m[0:2, 0:2].tolist(), \"max\", m[0:2, 0:2].max())",
+    "out = np.array([[m[0:2, 0:2].max(), m[0:2, 2:4].max()],",
+    "                [m[2:4, 0:2].max(), m[2:4, 2:4].max()]])",
+    "print(out)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "top-left block: [[1, 3], [5, 2]] max 5",
+    "[[5 2]",
+    " [4 7]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "m = np.array([[1, 3, 0, 2],",
+        "              [5, 2, 1, 0],",
+        "              [0, 4, 7, 1],",
+        "              [2, 1, 3, 6]])",
+        "print(\"top-left block:\", m[0:2, 0:2].tolist(), \"max\", m[0:2, 0:2].max())",
+        "out = np.array([[m[0:2, 0:2].max(), m[0:2, 2:4].max()],",
+        "                [m[2:4, 0:2].max(), m[2:4, 2:4].max()]])",
+        "print(out)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "top-left block: [[1, 3], [5, 2]] max 5",
+        "[[5 2]",
+        " [4 7]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Max and average pooling with a loop",
+   "text": "ఏ పరిమాణం block కైనా ఒకే function. లైన్ వారీగా: pool(m, k, s, how) లో k block పరిమాణం, s అడుగు (stride). Output పరిమాణం (n - k) // s + 1, 9.2 సూత్రమే, padding లేకుండా. ప్రతి (r, c) కు block = m[r * s : r * s + k, ...]. how == \"max\" అయితే block.max(), లేకపోతే block.mean(): అదే సగటు సమూహీకరణ (average pooling). Max బలమైన జవాబును ఉంచుతుంది; సగటు block మొత్తాన్ని మెత్తగా కలుపుతుంది. రెండింటిలోనూ బరువులు (weights) లేవు: pooling ఏమీ నేర్చుకోదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "m = np.array([[1, 3, 0, 2],",
+    "              [5, 2, 1, 0],",
+    "              [0, 4, 7, 1],",
+    "              [2, 1, 3, 6]])",
+    "def pool(m, k, s, how):",
+    "    n_r, n_c = (m.shape[0] - k) // s + 1, (m.shape[1] - k) // s + 1",
+    "    out = np.zeros((n_r, n_c))",
+    "    for r in range(n_r):",
+    "        for c in range(n_c):",
+    "            block = m[r * s:r * s + k, c * s:c * s + k]",
+    "            out[r, c] = block.max() if how == \"max\" else block.mean()",
+    "    return out",
+    "",
+    "print(\"max:\", pool(m, 2, 2, \"max\").tolist())",
+    "print(\"average:\", pool(m, 2, 2, \"mean\").tolist())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "max: [[5.0, 2.0], [4.0, 7.0]]",
+    "average: [[2.75, 0.75], [1.75, 4.25]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "m = np.array([[1, 3, 0, 2],",
+        "              [5, 2, 1, 0],",
+        "              [0, 4, 7, 1],",
+        "              [2, 1, 3, 6]])",
+        "def pool(m, k, s, how):",
+        "    n_r, n_c = (m.shape[0] - k) // s + 1, (m.shape[1] - k) // s + 1",
+        "    out = np.zeros((n_r, n_c))",
+        "    for r in range(n_r):",
+        "        for c in range(n_c):",
+        "            block = m[r * s:r * s + k, c * s:c * s + k]",
+        "            out[r, c] = block.max() if how == \"max\" else block.mean()",
+        "    return out",
+        "",
+        "print(\"max:\", pool(m, 2, 2, \"max\").tolist())",
+        "print(\"average:\", pool(m, 2, 2, \"mean\").tolist())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "max: [[5.0, 2.0], [4.0, 7.0]]",
+        "average: [[2.75, 0.75], [1.75, 4.25]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "What pooling keeps: a moved stroke",
+   "text": "Pooling ఎందుకు? చిన్న జరుపుడు (shift) ను అది మింగేస్తుంది. లైన్ వారీగా: a లో నిలువు గీత column 2 లో, b లో అదే గీత column 3 లో, ఒక pixel జరిగింది. Pooling ముందు రెండు పటాలు 12 cells లో వేరు. 2 x 2 max pooling తర్వాత రెండూ ఒకటే: columns 2 మరియు 3 ఒకే block లో ఉన్నాయి. కాబట్టి జరిగిన digit కూ తర్వాతి layer కు ఒకే సంఖ్యలు వెళ్తాయి. జాగ్రత్త: column 3 నుంచి 4 కు జరిగితే అది వేరే block, అక్కడ pooling కాపాడదు. అందుకే 9.1 లో CNN జరిపిన digits పై 61 percent మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "a = np.zeros((6, 6), dtype=int)",
+    "a[:, 2] = 9                       # a vertical stroke in column 2",
+    "b = np.zeros((6, 6), dtype=int)",
+    "b[:, 3] = 9                       # the same stroke moved one column right",
+    "def maxpool2(m):",
+    "    return m.reshape(3, 2, 3, 2).max(axis=(1, 3))",
+    "",
+    "print(\"cells that differ before pooling:\", int((a != b).sum()))",
+    "print(\"cells that differ after pooling:\", int((maxpool2(a) != maxpool2(b)).sum()))",
+    "print(maxpool2(a))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "cells that differ before pooling: 12",
+    "cells that differ after pooling: 0",
+    "[[0 9 0]",
+    " [0 9 0]",
+    " [0 9 0]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "a = np.zeros((6, 6), dtype=int)",
+        "a[:, 2] = 9                       # a vertical stroke in column 2",
+        "b = np.zeros((6, 6), dtype=int)",
+        "b[:, 3] = 9                       # the same stroke moved one column right",
+        "def maxpool2(m):",
+        "    return m.reshape(3, 2, 3, 2).max(axis=(1, 3))",
+        "",
+        "print(\"cells that differ before pooling:\", int((a != b).sum()))",
+        "print(\"cells that differ after pooling:\", int((maxpool2(a) != maxpool2(b)).sum()))",
+        "print(maxpool2(a))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cells that differ before pooling: 12",
+        "cells that differ after pooling: 0",
+        "[[0 9 0]",
+        " [0 9 0]",
+        " [0 9 0]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Global pooling: one number per map, average or max",
+   "text": "చివరి దశలో ఒక్కో పటాన్ని పూర్తిగా ఒకే సంఖ్యగా చేయవచ్చు. రెండు దారులు: మొత్తం పటం సగటు, ఇదే సంపూర్ణ సగటు సమూహీకరణ (global average pooling); మొత్తం పటంలో అతి పెద్ద సంఖ్య, ఇదే సంపూర్ణ గరిష్ఠ సమూహీకరణ (global max pooling). లైన్ వారీగా: maps shape (3, 4, 4): 3 filters, ఒక్కొక్కటి 4 x 4 పటం. maps.mean(axis=(1, 2)) ప్రతి పటం సగటు, maps.max(axis=(1, 2)) ప్రతి పటం max: రెండూ 3 సంఖ్యలు. ఒక్కసారే బలంగా పనిచేసిన filter (8) కు సగటు 0.5 మాత్రమే, max 8 ను అలాగే ఉంచుతుంది. 9.1 లోని వీడియో CNN global max pooling వాడుతుంది: 32 పటాలను 32 సంఖ్యలుగా చేసి Linear(32, 10) కు ఇస్తుంది. ఆకు ఫోటోలో మచ్చ ఎక్కడ ఉన్నా 'మచ్చల filter' max పెరుగుతుంది: స్థానం కాదు, ఉందా లేదా అనేది ముఖ్యం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "maps = np.zeros((3, 4, 4))",
+    "maps[0, 0, 0] = 8        # filter 0 fires once, in a corner",
+    "maps[1] = 1              # filter 1 fires a little everywhere",
+    "maps[2, 3, 3] = 8        # filter 2 fires once, in the other corner",
+    "g_avg = maps.mean(axis=(1, 2))",
+    "g_max = maps.max(axis=(1, 2))",
+    "print(\"maps:\", maps.shape, \"then\", g_avg.shape)",
+    "print(\"global average:\", g_avg)",
+    "print(\"global max:\", g_max)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "maps: (3, 4, 4) then (3,)",
+    "global average: [0.5 1.  0.5]",
+    "global max: [8. 1. 8.]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "maps = np.zeros((3, 4, 4))",
+        "maps[0, 0, 0] = 8        # filter 0 fires once, in a corner",
+        "maps[1] = 1              # filter 1 fires a little everywhere",
+        "maps[2, 3, 3] = 8        # filter 2 fires once, in the other corner",
+        "g_avg = maps.mean(axis=(1, 2))",
+        "g_max = maps.max(axis=(1, 2))",
+        "print(\"maps:\", maps.shape, \"then\", g_avg.shape)",
+        "print(\"global average:\", g_avg)",
+        "print(\"global max:\", g_max)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "maps: (3, 4, 4) then (3,)",
+        "global average: [0.5 1.  0.5]",
+        "global max: [8. 1. 8.]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Pooling an odd-sized map",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక 7 x 7 పటం, 2 x 2 max pooling, stride 2. 7 ను 2 తో భాగిస్తే 3.5. Pooled పటం ఎంత? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n, k, s = 7, 2, 2",
+    "print(\"pooled size:\", (n - k) // s + 1)",
+    "print(\"block starts:\", list(range(0, n - k + 1, s)))",
+    "print(\"last row and column used:\", ((n - k) // s) * s + k - 1)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "pooled size: 3",
+    "block starts: [0, 2, 4]",
+    "last row and column used: 5"
+   ],
+   "guess": {
+    "question": "What size is the pooled map?",
+    "options": [
+     "4 x 4, the last block is half",
+     "3 x 3, the last row and column are dropped",
+     "3.5 x 3.5",
+     "7 x 7"
+    ],
+    "answer": 1,
+    "explain": "Blocks start at 0, 2 and 4; a block at 6 would need row and column 7, which do not exist. (7 - 2) // 2 + 1 = 3, and row and column 6 are not used."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n, k, s = 7, 2, 2",
+        "print(\"pooled size:\", (n - k) // s + 1)",
+        "print(\"block starts:\", list(range(0, n - k + 1, s)))",
+        "print(\"last row and column used:\", ((n - k) // s) * s + k - 1)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n, k, s = 7, 2, 2",
+        "print(\"pooled size:\", (n - k) // s + 1)",
+        "print(\"block starts:\", list(range(0, n - k + 1, s)))",
+        "print(\"last row and column used:\", ((n - k) // s) * s + k - 1)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pooled size: 3",
+        "block starts: [0, 2, 4]",
+        "last row and column used: 5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the reshape trick on the wrong axes",
+   "text": "చాలామంది చేసే తప్పు: loop లేకుండా reshape తో pooling చేసేటప్పుడు తప్పు axes వాడటం. 4 x 4 పటాన్ని reshape(2, 2, 2, 2) చేస్తే axes అర్థం: (block row, row inside, block column, column inside). Kiran max(axis=(2, 3)) రాస్తాడు: అది blocks ను కాదు, వరుసల జంటలను కలుపుతుంది, జవాబు [[3, 5], [7, 6]]. సరైనది max(axis=(1, 3)): ప్రతి block లోపలి వరుస, లోపలి column: [[5, 2], [4, 7]], loop జవాబుతో సమానం. సరిదిద్దడం: reshape(n // 2, 2, m // 2, 2) తర్వాత axis=(1, 3); ఎప్పుడూ ఒక చిన్న ఉదాహరణను loop తో సరిచూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "m = np.array([[1, 3, 0, 2],",
+    "              [5, 2, 1, 0],",
+    "              [0, 4, 7, 1],",
+    "              [2, 1, 3, 6]])",
+    "wrong = m.reshape(2, 2, 2, 2).max(axis=(2, 3))",
+    "right = m.reshape(2, 2, 2, 2).max(axis=(1, 3))",
+    "print(\"wrong:\", wrong.tolist())",
+    "print(\"right:\", right.tolist())"
+   ],
+   "newLine": 7,
+   "answer": [
+    "wrong: [[3, 5], [7, 6]]",
+    "right: [[5, 2], [4, 7]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "m = np.array([[1, 3, 0, 2],",
+        "              [5, 2, 1, 0],",
+        "              [0, 4, 7, 1],",
+        "              [2, 1, 3, 6]])",
+        "wrong = m.reshape(2, 2, 2, 2).max(axis=(2, 3))",
+        "right = m.reshape(2, 2, 2, 2).max(axis=(1, 3))",
+        "print(\"wrong:\", wrong.tolist())",
+        "print(\"right:\", right.tolist())"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: [[3, 5], [7, 6]]",
+        "right: [[5, 2], [4, 7]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Pooling: smaller maps that keep the strong answers",
+   "text": "ఇదే సమూహీకరణ (pooling): k x k blocks కు ఒక్కో సంఖ్య (max లేదా సగటు), పరిమాణం (n - k) // s + 1, బరువులు ఏవీ లేవు. ఇది పటాలను చిన్నవి చేస్తుంది (తర్వాతి layers కు తక్కువ పని), చిన్న జరుపుడును మింగేస్తుంది. PyTorch లో nn.MaxPool2d(2), nn.AvgPool2d(2), సంపూర్ణ సగటుకు nn.AdaptiveAvgPool2d(1), సంపూర్ణ max కు nn.AdaptiveMaxPool2d(1) (9.1 లోని వీడియో CNN వాడేది ఇదే). కింది lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "m = np.array([[1, 3, 0, 2],",
+    "              [5, 2, 1, 0],",
+    "              [0, 4, 7, 1],",
+    "              [2, 1, 3, 6]])",
+    "print(\"numpy max pool:\", m.reshape(2, 2, 2, 2).max(axis=(1, 3)).tolist())",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# x = torch.tensor([[1., 3, 0, 2], [5, 2, 1, 0], [0, 4, 7, 1], [2, 1, 3, 6]]).reshape(1, 1, 4, 4)",
+    "# print(nn.MaxPool2d(2)(x)[0, 0].tolist())             # [[5.0, 2.0], [4.0, 7.0]]",
+    "# print(nn.AvgPool2d(2)(x)[0, 0].tolist())             # [[2.75, 0.75], [1.75, 4.25]]",
+    "# print(nn.AdaptiveAvgPool2d(1)(x).flatten().tolist())  # [2.375]",
+    "# print(nn.AdaptiveMaxPool2d(1)(x).flatten().tolist())  # [7.0]",
+    "# print(sum(p.numel() for p in nn.MaxPool2d(2).parameters()))   # 0"
+   ],
+   "newLine": 7,
+   "answer": [
+    "numpy max pool: [[5, 2], [4, 7]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "m = np.array([[1, 3, 0, 2],",
+        "              [5, 2, 1, 0],",
+        "              [0, 4, 7, 1],",
+        "              [2, 1, 3, 6]])",
+        "print(\"numpy max pool:\", m.reshape(2, 2, 2, 2).max(axis=(1, 3)).tolist())",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# x = torch.tensor([[1., 3, 0, 2], [5, 2, 1, 0], [0, 4, 7, 1], [2, 1, 3, 6]]).reshape(1, 1, 4, 4)",
+        "# print(nn.MaxPool2d(2)(x)[0, 0].tolist())             # [[5.0, 2.0], [4.0, 7.0]]",
+        "# print(nn.AvgPool2d(2)(x)[0, 0].tolist())             # [[2.75, 0.75], [1.75, 4.25]]",
+        "# print(nn.AdaptiveAvgPool2d(1)(x).flatten().tolist())  # [2.375]",
+        "# print(nn.AdaptiveMaxPool2d(1)(x).flatten().tolist())  # [7.0]",
+        "# print(sum(p.numel() for p in nn.MaxPool2d(2).parameters()))   # 0"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "numpy max pool: [[5, 2], [4, 7]]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Pooling: cut the map into k x k blocks (stride s) and keep one number per block; size (n - k) // s + 1; no weights.",
+  "Max pooling keeps the strongest answer in each block; average pooling keeps the block's mean.",
+  "A 2 x 2 max pool hides a 1-pixel move that stays inside a block; a move across a block border still shows.",
+  "Reshape trick for 2 x 2 blocks: m.reshape(n // 2, 2, w // 2, 2).max(axis=(1, 3)).",
+  "Global pooling gives one number per map, whatever its size: maps.mean(axis=(1, 2)) for average, maps.max(axis=(1, 2)) for max (the video's CNN uses global max)."
+ ],
+ "recap": [
+  "Pooling makes maps smaller and a little shift-proof, and learns nothing.",
+  "Check sizes with (n - k) // s + 1: an odd row or column at the end is dropped.",
+  "In PyTorch: nn.MaxPool2d(2), nn.AvgPool2d(2), nn.AdaptiveAvgPool2d(1) and nn.AdaptiveMaxPool2d(1); try them in Google Colab."
+ ]
+}

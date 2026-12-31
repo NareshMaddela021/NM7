@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-9-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "One place: (window * f).sum(), where window = img[r:r + k, c:c + k].",
+   "Places per side: n - k + 1 without padding; (n - k + 2p) // s + 1 with padding p and stride s.",
+   "np.pad(a, p) adds p rings of zeros around a 2-D array.",
+   "Vertical edges: [[-1, 0, 1]] in every row; horizontal edges: its transpose.",
+   "Colour: a filter of shape (channels, k, k); multiply with the window of every channel and add all, plus a bias."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nboard = np.arange(16).reshape(4, 4)\nprint(board[1:3, 2:4])\n",
+    "note": "A 2 x 2 window whose top-left corner is row 1, column 2."
+   },
+   {
+    "code": "print(np.pad(np.ones((2, 2), dtype=int), 2).shape)\n",
+    "note": "Two rings of zeros turn 2 x 2 into 6 x 6."
+   },
+   {
+    "code": "print(list(range(0, 9 - 3 + 1, 3)))\n",
+    "note": "Window starts along a side of 9 with k = 3 and stride 3: 0, 3, 6."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# layer = nn.Conv2d(3, 8, 3, padding=1)\n# print(tuple(layer(torch.zeros(1, 3, 32, 32)).shape))   # (1, 8, 32, 32)\n",
+    "note": "8 filters on a colour 32 x 32 photo; padding 1 keeps 32 x 32."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Looping range(n - k): the last row and column of places are lost.",
+    "fix": "There are n - k + 1 places: range(n - k + 1)."
+   },
+   {
+    "mistake": "Using (n - k + 2p) / s + 1 as a size: it can be 4.5.",
+    "fix": "Round down with //: a window that sticks out is not used."
+   },
+   {
+    "mistake": "Multiplying window @ f (a matrix product).",
+    "fix": "Convolution multiplies number by number: (window * f).sum()."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A 10 x 10 picture and a 3 x 3 filter, no padding, stride 1. What is the feature map's size?",
+   "options": [
+    "10 x 10",
+    "7 x 7",
+    "8 x 8",
+    "9 x 9"
+   ],
+   "answer": 2,
+   "explain": "10 - 3 + 1 = 8 places per side."
+  },
+  {
+   "q": "Which filter responds most to a vertical edge (light on the left, dark on the right)?",
+   "options": [
+    "[[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]]",
+    "[[-1, -1, -1], [0, 0, 0], [1, 1, 1]]",
+    "[[1, 1, 1], [1, 1, 1], [1, 1, 1]]",
+    "[[0, 0, 0], [0, 1, 0], [0, 0, 0]]"
+   ],
+   "answer": 0,
+   "explain": "It subtracts the left column from the right column, so it is big where ink rises from left to right."
+  },
+  {
+   "q": "28 x 28 picture, 5 x 5 filter, padding 2, stride 1. Output size?",
+   "options": [
+    "24",
+    "28",
+    "26",
+    "32"
+   ],
+   "answer": 1,
+   "explain": "(28 - 5 + 4) // 1 + 1 = 28: padding (k - 1) / 2 keeps the size."
+  },
+  {
+   "q": "8 x 8 picture, 3 x 3 filter, padding 0, stride 2. Output size?",
+   "options": [
+    "3",
+    "4",
+    "2",
+    "3.5"
+   ],
+   "answer": 0,
+   "explain": "(8 - 3 + 0) // 2 + 1 = 2 + 1 = 3: windows start at 0, 2 and 4."
+  },
+  {
+   "q": "A colour photo has 3 channels. One 3 x 3 filter for it has how many weights, with its bias?",
+   "options": [
+    "9",
+    "10",
+    "27",
+    "28"
+   ],
+   "answer": 3,
+   "explain": "3 channels x 3 x 3 = 27 weights, plus one bias: 28."
+  }
+ ]
+}

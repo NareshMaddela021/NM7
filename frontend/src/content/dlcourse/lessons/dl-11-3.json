@@ -1,0 +1,910 @@
+{
+ "lesson": "dl-11-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An LSTM box with a straight line for the cell state c running through it; three small valves on it marked forget, input and output, each a number from 0 to 1."
+  },
+  "example": "To forecast the 7 pm demand, a model should remember yesterday's 7 pm peak, 24 hours back. A plain RNN has forgotten it by then; an LSTM's forget gate can keep it.",
+  "name": "LSTM and GRU",
+  "definition": "RNNs with sigmoid gates: the LSTM keeps a cell state with forget, input and output gates; the GRU uses update and reset gates on h, with fewer weights.",
+  "usedIn": "Day-ahead electricity demand forecasts, Telugu speech and handwriting recognition, review sentiment (12.3) and sensor streams from farm pumps and factory machines."
+ },
+ "questions": [
+  {
+   "id": "dl-11-3-q1",
+   "display": "11.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Gates from scores",
+   "prompt": "The first line gives gate scores; the second line gives the values they guard (the same count).\nEach gate is sigmoid(score) = 1 / (1 + exp(-score)). Print gates followed by the gates, then through followed by gate * value for each pair, all with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "-4 0 4\n10 10 10\n",
+     "out": "gates 0.018 0.500 0.982\nthrough 0.180 5.000 9.820"
+    },
+    {
+     "in": "2.7 3.6\n-1.5 -9.5\n",
+     "out": "gates 0.937 0.973\nthrough -1.406 -9.247"
+    },
+    {
+     "in": "1.8 -0.3 -1.5 0.6 -3.6\n-8 -0.5 -6 9 -0.5\n",
+     "out": "gates 0.858 0.426 0.182 0.646 0.027\nthrough -6.865 -0.213 -1.095 5.811 -0.013"
+    },
+    {
+     "in": "-0.9 -0.9 0.6 -0.6 0.3\n-4 4.5 2 -0.5 -9\n",
+     "out": "gates 0.289 0.289 0.646 0.354 0.574\nthrough -1.156 1.301 1.291 -0.177 -5.170"
+    },
+    {
+     "in": "-2.1 2.4 -1.5 2.4\n-1.5 5.5 4.5 -5\n",
+     "out": "gates 0.109 0.917 0.182 0.917\nthrough -0.164 5.043 0.821 -4.584"
+    },
+    {
+     "in": "0.6 3 -1.2 3\n-4 -4 -9.5 -9\n",
+     "out": "gates 0.646 0.953 0.231 0.953\nthrough -2.583 -3.810 -2.199 -8.573"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "gates 0.018 0.500 0.982; through 0.180 5.000 9.820."
+    },
+    {
+     "test": 1,
+     "why": "gates 0.937 0.973; through -1.406 -9.247."
+    },
+    {
+     "test": 2,
+     "why": "gates 0.858 0.426 0.182 0.646 0.027; through -6.865 -0.213 -1.095 5.811 -0.013."
+    }
+   ],
+   "hints": {
+    "idea": "A gate is a sigmoid: 0 for very negative scores, 0.5 at 0, almost 1 for big scores.",
+    "approach": "sigmoid works on a whole numpy array; then multiply the two arrays number by number.",
+    "outline": "gates = 1 / (1 + np.exp(-scores)); through = gates * values; print both lines with 3 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the scores and the values into numpy arrays.",
+     "gates = 1 / (1 + np.exp(-scores)).",
+     "through = gates * values.",
+     "Print the two lines with 3 decimals."
+    ],
+    "why": "Every LSTM and GRU gate is this: a learned score through a sigmoid, multiplied with a value. The network never makes a hard yes or no; it lets a share through. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nscores = np.array([float(v) for v in input().split()])\nvalues = np.array([float(v) for v in input().split()])\ngates = sigmoid(scores)\nprint(\"gates\", \" \".join(f\"{g:.3f}\" for g in gates))\nprint(\"through\", \" \".join(f\"{v:.3f}\" for v in gates * values))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nscores = np.array([float(v) for v in input().split()])\nvalues = np.array([float(v) for v in input().split()])\n# each gate is the sigmoid of its score; it multiplies its value\ngates = scores\nprint(\"gates\", \" \".join(f\"{g:.3f}\" for g in gates))\nprint(\"through\", \" \".join(f\"{v:.3f}\" for v in values))\n"
+   },
+   "mistake": {
+    "text": "Using np.tanh for the gates.",
+    "why": "tanh goes from -1 to 1, so a gate could be negative and flip the value; gates use sigmoid."
+   }
+  },
+  {
+   "id": "dl-11-3-q2",
+   "display": "11.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Update the cell",
+   "prompt": "The input is one line: c_old f i g o (the old cell state, the forget, input and output gates already between 0 and 1, and the candidate g).\nPrint c <c> with c = f * c_old + i * g and h <h> with h = o * tanh(c), both with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 0.9526 0.2689 0.4621 0.7311\n",
+     "out": "c 2.0295\nh 0.7063"
+    },
+    {
+     "in": "-0.2 0.23 0.05 0.82 0.73\n",
+     "out": "c -0.0050\nh -0.0036"
+    },
+    {
+     "in": "2.7 0.96 0.39 0.36 0.79\n",
+     "out": "c 2.7324\nh 0.7833"
+    },
+    {
+     "in": "2.3 0.17 0.2 -0.92 0.22\n",
+     "out": "c 0.2070\nh 0.0449"
+    },
+    {
+     "in": "1.8 0.61 0.11 0.33 0.13\n",
+     "out": "c 1.1343\nh 0.1056"
+    },
+    {
+     "in": "0.3 0.85 0.78 -0.71 0.28\n",
+     "out": "c -0.2988\nh -0.0813"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "c = 0.9526 x 2 + 0.2689 x 0.4621 = 2.0295; h = 0.7311 x tanh(c) = 0.7063."
+    },
+    {
+     "test": 1,
+     "why": "c = 0.23 x -0.2 + 0.05 x 0.82 = -0.0050; h = 0.73 x tanh(c) = -0.0036."
+    },
+    {
+     "test": 2,
+     "why": "c = 0.96 x 2.7 + 0.39 x 0.36 = 2.7324; h = 0.79 x tanh(c) = 0.7833."
+    }
+   ],
+   "hints": {
+    "idea": "The forget gate scales the old memory, the input gate scales the new candidate, and the output gate scales what is shown.",
+    "approach": "Two lines of arithmetic: the cell first, then h from the new cell.",
+    "outline": "c = f * c_old + i * g; h = o * np.tanh(c); print both with 4 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five numbers.",
+     "c = f * c_old + i * g.",
+     "h = o * np.tanh(c), using the new c.",
+     "Print c and h with 4 decimals."
+    ],
+    "why": "The cell is only multiplied and added, never squashed through tanh on its way to the next step. That is why an LSTM can carry a memory for many steps. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nc_old, f, i, g, o = [float(v) for v in input().split()]\nc = f * c_old + i * g\nh = o * np.tanh(c)\nprint(f\"c {c:.4f}\")\nprint(f\"h {h:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nc_old, f, i, g, o = [float(v) for v in input().split()]\n# keep part of the old cell, add part of the candidate, show part of tanh(c)\nc = c_old\nh = np.tanh(c)\nprint(f\"c {c:.4f}\")\nprint(f\"h {h:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using c_old in h = o * tanh(c).",
+    "why": "h is made from the new cell state, after forgetting and adding."
+   }
+  },
+  {
+   "id": "dl-11-3-q3",
+   "display": "11.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "RNN, GRU and LSTM sizes",
+   "prompt": "The input is one line: d H (input features and hidden units).\nPrint three lines with the PyTorch weight counts (two bias vectors per set): rnn <count>, gru <count> and lstm <count>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "1 32\n",
+     "out": "rnn 1120\ngru 3360\nlstm 4480"
+    },
+    {
+     "in": "1 3\n",
+     "out": "rnn 18\ngru 54\nlstm 72"
+    },
+    {
+     "in": "21 256\n",
+     "out": "rnn 71424\ngru 214272\nlstm 285696"
+    },
+    {
+     "in": "40 256\n",
+     "out": "rnn 76288\ngru 228864\nlstm 305152"
+    },
+    {
+     "in": "20 16\n",
+     "out": "rnn 608\ngru 1824\nlstm 2432"
+    },
+    {
+     "in": "4 128\n",
+     "out": "rnn 17152\ngru 51456\nlstm 68608"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One set is 32 x (1 + 32 + 2) = 1120; GRU 3 sets and LSTM 4: rnn 1120; gru 3360; lstm 4480."
+    },
+    {
+     "test": 1,
+     "why": "One set is 3 x (1 + 3 + 2) = 18; GRU 3 sets and LSTM 4: rnn 18; gru 54; lstm 72."
+    },
+    {
+     "test": 2,
+     "why": "One set is 256 x (21 + 256 + 2) = 71424; GRU 3 sets and LSTM 4: rnn 71424; gru 214272; lstm 285696."
+    }
+   ],
+   "hints": {
+    "idea": "One set of weights is Wx (d x H), Wh (H x H) and two biases of H. A GRU has 3 sets, an LSTM 4.",
+    "approach": "one = H * (d + H + 2); multiply by 1, 3 and 4.",
+    "outline": "one = H * (d + H + 2); print one, 3 * one, 4 * one."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d and H.",
+     "One set: H * (d + H + 2).",
+     "RNN 1 set, GRU 3, LSTM 4.",
+     "Print the three counts."
+    ],
+    "why": "With d = 1 and H = 32 this gives the video's 1,120, 3,360 and 4,480. Gates cost weights: an LSTM is four RNNs' worth, which is why the GRU is popular when data is small. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nd, H = map(int, input().split())\none = H * (d + H + 2)\nprint(\"rnn\", one)\nprint(\"gru\", 3 * one)\nprint(\"lstm\", 4 * one)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd, H = map(int, input().split())\n# one set: Wx (d x H), Wh (H x H) and two biases of H; GRU has 3 sets, LSTM 4\none = d * H + H * H + H\nprint(\"rnn\", one)\nprint(\"gru\", one)\nprint(\"lstm\", one)\n"
+   },
+   "mistake": {
+    "text": "Forgetting PyTorch's second bias.",
+    "why": "PyTorch stores bias_ih and bias_hh, so each set has H * (d + H + 2) weights, not H * (d + H + 1)."
+   }
+  },
+  {
+   "id": "dl-11-3-q4",
+   "display": "11.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How long does the cell remember?",
+   "prompt": "The input is one line: c0 f limit. An LSTM cell starts at c0 and gets no new input, so each step it is multiplied by the forget gate f (between 0 and 1).\nPrint after 10 steps <c> (4 decimals). Then print below <limit> after <k> steps: the number of steps until the cell is first below limit (print limit as given).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 0.97 0.5\n",
+     "out": "after 10 steps 0.7374\nbelow 0.5 after 23 steps"
+    },
+    {
+     "in": "1.1 0.7 0.2\n",
+     "out": "after 10 steps 0.0311\nbelow 0.2 after 5 steps"
+    },
+    {
+     "in": "4.4 0.8 0.05\n",
+     "out": "after 10 steps 0.4724\nbelow 0.05 after 21 steps"
+    },
+    {
+     "in": "1.7 0.5 0.2\n",
+     "out": "after 10 steps 0.0017\nbelow 0.2 after 4 steps"
+    },
+    {
+     "in": "2.2 0.99 0.5\n",
+     "out": "after 10 steps 1.9896\nbelow 0.5 after 148 steps"
+    },
+    {
+     "in": "2.8 0.8 0.1\n",
+     "out": "after 10 steps 0.3006\nbelow 0.1 after 15 steps"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "after 10 steps 0.7374; below 0.5 after 23 steps."
+    },
+    {
+     "test": 1,
+     "why": "after 10 steps 0.0311; below 0.2 after 5 steps."
+    },
+    {
+     "test": 2,
+     "why": "after 10 steps 0.4724; below 0.05 after 21 steps."
+    }
+   ],
+   "hints": {
+    "idea": "No input means c = f * c each step: after t steps c0 * f ** t.",
+    "approach": "A loop of 10 multiplications for the first line; a while loop that counts for the second.",
+    "outline": "c = c0; 10 times c = f * c; print. Then c = c0, steps = 0; while c >= limit: c = f * c; steps += 1; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read c0, f and limit.",
+     "Multiply by f ten times and print.",
+     "Start again from c0 and count steps while c is at least limit.",
+     "Print the count."
+    ],
+    "why": "With f = 0.97 a memory still keeps about 40 percent after 30 steps; a plain RNN's memory is gone long before. The forget gate learns how long to remember. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nc0, f, limit = [float(v) for v in input().split()]\nc = c0\nfor _ in range(10):\n    c = f * c\nprint(f\"after 10 steps {c:.4f}\")\nc, steps = c0, 0\nwhile c >= limit:\n    c = f * c\n    steps += 1\nprint(f\"below {limit:g} after {steps} steps\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nc0, f, limit = [float(v) for v in input().split()]\n# no input: every step the cell is multiplied by the forget gate f\nc = c0\nprint(f\"after 10 steps {c:.4f}\")\nprint(f\"below {limit:g} after {0} steps\")\n"
+   },
+   "mistake": {
+    "text": "Counting the steps while c > limit, then printing one step too few or too many.",
+    "why": "Stop at the first step where c is below limit: loop while c >= limit, counting each multiplication."
+   }
+  },
+  {
+   "id": "dl-11-3-q5",
+   "display": "11.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One LSTM step for one unit",
+   "prompt": "The first line is x h c (the input, the old hidden state and the old cell state). Then four gate lines in the order i, f, g, o. Each gate line is wx wh b: its score is wx * x + wh * h + b.\ni, f and o are sigmoid of their scores, g is tanh of its score. c = f * c_old + i * g, h = o * tanh(c). Print six lines: i, f, g, o, c and h, each as <name> <value> with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 0 0\n2 0 1\n0 0.5 -1\n1.5 0.5 0\n1 0 2\n",
+     "out": "i 0.9526\nf 0.2689\ng 0.9051\no 0.9526\nc 0.8622\nh 0.6643"
+    },
+    {
+     "in": "0.9 -0.8 -1.4\n-0.5 0.4 -0.7\n0.9 0.8 -0.6\n-0.3 -0.3 -0.1\n-0.5 1.1 -1.2\n",
+     "out": "i 0.1869\nf 0.3941\ng -0.1293\no 0.0738\nc -0.5759\nh -0.0383"
+    },
+    {
+     "in": "-1.2 0.2 -1.2\n0.7 0.2 0.2\n0.7 -0.7 -0.1\n-0.6 -0.1 -1.1\n0.1 0.3 0.3\n",
+     "out": "i 0.3543\nf 0.2535\ng -0.3799\no 0.5597\nc -0.4388\nh -0.2310"
+    },
+    {
+     "in": "0.8 -0.2 1.4\n0.5 0.3 -0.7\n-0.4 0.3 -0.5\n-0.7 0.8 -0.6\n-0.5 0.4 -0.6\n",
+     "out": "i 0.4110\nf 0.2932\ng -0.8668\no 0.2535\nc 0.0542\nh 0.0137"
+    },
+    {
+     "in": "0.4 -0.7 -0.6\n0.4 0.9 0.4\n0.6 0.7 0.9\n-0.4 -0.3 0.3\n0.1 -1.1 -0.1\n",
+     "out": "i 0.4825\nf 0.6570\ng 0.3364\no 0.6704\nc -0.2319\nh -0.1527"
+    },
+    {
+     "in": "0.8 0.8 1.6\n0.7 0.4 1.2\n-0.5 -0.1 0.4\n-0.4 0.8 -1.1\n0.3 -0.1 -0.9\n",
+     "out": "i 0.8889\nf 0.4800\ng -0.6527\no 0.3230\nc 0.1878\nh 0.0600"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "i 0.9526; f 0.2689; g 0.9051; o 0.9526; c 0.8622; h 0.6643."
+    },
+    {
+     "test": 1,
+     "why": "i 0.1869; f 0.3941; g -0.1293; o 0.0738; c -0.5759; h -0.0383."
+    },
+    {
+     "test": 2,
+     "why": "i 0.3543; f 0.2535; g -0.3799; o 0.5597; c -0.4388; h -0.2310."
+    }
+   ],
+   "hints": {
+    "idea": "Four scores from the same x and old h, each with its own three weights; then the cell and h.",
+    "approach": "Keep the four gate lines in a dict or a list; sigmoid for i, f, o and tanh for g.",
+    "outline": "scores; i, f, o = sigmoid; g = tanh; c = f * c + i * g; h = o * np.tanh(c); print six lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, h, c and the four gate lines.",
+     "Each score is wx * x + wh * h + b.",
+     "i, f, o = sigmoid of their scores; g = tanh of its score.",
+     "c = f * c + i * g, then h = o * np.tanh(c).",
+     "Print the six values with 4 decimals."
+    ],
+    "why": "This is a full LSTM step; PyTorch does exactly this for every unit, with matrices instead of single weights. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nx, h, c = [float(v) for v in input().split()]\ngates = {}\nfor name in [\"i\", \"f\", \"g\", \"o\"]:\n    gates[name] = [float(v) for v in input().split()]\nscore = {k: wx * x + wh * h + b for k, (wx, wh, b) in gates.items()}\ni = sigmoid(score[\"i\"])\nf = sigmoid(score[\"f\"])\ng = np.tanh(score[\"g\"])\no = sigmoid(score[\"o\"])\nc = f * c + i * g\nh = o * np.tanh(c)\nfor name, v in [(\"i\", i), (\"f\", f), (\"g\", g), (\"o\", o), (\"c\", c), (\"h\", h)]:\n    print(f\"{name} {v:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nx, h, c = [float(v) for v in input().split()]\ngates = {}\nfor name in [\"i\", \"f\", \"g\", \"o\"]:\n    gates[name] = [float(v) for v in input().split()]\n# each gate's score is wx * x + wh * h + b; i, f, o use sigmoid and g uses tanh\nfor name in [\"i\", \"f\", \"g\", \"o\", \"c\", \"h\"]:\n    print(f\"{name} {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the new h when working out the gate scores.",
+    "why": "All four gates use the old h; the new h is made last, from the new cell."
+   }
+  },
+  {
+   "id": "dl-11-3-q6",
+   "display": "11.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "One GRU step for one unit",
+   "prompt": "The first line is x h (the input and the old hidden state). Then three lines in the order r, z, n, each wx wh b.\nAs in PyTorch: r = sigmoid(wx * x + wh * h + b), z the same with its own weights, n = tanh(wx * x + b + r * (wh * h)) with n's weights, and the new h = (1 - z) * n + z * h. Print four lines: r, z, n and h, each as <name> <value> with exactly 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 0.8\n0 0 0\n0 0 4\n-1.5 0.5 0\n",
+     "out": "r 0.5000\nz 0.9820\nn -0.8617\nh 0.7701"
+    },
+    {
+     "in": "-0.4 0.5\n1.1 -0.8 0.9\n-0.6 -1.1 0.5\n-0.4 -0.8 1\n",
+     "out": "r 0.5150\nz 0.5474\nn 0.7416\nh 0.6094"
+    },
+    {
+     "in": "0.9 0.4\n0.5 -0.3 1.1\n0.7 -1.1 -0.1\n0.5 -0.1 -0.4\n",
+     "out": "r 0.8069\nz 0.5225\nn 0.0177\nh 0.2175"
+    },
+    {
+     "in": "-0.8 1\n-0.4 0.8 0.9\n-0.2 -0.3 -0.5\n-1.2 0.7 -0.9\n",
+     "out": "r 0.8829\nz 0.3452\nn 0.5902\nh 0.7317"
+    },
+    {
+     "in": "-0.5 -0.6\n0.2 0.2 -0.4\n1.2 0.6 -0.1\n-0.9 -0.6 -0.7\n",
+     "out": "r 0.3498\nz 0.2573\nn -0.1234\nh -0.2461"
+    },
+    {
+     "in": "0.2 -0.8\n0.4 0.2 0.3\n-0.4 -0.2 -0.4\n-1.2 -0.7 -0.6\n",
+     "out": "r 0.5548\nz 0.4207\nn -0.4849\nh -0.6174"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "r 0.5000; z 0.9820; n -0.8617; h 0.7701."
+    },
+    {
+     "test": 1,
+     "why": "r 0.5150; z 0.5474; n 0.7416; h 0.6094."
+    },
+    {
+     "test": 2,
+     "why": "r 0.8069; z 0.5225; n 0.0177; h 0.2175."
+    }
+   ],
+   "hints": {
+    "idea": "The reset gate r only touches the old h inside n; the update gate z mixes n with the old h.",
+    "approach": "Work out r and z first, then n with r inside, then the mix.",
+    "outline": "r, z = sigmoid(...); n = np.tanh(nx * x + nb + r * (nh * h)); h_new = (1 - z) * n + z * h; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, h and the three weight lines.",
+     "r and z: sigmoid of their scores.",
+     "n = tanh(wx * x + b + r * (wh * h)) with n's weights.",
+     "h_new = (1 - z) * n + z * h.",
+     "Print r, z, n and h_new with 4 decimals."
+    ],
+    "why": "The GRU does with two gates what the LSTM does with three and a cell, so it has fewer weights (3,360 against 4,480 at 32 units). z close to 1 keeps the old state, like an open forget gate. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nx, h = [float(v) for v in input().split()]\nrw = [float(v) for v in input().split()]\nzw = [float(v) for v in input().split()]\nnw = [float(v) for v in input().split()]\nr = sigmoid(rw[0] * x + rw[1] * h + rw[2])\nz = sigmoid(zw[0] * x + zw[1] * h + zw[2])\nn = np.tanh(nw[0] * x + nw[2] + r * (nw[1] * h))\nh_new = (1 - z) * n + z * h\nfor name, v in [(\"r\", r), (\"z\", z), (\"n\", n), (\"h\", h_new)]:\n    print(f\"{name} {v:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nx, h = [float(v) for v in input().split()]\nrw = [float(v) for v in input().split()]\nzw = [float(v) for v in input().split()]\nnw = [float(v) for v in input().split()]\n# r and z are sigmoid gates; n = tanh(wx * x + b + r * (wh * h)); h = (1 - z) * n + z * h\nfor name in [\"r\", \"z\", \"n\", \"h\"]:\n    print(f\"{name} {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing h = z * n + (1 - z) * h.",
+    "why": "In PyTorch's form z keeps the old state: h = (1 - z) * n + z * h. Swapping them gives other numbers."
+   }
+  },
+  {
+   "id": "dl-11-3-q7",
+   "display": "11.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "An LSTM over a sequence",
+   "prompt": "The first four lines are the gate weights in the order i, f, g, o, each wx wh b, of a one-unit LSTM. The fifth line is a sequence of inputs.\nStart with h = 0 and c = 0 and run one LSTM step per input. After each step print step <t> h <h> c <c> (t from 1, 4 decimals each).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 0 1\n0 0.5 -1\n1.5 0.5 0\n1 0 2\n1 0 0 0 0\n",
+     "out": "step 1 h 0.6643 c 0.8622\nstep 2 h 0.4252 c 0.5266\nstep 3 h 0.2709 c 0.3178\nstep 4 h 0.1676 c 0.1926\nstep 5 h 0.1018 c 0.1161"
+    },
+    {
+     "in": "-1.1 -1 -1.2\n1 -0.9 -0.1\n0.2 0.3 0.9\n-0.5 0.7 -1.2\n0.8 0.2 0.5 0.9 -0.7\n",
+     "out": "step 1 h 0.0146 c 0.0873\nstep 2 h 0.0400 c 0.1873\nstep 3 h 0.0421 c 0.2202\nstep 4 h 0.0369 c 0.2275\nstep 5 h 0.0939 c 0.3184"
+    },
+    {
+     "in": "-0.1 0.5 -0.7\n0.4 -0.3 0.5\n0.7 -0.5 0.1\n0.3 0.6 -0.1\n-0.1 0.8 0.5\n",
+     "out": "step 1 h 0.0047 c 0.0100\nstep 2 h 0.0998 c 0.1885\nstep 3 h 0.1296 c 0.2508"
+    },
+    {
+     "in": "-1.2 0.7 0.3\n-1 -0.8 -0.3\n-0.8 -1.1 -1.2\n0.9 1 0.5\n0.3 1 0.5 -0.6 1\n",
+     "out": "step 1 h -0.2790 c -0.4334\nstep 2 h -0.2499 c -0.3444\nstep 3 h -0.2846 c -0.4549\nstep 4 h -0.2113 c -0.5540\nstep 5 h -0.2781 c -0.3801"
+    },
+    {
+     "in": "-0.9 1 -0.6\n0.2 0.2 -0.6\n0.5 -0.7 -0.4\n0.7 -1 1\n0.2 -0.4 -0.3\n",
+     "out": "step 1 h -0.0692 c -0.0916\nstep 2 h -0.1638 c -0.2429\nstep 3 h -0.1675 c -0.2363"
+    },
+    {
+     "in": "0.1 0.2 -1\n0.2 1.1 0.3\n-0.5 -0.3 0.7\n0.1 -0.4 -0.4\n-0.2 -0.2 0.7 -1.2 1\n",
+     "out": "step 1 h 0.0691 c 0.1760\nstep 2 h 0.1054 c 0.2773\nstep 3 h 0.1055 c 0.2647\nstep 4 h 0.1244 c 0.3573\nstep 5 h 0.1133 c 0.2811"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "step 1 h 0.6643 c 0.8622; step 2 h 0.4252 c 0.5266; step 3 h 0.2709 c 0.3178; step 4 h 0.1676 c 0.1926; step 5 h 0.1018 c 0.1161."
+    },
+    {
+     "test": 1,
+     "why": "step 1 h 0.0146 c 0.0873; step 2 h 0.0400 c 0.1873; step 3 h 0.0421 c 0.2202; step 4 h 0.0369 c 0.2275; step 5 h 0.0939 c 0.3184."
+    },
+    {
+     "test": 2,
+     "why": "step 1 h 0.0047 c 0.0100; step 2 h 0.0998 c 0.1885; step 3 h 0.1296 c 0.2508."
+    }
+   ],
+   "hints": {
+    "idea": "The same four gate lines at every step; h and c carry over.",
+    "approach": "In the loop: four scores from x and the old h; then c and h.",
+    "outline": "h = c = 0; for each x: i, f, g, o scores; c = sigmoid(f) * c + sigmoid(i) * np.tanh(g); h = sigmoid(o) * np.tanh(c); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the four gate lines and the sequence.",
+     "Set h = 0 and c = 0 once.",
+     "Each step: the four scores, then c, then h.",
+     "Print t, h and c with 4 decimals."
+    ],
+    "why": "Watching c over time shows the long memory: with a forget gate near 1 the cell holds an early input long after h has moved on. Time O(T)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nW = [[float(v) for v in input().split()] for _ in range(4)]\nseq = [float(v) for v in input().split()]\nh, c = 0.0, 0.0\nfor t, x in enumerate(seq, start=1):\n    i, f, g, o = [wx * x + wh * h + b for wx, wh, b in W]\n    c = sigmoid(f) * c + sigmoid(i) * np.tanh(g)\n    h = sigmoid(o) * np.tanh(c)\n    print(f\"step {t} h {h:.4f} c {c:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nW = [[float(v) for v in input().split()] for _ in range(4)]\nseq = [float(v) for v in input().split()]\n# h and c start at 0; one LSTM step per input (gate lines in the order i, f, g, o)\nfor t, x in enumerate(seq, start=1):\n    print(f\"step {t} h {0:.4f} c {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Resetting c to 0 every step.",
+    "why": "Like h in 11.2, c starts once per sequence and carries over."
+   }
+  },
+  {
+   "id": "dl-11-3-q8",
+   "display": "11.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "An LSTM step with vectors",
+   "prompt": "The first line is d H. Then x (d numbers), the old h (H numbers), the old c (H numbers), Wx (d lines of 4H numbers), Wh (H lines of 4H numbers) and b (4H numbers). The 4H columns are the gates in PyTorch's order: i, f, g, o, H each.\nz = x @ Wx + h @ Wh + b; i = sigmoid(z[:H]), f = sigmoid(z[H:2H]), g = tanh(z[2H:3H]), o = sigmoid(z[3H:]). c = f * c + i * g, h = o * tanh(c). Print h followed by the new h and c followed by the new c, 4 decimals each.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 2\n1\n0 0\n0 0\n0.5 -0.5 1 -1 0.8 0.2 0.3 0.6\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n0 0 0 0 0 0 0 0\n",
+     "out": "h 0.2248 0.0480\nc 0.4133 0.0745"
+    },
+    {
+     "in": "1 3\n0.3\n0.4 0.4 -0.1\n0.8 -0.9 -0.9\n0.1 0.4 -1 1.1 1.2 0.5 -0.9 0.4 0.3 0.9 -0.7 0.7\n-0.05 0.3 -0.6 0.35 -0.4 0.05 0.3 -0.3 -0.6 -0.1 0.4 -0.25\n-0.25 0.6 0.5 -0.2 -0.5 0.3 0.6 -0.15 0.6 0.2 0.2 -0.15\n0.6 -0.05 -0.45 0.35 -0.25 -0.2 0.6 -0.25 -0.4 -0.45 -0.1 0.2\n0.3 0.15 -0.25 0.05 0.25 0.25 -0.45 -0.55 -0.4 -0.6 0.15 0.25\n",
+     "out": "h 0.1144 -0.3798 -0.3330\nc 0.2666 -0.8555 -0.6696"
+    },
+    {
+     "in": "2 2\n0.3 0.7\n-0.45 -0.5\n1.2 1\n1 -0.9 -0.4 -0.7 -1.2 0.5 1 -1\n1.2 -1.1 -0.1 1.2 -0.1 -1 -1.1 -1\n-0.5 0.2 0.05 -0.3 0.6 -0.45 0.05 -0.6\n-0.25 -0.6 0.6 -0.3 -0.45 -0.3 0.25 0.1\n0.6 0.05 0.35 -0.45 -0.5 -0.25 0.5 -0.2\n",
+     "out": "h -0.0548 0.1223\nc -0.1169 0.4822"
+    },
+    {
+     "in": "2 3\n-1.2 0.5\n-0.15 -0.2 0.1\n1 -0.7 1.2\n0.9 -0.2 0.6 1 1.2 1.2 0.9 -1 -0.4 0.1 0.4 0.7\n0.4 -0.9 -0.5 0.9 0.9 0.5 -0.6 0.4 -0.1 1 -0.4 1.1\n0.3 -0.5 -0.45 0.15 0.55 0.2 0.1 -0.55 0.35 0.3 0.45 -0.55\n0.05 -0.15 0.2 -0.1 -0.2 -0.1 -0.55 -0.45 -0.4 -0.2 -0.05 -0.15\n0.4 0.3 0.4 -0.25 -0.25 -0.4 -0.45 -0.2 0.55 -0.55 -0.35 -0.3\n-0.35 -0.55 -0.45 0.6 -0.3 -0.05 -0.1 0.15 -0.35 -0.6 -0.3 0.25\n",
+     "out": "h 0.1080 0.0461 0.1451\nc 0.2564 0.1830 0.2921"
+    },
+    {
+     "in": "2 3\n-0.6 0.2\n0.15 -0.55 -0.55\n-1 1 -1\n0.5 -0.1 -1.2 0.3 -0.5 -0.9 -0.8 0.7 -0.6 0.1 1 0.5\n0.6 0.3 0.3 -0.8 -0.7 -0.4 -0.7 1 0.6 -0.3 0.4 -0.6\n0.2 0.2 -0.1 -0.6 -0.15 0.6 0.4 -0.25 -0.1 -0.45 -0.1 0.5\n0.25 -0.05 -0.25 0.2 0.45 0.2 -0.05 -0.05 0.05 0.15 -0.15 0.55\n0.2 0.1 -0.2 0.15 -0.05 0.05 -0.1 0.1 -0.3 0.6 -0.55 -0.55\n0.6 0.4 -0.15 -0.15 -0.6 -0.35 -0.05 0.05 -0.55 0.2 -0.1 -0.35\n",
+     "out": "h -0.0367 0.0826 -0.1482\nc -0.0917 0.1908 -0.4787"
+    },
+    {
+     "in": "2 1\n-0.4 -1.1\n-0.35\n0.5\n0.3 -0.4 -0.2 -0.3\n0.1 0.6 -0.6 -0.8\n-0.2 0.4 0.45 -0.4\n0.05 0.1 0.2 0.6\n",
+     "out": "h 0.3885\nc 0.4932"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "h 0.2248 0.0480; c 0.4133 0.0745."
+    },
+    {
+     "test": 1,
+     "why": "h 0.1144 -0.3798 -0.3330; c 0.2666 -0.8555 -0.6696."
+    },
+    {
+     "test": 2,
+     "why": "h -0.0548 0.1223; c -0.1169 0.4822."
+    }
+   ],
+   "hints": {
+    "idea": "One matrix product gives all four gates' scores; slice them into blocks of H.",
+    "approach": "z has 4H numbers: z[:H] is i, z[H:2 * H] f, z[2 * H:3 * H] g and z[3 * H:] o.",
+    "outline": "z = x @ Wx + h @ Wh + b; slice; sigmoid and tanh; c; h; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, H, x, h and c.",
+     "Read Wx (d lines), Wh (H lines) and b.",
+     "z = x @ Wx + h @ Wh + b.",
+     "Slice z into i, f, g, o; sigmoid for i, f, o and tanh for g.",
+     "c = f * c + i * g; h = o * np.tanh(c); print."
+    ],
+    "why": "Stacking the four gates side by side is how PyTorch stores an LSTM: weight_ih_l0 has 4H rows. One big product is faster than four small ones. Time O((d + H) H)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nd, H = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nh = np.array([float(v) for v in input().split()])\nc = np.array([float(v) for v in input().split()])\nWx = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\nz = x @ Wx + h @ Wh + b\ni = sigmoid(z[:H])\nf = sigmoid(z[H:2 * H])\ng = np.tanh(z[2 * H:3 * H])\no = sigmoid(z[3 * H:])\nc = f * c + i * g\nh = o * np.tanh(c)\nprint(\"h\", \" \".join(f\"{v:.4f}\" for v in h))\nprint(\"c\", \" \".join(f\"{v:.4f}\" for v in c))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nd, H = map(int, input().split())\nx = np.array([float(v) for v in input().split()])\nh = np.array([float(v) for v in input().split()])\nc = np.array([float(v) for v in input().split()])\nWx = np.array([[float(v) for v in input().split()] for _ in range(d)])\nWh = np.array([[float(v) for v in input().split()] for _ in range(H)])\nb = np.array([float(v) for v in input().split()])\n# z = x @ Wx + h @ Wh + b has 4 blocks of H: i, f, g, o\nprint(\"h\", \" \".join(f\"{v:.4f}\" for v in h))\nprint(\"c\", \" \".join(f\"{v:.4f}\" for v in c))\n"
+   },
+   "mistake": {
+    "text": "Slicing the gates in the order i, g, f, o or f, i, g, o.",
+    "why": "PyTorch's order is i, f, g, o; the slices must follow the order the weights were stored in."
+   }
+  },
+  {
+   "id": "dl-11-3-q9",
+   "display": "11.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Weights of a stacked model",
+   "prompt": "The first line is d, the input features. Then one line per recurrent layer, kind H (kind is rnn, gru or lstm), stacked in order: each layer's input size is the previous layer's H (the first layer's is d). The last line is linear out: a dense layer from the last H to out outputs.\nPrint one line per layer: <kind> <in> to <H> <count> (PyTorch counts: H * (in + H + 2) times 1, 3 or 4), then linear <in> to <out> <count> (in * out + out), then total <count>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "1\nlstm 32\nlinear 1\n",
+     "out": "lstm 1 to 32 4480\nlinear 32 to 1 33\ntotal 4513"
+    },
+    {
+     "in": "1\nlstm 64\nlstm 32\nlinear 1\n",
+     "out": "lstm 1 to 64 17152\nlstm 64 to 32 12544\nlinear 32 to 1 33\ntotal 29729"
+    },
+    {
+     "in": "3\nrnn 64\ngru 32\nrnn 64\nlinear 9\n",
+     "out": "rnn 3 to 64 4416\ngru 64 to 32 9408\nrnn 32 to 64 6272\nlinear 64 to 9 585\ntotal 20681"
+    },
+    {
+     "in": "7\nlstm 64\nlinear 2\n",
+     "out": "lstm 7 to 64 18688\nlinear 64 to 2 130\ntotal 18818"
+    },
+    {
+     "in": "2\nrnn 128\nlinear 21\n",
+     "out": "rnn 2 to 128 16896\nlinear 128 to 21 2709\ntotal 19605"
+    },
+    {
+     "in": "7\nlstm 32\nlstm 64\nrnn 16\nlinear 20\n",
+     "out": "lstm 7 to 32 5248\nlstm 32 to 64 25088\nrnn 64 to 16 1312\nlinear 16 to 20 340\ntotal 31988"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "lstm 1 to 32 4480; linear 32 to 1 33; total 4513."
+    },
+    {
+     "test": 1,
+     "why": "lstm 1 to 64 17152; lstm 64 to 32 12544; linear 32 to 1 33; total 29729."
+    },
+    {
+     "test": 2,
+     "why": "rnn 3 to 64 4416; gru 64 to 32 9408; rnn 32 to 64 6272; linear 64 to 9 585; total 20681."
+    }
+   ],
+   "hints": {
+    "idea": "Each recurrent layer reads the hidden states of the layer below, so its input size is that layer's H.",
+    "approach": "Keep size = d; after each layer, size = H. Read lines until one starts with linear.",
+    "outline": "size = d; loop: parts = input().split(); if linear: count, print, stop; else k by kind, count = k * H * (size + H + 2), print, size = H. Print the total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d and set size = d, total = 0.",
+     "Read a line; if it is linear, count size * out + out, print it and stop.",
+     "Otherwise k = 1, 3 or 4 for rnn, gru, lstm; count = k * H * (size + H + 2).",
+     "Print the layer, add to the total, set size = H.",
+     "Print the total."
+    ],
+    "why": "Real forecasters stack two LSTM layers and a linear head, and the count tells you how much data and memory the model needs: 1 input, LSTM 32 and a linear layer to 1 has 4,480 + 33 = 4,513 weights. Time O(layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nd = int(input())\ntotal = 0\nsize = d\nwhile True:\n    parts = input().split()\n    if parts[0] == \"linear\":\n        out = int(parts[1])\n        n = size * out + out\n        print(f\"linear {size} to {out} {n}\")\n        total += n\n        break\n    kind, H = parts[0], int(parts[1])\n    k = {\"rnn\": 1, \"gru\": 3, \"lstm\": 4}[kind]\n    n = k * H * (size + H + 2)\n    print(f\"{kind} {size} to {H} {n}\")\n    total += n\n    size = H\nprint(\"total\", total)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd = int(input())\n# read layers until the linear line; each layer's input size is the previous layer's H\nprint(\"total\", 0)\n"
+   },
+   "mistake": {
+    "text": "Using d as the input size of every layer.",
+    "why": "Only the first layer reads the d features; a stacked layer reads the H outputs of the layer below."
+   }
+  },
+  {
+   "id": "dl-11-3-q10",
+   "display": "11.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A day in the LSTM's gates",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday, one row per hour in time order (a made-up town). The input is four gate lines of a one-unit LSTM in the order i, f, g, o, each wx wh b.\nScale demand_mw with the mean and std of the whole column. Run the LSTM over the last 24 rows only (h = c = 0 at the start of them), one scaled value per step. For every hour print <hh> f <f> i <i> o <o> c <c> (hh is the hour from the time column, like 07; 3 decimals). Last print forgets most at hour <hh>: the hour with the smallest forget gate.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+   },
+   "tests": [
+    {
+     "in": "2 0 1\n0 0.5 -1\n1.5 0.5 0\n1 0 2\n",
+     "out": "00 f 0.269 i 0.227 o 0.708 c -0.211\n01 f 0.255 i 0.203 o 0.694 c -0.247\n02 f 0.253 i 0.121 o 0.625 c -0.182\n03 f 0.258 i 0.043 o 0.487 c -0.090\n04 f 0.265 i 0.052 o 0.512 c -0.075\n05 f 0.265 i 0.048 o 0.501 c -0.067\n06 f 0.266 i 0.133 o 0.637 c -0.148\n07 f 0.260 i 0.439 o 0.799 c -0.369\n08 f 0.242 i 0.758 o 0.888 c -0.117\n09 f 0.259 i 0.886 o 0.926 c 0.525\n10 f 0.315 i 0.813 o 0.903 c 0.589\n11 f 0.318 i 0.881 o 0.924 c 0.853\n12 f 0.336 i 0.836 o 0.910 c 0.839\n13 f 0.334 i 0.816 o 0.904 c 0.763\n14 f 0.330 i 0.859 o 0.917 c 0.864\n15 f 0.336 i 0.881 o 0.924 c 0.985\n16 f 0.343 i 0.834 o 0.909 c 0.895\n17 f 0.337 i 0.914 o 0.936 c 1.101\n18 f 0.349 i 0.947 o 0.950 c 1.280\n19 f 0.356 i 0.964 o 0.959 c 1.393\n20 f 0.360 i 0.955 o 0.954 c 1.419\n21 f 0.360 i 0.906 o 0.933 c 1.306\n22 f 0.355 i 0.843 o 0.912 c 1.074\n23 f 0.345 i 0.612 o 0.849 c 0.342\nforgets most at hour 08",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+     }
+    },
+    {
+     "in": "0.4 1.1 -0.5\n-0.2 -1.1 0.3\n-1.2 0.6 -1.2\n0.2 -0.5 0.7\n",
+     "out": "00 f 0.617 i 0.299 o 0.628 c -0.044\n01 f 0.647 i 0.254 o 0.608 c 0.074\n02 f 0.645 i 0.242 o 0.582 c 0.222\n03 f 0.625 i 0.257 o 0.571 c 0.332\n04 f 0.614 i 0.264 o 0.561 c 0.414\n05 f 0.607 i 0.267 o 0.553 c 0.473\n06 f 0.563 i 0.337 o 0.588 c 0.360\n07 f 0.544 i 0.382 o 0.622 c 0.028\n08 f 0.568 i 0.386 o 0.668 c -0.310\n09 f 0.585 i 0.410 o 0.727 c -0.585\n10 f 0.663 i 0.303 o 0.718 c -0.670\n11 f 0.659 i 0.320 o 0.734 c -0.751\n12 f 0.679 i 0.291 o 0.730 c -0.788\n13 f 0.673 i 0.308 o 0.740 c -0.829\n14 f 0.701 i 0.259 o 0.722 c -0.817\n15 f 0.674 i 0.306 o 0.741 c -0.848\n16 f 0.677 i 0.306 o 0.746 c -0.874\n17 f 0.669 i 0.326 o 0.757 c -0.906\n18 f 0.658 i 0.352 o 0.771 c -0.947\n19 f 0.670 i 0.334 o 0.769 c -0.966\n20 f 0.659 i 0.357 o 0.779 c -0.993\n21 f 0.682 i 0.316 o 0.766 c -0.989\n22 f 0.713 i 0.254 o 0.735 c -0.943\n23 f 0.720 i 0.233 o 0.716 c -0.876\nforgets most at hour 07",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,50.8,25.2,0\n2025-06-02 01:00,44.1,24.1,0\n2025-06-02 02:00,39.1,22.5,0\n2025-06-02 03:00,38.3,23.7,0\n2025-06-02 04:00,34.3,24.2,0\n2025-06-02 05:00,38.2,24.4,0\n2025-06-02 06:00,43.9,25.8,0\n2025-06-02 07:00,52.0,26.3,0\n2025-06-02 08:00,57.0,28.4,0\n2025-06-02 09:00,64.6,30.8,0\n2025-06-02 10:00,62.5,30.9,0\n2025-06-02 11:00,64.2,33.3,0\n2025-06-02 12:00,63.7,34.4,0\n2025-06-02 13:00,58.6,35.5,0\n2025-06-02 14:00,58.6,35.0,0\n2025-06-02 15:00,65.7,36.4,0\n2025-06-02 16:00,66.2,36.3,0\n2025-06-02 17:00,67.7,35.9,0\n2025-06-02 18:00,69.4,35.0,0\n2025-06-02 19:00,72.1,33.1,0\n2025-06-02 20:00,74.4,31.5,0\n2025-06-02 21:00,68.1,29.6,0\n2025-06-02 22:00,58.1,27.7,0\n2025-06-02 23:00,55.5,27.1,0\n2025-06-03 00:00,46.9,26.8,0\n2025-06-03 01:00,40.1,25.5,0\n2025-06-03 02:00,35.8,24.1,0\n2025-06-03 03:00,33.5,25.1,0\n2025-06-03 04:00,36.1,25.1,0\n2025-06-03 05:00,35.1,25.4,0\n2025-06-03 06:00,45.4,27.9,0\n2025-06-03 07:00,48.5,28.3,0\n2025-06-03 08:00,56.5,29.8,0\n2025-06-03 09:00,61.1,32.4,0\n2025-06-03 10:00,60.4,32.5,0\n2025-06-03 11:00,59.5,33.9,0\n2025-06-03 12:00,58.2,34.8,0\n2025-06-03 13:00,59.3,37.1,0\n2025-06-03 14:00,57.2,36.8,0\n2025-06-03 15:00,61.9,38.2,0\n2025-06-03 16:00,61.9,36.9,0\n2025-06-03 17:00,65.4,37.4,0\n2025-06-03 18:00,67.6,36.6,0\n2025-06-03 19:00,68.2,34.2,0\n2025-06-03 20:00,69.3,32.9,0\n2025-06-03 21:00,63.9,30.9,0\n2025-06-03 22:00,55.0,29.5,0\n2025-06-03 23:00,51.4,28.5,0\n2025-06-04 00:00,47.1,23.7,0\n2025-06-04 01:00,40.6,22.0,0\n2025-06-04 02:00,35.9,20.7,0\n2025-06-04 03:00,37.3,20.9,0\n2025-06-04 04:00,33.0,22.2,0\n2025-06-04 05:00,34.3,22.6,0\n2025-06-04 06:00,40.5,24.1,0\n2025-06-04 07:00,46.9,24.2,0\n2025-06-04 08:00,55.9,26.3,0\n2025-06-04 09:00,59.5,28.9,0\n2025-06-04 10:00,57.6,28.0,0\n2025-06-04 11:00,57.8,30.9,0\n2025-06-04 12:00,55.5,31.3,0\n2025-06-04 13:00,57.5,32.7,0\n2025-06-04 14:00,57.6,32.7,0\n2025-06-04 15:00,59.7,34.6,0\n2025-06-04 16:00,59.8,33.4,0\n2025-06-04 17:00,63.5,33.3,0\n2025-06-04 18:00,64.3,32.5,0\n2025-06-04 19:00,68.0,31.0,0\n2025-06-04 20:00,68.4,29.5,0\n2025-06-04 21:00,62.4,27.4,0\n2025-06-04 22:00,55.4,25.6,0\n2025-06-04 23:00,51.9,24.9,0\n2025-06-05 00:00,44.4,25.8,0\n2025-06-05 01:00,38.8,24.8,0\n2025-06-05 02:00,34.7,23.1,0\n2025-06-05 03:00,34.5,24.1,0\n2025-06-05 04:00,33.7,24.1,0\n2025-06-05 05:00,33.0,25.2,0\n2025-06-05 06:00,41.7,26.6,0\n2025-06-05 07:00,48.6,27.1,0\n2025-06-05 08:00,54.8,29.3,0\n2025-06-05 09:00,64.5,31.3,0\n2025-06-05 10:00,56.8,31.2,0\n2025-06-05 11:00,60.2,33.3,0\n2025-06-05 12:00,57.9,33.8,0\n2025-06-05 13:00,60.5,35.6,0\n2025-06-05 14:00,54.5,35.6,0\n2025-06-05 15:00,60.5,36.8,0\n2025-06-05 16:00,61.3,36.0,0\n2025-06-05 17:00,64.3,36.0,0\n2025-06-05 18:00,68.2,34.9,0\n2025-06-05 19:00,66.7,33.6,0\n2025-06-05 20:00,69.8,31.7,0\n2025-06-05 21:00,65.0,30.2,0\n2025-06-05 22:00,56.0,28.7,0\n2025-06-05 23:00,51.7,27.9,0\n"
+     }
+    },
+    {
+     "in": "1.2 -0.3 -1.1\n0.9 -0.2 0.8\n0.4 -0.5 0.5\n0.4 -0.8 0.8\n",
+     "out": "00 f 0.611 i 0.173 o 0.656 c 0.057\n01 f 0.467 i 0.088 o 0.589 c 0.033\n02 f 0.371 i 0.053 o 0.549 c 0.007\n03 f 0.396 i 0.061 o 0.563 c -0.000\n04 f 0.364 i 0.052 o 0.549 c -0.005\n05 f 0.352 i 0.048 o 0.544 c -0.008\n06 f 0.483 i 0.095 o 0.603 c 0.007\n07 f 0.616 i 0.177 o 0.658 c 0.065\n08 f 0.728 i 0.299 o 0.701 c 0.200\n09 f 0.835 i 0.498 o 0.744 c 0.500\n10 f 0.784 i 0.387 o 0.684 c 0.593\n11 f 0.791 i 0.401 o 0.685 c 0.681\n12 f 0.770 i 0.361 o 0.666 c 0.695\n13 f 0.790 i 0.398 o 0.679 c 0.754\n14 f 0.780 i 0.378 o 0.668 c 0.771\n15 f 0.821 i 0.463 o 0.693 c 0.895\n16 f 0.813 i 0.445 o 0.678 c 0.966\n17 f 0.838 i 0.502 o 0.693 c 1.101\n18 f 0.865 i 0.571 o 0.705 c 1.312\n19 f 0.879 i 0.613 o 0.709 c 1.552\n20 f 0.888 i 0.640 o 0.712 c 1.802\n21 f 0.834 i 0.492 o 0.665 c 1.763\n22 f 0.701 i 0.260 o 0.594 c 1.304\n23 f 0.657 i 0.211 o 0.591 c 0.903\nforgets most at hour 05",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,41.3,23.6,0\n2025-06-02 01:00,38.2,22.9,0\n2025-06-02 02:00,33.6,21.0,0\n2025-06-02 03:00,33.5,21.6,0\n2025-06-02 04:00,31.0,22.9,0\n2025-06-02 05:00,32.8,22.4,0\n2025-06-02 06:00,38.2,24.3,0\n2025-06-02 07:00,46.1,24.9,0\n2025-06-02 08:00,53.4,26.9,0\n2025-06-02 09:00,56.8,29.6,0\n2025-06-02 10:00,54.6,29.3,0\n2025-06-02 11:00,56.4,31.6,0\n2025-06-02 12:00,56.3,31.9,0\n2025-06-02 13:00,56.4,34.1,0\n2025-06-02 14:00,56.0,34.3,0\n2025-06-02 15:00,60.1,34.9,0\n2025-06-02 16:00,59.2,34.3,0\n2025-06-02 17:00,62.3,34.3,0\n2025-06-02 18:00,63.3,33.7,0\n2025-06-02 19:00,65.4,30.9,0\n2025-06-02 20:00,66.8,29.9,0\n2025-06-02 21:00,61.2,27.7,0\n2025-06-02 22:00,52.8,26.5,0\n2025-06-02 23:00,50.8,26.3,0\n2025-06-03 00:00,44.5,21.9,0\n2025-06-03 01:00,39.2,20.9,0\n2025-06-03 02:00,33.1,19.4,0\n2025-06-03 03:00,33.7,20.0,0\n2025-06-03 04:00,30.9,20.8,0\n2025-06-03 05:00,33.3,20.8,0\n2025-06-03 06:00,41.6,23.5,0\n2025-06-03 07:00,44.5,22.9,0\n2025-06-03 08:00,53.4,25.3,0\n2025-06-03 09:00,60.5,28.4,0\n2025-06-03 10:00,55.0,27.6,0\n2025-06-03 11:00,58.5,30.0,0\n2025-06-03 12:00,56.3,30.4,0\n2025-06-03 13:00,58.3,32.0,0\n2025-06-03 14:00,52.8,31.8,0\n2025-06-03 15:00,61.1,33.9,0\n2025-06-03 16:00,60.7,32.8,0\n2025-06-03 17:00,63.5,33.1,0\n2025-06-03 18:00,65.1,31.5,0\n2025-06-03 19:00,66.3,29.4,0\n2025-06-03 20:00,68.0,29.0,0\n2025-06-03 21:00,62.7,26.5,0\n2025-06-03 22:00,52.8,24.7,0\n2025-06-03 23:00,49.8,23.8,0\n2025-06-04 00:00,49.3,25.9,0\n2025-06-04 01:00,43.4,25.2,0\n2025-06-04 02:00,36.7,23.2,0\n2025-06-04 03:00,40.3,24.5,0\n2025-06-04 04:00,38.6,25.0,0\n2025-06-04 05:00,39.0,25.2,0\n2025-06-04 06:00,44.9,26.7,0\n2025-06-04 07:00,51.2,27.4,0\n2025-06-04 08:00,59.5,29.3,0\n2025-06-04 09:00,66.2,32.0,0\n2025-06-04 10:00,63.2,31.5,0\n2025-06-04 11:00,63.7,33.9,0\n2025-06-04 12:00,60.7,34.8,0\n2025-06-04 13:00,62.7,36.2,0\n2025-06-04 14:00,59.4,36.1,0\n2025-06-04 15:00,64.1,37.1,0\n2025-06-04 16:00,66.0,36.4,0\n2025-06-04 17:00,66.3,36.9,0\n2025-06-04 18:00,67.1,35.4,0\n2025-06-04 19:00,72.5,33.3,0\n2025-06-04 20:00,72.5,32.4,0\n2025-06-04 21:00,64.1,29.7,0\n2025-06-04 22:00,57.9,28.2,0\n2025-06-04 23:00,55.9,27.6,0\n2025-06-05 00:00,49.5,26.4,0\n2025-06-05 01:00,42.2,25.4,0\n2025-06-05 02:00,37.1,22.6,0\n2025-06-05 03:00,38.4,24.2,0\n2025-06-05 04:00,36.7,24.6,0\n2025-06-05 05:00,36.0,24.8,0\n2025-06-05 06:00,42.9,27.0,0\n2025-06-05 07:00,49.8,27.3,0\n2025-06-05 08:00,56.4,28.9,0\n2025-06-05 09:00,64.7,31.2,0\n2025-06-05 10:00,61.0,31.4,0\n2025-06-05 11:00,61.6,33.4,0\n2025-06-05 12:00,60.1,34.7,0\n2025-06-05 13:00,61.6,35.7,0\n2025-06-05 14:00,60.9,35.5,0\n2025-06-05 15:00,64.2,37.8,0\n2025-06-05 16:00,63.7,36.3,0\n2025-06-05 17:00,65.9,36.0,0\n2025-06-05 18:00,68.7,35.1,0\n2025-06-05 19:00,70.5,33.1,0\n2025-06-05 20:00,71.7,32.3,0\n2025-06-05 21:00,66.0,29.9,0\n2025-06-05 22:00,56.2,28.3,0\n2025-06-05 23:00,53.3,28.0,0\n"
+     }
+    },
+    {
+     "in": "0.5 -0.3 0.8\n1.2 0.8 -0.7\n-0.1 -0.4 -0.1\n-0.7 0.3 0.6\n",
+     "out": "00 f 0.174 i 0.609 o 0.751 c -0.017\n01 f 0.097 i 0.542 o 0.815 c 0.016\n02 f 0.084 i 0.522 o 0.831 c 0.020\n03 f 0.064 i 0.491 o 0.855 c 0.031\n04 f 0.071 i 0.501 o 0.847 c 0.026\n05 f 0.054 i 0.471 o 0.867 c 0.036\n06 f 0.123 i 0.563 o 0.796 c 0.002\n07 f 0.190 i 0.619 o 0.739 c -0.023\n08 f 0.421 i 0.725 o 0.590 c -0.101\n09 f 0.503 i 0.757 o 0.534 c -0.156\n10 f 0.391 i 0.723 o 0.596 c -0.128\n11 f 0.481 i 0.752 o 0.544 c -0.157\n12 f 0.464 i 0.747 o 0.553 c -0.160\n13 f 0.442 i 0.741 o 0.565 c -0.152\n14 f 0.388 i 0.722 o 0.597 c -0.125\n15 f 0.591 i 0.784 o 0.480 c -0.201\n16 f 0.486 i 0.755 o 0.538 c -0.189\n17 f 0.601 i 0.790 o 0.469 c -0.238\n18 f 0.659 i 0.808 o 0.431 c -0.299\n19 f 0.685 i 0.817 o 0.412 c -0.351\n20 f 0.694 i 0.821 o 0.403 c -0.390\n21 f 0.536 i 0.777 o 0.498 c -0.303\n22 f 0.327 i 0.708 o 0.623 c -0.134\n23 f 0.294 i 0.686 o 0.654 c -0.079\nforgets most at hour 05",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,44.8,23.5,0\n2025-06-02 01:00,38.5,23.1,0\n2025-06-02 02:00,33.8,20.9,0\n2025-06-02 03:00,33.6,21.6,0\n2025-06-02 04:00,33.6,22.4,0\n2025-06-02 05:00,32.2,23.1,0\n2025-06-02 06:00,39.7,24.9,0\n2025-06-02 07:00,45.9,24.5,0\n2025-06-02 08:00,54.4,27.3,0\n2025-06-02 09:00,57.9,29.0,0\n2025-06-02 10:00,55.0,29.1,0\n2025-06-02 11:00,56.9,31.4,0\n2025-06-02 12:00,58.6,32.7,0\n2025-06-02 13:00,54.8,34.0,0\n2025-06-02 14:00,54.4,34.1,0\n2025-06-02 15:00,59.6,35.2,0\n2025-06-02 16:00,60.6,34.2,0\n2025-06-02 17:00,65.0,34.6,0\n2025-06-02 18:00,64.5,33.5,0\n2025-06-02 19:00,65.1,31.5,0\n2025-06-02 20:00,64.9,30.2,0\n2025-06-02 21:00,61.2,27.9,0\n2025-06-02 22:00,52.8,26.5,0\n2025-06-02 23:00,51.4,25.7,0\n2025-06-03 00:00,48.3,22.7,0\n2025-06-03 01:00,42.7,21.8,0\n2025-06-03 02:00,35.3,19.2,0\n2025-06-03 03:00,33.0,20.2,0\n2025-06-03 04:00,35.7,21.5,0\n2025-06-03 05:00,35.4,21.9,0\n2025-06-03 06:00,43.4,23.3,0\n2025-06-03 07:00,47.4,23.8,0\n2025-06-03 08:00,57.5,26.2,0\n2025-06-03 09:00,61.3,27.7,0\n2025-06-03 10:00,57.5,27.9,0\n2025-06-03 11:00,58.3,29.9,0\n2025-06-03 12:00,58.7,30.6,0\n2025-06-03 13:00,60.2,32.2,0\n2025-06-03 14:00,57.5,32.6,0\n2025-06-03 15:00,59.3,34.2,0\n2025-06-03 16:00,63.5,33.5,0\n2025-06-03 17:00,67.3,32.9,0\n2025-06-03 18:00,67.2,31.9,0\n2025-06-03 19:00,70.3,30.4,0\n2025-06-03 20:00,71.1,29.3,0\n2025-06-03 21:00,65.9,27.2,0\n2025-06-03 22:00,55.2,25.3,0\n2025-06-03 23:00,52.4,24.6,0\n2025-06-04 00:00,45.0,24.2,0\n2025-06-04 01:00,38.8,23.7,0\n2025-06-04 02:00,37.2,21.6,0\n2025-06-04 03:00,34.4,21.8,0\n2025-06-04 04:00,35.4,23.4,0\n2025-06-04 05:00,32.7,23.0,0\n2025-06-04 06:00,41.0,24.9,0\n2025-06-04 07:00,46.0,25.7,0\n2025-06-04 08:00,56.7,27.9,0\n2025-06-04 09:00,60.1,30.0,0\n2025-06-04 10:00,56.0,30.0,0\n2025-06-04 11:00,59.4,31.8,0\n2025-06-04 12:00,58.8,32.5,0\n2025-06-04 13:00,58.0,33.8,0\n2025-06-04 14:00,55.9,33.8,0\n2025-06-04 15:00,63.5,35.5,0\n2025-06-04 16:00,59.7,35.2,0\n2025-06-04 17:00,64.1,35.2,0\n2025-06-04 18:00,66.5,33.4,0\n2025-06-04 19:00,67.7,31.2,0\n2025-06-04 20:00,68.2,30.7,0\n2025-06-04 21:00,62.0,28.0,0\n2025-06-04 22:00,53.9,27.1,0\n2025-06-04 23:00,52.0,26.5,0\n"
+     }
+    },
+    {
+     "in": "-0.9 -1.1 0.8\n-1 -1.2 1.2\n-0.4 0.5 0.7\n-0.8 -0.1 -1.2\n",
+     "out": "00 f 0.898 i 0.843 o 0.396 c 0.671\n01 f 0.912 i 0.861 o 0.478 c 1.371\n02 f 0.917 i 0.867 o 0.531 c 2.055\n03 f 0.900 i 0.844 o 0.510 c 2.628\n04 f 0.921 i 0.872 o 0.559 c 3.235\n05 f 0.910 i 0.857 o 0.542 c 3.743\n06 f 0.853 i 0.785 o 0.429 c 3.897\n07 f 0.810 i 0.735 o 0.348 c 3.775\n08 f 0.679 i 0.595 o 0.220 c 2.976\n09 f 0.608 i 0.528 o 0.165 c 2.098\n10 f 0.668 i 0.586 o 0.188 c 1.740\n11 f 0.668 i 0.585 o 0.190 c 1.506\n12 f 0.698 i 0.616 o 0.207 c 1.433\n13 f 0.666 i 0.583 o 0.190 c 1.298\n14 f 0.669 i 0.587 o 0.189 c 1.209\n15 f 0.609 i 0.528 o 0.158 c 1.001\n16 f 0.567 i 0.490 o 0.137 c 0.773\n17 f 0.572 i 0.495 o 0.136 c 0.640\n18 f 0.529 i 0.456 o 0.119 c 0.488\n19 f 0.509 i 0.438 o 0.110 c 0.370\n20 f 0.430 i 0.369 o 0.087 c 0.213\n21 f 0.599 i 0.520 o 0.139 c 0.324\n22 f 0.742 i 0.662 o 0.218 c 0.635\n23 f 0.794 i 0.718 o 0.274 c 1.011\nforgets most at hour 20",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,50.2,26.8,0\n2025-06-02 01:00,42.3,25.8,0\n2025-06-02 02:00,42.2,23.8,0\n2025-06-02 03:00,39.3,24.1,0\n2025-06-02 04:00,38.5,25.1,0\n2025-06-02 05:00,40.1,25.1,0\n2025-06-02 06:00,46.3,27.3,0\n2025-06-02 07:00,52.9,27.4,0\n2025-06-02 08:00,61.2,30.3,0\n2025-06-02 09:00,67.9,32.1,0\n2025-06-02 10:00,62.3,32.3,0\n2025-06-02 11:00,62.6,34.2,0\n2025-06-02 12:00,60.3,34.9,0\n2025-06-02 13:00,64.6,36.4,0\n2025-06-02 14:00,63.0,36.7,0\n2025-06-02 15:00,66.9,38.2,0\n2025-06-02 16:00,64.0,36.9,0\n2025-06-02 17:00,66.6,36.8,0\n2025-06-02 18:00,69.0,36.2,0\n2025-06-02 19:00,72.3,33.9,0\n2025-06-02 20:00,73.1,33.0,0\n2025-06-02 21:00,68.7,30.7,0\n2025-06-02 22:00,60.5,29.1,0\n2025-06-02 23:00,56.6,28.3,0\n2025-06-03 00:00,45.7,22.9,0\n2025-06-03 01:00,40.8,22.3,0\n2025-06-03 02:00,37.6,20.1,0\n2025-06-03 03:00,38.6,21.1,0\n2025-06-03 04:00,35.9,22.5,0\n2025-06-03 05:00,36.8,22.5,0\n2025-06-03 06:00,43.1,24.0,0\n2025-06-03 07:00,48.0,24.0,0\n2025-06-03 08:00,56.9,26.8,0\n2025-06-03 09:00,62.0,29.4,0\n2025-06-03 10:00,59.9,28.8,0\n2025-06-03 11:00,59.7,30.7,0\n2025-06-03 12:00,58.2,31.5,0\n2025-06-03 13:00,59.7,33.3,0\n2025-06-03 14:00,59.8,33.4,0\n2025-06-03 15:00,62.8,34.4,0\n2025-06-03 16:00,65.2,33.7,0\n2025-06-03 17:00,65.4,34.1,0\n2025-06-03 18:00,67.5,32.4,0\n2025-06-03 19:00,68.7,30.7,0\n2025-06-03 20:00,72.4,29.9,0\n2025-06-03 21:00,65.1,27.4,0\n2025-06-03 22:00,57.5,26.2,0\n2025-06-03 23:00,53.2,24.9,0\n"
+     }
+    },
+    {
+     "in": "0.3 -1.2 -1\n-0.4 0.1 0.6\n0.2 -1 0.7\n0.2 -0.8 -0.9\n",
+     "out": "00 f 0.694 i 0.238 o 0.267 c 0.126\n01 f 0.732 i 0.208 o 0.245 c 0.183\n02 f 0.770 i 0.182 o 0.225 c 0.202\n03 f 0.781 i 0.174 o 0.219 c 0.212\n04 f 0.764 i 0.185 o 0.228 c 0.228\n05 f 0.776 i 0.177 o 0.221 c 0.233\n06 f 0.716 i 0.214 o 0.249 c 0.264\n07 f 0.683 i 0.232 o 0.263 c 0.297\n08 f 0.618 i 0.270 o 0.290 c 0.345\n09 f 0.572 i 0.294 o 0.307 c 0.387\n10 f 0.605 i 0.270 o 0.289 c 0.393\n11 f 0.587 i 0.282 o 0.298 c 0.405\n12 f 0.608 i 0.267 o 0.288 c 0.403\n13 f 0.576 i 0.288 o 0.302 c 0.414\n14 f 0.624 i 0.257 o 0.281 c 0.402\n15 f 0.582 i 0.285 o 0.300 c 0.412\n16 f 0.550 i 0.303 o 0.313 c 0.426\n17 f 0.553 i 0.299 o 0.310 c 0.430\n18 f 0.540 i 0.307 o 0.315 c 0.436\n19 f 0.487 i 0.342 o 0.338 c 0.458\n20 f 0.489 i 0.336 o 0.335 c 0.462\n21 f 0.531 i 0.309 o 0.316 c 0.451\n22 f 0.630 i 0.250 o 0.276 c 0.419\n23 f 0.653 i 0.241 o 0.269 c 0.400\nforgets most at hour 19",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,42.5,23.1,0\n2025-06-02 01:00,38.3,21.9,0\n2025-06-02 02:00,31.7,19.6,0\n2025-06-02 03:00,33.4,20.3,0\n2025-06-02 04:00,32.5,21.6,0\n2025-06-02 05:00,32.7,21.9,0\n2025-06-02 06:00,38.8,22.9,0\n2025-06-02 07:00,46.6,23.5,0\n2025-06-02 08:00,52.3,25.8,0\n2025-06-02 09:00,58.2,28.0,0\n2025-06-02 10:00,53.1,27.4,0\n2025-06-02 11:00,55.1,30.1,0\n2025-06-02 12:00,54.5,30.6,0\n2025-06-02 13:00,57.9,32.8,0\n2025-06-02 14:00,54.4,32.6,0\n2025-06-02 15:00,60.6,34.5,0\n2025-06-02 16:00,60.0,32.7,0\n2025-06-02 17:00,63.3,33.0,0\n2025-06-02 18:00,64.6,31.9,0\n2025-06-02 19:00,65.8,29.7,0\n2025-06-02 20:00,67.7,29.2,0\n2025-06-02 21:00,58.3,26.3,0\n2025-06-02 22:00,51.4,24.8,0\n2025-06-02 23:00,50.5,24.7,0\n2025-06-03 00:00,49.5,22.8,0\n2025-06-03 01:00,41.8,21.7,0\n2025-06-03 02:00,38.4,20.1,0\n2025-06-03 03:00,36.1,20.3,0\n2025-06-03 04:00,36.2,21.6,0\n2025-06-03 05:00,34.8,21.7,0\n2025-06-03 06:00,44.2,23.1,0\n2025-06-03 07:00,49.2,24.0,0\n2025-06-03 08:00,55.3,25.6,0\n2025-06-03 09:00,64.0,28.0,0\n2025-06-03 10:00,59.8,28.4,0\n2025-06-03 11:00,61.1,30.5,0\n2025-06-03 12:00,58.8,30.8,0\n2025-06-03 13:00,58.9,32.4,0\n2025-06-03 14:00,57.3,32.6,0\n2025-06-03 15:00,62.8,33.8,0\n2025-06-03 16:00,63.0,33.3,0\n2025-06-03 17:00,67.2,33.4,0\n2025-06-03 18:00,67.3,31.7,0\n2025-06-03 19:00,70.0,30.0,0\n2025-06-03 20:00,70.1,29.2,0\n2025-06-03 21:00,64.5,26.9,0\n2025-06-03 22:00,58.1,25.3,0\n2025-06-03 23:00,52.7,24.3,0\n2025-06-04 00:00,50.7,25.3,0\n2025-06-04 01:00,43.3,23.9,0\n2025-06-04 02:00,38.8,22.1,0\n2025-06-04 03:00,39.8,23.2,0\n2025-06-04 04:00,38.8,24.1,0\n2025-06-04 05:00,40.1,24.1,0\n2025-06-04 06:00,45.8,26.0,0\n2025-06-04 07:00,50.1,26.2,0\n2025-06-04 08:00,57.6,28.1,0\n2025-06-04 09:00,64.6,30.6,0\n2025-06-04 10:00,60.8,30.1,0\n2025-06-04 11:00,64.2,32.2,0\n2025-06-04 12:00,62.5,33.0,0\n2025-06-04 13:00,63.1,35.1,0\n2025-06-04 14:00,61.1,34.7,0\n2025-06-04 15:00,64.9,36.4,0\n2025-06-04 16:00,66.9,35.8,0\n2025-06-04 17:00,67.7,35.6,0\n2025-06-04 18:00,66.3,34.1,0\n2025-06-04 19:00,72.6,32.8,0\n2025-06-04 20:00,71.3,31.7,0\n2025-06-04 21:00,70.3,29.6,0\n2025-06-04 22:00,58.0,27.6,0\n2025-06-04 23:00,54.4,26.6,0\n2025-06-05 00:00,48.7,25.5,0\n2025-06-05 01:00,43.6,24.3,0\n2025-06-05 02:00,37.8,22.2,0\n2025-06-05 03:00,35.9,23.0,0\n2025-06-05 04:00,38.8,23.8,0\n2025-06-05 05:00,36.9,24.1,0\n2025-06-05 06:00,45.8,25.9,0\n2025-06-05 07:00,50.4,26.5,0\n2025-06-05 08:00,58.6,29.1,0\n2025-06-05 09:00,64.1,30.9,0\n2025-06-05 10:00,60.2,30.2,0\n2025-06-05 11:00,62.3,32.9,0\n2025-06-05 12:00,59.8,33.4,0\n2025-06-05 13:00,63.6,35.1,0\n2025-06-05 14:00,58.0,35.8,0\n2025-06-05 15:00,62.9,36.6,0\n2025-06-05 16:00,66.7,35.5,0\n2025-06-05 17:00,66.3,36.0,0\n2025-06-05 18:00,67.8,34.8,0\n2025-06-05 19:00,73.9,32.9,0\n2025-06-05 20:00,73.7,32.0,0\n2025-06-05 21:00,68.9,30.0,0\n2025-06-05 22:00,57.3,27.9,0\n2025-06-05 23:00,54.3,27.3,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "00 f 0.269 i 0.227 o 0.708 c -0.211; 01 f 0.255 i 0.203 o 0.694 c -0.247; 02 f 0.253 i 0.121 o 0.625 c -0.182; 03 f 0.258 i 0.043 o 0.487 c -0.090; 04 f 0.265 i 0.052 o 0.512 c -0.075; 05 f 0.265 i 0.048 o 0.501 c -0.067; 06 f 0.266 i 0.133 o 0.637 c -0.148; 07 f 0.260 i 0.439 o 0.799 c -0.369; 08 f"
+    },
+    {
+     "test": 1,
+     "why": "00 f 0.617 i 0.299 o 0.628 c -0.044; 01 f 0.647 i 0.254 o 0.608 c 0.074; 02 f 0.645 i 0.242 o 0.582 c 0.222; 03 f 0.625 i 0.257 o 0.571 c 0.332; 04 f 0.614 i 0.264 o 0.561 c 0.414; 05 f 0.607 i 0.267 o 0.553 c 0.473; 06 f 0.563 i 0.337 o 0.588 c 0.360; 07 f 0.544 i 0.382 o 0.622 c 0.028; 08 f 0.568 "
+    },
+    {
+     "test": 2,
+     "why": "00 f 0.611 i 0.173 o 0.656 c 0.057; 01 f 0.467 i 0.088 o 0.589 c 0.033; 02 f 0.371 i 0.053 o 0.549 c 0.007; 03 f 0.396 i 0.061 o 0.563 c -0.000; 04 f 0.364 i 0.052 o 0.549 c -0.005; 05 f 0.352 i 0.048 o 0.544 c -0.008; 06 f 0.483 i 0.095 o 0.603 c 0.007; 07 f 0.616 i 0.177 o 0.658 c 0.065; 08 f 0.72"
+    }
+   ],
+   "hints": {
+    "idea": "The gates change hour by hour because their scores depend on the input and the old h.",
+    "approach": "The hour is time[11:13]. Keep (f, hour) pairs and take the smallest f.",
+    "outline": "s = scaled demand; loop t over the last 24 rows; four scores; sigmoid/tanh; c; h; print; min over the f values."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the gate lines and power.csv.",
+     "Scale demand with its mean and std.",
+     "Set h = c = 0; loop over the last 24 rows.",
+     "Each step: gates, c and h; print the hour and the gates.",
+     "Print the hour with the smallest f."
+    ],
+    "why": "Reading gates is how people check what an LSTM learned: a forget gate that drops at a certain hour means the model resets its memory there, for example when the morning rise starts. Time O(24)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nW = [[float(v) for v in input().split()] for _ in range(4)]\ndf = pd.read_csv(\"power.csv\")\ndemand = df[\"demand_mw\"].to_numpy(dtype=float)\ns = (demand - demand.mean()) / demand.std()\ntimes = df[\"time\"].to_numpy()\nh, c = 0.0, 0.0\nrows = []\nfor t in range(len(s) - 24, len(s)):\n    i, f, g, o = [wx * s[t] + wh * h + b for wx, wh, b in W]\n    i, f, g, o = sigmoid(i), sigmoid(f), np.tanh(g), sigmoid(o)\n    c = f * c + i * g\n    h = o * np.tanh(c)\n    hour = times[t][11:13]\n    rows.append((f, hour))\n    print(f\"{hour} f {f:.3f} i {i:.3f} o {o:.3f} c {c:.3f}\")\nprint(\"forgets most at hour\", min(rows)[1])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nW = [[float(v) for v in input().split()] for _ in range(4)]\ndf = pd.read_csv(\"power.csv\")\ndemand = df[\"demand_mw\"].to_numpy(dtype=float)\n# scale demand, then run the LSTM (h = c = 0) over the last 24 hours; print the gates each hour\nprint(\"forgets most at hour 00\")\n"
+   },
+   "mistake": {
+    "text": "Running the LSTM over the whole file and printing the last 24 steps.",
+    "why": "The task starts h and c at 0 at the first of the last 24 rows, so earlier rows must not change them."
+   }
+  },
+  {
+   "id": "dl-11-3-q11",
+   "display": "Assignment 11.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "LSTM, GRU and the last hour",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday, one row per hour in time order (a made-up town). The input is w, then a one-unit LSTM (four gate lines i, f, g, o, each wx wh b, then wy by) and a one-unit GRU (three lines r, z, n, each wx wh b as in 11.3.6, then wy by).\nScale demand_mw with the mean and std of the whole column; build next-hour windows of w scaled hours. Run each model on all windows (states start at 0), forecast wy * h + by and undo the scaling. Print lstm mae <m>, gru mae <m> and last hour mae <m> (MW, the same targets, 2 decimals), then ranking followed by the three names from best to worst, separated by a comma and a space.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+   },
+   "tests": [
+    {
+     "in": "6\n2 0 1\n0 0.5 -1\n1.5 0.5 0\n1 0 2\n1.2 0\n0 0.5 0\n-1 0 -1\n1.5 0.5 0\n1 0\n",
+     "out": "lstm mae 6.63\ngru mae 5.42\nlast hour mae 3.77\nranking last hour, gru, lstm",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.0,34.7,1\n2025-05-11 15:00,58.1,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,64.1,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+     }
+    },
+    {
+     "in": "6\n0.8 -0.2 0.2\n0.9 -1.2 0.4\n0.6 1.2 0.7\n-0.9 0.5 -1\n-2.4 0.15\n-0.1 -0.1 0.7\n0.7 0.3 1.2\n-0.4 -0.9 0.6\n-0.4 0.15\n",
+     "out": "lstm mae 10.26\ngru mae 8.05\nlast hour mae 3.91\nranking last hour, gru, lstm",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,47.2,24.1,0\n2025-06-02 01:00,40.7,23.6,0\n2025-06-02 02:00,35.5,21.2,0\n2025-06-02 03:00,36.9,22.3,0\n2025-06-02 04:00,34.3,23.6,0\n2025-06-02 05:00,35.0,23.8,0\n2025-06-02 06:00,43.3,25.1,0\n2025-06-02 07:00,48.1,25.1,0\n2025-06-02 08:00,56.5,27.7,0\n2025-06-02 09:00,62.5,29.9,0\n2025-06-02 10:00,60.5,29.3,0\n2025-06-02 11:00,61.2,31.8,0\n2025-06-02 12:00,59.3,33.0,0\n2025-06-02 13:00,61.7,34.4,0\n2025-06-02 14:00,58.5,34.2,0\n2025-06-02 15:00,63.3,36.1,0\n2025-06-02 16:00,64.2,34.8,0\n2025-06-02 17:00,66.7,34.9,0\n2025-06-02 18:00,65.7,33.6,0\n2025-06-02 19:00,68.8,31.8,0\n2025-06-02 20:00,70.7,30.7,0\n2025-06-02 21:00,65.3,28.8,0\n2025-06-02 22:00,54.9,26.8,0\n2025-06-02 23:00,55.0,26.5,0\n2025-06-03 00:00,49.5,24.1,0\n2025-06-03 01:00,44.0,23.2,0\n2025-06-03 02:00,35.1,21.2,0\n2025-06-03 03:00,36.2,21.9,0\n2025-06-03 04:00,36.4,22.3,0\n2025-06-03 05:00,36.0,22.8,0\n2025-06-03 06:00,44.9,24.9,0\n2025-06-03 07:00,50.8,25.3,0\n2025-06-03 08:00,57.7,27.8,0\n2025-06-03 09:00,63.3,30.0,0\n2025-06-03 10:00,56.0,28.9,0\n2025-06-03 11:00,60.8,31.1,0\n2025-06-03 12:00,60.9,32.3,0\n2025-06-03 13:00,60.6,34.2,0\n2025-06-03 14:00,57.6,33.7,0\n2025-06-03 15:00,62.9,35.5,0\n2025-06-03 16:00,64.1,35.0,0\n2025-06-03 17:00,64.1,34.1,0\n2025-06-03 18:00,66.1,33.8,0\n2025-06-03 19:00,70.1,31.2,0\n2025-06-03 20:00,71.0,30.6,0\n2025-06-03 21:00,65.3,28.4,0\n2025-06-03 22:00,54.7,26.3,0\n2025-06-03 23:00,52.4,26.5,0\n"
+     }
+    },
+    {
+     "in": "8\n0.1 0.9 0.5\n-0.4 1 -1.2\n-0.6 0.5 -1.1\n1 0.1 -0.2\n0.4 0.55\n-0.9 0.7 -0.6\n-0.4 1.2 0.5\n-0.8 -0.2 -0.4\n2.2 0.55\n",
+     "out": "lstm mae 7.33\ngru mae 17.24\nlast hour mae 3.77\nranking last hour, lstm, gru",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,44.6,23.3,0\n2025-06-02 01:00,39.1,22.2,0\n2025-06-02 02:00,34.7,20.0,0\n2025-06-02 03:00,33.1,21.3,0\n2025-06-02 04:00,31.1,21.8,0\n2025-06-02 05:00,30.7,21.8,0\n2025-06-02 06:00,42.2,23.7,0\n2025-06-02 07:00,46.9,24.0,0\n2025-06-02 08:00,54.8,26.4,0\n2025-06-02 09:00,61.2,28.9,0\n2025-06-02 10:00,57.3,28.9,0\n2025-06-02 11:00,57.3,30.7,0\n2025-06-02 12:00,56.1,31.1,0\n2025-06-02 13:00,60.1,33.5,0\n2025-06-02 14:00,55.6,32.8,0\n2025-06-02 15:00,60.1,34.3,0\n2025-06-02 16:00,59.7,33.8,0\n2025-06-02 17:00,59.7,34.0,0\n2025-06-02 18:00,63.0,32.3,0\n2025-06-02 19:00,65.6,30.6,0\n2025-06-02 20:00,68.4,29.2,0\n2025-06-02 21:00,63.6,27.1,0\n2025-06-02 22:00,52.8,25.7,0\n2025-06-02 23:00,51.2,25.1,0\n2025-06-03 00:00,50.0,23.6,0\n2025-06-03 01:00,43.9,22.7,0\n2025-06-03 02:00,37.1,20.8,0\n2025-06-03 03:00,38.4,21.0,0\n2025-06-03 04:00,39.0,22.4,0\n2025-06-03 05:00,36.4,21.9,0\n2025-06-03 06:00,43.5,24.2,0\n2025-06-03 07:00,49.6,24.5,0\n2025-06-03 08:00,56.5,26.8,0\n2025-06-03 09:00,66.0,29.0,0\n2025-06-03 10:00,59.9,28.8,0\n2025-06-03 11:00,60.9,30.5,0\n2025-06-03 12:00,61.1,31.6,0\n2025-06-03 13:00,62.3,33.3,0\n2025-06-03 14:00,59.8,33.5,0\n2025-06-03 15:00,65.1,34.9,0\n2025-06-03 16:00,63.4,33.7,0\n2025-06-03 17:00,67.1,33.7,0\n2025-06-03 18:00,67.9,32.5,0\n2025-06-03 19:00,71.2,30.4,0\n2025-06-03 20:00,71.5,29.7,0\n2025-06-03 21:00,67.0,27.4,0\n2025-06-03 22:00,55.2,25.6,0\n2025-06-03 23:00,53.8,25.7,0\n"
+     }
+    },
+    {
+     "in": "7\n-0.4 -0.4 0.4\n0.9 -0.5 -1\n0.4 0.1 0.9\n1.1 1 0.3\n-0.4 -0.05\n-0.9 0.8 -0.7\n-0.5 0.3 0.7\n0.2 0.6 0.6\n0.6 0.5\n",
+     "out": "lstm mae 10.11\ngru mae 9.49\nlast hour mae 3.92\nranking last hour, gru, lstm",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,47.0,23.8,0\n2025-06-02 01:00,39.1,22.7,0\n2025-06-02 02:00,34.6,20.7,0\n2025-06-02 03:00,33.0,21.4,0\n2025-06-02 04:00,33.7,22.5,0\n2025-06-02 05:00,32.3,22.0,0\n2025-06-02 06:00,41.3,24.4,0\n2025-06-02 07:00,46.3,24.4,0\n2025-06-02 08:00,50.5,27.1,0\n2025-06-02 09:00,60.9,29.1,0\n2025-06-02 10:00,55.8,28.4,0\n2025-06-02 11:00,57.2,31.0,0\n2025-06-02 12:00,55.0,31.4,0\n2025-06-02 13:00,57.3,33.5,0\n2025-06-02 14:00,55.5,33.4,0\n2025-06-02 15:00,58.1,34.8,0\n2025-06-02 16:00,58.2,34.1,0\n2025-06-02 17:00,64.2,34.2,0\n2025-06-02 18:00,65.3,33.3,0\n2025-06-02 19:00,68.6,30.3,0\n2025-06-02 20:00,68.2,29.9,0\n2025-06-02 21:00,60.5,27.4,0\n2025-06-02 22:00,53.9,26.3,0\n2025-06-02 23:00,51.9,26.0,0\n2025-06-03 00:00,44.5,24.7,0\n2025-06-03 01:00,37.0,24.0,0\n2025-06-03 02:00,34.6,22.2,0\n2025-06-03 03:00,34.4,22.7,0\n2025-06-03 04:00,32.8,23.5,0\n2025-06-03 05:00,31.7,23.7,0\n2025-06-03 06:00,40.3,25.8,0\n2025-06-03 07:00,46.4,26.0,0\n2025-06-03 08:00,51.6,28.0,0\n2025-06-03 09:00,59.2,30.2,0\n2025-06-03 10:00,54.1,30.4,0\n2025-06-03 11:00,56.7,32.5,0\n2025-06-03 12:00,56.4,32.8,0\n2025-06-03 13:00,54.6,34.4,0\n2025-06-03 14:00,53.0,34.3,0\n2025-06-03 15:00,59.7,36.2,0\n2025-06-03 16:00,60.6,35.0,0\n2025-06-03 17:00,61.9,35.3,0\n2025-06-03 18:00,67.5,34.3,0\n2025-06-03 19:00,66.1,32.5,0\n2025-06-03 20:00,68.3,31.0,0\n2025-06-03 21:00,62.9,29.3,0\n2025-06-03 22:00,52.9,27.7,0\n2025-06-03 23:00,50.9,27.1,0\n2025-06-04 00:00,46.6,25.3,0\n2025-06-04 01:00,41.9,24.2,0\n2025-06-04 02:00,34.3,22.4,0\n2025-06-04 03:00,33.9,23.3,0\n2025-06-04 04:00,35.4,24.2,0\n2025-06-04 05:00,32.9,24.0,0\n2025-06-04 06:00,46.2,26.3,0\n2025-06-04 07:00,49.7,27.0,0\n2025-06-04 08:00,55.3,28.5,0\n2025-06-04 09:00,62.1,31.4,0\n2025-06-04 10:00,56.4,30.8,0\n2025-06-04 11:00,59.5,33.3,0\n2025-06-04 12:00,60.4,34.1,0\n2025-06-04 13:00,62.2,35.8,0\n2025-06-04 14:00,54.3,35.8,0\n2025-06-04 15:00,63.0,37.4,0\n2025-06-04 16:00,63.0,35.8,0\n2025-06-04 17:00,64.8,35.5,0\n2025-06-04 18:00,65.8,34.8,0\n2025-06-04 19:00,68.1,33.1,0\n2025-06-04 20:00,69.1,32.3,0\n2025-06-04 21:00,65.1,30.1,0\n2025-06-04 22:00,55.6,28.4,0\n2025-06-04 23:00,54.8,27.8,0\n2025-06-05 00:00,45.6,22.8,0\n2025-06-05 01:00,41.2,21.8,0\n2025-06-05 02:00,34.6,19.9,0\n2025-06-05 03:00,35.3,21.4,0\n2025-06-05 04:00,34.9,22.3,0\n2025-06-05 05:00,36.4,22.2,0\n2025-06-05 06:00,43.0,24.3,0\n2025-06-05 07:00,48.8,24.6,0\n2025-06-05 08:00,55.8,27.1,0\n2025-06-05 09:00,60.5,28.4,0\n2025-06-05 10:00,57.6,28.7,0\n2025-06-05 11:00,58.0,30.9,0\n2025-06-05 12:00,58.1,32.0,0\n2025-06-05 13:00,59.5,32.8,0\n2025-06-05 14:00,53.5,32.6,0\n2025-06-05 15:00,59.3,34.2,0\n2025-06-05 16:00,60.9,33.8,0\n2025-06-05 17:00,62.6,33.7,0\n2025-06-05 18:00,61.8,32.4,0\n2025-06-05 19:00,68.3,30.2,0\n2025-06-05 20:00,68.7,30.0,0\n2025-06-05 21:00,63.6,27.7,0\n2025-06-05 22:00,55.6,25.6,0\n2025-06-05 23:00,49.9,24.9,0\n"
+     }
+    },
+    {
+     "in": "2\n-0.3 0.2 -1.2\n0.8 -0.4 1.2\n-0.8 0.4 0.7\n0.7 0.3 0.2\n-0.8 0.15\n-1.2 0.3 0.6\n-0.6 -1.1 0.9\n-1.2 -1.1 0.6\n-2.4 0.5\n",
+     "out": "lstm mae 8.76\ngru mae 6.79\nlast hour mae 4.01\nranking last hour, gru, lstm",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,43.6,22.6,0\n2025-06-02 01:00,37.6,21.7,0\n2025-06-02 02:00,31.8,19.0,0\n2025-06-02 03:00,31.9,20.2,0\n2025-06-02 04:00,33.6,21.3,0\n2025-06-02 05:00,32.7,21.3,0\n2025-06-02 06:00,41.0,22.5,0\n2025-06-02 07:00,46.5,23.3,0\n2025-06-02 08:00,51.9,25.4,0\n2025-06-02 09:00,57.4,27.6,0\n2025-06-02 10:00,54.6,27.8,0\n2025-06-02 11:00,57.0,29.9,0\n2025-06-02 12:00,56.3,30.5,0\n2025-06-02 13:00,57.6,32.4,0\n2025-06-02 14:00,53.8,32.1,0\n2025-06-02 15:00,60.5,33.5,0\n2025-06-02 16:00,58.7,32.5,0\n2025-06-02 17:00,59.2,32.9,0\n2025-06-02 18:00,62.5,31.8,0\n2025-06-02 19:00,63.7,29.9,0\n2025-06-02 20:00,64.8,28.2,0\n2025-06-02 21:00,60.7,26.4,0\n2025-06-02 22:00,52.7,25.0,0\n2025-06-02 23:00,48.7,24.7,0\n2025-06-03 00:00,46.1,25.6,0\n2025-06-03 01:00,39.3,24.5,0\n2025-06-03 02:00,33.5,22.4,0\n2025-06-03 03:00,36.1,23.4,0\n2025-06-03 04:00,34.6,24.0,0\n2025-06-03 05:00,31.9,24.7,0\n2025-06-03 06:00,43.8,26.3,0\n2025-06-03 07:00,45.2,26.3,0\n2025-06-03 08:00,53.3,29.2,0\n2025-06-03 09:00,60.8,31.3,0\n2025-06-03 10:00,54.6,30.6,0\n2025-06-03 11:00,54.4,32.7,0\n2025-06-03 12:00,59.4,34.4,0\n2025-06-03 13:00,56.3,35.8,0\n2025-06-03 14:00,55.9,35.4,0\n2025-06-03 15:00,60.9,36.9,0\n2025-06-03 16:00,58.6,36.5,0\n2025-06-03 17:00,64.7,36.3,0\n2025-06-03 18:00,62.1,34.9,0\n2025-06-03 19:00,67.8,32.9,0\n2025-06-03 20:00,68.8,32.2,0\n2025-06-03 21:00,62.1,29.5,0\n2025-06-03 22:00,54.3,27.9,0\n2025-06-03 23:00,50.7,28.0,0\n2025-06-04 00:00,46.7,24.9,0\n2025-06-04 01:00,43.0,24.6,0\n2025-06-04 02:00,38.3,22.6,0\n2025-06-04 03:00,37.4,23.5,0\n2025-06-04 04:00,33.9,23.9,0\n2025-06-04 05:00,37.4,23.9,0\n2025-06-04 06:00,43.5,25.7,0\n2025-06-04 07:00,49.9,26.7,0\n2025-06-04 08:00,56.1,28.8,0\n2025-06-04 09:00,64.0,30.8,0\n2025-06-04 10:00,60.2,30.6,0\n2025-06-04 11:00,62.2,32.8,0\n2025-06-04 12:00,62.4,34.1,0\n2025-06-04 13:00,60.3,34.7,0\n2025-06-04 14:00,55.6,35.2,0\n2025-06-04 15:00,62.9,37.1,0\n2025-06-04 16:00,64.6,35.8,0\n2025-06-04 17:00,67.3,35.5,0\n2025-06-04 18:00,67.2,34.3,0\n2025-06-04 19:00,69.8,33.0,0\n2025-06-04 20:00,73.2,31.4,0\n2025-06-04 21:00,67.4,29.8,0\n2025-06-04 22:00,55.7,27.5,0\n2025-06-04 23:00,51.2,27.6,0\n"
+     }
+    },
+    {
+     "in": "6\n0.3 0.2 -0.9\n-0.9 0.9 -0.1\n-1.2 0.7 -0.7\n-0.3 -0.1 -0.7\n2.2 -0.1\n-1.1 0.8 0.8\n-1 -1 0.6\n0.4 -1.1 -1\n-2.2 -0.45\n",
+     "out": "lstm mae 11.89\ngru mae 8.99\nlast hour mae 3.73\nranking last hour, gru, lstm",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,47.8,24.9,0\n2025-06-02 01:00,39.3,23.8,0\n2025-06-02 02:00,36.3,21.8,0\n2025-06-02 03:00,37.9,22.9,0\n2025-06-02 04:00,33.9,23.9,0\n2025-06-02 05:00,38.1,23.4,0\n2025-06-02 06:00,43.5,25.5,0\n2025-06-02 07:00,46.4,26.1,0\n2025-06-02 08:00,57.4,28.6,0\n2025-06-02 09:00,61.1,30.2,0\n2025-06-02 10:00,59.6,29.9,0\n2025-06-02 11:00,59.7,32.6,0\n2025-06-02 12:00,59.4,32.8,0\n2025-06-02 13:00,59.5,34.7,0\n2025-06-02 14:00,58.3,34.4,0\n2025-06-02 15:00,62.0,35.9,0\n2025-06-02 16:00,62.2,35.2,0\n2025-06-02 17:00,64.0,35.1,0\n2025-06-02 18:00,67.6,34.4,0\n2025-06-02 19:00,68.2,32.4,0\n2025-06-02 20:00,71.6,31.4,0\n2025-06-02 21:00,62.4,28.4,0\n2025-06-02 22:00,58.2,27.5,0\n2025-06-02 23:00,52.8,26.5,0\n2025-06-03 00:00,46.0,26.1,0\n2025-06-03 01:00,41.7,25.4,0\n2025-06-03 02:00,35.3,23.1,0\n2025-06-03 03:00,34.8,24.6,0\n2025-06-03 04:00,36.0,25.3,0\n2025-06-03 05:00,36.5,24.8,0\n2025-06-03 06:00,42.4,27.2,0\n2025-06-03 07:00,48.0,26.9,0\n2025-06-03 08:00,56.3,29.8,0\n2025-06-03 09:00,62.1,31.6,0\n2025-06-03 10:00,57.9,31.0,0\n2025-06-03 11:00,59.9,33.5,0\n2025-06-03 12:00,58.9,34.7,0\n2025-06-03 13:00,59.6,35.6,0\n2025-06-03 14:00,58.2,36.5,0\n2025-06-03 15:00,62.3,37.8,0\n2025-06-03 16:00,64.2,36.9,0\n2025-06-03 17:00,62.5,36.1,0\n2025-06-03 18:00,68.2,36.1,0\n2025-06-03 19:00,66.7,33.1,0\n2025-06-03 20:00,73.3,33.0,0\n2025-06-03 21:00,66.1,30.3,0\n2025-06-03 22:00,54.2,28.4,0\n2025-06-03 23:00,52.5,28.2,0\n2025-06-04 00:00,49.4,24.9,0\n2025-06-04 01:00,40.2,24.1,0\n2025-06-04 02:00,36.4,21.3,0\n2025-06-04 03:00,37.1,22.5,0\n2025-06-04 04:00,35.9,23.9,0\n2025-06-04 05:00,33.6,23.7,0\n2025-06-04 06:00,44.5,25.4,0\n2025-06-04 07:00,49.1,25.6,0\n2025-06-04 08:00,57.0,28.0,0\n2025-06-04 09:00,64.2,30.3,0\n2025-06-04 10:00,61.1,30.1,0\n2025-06-04 11:00,62.0,32.2,0\n2025-06-04 12:00,59.6,32.8,0\n2025-06-04 13:00,60.7,34.3,0\n2025-06-04 14:00,57.9,34.2,0\n2025-06-04 15:00,63.1,36.2,0\n2025-06-04 16:00,64.2,35.5,0\n2025-06-04 17:00,66.4,34.6,0\n2025-06-04 18:00,66.6,34.2,0\n2025-06-04 19:00,71.5,32.1,0\n2025-06-04 20:00,71.9,31.3,0\n2025-06-04 21:00,64.1,29.0,0\n2025-06-04 22:00,56.5,27.5,0\n2025-06-04 23:00,51.5,26.2,0\n2025-06-05 00:00,47.2,26.8,0\n2025-06-05 01:00,43.7,25.5,0\n2025-06-05 02:00,38.6,24.1,0\n2025-06-05 03:00,39.4,24.3,0\n2025-06-05 04:00,34.3,24.9,0\n2025-06-05 05:00,37.5,25.1,0\n2025-06-05 06:00,44.4,27.8,0\n2025-06-05 07:00,51.0,27.6,0\n2025-06-05 08:00,60.3,30.1,0\n2025-06-05 09:00,64.2,32.2,0\n2025-06-05 10:00,60.9,31.6,0\n2025-06-05 11:00,61.7,33.6,0\n2025-06-05 12:00,61.5,34.7,0\n2025-06-05 13:00,61.8,36.0,0\n2025-06-05 14:00,59.3,37.0,0\n2025-06-05 15:00,64.7,37.7,0\n2025-06-05 16:00,64.5,37.5,0\n2025-06-05 17:00,66.8,37.0,0\n2025-06-05 18:00,67.6,35.8,0\n2025-06-05 19:00,71.4,34.0,0\n2025-06-05 20:00,70.1,32.5,0\n2025-06-05 21:00,67.0,31.2,0\n2025-06-05 22:00,56.0,28.9,0\n2025-06-05 23:00,54.4,28.8,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "lstm mae 6.63; gru mae 5.42; last hour mae 3.77; ranking last hour, gru, lstm."
+    },
+    {
+     "test": 1,
+     "why": "lstm mae 10.26; gru mae 8.05; last hour mae 3.91; ranking last hour, gru, lstm."
+    },
+    {
+     "test": 2,
+     "why": "lstm mae 7.33; gru mae 17.24; last hour mae 3.77; ranking last hour, lstm, gru."
+    }
+   ],
+   "hints": {
+    "idea": "Both models read the same windows; each has its own output layer; the error is in MW.",
+    "approach": "h (and c) as arrays with one number per window; step t uses column X[:, t] for every window at once.",
+    "outline": "scale; X, y; LSTM loop over t; unscale; MAE. GRU loop; unscale; MAE. Last-hour MAE. Sort the three by MAE; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read w, the LSTM lines, its wy by, the GRU lines and its wy by.",
+     "Scale demand; windows X (scaled) and targets y (MW).",
+     "Run the LSTM over the w columns for all windows; forecast, unscale, MAE.",
+     "Run the GRU the same way; MAE.",
+     "Last-hour MAE; print the three and the ranking."
+    ],
+    "why": "With hand-set weights the gated models may or may not beat the last hour: weights decide everything, and 11.4 trains them. Ranking on the same targets in MW is the honest way to compare models. Time O(n w)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nw = int(input())\nLW = [[float(v) for v in input().split()] for _ in range(4)]\nl_wy, l_by = [float(v) for v in input().split()]\nGW = [[float(v) for v in input().split()] for _ in range(3)]\ng_wy, g_by = [float(v) for v in input().split()]\ndf = pd.read_csv(\"power.csv\")\ndemand = df[\"demand_mw\"].to_numpy(dtype=float)\nmean, std = demand.mean(), demand.std()\ns = (demand - mean) / std\nX = np.array([s[t - w:t] for t in range(w, len(s))])\ny = demand[w:]\n\nh, c = np.zeros(len(X)), np.zeros(len(X))\nfor t in range(w):\n    i, f, g, o = [wx * X[:, t] + wh * h + b for wx, wh, b in LW]\n    c = sigmoid(f) * c + sigmoid(i) * np.tanh(g)\n    h = sigmoid(o) * np.tanh(c)\nlstm = np.abs((l_wy * h + l_by) * std + mean - y).mean()\n\nh = np.zeros(len(X))\nfor t in range(w):\n    (rx, rh, rb), (zx, zh, zb), (nx, nh, nb) = GW\n    r = sigmoid(rx * X[:, t] + rh * h + rb)\n    z = sigmoid(zx * X[:, t] + zh * h + zb)\n    n = np.tanh(nx * X[:, t] + nb + r * (nh * h))\n    h = (1 - z) * n + z * h\ngru = np.abs((g_wy * h + g_by) * std + mean - y).mean()\n\nlast = np.abs(demand[w - 1:-1] - y).mean()\nresults = sorted([(lstm, \"lstm\"), (gru, \"gru\"), (last, \"last hour\")])\nprint(f\"lstm mae {lstm:.2f}\")\nprint(f\"gru mae {gru:.2f}\")\nprint(f\"last hour mae {last:.2f}\")\nprint(\"ranking\", \", \".join(name for _, name in results))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef sigmoid(z):\n    return 1 / (1 + np.exp(-z))\n\n\nw = int(input())\nLW = [[float(v) for v in input().split()] for _ in range(4)]\nl_wy, l_by = [float(v) for v in input().split()]\nGW = [[float(v) for v in input().split()] for _ in range(3)]\ng_wy, g_by = [float(v) for v in input().split()]\ndf = pd.read_csv(\"power.csv\")\ndemand = df[\"demand_mw\"].to_numpy(dtype=float)\n# scale, windows, run the LSTM and the GRU on all windows, output layers, unscale, three MAEs\nprint(f\"lstm mae {0:.2f}\")\nprint(f\"gru mae {0:.2f}\")\nprint(f\"last hour mae {0:.2f}\")\nprint(\"ranking lstm, gru, last hour\")\n"
+   },
+   "mistake": {
+    "text": "Ranking by the scaled errors.",
+    "why": "Undo the scaling before the MAE, so all three errors are in MW and can be compared."
+   }
+  }
+ ]
+}

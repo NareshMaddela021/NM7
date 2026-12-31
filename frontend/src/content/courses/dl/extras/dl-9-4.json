@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-9-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Conv shape: (cin, n, n) gives (cout, (n - k + 2p) // s + 1, same).",
+   "Pool 2 x 2: (c, n, n) gives (c, (n - 2) // 2 + 1, same).",
+   "Weights: conv cout x (cin x k x k + 1); Linear in x out + out; ReLU and pooling 0.",
+   "Pad only rows and columns of a (c, h, w) array: np.pad(x, ((0, 0), (p, p), (p, p))).",
+   "Flatten: c x h x w numbers, channel 0's map first."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nstack = np.ones((2, 3, 3))\nprint(np.pad(stack, ((0, 0), (1, 1), (1, 1))).shape)\n",
+    "note": "Padding a stack of maps: the channel axis gets no padding."
+   },
+   {
+    "code": "cube = np.arange(18).reshape(2, 3, 3)\nprint(cube[:, 0:2, 0:2].shape)\n",
+    "note": "The same 2 x 2 window in every channel at once."
+   },
+   {
+    "code": "gen = np.random.default_rng(3)\nkernels = gen.normal(0, 0.1, size=(5, 2, 3, 3))\nprint(kernels.size)\n",
+    "note": "Random starting weights for 5 filters on 2 channels: 90 numbers (plus 5 biases)."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# conv = nn.Conv2d(16, 32, 3, padding=1)\n# print(tuple(conv.weight.shape))   # (32, 16, 3, 3)\n",
+    "note": "PyTorch stores conv weights as (out channels, in channels, k, k)."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Guessing the Linear layer's input size after flatten.",
+    "fix": "Work it out from the shapes, or pass a zero picture through the body and read the shape."
+   },
+   {
+    "mistake": "Padding the channel axis too: np.pad(x, 1) on a (c, h, w) array.",
+    "fix": "Use np.pad(x, ((0, 0), (p, p), (p, p)))."
+   },
+   {
+    "mistake": "Counting a filter as k x k weights when the input has many channels.",
+    "fix": "Each filter has cin x k x k weights and one bias."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A (3, 32, 32) colour photo goes into nn.Conv2d(3, 8, 3, padding=1). What shape comes out?",
+   "options": [
+    "(8, 32, 32)",
+    "(3, 32, 32)",
+    "(8, 30, 30)",
+    "(24, 32, 32)"
+   ],
+   "answer": 0,
+   "explain": "8 filters give 8 channels; padding 1 with a 3 x 3 filter keeps 32 x 32."
+  },
+  {
+   "q": "Which layers of a CNN have weights?",
+   "options": [
+    "Only the pooling layers",
+    "Conv and Linear layers",
+    "ReLU and pooling",
+    "All layers equally"
+   ],
+   "answer": 1,
+   "explain": "ReLU and pooling only compute; conv filters and the Linear head learn."
+  },
+  {
+   "q": "After the body a stack is (32, 2, 2). How big must the next Linear layer's input be after flatten?",
+   "options": [
+    "32",
+    "64",
+    "128",
+    "4"
+   ],
+   "answer": 2,
+   "explain": "32 x 2 x 2 = 128 numbers."
+  },
+  {
+   "q": "The video's CNN has 5,130 weights. Where are most of them?",
+   "options": [
+    "In the second conv layer (4,640)",
+    "In the Linear head (330)",
+    "In the pooling layer",
+    "In the first conv layer (160)"
+   ],
+   "answer": 0,
+   "explain": "nn.Conv2d(16, 32, 3) has 32 x (16 x 9 + 1) = 4,640 weights."
+  },
+  {
+   "q": "Why does the video's CNN use global max pooling before the head instead of flatten?",
+   "options": [
+    "It adds weights",
+    "It gives one number per map, so the head needs far fewer weights",
+    "It makes the maps bigger",
+    "PyTorch cannot flatten"
+   ],
+   "answer": 1,
+   "explain": "32 maps become 32 numbers: Linear(32, 10) has 330 weights; after flatten Linear(512, 10) would have 5,130. Global average pooling saves the same weights."
+  }
+ ]
+}

@@ -1,0 +1,482 @@
+{
+ "id": "dl-11-4",
+ "course": "dl",
+ "chapter": 11,
+ "n": 4,
+ "title": "Electricity demand forecast",
+ "minutes": 14,
+ "video": null,
+ "goal": "The student builds a next-hour demand forecast on the power data: time split, scaling with the training hours, windows, last-hour and linear baselines, MAE in MW, and reads the video's near-tie honestly.",
+ "words": [
+  {
+   "te": "డిమాండ్ అంచనా",
+   "en": "demand forecast",
+   "meaning": "A prediction of how much electricity a town will use in a coming hour, from past hours (and the weather)."
+  },
+  {
+   "te": "రేఖీయ నమూనా",
+   "en": "linear model",
+   "meaning": "One weight per input plus a bias (linear regression from the ML course): a strong, simple baseline for forecasts."
+  },
+  {
+   "te": "స్కేలింగ్",
+   "en": "scaling",
+   "meaning": "s = (x - mean) / std with the training hours' mean and std; undo it with s * std + mean before measuring errors."
+  },
+  {
+   "te": "నిజాయితీ పోలిక",
+   "en": "honest comparison",
+   "meaning": "Comparing models on the same test hours in the same units, with baselines, and calling a tiny gap a tie."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Scale with the training hours only",
+   "text": "విద్యుత్ డిమాండ్ అంచనా (demand forecast) లో మొదటి అడుగు: data ను కాల క్రమంలో విడగొట్టి, training గంటల సగటు, std తోనే scale చేయడం. ఇవి power.csv లోని 48 sample గంటలు. లైన్ వారీగా: మొదటి 36 గంటలు training, చివరి 12 testing (కాల విభజన, 11.1); mean, std training గంటల నుంచే, కాబట్టి test గంటలు చూడబడవు; s = (demand - mean) / std డిమాండ్ ను 0 దగ్గరకు తెస్తుంది, networks కు అదే ఇష్టం (6.2); s * std + mean మళ్లీ MW ఇస్తుంది. చివరి లైన్ scaling ను తిప్పితే అసలు సంఖ్యలే వస్తాయని సరిచూస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8,",
+    "                   59.3, 59.8, 57.7, 62.5, 62.7, 64.9, 66.8, 69.0, 70.1, 64.4, 56.2, 53.1,",
+    "                   39.7, 38.9, 35.4, 29.0, 30.1, 29.6, 36.0, 45.3, 53.2, 58.4, 55.1, 58.1,",
+    "                   56.0, 55.2, 57.0, 58.1, 55.9, 60.2, 63.2, 65.5, 64.1, 59.6, 56.3, 49.3])",
+    "train, test = demand[:36], demand[36:]",
+    "mean, std = train.mean(), train.std()",
+    "s = (demand - mean) / std",
+    "print(\"mean\", round(float(mean), 2), \"std\", round(float(std), 2))",
+    "print(\"first test hours scaled:\", \" \".join(f\"{v:.3f}\" for v in s[36:39]))",
+    "print(\"back to MW:\", \" \".join(f\"{v:.1f}\" for v in s[36:39] * std + mean))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "mean 50.42 std 12.32",
+    "first test hours scaled: 0.453 0.388 0.534",
+    "back to MW: 56.0 55.2 57.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8,",
+        "                   59.3, 59.8, 57.7, 62.5, 62.7, 64.9, 66.8, 69.0, 70.1, 64.4, 56.2, 53.1,",
+        "                   39.7, 38.9, 35.4, 29.0, 30.1, 29.6, 36.0, 45.3, 53.2, 58.4, 55.1, 58.1,",
+        "                   56.0, 55.2, 57.0, 58.1, 55.9, 60.2, 63.2, 65.5, 64.1, 59.6, 56.3, 49.3])",
+        "train, test = demand[:36], demand[36:]",
+        "mean, std = train.mean(), train.std()",
+        "s = (demand - mean) / std",
+        "print(\"mean\", round(float(mean), 2), \"std\", round(float(std), 2))",
+        "print(\"first test hours scaled:\", \" \".join(f\"{v:.3f}\" for v in s[36:39]))",
+        "print(\"back to MW:\", \" \".join(f\"{v:.1f}\" for v in s[36:39] * std + mean))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "mean 50.42 std 12.32",
+        "first test hours scaled: 0.453 0.388 0.534",
+        "back to MW: 56.0 55.2 57.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Two baselines: last hour and linear",
+   "text": "ఏ network అయినా ముందు రెండు baselines ను ఓడించాలి: గత గంట (last hour) మరియు రేఖీయ నమూనా (linear model). లైన్ వారీగా: w = 3 గంటల కిటికీలు (11.1); గంట 36 నుంచి లక్ష్యాలు test; last-hour అంచనా చివరి column; ML course లోని LinearRegression training కిటికీల మీద కిటికీలోని ప్రతి గంటకు ఒక weight, ఒక bias నేర్చుకుంటుంది; MAE MW లో. ఈ రెండు sample రోజులపై linear model test error 2.23 MW, last hour 2.82 MW. రెండు రోజులు చాలా తక్కువ data: ఇక్కడి సంఖ్యలు ఉదాహరణ మాత్రమే, వీడియోవి కావు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "from sklearn.linear_model import LinearRegression",
+    "",
+    "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8,",
+    "                   59.3, 59.8, 57.7, 62.5, 62.7, 64.9, 66.8, 69.0, 70.1, 64.4, 56.2, 53.1,",
+    "                   39.7, 38.9, 35.4, 29.0, 30.1, 29.6, 36.0, 45.3, 53.2, 58.4, 55.1, 58.1,",
+    "                   56.0, 55.2, 57.0, 58.1, 55.9, 60.2, 63.2, 65.5, 64.1, 59.6, 56.3, 49.3])",
+    "w = 3",
+    "X = np.array([demand[t - w:t] for t in range(w, 48)])",
+    "y = demand[w:]",
+    "cut = 36 - w                              # targets before hour 36 train",
+    "lin = LinearRegression().fit(X[:cut], y[:cut])",
+    "last_mae = np.abs(X[cut:, -1] - y[cut:]).mean()",
+    "lin_mae = np.abs(lin.predict(X[cut:]) - y[cut:]).mean()",
+    "print(\"test hours:\", len(y) - cut)",
+    "print(\"last hour MAE:\", round(float(last_mae), 2), \"MW\")",
+    "print(\"linear MAE:\", round(float(lin_mae), 2), \"MW\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "test hours: 12",
+    "last hour MAE: 2.82 MW",
+    "linear MAE: 2.23 MW"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "from sklearn.linear_model import LinearRegression",
+        "",
+        "demand = np.array([47.0, 40.9, 36.4, 35.9, 35.4, 35.4, 43.3, 48.9, 56.0, 62.1, 58.6, 59.8,",
+        "                   59.3, 59.8, 57.7, 62.5, 62.7, 64.9, 66.8, 69.0, 70.1, 64.4, 56.2, 53.1,",
+        "                   39.7, 38.9, 35.4, 29.0, 30.1, 29.6, 36.0, 45.3, 53.2, 58.4, 55.1, 58.1,",
+        "                   56.0, 55.2, 57.0, 58.1, 55.9, 60.2, 63.2, 65.5, 64.1, 59.6, 56.3, 49.3])",
+        "w = 3",
+        "X = np.array([demand[t - w:t] for t in range(w, 48)])",
+        "y = demand[w:]",
+        "cut = 36 - w                              # targets before hour 36 train",
+        "lin = LinearRegression().fit(X[:cut], y[:cut])",
+        "last_mae = np.abs(X[cut:, -1] - y[cut:]).mean()",
+        "lin_mae = np.abs(lin.predict(X[cut:]) - y[cut:]).mean()",
+        "print(\"test hours:\", len(y) - cut)",
+        "print(\"last hour MAE:\", round(float(last_mae), 2), \"MW\")",
+        "print(\"linear MAE:\", round(float(lin_mae), 2), \"MW\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test hours: 12",
+        "last hour MAE: 2.82 MW",
+        "linear MAE: 2.23 MW"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The video's results, read honestly",
+   "text": "వీడియోలో PyTorch run లో power data మీద test error (MAE, MW): last hour 4.23, linear 1.84, RNN 1.97, LSTM 1.82. లైన్ వారీగా: dict లో వీడియో నాలుగు సంఖ్యలు; ప్రతి model error last hour కంటే ఎంత తక్కువో లెక్కిస్తాం. Linear, RNN, LSTM మూడూ last hour కంటే చాలా మెరుగు. కానీ LSTM linear ను కేవలం 0.02 MW తో, దాదాపు 1 percent తో మాత్రమే ఓడించింది: నిజాయితీ పోలిక (honest comparison) దాన్ని గెలుపు అనదు, దాదాపు సమానం (tie) అంటుంది. సాదా RNN linear కంటే కొంచెం చెడ్డది కూడా. ఇక్కడ deep model స్పష్టంగా మెరుగు కాదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "video = {\"last hour\": 4.23, \"linear\": 1.84, \"RNN\": 1.97, \"LSTM\": 1.82}   # the video's MAE in MW",
+    "base = video[\"last hour\"]",
+    "for name, mae in video.items():",
+    "    print(name, mae, \"MW,\", round(100 * (base - mae) / base, 1), \"percent below last hour\")",
+    "gap = video[\"linear\"] - video[\"LSTM\"]",
+    "print(\"LSTM vs linear:\", round(gap, 2), \"MW,\", round(100 * gap / video[\"linear\"], 1), \"percent\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "last hour 4.23 MW, 0.0 percent below last hour",
+    "linear 1.84 MW, 56.5 percent below last hour",
+    "RNN 1.97 MW, 53.4 percent below last hour",
+    "LSTM 1.82 MW, 57.0 percent below last hour",
+    "LSTM vs linear: 0.02 MW, 1.1 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "video = {\"last hour\": 4.23, \"linear\": 1.84, \"RNN\": 1.97, \"LSTM\": 1.82}   # the video's MAE in MW",
+        "base = video[\"last hour\"]",
+        "for name, mae in video.items():",
+        "    print(name, mae, \"MW,\", round(100 * (base - mae) / base, 1), \"percent below last hour\")",
+        "gap = video[\"linear\"] - video[\"LSTM\"]",
+        "print(\"LSTM vs linear:\", round(gap, 2), \"MW,\", round(100 * gap / video[\"linear\"], 1), \"percent\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "last hour 4.23 MW, 0.0 percent below last hour",
+        "linear 1.84 MW, 56.5 percent below last hour",
+        "RNN 1.97 MW, 53.4 percent below last hour",
+        "LSTM 1.82 MW, 57.0 percent below last hour",
+        "LSTM vs linear: 0.02 MW, 1.1 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which model would you put to work?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక power company ప్రతి గంటా ఒక model నడపాలి. ఇవి వీడియో errors, మరియు రెండు models పరిమాణాలు: 24 గంటల కిటికీ మీద linear model (కిటికీ ఒక ఉదాహరణ), 11.3 లాంటి 32 units LSTM మరియు దాని output layer. సంఖ్యలు చదివి, జాగ్రత్తగల engineer ఏది ఎంచుకుంటారో ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w, H = 24, 32                      # an example window, 11.3's units",
+    "linear_weights = w + 1",
+    "lstm_weights = 4 * H * (1 + H + 2) + H + 1",
+    "print(\"linear:\", linear_weights, \"weights, MAE 1.84\")",
+    "print(\"LSTM:\", lstm_weights, \"weights, MAE 1.82\")",
+    "print(\"LSTM is\", round(lstm_weights / linear_weights), \"times bigger\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "linear: 25 weights, MAE 1.84",
+    "LSTM: 4513 weights, MAE 1.82",
+    "LSTM is 181 times bigger"
+   ],
+   "guess": {
+    "question": "Which model should the power company use?",
+    "options": [
+     "The LSTM: its error is lower",
+     "The linear model: nearly the same error, far simpler",
+     "The plain RNN",
+     "The last hour"
+    ],
+    "answer": 1,
+    "explain": "1.82 against 1.84 MW is about 1 percent, nearly a tie, while the LSTM has 4,513 weights against 25. The simpler model is cheaper, faster and easier to check. A deep model must earn its size with a clear win."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, H = 24, 32                      # an example window, 11.3's units",
+        "linear_weights = w + 1",
+        "lstm_weights = 4 * H * (1 + H + 2) + H + 1",
+        "print(\"linear:\", linear_weights, \"weights, MAE 1.84\")",
+        "print(\"LSTM:\", lstm_weights, \"weights, MAE 1.82\")",
+        "print(\"LSTM is\", round(lstm_weights / linear_weights), \"times bigger\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, H = 24, 32                      # an example window, 11.3's units",
+        "linear_weights = w + 1",
+        "lstm_weights = 4 * H * (1 + H + 2) + H + 1",
+        "print(\"linear:\", linear_weights, \"weights, MAE 1.84\")",
+        "print(\"LSTM:\", lstm_weights, \"weights, MAE 1.82\")",
+        "print(\"LSTM is\", round(lstm_weights / linear_weights), \"times bigger\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "linear: 25 weights, MAE 1.84",
+        "LSTM: 4513 weights, MAE 1.82",
+        "LSTM is 181 times bigger"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the error in scaled units",
+   "text": "చాలామంది చేసే తప్పు: scale చేసిన సంఖ్యల మీదే MAE లెక్కించి అదే MW అనుకోవడం. Network scaled విలువలు అంచనా వేస్తుంది, కాబట్టి దాని error std units లో ఉంటుంది, చాలా చిన్నగా కనిపిస్తుంది: 0.294. లైన్ వారీగా: మూడు scaled అంచనాలు, నిజమైన MW; తప్పు MAE scaled సంఖ్యలను పోలుస్తుంది; సరైనది ముందు scaling ను తిప్పి (pred * std + mean) MW లో పోలుస్తుంది: 3.08 MW. MW ను మాత్రమే last hour MW తో పోల్చగలం. రెండో ఉచ్చు: test తో సహా అన్ని గంటల mean, std తీసుకుంటే test గంటలు training లోకి లీక్ అవుతాయి. సరిదిద్దడం: ముందు MW కు తిప్పి పోల్చండి; mean, std training గంటల నుంచే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "mean, std = 54.23, 10.47                       # from the training hours",
+    "pred_scaled = np.array([0.10, 0.42, 0.75])     # the network's output",
+    "real = np.array([56.0, 55.2, 57.0])            # MW",
+    "wrong = np.abs(pred_scaled - (real - mean) / std).mean()",
+    "right = np.abs(pred_scaled * std + mean - real).mean()",
+    "print(\"MAE in scaled units:\", round(float(wrong), 3))",
+    "print(\"MAE in MW:\", round(float(right), 2))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "MAE in scaled units: 0.294",
+    "MAE in MW: 3.08"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "mean, std = 54.23, 10.47                       # from the training hours",
+        "pred_scaled = np.array([0.10, 0.42, 0.75])     # the network's output",
+        "real = np.array([56.0, 55.2, 57.0])            # MW",
+        "wrong = np.abs(pred_scaled - (real - mean) / std).mean()",
+        "right = np.abs(pred_scaled * std + mean - real).mean()",
+        "print(\"MAE in scaled units:\", round(float(wrong), 3))",
+        "print(\"MAE in MW:\", round(float(right), 2))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "MAE in scaled units: 0.294",
+        "MAE in MW: 3.08"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The demand forecast, end to end",
+   "text": "ఇదే విద్యుత్ డిమాండ్ అంచనా: time split, training గంటలతో scaling, windows, baselines (last hour, linear), network, MW లో MAE, మరియు నిజాయితీ పోలిక. కింది PyTorch model వీడియో train చేసే రకం: nn.LSTM(1, 32) ఒక (batch, 24, 1) కిటికీ చదువుతుంది, చివరి దాచిన స్థితి h_n[-1] nn.Linear(32, 1) కు వెళ్తుంది, ప్రతి కిటికీకి ఒక scaled అంచనా వస్తుంది. దానికి 4,513 బరువులు. ఆ lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి. శిక్షణ 5.4 loop నే: forward, loss, zero_grad, backward, step.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def mae_mw(pred_scaled, real, mean, std):",
+    "    return np.abs(pred_scaled * std + mean - real).mean()",
+    "",
+    "print(round(float(mae_mw(np.array([0.3, -0.2]), np.array([56.0, 55.2]), 54.23, 10.47)), 2))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# class Forecaster(nn.Module):",
+    "#     def __init__(self):",
+    "#         super().__init__()",
+    "#         self.lstm = nn.LSTM(1, 32, batch_first=True)",
+    "#         self.out = nn.Linear(32, 1)",
+    "#     def forward(self, x):                 # x: (batch, 24, 1), scaled",
+    "#         seq, (h_n, c_n) = self.lstm(x)",
+    "#         return self.out(h_n[-1])           # (batch, 1)",
+    "# model = Forecaster()",
+    "# print(sum(p.numel() for p in model.parameters()))   # 4513",
+    "# print(model(torch.zeros(64, 24, 1)).shape)          # torch.Size([64, 1])",
+    "# opt = torch.optim.Adam(model.parameters(), lr=0.01)",
+    "# loss = nn.functional.l1_loss(model(torch.zeros(64, 24, 1)), torch.zeros(64, 1))",
+    "# opt.zero_grad(); loss.backward(); opt.step()"
+   ],
+   "newLine": 3,
+   "answer": [
+    "2.22"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def mae_mw(pred_scaled, real, mean, std):",
+        "    return np.abs(pred_scaled * std + mean - real).mean()",
+        "",
+        "print(round(float(mae_mw(np.array([0.3, -0.2]), np.array([56.0, 55.2]), 54.23, 10.47)), 2))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# class Forecaster(nn.Module):",
+        "#     def __init__(self):",
+        "#         super().__init__()",
+        "#         self.lstm = nn.LSTM(1, 32, batch_first=True)",
+        "#         self.out = nn.Linear(32, 1)",
+        "#     def forward(self, x):                 # x: (batch, 24, 1), scaled",
+        "#         seq, (h_n, c_n) = self.lstm(x)",
+        "#         return self.out(h_n[-1])           # (batch, 1)",
+        "# model = Forecaster()",
+        "# print(sum(p.numel() for p in model.parameters()))   # 4513",
+        "# print(model(torch.zeros(64, 24, 1)).shape)          # torch.Size([64, 1])",
+        "# opt = torch.optim.Adam(model.parameters(), lr=0.01)",
+        "# loss = nn.functional.l1_loss(model(torch.zeros(64, 24, 1)), torch.zeros(64, 1))",
+        "# opt.zero_grad(); loss.backward(); opt.step()"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "2.22"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Split by time, then take mean and std from the training hours only; scale with (x - mean) / std and undo with s * std + mean.",
+  "Baselines first: the last hour and a linear model on the same windows; every model is scored on the same test hours, in MW.",
+  "The video's test errors: last hour 4.23, linear 1.84, RNN 1.97, LSTM 1.82 MW.",
+  "LSTM 1.82 vs linear 1.84 is about 1 percent: nearly a tie. The LSTM is not clearly better, and the plain RNN is a little worse than linear.",
+  "With nearly the same error, choose the simpler model: 25 weights (an example 24-hour window) against 4,513 for a 32-unit LSTM with its output layer."
+ ],
+ "recap": [
+  "A forecast pipeline: time split, scaling from training hours, windows, baselines, model, MAE in MW.",
+  "Deep models must beat the baselines clearly to be worth their size; on hourly demand the linear model ties with the LSTM.",
+  "In PyTorch: nn.LSTM(1, 32, batch_first=True) and nn.Linear(32, 1) on h_n[-1]; try it in Google Colab."
+ ]
+}

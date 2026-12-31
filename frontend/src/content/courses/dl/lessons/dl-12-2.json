@@ -1,0 +1,634 @@
+{
+ "id": "dl-12-2",
+ "course": "dl",
+ "chapter": 12,
+ "n": 2,
+ "title": "Word embeddings",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student looks words up in an embedding table with E[ids], compares words with cosine similarity, averages a review's real word vectors into a sigmoid score and sees how a step updates the table.",
+ "words": [
+  {
+   "te": "పద వెక్టర్",
+   "en": "word embedding",
+   "meaning": "A short vector of numbers for one word, learned in training so that words used alike get close vectors."
+  },
+  {
+   "te": "ఎంబెడింగ్ పట్టిక",
+   "en": "embedding table",
+   "meaning": "The matrix E of shape (vocabulary, d): row i is the vector of the word with id i."
+  },
+  {
+   "te": "వరుస తీయడం",
+   "en": "lookup",
+   "meaning": "E[ids] picks the rows of the words in a review; the same as one-hot vectors times E."
+  },
+  {
+   "te": "ఒక్క-హాట్ వెక్టర్",
+   "en": "one-hot vector",
+   "meaning": "A vector as long as the vocabulary with a single 1 at the word's id; every pair has cosine 0."
+  },
+  {
+   "te": "కొసైన్ పోలిక",
+   "en": "cosine similarity",
+   "meaning": "a @ b / (norm(a) * norm(b)): 1 same direction, 0 unrelated, -1 opposite (from 1.2)."
+  },
+  {
+   "te": "సగటు వెక్టర్",
+   "en": "mean pooling",
+   "meaning": "The average of a review's real word vectors (padding left out): one vector per review."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A word becomes a row of numbers",
+   "text": "12.1 లో ప్రతి పదానికి ఒక సంఖ్య (id) ఇచ్చాం. కానీ 4, 5 అనే సంఖ్యలు పదం అర్థాన్ని చెప్పవు. అందుకే ప్రతి పదానికి కొన్ని సంఖ్యల వెక్టర్ ఇస్తాం: అదే పద వెక్టర్ (word embedding). అన్ని వెక్టర్లు ఒక matrix లో వరుసలుగా ఉంటాయి: ఎంబెడింగ్ పట్టిక (embedding table) E, shape (vocabulary, d). లైన్ వారీగా: vocab 12.1 లాంటిదే; E లో వరుస i అంటే id i పదం వెక్టర్ (ఇక్కడ d = 3; ఈ సంఖ్యలు ఉదాహరణకు, చేత్తో రాసినవి). ids పదాల సంఖ్యలు; E[ids] ఆ వరుసలనే తీస్తుంది: ఇదే వరుస తీయడం (lookup). రెండు పదాలు, shape (2, 3). <pad> వరుస సున్నాలు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"good\": 2, \"bad\": 3, \"బాగుంది\": 4, \"బాలేదు\": 5, \"phone\": 6}",
+    "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+    "              [0.1, 0.1, 0.1],      # 1 <unk>",
+    "              [0.9, 0.1, 0.3],      # 2 good",
+    "              [-0.8, 0.2, 0.3],     # 3 bad",
+    "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+    "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+    "              [0.0, 0.9, -0.2]])    # 6 phone",
+    "text = \"phone బాగుంది\"",
+    "ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+    "vecs = E[ids]                         # one row per word",
+    "print(\"table shape:\", E.shape)",
+    "print(\"ids:\", ids)",
+    "print(vecs)",
+    "print(\"shape:\", vecs.shape)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "table shape: (7, 3)",
+    "ids: [6, 4]",
+    "[[ 0.   0.9 -0.2]",
+    " [ 0.8  0.2  0.4]]",
+    "shape: (2, 3)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"good\": 2, \"bad\": 3, \"బాగుంది\": 4, \"బాలేదు\": 5, \"phone\": 6}",
+        "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+        "              [0.1, 0.1, 0.1],      # 1 <unk>",
+        "              [0.9, 0.1, 0.3],      # 2 good",
+        "              [-0.8, 0.2, 0.3],     # 3 bad",
+        "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+        "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+        "              [0.0, 0.9, -0.2]])    # 6 phone",
+        "text = \"phone బాగుంది\"",
+        "ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+        "vecs = E[ids]                         # one row per word",
+        "print(\"table shape:\", E.shape)",
+        "print(\"ids:\", ids)",
+        "print(vecs)",
+        "print(\"shape:\", vecs.shape)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "table shape: (7, 3)",
+        "ids: [6, 4]",
+        "[[ 0.   0.9 -0.2]",
+        " [ 0.8  0.2  0.4]]",
+        "shape: (2, 3)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Lookup is one-hot times the table",
+   "text": "వరుస తీయడం ఒక చిన్న matrix గుణకారమే. ఒక్క-హాట్ వెక్టర్ (one-hot vector) అంటే vocabulary అంత పొడవు, ఒకే చోట 1, మిగతా 0. లైన్ వారీగా: np.eye(7) 7 x 7 identity; దాని వరుసలు [6, 4] రెండు one-hot లు. onehot @ E ప్రతి one-hot కి E లో ఒక వరుసనే ఎంచుకుంటుంది, కాబట్టి ఫలితం E[ids] కి సమానం (True). తేడా: నిజమైన vocabulary 30,000 పదాలు ఉంటే one-hot 30,000 పొడవు, ఎక్కువగా సున్నాలు; ఏ రెండు one-hot ల cosine అయినా 0, అంటే good, బాగుంది దగ్గర అని అవి చెప్పలేవు. E[ids] గుణకారం లేకుండా నేరుగా వరుసలు తీస్తుంది. E లో weights: 7 x 3 = 21; ఇవి నేర్చుకునే weights.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+    "              [0.1, 0.1, 0.1],      # 1 <unk>",
+    "              [0.9, 0.1, 0.3],      # 2 good",
+    "              [-0.8, 0.2, 0.3],     # 3 bad",
+    "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+    "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+    "              [0.0, 0.9, -0.2]])    # 6 phone",
+    "ids = [6, 4]                           # phone బాగుంది",
+    "onehot = np.eye(7)[ids]                # (2, 7)",
+    "print(onehot)",
+    "print(\"same as E[ids]:\", np.allclose(onehot @ E, E[ids]))",
+    "a, b = np.eye(7)[2], np.eye(7)[4]      # good, బాగుంది as one-hots",
+    "print(\"one-hot cosine:\", a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))",
+    "print(\"weights in E:\", E.size)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "[[0. 0. 0. 0. 0. 0. 1.]",
+    " [0. 0. 0. 0. 1. 0. 0.]]",
+    "same as E[ids]: True",
+    "one-hot cosine: 0.0",
+    "weights in E: 21"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+        "              [0.1, 0.1, 0.1],      # 1 <unk>",
+        "              [0.9, 0.1, 0.3],      # 2 good",
+        "              [-0.8, 0.2, 0.3],     # 3 bad",
+        "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+        "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+        "              [0.0, 0.9, -0.2]])    # 6 phone",
+        "ids = [6, 4]                           # phone బాగుంది",
+        "onehot = np.eye(7)[ids]                # (2, 7)",
+        "print(onehot)",
+        "print(\"same as E[ids]:\", np.allclose(onehot @ E, E[ids]))",
+        "a, b = np.eye(7)[2], np.eye(7)[4]      # good, బాగుంది as one-hots",
+        "print(\"one-hot cosine:\", a @ b / (np.linalg.norm(a) * np.linalg.norm(b)))",
+        "print(\"weights in E:\", E.size)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[0. 0. 0. 0. 0. 0. 1.]",
+        " [0. 0. 0. 0. 1. 0. 0.]]",
+        "same as E[ids]: True",
+        "one-hot cosine: 0.0",
+        "weights in E: 21"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Close words, close vectors: cosine similarity",
+   "text": "శిక్షణ తర్వాత ఒకే అర్థం ఉన్న పదాల వెక్టర్లు దగ్గరగా వస్తాయి, భాష వేరైనా. దగ్గర అని కొలిచేది 1.2 లోని కొసైన్ పోలిక (cosine similarity): రెండు వెక్టర్ల dot product ను వాటి పొడవుల గుణకారంతో భాగించడం; 1 అంటే ఒకే దిశ, 0 అంటే సంబంధం లేదు, -1 అంటే వ్యతిరేకం. లైన్ వారీగా: cos function; ప్రతి జత పేర్లను ids గా మార్చి వరుసలు తీసి పోలుస్తాం. good, బాగుంది: 0.984; good, bad: -0.729 (వ్యతిరేకం); phone, good: 0.034 (దాదాపు సంబంధం లేదు). ఎక్కడ వాడతారు: shopping app లో ఎవరైనా తెలుగులో వెతికినా ఇంగ్లీష్ reviews దొరకడం, ఒకే అర్థం ఉన్న ఫిర్యాదులను కలపడం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"good\": 2, \"bad\": 3, \"బాగుంది\": 4, \"బాలేదు\": 5, \"phone\": 6}",
+    "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+    "              [0.1, 0.1, 0.1],      # 1 <unk>",
+    "              [0.9, 0.1, 0.3],      # 2 good",
+    "              [-0.8, 0.2, 0.3],     # 3 bad",
+    "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+    "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+    "              [0.0, 0.9, -0.2]])    # 6 phone",
+    "def cos(a, b):",
+    "    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))",
+    "",
+    "for x, y in [(\"good\", \"బాగుంది\"), (\"good\", \"bad\"), (\"బాలేదు\", \"bad\"), (\"phone\", \"good\")]:",
+    "    print(x, y, f\"{cos(E[vocab[x]], E[vocab[y]]):.3f}\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "good బాగుంది 0.984",
+    "good bad -0.729",
+    "బాలేదు bad 0.983",
+    "phone good 0.034"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"good\": 2, \"bad\": 3, \"బాగుంది\": 4, \"బాలేదు\": 5, \"phone\": 6}",
+        "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+        "              [0.1, 0.1, 0.1],      # 1 <unk>",
+        "              [0.9, 0.1, 0.3],      # 2 good",
+        "              [-0.8, 0.2, 0.3],     # 3 bad",
+        "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+        "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+        "              [0.0, 0.9, -0.2]])    # 6 phone",
+        "def cos(a, b):",
+        "    return a @ b / (np.linalg.norm(a) * np.linalg.norm(b))",
+        "",
+        "for x, y in [(\"good\", \"బాగుంది\"), (\"good\", \"bad\"), (\"బాలేదు\", \"bad\"), (\"phone\", \"good\")]:",
+        "    print(x, y, f\"{cos(E[vocab[x]], E[vocab[y]]):.3f}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "good బాగుంది 0.984",
+        "good bad -0.729",
+        "బాలేదు bad 0.983",
+        "phone good 0.034"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A review vector: average, then a score",
+   "text": "ఒక review లో చాలా పదాలు, కానీ classifier కి ఒకే వెక్టర్ కావాలి. సులభమైన మార్గం: నిజమైన పదాల వెక్టర్ల సగటు, అదే సగటు వెక్టర్ (mean pooling). లైన్ వారీగా: X padded ids, shape (2, 4); E[X] shape (2, 4, 3); mask = X != 0 నిజమైన పదాలు; mask[:, :, None] తో <pad> వరుసలను సున్నా చేసి, sum ను lengths తో భాగిస్తాం. తర్వాత 2.3 లోని sigmoid తో score: p = sigmoid(v @ w + b). ఇక్కడ w, b ఉదాహరణకు చేత్తో పెట్టినవి (w మొదటి సంఖ్యనే చూస్తుంది). phone బాగుంది కి 0.769, phone బాలేదు <unk> కి 0.31. నిజమైన model లో E, w, b అన్నీ నేర్చుకుంటాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+    "              [0.1, 0.1, 0.1],      # 1 <unk>",
+    "              [0.9, 0.1, 0.3],      # 2 good",
+    "              [-0.8, 0.2, 0.3],     # 3 bad",
+    "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+    "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+    "              [0.0, 0.9, -0.2]])    # 6 phone",
+    "X = np.array([[6, 4, 0, 0],             # phone బాగుంది <pad> <pad>",
+    "              [6, 5, 1, 0]])            # phone బాలేదు <unk> <pad>",
+    "mask = X != 0",
+    "lengths = mask.sum(axis=1)",
+    "V = (E[X] * mask[:, :, None]).sum(axis=1) / lengths[:, None]",
+    "w, b = np.array([3.0, 0.0, 0.0]), 0.0   # an example direction",
+    "p = 1 / (1 + np.exp(-(V @ w + b)))",
+    "print(\"E[X] shape:\", E[X].shape)",
+    "print(\"review vectors:\", np.round(V, 3).tolist())",
+    "print(\"p(positive):\", np.round(p, 3).tolist())"
+   ],
+   "newLine": 13,
+   "answer": [
+    "E[X] shape: (2, 4, 3)",
+    "review vectors: [[0.4, 0.55, 0.1], [-0.267, 0.367, 0.033]]",
+    "p(positive): [0.769, 0.31]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+        "              [0.1, 0.1, 0.1],      # 1 <unk>",
+        "              [0.9, 0.1, 0.3],      # 2 good",
+        "              [-0.8, 0.2, 0.3],     # 3 bad",
+        "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+        "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+        "              [0.0, 0.9, -0.2]])    # 6 phone",
+        "X = np.array([[6, 4, 0, 0],             # phone బాగుంది <pad> <pad>",
+        "              [6, 5, 1, 0]])            # phone బాలేదు <unk> <pad>",
+        "mask = X != 0",
+        "lengths = mask.sum(axis=1)",
+        "V = (E[X] * mask[:, :, None]).sum(axis=1) / lengths[:, None]",
+        "w, b = np.array([3.0, 0.0, 0.0]), 0.0   # an example direction",
+        "p = 1 / (1 + np.exp(-(V @ w + b)))",
+        "print(\"E[X] shape:\", E[X].shape)",
+        "print(\"review vectors:\", np.round(V, 3).tolist())",
+        "print(\"p(positive):\", np.round(p, 3).tolist())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "E[X] shape: (2, 4, 3)",
+        "review vectors: [[0.4, 0.55, 0.1], [-0.267, 0.367, 0.033]]",
+        "p(positive): [0.769, 0.31]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which rows does one training step change?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. E కూడా weights మాత్రమే: backpropagation (Chapter 4) దానికి gradient ఇస్తుంది. Review phone బాగుంది సగటు వెక్టర్ v కి gradient g వచ్చిందనుకోండి. సగటులో ప్రతి పదం 1 / 2 వంతు, కాబట్టి ఆ రెండు వరుసలకే g / 2 చేరుతుంది. లైన్ వారీగా: gE సున్నాల matrix; np.add.at(gE, ids, g / len(ids)) ప్రతి id వరుసకు జోడిస్తుంది (ఒకే పదం రెండుసార్లు ఉంటే రెండుసార్లు); E -= lr * gE ఒక అడుగు. తర్వాత ఏ వరుసలు మారాయో చూస్తాం. కోడ్ చదివి, జవాబు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+    "              [0.1, 0.1, 0.1],      # 1 <unk>",
+    "              [0.9, 0.1, 0.3],      # 2 good",
+    "              [-0.8, 0.2, 0.3],     # 3 bad",
+    "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+    "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+    "              [0.0, 0.9, -0.2]])    # 6 phone",
+    "old = E.copy()",
+    "ids = [6, 4]                            # phone బాగుంది",
+    "g = np.array([-1.0, 0.0, 0.0])          # gradient of the loss for the review vector",
+    "gE = np.zeros_like(E)",
+    "np.add.at(gE, ids, g / len(ids))",
+    "E -= 0.5 * gE",
+    "changed = np.where((E != old).any(axis=1))[0]",
+    "print(\"rows changed:\", changed.tolist())",
+    "print(\"new row 4:\", np.round(E[4], 2).tolist())"
+   ],
+   "newLine": 13,
+   "answer": [
+    "rows changed: [4, 6]",
+    "new row 4: [1.05, 0.2, 0.4]"
+   ],
+   "guess": {
+    "question": "One training step on the review phone బాగుంది: which rows of the embedding table change?",
+    "options": [
+     "Every row of E",
+     "Only rows 6 and 4 (phone and బాగుంది)",
+     "Only row 4",
+     "None: an embedding table is fixed"
+    ],
+    "answer": 1,
+    "explain": "Only the words in the review get a gradient: rows changed: [4, 6]. Each moves by lr x g / 2, so బాగుంది's first number goes from 0.8 to 1.05. Words in many reviews get many such nudges."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+        "              [0.1, 0.1, 0.1],      # 1 <unk>",
+        "              [0.9, 0.1, 0.3],      # 2 good",
+        "              [-0.8, 0.2, 0.3],     # 3 bad",
+        "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+        "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+        "              [0.0, 0.9, -0.2]])    # 6 phone",
+        "old = E.copy()",
+        "ids = [6, 4]                            # phone బాగుంది",
+        "g = np.array([-1.0, 0.0, 0.0])          # gradient of the loss for the review vector",
+        "gE = np.zeros_like(E)",
+        "np.add.at(gE, ids, g / len(ids))",
+        "E -= 0.5 * gE",
+        "changed = np.where((E != old).any(axis=1))[0]",
+        "print(\"rows changed:\", changed.tolist())",
+        "print(\"new row 4:\", np.round(E[4], 2).tolist())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+        "              [0.1, 0.1, 0.1],      # 1 <unk>",
+        "              [0.9, 0.1, 0.3],      # 2 good",
+        "              [-0.8, 0.2, 0.3],     # 3 bad",
+        "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+        "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+        "              [0.0, 0.9, -0.2]])    # 6 phone",
+        "old = E.copy()",
+        "ids = [6, 4]                            # phone బాగుంది",
+        "g = np.array([-1.0, 0.0, 0.0])          # gradient of the loss for the review vector",
+        "gE = np.zeros_like(E)",
+        "np.add.at(gE, ids, g / len(ids))",
+        "E -= 0.5 * gE",
+        "changed = np.where((E != old).any(axis=1))[0]",
+        "print(\"rows changed:\", changed.tolist())",
+        "print(\"new row 4:\", np.round(E[4], 2).tolist())"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rows changed: [4, 6]",
+        "new row 4: [1.05, 0.2, 0.4]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: averaging the padding too",
+   "text": "చాలామంది చేసే తప్పు: E[X].mean(axis=1) నేరుగా రాయడం. Sneha అలా చేసింది. అప్పుడు <pad> సున్నా వరుసలు కూడా సగటులో కలుస్తాయి: 2 పదాల review ని 6 తో భాగిస్తే వెక్టర్ మూడో వంతు అవుతుంది. ఇంకా చెడ్డది: అదే review వేరే batch లో వేరే padding తో వస్తే వేరే వెక్టర్, వేరే score వస్తుంది. లైన్ వారీగా: ఒకే review ని L = 2, L = 6 తో pad చేసి రెండు విధాలుగా సగటు తీస్తాం. తప్పు విధానంలో L = 2 కి [0.4, 0.55, 0.1], L = 6 కి [0.133, 0.183, 0.033]; సరైన విధానంలో రెండింటికీ [0.4, 0.55, 0.1]. సరిదిద్దడం: mask = X != 0 తో నిజమైన పదాలనే కూడి, వాటి సంఖ్యతో భాగించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+    "              [0.1, 0.1, 0.1],      # 1 <unk>",
+    "              [0.9, 0.1, 0.3],      # 2 good",
+    "              [-0.8, 0.2, 0.3],     # 3 bad",
+    "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+    "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+    "              [0.0, 0.9, -0.2]])    # 6 phone",
+    "for X in [np.array([[6, 4]]), np.array([[6, 4, 0, 0, 0, 0]])]:",
+    "    wrong = E[X].mean(axis=1)                          # Sneha's average",
+    "    mask = X != 0",
+    "    right = (E[X] * mask[:, :, None]).sum(axis=1) / mask.sum(axis=1)[:, None]",
+    "    print(\"L =\", X.shape[1], \"wrong:\", np.round(wrong[0], 3).tolist(), \"right:\", np.round(right[0], 3).tolist())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "L = 2 wrong: [0.4, 0.55, 0.1] right: [0.4, 0.55, 0.1]",
+    "L = 6 wrong: [0.133, 0.183, 0.033] right: [0.4, 0.55, 0.1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "E = np.array([[0.0, 0.0, 0.0],      # 0 <pad>",
+        "              [0.1, 0.1, 0.1],      # 1 <unk>",
+        "              [0.9, 0.1, 0.3],      # 2 good",
+        "              [-0.8, 0.2, 0.3],     # 3 bad",
+        "              [0.8, 0.2, 0.4],      # 4 బాగుంది",
+        "              [-0.9, 0.1, 0.2],     # 5 బాలేదు",
+        "              [0.0, 0.9, -0.2]])    # 6 phone",
+        "for X in [np.array([[6, 4]]), np.array([[6, 4, 0, 0, 0, 0]])]:",
+        "    wrong = E[X].mean(axis=1)                          # Sneha's average",
+        "    mask = X != 0",
+        "    right = (E[X] * mask[:, :, None]).sum(axis=1) / mask.sum(axis=1)[:, None]",
+        "    print(\"L =\", X.shape[1], \"wrong:\", np.round(wrong[0], 3).tolist(), \"right:\", np.round(right[0], 3).tolist())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "L = 2 wrong: [0.4, 0.55, 0.1] right: [0.4, 0.55, 0.1]",
+        "L = 6 wrong: [0.133, 0.183, 0.033] right: [0.4, 0.55, 0.1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Word embeddings: a learned table, E[ids]",
+   "text": "ఇదే పద వెక్టర్లు (word embeddings): vocabulary x d పట్టికలో ప్రతి పదానికి ఒక వరుస, E[ids] తో తీయడం, శిక్షణలో ఆ వరుసలు నేర్చుకోవడం. ఒకే అర్థం ఉన్న పదాలు (తెలుగు, ఇంగ్లీష్ కూడా) దగ్గరకు వస్తాయి; cosine తో కొలుస్తాం; review కి నిజమైన పదాల సగటు. PyTorch లో nn.Embedding(V, d, padding_idx=0) ఇదే పట్టిక: weights యాదృచ్ఛికంగా మొదలవుతాయి, <pad> వరుస సున్నా, దానికి gradient రాదు. ఆ lines comments గా ఉన్నాయి: PyTorch ఈ browser లో run కాదు, Google Colab లో ప్రయత్నించండి. (batch, words) ids ఇస్తే (batch, words, d) వస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def embed_mean(X, E):",
+    "    mask = X != 0",
+    "    return (E[X] * mask[:, :, None]).sum(axis=1) / mask.sum(axis=1)[:, None]",
+    "",
+    "rng = np.random.default_rng(0)",
+    "E = rng.normal(0, 0.1, size=(7, 3))     # a fresh table: random, then learned",
+    "E[0] = 0.0                              # the <pad> row",
+    "X = np.array([[6, 4, 0, 0], [6, 5, 1, 0]])",
+    "print(\"review vectors shape:\", embed_mean(X, E).shape)",
+    "print(\"weights:\", E.size)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# emb = nn.Embedding(7, 3, padding_idx=0)            # 7 words, d = 3",
+    "# X = torch.tensor([[6, 4, 0, 0], [6, 5, 1, 0]])",
+    "# print(emb.weight.shape)                            # torch.Size([7, 3])",
+    "# print(emb(X).shape)                                # torch.Size([2, 4, 3])",
+    "# print(emb.weight[0].tolist())                      # [0.0, 0.0, 0.0]",
+    "# print(sum(p.numel() for p in emb.parameters()))    # 21"
+   ],
+   "newLine": 4,
+   "answer": [
+    "review vectors shape: (2, 3)",
+    "weights: 21"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def embed_mean(X, E):",
+        "    mask = X != 0",
+        "    return (E[X] * mask[:, :, None]).sum(axis=1) / mask.sum(axis=1)[:, None]",
+        "",
+        "rng = np.random.default_rng(0)",
+        "E = rng.normal(0, 0.1, size=(7, 3))     # a fresh table: random, then learned",
+        "E[0] = 0.0                              # the <pad> row",
+        "X = np.array([[6, 4, 0, 0], [6, 5, 1, 0]])",
+        "print(\"review vectors shape:\", embed_mean(X, E).shape)",
+        "print(\"weights:\", E.size)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# emb = nn.Embedding(7, 3, padding_idx=0)            # 7 words, d = 3",
+        "# X = torch.tensor([[6, 4, 0, 0], [6, 5, 1, 0]])",
+        "# print(emb.weight.shape)                            # torch.Size([7, 3])",
+        "# print(emb(X).shape)                                # torch.Size([2, 4, 3])",
+        "# print(emb.weight[0].tolist())                      # [0.0, 0.0, 0.0]",
+        "# print(sum(p.numel() for p in emb.parameters()))    # 21"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "review vectors shape: (2, 3)",
+        "weights: 21"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An embedding table E has shape (vocabulary, d); row i is the vector of token id i, and E[ids] looks the rows up.",
+  "E[ids] equals one-hot vectors times E, without the long one-hot vectors; one-hots are all at cosine 0 from each other.",
+  "After training, words used alike (also good and బాగుంది) get close vectors: measure with cosine similarity.",
+  "A review vector is the mean of its real word vectors: mask out <pad> (id 0) and divide by the real length.",
+  "E is learned like any weight: a training step changes only the rows of the words in the batch (np.add.at adds repeats)."
+ ],
+ "recap": [
+  "Ids say which word; embeddings say what it is like: a learned row of d numbers per word, picked with E[ids].",
+  "Average the real word vectors (not the padding) to get one vector per review, then a sigmoid score can sort it.",
+  "In PyTorch nn.Embedding(V, d, padding_idx=0) is the table; try it in Google Colab."
+ ]
+}

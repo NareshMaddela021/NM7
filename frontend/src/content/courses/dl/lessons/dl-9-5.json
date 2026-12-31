@@ -1,0 +1,628 @@
+{
+ "id": "dl-9-5",
+ "course": "dl",
+ "chapter": 9,
+ "n": 5,
+ "title": "Crop disease classifier",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student builds a crop disease classifier on the leaves data in numpy: class balance, scaling, a softmax model, per-class accuracy and a confusion count, a spot filter, and an app message that sends farmers to the agriculture office.",
+ "words": [
+  {
+   "te": "పంట వ్యాధి వర్గీకరణి",
+   "en": "crop disease classifier",
+   "meaning": "A model that sorts a leaf photo (or its measurements) into healthy, leaf spot or blight; for learning, not for treatment."
+  },
+  {
+   "te": "తరగతుల సమతుల్యం",
+   "en": "class balance",
+   "meaning": "How many examples each class has; when one class is rare, overall accuracy can hide that the model misses it."
+  },
+  {
+   "te": "ప్రతి తరగతి ఖచ్చితత్వం",
+   "en": "per-class accuracy",
+   "meaning": "For each true label, the share of its examples the model got right."
+  },
+  {
+   "te": "గందరగోళ పట్టిక",
+   "en": "confusion count",
+   "meaning": "A table: rows are the true labels, columns the predicted ones, each cell a count; it shows which classes are mixed up."
+  },
+  {
+   "te": "స్థానిక వ్యవసాయ కార్యాలయం",
+   "en": "local agriculture office",
+   "meaning": "Where a farmer takes the leaf for a real diagnosis and treatment advice; the app always sends the farmer there."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "The leaves data and its classes",
+   "text": "రైతు ఫోన్ తో ఆకు ఫోటో తీస్తాడు; app దాన్ని ఆరోగ్యం (healthy), ఆకు మచ్చ (leaf_spot), ఎండు తెగులు (blight) లో ఒకటిగా సూచిస్తుంది. leaves.csv లో made-up farms నుంచి టమాటా, మిరప, వరి ఆకుల ఫోటోలు ఇప్పటికే కొలిచిన సంఖ్యలుగా ఉన్నాయి: పచ్చదనం, పసుపు భాగం, మచ్చలు, మచ్చ పరిమాణం, ఎండిన అంచు. లైన్ వారీగా: io.StringIO తో CSV text ను pandas చదువుతుంది. value_counts() ప్రతి class కు ఎన్ని ఆకులు: ఇదే తరగతుల సమతుల్యం (class balance). ఇక్కడ healthy ఎక్కువ, blight తక్కువ.",
+   "program": true,
+   "prompt": [
+    "import io",
+    "import numpy as np",
+    "import pandas as pd",
+    "",
+    "text = \"\"\"crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label",
+    "chilli,182,0.04,0,0.6,0,healthy",
+    "paddy,178,0.09,0,0.6,0,healthy",
+    "tomato,95,0.22,7,8.2,0,blight",
+    "chilli,111,0.36,4,7.9,1,blight",
+    "paddy,171,0.06,0,0.6,0,healthy",
+    "tomato,136,0.1,22,1.8,0,leaf_spot",
+    "chilli,173,0.06,1,0.6,0,healthy",
+    "chilli,178,0.07,0,0.1,0,healthy",
+    "paddy,161,0.14,6,2.4,0,leaf_spot",
+    "chilli,164,0.18,10,2.8,0,leaf_spot",
+    "tomato,122,0.11,15,2.8,0,leaf_spot",
+    "tomato,80,0.32,6,6.8,1,blight\"\"\"",
+    "df = pd.read_csv(io.StringIO(text))",
+    "counts = df[\"label\"].value_counts()",
+    "for label in [\"healthy\", \"leaf_spot\", \"blight\"]:",
+    "    print(label, int(counts[label]), f\"{100 * counts[label] / len(df):.1f} percent\")",
+    "print(\"rows:\", len(df), \"columns:\", list(df.columns[1:6]))"
+   ],
+   "newLine": 18,
+   "answer": [
+    "healthy 5 41.7 percent",
+    "leaf_spot 4 33.3 percent",
+    "blight 3 25.0 percent",
+    "rows: 12 columns: ['green_mean', 'yellow_share', 'spot_count', 'spot_size_mm', 'dry_edge']"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import io",
+        "import numpy as np",
+        "import pandas as pd",
+        "",
+        "text = \"\"\"crop,green_mean,yellow_share,spot_count,spot_size_mm,dry_edge,label",
+        "chilli,182,0.04,0,0.6,0,healthy",
+        "paddy,178,0.09,0,0.6,0,healthy",
+        "tomato,95,0.22,7,8.2,0,blight",
+        "chilli,111,0.36,4,7.9,1,blight",
+        "paddy,171,0.06,0,0.6,0,healthy",
+        "tomato,136,0.1,22,1.8,0,leaf_spot",
+        "chilli,173,0.06,1,0.6,0,healthy",
+        "chilli,178,0.07,0,0.1,0,healthy",
+        "paddy,161,0.14,6,2.4,0,leaf_spot",
+        "chilli,164,0.18,10,2.8,0,leaf_spot",
+        "tomato,122,0.11,15,2.8,0,leaf_spot",
+        "tomato,80,0.32,6,6.8,1,blight\"\"\"",
+        "df = pd.read_csv(io.StringIO(text))",
+        "counts = df[\"label\"].value_counts()",
+        "for label in [\"healthy\", \"leaf_spot\", \"blight\"]:",
+        "    print(label, int(counts[label]), f\"{100 * counts[label] / len(df):.1f} percent\")",
+        "print(\"rows:\", len(df), \"columns:\", list(df.columns[1:6]))"
+       ],
+       "cur": 18
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "healthy 5 41.7 percent",
+        "leaf_spot 4 33.3 percent",
+        "blight 3 25.0 percent",
+        "rows: 12 columns: ['green_mean', 'yellow_share', 'spot_count', 'spot_size_mm', 'dry_edge']"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "From a photo to numbers: a spot filter",
+   "text": "ఫోటో నుంచి ఆ సంఖ్యలు ఎలా వస్తాయి? Filters తో (9.2). లైన్ వారీగా: leaf ఒక 6 x 6 చిన్న ఆకు చిత్రం: 0 పచ్చ, 1 పసుపు, 2 గోధుమ (brown). brown = (leaf == 2) గోధుమ cells కు 1. spot filter మధ్యలో 8, చుట్టూ -1: ఒంటరి గోధుమ cell కు 8, పెద్ద గోధుమ ముద్ద మధ్యలో తక్కువ. np.pad(brown, 1) తో అంచులూ చూస్తాం. 6 లేదా పైన ఉన్న స్థానాలు చిన్న మచ్చలు. yellow share పసుపు cells భాగం. నిజమైన CNN ఇలాంటి filters ను ఫోటోల నుంచే నేర్చుకుంటుంది; మన data లో ఆ కొలతలు ఇప్పటికే చేసి ఉన్నాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "leaf = np.array([[0, 0, 0, 1, 0, 0],",
+    "                 [0, 2, 0, 0, 0, 0],",
+    "                 [0, 0, 0, 0, 2, 0],",
+    "                 [1, 0, 0, 0, 0, 0],",
+    "                 [0, 0, 2, 0, 0, 1],",
+    "                 [0, 0, 0, 0, 0, 0]])     # 0 green, 1 yellow, 2 brown",
+    "brown = (leaf == 2).astype(int)",
+    "f = -np.ones((3, 3), dtype=int)",
+    "f[1, 1] = 8                               # a lone brown cell gives 8",
+    "bp = np.pad(brown, 1)",
+    "resp = np.array([[(bp[r:r + 3, c:c + 3] * f).sum() for c in range(6)] for r in range(6)])",
+    "print(\"spot cells:\", int((resp >= 6).sum()))",
+    "print(\"yellow share:\", round(float((leaf == 1).mean()), 2))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "spot cells: 3",
+    "yellow share: 0.08"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "leaf = np.array([[0, 0, 0, 1, 0, 0],",
+        "                 [0, 2, 0, 0, 0, 0],",
+        "                 [0, 0, 0, 0, 2, 0],",
+        "                 [1, 0, 0, 0, 0, 0],",
+        "                 [0, 0, 2, 0, 0, 1],",
+        "                 [0, 0, 0, 0, 0, 0]])     # 0 green, 1 yellow, 2 brown",
+        "brown = (leaf == 2).astype(int)",
+        "f = -np.ones((3, 3), dtype=int)",
+        "f[1, 1] = 8                               # a lone brown cell gives 8",
+        "bp = np.pad(brown, 1)",
+        "resp = np.array([[(bp[r:r + 3, c:c + 3] * f).sum() for c in range(6)] for r in range(6)])",
+        "print(\"spot cells:\", int((resp >= 6).sum()))",
+        "print(\"yellow share:\", round(float((leaf == 1).mean()), 2))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "spot cells: 3",
+        "yellow share: 0.08"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Train on the measured leaves",
+   "text": "ఇప్పుడు 18 ఆకుల (ఉదాహరణ data) మీద softmax classifier (3.3, 4.1). లైన్ వారీగా: X లో 5 columns: green_mean, yellow_share, spot_count, spot_size_mm, dry_edge. X / [255, 1, 25, 10, 1] ప్రతి column ను దాదాపు 0 నుంచి 1 కి తెస్తుంది. మొదటి 12 ఆకులపై train, చివరి 6 పై test. ఈ ఉదాహరణలో test accuracy 83.3 percent. ఇవి వీడియో సంఖ్యలు కావు, ఈ 18 made-up ఆకుల ఫలితం మాత్రమే. భారతదేశంలో వ్యవసాయ శాఖలు, రైతు సహాయ apps ఇలాంటి models తో రైతులకు ముందస్తు సూచన ఇస్తాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([",
+    "    [182, 0.05, 6, 0.4, 0], [171, 0.14, 13, 0.1, 0], [92, 0.26, 12, 5.2, 0],",
+    "    [165, 0.15, 11, 1.6, 0], [212, 0.08, 6, 0.3, 0], [126, 0.05, 21, 2.6, 1],",
+    "    [150, 0.06, 16, 2.0, 0], [76, 0.37, 8, 4.4, 0], [83, 0.4, 3, 5.7, 0],",
+    "    [131, 0.17, 5, 4.6, 0], [148, 0.06, 6, 0.1, 0], [208, 0.01, 7, 0.1, 0],",
+    "    [147, 0.27, 20, 0.4, 0], [95, 0.26, 1, 7.2, 1], [193, 0.04, 0, 0.1, 0],",
+    "    [167, 0.21, 7, 3.5, 0], [123, 0.19, 4, 4.4, 1], [163, 0.09, 5, 0.1, 0]])",
+    "y = np.array([0, 1, 2, 1, 0, 1, 1, 2, 2, 2, 0, 0, 1, 2, 0, 1, 2, 0])   # 0 healthy, 1 leaf_spot, 2 blight",
+    "def softmax(Z):",
+    "    Z = Z - Z.max(axis=1, keepdims=True)",
+    "    return np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+    "",
+    "def train(X, y, epochs, lr):",
+    "    W, b, Y = np.zeros((5, 3)), np.zeros(3), np.eye(3)[y]",
+    "    for _ in range(epochs):",
+    "        dZ = (softmax(X @ W + b) - Y) / len(X)",
+    "        W, b = W - lr * X.T @ dZ, b - lr * dZ.sum(axis=0)",
+    "    return W, b",
+    "",
+    "Xs = X / np.array([255, 1, 25, 10, 1])        # every column about 0 to 1",
+    "W, b = train(Xs[:12], y[:12], 300, 1.0)",
+    "pred = (Xs[12:] @ W + b).argmax(axis=1)",
+    "print(\"test labels:\", y[12:])",
+    "print(\"predicted:  \", pred)",
+    "print(f\"test accuracy {100 * np.mean(pred == y[12:]):.1f} percent\")"
+   ],
+   "newLine": 20,
+   "answer": [
+    "test labels: [1 2 0 1 2 0]",
+    "predicted:   [1 2 0 2 2 0]",
+    "test accuracy 83.3 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([",
+        "    [182, 0.05, 6, 0.4, 0], [171, 0.14, 13, 0.1, 0], [92, 0.26, 12, 5.2, 0],",
+        "    [165, 0.15, 11, 1.6, 0], [212, 0.08, 6, 0.3, 0], [126, 0.05, 21, 2.6, 1],",
+        "    [150, 0.06, 16, 2.0, 0], [76, 0.37, 8, 4.4, 0], [83, 0.4, 3, 5.7, 0],",
+        "    [131, 0.17, 5, 4.6, 0], [148, 0.06, 6, 0.1, 0], [208, 0.01, 7, 0.1, 0],",
+        "    [147, 0.27, 20, 0.4, 0], [95, 0.26, 1, 7.2, 1], [193, 0.04, 0, 0.1, 0],",
+        "    [167, 0.21, 7, 3.5, 0], [123, 0.19, 4, 4.4, 1], [163, 0.09, 5, 0.1, 0]])",
+        "y = np.array([0, 1, 2, 1, 0, 1, 1, 2, 2, 2, 0, 0, 1, 2, 0, 1, 2, 0])   # 0 healthy, 1 leaf_spot, 2 blight",
+        "def softmax(Z):",
+        "    Z = Z - Z.max(axis=1, keepdims=True)",
+        "    return np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+        "",
+        "def train(X, y, epochs, lr):",
+        "    W, b, Y = np.zeros((5, 3)), np.zeros(3), np.eye(3)[y]",
+        "    for _ in range(epochs):",
+        "        dZ = (softmax(X @ W + b) - Y) / len(X)",
+        "        W, b = W - lr * X.T @ dZ, b - lr * dZ.sum(axis=0)",
+        "    return W, b",
+        "",
+        "Xs = X / np.array([255, 1, 25, 10, 1])        # every column about 0 to 1",
+        "W, b = train(Xs[:12], y[:12], 300, 1.0)",
+        "pred = (Xs[12:] @ W + b).argmax(axis=1)",
+        "print(\"test labels:\", y[12:])",
+        "print(\"predicted:  \", pred)",
+        "print(f\"test accuracy {100 * np.mean(pred == y[12:]):.1f} percent\")"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "test labels: [1 2 0 1 2 0]",
+        "predicted:   [1 2 0 2 2 0]",
+        "test accuracy 83.3 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Per-class accuracy and the confusion count",
+   "text": "మొత్తం accuracy ఒక్కటే చూస్తే మోసపోతాం. లైన్ వారీగా: true మరియు pred ఒక ఉదాహరణ test (10 ఆకులు). మొత్తం accuracy 80 percent బాగుంది. కానీ ప్రతి class accuracy (per-class accuracy): ప్రతి label కు mask = true == c, ఆ ఆకుల్లో ఎన్ని సరి. blight కు 1 of 3 మాత్రమే! గందరగోళ పట్టిక (confusion count) లో వరుస నిజమైన label, column ఊహించిన label: 2 blight ఆకులను leaf_spot అన్నారు. రైతుకు అత్యంత ప్రమాదకరమైన class లోనే model బలహీనం: అందుకే ప్రతి class చూడాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "names = [\"healthy\", \"leaf_spot\", \"blight\"]",
+    "true = np.array([0, 0, 0, 0, 1, 1, 1, 2, 2, 2])     # an example test set",
+    "pred = np.array([0, 0, 0, 0, 1, 1, 1, 1, 1, 2])",
+    "print(f\"overall {100 * np.mean(true == pred):.1f} percent\")",
+    "for c, name in enumerate(names):",
+    "    mask = true == c",
+    "    print(name, int((pred[mask] == c).sum()), \"of\", int(mask.sum()))",
+    "table = np.zeros((3, 3), dtype=int)",
+    "for t, p in zip(true, pred):",
+    "    table[t, p] += 1",
+    "print(table)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "overall 80.0 percent",
+    "healthy 4 of 4",
+    "leaf_spot 3 of 3",
+    "blight 1 of 3",
+    "[[4 0 0]",
+    " [0 3 0]",
+    " [0 2 1]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "names = [\"healthy\", \"leaf_spot\", \"blight\"]",
+        "true = np.array([0, 0, 0, 0, 1, 1, 1, 2, 2, 2])     # an example test set",
+        "pred = np.array([0, 0, 0, 0, 1, 1, 1, 1, 1, 2])",
+        "print(f\"overall {100 * np.mean(true == pred):.1f} percent\")",
+        "for c, name in enumerate(names):",
+        "    mask = true == c",
+        "    print(name, int((pred[mask] == c).sum()), \"of\", int(mask.sum()))",
+        "table = np.zeros((3, 3), dtype=int)",
+        "for t, p in zip(true, pred):",
+        "    table[t, p] += 1",
+        "print(table)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "overall 80.0 percent",
+        "healthy 4 of 4",
+        "leaf_spot 3 of 3",
+        "blight 1 of 3",
+        "[[4 0 0]",
+        " [0 3 0]",
+        " [0 2 1]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A model that always says healthy",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక ఉదాహరణ test: 70 healthy, 20 leaf_spot, 10 blight ఆకులు. ఒక 'model' ఏమీ నేర్చుకోకుండా ఎప్పుడూ healthy అంటుంది. దాని accuracy ఎంత? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "true = np.array([0] * 70 + [1] * 20 + [2] * 10)",
+    "pred = np.zeros(100, dtype=int)                 # always healthy",
+    "print(f\"overall {100 * np.mean(pred == true):.1f} percent\")",
+    "print(\"blight found:\", int(((pred == 2) & (true == 2)).sum()), \"of\", int((true == 2).sum()))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "overall 70.0 percent",
+    "blight found: 0 of 10"
+   ],
+   "guess": {
+    "question": "What accuracy does the always-healthy model get?",
+    "options": [
+     "33.3 percent, one class of three",
+     "0 percent, it learned nothing",
+     "70.0 percent",
+     "100 percent"
+    ],
+    "answer": 2,
+    "explain": "70 of the 100 leaves are healthy, so saying healthy every time is right 70 times. It finds 0 of the 10 blight leaves. Always compare with this majority baseline and look at each class."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "true = np.array([0] * 70 + [1] * 20 + [2] * 10)",
+        "pred = np.zeros(100, dtype=int)                 # always healthy",
+        "print(f\"overall {100 * np.mean(pred == true):.1f} percent\")",
+        "print(\"blight found:\", int(((pred == 2) & (true == 2)).sum()), \"of\", int((true == 2).sum()))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "true = np.array([0] * 70 + [1] * 20 + [2] * 10)",
+        "pred = np.zeros(100, dtype=int)                 # always healthy",
+        "print(f\"overall {100 * np.mean(pred == true):.1f} percent\")",
+        "print(\"blight found:\", int(((pred == 2) & (true == 2)).sum()), \"of\", int((true == 2).sum()))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "overall 70.0 percent",
+        "blight found: 0 of 10"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: features on very different scales",
+   "text": "చాలామంది చేసే తప్పు: columns ను scale చేయకుండా train చేయడం. green_mean 0 నుంచి 255 వరకు, yellow_share 0 నుంచి 1 వరకు. Priya raw X తో, అదే learning rate 1.0 తో train చేస్తుంది: green_mean చాలా పెద్దది కాబట్టి gradient steps ఎగిరిపోతాయి, train accuracy 44.4 percent మాత్రమే. ప్రతి column ను దాని పరిధితో భాగిస్తే (X / [255, 1, 25, 10, 1]) అదే 18 ఆకులపై 100.0 percent. సరిదిద్దడం: training కు ముందు ఎప్పుడూ scale చేయండి, test ఆకులనూ అదే సంఖ్యలతో.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([",
+    "    [182, 0.05, 6, 0.4, 0], [171, 0.14, 13, 0.1, 0], [92, 0.26, 12, 5.2, 0],",
+    "    [165, 0.15, 11, 1.6, 0], [212, 0.08, 6, 0.3, 0], [126, 0.05, 21, 2.6, 1],",
+    "    [150, 0.06, 16, 2.0, 0], [76, 0.37, 8, 4.4, 0], [83, 0.4, 3, 5.7, 0],",
+    "    [131, 0.17, 5, 4.6, 0], [148, 0.06, 6, 0.1, 0], [208, 0.01, 7, 0.1, 0],",
+    "    [147, 0.27, 20, 0.4, 0], [95, 0.26, 1, 7.2, 1], [193, 0.04, 0, 0.1, 0],",
+    "    [167, 0.21, 7, 3.5, 0], [123, 0.19, 4, 4.4, 1], [163, 0.09, 5, 0.1, 0]])",
+    "y = np.array([0, 1, 2, 1, 0, 1, 1, 2, 2, 2, 0, 0, 1, 2, 0, 1, 2, 0])   # 0 healthy, 1 leaf_spot, 2 blight",
+    "def softmax(Z):",
+    "    Z = Z - Z.max(axis=1, keepdims=True)",
+    "    return np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+    "",
+    "def train(X, y, epochs, lr):",
+    "    W, b, Y = np.zeros((5, 3)), np.zeros(3), np.eye(3)[y]",
+    "    for _ in range(epochs):",
+    "        dZ = (softmax(X @ W + b) - Y) / len(X)",
+    "        W, b = W - lr * X.T @ dZ, b - lr * dZ.sum(axis=0)",
+    "    return W, b",
+    "",
+    "for name, Xu in [(\"raw\", X), (\"scaled\", X / np.array([255, 1, 25, 10, 1]))]:",
+    "    W, b = train(Xu, y, 300, 1.0)",
+    "    acc = 100 * np.mean((Xu @ W + b).argmax(axis=1) == y)",
+    "    print(f\"{name} train accuracy {acc:.1f} percent\")"
+   ],
+   "newLine": 20,
+   "answer": [
+    "raw train accuracy 44.4 percent",
+    "scaled train accuracy 100.0 percent"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([",
+        "    [182, 0.05, 6, 0.4, 0], [171, 0.14, 13, 0.1, 0], [92, 0.26, 12, 5.2, 0],",
+        "    [165, 0.15, 11, 1.6, 0], [212, 0.08, 6, 0.3, 0], [126, 0.05, 21, 2.6, 1],",
+        "    [150, 0.06, 16, 2.0, 0], [76, 0.37, 8, 4.4, 0], [83, 0.4, 3, 5.7, 0],",
+        "    [131, 0.17, 5, 4.6, 0], [148, 0.06, 6, 0.1, 0], [208, 0.01, 7, 0.1, 0],",
+        "    [147, 0.27, 20, 0.4, 0], [95, 0.26, 1, 7.2, 1], [193, 0.04, 0, 0.1, 0],",
+        "    [167, 0.21, 7, 3.5, 0], [123, 0.19, 4, 4.4, 1], [163, 0.09, 5, 0.1, 0]])",
+        "y = np.array([0, 1, 2, 1, 0, 1, 1, 2, 2, 2, 0, 0, 1, 2, 0, 1, 2, 0])   # 0 healthy, 1 leaf_spot, 2 blight",
+        "def softmax(Z):",
+        "    Z = Z - Z.max(axis=1, keepdims=True)",
+        "    return np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+        "",
+        "def train(X, y, epochs, lr):",
+        "    W, b, Y = np.zeros((5, 3)), np.zeros(3), np.eye(3)[y]",
+        "    for _ in range(epochs):",
+        "        dZ = (softmax(X @ W + b) - Y) / len(X)",
+        "        W, b = W - lr * X.T @ dZ, b - lr * dZ.sum(axis=0)",
+        "    return W, b",
+        "",
+        "for name, Xu in [(\"raw\", X), (\"scaled\", X / np.array([255, 1, 25, 10, 1]))]:",
+        "    W, b = train(Xu, y, 300, 1.0)",
+        "    acc = 100 * np.mean((Xu @ W + b).argmax(axis=1) == y)",
+        "    print(f\"{name} train accuracy {acc:.1f} percent\")"
+       ],
+       "cur": 20
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "raw train accuracy 44.4 percent",
+        "scaled train accuracy 100.0 percent"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "A crop disease classifier, and the agriculture office",
+   "text": "ఇదే పంట వ్యాధి వర్గీకరణి (crop disease classifier): ఆకు కొలతలు లేదా ఫోటో నుంచి healthy, leaf_spot, blight లో ఒకటి సూచించడం. ఇది నేర్చుకోవడానికి మాత్రమే. App ఎప్పుడూ మందు, రసాయనం, మోతాదు చెప్పకూడదు. ప్రతి సమాధానం చివర: నిజమైన నిర్ధారణ, చికిత్స కోసం రైతు ఆకును స్థానిక వ్యవసాయ కార్యాలయం కు తీసుకెళ్లాలి. ఫోటోల మీద CNN (9.4) PyTorch లో కింద comments గా: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి. (3, 64, 64) రంగు ఫోటో నుంచి 3 scores.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def message(label, prob):",
+    "    print(f\"prediction {label} {100 * prob:.1f} percent (for learning only)\")",
+    "    print(\"For a real diagnosis and treatment, take the leaf to the local agriculture office.\")",
+    "",
+    "message(\"leaf_spot\", 0.82)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# model = nn.Sequential(",
+    "#     nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),",
+    "#     nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),",
+    "#     nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(32, 3))",
+    "# photos = torch.zeros(4, 3, 64, 64)                 # 4 colour leaf photos",
+    "# print(tuple(model(photos).shape))                   # (4, 3)",
+    "# print(sum(p.numel() for p in model.parameters()))   # 5187",
+    "# print(round(float(model(photos).softmax(dim=1)[0].sum()), 4))   # 1.0"
+   ],
+   "newLine": 3,
+   "answer": [
+    "prediction leaf_spot 82.0 percent (for learning only)",
+    "For a real diagnosis and treatment, take the leaf to the local agriculture office."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def message(label, prob):",
+        "    print(f\"prediction {label} {100 * prob:.1f} percent (for learning only)\")",
+        "    print(\"For a real diagnosis and treatment, take the leaf to the local agriculture office.\")",
+        "",
+        "message(\"leaf_spot\", 0.82)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# model = nn.Sequential(",
+        "#     nn.Conv2d(3, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),",
+        "#     nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),",
+        "#     nn.AdaptiveAvgPool2d(1), nn.Flatten(), nn.Linear(32, 3))",
+        "# photos = torch.zeros(4, 3, 64, 64)                 # 4 colour leaf photos",
+        "# print(tuple(model(photos).shape))                   # (4, 3)",
+        "# print(sum(p.numel() for p in model.parameters()))   # 5187",
+        "# print(round(float(model(photos).softmax(dim=1)[0].sum()), 4))   # 1.0"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "prediction leaf_spot 82.0 percent (for learning only)",
+        "For a real diagnosis and treatment, take the leaf to the local agriculture office."
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "leaves.csv: measured leaf photos (green_mean, yellow_share, spot_count, spot_size_mm, dry_edge) labelled healthy, leaf_spot or blight; made up, for learning.",
+  "Count each class first: if healthy is 70 percent, always saying healthy already scores 70 percent.",
+  "Scale the columns (X / [255, 1, 25, 10, 1]) before gradient descent; use the same numbers for test leaves.",
+  "Look at per-class accuracy and the confusion count, not only the overall accuracy: blight is the class that must not be missed.",
+  "A spot filter (8 in the middle, -1 around) on the brown cells counts small spots; a CNN learns such filters from photos.",
+  "The app never names a spray, chemical or dose; it always says: for a real diagnosis and treatment, take the leaf to the local agriculture office."
+ ],
+ "recap": [
+  "Data, balance, scaling, a model, per-class results: the same steps for any classifier, here on leaves.",
+  "Every answer ends with the local agriculture office line; the model is only a first hint.",
+  "In PyTorch the same idea on photos is a CNN with nn.Conv2d(3, ...) and nn.Linear(32, 3); try it in Google Colab."
+ ]
+}

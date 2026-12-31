@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-9-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Pooled size: (n - k) // s + 1; usually k = s = 2, which halves each side.",
+   "Block (r, c): m[r * s:r * s + k, c * s:c * s + k].",
+   "Reshape trick (even sizes, 2 x 2): axes (block row, inside row, block column, inside column); reduce axes 1 and 3.",
+   "Global pooling: one number per map of a (channels, rows, cols) stack: the mean (global average) or the max (global max, the video's CNN).",
+   "Pooling has no weights; conv layers have them."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nt = np.arange(24).reshape(2, 3, 4)\nprint(t.mean(axis=(1, 2)))\n",
+    "note": "A mean over the last two axes: one number for each of the 2 maps."
+   },
+   {
+    "code": "q = np.arange(36).reshape(6, 6)\nprint(q[2:4, 4:6])\n",
+    "note": "The 2 x 2 block in block row 1, block column 2."
+   },
+   {
+    "code": "print(np.arange(8).reshape(2, 4).min(axis=1))\n",
+    "note": "A reduction along one axis; pooling reduces inside each block."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# pool = nn.MaxPool2d(kernel_size=2, stride=2)\n# print(tuple(pool(torch.zeros(1, 16, 8, 8)).shape))   # (1, 16, 4, 4)\n",
+    "note": "Each of 16 maps goes from 8 x 8 to 4 x 4; the channels stay 16."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reducing axes (2, 3) after reshape(n // 2, 2, w // 2, 2).",
+    "fix": "The inside-block axes are 1 and 3."
+   },
+   {
+    "mistake": "Expecting 4 x 4 from a 7 x 7 map with 2 x 2 pooling.",
+    "fix": "(7 - 2) // 2 + 1 = 3: the last row and column are dropped."
+   },
+   {
+    "mistake": "Pooling across channels (mixing different filters' maps).",
+    "fix": "Pool each map on its own; the number of channels stays the same."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "2 x 2 max pooling of [[1, 3], [5, 2]] gives?",
+   "options": [
+    "2.75",
+    "5",
+    "1",
+    "11"
+   ],
+   "answer": 1,
+   "explain": "Max pooling keeps the biggest number in the block: 5."
+  },
+  {
+   "q": "A 16 x 12 x 12 stack of maps goes through 2 x 2 max pooling, stride 2. What shape comes out?",
+   "options": [
+    "16 x 6 x 6",
+    "8 x 6 x 6",
+    "16 x 12 x 12",
+    "16 x 11 x 11"
+   ],
+   "answer": 0,
+   "explain": "Each map halves on both sides; the 16 channels stay."
+  },
+  {
+   "q": "How many weights does a 2 x 2 max pooling layer have?",
+   "options": [
+    "4",
+    "5",
+    "1",
+    "0"
+   ],
+   "answer": 3,
+   "explain": "Pooling only takes a max or a mean; it learns nothing."
+  },
+  {
+   "q": "Why does max pooling help with a digit moved by one pixel?",
+   "options": [
+    "It moves the digit back",
+    "Inside a block, the max is the same wherever the strong answer sits",
+    "It adds more weights",
+    "It blurs the whole picture"
+   ],
+   "answer": 1,
+   "explain": "If the strong answer stays in the same 2 x 2 block, the pooled number is the same."
+  },
+  {
+   "q": "The video's CNN sends 32 maps of 4 x 4 through global max pooling. How many numbers come out?",
+   "options": [
+    "512",
+    "32",
+    "16",
+    "1"
+   ],
+   "answer": 1,
+   "explain": "One max per map: 32 numbers, ready for Linear(32, 10). Global average pooling would also give 32 (one mean per map)."
+  }
+ ]
+}

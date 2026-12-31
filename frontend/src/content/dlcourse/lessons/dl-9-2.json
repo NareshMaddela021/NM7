@@ -1,0 +1,901 @@
+{
+ "lesson": "dl-9-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A 3 x 3 filter sitting on the top-left corner of a picture; the nine pairs of numbers are multiplied and added into one cell of a smaller feature map."
+  },
+  "example": "On a crop leaf photo, a small filter slid over the picture lights up wherever a brown spot's border is, wherever the spot sits on the leaf.",
+  "name": "Convolution and filters",
+  "definition": "Slide a small grid of weights (a filter) over the picture; at each place multiply the overlapping numbers and add them, giving a feature map of size (n - k + 2p) // s + 1.",
+  "usedIn": "Crop disease photo apps, handwritten PIN code and form readers, number plate reading at toll plazas and X-ray screening tools in hospitals."
+ },
+ "questions": [
+  {
+   "id": "dl-9-2-q1",
+   "display": "9.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Feature map size",
+   "prompt": "The first line is m. Then m lines n k p s: an n x n picture, a k x k filter, padding p and stride s.\nFor each line print the feature map's size (n - k + 2p) // s + 1 as a whole number.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3\n8 3 0 1\n8 3 1 1\n8 3 1 2\n",
+     "out": "6\n8\n4"
+    },
+    {
+     "in": "3\n224 5 0 3\n8 7 0 3\n5 5 0 1\n",
+     "out": "74\n1\n1"
+    },
+    {
+     "in": "4\n224 3 1 3\n64 3 1 2\n64 3 0 3\n224 3 1 1\n",
+     "out": "75\n32\n21\n224"
+    },
+    {
+     "in": "3\n28 5 0 2\n64 3 1 1\n8 3 1 2\n",
+     "out": "12\n64\n4"
+    },
+    {
+     "in": "2\n64 7 2 2\n64 5 0 3\n",
+     "out": "31\n20"
+    },
+    {
+     "in": "4\n12 1 0 1\n12 5 0 1\n28 7 1 2\n8 5 2 1\n",
+     "out": "12\n8\n12\n8"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "(n - k + 2p) // s + 1 for each line: 8 3 0 1 gives 6; 8 3 1 1 gives 8; 8 3 1 2 gives 4."
+    },
+    {
+     "test": 1,
+     "why": "(n - k + 2p) // s + 1 for each line: 224 5 0 3 gives 74; 8 7 0 3 gives 1; 5 5 0 1 gives 1."
+    },
+    {
+     "test": 2,
+     "why": "(n - k + 2p) // s + 1 for each line: 224 3 1 3 gives 75; 64 3 1 2 gives 32; 64 3 0 3 gives 21; 224 3 1 1 gives 224."
+    }
+   ],
+   "hints": {
+    "idea": "The filter must fit inside the padded picture; with stride s only every s-th place is used.",
+    "approach": "Use // so a half place is dropped: a window that sticks out is not used.",
+    "outline": "Read m; for each line read n, k, p, s and print (n - k + 2 * p) // s + 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read m.",
+     "For each line read the four numbers.",
+     "Compute (n - k + 2 * p) // s + 1.",
+     "Print it."
+    ],
+    "why": "Checking sizes first saves many bugs: every layer of a CNN is planned with this formula. Time O(m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nm = int(input())\nfor _ in range(m):\n    n, k, p, s = map(int, input().split())\n    print((n - k + 2 * p) // s + 1)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nm = int(input())\nfor _ in range(m):\n    n, k, p, s = map(int, input().split())\n    # the feature map's size for this picture, filter, padding and stride\n    print(n - k)\n"
+   },
+   "mistake": {
+    "text": "Forgetting the + 1.",
+    "why": "With n = k the filter fits exactly once: n - k = 0, so one place needs the + 1."
+   }
+  },
+  {
+   "id": "dl-9-2-q2",
+   "display": "9.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One place of the filter",
+   "prompt": "The first line is a bias b. Then a 3 x 3 window of a picture (3 lines of 3 whole numbers) and a 3 x 3 filter (3 lines).\nPrint the filter's answer at this place: the sum of window x filter, number by number, plus b.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0\n0 0 9\n0 0 9\n0 0 9\n-1 0 1\n-1 0 1\n-1 0 1\n",
+     "out": "27"
+    },
+    {
+     "in": "1\n8 7 3\n2 5 0\n0 1 2\n2 2 0\n1 -2 -2\n-1 2 0\n",
+     "out": "25"
+    },
+    {
+     "in": "2\n8 1 0\n8 1 6\n6 8 3\n-1 0 1\n1 2 0\n-1 -1 1\n",
+     "out": "-7"
+    },
+    {
+     "in": "2\n9 6 8\n2 9 7\n1 8 5\n-1 0 2\n-1 2 1\n-2 -2 0\n",
+     "out": "14"
+    },
+    {
+     "in": "0\n0 3 3\n8 2 5\n7 9 1\n-1 1 0\n-1 1 1\n0 -2 -2\n",
+     "out": "-18"
+    },
+    {
+     "in": "1\n5 4 6\n9 8 8\n0 9 5\n2 -1 0\n0 0 0\n2 -1 0\n",
+     "out": "-2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Nine products added, plus the bias 0: 27."
+    },
+    {
+     "test": 1,
+     "why": "Nine products added, plus the bias 1: 25."
+    },
+    {
+     "test": 2,
+     "why": "Nine products added, plus the bias 2: -7."
+    }
+   ],
+   "hints": {
+    "idea": "One place of a convolution is a sum of products, like a neuron with 9 inputs (2.1).",
+    "approach": "window * f multiplies number by number; .sum() adds all nine.",
+    "outline": "Read b, window and f; print int((window * f).sum()) + b."
+   },
+   "tutorial": {
+    "steps": [
+     "Read b.",
+     "Read the window and the filter as 3 x 3 arrays.",
+     "Multiply number by number and add.",
+     "Add b and print."
+    ],
+    "why": "This is the neuron of a CNN: 9 weights look at a small window. Sliding it gives the whole feature map. Time O(9)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\nb = int(input())\nwindow = read_grid(3)\nf = read_grid(3)\nprint(int((window * f).sum()) + b)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\nb = int(input())\nwindow = read_grid(3)\nf = read_grid(3)\n# multiply number by number, add up, add the bias\nprint(int((window @ f).sum()))\n"
+   },
+   "mistake": {
+    "text": "Writing window @ f.",
+    "why": "@ is a matrix product (rows times columns); convolution multiplies matching places: window * f."
+   }
+  },
+  {
+   "id": "dl-9-2-q3",
+   "display": "9.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Slide along one row",
+   "prompt": "The first line is a row of whole numbers. The second line is a 1-D filter of k whole numbers.\nSlide the filter along the row (no padding, stride 1): at each place i, the sum of row[i:i + k] x filter. Print the answers on one line.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0 0 0 9 9 9 0 0\n-1 0 1\n",
+     "out": "0 9 9 0 -9 -9"
+    },
+    {
+     "in": "2 3 9 6 4\n1 1 1\n",
+     "out": "14 18 19"
+    },
+    {
+     "in": "7 4 1 0 4 1\n-2 -1 1\n",
+     "out": "-17 -9 2 -3"
+    },
+    {
+     "in": "4 3 7 5 0 6 9\n-2 2 0\n",
+     "out": "-2 8 -4 -10 12"
+    },
+    {
+     "in": "0 0 6 0 9\n-2 -1 -1\n",
+     "out": "-6 -6 -21"
+    },
+    {
+     "in": "1 2 5 5 3\n-1 1 2\n",
+     "out": "11 13 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The filter -1 0 1 slides along the row: 0 9 9 0 -9 -9."
+    },
+    {
+     "test": 1,
+     "why": "The filter 1 1 1 slides along the row: 14 18 19."
+    },
+    {
+     "test": 2,
+     "why": "The filter -2 -1 1 slides along the row: -17 -9 2 -3."
+    }
+   ],
+   "hints": {
+    "idea": "A 1-D convolution: the same idea as 2-D, along one line.",
+    "approach": "There are len(row) - k + 1 places.",
+    "outline": "out = [(row[i:i + k] * f).sum() for i in range(len(row) - k + 1)]; print joined."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the row and the filter as numpy arrays.",
+     "For i in range(len(row) - k + 1) compute the sum of products.",
+     "Print them separated by spaces."
+    ],
+    "why": "The filter -1 0 1 gives big numbers where the row jumps up and negative ones where it falls: an edge finder on one line. Time O(n k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nrow = np.array([int(v) for v in input().split()])\nf = np.array([int(v) for v in input().split()])\nk = len(f)\nout = [int((row[i:i + k] * f).sum()) for i in range(len(row) - k + 1)]\nprint(\" \".join(str(v) for v in out))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nrow = np.array([int(v) for v in input().split()])\nf = np.array([int(v) for v in input().split()])\nk = len(f)\n# slide f along the row: one sum of products per place\nout = [int((row[i:i + k] * f).sum()) for i in range(len(row) - k)]\nprint(\" \".join(str(v) for v in out))\n"
+   },
+   "mistake": {
+    "text": "Using range(len(row) - k).",
+    "why": "That misses the last place; with n numbers and a filter of k there are n - k + 1 places."
+   }
+  },
+  {
+   "id": "dl-9-2-q4",
+   "display": "9.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Zero padding",
+   "prompt": "The first line is r c p. Then r lines of c whole numbers: a picture.\nAdd p rings of zeros around it with np.pad. Print the new rows and columns, then the padded picture, one row per line.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "2 3 1\n1 2 3\n4 5 6\n",
+     "out": "4 5\n0 0 0 0 0\n0 1 2 3 0\n0 4 5 6 0\n0 0 0 0 0"
+    },
+    {
+     "in": "1 2 2\n4 9\n",
+     "out": "5 6\n0 0 0 0 0 0\n0 0 0 0 0 0\n0 0 4 9 0 0\n0 0 0 0 0 0\n0 0 0 0 0 0"
+    },
+    {
+     "in": "1 2 1\n4 4\n",
+     "out": "3 4\n0 0 0 0\n0 4 4 0\n0 0 0 0"
+    },
+    {
+     "in": "4 1 1\n1\n7\n0\n2\n",
+     "out": "6 3\n0 0 0\n0 1 0\n0 7 0\n0 0 0\n0 2 0\n0 0 0"
+    },
+    {
+     "in": "2 4 1\n3 6 0 8\n1 5 9 6\n",
+     "out": "4 6\n0 0 0 0 0 0\n0 3 6 0 8 0\n0 1 5 9 6 0\n0 0 0 0 0 0"
+    },
+    {
+     "in": "4 1 2\n7\n7\n9\n2\n",
+     "out": "8 5\n0 0 0 0 0\n0 0 0 0 0\n0 0 7 0 0\n0 0 7 0 0\n0 0 9 0 0\n0 0 2 0 0\n0 0 0 0 0\n0 0 0 0 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 ring(s) of zeros: the size becomes 4 5; the first row is 0 0 0 0 0."
+    },
+    {
+     "test": 1,
+     "why": "2 ring(s) of zeros: the size becomes 5 6; the first row is 0 0 0 0 0 0."
+    },
+    {
+     "test": 2,
+     "why": "1 ring(s) of zeros: the size becomes 3 4; the first row is 0 0 0 0."
+    }
+   ],
+   "hints": {
+    "idea": "Padding lets the filter also sit on the border pixels and keeps the size.",
+    "approach": "np.pad(img, p) adds p zeros on every side of a 2-D array.",
+    "outline": "Read; out = np.pad(img, p); print out.shape; print each row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read r, c, p and the picture.",
+     "out = np.pad(img, p).",
+     "Print the shape as two numbers.",
+     "Print each row."
+    ],
+    "why": "An r x c picture becomes (r + 2p) x (c + 2p). With a 3 x 3 filter, p = 1 keeps the feature map the same size as the picture. Time O(r c)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\nr, c, p = map(int, input().split())\nimg = read_grid(r)\nout = np.pad(img, p)\nprint(out.shape[0], out.shape[1])\nfor row in out:\n    print(\" \".join(str(int(v)) for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\nr, c, p = map(int, input().split())\nimg = read_grid(r)\n# add p rings of zeros around the picture\nout = img\nprint(out.shape[0], out.shape[1])\nfor row in out:\n    print(\" \".join(str(int(v)) for v in row))\n"
+   },
+   "mistake": {
+    "text": "Adding p zeros only on the right and bottom.",
+    "why": "np.pad(img, p) pads both sides, so each side grows by 2p."
+   }
+  },
+  {
+   "id": "dl-9-2-q5",
+   "display": "9.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A full feature map",
+   "prompt": "The first line is r c. Then r lines of c whole numbers: a picture. Then k, and k lines of k whole numbers: a filter.\nA valid convolution slides the filter over every place (no padding, stride 1); each place gives (window * filter).sum(). Print the feature map, one row per line.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "5 5\n0 0 9 9 9\n0 0 9 9 9\n0 0 9 9 9\n0 0 9 9 9\n0 0 9 9 9\n3\n-1 0 1\n-1 0 1\n-1 0 1\n",
+     "out": "27 27 0\n27 27 0\n27 27 0"
+    },
+    {
+     "in": "5 5\n6 6 0 9 4\n8 2 0 6 8\n3 3 6 5 8\n0 6 4 6 2\n6 6 8 6 6\n3\n-1 0 -1\n-1 0 1\n1 1 0\n",
+     "out": "-8 -2 15\n1 4 4\n7 6 -2"
+    },
+    {
+     "in": "5 6\n0 9 9 2 4 4\n2 8 1 9 6 7\n3 3 8 5 5 9\n2 5 7 7 8 3\n7 8 2 7 4 9\n3\n0 0 -1\n0 1 1\n1 -1 0\n",
+     "out": "0 3 14 9\n7 2 4 6\n3 15 5 5"
+    },
+    {
+     "in": "4 7\n0 6 3 2 7 2 4\n7 4 3 6 4 5 7\n4 7 9 8 7 4 1\n0 7 4 0 5 5 1\n3\n1 -1 0\n-1 0 0\n-1 0 1\n",
+     "out": "-8 0 -4 -15 -5\n3 -13 -11 -1 -12"
+    },
+    {
+     "in": "4 6\n5 4 2 6 2 3\n9 3 3 7 3 8\n3 0 3 5 6 2\n3 8 2 6 7 7\n3\n-1 0 0\n0 1 -1\n0 0 0\n",
+     "out": "-5 -8 2 -11\n-12 -5 -4 -3"
+    },
+    {
+     "in": "5 5\n6 2 3 3 8\n7 8 0 9 6\n9 1 1 0 8\n4 4 1 6 4\n6 5 1 0 4\n3\n0 -1 0\n0 -1 0\n-1 -1 1\n",
+     "out": "-19 -5 -5\n-16 0 -12\n-15 -8 -3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The map has 3 rows: 27 27 0; 27 27 0; 27 27 0."
+    },
+    {
+     "test": 1,
+     "why": "The map has 3 rows: -8 -2 15; 1 4 4; 7 6 -2."
+    },
+    {
+     "test": 2,
+     "why": "The map has 3 rows: 0 3 14 9; 7 2 4 6; 3 15 5 5."
+    }
+   ],
+   "hints": {
+    "idea": "Two loops over the places; at each, one sum of products.",
+    "approach": "The map has r - k + 1 rows and c - k + 1 columns; window = img[i:i + k, j:j + k].",
+    "outline": "out = zeros; for i, j: out[i, j] = (img[i:i + k, j:j + k] * f).sum(); print rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the picture and the filter.",
+     "Make an output array of (r - k + 1) x (c - k + 1).",
+     "Fill each place with the sum of products.",
+     "Print each row."
+    ],
+    "why": "This is the core of every CNN layer. The map is big where the picture looks like the filter. Time O(r c k k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\nr, c = map(int, input().split())\nimg = read_grid(r)\nk = int(input())\nf = read_grid(k)\nout = conv2d(img, f)\nfor row in out:\n    print(\" \".join(str(int(v)) for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\nr, c = map(int, input().split())\nimg = read_grid(r)\nk = int(input())\nf = read_grid(k)\n# slide f over every place (no padding, stride 1) and print the feature map\nout = img[:r - k + 1, :c - k + 1]\nfor row in out:\n    print(\" \".join(str(int(v)) for v in row))\n"
+   },
+   "mistake": {
+    "text": "Swapping rows and columns in the window: img[j:j + k, i:i + k].",
+    "why": "The first index is the row; keep i for rows and j for columns."
+   }
+  },
+  {
+   "id": "dl-9-2-q6",
+   "display": "9.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Padding and stride",
+   "prompt": "The first line is p s. The second line is n. Then an n x n picture (n lines) and a 3 x 3 filter (3 lines).\nPad the picture with p rings of zeros, then slide the filter with stride s: windows start at 0, s, 2s, ... while they fit. Print the map's rows and columns, then the map, one row per line.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "1 2\n8\n0 14 15 11 10 12 16 0\n0 0 1 0 0 11 11 1\n0 0 0 0 11 16 0 0\n0 0 0 0 12 13 0 0\n0 0 0 16 12 0 0 0\n0 0 0 11 16 0 5 0\n0 0 13 11 0 0 0 2\n0 0 12 14 0 0 0 0\n-1 0 1\n-1 0 1\n-1 0 1\n",
+     "out": "4 4\n14 -3 12 -22\n0 0 40 -39\n0 27 -14 -13\n0 36 -36 2"
+    },
+    {
+     "in": "2 1\n7\n7 3 4 1 1 5 1\n4 7 1 8 5 8 5\n5 3 5 9 3 5 2\n9 1 0 7 8 4 3\n9 8 1 4 8 7 9\n7 9 2 4 7 5 2\n8 0 8 1 6 2 0\n0 -1 1\n-1 -1 0\n0 -1 0\n",
+     "out": "9 9\n0 -7 -3 -4 -1 -1 -5 -1 0\n0 -11 -17 -8 -13 -7 -14 -11 -1\n7 -13 -13 -16 -18 -12 -22 -16 -5\n4 -11 -15 -1 -24 -17 -15 -15 -2\n5 -20 -16 2 -17 -21 -22 -18 -3\n9 -24 -27 -4 -8 -23 -21 -21 -9\n9 -16 -23 -16 -3 -18 -12 -16 -2\n7 -6 -15 -6 -6 -9 -11 -4 0\n8 -8 8 -7 5 -4 -2 0 0"
+    },
+    {
+     "in": "1 3\n7\n2 7 3 0 6 7 4\n6 8 1 4 3 9 7\n7 2 3 4 7 6 3\n5 4 8 2 3 0 3\n3 4 0 6 6 5 3\n6 9 2 1 9 4 9\n9 6 5 7 6 2 6\n-1 0 -1\n0 0 1\n-1 0 -1\n",
+     "out": "3 3\n-1 2 -9\n-2 -13 -11\n-3 -5 -4"
+    },
+    {
+     "in": "0 1\n5\n4 3 8 3 8\n5 0 8 6 2\n8 4 6 8 8\n5 4 0 8 2\n8 7 6 0 5\n-1 0 1\n-1 -1 0\n1 -1 1\n",
+     "out": "3 3\n9 -2 -8\n-8 8 -26\n-4 1 5"
+    },
+    {
+     "in": "1 1\n8\n3 8 8 0 3 3 0 6\n3 5 1 3 5 6 7 1\n3 8 7 9 4 8 5 3\n5 2 0 4 0 1 0 3\n1 1 2 0 4 2 1 3\n6 8 1 2 7 9 3 0\n5 1 8 3 3 6 5 9\n9 2 5 5 6 8 8 8\n0 0 1\n1 -1 -1\n0 1 0\n",
+     "out": "8 8\n-8 -8 1 8 -1 6 4 -5\n3 13 8 5 -1 0 9 9\n-1 -9 -5 3 3 -1 1 5\n2 11 9 0 15 6 2 0\n6 6 4 0 2 10 4 -2\n-8 0 13 -1 -9 2 14 12\n11 -1 -3 14 9 3 0 4\n-10 10 -5 -3 -3 -5 1 0"
+    },
+    {
+     "in": "2 1\n6\n5 6 9 9 2 8\n8 1 9 5 5 0\n2 3 5 2 8 8\n9 3 2 3 7 1\n9 3 2 5 9 0\n7 5 0 3 5 3\n0 -1 1\n1 1 0\n0 1 0\n",
+     "out": "8 8\n0 5 6 9 9 2 8 0\n0 13 12 24 23 16 10 8\n5 11 15 15 9 24 5 0\n8 4 16 6 10 12 17 8\n2 19 17 4 16 19 0 1\n9 10 16 6 14 13 11 0\n9 1 11 8 7 -1 8 3\n7 -2 -5 3 2 -2 -3 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Padding and stride 1 2: the map is 4 4; rows 14 -3 12 -22; 0 0 40 -39; 0 27 -14 -13; 0 36 -36 2."
+    },
+    {
+     "test": 1,
+     "why": "Padding and stride 2 1: the map is 9 9; rows 0 -7 -3 -4 -1 -1 -5 -1 0; 0 -11 -17 -8 -13 -7 -14 -11 -1; 7 -13 -13 -16 -18 -12 -22 -16 -5; 4 -11 -15 -1 -24 -17 -15 -15 -2; 5 -20 -16 2 -17 -21 -22 -18 -3; 9 -24 -27 -4 -8 -23 -21 -21 -9; 9 -16 -23 -16 -3 -18 -12 -16 -2; 7 -6 -15 -6 -6 -9 -11 -4 0; 8 -8 "
+    },
+    {
+     "test": 2,
+     "why": "Padding and stride 1 3: the map is 3 3; rows -1 2 -9; -2 -13 -11; -3 -5 -4."
+    }
+   ],
+   "hints": {
+    "idea": "Padding first, then jumps of s; the size is (n - 3 + 2p) // s + 1.",
+    "approach": "img = np.pad(img, p); starts = range(0, img.shape[0] - 3 + 1, s).",
+    "outline": "Pad; starts; out[r][c] for r, c in starts; print shape and rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read p, s, n, the picture and the filter.",
+     "Pad with np.pad(img, p).",
+     "Window starts: range(0, padded size - 3 + 1, s).",
+     "Sum of products at each start pair.",
+     "Print the shape and the map."
+    ],
+    "why": "Stride 2 halves the map in each direction: fewer numbers for the next layer. Padding keeps the border pixels in play. Time O((n / s)^2 9)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\np, s = map(int, input().split())\nn = int(input())\nimg = np.pad(read_grid(n), p)\nf = read_grid(3)\nstarts = range(0, img.shape[0] - 3 + 1, s)\nout = np.array([[(img[r:r + 3, c:c + 3] * f).sum() for c in starts] for r in starts])\nprint(out.shape[0], out.shape[1])\nfor row in out:\n    print(\" \".join(str(int(v)) for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\np, s = map(int, input().split())\nn = int(input())\nimg = read_grid(n)\nf = read_grid(3)\n# pad with p rings of zeros, then slide with steps of s\nstarts = range(0, img.shape[0] - 3 + 1)\nout = np.array([[(img[r:r + 3, c:c + 3] * f).sum() for c in starts] for r in starts])\nprint(out.shape[0], out.shape[1])\nfor row in out:\n    print(\" \".join(str(int(v)) for v in row))\n"
+   },
+   "mistake": {
+    "text": "Padding after the convolution.",
+    "why": "Padding is added to the picture before the filter slides; padding the map would just add zeros around answers."
+   }
+  },
+  {
+   "id": "dl-9-2-q7",
+   "display": "9.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which edges are stronger?",
+   "prompt": "A picture is 8 lines of 8 whole numbers (ink from 0 to 16), like a digits.csv row drawn as a grid.\nWith the filters v = [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]] (vertical edges) and its transpose v.T (horizontal edges), make both feature maps (A valid convolution slides the filter over every place (no padding, stride 1); each place gives (window * filter).sum().). The edge strength of a map is the sum of its absolute values. Print vertical <a>, horizontal <b> and stronger vertical or stronger horizontal.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0 14 15 11 10 12 16 0\n0 0 1 0 0 11 11 1\n0 0 0 0 11 16 0 0\n0 0 0 0 12 13 0 0\n0 0 0 16 12 0 0 0\n0 0 0 11 16 0 5 0\n0 0 13 11 0 0 0 2\n0 0 12 14 0 0 0 0\n",
+     "out": "vertical 715\nhorizontal 391\nstronger vertical"
+    },
+    {
+     "in": "0 0 10 13 14 9 0 0\n0 10 10 0 0 10 11 0\n0 10 0 0 0 0 14 0\n3 8 0 0 0 3 15 1\n0 8 0 0 0 0 13 0\n0 10 1 0 0 0 14 0\n0 10 13 0 1 12 16 0\n0 0 16 7 9 12 0 0\n",
+     "out": "vertical 576\nhorizontal 338\nstronger vertical"
+    },
+    {
+     "in": "0 0 9 16 12 12 0 0\n0 9 13 0 0 12 9 0\n0 9 0 0 0 0 8 2\n0 12 0 0 0 0 14 0\n0 14 0 0 0 0 9 0\n3 14 0 0 0 0 15 0\n0 13 15 0 0 13 16 0\n0 0 16 13 7 16 0 0\n",
+     "out": "vertical 596\nhorizontal 384\nstronger vertical"
+    },
+    {
+     "in": "0 15 9 16 14 10 12 0\n4 0 0 0 0 11 14 0\n0 0 0 2 13 14 0 0\n0 0 0 3 9 15 0 0\n0 0 0 15 7 0 0 2\n0 0 0 15 13 0 0 0\n1 0 12 16 0 0 0 0\n0 0 13 14 0 0 0 0\n",
+     "out": "vertical 701\nhorizontal 374\nstronger vertical"
+    },
+    {
+     "in": "0 0 9 11 14 16 0 0\n3 14 12 0 0 9 16 0\n0 0 0 0 0 12 11 0\n0 0 0 0 15 16 0 0\n0 0 0 16 14 0 3 0\n0 0 13 10 0 0 1 0\n0 13 9 0 0 0 0 0\n0 16 12 15 16 16 15 0\n",
+     "out": "vertical 582\nhorizontal 668\nstronger horizontal"
+    },
+    {
+     "in": "0 0 14 15 13 15 0 0\n0 16 9 0 0 16 13 0\n0 10 12 0 0 14 12 3\n0 0 15 16 13 9 11 0\n0 0 0 0 0 9 11 6\n3 0 1 0 0 9 11 0\n0 0 0 0 16 15 0 2\n0 0 16 11 16 0 0 0\n",
+     "out": "vertical 671\nhorizontal 552\nstronger vertical"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "vertical 715; horizontal 391; stronger vertical."
+    },
+    {
+     "test": 1,
+     "why": "vertical 576; horizontal 338; stronger vertical."
+    },
+    {
+     "test": 2,
+     "why": "vertical 596; horizontal 384; stronger vertical."
+    }
+   ],
+   "hints": {
+    "idea": "Edges can be positive (rising ink) or negative (falling ink); absolute values count both.",
+    "approach": "Write conv2d once; call it with v and with v.T; np.abs(...).sum().",
+    "outline": "a = abs(conv2d(img, v)).sum(); b = abs(conv2d(img, v.T)).sum(); print both and the bigger."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the picture.",
+     "Make v and v.T.",
+     "Convolve with each and add the absolute values.",
+     "Print both and which is bigger."
+    ],
+    "why": "A 1 is mostly vertical strokes, a 7's top bar is horizontal: edge strengths already say a lot about the shape. A CNN learns such filters itself. Time O(36 x 9 x 2)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\nimg = read_grid(8)\nv = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])\na = int(np.abs(conv2d(img, v)).sum())\nb = int(np.abs(conv2d(img, v.T)).sum())\nprint(\"vertical\", a)\nprint(\"horizontal\", b)\nprint(\"stronger\", \"vertical\" if a > b else \"horizontal\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\nimg = read_grid(8)\nv = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])\n# edge strength: the sum of absolute values of each feature map\na = int(conv2d(img, v).sum())\nb = int(conv2d(img, v).sum())\nprint(\"vertical\", a)\nprint(\"horizontal\", b)\nprint(\"stronger\", \"vertical\" if a > b else \"horizontal\")\n"
+   },
+   "mistake": {
+    "text": "Adding the map's values without np.abs.",
+    "why": "The left and right sides of a stroke give + and - answers that cancel; absolute values keep both edges."
+   }
+  },
+  {
+   "id": "dl-9-2-q8",
+   "display": "9.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Where the filter fires",
+   "prompt": "The first line is n. Then an n x n picture (n lines) and a 3 x 3 filter (3 lines).\nA valid convolution slides the filter over every place (no padding, stride 1); each place gives (window * filter).sum(). Print highest <value> at <row> <col> and lowest <value> at <row> <col>: the biggest and smallest values of the map and their places in the map (each is unique).",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "8\n0 14 15 11 10 12 16 0\n0 0 1 0 0 11 11 1\n0 0 0 0 11 16 0 0\n0 0 0 0 12 13 0 0\n0 0 0 16 12 0 0 0\n0 0 0 11 16 0 5 0\n0 0 13 11 0 0 0 2\n0 0 12 14 0 0 0 0\n-1 -1 -1\n0 0 0\n1 1 1\n",
+     "out": "highest 17 at 2 2\nlowest -40 at 0 1"
+    },
+    {
+     "in": "5\n9 3 5 4 7\n5 0 6 5 2\n7 8 1 0 4\n3 1 3 4 7\n2 5 8 3 5\n0 1 1\n-2 2 1\n0 2 2\n",
+     "out": "highest 34 at 2 0\nlowest 11 at 1 1"
+    },
+    {
+     "in": "6\n5 5 5 9 8 9\n7 4 6 6 0 7\n8 8 1 6 4 1\n8 8 1 8 1 0\n8 7 4 8 2 9\n4 5 7 0 2 5\n-2 -2 -2\n0 0 0\n2 -1 0\n",
+     "out": "highest -6 at 3 2\nlowest -48 at 0 2"
+    },
+    {
+     "in": "5\n1 8 7 2 8\n0 2 3 6 6\n0 9 0 3 8\n6 9 4 7 8\n8 9 6 2 9\n0 2 0\n-1 2 -2\n2 1 1\n",
+     "out": "highest 53 at 2 0\nlowest 11 at 2 1"
+    },
+    {
+     "in": "7\n3 5 9 6 7 7 1\n4 7 9 1 9 1 0\n4 9 4 9 2 7 0\n7 1 3 9 9 3 1\n2 7 9 8 2 8 1\n4 7 4 2 3 9 0\n1 5 2 4 3 0 9\n0 0 1\n-1 1 -2\n-1 -2 2\n",
+     "out": "highest 22 at 4 4\nlowest -41 at 1 3"
+    },
+    {
+     "in": "5\n2 1 5 7 1\n6 4 6 6 4\n8 6 7 6 8\n4 3 2 8 1\n3 6 8 8 1\n1 0 -2\n1 2 1\n1 -2 0\n",
+     "out": "highest 20 at 0 2\nlowest -3 at 2 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Places are rows and columns of the feature map: highest 17 at 2 2; lowest -40 at 0 1."
+    },
+    {
+     "test": 1,
+     "why": "Places are rows and columns of the feature map: highest 34 at 2 0; lowest 11 at 1 1."
+    },
+    {
+     "test": 2,
+     "why": "Places are rows and columns of the feature map: highest -6 at 3 2; lowest -48 at 0 2."
+    }
+   ],
+   "hints": {
+    "idea": "The place of the biggest answer is where the picture looks most like the filter.",
+    "approach": "np.unravel_index(out.argmax(), out.shape) turns a flat position into (row, col).",
+    "outline": "out = conv2d(...); r, c = np.unravel_index(out.argmax(), out.shape); the same with argmin; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, the picture and the filter.",
+     "Make the feature map.",
+     "Find the argmax and turn it into row and column.",
+     "Do the same for the argmin.",
+     "Print both lines."
+    ],
+    "why": "Detectors work this way: a crop app's spot filter fires most strongly on the spot, and the place tells where on the leaf it is. Time O(n n 9)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\nn = int(input())\nimg = read_grid(n)\nf = read_grid(3)\nout = conv2d(img, f)\nr, c = np.unravel_index(out.argmax(), out.shape)\nprint(\"highest\", int(out.max()), \"at\", int(r), int(c))\nr, c = np.unravel_index(out.argmin(), out.shape)\nprint(\"lowest\", int(out.min()), \"at\", int(r), int(c))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\nn = int(input())\nimg = read_grid(n)\nf = read_grid(3)\nout = conv2d(img, f)\n# find the row and column of the biggest and the smallest value of the feature map\nprint(\"highest\", int(out.max()), \"at\", 0, 0)\nprint(\"lowest\", int(out.min()), \"at\", 0, 0)\n"
+   },
+   "mistake": {
+    "text": "Printing out.argmax() alone.",
+    "why": "argmax gives a flat position in the map (row x width + col); np.unravel_index turns it into row and column."
+   }
+  },
+  {
+   "id": "dl-9-2-q9",
+   "display": "9.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Edge strength per digit",
+   "prompt": "digits.csv has p0 to p63 and digit (only some digits appear).\nFor every picture make the maps of the filters v = [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]] (vertical edges) and its transpose v.T (horizontal edges) (A valid convolution slides the filter over every place (no padding, stride 1); each place gives (window * filter).sum().) and their strengths (sum of absolute values). For each digit that appears, from smallest to largest, print digit <d> vertical <a> horizontal <b>: the mean strengths over that digit's rows (1 decimal). Then most horizontal <d>: the digit with the biggest horizontal / vertical ratio of those means.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n3,0,0,13,16,5,0,0,0,8,7,16,11,0,1,0,0,12,0,16,14,0,0,0,0,0,0,16,15,0,0,1,0,0,0,8,7,2,0,0,0,0,0,15,16,3,0,0,0,4,0,15,11,2,0,0,0,12,7,16,13,12,16,0,1\n0,0,15,7,11,16,0,0,0,16,16,0,0,15,13,0,4,0,0,0,0,12,11,0,0,8,0,12,16,12,0,0,0,0,0,0,0,12,16,0,0,2,0,3,0,8,16,0,0,11,16,0,0,16,12,4,0,0,13,16,16,16,0,0,3\n0,0,9,16,7,14,0,0,0,10,16,0,0,13,15,0,0,11,16,4,0,13,16,0,1,0,16,11,8,16,16,0,0,0,4,0,0,12,15,0,0,0,0,2,0,13,8,0,3,0,0,0,7,9,0,0,0,0,12,16,16,0,0,0,9\n0,0,0,11,13,0,0,0,0,0,16,16,7,0,0,0,6,13,0,9,11,0,0,0,0,0,0,7,13,0,0,0,0,0,0,16,10,0,0,0,0,0,0,13,14,0,0,0,0,4,1,14,15,2,0,2,0,15,16,10,12,14,16,0,1\n0,0,12,14,14,13,0,0,0,11,10,0,0,15,13,0,0,10,13,0,0,14,15,0,0,0,16,16,16,9,9,0,0,0,0,0,0,10,12,9,6,0,8,0,0,13,16,2,0,0,0,0,15,16,0,3,0,0,16,11,14,0,0,0,9\n0,0,10,12,12,16,0,0,5,16,7,0,0,0,0,0,0,12,13,3,0,0,0,0,0,16,16,13,11,7,0,0,0,10,14,0,0,11,11,4,0,16,15,0,0,16,16,5,0,9,13,0,3,13,11,0,0,0,14,16,14,7,0,0,6\n0,0,15,16,14,11,3,0,0,14,13,0,0,13,11,0,0,0,0,0,0,15,12,0,0,0,0,9,12,16,2,0,3,0,0,0,0,16,14,0,0,0,0,0,0,16,12,0,0,16,12,0,2,15,16,0,0,0,7,10,15,12,0,0,3\n4,0,15,9,12,16,0,0,0,16,16,0,0,0,0,0,0,12,9,0,0,0,0,0,0,15,7,13,16,8,0,0,0,7,16,0,0,14,10,0,0,14,11,0,0,15,13,2,0,12,9,0,0,12,16,0,0,0,11,16,16,16,0,0,6\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "digit 1 vertical 823.0 horizontal 315.0\ndigit 3 vertical 729.5 horizontal 480.0\ndigit 6 vertical 835.5 horizontal 509.0\ndigit 9 vertical 762.0 horizontal 522.5\nmost horizontal 9",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n3,0,0,13,16,5,0,0,0,8,7,16,11,0,1,0,0,12,0,16,14,0,0,0,0,0,0,16,15,0,0,1,0,0,0,8,7,2,0,0,0,0,0,15,16,3,0,0,0,4,0,15,11,2,0,0,0,12,7,16,13,12,16,0,1\n0,0,15,7,11,16,0,0,0,16,16,0,0,15,13,0,4,0,0,0,0,12,11,0,0,8,0,12,16,12,0,0,0,0,0,0,0,12,16,0,0,2,0,3,0,8,16,0,0,11,16,0,0,16,12,4,0,0,13,16,16,16,0,0,3\n0,0,9,16,7,14,0,0,0,10,16,0,0,13,15,0,0,11,16,4,0,13,16,0,1,0,16,11,8,16,16,0,0,0,4,0,0,12,15,0,0,0,0,2,0,13,8,0,3,0,0,0,7,9,0,0,0,0,12,16,16,0,0,0,9\n0,0,0,11,13,0,0,0,0,0,16,16,7,0,0,0,6,13,0,9,11,0,0,0,0,0,0,7,13,0,0,0,0,0,0,16,10,0,0,0,0,0,0,13,14,0,0,0,0,4,1,14,15,2,0,2,0,15,16,10,12,14,16,0,1\n0,0,12,14,14,13,0,0,0,11,10,0,0,15,13,0,0,10,13,0,0,14,15,0,0,0,16,16,16,9,9,0,0,0,0,0,0,10,12,9,6,0,8,0,0,13,16,2,0,0,0,0,15,16,0,3,0,0,16,11,14,0,0,0,9\n0,0,10,12,12,16,0,0,5,16,7,0,0,0,0,0,0,12,13,3,0,0,0,0,0,16,16,13,11,7,0,0,0,10,14,0,0,11,11,4,0,16,15,0,0,16,16,5,0,9,13,0,3,13,11,0,0,0,14,16,14,7,0,0,6\n0,0,15,16,14,11,3,0,0,14,13,0,0,13,11,0,0,0,0,0,0,15,12,0,0,0,0,9,12,16,2,0,3,0,0,0,0,16,14,0,0,0,0,0,0,16,12,0,0,16,12,0,2,15,16,0,0,0,7,10,15,12,0,0,3\n4,0,15,9,12,16,0,0,0,16,16,0,0,0,0,0,0,12,9,0,0,0,0,0,0,15,7,13,16,8,0,0,0,7,16,0,0,14,10,0,0,14,11,0,0,15,13,2,0,12,9,0,0,12,16,0,0,0,11,16,16,16,0,0,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "digit 0 vertical 593.0 horizontal 394.7\ndigit 1 vertical 896.0 horizontal 287.3\ndigit 5 vertical 664.0 horizontal 703.3\ndigit 7 vertical 709.0 horizontal 382.3\ndigit 8 vertical 976.0 horizontal 403.3\nmost horizontal 5",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,8,14,12,16,13,16,0,0,10,14,0,0,0,0,0,0,16,16,2,0,0,1,0,0,13,16,10,9,9,0,0,1,0,0,0,0,10,11,0,0,0,0,0,0,16,14,0,0,16,14,0,0,13,15,0,0,0,7,12,12,15,0,0,5\n0,0,10,16,15,10,0,0,0,14,12,0,0,10,14,0,3,14,0,0,0,0,14,0,0,9,0,0,0,0,15,0,0,15,0,1,0,0,14,0,0,10,0,0,0,0,13,0,0,10,14,0,0,12,16,0,0,0,15,14,9,15,0,4,0\n0,16,9,15,10,9,13,0,2,0,0,0,0,10,12,0,0,2,0,0,11,16,0,0,0,0,0,0,10,15,0,0,0,0,0,16,9,0,0,4,0,0,0,15,10,0,0,0,0,0,13,13,0,0,0,0,0,0,10,10,0,0,0,0,7\n0,0,10,8,14,12,0,0,7,15,8,0,2,10,16,2,0,10,12,0,0,15,14,0,0,0,16,12,14,15,0,0,0,16,16,0,0,14,13,0,0,14,16,0,0,10,12,0,0,15,15,4,0,11,16,0,0,0,8,11,16,12,0,0,8\n0,2,15,15,16,13,0,0,0,16,12,0,0,8,13,0,0,11,13,0,0,16,14,0,0,0,15,16,14,16,0,0,0,16,13,0,0,12,8,0,0,11,12,0,0,11,16,0,0,11,10,0,0,11,14,0,1,0,8,13,16,14,0,2,8\n0,13,16,14,14,13,15,0,0,6,15,7,0,0,0,0,0,11,11,0,0,0,0,0,3,15,10,16,12,16,0,0,0,0,0,0,0,10,11,0,0,8,0,0,0,12,12,0,0,11,14,0,9,10,11,0,0,1,11,7,9,11,2,1,5\n0,0,8,9,12,16,0,0,1,16,14,0,2,10,15,0,2,7,7,0,0,13,9,0,0,0,13,14,12,16,0,0,0,16,16,0,0,16,11,0,0,7,14,2,0,12,7,0,0,15,12,0,0,16,14,0,0,1,13,13,12,16,0,0,8\n0,15,13,16,14,12,16,0,0,16,11,0,0,0,0,0,0,11,16,3,0,0,2,0,0,16,11,14,14,12,0,0,4,0,0,0,0,11,16,0,0,0,0,0,0,14,14,0,0,9,14,0,0,12,11,0,0,0,9,12,10,14,0,0,5\n0,16,14,8,13,16,12,0,0,0,0,0,0,14,7,3,0,0,0,0,11,13,0,0,0,0,0,0,15,13,0,0,0,0,0,13,13,0,0,0,0,0,0,15,13,0,5,0,0,0,13,8,0,1,0,0,0,0,8,16,0,0,0,0,7\n0,16,16,11,9,9,16,0,0,0,0,0,0,8,13,3,0,0,0,4,13,16,0,0,0,0,0,0,13,14,0,0,0,0,0,16,11,0,0,0,0,0,0,13,16,0,5,0,0,0,16,11,0,0,0,5,0,0,12,10,0,0,0,0,7\n0,0,0,12,16,3,0,0,0,5,14,16,10,0,5,0,0,12,0,12,16,0,0,0,0,0,0,14,16,0,0,5,0,0,0,16,14,2,0,0,0,0,0,16,16,0,0,0,0,0,0,15,14,0,0,0,0,16,9,14,8,11,16,0,1\n0,0,12,14,7,14,0,0,0,9,16,0,0,12,16,0,0,16,0,0,0,0,11,0,0,13,0,5,0,0,14,3,0,9,0,0,0,0,16,0,0,12,3,4,0,0,12,0,0,16,14,0,4,13,16,0,0,0,11,6,16,8,0,0,0\n0,0,16,16,14,16,5,0,0,6,13,0,0,10,13,0,0,15,0,0,3,0,13,0,0,8,0,0,0,0,16,6,0,11,0,0,0,0,10,0,0,10,0,1,0,0,10,0,0,16,14,0,0,9,16,4,0,0,14,11,11,9,0,0,0\n1,0,0,7,12,0,0,0,0,1,12,16,16,0,0,0,0,16,0,16,16,0,0,0,0,0,0,16,14,0,0,4,0,0,0,14,8,0,0,0,0,0,0,13,14,0,0,0,0,0,2,16,9,0,0,0,0,12,9,16,9,12,16,0,1\n0,0,0,10,15,0,0,0,0,0,16,14,6,0,0,0,0,14,0,14,11,0,0,0,0,0,0,15,14,0,0,0,0,0,0,15,11,0,0,0,0,0,0,6,16,0,0,0,0,0,5,9,15,8,0,3,0,9,13,12,12,11,15,0,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "digit 1 vertical 853.0 horizontal 324.0\ndigit 2 vertical 566.5 horizontal 623.0\ndigit 3 vertical 643.0 horizontal 550.5\ndigit 4 vertical 872.0 horizontal 332.0\ndigit 6 vertical 878.0 horizontal 518.0\ndigit 8 vertical 1018.5 horizontal 410.0\nmost horizontal 2",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,15,15,6,0,0,0,8,14,16,15,0,3,0,0,16,0,15,16,0,0,0,0,0,0,14,14,0,0,0,0,0,0,9,7,3,0,0,0,0,0,16,13,2,0,0,0,0,0,16,11,0,0,0,0,16,7,15,12,6,13,0,1\n0,0,0,10,16,0,0,0,0,1,13,16,12,2,0,0,0,16,0,8,11,0,0,0,0,0,0,10,14,0,0,0,0,0,0,16,14,0,0,4,0,0,0,12,14,4,0,0,0,0,2,15,12,8,0,1,0,12,16,10,16,13,15,0,1\n0,0,0,0,12,13,0,0,0,0,0,10,16,16,3,0,0,0,9,0,16,16,0,0,0,16,0,0,16,14,0,0,0,16,15,11,15,12,13,0,3,0,0,0,14,16,1,0,0,0,0,0,12,11,0,0,0,0,1,5,9,16,6,0,4\n5,0,0,0,16,13,0,0,0,4,0,10,14,11,0,0,0,0,12,0,11,12,0,0,0,7,4,0,11,16,0,0,0,9,13,7,7,10,14,0,0,2,0,0,10,10,0,0,0,0,0,0,16,7,0,0,0,0,0,0,15,6,0,0,4\n0,7,12,15,12,16,0,0,0,15,13,0,0,13,16,0,0,16,14,0,0,16,16,0,0,0,10,16,16,13,0,0,0,16,15,0,0,7,12,0,0,12,16,0,0,16,11,0,0,7,12,0,0,7,14,0,0,0,11,16,16,16,0,0,8\n0,0,10,11,9,16,0,0,0,16,15,0,0,10,9,0,0,0,0,0,0,16,10,0,0,7,0,15,16,16,0,0,0,0,0,0,0,8,15,0,0,0,0,0,0,7,13,0,0,14,16,0,6,16,9,2,4,0,16,16,13,16,0,0,3\n0,0,7,15,12,14,0,0,0,9,15,0,0,7,16,0,0,4,0,0,0,12,14,0,0,0,0,0,13,13,0,0,0,0,0,16,15,0,0,0,0,0,16,11,0,0,3,0,0,12,16,0,0,0,0,0,0,16,14,12,13,11,11,0,2\n0,0,11,10,8,10,0,0,3,16,14,0,3,14,16,0,0,7,11,0,0,8,12,0,0,0,14,9,14,12,0,0,0,15,16,0,0,15,16,0,0,9,16,0,0,16,14,2,0,15,16,0,0,13,12,0,0,0,11,13,15,16,0,0,8\n0,0,16,12,12,16,0,0,3,12,14,0,0,0,0,0,0,8,14,3,0,0,0,0,0,11,11,14,15,11,0,0,0,13,16,0,0,9,15,0,0,11,14,0,0,16,16,1,0,16,14,0,0,11,11,0,0,0,15,16,13,12,0,0,6\n0,0,14,16,14,16,0,0,0,16,9,1,0,9,14,0,0,0,0,0,0,9,16,0,0,0,0,10,16,11,0,0,0,0,0,0,0,14,8,0,0,0,0,0,0,16,9,0,0,11,12,0,0,12,16,0,0,2,15,11,16,12,0,0,3\n0,0,7,15,16,13,0,0,0,16,16,4,0,12,8,0,0,0,0,0,0,10,12,0,0,0,0,0,8,9,0,0,0,0,0,14,16,0,0,4,0,0,11,13,0,0,0,0,9,16,9,0,0,0,0,0,0,13,16,9,15,13,16,0,2\n0,0,15,14,8,16,0,0,0,14,16,0,0,0,0,0,0,15,9,2,0,0,0,0,0,14,13,14,16,13,0,0,0,13,15,0,0,14,14,4,0,15,9,0,0,12,13,3,0,16,14,0,0,10,15,0,0,0,12,15,12,16,0,0,6\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "digit 0 vertical 608.0 horizontal 356.7\ndigit 3 vertical 688.3 horizontal 510.3\ndigit 7 vertical 713.0 horizontal 381.3\ndigit 8 vertical 968.0 horizontal 406.7\nmost horizontal 3",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,7,16,16,11,12,0,0,0,13,16,0,0,9,13,0,0,14,14,0,0,13,16,0,0,0,11,16,15,13,0,0,0,16,13,0,0,10,8,0,0,13,16,0,0,10,15,0,0,12,12,0,0,8,16,0,0,0,15,12,11,13,0,0,8\n0,12,14,10,12,11,16,0,0,0,0,0,0,8,15,0,0,0,0,0,9,16,0,0,0,0,0,0,15,14,0,0,0,0,0,16,15,0,0,0,0,0,0,15,16,0,4,0,0,0,15,12,0,0,0,2,0,0,8,16,0,0,0,0,7\n0,0,16,9,16,16,0,0,0,16,14,0,0,15,10,0,0,0,0,0,0,11,14,0,0,7,0,10,11,16,0,0,0,0,0,0,0,9,16,0,0,0,0,0,0,7,15,0,0,14,16,0,4,11,15,0,0,1,16,16,13,16,0,0,3\n0,0,9,16,10,10,0,0,0,16,8,0,0,9,14,0,0,0,0,0,0,14,11,0,0,0,0,13,16,11,0,0,0,0,0,0,0,15,9,0,0,0,0,1,0,16,13,0,0,11,9,0,0,16,16,0,0,4,10,12,13,9,0,0,3\n0,0,13,7,11,14,0,0,0,16,10,0,2,13,8,0,0,15,7,0,0,9,10,0,0,0,12,15,16,14,0,0,0,16,16,0,0,16,14,0,0,13,16,0,0,12,11,0,0,10,15,0,4,12,15,0,0,0,7,10,15,15,0,0,8\n0,0,16,16,6,11,0,0,0,14,16,0,0,12,14,0,0,13,0,3,0,0,11,0,0,8,0,7,0,0,15,3,0,14,0,0,0,0,14,0,0,15,0,0,0,0,10,0,0,13,14,0,0,8,16,0,0,0,11,10,12,7,0,0,0\n0,6,6,10,14,12,0,0,0,7,16,0,0,10,10,0,0,11,0,0,0,0,14,0,0,15,0,0,0,0,16,0,0,9,0,0,0,3,8,0,0,12,0,0,0,0,16,0,0,13,14,0,0,8,16,0,0,0,12,6,8,16,0,0,0\n0,0,13,9,11,16,0,0,0,10,11,1,0,15,15,0,0,0,0,0,1,12,10,0,0,1,0,14,16,16,0,0,0,0,0,0,0,15,16,0,0,0,0,0,0,14,16,0,0,10,14,0,5,14,11,5,0,0,16,16,14,16,0,0,3\n0,16,11,8,12,9,12,1,0,0,0,0,0,15,11,3,0,0,0,0,13,16,0,0,0,0,0,0,9,15,0,0,0,0,0,13,14,0,0,0,0,2,0,10,16,0,5,0,0,0,15,9,0,0,0,0,0,0,11,10,0,0,0,0,7\n0,0,16,15,7,16,5,0,0,13,12,0,0,16,16,0,0,16,0,0,0,0,9,0,0,6,0,0,0,0,16,0,0,11,0,0,0,0,15,0,0,9,0,0,0,0,15,0,2,16,8,0,0,8,12,0,0,0,9,13,10,15,0,0,0\n0,16,9,14,16,9,9,0,3,0,0,0,0,13,16,0,0,5,0,1,12,11,0,0,0,0,0,0,11,14,0,0,0,0,0,12,7,0,0,3,0,0,0,16,13,0,0,0,0,0,12,16,0,0,0,0,0,0,7,15,0,0,0,0,7\n0,0,10,8,10,11,0,0,4,16,14,0,2,9,11,1,0,14,13,0,0,14,15,0,0,0,12,15,14,15,0,0,0,11,16,0,0,12,16,0,0,11,16,0,0,10,9,0,2,13,16,0,0,11,16,0,0,0,11,16,16,16,0,0,8\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "digit 4 vertical 835.5 horizontal 381.5\ndigit 5 vertical 663.5 horizontal 677.5\ndigit 9 vertical 685.5 horizontal 532.5\nmost horizontal 5",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,16,16,0,0,0,2,0,8,15,6,0,0,0,0,14,0,15,15,0,0,0,6,3,0,14,14,0,0,0,12,16,13,7,9,16,0,0,1,0,0,13,10,0,0,2,0,0,0,12,12,0,0,0,0,0,0,13,10,0,0,4\n0,0,0,0,13,12,0,0,0,0,0,11,11,13,0,0,0,0,13,0,16,16,0,0,0,11,0,0,11,8,0,0,0,16,16,10,16,16,16,0,0,0,0,3,13,16,0,0,0,0,0,0,14,6,0,0,0,0,5,6,12,12,1,0,4\n0,0,13,10,16,16,0,0,0,15,10,0,0,16,9,0,0,11,11,0,0,10,13,0,0,0,16,11,16,15,14,0,0,0,0,0,0,9,16,4,7,0,4,0,0,10,12,0,0,0,0,0,10,16,0,1,0,2,16,11,15,0,0,0,9\n2,0,7,16,15,9,0,0,0,16,14,0,0,16,11,0,0,8,10,0,0,16,16,0,0,0,9,16,11,14,12,0,0,0,2,0,0,6,11,0,1,0,0,0,0,14,8,0,6,0,0,0,7,8,0,0,0,0,16,14,11,0,0,0,9\n0,16,13,15,10,13,15,0,0,16,16,0,0,0,0,0,0,16,16,1,0,0,5,0,0,14,12,10,12,14,0,0,7,3,0,0,0,14,13,0,0,0,0,3,0,16,8,0,0,13,16,0,0,9,11,0,0,0,12,12,16,16,0,0,5\n0,13,12,15,16,12,9,0,0,13,14,2,2,0,0,0,0,12,11,0,0,0,0,0,0,14,9,16,10,16,0,0,0,0,0,0,0,12,12,0,0,2,0,0,1,12,14,0,0,7,10,0,5,14,11,0,0,0,13,13,15,8,0,6,5\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "digit 3 vertical 651.0 horizontal 510.5\ndigit 4 vertical 873.0 horizontal 337.0\ndigit 9 vertical 711.5 horizontal 499.0\nmost horizontal 3",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,0,12,8,0,0,0,0,0,16,12,16,0,0,0,0,9,0,13,16,0,0,0,14,0,0,11,12,0,0,0,16,15,10,13,13,12,0,0,0,0,0,8,14,0,0,0,4,0,0,14,14,0,0,0,0,0,6,9,16,4,0,4\n0,0,16,13,16,12,0,0,0,12,7,0,5,12,11,0,0,12,15,0,0,10,11,0,1,0,16,12,14,8,10,0,0,0,0,0,0,9,16,9,4,0,4,0,0,10,12,0,0,0,0,0,13,16,0,1,0,0,14,9,12,0,0,0,9\n0,0,10,16,10,9,0,0,0,10,14,0,0,15,10,0,0,7,15,0,0,16,13,0,7,0,11,11,7,16,14,0,0,0,0,0,0,10,16,0,0,0,0,0,3,16,11,0,0,0,0,0,10,13,0,0,0,0,16,16,15,0,0,0,9\n2,0,3,0,16,11,0,0,3,1,0,11,15,10,0,0,0,0,12,0,14,16,0,0,0,6,6,3,16,14,0,0,0,12,12,8,7,14,10,0,0,0,0,0,9,15,0,0,0,0,0,0,11,14,0,0,0,0,1,0,16,6,0,0,4\n0,0,11,13,12,13,0,0,0,13,13,0,0,15,9,0,0,0,0,0,0,12,8,0,0,8,0,9,15,12,0,0,0,0,0,0,0,11,16,0,0,0,0,0,0,11,13,0,0,8,11,0,7,13,12,0,0,0,14,16,16,16,0,0,3\n0,0,16,16,13,9,0,0,0,9,13,0,0,16,15,1,0,0,0,0,0,10,16,0,3,0,0,13,13,14,0,0,0,0,1,0,0,14,8,0,0,0,0,0,0,10,12,0,0,14,10,0,0,16,14,0,0,6,12,6,16,13,0,0,3\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Means per digit: digit 1 vertical 823.0 horizontal 315.0; digit 3 vertical 729.5 horizontal 480.0; digit 6 vertical 835.5 horizontal 509.0; digit 9 vertical 762.0 horizontal 522.5; most horizontal 9."
+    },
+    {
+     "test": 1,
+     "why": "Means per digit: digit 0 vertical 593.0 horizontal 394.7; digit 1 vertical 896.0 horizontal 287.3; digit 5 vertical 664.0 horizontal 703.3; digit 7 vertical 709.0 horizontal 382.3; digit 8 vertical 976.0 horizontal 403.3; most horizontal 5."
+    },
+    {
+     "test": 2,
+     "why": "Means per digit: digit 1 vertical 853.0 horizontal 324.0; digit 2 vertical 566.5 horizontal 623.0; digit 3 vertical 643.0 horizontal 550.5; digit 4 vertical 872.0 horizontal 332.0; digit 6 vertical 878.0 horizontal 518.0; digit 8 vertical 1018.5 horizontal 410.0; most horizontal 2."
+    }
+   ],
+   "hints": {
+    "idea": "Simple filters already separate digits: some are mostly vertical strokes, others have bars.",
+    "approach": "Compute two arrays of strengths, one per picture; then mean per digit with a mask y == d.",
+    "outline": "vs, hs over imgs; for d in sorted(set(y)): means; print; keep the best ratio; print it."
+   },
+   "tutorial": {
+    "steps": [
+     "Read digits.csv; reshape pixels to (n, 8, 8).",
+     "Strength of the vertical and horizontal maps for each picture.",
+     "Mean per digit; print.",
+     "Track the biggest horizontal / vertical ratio.",
+     "Print that digit."
+    ],
+    "why": "These two numbers are hand-made features; a CNN's first layer learns many such filters and the next layers combine them. Time O(n 36 9)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\ndf = pd.read_csv(\"digits.csv\")\nimgs = df[[f\"p{k}\" for k in range(64)]].to_numpy().reshape(-1, 8, 8)\ny = df[\"digit\"].to_numpy()\nv = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])\nvs = np.array([np.abs(conv2d(p, v)).sum() for p in imgs])\nhs = np.array([np.abs(conv2d(p, v.T)).sum() for p in imgs])\nbest, best_d = None, None\nfor d in sorted(set(y)):\n    a, b = vs[y == d].mean(), hs[y == d].mean()\n    print(f\"digit {d} vertical {a:.1f} horizontal {b:.1f}\")\n    if best is None or b / a > best:\n        best, best_d = b / a, d\nprint(\"most horizontal\", best_d)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\ndf = pd.read_csv(\"digits.csv\")\nimgs = df[[f\"p{k}\" for k in range(64)]].to_numpy().reshape(-1, 8, 8)\ny = df[\"digit\"].to_numpy()\nv = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])\n# per picture: the sum of absolute values of the vertical and of the horizontal feature map\nfor d in sorted(set(y)):\n    print(f\"digit {d} vertical {0:.1f} horizontal {0:.1f}\")\nprint(\"most horizontal\", 0)\n"
+   },
+   "mistake": {
+    "text": "Averaging the maps' signed values.",
+    "why": "Signed edge answers cancel out across a stroke; use the absolute values."
+   }
+  },
+  {
+   "id": "dl-9-2-q10",
+   "display": "9.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Two channels and a bias",
+   "prompt": "The first line is r c. Then two pictures of r x c (channel 0, then channel 1), then a filter in two parts of 3 x 3 (for channel 0, then for channel 1), then a bias b.\nAt every place (no padding, stride 1) the answer is the sum over both channels of window x filter part, plus b; then ReLU (np.maximum(0, ...)). Print the map, one row per line.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "4 4\n0 9 9 0\n0 9 9 0\n0 9 9 0\n0 9 9 0\n1 1 1 1\n1 1 1 1\n1 1 1 1\n1 1 1 1\n-1 0 1\n-1 0 1\n-1 0 1\n0 0 0\n0 0 0\n0 0 0\n-5\n",
+     "out": "22 0\n22 0"
+    },
+    {
+     "in": "6 5\n6 8 2 5 7\n2 3 8 4 1\n9 8 9 7 5\n1 5 5 4 0\n4 0 4 0 9\n5 9 7 8 8\n1 4 5 3 3\n7 6 1 5 5\n2 1 6 1 7\n6 2 2 5 0\n1 2 7 5 0\n7 1 2 8 3\n0 1 0\n0 1 1\n1 0 -1\n-1 -1 -1\n0 0 1\n-1 -1 0\n-1\n",
+     "out": "6 0 0\n0 9 9\n7 5 0\n0 2 0"
+    },
+    {
+     "in": "4 5\n7 3 4 8 3\n5 3 9 3 8\n6 7 0 0 5\n7 0 4 7 9\n9 4 9 7 6\n9 9 7 8 3\n7 6 4 3 8\n7 3 5 8 2\n-1 1 1\n0 -1 1\n-1 -1 -1\n0 0 0\n-1 1 -1\n-1 1 0\n-5\n",
+     "out": "0 0 0\n0 0 0"
+    },
+    {
+     "in": "5 6\n0 7 6 4 8 6\n3 6 7 1 1 4\n7 6 5 9 8 8\n1 6 9 3 0 5\n1 3 0 5 6 5\n8 2 4 6 7 0\n7 3 1 5 6 8\n6 3 9 2 9 2\n8 0 0 5 7 5\n5 3 6 8 2 1\n0 1 0\n0 0 0\n1 -1 -1\n1 0 -1\n-1 0 -1\n1 0 1\n-2\n",
+     "out": "12 0 0 0\n0 0 0 0\n2 8 0 0"
+    },
+    {
+     "in": "6 5\n2 3 1 1 0\n2 5 4 2 0\n8 7 2 9 9\n9 3 4 6 0\n4 0 6 8 8\n7 8 8 2 3\n3 7 4 2 6\n9 6 2 6 6\n1 0 2 5 2\n4 8 2 3 1\n9 9 6 6 6\n8 0 5 2 7\n1 0 0\n1 0 0\n-1 1 -1\n0 0 0\n0 0 1\n0 -1 1\n-4\n",
+     "out": "1 0 2\n0 9 4\n2 7 0\n13 0 8"
+    },
+    {
+     "in": "5 6\n8 3 1 5 9 0\n8 4 4 8 4 4\n5 9 2 3 3 6\n1 6 1 4 4 0\n7 7 5 9 5 2\n3 8 7 3 2 7\n2 8 5 3 2 0\n4 5 0 2 5 6\n2 7 2 6 3 5\n4 3 1 4 1 1\n0 1 1\n1 1 1\n0 -1 -1\n-1 0 -1\n0 0 0\n-1 -1 0\n2\n",
+     "out": "0 3 15 1\n3 3 0 6\n0 0 0 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Both channels added, plus the bias -5, then ReLU: 22 0; 22 0."
+    },
+    {
+     "test": 1,
+     "why": "Both channels added, plus the bias -1, then ReLU: 6 0 0; 0 9 9; 7 5 0; 0 2 0."
+    },
+    {
+     "test": 2,
+     "why": "Both channels added, plus the bias -5, then ReLU: 0 0 0; 0 0 0."
+    }
+   ],
+   "hints": {
+    "idea": "A colour photo has channels; one filter has a k x k part for each channel and all parts add into one map.",
+    "approach": "Stack the channels to shape (2, r, c) and the filter to (2, 3, 3); then img[:, i:i + 3, j:j + 3] * f covers both at once.",
+    "outline": "img = np.array([ch0, ch1]); f = np.array([f0, f1]); out[i, j] = (img[:, i:i+3, j:j+3] * f).sum() + b; ReLU; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read r, c, both channels, both filter parts and b.",
+     "Stack them into 3-D arrays.",
+     "For each place add all 18 products and b.",
+     "Apply np.maximum(0, ...).",
+     "Print the map."
+    ],
+    "why": "This is exactly one filter of nn.Conv2d(2, 1, 3) followed by ReLU. A colour photo has 3 channels and works the same way. Time O(r c 18)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\nr, c = map(int, input().split())\nimg = np.array([read_grid(r), read_grid(r)])\nf = np.array([read_grid(3), read_grid(3)])\nb = int(input())\nout = np.zeros((r - 2, c - 2), dtype=int)\nfor i in range(r - 2):\n    for j in range(c - 2):\n        out[i, j] = (img[:, i:i + 3, j:j + 3] * f).sum() + b\nout = np.maximum(0, out)\nfor row in out:\n    print(\" \".join(str(int(v)) for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ndef read_grid(rows):\n    return np.array([[int(v) for v in input().split()] for _ in range(rows)])\n\nr, c = map(int, input().split())\nimg = np.array([read_grid(r), read_grid(r)])\nf = np.array([read_grid(3), read_grid(3)])\nb = int(input())\nout = np.zeros((r - 2, c - 2), dtype=int)\nfor i in range(r - 2):\n    for j in range(c - 2):\n        # both channels' windows times the filter, all added, plus the bias\n        out[i, j] = (img[0, i:i + 3, j:j + 3] * f[0]).sum()\nfor row in out:\n    print(\" \".join(str(int(v)) for v in row))\n"
+   },
+   "mistake": {
+    "text": "Making one map per channel and printing two maps.",
+    "why": "One filter gives one map: the channels' answers are added together."
+   }
+  },
+  {
+   "id": "dl-9-2-q11",
+   "display": "Assignment 9.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Edge maps as features",
+   "prompt": "digits.csv has p0 to p63 and digit. The input line is n_train epochs lr.\nTwo ways to describe a picture: pixels (64 numbers / 16) and edge maps: with v = [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]] (vertical edges) and its transpose v.T (horizontal edges), the four filters v, -v, v.T, -v.T; for each, the valid feature map (6 x 6), ReLU, flattened; all four joined in that order (144 numbers), divided by 48. Train a softmax layer (W features x 10 and b, zeros; full-batch gradient descent: dZ = (softmax(XW + b) - Y) / n, W -= lr X.T dZ, b -= lr dZ summed over rows). For each way, train on the first n_train rows and test on the rest. Print pixels features 64 test <a> percent and edge maps features 144 test <b> percent (1 decimal).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n4,3,14,16,13,12,0,0,0,7,7,0,0,16,8,0,0,0,3,0,0,16,16,0,0,0,0,4,16,16,0,0,0,0,0,15,16,0,0,0,0,0,16,5,0,0,0,0,4,16,6,0,0,0,0,2,3,14,15,11,8,14,16,0,2\n0,0,0,10,12,12,13,1,0,0,16,5,0,0,16,7,0,4,9,13,0,0,10,16,2,0,0,11,16,10,16,16,0,0,0,0,1,0,11,6,0,7,0,0,0,0,5,16,0,0,0,0,0,16,6,0,0,0,4,16,15,16,3,0,9\n0,0,16,16,14,5,0,0,9,11,16,0,0,12,9,0,0,16,16,0,0,6,7,0,0,0,13,13,8,16,0,1,0,16,8,0,0,8,16,0,0,8,9,4,1,16,14,2,0,14,16,0,0,16,12,0,0,0,10,16,16,16,0,0,8\n0,13,8,16,9,8,7,0,7,2,0,0,0,8,14,0,4,0,0,2,16,16,1,0,0,0,4,0,8,10,0,1,0,0,3,6,16,0,0,1,0,0,0,15,10,0,4,0,0,0,16,16,0,0,0,0,0,3,16,5,0,0,0,0,7\n0,0,12,2,0,2,9,5,0,0,0,3,0,0,3,11,0,4,1,0,16,16,11,3,3,0,0,0,0,0,16,7,0,0,0,0,0,0,9,16,0,0,12,13,4,0,10,14,4,4,5,4,3,16,3,4,0,0,0,0,0,0,0,0,3\n4,2,3,0,2,0,0,0,0,4,0,16,14,6,16,7,0,0,5,16,0,3,13,11,0,0,9,0,0,0,0,11,0,0,7,0,11,0,0,11,0,0,9,0,0,0,0,13,4,0,7,0,6,0,0,11,0,0,9,16,0,0,11,16,0\n2,0,6,16,13,16,6,0,0,16,8,0,0,14,16,0,0,0,0,0,0,12,16,0,3,0,0,16,16,11,0,0,0,0,0,0,0,7,14,0,3,0,0,0,0,16,12,0,1,6,11,4,0,16,8,0,0,3,15,14,16,3,0,0,3\n0,0,5,16,8,16,2,0,0,16,11,0,0,14,14,0,0,5,16,0,0,6,14,0,0,0,16,7,5,16,16,0,0,0,0,0,4,8,15,0,0,0,2,10,4,4,15,0,1,0,0,0,16,11,0,4,1,0,12,10,10,0,0,0,9\n0,16,16,16,12,16,6,0,11,0,0,0,0,7,16,0,0,9,0,0,12,16,4,2,1,0,0,0,16,5,0,3,0,0,4,12,6,0,0,0,0,0,0,16,10,0,0,0,1,0,8,11,0,0,0,3,0,0,16,5,0,0,0,0,7\n0,7,9,11,8,4,0,0,0,4,10,0,0,14,12,0,0,8,0,0,0,0,16,4,0,16,0,0,0,0,13,0,0,11,0,0,0,0,8,0,0,14,0,0,0,0,16,0,2,16,16,0,0,10,16,2,0,0,16,4,4,9,0,2,0\n16,15,16,4,13,16,0,0,0,0,0,0,9,5,0,0,0,0,0,8,16,0,0,0,0,0,0,16,16,3,0,4,0,3,16,15,0,0,3,0,0,0,16,16,0,3,0,0,1,7,3,0,0,0,0,0,4,16,16,0,0,0,1,0,7\n0,11,15,16,11,14,16,0,0,13,14,0,0,0,0,0,0,11,14,9,0,0,0,0,0,8,16,16,5,5,0,1,0,0,0,0,0,16,16,0,0,0,0,0,0,13,10,0,0,16,16,0,0,7,14,0,0,0,12,16,16,15,0,0,5\n0,16,12,12,8,5,14,0,0,0,4,0,0,9,11,7,0,0,0,0,16,16,0,0,0,0,0,0,10,16,0,0,0,0,0,16,16,0,1,0,0,0,2,9,16,0,4,0,3,0,12,13,3,2,0,1,0,2,16,16,0,0,0,0,7\n2,4,2,16,8,16,0,2,0,10,13,0,0,16,16,0,0,2,8,0,0,16,16,0,8,0,16,16,14,16,16,0,0,0,0,0,0,5,12,0,0,0,0,8,0,14,10,0,5,0,0,4,6,10,0,0,0,3,16,13,16,0,0,0,9\n0,0,5,6,0,0,8,11,0,0,9,0,0,3,0,13,0,0,10,0,4,0,4,14,0,0,13,0,3,0,0,15,2,0,7,0,0,0,3,11,0,0,13,11,0,0,2,15,2,0,0,16,10,14,9,0,0,0,0,0,0,0,0,0,0\n0,10,16,3,12,7,16,0,0,0,6,0,3,16,15,1,0,0,0,0,9,9,0,0,4,0,0,0,11,12,0,2,0,0,0,16,16,0,0,0,1,4,0,13,16,0,10,1,0,0,11,16,0,0,0,5,0,1,16,15,0,2,0,0,7\n0,13,4,16,8,6,16,0,0,9,9,0,0,0,0,0,0,8,8,0,0,0,9,0,0,12,16,12,4,4,0,0,8,0,0,0,0,16,14,3,0,0,0,0,0,14,16,0,1,16,12,0,0,16,16,0,0,0,3,16,11,16,0,0,5\n0,0,0,0,9,9,0,4,0,1,0,16,12,2,0,0,0,0,16,0,16,14,0,0,0,10,9,0,14,11,0,0,0,11,12,6,4,15,14,2,0,10,2,0,16,7,0,0,0,0,0,4,12,3,0,0,0,0,2,0,16,5,2,0,4\n0,0,16,12,7,13,0,0,0,2,16,0,0,6,7,0,0,8,0,0,4,0,14,0,0,11,0,9,0,1,15,4,0,14,4,0,1,2,15,0,0,3,0,10,0,0,16,0,0,13,7,0,0,11,16,0,2,0,10,15,12,4,0,0,0\n0,0,4,8,16,0,0,0,3,0,13,16,7,2,0,4,2,16,0,16,16,0,1,0,0,0,0,10,9,1,0,0,0,0,0,16,10,0,0,0,0,0,1,16,16,0,0,0,0,0,3,16,16,10,0,0,0,11,16,7,10,11,7,1,1\n3,16,11,0,0,0,0,0,16,13,0,0,0,0,0,4,14,9,16,2,16,0,0,0,0,0,0,0,12,11,0,0,3,0,0,0,16,7,1,0,5,16,0,0,15,4,0,0,0,16,14,5,7,0,0,3,0,0,0,0,0,4,0,4,5\n0,0,6,10,5,16,0,3,0,8,7,3,0,10,7,0,0,0,4,0,0,16,5,0,0,6,0,9,16,8,0,0,0,0,3,0,0,11,16,0,2,0,0,0,0,5,16,0,0,7,16,0,5,7,4,7,2,0,12,9,7,10,0,5,3\n0,0,0,0,13,12,1,3,0,3,0,16,14,14,0,0,0,0,16,4,16,15,0,0,0,14,0,0,16,14,0,0,0,16,16,10,10,15,12,0,0,10,0,0,16,10,0,0,0,0,0,0,16,8,0,2,4,0,0,0,16,10,0,0,4\n4,0,9,15,9,16,0,0,0,9,8,0,0,16,16,0,0,16,15,0,0,6,16,0,0,2,16,10,6,16,9,0,2,0,0,4,0,16,16,12,10,0,0,0,1,10,16,4,0,0,0,0,16,7,0,9,0,2,16,10,13,0,0,0,9\n2,0,0,10,16,4,0,0,0,2,12,8,9,2,0,0,6,16,0,16,12,0,0,0,0,0,0,3,11,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,16,0,0,0,0,0,8,15,9,5,0,10,0,12,16,15,16,16,16,0,1\n0,0,0,0,1,12,13,0,0,0,0,0,5,14,15,0,0,0,0,11,0,14,16,0,0,0,7,0,0,14,13,0,0,0,9,12,10,16,16,16,0,4,0,0,2,16,8,0,0,0,0,0,0,16,9,0,0,0,0,0,6,7,12,0,4\n4,0,10,15,11,6,0,3,5,10,5,0,7,3,16,0,0,11,4,0,0,14,10,0,0,0,8,7,16,16,0,0,0,7,14,3,0,11,16,3,0,13,15,0,2,16,14,0,0,16,12,0,0,16,11,0,0,1,16,7,16,16,0,0,8\n0,0,0,0,1,0,0,0,0,2,4,16,11,0,0,0,0,1,16,16,3,0,0,0,0,14,0,16,16,0,0,3,13,12,0,16,16,0,0,0,10,11,8,6,5,15,0,2,9,0,0,10,6,0,0,0,0,4,0,16,16,0,0,0,4\n0,1,16,12,13,12,0,0,4,8,16,3,1,0,0,0,0,5,12,4,0,1,0,0,0,16,5,9,15,16,1,3,0,12,15,0,0,12,14,0,0,12,7,0,0,13,16,12,0,6,13,0,0,8,7,0,0,0,16,14,13,15,0,0,6\n2,0,16,6,8,12,0,4,11,10,8,0,3,2,0,0,0,4,16,5,0,0,2,0,0,16,16,11,16,3,0,0,0,15,16,2,0,6,15,0,0,9,9,0,2,14,11,6,3,16,16,0,0,12,15,1,0,4,13,16,12,10,0,0,6\n0,1,16,15,16,15,0,0,0,16,5,4,0,12,11,0,0,16,16,0,0,10,6,0,0,0,16,16,16,10,10,0,0,0,0,0,0,4,12,1,0,0,10,0,0,7,15,0,0,0,0,3,16,16,0,12,0,0,14,9,5,1,0,0,9\n0,0,16,16,8,16,0,0,2,16,16,0,0,16,16,0,0,8,16,0,0,14,8,0,1,0,5,9,16,14,12,0,4,0,0,0,0,7,11,0,0,0,2,0,6,8,15,0,6,0,0,0,7,16,0,0,0,0,16,13,16,0,0,0,9\n0,3,0,16,16,0,0,0,0,0,15,16,15,0,7,0,0,11,0,16,16,0,0,0,3,0,0,15,16,0,0,0,0,0,0,10,10,3,0,0,1,0,0,14,16,0,0,0,1,0,0,14,15,0,2,0,0,12,15,14,15,4,16,4,1\n0,0,16,9,0,0,15,16,0,0,0,0,0,0,10,3,0,0,0,0,4,16,6,0,0,0,1,0,4,0,3,16,0,0,4,0,0,0,16,16,0,0,15,10,0,1,14,5,1,0,0,16,9,16,16,0,0,0,0,0,0,0,0,0,3\n0,11,12,13,16,16,3,0,0,14,7,0,3,16,16,0,0,1,0,0,0,10,5,2,4,0,0,0,15,15,0,0,2,1,0,16,16,0,0,4,4,0,10,9,3,0,0,0,8,16,14,0,0,0,0,0,0,4,14,16,14,16,15,0,2\n3,0,16,12,5,16,0,0,0,12,9,0,0,12,16,0,2,16,0,0,0,0,16,0,0,11,0,3,0,1,11,10,0,14,0,0,4,0,6,0,0,5,0,3,0,0,8,0,0,10,13,0,4,11,16,0,0,1,8,13,6,16,0,0,0\n0,2,16,16,7,16,0,1,0,12,13,0,0,5,16,0,0,16,16,0,3,12,13,0,0,0,7,16,16,16,0,0,0,16,8,3,0,15,16,0,0,10,13,0,0,16,16,0,1,7,5,0,0,3,10,0,0,0,6,11,7,10,4,0,8\n0,1,16,10,7,14,4,4,0,2,9,0,0,15,10,0,3,16,0,0,0,0,3,4,0,9,0,0,0,0,16,0,0,12,0,0,0,0,16,3,0,9,0,0,0,0,14,0,1,15,16,0,0,5,16,0,1,0,16,13,15,16,0,0,0\n4,0,0,14,8,0,0,0,0,0,11,9,16,0,1,0,0,11,0,16,16,0,0,0,0,0,4,12,16,0,0,0,0,0,0,16,11,0,0,0,0,1,4,7,16,0,0,0,0,1,0,11,3,0,0,3,1,8,3,10,5,16,14,0,1\n0,13,16,16,15,16,4,0,0,12,7,0,0,3,2,0,0,12,9,2,0,0,0,0,0,5,13,15,4,16,0,0,0,0,0,0,0,16,7,0,0,6,0,0,0,10,16,0,0,16,16,4,3,10,14,0,0,0,12,16,11,10,0,10,5\n0,0,0,0,16,11,0,3,0,0,0,16,16,16,0,0,0,0,15,0,16,16,0,0,0,16,0,0,16,16,4,0,0,15,14,12,12,16,16,0,0,3,0,0,15,13,0,0,0,4,0,0,16,8,0,0,0,3,8,10,16,16,10,0,4\n0,4,16,16,11,6,16,0,0,11,15,0,3,0,0,3,0,7,14,0,0,0,0,0,0,16,16,9,16,16,0,0,2,0,0,0,0,11,13,0,0,8,0,2,2,16,16,0,0,9,13,0,12,6,4,0,0,0,15,15,16,11,0,4,5\n0,2,8,16,0,0,1,3,0,1,13,16,2,0,0,0,0,0,16,8,12,7,12,0,0,0,8,8,4,0,6,16,0,0,16,16,0,0,9,16,4,0,16,5,3,4,12,9,0,0,0,10,16,8,16,0,0,0,0,0,0,0,0,0,6\n16,16,0,0,0,0,0,0,13,16,0,0,0,0,4,0,12,16,16,16,11,0,0,0,3,10,4,0,13,7,0,2,16,9,0,0,16,16,4,0,13,13,0,0,12,16,0,0,0,6,8,10,16,0,0,0,0,0,0,2,4,0,0,1,6\n0,0,0,0,4,7,0,0,3,3,0,10,16,0,0,0,0,0,0,12,14,0,0,0,0,0,8,10,0,1,0,0,1,0,11,10,0,0,0,0,0,13,16,0,0,0,0,0,0,15,12,0,0,0,4,0,0,0,0,0,0,2,0,0,7\n0,0,15,16,16,11,0,0,0,16,16,0,0,4,8,0,0,0,0,0,0,7,16,0,0,0,0,16,13,11,0,0,0,0,0,0,0,6,16,0,0,0,0,1,0,16,13,0,0,16,16,0,9,15,16,0,2,0,11,16,13,11,0,0,3\n0,0,7,11,14,16,0,0,0,8,5,0,0,15,16,0,3,0,0,0,0,16,10,0,0,0,0,14,8,16,0,0,0,0,0,0,0,16,4,0,0,2,0,0,2,16,10,0,0,16,10,0,0,9,16,4,0,5,12,8,16,9,0,3,3\n0,0,0,0,1,0,2,0,0,16,8,9,15,0,3,0,16,16,0,0,0,0,0,0,8,8,0,0,0,0,0,1,9,12,14,10,12,0,0,0,6,12,0,0,16,5,0,0,16,14,0,0,11,9,1,0,15,15,0,0,16,12,0,0,6\n0,0,0,1,0,0,0,4,0,0,7,14,10,10,16,0,0,0,9,16,0,0,16,9,0,0,2,0,4,0,9,12,0,0,0,0,0,8,12,0,4,0,0,0,16,11,0,0,0,0,0,13,16,0,0,0,0,6,10,13,0,0,0,0,2\n4,4,0,4,14,7,0,0,0,1,0,5,9,16,0,0,0,0,16,0,15,8,0,0,0,12,0,0,15,16,0,0,2,11,16,6,11,11,15,0,0,0,1,3,8,14,0,0,0,2,4,0,14,8,0,1,0,0,0,6,9,16,1,2,4\n0,0,14,11,16,14,0,0,1,15,13,0,2,0,0,0,0,16,5,0,0,0,0,0,0,16,3,16,7,16,0,0,0,16,13,0,0,9,11,0,0,16,11,0,0,9,15,2,0,16,6,0,0,16,9,0,0,4,5,11,6,9,4,0,6\n0,0,9,16,13,14,0,0,3,16,16,0,0,16,11,0,0,0,0,0,0,11,12,0,0,0,1,0,8,16,0,0,0,0,0,11,4,0,0,0,0,0,16,9,0,2,0,0,0,16,11,0,0,0,0,0,4,15,10,16,16,16,16,0,2\n0,0,1,0,0,0,0,0,0,0,0,11,16,16,15,0,4,0,10,13,0,0,6,16,0,0,16,9,4,0,8,16,0,0,3,16,12,12,16,0,0,0,16,12,0,0,8,16,0,0,12,13,2,0,14,15,1,0,12,16,0,0,11,16,8\n0,5,11,16,9,3,12,0,0,16,14,0,0,0,0,0,0,16,16,3,0,0,5,2,4,16,12,15,11,16,0,2,9,0,0,0,1,13,16,0,0,0,0,0,0,16,16,0,0,16,8,2,0,16,16,0,0,0,9,15,9,16,0,0,5\n0,0,2,16,16,13,9,0,0,0,14,16,0,0,4,16,0,3,16,16,0,0,16,16,0,2,0,15,14,16,16,0,0,0,11,16,0,0,11,10,0,0,15,16,0,0,13,6,0,0,5,8,0,3,15,16,2,0,0,16,16,14,9,0,8\n0,0,0,5,12,0,0,0,0,0,4,16,16,0,6,0,3,14,0,8,14,0,0,0,0,4,0,7,12,0,0,10,0,0,0,5,16,3,0,0,3,0,0,12,16,0,0,0,0,0,0,7,3,0,0,0,0,16,11,16,16,7,14,0,1\n0,0,3,16,9,8,0,0,3,16,16,0,0,8,9,0,0,0,2,0,3,8,6,0,0,0,0,0,12,11,0,0,0,1,0,16,6,0,2,0,3,1,16,8,0,0,0,0,0,16,10,0,0,0,0,0,3,14,16,10,8,16,6,4,2\n0,0,0,11,8,0,0,0,0,8,16,16,13,0,0,0,11,15,0,11,16,0,0,0,0,0,0,14,16,0,0,0,0,2,0,9,10,0,0,0,0,1,0,12,16,0,0,0,0,0,4,16,11,1,0,3,0,16,8,16,16,16,16,3,1\n0,1,16,16,0,6,16,16,0,0,7,5,0,0,11,10,0,0,0,16,16,16,16,0,2,0,16,15,0,0,16,7,0,0,15,16,0,3,7,14,0,0,12,14,4,0,16,7,0,0,0,8,16,14,16,0,3,0,0,0,0,0,0,0,8\n0,0,12,16,16,9,0,0,0,16,16,0,1,15,3,0,0,0,0,0,0,15,16,0,0,0,0,2,16,8,0,0,0,4,0,11,11,0,0,0,0,0,7,16,0,0,0,0,2,7,8,0,0,0,0,0,0,16,16,16,16,12,16,0,2\n"
+   },
+   "tests": [
+    {
+     "in": "30 150 1\n",
+     "out": "pixels features 64 test 73.3 percent\nedge maps features 144 test 70.0 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n4,3,14,16,13,12,0,0,0,7,7,0,0,16,8,0,0,0,3,0,0,16,16,0,0,0,0,4,16,16,0,0,0,0,0,15,16,0,0,0,0,0,16,5,0,0,0,0,4,16,6,0,0,0,0,2,3,14,15,11,8,14,16,0,2\n0,0,0,10,12,12,13,1,0,0,16,5,0,0,16,7,0,4,9,13,0,0,10,16,2,0,0,11,16,10,16,16,0,0,0,0,1,0,11,6,0,7,0,0,0,0,5,16,0,0,0,0,0,16,6,0,0,0,4,16,15,16,3,0,9\n0,0,16,16,14,5,0,0,9,11,16,0,0,12,9,0,0,16,16,0,0,6,7,0,0,0,13,13,8,16,0,1,0,16,8,0,0,8,16,0,0,8,9,4,1,16,14,2,0,14,16,0,0,16,12,0,0,0,10,16,16,16,0,0,8\n0,13,8,16,9,8,7,0,7,2,0,0,0,8,14,0,4,0,0,2,16,16,1,0,0,0,4,0,8,10,0,1,0,0,3,6,16,0,0,1,0,0,0,15,10,0,4,0,0,0,16,16,0,0,0,0,0,3,16,5,0,0,0,0,7\n0,0,12,2,0,2,9,5,0,0,0,3,0,0,3,11,0,4,1,0,16,16,11,3,3,0,0,0,0,0,16,7,0,0,0,0,0,0,9,16,0,0,12,13,4,0,10,14,4,4,5,4,3,16,3,4,0,0,0,0,0,0,0,0,3\n4,2,3,0,2,0,0,0,0,4,0,16,14,6,16,7,0,0,5,16,0,3,13,11,0,0,9,0,0,0,0,11,0,0,7,0,11,0,0,11,0,0,9,0,0,0,0,13,4,0,7,0,6,0,0,11,0,0,9,16,0,0,11,16,0\n2,0,6,16,13,16,6,0,0,16,8,0,0,14,16,0,0,0,0,0,0,12,16,0,3,0,0,16,16,11,0,0,0,0,0,0,0,7,14,0,3,0,0,0,0,16,12,0,1,6,11,4,0,16,8,0,0,3,15,14,16,3,0,0,3\n0,0,5,16,8,16,2,0,0,16,11,0,0,14,14,0,0,5,16,0,0,6,14,0,0,0,16,7,5,16,16,0,0,0,0,0,4,8,15,0,0,0,2,10,4,4,15,0,1,0,0,0,16,11,0,4,1,0,12,10,10,0,0,0,9\n0,16,16,16,12,16,6,0,11,0,0,0,0,7,16,0,0,9,0,0,12,16,4,2,1,0,0,0,16,5,0,3,0,0,4,12,6,0,0,0,0,0,0,16,10,0,0,0,1,0,8,11,0,0,0,3,0,0,16,5,0,0,0,0,7\n0,7,9,11,8,4,0,0,0,4,10,0,0,14,12,0,0,8,0,0,0,0,16,4,0,16,0,0,0,0,13,0,0,11,0,0,0,0,8,0,0,14,0,0,0,0,16,0,2,16,16,0,0,10,16,2,0,0,16,4,4,9,0,2,0\n16,15,16,4,13,16,0,0,0,0,0,0,9,5,0,0,0,0,0,8,16,0,0,0,0,0,0,16,16,3,0,4,0,3,16,15,0,0,3,0,0,0,16,16,0,3,0,0,1,7,3,0,0,0,0,0,4,16,16,0,0,0,1,0,7\n0,11,15,16,11,14,16,0,0,13,14,0,0,0,0,0,0,11,14,9,0,0,0,0,0,8,16,16,5,5,0,1,0,0,0,0,0,16,16,0,0,0,0,0,0,13,10,0,0,16,16,0,0,7,14,0,0,0,12,16,16,15,0,0,5\n0,16,12,12,8,5,14,0,0,0,4,0,0,9,11,7,0,0,0,0,16,16,0,0,0,0,0,0,10,16,0,0,0,0,0,16,16,0,1,0,0,0,2,9,16,0,4,0,3,0,12,13,3,2,0,1,0,2,16,16,0,0,0,0,7\n2,4,2,16,8,16,0,2,0,10,13,0,0,16,16,0,0,2,8,0,0,16,16,0,8,0,16,16,14,16,16,0,0,0,0,0,0,5,12,0,0,0,0,8,0,14,10,0,5,0,0,4,6,10,0,0,0,3,16,13,16,0,0,0,9\n0,0,5,6,0,0,8,11,0,0,9,0,0,3,0,13,0,0,10,0,4,0,4,14,0,0,13,0,3,0,0,15,2,0,7,0,0,0,3,11,0,0,13,11,0,0,2,15,2,0,0,16,10,14,9,0,0,0,0,0,0,0,0,0,0\n0,10,16,3,12,7,16,0,0,0,6,0,3,16,15,1,0,0,0,0,9,9,0,0,4,0,0,0,11,12,0,2,0,0,0,16,16,0,0,0,1,4,0,13,16,0,10,1,0,0,11,16,0,0,0,5,0,1,16,15,0,2,0,0,7\n0,13,4,16,8,6,16,0,0,9,9,0,0,0,0,0,0,8,8,0,0,0,9,0,0,12,16,12,4,4,0,0,8,0,0,0,0,16,14,3,0,0,0,0,0,14,16,0,1,16,12,0,0,16,16,0,0,0,3,16,11,16,0,0,5\n0,0,0,0,9,9,0,4,0,1,0,16,12,2,0,0,0,0,16,0,16,14,0,0,0,10,9,0,14,11,0,0,0,11,12,6,4,15,14,2,0,10,2,0,16,7,0,0,0,0,0,4,12,3,0,0,0,0,2,0,16,5,2,0,4\n0,0,16,12,7,13,0,0,0,2,16,0,0,6,7,0,0,8,0,0,4,0,14,0,0,11,0,9,0,1,15,4,0,14,4,0,1,2,15,0,0,3,0,10,0,0,16,0,0,13,7,0,0,11,16,0,2,0,10,15,12,4,0,0,0\n0,0,4,8,16,0,0,0,3,0,13,16,7,2,0,4,2,16,0,16,16,0,1,0,0,0,0,10,9,1,0,0,0,0,0,16,10,0,0,0,0,0,1,16,16,0,0,0,0,0,3,16,16,10,0,0,0,11,16,7,10,11,7,1,1\n3,16,11,0,0,0,0,0,16,13,0,0,0,0,0,4,14,9,16,2,16,0,0,0,0,0,0,0,12,11,0,0,3,0,0,0,16,7,1,0,5,16,0,0,15,4,0,0,0,16,14,5,7,0,0,3,0,0,0,0,0,4,0,4,5\n0,0,6,10,5,16,0,3,0,8,7,3,0,10,7,0,0,0,4,0,0,16,5,0,0,6,0,9,16,8,0,0,0,0,3,0,0,11,16,0,2,0,0,0,0,5,16,0,0,7,16,0,5,7,4,7,2,0,12,9,7,10,0,5,3\n0,0,0,0,13,12,1,3,0,3,0,16,14,14,0,0,0,0,16,4,16,15,0,0,0,14,0,0,16,14,0,0,0,16,16,10,10,15,12,0,0,10,0,0,16,10,0,0,0,0,0,0,16,8,0,2,4,0,0,0,16,10,0,0,4\n4,0,9,15,9,16,0,0,0,9,8,0,0,16,16,0,0,16,15,0,0,6,16,0,0,2,16,10,6,16,9,0,2,0,0,4,0,16,16,12,10,0,0,0,1,10,16,4,0,0,0,0,16,7,0,9,0,2,16,10,13,0,0,0,9\n2,0,0,10,16,4,0,0,0,2,12,8,9,2,0,0,6,16,0,16,12,0,0,0,0,0,0,3,11,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,16,0,0,0,0,0,8,15,9,5,0,10,0,12,16,15,16,16,16,0,1\n0,0,0,0,1,12,13,0,0,0,0,0,5,14,15,0,0,0,0,11,0,14,16,0,0,0,7,0,0,14,13,0,0,0,9,12,10,16,16,16,0,4,0,0,2,16,8,0,0,0,0,0,0,16,9,0,0,0,0,0,6,7,12,0,4\n4,0,10,15,11,6,0,3,5,10,5,0,7,3,16,0,0,11,4,0,0,14,10,0,0,0,8,7,16,16,0,0,0,7,14,3,0,11,16,3,0,13,15,0,2,16,14,0,0,16,12,0,0,16,11,0,0,1,16,7,16,16,0,0,8\n0,0,0,0,1,0,0,0,0,2,4,16,11,0,0,0,0,1,16,16,3,0,0,0,0,14,0,16,16,0,0,3,13,12,0,16,16,0,0,0,10,11,8,6,5,15,0,2,9,0,0,10,6,0,0,0,0,4,0,16,16,0,0,0,4\n0,1,16,12,13,12,0,0,4,8,16,3,1,0,0,0,0,5,12,4,0,1,0,0,0,16,5,9,15,16,1,3,0,12,15,0,0,12,14,0,0,12,7,0,0,13,16,12,0,6,13,0,0,8,7,0,0,0,16,14,13,15,0,0,6\n2,0,16,6,8,12,0,4,11,10,8,0,3,2,0,0,0,4,16,5,0,0,2,0,0,16,16,11,16,3,0,0,0,15,16,2,0,6,15,0,0,9,9,0,2,14,11,6,3,16,16,0,0,12,15,1,0,4,13,16,12,10,0,0,6\n0,1,16,15,16,15,0,0,0,16,5,4,0,12,11,0,0,16,16,0,0,10,6,0,0,0,16,16,16,10,10,0,0,0,0,0,0,4,12,1,0,0,10,0,0,7,15,0,0,0,0,3,16,16,0,12,0,0,14,9,5,1,0,0,9\n0,0,16,16,8,16,0,0,2,16,16,0,0,16,16,0,0,8,16,0,0,14,8,0,1,0,5,9,16,14,12,0,4,0,0,0,0,7,11,0,0,0,2,0,6,8,15,0,6,0,0,0,7,16,0,0,0,0,16,13,16,0,0,0,9\n0,3,0,16,16,0,0,0,0,0,15,16,15,0,7,0,0,11,0,16,16,0,0,0,3,0,0,15,16,0,0,0,0,0,0,10,10,3,0,0,1,0,0,14,16,0,0,0,1,0,0,14,15,0,2,0,0,12,15,14,15,4,16,4,1\n0,0,16,9,0,0,15,16,0,0,0,0,0,0,10,3,0,0,0,0,4,16,6,0,0,0,1,0,4,0,3,16,0,0,4,0,0,0,16,16,0,0,15,10,0,1,14,5,1,0,0,16,9,16,16,0,0,0,0,0,0,0,0,0,3\n0,11,12,13,16,16,3,0,0,14,7,0,3,16,16,0,0,1,0,0,0,10,5,2,4,0,0,0,15,15,0,0,2,1,0,16,16,0,0,4,4,0,10,9,3,0,0,0,8,16,14,0,0,0,0,0,0,4,14,16,14,16,15,0,2\n3,0,16,12,5,16,0,0,0,12,9,0,0,12,16,0,2,16,0,0,0,0,16,0,0,11,0,3,0,1,11,10,0,14,0,0,4,0,6,0,0,5,0,3,0,0,8,0,0,10,13,0,4,11,16,0,0,1,8,13,6,16,0,0,0\n0,2,16,16,7,16,0,1,0,12,13,0,0,5,16,0,0,16,16,0,3,12,13,0,0,0,7,16,16,16,0,0,0,16,8,3,0,15,16,0,0,10,13,0,0,16,16,0,1,7,5,0,0,3,10,0,0,0,6,11,7,10,4,0,8\n0,1,16,10,7,14,4,4,0,2,9,0,0,15,10,0,3,16,0,0,0,0,3,4,0,9,0,0,0,0,16,0,0,12,0,0,0,0,16,3,0,9,0,0,0,0,14,0,1,15,16,0,0,5,16,0,1,0,16,13,15,16,0,0,0\n4,0,0,14,8,0,0,0,0,0,11,9,16,0,1,0,0,11,0,16,16,0,0,0,0,0,4,12,16,0,0,0,0,0,0,16,11,0,0,0,0,1,4,7,16,0,0,0,0,1,0,11,3,0,0,3,1,8,3,10,5,16,14,0,1\n0,13,16,16,15,16,4,0,0,12,7,0,0,3,2,0,0,12,9,2,0,0,0,0,0,5,13,15,4,16,0,0,0,0,0,0,0,16,7,0,0,6,0,0,0,10,16,0,0,16,16,4,3,10,14,0,0,0,12,16,11,10,0,10,5\n0,0,0,0,16,11,0,3,0,0,0,16,16,16,0,0,0,0,15,0,16,16,0,0,0,16,0,0,16,16,4,0,0,15,14,12,12,16,16,0,0,3,0,0,15,13,0,0,0,4,0,0,16,8,0,0,0,3,8,10,16,16,10,0,4\n0,4,16,16,11,6,16,0,0,11,15,0,3,0,0,3,0,7,14,0,0,0,0,0,0,16,16,9,16,16,0,0,2,0,0,0,0,11,13,0,0,8,0,2,2,16,16,0,0,9,13,0,12,6,4,0,0,0,15,15,16,11,0,4,5\n0,2,8,16,0,0,1,3,0,1,13,16,2,0,0,0,0,0,16,8,12,7,12,0,0,0,8,8,4,0,6,16,0,0,16,16,0,0,9,16,4,0,16,5,3,4,12,9,0,0,0,10,16,8,16,0,0,0,0,0,0,0,0,0,6\n16,16,0,0,0,0,0,0,13,16,0,0,0,0,4,0,12,16,16,16,11,0,0,0,3,10,4,0,13,7,0,2,16,9,0,0,16,16,4,0,13,13,0,0,12,16,0,0,0,6,8,10,16,0,0,0,0,0,0,2,4,0,0,1,6\n0,0,0,0,4,7,0,0,3,3,0,10,16,0,0,0,0,0,0,12,14,0,0,0,0,0,8,10,0,1,0,0,1,0,11,10,0,0,0,0,0,13,16,0,0,0,0,0,0,15,12,0,0,0,4,0,0,0,0,0,0,2,0,0,7\n0,0,15,16,16,11,0,0,0,16,16,0,0,4,8,0,0,0,0,0,0,7,16,0,0,0,0,16,13,11,0,0,0,0,0,0,0,6,16,0,0,0,0,1,0,16,13,0,0,16,16,0,9,15,16,0,2,0,11,16,13,11,0,0,3\n0,0,7,11,14,16,0,0,0,8,5,0,0,15,16,0,3,0,0,0,0,16,10,0,0,0,0,14,8,16,0,0,0,0,0,0,0,16,4,0,0,2,0,0,2,16,10,0,0,16,10,0,0,9,16,4,0,5,12,8,16,9,0,3,3\n0,0,0,0,1,0,2,0,0,16,8,9,15,0,3,0,16,16,0,0,0,0,0,0,8,8,0,0,0,0,0,1,9,12,14,10,12,0,0,0,6,12,0,0,16,5,0,0,16,14,0,0,11,9,1,0,15,15,0,0,16,12,0,0,6\n0,0,0,1,0,0,0,4,0,0,7,14,10,10,16,0,0,0,9,16,0,0,16,9,0,0,2,0,4,0,9,12,0,0,0,0,0,8,12,0,4,0,0,0,16,11,0,0,0,0,0,13,16,0,0,0,0,6,10,13,0,0,0,0,2\n4,4,0,4,14,7,0,0,0,1,0,5,9,16,0,0,0,0,16,0,15,8,0,0,0,12,0,0,15,16,0,0,2,11,16,6,11,11,15,0,0,0,1,3,8,14,0,0,0,2,4,0,14,8,0,1,0,0,0,6,9,16,1,2,4\n0,0,14,11,16,14,0,0,1,15,13,0,2,0,0,0,0,16,5,0,0,0,0,0,0,16,3,16,7,16,0,0,0,16,13,0,0,9,11,0,0,16,11,0,0,9,15,2,0,16,6,0,0,16,9,0,0,4,5,11,6,9,4,0,6\n0,0,9,16,13,14,0,0,3,16,16,0,0,16,11,0,0,0,0,0,0,11,12,0,0,0,1,0,8,16,0,0,0,0,0,11,4,0,0,0,0,0,16,9,0,2,0,0,0,16,11,0,0,0,0,0,4,15,10,16,16,16,16,0,2\n0,0,1,0,0,0,0,0,0,0,0,11,16,16,15,0,4,0,10,13,0,0,6,16,0,0,16,9,4,0,8,16,0,0,3,16,12,12,16,0,0,0,16,12,0,0,8,16,0,0,12,13,2,0,14,15,1,0,12,16,0,0,11,16,8\n0,5,11,16,9,3,12,0,0,16,14,0,0,0,0,0,0,16,16,3,0,0,5,2,4,16,12,15,11,16,0,2,9,0,0,0,1,13,16,0,0,0,0,0,0,16,16,0,0,16,8,2,0,16,16,0,0,0,9,15,9,16,0,0,5\n0,0,2,16,16,13,9,0,0,0,14,16,0,0,4,16,0,3,16,16,0,0,16,16,0,2,0,15,14,16,16,0,0,0,11,16,0,0,11,10,0,0,15,16,0,0,13,6,0,0,5,8,0,3,15,16,2,0,0,16,16,14,9,0,8\n0,0,0,5,12,0,0,0,0,0,4,16,16,0,6,0,3,14,0,8,14,0,0,0,0,4,0,7,12,0,0,10,0,0,0,5,16,3,0,0,3,0,0,12,16,0,0,0,0,0,0,7,3,0,0,0,0,16,11,16,16,7,14,0,1\n0,0,3,16,9,8,0,0,3,16,16,0,0,8,9,0,0,0,2,0,3,8,6,0,0,0,0,0,12,11,0,0,0,1,0,16,6,0,2,0,3,1,16,8,0,0,0,0,0,16,10,0,0,0,0,0,3,14,16,10,8,16,6,4,2\n0,0,0,11,8,0,0,0,0,8,16,16,13,0,0,0,11,15,0,11,16,0,0,0,0,0,0,14,16,0,0,0,0,2,0,9,10,0,0,0,0,1,0,12,16,0,0,0,0,0,4,16,11,1,0,3,0,16,8,16,16,16,16,3,1\n0,1,16,16,0,6,16,16,0,0,7,5,0,0,11,10,0,0,0,16,16,16,16,0,2,0,16,15,0,0,16,7,0,0,15,16,0,3,7,14,0,0,12,14,4,0,16,7,0,0,0,8,16,14,16,0,3,0,0,0,0,0,0,0,8\n0,0,12,16,16,9,0,0,0,16,16,0,1,15,3,0,0,0,0,0,0,15,16,0,0,0,0,2,16,8,0,0,0,4,0,11,11,0,0,0,0,0,7,16,0,0,0,0,2,7,8,0,0,0,0,0,0,16,16,16,16,12,16,0,2\n"
+     }
+    },
+    {
+     "in": "25 120 1\n",
+     "out": "pixels features 64 test 45.7 percent\nedge maps features 144 test 51.4 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,15,13,3,13,15,16,0,0,6,16,1,0,0,0,0,4,3,16,0,0,2,0,3,2,14,14,12,16,16,0,0,2,0,0,0,0,15,7,0,0,0,0,2,4,7,16,0,4,4,7,0,0,15,2,0,0,0,16,13,16,14,0,0,5\n0,0,0,0,0,0,0,0,3,0,14,16,15,12,13,13,0,0,14,16,10,0,0,0,0,4,9,15,0,0,0,0,0,0,16,16,13,4,16,0,0,0,3,0,0,0,11,9,0,0,11,1,0,0,8,15,2,0,4,16,0,1,7,10,5\n0,0,16,8,16,16,0,1,0,5,4,0,0,15,8,0,0,0,0,0,0,4,16,0,2,2,0,10,16,12,0,0,0,0,0,0,0,12,6,0,2,0,0,0,0,16,9,0,0,11,16,0,0,13,7,0,0,3,16,5,16,8,0,0,3\n0,0,16,8,14,16,0,3,2,16,15,0,3,16,6,0,0,14,16,0,0,11,16,0,0,0,8,9,13,16,0,0,0,16,11,0,0,10,16,0,0,15,11,0,0,16,10,0,0,16,16,0,0,16,9,0,0,6,11,11,16,14,0,0,8\n0,0,0,16,6,0,0,0,4,0,16,11,4,0,1,0,6,14,0,13,16,0,0,0,0,0,0,13,7,0,0,0,4,0,0,10,2,0,0,0,0,4,0,6,8,0,0,0,0,0,6,8,6,1,0,11,0,13,16,4,10,16,16,0,1\n2,0,16,5,16,10,2,0,2,13,6,2,0,9,6,0,0,12,10,0,0,15,12,0,0,0,12,9,10,16,4,0,0,16,9,0,0,11,14,0,0,2,13,0,0,7,12,0,0,14,16,0,0,16,9,0,0,7,16,15,16,15,0,0,8\n0,13,16,9,7,12,16,0,0,0,7,3,0,6,16,0,0,3,0,0,5,16,4,0,0,0,0,0,9,16,0,0,0,0,0,16,6,0,0,0,3,1,0,14,12,4,2,0,0,0,14,13,0,0,0,10,0,2,16,16,0,0,0,2,7\n0,12,15,16,14,10,0,0,0,10,16,0,2,6,12,0,0,6,16,0,0,16,16,1,1,0,16,15,16,9,0,1,0,10,15,0,0,16,16,0,0,16,15,0,0,6,13,2,0,8,14,0,0,16,9,0,3,0,16,16,16,13,2,3,8\n16,11,2,0,0,0,0,0,12,13,0,0,0,0,0,1,6,16,3,14,8,4,0,0,3,0,4,3,6,16,0,4,0,0,0,0,8,8,0,0,14,6,0,0,16,16,1,1,0,16,5,14,16,0,0,0,0,0,0,0,0,0,0,0,5\n0,4,0,3,6,10,0,0,3,3,0,9,4,11,0,0,0,4,11,0,16,8,0,0,0,16,0,0,12,15,0,3,0,16,12,16,16,16,16,0,0,0,0,0,11,16,0,0,0,0,0,0,16,16,0,0,0,0,7,5,6,8,11,0,4\n0,0,0,0,14,16,0,0,0,0,8,15,16,10,1,9,0,1,16,0,16,12,0,0,0,0,4,0,16,8,0,2,0,0,0,0,11,15,8,0,1,1,0,0,16,16,0,0,2,0,0,0,12,9,4,0,0,0,8,2,8,14,12,7,1\n0,0,0,4,11,5,0,0,0,0,0,5,12,16,0,0,0,0,16,0,16,16,0,0,3,9,0,0,12,15,0,0,0,16,16,16,16,16,16,3,0,0,0,0,10,16,0,0,0,0,0,0,13,9,0,0,4,0,0,0,10,16,5,0,4\n0,8,16,11,16,14,11,1,3,0,0,0,0,5,11,0,0,0,3,1,9,11,0,0,2,4,0,0,12,15,3,0,0,0,0,4,16,3,1,3,0,0,0,16,11,0,0,0,0,0,16,14,0,0,0,0,0,1,10,16,0,0,0,0,7\n0,0,16,15,16,6,0,0,0,7,5,0,0,7,16,0,0,16,7,0,0,4,16,0,0,0,12,16,16,6,12,0,4,0,0,0,0,4,16,0,9,0,10,1,0,9,4,0,0,0,0,0,6,16,0,8,0,0,16,6,12,0,0,0,9\n0,0,1,16,16,6,0,0,0,7,8,16,7,0,3,1,0,11,2,11,16,0,0,0,0,1,0,12,13,0,3,10,0,0,0,16,9,0,0,0,0,0,0,10,16,3,0,0,0,0,0,8,9,0,0,0,0,16,16,6,16,16,12,0,1\n0,10,3,10,16,14,12,0,0,16,14,0,0,0,0,0,0,11,15,6,0,0,1,0,0,9,7,16,16,11,1,0,0,0,0,0,0,16,16,0,0,0,0,0,0,15,16,0,0,16,8,0,0,6,10,2,3,4,4,10,6,13,0,0,5\n4,0,16,16,16,16,0,0,0,5,11,0,0,16,5,0,0,0,0,0,0,16,14,0,0,0,0,16,16,16,0,0,0,0,3,0,0,16,7,0,0,2,0,0,0,16,16,3,0,11,4,0,0,16,9,0,0,6,15,5,16,7,0,1,3\n0,0,12,8,16,9,0,0,0,7,13,0,0,16,16,0,0,11,6,0,0,16,14,0,1,0,16,16,9,14,12,0,0,0,0,0,3,14,12,0,0,3,0,0,0,9,11,0,0,0,0,0,4,16,2,3,0,0,16,16,7,0,0,0,9\n0,0,0,0,0,0,1,0,11,7,16,16,16,0,2,0,9,16,0,0,16,12,0,0,0,0,0,0,8,5,0,0,0,2,0,14,13,2,0,0,0,0,8,16,4,0,0,0,0,16,16,0,2,0,0,0,16,11,0,0,0,1,0,0,2\n0,0,11,16,15,12,0,0,0,16,16,0,1,12,16,0,0,0,0,0,0,12,7,0,2,0,0,0,16,9,0,0,0,0,0,11,16,0,2,2,0,0,9,5,0,0,2,0,0,10,16,0,0,3,0,0,0,16,12,11,16,16,16,0,2\n0,0,8,16,16,16,3,0,0,16,10,0,0,16,8,0,1,14,12,1,0,10,16,0,0,0,14,16,16,16,0,0,0,14,7,0,0,16,11,0,1,11,16,0,0,10,16,0,1,7,16,4,3,11,16,0,4,0,16,16,16,11,0,0,8\n0,2,16,16,14,16,0,0,0,16,7,3,0,1,0,0,0,10,12,8,0,0,0,0,3,15,14,7,16,12,0,4,0,2,16,0,0,16,7,0,0,15,5,0,0,7,12,0,2,7,16,0,3,11,16,0,2,0,16,16,14,4,0,0,6\n0,0,0,0,0,0,0,3,0,0,0,2,16,8,13,0,0,0,8,7,0,0,16,16,0,0,16,12,0,0,16,7,0,0,0,11,16,11,16,16,0,0,0,2,0,0,6,16,0,0,0,0,9,0,16,10,0,0,0,0,2,9,12,0,9\n0,0,0,7,9,12,15,0,0,6,11,16,0,0,4,8,0,0,0,0,0,0,11,12,0,0,0,0,0,15,16,0,0,3,0,0,13,15,0,0,3,0,0,16,12,0,0,7,0,4,16,16,3,0,0,0,0,0,12,9,16,13,12,13,2\n0,1,0,0,0,0,0,0,0,0,0,9,8,10,16,0,0,0,16,16,0,0,12,16,0,0,13,16,0,0,16,12,0,0,0,16,16,7,12,15,0,0,0,0,0,0,10,16,4,0,0,0,0,4,13,16,0,0,0,0,2,16,16,0,9\n0,0,10,16,8,11,3,0,0,14,16,1,0,10,16,0,0,16,0,4,0,0,5,0,0,16,0,11,0,0,7,9,0,8,0,0,0,0,8,0,0,15,0,9,4,4,9,0,0,15,13,0,0,16,16,0,0,0,8,15,16,16,0,3,0\n0,0,7,15,12,16,0,4,0,11,6,0,2,0,0,0,0,13,16,0,0,0,0,0,0,8,3,16,11,16,0,0,0,10,16,0,0,16,16,0,0,14,16,0,0,12,16,10,0,14,5,0,0,16,16,0,0,0,14,16,4,10,0,0,6\n0,10,11,14,9,3,16,0,0,8,16,2,0,0,0,4,0,16,12,9,0,0,4,0,0,14,16,12,4,2,0,0,0,3,0,0,0,16,16,0,0,0,0,0,0,16,11,0,0,13,14,0,0,16,16,1,0,0,16,16,16,13,0,0,5\n2,16,12,15,16,0,0,0,16,16,0,0,14,16,0,0,16,16,0,0,16,10,0,1,0,14,10,13,13,0,1,0,16,11,0,0,16,12,0,0,4,12,0,0,7,14,4,0,13,10,0,0,5,16,0,0,0,8,12,16,16,0,1,0,8\n0,0,0,15,7,11,16,0,0,3,15,9,2,0,16,11,0,0,0,0,0,0,8,2,1,0,0,0,16,16,16,4,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,16,0,0,3,16,0,0,16,16,0,0,0,16,16,10,11,0,3\n0,0,11,9,10,16,9,0,1,2,16,0,0,16,12,0,0,9,4,0,0,1,7,0,0,5,0,8,0,0,16,7,0,11,0,0,0,0,9,0,0,16,0,7,0,0,16,0,0,16,11,0,0,7,11,0,0,1,4,4,16,8,0,0,0\n0,0,16,3,15,16,0,0,1,16,4,0,2,8,5,0,0,3,16,2,2,11,16,0,0,0,8,16,7,15,0,0,0,15,16,4,0,10,14,0,0,14,16,0,0,7,3,0,0,16,16,0,4,8,16,0,3,6,6,14,16,14,3,0,8\n3,0,0,0,0,0,0,0,0,0,1,2,0,6,16,0,0,0,0,0,5,5,11,0,0,0,0,9,3,10,10,0,0,0,16,0,0,16,14,4,0,0,11,16,16,16,16,10,0,0,4,0,0,10,8,0,3,0,0,0,2,6,15,0,4\n4,0,13,16,13,16,0,0,0,16,16,0,0,11,16,0,0,0,3,0,0,5,16,2,0,3,2,4,3,7,0,0,0,0,1,7,8,0,0,4,0,0,16,6,0,0,2,2,9,16,15,0,0,0,3,4,1,4,16,8,16,12,16,0,2\n0,0,16,12,13,16,0,0,3,6,16,0,0,16,16,1,0,16,0,0,0,0,5,0,0,10,0,0,0,0,16,5,0,15,3,0,0,0,12,0,0,16,0,0,0,2,16,0,0,12,12,0,0,4,16,0,0,0,4,16,16,13,0,0,0\n4,0,0,4,16,0,2,0,0,0,15,16,16,0,0,2,0,14,0,16,15,3,0,2,0,0,0,10,11,0,0,0,0,0,0,16,7,0,0,0,0,0,0,2,12,0,0,0,0,0,3,16,16,0,0,10,0,4,16,12,13,16,9,1,1\n0,0,0,11,14,16,16,0,0,2,15,14,0,0,16,15,0,0,16,0,0,0,0,12,0,0,15,0,0,0,0,11,0,0,8,0,0,0,0,6,0,0,9,0,0,0,0,16,0,2,16,16,0,0,9,10,0,1,0,9,11,3,10,0,0\n1,2,4,0,0,0,0,0,0,0,0,16,16,12,8,2,0,5,16,6,0,0,0,0,0,4,3,10,6,0,0,0,0,0,16,8,16,16,13,0,0,2,15,10,0,0,14,12,0,0,13,16,0,0,10,16,0,0,15,16,0,0,16,2,6\n0,0,0,2,0,0,0,0,3,8,0,0,0,16,16,0,0,0,13,0,15,16,16,0,0,3,0,16,0,16,13,0,0,0,8,11,0,15,16,0,0,0,10,16,9,3,11,15,0,0,8,1,0,10,15,0,0,0,2,0,0,8,5,4,4\n0,3,15,7,14,16,0,0,0,16,16,0,0,6,12,0,0,0,0,0,0,15,5,3,3,8,0,11,16,16,0,0,0,0,1,0,0,14,16,3,0,0,0,0,0,14,16,1,0,16,9,0,3,7,6,7,0,4,8,12,16,13,0,0,3\n0,2,0,0,0,0,0,1,16,16,8,8,10,10,0,0,0,0,0,0,12,11,0,0,2,0,2,15,15,0,0,0,3,0,0,16,16,0,0,0,0,0,12,8,2,0,1,0,0,2,16,12,0,0,0,0,0,13,12,0,0,0,0,0,7\n4,0,16,9,8,16,0,0,3,16,16,0,0,0,1,0,0,11,16,0,0,2,2,0,0,10,11,13,16,16,0,2,0,11,16,0,0,11,16,0,0,16,16,0,0,16,10,0,0,16,16,0,0,3,2,0,0,0,16,14,16,3,0,0,6\n0,0,0,0,8,15,0,0,0,11,0,14,12,10,4,0,0,0,16,0,8,16,0,0,0,16,0,0,13,16,3,0,0,16,16,14,4,10,12,0,0,4,0,4,9,8,2,0,0,0,0,0,12,2,0,0,4,0,0,0,16,10,0,0,4\n0,0,0,16,16,6,0,0,0,9,12,16,7,0,4,0,0,16,2,10,14,0,2,4,0,0,3,16,13,0,0,8,0,0,0,11,3,0,0,0,4,0,0,16,12,0,0,0,0,0,0,7,4,0,0,0,0,13,16,14,4,16,16,2,1\n0,0,0,0,16,14,0,0,0,9,0,14,16,2,0,0,0,0,14,0,16,16,0,2,0,2,3,2,12,16,0,0,2,16,16,5,11,3,15,0,0,0,0,0,6,16,0,0,0,1,0,0,10,16,0,0,0,0,0,0,16,13,0,0,4\n1,4,12,16,0,0,10,9,0,0,16,6,3,0,6,16,0,6,0,5,16,16,16,12,0,0,0,0,0,0,15,15,0,0,0,3,0,0,9,4,0,3,0,1,0,7,5,0,3,0,0,10,16,15,0,0,0,2,0,0,0,0,0,0,9\n16,16,0,0,16,16,0,1,0,0,0,0,16,5,0,0,0,0,4,13,16,0,0,0,0,0,10,13,0,2,0,1,0,12,16,0,0,0,1,0,16,7,0,0,3,0,0,0,14,9,15,16,16,16,2,0,0,0,0,0,0,0,1,0,2\n0,0,4,16,14,16,0,3,0,16,12,0,0,0,0,0,0,16,8,4,0,2,0,0,0,16,16,16,16,4,0,0,0,11,16,0,0,16,14,3,0,16,11,0,0,7,13,3,0,16,16,0,0,7,8,0,0,0,11,16,14,16,0,0,6\n0,2,0,0,0,0,0,2,0,7,14,12,16,0,0,0,14,16,0,0,0,1,0,0,10,16,3,0,0,0,0,0,13,8,16,16,6,0,0,0,6,16,0,0,3,12,0,0,16,12,3,0,16,8,0,0,10,5,0,0,16,7,4,0,6\n0,0,4,6,11,16,0,0,0,6,16,0,0,5,16,0,0,0,1,0,2,16,16,0,0,0,0,15,13,12,2,0,0,0,0,0,0,16,16,0,0,0,0,0,0,14,16,0,0,15,11,0,0,11,16,9,0,0,16,15,10,16,0,0,3\n0,13,8,16,4,9,14,0,0,0,0,4,0,16,7,0,0,8,0,0,16,13,3,4,0,0,0,0,4,16,0,0,0,0,0,13,16,0,0,0,0,0,0,16,7,0,0,0,0,2,16,8,0,0,0,0,0,0,14,13,0,0,0,0,7\n0,0,0,1,0,0,0,0,3,15,7,9,16,5,0,0,5,7,0,0,0,0,0,0,9,10,0,0,0,0,0,0,9,14,7,9,16,0,0,0,4,4,0,0,12,16,0,0,0,0,0,0,14,16,0,0,15,16,0,9,8,15,4,0,5\n4,16,7,12,7,1,0,0,16,12,0,4,9,16,3,0,12,10,0,0,7,16,0,3,0,13,16,16,6,13,0,0,1,3,0,0,4,16,0,2,0,2,0,0,11,14,0,0,0,2,0,15,7,0,5,0,0,12,15,14,0,0,0,0,9\n0,0,3,13,8,7,0,1,0,6,11,0,0,9,13,0,0,16,1,0,0,0,16,4,0,7,3,0,0,0,16,0,2,6,0,0,0,0,7,0,0,8,3,0,0,0,16,0,0,8,14,0,0,16,16,0,0,0,12,16,11,15,0,2,0\n0,0,16,16,16,9,0,0,0,15,5,0,2,16,11,0,0,0,0,0,0,16,16,0,0,0,0,8,16,16,0,0,0,0,0,2,0,16,11,0,0,0,0,0,0,12,11,0,4,14,11,0,0,16,16,0,0,9,3,9,14,7,0,0,3\n0,0,6,11,0,0,14,11,3,0,12,0,3,0,0,3,0,0,11,0,4,0,0,8,0,0,14,0,0,0,0,4,0,0,16,0,0,0,0,15,1,0,10,9,0,0,6,16,0,0,4,6,4,16,9,0,0,0,0,0,4,0,0,3,0\n0,0,11,11,9,8,11,12,0,0,0,0,0,0,13,14,0,0,0,0,0,3,9,0,2,0,0,0,0,16,9,0,2,0,1,0,13,12,0,0,0,0,3,0,13,10,0,6,0,4,0,6,10,0,0,0,0,4,0,10,9,4,0,0,7\n0,16,10,16,16,9,14,2,0,0,6,0,0,4,13,1,2,3,0,0,10,16,0,0,0,2,0,0,8,16,0,0,3,3,0,16,15,0,2,0,0,2,0,4,13,0,1,0,2,0,10,5,0,0,0,5,0,0,16,11,1,0,0,0,7\n0,0,3,8,16,16,0,4,0,16,13,0,4,16,11,0,0,0,0,3,0,15,6,0,0,0,0,0,16,16,0,2,0,0,0,12,13,0,0,0,0,0,10,16,0,0,3,0,0,16,12,0,0,0,3,0,0,16,6,9,16,9,13,0,2\n0,0,3,7,13,0,0,0,0,0,5,16,16,4,3,0,10,16,0,16,16,1,0,3,0,0,0,3,14,0,0,0,0,0,0,8,7,0,0,0,0,0,0,12,13,0,0,0,0,4,9,13,14,11,0,10,3,5,16,4,16,10,16,0,1\n"
+     }
+    },
+    {
+     "in": "40 150 0.5\n",
+     "out": "pixels features 64 test 85.0 percent\nedge maps features 144 test 80.0 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,5,4,16,13,9,16,1,0,7,14,1,0,0,0,0,3,16,11,5,0,1,0,0,0,16,9,3,12,16,0,0,4,0,0,3,0,7,9,0,0,0,0,0,0,16,16,0,0,4,8,3,0,5,4,0,0,0,8,12,16,16,0,0,5\n12,16,0,8,6,16,4,0,9,7,0,0,16,16,0,0,0,16,5,11,16,0,0,0,16,16,0,0,10,13,0,0,16,9,0,0,15,8,0,0,13,16,0,0,10,8,0,0,1,16,14,16,16,0,4,0,0,1,0,0,0,2,0,0,8\n0,0,13,16,15,8,0,0,0,6,16,0,0,16,16,0,0,4,11,0,0,6,8,0,1,0,15,16,10,16,10,0,0,0,3,0,4,9,16,0,0,0,0,8,4,12,16,0,6,1,3,0,11,16,0,0,0,0,16,16,15,0,0,0,9\n1,0,0,0,3,16,3,0,0,3,0,9,16,11,0,6,0,0,16,0,12,16,0,0,0,0,3,0,8,16,0,0,0,0,0,0,16,6,6,0,0,0,0,2,9,16,1,0,1,0,0,0,12,2,3,0,0,0,8,10,16,14,13,15,1\n0,14,16,16,16,6,16,0,2,0,0,0,0,7,10,0,4,0,0,3,16,16,0,0,0,0,0,0,8,14,0,0,0,0,0,4,4,0,0,9,0,0,0,9,16,0,0,0,0,0,10,15,0,4,0,0,0,3,8,6,0,0,3,0,7\n0,0,16,16,13,7,0,0,0,7,10,0,0,14,4,2,0,0,0,3,0,14,14,0,0,0,0,6,16,16,0,0,0,0,0,0,0,9,10,2,0,0,0,0,0,6,16,0,0,11,14,0,0,16,7,0,0,0,8,9,9,12,0,0,3\n3,6,0,3,0,0,16,11,0,0,5,2,0,11,14,0,0,4,0,0,0,5,15,0,0,2,0,0,5,13,0,4,0,0,2,1,16,10,0,3,0,0,0,16,10,0,4,3,0,1,0,16,12,3,0,0,0,0,0,0,2,0,0,2,7\n0,0,9,9,16,16,0,0,0,16,16,0,0,16,6,3,0,9,13,0,0,16,14,2,0,0,11,16,13,16,7,0,2,0,2,0,0,8,12,8,0,0,12,0,0,16,13,0,0,0,0,0,10,9,0,1,0,0,12,5,5,0,0,0,9\n0,0,5,11,16,16,0,0,5,11,8,0,0,13,16,0,0,0,0,0,0,15,6,2,0,0,0,0,9,16,0,0,3,0,0,8,12,0,0,1,0,0,16,16,0,0,1,0,0,16,8,0,0,0,0,0,0,11,16,16,16,16,16,0,2\n0,11,6,16,9,16,0,0,4,12,14,0,0,16,16,0,0,13,0,0,0,0,10,0,0,10,0,0,0,0,15,0,0,15,0,0,0,0,4,0,0,10,0,0,0,3,16,0,0,11,11,0,0,8,16,0,4,0,16,12,4,16,0,0,0\n0,7,16,16,7,7,16,0,0,0,3,0,0,14,3,6,0,4,0,0,11,11,0,0,3,0,0,0,15,15,0,0,0,0,0,11,6,0,0,0,0,0,4,13,16,0,1,2,0,1,16,15,0,0,0,0,0,0,12,16,0,0,0,0,7\n0,0,4,0,5,15,0,0,0,0,0,15,16,15,0,0,4,0,15,0,4,7,3,0,0,0,0,0,16,13,4,0,1,0,0,0,12,8,0,0,0,0,0,0,2,16,0,0,0,0,0,0,13,13,10,0,0,0,13,16,6,16,16,16,1\n2,0,15,3,13,15,1,0,0,12,16,0,0,2,0,0,1,10,9,0,0,0,0,0,0,16,5,16,9,13,0,0,3,5,16,0,3,3,12,0,0,16,4,0,0,16,10,7,0,16,16,0,0,11,15,0,0,0,13,16,15,16,0,0,6\n0,0,11,16,11,16,2,0,0,16,12,0,0,16,5,1,1,0,0,0,1,16,16,3,0,0,0,14,16,16,0,0,2,4,3,0,0,10,3,4,1,0,0,0,0,10,16,0,0,16,4,0,0,9,7,0,1,11,10,12,15,14,0,0,3\n2,0,15,8,2,16,0,0,0,7,8,0,0,13,16,0,0,16,0,0,0,0,16,3,0,16,0,8,0,0,7,2,0,7,0,0,0,0,16,0,0,16,0,6,0,0,13,4,0,16,9,0,0,8,16,0,0,0,16,13,16,8,0,1,0\n1,10,10,11,8,12,0,0,0,7,9,0,0,6,16,0,0,16,16,0,0,13,15,1,0,0,10,8,16,13,0,4,0,16,16,0,1,3,9,0,2,16,9,0,0,9,16,0,0,2,14,0,0,7,13,0,0,0,10,14,8,12,0,0,8\n0,0,0,1,16,16,0,4,0,3,3,16,6,3,0,0,4,0,16,0,7,15,0,0,0,5,5,0,16,16,0,0,0,16,11,12,15,7,12,0,0,9,0,1,11,16,0,0,0,0,0,0,8,10,0,0,0,0,0,0,7,4,0,0,4\n0,0,16,11,16,16,1,3,2,16,10,0,0,16,6,2,0,16,12,0,0,7,16,0,11,0,16,16,15,16,16,0,0,0,1,0,0,9,16,0,3,1,0,0,6,4,16,0,9,0,0,0,8,8,0,0,0,1,16,16,16,0,0,4,9\n2,12,15,12,0,0,0,0,15,3,16,16,4,1,0,0,0,2,16,8,0,0,0,0,0,0,11,13,0,0,0,0,0,0,9,15,3,0,0,0,0,8,16,13,3,0,0,0,4,12,15,16,16,8,0,0,0,0,0,0,2,0,0,0,1\n0,0,0,0,6,3,0,1,4,0,0,15,11,16,0,0,0,0,16,0,16,7,0,0,0,12,0,0,13,15,4,0,0,14,6,15,16,16,15,0,0,0,0,0,9,12,0,3,0,0,0,0,8,4,0,0,0,0,0,1,8,16,0,0,4\n0,0,16,3,16,16,0,0,0,6,16,0,3,9,13,0,0,0,0,0,0,16,16,0,0,0,0,5,7,16,3,0,0,0,0,0,0,12,14,0,0,0,0,0,0,6,9,0,0,15,16,0,0,12,10,0,0,0,14,16,16,16,0,8,3\n0,0,16,5,0,0,7,14,0,0,7,4,0,0,16,5,0,0,0,16,16,16,10,0,0,0,15,16,0,0,12,14,0,0,11,9,0,0,8,12,0,0,10,14,3,0,16,16,0,0,5,9,16,16,16,0,0,0,0,0,0,0,0,0,8\n0,1,14,13,0,0,4,1,0,0,13,10,0,0,0,0,0,2,6,11,6,13,4,0,0,0,2,16,0,0,11,16,0,0,16,7,0,0,16,16,0,1,16,5,0,0,16,16,0,0,0,10,16,16,8,0,0,0,0,0,0,0,0,0,6\n0,0,0,0,12,13,0,0,0,0,0,12,6,11,2,0,0,0,13,0,16,9,0,0,0,16,1,0,16,11,0,0,0,11,6,10,8,8,7,0,0,0,0,0,16,16,0,0,0,0,0,4,6,4,0,0,0,0,5,6,16,16,9,0,4\n0,3,16,13,12,8,0,0,0,16,16,0,0,16,9,0,0,16,13,0,0,16,13,3,0,3,5,16,16,16,0,0,0,16,15,1,0,16,16,0,0,6,10,4,0,5,15,0,0,16,16,1,0,15,13,0,1,3,15,16,12,11,0,0,8\n0,0,0,0,1,0,0,4,0,0,3,7,16,16,10,1,0,0,16,16,4,0,16,11,0,0,16,0,0,0,3,7,0,0,11,0,0,0,0,16,0,0,16,0,0,0,0,16,0,0,14,0,4,0,0,16,0,0,16,13,2,0,16,8,0\n0,16,9,9,2,5,16,0,0,3,0,0,0,13,16,1,0,0,0,0,7,8,2,0,0,0,0,0,16,9,0,0,3,0,0,12,4,4,0,0,0,0,0,5,16,0,9,1,0,0,5,8,0,0,0,1,0,0,13,13,0,0,0,0,7\n0,0,12,9,7,16,0,0,0,12,16,0,0,5,16,4,0,0,0,3,1,16,7,4,0,9,0,16,10,9,0,0,1,1,0,0,2,10,16,0,0,0,0,0,0,5,16,4,0,10,16,0,6,6,16,0,0,0,16,14,14,16,0,0,3\n0,2,8,5,16,16,3,2,0,10,16,0,0,0,0,0,0,5,16,9,4,2,0,0,0,16,8,9,14,12,0,0,0,11,16,0,0,12,13,2,0,15,4,0,0,12,12,0,0,16,13,0,0,16,13,0,0,0,10,16,16,12,0,2,6\n0,0,0,10,9,0,1,0,0,9,3,9,15,0,0,0,3,13,3,16,16,0,3,0,0,2,0,11,11,0,0,8,0,0,0,8,7,0,2,0,1,0,0,16,11,0,2,2,0,0,0,5,8,3,0,0,3,16,7,16,11,13,12,0,1\n0,0,16,16,15,16,0,0,1,13,16,0,0,7,12,0,0,0,0,0,0,6,16,1,0,0,0,16,12,14,0,0,3,0,0,3,0,15,12,0,0,0,0,0,0,12,7,0,0,15,9,0,0,16,10,0,0,7,9,9,14,13,0,0,3\n1,5,16,12,8,16,4,0,4,2,10,10,0,0,0,0,0,13,16,0,0,0,0,4,0,5,9,13,15,16,2,1,0,0,1,0,0,15,15,0,0,7,0,1,0,10,16,0,0,10,7,1,2,13,14,0,0,0,6,8,14,8,0,7,5\n11,9,2,0,13,12,1,0,0,0,0,0,6,12,1,0,0,0,0,16,16,0,0,3,0,0,10,14,0,0,0,0,0,16,11,0,0,0,0,1,16,6,0,0,0,0,3,0,11,8,15,16,7,12,0,0,2,2,0,0,0,0,0,0,2\n0,0,15,6,14,16,3,3,4,14,14,0,0,0,0,0,0,13,16,9,0,0,0,0,0,16,16,14,16,12,0,0,0,12,12,0,0,13,12,0,0,14,9,0,0,16,11,0,0,11,10,3,0,11,7,0,0,0,16,16,15,3,0,0,6\n0,14,16,16,15,14,7,0,0,0,0,0,0,10,16,0,0,0,0,0,11,8,0,0,0,3,1,0,6,8,0,0,0,0,0,15,13,0,0,1,0,0,0,16,16,0,0,0,0,0,16,13,0,2,3,0,0,0,7,16,0,0,0,0,7\n0,2,0,16,11,0,0,0,2,0,8,16,6,0,4,0,1,16,0,10,16,0,0,0,0,0,0,6,16,4,0,0,2,0,0,16,3,0,0,0,0,0,0,10,9,0,2,0,0,0,8,11,16,3,0,5,0,8,16,12,14,16,14,0,1\n0,4,9,5,5,16,0,0,6,12,12,0,0,0,0,0,0,16,11,6,2,0,0,0,0,16,5,16,9,11,0,0,0,5,13,0,0,7,15,0,0,15,16,0,0,6,9,3,0,6,8,0,7,6,13,0,0,4,12,14,15,16,0,3,6\n0,0,2,0,4,0,0,0,0,0,0,16,14,0,0,0,0,0,7,16,12,0,0,0,0,7,0,14,11,0,0,0,11,6,0,13,16,0,4,0,10,16,8,3,7,16,0,0,0,0,0,9,7,1,0,0,0,0,0,16,3,0,0,0,4\n0,0,14,8,10,16,0,0,0,14,16,0,0,14,13,0,0,0,0,0,0,10,6,0,0,0,0,0,16,9,3,0,0,0,0,16,16,0,1,0,0,0,14,12,0,0,4,0,0,14,10,0,0,0,0,4,0,2,12,16,8,16,16,1,2\n0,9,0,0,13,14,8,0,3,0,0,5,16,0,0,0,0,0,0,10,16,0,0,0,0,0,10,10,0,0,0,0,0,0,13,16,4,10,1,0,0,16,5,0,0,0,0,3,0,14,16,0,0,0,3,0,0,0,0,0,2,1,0,0,7\n0,0,3,0,3,0,0,0,0,6,7,16,9,0,0,0,14,13,0,5,5,16,0,0,15,7,0,0,8,14,0,0,0,16,16,14,14,16,0,0,0,0,0,2,16,16,11,0,0,8,0,0,7,15,0,0,0,1,0,16,16,4,11,2,9\n0,0,15,5,14,8,0,0,0,14,15,0,0,3,0,0,0,16,16,0,0,0,0,0,0,14,14,16,10,16,0,1,0,16,16,0,0,6,16,0,0,16,3,0,2,16,10,4,0,15,16,0,0,9,16,2,0,0,8,11,9,10,0,0,6\n0,2,2,16,16,16,0,0,0,2,13,0,0,3,14,2,0,10,0,2,1,0,8,6,0,16,0,0,0,0,16,0,0,10,0,0,0,4,5,0,0,16,0,0,0,0,16,0,3,15,16,3,0,4,16,1,0,0,7,6,16,9,0,0,0\n0,2,0,15,16,0,1,0,0,4,10,16,8,1,1,0,0,14,0,16,16,2,1,0,0,0,0,11,16,0,0,0,1,0,0,4,13,0,0,0,0,4,0,16,10,0,0,0,4,0,0,7,7,0,4,0,4,13,13,16,3,13,16,0,1\n0,0,0,0,16,12,0,0,0,0,0,16,7,16,0,0,0,0,5,0,10,14,0,0,0,16,0,0,11,11,0,0,0,9,13,16,9,15,14,0,0,0,0,0,16,9,0,1,0,0,0,0,16,15,0,0,0,0,9,8,8,16,5,0,4\n0,0,14,8,9,16,0,0,0,8,9,0,0,5,7,0,0,9,0,0,4,0,5,8,0,9,0,0,0,0,16,0,4,14,2,0,0,0,13,0,0,16,4,1,0,0,14,0,0,16,16,0,1,7,10,0,0,0,6,16,15,16,0,0,0\n0,0,16,16,2,0,7,9,0,0,0,0,0,1,16,4,0,0,0,0,12,14,6,0,0,1,0,0,0,0,4,16,2,0,2,0,0,0,13,16,1,0,15,16,0,9,10,14,0,0,0,16,16,10,16,0,4,0,0,0,0,0,0,0,3\n0,0,9,16,6,6,0,0,0,9,16,0,4,3,15,3,0,11,16,0,0,5,16,0,0,2,8,10,16,13,0,2,0,16,16,0,2,13,11,0,0,16,16,0,0,6,10,0,0,16,9,0,0,15,10,0,0,0,16,16,13,16,0,0,8\n0,0,4,7,3,15,4,2,0,16,16,0,0,15,13,0,0,16,16,0,0,16,10,0,9,0,16,5,12,9,16,0,0,1,0,0,0,15,16,0,3,0,3,6,0,4,10,0,7,0,0,0,16,4,0,0,0,0,10,8,16,3,0,0,9\n0,15,12,11,16,11,4,1,0,4,16,9,0,0,0,0,0,9,7,0,1,0,0,0,0,6,15,11,14,7,0,3,1,0,0,0,0,5,16,0,4,3,0,0,0,13,16,0,0,6,8,0,13,12,10,0,0,0,6,2,16,9,0,10,5\n8,0,1,0,13,16,0,0,0,0,0,16,10,12,0,0,0,0,16,0,13,16,0,0,0,7,10,0,16,14,4,0,0,13,16,11,10,12,15,0,2,0,1,0,13,4,0,4,0,0,0,0,13,4,2,0,0,0,0,0,16,11,4,0,4\n0,16,6,12,8,13,16,0,0,10,9,0,4,0,0,1,0,16,12,3,0,0,1,0,0,9,16,12,14,10,0,4,2,0,0,0,0,16,16,0,0,3,0,0,0,8,5,0,2,12,11,0,3,12,8,0,0,4,9,16,11,16,0,0,5\n0,2,8,8,11,16,5,2,0,4,16,0,0,8,13,2,0,16,0,0,2,2,16,0,3,4,0,0,0,0,16,0,0,16,0,0,0,0,7,0,0,16,0,10,1,0,15,0,0,7,16,0,0,10,8,0,0,0,13,3,12,14,0,0,0\n0,7,14,16,16,10,0,0,4,12,16,0,3,10,16,0,0,11,14,4,0,16,14,0,3,0,11,10,14,10,0,0,0,16,10,0,0,16,16,0,0,16,10,0,0,14,12,0,0,2,16,0,0,12,14,0,4,0,12,15,13,13,0,2,8\n4,7,16,10,9,0,0,0,16,7,0,0,11,15,0,0,0,0,0,0,9,16,0,0,0,0,0,4,6,0,0,0,0,0,6,16,0,3,5,3,0,16,4,0,0,0,0,0,16,8,0,0,0,0,0,0,12,16,16,16,16,12,0,0,2\n0,12,9,13,6,16,16,0,0,14,7,0,0,0,0,0,0,13,9,0,0,0,0,2,4,16,16,12,10,4,0,0,0,0,3,2,1,6,12,0,0,0,1,0,0,10,15,0,2,6,10,0,0,11,10,0,0,0,16,14,14,16,0,2,5\n0,0,16,16,15,12,0,0,4,9,8,0,0,16,3,0,0,0,0,0,4,16,16,0,0,0,0,0,4,7,0,0,0,0,0,5,16,0,0,0,0,4,16,11,4,0,2,0,0,9,15,0,0,0,0,0,1,16,16,7,8,12,8,1,2\n0,0,7,16,12,9,0,0,0,12,10,0,0,11,5,0,0,16,16,0,0,12,16,0,0,4,14,16,10,8,9,0,2,0,0,0,0,16,16,9,13,0,5,0,0,9,11,0,2,0,0,2,12,16,4,6,0,0,15,6,8,0,0,1,9\n10,14,6,0,0,0,1,0,11,16,0,0,0,0,0,4,16,15,7,16,7,0,0,0,0,0,0,0,16,16,0,0,4,0,3,0,12,16,0,0,16,8,0,2,11,16,0,0,0,13,2,16,13,0,10,0,0,0,0,0,0,0,0,0,5\n0,0,6,16,16,11,0,2,0,16,16,0,0,9,16,0,0,0,0,3,1,5,5,0,0,0,4,0,8,16,0,0,0,0,0,10,16,0,9,0,0,0,14,16,1,2,9,2,0,16,15,1,0,0,0,2,0,13,11,16,16,11,8,0,2\n"
+     }
+    },
+    {
+     "in": "30 100 1\n",
+     "out": "pixels features 64 test 60.0 percent\nedge maps features 144 test 60.0 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,16,3,8,5,16,16,0,0,15,10,0,0,0,3,0,0,15,11,0,0,0,3,0,0,16,16,7,12,16,0,0,10,0,0,0,0,14,16,0,0,2,0,0,0,11,4,0,4,16,16,0,0,16,3,3,0,2,8,16,13,16,0,3,5\n0,1,15,14,16,13,0,0,0,15,15,0,0,10,8,0,0,0,0,0,0,4,16,3,0,0,2,0,16,15,0,1,0,0,0,9,8,0,7,2,0,0,16,10,0,0,0,0,1,13,9,0,0,0,0,0,0,16,8,16,16,7,14,0,2\n3,0,0,0,0,0,0,0,0,1,16,16,12,16,4,14,0,0,0,2,0,0,15,7,0,0,0,0,0,10,6,0,0,0,1,3,0,6,7,0,3,0,0,0,16,4,0,0,0,0,0,0,8,5,0,0,0,0,0,9,13,0,0,0,7\n0,1,4,11,0,0,0,0,0,13,16,16,0,11,0,0,11,0,16,13,0,0,0,0,0,0,16,15,0,0,4,0,0,0,8,16,4,0,0,0,0,0,16,7,0,0,1,0,0,4,14,10,4,0,0,0,16,8,7,14,6,16,3,0,1\n0,0,0,6,11,7,0,0,2,0,14,16,16,3,6,0,0,11,0,12,16,0,0,0,0,0,0,15,12,0,0,3,0,0,0,4,7,0,0,0,0,0,0,10,16,0,0,2,0,1,0,8,2,0,3,0,0,16,5,10,5,16,8,0,1\n0,0,12,16,15,16,0,2,0,12,9,2,1,11,16,0,0,16,0,0,3,0,13,7,0,10,0,0,0,0,16,0,1,6,0,0,3,0,14,0,2,15,0,0,0,0,16,0,4,13,16,0,0,16,11,0,0,0,15,2,6,13,0,0,0\n0,0,0,0,0,4,0,0,0,0,8,9,13,16,14,0,0,0,14,8,0,4,16,11,0,0,0,0,0,4,7,10,0,3,0,0,0,15,4,0,0,0,0,0,16,11,0,0,0,0,3,13,14,0,0,0,0,12,16,16,1,0,0,0,2\n2,0,0,6,9,0,0,0,2,0,14,9,7,0,0,0,2,16,0,9,11,0,0,0,0,0,2,16,15,0,4,0,0,4,0,8,14,0,0,0,0,0,0,16,16,1,0,1,0,0,0,16,13,1,0,0,0,13,16,7,16,13,6,0,1\n0,3,0,0,0,0,0,0,12,12,5,12,13,16,4,0,1,0,0,2,14,16,2,0,2,0,0,16,16,2,0,0,0,4,0,14,11,0,0,0,0,0,12,12,0,0,0,4,0,3,3,8,1,0,1,0,0,16,15,0,0,0,10,0,7\n0,10,9,7,3,12,1,0,0,9,9,0,0,11,14,0,0,16,0,0,0,3,4,4,0,16,0,2,0,0,16,0,0,5,0,0,0,4,16,0,0,16,0,0,0,0,16,0,0,5,16,0,1,16,11,4,0,0,16,13,9,16,0,0,0\n0,0,0,0,14,14,0,0,0,0,0,16,9,16,0,0,0,0,16,0,16,7,0,2,0,14,0,0,16,16,0,0,0,16,15,12,16,16,12,0,0,0,0,0,16,16,0,2,0,0,3,0,8,16,0,0,0,0,4,2,7,16,7,0,4\n0,9,14,16,15,10,13,0,0,1,0,3,0,11,16,0,0,4,2,5,16,15,2,0,0,0,0,0,12,13,0,0,0,0,0,16,16,0,0,7,0,0,0,16,15,3,0,0,0,0,10,10,0,0,0,0,0,0,9,16,0,0,0,3,7\n0,0,4,11,10,6,0,0,0,10,9,0,0,16,10,0,0,10,16,4,0,8,16,0,0,0,5,13,4,15,9,0,1,1,0,0,0,8,9,0,1,0,0,3,0,16,12,0,2,0,3,1,8,16,0,0,0,0,16,8,12,0,4,0,9\n0,0,0,0,0,0,0,0,0,0,4,8,3,7,10,0,0,0,16,5,0,0,0,0,0,0,16,9,0,1,0,0,0,0,7,12,13,16,7,0,0,0,4,9,0,0,2,11,0,0,12,3,0,0,16,16,0,2,16,9,0,0,6,8,6\n0,16,16,16,15,0,0,3,9,11,0,10,16,8,1,0,16,13,0,0,4,12,0,0,0,11,6,11,16,0,0,4,8,16,0,0,9,16,0,1,11,16,0,0,8,9,0,0,12,16,0,0,16,15,0,0,0,10,7,10,16,0,0,0,8\n0,9,16,16,0,1,3,0,2,0,11,14,0,0,0,0,0,0,11,10,16,11,4,0,0,0,8,16,0,0,9,8,0,0,16,5,0,0,9,10,0,0,15,11,0,0,9,16,0,0,0,16,16,13,6,0,0,0,0,0,0,0,0,3,6\n0,0,13,16,16,16,0,0,0,16,2,0,3,15,16,0,0,2,0,0,0,6,16,0,0,0,0,16,16,15,0,0,0,0,0,0,0,8,15,0,0,0,0,2,0,16,7,0,0,10,3,0,1,16,16,0,0,11,5,7,16,16,2,0,3\n0,0,12,14,4,0,16,16,0,0,13,6,0,0,16,13,0,10,0,16,16,16,16,10,0,0,4,0,0,0,8,16,0,0,0,0,2,6,16,14,0,3,0,0,0,10,14,0,0,0,0,13,12,12,0,0,0,2,0,0,3,0,0,0,9\n0,0,13,16,13,16,0,0,0,13,14,0,0,16,16,0,0,0,4,2,0,7,5,0,1,2,2,0,11,12,0,0,0,0,0,16,12,0,1,0,0,0,9,10,0,0,0,2,12,16,16,0,0,0,0,2,3,15,14,16,8,7,15,0,2\n0,2,0,5,8,0,0,0,0,1,16,10,10,4,0,0,0,5,0,14,16,0,3,4,13,4,0,16,4,0,1,0,11,16,16,11,9,16,0,0,0,0,3,3,16,0,0,0,0,0,0,16,10,0,0,0,0,0,4,16,12,0,0,1,4\n0,4,16,16,14,10,16,0,0,16,7,4,0,0,0,4,0,13,11,0,0,0,0,0,0,8,16,15,16,4,0,1,0,0,0,0,0,16,11,2,0,0,0,0,0,14,5,0,0,16,16,0,0,16,14,0,0,0,11,11,9,11,0,0,5\n0,0,0,6,14,1,0,0,0,6,16,12,11,0,2,0,2,16,0,15,16,0,0,0,0,0,0,15,15,3,0,0,0,0,1,16,10,0,0,2,0,0,0,9,16,0,0,0,0,0,8,12,11,9,0,0,0,7,16,9,10,16,8,0,1\n11,16,16,6,7,9,0,0,15,16,12,0,0,0,0,0,8,9,0,0,0,0,0,0,16,15,11,15,16,0,0,0,0,0,0,0,9,8,2,0,0,0,0,0,16,14,0,0,3,14,0,0,16,14,0,0,0,16,15,16,9,0,0,0,5\n0,3,15,16,16,9,2,2,0,11,9,1,0,9,16,0,2,16,0,2,0,0,13,0,0,15,1,9,0,0,14,0,0,10,4,0,0,0,9,3,0,10,3,0,0,0,16,0,0,16,4,0,0,8,13,0,0,0,16,15,8,6,0,0,0\n0,1,11,6,5,8,0,4,0,16,16,0,0,10,7,0,0,0,0,0,3,16,15,0,0,0,0,13,16,9,0,0,0,0,0,0,0,6,9,1,0,0,0,1,0,4,16,0,0,5,16,1,0,16,16,0,0,0,16,13,12,13,0,0,3\n0,16,14,16,6,14,16,0,1,0,0,2,0,8,16,0,0,0,0,0,10,16,4,0,0,0,0,0,5,15,0,0,4,0,0,5,12,0,0,0,0,0,0,11,16,0,0,0,2,0,11,16,0,0,0,0,0,0,16,7,0,0,0,2,7\n0,0,9,16,16,12,0,0,0,11,13,0,0,10,5,0,0,16,11,0,0,8,16,0,0,0,11,11,16,16,16,0,0,0,0,0,0,9,11,0,7,0,0,0,0,6,16,2,0,0,0,2,16,7,0,8,0,0,16,10,15,0,0,0,9\n0,0,5,3,16,11,0,0,0,11,16,0,0,12,6,0,0,0,3,0,0,8,16,3,0,0,0,16,16,16,0,0,0,0,0,0,0,7,16,0,0,0,0,3,0,12,16,0,0,16,16,0,6,11,14,0,0,0,15,16,16,16,0,0,3\n0,4,0,0,0,0,0,0,0,0,0,6,11,8,11,0,1,0,7,10,0,0,9,7,0,4,0,0,0,0,16,16,0,0,0,1,16,8,16,0,0,0,0,0,0,0,4,16,2,0,0,0,0,0,5,16,4,0,6,16,0,8,16,6,3\n0,16,15,16,10,6,15,4,0,15,16,4,0,0,0,4,0,9,16,0,0,0,0,0,0,15,16,7,13,16,0,0,1,0,0,0,0,16,16,0,0,0,0,0,4,15,16,0,0,15,11,0,0,9,13,0,0,0,7,16,16,16,0,1,5\n9,15,16,11,0,8,0,0,16,0,16,16,4,0,0,0,0,0,16,14,0,0,8,0,0,3,16,14,0,0,0,0,2,0,9,15,3,0,2,0,0,0,6,8,0,0,0,0,16,5,16,10,5,16,2,3,2,0,0,0,2,0,0,0,1\n0,4,16,16,3,0,16,16,0,0,5,13,0,0,15,16,0,0,0,15,15,11,16,0,0,0,16,9,0,0,6,8,0,0,7,13,0,1,13,7,0,0,9,16,0,0,5,13,0,0,0,5,16,16,16,0,0,4,0,0,0,0,0,4,8\n0,0,8,16,11,16,0,0,0,16,4,4,3,3,0,1,0,9,16,8,0,0,0,4,2,10,16,12,11,14,0,0,0,8,16,0,0,8,11,0,0,16,16,0,0,8,11,1,0,9,16,0,10,8,10,0,0,0,16,16,16,16,1,0,6\n0,0,0,0,12,12,0,0,0,0,0,4,8,16,0,0,0,0,16,0,13,16,0,0,0,10,1,0,15,7,0,0,0,16,16,7,16,14,15,0,0,0,0,0,9,16,0,2,0,0,0,3,9,11,0,0,0,0,6,0,9,10,4,0,4\n0,0,7,14,14,16,0,0,0,16,16,0,0,0,0,2,2,16,5,2,0,0,4,0,2,16,12,8,16,11,0,4,0,13,16,0,4,8,5,1,0,16,7,0,0,15,9,9,0,12,4,0,0,5,14,4,0,0,15,15,12,16,0,0,6\n7,4,0,0,11,12,0,0,0,3,0,16,12,11,0,0,0,0,11,0,8,15,0,0,4,12,2,0,16,16,0,0,0,16,16,3,9,4,12,0,0,0,0,0,8,10,0,0,0,0,0,0,16,10,0,0,0,0,0,2,16,4,2,0,4\n0,3,6,16,14,14,2,0,11,16,16,0,0,12,16,0,2,0,0,3,4,16,16,0,3,0,0,0,16,11,0,0,0,0,0,16,15,0,0,0,0,0,9,10,2,0,8,0,0,11,7,0,0,0,0,1,1,7,16,10,13,9,16,0,2\n2,0,3,16,16,0,0,0,0,0,12,16,13,3,0,0,11,7,0,16,13,0,0,0,0,4,0,3,5,0,0,2,0,0,2,14,16,4,0,0,4,0,0,6,6,0,0,0,0,0,3,14,12,10,0,7,4,16,16,16,13,16,13,4,1\n0,6,15,16,12,6,2,0,0,14,11,0,2,7,12,0,0,4,0,0,0,4,8,0,0,8,0,0,0,0,16,0,0,16,0,0,0,0,7,0,0,8,3,1,0,0,15,3,0,5,16,0,0,12,16,0,0,0,16,12,16,14,0,0,0\n0,4,12,13,10,13,0,0,0,16,11,0,0,16,11,0,0,14,7,0,0,16,16,0,0,0,11,9,9,10,0,0,0,16,16,0,0,4,16,0,0,15,16,0,0,16,7,0,0,12,13,0,0,6,13,0,0,0,10,9,13,9,0,0,8\n0,6,16,12,6,14,0,1,0,10,16,2,0,12,14,0,0,9,11,0,2,9,16,0,0,1,11,16,16,16,0,0,0,16,13,0,0,12,9,0,0,4,16,0,0,10,8,0,0,4,15,0,0,8,16,0,0,0,16,16,11,14,0,0,8\n0,0,0,0,14,9,0,0,0,10,0,4,14,11,0,4,3,0,13,2,10,7,0,3,0,7,4,0,13,16,2,0,4,16,16,5,11,16,16,0,0,5,3,0,3,6,0,0,0,0,0,0,16,8,3,0,0,0,0,0,13,15,0,0,4\n0,0,10,16,16,15,0,0,1,10,13,0,4,16,16,4,0,15,14,0,0,6,10,0,0,0,16,16,16,16,0,0,0,13,16,0,0,13,16,0,0,9,12,0,1,10,4,0,0,16,16,0,0,16,16,0,0,9,8,9,16,9,0,0,8\n0,7,16,15,14,16,8,0,0,0,9,0,0,5,12,0,0,0,0,0,9,13,0,0,0,0,0,0,12,16,0,4,0,0,0,16,16,0,2,0,0,0,0,8,16,0,0,1,0,3,16,5,0,0,0,3,0,0,5,16,3,0,1,0,7\n0,0,16,16,9,16,0,0,6,16,4,0,0,0,0,0,0,7,16,2,0,0,0,0,4,16,13,15,10,11,0,0,2,16,16,0,0,10,10,0,0,16,16,0,4,10,15,8,0,7,16,0,7,3,14,0,0,0,16,10,8,8,0,0,6\n0,0,2,16,8,16,0,0,0,16,7,1,4,10,16,0,0,0,0,0,0,15,9,0,0,0,0,0,16,12,0,0,0,0,0,9,15,0,0,0,4,0,16,13,1,0,0,0,0,8,14,0,0,0,0,1,0,16,10,13,16,16,16,0,2\n0,0,16,11,8,16,0,0,0,16,16,0,0,0,0,3,0,11,16,1,0,0,3,0,0,9,5,16,16,16,0,0,0,14,10,0,3,2,16,0,0,9,13,0,0,13,15,4,0,11,5,0,3,10,15,0,0,0,12,16,16,8,0,0,6\n0,0,6,9,16,15,0,0,0,15,16,0,0,16,8,0,0,0,0,1,0,8,8,0,0,0,0,13,16,16,0,0,2,0,0,0,0,16,16,0,0,0,1,0,0,9,16,0,0,14,16,0,0,16,9,1,0,0,14,11,16,14,0,0,3\n2,16,16,12,16,15,16,0,4,3,0,2,0,3,14,1,0,0,0,0,14,16,0,0,0,0,0,3,15,9,2,0,0,0,0,16,16,0,0,0,0,2,0,6,8,0,5,2,0,0,11,16,0,0,0,2,0,0,13,10,0,0,0,0,7\n16,6,0,6,13,16,0,0,16,16,0,2,16,12,0,0,0,9,14,16,13,16,0,0,0,0,0,0,15,16,13,3,0,0,0,0,16,16,0,1,0,0,0,13,16,0,7,0,0,16,16,12,2,0,0,0,2,0,0,0,0,0,0,0,9\n0,0,16,16,11,16,0,2,0,16,13,4,0,10,9,1,0,14,3,0,0,0,16,0,0,7,0,0,1,0,16,4,0,16,1,0,2,0,16,0,0,5,0,3,0,0,11,0,0,11,14,0,1,16,10,0,0,3,5,8,14,6,0,0,0\n3,0,0,0,16,16,0,0,0,9,0,12,7,16,0,0,0,0,12,0,8,10,0,0,2,8,0,3,16,16,0,2,0,11,16,6,5,16,15,0,0,7,0,0,10,14,0,0,1,0,0,0,16,15,0,0,0,0,0,0,16,16,0,0,4\n3,0,0,8,13,9,9,0,2,8,16,11,0,6,2,10,0,0,16,3,0,0,14,5,1,4,0,16,11,16,16,2,0,0,13,16,0,4,10,16,0,1,6,12,2,0,16,11,4,1,16,16,0,0,16,15,1,0,5,16,16,16,8,1,8\n0,0,16,11,5,16,0,0,0,11,14,0,3,16,9,0,0,0,1,0,0,16,15,0,0,0,0,9,9,14,0,0,0,0,0,0,4,10,7,0,0,1,0,0,0,6,16,0,0,5,15,0,0,16,16,3,0,8,12,6,8,16,0,0,3\n0,0,9,16,15,5,0,0,1,16,14,0,0,11,9,0,0,16,12,0,0,16,9,1,5,0,11,11,13,16,16,0,1,0,1,0,0,13,10,3,0,0,0,0,0,15,15,0,0,0,2,0,16,16,0,1,2,3,16,16,11,0,0,0,9\n0,11,3,8,16,14,12,0,0,16,6,6,3,0,0,0,0,16,16,8,0,0,1,0,0,16,16,10,14,12,0,0,4,0,4,0,0,8,16,0,2,0,0,0,0,16,16,0,0,16,8,2,0,8,11,0,0,4,15,13,10,16,0,0,5\n0,5,8,15,11,10,16,1,0,11,9,0,0,0,0,0,0,9,16,0,0,0,0,0,0,16,10,16,15,16,0,0,0,0,0,1,0,12,7,4,0,0,1,0,0,11,8,4,0,4,6,0,0,16,3,1,0,0,15,16,7,11,0,7,5\n0,0,16,16,11,12,0,0,3,12,6,0,0,15,16,0,0,7,16,0,0,16,11,4,0,0,16,16,16,16,12,0,0,0,0,0,0,15,10,7,5,0,9,0,0,6,13,0,0,0,0,0,15,13,0,13,1,0,16,10,10,4,0,3,9\n0,0,0,0,0,0,0,0,3,12,13,7,16,0,0,3,16,11,0,0,13,7,0,0,0,0,0,0,12,7,0,0,0,0,0,5,11,0,0,1,0,3,12,10,0,0,0,3,0,14,6,0,0,0,0,4,14,5,0,0,0,0,0,0,2\n0,4,16,16,8,16,6,0,0,2,7,0,1,16,15,3,0,16,0,0,0,0,16,4,0,15,0,9,0,0,7,11,0,9,0,0,0,0,13,0,0,16,0,4,0,0,7,0,0,7,11,0,0,8,13,4,0,0,8,16,12,7,3,0,0\n"
+     }
+    },
+    {
+     "in": "35 150 1\n",
+     "out": "pixels features 64 test 64.0 percent\nedge maps features 144 test 64.0 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,16,15,13,16,8,1,0,5,13,0,0,15,16,0,0,0,0,0,0,13,8,0,0,0,0,5,16,16,0,0,0,4,0,0,2,10,6,0,0,0,0,0,0,16,12,0,0,14,16,0,0,14,16,0,2,0,11,16,11,10,0,1,3\n0,10,14,7,16,16,8,2,0,0,8,0,0,10,3,0,0,0,0,2,8,16,0,0,0,0,2,0,14,8,0,3,2,0,0,16,11,0,0,0,0,0,0,15,16,0,0,0,0,0,8,16,0,0,0,9,2,0,16,15,0,0,0,0,7\n4,0,0,0,14,16,0,0,0,0,0,5,12,9,0,0,0,0,7,0,16,16,0,0,0,2,0,0,11,10,0,0,0,10,14,16,14,16,16,2,3,4,3,1,4,16,0,0,2,0,0,0,13,2,3,0,0,0,0,1,14,7,0,0,4\n0,16,15,7,8,6,13,0,0,16,16,0,0,0,0,0,0,16,8,5,0,0,0,0,0,16,10,7,6,5,0,0,5,0,0,0,0,16,16,0,0,0,0,0,0,16,7,0,0,16,8,0,0,13,10,2,0,0,11,10,16,16,0,0,5\n0,0,0,16,16,5,16,0,0,0,10,7,0,0,10,12,2,4,0,0,0,0,16,16,0,0,0,0,16,9,16,0,0,0,4,0,3,0,5,12,0,0,0,0,1,0,9,15,0,0,12,12,0,0,16,15,1,1,0,16,16,9,16,0,3\n0,0,0,13,9,9,0,0,0,0,16,0,8,16,0,1,0,0,0,0,7,5,0,0,0,0,0,4,16,16,0,0,3,0,2,0,4,9,0,0,0,4,0,3,14,10,5,0,0,0,15,16,5,16,16,7,1,0,0,0,0,4,0,4,1\n0,4,16,12,10,16,0,2,0,2,13,0,0,15,16,3,0,16,0,0,0,0,3,2,0,9,0,0,0,0,16,0,0,8,0,4,0,0,3,0,0,7,0,0,0,0,16,0,0,5,16,0,0,16,16,0,0,0,15,16,12,16,0,0,0\n0,0,12,16,3,8,0,0,1,16,9,0,2,11,7,0,0,10,16,0,0,16,8,0,7,3,12,16,12,12,16,0,0,4,0,0,0,3,16,0,4,0,0,7,0,6,9,0,0,0,0,0,16,13,0,0,0,0,13,16,14,0,0,0,9\n7,0,0,0,16,16,0,0,0,11,0,5,12,3,0,0,0,0,6,0,16,16,0,0,1,6,0,0,16,13,0,0,0,10,16,15,16,6,6,0,0,0,0,0,14,4,0,0,0,0,0,0,15,14,0,0,1,0,0,0,16,7,0,0,4\n0,0,8,16,16,14,0,0,12,13,6,0,0,0,0,0,2,10,12,0,0,0,0,0,0,10,6,12,11,3,0,0,0,9,9,0,2,16,11,2,0,16,13,0,0,8,16,0,0,14,11,0,5,4,16,0,0,0,16,10,16,11,0,0,6\n0,0,3,13,10,16,0,0,2,13,15,0,0,16,10,0,0,0,0,0,0,13,13,0,0,0,0,4,15,15,0,0,2,0,0,16,15,1,3,0,0,1,13,15,2,0,8,0,0,16,16,0,0,0,0,0,0,13,9,9,16,12,11,0,2\n0,0,0,7,16,14,8,0,2,0,15,16,0,0,13,16,0,3,16,16,0,0,10,7,0,0,0,15,5,15,12,16,0,0,0,0,0,0,16,12,3,0,2,0,9,9,13,12,2,0,0,0,0,11,16,0,0,3,0,16,14,9,0,0,9\n0,12,3,16,16,12,10,0,0,0,0,0,0,9,16,0,0,7,0,6,8,12,0,0,0,0,0,0,5,12,0,0,0,0,0,9,9,2,0,0,0,3,0,16,8,0,0,0,0,0,16,16,0,0,0,0,0,0,3,10,3,0,0,0,7\n0,0,9,11,10,16,1,0,0,6,6,0,3,16,14,0,0,0,2,0,0,9,5,0,0,3,0,16,16,14,0,0,0,0,1,0,0,6,14,0,0,0,4,0,0,11,16,0,0,11,15,0,0,16,4,0,3,0,16,16,16,16,0,9,3\n0,0,0,0,0,0,0,0,0,0,1,5,11,16,11,0,0,0,16,11,0,0,14,7,0,0,0,0,0,0,15,11,4,0,0,0,0,16,16,0,0,0,0,0,14,12,0,0,0,0,0,12,10,0,0,1,2,0,16,16,0,4,0,0,2\n0,3,11,16,16,14,0,0,0,16,14,0,0,16,16,0,0,16,16,0,0,5,16,0,0,0,12,12,16,5,9,0,0,0,0,1,0,16,13,8,0,0,10,0,0,7,16,2,0,0,0,0,16,16,3,13,0,0,16,13,5,0,0,0,9\n0,0,10,7,16,16,0,0,4,8,14,0,0,0,0,0,2,4,16,3,0,0,0,0,1,10,9,16,11,4,0,3,0,7,10,0,0,16,7,0,0,7,15,0,0,16,12,5,0,13,9,0,4,6,14,4,0,3,13,8,16,7,0,0,6\n0,0,16,12,16,14,10,15,0,9,4,0,0,0,12,6,2,0,5,0,8,13,5,0,0,0,2,2,0,3,10,0,0,0,0,0,15,15,0,0,0,0,0,0,16,12,0,0,0,0,0,16,8,0,0,3,0,0,2,12,4,0,1,0,7\n0,2,0,4,15,0,0,0,0,5,16,16,9,0,0,0,0,14,0,5,16,0,0,0,0,0,4,8,15,0,0,0,0,3,0,16,14,0,0,0,0,4,0,9,7,4,0,0,0,0,0,16,3,8,3,4,0,12,16,9,16,14,7,0,1\n9,12,5,16,7,15,0,0,4,9,0,2,10,13,0,0,0,0,0,13,16,0,0,0,0,0,0,5,10,0,0,0,0,0,11,12,0,0,0,0,0,0,5,16,0,4,0,0,0,13,14,0,0,0,0,0,0,16,16,3,4,0,2,4,7\n2,0,16,12,9,11,2,4,0,16,14,0,0,0,0,0,0,16,11,0,4,0,0,0,0,16,16,15,11,16,0,0,2,16,15,0,0,6,14,0,0,16,3,0,0,16,10,0,0,16,8,0,0,10,10,0,0,0,15,16,11,16,0,0,6\n2,0,0,0,16,16,0,0,0,8,1,13,6,8,0,0,0,0,15,0,9,16,0,0,0,13,0,2,7,16,0,2,0,7,16,15,16,3,10,0,0,9,3,0,11,16,0,0,0,0,0,0,16,4,0,0,0,0,0,0,14,13,0,0,4\n0,3,8,10,9,6,6,0,0,16,14,2,0,0,0,0,0,7,6,0,0,0,0,0,0,16,10,13,16,10,0,0,0,0,0,0,0,6,15,0,0,6,3,0,0,5,16,0,0,16,16,0,0,13,11,0,0,0,13,14,15,12,0,1,5\n0,0,0,0,0,0,1,0,4,0,0,10,6,16,12,0,0,9,16,15,0,0,4,0,0,0,3,16,0,0,0,2,0,0,10,8,16,16,16,0,0,0,2,16,0,0,9,9,0,0,9,16,0,0,12,12,0,0,16,12,0,0,9,11,6\n1,0,16,13,8,16,0,0,0,7,16,0,0,9,16,0,0,16,0,0,3,0,11,0,0,3,4,0,0,0,11,9,0,8,1,0,1,1,16,2,0,5,0,3,0,0,7,0,0,11,16,0,0,16,9,0,0,0,16,16,15,8,0,0,0\n1,0,0,0,0,1,0,0,0,1,0,0,0,10,10,0,0,0,0,0,4,16,16,0,0,0,0,9,0,14,16,0,0,0,16,0,0,16,9,0,0,0,16,10,16,14,16,16,0,0,0,0,0,11,11,0,0,0,0,0,0,11,12,0,4\n0,0,16,10,16,7,0,0,1,14,8,0,0,9,16,7,2,6,16,0,0,11,14,2,4,0,16,6,13,8,0,0,0,14,9,0,0,16,14,0,0,5,14,0,0,7,4,0,0,12,14,0,0,14,8,4,4,7,16,8,16,16,0,2,8\n0,0,11,9,12,7,0,0,8,16,13,0,4,16,6,9,0,9,3,0,0,5,6,0,0,0,8,10,8,10,0,0,0,12,10,0,1,16,14,0,2,11,8,0,0,16,13,0,0,11,16,0,4,7,9,0,0,0,9,16,9,13,0,0,8\n8,10,11,10,15,16,0,0,0,3,0,0,8,12,2,0,0,0,0,9,13,0,0,0,0,0,0,16,16,0,0,0,0,0,16,16,0,0,0,0,0,0,7,8,0,4,0,0,0,13,9,0,0,0,5,0,0,6,16,0,0,2,0,0,7\n0,0,4,16,8,4,0,0,0,8,6,16,8,0,0,0,0,16,0,7,16,0,0,0,0,1,1,16,10,0,0,0,4,0,0,9,14,0,0,0,0,0,0,10,8,1,0,0,0,0,4,16,16,0,0,7,0,12,16,16,9,16,16,0,1\n0,1,11,9,0,0,13,8,0,0,0,1,0,0,9,16,0,0,0,0,0,13,15,0,0,0,0,0,14,16,2,0,0,0,0,16,16,0,0,0,0,12,16,11,0,0,2,2,0,0,6,16,5,11,16,12,0,0,0,0,0,4,0,0,2\n0,0,14,6,16,12,0,0,0,16,12,0,0,15,5,0,0,12,0,0,0,0,4,0,0,16,0,0,0,0,15,0,0,12,2,3,0,0,9,0,3,16,0,0,0,0,11,0,0,11,8,0,0,4,16,3,0,0,16,5,12,16,0,2,0\n0,0,8,7,13,12,0,0,0,11,7,0,3,0,1,0,0,13,6,4,0,0,0,0,0,16,14,13,8,5,0,0,0,11,13,0,0,12,10,0,0,8,16,1,0,16,13,8,0,16,12,0,0,7,9,0,0,0,16,16,5,16,0,4,6\n0,0,4,13,0,0,11,5,0,0,16,0,0,0,0,16,0,0,8,0,0,0,0,15,0,0,5,0,0,0,1,16,0,2,14,0,0,3,0,12,1,0,5,10,0,0,3,15,0,0,0,16,8,16,11,0,0,0,0,0,0,0,0,4,0\n0,16,5,14,16,13,13,0,5,0,4,0,0,10,16,0,0,9,0,2,12,13,0,0,0,0,2,0,16,16,4,0,0,0,0,16,15,0,0,0,0,0,0,16,12,0,0,0,0,0,12,16,0,0,0,2,0,0,12,14,0,0,0,0,7\n1,0,0,7,16,2,0,0,0,5,14,16,12,0,0,0,0,13,0,8,16,0,0,0,0,0,0,13,9,0,0,0,0,0,0,6,15,0,4,0,0,0,0,16,16,0,0,0,0,0,0,14,16,0,0,0,1,11,2,14,6,14,10,0,1\n2,6,16,10,16,16,15,0,0,12,6,2,0,0,2,0,0,11,6,0,2,0,0,0,0,16,8,12,14,16,0,0,0,0,0,0,0,5,16,0,0,12,2,0,0,9,16,0,0,6,16,0,2,12,8,0,0,0,16,8,11,11,0,7,5\n6,16,2,0,16,3,0,0,4,0,0,0,3,16,2,0,0,0,15,10,15,0,0,0,0,0,0,0,8,15,3,0,0,3,0,0,16,16,1,1,16,3,0,0,16,14,0,0,9,4,15,16,10,0,0,0,0,0,0,3,0,0,0,0,3\n0,0,11,10,16,6,15,0,0,0,16,16,0,0,6,13,0,0,13,11,0,0,10,15,0,3,0,5,10,16,11,4,0,3,9,9,0,0,16,9,0,0,8,16,0,0,6,8,0,0,16,12,0,0,7,12,0,0,0,14,10,16,13,0,8\n0,10,10,15,16,16,0,3,0,16,11,0,0,16,4,0,0,0,0,0,4,15,13,0,0,0,0,1,12,9,0,0,1,0,0,16,16,0,0,0,0,0,8,16,0,2,3,0,0,8,7,0,0,2,0,0,0,12,16,4,8,16,12,0,2\n3,1,13,16,16,16,0,0,0,11,7,0,0,16,9,0,0,13,0,0,0,0,16,0,2,10,0,0,4,3,16,6,0,16,0,2,0,0,13,0,0,6,0,2,0,0,16,0,0,8,16,0,0,11,16,0,0,0,14,9,16,14,0,0,0\n1,0,16,9,0,0,16,16,0,0,0,0,1,0,15,16,0,0,0,0,8,16,16,0,0,0,0,0,0,0,16,3,0,0,0,3,3,3,13,5,0,2,12,14,0,0,8,16,1,2,2,6,13,16,14,0,0,0,0,0,0,0,0,0,3\n0,11,16,16,16,16,0,0,3,11,16,2,0,16,15,0,0,16,16,0,0,16,14,0,0,0,7,16,10,16,0,0,1,9,16,0,0,3,16,0,0,11,10,2,0,16,7,0,3,16,16,0,0,14,16,0,0,0,6,9,13,16,0,0,8\n0,0,0,11,8,0,2,0,0,7,9,16,16,0,9,0,0,10,0,16,16,0,2,1,0,0,0,13,16,0,0,0,0,0,0,16,8,0,4,0,0,0,0,7,11,0,0,0,0,0,0,16,8,0,4,1,0,10,15,8,16,4,16,4,1\n0,0,0,0,14,16,0,0,0,4,0,16,16,16,0,0,0,0,16,0,16,16,0,0,0,16,0,0,10,16,0,0,0,11,6,10,10,16,15,0,0,0,0,0,16,11,0,0,0,0,0,0,15,14,0,0,0,0,0,1,5,14,0,0,4\n0,0,16,13,11,16,0,4,0,15,13,0,5,16,13,0,0,13,11,0,0,7,16,0,0,0,9,16,9,9,11,0,0,0,0,0,0,6,16,13,2,0,0,0,3,6,10,0,0,0,4,0,15,6,0,12,0,0,16,13,13,0,0,0,9\n3,0,5,3,16,12,0,0,0,7,16,0,2,12,6,0,0,0,0,0,0,4,6,1,4,3,0,16,9,16,0,0,3,0,0,0,0,10,16,0,0,0,0,2,0,12,12,0,0,5,15,2,1,16,5,4,0,3,16,16,11,16,0,8,3\n4,0,2,16,7,5,0,2,0,15,13,0,0,16,9,0,1,16,16,0,4,16,11,0,0,0,9,6,9,16,11,0,0,0,0,0,0,5,16,0,0,0,0,1,3,16,5,0,0,0,0,0,16,16,0,0,4,0,16,8,12,0,0,0,9\n0,0,0,0,0,0,3,0,0,1,7,16,10,0,0,0,0,10,16,16,0,0,0,0,16,0,12,13,0,0,0,0,0,0,16,15,0,0,9,0,2,0,15,8,0,0,1,0,0,0,7,8,0,0,0,0,0,0,7,3,0,0,0,0,1\n0,5,10,8,9,16,16,1,0,16,16,7,0,0,0,0,0,15,16,0,0,0,0,0,0,16,16,9,6,10,0,0,7,1,0,0,0,16,10,0,0,0,0,0,0,15,9,3,1,14,16,0,0,12,8,0,0,0,16,14,16,16,0,0,5\n0,0,0,0,0,0,4,0,4,0,9,16,16,15,14,0,3,4,11,8,0,0,10,16,0,0,6,14,0,0,13,16,0,0,0,7,16,16,13,2,0,0,10,7,0,0,16,13,0,0,10,16,0,0,16,10,0,0,9,16,0,0,2,16,8\n0,0,3,15,16,16,0,0,10,16,16,1,0,16,10,3,0,0,0,4,1,5,10,0,0,0,0,0,8,16,0,0,0,0,0,16,10,0,0,0,2,0,16,10,0,4,6,0,0,8,16,0,0,0,0,0,0,16,16,9,16,16,13,2,2\n0,11,13,11,10,0,0,0,16,9,0,0,0,0,3,0,16,11,0,0,0,0,0,0,7,16,15,12,16,0,0,0,12,15,0,0,6,16,0,0,15,12,0,0,16,16,7,1,16,16,2,0,11,15,0,3,0,14,16,11,16,0,0,0,6\n0,0,15,12,6,7,0,4,3,16,16,0,6,11,7,0,0,8,5,0,0,6,6,1,0,0,14,6,16,13,0,0,0,12,10,0,0,8,16,0,0,4,11,0,0,16,4,0,0,16,16,1,0,9,15,0,2,0,6,10,12,15,0,1,8\n11,11,0,0,13,9,2,0,0,3,0,0,10,16,0,2,0,0,0,14,16,0,2,0,0,0,15,11,4,0,0,0,0,9,6,0,0,8,0,0,13,5,0,0,0,0,0,0,15,16,13,16,16,16,2,0,1,0,0,0,3,0,0,0,2\n0,2,3,0,7,5,0,0,1,0,0,11,15,14,0,0,0,3,10,0,16,16,0,0,0,16,0,4,16,12,4,0,0,16,16,10,16,12,9,3,0,0,0,0,11,12,1,1,0,0,0,0,5,12,3,0,0,0,0,0,15,16,3,0,4\n0,0,11,16,9,7,15,14,0,0,7,10,3,0,0,0,0,0,16,13,0,0,0,0,0,0,13,7,16,5,16,0,0,0,0,0,0,1,16,10,0,0,4,0,0,0,13,10,0,0,8,16,0,5,12,5,0,0,0,5,16,6,16,1,5\n7,16,0,0,0,0,0,0,16,16,0,3,0,0,0,0,16,8,4,4,16,0,0,0,0,0,0,0,16,16,0,0,0,3,0,0,16,15,4,0,5,10,0,0,11,9,0,0,1,7,16,7,16,0,0,0,0,0,0,0,1,0,0,0,5\n0,0,8,11,12,15,0,1,0,12,13,0,0,10,11,0,0,11,0,0,0,3,12,0,4,9,0,1,0,0,13,0,0,7,0,1,0,0,16,2,0,10,0,4,0,0,7,0,0,16,13,0,0,7,11,0,0,2,3,6,13,12,0,0,0\n0,0,0,11,16,16,12,0,0,2,8,10,4,6,12,15,0,0,6,11,0,4,8,11,0,0,0,15,16,16,8,7,4,0,0,0,0,0,14,16,0,1,0,1,0,0,16,13,2,1,0,0,0,7,16,0,0,3,0,16,15,15,0,4,9\n"
+     }
+    },
+    {
+     "in": "45 200 0.8\n",
+     "out": "pixels features 64 test 66.7 percent\nedge maps features 144 test 73.3 percent",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n4,1,0,0,14,16,0,0,0,5,0,5,12,15,0,0,0,0,14,0,16,16,0,1,1,5,10,0,9,9,0,0,0,16,16,16,13,10,7,0,0,0,0,0,9,8,0,0,0,0,1,0,9,10,0,0,0,0,0,0,16,6,0,0,4\n0,16,13,10,8,11,5,0,0,0,3,0,0,12,15,0,0,0,0,6,16,14,0,0,0,0,0,0,11,6,0,0,0,4,0,15,9,0,0,0,0,0,0,11,14,0,0,0,1,0,16,16,0,4,0,3,0,0,3,4,0,0,0,0,7\n9,0,0,0,13,12,1,0,0,1,0,4,14,12,0,0,0,0,8,0,13,14,0,0,0,14,6,0,16,15,0,4,0,5,16,15,13,10,13,2,0,9,1,3,5,6,0,0,0,0,0,0,8,9,0,0,1,0,0,0,11,5,0,0,4\n0,0,16,15,13,16,0,0,0,16,16,0,0,16,15,0,0,16,8,0,0,13,16,0,4,0,16,8,15,16,0,0,0,16,16,0,0,16,6,0,0,13,12,0,0,8,16,0,0,9,13,0,0,12,9,0,4,0,14,16,14,10,0,0,8\n3,0,12,10,5,8,0,0,1,14,10,0,0,11,16,0,0,16,0,0,0,4,16,4,0,15,0,10,0,0,16,0,0,10,0,0,0,0,16,0,0,4,0,4,1,0,15,0,2,16,12,2,4,11,16,0,0,0,14,12,16,16,2,0,0\n0,0,9,15,4,11,0,0,0,12,5,0,3,0,0,0,0,16,7,4,0,0,0,0,0,7,15,14,14,13,0,0,0,16,13,0,0,14,6,0,0,11,16,0,0,11,16,3,0,10,16,0,0,16,13,2,0,0,9,16,7,16,0,0,6\n0,0,16,14,3,0,6,16,0,0,16,1,0,0,0,12,0,0,16,0,0,0,0,16,0,0,3,0,0,0,0,16,0,0,16,0,0,2,0,8,0,0,11,16,0,0,8,12,0,1,0,6,6,3,13,0,0,0,0,3,1,1,0,0,0\n0,0,15,16,16,16,0,0,0,16,10,3,0,16,11,0,0,8,8,0,0,16,16,4,0,0,5,12,15,8,15,0,0,0,0,0,2,12,15,0,0,3,0,12,3,13,7,0,2,3,0,0,8,7,2,0,1,0,10,9,11,0,0,0,9\n0,5,16,16,16,13,0,1,0,16,7,0,0,13,16,0,0,16,13,0,0,16,16,0,0,0,16,15,10,8,0,0,0,16,7,0,0,10,16,0,0,6,15,2,0,12,9,0,0,13,16,0,0,9,16,0,0,0,8,15,16,16,0,0,8\n1,0,0,7,16,0,0,0,0,0,6,16,11,0,0,0,10,11,0,6,16,0,0,0,0,0,0,11,8,3,0,2,0,3,2,9,15,0,0,2,0,0,0,4,13,0,0,0,0,0,0,13,8,5,0,12,0,8,16,12,16,16,14,0,1\n0,0,0,0,0,0,0,0,16,16,10,12,9,12,0,0,16,16,0,0,0,3,0,0,11,4,4,4,0,0,3,0,16,16,15,14,11,0,0,0,0,0,2,0,6,16,4,0,9,0,0,0,11,16,0,0,16,13,0,13,15,12,0,2,5\n0,6,16,10,16,11,16,0,0,4,7,0,0,0,2,0,0,16,5,0,0,3,0,2,0,10,16,8,12,16,1,0,0,0,0,0,0,13,15,0,0,0,0,0,0,16,16,0,0,3,10,0,12,16,5,2,0,0,9,15,5,4,0,1,5\n0,0,3,0,0,0,8,10,0,0,0,2,0,12,8,0,0,0,0,0,0,16,16,0,0,0,0,0,12,7,0,0,0,0,0,0,16,16,0,9,0,0,0,9,16,0,0,0,0,0,0,8,7,0,0,0,0,0,0,4,0,2,0,0,7\n0,0,16,8,16,16,0,0,0,15,12,0,0,6,12,0,0,16,11,0,0,5,9,2,0,0,16,8,8,16,16,0,0,2,0,0,0,7,16,11,10,0,4,0,0,4,12,0,0,0,0,2,12,7,0,10,0,1,16,9,16,0,0,0,9\n0,0,16,13,8,16,1,0,0,16,16,0,0,5,16,0,0,0,0,2,0,4,3,0,0,0,0,8,7,16,0,0,0,0,0,0,0,7,16,0,0,0,0,0,0,11,13,4,0,16,16,0,5,15,13,0,0,0,16,16,14,16,0,0,3\n0,0,0,0,15,16,2,0,0,0,0,12,6,16,0,0,4,0,16,0,11,16,2,2,0,16,0,4,14,4,0,0,0,16,12,16,16,16,9,0,0,0,0,0,16,16,0,0,0,0,1,0,16,16,1,0,0,0,0,5,16,16,0,0,4\n0,8,16,10,10,0,0,0,11,16,0,0,16,11,4,0,14,0,0,0,0,6,0,0,4,3,9,0,1,14,8,0,10,0,0,0,0,11,0,0,6,0,5,0,2,12,3,0,7,4,0,0,3,13,0,0,0,16,11,16,4,0,0,0,0\n3,0,16,7,4,16,0,0,0,11,6,0,0,0,0,0,0,16,15,0,0,0,4,0,0,15,16,11,8,14,0,0,0,12,16,0,0,2,16,0,0,16,5,0,0,16,12,2,0,16,4,0,0,11,16,0,0,0,12,16,16,10,0,0,6\n0,0,12,15,9,8,2,0,0,16,16,0,0,16,4,0,0,8,7,0,0,9,15,1,11,0,6,10,3,12,16,0,0,0,0,0,0,14,9,0,0,0,0,7,8,10,5,0,0,0,0,0,16,16,0,0,0,0,16,16,16,0,0,0,9\n0,6,16,16,16,5,16,3,0,16,16,2,0,0,0,0,0,16,16,5,4,0,6,1,0,9,13,12,8,15,0,0,5,0,0,0,0,11,16,0,0,0,0,0,0,16,16,0,0,16,14,2,0,8,14,0,0,4,3,16,16,16,0,0,5\n0,0,8,12,10,16,0,0,10,15,15,0,0,0,0,0,0,13,16,10,0,0,1,0,0,16,13,14,15,16,0,0,4,16,11,0,0,14,6,0,0,8,12,0,2,16,16,12,0,11,7,0,0,9,2,0,0,0,10,16,7,14,0,0,6\n4,4,10,16,9,16,16,0,0,16,14,2,0,0,4,1,0,16,8,0,2,0,0,0,0,16,16,16,16,16,0,0,0,0,4,0,0,16,16,0,0,0,0,0,0,8,7,0,2,15,6,0,2,16,4,0,0,0,15,9,6,16,4,2,5\n0,4,4,10,14,16,16,3,1,0,16,16,0,0,10,11,1,0,0,0,0,1,16,10,0,0,0,0,0,16,16,0,0,0,0,0,15,9,0,0,0,0,0,16,9,4,0,0,4,7,10,8,3,0,0,0,0,0,2,16,16,13,16,16,2\n0,2,0,3,0,0,0,2,0,0,0,9,16,4,8,1,0,13,16,16,0,0,0,0,0,0,13,6,10,0,0,0,0,2,10,6,16,16,7,0,0,0,13,16,0,3,4,7,0,0,16,16,0,0,6,10,0,0,10,7,0,0,15,4,6\n0,7,16,7,10,16,0,4,0,14,16,0,0,13,12,1,0,0,0,0,0,5,16,0,0,0,0,0,7,15,0,0,0,0,0,16,16,0,0,8,0,0,16,4,0,0,4,0,3,16,16,4,0,0,0,0,0,6,16,11,13,15,16,0,2\n0,4,4,16,16,16,1,0,0,15,9,0,0,7,4,0,0,3,0,0,0,12,16,0,1,3,0,8,16,14,0,0,4,0,0,0,0,16,3,0,0,0,0,0,0,13,5,0,4,9,5,0,0,13,16,0,0,0,4,2,16,16,0,0,3\n0,0,0,0,0,0,0,0,0,0,16,16,5,0,0,4,8,5,10,6,0,5,0,2,16,0,9,9,0,0,0,0,0,0,12,7,0,0,0,0,0,0,16,9,5,0,3,0,0,0,15,9,0,0,0,0,0,0,15,16,2,0,4,3,1\n0,0,0,0,0,0,0,3,0,0,3,16,16,7,16,0,0,0,6,16,0,0,13,10,0,0,16,0,0,0,2,5,0,0,7,0,0,0,0,16,0,0,16,0,0,0,0,16,1,0,5,0,0,0,0,16,0,0,14,11,0,0,5,10,0\n0,10,16,8,8,10,0,0,0,16,11,0,0,15,4,0,0,1,0,0,0,7,8,0,0,0,0,3,13,11,3,0,0,0,0,13,16,0,0,7,0,0,16,10,0,0,4,0,5,16,8,0,0,0,0,0,0,2,8,7,16,16,11,0,2\n0,0,0,7,9,1,0,0,0,0,12,16,6,4,0,0,1,11,0,13,16,0,0,0,0,0,0,15,10,0,0,0,0,0,0,16,7,0,0,0,0,0,1,16,16,0,2,0,3,0,0,16,9,10,0,8,0,11,7,9,16,11,15,0,1\n0,0,0,8,16,8,0,0,4,8,2,16,11,0,9,0,0,9,0,16,13,3,0,0,0,0,3,7,13,0,0,0,0,0,1,15,11,6,1,0,0,0,0,10,16,4,0,4,0,0,0,16,8,2,0,0,0,8,10,13,14,16,16,0,1\n0,0,4,16,12,16,4,0,0,16,16,0,3,0,0,0,0,16,8,0,0,0,0,0,0,16,15,14,7,16,0,0,0,12,16,0,0,16,6,0,0,16,16,0,1,16,10,1,0,11,16,0,0,16,15,0,3,0,16,16,5,16,0,2,6\n8,4,16,11,7,12,0,0,0,4,0,0,6,16,0,0,10,0,0,16,5,4,0,0,0,0,0,14,16,3,0,0,0,0,16,5,2,0,8,0,2,0,16,7,0,0,0,0,3,16,16,0,0,0,0,1,4,7,6,1,0,0,4,0,7\n0,8,11,4,4,11,14,0,0,2,4,0,0,6,16,0,0,0,0,0,4,15,0,0,0,0,0,0,16,16,0,0,1,0,0,9,11,0,0,4,0,0,0,5,16,0,8,0,0,0,10,14,0,1,1,0,0,0,5,7,1,0,0,0,7\n0,0,13,16,16,16,0,0,0,11,16,0,0,16,16,0,0,0,0,0,0,12,8,0,0,0,4,2,16,12,2,0,0,0,0,13,16,0,8,0,0,4,16,16,0,0,0,0,0,16,11,0,4,0,4,0,0,16,7,14,9,8,15,0,2\n0,0,0,0,16,16,0,0,0,0,0,16,16,11,0,10,0,2,11,0,13,16,0,0,2,0,0,0,15,16,0,0,0,0,0,0,7,4,2,0,0,0,0,0,11,12,0,0,0,0,0,0,12,16,0,0,0,0,8,2,16,16,2,12,1\n15,11,0,0,16,15,0,0,3,0,0,0,10,15,0,0,0,0,9,16,13,0,0,0,0,0,0,0,16,16,0,0,0,0,2,0,14,11,0,0,5,9,0,3,11,12,0,2,8,12,8,8,10,0,0,0,0,0,0,0,0,0,0,3,3\n0,7,6,16,9,16,9,0,3,4,0,0,0,16,16,0,0,0,3,0,8,12,0,0,0,0,0,0,11,16,0,0,0,0,0,9,11,0,0,0,3,0,0,8,4,0,0,0,0,0,8,9,0,0,0,0,0,0,15,6,0,0,0,0,7\n0,0,3,12,15,16,1,0,7,5,10,0,0,16,12,0,0,0,0,0,0,5,10,0,0,0,0,0,16,16,0,0,0,0,0,12,4,1,0,0,0,0,16,16,0,0,11,0,1,16,16,0,0,4,0,0,0,5,14,14,15,16,16,0,2\n0,3,12,16,16,14,0,0,8,6,13,0,0,16,16,0,0,0,3,0,0,16,13,0,0,0,0,0,16,9,3,0,0,0,0,16,5,1,4,0,0,0,16,15,0,2,0,0,0,8,16,4,0,0,0,2,0,14,16,16,13,11,10,0,2\n0,16,12,5,3,16,15,0,0,0,0,0,3,11,12,0,0,0,0,0,16,16,0,0,0,0,0,0,16,16,0,0,0,0,4,16,7,0,0,0,0,0,0,16,16,0,13,0,0,0,11,16,0,0,0,0,2,1,10,16,0,0,0,0,7\n2,0,4,0,0,1,2,0,0,0,0,6,16,16,16,0,0,0,10,16,0,0,7,14,0,0,0,0,0,2,4,9,0,2,0,0,6,16,16,0,0,0,0,0,0,3,7,9,0,0,0,0,0,0,16,16,0,0,14,16,3,4,14,14,3\n0,0,9,5,16,16,0,0,0,16,13,2,0,10,10,0,0,11,16,0,0,11,16,0,0,0,12,13,16,16,0,0,0,16,13,0,0,16,16,0,0,11,16,0,3,13,16,0,0,16,16,2,4,8,10,3,4,2,14,13,15,13,0,0,8\n0,2,0,15,16,3,0,0,0,1,11,8,3,0,0,3,5,16,0,13,16,0,0,0,0,0,2,16,8,0,0,0,0,0,0,15,14,0,0,2,4,0,0,9,15,1,3,4,0,0,0,9,14,6,0,6,0,11,13,14,14,16,10,0,1\n0,0,8,3,9,10,0,0,0,16,16,0,0,6,15,8,0,10,9,0,4,16,8,0,0,3,15,16,16,16,0,0,0,8,9,0,0,10,16,0,0,13,16,0,0,6,7,0,0,15,16,0,0,11,6,0,0,0,13,6,16,16,0,0,8\n0,5,15,16,12,16,0,0,0,16,12,0,0,14,10,0,0,6,16,0,2,16,16,2,0,0,10,16,16,16,0,0,1,16,16,0,2,10,16,0,0,10,14,0,0,16,16,0,0,2,16,0,0,16,16,0,0,0,11,16,11,16,0,2,8\n2,0,2,4,9,7,0,0,0,4,0,15,9,14,0,0,0,3,16,1,10,12,2,0,0,13,1,0,16,16,4,0,0,16,8,3,15,16,12,0,0,0,0,0,11,14,0,0,0,3,0,0,10,9,0,0,0,0,0,1,11,15,4,0,4\n0,0,6,15,16,12,0,0,10,10,10,0,0,2,0,0,0,13,7,10,4,0,1,0,1,7,9,12,16,13,0,0,0,16,13,4,1,12,16,0,0,11,5,0,0,16,10,6,0,16,6,0,1,8,16,1,0,0,16,7,13,3,0,0,6\n0,0,10,11,10,16,3,2,0,14,16,0,0,11,14,0,0,4,0,0,0,9,6,3,0,8,0,16,16,9,0,0,0,0,0,0,0,12,10,0,0,1,0,0,0,13,16,0,0,2,8,0,0,16,8,3,3,0,16,16,16,13,0,10,3\n0,0,4,0,0,0,1,0,1,2,0,14,14,0,1,0,3,4,12,14,11,0,0,0,3,7,0,16,15,0,0,0,8,0,0,15,13,3,0,0,16,16,13,12,15,16,0,4,0,0,0,13,9,0,0,0,0,0,0,13,4,0,0,0,4\n0,0,0,0,0,0,0,0,0,0,16,13,16,13,11,16,0,0,11,16,10,0,4,0,0,0,15,14,0,0,0,0,0,0,16,9,16,16,9,0,0,0,0,0,0,0,6,16,0,0,7,0,0,0,5,16,0,0,12,14,0,12,10,10,5\n0,14,6,16,12,0,0,0,10,8,0,0,10,10,0,0,16,8,0,0,8,9,0,0,0,11,16,14,16,12,0,0,0,0,0,0,2,14,11,0,0,0,0,0,10,16,1,0,0,2,0,13,15,0,2,0,0,16,16,16,0,0,0,2,9\n0,16,16,15,5,0,0,1,16,9,0,0,10,8,0,0,5,16,0,0,12,14,0,0,0,15,15,16,16,8,0,0,0,0,0,0,12,8,0,0,0,0,0,0,16,14,0,0,0,0,0,11,4,0,4,0,3,11,16,6,0,0,2,0,9\n0,0,0,9,14,16,10,0,0,0,5,13,0,0,11,12,0,0,16,0,0,0,0,6,0,2,16,0,0,0,0,16,0,0,16,3,0,0,0,4,0,0,14,4,0,0,0,16,0,3,15,16,4,1,11,16,0,0,0,16,16,9,16,0,0\n0,0,0,0,0,0,0,0,16,16,6,16,4,16,2,0,16,16,4,0,0,0,0,0,16,10,0,4,0,9,0,0,12,16,16,15,5,0,0,0,0,0,0,0,16,10,0,0,4,0,0,0,16,7,0,0,8,6,0,0,16,10,0,0,5\n0,0,16,10,16,16,3,0,0,7,7,2,9,12,6,4,0,11,8,0,0,10,9,0,1,0,12,16,10,9,12,0,2,0,0,0,1,10,16,10,8,1,2,0,0,16,16,0,0,0,0,0,16,6,0,6,0,3,15,12,9,0,0,0,9\n0,0,10,8,5,10,7,0,0,16,4,0,0,11,14,2,0,0,3,0,0,11,16,0,0,0,0,11,12,16,1,0,0,0,0,0,0,16,8,0,0,4,0,0,0,8,6,0,2,9,16,0,3,11,13,0,4,0,13,16,11,16,1,0,3\n0,4,16,5,5,8,0,0,0,16,9,1,1,3,16,0,0,15,12,0,3,16,15,0,0,0,11,16,16,12,0,0,0,8,16,0,0,16,16,0,2,16,11,0,3,16,13,0,0,16,16,4,0,8,16,0,0,6,11,15,16,10,3,0,8\n2,0,0,0,3,15,0,0,0,0,0,8,10,13,0,0,3,4,16,0,16,8,2,0,0,16,0,0,8,16,0,0,0,13,10,10,16,11,16,0,0,0,0,0,16,16,0,0,0,0,0,0,14,3,0,0,0,0,1,5,16,12,8,0,4\n3,0,3,15,16,11,0,0,0,9,9,0,3,16,16,0,0,3,0,0,0,0,3,9,0,12,1,0,0,0,16,0,3,7,0,0,0,0,5,0,0,14,0,0,1,0,16,0,0,13,16,0,0,7,16,0,0,0,16,16,13,15,0,0,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "With 30 150 1: pixels features 64 test 73.3 percent; edge maps features 144 test 70.0 percent."
+    },
+    {
+     "test": 1,
+     "why": "With 25 120 1: pixels features 64 test 45.7 percent; edge maps features 144 test 51.4 percent."
+    },
+    {
+     "test": 2,
+     "why": "With 40 150 0.5: pixels features 64 test 85.0 percent; edge maps features 144 test 80.0 percent."
+    }
+   ],
+   "hints": {
+    "idea": "Filters turn pixels into edge answers; a softmax layer on top of them is a tiny CNN with fixed filters.",
+    "approach": "Positive and negative versions of a filter with ReLU keep rising and falling edges apart; join the four maps with np.concatenate.",
+    "outline": "feats = [concat(ReLU(conv2d(p, f)).reshape(-1) for f in filters) for p in imgs] / 48; train and test on pixels and on feats; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the digits and reshape to (n, 8, 8).",
+     "Make the 144 edge features per picture and divide by 48.",
+     "Make the 64 pixel features / 16.",
+     "Train and test the softmax layer on each.",
+     "Print both lines."
+    ],
+    "why": "On these noisy, sometimes moved digits the hand-picked edge maps win on some files and lose on others: four fixed filters are not enough. A real CNN learns its filters from the data (9.4), and that is where it gets its edge. Time O(epochs n 1440)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef softmax(Z):\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef train(X, y, epochs, lr):\n    Y = np.eye(10)[y]\n    W, b = np.zeros((X.shape[1], 10)), np.zeros(10)\n    for _ in range(epochs):\n        dZ = (softmax(X @ W + b) - Y) / len(X)\n        W -= lr * X.T @ dZ\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\n\ndef accuracy(X, y, W, b):\n    return 100 * np.mean((X @ W + b).argmax(axis=1) == y)\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\ndf = pd.read_csv(\"digits.csv\")\nimgs = df[[f\"p{k}\" for k in range(64)]].to_numpy().reshape(-1, 8, 8)\ny = df[\"digit\"].to_numpy()\nn_train, epochs, lr = input().split()\nn_train, epochs, lr = int(n_train), int(epochs), float(lr)\nv = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])\nfilters = [v, -v, v.T, -v.T]\nfeats = np.array([np.concatenate([np.maximum(0, conv2d(p, f)).reshape(-1) for f in filters]) for p in imgs]) / 48\npixels = imgs.reshape(len(imgs), 64) / 16\nfor name, X in [(\"pixels\", pixels), (\"edge maps\", feats)]:\n    W, b = train(X[:n_train], y[:n_train], epochs, lr)\n    print(f\"{name} features {X.shape[1]} test {accuracy(X[n_train:], y[n_train:], W, b):.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef softmax(Z):\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef train(X, y, epochs, lr):\n    Y = np.eye(10)[y]\n    W, b = np.zeros((X.shape[1], 10)), np.zeros(10)\n    for _ in range(epochs):\n        dZ = (softmax(X @ W + b) - Y) / len(X)\n        W -= lr * X.T @ dZ\n        b -= lr * dZ.sum(axis=0)\n    return W, b\n\n\ndef accuracy(X, y, W, b):\n    return 100 * np.mean((X @ W + b).argmax(axis=1) == y)\n\ndef conv2d(img, f):\n    k = f.shape[0]\n    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1\n    out = np.zeros((n_r, n_c), dtype=int)\n    for r in range(n_r):\n        for c in range(n_c):\n            out[r, c] = (img[r:r + k, c:c + k] * f).sum()\n    return out\n\ndf = pd.read_csv(\"digits.csv\")\nimgs = df[[f\"p{k}\" for k in range(64)]].to_numpy().reshape(-1, 8, 8)\ny = df[\"digit\"].to_numpy()\nn_train, epochs, lr = input().split()\nn_train, epochs, lr = int(n_train), int(epochs), float(lr)\npixels = imgs.reshape(len(imgs), 64) / 16\nW, b = train(pixels[:n_train], y[:n_train], epochs, lr)\nprint(f\"pixels features 64 test {accuracy(pixels[n_train:], y[n_train:], W, b):.1f} percent\")\n# four filters v, -v, v.T, -v.T; ReLU of each 6 x 6 map; 144 features / 48; train and test the same way\nprint(f\"edge maps features 144 test {0:.1f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Using the four maps without ReLU.",
+    "why": "v and -v give the same map with opposite signs; ReLU keeps only the positive part of each, so rising and falling edges become different features."
+   }
+  }
+ ]
+}

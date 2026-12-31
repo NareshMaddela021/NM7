@@ -1,0 +1,542 @@
+{
+ "id": "dl-12-1",
+ "course": "dl",
+ "chapter": 12,
+ "n": 1,
+ "title": "Tokens",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student cuts Telugu and English reviews into tokens with the course rule, builds a vocabulary, maps new words to <unk>, pads to one length and splits words into letter pieces.",
+ "words": [
+  {
+   "te": "టోకెన్",
+   "en": "token",
+   "meaning": "One piece of text the model reads, here a word: text.lower().replace(\",\", \" \").split() gives the tokens."
+  },
+  {
+   "te": "పదజాలం",
+   "en": "vocabulary",
+   "meaning": "A dict that gives every known token a number; built from the training reviews only."
+  },
+  {
+   "te": "టోకెన్ సంఖ్య",
+   "en": "token id",
+   "meaning": "The number of a token in the vocabulary; a review becomes a list of ids."
+  },
+  {
+   "te": "తెలియని పదం",
+   "en": "unknown token <unk>",
+   "meaning": "Id 1: every word that is not in the vocabulary gets it, so new words never crash the program."
+  },
+  {
+   "te": "నింపడం",
+   "en": "padding <pad>",
+   "meaning": "Id 0 added at the end of short reviews (and long ones cut) so a batch has one length."
+  },
+  {
+   "te": "అక్షర ముక్కలు",
+   "en": "letter pieces",
+   "meaning": "Short runs of k letters inside a word; a new word still shares pieces with known words."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Text into tokens",
+   "text": "నెట్‌వర్క్ (network) అక్షరాలను చదవలేదు, అది సంఖ్యలనే తీసుకుంటుంది. అందుకే మొదట వాక్యాన్ని చిన్న ముక్కలుగా కోస్తాం; ఒక్కో ముక్కే టోకెన్ (token). మన course నియమం ఒకే లైన్: text.lower().replace(\",\", \" \").split(). లైన్ వారీగా: lower() ఇంగ్లీష్ పెద్ద అక్షరాలను చిన్నవి చేస్తుంది, అప్పుడు Battery, battery ఒకే పదం. తెలుగులో పెద్ద, చిన్న అక్షరాలు లేవు, కాబట్టి తెలుగు పదాలు మారవు. replace కామాను ఖాళీగా మారుస్తుంది; split() ఖాళీల దగ్గర కోస్తుంది. ఫలితం: ఇంగ్లీష్ review కు 7 టోకెన్లు, తెలుగు review కు 5. ఎక్కడ వాడతారు: shopping app లో తెలుగు, ఇంగ్లీష్ reviews ని వేరు చేయడం, తెలుగు voice assistant కి వచ్చిన వాక్యాలు, ఫారాల్లో రాసిన చిరునామాలు.",
+   "program": true,
+   "prompt": [
+    "# two reviews from reviews.csv, one English, one Telugu",
+    "reviews = [\"Battery lasts two days, very good phone\",",
+    "           \"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\"]",
+    "",
+    "for text in reviews:",
+    "    tokens = text.lower().replace(\",\", \" \").split()",
+    "    print(len(tokens), \"tokens:\", \" | \".join(tokens))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "7 tokens: battery | lasts | two | days | very | good | phone",
+    "5 tokens: బ్యాటరీ | చాలా | బాగుంది | ఫోన్ | సూపర్"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "# two reviews from reviews.csv, one English, one Telugu",
+        "reviews = [\"Battery lasts two days, very good phone\",",
+        "           \"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\"]",
+        "",
+        "for text in reviews:",
+        "    tokens = text.lower().replace(\",\", \" \").split()",
+        "    print(len(tokens), \"tokens:\", \" | \".join(tokens))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "7 tokens: battery | lasts | two | days | very | good | phone",
+        "5 tokens: బ్యాటరీ | చాలా | బాగుంది | ఫోన్ | సూపర్"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A vocabulary gives every word a number",
+   "text": "ప్రతి కొత్త పదానికి ఒక సంఖ్య ఇచ్చే పుస్తకమే పదజాలం (vocabulary); ఆ సంఖ్యే టోకెన్ సంఖ్య (token id). రెండు సంఖ్యలు ముందే రిజర్వ్: 0 అంటే <pad> (నింపే ఖాళీ), 1 అంటే <unk> (తెలియని పదం). లైన్ వారీగా: vocab ఒక dict, <pad> 0, <unk> 1 తో మొదలు. రెండు loops ప్రతి training review లోని ప్రతి టోకెన్‌ను చూస్తాయి. పదం vocab లో లేకపోతే దానికి len(vocab) ఇస్తాం: అదే తర్వాతి ఖాళీ సంఖ్య. కాబట్టి పదాలు మొదట కనిపించిన క్రమంలో 2, 3, 4 ... పొందుతాయి. ఇక్కడ 4 reviews నుంచి 26 పదాలు వచ్చాయి (<pad>, <unk> తో కలిపి). చివర్లో తెలుగు review ని ids గా మార్చాం: network చూసేది ఈ సంఖ్యల వరుస మాత్రమే.",
+   "program": true,
+   "prompt": [
+    "train = [\"Battery lasts two days, very good phone\",",
+    "         \"Screen cracked in one week, waste of money\",",
+    "         \"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",",
+    "         \"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\"]",
+    "",
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1}",
+    "for text in train:",
+    "    for w in text.lower().replace(\",\", \" \").split():",
+    "        if w not in vocab:",
+    "            vocab[w] = len(vocab)        # the next free number",
+    "",
+    "print(\"vocabulary size:\", len(vocab))",
+    "print(\"first ids:\", \" \".join(f\"{w}={i}\" for w, i in list(vocab.items())[:5]))",
+    "text = \"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\"",
+    "ids = [vocab[w] for w in text.lower().replace(\",\", \" \").split()]",
+    "print(\"ids:\", ids)"
+   ],
+   "newLine": 9,
+   "answer": [
+    "vocabulary size: 26",
+    "first ids: <pad>=0 <unk>=1 battery=2 lasts=3 two=4",
+    "ids: [17, 18, 19, 20, 21]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "train = [\"Battery lasts two days, very good phone\",",
+        "         \"Screen cracked in one week, waste of money\",",
+        "         \"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",",
+        "         \"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\"]",
+        "",
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1}",
+        "for text in train:",
+        "    for w in text.lower().replace(\",\", \" \").split():",
+        "        if w not in vocab:",
+        "            vocab[w] = len(vocab)        # the next free number",
+        "",
+        "print(\"vocabulary size:\", len(vocab))",
+        "print(\"first ids:\", \" \".join(f\"{w}={i}\" for w, i in list(vocab.items())[:5]))",
+        "text = \"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\"",
+        "ids = [vocab[w] for w in text.lower().replace(\",\", \" \").split()]",
+        "print(\"ids:\", ids)"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "vocabulary size: 26",
+        "first ids: <pad>=0 <unk>=1 battery=2 lasts=3 two=4",
+        "ids: [17, 18, 19, 20, 21]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Unknown words get the <unk> id",
+   "text": "కొత్త review లో training లో ఎప్పుడూ చూడని పదం రావచ్చు; దానికి vocab లో సంఖ్య లేదు. vocab[w] అయితే KeyError తో program ఆగిపోతుంది. అందుకే vocab.get(w, 1) వాడతాం: పదం ఉంటే దాని id, లేకపోతే 1, అంటే <unk>. లైన్ వారీగా: ఒకే vocab, రెండు కొత్త reviews; ప్రతి టోకెన్‌కు get; ఎన్ని 1 లు వచ్చాయో ids.count(1) లెక్కిస్తుంది. తెలుగు review లో 2 పదాలు తెలియనివి: బాగా, పనిచేస్తుంది ఈ నాలుగు reviews లో లేవు. పొడవు మారదు, స్థానం మారదు; network <unk> కోసం ఒకే ఒక వెక్టర్ నేర్చుకుంటుంది. తెలుగులో ఒకే పదానికి చాలా రూపాలు (బాగుంది, బాగా, బాగాలేదు), కాబట్టి చిన్న data లో <unk> లు ఎక్కువ.",
+   "program": true,
+   "prompt": [
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"battery\": 2, \"lasts\": 3, \"two\": 4,",
+    "         \"days\": 5, \"very\": 6, \"good\": 7, \"phone\": 8, \"బ్యాటరీ\": 9,",
+    "         \"చాలా\": 10, \"బాగుంది\": 11, \"ఫోన్\": 12, \"సూపర్\": 13}",
+    "",
+    "new_reviews = [\"Very good battery, phone heats up\",",
+    "               \"ఫోన్ చాలా బాగా పనిచేస్తుంది\"]",
+    "for text in new_reviews:",
+    "    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+    "    print(ids, \"unknown:\", ids.count(1))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "[6, 7, 2, 8, 1, 1] unknown: 2",
+    "[12, 10, 1, 1] unknown: 2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"battery\": 2, \"lasts\": 3, \"two\": 4,",
+        "         \"days\": 5, \"very\": 6, \"good\": 7, \"phone\": 8, \"బ్యాటరీ\": 9,",
+        "         \"చాలా\": 10, \"బాగుంది\": 11, \"ఫోన్\": 12, \"సూపర్\": 13}",
+        "",
+        "new_reviews = [\"Very good battery, phone heats up\",",
+        "               \"ఫోన్ చాలా బాగా పనిచేస్తుంది\"]",
+        "for text in new_reviews:",
+        "    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+        "    print(ids, \"unknown:\", ids.count(1))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[6, 7, 2, 8, 1, 1] unknown: 2",
+        "[12, 10, 1, 1] unknown: 2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Padding: one length for the whole batch",
+   "text": "Reviews పొడవులు వేరు, కానీ network ఒక batch ను ఒకే దీర్ఘచతురస్రంగా (batch, words) తీసుకుంటుంది. అందుకే ప్రతి వరుసను ఒకే పొడవు L కు తెస్తాం: చిన్న వరుస చివర 0 (<pad>) లు చేర్చడమే నింపడం (padding); పెద్ద వరుసను L దగ్గర కోస్తాం (cut). లైన్ వారీగా: ids[:L] మొదటి L ids ను ఉంచుతుంది; [0] * (L - len(cut)) తగినన్ని సున్నాలు; np.array ఒక (3, 6) matrix ఇస్తుంది. 7 పదాల మూడో review తన చివరి పదాన్ని కోల్పోయింది: L ను ఎంచుకునేటప్పుడు ఇది గుర్తుంచుకోండి. (X != 0) నిజమైన పదాల ముసుగు (mask); దాని వరుస మొత్తం ప్రతి review పొడవు: [5 4 6].",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "batch = [[9, 10, 11, 12, 13],      # బ్యాటరీ చాలా బాగుంది ఫోన్ సూపర్",
+    "         [12, 10, 1, 1],           # ఫోన్ చాలా <unk> <unk>",
+    "         [2, 3, 4, 5, 6, 7, 8]]    # battery lasts two days very good phone",
+    "L = 6",
+    "rows = []",
+    "for ids in batch:",
+    "    cut = ids[:L]",
+    "    rows.append(cut + [0] * (L - len(cut)))",
+    "X = np.array(rows)",
+    "print(X)",
+    "print(\"shape:\", X.shape)",
+    "print(\"lengths:\", (X != 0).sum(axis=1))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "[[ 9 10 11 12 13  0]",
+    " [12 10  1  1  0  0]",
+    " [ 2  3  4  5  6  7]]",
+    "shape: (3, 6)",
+    "lengths: [5 4 6]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "batch = [[9, 10, 11, 12, 13],      # బ్యాటరీ చాలా బాగుంది ఫోన్ సూపర్",
+        "         [12, 10, 1, 1],           # ఫోన్ చాలా <unk> <unk>",
+        "         [2, 3, 4, 5, 6, 7, 8]]    # battery lasts two days very good phone",
+        "L = 6",
+        "rows = []",
+        "for ids in batch:",
+        "    cut = ids[:L]",
+        "    rows.append(cut + [0] * (L - len(cut)))",
+        "X = np.array(rows)",
+        "print(X)",
+        "print(\"shape:\", X.shape)",
+        "print(\"lengths:\", (X != 0).sum(axis=1))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[ 9 10 11 12 13  0]",
+        " [12 10  1  1  0  0]",
+        " [ 2  3  4  5  6  7]]",
+        "shape: (3, 6)",
+        "lengths: [5 4 6]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Letter pieces for a new Telugu word",
+   "text": "ఇప్పుడు మీరు ఊహించండి. బాగాలేదు (బాగా లేదు) vocab లో లేదు, కాబట్టి పదాల స్థాయిలో అది <unk>. కానీ పదాన్ని చిన్న అక్షర ముక్కలు (letter pieces) గా కోస్తే, తెలిసిన పదాలతో కొన్ని ముక్కలు కలుస్తాయి. లైన్ వారీగా: pieces(word, k) ప్రతి స్థానం నుంచి k అక్షరాల ముక్క తీస్తుంది; k కంటే చిన్న పదం అలాగే ఉంటుంది. Python లో బా అంటే రెండు అక్షరాలు (బ, ా గుర్తు), కాబట్టి len(\"బాగుంది\") 7, కొన్ని ముక్కలు గుర్తుతో మొదలవుతాయి. set లు కలిసిన ముక్కలను లెక్కిస్తాయి. కోడ్ చదివి, జవాబు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "def pieces(word, k=3):",
+    "    if len(word) <= k:",
+    "        return [word]",
+    "    return [word[i:i + k] for i in range(len(word) - k + 1)]",
+    "",
+    "new = \"బాగాలేదు\"                 # not good: not in the vocabulary",
+    "print(new, \"has\", len(new), \"letters:\", \" \".join(pieces(new)))",
+    "for known in [\"బాగుంది\", \"బాలేదు\"]:",
+    "    shared = set(pieces(new)) & set(pieces(known))",
+    "    print(known, \"shares\", len(shared), \"pieces:\", \" \".join(sorted(shared)))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "బాగాలేదు has 8 letters: బాగ ాగా గాల ాలే లేద ేదు",
+    "బాగుంది shares 1 pieces: బాగ",
+    "బాలేదు shares 3 pieces: లేద ాలే ేదు"
+   ],
+   "guess": {
+    "question": "బాగాలేదు (not good) is an unknown word. Which known word shares more letter pieces of 3 with it?",
+    "options": [
+     "బాగుంది (good)",
+     "బాలేదు (not good)",
+     "Both share the same number",
+     "Neither shares any piece"
+    ],
+    "answer": 1,
+    "explain": "బాలేదు shares 3 pieces (the not-good ending), బాగుంది only 1. Pieces link the unknown word to a word with its meaning, though not perfectly: one piece also matches good."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def pieces(word, k=3):",
+        "    if len(word) <= k:",
+        "        return [word]",
+        "    return [word[i:i + k] for i in range(len(word) - k + 1)]",
+        "",
+        "new = \"బాగాలేదు\"                 # not good: not in the vocabulary",
+        "print(new, \"has\", len(new), \"letters:\", \" \".join(pieces(new)))",
+        "for known in [\"బాగుంది\", \"బాలేదు\"]:",
+        "    shared = set(pieces(new)) & set(pieces(known))",
+        "    print(known, \"shares\", len(shared), \"pieces:\", \" \".join(sorted(shared)))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def pieces(word, k=3):",
+        "    if len(word) <= k:",
+        "        return [word]",
+        "    return [word[i:i + k] for i in range(len(word) - k + 1)]",
+        "",
+        "new = \"బాగాలేదు\"                 # not good: not in the vocabulary",
+        "print(new, \"has\", len(new), \"letters:\", \" \".join(pieces(new)))",
+        "for known in [\"బాగుంది\", \"బాలేదు\"]:",
+        "    shared = set(pieces(new)) & set(pieces(known))",
+        "    print(known, \"shares\", len(shared), \"pieces:\", \" \".join(sorted(shared)))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "బాగాలేదు has 8 letters: బాగ ాగా గాల ాలే లేద ేదు",
+        "బాగుంది shares 1 pieces: బాగ",
+        "బాలేదు shares 3 pieces: లేద ాలే ేదు"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: skipping lower() and the comma",
+   "text": "చాలామంది చేసే తప్పు: text.split() మాత్రమే వాడటం. Arjun అలా రాశాడు. అప్పుడు Good అనే పదం good కాదు, battery, (కామాతో) అనే టోకెన్ battery కాదు: రెండూ vocab లో దొరకవు, <unk> అవుతాయి. లైన్ వారీగా: ఒకే review ను రెండు విధాలుగా కోసి, ప్రతిదానికి ids, <unk> లెక్క. తప్పు విధానంలో 2 తెలియని పదాలు, సరైన నియమంలో 0. ఏ error రాదు, model మాత్రం నిశ్శబ్దంగా సమాచారం కోల్పోతుంది. సరిదిద్దడం: training లోనూ, prediction లోనూ ఒకే నియమం text.lower().replace(\",\", \" \").split(). ఒకే function లో పెట్టి రెండు చోట్లా అదే వాడండి.",
+   "program": true,
+   "prompt": [
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"battery\": 2, \"lasts\": 3, \"two\": 4,",
+    "         \"days\": 5, \"very\": 6, \"good\": 7, \"phone\": 8}",
+    "",
+    "text = \"Good battery, very good phone\"",
+    "wrong = text.split()                                 # Arjun's split",
+    "right = text.lower().replace(\",\", \" \").split()     # the course rule",
+    "for name, tokens in [(\"wrong\", wrong), (\"right\", right)]:",
+    "    ids = [vocab.get(w, 1) for w in tokens]",
+    "    print(name, tokens, ids, \"unknown:\", ids.count(1))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "wrong ['Good', 'battery,', 'very', 'good', 'phone'] [1, 1, 6, 7, 8] unknown: 2",
+    "right ['good', 'battery', 'very', 'good', 'phone'] [7, 2, 6, 7, 8] unknown: 0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"battery\": 2, \"lasts\": 3, \"two\": 4,",
+        "         \"days\": 5, \"very\": 6, \"good\": 7, \"phone\": 8}",
+        "",
+        "text = \"Good battery, very good phone\"",
+        "wrong = text.split()                                 # Arjun's split",
+        "right = text.lower().replace(\",\", \" \").split()     # the course rule",
+        "for name, tokens in [(\"wrong\", wrong), (\"right\", right)]:",
+        "    ids = [vocab.get(w, 1) for w in tokens]",
+        "    print(name, tokens, ids, \"unknown:\", ids.count(1))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong ['Good', 'battery,', 'very', 'good', 'phone'] [1, 1, 6, 7, 8] unknown: 2",
+        "right ['good', 'battery', 'very', 'good', 'phone'] [7, 2, 6, 7, 8] unknown: 0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Tokens, a vocabulary, ids and padding",
+   "text": "ఇదే టోకెనైజేషన్ (tokenisation): text ను టోకెన్లుగా కోసి, పదజాలంతో ids గా మార్చి, <unk> తో కొత్త పదాలను పట్టుకుని, padding తో ఒకే పొడవు చేయడం. ఒక function encode(text, vocab, L) మొత్తం పని చేస్తుంది; 12.2, 12.3 లో ఇదే వాడతాం. PyTorch లో ids ఒక torch.tensor (dtype int64), pad_sequence ఒక batch లోని వరుసలను పొడవైనదాని వరకు 0 తో నింపుతుంది. ఆ lines comments గా ఉన్నాయి: PyTorch ఈ browser లో run కాదు, Google Colab లో ప్రయత్నించండి. పెద్ద models (Chapter 14) పదాల బదులు నేర్చుకున్న ముక్కలు (subword pieces) వాడతాయి; అందుకే వాటికి <unk> చాలా అరుదు.",
+   "program": true,
+   "prompt": [
+    "def encode(text, vocab, L):",
+    "    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+    "    ids = ids[:L]",
+    "    return ids + [0] * (L - len(ids))",
+    "",
+    "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"battery\": 2, \"very\": 3, \"good\": 4, \"phone\": 5}",
+    "print(encode(\"Very good phone, good battery\", vocab, 6))",
+    "print(encode(\"Phone battery stopped working after three days\", vocab, 6))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch.nn.utils.rnn import pad_sequence",
+    "# a = torch.tensor([3, 4, 5, 4, 2])                  # Very good phone good battery",
+    "# b = torch.tensor([5, 2, 1])                        # Phone battery <unk>",
+    "# batch = pad_sequence([a, b], batch_first=True, padding_value=0)",
+    "# print(batch.shape)                                 # torch.Size([2, 5])",
+    "# print(batch[1].tolist())                           # [5, 2, 1, 0, 0]",
+    "# print(batch.dtype)                                 # torch.int64"
+   ],
+   "newLine": 1,
+   "answer": [
+    "[3, 4, 5, 4, 2, 0]",
+    "[5, 2, 1, 1, 1, 1]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def encode(text, vocab, L):",
+        "    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]",
+        "    ids = ids[:L]",
+        "    return ids + [0] * (L - len(ids))",
+        "",
+        "vocab = {\"<pad>\": 0, \"<unk>\": 1, \"battery\": 2, \"very\": 3, \"good\": 4, \"phone\": 5}",
+        "print(encode(\"Very good phone, good battery\", vocab, 6))",
+        "print(encode(\"Phone battery stopped working after three days\", vocab, 6))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch.nn.utils.rnn import pad_sequence",
+        "# a = torch.tensor([3, 4, 5, 4, 2])                  # Very good phone good battery",
+        "# b = torch.tensor([5, 2, 1])                        # Phone battery <unk>",
+        "# batch = pad_sequence([a, b], batch_first=True, padding_value=0)",
+        "# print(batch.shape)                                 # torch.Size([2, 5])",
+        "# print(batch[1].tolist())                           # [5, 2, 1, 0, 0]",
+        "# print(batch.dtype)                                 # torch.int64"
+       ],
+       "cur": 1
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[3, 4, 5, 4, 2, 0]",
+        "[5, 2, 1, 1, 1, 1]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Tokens: the course rule text.lower().replace(\",\", \" \").split(); lower() changes English only, Telugu has no capitals.",
+  "Vocabulary: <pad> is 0, <unk> is 1, then every new training word gets the next number in the order it first appears.",
+  "Token ids: vocab.get(w, 1), so a word never seen in training becomes <unk> (1) and nothing crashes.",
+  "Padding: cut each list to L ids and add 0s at the end; (X != 0).sum(axis=1) gives the real lengths.",
+  "Letter pieces of k letters let a new word (బాగాలేదు) share pieces with known ones (బాలేదు); Python counts a vowel sign as its own letter."
+ ],
+ "recap": [
+  "A network reads numbers, so text goes text, tokens, ids, padded rows: one rule, one vocabulary, used the same way in training and prediction.",
+  "Build the vocabulary from training reviews only; new words map to <unk> and short reviews are padded with 0.",
+  "In PyTorch, ids are an int64 tensor and pad_sequence pads a batch; try it in Google Colab."
+ ]
+}

@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-10-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Conv weights: k * k * c_in * c_out, plus c_out biases (none with bias=False); dense: n_in * n_out + n_out.",
+   "Valid conv output size: n - k + 1; pooling by s: n // s (9.2, 9.3).",
+   "Two 3 x 3 layers see a 5 x 5 patch: each k x k layer widens the view by k - 1.",
+   "Residual block: out = ReLU(F(x) + x); with a different size, out = ReLU(F(x) + x @ Ws).",
+   "Through many blocks the gradient multiplies (1 + slope of F), not the slope alone."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nlayer_list = [(3, 3, 32), (3, 32, 32)]   # (k, c_in, c_out)\nsizes = [k * k * ci * co + co for k, ci, co in layer_list]\nprint(sizes, sum(sizes))\n",
+    "note": "Weight counts of conv layers in a list; each has k * k * c_in filters weights per output channel plus a bias."
+   },
+   {
+    "code": "v = np.array([0.4, 0.0, 1.5])\nf_of_v = np.array([-0.6, 0.3, 0.1])\nblock_out = np.maximum(0, f_of_v + v)\n",
+    "note": "The skip: add the block's input to F's output, then ReLU."
+   },
+   {
+    "code": "proj = np.eye(2, 4)          # 2 numbers in, 4 out\nwide = v[:2] @ proj\n",
+    "note": "A projection matrix makes the skip the same length as F's output."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# from torchvision import models\n# net = models.resnet18(weights=\"DEFAULT\")   # pretrained in Colab\n# print(net.layer1[0])   # one BasicBlock\n",
+    "note": "torchvision has LeNet's grandchildren ready-made; weights=None builds the same model with random weights."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Adding F(x) + x when the block changed the number of channels.",
+    "fix": "Use a projection (x @ Ws, a 1 x 1 conv) on the skip so the shapes match."
+   },
+   {
+    "mistake": "Counting weights for the skip connection.",
+    "fix": "An identity skip is only an addition: 0 weights. Only a projection skip has weights."
+   },
+   {
+    "mistake": "Putting the ReLU before the addition: ReLU(F(x)) + x.",
+    "fix": "ResNet adds first, then applies ReLU: ReLU(F(x) + x)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A conv layer has 3 x 3 filters, 16 input channels and 32 output channels, with bias. How many weights?",
+   "options": [
+    "4,608",
+    "4,640",
+    "288",
+    "1,568"
+   ],
+   "answer": 1,
+   "explain": "3 x 3 x 16 x 32 = 4,608 filter weights plus 32 biases = 4,640."
+  },
+  {
+   "q": "Why did VGG use two 3 x 3 conv layers instead of one 5 x 5?",
+   "options": [
+    "They see a smaller patch",
+    "They see the same 5 x 5 patch with fewer weights and one more ReLU",
+    "Pooling needs 3 x 3 filters",
+    "3 x 3 filters have no bias"
+   ],
+   "answer": 1,
+   "explain": "Each 3 x 3 layer widens the view by 2, so two of them see 5 x 5. For C channels: 18 C x C weights instead of 25 C x C, and an extra non-linear step."
+  },
+  {
+   "q": "x = [1, 2] and F(x) = [-3, 0.5]. What does a residual block give?",
+   "options": [
+    "[0, 2.5]",
+    "[-2, 2.5]",
+    "[0, 0.5]",
+    "[1, 2]"
+   ],
+   "answer": 0,
+   "explain": "out = ReLU(F(x) + x) = ReLU([-2, 2.5]) = [0, 2.5]."
+  },
+  {
+   "q": "Each of 10 blocks has F slope 0.1. What is the gradient through the stack without skips and with skips?",
+   "options": [
+    "1e-10 and 1.1",
+    "1 and 1",
+    "1e-10 and about 2.59",
+    "0.1 and 1.1"
+   ],
+   "answer": 2,
+   "explain": "Plain: 0.1 multiplied 10 times = 1e-10. With skips each block's slope is 1 + 0.1, and 1.1 to the power 10 is about 2.59: the gradient stays alive."
+  },
+  {
+   "q": "A stage of a ResNet changes 64 channels to 128. What does its first block's skip need?",
+   "options": [
+    "Nothing: F(x) + x always works",
+    "A projection (1 x 1 conv) from 64 to 128 channels",
+    "A bigger learning rate",
+    "Dropout"
+   ],
+   "answer": 1,
+   "explain": "F(x) has 128 channels and x has 64, so they cannot be added. A 1 x 1 conv projection makes x 128 channels first."
+  }
+ ]
+}

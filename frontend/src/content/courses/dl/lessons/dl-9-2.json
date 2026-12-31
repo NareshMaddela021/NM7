@@ -1,0 +1,643 @@
+{
+ "id": "dl-9-2",
+ "course": "dl",
+ "chapter": 9,
+ "n": 2,
+ "title": "Convolution and filters",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out a 2-D convolution by hand in numpy (slide, multiply, add), uses vertical and horizontal edge filters, padding and stride, and the output size (n - k + 2p) // s + 1.",
+ "words": [
+  {
+   "te": "సంవలనం",
+   "en": "convolution",
+   "meaning": "Sliding a small filter over a picture and, at every place, multiplying the overlapping numbers and adding them up."
+  },
+  {
+   "te": "వడపోత",
+   "en": "filter (kernel)",
+   "meaning": "A small grid of weights, like 3 x 3, that looks for one pattern such as a vertical edge."
+  },
+  {
+   "te": "లక్షణ పటం",
+   "en": "feature map",
+   "meaning": "The grid of answers a filter gives, one number per place: big where the pattern is found."
+  },
+  {
+   "te": "అంచు",
+   "en": "edge",
+   "meaning": "A place where ink changes fast from light to dark; edge filters respond strongly there."
+  },
+  {
+   "te": "నింపడం",
+   "en": "padding",
+   "meaning": "Adding rings of zeros around the picture so the filter can also sit on the border; padding 1 keeps 8 x 8 at 8 x 8 for a 3 x 3 filter."
+  },
+  {
+   "te": "అడుగు",
+   "en": "stride",
+   "meaning": "How many pixels the filter jumps each time; stride 2 gives about half the places in each direction."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Slide, multiply, add",
+   "text": "సంవలనం (convolution) అంటే మూడు పనులు: ఒక చిన్న filter ను చిత్రం మీద పెట్టడం, ఒకదానిపై ఒకటి ఉన్న సంఖ్యలను గుణించడం, అన్నీ కలపడం. లైన్ వారీగా: img ఒక 5 x 5 చిత్రం, కుడి సగం చీకటి (9). f అనేది 3 x 3 నిలువు అంచు filter (vertical edge filter): ఎడమ నిలువు వరుస -1, కుడిది +1. window = img[0:3, 0:3] ఎగువ ఎడమ మూల ముక్క. window * f ప్రతి స్థానంలో గుణిస్తుంది, .sum() కలుపుతుంది: 27. ఎడమ చీకటి లేదు, కుడి చీకటి ఉంది: అంటే ఇక్కడ ఒక అంచు (edge) ఉంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "img = np.array([[0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9]])     # dark on the right half",
+    "f = np.array([[-1, 0, 1],",
+    "              [-1, 0, 1],",
+    "              [-1, 0, 1]])           # a vertical edge filter",
+    "window = img[0:3, 0:3]              # the top-left 3 x 3 piece",
+    "print(window)",
+    "print(window * f)",
+    "print(\"sum:\", (window * f).sum())"
+   ],
+   "newLine": 11,
+   "answer": [
+    "[[0 0 9]",
+    " [0 0 9]",
+    " [0 0 9]]",
+    "[[0 0 9]",
+    " [0 0 9]",
+    " [0 0 9]]",
+    "sum: 27"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "img = np.array([[0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9]])     # dark on the right half",
+        "f = np.array([[-1, 0, 1],",
+        "              [-1, 0, 1],",
+        "              [-1, 0, 1]])           # a vertical edge filter",
+        "window = img[0:3, 0:3]              # the top-left 3 x 3 piece",
+        "print(window)",
+        "print(window * f)",
+        "print(\"sum:\", (window * f).sum())"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[[0 0 9]",
+        " [0 0 9]",
+        " [0 0 9]]",
+        "[[0 0 9]",
+        " [0 0 9]",
+        " [0 0 9]]",
+        "sum: 27"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Slide over every place: the feature map",
+   "text": "ఇప్పుడు అదే filter ను ప్రతి స్థానానికి జరుపుదాం (slide). లైన్ వారీగా: conv2d() లో k = 3. ఎన్ని స్థానాలు? 5 - 3 + 1 = 3 వరుసలు, 3 నిలువు వరుసలు. రెండు loops ప్రతి (r, c) వద్ద window ను తీసుకుని గుణించి కలుపుతాయి. ఫలితం ఒక 3 x 3 లక్షణ పటం (feature map). మొదటి రెండు నిలువు వరుసలు 27: ఆ windows లో ఎడమ తెలుపు, కుడి చీకటి, అంటే అంచు (edge). చివరి నిలువు వరుస 0: అక్కడ అంతా చీకటే, అంచు లేదు. Filter 'ఎక్కడ అంచు ఉంది' అనే ప్రశ్నకు జవాబు పటంగా ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "img = np.array([[0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9]])     # dark on the right half",
+    "f = np.array([[-1, 0, 1],",
+    "              [-1, 0, 1],",
+    "              [-1, 0, 1]])           # a vertical edge filter",
+    "def conv2d(img, f):",
+    "    k = f.shape[0]",
+    "    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1",
+    "    out = np.zeros((n_r, n_c), dtype=int)",
+    "    for r in range(n_r):",
+    "        for c in range(n_c):",
+    "            out[r, c] = (img[r:r + k, c:c + k] * f).sum()",
+    "    return out",
+    "",
+    "fmap = conv2d(img, f)",
+    "print(\"feature map shape:\", fmap.shape)",
+    "print(fmap)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "feature map shape: (3, 3)",
+    "[[27 27  0]",
+    " [27 27  0]",
+    " [27 27  0]]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "img = np.array([[0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9]])     # dark on the right half",
+        "f = np.array([[-1, 0, 1],",
+        "              [-1, 0, 1],",
+        "              [-1, 0, 1]])           # a vertical edge filter",
+        "def conv2d(img, f):",
+        "    k = f.shape[0]",
+        "    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1",
+        "    out = np.zeros((n_r, n_c), dtype=int)",
+        "    for r in range(n_r):",
+        "        for c in range(n_c):",
+        "            out[r, c] = (img[r:r + k, c:c + k] * f).sum()",
+        "    return out",
+        "",
+        "fmap = conv2d(img, f)",
+        "print(\"feature map shape:\", fmap.shape)",
+        "print(fmap)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "feature map shape: (3, 3)",
+        "[[27 27  0]",
+        " [27 27  0]",
+        " [27 27  0]]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Edge filters on a handwritten 7",
+   "text": "ఇప్పుడు digits.csv లోని 7 మీద రెండు అంచు filters (edge filters). లైన్ వారీగా: v నిలువు అంచుల కోసం, h = v.T అడ్డ అంచుల కోసం (పైన తక్కువ, కింద ఎక్కువ ink). 8 x 8 చిత్రం మీద 3 x 3 filter: 6 x 6 పటం. show() లో + అంటే 20 లేదా పైన, - అంటే -20 లేదా కింద. 7 పైభాగంలోని అడ్డ గీత h పటంలో ఎగువ వరుసలో బలమైన - గా కనిపిస్తుంది; ఏటవాలు గీత v పటంలో + మరియు - జంటలుగా. CNN మొదటి layer ఇలాంటి filters ను తానే నేర్చుకుంటుంది: రైతుల ఆకు ఫోటోలలో మచ్చల అంచులు, vehicle number plates లో అక్షరాల గీతలు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "seven = np.array([",
+    "    [0, 14, 15, 11, 10, 12, 16, 0],",
+    "    [0, 0, 1, 0, 0, 11, 11, 1],",
+    "    [0, 0, 0, 0, 11, 16, 0, 0],",
+    "    [0, 0, 0, 0, 12, 13, 0, 0],",
+    "    [0, 0, 0, 16, 12, 0, 0, 0],",
+    "    [0, 0, 0, 11, 16, 0, 5, 0],",
+    "    [0, 0, 13, 11, 0, 0, 0, 2],",
+    "    [0, 0, 12, 14, 0, 0, 0, 0]])",
+    "def conv2d(img, f):",
+    "    k = f.shape[0]",
+    "    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1",
+    "    out = np.zeros((n_r, n_c), dtype=int)",
+    "    for r in range(n_r):",
+    "        for c in range(n_c):",
+    "            out[r, c] = (img[r:r + k, c:c + k] * f).sum()",
+    "    return out",
+    "def show(m):",
+    "    for row in m:",
+    "        print(\"\".join(\"+\" if v >= 20 else \"-\" if v <= -20 else \".\" for v in row))",
+    "",
+    "v = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])",
+    "h = v.T                              # rows: top -1, bottom +1",
+    "show(conv2d(seven, v))",
+    "print(\"------\")",
+    "show(conv2d(seven, h))"
+   ],
+   "newLine": 23,
+   "answer": [
+    "...+.-",
+    "..++.-",
+    "..+.--",
+    ".++.-.",
+    ".+.--.",
+    "++.-..",
+    "------",
+    "---...",
+    "......",
+    "......",
+    "......",
+    "......",
+    "....-."
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "seven = np.array([",
+        "    [0, 14, 15, 11, 10, 12, 16, 0],",
+        "    [0, 0, 1, 0, 0, 11, 11, 1],",
+        "    [0, 0, 0, 0, 11, 16, 0, 0],",
+        "    [0, 0, 0, 0, 12, 13, 0, 0],",
+        "    [0, 0, 0, 16, 12, 0, 0, 0],",
+        "    [0, 0, 0, 11, 16, 0, 5, 0],",
+        "    [0, 0, 13, 11, 0, 0, 0, 2],",
+        "    [0, 0, 12, 14, 0, 0, 0, 0]])",
+        "def conv2d(img, f):",
+        "    k = f.shape[0]",
+        "    n_r, n_c = img.shape[0] - k + 1, img.shape[1] - k + 1",
+        "    out = np.zeros((n_r, n_c), dtype=int)",
+        "    for r in range(n_r):",
+        "        for c in range(n_c):",
+        "            out[r, c] = (img[r:r + k, c:c + k] * f).sum()",
+        "    return out",
+        "def show(m):",
+        "    for row in m:",
+        "        print(\"\".join(\"+\" if v >= 20 else \"-\" if v <= -20 else \".\" for v in row))",
+        "",
+        "v = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])",
+        "h = v.T                              # rows: top -1, bottom +1",
+        "show(conv2d(seven, v))",
+        "print(\"------\")",
+        "show(conv2d(seven, h))"
+       ],
+       "cur": 23
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "...+.-",
+        "..++.-",
+        "..+.--",
+        ".++.-.",
+        ".+.--.",
+        "++.-..",
+        "------",
+        "---...",
+        "......",
+        "......",
+        "......",
+        "......",
+        "....-."
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Padding and stride: the output size",
+   "text": "ప్రతి సారి పటం చిన్నది అవుతుంది (8 నుంచి 6). అంచు చుట్టూ సున్నాలు చేర్చడం నింపడం (padding): np.pad(img, 1) 8 x 8 ను 10 x 10 చేస్తుంది, అప్పుడు పటం మళ్లీ 8 x 8. Filter ను ఒకేసారి s అడుగులు జరపడం అడుగు (stride): s = 2 అయితే సగం స్థానాలే. సూత్రం: output = (n - k + 2p) // s + 1. లైన్ వారీగా: out_size() ఆ సూత్రం; conv() padding చేసి, range(0, ..., s) తో s అడుగులు వేస్తుంది. ప్రతి వరుసలో సూత్రం మరియు నిజమైన shape ఒకటే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def out_size(n, k, p, s):",
+    "    return (n - k + 2 * p) // s + 1",
+    "",
+    "def conv(img, f, p, s):",
+    "    img = np.pad(img, p)                  # p rings of zeros",
+    "    k = f.shape[0]",
+    "    rows = range(0, img.shape[0] - k + 1, s)",
+    "    cols = range(0, img.shape[1] - k + 1, s)",
+    "    return np.array([[(img[r:r + k, c:c + k] * f).sum() for c in cols] for r in rows])",
+    "",
+    "img = np.arange(64).reshape(8, 8)",
+    "f = np.ones((3, 3))",
+    "for p, s in [(0, 1), (1, 1), (0, 2), (1, 2)]:",
+    "    print(f\"p={p} s={s}: formula {out_size(8, 3, p, s)} real {conv(img, f, p, s).shape}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "p=0 s=1: formula 6 real (6, 6)",
+    "p=1 s=1: formula 8 real (8, 8)",
+    "p=0 s=2: formula 3 real (3, 3)",
+    "p=1 s=2: formula 4 real (4, 4)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def out_size(n, k, p, s):",
+        "    return (n - k + 2 * p) // s + 1",
+        "",
+        "def conv(img, f, p, s):",
+        "    img = np.pad(img, p)                  # p rings of zeros",
+        "    k = f.shape[0]",
+        "    rows = range(0, img.shape[0] - k + 1, s)",
+        "    cols = range(0, img.shape[1] - k + 1, s)",
+        "    return np.array([[(img[r:r + k, c:c + k] * f).sum() for c in cols] for r in rows])",
+        "",
+        "img = np.arange(64).reshape(8, 8)",
+        "f = np.ones((3, 3))",
+        "for p, s in [(0, 1), (1, 1), (0, 2), (1, 2)]:",
+        "    print(f\"p={p} s={s}: formula {out_size(8, 3, p, s)} real {conv(img, f, p, s).shape}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "p=0 s=1: formula 6 real (6, 6)",
+        "p=1 s=1: formula 8 real (8, 8)",
+        "p=0 s=2: formula 3 real (3, 3)",
+        "p=1 s=2: formula 4 real (4, 4)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Padding 1 and stride 2 on 8 x 8",
+   "text": "ఇప్పుడు మీరు ఊహించండి. 8 x 8 చిత్రం, 3 x 3 filter, padding 1, stride 2. సూత్రంలో (8 - 3 + 2) / 2 + 1 = 4.5 వస్తుంది. పటం ఎంత పెద్దది? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "n, k, p, s = 8, 3, 1, 2",
+    "print(\"exact:\", (n - k + 2 * p) / s + 1)",
+    "print(\"output size:\", (n - k + 2 * p) // s + 1)",
+    "starts = list(range(0, n + 2 * p - k + 1, s))",
+    "print(\"window starts:\", starts)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "exact: 4.5",
+    "output size: 4",
+    "window starts: [0, 2, 4, 6]"
+   ],
+   "guess": {
+    "question": "What is the feature map's size?",
+    "options": [
+     "4.5 x 4.5",
+     "5 x 5",
+     "4 x 4",
+     "3 x 3"
+    ],
+    "answer": 2,
+    "explain": "Windows start at 0, 2, 4 and 6 of the padded 10 x 10 picture; a fifth one at 8 would stick out. The formula is rounded down with //: (8 - 3 + 2) // 2 + 1 = 4."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n, k, p, s = 8, 3, 1, 2",
+        "print(\"exact:\", (n - k + 2 * p) / s + 1)",
+        "print(\"output size:\", (n - k + 2 * p) // s + 1)",
+        "starts = list(range(0, n + 2 * p - k + 1, s))",
+        "print(\"window starts:\", starts)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "n, k, p, s = 8, 3, 1, 2",
+        "print(\"exact:\", (n - k + 2 * p) / s + 1)",
+        "print(\"output size:\", (n - k + 2 * p) // s + 1)",
+        "starts = list(range(0, n + 2 * p - k + 1, s))",
+        "print(\"window starts:\", starts)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "exact: 4.5",
+        "output size: 4",
+        "window starts: [0, 2, 4, 6]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: one place short",
+   "text": "చాలామంది చేసే తప్పు: loop ను range(n - k) గా రాయడం. Sneha 8 x 8 చిత్రం మీద 3 x 3 filter కోసం range(5) రాస్తుంది: పటం 5 x 5 అవుతుంది, చివరి వరుస, చివరి నిలువు వరుస పోతాయి. ఆ చివరి స్థానాల్లో ఉన్న అంచు కనిపించదు: ఇక్కడ పెద్ద response 0, సరైనది 27. సరిదిద్దడం: స్థానాలు n - k + 1, అంటే range(n - k + 1); shape ను ఎప్పుడూ సూత్రంతో సరిచూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "img = np.zeros((8, 8), dtype=int)",
+    "img[:, 7] = 9                         # ink only in the last column",
+    "f = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])",
+    "def conv(img, f, places):",
+    "    return np.array([[(img[r:r + 3, c:c + 3] * f).sum() for c in range(places)] for r in range(places)])",
+    "wrong = conv(img, f, 8 - 3)",
+    "right = conv(img, f, 8 - 3 + 1)",
+    "print(\"wrong:\", wrong.shape, \"biggest\", wrong.max())",
+    "print(\"right:\", right.shape, \"biggest\", right.max())"
+   ],
+   "newLine": 8,
+   "answer": [
+    "wrong: (5, 5) biggest 0",
+    "right: (6, 6) biggest 27"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "img = np.zeros((8, 8), dtype=int)",
+        "img[:, 7] = 9                         # ink only in the last column",
+        "f = np.array([[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]])",
+        "def conv(img, f, places):",
+        "    return np.array([[(img[r:r + 3, c:c + 3] * f).sum() for c in range(places)] for r in range(places)])",
+        "wrong = conv(img, f, 8 - 3)",
+        "right = conv(img, f, 8 - 3 + 1)",
+        "print(\"wrong:\", wrong.shape, \"biggest\", wrong.max())",
+        "print(\"right:\", right.shape, \"biggest\", right.max())"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: (5, 5) biggest 0",
+        "right: (6, 6) biggest 27"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Convolution: a filter slid over the picture",
+   "text": "ఇదే సంవలనం (convolution): filter ను ప్రతి స్థానంలో పెట్టి గుణించి కలపడం, ఫలితం ఒక లక్షణ పటం (feature map), పరిమాణం (n - k + 2p) // s + 1. రంగు ఫోటోకు 3 channels (red, green, blue): filter కూ 3 x k x k బరువులు, మూడు channels మొత్తం కలిపి ఒక bias. PyTorch లో F.conv2d అదే పని: tensor shape (batch, channels, rows, cols). Filter ను తిప్పదు (flip చేయదు), మనం చేసినట్టే. కింది lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "img = np.array([[0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9],",
+    "                [0, 0, 9, 9, 9]])     # dark on the right half",
+    "f = np.array([[-1, 0, 1],",
+    "              [-1, 0, 1],",
+    "              [-1, 0, 1]])           # a vertical edge filter",
+    "rgb = np.stack([img, img, img])          # 3 channels: (3, 5, 5)",
+    "f3 = np.stack([f, f, f])                 # one filter for 3 channels: (3, 3, 3)",
+    "first = (rgb[:, 0:3, 0:3] * f3).sum() + 1  # all channels, plus a bias of 1",
+    "print(\"colour picture:\", rgb.shape, \"first place:\", first)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn.functional as F",
+    "# x = torch.tensor([[0., 0, 9, 9, 9]] * 5).reshape(1, 1, 5, 5)   # (batch, channels, rows, cols)",
+    "# w = torch.tensor([[-1., 0, 1]] * 3).reshape(1, 1, 3, 3)         # (filters, channels, k, k)",
+    "# print(F.conv2d(x, w)[0, 0].tolist())                 # [[27.0, 27.0, 0.0], [27.0, 27.0, 0.0], [27.0, 27.0, 0.0]]",
+    "# print(tuple(F.conv2d(x, w, padding=1, stride=2).shape))   # (1, 1, 3, 3)"
+   ],
+   "newLine": 12,
+   "answer": [
+    "colour picture: (3, 5, 5) first place: 82"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "img = np.array([[0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9],",
+        "                [0, 0, 9, 9, 9]])     # dark on the right half",
+        "f = np.array([[-1, 0, 1],",
+        "              [-1, 0, 1],",
+        "              [-1, 0, 1]])           # a vertical edge filter",
+        "rgb = np.stack([img, img, img])          # 3 channels: (3, 5, 5)",
+        "f3 = np.stack([f, f, f])                 # one filter for 3 channels: (3, 3, 3)",
+        "first = (rgb[:, 0:3, 0:3] * f3).sum() + 1  # all channels, plus a bias of 1",
+        "print(\"colour picture:\", rgb.shape, \"first place:\", first)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn.functional as F",
+        "# x = torch.tensor([[0., 0, 9, 9, 9]] * 5).reshape(1, 1, 5, 5)   # (batch, channels, rows, cols)",
+        "# w = torch.tensor([[-1., 0, 1]] * 3).reshape(1, 1, 3, 3)         # (filters, channels, k, k)",
+        "# print(F.conv2d(x, w)[0, 0].tolist())                 # [[27.0, 27.0, 0.0], [27.0, 27.0, 0.0], [27.0, 27.0, 0.0]]",
+        "# print(tuple(F.conv2d(x, w, padding=1, stride=2).shape))   # (1, 1, 3, 3)"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "colour picture: (3, 5, 5) first place: 82"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Convolution: put the k x k filter on a window, multiply the overlapping numbers, add them up; do it at every place.",
+  "A valid convolution of n x n by k x k has n - k + 1 places per side: 8 x 8 with 3 x 3 gives 6 x 6.",
+  "Edge filters: v = [[-1, 0, 1]] three times finds vertical edges; v.T finds horizontal ones.",
+  "Padding p adds rings of zeros (np.pad(img, p)); stride s jumps s pixels. Output size (n - k + 2p) // s + 1, rounded down.",
+  "Several channels (a colour photo): the filter has a k x k grid per channel, all summed, plus one bias."
+ ],
+ "recap": [
+  "A filter is a small grid of weights; sliding it gives a feature map that is big where its pattern is.",
+  "Check every shape with (n - k + 2p) // s + 1 and loop with range(n - k + 1) for a valid convolution.",
+  "In PyTorch, F.conv2d(x, w, padding=p, stride=s) does the same on (batch, channels, rows, cols) tensors; try it in Google Colab."
+ ]
+}

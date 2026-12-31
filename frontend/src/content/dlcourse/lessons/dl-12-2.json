@@ -1,0 +1,934 @@
+{
+ "lesson": "dl-12-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "An embedding table: one row of numbers per word. good and బాగుంది sit close together, bad and బాలేదు close together on the other side."
+  },
+  "example": "On a shopping site one buyer writes బాగుంది and another writes good. Word embeddings give both words close vectors, so a model learns from both reviews at once.",
+  "name": "Word embeddings",
+  "definition": "A learned table with one short vector per word, looked up with E[ids]; words used alike get close vectors, measured with cosine similarity.",
+  "usedIn": "Review sorting on shopping apps, search that matches Telugu and English words, Telugu voice assistants and the first layer of every language model."
+ },
+ "questions": [
+  {
+   "id": "dl-12-2-q1",
+   "display": "12.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Look up word vectors",
+   "prompt": "The first line is V d: the embedding table has V rows (ids 0 to V - 1) of d numbers. Then V lines, the rows of the table in id order. The last line is a list of token ids. Print the vector of each id, one per line, in the order of the ids, each number with exactly 2 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "7 3\n0 0 0\n0.1 0.1 0.1\n0.9 0.1 0.3\n-0.8 0.2 0.3\n0.8 0.2 0.4\n-0.9 0.1 0.2\n0 0.9 -0.2\n6 4\n",
+     "out": "0.00 0.90 -0.20\n0.80 0.20 0.40"
+    },
+    {
+     "in": "4 3\n0 0 0\n0.6 0.2 -0.8\n-0.4 0.7 0.6\n0 -0.3 0.1\n3 0 2\n",
+     "out": "0.00 -0.30 0.10\n0.00 0.00 0.00\n-0.40 0.70 0.60"
+    },
+    {
+     "in": "5 4\n0 0 0 0\n-0.3 -0.1 0.7 0.4\n-0.7 0.2 -0.9 0.2\n0 0.4 -0.3 -0.1\n-1 -0.4 -0.2 0.4\n0 0 2 0\n",
+     "out": "0.00 0.00 0.00 0.00\n0.00 0.00 0.00 0.00\n-0.70 0.20 -0.90 0.20\n0.00 0.00 0.00 0.00"
+    },
+    {
+     "in": "7 2\n0 0\n-0.7 0.9\n1 0.4\n-0.9 0.5\n-0.5 0.7\n-0.8 0.8\n0 -0.2\n5 0 5 2\n",
+     "out": "-0.80 0.80\n0.00 0.00\n-0.80 0.80\n1.00 0.40"
+    },
+    {
+     "in": "4 4\n0 0 0 0\n-0.9 0 0.6 0.8\n0.7 0 0.2 0.6\n0.4 -0.3 -0.6 0.8\n1 3 0\n",
+     "out": "-0.90 0.00 0.60 0.80\n0.40 -0.30 -0.60 0.80\n0.00 0.00 0.00 0.00"
+    },
+    {
+     "in": "6 3\n0 0 0\n-0.9 0.6 -0.6\n-0.5 0.2 -0.2\n0.2 0.9 0.2\n0.3 -0.5 0.2\n-1 0.9 -0.5\n3 2 2\n",
+     "out": "0.20 0.90 0.20\n-0.50 0.20 -0.20\n-0.50 0.20 -0.20"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "E[ids] picks one row of the table per id, in order: 0.00 0.90 -0.20; 0.80 0.20 0.40."
+    },
+    {
+     "test": 1,
+     "why": "E[ids] picks one row of the table per id, in order: 0.00 -0.30 0.10; 0.00 0.00 0.00; -0.40 0.70 0.60."
+    },
+    {
+     "test": 2,
+     "why": "E[ids] picks one row of the table per id, in order: 0.00 0.00 0.00 0.00; 0.00 0.00 0.00 0.00; -0.70 0.20 -0.90 0.20; 0.00 0.00 0.00 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "A lookup is row indexing: the vector of id i is row i of the table.",
+    "approach": "Read the table into a numpy array E; E[ids] with a list of ids gives one row per id, repeats included.",
+    "outline": "V, d; E from V lines; ids; for row in E[ids]: print it with 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read V and d.",
+     "Read V lines into a numpy array E.",
+     "Read the ids as a list of int.",
+     "E[ids] gives the rows; print each one."
+    ],
+    "why": "An embedding layer does nothing more than this lookup; the network learns the numbers in E. Time O(len(ids) * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nV, d = map(int, input().split())\nE = np.array([[float(x) for x in input().split()] for _ in range(V)])\nids = [int(x) for x in input().split()]\nfor row in E[ids]:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nV, d = map(int, input().split())\nE = np.array([[float(x) for x in input().split()] for _ in range(V)])\nids = [int(x) for x in input().split()]\n# look up the rows of the ids and print each one\nfor i in ids:\n    print(\" \".join(f\"{0:.2f}\" for _ in range(d)))\n"
+   },
+   "mistake": {
+    "text": "Looping with E[i - 1] as if the ids started at 1.",
+    "why": "Row 0 is id 0 (<pad>): the vector of id i is E[i]."
+   }
+  },
+  {
+   "id": "dl-12-2-q2",
+   "display": "12.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Cosine similarity of two words",
+   "prompt": "The first line is two words. Then the table: then one line per word: the word and its numbers. Print the cosine similarity of the two words' vectors with exactly 3 decimals: a @ b / (|a| |b|), with |a| the length np.linalg.norm(a).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "good బాగుంది\ngood 0.9 0.1 0.3\nbad -0.8 0.2 0.3\nబాగుంది 0.8 0.2 0.4\nబాలేదు -0.9 0.1 0.2\nphone 0 0.9 -0.2\n",
+     "out": "0.984"
+    },
+    {
+     "in": "good bad\ngood 0.9 0.1 0.3\nbad -0.8 0.2 0.3\nబాగుంది 0.8 0.2 0.4\nబాలేదు -0.9 0.1 0.2\nphone 0 0.9 -0.2\n",
+     "out": "-0.729"
+    },
+    {
+     "in": "i thin\nవస్తుంది 0.2 -0.4 -0.5 -0.2\nthin -1.1 0.8 0.5 -0.9\nబాటిల్ 0 0.7 0.4 0.8\nఅవుతోంది -0.3 1 -0.5 -0.5\ndays -0.1 0.6 0 0.3\ni -0.3 -0.9 -0.8 -0.4\n",
+     "out": "-0.193"
+    },
+    {
+     "in": "bag రంగు\nరంగు 0.1 0 -0.1\nపనిచేస్తుంది 0.7 -0.7 0.8\nwhistle 0 0.9 -0.4\nవచ్చింది -0.1 -0.2 0.5\nnight -0.1 -0.5 -0.4\nbag -0.3 -0.8 -0.1\n",
+     "out": "-0.164"
+    },
+    {
+     "in": "one బ్యాగ్\nబ్యాగ్ 0 0.8 -0.2 -0.4\nగట్టిగా 1.2 0.7 -0.1 -0.1\nnight 0 -0.7 0.8 0.9\none -0.1 0.4 -0.6 -0.6\nస్క్రీన్ 0.1 0.5 -0.3 0.5\nof -0.3 0.4 0.9 -0.3\n",
+     "out": "0.786"
+    },
+    {
+     "in": "am సేపు\ni 0.2 -0.2 0.3 0.7\nసేపు -0.1 -0.5 -1 -0.6\nwell 1.1 -0.2 0.7 0.3\nit 0.1 0.6 -0.8 -0.6\nearphones 0.2 -0.9 0.7 -0.9\nam 0.2 -0.2 -0.2 -0.9\n",
+     "out": "0.668"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The dot product of the two vectors divided by the product of their lengths: 0.984. Near 1 the words point the same way, near -1 opposite."
+    },
+    {
+     "test": 1,
+     "why": "The dot product of the two vectors divided by the product of their lengths: -0.729. Near 1 the words point the same way, near -1 opposite."
+    },
+    {
+     "test": 2,
+     "why": "The dot product of the two vectors divided by the product of their lengths: -0.193. Near 1 the words point the same way, near -1 opposite."
+    }
+   ],
+   "hints": {
+    "idea": "Cosine similarity (1.2) compares directions: 1 same, 0 unrelated, -1 opposite.",
+    "approach": "Read the table into a dict, word to numpy array, until input() raises EOFError.",
+    "outline": "a, b = input().split(); the table; u, v; print(u @ v / (np.linalg.norm(u) * np.linalg.norm(v)))."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two words.",
+     "Read the table lines into a dict until EOFError.",
+     "Take the two vectors.",
+     "Divide their dot product by the product of their lengths; print with 3 decimals."
+    ],
+    "why": "Trained embeddings put words used alike in the same direction, even across languages (good and బాగుంది). Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, b = input().split()\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\nu, v = table[a], table[b]\nprint(f\"{u @ v / (np.linalg.norm(u) * np.linalg.norm(v)):.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, b = input().split()\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\nu, v = table[a], table[b]\n# the dot product divided by the two lengths\nprint(f\"{u @ v:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the dot product alone.",
+    "why": "Long vectors give big dot products; divide by both lengths to compare only directions."
+   }
+  },
+  {
+   "id": "dl-12-2-q3",
+   "display": "12.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Embedding weights and memory",
+   "prompt": "Every input line is V d: a vocabulary of V words and vectors of d numbers. For each line print V d weights <w> MB <m>: w = V * d weights in the table, and m its size in megabytes when each number takes 4 bytes (float32), m = w * 4 / 1,000,000 with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "7 3\n30000 100\n",
+     "out": "7 3 weights 21 MB 0.00\n30000 100 weights 3000000 MB 12.00"
+    },
+    {
+     "in": "5000 64\n250000 768\n",
+     "out": "5000 64 weights 320000 MB 1.28\n250000 768 weights 192000000 MB 768.00"
+    },
+    {
+     "in": "50660 300\n50260 50\n8960 50\n",
+     "out": "50660 300 weights 15198000 MB 60.79\n50260 50 weights 2513000 MB 10.05\n8960 50 weights 448000 MB 1.79"
+    },
+    {
+     "in": "50220 16\n8960 32\n8540 16\n",
+     "out": "50220 16 weights 803520 MB 3.21\n8960 32 weights 286720 MB 1.15\n8540 16 weights 136640 MB 0.55"
+    },
+    {
+     "in": "1500 16\n",
+     "out": "1500 16 weights 24000 MB 0.10"
+    },
+    {
+     "in": "8670 16\n8840 16\n",
+     "out": "8670 16 weights 138720 MB 0.55\n8840 16 weights 141440 MB 0.57"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "V x d weights, 4 bytes each: 7 3 weights 21 MB 0.00; 30000 100 weights 3000000 MB 12.00."
+    },
+    {
+     "test": 1,
+     "why": "V x d weights, 4 bytes each: 5000 64 weights 320000 MB 1.28; 250000 768 weights 192000000 MB 768.00."
+    },
+    {
+     "test": 2,
+     "why": "V x d weights, 4 bytes each: 50660 300 weights 15198000 MB 60.79; 50260 50 weights 2513000 MB 10.05; 8960 50 weights 448000 MB 1.79."
+    }
+   ],
+   "hints": {
+    "idea": "The table has one row of d numbers for every word in the vocabulary.",
+    "approach": "w = V * d; bytes = 4 * w; MB = bytes / 1_000_000.",
+    "outline": "for each line: V, d; w; print(V, d, \"weights\", w, \"MB\", f\"{w * 4 / 1_000_000:.2f}\")."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines until EOFError.",
+     "Split each into V and d.",
+     "w = V * d.",
+     "Print w and w * 4 / 1,000,000 with 2 decimals."
+    ],
+    "why": "Embedding tables are often the biggest part of a small text model: a big vocabulary costs memory on a phone. Letter pieces (12.1) keep V small. Time O(lines)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if not line.strip():\n        continue\n    V, d = map(int, line.split())\n    weights = V * d\n    print(V, d, \"weights\", weights, \"MB\", f\"{weights * 4 / 1_000_000:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if not line.strip():\n        continue\n    V, d = map(int, line.split())\n    # one row of d numbers per word; 4 bytes per number\n    print(V, d, \"weights\", 0, \"MB\", f\"{0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Adding V + d.",
+    "why": "Every word has its own d numbers, so the count is V * d."
+   }
+  },
+  {
+   "id": "dl-12-2-q4",
+   "display": "12.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The average of a review's word vectors",
+   "prompt": "The first line is a review. Then the table: then one line per word: the word and its numbers. Tokenise the review with the course rule and keep the tokens that are in the table (at least one is). Print their average vector, each number with exactly 2 decimals, separated by spaces; then used <u> of <n>: kept tokens and all tokens.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "Phone బాగుంది, very good\ngood 0.9 0.1 0.3\nbad -0.8 0.2 0.3\nబాగుంది 0.8 0.2 0.4\nబాలేదు -0.9 0.1 0.2\nphone 0 0.9 -0.2\n",
+     "out": "0.57 0.40 0.17\nused 3 of 4"
+    },
+    {
+     "in": "Earphones stopped working after three days\nearphones 0 -0.2 0.8 0.3\nworking 0.1 0.6 0.8 0\nafter 0 1 -0.1 -0.8\nthree -0.3 -0.2 0 0.1\ndays 0.1 -0.9 -0.9 -0.4\nలేదు -1.1 0.2 0 0\nam 0 0.5 -0.4 -0.8\nబాగుంది 0.7 0.5 0.6 -0.1\n",
+     "out": "-0.02 0.06 0.12 -0.16\nused 5 of 6"
+    },
+    {
+     "in": "Very good quality, battery works well\nvery 0.2 0.5\ngood 0.9 -0.8\nbattery 0 -0.2\nworks 0 -0.2\nబాక్స్ 0.1 0.3\nstrong 1 -0.5\nఅవుతోంది 0 0\n",
+     "out": "0.28 -0.17\nused 4 of 6"
+    },
+    {
+     "in": "ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి\nమూడు -0.3 -0.1\nరోజుల్లో 0.2 0\nపాడైపోయాయి -1 0.6\nnoise -1 0.8\nవండుతుంది 0 0.2\n",
+     "out": "-0.37 0.17\nused 3 of 4"
+    },
+    {
+     "in": "ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది\nఇయర్‌ఫోన్స్ -0.1 0.2 0 0.7\nసౌండ్ 0.2 0.5 0.8 -1\nచాలా -0.1 0.1 -0.2 0.4\nబాగుంది 0.7 -0.4 -0.7 0.2\nధరకు -0.3 1 0 -0.5\nclear 1.2 -0.1 0.1 0.9\nవేడెక్కుతోంది -0.8 -0.1 0.4 0.1\n",
+     "out": "0.17 0.10 -0.02 0.07\nused 4 of 4"
+    },
+    {
+     "in": "Fast charging, very happy with this phone\nhappy 1 -0.3 -0.2 -0.6\nwith 0 0 0.2 0.6\nthis 0 0.4 -0.8 -0.3\nphone 0 -0.2 -0.7 0.2\nwater 0.1 0.2 -1 -0.6\nvalue 0 -0.3 -0.1 0\ncold 0.7 -0.1 -0.7 0.8\n",
+     "out": "0.25 -0.02 -0.38 -0.02\nused 4 of 7"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The average of the known words' vectors: 0.57 0.40 0.17 (used 3 of 4; words not in the table are skipped)."
+    },
+    {
+     "test": 1,
+     "why": "The average of the known words' vectors: -0.02 0.06 0.12 -0.16 (used 5 of 6; words not in the table are skipped)."
+    },
+    {
+     "test": 2,
+     "why": "The average of the known words' vectors: 0.28 -0.17 (used 4 of 6; words not in the table are skipped)."
+    }
+   ],
+   "hints": {
+    "idea": "Mean pooling: one vector for the review, the average of its word vectors.",
+    "approach": "np.mean(list_of_vectors, axis=0) averages them number by number.",
+    "outline": "text; table; words = [w for w in tokens if w in table]; mean; print it; print used and n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the review and the table.",
+     "Tokenise with the course rule.",
+     "Keep the tokens in the table.",
+     "np.mean of their vectors with axis=0; print it, then the counts."
+    ],
+    "why": "Averaging is the simplest way from many word vectors to one review vector; it forgets the order of the words (12.3 shows why that matters). Time O(tokens * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ntext = input()\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\nwords = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\nn = len(text.lower().replace(\",\", \" \").split())\nmean = np.mean([table[w] for w in words], axis=0)\nprint(\" \".join(f\"{v:.2f}\" for v in mean))\nprint(\"used\", len(words), \"of\", n)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ntext = input()\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\n# tokens of text that are in the table, then the average of their vectors\nprint(\"used\", 0, \"of\", 0)\n"
+   },
+   "mistake": {
+    "text": "np.mean(vectors) without axis=0.",
+    "why": "That averages every number into a single number; axis=0 averages each of the d positions."
+   }
+  },
+  {
+   "id": "dl-12-2-q5",
+   "display": "12.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The nearest words",
+   "prompt": "The first line is a query word. Then the table: then one line per word: the word and its numbers (the query is in it). Work out the cosine similarity of the query with every other word and print the 3 most similar, highest first: <word> <cosine> with exactly 3 decimals. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "good\ngood 0.9 0.1 0.3\nbad -0.8 0.2 0.3\nబాగుంది 0.8 0.2 0.4\nబాలేదు -0.9 0.1 0.2\nphone 0 0.9 -0.2\n",
+     "out": "బాగుంది 0.984\nphone 0.034\nbad -0.729"
+    },
+    {
+     "in": "బాగా\nhappy 0.7 -0.2 -0.4\nఎక్కువ 0.1 -0.2 0.2\nthin -1.3 -0.8 0\nthis 0 0.6 0.3\nచాలా 0.2 -0.5 -0.8\nbattery 0 -0.1 -1\nకుక్కర్ 0.1 0 -0.6\nబాగా 1.1 -0.6 0\nam 0 0.8 -0.9\n",
+     "out": "happy 0.855\nఎక్కువ 0.612\nచాలా 0.430"
+    },
+    {
+     "in": "good\nsafe 1 0.4 -0.1\ncolour -0.1 -0.9 0.2\nచల్లగా 0.7 0.4 -0.7\nవేడెక్కుతోంది -1 1 0.8\nsaree 0.1 0.2 0.3\ngood 1.1 -1 0.2\nmixer 0.1 -0.1 -0.9\nquality -0.3 0 -1\n",
+     "out": "colour 0.597\nsafe 0.419\nచల్లగా 0.144"
+    },
+    {
+     "in": "noise\nసూపర్ 1.2 -0.2 0\nnoise -1 -0.9 0.8\nవచ్చింది -0.3 -0.9 0.3\nhappy 1.1 0.6 0.4\nstopped -1 0.4 0.6\nఛార్జర్ 0.1 0.4 -0.3\n",
+     "out": "వచ్చింది 0.867\nstopped 0.580\nసూపర్ -0.536"
+    },
+    {
+     "in": "డెలివరీ\nleaks -0.8 0.2 -0.9\nకే 0.1 -0.5 -0.6\nడెలివరీ 0.2 0.3 -0.9\nnight 0.1 -0.6 1\nthin -1.1 1 -0.6\ncharger 0 -0.3 -0.8\nbattery -0.3 0.9 0.3\n",
+     "out": "charger 0.761\nleaks 0.600\nకే 0.537"
+    },
+    {
+     "in": "రిటర్న్\nwhistle 0.2 0.8 -0.1\nweek -0.3 -0.5 0.6\nweak -0.9 -0.4 -0.3\nరిటర్న్ -0.3 1 1\nఇయర్‌ఫోన్స్ 0 -1 0.1\nclear 0.7 -0.3 0.7\nstrong 1 0.2 0\nfor -0.3 0.4 0.4\n",
+     "out": "for 0.961\nwhistle 0.533\nweek 0.157"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Cosine of the query with every other word, highest first: బాగుంది 0.984; phone 0.034; bad -0.729."
+    },
+    {
+     "test": 1,
+     "why": "Cosine of the query with every other word, highest first: happy 0.855; ఎక్కువ 0.612; చాలా 0.430."
+    },
+    {
+     "test": 2,
+     "why": "Cosine of the query with every other word, highest first: colour 0.597; safe 0.419; చల్లగా 0.144."
+    }
+   ],
+   "hints": {
+    "idea": "Nearest neighbours by cosine are how you look inside an embedding table.",
+    "approach": "Make a list of (cosine, word) for every word except the query; sort it with reverse=True.",
+    "outline": "query; table; sims; sims.sort(reverse=True); print the first 3."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the query and the table.",
+     "For each other word, its cosine with the query.",
+     "Sort from high to low.",
+     "Print the first three with 3 decimals."
+    ],
+    "why": "A search box on a shopping site can use this: a Telugu query word finds English words with close vectors. Time O(V d + V log V)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nquery = input().strip()\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\nq = table[query]\nsims = []\nfor w, v in table.items():\n    if w != query:\n        sims.append((q @ v / (np.linalg.norm(q) * np.linalg.norm(v)), w))\nsims.sort(reverse=True)\nfor s, w in sims[:3]:\n    print(w, f\"{s:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nquery = input().strip()\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\n# cosine of the query with every other word; print the 3 highest\nfor w in list(table)[:3]:\n    print(w, f\"{0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Leaving the query in the list.",
+    "why": "Its cosine with itself is 1, so it would always come first; skip it."
+   }
+  },
+  {
+   "id": "dl-12-2-q6",
+   "display": "12.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The average of the real words",
+   "prompt": "The first line is V d; then V lines, the table rows in id order. Every next line is a padded review: ids, where 0 is <pad>. Print each review's average vector over its real ids only (leave every 0 out), one review per line, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "7 3\n0 0 0\n0.1 0.1 0.1\n0.9 0.1 0.3\n-0.8 0.2 0.3\n0.8 0.2 0.4\n-0.9 0.1 0.2\n0 0.9 -0.2\n6 4 0 0\n6 5 1 0\n",
+     "out": "0.40 0.55 0.10\n-0.27 0.37 0.03"
+    },
+    {
+     "in": "8 2\n0 0\n-0.4 -0.1\n-0.1 0.3\n0 0.1\n-0.7 0.6\n-0.5 0.3\n0.7 0.5\n-0.5 1\n3 0 0\n1 5 0\n",
+     "out": "0.00 0.10\n-0.45 0.10"
+    },
+    {
+     "in": "5 2\n0 0\n0.7 0.8\n0.3 -0.2\n0.1 0.4\n-0.3 0.8\n1 0 0\n1 4 2\n1 3 1\n",
+     "out": "0.70 0.80\n0.23 0.47\n0.50 0.67"
+    },
+    {
+     "in": "8 3\n0 0 0\n-0.6 -0.9 0.8\n-0.1 0.4 0.4\n-0.5 0.6 0.4\n0.2 0.4 0.4\n0 0.1 0.5\n0.6 0.1 0.1\n-1 0.4 -0.9\n5 7 7 0 0 0\n4 5 1 3 0 0\n",
+     "out": "-0.67 0.30 -0.43\n-0.22 0.05 0.53"
+    },
+    {
+     "in": "6 2\n0 0\n-0.9 -0.4\n0.8 -0.6\n0.6 0.5\n-0.9 0.1\n-0.8 -0.8\n4 0 0\n1 4 4\n5 2 5\n",
+     "out": "-0.90 0.10\n-0.90 -0.07\n-0.27 -0.73"
+    },
+    {
+     "in": "7 2\n0 0\n0.3 -0.5\n0.6 0.3\n0.8 0.9\n1 0.5\n0.8 -0.7\n-0.8 -0.6\n5 2 0 0 0\n4 0 0 0 0\n2 6 4 4 1\n4 6 0 0 0\n",
+     "out": "0.70 -0.20\n1.00 0.50\n0.42 0.04\n0.10 -0.05"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row's real ids only (0 is left out), summed and divided by the real length: 0.40 0.55 0.10; -0.27 0.37 0.03."
+    },
+    {
+     "test": 1,
+     "why": "Each row's real ids only (0 is left out), summed and divided by the real length: 0.00 0.10; -0.45 0.10."
+    },
+    {
+     "test": 2,
+     "why": "Each row's real ids only (0 is left out), summed and divided by the real length: 0.70 0.80; 0.23 0.47; 0.50 0.67."
+    }
+   ],
+   "hints": {
+    "idea": "The padding is not part of the review, so it must not be in the average.",
+    "approach": "X = np.array(rows); mask = X != 0; sum E[X] * mask[:, :, None] over axis 1 and divide by mask.sum(axis=1)[:, None].",
+    "outline": "V, d; E; rows until EOFError; X; mask; M; print each row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read V, d and the table E.",
+     "Read the padded rows into an array X.",
+     "E[X] has shape (reviews, L, d).",
+     "Zero the padding with the mask, sum over the words, divide by the real lengths.",
+     "Print each row with 2 decimals."
+    ],
+    "why": "Without the mask the same review gets a different vector in each batch, because the padding length changes. Time O(reviews * L * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nV, d = map(int, input().split())\nE = np.array([[float(x) for x in input().split()] for _ in range(V)])\nrows = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rows.append([int(x) for x in line.split()])\nX = np.array(rows)\nmask = X != 0\nM = (E[X] * mask[:, :, None]).sum(axis=1) / mask.sum(axis=1)[:, None]\nfor row in M:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nV, d = map(int, input().split())\nE = np.array([[float(x) for x in input().split()] for _ in range(V)])\nrows = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rows.append([int(x) for x in line.split()])\nX = np.array(rows)\nM = E[X].mean(axis=1)\n# leave out the padding (id 0) from each average\nfor row in M:\n    print(\" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "E[X].mean(axis=1).",
+    "why": "That divides by L, padding included; divide by the number of real ids."
+   }
+  },
+  {
+   "id": "dl-12-2-q7",
+   "display": "12.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "A score from averaged embeddings",
+   "prompt": "The first line is d m. The second line is a weight vector w (d numbers), the third a bias b. Then m reviews, one per line. Then the table: then one line per word: the word and its numbers. For each review: the average of its known tokens' vectors (course rule; zeros if none is known), then p = 1 / (1 + exp(-(v @ w + b))). Print <p> <label> per review, p with exactly 3 decimals and label positive if p >= 0.5, else negative.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 3\n3 0 0\n0\nphone బాగుంది\nPhone బాలేదు, bad\ngood good phone\ngood 0.9 0.1 0.3\nbad -0.8 0.2 0.3\nబాగుంది 0.8 0.2 0.4\nబాలేదు -0.9 0.1 0.2\nphone 0 0.9 -0.2\n",
+     "out": "0.769 positive\n0.154 negative\n0.858 positive"
+    },
+    {
+     "in": "3 5\n1 0.5 0\n-0.2\nరంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\nబ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\nమిక్సర్ మోటార్ బాలేదు\nక్వాలిటీ సూపర్, చాలా బాగుంది\nచీర రంగు చాలా బాగుంది\nరంగు 0 0.1 0.5\nతప్పు -1 0.1 -0.5\nవచ్చింది 0.2 0 0.4\nడబ్బులు 0 0.7 -0.7\nవేస్ట్ -1.1 -0.6 0.9\nబ్యాటరీ 0.2 0.5 0\nచాలా 0.1 -0.9 0.7\nబాగుంది 1.1 -0.1 0.4\nఫోన్ 0.2 -0.2 0\nసూపర్ 1.2 0.5 0\nమిక్సర్ 0 -0.1 -0.7\nమోటార్ 0.1 -0.6 0.6\nబాలేదు -0.8 -0.7 -0.5\nక్వాలిటీ 0.1 0.4 -0.2\nచీర 0 0.3 0.2\n",
+     "out": "0.366 negative\n0.584 positive\n0.339 negative\n0.602 positive\n0.506 positive"
+    },
+    {
+     "in": "3 4\n1 0.5 0\n-0.2\nBattery lasts two days, very good phone\nబ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\nMixer motor is weak, bad product\nFan makes noise at night, bad\nbattery 0.1 -0.1 0.5\nlasts 0.7 -0.1 -0.9\ntwo 0.1 0.1 0.2\ndays 0.2 0.3 -0.3\nvery 0 0.6 1\ngood 1.1 -0.9 0.5\nphone 0.2 0.3 0.8\nబ్యాగ్ -0.3 0.2 0.5\nగట్టిగా 1.1 0.9 -0.5\nఉంది -0.1 -0.5 0.9\nధర 0.2 0 0.8\nతక్కువ -0.1 0 -0.7\nmixer 0.1 0 0.2\nmotor -0.3 -0.4 0.8\nis -0.3 -0.3 -0.7\nweak -1.3 -0.1 1\nbad -1.3 0.8 0.7\nproduct -0.3 -0.1 0.7\nfan -0.3 -0.7 0.6\nmakes 0.2 0.9 0.6\nnoise -1 0.4 -0.2\nat -0.1 -1 -0.8\nnight 0 0.6 -0.5\n",
+     "out": "0.539 positive\n0.505 positive\n0.315 negative\n0.370 negative"
+    },
+    {
+     "in": "3 5\n2 0.5 0\n-0.2\nBad screen and weak battery\nబ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\nLovely colour, very soft\nధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\nఛార్జర్ పనిచేయడం లేదు, వేస్ట్\nbad -0.8 -0.6 -0.9\nscreen 0.2 0.9 -0.4\nand -0.1 -1 0.2\nweak -1.3 0.3 1\nbattery 0.2 0.7 0.6\nబ్యాగ్ -0.1 -0.8 0.9\nగట్టిగా 0.7 0.8 -0.3\nఉంది 0.1 -0.4 0.4\nధర 0 -0.1 1\nతక్కువ 0.2 0.6 -0.5\nlovely 1.2 0.2 0.7\ncolour -0.1 0.6 1\nvery -0.1 0.5 -0.5\nsoft 1.2 -0.4 -0.9\nధరకు 0.2 0.8 -0.4\nతగ్గ 0 0.1 -0.8\nక్వాలిటీ -0.3 0.8 0.3\nసంతోషంగా 1.1 -0.9 0.3\nఛార్జర్ 0.1 1 -0.5\nపనిచేయడం -0.3 0 -0.3\nలేదు -0.9 -0.7 0\nవేస్ట్ -1 0.7 0.5\n",
+     "out": "0.291 negative\n0.542 positive\n0.734 positive\n0.570 positive\n0.245 negative"
+    },
+    {
+     "in": "3 3\n1 0 0\n0.2\nబాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\nMixer motor is weak, bad product\nఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\nబాటిల్ 0 -0.5 0.7\nలీక్ -0.9 1 0.5\nఅవుతోంది 0 0 0.2\nసంతోషంగా 1 -0.9 0.6\nలేదు -1 0.4 -0.7\nmixer 0.2 0.1 -0.8\nmotor -0.3 0.9 0.1\nis -0.3 -0.6 -0.6\nweak -1.3 -0.8 -0.1\nbad -0.9 -1 -0.6\nproduct -0.1 -0.4 -0.3\nఫ్యాన్ 0.2 0.4 -0.3\nశబ్దం -0.3 -0.6 1\nఎక్కువ 0.2 -0.2 0.9\nనిద్ర -0.3 -0.7 0.7\nపట్టడం -0.3 -0.9 -0.1\n",
+     "out": "0.505 positive\n0.438 negative\n0.488 negative"
+    },
+    {
+     "in": "3 5\n3 0 0\n0.2\nFan makes noise at night, bad\nధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\nఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\nGood fan, very silent at night\nLovely colour, very soft\nfan -0.3 0 -0.6\nmakes -0.1 -0.1 0.5\nnoise -1.1 0.9 0.1\nat -0.1 -0.6 -0.3\nnight 0 0.8 -0.2\nbad -0.9 -0.5 0\nధరకు 0 0.5 -0.5\nతగ్గ 0.2 0.4 0.6\nక్వాలిటీ 0.2 0.6 -0.6\nసంతోషంగా 1.1 0.5 -0.2\nఉంది 0.2 -0.6 -0.1\nఫోన్ 0 0.2 0.6\nచాలా -0.3 0.2 -0.5\nబాగుంది 1.1 0 0.2\nవేగంగా 0.9 0.2 -0.3\nఛార్జ్ 0.2 0.7 -0.6\nఅవుతుంది 0 -0.1 0\ngood 0.7 -0.7 0.8\nvery -0.3 0.2 0.6\nsilent 1.1 -0.2 -0.8\nlovely 1 0.7 0.1\ncolour 0 -0.3 -0.8\nsoft 0.7 -0.1 -0.9\n",
+     "out": "0.259 negative\n0.772 positive\n0.760 positive\n0.679 positive\n0.777 positive"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Mean of the known word vectors, then sigmoid(v @ w + b): 0.769 positive; 0.154 negative; 0.858 positive."
+    },
+    {
+     "test": 1,
+     "why": "Mean of the known word vectors, then sigmoid(v @ w + b): 0.366 negative; 0.584 positive; 0.339 negative; 0.602 positive; 0.506 positive."
+    },
+    {
+     "test": 2,
+     "why": "Mean of the known word vectors, then sigmoid(v @ w + b): 0.539 positive; 0.505 positive; 0.315 negative; 0.370 negative."
+    }
+   ],
+   "hints": {
+    "idea": "This is a tiny text classifier: mean pooling, then one sigmoid neuron (2.1, 2.3).",
+    "approach": "Read the m reviews before the table; then for each review build v, then p.",
+    "outline": "d, m; w; b; reviews; table; for each: vecs, v (or zeros), p, print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, m, w and b.",
+     "Read the m reviews, then the table until EOFError.",
+     "For each review average its known word vectors (np.zeros(d) if none).",
+     "p = 1 / (1 + np.exp(-(v @ w + b))).",
+     "Print p with 3 decimals and the label."
+    ],
+    "why": "Averaged embeddings plus a logistic neuron is a strong simple baseline for sorting reviews; deep models must beat it. Time O(tokens * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nd, m = map(int, input().split())\nw = np.array([float(x) for x in input().split()])\nb = float(input())\nreviews = [input() for _ in range(m)]\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\nfor text in reviews:\n    vecs = [table[t] for t in text.lower().replace(\",\", \" \").split() if t in table]\n    v = np.mean(vecs, axis=0) if vecs else np.zeros(d)\n    p = 1 / (1 + np.exp(-(v @ w + b)))\n    print(f\"{p:.3f}\", \"positive\" if p >= 0.5 else \"negative\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nd, m = map(int, input().split())\nw = np.array([float(x) for x in input().split()])\nb = float(input())\nreviews = [input() for _ in range(m)]\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\nfor text in reviews:\n    # average the known word vectors (zeros if none), then the sigmoid of v @ w + b\n    print(f\"{0.5:.3f}\", \"positive\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting the case with no known word.",
+    "why": "np.mean of an empty list gives nan; use a zero vector, so p = sigmoid(b)."
+   }
+  },
+  {
+   "id": "dl-12-2-q8",
+   "display": "12.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which rows does a step change?",
+   "prompt": "The first line is V d; then V lines, the table rows. The next line is one review's ids (a word may repeat); the next the gradient g of the loss for the review's average vector (d numbers); the last the learning rate lr. Each time an id appears, its row gets g / n added to its gradient (n = number of ids). Update E = E - lr * gradient. Print each row that changed, in id order: <id> <numbers with exactly 3 decimals>; then unchanged <k>.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "7 3\n0 0 0\n0.1 0.1 0.1\n0.9 0.1 0.3\n-0.8 0.2 0.3\n0.8 0.2 0.4\n-0.9 0.1 0.2\n0 0.9 -0.2\n6 4\n-1 0 0\n0.5\n",
+     "out": "4 1.050 0.200 0.400\n6 0.250 0.900 -0.200\nunchanged 5"
+    },
+    {
+     "in": "7 3\n0 0 0\n0.1 0.1 0.1\n0.9 0.1 0.3\n-0.8 0.2 0.3\n0.8 0.2 0.4\n-0.9 0.1 0.2\n0 0.9 -0.2\n6 6 2\n0.3 -0.6 0\n1\n",
+     "out": "2 0.800 0.300 0.300\n6 -0.200 1.300 -0.200\nunchanged 5"
+    },
+    {
+     "in": "5 3\n0 0 0\n-0.7 -0.2 0.4\n0.4 -0.9 0.8\n0.3 -0.8 -0.2\n-0.9 -0.3 -0.6\n3 3\n-1 0.5 -0.5\n1\n",
+     "out": "3 1.300 -1.300 0.300\nunchanged 4"
+    },
+    {
+     "in": "6 2\n0 0\n-0.9 -0.3\n0.6 0.8\n0.5 0.7\n-0.2 -0.6\n-0.9 -1\n1 4\n-0.5 0.5\n0.1\n",
+     "out": "1 -0.875 -0.325\n4 -0.175 -0.625\nunchanged 4"
+    },
+    {
+     "in": "6 2\n0 0\n0.9 0.5\n0.2 0.7\n-0.6 0.2\n-0.3 0.6\n0.1 0.9\n3 5 3\n1 1\n0.1\n",
+     "out": "3 -0.667 0.133\n5 0.067 0.867\nunchanged 4"
+    },
+    {
+     "in": "5 3\n0 0 0\n0.4 -0.2 1\n-0.7 0.9 -0.3\n-0.6 0.8 -0.9\n-0.3 -0.8 -0.7\n2 2\n-0.5 -0.5 -1\n0.1\n",
+     "out": "2 -0.650 0.950 -0.200\nunchanged 4"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Only the looked-up rows move, each by lr x g / n per time it appears: 4 1.050 0.200 0.400; 6 0.250 0.900 -0.200; unchanged 5."
+    },
+    {
+     "test": 1,
+     "why": "Only the looked-up rows move, each by lr x g / n per time it appears: 2 0.800 0.300 0.300; 6 -0.200 1.300 -0.200; unchanged 5."
+    },
+    {
+     "test": 2,
+     "why": "Only the looked-up rows move, each by lr x g / n per time it appears: 3 1.300 -1.300 0.300; unchanged 4."
+    }
+   ],
+   "hints": {
+    "idea": "The average uses each occurrence with weight 1 / n, so each occurrence's row gets g / n.",
+    "approach": "np.add.at(gE, ids, g / n) adds once per occurrence; gE[ids] += ... would add a repeated id only once.",
+    "outline": "V, d; E; ids; g; lr; gE; np.add.at; new = E - lr * gE; print changed rows; print unchanged."
+   },
+   "tutorial": {
+    "steps": [
+     "Read V, d, the table, the ids, g and lr.",
+     "gE = np.zeros_like(E).",
+     "np.add.at(gE, ids, g / len(ids)).",
+     "new = E - lr * gE.",
+     "Print the rows that differ from E, then how many did not change."
+    ],
+    "why": "This is how an embedding table learns: only the words in the batch move, and frequent words move often. Rare words barely learn, one more reason small data is hard. Time O(V d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nV, d = map(int, input().split())\nE = np.array([[float(x) for x in input().split()] for _ in range(V)])\nids = [int(x) for x in input().split()]\ng = np.array([float(x) for x in input().split()])\nlr = float(input())\ngE = np.zeros_like(E)\nnp.add.at(gE, ids, g / len(ids))\nnew = E - lr * gE\nchanged = [i for i in range(V) if not np.allclose(new[i], E[i])]\nfor i in changed:\n    print(i, \" \".join(f\"{v:.3f}\" for v in new[i]))\nprint(\"unchanged\", V - len(changed))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nV, d = map(int, input().split())\nE = np.array([[float(x) for x in input().split()] for _ in range(V)])\nids = [int(x) for x in input().split()]\ng = np.array([float(x) for x in input().split()])\nlr = float(input())\ngE = np.zeros_like(E)\ngE[ids] += g / len(ids)\nnew = E - lr * gE\n# print the rows that changed, then how many did not\nprint(\"unchanged\", V)\n"
+   },
+   "mistake": {
+    "text": "Using gE[ids] += g / n.",
+    "why": "With a repeated id numpy adds only once; np.add.at adds for every occurrence."
+   }
+  },
+  {
+   "id": "dl-12-2-q9",
+   "display": "12.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Score the reviews file",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The first line is d; the second w (d numbers); the third b. Then the table: then one line per word: the word and its numbers. For each review: the average vector of its known tokens (course rule; zeros if none), p = sigmoid(v @ w + b), guess positive if p >= 0.5 else negative. Print <review_id> <p> <guess> per review (p with exactly 3 decimals). Then te correct <a> of <n>, en correct <a> of <n> and correct <a> of <n> for all reviews.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "3\n3 0 0\n0\nbattery 0 0.9 -0.2\nlasts 0.7 -0.9 0.1\ntwo 0 0.2 0.8\ndays -0.1 -0.9 -0.1\nvery -0.3 -0.5 0.1\ngood 0.7 0.7 -0.8\nphone -0.1 0.3 0.2\nబ్యాటరీ -0.3 0.2 -0.2\nచాలా -0.1 -0.9 0.7\nబాగుంది 1 -0.2 0.1\nఫోన్ 0.2 -0.4 0.6\nసూపర్ 0.9 -0.8 0.1\nscreen -0.1 -0.3 0.1\ncracked -1.3 0.1 0.2\nin 0.1 0.4 -0.1\none 0 -0.1 0.8\nweek 0 -0.4 0.6\nwaste -1.1 -0.8 -0.4\nof 0.1 0.8 0.5\nmoney 0 0.2 -0.9\nక్వాలిటీ 0.2 -0.2 0.5\nబాలేదు -1.1 0.9 -0.2\nడబ్బులు -0.3 0.5 0.1\nవేస్ట్ -1 -0.3 -0.3\ncooker 0.1 0.2 -0.1\nwhistle -0.3 0.9 -0.1\nworks -0.3 -0.9 0.4\nwell 1.2 1 0.6\nand 0 0.4 0.8\nit 0 -1 -0.1\ncooks -0.1 0.2 0\nfast 0.9 0.5 -0.7\nకుక్కర్ -0.1 -0.2 0.8\nబాగా 1.1 -0.8 -0.1\nపనిచేస్తుంది 1.2 -0.4 -0.7\nవేగంగా 1.1 0.7 -0.4\nవండుతుంది 0.1 1 0.4\nearphones 0.1 0.9 -0.7\nstopped -1.1 -0.7 0.3\nworking -0.3 0 0.2\nafter 0 -0.4 -0.7\nthree 0.2 -0.3 0.1\nఇయర్‌ఫోన్స్ -0.1 0.4 0\nమూడు 0.2 0.3 0.5\nరోజుల్లో 0.1 0.8 0.6\nపాడైపోయాయి -0.8 -0.2 -0.2\nsaree -0.3 0 -0.2\ncolour -0.1 -0.9 -0.6\nis -0.1 -0.8 0.2\nlovely 0.7 -1 -0.7\nthe -0.3 0.9 0.2\ncloth -0.3 0.7 0.2\nsoft 0.9 0.3 0.9\nచీర 0.2 -0.3 -0.8\nరంగు 0.1 1 -0.1\ndelivery 0.1 -0.4 -0.7\nwas 0 0.5 0\nlate -1.1 0 -0.6\nbox 0.2 -0.3 0.4\ndamaged -1.3 0.5 -0.4\nడెలివరీ -0.3 0.4 -0.5\nఆలస్యం -1 0.8 -0.3\nబాక్స్ -0.1 0.1 0.6\nపాడైంది -1 0.3 0.2\nfan -0.1 0.6 0.6\nsilent 0.9 -0.6 0\nat -0.3 1 0.6\nnight 0.1 -0.5 0.4\nఫ్యాన్ 0 -0.1 0.9\nశబ్దం 0 0.9 -0.3\nలేదు -1.1 -0.8 -0.1\nmixer 0 -0.6 0.2\nmotor 0.2 0.7 0\nweak -1 0.6 -0.8\nbad -1.3 0.8 0.6\nproduct -0.1 0 -0.6\nమిక్సర్ 0 -0.8 0.9\nమోటార్ 0.1 -0.1 0.5\nvalue -0.3 0.4 -0.7\nfor -0.1 -0.9 0.2\ni 0.1 0.6 -0.7\nam 0.2 1 0.3\nhappy 1 -0.7 0.1\nwith -0.3 -1 0.9\nthis -0.3 0.1 0.9\nbag 0.1 1 -0.6\nధరకు -0.1 -0.9 -0.6\nతగ్గ 0.2 -0.5 0.2\nసంతోషంగా 1 0.1 0.7\nఉంది -0.3 0.8 -0.3\ncharger 0.1 0.3 0.6\nheats -0.8 -0.2 0.8\nup 0.2 -0.7 -0.7\na 0.2 -1 -0.1\nlot -0.1 0.2 0.6\nnot -1.1 -0.7 -0.1\nsafe 0.7 0.1 -0.3\nఛార్జర్ 0.2 0.1 0\nవేడెక్కుతోంది -1.3 0.8 -0.9\nwater -0.1 -0.4 0.5\nbottle 0.2 -0.1 -0.9\nstrong 0.7 -0.1 0.2\nkeeps 0.2 0.2 -0.6\ncold 1 -0.1 0.1\nబాటిల్ 0.1 0 -0.5\nగట్టిగా 1.2 0.8 0.9\nనీళ్లు 0 0.8 0.8\nచల్లగా 0.9 0.7 -0.7\nఉంటాయి -0.3 -0.2 -0.4\nsize -0.1 -0.1 -0.6\nwrong -1 0.6 0.8\nreturn -0.1 0.9 0.3\ntook 0 -0.7 0.8\nmonth 0.1 -0.6 0.9\nసైజ్ 0.1 0.8 -0.7\nతప్పు -1.1 -0.7 -0.1\nవచ్చింది 0.2 -0.2 -0.2\nరిటర్న్ 0 -0.4 0.4\nకి -0.3 -0.3 -0.1\nనెల -0.3 -0.2 0\nపట్టింది -1 0 -0.9\n",
+     "out": "1 0.595 positive\n2 0.735 positive\n3 0.297 negative\n4 0.161 negative\n5 0.637 positive\n6 0.839 positive\n7 0.354 negative\n8 0.389 negative\n9 0.533 positive\n10 0.711 positive\n11 0.289 negative\n12 0.142 negative\n13 0.622 positive\n14 0.481 negative\n15 0.240 negative\n16 0.269 negative\n17 0.533 positive\n18 0.646 positive\n19 0.415 negative\n20 0.231 negative\n21 0.663 positive\n22 0.690 positive\n23 0.401 negative\n24 0.263 negative\nte correct 11 of 12\nen correct 12 of 12\ncorrect 23 of 24",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "3\n3 0.5 -0.5\n-0.1\nఫోన్ 0.2 0.4 0.7\nచాలా -0.1 0.9 0.1\nబాగుంది 1.2 -0.4 -0.5\nవేగంగా 1 0.9 0.3\nఛార్జ్ -0.3 0.2 -0.2\nఅవుతుంది -0.1 0.5 -0.6\nvery -0.1 0.8 -0.5\ngood 0.9 -0.7 0.8\nquality 0.2 0.2 -1\nworks 0.1 -0.8 0.8\nమిక్సర్ -0.1 0.2 -0.1\nపనిచేస్తుంది 1.1 0.5 -0.4\nడెలివరీ 0.2 -0.1 -0.1\nఆలస్యం -0.9 -0.1 0.2\nబాక్స్ -0.1 -0.9 0.9\nపాడైంది -0.9 0.5 -0.8\nsaree 0.1 -0.5 -0.9\ncolour -0.1 -0.1 -0.2\nis 0.1 -0.8 0\nlovely 1.2 -0.3 0.7\nand 0.1 0.7 0.2\nthe -0.1 0.8 -0.9\ncloth 0.2 0.5 -0.7\nsoft 1.2 -0.1 0.7\nbottle 0.2 0.9 -0.1\nstrong 1.1 -0.9 -0.4\nkeeps 0 0.3 -0.6\ncold 1 -0.7 0.2\nఫ్యాన్ -0.1 -0.5 0.1\nశబ్దం -0.3 0.3 0.3\nఎక్కువ -0.1 -0.1 -0.3\nనిద్ర -0.1 -1 -0.6\nలేదు -1.3 -0.4 -0.7\nఛార్జర్ -0.3 -0.7 -0.2\nపనిచేయడం 0.2 -0.1 0.8\nవేస్ట్ -0.9 0 -0.4\nlate -1.1 -0.1 -0.9\ndamaged -1.3 0.1 -0.4\n",
+     "out": "1 0.746 positive\n2 0.657 positive\n3 0.927 positive\n4 0.186 negative\n5 0.703 positive\n6 0.763 positive\n7 0.216 negative\n8 0.129 negative\n9 0.181 negative\n10 0.818 positive\nte correct 5 of 5\nen correct 5 of 5\ncorrect 10 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n2,en,\"Very good quality, battery works well\",positive\n3,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n4,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n5,en,Saree colour is lovely and the cloth is soft,positive\n6,en,Water bottle is strong and keeps water cold,positive\n7,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n8,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n9,en,\"Late delivery and damaged box, very bad\",negative\n10,en,\"Lovely colour, very soft\",positive\n"
+     }
+    },
+    {
+     "in": "3\n3 0.5 0\n0\nమిక్సర్ -0.1 0.6 -0.4\nవేగంగా 0.9 -0.3 -0.1\nపనిచేస్తుంది 1.2 -0.6 0.3\nక్వాలిటీ 0 0.4 -0.3\nవేస్ట్ -1 -0.8 1\ngood 0.9 0.9 -0.7\nfan -0.3 -0.7 0.5\nvery 0.2 0.9 0.9\nsilent 1.1 0.4 0.2\nat 0.2 0.2 -0.4\nnight 0.2 0.8 -0.7\nstrong 0.9 0.6 0.1\nbag 0.2 -0.6 -0.3\nand -0.1 0.7 -0.3\nfast 0.9 0.9 -0.4\ndelivery -0.1 -0.5 0\nhappy 0.7 -0.6 -0.8\nడెలివరీ 0 0.5 -1\nఆలస్యం -1.3 -0.7 0.4\nబాగాలేదు -0.9 0.2 -0.2\nతప్పు -1.1 -0.5 -0.9\nవచ్చింది 0.1 0.2 0.6\nబ్యాటరీ 0.2 0.3 -0.5\nఫోన్ 0 0.4 -0.2\ncolour 0.2 -0.9 0\nis 0.2 0.3 -0.5\nlovely 1.2 -0.4 -0.8\nthe 0.1 0.7 0.6\ncloth 0.1 -0.7 0.1\nsoft 0.9 0.1 -0.9\nbottle 0.1 -0.5 0.8\nkeeps -0.1 0.9 -0.3\ncold 0.9 0.8 0.8\ncharger 0.1 -0.1 -0.6\nheats -1.1 -0.6 0.3\nup 0.2 0.2 -0.1\na 0.2 0.4 0.3\nnot -0.9 -0.6 -0.3\nsafe 1.1 -0.5 -0.5\nvalue 0.1 0.3 -0.8\nmoney 0.1 -0.8 0.5\ni 0 0.7 0.9\nam 0.2 0.5 0.8\nwith 0.2 -0.3 -0.7\nthis -0.3 -0.2 0.6\nబాగా 1 0.3 0.9\nసంతోషంగా 1.2 0.9 0.7\nఉంది -0.1 0 0.6\nబాటిల్ -0.3 0.7 0.9\nగట్టిగా 0.7 -0.8 -0.6\nనీళ్లు -0.1 0.3 -0.8\nచల్లగా 0.7 -0.2 -0.6\nఉంటాయి -0.3 0.6 0.8\nlate -1.3 1 -0.7\ndamaged -1.3 0.7 0\nbox 0 -0.2 0.7\nbad -0.9 0.3 -0.5\n",
+     "out": "1 0.875 positive\n2 0.168 negative\n3 0.795 positive\n4 0.784 positive\n5 0.100 negative\n6 0.101 negative\n7 0.617 positive\n8 0.742 positive\n9 0.766 positive\n10 0.426 negative\n11 0.596 positive\n12 0.889 positive\n13 0.587 positive\n14 0.215 negative\nte correct 7 of 7\nen correct 7 of 7\ncorrect 14 of 14",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n2,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n3,en,\"Good fan, very silent at night\",positive\n4,en,\"Strong bag and fast delivery, happy\",positive\n5,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n6,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n7,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n8,en,Saree colour is lovely and the cloth is soft,positive\n9,en,Water bottle is strong and keeps water cold,positive\n10,en,\"Charger heats up a lot, not safe\",negative\n11,en,\"Value for money, I am happy with this bag\",positive\n12,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n13,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n14,en,\"Late delivery and damaged box, very bad\",negative\n"
+     }
+    },
+    {
+     "in": "3\n2 0 -0.5\n0\nసైజ్ 0.2 0.7 0.9\nతప్పు -0.6 -0.3 0.6\nరిటర్న్ -0.1 0.2 -0.4\nకి -0.1 -0.6 0.7\nనెల 0.2 0.4 -0.5\nపట్టింది -0.6 0.7 -0.9\nstrong 0.7 0.8 0.7\nand -0.1 -0.6 -0.4\nsafe 0.3 0.5 0.9\nకుక్కర్ 0.1 -0.2 0.5\nబాగా 0.6 -1 0.1\nపనిచేస్తుంది 0.3 0.3 -0.6\nచాలా -0.3 -1 -0.5\nవేగంగా 0.6 0.3 0.1\nవండుతుంది -0.1 0.2 0.6\nmixer 0.2 0.7 -0.8\nmotor 0.1 -0.9 -0.7\nweak -0.9 -0.8 -0.5\nbad -0.9 0.2 -0.9\nproduct 0 0.5 -0.3\nసౌండ్ 0.2 0.7 -0.5\nబాగుంది 0.3 0.2 -0.6\nబ్యాటరీ -0.1 -0.6 0.8\nఎక్కువ 0 0.9 -0.8\nసేపు 0 0.1 0.4\nవస్తుంది 0.1 -0.9 0.2\nఇయర్‌ఫోన్స్ 0.1 -0.6 0.7\nvery 0.2 0 -0.3\nhappy 0.7 -0.6 -0.3\nthe -0.3 0.4 -0.5\nfan 0 0.2 0.8\nnot -0.9 1 -0.9\ngood 0.8 -0.4 -0.8\ncloth -0.3 -0.8 -0.2\nthin -0.7 -0.3 0.9\ncolour 0.1 0 -1\nfaded -0.9 -0.5 -0.5\nafter 0.1 -0.6 0.2\none -0.3 0.1 0.7\nwash 0 -0.1 0.6\nబాటిల్ -0.1 0.1 -0.7\nలీక్ -0.6 -0.4 0.4\nఅవుతోంది 0.2 -0.7 -0.5\nసంతోషంగా 0.5 -0.5 -0.8\nలేదు -0.7 -0.2 0.8\nడెలివరీ -0.3 0.9 -0.6\nఆలస్యం -0.5 0.8 0.1\nబాక్స్ 0.2 0.7 0.6\nపాడైంది -0.6 -0.7 0.2\nscreen 0 0.2 -0.5\n",
+     "out": "1 0.409 negative\n2 0.599 positive\n3 0.595 positive\n4 0.430 negative\n5 0.552 positive\n6 0.565 positive\n7 0.599 positive\n8 0.581 positive\n9 0.367 negative\n10 0.450 negative\n11 0.346 negative\n12 0.340 negative\nte correct 6 of 6\nen correct 5 of 6\ncorrect 11 of 12",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n2,en,Cooker is strong and safe,positive\n3,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n4,en,\"Mixer motor is weak, bad product\",negative\n5,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n6,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n7,en,\"Very happy, the fan is silent and strong\",positive\n8,en,Phone is not good,negative\n9,en,Cloth is thin and colour faded after one wash,negative\n10,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n11,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n12,en,Bad screen and weak battery,negative\n"
+     }
+    },
+    {
+     "in": "3\n2 0.5 0\n-0.1\nఆలస్యం -1.3 -0.8 0\nబాక్స్ 0.2 -0.8 -0.1\nపాడైంది -1 0.3 1\ncooker 0.1 -0.2 0.5\nis 0.1 -1 -0.6\nstrong 0.9 0.4 0.5\nand -0.3 0.3 -0.6\nsafe 0.9 0.4 0.6\nఫోన్ -0.1 0.8 0.7\nచాలా 0.1 0.9 -0.9\nబాగుంది 1.2 0.1 -1\nవేగంగా 0.9 -0.7 -0.5\nఛార్జ్ -0.3 0.7 0.7\nఅవుతుంది 0.2 0.5 0.9\nnot -1.3 0.8 0.8\nbad -1.3 -0.9 0.3\nvery -0.3 -0.6 0.7\ngood 1.2 0.1 0.6\ncharger 0 0.4 -0.3\nsize -0.1 0.8 0.9\nwrong -0.9 0 0.4\nreturn 0.2 0.3 -0.8\ntook 0 -0.3 0.6\na 0.2 -0.9 0.4\nmonth 0.1 -0.8 0.3\nక్లాత్ -0.3 -0.4 -0.6\nపలచగా -1.3 0.7 -0.3\nఉంది 0.2 -0.4 0.9\nఒక్క -0.3 -0.7 -0.9\nవాష్ 0.2 0.4 -0.9\nకే -0.3 0.1 -0.9\nరంగు 0 0.5 0.7\nపోయింది -0.9 -0.3 0.6\nphone 0 -0.2 -0.1\nచీర 0 -0.5 -0.1\nఛార్జర్ -0.3 -0.3 -0.6\nవేస్ట్ -1.1 1 0.9\nweak -1 0.9 0.4\nslow -1.3 -1 0.9\nwaste -1.1 -0.8 1\nఇయర్‌ఫోన్స్ 0 0.1 -0.4\nమూడు 0.2 -0.5 -0.3\nరోజుల్లో -0.3 0 0.5\nపాడైపోయాయి -1.3 0.1 0\nwater 0 -1 0.7\nbottle 0 -0.2 0.8\nkeeps 0 -1 0.4\ncold 0.7 0.6 0.1\nబాటిల్ -0.3 0.3 0.7\nగట్టిగా 0.7 -0.6 0.5\nనీళ్లు 0 -0.5 -0.1\nచల్లగా 1.2 0.9 -0.1\n",
+     "out": "1 0.152 negative\n2 0.639 positive\n3 0.681 positive\n4 0.264 negative\n5 0.310 negative\n6 0.408 negative\n7 0.314 negative\n8 0.466 negative\n9 0.663 positive\n10 0.210 negative\n11 0.214 negative\n12 0.302 negative\n13 0.517 positive\n14 0.643 positive\nte correct 7 of 7\nen correct 6 of 7\ncorrect 13 of 14",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n2,en,Cooker is strong and safe,positive\n3,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n4,en,\"Not bad, very good mixer\",positive\n5,en,\"Not good, very bad charger\",negative\n6,en,Size was wrong and the return took a month,negative\n7,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n8,en,Phone is not good,negative\n9,te,చీర రంగు చాలా బాగుంది,positive\n10,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n11,en,\"Battery is weak and the phone is slow, waste\",negative\n12,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n13,en,Water bottle is strong and keeps water cold,positive\n14,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n"
+     }
+    },
+    {
+     "in": "3\n2 0 0\n0\ndelivery 0.1 -0.6 -0.9\nwas 0.2 -0.1 0.3\nlate -0.4 -0.9 -0.4\nand 0.1 0.7 0.9\nbox -0.3 0.3 0.8\ndamaged -0.7 0.9 -0.4\nబ్యాగ్ -0.1 0.6 0.7\nఉంది -0.1 0.8 0.4\nతక్కువ -0.1 0.4 -0.4\nsound 0.1 -0.5 0.4\nis -0.1 -0.9 0.4\nclear 0.6 0.6 0.1\nbattery -0.1 0.1 -0.1\nlasts 0.3 -0.1 0.5\ntwo -0.1 0.8 -0.6\ndays -0.3 -0.9 0.6\ngood 0.5 -0.6 0.2\nphone 0.1 -0.7 0.9\nబాగుంది 0.5 0.6 0.6\nవేగంగా 0.3 0.2 0.4\nపనిచేస్తుంది 0.5 0.2 -0.6\nబాటిల్ 0 -0.1 -0.3\nలీక్ -0.7 -0.3 0.4\nసంతోషంగా 0.8 0.6 -0.6\nలేదు -0.5 0 -0.9\nnot -0.6 0.9 -0.1\nమోటార్ -0.3 -0.9 1\nబాలేదు -0.7 0.4 0.9\nఛార్జర్ -0.3 -0.8 -0.7\nపనిచేయడం -0.3 -0.2 -0.3\nవేస్ట్ -0.4 0.7 -0.2\nearphones 0 -0.4 0.9\nstopped -0.4 -0.7 -0.4\nworking 0 0.2 0.8\nafter -0.3 0.7 -0.5\nthree -0.3 0.6 0.5\n",
+     "out": "1 0.443 negative\n2 0.450 negative\n3 0.574 positive\n4 0.533 positive\n5 0.704 positive\n6 0.450 negative\n7 0.488 negative\n8 0.269 negative\n9 0.321 negative\n10 0.393 negative\nte correct 4 of 5\nen correct 5 of 5\ncorrect 9 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Delivery was late and the box was damaged,negative\n2,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n3,en,Sound is clear and the battery lasts long,positive\n4,en,\"Battery lasts two days, very good phone\",positive\n5,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n6,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n7,en,Phone is not good,negative\n8,te,మిక్సర్ మోటార్ బాలేదు,negative\n9,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n10,en,Earphones stopped working after three days,negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Every review gets the sigmoid of its mean word vector scored on w: te correct 11 of 12; en correct 12 of 12; correct 23 of 24."
+    },
+    {
+     "test": 1,
+     "why": "Every review gets the sigmoid of its mean word vector scored on w: te correct 5 of 5; en correct 5 of 5; correct 10 of 10."
+    },
+    {
+     "test": 2,
+     "why": "Every review gets the sigmoid of its mean word vector scored on w: te correct 7 of 7; en correct 7 of 7; correct 14 of 14."
+    }
+   ],
+   "hints": {
+    "idea": "The same pipeline as 12.2.7 over a whole file, with the counts split by language.",
+    "approach": "zip the review_id, lang, text and label columns; keep two counters per language.",
+    "outline": "d, w, b, table; df; for each review: v, p, guess, count; print each line; print the three totals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, w, b and the table.",
+     "Read reviews.csv.",
+     "For each review: known vectors, mean (or zeros), p, the guess.",
+     "Count right guesses and reviews per language.",
+     "Print every review, then te, en and all totals."
+    ],
+    "why": "Splitting accuracy by language shows whether a model works as well on Telugu reviews as on English ones; a single total can hide a weak language. Time O(tokens * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\nw = np.array([float(x) for x in input().split()])\nb = float(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\ndf = pd.read_csv(\"reviews.csv\")\nright = {\"te\": [0, 0], \"en\": [0, 0]}\nfor rid, lang, text, label in zip(df[\"review_id\"], df[\"lang\"], df[\"text\"], df[\"label\"]):\n    vecs = [table[t] for t in text.lower().replace(\",\", \" \").split() if t in table]\n    v = np.mean(vecs, axis=0) if vecs else np.zeros(d)\n    p = 1 / (1 + np.exp(-(v @ w + b)))\n    guess = \"positive\" if p >= 0.5 else \"negative\"\n    right[lang][0] += guess == label\n    right[lang][1] += 1\n    print(rid, f\"{p:.3f}\", guess)\nfor lang in [\"te\", \"en\"]:\n    print(lang, \"correct\", right[lang][0], \"of\", right[lang][1])\nprint(\"correct\", right[\"te\"][0] + right[\"en\"][0], \"of\", len(df))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\nw = np.array([float(x) for x in input().split()])\nb = float(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\ndf = pd.read_csv(\"reviews.csv\")\n# for each review: known word vectors, their mean, p = sigmoid(v @ w + b), the guess;\n# then the right guesses per language and in all\nfor rid in df[\"review_id\"]:\n    print(rid, f\"{0.5:.3f}\", \"positive\")\n"
+   },
+   "mistake": {
+    "text": "Comparing p with the label string.",
+    "why": "Turn p into positive or negative first, then compare with label."
+   }
+  },
+  {
+   "id": "dl-12-2-q10",
+   "display": "12.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Learn the sentiment direction",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The first line is k lr epochs; then the table: then one line per word: the word and its numbers. Each review's vector is the average of its known tokens' vectors (course rule; zeros if none). y is 1 for positive. With the first k reviews, start w at zeros and b at 0 and do epochs steps of gradient descent on the binary cross-entropy: p = sigmoid(V @ w + b), w -= lr * V.T @ (p - y) / k, b -= lr * mean(p - y). Print w <numbers> b <b> (3 decimals), train loss <l> (3 decimals; clip p to 1e-12 and 1 - 1e-12), train correct <a> of <k> and test correct <a> of <n> for the other reviews (p >= 0.5 is positive).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "16 1 100\nbattery 0 0.9 -0.2\nlasts 0.7 -0.9 0.1\ntwo 0 0.2 0.8\ndays -0.1 -0.9 -0.1\nvery -0.3 -0.5 0.1\ngood 0.7 0.7 -0.8\nphone -0.1 0.3 0.2\nబ్యాటరీ -0.3 0.2 -0.2\nచాలా -0.1 -0.9 0.7\nబాగుంది 1 -0.2 0.1\nఫోన్ 0.2 -0.4 0.6\nసూపర్ 0.9 -0.8 0.1\nscreen -0.1 -0.3 0.1\ncracked -1.3 0.1 0.2\nin 0.1 0.4 -0.1\none 0 -0.1 0.8\nweek 0 -0.4 0.6\nwaste -1.1 -0.8 -0.4\nof 0.1 0.8 0.5\nmoney 0 0.2 -0.9\nక్వాలిటీ 0.2 -0.2 0.5\nబాలేదు -1.1 0.9 -0.2\nడబ్బులు -0.3 0.5 0.1\nవేస్ట్ -1 -0.3 -0.3\ncooker 0.1 0.2 -0.1\nwhistle -0.3 0.9 -0.1\nworks -0.3 -0.9 0.4\nwell 1.2 1 0.6\nand 0 0.4 0.8\nit 0 -1 -0.1\ncooks -0.1 0.2 0\nfast 0.9 0.5 -0.7\nకుక్కర్ -0.1 -0.2 0.8\nబాగా 1.1 -0.8 -0.1\nపనిచేస్తుంది 1.2 -0.4 -0.7\nవేగంగా 1.1 0.7 -0.4\nవండుతుంది 0.1 1 0.4\nearphones 0.1 0.9 -0.7\nstopped -1.1 -0.7 0.3\nworking -0.3 0 0.2\nafter 0 -0.4 -0.7\nthree 0.2 -0.3 0.1\nఇయర్‌ఫోన్స్ -0.1 0.4 0\nమూడు 0.2 0.3 0.5\nరోజుల్లో 0.1 0.8 0.6\nపాడైపోయాయి -0.8 -0.2 -0.2\nsaree -0.3 0 -0.2\ncolour -0.1 -0.9 -0.6\nis -0.1 -0.8 0.2\nlovely 0.7 -1 -0.7\nthe -0.3 0.9 0.2\ncloth -0.3 0.7 0.2\nsoft 0.9 0.3 0.9\nచీర 0.2 -0.3 -0.8\nరంగు 0.1 1 -0.1\ndelivery 0.1 -0.4 -0.7\nwas 0 0.5 0\nlate -1.1 0 -0.6\nbox 0.2 -0.3 0.4\ndamaged -1.3 0.5 -0.4\nడెలివరీ -0.3 0.4 -0.5\nఆలస్యం -1 0.8 -0.3\nబాక్స్ -0.1 0.1 0.6\nపాడైంది -1 0.3 0.2\nfan -0.1 0.6 0.6\nsilent 0.9 -0.6 0\nat -0.3 1 0.6\nnight 0.1 -0.5 0.4\nఫ్యాన్ 0 -0.1 0.9\nశబ్దం 0 0.9 -0.3\nలేదు -1.1 -0.8 -0.1\nmixer 0 -0.6 0.2\nmotor 0.2 0.7 0\nweak -1 0.6 -0.8\nbad -1.3 0.8 0.6\nproduct -0.1 0 -0.6\nమిక్సర్ 0 -0.8 0.9\nమోటార్ 0.1 -0.1 0.5\nvalue -0.3 0.4 -0.7\nfor -0.1 -0.9 0.2\ni 0.1 0.6 -0.7\nam 0.2 1 0.3\nhappy 1 -0.7 0.1\nwith -0.3 -1 0.9\nthis -0.3 0.1 0.9\nbag 0.1 1 -0.6\nధరకు -0.1 -0.9 -0.6\nతగ్గ 0.2 -0.5 0.2\nసంతోషంగా 1 0.1 0.7\nఉంది -0.3 0.8 -0.3\ncharger 0.1 0.3 0.6\nheats -0.8 -0.2 0.8\nup 0.2 -0.7 -0.7\na 0.2 -1 -0.1\nlot -0.1 0.2 0.6\nnot -1.1 -0.7 -0.1\nsafe 0.7 0.1 -0.3\nఛార్జర్ 0.2 0.1 0\nవేడెక్కుతోంది -1.3 0.8 -0.9\nwater -0.1 -0.4 0.5\nbottle 0.2 -0.1 -0.9\nstrong 0.7 -0.1 0.2\nkeeps 0.2 0.2 -0.6\ncold 1 -0.1 0.1\nబాటిల్ 0.1 0 -0.5\nగట్టిగా 1.2 0.8 0.9\nనీళ్లు 0 0.8 0.8\nచల్లగా 0.9 0.7 -0.7\nఉంటాయి -0.3 -0.2 -0.4\nsize -0.1 -0.1 -0.6\nwrong -1 0.6 0.8\nreturn -0.1 0.9 0.3\ntook 0 -0.7 0.8\nmonth 0.1 -0.6 0.9\nసైజ్ 0.1 0.8 -0.7\nతప్పు -1.1 -0.7 -0.1\nవచ్చింది 0.2 -0.2 -0.2\nరిటర్న్ 0 -0.4 0.4\nకి -0.3 -0.3 -0.1\nనెల -0.3 -0.2 0\nపట్టింది -1 0 -0.9\n",
+     "out": "w 6.088 -1.656 0.539 b 0.431\ntrain loss 0.205\ntrain correct 16 of 16\ntest correct 7 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "8 1 200\nnot -0.6 -0.7 -0.6\nbad -0.9 0.8 -0.8\nvery 0.1 0.3 -1\ngood 0.6 -0.5 -0.5\nmixer -0.1 0.8 -0.7\nమూడు 0.1 0.1 0.6\nపాడైపోయాయి -0.5 0.5 0.5\ndelivery -0.3 -0.7 0.1\nwas 0.1 0.4 -0.7\nlate -0.5 0.9 1\nand 0.2 -0.4 0.7\nthe 0.1 -0.6 0.1\nbox 0.2 0.7 0.2\ndamaged -0.7 -0.5 -0.1\nbattery 0.1 0.9 0.1\nfan 0 -0.9 1\nis 0.2 0.2 0.6\nsilent 0.3 -0.9 -0.4\nstrong 0.3 -0.3 -0.2\nతప్పు -0.4 0.5 0.9\nవచ్చింది -0.3 -0.3 -0.6\nడబ్బులు 0.1 -1 -0.2\nఛార్జర్ -0.1 0.7 0.3\nపనిచేయడం 0.2 0.8 -0.2\nలేదు -0.6 -0.5 -0.9\nక్వాలిటీ 0.2 -0.6 0.3\nసూపర్ 0.7 0.1 0.1\nచాలా 0.1 -0.4 -0.1\nబాగుంది 0.3 0.7 0.4\nearphones 0 0.5 0.6\nstopped -0.6 -0.6 -0.7\nafter -0.1 -0.3 -0.1\nసౌండ్ 0.2 -0.3 -0.9\nబ్యాటరీ 0 -0.4 0.4\nఎక్కువ 0.2 0.4 -0.6\nసేపు -0.1 -0.8 0.4\nవస్తుంది 0.2 -0.6 -0.9\nwater 0 0.5 -0.6\nbottle -0.1 0 -0.2\nkeeps 0.1 0.4 -0.9\ncold 0.5 -0.5 -0.4\nbag 0.2 0.8 0.4\nfast 0.7 -0.4 1\nతగ్గ -0.3 -0.8 -0.7\nసంతోషంగా 0.8 0.5 0\nఉంది 0.2 0.7 -0.7\nఫోన్ -0.3 -0.7 0.6\nవేగంగా 0.5 0.3 0.9\nఛార్జ్ -0.1 -0.2 -0.7\nఅవుతుంది 0.1 0 -0.4\n",
+     "out": "w 6.868 -3.532 -4.470 b -0.416\ntrain loss 0.186\ntrain correct 8 of 8\ntest correct 5 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Not bad, very good mixer\",positive\n2,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n3,en,Delivery was late and the box was damaged,negative\n4,en,Bad screen and weak battery,negative\n5,en,\"Very happy, the fan is silent and strong\",positive\n6,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n7,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n8,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n9,en,Earphones stopped working after three days,negative\n10,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n11,en,Water bottle is strong and keeps water cold,positive\n12,en,\"Strong bag and fast delivery, happy\",positive\n13,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n14,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n"
+     }
+    },
+    {
+     "in": "8 2 50\ncloth 0 -0.4 0.1\nis 0.2 -0.7 0.6\nthin -0.5 -0.2 0.6\nand 0.2 0.9 0.9\ncolour -0.3 0.2 0.9\none 0 -0.5 0.6\nసైజ్ 0 -0.2 0.9\nతప్పు -0.6 0.3 0.3\nవచ్చింది 0.1 -0.5 0.9\nరిటర్న్ -0.1 0.6 1\nకి 0 -1 0.5\nక్వాలిటీ 0.2 0.9 -0.2\nసూపర్ 0.5 0.2 -0.6\nచాలా 0.1 -0.5 -0.5\nబాగుంది 0.5 -0.3 0.6\nశబ్దం -0.3 0.9 0\nఎక్కువ 0.2 0.5 0.6\nనిద్ర 0.1 -0.6 0.6\nపట్టడం -0.3 0.6 0.1\nబ్యాటరీ 0 -0.1 -0.8\nఫోన్ 0 -0.5 0.9\nearphones -0.1 -0.1 0.6\nstopped -0.4 0.8 -0.7\nworking 0.2 0 0.9\nthree 0.1 -0.2 -0.4\ndays -0.3 0.6 0.8\nwrong -0.5 0.6 0.4\ncame 0.1 0.3 -0.7\nwaste -0.4 0.8 -0.5\nof 0 -0.3 -0.3\nmoney -0.3 -0.9 -0.8\nbad -0.7 -0.3 0.4\nscreen -0.1 0.9 0.4\nweak -0.4 -0.7 -0.2\nnot -0.7 0.4 -1\ngood 0.8 -0.4 0.2\nvery 0.1 -0.1 0.9\ncharger 0 0.2 -0.7\nధరకు 0.2 0 -0.5\nతగ్గ -0.1 0.1 -0.1\nఉంది -0.3 -0.5 -0.9\nవేగంగా 0.3 -0.5 -1\nఛార్జ్ 0 0.8 0.4\nఅవుతుంది -0.1 -0.8 0.2\nphone 0.2 0.2 1\n",
+     "out": "w 4.330 -2.123 -3.786 b -0.621\ntrain loss 0.127\ntrain correct 8 of 8\ntest correct 4 of 4",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Cloth is thin and colour faded after one wash,negative\n2,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n3,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n4,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n5,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n6,en,Earphones stopped working after three days,negative\n7,en,\"Wrong colour came, waste of money\",negative\n8,en,Bad screen and weak battery,negative\n9,en,\"Not good, very bad charger\",negative\n10,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n11,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n12,en,Phone is not good,negative\n"
+     }
+    },
+    {
+     "in": "6 2 200\nlate -0.7 -0.3 -0.5\ndelivery -0.1 0.4 -0.1\nand -0.3 1 0.1\ndamaged -0.7 -0.7 -0.2\nbox 0.1 0.5 0.8\nvery 0.1 -0.7 -1\nbad -0.4 0.1 0.6\nసౌండ్ 0.2 -0.5 0.4\nబాగుంది 0.7 0.2 -0.8\nబ్యాటరీ 0 0 0.6\nఎక్కువ -0.3 -0.3 -0.1\nవస్తుంది 0.2 0.3 -0.6\nతగ్గ 0 0.4 -0.4\nక్వాలిటీ -0.1 -0.6 1\nఉంది -0.1 0.4 -0.8\nక్లాత్ 0 -0.7 0.2\nపలచగా -0.4 -0.6 1\nఒక్క -0.3 1 -0.8\nకే -0.3 -0.1 0.8\nరంగు -0.1 -0.9 0.1\nపోయింది -0.5 0.2 0.3\nఛార్జర్ 0.2 -0.5 -0.5\nచాలా -0.1 -0.3 -0.8\nవేడెక్కుతోంది -0.4 -0.4 0.1\nstrong 0.3 -0.5 -1\nbag -0.1 0.9 0.1\nfast 0.8 0.5 -0.7\nhappy 0.7 1 0\nthe 0.2 0.7 1\nfan 0.2 0.8 1\nis 0.2 0.5 0.1\nsilent 0.8 -0.8 -0.4\nnot -0.7 -1 0.5\ngood 0.7 0.6 0.7\nbattery 0.2 0 0.2\nworks 0.1 -0.8 0.1\nwell 0.8 -0.6 -0.5\ncloth 0.1 0.8 -0.5\nthin -0.7 0.4 0.7\ncolour 0 -0.1 0.7\nfaded -0.7 -0.2 0.3\nafter 0 0.3 0\nwash 0.2 -0.3 0.5\nబాగా 0.5 0.8 -0.4\nపనిచేస్తుంది 0.6 -0.6 0.8\nవేగంగా 0.7 0.4 -0.8\nబాలేదు -0.7 0.9 -0.1\nవేస్ట్ -0.6 0.8 0.3\n",
+     "out": "w 10.463 7.055 -0.437 b 1.134\ntrain loss 0.132\ntrain correct 6 of 6\ntest correct 5 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Late delivery and damaged box, very bad\",negative\n2,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n3,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n4,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n5,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n6,en,\"Strong bag and fast delivery, happy\",positive\n7,en,\"Very happy, the fan is silent and strong\",positive\n8,en,\"Not good, very bad charger\",negative\n9,en,\"Very good quality, battery works well\",positive\n10,en,Cloth is thin and colour faded after one wash,negative\n11,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n12,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "8 2 50\nఫోన్ 0 0 -0.6\nపనిచేస్తుంది 0.5 -0.4 0.2\nసంతోషంగా 0.6 -0.7 -0.9\nఉంది -0.1 0.7 0.6\nis -0.3 -0.6 -0.1\nnot -0.4 0.6 -1\ngood 0.6 0.1 0.9\ncooker -0.3 -0.4 0.8\nwhistle 0.2 -0.3 -1\nworks 0.2 0.8 -0.8\nwell 0.5 0.2 0.7\nand 0.2 -0.8 -0.9\nit 0 -0.7 -0.4\ncooks 0.1 -0.6 0.8\nfast 0.8 -0.2 0.6\ncharger 0.2 -0.9 0.3\nup 0 -0.8 1\na 0.2 0.3 0\nlot -0.3 0.9 -0.9\nsafe 0.6 0.1 0.9\nచాలా -0.3 -0.9 -0.7\nఆలస్యం -0.6 0.6 -0.8\nబాగాలేదు -0.5 -0.3 0\nstrong 0.8 0.8 0.3\nబాగుంది 0.3 -0.3 0.8\nవేగంగా 0.3 -0.9 0.7\nprice 0 0.4 -0.6\nsound 0.2 0.1 -0.4\nనెమ్మదిగా -0.9 0.3 -0.8\nsize 0.2 -0.6 -0.1\nwas -0.3 0.5 0\nwrong -0.4 0.4 -0.3\nthe -0.3 -0.1 -0.2\nreturn 0.2 0.7 0.2\ntook -0.1 0.5 -0.9\nmonth 0 0.9 -0.4\nbattery 0 -0.9 0.3\nlasts 0.8 0.6 0.2\ntwo -0.3 0.9 -0.7\ndays -0.3 -0.3 -0.8\nvery -0.3 0.5 0.5\nక్వాలిటీ 0.2 -0.8 -0.4\nబాలేదు -0.6 -0.4 0.3\nడబ్బులు -0.1 -0.1 -0.9\nవేస్ట్ -0.7 0.1 0.9\nబాక్స్ 0 -0.1 -0.7\nపాడైంది -0.4 -0.6 -0.1\nబ్యాటరీ 0.1 0 -0.9\nవేడెక్కుతోంది -0.6 -0.3 -0.1\n",
+     "out": "w 4.874 -2.451 1.709 b -0.217\ntrain loss 0.276\ntrain correct 7 of 8\ntest correct 5 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n2,en,Phone is not good,negative\n3,en,Cooker whistle works well and it cooks fast,positive\n4,en,\"Charger heats up a lot, not safe\",negative\n5,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n6,en,Cooker is strong and safe,positive\n7,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n8,en,Good price and good sound,positive\n9,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n10,en,Size was wrong and the return took a month,negative\n11,en,\"Battery lasts two days, very good phone\",positive\n12,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n13,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n14,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n"
+     }
+    },
+    {
+     "in": "6 2 50\nడెలివరీ 0.2 -0.5 0.4\nచాలా 0 -0.7 -0.5\nఆలస్యం -1 0.6 0\nబాగాలేదు -1.1 -0.2 -0.7\nwater -0.3 0.6 -0.1\nis -0.1 -0.3 -0.3\nstrong 1.2 0.4 -0.3\nand -0.3 0.8 0.4\nkeeps -0.3 1 0.4\ncold 1 0.5 0.2\nబాక్స్ 0 0.5 -0.6\nపాడైంది -1 0.8 -0.4\ncloth -0.3 -0.5 1\nthin -1 -1 0.7\ncolour -0.1 -0.2 -1\nfaded -0.9 -0.6 -0.3\nafter 0.1 0.7 -0.4\none 0 0 -0.8\nస్క్రీన్ 0.1 -0.3 0.3\nఫోన్ -0.1 0.5 -0.3\nనెమ్మదిగా -1.1 0 1\nstopped -1.1 0.6 0.5\nworking 0 -0.2 -0.3\nthree 0 0.6 -0.6\ndays 0.2 -0.6 0.7\nnot -0.8 0.8 -0.5\ngood 1 -0.9 0.5\nసైజ్ -0.1 -0.3 0\nతప్పు -0.8 -0.5 -0.4\nరిటర్న్ 0 -0.6 -0.5\nకి -0.3 -0.4 -0.9\nనెల 0.2 -0.5 -0.2\nపట్టింది -0.8 0.6 0.3\nvery 0 0.3 0.4\nsilent 1.1 -0.2 -0.4\nat 0.2 0.8 0\nnight -0.1 0.1 -0.3\nసౌండ్ -0.3 -0.8 -0.6\nబాగుంది 0.9 0.5 0.9\nబ్యాటరీ 0.2 0.6 -0.2\nఎక్కువ 0 -1 0.1\nసేపు 0.2 -0.1 0\nవస్తుంది -0.1 0.1 -0.6\nసూపర్ 0.7 0.3 -0.1\nprice 0.2 -0.1 0.3\nsound -0.1 0.1 0.1\n",
+     "out": "w 4.372 3.143 0.897 b -1.444\ntrain loss 0.124\ntrain correct 6 of 6\ntest correct 4 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n2,en,Water bottle is strong and keeps water cold,positive\n3,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n4,en,Cloth is thin and colour faded after one wash,negative\n5,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n6,en,Earphones stopped working after three days,negative\n7,en,Phone is not good,negative\n8,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n9,en,\"Good fan, very silent at night\",positive\n10,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n11,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n12,en,Good price and good sound,positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Gradient descent on w and b over the training review vectors: w 6.088 -1.656 0.539 b 0.431; train loss 0.205; train correct 16 of 16; test correct 7 of 8."
+    },
+    {
+     "test": 1,
+     "why": "Gradient descent on w and b over the training review vectors: w 6.868 -3.532 -4.470 b -0.416; train loss 0.186; train correct 8 of 8; test correct 5 of 6."
+    },
+    {
+     "test": 2,
+     "why": "Gradient descent on w and b over the training review vectors: w 4.330 -2.123 -3.786 b -0.621; train loss 0.127; train correct 8 of 8; test correct 4 of 4."
+    }
+   ],
+   "hints": {
+    "idea": "The word vectors stay fixed; only w and b learn, like logistic regression on the review vectors.",
+    "approach": "Build V (reviews, d) once. The gradient of the mean binary cross-entropy for w is V.T @ (p - y) / k.",
+    "outline": "k, lr, epochs; table; V; y; split; loop epochs; loss; print four lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, lr, epochs and the table; read reviews.csv.",
+     "Make the review vectors V and the labels y.",
+     "Split into the first k and the rest.",
+     "Run the gradient descent steps on w and b.",
+     "Print w and b, the training loss, the training and test counts."
+    ],
+    "why": "With good word vectors a single neuron can sort reviews; the test count, not the training count, says how well. Time O(epochs * k * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk, lr, epochs = input().split()\nk, lr, epochs = int(k), float(lr), int(epochs)\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\nd = len(next(iter(table.values())))\ndf = pd.read_csv(\"reviews.csv\")\nV = []\nfor text in df[\"text\"]:\n    vecs = [table[t] for t in text.lower().replace(\",\", \" \").split() if t in table]\n    V.append(np.mean(vecs, axis=0) if vecs else np.zeros(d))\nV = np.array(V)\ny = (df[\"label\"] == \"positive\").to_numpy().astype(float)\nVtr, ytr, Vte, yte = V[:k], y[:k], V[k:], y[k:]\nw, b = np.zeros(d), 0.0\nfor _ in range(epochs):\n    p = 1 / (1 + np.exp(-(Vtr @ w + b)))\n    w -= lr * Vtr.T @ (p - ytr) / k\n    b -= lr * np.mean(p - ytr)\np = np.clip(1 / (1 + np.exp(-(Vtr @ w + b))), 1e-12, 1 - 1e-12)\nloss = -np.mean(ytr * np.log(p) + (1 - ytr) * np.log(1 - p))\npte = 1 / (1 + np.exp(-(Vte @ w + b)))\nprint(\"w\", \" \".join(f\"{v:.3f}\" for v in w), \"b\", f\"{b:.3f}\")\nprint(\"train loss\", f\"{loss:.3f}\")\nprint(\"train correct\", int(((p >= 0.5) == ytr).sum()), \"of\", k)\nprint(\"test correct\", int(((pte >= 0.5) == yte).sum()), \"of\", len(yte))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk, lr, epochs = input().split()\nk, lr, epochs = int(k), float(lr), int(epochs)\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = np.array([float(v) for v in parts[1:]])\n\ndf = pd.read_csv(\"reviews.csv\")\n# review vectors (mean of known words), labels 1 for positive,\n# gradient descent on w and b with the first k reviews, then the four lines\nprint(\"train correct\", 0, \"of\", k)\n"
+   },
+   "mistake": {
+    "text": "Updating w with the test reviews too.",
+    "why": "Train only on the first k reviews; the others are for the test count."
+   }
+  },
+  {
+   "id": "dl-12-2-q11",
+   "display": "Assignment 12.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Learn the word vectors too",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. The input is k d lr epochs. Build a vocabulary from the first k reviews (<pad> 0, <unk> 1, new tokens in order). rng = np.random.default_rng(0); E = rng.normal(0, 0.1, size=(V, d)); w zeros, b 0. A review's vector is the mean of E over its ids (no padding). For epochs full-batch steps on the first k reviews: p = sigmoid(v @ w + b), dz = (p - y) / k; w -= lr * V.T @ dz; b -= lr * sum(dz); every occurrence of an id in review r adds dz_r * w / len(r) to its row's gradient (use the old w), E -= lr * gradient. Print loss start, loss end (binary cross-entropy, 3 decimals, p clipped to 1e-12, 1 - 1e-12), train correct, test correct and always positive (lines <name> <a> of <n>).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "16 4 2 300\n",
+     "out": "loss start 0.693\nloss end 0.002\ntrain correct 16 of 16\ntest correct 4 of 8\nalways positive 4 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "44 4 2 300\n",
+     "out": "loss start 0.693\nloss end 0.006\ntrain correct 44 of 44\ntest correct 12 of 16\nalways positive 8 of 16",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n25,en,\"Very good quality, battery works well\",positive\n26,en,Bad screen and weak battery,negative\n27,en,\"Lovely colour, very soft\",positive\n28,en,Phone is not good,negative\n29,en,\"Strong bag and fast delivery, happy\",positive\n30,en,\"Late delivery and damaged box, very bad\",negative\n31,en,\"Battery is weak and the phone is slow, waste\",negative\n32,en,\"Very happy, the fan is silent and strong\",positive\n33,en,\"Not bad, very good mixer\",positive\n34,en,\"Not good, very bad charger\",negative\n35,en,Good price and good sound,positive\n36,en,Cloth is thin and colour faded after one wash,negative\n37,en,\"Fast charging, very happy with this phone\",positive\n38,en,\"The bottle leaks, not happy\",negative\n39,en,Cooker is strong and safe,positive\n40,en,\"Wrong colour came, waste of money\",negative\n41,en,Sound is clear and the battery lasts long,positive\n42,en,\"Fan makes noise at night, bad\",negative\n43,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n44,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n45,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n46,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n47,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n48,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n49,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n50,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n51,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n52,te,\"సౌండ్ బాగుంది, బ్యాటరీ ఎక్కువ సేపు వస్తుంది\",positive\n53,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, నిద్ర పట్టడం లేదు\",negative\n54,te,\"బాటిల్ లీక్ అవుతోంది, సంతోషంగా లేదు\",negative\n55,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n56,te,\"రంగు తప్పు వచ్చింది, డబ్బులు వేస్ట్\",negative\n57,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n58,te,\"క్లాత్ పలచగా ఉంది, ఒక్క వాష్ కే రంగు పోయింది\",negative\n59,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n60,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n"
+     }
+    },
+    {
+     "in": "10 4 2 200\n",
+     "out": "loss start 0.693\nloss end 0.002\ntrain correct 10 of 10\ntest correct 3 of 6\nalways positive 4 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n2,te,\"బ్యాగ్ గట్టిగా ఉంది, ధర తక్కువ\",positive\n3,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n4,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n5,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n6,en,\"Fan makes noise at night, bad\",negative\n7,en,Size was wrong and the return took a month,negative\n8,te,మిక్సర్ మోటార్ బాలేదు,negative\n9,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n10,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n11,en,Delivery was late and the box was damaged,negative\n12,en,Cloth is thin and colour faded after one wash,negative\n13,en,\"Very happy, the fan is silent and strong\",positive\n14,en,\"Good fan, very silent at night\",positive\n15,en,\"Value for money, I am happy with this bag\",positive\n16,en,Water bottle is strong and keeps water cold,positive\n"
+     }
+    },
+    {
+     "in": "14 3 2 200\n",
+     "out": "loss start 0.693\nloss end 0.003\ntrain correct 14 of 14\ntest correct 5 of 6\nalways positive 1 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Fast charging, very happy with this phone\",positive\n2,en,\"Battery lasts two days, very good phone\",positive\n3,te,\"ఫోన్ చాలా బాగుంది, వేగంగా ఛార్జ్ అవుతుంది\",positive\n4,en,\"Mixer motor is weak, bad product\",negative\n5,en,Saree colour is lovely and the cloth is soft,positive\n6,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n7,te,చీర రంగు చాలా బాగుంది,positive\n8,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n9,en,Size was wrong and the return took a month,negative\n10,te,\"స్క్రీన్ బాగాలేదు, ఫోన్ నెమ్మదిగా ఉంది\",negative\n11,en,\"Wrong colour came, waste of money\",negative\n12,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n13,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n14,te,\"చీర చాలా మెత్తగా ఉంది, రంగు బాగుంది\",positive\n15,en,\"Charger heats up a lot, not safe\",negative\n16,en,Bad screen and weak battery,negative\n17,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n18,en,Earphones stopped working after three days,negative\n19,en,\"Fan makes noise at night, bad\",negative\n20,te,మిక్సర్ మోటార్ బాలేదు,negative\n"
+     }
+    },
+    {
+     "in": "12 4 1 100\n",
+     "out": "loss start 0.693\nloss end 0.046\ntrain correct 12 of 12\ntest correct 3 of 4\nalways positive 2 of 4",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Saree colour is lovely and the cloth is soft,positive\n2,en,\"Very happy, the fan is silent and strong\",positive\n3,en,Cooker is strong and safe,positive\n4,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n5,en,\"Mixer motor is weak, bad product\",negative\n6,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n7,te,\"కుక్కర్ బాగుంది, చాలా సురక్షితం\",positive\n8,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n9,te,\"ఛార్జర్ పనిచేయడం లేదు, వేస్ట్\",negative\n10,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n11,en,Delivery was late and the box was damaged,negative\n12,en,\"Charger heats up a lot, not safe\",negative\n13,en,Water bottle is strong and keeps water cold,positive\n14,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n15,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n16,en,Cooker whistle works well and it cooks fast,positive\n"
+     }
+    },
+    {
+     "in": "10 4 1 200\n",
+     "out": "loss start 0.693\nloss end 0.007\ntrain correct 10 of 10\ntest correct 4 of 4\nalways positive 2 of 4",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Delivery was late and the box was damaged,negative\n2,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n3,en,\"Wrong colour came, waste of money\",negative\n4,te,\"డెలివరీ చాలా ఆలస్యం, బాగాలేదు\",negative\n5,en,\"Charger heats up a lot, not safe\",negative\n6,en,Water bottle is strong and keeps water cold,positive\n7,en,\"Very good quality, battery works well\",positive\n8,en,\"Strong bag and fast delivery, happy\",positive\n9,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n10,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n11,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n12,en,Good price and good sound,positive\n13,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n14,te,\"మిక్సర్ బాగుంది, వేగంగా పనిచేస్తుంది\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The table, w and b learn together: loss start 0.693; loss end 0.002; train correct 16 of 16; test correct 4 of 8; always positive 4 of 8. Compare the test line with always positive."
+    },
+    {
+     "test": 1,
+     "why": "The table, w and b learn together: loss start 0.693; loss end 0.006; train correct 44 of 44; test correct 12 of 16; always positive 8 of 16. Compare the test line with always positive."
+    },
+    {
+     "test": 2,
+     "why": "The table, w and b learn together: loss start 0.693; loss end 0.002; train correct 10 of 10; test correct 3 of 6; always positive 4 of 6. Compare the test line with always positive."
+    }
+   ],
+   "hints": {
+    "idea": "Now the embedding table learns with the classifier: the gradient for a review vector is dz * w, shared over its words.",
+    "approach": "Compute V and p, then gE with np.add.at per review using the current w, then update w, b and E.",
+    "outline": "vocab; ids; y; E, w, b; forward; loss start; epochs: V, p, dz, gE, updates; loss end; three counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Tokenise every review; build the vocabulary from the first k.",
+     "ids for every review with vocab.get(t, 1).",
+     "Make E with the seeded rng, w zeros, b 0.",
+     "Each epoch: V, p, dz; gE with np.add.at(gE, ids, dz_r * w / len); then update w, b, E.",
+     "Print the losses, train and test counts and always positive."
+    ],
+    "why": "Learned embeddings fit the training reviews well, but test words never seen in training stay at their random <unk> vector. Compare with always positive: on few reviews the test count can be no better than guessing, which is the honest lesson of 12.3. Time O(epochs * tokens * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk, d, lr, epochs = input().split()\nk, d, lr, epochs = int(k), int(d), float(lr), int(epochs)\ndf = pd.read_csv(\"reviews.csv\")\ntokens = [t.lower().replace(\",\", \" \").split() for t in df[\"text\"]]\nvocab = {\"<pad>\": 0, \"<unk>\": 1}\nfor ws in tokens[:k]:\n    for t in ws:\n        if t not in vocab:\n            vocab[t] = len(vocab)\nids = [[vocab.get(t, 1) for t in ws] for ws in tokens]\ny = (df[\"label\"] == \"positive\").to_numpy().astype(float)\nrng = np.random.default_rng(0)\nE = rng.normal(0, 0.1, size=(len(vocab), d))\nw, b = np.zeros(d), 0.0\n\ndef forward(rows):\n    V = np.array([E[r].mean(axis=0) for r in rows])\n    return V, 1 / (1 + np.exp(-(V @ w + b)))\n\ndef bce(p, t):\n    p = np.clip(p, 1e-12, 1 - 1e-12)\n    return -np.mean(t * np.log(p) + (1 - t) * np.log(1 - p))\n\ntrain, ytr = ids[:k], y[:k]\nprint(\"loss start\", f\"{bce(forward(train)[1], ytr):.3f}\")\nfor _ in range(epochs):\n    V, p = forward(train)\n    dz = (p - ytr) / k\n    gE = np.zeros_like(E)\n    for r, z in zip(train, dz):\n        np.add.at(gE, r, z * w / len(r))\n    w -= lr * V.T @ dz\n    b -= lr * dz.sum()\n    E -= lr * gE\nV, p = forward(train)\nprint(\"loss end\", f\"{bce(p, ytr):.3f}\")\nprint(\"train correct\", int(((p >= 0.5) == ytr).sum()), \"of\", k)\n_, pte = forward(ids[k:])\nprint(\"test correct\", int(((pte >= 0.5) == y[k:]).sum()), \"of\", len(ids) - k)\nprint(\"always positive\", int(y[k:].sum()), \"of\", len(ids) - k)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk, d, lr, epochs = input().split()\nk, d, lr, epochs = int(k), int(d), float(lr), int(epochs)\ndf = pd.read_csv(\"reviews.csv\")\n# vocabulary from the first k reviews, ids for all, a seeded table E,\n# then gradient descent on E, w and b together; print the six lines\nrng = np.random.default_rng(0)\nprint(\"loss start\", f\"{0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Updating w before working out the gradient for E.",
+    "why": "Both gradients come from the same forward pass: compute gE with the old w, then update."
+   }
+  }
+ ]
+}

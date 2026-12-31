@@ -1,0 +1,522 @@
+{
+ "id": "dl-11-3",
+ "course": "dl",
+ "chapter": 11,
+ "n": 3,
+ "title": "LSTM and GRU",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out LSTM and GRU steps by hand in numpy: sigmoid gates, the LSTM cell state, the GRU update and reset gates, why gates remember longer, and the weight counts 1,120, 3,360, 4,480.",
+ "words": [
+  {
+   "te": "ద్వారం",
+   "en": "gate",
+   "meaning": "A sigmoid number from 0 to 1 that multiplies a value: how much of it to let through."
+  },
+  {
+   "te": "కణ స్థితి",
+   "en": "cell state",
+   "meaning": "The LSTM's long memory c, changed only by the forget gate's multiplication and the input gate's addition."
+  },
+  {
+   "te": "మర్చిపోయే ద్వారం",
+   "en": "forget gate",
+   "meaning": "f in the LSTM: how much of the old cell state to keep (1 keeps all, 0 forgets all)."
+  },
+  {
+   "te": "నవీకరణ ద్వారం",
+   "en": "update gate",
+   "meaning": "z in the GRU: how much of the old hidden state to keep instead of the new candidate."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A gate is a number from 0 to 1",
+   "text": "ద్వారం (gate) అంటే 0 నుంచి 1 మధ్య ఉండే ఒక సంఖ్య: అది ఒక విలువను ఎంత లోపలికి వెళ్లనివ్వాలో చెబుతుంది. ద్వారం ఒక score యొక్క sigmoid (2.3), దాన్ని ఒక విలువతో గుణిస్తాం. లైన్ వారీగా: sigmoid scores -4, 0, 4 ను దాదాపు 0.018, 0.5, 0.982 గా మారుస్తుంది; విలువ 10 ని వాటితో గుణిస్తే దాదాపు ఏమీ, సగం, దాదాపు అంతా లోపలికి వెళ్తుంది. Network scores ను నేర్చుకుంటుంది, అంటే ఎప్పుడు ఉంచాలో, ఎప్పుడు మర్చిపోవాలో నేర్చుకుంటుంది. LSTM, GRU ఇలాంటి ద్వారాలున్న RNN లే (11.2); అవి సాదా RNN యొక్క చిన్న జ్ఞాపకం సమస్యను సరిచేస్తాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def sigmoid(z):",
+    "    return 1 / (1 + np.exp(-z))",
+    "",
+    "scores = np.array([-4.0, 0.0, 4.0])",
+    "gate = sigmoid(scores)",
+    "value = np.array([10.0, 10.0, 10.0])",
+    "print(\"gate:\", \" \".join(f\"{g:.3f}\" for g in gate))",
+    "print(\"let through:\", \" \".join(f\"{v:.2f}\" for v in gate * value))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "gate: 0.018 0.500 0.982",
+    "let through: 0.18 5.00 9.82"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def sigmoid(z):",
+        "    return 1 / (1 + np.exp(-z))",
+        "",
+        "scores = np.array([-4.0, 0.0, 4.0])",
+        "gate = sigmoid(scores)",
+        "value = np.array([10.0, 10.0, 10.0])",
+        "print(\"gate:\", \" \".join(f\"{g:.3f}\" for g in gate))",
+        "print(\"let through:\", \" \".join(f\"{v:.2f}\" for v in gate * value))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "gate: 0.018 0.500 0.982",
+        "let through: 0.18 5.00 9.82"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "One LSTM step: forget, add, show",
+   "text": "ఒక LSTM కు h తో పాటు ఒక కణ స్థితి (cell state) c కూడా ఉంటుంది: అదే దీర్ఘకాల జ్ఞాపకం. దాని మీద మూడు ద్వారాలు పనిచేస్తాయి: మర్చిపోయే ద్వారం (forget gate) f పాత c లో కొంత ఉంచుతుంది; input gate i కొత్త అభ్యర్థి g (ఒక tanh, -1 నుంచి 1) ఎంత చేర్చాలో, output gate o tanh(c) లో ఎంత h గా చూపాలో నిర్ణయిస్తాయి. లైన్ వారీగా: c = f * c_old + i * g, తర్వాత h = o * tanh(c). ఇక్కడ gate scores ఉదాహరణ: f పాత 2.0 లో చాలా భాగం ఉంచుతుంది, i g లో కొంచెమే చేర్చుతుంది, కాబట్టి c కొంచెమే కదిలి 2.0294 అవుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def sigmoid(z):",
+    "    return 1 / (1 + np.exp(-z))",
+    "",
+    "c_old = 2.0",
+    "f = sigmoid(3.0)          # forget gate: keep most of c",
+    "i = sigmoid(-1.0)         # input gate: add a little",
+    "g = np.tanh(0.5)          # candidate value",
+    "o = sigmoid(1.0)          # output gate",
+    "c = f * c_old + i * g",
+    "h = o * np.tanh(c)",
+    "print(\"f\", round(float(f), 4), \"i\", round(float(i), 4), \"g\", round(float(g), 4), \"o\", round(float(o), 4))",
+    "print(\"c\", round(float(c), 4), \"h\", round(float(h), 4))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "f 0.9526 i 0.2689 g 0.4621 o 0.7311",
+    "c 2.0294 h 0.7062"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def sigmoid(z):",
+        "    return 1 / (1 + np.exp(-z))",
+        "",
+        "c_old = 2.0",
+        "f = sigmoid(3.0)          # forget gate: keep most of c",
+        "i = sigmoid(-1.0)         # input gate: add a little",
+        "g = np.tanh(0.5)          # candidate value",
+        "o = sigmoid(1.0)          # output gate",
+        "c = f * c_old + i * g",
+        "h = o * np.tanh(c)",
+        "print(\"f\", round(float(f), 4), \"i\", round(float(i), 4), \"g\", round(float(g), 4), \"o\", round(float(o), 4))",
+        "print(\"c\", round(float(c), 4), \"h\", round(float(h), 4))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "f 0.9526 i 0.2689 g 0.4621 o 0.7311",
+        "c 2.0294 h 0.7062"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Why the cell remembers longer",
+   "text": "సాధారణ RNN లో జ్ఞాపకం ప్రతి అడుగుకూ tanh, Wh గుండా వెళ్లి త్వరగా మాయమవుతుంది (11.2). LSTM లో c ఒక గుణకారంతో మాత్రమే మారుతుంది: f దగ్గరగా 1 అయితే జ్ఞాపకం చాలా కాలం ఉంటుంది. లైన్ వారీగా: రెండూ ఒకే మొదటి input 1.0 తో మొదలై, తర్వాత 30 సున్నాలు చదువుతాయి. RNN unit (wh = 0.5) ప్రతి అడుగుకూ జ్ఞాపకాన్ని దాదాపు 0.5 తో గుణిస్తుంది; LSTM cell ను ప్రతి అడుగుకూ f = 0.97 తో (input gate మూసి ఉంది). 30 గంటల తర్వాత RNN దగ్గర 0.0000000009 మాత్రమే మిగిలింది, LSTM దగ్గర 0.4010. విద్యుత్ డిమాండ్ కు దీని అర్థం: నిన్న ఇదే గంటకు జరిగినదాన్ని LSTM ఇంకా వాడుకోగలదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "h = np.tanh(1.0)                  # the RNN after the first input",
+    "c = 1.0                           # the LSTM cell after the first input",
+    "start_h, start_c = h, c",
+    "for t in range(30):",
+    "    h = np.tanh(0.5 * h)          # input 0, wh = 0.5",
+    "    c = 0.97 * c + 0.0            # forget gate 0.97, input gate 0",
+    "print(\"RNN memory left after 30 steps:\", f\"{h / start_h:.10f}\")",
+    "print(\"LSTM memory left after 30 steps:\", f\"{c / start_c:.4f}\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "RNN memory left after 30 steps: 0.0000000009",
+    "LSTM memory left after 30 steps: 0.4010"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "h = np.tanh(1.0)                  # the RNN after the first input",
+        "c = 1.0                           # the LSTM cell after the first input",
+        "start_h, start_c = h, c",
+        "for t in range(30):",
+        "    h = np.tanh(0.5 * h)          # input 0, wh = 0.5",
+        "    c = 0.97 * c + 0.0            # forget gate 0.97, input gate 0",
+        "print(\"RNN memory left after 30 steps:\", f\"{h / start_h:.10f}\")",
+        "print(\"LSTM memory left after 30 steps:\", f\"{c / start_c:.4f}\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "RNN memory left after 30 steps: 0.0000000009",
+        "LSTM memory left after 30 steps: 0.4010"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The GRU: two gates, no cell",
+   "text": "ఈ GRU చిన్నది: c లేదు, రెండు ద్వారాలే. నవీకరణ ద్వారం (update gate) z పాత h లో ఎంత ఉంచాలో, reset gate r అభ్యర్థి n పాత h ను ఎంత వాడాలో నిర్ణయిస్తాయి. PyTorch లాగే: n = tanh(wx * x + b + r * (wh * h)), h = (1 - z) * n + z * h_old. లైన్ వారీగా: ఒకే input, ఒకే పాత h; ఒకసారి z దాదాపు 1 (score 4), ఒకసారి దాదాపు 0 (score -4). z దాదాపు 1 అయితే కొత్త h దాదాపు పాత 0.8 నే: GRU జ్ఞాపకాన్ని ఉంచుకుంది. z దాదాపు 0 అయితే అది అభ్యర్థి n ను తీసుకుంటుంది. ఇక్కడ weights ఉదాహరణ.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def sigmoid(z):",
+    "    return 1 / (1 + np.exp(-z))",
+    "",
+    "x, h_old = 1.0, 0.8",
+    "r = sigmoid(0.0)                          # reset gate 0.5",
+    "n = np.tanh(-1.5 * x + 0.0 + r * (0.5 * h_old))",
+    "for z_score in [4.0, -4.0]:",
+    "    z = sigmoid(z_score)                  # update gate",
+    "    h = (1 - z) * n + z * h_old",
+    "    print(\"z\", round(float(z), 3), \"n\", round(float(n), 4), \"new h\", round(float(h), 4))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "z 0.982 n -0.8617 new h 0.7701",
+    "z 0.018 n -0.8617 new h -0.8318"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def sigmoid(z):",
+        "    return 1 / (1 + np.exp(-z))",
+        "",
+        "x, h_old = 1.0, 0.8",
+        "r = sigmoid(0.0)                          # reset gate 0.5",
+        "n = np.tanh(-1.5 * x + 0.0 + r * (0.5 * h_old))",
+        "for z_score in [4.0, -4.0]:",
+        "    z = sigmoid(z_score)                  # update gate",
+        "    h = (1 - z) * n + z * h_old",
+        "    print(\"z\", round(float(z), 3), \"n\", round(float(n), 4), \"new h\", round(float(h), 4))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "z 0.982 n -0.8617 new h 0.7701",
+        "z 0.018 n -0.8617 new h -0.8318"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Which has the most weights?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. 1 input, 32 units తో సాదా RNN కు PyTorch లో 1,120 బరువులు (11.2). GRU కు 3 బరువుల గుంపులు (r, z, n), LSTM కు 4 (i, f, g, o), ఒక్కో గుంపు ఒక RNN అంత. LSTM సంఖ్యను ఊహించి, తర్వాత code run చేయండి: వీడియో చెప్పిన సంఖ్యలు ఇవే, 1,120, 3,360, 4,480.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "d, H = 1, 32",
+    "one = H * (d + H + 2)          # Wx, Wh and two biases",
+    "for name, k in [(\"RNN\", 1), (\"GRU\", 3), (\"LSTM\", 4)]:",
+    "    print(name, one * k)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "RNN 1120",
+    "GRU 3360",
+    "LSTM 4480"
+   ],
+   "guess": {
+    "question": "How many weights does nn.LSTM(1, 32) have?",
+    "options": [
+     "1,120",
+     "3,360",
+     "4,480",
+     "4,352"
+    ],
+    "answer": 2,
+    "explain": "One set is 32 x (1 + 32 + 2) = 1,120; an LSTM has 4 sets: 4,480. The GRU has 3: 3,360. 4,352 forgets PyTorch's second bias (4 x 1,088)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d, H = 1, 32",
+        "one = H * (d + H + 2)          # Wx, Wh and two biases",
+        "for name, k in [(\"RNN\", 1), (\"GRU\", 3), (\"LSTM\", 4)]:",
+        "    print(name, one * k)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d, H = 1, 32",
+        "one = H * (d + H + 2)          # Wx, Wh and two biases",
+        "for name, k in [(\"RNN\", 1), (\"GRU\", 3), (\"LSTM\", 4)]:",
+        "    print(name, one * k)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "RNN 1120",
+        "GRU 3360",
+        "LSTM 4480"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: tanh for a gate",
+   "text": "చాలామంది చేసే తప్పు: forget gate కు sigmoid కి బదులు tanh వాడటం. tanh విలువలు -1 నుంచి 1, కాబట్టి ద్వారం ప్రతికూలం (negative) కావచ్చు: జ్ఞాపకం మసకబారడానికి బదులు దాని గుర్తు (sign) తిరగబడుతుంది. లైన్ వారీగా: అదే score -2, sigmoid గుండా దాదాపు 0.119, tanh గుండా దాదాపు -0.964; cell 5.0 sigmoid తో 0.6 అవుతుంది (కోరినట్టు చాలా వరకు మర్చిపోయింది), tanh తో -4.82 (పెద్ద తప్పు జ్ఞాపకం). సరిదిద్దడం: ద్వారాలు (f, i, o, z, r) కు sigmoid; అభ్యర్థి విలువలు (LSTM లో g, GRU లో n), tanh(c) కు మాత్రమే tanh.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def sigmoid(z):",
+    "    return 1 / (1 + np.exp(-z))",
+    "",
+    "c_old, score = 5.0, -2.0",
+    "right = sigmoid(score) * c_old",
+    "wrong = np.tanh(score) * c_old",
+    "print(\"sigmoid gate\", round(float(sigmoid(score)), 3), \"cell\", round(float(right), 2))",
+    "print(\"tanh gate\", round(float(np.tanh(score)), 3), \"cell\", round(float(wrong), 2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "sigmoid gate 0.119 cell 0.6",
+    "tanh gate -0.964 cell -4.82"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def sigmoid(z):",
+        "    return 1 / (1 + np.exp(-z))",
+        "",
+        "c_old, score = 5.0, -2.0",
+        "right = sigmoid(score) * c_old",
+        "wrong = np.tanh(score) * c_old",
+        "print(\"sigmoid gate\", round(float(sigmoid(score)), 3), \"cell\", round(float(right), 2))",
+        "print(\"tanh gate\", round(float(np.tanh(score)), 3), \"cell\", round(float(wrong), 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "sigmoid gate 0.119 cell 0.6",
+        "tanh gate -0.964 cell -4.82"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "LSTM and GRU",
+   "text": "ఇవే LSTM, GRU: ద్వారాలతో ఉన్న RNN లు. LSTM కు f, i, o ద్వారాలు మరియు కణ స్థితి c; GRU కు z, r ద్వారాలు, c లేదు, తక్కువ weights. కింద numpy లో వెక్టర్లతో ఒక LSTM అడుగు: నాలుగు ద్వారాలు ఒకే matrix లో పక్క పక్కన, PyTorch క్రమం i, f, g, o లో. PyTorch లో ఇవి nn.LSTM, nn.GRU; LSTM out మరియు (h_n, c_n) ఇస్తుంది. Print అయ్యే సంఖ్యలు వీడియోవే: 32 units తో RNN 1,120, GRU 3,360, LSTM 4,480. PyTorch lines comments: PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def lstm_step(x, h, c, Wx, Wh, b):",
+    "    H = len(h)",
+    "    z = x @ Wx + h @ Wh + b                    # (4H,): i, f, g, o",
+    "    i, f = 1 / (1 + np.exp(-z[:H])), 1 / (1 + np.exp(-z[H:2 * H]))",
+    "    g, o = np.tanh(z[2 * H:3 * H]), 1 / (1 + np.exp(-z[3 * H:]))",
+    "    c = f * c + i * g",
+    "    return o * np.tanh(c), c",
+    "",
+    "Wx = np.array([[0.5, -0.5, 1.0, -1.0, 0.8, 0.2, 0.3, 0.6]])   # (1, 8) for H = 2",
+    "Wh, b = np.zeros((2, 8)), np.zeros(8)",
+    "h, c = lstm_step(np.array([1.0]), np.zeros(2), np.zeros(2), Wx, Wh, b)",
+    "print(\"h\", \" \".join(f\"{v:.4f}\" for v in h), \"c\", \" \".join(f\"{v:.4f}\" for v in c))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# sizes = [sum(p.numel() for p in m.parameters()) for m in (nn.RNN(1, 32), nn.GRU(1, 32), nn.LSTM(1, 32))]",
+    "# print(sizes)                  # [1120, 3360, 4480]",
+    "# lstm = nn.LSTM(1, 32, batch_first=True)",
+    "# out, (h_n, c_n) = lstm(torch.zeros(64, 24, 1))   # 64 windows of 24 hours",
+    "# print(out.shape, h_n.shape)   # torch.Size([64, 24, 32]) torch.Size([1, 64, 32])"
+   ],
+   "newLine": 4,
+   "answer": [
+    "h 0.2248 0.0480 c 0.4133 0.0745"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def lstm_step(x, h, c, Wx, Wh, b):",
+        "    H = len(h)",
+        "    z = x @ Wx + h @ Wh + b                    # (4H,): i, f, g, o",
+        "    i, f = 1 / (1 + np.exp(-z[:H])), 1 / (1 + np.exp(-z[H:2 * H]))",
+        "    g, o = np.tanh(z[2 * H:3 * H]), 1 / (1 + np.exp(-z[3 * H:]))",
+        "    c = f * c + i * g",
+        "    return o * np.tanh(c), c",
+        "",
+        "Wx = np.array([[0.5, -0.5, 1.0, -1.0, 0.8, 0.2, 0.3, 0.6]])   # (1, 8) for H = 2",
+        "Wh, b = np.zeros((2, 8)), np.zeros(8)",
+        "h, c = lstm_step(np.array([1.0]), np.zeros(2), np.zeros(2), Wx, Wh, b)",
+        "print(\"h\", \" \".join(f\"{v:.4f}\" for v in h), \"c\", \" \".join(f\"{v:.4f}\" for v in c))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# sizes = [sum(p.numel() for p in m.parameters()) for m in (nn.RNN(1, 32), nn.GRU(1, 32), nn.LSTM(1, 32))]",
+        "# print(sizes)                  # [1120, 3360, 4480]",
+        "# lstm = nn.LSTM(1, 32, batch_first=True)",
+        "# out, (h_n, c_n) = lstm(torch.zeros(64, 24, 1))   # 64 windows of 24 hours",
+        "# print(out.shape, h_n.shape)   # torch.Size([64, 24, 32]) torch.Size([1, 64, 32])"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "h 0.2248 0.0480 c 0.4133 0.0745"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A gate is sigmoid(score), from 0 to 1, multiplied with a value: it decides how much gets through.",
+  "LSTM: f = forget, i = input, o = output gates and a candidate g = tanh(...); c = f * c + i * g, h = o * tanh(c).",
+  "GRU (PyTorch form): r = reset, z = update; n = tanh(Wx x + b + r * (Wh h)); h = (1 - z) * n + z * h_old. No cell state.",
+  "The cell state is changed only by multiplying and adding, so with f near 1 the memory lasts far longer than in a plain RNN.",
+  "Weights in PyTorch: H * (d + H + 2) per set; RNN 1 set, GRU 3, LSTM 4. With 1 input and 32 units: 1,120, 3,360, 4,480 (the video's counts)."
+ ],
+ "recap": [
+  "Gates use sigmoid; candidate values and tanh(c) use tanh.",
+  "LSTM keeps a separate cell state c; the GRU merges it into h with two gates and fewer weights.",
+  "nn.LSTM(1, 32) has 4,480 weights and returns out and (h_n, c_n); nn.GRU(1, 32) has 3,360. Try them in Google Colab."
+ ]
+}
