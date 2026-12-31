@@ -1,0 +1,533 @@
+{
+ "id": "dl-1-4",
+ "course": "dl",
+ "chapter": 1,
+ "n": 4,
+ "title": "The chain rule",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student finds slopes of a function of a function by multiplying local slopes (outer times inner, along a chain), works out dw and db of a squared error, and checks every slope with a tiny step.",
+ "words": [
+  {
+   "te": "గొలుసు నియమం",
+   "en": "chain rule",
+   "meaning": "The slope of a function of a function is the outer slope times the inner slope; for a long chain, multiply every link's slope."
+  },
+  {
+   "te": "లోపలి ఫంక్షన్",
+   "en": "inner function",
+   "meaning": "The function worked out first, like u = 3x + 1 inside (3x + 1) squared."
+  },
+  {
+   "te": "బయటి ఫంక్షన్",
+   "en": "outer function",
+   "meaning": "The function applied to the inner one's result, like u squared."
+  },
+  {
+   "te": "స్థానిక వాలు",
+   "en": "local slope",
+   "meaning": "The slope of one link of a chain on its own, like 2u for u squared or x for w * x + b."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Rates multiply along a chain",
+   "text": "ఒక పని మరొక పని మీద ఆధారపడితే, వాటి మార్పు రేట్లు గుణించబడతాయి: ఇదే గొలుసు నియమం (chain rule) వెనుక ఉన్న ఆలోచన. Asha టీ కొట్టు 1 litre పాలతో 8 cups చేస్తుంది, ఒక్కో cup 10 రూపాయలకు అమ్ముతుంది. డబ్బు cups మీద, cups పాల మీద ఆధారపడతాయి. ఇంకో litre తో 8 cups ఎక్కువ, ఒక్కో cup కి 10 రూపాయలు, కాబట్టి ఇంకో litre కి 8 x 10 = 80 రూపాయలు. లైన్ వారీగా: cups(), money() రెండు లింకులు; మొత్తం గొలుసు మీద చిన్న అడుగు 80 ఇస్తుంది, అది రెండు స్థానిక వాలుల గుణకారం.",
+   "program": true,
+   "prompt": [
+    "def cups(litres):",
+    "    return 8 * litres            # 8 cups per litre",
+    "",
+    "def money(c):",
+    "    return 10 * c                # 10 rupees per cup",
+    "",
+    "h = 0.00001",
+    "litres = 5",
+    "print(\"cups per litre:\", round((cups(litres + h) - cups(litres)) / h, 3))",
+    "print(\"rupees per cup:\", round((money(40 + h) - money(40)) / h, 3))",
+    "whole = (money(cups(litres + h)) - money(cups(litres))) / h",
+    "print(\"rupees per litre:\", round(whole, 3), \"= 8 x 10\")"
+   ],
+   "newLine": 10,
+   "answer": [
+    "cups per litre: 8.0",
+    "rupees per cup: 10.0",
+    "rupees per litre: 80.0 = 8 x 10"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def cups(litres):",
+        "    return 8 * litres            # 8 cups per litre",
+        "",
+        "def money(c):",
+        "    return 10 * c                # 10 rupees per cup",
+        "",
+        "h = 0.00001",
+        "litres = 5",
+        "print(\"cups per litre:\", round((cups(litres + h) - cups(litres)) / h, 3))",
+        "print(\"rupees per cup:\", round((money(40 + h) - money(40)) / h, 3))",
+        "whole = (money(cups(litres + h)) - money(cups(litres))) / h",
+        "print(\"rupees per litre:\", round(whole, 3), \"= 8 x 10\")"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "cups per litre: 8.0",
+        "rupees per cup: 10.0",
+        "rupees per litre: 80.0 = 8 x 10"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A function inside a function",
+   "text": "ఒక ఫంక్షన్ లోపల మరొక ఫంక్షన్ ఉంటే, బయటి వాలును లోపలి వాలుతో గుణిస్తాం. y = (3x + 1) వర్గం లో లోపలి ఫంక్షన్ (inner function) u = 3x + 1, బయటి ఫంక్షన్ (outer function) y = u వర్గం. 1.3 నియమాల ప్రకారం: బయటి వాలు 2u, లోపలి వాలు 3. గొలుసు నియమం: dy/dx = 2u x 3. x = 2 వద్ద u = 7, కాబట్టి వాలు 14 x 3 = 42. చివరి లైన్ 1.3 లోని చిన్న అడుగుతో పరీక్షిస్తుంది: మళ్ళీ సుమారు 42.",
+   "program": true,
+   "prompt": [
+    "x = 2",
+    "u = 3 * x + 1               # inner: u = 3x + 1",
+    "y = u ** 2                  # outer: y = u squared",
+    "outer = 2 * u               # slope of u squared for u (1.3)",
+    "inner = 3                   # slope of 3x + 1 for x (1.3)",
+    "print(\"u =\", u, \"y =\", y)",
+    "print(\"outer\", outer, \"x inner\", inner, \"=\", outer * inner)",
+    "",
+    "h = 0.00001",
+    "tiny = ((3 * (x + h) + 1) ** 2 - y) / h",
+    "print(\"tiny step:\", round(tiny, 3))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "u = 7 y = 49",
+    "outer 14 x inner 3 = 42",
+    "tiny step: 42.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "x = 2",
+        "u = 3 * x + 1               # inner: u = 3x + 1",
+        "y = u ** 2                  # outer: y = u squared",
+        "outer = 2 * u               # slope of u squared for u (1.3)",
+        "inner = 3                   # slope of 3x + 1 for x (1.3)",
+        "print(\"u =\", u, \"y =\", y)",
+        "print(\"outer\", outer, \"x inner\", inner, \"=\", outer * inner)",
+        "",
+        "h = 0.00001",
+        "tiny = ((3 * (x + h) + 1) ** 2 - y) / h",
+        "print(\"tiny step:\", round(tiny, 3))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "u = 7 y = 49",
+        "outer 14 x inner 3 = 42",
+        "tiny step: 42.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A chain of three links",
+   "text": "గొలుసు ఎంత పొడవైనా, ప్రతి లింక్ యొక్క స్థానిక వాలు (local slope) ను గుణిస్తే చాలు. ఇక్కడ x నుంచి a = 2x + 1, a నుంచి b = a వర్గం, b నుంచి c = 5b - 3. స్థానిక వాలులు 2, 2a, 5. x = 1 వద్ద a = 3, కాబట్టి x కి c యొక్క వాలు 2 x 6 x 5 = 60. Neural network సరిగ్గా ఇలాంటి గొలుసే, ఒక్కో పొరకు ఒక లింక్. Backpropagation (4.2) చివరి లింక్ నుంచి మొదటి లింక్ వరకు వెనక్కి స్థానిక వాలులను గుణిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "def chain(x):",
+    "    a = 2 * x + 1",
+    "    b = a ** 2",
+    "    c = 5 * b - 3",
+    "    return a, b, c",
+    "",
+    "x = 1",
+    "a, b, c = chain(x)",
+    "local = [2, 2 * a, 5]             # da/dx, db/da, dc/db",
+    "print(\"values:\", a, b, c)",
+    "print(\"local slopes:\", local, \"product:\", local[0] * local[1] * local[2])",
+    "h = 0.00001",
+    "print(\"tiny step:\", round((chain(x + h)[2] - c) / h, 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "values: 3 9 42",
+    "local slopes: [2, 6, 5] product: 60",
+    "tiny step: 60.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def chain(x):",
+        "    a = 2 * x + 1",
+        "    b = a ** 2",
+        "    c = 5 * b - 3",
+        "    return a, b, c",
+        "",
+        "x = 1",
+        "a, b, c = chain(x)",
+        "local = [2, 2 * a, 5]             # da/dx, db/da, dc/db",
+        "print(\"values:\", a, b, c)",
+        "print(\"local slopes:\", local, \"product:\", local[0] * local[1] * local[2])",
+        "h = 0.00001",
+        "print(\"tiny step:\", round((chain(x + h)[2] - c) / h, 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "values: 3 9 42",
+        "local slopes: [2, 6, 5] product: 60",
+        "tiny step: 60.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The chain rule for a model's error",
+   "text": "మోడల్ యొక్క loss కూడా గొలుసే: w నుంచి prediction, prediction నుంచి error, error నుంచి loss. ఒక flat: x = 1.2 (1000 sqft), y = 70 లక్షలు, ఉదాహరణ weights w = 50, b = 5. pred = 65, err = -5, loss = 25. స్థానిక వాలులు: err కి loss వాలు 2 * err = -10; pred కి err వాలు 1; w కి pred వాలు x = 1.2, b కి 1. కాబట్టి dw = -10 x 1 x 1.2 = -12, db = -10. రెండూ ప్రతికూలం: w, b పెంచాలి. చిన్న అడుగులు కూడా ఇదే చెబుతాయి.",
+   "program": true,
+   "prompt": [
+    "x, y = 1.2, 70                # one flat: area in 1000 sqft, price in lakh",
+    "w, b = 50, 5                  # example weights",
+    "",
+    "def loss(w, b):",
+    "    return (w * x + b - y) ** 2",
+    "",
+    "pred = w * x + b",
+    "err = pred - y",
+    "dw = 2 * err * 1 * x           # d loss/d err x d err/d pred x d pred/d w",
+    "db = 2 * err * 1 * 1",
+    "print(\"pred\", pred, \"err\", err, \"loss\", loss(w, b))",
+    "print(\"chain rule: dw\", round(dw, 3), \"db\", round(db, 3))",
+    "h = 0.00001",
+    "print(\"tiny steps: dw\", round((loss(w + h, b) - loss(w, b)) / h, 3), \"db\", round((loss(w, b + h) - loss(w, b)) / h, 3))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "pred 65.0 err -5.0 loss 25.0",
+    "chain rule: dw -12.0 db -10.0",
+    "tiny steps: dw -12.0 db -10.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "x, y = 1.2, 70                # one flat: area in 1000 sqft, price in lakh",
+        "w, b = 50, 5                  # example weights",
+        "",
+        "def loss(w, b):",
+        "    return (w * x + b - y) ** 2",
+        "",
+        "pred = w * x + b",
+        "err = pred - y",
+        "dw = 2 * err * 1 * x           # d loss/d err x d err/d pred x d pred/d w",
+        "db = 2 * err * 1 * 1",
+        "print(\"pred\", pred, \"err\", err, \"loss\", loss(w, b))",
+        "print(\"chain rule: dw\", round(dw, 3), \"db\", round(db, 3))",
+        "h = 0.00001",
+        "print(\"tiny steps: dw\", round((loss(w + h, b) - loss(w, b)) / h, 3), \"db\", round((loss(w, b + h) - loss(w, b)) / h, 3))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pred 65.0 err -5.0 loss 25.0",
+        "chain rule: dw -12.0 db -10.0",
+        "tiny steps: dw -12.0 db -10.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Work out the slope",
+   "text": "ఇప్పుడు మీరు ఊహించండి. x = 1.5 వద్ద y = (2x - 1) వర్గం. Code గొలుసు నియమం జవాబు, చిన్న అడుగు జవాబు రెండూ ముద్రిస్తుంది. ముందు మీరే లెక్కించండి: లోపలి u, బయటి వాలు, లోపలి వాలు.",
+   "program": true,
+   "prompt": [
+    "x = 1.5",
+    "u = 2 * x - 1",
+    "rule = 2 * u * 2",
+    "h = 0.00001",
+    "tiny = ((2 * (x + h) - 1) ** 2 - u ** 2) / h",
+    "print(\"u =\", u)",
+    "print(\"chain rule:\", rule, \" tiny step:\", round(tiny, 3))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "u = 2.0",
+    "chain rule: 8.0  tiny step: 8.0"
+   ],
+   "guess": {
+    "question": "What is the slope of (2x - 1) squared at x = 1.5?",
+    "options": [
+     "4",
+     "2",
+     "16",
+     "8"
+    ],
+    "answer": 3,
+    "explain": "u = 2 x 1.5 - 1 = 2. The outer slope is 2u = 4 and the inner slope is 2, so the slope is 4 x 2 = 8. Forgetting the inner slope gives 4."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "x = 1.5",
+        "u = 2 * x - 1",
+        "rule = 2 * u * 2",
+        "h = 0.00001",
+        "tiny = ((2 * (x + h) - 1) ** 2 - u ** 2) / h",
+        "print(\"u =\", u)",
+        "print(\"chain rule:\", rule, \" tiny step:\", round(tiny, 3))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "x = 1.5",
+        "u = 2 * x - 1",
+        "rule = 2 * u * 2",
+        "h = 0.00001",
+        "tiny = ((2 * (x + h) - 1) ** 2 - u ** 2) / h",
+        "print(\"u =\", u)",
+        "print(\"chain rule:\", rule, \" tiny step:\", round(tiny, 3))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "u = 2.0",
+        "chain rule: 8.0  tiny step: 8.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting the inner slope",
+   "text": "చాలామంది చేసే తప్పు: బయటి వాలు మాత్రమే తీసుకుని లోపలి వాలుతో గుణించడం మర్చిపోవడం. x = 2 వద్ద y = (3x + 1) వర్గం కి Priya 2u = 14 అని రాస్తుంది. అది బయటి వాలు మాత్రమే. చిన్న అడుగు 42 అని చెబుతుంది: ఆమె లోపలి వాలు 3 తో గుణించడం మర్చిపోయింది. సరిదిద్దడం: ప్రతి లింక్ ను, దాని స్థానిక వాలును రాసి, అన్నింటినీ గుణించండి. చేతితో లెక్కించిన వాలును ఎప్పుడూ చిన్న అడుగుతో పరీక్షించండి.",
+   "program": true,
+   "prompt": [
+    "x = 2",
+    "u = 3 * x + 1",
+    "wrong = 2 * u                # only the outer slope",
+    "right = 2 * u * 3            # outer x inner",
+    "h = 0.00001",
+    "tiny = ((3 * (x + h) + 1) ** 2 - u ** 2) / h",
+    "print(\"wrong:\", wrong)",
+    "print(\"right:\", right)",
+    "print(\"tiny step:\", round(tiny, 3))"
+   ],
+   "newLine": 2,
+   "answer": [
+    "wrong: 14",
+    "right: 42",
+    "tiny step: 42.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "x = 2",
+        "u = 3 * x + 1",
+        "wrong = 2 * u                # only the outer slope",
+        "right = 2 * u * 3            # outer x inner",
+        "h = 0.00001",
+        "tiny = ((3 * (x + h) + 1) ** 2 - u ** 2) / h",
+        "print(\"wrong:\", wrong)",
+        "print(\"right:\", right)",
+        "print(\"tiny step:\", round(tiny, 3))"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: 14",
+        "right: 42",
+        "tiny step: 42.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The chain rule",
+   "text": "ఇదే గొలుసు నియమం (chain rule): y = f(g(x)) అయితే, dy/dx = f యొక్క వాలు (g(x) దగ్గర) x g యొక్క వాలు. చాలా లింకుల గొలుసుకు అన్ని స్థానిక వాలులను గుణించండి. కింది function (a x + b) వర్గం కి ఇదే చేసి చిన్న అడుగుతో పరీక్షిస్తుంది. PyTorch autograd ప్రతి పొర గుండా గొలుసు నియమాన్ని మీ కోసం వాడుతుంది; దాన్ని 5.2 నేర్పిస్తుంది, ఇక్కడ comments గా చదవడానికి మాత్రమే (read only). PyTorch ఈ browser లో నడవదు: ఆ lines ను Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "def slope_rule(a, b, x):",
+    "    u = a * x + b",
+    "    return 2 * u * a            # outer slope x inner slope",
+    "",
+    "def slope_tiny(a, b, x, h=0.00001):",
+    "    return ((a * (x + h) + b) ** 2 - (a * x + b) ** 2) / h",
+    "",
+    "print(\"rule:\", slope_rule(3, 1, 2), \" tiny step:\", round(slope_tiny(3, 1, 2), 3))",
+    "",
+    "# PyTorch, to read (try it in Google Colab; Chapter 5.2 explains it):",
+    "# import torch",
+    "# x = torch.tensor(2.0, requires_grad=True)",
+    "# y = (3 * x + 1) ** 2",
+    "# y.backward()                 # the chain rule, done for you",
+    "# print(x.grad)                # tensor(42.)",
+    "# w = torch.tensor(50.0, requires_grad=True)",
+    "# b = torch.tensor(5.0, requires_grad=True)",
+    "# loss = (w * 1.2 + b - 70) ** 2",
+    "# loss.backward()",
+    "# print(w.grad, b.grad)        # tensor(-12.) tensor(-10.)"
+   ],
+   "newLine": 2,
+   "answer": [
+    "rule: 42  tiny step: 42.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "def slope_rule(a, b, x):",
+        "    u = a * x + b",
+        "    return 2 * u * a            # outer slope x inner slope",
+        "",
+        "def slope_tiny(a, b, x, h=0.00001):",
+        "    return ((a * (x + h) + b) ** 2 - (a * x + b) ** 2) / h",
+        "",
+        "print(\"rule:\", slope_rule(3, 1, 2), \" tiny step:\", round(slope_tiny(3, 1, 2), 3))",
+        "",
+        "# PyTorch, to read (try it in Google Colab; Chapter 5.2 explains it):",
+        "# import torch",
+        "# x = torch.tensor(2.0, requires_grad=True)",
+        "# y = (3 * x + 1) ** 2",
+        "# y.backward()                 # the chain rule, done for you",
+        "# print(x.grad)                # tensor(42.)",
+        "# w = torch.tensor(50.0, requires_grad=True)",
+        "# b = torch.tensor(5.0, requires_grad=True)",
+        "# loss = (w * 1.2 + b - 70) ** 2",
+        "# loss.backward()",
+        "# print(w.grad, b.grad)        # tensor(-12.) tensor(-10.)"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "rule: 42  tiny step: 42.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "When y depends on u and u depends on x, dy/dx = (dy/du) x (du/dx).",
+  "For a long chain, multiply the local slope of every link.",
+  "(a x + b) squared has slope 2(a x + b) x a: the outer 2u times the inner a.",
+  "For loss = (w * x + b - y) squared: dw = 2 * err * x and db = 2 * err, with err = w * x + b - y.",
+  "Check any slope worked out by hand with a tiny step from 1.3."
+ ],
+ "recap": [
+  "The chain rule multiplies local slopes: outer times inner, link after link.",
+  "A model's loss is a chain from each weight to the loss, so its slopes come from the chain rule.",
+  "Backpropagation (Chapter 4) and PyTorch's autograd (Chapter 5, try it in Google Colab) are the chain rule done for every weight."
+ ]
+}

@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-4-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Early-layer gradient = product of every later layer's weight times activation slope.",
+   "Sigmoid slope s * (1 - s) is at most 0.25; tanh 1 - t ** 2 at most 1; ReLU 1 or 0.",
+   "Vanishing: the product goes towards 0. Exploding: it grows without limit.",
+   "Clip each value: np.clip(g, -c, c). Clip by norm: g * c / norm if the norm is above c (keeps the direction).",
+   "Fixes: ReLU, good starting weights (7.4), batch norm (7.5), skip connections (10.1), clipping."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nfactor = 0.9 ** np.arange(1, 6)\nprint(np.round(factor, 3))\n",
+    "note": "How a factor below 1 shrinks over 1 to 5 layers."
+   },
+   {
+    "code": "zs = np.array([0.5, 3.0])\nt = np.tanh(zs)\nprint(np.round(1 - t ** 2, 3))\n",
+    "note": "tanh's slope is 1 at 0 but small for big z: tanh layers can vanish too."
+   },
+   {
+    "code": "grad = np.array([12.0, -0.5, 7.0])\nprint(np.clip(grad, -2.0, 2.0))\n",
+    "note": "Clipping each value: simple, but it changes the direction of the gradient."
+   },
+   {
+    "code": "big = np.array([6.0, 8.0])\nlimit = 2.0\nsize = np.linalg.norm(big)\nsafe = big * limit / size if size > limit else big\n",
+    "note": "Clipping by norm: same direction, length cut to the limit."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# loss.backward()\n# torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)\n# optimizer.step()\n",
+    "note": "PyTorch clips all the gradients of a model by their total norm, between backward and the update."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Raising the learning rate because the first layers do not learn.",
+    "fix": "The top layers then blow up. Use ReLU, better starting weights or batch norm instead."
+   },
+   {
+    "mistake": "Clipping the weights instead of the gradients.",
+    "fix": "Clip the gradient g before the update w -= lr * g; the weights themselves stay as they are."
+   },
+   {
+    "mistake": "Clipping after the update step.",
+    "fix": "The order is backward, clip, then update; clipping later does not protect the step."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "A gradient passes back through 5 layers whose local factors are 0.2 each. What reaches the first layer from a gradient of 1?",
+   "options": [
+    "1.0",
+    "0.2",
+    "0.00032",
+    "1.6"
+   ],
+   "answer": 2,
+   "explain": "The chain rule multiplies: 0.2 ** 5 = 0.00032. With more layers it gets smaller still: that is a vanishing gradient."
+  },
+  {
+   "q": "Why do hidden layers of deep networks usually use ReLU instead of sigmoid?",
+   "options": [
+    "ReLU's slope is 1 where it is on, so gradients keep their size",
+    "ReLU is always more accurate",
+    "Sigmoid cannot be differentiated",
+    "ReLU needs no weights"
+   ],
+   "answer": 0,
+   "explain": "Sigmoid's slope is at most 0.25, so every sigmoid layer shrinks the gradient at least 4 times. ReLU passes it through unchanged where the unit is on."
+  },
+  {
+   "q": "g = [6, 8] and the limit is c = 5. What is g after clipping by norm?",
+   "options": [
+    "[5, 5]",
+    "[6, 8]",
+    "[0.6, 0.8]",
+    "[3, 4]"
+   ],
+   "answer": 3,
+   "explain": "The norm is √(36 + 64) = 10, above 5, so g * 5 / 10 = [3, 4]: the same direction, length 5. [5, 5] is clipping each value, which changes the direction."
+  },
+  {
+   "q": "During training the loss suddenly becomes nan after a few steps. What is the most likely cause?",
+   "options": [
+    "Vanishing gradients",
+    "Exploding gradients (or a too big learning rate)",
+    "Too much data",
+    "Too few hidden units"
+   ],
+   "answer": 1,
+   "explain": "Huge gradients make huge steps, the weights blow up and the numbers overflow into inf and nan. Clipping and a smaller learning rate help."
+  },
+  {
+   "q": "In a 10-layer sigmoid network the first layer's gradient is a million times smaller than the last layer's. What happens if you multiply the learning rate by 1000?",
+   "options": [
+    "Every layer learns well",
+    "Nothing changes",
+    "The first layers still barely move, and the last layers take huge steps and blow up",
+    "The gradients become equal"
+   ],
+   "answer": 2,
+   "explain": "One learning rate scales every layer the same. The gap between the layers stays a million times; the top layers now overshoot."
+  }
+ ]
+}

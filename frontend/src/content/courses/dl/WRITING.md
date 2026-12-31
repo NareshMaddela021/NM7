@@ -81,20 +81,20 @@ more or less, change its row in the same pull request.
 | 0.4 Your tools - Colab and PyTorch | Google Colab (GPU runtime), `import torch`, practice here is numpy in the browser; the six steps of a lesson |
 | 1.1 Vectors and matrices | `np.array`, `shape`, `ndim`, `reshape`, rows as examples, matrix `@` vector, `T`, element-wise `+ - * /` |
 | 1.2 Dot product | `np.dot` / `@` for two vectors, sum of products, similarity, length `np.linalg.norm`, cosine similarity |
-| 1.3 Derivatives as slope | Slope of a curve by a tiny step `(f(x + h) - f(x)) / h`, derivative rules for x squared and w * x + b |
-| 1.4 The chain rule | Derivative of a function of a function, multiplying local slopes, checking by a tiny step |
+| 1.3 Derivatives as slope | Slope of a curve by a tiny step `(f(x + h) - f(x)) / h`, derivative rules for x squared and w * x + b; autograd shown read only (taught in 5.2) |
+| 1.4 The chain rule | Derivative of a function of a function, multiplying local slopes, checking by a tiny step; autograd shown read only (taught in 5.2) |
 | 2.1 One neuron | Inputs, weights, a sum and an output: `z = w @ x + b`; a neuron as a tiny linear model |
-| 2.2 Weights and bias | What a weight and a bias do (tilt and shift), many inputs, a batch with `X @ w + b` |
-| 2.3 Activation functions | step, sigmoid, tanh, ReLU (`np.maximum(0, z)`), why a non-linear function is needed |
-| 2.4 Perceptron and its limit | Perceptron rule `w += lr * (y - pred) * x`; AND/OR learned, XOR not (one straight line) |
-| 3.1 Layers | A layer = many neurons: weight matrix (in x out), `X @ W + b`, layer sizes, counting weights |
-| 3.2 Forward pass | Layer after layer with activations; hidden layer; shapes through the network; XOR solved by hand weights |
-| 3.3 Loss functions | MSE for numbers, softmax `np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)` (with the row max subtracted), cross-entropy `-np.log(p[y])`, binary cross-entropy |
-| 3.4 Why depth helps | Wide vs deep, features built on features, counting weights of deep vs wide networks |
-| 4.1 Gradient descent recap | Gradient, learning rate, update `w -= lr * dw`, loss curve (from the ML course, in numpy) |
-| 4.2 Backpropagation | The chain rule backwards through layers; local gradients; `dZ = P - Y` for softmax plus cross-entropy |
-| 4.3 Backprop by hand | A 2-layer network's gradients in numpy (`dW2 = H.T @ dZ / n`, ReLU mask), a full training step, gradient check by a tiny step |
-| 4.4 Vanishing and exploding gradients | Products of small or big slopes through depth; sigmoid's 0.25 limit; ReLU; gradient clipping `np.clip` / by norm |
+| 2.2 Weights and bias | What a weight and a bias do (tilt and shift), many inputs, each input's contribution `w * x`, a batch with `X @ w + b`; `nn.Linear(3, 1)` read only (taught in 5.3) |
+| 2.3 Activation functions | step, sigmoid, tanh (`tanh(z) = 2 * sigmoid(2z) - 1`), ReLU (`np.maximum(0, z)`), why a non-linear function is needed; an activation's slope by a tiny step |
+| 2.4 Perceptron and its limit | Perceptron rule `w += lr * (y - pred) * x`, epochs, the decision line; AND/OR learned, XOR not (one straight line: a grid search finds at best 3 of 4) |
+| 3.1 Layers | A layer = many neurons: weight matrix (in x out), `X @ W + b`, layer sizes, counting weights; `np.column_stack`; `nn.Linear` keeps its weight as (out, in), read only |
+| 3.2 Forward pass | Layer after layer with activations; hidden layer; shapes through the network; XOR solved by hand weights; a sigmoid output; `nn.Sequential` read only |
+| 3.3 Loss functions | MSE for numbers, softmax `np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)` (with the row max subtracted), cross-entropy `-np.log(p[y])`, binary cross-entropy; `np.clip` before `np.log`; `F.cross_entropy` takes logits, read only |
+| 3.4 Why depth helps | Wide vs deep, features built on features, counting weights of deep vs wide networks; `np.diff`, `np.linspace`, `np.outer`; `p.numel()` read only |
+| 4.1 Gradient descent recap | Gradient, learning rate, update `w -= lr * dw`, loss curve (from the ML course, in numpy); the vector gradient `2 * X.T @ err / n` |
+| 4.2 Backpropagation | The chain rule backwards through layers; local gradients; `dW = np.outer(x, dz)`, `db = dz`, `dx = W @ dz`; `p - y` for sigmoid plus binary cross-entropy; `dZ = P - Y` for softmax plus cross-entropy |
+| 4.3 Backprop by hand | A 2-layer network's gradients in numpy (`dW2 = H.T @ dZ / n`, ReLU mask), a full training step, gradient check by a tiny step; standardising inputs as in the ML course (4.3.10) |
+| 4.4 Vanishing and exploding gradients | Products of small or big slopes through depth; sigmoid's 0.25 limit; ReLU; gradient clipping `np.clip` / by norm; ReLU weights scaled by `np.sqrt(2)` as a preview, the reason taught in 7.4 |
 | 5.1 Tensors | `torch.tensor`, `dtype`, `shape`, `.numpy()`, `torch.from_numpy`, device (read in Colab); numpy equivalents in practice |
 | 5.2 Autograd | `requires_grad=True`, `loss.backward()`, `.grad`, `torch.no_grad()`, zeroing grads; numpy practice checks gradients by hand |
 | 5.3 Building a model with nn.Module | `nn.Module`, `__init__` / `forward`, `nn.Linear`, `nn.ReLU`, `nn.Sequential`, `parameters()` and counting them |

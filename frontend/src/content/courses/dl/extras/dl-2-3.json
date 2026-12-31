@@ -1,0 +1,105 @@
+{
+ "lesson": "dl-2-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "a = f(z): the activation is applied after the weighted sum.",
+   "sigmoid(z) = 1 / (1 + np.exp(-z)): 0 to 1, 0.5 at z = 0.",
+   "np.tanh(z): -1 to 1, 0 at z = 0; tanh(z) = 2 sigmoid(2z) - 1.",
+   "ReLU: np.maximum(0, z) keeps positives and makes negatives 0.",
+   "Step (z > 0) has slope 0, so networks are trained with sigmoid, tanh or ReLU."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nt = np.array([-1.5, 0.0, 2.0])\nprint(1 / (1 + np.exp(-t)))\n",
+    "note": "Sigmoid on a whole array at once."
+   },
+   {
+    "code": "print(np.tanh(t))\nprint(np.maximum(0, t))\n",
+    "note": "tanh and ReLU, element by element; the output has the same shape as the input."
+   },
+   {
+    "code": "print((t > 0).astype(int))\n",
+    "note": "The step function as 0s and 1s."
+   },
+   {
+    "code": "f = np.tanh\nd = 0.0001\nprint((f(1.0 + d) - f(1.0)) / d)\n",
+    "note": "The slope of an activation at one point by a tiny step (1.3)."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch\n# torch.relu(torch.tensor([-1.0, 2.0]))   # tensor([0., 2.])\n# torch.nn.ReLU(), torch.nn.Sigmoid(), torch.nn.Tanh()\n",
+    "note": "The same functions in PyTorch, as calls or as layers. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "max(0, z) on a numpy array: ValueError. np.max(z): one number, not ReLU.",
+    "fix": "Use np.maximum(0, z), which compares every number with 0 on its own."
+   },
+   {
+    "mistake": "Stacking neurons with no activation and expecting curves.",
+    "fix": "Two linear neurons are one linear neuron. Put a non-linear activation such as ReLU between them."
+   },
+   {
+    "mistake": "Writing sigmoid as 1 / (1 + np.exp(z)).",
+    "fix": "The sign matters: 1 / (1 + np.exp(-z)). Check that sigmoid(2) is above 0.5."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is ReLU of z = [-3, 0.5, 2]?",
+   "options": [
+    "[3, 0.5, 2]",
+    "[0, 0, 2]",
+    "[0, 0.5, 2]",
+    "[-3, 0, 2]"
+   ],
+   "answer": 2,
+   "explain": "ReLU keeps positive numbers and turns negatives into 0: [0, 0.5, 2]."
+  },
+  {
+   "q": "Which activation always gives a number between 0 and 1?",
+   "options": [
+    "Sigmoid",
+    "ReLU",
+    "tanh",
+    "No activation"
+   ],
+   "answer": 0,
+   "explain": "Sigmoid squeezes every z into 0 to 1. tanh gives -1 to 1, ReLU has no top."
+  },
+  {
+   "q": "Two neurons with no activation: z1 = 2x + 1, then z2 = 4 z1 - 3. Which single neuron gives the same output?",
+   "options": [
+    "8x - 2",
+    "6x - 2",
+    "8x + 1",
+    "2x - 3"
+   ],
+   "answer": 2,
+   "explain": "4(2x + 1) - 3 = 8x + 4 - 3 = 8x + 1: still one straight line. Without an activation, stacking adds nothing."
+  },
+  {
+   "q": "Why is the step function not used to train networks?",
+   "options": [
+    "It is too slow",
+    "Its slope is 0, so it does not say which way to change a weight",
+    "It gives numbers above 1",
+    "PyTorch does not have it"
+   ],
+   "answer": 1,
+   "explain": "Away from 0 the step is flat: a tiny change in a weight changes nothing, so the slope is 0 and training gets no direction."
+  },
+  {
+   "q": "Your ReLU line is a = np.max(z) for z = [-1, 4, 2]. What do you get?",
+   "options": [
+    "[0, 4, 2]",
+    "An error",
+    "[4, 4, 4]",
+    "4, one number"
+   ],
+   "answer": 3,
+   "explain": "np.max gives the largest number of the whole array. ReLU is np.maximum(0, z), which gives [0, 4, 2]."
+  }
+ ]
+}

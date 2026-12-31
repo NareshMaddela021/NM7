@@ -1,0 +1,676 @@
+{
+ "id": "dl-4-3",
+ "course": "dl",
+ "chapter": 4,
+ "n": 3,
+ "title": "Backprop by hand",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student writes a two-layer network's backward pass in numpy (dW2 = H.T @ dZ / n, the ReLU mask, dW1), runs full training steps, checks a gradient with a tiny step and reads the PyTorch version.",
+ "words": [
+  {
+   "te": "చేతితో వెనుకకు ప్రసారం",
+   "en": "backprop by hand",
+   "meaning": "Writing every layer's backward pass yourself with matrix products, instead of letting a library do it."
+  },
+  {
+   "te": "ReLU ముసుగు",
+   "en": "ReLU mask",
+   "meaning": "(Z1 > 0): 1 where a ReLU unit was on and 0 where it was off; the gradient passes only where it is 1."
+  },
+  {
+   "te": "ప్రవణత తనిఖీ",
+   "en": "gradient check",
+   "meaning": "Moving one weight by a tiny step and comparing the change in the loss with the backprop gradient."
+  },
+  {
+   "te": "శిక్షణ అడుగు",
+   "en": "training step",
+   "meaning": "One forward pass, one backward pass and one update of every weight with w -= lr * dw."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A two-layer network, forward",
+   "text": "4.2 లో ఒక్కో సంఖ్య మీద backprop చేశాం. ఇప్పుడు మొత్తం batch మీద, matrices తో. network: 2 inputs, 3 hidden ReLU units, 2 outputs softmax, XOR data (2.4 లో ఒక్క perceptron నేర్చుకోలేనిది). కోడ్ లో X నాలుగు వరుసలు, W1 (2, 3), W2 (3, 2), బరువులు చేతితో ఇచ్చినవి. forward: Z1 = X @ W1 + b1, H = ReLU, Z2 = H @ W2 + b2, row softmax P. ప్రతి ఆకారం (shape) ముద్రిస్తాం: X (4, 2), H (4, 3), P (4, 2). loss 1.4018: network ఇంకా ఏమీ నేర్చుకోలేదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+    "y = np.array([0, 1, 1, 0])                                     # XOR",
+    "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+    "b1 = np.array([0.1, 0.1, -0.6])",
+    "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+    "b2 = np.zeros(2)",
+    "n = len(X)",
+    "Z1 = X @ W1 + b1                      # (4, 3)",
+    "H = np.maximum(0, Z1)                 # ReLU",
+    "Z2 = H @ W2 + b2                      # (4, 2)",
+    "E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+    "P = E / E.sum(axis=1, keepdims=True)",
+    "Y = np.eye(2)[y]                      # one-hot rows",
+    "loss = -np.mean(np.log(P[np.arange(n), y]))",
+    "print(\"shapes:\", X.shape, H.shape, P.shape)",
+    "print(\"loss\", round(float(loss), 4))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "shapes: (4, 2) (4, 3) (4, 2)",
+    "loss 1.4018"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+        "y = np.array([0, 1, 1, 0])                                     # XOR",
+        "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+        "b1 = np.array([0.1, 0.1, -0.6])",
+        "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+        "b2 = np.zeros(2)",
+        "n = len(X)",
+        "Z1 = X @ W1 + b1                      # (4, 3)",
+        "H = np.maximum(0, Z1)                 # ReLU",
+        "Z2 = H @ W2 + b2                      # (4, 2)",
+        "E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+        "P = E / E.sum(axis=1, keepdims=True)",
+        "Y = np.eye(2)[y]                      # one-hot rows",
+        "loss = -np.mean(np.log(P[np.arange(n), y]))",
+        "print(\"shapes:\", X.shape, H.shape, P.shape)",
+        "print(\"loss\", round(float(loss), 4))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "shapes: (4, 2) (4, 3) (4, 2)",
+        "loss 1.4018"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Backward through the output layer",
+   "text": "వెనక్కి మొదటి అడుగు పై పొర (output layer). 4.2 నుంచి: dZ2 = P - Y, ప్రతి వరుసకు ఒకటి. నష్టం సగటు కాబట్టి n తో భాగిస్తాం: dW2 = H.T @ dZ2 / n. ఎందుకు H.T? W2[i, j] ప్రతి వరుసలో H[:, i] తో గుణించబడుతుంది, కాబట్టి దాని gradient అన్ని వరుసల H[:, i] * dZ2[:, j] మొత్తం: అదే H.T @ dZ2. ఆకారాలు: (3, 4) @ (4, 2) = (3, 2), సరిగ్గా W2 లాగే. db2 = dZ2.sum(axis=0) / n. నియమం: ప్రతి gradient కి దాని బరువు ఆకారమే ఉంటుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+    "y = np.array([0, 1, 1, 0])                                     # XOR",
+    "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+    "b1 = np.array([0.1, 0.1, -0.6])",
+    "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+    "b2 = np.zeros(2)",
+    "n = len(X)",
+    "Z1 = X @ W1 + b1                      # (4, 3)",
+    "H = np.maximum(0, Z1)                 # ReLU",
+    "Z2 = H @ W2 + b2                      # (4, 2)",
+    "E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+    "P = E / E.sum(axis=1, keepdims=True)",
+    "Y = np.eye(2)[y]                      # one-hot rows",
+    "dZ2 = P - Y                           # (4, 2)",
+    "dW2 = H.T @ dZ2 / n                   # (3, 2), like W2",
+    "db2 = dZ2.sum(axis=0) / n             # (2,), like b2",
+    "print(\"dW2 shape\", dW2.shape)",
+    "print(np.round(dW2, 4))",
+    "print(\"db2\", np.round(db2, 4))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "dW2 shape (3, 2)",
+    "[[ 0.222  -0.222 ]",
+    " [ 0.2051 -0.2051]",
+    " [-0.0611  0.0611]]",
+    "db2 [ 0.1788 -0.1788]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+        "y = np.array([0, 1, 1, 0])                                     # XOR",
+        "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+        "b1 = np.array([0.1, 0.1, -0.6])",
+        "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+        "b2 = np.zeros(2)",
+        "n = len(X)",
+        "Z1 = X @ W1 + b1                      # (4, 3)",
+        "H = np.maximum(0, Z1)                 # ReLU",
+        "Z2 = H @ W2 + b2                      # (4, 2)",
+        "E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+        "P = E / E.sum(axis=1, keepdims=True)",
+        "Y = np.eye(2)[y]                      # one-hot rows",
+        "dZ2 = P - Y                           # (4, 2)",
+        "dW2 = H.T @ dZ2 / n                   # (3, 2), like W2",
+        "db2 = dZ2.sum(axis=0) / n             # (2,), like b2",
+        "print(\"dW2 shape\", dW2.shape)",
+        "print(np.round(dW2, 4))",
+        "print(\"db2\", np.round(db2, 4))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dW2 shape (3, 2)",
+        "[[ 0.222  -0.222 ]",
+        " [ 0.2051 -0.2051]",
+        " [-0.0611  0.0611]]",
+        "db2 [ 0.1788 -0.1788]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Backward through the hidden layer",
+   "text": "తర్వాత gradient కింది పొరకు (hidden layer) వెళ్తుంది. dH = dZ2 @ W2.T: (4, 2) @ (2, 3) = (4, 3), H లాగే. తర్వాత ReLU mask: Z1 > 0 ఉన్న చోటే gradient వెళ్తుంది, మిగతా చోట 0. కాబట్టి dZ1 = dH * (Z1 > 0). చివరగా dW1 = X.T @ dZ1 / n, ఆకారం (2, 3), W1 లాగే, db1 = dZ1.sum(axis=0) / n. ఇక్కడ మూడో unit కి నాలుగో వరుసలో మాత్రమే Z1 > 0, అందుకే దాని gradient ఆ ఒక్క వరుస నుంచే వస్తుంది. ఈ నాలుగు lines ప్రతి పొర కిందా అలాగే పునరావృతం అవుతాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+    "y = np.array([0, 1, 1, 0])                                     # XOR",
+    "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+    "b1 = np.array([0.1, 0.1, -0.6])",
+    "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+    "b2 = np.zeros(2)",
+    "n = len(X)",
+    "Z1 = X @ W1 + b1                      # (4, 3)",
+    "H = np.maximum(0, Z1)                 # ReLU",
+    "Z2 = H @ W2 + b2                      # (4, 2)",
+    "E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+    "P = E / E.sum(axis=1, keepdims=True)",
+    "Y = np.eye(2)[y]                      # one-hot rows",
+    "dZ2 = P - Y",
+    "dH = dZ2 @ W2.T                       # (4, 3), like H",
+    "dZ1 = dH * (Z1 > 0)                   # ReLU mask",
+    "dW1 = X.T @ dZ1 / n                   # (2, 3), like W1",
+    "db1 = dZ1.sum(axis=0) / n",
+    "print(\"dW1 shape\", dW1.shape)",
+    "print(np.round(dW1, 4))",
+    "print(\"db1\", np.round(db1, 4))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "dW1 shape (2, 3)",
+    "[[ 0.1448 -0.229   0.3053]",
+    " [-0.3053  0.0856  0.3053]]",
+    "db1 [-0.0619 -0.0694  0.3053]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+        "y = np.array([0, 1, 1, 0])                                     # XOR",
+        "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+        "b1 = np.array([0.1, 0.1, -0.6])",
+        "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+        "b2 = np.zeros(2)",
+        "n = len(X)",
+        "Z1 = X @ W1 + b1                      # (4, 3)",
+        "H = np.maximum(0, Z1)                 # ReLU",
+        "Z2 = H @ W2 + b2                      # (4, 2)",
+        "E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+        "P = E / E.sum(axis=1, keepdims=True)",
+        "Y = np.eye(2)[y]                      # one-hot rows",
+        "dZ2 = P - Y",
+        "dH = dZ2 @ W2.T                       # (4, 3), like H",
+        "dZ1 = dH * (Z1 > 0)                   # ReLU mask",
+        "dW1 = X.T @ dZ1 / n                   # (2, 3), like W1",
+        "db1 = dZ1.sum(axis=0) / n",
+        "print(\"dW1 shape\", dW1.shape)",
+        "print(np.round(dW1, 4))",
+        "print(\"db1\", np.round(db1, 4))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dW1 shape (2, 3)",
+        "[[ 0.1448 -0.229   0.3053]",
+        " [-0.3053  0.0856  0.3053]]",
+        "db1 [-0.0619 -0.0694  0.3053]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "A full training step, then many",
+   "text": "ఇప్పుడు పూర్తి training అడుగు: forward, backward, నాలుగు బరువులకూ w -= lr * dw (4.1). కోడ్ లో step అనే function ఇదంతా చేసి loss తిరిగి ఇస్తుంది. బరువులు seeded rng (np.random.default_rng(0)) తో మొదలవుతాయి, 4 hidden units. మొదటి అడుగులో loss 1.4386, 1000 అడుగుల తర్వాత 0.0019. predictions [0 1 1 0], అంటే XOR [0, 1, 1, 0] సరిగ్గా నేర్చుకుంది: 2.4 లో ఒక్క perceptron చేయలేనిది hidden layer తో చేతి backprop చేసింది. PyTorch కూడా లోపల ఇదే లెక్క చేస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)",
+    "y = np.array([0, 1, 1, 0])",
+    "Y, n = np.eye(2)[y], 4",
+    "rng = np.random.default_rng(0)",
+    "W1, b1 = rng.normal(0, 1, (2, 4)), np.zeros(4)",
+    "W2, b2 = rng.normal(0, 1, (4, 2)), np.zeros(2)",
+    "",
+    "def step(lr):",
+    "    global W1, b1, W2, b2",
+    "    Z1 = X @ W1 + b1",
+    "    H = np.maximum(0, Z1)",
+    "    Z2 = H @ W2 + b2",
+    "    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+    "    P = E / E.sum(axis=1, keepdims=True)",
+    "    loss = -np.mean(np.log(P[np.arange(n), y]))",
+    "    dZ2 = P - Y",
+    "    dW2, db2 = H.T @ dZ2 / n, dZ2.sum(axis=0) / n",
+    "    dZ1 = (dZ2 @ W2.T) * (Z1 > 0)",
+    "    dW1, db1 = X.T @ dZ1 / n, dZ1.sum(axis=0) / n",
+    "    W1, b1, W2, b2 = W1 - lr * dW1, b1 - lr * db1, W2 - lr * dW2, b2 - lr * db2",
+    "    return loss, P",
+    "",
+    "for i in range(1001):",
+    "    loss, P = step(0.5)",
+    "    if i in (0, 100, 1000):",
+    "        print(\"step\", i, \"loss\", round(float(loss), 4))",
+    "print(\"predictions\", P.argmax(axis=1))"
+   ],
+   "newLine": 21,
+   "answer": [
+    "step 0 loss 1.4386",
+    "step 100 loss 0.0628",
+    "step 1000 loss 0.0019",
+    "predictions [0 1 1 0]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)",
+        "y = np.array([0, 1, 1, 0])",
+        "Y, n = np.eye(2)[y], 4",
+        "rng = np.random.default_rng(0)",
+        "W1, b1 = rng.normal(0, 1, (2, 4)), np.zeros(4)",
+        "W2, b2 = rng.normal(0, 1, (4, 2)), np.zeros(2)",
+        "",
+        "def step(lr):",
+        "    global W1, b1, W2, b2",
+        "    Z1 = X @ W1 + b1",
+        "    H = np.maximum(0, Z1)",
+        "    Z2 = H @ W2 + b2",
+        "    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+        "    P = E / E.sum(axis=1, keepdims=True)",
+        "    loss = -np.mean(np.log(P[np.arange(n), y]))",
+        "    dZ2 = P - Y",
+        "    dW2, db2 = H.T @ dZ2 / n, dZ2.sum(axis=0) / n",
+        "    dZ1 = (dZ2 @ W2.T) * (Z1 > 0)",
+        "    dW1, db1 = X.T @ dZ1 / n, dZ1.sum(axis=0) / n",
+        "    W1, b1, W2, b2 = W1 - lr * dW1, b1 - lr * db1, W2 - lr * dW2, b2 - lr * db2",
+        "    return loss, P",
+        "",
+        "for i in range(1001):",
+        "    loss, P = step(0.5)",
+        "    if i in (0, 100, 1000):",
+        "        print(\"step\", i, \"loss\", round(float(loss), 4))",
+        "print(\"predictions\", P.argmax(axis=1))"
+       ],
+       "cur": 21
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step 0 loss 1.4386",
+        "step 100 loss 0.0628",
+        "step 1000 loss 0.0019",
+        "predictions [0 1 1 0]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What shape is dW1?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. 64 pixels ఉన్న 32 digit pictures ఒక batch: X ఆకారం (32, 64). hidden layer లో 16 units, అంటే W1 (64, 16). dW1 = X.T @ dZ1 / n ఆకారం ఏమిటి? కోడ్ చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.ones((32, 64))           # 32 pictures, 64 pixels",
+    "dZ1 = np.ones((32, 16))         # one gradient per picture per hidden unit",
+    "dW1 = X.T @ dZ1 / len(X)",
+    "print(\"dW1 shape\", dW1.shape)"
+   ],
+   "newLine": 4,
+   "answer": [
+    "dW1 shape (64, 16)"
+   ],
+   "guess": {
+    "question": "X is (32, 64) and the hidden layer has 16 units. What is the shape of dW1 = X.T @ dZ1 / n?",
+    "options": [
+     "(32, 16)",
+     "(64, 16)",
+     "(16, 64)",
+     "(32, 64)"
+    ],
+    "answer": 1,
+    "explain": "X.T is (64, 32) and dZ1 is (32, 16), so the product is (64, 16): the same shape as W1. The batch size 32 is summed away, which is why the result is divided by n."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.ones((32, 64))           # 32 pictures, 64 pixels",
+        "dZ1 = np.ones((32, 16))         # one gradient per picture per hidden unit",
+        "dW1 = X.T @ dZ1 / len(X)",
+        "print(\"dW1 shape\", dW1.shape)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.ones((32, 64))           # 32 pictures, 64 pixels",
+        "dZ1 = np.ones((32, 16))         # one gradient per picture per hidden unit",
+        "dW1 = X.T @ dZ1 / len(X)",
+        "print(\"dW1 shape\", dW1.shape)"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dW1 shape (64, 16)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: no ReLU mask",
+   "text": "చాలామంది చేసే తప్పు: dZ1 = dH అని రాసి ReLU mask మర్చిపోవడం. Sneha అలా రాస్తే W1[1, 0] gradient 0.1141 వస్తుంది. tiny step (1.3) చెప్పేది -0.3053, mask తో సరైనది -0.3053. Z1 < 0 ఉన్న చోట ReLU output మారదు, కాబట్టి ఆ వరుసల gradient 0 కావాలి. ఈ కోడ్ ఒక gradient check: W1 లో ఒక్క సంఖ్యను h = 1e-6 కదిపి loss మార్పును h తో భాగిస్తుంది. చేతి backprop రాసిన ప్రతిసారీ ఇలా రెండు మూడు బరువులకు check చేయండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+    "y = np.array([0, 1, 1, 0])                                     # XOR",
+    "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+    "b1 = np.array([0.1, 0.1, -0.6])",
+    "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+    "b2 = np.zeros(2)",
+    "",
+    "def forward(W1):",
+    "    Z1 = X @ W1 + b1",
+    "    H = np.maximum(0, Z1)",
+    "    Z2 = H @ W2 + b2",
+    "    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+    "    P = E / E.sum(axis=1, keepdims=True)",
+    "    return Z1, P, -np.mean(np.log(P[np.arange(4), y]))",
+    "",
+    "Z1, P, loss = forward(W1)",
+    "dH = (P - np.eye(2)[y]) @ W2.T",
+    "wrong = X.T @ dH / 4                      # mask missing",
+    "right = X.T @ (dH * (Z1 > 0)) / 4",
+    "W1b = W1.copy()",
+    "W1b[1, 0] += 1e-6",
+    "tiny = (forward(W1b)[2] - loss) / 1e-6",
+    "print(\"wrong:\", round(float(wrong[1, 0]), 4))",
+    "print(\"right:\", round(float(right[1, 0]), 4))",
+    "print(\"tiny step:\", round(float(tiny), 4))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "wrong: 0.1141",
+    "right: -0.3053",
+    "tiny step: -0.3053"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+        "y = np.array([0, 1, 1, 0])                                     # XOR",
+        "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+        "b1 = np.array([0.1, 0.1, -0.6])",
+        "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+        "b2 = np.zeros(2)",
+        "",
+        "def forward(W1):",
+        "    Z1 = X @ W1 + b1",
+        "    H = np.maximum(0, Z1)",
+        "    Z2 = H @ W2 + b2",
+        "    E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+        "    P = E / E.sum(axis=1, keepdims=True)",
+        "    return Z1, P, -np.mean(np.log(P[np.arange(4), y]))",
+        "",
+        "Z1, P, loss = forward(W1)",
+        "dH = (P - np.eye(2)[y]) @ W2.T",
+        "wrong = X.T @ dH / 4                      # mask missing",
+        "right = X.T @ (dH * (Z1 > 0)) / 4",
+        "W1b = W1.copy()",
+        "W1b[1, 0] += 1e-6",
+        "tiny = (forward(W1b)[2] - loss) / 1e-6",
+        "print(\"wrong:\", round(float(wrong[1, 0]), 4))",
+        "print(\"right:\", round(float(right[1, 0]), 4))",
+        "print(\"tiny step:\", round(float(tiny), 4))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: 0.1141",
+        "right: -0.3053",
+        "tiny step: -0.3053"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Backprop by hand, checked by PyTorch",
+   "text": "ఇదే చేతితో backprop (backprop by hand): పై పొర నుంచి dZ2 = P - Y, dW = (కింది పొర output).T @ dZ / n, db = dZ.sum(axis=0) / n, dH = dZ @ W.T, ReLU mask. ఈ నాలుగు నియమాలతో ఎన్ని పొరలైనా లెక్కించవచ్చు. PyTorch లో loss.backward() ఇదే లెక్క చేస్తుంది: అదే బరువులతో W2.grad మన dW2 తో సమానం. ఆ lines comments, PyTorch ఈ browser లో నడవదు, Google Colab లో ప్రయత్నించండి. Chapter 5 నుంచి PyTorch వాడతాం, కానీ లోపల ఏం జరుగుతుందో ఇప్పుడు మీకు తెలుసు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+    "y = np.array([0, 1, 1, 0])                                     # XOR",
+    "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+    "b1 = np.array([0.1, 0.1, -0.6])",
+    "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+    "b2 = np.zeros(2)",
+    "n = len(X)",
+    "Z1 = X @ W1 + b1                      # (4, 3)",
+    "H = np.maximum(0, Z1)                 # ReLU",
+    "Z2 = H @ W2 + b2                      # (4, 2)",
+    "E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+    "P = E / E.sum(axis=1, keepdims=True)",
+    "Y = np.eye(2)[y]                      # one-hot rows",
+    "dZ2 = P - Y",
+    "dW2 = H.T @ dZ2 / n",
+    "print(\"dW2[0]:\", np.round(dW2[0], 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])",
+    "# y = torch.tensor([0, 1, 1, 0])",
+    "# W1 = torch.tensor([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]], requires_grad=True)",
+    "# b1 = torch.tensor([0.1, 0.1, -0.6], requires_grad=True)",
+    "# W2 = torch.tensor([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]], requires_grad=True)",
+    "# b2 = torch.zeros(2, requires_grad=True)",
+    "# Z2 = torch.relu(X @ W1 + b1) @ W2 + b2",
+    "# loss = torch.nn.functional.cross_entropy(Z2, y)    # softmax and the mean loss",
+    "# loss.backward()",
+    "# print(round(loss.item(), 4))                       # 1.4018",
+    "# print([round(v, 4) for v in W2.grad[0].tolist()])  # [0.222, -0.222]"
+   ],
+   "newLine": 13,
+   "answer": [
+    "dW2[0]: [ 0.222 -0.222]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=float)   # (4, 2)",
+        "y = np.array([0, 1, 1, 0])                                     # XOR",
+        "W1 = np.array([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]])            # (2, 3)",
+        "b1 = np.array([0.1, 0.1, -0.6])",
+        "W2 = np.array([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]])         # (3, 2)",
+        "b2 = np.zeros(2)",
+        "n = len(X)",
+        "Z1 = X @ W1 + b1                      # (4, 3)",
+        "H = np.maximum(0, Z1)                 # ReLU",
+        "Z2 = H @ W2 + b2                      # (4, 2)",
+        "E = np.exp(Z2 - Z2.max(axis=1, keepdims=True))",
+        "P = E / E.sum(axis=1, keepdims=True)",
+        "Y = np.eye(2)[y]                      # one-hot rows",
+        "dZ2 = P - Y",
+        "dW2 = H.T @ dZ2 / n",
+        "print(\"dW2[0]:\", np.round(dW2[0], 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])",
+        "# y = torch.tensor([0, 1, 1, 0])",
+        "# W1 = torch.tensor([[1.0, -1.0, 0.5], [-1.0, 1.0, 0.5]], requires_grad=True)",
+        "# b1 = torch.tensor([0.1, 0.1, -0.6], requires_grad=True)",
+        "# W2 = torch.tensor([[1.0, -1.0], [1.0, -0.5], [-1.0, 1.0]], requires_grad=True)",
+        "# b2 = torch.zeros(2, requires_grad=True)",
+        "# Z2 = torch.relu(X @ W1 + b1) @ W2 + b2",
+        "# loss = torch.nn.functional.cross_entropy(Z2, y)    # softmax and the mean loss",
+        "# loss.backward()",
+        "# print(round(loss.item(), 4))                       # 1.4018",
+        "# print([round(v, 4) for v in W2.grad[0].tolist()])  # [0.222, -0.222]"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dW2[0]: [ 0.222 -0.222]"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Output layer: dZ2 = P - Y, dW2 = H.T @ dZ2 / n, db2 = dZ2.sum(axis=0) / n.",
+  "Down one layer: dH = dZ2 @ W2.T, then the ReLU mask dZ1 = dH * (Z1 > 0).",
+  "Hidden layer: dW1 = X.T @ dZ1 / n, db1 = dZ1.sum(axis=0) / n.",
+  "Every gradient has the shape of its weight: dW1 like W1, dH like H.",
+  "A training step is forward, backward and w -= lr * dw for every weight; a gradient check with a tiny step catches bugs."
+ ],
+ "recap": [
+  "Backprop by hand is four rules repeated layer by layer: dZ, dW = input.T @ dZ / n, db, and dZ @ W.T with the activation's mask.",
+  "Check shapes and check one or two weights with a tiny step before trusting the code.",
+  "PyTorch's loss.backward() gives the same numbers; try it in Google Colab."
+ ]
+}

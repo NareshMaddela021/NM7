@@ -1,0 +1,588 @@
+{
+ "id": "dl-2-4",
+ "course": "dl",
+ "chapter": 2,
+ "n": 4,
+ "title": "Perceptron and its limit",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student predicts with a step neuron, trains it with w += lr * (y - pred) * x on AND and OR, and sees that XOR never trains because one straight line cannot split it.",
+ "words": [
+  {
+   "te": "పర్సెప్ట్రాన్",
+   "en": "perceptron",
+   "meaning": "One neuron with a step activation: 1 if w @ x + b > 0, else 0, trained with the perceptron rule."
+  },
+  {
+   "te": "పర్సెప్ట్రాన్ నియమం",
+   "en": "perceptron rule",
+   "meaning": "After each example: w += lr * (y - pred) * x and b += lr * (y - pred); nothing changes when it was right."
+  },
+  {
+   "te": "అభ్యాస రేటు",
+   "en": "learning rate",
+   "meaning": "lr, the size of each correction step."
+  },
+  {
+   "te": "ఒక పూర్తి చుట్టు",
+   "en": "epoch",
+   "meaning": "One pass over every training row."
+  },
+  {
+   "te": "నిర్ణయ రేఖ",
+   "en": "decision line",
+   "meaning": "Where w @ x + b = 0: the perceptron says 1 on one side and 0 on the other."
+  },
+  {
+   "te": "రేఖతో వేరు చేయగల",
+   "en": "linearly separable",
+   "meaning": "Data whose 1s and 0s one straight line can split; AND and OR are, XOR is not."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A neuron with a step: the perceptron",
+   "text": "పర్సెప్ట్రాన్ (perceptron) అంటే step activation ఉన్న ఒక్క న్యూరాన్: z = w @ x + b, z > 0 అయితే 1, లేకపోతే 0. ఇది అవును/కాదు అని నిర్ణయిస్తుంది. ఉదాహరణ AND gate: రెండు inputs రెండూ 1 అయితేనే 1. లైన్ వారీగా: X లో నాలుగు వరుసలు, రెండు inputs యొక్క అన్ని జతలు. y AND జవాబులు. w = [1, 1], b = -1.5 చేతితో ఎంచుకున్నవి. z = X @ w + b ప్రతి వరుసకు ఒక score; (z > 0).astype(int) దాన్ని 0 లేదా 1 చేస్తుంది. [1, 1] కి మాత్రమే z = 0.5 > 0. నాలుగూ y తో సరిపోయాయి. ఒక form లో 'సంతకం ఉందా, తేదీ ఉందా, రెండూ ఉంటేనే accept' లాంటి నిర్ణయం ఇదే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "y = np.array([0, 0, 0, 1])          # AND",
+    "w = np.array([1, 1])",
+    "b = -1.5",
+    "z = X @ w + b",
+    "pred = (z > 0).astype(int)",
+    "for row, zi, p, t in zip(X, z, pred, y):",
+    "    print(row, \"z =\", zi, \"pred\", p, \"answer\", t)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "[0 0] z = -1.5 pred 0 answer 0",
+    "[0 1] z = -0.5 pred 0 answer 0",
+    "[1 0] z = -0.5 pred 0 answer 0",
+    "[1 1] z = 0.5 pred 1 answer 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "y = np.array([0, 0, 0, 1])          # AND",
+        "w = np.array([1, 1])",
+        "b = -1.5",
+        "z = X @ w + b",
+        "pred = (z > 0).astype(int)",
+        "for row, zi, p, t in zip(X, z, pred, y):",
+        "    print(row, \"z =\", zi, \"pred\", p, \"answer\", t)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[0 0] z = -1.5 pred 0 answer 0",
+        "[0 1] z = -0.5 pred 0 answer 0",
+        "[1 0] z = -0.5 pred 0 answer 0",
+        "[1 1] z = 0.5 pred 1 answer 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The learning rule: fix it when wrong",
+   "text": "weights ను చేతితో కాకుండా data నుంచి నేర్చుకుందాం. పర్సెప్ట్రాన్ నియమం (perceptron rule): error = y - pred; w += lr * error * x; b += lr * error. మూడు సందర్భాలు: సరైతే error = 0, ఏమీ మారదు. 1 రావాల్సిన చోట 0 వస్తే error = 1, weights ఆ input వైపు పెరుగుతాయి. 0 రావాల్సిన చోట 1 వస్తే error = -1, తగ్గుతాయి. లైన్ వారీగా: w, b సున్నాలతో మొదలు; lr = 0.5 అడుగు పరిమాణం (learning rate). ఉదాహరణ [1, 1], జవాబు 1. z = 0, కాబట్టి pred 0: తప్పు. error 1, కాబట్టి w [0.5, 0.5], b 0.5 అయ్యాయి. మళ్లీ చూస్తే z = 1.5, pred 1: సరి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = np.array([0.0, 0.0])",
+    "b = 0.0",
+    "lr = 0.5",
+    "x, y = np.array([1, 1]), 1",
+    "pred = int(w @ x + b > 0)",
+    "error = y - pred",
+    "w += lr * error * x",
+    "b += lr * error",
+    "print(\"pred\", pred, \"error\", error)",
+    "print(\"new w\", w, \"new b\", b)",
+    "print(\"now z =\", w @ x + b, \"pred\", int(w @ x + b > 0))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "pred 0 error 1",
+    "new w [0.5 0.5] new b 0.5",
+    "now z = 1.5 pred 1"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([0.0, 0.0])",
+        "b = 0.0",
+        "lr = 0.5",
+        "x, y = np.array([1, 1]), 1",
+        "pred = int(w @ x + b > 0)",
+        "error = y - pred",
+        "w += lr * error * x",
+        "b += lr * error",
+        "print(\"pred\", pred, \"error\", error)",
+        "print(\"new w\", w, \"new b\", b)",
+        "print(\"now z =\", w @ x + b, \"pred\", int(w @ x + b > 0))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "pred 0 error 1",
+        "new w [0.5 0.5] new b 0.5",
+        "now z = 1.5 pred 1"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Training on OR, epoch by epoch",
+   "text": "ఇప్పుడు అదే నియమాన్ని నాలుగు వరుసల మీద మళ్లీ మళ్లీ వాడుదాం. అన్ని వరుసలు ఒకసారి చూడటం ఒక epoch. లైన్ వారీగా: y OR జవాబులు. బయటి for loop epochs; లోపలి loop ప్రతి వరుస. తప్పు వచ్చిన ప్రతిసారీ mistakes ఒకటి పెరుగుతుంది, నియమం w, b ని సరిచేస్తుంది. ఒక epoch లో తప్పులు 0 అయితే break: నేర్చుకోవడం పూర్తి. ఇక్కడ తప్పులు epoch వారీగా 1, 2, 1, తర్వాత నాలుగో epoch లో 0. చివరి w = [0.5, 0.5], b = 0: [0, 0] కి z = 0 (కాబట్టి 0), మిగతా వాటికి z > 0. weights ఎవరూ చేతితో పెట్టలేదు, data నుంచే వచ్చాయి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "y = np.array([0, 1, 1, 1])          # OR",
+    "w, b, lr = np.zeros(2), 0.0, 0.5",
+    "for epoch in range(1, 11):",
+    "    mistakes = 0",
+    "    for x, t in zip(X, y):",
+    "        error = t - int(w @ x + b > 0)",
+    "        if error != 0:",
+    "            mistakes += 1",
+    "            w += lr * error * x",
+    "            b += lr * error",
+    "    print(\"epoch\", epoch, \"mistakes\", mistakes, \"w\", w, \"b\", b)",
+    "    if mistakes == 0:",
+    "        break"
+   ],
+   "newLine": 8,
+   "answer": [
+    "epoch 1 mistakes 1 w [0.  0.5] b 0.5",
+    "epoch 2 mistakes 2 w [0.5 0.5] b 0.5",
+    "epoch 3 mistakes 1 w [0.5 0.5] b 0.0",
+    "epoch 4 mistakes 0 w [0.5 0.5] b 0.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "y = np.array([0, 1, 1, 1])          # OR",
+        "w, b, lr = np.zeros(2), 0.0, 0.5",
+        "for epoch in range(1, 11):",
+        "    mistakes = 0",
+        "    for x, t in zip(X, y):",
+        "        error = t - int(w @ x + b > 0)",
+        "        if error != 0:",
+        "            mistakes += 1",
+        "            w += lr * error * x",
+        "            b += lr * error",
+        "    print(\"epoch\", epoch, \"mistakes\", mistakes, \"w\", w, \"b\", b)",
+        "    if mistakes == 0:",
+        "        break"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 1 mistakes 1 w [0.  0.5] b 0.5",
+        "epoch 2 mistakes 2 w [0.5 0.5] b 0.5",
+        "epoch 3 mistakes 1 w [0.5 0.5] b 0.0",
+        "epoch 4 mistakes 0 w [0.5 0.5] b 0.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "AND is learned, XOR is not",
+   "text": "అదే train function ని మూడు gates మీద నడుపుదాం. AND, OR త్వరగా నేర్చుకుంటుంది: తప్పులు 0 కి వస్తాయి. XOR (రెండు inputs వేరైతేనే 1) మాత్రం 20 epochs తర్వాత కూడా ప్రతి epoch లో తప్పులు వస్తూనే ఉంటాయి. కారణం: పర్సెప్ట్రాన్ ఒక్క సరళ రేఖతో (straight line) 1 లను 0 ల నుంచి వేరు చేస్తుంది. XOR లో [0, 1], [1, 0] (జవాబు 1) ఒక మూలల జత, [0, 0], [1, 1] (జవాబు 0) మరో మూలల జత: ఒక్క రేఖతో వాటిని వేరు చేయలేం. లైన్ వారీగా: train ప్రతి epoch తప్పుల జాబితా ఇస్తుంది; for loop ప్రతి gate కి ఆ జాబితా ముద్రిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "def train(y, epochs=20, lr=0.5):",
+    "    w, b, history = np.zeros(2), 0.0, []",
+    "    for _ in range(epochs):",
+    "        mistakes = 0",
+    "        for x, t in zip(X, y):",
+    "            error = t - int(w @ x + b > 0)",
+    "            mistakes += error != 0",
+    "            w, b = w + lr * error * x, b + lr * error",
+    "        history.append(int(mistakes))",
+    "    return history",
+    "",
+    "for name, y in [(\"AND\", [0, 0, 0, 1]), (\"OR\", [0, 1, 1, 1]), (\"XOR\", [0, 1, 1, 0])]:",
+    "    h = train(y)",
+    "    print(name, \"mistakes per epoch:\", h[:8], \"... last\", h[-1])"
+   ],
+   "newLine": 15,
+   "answer": [
+    "AND mistakes per epoch: [1, 3, 3, 2, 1, 0, 0, 0] ... last 0",
+    "OR mistakes per epoch: [1, 2, 1, 0, 0, 0, 0, 0] ... last 0",
+    "XOR mistakes per epoch: [2, 3, 4, 4, 4, 4, 4, 4] ... last 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "def train(y, epochs=20, lr=0.5):",
+        "    w, b, history = np.zeros(2), 0.0, []",
+        "    for _ in range(epochs):",
+        "        mistakes = 0",
+        "        for x, t in zip(X, y):",
+        "            error = t - int(w @ x + b > 0)",
+        "            mistakes += error != 0",
+        "            w, b = w + lr * error * x, b + lr * error",
+        "        history.append(int(mistakes))",
+        "    return history",
+        "",
+        "for name, y in [(\"AND\", [0, 0, 0, 1]), (\"OR\", [0, 1, 1, 1]), (\"XOR\", [0, 1, 1, 0])]:",
+        "    h = train(y)",
+        "    print(name, \"mistakes per epoch:\", h[:8], \"... last\", h[-1])"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "AND mistakes per epoch: [1, 3, 3, 2, 1, 0, 0, 0] ... last 0",
+        "OR mistakes per epoch: [1, 2, 1, 0, 0, 0, 0, 0] ... last 0",
+        "XOR mistakes per epoch: [2, 3, 4, 4, 4, 4, 4, 4] ... last 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How much of XOR can one line get?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఈ program w1, w2, b కి -2 నుంచి 2 వరకు 0.5 అడుగులతో అన్ని కలయికలు (9 x 9 x 9 = 729 రేఖలు) ప్రయత్నించి, XOR యొక్క నాలుగు వరుసల్లో ఎన్ని సరిగ్గా చెప్పగలదో చూస్తుంది. అత్యుత్తమ రేఖ ఎన్ని సరిగ్గా చెబుతుంది? code చదివి ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "y = np.array([0, 1, 1, 0])          # XOR",
+    "grid = np.arange(-2, 2.5, 0.5)",
+    "best = 0",
+    "for w1 in grid:",
+    "    for w2 in grid:",
+    "        for b in grid:",
+    "            pred = (X @ np.array([w1, w2]) + b > 0).astype(int)",
+    "            best = max(best, int(np.sum(pred == y)))",
+    "print(\"lines tried:\", len(grid) ** 3)",
+    "print(\"best line gets\", best, \"of 4 right\")"
+   ],
+   "newLine": 9,
+   "answer": [
+    "lines tried: 729",
+    "best line gets 3 of 4 right"
+   ],
+   "guess": {
+    "question": "Out of the 4 XOR rows, how many can the best single line get right?",
+    "options": [
+     "All 4",
+     "3",
+     "2",
+     "1"
+    ],
+    "answer": 1,
+    "explain": "A line can put three corners on the right side but never all four: the two 1s sit on opposite corners, the two 0s on the other two. So the best is 3 of 4, and the perceptron can never reach 0 mistakes."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "y = np.array([0, 1, 1, 0])          # XOR",
+        "grid = np.arange(-2, 2.5, 0.5)",
+        "best = 0",
+        "for w1 in grid:",
+        "    for w2 in grid:",
+        "        for b in grid:",
+        "            pred = (X @ np.array([w1, w2]) + b > 0).astype(int)",
+        "            best = max(best, int(np.sum(pred == y)))",
+        "print(\"lines tried:\", len(grid) ** 3)",
+        "print(\"best line gets\", best, \"of 4 right\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "y = np.array([0, 1, 1, 0])          # XOR",
+        "grid = np.arange(-2, 2.5, 0.5)",
+        "best = 0",
+        "for w1 in grid:",
+        "    for w2 in grid:",
+        "        for b in grid:",
+        "            pred = (X @ np.array([w1, w2]) + b > 0).astype(int)",
+        "            best = max(best, int(np.sum(pred == y)))",
+        "print(\"lines tried:\", len(grid) ** 3)",
+        "print(\"best line gets\", best, \"of 4 right\")"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "lines tried: 729",
+        "best line gets 3 of 4 right"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting the bias update",
+   "text": "చాలామంది చేసే తప్పు: w ని update చేసి b ని మర్చిపోవడం. Ravi AND నేర్పించాడు, b ఎప్పుడూ 0 గానే ఉంది. అప్పుడు రేఖ ఎప్పుడూ (0, 0) గుండా వెళ్లాలి. [1, 1] ని 1 అనాలంటే w1 + w2 > 0 కావాలి, [1, 0], [0, 1] ని 0 అనాలంటే w1, w2 రెండూ 0 లేదా తక్కువ కావాలి: రెండూ ఒకేసారి కుదరవు. కాబట్టి ప్రతి epoch లో తప్పులు వస్తూనే ఉంటాయి, ఏ error message రాదు. లైన్ వారీగా: train లో use_bias False అయితే b మారదు. పరిష్కారం (fix): b += lr * error కూడా రాయండి; bias రేఖను జరపడానికి (shift, 2.2) అవసరం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "y = np.array([0, 0, 0, 1])          # AND",
+    "def train(use_bias, epochs=8, lr=0.5):",
+    "    w, b, history = np.zeros(2), 0.0, []",
+    "    for _ in range(epochs):",
+    "        mistakes = 0",
+    "        for x, t in zip(X, y):",
+    "            error = t - int(w @ x + b > 0)",
+    "            mistakes += int(error != 0)",
+    "            w = w + lr * error * x",
+    "            if use_bias:",
+    "                b = b + lr * error",
+    "        history.append(mistakes)",
+    "    return history",
+    "print(\"with the bias update:   \", train(True))",
+    "print(\"without the bias update:\", train(False))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "with the bias update:    [1, 3, 3, 2, 1, 0, 0, 0]",
+    "without the bias update: [1, 3, 3, 3, 3, 3, 3, 3]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "y = np.array([0, 0, 0, 1])          # AND",
+        "def train(use_bias, epochs=8, lr=0.5):",
+        "    w, b, history = np.zeros(2), 0.0, []",
+        "    for _ in range(epochs):",
+        "        mistakes = 0",
+        "        for x, t in zip(X, y):",
+        "            error = t - int(w @ x + b > 0)",
+        "            mistakes += int(error != 0)",
+        "            w = w + lr * error * x",
+        "            if use_bias:",
+        "                b = b + lr * error",
+        "        history.append(mistakes)",
+        "    return history",
+        "print(\"with the bias update:   \", train(True))",
+        "print(\"without the bias update:\", train(False))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "with the bias update:    [1, 3, 3, 2, 1, 0, 0, 0]",
+        "without the bias update: [1, 3, 3, 3, 3, 3, 3, 3]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "The perceptron and its one straight line",
+   "text": "ఇదే పర్సెప్ట్రాన్ (perceptron): step తో ఒక న్యూరాన్, నియమం w += lr * (y - pred) * x, b += lr * (y - pred). దాని నిర్ణయ రేఖ (decision line) w1 x1 + w2 x2 + b = 0: ఒక వైపు 1, మరో వైపు 0. రేఖతో వేరు చేయగలిగే data (AND, OR) ని ఇది నేర్చుకుంటుంది; XOR లాంటిది కుదరదు, అదే దాని పరిమితి (limit). దీనికి పరిష్కారం న్యూరాన్లను పొరలుగా పేర్చడం (hidden layer, 3.2). లైన్ వారీగా: AND weights తో రేఖ మీద x2 లెక్కిస్తాం. PyTorch లో step ప్రిడిక్షన్ ఒక్క లైన్: comments ను Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w, b = np.array([1.0, 0.5]), -1.0        # learned for AND with lr = 0.5",
+    "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+    "print(\"predictions:\", (X @ w + b > 0).astype(int))",
+    "for x1 in [0.0, 0.5, 2.0]:",
+    "    x2 = -(w[0] * x1 + b) / w[1]          # the point on the line",
+    "    print(\"line passes x1 =\", x1, \"x2 =\", x2)",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])",
+    "# w, b = torch.tensor([1.0, 0.5]), -1.0",
+    "# print((X @ w + b > 0).int())        # tensor([0, 0, 0, 1], dtype=torch.int32)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "predictions: [0 0 0 1]",
+    "line passes x1 = 0.0 x2 = 2.0",
+    "line passes x1 = 0.5 x2 = 1.0",
+    "line passes x1 = 2.0 x2 = -2.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w, b = np.array([1.0, 0.5]), -1.0        # learned for AND with lr = 0.5",
+        "X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])",
+        "print(\"predictions:\", (X @ w + b > 0).astype(int))",
+        "for x1 in [0.0, 0.5, 2.0]:",
+        "    x2 = -(w[0] * x1 + b) / w[1]          # the point on the line",
+        "    print(\"line passes x1 =\", x1, \"x2 =\", x2)",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# X = torch.tensor([[0., 0.], [0., 1.], [1., 0.], [1., 1.]])",
+        "# w, b = torch.tensor([1.0, 0.5]), -1.0",
+        "# print((X @ w + b > 0).int())        # tensor([0, 0, 0, 1], dtype=torch.int32)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "predictions: [0 0 0 1]",
+        "line passes x1 = 0.0 x2 = 2.0",
+        "line passes x1 = 0.5 x2 = 1.0",
+        "line passes x1 = 2.0 x2 = -2.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A perceptron is one neuron with a step: pred = 1 if w @ x + b > 0 else 0.",
+  "The rule: error = y - pred; w += lr * error * x; b += lr * error. Right answers change nothing.",
+  "An epoch is one pass over all rows; training stops when an epoch has no mistakes.",
+  "It learns AND and OR; it never learns XOR, because one straight line cannot split XOR's 1s from its 0s (the best line gets 3 of 4).",
+  "Forgetting the bias update forces the line through the origin, and even AND fails.",
+  "The fix for XOR is a hidden layer of neurons (3.2), which is where neural networks begin."
+ ],
+ "recap": [
+  "Perceptron: a step neuron that corrects w and b by lr * (y - pred) after every wrong answer.",
+  "Its limit is one straight line: AND and OR yes, XOR no, however long it trains.",
+  "PyTorch writes the same prediction as (X @ w + b > 0).int(); try it in Google Colab."
+ ]
+}

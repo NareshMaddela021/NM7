@@ -1,0 +1,100 @@
+{
+ "lesson": "dl-1-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "np.array([...]) makes a vector; np.array([[...], [...]]) makes a matrix with one row per inner list.",
+   "a.shape gives the size of each axis, a.ndim the number of axes, a.reshape(r, c) the same numbers in r rows of c.",
+   "M[i] is row i, M[:, j] is column j, M.T swaps rows and columns.",
+   "+ - * / are element-wise (same shapes, or one plain number); @ multiplies and adds.",
+   "(n, d) @ (d,) gives (n,): the middle sizes must match."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\ngrid = np.arange(12).reshape(3, 4)\nprint(grid.shape, grid.ndim)\nprint(grid[1], grid[:, 2])\n",
+    "note": "A 3 by 4 matrix from the numbers 0 to 11: shape (3, 4), ndim 2; row 1 and column 2."
+   },
+   {
+    "code": "marks = np.array([45, 60, 72])\nprint(marks / 80)\nprint(marks + np.array([5, 5, 5]))\n",
+    "note": "Element-wise: every mark divided by 80, then 5 added to each mark."
+   },
+   {
+    "code": "M = np.array([[2, 0], [1, 3], [0, 1]])\ncoef = np.array([10, 1])\nprint(M @ coef)        # one number per row\nprint(M.T.shape)\n",
+    "note": "Matrix @ vector: (3, 2) @ (2,) gives 3 numbers, 20, 13 and 1. The transpose of a (3, 2) matrix is (2, 3)."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch\n# t = torch.tensor([[1., 2.], [3., 4.]])\n# print(t.shape)   # torch.Size([2, 2])\n",
+    "note": "A PyTorch tensor has the same shape idea. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing X * w when one answer per row is wanted: it gives a table, not the sums.",
+    "fix": "Use X @ w, and check that the result's shape is (n,)."
+   },
+   {
+    "mistake": "reshape(8, 8) on a vector that does not have 64 numbers: numpy raises an error.",
+    "fix": "rows x columns must equal the number of values; check len(v) or v.size first."
+   },
+   {
+    "mistake": "Mixing up rows and columns: M[2] is row 2, not column 2.",
+    "fix": "Use M[:, 2] for a column, or take a row of M.T."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "X holds 200 digit pictures, each as 64 pixels in one row. What is X.shape?",
+   "options": [
+    "(64, 200)",
+    "(200, 64)",
+    "(200,)",
+    "(8, 8)"
+   ],
+   "answer": 1,
+   "explain": "One row per example and one column per feature: 200 rows of 64 numbers."
+  },
+  {
+   "q": "v = np.arange(12). Which reshape works?",
+   "options": [
+    "v.reshape(5, 2)",
+    "v.reshape(4, 4)",
+    "v.reshape(3, 4)"
+   ],
+   "answer": 2,
+   "explain": "rows x columns must be 12: 3 x 4 = 12. 5 x 2 = 10 and 4 x 4 = 16 raise an error."
+  },
+  {
+   "q": "X has shape (10, 3) and w has shape (3,). What is the shape of X @ w + 2?",
+   "options": [
+    "(10,)",
+    "(3,)",
+    "(10, 3)",
+    "(3, 10)"
+   ],
+   "answer": 0,
+   "explain": "(10, 3) @ (3,): the 3s match and 10 is left, one number per row. Adding 2 changes no shape."
+  },
+  {
+   "q": "a = np.array([1, 2, 3]) and b = np.array([4, 5, 6]). What does a * b give?",
+   "options": [
+    "32",
+    "[5, 7, 9]",
+    "[4, 10, 18]",
+    "An error"
+   ],
+   "answer": 2,
+   "explain": "* is element-wise: 1 x 4, 2 x 5, 3 x 6. The single number 32 would be a @ b, the dot product (1.2)."
+  },
+  {
+   "q": "M has shape (2, 5). What is M.T[3]?",
+   "options": [
+    "Row 3 of M",
+    "Column 3 of M, two numbers",
+    "An error, M has only 2 rows",
+    "Five numbers"
+   ],
+   "answer": 1,
+   "explain": "M.T has shape (5, 2); its row 3 is column 3 of M, which holds 2 numbers."
+  }
+ ]
+}

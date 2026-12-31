@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-1-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "a @ b and np.dot(a, b): sum of a[i] x b[i]; the vectors need the same length.",
+   "np.linalg.norm(v) is the length; v / np.linalg.norm(v) has length 1.",
+   "Cosine similarity: a @ b / (np.linalg.norm(a) * np.linalg.norm(b)), from -1 to 1.",
+   "M @ q gives the dot product of q with every row of M; np.linalg.norm(M, axis=1) gives every row's length.",
+   "Use cosine when lengths differ but direction matters (tastes, pictures, words)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nmarks = np.array([80, 60, 90])\nweight = np.array([0.5, 0.2, 0.3])\nprint(marks @ weight)        # 40 + 12 + 27 = 79\n",
+    "note": "A weighted total is a dot product: each mark times its weight, then added."
+   },
+   {
+    "code": "u = np.array([6.0, 8.0])\nprint(np.linalg.norm(u))     # 10.0\n",
+    "note": "The length of [6, 8] is the square root of 36 + 64."
+   },
+   {
+    "code": "s = np.array([2.0, 0.0, 1.0])\nt = np.array([1.0, 1.0, 0.0])\nsim = s @ t / (np.linalg.norm(s) * np.linalg.norm(t))\n",
+    "note": "Cosine similarity with the brackets around the product of the two lengths (here 2 / (2.236 x 1.414), about 0.632)."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch.nn.functional as F\n# F.cosine_similarity(a, b, dim=0)\n",
+    "note": "PyTorch's cosine similarity of two 1-D tensors. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Writing a @ b / np.linalg.norm(a) * np.linalg.norm(b): the cosine comes out bigger than 1.",
+    "fix": "Put brackets around the product of the lengths: a @ b / (np.linalg.norm(a) * np.linalg.norm(b))."
+   },
+   {
+    "mistake": "Using the raw dot product to find the most similar item when lengths differ.",
+    "fix": "Use cosine similarity, which divides out the lengths."
+   },
+   {
+    "mistake": "Using (a * b) as the dot product: it is a vector of products, not their sum.",
+    "fix": "Use a @ b, or (a * b).sum()."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What is [2, 3] @ [4, -1]?",
+   "options": [
+    "5",
+    "[8, -3]",
+    "11",
+    "8"
+   ],
+   "answer": 0,
+   "explain": "2 x 4 + 3 x (-1) = 8 - 3 = 5. The dot product is one number."
+  },
+  {
+   "q": "What is the length (np.linalg.norm) of [5, 12]?",
+   "options": [
+    "17",
+    "169",
+    "13",
+    "7"
+   ],
+   "answer": 2,
+   "explain": "The square root of 25 + 144 = 169 is 13."
+  },
+  {
+   "q": "Two vectors point in exactly opposite directions. What is their cosine similarity?",
+   "options": [
+    "0",
+    "-1",
+    "1",
+    "It depends on their lengths"
+   ],
+   "answer": 1,
+   "explain": "Opposite directions give -1, whatever the lengths: the cosine divides the lengths out."
+  },
+  {
+   "q": "a = [1, 0] and b = [0, 7]. What are their dot product and cosine?",
+   "options": [
+    "7 and 1",
+    "0 and 1",
+    "7 and 0",
+    "0 and 0"
+   ],
+   "answer": 3,
+   "explain": "1 x 0 + 0 x 7 = 0, so the cosine is 0 too: the two vectors have nothing in common (they are at a right angle)."
+  },
+  {
+   "q": "A shopping app compares a light user [1, 1, 0] with a heavy user [9, 9, 0]. Which number shows they have the same taste?",
+   "options": [
+    "The dot product, 18",
+    "The difference of their lengths",
+    "The cosine, 1.0",
+    "None of these"
+   ],
+   "answer": 2,
+   "explain": "The heavy user's numbers are 9 times bigger, but the direction is the same: the cosine is exactly 1.0. The dot product only grows with size."
+  }
+ ]
+}

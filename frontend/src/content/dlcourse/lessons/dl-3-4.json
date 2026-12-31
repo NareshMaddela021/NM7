@@ -1,0 +1,927 @@
+{
+ "lesson": "dl-3-4",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "One fold, two folds, four folds: stacking the same small layer doubles the zigzag each time, while one wide layer needs a neuron for every bend."
+  },
+  "example": "ఒక అంకె (digit) ను చదవడానికి మొదటి పొర గీతలు (strokes) చూస్తుంది, రెండవది వాటిని పై భాగం, కింది భాగం లాంటి ఆకారాలుగా కలుపుతుంది, మూడవది అంకెను గుర్తిస్తుంది.",
+  "name": "Why depth helps",
+  "definition": "Each layer builds new features from the previous layer's features, so a deep network makes complex shapes with fewer neurons and weights than one wide layer.",
+  "usedIn": "Deep networks read handwritten PIN codes and forms, recognise Telugu speech in voice assistants and spot crop disease in farmers' phone photos."
+ },
+ "questions": [
+  {
+   "id": "dl-3-4-q1",
+   "display": "3.4.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Deep or wide: which is smaller?",
+   "prompt": "Two lines give the layer sizes of two networks, like 64 128 10 (the input size, then each layer's neurons).\nPrint first <count>, second <count> (the number of weights and biases of each network) and fewer: first or fewer: second. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "64 128 10\n64 32 32 10\n",
+     "out": "first 9610\nsecond 3466\nfewer: second"
+    },
+    {
+     "in": "64 256 10\n64 64 64 64 10\n",
+     "out": "first 19210\nsecond 13130\nfewer: second"
+    },
+    {
+     "in": "10 100 1\n10 20 20 20 1\n",
+     "out": "first 1201\nsecond 1081\nfewer: second"
+    },
+    {
+     "in": "2 3 1\n2 8 1\n",
+     "out": "first 13\nsecond 33\nfewer: first"
+    },
+    {
+     "in": "100 50 50 10\n100 400 10\n",
+     "out": "first 8110\nsecond 44410\nfewer: first"
+    },
+    {
+     "in": "8 16 16 16 16 4\n8 40 4\n",
+     "out": "first 1028\nsecond 524\nfewer: second"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Add in x out + out over each network's layers: first 9610, second 3466, so the second one has fewer."
+    },
+    {
+     "test": 1,
+     "why": "Add in x out + out over each network's layers: first 19210, second 13130, so the second one has fewer."
+    },
+    {
+     "test": 2,
+     "why": "Add in x out + out over each network's layers: first 1201, second 1081, so the second one has fewer."
+    }
+   ],
+   "hints": {
+    "idea": "A network's count is the sum of each layer's in x out + out.",
+    "approach": "zip(sizes[:-1], sizes[1:]) gives each layer's (in, out).",
+    "outline": "count(sizes) = sum(a * c + c for a, c in pairs); compare the two; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two lines of sizes.",
+     "Write a count function over neighbouring pairs.",
+     "Count both networks.",
+     "Print both counts and which is smaller."
+    ],
+    "why": "Comparing sizes before training tells you how much memory and data a model needs. Deep and narrow is often smaller than shallow and wide. Time O(layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nfirst = [int(v) for v in input().split()]\nsecond = [int(v) for v in input().split()]\ndef count(sizes):\n    return sum(a * c + c for a, c in zip(sizes[:-1], sizes[1:]))\n\na, b = count(first), count(second)\nprint(\"first\", a)\nprint(\"second\", b)\nprint(\"fewer:\", \"first\" if a < b else \"second\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nfirst = [int(v) for v in input().split()]\nsecond = [int(v) for v in input().split()]\n# each network's weights: the sum of in x out + out over its layers\nprint(\"first\", 0)\nprint(\"second\", 0)\nprint(\"fewer:\", \"first\")\n"
+   },
+   "mistake": {
+    "text": "Counting the first number as a layer.",
+    "why": "The first number is the input size: 64 128 10 has two layers."
+   }
+  },
+  {
+   "id": "dl-3-4-q2",
+   "display": "3.4.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The tent function",
+   "prompt": "One line gives some x values.\nThe tent is one layer of two ReLU neurons: t(x) = 2 relu(x) - 4 relu(x - 0.5), with relu(z) = max(0, z). Print t(x) for every x on one line, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "0 0.25 0.5 0.75 1\n",
+     "out": "0.00 0.50 1.00 0.50 0.00"
+    },
+    {
+     "in": "0.7 -0.2 1.1 0.15 1.2\n",
+     "out": "0.60 0.00 -0.20 0.30 -0.40"
+    },
+    {
+     "in": "1.2 0.4 0.35\n",
+     "out": "-0.40 0.80 0.70"
+    },
+    {
+     "in": "0.45 0.25 0.3\n",
+     "out": "0.90 0.50 0.60"
+    },
+    {
+     "in": "0.7 0.6 1.1\n",
+     "out": "0.60 0.80 -0.20"
+    },
+    {
+     "in": "-0.05 0.2 0.35 0.75\n",
+     "out": "0.00 0.40 0.70 0.50"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "2 relu(x) - 4 relu(x - 0.5) rises from 0 to 1 on 0 to 0.5 and falls back after: 0.00 0.50 1.00 0.50 0.00."
+    },
+    {
+     "test": 1,
+     "why": "2 relu(x) - 4 relu(x - 0.5) rises from 0 to 1 on 0 to 0.5 and falls back after: 0.60 0.00 -0.20 0.30 -0.40."
+    },
+    {
+     "test": 2,
+     "why": "2 relu(x) - 4 relu(x - 0.5) rises from 0 to 1 on 0 to 0.5 and falls back after: -0.40 0.80 0.70."
+    }
+   ],
+   "hints": {
+    "idea": "Two neurons, two ReLUs, one weighted sum.",
+    "approach": "np.maximum(0, x) works on the whole array.",
+    "outline": "x; t = 2 * np.maximum(0, x) - 4 * np.maximum(0, x - 0.5); print with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the x values into an array.",
+     "Work out relu(x) and relu(x - 0.5).",
+     "t = 2 relu(x) - 4 relu(x - 0.5).",
+     "Print with 2 decimals."
+    ],
+    "why": "This one layer folds 0 to 1 in the middle: it goes up to 1 at 0.5 and back down to 0 at 1. Outside 0 to 1 it keeps going as a line. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nt = 2 * np.maximum(0, x) - 4 * np.maximum(0, x - 0.5)\nprint(\" \".join(f\"{v:.2f}\" for v in t))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\n# the tent: 2 relu(x) - 4 relu(x - 0.5)\nt = 2 * x\nprint(\" \".join(f\"{v:.2f}\" for v in t))\n"
+   },
+   "mistake": {
+    "text": "Writing max(0, x) with Python's max on an array.",
+    "why": "Use np.maximum(0, x), which works number by number."
+   }
+  },
+  {
+   "id": "dl-3-4-q3",
+   "display": "3.4.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Folding k times",
+   "prompt": "The first line is k; the second line gives some x values between 0 and 1.\nApply the tent t(x) = 2 relu(x) - 4 relu(x - 0.5) k times in a row (the output of one is the input of the next), like k stacked layers. Print the results on one line, each with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2\n0 0.125 0.25 0.375 0.5\n",
+     "out": "0.000 0.500 1.000 0.500 0.000"
+    },
+    {
+     "in": "1\n0.15625 0.09375 0.71875 0.5\n",
+     "out": "0.312 0.188 0.562 1.000"
+    },
+    {
+     "in": "1\n0.3125 0.59375 0.5625 0.75 0.625 0.40625\n",
+     "out": "0.625 0.812 0.875 0.500 0.750 0.812"
+    },
+    {
+     "in": "2\n0.34375 0.25 0.78125 0.84375 0.46875 0.46875\n",
+     "out": "0.625 1.000 0.875 0.625 0.125 0.125"
+    },
+    {
+     "in": "1\n0.875 0.53125 0.8125\n",
+     "out": "0.250 0.938 0.375"
+    },
+    {
+     "in": "1\n0.375 0.34375 0.78125 0.65625 0.875\n",
+     "out": "0.750 0.688 0.438 0.688 0.250"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The tent is applied 2 time(s), each time to the last result: 0.000 0.500 1.000 0.500 0.000."
+    },
+    {
+     "test": 1,
+     "why": "The tent is applied 1 time(s), each time to the last result: 0.312 0.188 0.562 1.000."
+    },
+    {
+     "test": 2,
+     "why": "The tent is applied 1 time(s), each time to the last result: 0.625 0.812 0.875 0.500 0.750 0.812."
+    }
+   ],
+   "hints": {
+    "idea": "Stacking layers means feeding each result into the next layer.",
+    "approach": "A for loop of k rounds: y = tent(y).",
+    "outline": "k; y = x; repeat k times: y = 2 relu(y) - 4 relu(y - 0.5); print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and the x values.",
+     "Start with y = x.",
+     "Repeat k times: y = tent(y).",
+     "Print y with 3 decimals."
+    ],
+    "why": "Every extra layer doubles the number of teeth: depth k makes 2 to the power k straight pieces with only 2k neurons. Time O(k x n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nk = int(input())\ny = np.array([float(v) for v in input().split()])\nfor _ in range(k):\n    y = 2 * np.maximum(0, y) - 4 * np.maximum(0, y - 0.5)\nprint(\" \".join(f\"{v:.3f}\" for v in y))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk = int(input())\ny = np.array([float(v) for v in input().split()])\n# apply the tent k times\ny = 2 * np.maximum(0, y) - 4 * np.maximum(0, y - 0.5)\nprint(\" \".join(f\"{v:.3f}\" for v in y))\n"
+   },
+   "mistake": {
+    "text": "Applying the tent to x every time instead of to the last result.",
+    "why": "The next layer reads the previous layer's output: y = tent(y)."
+   }
+  },
+  {
+   "id": "dl-3-4-q4",
+   "display": "3.4.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Count the pieces",
+   "prompt": "One line gives the values y of a curve at evenly spaced x (every corner falls on one of these points).\nCount the straight pieces: the slope from one point to the next is the difference of neighbouring values; every time the slope changes, a new piece starts. Print pieces <p>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0 0.25 0.5 0.75 1 0.75 0.5 0.25 0\n",
+     "out": "pieces 2"
+    },
+    {
+     "in": "0 1 2 3 4 5\n",
+     "out": "pieces 1"
+    },
+    {
+     "in": "5 3 1 1 1 2 3 2 1\n",
+     "out": "pieces 4"
+    },
+    {
+     "in": "0 -2 -3 -5 -7 -9 -11 -13 -15 -15 -15 -14\n",
+     "out": "pieces 5"
+    },
+    {
+     "in": "0 -1 -2 -3 -4 -3 -2 -1 -1\n",
+     "out": "pieces 3"
+    },
+    {
+     "in": "0 1 3 2 3 2 1 1 1 1 1 1\n",
+     "out": "pieces 6"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Count where the step-to-step change (the slope) changes, and add 1: pieces 2."
+    },
+    {
+     "test": 1,
+     "why": "Count where the step-to-step change (the slope) changes, and add 1: pieces 1."
+    },
+    {
+     "test": 2,
+     "why": "Count where the step-to-step change (the slope) changes, and add 1: pieces 4."
+    }
+   ],
+   "hints": {
+    "idea": "Equal x steps make the slope just y[i + 1] - y[i].",
+    "approach": "np.diff(y) gives the slopes; np.diff of those is not 0 where a piece ends.",
+    "outline": "slopes = np.diff(y); changes = (np.abs(np.diff(slopes)) > 1e-9).sum(); print changes + 1."
+   },
+   "tutorial": {
+    "steps": [
+     "Read y into an array.",
+     "slopes = np.diff(y).",
+     "Count where neighbouring slopes differ (more than 1e-9).",
+     "Print that count plus 1."
+    ],
+    "why": "Counting pieces measures how detailed a ReLU network's curve is; the lesson uses it to compare deep and wide networks. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ny = np.array([float(v) for v in input().split()])\nslopes = np.diff(y)\nchanges = int((np.abs(np.diff(slopes)) > 1e-9).sum())\nprint(\"pieces\", changes + 1)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ny = np.array([float(v) for v in input().split()])\n# count how many times the slope changes, then add 1\nprint(\"pieces\", 1)\n"
+   },
+   "mistake": {
+    "text": "Counting the slope changes but forgetting the first piece.",
+    "why": "k changes split the curve into k + 1 pieces."
+   }
+  },
+  {
+   "id": "dl-3-4-q5",
+   "display": "3.4.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pieces of a one-layer ReLU curve",
+   "prompt": "A network has one input x, one hidden layer of n ReLU neurons and one output: f(x) = sum of w2[j] relu(w1[j] x + b1[j]) + b2. The input is n, then a line w1, a line b1, a line w2 and a line b2.\nWork out f on xs = np.linspace(-5, 5, 401) (every bend falls on a grid point) and count its straight pieces as in problem 4. Print pieces <p>, neurons <n> and most <n + 1>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "2\n1 1\n0 -0.5\n2 -4\n0\n",
+     "out": "pieces 3\nneurons 2\nmost 3"
+    },
+    {
+     "in": "4\n-2 1 1 2\n0 2.75 -2 -5.5\n-1 -1 -2 3\n-1\n",
+     "out": "pieces 5\nneurons 4\nmost 5"
+    },
+    {
+     "in": "5\n2 2 1 -2 1\n-3.5 -2.5 -2.25 -2 3.75\n1 3 -2 3 -2\n-1\n",
+     "out": "pieces 6\nneurons 5\nmost 6"
+    },
+    {
+     "in": "3\n2 -1 -2\n3 4 2.5\n-1 -2 1\n2\n",
+     "out": "pieces 4\nneurons 3\nmost 4"
+    },
+    {
+     "in": "5\n-2 2 -1 -2 -1\n2.5 -7 -3 -6 -1\n1 -1 -1 2 2\n0\n",
+     "out": "pieces 5\nneurons 5\nmost 6"
+    },
+    {
+     "in": "2\n-1 -1\n2.75 2.75\n2 1\n-2\n",
+     "out": "pieces 2\nneurons 2\nmost 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each neuron can bend the curve once where w x + b = 0; pieces 3 with neurons 2, so never more than 3."
+    },
+    {
+     "test": 1,
+     "why": "Each neuron can bend the curve once where w x + b = 0; pieces 5 with neurons 4, so never more than 5."
+    },
+    {
+     "test": 2,
+     "why": "Each neuron can bend the curve once where w x + b = 0; pieces 6 with neurons 5, so never more than 6."
+    }
+   ],
+   "hints": {
+    "idea": "Each ReLU neuron bends the curve at most once, where w1 x + b1 = 0.",
+    "approach": "np.outer(xs, w1) + b1 gives every neuron at every x: shape (401, n). Then ReLU and @ w2.",
+    "outline": "H = np.maximum(0, np.outer(xs, w1) + b1); y = H @ w2 + b2; pieces from np.diff twice; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, w1, b1, w2 and b2.",
+     "xs = np.linspace(-5, 5, 401).",
+     "H = np.maximum(0, np.outer(xs, w1) + b1); y = H @ w2 + b2.",
+     "Count the pieces of y.",
+     "Print pieces, n and n + 1."
+    ],
+    "why": "However the weights are set, one layer of n neurons never makes more than n + 1 pieces. Bends at the same place, or outside -5 to 5, make fewer. Time O(401 x n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nw1 = np.array([float(v) for v in input().split()])\nb1 = np.array([float(v) for v in input().split()])\nw2 = np.array([float(v) for v in input().split()])\nb2 = float(input())\nxs = np.linspace(-5, 5, 401)\nH = np.maximum(0, np.outer(xs, w1) + b1)\ny = H @ w2 + b2\npieces = 1 + int((np.abs(np.diff(np.diff(y))) > 1e-9).sum())\nprint(\"pieces\", pieces)\nprint(\"neurons\", n)\nprint(\"most\", n + 1)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nw1 = np.array([float(v) for v in input().split()])\nb1 = np.array([float(v) for v in input().split()])\nw2 = np.array([float(v) for v in input().split()])\nb2 = float(input())\nxs = np.linspace(-5, 5, 401)\n# the network's curve on xs, then count its straight pieces\nprint(\"pieces\", n + 1)\nprint(\"neurons\", n)\nprint(\"most\", n + 1)\n"
+   },
+   "mistake": {
+    "text": "Counting pieces with a grid that misses the bends, so one bend counts twice.",
+    "why": "Use exactly np.linspace(-5, 5, 401) as asked; its points hit every bend."
+   }
+  },
+  {
+   "id": "dl-3-4-q6",
+   "display": "3.4.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Where are the weights?",
+   "prompt": "One line gives the layer sizes of a network, like 64 32 10.\nFor each layer j (from 1) print layer <j> count <c> share <s> percent, where c = in x out + out and s = 100 x c / total with exactly 2 decimals. Last print total <t>.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "64 32 10\n",
+     "out": "layer 1 count 2080 share 86.31 percent\nlayer 2 count 330 share 13.69 percent\ntotal 2410"
+    },
+    {
+     "in": "64 128 10\n",
+     "out": "layer 1 count 8320 share 86.58 percent\nlayer 2 count 1290 share 13.42 percent\ntotal 9610"
+    },
+    {
+     "in": "2 3 1\n",
+     "out": "layer 1 count 9 share 69.23 percent\nlayer 2 count 4 share 30.77 percent\ntotal 13"
+    },
+    {
+     "in": "64 32 32 32 10\n",
+     "out": "layer 1 count 2080 share 46.00 percent\nlayer 2 count 1056 share 23.35 percent\nlayer 3 count 1056 share 23.35 percent\nlayer 4 count 330 share 7.30 percent\ntotal 4522"
+    },
+    {
+     "in": "10 100 1\n",
+     "out": "layer 1 count 1100 share 91.59 percent\nlayer 2 count 101 share 8.41 percent\ntotal 1201"
+    },
+    {
+     "in": "8 16 4 2\n",
+     "out": "layer 1 count 144 share 64.86 percent\nlayer 2 count 68 share 30.63 percent\nlayer 3 count 10 share 4.50 percent\ntotal 222"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each layer's in x out + out and its share of the total: layer 1 count 2080 share 86.31 percent; layer 2 count 330 share 13.69 percent; total 2410."
+    },
+    {
+     "test": 1,
+     "why": "Each layer's in x out + out and its share of the total: layer 1 count 8320 share 86.58 percent; layer 2 count 1290 share 13.42 percent; total 9610."
+    },
+    {
+     "test": 2,
+     "why": "Each layer's in x out + out and its share of the total: layer 1 count 9 share 69.23 percent; layer 2 count 4 share 30.77 percent; total 13."
+    }
+   ],
+   "hints": {
+    "idea": "Most weights usually sit in the first layer, which reads the many inputs.",
+    "approach": "Make a list of counts first, then the total, then the shares.",
+    "outline": "counts = [a * c + c for pairs]; total = sum(counts); for each: 100 * c / total."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sizes.",
+     "counts for each neighbouring pair.",
+     "total = sum(counts).",
+     "Print each layer's count and share, then the total."
+    ],
+    "why": "Seeing where the weights are tells you which layer to shrink when a model is too big for a phone. Time O(layers)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\ncounts = [a * c + c for a, c in zip(sizes[:-1], sizes[1:])]\ntotal = sum(counts)\nfor j, c in enumerate(counts, start=1):\n    print(f\"layer {j} count {c} share {100 * c / total:.2f} percent\")\nprint(\"total\", total)\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nsizes = [int(v) for v in input().split()]\n# each layer's count and its share of the total in percent\nfor j in range(1, len(sizes)):\n    print(f\"layer {j} count 0 share {0:.2f} percent\")\nprint(\"total\", 0)\n"
+   },
+   "mistake": {
+    "text": "Writing the share with a percent sign glued to the number.",
+    "why": "Print the word percent after a space, as asked."
+   }
+  },
+  {
+   "id": "dl-3-4-q7",
+   "display": "3.4.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Same budget: deep or wide",
+   "prompt": "The input is one line: n_in n_out budget.\nFind the biggest width w for a network n_in, w, n_out (one hidden layer) whose count (sum of in x out + out) is at most the budget. Then the biggest width d for n_in, d, d, d, n_out (three hidden layers of the same width). Print wide width <w> weights <count> and deep width <d> weights <count>.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "64 10 5000\n",
+     "out": "wide width 66 weights 4960\ndeep width 34 weights 4940"
+    },
+    {
+     "in": "64 10 20000\n",
+     "out": "wide width 266 weights 19960\ndeep width 82 weights 19772"
+    },
+    {
+     "in": "8 1 300\n",
+     "out": "wide width 29 weights 291\ndeep width 9 weights 271"
+    },
+    {
+     "in": "100 2 3000\n",
+     "out": "wide width 29 weights 2989\ndeep width 20 weights 2902"
+    },
+    {
+     "in": "2 1 50\n",
+     "out": "wide width 12 weights 49\ndeep width 3 weights 37"
+    },
+    {
+     "in": "64 10 10000\n",
+     "out": "wide width 133 weights 9985\ndeep width 54 weights 10000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Grow the width while the count stays within the budget 5000: wide width 66 weights 4960; deep width 34 weights 4940."
+    },
+    {
+     "test": 1,
+     "why": "Grow the width while the count stays within the budget 20000: wide width 266 weights 19960; deep width 82 weights 19772."
+    },
+    {
+     "test": 2,
+     "why": "Grow the width while the count stays within the budget 300: wide width 29 weights 291; deep width 9 weights 271."
+    }
+   ],
+   "hints": {
+    "idea": "The budget is the number of weights you can afford; grow the width until the next one would not fit.",
+    "approach": "A while loop that checks count(sizes with w + 1) <= budget.",
+    "outline": "count(); w = 0; while count([n_in, w + 1, n_out]) <= budget: w += 1; the same for three layers; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Write count(sizes).",
+     "Grow w from 0 while the next width still fits.",
+     "Do the same for the three-layer network.",
+     "Print both widths and their counts."
+    ],
+    "why": "For the same budget you can have one wide layer or several narrower ones; the lesson shows why the deep one can do more with it. Time O(width) per network."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn_in, n_out, budget = map(int, input().split())\ndef count(sizes):\n    return sum(a * c + c for a, c in zip(sizes[:-1], sizes[1:]))\n\nw = 0\nwhile count([n_in, w + 1, n_out]) <= budget:\n    w += 1\nd = 0\nwhile count([n_in, d + 1, d + 1, d + 1, n_out]) <= budget:\n    d += 1\nprint(f\"wide width {w} weights {count([n_in, w, n_out])}\")\nprint(f\"deep width {d} weights {count([n_in, d, d, d, n_out])}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn_in, n_out, budget = map(int, input().split())\n# the biggest width that fits the budget, for one hidden layer and for three equal hidden layers\nprint(f\"wide width 0 weights 0\")\nprint(f\"deep width 0 weights 0\")\n"
+   },
+   "mistake": {
+    "text": "Stopping when the count passes the budget and printing that width.",
+    "why": "Print the last width that fits: check w + 1 before growing."
+   }
+  },
+  {
+   "id": "dl-3-4-q8",
+   "display": "3.4.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Deep tent or one wide layer",
+   "prompt": "The input is k. The deep network stacks k tent layers on one input: sizes 1, 2, 2, ..., 2, 1 (k hidden layers of 2 neurons) and makes 2 to the power k pieces. One wide layer needs 2 to the power k - 1 neurons for as many pieces: sizes 1, n, 1.\nPrint pieces <2^k>, then deep neurons <2k> weights <count> and wide neurons <n> weights <count>, with count the sum of in x out + out.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "3\n",
+     "out": "pieces 8\ndeep neurons 6 weights 19\nwide neurons 7 weights 22"
+    },
+    {
+     "in": "1\n",
+     "out": "pieces 2\ndeep neurons 2 weights 7\nwide neurons 1 weights 4"
+    },
+    {
+     "in": "6\n",
+     "out": "pieces 64\ndeep neurons 12 weights 37\nwide neurons 63 weights 190"
+    },
+    {
+     "in": "2\n",
+     "out": "pieces 4\ndeep neurons 4 weights 13\nwide neurons 3 weights 10"
+    },
+    {
+     "in": "8\n",
+     "out": "pieces 256\ndeep neurons 16 weights 49\nwide neurons 255 weights 766"
+    },
+    {
+     "in": "10\n",
+     "out": "pieces 1024\ndeep neurons 20 weights 61\nwide neurons 1023 weights 3070"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "k = 3: pieces 8; deep neurons 6 weights 19; wide neurons 7 weights 22."
+    },
+    {
+     "test": 1,
+     "why": "k = 1: pieces 2; deep neurons 2 weights 7; wide neurons 1 weights 4."
+    },
+    {
+     "test": 2,
+     "why": "k = 6: pieces 64; deep neurons 12 weights 37; wide neurons 63 weights 190."
+    }
+   ],
+   "hints": {
+    "idea": "Depth doubles the pieces; width only adds one piece per neuron.",
+    "approach": "Build the sizes lists: [1] + [2] * k + [1] and [1, n, 1]; reuse a count function.",
+    "outline": "n = 2 ** k - 1; print 2 ** k; count both lists; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k.",
+     "n = 2 ** k - 1.",
+     "Count [1] + [2] * k + [1] and [1, n, 1].",
+     "Print the three lines."
+    ],
+    "why": "The deep network grows by 6 weights per layer; the wide one doubles. At k = 10 that is 61 against 3,070 weights for 1,024 pieces. Time O(k)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nk = int(input())\ndef count(sizes):\n    return sum(a * c + c for a, c in zip(sizes[:-1], sizes[1:]))\n\nn = 2 ** k - 1\nprint(\"pieces\", 2 ** k)\nprint(f\"deep neurons {2 * k} weights {count([1] + [2] * k + [1])}\")\nprint(f\"wide neurons {n} weights {count([1, n, 1])}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk = int(input())\n# deep: k tent layers of 2 neurons (sizes 1, 2, ..., 2, 1); wide: one layer with 2 ** k - 1 neurons\nprint(\"pieces\", 2 * k)\nprint(f\"deep neurons {2 * k} weights 0\")\nprint(f\"wide neurons 0 weights 0\")\n"
+   },
+   "mistake": {
+    "text": "Using 2 * k for the number of pieces.",
+    "why": "Each tent layer doubles the pieces: 2 ** k."
+   }
+  },
+  {
+   "id": "dl-3-4-q9",
+   "display": "3.4.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "A day of demand with ReLU pieces",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday, one row per hour. Use x = 0, 1, 2, ... (the row number) and y = demand_mw. The input is one line of knot hours (sorted, the first is 0 and the last is the last row).\nBuild a one-hidden-layer ReLU network that joins the demand at the knots with straight lines: with slopes s[j] = (y[k[j + 1]] - y[k[j]]) / (k[j + 1] - k[j]), f(x) = y[k[0]] + s[0] relu(x - k[0]) + sum over j >= 1 of (s[j] - s[j - 1]) relu(x - k[j]). Print neurons <n> (one per piece), weights <3n + 1> and mean absolute error <e> of f against y over all rows (2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 06:00,44.5,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,59.7,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,61.0,32.0,0\n2025-05-10 12:00,60.5,33.0,0\n2025-05-10 13:00,62.2,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,64.9,36.0,0\n2025-05-10 16:00,63.9,35.1,0\n2025-05-10 17:00,63.7,35.0,0\n2025-05-10 18:00,68.0,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,69.5,30.9,0\n2025-05-10 21:00,63.8,28.7,0\n2025-05-10 22:00,53.8,27.1,0\n2025-05-10 23:00,51.9,26.6,0\n2025-05-11 00:00,37.3,24.2,1\n2025-05-11 01:00,39.5,24.1,1\n2025-05-11 02:00,34.8,23.1,1\n2025-05-11 03:00,26.6,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n"
+   },
+   "tests": [
+    {
+     "in": "0 6 12 18 23\n",
+     "out": "neurons 4\nweights 13\nmean absolute error 3.71",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 06:00,44.5,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,59.7,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,61.0,32.0,0\n2025-05-10 12:00,60.5,33.0,0\n2025-05-10 13:00,62.2,34.4,0\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,64.9,36.0,0\n2025-05-10 16:00,63.9,35.1,0\n2025-05-10 17:00,63.7,35.0,0\n2025-05-10 18:00,68.0,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,69.5,30.9,0\n2025-05-10 21:00,63.8,28.7,0\n2025-05-10 22:00,53.8,27.1,0\n2025-05-10 23:00,51.9,26.6,0\n2025-05-11 00:00,37.3,24.2,1\n2025-05-11 01:00,39.5,24.1,1\n2025-05-11 02:00,34.8,23.1,1\n2025-05-11 03:00,26.6,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n"
+     }
+    },
+    {
+     "in": "0 12 23\n",
+     "out": "neurons 2\nweights 7\nmean absolute error 6.41",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,34.8,23.3,0\n2025-05-10 05:00,33.0,23.5,0\n2025-05-10 06:00,43.3,25.3,0\n2025-05-10 07:00,51.3,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,63.3,30.2,0\n2025-05-10 10:00,56.2,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.2,34.4,0\n2025-05-10 14:00,57.1,34.5,0\n2025-05-10 15:00,61.9,36.0,0\n2025-05-10 16:00,60.3,35.1,0\n2025-05-10 17:00,62.5,35.0,0\n2025-05-10 18:00,67.4,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,65.6,28.7,0\n2025-05-10 22:00,57.4,27.1,0\n2025-05-10 23:00,50.7,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,36.6,23.1,1\n"
+     }
+    },
+    {
+     "in": "0 4 8 12 16 20 23\n",
+     "out": "neurons 6\nweights 19\nmean absolute error 1.69",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,36.6,23.3,0\n2025-05-10 05:00,33.0,23.5,0\n2025-05-10 06:00,45.7,25.3,0\n2025-05-10 07:00,51.3,25.6,0\n2025-05-10 08:00,56.6,28.0,0\n2025-05-10 09:00,59.7,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.2,32.0,0\n2025-05-10 12:00,58.1,33.0,0\n2025-05-10 13:00,57.4,34.4,0\n2025-05-10 14:00,56.5,34.5,0\n2025-05-10 15:00,63.7,36.0,0\n2025-05-10 16:00,63.9,35.1,0\n2025-05-10 17:00,65.5,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.6,31.9,0\n2025-05-10 20:00,72.5,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,50.7,26.6,0\n"
+     }
+    },
+    {
+     "in": "0 3 6 9 12 15 18 21 23\n",
+     "out": "neurons 8\nweights 25\nmean absolute error 1.89",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 14:00,57.7,34.5,0\n2025-05-10 15:00,61.9,36.0,0\n2025-05-10 16:00,62.1,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,65.6,34.0,0\n2025-05-10 19:00,71.4,31.9,0\n2025-05-10 20:00,70.7,30.9,0\n2025-05-10 21:00,63.2,28.7,0\n2025-05-10 22:00,58.6,27.1,0\n2025-05-10 23:00,54.3,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,40.1,24.1,1\n2025-05-11 02:00,37.8,23.1,1\n2025-05-11 03:00,28.4,23.0,1\n2025-05-11 04:00,28.9,23.7,1\n2025-05-11 05:00,29.0,23.6,1\n2025-05-11 06:00,34.8,22.8,1\n2025-05-11 07:00,42.9,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,60.8,29.8,1\n2025-05-11 10:00,54.5,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,57.2,33.9,1\n2025-05-11 13:00,52.8,33.5,1\n"
+     }
+    },
+    {
+     "in": "0 7 9 17 19 23\n",
+     "out": "neurons 5\nweights 16\nmean absolute error 3.25",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-11 00:00,40.3,24.2,1\n2025-05-11 01:00,37.7,24.1,1\n2025-05-11 02:00,37.8,23.1,1\n2025-05-11 03:00,31.4,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,57.2,29.8,1\n2025-05-11 10:00,55.1,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,58.2,34.7,1\n2025-05-11 15:00,60.5,35.5,1\n2025-05-11 16:00,56.5,34.3,1\n2025-05-11 17:00,60.8,34.0,1\n2025-05-11 18:00,63.8,33.2,1\n2025-05-11 19:00,67.9,31.8,1\n2025-05-11 20:00,62.9,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.3,27.5,1\n2025-05-11 23:00,46.9,26.1,1\n"
+     }
+    },
+    {
+     "in": "0 2 5 9 13 17 20 23\n",
+     "out": "neurons 7\nweights 22\nmean absolute error 2.23",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 03:00,37.1,22.5,0\n2025-05-10 04:00,34.8,23.3,0\n2025-05-10 05:00,36.6,23.5,0\n2025-05-10 06:00,42.7,25.3,0\n2025-05-10 07:00,48.3,25.6,0\n2025-05-10 08:00,57.2,28.0,0\n2025-05-10 09:00,64.5,30.2,0\n2025-05-10 10:00,59.2,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,56.9,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,58.9,34.5,0\n2025-05-10 15:00,63.1,36.0,0\n2025-05-10 16:00,60.3,35.1,0\n2025-05-10 17:00,67.3,35.0,0\n2025-05-10 18:00,64.4,34.0,0\n2025-05-10 19:00,68.4,31.9,0\n2025-05-10 20:00,72.5,30.9,0\n2025-05-10 21:00,63.8,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,55.5,26.6,0\n2025-05-11 00:00,37.3,24.2,1\n2025-05-11 01:00,37.7,24.1,1\n2025-05-11 02:00,34.8,23.1,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "One ReLU neuron per straight piece between the knot hours: neurons 4; weights 13; mean absolute error 3.71."
+    },
+    {
+     "test": 1,
+     "why": "One ReLU neuron per straight piece between the knot hours: neurons 2; weights 7; mean absolute error 6.41."
+    },
+    {
+     "test": 2,
+     "why": "One ReLU neuron per straight piece between the knot hours: neurons 6; weights 19; mean absolute error 1.69."
+    }
+   ],
+   "hints": {
+    "idea": "Each ReLU neuron adds a bend at its knot; the size of the bend is the change in slope.",
+    "approach": "y[k] picks the demand at the knots; np.diff gives the slopes; add one relu term per knot after the first.",
+    "outline": "x; k; s = np.diff(y[k]) / np.diff(k); pred = y[k0] + s[0] relu(x - k0); loop adding (s[j] - s[j-1]) relu(x - k[j]); error."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the knots and power.csv; x = np.arange(len(y)).",
+     "s = np.diff(y[k]) / np.diff(k).",
+     "Start pred with y[k[0]] + s[0] * relu(x - k[0]).",
+     "Add (s[j] - s[j - 1]) * relu(x - k[j]) for each later knot.",
+     "Print n, 3n + 1 and the mean absolute error."
+    ],
+    "why": "A wide layer can fit any curve if it has enough neurons, one per bend. This is the wide way; 1 input, n neurons and 1 output have 3n + 1 weights. Time O(rows x knots)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nknots = [int(v) for v in input().split()]\npower = pd.read_csv(\"power.csv\")\ny = power[\"demand_mw\"].to_numpy()\nx = np.arange(len(y))\nk = np.array(knots)\ns = np.diff(y[k]) / np.diff(k)\npred = y[k[0]] + s[0] * np.maximum(0, x - k[0])\nfor j in range(1, len(s)):\n    pred = pred + (s[j] - s[j - 1]) * np.maximum(0, x - k[j])\nn = len(s)\nprint(\"neurons\", n)\nprint(\"weights\", 3 * n + 1)\nprint(f\"mean absolute error {np.abs(pred - y).mean():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nknots = [int(v) for v in input().split()]\npower = pd.read_csv(\"power.csv\")\ny = power[\"demand_mw\"].to_numpy()\nx = np.arange(len(y))\n# one ReLU neuron per piece between knots; predict every hour and compare\nprint(\"neurons\", len(knots))\nprint(\"weights\", 0)\nprint(f\"mean absolute error {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Making one neuron per knot, including the last knot.",
+    "why": "Pieces lie between knots: n knots give n - 1 pieces and n - 1 neurons."
+   }
+  },
+  {
+   "id": "dl-3-4-q10",
+   "display": "3.4.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Features on features in digits",
+   "prompt": "digits.csv has the columns p0 to p63 (row by row: p0 to p7 are the top row) and digit. The input gives a second layer: 8 lines of W2 (c numbers each) and one line b2.\nLayer 1 is fixed: X = pixels / 16 and ink = relu(X @ W1), where W1 (64 x 8) has a 1 in column r for the 8 pixels of row r, so ink[r] is the ink in row r. Layer 2: F = relu(ink @ W2 + b2). Print, for each digit in the file in increasing order, digit <d>: and the mean of its F rows (c numbers with exactly 2 decimals).",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,12,11,0,0,0,0,0,11,14,10,0,0,0,3,16,0,12,13,0,0,0,0,0,0,12,12,0,2,0,0,0,0,16,10,0,0,0,0,0,0,9,13,0,1,0,0,0,3,11,10,4,0,3,0,11,16,11,16,16,14,0,1\n0,0,12,16,11,13,1,0,0,11,10,0,0,14,11,0,0,0,0,0,0,11,13,0,0,0,0,12,16,14,0,0,0,0,0,0,0,13,10,0,0,0,0,0,0,14,13,0,0,12,9,0,0,14,15,0,0,2,11,10,15,10,0,0,3\n0,0,12,16,12,13,0,0,0,14,10,0,0,11,13,0,0,0,0,0,0,12,13,0,0,0,0,14,15,16,0,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,13,0,0,10,11,0,0,16,14,0,0,5,13,8,13,12,0,0,3\n0,2,16,16,13,16,0,0,0,15,13,0,0,12,14,0,0,12,16,0,0,16,16,0,0,0,13,16,15,16,0,0,0,15,12,0,0,10,12,0,0,11,16,0,0,13,12,0,0,9,12,0,0,8,16,0,0,0,10,14,16,15,0,0,8\n0,0,12,15,12,16,0,0,5,14,10,0,0,0,0,0,0,12,13,5,0,0,0,0,0,13,10,14,15,9,0,0,0,12,15,0,0,10,11,0,0,13,14,0,0,16,16,4,0,12,13,0,2,10,10,0,0,0,15,16,14,11,0,0,6\n0,0,0,9,16,3,0,0,0,4,11,15,12,0,5,0,0,14,0,16,16,0,0,0,0,0,0,16,16,0,0,1,0,0,0,14,12,2,0,0,0,0,0,14,14,0,0,0,0,0,0,12,9,0,0,0,0,16,8,14,10,8,15,0,1\n0,0,14,11,13,16,0,0,0,13,13,0,0,12,13,0,0,0,0,0,0,12,11,0,0,4,0,10,15,12,0,0,0,0,0,0,0,10,16,0,0,0,0,0,0,13,15,0,0,8,16,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,15,15,16,11,0,0,0,14,9,0,0,13,12,0,0,11,13,0,0,12,15,0,0,0,15,16,12,14,10,0,0,0,0,0,0,11,14,5,5,0,4,0,0,12,12,0,0,0,0,0,14,14,0,4,0,0,16,13,12,0,0,0,9\n0,0,12,9,13,15,0,0,0,16,12,0,0,0,0,0,0,16,13,0,0,0,0,0,1,14,11,14,16,12,0,0,0,10,15,0,0,10,11,0,0,16,12,0,0,15,16,2,0,13,12,0,0,11,16,0,0,0,14,16,11,16,0,0,6\n2,4,16,16,13,15,0,0,0,13,14,0,0,11,16,0,0,13,15,0,0,16,16,0,0,0,15,16,14,16,0,0,1,16,12,0,0,10,12,0,0,11,16,0,0,13,13,0,0,8,11,0,0,9,16,0,0,0,14,16,16,15,0,0,8\n"
+   },
+   "tests": [
+    {
+     "in": "1 -1\n1 -1\n0 0\n0 0\n0 0\n0 0\n-1 1\n-1 1\n0 0\n",
+     "out": "digit 1: 0.00 2.31\ndigit 3: 0.02 0.29\ndigit 6: 0.00 1.59\ndigit 8: 1.00 0.00\ndigit 9: 2.00 0.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,12,11,0,0,0,0,0,11,14,10,0,0,0,3,16,0,12,13,0,0,0,0,0,0,12,12,0,2,0,0,0,0,16,10,0,0,0,0,0,0,9,13,0,1,0,0,0,3,11,10,4,0,3,0,11,16,11,16,16,14,0,1\n0,0,12,16,11,13,1,0,0,11,10,0,0,14,11,0,0,0,0,0,0,11,13,0,0,0,0,12,16,14,0,0,0,0,0,0,0,13,10,0,0,0,0,0,0,14,13,0,0,12,9,0,0,14,15,0,0,2,11,10,15,10,0,0,3\n0,0,12,16,12,13,0,0,0,14,10,0,0,11,13,0,0,0,0,0,0,12,13,0,0,0,0,14,15,16,0,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,13,0,0,10,11,0,0,16,14,0,0,5,13,8,13,12,0,0,3\n0,2,16,16,13,16,0,0,0,15,13,0,0,12,14,0,0,12,16,0,0,16,16,0,0,0,13,16,15,16,0,0,0,15,12,0,0,10,12,0,0,11,16,0,0,13,12,0,0,9,12,0,0,8,16,0,0,0,10,14,16,15,0,0,8\n0,0,12,15,12,16,0,0,5,14,10,0,0,0,0,0,0,12,13,5,0,0,0,0,0,13,10,14,15,9,0,0,0,12,15,0,0,10,11,0,0,13,14,0,0,16,16,4,0,12,13,0,2,10,10,0,0,0,15,16,14,11,0,0,6\n0,0,0,9,16,3,0,0,0,4,11,15,12,0,5,0,0,14,0,16,16,0,0,0,0,0,0,16,16,0,0,1,0,0,0,14,12,2,0,0,0,0,0,14,14,0,0,0,0,0,0,12,9,0,0,0,0,16,8,14,10,8,15,0,1\n0,0,14,11,13,16,0,0,0,13,13,0,0,12,13,0,0,0,0,0,0,12,11,0,0,4,0,10,15,12,0,0,0,0,0,0,0,10,16,0,0,0,0,0,0,13,15,0,0,8,16,0,3,14,11,1,0,0,16,16,15,16,0,2,3\n0,0,15,15,16,11,0,0,0,14,9,0,0,13,12,0,0,11,13,0,0,12,15,0,0,0,15,16,12,14,10,0,0,0,0,0,0,11,14,5,5,0,4,0,0,12,12,0,0,0,0,0,14,14,0,4,0,0,16,13,12,0,0,0,9\n0,0,12,9,13,15,0,0,0,16,12,0,0,0,0,0,0,16,13,0,0,0,0,0,1,14,11,14,16,12,0,0,0,10,15,0,0,10,11,0,0,16,12,0,0,15,16,2,0,13,12,0,0,11,16,0,0,0,14,16,11,16,0,0,6\n2,4,16,16,13,15,0,0,0,13,14,0,0,11,16,0,0,13,15,0,0,16,16,0,0,0,15,16,14,16,0,0,1,16,12,0,0,10,12,0,0,11,16,0,0,13,13,0,0,8,11,0,0,9,16,0,0,0,14,16,16,15,0,0,8\n"
+     }
+    },
+    {
+     "in": "0 1\n0 0\n0 0\n1 -1\n1 -1\n0 0\n0 0\n0 1\n0 1\n",
+     "out": "digit 2: 3.29 6.48\ndigit 3: 4.38 4.00\ndigit 4: 7.71 0.00\ndigit 5: 5.75 3.25",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,13,13,16,1,0,0,15,13,0,0,10,14,0,0,0,0,0,0,10,10,0,0,4,0,12,16,13,0,0,0,0,0,0,0,9,16,0,0,0,0,0,0,11,16,0,0,10,14,0,1,14,10,1,0,0,16,16,13,14,0,2,3\n0,3,8,16,15,15,0,0,0,16,13,0,0,16,11,0,0,0,0,0,0,11,15,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,1,0,0,16,11,0,0,0,0,7,14,11,0,0,0,0,0,0,10,16,12,14,13,15,0,2\n0,0,0,0,16,15,0,0,0,4,0,11,14,10,0,0,0,0,12,0,15,15,0,0,0,8,4,0,15,16,0,0,0,14,14,11,8,9,14,0,0,2,0,0,11,11,0,0,0,0,0,0,13,10,0,0,0,0,0,0,15,12,0,0,4\n0,0,0,0,11,9,0,0,0,0,0,12,11,16,0,0,0,0,15,0,15,14,0,0,0,15,0,0,13,12,0,0,0,13,14,13,16,16,15,0,0,0,0,0,13,14,0,0,0,0,0,0,12,10,0,0,0,0,0,4,13,16,4,0,4\n0,0,8,16,15,16,0,0,4,13,13,0,0,11,16,0,0,0,0,0,0,10,11,0,0,0,0,0,15,16,0,0,0,0,0,16,10,0,2,0,0,0,16,11,0,0,4,0,0,16,13,0,0,0,0,0,0,13,15,16,15,15,13,0,2\n0,0,0,0,11,11,0,0,0,0,0,11,13,14,0,0,0,0,13,0,15,14,0,0,0,15,0,0,12,14,0,0,0,16,14,14,16,16,13,0,0,0,0,0,11,15,0,0,0,0,0,0,11,10,0,0,0,0,3,2,10,16,4,0,4\n0,5,12,14,16,16,0,0,0,16,15,0,0,16,11,0,0,0,0,0,0,9,12,0,0,0,0,0,11,9,0,0,0,0,0,11,16,0,0,1,0,0,16,10,0,0,0,0,6,15,12,0,0,0,0,0,0,11,16,10,14,15,13,0,2\n0,11,9,15,13,12,16,0,0,12,13,1,0,0,0,0,0,14,14,0,0,0,1,0,0,12,16,10,10,10,0,0,4,0,0,0,0,14,16,0,0,0,0,0,0,15,11,0,0,12,14,0,0,12,10,0,0,0,9,12,15,16,0,0,5\n"
+     }
+    },
+    {
+     "in": "0 -1\n-1 0\n0 0\n1 0\n0 0\n0 0\n0 1\n0 0\n1 0.5\n",
+     "out": "digit 1: 0.00 0.81\ndigit 7: 0.72 0.00\ndigit 9: 1.81 0.00",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,0,12,15,0,0,0,0,1,13,16,12,0,0,0,5,15,0,10,16,0,0,0,0,1,0,10,10,0,0,0,0,0,0,15,10,0,0,0,0,0,0,12,12,0,0,0,0,0,3,11,11,3,0,4,0,12,14,10,16,15,12,0,1\n0,16,9,15,12,8,13,0,3,0,0,0,2,14,15,0,0,3,0,1,14,10,0,0,0,0,0,0,11,14,0,0,0,0,0,12,10,0,0,3,0,0,0,15,13,0,0,0,0,0,16,16,0,0,0,0,0,0,13,13,0,0,0,0,7\n0,0,13,13,16,15,0,0,0,13,10,0,3,13,12,0,0,11,11,0,0,13,14,1,0,0,16,16,12,10,12,0,0,0,0,0,0,10,13,5,7,0,3,0,0,10,12,0,0,0,0,0,16,12,0,6,0,0,16,13,13,0,0,0,9\n0,0,14,13,14,13,0,0,0,16,11,0,3,13,10,0,0,13,13,0,0,12,14,0,0,0,16,13,12,13,10,0,0,0,0,0,0,10,15,4,3,0,2,0,0,9,12,0,0,0,0,0,16,14,0,6,0,0,14,11,13,0,0,0,9\n0,14,14,12,8,12,16,0,0,1,1,0,0,9,13,0,0,0,0,0,11,16,0,0,0,0,0,0,12,12,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,5,0,0,0,12,9,0,0,0,1,0,0,12,16,0,0,0,0,7\n"
+     }
+    },
+    {
+     "in": "1 -1\n-1 0\n-1 1\n0 1\n0 1\n0 0\n1 0\n0 0\n0.5 0\n",
+     "out": "digit 2: 0.88 1.47\ndigit 6: 3.31 5.73\ndigit 8: 0.38 6.73\ndigit 9: 0.00 5.90",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,12,11,14,14,0,0,0,16,12,0,0,0,0,0,0,16,13,0,0,0,0,0,0,16,11,12,15,13,0,0,0,9,16,0,0,11,15,0,0,15,12,0,0,16,16,3,0,16,12,0,0,11,15,0,0,0,12,16,12,16,0,0,6\n0,0,15,15,14,15,0,0,0,13,11,0,1,13,13,0,0,13,13,0,0,13,12,0,0,0,15,13,14,13,11,0,0,0,0,0,0,10,15,4,5,0,4,0,0,11,13,0,0,0,0,0,14,16,0,3,0,0,16,10,12,0,0,0,9\n0,0,12,11,16,13,0,0,0,15,13,0,0,13,14,0,0,13,15,0,0,12,12,0,0,0,16,15,13,13,12,0,0,0,0,0,0,9,15,5,5,0,6,0,0,10,10,0,0,0,0,0,15,13,0,4,0,0,16,11,13,0,0,0,9\n0,2,14,16,13,16,0,0,0,16,16,0,0,12,16,0,0,12,16,0,0,14,16,0,0,0,13,16,16,16,0,0,0,16,13,0,0,9,11,0,0,13,16,0,0,12,14,0,0,10,12,0,0,10,16,0,0,0,13,16,15,16,0,0,8\n0,0,12,10,12,16,0,0,0,15,12,0,0,0,0,0,0,14,11,0,0,0,0,0,0,16,9,14,16,11,0,0,0,10,16,0,0,9,13,0,0,16,13,0,2,15,16,4,0,13,12,0,0,11,14,0,0,0,12,16,10,15,0,0,6\n0,4,16,15,13,16,0,0,0,13,15,0,0,10,14,0,0,13,14,0,0,16,14,0,0,0,13,15,14,16,0,0,0,16,12,0,0,11,12,0,0,11,16,0,0,11,13,0,1,10,12,0,0,12,16,0,0,0,13,16,16,15,0,0,8\n0,0,12,10,12,13,0,0,0,16,11,0,0,0,0,0,0,16,13,0,0,0,0,0,0,12,9,13,15,13,0,0,0,8,15,0,0,12,11,0,0,16,13,0,0,15,16,4,0,14,11,0,0,11,12,0,0,0,11,15,10,16,0,0,6\n0,0,10,14,15,14,0,0,2,13,13,0,0,12,15,0,0,0,0,0,0,14,11,0,0,0,0,0,15,15,0,0,0,0,0,14,13,0,3,0,0,0,16,11,0,0,2,2,0,16,13,0,0,0,1,0,0,11,16,16,14,16,15,0,2\n0,0,9,15,9,11,0,0,0,16,16,0,0,15,12,0,0,10,11,0,0,12,15,0,5,0,13,14,11,13,14,0,0,0,0,0,0,10,14,0,0,0,0,4,2,14,12,1,2,0,0,0,11,14,0,0,0,0,15,16,15,0,0,1,9\n0,0,13,11,14,11,0,0,3,14,14,0,2,11,14,3,0,11,12,0,0,11,11,0,0,0,14,11,15,16,0,0,0,15,16,0,0,16,15,0,0,8,16,0,0,14,11,0,0,12,16,0,0,13,12,0,0,0,12,15,16,16,0,0,8\n0,1,10,15,15,16,0,0,0,16,14,0,0,16,11,0,0,0,0,0,0,11,11,0,0,0,0,0,11,10,0,0,0,0,0,13,16,0,0,0,0,0,16,10,0,0,0,0,5,16,10,0,0,0,0,0,0,12,16,14,13,16,13,0,2\n"
+     }
+    },
+    {
+     "in": "0 -1 0\n0 0 0\n0 1 1\n1 -1 0\n-1 1 1\n0 0 0\n1 0 1\n-1 1 1\n0.5 0 1\n",
+     "out": "digit 0: 0.31 1.25 10.75\ndigit 5: 2.88 0.00 9.94\ndigit 6: 1.19 0.88 12.56\ndigit 8: 0.58 2.69 14.73\ndigit 9: 1.88 0.10 10.44",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,11,16,11,14,0,0,0,16,12,0,0,16,12,0,0,12,15,0,0,12,13,0,1,0,11,13,12,15,16,0,0,0,0,0,0,12,16,0,0,0,0,4,2,13,10,0,0,0,0,0,11,10,0,0,0,0,16,14,15,0,0,0,9\n0,0,14,13,15,13,0,0,0,13,12,0,0,15,12,0,0,13,12,0,0,12,15,0,0,0,16,15,12,14,12,0,0,0,0,0,0,9,14,7,5,0,4,0,0,9,14,0,0,0,0,0,14,12,0,5,0,0,16,13,13,0,0,0,9\n0,0,15,13,16,13,0,0,0,15,12,0,0,14,12,0,0,11,14,0,0,10,14,0,0,0,16,13,12,12,12,0,0,0,0,0,0,11,14,5,4,0,4,0,0,9,12,0,0,0,0,0,13,12,0,5,2,0,15,11,15,0,0,0,9\n0,4,16,15,13,15,0,0,0,16,15,0,0,12,16,0,0,14,14,0,0,16,15,0,0,0,15,16,16,16,0,0,0,16,15,0,0,9,12,0,0,12,15,0,0,15,15,0,0,9,12,0,0,11,15,0,0,0,12,16,16,15,0,0,8\n0,0,14,13,10,16,0,0,7,16,10,0,0,0,0,0,0,11,15,3,0,0,0,0,0,13,14,15,15,12,0,0,0,10,15,0,0,11,11,0,0,15,14,0,0,14,16,3,0,13,14,0,3,9,10,0,0,0,16,15,16,13,0,0,6\n0,9,16,12,14,14,12,0,0,12,14,5,0,0,0,0,0,10,12,0,0,0,0,0,0,13,12,16,10,14,0,0,0,0,0,0,0,9,15,0,0,4,0,1,0,11,15,0,0,12,10,0,3,14,8,0,0,0,13,11,12,11,0,3,5\n2,0,16,16,11,15,0,0,0,10,15,0,0,13,16,0,0,14,0,0,0,0,12,0,0,8,0,1,0,0,12,4,0,15,0,0,0,0,14,0,0,11,0,1,0,0,12,0,0,14,11,0,0,10,16,0,0,0,12,12,14,12,0,0,0\n0,5,16,16,13,16,0,0,0,15,13,0,0,12,16,0,0,15,16,0,0,16,16,0,0,0,13,16,16,16,0,0,0,16,14,0,0,9,13,0,0,14,16,0,0,13,12,0,0,12,14,0,0,12,16,0,0,0,11,16,16,15,0,0,8\n0,5,16,16,14,16,0,0,0,13,15,0,0,10,16,0,0,13,15,0,0,16,16,0,0,2,13,16,16,16,0,0,0,16,14,0,0,11,12,0,0,12,16,0,1,11,14,0,0,10,11,0,0,9,16,0,0,0,14,16,13,13,0,0,8\n"
+     }
+    },
+    {
+     "in": "1 0 1\n1 1 1\n0 -1 0\n0 0 1\n-1 1 0\n0 0 0\n0 1 0\n-1 1 1\n1 0 0.5\n",
+     "out": "digit 3: 2.38 9.96 13.10\ndigit 4: 0.00 9.03 9.47\ndigit 7: 4.22 4.69 9.56",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,2,0,9,11,0,0,0,0,0,12,12,15,0,0,0,0,13,0,16,15,0,0,0,15,0,0,16,13,0,0,0,14,12,14,16,16,15,0,0,0,0,0,12,16,0,0,0,0,0,0,11,10,0,0,0,0,2,4,13,15,3,0,4\n0,0,0,0,11,12,0,0,0,0,0,12,14,16,0,0,0,0,11,0,16,16,0,0,0,14,0,0,14,12,0,0,0,15,14,13,14,16,15,0,0,0,0,0,9,14,0,0,0,0,0,0,14,9,0,0,0,1,3,5,14,13,4,0,4\n0,0,13,16,13,14,2,0,0,13,10,0,0,13,11,1,0,0,0,0,0,13,15,0,0,0,0,12,16,16,0,0,0,0,0,0,0,16,10,0,0,0,0,0,0,14,14,0,0,12,11,0,0,16,15,0,0,4,9,11,14,11,0,0,3\n0,14,15,10,10,11,16,0,0,0,1,0,0,10,10,0,0,0,0,0,11,15,0,0,0,0,0,0,13,12,0,0,0,1,0,15,14,0,0,0,0,0,0,9,16,0,5,0,0,0,13,11,1,0,0,2,0,0,12,15,0,0,0,0,7\n0,0,11,11,13,16,0,0,0,14,13,0,0,12,12,0,0,0,0,0,0,12,10,0,0,3,0,12,15,13,0,0,0,0,0,0,0,12,14,0,0,0,0,0,0,11,14,2,0,11,15,0,1,16,11,2,0,0,16,16,15,16,0,2,3\n0,0,12,16,12,13,0,0,0,13,10,0,0,15,11,0,0,0,0,0,0,10,16,0,0,1,0,12,16,14,0,0,0,0,0,0,0,15,12,0,0,0,0,0,0,13,13,0,0,10,13,0,0,15,14,0,0,4,12,10,14,11,0,0,3\n0,14,11,16,10,11,10,0,5,0,1,0,0,10,15,0,0,2,0,1,13,12,0,1,0,0,0,0,9,11,0,0,0,0,0,11,8,0,0,3,0,0,0,16,11,0,0,0,0,0,14,15,0,0,0,0,0,0,9,9,0,0,0,0,7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Layer 1 adds up each pixel row (ink), layer 2 combines rows; the mean per digit: digit 1: 0.00 2.31; digit 3: 0.02 0.29; digit 6: 0.00 1.59; digit 8: 1.00 0.00; digit 9: 2.00 0.00."
+    },
+    {
+     "test": 1,
+     "why": "Layer 1 adds up each pixel row (ink), layer 2 combines rows; the mean per digit: digit 2: 3.29 6.48; digit 3: 4.38 4.00; digit 4: 7.71 0.00; digit 5: 5.75 3.25."
+    },
+    {
+     "test": 2,
+     "why": "Layer 1 adds up each pixel row (ink), layer 2 combines rows; the mean per digit: digit 1: 0.00 0.81; digit 7: 0.72 0.00; digit 9: 1.81 0.00."
+    }
+   ],
+   "hints": {
+    "idea": "Layer 1 makes simple features (ink per row); layer 2 builds new features from them, like top heavy or middle heavy.",
+    "approach": "Build W1 with a loop: W1[r * 8:(r + 1) * 8, r] = 1. pd.DataFrame(F).groupby(digits[\"digit\"]).mean() gives the means per digit.",
+    "outline": "X; W1; ink; F; means = DataFrame(F).groupby(digit).mean(); print each row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read W2 (8 lines) and b2; read the CSV; X = pixels / 16.",
+     "W1 = zeros (64, 8) with ones for each row's pixels.",
+     "ink = np.maximum(0, X @ W1).",
+     "F = np.maximum(0, ink @ W2 + b2).",
+     "Group F by digit, take the mean, print each digit."
+    ],
+    "why": "Real networks learn both layers; here layer 1 is built by hand so you can see what a feature on a feature is. A 7 is top heavy, a 0 has ink at the top and the bottom. Time O(rows x 64 x 8)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nW2 = np.array([[float(v) for v in input().split()] for _ in range(8)])\nb2 = np.array([float(v) for v in input().split()])\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\nW1 = np.zeros((64, 8))\nfor r in range(8):\n    W1[r * 8:(r + 1) * 8, r] = 1\nink = np.maximum(0, X @ W1)\nF = np.maximum(0, ink @ W2 + b2)\nmeans = pd.DataFrame(F).groupby(digits[\"digit\"]).mean()\nfor d, row in means.iterrows():\n    print(f\"digit {d}:\", \" \".join(f\"{v:.2f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nW2 = np.array([[float(v) for v in input().split()] for _ in range(8)])\nb2 = np.array([float(v) for v in input().split()])\ndigits = pd.read_csv(\"digits.csv\")\nX = digits.drop(columns=\"digit\").to_numpy() / 16\n# layer 1: row ink (W1 of shape 64 x 8); layer 2: ReLU(ink @ W2 + b2); mean per digit\nfor d in sorted(digits[\"digit\"].unique()):\n    print(f\"digit {d}:\", \" \".join(f\"{0:.2f}\" for _ in b2))\n"
+   },
+   "mistake": {
+    "text": "Putting a row's pixels in a row of W1 instead of a column.",
+    "why": "X @ W1 adds up column r of W1 against each picture: the 8 pixels of row r go in column r."
+   }
+  },
+  {
+   "id": "dl-3-4-q11",
+   "display": "Assignment 3.4",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "How many pieces does the demand need?",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday, one row per hour; x = 0, 1, 2, ... is the row number and y = demand_mw. The input's first line gives knot gaps, like 12 6 4; the second line is a target error.\nFor each gap g: the knots are 0, g, 2g, ... below the number of rows, plus the last row. Build the ReLU network of problem 9 through these knots and print every <g> hours: neurons <n> weights <3n + 1> error <e> (mean absolute error, 2 decimals). Last print smallest under <target>: every <g> hours, the gap whose network has the fewest neurons with error at most the target (the first one if two tie), or smallest under <target>: none.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 06:00,43.9,25.3,0\n2025-05-10 07:00,48.3,25.6,0\n2025-05-10 08:00,56.6,28.0,0\n2025-05-10 09:00,64.5,30.2,0\n2025-05-10 10:00,57.4,29.8,0\n2025-05-10 11:00,59.2,32.0,0\n2025-05-10 12:00,58.1,33.0,0\n2025-05-10 13:00,60.4,34.4,0\n2025-05-10 14:00,56.5,34.5,0\n2025-05-10 15:00,64.9,36.0,0\n2025-05-10 16:00,62.1,35.1,0\n2025-05-10 17:00,64.3,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,66.6,31.9,0\n2025-05-10 20:00,70.7,30.9,0\n2025-05-10 21:00,66.8,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.7,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,34.8,23.1,1\n2025-05-11 03:00,31.4,23.0,1\n2025-05-11 04:00,30.7,23.7,1\n2025-05-11 05:00,30.8,23.6,1\n"
+   },
+   "tests": [
+    {
+     "in": "12 6 4 3 2\n2\n",
+     "out": "every 12 hours: neurons 2 weights 7 error 4.52\nevery 6 hours: neurons 4 weights 13 error 4.02\nevery 4 hours: neurons 6 weights 19 error 2.65\nevery 3 hours: neurons 8 weights 25 error 1.44\nevery 2 hours: neurons 12 weights 37 error 1.42\nsmallest under 2: every 3 hours",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 06:00,43.9,25.3,0\n2025-05-10 07:00,48.3,25.6,0\n2025-05-10 08:00,56.6,28.0,0\n2025-05-10 09:00,64.5,30.2,0\n2025-05-10 10:00,57.4,29.8,0\n2025-05-10 11:00,59.2,32.0,0\n2025-05-10 12:00,58.1,33.0,0\n2025-05-10 13:00,60.4,34.4,0\n2025-05-10 14:00,56.5,34.5,0\n2025-05-10 15:00,64.9,36.0,0\n2025-05-10 16:00,62.1,35.1,0\n2025-05-10 17:00,64.3,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,66.6,31.9,0\n2025-05-10 20:00,70.7,30.9,0\n2025-05-10 21:00,66.8,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.7,26.6,0\n2025-05-11 00:00,39.7,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,34.8,23.1,1\n2025-05-11 03:00,31.4,23.0,1\n2025-05-11 04:00,30.7,23.7,1\n2025-05-11 05:00,30.8,23.6,1\n"
+     }
+    },
+    {
+     "in": "8 4 2 1\n1.5\n",
+     "out": "every 8 hours: neurons 3 weights 10 error 8.01\nevery 4 hours: neurons 6 weights 19 error 2.50\nevery 2 hours: neurons 12 weights 37 error 1.09\nevery 1 hours: neurons 23 weights 70 error 0.00\nsmallest under 1.5: every 2 hours",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 15:00,61.9,36.0,0\n2025-05-10 16:00,60.3,35.1,0\n2025-05-10 17:00,67.3,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,69.0,31.9,0\n2025-05-10 20:00,69.5,30.9,0\n2025-05-10 21:00,66.8,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,50.7,26.6,0\n2025-05-11 00:00,37.3,24.2,1\n2025-05-11 01:00,38.3,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,30.2,23.0,1\n2025-05-11 04:00,30.7,23.7,1\n2025-05-11 05:00,29.0,23.6,1\n2025-05-11 06:00,36.6,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,52.6,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,54.5,30.0,1\n2025-05-11 11:00,60.5,32.1,1\n2025-05-11 12:00,58.4,33.9,1\n2025-05-11 13:00,57.6,33.5,1\n2025-05-11 14:00,58.2,34.7,1\n"
+     }
+    },
+    {
+     "in": "6 3 2\n2.5\n",
+     "out": "every 6 hours: neurons 8 weights 25 error 4.77\nevery 3 hours: neurons 16 weights 49 error 1.71\nevery 2 hours: neurons 24 weights 73 error 1.13\nsmallest under 2.5: every 3 hours",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,49.4,24.6,0\n2025-05-10 01:00,40.9,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,34.7,22.5,0\n2025-05-10 04:00,36.6,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,42.7,25.3,0\n2025-05-10 07:00,48.9,25.6,0\n2025-05-10 08:00,57.2,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,58.0,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,58.7,33.0,0\n2025-05-10 13:00,59.2,34.4,0\n2025-05-10 14:00,56.5,34.5,0\n2025-05-10 15:00,63.1,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,63.7,35.0,0\n2025-05-10 18:00,68.0,34.0,0\n2025-05-10 19:00,69.6,31.9,0\n2025-05-10 20:00,69.5,30.9,0\n2025-05-10 21:00,65.0,28.7,0\n2025-05-10 22:00,58.6,27.1,0\n2025-05-10 23:00,51.9,26.6,0\n2025-05-11 00:00,37.3,24.2,1\n2025-05-11 01:00,38.3,24.1,1\n2025-05-11 02:00,35.4,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,29.5,23.7,1\n2025-05-11 05:00,29.6,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,44.7,25.7,1\n2025-05-11 08:00,53.2,27.6,1\n2025-05-11 09:00,58.4,29.8,1\n2025-05-11 10:00,52.7,30.0,1\n2025-05-11 11:00,58.1,32.1,1\n2025-05-11 12:00,56.6,33.9,1\n2025-05-11 13:00,55.2,33.5,1\n2025-05-11 14:00,57.6,34.7,1\n2025-05-11 15:00,59.3,35.5,1\n2025-05-11 16:00,55.3,34.3,1\n2025-05-11 17:00,60.2,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,65.5,31.8,1\n2025-05-11 20:00,61.7,30.8,1\n2025-05-11 21:00,59.0,28.6,1\n2025-05-11 22:00,56.9,27.5,1\n2025-05-11 23:00,50.5,26.1,1\n"
+     }
+    },
+    {
+     "in": "12 8 6 4\n1\n",
+     "out": "every 12 hours: neurons 4 weights 13 error 7.94\nevery 8 hours: neurons 6 weights 19 error 6.98\nevery 6 hours: neurons 8 weights 25 error 4.73\nevery 4 hours: neurons 12 weights 37 error 1.85\nsmallest under 1: none",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,47.0,24.6,0\n2025-05-10 01:00,39.7,23.6,0\n2025-05-10 02:00,37.0,21.7,0\n2025-05-10 03:00,37.1,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,35.4,23.5,0\n2025-05-10 06:00,43.9,25.3,0\n2025-05-10 07:00,50.1,25.6,0\n2025-05-10 08:00,56.6,28.0,0\n2025-05-10 09:00,60.9,30.2,0\n2025-05-10 10:00,58.6,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.9,33.0,0\n2025-05-10 13:00,61.0,34.4,0\n2025-05-10 14:00,57.1,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,62.7,35.1,0\n2025-05-10 17:00,63.7,35.0,0\n2025-05-10 18:00,67.4,34.0,0\n2025-05-10 19:00,69.6,31.9,0\n2025-05-10 20:00,72.5,30.9,0\n2025-05-10 21:00,63.2,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,51.9,26.6,0\n2025-05-11 00:00,40.9,24.2,1\n2025-05-11 01:00,39.5,24.1,1\n2025-05-11 02:00,34.2,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,32.5,23.7,1\n2025-05-11 05:00,28.4,23.6,1\n2025-05-11 06:00,33.6,22.8,1\n2025-05-11 07:00,45.3,25.7,1\n2025-05-11 08:00,50.8,27.6,1\n2025-05-11 09:00,57.8,29.8,1\n2025-05-11 10:00,57.5,30.0,1\n2025-05-11 11:00,58.7,32.1,1\n2025-05-11 12:00,56.0,33.9,1\n2025-05-11 13:00,56.4,33.5,1\n2025-05-11 14:00,55.8,34.7,1\n2025-05-11 15:00,59.3,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,57.8,34.0,1\n2025-05-11 18:00,63.2,33.2,1\n2025-05-11 19:00,66.1,31.8,1\n2025-05-11 20:00,65.3,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,57.5,27.5,1\n2025-05-11 23:00,49.9,26.1,1\n"
+     }
+    },
+    {
+     "in": "24 12 6 3\n3\n",
+     "out": "every 24 hours: neurons 2 weights 7 error 11.72\nevery 12 hours: neurons 4 weights 13 error 8.38\nevery 6 hours: neurons 8 weights 25 error 4.69\nevery 3 hours: neurons 16 weights 49 error 1.58\nsmallest under 3: every 3 hours",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 00:00,46.4,24.6,0\n2025-05-10 01:00,40.3,23.6,0\n2025-05-10 02:00,36.4,21.7,0\n2025-05-10 03:00,35.9,22.5,0\n2025-05-10 04:00,35.4,23.3,0\n2025-05-10 05:00,37.8,23.5,0\n2025-05-10 06:00,42.7,25.3,0\n2025-05-10 07:00,46.5,25.6,0\n2025-05-10 08:00,58.4,28.0,0\n2025-05-10 09:00,62.1,30.2,0\n2025-05-10 10:00,56.2,29.8,0\n2025-05-10 11:00,57.4,32.0,0\n2025-05-10 12:00,56.9,33.0,0\n2025-05-10 13:00,57.4,34.4,0\n2025-05-10 14:00,57.1,34.5,0\n2025-05-10 15:00,61.3,36.0,0\n2025-05-10 16:00,63.9,35.1,0\n2025-05-10 17:00,64.9,35.0,0\n2025-05-10 18:00,66.8,34.0,0\n2025-05-10 19:00,71.4,31.9,0\n2025-05-10 20:00,70.1,30.9,0\n2025-05-10 21:00,64.4,28.7,0\n2025-05-10 22:00,56.2,27.1,0\n2025-05-10 23:00,53.1,26.6,0\n2025-05-11 00:00,42.1,24.2,1\n2025-05-11 01:00,37.7,24.1,1\n2025-05-11 02:00,33.0,23.1,1\n2025-05-11 03:00,29.0,23.0,1\n2025-05-11 04:00,30.1,23.7,1\n2025-05-11 05:00,30.8,23.6,1\n2025-05-11 06:00,36.0,22.8,1\n2025-05-11 07:00,42.9,25.7,1\n2025-05-11 08:00,54.4,27.6,1\n2025-05-11 09:00,57.8,29.8,1\n2025-05-11 10:00,53.9,30.0,1\n2025-05-11 11:00,56.9,32.1,1\n2025-05-11 12:00,55.4,33.9,1\n2025-05-11 13:00,54.6,33.5,1\n2025-05-11 14:00,56.4,34.7,1\n2025-05-11 15:00,58.7,35.5,1\n2025-05-11 16:00,55.9,34.3,1\n2025-05-11 17:00,57.8,34.0,1\n2025-05-11 18:00,63.8,33.2,1\n2025-05-11 19:00,66.1,31.8,1\n2025-05-11 20:00,65.3,30.8,1\n2025-05-11 21:00,59.6,28.6,1\n2025-05-11 22:00,56.9,27.5,1\n2025-05-11 23:00,49.3,26.1,1\n"
+     }
+    },
+    {
+     "in": "4 3 2 1\n0.5\n",
+     "out": "every 4 hours: neurons 6 weights 19 error 2.61\nevery 3 hours: neurons 8 weights 25 error 1.48\nevery 2 hours: neurons 12 weights 37 error 0.98\nevery 1 hours: neurons 23 weights 70 error 0.00\nsmallest under 0.5: every 1 hours",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-10 06:00,44.5,25.3,0\n2025-05-10 07:00,48.3,25.6,0\n2025-05-10 08:00,56.0,28.0,0\n2025-05-10 09:00,63.3,30.2,0\n2025-05-10 10:00,56.2,29.8,0\n2025-05-10 11:00,59.8,32.0,0\n2025-05-10 12:00,59.3,33.0,0\n2025-05-10 13:00,59.8,34.4,0\n2025-05-10 14:00,58.9,34.5,0\n2025-05-10 15:00,62.5,36.0,0\n2025-05-10 16:00,60.3,35.1,0\n2025-05-10 17:00,64.3,35.0,0\n2025-05-10 18:00,68.0,34.0,0\n2025-05-10 19:00,69.6,31.9,0\n2025-05-10 20:00,72.5,30.9,0\n2025-05-10 21:00,65.6,28.7,0\n2025-05-10 22:00,55.6,27.1,0\n2025-05-10 23:00,50.7,26.6,0\n2025-05-11 00:00,40.9,24.2,1\n2025-05-11 01:00,38.9,24.1,1\n2025-05-11 02:00,34.8,23.1,1\n2025-05-11 03:00,28.4,23.0,1\n2025-05-11 04:00,27.7,23.7,1\n2025-05-11 05:00,27.2,23.6,1\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Closer knots mean more neurons and a smaller error: every 12 hours: neurons 2 weights 7 error 4.52; every 6 hours: neurons 4 weights 13 error 4.02; every 4 hours: neurons 6 weights 19 error 2.65; every 3 hours: neurons 8 weights 25 error 1.44; every 2 hours: neurons 12 weights 37 error 1.42; smalles"
+    },
+    {
+     "test": 1,
+     "why": "Closer knots mean more neurons and a smaller error: every 8 hours: neurons 3 weights 10 error 8.01; every 4 hours: neurons 6 weights 19 error 2.50; every 2 hours: neurons 12 weights 37 error 1.09; every 1 hours: neurons 23 weights 70 error 0.00; smallest under 1.5: every 2 hours."
+    },
+    {
+     "test": 2,
+     "why": "Closer knots mean more neurons and a smaller error: every 6 hours: neurons 8 weights 25 error 4.77; every 3 hours: neurons 16 weights 49 error 1.71; every 2 hours: neurons 24 weights 73 error 1.13; smallest under 2.5: every 3 hours."
+    }
+   ],
+   "hints": {
+    "idea": "More knots give more neurons, a closer fit and more weights: you pick the smallest network that is good enough.",
+    "approach": "Make the knots with range(0, len(y), g) and add len(y) - 1 (no repeats). Reuse the problem 9 network for each gap.",
+    "outline": "Read gaps and target; for each gap: knots; slopes; pred; error; print; keep the smallest that passes; print it."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the gaps, the target and power.csv.",
+     "For each gap make the knots (and add the last row).",
+     "Build the ReLU pieces and the predictions; work out the error.",
+     "Print the gap's line; remember it if it passes with fewer neurons.",
+     "Print the best gap or none."
+    ],
+    "why": "This joins the chapter: a layer of ReLU neurons, a forward pass, a loss and counting weights. A wide layer needs one neuron per bend; in the lessons ahead networks learn where the bends go. Time O(gaps x rows x knots)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ngaps = [int(v) for v in input().split()]\ntarget = float(input())\npower = pd.read_csv(\"power.csv\")\ny = power[\"demand_mw\"].to_numpy()\nx = np.arange(len(y))\nbest = None\nfor g in gaps:\n    k = np.array(sorted(set(list(range(0, len(y), g)) + [len(y) - 1])))\n    s = np.diff(y[k]) / np.diff(k)\n    pred = y[k[0]] + s[0] * np.maximum(0, x - k[0])\n    for j in range(1, len(s)):\n        pred = pred + (s[j] - s[j - 1]) * np.maximum(0, x - k[j])\n    n = len(s)\n    err = np.abs(pred - y).mean()\n    print(f\"every {g} hours: neurons {n} weights {3 * n + 1} error {err:.2f}\")\n    if err <= target and (best is None or n < best[1]):\n        best = (g, n)\nprint(f\"smallest under {target:g}: every {best[0]} hours\" if best else f\"smallest under {target:g}: none\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ngaps = [int(v) for v in input().split()]\ntarget = float(input())\npower = pd.read_csv(\"power.csv\")\ny = power[\"demand_mw\"].to_numpy()\n# for each gap: knots every gap hours (and the last hour), the ReLU network, its error\nfor g in gaps:\n    print(f\"every {g} hours: neurons 0 weights 1 error {0:.2f}\")\nprint(f\"smallest under {target:g}: none\")\n"
+   },
+   "mistake": {
+    "text": "Leaving out the last row as a knot, so the last hours are not covered by a piece that ends there.",
+    "why": "Always add len(y) - 1 to the knots (once)."
+   }
+  }
+ ]
+}

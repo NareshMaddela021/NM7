@@ -1,0 +1,932 @@
+{
+ "lesson": "dl-1-3",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A U-shaped cost curve with short tangent lines: steep and downhill on the left, flat at the bottom, steep and uphill on the right."
+  },
+  "example": "An auto fare of 30 rupees plus 12 per km rises 12 rupees for every km: that 12 is the slope. On a curved cost, the slope at each point says which way to move to go downhill.",
+  "name": "Derivative as slope",
+  "definition": "The derivative of a function at a point is its slope there: how fast the output changes when the input grows a tiny bit.",
+  "usedIn": "Training every network: the slope of the cost for each weight, in crop photo readers, Telugu voice assistants and power demand forecasts."
+ },
+ "questions": [
+  {
+   "id": "dl-1-3-q1",
+   "display": "1.3.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Slope between two points",
+   "prompt": "Two points of a straight line, one per line: x y. Print slope <value>, the change in y divided by the change in x, with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5 1\n9 -6\n",
+     "out": "slope -1.75"
+    },
+    {
+     "in": "1 3\n7 38\n",
+     "out": "slope 5.83"
+    },
+    {
+     "in": "-5 26\n7 25\n",
+     "out": "slope -0.08"
+    },
+    {
+     "in": "1 7\n4 -17\n",
+     "out": "slope -8.00"
+    },
+    {
+     "in": "7 32\n8 -9\n",
+     "out": "slope -41.00"
+    },
+    {
+     "in": "5 17\n6 7\n",
+     "out": "slope -10.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "(-6 - 1) / (9 - 5) = -1.75."
+    },
+    {
+     "test": 1,
+     "why": "(38 - 3) / (7 - 1) = 5.83."
+    },
+    {
+     "test": 2,
+     "why": "(25 - 26) / (7 - -5) = -0.08."
+    }
+   ],
+   "hints": {
+    "idea": "Slope = rise over run.",
+    "approach": "(y2 - y1) / (x2 - x1).",
+    "outline": "Read the two points; print the slope with :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x1, y1 from the first line and x2, y2 from the second.",
+     "Work out (y2 - y1) / (x2 - x1).",
+     "Print it with 2 decimals."
+    ],
+    "why": "On a straight line any two points give the same slope: it is the w of w * x + b. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx1, y1 = map(float, input().split())\nx2, y2 = map(float, input().split())\nprint(f\"slope {(y2 - y1) / (x2 - x1):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx1, y1 = map(float, input().split())\nx2, y2 = map(float, input().split())\n# change in y divided by change in x\nprint(f\"slope {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the change in x by the change in y.",
+    "why": "Slope is the change in y over the change in x."
+   }
+  },
+  {
+   "id": "dl-1-3-q2",
+   "display": "1.3.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Slope of x squared by a tiny step",
+   "prompt": "One line of x values. For each x work out the slope of f(x) = x squared by a tiny step, (f(x + h) - f(x)) / h with h = 0.0001. Print the slopes on one line, each with exactly 3 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2.5 4 -6\n",
+     "out": "5.000 8.000 -12.000"
+    },
+    {
+     "in": "-1.5 -5 -3 4.5\n",
+     "out": "-3.000 -10.000 -6.000 9.000"
+    },
+    {
+     "in": "-4.5 1 2 -5 -0.5\n",
+     "out": "-9.000 2.000 4.000 -10.000 -1.000"
+    },
+    {
+     "in": "3 -1 4\n",
+     "out": "6.000 -2.000 8.000"
+    },
+    {
+     "in": "-1.5 -3 -4.5 -3.5\n",
+     "out": "-3.000 -6.000 -9.000 -7.000"
+    },
+    {
+     "in": "2.5 -3 1.5 2 4\n",
+     "out": "5.000 -6.000 3.000 4.000 8.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "(f(x + h) - f(x)) / h with h = 0.0001 at each x: 5.000 8.000 -12.000. Each is 2x plus a tiny bit, as the rule says."
+    },
+    {
+     "test": 1,
+     "why": "(f(x + h) - f(x)) / h with h = 0.0001 at each x: -3.000 -10.000 -6.000 9.000. Each is 2x plus a tiny bit, as the rule says."
+    },
+    {
+     "test": 2,
+     "why": "(f(x + h) - f(x)) / h with h = 0.0001 at each x: -9.000 2.000 4.000 -10.000 -1.000. Each is 2x plus a tiny bit, as the rule says."
+    }
+   ],
+   "hints": {
+    "idea": "A tiny step measures the slope at one point.",
+    "approach": "With a numpy array xs: ((xs + h) ** 2 - xs ** 2) / h works for every x at once.",
+    "outline": "xs; h = 0.0001; slopes = ((xs + h) ** 2 - xs ** 2) / h; print with :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the x values into a numpy array.",
+     "h = 0.0001.",
+     "slopes = ((xs + h) ** 2 - xs ** 2) / h, element-wise.",
+     "Print them with 3 decimals."
+    ],
+    "why": "The tiny step works for any function, even one with no rule. Here the answers are about 2x, the rule for x squared. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nxs = np.array([float(v) for v in input().split()])\nh = 0.0001\nslopes = ((xs + h) ** 2 - xs ** 2) / h\nprint(\" \".join(f\"{s:.3f}\" for s in slopes))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nxs = np.array([float(v) for v in input().split()])\nh = 0.0001\n# the tiny-step slope of x squared at each x\nprint(\" \".join(f\"{0:.3f}\" for x in xs))\n"
+   },
+   "mistake": {
+    "text": "Dividing by h ** 2 or forgetting to divide by h.",
+    "why": "The slope is the change in f divided by the change in x, which is h."
+   }
+  },
+  {
+   "id": "dl-1-3-q3",
+   "display": "1.3.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Auto fare per km",
+   "prompt": "An auto fare is a straight line: fare = per_km x km + start. Lines 1 and 2: two rides, km fare. Line 3: a new distance in km.\nPrint per km <slope>, start <fare at 0 km> and fare <fare for the new distance>, each with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 89\n19 297\n14\n",
+     "out": "per km 13.00\nstart 50.00\nfare 232.00"
+    },
+    {
+     "in": "3 96\n5 134\n8\n",
+     "out": "per km 19.00\nstart 39.00\nfare 191.00"
+    },
+    {
+     "in": "10 175\n20 295\n35\n",
+     "out": "per km 12.00\nstart 55.00\nfare 475.00"
+    },
+    {
+     "in": "8 154\n18 284\n30\n",
+     "out": "per km 13.00\nstart 50.00\nfare 440.00"
+    },
+    {
+     "in": "20 421\n21 440\n12\n",
+     "out": "per km 19.00\nstart 41.00\nfare 269.00"
+    },
+    {
+     "in": "11 233\n15 301\n33\n",
+     "out": "per km 17.00\nstart 46.00\nfare 607.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The fare rises by the same amount per km, so per km 13.00; at 0 km the fare is 50.00; then fare 232.00."
+    },
+    {
+     "test": 1,
+     "why": "The fare rises by the same amount per km, so per km 19.00; at 0 km the fare is 39.00; then fare 191.00."
+    },
+    {
+     "test": 2,
+     "why": "The fare rises by the same amount per km, so per km 12.00; at 0 km the fare is 55.00; then fare 475.00."
+    }
+   ],
+   "hints": {
+    "idea": "The slope of the line is the fare per km; the start fare is where the line meets km = 0.",
+    "approach": "per_km = (fare2 - fare1) / (km2 - km1); start = fare1 - per_km x km1.",
+    "outline": "Read the two rides and the new km; per_km; start; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two rides.",
+     "per_km is the slope between them.",
+     "start = fare1 - per_km * km1.",
+     "Print per km, start, and per_km * km + start for the new distance."
+    ],
+    "why": "Two points fix a straight line: its slope w and its b. A neuron without an activation (2.1) is exactly such a line. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nkm1, fare1 = map(float, input().split())\nkm2, fare2 = map(float, input().split())\nper_km = (fare2 - fare1) / (km2 - km1)\nstart = fare1 - per_km * km1\nprint(f\"per km {per_km:.2f}\")\nprint(f\"start {start:.2f}\")\nkm = float(input())\nprint(f\"fare {per_km * km + start:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nkm1, fare1 = map(float, input().split())\nkm2, fare2 = map(float, input().split())\nkm = float(input())\n# the slope is the fare per km; the start fare is what is left at 0 km\nprint(f\"per km {0:.2f}\")\nprint(f\"start {0:.2f}\")\nprint(f\"fare {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking the first fare as the start fare.",
+    "why": "The first ride already includes some km; subtract per_km x km1 to get the fare at 0 km."
+   }
+  },
+  {
+   "id": "dl-1-3-q4",
+   "display": "1.3.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Slope of w * x + b for w",
+   "prompt": "Line 1: one input x. Then one pair w b per line until the input ends.\nFor each pair work out out = w * x + b and its slope for w by a tiny step: change only w by h = 0.0001, ((w + h) * x + b - out) / h. Print out <value> slope for w <value>, out with 2 decimals and the slope with 3.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4\n0.5 1\n-2 2\n",
+     "out": "out 3.00 slope for w 4.000\nout -6.00 slope for w 4.000"
+    },
+    {
+     "in": "0.5\n-2.5 3\n-1 0\n1 2\n",
+     "out": "out 1.75 slope for w 0.500\nout -0.50 slope for w 0.500\nout 2.50 slope for w 0.500"
+    },
+    {
+     "in": "1\n-3 -4\n-1 0\n0 -3\n3 3\n",
+     "out": "out -7.00 slope for w 1.000\nout -1.00 slope for w 1.000\nout -3.00 slope for w 1.000\nout 6.00 slope for w 1.000"
+    },
+    {
+     "in": "1.5\n0 -1\n1 -2\n",
+     "out": "out -1.00 slope for w 1.500\nout -0.50 slope for w 1.500"
+    },
+    {
+     "in": "2\n0.5 1\n1 -3\n1 2\n",
+     "out": "out 2.00 slope for w 2.000\nout -1.00 slope for w 2.000\nout 4.00 slope for w 2.000"
+    },
+    {
+     "in": "-2\n-2.5 -3\n-1.5 3\n-1 -1\n2.5 1\n",
+     "out": "out 2.00 slope for w -2.000\nout 6.00 slope for w -2.000\nout 1.00 slope for w -2.000\nout -4.00 slope for w -2.000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "x is 4. Raising w by h raises out by x times h, so the slope for w is always x: out 3.00 slope for w 4.000; out -6.00 slope for w 4.000."
+    },
+    {
+     "test": 1,
+     "why": "x is 0.5. Raising w by h raises out by x times h, so the slope for w is always x: out 1.75 slope for w 0.500; out -0.50 slope for w 0.500; out 2.50 slope for w 0.500."
+    },
+    {
+     "test": 2,
+     "why": "x is 1. Raising w by h raises out by x times h, so the slope for w is always x: out -7.00 slope for w 1.000; out -1.00 slope for w 1.000; out -3.00 slope for w 1.000; out 6.00 slope for w 1.000."
+    }
+   ],
+   "hints": {
+    "idea": "Only w changes; x and b stay the same.",
+    "approach": "dw = ((w + h) * x + b - out) / h.",
+    "outline": "Read x; loop over w b until EOFError; out; dw; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x.",
+     "Read w and b pairs until EOFError.",
+     "out = w * x + b.",
+     "dw = ((w + h) * x + b - out) / h.",
+     "Print out and dw."
+    ],
+    "why": "The slope for w is always x, whatever w and b are: a weight's effect is as big as its input. Backpropagation (4.2) uses this rule everywhere. Time O(1) per pair."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = float(input())\nh = 0.0001\nwhile True:\n    try:\n        w, b = map(float, input().split())\n    except EOFError:\n        break\n    out = w * x + b\n    dw = ((w + h) * x + b - out) / h\n    print(f\"out {out:.2f} slope for w {dw:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = float(input())\nh = 0.0001\nwhile True:\n    try:\n        w, b = map(float, input().split())\n    except EOFError:\n        break\n    out = w * x + b\n    # change only w by h and see how much out changes, per unit of h\n    print(f\"out {out:.2f} slope for w {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Changing x by h instead of w.",
+    "why": "The slope for w means: change w a little and keep x fixed."
+   }
+  },
+  {
+   "id": "dl-1-3-q5",
+   "display": "1.3.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Shrinking the step",
+   "prompt": "One line: a c x for f(t) = a t squared + c t at the point t = x.\nFor h = 1, 0.1, 0.01 and 0.001 print h <h> slope <value>: the tiny-step slope (f(x + h) - f(x)) / h with exactly 4 decimals. Last print rule <value>: the rule 2ax + c with 4 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "-1 -3 3\n",
+     "out": "h 1 slope -10.0000\nh 0.1 slope -9.1000\nh 0.01 slope -9.0100\nh 0.001 slope -9.0010\nrule -9.0000"
+    },
+    {
+     "in": "0.5 2 -3\n",
+     "out": "h 1 slope -0.5000\nh 0.1 slope -0.9500\nh 0.01 slope -0.9950\nh 0.001 slope -0.9995\nrule -1.0000"
+    },
+    {
+     "in": "0 3 -1.5\n",
+     "out": "h 1 slope 3.0000\nh 0.1 slope 3.0000\nh 0.01 slope 3.0000\nh 0.001 slope 3.0000\nrule 3.0000"
+    },
+    {
+     "in": "-1 0 -3\n",
+     "out": "h 1 slope 5.0000\nh 0.1 slope 5.9000\nh 0.01 slope 5.9900\nh 0.001 slope 5.9990\nrule 6.0000"
+    },
+    {
+     "in": "1.5 5 1\n",
+     "out": "h 1 slope 9.5000\nh 0.1 slope 8.1500\nh 0.01 slope 8.0150\nh 0.001 slope 8.0015\nrule 8.0000"
+    },
+    {
+     "in": "-2 5 1\n",
+     "out": "h 1 slope -1.0000\nh 0.1 slope 0.8000\nh 0.01 slope 0.9800\nh 0.001 slope 0.9980\nrule 1.0000"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "As h shrinks the tiny-step slope settles at the rule 2ax + c: h 1 slope -10.0000; h 0.1 slope -9.1000; h 0.01 slope -9.0100; h 0.001 slope -9.0010; rule -9.0000."
+    },
+    {
+     "test": 1,
+     "why": "As h shrinks the tiny-step slope settles at the rule 2ax + c: h 1 slope -0.5000; h 0.1 slope -0.9500; h 0.01 slope -0.9950; h 0.001 slope -0.9995; rule -1.0000."
+    },
+    {
+     "test": 2,
+     "why": "As h shrinks the tiny-step slope settles at the rule 2ax + c: h 1 slope 3.0000; h 0.1 slope 3.0000; h 0.01 slope 3.0000; h 0.001 slope 3.0000; rule 3.0000."
+    }
+   ],
+   "hints": {
+    "idea": "As h shrinks, the tiny-step slope gets closer to the rule.",
+    "approach": "Write f once as a function; loop over the four h values.",
+    "outline": "Read a, c, x; def f; for h in [1, 0.1, 0.01, 0.001]: print; print the rule."
+   },
+   "tutorial": {
+    "steps": [
+     "Read a, c and x.",
+     "Write f(t) = a * t ** 2 + c * t.",
+     "For each h: (f(x + h) - f(x)) / h.",
+     "Print the rule 2 * a * x + c."
+    ],
+    "why": "The gap between the tiny-step slope and the rule is a x h: it shrinks with h. This is how to trust a slope measured by numbers. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, c, x = map(float, input().split())\n\ndef f(t):\n    return a * t ** 2 + c * t\n\nfor h in [1, 0.1, 0.01, 0.001]:\n    print(f\"h {h} slope {(f(x + h) - f(x)) / h:.4f}\")\nprint(f\"rule {2 * a * x + c:.4f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, c, x = map(float, input().split())\n\ndef f(t):\n    return a * t ** 2 + c * t\n\n# tiny-step slopes for h = 1, 0.1, 0.01, 0.001, then the rule 2ax + c\nprint(f\"rule {0:.4f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing h as 0.0010 or 1.0.",
+    "why": "Print h with {h} as Python writes it: 1, 0.1, 0.01, 0.001."
+   }
+  },
+  {
+   "id": "dl-1-3-q6",
+   "display": "1.3.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Which way should w move?",
+   "prompt": "Line 1: one flat, x y (x the area in 1000 sqft, y the price in lakh). Line 2: some w values.\nThe cost is (w * x - y) squared. For each w print w <w> slope <value> <move>: the tiny-step slope (h = 0.0001) with 2 decimals, and increase if the slope is negative, else decrease. Print w as Python's :g writes it.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1.6 91\n30 45 48 61\n",
+     "out": "w 30 slope -137.60 increase\nw 45 slope -60.80 increase\nw 48 slope -45.44 increase\nw 61 slope 21.12 decrease"
+    },
+    {
+     "in": "1.6 76\n29 46 68 100\n",
+     "out": "w 29 slope -94.72 increase\nw 46 slope -7.68 increase\nw 68 slope 104.96 decrease\nw 100 slope 268.80 decrease"
+    },
+    {
+     "in": "0.6 43\n37 58 67 87\n",
+     "out": "w 37 slope -24.96 increase\nw 58 slope -9.84 increase\nw 67 slope -3.36 increase\nw 87 slope 11.04 decrease"
+    },
+    {
+     "in": "1 44\n33 43 74 88\n",
+     "out": "w 33 slope -22.00 increase\nw 43 slope -2.00 increase\nw 74 slope 60.00 decrease\nw 88 slope 88.00 decrease"
+    },
+    {
+     "in": "1.3 84\n37 40 41 80\n",
+     "out": "w 37 slope -93.34 increase\nw 40 slope -83.20 increase\nw 41 slope -79.82 increase\nw 80 slope 52.00 decrease"
+    },
+    {
+     "in": "0.9 52\n23 31 81 99\n",
+     "out": "w 23 slope -56.34 increase\nw 31 slope -43.38 increase\nw 81 slope 37.62 decrease\nw 99 slope 66.78 decrease"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A negative slope means a bigger w lowers the cost, so increase w; a positive slope means decrease: w 30 slope -137.60 increase; w 45 slope -60.80 increase; w 48 slope -45.44 increase; w 61 slope 21.12 decrease."
+    },
+    {
+     "test": 1,
+     "why": "A negative slope means a bigger w lowers the cost, so increase w; a positive slope means decrease: w 29 slope -94.72 increase; w 46 slope -7.68 increase; w 68 slope 104.96 decrease; w 100 slope 268.80 decrease."
+    },
+    {
+     "test": 2,
+     "why": "A negative slope means a bigger w lowers the cost, so increase w; a positive slope means decrease: w 37 slope -24.96 increase; w 58 slope -9.84 increase; w 67 slope -3.36 increase; w 87 slope 11.04 decrease."
+    }
+   ],
+   "hints": {
+    "idea": "A negative slope means the cost falls as w grows.",
+    "approach": "Write cost(w); s = (cost(w + h) - cost(w)) / h.",
+    "outline": "Read x, y and ws; for each w: s; move = 'increase' if s < 0 else 'decrease'; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, y and the list of w values.",
+     "Write cost(w) = (w * x - y) ** 2.",
+     "For each w, the tiny-step slope s.",
+     "Print w, s and increase or decrease."
+    ],
+    "why": "This one decision, made for every weight, is all of training: move each weight against the slope of the cost. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx, y = map(float, input().split())\nws = [float(v) for v in input().split()]\nh = 0.0001\n\ndef cost(w):\n    return (w * x - y) ** 2\n\nfor w in ws:\n    s = (cost(w + h) - cost(w)) / h\n    move = \"increase\" if s < 0 else \"decrease\"\n    print(f\"w {w:g} slope {s:.2f} {move}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx, y = map(float, input().split())\nws = [float(v) for v in input().split()]\nh = 0.0001\n# for each w: the tiny-step slope of (w * x - y) squared, then which way w should move\nfor w in ws:\n    print(f\"w {w:g} slope {0:.2f} increase\")\n"
+   },
+   "mistake": {
+    "text": "Choosing increase for a positive slope.",
+    "why": "Positive slope: the cost grows with w, so decrease w."
+   }
+  },
+  {
+   "id": "dl-1-3-q7",
+   "display": "1.3.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The steepest rise in a table",
+   "prompt": "Readings of something that changes with time, one per line until the input ends: t value (t grows down the list, not always by the same step).\nFor each pair of neighbours print <t1> to <t2> <slope>: (change in value) / (change in t) with exactly 2 decimals, the times as :g writes them. Last print steepest <t1> to <t2>: the pair with the biggest slope. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "5 41.5\n7 39.4\n9 46.6\n11 52.1\n13 55.9\n",
+     "out": "5 to 7 -1.05\n7 to 9 3.60\n9 to 11 2.75\n11 to 13 1.90\nsteepest 7 to 9"
+    },
+    {
+     "in": "5 40.5\n7 47.6\n8 47.9\n9 44.1\n11 41.2\n12 43.6\n",
+     "out": "5 to 7 3.55\n7 to 8 0.30\n8 to 9 -3.80\n9 to 11 -1.45\n11 to 12 2.40\nsteepest 5 to 7"
+    },
+    {
+     "in": "6 43\n8 48.5\n9 47.4\n10 44.4\n12 46.2\n13 45.1\n15 48.9\n",
+     "out": "6 to 8 2.75\n8 to 9 -1.10\n9 to 10 -3.00\n10 to 12 0.90\n12 to 13 -1.10\n13 to 15 1.90\nsteepest 6 to 8"
+    },
+    {
+     "in": "5 45.4\n7 49.3\n9 49.4\n11 54.9\n12 55.8\n",
+     "out": "5 to 7 1.95\n7 to 9 0.05\n9 to 11 2.75\n11 to 12 0.90\nsteepest 9 to 11"
+    },
+    {
+     "in": "5 37.5\n6 40\n7 42.9\n8 44.5\n9 49.4\n11 49.7\n",
+     "out": "5 to 6 2.50\n6 to 7 2.90\n7 to 8 1.60\n8 to 9 4.90\n9 to 11 0.15\nsteepest 8 to 9"
+    },
+    {
+     "in": "6 42.9\n8 43\n10 42.8\n11 49.6\n13 54.9\n15 58.8\n17 65.1\n",
+     "out": "6 to 8 0.05\n8 to 10 -0.10\n10 to 11 6.80\n11 to 13 2.65\n13 to 15 1.95\n15 to 17 3.15\nsteepest 10 to 11"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each slope is (change in value) / (change in time): 5 to 7 -1.05; 7 to 9 3.60; 9 to 11 2.75; 11 to 13 1.90. steepest 7 to 9."
+    },
+    {
+     "test": 1,
+     "why": "Each slope is (change in value) / (change in time): 5 to 7 3.55; 7 to 8 0.30; 8 to 9 -3.80; 9 to 11 -1.45; 11 to 12 2.40. steepest 5 to 7."
+    },
+    {
+     "test": 2,
+     "why": "Each slope is (change in value) / (change in time): 6 to 8 2.75; 8 to 9 -1.10; 9 to 10 -3.00; 10 to 12 0.90; 12 to 13 -1.10; 13 to 15 1.90. steepest 6 to 8."
+    }
+   ],
+   "hints": {
+    "idea": "A slope from data is the change between neighbours divided by the time between them.",
+    "approach": "With arrays: (v[1:] - v[:-1]) / (t[1:] - t[:-1]) gives every slope at once.",
+    "outline": "Read t and v; slopes; print each pair; k = np.argmax(slopes); print the steepest pair."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the pairs until EOFError into two arrays.",
+     "slopes = (v[1:] - v[:-1]) / (t[1:] - t[:-1]).",
+     "Print each neighbour pair and its slope.",
+     "np.argmax(slopes) gives the steepest pair."
+    ],
+    "why": "Measured data has no formula, but neighbours still give the rate of change, like megawatts per hour. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nt, v = [], []\nwhile True:\n    try:\n        a, b = input().split()\n    except EOFError:\n        break\n    t.append(float(a))\n    v.append(float(b))\nt, v = np.array(t), np.array(v)\nslopes = (v[1:] - v[:-1]) / (t[1:] - t[:-1])\nfor a, b, s in zip(t[:-1], t[1:], slopes):\n    print(f\"{a:g} to {b:g} {s:.2f}\")\nk = int(np.argmax(slopes))\nprint(f\"steepest {t[k]:g} to {t[k + 1]:g}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nt, v = [], []\nwhile True:\n    try:\n        a, b = input().split()\n    except EOFError:\n        break\n    t.append(float(a))\n    v.append(float(b))\n# the slope between each pair of neighbours, then the steepest rise\nprint(\"steepest 0 to 0\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by 1 for every pair, as if t always grew by 1.",
+    "why": "The steps in t differ; divide by t[1:] - t[:-1]."
+   }
+  },
+  {
+   "id": "dl-1-3-q8",
+   "display": "1.3.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Walk to the bottom with slopes",
+   "prompt": "Line 1: a m c for the cost f(w) = a (w - m) squared + c. Line 2: lo hi step.\nWalk w = lo, lo + step, lo + 2 step ... up to hi. At each w work out the tiny-step slope (h = 0.0001) and stop at the first w where the slope is not negative (0 or more). Print bottom near <w> (as :g writes it) and cost <f(w)> with 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "1 3.13 2\n-1 11 0.5\n",
+     "out": "bottom near 3.5\ncost 2.14"
+    },
+    {
+     "in": "1 0.53 13\n-3 9 0.25\n",
+     "out": "bottom near 0.75\ncost 13.05"
+    },
+    {
+     "in": "4 3.53 9\n1 13 1\n",
+     "out": "bottom near 4\ncost 9.88"
+    },
+    {
+     "in": "3 1.03 17\n-1 11 0.5\n",
+     "out": "bottom near 1.5\ncost 17.66"
+    },
+    {
+     "in": "4 -0.37 1\n-4 8 0.2\n",
+     "out": "bottom near -0.2\ncost 1.12"
+    },
+    {
+     "in": "2 2.73 18\n-1 11 0.25\n",
+     "out": "bottom near 2.75\ncost 18.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Walking from the left, the slope stays negative until the first w where it is not: bottom near 3.5, cost 2.14."
+    },
+    {
+     "test": 1,
+     "why": "Walking from the left, the slope stays negative until the first w where it is not: bottom near 0.75, cost 13.05."
+    },
+    {
+     "test": 2,
+     "why": "Walking from the left, the slope stays negative until the first w where it is not: bottom near 4, cost 9.88."
+    }
+   ],
+   "hints": {
+    "idea": "Downhill the slope is negative; at or past the bottom it is 0 or positive.",
+    "approach": "A while loop; break when the slope is >= 0. Round w after each step (round(w + step, 6)) so adding 0.1s does not drift.",
+    "outline": "Read a, m, c, lo, hi, step; w = lo; while w <= hi: slope; if s >= 0: break; w += step; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two lines.",
+     "Write f(w).",
+     "Start at w = lo and work out the tiny-step slope.",
+     "Stop when the slope is 0 or more; else step on.",
+     "Print w and f(w)."
+    ],
+    "why": "Reading the sign of the slope finds the bottom without trying every value; gradient descent jumps more cleverly, but the idea is the same. Time O((hi - lo) / step)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\na, m, c = map(float, input().split())\nlo, hi, step = map(float, input().split())\nh = 0.0001\n\ndef f(w):\n    return a * (w - m) ** 2 + c\n\nw = lo\nwhile w <= hi:\n    s = (f(w + h) - f(w)) / h\n    if s >= 0:\n        break\n    w = round(w + step, 6)\nprint(f\"bottom near {w:g}\")\nprint(f\"cost {f(w):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\na, m, c = map(float, input().split())\nlo, hi, step = map(float, input().split())\nh = 0.0001\n# walk w from lo in steps; stop at the first w whose slope is not negative\nprint(f\"bottom near {lo:g}\")\nprint(f\"cost {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Stopping at the first positive cost instead of the first non-negative slope.",
+    "why": "The cost is always positive here; it is the slope whose sign changes at the bottom."
+   }
+  },
+  {
+   "id": "dl-1-3-q9",
+   "display": "1.3.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "The slope of the flats cost",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input is some w values on one line.\nUse x = area_sqft / 1000 and y = price_lakh, the model price = w * x and the cost = the mean of (w * x - y) squared over all flats. For each w print w <w> cost <cost> slope <slope>: the cost and its tiny-step slope (h = 0.0001), both with 2 decimals, w as :g writes it. Last print best <w>: the given w whose slope is closest to 0. The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1920,4,18,Station Road,108.1\n670,1,23,Kaveri Nagar,36.5\n1740,3,17,Mango Garden,99.3\n1530,3,8,Mango Garden,94.0\n1790,3,22,Kaveri Nagar,105.8\n600,1,25,Kaveri Nagar,27.4\n1850,3,1,Lake View,116.1\n1140,2,6,Lake View,72.7\n"
+   },
+   "tests": [
+    {
+     "in": "70 75 80 85\n",
+     "out": "w 70 cost 287.64 slope 48.30\nw 75 cost 584.74 slope 70.54\nw 80 cost 993.03 slope 92.78\nw 85 cost 1512.50 slope 115.01\nbest 70",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1920,4,18,Station Road,108.1\n670,1,23,Kaveri Nagar,36.5\n1740,3,17,Mango Garden,99.3\n1530,3,8,Mango Garden,94.0\n1790,3,22,Kaveri Nagar,105.8\n600,1,25,Kaveri Nagar,27.4\n1850,3,1,Lake View,116.1\n1140,2,6,Lake View,72.7\n"
+     }
+    },
+    {
+     "in": "50 60 65 85\n",
+     "out": "w 50 cost 299.42 slope -47.83\nw 60 cost 43.71 slope -3.31\nw 65 cost 82.79 slope 18.94\nw 85 cost 1351.95 slope 107.97\nbest 60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1570,3,17,Lake View,98.0\n800,2,22,Lake View,46.4\n1920,4,19,Station Road,115.6\n1840,4,23,Mango Garden,108.7\n1940,4,12,Kaveri Nagar,117.6\n870,2,1,Lake View,63.2\n1100,2,7,Station Road,67.7\n1910,3,8,Lake View,119.4\n690,1,24,Lake View,26.4\n"
+     }
+    },
+    {
+     "in": "50 55 60 70\n",
+     "out": "w 50 cost 276.66 slope -37.67\nw 55 cost 129.02 slope -21.39\nw 60 cost 62.77 slope -5.11\nw 70 cost 174.42 slope 27.44\nbest 60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1280,2,20,Lake View,67.1\n1600,3,4,Mango Garden,102.0\n960,2,7,Mango Garden,60.4\n880,2,14,Lake View,47.1\n1510,3,11,Kaveri Nagar,99.2\n960,2,23,Station Road,44.0\n670,1,10,Lake View,45.0\n1430,3,8,Kaveri Nagar,92.5\n1580,3,10,Lake View,95.5\n1480,3,4,Kaveri Nagar,100.2\n"
+     }
+    },
+    {
+     "in": "40 65 70 85\n",
+     "out": "w 40 cost 453.32 slope -45.10\nw 65 cost 67.81 slope 14.26\nw 70 cost 168.82 slope 26.14\nw 85 cost 828.03 slope 61.76\nbest 65",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n690,1,24,Lake View,34.9\n830,2,22,Kaveri Nagar,45.4\n990,2,2,Station Road,57.6\n650,1,15,Kaveri Nagar,39.3\n1940,4,23,Kaveri Nagar,113.7\n1130,2,11,Lake View,71.3\n660,1,0,Mango Garden,51.1\n790,1,7,Mango Garden,48.1\n1790,4,10,Station Road,104.3\n630,1,12,Mango Garden,40.6\n890,2,20,Lake View,46.1\n"
+     }
+    },
+    {
+     "in": "40 55 75 80\n",
+     "out": "w 40 cost 827.53 slope -75.20\nw 55 cost 104.64 slope -21.19\nw 75 cost 401.12 slope 50.83\nw 80 cost 700.30 slope 68.84\nbest 55",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1650,3,25,Lake View,95.5\n910,2,18,Mango Garden,57.2\n940,2,20,Lake View,48.3\n1870,4,19,Station Road,113.0\n1740,3,21,Mango Garden,107.4\n800,2,17,Mango Garden,45.6\n700,1,18,Lake View,34.9\n1380,3,2,Kaveri Nagar,90.0\n1590,3,16,Lake View,96.2\n1200,2,0,Station Road,76.4\n1010,2,25,Mango Garden,51.0\n1620,3,4,Kaveri Nagar,111.7\n"
+     }
+    },
+    {
+     "in": "40 60 80 85\n",
+     "out": "w 40 cost 739.08 slope -70.35\nw 60 cost 39.45 slope 0.38\nw 80 cost 754.40 slope 71.11\nw 85 cost 1154.16 slope 88.79\nbest 60",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1830,4,8,Kaveri Nagar,114.5\n1620,3,25,Mango Garden,96.0\n860,2,11,Station Road,47.4\n650,1,20,Kaveri Nagar,40.7\n1510,3,6,Kaveri Nagar,99.2\n1140,2,20,Station Road,60.4\n1640,3,0,Station Road,99.6\n1020,2,13,Mango Garden,62.2\n1060,2,1,Mango Garden,77.1\n1540,3,24,Mango Garden,83.9\n1640,3,25,Mango Garden,90.3\n970,2,9,Station Road,55.5\n1190,2,7,Station Road,72.4\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each w's cost and tiny-step slope: w 70 cost 287.64 slope 48.30; w 75 cost 584.74 slope 70.54; w 80 cost 993.03 slope 92.78; w 85 cost 1512.50 slope 115.01. The slope closest to 0 gives best 70."
+    },
+    {
+     "test": 1,
+     "why": "Each w's cost and tiny-step slope: w 50 cost 299.42 slope -47.83; w 60 cost 43.71 slope -3.31; w 65 cost 82.79 slope 18.94; w 85 cost 1351.95 slope 107.97. The slope closest to 0 gives best 60."
+    },
+    {
+     "test": 2,
+     "why": "Each w's cost and tiny-step slope: w 50 cost 276.66 slope -37.67; w 55 cost 129.02 slope -21.39; w 60 cost 62.77 slope -5.11; w 70 cost 174.42 slope 27.44. The slope closest to 0 gives best 60."
+    }
+   ],
+   "hints": {
+    "idea": "The cost is a function of w alone; its slope comes from a tiny step in w.",
+    "approach": "x and y are numpy arrays, so np.mean((w * x - y) ** 2) is the cost for one w.",
+    "outline": "Read the CSV; x, y; ws; def cost(w); for each w: cost, slope; track the smallest abs(slope); print best."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; x = area / 1000; y = price.",
+     "Read the w values.",
+     "cost(w) = np.mean((w * x - y) ** 2).",
+     "For each w: the tiny-step slope; print.",
+     "Print the w with the smallest abs(slope)."
+    ],
+    "why": "This is the real use of a derivative: the cost of a model over a whole file, and its slope for one weight. Where the slope is near 0, the cost is near its lowest. Time O(n) per w."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nx = df[\"area_sqft\"].to_numpy() / 1000\ny = df[\"price_lakh\"].to_numpy()\nws = [float(v) for v in input().split()]\nh = 0.0001\n\ndef cost(w):\n    return np.mean((w * x - y) ** 2)\n\nbest, best_s = None, None\nfor w in ws:\n    s = (cost(w + h) - cost(w)) / h\n    print(f\"w {w:g} cost {cost(w):.2f} slope {s:.2f}\")\n    if best is None or abs(s) < abs(best_s):\n        best, best_s = w, s\nprint(f\"best {best:g}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nws = [float(v) for v in input().split()]\nh = 0.0001\n# x = area in 1000 sqft; cost(w) = mean of (w * x - price) squared; its tiny-step slope at each w\nprint(f\"best {ws[0]:g}\")\n"
+   },
+   "mistake": {
+    "text": "Using area_sqft without dividing by 1000.",
+    "why": "The task's x is in thousands of sqft; with raw sqft every number changes."
+   }
+  },
+  {
+   "id": "dl-1-3-q10",
+   "display": "1.3.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Slopes for w and for b",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The input is w b.\nUse x = area_sqft / 1000, y = price_lakh, the model w * x + b and the cost = the mean of (w * x + b - y) squared. Print cost <value>, then slope for w <dw> move w <up|down> and slope for b <db> move b <up|down>: each slope by a tiny step (h = 0.0001) that changes only that one weight, 2 decimals; up if the slope is negative, else down.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,3,13,Station Road,97.3\n1230,2,16,Station Road,64.5\n890,2,11,Mango Garden,54.1\n1420,3,2,Kaveri Nagar,95.5\n1910,4,5,Kaveri Nagar,122.3\n1580,3,10,Station Road,96.4\n1970,3,10,Kaveri Nagar,122.2\n1530,3,4,Lake View,102.0\n"
+   },
+   "tests": [
+    {
+     "in": "70 17\n",
+     "out": "cost 886.22\nslope for w 89.48 move w down\nslope for b 58.40 move b down",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1640,3,13,Station Road,97.3\n1230,2,16,Station Road,64.5\n890,2,11,Mango Garden,54.1\n1420,3,2,Kaveri Nagar,95.5\n1910,4,5,Kaveri Nagar,122.3\n1580,3,10,Station Road,96.4\n1970,3,10,Kaveri Nagar,122.2\n1530,3,4,Lake View,102.0\n"
+     }
+    },
+    {
+     "in": "58 10\n",
+     "out": "cost 144.49\nslope for w 15.74 move w down\nslope for b 16.14 move b down",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1070,2,8,Lake View,62.2\n740,1,25,Station Road,31.6\n1140,2,4,Station Road,68.3\n1950,3,15,Kaveri Nagar,116.3\n1240,2,10,Kaveri Nagar,82.7\n830,2,18,Lake View,42.2\n1970,3,0,Kaveri Nagar,135.4\n1310,3,24,Kaveri Nagar,75.6\n1480,3,10,Station Road,83.4\n"
+     }
+    },
+    {
+     "in": "65 -1\n",
+     "out": "cost 23.06\nslope for w 7.88 move w down\nslope for b 3.95 move b down",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1600,3,19,Lake View,95.5\n1070,2,12,Kaveri Nagar,64.6\n1260,2,16,Kaveri Nagar,80.6\n1920,3,9,Mango Garden,119.4\n710,1,2,Lake View,51.4\n1150,2,6,Mango Garden,72.1\n1560,3,5,Station Road,92.8\n820,2,10,Lake View,51.9\n830,2,8,Kaveri Nagar,57.3\n1830,4,22,Mango Garden,113.4\n"
+     }
+    },
+    {
+     "in": "47 -2\n",
+     "out": "cost 245.00\nslope for w -28.95 move w up\nslope for b -26.89 move b up",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n650,1,23,Mango Garden,35.7\n700,1,0,Kaveri Nagar,46.5\n720,1,17,Lake View,35.1\n840,2,12,Mango Garden,50.8\n760,1,25,Mango Garden,33.1\n1000,2,13,Lake View,54.0\n890,2,5,Kaveri Nagar,65.8\n1400,3,19,Kaveri Nagar,79.7\n1680,3,6,Mango Garden,101.6\n850,2,10,Mango Garden,51.0\n1150,2,5,Kaveri Nagar,72.7\n"
+     }
+    },
+    {
+     "in": "72 1\n",
+     "out": "cost 254.63\nslope for w 34.86 move w down\nslope for b 28.58 move b down",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1300,3,15,Station Road,73.5\n620,1,20,Mango Garden,37.0\n1500,3,17,Station Road,88.1\n720,1,25,Station Road,33.2\n1260,2,0,Kaveri Nagar,87.5\n1810,3,9,Kaveri Nagar,120.7\n1100,2,4,Mango Garden,76.9\n970,2,14,Kaveri Nagar,57.2\n1940,4,25,Lake View,112.0\n900,2,10,Lake View,49.7\n750,1,3,Lake View,43.1\n820,2,17,Station Road,47.3\n"
+     }
+    },
+    {
+     "in": "75 5\n",
+     "out": "cost 524.47\nslope for w 56.58 move w down\nslope for b 42.65 move b down",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1380,3,24,Lake View,71.6\n610,1,21,Kaveri Nagar,27.9\n1200,2,5,Mango Garden,81.1\n1020,2,4,Lake View,65.0\n1610,3,1,Mango Garden,103.5\n720,1,5,Lake View,45.2\n1840,3,8,Station Road,106.2\n1540,3,1,Kaveri Nagar,106.3\n730,1,9,Kaveri Nagar,49.4\n760,1,3,Station Road,43.1\n1790,3,1,Mango Garden,111.0\n1570,3,18,Mango Garden,96.0\n1240,2,10,Kaveri Nagar,82.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Changing only w, then only b, gives two slopes: cost 886.22; slope for w 89.48 move w down; slope for b 58.40 move b down."
+    },
+    {
+     "test": 1,
+     "why": "Changing only w, then only b, gives two slopes: cost 144.49; slope for w 15.74 move w down; slope for b 16.14 move b down."
+    },
+    {
+     "test": 2,
+     "why": "Changing only w, then only b, gives two slopes: cost 23.06; slope for w 7.88 move w down; slope for b 3.95 move b down."
+    }
+   ],
+   "hints": {
+    "idea": "With two weights, change one at a time to get each one's slope.",
+    "approach": "dw = (cost(w + h, b) - cost(w, b)) / h and db = (cost(w, b + h) - cost(w, b)) / h.",
+    "outline": "Read the CSV and w, b; def cost(w, b); c; dw; db; print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read flats.csv; x and y.",
+     "Read w and b.",
+     "cost(w, b) = np.mean((w * x + b - y) ** 2).",
+     "dw: change only w; db: change only b.",
+     "Print the cost and both slopes with their moves."
+    ],
+    "why": "A network has thousands of weights, and each gets its own slope in the same way: change only that one. Backpropagation (4.2) finds them all at once instead of one by one. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nx = df[\"area_sqft\"].to_numpy() / 1000\ny = df[\"price_lakh\"].to_numpy()\nw, b = map(float, input().split())\nh = 0.0001\n\ndef cost(w, b):\n    return np.mean((w * x + b - y) ** 2)\n\nc = cost(w, b)\ndw = (cost(w + h, b) - c) / h\ndb = (cost(w, b + h) - c) / h\nprint(f\"cost {c:.2f}\")\nprint(f\"slope for w {dw:.2f} move w {'up' if dw < 0 else 'down'}\")\nprint(f\"slope for b {db:.2f} move b {'up' if db < 0 else 'down'}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"flats.csv\")\nw, b = map(float, input().split())\nh = 0.0001\n# change only w by h, then only b by h, to get the two slopes of the cost\nprint(f\"cost {0:.2f}\")\nprint(f\"slope for w {0:.2f} move w up\")\nprint(f\"slope for b {0:.2f} move b up\")\n"
+   },
+   "mistake": {
+    "text": "Changing w and b together by h and calling it one slope.",
+    "why": "Each slope belongs to one weight: change only that weight."
+   }
+  },
+  {
+   "id": "dl-1-3-q11",
+   "display": "Assignment 1.3",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "When does demand rise fastest?",
+   "prompt": "power.csv has the columns time (like 2025-06-03 07:00), demand_mw, temp_c and holiday, one row per hour in time order, whole days. There is no other input.\nFor each day (in file order), the slope from one hour to the next is the change in demand_mw (megawatts per hour). Print <date> rise <hour> <slope> fall <hour> <slope>: the hour where the steepest rise starts and the hour where the steepest fall starts (like 06:00), slopes with 1 decimal. Last print average change <value>: the mean of the absolute hour-to-hour changes over the whole file, 2 decimals. The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-03 00:00,45.5,24.9,0\n2025-06-03 01:00,40.0,24.6,0\n2025-06-03 02:00,35.0,22.2,0\n2025-06-03 03:00,36.8,22.8,0\n2025-06-03 04:00,36.0,24.0,0\n2025-06-03 05:00,32.7,24.4,0\n2025-06-03 06:00,43.1,26.0,0\n2025-06-03 07:00,49.2,26.6,0\n2025-06-03 08:00,53.1,28.8,0\n2025-06-03 09:00,61.4,31.2,0\n2025-06-03 10:00,54.0,30.7,0\n2025-06-03 11:00,58.4,32.4,0\n2025-06-03 12:00,59.1,33.9,0\n2025-06-03 13:00,58.8,35.0,0\n2025-06-03 14:00,53.8,35.6,0\n2025-06-03 15:00,61.8,36.6,0\n2025-06-03 16:00,58.1,35.7,0\n2025-06-03 17:00,61.7,35.8,0\n2025-06-03 18:00,62.6,34.8,0\n2025-06-03 19:00,63.7,32.8,0\n2025-06-03 20:00,68.6,30.9,0\n2025-06-03 21:00,59.3,28.8,0\n2025-06-03 22:00,52.6,27.1,0\n2025-06-03 23:00,49.5,27.7,0\n2025-06-04 00:00,43.0,26.3,1\n2025-06-04 01:00,37.9,24.8,1\n2025-06-04 02:00,33.3,22.8,1\n2025-06-04 03:00,33.0,23.8,1\n2025-06-04 04:00,33.4,24.9,1\n2025-06-04 05:00,35.3,24.5,1\n2025-06-04 06:00,42.8,26.8,1\n2025-06-04 07:00,45.7,27.1,1\n2025-06-04 08:00,56.3,29.6,1\n2025-06-04 09:00,62.1,32.3,1\n2025-06-04 10:00,57.7,31.7,1\n2025-06-04 11:00,57.4,33.2,1\n2025-06-04 12:00,56.3,35.0,1\n2025-06-04 13:00,55.9,35.6,1\n2025-06-04 14:00,57.7,35.5,1\n2025-06-04 15:00,58.9,37.3,1\n2025-06-04 16:00,60.1,37.1,1\n2025-06-04 17:00,65.0,36.3,1\n2025-06-04 18:00,64.2,35.5,1\n2025-06-04 19:00,65.7,33.6,1\n2025-06-04 20:00,68.9,32.9,1\n2025-06-04 21:00,61.7,30.1,1\n2025-06-04 22:00,54.8,28.7,1\n2025-06-04 23:00,50.8,27.9,1\n"
+   },
+   "tests": [
+    {
+     "in": "",
+     "out": "2025-06-03 rise 05:00 10.4 fall 20:00 -9.3\n2025-06-04 rise 07:00 10.6 fall 20:00 -7.2\naverage change 4.01",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-03 00:00,45.5,24.9,0\n2025-06-03 01:00,40.0,24.6,0\n2025-06-03 02:00,35.0,22.2,0\n2025-06-03 03:00,36.8,22.8,0\n2025-06-03 04:00,36.0,24.0,0\n2025-06-03 05:00,32.7,24.4,0\n2025-06-03 06:00,43.1,26.0,0\n2025-06-03 07:00,49.2,26.6,0\n2025-06-03 08:00,53.1,28.8,0\n2025-06-03 09:00,61.4,31.2,0\n2025-06-03 10:00,54.0,30.7,0\n2025-06-03 11:00,58.4,32.4,0\n2025-06-03 12:00,59.1,33.9,0\n2025-06-03 13:00,58.8,35.0,0\n2025-06-03 14:00,53.8,35.6,0\n2025-06-03 15:00,61.8,36.6,0\n2025-06-03 16:00,58.1,35.7,0\n2025-06-03 17:00,61.7,35.8,0\n2025-06-03 18:00,62.6,34.8,0\n2025-06-03 19:00,63.7,32.8,0\n2025-06-03 20:00,68.6,30.9,0\n2025-06-03 21:00,59.3,28.8,0\n2025-06-03 22:00,52.6,27.1,0\n2025-06-03 23:00,49.5,27.7,0\n2025-06-04 00:00,43.0,26.3,1\n2025-06-04 01:00,37.9,24.8,1\n2025-06-04 02:00,33.3,22.8,1\n2025-06-04 03:00,33.0,23.8,1\n2025-06-04 04:00,33.4,24.9,1\n2025-06-04 05:00,35.3,24.5,1\n2025-06-04 06:00,42.8,26.8,1\n2025-06-04 07:00,45.7,27.1,1\n2025-06-04 08:00,56.3,29.6,1\n2025-06-04 09:00,62.1,32.3,1\n2025-06-04 10:00,57.7,31.7,1\n2025-06-04 11:00,57.4,33.2,1\n2025-06-04 12:00,56.3,35.0,1\n2025-06-04 13:00,55.9,35.6,1\n2025-06-04 14:00,57.7,35.5,1\n2025-06-04 15:00,58.9,37.3,1\n2025-06-04 16:00,60.1,37.1,1\n2025-06-04 17:00,65.0,36.3,1\n2025-06-04 18:00,64.2,35.5,1\n2025-06-04 19:00,65.7,33.6,1\n2025-06-04 20:00,68.9,32.9,1\n2025-06-04 21:00,61.7,30.1,1\n2025-06-04 22:00,54.8,28.7,1\n2025-06-04 23:00,50.8,27.9,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-06-07 rise 06:00 7.1 fall 00:00 -10.3\n2025-06-08 rise 07:00 10.4 fall 21:00 -12.6\n2025-06-09 rise 06:00 9.6 fall 21:00 -10.7\naverage change 3.65",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-07 00:00,45.0,25.9,0\n2025-06-07 01:00,34.7,25.1,0\n2025-06-07 02:00,31.0,23.5,0\n2025-06-07 03:00,30.6,23.8,0\n2025-06-07 04:00,32.5,25.1,0\n2025-06-07 05:00,31.8,25.1,0\n2025-06-07 06:00,38.7,26.7,0\n2025-06-07 07:00,45.8,27.2,0\n2025-06-07 08:00,51.2,29.0,0\n2025-06-07 09:00,55.5,31.4,0\n2025-06-07 10:00,53.1,31.4,0\n2025-06-07 11:00,52.7,33.9,0\n2025-06-07 12:00,54.0,34.6,0\n2025-06-07 13:00,53.3,35.5,0\n2025-06-07 14:00,53.8,36.1,0\n2025-06-07 15:00,54.7,37.5,0\n2025-06-07 16:00,56.2,36.3,0\n2025-06-07 17:00,60.4,36.3,0\n2025-06-07 18:00,62.5,35.0,0\n2025-06-07 19:00,61.7,33.7,0\n2025-06-07 20:00,65.4,31.8,0\n2025-06-07 21:00,57.5,30.4,0\n2025-06-07 22:00,49.4,28.5,0\n2025-06-07 23:00,49.1,28.3,0\n2025-06-08 00:00,46.2,25.2,0\n2025-06-08 01:00,38.2,24.0,0\n2025-06-08 02:00,32.5,22.8,0\n2025-06-08 03:00,34.0,23.4,0\n2025-06-08 04:00,35.0,24.5,0\n2025-06-08 05:00,32.2,23.8,0\n2025-06-08 06:00,41.1,26.0,0\n2025-06-08 07:00,45.5,26.7,0\n2025-06-08 08:00,55.9,29.0,0\n2025-06-08 09:00,61.2,31.0,0\n2025-06-08 10:00,54.3,30.8,0\n2025-06-08 11:00,58.1,32.9,0\n2025-06-08 12:00,56.7,33.0,0\n2025-06-08 13:00,58.5,35.0,0\n2025-06-08 14:00,57.2,35.2,0\n2025-06-08 15:00,62.0,37.1,0\n2025-06-08 16:00,59.4,35.9,0\n2025-06-08 17:00,61.7,35.3,0\n2025-06-08 18:00,63.1,34.7,0\n2025-06-08 19:00,67.4,32.0,0\n2025-06-08 20:00,67.8,31.6,0\n2025-06-08 21:00,63.9,29.1,0\n2025-06-08 22:00,51.3,27.5,0\n2025-06-08 23:00,52.6,27.4,0\n2025-06-09 00:00,53.6,22.7,0\n2025-06-09 01:00,43.9,22.0,0\n2025-06-09 02:00,38.4,20.3,0\n2025-06-09 03:00,39.2,21.0,0\n2025-06-09 04:00,38.0,22.2,0\n2025-06-09 05:00,39.6,22.7,0\n2025-06-09 06:00,45.1,24.2,0\n2025-06-09 07:00,54.7,23.7,0\n2025-06-09 08:00,59.2,27.2,0\n2025-06-09 09:00,65.3,29.3,0\n2025-06-09 10:00,63.0,28.1,0\n2025-06-09 11:00,65.3,30.3,0\n2025-06-09 12:00,62.9,31.3,0\n2025-06-09 13:00,62.8,33.0,0\n2025-06-09 14:00,61.8,32.9,0\n2025-06-09 15:00,66.6,34.2,0\n2025-06-09 16:00,68.0,33.3,0\n2025-06-09 17:00,70.8,33.1,0\n2025-06-09 18:00,71.9,33.0,0\n2025-06-09 19:00,74.4,31.1,0\n2025-06-09 20:00,74.3,29.5,0\n2025-06-09 21:00,71.8,26.9,0\n2025-06-09 22:00,61.1,25.7,0\n2025-06-09 23:00,56.6,25.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-06-11 rise 06:00 9.3 fall 21:00 -7.6\n2025-06-12 rise 08:00 9.3 fall 21:00 -11.2\naverage change 3.72",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-11 00:00,44.2,22.9,1\n2025-06-11 01:00,40.6,22.3,1\n2025-06-11 02:00,35.6,19.7,1\n2025-06-11 03:00,37.0,20.6,1\n2025-06-11 04:00,36.8,22.2,1\n2025-06-11 05:00,37.3,21.3,1\n2025-06-11 06:00,40.4,23.1,1\n2025-06-11 07:00,49.7,24.3,1\n2025-06-11 08:00,57.3,25.9,1\n2025-06-11 09:00,60.6,28.1,1\n2025-06-11 10:00,58.2,28.6,1\n2025-06-11 11:00,57.0,30.2,1\n2025-06-11 12:00,58.2,31.5,1\n2025-06-11 13:00,60.3,32.3,1\n2025-06-11 14:00,58.3,33.2,1\n2025-06-11 15:00,63.9,34.7,1\n2025-06-11 16:00,59.6,32.9,1\n2025-06-11 17:00,63.9,33.4,1\n2025-06-11 18:00,67.3,32.0,1\n2025-06-11 19:00,70.1,30.2,1\n2025-06-11 20:00,67.2,29.6,1\n2025-06-11 21:00,62.3,27.4,1\n2025-06-11 22:00,54.7,24.9,1\n2025-06-11 23:00,53.4,25.2,1\n2025-06-12 00:00,42.0,24.7,0\n2025-06-12 01:00,36.3,23.0,0\n2025-06-12 02:00,34.1,21.0,0\n2025-06-12 03:00,31.8,22.7,0\n2025-06-12 04:00,32.2,22.7,0\n2025-06-12 05:00,32.5,23.3,0\n2025-06-12 06:00,40.4,25.7,0\n2025-06-12 07:00,44.4,25.8,0\n2025-06-12 08:00,49.8,28.0,0\n2025-06-12 09:00,59.1,29.6,0\n2025-06-12 10:00,52.2,30.0,0\n2025-06-12 11:00,53.9,32.3,0\n2025-06-12 12:00,55.3,33.3,0\n2025-06-12 13:00,57.6,33.9,0\n2025-06-12 14:00,53.3,33.7,0\n2025-06-12 15:00,57.2,35.2,0\n2025-06-12 16:00,59.0,34.5,0\n2025-06-12 17:00,58.7,35.0,0\n2025-06-12 18:00,59.6,33.9,0\n2025-06-12 19:00,65.3,31.4,0\n2025-06-12 20:00,65.2,31.2,0\n2025-06-12 21:00,61.6,28.1,0\n2025-06-12 22:00,50.4,26.8,0\n2025-06-12 23:00,48.5,26.4,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-06-15 rise 08:00 6.8 fall 21:00 -9.3\n2025-06-16 rise 05:00 11.7 fall 21:00 -9.5\n2025-06-17 rise 07:00 7.8 fall 21:00 -10.2\naverage change 3.74",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-15 00:00,44.3,26.0,0\n2025-06-15 01:00,40.2,24.7,0\n2025-06-15 02:00,33.6,22.9,0\n2025-06-15 03:00,35.4,23.5,0\n2025-06-15 04:00,33.4,23.8,0\n2025-06-15 05:00,34.3,24.6,0\n2025-06-15 06:00,40.6,26.3,0\n2025-06-15 07:00,47.0,26.5,0\n2025-06-15 08:00,50.3,28.8,0\n2025-06-15 09:00,57.1,31.0,0\n2025-06-15 10:00,53.3,30.6,0\n2025-06-15 11:00,53.3,32.9,0\n2025-06-15 12:00,52.6,33.7,0\n2025-06-15 13:00,56.6,35.8,0\n2025-06-15 14:00,53.6,35.0,0\n2025-06-15 15:00,59.5,37.2,0\n2025-06-15 16:00,60.2,35.9,0\n2025-06-15 17:00,59.9,36.2,0\n2025-06-15 18:00,62.7,34.9,0\n2025-06-15 19:00,62.4,32.7,0\n2025-06-15 20:00,64.7,32.3,0\n2025-06-15 21:00,60.6,29.8,0\n2025-06-15 22:00,51.3,28.4,0\n2025-06-15 23:00,49.2,28.2,0\n2025-06-16 00:00,47.8,24.4,1\n2025-06-16 01:00,41.9,23.3,1\n2025-06-16 02:00,37.1,20.4,1\n2025-06-16 03:00,38.0,22.0,1\n2025-06-16 04:00,35.9,22.8,1\n2025-06-16 05:00,34.3,22.2,1\n2025-06-16 06:00,46.0,24.2,1\n2025-06-16 07:00,49.1,25.4,1\n2025-06-16 08:00,58.4,26.9,1\n2025-06-16 09:00,63.4,29.7,1\n2025-06-16 10:00,57.7,29.6,1\n2025-06-16 11:00,61.7,31.3,1\n2025-06-16 12:00,61.1,32.4,1\n2025-06-16 13:00,62.2,34.1,1\n2025-06-16 14:00,56.5,33.8,1\n2025-06-16 15:00,61.7,34.7,1\n2025-06-16 16:00,63.6,34.5,1\n2025-06-16 17:00,64.1,33.6,1\n2025-06-16 18:00,70.1,33.7,1\n2025-06-16 19:00,72.1,31.3,1\n2025-06-16 20:00,72.5,30.0,1\n2025-06-16 21:00,66.8,27.5,1\n2025-06-16 22:00,57.3,26.4,1\n2025-06-16 23:00,56.5,25.5,1\n2025-06-17 00:00,44.6,24.9,0\n2025-06-17 01:00,38.8,23.1,0\n2025-06-17 02:00,36.8,21.1,0\n2025-06-17 03:00,32.7,22.5,0\n2025-06-17 04:00,33.1,23.8,0\n2025-06-17 05:00,33.4,23.7,0\n2025-06-17 06:00,40.5,25.4,0\n2025-06-17 07:00,46.2,25.0,0\n2025-06-17 08:00,54.0,28.0,0\n2025-06-17 09:00,58.6,29.6,0\n2025-06-17 10:00,57.3,29.9,0\n2025-06-17 11:00,57.4,31.9,0\n2025-06-17 12:00,55.8,33.4,0\n2025-06-17 13:00,58.4,34.1,0\n2025-06-17 14:00,54.6,35.0,0\n2025-06-17 15:00,62.0,36.2,0\n2025-06-17 16:00,60.1,35.2,0\n2025-06-17 17:00,63.2,34.5,0\n2025-06-17 18:00,66.0,34.3,0\n2025-06-17 19:00,68.5,32.1,0\n2025-06-17 20:00,69.2,30.6,0\n2025-06-17 21:00,64.9,29.1,0\n2025-06-17 22:00,54.7,27.2,0\n2025-06-17 23:00,53.8,26.8,0\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-06-19 rise 07:00 6.8 fall 21:00 -7.7\n2025-06-20 rise 05:00 10.6 fall 21:00 -10.3\naverage change 3.52",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-19 00:00,47.1,22.6,0\n2025-06-19 01:00,42.8,21.9,0\n2025-06-19 02:00,39.4,19.8,0\n2025-06-19 03:00,34.6,20.2,0\n2025-06-19 04:00,36.7,21.4,0\n2025-06-19 05:00,37.3,21.0,0\n2025-06-19 06:00,42.9,23.7,0\n2025-06-19 07:00,48.6,24.2,0\n2025-06-19 08:00,55.4,25.9,0\n2025-06-19 09:00,61.6,28.0,0\n2025-06-19 10:00,61.3,28.1,0\n2025-06-19 11:00,58.7,30.0,0\n2025-06-19 12:00,58.9,31.3,0\n2025-06-19 13:00,62.7,33.0,0\n2025-06-19 14:00,56.5,32.3,0\n2025-06-19 15:00,61.7,33.6,0\n2025-06-19 16:00,65.9,33.6,0\n2025-06-19 17:00,65.8,32.7,0\n2025-06-19 18:00,67.4,32.4,0\n2025-06-19 19:00,70.8,29.8,0\n2025-06-19 20:00,71.0,29.1,0\n2025-06-19 21:00,65.6,27.0,0\n2025-06-19 22:00,57.9,25.5,0\n2025-06-19 23:00,55.5,24.5,0\n2025-06-20 00:00,48.2,22.5,1\n2025-06-20 01:00,42.1,22.1,1\n2025-06-20 02:00,36.3,20.4,1\n2025-06-20 03:00,36.2,21.2,1\n2025-06-20 04:00,33.9,21.9,1\n2025-06-20 05:00,34.6,21.8,1\n2025-06-20 06:00,45.2,23.7,1\n2025-06-20 07:00,49.1,24.4,1\n2025-06-20 08:00,55.4,26.0,1\n2025-06-20 09:00,61.9,29.0,1\n2025-06-20 10:00,61.5,27.7,1\n2025-06-20 11:00,60.3,29.8,1\n2025-06-20 12:00,59.3,31.1,1\n2025-06-20 13:00,60.5,33.0,1\n2025-06-20 14:00,60.2,33.4,1\n2025-06-20 15:00,65.0,34.4,1\n2025-06-20 16:00,64.9,33.6,1\n2025-06-20 17:00,65.6,33.8,1\n2025-06-20 18:00,69.1,32.4,1\n2025-06-20 19:00,70.5,30.3,1\n2025-06-20 20:00,71.2,29.2,1\n2025-06-20 21:00,64.7,27.0,1\n2025-06-20 22:00,54.4,25.3,1\n2025-06-20 23:00,53.6,24.9,1\n"
+     }
+    },
+    {
+     "in": "",
+     "out": "2025-06-23 rise 08:00 9.4 fall 21:00 -8.5\n2025-06-24 rise 08:00 10.5 fall 00:00 -7.3\n2025-06-25 rise 05:00 10.5 fall 09:00 -7.6\naverage change 4.29",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-23 00:00,51.5,25.1,0\n2025-06-23 01:00,44.9,23.6,0\n2025-06-23 02:00,38.7,22.7,0\n2025-06-23 03:00,40.8,22.9,0\n2025-06-23 04:00,38.0,23.4,0\n2025-06-23 05:00,38.9,23.5,0\n2025-06-23 06:00,48.1,25.6,0\n2025-06-23 07:00,55.5,26.0,0\n2025-06-23 08:00,59.8,28.5,0\n2025-06-23 09:00,69.2,30.3,0\n2025-06-23 10:00,64.8,30.4,0\n2025-06-23 11:00,65.2,32.7,0\n2025-06-23 12:00,66.8,33.3,0\n2025-06-23 13:00,63.4,34.4,0\n2025-06-23 14:00,61.3,34.9,0\n2025-06-23 15:00,67.7,37.0,0\n2025-06-23 16:00,69.7,35.5,0\n2025-06-23 17:00,69.4,35.5,0\n2025-06-23 18:00,71.2,34.2,0\n2025-06-23 19:00,73.0,32.8,0\n2025-06-23 20:00,78.1,30.9,0\n2025-06-23 21:00,71.1,28.7,0\n2025-06-23 22:00,62.6,27.5,0\n2025-06-23 23:00,56.7,27.1,0\n2025-06-24 00:00,52.6,27.5,0\n2025-06-24 01:00,45.3,26.7,0\n2025-06-24 02:00,41.8,24.9,0\n2025-06-24 03:00,39.0,24.5,0\n2025-06-24 04:00,40.1,25.7,0\n2025-06-24 05:00,38.5,26.2,0\n2025-06-24 06:00,45.5,27.5,0\n2025-06-24 07:00,52.0,28.1,0\n2025-06-24 08:00,60.2,30.5,0\n2025-06-24 09:00,70.7,33.1,0\n2025-06-24 10:00,65.9,32.9,0\n2025-06-24 11:00,64.5,34.7,0\n2025-06-24 12:00,66.4,36.0,0\n2025-06-24 13:00,65.7,37.5,0\n2025-06-24 14:00,62.2,37.4,0\n2025-06-24 15:00,66.7,39.1,0\n2025-06-24 16:00,68.6,37.4,0\n2025-06-24 17:00,70.6,37.8,0\n2025-06-24 18:00,75.9,36.3,0\n2025-06-24 19:00,75.9,34.2,0\n2025-06-24 20:00,77.9,34.1,0\n2025-06-24 21:00,71.2,30.8,0\n2025-06-24 22:00,64.3,29.5,0\n2025-06-24 23:00,57.9,29.1,0\n2025-06-25 00:00,42.6,23.0,0\n2025-06-25 01:00,40.0,21.5,0\n2025-06-25 02:00,35.7,19.8,0\n2025-06-25 03:00,31.0,21.2,0\n2025-06-25 04:00,30.6,21.8,0\n2025-06-25 05:00,30.7,22.1,0\n2025-06-25 06:00,41.2,24.1,0\n2025-06-25 07:00,46.9,24.4,0\n2025-06-25 08:00,50.4,26.0,0\n2025-06-25 09:00,59.1,28.9,0\n2025-06-25 10:00,51.5,28.5,0\n2025-06-25 11:00,53.6,30.7,0\n2025-06-25 12:00,53.9,31.9,0\n2025-06-25 13:00,55.9,32.4,0\n2025-06-25 14:00,52.3,33.1,0\n2025-06-25 15:00,56.2,34.3,0\n2025-06-25 16:00,57.0,33.5,0\n2025-06-25 17:00,61.1,33.7,0\n2025-06-25 18:00,60.2,32.5,0\n2025-06-25 19:00,65.4,30.4,0\n2025-06-25 20:00,63.8,28.7,0\n2025-06-25 21:00,59.1,26.5,0\n2025-06-25 22:00,54.1,26.0,0\n2025-06-25 23:00,47.3,25.5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Within each day the slope is the change from one hour to the next (MW per hour): 2025-06-03 rise 05:00 10.4 fall 20:00 -9.3; 2025-06-04 rise 07:00 10.6 fall 20:00 -7.2. average change 4.01."
+    },
+    {
+     "test": 1,
+     "why": "Within each day the slope is the change from one hour to the next (MW per hour): 2025-06-07 rise 06:00 7.1 fall 00:00 -10.3; 2025-06-08 rise 07:00 10.4 fall 21:00 -12.6; 2025-06-09 rise 06:00 9.6 fall 21:00 -10.7. average change 3.65."
+    },
+    {
+     "test": 2,
+     "why": "Within each day the slope is the change from one hour to the next (MW per hour): 2025-06-11 rise 06:00 9.3 fall 21:00 -7.6; 2025-06-12 rise 08:00 9.3 fall 21:00 -11.2. average change 3.72."
+    }
+   ],
+   "hints": {
+    "idea": "The slope per hour is just the difference between neighbours, because the hours are 1 apart.",
+    "approach": "time.str[:10] is the date and time.str[11:] the hour. Within a day: v[1:] - v[:-1]; np.argmax and np.argmin.",
+    "outline": "Read the CSV; day, hour; for each day: v, hrs, slopes, up, down; print; then the mean of abs(diff) over the whole file."
+   },
+   "tutorial": {
+    "steps": [
+     "Read power.csv; split time into the date and the hour.",
+     "For each date, take that day's demand and hours.",
+     "slopes = v[1:] - v[:-1]; the steepest rise is argmax, the steepest fall argmin.",
+     "Print the day's line, with the hour where each starts.",
+     "Print the mean absolute change over the whole file."
+    ],
+    "why": "A power company plans for the steepest rise: that is when extra supply must be ready. Slopes from data are the same derivative idea, one hour at a time. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"power.csv\")\nday = df[\"time\"].str[:10]\nhour = df[\"time\"].str[11:]\nfor d in day.unique():\n    mask = (day == d).to_numpy()\n    v = df[\"demand_mw\"].to_numpy()[mask]\n    hrs = hour.to_numpy()[mask]\n    slopes = v[1:] - v[:-1]              # megawatts per hour\n    up, down = int(np.argmax(slopes)), int(np.argmin(slopes))\n    print(d, \"rise\", hrs[up], f\"{slopes[up]:.1f}\", \"fall\", hrs[down], f\"{slopes[down]:.1f}\")\nv = df[\"demand_mw\"].to_numpy()\nprint(f\"average change {np.mean(np.abs(v[1:] - v[:-1])):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndf = pd.read_csv(\"power.csv\")\n# for each day: the slope between each hour and the next, the steepest rise and the steepest fall\nprint(\"average change 0.00\")\n"
+   },
+   "mistake": {
+    "text": "Taking slopes across the midnight between two days for a day's rise.",
+    "why": "Work within one date at a time; only the last line uses the whole file."
+   }
+  }
+ ]
+}

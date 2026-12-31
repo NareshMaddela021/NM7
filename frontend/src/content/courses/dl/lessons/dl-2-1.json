@@ -1,0 +1,558 @@
+{
+ "id": "dl-2-1",
+ "course": "dl",
+ "chapter": 2,
+ "n": 1,
+ "title": "One neuron",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out one neuron by hand in numpy: inputs times weights, the sum, the bias (z = w @ x + b), sees it as a tiny linear model and reads the PyTorch line.",
+ "words": [
+  {
+   "te": "న్యూరాన్",
+   "en": "neuron",
+   "meaning": "One small unit of a network: multiplies each input by its weight, adds them up and adds a bias, giving one number z."
+  },
+  {
+   "te": "ఇన్‌పుట్లు",
+   "en": "inputs",
+   "meaning": "The numbers a neuron gets: features of a flat, pixels of a picture, details of a payment."
+  },
+  {
+   "te": "భారం",
+   "en": "weight",
+   "meaning": "How much one input counts in the sum; a negative weight pulls the output down."
+  },
+  {
+   "te": "బయాస్ (స్థిర సంఖ్య)",
+   "en": "bias",
+   "meaning": "A number added at the end, the same for every input; it is the output when all inputs are 0."
+  },
+  {
+   "te": "భారిత మొత్తం",
+   "en": "weighted sum",
+   "meaning": "z = w @ x + b: the sum of input times weight over all inputs, plus the bias."
+  },
+  {
+   "te": "రేఖీయ నమూనా",
+   "en": "linear model",
+   "meaning": "A model whose output is a weighted sum of its inputs plus a number, like linear regression."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Inputs, weights and one sum",
+   "text": "న్యూరాన్ (neuron) అంటే ఒక చిన్న లెక్క చేసే యూనిట్. అది కొన్ని సంఖ్యలను inputs గా తీసుకుంటుంది. ప్రతి input ని దాని భారం (weight) తో గుణిస్తుంది, ఆ గుణకాలన్నీ కలుపుతుంది, చివర బయాస్ (bias) అనే ఒక స్థిర సంఖ్య కలుపుతుంది. ఆ ఫలితమే z. ఇక్కడ ఒక flat: x లో area (1000 sqft లలో) 1.5, bedrooms 3, age 10 సంవత్సరాలు. w లో ఉదాహరణకు తయారు చేసిన weights 50, 8, -0.8. లైన్ వారీగా: x * w ప్రతి జతను గుణిస్తుంది (75, 24, -8). .sum() వాటిని కలుపుతుంది (91). b = 10 కలిపితే z = 101, అంటే సుమారు 101 లక్షలు అని ఈ న్యూరాన్ అంచనా. age weight ప్రతికూలం (negative), కాబట్టి పాత flat ధర తగ్గుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# one flat: area in 1000 sqft, bedrooms, age in years",
+    "x = np.array([1.5, 3, 10])",
+    "w = np.array([50, 8, -0.8])     # how much each input counts (an example)",
+    "b = 10                          # the bias: added at the end",
+    "products = x * w",
+    "print(\"products:\", products)",
+    "print(\"sum of products:\", products.sum())",
+    "z = products.sum() + b",
+    "print(\"z =\", z)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "products: [75. 24. -8.]",
+    "sum of products: 91.0",
+    "z = 101.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# one flat: area in 1000 sqft, bedrooms, age in years",
+        "x = np.array([1.5, 3, 10])",
+        "w = np.array([50, 8, -0.8])     # how much each input counts (an example)",
+        "b = 10                          # the bias: added at the end",
+        "products = x * w",
+        "print(\"products:\", products)",
+        "print(\"sum of products:\", products.sum())",
+        "z = products.sum() + b",
+        "print(\"z =\", z)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "products: [75. 24. -8.]",
+        "sum of products: 91.0",
+        "z = 101.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The sum is a dot product",
+   "text": "గుణించి కలపడం అనేది 1.2 లో నేర్చుకున్న dot product నే. కాబట్టి న్యూరాన్ మొత్తం లెక్క ఒక్క లైన్: z = w @ x + b. ఈ program రెండు దారుల్లో అదే లెక్క చేస్తుంది. లైన్ వారీగా: for loop లో zip(x, w) ప్రతి input ని దాని weight తో జత చేస్తుంది, z_loop లో ఒక్కో గుణకం కలుస్తుంది, చివర b కలుస్తుంది. తర్వాత w @ x + b అదే పనిని ఒకేసారి చేస్తుంది. రెండూ 101.0 ఇస్తాయి. ఎన్ని inputs ఉన్నా (3 అయినా 64 pixels అయినా) సూత్రం మారదు; x, w పొడవులు (lengths) మాత్రం సమానంగా ఉండాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([1.5, 3, 10])",
+    "w = np.array([50, 8, -0.8])",
+    "b = 10",
+    "z_loop = 0",
+    "for xi, wi in zip(x, w):",
+    "    z_loop += xi * wi",
+    "z_loop += b",
+    "z_dot = w @ x + b",
+    "print(\"loop:\", round(float(z_loop), 2))",
+    "print(\"w @ x + b:\", round(float(z_dot), 2))",
+    "print(\"lengths:\", len(x), len(w))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "loop: 101.0",
+    "w @ x + b: 101.0",
+    "lengths: 3 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([1.5, 3, 10])",
+        "w = np.array([50, 8, -0.8])",
+        "b = 10",
+        "z_loop = 0",
+        "for xi, wi in zip(x, w):",
+        "    z_loop += xi * wi",
+        "z_loop += b",
+        "z_dot = w @ x + b",
+        "print(\"loop:\", round(float(z_loop), 2))",
+        "print(\"w @ x + b:\", round(float(z_dot), 2))",
+        "print(\"lengths:\", len(x), len(w))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "loop: 101.0",
+        "w @ x + b: 101.0",
+        "lengths: 3 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A neuron is a tiny linear model",
+   "text": "Machine learning course లోని linear regression గుర్తుందా? ప్రతి feature కి ఒక weight, చివర ఒక intercept. ఒక్క న్యూరాన్ సరిగ్గా అదే: రేఖీయ నమూనా (linear model). ఇక్కడ flats data లోని మూడు flats మీద అదే neuron(x, w, b) function ని పిలుస్తాం. లైన్ వారీగా: def neuron ఒక్క లైన్ లో w @ x + b ఇస్తుంది. flats లో ప్రతి వరుస (row) ఒక flat. for loop ప్రతి flat కి అంచనా లెక్కిస్తుంది, అసలు ధర పక్కన ముద్రిస్తుంది. weights ఉదాహరణకు చేతితో పెట్టినవి కాబట్టి అంచనాలు కొంత దూరంగా ఉన్నాయి (48.6 vs 36.2). సరైన weights ను data నుంచి నేర్చుకోవడం Chapter 4 లో చూస్తాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def neuron(x, w, b):",
+    "    return w @ x + b",
+    "",
+    "w = np.array([50, 8, -0.8])",
+    "b = 10",
+    "# three flats from flats.csv: area in 1000 sqft, bedrooms, age",
+    "flats = np.array([[0.66, 1, 3],",
+    "                  [1.53, 3, 12],",
+    "                  [1.90, 3, 0]])",
+    "actual = [36.2, 97.5, 117.6]",
+    "for x, y in zip(flats, actual):",
+    "    print(\"guess\", round(float(neuron(x, w, b)), 1), \"actual\", y)"
+   ],
+   "newLine": 13,
+   "answer": [
+    "guess 48.6 actual 36.2",
+    "guess 100.9 actual 97.5",
+    "guess 129.0 actual 117.6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def neuron(x, w, b):",
+        "    return w @ x + b",
+        "",
+        "w = np.array([50, 8, -0.8])",
+        "b = 10",
+        "# three flats from flats.csv: area in 1000 sqft, bedrooms, age",
+        "flats = np.array([[0.66, 1, 3],",
+        "                  [1.53, 3, 12],",
+        "                  [1.90, 3, 0]])",
+        "actual = [36.2, 97.5, 117.6]",
+        "for x, y in zip(flats, actual):",
+        "    print(\"guess\", round(float(neuron(x, w, b)), 1), \"actual\", y)"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "guess 48.6 actual 36.2",
+        "guess 100.9 actual 97.5",
+        "guess 129.0 actual 117.6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Another neuron: a payment check score",
+   "text": "అదే న్యూరాన్ వేరే పనికి కూడా పనిచేస్తుంది. UPI fraud check లో ఒక payment కి మూడు inputs అనుకుందాం: మొత్తం (వేల రూపాయల్లో), రాత్రి సమయమా (1 లేదా 0), కొత్త phone నుంచా (1 లేదా 0). Weights ఉదాహరణకు 0.02, 1.5, 2.0, bias -2. లైన్ వారీగా: payments లో ప్రతి వరుస ఒక payment. z = payments @ w + b ప్రతి వరుసకు ఒక score ఇస్తుంది (ఒకేసారి చాలా వరుసలు చేయడం 2.2 లో వివరంగా చూస్తాం). z పెద్దదైతే అనుమానం ఎక్కువ: పగలు, పాత phone నుంచి 2 వేల payment కి z = -1.96, రాత్రి కొత్త phone నుంచి 40 వేల payment కి z = 2.3. ఈ score ను అవును/కాదు నిర్ణయంగా మార్చడం 2.3, 2.4 లో నేర్చుకుంటాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# amount in 1000 rupees, night (1 or 0), new phone (1 or 0)",
+    "payments = np.array([[2, 0, 0],",
+    "                     [40, 1, 1],",
+    "                     [15, 1, 0]])",
+    "w = np.array([0.02, 1.5, 2.0])     # an example, not a real bank's rule",
+    "b = -2",
+    "z = payments @ w + b",
+    "for row, score in zip(payments, z):",
+    "    print(\"payment\", row.tolist(), \"score\", round(float(score), 2))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "payment [2, 0, 0] score -1.96",
+    "payment [40, 1, 1] score 2.3",
+    "payment [15, 1, 0] score -0.2"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# amount in 1000 rupees, night (1 or 0), new phone (1 or 0)",
+        "payments = np.array([[2, 0, 0],",
+        "                     [40, 1, 1],",
+        "                     [15, 1, 0]])",
+        "w = np.array([0.02, 1.5, 2.0])     # an example, not a real bank's rule",
+        "b = -2",
+        "z = payments @ w + b",
+        "for row, score in zip(payments, z):",
+        "    print(\"payment\", row.tolist(), \"score\", round(float(score), 2))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "payment [2, 0, 0] score -1.96",
+        "payment [40, 1, 1] score 2.3",
+        "payment [15, 1, 0] score -0.2"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Add 100 sqft",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అదే flat కి area 1.5 నుంచి 1.6 (అంటే 100 sqft ఎక్కువ) అయింది. మిగతా inputs, weights, bias మారలేదు. z ఎంత మారుతుంది? code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "w = np.array([50, 8, -0.8])",
+    "b = 10",
+    "before = np.array([1.5, 3, 10])",
+    "after = np.array([1.6, 3, 10])",
+    "z1 = w @ before + b",
+    "z2 = w @ after + b",
+    "print(\"before:\", round(float(z1), 2))",
+    "print(\"after:\", round(float(z2), 2))",
+    "print(\"change:\", round(float(z2 - z1), 2))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "before: 101.0",
+    "after: 106.0",
+    "change: 5.0"
+   ],
+   "guess": {
+    "question": "Area goes from 1.5 to 1.6 (in 1000 sqft) and its weight is 50. How much does z change?",
+    "options": [
+     "0.1",
+     "5",
+     "50",
+     "106"
+    ],
+    "answer": 1,
+    "explain": "Only one input changed, by 0.1. Its product changes by weight x change = 50 x 0.1 = 5, so z goes from 101 to 106. The other products and the bias stay the same."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([50, 8, -0.8])",
+        "b = 10",
+        "before = np.array([1.5, 3, 10])",
+        "after = np.array([1.6, 3, 10])",
+        "z1 = w @ before + b",
+        "z2 = w @ after + b",
+        "print(\"before:\", round(float(z1), 2))",
+        "print(\"after:\", round(float(z2), 2))",
+        "print(\"change:\", round(float(z2 - z1), 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "w = np.array([50, 8, -0.8])",
+        "b = 10",
+        "before = np.array([1.5, 3, 10])",
+        "after = np.array([1.6, 3, 10])",
+        "z1 = w @ before + b",
+        "z2 = w @ after + b",
+        "print(\"before:\", round(float(z1), 2))",
+        "print(\"after:\", round(float(z2), 2))",
+        "print(\"change:\", round(float(z2 - z1), 2))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "before: 101.0",
+        "after: 106.0",
+        "change: 5.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: inputs in the wrong order",
+   "text": "చాలామంది చేసే తప్పు: inputs ను weights క్రమంలో కాకుండా వేరే క్రమంలో ఇవ్వడం. Sneha flat ని [age, bedrooms, area] గా రాసింది, కానీ w క్రమం [area, bedrooms, age]. numpy ఏ error ఇవ్వదు: పొడవులు సమానమే కాబట్టి లెక్క జరిగిపోతుంది. కానీ ఇప్పుడు age కి area weight 50 పడింది, z = 101 కి బదులు 532.8 వచ్చింది. లైన్ వారీగా: names జాబితా క్రమాన్ని రాసి పెడుతుంది; చివరి for loop ప్రతి input పక్కన దాని weight ముద్రించి, జతలు సరిగ్గా ఉన్నాయో చూపిస్తుంది. పరిష్కారం (fix): ఒకే క్రమం ఎప్పుడూ వాడండి, names జాబితా పెట్టుకోండి, సందేహం వస్తే ఇలా జతలు ముద్రించి చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "names = [\"area\", \"bedrooms\", \"age\"]",
+    "w = np.array([50, 8, -0.8])",
+    "b = 10",
+    "right = np.array([1.5, 3, 10])     # area, bedrooms, age",
+    "wrong = np.array([10, 3, 1.5])     # age, bedrooms, area: no error!",
+    "print(\"right order:\", round(float(w @ right + b), 2))",
+    "print(\"wrong order:\", round(float(w @ wrong + b), 2))",
+    "for name, xi, wi in zip(names, right, w):",
+    "    print(name, \"input\", float(xi), \"weight\", float(wi))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "right order: 101.0",
+    "wrong order: 532.8",
+    "area input 1.5 weight 50.0",
+    "bedrooms input 3.0 weight 8.0",
+    "age input 10.0 weight -0.8"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "names = [\"area\", \"bedrooms\", \"age\"]",
+        "w = np.array([50, 8, -0.8])",
+        "b = 10",
+        "right = np.array([1.5, 3, 10])     # area, bedrooms, age",
+        "wrong = np.array([10, 3, 1.5])     # age, bedrooms, area: no error!",
+        "print(\"right order:\", round(float(w @ right + b), 2))",
+        "print(\"wrong order:\", round(float(w @ wrong + b), 2))",
+        "for name, xi, wi in zip(names, right, w):",
+        "    print(name, \"input\", float(xi), \"weight\", float(wi))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "right order: 101.0",
+        "wrong order: 532.8",
+        "area input 1.5 weight 50.0",
+        "bedrooms input 3.0 weight 8.0",
+        "age input 10.0 weight -0.8"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "One neuron: z = w @ x + b",
+   "text": "ఇదే ఒక్క న్యూరాన్ (neuron): భారిత మొత్తం (weighted sum) z = w @ x + b. inputs x, weights w, bias b; ఫలితం ఒక సంఖ్య z. ఇది ఒక చిన్న linear model. deep learning లో వేల న్యూరాన్లు ఇదే లెక్క చేస్తాయి; తేడా ఏమిటంటే వాటి weights ను data నుంచి నేర్చుకుంటాయి, వాటిని పొరలుగా (layers) పేర్చుతాయి (Chapter 3). PyTorch లో అదే లెక్క tensors మీద: క్రింద comments గా ఉంది. PyTorch ఈ browser లో నడవదు, కాబట్టి ఆ lines ను Google Colab లో ప్రయత్నించండి. అక్కడ కూడా z = 101 వస్తుంది (tensor(101.)).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def neuron(x, w, b):",
+    "    return w @ x + b",
+    "",
+    "x = np.array([1.5, 3, 10])",
+    "w = np.array([50, 8, -0.8])",
+    "print(\"z =\", round(float(neuron(x, w, 10)), 2))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# x = torch.tensor([1.5, 3.0, 10.0])",
+    "# w = torch.tensor([50.0, 8.0, -0.8])",
+    "# b = torch.tensor(10.0)",
+    "# z = w @ x + b",
+    "# print(z)              # tensor(101.)",
+    "# print(z.item())       # 101.0"
+   ],
+   "newLine": 3,
+   "answer": [
+    "z = 101.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def neuron(x, w, b):",
+        "    return w @ x + b",
+        "",
+        "x = np.array([1.5, 3, 10])",
+        "w = np.array([50, 8, -0.8])",
+        "print(\"z =\", round(float(neuron(x, w, 10)), 2))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# x = torch.tensor([1.5, 3.0, 10.0])",
+        "# w = torch.tensor([50.0, 8.0, -0.8])",
+        "# b = torch.tensor(10.0)",
+        "# z = w @ x + b",
+        "# print(z)              # tensor(101.)",
+        "# print(z.item())       # 101.0"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "z = 101.0"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A neuron takes inputs x, multiplies each by its weight, adds the products and adds a bias: z = w @ x + b.",
+  "The sum of products is the dot product from 1.2, so the whole neuron is one line of numpy.",
+  "One neuron is a tiny linear model, the same as linear regression with one weight per feature.",
+  "A weight's sign says the direction: a positive weight raises z, a negative weight lowers it.",
+  "Changing one input by c changes z by its weight times c.",
+  "Inputs and weights must be in the same order: numpy gives no error when they are not."
+ ],
+ "recap": [
+  "A neuron is a weighted sum plus a bias: z = w @ x + b, one number out.",
+  "The same unit scores a flat's price, a payment's risk or a leaf's spots; only the inputs and weights change.",
+  "In PyTorch it is the same line on tensors, w @ x + b; try it in Google Colab."
+ ]
+}

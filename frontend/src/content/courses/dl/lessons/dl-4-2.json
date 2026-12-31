@@ -1,0 +1,540 @@
+{
+ "id": "dl-4-2",
+ "course": "dl",
+ "chapter": 4,
+ "n": 2,
+ "title": "Backpropagation",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out gradients with the chain rule backwards in numpy: local gradients of a sum, sigmoid, ReLU and a loss, through two layers, and dZ = P - Y for softmax with cross-entropy.",
+ "words": [
+  {
+   "te": "వెనుకకు ప్రసారం",
+   "en": "backpropagation",
+   "meaning": "Working out every weight's gradient by going backwards from the loss, multiplying the local gradients with the chain rule."
+  },
+  {
+   "te": "స్థానిక ప్రవణత",
+   "en": "local gradient",
+   "meaning": "The slope of one small step on its own, like da/dz = a * (1 - a) for sigmoid or 1 or 0 for ReLU."
+  },
+  {
+   "te": "ముందుకు లెక్కించడం",
+   "en": "forward pass",
+   "meaning": "Working out the network from the input to the loss, keeping the values each step needs for the backward pass."
+  },
+  {
+   "te": "ఒక్కచోట ఒకటి",
+   "en": "one-hot",
+   "meaning": "A label written as a vector with 1 for the right class and 0 for every other class."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Forward: a chain of small steps",
+   "text": "ఒక neuron లెక్క నిజానికి చిన్న చిన్న అడుగుల గొలుసు (chain). x = 2, w = 0.5, b = -0.5, సరైన సమాధానం y = 1. మొదటి అడుగు z = w * x + b = 0.5. రెండవది a = sigmoid(z) = 0.6225 (2.3). మూడవది నష్టం L = (a - y) ** 2 = 0.1425. ఇది ముందుకు లెక్కించడం (forward pass, 3.2). ఇప్పుడు ప్రశ్న: w ను కొంచెం మారిస్తే L ఎంత మారుతుంది? అంటే dL/dw. 4.1 లో ఒక్క అడుగు ఉంది కాబట్టి సూత్రం సులభం. ఇక్కడ మూడు అడుగులు ఉన్నాయి: అందుకే 1.4 లోని chain rule కావాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x, w, b, y = 2.0, 0.5, -0.5, 1.0",
+    "z = w * x + b                 # step 1: the sum",
+    "a = 1 / (1 + np.exp(-z))      # step 2: sigmoid",
+    "L = (a - y) ** 2              # step 3: the loss",
+    "print(\"z\", round(z, 4))",
+    "print(\"a\", round(float(a), 4))",
+    "print(\"L\", round(float(L), 4))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "z 0.5",
+    "a 0.6225",
+    "L 0.1425"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x, w, b, y = 2.0, 0.5, -0.5, 1.0",
+        "z = w * x + b                 # step 1: the sum",
+        "a = 1 / (1 + np.exp(-z))      # step 2: sigmoid",
+        "L = (a - y) ** 2              # step 3: the loss",
+        "print(\"z\", round(z, 4))",
+        "print(\"a\", round(float(a), 4))",
+        "print(\"L\", round(float(L), 4))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "z 0.5",
+        "a 0.6225",
+        "L 0.1425"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Backward: multiply the local gradients",
+   "text": "వెనక్కి వెళ్తూ ప్రతి అడుగు యొక్క స్థానిక ప్రవణత (local gradient) లెక్కిస్తాం. L = (a - y) ** 2 కి dL/da = 2 * (a - y) = -0.7551. sigmoid కి da/dz = a * (1 - a) = 0.235. z = w * x + b కి dz/dw = x = 2, dz/db = 1. chain rule: dL/dw = dL/da * da/dz * dz/dw = -0.3549, dL/db = -0.1774. ఇదే వెనుకకు ప్రసారం (backpropagation): loss నుంచి వెనక్కి, ప్రతి అడుగు దగ్గర దాని local gradient తో గుణించడం. చివరి line tiny step (1.3) తో అదే -0.3549 వస్తుందని చూపిస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x, w, b, y = 2.0, 0.5, -0.5, 1.0",
+    "z = w * x + b",
+    "a = 1 / (1 + np.exp(-z))",
+    "dL_da = 2 * (a - y)           # local gradient of the loss",
+    "da_dz = a * (1 - a)           # local gradient of sigmoid",
+    "dL_dw = dL_da * da_dz * x     # dz/dw = x",
+    "dL_db = dL_da * da_dz * 1     # dz/db = 1",
+    "print(\"dL/da\", round(float(dL_da), 4), \"da/dz\", round(float(da_dz), 4))",
+    "print(\"dL/dw\", round(float(dL_dw), 4), \"dL/db\", round(float(dL_db), 4))",
+    "",
+    "def loss(w):",
+    "    return (1 / (1 + np.exp(-(w * x + b))) - y) ** 2",
+    "h = 1e-6",
+    "print(\"tiny step\", round(float((loss(w + h) - loss(w)) / h), 4))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "dL/da -0.7551 da/dz 0.235",
+    "dL/dw -0.3549 dL/db -0.1774",
+    "tiny step -0.3549"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x, w, b, y = 2.0, 0.5, -0.5, 1.0",
+        "z = w * x + b",
+        "a = 1 / (1 + np.exp(-z))",
+        "dL_da = 2 * (a - y)           # local gradient of the loss",
+        "da_dz = a * (1 - a)           # local gradient of sigmoid",
+        "dL_dw = dL_da * da_dz * x     # dz/dw = x",
+        "dL_db = dL_da * da_dz * 1     # dz/db = 1",
+        "print(\"dL/da\", round(float(dL_da), 4), \"da/dz\", round(float(da_dz), 4))",
+        "print(\"dL/dw\", round(float(dL_dw), 4), \"dL/db\", round(float(dL_db), 4))",
+        "",
+        "def loss(w):",
+        "    return (1 / (1 + np.exp(-(w * x + b))) - y) ** 2",
+        "h = 1e-6",
+        "print(\"tiny step\", round(float((loss(w + h) - loss(w)) / h), 4))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dL/da -0.7551 da/dz 0.235",
+        "dL/dw -0.3549 dL/db -0.1774",
+        "tiny step -0.3549"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Two layers: the gradient flows back",
+   "text": "ఇప్పుడు రెండు పొరలు (layers): z1 = w1 * x, h = relu(z1), yhat = w2 * h, L = (yhat - y) ** 2. వెనక్కి: ముందు d_yhat = 2 * (yhat - y) = -4.88. పై పొర బరువుకు dw2 = d_yhat * h = -5.856. తర్వాత gradient కింది పొరకు ప్రవహిస్తుంది: dh = d_yhat * w2 = 5.856. ReLU యొక్క local gradient z1 > 0 అయితే 1, లేకపోతే 0: కాబట్టి dz1 = dh * (z1 > 0). చివరగా dw1 = dz1 * x = 8.784. ప్రతి పొర తన బరువుల gradient ను, కింది పొరకు పంపే gradient ను రెండింటినీ ఇస్తుంది. లక్షల బరువులున్న network లో కూడా ఇదే క్రమం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x, w1, w2, y = 1.5, 0.8, -1.2, 1.0",
+    "z1 = w1 * x",
+    "h = max(0.0, z1)              # ReLU",
+    "yhat = w2 * h",
+    "L = (yhat - y) ** 2",
+    "d_yhat = 2 * (yhat - y)       # start at the loss",
+    "dw2 = d_yhat * h              # gradient of the top weight",
+    "dh = d_yhat * w2              # sent down to the layer below",
+    "dz1 = dh * (z1 > 0)           # ReLU passes it only if z1 > 0",
+    "dw1 = dz1 * x",
+    "print(\"L\", round(L, 4))",
+    "print(\"d_yhat\", round(d_yhat, 4), \"dw2\", round(dw2, 4))",
+    "print(\"dh\", round(dh, 4), \"dw1\", round(dw1, 4))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "L 5.9536",
+    "d_yhat -4.88 dw2 -5.856",
+    "dh 5.856 dw1 8.784"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x, w1, w2, y = 1.5, 0.8, -1.2, 1.0",
+        "z1 = w1 * x",
+        "h = max(0.0, z1)              # ReLU",
+        "yhat = w2 * h",
+        "L = (yhat - y) ** 2",
+        "d_yhat = 2 * (yhat - y)       # start at the loss",
+        "dw2 = d_yhat * h              # gradient of the top weight",
+        "dh = d_yhat * w2              # sent down to the layer below",
+        "dz1 = dh * (z1 > 0)           # ReLU passes it only if z1 > 0",
+        "dw1 = dz1 * x",
+        "print(\"L\", round(L, 4))",
+        "print(\"d_yhat\", round(d_yhat, 4), \"dw2\", round(dw2, 4))",
+        "print(\"dh\", round(dh, 4), \"dw1\", round(dw1, 4))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "L 5.9536",
+        "d_yhat -4.88 dw2 -5.856",
+        "dh 5.856 dw1 8.784"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Softmax and cross-entropy: dZ = P - Y",
+   "text": "వర్గీకరణ (classification) network చివర softmax, తర్వాత cross-entropy (3.3) ఉంటాయి. వాటి gradient కి ఒక అందమైన చిన్న సూత్రం ఉంది: dZ = P - Y. P softmax సంభావ్యతలు, Y సరైన తరగతికి 1, మిగతావాటికి 0 (one-hot). z = [2.0, 1.0, 0.1], సరైన తరగతి 0: P = [0.659, 0.242, 0.099], loss 0.417, dZ = [-0.341, 0.242, 0.099]. సరైన తరగతి score పెరగాలి (మైనస్), మిగతావి తగ్గాలి (ప్లస్). కోడ్ లో for loop ప్రతి z ను tiny step తో కదిపి అదే సంఖ్యలు వస్తాయని చూపిస్తుంది. digits, crop photos, reviews: అన్ని classifiers లో ఇదే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def ce(z, true):",
+    "    P = np.exp(z - z.max()) / np.exp(z - z.max()).sum()",
+    "    return P, -np.log(P[true])",
+    "",
+    "z = np.array([2.0, 1.0, 0.1])",
+    "P, L = ce(z, 0)",
+    "Y = np.array([1.0, 0.0, 0.0])          # one-hot: class 0 is right",
+    "dZ = P - Y",
+    "print(\"P\", np.round(P, 3), \"loss\", round(float(L), 3))",
+    "print(\"dZ\", np.round(dZ, 3))",
+    "h = 1e-6",
+    "tiny = [(ce(z + h * np.eye(3)[j], 0)[1] - L) / h for j in range(3)]",
+    "print(\"tiny\", np.round(tiny, 3))"
+   ],
+   "newLine": 9,
+   "answer": [
+    "P [0.659 0.242 0.099] loss 0.417",
+    "dZ [-0.341  0.242  0.099]",
+    "tiny [-0.341  0.242  0.099]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def ce(z, true):",
+        "    P = np.exp(z - z.max()) / np.exp(z - z.max()).sum()",
+        "    return P, -np.log(P[true])",
+        "",
+        "z = np.array([2.0, 1.0, 0.1])",
+        "P, L = ce(z, 0)",
+        "Y = np.array([1.0, 0.0, 0.0])          # one-hot: class 0 is right",
+        "dZ = P - Y",
+        "print(\"P\", np.round(P, 3), \"loss\", round(float(L), 3))",
+        "print(\"dZ\", np.round(dZ, 3))",
+        "h = 1e-6",
+        "tiny = [(ce(z + h * np.eye(3)[j], 0)[1] - L) / h for j in range(3)]",
+        "print(\"tiny\", np.round(tiny, 3))"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "P [0.659 0.242 0.099] loss 0.417",
+        "dZ [-0.341  0.242  0.099]",
+        "tiny [-0.341  0.242  0.099]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Guess dZ",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక digit picture కి network ఇచ్చిన softmax P = [0.7, 0.2, 0.1], సరైన తరగతి 0. dZ = P - Y ఎంత? లెక్క చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "P = np.array([0.7, 0.2, 0.1])",
+    "Y = np.array([1.0, 0.0, 0.0])",
+    "print(\"dZ\", np.round(P - Y, 2))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "dZ [-0.3  0.2  0.1]"
+   ],
+   "guess": {
+    "question": "P = [0.7, 0.2, 0.1] and the right class is 0. What is dZ = P - Y?",
+    "options": [
+     "[0.7, 0.2, 0.1]",
+     "[-0.3, 0.2, 0.1]",
+     "[0.3, -0.2, -0.1]",
+     "[-0.7, 0.8, 0.9]"
+    ],
+    "answer": 1,
+    "explain": "Y is [1, 0, 0], so dZ = [0.7 - 1, 0.2 - 0, 0.1 - 0] = [-0.3, 0.2, 0.1]. The right class gets a negative gradient, so gradient descent pushes its score up."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "P = np.array([0.7, 0.2, 0.1])",
+        "Y = np.array([1.0, 0.0, 0.0])",
+        "print(\"dZ\", np.round(P - Y, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "P = np.array([0.7, 0.2, 0.1])",
+        "Y = np.array([1.0, 0.0, 0.0])",
+        "print(\"dZ\", np.round(P - Y, 2))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dZ [-0.3  0.2  0.1]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: skipping a local gradient",
+   "text": "చాలామంది చేసే తప్పు: గొలుసులో ఒక local gradient ను మర్చిపోవడం. Ravi sigmoid ను మర్చిపోయి dL/dw = dL/da * x అని రాస్తాడు. అతనికి -1.5102 వస్తుంది, సరైనది -0.3549, tiny step కూడా -0.3549 ఇస్తుంది. error message రాదు, network నెమ్మదిగా లేదా తప్పుగా నేర్చుకుంటుంది అంతే. సరిచేయడం: ముందుకు వెళ్ళిన ప్రతి అడుగుకూ (sum, activation, loss) వెనక్కి ఒక గుణకం ఉండాలి. కొత్త gradient కోడ్ రాసినప్పుడల్లా tiny step తో పోల్చి చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x, w, b, y = 2.0, 0.5, -0.5, 1.0",
+    "a = 1 / (1 + np.exp(-(w * x + b)))",
+    "wrong = 2 * (a - y) * x                  # sigmoid's a * (1 - a) is missing",
+    "right = 2 * (a - y) * a * (1 - a) * x",
+    "loss = lambda w: (1 / (1 + np.exp(-(w * x + b))) - y) ** 2",
+    "tiny = (loss(w + 1e-6) - loss(w)) / 1e-6",
+    "print(\"wrong:\", round(float(wrong), 4))",
+    "print(\"right:\", round(float(right), 4))",
+    "print(\"tiny step:\", round(float(tiny), 4))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "wrong: -1.5102",
+    "right: -0.3549",
+    "tiny step: -0.3549"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x, w, b, y = 2.0, 0.5, -0.5, 1.0",
+        "a = 1 / (1 + np.exp(-(w * x + b)))",
+        "wrong = 2 * (a - y) * x                  # sigmoid's a * (1 - a) is missing",
+        "right = 2 * (a - y) * a * (1 - a) * x",
+        "loss = lambda w: (1 / (1 + np.exp(-(w * x + b))) - y) ** 2",
+        "tiny = (loss(w + 1e-6) - loss(w)) / 1e-6",
+        "print(\"wrong:\", round(float(wrong), 4))",
+        "print(\"right:\", round(float(right), 4))",
+        "print(\"tiny step:\", round(float(tiny), 4))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong: -1.5102",
+        "right: -0.3549",
+        "tiny step: -0.3549"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Backpropagation: the chain rule, backwards",
+   "text": "ఇదే వెనుకకు ప్రసారం (backpropagation): forward లో ప్రతి అడుగు విలువలను దాచుకుంటుంది, backward లో loss నుంచి మొదలుపెట్టి ప్రతి అడుగు local gradient తో గుణిస్తూ వెనక్కి వెళ్తుంది. ఒకే ఒక backward pass అన్ని బరువుల gradients ఇస్తుంది, ఒక్కో బరువుకు విడిగా tiny step అవసరం లేదు. అందుకే లక్షల బరువుల network కూడా నేర్చుకోగలదు. PyTorch లో loss.backward() ఇదే చేస్తుంది: ఆ lines comments, Google Colab లో ప్రయత్నించండి. అక్కడ w.grad = -0.3549, మన చేతి లెక్కతో సమానం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def backprop(x, w, b, y):",
+    "    z = w * x + b                     # forward, keep the values",
+    "    a = 1 / (1 + np.exp(-z))",
+    "    dz = 2 * (a - y) * a * (1 - a)    # backward from the loss",
+    "    return dz * x, dz                 # dL/dw, dL/db",
+    "",
+    "dw, db = backprop(2.0, 0.5, -0.5, 1.0)",
+    "print(\"dw\", round(float(dw), 4), \"db\", round(float(db), 4))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# x, y = torch.tensor(2.0), torch.tensor(1.0)",
+    "# w = torch.tensor(0.5, requires_grad=True)",
+    "# b = torch.tensor(-0.5, requires_grad=True)",
+    "# L = (torch.sigmoid(w * x + b) - y) ** 2",
+    "# L.backward()                          # backpropagation",
+    "# print(round(w.grad.item(), 4))        # -0.3549",
+    "# print(round(b.grad.item(), 4))        # -0.1774"
+   ],
+   "newLine": 5,
+   "answer": [
+    "dw -0.3549 db -0.1774"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def backprop(x, w, b, y):",
+        "    z = w * x + b                     # forward, keep the values",
+        "    a = 1 / (1 + np.exp(-z))",
+        "    dz = 2 * (a - y) * a * (1 - a)    # backward from the loss",
+        "    return dz * x, dz                 # dL/dw, dL/db",
+        "",
+        "dw, db = backprop(2.0, 0.5, -0.5, 1.0)",
+        "print(\"dw\", round(float(dw), 4), \"db\", round(float(db), 4))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# x, y = torch.tensor(2.0), torch.tensor(1.0)",
+        "# w = torch.tensor(0.5, requires_grad=True)",
+        "# b = torch.tensor(-0.5, requires_grad=True)",
+        "# L = (torch.sigmoid(w * x + b) - y) ** 2",
+        "# L.backward()                          # backpropagation",
+        "# print(round(w.grad.item(), 4))        # -0.3549",
+        "# print(round(b.grad.item(), 4))        # -0.1774"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dw -0.3549 db -0.1774"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A network is a chain of small steps: sums, activations and the loss.",
+  "Backpropagation goes from the loss backwards and multiplies the local gradient of every step (the chain rule, 1.4).",
+  "Local gradients: sigmoid a * (1 - a), ReLU 1 if z > 0 else 0, a sum w * x gives x for w and w for x.",
+  "Each layer gives the gradient of its own weights and the gradient it sends to the layer below.",
+  "Softmax with cross-entropy has the short gradient dZ = P - Y.",
+  "Check a new gradient with a tiny step: both numbers must agree."
+ ],
+ "recap": [
+  "Forward keeps the values; backward starts at the loss and multiplies local gradients step by step.",
+  "For classification the gradient at the scores is simply P - Y.",
+  "PyTorch's loss.backward() runs backpropagation for every weight at once; try it in Google Colab."
+ ]
+}

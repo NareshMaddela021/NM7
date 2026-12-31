@@ -1,0 +1,549 @@
+{
+ "id": "dl-3-4",
+ "course": "dl",
+ "chapter": 3,
+ "n": 4,
+ "title": "Why depth helps",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student sees why depth helps: stacked ReLU folds double the pieces, layers build features on features, and deep networks can need fewer weights than wide ones; counts weights in numpy and PyTorch.",
+ "words": [
+  {
+   "te": "లోతు",
+   "en": "depth",
+   "meaning": "The number of layers one after another in a network. A deep network has many hidden layers."
+  },
+  {
+   "te": "వెడల్పు",
+   "en": "width",
+   "meaning": "The number of neurons in a layer. A wide network has few layers with many neurons each."
+  },
+  {
+   "te": "లక్షణాల మీద లక్షణాలు",
+   "en": "features on features",
+   "meaning": "Each layer builds new features from the previous layer's features: strokes, then shapes, then digits."
+  },
+  {
+   "te": "సరళ ముక్కలు",
+   "en": "linear pieces",
+   "meaning": "The straight parts a ReLU network's curve is made of; more pieces means a more detailed shape."
+  },
+  {
+   "te": "మడత",
+   "en": "fold",
+   "meaning": "What a layer like the tent does: it bends its input back on itself, so the next layer sees the pattern twice."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "One layer makes one fold",
+   "text": "లోతు (depth) అంటే ఎన్ని పొరలు ఒకదాని తర్వాత ఒకటి ఉన్నాయో. ఎందుకు లోతు ఉపయోగం? ఒక చిన్న ఉదాహరణ: రెండు ReLU neurons ఉన్న ఒక పొర ఒక గుడారం (tent) ఆకారం చేస్తుంది: t(x) = 2 relu(x) - 4 relu(x - 0.5). x = 0 నుంచి 0.5 వరకు అది 0 నుంచి 1 కి ఎక్కుతుంది, తర్వాత 1 వరకు మళ్ళీ 0 కి దిగుతుంది. అంటే [0, 1] ను మధ్యలో మడతపెట్టింది (fold). లైన్ వారీగా: relu అదే np.maximum(0, z), tent రెండు neurons ను weights 2, -4 తో కలుపుతుంది, xs ఐదు బిందువులు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def relu(z):",
+    "    return np.maximum(0, z)",
+    "",
+    "def tent(x):                      # one layer of 2 ReLU neurons",
+    "    return 2 * relu(x) - 4 * relu(x - 0.5)",
+    "",
+    "xs = np.array([0, 0.25, 0.5, 0.75, 1])",
+    "print(\"x:   \", xs)",
+    "print(\"tent:\", tent(xs))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "x:    [0.   0.25 0.5  0.75 1.  ]",
+    "tent: [0.  0.5 1.  0.5 0. ]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def relu(z):",
+        "    return np.maximum(0, z)",
+        "",
+        "def tent(x):                      # one layer of 2 ReLU neurons",
+        "    return 2 * relu(x) - 4 * relu(x - 0.5)",
+        "",
+        "xs = np.array([0, 0.25, 0.5, 0.75, 1])",
+        "print(\"x:   \", xs)",
+        "print(\"tent:\", tent(xs))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "x:    [0.   0.25 0.5  0.75 1.  ]",
+        "tent: [0.  0.5 1.  0.5 0. ]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Stack the fold: features on features",
+   "text": "ఇప్పుడు అదే పొరను మళ్ళీ మళ్ళీ పెడదాం: tent(tent(x)). రెండవ పొర మొదటి పొర output ను మళ్ళీ మడతపెడుతుంది, కాబట్టి రెండు పళ్ళు (teeth) వస్తాయి; మూడు పొరలకు నాలుగు. ప్రతి కొత్త పొర ముందు పొర చేసిన లక్షణాల (features) మీద కొత్త లక్షణం కడుతుంది: లక్షణాల మీద లక్షణాలు (features on features). లైన్ వారీగా: loop ప్రతిసారి y = tent(y) చేస్తుంది, x ను 0 నుంచి 1 వరకు 0.125 అడుగులతో చూస్తాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def tent(x):",
+    "    return 2 * np.maximum(0, x) - 4 * np.maximum(0, x - 0.5)",
+    "",
+    "xs = np.linspace(0, 1, 9)        # 0, 0.125, ..., 1",
+    "y = xs",
+    "for depth in [1, 2, 3]:",
+    "    y = tent(y)",
+    "    print(\"depth\", depth, \" \".join(f\"{v:.2f}\" for v in y))"
+   ],
+   "newLine": 8,
+   "answer": [
+    "depth 1 0.00 0.25 0.50 0.75 1.00 0.75 0.50 0.25 0.00",
+    "depth 2 0.00 0.50 1.00 0.50 0.00 0.50 1.00 0.50 0.00",
+    "depth 3 0.00 1.00 0.00 1.00 0.00 1.00 0.00 1.00 0.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def tent(x):",
+        "    return 2 * np.maximum(0, x) - 4 * np.maximum(0, x - 0.5)",
+        "",
+        "xs = np.linspace(0, 1, 9)        # 0, 0.125, ..., 1",
+        "y = xs",
+        "for depth in [1, 2, 3]:",
+        "    y = tent(y)",
+        "    print(\"depth\", depth, \" \".join(f\"{v:.2f}\" for v in y))"
+       ],
+       "cur": 8
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 1 0.00 0.25 0.50 0.75 1.00 0.75 0.50 0.25 0.00",
+        "depth 2 0.00 0.50 1.00 0.50 0.00 0.50 1.00 0.50 0.00",
+        "depth 3 0.00 1.00 0.00 1.00 0.00 1.00 0.00 1.00 0.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Pieces grow with depth",
+   "text": "ఒక ReLU network ఇచ్చే వక్రం (curve) సరళ ముక్కల (linear pieces) తో కట్టబడింది. ముక్కలను లెక్కిద్దాం: సన్నని grid మీద వాలు (slope) ఎన్నిసార్లు మారిందో లెక్కించి 1 కలుపుతాం. k పొరల tent లో 2k neurons, 2 ఘాతం k ముక్కలు. ఒకే వెడల్పాటి పొర (wide layer) లో n ReLU neurons అయితే గరిష్ఠంగా n + 1 ముక్కలు మాత్రమే, అంటే అదే వక్రానికి 2 ఘాతం k - 1 neurons కావాలి. 6 పొరలకు 12 neurons చాలు, ఒకే పొరకు 63. ఇదే లోతు యొక్క బలం: తక్కువ neurons తో ఎక్కువ ఆకారం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def tent(x):",
+    "    return 2 * np.maximum(0, x) - 4 * np.maximum(0, x - 0.5)",
+    "",
+    "def pieces(y):",
+    "    slopes = np.diff(y)",
+    "    return 1 + int((np.abs(np.diff(slopes)) > 1e-9).sum())",
+    "",
+    "xs = np.linspace(0, 1, 2 ** 8 + 1)   # the kinks fall on grid points",
+    "y = xs",
+    "for k in range(1, 7):",
+    "    y = tent(y)",
+    "    print(f\"depth {k}: {2 * k} neurons, {pieces(y)} pieces; one wide layer needs {pieces(y) - 1} neurons\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "depth 1: 2 neurons, 2 pieces; one wide layer needs 1 neurons",
+    "depth 2: 4 neurons, 4 pieces; one wide layer needs 3 neurons",
+    "depth 3: 6 neurons, 8 pieces; one wide layer needs 7 neurons",
+    "depth 4: 8 neurons, 16 pieces; one wide layer needs 15 neurons",
+    "depth 5: 10 neurons, 32 pieces; one wide layer needs 31 neurons",
+    "depth 6: 12 neurons, 64 pieces; one wide layer needs 63 neurons"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def tent(x):",
+        "    return 2 * np.maximum(0, x) - 4 * np.maximum(0, x - 0.5)",
+        "",
+        "def pieces(y):",
+        "    slopes = np.diff(y)",
+        "    return 1 + int((np.abs(np.diff(slopes)) > 1e-9).sum())",
+        "",
+        "xs = np.linspace(0, 1, 2 ** 8 + 1)   # the kinks fall on grid points",
+        "y = xs",
+        "for k in range(1, 7):",
+        "    y = tent(y)",
+        "    print(f\"depth {k}: {2 * k} neurons, {pieces(y)} pieces; one wide layer needs {pieces(y) - 1} neurons\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 1: 2 neurons, 2 pieces; one wide layer needs 1 neurons",
+        "depth 2: 4 neurons, 4 pieces; one wide layer needs 3 neurons",
+        "depth 3: 6 neurons, 8 pieces; one wide layer needs 7 neurons",
+        "depth 4: 8 neurons, 16 pieces; one wide layer needs 15 neurons",
+        "depth 5: 10 neurons, 32 pieces; one wide layer needs 31 neurons",
+        "depth 6: 12 neurons, 64 pieces; one wide layer needs 63 neurons"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Features on features in a digit",
+   "text": "చేతిరాత అంకెలలో (digits) కూడా ఇదే జరుగుతుంది. మొదటి పొర చిన్న లక్షణాలు చూస్తుంది: ఇక్కడ ప్రతి వరుసలోని ఇంకు (row ink), 8 లక్షణాలు. W1 (64, 8) ను code తో కడతాం: column r లో వరుస r యొక్క 8 pixels కి 1. రెండవ పొర వాటిని కలుపుతుంది: పైన బరువుగా (top heavy) అంటే పై రెండు వరుసలు మైనస్ కింది రెండు, కింద బరువుగా అంటే దాని వ్యతిరేకం. 7 అంకె పైన బరువు, ReLU తో కింది లక్షణం 0. నిజమైన network ఈ weights ను తానే నేర్చుకుంటుంది (Chapter 4); ఇక్కడ చూపడానికి చేతితో పెట్టాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "img = np.array([[0, 8, 16, 16, 16, 16, 8, 0],     # a handwritten 7 (made up)",
+    "                [0, 0, 0, 0, 0, 12, 10, 0],",
+    "                [0, 0, 0, 0, 4, 14, 0, 0],",
+    "                [0, 0, 0, 0, 12, 6, 0, 0],",
+    "                [0, 0, 0, 6, 12, 0, 0, 0],",
+    "                [0, 0, 0, 12, 6, 0, 0, 0],",
+    "                [0, 0, 4, 14, 0, 0, 0, 0],",
+    "                [0, 0, 8, 10, 0, 0, 0, 0]])",
+    "x = img.reshape(64) / 16",
+    "W1 = np.zeros((64, 8))",
+    "for r in range(8):",
+    "    W1[r * 8:(r + 1) * 8, r] = 1          # neuron r adds up row r",
+    "ink = np.maximum(0, x @ W1)",
+    "W2 = np.zeros((8, 2))",
+    "W2[[0, 1], 0], W2[[6, 7], 0] = 1, -1      # top heavy",
+    "W2[[0, 1], 1], W2[[6, 7], 1] = -1, 1      # bottom heavy",
+    "top_bottom = np.maximum(0, ink @ W2)",
+    "print(\"row ink:\", \" \".join(f\"{v:.2f}\" for v in ink))",
+    "print(\"top heavy, bottom heavy:\", \" \".join(f\"{v:.3f}\" for v in top_bottom))"
+   ],
+   "newLine": 15,
+   "answer": [
+    "row ink: 5.00 1.38 1.12 1.12 1.12 1.12 1.12 1.12",
+    "top heavy, bottom heavy: 4.125 0.000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "img = np.array([[0, 8, 16, 16, 16, 16, 8, 0],     # a handwritten 7 (made up)",
+        "                [0, 0, 0, 0, 0, 12, 10, 0],",
+        "                [0, 0, 0, 0, 4, 14, 0, 0],",
+        "                [0, 0, 0, 0, 12, 6, 0, 0],",
+        "                [0, 0, 0, 6, 12, 0, 0, 0],",
+        "                [0, 0, 0, 12, 6, 0, 0, 0],",
+        "                [0, 0, 4, 14, 0, 0, 0, 0],",
+        "                [0, 0, 8, 10, 0, 0, 0, 0]])",
+        "x = img.reshape(64) / 16",
+        "W1 = np.zeros((64, 8))",
+        "for r in range(8):",
+        "    W1[r * 8:(r + 1) * 8, r] = 1          # neuron r adds up row r",
+        "ink = np.maximum(0, x @ W1)",
+        "W2 = np.zeros((8, 2))",
+        "W2[[0, 1], 0], W2[[6, 7], 0] = 1, -1      # top heavy",
+        "W2[[0, 1], 1], W2[[6, 7], 1] = -1, 1      # bottom heavy",
+        "top_bottom = np.maximum(0, ink @ W2)",
+        "print(\"row ink:\", \" \".join(f\"{v:.2f}\" for v in ink))",
+        "print(\"top heavy, bottom heavy:\", \" \".join(f\"{v:.3f}\" for v in top_bottom))"
+       ],
+       "cur": 15
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "row ink: 5.00 1.38 1.12 1.12 1.12 1.12 1.12 1.12",
+        "top heavy, bottom heavy: 4.125 0.000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Wide or deep: which is bigger?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Digits కోసం రెండు networks: ఒకటి వెడల్పు (wide), 64, 256, 10; మరొకటి లోతు (deep), 64, 64, 64, 64, 10. ఏ దానికి ఎక్కువ weights? Code చదివి, numbers చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def count(sizes):",
+    "    return sum(a * c + c for a, c in zip(sizes[:-1], sizes[1:]))",
+    "",
+    "print(\"wide 64 256 10:\", count([64, 256, 10]))",
+    "print(\"deep 64 64 64 64 10:\", count([64, 64, 64, 64, 10]))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "wide 64 256 10: 19210",
+    "deep 64 64 64 64 10: 13130"
+   ],
+   "guess": {
+    "question": "Which network has more weights?",
+    "options": [
+     "The deep one, because it has more layers",
+     "Both have the same",
+     "The wide one",
+     "It depends on the data"
+    ],
+    "answer": 2,
+    "explain": "Wide: 64 x 256 + 256 + 256 x 10 + 10 = 19,210. Deep: three layers of 64 x 64 + 64 = 4,160 each, plus 64 x 10 + 10 = 650, so 13,130. More layers does not mean more weights."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def count(sizes):",
+        "    return sum(a * c + c for a, c in zip(sizes[:-1], sizes[1:]))",
+        "",
+        "print(\"wide 64 256 10:\", count([64, 256, 10]))",
+        "print(\"deep 64 64 64 64 10:\", count([64, 64, 64, 64, 10]))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def count(sizes):",
+        "    return sum(a * c + c for a, c in zip(sizes[:-1], sizes[1:]))",
+        "",
+        "print(\"wide 64 256 10:\", count([64, 256, 10]))",
+        "print(\"deep 64 64 64 64 10:\", count([64, 64, 64, 64, 10]))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wide 64 256 10: 19210",
+        "deep 64 64 64 64 10: 13130"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: layers without ReLU add no depth",
+   "text": "చాలామంది చేసే తప్పు: ఎక్కువ పొరలు పెడితే చాలు అనుకోవడం, కానీ activation లేకుండా. ReLU తీసేస్తే tent ఒక సాదా రేఖ (line) అవుతుంది: 2x - 4(x - 0.5) = 2 - 2x. ఎన్ని పొరలు పేర్చినా రేఖ మీద రేఖ రేఖే, ముక్కలు ఎప్పుడూ 1 (3.2 లో చూసినట్టు). Code ReLU తో మరియు లేకుండా ముక్కలను లెక్కిస్తుంది: 2, 4, 8 మరియు 1, 1, 1. సరిచేయడం: ప్రతి hidden layer తర్వాత ReLU పెట్టండి. లోతు అంటే పొరల సంఖ్య మాత్రమే కాదు, మధ్యలో వంపులు (non-linear activations) కూడా.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def pieces(y):",
+    "    return 1 + int((np.abs(np.diff(np.diff(y))) > 1e-9).sum())",
+    "",
+    "relu_tent = lambda x: 2 * np.maximum(0, x) - 4 * np.maximum(0, x - 0.5)",
+    "line_tent = lambda x: 2 * x - 4 * (x - 0.5)        # ReLU forgotten",
+    "xs = np.linspace(0, 1, 257)",
+    "a, b = xs, xs",
+    "for k in [1, 2, 3]:",
+    "    a, b = relu_tent(a), line_tent(b)",
+    "    print(f\"depth {k}: with ReLU {pieces(a)} pieces, without ReLU {pieces(b)} piece\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "depth 1: with ReLU 2 pieces, without ReLU 1 piece",
+    "depth 2: with ReLU 4 pieces, without ReLU 1 piece",
+    "depth 3: with ReLU 8 pieces, without ReLU 1 piece"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def pieces(y):",
+        "    return 1 + int((np.abs(np.diff(np.diff(y))) > 1e-9).sum())",
+        "",
+        "relu_tent = lambda x: 2 * np.maximum(0, x) - 4 * np.maximum(0, x - 0.5)",
+        "line_tent = lambda x: 2 * x - 4 * (x - 0.5)        # ReLU forgotten",
+        "xs = np.linspace(0, 1, 257)",
+        "a, b = xs, xs",
+        "for k in [1, 2, 3]:",
+        "    a, b = relu_tent(a), line_tent(b)",
+        "    print(f\"depth {k}: with ReLU {pieces(a)} pieces, without ReLU {pieces(b)} piece\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "depth 1: with ReLU 2 pieces, without ReLU 1 piece",
+        "depth 2: with ReLU 4 pieces, without ReLU 1 piece",
+        "depth 3: with ReLU 8 pieces, without ReLU 1 piece"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Why depth helps: features on features",
+   "text": "ఇదే లోతు యొక్క ప్రయోజనం: ప్రతి పొర ముందు పొర లక్షణాల మీద కొత్త లక్షణం కడుతుంది, కాబట్టి తక్కువ weights తో ఎక్కువ క్లిష్టమైన ఆకారాలు సాధ్యం. ఇక్కడ 64, 32, 32, 10 (లోతు) కి 3,466 weights, 64, 128, 10 (వెడల్పు) కి 9,610. కానీ లోతు ఉచితం కాదు: చాలా లోతైన networks నేర్పడం కష్టం (4.4), ఎక్కువ data కావాలి. PyTorch లో parameters లెక్కించడం ఒక్క line: Google Colab లో try చేయండి, PyTorch ఈ browser లో run కాదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def count(sizes):",
+    "    return sum(a * c + c for a, c in zip(sizes[:-1], sizes[1:]))",
+    "",
+    "print(\"deep 64 32 32 10:\", count([64, 32, 32, 10]))",
+    "print(\"wide 64 128 10:\", count([64, 128, 10]))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch.nn as nn",
+    "# deep = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 32), nn.ReLU(), nn.Linear(32, 10))",
+    "# wide = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 10))",
+    "# print(sum(p.numel() for p in deep.parameters()))   # 3466",
+    "# print(sum(p.numel() for p in wide.parameters()))   # 9610"
+   ],
+   "newLine": 3,
+   "answer": [
+    "deep 64 32 32 10: 3466",
+    "wide 64 128 10: 9610"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def count(sizes):",
+        "    return sum(a * c + c for a, c in zip(sizes[:-1], sizes[1:]))",
+        "",
+        "print(\"deep 64 32 32 10:\", count([64, 32, 32, 10]))",
+        "print(\"wide 64 128 10:\", count([64, 128, 10]))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch.nn as nn",
+        "# deep = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 32), nn.ReLU(), nn.Linear(32, 10))",
+        "# wide = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 10))",
+        "# print(sum(p.numel() for p in deep.parameters()))   # 3466",
+        "# print(sum(p.numel() for p in wide.parameters()))   # 9610"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "deep 64 32 32 10: 3466",
+        "wide 64 128 10: 9610"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Depth is layers in a row; each layer builds features on the previous layer's features.",
+  "A one-layer ReLU network with n neurons on one input makes at most n + 1 straight pieces.",
+  "Stacking the tent layer k times (2k neurons) makes 2 to the power k pieces; one wide layer would need 2 to the power k - 1 neurons.",
+  "Count weights with sum of in x out + out over the layers: 64 32 32 10 has 3,466, 64 128 10 has 9,610.",
+  "Layers without activations add no depth: a line of lines is a line.",
+  "Depth is not free: deep networks are harder to train (4.4) and need data."
+ ],
+ "recap": [
+  "A deep network re-uses what earlier layers found, so it gets complex shapes from fewer neurons than a single wide layer.",
+  "Count pieces and weights to compare networks; more layers can mean fewer weights.",
+  "In PyTorch, sum(p.numel() for p in net.parameters()) counts the weights; try it in Google Colab."
+ ]
+}

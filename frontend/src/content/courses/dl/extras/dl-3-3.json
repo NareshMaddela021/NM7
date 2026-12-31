@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-3-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "MSE: ((pred - actual) ** 2).mean().",
+   "Softmax per row: subtract the row max, np.exp, divide by the row sum with keepdims=True.",
+   "Cross-entropy: -np.log(P[np.arange(n), y]).mean(), natural log.",
+   "Binary cross-entropy: -(y * np.log(p) + (1 - y) * np.log(1 - p)).mean().",
+   "np.clip(p, 1e-12, 1) before np.log, so log(0) never happens."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nv = np.array([3.0, -1.0, 2.0])\nprint((v ** 2).mean())   # mean of the squares\n",
+    "note": "Squares and a mean: the two moves of MSE, on any array of errors."
+   },
+   {
+    "code": "S = np.array([[1.0, 5.0], [7.0, 2.0]])\nprint(S.max(axis=1, keepdims=True))   # [[5.] [7.]], shape (2, 1)\n",
+    "note": "keepdims=True keeps a column, so each row is combined with its own number."
+   },
+   {
+    "code": "T = np.array([[10, 11, 12], [20, 21, 22]])\nk = np.array([2, 0])\nprint(T[np.arange(2), k])   # [12 20]\n",
+    "note": "Pick one entry per row: row i, column k[i]."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# import torch.nn.functional as F\n# loss = F.cross_entropy(logits, y)   # logits (n, classes), y (n,) class numbers\n",
+    "note": "PyTorch's cross-entropy does the softmax inside: give it the raw scores. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "P[:, y] to take the right-class probabilities: it gives an (n, n) table and a wrong loss, with no error.",
+    "fix": "Use P[np.arange(n), y] and check the shape is (n,)."
+   },
+   {
+    "mistake": "np.log(0) gives -inf and the loss becomes inf.",
+    "fix": "Clip first: np.clip(p, 1e-12, 1) (and 1 - 1e-12 at the top for binary cross-entropy)."
+   },
+   {
+    "mistake": "Giving softmax probabilities to PyTorch's F.cross_entropy.",
+    "fix": "It wants logits; it does the softmax itself."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Predictions 60 and 100, true prices 62 and 97. What is the MSE?",
+   "options": [
+    "2.5",
+    "6.5",
+    "13",
+    "5"
+   ],
+   "answer": 1,
+   "explain": "Errors -2 and 3; squares 4 and 9; mean (4 + 9) / 2 = 6.5."
+  },
+  {
+   "q": "The model gives the right class a probability of 0.5. What is the cross-entropy (natural log)?",
+   "options": [
+    "0.5",
+    "0.301",
+    "1.0",
+    "0.693"
+   ],
+   "answer": 3,
+   "explain": "-ln 0.5 = 0.693. (0.301 would be log base 10, which we do not use.)"
+  },
+  {
+   "q": "Why do we subtract each row's maximum before np.exp in softmax?",
+   "options": [
+    "It changes the probabilities to be fairer",
+    "It stops np.exp from overflowing on big scores, and the probabilities stay the same",
+    "It makes the loss smaller",
+    "PyTorch needs it"
+   ],
+   "answer": 1,
+   "explain": "exp(a - m) / sum(exp(b - m)) equals exp(a) / sum(exp(b)); the shift cancels, and np.exp never sees a huge number."
+  },
+  {
+   "q": "A review is negative (y = 0) and the model says p = 0.9 positive. What is its binary cross-entropy?",
+   "options": [
+    "2.303",
+    "0.105",
+    "0.9",
+    "0.1"
+   ],
+   "answer": 0,
+   "explain": "y = 0, so the loss is -log(1 - p) = -log(0.1) = 2.303: a sure wrong answer costs a lot."
+  },
+  {
+   "q": "Which loss fits predicting tomorrow's electricity demand in megawatts?",
+   "options": [
+    "Cross-entropy",
+    "Binary cross-entropy",
+    "Mean squared error",
+    "Softmax"
+   ],
+   "answer": 2,
+   "explain": "Demand is a number, so a regression loss like MSE fits. Softmax is not a loss; it turns scores into probabilities."
+  }
+ ]
+}
