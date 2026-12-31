@@ -1,0 +1,546 @@
+{
+ "id": "dl-15-3",
+ "course": "dl",
+ "chapter": 15,
+ "n": 3,
+ "title": "Diffusion models idea",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student adds noise step by step and in one jump with a noise schedule in numpy (beta, alpha_bar with np.cumprod), undoes it with a noise guess and one reverse step, and reads the PyTorch lines.",
+ "words": [
+  {
+   "te": "విసరణ model",
+   "en": "diffusion model",
+   "meaning": "A model that learns to remove noise step by step; to make a new picture it starts from pure noise."
+  },
+  {
+   "te": "ముందుకు దారి",
+   "en": "forward process",
+   "meaning": "Adding a little noise at every step with a fixed formula until the picture is pure noise; nothing is learned here."
+  },
+  {
+   "te": "శబ్ద షెడ్యూల్",
+   "en": "noise schedule",
+   "meaning": "The beta of every step, for example np.linspace(0.0001, 0.02, 1000): small first, bigger later."
+  },
+  {
+   "te": "మిగిలిన చిత్ర వాటా",
+   "en": "alpha_bar (signal share)",
+   "meaning": "alpha_bar_t = the product of (1 - beta) up to step t; sqrt(alpha_bar_t) is how much picture is left in x_t."
+  },
+  {
+   "te": "శబ్దం ఊహ",
+   "en": "noise prediction",
+   "meaning": "The network sees x_t and t and guesses the noise eps that was added; it is trained with the MSE between eps and its guess."
+  },
+  {
+   "te": "వెనుక అడుగు",
+   "en": "reverse step",
+   "meaning": "One step back: take away the guessed noise and add a little fresh noise, from x_t to x_(t-1)."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Add a little noise, many times",
+   "text": "విసరణ model (diffusion model) ఆలోచన రెండు భాగాలు. ముందుకు దారిలో (forward process) ఒక చిత్రానికి కొంచెం కొంచెం శబ్దం (noise) కలుపుతూ వందల అడుగుల తర్వాత అది పూర్తిగా శబ్దం అవుతుంది. వెనుక దారిలో ఒక network ఆ శబ్దాన్ని అడుగు అడుగుగా తీసేయడం నేర్చుకుంటుంది. లైన్ వారీగా: x0 15.1 లోని 4 pixels చిత్రం. beta = 0.1 ఈ అడుగులో కలిపే శబ్దం పరిమాణం. eps = rng.normal(size=4) seed తో యాదృచ్ఛిక శబ్దం. x1 = sqrt(1 - beta) x0 + sqrt(beta) eps: చిత్రాన్ని కొంచెం తగ్గించి, శబ్దం కలుపుతాం. x1 ఇంకా x0 లాగే ఉంది, కొంచెం కదిలింది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x0 = np.array([0.0, 0.5, 1.0, 0.5])          # a tiny picture (pixels / 16)",
+    "beta = 0.1                                    # how much noise this step adds",
+    "rng = np.random.default_rng(0)",
+    "eps = rng.normal(size=4)                      # fresh noise, mean 0, spread 1",
+    "x1 = np.sqrt(1 - beta) * x0 + np.sqrt(beta) * eps",
+    "print(\"noise:\", \" \".join(f\"{v:.3f}\" for v in eps))",
+    "print(\"x0:\", \" \".join(f\"{v:.3f}\" for v in x0))",
+    "print(\"x1:\", \" \".join(f\"{v:.3f}\" for v in x1))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "noise: 0.126 -0.132 0.640 0.105",
+    "x0: 0.000 0.500 1.000 0.500",
+    "x1: 0.040 0.433 1.151 0.508"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x0 = np.array([0.0, 0.5, 1.0, 0.5])          # a tiny picture (pixels / 16)",
+        "beta = 0.1                                    # how much noise this step adds",
+        "rng = np.random.default_rng(0)",
+        "eps = rng.normal(size=4)                      # fresh noise, mean 0, spread 1",
+        "x1 = np.sqrt(1 - beta) * x0 + np.sqrt(beta) * eps",
+        "print(\"noise:\", \" \".join(f\"{v:.3f}\" for v in eps))",
+        "print(\"x0:\", \" \".join(f\"{v:.3f}\" for v in x0))",
+        "print(\"x1:\", \" \".join(f\"{v:.3f}\" for v in x1))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "noise: 0.126 -0.132 0.640 0.105",
+        "x0: 0.000 0.500 1.000 0.500",
+        "x1: 0.040 0.433 1.151 0.508"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The noise schedule",
+   "text": "ప్రతి అడుగుకు ఒకే beta కాదు: శబ్ద షెడ్యూల్ (noise schedule) మొదట చిన్న beta, చివర పెద్దది. లైన్ వారీగా: np.linspace తో 1000 అడుగుల beta, 0.0001 నుంచి 0.02 వరకు. alphas = 1 - betas. np.cumprod (cumulative product) ప్రతి స్థానం వరకు గుణకారం: అడుగు t కి alpha_bar[t - 1] = మొదటి t alphas గుణకారం. sqrt(alpha_bar) అంటే t అడుగుల తర్వాత మిగిలిన చిత్రం వాటా (signal share). t = 1 వద్ద దాదాపు మొత్తం, t = 250 వద్ద 0.724, t = 500 వద్ద 0.280, t = 1000 వద్ద 0.006 మాత్రమే: చిత్రం దాదాపు మాయం. 7.2 లోని learning rate schedule లాగే ఇది కూడా చేతితో ఎంచుకునే ప్రణాళిక.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+    "alphas = 1 - betas",
+    "alpha_bar = np.cumprod(alphas)                # product of the alphas up to each step",
+    "for t in [1, 100, 250, 500, 1000]:",
+    "    ab = alpha_bar[t - 1]                     # step t is position t - 1",
+    "    print(\"t\", t, \"beta\", f\"{betas[t - 1]:.4f}\", \"signal share\", f\"{np.sqrt(ab):.3f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "t 1 beta 0.0001 signal share 1.000",
+    "t 100 beta 0.0021 signal share 0.947",
+    "t 250 beta 0.0051 signal share 0.724",
+    "t 500 beta 0.0100 signal share 0.280",
+    "t 1000 beta 0.0200 signal share 0.006"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+        "alphas = 1 - betas",
+        "alpha_bar = np.cumprod(alphas)                # product of the alphas up to each step",
+        "for t in [1, 100, 250, 500, 1000]:",
+        "    ab = alpha_bar[t - 1]                     # step t is position t - 1",
+        "    print(\"t\", t, \"beta\", f\"{betas[t - 1]:.4f}\", \"signal share\", f\"{np.sqrt(ab):.3f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "t 1 beta 0.0001 signal share 1.000",
+        "t 100 beta 0.0021 signal share 0.947",
+        "t 250 beta 0.0051 signal share 0.724",
+        "t 500 beta 0.0100 signal share 0.280",
+        "t 1000 beta 0.0200 signal share 0.006"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Jump straight to step t",
+   "text": "వందల అడుగులు ఒక్కొక్కటిగా చేయక్కర్లేదు: ఒకే సూత్రంతో (closed form) నేరుగా అడుగు t కి వెళ్ళవచ్చు: x_t = sqrt(alpha_bar_t) x0 + sqrt(1 - alpha_bar_t) eps, ఒకే eps తో. లైన్ వారీగా: x0 = 1.0 ఒక pixel, దాని 20000 నకళ్ళు (copies). మొదటి భాగం 250 అడుగులు ఒక్కొక్కటిగా, ప్రతి అడుగుకు కొత్త శబ్దం. రెండో భాగం ఒకే గెంతులో (jump). రెండింటి సగటు (mean) మరియు విస్తరణ (std) దాదాపు సమానం: సగటు దాదాపు sqrt(alpha_bar), std దాదాపు sqrt(1 - alpha_bar). ఇందువల్లే శిక్షణ వేగం: ఏ t కైనా noisy చిత్రం ఒక్క వరుసలో తయారవుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+    "alpha_bar = np.cumprod(1 - betas)",
+    "rng = np.random.default_rng(0)",
+    "n, t = 20000, 250",
+    "x = np.full(n, 1.0)                           # 20000 copies of one pixel, x0 = 1",
+    "for s in range(t):                            # step by step, new noise each step",
+    "    x = np.sqrt(1 - betas[s]) * x + np.sqrt(betas[s]) * rng.normal(size=n)",
+    "ab = alpha_bar[t - 1]",
+    "jump = np.sqrt(ab) * 1.0 + np.sqrt(1 - ab) * rng.normal(size=n)",
+    "print(\"step by step: mean\", f\"{x.mean():.3f}\", \"std\", f\"{x.std():.3f}\")",
+    "print(\"one jump:     mean\", f\"{jump.mean():.3f}\", \"std\", f\"{jump.std():.3f}\")",
+    "print(\"formula:      mean\", f\"{np.sqrt(ab):.3f}\", \"std\", f\"{np.sqrt(1 - ab):.3f}\")"
+   ],
+   "newLine": 11,
+   "answer": [
+    "step by step: mean 0.724 std 0.692",
+    "one jump:     mean 0.724 std 0.690",
+    "formula:      mean 0.724 std 0.690"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+        "alpha_bar = np.cumprod(1 - betas)",
+        "rng = np.random.default_rng(0)",
+        "n, t = 20000, 250",
+        "x = np.full(n, 1.0)                           # 20000 copies of one pixel, x0 = 1",
+        "for s in range(t):                            # step by step, new noise each step",
+        "    x = np.sqrt(1 - betas[s]) * x + np.sqrt(betas[s]) * rng.normal(size=n)",
+        "ab = alpha_bar[t - 1]",
+        "jump = np.sqrt(ab) * 1.0 + np.sqrt(1 - ab) * rng.normal(size=n)",
+        "print(\"step by step: mean\", f\"{x.mean():.3f}\", \"std\", f\"{x.std():.3f}\")",
+        "print(\"one jump:     mean\", f\"{jump.mean():.3f}\", \"std\", f\"{jump.std():.3f}\")",
+        "print(\"formula:      mean\", f\"{np.sqrt(ab):.3f}\", \"std\", f\"{np.sqrt(1 - ab):.3f}\")"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "step by step: mean 0.724 std 0.692",
+        "one jump:     mean 0.724 std 0.690",
+        "formula:      mean 0.724 std 0.690"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The model guesses the noise",
+   "text": "వెనుక దారి కోసం network కు x_t మరియు t ఇస్తాం; అది కలిపిన శబ్దం eps ను ఊహిస్తుంది (noise prediction). శిక్షణ నష్టం: np.mean((eps - eps_hat) ** 2), 3.3 లోని MSE. ఊహ ఉంటే చిత్రం తిరిగి వస్తుంది: x0_hat = (x_t - sqrt(1 - alpha_bar) eps_hat) / sqrt(alpha_bar). లైన్ వారీగా: eps_hat = eps + 0.1 అంటే కొంచెం తప్పు ఊహ (ఉదాహరణ). t పెరిగే కొద్దీ x0_hat దోషం పెరుగుతుంది, ఎందుకంటే చిన్న sqrt(alpha_bar) తో భాగిస్తాం. అందుకే ఒకే గెంతు కాకుండా చిన్న అడుగులు వెనక్కి వేస్తారు. భారతదేశంలో ఉపయోగాలు: Telugu లో వాక్యం రాస్తే పండుగ poster చిత్రాలు చేసే apps, చిన్న దుకాణాల ప్రకటన చిత్రాలు, మసకగా ఉన్న ఉపగ్రహ (satellite) పంట చిత్రాలను శుభ్రం చేయడం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+    "alpha_bar = np.cumprod(1 - betas)",
+    "x0 = np.array([0.0, 0.5, 1.0, 0.5])",
+    "eps = np.random.default_rng(0).normal(size=4)",
+    "eps_hat = eps + 0.1                           # a guess that is a little off (an example)",
+    "print(\"training loss:\", f\"{np.mean((eps - eps_hat) ** 2):.3f}\")",
+    "for t in [100, 500, 900]:",
+    "    ab = alpha_bar[t - 1]",
+    "    xt = np.sqrt(ab) * x0 + np.sqrt(1 - ab) * eps",
+    "    x0_hat = (xt - np.sqrt(1 - ab) * eps_hat) / np.sqrt(ab)",
+    "    print(\"t\", t, \"x0 error\", f\"{np.mean((x0_hat - x0) ** 2):.4f}\")"
+   ],
+   "newLine": 12,
+   "answer": [
+    "training loss: 0.010",
+    "t 100 x0 error 0.0011",
+    "t 500 x0 error 0.1172",
+    "t 900 x0 error 36.3264"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+        "alpha_bar = np.cumprod(1 - betas)",
+        "x0 = np.array([0.0, 0.5, 1.0, 0.5])",
+        "eps = np.random.default_rng(0).normal(size=4)",
+        "eps_hat = eps + 0.1                           # a guess that is a little off (an example)",
+        "print(\"training loss:\", f\"{np.mean((eps - eps_hat) ** 2):.3f}\")",
+        "for t in [100, 500, 900]:",
+        "    ab = alpha_bar[t - 1]",
+        "    xt = np.sqrt(ab) * x0 + np.sqrt(1 - ab) * eps",
+        "    x0_hat = (xt - np.sqrt(1 - ab) * eps_hat) / np.sqrt(ab)",
+        "    print(\"t\", t, \"x0 error\", f\"{np.mean((x0_hat - x0) ** 2):.4f}\")"
+       ],
+       "cur": 12
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "training loss: 0.010",
+        "t 100 x0 error 0.0011",
+        "t 500 x0 error 0.1172",
+        "t 900 x0 error 36.3264"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "How much picture is left at the end?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అదే షెడ్యూల్, చివరి అడుగు t = 1000. Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+    "alpha_bar = np.cumprod(1 - betas)",
+    "print(\"signal share at t 1000:\", f\"{np.sqrt(alpha_bar[-1]):.4f}\")",
+    "print(\"noise share at t 1000:\", f\"{np.sqrt(1 - alpha_bar[-1]):.4f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "signal share at t 1000: 0.0064",
+    "noise share at t 1000: 1.0000"
+   ],
+   "guess": {
+    "question": "After all 1000 steps, about how much of the original picture is left in x_1000?",
+    "options": [
+     "About half",
+     "About 99 percent",
+     "Almost nothing: under 1 percent",
+     "Exactly the same picture"
+    ],
+    "answer": 2,
+    "explain": "sqrt(alpha_bar) at t = 1000 is 0.0064: the picture is almost gone and x_1000 is nearly pure noise with spread 1. That is why generation can start from pure random noise."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+        "alpha_bar = np.cumprod(1 - betas)",
+        "print(\"signal share at t 1000:\", f\"{np.sqrt(alpha_bar[-1]):.4f}\")",
+        "print(\"noise share at t 1000:\", f\"{np.sqrt(1 - alpha_bar[-1]):.4f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+        "alpha_bar = np.cumprod(1 - betas)",
+        "print(\"signal share at t 1000:\", f\"{np.sqrt(alpha_bar[-1]):.4f}\")",
+        "print(\"noise share at t 1000:\", f\"{np.sqrt(1 - alpha_bar[-1]):.4f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "signal share at t 1000: 0.0064",
+        "noise share at t 1000: 1.0000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: beta instead of alpha_bar",
+   "text": "చాలామంది చేసే తప్పు: నేరుగా అడుగు t కి వెళ్ళే సూత్రంలో alpha_bar_t బదులు ఆ ఒక్క అడుగు beta_t వాడటం. లైన్ వారీగా: t = 500 వద్ద తప్పు సూత్రం sqrt(1 - beta_t) = 0.995 చిత్రం మిగిలిందని చెబుతుంది, ఒక్క అడుగు శబ్దం మాత్రమే. సరైనది sqrt(alpha_bar_t) = 0.280: 500 అడుగుల శబ్దం కలిసింది. తప్పు సూత్రంతో శిక్షణ ఇస్తే model చాలా తక్కువ శబ్దమే చూస్తుంది, తర్వాత పూర్తి శబ్దం నుంచి మొదలుపెట్టినప్పుడు పని చేయదు. సరిదిద్దడం: alpha_bar = np.cumprod(1 - betas), x_t కోసం alpha_bar[t - 1] వాడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+    "alpha_bar = np.cumprod(1 - betas)",
+    "t = 500",
+    "print(\"wrong signal share:\", f\"{np.sqrt(1 - betas[t - 1]):.3f}\")",
+    "print(\"right signal share:\", f\"{np.sqrt(alpha_bar[t - 1]):.3f}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "wrong signal share: 0.995",
+    "right signal share: 0.280"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+        "alpha_bar = np.cumprod(1 - betas)",
+        "t = 500",
+        "print(\"wrong signal share:\", f\"{np.sqrt(1 - betas[t - 1]):.3f}\")",
+        "print(\"right signal share:\", f\"{np.sqrt(alpha_bar[t - 1]):.3f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong signal share: 0.995",
+        "right signal share: 0.280"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Diffusion: add noise forward, remove it backward",
+   "text": "ఇదే విసరణ model (diffusion model): ముందుకు శబ్దం కలపడం ఒక స్థిర సూత్రం, నేర్చుకోవలసింది వెనుక దారి మాత్రమే. కొత్త చిత్రం చేయాలంటే పూర్తి శబ్దం నుంచి మొదలుపెట్టి, ప్రతి అడుగులో network ఊహించిన శబ్దం తీసేస్తాం: x_prev = (x_t - beta_t / sqrt(1 - alpha_bar_t) eps_hat) / sqrt(alpha_t) + sqrt(beta_t) z. numpy భాగం ఒక వెనుక అడుగు (reverse step) చేస్తుంది. PyTorch భాగం comments గా: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. జాగ్రత్త: ఇవే models నకిలీ ఫోటోలు చేస్తాయి; ఒక చిత్రం నమ్మే ముందు మూలం చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+    "alpha_bar = np.cumprod(1 - betas)",
+    "t = 10",
+    "beta, ab = betas[t - 1], alpha_bar[t - 1]",
+    "xt = np.array([0.2, 0.4, 0.9, 0.6])",
+    "eps_hat = np.array([0.5, -0.5, 1.0, 0.5])      # the network's noise guess (made up)",
+    "z = np.random.default_rng(0).normal(size=4)   # fresh noise for the step",
+    "x_prev = (xt - beta / np.sqrt(1 - ab) * eps_hat) / np.sqrt(1 - beta) + np.sqrt(beta) * z",
+    "print(\"x at step 9:\", \" \".join(f\"{v:.3f}\" for v in x_prev))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn.functional as F",
+    "# torch.manual_seed(0)",
+    "# betas = torch.linspace(0.0001, 0.02, 1000)",
+    "# alpha_bar = torch.cumprod(1 - betas, dim=0)",
+    "# print(round(alpha_bar[499].item(), 4))         # 0.0786",
+    "# x0 = torch.rand(16, 64)                        # a batch of pictures, pixels / 16",
+    "# t = torch.randint(1, 1001, (16,))              # a random step for each picture",
+    "# eps = torch.randn_like(x0)",
+    "# ab = alpha_bar[t - 1].unsqueeze(1)             # (16, 1)",
+    "# xt = ab.sqrt() * x0 + (1 - ab).sqrt() * eps    # the noisy pictures in one line",
+    "# print(xt.shape)                                # torch.Size([16, 64])",
+    "# model = torch.nn.Linear(64, 64)                # stands in for the real denoising network",
+    "# loss = F.mse_loss(model(xt), eps)              # learn to guess the noise",
+    "# print(loss.item() > 0)                         # True"
+   ],
+   "newLine": 10,
+   "answer": [
+    "x at step 9: 0.199 0.401 0.904 0.599"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "betas = np.linspace(0.0001, 0.02, 1000)       # the noise schedule, T = 1000",
+        "alpha_bar = np.cumprod(1 - betas)",
+        "t = 10",
+        "beta, ab = betas[t - 1], alpha_bar[t - 1]",
+        "xt = np.array([0.2, 0.4, 0.9, 0.6])",
+        "eps_hat = np.array([0.5, -0.5, 1.0, 0.5])      # the network's noise guess (made up)",
+        "z = np.random.default_rng(0).normal(size=4)   # fresh noise for the step",
+        "x_prev = (xt - beta / np.sqrt(1 - ab) * eps_hat) / np.sqrt(1 - beta) + np.sqrt(beta) * z",
+        "print(\"x at step 9:\", \" \".join(f\"{v:.3f}\" for v in x_prev))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn.functional as F",
+        "# torch.manual_seed(0)",
+        "# betas = torch.linspace(0.0001, 0.02, 1000)",
+        "# alpha_bar = torch.cumprod(1 - betas, dim=0)",
+        "# print(round(alpha_bar[499].item(), 4))         # 0.0786",
+        "# x0 = torch.rand(16, 64)                        # a batch of pictures, pixels / 16",
+        "# t = torch.randint(1, 1001, (16,))              # a random step for each picture",
+        "# eps = torch.randn_like(x0)",
+        "# ab = alpha_bar[t - 1].unsqueeze(1)             # (16, 1)",
+        "# xt = ab.sqrt() * x0 + (1 - ab).sqrt() * eps    # the noisy pictures in one line",
+        "# print(xt.shape)                                # torch.Size([16, 64])",
+        "# model = torch.nn.Linear(64, 64)                # stands in for the real denoising network",
+        "# loss = F.mse_loss(model(xt), eps)              # learn to guess the noise",
+        "# print(loss.item() > 0)                         # True"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "x at step 9: 0.199 0.401 0.904 0.599"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Forward process: x_t = sqrt(1 - beta_t) x_(t-1) + sqrt(beta_t) eps, a little noise at every step; after enough steps the picture is pure noise.",
+  "Noise schedule: betas = np.linspace(0.0001, 0.02, 1000); alpha_bar = np.cumprod(1 - betas); sqrt(alpha_bar_t) is the picture share left at step t.",
+  "One jump to any step: x_t = sqrt(alpha_bar_t) x0 + sqrt(1 - alpha_bar_t) eps, with alpha_bar, not one step's beta.",
+  "The network learns to guess the noise (MSE between eps and its guess); with the guess, x0_hat = (x_t - sqrt(1 - alpha_bar_t) eps_hat) / sqrt(alpha_bar_t).",
+  "To make a new picture, start from pure noise and take reverse steps from t = T down to 1."
+ ],
+ "recap": [
+  "Diffusion adds noise with a fixed schedule and learns only the way back: guess the noise, take it away, a small step at a time.",
+  "alpha_bar comes from np.cumprod(1 - betas); at t = 1000 only 0.0064 of the picture is left, so generation starts from noise.",
+  "In PyTorch the schedule is torch.linspace and torch.cumprod, and training is F.mse_loss(model(x_t), eps); try it in Google Colab."
+ ]
+}

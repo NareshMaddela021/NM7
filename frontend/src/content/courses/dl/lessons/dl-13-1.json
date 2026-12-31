@@ -1,0 +1,531 @@
+{
+ "id": "dl-13-1",
+ "course": "dl",
+ "chapter": 13,
+ "n": 1,
+ "title": "Attention idea",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out attention for one query by hand in numpy: dot-product scores with the keys, softmax into weights and the weighted average of the values, and sees why a model needs it.",
+ "words": [
+  {
+   "te": "శ్రద్ధ",
+   "en": "attention",
+   "meaning": "Comparing a query with every key, turning the scores into weights with softmax and taking the weighted average of the values."
+  },
+  {
+   "te": "ప్రశ్న వెక్టర్",
+   "en": "query",
+   "meaning": "The vector that asks: what am I looking for? It is compared with every key."
+  },
+  {
+   "te": "తాళం వెక్టర్",
+   "en": "key",
+   "meaning": "The vector each item shows to be matched; its dot product with the query is the score."
+  },
+  {
+   "te": "విలువ వెక్టర్",
+   "en": "value",
+   "meaning": "What each item gives when it is picked; the answer is the weighted average of the values."
+  },
+  {
+   "te": "శ్రద్ధ భారాలు",
+   "en": "attention weights",
+   "meaning": "The softmax of the scores: one share per item, each from 0 to 1, adding up to 1."
+  },
+  {
+   "te": "మృదువైన వెతుకులాట",
+   "en": "soft lookup",
+   "meaning": "Unlike a dict, which returns one exact value, attention returns a mix of all values, most from the best match."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A soft lookup",
+   "text": "Python dict ఒక కచ్చితమైన వెతుకులాట (hard lookup): rent[\"medium\"] అడిగితే ఆ ఒక్క విలువ 18 మాత్రమే వస్తుంది, మిగతావి రావు. శ్రద్ధ (attention) ఒక మృదువైన వెతుకులాట (soft lookup): ఒక ప్రశ్న వెక్టర్ (query) ను ప్రతి తాళం వెక్టర్ (key) తో పోలుస్తాం. లైన్ వారీగా: keys లో ఒక్కో వరుస ఒక పదం యొక్క key, shape (3, 2). query = [2, 1]. keys @ query ప్రతి key తో dot product (1.2) ఇస్తుంది: 2, 1, 3. ఈ సంఖ్యలే సరిపోలిక స్కోర్లు (scores): పెద్ద score అంటే ఆ key query కి దగ్గరగా ఉంది. మూడవ key [1, 1] బాగా సరిపోతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# a Python dict: one exact key gives exactly one value",
+    "rent = {\"small\": 12, \"medium\": 18, \"big\": 25}",
+    "print(\"dict lookup:\", rent[\"medium\"])",
+    "",
+    "# attention: one query vector is compared with every key vector",
+    "keys = np.array([[1, 0],     # key of item 1",
+    "                 [0, 1],     # key of item 2",
+    "                 [1, 1]])    # key of item 3",
+    "query = np.array([2, 1])",
+    "scores = keys @ query        # one dot product per key",
+    "print(\"scores:\", scores)"
+   ],
+   "newLine": 11,
+   "answer": [
+    "dict lookup: 18",
+    "scores: [2 1 3]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# a Python dict: one exact key gives exactly one value",
+        "rent = {\"small\": 12, \"medium\": 18, \"big\": 25}",
+        "print(\"dict lookup:\", rent[\"medium\"])",
+        "",
+        "# attention: one query vector is compared with every key vector",
+        "keys = np.array([[1, 0],     # key of item 1",
+        "                 [0, 1],     # key of item 2",
+        "                 [1, 1]])    # key of item 3",
+        "query = np.array([2, 1])",
+        "scores = keys @ query        # one dot product per key",
+        "print(\"scores:\", scores)"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dict lookup: 18",
+        "scores: [2 1 3]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Scores into weights with softmax",
+   "text": "Scores నేరుగా వాడలేం: అవి ఎంతైనా ఉండొచ్చు, negative కూడా కావచ్చు. అందుకే 3.3 లోని softmax తో వాటిని శ్రద్ధ భారాలు (attention weights) గా మారుస్తాం: ప్రతి భారం 0 నుంచి 1 మధ్య, అన్నీ కలిపి 1. లైన్ వారీగా: scores - scores.max() పెద్ద సంఖ్యలతో np.exp పొంగిపోకుండా (overflow) ఆపుతుంది, భారాలు మారవు. np.exp(z) / np.exp(z).sum() softmax. ఫలితం: మూడవ key కి 0.665, మొదటిదానికి 0.245, రెండవదానికి 0.090. ఇక్కడ ఒకే query ఉంది కాబట్టి scores ను scale చేయడం లేదు; √d తో భాగించడం 13.2 లో నేర్చుకుంటాం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "keys = np.array([[1, 0], [0, 1], [1, 1]])",
+    "query = np.array([2, 1])",
+    "scores = keys @ query",
+    "z = scores - scores.max()              # safe: the biggest becomes 0",
+    "weights = np.exp(z) / np.exp(z).sum()  # softmax (3.3)",
+    "print(\"weights:\", \" \".join(f\"{w:.3f}\" for w in weights))",
+    "print(\"sum:\", round(float(weights.sum()), 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "weights: 0.245 0.090 0.665",
+    "sum: 1.0"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "keys = np.array([[1, 0], [0, 1], [1, 1]])",
+        "query = np.array([2, 1])",
+        "scores = keys @ query",
+        "z = scores - scores.max()              # safe: the biggest becomes 0",
+        "weights = np.exp(z) / np.exp(z).sum()  # softmax (3.3)",
+        "print(\"weights:\", \" \".join(f\"{w:.3f}\" for w in weights))",
+        "print(\"sum:\", round(float(weights.sum()), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: 0.245 0.090 0.665",
+        "sum: 1.0"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "A weighted average of the values",
+   "text": "ప్రతి key తో పాటు ఒక విలువ వెక్టర్ (value) ఉంటుంది: key తో పోల్చుతాం, value ను తీసుకుంటాం. జవాబు అంటే values యొక్క బరువుల సగటు (weighted average): weights @ values. లైన్ వారీగా: values shape (3, 2). 0.245 x [10, 0] + 0.090 x [0, 10] + 0.665 x [5, 5] = [5.77, 4.23]. Dict ఒకే value ఇస్తుంది; attention అన్ని values నుంచి కొంచెం కొంచెం తీసుకుంటుంది, బాగా సరిపోయిన దాని నుంచి ఎక్కువగా. భారాలు అన్నీ 1 కి కలుస్తాయి కాబట్టి జవాబు values మధ్యలోనే ఉంటుంది. Output పొడవు value పొడవే (2), key పొడవుతో సంబంధం లేదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "keys = np.array([[1, 0], [0, 1], [1, 1]])",
+    "values = np.array([[10, 0], [0, 10], [5, 5]])",
+    "query = np.array([2, 1])",
+    "z = keys @ query - (keys @ query).max()",
+    "weights = np.exp(z) / np.exp(z).sum()",
+    "answer = weights @ values                # (3,) @ (3, 2) gives (2,)",
+    "print(\"answer:\", \" \".join(f\"{v:.2f}\" for v in answer))",
+    "print(\"shapes:\", keys.shape, values.shape, answer.shape)"
+   ],
+   "newLine": 7,
+   "answer": [
+    "answer: 5.77 4.23",
+    "shapes: (3, 2) (3, 2) (2,)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "keys = np.array([[1, 0], [0, 1], [1, 1]])",
+        "values = np.array([[10, 0], [0, 10], [5, 5]])",
+        "query = np.array([2, 1])",
+        "z = keys @ query - (keys @ query).max()",
+        "weights = np.exp(z) / np.exp(z).sum()",
+        "answer = weights @ values                # (3,) @ (3, 2) gives (2,)",
+        "print(\"answer:\", \" \".join(f\"{v:.2f}\" for v in answer))",
+        "print(\"shapes:\", keys.shape, values.shape, answer.shape)"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "answer: 5.77 4.23",
+        "shapes: (3, 2) (3, 2) (2,)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Why we need it: a review that looks back",
+   "text": "12.3 లో LSTM review మొత్తాన్ని చివరి state అనే ఒకే వెక్టర్ లో పిండుతుంది; పొడవైన వాక్యంలో ముందు పదాలు మరిచిపోతుంది. Attention తో model ప్రతి పదాన్నీ మళ్లీ చూడొచ్చు. లైన్ వారీగా: X లో బ్యాటరీ చాలా బాగుంది పదాల vectors (12.2 లాగా), ఇక్కడ keys మరియు values రెండూ ఇవే. q ఒక 'sentiment ఏ పదంలో ఉంది?' అనే query. బాగుంది కి 0.77 భారం వస్తుంది, బ్యాటరీ కి 0.06 మాత్రమే. సాధారణ సగటు (mean) అన్ని పదాలకూ 1/3 ఇస్తుంది. ఇదే ఆలోచన భారతదేశంలో Telugu-English అనువాద apps, Telugu voice assistants, shopping app review sorting లో వాడతారు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "words = [\"బ్యాటరీ\", \"చాలా\", \"బాగుంది\"]",
+    "X = np.array([[0, 1, 2],     # బ్యాటరీ",
+    "              [1, 1, 0],     # చాలా",
+    "              [2, 0, 1]])    # బాగుంది",
+    "q = np.array([1, -0.5, 0])   # asks: which word carries the sentiment?",
+    "z = X @ q - (X @ q).max()",
+    "w = np.exp(z) / np.exp(z).sum()",
+    "for word, wt in zip(words, w):",
+    "    print(word, f\"{wt:.2f}\")",
+    "print(\"attention:\", \" \".join(f\"{v:.2f}\" for v in w @ X))",
+    "print(\"plain mean:\", \" \".join(f\"{v:.2f}\" for v in X.mean(axis=0)))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "బ్యాటరీ 0.06",
+    "చాలా 0.17",
+    "బాగుంది 0.77",
+    "attention: 1.70 0.23 0.89",
+    "plain mean: 1.00 0.67 1.00"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "words = [\"బ్యాటరీ\", \"చాలా\", \"బాగుంది\"]",
+        "X = np.array([[0, 1, 2],     # బ్యాటరీ",
+        "              [1, 1, 0],     # చాలా",
+        "              [2, 0, 1]])    # బాగుంది",
+        "q = np.array([1, -0.5, 0])   # asks: which word carries the sentiment?",
+        "z = X @ q - (X @ q).max()",
+        "w = np.exp(z) / np.exp(z).sum()",
+        "for word, wt in zip(words, w):",
+        "    print(word, f\"{wt:.2f}\")",
+        "print(\"attention:\", \" \".join(f\"{v:.2f}\" for v in w @ X))",
+        "print(\"plain mean:\", \" \".join(f\"{v:.2f}\" for v in X.mean(axis=0)))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "బ్యాటరీ 0.06",
+        "చాలా 0.17",
+        "బాగుంది 0.77",
+        "attention: 1.70 0.23 0.89",
+        "plain mean: 1.00 0.67 1.00"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "A longer query",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అవే keys, కానీ query ను 3 రెట్లు పెద్దది చేశాం: [2, 1] బదులు [6, 3]. Scores కూడా 3 రెట్లు అవుతాయి. Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "keys = np.array([[1, 0], [0, 1], [1, 1]])",
+    "for query in ([2, 1], [6, 3]):",
+    "    s = keys @ np.array(query)",
+    "    w = np.exp(s - s.max()) / np.exp(s - s.max()).sum()",
+    "    print(query, \"weights\", \" \".join(f\"{v:.3f}\" for v in w))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "[2, 1] weights 0.245 0.090 0.665",
+    "[6, 3] weights 0.047 0.002 0.950"
+   ],
+   "guess": {
+    "question": "What happens to the weights when the query is 3 times longer?",
+    "options": [
+     "They stay the same",
+     "They get sharper: the best key takes almost all",
+     "They get flatter: closer to equal",
+     "They all become 1"
+    ],
+    "answer": 1,
+    "explain": "Softmax depends on the differences between scores. Tripling the scores triples the gaps, so the best key's weight goes from 0.665 to 0.950: close to a hard lookup. This is why 13.2 divides scores by the square root of d."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "keys = np.array([[1, 0], [0, 1], [1, 1]])",
+        "for query in ([2, 1], [6, 3]):",
+        "    s = keys @ np.array(query)",
+        "    w = np.exp(s - s.max()) / np.exp(s - s.max()).sum()",
+        "    print(query, \"weights\", \" \".join(f\"{v:.3f}\" for v in w))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "keys = np.array([[1, 0], [0, 1], [1, 1]])",
+        "for query in ([2, 1], [6, 3]):",
+        "    s = keys @ np.array(query)",
+        "    w = np.exp(s - s.max()) / np.exp(s - s.max()).sum()",
+        "    print(query, \"weights\", \" \".join(f\"{v:.3f}\" for v in w))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "[2, 1] weights 0.245 0.090 0.665",
+        "[6, 3] weights 0.047 0.002 0.950"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: scores used as weights",
+   "text": "చాలామంది చేసే తప్పు: softmax లేకుండా scores ను వాటి మొత్తంతో భాగించి భారాలుగా వాడటం. Priya కి scores 2, -1, 1 వచ్చాయి. scores / scores.sum() ఇస్తుంది 1.0, -0.5, 0.5: negative భారం! జవాబు values పరిధి (range) దాటి బయటకు పోతుంది (RAW). Scores మొత్తం 0 అయితే సున్నాతో భాగించడం కూడా జరుగుతుంది. సరిదిద్దడం: ఎప్పుడూ softmax వాడండి; భారాలు అన్నీ 0 నుంచి 1 మధ్య ఉండి 1 కి కలుస్తాయో చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "values = np.array([10.0, 20.0, 30.0])        # one number per key",
+    "scores = np.array([2.0, -1.0, 1.0])",
+    "wrong = scores / scores.sum()               # not softmax",
+    "right = np.exp(scores - scores.max()) / np.exp(scores - scores.max()).sum()",
+    "print(\"wrong weights:\", \" \".join(f\"{v:.2f}\" for v in wrong), \"answer\", round(float(wrong @ values), 2))",
+    "print(\"right weights:\", \" \".join(f\"{v:.2f}\" for v in right), \"answer\", round(float(right @ values), 2))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "wrong weights: 1.00 -0.50 0.50 answer 15.0",
+    "right weights: 0.71 0.04 0.26 answer 15.54"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "values = np.array([10.0, 20.0, 30.0])        # one number per key",
+        "scores = np.array([2.0, -1.0, 1.0])",
+        "wrong = scores / scores.sum()               # not softmax",
+        "right = np.exp(scores - scores.max()) / np.exp(scores - scores.max()).sum()",
+        "print(\"wrong weights:\", \" \".join(f\"{v:.2f}\" for v in wrong), \"answer\", round(float(wrong @ values), 2))",
+        "print(\"right weights:\", \" \".join(f\"{v:.2f}\" for v in right), \"answer\", round(float(right @ values), 2))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "wrong weights: 1.00 -0.50 0.50 answer 15.0",
+        "right weights: 0.71 0.04 0.26 answer 15.54"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Attention: softmax of query-key scores, mix of values",
+   "text": "ఇదే శ్రద్ధ (attention), పూర్తి సూత్రం: weights = softmax(keys @ query), answer = weights @ values. మూడు భాగాలు: ప్రశ్న (query) అడుగుతుంది, తాళాలు (keys) పోల్చబడతాయి, విలువలు (values) కలపబడతాయి. Keys ఒక్కో సంఖ్య అయితే (ఉదాహరణకు ఉష్ణోగ్రత), దగ్గరితనం -(q - k) ** 2 ను score గా వాడొచ్చు: దగ్గర ఉంటే score పెద్దది. Code లో attend() అనే ఒక function మొత్తం చేస్తుంది. 13.2 లో ప్రతి పదం తానే ఒక query అవుతుంది (self-attention). కింద PyTorch లో అదే, comments గా: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. torch.softmax(..., dim=0) ఒకే వెక్టర్ పై softmax; numpy లాంటి జవాబే వస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def attend(query, keys, values):",
+    "    s = keys @ query",
+    "    w = np.exp(s - s.max()) / np.exp(s - s.max()).sum()",
+    "    return w, w @ values",
+    "",
+    "keys = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])",
+    "values = np.array([[10.0, 0.0], [0.0, 10.0], [5.0, 5.0]])",
+    "w, answer = attend(np.array([2.0, 1.0]), keys, values)",
+    "print(\"weights:\", \" \".join(f\"{v:.4f}\" for v in w))",
+    "print(\"answer:\", \" \".join(f\"{v:.4f}\" for v in answer))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# keys = torch.tensor([[1., 0.], [0., 1.], [1., 1.]])",
+    "# values = torch.tensor([[10., 0.], [0., 10.], [5., 5.]])",
+    "# query = torch.tensor([2., 1.])",
+    "# w = torch.softmax(keys @ query, dim=0)",
+    "# print(w)            # tensor([0.2447, 0.0900, 0.6652])",
+    "# print(w @ values)   # tensor([5.7735, 4.2265])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "weights: 0.2447 0.0900 0.6652",
+    "answer: 5.7735 4.2265"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def attend(query, keys, values):",
+        "    s = keys @ query",
+        "    w = np.exp(s - s.max()) / np.exp(s - s.max()).sum()",
+        "    return w, w @ values",
+        "",
+        "keys = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])",
+        "values = np.array([[10.0, 0.0], [0.0, 10.0], [5.0, 5.0]])",
+        "w, answer = attend(np.array([2.0, 1.0]), keys, values)",
+        "print(\"weights:\", \" \".join(f\"{v:.4f}\" for v in w))",
+        "print(\"answer:\", \" \".join(f\"{v:.4f}\" for v in answer))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# keys = torch.tensor([[1., 0.], [0., 1.], [1., 1.]])",
+        "# values = torch.tensor([[10., 0.], [0., 10.], [5., 5.]])",
+        "# query = torch.tensor([2., 1.])",
+        "# w = torch.softmax(keys @ query, dim=0)",
+        "# print(w)            # tensor([0.2447, 0.0900, 0.6652])",
+        "# print(w @ values)   # tensor([5.7735, 4.2265])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: 0.2447 0.0900 0.6652",
+        "answer: 5.7735 4.2265"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Attention is a soft lookup: a query is compared with every key, and the answer is a weighted average of all the values.",
+  "Scores are dot products keys @ query; softmax (row max subtracted) turns them into weights from 0 to 1 that add up to 1.",
+  "answer = weights @ values: the answer has the length of a value vector, and it lies among the values.",
+  "Bigger scores (a longer query) give sharper weights, close to a hard lookup; equal scores give the plain average.",
+  "Attention lets a model look back at every word instead of squeezing a sentence into one last state (12.3)."
+ ],
+ "recap": [
+  "Attention in three moves: score each key with the query, softmax the scores, mix the values with the weights.",
+  "Never use raw scores as weights: softmax keeps every weight between 0 and 1 and the total at 1.",
+  "In PyTorch: w = torch.softmax(keys @ query, dim=0) and w @ values; try it in Google Colab. 13.2 makes every word a query."
+ ]
+}

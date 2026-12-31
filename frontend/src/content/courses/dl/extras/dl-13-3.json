@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-13-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "dh = d // h numbers per head; d % h must be 0.",
+   "Split: M.reshape(n, h, dh).transpose(1, 0, 2) gives (h, n, dh). Join: transpose(1, 0, 2).reshape(n, d).",
+   "Per head: scores Q @ K.T / sqrt(dh), row softmax, @ V.",
+   "After joining: multiply by the output matrix Wo (d, d) plus its bias.",
+   "Weights of multi-head attention: 4 x (d x d + d), the same for any number of heads."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nM = np.arange(12).reshape(3, 4)\nparts = M.reshape(3, 2, 2).transpose(1, 0, 2)\nprint(parts.shape)\n",
+    "note": "Three words of 4 numbers become 2 heads of (3, 2). parts[0] holds the first 2 numbers of every word."
+   },
+   {
+    "code": "back = parts.transpose(1, 0, 2).reshape(3, 4)\nprint((back == M).all())\n",
+    "note": "Joining undoes the split exactly."
+   },
+   {
+    "code": "Z = np.array([[1.0, 2.0], [0.0, 1.0]])\nT = Z @ Z.T / np.sqrt(Z.shape[1])\n",
+    "note": "One head's scaled scores divide by the square root of the head size dh, not of d."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# from torch import nn\n# mha = nn.MultiheadAttention(512, 8, batch_first=True)\n# out, w = mha(x, x, x)\n",
+    "note": "PyTorch's layer does the projections, the split, the heads, the join and Wo. Its numel() total is 1,050,624."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "X.reshape(h, n, dh) to make heads: each head gets whole words, mixed up.",
+    "fix": "reshape(n, h, dh) first, then transpose(1, 0, 2)."
+   },
+   {
+    "mistake": "Scaling a head's scores by the square root of d.",
+    "fix": "Each head's vectors have dh numbers: divide by np.sqrt(dh)."
+   },
+   {
+    "mistake": "Thinking 8 heads need 8 times the weights.",
+    "fix": "The heads share the d x d matrices cut into pieces: the count is 4 x (d x d + d)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "d = 512 and there are 8 heads. How many numbers does each head get per word?",
+   "options": [
+    "8",
+    "512",
+    "64",
+    "4096"
+   ],
+   "answer": 2,
+   "explain": "dh = d / h = 512 / 8 = 64."
+  },
+  {
+   "q": "What does each head divide its scores by when d = 12 and h = 3?",
+   "options": [
+    "2, the square root of dh = 4",
+    "The square root of 12",
+    "3",
+    "12"
+   ],
+   "answer": 0,
+   "explain": "Each head works on dh = 12 / 3 = 4 numbers, so its scores are divided by the square root of 4 = 2."
+  },
+  {
+   "q": "How many weights (with biases) does multi-head attention have for d = 8 and 2 heads?",
+   "options": [
+    "128",
+    "288",
+    "64",
+    "576"
+   ],
+   "answer": 1,
+   "explain": "4 x (8 x 8 + 8) = 4 x 72 = 288: Wq, Wk, Wv and Wo with their biases. The number of heads does not change it."
+  },
+  {
+   "q": "After the heads are joined, what is the output matrix Wo for?",
+   "options": [
+    "It splits the words into heads",
+    "It adds the positions",
+    "It turns scores into weights",
+    "It mixes what the different heads found into each word's new vector"
+   ],
+   "answer": 3,
+   "explain": "Joining only puts the heads side by side; Wo is a learned d x d matrix that mixes them together."
+  },
+  {
+   "q": "A sentence has 6 words and d = 16 with 4 heads. What shape is the attention weights array of all heads?",
+   "options": [
+    "(4, 6, 6)",
+    "(6, 16)",
+    "(4, 6, 4)",
+    "(16, 16)"
+   ],
+   "answer": 0,
+   "explain": "Each head has its own 6 by 6 table of weights, so all heads together are (4, 6, 6)."
+  }
+ ]
+}

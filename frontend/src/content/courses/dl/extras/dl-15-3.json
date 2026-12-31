@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-15-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "One forward step: sqrt(1 - beta) x + sqrt(beta) eps, with eps from a seeded rng.",
+   "Schedule: betas = np.linspace(start, end, T); alpha_bar = np.cumprod(1 - betas); step t is position t - 1.",
+   "Jump: x_t = sqrt(alpha_bar_t) x0 + sqrt(1 - alpha_bar_t) eps.",
+   "Training: the network guesses eps from x_t and t; loss = mean of (eps - eps_hat) squared.",
+   "Reverse step: (x_t - beta_t / sqrt(1 - alpha_bar_t) eps_hat) / sqrt(1 - beta_t) + sqrt(beta_t) z."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nprint(np.cumprod(np.array([0.5, 0.8, 0.9])))\n",
+    "note": "np.cumprod multiplies up to each position: 0.5, then 0.5 x 0.8, then 0.5 x 0.8 x 0.9."
+   },
+   {
+    "code": "import numpy as np\n\nsteps = np.linspace(0.001, 0.01, 4)\nprint(steps[0], steps[-1])\n",
+    "note": "np.linspace makes evenly spaced numbers from the first to the last, both included."
+   },
+   {
+    "code": "import numpy as np\n\ng = np.random.default_rng(3)\nprint(g.normal(size=2))\n",
+    "note": "Seeded noise with mean 0 and spread 1: the same seed always gives the same noise."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# alpha_bar = torch.cumprod(1 - torch.linspace(0.0001, 0.02, 1000), dim=0)\n# loss = F.mse_loss(model(xt), eps)\n",
+    "note": "The schedule and the training loss in PyTorch. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using one step's beta_t in the jump formula.",
+    "fix": "The jump needs alpha_bar_t = np.cumprod(1 - betas)[t - 1], the noise of all t steps together."
+   },
+   {
+    "mistake": "Indexing step t as betas[t].",
+    "fix": "Steps count from 1 but arrays from 0: step t is betas[t - 1] and alpha_bar[t - 1]."
+   },
+   {
+    "mistake": "Undoing all the noise in one jump at a big t.",
+    "fix": "Dividing by a tiny sqrt(alpha_bar) blows up any error in the guess; take many small reverse steps."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "In a diffusion model, what is learned by the network?",
+   "options": [
+    "How to add noise",
+    "How to guess the noise in a noisy picture, so it can be removed",
+    "The noise schedule",
+    "The class of the picture"
+   ],
+   "answer": 1,
+   "explain": "Adding noise is a fixed formula. The network learns the way back: from x_t and t it guesses the noise eps."
+  },
+  {
+   "q": "betas are 0.1, 0.2 and 0.5 for steps 1 to 3. What is alpha_bar at step 3?",
+   "options": [
+    "0.8",
+    "0.36",
+    "0.5",
+    "0.2"
+   ],
+   "answer": 1,
+   "explain": "alpha_bar_3 = (1 - 0.1) x (1 - 0.2) x (1 - 0.5) = 0.9 x 0.8 x 0.5 = 0.36."
+  },
+  {
+   "q": "alpha_bar_t = 0.64, x0 = 1 and eps = 0.5. What is x_t = sqrt(alpha_bar) x0 + sqrt(1 - alpha_bar) eps?",
+   "options": [
+    "1.1",
+    "0.8",
+    "0.94",
+    "0.64"
+   ],
+   "answer": 0,
+   "explain": "sqrt(0.64) = 0.8 and sqrt(0.36) = 0.6: 0.8 x 1 + 0.6 x 0.5 = 1.1."
+  },
+  {
+   "q": "With the usual schedule (0.0001 to 0.02 over 1000 steps), how much of the picture is left at t = 1000?",
+   "options": [
+    "About 72 percent",
+    "About 28 percent",
+    "Under 1 percent",
+    "All of it"
+   ],
+   "answer": 2,
+   "explain": "sqrt(alpha_bar_1000) is 0.0064: x_1000 is almost pure noise, which is why generation starts from random noise."
+  },
+  {
+   "q": "Why do diffusion models make pictures in many small reverse steps, not one?",
+   "options": [
+    "One step is not allowed by numpy",
+    "At big t, sqrt(alpha_bar) is tiny, so one jump divides any error in the noise guess by a tiny number",
+    "Small steps use less memory",
+    "The forward process has no formula"
+   ],
+   "answer": 1,
+   "explain": "x0_hat = (x_t - sqrt(1 - alpha_bar) eps_hat) / sqrt(alpha_bar): a small error in eps_hat grows a lot when sqrt(alpha_bar) is near 0, so the model takes many careful steps."
+  }
+ ]
+}

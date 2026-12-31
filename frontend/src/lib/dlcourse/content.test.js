@@ -77,14 +77,16 @@ describe('the course shape', () => {
     expect(COURSE.certificate).toEqual({ title: 'Deep learning, step by step', needs: 'the course exam' });
   });
 
-  it('every file belongs to a lesson in order.json; Chapters 1 to 12 and 13.2 (the sample) are finished', () => {
+  it('every file belongs to a lesson in order.json, and all 67 lessons are finished, each with its three files', () => {
     for (const id of [...Object.keys(COURSE_FILES), ...Object.keys(STEPS), ...Object.keys(EXTRAS)]) expect(lessonEntry(id), id).not.toBeNull();
-    const done = [...CHAPTERS.filter((c) => c.n <= 12).flatMap((c) => c.lessons.map((l) => l.id)), 'dl-13-2'];
-    expect([...FINISHED].sort()).toEqual([...done].sort()); // file order puts dl-13-2 before dl-2-1
+    const all = CHAPTERS.flatMap((c) => c.lessons.map((l) => l.id));
+    expect(all.length).toBe(67);
+    expect([...FINISHED].sort()).toEqual([...all].sort()); // file order puts dl-13-2 before dl-2-1
+    for (const id of all) expect([!!STEPS[id], !!EXTRAS[id]], id).toEqual([true, true]);
   });
 
-  it('a chapter lists its quiz only once its file is written (Chapters 1 to 12)', () => {
-    expect(COURSE.chapters.filter((c) => c.quiz).map((c) => [c.id, c.quiz])).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => [`dl-ch${n}`, `dl-q${n}`]));
+  it('every chapter has its quiz', () => {
+    expect(COURSE.chapters.map((c) => c.quiz)).toEqual(CHAPTERS.map((c, k) => `dl-q${k + 1}`));
   });
 
   it('Start here has its four pages, with the same titles as order.json', () => {

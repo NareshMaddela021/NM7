@@ -1,0 +1,536 @@
+{
+ "id": "dl-17-4",
+ "course": "dl",
+ "chapter": 17,
+ "n": 4,
+ "title": "Deep learning interview questions",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student answers common deep learning interview questions in short, and solves coding-round tasks in numpy: softmax and cross-entropy, a backprop step with a gradient check, convolution, attention; reads Keras once next to PyTorch.",
+ "words": [
+  {
+   "te": "ఇంటర్వ్యూ కోడింగ్ రౌండ్",
+   "en": "coding round",
+   "meaning": "A part of the interview where you write a small working program, here deep learning steps in numpy."
+  },
+  {
+   "te": "స్థిరమైన సాఫ్ట్ మాక్స్",
+   "en": "numerically stable softmax",
+   "meaning": "Softmax that subtracts the row maximum first, so np.exp never overflows."
+  },
+  {
+   "te": "గ్రేడియంట్ తనిఖీ",
+   "en": "gradient check",
+   "meaning": "Comparing a formula's gradient with (L(w + h) - L(w - h)) / 2h for a tiny h."
+  },
+  {
+   "te": "బహుళ తల శ్రద్ధ",
+   "en": "multi-head attention",
+   "meaning": "Splitting the vector into h parts, attention in each part, joining the results and mixing them with one matrix."
+  },
+  {
+   "te": "కెరాస్",
+   "en": "Keras",
+   "meaning": "Another deep learning library: Sequential, Dense, compile and fit; shown once in this course for comparison with PyTorch."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "How a deep learning interview goes",
+   "text": "Deep learning ఉద్యోగ ఇంటర్వ్యూ సాధారణంగా రెండు భాగాలు: చిన్న ప్రశ్నలకు స్పష్టమైన జవాబులు (short answers), తర్వాత coding round: numpy తో softmax, ఒక backprop అడుగు, convolution, attention చేతితో రాయడం. మొదటి ప్రశ్న తరచూ ఇదే: 'ఈ network లో ఎన్ని బరువులు?' లైన్ వారీగా: sizes = [64, 32, 10] (6.1 లోని digits network). ప్రతి పొరకు in x out బరువులు, out bias లు (3.1). జవాబు లెక్కతో చెప్పండి, ఊహతో కాదు: ఒక్కో పొర, తర్వాత మొత్తం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes = [64, 32, 10]",
+    "total = 0",
+    "for a, b in zip(sizes[:-1], sizes[1:]):",
+    "    print(f\"layer {a} to {b}: {a} x {b} + {b} = {a * b + b}\")",
+    "    total += a * b + b",
+    "print(\"total weights:\", total)"
+   ],
+   "newLine": 3,
+   "answer": [
+    "layer 64 to 32: 64 x 32 + 32 = 2080",
+    "layer 32 to 10: 32 x 10 + 10 = 330",
+    "total weights: 2410"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes = [64, 32, 10]",
+        "total = 0",
+        "for a, b in zip(sizes[:-1], sizes[1:]):",
+        "    print(f\"layer {a} to {b}: {a} x {b} + {b} = {a * b + b}\")",
+        "    total += a * b + b",
+        "print(\"total weights:\", total)"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "layer 64 to 32: 64 x 32 + 32 = 2080",
+        "layer 32 to 10: 32 x 10 + 10 = 330",
+        "total weights: 2410"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Coding task: softmax and cross-entropy",
+   "text": "Coding round లో మొదటి పని తరచూ ఇదే: softmax, cross-entropy numpy లో (3.3). లైన్ వారీగా: softmax(S) లో ప్రతి వరుస max ను తీసివేసి np.exp, తర్వాత keepdims=True తో వరుస మొత్తంతో భాగించడం. P[np.arange(len(y)), y] ప్రతి వరుసలో సరైన తరగతి probability ఎంచుకుంటుంది (5.4). np.clip(p, 1e-12, 1) తర్వాత -np.log, సగటు. Interviewer చూసేవి: max తీసివేయడం, keepdims, clip. వాటిని ఎందుకు రాశారో ఒక్క మాటలో చెప్పండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def softmax(S):",
+    "    E = np.exp(S - S.max(axis=1, keepdims=True))",
+    "    return E / E.sum(axis=1, keepdims=True)",
+    "",
+    "S = np.array([[2.0, 1.0, 0.0], [0.0, 0.0, 5.0]])",
+    "y = np.array([0, 2])",
+    "P = softmax(S)",
+    "p = np.clip(P[np.arange(len(y)), y], 1e-12, 1)",
+    "print(\"probabilities:\", np.round(P, 4).tolist())",
+    "print(\"cross-entropy:\", round(float(-np.log(p).mean()), 4))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "probabilities: [[0.6652, 0.2447, 0.09], [0.0066, 0.0066, 0.9867]]",
+    "cross-entropy: 0.2105"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def softmax(S):",
+        "    E = np.exp(S - S.max(axis=1, keepdims=True))",
+        "    return E / E.sum(axis=1, keepdims=True)",
+        "",
+        "S = np.array([[2.0, 1.0, 0.0], [0.0, 0.0, 5.0]])",
+        "y = np.array([0, 2])",
+        "P = softmax(S)",
+        "p = np.clip(P[np.arange(len(y)), y], 1e-12, 1)",
+        "print(\"probabilities:\", np.round(P, 4).tolist())",
+        "print(\"cross-entropy:\", round(float(-np.log(p).mean()), 4))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "probabilities: [[0.6652, 0.2447, 0.09], [0.0066, 0.0066, 0.9867]]",
+        "cross-entropy: 0.2105"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Coding task: one backprop step and a gradient check",
+   "text": "రెండో పని: softmax పొరకు ఒక gradient అడుగు, దాన్ని చిన్న అడుగుతో సరిచూడటం (4.3). లైన్ వారీగా: loss(W, b) cross-entropy ఇస్తుంది. dS = (P - Y) / n, dW = X.T @ dS (4.2). సరిచూపు (gradient check) కోసం W[0, 1] ను h పైకి, h కిందికి జరిపి (L+ - L-) / (2h). రెండు సంఖ్యలు ఒకటే అయితే మీ formula సరైనది. తర్వాత W -= 0.5 dW: loss తగ్గింది. Interview లో ఇదే చెప్పండి: 'formula, తర్వాత tiny step తో check'.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def softmax(S):",
+    "    E = np.exp(S - S.max(axis=1, keepdims=True))",
+    "    return E / E.sum(axis=1, keepdims=True)",
+    "",
+    "X = np.array([[1.0, 2.0], [0.5, -1.0], [-1.5, 0.5]])",
+    "y = np.array([0, 1, 2])",
+    "W, b = np.array([[0.1, -0.2, 0.0], [0.3, 0.1, -0.1]]), np.zeros(3)",
+    "def loss(W, b):",
+    "    P = softmax(X @ W + b)",
+    "    return -np.log(P[np.arange(3), y]).mean(), P",
+    "L0, P = loss(W, b)",
+    "dS = (P - np.eye(3)[y]) / 3",
+    "dW = X.T @ dS",
+    "h, Wp, Wm = 1e-5, W.copy(), W.copy()",
+    "Wp[0, 1] += h",
+    "Wm[0, 1] -= h",
+    "num = (loss(Wp, b)[0] - loss(Wm, b)[0]) / (2 * h)",
+    "print(\"dW[0, 1] formula:\", round(float(dW[0, 1]), 6), \"tiny step:\", round(float(num), 6))",
+    "L1 = loss(W - 0.5 * dW, b - 0.5 * dS.sum(axis=0))[0]",
+    "print(\"loss before:\", round(float(L0), 4), \"after one step:\", round(float(L1), 4))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "dW[0, 1] formula: -0.239728 tiny step: -0.239728",
+    "loss before: 1.0343 after one step: 0.7061"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def softmax(S):",
+        "    E = np.exp(S - S.max(axis=1, keepdims=True))",
+        "    return E / E.sum(axis=1, keepdims=True)",
+        "",
+        "X = np.array([[1.0, 2.0], [0.5, -1.0], [-1.5, 0.5]])",
+        "y = np.array([0, 1, 2])",
+        "W, b = np.array([[0.1, -0.2, 0.0], [0.3, 0.1, -0.1]]), np.zeros(3)",
+        "def loss(W, b):",
+        "    P = softmax(X @ W + b)",
+        "    return -np.log(P[np.arange(3), y]).mean(), P",
+        "L0, P = loss(W, b)",
+        "dS = (P - np.eye(3)[y]) / 3",
+        "dW = X.T @ dS",
+        "h, Wp, Wm = 1e-5, W.copy(), W.copy()",
+        "Wp[0, 1] += h",
+        "Wm[0, 1] -= h",
+        "num = (loss(Wp, b)[0] - loss(Wm, b)[0]) / (2 * h)",
+        "print(\"dW[0, 1] formula:\", round(float(dW[0, 1]), 6), \"tiny step:\", round(float(num), 6))",
+        "L1 = loss(W - 0.5 * dW, b - 0.5 * dS.sum(axis=0))[0]",
+        "print(\"loss before:\", round(float(L0), 4), \"after one step:\", round(float(L1), 4))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "dW[0, 1] formula: -0.239728 tiny step: -0.239728",
+        "loss before: 1.0343 after one step: 0.7061"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Coding task: convolution and attention in a few lines",
+   "text": "మూడో పని: convolution, attention చేతితో. లైన్ వారీగా: img 4 x 4, filter 2 x 2, stride 1, padding లేదు: output పరిమాణం (4 - 2 + 0) / 1 + 1 = 3 (9.2). ప్రతి (r, c) కు window x filter మొత్తం. తర్వాత 13.2 లోని పదాలు A [1, 0], B [0, 1], C [1, 1], Q = K = V = X: scores X @ X.T / √2, వరుస softmax, weights @ X. A భారాలు 0.4011, 0.1978, 0.4011, కొత్త A [0.8022, 0.5989]: వీడియో చెప్పిన 0.4, 0.2, 0.4 మరియు [0.8, 0.6] ఇవే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "img = np.array([[1, 2, 0, 1], [0, 1, 3, 1], [2, 0, 1, 0], [1, 1, 0, 2]])",
+    "f = np.array([[1, 0], [0, -1]])",
+    "n_out = (4 - 2 + 0) // 1 + 1",
+    "fmap = np.array([[(img[r:r + 2, c:c + 2] * f).sum() for c in range(n_out)] for r in range(n_out)])",
+    "print(\"conv output\", n_out, \"x\", n_out, fmap.tolist())",
+    "X = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])",
+    "S = X @ X.T / np.sqrt(2)",
+    "A = np.exp(S - S.max(axis=1, keepdims=True))",
+    "A = A / A.sum(axis=1, keepdims=True)",
+    "print(\"A's weights:\", np.round(A[0], 4).tolist(), \"new A:\", np.round((A @ X)[0], 4).tolist())"
+   ],
+   "newLine": 5,
+   "answer": [
+    "conv output 3 x 3 [[0, -1, -1], [0, 0, 3], [1, 0, -1]]",
+    "A's weights: [0.4011, 0.1978, 0.4011] new A: [0.8022, 0.5989]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "img = np.array([[1, 2, 0, 1], [0, 1, 3, 1], [2, 0, 1, 0], [1, 1, 0, 2]])",
+        "f = np.array([[1, 0], [0, -1]])",
+        "n_out = (4 - 2 + 0) // 1 + 1",
+        "fmap = np.array([[(img[r:r + 2, c:c + 2] * f).sum() for c in range(n_out)] for r in range(n_out)])",
+        "print(\"conv output\", n_out, \"x\", n_out, fmap.tolist())",
+        "X = np.array([[1.0, 0.0], [0.0, 1.0], [1.0, 1.0]])",
+        "S = X @ X.T / np.sqrt(2)",
+        "A = np.exp(S - S.max(axis=1, keepdims=True))",
+        "A = A / A.sum(axis=1, keepdims=True)",
+        "print(\"A's weights:\", np.round(A[0], 4).tolist(), \"new A:\", np.round((A @ X)[0], 4).tolist())"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "conv output 3 x 3 [[0, -1, -1], [0, 0, 3], [1, 0, -1]]",
+        "A's weights: [0.4011, 0.1978, 0.4011] new A: [0.8022, 0.5989]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Training loss falls, validation loss rises",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Interviewer ఈ రెండు curves చూపిస్తాడు (ఉదాహరణ సంఖ్యలు, an example): training loss ప్రతి epoch తగ్గుతూనే ఉంది, validation loss epoch 4 తర్వాత పెరుగుతోంది. 'ఏమి జరుగుతోంది, మీరు ఏమి చేస్తారు?' Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "train = np.array([0.90, 0.60, 0.40, 0.25, 0.15, 0.08, 0.04])",
+    "val = np.array([0.95, 0.70, 0.55, 0.50, 0.52, 0.58, 0.66])",
+    "print(\"gap at the last epoch:\", round(float(val[-1] - train[-1]), 2))",
+    "print(\"best epoch by validation:\", int(np.argmin(val)) + 1)"
+   ],
+   "newLine": 5,
+   "answer": [
+    "gap at the last epoch: 0.62",
+    "best epoch by validation: 4"
+   ],
+   "guess": {
+    "question": "What is the best short answer?",
+    "options": [
+     "Underfitting: train longer",
+     "The learning rate is too small",
+     "Overfitting: keep the weights of epoch 4 (early stopping), add dropout or weight decay, or get more data",
+     "The validation data is wrong, ignore it"
+    ],
+    "answer": 2,
+    "explain": "The model keeps fitting the training data but gets worse on new data after epoch 4: overfitting (8.1). Early stopping, dropout, weight decay and augmentation are the usual fixes (Chapter 8)."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "train = np.array([0.90, 0.60, 0.40, 0.25, 0.15, 0.08, 0.04])",
+        "val = np.array([0.95, 0.70, 0.55, 0.50, 0.52, 0.58, 0.66])",
+        "print(\"gap at the last epoch:\", round(float(val[-1] - train[-1]), 2))",
+        "print(\"best epoch by validation:\", int(np.argmin(val)) + 1)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "train = np.array([0.90, 0.60, 0.40, 0.25, 0.15, 0.08, 0.04])",
+        "val = np.array([0.95, 0.70, 0.55, 0.50, 0.52, 0.58, 0.66])",
+        "print(\"gap at the last epoch:\", round(float(val[-1] - train[-1]), 2))",
+        "print(\"best epoch by validation:\", int(np.argmin(val)) + 1)"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "gap at the last epoch: 0.62",
+        "best epoch by validation: 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: softmax without the max",
+   "text": "Coding round లో చాలామంది చేసే తప్పు: softmax లో max తీసివేయకపోవడం. లైన్ వారీగా: z = [1000, 1001, 1002]. np.exp(1000) float లో పట్టదు, inf అవుతుంది; inf / inf = nan. np.errstate ఆ హెచ్చరికలను దాచడానికి మాత్రమే. naive జవాబు: [nan, nan, nan]. సరిదిద్దడం: z - z.max() తో మొదలుపెట్టండి: [0.09, 0.2447, 0.6652]. జవాబు మారదు, ఎందుకంటే పై కింద రెండింటినీ ఒకే np.exp(-max) తో గుణించినట్టే. Interview లో ఈ కారణం చెబితే మంచి మార్కులు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "z = np.array([1000.0, 1001.0, 1002.0])",
+    "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
+    "    naive = np.exp(z) / np.exp(z).sum()",
+    "e = np.exp(z - z.max())",
+    "safe = e / e.sum()",
+    "print(\"naive:\", naive.tolist())",
+    "print(\"safe:\", np.round(safe, 4).tolist())"
+   ],
+   "newLine": 4,
+   "answer": [
+    "naive: [nan, nan, nan]",
+    "safe: [0.09, 0.2447, 0.6652]"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "z = np.array([1000.0, 1001.0, 1002.0])",
+        "with np.errstate(over=\"ignore\", invalid=\"ignore\"):",
+        "    naive = np.exp(z) / np.exp(z).sum()",
+        "e = np.exp(z - z.max())",
+        "safe = e / e.sum()",
+        "print(\"naive:\", naive.tolist())",
+        "print(\"safe:\", np.round(safe, 4).tolist())"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "naive: [nan, nan, nan]",
+        "safe: [0.09, 0.2447, 0.6652]"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "PyTorch and Keras, side by side",
+   "text": "ఈ course లో ప్రధాన framework PyTorch. Interview లో 'Keras తెలుసా?' అని అడగవచ్చు, కాబట్టి ఒక్కసారి పోలిక చూద్దాం: అదే 64-32-10 network రెండింటిలో. Keras లో Sequential, Dense, compile, fit: training loop లోపల దాగి ఉంటుంది. PyTorch లో nn.Sequential, nn.Linear, మరియు loop మనమే రాస్తాం (5.4). బరువుల లెక్క రెండింటిలో ఒకటే: 2410. Keras lines ఇక్కడ నడపలేదు (keras ఇక్కడ install కాలేదు), అవి చదవడానికి మాత్రమే; PyTorch lines ను torch తో నడిపి చూశాం. రెండూ comments: Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes = [64, 32, 10]",
+    "print(\"weights:\", sum(a * b + b for a, b in zip(sizes[:-1], sizes[1:])))",
+    "",
+    "# Keras, to read only, for comparison (not run here; try it in Google Colab):",
+    "# import keras",
+    "# model = keras.Sequential([keras.Input(shape=(64,)), keras.layers.Dense(32, activation=\"relu\"), keras.layers.Dense(10)])",
+    "# model.compile(optimizer=\"adam\", loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True))",
+    "# model.fit(X, y, epochs=20, batch_size=32)",
+    "# print(model.count_params())   gives 2410",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10))",
+    "# opt = torch.optim.Adam(model.parameters())",
+    "# loss_fn = nn.CrossEntropyLoss()",
+    "# print(sum(p.numel() for p in model.parameters()))   # 2410",
+    "# print(tuple(model(torch.zeros(5, 64)).shape))   # (5, 10)"
+   ],
+   "newLine": 6,
+   "answer": [
+    "weights: 2410"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes = [64, 32, 10]",
+        "print(\"weights:\", sum(a * b + b for a, b in zip(sizes[:-1], sizes[1:])))",
+        "",
+        "# Keras, to read only, for comparison (not run here; try it in Google Colab):",
+        "# import keras",
+        "# model = keras.Sequential([keras.Input(shape=(64,)), keras.layers.Dense(32, activation=\"relu\"), keras.layers.Dense(10)])",
+        "# model.compile(optimizer=\"adam\", loss=keras.losses.SparseCategoricalCrossentropy(from_logits=True))",
+        "# model.fit(X, y, epochs=20, batch_size=32)",
+        "# print(model.count_params())   gives 2410",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10))",
+        "# opt = torch.optim.Adam(model.parameters())",
+        "# loss_fn = nn.CrossEntropyLoss()",
+        "# print(sum(p.numel() for p in model.parameters()))   # 2410",
+        "# print(tuple(model(torch.zeros(5, 64)).shape))   # (5, 10)"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: 2410"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Short answers with numbers: count weights layer by layer, in x out + out.",
+  "Softmax: subtract the row max, keepdims=True; cross-entropy with np.clip before np.log.",
+  "Backprop for softmax + cross-entropy: dS = (P - Y) / n, dW = X.T @ dS; check with a two-sided tiny step.",
+  "Convolution output size (n - k + 2p) // s + 1; attention softmax(Q K.T / √d) V.",
+  "Training loss falling while validation loss rises is overfitting: early stopping, dropout, weight decay, more data.",
+  "Keras (Sequential, Dense, compile, fit) and PyTorch (nn.Sequential, nn.Linear, your own loop) build the same network."
+ ],
+ "recap": [
+  "Answer in short, exact sentences and back them with a number or a line of numpy.",
+  "In the coding round, write the stable version first and say why.",
+  "Know PyTorch well and read Keras: the same layers, a different training style; try both in Google Colab."
+ ]
+}

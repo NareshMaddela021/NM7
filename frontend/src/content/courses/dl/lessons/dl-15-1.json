@@ -1,0 +1,601 @@
+{
+ "id": "dl-15-1",
+ "course": "dl",
+ "chapter": 15,
+ "n": 1,
+ "title": "Autoencoders",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student squeezes data to a small code and rebuilds it (encoder, decoder, rebuild error), compares a linear autoencoder with PCA in numpy, and reads a PyTorch autoencoder; the video: 0.018 against PCA's 0.025.",
+ "words": [
+  {
+   "te": "స్వయం పునర్నిర్మాణ network",
+   "en": "autoencoder",
+   "meaning": "A network trained to rebuild its own input after squeezing it through a small code; no labels are needed."
+  },
+  {
+   "te": "సంకేతీకరణి",
+   "en": "encoder",
+   "meaning": "The first half: it turns the input (64 pixels) into a short code (for example 8 numbers)."
+  },
+  {
+   "te": "విసంకేతీకరణి",
+   "en": "decoder",
+   "meaning": "The second half: it turns the code back into something the size of the input."
+  },
+  {
+   "te": "సంకేతం",
+   "en": "code (bottleneck)",
+   "meaning": "The small vector in the middle. Because it is smaller than the input, only the main patterns fit through."
+  },
+  {
+   "te": "పునర్నిర్మాణ దోషం",
+   "en": "rebuild error",
+   "meaning": "The mean squared difference between the input and its rebuilt copy: np.mean((x - rebuilt) ** 2)."
+  },
+  {
+   "te": "అసాధారణ గుర్తింపు",
+   "en": "anomaly detection",
+   "meaning": "Flagging rows that rebuild badly: a model trained on usual data cannot rebuild unusual data well."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Squeeze to a small code, then rebuild",
+   "text": "స్వయం పునర్నిర్మాణ network (autoencoder) ఒక input ను చిన్న సంకేతం (code) గా నొక్కి, ఆ code నుంచి అదే input ను మళ్ళీ కడుతుంది. ముందు భాగం సంకేతీకరణి (encoder), వెనుక భాగం విసంకేతీకరణి (decoder). లైన్ వారీగా: x అనేది 4 pixels ఉన్న చిన్న చిత్రం (pixels / 16). We (4, 2) encoder బరువులు: మొదటి code సంఖ్య మధ్య రెండు pixels సగటు, రెండోది అంచు pixels సగటు. np.maximum(0, x @ We) లో ReLU (2.3), code 0.75 0.25. Wd (2, 4) decoder: మధ్య pixels కు మొదటి సంఖ్య, అంచులకు రెండోది తిరిగి పెడుతుంది. పునర్నిర్మాణం (rebuild) అసలుకు దగ్గరగా ఉంది కానీ అదే కాదు: 4 సంఖ్యలు 2 కి తగ్గితే కొంత సమాచారం పోతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([0.0, 0.5, 1.0, 0.5])         # 4 pixels of a tiny picture (pixels / 16)",
+    "We = np.array([[0.0, 0.5],",
+    "               [0.5, 0.0],",
+    "               [0.5, 0.0],",
+    "               [0.0, 0.5]])                 # encoder weights (4, 2), made up",
+    "Wd = np.array([[0.0, 1.0, 1.0, 0.0],",
+    "               [1.0, 0.0, 0.0, 1.0]])       # decoder weights (2, 4), made up",
+    "code = np.maximum(0, x @ We)                # encoder: 4 numbers become 2",
+    "rebuilt = code @ Wd                         # decoder: 2 numbers become 4 again",
+    "print(\"x:\", \" \".join(f\"{v:.2f}\" for v in x))",
+    "print(\"code:\", \" \".join(f\"{v:.2f}\" for v in code), \"shape\", code.shape)",
+    "print(\"rebuilt:\", \" \".join(f\"{v:.2f}\" for v in rebuilt))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "x: 0.00 0.50 1.00 0.50",
+    "code: 0.75 0.25 shape (2,)",
+    "rebuilt: 0.25 0.75 0.75 0.25"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([0.0, 0.5, 1.0, 0.5])         # 4 pixels of a tiny picture (pixels / 16)",
+        "We = np.array([[0.0, 0.5],",
+        "               [0.5, 0.0],",
+        "               [0.5, 0.0],",
+        "               [0.0, 0.5]])                 # encoder weights (4, 2), made up",
+        "Wd = np.array([[0.0, 1.0, 1.0, 0.0],",
+        "               [1.0, 0.0, 0.0, 1.0]])       # decoder weights (2, 4), made up",
+        "code = np.maximum(0, x @ We)                # encoder: 4 numbers become 2",
+        "rebuilt = code @ Wd                         # decoder: 2 numbers become 4 again",
+        "print(\"x:\", \" \".join(f\"{v:.2f}\" for v in x))",
+        "print(\"code:\", \" \".join(f\"{v:.2f}\" for v in code), \"shape\", code.shape)",
+        "print(\"rebuilt:\", \" \".join(f\"{v:.2f}\" for v in rebuilt))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "x: 0.00 0.50 1.00 0.50",
+        "code: 0.75 0.25 shape (2,)",
+        "rebuilt: 0.25 0.75 0.75 0.25"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Rebuild error, and why it is useful",
+   "text": "ఎంత బాగా తిరిగి కట్టిందో కొలిచేది పునర్నిర్మాణ దోషం (rebuild error): np.mean((x - rebuilt) ** 2), అంటే 3.3 లోని MSE, కానీ ఇక్కడ లక్ష్యం input నే. లైన్ వారీగా: X లో నాలుగు వరుసలు; మొదటి మూడు సాధారణ నమూనాలు, చివరిది విచిత్రమైనది. axis=1 తో ప్రతి వరుసకు ఒక దోషం. సాధారణ వరుసలు దాదాపు సరిగ్గా తిరిగి వస్తాయి, విచిత్రమైన వరుస దోషం 0.160. ఇదే అసాధారణ గుర్తింపు (anomaly detection): ఒక power distribution company ఇంటి meter readings, UPI fraud checks లో లావాదేవీల నమూనాలు, సాధారణ వాటిపై నేర్చిన autoencoder విచిత్రమైన వాటిని బాగా కట్టలేదు. Code చిన్నది కాబట్టి చిత్రాలను దాచడానికీ (compression), శబ్దం తీయడానికీ (denoising) వాడతారు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "We = np.array([[0.0, 0.5], [0.5, 0.0], [0.5, 0.0], [0.0, 0.5]])",
+    "Wd = np.array([[0.0, 1.0, 1.0, 0.0], [1.0, 0.0, 0.0, 1.0]])",
+    "X = np.array([[0.0, 0.5, 1.0, 0.5],         # a usual pattern",
+    "              [0.2, 0.8, 0.8, 0.2],         # a usual pattern",
+    "              [1.0, 0.0, 0.0, 1.0],         # a usual pattern",
+    "              [0.9, 0.1, 0.9, 0.1]])        # an odd one",
+    "rebuilt = np.maximum(0, X @ We) @ Wd",
+    "errors = np.mean((X - rebuilt) ** 2, axis=1)  # one rebuild error per row",
+    "for i, e in enumerate(errors):",
+    "    print(\"row\", i, \"error\", f\"{e:.3f}\")",
+    "print(\"most odd row:\", int(np.argmax(errors)))"
+   ],
+   "newLine": 10,
+   "answer": [
+    "row 0 error 0.062",
+    "row 1 error 0.000",
+    "row 2 error 0.000",
+    "row 3 error 0.160",
+    "most odd row: 3"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "We = np.array([[0.0, 0.5], [0.5, 0.0], [0.5, 0.0], [0.0, 0.5]])",
+        "Wd = np.array([[0.0, 1.0, 1.0, 0.0], [1.0, 0.0, 0.0, 1.0]])",
+        "X = np.array([[0.0, 0.5, 1.0, 0.5],         # a usual pattern",
+        "              [0.2, 0.8, 0.8, 0.2],         # a usual pattern",
+        "              [1.0, 0.0, 0.0, 1.0],         # a usual pattern",
+        "              [0.9, 0.1, 0.9, 0.1]])        # an odd one",
+        "rebuilt = np.maximum(0, X @ We) @ Wd",
+        "errors = np.mean((X - rebuilt) ** 2, axis=1)  # one rebuild error per row",
+        "for i, e in enumerate(errors):",
+        "    print(\"row\", i, \"error\", f\"{e:.3f}\")",
+        "print(\"most odd row:\", int(np.argmax(errors)))"
+       ],
+       "cur": 10
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "row 0 error 0.062",
+        "row 1 error 0.000",
+        "row 2 error 0.000",
+        "row 3 error 0.160",
+        "most odd row: 3"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "PCA is the best straight-line squeeze",
+   "text": "మెషీన్ లెర్నింగ్ కోర్సులోని ప్రధాన దిశల విశ్లేషణ (PCA) కూడా ఒక రేఖీయ autoencoder లాంటిదే. లైన్ వారీగా: X కు 6 వరుసలు, 4 columns. mean తీసేసి, np.linalg.svd (singular value decomposition) తో దిశలు తీసుకుంటాం: Vt వరుసలే PCA దిశలు, sklearn PCA ఇచ్చే components కూడా ఇవే. P = Vt[:k].T (4, k) encoder: code = (X - mean) @ P. Decoder దాని transpose: code @ P.T + mean. k పెరిగే కొద్దీ దోషం తగ్గుతుంది: k 1 కి 0.0120, k 2 కి 0.0014. Code ఆకారం (6, k): ప్రతి వరుసకు k సంఖ్యలు మాత్రమే దాస్తాం. రేఖీయ squeeze లలో ఇదే అతి తక్కువ దోషం ఇస్తుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+    "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+    "mean = X.mean(axis=0)",
+    "U, S, Vt = np.linalg.svd(X - mean, full_matrices=False)",
+    "for k in [1, 2]:",
+    "    P = Vt[:k].T                       # (4, k): the best k directions",
+    "    code = (X - mean) @ P              # encoder: (6, k)",
+    "    rebuilt = code @ P.T + mean        # decoder: back to (6, 4)",
+    "    err = np.mean((X - rebuilt) ** 2)",
+    "    print(\"k\", k, \"code shape\", code.shape, \"error\", f\"{err:.4f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "k 1 code shape (6, 1) error 0.0120",
+    "k 2 code shape (6, 2) error 0.0014"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+        "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+        "mean = X.mean(axis=0)",
+        "U, S, Vt = np.linalg.svd(X - mean, full_matrices=False)",
+        "for k in [1, 2]:",
+        "    P = Vt[:k].T                       # (4, k): the best k directions",
+        "    code = (X - mean) @ P              # encoder: (6, k)",
+        "    rebuilt = code @ P.T + mean        # decoder: back to (6, 4)",
+        "    err = np.mean((X - rebuilt) ** 2)",
+        "    print(\"k\", k, \"code shape\", code.shape, \"error\", f\"{err:.4f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k 1 code shape (6, 1) error 0.0120",
+        "k 2 code shape (6, 2) error 0.0014"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Train a linear autoencoder by gradient descent",
+   "text": "ఇప్పుడు అదే పనిని నేర్చుకునే network తో చేద్దాం: W1 (4, 2) encoder, W2 (2, 4) decoder, activation లేదు. లైన్ వారీగా: rng = np.random.default_rng(0) తో చిన్న యాదృచ్ఛిక బరువులు (7.4). H = Xc @ W1 codes, E = H @ W2 - Xc తేడా. dR = 2 * E / (n * d) MSE ప్రవణత; 4.3 లాగే dW2 = H.T @ dR, dW1 = Xc.T @ (dR @ W2.T). దోషం 0.10181 నుంచి 0.01181, 0.00138 కి తగ్గి PCA దోషం 0.00135 దగ్గర ఆగిపోతుంది. రేఖీయ autoencoder PCA కంటే మెరుగ్గా చేయలేదు, మహా అయితే సమానం. వీడియోలోని autoencoder కు ReLU పొరలు ఉన్నాయి (అరేఖీయం): అందుకే అది digits ను 8 సంఖ్యలకు నొక్కి rebuild error 0.018 తెచ్చింది, అదే 8 సంఖ్యలతో PCA కు 0.025.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+    "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+    "Xc = X - X.mean(axis=0)",
+    "n, d = Xc.shape",
+    "rng = np.random.default_rng(0)",
+    "W1 = rng.normal(0, 0.1, (4, 2))             # encoder (4, 2)",
+    "W2 = rng.normal(0, 0.1, (2, 4))             # decoder (2, 4)",
+    "for epoch in range(3001):",
+    "    H = Xc @ W1                             # codes (6, 2)",
+    "    E = H @ W2 - Xc                         # rebuilt minus x",
+    "    if epoch in [0, 50, 300, 3000]:",
+    "        print(\"epoch\", epoch, \"error\", f\"{np.mean(E ** 2):.5f}\")",
+    "    dR = 2 * E / (n * d)",
+    "    dW2 = H.T @ dR",
+    "    dW1 = Xc.T @ (dR @ W2.T)",
+    "    W1 -= 1.0 * dW1",
+    "    W2 -= 1.0 * dW2",
+    "Vt = np.linalg.svd(Xc, full_matrices=False)[2]",
+    "P = Vt[:2].T",
+    "print(\"PCA with k 2:\", f\"{np.mean((Xc @ P @ P.T - Xc) ** 2):.5f}\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "epoch 0 error 0.10181",
+    "epoch 50 error 0.01181",
+    "epoch 300 error 0.00138",
+    "epoch 3000 error 0.00135",
+    "PCA with k 2: 0.00135"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+        "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+        "Xc = X - X.mean(axis=0)",
+        "n, d = Xc.shape",
+        "rng = np.random.default_rng(0)",
+        "W1 = rng.normal(0, 0.1, (4, 2))             # encoder (4, 2)",
+        "W2 = rng.normal(0, 0.1, (2, 4))             # decoder (2, 4)",
+        "for epoch in range(3001):",
+        "    H = Xc @ W1                             # codes (6, 2)",
+        "    E = H @ W2 - Xc                         # rebuilt minus x",
+        "    if epoch in [0, 50, 300, 3000]:",
+        "        print(\"epoch\", epoch, \"error\", f\"{np.mean(E ** 2):.5f}\")",
+        "    dR = 2 * E / (n * d)",
+        "    dW2 = H.T @ dR",
+        "    dW1 = Xc.T @ (dR @ W2.T)",
+        "    W1 -= 1.0 * dW1",
+        "    W2 -= 1.0 * dW2",
+        "Vt = np.linalg.svd(Xc, full_matrices=False)[2]",
+        "P = Vt[:2].T",
+        "print(\"PCA with k 2:\", f\"{np.mean((Xc @ P @ P.T - Xc) ** 2):.5f}\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "epoch 0 error 0.10181",
+        "epoch 50 error 0.01181",
+        "epoch 300 error 0.00138",
+        "epoch 3000 error 0.00135",
+        "PCA with k 2: 0.00135"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What if the code is as long as the input?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. అదే 6 వరుసలు, ఇప్పుడు k = 3 మరియు k = 4. k = 4 అంటే code పొడవు input పొడవుకు సమానం: ఏమీ నొక్కడం లేదు. Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+    "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+    "mean = X.mean(axis=0)",
+    "Vt = np.linalg.svd(X - mean, full_matrices=False)[2]",
+    "for k in [3, 4]:",
+    "    P = Vt[:k].T",
+    "    rebuilt = (X - mean) @ P @ P.T + mean",
+    "    print(\"k\", k, \"error\", f\"{np.mean((X - rebuilt) ** 2):.4f}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "k 3 error 0.0001",
+    "k 4 error 0.0000"
+   ],
+   "guess": {
+    "question": "With k = 4 (the code has as many numbers as the input), what is the rebuild error?",
+    "options": [
+     "About the same as k = 1",
+     "Exactly 0: nothing is squeezed, so the input can just be copied",
+     "Bigger than k = 3",
+     "It cannot be worked out"
+    ],
+    "answer": 1,
+    "explain": "With 4 directions for 4 columns the decoder gets back every number: the error is 0. That is why the code must be smaller than the input (the bottleneck): only then does the network have to keep the important patterns and drop the rest."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+        "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+        "mean = X.mean(axis=0)",
+        "Vt = np.linalg.svd(X - mean, full_matrices=False)[2]",
+        "for k in [3, 4]:",
+        "    P = Vt[:k].T",
+        "    rebuilt = (X - mean) @ P @ P.T + mean",
+        "    print(\"k\", k, \"error\", f\"{np.mean((X - rebuilt) ** 2):.4f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+        "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+        "mean = X.mean(axis=0)",
+        "Vt = np.linalg.svd(X - mean, full_matrices=False)[2]",
+        "for k in [3, 4]:",
+        "    P = Vt[:k].T",
+        "    rebuilt = (X - mean) @ P @ P.T + mean",
+        "    print(\"k\", k, \"error\", f\"{np.mean((X - rebuilt) ** 2):.4f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "k 3 error 0.0001",
+        "k 4 error 0.0000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: errors on different scales",
+   "text": "చాలామంది చేసే తప్పు: వేర్వేరు స్కేళ్లలో (scale) ఉన్న దోషాలను పోల్చడం. Ravi digits pixels ను 0 నుంచి 16 గానే ఉంచి PCA దోషం 0.3463 అని లెక్కించి, వీడియోలోని 0.025 కంటే చాలా ఎక్కువ అనుకున్నాడు. లైన్ వారీగా: X16 అదే చిత్రాలు 0 నుంచి 16 స్కేలులో. దోషం వర్గంలో ఉంటుంది కాబట్టి 16 x 16 = 256 రెట్లు పెరుగుతుంది: 0.3463 / 256 = 0.0014. సరిదిద్దడం: 6.1 లాగే ముందు pixels / 16 చేయండి, రెండు models నూ ఒకే test వరుసలపై, ఒకే స్కేలులో పోల్చండి. వీడియోలోని 0.018 మరియు 0.025 రెండూ pixels / 16 మీదే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+    "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+    "X16 = X * 16                                 # pixels on the 0 to 16 scale",
+    "",
+    "def pca_error(data, k):",
+    "    mean = data.mean(axis=0)",
+    "    Vt = np.linalg.svd(data - mean, full_matrices=False)[2]",
+    "    P = Vt[:k].T",
+    "    return np.mean((data - ((data - mean) @ P @ P.T + mean)) ** 2)",
+    "",
+    "print(\"error on 0 to 16 pixels:\", f\"{pca_error(X16, 2):.4f}\")",
+    "print(\"error on pixels / 16:\", f\"{pca_error(X, 2):.4f}\")",
+    "print(\"ratio:\", round(pca_error(X16, 2) / pca_error(X, 2)))"
+   ],
+   "newLine": 4,
+   "answer": [
+    "error on 0 to 16 pixels: 0.3463",
+    "error on pixels / 16: 0.0014",
+    "ratio: 256"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "X = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9],",
+        "              [0.9, 0.2, 0.2, 0.8], [0.1, 0.9, 0.6, 0.3], [0.6, 0.5, 0.4, 0.4]])",
+        "X16 = X * 16                                 # pixels on the 0 to 16 scale",
+        "",
+        "def pca_error(data, k):",
+        "    mean = data.mean(axis=0)",
+        "    Vt = np.linalg.svd(data - mean, full_matrices=False)[2]",
+        "    P = Vt[:k].T",
+        "    return np.mean((data - ((data - mean) @ P @ P.T + mean)) ** 2)",
+        "",
+        "print(\"error on 0 to 16 pixels:\", f\"{pca_error(X16, 2):.4f}\")",
+        "print(\"error on pixels / 16:\", f\"{pca_error(X, 2):.4f}\")",
+        "print(\"ratio:\", round(pca_error(X16, 2) / pca_error(X, 2)))"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "error on 0 to 16 pixels: 0.3463",
+        "error on pixels / 16: 0.0014",
+        "ratio: 256"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Autoencoder: encoder, small code, decoder",
+   "text": "ఇదే స్వయం పునర్నిర్మాణ network (autoencoder): encoder input ను చిన్న code కు నొక్కుతుంది, decoder తిరిగి కడుతుంది, rebuild error ను gradient descent తగ్గిస్తుంది. Labels అక్కర్లేదు: లక్ష్యం input నే. కింద PyTorch లో ఒక ఉదాహరణ autoencoder, comments గా: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. 64 pixels నుంచి 32, తర్వాత 8 సంఖ్యల code; decoder 8 నుంచి 32, 64, చివర Sigmoid తో pixels 0 నుంచి 1. numpy భాగం బరువులు లెక్కిస్తుంది (3.1): encoder 2344, decoder 2400. వీడియోలో PyTorch run లో, ఇలాంటి autoencoder digits ను 8 సంఖ్యలతో rebuild error 0.018 ఇచ్చింది, PCA 0.025.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes_enc = [64, 32, 8]",
+    "sizes_dec = [8, 32, 64]",
+    "count = lambda s: sum(a * b + b for a, b in zip(s[:-1], s[1:]))",
+    "print(\"encoder weights:\", count(sizes_enc))",
+    "print(\"decoder weights:\", count(sizes_dec))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# torch.manual_seed(0)",
+    "# encoder = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 8))",
+    "# decoder = nn.Sequential(nn.Linear(8, 32), nn.ReLU(), nn.Linear(32, 64), nn.Sigmoid())",
+    "# x = torch.rand(5, 64)                        # 5 pictures, pixels / 16",
+    "# code = encoder(x)",
+    "# rebuilt = decoder(code)",
+    "# print(code.shape, rebuilt.shape)            # torch.Size([5, 8]) torch.Size([5, 64])",
+    "# loss = nn.MSELoss()(rebuilt, x)              # the rebuild error",
+    "# print(sum(p.numel() for p in encoder.parameters()), sum(p.numel() for p in decoder.parameters()))  # 2344 2400",
+    "# opt = torch.optim.Adam(list(encoder.parameters()) + list(decoder.parameters()), lr=0.001)",
+    "# opt.zero_grad(); loss.backward(); opt.step()  # one training step, the input is the target",
+    "# print(loss.item() > 0)                        # True"
+   ],
+   "newLine": 5,
+   "answer": [
+    "encoder weights: 2344",
+    "decoder weights: 2400"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes_enc = [64, 32, 8]",
+        "sizes_dec = [8, 32, 64]",
+        "count = lambda s: sum(a * b + b for a, b in zip(s[:-1], s[1:]))",
+        "print(\"encoder weights:\", count(sizes_enc))",
+        "print(\"decoder weights:\", count(sizes_dec))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# torch.manual_seed(0)",
+        "# encoder = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 8))",
+        "# decoder = nn.Sequential(nn.Linear(8, 32), nn.ReLU(), nn.Linear(32, 64), nn.Sigmoid())",
+        "# x = torch.rand(5, 64)                        # 5 pictures, pixels / 16",
+        "# code = encoder(x)",
+        "# rebuilt = decoder(code)",
+        "# print(code.shape, rebuilt.shape)            # torch.Size([5, 8]) torch.Size([5, 64])",
+        "# loss = nn.MSELoss()(rebuilt, x)              # the rebuild error",
+        "# print(sum(p.numel() for p in encoder.parameters()), sum(p.numel() for p in decoder.parameters()))  # 2344 2400",
+        "# opt = torch.optim.Adam(list(encoder.parameters()) + list(decoder.parameters()), lr=0.001)",
+        "# opt.zero_grad(); loss.backward(); opt.step()  # one training step, the input is the target",
+        "# print(loss.item() > 0)                        # True"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "encoder weights: 2344",
+        "decoder weights: 2400"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "An autoencoder has an encoder (input to a small code) and a decoder (code back to the input size); it is trained to make the rebuilt copy close to the input.",
+  "Rebuild error: np.mean((x - rebuilt) ** 2). The target is the input itself, so no labels are needed.",
+  "The code must be smaller than the input (the bottleneck); with a code as long as the input the network can just copy, and the error is 0.",
+  "PCA is the best linear squeeze: a linear autoencoder trained by gradient descent only reaches PCA's error. ReLU layers can do better.",
+  "The video's PyTorch run on digits, both squeezing to 8 numbers: rebuild error 0.018 for the autoencoder and 0.025 for PCA (pixels / 16).",
+  "Uses: compression, cleaning noisy pictures, and anomaly detection (rows that rebuild badly are unusual)."
+ ],
+ "recap": [
+  "Encoder, small code, decoder; train on the rebuild error with the input as the target.",
+  "Compare errors on the same scale (pixels / 16) and on the same test rows; a linear autoencoder ties with PCA at best, the video's ReLU autoencoder beat it (0.018 against 0.025).",
+  "In PyTorch two nn.Sequential blocks and nn.MSELoss(rebuilt, x) make an autoencoder; try it in Google Colab."
+ ]
+}

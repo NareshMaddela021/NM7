@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-17-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Features: green_mean, yellow_share, spot_count, spot_size_mm, dry_edge; labels healthy 0, leaf_spot 1, blight 2.",
+   "Scale: mu, sd from the training rows only; sd[sd == 0] = 1; new rows use the same mu, sd.",
+   "Per-class right answers: for class k, compare pred and y only where y == k.",
+   "Confidence: the biggest softmax probability; below the threshold, answer not sure.",
+   "Every answer ends with the office line; never a spray, medicine or dose."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nlabels = np.array([2, 0, 0, 1, 0])\nprint(np.bincount(labels, minlength=3))\n",
+    "note": "How many leaves of each class: check the balance before training."
+   },
+   {
+    "code": "A = np.array([[3.0, 1.0], [5.0, 1.0], [7.0, 1.0]])\nspread = A.std(axis=0)\nspread[spread == 0] = 1\nprint(spread)\n",
+    "note": "A column that never changes has std 0; replace it with 1 before dividing."
+   },
+   {
+    "code": "probs = np.array([0.1, 0.7, 0.2])\nprint(int(probs.argmax()), float(probs.max()))\n",
+    "note": "The class the app names and how sure it is."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# model.eval()\n# with torch.no_grad():\n#     p = torch.softmax(model(x), dim=1)\n",
+    "note": "At answer time: eval mode, no gradients, probabilities from softmax."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Scaling new leaves with their own mean and std.",
+    "fix": "Use the training mean and std, saved with the model."
+   },
+   {
+    "mistake": "Reporting only one accuracy.",
+    "fix": "Count right answers per class; a rare sick class can hide behind the common healthy one."
+   },
+   {
+    "mistake": "Letting the app suggest a spray or a dose.",
+    "fix": "The app only sorts photos; it always sends the farmer to the local agriculture office."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which mean and std should the app use to scale a new farmer's photo?",
+   "options": [
+    "The new photo's own",
+    "The training leaves', saved with the model",
+    "Always 0 and 1",
+    "The test leaves'"
+   ],
+   "answer": 1,
+   "explain": "The weights were learned on numbers scaled with the training mean and std, so new rows must be scaled the same way."
+  },
+  {
+   "q": "A column has the same value in every training leaf. What does the project do with its std?",
+   "options": [
+    "Drops the whole file",
+    "Divides by 0",
+    "Replaces the 0 with 1",
+    "Uses the test std"
+   ],
+   "answer": 2,
+   "explain": "sd[sd == 0] = 1 avoids dividing by zero; the scaled column is then all zeros, which is harmless."
+  },
+  {
+   "q": "Of 50 test leaves, 40 are healthy and 10 blight. An app says healthy every time. What does it score?",
+   "options": [
+    "80 percent, and 0 of 10 blight caught",
+    "20 percent",
+    "100 percent",
+    "50 percent"
+   ],
+   "answer": 0,
+   "explain": "40 of 50 right is 80 percent, yet it catches no blight leaf: report per class."
+  },
+  {
+   "q": "The app's biggest probability for a photo is 0.45 and the threshold is 0.6. What should it say?",
+   "options": [
+    "The class with 0.45",
+    "Blight, to be safe",
+    "Not sure: take a clearer photo; and the agriculture office line",
+    "Nothing"
+   ],
+   "answer": 2,
+   "explain": "Below the threshold the app does not guess. Every answer still sends the farmer to the local agriculture office."
+  },
+  {
+   "q": "A farmer asks the app what to spray on a blight leaf. What is right?",
+   "options": [
+    "Name a common spray",
+    "Give a small dose to be safe",
+    "Say the model cannot tell; take the leaf to the local agriculture office for diagnosis and treatment",
+    "Ask the farmer to search online"
+   ],
+   "answer": 2,
+   "explain": "The model only sorts photos, for learning. Treatment advice comes from the local agriculture office."
+  }
+ ]
+}

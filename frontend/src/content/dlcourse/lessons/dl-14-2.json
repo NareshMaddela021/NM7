@@ -1,0 +1,977 @@
+{
+ "lesson": "dl-14-2",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Text goes into a box marked tokenizer, then model, then post-processing; out comes a label and a score: POSITIVE 0.999 for Wow, it broke in one day."
+  },
+  "example": "A shopping app runs every new review through a sentiment pipeline. In the video, \"Wow, it broke in one day\" came out POSITIVE with 99.9 percent: sure, and wrong.",
+  "name": "Hugging Face pipelines",
+  "definition": "One call that joins a tokenizer, a pretrained model and post-processing (softmax, argmax, id2label) to turn text into a label and a score.",
+  "usedIn": "Sorting product reviews on shopping apps, tagging customer complaints at banks and power companies, and routing help-desk messages to the right team."
+ },
+ "questions": [
+  {
+   "id": "dl-14-2-q1",
+   "display": "14.2.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Two logits to a label",
+   "prompt": "A sentiment model gives two logits on one line: the NEGATIVE logit, then the POSITIVE logit.\nDo the pipeline's post-processing: softmax the two numbers, pick the label with the bigger share, and print the label and its share with exactly 3 decimals, like POSITIVE 0.999. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "-3.4 3.5\n",
+     "out": "POSITIVE 0.999"
+    },
+    {
+     "in": "2.1 -0.4\n",
+     "out": "NEGATIVE 0.924"
+    },
+    {
+     "in": "0.3 0.6\n",
+     "out": "POSITIVE 0.574"
+    },
+    {
+     "in": "-0.2 -1.7\n",
+     "out": "NEGATIVE 0.818"
+    },
+    {
+     "in": "1.25 1.05\n",
+     "out": "NEGATIVE 0.550"
+    },
+    {
+     "in": "-2 4.5\n",
+     "out": "POSITIVE 0.998"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Logits -3.4 and 3.5: softmax, and the bigger share is the score: POSITIVE 0.999."
+    },
+    {
+     "test": 1,
+     "why": "Logits 2.1 and -0.4: softmax, and the bigger share is the score: NEGATIVE 0.924."
+    },
+    {
+     "test": 2,
+     "why": "Logits 0.3 and 0.6: softmax, and the bigger share is the score: POSITIVE 0.574."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax turns the two logits into two shares that add up to 1; the bigger one is the score.",
+    "approach": "p = np.exp(z - z.max()); p = p / p.sum(); j = np.argmax(p); labels = [\"NEGATIVE\", \"POSITIVE\"].",
+    "outline": "Read z; softmax; j = argmax; print labels[j] and p[j] with 3 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the two logits into a numpy array.",
+     "Subtract the bigger one, take np.exp and divide by the sum.",
+     "np.argmax gives 0 (NEGATIVE) or 1 (POSITIVE).",
+     "Print the label and its share."
+    ],
+    "why": "This is the last part of every text-classification pipeline. The video's sarcastic review got a share of 0.999 this way: a gap of about 6.9 between the logits. Time O(1)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])   # [NEGATIVE, POSITIVE]\np = np.exp(z - z.max())\np = p / p.sum()\nlabels = [\"NEGATIVE\", \"POSITIVE\"]\nj = int(np.argmax(p))\nprint(labels[j], f\"{p[j]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nz = np.array([float(v) for v in input().split()])   # [NEGATIVE, POSITIVE]\n# softmax, then the label with the bigger share and that share\nprint(\"POSITIVE\", f\"{0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the bigger logit as the score.",
+    "why": "A logit is not a share; the score is the softmax share, between 0 and 1."
+   }
+  },
+  {
+   "id": "dl-14-2-q2",
+   "display": "14.2.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A batch of reviews",
+   "prompt": "The first line is n; then n lines, each a review's two logits (NEGATIVE, POSITIVE).\nFor each review print its label and score (the bigger softmax share, exactly 3 decimals), in order. Last, print positive k of n: how many reviews were called POSITIVE. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3\n-1.2 2.3\n2.0 -0.5\n0.3 0.6\n",
+     "out": "POSITIVE 0.971\nNEGATIVE 0.924\nPOSITIVE 0.574\npositive 2 of 3"
+    },
+    {
+     "in": "6\n1.2 0.8\n-2 -1.3\n-0.9 1.8\n-2.8 -1.2\n0.4 -1.8\n0.6 2.2\n",
+     "out": "NEGATIVE 0.599\nPOSITIVE 0.668\nPOSITIVE 0.937\nPOSITIVE 0.832\nNEGATIVE 0.900\nPOSITIVE 0.832\npositive 4 of 6"
+    },
+    {
+     "in": "5\n-1.5 -2.4\n-1.1 -1\n2.4 -0.1\n1.9 1.8\n-2.3 -2.2\n",
+     "out": "NEGATIVE 0.711\nPOSITIVE 0.525\nNEGATIVE 0.924\nNEGATIVE 0.525\nPOSITIVE 0.525\npositive 2 of 5"
+    },
+    {
+     "in": "2\n1.8 -0.7\n1.7 1.3\n",
+     "out": "NEGATIVE 0.924\nNEGATIVE 0.599\npositive 0 of 2"
+    },
+    {
+     "in": "4\n2.3 2\n-1.2 -1.4\n-0.9 -2.8\n-2.9 -1.6\n",
+     "out": "NEGATIVE 0.574\nNEGATIVE 0.550\nNEGATIVE 0.870\nPOSITIVE 0.786\npositive 1 of 4"
+    },
+    {
+     "in": "3\n-1.1 -2.3\n2.1 -1.9\n-1.2 -1.9\n",
+     "out": "NEGATIVE 0.769\nNEGATIVE 0.982\nNEGATIVE 0.668\npositive 0 of 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each row's softmax gives its label and score: POSITIVE 0.971; NEGATIVE 0.924; POSITIVE 0.574; positive 2 of 3."
+    },
+    {
+     "test": 1,
+     "why": "Each row's softmax gives its label and score: NEGATIVE 0.599; POSITIVE 0.668; POSITIVE 0.937; POSITIVE 0.832; NEGATIVE 0.900; POSITIVE 0.832; positive 4 of 6."
+    },
+    {
+     "test": 2,
+     "why": "Each row's softmax gives its label and score: NEGATIVE 0.711; POSITIVE 0.525; NEGATIVE 0.924; NEGATIVE 0.525; POSITIVE 0.525; positive 2 of 5."
+    }
+   ],
+   "hints": {
+    "idea": "A batch is a matrix with one row per review: softmax each row.",
+    "approach": "Z - Z.max(axis=1, keepdims=True), np.exp, divide by the row sums with keepdims=True; argmax per row.",
+    "outline": "Read Z; row softmax P; for each row: j = argmax, print label and share, count j == 1; print the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n rows into a matrix Z.",
+     "Row softmax with keepdims=True.",
+     "For each row take the argmax and its share.",
+     "Count the rows whose argmax is 1.",
+     "Print each row's label and share, then positive k of n."
+    ],
+    "why": "Pipelines run many texts at once as one batch; the post-processing is the same row by row. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\nZ = Z - Z.max(axis=1, keepdims=True)\nP = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\nlabels = [\"NEGATIVE\", \"POSITIVE\"]\npos = 0\nfor row in P:\n    j = int(row.argmax())\n    pos += j == 1\n    print(labels[j], f\"{row[j]:.3f}\")\nprint(f\"positive {pos} of {n}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# softmax each row; print the label and its share; count the POSITIVE ones\nprint(f\"positive 0 of {n}\")\n"
+   },
+   "mistake": {
+    "text": "Softmax over the whole matrix at once.",
+    "why": "Each review is its own softmax: use axis=1 and keepdims=True so every row adds up to 1."
+   }
+  },
+  {
+   "id": "dl-14-2-q3",
+   "display": "14.2.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Stars to our labels",
+   "prompt": "Some review models answer with stars. Each input line is one answer: the stars, the word star or stars, and a score, like 4 stars 0.61. Read until the input ends.\nMap it to our labels: 1 or 2 stars negative, 3 stars neutral, 4 or 5 stars positive. Print each line's stars and word, then our label, like 4 stars positive. Last, print positive a negative b neutral c with the counts.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "2 stars 0.44\n3 stars 0.89\n5 stars 0.33\n2 stars 0.44\n3 stars 0.38\n1 star 0.59\n2 stars 0.51\n",
+     "out": "2 stars negative\n3 stars neutral\n5 stars positive\n2 stars negative\n3 stars neutral\n1 star negative\n2 stars negative\npositive 1 negative 4 neutral 2"
+    },
+    {
+     "in": "2 stars 0.76\n1 star 0.75\n5 stars 0.82\n4 stars 0.68\n5 stars 0.83\n4 stars 0.88\n4 stars 0.89\n",
+     "out": "2 stars negative\n1 star negative\n5 stars positive\n4 stars positive\n5 stars positive\n4 stars positive\n4 stars positive\npositive 5 negative 2 neutral 0"
+    },
+    {
+     "in": "4 stars 0.65\n1 star 0.38\n5 stars 0.76\n",
+     "out": "4 stars positive\n1 star negative\n5 stars positive\npositive 2 negative 1 neutral 0"
+    },
+    {
+     "in": "5 stars 0.34\n5 stars 0.83\n5 stars 0.76\n",
+     "out": "5 stars positive\n5 stars positive\n5 stars positive\npositive 3 negative 0 neutral 0"
+    },
+    {
+     "in": "3 stars 0.42\n5 stars 0.59\n4 stars 0.31\n3 stars 0.44\n",
+     "out": "3 stars neutral\n5 stars positive\n4 stars positive\n3 stars neutral\npositive 2 negative 0 neutral 2"
+    },
+    {
+     "in": "5 stars 0.73\n3 stars 0.66\n2 stars 0.71\n5 stars 0.46\n",
+     "out": "5 stars positive\n3 stars neutral\n2 stars negative\n5 stars positive\npositive 2 negative 1 neutral 1"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "1 or 2 stars negative, 3 neutral, 4 or 5 positive: 2 stars negative; 3 stars neutral; 5 stars positive; 2 stars negative; 3 stars neutral; 1 star negative; 2 stars negative; positive 1 negative 4 neutral 2."
+    },
+    {
+     "test": 1,
+     "why": "1 or 2 stars negative, 3 neutral, 4 or 5 positive: 2 stars negative; 1 star negative; 5 stars positive; 4 stars positive; 5 stars positive; 4 stars positive; 4 stars positive; positive 5 negative 2 neutral 0."
+    },
+    {
+     "test": 2,
+     "why": "1 or 2 stars negative, 3 neutral, 4 or 5 positive: 4 stars positive; 1 star negative; 5 stars positive; positive 2 negative 1 neutral 0."
+    }
+   ],
+   "hints": {
+    "idea": "Label mapping: the model's labels and our labels are different lists; a small rule joins them.",
+    "approach": "Split each line; int(parts[0]) is the number of stars; a dict counts each of our labels.",
+    "outline": "Loop until EOFError: stars; if stars <= 2 negative, == 3 neutral, else positive; print; count; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines until EOFError.",
+     "Take the stars as an int from the first part.",
+     "Map 1 to 2 to negative, 3 to neutral, 4 to 5 to positive.",
+     "Print the stars, the word and our label; add 1 to that label's count.",
+     "Print the three counts."
+    ],
+    "why": "A pretrained model often has labels that differ from yours. Writing the mapping down, and counting each label, shows how your data looks to the model. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ncounts = {\"positive\": 0, \"negative\": 0, \"neutral\": 0}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if not line.strip():\n        continue\n    parts = line.split()\n    stars = int(parts[0])\n    if stars <= 2:\n        mine = \"negative\"\n    elif stars == 3:\n        mine = \"neutral\"\n    else:\n        mine = \"positive\"\n    counts[mine] += 1\n    print(\" \".join(parts[:2]), mine)\nprint(f\"positive {counts['positive']} negative {counts['negative']} neutral {counts['neutral']}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    # 1 or 2 stars: negative; 3: neutral; 4 or 5: positive\n    print(line)\n"
+   },
+   "mistake": {
+    "text": "Mapping 3 stars to positive.",
+    "why": "The task says 3 stars is neutral: a middle review should not be counted as happy."
+   }
+  },
+  {
+   "id": "dl-14-2-q4",
+   "display": "14.2.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "How often is the pipeline right?",
+   "prompt": "Each input line is a pipeline's label (POSITIVE or NEGATIVE) and the true label from our data (positive or negative), until the input ends.\nCount the lines where they agree; the pipeline writes its labels in capitals and our data in small letters. Print right k of n, then accuracy and the percent with exactly 1 decimal, like accuracy 75.0 percent.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "NEGATIVE negative\nPOSITIVE negative\nPOSITIVE positive\nNEGATIVE positive\nPOSITIVE positive\n",
+     "out": "right 3 of 5\naccuracy 60.0 percent"
+    },
+    {
+     "in": "NEGATIVE negative\nPOSITIVE positive\nNEGATIVE negative\nPOSITIVE negative\n",
+     "out": "right 3 of 4\naccuracy 75.0 percent"
+    },
+    {
+     "in": "NEGATIVE negative\nNEGATIVE positive\nNEGATIVE negative\nNEGATIVE negative\nNEGATIVE negative\nNEGATIVE negative\nPOSITIVE negative\n",
+     "out": "right 5 of 7\naccuracy 71.4 percent"
+    },
+    {
+     "in": "NEGATIVE negative\nNEGATIVE positive\nPOSITIVE positive\nNEGATIVE positive\nPOSITIVE negative\nNEGATIVE positive\nNEGATIVE positive\nPOSITIVE positive\nNEGATIVE negative\n",
+     "out": "right 4 of 9\naccuracy 44.4 percent"
+    },
+    {
+     "in": "NEGATIVE negative\nNEGATIVE negative\nPOSITIVE positive\nPOSITIVE positive\nNEGATIVE negative\nNEGATIVE negative\nPOSITIVE positive\nNEGATIVE negative\n",
+     "out": "right 8 of 8\naccuracy 100.0 percent"
+    },
+    {
+     "in": "POSITIVE negative\nPOSITIVE negative\nPOSITIVE negative\nPOSITIVE negative\nPOSITIVE positive\nPOSITIVE negative\n",
+     "out": "right 1 of 6\naccuracy 16.7 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Lowercase the pipeline's label before comparing: right 3 of 5, accuracy 60.0 percent."
+    },
+    {
+     "test": 1,
+     "why": "Lowercase the pipeline's label before comparing: right 3 of 4, accuracy 75.0 percent."
+    },
+    {
+     "test": 2,
+     "why": "Lowercase the pipeline's label before comparing: right 5 of 7, accuracy 71.4 percent."
+    }
+   ],
+   "hints": {
+    "idea": "The two spellings differ: compare pred.lower() with the true label.",
+    "approach": "Keep two counters: lines and agreements. Accuracy is 100 * right / total.",
+    "outline": "Loop until EOFError: split, total += 1, right += pred.lower() == true; print the two lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read lines until EOFError.",
+     "Split each into the prediction and the true label.",
+     "Lowercase the prediction and compare.",
+     "Count lines and agreements.",
+     "Print right k of n and the accuracy with 1 decimal."
+    ],
+    "why": "Before trusting a pipeline, measure it on reviews you labelled yourself. The scores alone never tell you how often it is right. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nright = total = 0\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if not line.strip():\n        continue\n    pred, true = line.split()\n    total += 1\n    right += pred.lower() == true\nprint(f\"right {right} of {total}\")\nprint(f\"accuracy {100 * right / total:.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nright = total = 0\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    pred, true = line.split()\n    total += 1\n    right += pred == true\nprint(f\"right {right} of {total}\")\nprint(f\"accuracy {100 * right / total:.1f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Comparing POSITIVE with positive as they are.",
+    "why": "Python's == is case-sensitive, so every line looks wrong. Lowercase the pipeline's label first."
+   }
+  },
+  {
+   "id": "dl-14-2-q5",
+   "display": "14.2.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Not sure? Ask a person",
+   "prompt": "The first line is a threshold, like 0.9. Each line after it is a pipeline output: a label and a score, until the input ends.\nIf the score is below the threshold print not sure (a person will read that review); else print the label. Last, print decided a sent to a person b with the two counts.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "0.9\nPOSITIVE 0.98\nNEGATIVE 0.95\nPOSITIVE 0.62\nPOSITIVE 0.999\nNEGATIVE 0.71\n",
+     "out": "POSITIVE\nNEGATIVE\nnot sure\nPOSITIVE\nnot sure\ndecided 3 sent to a person 2"
+    },
+    {
+     "in": "0.8\nPOSITIVE 0.899\nNEGATIVE 0.774\nNEGATIVE 0.591\nPOSITIVE 0.59\nNEGATIVE 0.735\nPOSITIVE 0.819\nNEGATIVE 0.747\n",
+     "out": "POSITIVE\nnot sure\nnot sure\nnot sure\nnot sure\nPOSITIVE\nnot sure\ndecided 2 sent to a person 5"
+    },
+    {
+     "in": "0.7\nPOSITIVE 0.636\nNEGATIVE 0.775\nNEGATIVE 0.802\nNEGATIVE 0.93\nPOSITIVE 0.77\nNEGATIVE 0.848\n",
+     "out": "not sure\nNEGATIVE\nNEGATIVE\nNEGATIVE\nPOSITIVE\nNEGATIVE\ndecided 5 sent to a person 1"
+    },
+    {
+     "in": "0.85\nPOSITIVE 0.873\nPOSITIVE 0.538\nNEGATIVE 0.855\n",
+     "out": "POSITIVE\nnot sure\nNEGATIVE\ndecided 2 sent to a person 1"
+    },
+    {
+     "in": "0.85\nNEGATIVE 0.695\nPOSITIVE 0.683\nNEGATIVE 0.739\nNEGATIVE 0.511\nPOSITIVE 0.593\n",
+     "out": "not sure\nnot sure\nnot sure\nnot sure\nnot sure\ndecided 0 sent to a person 5"
+    },
+    {
+     "in": "0.95\nPOSITIVE 0.719\nNEGATIVE 0.529\nNEGATIVE 0.672\n",
+     "out": "not sure\nnot sure\nnot sure\ndecided 0 sent to a person 3"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scores below 0.9 go to a person: POSITIVE; NEGATIVE; not sure; POSITIVE; not sure; decided 3 sent to a person 2."
+    },
+    {
+     "test": 1,
+     "why": "Scores below 0.8 go to a person: POSITIVE; not sure; not sure; not sure; not sure; POSITIVE; not sure; decided 2 sent to a person 5."
+    },
+    {
+     "test": 2,
+     "why": "Scores below 0.7 go to a person: not sure; NEGATIVE; NEGATIVE; NEGATIVE; POSITIVE; NEGATIVE; decided 5 sent to a person 1."
+    }
+   ],
+   "hints": {
+    "idea": "A threshold turns a score into a decision: trust the model or ask a person.",
+    "approach": "float(score) < threshold sends the review to a person. Two counters.",
+    "outline": "threshold = float(input()); loop until EOFError: label, score; compare; print; count; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the threshold as a float.",
+     "Read label and score lines until EOFError.",
+     "Score below the threshold: print not sure and count it for a person.",
+     "Else print the label and count it as decided.",
+     "Print decided and sent to a person."
+    ],
+    "why": "Shops and banks use this to save work: the model handles sure cases and people handle the rest. It cannot catch a sure mistake, like the video's sarcastic review at 0.999. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nthreshold = float(input())\ndecided = person = 0\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if not line.strip():\n        continue\n    label, score = line.split()\n    if float(score) < threshold:\n        person += 1\n        print(\"not sure\")\n    else:\n        decided += 1\n        print(label)\nprint(f\"decided {decided} sent to a person {person}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nthreshold = float(input())\n# below the threshold: not sure; else the label. Count both.\nprint(\"decided 0 sent to a person 0\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the score as text.",
+    "why": "\"0.95\" < \"0.9\" compares letters, not numbers. Convert the score and the threshold with float()."
+   }
+  },
+  {
+   "id": "dl-14-2-q6",
+   "display": "14.2.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Three labels",
+   "prompt": "The first line is the model's id2label names in order, like negative neutral positive. The second line is n; then n lines, each one logit per label.\nFor each row softmax the logits, print the name with the biggest share and that share with exactly 3 decimals. Last, print each name and how many rows got it, in id2label order, like negative 1 neutral 0 positive 2. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "negative neutral positive\n2\n-0.9 2.3 -0.7\n-0.7 2.6 -1\n",
+     "out": "neutral 0.917\nneutral 0.940\nnegative 0 neutral 2 positive 0"
+    },
+    {
+     "in": "negative neutral positive\n2\n0.3 -1.7 1.2\n-0.7 0 -1.5\n",
+     "out": "positive 0.684\nneutral 0.581\nnegative 0 neutral 1 positive 1"
+    },
+    {
+     "in": "bad okay good\n2\n2.5 -1.3 1.6\n-0.6 -1.1 1.2\n",
+     "out": "bad 0.700\ngood 0.790\nbad 1 okay 0 good 1"
+    },
+    {
+     "in": "angry sad calm happy\n4\n-1.8 -1.2 -1.9 2\n-1.4 -1.5 -1.3 -0.3\n-1.1 2.2 0.6 3\n1.2 2.1 2.9 -2\n",
+     "out": "happy 0.923\nhappy 0.500\nhappy 0.642\ncalm 0.610\nangry 0 sad 0 calm 1 happy 3"
+    },
+    {
+     "in": "negative positive\n4\n-0.1 2.2\n-0.6 0\n1.2 0.8\n-1 2.8\n",
+     "out": "positive 0.909\npositive 0.646\nnegative 0.599\npositive 0.978\nnegative 1 positive 3"
+    },
+    {
+     "in": "no maybe yes\n3\n-2 2.5 -1.7\n2.1 0.4 1.9\n-1.2 2.6 0.7\n",
+     "out": "maybe 0.975\nno 0.500\nmaybe 0.853\nno 1 maybe 2 yes 0"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Row softmax over the labels, the biggest share wins: neutral 0.917; neutral 0.940; negative 0 neutral 2 positive 0."
+    },
+    {
+     "test": 1,
+     "why": "Row softmax over the labels, the biggest share wins: positive 0.684; neutral 0.581; negative 0 neutral 1 positive 1."
+    },
+    {
+     "test": 2,
+     "why": "Row softmax over the labels, the biggest share wins: bad 0.700; good 0.790; bad 1 okay 0 good 1."
+    }
+   ],
+   "hints": {
+    "idea": "The post-processing does not care how many labels there are: softmax, argmax, id2label.",
+    "approach": "Row softmax over all the labels; a dict from name to count, made from the names in order.",
+    "outline": "Read names, n, Z; row softmax; for each row: j, print names[j] and the share, count; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the names and n, then the n rows.",
+     "Row softmax with the row maximum subtracted.",
+     "For each row, j = argmax; print names[j] and P[row, j].",
+     "Count the names; print them in id2label order with their counts."
+    ],
+    "why": "Many models have more than two labels (neutral reviews, star ratings, topics). Reading the order from id2label keeps the names right for any number of labels. Time O(n * labels)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nnames = input().split()\nn = int(input())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\nZ = Z - Z.max(axis=1, keepdims=True)\nP = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)\ncounts = {name: 0 for name in names}\nfor row in P:\n    j = int(row.argmax())\n    counts[names[j]] += 1\n    print(names[j], f\"{row[j]:.3f}\")\nprint(\" \".join(f\"{name} {counts[name]}\" for name in names))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nnames = input().split()\nn = int(input())\nZ = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# softmax each row over the labels; print the top label and share; count each label\nprint(\" \".join(f\"{name} 0\" for name in names))\n"
+   },
+   "mistake": {
+    "text": "Hard-coding two labels.",
+    "why": "Use the names from the first line: there may be three or four labels."
+   }
+  },
+  {
+   "id": "dl-14-2-q7",
+   "display": "14.2.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Count the kinds of mistakes",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. Each input line is a made-up pipeline output for one review: review_id, a label (POSITIVE or NEGATIVE) and a score.\nTake positive as the class we look for. Count TP (said positive, is positive), FP (said positive, is negative), FN (said negative, is positive) and TN (said negative, is negative). Print TP a FP b FN c TN d, then accuracy with exactly 1 decimal and the word percent.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n"
+   },
+   "tests": [
+    {
+     "in": "1 POSITIVE 0.9796\n2 NEGATIVE 0.9169\n3 NEGATIVE 0.9806\n4 NEGATIVE 0.9588\n5 POSITIVE 0.9555\n6 POSITIVE 0.6332\n7 POSITIVE 0.5634\n8 NEGATIVE 0.5886\n9 NEGATIVE 0.9195\n10 POSITIVE 0.9312\n",
+     "out": "TP 4 FP 1 FN 2 TN 3\naccuracy 70.0 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.5231\n2 NEGATIVE 0.9121\n3 NEGATIVE 0.8578\n4 NEGATIVE 0.9032\n5 POSITIVE 0.9092\n6 NEGATIVE 0.9183\n7 POSITIVE 0.7428\n",
+     "out": "TP 2 FP 1 FN 0 TN 4\naccuracy 85.7 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,en,\"Charger heats up a lot, not safe\",negative\n3,te,\"సూపర్, వారంలోనే ఛార్జర్ పోయింది\",negative\n4,en,\"Mixer motor is weak, bad product\",negative\n5,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n6,en,\"Phone is not good, it heats up\",negative\n7,te,\"మిక్సర్ బాగా తిరుగుతుంది, చాలా బాగుంది\",positive\n"
+     }
+    },
+    {
+     "in": "1 NEGATIVE 0.5841\n2 NEGATIVE 0.6174\n3 POSITIVE 0.9058\n4 POSITIVE 0.9457\n5 POSITIVE 0.9463\n6 POSITIVE 0.7936\n7 POSITIVE 0.9891\n8 NEGATIVE 0.8910\n9 POSITIVE 0.5092\n10 POSITIVE 0.6278\n11 NEGATIVE 0.9262\n12 POSITIVE 0.9515\n13 POSITIVE 0.5590\n14 POSITIVE 0.9727\n",
+     "out": "TP 6 FP 4 FN 2 TN 2\naccuracy 57.1 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,మిక్సర్ మోటార్ బాలేదు,negative\n2,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n3,en,\"Good fan, very silent at night\",positive\n4,en,Bag is good value for money,positive\n5,en,\"Battery lasts two days, very good phone\",positive\n6,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n7,en,\"Great, the charger died in a week\",negative\n8,te,\"ఫోన్ కెమెరా సూపర్, బాగా వస్తుంది\",positive\n9,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n10,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n11,en,\"Battery is weak and the phone is slow, waste\",negative\n12,en,Water bottle is strong and keeps water cold,positive\n13,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n14,en,Cooker whistle works well and it cooks fast,positive\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.5712\n2 NEGATIVE 0.9104\n3 POSITIVE 0.9582\n4 NEGATIVE 0.9481\n5 POSITIVE 0.9925\n6 POSITIVE 0.9283\n7 NEGATIVE 0.7277\n8 POSITIVE 0.9476\n9 POSITIVE 0.9070\n10 NEGATIVE 0.9870\n",
+     "out": "TP 4 FP 2 FN 1 TN 3\naccuracy 70.0 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n2,en,Earphones stopped working after three days,negative\n3,en,\"Strong bag and fast delivery, happy\",positive\n4,en,Bad screen and weak battery,negative\n5,en,\"Lovely, the colour washed out in one wash\",negative\n6,en,\"Very happy, the fan is silent and strong\",positive\n7,te,\"మిక్సర్ బాగా తిరుగుతుంది, చాలా బాగుంది\",positive\n8,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n9,en,\"Value for money, I am happy with this bag\",positive\n10,en,\"Battery is weak and the phone is slow, waste\",negative\n"
+     }
+    },
+    {
+     "in": "1 NEGATIVE 0.9067\n2 NEGATIVE 0.8685\n3 POSITIVE 0.9337\n4 POSITIVE 0.5780\n5 POSITIVE 0.8773\n6 POSITIVE 0.9859\n7 POSITIVE 0.6904\n8 POSITIVE 0.9044\n9 NEGATIVE 0.9316\n10 NEGATIVE 0.8755\n11 POSITIVE 0.9853\n",
+     "out": "TP 4 FP 3 FN 1 TN 3\naccuracy 63.6 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Screen cracked in one week, waste of money\",negative\n2,en,Earphones sound clear and good bass,positive\n3,en,\"Good fan, very silent at night\",positive\n4,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n5,en,\"Late delivery and damaged box, very bad\",negative\n6,en,\"Great, the charger died in a week\",negative\n7,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n8,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n9,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n10,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n11,en,\"Wow, it broke in one day\",negative\n"
+     }
+    },
+    {
+     "in": "1 NEGATIVE 0.7335\n2 NEGATIVE 0.6092\n3 POSITIVE 0.9538\n4 POSITIVE 0.7874\n5 NEGATIVE 0.9828\n6 POSITIVE 0.9865\n7 POSITIVE 0.8961\n",
+     "out": "TP 3 FP 1 FN 1 TN 2\naccuracy 71.4 percent",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n2,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n3,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n4,te,\"ఛార్జర్ పనిచేయడం లేదు, క్వాలిటీ బాలేదు\",negative\n5,en,\"Battery is weak and the phone is slow, waste\",negative\n6,en,\"Good mixer, grinds rice well\",positive\n7,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Positive is the class we look for: TP 4 FP 1 FN 2 TN 3; accuracy 70.0 percent."
+    },
+    {
+     "test": 1,
+     "why": "Positive is the class we look for: TP 2 FP 1 FN 0 TN 4; accuracy 85.7 percent."
+    },
+    {
+     "test": 2,
+     "why": "Positive is the class we look for: TP 6 FP 4 FN 2 TN 2; accuracy 57.1 percent."
+    }
+   ],
+   "hints": {
+    "idea": "Four counts cover every review: right or wrong, for each of the two labels.",
+    "approach": "Read the outputs into a dict by review_id; loop over the CSV's review_id and label together.",
+    "outline": "preds dict; for rid, true in zip(...): pred = preds[rid][0]; the four if branches; print the counts and 100 * (TP + TN) / n."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the outputs until EOFError into a dict: review_id to (label in small letters, score).",
+     "Read reviews.csv.",
+     "For each review compare the prediction with the label and add 1 to the right count.",
+     "Print the four counts.",
+     "Accuracy is (TP + TN) / n times 100."
+    ],
+    "why": "Accuracy hides which way a model fails. A shop cares more about missing angry reviews (FN for negative), so it looks at these four counts (from the ML course) before it trusts a pipeline. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\npreds = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rid, label, score = line.split()\n        preds[int(rid)] = (label.lower(), float(score))\nreviews = pd.read_csv(\"reviews.csv\")\ntp = fp = fn = tn = 0\nfor rid, true in zip(reviews[\"review_id\"], reviews[\"label\"]):\n    pred = preds[rid][0]\n    if pred == \"positive\" and true == \"positive\":\n        tp += 1\n    elif pred == \"positive\":\n        fp += 1\n    elif true == \"positive\":\n        fn += 1\n    else:\n        tn += 1\nprint(f\"TP {tp} FP {fp} FN {fn} TN {tn}\")\nprint(f\"accuracy {100 * (tp + tn) / len(reviews):.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\npreds = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rid, label, score = line.split()\n        preds[int(rid)] = (label.lower(), float(score))\nreviews = pd.read_csv(\"reviews.csv\")\n# compare each prediction with the label column and count the four kinds\nprint(\"TP 0 FP 0 FN 0 TN 0\")\nprint(f\"accuracy {0:.1f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Matching outputs to reviews by line order.",
+    "why": "Use review_id: the outputs are keyed by it, and the order may differ from the CSV."
+   }
+  },
+  {
+   "id": "dl-14-2-q8",
+   "display": "14.2.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Sure and wrong",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. Each input line is a made-up pipeline output: review_id, label (POSITIVE or NEGATIVE) and score.\nFind the reviews where the pipeline is wrong and its score is 0.9 or more. Print each, in CSV order: review_id, the score with exactly 3 decimals, and the text. Last, print sure and wrong k.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,Earphones stopped working after three days,negative\n2,en,\"Wow, it broke in one day\",negative\n3,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n4,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n5,te,\"బాటిల్ లీక్ అవుతోంది, డబ్బులు వేస్ట్\",negative\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,te,కుక్కర్ మూత రెండు వారాల్లో విరిగింది,negative\n8,te,\"వావ్, ఒక్క రోజులోనే పాడైంది\",negative\n9,te,చీర రంగు చాలా బాగుంది,positive\n10,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n11,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n12,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "1 NEGATIVE 0.9731\n2 POSITIVE 0.9993\n3 POSITIVE 0.5505\n4 NEGATIVE 0.8683\n5 NEGATIVE 0.9155\n6 NEGATIVE 0.5486\n7 POSITIVE 0.6409\n8 POSITIVE 0.5598\n9 POSITIVE 0.8619\n10 POSITIVE 0.6931\n11 POSITIVE 0.6717\n12 NEGATIVE 0.8565\n",
+     "out": "2 0.999 Wow, it broke in one day\nsure and wrong 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Earphones stopped working after three days,negative\n2,en,\"Wow, it broke in one day\",negative\n3,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n4,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n5,te,\"బాటిల్ లీక్ అవుతోంది, డబ్బులు వేస్ట్\",negative\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,te,కుక్కర్ మూత రెండు వారాల్లో విరిగింది,negative\n8,te,\"వావ్, ఒక్క రోజులోనే పాడైంది\",negative\n9,te,చీర రంగు చాలా బాగుంది,positive\n10,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n11,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n12,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.9904\n2 POSITIVE 0.9726\n3 NEGATIVE 0.8646\n4 NEGATIVE 0.5401\n5 POSITIVE 0.5740\n6 POSITIVE 0.9913\n7 POSITIVE 0.9942\n8 POSITIVE 0.9887\n9 POSITIVE 0.7440\n",
+     "out": "6 0.991 Super fast delivery, only ten days late\n7 0.994 Great, the charger died in a week\n8 0.989 Lovely, the colour washed out in one wash\nsure and wrong 3",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Very happy, the fan is silent and strong\",positive\n2,en,\"Good mixer, grinds rice well\",positive\n3,te,మిక్సర్ మోటార్ బాలేదు,negative\n4,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n5,te,చీర రంగు చాలా బాగుంది,positive\n6,en,\"Super fast delivery, only ten days late\",negative\n7,en,\"Great, the charger died in a week\",negative\n8,en,\"Lovely, the colour washed out in one wash\",negative\n9,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.8093\n2 NEGATIVE 0.6175\n3 POSITIVE 0.9492\n4 POSITIVE 0.7570\n5 POSITIVE 0.9571\n6 NEGATIVE 0.7099\n7 POSITIVE 0.7405\n8 POSITIVE 0.9280\n9 NEGATIVE 0.9252\n10 NEGATIVE 0.5995\n11 POSITIVE 0.5026\n12 NEGATIVE 0.5043\n",
+     "out": "sure and wrong 0",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n2,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n3,en,Water bottle is strong and keeps water cold,positive\n4,en,Size was wrong and the return took a month,negative\n5,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n6,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n7,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n8,en,\"Lovely colour, very soft cloth\",positive\n9,en,Delivery was late and the box was damaged,negative\n10,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n11,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n12,te,\"సూపర్, వారంలోనే ఛార్జర్ పోయింది\",negative\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.9272\n2 NEGATIVE 0.9527\n3 NEGATIVE 0.8697\n4 POSITIVE 0.6558\n5 NEGATIVE 0.9835\n6 POSITIVE 0.9833\n7 POSITIVE 0.5670\n8 POSITIVE 0.9931\n9 POSITIVE 0.7413\n10 NEGATIVE 0.9045\n11 NEGATIVE 0.9722\n",
+     "out": "8 0.993 Wow, it broke in one day\nsure and wrong 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Bag is good value for money,positive\n2,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n3,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n4,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n5,en,Size was wrong and the return took a month,negative\n6,en,\"Battery lasts two days, very good phone\",positive\n7,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n8,en,\"Wow, it broke in one day\",negative\n9,te,\"సైజ్ తప్పు, కుట్టు బాలేదు\",negative\n10,en,Earphones stopped working after three days,negative\n11,en,\"Phone is not good, it heats up\",negative\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.9209\n2 NEGATIVE 0.6458\n3 NEGATIVE 0.7317\n4 NEGATIVE 0.5619\n5 POSITIVE 0.9053\n6 POSITIVE 0.8199\n7 NEGATIVE 0.9857\n8 POSITIVE 0.9936\n9 NEGATIVE 0.5676\n10 POSITIVE 0.9659\n11 POSITIVE 0.7041\n12 POSITIVE 0.9211\n13 NEGATIVE 0.9661\n",
+     "out": "8 0.994 Lovely, the colour washed out in one wash\nsure and wrong 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Bag is good value for money,positive\n2,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n3,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n4,te,\"వావ్, ఒక్క రోజులోనే పాడైంది\",negative\n5,en,\"Value for money, I am happy with this bag\",positive\n6,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n7,en,\"Screen cracked in one week, waste of money\",negative\n8,en,\"Lovely, the colour washed out in one wash\",negative\n9,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n10,en,\"Good mixer, grinds rice well\",positive\n11,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n12,en,Saree colour is lovely and the cloth is soft,positive\n13,en,\"Charger heats up a lot, not safe\",negative\n"
+     }
+    },
+    {
+     "in": "1 NEGATIVE 0.8456\n2 POSITIVE 0.9946\n3 POSITIVE 0.8867\n4 NEGATIVE 0.9087\n5 NEGATIVE 0.9216\n6 NEGATIVE 0.9146\n7 POSITIVE 0.9129\n",
+     "out": "2 0.995 Wow, it broke in one day\nsure and wrong 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n2,en,\"Wow, it broke in one day\",negative\n3,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n4,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n5,te,\"సైజ్ తప్పు, కుట్టు బాలేదు\",negative\n6,en,\"Phone is not good, it heats up\",negative\n7,en,\"Very happy, the fan is silent and strong\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Wrong with a score of 0.9 or more: 2 0.999 Wow, it broke in one day; sure and wrong 1."
+    },
+    {
+     "test": 1,
+     "why": "Wrong with a score of 0.9 or more: 6 0.991 Super fast delivery, only ten days late; 7 0.994 Great, the charger died in a week; 8 0.989 Lovely, the colour washed out in one wash; sure and wrong 3."
+    },
+    {
+     "test": 2,
+     "why": "Wrong with a score of 0.9 or more: sure and wrong 0."
+    }
+   ],
+   "hints": {
+    "idea": "A wrong answer with a high score is the dangerous kind: a threshold will not stop it.",
+    "approach": "Dict of outputs by review_id; loop over review_id, text and label from the CSV; compare in small letters.",
+    "outline": "preds; for rid, text, true: label, score = preds[rid]; if label != true and score >= 0.9: print and count; print the count."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the outputs into a dict by review_id, labels in small letters.",
+     "Read reviews.csv.",
+     "For each review check: wrong and score at least 0.9.",
+     "Print the review_id, score and text, and count it.",
+     "Print sure and wrong k."
+    ],
+    "why": "These are the reviews to read by hand. Here they are mostly sarcasm: happy words with an unhappy meaning, like the video's Wow, it broke in one day. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\npreds = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rid, label, score = line.split()\n        preds[int(rid)] = (label.lower(), float(score))\nreviews = pd.read_csv(\"reviews.csv\")\nk = 0\nfor rid, text, true in zip(reviews[\"review_id\"], reviews[\"text\"], reviews[\"label\"]):\n    label, score = preds[rid]\n    if label != true and score >= 0.9:\n        k += 1\n        print(rid, f\"{score:.3f}\", text)\nprint(f\"sure and wrong {k}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\npreds = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rid, label, score = line.split()\n        preds[int(rid)] = (label.lower(), float(score))\nreviews = pd.read_csv(\"reviews.csv\")\n# a wrong prediction with a score of 0.9 or more is sure and wrong\nprint(\"sure and wrong 0\")\n"
+   },
+   "mistake": {
+    "text": "Using score > 0.9.",
+    "why": "The task says 0.9 or more: use >= so a score of exactly 0.9 counts."
+   }
+  },
+  {
+   "id": "dl-14-2-q9",
+   "display": "14.2.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Pad and mask a batch",
+   "prompt": "A tokenizer must give every review in a batch the same length. The first input line is max_len. Each line after it is a vocabulary word and its id, until the input ends.\nreviews.csv has the columns review_id, lang, text and label. For each review make the words with text.lower().replace(\",\", \" \").split() and their ids (a word not in the vocabulary is 1, unknown). Cut each list to at most max_len ids. Then pad every list with 0 at the end to the length of the longest list. The attention mask is 1 for a real id and 0 for padding. Print one line per review: ids, the ids, mask, the mask, numbers separated by spaces. Last, print batch n by L.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,చీర రంగు చాలా బాగుంది,positive\n2,en,Delivery was late and the box was damaged,negative\n3,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "6\nand 2\ndelivery 3\nlate 4\nwas 5\nచీర 6\nడెలివరీ 7\nబాక్స్ 8\n",
+     "out": "ids 6 1 1 1 0 0 mask 1 1 1 1 0 0\nids 3 5 4 2 1 1 mask 1 1 1 1 1 1\nids 7 1 8 1 0 0 mask 1 1 1 1 0 0\nbatch 3 by 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,చీర రంగు చాలా బాగుంది,positive\n2,en,Delivery was late and the box was damaged,negative\n3,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n"
+     }
+    },
+    {
+     "in": "4\ncolour 2\ngood 3\nis 4\nlovely 5\nsoft 6\nstrong 7\nడబ్బులు 8\nపాడైంది 9\nఫోన్ 10\nస్క్రీన్ 11\n",
+     "out": "ids 10 11 9 8 mask 1 1 1 1\nids 5 2 1 6 mask 1 1 1 1\nids 3 1 1 1 mask 1 1 1 1\nids 1 1 1 1 mask 1 1 1 1\nbatch 4 by 4",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n2,en,\"Lovely colour, very soft cloth\",positive\n3,en,\"Good mixer, grinds rice well\",positive\n4,en,\"Very happy, the fan is silent and strong\",positive\n"
+     }
+    },
+    {
+     "in": "5\nbattery 2\ndays 3\nfor 4\nof 5\nphone 6\nvalue 7\nvery 8\nwaste 9\nwater 10\n",
+     "out": "ids 2 1 1 3 8 mask 1 1 1 1 1\nids 1 1 10 9 5 mask 1 1 1 1 1\nids 1 1 1 7 4 mask 1 1 1 1 1\nbatch 3 by 5",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,en,\"Bottle leaks water, waste of money\",negative\n3,en,Bag is good value for money,positive\n"
+     }
+    },
+    {
+     "in": "5\na 2\nbattery 3\nlot 4\nnot 5\nphone 6\nsafe 7\nslow 8\nthe 9\nup 10\nwaste 11\nweak 12\nగట్టిగా 13\nధరకు 14\nబ్యాగ్ 15\n",
+     "out": "ids 1 1 10 2 4 mask 1 1 1 1 1\nids 3 1 12 1 9 mask 1 1 1 1 1\nids 15 13 1 14 1 mask 1 1 1 1 1\nbatch 3 by 5",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Charger heats up a lot, not safe\",negative\n2,en,\"Battery is weak and the phone is slow, waste\",negative\n3,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n"
+     }
+    },
+    {
+     "in": "4\nam 2\nhappy 3\ni 4\nlovely 5\nscreen 6\nsoft 7\nvalue 8\nvery 9\nweak 10\nగట్టిగా 11\nధరకు 12\nఫోన్ 13\nబాగుంది 14\nబ్యాగ్ 15\n",
+     "out": "ids 8 1 1 4 mask 1 1 1 1\nids 5 1 9 7 mask 1 1 1 1\nids 15 11 1 12 mask 1 1 1 1\nids 1 6 1 10 mask 1 1 1 1\nids 1 1 14 13 mask 1 1 1 1\nbatch 5 by 4",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Value for money, I am happy with this bag\",positive\n2,en,\"Lovely colour, very soft cloth\",positive\n3,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n4,en,Bad screen and weak battery,negative\n5,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n"
+     }
+    },
+    {
+     "in": "5\nఉంది 2\nఎక్కువ 3\nచాలా 4\nపనిచేస్తుంది 5\nఫ్యాన్ 6\nబాగుంది 7\nబాలేదు 8\nసంతోషంగా 9\n",
+     "out": "ids 1 1 5 9 2 mask 1 1 1 1 1\nids 1 1 4 7 0 mask 1 1 1 1 0\nids 6 1 3 8 0 mask 1 1 1 1 0\nbatch 3 by 5",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n2,te,చీర రంగు చాలా బాగుంది,positive\n3,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Unknown words are 1, lists are cut to 6 and padded with 0 to the longest: batch 3 by 6."
+    },
+    {
+     "test": 1,
+     "why": "Unknown words are 1, lists are cut to 4 and padded with 0 to the longest: batch 4 by 4."
+    },
+    {
+     "test": 2,
+     "why": "Unknown words are 1, lists are cut to 5 and padded with 0 to the longest: batch 3 by 5."
+    }
+   ],
+   "hints": {
+    "idea": "Truncation cuts long reviews; padding fills short ones; the mask tells the model which places are padding.",
+    "approach": "vocab.get(w, 1) gives the id or 1. ids[:max_len] cuts. width = the longest after cutting; r + [0] * (width - len(r)).",
+    "outline": "Read max_len and the vocabulary; ids per review, cut; width; pad and mask each; print; print batch."
+   },
+   "tutorial": {
+    "steps": [
+     "Read max_len, then the vocabulary lines into a dict.",
+     "For each review make the word ids, with 1 for unknown words.",
+     "Cut each list to max_len.",
+     "Find the longest list; pad the others with 0 and make the 1 and 0 mask.",
+     "Print ids and mask per review, then batch n by L."
+    ],
+    "why": "Models work on rectangles (n by L tensors). The mask keeps attention away from the padding, so a short review is not changed by its zeros. Pipelines do this for you with padding=True, truncation=True. Time O(n * L)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nmax_len = int(input())\nvocab = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        word, i = line.split()\n        vocab[word] = int(i)\nreviews = pd.read_csv(\"reviews.csv\")\nrows = []\nfor text in reviews[\"text\"]:\n    ids = [vocab.get(w, 1) for w in text.lower().replace(\",\", \" \").split()]\n    rows.append(ids[:max_len])\nwidth = max(len(r) for r in rows)\nfor r in rows:\n    ids = r + [0] * (width - len(r))\n    mask = [1] * len(r) + [0] * (width - len(r))\n    print(\"ids\", \" \".join(map(str, ids)), \"mask\", \" \".join(map(str, mask)))\nprint(f\"batch {len(rows)} by {width}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nmax_len = int(input())\nvocab = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        word, i = line.split()\n        vocab[word] = int(i)\nreviews = pd.read_csv(\"reviews.csv\")\n# ids (unknown 1), cut to max_len, pad with 0 to the longest row, mask 1 for real ids\nprint(\"batch 0 by 0\")\n"
+   },
+   "mistake": {
+    "text": "Padding to max_len instead of to the longest review.",
+    "why": "The task pads to the longest list after cutting; if every review is short, the batch is narrower than max_len."
+   }
+  },
+  {
+   "id": "dl-14-2-q10",
+   "display": "14.2.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Which language does the pipeline fail on?",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (half Telugu, half English). Each input line is a made-up output of an English-only pipeline: review_id, label (POSITIVE or NEGATIVE) and score.\nFind each review's language from its letters: Telugu if any character is between \\u0c00 and \\u0c7f, else English. Print script check k of n match: how often that agrees with the lang column. Then, by the language you found, print en right a of b and te right c of d, and last all right e of n.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "1 POSITIVE 0.9852\n2 POSITIVE 0.5391\n3 NEGATIVE 0.9164\n4 NEGATIVE 0.8426\n5 POSITIVE 0.9830\n6 NEGATIVE 0.7375\n7 POSITIVE 0.7860\n8 NEGATIVE 0.7245\n9 POSITIVE 0.9367\n10 POSITIVE 0.7479\n11 NEGATIVE 0.9284\n12 POSITIVE 0.5697\n13 POSITIVE 0.9905\n14 NEGATIVE 0.8700\n15 POSITIVE 0.8510\n16 NEGATIVE 0.7037\n17 POSITIVE 0.9017\n18 NEGATIVE 0.9353\n19 NEGATIVE 0.9539\n20 POSITIVE 0.7674\n21 POSITIVE 0.9865\n22 POSITIVE 0.5296\n23 NEGATIVE 0.9566\n24 NEGATIVE 0.7487\n",
+     "out": "script check 24 of 24 match\nen right 10 of 12\nte right 7 of 12\nall right 17 of 24",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.5236\n2 POSITIVE 0.7490\n3 POSITIVE 0.9906\n4 NEGATIVE 0.9726\n5 NEGATIVE 0.5000\n6 NEGATIVE 0.5411\n7 POSITIVE 0.9989\n8 POSITIVE 0.9633\n9 NEGATIVE 0.7119\n10 POSITIVE 0.9240\n11 POSITIVE 0.7976\n12 POSITIVE 0.9399\n",
+     "out": "script check 12 of 12 match\nen right 4 of 6\nte right 3 of 6\nall right 7 of 12",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n2,en,\"Screen cracked in one week, waste of money\",negative\n3,en,Water bottle is strong and keeps water cold,positive\n4,en,\"Battery is weak and the phone is slow, waste\",negative\n5,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n6,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n7,en,\"Wow, it broke in one day\",negative\n8,en,Saree colour is lovely and the cloth is soft,positive\n9,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n10,en,\"Very good quality, battery works well\",positive\n11,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n12,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.9981\n2 POSITIVE 0.8294\n3 NEGATIVE 0.9261\n4 POSITIVE 0.9672\n5 POSITIVE 0.8646\n6 POSITIVE 0.9398\n7 NEGATIVE 0.7207\n8 POSITIVE 0.9678\n9 POSITIVE 0.9937\n10 POSITIVE 0.9675\n11 NEGATIVE 0.6251\n12 POSITIVE 0.9985\n13 POSITIVE 0.9662\n14 POSITIVE 0.9421\n15 POSITIVE 0.6653\n",
+     "out": "script check 15 of 15 match\nen right 6 of 8\nte right 3 of 7\nall right 9 of 15",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Lovely, the colour washed out in one wash\",negative\n2,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n3,te,కుక్కర్ మూత రెండు వారాల్లో విరిగింది,negative\n4,en,\"Battery lasts two days, very good phone\",positive\n5,te,\"ఫోన్ కెమెరా సూపర్, బాగా వస్తుంది\",positive\n6,en,\"Very happy, the fan is silent and strong\",positive\n7,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n8,en,\"Strong bag and fast delivery, happy\",positive\n9,en,\"Great, the charger died in a week\",negative\n10,en,Saree colour is lovely and the cloth is soft,positive\n11,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n12,en,\"Value for money, I am happy with this bag\",positive\n13,en,\"Nice saree, colour same as the photo\",positive\n14,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n15,te,\"సైజ్ తప్పు, కుట్టు బాలేదు\",negative\n"
+     }
+    },
+    {
+     "in": "1 NEGATIVE 0.6891\n2 POSITIVE 0.5451\n3 NEGATIVE 0.9867\n4 NEGATIVE 0.9740\n5 POSITIVE 0.5366\n6 POSITIVE 0.6954\n7 NEGATIVE 0.9849\n8 NEGATIVE 0.9929\n9 NEGATIVE 0.8557\n10 POSITIVE 0.9188\n11 POSITIVE 0.5627\n",
+     "out": "script check 11 of 11 match\nen right 5 of 5\nte right 1 of 6\nall right 6 of 11",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"వావ్, ఒక్క రోజులోనే పాడైంది\",negative\n2,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n3,en,Bad screen and weak battery,negative\n4,en,\"Late delivery and damaged box, very bad\",negative\n5,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n6,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n7,en,\"Battery is weak and the phone is slow, waste\",negative\n8,en,\"Charger heats up a lot, not safe\",negative\n9,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n10,en,\"Good mixer, grinds rice well\",positive\n11,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n"
+     }
+    },
+    {
+     "in": "1 POSITIVE 0.6042\n2 NEGATIVE 0.9152\n3 NEGATIVE 0.5898\n4 POSITIVE 0.8030\n5 POSITIVE 0.5916\n6 POSITIVE 0.5909\n7 POSITIVE 0.9868\n8 NEGATIVE 0.5256\n9 POSITIVE 0.9603\n10 NEGATIVE 0.7717\n11 POSITIVE 0.9305\n12 NEGATIVE 0.7826\n13 POSITIVE 0.6709\n",
+     "out": "script check 13 of 13 match\nen right 3 of 6\nte right 3 of 7\nall right 6 of 13",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n2,en,Cooker lid broke in two weeks,negative\n3,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n4,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n5,en,Bad screen and weak battery,negative\n6,te,\"వావ్, ఒక్క రోజులోనే పాడైంది\",negative\n7,en,\"Great, the charger died in a week\",negative\n8,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n9,en,\"Lovely colour, very soft cloth\",positive\n10,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n11,en,Water bottle is strong and keeps water cold,positive\n12,te,కుక్కర్ మూత రెండు వారాల్లో విరిగింది,negative\n13,en,\"Phone is not good, it heats up\",negative\n"
+     }
+    },
+    {
+     "in": "1 NEGATIVE 0.7126\n2 POSITIVE 0.9901\n3 NEGATIVE 0.9880\n4 POSITIVE 0.7991\n5 POSITIVE 0.9540\n6 NEGATIVE 0.5898\n7 NEGATIVE 0.9056\n8 POSITIVE 0.9989\n9 POSITIVE 0.9051\n10 NEGATIVE 0.9883\n11 POSITIVE 0.7054\n12 POSITIVE 0.9917\n13 POSITIVE 0.9102\n14 NEGATIVE 0.9345\n",
+     "out": "script check 14 of 14 match\nen right 8 of 11\nte right 0 of 3\nall right 8 of 14",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"మిక్సర్ బాగా తిరుగుతుంది, చాలా బాగుంది\",positive\n2,en,\"Super fast delivery, only ten days late\",negative\n3,en,\"Late delivery and damaged box, very bad\",negative\n4,en,Cooker lid broke in two weeks,negative\n5,en,Water bottle is strong and keeps water cold,positive\n6,te,\"ఫోన్ కెమెరా సూపర్, బాగా వస్తుంది\",positive\n7,en,\"Charger stopped working, poor quality\",negative\n8,en,\"Great, the charger died in a week\",negative\n9,en,\"Good fan, very silent at night\",positive\n10,en,Wrong size and poor stitching,negative\n11,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n12,en,Bag is good value for money,positive\n13,en,\"Value for money, I am happy with this bag\",positive\n14,en,\"Charger heats up a lot, not safe\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "script check 24 of 24 match; en right 10 of 12; te right 7 of 12; all right 17 of 24: the English model is much weaker on Telugu."
+    },
+    {
+     "test": 1,
+     "why": "script check 12 of 12 match; en right 4 of 6; te right 3 of 6; all right 7 of 12: the English model is much weaker on Telugu."
+    },
+    {
+     "test": 2,
+     "why": "script check 15 of 15 match; en right 6 of 8; te right 3 of 7; all right 9 of 15: the English model is much weaker on Telugu."
+    }
+   ],
+   "hints": {
+    "idea": "Telugu letters have their own Unicode block, so a text's script tells its language.",
+    "approach": "any(\"\\u0c00\" <= ch <= \"\\u0c7f\" for ch in text) is True for Telugu. Keep counts in two dicts keyed by en and te.",
+    "outline": "preds; is_telugu; loop over review_id, lang, text, label: found language, match count, per-language counts and rights; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the outputs into a dict by review_id, labels in small letters.",
+     "Write is_telugu(text) with any() over the characters.",
+     "For each review: the found language, whether it matches lang, and whether the prediction is right.",
+     "Count per found language.",
+     "Print the script check, en, te and all lines."
+    ],
+    "why": "One accuracy for all reviews hides that the English model is near a coin toss on Telugu. Measuring per language is how you find out that it needs a Telugu-aware model (14.3). Time O(total letters)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\npreds = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rid, label, score = line.split()\n        preds[int(rid)] = (label.lower(), float(score))\nreviews = pd.read_csv(\"reviews.csv\")\n\ndef is_telugu(text):\n    return any(\"\\u0c00\" <= ch <= \"\\u0c7f\" for ch in text)\n\nmatch = 0\nright = {\"en\": 0, \"te\": 0}\ncount = {\"en\": 0, \"te\": 0}\nfor rid, lang, text, true in zip(reviews[\"review_id\"], reviews[\"lang\"], reviews[\"text\"], reviews[\"label\"]):\n    found = \"te\" if is_telugu(text) else \"en\"\n    match += found == lang\n    count[found] += 1\n    right[found] += preds[rid][0] == true\nprint(f\"script check {match} of {len(reviews)} match\")\nfor lang in [\"en\", \"te\"]:\n    print(f\"{lang} right {right[lang]} of {count[lang]}\")\nprint(f\"all right {right['en'] + right['te']} of {len(reviews)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\npreds = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        rid, label, score = line.split()\n        preds[int(rid)] = (label.lower(), float(score))\nreviews = pd.read_csv(\"reviews.csv\")\n# find each text's script from its letters, then count right answers per language\nprint(f\"script check 0 of {len(reviews)} match\")\n"
+   },
+   "mistake": {
+    "text": "Using the lang column only and skipping the script check.",
+    "why": "The task asks for the language found from the letters; the check also catches rows whose lang is wrong."
+   }
+  },
+  {
+   "id": "dl-14-2-q11",
+   "display": "Assignment 14.2",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "A sentiment pipeline by hand",
+   "prompt": "Build the three parts of a pipeline. The first input line is a threshold. Each line after it is a word and two numbers, what that word adds to the NEGATIVE and the POSITIVE logit, until the input ends.\nreviews.csv has the columns review_id, lang, text and label. For each review: words by text.lower().replace(\",\", \" \").split() (tokenizer); logits = the sum of the known words' two numbers, starting from 0 0 (model); softmax, the bigger share and its label (post-processing). If the share is below the threshold print review_id not sure share, else review_id LABEL share, share with exactly 3 decimals. Last print decided a right b sent to a person c, where right counts the decided reviews whose label matches.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.001,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n2,te,\"బాటిల్ లీక్ అవుతోంది, డబ్బులు వేస్ట్\",negative\n3,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n4,en,\"Great, the charger died in a week\",negative\n5,en,\"Charger stopped working, poor quality\",negative\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,\"Phone is not good, it heats up\",negative\n8,te,\"వావ్, ఒక్క రోజులోనే పాడైంది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "0.8\ngood -1 1.6\nvery 0.1 0.3\nlovely -1 1.8\nhappy -1.2 1.7\nstrong -0.6 1\nwell -0.8 1.2\nsoft -0.5 0.9\nfast -0.4 0.8\nnice -0.9 1.5\nclear -0.6 1\nbad 1.6 -1\nweak 1.3 -0.8\nwaste 1.8 -1.2\ndamaged 1.5 -0.9\nlate 1 -0.6\nbroke 1.6 -1.1\nstopped 1.2 -0.7\nwrong 1.1 -0.7\nnot 0.8 -0.6\npoor 1.4 -1\ncracked 1.5 -1\nleaks 1.3 -0.9\nwow -0.8 1.4\ngreat -1 1.5\nsuper -0.9 1.4\nబాగుంది -1.2 1.8\nసూపర్ -1 1.6\nబాగా -0.8 1.3\nసంతోషంగా -1 1.5\nగట్టిగా -0.5 0.9\nబాలేదు 1.6 -1.1\nవేస్ట్ 1.7 -1.2\nపాడైంది 1.4 -1\nఆలస్యం 0.9 -0.6\nతప్పు 1 -0.7\nచాలా 0.1 0.2\nవేడెక్కుతోంది 1.2 -0.8\nవిరిగింది 1.4 -1\n",
+     "out": "1 POSITIVE 0.957\n2 NEGATIVE 0.948\n3 POSITIVE 0.953\n4 POSITIVE 0.924\n5 NEGATIVE 0.987\n6 POSITIVE 0.900\n7 not sure 0.769\n8 NEGATIVE 0.917\ndecided 7 right 6 sent to a person 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n2,te,\"బాటిల్ లీక్ అవుతోంది, డబ్బులు వేస్ట్\",negative\n3,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n4,en,\"Great, the charger died in a week\",negative\n5,en,\"Charger stopped working, poor quality\",negative\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,\"Phone is not good, it heats up\",negative\n8,te,\"వావ్, ఒక్క రోజులోనే పాడైంది\",negative\n"
+     }
+    },
+    {
+     "in": "0.8\ngood -0.7 1.9\nvery 0.1 0.3\nlovely -1.3 2.1\nhappy -1.2 2\nstrong -0.9 1\nwell -0.8 1.2\nsoft -0.5 0.9\nfast -0.4 1.1\nnice -0.9 1.8\nclear -0.6 1\nbad 1.9 -1\nweak 1.3 -1.1\nwaste 2.1 -1.2\ndamaged 1.8 -0.6\nlate 1.3 -0.6\nbroke 1.6 -1.4\nstopped 1.5 -1\nwrong 1.1 -0.4\nnot 0.8 -0.9\npoor 1.4 -0.7\ncracked 1.8 -1\nleaks 1 -0.6\nwow -0.5 1.7\ngreat -1 1.5\nsuper -0.6 1.7\nబాగుంది -1.5 1.8\nసూపర్ -1 1.6\nబాగా -0.8 1\nసంతోషంగా -0.7 1.5\nగట్టిగా -0.8 1.2\nబాలేదు 1.9 -1.1\nవేస్ట్ 1.7 -1.5\nపాడైంది 1.7 -0.7\nఆలస్యం 0.9 -0.6\nతప్పు 1 -0.4\nచాలా -0.2 -0.1\nవేడెక్కుతోంది 0.9 -0.8\nవిరిగింది 1.4 -0.7\n",
+     "out": "1 POSITIVE 0.870\n2 NEGATIVE 0.818\n3 POSITIVE 0.900\n4 POSITIVE 0.968\n5 POSITIVE 0.995\n6 POSITIVE 0.982\n7 NEGATIVE 0.953\n8 NEGATIVE 0.996\ndecided 8 right 7 sent to a person 0",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Water bottle is strong and keeps water cold,positive\n2,en,Size was wrong and the return took a month,negative\n3,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n4,en,\"Lovely, the colour washed out in one wash\",negative\n5,te,\"మిక్సర్ బాగా తిరుగుతుంది, చాలా బాగుంది\",positive\n6,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n7,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n8,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n"
+     }
+    },
+    {
+     "in": "0.75\ngood -0.8 1.4\nvery 0.3 0.5\nlovely -1 1.8\nhappy -1.2 1.7\nstrong -0.8 1.2\nwell -0.6 1.4\nsoft -0.3 0.7\nfast -0.2 0.8\nnice -0.7 1.3\nclear -0.6 1\nbad 1.6 -1.2\nweak 1.3 -1\nwaste 2 -1.2\ndamaged 1.7 -1.1\nlate 1.2 -0.6\nbroke 1.8 -1.3\nstopped 1.4 -0.7\nwrong 0.9 -0.5\nnot 0.8 -0.6\npoor 1.2 -1.2\ncracked 1.3 -1\nleaks 1.5 -1.1\nwow -0.8 1.4\ngreat -1.2 1.3\nsuper -1.1 1.2\nబాగుంది -1.2 1.8\nసూపర్ -1.2 1.8\nబాగా -0.6 1.3\nసంతోషంగా -1.2 1.5\nగట్టిగా -0.5 0.9\nబాలేదు 1.8 -1.1\nవేస్ట్ 1.5 -1.4\nపాడైంది 1.2 -1.2\nఆలస్యం 1.1 -0.8\nతప్పు 1.2 -0.9\nచాలా 0.3 0.2\nవేడెక్కుతోంది 1.4 -0.8\nవిరిగింది 1.6 -0.8\n",
+     "out": "1 NEGATIVE 0.997\n2 POSITIVE 0.924\n3 POSITIVE 0.953\n4 NEGATIVE 0.993\n5 NEGATIVE 0.978\n6 NEGATIVE 0.990\n7 POSITIVE 0.985\n8 NEGATIVE 0.891\ndecided 8 right 7 sent to a person 0",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Bottle leaks water, waste of money\",negative\n2,en,\"Great, the charger died in a week\",negative\n3,en,Cooker whistle works well and it cooks fast,positive\n4,te,\"సైజ్ తప్పు, కుట్టు బాలేదు\",negative\n5,en,Wrong size and poor stitching,negative\n6,en,Delivery was late and the box was damaged,negative\n7,en,\"Good mixer, grinds rice well\",positive\n8,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "0.85\ngood -1 1.6\nvery 0.1 0.3\nlovely -1 1.5\nhappy -1.5 1.7\nstrong -0.3 1\nwell -0.5 0.9\nsoft -0.2 0.9\nfast -0.4 0.8\nnice -1.2 1.8\nclear -0.6 1.3\nbad 1.6 -1\nweak 1.6 -0.8\nwaste 2.1 -1.2\ndamaged 1.8 -0.6\nlate 0.7 -0.9\nbroke 1.3 -0.8\nstopped 1.5 -0.4\nwrong 1.4 -0.7\nnot 1.1 -0.9\npoor 1.7 -1.3\ncracked 1.2 -1.3\nleaks 1 -0.6\nwow -0.5 1.7\ngreat -0.7 1.2\nsuper -0.6 1.4\nబాగుంది -1.5 1.5\nసూపర్ -1 1.3\nబాగా -0.8 1.3\nసంతోషంగా -1 1.2\nగట్టిగా -0.2 0.6\nబాలేదు 1.3 -0.8\nవేస్ట్ 1.7 -0.9\nపాడైంది 1.1 -1.3\nఆలస్యం 1.2 -0.6\nతప్పు 0.7 -0.7\nచాలా -0.2 0.2\nవేడెక్కుతోంది 1.5 -0.5\nవిరిగింది 1.1 -0.7\n",
+     "out": "1 not sure 0.690\n2 POSITIVE 0.987\n3 not sure 0.832\n4 not sure 0.832\n5 NEGATIVE 0.858\n6 POSITIVE 0.953\n7 POSITIVE 0.909\n8 POSITIVE 0.978\n9 NEGATIVE 0.976\n10 POSITIVE 0.989\n11 NEGATIVE 0.931\n12 NEGATIVE 0.993\n13 NEGATIVE 0.891\ndecided 10 right 9 sent to a person 3",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n2,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n3,en,\"Super fast delivery, only ten days late\",negative\n4,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n5,te,కుక్కర్ మూత రెండు వారాల్లో విరిగింది,negative\n6,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n7,te,\"సూపర్, వారంలోనే ఛార్జర్ పోయింది\",negative\n8,en,\"Lovely colour, very soft cloth\",positive\n9,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n10,en,Earphones sound clear and good bass,positive\n11,te,\"బాటిల్ లీక్ అవుతోంది, డబ్బులు వేస్ట్\",negative\n12,en,\"Charger stopped working, poor quality\",negative\n13,te,\"ఛార్జర్ పనిచేయడం లేదు, క్వాలిటీ బాలేదు\",negative\n"
+     }
+    },
+    {
+     "in": "0.85\ngood -1.3 1.9\nvery 0.1 0\nlovely -1 1.5\nhappy -1.5 1.4\nstrong -0.9 1\nwell -0.5 1.5\nsoft -0.8 1.2\nfast -0.1 0.8\nnice -0.9 1.5\nclear -0.9 1.3\nbad 1.6 -0.7\nweak 1 -1.1\nwaste 1.5 -1.5\ndamaged 1.8 -1.2\nlate 1 -0.9\nbroke 1.9 -1.4\nstopped 1.2 -0.4\nwrong 1.1 -1\nnot 0.5 -0.9\npoor 1.1 -1.3\ncracked 1.2 -0.7\nleaks 1.6 -1.2\nwow -0.5 1.7\ngreat -1.3 1.2\nsuper -0.6 1.1\nబాగుంది -0.9 2.1\nసూపర్ -1.3 1.6\nబాగా -0.8 1\nసంతోషంగా -0.7 1.2\nగట్టిగా -0.8 0.6\nబాలేదు 1.9 -1.4\nవేస్ట్ 2 -1.2\nపాడైంది 1.1 -1\nఆలస్యం 0.9 -0.6\nతప్పు 1.3 -0.7\nచాలా 0.1 0.2\nవేడెక్కుతోంది 1.2 -1.1\nవిరిగింది 1.7 -1\n",
+     "out": "1 NEGATIVE 0.995\n2 POSITIVE 0.953\n3 NEGATIVE 0.964\n4 POSITIVE 0.961\n5 POSITIVE 0.948\n6 POSITIVE 0.996\n7 NEGATIVE 0.988\n8 POSITIVE 0.988\n9 POSITIVE 0.948\n10 not sure 0.802\n11 NEGATIVE 0.989\n12 NEGATIVE 0.997\ndecided 11 right 10 sent to a person 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,te,\"ఛార్జర్ పనిచేయడం లేదు, క్వాలిటీ బాలేదు\",negative\n4,en,Bag is good value for money,positive\n5,en,Cooker whistle works well and it cooks fast,positive\n6,en,Earphones sound clear and good bass,positive\n7,en,\"Mixer motor is weak, bad product\",negative\n8,en,\"Lovely colour, very soft cloth\",positive\n9,te,\"సూపర్, వారంలోనే ఛార్జర్ పోయింది\",negative\n10,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n11,en,Wrong size and poor stitching,negative\n12,en,\"Bottle leaks water, waste of money\",negative\n"
+     }
+    },
+    {
+     "in": "0.75\ngood -0.8 1.4\nvery 0.1 0.5\nlovely -1 1.6\nhappy -1 1.5\nstrong -0.6 0.8\nwell -0.8 1.2\nsoft -0.5 1.1\nfast -0.6 0.6\nnice -0.9 1.5\nclear -0.8 1\nbad 1.6 -1\nweak 1.3 -0.8\nwaste 2 -1.4\ndamaged 1.3 -0.7\nlate 0.8 -0.6\nbroke 1.6 -1.1\nstopped 1.4 -0.9\nwrong 1.1 -0.7\nnot 1 -0.4\npoor 1.6 -1\ncracked 1.3 -1\nleaks 1.3 -0.9\nwow -0.6 1.6\ngreat -0.8 1.3\nsuper -0.7 1.6\nబాగుంది -1.4 2\nసూపర్ -0.8 1.4\nబాగా -1 1.5\nసంతోషంగా -1 1.5\nగట్టిగా -0.5 0.9\nబాలేదు 1.4 -1.1\nవేస్ట్ 1.7 -1\nపాడైంది 1.2 -0.8\nఆలస్యం 0.9 -0.6\nతప్పు 1.2 -0.5\nచాలా 0.3 0.4\nవేడెక్కుతోంది 1.4 -0.8\nవిరిగింది 1.2 -1.2\n",
+     "out": "1 POSITIVE 0.998\n2 POSITIVE 0.891\n3 POSITIVE 0.931\n4 NEGATIVE 0.991\n5 NEGATIVE 0.924\n6 NEGATIVE 0.997\n7 not sure 0.690\n8 POSITIVE 0.997\n9 NEGATIVE 0.909\n10 NEGATIVE 0.802\n11 NEGATIVE 0.968\n12 NEGATIVE 0.991\n13 POSITIVE 0.909\ndecided 12 right 10 sent to a person 1",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"మిక్సర్ బాగా తిరుగుతుంది, చాలా బాగుంది\",positive\n2,en,\"Great, the charger died in a week\",negative\n3,en,\"Lovely, the colour washed out in one wash\",negative\n4,en,Bad screen and weak battery,negative\n5,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,en,\"Phone is not good, it heats up\",negative\n8,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n9,en,Earphones stopped working after three days,negative\n10,en,\"Charger heats up a lot, not safe\",negative\n11,en,Delivery was late and the box was damaged,negative\n12,en,\"Mixer motor is weak, bad product\",negative\n13,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sum the word numbers, softmax, compare with the threshold 0.8: decided 7 right 6 sent to a person 1."
+    },
+    {
+     "test": 1,
+     "why": "Sum the word numbers, softmax, compare with the threshold 0.8: decided 8 right 7 sent to a person 0."
+    },
+    {
+     "test": 2,
+     "why": "Sum the word numbers, softmax, compare with the threshold 0.75: decided 8 right 7 sent to a person 0."
+    }
+   ],
+   "hints": {
+    "idea": "Tokenizer, model and post-processing, each a few lines; the threshold decides who reads the review.",
+    "approach": "z = np.zeros(2); add table[w] for each known word; softmax; j = argmax; compare p[j] with the threshold.",
+    "outline": "Read threshold and table; for each review: z, p, j; not sure or label; count decided, right, person; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the threshold, then the word table into a dict.",
+     "Loop over review_id, text and label.",
+     "Sum the two numbers of each known word into z.",
+     "Softmax z; j = argmax; below the threshold: not sure; else the label.",
+     "Count and print the final line."
+    ],
+    "why": "This is a whole pipeline in 20 lines. A real one has a tokenizer with word pieces and a transformer instead of the table, but the post-processing and the threshold are the same. Sarcastic reviews still fool it, so the right count stays below decided. Time O(total words)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nthreshold = float(input())\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        w, neg, pos = line.split()\n        table[w] = [float(neg), float(pos)]\nreviews = pd.read_csv(\"reviews.csv\")\ndecided = right = person = 0\nfor rid, text, true in zip(reviews[\"review_id\"], reviews[\"text\"], reviews[\"label\"]):\n    z = np.zeros(2)\n    for w in text.lower().replace(\",\", \" \").split():\n        if w in table:\n            z += table[w]\n    p = np.exp(z - z.max())\n    p = p / p.sum()\n    j = int(np.argmax(p))\n    if p[j] < threshold:\n        person += 1\n        print(rid, \"not sure\", f\"{p[j]:.3f}\")\n    else:\n        label = [\"NEGATIVE\", \"POSITIVE\"][j]\n        decided += 1\n        right += label.lower() == true\n        print(rid, label, f\"{p[j]:.3f}\")\nprint(f\"decided {decided} right {right} sent to a person {person}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nthreshold = float(input())\n# read the word table, then for each review: logits, softmax, label or not sure\nreviews = pd.read_csv(\"reviews.csv\")\nprint(\"decided 0 right 0 sent to a person 0\")\n"
+   },
+   "mistake": {
+    "text": "Counting the not sure reviews as wrong.",
+    "why": "They are not decided by the model: count them for a person and leave them out of the right count."
+   }
+  }
+ ]
+}

@@ -1,0 +1,528 @@
+{
+ "id": "dl-15-2",
+ "course": "dl",
+ "chapter": 15,
+ "n": 2,
+ "title": "GANs idea",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student works out a GAN's two players by hand in numpy (a generator from noise, a discriminator's probability), both losses, the balance point and mode collapse, and reads the PyTorch losses.",
+ "words": [
+  {
+   "te": "ప్రత్యర్థి ఉత్పాదక network",
+   "en": "GAN (generative adversarial network)",
+   "meaning": "Two networks trained against each other: one makes fakes, the other tells real from fake."
+  },
+  {
+   "te": "ఉత్పాదకి",
+   "en": "generator",
+   "meaning": "The network that turns random noise into a fake sample, like a fake digit picture."
+  },
+  {
+   "te": "విచక్షకి",
+   "en": "discriminator",
+   "meaning": "The network that gives the probability that a sample is real; a classifier with a sigmoid output."
+  },
+  {
+   "te": "విచక్షకి నష్టం",
+   "en": "discriminator loss",
+   "meaning": "-mean(log D(real)) - mean(log(1 - D(fake))): binary cross-entropy with real labelled 1 and fake 0."
+  },
+  {
+   "te": "ఉత్పాదకి నష్టం",
+   "en": "generator loss",
+   "meaning": "-mean(log D(fake)): small when the discriminator believes the fakes are real."
+  },
+  {
+   "te": "రూప పతనం",
+   "en": "mode collapse",
+   "meaning": "The generator makes almost the same fake again and again; its fakes have much less variety than real data."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A forger and a checker",
+   "text": "ప్రత్యర్థి ఉత్పాదక network (GAN, generative adversarial network) లో రెండు networks పోటీ పడతాయి. ఉత్పాదకి (generator) యాదృచ్ఛిక సంఖ్యల (noise) నుంచి నకిలీ చిత్రాలు తయారు చేస్తుంది; విచక్షకి (discriminator) ఒక చిత్రం అసలైనదా అని సంభావ్యత (probability) ఇస్తుంది. నకిలీ నోట్లు చేసేవాడు, బ్యాంకులో నోట్లు తనిఖీ చేసే యంత్రం లాంటిది. లైన్ వారీగా: rng తో z (3, 2), మూడు noise వెక్టర్లు. Wg (2, 4) generator బరువులు; sigmoid తో ప్రతి pixel 0 నుంచి 1, fake ఆకారం (3, 4). real లో 15.1 లాంటి రెండు అసలు చిత్రాలు. D(x) = sigmoid(x @ wd - 1). అసలైనవికి D 0.73 0.77, నకిలీలకు 0.28 0.17 0.28: ఈ checker ఇప్పుడు సులభంగా గుర్తిస్తోంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "rng = np.random.default_rng(0)",
+    "z = rng.normal(size=(3, 2))                  # 3 noise vectors, 2 numbers each",
+    "Wg = np.array([[1.0, -1.0, 0.5, 0.0],",
+    "               [0.5, 0.5, -1.0, 1.0]])       # generator weights (2, 4), made up",
+    "fake = 1 / (1 + np.exp(-(z @ Wg)))           # 3 fake pictures of 4 pixels",
+    "real = np.array([[0.0, 0.5, 1.0, 0.5],",
+    "                 [0.2, 0.8, 0.7, 0.2]])      # 2 real pictures",
+    "wd = np.array([-2.0, 2.0, 2.0, -2.0])        # discriminator weights, made up",
+    "D = lambda x: 1 / (1 + np.exp(-(x @ wd - 1.0)))",
+    "print(\"fake shape:\", fake.shape)",
+    "print(\"D(real):\", \" \".join(f\"{p:.2f}\" for p in D(real)))",
+    "print(\"D(fake):\", \" \".join(f\"{p:.2f}\" for p in D(fake)))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "fake shape: (3, 4)",
+    "D(real): 0.73 0.77",
+    "D(fake): 0.28 0.17 0.28"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "rng = np.random.default_rng(0)",
+        "z = rng.normal(size=(3, 2))                  # 3 noise vectors, 2 numbers each",
+        "Wg = np.array([[1.0, -1.0, 0.5, 0.0],",
+        "               [0.5, 0.5, -1.0, 1.0]])       # generator weights (2, 4), made up",
+        "fake = 1 / (1 + np.exp(-(z @ Wg)))           # 3 fake pictures of 4 pixels",
+        "real = np.array([[0.0, 0.5, 1.0, 0.5],",
+        "                 [0.2, 0.8, 0.7, 0.2]])      # 2 real pictures",
+        "wd = np.array([-2.0, 2.0, 2.0, -2.0])        # discriminator weights, made up",
+        "D = lambda x: 1 / (1 + np.exp(-(x @ wd - 1.0)))",
+        "print(\"fake shape:\", fake.shape)",
+        "print(\"D(real):\", \" \".join(f\"{p:.2f}\" for p in D(real)))",
+        "print(\"D(fake):\", \" \".join(f\"{p:.2f}\" for p in D(fake)))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "fake shape: (3, 4)",
+        "D(real): 0.73 0.77",
+        "D(fake): 0.28 0.17 0.28"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The discriminator's loss",
+   "text": "విచక్షకి కోరుకునేది: అసలైన వాటికి D దగ్గర 1, నకిలీలకు 0. దాని నష్టం 3.3 లోని binary cross-entropy రెండు భాగాలు. లైన్ వారీగా: d_real అసలు చిత్రాలపై D, d_fake నకిలీలపై D. real_part = -np.mean(np.log(d_real)): లేబుల్ 1 కి BCE. fake_part = -np.mean(np.log(1 - d_fake)): లేబుల్ 0 కి BCE. విచక్షకి నష్టం (discriminator loss) రెండింటి మొత్తం: ఇక్కడ 0.569. D అసలైనవాటికి 0.9, నకిలీలకు 0.1 ఇస్తే నష్టం ఇంకా తక్కువ; పొరపాటు పడితే (నకిలీకి 0.9) నష్టం చాలా పెద్దది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "d_real = np.array([0.73, 0.77])             # D on the real pictures",
+    "d_fake = np.array([0.28, 0.17, 0.28])       # D on the fake pictures",
+    "real_part = -np.mean(np.log(d_real))        # wants D(real) near 1",
+    "fake_part = -np.mean(np.log(1 - d_fake))    # wants D(fake) near 0",
+    "print(\"real part:\", f\"{real_part:.3f}\")",
+    "print(\"fake part:\", f\"{fake_part:.3f}\")",
+    "print(\"discriminator loss:\", f\"{real_part + fake_part:.3f}\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "real part: 0.288",
+    "fake part: 0.281",
+    "discriminator loss: 0.569"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d_real = np.array([0.73, 0.77])             # D on the real pictures",
+        "d_fake = np.array([0.28, 0.17, 0.28])       # D on the fake pictures",
+        "real_part = -np.mean(np.log(d_real))        # wants D(real) near 1",
+        "fake_part = -np.mean(np.log(1 - d_fake))    # wants D(fake) near 0",
+        "print(\"real part:\", f\"{real_part:.3f}\")",
+        "print(\"fake part:\", f\"{fake_part:.3f}\")",
+        "print(\"discriminator loss:\", f\"{real_part + fake_part:.3f}\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "real part: 0.288",
+        "fake part: 0.281",
+        "discriminator loss: 0.569"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "The generator's loss: fool the checker",
+   "text": "ఉత్పాదకి లక్ష్యం వ్యతిరేకం: తన నకిలీలకు D దగ్గర 1 రావాలి. ఉత్పాదకి నష్టం (generator loss) = -np.mean(np.log(d_fake)). లైన్ వారీగా: q అంటే D అన్ని నకిలీలకు ఇచ్చే సంభావ్యత; 0.1 నుంచి 0.9 వరకు. q పెరిగే కొద్దీ ఉత్పాదకి నష్టం తగ్గుతుంది, కానీ విచక్షకి fake భాగం పెరుగుతుంది. ఇదే ఆట (game): ఒకరి లాభం మరొకరి నష్టం. శిక్షణలో వంతులవారీగా ఒక అడుగు D కి, ఒక అడుగు G కి. భారతదేశంలో ఉపయోగాలు: అరుదైన పంట వ్యాధుల ఆకు ఫోటోలు తక్కువగా ఉంటే అదనపు చిత్రాలు తయారు చేయడం, customer డేటా బయటపెట్టకుండా UPI fraud models ను పరీక్షించడానికి కృత్రిమ లావాదేవీలు, పాత ఫోటోలను పదును చేయడం.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "for q in [0.1, 0.3, 0.5, 0.7, 0.9]:",
+    "    d_fake = np.full(3, q)                   # D gives every fake the same q",
+    "    g_loss = -np.mean(np.log(d_fake))        # the generator wants q near 1",
+    "    d_fake_part = -np.mean(np.log(1 - d_fake))",
+    "    print(\"q\", q, \"generator loss\", f\"{g_loss:.3f}\", \"D fake part\", f\"{d_fake_part:.3f}\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "q 0.1 generator loss 2.303 D fake part 0.105",
+    "q 0.3 generator loss 1.204 D fake part 0.357",
+    "q 0.5 generator loss 0.693 D fake part 0.693",
+    "q 0.7 generator loss 0.357 D fake part 1.204",
+    "q 0.9 generator loss 0.105 D fake part 2.303"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "for q in [0.1, 0.3, 0.5, 0.7, 0.9]:",
+        "    d_fake = np.full(3, q)                   # D gives every fake the same q",
+        "    g_loss = -np.mean(np.log(d_fake))        # the generator wants q near 1",
+        "    d_fake_part = -np.mean(np.log(1 - d_fake))",
+        "    print(\"q\", q, \"generator loss\", f\"{g_loss:.3f}\", \"D fake part\", f\"{d_fake_part:.3f}\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "q 0.1 generator loss 2.303 D fake part 0.105",
+        "q 0.3 generator loss 1.204 D fake part 0.357",
+        "q 0.5 generator loss 0.693 D fake part 0.693",
+        "q 0.7 generator loss 0.357 D fake part 1.204",
+        "q 0.9 generator loss 0.105 D fake part 2.303"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The balance point",
+   "text": "ఆట ఎక్కడ ఆగుతుంది? ఉత్పాదకి పూర్తిగా అసలైన లాంటి చిత్రాలు చేస్తే విచక్షకి తేడా చెప్పలేదు, ప్రతిదానికీ 0.5 ఇస్తుంది. లైన్ వారీగా: మొదటి భాగం D = 0.5 వద్ద రెండు నష్టాలు: విచక్షకి 2 log 2 = 1.386, ఉత్పాదకి log 2 = 0.693. రెండో భాగం ఉత్తమ విచక్షకి (optimal discriminator): ఒక బొమ్మ రకం (bin) లో అసలైనవి real_share, నకిలీలు fake_share వాటా ఉంటే, ఉత్తమ D = real_share / (real_share + fake_share). నకిలీలు ఎక్కువగా ఉన్న bin లో D చిన్నది. రెండు వాటాలు సమానమైతే D = 0.5. శిక్షణలో నష్టాలు 1.386 మరియు 0.693 దగ్గర తిరుగుతుంటే ఆట సమతుల్యంలో ఉంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "half = np.full(4, 0.5)                          # D cannot tell: 0.5 for all",
+    "print(\"D loss at balance:\", f\"{-np.mean(np.log(half)) - np.mean(np.log(1 - half)):.3f}\")",
+    "print(\"G loss at balance:\", f\"{-np.mean(np.log(half)):.3f}\")",
+    "real_share = np.array([0.1, 0.4, 0.4, 0.1])     # where real pictures fall (4 kinds)",
+    "fake_share = np.array([0.4, 0.4, 0.1, 0.1])     # where the fakes fall",
+    "best_D = real_share / (real_share + fake_share)",
+    "print(\"best D per kind:\", \" \".join(f\"{p:.2f}\" for p in best_D))"
+   ],
+   "newLine": 7,
+   "answer": [
+    "D loss at balance: 1.386",
+    "G loss at balance: 0.693",
+    "best D per kind: 0.20 0.50 0.80 0.50"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "half = np.full(4, 0.5)                          # D cannot tell: 0.5 for all",
+        "print(\"D loss at balance:\", f\"{-np.mean(np.log(half)) - np.mean(np.log(1 - half)):.3f}\")",
+        "print(\"G loss at balance:\", f\"{-np.mean(np.log(half)):.3f}\")",
+        "real_share = np.array([0.1, 0.4, 0.4, 0.1])     # where real pictures fall (4 kinds)",
+        "fake_share = np.array([0.4, 0.4, 0.1, 0.1])     # where the fakes fall",
+        "best_D = real_share / (real_share + fake_share)",
+        "print(\"best D per kind:\", \" \".join(f\"{p:.2f}\" for p in best_D))"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "D loss at balance: 1.386",
+        "G loss at balance: 0.693",
+        "best D per kind: 0.20 0.50 0.80 0.50"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "Early in training",
+   "text": "ఇప్పుడు మీరు ఊహించండి. శిక్షణ మొదట్లో నకిలీలు చాలా చెడ్డవి, D ప్రతి నకిలీకి 0.01 మాత్రమే ఇస్తుంది. Code చదివి, సంఖ్య చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "d_fake = np.array([0.01, 0.01, 0.01, 0.01])",
+    "print(\"generator loss:\", f\"{-np.mean(np.log(d_fake)):.3f}\")",
+    "print(\"D fake part:\", f\"{-np.mean(np.log(1 - d_fake)):.3f}\")"
+   ],
+   "newLine": 3,
+   "answer": [
+    "generator loss: 4.605",
+    "D fake part: 0.010"
+   ],
+   "guess": {
+    "question": "D gives every fake 0.01. About how big is the generator loss -mean(log D(fake))?",
+    "options": [
+     "About 0.01",
+     "About 0.693, the balance value",
+     "About 4.6: the generator is losing badly",
+     "0, because the fakes are rejected"
+    ],
+    "answer": 2,
+    "explain": "-log(0.01) = 4.605. The generator loss is big when the checker rejects every fake; the discriminator's fake part is tiny (0.010). This is the usual picture at the start of training."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d_fake = np.array([0.01, 0.01, 0.01, 0.01])",
+        "print(\"generator loss:\", f\"{-np.mean(np.log(d_fake)):.3f}\")",
+        "print(\"D fake part:\", f\"{-np.mean(np.log(1 - d_fake)):.3f}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "d_fake = np.array([0.01, 0.01, 0.01, 0.01])",
+        "print(\"generator loss:\", f\"{-np.mean(np.log(d_fake)):.3f}\")",
+        "print(\"D fake part:\", f\"{-np.mean(np.log(1 - d_fake)):.3f}\")"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "generator loss: 4.605",
+        "D fake part: 0.010"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: the loss that stops pushing",
+   "text": "చాలామంది చేసే తప్పు: ఉత్పాదకి కోసం log(1 - D(fake)) ను తగ్గించడం (పాత minimax రూపం, saturating). లైన్ వారీగా: 1.3 లాగే చిన్న అడుగు h తో రెండు ఫంక్షన్ల వాలు (slope) లెక్కిస్తాం. D(fake) = 0.01 వద్ద log(1 - p) వాలు -1.01 మాత్రమే, కానీ -log(p) వాలు -100.00: వంద రెట్లు బలమైన తోపు. మొదట్లో నకిలీలు చెడ్డవి (p చిన్నది), సరిగ్గా అప్పుడే పాత రూపం ఉత్పాదకిని దాదాపు కదిలించదు. సరిదిద్దడం: ఉత్పాదకి నష్టంగా -mean(log D(fake)) వాడండి (non-saturating), అంటే నకిలీలకు లేబుల్ 1 పెట్టి BCE.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "saturating = lambda p: np.log(1 - p)         # the generator lowers this (old form)",
+    "non_saturating = lambda p: -np.log(p)        # the generator lowers this (the fix)",
+    "h = 1e-6",
+    "for p in [0.01, 0.5, 0.9]:",
+    "    s1 = (saturating(p + h) - saturating(p)) / h",
+    "    s2 = (non_saturating(p + h) - non_saturating(p)) / h",
+    "    print(\"p\", p, \"old slope\", f\"{s1:.2f}\", \"new slope\", f\"{s2:.2f}\")"
+   ],
+   "newLine": 6,
+   "answer": [
+    "p 0.01 old slope -1.01 new slope -100.00",
+    "p 0.5 old slope -2.00 new slope -2.00",
+    "p 0.9 old slope -10.00 new slope -1.11"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "saturating = lambda p: np.log(1 - p)         # the generator lowers this (old form)",
+        "non_saturating = lambda p: -np.log(p)        # the generator lowers this (the fix)",
+        "h = 1e-6",
+        "for p in [0.01, 0.5, 0.9]:",
+        "    s1 = (saturating(p + h) - saturating(p)) / h",
+        "    s2 = (non_saturating(p + h) - non_saturating(p)) / h",
+        "    print(\"p\", p, \"old slope\", f\"{s1:.2f}\", \"new slope\", f\"{s2:.2f}\")"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "p 0.01 old slope -1.01 new slope -100.00",
+        "p 0.5 old slope -2.00 new slope -2.00",
+        "p 0.9 old slope -10.00 new slope -1.11"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "GAN: a generator and a discriminator in a game",
+   "text": "ఇదే GAN: ఉత్పాదకి noise నుంచి నకిలీలు చేస్తుంది, విచక్షకి అసలా నకిలీయా చెబుతుంది, ఇద్దరూ వంతులవారీగా నేర్చుకుంటారు. ఒక సమస్య: రూప పతనం (mode collapse), ఉత్పాదకి ఒకే రకం నకిలీని పదే పదే చేస్తుంది (ఉదా. అన్నీ 1 లే). నకిలీల మధ్య సగటు దూరం (diversity) అసలైనవాటి కంటే చాలా తక్కువ అయితే అదే గుర్తు. Code numpy భాగం ఆ దూరం లెక్కిస్తుంది. PyTorch భాగం comments గా: PyTorch ఈ browser లో నడవదు, కాబట్టి Google Colab లో ప్రయత్నించండి. జాగ్రత్త: ఇదే పద్ధతితో నకిలీ ముఖాలు, deepfake videos తయారవుతాయి; ఒక video నమ్మే ముందు మూలం (source) చూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def diversity(P):                             # mean distance between all pairs",
+    "    d = [np.linalg.norm(P[i] - P[j]) for i in range(len(P)) for j in range(i + 1, len(P))]",
+    "    return np.mean(d)",
+    "",
+    "real = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9]])",
+    "collapsed = np.array([[0.1, 0.6, 0.9, 0.4], [0.1, 0.6, 0.8, 0.4], [0.1, 0.5, 0.9, 0.4]])",
+    "print(\"real diversity:\", f\"{diversity(real):.2f}\", \"fake diversity:\", f\"{diversity(collapsed):.2f}\")",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# from torch import nn",
+    "# torch.manual_seed(0)",
+    "# G = nn.Sequential(nn.Linear(8, 32), nn.ReLU(), nn.Linear(32, 64), nn.Sigmoid())",
+    "# D = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 1), nn.Sigmoid())",
+    "# bce = nn.BCELoss()",
+    "# real = torch.rand(16, 64)                     # a batch of real pictures, pixels / 16",
+    "# fake = G(torch.randn(16, 8))                  # 16 fakes from noise",
+    "# print(fake.shape)                             # torch.Size([16, 64])",
+    "# ones, zeros = torch.ones(16, 1), torch.zeros(16, 1)",
+    "# d_loss = bce(D(real), ones) + bce(D(fake.detach()), zeros)   # the discriminator's step",
+    "# g_loss = bce(D(fake), ones)                   # the generator's step: fakes labelled 1",
+    "# print(round(d_loss.item(), 1), round(g_loss.item(), 1))   # 1.4 0.7"
+   ],
+   "newLine": 3,
+   "answer": [
+    "real diversity: 1.17 fake diversity: 0.11"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def diversity(P):                             # mean distance between all pairs",
+        "    d = [np.linalg.norm(P[i] - P[j]) for i in range(len(P)) for j in range(i + 1, len(P))]",
+        "    return np.mean(d)",
+        "",
+        "real = np.array([[0.0, 0.5, 1.0, 0.5], [0.2, 0.8, 0.7, 0.2], [1.0, 0.0, 0.1, 0.9]])",
+        "collapsed = np.array([[0.1, 0.6, 0.9, 0.4], [0.1, 0.6, 0.8, 0.4], [0.1, 0.5, 0.9, 0.4]])",
+        "print(\"real diversity:\", f\"{diversity(real):.2f}\", \"fake diversity:\", f\"{diversity(collapsed):.2f}\")",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# from torch import nn",
+        "# torch.manual_seed(0)",
+        "# G = nn.Sequential(nn.Linear(8, 32), nn.ReLU(), nn.Linear(32, 64), nn.Sigmoid())",
+        "# D = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 1), nn.Sigmoid())",
+        "# bce = nn.BCELoss()",
+        "# real = torch.rand(16, 64)                     # a batch of real pictures, pixels / 16",
+        "# fake = G(torch.randn(16, 8))                  # 16 fakes from noise",
+        "# print(fake.shape)                             # torch.Size([16, 64])",
+        "# ones, zeros = torch.ones(16, 1), torch.zeros(16, 1)",
+        "# d_loss = bce(D(real), ones) + bce(D(fake.detach()), zeros)   # the discriminator's step",
+        "# g_loss = bce(D(fake), ones)                   # the generator's step: fakes labelled 1",
+        "# print(round(d_loss.item(), 1), round(g_loss.item(), 1))   # 1.4 0.7"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "real diversity: 1.17 fake diversity: 0.11"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A GAN has a generator (noise to a fake sample) and a discriminator (a sample to the probability that it is real).",
+  "Discriminator loss: -mean(log D(real)) - mean(log(1 - D(fake))), binary cross-entropy with real = 1 and fake = 0.",
+  "Generator loss: -mean(log D(fake)): it falls when the discriminator believes the fakes. One's gain is the other's loss: a game, trained in turns.",
+  "At the balance point D gives 0.5 to everything: discriminator loss 2 log 2 = 1.386 and generator loss log 2 = 0.693.",
+  "Use -log D(fake) for the generator, not log(1 - D(fake)): the old form gives almost no push when the fakes are bad.",
+  "Mode collapse: the fakes are much less varied than real data; compare the mean distance between pairs."
+ ],
+ "recap": [
+  "A GAN is a game: the generator makes fakes from noise, the discriminator tells real from fake, and each learns from its own loss in turn.",
+  "Watch both losses (balance near 1.386 and 0.693) and the variety of the fakes; GANs also make deepfakes, so check where a picture or video comes from.",
+  "In PyTorch, nn.BCELoss with labels 1 and 0 gives both losses, and fake.detach() keeps the discriminator's step off the generator; try it in Google Colab."
+ ]
+}

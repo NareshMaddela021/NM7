@@ -2,7 +2,8 @@
 // The Deep learning course in the course mode (/me/courses/dl/...), on the DSA course's screens like Machine learning
 // (MlCourseMode.test.jsx): Start here with its four videos and no quick check (no "No coding before?" note, nothing
 // to skip), Chapters 1 to 17 with Coding Practice in Python (numpy, pandas for a course CSV) and no Grand Assignment;
-// Chapters 1 to 12 and the sample lesson 13.2 are written, and a lesson not written yet is coming soon.
+// every lesson is written (13.2 was the sample) and the Course exam comes after Chapter 17, locked until every
+// chapter is complete.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -92,7 +93,7 @@ describe('the Deep learning course in the course mode', () => {
     expect(host.textContent).not.toContain('Take the quick check');
   });
 
-  it('Chapters 1 to 12 are written: 1.1, 8.5 and 12.3 list their problems, 4.4, 5.1 and 9.1 have their assignments', async () => {
+  it('Chapters 1 to 12: 1.1, 8.5 and 12.3 list their problems, 4.4, 5.1 and 9.1 have their assignments', async () => {
     await show('/me/courses/dl/dl-1-1?part=practise', 'cm-coding-list');
     expect(host.textContent).toContain('Coding Practice · 1.1');
     expect(host.textContent).toContain('Pixels into a grid');
@@ -113,11 +114,32 @@ describe('the Deep learning course in the course mode', () => {
     expect(q('cm-soon')).toBeNull();
   });
 
-  it('a lesson not written yet is coming soon', async () => {
-    await show('/me/courses/dl/dl-13-1?part=practise', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
-    await show('/me/courses/dl/dl-17-4?part=assignment', 'cm-soon');
-    expect(q('cm-soon').textContent).toContain('coming soon');
+  it('every lesson is written: 13.1 and 17.4 list their problems, 17.3 has its assignment, nothing is coming soon', async () => {
+    const order = (await import('../../../../content/dlcourse/order.json')).default;
+    const files = import.meta.glob('../../../../content/dlcourse/lessons/*.json', { eager: true, import: 'default' });
+    const ids = order.chapters.flatMap((c) => c.lessons.map((l) => l.id));
+    expect(ids.length).toBe(67);
+    for (const id of ids) expect(files[`../../../../content/dlcourse/lessons/${id}.json`]?.finished, id).toBe(true);
+    await show('/me/courses/dl/dl-13-1?part=practise', 'cm-coding-list');
+    expect(host.textContent).toContain('Coding Practice · 13.1');
+    expect(host.textContent).toContain('Query against keys');
+    expect(q('cm-soon')).toBeNull();
+    await show('/me/courses/dl/dl-17-4?part=practise', 'cm-coding-list');
+    expect(host.textContent).toContain('Coding Practice · 17.4');
+    expect(host.textContent).toContain('Stable softmax');
+    await show('/me/courses/dl/dl-17-3?part=assignment', 'cm-asg-card');
+    expect(q('cm-asg-open').textContent).toContain('Open the assignment');
+    expect(q('cm-soon')).toBeNull();
+  });
+
+  it('the Course exam is listed after Chapter 17 and locked until every chapter is complete', async () => {
+    await show('/me/courses/dl/dl-17-4?part=practise', 'cm-sidebar');
+    expect(q('cm-row-exam')).not.toBeNull();
+    expect(q('cm-exam-locked').textContent).toBe('Locked');
+    await show('/me/courses/dl/exam', 'cm-exam');
+    await ready('ex-locked');
+    expect(q('cm-title').textContent).toBe('Course exam');
+    expect(q('ex-locked-progress').textContent).toBe('0 of 17 chapters complete');
   });
 
   it('the sample lesson 13.2: Coding Practice lists its 10 problems and the assignment', async () => {
@@ -146,7 +168,7 @@ describe('the Deep learning course in the course mode', () => {
     expect(kit.skipChapter).toBeNull();
     expect(kit.onlyLang).toBe('python');
     expect(kit.pythonOnly).toBe(true);
-    await show('/me/courses/dl/dl-13-1?part=practise', 'cm-soon');
+    await show('/me/courses/dl/dl-13-1?part=practise', 'cm-coding-list');
     expect(host.textContent).toContain('Coding Practice · 13.1');
     expect(checks).toEqual([]);
   });

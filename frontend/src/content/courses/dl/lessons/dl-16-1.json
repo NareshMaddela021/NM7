@@ -1,0 +1,636 @@
+{
+ "id": "dl-16-1",
+ "course": "dl",
+ "chapter": 16,
+ "n": 1,
+ "title": "Inference vs training",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student tells training from inference: eval mode for dropout and batch norm, no gradients, a forward pass only, and works out latency and throughput from timings.",
+ "words": [
+  {
+   "te": "అంచనా దశ",
+   "en": "inference",
+   "meaning": "Using a trained model to answer new rows: forward pass only, the weights do not change."
+  },
+  {
+   "te": "శిక్షణ స్థితి",
+   "en": "train mode",
+   "meaning": "Dropout is on and batch norm uses the batch's own mean and variance (and updates its running values)."
+  },
+  {
+   "te": "మూల్యాంకన స్థితి",
+   "en": "eval mode",
+   "meaning": "Dropout is off and batch norm uses the saved running mean and variance, so one row gives a fixed answer."
+  },
+  {
+   "te": "గ్రేడియెంట్ లేకుండా",
+   "en": "no_grad",
+   "meaning": "PyTorch keeps nothing for backward inside torch.no_grad(): less memory and a faster forward pass."
+  },
+  {
+   "te": "ఆలస్యం",
+   "en": "latency",
+   "meaning": "The time from a request to its answer, often in milliseconds; the median and the 95th percentile are reported."
+  },
+  {
+   "te": "నిర్గమాంశ",
+   "en": "throughput",
+   "meaning": "How many rows the model answers in one second: rows per batch divided by seconds per batch."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "Learning and answering are two jobs",
+   "text": "శిక్షణ (training) లో model తెలిసిన జవాబులతో నేర్చుకుంటుంది: forward, loss, backward, step, మళ్ళీ మళ్ళీ. అంచనా దశ (inference) లో model ఒక కొత్త row కు forward pass మాత్రమే చేసి జవాబు ఇస్తుంది; weights మారవు. ఒక రైతు phone లో leaf photo తీసినప్పుడు, ఒక UPI payment వచ్చినప్పుడు app చేసేది inference. లైన్ వారీగా: W ఒక చిన్న layer (2 x 2); x ఒక row; y దాని జవాబు, అది training లో మాత్రమే ఉంటుంది. grad అనేది 4.1 లోని MSE gradient, W_after = W - 0.1 * grad ఒక training step. Inference లో x @ W_after ను రెండుసార్లు చేసినా జవాబు ఒకటే, W మారదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "W = np.array([[0.5, -0.2], [0.1, 0.4]])   # a tiny layer: 2 inputs, 2 outputs",
+    "x = np.array([[1.0, 2.0]])                # one row",
+    "y = np.array([[1.0, 0.0]])                # its known answer: only in training",
+    "# training: forward, loss, backward, step",
+    "out = x @ W",
+    "grad = 2 * x.T @ (out - y) / out.size     # MSE gradient (4.1)",
+    "W_after = W - 0.1 * grad",
+    "print(\"training changed W:\", not np.allclose(W, W_after))",
+    "# inference: forward only, no y, no update",
+    "p1 = x @ W_after",
+    "p2 = x @ W_after",
+    "print(\"inference answer:\", \" \".join(f\"{v:.3f}\" for v in p1[0]))",
+    "print(\"same answer twice:\", bool(np.allclose(p1, p2)))"
+   ],
+   "newLine": 11,
+   "answer": [
+    "training changed W: True",
+    "inference answer: 0.850 0.300",
+    "same answer twice: True"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "W = np.array([[0.5, -0.2], [0.1, 0.4]])   # a tiny layer: 2 inputs, 2 outputs",
+        "x = np.array([[1.0, 2.0]])                # one row",
+        "y = np.array([[1.0, 0.0]])                # its known answer: only in training",
+        "# training: forward, loss, backward, step",
+        "out = x @ W",
+        "grad = 2 * x.T @ (out - y) / out.size     # MSE gradient (4.1)",
+        "W_after = W - 0.1 * grad",
+        "print(\"training changed W:\", not np.allclose(W, W_after))",
+        "# inference: forward only, no y, no update",
+        "p1 = x @ W_after",
+        "p2 = x @ W_after",
+        "print(\"inference answer:\", \" \".join(f\"{v:.3f}\" for v in p1[0]))",
+        "print(\"same answer twice:\", bool(np.allclose(p1, p2)))"
+       ],
+       "cur": 11
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "training changed W: True",
+        "inference answer: 0.850 0.300",
+        "same answer twice: True"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Dropout and batch norm change their behaviour",
+   "text": "రెండు layers శిక్షణ స్థితి (train mode) లో ఒకలా, మూల్యాంకన స్థితి (eval mode) లో మరోలా పనిచేస్తాయి. 8.2 లోని dropout training లో units ను యాదృచ్ఛికంగా ఆపుతుంది; eval లో అది ఆఫ్. 7.5 లోని batch norm training లో ఈ batch యొక్క mean, var వాడుతుంది; eval లో దాచిన running mean, running var వాడుతుంది. లైన్ వారీగా: layer() కు train అనే flag ఉంది; train అయితే batch numbers, mask; లేకపోతే running numbers మాత్రమే. ఒకే batch ను train mode లో రెండుసార్లు పంపితే మొదటి row కు రెండు వేర్వేరు జవాబులు వస్తాయి; eval mode లో రెండుసార్లూ ఒకటే.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def layer(X, train, rng, keep=0.5, eps=1e-5):",
+    "    if train:",
+    "        mean, var = X.mean(axis=0), X.var(axis=0)    # this batch's numbers",
+    "    else:",
+    "        mean, var = run_mean, run_var                 # the saved running numbers",
+    "    H = (X - mean) / np.sqrt(var + eps)",
+    "    if train:",
+    "        H = H * (rng.random(H.shape) < keep) / keep  # dropout: training only",
+    "    return H",
+    "",
+    "run_mean, run_var = np.array([2.0, 5.0]), np.array([1.0, 4.0])",
+    "X = np.array([[3.0, 7.0], [1.0, 4.0], [2.0, 6.0]])",
+    "rng = np.random.default_rng(0)",
+    "for train in [True, True, False, False]:",
+    "    row = layer(X, train, rng)[0]",
+    "    print(\"train\" if train else \"eval \", \" \".join(f\"{v:.3f}\" for v in row))"
+   ],
+   "newLine": 3,
+   "answer": [
+    "train 0.000 2.138",
+    "train 0.000 0.000",
+    "eval  1.000 1.000",
+    "eval  1.000 1.000"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def layer(X, train, rng, keep=0.5, eps=1e-5):",
+        "    if train:",
+        "        mean, var = X.mean(axis=0), X.var(axis=0)    # this batch's numbers",
+        "    else:",
+        "        mean, var = run_mean, run_var                 # the saved running numbers",
+        "    H = (X - mean) / np.sqrt(var + eps)",
+        "    if train:",
+        "        H = H * (rng.random(H.shape) < keep) / keep  # dropout: training only",
+        "    return H",
+        "",
+        "run_mean, run_var = np.array([2.0, 5.0]), np.array([1.0, 4.0])",
+        "X = np.array([[3.0, 7.0], [1.0, 4.0], [2.0, 6.0]])",
+        "rng = np.random.default_rng(0)",
+        "for train in [True, True, False, False]:",
+        "    row = layer(X, train, rng)[0]",
+        "    print(\"train\" if train else \"eval \", \" \".join(f\"{v:.3f}\" for v in row))"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train 0.000 2.138",
+        "train 0.000 0.000",
+        "eval  1.000 1.000",
+        "eval  1.000 1.000"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "No gradients at inference: less memory",
+   "text": "Backward కోసం training ప్రతి layer యొక్క inputs, outputs ను గుర్తుంచుకుంటుంది, ప్రతి weight కు ఒక gradient కూడా ఉంచుతుంది. Inference లో backward ఉండదు, కాబట్టి ఒకసారికి రెండు layers మాత్రమే memory లో ఉంటే చాలు. లైన్ వారీగా: sizes ఒక digits network (64, 128, 64, 10); weights ను 3.1 లాగా లెక్కిస్తాం; training లో batch x ప్రతి size, ఇంకా weights కు సరిపడా gradients; inference లో పక్కపక్కన ఉన్న రెండు layers లో పెద్దది. ఒక్కో number 4 bytes. PyTorch లో torch.no_grad() ఇదే చేస్తుంది: క్రింది comments ను Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "sizes = [64, 128, 64, 10]            # a digits network",
+    "batch = 256",
+    "weights = sum(a * b + b for a, b in zip(sizes, sizes[1:]))",
+    "train_floats = batch * sum(sizes) + weights          # activations + gradients",
+    "infer_floats = batch * max(a + b for a, b in zip(sizes, sizes[1:]))",
+    "print(\"weights:\", weights)",
+    "print(\"training extra KB:\", round(train_floats * 4 / 1000, 1))",
+    "print(\"inference extra KB:\", round(infer_floats * 4 / 1000, 1))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# torch.manual_seed(0)",
+    "# model = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 64), nn.ReLU(), nn.Linear(64, 10))",
+    "# x = torch.rand(256, 64)",
+    "# out = model(x)",
+    "# print(out.requires_grad)      # True",
+    "# with torch.no_grad():         # nothing is kept for backward",
+    "#     out = model(x)",
+    "# print(out.requires_grad)      # False",
+    "# print(out.shape)              # torch.Size([256, 10])"
+   ],
+   "newLine": 5,
+   "answer": [
+    "weights: 17226",
+    "training extra KB: 341.3",
+    "inference extra KB: 196.6"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "sizes = [64, 128, 64, 10]            # a digits network",
+        "batch = 256",
+        "weights = sum(a * b + b for a, b in zip(sizes, sizes[1:]))",
+        "train_floats = batch * sum(sizes) + weights          # activations + gradients",
+        "infer_floats = batch * max(a + b for a, b in zip(sizes, sizes[1:]))",
+        "print(\"weights:\", weights)",
+        "print(\"training extra KB:\", round(train_floats * 4 / 1000, 1))",
+        "print(\"inference extra KB:\", round(infer_floats * 4 / 1000, 1))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# torch.manual_seed(0)",
+        "# model = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 64), nn.ReLU(), nn.Linear(64, 10))",
+        "# x = torch.rand(256, 64)",
+        "# out = model(x)",
+        "# print(out.requires_grad)      # True",
+        "# with torch.no_grad():         # nothing is kept for backward",
+        "#     out = model(x)",
+        "# print(out.requires_grad)      # False",
+        "# print(out.shape)              # torch.Size([256, 10])"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "weights: 17226",
+        "training extra KB: 341.3",
+        "inference extra KB: 196.6"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "Timing a forward pass: latency and throughput",
+   "text": "Inference లో వేగం ముఖ్యం: ఒక జవాబుకు పట్టే సమయం ఆలస్యం (latency), ఒక సెకనులో ఎన్ని rows కు జవాబు ఇస్తామో అది నిర్గమాంశ (throughput). లైన్ వారీగా: time.perf_counter() ముందు, తర్వాత చదివి తేడా తీస్తే సమయం వస్తుంది; ఈ కంప్యూటర్ సమయం ప్రతి run కు మారుతుంది, కాబట్టి అది నడిచింది అని మాత్రమే print చేస్తాం. తర్వాత ms లోని timings ఒక ఉదాహరణ (an example), 32 rows ఉన్న ఒక batch కు. మొదటి run (9.6) నెమ్మదిగా ఉంది: warm-up. అందుకే mean కాదు, np.median వాడతాం; np.percentile(ms, 95) నెమ్మదైన 5 శాతం runs ఎంత వరకు వెళ్తాయో చెబుతుంది.",
+   "program": true,
+   "prompt": [
+    "import time",
+    "import numpy as np",
+    "",
+    "W = np.random.default_rng(0).normal(0, 0.1, (64, 10))",
+    "X = np.ones((32, 64))",
+    "start = time.perf_counter()",
+    "for _ in range(100):",
+    "    out = X @ W",
+    "took = time.perf_counter() - start         # seconds for 100 forward passes",
+    "print(\"timed 100 runs:\", took > 0)",
+    "",
+    "ms = np.array([9.6, 4.1, 3.9, 4.0, 4.4, 3.8, 4.2, 4.0, 3.9, 4.1])   # an example",
+    "med = float(np.median(ms))",
+    "print(\"mean ms per batch:\", round(float(ms.mean()), 2))",
+    "print(\"median ms per batch:\", round(med, 2))",
+    "print(\"95th percentile ms:\", round(float(np.percentile(ms, 95)), 2))",
+    "print(\"ms per row:\", round(med / 32, 3))",
+    "print(\"rows per second:\", round(32 / (med / 1000)))"
+   ],
+   "newLine": 13,
+   "answer": [
+    "timed 100 runs: True",
+    "mean ms per batch: 4.6",
+    "median ms per batch: 4.05",
+    "95th percentile ms: 7.26",
+    "ms per row: 0.127",
+    "rows per second: 7901"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import time",
+        "import numpy as np",
+        "",
+        "W = np.random.default_rng(0).normal(0, 0.1, (64, 10))",
+        "X = np.ones((32, 64))",
+        "start = time.perf_counter()",
+        "for _ in range(100):",
+        "    out = X @ W",
+        "took = time.perf_counter() - start         # seconds for 100 forward passes",
+        "print(\"timed 100 runs:\", took > 0)",
+        "",
+        "ms = np.array([9.6, 4.1, 3.9, 4.0, 4.4, 3.8, 4.2, 4.0, 3.9, 4.1])   # an example",
+        "med = float(np.median(ms))",
+        "print(\"mean ms per batch:\", round(float(ms.mean()), 2))",
+        "print(\"median ms per batch:\", round(med, 2))",
+        "print(\"95th percentile ms:\", round(float(np.percentile(ms, 95)), 2))",
+        "print(\"ms per row:\", round(med / 32, 3))",
+        "print(\"rows per second:\", round(32 / (med / 1000)))"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "timed 100 runs: True",
+        "mean ms per batch: 4.6",
+        "median ms per batch: 4.05",
+        "95th percentile ms: 7.26",
+        "ms per row: 0.127",
+        "rows per second: 7901"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "One flat in train mode",
+   "text": "ఇప్పుడు మీరు ఊహించండి. Ravi ఒకే flat ను batch norm ఉన్న model కు పంపాడు, కానీ model ఇంకా train mode లోనే ఉంది. ఒక row ఉన్న batch యొక్క mean ఆ row యే. Code చదివి, సంఖ్యలు చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "x = np.array([[1200.0, 2.0, 10.0]])          # one flat: area, bedrooms, age",
+    "gamma = np.array([1.0, 1.0, 1.0])",
+    "beta = np.array([0.5, 0.0, -0.5])",
+    "mean, var = x.mean(axis=0), x.var(axis=0)    # train mode: a batch of one",
+    "out = gamma * (x - mean) / np.sqrt(var + 1e-5) + beta",
+    "print(\"train mode output:\", \" \".join(f\"{v:.1f}\" for v in out[0]))"
+   ],
+   "newLine": 6,
+   "answer": [
+    "train mode output: 0.5 0.0 -0.5"
+   ],
+   "guess": {
+    "question": "What does the batch norm layer give for this one flat in train mode?",
+    "options": [
+     "The flat's numbers, a little smaller",
+     "Just beta: 0.5 0.0 -0.5, whatever the flat is",
+     "Very big numbers, because the variance is 0",
+     "The same as in eval mode"
+    ],
+    "answer": 1,
+    "explain": "With one row, the batch mean is the row itself, so x - mean is 0 and the output is 0 x gamma + beta = beta for any flat. PyTorch's nn.BatchNorm1d even stops with an error (expected more than 1 value per channel) in train mode with one row. Eval mode uses the running values instead."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([[1200.0, 2.0, 10.0]])          # one flat: area, bedrooms, age",
+        "gamma = np.array([1.0, 1.0, 1.0])",
+        "beta = np.array([0.5, 0.0, -0.5])",
+        "mean, var = x.mean(axis=0), x.var(axis=0)    # train mode: a batch of one",
+        "out = gamma * (x - mean) / np.sqrt(var + 1e-5) + beta",
+        "print(\"train mode output:\", \" \".join(f\"{v:.1f}\" for v in out[0]))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "x = np.array([[1200.0, 2.0, 10.0]])          # one flat: area, bedrooms, age",
+        "gamma = np.array([1.0, 1.0, 1.0])",
+        "beta = np.array([0.5, 0.0, -0.5])",
+        "mean, var = x.mean(axis=0), x.var(axis=0)    # train mode: a batch of one",
+        "out = gamma * (x - mean) / np.sqrt(var + 1e-5) + beta",
+        "print(\"train mode output:\", \" \".join(f\"{v:.1f}\" for v in out[0]))"
+       ],
+       "cur": 6
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train mode output: 0.5 0.0 -0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: forgetting eval mode",
+   "text": "చాలామంది చేసే తప్పు: model.eval() మరచిపోవడం. అప్పుడు batch norm ఇంకా batch numbers వాడుతుంది, కాబట్టి Asha flat కు వచ్చే జవాబు అదే batch లో ఇంకెవరి flat ఉందో దానిపై ఆధారపడుతుంది. లైన్ వారీగా: bn_train batch mean, var వాడుతుంది; bn_eval దాచిన running numbers వాడుతుంది. batch1 లో Asha తో ఒక చిన్న flat, batch2 లో ఒక పెద్ద flat ఉన్నాయి. Train mode లో Asha area కు రెండు వేర్వేరు సంఖ్యలు; eval mode లో రెండుసార్లూ ఒకటే. సరిదిద్దడం: జవాబు ఇచ్చే ముందు ఎప్పుడూ eval mode (PyTorch లో model.eval()).",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def bn_train(X):",
+    "    return (X - X.mean(axis=0)) / np.sqrt(X.var(axis=0) + 1e-5)",
+    "",
+    "def bn_eval(X, mean, var):",
+    "    return (X - mean) / np.sqrt(var + 1e-5)",
+    "",
+    "asha = [1200.0, 2.0, 10.0]",
+    "batch1 = np.array([asha, [800.0, 1.0, 3.0]])",
+    "batch2 = np.array([asha, [1900.0, 3.0, 25.0]])",
+    "mean = np.array([1150.0, 2.0, 12.0])        # saved running values",
+    "var = np.array([90000.0, 0.6, 50.0])",
+    "print(\"train mode, batch 1:\", f\"{bn_train(batch1)[0, 0]:.3f}\")",
+    "print(\"train mode, batch 2:\", f\"{bn_train(batch2)[0, 0]:.3f}\")",
+    "print(\"eval mode, batch 1:\", f\"{bn_eval(batch1, mean, var)[0, 0]:.3f}\")",
+    "print(\"eval mode, batch 2:\", f\"{bn_eval(batch2, mean, var)[0, 0]:.3f}\")"
+   ],
+   "newLine": 13,
+   "answer": [
+    "train mode, batch 1: 1.000",
+    "train mode, batch 2: -1.000",
+    "eval mode, batch 1: 0.167",
+    "eval mode, batch 2: 0.167"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def bn_train(X):",
+        "    return (X - X.mean(axis=0)) / np.sqrt(X.var(axis=0) + 1e-5)",
+        "",
+        "def bn_eval(X, mean, var):",
+        "    return (X - mean) / np.sqrt(var + 1e-5)",
+        "",
+        "asha = [1200.0, 2.0, 10.0]",
+        "batch1 = np.array([asha, [800.0, 1.0, 3.0]])",
+        "batch2 = np.array([asha, [1900.0, 3.0, 25.0]])",
+        "mean = np.array([1150.0, 2.0, 12.0])        # saved running values",
+        "var = np.array([90000.0, 0.6, 50.0])",
+        "print(\"train mode, batch 1:\", f\"{bn_train(batch1)[0, 0]:.3f}\")",
+        "print(\"train mode, batch 2:\", f\"{bn_train(batch2)[0, 0]:.3f}\")",
+        "print(\"eval mode, batch 1:\", f\"{bn_eval(batch1, mean, var)[0, 0]:.3f}\")",
+        "print(\"eval mode, batch 2:\", f\"{bn_eval(batch2, mean, var)[0, 0]:.3f}\")"
+       ],
+       "cur": 13
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "train mode, batch 1: 1.000",
+        "train mode, batch 2: -1.000",
+        "eval mode, batch 1: 0.167",
+        "eval mode, batch 2: 0.167"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Inference: eval mode, no gradients, forward only",
+   "text": "ఇదే అంచనా దశ (inference): eval mode (dropout ఆఫ్, batch norm కు running numbers), గ్రేడియెంట్ లేకుండా (no_grad), forward pass మాత్రమే. numpy లో predict() ఒక row కు BN eval, ReLU, చివరి layer చేస్తుంది; ఒక row తో కూడా పనిచేస్తుంది. PyTorch లో model.eval(), torch.no_grad() కలిపి వాడతారు: క్రింది comments ను Google Colab లో ప్రయత్నించండి. Train mode లో ఒకే x కు రెండు వేర్వేరు జవాబులు (dropout); eval తర్వాత ఒకటే జవాబు, ఒక row కూడా పనిచేస్తుంది. మళ్ళీ training కు model.train() అని పిలవాలి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "def predict(x, W1, b1, mean, var, w2, b2):",
+    "    z = x @ W1 + b1",
+    "    h = np.maximum(0, (z - mean) / np.sqrt(var + 1e-5))   # BN in eval mode, ReLU",
+    "    return h @ w2 + b2                                     # dropout is off",
+    "",
+    "W1 = np.array([[0.5, -0.3], [0.2, 0.8]])",
+    "b1 = np.array([0.1, 0.0])",
+    "mean, var = np.array([0.6, 0.4]), np.array([0.25, 0.5])",
+    "w2, b2 = np.array([1.5, -0.5]), 0.2",
+    "x = np.array([1.0, 0.5])",
+    "print(\"prediction:\", round(float(predict(x, W1, b1, mean, var, w2, b2)), 3))",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# import torch.nn as nn",
+    "# torch.manual_seed(0)",
+    "# model = nn.Sequential(nn.Linear(3, 8), nn.BatchNorm1d(8), nn.ReLU(), nn.Dropout(0.5), nn.Linear(8, 1))",
+    "# x = torch.tensor([[1.2, 2.0, 1.0], [0.8, 1.0, 0.3]])",
+    "# model.train()",
+    "# print(torch.equal(model(x), model(x)))   # False",
+    "# model.eval()                             # dropout off, running values for BN",
+    "# with torch.no_grad():",
+    "#     a, b = model(x), model(x)",
+    "# print(torch.equal(a, b))                 # True",
+    "# print(model.training)                    # False",
+    "# with torch.no_grad():",
+    "#     print(model(x[:1]).shape)            # torch.Size([1, 1])"
+   ],
+   "newLine": 3,
+   "answer": [
+    "prediction: 0.5"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "def predict(x, W1, b1, mean, var, w2, b2):",
+        "    z = x @ W1 + b1",
+        "    h = np.maximum(0, (z - mean) / np.sqrt(var + 1e-5))   # BN in eval mode, ReLU",
+        "    return h @ w2 + b2                                     # dropout is off",
+        "",
+        "W1 = np.array([[0.5, -0.3], [0.2, 0.8]])",
+        "b1 = np.array([0.1, 0.0])",
+        "mean, var = np.array([0.6, 0.4]), np.array([0.25, 0.5])",
+        "w2, b2 = np.array([1.5, -0.5]), 0.2",
+        "x = np.array([1.0, 0.5])",
+        "print(\"prediction:\", round(float(predict(x, W1, b1, mean, var, w2, b2)), 3))",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# import torch.nn as nn",
+        "# torch.manual_seed(0)",
+        "# model = nn.Sequential(nn.Linear(3, 8), nn.BatchNorm1d(8), nn.ReLU(), nn.Dropout(0.5), nn.Linear(8, 1))",
+        "# x = torch.tensor([[1.2, 2.0, 1.0], [0.8, 1.0, 0.3]])",
+        "# model.train()",
+        "# print(torch.equal(model(x), model(x)))   # False",
+        "# model.eval()                             # dropout off, running values for BN",
+        "# with torch.no_grad():",
+        "#     a, b = model(x), model(x)",
+        "# print(torch.equal(a, b))                 # True",
+        "# print(model.training)                    # False",
+        "# with torch.no_grad():",
+        "#     print(model(x[:1]).shape)            # torch.Size([1, 1])"
+       ],
+       "cur": 3
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "prediction: 0.5"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "Training: forward, loss, backward, step on rows with known answers. Inference: a forward pass only on new rows; the weights do not change.",
+  "Eval mode: dropout is off and batch norm uses its saved running mean and variance; train mode uses masks and the batch's own numbers.",
+  "In train mode a prediction depends on the other rows in the batch, and one row alone gives just beta: always switch to eval mode before answering.",
+  "No gradients at inference: nothing is kept for backward, so memory is much smaller (torch.no_grad() in PyTorch).",
+  "Latency is the time per request (report the median and the 95th percentile, not just the mean); throughput is rows per second."
+ ],
+ "recap": [
+  "Before answering users: eval mode, no gradients, forward pass only; model.train() again before more training.",
+  "Dropout off and batch norm with running values make one row give the same answer every time.",
+  "Time many runs, skip the warm-up effect by using the median, and report ms per row and rows per second."
+ ]
+}

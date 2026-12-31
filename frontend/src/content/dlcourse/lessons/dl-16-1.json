@@ -1,0 +1,936 @@
+{
+ "lesson": "dl-16-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two lanes: training loops forward, loss, backward and step over labelled rows; inference sends one new row forward once and returns the answer."
+  },
+  "example": "A shopping app checks a UPI payment for fraud in a few milliseconds: the model was trained last month, and now it only runs a forward pass, in eval mode, for each new payment.",
+  "name": "Inference vs training",
+  "definition": "Training changes the weights with forward, loss, backward and step; inference runs only the forward pass in eval mode, without gradients.",
+  "usedIn": "UPI fraud checks, crop photo apps on a farmer's phone, Telugu voice assistants and review sorting on shopping apps: all answer users with inference."
+ },
+ "questions": [
+  {
+   "id": "dl-16-1-q1",
+   "display": "16.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Batch norm at prediction time",
+   "prompt": "The input is five lines, each with d numbers: the row x, the running mean, the running variance, gamma and beta.\nIn eval mode batch norm uses the running values: out = gamma * (x - mean) / sqrt(var + 1e-5) + beta. Print out on one line, each number with exactly 3 decimals, separated by spaces.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1.5 -0.4 2.0\n0.5 0.0 1.0\n1.0 0.25 4.0\n1.0 2.0 0.5\n0.0 0.5 -1.0\n",
+     "out": "1.000 -1.100 -0.750"
+    },
+    {
+     "in": "0.5 3 2.5 3 -1\n0.6 -0.5 -0.5 -0.2 0.2\n2.5 1 2.25 2.5 1.5\n2 2 1.5 1 2\n0 0 0 1 -0.5\n",
+     "out": "-0.126 7.000 3.000 3.024 -2.460"
+    },
+    {
+     "in": "-1 -3\n0.6 -0.1\n3.75 2.75\n0.5 2\n0 0\n",
+     "out": "-0.413 -3.498"
+    },
+    {
+     "in": "1 3 0.5 2 -1\n0.3 0.4 0.7 -0.6 -0.1\n3.5 0.75 1.5 1.25 0.25\n1 1.5 2 2 0.5\n-0.5 1 -0.5 -1 1\n",
+     "out": "-0.126 5.503 -0.827 3.651 0.100"
+    },
+    {
+     "in": "1.5 0.5 -3\n-1 -0.4 0.8\n0.75 0.75 4\n0.5 1 2\n0 -1 0.5\n",
+     "out": "1.443 0.039 -3.300"
+    },
+    {
+     "in": "-1.5 1 0.5 3\n-0.9 -0.8 -0.7 0.7\n2 1.25 2.5 0.75\n1 2 1.5 1.5\n0.5 1 0 0.5\n",
+     "out": "0.076 4.220 1.138 4.484"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each feature: gamma x (x - mean) / sqrt(var + 1e-5) + beta with the running values: 1.000 -1.100 -0.750."
+    },
+    {
+     "test": 1,
+     "why": "Each feature: gamma x (x - mean) / sqrt(var + 1e-5) + beta with the running values: -0.126 7.000 3.000 3.024 -2.460."
+    },
+    {
+     "test": 2,
+     "why": "Each feature: gamma x (x - mean) / sqrt(var + 1e-5) + beta with the running values: -0.413 -3.498."
+    }
+   ],
+   "hints": {
+    "idea": "Eval mode never looks at the batch: it uses the mean and variance saved during training.",
+    "approach": "Make numpy arrays of the five lines; the formula works number by number.",
+    "outline": "Read five arrays; out = gamma * (x - mean) / np.sqrt(var + 1e-5) + beta; print with 3 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five lines into numpy arrays.",
+     "Subtract the running mean and divide by sqrt(running variance + 1e-5).",
+     "Multiply by gamma and add beta.",
+     "Print the numbers with 3 decimals."
+    ],
+    "why": "With fixed running values, the same row always gets the same output, and one row on its own works. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nmean = np.array([float(v) for v in input().split()])\nvar = np.array([float(v) for v in input().split()])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\n\nout = gamma * (x - mean) / np.sqrt(var + 1e-5) + beta\nprint(\" \".join(f\"{v:.3f}\" for v in out))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nmean = np.array([float(v) for v in input().split()])\nvar = np.array([float(v) for v in input().split()])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\n\n# eval mode: normalise with the running mean and variance, then scale by gamma and shift by beta\nout = x * 0\nprint(\" \".join(f\"{v:.3f}\" for v in out))\n"
+   },
+   "mistake": {
+    "text": "Using x.mean() and x.var() of the row itself.",
+    "why": "That is train mode on a batch of one: every feature becomes 0 and the output is just beta. Eval mode uses the running values."
+   }
+  },
+  {
+   "id": "dl-16-1-q2",
+   "display": "16.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Latency per row and rows per second",
+   "prompt": "The first line is the batch size (rows in one batch). The second line has timings of several runs of one batch, in milliseconds.\nPrint three lines: mean ms per batch <m> (2 decimals), ms per row <r> (the mean divided by the batch size, 3 decimals) and rows per second <s> (batch size divided by the mean in seconds, a whole number with round).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "32\n9.6 4.1 3.9 4.0 4.4 3.8 4.2 4.0 3.9 4.1\n",
+     "out": "mean ms per batch 4.60\nms per row 0.144\nrows per second 6957"
+    },
+    {
+     "in": "64\n16.9 7.3 7.6 7.3 7.1 6.9 8 7.1 7.4\n",
+     "out": "mean ms per batch 8.40\nms per row 0.131\nrows per second 7619"
+    },
+    {
+     "in": "16\n4.7 2.2 2.3 2.4 2 1.8\n",
+     "out": "mean ms per batch 2.57\nms per row 0.160\nrows per second 6234"
+    },
+    {
+     "in": "128\n31.2 12.7 12.9 12.5 12.6 13.2 13.2\n",
+     "out": "mean ms per batch 15.47\nms per row 0.121\nrows per second 8273"
+    },
+    {
+     "in": "8\n2.6 1.7 1.6 1.1 1.2 1\n",
+     "out": "mean ms per batch 1.53\nms per row 0.192\nrows per second 5217"
+    },
+    {
+     "in": "256\n49.9 23.6 24.1 24.4 23.4 24.4 23.9 24.2 23.4\n",
+     "out": "mean ms per batch 26.81\nms per row 0.105\nrows per second 9548"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Batch of 32 rows: mean ms per batch 4.60; per row and per second: ms per row 0.144, rows per second 6957."
+    },
+    {
+     "test": 1,
+     "why": "Batch of 64 rows: mean ms per batch 8.40; per row and per second: ms per row 0.131, rows per second 7619."
+    },
+    {
+     "test": 2,
+     "why": "Batch of 16 rows: mean ms per batch 2.57; per row and per second: ms per row 0.160, rows per second 6234."
+    }
+   ],
+   "hints": {
+    "idea": "A batch of b rows taking t ms means t / b ms per row, and b / (t / 1000) rows per second.",
+    "approach": "ms.mean() gives the mean time; divide by 1000 to get seconds.",
+    "outline": "Read b and the timings; mean; per row; rows per second; print three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the batch size as an int and the timings as a numpy array.",
+     "mean_ms = ms.mean().",
+     "ms per row = mean_ms / batch.",
+     "rows per second = batch / (mean_ms / 1000), rounded to a whole number."
+    ],
+    "why": "Latency is how long one request waits; throughput is how many rows per second the model can serve. A bigger batch usually raises throughput but each request waits longer. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nbatch = int(input())\nms = np.array([float(v) for v in input().split()])\n\nmean_ms = ms.mean()\nprint(f\"mean ms per batch {mean_ms:.2f}\")\nprint(f\"ms per row {mean_ms / batch:.3f}\")\nprint(f\"rows per second {round(batch / (mean_ms / 1000))}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nbatch = int(input())\nms = np.array([float(v) for v in input().split()])\n\nmean_ms = 0.0\n# the mean time of one batch, then per row, then rows per second\nprint(f\"mean ms per batch {mean_ms:.2f}\")\nprint(f\"ms per row {0:.3f}\")\nprint(f\"rows per second {0}\")\n"
+   },
+   "mistake": {
+    "text": "Forgetting that the timings are milliseconds.",
+    "why": "rows per second needs seconds: divide the milliseconds by 1000 first, or the answer is 1000 times too small."
+   }
+  },
+  {
+   "id": "dl-16-1-q3",
+   "display": "16.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Median and 95th percentile latency",
+   "prompt": "The input line has the timings of many runs in milliseconds.\nPrint three lines, each number with exactly 2 decimals: median <m> (np.median), p95 <p> (np.percentile(ms, 95), numpy's default) and slowest <s> (the largest timing).",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "9.6 4.1 3.9 4.0 4.4 3.8 4.2 4.0 3.9 4.1\n",
+     "out": "median 4.05\np95 7.26\nslowest 9.60"
+    },
+    {
+     "in": "6.5 2.7 2.6 7.8 2.8 2.3 2.9 2.2\n",
+     "out": "median 2.75\np95 7.34\nslowest 7.80"
+    },
+    {
+     "in": "30.3 12 12.9 13.5 12.2 11.4 12.1 11.9 37.2\n",
+     "out": "median 12.20\np95 34.44\nslowest 37.20"
+    },
+    {
+     "in": "12.1 5.6 5.4 7.2 6.6 19.5 7 6.7 6 6.5 6.3\n",
+     "out": "median 6.60\np95 15.80\nslowest 19.50"
+    },
+    {
+     "in": "54.6 33.5 26.3 30.1 32.8 25.8 30 27.4 25.9 93 33.5 34.3 30.7 33.7 28.6 32.6 34.2 31.3 26.1 33.2\n",
+     "out": "median 31.95\np95 56.52\nslowest 93.00"
+    },
+    {
+     "in": "2.7 0.9 1.1 1 1 1.3 1.1 3.4\n",
+     "out": "median 1.10\np95 3.15\nslowest 3.40"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Sorted timings give median 4.05; the slow runs show in p95 7.26 and slowest 9.60."
+    },
+    {
+     "test": 1,
+     "why": "Sorted timings give median 2.75; the slow runs show in p95 7.34 and slowest 7.80."
+    },
+    {
+     "test": 2,
+     "why": "Sorted timings give median 12.20; the slow runs show in p95 34.44 and slowest 37.20."
+    }
+   ],
+   "hints": {
+    "idea": "One slow run pulls the mean up but not the median; the 95th percentile tells how slow the slow requests are.",
+    "approach": "np.median(ms), np.percentile(ms, 95) and ms.max().",
+    "outline": "Read the timings; print median, p95 and slowest with 2 decimals."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the timings into a numpy array.",
+     "median = np.median(ms).",
+     "p95 = np.percentile(ms, 95).",
+     "slowest = ms.max().",
+     "Print the three lines with 2 decimals."
+    ],
+    "why": "Services report the median (a typical request) and a high percentile (the slow ones users notice). np.percentile works out the 95th percentile by linear interpolation between sorted timings. Time O(n log n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nms = np.array([float(v) for v in input().split()])\n\nprint(f\"median {np.median(ms):.2f}\")\nprint(f\"p95 {np.percentile(ms, 95):.2f}\")\nprint(f\"slowest {ms.max():.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nms = np.array([float(v) for v in input().split()])\n\n# the median, the 95th percentile (np.percentile) and the slowest run\nprint(f\"median {ms.mean():.2f}\")\nprint(f\"p95 {0:.2f}\")\nprint(f\"slowest {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Reporting only the mean.",
+    "why": "The mean mixes the warm-up run and rare slow runs into one number; the median and p95 describe what users actually see."
+   }
+  },
+  {
+   "id": "dl-16-1-q4",
+   "display": "16.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A batch of one in train mode",
+   "prompt": "The input is five lines of d numbers: one row x, gamma, beta, the running mean and the running variance.\nBatch norm with eps 1e-5. Print train <values>: train mode treats x as a batch of one (its own mean and variance over the batch, axis=0). Then eval <values>: eval mode with the running values. Each number with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1200 2 10\n1 1 1\n0.5 0 -0.5\n1150 2 12\n90000 0.6 50\n",
+     "out": "train 0.500 0.000 -0.500\neval 0.667 0.000 -0.783"
+    },
+    {
+     "in": "1910 3 3\n1 0.5 1.5\n0.5 -0.5 -0.5\n1250 2 12\n120000 0.7 50\n",
+     "out": "train 0.500 -0.500 -0.500\neval 2.405 0.098 -2.409"
+    },
+    {
+     "in": "1180 2 5\n1 0.5 1\n1 -0.5 0.5\n1200 2 13\n120000 0.8 60\n",
+     "out": "train 1.000 -0.500 0.500\neval 0.942 -0.500 -0.533"
+    },
+    {
+     "in": "1490 3 16\n2 2 2\n1 -1 -0.5\n1300 2.4 12\n120000 0.6 40\n",
+     "out": "train 1.000 -1.000 -0.500\neval 2.097 0.549 0.765"
+    },
+    {
+     "in": "1320 3 17\n1 1.5 1.5\n-0.5 -1 -1\n1100 2.4 10\n120000 0.7 40\n",
+     "out": "train -0.500 -1.000 -1.000\neval 0.135 0.076 0.660"
+    },
+    {
+     "in": "750 1 2\n2 2 1\n0 0 -1\n1100 2.2 12\n120000 0.7 60\n",
+     "out": "train 0.000 0.000 -1.000\neval -2.021 -2.869 -2.291"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Train mode on one row gives beta (train 0.500 0.000 -0.500); eval mode uses the running values (eval 0.667 0.000 -0.783)."
+    },
+    {
+     "test": 1,
+     "why": "Train mode on one row gives beta (train 0.500 -0.500 -0.500); eval mode uses the running values (eval 2.405 0.098 -2.409)."
+    },
+    {
+     "test": 2,
+     "why": "Train mode on one row gives beta (train 1.000 -0.500 0.500); eval mode uses the running values (eval 0.942 -0.500 -0.533)."
+    }
+   ],
+   "hints": {
+    "idea": "In train mode the batch mean is taken over the rows of the batch; with one row that is the row itself.",
+    "approach": "Keep x as a (1, d) array so x.mean(axis=0) is per feature over the batch.",
+    "outline": "train = gamma * (x - x.mean(axis=0)) / np.sqrt(x.var(axis=0) + 1e-5) + beta; eval the same with the running values."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x as one row of a (1, d) array.",
+     "Train mode: subtract x.mean(axis=0), divide by sqrt(x.var(axis=0) + 1e-5), scale and shift.",
+     "Eval mode: the same with the running mean and variance.",
+     "Print both lines with 3 decimals."
+    ],
+    "why": "With one row, x - mean is 0, so train mode gives beta whatever the input is: the model cannot tell one flat from another. Eval mode is what serving needs. Time O(d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([[float(v) for v in input().split()]])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\nmean = np.array([float(v) for v in input().split()])\nvar = np.array([float(v) for v in input().split()])\n\ntrain = gamma * (x - x.mean(axis=0)) / np.sqrt(x.var(axis=0) + 1e-5) + beta\nevalm = gamma * (x - mean) / np.sqrt(var + 1e-5) + beta\nprint(\"train\", \" \".join(f\"{v:.3f}\" for v in train[0]))\nprint(\"eval\", \" \".join(f\"{v:.3f}\" for v in evalm[0]))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([[float(v) for v in input().split()]])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\nmean = np.array([float(v) for v in input().split()])\nvar = np.array([float(v) for v in input().split()])\n\n# train mode: this batch of one row's mean and variance; eval mode: the running ones\ntrain = x\nevalm = x\nprint(\"train\", \" \".join(f\"{v:.3f}\" for v in train[0]))\nprint(\"eval\", \" \".join(f\"{v:.3f}\" for v in evalm[0]))\n"
+   },
+   "mistake": {
+    "text": "Taking the mean over the features (axis=1).",
+    "why": "Batch norm works per feature over the rows of the batch (axis=0), as in 7.5."
+   }
+  },
+  {
+   "id": "dl-16-1-q5",
+   "display": "16.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Predict one row in eval mode",
+   "prompt": "The input: the row x (d numbers); W1 as d lines of m numbers; b1 (m); the batch norm running mean (m), running variance (m), gamma (m) and beta (m); W2 as m lines of c numbers; b2 (c).\nIn eval mode: z = x @ W1 + b1, batch norm with the running values (eps 1e-5), ReLU, dropout off, logits = h @ W2 + b2, softmax (subtract the max). Print the c probabilities on one line with exactly 3 decimals, then class <k>, the index of the largest.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "1 0\n-0.1 0 -0.9 0.2\n-0.2 0.1 -0.7 -0.5\n-0.1 -0.2 0.2 0.4\n-0.3 -0.5 0.5 0.1\n1.5 0.4 0.9 1.6\n0.5 0.5 1.4 1\n0 -0.1 0.2 -0.3\n0.8 1 -1.1\n-1.5 0.6 1.3\n0.4 1.4 -0.6\n-0.3 -0.5 -0.3\n-0.2 0 -0.3\n",
+     "out": "0.260 0.420 0.320\nclass 1"
+    },
+    {
+     "in": "2 2 0.5\n0.7 -0.7 -0.5 -0.4\n-0.6 -0.4 0.1 -0.1\n-1 0.7 0.3 -0.6\n-0.2 0.4 -0.5 -0.5\n0 -0.1 0 0.4\n1.6 1.5 1.5 1.1\n0.7 1.3 0.8 0.8\n0 0.1 0 -0.3\n-1.4 -1\n1.3 1.3\n-1 -0.9\n1.2 1.4\n0.1 -0.2\n",
+     "out": "0.574 0.426\nclass 0"
+    },
+    {
+     "in": "2 -2\n-0.5 -1 1 0.3\n1 0 -0.6 -0.9\n-0.2 -0.3 0.3 0.1\n0.3 -0.3 0.4 -0.1\n0.2 0.6 1.1 1\n1.5 0.6 0.9 1.3\n-0.1 0.3 0.3 0.1\n0.9 0 -0.5\n1.4 -0.8 -0.7\n-0.6 -0.1 0.4\n0.9 0.7 1.4\n0.1 -0.2 -0.3\n",
+     "out": "0.013 0.021 0.966\nclass 2"
+    },
+    {
+     "in": "0 0\n0.3 -0.7 -0.1 0.1\n0 0.4 0.8 0.3\n0.5 0.3 0.4 0.3\n-0.4 -0.5 0.1 -0.3\n0.3 0.4 0.6 1.3\n0.5 1 1.3 0.9\n-0.1 0.2 -0.1 -0.3\n0.1 0.5\n0.4 0.2\n-1.4 -1.4\n-0.5 0\n0.2 0.3\n",
+     "out": "0.455 0.545\nclass 1"
+    },
+    {
+     "in": "1.5 0\n0.9 -0.2 -0.9\n-0.3 -1 -0.4\n0.3 -0.4 -0.2\n-0.4 -0.5 0\n1.2 1.1 0.8\n1.3 1 1.4\n0.3 -0.3 0.3\n-1 0.5\n0.5 -0.2\n-0.5 -0.6\n0.2 0.2\n",
+     "out": "0.016 0.984\nclass 1"
+    },
+    {
+     "in": "-1 0.5\n-0.2 -0.4 0.7 0.8\n-0.7 0.2 -0.9 -0.5\n-0.2 0.2 0.1 0.2\n0.5 -0.2 0.3 0.5\n0.9 1.4 1.6 1\n1 0.8 1.3 0.8\n-0.2 -0.3 0 -0.2\n0.2 -0.4 -0.4\n-0.4 0.1 1.1\n0.2 0.1 -0.2\n-1.1 -1.2 1.1\n0.1 -0.1 0.2\n",
+     "out": "0.269 0.257 0.473\nclass 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "z, batch norm with running values, ReLU, the last layer and softmax: 0.260 0.420 0.320; the largest is class 1."
+    },
+    {
+     "test": 1,
+     "why": "z, batch norm with running values, ReLU, the last layer and softmax: 0.574 0.426; the largest is class 0."
+    },
+    {
+     "test": 2,
+     "why": "z, batch norm with running values, ReLU, the last layer and softmax: 0.013 0.021 0.966; the largest is class 2."
+    }
+   ],
+   "hints": {
+    "idea": "Eval mode is a plain forward pass: batch norm uses saved numbers, dropout does nothing.",
+    "approach": "Read the lines in order; W1 has d lines and W2 has m lines, where m = len(b1).",
+    "outline": "z; h = ReLU(gamma * (z - mean) / sqrt(var + eps) + beta); logits; softmax; argmax."
+   },
+   "tutorial": {
+    "steps": [
+     "Read x, then d lines of W1, then b1 (m = len(b1)).",
+     "Read the four batch norm lines, then m lines of W2 and b2.",
+     "z = x @ W1 + b1; batch norm with the running values; ReLU.",
+     "logits = h @ W2 + b2; softmax with the max subtracted.",
+     "Print the probabilities and class <argmax>."
+    ],
+    "why": "This is what a deployed model does for every request: the same fixed forward pass, so the same input always gets the same answer. Time O(d m + m c)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nd = len(x)\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nm = len(b1)\nmean = np.array([float(v) for v in input().split()])\nvar = np.array([float(v) for v in input().split()])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(m)])\nb2 = np.array([float(v) for v in input().split()])\n\nz = x @ W1 + b1\nh = np.maximum(0, gamma * (z - mean) / np.sqrt(var + 1e-5) + beta)\nlogits = h @ W2 + b2\ne = np.exp(logits - logits.max())\np = e / e.sum()\nprint(\" \".join(f\"{v:.3f}\" for v in p))\nprint(\"class\", int(p.argmax()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nx = np.array([float(v) for v in input().split()])\nd = len(x)\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nm = len(b1)\nmean = np.array([float(v) for v in input().split()])\nvar = np.array([float(v) for v in input().split()])\ngamma = np.array([float(v) for v in input().split()])\nbeta = np.array([float(v) for v in input().split()])\nW2 = np.array([[float(v) for v in input().split()] for _ in range(m)])\nb2 = np.array([float(v) for v in input().split()])\n\nz = x @ W1 + b1\n# batch norm in eval mode, ReLU, the last layer, softmax (no dropout at inference)\np = np.ones(len(b2)) / len(b2)\nprint(\" \".join(f\"{v:.3f}\" for v in p))\nprint(\"class\", 0)\n"
+   },
+   "mistake": {
+    "text": "Applying dropout (or dividing by keep) at prediction time.",
+    "why": "With inverted dropout (8.2) nothing changes at inference: the layer passes h through as it is."
+   }
+  },
+  {
+   "id": "dl-16-1-q6",
+   "display": "16.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Train mode and eval mode on one batch",
+   "prompt": "The input: n d; n rows of X; keep; W1 as d lines of m numbers; b1 (m); running mean (m); running variance (m); w2 (m); b2 (one number). Batch norm has gamma 1 and beta 0, eps 1e-5.\nTrain mode: Z = X @ W1 + b1, batch norm with this batch's mean and variance (axis=0), ReLU, dropout with rng = np.random.default_rng(0), mask = rng.random(H.shape) < keep, H * mask / keep, then H @ w2 + b2. Eval mode: batch norm with the running values, ReLU, no dropout. Print row <i> train <a> eval <b> for each row (i from 1), 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "4 2\n0 -1.5\n-0.5 -2\n-1 -1\n-0.5 -2\n0.5\n-0.4 0.6 0.7 -0.3\n-0.8 -0.4 -0.6 0.7\n-0.5 0.3 0.2 0.4\n0.1 0.1 -0.5 0.3\n1.7 0.7 0.5 0.7\n-0.5 -0.6 -1 -0.7\n0.5\n",
+     "out": "row 1 train -1.749 eval -2.567\nrow 2 train 0.500 eval -2.654\nrow 3 train -1.857 eval -0.579\nrow 4 train -0.062 eval -2.654"
+    },
+    {
+     "in": "5 2\n-2 -0.5\n-1 -0.5\n2 1\n2 -1.5\n-1.5 -1\n0.8\n1 0.3 -0.4 -0.8\n-0.3 -0.1 0.9 0.6\n0.2 0 -0.2 -0.3\n0.3 0.2 0.4 -0.4\n0.6 0.3 2 0.6\n-0.6 -0.9 -0.5 0.9\n0.3\n",
+     "out": "row 1 train 1.023 eval 1.927\nrow 2 train 0.642 eval 0.997\nrow 3 train -0.428 eval -1.432\nrow 4 train -1.312 eval -2.424\nrow 5 train 0.899 eval 1.113"
+    },
+    {
+     "in": "4 2\n-0.5 2\n0 -0.5\n2 0.5\n0.5 -0.5\n0.8\n-1 0.8 -1 0.1 0\n-0.8 0.7 -0.6 -0.9 -0.2\n-0.3 -0.5 0 -0.4 0.4\n0.5 -0.3 0.3 0.2 -0.4\n1.3 0.9 1.7 1.8 0.9\n0.7 0.9 -0.5 -0.5 0.6\n-0.2\n",
+     "out": "row 1 train 0.210 eval 0.812\nrow 2 train -1.342 eval 0.369\nrow 3 train 1.402 eval 1.903\nrow 4 train 0.159 eval 0.369"
+    },
+    {
+     "in": "5 3\n-2 1 -1.5\n-1 -2 -0.5\n1.5 1 1.5\n-1.5 -0.5 0.5\n-2 1.5 -1\n0.75\n0.9 0.7 0.7 -0.1 -0.2\n0 0.8 0.6 -0.8 0.1\n-0.6 1 0.9 -0.1 -0.6\n0.3 0.5 0 -0.3 -0.5\n-0.5 0.2 -0.1 0 0.2\n1.9 1.9 1 1.2 1.5\n-1.3 -0.1 -0.6 0.7 -0.3\n-0.1\n",
+     "out": "row 1 train -0.100 eval -0.271\nrow 2 train 1.489 eval 0.638\nrow 3 train -0.354 eval -3.404\nrow 4 train 0.379 eval 0.028\nrow 5 train -0.462 eval -0.210"
+    },
+    {
+     "in": "4 3\n1.5 -2 1.5\n1 -1.5 0\n1 -1.5 -1\n-0.5 0.5 -1.5\n0.5\n0.8 0 0.8\n-0.8 0.2 -0.6\n0.4 -1 0.1\n0.2 0.4 -0.2\n0.4 -0.2 -0.3\n1.8 0.9 1.9\n0 -1 0.9\n-0.1\n",
+     "out": "row 1 train 1.746 eval 1.630\nrow 2 train -0.100 eval 0.759\nrow 3 train -0.100 eval -0.360\nrow 4 train -0.100 eval -2.419"
+    },
+    {
+     "in": "5 2\n0.5 -2\n-2 -1\n2 -0.5\n-1.5 2\n1.5 0.5\n0.5\n0.6 0 0.8 1 1\n0.8 0 -0.5 -0.9 0.8\n-0.2 -0.3 -0.3 0.1 -0.1\n-0.4 -0.2 -0.3 -0.1 0.4\n0.6 0.8 1.1 1.6 0.8\n0.7 1 0.3 -0.6 -1.1\n-0.5\n",
+     "out": "row 1 train -1.135 eval -1.285\nrow 2 train -0.500 eval -0.500\nrow 3 train -1.686 eval -1.677\nrow 4 train 0.159 eval 0.313\nrow 5 train 1.007 eval -1.187"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Train mode uses the batch numbers and a mask, eval mode the running values: row 1 train -1.749 eval -2.567; row 2 train 0.500 eval -2.654."
+    },
+    {
+     "test": 1,
+     "why": "Train mode uses the batch numbers and a mask, eval mode the running values: row 1 train 1.023 eval 1.927; row 2 train 0.642 eval 0.997."
+    },
+    {
+     "test": 2,
+     "why": "Train mode uses the batch numbers and a mask, eval mode the running values: row 1 train 0.210 eval 0.812; row 2 train -1.342 eval 0.369."
+    }
+   ],
+   "hints": {
+    "idea": "The two modes differ in two places: which mean and variance batch norm uses, and whether dropout is on.",
+    "approach": "Work out Z once; then the train path and the eval path separately.",
+    "outline": "Z; train: BN(batch), ReLU, mask, scale, @ w2 + b2; eval: BN(running), ReLU, @ w2 + b2; print per row."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, X, keep, W1, b1, the running values, w2 and b2.",
+     "Z = X @ W1 + b1.",
+     "Train: normalise with Z.mean(axis=0) and Z.var(axis=0), ReLU, one mask from the seeded rng, divide by keep.",
+     "Eval: normalise with the running values, ReLU, no mask.",
+     "Print one line per row with 3 decimals."
+    ],
+    "why": "The train-mode numbers depend on the batch and on the random mask, so they are not answers you can give to a user. Eval mode is fixed and works for any batch size. Time O(n d m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nkeep = float(input())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nmean = np.array([float(v) for v in input().split()])\nvar = np.array([float(v) for v in input().split()])\nw2 = np.array([float(v) for v in input().split()])\nb2 = float(input())\n\nZ = X @ W1 + b1\nH = np.maximum(0, (Z - Z.mean(axis=0)) / np.sqrt(Z.var(axis=0) + 1e-5))\nrng = np.random.default_rng(0)\nH = H * (rng.random(H.shape) < keep) / keep\ntrain = H @ w2 + b2\n\nH = np.maximum(0, (Z - mean) / np.sqrt(var + 1e-5))\nevalm = H @ w2 + b2\nfor i in range(n):\n    print(f\"row {i + 1} train {train[i]:.3f} eval {evalm[i]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nX = np.array([[float(v) for v in input().split()] for _ in range(n)])\nkeep = float(input())\nW1 = np.array([[float(v) for v in input().split()] for _ in range(d)])\nb1 = np.array([float(v) for v in input().split()])\nmean = np.array([float(v) for v in input().split()])\nvar = np.array([float(v) for v in input().split()])\nw2 = np.array([float(v) for v in input().split()])\nb2 = float(input())\n\nZ = X @ W1 + b1\n# train mode: batch norm with this batch's numbers, ReLU, dropout with rng = np.random.default_rng(0)\n# eval mode: batch norm with the running numbers, ReLU, no dropout\ntrain = np.zeros(n)\nevalm = np.zeros(n)\nfor i in range(n):\n    print(f\"row {i + 1} train {train[i]:.3f} eval {evalm[i]:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Drawing the mask before computing H, with a different shape.",
+    "why": "The mask has H's shape (n, m): rng.random(H.shape) after H is known, once, from the seeded rng."
+   }
+  },
+  {
+   "id": "dl-16-1-q7",
+   "display": "16.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Running values from training batches",
+   "prompt": "The first line is k b d: k training batches of b rows with d features. Then k * b rows (batch after batch). The last line is a new row x.\nStart with running mean 0 and running variance 1 (PyTorch's start). After each batch: running_mean = 0.9 * running_mean + 0.1 * batch mean, running_var = 0.9 * running_var + 0.1 * batch variance with ddof=1 (7.5). Print running mean <values>, running var <values>, then eval <values>: x normalised with the running values (gamma 1, beta 0, eps 1e-5). 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2 3 2\n1.0 4.0\n5.0 6.0\n3.0 2.0\n4.0 1.0\n8.0 5.0\n6.0 3.0\n3.5 4.0\n",
+     "out": "running mean 0.870 0.660\nrunning var 1.570 1.570\neval 2.099 2.666"
+    },
+    {
+     "in": "4 3 3\n0 5 5\n2.5 8 0\n7.5 1 10\n5 0 3\n1.5 3.5 9\n4 3 3\n1 1 7.5\n9.5 0 1\n2.5 6.5 3\n7 3 0.5\n0 5.5 6.5\n5.5 9.5 9.5\n4.5 7.5 4.5\n",
+     "out": "running mean 1.333 1.341 1.665\nrunning var 5.193 4.023 6.548\neval 1.390 3.071 1.108"
+    },
+    {
+     "in": "2 3 2\n3 6\n6 1.5\n3.5 7\n0.5 6\n4 9.5\n6 0\n3 0\n",
+     "out": "running mean 0.725 0.952\nrunning var 1.817 3.891\neval 1.687 -0.482"
+    },
+    {
+     "in": "4 3 2\n1.5 3.5\n2.5 7\n8.5 4\n0.5 4.5\n1 1\n6 1.5\n10 10\n4.5 6\n6.5 10\n9 7.5\n1 7.5\n3.5 5\n3.5 1.5\n",
+     "out": "running mean 1.586 1.988\nrunning var 4.823 1.896\neval 0.871 -0.354"
+    },
+    {
+     "in": "4 4 3\n4.5 8 2.5\n7.5 3.5 2\n6 10 8.5\n5.5 4 2.5\n9.5 7.5 1.5\n5.5 7.5 2.5\n7.5 4.5 6\n9 3.5 2\n6.5 1 4.5\n3.5 0 0.5\n5.5 5.5 5\n7.5 0.5 0.5\n8.5 1.5 8\n9 9 1\n9 9.5 0.5\n2 7 1\n3 4.5 1.5\n",
+     "out": "running mean 2.296 1.763 1.024\nrunning var 2.467 3.641 3.526\neval 0.448 1.434 0.253"
+    },
+    {
+     "in": "4 4 3\n5.5 9.5 2\n1 9.5 4\n8 7.5 1\n8.5 8.5 7\n3.5 3.5 7\n6 0 5\n0.5 10 7.5\n1.5 10 6\n10 0 9\n6.5 4.5 0\n2.5 6 6.5\n8.5 2.5 9.5\n0 9 0\n8 1 9.5\n1.5 3.5 1\n1 9 6\n0 2 3.5\n",
+     "out": "running mean 1.533 1.969 1.747\nrunning var 4.264 4.956 4.956\neval -0.743 0.014 0.788"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Momentum 0.1 after each batch: running mean 0.870 0.660; running var 1.570 1.570; the new row: eval 2.099 2.666."
+    },
+    {
+     "test": 1,
+     "why": "Momentum 0.1 after each batch: running mean 1.333 1.341 1.665; running var 5.193 4.023 6.548; the new row: eval 1.390 3.071 1.108."
+    },
+    {
+     "test": 2,
+     "why": "Momentum 0.1 after each batch: running mean 0.725 0.952; running var 1.817 3.891; the new row: eval 1.687 -0.482."
+    }
+   ],
+   "hints": {
+    "idea": "Train mode updates the running values after every batch; eval mode only reads them.",
+    "approach": "Read each batch's b rows into an array, then update both running values with momentum 0.1.",
+    "outline": "Loop k times: read b rows, update mean and var; read x; print the three lines."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, b and d; start run_mean = zeros, run_var = ones.",
+     "For each batch read b rows and update run_mean and run_var (ddof=1 for the variance).",
+     "Read the new row x.",
+     "Normalise x with the running values.",
+     "Print the three lines with 3 decimals."
+    ],
+    "why": "After only a few batches the running values are still close to their start (0 and 1): PyTorch needs many batches before eval mode matches the data. That is why a model trained for only a few steps can predict badly in eval mode. Time O(k b d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nk, b, d = map(int, input().split())\nrun_mean, run_var = np.zeros(d), np.ones(d)\nfor _ in range(k):\n    B = np.array([[float(v) for v in input().split()] for _ in range(b)])\n    run_mean = 0.9 * run_mean + 0.1 * B.mean(axis=0)\n    run_var = 0.9 * run_var + 0.1 * B.var(axis=0, ddof=1)\nx = np.array([float(v) for v in input().split()])\n\nprint(\"running mean\", \" \".join(f\"{v:.3f}\" for v in run_mean))\nprint(\"running var\", \" \".join(f\"{v:.3f}\" for v in run_var))\nout = (x - run_mean) / np.sqrt(run_var + 1e-5)\nprint(\"eval\", \" \".join(f\"{v:.3f}\" for v in out))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk, b, d = map(int, input().split())\nrun_mean, run_var = np.zeros(d), np.ones(d)\nfor _ in range(k):\n    B = np.array([[float(v) for v in input().split()] for _ in range(b)])\n    # update the running mean and variance with momentum 0.1 (variance with ddof=1)\nx = np.array([float(v) for v in input().split()])\n\nprint(\"running mean\", \" \".join(f\"{v:.3f}\" for v in run_mean))\nprint(\"running var\", \" \".join(f\"{v:.3f}\" for v in run_var))\nout = x\nprint(\"eval\", \" \".join(f\"{v:.3f}\" for v in out))\n"
+   },
+   "mistake": {
+    "text": "Using np.var without ddof=1 for the running variance.",
+    "why": "PyTorch keeps the unbiased (n - 1) variance in its running value, as 7.5 showed."
+   }
+  },
+  {
+   "id": "dl-16-1-q8",
+   "display": "16.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Pick a batch size for a time budget",
+   "prompt": "The first line is the time budget in ms. Each later line is a batch size and the timings of several runs of that batch in ms.\nFor each line print size <s> median <m> rows per second <r>: the median with 2 decimals, and s / (median / 1000) as a whole number with round. Last print choose <s>: the size with the most rows per second whose median fits the budget (median <= budget), or choose none if no size fits.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "20\n1 0.9 0.8 0.8 0.9\n8 2.1 2.0 2.2 2.0\n32 6.2 5.9 6.0 6.4\n128 22.5 21.8 23.0 22.1\n",
+     "out": "size 1 median 0.85 rows per second 1176\nsize 8 median 2.05 rows per second 3902\nsize 32 median 6.10 rows per second 5246\nsize 128 median 22.30 rows per second 5740\nchoose 32"
+    },
+    {
+     "in": "15\n1 0.7 0.7 0.8\n8 2.1 2 1.8 1.8 2\n32 6.1 5.9 6.2 6 6.1 6.2\n64 10.8 12.3 12.2 11.9\n",
+     "out": "size 1 median 0.70 rows per second 1429\nsize 8 median 2.00 rows per second 4000\nsize 32 median 6.10 rows per second 5246\nsize 64 median 12.05 rows per second 5311\nchoose 64"
+    },
+    {
+     "in": "15\n1 0.8 0.9 0.9 0.7\n4 1.5 1.5 1.4\n8 2.4 2.2 2.4 2.4 2.5 2.5\n64 15.3 14.8 14.8 14.6 14.7 16.4\n256 66.5 63.9 63.6 60.5 59.6\n",
+     "out": "size 1 median 0.85 rows per second 1176\nsize 4 median 1.50 rows per second 2667\nsize 8 median 2.40 rows per second 3333\nsize 64 median 14.80 rows per second 4324\nsize 256 median 63.60 rows per second 4025\nchoose 64"
+    },
+    {
+     "in": "40\n4 1.9 2 1.8 1.9\n16 5.3 5.8 5.6 5.8 5.1\n32 10 8.8 8.6\n128 34.6 35.1 37.5 37.8 37.8 35.3\n",
+     "out": "size 4 median 1.90 rows per second 2105\nsize 16 median 5.60 rows per second 2857\nsize 32 median 8.80 rows per second 3636\nsize 128 median 36.40 rows per second 3516\nchoose 32"
+    },
+    {
+     "in": "0.3\n4 1.6 1.8 1.8 1.6 1.8\n8 2.6 2.5 2.6 2.6 2.6 2.7\n32 10.1 10.7 10.8 10.1 11\n64 18.2 18.7 19.6 20.1 18.2 18.2\n",
+     "out": "size 4 median 1.80 rows per second 2222\nsize 8 median 2.60 rows per second 3077\nsize 32 median 10.70 rows per second 2991\nsize 64 median 18.45 rows per second 3469\nchoose none"
+    },
+    {
+     "in": "10\n1 0.9 0.8 0.8 0.8 0.8\n4 1.7 1.5 1.6\n16 4.3 4.1 4.2\n",
+     "out": "size 1 median 0.80 rows per second 1250\nsize 4 median 1.60 rows per second 2500\nsize 16 median 4.20 rows per second 3810\nchoose 16"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "size 1 median 0.85 rows per second 1176; ... budget 20 ms: choose 32."
+    },
+    {
+     "test": 1,
+     "why": "size 1 median 0.70 rows per second 1429; ... budget 15 ms: choose 64."
+    },
+    {
+     "test": 2,
+     "why": "size 1 median 0.85 rows per second 1176; ... budget 15 ms: choose 64."
+    }
+   ],
+   "hints": {
+    "idea": "Bigger batches answer more rows per second, but one batch takes longer; the budget limits how long a request may wait.",
+    "approach": "Keep the best size and its rows per second while you read the lines.",
+    "outline": "Read the budget; loop over lines: median, rate, print; if median <= budget and rate is the best so far, keep it; print choose."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the budget as a float.",
+     "Read lines until the input ends; the first number is the size, the rest are timings.",
+     "median = np.median(times); rate = size / (median / 1000).",
+     "Print the line; keep the size if it fits the budget and its rate is the best.",
+     "Print choose <size> or choose none."
+    ],
+    "why": "This is a real serving decision: a power company's demand model may batch many meters at once, but a farmer waiting for a leaf photo answer needs a small batch. Measure, then choose under the time limit. Time O(total timings)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nbudget = float(input())\nbest, best_rate = None, 0\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if not parts:\n        continue\n    size = int(parts[0])\n    med = float(np.median([float(v) for v in parts[1:]]))\n    rate = size / (med / 1000)\n    print(f\"size {size} median {med:.2f} rows per second {round(rate)}\")\n    if med <= budget and rate > best_rate:\n        best, best_rate = size, rate\nprint(\"choose\", best if best is not None else \"none\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nbudget = float(input())\nbest = None\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if not parts:\n        continue\n    size = int(parts[0])\n    times = [float(v) for v in parts[1:]]\n    # the median time, rows per second, and keep the fastest size whose median fits the budget\n    print(f\"size {size} median {0:.2f} rows per second {0}\")\nprint(\"choose\", best if best is not None else \"none\")\n"
+   },
+   "mistake": {
+    "text": "Choosing the size with the most rows per second without checking the budget.",
+    "why": "The biggest batch is fastest per row but may keep each request waiting longer than allowed."
+   }
+  },
+  {
+   "id": "dl-16-1-q9",
+   "display": "16.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Digits: predicting with dropout left on",
+   "prompt": "digits.csv has p0 to p63 and digit. The input line is n_train hidden epochs lr keep.\nPixels / 16; the first n_train rows train, the rest test. Train the 2-layer network of 8.2 with dropout (init from rng0 = np.random.default_rng(0): W1 then W2, He scale; masks from rng = np.random.default_rng(1); full-batch gradient descent). Then on the test rows: print eval <a>, the accuracy in eval mode (no dropout). Then with rng2 = np.random.default_rng(2), three runs with dropout left on (mask on the hidden layer, divided by keep): print dropout on run <r> <a> for r = 1, 2, 3. Last print rows with a different answer <k> of <n>: test rows whose answer in any of the three runs differs from eval mode. Accuracies in percent with 1 decimal.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.1,
+   "files": {
+    "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n3,15,12,15,5,11,16,0,0,0,3,0,0,8,16,5,0,0,0,0,6,16,0,0,0,0,0,0,9,11,0,0,0,0,0,14,6,0,0,0,0,0,0,5,16,0,3,0,0,0,16,8,0,0,0,8,0,0,12,15,0,0,4,0,7\n0,0,11,16,16,15,3,0,0,12,16,0,0,16,10,0,0,0,0,0,0,6,12,0,0,0,0,0,8,10,0,0,0,0,0,12,16,0,0,7,3,0,15,4,0,0,0,0,6,16,16,0,0,0,0,0,0,11,16,12,16,16,10,0,2\n0,0,0,12,16,0,0,0,0,2,7,16,13,0,0,0,0,16,0,16,16,0,0,0,0,0,0,10,16,0,0,0,0,0,0,16,13,0,0,0,0,0,0,9,13,0,0,0,0,0,4,15,16,5,1,6,0,16,15,4,13,16,14,0,1\n0,0,0,0,9,16,3,0,0,0,8,6,16,16,0,0,0,0,12,0,10,16,0,0,0,0,0,0,16,16,0,0,0,0,0,2,7,8,0,0,3,0,0,0,16,16,0,0,0,0,0,0,14,10,0,0,0,0,11,8,16,15,10,12,1\n0,0,12,16,13,16,0,0,0,12,16,0,1,13,11,0,0,13,0,0,0,0,10,0,0,13,0,0,0,0,14,10,0,9,0,0,0,0,16,0,0,12,0,3,0,0,14,0,0,15,9,0,0,9,14,0,0,0,16,9,8,10,0,0,0\n0,0,16,6,10,16,0,0,0,16,16,0,0,3,0,0,0,12,16,0,0,0,3,0,0,15,14,14,13,16,0,0,2,13,13,0,0,11,8,0,0,16,6,0,0,10,13,1,0,16,9,0,0,7,12,2,0,0,10,14,16,16,0,0,6\n0,0,16,16,0,0,16,16,0,0,0,0,0,0,13,13,0,0,0,0,0,9,16,0,0,0,0,0,8,16,0,0,2,0,0,16,5,0,0,0,0,0,16,12,0,0,0,0,0,0,4,16,7,10,9,16,0,0,0,0,0,0,2,0,2\n0,0,0,0,0,5,16,0,0,0,0,0,8,7,11,3,0,0,0,13,0,15,10,0,0,0,15,4,0,9,6,0,0,0,16,16,16,16,16,15,0,0,0,0,0,9,16,0,0,0,0,0,0,11,10,0,0,0,0,0,0,7,9,9,4\n0,0,13,16,10,9,0,0,0,12,16,0,0,16,11,0,0,14,16,0,0,11,16,0,0,3,13,15,14,13,11,0,0,0,0,0,0,5,15,0,0,0,0,5,0,9,16,0,4,0,0,0,10,8,0,0,0,0,16,10,10,0,0,0,9\n0,0,16,14,9,12,0,0,3,14,5,0,0,0,2,0,0,14,16,9,0,0,0,0,0,16,6,13,16,8,0,0,0,16,10,0,0,13,16,0,0,14,16,4,0,15,10,1,0,11,10,0,2,16,13,0,0,0,12,12,12,10,0,0,6\n0,0,4,9,10,15,0,0,0,16,8,0,0,13,10,0,0,10,8,0,0,15,13,0,9,0,16,13,8,16,16,0,0,0,0,0,0,14,16,3,0,0,0,4,0,14,7,0,6,0,0,4,9,10,0,0,0,0,16,16,10,0,0,0,9\n0,1,14,16,12,12,0,0,0,11,16,0,0,7,16,1,0,16,16,0,0,14,16,0,0,0,14,12,16,13,0,0,0,16,13,0,0,13,16,0,0,13,16,0,0,10,8,0,0,16,6,0,0,7,16,0,0,0,8,14,16,9,0,0,8\n0,0,10,16,8,15,0,0,0,4,16,0,0,12,16,0,0,16,0,0,0,0,15,0,0,8,0,6,0,0,16,0,4,7,0,0,0,0,12,0,0,16,0,3,0,0,10,0,0,16,15,0,0,15,16,0,0,0,16,5,15,16,3,0,0\n0,4,16,10,16,16,0,4,0,16,13,0,0,11,16,0,0,16,15,0,0,13,14,0,0,0,14,16,15,15,0,0,0,12,8,0,0,9,16,3,0,10,16,0,0,7,15,0,0,14,14,0,0,9,15,0,0,0,9,12,16,16,0,2,8\n0,0,0,0,12,12,0,0,0,0,0,16,15,13,0,3,0,0,16,0,16,16,0,0,0,16,0,0,16,7,0,0,0,15,16,16,16,12,16,0,0,0,0,0,11,15,0,0,0,0,0,0,6,6,0,0,0,0,1,5,10,16,6,0,4\n0,0,8,16,5,14,0,0,0,15,16,0,0,14,11,0,0,15,0,0,0,0,16,0,0,12,0,0,0,0,16,0,0,5,0,0,0,0,14,0,0,9,0,0,2,4,10,0,0,9,16,0,0,4,10,0,0,0,8,15,14,16,0,0,0\n0,0,0,0,7,5,0,0,0,0,0,7,13,16,0,0,0,0,7,0,16,10,0,0,0,13,1,0,9,12,0,0,0,9,15,16,16,11,9,0,0,0,0,0,16,16,0,0,0,0,0,0,15,10,0,0,0,0,0,1,14,9,0,0,4\n0,0,9,15,16,16,0,0,0,13,13,0,0,8,8,0,0,11,9,0,0,12,12,0,0,0,16,16,12,16,16,0,0,3,0,0,0,15,15,3,1,0,5,0,0,12,8,0,0,0,0,4,11,9,0,0,0,0,16,12,13,4,0,0,9\n0,0,0,10,13,0,0,0,0,0,8,16,7,0,2,0,8,9,0,7,16,0,0,0,0,0,4,15,10,0,0,0,4,0,0,16,16,0,0,0,0,0,0,12,16,0,0,0,0,0,3,15,11,3,0,6,0,10,11,11,16,15,16,0,1\n0,0,0,12,16,4,0,0,0,3,8,14,16,0,1,0,0,10,0,11,16,0,0,0,0,0,0,9,16,0,0,0,0,0,0,6,11,5,4,0,0,0,0,13,16,0,0,0,0,3,2,15,12,0,0,0,1,16,10,9,16,9,11,0,1\n0,0,4,7,14,0,0,0,0,1,7,14,9,0,0,0,0,16,0,7,15,0,0,0,2,0,0,8,12,1,0,0,0,0,0,12,9,0,0,0,0,0,0,13,11,0,0,0,0,0,0,16,16,0,0,1,0,14,10,13,16,14,11,0,1\n0,0,0,0,0,3,15,8,0,0,2,0,5,13,9,0,0,0,0,0,0,12,16,0,0,0,0,0,7,16,0,0,0,0,0,0,10,9,0,2,0,0,0,13,14,0,0,0,3,0,0,15,7,0,0,0,0,0,0,0,0,0,0,0,7\n0,0,16,12,6,16,0,0,9,16,9,0,7,14,16,0,0,12,14,0,0,6,7,0,0,0,15,16,11,16,0,0,0,10,16,0,0,13,16,0,0,5,15,0,0,15,16,0,0,10,16,1,0,11,14,0,0,0,10,15,12,16,0,0,8\n0,0,8,11,16,14,0,3,0,8,14,0,0,11,15,0,0,8,0,0,0,0,16,6,0,6,0,0,0,0,10,0,0,16,0,0,0,0,16,0,0,16,0,0,0,0,10,0,0,7,15,0,0,5,16,1,0,0,8,11,6,16,0,0,0\n0,16,16,10,14,7,13,0,0,0,5,0,0,16,8,4,0,0,0,0,12,16,0,0,0,0,0,0,12,16,0,0,0,0,1,13,8,0,0,0,0,0,0,14,14,0,6,0,0,0,16,9,4,0,0,5,0,0,16,16,0,0,1,0,7\n0,0,12,16,16,14,0,0,6,10,12,0,0,8,15,0,0,0,1,0,0,13,9,0,0,0,0,0,9,14,0,0,0,0,0,14,15,0,2,0,0,0,16,14,0,0,2,0,0,16,6,0,0,0,0,0,0,9,8,14,11,10,16,0,2\n0,0,11,7,12,16,0,0,1,16,12,0,0,4,8,7,0,5,16,0,0,9,16,0,0,0,15,13,10,14,0,0,4,16,16,0,0,12,15,0,0,16,16,0,0,11,10,3,0,13,12,0,0,13,9,0,0,6,11,16,16,16,0,0,8\n0,1,7,12,11,14,3,0,0,15,7,0,0,15,13,0,0,8,0,0,0,4,5,8,0,6,0,0,0,0,16,1,0,16,0,0,0,0,15,0,0,7,0,0,0,0,11,0,0,12,16,0,0,5,16,0,0,0,11,8,4,12,0,0,0\n0,9,15,11,16,0,0,0,16,9,0,0,16,13,0,0,0,0,0,0,10,16,0,0,0,4,10,10,14,0,0,0,0,2,0,0,16,14,0,2,0,0,0,0,11,12,0,0,16,15,0,0,16,16,0,0,7,11,5,16,13,0,3,0,3\n0,0,0,0,16,15,0,0,0,4,0,6,14,4,0,0,0,0,9,0,13,9,0,4,0,9,0,0,16,11,0,0,0,13,11,15,10,8,10,0,0,0,0,0,16,7,0,0,0,0,0,0,14,13,0,0,0,0,0,0,10,4,0,0,4\n0,7,14,15,16,14,12,0,0,13,13,10,0,0,0,0,0,8,15,0,0,0,0,0,0,16,7,16,8,12,0,0,0,0,0,0,0,8,16,0,0,2,0,0,0,8,11,0,0,6,12,0,8,14,15,1,0,0,14,8,16,5,0,2,5\n0,0,13,12,8,16,0,0,0,11,10,0,0,15,16,0,0,0,0,0,0,16,14,0,0,2,0,16,10,13,0,0,0,0,0,0,0,10,16,0,0,0,0,0,0,13,11,0,0,5,11,0,3,12,8,7,0,1,16,13,15,16,0,5,3\n0,11,13,5,8,16,16,1,0,9,10,2,0,0,0,0,0,7,9,0,0,0,0,0,0,12,16,12,8,9,2,0,0,0,0,0,0,12,16,0,0,0,0,0,0,16,16,0,0,8,16,0,0,16,13,0,0,0,16,13,16,16,0,9,5\n0,0,0,0,0,0,0,0,0,4,0,4,15,14,16,0,0,0,10,9,0,0,11,16,0,0,0,0,0,0,12,14,0,0,0,0,0,10,16,0,0,0,3,0,9,9,0,0,0,0,0,12,13,0,0,7,0,0,16,7,0,0,0,0,2\n0,16,7,16,16,15,8,0,3,0,0,4,0,11,16,0,0,5,0,2,12,16,0,0,0,0,0,0,9,10,0,0,0,0,0,16,7,0,0,0,0,2,0,16,13,0,0,0,0,0,12,16,0,0,0,0,0,4,11,14,0,0,0,0,7\n0,0,16,7,15,16,0,0,0,11,10,0,0,6,8,0,2,0,0,0,0,11,15,0,0,1,0,6,14,16,0,0,0,1,0,0,0,9,12,0,0,0,0,0,0,15,16,0,4,16,16,0,5,16,14,0,0,4,14,16,16,16,0,0,3\n0,1,16,16,16,11,0,0,0,11,14,0,0,6,16,0,0,16,15,0,0,13,16,0,0,0,8,16,16,12,0,0,0,15,16,0,1,9,10,0,0,13,16,0,0,13,7,0,0,8,11,0,0,14,16,0,4,0,16,11,12,16,0,0,8\n0,0,12,16,11,12,0,2,1,9,11,0,0,12,16,0,0,0,2,0,0,10,15,0,0,2,0,14,16,14,0,0,0,0,0,0,0,6,13,0,0,0,0,0,0,16,16,0,0,6,16,0,0,10,7,2,0,0,16,16,16,16,0,0,3\n0,0,12,9,16,7,0,0,0,12,13,1,7,15,16,0,0,16,15,0,0,15,14,0,0,0,13,15,9,6,7,0,4,0,0,0,0,13,12,2,9,0,7,0,0,8,8,0,0,0,0,1,13,13,0,10,0,3,11,13,7,0,0,0,9\n0,0,14,16,8,7,1,0,0,13,16,0,0,7,10,0,0,0,0,0,0,14,16,0,0,0,0,16,16,11,0,0,0,0,0,0,0,10,11,0,0,0,0,0,0,16,12,0,0,15,5,0,4,14,16,1,0,2,7,16,11,10,0,0,3\n0,13,5,16,16,15,7,0,5,0,0,0,0,14,14,0,0,7,0,0,11,14,0,0,0,0,0,0,16,15,0,0,0,0,0,15,9,2,0,0,0,0,0,12,6,0,0,0,0,0,16,15,4,0,0,0,0,0,10,15,0,0,0,0,7\n0,0,4,14,7,12,0,0,0,15,10,0,0,12,6,0,0,5,11,0,0,16,16,0,6,2,10,12,15,13,11,0,0,0,0,0,0,5,16,0,0,0,0,0,0,13,11,0,0,0,0,0,16,14,0,1,0,0,12,11,13,0,0,0,9\n6,16,13,11,5,11,0,0,12,9,0,0,0,0,0,0,13,13,2,0,0,3,0,1,14,13,12,9,12,0,0,0,0,0,0,0,13,12,0,0,0,4,0,0,10,15,0,0,9,10,0,0,9,14,0,0,0,15,11,16,16,0,0,0,5\n0,0,13,16,9,8,4,0,0,12,12,0,4,16,5,0,0,0,0,0,0,11,16,0,0,0,0,16,16,16,0,0,0,0,0,0,0,16,6,0,0,0,0,0,0,16,12,0,0,15,11,0,0,16,16,0,0,3,15,7,15,14,0,0,3\n0,0,13,5,7,12,0,0,0,16,14,0,0,0,0,0,0,16,16,0,0,0,0,0,0,15,13,16,9,14,0,0,0,11,11,0,0,10,16,0,0,16,5,0,0,9,13,3,0,16,16,0,0,16,16,0,0,0,11,12,7,16,0,0,6\n0,0,16,16,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,9,6,0,0,0,0,0,12,16,0,0,0,0,0,12,12,0,0,0,0,8,16,7,0,0,0,0,0,0,4,10,14,11,16,16,0,0,0,0,0,0,0,0,2\n0,0,8,16,8,10,0,0,10,16,14,0,0,0,0,0,0,7,16,3,0,0,0,0,0,14,16,11,16,16,0,0,0,11,13,0,0,13,9,0,0,14,8,0,0,15,13,3,0,15,13,0,4,16,14,0,0,0,16,16,12,16,0,0,6\n0,0,16,16,15,9,0,0,0,16,8,0,0,15,14,0,2,13,15,0,0,14,16,0,0,0,14,16,16,9,9,0,0,0,0,0,0,11,16,3,9,0,5,0,0,14,13,0,1,0,0,0,16,16,0,10,0,0,14,12,14,0,0,2,9\n0,0,11,16,15,16,2,0,0,14,16,0,0,10,16,0,0,12,2,0,0,0,12,1,0,13,0,1,0,0,9,1,0,16,0,0,4,0,7,0,0,11,0,1,0,0,7,4,0,15,15,0,0,9,14,0,0,0,8,10,14,7,0,0,0\n0,14,16,7,16,0,0,0,16,6,0,0,0,0,0,0,10,8,2,0,0,0,0,0,16,11,16,16,15,0,0,0,6,16,0,0,7,16,0,0,16,13,0,0,12,16,10,0,15,16,0,4,14,5,0,0,0,13,16,11,14,0,0,0,6\n0,9,16,16,9,8,16,0,0,13,9,7,4,0,0,0,0,16,13,0,0,0,0,3,0,9,16,10,10,4,0,3,10,0,0,0,3,14,14,0,0,0,0,0,3,16,9,0,0,15,8,4,0,10,8,0,0,0,14,12,16,16,0,0,5\n0,0,0,0,0,0,0,0,11,10,13,10,8,13,0,0,15,10,2,0,0,0,0,0,9,15,0,0,0,0,0,0,7,16,16,16,9,0,0,0,0,0,0,0,9,16,0,0,4,0,0,0,10,16,0,0,9,13,0,0,16,7,0,0,5\n0,16,15,16,16,5,10,0,0,16,9,6,0,0,0,0,0,15,12,0,3,0,0,0,0,15,16,9,16,10,0,0,5,0,0,0,0,16,16,0,0,0,0,0,0,16,11,0,0,10,16,0,0,7,7,0,0,0,10,10,16,16,1,0,5\n0,0,6,8,16,16,0,0,4,16,11,0,0,7,12,0,0,0,0,0,0,16,9,0,0,0,0,0,16,11,0,0,0,0,0,13,16,0,0,0,0,0,16,7,0,0,7,0,0,10,10,0,0,0,0,0,0,15,16,12,12,9,15,0,2\n0,0,16,8,8,11,0,0,0,16,10,0,0,0,0,0,0,16,16,0,0,0,0,0,0,14,12,8,16,16,0,0,0,15,15,0,0,5,12,0,0,16,16,0,0,12,14,9,0,11,9,0,0,11,16,0,0,0,11,11,13,12,0,3,6\n0,0,0,13,11,4,0,0,0,2,8,16,9,0,0,0,0,12,4,16,12,0,0,0,0,0,0,16,15,0,0,0,0,0,4,16,5,4,0,0,0,0,0,16,16,1,0,0,0,0,3,9,7,0,2,0,0,15,11,9,12,16,16,0,1\n0,0,9,6,11,16,0,0,5,16,16,0,1,15,11,3,0,6,13,0,0,7,6,0,0,0,16,10,16,16,0,0,0,11,16,0,0,16,16,0,0,9,16,0,0,15,13,2,0,11,10,0,0,15,12,0,0,2,6,14,16,12,0,0,8\n0,0,0,0,16,12,0,0,0,3,0,16,16,14,0,0,0,0,15,0,16,10,0,0,0,6,0,2,16,13,0,0,0,6,13,4,7,5,9,0,0,7,0,3,10,8,0,0,0,0,0,0,11,10,0,0,0,0,0,0,10,12,0,0,4\n11,13,5,12,9,12,0,0,0,5,0,0,9,8,7,0,4,0,0,16,16,0,0,0,4,0,0,11,8,0,0,0,0,0,16,9,3,0,0,0,0,0,11,16,0,9,0,0,0,8,14,0,0,0,3,0,0,16,15,0,0,0,0,0,7\n0,0,8,12,5,0,0,0,0,14,0,10,16,0,0,0,12,0,0,16,16,0,2,2,8,16,14,15,9,16,0,0,6,0,0,8,10,0,0,0,3,0,0,10,9,0,0,0,0,0,1,13,14,0,0,0,0,0,0,0,0,0,0,0,4\n"
+   },
+   "tests": [
+    {
+     "in": "40 24 150 0.5 0.5\n",
+     "out": "eval 85.0\ndropout on run 1 65.0\ndropout on run 2 65.0\ndropout on run 3 50.0\nrows with a different answer 15 of 20",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n3,15,12,15,5,11,16,0,0,0,3,0,0,8,16,5,0,0,0,0,6,16,0,0,0,0,0,0,9,11,0,0,0,0,0,14,6,0,0,0,0,0,0,5,16,0,3,0,0,0,16,8,0,0,0,8,0,0,12,15,0,0,4,0,7\n0,0,11,16,16,15,3,0,0,12,16,0,0,16,10,0,0,0,0,0,0,6,12,0,0,0,0,0,8,10,0,0,0,0,0,12,16,0,0,7,3,0,15,4,0,0,0,0,6,16,16,0,0,0,0,0,0,11,16,12,16,16,10,0,2\n0,0,0,12,16,0,0,0,0,2,7,16,13,0,0,0,0,16,0,16,16,0,0,0,0,0,0,10,16,0,0,0,0,0,0,16,13,0,0,0,0,0,0,9,13,0,0,0,0,0,4,15,16,5,1,6,0,16,15,4,13,16,14,0,1\n0,0,0,0,9,16,3,0,0,0,8,6,16,16,0,0,0,0,12,0,10,16,0,0,0,0,0,0,16,16,0,0,0,0,0,2,7,8,0,0,3,0,0,0,16,16,0,0,0,0,0,0,14,10,0,0,0,0,11,8,16,15,10,12,1\n0,0,12,16,13,16,0,0,0,12,16,0,1,13,11,0,0,13,0,0,0,0,10,0,0,13,0,0,0,0,14,10,0,9,0,0,0,0,16,0,0,12,0,3,0,0,14,0,0,15,9,0,0,9,14,0,0,0,16,9,8,10,0,0,0\n0,0,16,6,10,16,0,0,0,16,16,0,0,3,0,0,0,12,16,0,0,0,3,0,0,15,14,14,13,16,0,0,2,13,13,0,0,11,8,0,0,16,6,0,0,10,13,1,0,16,9,0,0,7,12,2,0,0,10,14,16,16,0,0,6\n0,0,16,16,0,0,16,16,0,0,0,0,0,0,13,13,0,0,0,0,0,9,16,0,0,0,0,0,8,16,0,0,2,0,0,16,5,0,0,0,0,0,16,12,0,0,0,0,0,0,4,16,7,10,9,16,0,0,0,0,0,0,2,0,2\n0,0,0,0,0,5,16,0,0,0,0,0,8,7,11,3,0,0,0,13,0,15,10,0,0,0,15,4,0,9,6,0,0,0,16,16,16,16,16,15,0,0,0,0,0,9,16,0,0,0,0,0,0,11,10,0,0,0,0,0,0,7,9,9,4\n0,0,13,16,10,9,0,0,0,12,16,0,0,16,11,0,0,14,16,0,0,11,16,0,0,3,13,15,14,13,11,0,0,0,0,0,0,5,15,0,0,0,0,5,0,9,16,0,4,0,0,0,10,8,0,0,0,0,16,10,10,0,0,0,9\n0,0,16,14,9,12,0,0,3,14,5,0,0,0,2,0,0,14,16,9,0,0,0,0,0,16,6,13,16,8,0,0,0,16,10,0,0,13,16,0,0,14,16,4,0,15,10,1,0,11,10,0,2,16,13,0,0,0,12,12,12,10,0,0,6\n0,0,4,9,10,15,0,0,0,16,8,0,0,13,10,0,0,10,8,0,0,15,13,0,9,0,16,13,8,16,16,0,0,0,0,0,0,14,16,3,0,0,0,4,0,14,7,0,6,0,0,4,9,10,0,0,0,0,16,16,10,0,0,0,9\n0,1,14,16,12,12,0,0,0,11,16,0,0,7,16,1,0,16,16,0,0,14,16,0,0,0,14,12,16,13,0,0,0,16,13,0,0,13,16,0,0,13,16,0,0,10,8,0,0,16,6,0,0,7,16,0,0,0,8,14,16,9,0,0,8\n0,0,10,16,8,15,0,0,0,4,16,0,0,12,16,0,0,16,0,0,0,0,15,0,0,8,0,6,0,0,16,0,4,7,0,0,0,0,12,0,0,16,0,3,0,0,10,0,0,16,15,0,0,15,16,0,0,0,16,5,15,16,3,0,0\n0,4,16,10,16,16,0,4,0,16,13,0,0,11,16,0,0,16,15,0,0,13,14,0,0,0,14,16,15,15,0,0,0,12,8,0,0,9,16,3,0,10,16,0,0,7,15,0,0,14,14,0,0,9,15,0,0,0,9,12,16,16,0,2,8\n0,0,0,0,12,12,0,0,0,0,0,16,15,13,0,3,0,0,16,0,16,16,0,0,0,16,0,0,16,7,0,0,0,15,16,16,16,12,16,0,0,0,0,0,11,15,0,0,0,0,0,0,6,6,0,0,0,0,1,5,10,16,6,0,4\n0,0,8,16,5,14,0,0,0,15,16,0,0,14,11,0,0,15,0,0,0,0,16,0,0,12,0,0,0,0,16,0,0,5,0,0,0,0,14,0,0,9,0,0,2,4,10,0,0,9,16,0,0,4,10,0,0,0,8,15,14,16,0,0,0\n0,0,0,0,7,5,0,0,0,0,0,7,13,16,0,0,0,0,7,0,16,10,0,0,0,13,1,0,9,12,0,0,0,9,15,16,16,11,9,0,0,0,0,0,16,16,0,0,0,0,0,0,15,10,0,0,0,0,0,1,14,9,0,0,4\n0,0,9,15,16,16,0,0,0,13,13,0,0,8,8,0,0,11,9,0,0,12,12,0,0,0,16,16,12,16,16,0,0,3,0,0,0,15,15,3,1,0,5,0,0,12,8,0,0,0,0,4,11,9,0,0,0,0,16,12,13,4,0,0,9\n0,0,0,10,13,0,0,0,0,0,8,16,7,0,2,0,8,9,0,7,16,0,0,0,0,0,4,15,10,0,0,0,4,0,0,16,16,0,0,0,0,0,0,12,16,0,0,0,0,0,3,15,11,3,0,6,0,10,11,11,16,15,16,0,1\n0,0,0,12,16,4,0,0,0,3,8,14,16,0,1,0,0,10,0,11,16,0,0,0,0,0,0,9,16,0,0,0,0,0,0,6,11,5,4,0,0,0,0,13,16,0,0,0,0,3,2,15,12,0,0,0,1,16,10,9,16,9,11,0,1\n0,0,4,7,14,0,0,0,0,1,7,14,9,0,0,0,0,16,0,7,15,0,0,0,2,0,0,8,12,1,0,0,0,0,0,12,9,0,0,0,0,0,0,13,11,0,0,0,0,0,0,16,16,0,0,1,0,14,10,13,16,14,11,0,1\n0,0,0,0,0,3,15,8,0,0,2,0,5,13,9,0,0,0,0,0,0,12,16,0,0,0,0,0,7,16,0,0,0,0,0,0,10,9,0,2,0,0,0,13,14,0,0,0,3,0,0,15,7,0,0,0,0,0,0,0,0,0,0,0,7\n0,0,16,12,6,16,0,0,9,16,9,0,7,14,16,0,0,12,14,0,0,6,7,0,0,0,15,16,11,16,0,0,0,10,16,0,0,13,16,0,0,5,15,0,0,15,16,0,0,10,16,1,0,11,14,0,0,0,10,15,12,16,0,0,8\n0,0,8,11,16,14,0,3,0,8,14,0,0,11,15,0,0,8,0,0,0,0,16,6,0,6,0,0,0,0,10,0,0,16,0,0,0,0,16,0,0,16,0,0,0,0,10,0,0,7,15,0,0,5,16,1,0,0,8,11,6,16,0,0,0\n0,16,16,10,14,7,13,0,0,0,5,0,0,16,8,4,0,0,0,0,12,16,0,0,0,0,0,0,12,16,0,0,0,0,1,13,8,0,0,0,0,0,0,14,14,0,6,0,0,0,16,9,4,0,0,5,0,0,16,16,0,0,1,0,7\n0,0,12,16,16,14,0,0,6,10,12,0,0,8,15,0,0,0,1,0,0,13,9,0,0,0,0,0,9,14,0,0,0,0,0,14,15,0,2,0,0,0,16,14,0,0,2,0,0,16,6,0,0,0,0,0,0,9,8,14,11,10,16,0,2\n0,0,11,7,12,16,0,0,1,16,12,0,0,4,8,7,0,5,16,0,0,9,16,0,0,0,15,13,10,14,0,0,4,16,16,0,0,12,15,0,0,16,16,0,0,11,10,3,0,13,12,0,0,13,9,0,0,6,11,16,16,16,0,0,8\n0,1,7,12,11,14,3,0,0,15,7,0,0,15,13,0,0,8,0,0,0,4,5,8,0,6,0,0,0,0,16,1,0,16,0,0,0,0,15,0,0,7,0,0,0,0,11,0,0,12,16,0,0,5,16,0,0,0,11,8,4,12,0,0,0\n0,9,15,11,16,0,0,0,16,9,0,0,16,13,0,0,0,0,0,0,10,16,0,0,0,4,10,10,14,0,0,0,0,2,0,0,16,14,0,2,0,0,0,0,11,12,0,0,16,15,0,0,16,16,0,0,7,11,5,16,13,0,3,0,3\n0,0,0,0,16,15,0,0,0,4,0,6,14,4,0,0,0,0,9,0,13,9,0,4,0,9,0,0,16,11,0,0,0,13,11,15,10,8,10,0,0,0,0,0,16,7,0,0,0,0,0,0,14,13,0,0,0,0,0,0,10,4,0,0,4\n0,7,14,15,16,14,12,0,0,13,13,10,0,0,0,0,0,8,15,0,0,0,0,0,0,16,7,16,8,12,0,0,0,0,0,0,0,8,16,0,0,2,0,0,0,8,11,0,0,6,12,0,8,14,15,1,0,0,14,8,16,5,0,2,5\n0,0,13,12,8,16,0,0,0,11,10,0,0,15,16,0,0,0,0,0,0,16,14,0,0,2,0,16,10,13,0,0,0,0,0,0,0,10,16,0,0,0,0,0,0,13,11,0,0,5,11,0,3,12,8,7,0,1,16,13,15,16,0,5,3\n0,11,13,5,8,16,16,1,0,9,10,2,0,0,0,0,0,7,9,0,0,0,0,0,0,12,16,12,8,9,2,0,0,0,0,0,0,12,16,0,0,0,0,0,0,16,16,0,0,8,16,0,0,16,13,0,0,0,16,13,16,16,0,9,5\n0,0,0,0,0,0,0,0,0,4,0,4,15,14,16,0,0,0,10,9,0,0,11,16,0,0,0,0,0,0,12,14,0,0,0,0,0,10,16,0,0,0,3,0,9,9,0,0,0,0,0,12,13,0,0,7,0,0,16,7,0,0,0,0,2\n0,16,7,16,16,15,8,0,3,0,0,4,0,11,16,0,0,5,0,2,12,16,0,0,0,0,0,0,9,10,0,0,0,0,0,16,7,0,0,0,0,2,0,16,13,0,0,0,0,0,12,16,0,0,0,0,0,4,11,14,0,0,0,0,7\n0,0,16,7,15,16,0,0,0,11,10,0,0,6,8,0,2,0,0,0,0,11,15,0,0,1,0,6,14,16,0,0,0,1,0,0,0,9,12,0,0,0,0,0,0,15,16,0,4,16,16,0,5,16,14,0,0,4,14,16,16,16,0,0,3\n0,1,16,16,16,11,0,0,0,11,14,0,0,6,16,0,0,16,15,0,0,13,16,0,0,0,8,16,16,12,0,0,0,15,16,0,1,9,10,0,0,13,16,0,0,13,7,0,0,8,11,0,0,14,16,0,4,0,16,11,12,16,0,0,8\n0,0,12,16,11,12,0,2,1,9,11,0,0,12,16,0,0,0,2,0,0,10,15,0,0,2,0,14,16,14,0,0,0,0,0,0,0,6,13,0,0,0,0,0,0,16,16,0,0,6,16,0,0,10,7,2,0,0,16,16,16,16,0,0,3\n0,0,12,9,16,7,0,0,0,12,13,1,7,15,16,0,0,16,15,0,0,15,14,0,0,0,13,15,9,6,7,0,4,0,0,0,0,13,12,2,9,0,7,0,0,8,8,0,0,0,0,1,13,13,0,10,0,3,11,13,7,0,0,0,9\n0,0,14,16,8,7,1,0,0,13,16,0,0,7,10,0,0,0,0,0,0,14,16,0,0,0,0,16,16,11,0,0,0,0,0,0,0,10,11,0,0,0,0,0,0,16,12,0,0,15,5,0,4,14,16,1,0,2,7,16,11,10,0,0,3\n0,13,5,16,16,15,7,0,5,0,0,0,0,14,14,0,0,7,0,0,11,14,0,0,0,0,0,0,16,15,0,0,0,0,0,15,9,2,0,0,0,0,0,12,6,0,0,0,0,0,16,15,4,0,0,0,0,0,10,15,0,0,0,0,7\n0,0,4,14,7,12,0,0,0,15,10,0,0,12,6,0,0,5,11,0,0,16,16,0,6,2,10,12,15,13,11,0,0,0,0,0,0,5,16,0,0,0,0,0,0,13,11,0,0,0,0,0,16,14,0,1,0,0,12,11,13,0,0,0,9\n6,16,13,11,5,11,0,0,12,9,0,0,0,0,0,0,13,13,2,0,0,3,0,1,14,13,12,9,12,0,0,0,0,0,0,0,13,12,0,0,0,4,0,0,10,15,0,0,9,10,0,0,9,14,0,0,0,15,11,16,16,0,0,0,5\n0,0,13,16,9,8,4,0,0,12,12,0,4,16,5,0,0,0,0,0,0,11,16,0,0,0,0,16,16,16,0,0,0,0,0,0,0,16,6,0,0,0,0,0,0,16,12,0,0,15,11,0,0,16,16,0,0,3,15,7,15,14,0,0,3\n0,0,13,5,7,12,0,0,0,16,14,0,0,0,0,0,0,16,16,0,0,0,0,0,0,15,13,16,9,14,0,0,0,11,11,0,0,10,16,0,0,16,5,0,0,9,13,3,0,16,16,0,0,16,16,0,0,0,11,12,7,16,0,0,6\n0,0,16,16,0,0,16,13,0,0,0,0,0,0,16,13,0,0,0,0,0,9,6,0,0,0,0,0,12,16,0,0,0,0,0,12,12,0,0,0,0,8,16,7,0,0,0,0,0,0,4,10,14,11,16,16,0,0,0,0,0,0,0,0,2\n0,0,8,16,8,10,0,0,10,16,14,0,0,0,0,0,0,7,16,3,0,0,0,0,0,14,16,11,16,16,0,0,0,11,13,0,0,13,9,0,0,14,8,0,0,15,13,3,0,15,13,0,4,16,14,0,0,0,16,16,12,16,0,0,6\n0,0,16,16,15,9,0,0,0,16,8,0,0,15,14,0,2,13,15,0,0,14,16,0,0,0,14,16,16,9,9,0,0,0,0,0,0,11,16,3,9,0,5,0,0,14,13,0,1,0,0,0,16,16,0,10,0,0,14,12,14,0,0,2,9\n0,0,11,16,15,16,2,0,0,14,16,0,0,10,16,0,0,12,2,0,0,0,12,1,0,13,0,1,0,0,9,1,0,16,0,0,4,0,7,0,0,11,0,1,0,0,7,4,0,15,15,0,0,9,14,0,0,0,8,10,14,7,0,0,0\n0,14,16,7,16,0,0,0,16,6,0,0,0,0,0,0,10,8,2,0,0,0,0,0,16,11,16,16,15,0,0,0,6,16,0,0,7,16,0,0,16,13,0,0,12,16,10,0,15,16,0,4,14,5,0,0,0,13,16,11,14,0,0,0,6\n0,9,16,16,9,8,16,0,0,13,9,7,4,0,0,0,0,16,13,0,0,0,0,3,0,9,16,10,10,4,0,3,10,0,0,0,3,14,14,0,0,0,0,0,3,16,9,0,0,15,8,4,0,10,8,0,0,0,14,12,16,16,0,0,5\n0,0,0,0,0,0,0,0,11,10,13,10,8,13,0,0,15,10,2,0,0,0,0,0,9,15,0,0,0,0,0,0,7,16,16,16,9,0,0,0,0,0,0,0,9,16,0,0,4,0,0,0,10,16,0,0,9,13,0,0,16,7,0,0,5\n0,16,15,16,16,5,10,0,0,16,9,6,0,0,0,0,0,15,12,0,3,0,0,0,0,15,16,9,16,10,0,0,5,0,0,0,0,16,16,0,0,0,0,0,0,16,11,0,0,10,16,0,0,7,7,0,0,0,10,10,16,16,1,0,5\n0,0,6,8,16,16,0,0,4,16,11,0,0,7,12,0,0,0,0,0,0,16,9,0,0,0,0,0,16,11,0,0,0,0,0,13,16,0,0,0,0,0,16,7,0,0,7,0,0,10,10,0,0,0,0,0,0,15,16,12,12,9,15,0,2\n0,0,16,8,8,11,0,0,0,16,10,0,0,0,0,0,0,16,16,0,0,0,0,0,0,14,12,8,16,16,0,0,0,15,15,0,0,5,12,0,0,16,16,0,0,12,14,9,0,11,9,0,0,11,16,0,0,0,11,11,13,12,0,3,6\n0,0,0,13,11,4,0,0,0,2,8,16,9,0,0,0,0,12,4,16,12,0,0,0,0,0,0,16,15,0,0,0,0,0,4,16,5,4,0,0,0,0,0,16,16,1,0,0,0,0,3,9,7,0,2,0,0,15,11,9,12,16,16,0,1\n0,0,9,6,11,16,0,0,5,16,16,0,1,15,11,3,0,6,13,0,0,7,6,0,0,0,16,10,16,16,0,0,0,11,16,0,0,16,16,0,0,9,16,0,0,15,13,2,0,11,10,0,0,15,12,0,0,2,6,14,16,12,0,0,8\n0,0,0,0,16,12,0,0,0,3,0,16,16,14,0,0,0,0,15,0,16,10,0,0,0,6,0,2,16,13,0,0,0,6,13,4,7,5,9,0,0,7,0,3,10,8,0,0,0,0,0,0,11,10,0,0,0,0,0,0,10,12,0,0,4\n11,13,5,12,9,12,0,0,0,5,0,0,9,8,7,0,4,0,0,16,16,0,0,0,4,0,0,11,8,0,0,0,0,0,16,9,3,0,0,0,0,0,11,16,0,9,0,0,0,8,14,0,0,0,3,0,0,16,15,0,0,0,0,0,7\n0,0,8,12,5,0,0,0,0,14,0,10,16,0,0,0,12,0,0,16,16,0,2,2,8,16,14,15,9,16,0,0,6,0,0,8,10,0,0,0,3,0,0,10,9,0,0,0,0,0,1,13,14,0,0,0,0,0,0,0,0,0,0,0,4\n"
+     }
+    },
+    {
+     "in": "35 32 120 0.5 0.6\n",
+     "out": "eval 88.0\ndropout on run 1 84.0\ndropout on run 2 72.0\ndropout on run 3 76.0\nrows with a different answer 8 of 25",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,9,16,15,11,0,2,0,16,6,0,0,12,9,0,0,0,0,0,0,15,16,0,0,0,0,15,13,16,0,0,0,0,0,0,0,10,10,0,0,1,1,0,0,9,16,0,3,6,8,0,0,16,11,0,0,7,7,7,13,14,2,0,3\n0,14,16,12,5,8,16,3,0,0,1,0,0,5,6,7,0,0,0,3,7,13,0,0,0,0,0,0,10,9,0,0,2,0,0,13,13,0,0,0,0,0,0,16,13,0,0,0,0,0,16,12,2,0,0,0,0,0,7,10,0,0,0,0,7\n0,13,13,16,7,7,11,0,3,0,4,0,0,16,16,0,0,0,0,0,14,11,0,0,0,0,0,0,12,16,0,0,0,0,0,15,14,0,1,4,0,1,0,14,13,0,0,0,0,0,10,11,0,0,0,0,0,0,16,13,0,0,0,0,7\n0,0,0,10,16,0,0,0,0,4,13,16,16,2,5,0,0,16,0,12,14,0,0,0,0,0,0,13,15,1,0,0,0,0,0,12,10,4,0,0,0,2,0,12,9,0,4,0,0,0,0,16,11,0,0,0,0,16,6,16,16,8,16,0,1\n0,10,16,10,6,16,16,0,0,0,0,0,0,16,5,0,0,0,0,0,11,16,0,0,0,0,0,0,11,9,0,0,0,0,0,16,8,0,0,0,0,1,0,10,16,0,1,0,0,0,13,15,0,4,0,0,0,0,10,16,0,0,0,0,7\n0,0,10,16,12,8,5,0,0,16,15,0,0,14,12,0,0,0,0,0,0,16,11,0,0,0,0,11,16,8,0,0,0,0,0,0,0,11,4,0,0,0,1,0,0,14,9,0,0,10,16,0,0,16,10,0,0,0,16,9,12,7,0,0,3\n6,0,0,0,10,15,0,0,0,2,0,13,16,7,0,0,0,0,16,0,16,16,0,0,0,10,0,0,16,13,0,0,0,12,16,8,12,6,16,0,0,7,4,0,7,6,0,0,0,0,0,0,16,14,0,0,0,0,2,0,16,9,0,0,4\n0,0,15,16,12,16,0,0,0,8,16,0,0,16,16,0,0,12,0,0,0,0,7,0,0,10,0,5,3,0,16,3,0,7,0,0,0,0,16,0,0,16,0,0,0,2,7,0,0,11,15,0,0,16,11,0,0,0,9,6,8,6,0,0,0\n0,0,7,16,13,15,4,0,0,10,16,0,0,16,9,0,4,16,12,0,0,9,16,0,2,0,13,16,5,16,16,0,0,4,0,0,0,13,13,0,0,0,0,9,3,9,7,2,7,0,1,0,6,12,0,0,1,0,10,14,14,0,0,1,9\n0,9,13,13,12,13,0,0,0,16,16,0,0,16,16,0,0,16,12,0,0,16,11,0,0,0,13,16,10,16,0,0,0,16,11,0,0,8,14,0,0,15,16,0,0,15,8,0,0,15,10,0,0,9,15,0,0,0,8,16,16,16,0,0,8\n0,0,11,8,14,12,0,0,10,13,6,0,7,5,6,3,0,10,16,0,1,9,10,0,0,0,16,11,11,15,0,0,0,10,16,0,0,16,16,0,0,13,14,0,0,12,11,0,0,10,13,0,0,9,8,0,0,1,12,10,16,16,0,2,8\n0,0,0,0,16,16,0,0,0,10,0,15,16,9,0,0,0,0,11,1,12,13,0,0,0,11,6,0,13,16,0,0,0,14,10,10,12,6,9,0,0,2,0,0,9,13,0,0,3,0,0,0,16,15,0,0,0,0,0,0,16,15,0,0,4\n7,6,12,15,14,0,0,2,12,7,0,0,6,7,0,0,15,0,0,0,0,13,2,0,13,0,0,0,0,13,0,0,12,4,0,0,4,16,0,0,16,0,0,0,0,11,0,0,15,16,0,0,7,12,0,3,0,10,13,12,16,0,0,0,0\n0,2,10,15,16,15,0,0,0,15,12,0,0,16,16,0,0,9,10,0,2,16,16,0,0,0,16,16,16,13,0,0,0,11,16,0,0,12,9,0,0,11,16,0,0,16,16,1,0,12,6,0,0,11,16,0,0,0,11,16,13,16,0,0,8\n0,3,14,12,0,0,0,0,0,0,9,14,0,0,0,0,0,0,16,12,14,16,9,0,0,0,12,11,0,0,5,12,0,0,16,11,0,0,9,16,4,0,9,15,0,8,11,12,0,1,0,13,16,12,11,0,0,0,0,0,0,0,0,0,6\n0,0,13,11,10,11,3,0,0,12,16,0,0,10,7,0,0,7,16,0,0,15,16,0,0,0,9,8,15,16,16,0,0,0,0,0,0,4,11,0,0,0,0,1,2,11,9,0,5,0,0,0,6,14,0,0,0,0,13,15,13,0,0,0,9\n0,0,8,9,16,10,0,0,5,16,9,0,0,10,15,0,0,16,8,0,0,16,11,0,0,0,11,15,16,12,0,0,0,11,16,0,0,16,16,0,0,13,16,0,0,8,14,0,0,15,16,0,0,15,15,0,2,0,4,9,16,16,0,0,8\n0,0,16,7,16,14,0,0,0,16,11,0,6,16,9,0,0,7,15,0,0,12,16,0,0,0,12,16,16,16,11,0,0,0,0,0,0,7,14,2,2,0,0,0,0,13,9,0,0,0,0,1,12,12,0,0,0,0,13,8,15,0,0,0,9\n0,0,8,15,8,16,0,0,0,8,16,4,0,15,12,3,0,0,0,0,0,16,10,0,0,7,0,13,12,12,0,0,0,0,0,0,0,16,10,0,0,3,0,0,2,11,14,0,0,8,16,0,0,14,16,0,0,0,15,14,10,16,0,0,3\n0,0,0,0,9,13,0,0,4,0,0,8,13,16,0,0,0,0,11,0,16,15,0,0,0,16,0,0,8,6,0,0,0,15,13,11,16,16,15,0,0,0,0,0,12,16,0,0,0,0,2,0,16,15,0,0,0,0,6,0,15,13,0,0,4\n0,9,13,16,16,16,0,0,0,16,11,0,0,16,16,0,1,0,0,0,0,10,11,0,0,0,0,0,8,4,0,0,0,0,0,15,11,0,0,1,0,0,14,13,0,0,0,0,1,16,8,0,0,0,0,0,0,14,16,16,16,16,12,0,2\n0,0,16,12,4,16,3,0,0,12,16,0,0,10,9,0,0,16,4,0,0,0,7,0,0,8,0,8,0,0,14,5,0,15,0,0,0,0,16,0,0,11,0,0,1,0,12,0,0,9,11,0,0,14,16,0,0,0,6,5,13,16,0,0,0\n2,11,12,16,7,16,16,0,5,4,0,0,4,13,9,0,0,8,0,0,15,16,0,0,0,0,1,0,16,16,0,0,0,0,0,15,10,0,3,0,0,0,0,16,8,0,0,0,0,0,16,12,0,0,0,0,0,0,16,6,0,0,0,0,7\n0,3,12,9,5,9,0,0,0,6,12,0,0,9,11,0,0,9,0,0,0,0,11,8,0,16,0,0,0,0,14,0,0,10,0,0,0,0,15,0,0,11,0,0,0,0,12,0,0,14,15,0,0,5,16,0,0,0,10,13,9,12,0,0,0\n0,0,13,14,0,0,0,0,0,0,16,9,0,0,0,0,0,0,16,16,16,11,15,0,0,0,4,15,0,0,12,7,0,0,16,6,0,0,12,16,0,0,16,16,0,0,5,16,0,0,0,13,16,11,16,0,0,0,0,4,0,3,0,0,6\n0,0,12,16,10,13,0,0,0,16,6,0,6,15,14,4,0,13,16,0,0,7,10,0,0,0,16,15,7,13,7,0,0,0,0,0,0,10,16,10,3,0,1,0,0,13,12,0,0,0,0,0,11,11,0,9,0,0,16,16,16,0,0,0,9\n0,12,5,16,14,14,10,0,0,16,11,2,0,0,0,0,0,10,16,6,0,0,8,0,2,16,16,15,15,15,0,0,8,0,0,0,0,10,15,0,0,0,0,0,0,15,10,0,0,6,16,0,0,8,16,0,0,0,13,15,13,15,0,0,5\n0,0,2,0,1,0,3,4,1,0,1,9,5,16,16,0,0,3,12,16,0,0,0,0,0,0,14,13,0,0,0,0,0,0,11,8,8,16,6,0,0,0,7,14,4,0,10,16,0,0,16,10,0,0,11,15,0,0,13,13,0,0,13,16,6\n0,0,5,16,16,15,0,0,5,12,16,0,0,8,12,0,0,0,0,0,0,16,16,0,0,0,0,0,12,12,0,0,0,0,0,16,7,0,6,0,0,0,16,14,0,0,8,0,0,16,14,0,0,4,0,0,0,14,16,16,12,10,9,0,2\n0,4,7,16,0,0,7,13,0,0,0,0,0,0,16,16,0,0,0,0,0,12,16,0,0,0,0,0,14,13,0,0,0,0,0,12,12,0,0,0,4,0,15,7,0,0,0,0,0,0,12,16,16,16,11,12,0,0,0,0,0,0,0,0,2\n0,0,16,7,9,16,0,0,4,16,5,0,0,0,3,0,0,9,16,6,0,0,0,0,0,14,13,8,16,11,0,0,0,8,16,0,0,8,14,0,0,16,16,0,0,16,16,9,0,11,11,0,0,6,12,0,0,0,16,16,14,8,0,0,6\n0,0,0,10,10,4,0,0,0,0,14,16,13,0,3,0,0,16,0,16,14,0,0,0,0,0,0,16,16,0,0,0,0,0,0,14,12,2,0,0,0,4,3,16,15,0,0,0,0,0,0,6,13,0,0,0,0,16,8,16,12,10,10,0,1\n0,9,13,7,9,12,11,0,0,0,3,0,0,11,8,0,0,0,0,0,5,14,1,0,0,0,0,0,8,16,1,0,0,0,0,16,11,0,0,3,0,0,0,10,15,0,10,0,0,0,16,16,0,0,0,6,0,0,9,10,0,0,0,0,7\n8,10,6,0,0,0,0,0,6,14,0,4,0,0,0,4,16,9,16,5,13,0,0,0,0,0,0,0,9,9,0,0,10,0,0,0,7,11,0,0,9,10,0,8,16,14,3,0,0,13,10,16,16,0,1,0,0,0,0,0,0,0,0,0,5\n0,1,16,16,7,15,7,0,0,15,16,0,0,13,14,0,0,16,0,0,0,0,15,0,0,13,0,0,0,0,16,10,0,7,0,0,0,0,16,0,0,16,0,0,0,0,15,0,0,16,16,0,0,9,12,0,0,0,13,7,13,16,0,0,0\n0,0,0,12,16,0,0,0,0,0,13,16,13,0,0,0,7,16,0,11,16,0,0,0,0,0,2,9,15,0,0,0,0,0,0,16,8,0,0,0,0,0,0,11,8,0,0,0,0,0,6,12,7,0,0,7,0,7,13,7,16,16,11,0,1\n0,0,16,12,7,16,4,0,0,10,11,0,0,0,0,0,0,16,11,0,0,0,0,0,0,9,13,16,9,11,0,0,0,16,13,0,0,16,16,0,4,16,12,0,0,16,13,0,0,15,15,0,0,15,16,0,0,0,13,16,7,11,0,4,6\n0,0,7,6,14,16,0,0,0,13,10,0,0,11,9,0,0,0,2,0,0,14,10,0,0,9,0,10,10,16,1,0,0,0,0,0,0,14,10,0,0,0,0,0,0,14,16,0,0,5,16,0,3,16,12,0,0,4,10,16,16,16,0,0,3\n0,9,6,10,16,16,0,0,0,12,15,0,0,9,6,0,0,15,0,0,0,0,15,8,0,8,0,0,0,0,14,0,0,6,0,0,0,0,5,0,0,7,0,0,0,0,10,0,0,16,15,0,0,15,14,0,0,0,16,11,7,10,0,0,0\n0,6,14,7,16,16,12,4,0,12,8,0,0,0,0,0,0,16,15,0,0,0,7,0,0,16,16,11,9,12,0,0,0,0,0,0,1,14,9,3,0,0,0,4,0,11,8,0,3,16,16,0,0,14,7,0,0,0,13,8,15,10,0,0,5\n0,0,10,10,11,16,7,0,0,16,8,0,0,10,5,0,0,0,0,0,0,9,11,0,0,1,0,16,16,8,0,0,0,0,0,0,0,12,16,3,0,0,0,0,0,16,16,0,0,12,11,0,0,16,16,0,0,1,14,10,14,5,0,0,3\n0,0,0,1,8,11,0,0,0,0,0,15,14,16,0,0,0,0,14,0,15,16,0,0,0,16,0,0,13,6,0,0,4,16,8,16,13,12,16,0,1,0,0,0,16,15,0,0,0,0,0,0,11,7,0,0,0,0,0,0,16,10,0,0,4\n0,0,16,11,8,16,2,0,9,12,16,0,0,0,0,0,0,5,12,0,0,0,1,0,0,9,13,8,16,8,0,0,0,13,15,0,0,5,9,0,0,15,11,0,0,11,13,4,0,16,16,0,3,16,9,0,0,0,10,10,13,13,4,0,6\n0,0,0,8,16,5,0,0,0,8,12,16,12,0,6,0,0,12,0,16,16,0,0,0,0,4,0,16,16,0,0,0,0,0,0,13,14,5,0,0,0,0,3,16,16,0,0,0,0,0,0,9,6,0,0,0,0,16,13,12,11,6,14,0,1\n0,0,0,0,16,5,0,0,2,0,0,7,14,16,0,0,0,0,14,0,16,16,0,0,0,13,0,0,16,7,0,0,1,13,14,13,15,16,10,0,0,0,4,0,6,14,0,0,0,0,0,0,8,4,0,0,0,0,0,5,9,15,0,0,4\n0,0,11,15,15,16,0,0,0,16,13,0,0,16,12,0,3,1,0,0,0,16,10,4,0,0,0,0,9,8,0,0,0,0,0,16,16,0,0,6,0,0,13,4,0,0,0,0,0,16,7,0,0,0,0,0,0,12,11,16,16,10,16,0,2\n0,0,8,11,12,16,0,0,0,13,14,0,0,16,8,0,0,6,9,0,0,16,16,0,6,0,12,12,7,16,11,0,0,0,0,0,0,9,14,0,0,0,0,10,5,8,14,0,8,0,0,0,16,10,0,0,0,0,10,16,16,0,0,0,9\n0,0,7,10,16,14,0,0,3,14,16,0,3,16,10,0,0,0,2,0,0,16,15,0,0,0,0,0,16,16,0,0,0,0,0,12,15,0,0,0,0,2,16,12,0,0,7,0,0,13,15,0,0,0,0,0,0,14,16,13,10,12,10,0,2\n0,0,1,14,12,11,0,0,0,0,16,0,6,16,1,0,0,0,0,0,5,7,0,0,0,0,0,0,12,14,0,0,0,0,0,0,8,7,0,0,0,0,0,0,16,9,2,0,0,0,7,16,7,16,9,16,0,0,0,0,0,2,0,0,1\n0,0,0,0,0,0,0,0,5,15,10,16,14,8,0,0,9,14,10,0,0,0,0,0,10,16,0,0,1,0,0,0,15,16,12,16,16,0,0,0,0,0,0,0,13,16,0,0,2,0,0,0,9,16,0,0,6,9,0,11,8,4,0,0,5\n0,0,0,0,0,0,0,0,0,0,0,12,16,13,16,0,0,0,13,9,0,0,16,5,0,0,0,3,0,0,12,10,0,0,0,0,0,8,8,0,0,0,0,0,11,15,0,0,0,0,0,11,8,0,2,0,0,5,10,5,0,0,1,0,2\n0,4,15,8,16,10,16,0,0,11,6,9,0,0,0,0,0,8,16,0,0,0,0,0,0,12,15,15,8,16,0,0,0,0,0,2,0,8,16,0,0,8,0,0,0,14,16,0,0,15,15,0,1,16,6,0,0,0,16,10,16,6,0,0,5\n0,13,12,11,11,15,8,0,3,4,0,0,0,12,16,0,0,0,0,0,16,11,0,0,0,0,0,0,13,16,0,0,0,0,0,11,4,0,0,4,0,0,0,16,9,0,0,0,0,0,11,12,0,0,0,0,0,0,14,10,0,0,0,0,7\n0,0,15,9,10,11,0,0,0,16,16,0,0,11,16,0,0,0,0,0,0,9,15,0,4,1,0,16,12,16,0,0,0,0,4,0,0,14,16,0,0,0,0,0,0,6,15,0,0,8,16,0,5,16,16,1,0,0,14,16,16,16,0,0,3\n0,0,16,7,16,12,0,0,2,16,7,0,5,4,9,6,0,15,16,0,0,10,9,0,0,0,9,13,10,15,0,0,0,16,16,0,0,14,12,0,0,12,11,0,0,9,5,0,0,16,16,0,0,13,15,0,0,7,4,8,12,14,0,0,8\n0,10,12,12,10,13,14,0,0,10,13,0,1,0,0,0,2,16,16,0,1,0,5,0,0,10,13,6,14,13,0,2,7,0,0,0,0,10,14,0,0,0,0,0,0,16,10,0,0,16,9,0,0,16,6,0,0,0,15,16,14,15,0,0,5\n0,0,3,16,16,8,0,0,0,0,12,0,13,11,0,0,0,0,0,0,7,14,0,0,0,0,0,0,16,7,0,0,0,0,1,0,12,7,0,0,0,0,0,4,14,6,2,0,0,0,16,16,13,16,16,16,0,0,0,0,0,0,0,0,1\n0,0,0,0,14,12,0,0,0,0,0,15,16,13,0,0,0,0,10,0,16,16,0,0,0,15,2,0,12,12,0,0,0,16,16,6,15,7,15,0,0,8,0,2,8,16,0,0,0,0,0,0,7,12,0,0,0,0,0,0,16,4,0,0,4\n0,6,16,12,16,16,0,0,0,15,16,0,0,13,10,3,0,16,16,0,0,12,16,4,0,0,12,16,10,10,0,0,0,16,16,0,0,13,8,0,0,14,16,0,0,9,16,0,0,5,7,0,0,14,16,0,0,0,13,16,16,16,0,0,8\n0,0,9,16,16,8,0,0,0,15,16,0,4,10,10,0,0,7,16,0,0,12,16,0,0,0,10,16,7,11,8,0,0,0,0,0,0,6,9,2,3,0,10,0,0,9,11,0,0,0,0,0,14,12,0,7,0,0,16,12,14,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "40 16 150 0.8 0.5\n",
+     "out": "eval 80.0\ndropout on run 1 45.0\ndropout on run 2 50.0\ndropout on run 3 60.0\nrows with a different answer 14 of 20",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,8,10,10,16,10,16,0,0,5,8,10,0,0,0,0,0,16,12,0,0,0,0,0,0,7,8,14,13,9,0,0,0,1,0,0,0,9,16,0,0,3,0,0,0,16,16,0,0,16,6,0,8,16,15,0,0,0,10,7,7,11,0,5,5\n0,0,0,0,0,0,0,0,0,0,0,0,6,13,0,0,0,0,0,15,10,8,0,0,0,1,16,0,14,14,0,0,0,0,0,0,10,13,0,0,0,0,0,0,12,16,0,0,0,0,0,0,9,10,0,0,0,0,0,2,16,5,6,0,1\n0,0,16,14,13,14,0,0,0,15,12,0,0,0,0,0,0,16,16,0,0,0,0,0,0,14,12,14,10,13,0,0,0,14,16,0,0,5,8,0,0,14,11,0,0,15,16,4,0,11,13,0,0,6,10,0,0,0,15,13,6,16,0,0,6\n0,0,15,10,10,16,0,0,10,10,16,0,0,8,10,3,0,15,10,0,0,9,10,0,0,0,13,11,10,13,0,0,0,16,16,0,1,13,14,0,0,5,15,0,0,10,8,0,0,9,14,0,0,16,15,0,0,0,5,16,16,16,0,0,8\n7,16,0,0,13,11,0,0,16,0,0,0,0,16,0,0,4,0,0,0,0,14,9,0,12,0,0,0,0,16,0,0,10,0,8,0,0,13,0,0,13,10,0,0,7,16,0,0,0,16,16,13,7,0,0,0,0,0,0,0,0,0,0,0,0\n0,0,16,8,10,7,0,0,0,11,16,0,4,9,16,1,0,6,15,0,0,11,6,0,0,0,11,16,10,16,0,0,0,15,16,0,0,16,13,0,0,4,13,0,0,16,6,0,0,16,16,0,0,12,11,0,0,3,5,16,16,12,0,0,8\n0,0,8,11,12,15,0,0,0,16,16,0,0,8,10,0,0,0,0,0,0,16,7,0,0,0,0,7,9,10,0,0,0,0,0,0,0,11,13,0,0,0,0,0,0,8,15,0,0,10,16,0,0,16,11,2,0,0,12,16,14,15,0,2,3\n1,0,2,0,15,9,0,0,0,11,0,12,9,15,0,0,0,0,13,0,16,16,0,0,0,10,1,0,12,16,2,0,0,8,15,12,15,9,16,0,0,7,0,0,15,10,0,0,0,0,0,0,15,10,0,0,0,0,0,0,16,6,0,0,4\n0,0,0,16,12,0,0,0,0,10,14,16,16,0,0,0,0,16,0,12,11,0,0,2,0,0,0,16,16,0,0,6,0,0,0,13,9,0,3,0,0,0,0,16,16,0,0,0,0,0,0,16,7,0,0,0,0,14,9,13,9,6,13,0,1\n5,0,0,0,16,9,0,0,3,5,0,16,15,9,0,0,0,0,13,0,9,16,0,0,0,14,2,0,16,16,0,0,0,16,16,11,8,11,10,0,0,7,0,0,11,6,0,0,2,0,0,0,11,10,0,0,3,0,0,0,16,6,0,0,4\n0,3,15,10,16,16,0,0,0,11,16,0,0,16,16,0,0,15,16,0,0,9,16,0,2,0,9,15,15,9,16,0,0,0,0,0,0,5,16,0,0,0,0,0,0,16,6,0,0,0,0,0,13,9,0,0,0,0,16,13,16,0,0,0,9\n0,0,0,0,0,4,14,9,0,0,0,0,0,11,10,0,0,0,0,0,0,11,16,0,0,0,2,0,16,13,0,0,1,0,0,0,10,13,0,7,0,1,0,12,6,0,0,0,0,0,0,16,16,3,0,0,0,0,0,0,0,0,3,0,7\n4,0,16,16,16,16,3,0,0,16,15,0,0,13,12,0,0,16,0,0,0,0,12,0,0,8,0,3,0,0,14,5,0,8,0,0,0,0,8,0,0,14,3,0,0,0,7,0,0,16,15,0,0,13,13,0,0,0,15,9,14,14,0,0,0\n0,10,13,15,16,7,15,0,1,14,16,4,0,2,0,0,0,16,16,2,0,0,5,0,0,12,11,12,13,12,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,14,0,0,9,16,0,0,16,15,0,0,0,16,16,11,16,0,0,5\n0,0,10,16,16,11,0,0,8,16,16,0,0,13,16,2,0,0,0,0,0,6,16,0,0,0,0,0,9,10,0,0,0,0,0,15,12,0,0,0,0,0,16,10,0,0,8,0,0,11,14,0,0,0,0,0,0,10,9,16,16,13,13,0,2\n0,16,16,7,4,13,12,0,0,0,0,0,0,11,12,0,0,0,0,0,9,16,0,0,0,0,0,0,15,16,0,0,0,0,0,16,6,0,1,1,0,0,0,10,16,0,4,0,0,0,16,13,0,0,0,6,0,0,11,15,0,0,0,0,7\n0,0,14,16,16,16,0,0,5,14,13,0,0,11,16,0,0,0,0,0,0,14,16,0,0,0,0,0,14,12,0,0,0,0,0,13,13,0,7,0,0,0,10,14,3,0,0,0,0,16,9,0,0,0,0,0,0,16,9,12,14,12,16,0,2\n0,0,14,8,13,10,0,0,0,9,8,4,0,7,16,0,0,0,0,0,0,10,9,0,1,9,0,13,16,9,0,0,0,0,0,0,0,14,14,0,0,0,0,0,0,11,10,0,0,6,12,0,7,16,11,5,0,0,16,16,16,11,0,0,3\n0,0,14,16,7,13,4,4,0,15,7,0,0,7,11,0,3,0,0,0,0,5,16,0,0,0,4,16,12,8,0,0,0,0,0,0,0,13,7,0,0,0,0,0,0,16,8,0,0,15,5,0,0,16,9,0,0,4,8,15,16,16,0,0,3\n4,0,9,11,15,10,0,0,0,5,10,0,4,10,9,0,0,16,0,0,3,0,7,0,0,14,0,5,0,0,16,3,0,14,0,0,3,0,10,0,2,11,0,0,0,0,8,0,0,13,14,0,0,8,16,0,0,0,11,7,8,7,1,0,0\n0,0,0,13,16,0,0,0,0,0,16,16,16,0,0,0,0,16,0,12,14,0,0,0,0,0,0,6,16,0,2,0,0,0,0,16,11,0,0,0,0,0,2,14,7,0,0,0,0,0,9,13,15,9,0,5,0,14,16,5,13,16,13,0,1\n4,0,0,0,13,7,0,0,4,0,0,16,14,10,0,0,0,0,16,0,14,14,0,0,4,16,0,0,14,12,0,0,0,12,16,11,16,14,9,0,0,0,0,0,7,14,0,4,0,0,0,0,14,12,0,0,0,0,0,2,14,12,1,0,4\n0,0,9,9,16,12,0,0,0,10,14,0,0,11,15,0,0,10,8,0,0,11,16,0,0,0,16,12,16,7,16,0,0,0,0,0,0,12,11,0,6,0,6,0,0,14,6,0,0,0,0,0,10,16,0,9,0,0,16,11,11,0,0,0,9\n1,0,12,14,16,11,0,0,0,16,9,0,5,10,16,0,2,9,16,0,0,11,13,0,0,0,12,15,12,14,8,0,0,0,0,0,0,14,8,0,0,0,9,2,0,5,13,0,0,0,0,0,12,15,0,0,0,0,11,6,16,1,0,0,9\n0,0,7,12,6,12,0,0,0,11,9,0,0,16,8,0,0,6,12,3,0,16,13,0,0,0,11,10,4,11,15,0,0,0,0,0,0,8,16,0,0,0,0,10,2,16,15,0,0,0,0,0,10,7,0,0,0,0,10,16,14,0,0,0,9\n0,0,4,11,16,16,0,0,9,11,11,0,0,7,16,0,0,0,0,3,0,14,16,0,0,0,0,0,16,16,0,0,0,0,0,15,13,0,6,0,0,0,16,11,0,0,0,0,0,16,13,1,2,0,0,1,0,16,8,16,9,14,8,0,2\n0,0,16,9,16,16,0,0,8,13,14,0,0,0,2,0,0,14,11,2,0,0,0,0,0,15,14,11,10,7,2,0,0,10,16,1,0,10,8,4,0,10,12,0,0,16,16,6,0,11,15,0,8,16,12,0,0,0,13,13,16,16,0,0,6\n0,0,13,10,6,12,0,0,0,7,6,0,0,11,6,0,0,0,0,0,0,16,11,0,0,0,0,14,16,8,0,0,0,0,1,0,0,16,4,0,0,0,0,0,0,16,16,0,0,8,12,0,0,16,9,0,0,0,11,6,16,11,0,0,3\n0,7,12,15,12,16,12,0,0,16,15,0,0,0,0,0,0,11,10,0,0,0,1,0,0,9,14,16,6,11,2,0,4,0,0,0,0,8,9,0,0,0,0,0,0,15,13,0,0,10,8,0,0,10,10,0,0,0,15,7,10,16,0,0,5\n6,0,0,0,10,11,0,0,0,10,0,11,16,5,0,4,0,0,10,0,11,16,0,0,0,13,0,0,11,16,0,0,0,16,14,13,9,12,16,0,0,9,0,0,9,11,0,0,0,0,0,0,16,11,0,0,0,0,0,0,16,13,0,0,4\n0,16,10,14,11,4,8,0,3,0,0,0,0,11,8,0,0,0,0,2,9,16,0,3,0,0,0,0,13,16,3,0,0,0,0,10,15,0,0,5,0,0,0,13,9,0,3,0,0,0,13,11,0,0,0,0,0,0,7,14,0,0,0,0,7\n0,0,0,10,10,0,0,0,0,9,7,16,16,0,9,0,0,16,0,16,16,0,3,0,0,0,0,16,13,0,0,5,0,0,0,16,8,6,0,0,0,0,0,16,16,0,0,0,0,0,0,8,16,0,0,0,0,16,11,16,16,7,15,0,1\n0,6,12,15,16,14,0,1,0,14,13,0,0,8,16,0,0,12,16,4,0,16,16,0,0,0,16,16,16,16,0,0,0,16,16,0,0,9,16,0,0,15,16,0,0,16,10,0,0,15,9,0,0,10,16,0,0,0,10,10,16,11,0,0,8\n0,3,9,12,7,12,0,0,0,7,14,0,0,12,14,0,0,8,0,0,0,0,10,1,0,7,0,0,0,0,8,2,0,11,0,0,0,0,13,0,0,16,0,0,3,0,16,0,0,11,11,0,0,7,16,0,0,0,10,4,10,16,0,0,0\n0,13,11,16,16,14,5,0,0,0,0,0,0,12,10,0,0,0,1,0,16,8,0,0,0,0,0,2,9,7,0,0,0,0,0,8,13,0,0,2,0,0,0,16,13,0,0,0,0,0,15,16,0,0,0,0,0,3,14,5,0,0,0,0,7\n4,13,8,15,16,7,12,0,0,8,9,0,0,0,0,0,0,16,16,2,0,0,3,0,0,16,16,13,12,12,0,0,9,0,0,4,0,16,12,0,0,0,0,0,0,13,7,0,0,12,12,0,0,15,14,0,0,0,14,8,14,16,0,0,5\n0,0,7,16,16,8,0,0,0,15,12,0,0,12,10,2,0,7,8,0,0,16,16,0,3,0,16,13,5,12,15,0,0,0,0,0,0,16,10,0,0,2,0,8,6,13,6,0,8,0,0,0,15,10,0,0,0,0,16,16,11,0,0,0,9\n4,0,15,16,9,16,0,0,0,16,16,1,0,0,0,0,0,16,16,0,0,0,0,0,0,16,12,12,9,7,0,0,0,16,11,0,0,14,16,0,0,16,15,0,0,16,11,1,0,11,10,0,0,16,9,0,0,0,12,13,6,10,0,0,6\n0,0,16,16,16,13,2,0,0,15,16,0,0,8,10,0,0,0,0,0,0,14,16,0,0,0,0,8,16,8,0,0,0,0,0,0,0,9,10,0,0,0,0,0,3,16,12,3,0,8,7,0,0,15,16,0,0,8,9,4,12,5,0,0,3\n0,0,0,13,11,0,0,0,0,5,8,16,14,0,0,0,0,12,0,16,10,0,0,0,0,0,0,16,10,0,0,0,0,0,0,8,5,0,0,0,0,0,0,9,13,0,0,0,0,0,0,16,13,0,0,2,4,10,13,9,13,4,16,0,1\n14,13,0,0,0,0,0,0,5,8,7,0,0,0,3,2,16,8,16,12,11,0,0,0,4,16,0,3,16,7,0,0,16,14,0,0,12,16,6,0,16,14,0,1,8,12,0,0,0,10,16,16,16,0,0,0,0,0,0,0,0,0,0,0,6\n0,0,16,12,8,16,0,0,11,16,15,3,0,0,0,0,0,6,12,7,0,4,0,0,0,12,14,9,13,12,0,0,0,6,14,0,0,12,13,0,0,16,14,0,0,9,12,0,3,16,16,0,0,7,16,0,0,0,16,15,14,9,0,0,6\n0,6,14,11,15,16,0,0,0,16,11,0,3,16,11,0,0,0,0,0,0,11,16,0,0,0,0,0,16,6,0,0,0,0,0,16,16,0,0,0,0,0,15,5,0,0,0,0,4,15,16,0,0,0,2,0,0,7,16,7,13,11,15,0,2\n0,8,16,12,16,16,0,0,0,16,12,0,0,16,16,0,0,7,16,0,0,11,11,0,0,0,7,16,11,16,0,0,0,16,11,0,0,14,13,0,0,10,12,0,0,8,8,0,0,13,16,0,0,10,16,0,0,0,9,16,16,12,0,0,8\n2,8,11,12,14,16,10,0,0,10,9,0,0,0,0,0,0,10,15,0,0,0,0,0,0,16,14,16,5,16,0,0,0,2,0,0,0,16,12,0,0,0,0,0,0,16,12,0,0,5,10,0,4,15,7,0,0,0,16,7,16,16,0,0,5\n1,16,13,11,4,7,16,0,0,0,7,0,0,6,6,1,0,0,0,0,7,11,0,0,0,0,0,0,11,10,0,0,0,0,2,16,14,0,0,0,0,0,0,12,16,0,4,2,0,2,9,16,0,0,0,7,0,0,12,16,0,0,0,0,7\n0,16,15,15,13,11,7,0,0,0,0,0,0,11,15,0,0,0,0,2,14,14,0,0,0,3,0,0,10,16,0,0,0,0,0,13,13,0,0,0,0,0,0,16,10,1,0,0,0,0,16,16,0,3,0,0,0,0,16,10,0,0,0,0,7\n0,0,16,11,10,10,4,0,0,14,12,0,0,16,12,0,0,0,0,0,0,14,16,0,0,2,0,0,16,12,0,0,0,0,0,11,16,0,0,5,0,0,16,4,1,0,0,0,7,11,11,0,0,0,0,0,0,4,11,11,16,11,14,0,2\n0,0,0,0,15,14,0,0,0,0,3,6,8,10,0,0,4,0,16,0,16,16,0,0,4,11,0,0,8,15,0,0,0,14,14,12,13,12,16,0,0,0,0,0,12,16,0,0,0,0,0,0,9,14,0,0,0,0,4,0,16,9,3,0,4\n0,0,0,0,9,4,0,0,0,0,0,16,15,14,0,0,0,0,16,0,15,16,0,0,0,12,0,0,16,7,0,0,0,16,16,16,16,13,10,0,0,0,0,0,15,11,0,0,0,0,0,0,11,9,0,0,4,0,0,9,8,16,0,0,4\n0,8,16,7,0,0,14,12,0,0,14,9,0,3,13,16,4,0,0,11,8,16,16,0,0,0,15,16,0,0,14,15,0,0,5,11,0,0,11,16,0,0,16,16,2,0,8,16,0,0,2,12,12,15,16,0,2,0,0,0,0,0,0,0,8\n0,8,4,11,16,15,0,0,0,16,16,0,0,16,13,0,0,0,0,0,0,12,15,0,1,3,0,0,8,5,0,0,0,0,0,15,16,0,0,2,0,0,15,16,0,0,0,0,11,16,14,0,0,0,0,4,0,4,11,6,12,12,13,0,2\n0,2,12,16,14,6,0,3,0,4,16,0,0,16,8,0,0,5,0,0,1,0,14,8,0,5,0,0,0,0,13,0,0,5,0,0,0,0,8,0,0,15,0,4,0,0,13,0,0,4,11,0,0,14,10,2,0,0,8,15,10,9,0,0,0\n9,7,0,7,13,8,1,0,16,10,0,0,9,16,0,0,0,16,10,16,13,15,0,0,0,0,0,0,15,13,8,0,0,1,0,0,15,14,0,0,0,0,0,16,12,0,2,0,0,16,11,15,0,0,0,0,0,0,0,0,0,0,0,0,9\n2,0,6,16,13,16,16,16,0,0,6,15,7,0,0,0,0,0,14,12,0,0,0,0,0,0,15,15,14,7,16,0,0,1,1,0,0,0,16,9,0,0,2,0,0,0,8,16,0,2,5,9,0,5,16,16,0,0,0,15,6,13,14,0,5\n0,0,0,0,0,0,0,0,2,0,8,16,16,16,16,0,0,0,14,16,0,0,13,11,0,0,11,9,0,0,16,16,0,4,1,12,11,16,16,2,0,0,16,16,0,0,9,13,0,0,13,16,0,0,13,13,0,0,13,6,0,0,7,12,8\n0,11,16,14,16,0,0,0,16,10,0,0,0,0,0,0,16,11,0,0,0,0,0,0,15,16,16,11,10,0,0,0,16,16,1,0,12,16,0,0,16,13,0,0,14,11,0,0,9,6,0,0,16,16,0,3,0,14,14,9,10,0,0,0,6\n0,0,0,6,7,0,0,0,0,0,10,12,14,4,0,0,2,10,0,16,11,0,0,3,0,3,0,5,12,0,0,0,0,0,0,16,8,0,0,0,1,0,0,6,9,1,0,0,4,0,3,15,8,9,0,5,0,9,9,6,13,10,10,0,1\n0,6,9,16,8,11,0,0,0,10,10,0,0,7,8,2,0,14,0,0,0,0,14,5,0,10,0,0,0,0,10,0,0,14,0,0,0,1,4,0,0,16,0,0,0,0,16,0,2,5,16,0,0,6,16,0,0,0,16,5,12,14,0,0,0\n0,0,9,16,16,16,0,0,1,13,15,4,0,10,16,0,0,0,0,0,0,16,16,0,0,0,0,15,16,9,0,0,0,0,1,0,0,16,11,0,0,0,0,0,0,16,16,0,0,16,10,0,5,16,14,7,0,0,16,16,14,16,3,5,3\n"
+     }
+    },
+    {
+     "in": "45 24 100 0.5 0.7\n",
+     "out": "eval 93.3\ndropout on run 1 93.3\ndropout on run 2 100.0\ndropout on run 3 86.7\nrows with a different answer 2 of 15",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,14,8,11,12,0,0,5,11,8,0,0,6,15,2,0,11,12,0,0,12,12,0,0,0,14,16,15,15,0,0,0,16,16,0,0,13,16,0,0,15,14,0,0,15,8,0,0,16,15,0,0,16,11,0,0,6,11,14,16,12,0,0,8\n0,6,9,10,16,8,16,0,0,9,10,0,0,3,0,0,0,14,16,0,0,0,3,0,0,16,14,8,8,8,0,0,0,0,0,0,0,11,9,0,0,0,3,0,0,16,15,0,0,16,15,0,0,10,13,0,0,0,16,9,16,16,0,0,5\n0,0,0,16,16,6,16,7,0,0,14,14,0,0,16,11,0,0,16,0,0,4,0,7,0,0,16,0,9,0,0,16,0,0,9,1,0,0,0,16,0,0,7,0,0,0,0,11,0,0,16,14,0,0,12,16,0,0,0,13,5,16,12,0,0\n0,0,0,10,16,8,0,0,0,1,9,16,14,0,0,2,0,16,0,16,16,0,0,0,0,0,0,16,16,0,0,1,0,0,0,12,13,1,0,0,0,0,0,10,16,0,0,0,0,0,0,15,13,0,0,0,0,16,12,8,8,4,10,0,1\n0,5,10,13,5,16,0,0,0,7,14,0,0,5,13,0,0,15,0,0,0,0,16,2,0,8,0,3,0,0,13,0,2,8,0,0,0,0,6,0,0,7,0,0,0,3,12,0,0,15,16,0,0,8,16,3,0,0,14,7,9,13,0,0,0\n0,3,0,10,15,0,0,0,0,2,14,10,16,0,0,0,4,10,0,14,10,0,0,4,0,0,0,10,8,0,0,0,0,0,0,16,4,0,0,0,4,0,0,13,9,0,0,0,0,0,7,16,15,6,0,9,0,11,9,4,16,16,12,0,1\n3,14,13,9,15,14,13,0,0,12,16,5,0,0,3,0,0,12,13,2,0,0,0,0,0,8,16,12,16,10,0,0,6,0,0,0,0,13,16,0,0,0,0,0,1,16,16,1,0,6,11,0,0,15,14,0,0,0,14,7,16,14,0,0,5\n0,0,0,13,15,1,0,0,0,1,9,16,16,0,0,0,0,10,0,16,13,0,0,0,0,0,0,11,11,0,0,0,0,0,0,12,5,0,0,0,0,0,0,16,16,0,0,0,0,0,4,7,13,0,0,0,0,11,13,9,5,16,16,0,1\n0,0,11,12,13,9,0,0,0,16,14,1,7,7,15,0,0,10,10,0,0,6,8,0,0,0,10,15,16,6,13,0,0,0,0,0,0,10,11,3,8,0,1,0,0,6,8,0,0,0,4,0,11,16,0,4,2,0,16,13,16,0,0,0,9\n16,14,1,0,10,6,0,0,0,0,0,0,13,16,0,0,0,0,8,16,15,4,0,0,0,0,0,0,16,7,0,0,0,0,0,3,9,13,0,0,9,16,0,0,16,12,2,0,7,16,10,16,14,0,0,0,0,1,1,0,3,0,0,0,3\n0,12,16,9,14,8,11,0,0,6,10,9,0,0,0,0,0,15,6,0,0,0,0,0,0,15,10,8,15,12,0,0,0,2,0,0,4,13,9,0,4,0,0,0,0,9,16,0,0,10,15,0,5,10,13,0,0,0,16,11,16,16,0,3,5\n0,3,10,14,12,16,0,0,0,16,9,0,0,6,12,0,0,8,14,0,0,16,13,1,0,0,16,16,16,16,0,3,0,16,13,0,0,14,15,0,1,11,11,0,0,16,8,3,4,13,7,0,0,16,10,0,0,0,11,16,16,16,0,0,8\n0,11,16,10,8,13,10,4,9,0,0,0,0,16,14,0,0,0,0,0,10,10,0,0,0,4,0,0,16,15,0,0,4,0,0,13,6,0,2,1,0,0,0,10,16,0,0,0,0,0,16,16,0,0,0,0,0,0,14,10,0,0,0,0,7\n0,0,15,13,5,8,0,0,0,10,16,0,0,16,11,0,0,13,12,0,0,16,9,0,4,0,13,12,11,16,16,0,4,0,0,0,0,16,10,0,4,0,0,0,0,15,12,0,3,0,0,0,12,11,0,0,3,0,16,16,12,0,0,0,9\n0,0,16,5,16,13,0,0,2,14,16,0,0,13,13,0,0,0,0,0,0,16,5,0,0,0,3,16,16,13,0,0,0,0,1,0,0,5,11,0,0,0,1,0,0,16,11,0,0,11,16,0,0,12,13,0,0,0,15,14,12,16,0,5,3\n3,0,0,0,16,12,0,0,0,11,0,12,10,8,0,0,1,0,11,0,13,13,0,0,0,15,10,0,16,16,0,0,0,14,16,11,10,12,9,0,0,7,0,0,8,11,0,0,0,0,3,0,11,16,0,0,0,0,0,0,15,13,0,0,4\n0,0,15,16,7,7,0,0,3,15,8,0,0,10,14,3,0,8,16,0,0,10,9,0,0,0,8,15,12,16,0,0,3,16,16,0,0,16,16,0,0,7,16,0,0,10,9,0,0,16,10,0,0,16,14,0,0,5,12,12,15,15,0,0,8\n0,8,16,11,12,16,11,0,0,0,7,0,0,15,11,6,0,0,0,0,16,12,0,0,0,0,0,0,13,9,0,0,0,0,4,11,12,0,0,0,0,0,0,16,16,0,10,0,0,0,16,11,0,0,0,1,0,0,9,10,0,0,0,0,7\n0,0,0,0,0,0,0,0,0,0,0,16,16,16,13,0,0,0,16,16,0,5,16,8,0,0,16,9,0,0,16,12,0,0,0,15,12,16,12,15,0,0,0,0,2,0,11,16,0,5,0,2,0,0,13,6,0,3,0,0,0,13,13,0,9\n0,0,16,16,5,16,0,0,0,13,15,0,0,13,6,0,0,14,0,0,0,0,14,0,0,11,0,0,0,0,16,0,0,7,0,0,0,0,11,0,0,16,0,0,0,0,10,0,0,7,16,0,0,11,16,0,0,0,12,7,5,12,0,0,0\n0,0,15,12,7,12,6,0,0,4,10,0,0,16,14,0,0,16,0,0,0,0,7,0,0,14,0,9,0,4,10,8,0,13,0,0,0,1,16,0,0,16,0,2,0,0,10,0,0,11,6,0,0,5,14,0,0,0,11,6,16,16,3,0,0\n0,9,16,14,15,14,0,0,0,14,13,0,0,9,16,0,0,14,11,0,0,12,16,0,0,0,7,11,16,10,2,0,0,12,16,0,0,15,15,0,0,16,15,0,2,16,13,0,0,9,16,0,0,13,16,0,0,0,14,11,16,16,0,0,8\n0,0,15,5,16,12,0,0,3,14,16,0,0,6,9,0,0,0,0,0,0,10,16,4,0,8,0,15,11,16,0,0,0,0,0,0,0,5,16,0,0,0,0,0,0,14,11,0,0,12,16,0,4,13,7,0,0,0,13,14,16,15,0,0,3\n0,0,0,0,4,0,0,0,0,0,0,0,0,5,6,0,0,0,0,0,6,9,14,0,0,0,0,10,0,16,16,0,0,0,12,0,0,16,16,0,0,0,13,15,16,14,16,16,0,0,0,0,0,15,16,0,0,0,0,0,0,8,7,0,4\n0,0,9,9,14,14,0,0,0,12,12,0,0,16,14,0,0,7,14,0,0,12,16,0,5,1,7,11,12,16,14,0,0,0,0,0,0,13,16,0,0,0,0,3,6,12,10,0,0,0,0,0,7,15,0,2,0,0,14,16,11,0,0,0,9\n0,0,14,16,13,16,0,0,4,9,14,0,0,13,16,0,0,0,0,0,0,11,14,0,0,0,0,0,10,15,0,0,0,0,0,9,8,0,0,0,0,0,16,16,0,0,9,0,0,16,15,0,0,1,0,0,0,15,16,16,11,15,14,0,2\n0,0,0,0,16,6,0,0,0,0,0,16,9,15,0,0,3,0,8,0,16,11,0,0,0,16,0,4,16,16,0,0,2,12,16,10,14,14,16,0,0,0,0,0,16,16,0,0,0,0,2,0,11,12,0,0,0,0,0,9,15,16,2,0,4\n0,0,0,15,16,6,0,0,0,4,14,16,14,3,1,3,0,13,0,16,16,0,0,0,0,0,0,16,15,0,0,3,0,4,0,13,16,6,0,0,0,0,0,12,16,0,0,0,0,0,0,14,9,0,0,0,0,16,15,16,16,4,11,0,1\n0,13,16,16,11,12,12,0,0,0,0,0,0,16,15,0,0,0,0,5,16,16,0,0,0,0,0,0,15,9,0,0,1,0,0,16,8,0,0,0,0,0,4,14,7,0,0,0,0,0,16,13,0,0,0,0,0,0,16,12,0,0,0,0,7\n0,0,13,4,6,16,0,0,0,16,7,0,0,1,0,0,0,16,12,0,0,0,0,0,0,10,13,11,16,8,0,2,0,7,16,0,2,10,16,4,0,16,5,0,0,12,16,1,0,16,11,0,0,5,9,0,0,0,11,16,8,10,0,3,6\n0,0,14,11,0,0,0,0,0,10,16,8,0,0,0,0,16,0,15,16,0,0,0,0,3,0,16,9,0,0,0,0,0,0,16,8,0,0,0,0,0,0,8,9,1,0,0,0,0,8,9,9,0,0,4,0,6,16,16,12,14,11,0,0,1\n0,0,8,7,16,9,0,0,0,14,10,0,0,0,0,0,0,16,16,0,0,0,0,0,0,15,9,16,10,9,0,0,0,4,16,0,0,11,16,0,0,12,9,1,0,16,16,0,0,16,8,0,0,7,16,0,0,0,12,12,15,10,0,0,6\n0,0,0,0,11,6,0,0,0,0,0,14,11,16,0,0,0,0,16,0,15,9,0,0,0,16,0,0,10,9,0,0,0,11,16,14,11,16,15,0,0,0,0,2,9,10,0,0,0,0,0,0,16,14,0,0,0,0,4,8,8,16,9,0,4\n0,0,0,0,0,0,0,0,0,0,0,8,8,6,16,0,0,4,16,12,0,0,0,0,0,0,6,16,2,0,0,0,0,0,16,11,9,13,12,0,0,0,16,13,0,0,16,7,0,0,12,9,0,0,8,16,0,0,12,12,0,1,5,10,6\n0,10,16,16,15,16,10,0,0,8,16,10,0,0,0,0,0,9,12,0,2,0,0,0,0,16,16,16,13,12,0,0,1,0,0,0,0,8,16,0,0,8,0,0,0,16,16,2,0,13,13,0,0,15,12,0,0,0,16,5,16,7,0,4,5\n0,0,14,9,16,16,0,0,0,16,14,0,0,7,16,0,0,0,0,0,0,13,11,0,0,0,0,0,15,16,0,0,3,0,0,15,11,0,7,0,0,0,13,12,0,0,0,0,0,16,16,0,2,0,0,0,0,9,13,12,13,9,9,0,2\n0,0,0,10,12,0,0,0,0,6,16,16,6,0,0,0,0,16,0,16,16,0,0,0,0,0,0,14,16,0,0,0,0,0,0,16,15,0,0,0,0,0,0,8,16,0,0,0,0,0,7,8,10,10,0,9,2,9,16,15,13,10,16,0,1\n0,0,0,0,0,0,0,0,0,4,0,0,0,16,16,0,0,0,10,0,14,12,12,1,0,0,0,16,0,16,16,0,0,0,15,0,0,16,13,0,0,0,16,16,11,10,16,8,2,0,0,0,0,7,15,0,0,0,0,0,0,11,12,0,4\n0,8,13,13,14,16,0,0,0,16,12,0,0,7,16,0,0,8,16,2,0,16,13,0,0,0,10,10,14,16,0,0,0,12,14,0,0,12,14,0,0,8,15,0,0,14,16,0,0,12,16,0,0,7,13,0,0,0,12,16,11,16,0,0,8\n0,6,13,16,9,15,0,0,0,11,16,0,0,16,16,0,0,0,0,0,0,14,16,0,0,0,0,0,5,12,0,0,0,0,0,15,15,0,0,0,0,0,16,15,0,0,0,0,5,13,6,0,0,0,0,0,0,14,16,7,16,15,13,0,2\n0,0,8,16,6,16,0,0,0,7,8,0,0,16,10,0,0,0,0,0,0,16,16,0,0,0,0,16,14,16,3,0,4,0,3,0,0,14,5,0,0,0,0,0,0,8,13,0,0,7,14,0,0,11,16,0,0,10,16,14,9,8,0,4,3\n0,1,8,13,15,8,0,0,0,4,16,0,0,15,6,0,0,16,0,0,0,0,7,0,0,16,0,0,0,0,8,0,0,8,4,0,0,0,9,0,0,16,0,0,0,0,14,0,0,9,15,0,0,15,12,0,0,0,14,15,12,8,0,0,0\n0,0,9,7,10,16,2,0,3,15,9,3,0,13,16,0,0,15,5,0,0,10,9,2,0,3,16,11,16,16,4,0,0,16,16,0,0,16,11,0,0,15,14,0,0,16,8,0,0,12,16,0,0,10,14,0,0,0,8,15,16,16,0,0,8\n0,15,14,16,16,0,0,1,16,16,0,0,7,16,0,0,0,0,0,0,8,10,0,0,0,0,0,16,16,0,0,0,0,3,11,15,0,5,0,0,0,16,8,0,0,1,0,0,16,14,0,0,0,0,0,3,16,13,16,16,16,16,0,0,2\n0,7,14,9,12,13,6,0,0,8,14,6,0,2,0,0,0,7,12,0,0,0,0,0,0,9,8,14,7,16,0,0,0,0,0,0,0,13,16,0,0,2,0,0,0,16,16,0,0,13,14,0,3,16,8,0,0,0,16,7,16,14,0,8,5\n0,16,16,16,7,7,9,0,0,0,0,0,0,16,11,0,2,8,4,0,16,14,0,0,0,0,0,0,16,16,0,0,0,0,0,15,6,0,0,4,1,0,0,16,5,0,0,0,0,0,16,12,0,0,0,0,0,0,11,16,0,0,0,0,7\n0,0,14,10,14,10,0,0,0,16,15,0,0,16,7,0,0,0,0,0,0,12,9,0,0,1,0,11,16,16,0,0,0,0,0,0,0,7,16,0,0,4,3,0,0,6,16,1,0,11,9,0,0,10,8,0,0,0,12,16,15,14,0,0,3\n0,0,13,16,11,12,0,0,0,10,16,0,0,16,13,0,0,11,10,0,0,12,11,0,0,0,16,16,5,16,16,0,0,0,0,0,0,15,10,0,0,0,0,9,0,16,15,0,8,2,0,0,6,16,0,0,0,0,16,16,9,0,0,0,9\n2,0,0,0,0,16,16,0,0,0,3,0,9,14,11,0,0,0,0,13,4,16,9,0,0,0,7,6,0,16,15,0,0,0,16,16,14,12,13,14,0,0,1,2,0,7,16,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,14,0,4\n0,0,16,9,11,16,0,0,11,16,10,0,0,0,0,0,0,12,16,0,0,0,0,0,0,16,6,13,13,14,0,0,3,7,16,0,0,11,16,0,0,12,14,0,0,13,10,0,0,9,9,0,4,6,15,0,3,0,11,12,9,10,0,0,6\n0,0,11,16,8,15,3,0,0,7,4,0,0,9,13,0,0,0,0,0,0,16,13,0,0,0,0,15,12,11,0,0,0,0,0,0,0,10,12,0,0,0,0,0,0,16,9,0,0,10,16,0,0,10,10,0,0,7,16,8,9,9,0,0,3\n3,7,4,16,16,15,0,0,0,16,13,0,0,12,15,0,1,0,0,0,0,13,16,0,0,0,0,0,7,16,0,0,0,0,0,14,13,0,0,0,0,0,15,6,0,0,1,0,0,16,8,0,2,0,0,0,0,8,16,6,16,12,16,0,2\n0,11,14,7,11,11,14,0,0,0,0,0,0,11,12,2,0,0,0,0,16,15,0,0,0,0,0,0,10,15,0,0,0,0,0,16,10,0,0,3,0,0,0,8,16,0,5,0,0,0,16,13,0,0,0,0,0,0,16,16,0,0,0,0,7\n0,0,16,15,9,15,0,0,3,10,12,0,0,0,0,0,0,5,14,0,0,0,4,0,0,14,15,13,16,5,4,0,0,14,16,0,0,15,16,1,1,16,15,0,0,16,16,7,0,13,16,0,8,8,11,0,0,0,16,16,10,14,0,0,6\n0,8,16,9,16,11,0,0,0,16,16,0,0,11,10,0,0,0,0,0,0,8,15,0,0,0,0,0,13,10,0,0,0,0,2,9,16,0,0,4,0,0,10,14,0,0,0,0,9,9,10,0,0,0,0,0,0,14,16,7,16,11,12,0,2\n0,0,16,15,14,16,6,0,0,7,13,0,0,14,15,0,0,16,0,0,0,0,16,0,0,8,0,8,0,0,8,3,0,16,0,0,0,0,8,0,0,14,0,8,0,0,16,0,0,15,9,0,0,7,16,0,0,0,8,9,16,14,0,0,0\n0,0,12,6,16,16,0,0,0,16,13,0,0,0,0,0,0,16,12,0,0,0,0,0,0,16,8,10,15,12,0,1,0,8,16,0,3,4,16,0,0,16,11,0,4,15,16,3,0,12,16,0,0,9,13,0,3,0,7,16,10,16,0,0,6\n0,14,6,16,15,16,14,0,0,16,14,0,0,0,0,0,0,16,16,5,0,0,0,0,0,16,16,9,12,16,0,0,8,0,0,0,0,10,12,0,0,0,0,0,0,12,6,0,0,14,9,0,0,8,14,0,1,0,14,9,16,14,3,0,5\n0,0,13,10,14,6,16,16,0,0,0,2,0,0,13,13,0,0,0,0,0,8,15,0,0,0,0,0,0,16,16,0,0,0,0,0,16,14,0,0,0,0,0,0,11,11,0,4,0,0,0,7,16,0,0,0,0,0,0,13,9,0,0,0,7\n0,0,9,9,16,14,0,0,0,16,16,0,0,7,16,0,0,14,16,0,2,16,16,0,0,0,11,12,7,14,11,0,0,0,0,0,0,10,12,3,5,0,8,0,0,12,16,0,0,0,0,1,16,13,0,4,0,0,10,11,7,0,0,0,9\n"
+     }
+    },
+    {
+     "in": "35 32 150 0.4 0.5\n",
+     "out": "eval 92.0\ndropout on run 1 76.0\ndropout on run 2 88.0\ndropout on run 3 68.0\nrows with a different answer 12 of 25",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,16,15,10,8,9,16,0,0,0,0,0,0,7,16,0,0,5,0,0,10,16,0,0,0,0,0,0,13,8,0,0,1,0,0,7,6,0,0,0,0,0,0,16,10,0,0,0,0,0,13,16,0,0,0,0,0,0,13,16,0,0,4,0,7\n4,0,0,0,10,9,1,0,1,9,0,14,16,10,0,1,0,2,11,0,16,16,0,0,3,10,6,0,16,12,3,3,0,11,11,5,14,14,11,0,0,5,0,0,7,11,0,2,0,0,0,0,12,16,0,0,2,0,0,4,16,13,0,0,4\n0,4,16,16,11,16,0,0,6,16,10,0,0,0,0,0,0,8,15,5,0,0,0,0,0,10,6,11,16,5,0,0,0,9,16,0,0,9,9,0,0,12,9,0,0,15,15,5,0,15,16,0,5,14,6,0,0,0,13,16,16,14,0,1,6\n0,3,14,16,16,16,0,0,0,16,10,0,0,16,12,0,0,0,0,0,0,13,15,0,0,0,0,0,13,13,0,0,0,0,0,13,12,0,0,0,0,0,15,13,0,0,0,0,4,16,11,0,0,0,0,0,0,12,16,11,13,14,9,0,2\n0,2,15,16,14,16,0,0,1,16,16,0,0,16,11,0,0,0,0,0,0,7,16,0,0,0,0,0,9,14,1,0,0,0,0,11,13,0,0,0,0,0,14,12,0,0,0,0,6,15,15,0,0,0,0,0,0,9,10,16,16,13,15,0,2\n0,3,7,8,12,16,0,0,0,10,8,0,0,0,0,0,0,12,9,0,0,0,0,0,3,16,16,16,9,16,0,0,0,8,14,0,0,12,10,0,0,13,11,0,0,16,16,0,0,9,16,0,0,10,8,0,0,0,9,16,10,16,0,0,6\n0,0,12,10,12,16,0,0,0,16,16,0,0,0,0,0,0,16,16,0,0,0,0,0,0,14,14,16,12,11,0,0,0,13,15,0,0,6,14,0,0,11,13,0,0,16,16,9,0,16,12,0,0,5,13,0,0,0,16,16,16,12,0,0,6\n0,0,0,0,0,0,0,0,13,11,10,10,15,16,0,0,6,14,7,0,0,0,0,0,11,13,0,0,0,0,0,0,11,12,11,7,15,0,0,0,0,0,0,0,12,16,0,0,3,0,0,0,12,13,0,0,6,7,0,1,11,15,0,0,5\n0,0,16,16,7,13,0,0,0,11,10,0,0,13,10,0,0,0,0,0,0,15,11,0,0,0,0,13,10,16,0,0,0,0,0,0,0,10,8,0,0,0,0,0,0,16,7,0,0,9,7,0,0,16,14,0,0,4,13,4,16,9,0,0,3\n0,0,9,11,16,14,3,3,0,13,15,0,0,0,0,0,0,16,7,0,0,0,0,0,0,11,13,16,10,7,0,0,0,4,15,0,0,6,14,0,0,13,10,0,0,16,16,0,0,9,12,0,0,8,12,0,0,0,16,13,16,16,0,4,6\n0,11,12,10,11,14,16,0,4,0,0,0,0,14,9,0,3,0,0,0,9,6,0,0,4,0,0,0,12,11,0,0,0,0,0,9,12,0,0,0,0,0,0,16,11,0,0,0,0,0,13,16,0,0,0,0,0,0,15,16,0,0,0,0,7\n0,0,1,5,10,7,0,0,0,0,16,16,7,0,9,0,0,16,0,10,12,0,0,0,0,0,0,16,16,0,0,6,0,0,0,14,5,0,0,0,0,0,0,16,10,0,0,0,0,0,0,8,14,0,0,0,0,16,4,10,13,6,16,0,1\n0,0,5,16,16,16,0,0,7,13,10,0,0,9,10,0,0,0,0,0,0,14,10,0,0,0,0,0,13,16,0,0,0,0,0,15,16,1,4,0,0,0,16,9,0,0,3,0,0,13,11,0,0,0,0,4,0,13,16,16,14,16,10,0,2\n4,16,0,0,0,0,0,0,7,13,0,0,0,0,0,0,16,12,12,8,16,0,0,0,2,0,0,3,15,16,0,0,3,0,0,0,16,15,0,0,9,7,0,11,11,16,0,0,0,13,7,12,11,0,0,0,0,0,0,0,0,0,0,2,5\n7,0,0,0,16,12,0,0,0,6,0,6,16,5,0,0,0,0,15,0,16,16,0,0,0,14,0,0,9,16,0,2,0,16,16,16,14,14,16,0,0,0,0,0,12,16,0,0,0,0,0,0,16,12,0,0,0,0,0,0,11,8,0,0,4\n0,13,9,16,10,11,12,0,0,15,10,1,0,4,0,0,0,11,16,3,0,0,0,0,0,14,9,13,7,9,0,0,6,0,0,0,0,12,16,0,0,0,0,0,1,9,14,0,0,16,16,0,0,13,16,0,0,0,13,16,10,15,0,0,5\n0,0,0,15,14,6,0,0,0,9,4,15,15,0,1,0,0,11,0,13,11,0,0,0,0,0,0,16,16,0,0,8,0,0,0,15,10,0,0,0,0,0,0,16,13,0,0,0,0,0,2,16,8,0,0,0,0,16,14,16,8,6,12,0,1\n0,9,7,16,15,13,16,0,0,8,9,3,0,0,0,0,0,10,14,3,0,0,0,0,0,12,15,9,6,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,15,8,0,0,16,16,0,0,12,11,0,0,0,15,8,16,14,0,0,5\n0,0,0,0,16,15,4,0,0,0,0,11,14,16,0,0,0,0,16,0,12,14,0,0,0,16,0,0,14,11,0,0,0,11,15,10,11,16,16,0,0,0,0,0,15,16,0,0,0,3,0,0,14,4,0,0,0,0,7,9,14,15,2,0,4\n0,1,6,16,15,11,0,0,0,16,14,0,0,13,15,0,0,0,3,0,0,8,7,0,0,0,0,0,7,8,0,0,0,0,0,7,16,2,0,7,0,3,16,14,0,0,0,0,11,16,6,2,0,0,0,0,0,6,16,7,15,16,12,0,2\n0,0,9,15,16,16,0,0,8,13,9,0,0,0,0,0,0,6,14,5,0,2,0,1,0,13,8,13,11,6,0,0,0,14,16,0,0,10,16,0,0,11,8,0,0,14,13,1,0,11,10,0,0,7,15,0,0,0,16,14,16,14,0,0,6\n0,15,13,12,8,16,16,0,4,0,7,0,0,8,9,0,0,0,0,0,10,13,0,0,0,0,0,0,11,7,0,1,0,0,0,16,9,0,0,0,0,0,0,7,16,0,9,0,0,0,16,8,0,0,0,6,0,0,12,8,0,0,0,0,7\n0,9,16,13,12,16,13,2,0,0,3,0,0,12,6,0,0,0,2,0,10,12,0,0,4,0,0,1,13,11,0,0,0,0,0,10,8,0,0,0,0,0,0,7,15,0,1,0,0,0,14,8,0,0,0,7,0,0,8,16,0,0,4,0,7\n0,5,13,10,14,16,0,0,0,10,16,0,1,14,10,0,0,16,14,0,0,16,16,0,0,0,10,16,14,12,0,0,0,16,14,0,0,10,16,0,0,13,16,0,0,11,10,0,0,10,16,0,0,12,13,0,0,0,16,10,9,10,2,0,8\n0,0,11,14,12,14,0,0,0,13,12,0,0,9,16,0,0,1,0,0,0,6,14,0,0,1,0,15,16,16,0,0,0,0,0,0,0,10,7,0,0,0,0,0,0,8,9,0,0,16,13,0,0,16,16,0,0,5,11,5,16,15,0,1,3\n0,6,13,16,10,16,0,0,0,16,15,0,0,13,15,0,0,15,16,0,3,16,11,0,0,0,16,16,16,16,0,0,0,16,13,0,0,11,16,0,0,11,10,0,0,14,7,0,0,15,12,0,0,13,16,0,0,0,9,16,16,16,0,0,8\n0,0,8,16,16,16,0,0,0,16,16,0,0,16,13,0,0,10,16,0,0,16,13,0,9,0,16,8,7,9,14,0,0,0,0,0,0,9,9,0,0,0,0,2,0,9,13,0,2,0,0,0,14,15,0,3,0,3,16,15,16,0,0,0,9\n0,4,12,14,15,15,0,0,2,7,16,0,0,11,11,0,1,0,0,0,0,16,16,0,0,0,0,3,12,12,0,0,0,0,0,15,14,2,6,0,0,0,10,7,0,0,0,4,0,16,16,0,0,0,0,0,0,11,9,16,16,16,16,0,2\n0,0,0,2,0,0,13,14,0,4,0,0,0,7,16,0,0,0,0,0,0,9,12,0,0,0,0,0,12,12,3,3,0,3,0,0,5,16,0,7,0,0,0,11,13,0,0,0,0,0,0,14,13,0,0,0,0,0,0,0,0,0,0,0,7\n0,0,16,9,9,11,0,0,0,9,9,0,0,16,13,0,1,0,0,0,0,16,16,0,0,9,0,16,16,7,0,0,0,0,0,4,0,14,16,0,0,0,0,0,0,7,16,0,0,7,16,0,5,16,16,0,0,0,16,16,16,16,0,0,3\n0,0,7,8,14,16,0,0,7,12,13,0,0,4,7,7,0,10,13,0,0,14,14,0,0,0,15,16,16,15,0,0,0,16,12,0,0,16,9,0,0,10,11,0,0,16,14,2,0,11,16,0,0,9,14,0,0,0,6,12,11,10,4,0,8\n0,3,6,9,7,16,0,0,0,15,14,0,0,15,12,0,0,12,0,0,0,0,16,2,0,6,0,0,0,0,8,0,0,15,0,0,0,0,9,0,0,16,0,0,0,0,16,0,0,14,16,0,0,10,16,0,1,0,16,16,8,13,0,0,0\n0,0,0,6,12,0,0,0,0,5,8,16,7,0,7,0,0,16,0,15,16,0,0,0,0,0,0,9,13,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,16,3,0,0,0,0,0,9,15,0,0,0,0,16,12,9,11,8,12,0,1\n0,0,16,11,13,16,0,0,0,9,14,0,0,10,11,0,0,16,14,0,0,12,16,0,0,0,16,16,13,16,6,0,0,0,0,0,4,16,12,11,3,0,4,0,0,13,9,0,0,0,0,0,10,16,0,2,0,0,10,14,11,0,0,0,9\n0,0,10,15,11,16,0,0,2,10,7,0,1,5,7,0,0,13,13,0,0,16,6,0,0,0,12,11,11,16,0,0,0,16,14,0,0,15,16,0,0,5,15,0,0,13,13,0,0,16,16,0,0,16,8,0,0,4,13,12,16,16,0,0,8\n0,0,0,0,9,12,0,0,0,0,0,16,10,16,0,4,0,0,12,0,14,16,0,0,0,16,0,0,16,8,0,0,0,16,11,16,15,16,16,0,0,0,0,0,15,16,0,0,0,0,0,0,16,8,0,0,0,0,0,2,16,10,6,0,4\n0,1,10,11,16,11,0,0,0,12,8,0,0,6,14,0,0,8,0,0,0,0,8,0,0,9,0,0,1,0,8,0,0,5,0,0,0,0,8,0,0,15,0,0,0,0,16,0,0,10,16,0,0,13,13,0,0,0,13,14,8,13,0,0,0\n0,11,15,12,7,13,6,0,5,0,0,0,0,12,13,0,0,0,0,0,11,14,0,0,0,0,0,0,8,10,0,0,0,0,0,12,4,0,0,3,0,0,0,16,9,0,0,0,0,1,14,11,0,0,0,3,0,0,6,12,4,0,0,0,7\n0,0,0,6,16,0,0,0,0,0,8,15,13,0,0,0,1,16,0,12,13,0,0,0,0,0,0,12,10,0,0,0,0,0,0,13,5,0,0,0,0,0,0,12,15,0,0,0,0,0,5,16,16,0,0,0,0,14,11,16,10,16,16,0,1\n0,0,9,13,9,16,4,0,0,14,7,0,0,14,11,0,0,0,0,0,0,12,10,0,0,0,0,6,16,8,0,0,0,0,4,0,0,11,4,0,0,0,0,2,0,11,11,0,3,9,15,0,0,16,16,0,0,5,14,13,9,16,0,0,3\n0,4,16,12,7,10,0,0,0,12,14,0,0,11,10,0,0,8,0,0,0,0,11,0,0,14,0,0,0,0,9,0,0,11,0,0,3,0,7,0,0,16,0,0,0,0,16,0,0,15,16,0,0,13,16,0,0,0,16,7,16,14,0,0,0\n0,7,14,16,16,16,0,0,3,16,14,0,0,9,16,0,0,15,15,0,0,13,16,0,0,0,16,11,13,10,0,3,0,13,9,2,0,11,9,0,2,8,14,0,0,16,16,0,0,9,9,0,0,11,12,0,0,1,8,16,16,9,0,0,8\n0,4,12,9,16,16,0,0,0,12,8,0,2,9,12,0,0,3,0,0,0,7,13,0,0,6,0,16,10,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,9,15,0,0,9,14,2,0,16,11,2,0,0,14,15,16,14,0,0,3\n0,0,9,14,16,13,0,0,0,15,12,0,0,16,7,0,0,4,11,0,0,16,10,0,9,0,14,16,14,13,10,3,0,1,0,0,0,5,8,0,2,0,0,4,0,16,10,0,6,0,0,0,16,16,0,0,0,0,16,15,10,0,0,0,9\n0,0,9,16,7,10,6,0,0,5,16,0,0,16,15,0,0,16,0,0,0,0,15,0,0,6,0,2,0,0,16,9,0,13,0,4,0,0,10,0,0,10,0,1,0,0,16,0,0,16,10,0,0,15,15,0,0,0,8,5,10,15,0,4,0\n0,0,16,13,4,16,0,0,0,12,12,0,0,15,13,0,3,16,0,0,0,0,14,0,0,4,0,9,0,0,16,8,0,12,0,0,0,0,12,0,0,8,0,2,0,0,11,0,0,12,11,0,0,8,15,0,0,0,15,7,9,16,0,0,0\n0,0,5,16,5,7,0,0,0,15,10,0,0,15,16,0,0,4,11,0,0,12,10,0,0,0,16,7,5,16,16,0,0,0,0,0,0,16,11,0,0,0,0,3,0,12,7,0,7,0,0,4,16,8,0,3,0,0,10,13,11,0,0,0,9\n0,0,15,16,14,9,0,0,0,5,9,0,0,12,16,0,0,16,0,0,0,0,15,0,0,6,0,3,0,0,16,0,0,16,0,0,0,0,14,0,0,13,0,8,0,0,15,0,0,16,13,0,0,14,10,0,1,0,11,11,9,7,0,0,0\n0,2,8,14,16,11,0,0,0,12,16,0,0,12,12,0,0,11,14,0,0,16,9,0,0,0,16,10,12,15,14,0,0,0,0,0,0,7,16,10,3,0,0,0,0,10,8,0,0,0,0,0,9,16,3,1,0,0,11,16,12,0,2,0,9\n0,0,0,0,16,11,0,0,0,0,0,16,14,16,0,0,0,0,15,0,16,15,0,0,0,16,0,0,16,8,0,0,1,16,8,16,16,13,16,0,0,0,0,0,16,15,0,0,0,0,0,0,9,7,0,0,0,0,0,0,11,15,10,0,4\n0,0,0,7,14,0,0,0,0,6,16,16,13,0,0,0,0,15,0,6,10,0,0,0,0,0,0,10,11,0,0,0,0,0,0,10,6,0,0,0,0,4,0,10,13,0,0,0,0,0,8,8,11,10,0,0,0,16,16,16,13,12,15,0,1\n4,0,12,16,13,7,0,0,3,16,15,0,7,5,13,0,0,11,11,0,0,8,8,0,0,0,13,12,16,16,0,0,0,13,16,0,0,16,16,0,0,7,13,0,0,12,12,0,0,16,16,0,0,13,12,0,0,0,7,15,16,16,0,0,8\n0,0,0,14,16,0,0,0,0,1,16,10,16,0,0,0,0,16,4,7,16,2,0,0,3,0,0,6,7,0,0,0,0,0,3,16,13,0,0,0,0,0,0,10,16,1,0,0,0,0,8,13,16,7,0,0,0,7,16,4,10,15,8,0,1\n0,0,11,9,16,10,0,0,0,16,16,1,0,9,13,0,0,0,0,0,0,16,7,0,0,0,0,0,16,13,0,0,2,0,0,14,16,0,0,0,0,0,14,14,0,0,0,0,0,16,14,0,0,0,0,0,0,16,8,16,12,16,9,0,2\n0,0,0,0,0,0,4,0,3,0,0,16,8,15,16,0,0,0,10,4,0,0,4,2,0,0,7,9,3,0,0,0,0,0,16,7,8,15,11,0,0,0,5,16,0,0,16,7,0,0,16,8,4,1,12,10,0,0,8,15,0,6,7,14,6\n0,0,11,5,16,16,0,0,0,12,16,0,0,14,12,0,0,0,0,0,0,6,15,0,0,5,0,14,9,13,0,0,0,0,0,0,0,8,14,0,0,0,0,0,0,16,16,0,0,9,11,0,6,8,12,0,0,0,12,10,14,13,0,4,3\n0,9,14,16,11,15,12,0,0,16,16,4,0,0,0,0,3,16,16,5,0,0,0,0,0,16,13,15,14,4,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,16,14,0,0,9,12,0,0,10,5,0,0,0,11,16,16,16,1,0,5\n2,0,6,14,6,0,0,0,1,10,0,14,16,0,0,0,7,0,0,14,16,0,0,0,12,15,7,14,11,13,0,0,3,1,0,16,7,0,0,1,0,0,0,14,12,0,0,0,0,0,0,16,14,0,0,0,0,0,0,1,0,0,0,2,4\n0,0,15,15,16,16,0,0,0,10,12,0,4,12,7,0,0,7,9,0,0,15,15,0,0,0,16,16,14,8,6,0,0,0,0,0,0,11,16,2,4,0,0,0,0,7,14,0,0,2,0,0,16,16,0,11,0,0,11,5,16,0,0,1,9\n0,16,14,5,16,9,11,0,4,5,13,4,0,0,0,0,0,8,13,0,0,0,0,0,0,16,16,16,13,16,0,0,0,0,3,0,0,7,15,0,0,7,0,0,0,12,13,0,0,8,10,0,3,8,5,0,0,0,7,4,11,10,0,0,5\n"
+     }
+    },
+    {
+     "in": "40 20 120 0.6 0.6\n",
+     "out": "eval 100.0\ndropout on run 1 70.0\ndropout on run 2 75.0\ndropout on run 3 80.0\nrows with a different answer 10 of 20",
+     "files": {
+      "digits.csv": "p0,p1,p2,p3,p4,p5,p6,p7,p8,p9,p10,p11,p12,p13,p14,p15,p16,p17,p18,p19,p20,p21,p22,p23,p24,p25,p26,p27,p28,p29,p30,p31,p32,p33,p34,p35,p36,p37,p38,p39,p40,p41,p42,p43,p44,p45,p46,p47,p48,p49,p50,p51,p52,p53,p54,p55,p56,p57,p58,p59,p60,p61,p62,p63,digit\n0,0,6,9,16,15,0,0,0,16,9,0,0,9,16,0,0,0,0,0,0,16,14,0,0,0,0,16,16,16,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,8,16,0,0,6,16,0,3,15,6,3,0,0,16,15,14,16,0,7,3\n0,16,8,7,15,12,10,0,0,16,16,0,0,0,0,0,0,14,16,4,0,0,0,0,2,16,16,12,7,9,0,0,6,0,0,0,2,16,16,0,0,0,0,0,0,12,14,0,0,12,16,0,0,10,10,0,0,0,12,16,9,14,0,0,5\n0,3,0,0,0,0,0,0,0,0,9,11,16,10,10,0,0,3,12,16,0,0,15,13,0,0,5,0,0,0,0,9,0,0,11,0,0,0,0,15,0,0,16,0,0,0,0,13,0,0,8,0,0,0,0,14,0,0,16,16,0,0,12,12,0\n0,0,15,13,16,12,0,0,0,15,11,0,0,12,10,0,0,0,0,0,0,14,10,0,0,0,0,0,15,12,0,0,0,0,0,15,16,0,4,4,0,0,11,6,0,0,0,0,11,13,8,0,0,0,0,0,0,13,13,9,9,12,11,2,2\n0,0,0,0,0,0,0,0,0,0,0,10,16,0,0,0,0,0,6,7,16,0,0,0,0,16,3,15,16,0,0,0,10,0,0,16,7,0,0,0,9,16,16,16,11,9,0,0,0,0,0,6,16,0,1,3,4,0,0,16,15,0,0,0,4\n0,0,0,16,16,5,0,0,0,1,13,10,12,0,6,0,0,11,0,12,16,0,0,0,0,0,0,10,9,0,0,0,0,0,0,10,16,5,0,0,0,0,0,14,16,0,4,0,0,0,0,15,8,0,0,0,0,10,10,16,9,8,16,0,1\n0,0,8,16,10,11,0,0,0,16,11,0,4,16,13,0,4,16,9,0,0,12,11,0,0,1,10,13,15,16,11,0,0,0,0,0,0,12,16,4,9,0,5,0,0,16,15,0,0,0,0,0,12,16,0,5,0,0,15,15,10,0,0,0,9\n4,0,12,11,16,12,0,0,0,15,16,0,2,14,16,0,0,13,16,0,0,16,10,0,0,0,7,16,10,14,0,0,0,16,13,0,0,11,6,0,0,6,11,0,4,13,10,0,0,11,12,0,0,8,10,0,0,0,6,16,16,16,0,0,8\n0,0,0,0,16,5,0,0,0,0,0,16,12,16,0,0,0,0,16,0,16,15,0,0,0,16,0,0,16,11,0,0,0,16,16,16,12,13,16,0,0,0,0,0,7,16,0,0,0,0,0,0,16,8,0,1,0,0,1,4,10,12,5,2,4\n0,0,8,12,12,14,0,0,0,12,16,0,0,16,15,3,0,9,7,2,0,16,16,0,0,0,12,15,5,10,13,0,0,0,3,0,0,11,13,0,0,0,0,3,0,12,10,0,0,0,0,0,15,9,0,0,0,0,16,10,10,0,0,0,9\n0,0,15,16,9,12,0,0,0,14,4,0,0,0,0,0,0,15,16,9,0,0,0,0,0,16,9,16,10,5,0,0,0,14,9,0,0,7,16,0,0,16,7,0,0,16,15,1,0,11,15,2,1,8,7,0,0,0,16,15,16,15,0,0,6\n2,12,7,15,11,10,16,0,0,16,15,0,0,0,0,0,0,16,10,4,0,0,0,2,0,16,16,11,16,15,0,0,9,0,0,0,0,16,15,0,0,0,0,0,0,11,11,0,0,6,10,3,0,11,13,0,0,0,5,16,16,16,4,0,5\n0,2,16,16,5,0,0,0,0,0,10,13,1,0,0,0,0,0,15,9,14,16,16,2,0,0,0,0,0,0,16,9,0,0,0,0,0,0,16,10,0,0,9,16,0,0,10,14,0,0,0,9,11,12,16,0,0,0,0,0,0,0,0,0,5\n0,0,14,16,10,16,0,0,0,8,16,0,0,10,7,0,1,11,16,0,0,15,16,0,6,0,7,7,9,12,16,0,0,0,0,0,0,11,16,2,0,0,0,5,0,11,8,0,3,0,0,0,5,15,0,0,0,0,13,16,9,0,0,0,9\n0,0,0,8,15,0,0,0,0,0,16,11,11,0,0,0,0,15,0,16,16,0,0,0,0,0,0,8,7,0,0,0,0,3,0,16,11,0,0,0,0,0,0,6,16,0,0,0,0,0,7,10,15,9,0,2,0,9,16,7,14,16,8,2,1\n0,0,11,12,15,16,0,0,0,11,7,0,0,14,15,0,0,0,0,4,0,13,4,0,0,0,0,12,13,15,0,0,0,0,0,0,0,16,12,0,0,0,0,0,3,14,15,2,0,4,16,0,5,10,7,0,0,0,16,16,14,16,0,1,3\n0,0,16,5,16,16,0,0,1,14,7,0,7,9,10,6,0,16,14,0,0,6,16,0,0,0,11,13,15,11,0,0,0,16,16,0,0,9,16,0,0,13,16,0,0,16,11,0,0,16,15,0,0,16,15,0,0,0,13,9,12,12,0,0,8\n0,0,10,9,15,16,0,0,0,16,16,3,0,4,0,0,0,10,10,0,2,0,0,0,0,9,16,10,16,13,0,0,0,11,16,0,0,7,10,0,0,16,6,0,0,14,16,4,0,16,10,0,0,9,16,0,0,0,16,14,13,16,0,0,6\n0,16,9,12,8,13,14,0,5,0,0,0,0,12,16,0,0,8,0,0,14,6,0,0,0,0,0,0,9,16,0,0,0,0,0,9,16,0,0,0,0,0,0,16,14,0,0,0,0,0,12,16,0,0,0,0,0,0,9,15,0,4,0,0,7\n0,0,15,16,15,16,0,0,2,10,4,0,0,0,0,0,0,8,10,1,0,0,0,0,0,16,7,13,9,9,0,0,0,8,9,0,0,10,7,0,0,16,13,0,0,16,16,8,0,16,16,0,4,7,4,4,2,0,16,16,15,13,0,0,6\n13,16,0,0,6,12,0,0,4,0,0,0,14,13,0,0,0,0,2,11,14,0,0,0,3,0,8,16,0,5,0,0,0,16,16,0,0,1,0,0,10,8,0,0,0,1,0,0,8,16,11,9,12,16,0,0,0,0,1,0,0,0,0,0,2\n0,3,13,16,11,16,0,0,0,16,16,0,0,10,14,0,0,9,16,0,3,11,11,0,0,0,16,13,16,16,0,0,0,14,8,0,0,9,6,0,0,10,11,0,0,9,16,0,0,15,16,0,0,5,13,0,0,0,16,13,15,13,0,0,8\n1,7,16,14,14,16,16,0,0,16,15,1,0,0,0,0,0,4,13,0,0,0,0,0,0,7,6,16,10,10,0,0,0,2,0,0,3,13,15,0,0,7,0,0,0,7,16,0,0,5,9,0,2,8,15,0,0,0,12,5,13,5,0,8,5\n0,16,9,13,15,10,10,0,0,0,4,0,0,10,14,2,0,0,0,0,9,13,0,0,0,0,0,0,12,11,0,0,0,0,0,14,11,4,0,0,0,0,0,9,16,0,6,0,0,0,16,6,1,1,0,2,0,0,13,9,0,0,0,0,7\n0,4,0,0,0,0,14,10,0,0,1,0,0,11,15,0,0,0,0,0,0,7,10,0,0,0,0,1,12,4,0,0,0,0,0,0,16,16,4,0,0,0,0,16,16,0,0,0,0,0,0,6,6,0,0,0,0,0,0,0,0,0,0,0,7\n0,0,0,12,15,9,12,0,0,0,11,7,0,0,13,10,0,0,0,0,0,0,16,16,0,0,0,0,15,16,15,0,0,0,0,0,0,0,16,8,0,0,4,0,0,0,16,13,4,0,13,6,0,0,16,16,0,0,3,6,6,16,13,0,3\n0,0,0,7,9,0,0,0,0,4,12,12,11,0,3,0,0,10,0,8,16,0,0,0,0,0,0,16,15,0,0,0,0,0,0,13,6,0,0,0,2,0,0,15,15,1,0,0,0,0,0,16,9,1,0,6,0,8,9,10,15,16,13,0,1\n0,0,0,10,13,0,0,0,0,6,10,16,8,0,0,0,0,16,2,16,16,0,0,0,0,0,0,10,16,1,0,0,0,0,0,15,14,0,0,0,0,0,0,12,16,0,0,0,0,0,0,11,8,0,0,0,0,16,16,10,7,10,12,0,1\n0,0,16,16,9,10,5,0,0,6,14,0,0,13,16,0,0,10,0,0,0,0,16,0,0,5,0,0,0,0,15,10,0,15,0,0,0,0,9,0,0,15,0,0,0,0,12,0,0,13,7,0,0,9,13,0,4,0,16,7,15,13,0,0,0\n0,0,14,14,16,12,3,0,0,8,5,0,0,16,7,0,0,0,0,0,0,15,9,0,0,0,0,9,16,11,0,0,4,0,0,0,0,10,4,0,0,0,0,0,0,13,16,0,0,12,6,0,0,16,16,0,0,5,16,15,14,10,0,0,3\n0,11,14,12,16,4,12,0,8,0,0,0,0,11,14,0,0,0,0,0,12,16,0,0,0,0,0,0,10,10,0,0,0,0,0,9,8,3,4,0,0,0,0,16,11,0,0,0,4,0,11,16,0,0,0,0,0,0,11,14,0,0,0,0,7\n2,0,0,0,11,14,0,0,0,5,0,12,10,13,0,0,0,0,10,0,12,16,0,0,0,6,0,4,10,16,0,0,0,6,13,8,4,8,16,0,0,5,0,0,9,16,0,0,0,0,0,0,15,14,0,0,0,0,0,1,14,6,0,0,4\n0,16,11,7,14,0,0,0,16,9,0,0,7,16,0,0,0,0,0,0,11,9,0,0,4,0,16,16,13,0,0,0,0,0,0,0,14,13,0,0,0,0,0,0,9,12,0,0,15,16,0,5,16,16,5,0,0,16,16,9,16,0,1,0,3\n0,0,0,11,15,5,0,0,0,0,15,15,13,0,0,0,0,16,0,16,10,0,0,0,0,0,2,12,15,0,0,1,0,0,0,16,5,3,0,0,0,0,0,11,16,0,0,0,0,0,0,16,10,0,0,0,0,15,4,15,6,6,16,0,1\n0,6,16,14,7,16,0,0,4,10,10,0,0,6,16,0,0,16,16,0,0,14,15,0,0,0,11,16,16,14,0,0,0,16,14,0,0,6,6,0,0,9,10,0,0,8,11,0,0,16,15,4,0,11,16,0,0,0,15,12,15,16,0,0,8\n0,0,14,14,7,9,0,0,0,13,16,0,0,16,11,0,0,8,13,0,0,15,16,0,7,0,11,16,9,12,13,0,0,0,0,0,1,5,11,0,0,0,0,6,2,11,15,0,4,0,0,0,16,16,0,0,4,2,10,16,16,0,2,0,9\n0,0,11,9,10,7,0,0,4,14,8,0,1,8,11,3,0,15,12,0,0,16,11,0,0,0,11,8,15,16,0,0,0,16,14,0,0,16,9,0,0,9,10,0,0,15,15,0,0,8,16,0,0,14,13,0,0,7,8,11,11,16,0,0,8\n0,3,4,8,16,11,0,0,0,11,14,0,0,12,16,0,0,6,0,0,0,0,12,0,3,14,0,0,0,0,11,0,0,10,0,0,0,0,7,0,2,13,0,0,0,0,16,0,0,4,10,0,0,9,14,0,0,0,9,7,5,16,0,0,0\n0,0,0,14,13,0,0,0,0,0,16,14,5,0,0,0,3,9,0,12,15,0,0,0,3,0,0,10,15,0,0,0,0,0,0,11,15,0,0,0,0,3,0,9,16,0,0,0,0,0,0,12,8,1,0,3,0,12,16,9,11,12,16,1,1\n0,0,0,13,16,12,16,0,0,3,7,10,0,0,8,16,0,0,0,0,0,0,16,15,0,0,0,0,0,16,16,0,0,0,0,0,14,10,0,0,0,0,0,11,12,0,0,2,0,0,12,16,4,3,0,0,0,0,14,16,12,11,16,16,2\n0,11,16,12,11,6,16,0,0,0,4,0,3,10,13,0,1,0,0,0,11,13,0,0,0,0,0,0,12,16,0,0,0,0,2,16,11,0,0,0,0,0,0,9,14,0,8,0,0,0,15,11,0,0,3,0,0,0,15,16,0,0,0,0,7\n0,13,11,16,16,14,16,3,0,13,14,2,0,3,0,0,0,12,15,0,0,0,0,0,0,8,7,13,16,11,4,0,0,0,0,0,0,9,15,0,0,9,0,0,0,16,11,0,0,6,6,0,8,10,16,0,0,0,15,6,16,10,0,0,5\n0,16,14,8,9,16,10,0,0,6,14,6,0,0,0,4,0,4,16,0,0,0,0,0,0,12,16,16,11,16,0,0,0,0,0,0,0,9,16,0,0,2,0,0,0,13,16,0,0,7,6,0,8,16,13,0,0,0,13,16,7,8,0,0,5\n0,7,11,12,13,14,1,0,0,16,16,0,0,16,13,0,0,0,0,1,0,15,16,0,0,0,0,0,14,12,0,0,0,0,0,12,16,0,0,0,0,0,16,10,0,3,0,0,0,14,9,0,0,2,0,4,0,9,16,16,8,16,16,4,2\n2,10,9,16,11,7,16,0,0,0,5,0,0,12,13,0,0,0,0,0,14,16,1,0,0,0,0,0,11,8,0,0,0,0,0,12,11,0,0,0,0,0,0,6,16,0,2,0,0,0,9,16,0,0,0,0,0,0,9,10,0,0,0,0,7\n5,4,0,0,16,14,0,0,0,9,0,12,16,12,0,0,0,2,14,0,16,9,0,0,0,11,0,0,14,16,1,0,0,10,11,14,6,9,12,0,0,0,0,0,12,13,0,0,0,0,0,0,16,14,0,0,0,0,0,0,12,12,0,0,4\n0,0,8,12,8,16,0,0,0,13,14,0,0,0,0,0,1,11,8,0,0,0,4,0,0,16,12,16,16,12,0,0,0,14,16,0,0,13,16,0,0,16,6,0,0,16,16,9,0,13,16,0,0,14,11,0,0,0,7,16,9,14,0,0,6\n0,16,8,15,14,0,0,0,16,8,0,4,0,0,0,0,4,16,0,0,0,0,0,0,14,11,9,16,11,0,0,0,12,11,0,0,9,15,1,0,15,12,0,0,8,16,2,0,13,16,0,8,8,4,0,0,0,13,12,16,11,0,0,0,6\n0,1,5,12,9,11,0,0,3,7,11,0,0,16,9,0,0,14,0,0,0,4,11,0,0,14,0,0,1,0,13,0,0,10,0,0,0,2,13,0,0,16,0,3,0,0,12,0,0,7,11,0,0,16,16,0,0,0,15,11,10,16,0,0,0\n0,0,11,11,13,7,0,0,1,16,6,0,6,12,12,2,0,14,9,0,0,11,9,0,0,0,13,9,16,11,0,0,0,16,16,0,0,16,12,0,0,6,16,0,0,16,15,0,0,13,16,0,0,16,9,0,0,0,10,11,10,16,0,0,8\n0,0,7,11,16,15,0,0,0,11,13,0,0,10,11,0,0,0,0,0,1,9,16,0,0,0,0,0,16,10,0,0,0,0,0,11,11,0,0,0,0,0,16,7,0,0,8,0,0,16,8,0,0,0,0,0,0,9,16,16,14,12,10,0,2\n0,0,6,14,11,16,0,0,0,16,12,0,0,0,0,0,0,14,16,0,1,0,0,0,0,16,10,16,16,6,0,0,0,12,16,0,0,16,16,0,0,14,14,0,0,14,16,0,0,16,16,0,0,14,11,0,0,0,11,15,16,16,0,0,6\n0,0,0,1,7,5,0,0,0,0,0,11,9,16,0,0,0,0,11,0,16,16,2,0,0,16,0,0,8,10,0,0,0,11,10,16,16,15,16,0,0,0,0,0,12,15,4,0,0,0,0,0,13,8,0,0,0,0,0,5,12,10,8,0,4\n0,0,6,15,9,12,0,0,0,13,9,4,0,9,5,0,0,0,0,0,0,10,9,0,0,0,0,16,16,13,0,0,0,0,0,0,0,12,10,0,0,0,0,0,0,14,15,0,0,16,6,3,0,14,15,0,0,7,15,16,11,7,0,2,3\n0,2,9,14,16,11,0,0,0,11,11,0,0,11,5,0,0,0,0,0,0,16,7,0,1,0,0,0,16,16,0,1,2,0,0,11,12,0,0,6,0,0,9,16,0,0,0,0,7,13,8,0,0,0,0,0,0,5,12,11,13,16,16,0,2\n0,0,12,16,8,16,0,0,0,9,15,0,0,16,10,0,0,10,0,0,0,0,14,0,0,13,0,4,0,0,8,0,0,9,0,0,0,0,13,0,0,14,0,3,0,0,16,0,0,16,10,0,0,6,11,0,0,0,7,10,16,7,0,0,0\n0,0,16,16,12,10,0,0,0,15,16,0,0,9,16,0,0,16,16,0,0,16,15,0,0,0,16,16,7,7,16,0,0,1,0,0,0,12,16,8,4,0,8,0,0,7,9,0,0,0,0,0,16,12,0,1,0,0,16,16,9,0,0,0,9\n0,0,15,8,12,11,0,0,0,9,13,0,0,9,8,0,0,8,12,0,0,15,16,4,0,0,14,14,16,6,12,0,0,0,0,0,0,9,14,0,11,0,2,0,2,13,16,0,0,0,0,0,16,13,0,5,0,0,15,11,14,0,2,0,9\n1,0,0,0,14,12,0,0,0,5,0,10,12,12,0,0,0,3,16,0,16,15,0,0,0,14,9,0,16,16,0,0,0,7,13,11,5,4,14,0,1,7,0,0,7,11,1,0,0,0,0,0,16,15,0,0,0,0,0,0,16,8,0,3,4\n0,0,11,11,11,16,7,0,0,4,10,0,0,16,16,0,0,16,0,0,0,0,16,0,0,7,0,0,0,0,16,2,0,9,0,0,0,0,7,0,0,15,0,0,0,0,11,0,0,16,15,0,0,10,16,0,0,0,7,16,9,16,4,0,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "eval 85.0; dropout on run 1 65.0; rows with a different answer 15 of 20."
+    },
+    {
+     "test": 1,
+     "why": "eval 88.0; dropout on run 1 84.0; rows with a different answer 8 of 25."
+    },
+    {
+     "test": 2,
+     "why": "eval 80.0; dropout on run 1 45.0; rows with a different answer 14 of 20."
+    }
+   ],
+   "hints": {
+    "idea": "A trained network must answer in eval mode; leaving dropout on adds noise to every answer.",
+    "approach": "Train once. Then H = ReLU(Xt @ W1 + b1) for the test rows; eval uses H; each run uses H * mask / keep with a new mask from rng2.",
+    "outline": "Read, scale, one-hot; train; eval accuracy; three masked runs with accuracy; count rows that ever changed; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV, scale by 16, one-hot the training labels; read the settings.",
+     "Train with the 8.2 loop (masks from default_rng(1)).",
+     "Eval mode: H = ReLU(Xt @ W1 + b1), pred = argmax(H @ W2 + b2), accuracy.",
+     "Three runs: a new mask from rng2 each time, pred, accuracy; mark rows whose pred differs from eval.",
+     "Print eval, the three runs and the count."
+    ],
+    "why": "Dropout on at prediction time changes answers from call to call: some test rows get a different digit each time, and the accuracy usually drops. model.eval() is not optional. Time O(epochs n 64 hidden)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef softmax(Z):\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef init(hidden):\n    rng0 = np.random.default_rng(0)\n    W1 = rng0.normal(0, np.sqrt(2 / 64), (64, hidden))\n    W2 = rng0.normal(0, np.sqrt(2 / hidden), (hidden, 10))\n    return W1, np.zeros(hidden), W2, np.zeros(10)\n\n\ndef train(X, Y, hidden, keep, epochs, lr):\n    W1, b1, W2, b2 = init(hidden)\n    rng = np.random.default_rng(1)\n    for _ in range(epochs):\n        H = np.maximum(0, X @ W1 + b1)\n        mask = rng.random(H.shape) < keep\n        Hd = H * mask / keep\n        dZ2 = (softmax(Hd @ W2 + b2) - Y) / len(X)\n        dH = (dZ2 @ W2.T) * mask / keep\n        dZ1 = dH * (H > 0)\n        W2 -= lr * Hd.T @ dZ2\n        b2 -= lr * dZ2.sum(axis=0)\n        W1 -= lr * X.T @ dZ1\n        b1 -= lr * dZ1.sum(axis=0)\n    return W1, b1, W2, b2\n\ndf = pd.read_csv(\"digits.csv\")\nimgs = df[[f\"p{k}\" for k in range(64)]].to_numpy().reshape(-1, 8, 8)\ny = df[\"digit\"].to_numpy()\nX = imgs.reshape(len(imgs), 64) / 16\nn_train, hidden, epochs, lr, keep = input().split()\nn_train, hidden, epochs, lr, keep = int(n_train), int(hidden), int(epochs), float(lr), float(keep)\nY = np.eye(10)[y]\nW1, b1, W2, b2 = train(X[:n_train], Y[:n_train], hidden, keep, epochs, lr)\nXt, yt = X[n_train:], y[n_train:]\n\nH = np.maximum(0, Xt @ W1 + b1)\npred_eval = (H @ W2 + b2).argmax(axis=1)\nprint(f\"eval {100 * np.mean(pred_eval == yt):.1f}\")\nrng2 = np.random.default_rng(2)\nchanged = np.zeros(len(yt), dtype=bool)\nfor run in range(1, 4):\n    Hd = H * (rng2.random(H.shape) < keep) / keep\n    pred = (Hd @ W2 + b2).argmax(axis=1)\n    changed |= pred != pred_eval\n    print(f\"dropout on run {run} {100 * np.mean(pred == yt):.1f}\")\nprint(f\"rows with a different answer {int(changed.sum())} of {len(yt)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\ndef softmax(Z):\n    Z = Z - Z.max(axis=1, keepdims=True)\n    E = np.exp(Z)\n    return E / E.sum(axis=1, keepdims=True)\n\n\ndef init(hidden):\n    rng0 = np.random.default_rng(0)\n    W1 = rng0.normal(0, np.sqrt(2 / 64), (64, hidden))\n    W2 = rng0.normal(0, np.sqrt(2 / hidden), (hidden, 10))\n    return W1, np.zeros(hidden), W2, np.zeros(10)\n\n\ndef train(X, Y, hidden, keep, epochs, lr):\n    W1, b1, W2, b2 = init(hidden)\n    rng = np.random.default_rng(1)\n    for _ in range(epochs):\n        H = np.maximum(0, X @ W1 + b1)\n        mask = rng.random(H.shape) < keep\n        Hd = H * mask / keep\n        dZ2 = (softmax(Hd @ W2 + b2) - Y) / len(X)\n        dH = (dZ2 @ W2.T) * mask / keep\n        dZ1 = dH * (H > 0)\n        W2 -= lr * Hd.T @ dZ2\n        b2 -= lr * dZ2.sum(axis=0)\n        W1 -= lr * X.T @ dZ1\n        b1 -= lr * dZ1.sum(axis=0)\n    return W1, b1, W2, b2\n\ndf = pd.read_csv(\"digits.csv\")\nimgs = df[[f\"p{k}\" for k in range(64)]].to_numpy().reshape(-1, 8, 8)\ny = df[\"digit\"].to_numpy()\nX = imgs.reshape(len(imgs), 64) / 16\nn_train, hidden, epochs, lr, keep = input().split()\nn_train, hidden, epochs, lr, keep = int(n_train), int(hidden), int(epochs), float(lr), float(keep)\nY = np.eye(10)[y]\nW1, b1, W2, b2 = train(X[:n_train], Y[:n_train], hidden, keep, epochs, lr)\nXt, yt = X[n_train:], y[n_train:]\n# eval mode accuracy on the test rows, then 3 runs with dropout left on (masks from np.random.default_rng(2))\nprint(f\"eval {0:.1f}\")\nfor run in range(1, 4):\n    print(f\"dropout on run {run} {0:.1f}\")\nprint(f\"rows with a different answer {0} of {len(yt)}\")\n"
+   },
+   "mistake": {
+    "text": "Comparing each run with the true labels to count changed rows.",
+    "why": "A changed answer means different from the eval-mode answer, right or wrong; compare pred with pred_eval."
+   }
+  },
+  {
+   "id": "dl-16-1-q10",
+   "display": "16.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Flats: one request at a time",
+   "prompt": "flats.csv has area_sqft, bedrooms, age_years, locality and price_lakh. The first input line is n_train; the second line is w (3 numbers); the third is b.\nThe model is batch norm (gamma 1, beta 0, eps 1e-5) on [area_sqft, bedrooms, age_years] then price = x_hat @ w + b. Its running values are the first n_train rows' mean and variance (ddof=1). Each later flat arrives alone, as a batch of one. For each print flat <row number from 1> eval <p> train <q> actual <y>: eval mode uses the running values; train mode uses the batch of one's own mean and variance. Last print MAE eval <a> train <b> (mean absolute error over those flats). 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,14,Kaveri Nagar,45.9\n960,2,14,Kaveri Nagar,60.7\n1930,4,21,Lake View,117.2\n1480,3,10,Lake View,86.7\n970,2,20,Lake View,54.4\n1870,4,16,Station Road,114.6\n910,2,21,Station Road,44.9\n920,2,5,Kaveri Nagar,69.1\n1540,3,2,Kaveri Nagar,102.9\n720,1,4,Lake View,44.9\n1060,2,14,Kaveri Nagar,71.4\n1060,2,19,Station Road,50.9\n1280,2,4,Mango Garden,82.9\n1630,3,9,Kaveri Nagar,99.2\n1000,2,6,Lake View,60.4\n1090,2,6,Station Road,69.5\n1830,3,3,Station Road,113.0\n1880,3,1,Kaveri Nagar,128.8\n"
+   },
+   "tests": [
+    {
+     "in": "14\n18.6 7 -5.9\n74.7\n",
+     "out": "flat 15 eval 67.46 train 74.70 actual 60.40\nflat 16 eval 71.61 train 74.70 actual 69.50\nflat 17 eval 115.89 train 74.70 actual 113.00\nflat 18 eval 119.94 train 74.70 actual 128.80\nMAE eval 5.23 train 27.98",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n740,1,14,Kaveri Nagar,45.9\n960,2,14,Kaveri Nagar,60.7\n1930,4,21,Lake View,117.2\n1480,3,10,Lake View,86.7\n970,2,20,Lake View,54.4\n1870,4,16,Station Road,114.6\n910,2,21,Station Road,44.9\n920,2,5,Kaveri Nagar,69.1\n1540,3,2,Kaveri Nagar,102.9\n720,1,4,Lake View,44.9\n1060,2,14,Kaveri Nagar,71.4\n1060,2,19,Station Road,50.9\n1280,2,4,Mango Garden,82.9\n1630,3,9,Kaveri Nagar,99.2\n1000,2,6,Lake View,60.4\n1090,2,6,Station Road,69.5\n1830,3,3,Station Road,113.0\n1880,3,1,Kaveri Nagar,128.8\n"
+     }
+    },
+    {
+     "in": "16\n27.5 3.1 -3.9\n73.8\n",
+     "out": "flat 17 eval 89.85 train 73.80 actual 83.00\nflat 18 eval 56.57 train 73.80 actual 60.40\nflat 19 eval 122.80 train 73.80 actual 122.60\nflat 20 eval 101.52 train 73.80 actual 101.30\nflat 21 eval 83.24 train 73.80 actual 87.80\nMAE eval 3.13 train 22.58",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,10,Kaveri Nagar,98.4\n1790,3,14,Mango Garden,114.0\n1750,4,21,Kaveri Nagar,106.8\n640,1,18,Station Road,25.0\n710,1,8,Kaveri Nagar,41.1\n990,2,15,Kaveri Nagar,65.2\n1600,3,0,Kaveri Nagar,112.2\n1880,3,23,Station Road,107.9\n1020,2,22,Kaveri Nagar,61.2\n1220,2,10,Lake View,72.1\n660,1,20,Kaveri Nagar,32.2\n710,1,6,Kaveri Nagar,47.1\n1380,3,4,Station Road,82.2\n1560,3,7,Lake View,95.9\n1340,3,9,Mango Garden,87.8\n650,1,15,Lake View,31.3\n1370,3,5,Station Road,83.0\n830,2,0,Lake View,60.4\n1900,3,4,Mango Garden,122.6\n1690,3,19,Mango Garden,101.3\n1400,3,20,Kaveri Nagar,87.8\n"
+     }
+    },
+    {
+     "in": "12\n14.4 0.2 -5.1\n74.6\n",
+     "out": "flat 13 eval 91.05 train 74.60 actual 90.90\nflat 14 eval 65.09 train 74.60 actual 55.10\nflat 15 eval 60.02 train 74.60 actual 61.10\nflat 16 eval 49.14 train 74.60 actual 47.70\nMAE eval 3.16 train 19.05",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1520,3,11,Mango Garden,93.4\n1160,2,23,Mango Garden,65.5\n1430,3,7,Kaveri Nagar,91.3\n1360,3,9,Mango Garden,91.6\n820,2,13,Mango Garden,55.4\n1350,3,7,Mango Garden,87.1\n1250,2,9,Mango Garden,81.5\n1100,2,4,Lake View,69.0\n1030,2,25,Lake View,49.7\n1500,3,17,Mango Garden,85.0\n1290,2,17,Kaveri Nagar,80.6\n750,1,16,Mango Garden,45.2\n1480,3,12,Lake View,90.9\n980,2,8,Lake View,55.1\n1000,2,16,Lake View,61.1\n600,1,0,Kaveri Nagar,47.7\n"
+     }
+    },
+    {
+     "in": "18\n22.5 3.6 -4.8\n79\n",
+     "out": "flat 19 eval 80.72 train 79.00 actual 82.80\nflat 20 eval 87.13 train 79.00 actual 86.30\nflat 21 eval 68.68 train 79.00 actual 73.50\nflat 22 eval 59.99 train 79.00 actual 67.50\nMAE eval 3.81 train 7.02",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1240,2,10,Lake View,69.6\n1420,3,0,Lake View,98.6\n1080,2,12,Station Road,61.5\n1170,2,18,Lake View,70.2\n1420,3,9,Lake View,88.0\n810,2,10,Mango Garden,54.8\n1210,2,10,Mango Garden,74.3\n1610,3,16,Station Road,92.9\n970,2,9,Lake View,64.0\n1530,3,11,Kaveri Nagar,94.8\n1550,3,3,Mango Garden,103.0\n1020,2,20,Station Road,51.2\n1810,3,0,Kaveri Nagar,118.8\n770,1,14,Lake View,44.1\n600,1,16,Station Road,32.0\n1110,2,23,Mango Garden,58.7\n1950,4,9,Mango Garden,129.4\n1980,3,24,Kaveri Nagar,115.7\n1220,2,1,Lake View,82.8\n1350,3,9,Kaveri Nagar,86.3\n1130,2,11,Lake View,73.5\n890,2,4,Kaveri Nagar,67.5\n"
+     }
+    },
+    {
+     "in": "15\n19.5 4 -6.1\n69.3\n",
+     "out": "flat 16 eval 101.79 train 69.30 actual 107.30\nflat 17 eval 41.34 train 69.30 actual 42.00\nflat 18 eval 104.30 train 69.30 actual 99.50\nflat 19 eval 106.35 train 69.30 actual 115.00\nflat 20 eval 65.56 train 69.30 actual 65.20\nMAE eval 4.00 train 29.06",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1080,2,20,Mango Garden,57.8\n740,1,1,Station Road,41.3\n990,2,0,Mango Garden,63.0\n1220,2,14,Lake View,66.7\n1500,3,22,Station Road,76.3\n1510,3,9,Kaveri Nagar,94.0\n1150,2,1,Mango Garden,79.4\n640,1,7,Mango Garden,37.6\n1300,3,22,Kaveri Nagar,73.6\n680,1,7,Mango Garden,45.3\n990,2,1,Station Road,66.6\n1440,3,16,Mango Garden,85.6\n1360,3,17,Lake View,78.2\n860,2,3,Mango Garden,56.4\n1990,3,9,Mango Garden,118.4\n1700,3,10,Kaveri Nagar,107.3\n710,1,7,Mango Garden,42.0\n1690,3,6,Station Road,99.5\n1700,3,4,Mango Garden,115.0\n1070,2,7,Station Road,65.2\n"
+     }
+    },
+    {
+     "in": "13\n20.1 4.1 -4.1\n81.1\n",
+     "out": "flat 14 eval 66.77 train 81.10 actual 58.50\nflat 15 eval 113.88 train 81.10 actual 121.10\nflat 16 eval 101.89 train 81.10 actual 98.70\nMAE eval 6.22 train 26.73",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1250,2,5,Mango Garden,77.7\n1810,4,2,Mango Garden,114.4\n1530,3,16,Lake View,92.4\n830,2,19,Lake View,48.7\n1380,3,4,Station Road,91.0\n840,2,1,Station Road,57.2\n1710,3,21,Mango Garden,106.0\n790,1,5,Mango Garden,50.3\n720,1,23,Kaveri Nagar,39.0\n1680,3,22,Station Road,91.9\n1660,3,18,Station Road,89.1\n1630,3,15,Lake View,100.0\n1380,3,7,Kaveri Nagar,96.4\n1000,2,3,Station Road,58.5\n1860,3,5,Lake View,121.1\n1760,3,19,Mango Garden,98.7\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "flat 15 eval 67.46 train 74.70 actual 60.40: train mode gives every flat just b. MAE eval 5.23 train 27.98."
+    },
+    {
+     "test": 1,
+     "why": "flat 17 eval 89.85 train 73.80 actual 83.00: train mode gives every flat just b. MAE eval 3.13 train 22.58."
+    },
+    {
+     "test": 2,
+     "why": "flat 13 eval 91.05 train 74.60 actual 90.90: train mode gives every flat just b. MAE eval 3.16 train 19.05."
+    }
+   ],
+   "hints": {
+    "idea": "A model left in train mode gives every single flat the same price: x_hat is 0, so the price is just b.",
+    "approach": "Running values from X[:n_train]; then loop over the later rows, keeping each as a (1, 3) array.",
+    "outline": "Read; mean and var (ddof=1) of the training rows; for each later flat: eval price, train price, errors; print; MAE."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the CSV and the three input lines.",
+     "X = the three numeric columns as floats; y = price_lakh.",
+     "mean = X[:n_train].mean(axis=0); var = X[:n_train].var(axis=0, ddof=1).",
+     "For each later row: eval = ((x - mean) / sqrt(var + eps)) @ w + b; train = the same with the row's own mean and variance.",
+     "Print each flat, then both MAEs."
+    ],
+    "why": "Requests to a prediction service usually come one at a time. Only eval mode can tell a big flat in Kaveri Nagar from a small one on Station Road; train mode answers b for all. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nn_train = int(input())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ndf = pd.read_csv(\"flats.csv\")\nX = df[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy(dtype=float)\ny = df[\"price_lakh\"].to_numpy()\nmean = X[:n_train].mean(axis=0)\nvar = X[:n_train].var(axis=0, ddof=1)\n\nerrs_eval, errs_train = [], []\nfor i in range(n_train, len(X)):\n    x = X[i:i + 1]\n    p_eval = ((x - mean) / np.sqrt(var + 1e-5) @ w + b)[0]\n    p_train = ((x - x.mean(axis=0)) / np.sqrt(x.var(axis=0) + 1e-5) @ w + b)[0]\n    errs_eval.append(abs(p_eval - y[i]))\n    errs_train.append(abs(p_train - y[i]))\n    print(f\"flat {i + 1} eval {p_eval:.2f} train {p_train:.2f} actual {y[i]:.2f}\")\nprint(f\"MAE eval {np.mean(errs_eval):.2f} train {np.mean(errs_train):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nn_train = int(input())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\ndf = pd.read_csv(\"flats.csv\")\nX = df[[\"area_sqft\", \"bedrooms\", \"age_years\"]].to_numpy(dtype=float)\ny = df[\"price_lakh\"].to_numpy()\n# running values: the training rows' mean and variance (ddof=1)\n# each later flat alone: eval mode with the running values, train mode with its own (a batch of one)\nfor i in range(n_train, len(X)):\n    print(f\"flat {i + 1} eval {0:.2f} train {0:.2f} actual {y[i]:.2f}\")\nprint(f\"MAE eval {0:.2f} train {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Normalising all the later flats together as one batch.",
+    "why": "Requests arrive one by one, and in eval mode the batch does not matter anyway: use the running values for each row."
+   }
+  },
+  {
+   "id": "dl-16-1-q11",
+   "display": "Assignment 16.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Serving the demand model",
+   "prompt": "power.csv has time, demand_mw, temp_c and holiday. The input lines: n_train; w (2 numbers); b; timings in ms of a one-row call; timings in ms of a 24-row call.\nFeatures: [temp_c, hour of day] (pd.to_datetime(df[\"time\"]).dt.hour). The model is batch norm (gamma 1, beta 0, eps 1e-5) then demand = x_hat @ w + b, running values from the first n_train rows (mean, variance ddof=1). On the later rows print test hours <n>, MAE eval <a> (eval mode), MAE train mode <b> (train mode on consecutive batches of 24 test rows, each batch with its own mean and variance). Then one by one ms <t1> = median one-row time x n, batches of 24 ms <t2> = median 24-row time x ceil(n / 24), both 1 decimal, and faster batches or faster one by one.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-04-06 00:00,44.0,25.8,1\n2025-04-06 01:00,39.3,24.8,1\n2025-04-06 02:00,33.1,22.7,1\n2025-04-06 03:00,30.5,24.1,1\n2025-04-06 04:00,31.6,24.6,1\n2025-04-06 05:00,31.4,25.1,1\n2025-04-06 06:00,40.1,26.4,1\n2025-04-06 07:00,42.7,27.0,1\n2025-04-06 08:00,46.9,28.7,1\n2025-04-06 09:00,54.6,30.9,1\n2025-04-06 10:00,51.4,30.7,1\n2025-04-06 11:00,54.9,33.1,1\n2025-04-06 12:00,54.4,34.5,1\n2025-04-06 13:00,52.7,35.6,1\n2025-04-06 14:00,52.4,35.7,1\n2025-04-06 15:00,56.9,36.8,1\n2025-04-06 16:00,57.2,36.7,1\n2025-04-06 17:00,59.5,36.0,1\n2025-04-06 18:00,61.3,35.3,1\n2025-04-06 19:00,63.0,32.6,1\n2025-04-06 20:00,63.2,32.1,1\n2025-04-06 21:00,62.8,29.5,1\n2025-04-06 22:00,52.0,28.0,1\n2025-04-06 23:00,50.9,28.2,1\n2025-04-07 00:00,46.9,23.0,0\n2025-04-07 01:00,40.3,21.6,0\n2025-04-07 02:00,35.8,19.7,0\n2025-04-07 03:00,35.0,21.3,0\n2025-04-07 04:00,35.9,21.6,0\n2025-04-07 05:00,36.7,21.5,0\n2025-04-07 06:00,43.3,23.4,0\n2025-04-07 07:00,50.7,24.1,0\n2025-04-07 08:00,54.5,26.7,0\n2025-04-07 09:00,62.7,29.0,0\n2025-04-07 10:00,59.7,28.4,0\n2025-04-07 11:00,60.0,30.8,0\n2025-04-07 12:00,60.4,31.7,0\n2025-04-07 13:00,60.2,32.7,0\n2025-04-07 14:00,57.7,32.4,0\n2025-04-07 15:00,62.5,34.2,0\n2025-04-07 16:00,62.7,33.3,0\n2025-04-07 17:00,65.7,33.3,0\n2025-04-07 18:00,67.7,32.8,0\n2025-04-07 19:00,69.6,30.1,0\n2025-04-07 20:00,68.4,29.1,0\n2025-04-07 21:00,64.6,27.5,0\n2025-04-07 22:00,55.8,25.8,0\n2025-04-07 23:00,54.5,25.5,0\n2025-04-08 00:00,42.6,22.7,0\n2025-04-08 01:00,37.3,21.6,0\n2025-04-08 02:00,34.6,19.6,0\n2025-04-08 03:00,33.8,20.5,0\n2025-04-08 04:00,32.7,20.9,0\n2025-04-08 05:00,30.0,21.2,0\n2025-04-08 06:00,41.4,23.3,0\n2025-04-08 07:00,44.4,23.8,0\n2025-04-08 08:00,53.0,26.2,0\n2025-04-08 09:00,62.0,28.3,0\n2025-04-08 10:00,57.5,27.1,0\n2025-04-08 11:00,55.8,29.9,0\n2025-04-08 12:00,55.2,31.1,0\n2025-04-08 13:00,56.5,32.5,0\n2025-04-08 14:00,54.0,31.9,0\n2025-04-08 15:00,60.7,34.0,0\n2025-04-08 16:00,59.0,33.0,0\n2025-04-08 17:00,61.5,32.7,0\n2025-04-08 18:00,63.2,31.8,0\n2025-04-08 19:00,66.2,30.0,0\n2025-04-08 20:00,64.8,28.6,0\n2025-04-08 21:00,60.1,26.9,0\n2025-04-08 22:00,54.8,24.9,0\n2025-04-08 23:00,49.8,24.2,0\n2025-04-09 00:00,48.3,23.0,0\n2025-04-09 01:00,41.2,22.0,0\n2025-04-09 02:00,36.5,20.0,0\n2025-04-09 03:00,36.7,21.1,0\n2025-04-09 04:00,33.8,21.2,0\n2025-04-09 05:00,35.4,21.9,0\n2025-04-09 06:00,43.3,23.6,0\n2025-04-09 07:00,47.8,23.5,0\n2025-04-09 08:00,56.3,25.9,0\n2025-04-09 09:00,63.8,28.1,0\n2025-04-09 10:00,58.2,27.6,0\n2025-04-09 11:00,60.0,30.2,0\n2025-04-09 12:00,59.2,31.1,0\n2025-04-09 13:00,61.0,32.7,0\n2025-04-09 14:00,59.5,32.6,0\n2025-04-09 15:00,61.2,34.2,0\n2025-04-09 16:00,60.3,33.6,0\n2025-04-09 17:00,63.3,33.1,0\n2025-04-09 18:00,66.3,31.8,0\n2025-04-09 19:00,67.9,29.6,0\n2025-04-09 20:00,70.5,28.8,0\n2025-04-09 21:00,63.3,26.8,0\n2025-04-09 22:00,56.2,25.2,0\n2025-04-09 23:00,53.1,24.8,0\n2025-04-10 00:00,50.7,26.9,0\n2025-04-10 01:00,42.0,25.8,0\n2025-04-10 02:00,38.6,24.1,0\n2025-04-10 03:00,37.8,24.5,0\n2025-04-10 04:00,39.7,25.6,0\n2025-04-10 05:00,38.0,25.7,0\n2025-04-10 06:00,43.6,27.2,0\n2025-04-10 07:00,50.1,28.2,0\n2025-04-10 08:00,57.3,30.4,0\n2025-04-10 09:00,63.0,32.9,0\n2025-04-10 10:00,60.2,31.7,0\n2025-04-10 11:00,59.8,34.7,0\n2025-04-10 12:00,63.1,35.4,0\n2025-04-10 13:00,62.1,36.1,0\n2025-04-10 14:00,58.7,36.9,0\n2025-04-10 15:00,65.8,37.9,0\n2025-04-10 16:00,65.0,37.1,0\n2025-04-10 17:00,68.4,36.8,0\n2025-04-10 18:00,69.8,36.5,0\n2025-04-10 19:00,73.5,34.5,0\n2025-04-10 20:00,73.4,33.4,0\n2025-04-10 21:00,65.7,30.8,0\n2025-04-10 22:00,57.7,29.7,0\n2025-04-10 23:00,55.5,28.9,0\n"
+   },
+   "tests": [
+    {
+     "in": "96\n5.13 5.48\n52.42\n2.2 0.9 0.9 0.9 0.9\n4.8 2.4 2.5 2.6 2.2\n",
+     "out": "test hours 24\nMAE eval 3.88\nMAE train mode 5.03\none by one ms 21.6\nbatches of 24 ms 2.5\nfaster batches",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-04-06 00:00,44.0,25.8,1\n2025-04-06 01:00,39.3,24.8,1\n2025-04-06 02:00,33.1,22.7,1\n2025-04-06 03:00,30.5,24.1,1\n2025-04-06 04:00,31.6,24.6,1\n2025-04-06 05:00,31.4,25.1,1\n2025-04-06 06:00,40.1,26.4,1\n2025-04-06 07:00,42.7,27.0,1\n2025-04-06 08:00,46.9,28.7,1\n2025-04-06 09:00,54.6,30.9,1\n2025-04-06 10:00,51.4,30.7,1\n2025-04-06 11:00,54.9,33.1,1\n2025-04-06 12:00,54.4,34.5,1\n2025-04-06 13:00,52.7,35.6,1\n2025-04-06 14:00,52.4,35.7,1\n2025-04-06 15:00,56.9,36.8,1\n2025-04-06 16:00,57.2,36.7,1\n2025-04-06 17:00,59.5,36.0,1\n2025-04-06 18:00,61.3,35.3,1\n2025-04-06 19:00,63.0,32.6,1\n2025-04-06 20:00,63.2,32.1,1\n2025-04-06 21:00,62.8,29.5,1\n2025-04-06 22:00,52.0,28.0,1\n2025-04-06 23:00,50.9,28.2,1\n2025-04-07 00:00,46.9,23.0,0\n2025-04-07 01:00,40.3,21.6,0\n2025-04-07 02:00,35.8,19.7,0\n2025-04-07 03:00,35.0,21.3,0\n2025-04-07 04:00,35.9,21.6,0\n2025-04-07 05:00,36.7,21.5,0\n2025-04-07 06:00,43.3,23.4,0\n2025-04-07 07:00,50.7,24.1,0\n2025-04-07 08:00,54.5,26.7,0\n2025-04-07 09:00,62.7,29.0,0\n2025-04-07 10:00,59.7,28.4,0\n2025-04-07 11:00,60.0,30.8,0\n2025-04-07 12:00,60.4,31.7,0\n2025-04-07 13:00,60.2,32.7,0\n2025-04-07 14:00,57.7,32.4,0\n2025-04-07 15:00,62.5,34.2,0\n2025-04-07 16:00,62.7,33.3,0\n2025-04-07 17:00,65.7,33.3,0\n2025-04-07 18:00,67.7,32.8,0\n2025-04-07 19:00,69.6,30.1,0\n2025-04-07 20:00,68.4,29.1,0\n2025-04-07 21:00,64.6,27.5,0\n2025-04-07 22:00,55.8,25.8,0\n2025-04-07 23:00,54.5,25.5,0\n2025-04-08 00:00,42.6,22.7,0\n2025-04-08 01:00,37.3,21.6,0\n2025-04-08 02:00,34.6,19.6,0\n2025-04-08 03:00,33.8,20.5,0\n2025-04-08 04:00,32.7,20.9,0\n2025-04-08 05:00,30.0,21.2,0\n2025-04-08 06:00,41.4,23.3,0\n2025-04-08 07:00,44.4,23.8,0\n2025-04-08 08:00,53.0,26.2,0\n2025-04-08 09:00,62.0,28.3,0\n2025-04-08 10:00,57.5,27.1,0\n2025-04-08 11:00,55.8,29.9,0\n2025-04-08 12:00,55.2,31.1,0\n2025-04-08 13:00,56.5,32.5,0\n2025-04-08 14:00,54.0,31.9,0\n2025-04-08 15:00,60.7,34.0,0\n2025-04-08 16:00,59.0,33.0,0\n2025-04-08 17:00,61.5,32.7,0\n2025-04-08 18:00,63.2,31.8,0\n2025-04-08 19:00,66.2,30.0,0\n2025-04-08 20:00,64.8,28.6,0\n2025-04-08 21:00,60.1,26.9,0\n2025-04-08 22:00,54.8,24.9,0\n2025-04-08 23:00,49.8,24.2,0\n2025-04-09 00:00,48.3,23.0,0\n2025-04-09 01:00,41.2,22.0,0\n2025-04-09 02:00,36.5,20.0,0\n2025-04-09 03:00,36.7,21.1,0\n2025-04-09 04:00,33.8,21.2,0\n2025-04-09 05:00,35.4,21.9,0\n2025-04-09 06:00,43.3,23.6,0\n2025-04-09 07:00,47.8,23.5,0\n2025-04-09 08:00,56.3,25.9,0\n2025-04-09 09:00,63.8,28.1,0\n2025-04-09 10:00,58.2,27.6,0\n2025-04-09 11:00,60.0,30.2,0\n2025-04-09 12:00,59.2,31.1,0\n2025-04-09 13:00,61.0,32.7,0\n2025-04-09 14:00,59.5,32.6,0\n2025-04-09 15:00,61.2,34.2,0\n2025-04-09 16:00,60.3,33.6,0\n2025-04-09 17:00,63.3,33.1,0\n2025-04-09 18:00,66.3,31.8,0\n2025-04-09 19:00,67.9,29.6,0\n2025-04-09 20:00,70.5,28.8,0\n2025-04-09 21:00,63.3,26.8,0\n2025-04-09 22:00,56.2,25.2,0\n2025-04-09 23:00,53.1,24.8,0\n2025-04-10 00:00,50.7,26.9,0\n2025-04-10 01:00,42.0,25.8,0\n2025-04-10 02:00,38.6,24.1,0\n2025-04-10 03:00,37.8,24.5,0\n2025-04-10 04:00,39.7,25.6,0\n2025-04-10 05:00,38.0,25.7,0\n2025-04-10 06:00,43.6,27.2,0\n2025-04-10 07:00,50.1,28.2,0\n2025-04-10 08:00,57.3,30.4,0\n2025-04-10 09:00,63.0,32.9,0\n2025-04-10 10:00,60.2,31.7,0\n2025-04-10 11:00,59.8,34.7,0\n2025-04-10 12:00,63.1,35.4,0\n2025-04-10 13:00,62.1,36.1,0\n2025-04-10 14:00,58.7,36.9,0\n2025-04-10 15:00,65.8,37.9,0\n2025-04-10 16:00,65.0,37.1,0\n2025-04-10 17:00,68.4,36.8,0\n2025-04-10 18:00,69.8,36.5,0\n2025-04-10 19:00,73.5,34.5,0\n2025-04-10 20:00,73.4,33.4,0\n2025-04-10 21:00,65.7,30.8,0\n2025-04-10 22:00,57.7,29.7,0\n2025-04-10 23:00,55.5,28.9,0\n"
+     }
+    },
+    {
+     "in": "120\n6.4 4.82\n53.24\n2.2 1 1 1.1 1.1\n6.4 2.7 3 2.8 2.7\n",
+     "out": "test hours 48\nMAE eval 4.65\nMAE train mode 4.43\none by one ms 52.8\nbatches of 24 ms 5.6\nfaster batches",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-04-04 00:00,47.7,22.5,0\n2025-04-04 01:00,42.6,21.7,0\n2025-04-04 02:00,37.5,20.2,0\n2025-04-04 03:00,37.1,21.1,0\n2025-04-04 04:00,36.4,21.4,0\n2025-04-04 05:00,35.5,21.9,0\n2025-04-04 06:00,43.5,23.3,0\n2025-04-04 07:00,49.4,23.5,0\n2025-04-04 08:00,56.9,26.1,0\n2025-04-04 09:00,62.9,28.5,0\n2025-04-04 10:00,62.3,28.0,0\n2025-04-04 11:00,62.4,30.7,0\n2025-04-04 12:00,59.7,31.0,0\n2025-04-04 13:00,60.8,33.0,0\n2025-04-04 14:00,58.4,33.0,0\n2025-04-04 15:00,63.7,33.9,0\n2025-04-04 16:00,63.7,32.9,0\n2025-04-04 17:00,68.3,33.6,0\n2025-04-04 18:00,69.7,32.7,0\n2025-04-04 19:00,70.1,30.2,0\n2025-04-04 20:00,70.9,28.7,0\n2025-04-04 21:00,67.0,27.4,0\n2025-04-04 22:00,55.8,25.7,0\n2025-04-04 23:00,53.6,24.8,0\n2025-04-05 00:00,44.6,23.6,0\n2025-04-05 01:00,38.8,22.1,0\n2025-04-05 02:00,35.0,20.3,0\n2025-04-05 03:00,35.3,21.2,0\n2025-04-05 04:00,33.5,22.1,0\n2025-04-05 05:00,33.6,22.6,0\n2025-04-05 06:00,40.2,24.0,0\n2025-04-05 07:00,48.0,24.8,0\n2025-04-05 08:00,53.1,26.8,0\n2025-04-05 09:00,58.9,29.4,0\n2025-04-05 10:00,58.4,29.1,0\n2025-04-05 11:00,59.2,30.9,0\n2025-04-05 12:00,56.7,32.1,0\n2025-04-05 13:00,55.5,33.1,0\n2025-04-05 14:00,53.8,32.9,0\n2025-04-05 15:00,62.3,35.2,0\n2025-04-05 16:00,61.8,34.3,0\n2025-04-05 17:00,63.8,33.5,0\n2025-04-05 18:00,65.7,32.8,0\n2025-04-05 19:00,66.5,30.4,0\n2025-04-05 20:00,69.0,29.9,0\n2025-04-05 21:00,64.6,27.1,0\n2025-04-05 22:00,54.3,25.9,0\n2025-04-05 23:00,50.4,25.3,0\n2025-04-06 00:00,44.0,23.6,1\n2025-04-06 01:00,36.2,22.2,1\n2025-04-06 02:00,33.9,20.3,1\n2025-04-06 03:00,33.2,21.8,1\n2025-04-06 04:00,30.7,21.9,1\n2025-04-06 05:00,34.7,22.5,1\n2025-04-06 06:00,40.1,24.7,1\n2025-04-06 07:00,43.5,24.3,1\n2025-04-06 08:00,52.4,26.6,1\n2025-04-06 09:00,54.9,29.6,1\n2025-04-06 10:00,54.0,28.5,1\n2025-04-06 11:00,54.9,31.3,1\n2025-04-06 12:00,52.5,31.5,1\n2025-04-06 13:00,55.4,33.2,1\n2025-04-06 14:00,53.9,33.8,1\n2025-04-06 15:00,58.6,34.5,1\n2025-04-06 16:00,58.2,33.6,1\n2025-04-06 17:00,58.8,34.0,1\n2025-04-06 18:00,62.0,33.0,1\n2025-04-06 19:00,63.5,31.2,1\n2025-04-06 20:00,65.9,29.5,1\n2025-04-06 21:00,64.9,27.7,1\n2025-04-06 22:00,54.6,26.3,1\n2025-04-06 23:00,50.5,25.6,1\n2025-04-07 00:00,46.7,24.0,0\n2025-04-07 01:00,39.9,22.9,0\n2025-04-07 02:00,35.9,20.5,0\n2025-04-07 03:00,38.2,21.7,0\n2025-04-07 04:00,37.2,23.0,0\n2025-04-07 05:00,36.9,22.6,0\n2025-04-07 06:00,45.8,24.4,0\n2025-04-07 07:00,51.1,24.8,0\n2025-04-07 08:00,57.6,27.1,0\n2025-04-07 09:00,62.0,29.0,0\n2025-04-07 10:00,60.8,28.7,0\n2025-04-07 11:00,60.6,31.2,0\n2025-04-07 12:00,60.3,32.2,0\n2025-04-07 13:00,61.9,33.6,0\n2025-04-07 14:00,60.6,33.9,0\n2025-04-07 15:00,65.7,35.3,0\n2025-04-07 16:00,63.0,33.9,0\n2025-04-07 17:00,66.9,34.5,0\n2025-04-07 18:00,67.9,33.7,0\n2025-04-07 19:00,70.2,30.8,0\n2025-04-07 20:00,72.2,30.6,0\n2025-04-07 21:00,65.5,27.8,0\n2025-04-07 22:00,58.2,26.1,0\n2025-04-07 23:00,53.2,26.1,0\n2025-04-08 00:00,44.9,23.6,0\n2025-04-08 01:00,38.4,22.4,0\n2025-04-08 02:00,31.8,20.7,0\n2025-04-08 03:00,33.5,22.0,0\n2025-04-08 04:00,32.3,22.5,0\n2025-04-08 05:00,31.8,22.4,0\n2025-04-08 06:00,40.5,24.9,0\n2025-04-08 07:00,45.2,25.1,0\n2025-04-08 08:00,53.1,27.1,0\n2025-04-08 09:00,60.3,29.7,0\n2025-04-08 10:00,56.5,28.8,0\n2025-04-08 11:00,57.1,31.6,0\n2025-04-08 12:00,57.5,32.1,0\n2025-04-08 13:00,56.3,33.9,0\n2025-04-08 14:00,54.2,33.5,0\n2025-04-08 15:00,60.1,35.6,0\n2025-04-08 16:00,58.9,34.1,0\n2025-04-08 17:00,62.2,34.0,0\n2025-04-08 18:00,63.5,33.7,0\n2025-04-08 19:00,68.1,31.5,0\n2025-04-08 20:00,69.1,30.2,0\n2025-04-08 21:00,61.8,27.6,0\n2025-04-08 22:00,54.8,26.3,0\n2025-04-08 23:00,49.0,25.9,0\n2025-04-09 00:00,45.5,24.6,0\n2025-04-09 01:00,40.9,22.9,0\n2025-04-09 02:00,35.7,21.8,0\n2025-04-09 03:00,34.3,22.3,0\n2025-04-09 04:00,32.9,23.4,0\n2025-04-09 05:00,35.7,22.8,0\n2025-04-09 06:00,41.4,25.4,0\n2025-04-09 07:00,45.7,25.0,0\n2025-04-09 08:00,56.8,27.7,0\n2025-04-09 09:00,59.8,29.4,0\n2025-04-09 10:00,59.9,29.6,0\n2025-04-09 11:00,57.5,31.3,0\n2025-04-09 12:00,59.9,33.0,0\n2025-04-09 13:00,60.4,34.0,0\n2025-04-09 14:00,56.7,34.5,0\n2025-04-09 15:00,60.5,35.5,0\n2025-04-09 16:00,61.6,34.7,0\n2025-04-09 17:00,63.6,34.5,0\n2025-04-09 18:00,66.4,33.3,0\n2025-04-09 19:00,69.5,31.3,0\n2025-04-09 20:00,71.6,30.6,0\n2025-04-09 21:00,62.8,28.0,0\n2025-04-09 22:00,54.5,26.6,0\n2025-04-09 23:00,55.0,26.5,0\n2025-04-10 00:00,44.9,23.8,0\n2025-04-10 01:00,39.9,23.7,0\n2025-04-10 02:00,34.9,21.0,0\n2025-04-10 03:00,30.2,21.9,0\n2025-04-10 04:00,33.6,22.8,0\n2025-04-10 05:00,32.1,23.3,0\n2025-04-10 06:00,40.1,24.8,0\n2025-04-10 07:00,45.1,25.3,0\n2025-04-10 08:00,53.2,27.4,0\n2025-04-10 09:00,59.4,30.0,0\n2025-04-10 10:00,56.4,29.7,0\n2025-04-10 11:00,55.2,31.3,0\n2025-04-10 12:00,55.2,32.3,0\n2025-04-10 13:00,56.1,33.7,0\n2025-04-10 14:00,52.0,34.4,0\n2025-04-10 15:00,59.4,35.8,0\n2025-04-10 16:00,58.8,35.0,0\n2025-04-10 17:00,60.9,34.5,0\n2025-04-10 18:00,63.8,33.4,0\n2025-04-10 19:00,67.2,32.0,0\n2025-04-10 20:00,69.2,30.9,0\n2025-04-10 21:00,60.1,28.0,0\n2025-04-10 22:00,52.8,26.3,0\n2025-04-10 23:00,49.9,26.7,0\n"
+     }
+    },
+    {
+     "in": "96\n6.52 4.83\n52.97\n1.3 0.6 0.7 0.7 0.8\n4.7 1.9 2 2.2 2.1\n",
+     "out": "test hours 48\nMAE eval 4.38\nMAE train mode 4.29\none by one ms 33.6\nbatches of 24 ms 4.2\nfaster batches",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-07-05 00:00,42.5,24.0,0\n2025-07-05 01:00,36.7,23.4,0\n2025-07-05 02:00,36.2,21.6,0\n2025-07-05 03:00,32.9,22.5,0\n2025-07-05 04:00,33.7,23.2,0\n2025-07-05 05:00,32.9,23.5,0\n2025-07-05 06:00,41.4,24.4,0\n2025-07-05 07:00,45.9,24.7,0\n2025-07-05 08:00,54.9,27.8,0\n2025-07-05 09:00,61.3,29.8,0\n2025-07-05 10:00,55.1,29.5,0\n2025-07-05 11:00,58.9,31.3,0\n2025-07-05 12:00,57.3,32.7,0\n2025-07-05 13:00,58.7,34.4,0\n2025-07-05 14:00,53.0,34.0,0\n2025-07-05 15:00,60.3,36.0,0\n2025-07-05 16:00,60.7,34.8,0\n2025-07-05 17:00,63.8,34.5,0\n2025-07-05 18:00,64.7,33.5,0\n2025-07-05 19:00,64.3,31.6,0\n2025-07-05 20:00,69.4,30.4,0\n2025-07-05 21:00,63.8,28.2,0\n2025-07-05 22:00,53.8,26.2,0\n2025-07-05 23:00,51.2,26.5,0\n2025-07-06 00:00,46.1,24.0,1\n2025-07-06 01:00,39.5,22.5,1\n2025-07-06 02:00,33.8,20.2,1\n2025-07-06 03:00,34.2,21.5,1\n2025-07-06 04:00,34.1,22.4,1\n2025-07-06 05:00,34.5,22.7,1\n2025-07-06 06:00,42.9,24.6,1\n2025-07-06 07:00,41.9,24.3,1\n2025-07-06 08:00,51.4,26.6,1\n2025-07-06 09:00,59.0,29.2,1\n2025-07-06 10:00,56.1,28.5,1\n2025-07-06 11:00,57.3,30.9,1\n2025-07-06 12:00,55.5,32.2,1\n2025-07-06 13:00,55.6,33.0,1\n2025-07-06 14:00,52.4,33.0,1\n2025-07-06 15:00,59.0,35.2,1\n2025-07-06 16:00,57.9,34.0,1\n2025-07-06 17:00,61.1,34.1,1\n2025-07-06 18:00,62.9,33.2,1\n2025-07-06 19:00,66.7,30.5,1\n2025-07-06 20:00,66.2,29.7,1\n2025-07-06 21:00,62.9,27.4,1\n2025-07-06 22:00,56.6,26.2,1\n2025-07-06 23:00,53.0,25.5,1\n2025-07-07 00:00,48.2,26.5,0\n2025-07-07 01:00,44.3,25.1,0\n2025-07-07 02:00,41.0,23.9,0\n2025-07-07 03:00,38.7,24.2,0\n2025-07-07 04:00,37.8,25.3,0\n2025-07-07 05:00,38.5,25.7,0\n2025-07-07 06:00,46.5,27.3,0\n2025-07-07 07:00,51.2,28.0,0\n2025-07-07 08:00,57.6,30.1,0\n2025-07-07 09:00,63.8,32.3,0\n2025-07-07 10:00,61.6,31.6,0\n2025-07-07 11:00,64.7,34.3,0\n2025-07-07 12:00,61.6,34.8,0\n2025-07-07 13:00,63.6,36.7,0\n2025-07-07 14:00,59.4,36.6,0\n2025-07-07 15:00,63.3,37.6,0\n2025-07-07 16:00,67.0,37.5,0\n2025-07-07 17:00,65.7,36.9,0\n2025-07-07 18:00,69.8,36.2,0\n2025-07-07 19:00,69.8,34.2,0\n2025-07-07 20:00,74.0,33.1,0\n2025-07-07 21:00,67.1,30.6,0\n2025-07-07 22:00,58.5,29.3,0\n2025-07-07 23:00,56.7,28.4,0\n2025-07-08 00:00,43.2,22.2,0\n2025-07-08 01:00,38.6,21.2,0\n2025-07-08 02:00,34.5,19.1,0\n2025-07-08 03:00,31.9,20.4,0\n2025-07-08 04:00,34.3,21.3,0\n2025-07-08 05:00,32.4,20.9,0\n2025-07-08 06:00,38.0,22.5,0\n2025-07-08 07:00,44.9,22.8,0\n2025-07-08 08:00,51.8,25.9,0\n2025-07-08 09:00,57.8,28.2,0\n2025-07-08 10:00,53.8,27.0,0\n2025-07-08 11:00,54.5,29.3,0\n2025-07-08 12:00,55.3,30.4,0\n2025-07-08 13:00,57.2,32.0,0\n2025-07-08 14:00,55.8,32.1,0\n2025-07-08 15:00,57.1,33.6,0\n2025-07-08 16:00,59.1,32.6,0\n2025-07-08 17:00,61.8,32.1,0\n2025-07-08 18:00,61.7,31.3,0\n2025-07-08 19:00,63.8,29.7,0\n2025-07-08 20:00,67.0,28.6,0\n2025-07-08 21:00,63.5,26.1,0\n2025-07-08 22:00,52.6,25.1,0\n2025-07-08 23:00,50.1,24.4,0\n2025-07-09 00:00,46.6,22.2,0\n2025-07-09 01:00,41.6,21.6,0\n2025-07-09 02:00,36.4,19.3,0\n2025-07-09 03:00,33.6,20.3,0\n2025-07-09 04:00,34.3,21.4,0\n2025-07-09 05:00,34.6,21.7,0\n2025-07-09 06:00,41.7,22.8,0\n2025-07-09 07:00,49.6,23.1,0\n2025-07-09 08:00,56.0,26.0,0\n2025-07-09 09:00,60.2,28.0,0\n2025-07-09 10:00,57.8,27.7,0\n2025-07-09 11:00,61.6,30.4,0\n2025-07-09 12:00,58.9,31.0,0\n2025-07-09 13:00,59.1,32.2,0\n2025-07-09 14:00,58.7,32.6,0\n2025-07-09 15:00,63.2,33.5,0\n2025-07-09 16:00,63.7,33.2,0\n2025-07-09 17:00,65.5,32.7,0\n2025-07-09 18:00,66.5,31.9,0\n2025-07-09 19:00,69.0,30.3,0\n2025-07-09 20:00,69.6,29.0,0\n2025-07-09 21:00,63.5,26.5,0\n2025-07-09 22:00,55.7,24.7,0\n2025-07-09 23:00,50.2,24.9,0\n2025-07-10 00:00,43.2,22.4,0\n2025-07-10 01:00,36.4,21.9,0\n2025-07-10 02:00,32.6,19.8,0\n2025-07-10 03:00,33.1,20.8,0\n2025-07-10 04:00,31.7,21.9,0\n2025-07-10 05:00,30.9,21.4,0\n2025-07-10 06:00,39.4,23.8,0\n2025-07-10 07:00,43.8,23.5,0\n2025-07-10 08:00,52.3,26.2,0\n2025-07-10 09:00,60.7,28.3,0\n2025-07-10 10:00,52.2,28.1,0\n2025-07-10 11:00,57.9,30.6,0\n2025-07-10 12:00,55.6,30.9,0\n2025-07-10 13:00,56.9,32.7,0\n2025-07-10 14:00,52.5,32.8,0\n2025-07-10 15:00,60.4,34.3,0\n2025-07-10 16:00,58.3,33.7,0\n2025-07-10 17:00,62.1,33.5,0\n2025-07-10 18:00,63.1,32.2,0\n2025-07-10 19:00,65.2,29.6,0\n2025-07-10 20:00,67.5,29.5,0\n2025-07-10 21:00,59.1,26.5,0\n2025-07-10 22:00,53.8,25.7,0\n2025-07-10 23:00,48.6,24.6,0\n"
+     }
+    },
+    {
+     "in": "144\n6.26 4.81\n54.89\n3.4 1.3 1.4 1.4 1.3\n8.7 3.5 3.6 3.7 3.5\n",
+     "out": "test hours 24\nMAE eval 4.12\nMAE train mode 4.12\none by one ms 33.6\nbatches of 24 ms 3.6\nfaster batches",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-01 00:00,48.6,25.0,1\n2025-06-01 01:00,41.1,24.3,1\n2025-06-01 02:00,36.5,22.1,1\n2025-06-01 03:00,35.7,22.6,1\n2025-06-01 04:00,37.2,23.9,1\n2025-06-01 05:00,35.9,24.2,1\n2025-06-01 06:00,43.7,25.6,1\n2025-06-01 07:00,49.3,26.4,1\n2025-06-01 08:00,55.0,28.6,1\n2025-06-01 09:00,60.0,30.5,1\n2025-06-01 10:00,57.2,30.6,1\n2025-06-01 11:00,56.2,32.3,1\n2025-06-01 12:00,58.0,33.1,1\n2025-06-01 13:00,57.4,34.5,1\n2025-06-01 14:00,55.9,35.1,1\n2025-06-01 15:00,61.6,36.4,1\n2025-06-01 16:00,61.4,35.9,1\n2025-06-01 17:00,63.5,35.7,1\n2025-06-01 18:00,66.0,34.7,1\n2025-06-01 19:00,67.4,32.2,1\n2025-06-01 20:00,69.9,31.2,1\n2025-06-01 21:00,64.8,29.5,1\n2025-06-01 22:00,58.4,27.9,1\n2025-06-01 23:00,52.3,27.2,1\n2025-06-02 00:00,48.1,23.6,0\n2025-06-02 01:00,40.2,22.5,0\n2025-06-02 02:00,35.4,20.2,0\n2025-06-02 03:00,37.7,21.4,0\n2025-06-02 04:00,35.1,22.3,0\n2025-06-02 05:00,36.7,22.4,0\n2025-06-02 06:00,44.3,24.7,0\n2025-06-02 07:00,48.9,24.3,0\n2025-06-02 08:00,58.7,26.8,0\n2025-06-02 09:00,61.4,29.3,0\n2025-06-02 10:00,62.4,29.2,0\n2025-06-02 11:00,62.3,31.0,0\n2025-06-02 12:00,60.2,31.8,0\n2025-06-02 13:00,57.3,33.8,0\n2025-06-02 14:00,58.7,33.7,0\n2025-06-02 15:00,62.4,35.2,0\n2025-06-02 16:00,61.1,34.4,0\n2025-06-02 17:00,64.8,34.1,0\n2025-06-02 18:00,67.6,33.0,0\n2025-06-02 19:00,70.4,31.2,0\n2025-06-02 20:00,70.0,30.2,0\n2025-06-02 21:00,66.7,27.8,0\n2025-06-02 22:00,58.8,25.9,0\n2025-06-02 23:00,53.7,25.4,0\n2025-06-03 00:00,45.9,24.6,0\n2025-06-03 01:00,40.2,23.8,0\n2025-06-03 02:00,33.7,21.4,0\n2025-06-03 03:00,34.2,22.3,0\n2025-06-03 04:00,36.0,23.0,0\n2025-06-03 05:00,34.0,22.8,0\n2025-06-03 06:00,43.5,25.3,0\n2025-06-03 07:00,47.8,25.1,0\n2025-06-03 08:00,53.6,27.4,0\n2025-06-03 09:00,60.2,29.9,0\n2025-06-03 10:00,56.9,29.7,0\n2025-06-03 11:00,58.9,31.6,0\n2025-06-03 12:00,57.1,33.2,0\n2025-06-03 13:00,58.6,34.4,0\n2025-06-03 14:00,55.7,34.6,0\n2025-06-03 15:00,62.7,36.2,0\n2025-06-03 16:00,59.9,34.5,0\n2025-06-03 17:00,64.6,34.4,0\n2025-06-03 18:00,64.2,33.7,0\n2025-06-03 19:00,69.1,32.1,0\n2025-06-03 20:00,69.8,30.8,0\n2025-06-03 21:00,62.4,28.8,0\n2025-06-03 22:00,56.7,27.2,0\n2025-06-03 23:00,53.3,26.2,0\n2025-06-04 00:00,47.3,25.5,0\n2025-06-04 01:00,41.7,24.3,0\n2025-06-04 02:00,38.1,22.7,0\n2025-06-04 03:00,39.3,23.7,0\n2025-06-04 04:00,35.8,24.3,0\n2025-06-04 05:00,35.8,24.6,0\n2025-06-04 06:00,43.8,26.6,0\n2025-06-04 07:00,49.4,26.1,0\n2025-06-04 08:00,54.9,28.5,0\n2025-06-04 09:00,63.7,30.9,0\n2025-06-04 10:00,60.6,30.5,0\n2025-06-04 11:00,59.9,33.3,0\n2025-06-04 12:00,61.2,33.9,0\n2025-06-04 13:00,61.2,35.6,0\n2025-06-04 14:00,58.6,34.9,0\n2025-06-04 15:00,64.6,36.5,0\n2025-06-04 16:00,66.0,35.6,0\n2025-06-04 17:00,65.1,35.9,0\n2025-06-04 18:00,68.2,35.0,0\n2025-06-04 19:00,69.1,33.1,0\n2025-06-04 20:00,72.4,31.9,0\n2025-06-04 21:00,65.5,29.5,0\n2025-06-04 22:00,54.9,28.4,0\n2025-06-04 23:00,53.5,27.6,0\n2025-06-05 00:00,48.6,24.1,0\n2025-06-05 01:00,41.6,22.7,0\n2025-06-05 02:00,38.9,21.0,0\n2025-06-05 03:00,36.7,21.8,0\n2025-06-05 04:00,37.2,22.8,0\n2025-06-05 05:00,33.6,22.9,0\n2025-06-05 06:00,44.0,24.5,0\n2025-06-05 07:00,50.3,24.7,0\n2025-06-05 08:00,56.9,27.1,0\n2025-06-05 09:00,63.8,29.3,0\n2025-06-05 10:00,61.0,29.4,0\n2025-06-05 11:00,59.9,31.1,0\n2025-06-05 12:00,60.0,32.2,0\n2025-06-05 13:00,59.6,33.4,0\n2025-06-05 14:00,58.9,34.1,0\n2025-06-05 15:00,62.4,35.8,0\n2025-06-05 16:00,63.0,35.0,0\n2025-06-05 17:00,65.8,34.3,0\n2025-06-05 18:00,67.4,33.5,0\n2025-06-05 19:00,72.6,31.4,0\n2025-06-05 20:00,70.5,30.8,0\n2025-06-05 21:00,66.4,28.5,0\n2025-06-05 22:00,58.9,26.8,0\n2025-06-05 23:00,53.5,26.2,0\n2025-06-06 00:00,47.4,25.6,0\n2025-06-06 01:00,43.0,25.3,0\n2025-06-06 02:00,37.0,22.7,0\n2025-06-06 03:00,37.7,23.9,0\n2025-06-06 04:00,38.7,24.4,0\n2025-06-06 05:00,37.1,24.7,0\n2025-06-06 06:00,44.4,27.0,0\n2025-06-06 07:00,49.0,27.2,0\n2025-06-06 08:00,56.4,29.3,0\n2025-06-06 09:00,63.6,31.2,0\n2025-06-06 10:00,59.9,30.9,0\n2025-06-06 11:00,62.2,33.0,0\n2025-06-06 12:00,60.9,34.0,0\n2025-06-06 13:00,61.0,35.7,0\n2025-06-06 14:00,60.3,35.9,0\n2025-06-06 15:00,63.3,36.9,0\n2025-06-06 16:00,64.8,36.7,0\n2025-06-06 17:00,70.4,36.0,0\n2025-06-06 18:00,68.3,34.9,0\n2025-06-06 19:00,71.1,33.4,0\n2025-06-06 20:00,70.4,32.0,0\n2025-06-06 21:00,68.3,30.0,0\n2025-06-06 22:00,57.3,28.2,0\n2025-06-06 23:00,54.6,27.5,0\n2025-06-07 00:00,51.9,26.3,0\n2025-06-07 01:00,43.3,24.9,0\n2025-06-07 02:00,40.5,23.6,0\n2025-06-07 03:00,39.6,24.3,0\n2025-06-07 04:00,37.5,24.6,0\n2025-06-07 05:00,37.6,25.0,0\n2025-06-07 06:00,43.4,27.2,0\n2025-06-07 07:00,49.2,26.8,0\n2025-06-07 08:00,59.5,29.7,0\n2025-06-07 09:00,65.6,31.7,0\n2025-06-07 10:00,61.4,31.2,0\n2025-06-07 11:00,65.1,33.9,0\n2025-06-07 12:00,60.5,35.0,0\n2025-06-07 13:00,61.1,35.8,0\n2025-06-07 14:00,61.0,36.3,0\n2025-06-07 15:00,66.0,37.5,0\n2025-06-07 16:00,63.7,36.2,0\n2025-06-07 17:00,67.1,36.8,0\n2025-06-07 18:00,69.0,35.9,0\n2025-06-07 19:00,70.7,33.5,0\n2025-06-07 20:00,72.7,32.6,0\n2025-06-07 21:00,63.3,30.1,0\n2025-06-07 22:00,58.5,28.6,0\n2025-06-07 23:00,54.7,27.9,0\n"
+     }
+    },
+    {
+     "in": "120\n6.52 4.42\n53.01\n2 0.8 0.9 0.8 0.8\n9.1 4.2 3.9 4 4.1\n",
+     "out": "test hours 24\nMAE eval 4.13\nMAE train mode 4.19\none by one ms 19.2\nbatches of 24 ms 4.1\nfaster batches",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-07-04 00:00,48.6,26.3,0\n2025-07-04 01:00,40.6,25.2,0\n2025-07-04 02:00,37.3,23.2,0\n2025-07-04 03:00,37.3,24.6,0\n2025-07-04 04:00,36.2,25.1,0\n2025-07-04 05:00,37.0,25.8,0\n2025-07-04 06:00,43.9,27.6,0\n2025-07-04 07:00,50.8,27.2,0\n2025-07-04 08:00,54.8,30.1,0\n2025-07-04 09:00,63.2,32.1,0\n2025-07-04 10:00,59.5,31.8,0\n2025-07-04 11:00,60.7,34.2,0\n2025-07-04 12:00,57.8,35.2,0\n2025-07-04 13:00,60.9,35.8,0\n2025-07-04 14:00,57.1,36.3,0\n2025-07-04 15:00,62.2,37.9,0\n2025-07-04 16:00,61.9,37.0,0\n2025-07-04 17:00,65.8,36.8,0\n2025-07-04 18:00,69.1,35.5,0\n2025-07-04 19:00,69.8,33.9,0\n2025-07-04 20:00,68.1,32.4,0\n2025-07-04 21:00,67.4,30.8,0\n2025-07-04 22:00,55.7,29.1,0\n2025-07-04 23:00,51.0,28.0,0\n2025-07-05 00:00,49.5,24.4,0\n2025-07-05 01:00,41.7,23.1,0\n2025-07-05 02:00,37.6,20.9,0\n2025-07-05 03:00,38.0,21.8,0\n2025-07-05 04:00,38.3,23.3,0\n2025-07-05 05:00,37.4,23.1,0\n2025-07-05 06:00,47.0,25.4,0\n2025-07-05 07:00,51.5,25.7,0\n2025-07-05 08:00,58.0,27.6,0\n2025-07-05 09:00,62.8,29.9,0\n2025-07-05 10:00,60.5,29.8,0\n2025-07-05 11:00,63.4,31.9,0\n2025-07-05 12:00,60.8,33.1,0\n2025-07-05 13:00,62.1,34.1,0\n2025-07-05 14:00,57.1,33.9,0\n2025-07-05 15:00,63.7,36.0,0\n2025-07-05 16:00,64.2,35.1,0\n2025-07-05 17:00,65.9,34.3,0\n2025-07-05 18:00,67.3,33.4,0\n2025-07-05 19:00,69.2,31.3,0\n2025-07-05 20:00,72.1,31.0,0\n2025-07-05 21:00,66.5,28.7,0\n2025-07-05 22:00,57.4,27.2,0\n2025-07-05 23:00,56.0,26.4,0\n2025-07-06 00:00,41.6,24.3,1\n2025-07-06 01:00,35.5,22.5,1\n2025-07-06 02:00,30.3,20.7,1\n2025-07-06 03:00,30.4,21.7,1\n2025-07-06 04:00,32.1,22.0,1\n2025-07-06 05:00,31.9,23.1,1\n2025-07-06 06:00,34.7,24.1,1\n2025-07-06 07:00,40.6,25.1,1\n2025-07-06 08:00,49.1,27.4,1\n2025-07-06 09:00,51.6,29.8,1\n2025-07-06 10:00,50.9,28.6,1\n2025-07-06 11:00,54.2,31.5,1\n2025-07-06 12:00,53.7,32.1,1\n2025-07-06 13:00,52.6,33.4,1\n2025-07-06 14:00,49.1,33.9,1\n2025-07-06 15:00,53.9,35.4,1\n2025-07-06 16:00,53.7,34.2,1\n2025-07-06 17:00,58.6,34.3,1\n2025-07-06 18:00,60.0,33.3,1\n2025-07-06 19:00,62.8,31.5,1\n2025-07-06 20:00,63.0,30.6,1\n2025-07-06 21:00,58.1,28.1,1\n2025-07-06 22:00,52.5,26.5,1\n2025-07-06 23:00,47.1,25.8,1\n2025-07-07 00:00,47.0,26.5,0\n2025-07-07 01:00,40.2,25.3,0\n2025-07-07 02:00,35.3,23.3,0\n2025-07-07 03:00,35.5,24.1,0\n2025-07-07 04:00,35.1,24.4,0\n2025-07-07 05:00,34.1,24.5,0\n2025-07-07 06:00,41.5,26.9,0\n2025-07-07 07:00,48.1,26.7,0\n2025-07-07 08:00,56.0,29.4,0\n2025-07-07 09:00,64.5,31.5,0\n2025-07-07 10:00,59.5,31.4,0\n2025-07-07 11:00,61.0,33.4,0\n2025-07-07 12:00,57.1,34.8,0\n2025-07-07 13:00,59.1,35.6,0\n2025-07-07 14:00,57.3,36.2,0\n2025-07-07 15:00,63.6,37.7,0\n2025-07-07 16:00,63.7,36.2,0\n2025-07-07 17:00,62.7,36.3,0\n2025-07-07 18:00,65.5,35.9,0\n2025-07-07 19:00,68.4,33.2,0\n2025-07-07 20:00,69.0,32.3,0\n2025-07-07 21:00,63.2,29.9,0\n2025-07-07 22:00,53.8,28.8,0\n2025-07-07 23:00,51.0,27.7,0\n2025-07-08 00:00,47.2,22.6,0\n2025-07-08 01:00,39.4,21.6,0\n2025-07-08 02:00,32.6,19.9,0\n2025-07-08 03:00,34.6,20.9,0\n2025-07-08 04:00,36.3,21.3,0\n2025-07-08 05:00,34.3,21.7,0\n2025-07-08 06:00,41.7,23.6,0\n2025-07-08 07:00,44.9,24.1,0\n2025-07-08 08:00,53.5,26.6,0\n2025-07-08 09:00,62.9,28.9,0\n2025-07-08 10:00,56.8,27.8,0\n2025-07-08 11:00,57.4,29.7,0\n2025-07-08 12:00,57.8,31.5,0\n2025-07-08 13:00,58.3,33.0,0\n2025-07-08 14:00,52.7,32.2,0\n2025-07-08 15:00,59.3,33.7,0\n2025-07-08 16:00,61.5,33.5,0\n2025-07-08 17:00,60.8,32.8,0\n2025-07-08 18:00,63.3,31.9,0\n2025-07-08 19:00,66.3,29.8,0\n2025-07-08 20:00,68.8,29.4,0\n2025-07-08 21:00,61.8,27.0,0\n2025-07-08 22:00,52.4,25.0,0\n2025-07-08 23:00,52.0,25.0,0\n2025-07-09 00:00,47.8,26.5,0\n2025-07-09 01:00,40.3,25.3,0\n2025-07-09 02:00,38.3,23.7,0\n2025-07-09 03:00,36.8,24.6,0\n2025-07-09 04:00,34.3,24.9,0\n2025-07-09 05:00,34.1,25.1,0\n2025-07-09 06:00,43.0,26.8,0\n2025-07-09 07:00,49.1,27.0,0\n2025-07-09 08:00,56.4,29.6,0\n2025-07-09 09:00,61.6,31.7,0\n2025-07-09 10:00,59.8,32.1,0\n2025-07-09 11:00,59.6,33.6,0\n2025-07-09 12:00,60.4,34.4,0\n2025-07-09 13:00,59.9,36.4,0\n2025-07-09 14:00,57.5,36.1,0\n2025-07-09 15:00,60.9,37.5,0\n2025-07-09 16:00,62.3,36.8,0\n2025-07-09 17:00,65.0,36.5,0\n2025-07-09 18:00,67.8,35.8,0\n2025-07-09 19:00,68.4,33.5,0\n2025-07-09 20:00,70.4,32.7,0\n2025-07-09 21:00,64.1,30.6,0\n2025-07-09 22:00,54.8,28.9,0\n2025-07-09 23:00,54.8,28.8,0\n"
+     }
+    },
+    {
+     "in": "96\n6.57 4.91\n56.51\n2.9 1.2 1.2 1.3 1.2\n4.2 1.8 1.9 1.7 2\n",
+     "out": "test hours 24\nMAE eval 3.70\nMAE train mode 4.52\none by one ms 28.8\nbatches of 24 ms 1.9\nfaster batches",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-06-02 00:00,48.4,26.7,0\n2025-06-02 01:00,40.3,25.4,0\n2025-06-02 02:00,36.0,23.9,0\n2025-06-02 03:00,35.9,24.8,0\n2025-06-02 04:00,35.7,25.7,0\n2025-06-02 05:00,33.6,25.5,0\n2025-06-02 06:00,42.3,26.9,0\n2025-06-02 07:00,46.5,27.3,0\n2025-06-02 08:00,56.8,30.4,0\n2025-06-02 09:00,63.3,32.4,0\n2025-06-02 10:00,58.6,31.7,0\n2025-06-02 11:00,59.2,34.1,0\n2025-06-02 12:00,58.6,35.1,0\n2025-06-02 13:00,59.8,36.4,0\n2025-06-02 14:00,57.1,36.8,0\n2025-06-02 15:00,64.3,38.0,0\n2025-06-02 16:00,63.2,36.7,0\n2025-06-02 17:00,64.1,37.2,0\n2025-06-02 18:00,66.2,36.1,0\n2025-06-02 19:00,71.1,34.3,0\n2025-06-02 20:00,70.8,32.5,0\n2025-06-02 21:00,62.5,31.0,0\n2025-06-02 22:00,54.8,28.7,0\n2025-06-02 23:00,54.5,28.6,0\n2025-06-03 00:00,48.1,25.1,0\n2025-06-03 01:00,41.3,24.0,0\n2025-06-03 02:00,39.5,22.4,0\n2025-06-03 03:00,38.2,22.7,0\n2025-06-03 04:00,38.1,23.2,0\n2025-06-03 05:00,38.6,24.0,0\n2025-06-03 06:00,45.0,25.7,0\n2025-06-03 07:00,49.6,25.6,0\n2025-06-03 08:00,58.4,28.8,0\n2025-06-03 09:00,63.1,30.9,0\n2025-06-03 10:00,60.9,30.6,0\n2025-06-03 11:00,62.1,32.0,0\n2025-06-03 12:00,61.7,33.8,0\n2025-06-03 13:00,61.7,34.8,0\n2025-06-03 14:00,62.1,34.6,0\n2025-06-03 15:00,63.6,36.3,0\n2025-06-03 16:00,66.1,35.2,0\n2025-06-03 17:00,67.1,35.3,0\n2025-06-03 18:00,68.3,34.1,0\n2025-06-03 19:00,71.0,32.0,0\n2025-06-03 20:00,70.7,31.1,0\n2025-06-03 21:00,66.7,28.8,0\n2025-06-03 22:00,58.7,27.9,0\n2025-06-03 23:00,56.1,26.7,0\n2025-06-04 00:00,47.9,26.6,0\n2025-06-04 01:00,43.0,24.9,0\n2025-06-04 02:00,37.0,23.3,0\n2025-06-04 03:00,36.3,24.3,0\n2025-06-04 04:00,37.1,24.7,0\n2025-06-04 05:00,36.7,25.3,0\n2025-06-04 06:00,44.3,26.8,0\n2025-06-04 07:00,50.6,27.2,0\n2025-06-04 08:00,57.8,29.3,0\n2025-06-04 09:00,63.4,32.3,0\n2025-06-04 10:00,58.0,31.1,0\n2025-06-04 11:00,62.1,33.9,0\n2025-06-04 12:00,62.5,35.1,0\n2025-06-04 13:00,60.8,36.0,0\n2025-06-04 14:00,58.9,36.1,0\n2025-06-04 15:00,66.0,38.3,0\n2025-06-04 16:00,63.2,36.8,0\n2025-06-04 17:00,67.2,36.8,0\n2025-06-04 18:00,68.0,35.3,0\n2025-06-04 19:00,71.3,33.7,0\n2025-06-04 20:00,73.3,32.8,0\n2025-06-04 21:00,67.4,30.5,0\n2025-06-04 22:00,59.5,29.0,0\n2025-06-04 23:00,53.2,28.6,0\n2025-06-05 00:00,51.7,27.0,0\n2025-06-05 01:00,45.4,25.7,0\n2025-06-05 02:00,40.4,23.6,0\n2025-06-05 03:00,37.2,24.3,0\n2025-06-05 04:00,38.0,25.5,0\n2025-06-05 05:00,41.1,26.0,0\n2025-06-05 06:00,48.3,27.0,0\n2025-06-05 07:00,55.5,28.0,0\n2025-06-05 08:00,63.0,30.4,0\n2025-06-05 09:00,66.3,32.2,0\n2025-06-05 10:00,63.0,31.9,0\n2025-06-05 11:00,63.7,33.8,0\n2025-06-05 12:00,63.9,35.3,0\n2025-06-05 13:00,63.1,36.6,0\n2025-06-05 14:00,62.5,36.9,0\n2025-06-05 15:00,66.8,38.1,0\n2025-06-05 16:00,67.8,37.4,0\n2025-06-05 17:00,70.9,37.4,0\n2025-06-05 18:00,71.2,36.3,0\n2025-06-05 19:00,73.7,34.0,0\n2025-06-05 20:00,76.1,32.8,0\n2025-06-05 21:00,69.3,30.4,0\n2025-06-05 22:00,62.0,29.0,0\n2025-06-05 23:00,58.7,28.6,0\n2025-06-06 00:00,45.6,22.5,0\n2025-06-06 01:00,42.0,22.2,0\n2025-06-06 02:00,34.4,19.9,0\n2025-06-06 03:00,37.0,20.8,0\n2025-06-06 04:00,36.2,22.1,0\n2025-06-06 05:00,33.7,22.1,0\n2025-06-06 06:00,41.3,23.8,0\n2025-06-06 07:00,48.6,24.3,0\n2025-06-06 08:00,55.2,25.8,0\n2025-06-06 09:00,60.0,28.3,0\n2025-06-06 10:00,55.9,27.6,0\n2025-06-06 11:00,58.5,30.4,0\n2025-06-06 12:00,58.7,31.7,0\n2025-06-06 13:00,60.6,33.0,0\n2025-06-06 14:00,57.3,33.2,0\n2025-06-06 15:00,62.2,34.5,0\n2025-06-06 16:00,64.6,33.9,0\n2025-06-06 17:00,64.5,33.1,0\n2025-06-06 18:00,63.4,32.4,0\n2025-06-06 19:00,68.7,30.6,0\n2025-06-06 20:00,66.8,29.0,0\n2025-06-06 21:00,65.0,27.1,0\n2025-06-06 22:00,54.6,25.6,0\n2025-06-06 23:00,51.3,24.5,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "MAE eval 3.88, MAE train mode 5.03; one by one ms 21.6, batches of 24 ms 2.5: faster batches."
+    },
+    {
+     "test": 1,
+     "why": "MAE eval 4.65, MAE train mode 4.43; one by one ms 52.8, batches of 24 ms 5.6: faster batches."
+    },
+    {
+     "test": 2,
+     "why": "MAE eval 4.38, MAE train mode 4.29; one by one ms 33.6, batches of 24 ms 4.2: faster batches."
+    }
+   ],
+   "hints": {
+    "idea": "Joins 11.4 (the power data and MAE) with this lesson: eval mode for fixed answers, and timings to plan how to serve.",
+    "approach": "Build X with np.column_stack; the running values come from X[:n_train]; loop over the test rows in steps of 24 for train mode.",
+    "outline": "Read; features; running values; eval predictions and MAE; train-mode batches and MAE; the two total times; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the five input lines and the CSV; hour = pd.to_datetime(df[\"time\"]).dt.hour.",
+     "X = np.column_stack([temp_c, hour]); mean and var (ddof=1) of X[:n_train].",
+     "Eval: (Xt - mean) / sqrt(var + eps) @ w + b; MAE.",
+     "Train mode: for each 24-row slice, normalise with its own mean and variance; MAE.",
+     "Total times with the medians and np.ceil; print the lines and which is faster."
+    ],
+    "why": "Train mode normalises each day by its own average temperature and hour, so a hot day looks like a normal day and the error grows. Eval mode keeps the training scale. Batching the requests is usually much faster per row. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nn_train = int(input())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\none_ms = np.array([float(v) for v in input().split()])\nbatch_ms = np.array([float(v) for v in input().split()])\n\ndf = pd.read_csv(\"power.csv\")\nhour = pd.to_datetime(df[\"time\"]).dt.hour.to_numpy()\nX = np.column_stack([df[\"temp_c\"].to_numpy(dtype=float), hour.astype(float)])\ny = df[\"demand_mw\"].to_numpy()\nmean = X[:n_train].mean(axis=0)\nvar = X[:n_train].var(axis=0, ddof=1)\nXt, yt = X[n_train:], y[n_train:]\n\np_eval = (Xt - mean) / np.sqrt(var + 1e-5) @ w + b\np_train = np.zeros(len(Xt))\nfor s in range(0, len(Xt), 24):\n    B = Xt[s:s + 24]\n    p_train[s:s + 24] = (B - B.mean(axis=0)) / np.sqrt(B.var(axis=0) + 1e-5) @ w + b\nprint(f\"test hours {len(Xt)}\")\nprint(f\"MAE eval {np.mean(np.abs(p_eval - yt)):.2f}\")\nprint(f\"MAE train mode {np.mean(np.abs(p_train - yt)):.2f}\")\n\none = float(np.median(one_ms)) * len(Xt)\nbatched = float(np.median(batch_ms)) * int(np.ceil(len(Xt) / 24))\nprint(f\"one by one ms {one:.1f}\")\nprint(f\"batches of 24 ms {batched:.1f}\")\nprint(\"faster\", \"batches\" if batched < one else \"one by one\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nn_train = int(input())\nw = np.array([float(v) for v in input().split()])\nb = float(input())\none_ms = np.array([float(v) for v in input().split()])\nbatch_ms = np.array([float(v) for v in input().split()])\n\ndf = pd.read_csv(\"power.csv\")\n# features: temp_c and the hour of the day; running values from the first n_train rows\n# eval-mode predictions for the rest; train-mode predictions in batches of 24; both MAEs; then the timings\nprint(f\"test hours {0}\")\nprint(f\"MAE eval {0:.2f}\")\nprint(f\"MAE train mode {0:.2f}\")\nprint(f\"one by one ms {0:.1f}\")\nprint(f\"batches of 24 ms {0:.1f}\")\nprint(\"faster\", \"batches\")\n"
+   },
+   "mistake": {
+    "text": "Using the test rows' own mean and variance in eval mode.",
+    "why": "Eval mode uses only the running values from training; the test rows must not change them."
+   }
+  }
+ ]
+}

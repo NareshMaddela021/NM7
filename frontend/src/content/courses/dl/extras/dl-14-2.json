@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-14-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "pipeline = tokenizer (text to ids) + model (ids to logits) + post-processing (softmax, argmax, id2label).",
+   "Score = the biggest softmax share; with two labels it depends only on the gap between the two logits.",
+   "Label names come from model.config.id2label, never from a guess.",
+   "A threshold on the score sends unsure cases to a person; it cannot catch sure mistakes such as sarcasm.",
+   "The video's result: \"Wow, it broke in one day\" was called POSITIVE 99.9 percent."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nz = np.array([[0.4, -0.9], [1.1, 1.3]])\nz = z - z.max(axis=1, keepdims=True)\nshare = np.exp(z) / np.exp(z).sum(axis=1, keepdims=True)\nwhich = share.argmax(axis=1)\n",
+    "note": "Row softmax and the biggest position per row: the post-processing step of a pipeline."
+   },
+   {
+    "code": "names = {0: \"NEGATIVE\", 1: \"POSITIVE\"}\nlabel = names[1]\nmine = label.lower()   # \"positive\", like the label column of reviews.csv\n",
+    "note": "Map a position to its name, then to the spelling your own data uses before you compare."
+   },
+   {
+    "code": "def is_telugu(text):\n    return any(\"\\u0c00\" <= ch <= \"\\u0c7f\" for ch in text)\n",
+    "note": "Telugu letters are in the Unicode block 0C00 to 0C7F: a quick check of which language a text is in."
+   },
+   {
+    "code": "# Hugging Face, to read (try it in Google Colab)\n# from transformers import pipeline\n# clf = pipeline(\"sentiment-analysis\")\n# clf([\"Good fan\", \"Box was damaged\"])   # a list of {'label': ..., 'score': ...}\n",
+    "note": "One call for a list of texts. The model downloads in Colab; the browser practice works the same steps with numpy."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Reading a score of 0.999 as \"99.9 percent sure to be right\".",
+    "fix": "The score is the model's confidence. Measure accuracy on labelled reviews of your own."
+   },
+   {
+    "mistake": "Guessing that position 0 is POSITIVE.",
+    "fix": "Use model.config.id2label; a swapped order flips every answer without any error."
+   },
+   {
+    "mistake": "Sending Telugu reviews to an English-only model and trusting the answers.",
+    "fix": "Check accuracy per language; use a multilingual model or fine-tune one (14.3)."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "What are the three parts of a Hugging Face pipeline, in order?",
+   "options": [
+    "Model, tokenizer, softmax",
+    "Tokenizer, model, post-processing",
+    "Post-processing, model, tokenizer",
+    "Tokenizer, softmax, model"
+   ],
+   "answer": 1,
+   "explain": "Text is first turned into ids by the tokenizer, the model gives logits, and post-processing turns them into a label and a score."
+  },
+  {
+   "q": "A sentiment model gives the logits [0.0, 0.0] for [NEGATIVE, POSITIVE]. What is the score of either label?",
+   "options": [
+    "0.00",
+    "1.00",
+    "0.50",
+    "0.73"
+   ],
+   "answer": 2,
+   "explain": "Equal logits give equal shares: exp(0) / (exp(0) + exp(0)) = 0.50. The model cannot tell."
+  },
+  {
+   "q": "In the video, \"Wow, it broke in one day\" was called POSITIVE with 99.9 percent. What does this show?",
+   "options": [
+    "The review is really positive",
+    "The score is how sure the model is, and it can be sure and wrong",
+    "The pipeline was broken",
+    "99.9 percent of buyers liked the product"
+   ],
+   "answer": 1,
+   "explain": "The model reacted to the happy word Wow and missed the sarcasm. A high score is confidence, not correctness."
+  },
+  {
+   "q": "With a threshold of 0.9, which output is sent to a person?",
+   "options": [
+    "POSITIVE 0.999",
+    "NEGATIVE 0.95",
+    "POSITIVE 0.91",
+    "NEGATIVE 0.74"
+   ],
+   "answer": 3,
+   "explain": "Only scores below 0.9 are sent to a person: 0.74. The sarcastic POSITIVE 0.999 passes the threshold even though it is wrong."
+  },
+  {
+   "q": "Where should a program take the label names of a model's outputs from?",
+   "options": [
+    "The model's id2label",
+    "Alphabetical order of the names",
+    "Always 0 POSITIVE, 1 NEGATIVE",
+    "The first review's label"
+   ],
+   "answer": 0,
+   "explain": "Each model stores its own order in config.id2label; any guess can flip every answer."
+  }
+ ]
+}

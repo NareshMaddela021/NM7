@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-17-2",
+ "cheatSheet": {
+  "keyPoints": [
+   "Tokenise: text.lower().replace(\",\", \" \").split().",
+   "Word scores: +1 for each positive training review a word is in, -1 for each negative; a review's score is the sum.",
+   "Letter pieces of 3: [w[i:i + 3] for i in range(len(w) - 2)], or the word itself if shorter.",
+   "Sigmoid neuron: p = 1 / (1 + np.exp(-(X @ w + b))); gradient (p - y) / n.",
+   "Report right k of n on new reviews, per language, next to the baseline."
+  ],
+  "syntax": [
+   {
+    "code": "words = \"Very good, very fast\".lower().replace(\",\", \" \").split()\nprint(words)\n",
+    "note": "The course's token rule: lower case, commas to spaces, split."
+   },
+   {
+    "code": "from collections import Counter\nprint(Counter([\"good\", \"bad\", \"good\"]))\n",
+    "note": "Counting how often each token appears."
+   },
+   {
+    "code": "w = \"సూపర్\"\nprint(len(w), list(w))\n",
+    "note": "A Telugu word in Python: each letter and vowel sign is one character."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# nn.Embedding(50, 16), nn.LSTM(16, 32, batch_first=True), nn.Linear(32, 1)\n# out, (h, c) = lstm(emb(ids)); p = torch.sigmoid(head(h[-1]))\n",
+    "note": "The 12.3 model: embeddings, an LSTM's last state, one sigmoid output."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Scoring the model on the reviews it learned from.",
+    "fix": "Keep test reviews aside before training and report only those."
+   },
+   {
+    "mistake": "Claiming 100 percent accuracy from 12 of 12.",
+    "fix": "Twelve reviews are too few; a simple method also got 12 of 12 in the 14.3 video."
+   },
+   {
+    "mistake": "Building the vocabulary from all reviews, test ones included.",
+    "fix": "Only training words go into the vocabulary; unseen words are skipped or unknown."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why put a simple baseline next to the model?",
+   "options": [
+    "It is always better",
+    "To know what the model must beat, on the same test reviews",
+    "To make training faster",
+    "Baselines need no test"
+   ],
+   "answer": 1,
+   "explain": "Without a baseline a number like 10 of 12 means little; with one you see whether the model adds anything."
+  },
+  {
+   "q": "In the 14.3 video, fine-tuning got 12 of 12 and letter-piece counting also 12 of 12. What may we say?",
+   "options": [
+    "Fine-tuning is 100 percent accurate",
+    "Fine-tuning beat the simple method",
+    "They tie on a small test",
+    "Letter pieces are always enough"
+   ],
+   "answer": 2,
+   "explain": "Both got every one of 12 reviews: a tie on a tiny test. No claim of 100 percent or of a winner."
+  },
+  {
+   "q": "A training review has పాడైపోయాయి; a new review has పాడైంది. Which method can still use the match?",
+   "options": [
+    "Letter pieces",
+    "Whole-word scores",
+    "Neither",
+    "Only a model with 1,000 words"
+   ],
+   "answer": 0,
+   "explain": "The two forms share 3-letter pieces such as పాడ and ాడై; as whole words they are different."
+  },
+  {
+   "q": "A model gets 8 of 8 on its training reviews and 2 of 4 on new ones. Which number goes in the report?",
+   "options": [
+    "8 of 8",
+    "10 of 12",
+    "2 of 4, and that the test is tiny",
+    "The average, 75 percent"
+   ],
+   "answer": 2,
+   "explain": "Only new reviews show how the app will do; also say that 4 reviews are very few."
+  },
+  {
+   "q": "One sigmoid neuron gives p = 0.62 for a review. Which label does the app give (cut at 0.5)?",
+   "options": [
+    "Negative",
+    "Not sure",
+    "It needs softmax first",
+    "Positive"
+   ],
+   "answer": 3,
+   "explain": "p at least 0.5 means positive; 0.62 is above the cut."
+  }
+ ]
+}

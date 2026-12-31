@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-14-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Encoder (BERT family): every word sees both sides; pretrained by filling [MASK] words.",
+   "Decoder (GPT family): every word sees itself and the words before; pretrained by guessing the next word.",
+   "Causal mask: np.tril(np.ones((n, n))) keeps the lower triangle; later words get a huge minus score before softmax.",
+   "A fill-mask or next-word score is a softmax share over the whole vocabulary.",
+   "The video's distilbert-base-uncased run on \"I drink a cup of [MASK] every morning.\": coffee 54, tea 18, water 7, wine 4 percent."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nlower = np.tril(np.ones((3, 3), dtype=int))\nprint(lower)\n# [[1 0 0]\n#  [1 1 0]\n#  [1 1 1]]\n",
+    "note": "np.tril keeps the diagonal and everything below it: row i has i + 1 ones. That is which words a decoder word may see."
+   },
+   {
+    "code": "T = np.array([[0.4, 1.2], [0.3, 0.8]])\nkeep = np.array([[True, False], [True, True]])\nT2 = np.where(keep, T, -1e9)\n",
+    "note": "np.where(cond, a, b) takes a where cond is True and b elsewhere: blocked places get a huge minus score."
+   },
+   {
+    "code": "z = np.array([1.5, 0.2, -0.4])\nshare = np.exp(z - z.max()) / np.exp(z - z.max()).sum()\norder = np.argsort(-share)   # biggest share first\n",
+    "note": "Shares over all the words, then np.argsort(-share) lists positions from the biggest share down."
+   },
+   {
+    "code": "# Hugging Face, to read (try it in Google Colab)\n# from transformers import pipeline\n# fill = pipeline(\"fill-mask\", model=\"distilbert-base-uncased\")\n# fill(\"I drink a cup of [MASK] every morning.\")   # a list of dicts: token_str, score, sequence\n",
+    "note": "A fill-mask pipeline returns the top words for [MASK], each with its share. It needs a model download, so it runs in Colab, not in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Taking softmax of only the top few scores and calling those the model's shares.",
+    "fix": "Softmax over the whole vocabulary first, then pick the biggest shares."
+   },
+   {
+    "mistake": "Using a GPT-style model to fill a blank in the middle of a sentence.",
+    "fix": "A decoder never sees the words after the blank; fill-mask is a BERT-style (encoder) job."
+   },
+   {
+    "mistake": "Forgetting the causal mask when training a decoder: each word can see the answer it should guess.",
+    "fix": "Give later words a huge minus score (np.where with np.tril) before the softmax."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Which model reads the words on both sides of a blank and is pretrained by filling [MASK]?",
+   "options": [
+    "GPT",
+    "BERT",
+    "An LSTM",
+    "A CNN"
+   ],
+   "answer": 1,
+   "explain": "BERT is an encoder: every word sees both sides, and it learns by guessing hidden [MASK] words. GPT reads left to right only."
+  },
+  {
+   "q": "In a decoder's causal mask for 4 words, which words may word 3 look at?",
+   "options": [
+    "Only word 3",
+    "Words 3 and 4",
+    "Words 1, 2 and 3",
+    "All 4 words"
+   ],
+   "answer": 2,
+   "explain": "Row 3 of np.tril has ones in positions 1 to 3: a word sees itself and the words before it, never the ones after."
+  },
+  {
+   "q": "In the video, distilbert-base-uncased filled \"I drink a cup of [MASK] every morning.\" with coffee 54 percent and tea 18 percent. What do these numbers mean?",
+   "options": [
+    "Shares of the softmax over the whole vocabulary",
+    "The share of reviews that mention each drink",
+    "Coffee is right 54 times in 100 tests",
+    "The two scores before softmax"
+   ],
+   "answer": 0,
+   "explain": "Fill-mask gives every word in the vocabulary a score; softmax turns them into shares that add up to 1. Coffee got 0.54 and tea 0.18 of it; the rest is spread over other words."
+  },
+  {
+   "q": "A next-word table gives the scores 2.0, 1.0 and 0.0 for the words hot, sweet and cold. What does greedy picking choose, and with what share (2 decimals)?",
+   "options": [
+    "sweet, 0.33",
+    "hot, 0.67",
+    "cold, 0.09",
+    "hot, 0.67 and sweet, 0.24 together"
+   ],
+   "answer": 1,
+   "explain": "exp(2), exp(1), exp(0) are 7.39, 2.72, 1.00; divided by their sum 11.11 they give 0.67, 0.24 and 0.09. Greedy picks the biggest: hot."
+  },
+  {
+   "q": "Which job suits the GPT family best?",
+   "options": [
+    "Filling a blank in the middle of a form",
+    "Tagging every word of a sentence using both sides",
+    "Finding which review is like another",
+    "Writing a reply to a customer word by word"
+   ],
+   "answer": 3,
+   "explain": "A decoder learns the next word, so it writes text one word at a time. Jobs that need both sides of a word suit the BERT family."
+  }
+ ]
+}

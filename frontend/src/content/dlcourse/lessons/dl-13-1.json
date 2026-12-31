@@ -1,0 +1,937 @@
+{
+ "lesson": "dl-13-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "A query arrow next to three key arrows; the closest key gets the thickest line (0.665), and the answer is a mix of the three values."
+  },
+  "example": "Sneha asks a Telugu voice assistant a question; the model scores every word of a long help page against her question and reads mostly from the few words that match.",
+  "name": "Attention idea",
+  "definition": "A soft lookup: compare a query with every key by dot product, turn the scores into weights with softmax and take the weighted average of the values.",
+  "usedIn": "Telugu-English translation apps, Telugu voice assistants, review sorting on shopping apps and searching long forms; every transformer is built from it."
+ },
+ "questions": [
+  {
+   "id": "dl-13-1-q1",
+   "display": "13.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Query against keys",
+   "prompt": "The first line is n d (n keys of d numbers each); the second line is the query (d numbers); then n lines, each a name and its key's d numbers, like one 1 0.\nThe score of a key is its dot product with the query. Print one line per key, in the input order: the name and the score with exactly 2 decimals, like one 2.00.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2\n2 1\none 1 0\ntwo 0 1\nthree 1 1\n",
+     "out": "one 2.00\ntwo 1.00\nthree 3.00"
+    },
+    {
+     "in": "4 3\n1 -1.5 1.5\nroad -2 -2 2\nbus 3.5 3 3\nrice 1 3.5 -1\nrain 3.5 1 3.5\n",
+     "out": "road 4.00\nbus 3.50\nrice -5.75\nrain 7.25"
+    },
+    {
+     "in": "5 2\n2.5 1\nrain 0.5 2\nbus 2 -1\nmoon 1 -2\namma -1 0.5\nexam 1.5 -2\n",
+     "out": "rain 3.25\nbus 4.00\nmoon 0.50\namma -2.00\nexam 1.75"
+    },
+    {
+     "in": "5 3\n2 -1 -2\nbus 1 -0.5 0\nrain 0 -2 -2\nrice -1.5 1 1.5\nexam 1 -1 -1.5\ntea 0.5 -0.5 -2\n",
+     "out": "bus 2.50\nrain 6.00\nrice -7.00\nexam 6.00\ntea 5.50"
+    },
+    {
+     "in": "5 3\n0.5 2.5 0.5\nphone 2 -1 3.5\nroad -1 -0.5 3.5\nrain 2 1 2\nrice 1 3 0\nkite 2.5 2.5 -2\n",
+     "out": "phone 0.25\nroad 0.00\nrain 4.50\nrice 8.00\nkite 6.50"
+    },
+    {
+     "in": "5 3\n-2 -0.5 -2\nbus 1.5 0.5 1.5\namma 1.5 1 -1.5\nrain -2 0 -1.5\ntea 1 -1 -2\nexam -2 2 -1\n",
+     "out": "bus -6.25\namma -0.50\nrain 7.00\ntea 2.50\nexam 5.00"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The query is [2, 1]; each score is its dot product with one key: one 2.00; two 1.00; three 3.00."
+    },
+    {
+     "test": 1,
+     "why": "The query is [1, -1.5, 1.5]; each score is its dot product with one key: road 4.00; bus 3.50; rice -5.75; rain 7.25."
+    },
+    {
+     "test": 2,
+     "why": "The query is [2.5, 1]; each score is its dot product with one key: rain 3.25; bus 4.00; moon 0.50; amma -2.00; exam 1.75."
+    }
+   ],
+   "hints": {
+    "idea": "A score is a dot product (1.2): multiply matching numbers and add.",
+    "approach": "Put the keys in a numpy array K with one key per row; K @ query gives every score at once.",
+    "outline": "Read n, d, the query and the keys; scores = K @ query; print each name with its score, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and d, then the query line as a numpy array.",
+     "Read n lines: the first item is the name, the rest are the key's numbers.",
+     "K = np.array(rows) has one key per row.",
+     "scores = K @ query: one dot product per key.",
+     "Print each name and score with 2 decimals."
+    ],
+    "why": "The dot product is the match between what the query asks and what a key offers: it is big when they point the same way. K @ query does all n at once. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nK = np.array(rows)\n\nscores = K @ query\nfor name, s in zip(names, scores):\n    print(f\"{name} {s:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nK = np.array(rows)\n\n# one dot product of the query with each key\nfor name in names:\n    print(f\"{name} {0:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Writing query @ K or K * query and getting an error or a table.",
+    "why": "K has shape (n, d) and the query (d,): K @ query gives the n scores."
+   }
+  },
+  {
+   "id": "dl-13-1-q2",
+   "display": "13.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Scores into weights",
+   "prompt": "The first line is n d (n keys of d numbers each); the second line is the query (d numbers); then n lines, each a name and its key's d numbers, like one 1 0.\nWork out the scores (dot products with the query) and turn them into attention weights with softmax: subtract the largest score, take np.exp, divide by the sum. Print one line per key: the name and its weight with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 2\n2 1\none 1 0\ntwo 0 1\nthree 1 1\n",
+     "out": "one 0.245\ntwo 0.090\nthree 0.665"
+    },
+    {
+     "in": "5 2\n-1 2\nbus 0 -1\nroad 1 1\nmoon 1 -1\ntea -1 2\nphone 3 -1\n",
+     "out": "bus 0.001\nroad 0.018\nmoon 0.000\ntea 0.981\nphone 0.000"
+    },
+    {
+     "in": "4 3\n-2 2 -1\nbus -2 1 3\nmoon 2 -1 2\nphone 3 1 0\nrain 3 -1 0\n",
+     "out": "bus 0.999\nmoon 0.000\nphone 0.001\nrain 0.000"
+    },
+    {
+     "in": "3 4\n2.5 2.5 0.5 1\nrice -1 0 -2 -2\nkite 0 -2 1 0\nmoon 0 1 -2 -1\n",
+     "out": "rice 0.002\nkite 0.007\nmoon 0.991"
+    },
+    {
+     "in": "5 4\n2 -0.5 -1 -0.5\nphone 1 3 0 0\nmoon 3 -2 1 0\nbus -2 0 3 -1\nrice 2 3 -2 0\nrain -2 1 -2 0\n",
+     "out": "phone 0.003\nmoon 0.815\nbus 0.000\nrice 0.182\nrain 0.000"
+    },
+    {
+     "in": "4 3\n-1.5 0 0\nphone -2 0 -1\nkite 3 2 3\nbus 0 -2 1\ntea -1 -1 2\n",
+     "out": "phone 0.785\nkite 0.000\nbus 0.039\ntea 0.175"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Scores by dot product, then softmax: one 0.245; two 0.090; three 0.665. The weights add up to 1."
+    },
+    {
+     "test": 1,
+     "why": "Scores by dot product, then softmax: bus 0.001; road 0.018; moon 0.000; tea 0.981; phone 0.000. The weights add up to 1."
+    },
+    {
+     "test": 2,
+     "why": "Scores by dot product, then softmax: bus 0.999; moon 0.000; phone 0.001; rain 0.000. The weights add up to 1."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax (3.3) makes every number positive and makes them add up to 1; the biggest score gets the biggest weight.",
+    "approach": "scores = K @ query; e = np.exp(scores - scores.max()); weights = e / e.sum().",
+    "outline": "Read; scores; e; weights; print name and weight, :.3f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the query and the keys as before.",
+     "scores = K @ query.",
+     "e = np.exp(scores - scores.max()) so np.exp never sees a big number.",
+     "weights = e / e.sum(); print each name with 3 decimals."
+    ],
+    "why": "Attention weights are shares: each from 0 to 1, all adding up to 1, with the best match getting the most. No scaling here: one query, as in the lesson. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nK = np.array(rows)\n\nscores = K @ query\ne = np.exp(scores - scores.max())\nweights = e / e.sum()\nfor name, w in zip(names, weights):\n    print(f\"{name} {w:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nK = np.array(rows)\n\nscores = K @ query\n# turn the scores into attention weights with softmax\nfor name, s in zip(names, scores):\n    print(f\"{name} {s:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing the scores by their sum without np.exp.",
+    "why": "Scores can be negative or add up to 0. Softmax uses np.exp first, so every weight is positive."
+   }
+  },
+  {
+   "id": "dl-13-1-q3",
+   "display": "13.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "A weighted average of values",
+   "prompt": "The first line is n m: n value vectors of m numbers each. The second line has the n attention weights (they add up to 1). Then n lines, each a value vector.\nPrint the answer of attention, the weighted average of the values (weight 1 times value 1 plus weight 2 times value 2 and so on), on one line, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "2 2\n0.67 0.33\n14 -1\n20 5\n",
+     "out": "15.98 0.98"
+    },
+    {
+     "in": "3 3\n0.36 0.43 0.21\n-4 19 6\n8 -2 7\n2 20 1\n",
+     "out": "2.42 10.18 5.38"
+    },
+    {
+     "in": "3 2\n0.2 0.4 0.4\n-2 15\n14 6\n6 15\n",
+     "out": "7.60 11.40"
+    },
+    {
+     "in": "4 2\n0.29 0.06 0.41 0.24\n12 3\n-3 7\n-2 1\n1 -4\n",
+     "out": "2.72 0.74"
+    },
+    {
+     "in": "2 3\n0.33 0.67\n20 -1 20\n-5 3 4\n",
+     "out": "3.25 1.68 9.28"
+    },
+    {
+     "in": "2 2\n0.67 0.33\n6 14\n6 19\n",
+     "out": "6.00 15.65"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each value row times its weight, added up: 15.98 0.98."
+    },
+    {
+     "test": 1,
+     "why": "Each value row times its weight, added up: 2.42 10.18 5.38."
+    },
+    {
+     "test": 2,
+     "why": "Each value row times its weight, added up: 7.60 11.40."
+    }
+   ],
+   "hints": {
+    "idea": "The answer is the sum of weight times value over all the values.",
+    "approach": "weights has shape (n,) and V (n, m), so weights @ V adds up the weighted rows and gives m numbers.",
+    "outline": "Read n, m, the weights and V; answer = weights @ V; print joined with spaces, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and m.",
+     "Read the weights line into a numpy array.",
+     "Read n lines into V.",
+     "answer = weights @ V.",
+     "Print the m numbers with 2 decimals."
+    ],
+    "why": "The values are what the items give; the weights say how much of each to take. Because the weights add up to 1, the answer lies among the values. Time O(n m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, m = map(int, input().split())\nweights = np.array([float(v) for v in input().split()])\nV = np.array([[float(v) for v in input().split()] for _ in range(n)])\nanswer = weights @ V\nprint(\" \".join(f\"{v:.2f}\" for v in answer))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, m = map(int, input().split())\nweights = np.array([float(v) for v in input().split()])\nV = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# the weighted average of the value rows\nanswer = V[0]\nprint(\" \".join(f\"{v:.2f}\" for v in answer))\n"
+   },
+   "mistake": {
+    "text": "weights * V, which gives a table, not one vector.",
+    "why": "weights * V only multiplies each row; @ also adds the rows up. Use weights @ V."
+   }
+  },
+  {
+   "id": "dl-13-1-q4",
+   "display": "13.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "One query, start to end",
+   "prompt": "The first line is n d m: n items, keys of d numbers, values of m numbers. The second line is the query (d numbers). Then n lines: a name, the key's d numbers, then the value's m numbers.\nRun attention for the query: scores = dot products with the keys, softmax (largest score subtracted) into weights, answer = weighted average of the values. Print the answer on one line, each number with exactly 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "3 2 2\n2 1\none 1 0 10 0\ntwo 0 1 0 10\nthree 1 1 5 5\n",
+     "out": "5.77 4.23"
+    },
+    {
+     "in": "5 3 3\n2 -1 0\nkite -2 -1 -2 35 42 27\nexam -2 2 0 46 17 46\nroad 2 1 -2 31 19 27\ntea 1 2 2 24 48 46\namma 0 3 2 50 33 26\n",
+     "out": "30.73 20.46 27.90"
+    },
+    {
+     "in": "3 2 3\n1 1\namma 3 3 40 26 49\nmoon 2 -1 2 21 0\nkite 3 -1 10 40 42\n",
+     "out": "39.21 26.22 48.55"
+    },
+    {
+     "in": "4 2 3\n-1 2\namma 0 1 0 24 44\nmoon 0 2 37 42 32\nbus 2 2 46 6 35\nrice 0 -2 1 36 17\n",
+     "out": "34.01 36.25 33.59"
+    },
+    {
+     "in": "4 2 3\n1 -1\nrain 0 -2 0 24 34\nbus -2 -2 0 47 39\namma 3 3 25 32 13\ntea 1 2 14 22 27\n",
+     "out": "3.09 27.10 32.10"
+    },
+    {
+     "in": "3 4 3\n-1 2 1 0\nrice 1 2 -1 1 10 10 11\nrain -2 1 2 -2 1 45 12\nroad 0 0 2 2 37 48 40\n",
+     "out": "1.80 44.43 12.48"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The lesson's example: scores 2, 1, 3 give weights 0.245, 0.090, 0.665, and 0.245 x [10, 0] + 0.090 x [0, 10] + 0.665 x [5, 5] = 5.77 4.23."
+    },
+    {
+     "test": 1,
+     "why": "Scores with the keys, softmax, and the weighted average of the values: 30.73 20.46 27.90."
+    },
+    {
+     "test": 2,
+     "why": "Scores with the keys, softmax, and the weighted average of the values: 39.21 26.22 48.55."
+    }
+   ],
+   "hints": {
+    "idea": "Three moves: score with the keys, softmax, mix the values.",
+    "approach": "Split each item line: nums[:d] is the key, nums[d:] the value. K @ query, softmax, weights @ V.",
+    "outline": "Read; K, V; scores = K @ query; weights; answer = weights @ V; print, :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, d, m and the query.",
+     "For each item line keep nums[:d] as its key and nums[d:] as its value.",
+     "scores = K @ query; softmax with the largest score subtracted.",
+     "answer = weights @ V; print with 2 decimals."
+    ],
+    "why": "This is the whole of attention for one query: the keys decide the weights and the values make the answer. The lesson's example gives 5.77 4.23. Time O(n (d + m))."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d, m = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nkeys, values = [], []\nfor _ in range(n):\n    parts = input().split()\n    nums = [float(v) for v in parts[1:]]\n    keys.append(nums[:d])\n    values.append(nums[d:])\nK, V = np.array(keys), np.array(values)\n\nscores = K @ query\ne = np.exp(scores - scores.max())\nweights = e / e.sum()\nanswer = weights @ V\nprint(\" \".join(f\"{v:.2f}\" for v in answer))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d, m = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nkeys, values = [], []\nfor _ in range(n):\n    parts = input().split()\n    nums = [float(v) for v in parts[1:]]\n    keys.append(nums[:d])\n    values.append(nums[d:])\nK, V = np.array(keys), np.array(values)\n\n# scores, softmax, then the weighted average of the values\nanswer = V.mean(axis=0)\nprint(\" \".join(f\"{v:.2f}\" for v in answer))\n"
+   },
+   "mistake": {
+    "text": "Mixing the keys (weights @ K) instead of the values.",
+    "why": "Keys are only compared with the query. The answer is weights @ V."
+   }
+  },
+  {
+   "id": "dl-13-1-q5",
+   "display": "13.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "The key that wins",
+   "prompt": "The first line is n d (n keys of d numbers each); the second line is the query (d numbers); then n lines, each a name and its key's d numbers, like one 1 0.\nWork out the attention weights (dot-product scores, softmax). Print the name of the key with the biggest weight and that weight with exactly 3 decimals, like three 0.665. On the next line print focused if that weight is 0.5 or more, else spread. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3 2\n1.5 -1\ntea 3 1\namma 1 0\nbus 1 2\n",
+     "out": "tea 0.867\nfocused"
+    },
+    {
+     "in": "5 3\n1.5 1 -0.5\nmoon 0 1 0\nrain 1 2 0\nbus 1 3 3\ntea 2 0 0\nroad -1 3 3\n",
+     "out": "rain 0.430\nspread"
+    },
+    {
+     "in": "4 3\n-2 0.5 2.5\namma 0 3 -2\nbus -1 2 1\nroad 3 0 -2\nrice 2 -1 1\n",
+     "out": "bus 0.999\nfocused"
+    },
+    {
+     "in": "3 2\n-1 1.5\nbus -1 3\nphone 2 -2\ntea 1 3\n",
+     "out": "bus 0.881\nfocused"
+    },
+    {
+     "in": "3 3\n-2 1 -0.5\nmoon 3 0 3\nkite -1 1 3\nroad 2 3 -1\n",
+     "out": "kite 0.881\nfocused"
+    },
+    {
+     "in": "5 2\n1 2.5\nphone 0 3\ntea 1 -1\nrice -2 2\namma -1 3\nkite 3 1\n",
+     "out": "phone 0.660\nfocused"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The biggest weight is tea 0.867; it is at least 0.5, so focused."
+    },
+    {
+     "test": 1,
+     "why": "The biggest weight is rain 0.430; it is below 0.5, so spread."
+    },
+    {
+     "test": 2,
+     "why": "The biggest weight is bus 0.999; it is at least 0.5, so focused."
+    }
+   ],
+   "hints": {
+    "idea": "The biggest weight belongs to the biggest score. Focused attention puts at least half of the weight on one key.",
+    "approach": "np.argmax(weights) gives the position of the biggest weight; compare weights[j] with 0.5.",
+    "outline": "scores; weights by softmax; j = int(np.argmax(weights)); print names[j] and weights[j]; print focused or spread."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the query and keys.",
+     "Work out the weights with softmax.",
+     "j = int(np.argmax(weights)).",
+     "Print names[j] and weights[j] with 3 decimals.",
+     "Print focused if weights[j] >= 0.5, else spread."
+    ],
+    "why": "Reading the weights tells you what the model looked at. A focused weight is close to a dict lookup; a spread one mixes many values. Time O(n d)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nK = np.array(rows)\n\nscores = K @ query\ne = np.exp(scores - scores.max())\nweights = e / e.sum()\nj = int(np.argmax(weights))\nprint(f\"{names[j]} {weights[j]:.3f}\")\nprint(\"focused\" if weights[j] >= 0.5 else \"spread\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nK = np.array(rows)\n\n# weights by softmax, the key with the biggest weight, focused or spread\nprint(f\"{names[0]} {1:.3f}\")\nprint(\"focused\")\n"
+   },
+   "mistake": {
+    "text": "Comparing the score with 0.5 instead of the weight.",
+    "why": "Scores can be any size; only the softmax weights are shares from 0 to 1."
+   }
+  },
+  {
+   "id": "dl-13-1-q6",
+   "display": "13.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Soft lookup by closeness",
+   "prompt": "A made-up town's power company keeps past days: the afternoon temperature and that day's peak demand in MW. The first line is today's temperature q. Then one line per past day: temperature and demand.\nUse closeness as the score: score = -(q - temperature) squared, so a nearer day scores higher. Softmax (largest score subtracted) gives the weights; the answer is the weighted average of the demands. Print the weights on one line with exactly 3 decimals each, then answer <a> with 2 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "34\n30 52\n33 58\n36 63\n41 70\n",
+     "out": "0.000 0.953 0.047 0.000\nanswer 58.24"
+    },
+    {
+     "in": "37.5\n24 66\n31 76.5\n32 77.8\n",
+     "out": "0.000 0.000 1.000\nanswer 77.80"
+    },
+    {
+     "in": "36\n27 67\n31 78.5\n34 78.9\n36 85.2\n",
+     "out": "0.000 0.000 0.018 0.982\nanswer 85.09"
+    },
+    {
+     "in": "27.5\n24 69.9\n26 65.4\n28 73.5\n30 75.6\n31 80.2\n41 94\n",
+     "out": "0.000 0.119 0.879 0.002 0.000 0.000\nanswer 72.54"
+    },
+    {
+     "in": "38\n27 71.7\n34 79.2\n39 90.6\n",
+     "out": "0.000 0.000 1.000\nanswer 90.60"
+    },
+    {
+     "in": "39.5\n28 75.2\n33 80.6\n39 92.3\n41 90.6\n43 91.6\n",
+     "out": "0.000 0.000 0.881 0.119 0.000\nanswer 92.10"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Closer temperatures score higher; the weights 0.000 0.953 0.047 0.000 mix the demands into answer 58.24."
+    },
+    {
+     "test": 1,
+     "why": "Closer temperatures score higher; the weights 0.000 0.000 1.000 mix the demands into answer 77.80."
+    },
+    {
+     "test": 2,
+     "why": "Closer temperatures score higher; the weights 0.000 0.000 0.018 0.982 mix the demands into answer 85.09."
+    }
+   ],
+   "hints": {
+    "idea": "A key does not have to be a vector: here it is one number, and minus the squared distance is the match.",
+    "approach": "Read lines until EOFError. k and v as arrays; scores = -(q - k) ** 2; softmax; weights @ v.",
+    "outline": "Read q, then key and value pairs; scores; weights; print the weights :.3f; print answer :.2f."
+   },
+   "tutorial": {
+    "steps": [
+     "Read q.",
+     "Read the pairs until input() raises EOFError.",
+     "scores = -(q - k) ** 2.",
+     "Softmax with the largest score subtracted.",
+     "Print the weights, then the weighted average of the demands."
+    ],
+    "why": "This is attention with a different score: the closest past days count most. With q = 34 the day at 33 degrees gets most of the weight and the answer sits between its demand and its neighbours'. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nq = float(input())\nkeys, values = [], []\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if parts:\n        keys.append(float(parts[0]))\n        values.append(float(parts[1]))\nk, v = np.array(keys), np.array(values)\nscores = -(q - k) ** 2\ne = np.exp(scores - scores.max())\nweights = e / e.sum()\nprint(\" \".join(f\"{w:.3f}\" for w in weights))\nprint(f\"answer {weights @ v:.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nq = float(input())\nkeys, values = [], []\nwhile True:\n    try:\n        parts = input().split()\n    except EOFError:\n        break\n    if parts:\n        keys.append(float(parts[0]))\n        values.append(float(parts[1]))\nk, v = np.array(keys), np.array(values)\n# scores = minus the squared distance, softmax, weighted average of the values\nweights = np.ones(len(k)) / len(k)\nprint(\" \".join(f\"{w:.3f}\" for w in weights))\nprint(f\"answer {weights @ v:.2f}\")\n"
+   },
+   "mistake": {
+    "text": "Using the plain distance (bigger means farther) as the score.",
+    "why": "Softmax gives the most weight to the biggest score, so the score must be bigger for closer days: minus the squared distance."
+   }
+  },
+  {
+   "id": "dl-13-1-q7",
+   "display": "13.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "From soft to hard",
+   "prompt": "The first line is n d (n keys of d numbers each); the second line is the query (d numbers); then n lines, each a name and its key's d numbers, like one 1 0. The last line has some factors, like 0.5 1 5.\nFor each factor f, multiply the dot-product scores by f, softmax them and print f (as given, f\"{f:g}\") and the biggest weight with exactly 3 decimals. Last print hard lookup picks <name>: the key with the biggest score. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "5 2\n0 -1\nrice -1 0\ntea 3 1\nbus 3 2\nkite 3 -2\namma -1 1\n0.25 0.5 1 2\n",
+     "out": "0.25 0.343\n0.5 0.513\n1 0.798\n2 0.977\nhard lookup picks kite"
+    },
+    {
+     "in": "5 4\n2 2 0 0.5\nbus -1 0 1 0\nrain 1 2 -2 -1\nrice -2 3 -2 1\ntea 3 1 3 0\nmoon -1 1 1 3\n0.25 5 10\n",
+     "out": "0.25 0.484\n5 1.000\n10 1.000\nhard lookup picks tea"
+    },
+    {
+     "in": "3 3\n2.5 1 0.5\nkite 1 2 2\nphone 0 0 -1\nbus -1 -1 -2\n0.1 0.25 1\n",
+     "out": "0.1 0.522\n0.25 0.766\n1 0.997\nhard lookup picks kite"
+    },
+    {
+     "in": "5 4\n-1.5 1 2 2.5\ntea -2 1 0 2\nbus 1 0 1 1\nrain -1 -2 3 -1\nphone -2 -1 2 0\nmoon 0 1 -2 3\n0.25 0.5 2 3\n",
+     "out": "0.25 0.446\n0.5 0.700\n2 0.997\n3 1.000\nhard lookup picks tea"
+    },
+    {
+     "in": "4 2\n2 -1.5\ntea -2 0\nbus 2 3\nrice 3 -2\namma 2 -2\n0.5 2 5\n",
+     "out": "0.5 0.726\n2 0.982\n5 1.000\nhard lookup picks rice"
+    },
+    {
+     "in": "4 4\n1.5 0 1 2.5\namma 3 3 0 -2\nroad 3 0 1 -1\nrice -1 0 2 0\nmoon -1 1 2 0\n0.1 0.25 0.5 10\n",
+     "out": "0.1 0.307\n0.25 0.402\n0.5 0.572\n10 1.000\nhard lookup picks road"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "A bigger factor makes the top weight grow toward 1: 0.25 0.343; 0.5 0.513; 1 0.798; 2 0.977. hard lookup picks kite."
+    },
+    {
+     "test": 1,
+     "why": "A bigger factor makes the top weight grow toward 1: 0.25 0.484; 5 1.000; 10 1.000. hard lookup picks tea."
+    },
+    {
+     "test": 2,
+     "why": "A bigger factor makes the top weight grow toward 1: 0.1 0.522; 0.25 0.766; 1 0.997. hard lookup picks kite."
+    }
+   ],
+   "hints": {
+    "idea": "Multiplying the scores makes the gaps between them bigger or smaller; softmax depends on those gaps.",
+    "approach": "Loop over the factors: s = f * scores; softmax; w.max(). np.argmax(scores) gives the hard lookup's key.",
+    "outline": "scores = K @ query; for f: s = f * scores, w = softmax(s), print f and w.max(); print the argmax name."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the query, the keys and the factors.",
+     "scores = K @ query.",
+     "For each factor: softmax of f * scores; print f and the biggest weight.",
+     "Print hard lookup picks and names[np.argmax(scores)]."
+    ],
+    "why": "A small factor gives nearly equal weights (an average); a big factor gives one weight near 1 (a dict lookup). The model's scores set how sharp attention is, which is why 13.2 scales them. Time O(n d) per factor."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nK = np.array(rows)\nfactors = [float(v) for v in input().split()]\nscores = K @ query\nfor f in factors:\n    s = f * scores\n    e = np.exp(s - s.max())\n    w = e / e.sum()\n    print(f\"{f:g} {w.max():.3f}\")\nprint(\"hard lookup picks\", names[int(np.argmax(scores))])\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn, d = map(int, input().split())\nquery = np.array([float(v) for v in input().split()])\nnames, rows = [], []\nfor _ in range(n):\n    parts = input().split()\n    names.append(parts[0])\n    rows.append([float(v) for v in parts[1:]])\nK = np.array(rows)\nfactors = [float(v) for v in input().split()]\nscores = K @ query\n# for each factor: softmax of factor * scores, print the biggest weight\nfor f in factors:\n    print(f\"{f:g} {1:.3f}\")\nprint(\"hard lookup picks\", names[0])\n"
+   },
+   "mistake": {
+    "text": "Multiplying the weights by f after softmax.",
+    "why": "Then they no longer add up to 1. Multiply the scores before the softmax."
+   }
+  },
+  {
+   "id": "dl-13-1-q8",
+   "display": "13.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Attention pooling of a review",
+   "prompt": "The first line is a review. The second line is d; the third line is a query (d numbers). Then one line per word of a word-vector table: the word and its d numbers.\nLowercase the review, replace commas with spaces and split it; keep only the words in the table, in order. Keys and values are those word vectors. Score each kept word with the query (dot product), softmax (largest subtracted) into weights. Print one line per kept word: the word and its weight with exactly 3 decimals; then pooled and the weighted average vector, 2 decimals each.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\n3\n1 -0.5 0\nచాలా 1 1 0\nఫోన్ 0 1 2\nబాగుంది 2 0 1\nబ్యాటరీ 0 1 2\nసూపర్ 2 1 0\n",
+     "out": "బ్యాటరీ 0.041\nచాలా 0.112\nబాగుంది 0.502\nఫోన్ 0.041\nసూపర్ 0.304\npooled 1.72 0.50 0.67"
+    },
+    {
+     "in": "ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\n3\n-0.5 0 0\nఫోన్ -0.5 1 2\nబాగా 2 -0.5 1\nసంతోషంగా 2.5 1 0\n",
+     "out": "ఫోన్ 0.662\nబాగా 0.190\nసంతోషంగా 0.148\npooled 0.42 0.72 1.51"
+    },
+    {
+     "in": "Very happy, the fan is silent and strong\n3\n-0.5 0 0\nhappy 2 0.5 -0.5\nsilent 0.5 -0.5 0.5\nstrong 1 1 0.5\nvery 1 0.5 0\n",
+     "out": "very 0.257\nhappy 0.156\nsilent 0.330\nstrong 0.257\npooled 0.99 0.30 0.22"
+    },
+    {
+     "in": "Screen cracked in one week, waste of money\n3\n-1 0 0\ncracked -2 0.5 0.5\nmoney 0 1 1\nscreen 0 0.5 2\nwaste -2.5 -0.5 1\n",
+     "out": "screen 0.046\ncracked 0.343\nwaste 0.565\nmoney 0.046\npooled -2.10 -0.04 0.88"
+    },
+    {
+     "in": "ఛార్జర్ చాలా వేడెక్కుతోంది\n3\n1 -1 0\nచాలా 1 1.5 0\nవేడెక్కుతోంది -1.5 0.5 1\n",
+     "out": "చాలా 0.818\nవేడెక్కుతోంది 0.182\npooled 0.54 1.32 0.18"
+    },
+    {
+     "in": "ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\n3\n1 -1 0\nఫోన్ 0 1 2\nబాగా 2 0 1\nసంతోషంగా 2 1 0\n",
+     "out": "ఫోన్ 0.035\nబాగా 0.705\nసంతోషంగా 0.259\npooled 1.93 0.29 0.78"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The kept words and their weights: బ్యాటరీ 0.041; చాలా 0.112; బాగుంది 0.502; ఫోన్ 0.041; సూపర్ 0.304. Then pooled 1.72 0.50 0.67."
+    },
+    {
+     "test": 1,
+     "why": "The kept words and their weights: ఫోన్ 0.662; బాగా 0.190; సంతోషంగా 0.148. Then pooled 0.42 0.72 1.51."
+    },
+    {
+     "test": 2,
+     "why": "The kept words and their weights: very 0.257; happy 0.156; silent 0.330; strong 0.257. Then pooled 0.99 0.30 0.22."
+    }
+   ],
+   "hints": {
+    "idea": "Attention pooling: one query looks at every word and makes one vector for the whole review.",
+    "approach": "Read the table with input() until EOFError. X = np.array([table[w] for w in words]); scores = X @ query.",
+    "outline": "words; X; scores; weights; print each word and weight; print pooled and weights @ X."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the review, d, the query, then the table into a dict.",
+     "Clean the review the course's way and keep the table words.",
+     "X has one row per kept word; scores = X @ query.",
+     "Softmax into weights; print each word's weight.",
+     "Print pooled with weights @ X."
+    ],
+    "why": "12.2 averaged word vectors equally; attention pooling lets the important words count more. With the lesson's query the word బాగుంది gets the most weight. Time O(k d) for k kept words."
+   },
+   "solution": {
+    "python": "import numpy as np\n\ntext = input()\nd = int(input())\nquery = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nwords = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\nX = np.array([table[w] for w in words])\nscores = X @ query\ne = np.exp(scores - scores.max())\nweights = e / e.sum()\nfor w, wt in zip(words, weights):\n    print(f\"{w} {wt:.3f}\")\nprint(\"pooled\", \" \".join(f\"{v:.2f}\" for v in weights @ X))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\ntext = input()\nd = int(input())\nquery = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nwords = text.split()\n# keep the table words, score them with the query, softmax, pool\nfor w in words:\n    print(f\"{w} {0:.3f}\")\nprint(\"pooled\", \" \".join(f\"{0:.2f}\" for _ in range(d)))\n"
+   },
+   "mistake": {
+    "text": "Splitting without replacing commas, so బాగుంది, is not found in the table.",
+    "why": "Replace commas with spaces before split(), and lowercase first."
+   }
+  },
+  {
+   "id": "dl-13-1-q9",
+   "display": "13.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Flat prices by soft lookup",
+   "prompt": "flats.csv has the columns area_sqft, bedrooms, age_years, locality and price_lakh. The first input line is a width w; the second line has query areas.\nFor each query area q, every flat is a key (its area) and a value (its price): score = -((area - q) / w) squared, softmax over all flats (largest subtracted), predicted price = weighted average of price_lakh. Print one line per query: the area (f\"{q:g}\"), the predicted price with exactly 2 decimals and the locality of the flat with the biggest weight. The tests have no ties.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,2,6,Mango Garden,86.3\n1270,2,6,Mango Garden,78.4\n1830,4,11,Mango Garden,119.2\n780,1,6,Mango Garden,51.5\n840,2,19,Station Road,38.1\n970,2,21,Lake View,51.8\n1780,4,8,Kaveri Nagar,113.4\n1670,3,11,Kaveri Nagar,105.6\n670,1,4,Station Road,34.7\n1960,4,1,Kaveri Nagar,127.3\n1820,4,7,Kaveri Nagar,122.6\n1770,4,10,Station Road,103.7\n1930,4,10,Kaveri Nagar,118.4\n1460,3,22,Mango Garden,90.9\n1880,3,4,Station Road,119.4\n1010,2,7,Station Road,56.0\n"
+   },
+   "tests": [
+    {
+     "in": "100\n1000 1500\n",
+     "out": "1000 53.37 Station Road\n1500 91.67 Mango Garden",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1290,2,6,Mango Garden,86.3\n1270,2,6,Mango Garden,78.4\n1830,4,11,Mango Garden,119.2\n780,1,6,Mango Garden,51.5\n840,2,19,Station Road,38.1\n970,2,21,Lake View,51.8\n1780,4,8,Kaveri Nagar,113.4\n1670,3,11,Kaveri Nagar,105.6\n670,1,4,Station Road,34.7\n1960,4,1,Kaveri Nagar,127.3\n1820,4,7,Kaveri Nagar,122.6\n1770,4,10,Station Road,103.7\n1930,4,10,Kaveri Nagar,118.4\n1460,3,22,Mango Garden,90.9\n1880,3,4,Station Road,119.4\n1010,2,7,Station Road,56.0\n"
+     }
+    },
+    {
+     "in": "150\n860 1060\n",
+     "out": "860 50.72 Kaveri Nagar\n1060 58.65 Lake View",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1800,3,24,Kaveri Nagar,99.7\n1030,2,13,Lake View,55.1\n1440,3,24,Kaveri Nagar,82.9\n1410,3,19,Station Road,79.3\n620,1,15,Mango Garden,35.2\n1490,3,4,Kaveri Nagar,102.2\n1890,4,2,Kaveri Nagar,129.3\n1270,2,5,Station Road,74.6\n1560,3,22,Lake View,90.8\n1690,3,2,Station Road,102.4\n1180,2,8,Mango Garden,75.8\n1130,2,19,Station Road,55.6\n940,2,13,Lake View,55.3\n910,2,19,Kaveri Nagar,48.9\n1940,3,1,Lake View,119.2\n690,1,7,Mango Garden,49.9\n760,1,4,Lake View,47.5\n"
+     }
+    },
+    {
+     "in": "50\n900 1180 1300\n",
+     "out": "900 50.61 Station Road\n1180 69.99 Lake View\n1300 88.03 Mango Garden",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1550,3,15,Kaveri Nagar,99.3\n1570,3,12,Mango Garden,92.1\n890,2,18,Station Road,47.0\n1480,3,9,Mango Garden,92.5\n1110,2,9,Lake View,73.5\n1540,3,11,Station Road,87.0\n700,1,10,Station Road,40.7\n1810,4,3,Kaveri Nagar,117.2\n1800,4,14,Lake View,109.7\n1920,3,7,Lake View,120.3\n860,2,10,Kaveri Nagar,57.2\n1100,2,22,Lake View,63.6\n1840,3,12,Station Road,106.6\n"
+     }
+    },
+    {
+     "in": "150\n1180 1520 1630 1660\n",
+     "out": "1180 74.86 Mango Garden\n1520 91.57 Lake View\n1630 94.91 Lake View\n1660 95.83 Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1630,3,24,Lake View,91.3\n820,2,8,Mango Garden,59.6\n1160,2,9,Mango Garden,78.0\n920,2,7,Kaveri Nagar,65.4\n1830,4,24,Station Road,98.1\n1780,3,11,Lake View,106.0\n740,1,24,Kaveri Nagar,44.2\n1380,3,2,Station Road,87.8\n600,1,12,Lake View,33.5\n1040,2,9,Mango Garden,70.3\n1980,4,6,Station Road,118.9\n1670,3,20,Station Road,94.2\n970,2,21,Kaveri Nagar,54.7\n"
+     }
+    },
+    {
+     "in": "50\n900 970\n",
+     "out": "900 54.26 Station Road\n970 59.81 Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1890,3,17,Mango Garden,117.4\n1780,3,7,Mango Garden,117.8\n1410,3,18,Kaveri Nagar,82.7\n850,2,21,Kaveri Nagar,47.1\n1840,4,24,Kaveri Nagar,112.2\n820,2,23,Kaveri Nagar,48.0\n760,1,16,Station Road,33.1\n930,2,6,Station Road,59.0\n1080,2,3,Lake View,75.1\n1180,2,1,Mango Garden,79.6\n1070,2,4,Station Road,60.7\n1060,2,9,Lake View,59.6\n1970,4,1,Lake View,132.4\n1830,3,15,Lake View,109.5\n800,2,21,Lake View,44.1\n1110,2,24,Lake View,56.5\n1050,2,15,Kaveri Nagar,64.2\n1100,2,6,Station Road,61.4\n"
+     }
+    },
+    {
+     "in": "150\n960 1000 1890\n",
+     "out": "960 56.62 Station Road\n1000 57.59 Kaveri Nagar\n1890 99.26 Station Road",
+     "files": {
+      "flats.csv": "area_sqft,bedrooms,age_years,locality,price_lakh\n1020,2,20,Kaveri Nagar,57.2\n920,2,1,Mango Garden,67.7\n900,2,13,Lake View,57.4\n1080,2,22,Kaveri Nagar,63.5\n1630,3,15,Mango Garden,95.5\n1550,3,10,Station Road,86.6\n1090,2,5,Lake View,64.4\n890,2,12,Station Road,45.5\n1710,3,14,Station Road,100.7\n950,2,14,Station Road,49.2\n610,1,9,Lake View,36.5\n1580,3,11,Mango Garden,93.6\n840,2,24,Kaveri Nagar,52.2\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Flats near each query area get most of the weight: 1000 53.37 Station Road; 1500 91.67 Mango Garden."
+    },
+    {
+     "test": 1,
+     "why": "Flats near each query area get most of the weight: 860 50.72 Kaveri Nagar; 1060 58.65 Lake View."
+    },
+    {
+     "test": 2,
+     "why": "Flats near each query area get most of the weight: 900 50.61 Station Road; 1180 69.99 Lake View; 1300 88.03 Mango Garden."
+    }
+   ],
+   "hints": {
+    "idea": "The width w sets how quickly the weight drops as a flat's area moves away from q.",
+    "approach": "area and price as numpy arrays from pandas; inside a loop over the queries: scores, softmax, w @ price, np.argmax(w).",
+    "outline": "Read w and the queries; read the CSV; for q: scores = -((area - q) / w) ** 2; softmax; print q, w @ price, flats['locality'].iloc[top]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the width and the query areas.",
+     "Read flats.csv; take area_sqft and price_lakh as float arrays.",
+     "For each q: scores, softmax with the largest subtracted.",
+     "The prediction is weights @ price; top = np.argmax(weights).",
+     "Print q, the prediction and the top flat's locality."
+    ],
+    "why": "Attention as a smooth nearest-flats average: flats close in area count most. A small width is close to taking the single nearest flat; a big width is close to the mean price. Time O(n) per query."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nwidth = float(input())\nqueries = [float(v) for v in input().split()]\nflats = pd.read_csv(\"flats.csv\")\narea = flats[\"area_sqft\"].to_numpy(dtype=float)\nprice = flats[\"price_lakh\"].to_numpy(dtype=float)\nfor q in queries:\n    scores = -((area - q) / width) ** 2\n    e = np.exp(scores - scores.max())\n    w = e / e.sum()\n    top = int(np.argmax(w))\n    print(f\"{q:g} {w @ price:.2f} {flats['locality'].iloc[top]}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nwidth = float(input())\nqueries = [float(v) for v in input().split()]\nflats = pd.read_csv(\"flats.csv\")\n# for each query area: closeness scores, softmax, weighted average of price_lakh\nfor q in queries:\n    print(f\"{q:g} {flats['price_lakh'].mean():.2f} {flats['locality'].iloc[0]}\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by w after squaring, or not dividing at all.",
+    "why": "The score is -((area - q) / w) ** 2: without w, flats 100 sqft away get a weight of almost 0."
+   }
+  },
+  {
+   "id": "dl-13-1-q10",
+   "display": "13.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Next hour of power by attention",
+   "prompt": "power.csv has the columns time, demand_mw, temp_c and holiday, one row per hour in time order. The first input line is k; the second is s.\nThe query is the last k hours of demand_mw. The keys are every earlier window of k hours (windows starting at row 0, 1, ..., n - k - 1) and each key's value is the demand of the hour right after its window. Score = -(sum of squared differences between window and query) / s, softmax (largest subtracted). Print prediction <p> (the weighted average of the values), last hour <d> (the last demand, the 11.1 baseline) and best match <time> <weight>: the time of the hour after the best window and its weight (3 decimals). Other numbers 2 decimals.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-17 00:00,28.2,17.4,0\n2025-05-17 01:00,26.2,17.3,0\n2025-05-17 02:00,21.3,14.9,0\n2025-05-17 03:00,20.0,15.3,0\n2025-05-17 04:00,21.3,15.4,0\n2025-05-17 05:00,19.5,15.1,0\n2025-05-17 06:00,28.6,18.6,0\n2025-05-17 07:00,40.0,18.3,0\n2025-05-17 08:00,45.7,22.3,0\n2025-05-17 09:00,52.8,24.2,0\n2025-05-17 10:00,53.0,25.5,0\n2025-05-17 11:00,57.5,29.3,0\n2025-05-17 12:00,59.8,30.9,0\n2025-05-17 13:00,61.6,30.5,0\n2025-05-17 14:00,60.7,32.0,0\n2025-05-17 15:00,66.2,34.4,0\n2025-05-17 16:00,65.4,31.9,0\n2025-05-17 17:00,66.0,33.0,0\n2025-05-17 18:00,71.1,30.4,0\n2025-05-17 19:00,71.9,28.6,0\n2025-05-17 20:00,66.0,25.5,0\n2025-05-17 21:00,57.8,23.7,0\n2025-05-17 22:00,45.3,20.8,0\n2025-05-17 23:00,34.7,18.2,0\n2025-05-18 00:00,29.5,16.3,0\n2025-05-18 01:00,25.2,17.0,0\n2025-05-18 02:00,21.9,14.4,0\n2025-05-18 03:00,22.1,15.5,0\n2025-05-18 04:00,21.7,15.8,0\n2025-05-18 05:00,21.7,16.0,0\n2025-05-18 06:00,30.6,18.2,0\n2025-05-18 07:00,38.5,20.4,0\n2025-05-18 08:00,45.1,21.4,0\n2025-05-18 09:00,52.9,24.6,0\n2025-05-18 10:00,55.0,26.8,0\n2025-05-18 11:00,60.6,29.5,0\n2025-05-18 12:00,59.8,30.4,0\n2025-05-18 13:00,64.9,32.8,0\n2025-05-18 14:00,59.8,32.7,0\n2025-05-18 15:00,65.5,34.0,0\n2025-05-18 16:00,62.7,31.7,0\n2025-05-18 17:00,69.2,33.0,0\n2025-05-18 18:00,68.8,31.1,0\n2025-05-18 19:00,69.8,27.7,0\n2025-05-18 20:00,64.4,26.1,0\n2025-05-18 21:00,57.7,25.1,0\n2025-05-18 22:00,49.7,22.1,0\n2025-05-18 23:00,38.0,19.3,0\n2025-05-19 00:00,30.8,17.7,0\n2025-05-19 01:00,26.1,16.1,0\n2025-05-19 02:00,21.7,15.5,0\n2025-05-19 03:00,21.0,15.8,0\n2025-05-19 04:00,23.6,16.8,0\n2025-05-19 05:00,24.1,16.8,0\n2025-05-19 06:00,32.5,17.4,0\n2025-05-19 07:00,39.2,19.8,0\n2025-05-19 08:00,48.3,20.9,0\n2025-05-19 09:00,51.2,23.0,0\n2025-05-19 10:00,55.9,27.0,0\n2025-05-19 11:00,58.2,30.0,0\n2025-05-19 12:00,62.8,30.8,0\n2025-05-19 13:00,62.3,30.9,0\n2025-05-19 14:00,63.2,32.0,0\n2025-05-19 15:00,64.2,33.6,0\n2025-05-19 16:00,60.6,31.3,0\n2025-05-19 17:00,63.4,31.4,0\n2025-05-19 18:00,68.1,31.0,0\n2025-05-19 19:00,71.5,28.7,0\n2025-05-19 20:00,67.3,27.3,0\n2025-05-19 21:00,56.8,22.3,0\n2025-05-19 22:00,50.1,22.4,0\n2025-05-19 23:00,40.2,20.6,0\n2025-05-20 00:00,32.6,18.1,0\n2025-05-20 01:00,23.3,16.0,0\n2025-05-20 02:00,16.9,13.6,0\n2025-05-20 03:00,21.3,14.4,0\n2025-05-20 04:00,20.0,16.3,0\n2025-05-20 05:00,19.3,15.7,0\n2025-05-20 06:00,30.2,18.5,0\n2025-05-20 07:00,40.4,18.9,0\n2025-05-20 08:00,46.7,22.0,0\n2025-05-20 09:00,56.0,23.4,0\n2025-05-20 10:00,53.3,26.9,0\n2025-05-20 11:00,57.0,27.8,0\n2025-05-20 12:00,59.6,29.4,0\n2025-05-20 13:00,60.8,31.1,0\n2025-05-20 14:00,62.4,31.7,0\n2025-05-20 15:00,64.0,32.2,0\n2025-05-20 16:00,64.0,33.2,0\n2025-05-20 17:00,66.0,30.5,0\n2025-05-20 18:00,70.8,31.7,0\n2025-05-20 19:00,72.7,28.8,0\n2025-05-20 20:00,61.7,24.6,0\n2025-05-20 21:00,55.9,24.6,0\n2025-05-20 22:00,48.0,22.1,0\n2025-05-20 23:00,39.4,19.9,0\n2025-05-21 00:00,31.8,17.9,0\n2025-05-21 01:00,21.5,14.1,0\n2025-05-21 02:00,22.0,15.0,0\n2025-05-21 03:00,22.0,15.0,0\n2025-05-21 04:00,21.1,14.7,0\n2025-05-21 05:00,19.9,16.4,0\n2025-05-21 06:00,33.0,18.7,0\n2025-05-21 07:00,37.1,19.7,0\n2025-05-21 08:00,44.9,20.3,0\n2025-05-21 09:00,55.3,23.7,0\n2025-05-21 10:00,51.9,25.3,0\n2025-05-21 11:00,57.7,29.0,0\n"
+   },
+   "tests": [
+    {
+     "in": "3\n10\n",
+     "out": "prediction 59.82\nlast hour 57.70\nbest match 2025-05-20 12:00 0.530",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-17 00:00,28.2,17.4,0\n2025-05-17 01:00,26.2,17.3,0\n2025-05-17 02:00,21.3,14.9,0\n2025-05-17 03:00,20.0,15.3,0\n2025-05-17 04:00,21.3,15.4,0\n2025-05-17 05:00,19.5,15.1,0\n2025-05-17 06:00,28.6,18.6,0\n2025-05-17 07:00,40.0,18.3,0\n2025-05-17 08:00,45.7,22.3,0\n2025-05-17 09:00,52.8,24.2,0\n2025-05-17 10:00,53.0,25.5,0\n2025-05-17 11:00,57.5,29.3,0\n2025-05-17 12:00,59.8,30.9,0\n2025-05-17 13:00,61.6,30.5,0\n2025-05-17 14:00,60.7,32.0,0\n2025-05-17 15:00,66.2,34.4,0\n2025-05-17 16:00,65.4,31.9,0\n2025-05-17 17:00,66.0,33.0,0\n2025-05-17 18:00,71.1,30.4,0\n2025-05-17 19:00,71.9,28.6,0\n2025-05-17 20:00,66.0,25.5,0\n2025-05-17 21:00,57.8,23.7,0\n2025-05-17 22:00,45.3,20.8,0\n2025-05-17 23:00,34.7,18.2,0\n2025-05-18 00:00,29.5,16.3,0\n2025-05-18 01:00,25.2,17.0,0\n2025-05-18 02:00,21.9,14.4,0\n2025-05-18 03:00,22.1,15.5,0\n2025-05-18 04:00,21.7,15.8,0\n2025-05-18 05:00,21.7,16.0,0\n2025-05-18 06:00,30.6,18.2,0\n2025-05-18 07:00,38.5,20.4,0\n2025-05-18 08:00,45.1,21.4,0\n2025-05-18 09:00,52.9,24.6,0\n2025-05-18 10:00,55.0,26.8,0\n2025-05-18 11:00,60.6,29.5,0\n2025-05-18 12:00,59.8,30.4,0\n2025-05-18 13:00,64.9,32.8,0\n2025-05-18 14:00,59.8,32.7,0\n2025-05-18 15:00,65.5,34.0,0\n2025-05-18 16:00,62.7,31.7,0\n2025-05-18 17:00,69.2,33.0,0\n2025-05-18 18:00,68.8,31.1,0\n2025-05-18 19:00,69.8,27.7,0\n2025-05-18 20:00,64.4,26.1,0\n2025-05-18 21:00,57.7,25.1,0\n2025-05-18 22:00,49.7,22.1,0\n2025-05-18 23:00,38.0,19.3,0\n2025-05-19 00:00,30.8,17.7,0\n2025-05-19 01:00,26.1,16.1,0\n2025-05-19 02:00,21.7,15.5,0\n2025-05-19 03:00,21.0,15.8,0\n2025-05-19 04:00,23.6,16.8,0\n2025-05-19 05:00,24.1,16.8,0\n2025-05-19 06:00,32.5,17.4,0\n2025-05-19 07:00,39.2,19.8,0\n2025-05-19 08:00,48.3,20.9,0\n2025-05-19 09:00,51.2,23.0,0\n2025-05-19 10:00,55.9,27.0,0\n2025-05-19 11:00,58.2,30.0,0\n2025-05-19 12:00,62.8,30.8,0\n2025-05-19 13:00,62.3,30.9,0\n2025-05-19 14:00,63.2,32.0,0\n2025-05-19 15:00,64.2,33.6,0\n2025-05-19 16:00,60.6,31.3,0\n2025-05-19 17:00,63.4,31.4,0\n2025-05-19 18:00,68.1,31.0,0\n2025-05-19 19:00,71.5,28.7,0\n2025-05-19 20:00,67.3,27.3,0\n2025-05-19 21:00,56.8,22.3,0\n2025-05-19 22:00,50.1,22.4,0\n2025-05-19 23:00,40.2,20.6,0\n2025-05-20 00:00,32.6,18.1,0\n2025-05-20 01:00,23.3,16.0,0\n2025-05-20 02:00,16.9,13.6,0\n2025-05-20 03:00,21.3,14.4,0\n2025-05-20 04:00,20.0,16.3,0\n2025-05-20 05:00,19.3,15.7,0\n2025-05-20 06:00,30.2,18.5,0\n2025-05-20 07:00,40.4,18.9,0\n2025-05-20 08:00,46.7,22.0,0\n2025-05-20 09:00,56.0,23.4,0\n2025-05-20 10:00,53.3,26.9,0\n2025-05-20 11:00,57.0,27.8,0\n2025-05-20 12:00,59.6,29.4,0\n2025-05-20 13:00,60.8,31.1,0\n2025-05-20 14:00,62.4,31.7,0\n2025-05-20 15:00,64.0,32.2,0\n2025-05-20 16:00,64.0,33.2,0\n2025-05-20 17:00,66.0,30.5,0\n2025-05-20 18:00,70.8,31.7,0\n2025-05-20 19:00,72.7,28.8,0\n2025-05-20 20:00,61.7,24.6,0\n2025-05-20 21:00,55.9,24.6,0\n2025-05-20 22:00,48.0,22.1,0\n2025-05-20 23:00,39.4,19.9,0\n2025-05-21 00:00,31.8,17.9,0\n2025-05-21 01:00,21.5,14.1,0\n2025-05-21 02:00,22.0,15.0,0\n2025-05-21 03:00,22.0,15.0,0\n2025-05-21 04:00,21.1,14.7,0\n2025-05-21 05:00,19.9,16.4,0\n2025-05-21 06:00,33.0,18.7,0\n2025-05-21 07:00,37.1,19.7,0\n2025-05-21 08:00,44.9,20.3,0\n2025-05-21 09:00,55.3,23.7,0\n2025-05-21 10:00,51.9,25.3,0\n2025-05-21 11:00,57.7,29.0,0\n"
+     }
+    },
+    {
+     "in": "3\n10\n",
+     "out": "prediction 55.57\nlast hour 52.70\nbest match 2025-05-22 10:00 0.598",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-21 00:00,30.5,16.5,0\n2025-05-21 01:00,26.8,16.6,0\n2025-05-21 02:00,20.6,16.7,0\n2025-05-21 03:00,18.1,14.6,0\n2025-05-21 04:00,20.7,16.8,0\n2025-05-21 05:00,20.8,16.5,0\n2025-05-21 06:00,31.4,16.2,0\n2025-05-21 07:00,37.6,19.0,0\n2025-05-21 08:00,46.6,22.9,0\n2025-05-21 09:00,52.8,23.2,0\n2025-05-21 10:00,56.2,26.5,0\n2025-05-21 11:00,58.6,28.2,0\n2025-05-21 12:00,62.3,30.5,0\n2025-05-21 13:00,61.6,32.2,0\n2025-05-21 14:00,62.3,33.9,0\n2025-05-21 15:00,62.7,34.4,0\n2025-05-21 16:00,62.9,33.2,0\n2025-05-21 17:00,64.0,31.0,0\n2025-05-21 18:00,69.6,28.9,0\n2025-05-21 19:00,68.2,27.2,0\n2025-05-21 20:00,67.7,26.5,0\n2025-05-21 21:00,55.2,23.5,0\n2025-05-21 22:00,48.5,20.8,0\n2025-05-21 23:00,38.9,20.3,0\n2025-05-22 00:00,28.7,16.4,0\n2025-05-22 01:00,24.2,16.5,0\n2025-05-22 02:00,20.4,16.5,0\n2025-05-22 03:00,21.2,14.8,0\n2025-05-22 04:00,17.7,14.3,0\n2025-05-22 05:00,21.0,15.0,0\n2025-05-22 06:00,32.8,19.2,0\n2025-05-22 07:00,38.5,18.7,0\n2025-05-22 08:00,49.4,21.0,0\n2025-05-22 09:00,53.0,24.2,0\n2025-05-22 10:00,55.3,27.2,0\n2025-05-22 11:00,56.2,29.6,0\n2025-05-22 12:00,60.7,29.7,0\n2025-05-22 13:00,64.4,32.7,0\n2025-05-22 14:00,62.3,33.0,0\n2025-05-22 15:00,64.7,32.7,0\n2025-05-22 16:00,66.0,32.9,0\n2025-05-22 17:00,65.7,32.9,0\n2025-05-22 18:00,68.7,30.5,0\n2025-05-22 19:00,70.8,27.9,0\n2025-05-22 20:00,66.7,27.0,0\n2025-05-22 21:00,57.9,24.5,0\n2025-05-22 22:00,48.0,21.6,0\n2025-05-22 23:00,38.0,18.8,0\n2025-05-23 00:00,33.6,19.1,0\n2025-05-23 01:00,26.6,17.3,0\n2025-05-23 02:00,17.3,14.0,0\n2025-05-23 03:00,17.7,14.3,0\n2025-05-23 04:00,22.3,16.8,0\n2025-05-23 05:00,23.2,16.5,0\n2025-05-23 06:00,28.9,17.6,0\n2025-05-23 07:00,40.2,19.9,0\n2025-05-23 08:00,48.1,22.5,0\n2025-05-23 09:00,56.0,24.4,0\n2025-05-23 10:00,55.4,26.9,0\n2025-05-23 11:00,56.8,28.6,0\n2025-05-23 12:00,63.2,31.3,0\n2025-05-23 13:00,63.1,30.3,0\n2025-05-23 14:00,63.3,32.8,0\n2025-05-23 15:00,62.7,32.1,0\n2025-05-23 16:00,61.9,33.1,0\n2025-05-23 17:00,65.2,31.6,0\n2025-05-23 18:00,71.6,32.0,0\n2025-05-23 19:00,72.2,28.8,0\n2025-05-23 20:00,61.9,25.0,0\n2025-05-23 21:00,57.1,24.5,0\n2025-05-23 22:00,44.8,20.8,0\n2025-05-23 23:00,36.7,18.8,0\n2025-05-24 00:00,32.0,17.1,0\n2025-05-24 01:00,21.9,14.9,0\n2025-05-24 02:00,22.6,15.5,0\n2025-05-24 03:00,18.4,15.0,0\n2025-05-24 04:00,19.6,16.7,0\n2025-05-24 05:00,20.7,14.1,0\n2025-05-24 06:00,29.8,17.6,0\n2025-05-24 07:00,38.2,20.0,0\n2025-05-24 08:00,49.3,21.2,0\n2025-05-24 09:00,52.7,25.2,0\n"
+     }
+    },
+    {
+     "in": "2\n10\n",
+     "out": "prediction 68.52\nlast hour 73.10\nbest match 2025-05-18 19:00 0.367",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-18 00:00,31.6,17.5,0\n2025-05-18 01:00,24.7,17.0,0\n2025-05-18 02:00,21.0,14.6,0\n2025-05-18 03:00,20.6,13.7,0\n2025-05-18 04:00,21.4,16.0,0\n2025-05-18 05:00,19.7,15.0,0\n2025-05-18 06:00,32.5,18.9,0\n2025-05-18 07:00,41.4,20.8,0\n2025-05-18 08:00,48.5,22.5,0\n2025-05-18 09:00,51.5,22.6,0\n2025-05-18 10:00,53.5,26.9,0\n2025-05-18 11:00,59.8,28.7,0\n2025-05-18 12:00,60.1,30.6,0\n2025-05-18 13:00,63.2,30.6,0\n2025-05-18 14:00,64.4,33.3,0\n2025-05-18 15:00,64.5,32.4,0\n2025-05-18 16:00,61.9,32.6,0\n2025-05-18 17:00,68.0,32.0,0\n2025-05-18 18:00,72.2,30.8,0\n2025-05-18 19:00,71.7,27.7,0\n2025-05-18 20:00,67.3,27.6,0\n2025-05-18 21:00,57.8,25.4,0\n2025-05-18 22:00,48.9,22.0,0\n2025-05-18 23:00,37.8,20.4,0\n2025-05-19 00:00,32.5,17.8,1\n2025-05-19 01:00,21.6,15.6,1\n2025-05-19 02:00,21.4,14.2,1\n2025-05-19 03:00,17.2,13.9,1\n2025-05-19 04:00,19.0,16.9,1\n2025-05-19 05:00,19.6,15.0,1\n2025-05-19 06:00,31.2,17.4,1\n2025-05-19 07:00,36.7,18.8,1\n2025-05-19 08:00,48.8,20.6,1\n2025-05-19 09:00,55.7,24.7,1\n2025-05-19 10:00,51.4,25.2,1\n2025-05-19 11:00,56.6,29.7,1\n2025-05-19 12:00,60.8,30.9,1\n2025-05-19 13:00,60.7,30.8,1\n2025-05-19 14:00,62.0,31.3,1\n2025-05-19 15:00,62.4,31.7,1\n2025-05-19 16:00,63.4,32.7,1\n2025-05-19 17:00,66.7,31.4,1\n2025-05-19 18:00,66.8,29.3,1\n2025-05-19 19:00,68.1,28.4,1\n2025-05-19 20:00,66.5,27.7,1\n2025-05-19 21:00,58.9,24.2,1\n2025-05-19 22:00,47.3,22.5,1\n2025-05-19 23:00,36.9,19.2,1\n2025-05-20 00:00,29.0,19.2,0\n2025-05-20 01:00,23.2,16.5,0\n2025-05-20 02:00,22.4,16.1,0\n2025-05-20 03:00,17.3,14.6,0\n2025-05-20 04:00,17.7,15.0,0\n2025-05-20 05:00,21.0,16.7,0\n2025-05-20 06:00,29.8,16.3,0\n2025-05-20 07:00,40.4,19.5,0\n2025-05-20 08:00,48.7,22.5,0\n2025-05-20 09:00,50.9,22.2,0\n2025-05-20 10:00,56.6,26.0,0\n2025-05-20 11:00,56.5,28.8,0\n2025-05-20 12:00,59.1,30.3,0\n2025-05-20 13:00,61.5,32.0,0\n2025-05-20 14:00,59.9,31.8,0\n2025-05-20 15:00,64.1,32.3,0\n2025-05-20 16:00,63.8,32.0,0\n2025-05-20 17:00,63.4,29.7,0\n2025-05-20 18:00,70.3,29.9,0\n2025-05-20 19:00,67.2,26.8,0\n2025-05-20 20:00,67.2,26.9,0\n2025-05-20 21:00,55.4,24.1,0\n2025-05-20 22:00,48.2,20.2,0\n2025-05-20 23:00,39.0,20.7,0\n2025-05-21 00:00,27.5,17.3,0\n2025-05-21 01:00,24.5,16.2,0\n2025-05-21 02:00,20.6,15.6,0\n2025-05-21 03:00,20.6,14.4,0\n2025-05-21 04:00,18.0,13.2,0\n2025-05-21 05:00,22.9,16.5,0\n2025-05-21 06:00,29.4,16.3,0\n2025-05-21 07:00,38.3,19.9,0\n2025-05-21 08:00,47.5,20.6,0\n2025-05-21 09:00,55.8,24.3,0\n2025-05-21 10:00,51.5,25.5,0\n2025-05-21 11:00,58.2,27.5,0\n2025-05-21 12:00,61.2,28.9,0\n2025-05-21 13:00,62.2,33.3,0\n2025-05-21 14:00,62.6,31.3,0\n2025-05-21 15:00,63.3,33.4,0\n2025-05-21 16:00,61.4,32.5,0\n2025-05-21 17:00,67.4,30.7,0\n2025-05-21 18:00,66.9,28.8,0\n2025-05-21 19:00,68.7,28.6,0\n2025-05-21 20:00,68.0,27.7,0\n2025-05-21 21:00,53.0,22.9,0\n2025-05-21 22:00,44.6,21.1,0\n2025-05-21 23:00,35.2,18.2,0\n2025-05-22 00:00,27.4,17.1,0\n2025-05-22 01:00,26.1,17.2,0\n2025-05-22 02:00,18.7,13.6,0\n2025-05-22 03:00,17.1,13.4,0\n2025-05-22 04:00,23.7,17.5,0\n2025-05-22 05:00,22.3,16.8,0\n2025-05-22 06:00,30.1,18.6,0\n2025-05-22 07:00,39.7,19.4,0\n2025-05-22 08:00,45.6,21.8,0\n2025-05-22 09:00,54.5,22.4,0\n2025-05-22 10:00,52.5,26.6,0\n2025-05-22 11:00,58.5,27.4,0\n2025-05-22 12:00,60.5,29.4,0\n2025-05-22 13:00,64.2,32.9,0\n2025-05-22 14:00,61.6,31.7,0\n2025-05-22 15:00,65.1,32.7,0\n2025-05-22 16:00,65.3,32.8,0\n2025-05-22 17:00,65.0,32.1,0\n2025-05-22 18:00,73.1,31.9,0\n"
+     }
+    },
+    {
+     "in": "3\n5\n",
+     "out": "prediction 37.06\nlast hour 47.80\nbest match 2025-05-18 23:00 0.564",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-17 00:00,32.8,18.7,0\n2025-05-17 01:00,25.0,15.0,0\n2025-05-17 02:00,22.0,14.3,0\n2025-05-17 03:00,21.6,14.8,0\n2025-05-17 04:00,20.1,15.3,0\n2025-05-17 05:00,21.4,16.0,0\n2025-05-17 06:00,30.1,17.9,0\n2025-05-17 07:00,36.2,18.8,0\n2025-05-17 08:00,44.9,21.6,0\n2025-05-17 09:00,52.7,22.6,0\n2025-05-17 10:00,54.2,27.4,0\n2025-05-17 11:00,59.3,28.8,0\n2025-05-17 12:00,62.8,31.7,0\n2025-05-17 13:00,62.1,30.6,0\n2025-05-17 14:00,62.6,33.0,0\n2025-05-17 15:00,63.5,32.6,0\n2025-05-17 16:00,65.0,31.9,0\n2025-05-17 17:00,64.2,31.6,0\n2025-05-17 18:00,69.1,30.6,0\n2025-05-17 19:00,72.2,29.7,0\n2025-05-17 20:00,66.1,26.0,0\n2025-05-17 21:00,53.6,22.5,0\n2025-05-17 22:00,49.4,21.0,0\n2025-05-17 23:00,37.4,21.0,0\n2025-05-18 00:00,31.7,17.6,0\n2025-05-18 01:00,22.1,14.8,0\n2025-05-18 02:00,18.9,16.0,0\n2025-05-18 03:00,21.5,15.6,0\n2025-05-18 04:00,22.6,16.1,0\n2025-05-18 05:00,23.3,17.6,0\n2025-05-18 06:00,32.8,17.9,0\n2025-05-18 07:00,37.6,20.3,0\n2025-05-18 08:00,47.7,21.7,0\n2025-05-18 09:00,56.0,25.5,0\n2025-05-18 10:00,55.7,27.4,0\n2025-05-18 11:00,59.1,27.3,0\n2025-05-18 12:00,60.8,29.2,0\n2025-05-18 13:00,60.4,32.4,0\n2025-05-18 14:00,62.3,33.8,0\n2025-05-18 15:00,65.4,32.3,0\n2025-05-18 16:00,63.4,31.7,0\n2025-05-18 17:00,67.0,32.7,0\n2025-05-18 18:00,70.0,31.0,0\n2025-05-18 19:00,69.3,26.9,0\n2025-05-18 20:00,63.3,26.7,0\n2025-05-18 21:00,53.9,23.5,0\n2025-05-18 22:00,49.6,22.4,0\n2025-05-18 23:00,36.2,20.8,0\n2025-05-19 00:00,31.2,18.4,1\n2025-05-19 01:00,22.3,14.9,1\n2025-05-19 02:00,22.1,16.9,1\n2025-05-19 03:00,18.1,14.7,1\n2025-05-19 04:00,22.9,16.0,1\n2025-05-19 05:00,23.3,15.9,1\n2025-05-19 06:00,28.5,18.0,1\n2025-05-19 07:00,36.9,20.2,1\n2025-05-19 08:00,47.2,20.4,1\n2025-05-19 09:00,56.8,25.2,1\n2025-05-19 10:00,56.4,26.3,1\n2025-05-19 11:00,59.3,27.8,1\n2025-05-19 12:00,62.1,30.3,1\n2025-05-19 13:00,61.1,32.6,1\n2025-05-19 14:00,63.1,32.6,1\n2025-05-19 15:00,60.5,32.3,1\n2025-05-19 16:00,63.4,32.1,1\n2025-05-19 17:00,67.2,30.7,1\n2025-05-19 18:00,68.5,29.3,1\n2025-05-19 19:00,70.8,28.2,1\n2025-05-19 20:00,66.1,24.9,1\n2025-05-19 21:00,55.6,24.2,1\n2025-05-19 22:00,45.4,22.1,1\n2025-05-19 23:00,39.2,19.1,1\n2025-05-20 00:00,28.7,16.7,0\n2025-05-20 01:00,25.7,15.6,0\n2025-05-20 02:00,20.9,15.8,0\n2025-05-20 03:00,19.3,14.9,0\n2025-05-20 04:00,19.1,17.0,0\n2025-05-20 05:00,24.2,16.1,0\n2025-05-20 06:00,28.7,18.2,0\n2025-05-20 07:00,38.2,19.4,0\n2025-05-20 08:00,44.8,20.8,0\n2025-05-20 09:00,51.8,23.1,0\n2025-05-20 10:00,55.2,25.9,0\n2025-05-20 11:00,58.1,29.5,0\n2025-05-20 12:00,58.4,28.4,0\n2025-05-20 13:00,61.5,31.7,0\n2025-05-20 14:00,63.3,33.2,0\n2025-05-20 15:00,63.5,33.6,0\n2025-05-20 16:00,60.5,31.1,0\n2025-05-20 17:00,65.9,31.6,0\n2025-05-20 18:00,67.9,29.7,0\n2025-05-20 19:00,70.1,29.4,0\n2025-05-20 20:00,65.3,25.4,0\n2025-05-20 21:00,53.6,23.2,0\n2025-05-20 22:00,46.9,23.2,0\n2025-05-20 23:00,38.3,18.2,0\n2025-05-21 00:00,27.8,17.6,0\n2025-05-21 01:00,26.5,17.1,0\n2025-05-21 02:00,18.4,13.7,0\n2025-05-21 03:00,20.9,15.1,0\n2025-05-21 04:00,18.7,15.0,0\n2025-05-21 05:00,25.0,17.1,0\n2025-05-21 06:00,29.2,18.1,0\n2025-05-21 07:00,39.0,19.6,0\n2025-05-21 08:00,46.0,21.7,0\n2025-05-21 09:00,51.0,22.7,0\n2025-05-21 10:00,52.9,25.2,0\n2025-05-21 11:00,55.4,27.3,0\n2025-05-21 12:00,59.4,30.3,0\n2025-05-21 13:00,63.9,32.9,0\n2025-05-21 14:00,60.6,32.1,0\n2025-05-21 15:00,64.5,34.8,0\n2025-05-21 16:00,63.9,30.6,0\n2025-05-21 17:00,67.0,34.2,0\n2025-05-21 18:00,69.4,29.3,0\n2025-05-21 19:00,71.8,30.4,0\n2025-05-21 20:00,63.0,25.5,0\n2025-05-21 21:00,54.1,23.7,0\n2025-05-21 22:00,47.8,21.8,0\n"
+     }
+    },
+    {
+     "in": "3\n10\n",
+     "out": "prediction 29.38\nlast hour 38.30\nbest match 2025-05-24 00:00 0.519",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-22 00:00,30.7,16.3,0\n2025-05-22 01:00,25.5,15.6,0\n2025-05-22 02:00,19.0,16.0,0\n2025-05-22 03:00,18.9,13.6,0\n2025-05-22 04:00,19.6,15.6,0\n2025-05-22 05:00,19.3,15.6,0\n2025-05-22 06:00,30.6,19.0,0\n2025-05-22 07:00,37.5,18.4,0\n2025-05-22 08:00,47.8,22.2,0\n2025-05-22 09:00,56.5,24.7,0\n2025-05-22 10:00,55.0,26.8,0\n2025-05-22 11:00,56.1,29.4,0\n2025-05-22 12:00,58.3,30.6,0\n2025-05-22 13:00,61.5,32.7,0\n2025-05-22 14:00,64.3,33.1,0\n2025-05-22 15:00,63.3,34.3,0\n2025-05-22 16:00,66.1,33.7,0\n2025-05-22 17:00,64.5,32.2,0\n2025-05-22 18:00,72.3,31.3,0\n2025-05-22 19:00,71.4,27.4,0\n2025-05-22 20:00,64.8,26.6,0\n2025-05-22 21:00,57.4,23.9,0\n2025-05-22 22:00,45.6,20.2,0\n2025-05-22 23:00,36.3,19.7,0\n2025-05-23 00:00,29.8,18.1,0\n2025-05-23 01:00,24.2,15.7,0\n2025-05-23 02:00,19.1,16.1,0\n2025-05-23 03:00,20.4,14.3,0\n2025-05-23 04:00,18.6,15.3,0\n2025-05-23 05:00,19.6,15.2,0\n2025-05-23 06:00,30.0,17.1,0\n2025-05-23 07:00,39.9,18.4,0\n2025-05-23 08:00,48.0,22.0,0\n2025-05-23 09:00,53.2,23.3,0\n2025-05-23 10:00,54.3,25.2,0\n2025-05-23 11:00,59.6,29.3,0\n2025-05-23 12:00,62.1,31.1,0\n2025-05-23 13:00,60.6,31.9,0\n2025-05-23 14:00,63.6,32.1,0\n2025-05-23 15:00,64.3,32.6,0\n2025-05-23 16:00,63.4,32.4,0\n2025-05-23 17:00,67.6,32.3,0\n2025-05-23 18:00,69.2,30.6,0\n2025-05-23 19:00,68.4,27.7,0\n2025-05-23 20:00,66.8,26.1,0\n2025-05-23 21:00,55.3,24.2,0\n2025-05-23 22:00,49.3,21.4,0\n2025-05-23 23:00,39.7,19.9,0\n2025-05-24 00:00,29.0,17.3,0\n2025-05-24 01:00,23.2,16.5,0\n2025-05-24 02:00,22.2,14.9,0\n2025-05-24 03:00,20.8,16.1,0\n2025-05-24 04:00,18.9,14.4,0\n2025-05-24 05:00,23.8,15.6,0\n2025-05-24 06:00,29.9,18.7,0\n2025-05-24 07:00,38.7,20.4,0\n2025-05-24 08:00,46.7,20.9,0\n2025-05-24 09:00,55.5,22.9,0\n2025-05-24 10:00,58.1,28.0,0\n2025-05-24 11:00,56.6,28.0,0\n2025-05-24 12:00,61.8,29.9,0\n2025-05-24 13:00,59.2,30.1,0\n2025-05-24 14:00,60.1,31.4,0\n2025-05-24 15:00,62.7,33.6,0\n2025-05-24 16:00,62.0,33.2,0\n2025-05-24 17:00,65.7,32.2,0\n2025-05-24 18:00,69.1,29.6,0\n2025-05-24 19:00,72.5,28.7,0\n2025-05-24 20:00,63.6,27.4,0\n2025-05-24 21:00,58.6,25.0,0\n2025-05-24 22:00,46.5,22.4,0\n2025-05-24 23:00,39.8,21.3,0\n2025-05-25 00:00,29.8,17.8,0\n2025-05-25 01:00,23.5,17.1,0\n2025-05-25 02:00,21.6,13.5,0\n2025-05-25 03:00,18.3,15.9,0\n2025-05-25 04:00,19.7,15.6,0\n2025-05-25 05:00,19.1,15.0,0\n2025-05-25 06:00,29.3,17.0,0\n2025-05-25 07:00,38.0,20.9,0\n2025-05-25 08:00,46.6,20.6,0\n2025-05-25 09:00,54.0,22.0,0\n2025-05-25 10:00,56.8,26.4,0\n2025-05-25 11:00,56.2,28.5,0\n2025-05-25 12:00,60.7,29.5,0\n2025-05-25 13:00,61.4,32.8,0\n2025-05-25 14:00,62.1,31.9,0\n2025-05-25 15:00,61.2,31.2,0\n2025-05-25 16:00,65.4,32.6,0\n2025-05-25 17:00,63.3,30.3,0\n2025-05-25 18:00,72.5,31.1,0\n2025-05-25 19:00,73.5,30.4,0\n2025-05-25 20:00,67.2,27.2,0\n2025-05-25 21:00,52.6,22.2,0\n2025-05-25 22:00,45.5,21.9,0\n2025-05-25 23:00,38.3,20.5,0\n"
+     }
+    },
+    {
+     "in": "4\n5\n",
+     "out": "prediction 68.58\nlast hour 72.60\nbest match 2025-05-13 20:00 0.945",
+     "files": {
+      "power.csv": "time,demand_mw,temp_c,holiday\n2025-05-13 00:00,31.4,17.7,0\n2025-05-13 01:00,24.6,16.0,0\n2025-05-13 02:00,19.5,14.0,0\n2025-05-13 03:00,20.7,16.1,0\n2025-05-13 04:00,17.4,14.8,0\n2025-05-13 05:00,23.1,15.3,0\n2025-05-13 06:00,27.8,16.3,0\n2025-05-13 07:00,41.3,20.7,0\n2025-05-13 08:00,49.5,22.1,0\n2025-05-13 09:00,53.7,24.7,0\n2025-05-13 10:00,55.9,25.8,0\n2025-05-13 11:00,56.7,28.9,0\n2025-05-13 12:00,61.2,31.7,0\n2025-05-13 13:00,61.3,30.7,0\n2025-05-13 14:00,62.3,32.7,0\n2025-05-13 15:00,62.2,34.3,0\n2025-05-13 16:00,64.9,33.3,0\n2025-05-13 17:00,65.3,30.6,0\n2025-05-13 18:00,68.6,29.4,0\n2025-05-13 19:00,72.6,29.5,0\n2025-05-13 20:00,68.5,27.4,0\n2025-05-13 21:00,56.8,23.9,0\n2025-05-13 22:00,45.0,20.9,0\n2025-05-13 23:00,38.1,20.7,0\n2025-05-14 00:00,30.8,18.4,0\n2025-05-14 01:00,25.1,17.4,0\n2025-05-14 02:00,19.3,15.3,0\n2025-05-14 03:00,18.1,15.8,0\n2025-05-14 04:00,17.9,14.9,0\n2025-05-14 05:00,22.8,17.3,0\n2025-05-14 06:00,27.5,17.2,0\n2025-05-14 07:00,36.1,18.7,0\n2025-05-14 08:00,50.6,22.5,0\n2025-05-14 09:00,56.0,24.9,0\n2025-05-14 10:00,53.1,26.4,0\n2025-05-14 11:00,55.9,28.4,0\n2025-05-14 12:00,58.4,29.4,0\n2025-05-14 13:00,59.9,30.5,0\n2025-05-14 14:00,63.0,34.0,0\n2025-05-14 15:00,61.9,31.9,0\n2025-05-14 16:00,66.8,34.1,0\n2025-05-14 17:00,64.9,31.6,0\n2025-05-14 18:00,70.0,31.0,0\n2025-05-14 19:00,68.9,28.9,0\n2025-05-14 20:00,65.6,26.4,0\n2025-05-14 21:00,57.4,25.2,0\n2025-05-14 22:00,48.3,21.8,0\n2025-05-14 23:00,36.0,19.0,0\n2025-05-15 00:00,28.7,16.8,0\n2025-05-15 01:00,24.6,15.2,0\n2025-05-15 02:00,19.9,15.8,0\n2025-05-15 03:00,19.6,16.5,0\n2025-05-15 04:00,22.3,16.6,0\n2025-05-15 05:00,23.0,15.5,0\n2025-05-15 06:00,29.1,17.8,0\n2025-05-15 07:00,37.3,19.7,0\n2025-05-15 08:00,46.8,20.9,0\n2025-05-15 09:00,53.8,24.2,0\n2025-05-15 10:00,55.2,27.0,0\n2025-05-15 11:00,59.3,29.0,0\n2025-05-15 12:00,60.4,29.0,0\n2025-05-15 13:00,60.7,31.1,0\n2025-05-15 14:00,62.6,33.6,0\n2025-05-15 15:00,66.4,33.8,0\n2025-05-15 16:00,63.6,33.0,0\n2025-05-15 17:00,65.1,31.8,0\n2025-05-15 18:00,72.6,31.2,0\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The windows most like the last hours decide the guess: prediction 59.82; last hour 57.70; best match 2025-05-20 12:00 0.530."
+    },
+    {
+     "test": 1,
+     "why": "The windows most like the last hours decide the guess: prediction 55.57; last hour 52.70; best match 2025-05-22 10:00 0.598."
+    },
+    {
+     "test": 2,
+     "why": "The windows most like the last hours decide the guess: prediction 68.52; last hour 73.10; best match 2025-05-18 19:00 0.367."
+    }
+   ],
+   "hints": {
+    "idea": "The past windows that look most like the last k hours tell us what came next; attention averages those next hours.",
+    "approach": "keys = np.array([demand[i:i + k] for i in range(n - k)]); values = demand[k:]; the query is demand[n - k:].",
+    "outline": "keys, values, query; scores = -((keys - query) ** 2).sum(axis=1) / s; softmax; print w @ values, demand[-1], power['time'].iloc[best + k] and w[best]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k and s, then power.csv.",
+     "query = the last k demands; keys = windows starting at 0 to n - k - 1; values = demand[k:].",
+     "Score every window against the query and softmax.",
+     "prediction = weights @ values.",
+     "best = np.argmax(weights); the hour after it is row best + k; print its time and weight."
+    ],
+    "why": "This is attention over the past: a time like now is found by its shape, and what followed it is borrowed. It is compared honestly with the last-hour baseline from 11.1; on its own it is not always better. Time O(n k)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\ns = float(input())\npower = pd.read_csv(\"power.csv\")\ndemand = power[\"demand_mw\"].to_numpy(dtype=float)\nn = len(demand)\nquery = demand[n - k:]\nkeys = np.array([demand[i:i + k] for i in range(n - k)])\nvalues = demand[k:]\nscores = -((keys - query) ** 2).sum(axis=1) / s\ne = np.exp(scores - scores.max())\nw = e / e.sum()\nbest = int(np.argmax(w))\nprint(f\"prediction {w @ values:.2f}\")\nprint(f\"last hour {demand[-1]:.2f}\")\nprint(f\"best match {power['time'].iloc[best + k]} {w[best]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nk = int(input())\ns = float(input())\npower = pd.read_csv(\"power.csv\")\ndemand = power[\"demand_mw\"].to_numpy(dtype=float)\n# query = the last k hours; keys = every earlier window of k hours; values = the hour after each window\nprint(f\"prediction {demand.mean():.2f}\")\nprint(f\"last hour {demand[-1]:.2f}\")\nprint(f\"best match {power['time'].iloc[0]} {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Making values the window's last hour (demand[i + k - 1]) instead of the hour after it.",
+    "why": "The value of a window is what came next: demand[i + k], so values = demand[k:]."
+   }
+  },
+  {
+   "id": "dl-13-1-q11",
+   "display": "Assignment 13.1",
+   "kind": "assignment",
+   "level": "Hard",
+   "type": "program",
+   "title": "Attention pooling for review sentiment",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label (positive or negative). The input's first line is d; the second line is a query; the third line is a sentiment direction (d numbers each); then one line per word: the word and its d numbers. Every review has at least one table word.\nFor every review: keep its table words (lowercase, commas made spaces), score them with the query, softmax (largest subtracted), pooled = weights @ X, score = pooled @ direction, positive if score > 0 else negative. Print <review_id> <score> <prediction> per review (2 decimals). Then attention correct <k> of <n>, and average correct <k> of <n> for the same rule with the plain mean of the word vectors.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+   },
+   "tests": [
+    {
+     "in": "3\n1 -0.5 0\n1 0 0\ncracked -2 1 0\ngood 2 0 1\nmoney 0 1 1\nscreen 0 1 2\nsilent 1 0 1\nvery 1 1 0\nwaste -2 0 1\nwrong -2 1 0\nక్వాలిటీ 0 1 2\nచాలా 1 1 0\nతప్పు -2 1 0\nఫోన్ 0 1 2\nబాగా 2 0 1\nబాగుంది 2 0 1\nసంతోషంగా 2 1 0\nసూపర్ 2 1 0\n",
+     "out": "1 1.63 positive\n2 -2.00 negative\n3 1.82 positive\n4 -2.00 negative\n5 1.90 positive\n6 -0.30 negative\n7 1.80 positive\nattention correct 7 of 7\naverage correct 7 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n5,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n6,en,\"Screen cracked in one week, waste of money\",negative\n7,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n"
+     }
+    },
+    {
+     "in": "3\n1 -0.5 0\n1 0 0\nbad -1.5 1 0\nbattery 0.5 1 1.5\ncold 0.5 1 0.5\ndamaged -2.5 1 1\ngood 2.5 0 1.5\nlate -1 1 0\nnot -1 1.5 0\nphone 0 1 2\nstrong 1.5 1 1.5\nvery 1 1 0\nwrong -1.5 1 0\nఆలస్యం -1 1 -0.5\nక్వాలిటీ 0.5 0.5 1.5\nచాలా 1 1 0\nడబ్బులు 0 1 1\nపాడైంది -2 1 1\nఫోన్ -0.5 0.5 2\nబాలేదు -2.5 0 0.5\nబ్యాటరీ 0 1.5 2\nవేడెక్కుతోంది -1 1 0.5\nవేస్ట్ -1.5 0 1\nసంతోషంగా 1.5 1.5 0.5\n",
+     "out": "1 -1.50 negative\n2 2.11 positive\n3 0.53 positive\n4 -2.50 negative\n5 -1.27 negative\n6 -0.53 negative\n7 1.23 positive\n8 2.34 positive\n9 1.12 positive\n10 0.50 positive\nattention correct 7 of 10\naverage correct 9 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Size was wrong and the return took a month,negative\n2,en,\"Battery lasts two days, very good phone\",positive\n3,en,\"Late delivery and damaged box, very bad\",negative\n4,te,మిక్సర్ మోటార్ బాలేదు,negative\n5,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n6,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n7,en,Water bottle is strong and keeps water cold,positive\n8,en,Phone is not good,negative\n9,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n10,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n"
+     }
+    },
+    {
+     "in": "3\n1 -0.5 0.5\n1 0.5 0\nbattery 0.5 1 1.5\ncold 0 1 1\ncracked -2 0.5 0\nhappy 2 0.5 -0.5\nmoney 0 0.5 0.5\nphone 0 1 2\nscreen 0 1.5 2\nstrong 1.5 1 1\nwaste -2 -0.5 1\nweak -1 1 1\nక్వాలిటీ 0 0.5 2.5\nగట్టిగా 0.5 1 0.5\nచాలా 0.5 1 -0.5\nతప్పు -1.5 1 0\nబాలేదు -2 0.5 1\nబ్యాటరీ 0.5 1.5 2\nవేడెక్కుతోంది -1 1.5 1.5\nసంతోషంగా 2 1 0\n",
+     "out": "1 1.00 positive\n2 0.88 positive\n3 0.48 positive\n4 0.14 positive\n5 1.73 positive\n6 1.89 positive\n7 1.65 positive\n8 -1.00 negative\nattention correct 5 of 8\naverage correct 7 of 8",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n2,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n3,en,\"Battery is weak and the phone is slow, waste\",negative\n4,en,\"Screen cracked in one week, waste of money\",negative\n5,en,Water bottle is strong and keeps water cold,positive\n6,en,\"Value for money, I am happy with this bag\",positive\n7,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n8,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "3\n1 -0.5 0\n1 -0.5 0\nbad -1.5 1 0.5\nbattery 0.5 1 1.5\ncracked -2.5 0.5 0.5\ngood 2 0 1\nmoney 0 1 1\nnot -0.5 2 0.5\nphone 0.5 1 2\nscreen 0 0.5 2.5\nsilent 1 0 1.5\nstopped -2.5 0 1\nvery 1 1.5 0\nwaste -2 0 1\nweak -0.5 1 0.5\nworking 0 1 1\nఆలస్యం -1 0.5 0.5\nక్వాలిటీ 0 1 2\nచాలా 1 0.5 0\nపాడైంది -2.5 0.5 1.5\nబాగా 2.5 0.5 1\nబాగుంది 2 0.5 0.5\nసూపర్ 2.5 1 0\n",
+     "out": "1 -0.37 negative\n2 -1.52 negative\n3 1.48 positive\n4 1.68 positive\n5 1.65 positive\n6 1.56 positive\n7 1.98 positive\n8 -0.60 negative\n9 1.41 positive\n10 -0.74 negative\nattention correct 9 of 10\naverage correct 9 of 10",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Bad screen and weak battery,negative\n2,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n3,te,చీర రంగు చాలా బాగుంది,positive\n4,en,Phone is not good,negative\n5,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n6,en,\"Good fan, very silent at night\",positive\n7,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n8,en,\"Screen cracked in one week, waste of money\",negative\n9,en,\"Battery lasts two days, very good phone\",positive\n10,en,Earphones stopped working after three days,negative\n"
+     }
+    },
+    {
+     "in": "3\n1 -0.5 0\n1 0.5 0\nbad -2 1.5 0\nbattery 0 1 2\ncolour 0 1 0.5\ncracked -2.5 1 0.5\ndamaged -1.5 0.5 1\nhappy 2 1.5 0\nlate -1.5 1 0\nlovely 2 1 -0.5\nmoney 0.5 1.5 1\nscreen 0 1 1.5\nsilent 0.5 0 1\nsoft 0.5 1.5 1\nstrong 0.5 0.5 1\nvery 1 1.5 -0.5\nwaste -2.5 0 1\nweak -1 0.5 0.5\nwrong -2.5 0.5 -0.5\nఆలస్యం -1.5 1 -0.5\nపాడైంది -1.5 1 1.5\n",
+     "out": "1 0.64 positive\n2 1.10 positive\n3 1.77 positive\n4 -2.25 negative\n5 2.06 positive\n6 -1.00 negative\n7 0.20 positive\nattention correct 4 of 7\naverage correct 7 of 7",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Screen cracked in one week, waste of money\",negative\n2,en,\"Late delivery and damaged box, very bad\",negative\n3,en,\"Very happy, the fan is silent and strong\",positive\n4,en,Size was wrong and the return took a month,negative\n5,en,\"Lovely colour, very soft\",positive\n6,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n7,en,Bad screen and weak battery,negative\n"
+     }
+    },
+    {
+     "in": "3\n1 -0.5 -0.5\n1 -0.5 0\nbattery 0 2 2\ncold 0 2 0\ncolour 1 1 0\ngood 3 0 0\nlovely 2 0 0\nphone 1 2 1\nsilent 2 -1 0\nsoft 2 0 1\nstrong 0 1 0\nvery 2 2 0\nwaste -2 1 2\nweak -1 2 0\nచాలా 0 2 1\nడబ్బులు -1 0 1\nపాడైంది -3 1 2\nఫోన్ 0 0 2\nబాలేదు -3 0 1\nబ్యాటరీ -1 1 2\nవేడెక్కుతోంది 0 1 1\nవేస్ట్ -1 1 0\n",
+     "out": "1 1.82 positive\n2 -0.69 negative\n3 -0.53 negative\n4 -0.88 negative\n5 2.67 positive\n6 -0.72 negative\nattention correct 5 of 6\naverage correct 5 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Saree colour is lovely and the cloth is soft,positive\n2,en,Water bottle is strong and keeps water cold,positive\n3,en,\"Battery is weak and the phone is slow, waste\",negative\n4,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n5,en,\"Good fan, very silent at night\",positive\n6,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each review's pooled vector is scored against the direction: attention correct 7 of 7; average correct 7 of 7."
+    },
+    {
+     "test": 1,
+     "why": "Each review's pooled vector is scored against the direction: attention correct 7 of 10; average correct 9 of 10."
+    },
+    {
+     "test": 2,
+     "why": "Each review's pooled vector is scored against the direction: attention correct 5 of 8; average correct 7 of 8."
+    }
+   ],
+   "hints": {
+    "idea": "Attention pooling picks the words that matter; the plain mean treats all words the same. Count both honestly.",
+    "approach": "Inside one loop over the reviews compute both predictions and compare each with the label.",
+    "outline": "Read d, query, direction, table; loop: words, X, weights, score, guess, count; also the mean rule; print the lines and the two counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read d, the query, the direction and the table.",
+     "Loop over review_id, text and label with zip.",
+     "Kept words, X, scores = X @ query, softmax, pooled = weights @ X.",
+     "score = pooled @ direction; positive if score > 0.",
+     "Also the mean rule: X.mean(axis=0) @ direction > 0.",
+     "Print each review's line, then the two counts."
+    ],
+    "why": "This joins 12.2's word vectors with attention: one query decides which words count. Here the query is fixed by hand, not learned, and on these small sets the plain average is often as good or better: we print both and never claim attention always wins. Time O(total words * d)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\nquery = np.array([float(v) for v in input().split()])\ndirection = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\natt_right = mean_right = 0\nfor rid, text, label in zip(reviews[\"review_id\"], reviews[\"text\"], reviews[\"label\"]):\n    words = [w for w in text.lower().replace(\",\", \" \").split() if w in table]\n    X = np.array([table[w] for w in words])\n    scores = X @ query\n    e = np.exp(scores - scores.max())\n    w = e / e.sum()\n    score = (w @ X) @ direction\n    guess = \"positive\" if score > 0 else \"negative\"\n    att_right += guess == label\n    mean_guess = \"positive\" if X.mean(axis=0) @ direction > 0 else \"negative\"\n    mean_right += mean_guess == label\n    print(rid, f\"{score:.2f}\", guess)\nprint(f\"attention correct {att_right} of {len(reviews)}\")\nprint(f\"average correct {mean_right} of {len(reviews)}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nd = int(input())\nquery = np.array([float(v) for v in input().split()])\ndirection = np.array([float(v) for v in input().split()])\ntable = {}\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    parts = line.split()\n    if parts:\n        table[parts[0]] = [float(v) for v in parts[1:]]\n\nreviews = pd.read_csv(\"reviews.csv\")\n# for each review: table words, attention pooling with the query, score = pooled @ direction\nfor rid in reviews[\"review_id\"]:\n    print(rid, f\"{0:.2f}\", \"positive\")\nprint(f\"attention correct 0 of {len(reviews)}\")\nprint(f\"average correct 0 of {len(reviews)}\")\n"
+   },
+   "mistake": {
+    "text": "Using the raw scores X @ query as the review's score.",
+    "why": "The scores only make the weights. The review's vector is weights @ X, and its score is that vector @ direction."
+   }
+  }
+ ]
+}

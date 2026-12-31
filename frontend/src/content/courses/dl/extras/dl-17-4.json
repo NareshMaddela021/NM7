@@ -1,0 +1,102 @@
+{
+ "lesson": "dl-17-4",
+ "cheatSheet": {
+  "keyPoints": [
+   "Dense layer weights: in x out + out. Conv2d: out_ch x (in_ch x k x k) + out_ch.",
+   "Output size: conv (n - k + 2p) // s + 1; pooling (n - k) // s + 1.",
+   "Stable softmax: subtract the row max; cross-entropy: -log of the right class probability, clipped.",
+   "Softmax + cross-entropy gradient: (P - Y) / n; then dW = X.T @ dS, db = dS summed over rows.",
+   "Overfitting: train loss down, validation loss up; fixes: early stopping, dropout, weight decay, augmentation, more data.",
+   "Vanishing gradients: sigmoid slopes at most 0.25 multiply through depth; ReLU, good starts, batch norm and skip connections help."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nM = np.array([[3.0, 1.0], [0.0, 2.0]])\nprint(M - M.max(axis=1, keepdims=True))\n",
+    "note": "Subtracting each row's max keeps every row's shape: the first step of a stable softmax."
+   },
+   {
+    "code": "P = np.array([[0.7, 0.3], [0.2, 0.8]])\nlab = np.array([1, 1])\nprint(P[np.arange(2), lab])\n",
+    "note": "Picking each row's probability of its own class."
+   },
+   {
+    "code": "def f(w):\n    return w ** 3\n\nh = 1e-5\nprint((f(2 + h) - f(2 - h)) / (2 * h))\n",
+    "note": "A two-sided tiny step: the slope of w cubed at 2 is about 12."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# model = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 10))\n# loss = nn.CrossEntropyLoss()(model(x), y)   # takes logits\n# opt.zero_grad(); loss.backward(); opt.step()\n",
+    "note": "The PyTorch training step an interviewer expects you to write from memory."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Softmax without subtracting the max: np.exp(1000) is inf and the answer is nan.",
+    "fix": "Subtract the row max first; the probabilities do not change."
+   },
+   {
+    "mistake": "Forgetting zero_grad in a PyTorch loop: gradients add up across steps.",
+    "fix": "Call opt.zero_grad() before loss.backward() every step."
+   },
+   {
+    "mistake": "Applying softmax before nn.CrossEntropyLoss.",
+    "fix": "CrossEntropyLoss takes raw scores (logits); it does the log-softmax itself."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "How many weights (with biases) does a dense network 100-50-10 have?",
+   "options": [
+    "5,560",
+    "5,500",
+    "160",
+    "50,000"
+   ],
+   "answer": 0,
+   "explain": "100 x 50 + 50 = 5,050 and 50 x 10 + 10 = 510; total 5,560."
+  },
+  {
+   "q": "A 28 x 28 picture goes through a 5 x 5 convolution (no padding, stride 1) and then 2 x 2 max pooling. What size comes out?",
+   "options": [
+    "14 x 14",
+    "24 x 24",
+    "12 x 12",
+    "13 x 13"
+   ],
+   "answer": 2,
+   "explain": "Conv: 28 - 5 + 1 = 24. Pooling: (24 - 2) // 2 + 1 = 12."
+  },
+  {
+   "q": "Why divide attention scores by the square root of d?",
+   "options": [
+    "To make them positive",
+    "To keep softmax from becoming too sharp when d is big",
+    "To save memory",
+    "Because PyTorch needs it"
+   ],
+   "answer": 1,
+   "explain": "Dot products of long vectors are big; dividing by √d keeps the softmax weights spread out (13.2)."
+  },
+  {
+   "q": "Your formula gives dW[0, 1] = 0.083 and the two-sided tiny step gives 0.051. What do you conclude?",
+   "options": [
+    "The tiny step is always wrong",
+    "Use the average",
+    "The learning rate is wrong",
+    "The formula has a bug; the gradient check failed"
+   ],
+   "answer": 3,
+   "explain": "A correct formula matches the tiny step to many decimals; a big difference means a bug in the backprop."
+  },
+  {
+   "q": "Which is true about Keras next to PyTorch?",
+   "options": [
+    "Keras writes the training loop for you with compile and fit; in PyTorch you write the loop",
+    "Keras networks have different weight counts",
+    "PyTorch cannot build dense networks",
+    "Keras cannot use Adam"
+   ],
+   "answer": 0,
+   "explain": "The same 64-32-10 network has 2,410 weights in both; Keras hides the loop in fit, PyTorch shows it (5.4)."
+  }
+ ]
+}

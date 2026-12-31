@@ -1,0 +1,554 @@
+{
+ "id": "dl-14-2",
+ "course": "dl",
+ "chapter": 14,
+ "n": 2,
+ "title": "Hugging Face pipelines",
+ "minutes": 12,
+ "video": null,
+ "goal": "The student reads a Hugging Face pipeline as tokenizer, model and post-processing, turns logits into labels and scores in numpy, and learns its limits: a sure score can be wrong (sarcasm).",
+ "words": [
+  {
+   "te": "పనుల వరుస",
+   "en": "pipeline",
+   "meaning": "Tokenizer, model and post-processing joined into one call: text goes in, a label and a score come out."
+  },
+  {
+   "te": "పదాలను అంకెలుగా మార్చేది",
+   "en": "tokenizer",
+   "meaning": "Splits the text into pieces and turns each piece into its id in the model's vocabulary."
+  },
+  {
+   "te": "ముడి స్కోర్లు",
+   "en": "logits",
+   "meaning": "The model's raw numbers, one per label, before softmax."
+  },
+  {
+   "te": "లేబుల్ పట్టిక",
+   "en": "id2label",
+   "meaning": "The model's own table from output position to label name, like 0 NEGATIVE and 1 POSITIVE."
+  },
+  {
+   "te": "నమ్మకం స్కోరు",
+   "en": "confidence score",
+   "meaning": "The biggest softmax share: how sure the model is, not whether it is right."
+  },
+  {
+   "te": "వ్యంగ్యం",
+   "en": "sarcasm",
+   "meaning": "Happy words with an unhappy meaning, like Wow, it broke in one day; simple models miss it."
+  }
+ ],
+ "steps": [
+  {
+   "stage": "picture",
+   "label": "concept",
+   "title": "A pipeline is three parts in a row",
+   "text": "ఒక Hugging Face pipeline అంటే మూడు పనుల వరుస: ముందు పదాలను అంకెలుగా మార్చేది (tokenizer), తర్వాత మోడల్ (model) ముడి స్కోర్లు (logits) ఇస్తుంది, చివరగా వాటిని label, score గా మార్చడం (post-processing). లైన్ వారీగా: ఇది ఒక చిన్న ఉదాహరణ మోడల్, నిజమైనది కాదు. vocab ప్రతి పదానికి ఒక id ఇస్తుంది; తెలియని పదం 0 ([UNK]). table లో ప్రతి పదం రెండు logits కు కలిపే విలువలు: [NEGATIVE, POSITIVE]. table[ids].sum(axis=0) మోడల్ పని. softmax తర్వాత పెద్ద వాటా ఉన్న స్థానం id2label తో పేరుగా మారుతుంది. ఒక shopping app లో reviews ను వేరు చేయడం, bank కు వచ్చిన complaints ను వర్గీకరించడం ఇలాగే జరుగుతుంది.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# an example tiny model: each word adds to two logits [NEGATIVE, POSITIVE]",
+    "vocab = {\"[UNK]\": 0, \"good\": 1, \"bad\": 2, \"very\": 3, \"broke\": 4}",
+    "table = np.array([[0.0, 0.0], [-1.0, 2.0], [2.0, -1.5], [0.2, 0.3], [1.8, -1.2]])",
+    "id2label = {0: \"NEGATIVE\", 1: \"POSITIVE\"}",
+    "",
+    "text = \"Very good phone\"",
+    "ids = [vocab.get(w, 0) for w in text.lower().split()]    # 1. tokenizer",
+    "logits = table[ids].sum(axis=0)                           # 2. model",
+    "p = np.exp(logits - logits.max())                         # 3. post-processing",
+    "p = p / p.sum()",
+    "print(\"ids:\", ids)",
+    "print(\"logits:\", \" \".join(f\"{v:.1f}\" for v in logits))",
+    "print({\"label\": id2label[int(p.argmax())], \"score\": round(float(p.max()), 4)})"
+   ],
+   "newLine": 9,
+   "answer": [
+    "ids: [3, 1, 0]",
+    "logits: -0.8 2.3",
+    "{'label': 'POSITIVE', 'score': 0.9569}"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# an example tiny model: each word adds to two logits [NEGATIVE, POSITIVE]",
+        "vocab = {\"[UNK]\": 0, \"good\": 1, \"bad\": 2, \"very\": 3, \"broke\": 4}",
+        "table = np.array([[0.0, 0.0], [-1.0, 2.0], [2.0, -1.5], [0.2, 0.3], [1.8, -1.2]])",
+        "id2label = {0: \"NEGATIVE\", 1: \"POSITIVE\"}",
+        "",
+        "text = \"Very good phone\"",
+        "ids = [vocab.get(w, 0) for w in text.lower().split()]    # 1. tokenizer",
+        "logits = table[ids].sum(axis=0)                           # 2. model",
+        "p = np.exp(logits - logits.max())                         # 3. post-processing",
+        "p = p / p.sum()",
+        "print(\"ids:\", ids)",
+        "print(\"logits:\", \" \".join(f\"{v:.1f}\" for v in logits))",
+        "print({\"label\": id2label[int(p.argmax())], \"score\": round(float(p.max()), 4)})"
+       ],
+       "cur": 9
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "ids: [3, 1, 0]",
+        "logits: -0.8 2.3",
+        "{'label': 'POSITIVE', 'score': 0.9569}"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "From logits to label and score, many reviews at once",
+   "text": "నిజమైన మోడల్ ఒక్కో review కు రెండు ముడి స్కోర్లు (logits) ఇస్తుంది. ఒక pipeline చేసే చివరి పని: ప్రతి వరుసకు softmax, పెద్ద వాటా స్థానం (argmax), ఆ స్థానం పేరు లేబుల్ పట్టిక (id2label) నుంచి. ఆ పెద్ద వాటానే నమ్మకం స్కోరు (confidence score). లైన్ వారీగా: logits మూడు reviews కు ఉదాహరణ విలువలు, shape (3, 2). axis=1, keepdims=True తో ప్రతి వరుస softmax. P.argmax(axis=1) ప్రతి వరుసలో పెద్ద స్థానం. కింద PyTorch lines అదే పని: torch.softmax(logits, dim=-1), argmax(dim=-1). PyTorch ఈ browser లో నడవదు; Google Colab లో ప్రయత్నించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "id2label = {0: \"NEGATIVE\", 1: \"POSITIVE\"}",
+    "logits = np.array([[-1.2, 2.3],     # example logits for 3 reviews",
+    "                   [2.0, -0.5],",
+    "                   [0.3, 0.6]])",
+    "Z = logits - logits.max(axis=1, keepdims=True)",
+    "P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+    "for row in P:",
+    "    j = int(row.argmax())",
+    "    print(id2label[j], f\"{row[j]:.3f}\")",
+    "",
+    "# PyTorch, to read (try it in Google Colab):",
+    "# import torch",
+    "# logits = torch.tensor([[-1.2, 2.3], [2.0, -0.5], [0.3, 0.6]])",
+    "# P = torch.softmax(logits, dim=-1)",
+    "# print(P.argmax(dim=-1).tolist())                       # [1, 0, 1]",
+    "# print([round(v, 3) for v in P.max(dim=-1).values.tolist()])  # [0.971, 0.924, 0.574]"
+   ],
+   "newLine": 7,
+   "answer": [
+    "POSITIVE 0.971",
+    "NEGATIVE 0.924",
+    "POSITIVE 0.574"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "id2label = {0: \"NEGATIVE\", 1: \"POSITIVE\"}",
+        "logits = np.array([[-1.2, 2.3],     # example logits for 3 reviews",
+        "                   [2.0, -0.5],",
+        "                   [0.3, 0.6]])",
+        "Z = logits - logits.max(axis=1, keepdims=True)",
+        "P = np.exp(Z) / np.exp(Z).sum(axis=1, keepdims=True)",
+        "for row in P:",
+        "    j = int(row.argmax())",
+        "    print(id2label[j], f\"{row[j]:.3f}\")",
+        "",
+        "# PyTorch, to read (try it in Google Colab):",
+        "# import torch",
+        "# logits = torch.tensor([[-1.2, 2.3], [2.0, -0.5], [0.3, 0.6]])",
+        "# P = torch.softmax(logits, dim=-1)",
+        "# print(P.argmax(dim=-1).tolist())                       # [1, 0, 1]",
+        "# print([round(v, 3) for v in P.max(dim=-1).values.tolist()])  # [0.971, 0.924, 0.574]"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "POSITIVE 0.971",
+        "NEGATIVE 0.924",
+        "POSITIVE 0.574"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "result",
+   "title": "The video's review: sure, and wrong",
+   "text": "వీడియోలో sentiment pipeline కు \"Wow, it broke in one day\" ఇస్తే, అది POSITIVE అని 99.9 percent నమ్మకంతో చెప్పింది: ఇది వీడియో ఫలితం. మనిషికి ఇది వ్యంగ్యం (sarcasm): ఒక రోజులో పాడైంది అంటే చెడ్డ review. మోడల్ Wow లాంటి సంతోష పదాలను చూసింది, అర్థాన్ని కాదు; అదీ కాక వీడియోలోని model (distilbert-base-uncased-finetuned-sst-2-english) ఆంగ్ల సినిమా reviews వాక్యాల మీద నేర్చింది. లైన్ వారీగా: score 0.999 రావాలంటే రెండు logits మధ్య తేడా log(0.999 / 0.001) = 6.91. [-3.4, 3.5] ఒక ఉదాహరణ (వీడియో logits కాదు). నేర్చుకోవలసింది: score అంటే మోడల్ ఎంత ఖచ్చితంగా ఉందో, అది సరైనదో కాదో కాదు.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "# the video's result, as reported: \"Wow, it broke in one day\" was called POSITIVE 0.999",
+    "gap = np.log(0.999 / 0.001)",
+    "print(\"logit gap for a score of 0.999:\", round(float(gap), 2))",
+    "logits = np.array([-3.4, 3.5])              # an example with that gap",
+    "p = np.exp(logits - logits.max())",
+    "p = p / p.sum()",
+    "print(\"POSITIVE\", f\"{p[1]:.3f}\")",
+    "print(\"the true label: negative (sarcasm)\")"
+   ],
+   "newLine": 4,
+   "answer": [
+    "logit gap for a score of 0.999: 6.91",
+    "POSITIVE 0.999",
+    "the true label: negative (sarcasm)"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "# the video's result, as reported: \"Wow, it broke in one day\" was called POSITIVE 0.999",
+        "gap = np.log(0.999 / 0.001)",
+        "print(\"logit gap for a score of 0.999:\", round(float(gap), 2))",
+        "logits = np.array([-3.4, 3.5])              # an example with that gap",
+        "p = np.exp(logits - logits.max())",
+        "p = p / p.sum()",
+        "print(\"POSITIVE\", f\"{p[1]:.3f}\")",
+        "print(\"the true label: negative (sarcasm)\")"
+       ],
+       "cur": 4
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "logit gap for a score of 0.999: 6.91",
+        "POSITIVE 0.999",
+        "the true label: negative (sarcasm)"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "concept",
+   "title": "Not sure? Send it to a person",
+   "text": "నిజమైన పనిలో ఒక పరిమితి (threshold) పెడతాం: score దానికంటే తక్కువైతే మోడల్ నిర్ణయం తీసుకోదు, ఒక మనిషి చదువుతారు. లైన్ వారీగా: preds లో ఐదు ఉదాహరణ outputs (label, score, నిజమైన label). score < 0.9 అయితే not sure. చూడండి: వ్యంగ్యం review score 0.999, కాబట్టి పరిమితి దాన్ని ఆపదు, తప్పు నేరుగా వెళ్తుంది. అందుకే పరిమితి మాత్రమే సరిపోదు: మన సొంత labelled reviews మీద accuracy కొలవాలి, తెలుగు reviews వేరుగా కొలవాలి, కొన్ని outputs ను చేతితో చూడాలి.",
+   "program": true,
+   "prompt": [
+    "preds = [(\"POSITIVE\", 0.98, \"positive\"),",
+    "         (\"NEGATIVE\", 0.95, \"negative\"),",
+    "         (\"POSITIVE\", 0.62, \"negative\"),",
+    "         (\"POSITIVE\", 0.999, \"negative\"),   # the sarcastic review",
+    "         (\"NEGATIVE\", 0.71, \"positive\")]",
+    "threshold = 0.9",
+    "for label, score, true in preds:",
+    "    if score < threshold:",
+    "        print(f\"{score:.3f} not sure, a person reads it\")",
+    "    else:",
+    "        ok = \"right\" if label.lower() == true else \"WRONG\"",
+    "        print(f\"{score:.3f} {label} {ok}\")"
+   ],
+   "newLine": 7,
+   "answer": [
+    "0.980 POSITIVE right",
+    "0.950 NEGATIVE right",
+    "0.620 not sure, a person reads it",
+    "0.999 POSITIVE WRONG",
+    "0.710 not sure, a person reads it"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "preds = [(\"POSITIVE\", 0.98, \"positive\"),",
+        "         (\"NEGATIVE\", 0.95, \"negative\"),",
+        "         (\"POSITIVE\", 0.62, \"negative\"),",
+        "         (\"POSITIVE\", 0.999, \"negative\"),   # the sarcastic review",
+        "         (\"NEGATIVE\", 0.71, \"positive\")]",
+        "threshold = 0.9",
+        "for label, score, true in preds:",
+        "    if score < threshold:",
+        "        print(f\"{score:.3f} not sure, a person reads it\")",
+        "    else:",
+        "        ok = \"right\" if label.lower() == true else \"WRONG\"",
+        "        print(f\"{score:.3f} {label} {ok}\")"
+       ],
+       "cur": 7
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "0.980 POSITIVE right",
+        "0.950 NEGATIVE right",
+        "0.620 not sure, a person reads it",
+        "0.999 POSITIVE WRONG",
+        "0.710 not sure, a person reads it"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "guess",
+   "title": "What score does a gap of 2 give?",
+   "text": "ఇప్పుడు మీరు ఊహించండి. ఒక review కు logits [-1.0, 1.0]: POSITIVE వైపు 2 ఎక్కువ. ఒక pipeline ఏ score చూపిస్తుంది? Code చూసే ముందు ఊహించండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "logits = np.array([-1.0, 1.0])",
+    "p = np.exp(logits - logits.max())",
+    "p = p / p.sum()",
+    "print(\"POSITIVE\", f\"{p[1]:.2f}\")"
+   ],
+   "newLine": 2,
+   "answer": [
+    "POSITIVE 0.88"
+   ],
+   "guess": {
+    "question": "Logits [-1.0, 1.0] for [NEGATIVE, POSITIVE]. What score does the pipeline show for POSITIVE?",
+    "options": [
+     "1.00",
+     "0.88",
+     "0.73",
+     "0.50"
+    ],
+    "answer": 1,
+    "explain": "Only the gap matters: exp(1) / (exp(1) + exp(-1)) = 1 / (1 + exp(-2)) = 0.88. A gap of 1 would give 0.73, a gap of 0 gives 0.50."
+   },
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "logits = np.array([-1.0, 1.0])",
+        "p = np.exp(logits - logits.max())",
+        "p = p / p.sum()",
+        "print(\"POSITIVE\", f\"{p[1]:.2f}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "Guess first: the answer shows after you pick."
+       ]
+      }
+     ]
+    }
+   ],
+   "revealFrames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "logits = np.array([-1.0, 1.0])",
+        "p = np.exp(logits - logits.max())",
+        "p = p / p.sum()",
+        "print(\"POSITIVE\", f\"{p[1]:.2f}\")"
+       ],
+       "cur": 2
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "POSITIVE 0.88"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "code",
+   "label": "mistake",
+   "title": "A common mistake: guessing the label order",
+   "text": "చాలామంది చేసే తప్పు: స్థానం 0 అంటే POSITIVE అని ఊహించడం. Ravi అలా చేస్తే ప్రతి label తిరగబడుతుంది: ఇక్కడ సరైనవి 4 లో 1 మాత్రమే, సరైన పట్టికతో 4 లో 3. ఏ error message రాదు, అందుకే ప్రమాదం. సరిదిద్దడం: label పేర్లు ఎప్పుడూ model తోనే వచ్చే పట్టిక model.config.id2label నుంచి తీసుకోండి; కొన్ని తెలిసిన reviews మీద సరిచూడండి.",
+   "program": true,
+   "prompt": [
+    "import numpy as np",
+    "",
+    "logits = np.array([[-1.5, 2.0], [1.8, -0.4], [-0.2, 1.1], [0.9, 0.1]])   # example",
+    "truth = [\"positive\", \"negative\", \"positive\", \"positive\"]",
+    "guess_order = {0: \"positive\", 1: \"negative\"}     # Ravi's guess",
+    "model_order = {0: \"negative\", 1: \"positive\"}     # the model's own id2label",
+    "for name, id2label in [(\"guessed\", guess_order), (\"id2label\", model_order)]:",
+    "    labels = [id2label[int(j)] for j in logits.argmax(axis=1)]",
+    "    right = sum(a == b for a, b in zip(labels, truth))",
+    "    print(name, labels, f\"right {right} of 4\")"
+   ],
+   "newLine": 5,
+   "answer": [
+    "guessed ['negative', 'positive', 'negative', 'positive'] right 1 of 4",
+    "id2label ['positive', 'negative', 'positive', 'negative'] right 3 of 4"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "import numpy as np",
+        "",
+        "logits = np.array([[-1.5, 2.0], [1.8, -0.4], [-0.2, 1.1], [0.9, 0.1]])   # example",
+        "truth = [\"positive\", \"negative\", \"positive\", \"positive\"]",
+        "guess_order = {0: \"positive\", 1: \"negative\"}     # Ravi's guess",
+        "model_order = {0: \"negative\", 1: \"positive\"}     # the model's own id2label",
+        "for name, id2label in [(\"guessed\", guess_order), (\"id2label\", model_order)]:",
+        "    labels = [id2label[int(j)] for j in logits.argmax(axis=1)]",
+        "    right = sum(a == b for a, b in zip(labels, truth))",
+        "    print(name, labels, f\"right {right} of 4\")"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "guessed ['negative', 'positive', 'negative', 'positive'] right 1 of 4",
+        "id2label ['positive', 'negative', 'positive', 'negative'] right 3 of 4"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "stage": "name",
+   "label": "concept",
+   "title": "Hugging Face pipelines",
+   "text": "ఇదే Hugging Face pipeline: ఒక్క line తో tokenizer, model, post-processing కలిసి నడుస్తాయి. వీడియో pipeline(\"sentiment-analysis\") కు distilbert-base-uncased-finetuned-sst-2-english అనే ఆంగ్ల model ఇచ్చింది (పేరు ఇవ్వకపోతే వచ్చేది కూడా ఇదే); తెలుగు reviews కు అది సరిపోదు, 14.3 లో మన reviews మీద నేర్పిస్తాం (fine-tuning). కింది lines చదవడానికి మాత్రమే: model download కావాలి కాబట్టి Google Colab లో ప్రయత్నించండి. రెండో భాగం pipeline లోపల జరిగేది: AutoTokenizer, AutoModelForSequenceClassification, torch.no_grad() లో logits (shape (1, 2)), softmax, id2label. వీడియో ఫలితం: POSITIVE, 99.9 percent, వ్యంగ్యం అర్థం కాలేదు.",
+   "program": true,
+   "prompt": [
+    "video = {\"text\": \"Wow, it broke in one day\", \"label\": \"POSITIVE\", \"score\": 0.999}",
+    "print(\"video:\", video[\"label\"], round(100 * video[\"score\"], 1), \"percent for:\", video[\"text\"])",
+    "",
+    "# Hugging Face, to read (try it in Google Colab; the model downloads there):",
+    "# from transformers import pipeline",
+    "# clf = pipeline(\"sentiment-analysis\", model=\"distilbert-base-uncased-finetuned-sst-2-english\")   # the video's model, English",
+    "# print(clf(\"Wow, it broke in one day\"))",
+    "# # the video's run: [{'label': 'POSITIVE', 'score': 0.999...}]",
+    "#",
+    "# # the same three parts by hand",
+    "# import torch",
+    "# from transformers import AutoTokenizer, AutoModelForSequenceClassification",
+    "# name = \"distilbert-base-uncased-finetuned-sst-2-english\"",
+    "# tok = AutoTokenizer.from_pretrained(name)",
+    "# model = AutoModelForSequenceClassification.from_pretrained(name)",
+    "# enc = tok([\"Wow, it broke in one day\"], return_tensors=\"pt\", padding=True, truncation=True)",
+    "# with torch.no_grad():",
+    "#     logits = model(**enc).logits                  # shape (1, 2)",
+    "# p = torch.softmax(logits, dim=-1)[0]",
+    "# j = int(p.argmax())",
+    "# print(model.config.id2label[j], round(float(p[j]), 3))"
+   ],
+   "newLine": 5,
+   "answer": [
+    "video: POSITIVE 99.9 percent for: Wow, it broke in one day"
+   ],
+   "frames": [
+    {
+     "line": null,
+     "vars": [],
+     "checks": 0,
+     "views": [
+      {
+       "kind": "console",
+       "name": "Your program",
+       "lines": [
+        "video = {\"text\": \"Wow, it broke in one day\", \"label\": \"POSITIVE\", \"score\": 0.999}",
+        "print(\"video:\", video[\"label\"], round(100 * video[\"score\"], 1), \"percent for:\", video[\"text\"])",
+        "",
+        "# Hugging Face, to read (try it in Google Colab; the model downloads there):",
+        "# from transformers import pipeline",
+        "# clf = pipeline(\"sentiment-analysis\", model=\"distilbert-base-uncased-finetuned-sst-2-english\")   # the video's model, English",
+        "# print(clf(\"Wow, it broke in one day\"))",
+        "# # the video's run: [{'label': 'POSITIVE', 'score': 0.999...}]",
+        "#",
+        "# # the same three parts by hand",
+        "# import torch",
+        "# from transformers import AutoTokenizer, AutoModelForSequenceClassification",
+        "# name = \"distilbert-base-uncased-finetuned-sst-2-english\"",
+        "# tok = AutoTokenizer.from_pretrained(name)",
+        "# model = AutoModelForSequenceClassification.from_pretrained(name)",
+        "# enc = tok([\"Wow, it broke in one day\"], return_tensors=\"pt\", padding=True, truncation=True)",
+        "# with torch.no_grad():",
+        "#     logits = model(**enc).logits                  # shape (1, 2)",
+        "# p = torch.softmax(logits, dim=-1)[0]",
+        "# j = int(p.argmax())",
+        "# print(model.config.id2label[j], round(float(p[j]), 3))"
+       ],
+       "cur": 5
+      },
+      {
+       "kind": "console",
+       "name": "What it prints",
+       "lines": [
+        "video: POSITIVE 99.9 percent for: Wow, it broke in one day"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "keyPoints": [
+  "A pipeline joins three parts: the tokenizer (text to ids), the model (ids to logits) and post-processing (softmax, argmax, id2label).",
+  "The score is the biggest softmax share: how sure the model is. Only the gap between the logits matters.",
+  "The video's pipeline called \"Wow, it broke in one day\" POSITIVE with 99.9 percent: it does not understand sarcasm.",
+  "A threshold sends unsure reviews to a person, but a sure and wrong answer passes it; measure accuracy on your own labelled reviews.",
+  "Read label names from the model's id2label; never guess the order."
+ ],
+ "recap": [
+  "pipeline(\"sentiment-analysis\") is tokenizer, model and post-processing in one call; try it in Google Colab.",
+  "Logits become a label and a score with softmax, argmax and id2label; a big score is not a right answer.",
+  "The video's model, distilbert-base-uncased-finetuned-sst-2-english, is English and misses sarcasm, so test a model on your own Telugu and English reviews before you trust it."
+ ]
+}

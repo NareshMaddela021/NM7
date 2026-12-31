@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-17-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Days: demand.reshape(-1, 24) gives one row per day (files start at 00:00 and hold whole days).",
+   "Yesterday baseline for day k: d[k - 1]; MAE: np.abs(pred - d[k]).mean().",
+   "Day-ahead rows: np.column_stack([d[k - 1], t[k], t[k - 1]]), target d[k].",
+   "Train on days 1 to n - 1 as targets, test on days n onwards: time order, no shuffle.",
+   "Video: yesterday 5.5, linear + weather 3.4, LSTM + weather 1.4 MW (demand and weather made up; the model saw tomorrow's actual temperature, not a forecast)."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nhours = np.arange(48.0)\nprint(hours.reshape(-1, 24).shape)\n",
+    "note": "48 hourly values become 2 days of 24."
+   },
+   {
+    "code": "a, b = np.array([1.0, 2.0]), np.array([3.0, 4.0])\nprint(np.column_stack([a, b]))\n",
+    "note": "Two 1-D arrays become the two columns of a table."
+   },
+   {
+    "code": "print(np.vstack([np.ones((2, 3)), np.zeros((1, 3))]).shape)\n",
+    "note": "Stacking day blocks of rows into one training table."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# lstm = nn.LSTM(2, 32, batch_first=True); head = nn.Linear(32, 1)\n# out, _ = lstm(x); y = head(out).squeeze(-1)   # x (days, 24, 2), y (days, 24)\n",
+    "note": "An LSTM over the 24 hours with one output per hour."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Using the previous hour of tomorrow as a feature.",
+    "fix": "At forecast time tomorrow has not happened; use today's same hour and the weather forecast."
+   },
+   {
+    "mistake": "Training on all days and testing on one of them.",
+    "fix": "Split by time: earlier days train, later days test."
+   },
+   {
+    "mistake": "Calling the LSTM the winner everywhere from one result.",
+    "fix": "Report the baseline and the line too; in 11.4 the LSTM nearly tied the line."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "At noon today, which feature may a day-ahead forecast for 6 pm tomorrow use?",
+   "options": [
+    "Demand at 5 pm tomorrow",
+    "Demand at 6 pm today and tomorrow's temperature forecast",
+    "Demand at 6 pm tomorrow",
+    "Next week's average"
+   ],
+   "answer": 1,
+   "explain": "Only what is known at noon today: today's numbers and the weather forecast for tomorrow."
+  },
+  {
+   "q": "In the video, what were the day-ahead errors (MAE, MW)?",
+   "options": [
+    "Yesterday 1.4, linear 3.4, LSTM 5.5",
+    "All about 1.8",
+    "Yesterday 4.23, linear 1.84, LSTM 1.82",
+    "Yesterday 5.5, linear + weather 3.4, LSTM + weather 1.4"
+   ],
+   "answer": 3,
+   "explain": "Those are the video's day-ahead results; 4.23, 1.84 and 1.82 are 11.4's one-hour-ahead results."
+  },
+  {
+   "q": "What does the video say about its data and its weather input?",
+   "options": [
+    "Demand made up, weather real",
+    "Both real, with a real weather forecast",
+    "Both made up, and the model was given tomorrow's actual temperature instead of a forecast",
+    "Demand real, weather made up"
+   ],
+   "answer": 2,
+   "explain": "Demand and weather were both made up (simulated), and the model saw tomorrow's actual simulated temperature, not a forecast. With a real forecast the error would be higher."
+  },
+  {
+   "q": "A file has 10 whole days. You train on days 0 to 6. Which days do you test on?",
+   "options": [
+    "Days 0 to 6 again",
+    "A random 3 days",
+    "Days 7, 8 and 9",
+    "All 10 days"
+   ],
+   "answer": 2,
+   "explain": "Time order: the later days are the test, as in real forecasting."
+  },
+  {
+   "q": "Why does the yesterday baseline do badly on the day after a holiday?",
+   "options": [
+    "The temperature is always lower",
+    "The holiday's daytime demand is lower, so copying it misses a working day",
+    "MAE cannot be used on Mondays",
+    "It does not; holidays never matter"
+   ],
+   "answer": 1,
+   "explain": "Shops and offices are shut on holidays; the day's shape differs, so yesterday's copy is far off."
+  }
+ ]
+}

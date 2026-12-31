@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-14-3",
+ "cheatSheet": {
+  "keyPoints": [
+   "Fine-tuning: pretrained body + new random head, trained on our labelled reviews with a small learning rate.",
+   "Before training, the new head guesses: about half right on two balanced labels.",
+   "Measure on test reviews kept apart; never test on the reviews you trained on.",
+   "Always compare with a simple baseline, such as counting letter pieces.",
+   "Few test reviews mean big steps: with 12, one review is 8.3 points. The video's 12 of 12 is not 100 percent accuracy."
+  ],
+  "syntax": [
+   {
+    "code": "word = \"బాగుంది\"\nparts = [word[i:i + 3] for i in range(len(word) - 2)]\n",
+    "note": "Letter pieces of one word: every run of 3 letters. A Telugu vowel sign counts as one letter here."
+   },
+   {
+    "code": "import numpy as np\n\nG = np.array([[0.5, -1.0], [1.5, 0.2]])\nlab = np.array([1, 0])\nT = np.eye(2)[lab]\n# T is one-hot: one row per example, a 1 in its label's column\n",
+    "note": "One-hot targets for a 2-label head, the Y in dZ = (P - Y) / n."
+   },
+   {
+    "code": "for acc in [0.85, 0.97]:\n    print(acc, round(acc ** 20, 3))   # chance of 20 of 20\n",
+    "note": "The chance that a model with a given true accuracy gets every one of 20 test reviews right."
+   },
+   {
+    "code": "# Hugging Face, to read (try it in Google Colab)\n# from transformers import AutoModelForSequenceClassification\n# name = \"distilbert-base-multilingual-cased\"   # the video's model\n# model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=2)\n# opt = torch.optim.AdamW(model.parameters(), lr=3e-5)\n",
+    "note": "num_labels=2 adds a new random head; a small learning rate keeps what the model already learned."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Saying \"12 of 12, so the model is 100 percent accurate\".",
+    "fix": "Say what was measured (12 of 12 test reviews) and collect more test reviews before any big claim."
+   },
+   {
+    "mistake": "Testing on the same reviews the model was trained on.",
+    "fix": "Split first; train only on the training reviews and measure only on the test reviews."
+   },
+   {
+    "mistake": "Skipping the simple baseline.",
+    "fix": "Run letter-piece counting on the same split; if it ties, the big model has not shown it is better yet."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "Why did the video's model get only 6 of 12 test reviews right before fine-tuning?",
+   "options": [
+    "Telugu cannot be read by computers",
+    "The new classification head starts with random weights, so it guesses",
+    "The test reviews were wrong",
+    "BERT forgets everything when loaded"
+   ],
+   "answer": 1,
+   "explain": "The pretrained body is fine, but the new head is random; with two balanced labels a guess is right about half the time: 6 of 12."
+  },
+  {
+   "q": "After fine-tuning on 40 reviews the model got 12 of 12 test reviews, and letter-piece counting also got 12 of 12. What is the honest summary?",
+   "options": [
+    "Fine-tuning reached 100 percent accuracy",
+    "Fine-tuning clearly beat the simple method",
+    "Both got all 12 test reviews right: a tie on so few reviews",
+    "Letter-piece counting is the better model"
+   ],
+   "answer": 2,
+   "explain": "Same result on the same 12 reviews is a tie, and 12 reviews are too few to claim 100 percent for either."
+  },
+  {
+   "q": "With 12 test reviews, how many points of accuracy is one review worth?",
+   "options": [
+    "1.2",
+    "8.3",
+    "12",
+    "0.83"
+   ],
+   "answer": 1,
+   "explain": "100 / 12 = 8.3: one more mistake moves 100 percent to 91.7 percent."
+  },
+  {
+   "q": "A model is really right on 90 percent of reviews. About how often does it get 12 of 12 test reviews right?",
+   "options": [
+    "About 28 times in 100",
+    "Never",
+    "90 times in 100",
+    "Always"
+   ],
+   "answer": 0,
+   "explain": "0.9 multiplied 12 times is 0.28. So 12 of 12 can easily come from a 90 percent model."
+  },
+  {
+   "q": "Which learning rate suits fine-tuning a whole pretrained BERT?",
+   "options": [
+    "1.0, to learn fast",
+    "0.5, like the head in numpy",
+    "A small one, such as the video's 3e-5",
+    "0, so nothing changes"
+   ],
+   "answer": 2,
+   "explain": "Big steps would wipe out what the model learned from huge amounts of text; a small learning rate nudges it toward our task. A learning rate of 0 learns nothing."
+  }
+ ]
+}

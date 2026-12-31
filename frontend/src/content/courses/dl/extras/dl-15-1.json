@@ -1,0 +1,101 @@
+{
+ "lesson": "dl-15-1",
+ "cheatSheet": {
+  "keyPoints": [
+   "Encoder: code = activation(x @ We + be); decoder: rebuilt = code @ Wd + bd (Sigmoid at the end keeps pixels in 0 to 1).",
+   "Rebuild error: np.mean((x - rebuilt) ** 2); per row with axis=1.",
+   "PCA as a squeeze: centre, Vt from np.linalg.svd, P = Vt[:k].T, code = Xc @ P, rebuilt = code @ P.T + mean.",
+   "A linear autoencoder reaches PCA's error at best; non-linear layers can beat it (video: 0.018 against 0.025 with 8 numbers).",
+   "Compare errors on the same scale and the same test rows."
+  ],
+  "syntax": [
+   {
+    "code": "import numpy as np\n\nv = np.array([0.2, 0.9, 0.4])\nW = np.array([[1.0, 0.0], [0.5, 0.5], [0.0, 1.0]])\nsmall = np.maximum(0, v @ W)\nprint(small)\n",
+    "note": "An encoder step: 3 numbers become 2 through a weight matrix and ReLU."
+   },
+   {
+    "code": "import numpy as np\n\na = np.array([0.1, 0.5, 0.9])\nb = np.array([0.2, 0.4, 0.9])\nprint(np.mean((a - b) ** 2))\n",
+    "note": "The rebuild error of one row: the mean of the squared differences."
+   },
+   {
+    "code": "import numpy as np\n\nM = np.array([[1.0, 2.0], [2.0, 4.1], [3.0, 5.9]])\nVt = np.linalg.svd(M - M.mean(axis=0), full_matrices=False)[2]\nprint(Vt[0])\n",
+    "note": "np.linalg.svd on centred data: the rows of Vt are the PCA directions, the first one is the most important."
+   },
+   {
+    "code": "# PyTorch, to read (try it in Google Colab)\n# encoder = nn.Sequential(nn.Linear(64, 32), nn.ReLU(), nn.Linear(32, 8))\n# decoder = nn.Sequential(nn.Linear(8, 32), nn.ReLU(), nn.Linear(32, 64), nn.Sigmoid())\n# loss = nn.MSELoss()(decoder(encoder(x)), x)\n",
+    "note": "A PyTorch autoencoder: the input is also the target. PyTorch does not run in the browser practice."
+   }
+  ],
+  "mistakes": [
+   {
+    "mistake": "Comparing a rebuild error on 0 to 16 pixels with one on pixels / 16.",
+    "fix": "Squared errors grow 256 times on the 0 to 16 scale; divide by 16 first and compare on the same test rows."
+   },
+   {
+    "mistake": "Making the code as big as the input.",
+    "fix": "Then the network can copy and learns nothing useful; the code must be smaller than the input."
+   },
+   {
+    "mistake": "Expecting a linear autoencoder to beat PCA.",
+    "fix": "PCA is already the best linear squeeze; only non-linear layers (ReLU) can do better."
+   }
+  ]
+ },
+ "quiz": [
+  {
+   "q": "An autoencoder squeezes 64 pixels to a code and rebuilds 64 pixels. What is its training target?",
+   "options": [
+    "The digit label",
+    "The input pixels themselves",
+    "The code",
+    "A random picture"
+   ],
+   "answer": 1,
+   "explain": "The decoder must rebuild the input, so the input is the target and no labels are needed."
+  },
+  {
+   "q": "x = [0.0, 0.5, 1.0, 0.5] is rebuilt as [0.25, 0.75, 0.75, 0.25]. What is the rebuild error (mean squared)?",
+   "options": [
+    "0.25",
+    "0.0625",
+    "0.5",
+    "0.125"
+   ],
+   "answer": 1,
+   "explain": "Every difference is 0.25 (or -0.25); its square is 0.0625, and the mean of four 0.0625s is 0.0625."
+  },
+  {
+   "q": "In the video, both squeezing digits to 8 numbers, which rebuild errors were reported?",
+   "options": [
+    "Autoencoder 0.025, PCA 0.018",
+    "Both 0.018",
+    "Autoencoder 0.018, PCA 0.025",
+    "Autoencoder 0.25, PCA 0.18"
+   ],
+   "answer": 2,
+   "explain": "The video's PyTorch autoencoder (with ReLU layers) reached 0.018 and PCA 0.025, on pixels / 16."
+  },
+  {
+   "q": "You train a linear autoencoder (no activation) with a code of 2 numbers for a long time. Its error compared with PCA with 2 components is:",
+   "options": [
+    "Much lower",
+    "About the same, never clearly lower on the training data",
+    "Always exactly double",
+    "Always zero"
+   ],
+   "answer": 1,
+   "explain": "PCA is the best linear squeeze, so a linear autoencoder can only reach its error. Non-linear layers are needed to go lower."
+  },
+  {
+   "q": "A power company trains an autoencoder on usual daily meter readings. A new day's readings rebuild with a large error. What does that suggest?",
+   "options": [
+    "The day is unusual and worth checking",
+    "The model is perfect",
+    "The day is the most typical one",
+    "The code is too big"
+   ],
+   "answer": 0,
+   "explain": "The model learned usual patterns only, so unusual data rebuilds badly: a large rebuild error flags an anomaly."
+  }
+ ]
+}

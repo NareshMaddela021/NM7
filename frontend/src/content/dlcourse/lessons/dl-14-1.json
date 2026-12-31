@@ -1,0 +1,911 @@
+{
+ "lesson": "dl-14-1",
+ "finished": true,
+ "intro": {
+  "picture": {
+   "caption": "Two grids of the same sentence: BERT's is all ones (every word sees both sides), GPT's is a lower triangle (each word sees only itself and the words before)."
+  },
+  "example": "A Telugu keyboard that suggests the next word works like GPT; a shopping app that reads a whole review to sort it works like BERT. In the video, a BERT-family model filled a blank with coffee 54 percent, tea 18 percent.",
+  "name": "BERT and GPT families",
+  "definition": "Pretrained transformers in two families: encoders (BERT) read both ways and fill [MASK] words; decoders (GPT) read left to right and write the next word.",
+  "usedIn": "Telugu and English keyboards' next-word hints, review sorting on shopping apps, search in government service portals, and chat assistants on bank websites."
+ },
+ "questions": [
+  {
+   "id": "dl-14-1-q1",
+   "display": "14.1.1",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Shares for the masked word",
+   "prompt": "A BERT-style model scores the words that could fill a [MASK]. The first line is n; then n lines, each a word and its score.\nTurn the scores into shares with softmax (subtract the biggest score first). Print one line per word, in the input order: the word, its share as a percent with exactly 1 decimal, and the word percent, like coffee 54.0 percent.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.1,
+   "tests": [
+    {
+     "in": "5\ncoffee 3.6\ntea 2.5\nmilk 1.9\nwater 1.2\njuice 0.4\n",
+     "out": "coffee 60.7 percent\ntea 20.2 percent\nmilk 11.1 percent\nwater 5.5 percent\njuice 2.5 percent"
+    },
+    {
+     "in": "3\ncurd 2\nsoup 1.2\nmilk 4.5\n",
+     "out": "curd 7.3 percent\nsoup 3.3 percent\nmilk 89.4 percent"
+    },
+    {
+     "in": "3\nidli -0.3\nbuttermilk 1.6\nlassi 2.3\n",
+     "out": "idli 4.7 percent\nbuttermilk 31.6 percent\nlassi 63.7 percent"
+    },
+    {
+     "in": "6\nmilk 0.2\ncurd -0.1\nidli 1.1\ndosa 3.1\ntea -0.8\nbuttermilk 4.6\n",
+     "out": "milk 1.0 percent\ncurd 0.7 percent\nidli 2.4 percent\ndosa 17.4 percent\ntea 0.4 percent\nbuttermilk 78.2 percent"
+    },
+    {
+     "in": "4\ncoffee -1.1\njuice -0.1\nidli 1.1\ndosa -0.6\n",
+     "out": "coffee 6.9 percent\njuice 18.9 percent\nidli 62.7 percent\ndosa 11.5 percent"
+    },
+    {
+     "in": "3\nlassi 2.8\ndosa 3.2\nsoup 3.6\n",
+     "out": "lassi 21.2 percent\ndosa 31.6 percent\nsoup 47.2 percent"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Softmax of the scores, times 100: coffee 60.7 percent; tea 20.2 percent; milk 11.1 percent; water 5.5 percent; juice 2.5 percent."
+    },
+    {
+     "test": 1,
+     "why": "Softmax of the scores, times 100: curd 7.3 percent; soup 3.3 percent; milk 89.4 percent."
+    },
+    {
+     "test": 2,
+     "why": "Softmax of the scores, times 100: idli 4.7 percent; buttermilk 31.6 percent; lassi 63.7 percent."
+    }
+   ],
+   "hints": {
+    "idea": "Softmax (3.3): exp of each score divided by the sum of the exps. Multiply by 100 for a percent.",
+    "approach": "Read the words into a list and the scores into a numpy array; p = np.exp(scores - scores.max()); p = p / p.sum().",
+    "outline": "Read n and the n lines; softmax; for each word and share print f\"{w} {100 * v:.1f} percent\"."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n, then n lines: split each into the word and its score.",
+     "Make a numpy array of the scores.",
+     "Subtract the biggest score, take np.exp and divide by the sum.",
+     "Print each word with 100 times its share, 1 decimal, then the word percent."
+    ],
+    "why": "A fill-mask model gives every word a score; the softmax shares say how the model splits its belief between the words. The video's distilbert-base-uncased gave coffee 54 percent and tea 18 percent this way. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nwords, scores = [], []\nfor _ in range(n):\n    w, s = input().split()\n    words.append(w)\n    scores.append(float(s))\nscores = np.array(scores)\n\np = np.exp(scores - scores.max())\np = p / p.sum()\nfor w, v in zip(words, p):\n    print(f\"{w} {100 * v:.1f} percent\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nwords, scores = [], []\nfor _ in range(n):\n    w, s = input().split()\n    words.append(w)\n    scores.append(float(s))\nscores = np.array(scores)\n\n# turn the scores into shares with softmax, then print each word with its percent\nfor w, s in zip(words, scores):\n    print(f\"{w} {s:.1f} percent\")\n"
+   },
+   "mistake": {
+    "text": "Printing the scores divided by their sum.",
+    "why": "Scores can be 0 or negative, so plain shares break. Softmax takes np.exp first, then divides by the sum."
+   }
+  },
+  {
+   "id": "dl-14-1-q2",
+   "display": "14.1.2",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "The top k words",
+   "prompt": "The first line is k; the second is n; then n lines, each a word and its fill-mask score.\nWork out every word's softmax share over all n words, then print the k words with the biggest shares, biggest first: one line each, the word and its share with exactly 3 decimals. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "2\n5\ncoffee 3.6\ntea 2.5\nmilk 1.9\nwater 1.2\njuice 0.4\n",
+     "out": "coffee 0.607\ntea 0.202"
+    },
+    {
+     "in": "3\n5\nlassi -0.2\ncoffee -0.9\nmilk 1.3\nsoup 3.7\ntea 0.1\n",
+     "out": "soup 0.871\nmilk 0.079\ntea 0.024"
+    },
+    {
+     "in": "3\n4\nbuttermilk -1\njuice 4.1\nrice 1.8\nidli 2.5\n",
+     "out": "juice 0.764\nidli 0.154\nrice 0.077"
+    },
+    {
+     "in": "4\n5\ntea 2.3\nbuttermilk 1.2\nlassi -0.9\nmilk 3.3\ndosa 3.9\n",
+     "out": "dosa 0.548\nmilk 0.301\ntea 0.111\nbuttermilk 0.037"
+    },
+    {
+     "in": "3\n6\ndosa 1.2\nsoup -0.5\ntea 2.1\nrice 4.4\nidli 3.6\nlassi 1.5\n",
+     "out": "rice 0.605\nidli 0.272\ntea 0.061"
+    },
+    {
+     "in": "5\n6\nwater -1.1\nbuttermilk 1.5\ndosa 3.9\nmilk 1.9\ncoffee 0.9\nrice -0.4\n",
+     "out": "dosa 0.772\nmilk 0.104\nbuttermilk 0.070\ncoffee 0.038\nrice 0.010"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Shares over all 5 words, then the top 2: coffee 0.607; tea 0.202."
+    },
+    {
+     "test": 1,
+     "why": "Shares over all 5 words, then the top 3: soup 0.871; milk 0.079; tea 0.024."
+    },
+    {
+     "test": 2,
+     "why": "Shares over all 4 words, then the top 3: juice 0.764; idli 0.154; rice 0.077."
+    }
+   ],
+   "hints": {
+    "idea": "The shares come from all n scores; only then do you choose the top k.",
+    "approach": "np.argsort(-p) gives the positions from the biggest share down; take the first k.",
+    "outline": "k, n, words, scores; p = softmax over all; for i in np.argsort(-p)[:k]: print words[i] and p[i]."
+   },
+   "tutorial": {
+    "steps": [
+     "Read k, n and the n word lines.",
+     "Softmax over all n scores.",
+     "Sort the positions by share, biggest first, with np.argsort(-p).",
+     "Print the first k words with their shares, 3 decimals."
+    ],
+    "why": "Pipelines show only the top few words (top_k), but the shares are still shares of the whole vocabulary, so they add up to less than 1. Time O(n log n) for the sort."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nk = int(input())\nn = int(input())\nwords, scores = [], []\nfor _ in range(n):\n    w, s = input().split()\n    words.append(w)\n    scores.append(float(s))\nscores = np.array(scores)\n\np = np.exp(scores - scores.max())\np = p / p.sum()\nfor i in np.argsort(-p)[:k]:\n    print(f\"{words[i]} {p[i]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nk = int(input())\nn = int(input())\nwords, scores = [], []\nfor _ in range(n):\n    w, s = input().split()\n    words.append(w)\n    scores.append(float(s))\nscores = np.array(scores)\n\n# softmax over all the words, then the k biggest shares, biggest first\nfor i in range(k):\n    print(f\"{words[i]} {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Taking softmax of only the k biggest scores.",
+    "why": "Then the k shares add up to 1 and look too big. Softmax over all the words first, then pick the top k."
+   }
+  },
+  {
+   "id": "dl-14-1-q3",
+   "display": "14.1.3",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Fill the blank",
+   "prompt": "The first line is a sentence with one [MASK] in it. Each line after that is a candidate word and its score, until the input ends.\nWork out the softmax shares of the candidates, put the word with the biggest share in place of [MASK], and print the new sentence. On the next line print score and that share with exactly 3 decimals, like score 0.623.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "a cup of [MASK] in the morning\ncoffee 3.6\ntea 2.5\nmilk 1.9\nwater 1.2\njuice 0.4\n",
+     "out": "a cup of coffee in the morning\nscore 0.607"
+    },
+    {
+     "in": "my mother makes [MASK] for breakfast\nsoup 2.1\nidli -1.5\njuice 3.4\nbuttermilk 4.5\n",
+     "out": "my mother makes buttermilk for breakfast\nscore 0.701"
+    },
+    {
+     "in": "hot [MASK] on a rainy day\nidli 1.1\nmilk 1.8\nwater 5\nsoup -0.3\ncoffee 2.5\ndosa 0.8\n",
+     "out": "hot water on a rainy day\nscore 0.860"
+    },
+    {
+     "in": "a glass of cold [MASK] after lunch\nmilk 3\nbuttermilk 0.2\ntea -0.2\nlassi -1.7\ncurd 3.8\n",
+     "out": "a glass of cold curd after lunch\nscore 0.667"
+    },
+    {
+     "in": "[MASK] with sambar is my favourite\njuice 1.2\nbuttermilk -0.6\nwater 2.1\ndosa 1.6\ncoffee 3.7\n",
+     "out": "coffee with sambar is my favourite\nscore 0.704"
+    },
+    {
+     "in": "we drink [MASK] at the bus stand\nmilk -0.9\nbuttermilk 4.7\ncoffee 0.7\njuice -0.7\n",
+     "out": "we drink buttermilk at the bus stand\nscore 0.974"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "The biggest share goes in the blank: a cup of coffee in the morning; score 0.607."
+    },
+    {
+     "test": 1,
+     "why": "The biggest share goes in the blank: my mother makes buttermilk for breakfast; score 0.701."
+    },
+    {
+     "test": 2,
+     "why": "The biggest share goes in the blank: hot water on a rainy day; score 0.860."
+    }
+   ],
+   "hints": {
+    "idea": "This is what a fill-mask pipeline's first answer is: the best word, put into the sentence, with its share.",
+    "approach": "Read lines until input() raises EOFError. np.argmax(p) is the position of the biggest share; sentence.replace(\"[MASK]\", word) fills the blank.",
+    "outline": "sentence = input(); read pairs until EOFError; softmax; best = np.argmax(p); print the filled sentence and the score."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the sentence.",
+     "Read word and score lines in a loop until EOFError.",
+     "Softmax the scores.",
+     "Find the biggest share with np.argmax.",
+     "Print the sentence with [MASK] replaced, then the share with 3 decimals."
+    ],
+    "why": "A pipeline's output sequence is exactly this: the sentence with the top word in the blank. The share says how sure the model is among the candidates. Time O(n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nsentence = input()\npairs = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        w, s = line.split()\n        pairs.append((w, float(s)))\n\nwords = [w for w, s in pairs]\nscores = np.array([s for w, s in pairs])\np = np.exp(scores - scores.max())\np = p / p.sum()\nbest = int(np.argmax(p))\nprint(sentence.replace(\"[MASK]\", words[best]))\nprint(f\"score {p[best]:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nsentence = input()\npairs = []\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if line.strip():\n        w, s = line.split()\n        pairs.append((w, float(s)))\n\n# softmax the scores, put the word with the biggest share in place of [MASK]\nprint(sentence)\nprint(f\"score {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Printing the score itself as the share.",
+    "why": "The raw score is not a share; take the softmax first, then the biggest share."
+   }
+  },
+  {
+   "id": "dl-14-1-q4",
+   "display": "14.1.4",
+   "kind": "practice",
+   "level": "Easy",
+   "type": "program",
+   "title": "Who can see whom",
+   "prompt": "The input is one line: bert or gpt, then n (the number of words).\nPrint the n by n attention mask: row i says which words word i may look at, 1 for yes and 0 for no, numbers separated by spaces. BERT (encoder) sees every word. GPT (decoder) sees itself and the words before it. Then print pairs and the number of ones, like pairs 10.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "gpt 4\n",
+     "out": "1 0 0 0\n1 1 0 0\n1 1 1 0\n1 1 1 1\npairs 10"
+    },
+    {
+     "in": "bert 3\n",
+     "out": "1 1 1\n1 1 1\n1 1 1\npairs 9"
+    },
+    {
+     "in": "gpt 6\n",
+     "out": "1 0 0 0 0 0\n1 1 0 0 0 0\n1 1 1 0 0 0\n1 1 1 1 0 0\n1 1 1 1 1 0\n1 1 1 1 1 1\npairs 21"
+    },
+    {
+     "in": "bert 5\n",
+     "out": "1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\n1 1 1 1 1\npairs 25"
+    },
+    {
+     "in": "gpt 2\n",
+     "out": "1 0\n1 1\npairs 3"
+    },
+    {
+     "in": "gpt 7\n",
+     "out": "1 0 0 0 0 0 0\n1 1 0 0 0 0 0\n1 1 1 0 0 0 0\n1 1 1 1 0 0 0\n1 1 1 1 1 0 0\n1 1 1 1 1 1 0\n1 1 1 1 1 1 1\npairs 28"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "GPT's mask is the lower triangle: row i has i + 1 ones, so 1 + 2 + ... + 4 = 10 pairs."
+    },
+    {
+     "test": 1,
+     "why": "BERT sees every word: 3 x 3 = 9 pairs, all ones."
+    },
+    {
+     "test": 2,
+     "why": "GPT's mask is the lower triangle: row i has i + 1 ones, so 1 + 2 + ... + 6 = 21 pairs."
+    }
+   ],
+   "hints": {
+    "idea": "BERT's mask is all ones. GPT's mask keeps the diagonal and what is below it.",
+    "approach": "np.ones((n, n), dtype=int) for BERT; np.tril(np.ones((n, n), dtype=int)) for GPT. mask.sum() counts the ones.",
+    "outline": "kind, n = input().split(); mask; print each row joined with spaces; print pairs and the sum."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the kind and n.",
+     "BERT: np.ones((n, n), dtype=int).",
+     "GPT: np.tril of the same, so later words are 0.",
+     "Print each row with spaces, then pairs and mask.sum()."
+    ],
+    "why": "The causal mask is the whole difference between the two families' attention: GPT may not peek at words it must guess. For GPT the count is 1 + 2 + ... + n = n (n + 1) / 2. Time O(n * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nkind, n = input().split()\nn = int(n)\nif kind == \"gpt\":\n    mask = np.tril(np.ones((n, n), dtype=int))\nelse:\n    mask = np.ones((n, n), dtype=int)\nfor row in mask:\n    print(\" \".join(str(v) for v in row))\nprint(\"pairs\", int(mask.sum()))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nkind, n = input().split()\nn = int(n)\n# bert: every word sees every word; gpt: itself and the words before\nmask = np.ones((n, n), dtype=int)\nfor row in mask:\n    print(\" \".join(str(v) for v in row))\nprint(\"pairs\", int(mask.sum()))\n"
+   },
+   "mistake": {
+    "text": "Using np.triu (the upper triangle) for GPT.",
+    "why": "That would let word 1 see every later word and the last word see only itself. The lower triangle, np.tril, lets each word see the words before it."
+   }
+  },
+  {
+   "id": "dl-14-1-q5",
+   "display": "14.1.5",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Write the next words",
+   "prompt": "The first line is a vocabulary of m words. Then m lines of m scores: row i holds the scores of each next word after word i. The last line is a start word and a number of steps.\nWrite like GPT, greedily: at each step take the row of the current word, softmax it, pick the word with the biggest share and add it. Print the whole sentence on one line (start word first, words separated by spaces). Then print shares and the share of each picked word with exactly 2 decimals. The tests have no ties.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.01,
+   "tests": [
+    {
+     "in": "the tea is hot sweet .\n0 3 0 0 0 0\n0 0 3 0 0 1\n1 0 0 2.5 2 0\n0 0 0 0 0 3\n0 0 0 0 0 3\n2 0 0 0 0 0\nthe 4\n",
+     "out": "the tea is hot .\nshares 0.80 0.75 0.48 0.80"
+    },
+    {
+     "in": "coffee cold very the good .\n-0.8 2 -0.7 0.5 1.5 -0.9\n-0.4 1.9 0.5 2.1 0 2.4\n1 0.1 -0.3 1.6 1.3 0.8\n1.1 -0.3 -0.4 2.2 -0.2 0.7\n1.6 -0.5 -0.2 0.5 1 1.9\n0.7 -0.7 1.7 1.6 0 2.3\ngood 3\n",
+     "out": "good . . .\nshares 0.38 0.42 0.42"
+    },
+    {
+     "in": "coffee very good sweet .\n1.4 -0.2 1.6 -0.1 2.3\n2.1 0.6 -0.6 0.7 1\n1.6 0.5 0.3 0.4 -0.7\n-0.3 -0.7 1.3 0.4 0.5\n1.2 1 2.5 2 1.1\nsweet 2\n",
+     "out": "sweet good coffee\nshares 0.46 0.50"
+    },
+    {
+     "in": ". cold sweet the very good\n1.7 1 0.2 0.4 2 -0.9\n0.1 -0.5 -0.4 0.9 2.4 1.5\n0.9 2.4 0.5 1 -0.8 0.8\n1.7 -0.8 0.4 1 1.3 0\n2 -0.9 -0.2 1.2 1.4 0.5\n0.1 -0.2 1.3 -0.3 0.3 0.6\nvery 3\n",
+     "out": "very . very .\nshares 0.42 0.40 0.42"
+    },
+    {
+     "in": "hot . tea the cold\n-1 2.2 0.4 2 1.6\n1.1 0.1 -1 -0.6 2.2\n0.3 0.1 -0.8 -0.5 1.1\n0.5 0.5 0.6 1.4 0.1\n-0.5 -1 -0.2 -0.7 0.5\ntea 4\n",
+     "out": "tea cold cold cold cold\nshares 0.46 0.42 0.42 0.42"
+    },
+    {
+     "in": "is . hot sweet cold tea\n0.3 0.1 1.4 1.7 2 -0.1\n0.3 2.4 -0.2 1.1 1 -0.1\n0.2 0 0.2 1.5 -0.9 0.5\n2.3 1.8 0.9 1.6 -0.5 -0.5\n2.3 0.4 0.4 0.1 -0.7 0.6\n1.4 1.2 -0.6 1.4 1.5 2.1\ntea 5\n",
+     "out": "tea tea tea tea tea tea\nshares 0.33 0.33 0.33 0.33 0.33"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Each step softmaxes the current word's row and picks the biggest share: the tea is hot ., with shares 0.80 0.75 0.48 0.80."
+    },
+    {
+     "test": 1,
+     "why": "Each step softmaxes the current word's row and picks the biggest share: good . . ., with shares 0.38 0.42 0.42."
+    },
+    {
+     "test": 2,
+     "why": "Each step softmaxes the current word's row and picks the biggest share: sweet good coffee, with shares 0.46 0.50."
+    }
+   ],
+   "hints": {
+    "idea": "Each step uses only the row of the word just written. Greedy means: always the biggest share.",
+    "approach": "vocab.index(word) finds the row; softmax it; np.argmax gives the next word's position. Keep a list of the words and of the shares.",
+    "outline": "Read vocab and S; start, steps; loop steps times: row, p, j = argmax, append vocab[j] and p[j]; print the sentence and the shares."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary and the m rows into S.",
+     "Read the start word and the number of steps.",
+     "In a loop: the current word's row, softmax, the biggest share.",
+     "Add the picked word and its share to two lists, and make it the current word.",
+     "Print the sentence, then shares and the list with 2 decimals."
+    ],
+    "why": "This is how a decoder writes: one word at a time, each pick fed back in. A real GPT scores the next word from all the words so far with masked attention; this table only looks at the last word. Time O(steps * m)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nvocab = input().split()\nm = len(vocab)\nS = np.array([[float(v) for v in input().split()] for _ in range(m)])\nstart, steps = input().split()\nword, out, probs = start, [start], []\nfor _ in range(int(steps)):\n    row = S[vocab.index(word)]\n    p = np.exp(row - row.max())\n    p = p / p.sum()\n    j = int(np.argmax(p))\n    word = vocab[j]\n    out.append(word)\n    probs.append(p[j])\nprint(\" \".join(out))\nprint(\"shares\", \" \".join(f\"{v:.2f}\" for v in probs))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nvocab = input().split()\nm = len(vocab)\nS = np.array([[float(v) for v in input().split()] for _ in range(m)])\nstart, steps = input().split()\n# repeat: softmax of this word's row, pick the biggest share, add that word\nprint(start)\nprint(\"shares\")\n"
+   },
+   "mistake": {
+    "text": "Using the start word's row at every step.",
+    "why": "After each pick the new word becomes the current word: take its row for the next step."
+   }
+  },
+  {
+   "id": "dl-14-1-q6",
+   "display": "14.1.6",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "GPT's masked attention",
+   "prompt": "The first line is n; then n lines of n attention scores (already divided by sqrt(d)).\nApply GPT's causal mask: word i may look only at words 0 to i, so give every later word the score -1e9. Then softmax each row (subtract the row maximum first). Print the weights table, one row per line, each weight with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "3\n2 1 0.5\n1 2 1.5\n0.5 1.5 2\n",
+     "out": "1.000 0.000 0.000\n0.269 0.731 0.000\n0.122 0.331 0.547"
+    },
+    {
+     "in": "4\n2.4 -0.6 -0.2 1.5\n-2 0.6 0.3 2.6\n2.5 0.8 1.4 2.2\n0.1 0.6 2.6 3\n",
+     "out": "1.000 0.000 0.000 0.000\n0.069 0.931 0.000 0.000\n0.660 0.121 0.220 0.000\n0.030 0.050 0.369 0.551"
+    },
+    {
+     "in": "5\n-1.2 0.6 0.6 2.9 2.7\n0.3 -1 -1.7 -1.6 0.6\n2.8 -0.2 1 1.9 -0.2\n2.5 1.3 0.7 -0.3 1.7\n0.8 2.8 0.4 1.6 -1.3\n",
+     "out": "1.000 0.000 0.000 0.000 0.000\n0.786 0.214 0.000 0.000 0.000\n0.823 0.041 0.136 0.000 0.000\n0.655 0.197 0.108 0.040 0.000\n0.088 0.648 0.059 0.195 0.011"
+    },
+    {
+     "in": "4\n0.8 2.3 0.3 0.7\n0.7 -1.3 -0.9 -0.6\n-0.3 2.7 -0.6 2.7\n2.1 0.1 1.6 2\n",
+     "out": "1.000 0.000 0.000 0.000\n0.881 0.119 0.000 0.000\n0.046 0.920 0.034 0.000\n0.378 0.051 0.229 0.342"
+    },
+    {
+     "in": "5\n-0.9 -0.1 1.9 -1.1 2.6\n0 0 -1.4 2.7 0.2\n1.4 -0.8 -1.1 -1.7 2.3\n1.8 1.9 1.8 1 1.6\n0.6 -0.4 0.6 2.7 0.8\n",
+     "out": "1.000 0.000 0.000 0.000 0.000\n0.500 0.500 0.000 0.000 0.000\n0.838 0.093 0.069 0.000 0.000\n0.281 0.311 0.281 0.126 0.000\n0.085 0.031 0.085 0.695 0.104"
+    },
+    {
+     "in": "2\n-1.7 -0.5\n-0.2 0.1\n",
+     "out": "1.000 0.000\n0.426 0.574"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Later words get -1e9, so row 1 is all on the first word; each row still adds up to 1: 1.000 0.000 0.000; 0.269 0.731 0.000; 0.122 0.331 0.547."
+    },
+    {
+     "test": 1,
+     "why": "Later words get -1e9, so row 1 is all on the first word; each row still adds up to 1: 1.000 0.000 0.000 0.000; 0.069 0.931 0.000 0.000; 0.660 0.121 0.220 0.000; 0.030 0.050 0.369 0.551."
+    },
+    {
+     "test": 2,
+     "why": "Later words get -1e9, so row 1 is all on the first word; each row still adds up to 1: 1.000 0.000 0.000 0.000 0.000; 0.786 0.214 0.000 0.000 0.000; 0.823 0.041 0.136 0.000 0.000; 0.655 0.197 0.108 0.040 0.000; 0.088 0.648 0.059 0.195 0.011."
+    }
+   ],
+   "hints": {
+    "idea": "After the mask, a later word's np.exp is 0, so its weight is 0, and each row still adds up to 1.",
+    "approach": "mask = np.tril(np.ones((n, n), dtype=bool)); S = np.where(mask, S, -1e9); then the row softmax from 13.2.",
+    "outline": "Read S; mask; np.where; subtract the row max; np.exp and divide by the row sums (keepdims=True); print rows."
+   },
+   "tutorial": {
+    "steps": [
+     "Read n and the n rows into S.",
+     "Build the lower-triangle mask with np.tril.",
+     "np.where(mask, S, -1e9) blocks the later words.",
+     "Row softmax with the row maximum subtracted and keepdims=True.",
+     "Print each row with 3 decimals."
+    ],
+    "why": "The first word can only look at itself, so its row is 1 then zeros. This is the attention inside every GPT block, and it is why GPT can be trained on every position of a sentence at once without cheating. Time O(n * n)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nn = int(input())\nS = np.array([[float(v) for v in input().split()] for _ in range(n)])\nmask = np.tril(np.ones((n, n), dtype=bool))\nS = np.where(mask, S, -1e9)\nS = S - S.max(axis=1, keepdims=True)\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nfor row in W:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nn = int(input())\nS = np.array([[float(v) for v in input().split()] for _ in range(n)])\n# block the later words, then softmax each row\nS = S - S.max(axis=1, keepdims=True)\nW = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\nfor row in W:\n    print(\" \".join(f\"{v:.3f}\" for v in row))\n"
+   },
+   "mistake": {
+    "text": "Setting the blocked scores to 0 instead of a huge minus number.",
+    "why": "np.exp(0) is 1, so a blocked word still gets weight. A score of -1e9 gives np.exp of almost 0."
+   }
+  },
+  {
+   "id": "dl-14-1-q7",
+   "display": "14.1.7",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Next-word loss over a sentence",
+   "prompt": "The first line is the vocabulary. The second is n, the number of positions. Then n lines, each the model's scores for every vocabulary word at that position. The last line is the true next word at each position.\nWork out the softmax of each row, the share of the true word, and the average cross-entropy (natural log, 3.3; clip the shares to at least 1e-12). Print loss with exactly 3 decimals, like loss 0.521. Then print top word right k of n: at how many positions the biggest share is the true word.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "tea is hot\n2\n0.5 2 1\n0.2 0.4 2.5\nis hot\n",
+     "out": "loss 0.333\ntop word right 2 of 2"
+    },
+    {
+     "in": "is cold . sweet good\n4\n0 -0.9 0.3 -0.5 3\n1.1 2.3 -0.9 1.6 2.8\n2.1 0 1.1 1.4 -0.1\n1.2 2.6 2.9 2.8 -0.5\nis sweet is good\n",
+     "out": "loss 2.574\ntop word right 1 of 4"
+    },
+    {
+     "in": "very the sweet coffee\n4\n0.5 0.3 1.6 0\n0 0 2.6 0.9\n1.5 1.9 1.4 -0.2\n1 2 0.9 1.2\nsweet the coffee sweet\n",
+     "out": "loss 2.080\ntop word right 1 of 4"
+    },
+    {
+     "in": "very coffee the good\n2\n0.2 1.6 2.4 1.4\n0.5 1 0.2 0.3\nvery very\n",
+     "out": "loss 2.147\ntop word right 0 of 2"
+    },
+    {
+     "in": "tea the hot cold very\n4\n-0.6 -0.8 -0.8 -0.6 1\n2.4 -0.5 1.5 1.7 -0.3\n0.1 0.8 1.8 1.5 0.2\n-0.8 0.8 2.5 2.9 2.5\nthe cold cold tea\n",
+     "out": "loss 2.395\ntop word right 0 of 4"
+    },
+    {
+     "in": "is good tea .\n2\n-0.5 -0.2 2.6 -0.8\n-0.1 1.5 2.2 -0.1\ntea .\n",
+     "out": "loss 1.480\ntop word right 1 of 2"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Average of -log(share of the true next word) over the positions: loss 0.333; top word right 2 of 2."
+    },
+    {
+     "test": 1,
+     "why": "Average of -log(share of the true next word) over the positions: loss 2.574; top word right 1 of 4."
+    },
+    {
+     "test": 2,
+     "why": "Average of -log(share of the true next word) over the positions: loss 2.080; top word right 1 of 4."
+    }
+   ],
+   "hints": {
+    "idea": "GPT is trained on exactly this: at every position, -log of the share it gave the true next word, averaged.",
+    "approach": "Row softmax gives P (n by vocabulary). P[np.arange(n), y] picks each row's share of its true word, where y holds the true words' positions.",
+    "outline": "Read vocab, n, S and the true words; y = their positions; P = row softmax; loss = mean of -log(clip(P[np.arange(n), y])); count argmax == y."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary, n, the n score rows and the true words.",
+     "Turn the true words into positions with vocab.index.",
+     "Row softmax: P.",
+     "Pick each row's share of its true word with P[np.arange(n), y].",
+     "Average -np.log of those shares; count the rows whose argmax is the true word."
+    ],
+    "why": "One sentence gives n training examples at once, one per position: that is why next-word training uses so much text so well. A lower loss means bigger shares on the true words. Time O(n * vocabulary)."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nvocab = input().split()\nn = int(input())\nS = np.array([[float(v) for v in input().split()] for _ in range(n)])\ntruth = input().split()\ny = np.array([vocab.index(w) for w in truth])\nS = S - S.max(axis=1, keepdims=True)\nP = np.exp(S) / np.exp(S).sum(axis=1, keepdims=True)\np_true = np.clip(P[np.arange(n), y], 1e-12, 1)\nprint(f\"loss {np.mean(-np.log(p_true)):.3f}\")\nprint(f\"top word right {int(np.sum(P.argmax(axis=1) == y))} of {n}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nvocab = input().split()\nn = int(input())\nS = np.array([[float(v) for v in input().split()] for _ in range(n)])\ntruth = input().split()\n# softmax each row, take the share of the true next word, average -log of it\nprint(f\"loss {0:.3f}\")\nprint(f\"top word right 0 of {n}\")\n"
+   },
+   "mistake": {
+    "text": "Averaging -log of the biggest share in each row.",
+    "why": "The loss uses the share of the true next word, whatever the model's top word is."
+   }
+  },
+  {
+   "id": "dl-14-1-q8",
+   "display": "14.1.8",
+   "kind": "practice",
+   "level": "Medium",
+   "type": "program",
+   "title": "Split words into pieces like BERT",
+   "prompt": "BERT splits words into word pieces. The first line is the vocabulary of pieces; a piece that continues a word starts with ##. The second line is the words to split.\nFor each word, from its start, take the longest piece in the vocabulary that matches (a piece after the first must be looked up with ## in front); then go on from where that piece ends. If at some point no piece matches, the whole word becomes [UNK]. Print one line per word: the word, a colon, and its pieces separated by spaces, like playing : play ##ing.",
+   "packages": [
+    "numpy"
+   ],
+   "tests": [
+    {
+     "in": "play ##ing ##ed ##s un ##happy happy phone ##s charge ##r ##ing good\nplaying played happy unhappy phones charger xyz\n",
+     "out": "playing : play ##ing\nplayed : play ##ed\nhappy : happy\nunhappy : un ##happy\nphones : phone ##s\ncharger : charge ##r\nxyz : [UNK]"
+    },
+    {
+     "in": "bat ##tery battery ##ies cook ##er ##ing fast ##er ##est slow ##ly\nbattery batteries cooker cooking faster slowly\n",
+     "out": "battery : battery\nbatteries : [UNK]\ncooker : cook ##er\ncooking : cook ##ing\nfaster : fast ##er\nslowly : slow ##ly"
+    },
+    {
+     "in": "బాగ ##ుంది ##ా చాల ##ా ఫోన ##్ బ్యాటర ##ీ సూపర ##్\nబాగుంది చాలా ఫోన్ బ్యాటరీ సూపర్ బాగా\n",
+     "out": "బాగుంది : బాగ ##ుంది\nచాలా : చాల ##ా\nఫోన్ : ఫోన ##్\nబ్యాటరీ : బ్యాటర ##ీ\nసూపర్ : సూపర ##్\nబాగా : బాగ ##ా"
+    },
+    {
+     "in": "deliver ##y ##ed ##ing box ##es late ##r work ##s ##ing ##ed\ndelivery delivered boxes later works working qq\n",
+     "out": "delivery : deliver ##y\ndelivered : deliver ##ed\nboxes : box ##es\nlater : late ##r\nworks : work ##s\nworking : work ##ing\nqq : [UNK]"
+    },
+    {
+     "in": "sar ##ee ##s colour ##ful ##s soft ##ly ##er rice cook ##ed\nsarees colourful softly rice cooked softer\n",
+     "out": "sarees : sar ##ee ##s\ncolourful : colour ##ful\nsoftly : soft ##ly\nrice : rice\ncooked : cook ##ed\nsofter : soft ##er"
+    },
+    {
+     "in": "mix ##er ##ing ##s motor ##s weak ##ly ##er strong ##ly\nmixer mixing motors weakly stronger strongly\n",
+     "out": "mixer : mix ##er\nmixing : mix ##ing\nmotors : motor ##s\nweakly : weak ##ly\nstronger : strong ##er\nstrongly : strong ##ly"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Longest piece first, ## for pieces inside a word, [UNK] when nothing fits: playing : play ##ing; played : play ##ed; happy : happy; unhappy : un ##happy; phones : phone ##s; charger : charge ##r; xyz : [UNK]."
+    },
+    {
+     "test": 1,
+     "why": "Longest piece first, ## for pieces inside a word, [UNK] when nothing fits: battery : battery; batteries : [UNK]; cooker : cook ##er; cooking : cook ##ing; faster : fast ##er; slowly : slow ##ly."
+    },
+    {
+     "test": 2,
+     "why": "Longest piece first, ## for pieces inside a word, [UNK] when nothing fits: బాగుంది : బాగ ##ుంది; చాలా : చాల ##ా; ఫోన్ : ఫోన ##్; బ్యాటరీ : బ్యాటర ##ీ; సూపర్ : సూపర ##్; బాగా : బాగ ##ా."
+    }
+   ],
+   "hints": {
+    "idea": "Longest match first: try the whole rest of the word, then one letter shorter, and so on.",
+    "approach": "Keep start; try end from len(word) down to start + 1; the candidate is word[start:end], with \"##\" in front when start > 0.",
+    "outline": "For each word: start = 0; while start < len(word): find the longest piece; none: [UNK] and stop; else add it and start = end; print."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary into a set and the words into a list.",
+     "For each word set start = 0 and an empty list of pieces.",
+     "Try end from the end of the word down: the first candidate found in the vocabulary is the longest piece.",
+     "No candidate: the pieces are just [UNK]. Else add the piece and move start to end.",
+     "Print the word, a colon and the pieces."
+    ],
+    "why": "Word pieces (12.1's letter pieces, made smarter) let BERT handle words it never saw whole, like unhappy as un ##happy, with a vocabulary of about 30,000 pieces. Telugu words split the same way into pieces of letters. Time O(L * L) per word of length L."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nvocab = set(input().split())\nwords = input().split()\nfor word in words:\n    pieces, start = [], 0\n    while start < len(word):\n        end = len(word)\n        piece = None\n        while end > start:\n            cand = word[start:end] if start == 0 else \"##\" + word[start:end]\n            if cand in vocab:\n                piece = cand\n                break\n            end -= 1\n        if piece is None:\n            pieces = [\"[UNK]\"]\n            break\n        pieces.append(piece)\n        start = end\n    print(word, \":\", \" \".join(pieces))\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nvocab = set(input().split())\nwords = input().split()\nfor word in words:\n    # from the start, take the longest piece in vocab (later pieces start with ##); none fits: [UNK]\n    print(word, \":\", word)\n"
+   },
+   "mistake": {
+    "text": "Looking up the later pieces without the ## in front.",
+    "why": "A piece in the middle of a word is stored as ##ing, not ing; without ## the lookup misses it or finds the wrong piece."
+   }
+  },
+  {
+   "id": "dl-14-1-q9",
+   "display": "14.1.9",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Both sides or left only?",
+   "prompt": "reviews.csv (columns review_id, lang, text, label) is the training text. Make words with text.lower().replace(\",\", \" \").split() and count every (word, next word) pair inside each review. The vocabulary is all the words, in sorted() order.\nEach input line is a sentence with one [MASK], then |, then the true word. Make the sentence's words the same way. Score every vocabulary word w two ways: left only = count(left word, w), like GPT; both sides = count(left word, w) + count(w, right word), like BERT. A missing neighbour adds 0. Each way picks the biggest score; on a tie the first word in sorted order wins.\nPrint per line: left only: <word> both sides: <word> answer: <word>. Then left only right a of n and both sides right b of n.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n2,en,Bad screen and weak battery,negative\n3,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n4,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n5,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n6,te,మిక్సర్ మోటార్ బాలేదు,negative\n7,en,\"Battery lasts two days, very good phone\",positive\n8,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n9,en,Wrong size and poor stitching,negative\n10,en,\"Charger heats up a lot, not safe\",negative\n11,en,\"Very good quality, battery works well\",positive\n12,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n13,en,\"Lovely colour, very soft cloth\",positive\n14,en,\"Good mixer, grinds rice well\",positive\n15,en,\"Very happy, the fan is silent and strong\",positive\n16,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n17,en,\"Late delivery and damaged box, very bad\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "good mixer grinds [MASK] well | rice\nబ్యాటరీ [MASK] చాలా వేడెక్కుతోంది | బాలేదు\nvery good quality battery [MASK] well | works\nnice saree [MASK] same as the photo | colour\nధరకు తగ్గ క్వాలిటీ [MASK] ఉంది | సంతోషంగా\nచీర [MASK] చాలా బాగుంది | రంగు\n",
+     "out": "left only: rice both sides: rice answer: rice\nleft only: బాలేదు both sides: బాలేదు answer: బాలేదు\nleft only: lasts both sides: works answer: works\nleft only: a both sides: a answer: colour\nleft only: సూపర్ both sides: గట్టిగా answer: సంతోషంగా\nleft only: a both sides: బాలేదు answer: రంగు\nleft only right 2 of 6\nboth sides right 3 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n2,en,Bad screen and weak battery,negative\n3,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n4,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n5,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n6,te,మిక్సర్ మోటార్ బాలేదు,negative\n7,en,\"Battery lasts two days, very good phone\",positive\n8,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n9,en,Wrong size and poor stitching,negative\n10,en,\"Charger heats up a lot, not safe\",negative\n11,en,\"Very good quality, battery works well\",positive\n12,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n13,en,\"Lovely colour, very soft cloth\",positive\n14,en,\"Good mixer, grinds rice well\",positive\n15,en,\"Very happy, the fan is silent and strong\",positive\n16,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n17,en,\"Late delivery and damaged box, very bad\",negative\n"
+     }
+    },
+    {
+     "in": "bag is good value [MASK] money | for\nsaree [MASK] is lovely and the cloth is soft | colour\ngood mixer [MASK] rice well | grinds\nబ్యాటరీ చాలా [MASK] ఫోన్ సూపర్ | బాగుంది\nvery happy the fan is silent [MASK] strong | and\nఛార్జర్ [MASK] వేడెక్కుతోంది | చాలా\n",
+     "out": "left only: for both sides: for answer: for\nleft only: colour both sides: colour answer: colour\nleft only: grinds both sides: grinds answer: grinds\nleft only: a both sides: a answer: బాగుంది\nleft only: at both sides: at answer: and\nleft only: a both sides: a answer: చాలా\nleft only right 3 of 6\nboth sides right 3 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Cooker lid broke in two weeks,negative\n2,en,\"Good fan, very silent at night\",positive\n3,en,Saree colour is lovely and the cloth is soft,positive\n4,en,\"Screen cracked in one week, waste of money\",negative\n5,en,\"Charger heats up a lot, not safe\",negative\n6,en,\"Phone is not good, it heats up\",negative\n7,en,\"Value for money, I am happy with this bag\",positive\n8,en,\"Very good quality, battery works well\",positive\n9,en,\"Battery lasts two days, very good phone\",positive\n10,en,\"Mixer motor is weak, bad product\",negative\n11,en,\"Strong bag and fast delivery, happy\",positive\n12,en,Bag is good value for money,positive\n13,en,\"Bottle leaks water, waste of money\",negative\n14,en,\"Good mixer, grinds rice well\",positive\n15,en,\"Charger stopped working, poor quality\",negative\n"
+     }
+    },
+    {
+     "in": "ఫోన్ బాగా పనిచేస్తుంది [MASK] ఉంది | సంతోషంగా\ncooker [MASK] broke in two weeks | lid\ngood fan [MASK] silent at night | very\nఇయర్‌ఫోన్స్ సౌండ్ [MASK] బాగుంది | చాలా\nwater bottle is strong and [MASK] water cold | keeps\nphone [MASK] not good it heats up | is\n",
+     "out": "left only: సంతోషంగా both sides: సంతోషంగా answer: సంతోషంగా\nleft only: lid both sides: lid answer: lid\nleft only: is both sides: is answer: very\nleft only: after both sides: చాలా answer: చాలా\nleft only: strong both sides: leaks answer: keeps\nleft only: after both sides: after answer: is\nleft only right 2 of 6\nboth sides right 3 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Very happy, the fan is silent and strong\",positive\n2,en,\"Bottle leaks water, waste of money\",negative\n3,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n4,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n5,en,\"Battery lasts two days, very good phone\",positive\n6,en,\"Good fan, very silent at night\",positive\n7,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n8,te,చీర రంగు చాలా బాగుంది,positive\n9,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n10,en,\"Charger stopped working, poor quality\",negative\n11,en,Earphones stopped working after three days,negative\n12,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n13,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n14,en,Cooker lid broke in two weeks,negative\n"
+     }
+    },
+    {
+     "in": "చీర రంగు [MASK] బాగుంది | చాలా\nసైజ్ [MASK] వచ్చింది రిటర్న్ కి నెల పట్టింది | తప్పు\nసైజ్ [MASK] కుట్టు బాలేదు | తప్పు\nఫ్యాన్ బాగుంది [MASK] లేదు | శబ్దం\nబాటిల్ లీక్ [MASK] డబ్బులు వేస్ట్ | అవుతోంది\nఫ్యాన్ శబ్దం [MASK] బాలేదు | ఎక్కువ\n",
+     "out": "left only: చాలా both sides: చాలా answer: చాలా\nleft only: తప్పు both sides: తప్పు answer: తప్పు\nleft only: తప్పు both sides: తప్పు answer: తప్పు\nleft only: ఫోన్ both sides: పనిచేయడం answer: శబ్దం\nleft only: a both sides: పాడైంది answer: అవుతోంది\nleft only: a both sides: క్వాలిటీ answer: ఎక్కువ\nleft only right 3 of 6\nboth sides right 3 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Strong bag and fast delivery, happy\",positive\n2,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n3,en,\"Phone is not good, it heats up\",negative\n4,te,మిక్సర్ మోటార్ బాలేదు,negative\n5,en,\"Lovely colour, very soft cloth\",positive\n6,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n7,te,\"ఛార్జర్ పనిచేయడం లేదు, క్వాలిటీ బాలేదు\",negative\n8,en,Saree colour is lovely and the cloth is soft,positive\n9,en,Earphones stopped working after three days,negative\n10,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n11,en,Earphones sound clear and good bass,positive\n12,en,Cooker whistle works well and it cooks fast,positive\n13,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n14,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n15,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n16,en,\"Charger heats up a lot, not safe\",negative\n17,en,\"Battery is weak and the phone is slow, waste\",negative\n18,te,కుక్కర్ మూత రెండు వారాల్లో విరిగింది,negative\n19,te,చీర రంగు చాలా బాగుంది,positive\n20,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n21,te,\"సైజ్ తప్పు, కుట్టు బాలేదు\",negative\n22,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n23,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "cooker whistle works well and it [MASK] fast | cooks\nఛార్జర్ [MASK] లేదు క్వాలిటీ బాలేదు | పనిచేయడం\nearphones sound clear and [MASK] bass | good\nమిక్సర్ బాగా తిరుగుతుంది [MASK] బాగుంది | చాలా\nbottle [MASK] water waste of money | leaks\nఫోన్ కెమెరా సూపర్ [MASK] వస్తుంది | బాగా\n",
+     "out": "left only: cooks both sides: cooks answer: cooks\nleft only: పనిచేయడం both sides: పనిచేయడం answer: పనిచేయడం\nleft only: the both sides: good answer: good\nleft only: a both sides: చాలా answer: చాలా\nleft only: a both sides: a answer: leaks\nleft only: a both sides: a answer: బాగా\nleft only right 2 of 6\nboth sides right 4 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Cooker whistle works well and it cooks fast,positive\n2,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n3,en,\"Charger heats up a lot, not safe\",negative\n4,en,Wrong size and poor stitching,negative\n5,en,\"Battery lasts two days, very good phone\",positive\n6,en,Earphones stopped working after three days,negative\n7,en,Bag is good value for money,positive\n8,te,\"ఛార్జర్ పనిచేయడం లేదు, క్వాలిటీ బాలేదు\",negative\n9,en,\"Lovely colour, very soft cloth\",positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,\"Phone is not good, it heats up\",negative\n12,en,\"Charger stopped working, poor quality\",negative\n13,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n14,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n15,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n16,en,Delivery was late and the box was damaged,negative\n17,te,కుక్కర్ మూత రెండు వారాల్లో విరిగింది,negative\n18,en,Earphones sound clear and good bass,positive\n19,en,\"Late delivery and damaged box, very bad\",negative\n20,en,Size was wrong and the return took a month,negative\n21,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n"
+     }
+    },
+    {
+     "in": "ధరకు తగ్గ [MASK] సంతోషంగా ఉంది | క్వాలిటీ\nమిక్సర్ బాగా తిరుగుతుంది [MASK] బాగుంది | చాలా\nబాటిల్ [MASK] అవుతోంది డబ్బులు వేస్ట్ | లీక్\nlovely [MASK] very soft cloth | colour\nబ్యాటరీ [MASK] చాలా వేడెక్కుతోంది | బాలేదు\nbad screen [MASK] weak battery | and\n",
+     "out": "left only: క్వాలిటీ both sides: క్వాలిటీ answer: క్వాలిటీ\nleft only: చాలా both sides: చాలా answer: చాలా\nleft only: గట్టిగా both sides: లీక్ answer: లీక్\nleft only: and both sides: and answer: colour\nleft only: చాలా both sides: చాలా answer: బాలేదు\nleft only: cracked both sides: cracked answer: and\nleft only right 2 of 6\nboth sides right 3 of 6",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery is weak and the phone is slow, waste\",negative\n2,en,\"Value for money, I am happy with this bag\",positive\n3,te,మిక్సర్ మోటార్ బాలేదు,negative\n4,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n5,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n6,te,\"బాటిల్ లీక్ అవుతోంది, డబ్బులు వేస్ట్\",negative\n7,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n8,en,\"Late delivery and damaged box, very bad\",negative\n9,en,Size was wrong and the return took a month,negative\n10,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n11,en,\"Strong bag and fast delivery, happy\",positive\n12,te,\"ఫోన్ కెమెరా సూపర్, బాగా వస్తుంది\",positive\n13,en,Cooker lid broke in two weeks,negative\n14,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n15,en,Water bottle is strong and keeps water cold,positive\n16,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n17,en,\"Screen cracked in one week, waste of money\",negative\n18,en,\"Very good quality, battery works well\",positive\n19,en,\"Charger stopped working, poor quality\",negative\n20,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n21,te,\"మిక్సర్ బాగా తిరుగుతుంది, చాలా బాగుంది\",positive\n22,en,\"Good mixer, grinds rice well\",positive\n23,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n24,en,Saree colour is lovely and the cloth is soft,positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pair counts from the training reviews pick the blank; left only right 2 of 6; both sides right 3 of 6."
+    },
+    {
+     "test": 1,
+     "why": "Pair counts from the training reviews pick the blank; left only right 3 of 6; both sides right 3 of 6."
+    },
+    {
+     "test": 2,
+     "why": "Pair counts from the training reviews pick the blank; left only right 2 of 6; both sides right 3 of 6."
+    }
+   ],
+   "hints": {
+    "idea": "Two dictionaries of counts are enough: how often b follows a. Score a candidate from the left pair, and from both pairs.",
+    "approach": "Count pairs with zip(ws, ws[1:]). For the ties rule, max over the sorted vocabulary with the key (score, -position) keeps the first word.",
+    "outline": "Count pairs; vocab = sorted(words); for each line: split at |, find [mask], left and right words, the two best words, compare with the answer; print the counts."
+   },
+   "tutorial": {
+    "steps": [
+     "Read reviews.csv and count (word, next word) pairs in each review; collect the vocabulary and sort it.",
+     "Read the input lines until EOFError and split each at |.",
+     "Find the position of [mask] (the words are lowercased) and its left and right words (None at the edges).",
+     "Score every vocabulary word with the left pair, and with both pairs; take the best of each, first in sorted order on a tie.",
+     "Print each line, then the two counts."
+    ],
+    "why": "BERT reads both sides of the blank, GPT only the left. Even with simple counts, the right-hand word often decides the blank, which is why fill-mask is an encoder's job. Time O(lines * vocabulary)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nreviews = pd.read_csv(\"reviews.csv\")\nafter, vocab = {}, set()\nfor text in reviews[\"text\"]:\n    ws = text.lower().replace(\",\", \" \").split()\n    vocab.update(ws)\n    for a, b in zip(ws, ws[1:]):\n        after[(a, b)] = after.get((a, b), 0) + 1\nvocab = sorted(vocab)\n\nboth_right = left_right = total = 0\nwhile True:\n    try:\n        line = input()\n    except EOFError:\n        break\n    if not line.strip():\n        continue\n    sentence, answer = line.split(\"|\")\n    ws = sentence.lower().replace(\",\", \" \").split()\n    answer = answer.strip()\n    i = ws.index(\"[mask]\")\n    left = ws[i - 1] if i > 0 else None\n    right = ws[i + 1] if i + 1 < len(ws) else None\n    def left_score(w):\n        return after.get((left, w), 0)\n    def both_score(w):\n        return after.get((left, w), 0) + after.get((w, right), 0)\n    best_left = max(vocab, key=lambda w: (left_score(w), -vocab.index(w)))\n    best_both = max(vocab, key=lambda w: (both_score(w), -vocab.index(w)))\n    total += 1\n    left_right += best_left == answer\n    both_right += best_both == answer\n    print(f\"left only: {best_left} both sides: {best_both} answer: {answer}\")\nprint(f\"left only right {left_right} of {total}\")\nprint(f\"both sides right {both_right} of {total}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nreviews = pd.read_csv(\"reviews.csv\")\n# count every (word, next word) pair in the reviews; then for each line of input\n# score each vocabulary word by the left neighbour only, and by both neighbours\ntotal = 0\nprint(f\"left only right 0 of {total}\")\nprint(f\"both sides right 0 of {total}\")\n"
+   },
+   "mistake": {
+    "text": "Counting pairs across the end of one review and the start of the next.",
+    "why": "Count pairs inside each review only: the last word of a review is not followed by the next review's first word."
+   }
+  },
+  {
+   "id": "dl-14-1-q10",
+   "display": "14.1.10",
+   "kind": "practice",
+   "level": "Hard",
+   "type": "program",
+   "title": "Greedy or beam?",
+   "prompt": "The first line is a vocabulary of m words; then m lines of m next-word scores (row = the current word); the last line is a start word and a number of steps.\nWork with log shares: log_softmax of each row = row - max - log(sum of exp(row - max)). Greedy: at each step take the biggest share; its total is the sum of the picked log shares. Beam search with width 2: keep the 2 best sequences by total log share; at each step extend each by every word and keep the best 2 of all of them. Print greedy: <words> <total> and beam: <words> <total> (the best beam), totals with exactly 3 decimals.",
+   "packages": [
+    "numpy"
+   ],
+   "tolerance": 0.001,
+   "tests": [
+    {
+     "in": "the tea coffee is hot .\n0 1 1.2 0 0 0\n0 0 0 3 0 0\n0 0 0 0.6 0.5 0.4\n0 0 0 0 2.5 0\n0 0 0 0 0 3\n1 0 0 0 0 0\nthe 3\n",
+     "out": "greedy: the coffee is hot -2.925\nbeam: the tea is hot -1.873"
+    },
+    {
+     "in": "very . is coffee tea cold\n2.3 1.4 2.7 0.2 1.3 -0.2\n1.3 0.2 1 1.7 -0.9 1.1\n0.5 0.8 1.3 0 -0.2 2.9\n-0.4 0.1 0 0.7 0.4 0.2\n-0.8 0.1 1.6 -0.6 0.5 0.4\n-0.1 2.4 1.5 0.8 -0.5 1.4\ncold 4\n",
+     "out": "greedy: cold . coffee coffee coffee -4.482\nbeam: cold is cold . coffee -3.915"
+    },
+    {
+     "in": "very coffee tea good sweet cold\n1.5 -0.3 0.2 0.1 3 1.8\n2.2 0.3 -0.2 -0.4 0.7 1.4\n3 0.3 2.5 -0.4 0.3 1\n2.1 2.1 0.5 2.9 1.8 -0.9\n0.3 0.4 0.7 0.7 0.6 2.5\n0.4 2 -0.4 2.4 -0.8 -0.4\ncold 4\n",
+     "out": "greedy: cold good good good good -3.233\nbeam: cold coffee very sweet cold -2.819"
+    },
+    {
+     "in": "tea is sweet hot cold\n-0.5 -0.4 1.6 2.2 1.1\n0.9 -0.8 0.3 0.1 -0.1\n2.7 0.9 2.2 -0.9 3\n-0.9 0.7 -0.3 3 1.1\n0.7 0.7 1.9 1.1 0.4\nsweet 4\n",
+     "out": "greedy: sweet cold sweet cold sweet -3.338\nbeam: sweet tea hot hot hot -2.387"
+    },
+    {
+     "in": "hot very cold coffee tea\n1.1 0.4 2.6 -0.9 -0.7\n2.1 1.8 1.7 -0.3 1.2\n0.3 0.8 2.5 0.2 -0.5\n1 0.5 -1 0.8 2.6\n0.5 2.5 2 2.2 1.9\ncold 2\n",
+     "out": "greedy: cold cold cold -0.734\nbeam: cold cold cold -0.734"
+    },
+    {
+     "in": "tea very . sweet cold\n-0.5 1.3 0.3 2.7 -0.2\n0.1 1.3 0.3 1.9 0.2\n-0.4 1.3 1.9 2.6 1.4\n0.9 0.9 2.9 0.6 1.5\n1.6 -0.2 -0.6 1 -0.6\n. 2\n",
+     "out": "greedy: . sweet . -1.232\nbeam: . sweet . -1.232"
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Totals are sums of log shares (closer to 0 is better): greedy: the coffee is hot -2.925; beam: the tea is hot -1.873."
+    },
+    {
+     "test": 1,
+     "why": "Totals are sums of log shares (closer to 0 is better): greedy: cold . coffee coffee coffee -4.482; beam: cold is cold . coffee -3.915."
+    },
+    {
+     "test": 2,
+     "why": "Totals are sums of log shares (closer to 0 is better): greedy: cold good good good good -3.233; beam: cold coffee very sweet cold -2.819."
+    }
+   ],
+   "hints": {
+    "idea": "Greedy can take a big share now and get stuck with small shares later. Beam keeps a second choice alive.",
+    "approach": "Make LP, the log shares of every row, once. A beam is a list of (words, total); extend each by all m words, sort by total, keep 2.",
+    "outline": "LP; greedy loop adding LP[current, j]; beams = [([start], 0.0)]; repeat steps times: extend, sort by -total, keep 2; print both."
+   },
+   "tutorial": {
+    "steps": [
+     "Read the vocabulary, the table and the start word and steps.",
+     "Make the log shares LP of every row.",
+     "Greedy: repeat steps times, pick the argmax of the current word's row and add its log share.",
+     "Beam: start with one sequence; each step extend every kept sequence by every word, sort by total, keep the best 2.",
+     "Print both sentences with their totals, 3 decimals."
+    ],
+    "why": "Adding log shares is the same as multiplying shares, without the numbers getting tiny. Beam search finds sentences that greedy misses, so translation and summary models use it; chat models often sample instead. Time O(steps * 2 * m) after the table."
+   },
+   "solution": {
+    "python": "import numpy as np\n\nvocab = input().split()\nm = len(vocab)\nS = np.array([[float(v) for v in input().split()] for _ in range(m)])\nstart, steps = input().split()\nsteps = int(steps)\nLP = S - S.max(axis=1, keepdims=True)\nLP = LP - np.log(np.exp(LP).sum(axis=1, keepdims=True))   # log of each share\n\nword, greedy, g_lp = start, [start], 0.0\nfor _ in range(steps):\n    j = int(np.argmax(LP[vocab.index(word)]))\n    g_lp += LP[vocab.index(word), j]\n    word = vocab[j]\n    greedy.append(word)\n\nbeams = [([start], 0.0)]\nfor _ in range(steps):\n    cands = []\n    for seq, lp in beams:\n        row = LP[vocab.index(seq[-1])]\n        for j in range(len(vocab)):\n            cands.append((seq + [vocab[j]], lp + row[j]))\n    cands.sort(key=lambda c: -c[1])\n    beams = cands[:2]\nbest, b_lp = beams[0]\nprint(f\"greedy: {' '.join(greedy)} {g_lp:.3f}\")\nprint(f\"beam: {' '.join(best)} {b_lp:.3f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\n\nvocab = input().split()\nm = len(vocab)\nS = np.array([[float(v) for v in input().split()] for _ in range(m)])\nstart, steps = input().split()\n# greedy: always the biggest share; beam: keep the 2 best sequences by total log share\nprint(f\"greedy: {start} {0:.3f}\")\nprint(f\"beam: {start} {0:.3f}\")\n"
+   },
+   "mistake": {
+    "text": "Ranking beams by the share of the last word only.",
+    "why": "A sequence's worth is the product of all its shares, so compare totals of log shares over the whole sequence."
+   }
+  },
+  {
+   "id": "dl-14-1-q11",
+   "display": "Assignment 14.1",
+   "kind": "assignment",
+   "level": "Medium",
+   "type": "program",
+   "title": "A next-word model from the reviews",
+   "prompt": "reviews.csv has the columns review_id, lang, text and label. Make each review's words with text.lower().replace(\",\", \" \").split() and count every (word, next word) pair inside each review.\nFirst print vocabulary V pairs P: the number of different words and the number of pairs counted. Then each input line is a word (lowercase it). Print the word, its most common next word, and that next word's share of all the words that followed it (2 decimals), like చాలా బాగుంది 0.40. On a tie take the next word that comes first in sorted() order. A word never followed by another word prints <word> unknown.",
+   "packages": [
+    "numpy",
+    "pandas"
+   ],
+   "tolerance": 0.01,
+   "files": {
+    "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+   },
+   "tests": [
+    {
+     "in": "very\nbattery\nచాలా\nand\nzebra\n",
+     "out": "vocabulary 121 pairs 122\nvery good 0.50\nbattery lasts 1.00\nచాలా బాగుంది 0.50\nand the 0.60\nzebra unknown",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n3,en,\"Screen cracked in one week, waste of money\",negative\n4,te,\"క్వాలిటీ బాలేదు, డబ్బులు వేస్ట్\",negative\n5,en,Cooker whistle works well and it cooks fast,positive\n6,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n7,en,Earphones stopped working after three days,negative\n8,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,చీర రంగు చాలా బాగుంది,positive\n11,en,Delivery was late and the box was damaged,negative\n12,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n13,en,\"Good fan, very silent at night\",positive\n14,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n15,en,\"Mixer motor is weak, bad product\",negative\n16,te,మిక్సర్ మోటార్ బాలేదు,negative\n17,en,\"Value for money, I am happy with this bag\",positive\n18,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n19,en,\"Charger heats up a lot, not safe\",negative\n20,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n21,en,Water bottle is strong and keeps water cold,positive\n22,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n23,en,Size was wrong and the return took a month,negative\n24,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n"
+     }
+    },
+    {
+     "in": "is\nthe\nబాగుంది\ngood\n",
+     "out": "vocabulary 78 pairs 80\nis good 1.00\nthe return 1.00\nబాగుంది unknown\ngood bass 0.25",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Good fan, very silent at night\",positive\n2,en,Size was wrong and the return took a month,negative\n3,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n4,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n5,te,చీర రంగు చాలా బాగుంది,positive\n6,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n7,en,\"Strong bag and fast delivery, happy\",positive\n8,te,\"కుక్కర్ బాగా పనిచేస్తుంది, చాలా వేగంగా వండుతుంది\",positive\n9,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n10,en,\"Good mixer, grinds rice well\",positive\n11,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n12,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n13,en,Bag is good value for money,positive\n14,te,\"బాటిల్ గట్టిగా ఉంది, నీళ్లు చల్లగా ఉంటాయి\",positive\n15,en,Earphones stopped working after three days,negative\n16,te,\"బాటిల్ లీక్ అవుతోంది, డబ్బులు వేస్ట్\",negative\n17,te,\"సైజ్ తప్పు, కుట్టు బాలేదు\",negative\n18,en,Earphones sound clear and good bass,positive\n"
+     }
+    },
+    {
+     "in": "delivery\nphone\nthe\nwas\n",
+     "out": "vocabulary 80 pairs 89\ndelivery and 1.00\nphone is 1.00\nthe cloth 0.33\nwas wrong 1.00",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n2,en,\"Screen cracked in one week, waste of money\",negative\n3,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n4,en,\"Battery is weak and the phone is slow, waste\",negative\n5,en,\"Charger heats up a lot, not safe\",negative\n6,en,Size was wrong and the return took a month,negative\n7,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n8,te,\"ఫ్యాన్ బాగుంది, శబ్దం లేదు\",positive\n9,en,Saree colour is lovely and the cloth is soft,positive\n10,te,\"ఫోన్ బాగా పనిచేస్తుంది, సంతోషంగా ఉంది\",positive\n11,en,Cooker lid broke in two weeks,negative\n12,en,\"Bottle leaks water, waste of money\",negative\n13,en,\"Late delivery and damaged box, very bad\",negative\n14,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n15,en,\"Phone is not good, it heats up\",negative\n16,te,ఇయర్‌ఫోన్స్ మూడు రోజుల్లో పాడైపోయాయి,negative\n17,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n"
+     }
+    },
+    {
+     "in": "water\nచాలా\nnot\ncloth\n",
+     "out": "vocabulary 77 pairs 82\nwater unknown\nచాలా బాగుంది 1.00\nnot safe 1.00\ncloth is 1.00",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Battery lasts two days, very good phone\",positive\n2,en,\"Strong bag and fast delivery, happy\",positive\n3,en,\"Charger heats up a lot, not safe\",negative\n4,en,\"Mixer motor is weak, bad product\",negative\n5,te,\"బ్యాగ్ గట్టిగా ఉంది, ధరకు తగ్గది\",positive\n6,en,Saree colour is lovely and the cloth is soft,positive\n7,te,\"ఫోన్ కెమెరా సూపర్, బాగా వస్తుంది\",positive\n8,te,మిక్సర్ మోటార్ బాలేదు,negative\n9,en,Cooker lid broke in two weeks,negative\n10,en,\"Screen cracked in one week, waste of money\",negative\n11,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n12,te,\"బ్యాటరీ చాలా బాగుంది, ఫోన్ సూపర్\",positive\n13,en,Delivery was late and the box was damaged,negative\n14,en,Bag is good value for money,positive\n15,en,\"Good fan, very silent at night\",positive\n16,en,\"Very good quality, battery works well\",positive\n"
+     }
+    },
+    {
+     "in": "very\nఫోన్\nis\nlate\n",
+     "out": "vocabulary 76 pairs 92\nvery bad 0.33\nఫోన్ స్క్రీన్ 1.00\nis good 0.33\nlate and 0.50",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,Delivery was late and the box was damaged,negative\n2,te,\"సైజ్ తప్పు వచ్చింది, రిటర్న్ కి నెల పట్టింది\",negative\n3,en,Wrong size and poor stitching,negative\n4,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n5,te,\"ఫోన్ స్క్రీన్ పాడైంది, డబ్బులు వేస్ట్\",negative\n6,en,\"Good mixer, grinds rice well\",positive\n7,en,\"Charger stopped working, poor quality\",negative\n8,te,\"ఛార్జర్ పనిచేయడం లేదు, క్వాలిటీ బాలేదు\",negative\n9,en,\"Mixer motor is weak, bad product\",negative\n10,te,\"బ్యాటరీ బాలేదు, చాలా వేడెక్కుతోంది\",negative\n11,te,\"డెలివరీ ఆలస్యం, బాక్స్ పాడైంది\",negative\n12,te,\"చీర చాలా అందంగా ఉంది, రంగు సూపర్\",positive\n13,te,\"క్వాలిటీ సూపర్, చాలా బాగుంది\",positive\n14,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n15,te,చీర రంగు చాలా బాగుంది,positive\n16,en,\"Very happy, the fan is silent and strong\",positive\n17,en,\"Late delivery and damaged box, very bad\",negative\n18,te,\"డెలివరీ వేగంగా వచ్చింది, సంతోషంగా ఉంది\",positive\n19,en,\"Lovely colour, very soft cloth\",positive\n20,en,Bag is good value for money,positive\n21,te,మిక్సర్ మోటార్ బాలేదు,negative\n22,te,\"ధరకు తగ్గ క్వాలిటీ, సంతోషంగా ఉంది\",positive\n"
+     }
+    },
+    {
+     "in": "and\nof\nడబ్బులు\nmoney\n",
+     "out": "vocabulary 58 pairs 61\nand the 0.67\nof unknown\nడబ్బులు వేస్ట్ 1.00\nmoney unknown",
+     "files": {
+      "reviews.csv": "review_id,lang,text,label\n1,en,\"Very good quality, battery works well\",positive\n2,te,\"మిక్సర్ బాగా తిరుగుతుంది, చాలా బాగుంది\",positive\n3,te,మిక్సర్ మోటార్ బాలేదు,negative\n4,en,Saree colour is lovely and the cloth is soft,positive\n5,te,\"ఫ్యాన్ శబ్దం ఎక్కువ, బాలేదు\",negative\n6,en,Bag is good value for money,positive\n7,te,ఇయర్‌ఫోన్స్ సౌండ్ చాలా బాగుంది,positive\n8,te,\"బాటిల్ లీక్ అవుతోంది, డబ్బులు వేస్ట్\",negative\n9,te,\"బాక్స్ పాడైంది, ఫోన్ కూడా బాలేదు\",negative\n10,te,ఛార్జర్ చాలా వేడెక్కుతోంది,negative\n11,en,Wrong size and poor stitching,negative\n12,te,చీర రంగు చాలా బాగుంది,positive\n13,te,\"సైజ్ తప్పు, కుట్టు బాలేదు\",negative\n14,en,Delivery was late and the box was damaged,negative\n15,te,\"ఫోన్ కెమెరా సూపర్, బాగా వస్తుంది\",positive\n"
+     }
+    }
+   ],
+   "examples": [
+    {
+     "test": 0,
+     "why": "Pairs counted inside each review: vocabulary 121 pairs 122; then very good 0.50; battery lasts 1.00; చాలా బాగుంది 0.50; and the 0.60; zebra unknown."
+    },
+    {
+     "test": 1,
+     "why": "Pairs counted inside each review: vocabulary 78 pairs 80; then is good 1.00; the return 1.00; బాగుంది unknown; good bass 0.25."
+    },
+    {
+     "test": 2,
+     "why": "Pairs counted inside each review: vocabulary 80 pairs 89; then delivery and 1.00; phone is 1.00; the cloth 0.33; was wrong 1.00."
+    }
+   ],
+   "hints": {
+    "idea": "This is next-word prediction from counts: GPT learns the same thing with a network instead of a table.",
+    "approach": "A dict of dicts: nxt[a][b] counts b after a. The share is nxt[a][best] / sum(nxt[a].values()).",
+    "outline": "Count pairs per review; print vocabulary and pairs; for each input word: unknown, or the best next word with sorted(key=(-count, word)) and its share."
+   },
+   "tutorial": {
+    "steps": [
+     "Read reviews.csv; for each review make the words and count pairs with zip(ws, ws[1:]).",
+     "Keep a set of all words and a count of pairs; print them.",
+     "Read the input words until EOFError and lowercase them.",
+     "Unknown word: print unknown. Else sort its next words by (-count, word) and take the first.",
+     "Print the word, the next word and its share with 2 decimals."
+    ],
+    "why": "A count table is the simplest language model; a GPT replaces it with a network that looks at all the words so far, so it can handle sentences it never saw. On Telugu and English reviews alike, it already guesses well after words like very and చాలా. Time O(total words)."
+   },
+   "solution": {
+    "python": "import numpy as np\nimport pandas as pd\n\nreviews = pd.read_csv(\"reviews.csv\")\nnxt, vocab, pairs = {}, set(), 0\nfor text in reviews[\"text\"]:\n    ws = text.lower().replace(\",\", \" \").split()\n    vocab.update(ws)\n    for a, b in zip(ws, ws[1:]):\n        nxt.setdefault(a, {})\n        nxt[a][b] = nxt[a].get(b, 0) + 1\n        pairs += 1\nprint(f\"vocabulary {len(vocab)} pairs {pairs}\")\nwhile True:\n    try:\n        word = input().strip().lower()\n    except EOFError:\n        break\n    if not word:\n        continue\n    if word not in nxt:\n        print(f\"{word} unknown\")\n        continue\n    counts = nxt[word]\n    best = sorted(counts, key=lambda w: (-counts[w], w))[0]\n    print(f\"{word} {best} {counts[best] / sum(counts.values()):.2f}\")\n"
+   },
+   "starter": {
+    "python": "import numpy as np\nimport pandas as pd\n\nreviews = pd.read_csv(\"reviews.csv\")\n# count next-word pairs inside each review, then answer each input word\nprint(\"vocabulary 0 pairs 0\")\n"
+   },
+   "mistake": {
+    "text": "Dividing by the number of pairs in the whole file.",
+    "why": "The share is among the words that followed this word only: divide by the sum of its own next-word counts."
+   }
+  }
+ ]
+}
